@@ -6,6 +6,9 @@ oder Electron-Hülle. Deutsch und Englisch; helles und dunkles Erscheinungsbild.
 Vorbereitung: **0.3.25rc9** (nicht veröffentlicht). Die Änderungen und der geprüfte Umfang stehen im
 [Änderungsprotokoll](CHANGELOG.md).
 
+Die [plattformübergreifende Fehlerliste](../docs/cross-platform-regressions.md)
+enthält Reproduktionsschritte, Soll-Ergebnisse und eine Vorlage für Linux-Nachtests.
+
 Übertragungen erscheinen standardmäßig als eine kompakte Zeile je Auftrag.
 Fortschritt, Pause/Fortsetzen und Abbrechen bleiben direkt erreichbar. Der kleine
 Pfeil am Auftrag öffnet die ausführlichen Details. Den horizontalen Trennbalken
