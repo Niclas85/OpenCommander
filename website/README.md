@@ -18,7 +18,7 @@ The build copies the original `linux/docs/handbuch` and adds a link to the platf
 ## Content
 
 - `index.html`: platform overview, verified store/release links, screenshots and FAQs.
-- `pages.py`: content and renderer for `/android/`, `/iphone/`, `/windows/`, `/linux/`, `/macos/` and `/cloud/`. `build.py` generates their static HTML; do not edit generated pages in `build/`.
+- `pages.py`: content and renderer for `/android/`, `/iphone/`, `/windows/`, `/linux/`, `/macos/`, `/cloud/` and `/neu/`. `build.py` generates their static HTML; do not edit generated pages in `build/`.
 - `guide.css`: responsive layouts for the platform and cloud guides.
 - `docs/index.html`: documentation portal, platform instructions and differences.
 - `privacy.html` and `impressum.html`: existing public policy and publisher details.
@@ -26,9 +26,9 @@ The build copies the original `linux/docs/handbuch` and adds a link to the platf
 - `site.js`: accessible platform/screenshot tabs and mobile navigation.
 - `platform.mjs`: browser-local platform detection. Client Hints have a user-agent fallback; touch-enabled iPad desktop browsers are handled before macOS. Explicit platform links and manual selection take precedence. No detection data is stored or sent to a server.
 
-Keep platform availability accurate: Android and iOS have store listings; macOS has an Apple Silicon preview; Windows and Linux currently link to documentation and source. Do not add download buttons until corresponding public release artifacts exist.
+Use the news page to distinguish downloadable packages from later changes in the development branches. Keep platform availability accurate: Android and iOS have store listings; macOS has a notarized Apple Silicon preview with experimental NTFS writing; Windows and Linux currently link to documentation and source. Do not add download buttons until corresponding public release artifacts exist.
 
-Platform pages include `SoftwareApplication` and `BreadcrumbList` JSON-LD. The homepage identifies the website and its platform collection; the cloud guide is a `WebPage`. Prices are included only for the verified free mobile store listings. Do not invent ratings, reviews, release downloads or feature parity. Update visible copy and structured data together. All eleven public content URLs are in `sitemap.xml`; the existing Search Console submission continues to use the same sitemap address.
+Platform pages include `SoftwareApplication` and `BreadcrumbList` JSON-LD. The homepage identifies the website and its platform collection; the cloud guide and news page use `WebPage`. Prices are included only for the verified free mobile store listings. Do not invent ratings, reviews, release downloads or feature parity. Update visible copy and structured data together. All twelve public content URLs are in `sitemap.xml`; the existing Search Console submission continues to use the same sitemap address.
 
 ## Publication
 

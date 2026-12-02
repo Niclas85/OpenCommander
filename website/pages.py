@@ -4,6 +4,12 @@ from html import escape
 
 BASE = 'https://opencommander.top'
 GITHUB = 'https://github.com/Niclas85/OpenCommander'
+MAC_RELEASE = GITHUB + '/releases/tag/macos-v1.2-preview.20260912'
+MAC_ASSETS = GITHUB + '/releases/download/macos-v1.2-preview.20260912/'
+MAC_DOWNLOAD = MAC_ASSETS + 'OpenCommander-1.3-macos-arm64-ntfs-20261023-r2.zip'
+MAC_NOTES = GITHUB + '/blob/2627c4a/docs/releases/macos-ntfs-2026-10-23.md'
+MAC_SOURCE = MAC_ASSETS + 'OpenCommander-2627c4a-ntfs-source.zip'
+MAC_CHECKSUMS = MAC_ASSETS + 'SHA256SUMS-NTFS-20261023-r2.txt'
 PLATFORMS = [
     dict(slug='android', name='Android', os='Android 8+', status='Kostenlos auf Google Play',
          title='Dateimanager für Android – kostenlos & Open Source',
@@ -24,7 +30,7 @@ PLATFORMS = [
          intro='OpenCommander verbindet zwei Dateibereiche mit Windows-Laufwerken, NAS, Cloud-Konten und Serververbindungen. Windows und Linux teilen sich den Qt-Funktionskern.',
          features=['Google Drive, OneDrive, Dropbox und iCloud direkt verbinden', 'SMB, SFTP, FTP/FTPS und WebDAV nutzen', 'Dateien suchen, Ordner vergleichen und mehrere Dateien umbenennen', 'Übertragungen pausieren und unterstützte Aufträge nach einem Neustart fortsetzen', 'Handys und Kameras über Windows Portable Devices / MTP einbinden'],
          setup=['Lies die Windows-Anleitung für die benötigte Umgebung und den Paketbau aus dem Quellcode.', 'Richte für Cloud- und MTP-Einbindungen WinFsp ein. Die Anleitung beschreibt die zusätzlichen Komponenten.', 'Starte OpenCommander und prüfe zunächst lokale Ordner. Verbinde anschließend die benötigten Clouds oder Server.'],
-         limit='Geprüfter Stand: 0.3.25rc10 unter Windows 11 x64. Es gibt noch kein öffentliches Windows-Release auf GitHub; das lokal geprüfte Paket ist unsigniert. Windows 10, ARM64 und nicht getestete MTP-Geräte sind nicht zugesichert. Die öffentliche Google-OAuth-Prüfung ist noch offen.',
+         limit='Der veröffentlichte Prüfbericht dokumentiert Windows 11 x64 mit 0.3.25rc10. Der gemeinsame Qt-Quellcode ist inzwischen bei 0.3.25rc13. Es gibt noch kein öffentliches Windows-Release auf GitHub; das lokal geprüfte Paket ist unsigniert. Windows 10, ARM64 und nicht getestete MTP-Geräte sind nicht zugesichert. Die öffentliche Google-OAuth-Prüfung ist noch offen.',
          url='/docs/#windows', cta='Windows-Anleitung öffnen', source='/tree/codex/linux-desktop/windows', image='desktop-dark.png',
          caption='Die gemeinsame Qt-Bedienung, hier in der Linux-Version abgebildet. Windows-Systemdialoge und Gerätezugriffe unterscheiden sich.'),
     dict(slug='linux', name='Linux', os='Linux x86_64; Paketbau auf Ubuntu 24.04', status='Entwicklungsversion · Handbuch & Quellcode',
@@ -32,15 +38,20 @@ PLATFORMS = [
          intro='Ein nativer Qt-Dateimanager mit zwei unabhängigen Bereichen, Tastenkürzeln, Vorschau und Übertragungswarteschlange. Das vollständige Desktop-Handbuch ist direkt hier verfügbar.',
          features=['Gemeinsamer Qt-Funktionskern mit Windows', 'Cloud-Verbindungen über rclone und FUSE', 'USB, NAS und MTP über GNOME / GVFS', 'Dateisuche, Ordnervergleich und Mehrfachumbenennung', 'Persistente Historie, geprüfte Rücknahme und Offline-Handbuch'],
          setup=['Öffne die Linux-Build-Anleitung im Projektquellcode und installiere die dort genannten Abhängigkeiten für deine Distribution.', 'Baue beziehungsweise starte die Qt-Anwendung gemäß der Anleitung. Der Paketbau verwendet Ubuntu 24.04.', 'Folge dem Schnellstart im Handbuch und öffne zunächst zwei lokale Ordner. Richte weitere Speicherorte bei Bedarf ein.'],
-         limit='Die erforderlichen Desktop-Dienste unterscheiden sich je nach Distribution. Die Qt-Version wird im Branch codex/linux-desktop entwickelt; aktuell ist kein öffentliches Linux-Paket auf GitHub verlinkt. Das Handbuch dokumentiert Linux 0.3.21. Die öffentliche Google-OAuth-Prüfung ist noch offen.',
+         limit='Die erforderlichen Desktop-Dienste unterscheiden sich je nach Distribution. Die Qt-Version wird im Branch codex/linux-desktop entwickelt; aktuell ist kein öffentliches Linux-Paket auf GitHub verlinkt. Der Qt-Quellcode steht bei 0.3.25rc13. Die Abbildungen im Handbuch stammen aus Linux 0.3.21. Die öffentliche Google-OAuth-Prüfung ist noch offen.',
          url='/docs/handbuch/', cta='Linux-Handbuch öffnen', source='/tree/codex/linux-desktop/linux', image='desktop-light.png', caption='OpenCommander unter Linux: Quelle und Ziel nebeneinander, mit eigenem Ordnerbaum und Dateiliste.'),
-    dict(slug='macos', name='macOS', os='macOS, Apple Silicon (ARM64)', status='Öffentliche Vorschau · Version 1.2',
-         title='Dateimanager für macOS – OpenCommander für Apple Silicon',
-         intro='Die Mac-Catalyst-Version kombiniert zwei Dateibereiche mit Mac-Tastenkürzeln, Quick Look und dem Öffnen von Dateien in deinen Standardprogrammen.',
-         features=['Ordnerbäume, Dateilisten und Drag & Drop', 'Quick Look und „Öffnen mit“', 'Mac-Tastenkürzel und Zwischenablage', 'Lokale Laufwerke und eingebundene Cloud-Ordner', 'ZIP-Archive und Wiederherstellung unterstützter Aktionen'],
-         setup=['Öffne die GitHub-Veröffentlichung der macOS-Vorschau und lies die Hinweise zum ARM64-Paket.', 'Installiere die Vorschau nach den Release-Hinweisen auf deinem Mac mit Apple Silicon.', 'Gib die benötigten Ordner über macOS frei. Cloud-Ordner müssen von der jeweiligen Anbieter-App eingebunden sein.'],
-         limit='Version 1.2 ist eine öffentliche ARM64-Vorschau, kein stabiles Release. Die Mac-Catalyst-App hat einen eigenen Funktionsumfang; die direkten Cloud-Verbindungen von Windows/Linux gehören nicht dazu. Der experimentelle NTFS-Schreibtreiber ist nicht produktionsreif.',
-         url=GITHUB+'/releases/tag/macos-v1.2-preview.20260912', cta='macOS-Vorschau auf GitHub', source='/tree/main/ios'),
+    dict(slug='macos', name='macOS', os='macOS 13+ auf Apple Silicon; NTFS-Schreiben ab macOS 15.4',
+         status='Öffentliche Vorschau · 1.3 NTFS r2',
+         title='Dateimanager für macOS mit NTFS-Schreibzugriff',
+         intro='Zwei Dateibereiche, Mac-Tastenkürzel, Quick Look und Drag & Drop. Die öffentliche Apple-Silicon-Vorschau 1.3 r2 enthält den experimentellen NTFS-Schreibtreiber.',
+         features=['Dateien im Standardprogramm öffnen oder mit Quick Look ansehen', 'Dateien per Drag & Drop und Mac-Tastenkürzel verwalten',
+                   'Suchen, Ordner vergleichen und mehrere Dateien umbenennen', 'Unterstützte Übertragungen fortsetzen und ausgewählte Aktionen rückgängig machen',
+                   'NTFS-Schreibzugriff für geeignete externe Laufwerke mit der integrierten FSKit-Erweiterung'],
+         setup=['Lade die signierte und von Apple notarisierte Vorschau 1.3 r2 für Apple Silicon herunter.',
+                'Entpacke die ZIP-Datei und lege OpenCommander.app im Ordner Programme ab.',
+                'Für NTFS-Schreiben aktiviere «OpenCommander NTFS 2» in den macOS-Dateisystemerweiterungen und bestätige den Hilfsdienst.'],
+         limit='Die App-Oberfläche benötigt macOS 13 oder neuer. NTFS-Schreiben benötigt macOS 15.4 oder neuer und bleibt experimentell. Bei beschädigten oder von Windows im Ruhezustand hinterlassenen Volumes kann der Schreibzugriff abgelehnt werden. Für Intel-Macs gibt es kein Paket. Der Entwicklungsbranch und die veröffentlichte Vorschau haben unterschiedliche Funktionsstände.',
+         url=MAC_DOWNLOAD, cta='macOS 1.3 r2 herunterladen', source='/tree/codex/mac-linux-parity/ios'),
 ]
 
 
@@ -59,8 +70,10 @@ def software(p):
         result['offers']={'@type':'Offer','price':'0','priceCurrency':'EUR','url':p['url']}
         result['installUrl']=p['url']
     if p['slug']=='macos':
-        result['softwareVersion']='1.2 preview'
-        result['releaseNotes']=p['url']
+        result.pop('license')
+        result['softwareVersion']='1.3 NTFS r2 preview'
+        result['releaseNotes']=MAC_RELEASE
+        result['downloadUrl']=MAC_DOWNLOAD
     return result
 
 
@@ -69,12 +82,12 @@ def head(title, description, path, data):
 <title>{escape(title)} | OpenCommander</title><meta name="description" content="{escape(description, quote=True)}"><link rel="canonical" href="{BASE}{path}">
 <meta property="og:title" content="{escape(title, quote=True)}"><meta property="og:description" content="{escape(description, quote=True)}"><meta property="og:type" content="website"><meta property="og:url" content="{BASE}{path}"><meta property="og:image" content="{BASE}/assets/desktop-dark.png">
 <link rel="icon" href="/assets/icon.png"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/guide.css"><script type="module" src="/site.js"></script>{structured(data)}</head><body class="detail-page">
-<a class="skip" href="#inhalt">Zum Inhalt springen</a><header class="site-header"><a class="brand" href="/"><img src="/assets/icon.png" width="36" height="36" alt=""><span>OpenCommander</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Navigation öffnen">Menü ☰</button><nav id="navigation" aria-label="Hauptnavigation"><a href="/#plattformen">Plattformen</a><a href="/cloud/">Cloud-Verwaltung</a><a href="/docs/">Dokumentation</a><a href="{GITHUB}">GitHub ↗</a></nav></header>'''
+<a class="skip" href="#inhalt">Zum Inhalt springen</a><header class="site-header"><a class="brand" href="/"><img src="/assets/icon.png" width="36" height="36" alt=""><span>OpenCommander</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Navigation öffnen">Menü ☰</button><nav id="navigation" aria-label="Hauptnavigation"><a href="/#plattformen">Plattformen</a><a href="/cloud/">Cloud-Verwaltung</a><a href="/neu/">Neuigkeiten</a><a href="/docs/">Dokumentation</a><a href="{GITHUB}">GitHub ↗</a></nav></header>'''
 
 
 def footer():
     links=''.join(f'<a href="/{p["slug"]}/">{p["name"]}</a>' for p in PLATFORMS)
-    return f'''<footer class="site-footer wrap"><div class="footer-top"><a class="brand" href="/">OpenCommander</a><nav aria-label="Plattformen">{links}</nav></div><div class="footer-bottom"><span>© 2026 Niklaus Haenggi · Open-Source-Dateimanager</span><nav aria-label="Rechtliches"><a href="/privacy">Datenschutz</a> · <a href="/impressum">Impressum</a> · <a href="{GITHUB}/issues">Support</a></nav></div></footer></body></html>'''
+    return f'''<footer class="site-footer wrap"><div class="footer-top"><a class="brand" href="/">OpenCommander</a><nav aria-label="Plattformen">{links}</nav></div><div class="footer-bottom"><span>© 2026 Niklaus Haenggi · Open-Source-Dateimanager</span><nav aria-label="Rechtliches"><a href="/privacy">Datenschutz</a> · <a href="/impressum">Impressum</a> · <a href="{GITHUB}/issues">Support</a> · <a href="https://haenggi.vip/">Weitere Apps</a></nav></div></footer></body></html>'''
 
 
 def breadcrumbs(label, path):
@@ -89,28 +102,86 @@ def render_platform(p):
     image=''
     if p.get('image'):
         image=f'<figure class="guide-figure"><a href="/assets/{p["image"]}"><img src="/assets/{p["image"]}" width="1500" height="960" loading="lazy" alt="{escape(p["caption"],quote=True)}"></a><figcaption>{p["caption"]}</figcaption></figure>'
+    release_links = ''
+    if p['slug'] == 'macos':
+        release_links = (f'<ul class="release-links"><li><a href="{MAC_RELEASE}">GitHub-Veröffentlichung</a></li>'
+                         f'<li><a href="{MAC_NOTES}">Installation, Tests und Lizenzen</a></li>'
+                         f'<li><a href="{MAC_CHECKSUMS}">SHA-256-Prüfsummen</a></li>'
+                         f'<li><a href="{MAC_SOURCE}">Passender NTFS-Quellcode</a></li></ul>')
     return head(p['title'],p['intro'],path,graph)+f'''
-<main id="inhalt"><section class="guide-hero wrap"><nav class="breadcrumbs" aria-label="Brotkrumennavigation"><a href="/">OpenCommander</a><span>/</span><span>{p['name']}</span></nav><div class="guide-hero-grid"><div><p class="eyebrow">OPENCOMMANDER FÜR {p['name'].upper()}</p><h1>{p['title']}</h1><p class="guide-lead">{p['intro']}</p><div class="actions"><a class="button" href="{p['url']}">{p['cta']} ↗</a><a class="text-link" href="{GITHUB+p['source']}">Quellcode ansehen →</a></div></div><aside class="release-card" aria-label="Verfügbarkeit"><img src="/assets/icon.png" width="70" height="70" alt=""><p class="eyebrow">DEINE VERSION</p><h2>{p['name']}</h2><strong>{p['status']}</strong><p>{p['os']}</p><a href="/docs/#unterschiede">Alle Plattformen vergleichen →</a></aside></div></section>
+<main id="inhalt"><section class="guide-hero wrap"><nav class="breadcrumbs" aria-label="Brotkrumennavigation"><a href="/">OpenCommander</a><span>/</span><span>{p['name']}</span></nav><div class="guide-hero-grid"><div><p class="eyebrow">OPENCOMMANDER FÜR {p['name'].upper()}</p><h1>{p['title']}</h1><p class="guide-lead">{p['intro']}</p><div class="actions"><a class="button" href="{p['url']}">{p['cta']}</a><a class="text-link" href="{GITHUB+p['source']}">Quellcode ansehen →</a></div></div><aside class="release-card" aria-label="Verfügbarkeit"><img src="/assets/icon.png" width="70" height="70" alt=""><p class="eyebrow">DEINE VERSION</p><h2>{p['name']}</h2><strong>{p['status']}</strong><p>{p['os']}</p><a href="/docs/#unterschiede">Alle Plattformen vergleichen →</a></aside></div></section>
 <section class="guide-section wrap"><div class="guide-columns"><div><p class="eyebrow">IM ALLTAG</p><h2>Was du damit machen kannst</h2><ul class="check-list">{features}</ul></div><div><p class="eyebrow">LOSLEGEN</p><h2>Dein Einstieg in drei Schritten</h2><ol class="guide-steps">{setup}</ol></div></div>{image}</section>
-<section class="guide-section guide-soft"><div class="wrap guide-narrow"><p class="eyebrow">GUT ZU WISSEN</p><h2>Voraussetzungen & Grenzen</h2><p>{p['limit']}</p><p>Rückgängig ist nur für unterstützte Aktionen und verfügbare Wiederherstellungsdaten möglich. Es ersetzt keine Sicherung.</p><p class="source-note">Stand: 16. Oktober 2026. Grundlage: Projektquellcode, vorhandenes Handbuch und verlinkte Store- beziehungsweise Release-Seiten.</p></div></section>
+<section class="guide-section guide-soft"><div class="wrap guide-narrow"><p class="eyebrow">GUT ZU WISSEN</p><h2>Voraussetzungen & Grenzen</h2><p>{p['limit']}</p>{release_links}<p>Rückgängig ist nur für unterstützte Aktionen und verfügbare Wiederherstellungsdaten möglich. Es ersetzt keine Sicherung.</p><p class="source-note">Stand: 2. Dezember 2026. Grundlage: Projektquellcode, vorhandenes Handbuch und verlinkte Store- beziehungsweise Release-Seiten.</p></div></section>
 <section class="guide-section wrap guide-next"><div><h2>Mehr aus deinen Dateien machen</h2><p>Die Dokumentation erklärt die Bedienung und die Unterschiede zwischen den Versionen.</p></div><div class="actions"><a class="button" href="/docs/">Dokumentation öffnen →</a><a class="text-link" href="/cloud/">Cloud-Verwaltung verstehen →</a></div></section></main>'''+footer()
 
 
 def render_cloud():
     title='Google Drive, OneDrive, Dropbox & iCloud gemeinsam verwalten'
-    description='Vier Cloud-Dienste in einem Dateimanager: OpenCommander für Windows und Linux. Konten verbinden, Dateien kopieren und Übertragungen prüfen.'
-    graph={'@context':'https://schema.org','@graph':[{'@type':'WebPage','@id':BASE+'/cloud/#page','url':BASE+'/cloud/','name':title,'description':description,'inLanguage':'de','about':[{'@id':BASE+'/windows/#software'},{'@id':BASE+'/linux/#software'}]},breadcrumbs('Cloud-Verwaltung','/cloud/')]}
+    description='Cloud-Dateien in OpenCommander verwalten. Konten verbinden, Dateien kopieren und die Unterstützung auf Windows, Linux und macOS vergleichen.'
+    graph={'@context':'https://schema.org','@graph':[{'@type':'WebPage','@id':BASE+'/cloud/#page','url':BASE+'/cloud/','name':title,'description':description,'inLanguage':'de','about':[{'@id':BASE+'/windows/#software'},{'@id':BASE+'/linux/#software'},{'@id':BASE+'/macos/#software'}]},breadcrumbs('Cloud-Verwaltung','/cloud/')]}
     return head(title,description,'/cloud/',graph)+'''
-<main id="inhalt"><section class="guide-hero wrap"><nav class="breadcrumbs" aria-label="Brotkrumennavigation"><a href="/">OpenCommander</a><span>/</span><span>Cloud-Verwaltung</span></nav><p class="eyebrow">VIER CLOUDS. EIN DATEIMANAGER.</p><h1>Google Drive, OneDrive,<br>Dropbox & iCloud.<br><em>Gemeinsam im Blick.</em></h1><p class="guide-lead">Verbinde deine Cloud-Konten in OpenCommander für Windows und Linux. Öffne die Quelle links, das Ziel rechts – und verwalte deine Online-Dateien mit derselben Bedienung wie lokale Ordner.</p><div class="actions"><a class="button" href="#verbinden">Cloud-Konten verbinden ↓</a><a class="text-link" href="/docs/handbuch/#cloud">Zum vollständigen Handbuch →</a></div><div class="provider-strip" aria-label="Unterstützte Cloud-Dienste"><span><img src="/assets/drive.svg" width="36" height="36" alt="">Google Drive</span><span><img src="/assets/onedrive.svg" width="36" height="36" alt="">OneDrive</span><span><img src="/assets/dropbox.svg" width="36" height="36" alt="">Dropbox</span><span><img src="/assets/iclouddrive.svg" width="36" height="36" alt="">iCloud Drive</span></div></section>
+<main id="inhalt"><section class="guide-hero wrap"><nav class="breadcrumbs" aria-label="Brotkrumennavigation"><a href="/">OpenCommander</a><span>/</span><span>Cloud-Verwaltung</span></nav><p class="eyebrow">VIER CLOUDS. EIN DATEIMANAGER.</p><h1>Google Drive, OneDrive,<br>Dropbox & iCloud.<br><em>Gemeinsam im Blick.</em></h1><p class="guide-lead">Öffne einen verbundenen Cloud-Ordner als Quelle oder Ziel. Windows und Linux bieten die vier hier beschriebenen Anbieter. Auf dem Mac stehen je nach Build direkte Online-Verbindungen und vom System eingebundene Cloud-Ordner zur Verfügung.</p><div class="actions"><a class="button" href="#verbinden">Cloud-Konten verbinden ↓</a><a class="text-link" href="/docs/handbuch/#cloud">Zum vollständigen Handbuch →</a></div><div class="provider-strip" aria-label="Unterstützte Cloud-Dienste"><span><img src="/assets/drive.svg" width="36" height="36" alt="">Google Drive</span><span><img src="/assets/onedrive.svg" width="36" height="36" alt="">OneDrive</span><span><img src="/assets/dropbox.svg" width="36" height="36" alt="">Dropbox</span><span><img src="/assets/iclouddrive.svg" width="36" height="36" alt="">iCloud Drive</span></div></section>
 <section class="guide-section guide-soft"><div class="wrap guide-columns"><div><p class="eyebrow">DEIN WORKFLOW</p><h2>Quelle links.<br>Ziel rechts.</h2><p>Ein Dokument von Google Drive nach OneDrive kopieren, einen Dropbox-Ordner auf dem Computer sichern oder Dateien nach iCloud Drive übertragen: Wähle in jedem Dateibereich den gewünschten verbundenen Ort.</p></div><div><h3>Was „Cloud zu Cloud“ hier bedeutet</h3><p>OpenCommander ist eine Desktop-App. Die Dateiübertragung läuft über deinen Computer und dessen Internetverbindung; sie ist kein garantierter direkter Transfer zwischen den Servern der Anbieter. Für laufende Aufträge muss der Computer verbunden bleiben.</p><p>Das Öffnen einer Cloud richtet keinen automatischen Abgleich aller Ordner ein. Dateikopien und Verschiebeaktionen startest du selbst. Anbieterlimits und mögliche Kosten deines Cloud-Kontos gelten weiterhin.</p></div></div></section>
-<section class="guide-section wrap" id="verbinden"><p class="eyebrow">KONTEN EINRICHTEN</p><h2>Vier Dienste, klare Anmeldung</h2><p class="section-intro">Öffne „Einstellungen / Orte → Online-Orte verwalten …“. Benenne jede Verbindung verständlich, etwa „OneDrive Privat“, und wähle den Dienst. Unter Windows benötigen die Einbindungen WinFsp; Linux verwendet rclone und FUSE.</p><div class="provider-guides">
+<section class="guide-section wrap" id="verbinden"><p class="eyebrow">KONTEN EINRICHTEN</p><h2>Vier Dienste, klare Anmeldung</h2><p class="section-intro">Öffne „Einstellungen / Orte → Online-Orte verwalten …“. Benenne jede Verbindung verständlich, etwa „OneDrive Privat“, und wähle den Dienst. Unter Windows benötigen die Einbindungen WinFsp. Linux verwendet rclone und FUSE.</p><p class="section-intro"><strong>Auf dem Mac:</strong> Öffne «Verbindungen…». Wähle den Dienst oder öffne die vorhandene Verbindung zum erneuten Anmelden. Lokal synchronisierte Ordner findest du unter «Orte». Prüfe den <a href="/macos/">Funktionsstand deiner Mac-Version</a>.</p><div class="provider-guides">
 <article><img src="/assets/drive.svg" width="38" height="38" alt=""><h3>Google Drive verbinden</h3><p>Wähle „Google Drive online“ und starte die angebotene Browser-Anmeldung. Bestätige das gewünschte Google-Konto und den Zugriff.</p><p><strong>Aktueller Stand:</strong> Die öffentliche Google-OAuth-Prüfung ist noch offen. Warnhinweise und Nutzergrenzen können auftreten. Das Handbuch beschreibt bei Bedarf die Einrichtung mit eigenen Desktop-OAuth-Client-Daten.</p><a href="/docs/handbuch/#cloud">Google-Einrichtung im Handbuch →</a></article>
 <article><img src="/assets/onedrive.svg" width="38" height="38" alt=""><h3>OneDrive verbinden</h3><p>Wähle „OneDrive online“ und „Mit Microsoft im Browser anmelden“. Bestätige Konto und Zugriffsfreigabe. Wenn mehrere Laufwerke angeboten werden, wähle den Bereich mit deinen Dateien.</p><p>Kontrolliere anschließend die angezeigten Ordner. So erkennst du, ob du das gewünschte private oder geschäftliche Konto verbunden hast.</p><a href="/docs/handbuch/#cloud">OneDrive-Einrichtung im Handbuch →</a></article>
 <article><img src="/assets/dropbox.svg" width="38" height="38" alt=""><h3>Dropbox verbinden</h3><p>Wähle „Dropbox online“, benenne die Verbindung und starte die Anmeldung. Bestätige im neu geöffneten Browserfenster dein Konto und den Zugriff.</p><p>Lass OpenCommander während der Anmeldung geöffnet: Der Browser muss das Ergebnis an den lokalen Anmeldedialog zurückgeben können. Nutze bei einem erneuten Versuch den neu erzeugten Link.</p><a href="/docs/handbuch/#cloud">Dropbox-Einrichtung im Handbuch →</a></article>
 <article><img src="/assets/iclouddrive.svg" width="38" height="38" alt=""><h3>iCloud Drive verbinden</h3><p>Wähle „iCloud Drive online“ und „Mit Apple-ID verbinden“. Gib Apple-ID, Passwort und Zwei-Faktor-Bestätigung im App-Dialog ein. App-spezifische Passwörter werden von diesem Backend nicht unterstützt.</p><p>Der Webzugriff auf iCloud-Daten muss erlaubt sein. Eine Anmeldung auf iCloud.com allein verbindet den Dateibereich von OpenCommander noch nicht.</p><a href="/docs/handbuch/#cloud">iCloud-Einrichtung im Handbuch →</a></article></div>
 <figure class="guide-figure compact"><img src="/docs/handbuch/assets/04-onedrive.png" width="1080" height="620" loading="lazy" alt="OneDrive-Einrichtung in OpenCommander unter Linux mit Browser-Anmeldung; Beispielprofil."><figcaption>Echter Dialog aus dem Linux-Handbuch. Die gemeinsame Desktop-Bedienung ist vergleichbar; Dialogdetails hängen von Version und Plattform ab.</figcaption></figure></section>
 <section class="guide-section guide-soft" id="kopieren"><div class="wrap guide-narrow"><p class="eyebrow">BEISPIEL: GOOGLE DRIVE → ONEDRIVE</p><h2>Dateien zwischen Clouds kopieren</h2><ol class="guide-steps"><li><strong>Beide Konten verbinden.</strong> Kontrolliere, dass die passenden Ordner sichtbar sind. Falls Google die Anmeldung blockiert, kläre zuerst die oben beschriebenen OAuth-Voraussetzungen.</li><li><strong>Quelle und Ziel öffnen.</strong> Öffne Google Drive links und den gewünschten OneDrive-Zielordner rechts.</li><li><strong>Mit einer Testdatei beginnen.</strong> Markiere eine normale lokal beziehungsweise als Datei übertragbare Datei und starte „Kopieren“. Google-native Dokumente können Export oder Konvertierung erfordern; sie sind nicht immer wie gewöhnliche Dateien kopierbar.</li><li><strong>Den Auftrag abschließen lassen.</strong> Beobachte den Fortschritt. Eine Dateiliste allein beweist noch keinen abgeschlossenen Upload.</li><li><strong>Das Ergebnis prüfen.</strong> Aktualisiere den Zielordner und öffne die kopierte Datei, bei Bedarf auch auf der Anbieter-Website. Lösche die Quelle erst, wenn das Ergebnis geprüft ist.</li></ol><p>Dasselbe Prinzip gilt für andere verbundene Cloud-Orte und lokale Ordner. Rechte, Dateitypen, Speicherplatz und Anbieterbeschränkungen können einzelne Aktionen begrenzen.</p></div></section>
-<section class="guide-section wrap"><div class="guide-columns"><div><h2>Welche Plattform kann was?</h2><div class="table-scroll"><table><thead><tr><th>Plattform</th><th>Cloud-Zugriff</th></tr></thead><tbody><tr><td><a href="/windows/">Windows</a> / <a href="/linux/">Linux</a></td><td>Eigene Verbindungen zu den vier Anbietern.</td></tr><tr><td><a href="/iphone/">iPhone & iPad</a></td><td>Vom System und Anbieter freigegebene Orte in Apples Dateien-Auswahl.</td></tr><tr><td><a href="/macos/">macOS</a></td><td>Cloud-Ordner, die eine Anbieter-App auf dem Mac einbindet.</td></tr><tr><td><a href="/android/">Android</a></td><td>Lokale Dateiverwaltung; keine Zusage der vier Desktop-Cloud-Verbindungen.</td></tr></tbody></table></div></div><div><h2>Deine Daten & Zugriffe</h2><p>OpenCommander leitet deine Dateien nicht über einen eigenen OpenCommander-Server. Die App verbindet sich mit den gewählten Diensten. Anmeldedaten und Tokens gehören nicht in Screenshots oder Fehlerberichte.</p><p>Die Speicherung und Absicherung unterscheiden sich nach Plattform und Verbindungsart. Das Handbuch beschreibt die Konfiguration; ein privates Benutzerprofil ist nicht automatisch eine verschlüsselte Schlüsselbundablage.</p><p><a href="/privacy">Datenschutzerklärung lesen →</a><br><a href="/docs/handbuch/#probleme">Verbindungsprobleme im Handbuch lösen →</a></p></div></div><p class="source-note">Stand: 16. Oktober 2026. Grundlage: Desktop-Handbuch und geprüfter Windows-Entwicklungsstand. Anbieter-Anmeldungen und Freigabebedingungen können sich ändern.</p></section></main>'''+footer()
+<section class="guide-section wrap"><div class="guide-columns"><div><h2>Welche Plattform kann was?</h2><div class="table-scroll"><table><thead><tr><th>Plattform</th><th>Cloud-Zugriff</th></tr></thead><tbody><tr><td><a href="/windows/">Windows</a> / <a href="/linux/">Linux</a></td><td>Eigene Verbindungen zu den vier Anbietern.</td></tr><tr><td><a href="/iphone/">iPhone & iPad</a></td><td>Vom System und Anbieter freigegebene Orte in Apples Dateien-Auswahl.</td></tr><tr><td><a href="/macos/">macOS</a></td><td>Eingebundene Cloud-Ordner und unter anderem OneDrive online in der Vorschau. Google Drive, Dropbox und die direkte iCloud-Anmeldung werden im Mac-Entwicklungsbranch weiter geprüft.</td></tr><tr><td><a href="/android/">Android</a></td><td>Lokale Dateiverwaltung; keine Zusage der vier Desktop-Cloud-Verbindungen.</td></tr></tbody></table></div></div><div><h2>Deine Daten & Zugriffe</h2><p>OpenCommander leitet deine Dateien nicht über einen eigenen OpenCommander-Server. Die App verbindet sich mit den gewählten Diensten. Anmeldedaten und Tokens gehören nicht in Screenshots oder Fehlerberichte.</p><p>Die Speicherung und Absicherung unterscheiden sich nach Plattform und Verbindungsart. Das Handbuch beschreibt die Konfiguration; ein privates Benutzerprofil ist nicht automatisch eine verschlüsselte Schlüsselbundablage.</p><p><a href="/privacy">Datenschutzerklärung lesen →</a><br><a href="/docs/handbuch/#probleme">Verbindungsprobleme im Handbuch lösen →</a></p></div></div><p class="source-note">Stand: 2. Dezember 2026. Grundlage: Desktop-Handbuch, Windows-Prüfbericht und macOS-Veröffentlichung. Anbieter-Anmeldungen und Freigabebedingungen können sich ändern.</p></section></main>'''+footer()
+
+
+
+def render_news():
+    title = 'Was ist neu in OpenCommander?'
+    description = 'Die notarisierte macOS-Vorschau mit NTFS, neue Qt-Übertragungsfunktionen und der Stand der Cloud- und Desktop-Entwicklung.'
+    path = '/neu/'
+    graph = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'WebPage', '@id': BASE + path + '#page', 'url': BASE + path,
+         'name': title, 'description': description, 'inLanguage': 'de'},
+        breadcrumbs('Neuigkeiten', path)]}
+    return head(title, description, path, graph) + f'''<main id="inhalt">
+<section class="guide-hero wrap">
+  <nav class="breadcrumbs" aria-label="Brotkrumennavigation"><a href="/">OpenCommander</a><span>/</span><span>Neuigkeiten</span></nav>
+  <h1>{title}</h1>
+  <p class="guide-lead">Die aktuelle Mac-Vorschau zum Download und die Änderungen im Quellcode für Windows, Linux und macOS.</p>
+</section>
+<section class="guide-section guide-soft" aria-labelledby="news-mac">
+  <div class="wrap guide-narrow">
+    <p class="source-note">Veröffentlichte Vorschau · <time datetime="2026-10-23">23. Oktober 2026</time></p>
+    <h2 id="news-mac">macOS 1.3 r2 mit NTFS-Schreibzugriff</h2>
+    <p>Die Apple-Silicon-Vorschau ist mit Developer ID signiert und von Apple notarisiert. Sie enthält die Dateisystemerweiterung «OpenCommander NTFS 2» und den Hilfsdienst. Die App läuft ab macOS 13. NTFS-Schreiben benötigt macOS 15.4 oder neuer und eine Freigabe in den Systemeinstellungen.</p>
+    <p>Die Vorschau enthält Korrekturen für Drag &amp; Drop mit dem Finder, Fortschritt und Historie, das Fortsetzen von Cloud-Übertragungen und sichereres Kopieren auf NAS-Freigaben. Suche, Ordnervergleich und Mehrfachumbenennung ergänzen die Dateiverwaltung. NTFS-Schreiben bleibt experimentell.</p>
+    <div class="actions"><a class="button" href="{MAC_DOWNLOAD}">macOS 1.3 r2 herunterladen</a><a class="text-link" href="{MAC_NOTES}">Installations- und Release-Hinweise</a></div>
+  </div>
+</section>
+<section class="guide-section wrap guide-narrow" aria-labelledby="news-qt">
+  <p class="source-note">Qt-Entwicklungsstand · 0.3.25rc13</p>
+  <h2 id="news-qt">Windows und Linux: Kopieraufträge gezielt fortsetzen</h2>
+  <ul class="check-list">
+    <li>Erneutes Kopieren derselben Quellen ins gleiche Ziel verwendet einen passenden bestehenden Auftrag weiter.</li>
+    <li>Die Abschlussprüfung zeigt ihren Fortschritt. Unterstützte Zwischenstände lassen sich nach einem unterbrochenen finalen Umbenennen fortsetzen.</li>
+    <li>Das «Neu»-Menü bietet Ordner und Textdateien an. Archive haben eigene Symbole und eine erkennbare Typbezeichnung.</li>
+    <li>Nach erfolgreicher Cloud-Anmeldung lässt sich der gespeicherte Ort direkt öffnen. Die iCloud-Einrichtung erklärt Gerätecode, SMS und Webzugriff.</li>
+  </ul>
+  <p>Windows und Linux teilen den Qt-Quellcode. Der veröffentlichte Windows-Prüfbericht dokumentiert den früheren Stand 0.3.25rc10. Für beide Systeme gibt es Build-Anleitungen.</p>
+  <div class="actions"><a class="text-link" href="/windows/">Windows-Anleitung</a><a class="text-link" href="/linux/">Linux-Anleitung</a><a class="text-link" href="{GITHUB}/blob/codex/linux-desktop/linux/CHANGELOG.md">Vollständiges Qt-Änderungsprotokoll</a></div>
+</section>
+<section class="guide-section guide-soft" aria-labelledby="news-dev">
+  <div class="wrap guide-narrow">
+    <p class="source-note">macOS-Entwicklungsbranch</p>
+    <h2 id="news-dev">Cloud, Netzwerkorte und Übertragungen auf dem Mac</h2>
+    <p>Im Mac-Entwicklungsbranch werden direkte Online-Orte für OneDrive, Google Drive, Dropbox und iCloud Drive weiterentwickelt. Dazu gehören die Wiederanmeldung unter «Verbindungen», geprüfte Wiederaufnahme und Rückgängig-Schritte, SMB-Freigaben unter «Orte» und Korrekturen an der Transferliste. Direkte iCloud-Anmeldung, einzelne Anbieter- und Gerätefälle und der vollständige Linux-Abgleich sind noch in Abnahme.</p>
+    <div class="actions"><a class="text-link" href="/cloud/">Cloud-Leitfaden</a><a class="text-link" href="{GITHUB}/tree/codex/mac-linux-parity">Mac-Entwicklungsbranch</a></div>
+  </div>
+</section>
+<section class="guide-section wrap guide-narrow" aria-labelledby="news-mobile">
+  <h2 id="news-mobile">OpenCommander auf dem Smartphone und Tablet</h2>
+  <p>Die mobilen Versionen sind über Google Play und den App Store erhältlich. Dort findest du den jeweils veröffentlichten Versionsstand. Auf iPhone und iPad sind freigegebene Speicherorte, Fotos, Videos und Musik über «Speicherorte &amp; Medien» erreichbar.</p>
+  <div class="actions"><a class="text-link" href="/android/">Android</a><a class="text-link" href="/iphone/">iPhone und iPad</a></div>
+</section>
+</main>''' + footer()
 
 
 def write_pages(output):
@@ -118,6 +189,7 @@ def write_pages(output):
         folder=output/p['slug']
         folder.mkdir(parents=True, exist_ok=True)
         (folder/'index.html').write_text(render_platform(p),encoding='utf-8')
-    folder=output/'cloud'
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder/'index.html').write_text(render_cloud(),encoding='utf-8')
+    for slug, render in [('cloud', render_cloud), ('neu', render_news)]:
+        folder = output / slug
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / 'index.html').write_text(render(), encoding='utf-8')

@@ -43,3 +43,10 @@ The official Sites helper requires Git Bash and Node on `PATH` for its packaging
 - Build succeeded. Parsed all HTML: 362 local asset/link/fragment references valid, 11 sitemap URLs, one H1 and canonical per new page; JSON-LD parses successfully.
 - Browser: desktop Windows page, mobile cloud and all five platform pages, navigation menu, homepage OS selection and Android tab link checked. At a 390px viewport, all six new pages and the homepage have no horizontal overflow. No browser JavaScript errors reported.
 - Cloud screenshots are explicitly identified as Linux handbook images. Direct cloud access is scoped to Windows/Linux; provider authentication limitations and transfer behavior are explained.
+
+# Neuigkeiten und Plattformstand — 2. Dezember 2026
+
+- GitHub bestätigt das signierte und notarisierte Apple-Silicon-Paket 1.3 NTFS r2, den passenden NTFS-Quellcode und die SHA-256-Prüfsummen. Der historische Tag bleibt bei der ursprünglichen Bezeichnung.
+- Die Startseite, der Mac-Leitfaden, die Cloud-Seite und die Dokumentation unterscheiden Download, Qt-Quellcode 0.3.25rc13, früheren Windows-Prüfbericht und laufende Mac-Abnahme.
+- Der lokale Build enthält 13 HTML-Seiten, 12 Sitemap-Einträge und 342 geprüfte lokale Verweise. JSON-LD und JavaScript liessen sich parsen.
+- Die Startseite, Neuigkeiten, macOS und Cloud wurden bei 390 Pixeln ohne horizontalen Überlauf geprüft. Das mobile Navigationsmenü führt zu «Neuigkeiten». Die Cloud-Anleitung wurde zusätzlich in Desktop-Breite geprüft.
