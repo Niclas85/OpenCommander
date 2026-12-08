@@ -3,12 +3,15 @@
 The **OneDrive online** location shortcut opens the native browser in the active
 left or right pane. It uses Microsoft Graph and works without a synced folder.
 
-If the saved sign-in is missing or has expired, select **Connect OneDrive online**
-in the pane or in **Settings / Locations**. In **Connections → Online accounts**,
-choose **OneDrive online → Sign in again…**. In older builds, open
-**Actions → Connect to Microsoft** in the
-OneDrive pane. Choose **Copy code and open browser**, enter the code on the Microsoft
-page, and review the requested access before approving your account.
+To connect, choose **Connections → New connection → OneDrive online**, or use
+**Connect OneDrive online** in the OneDrive pane. If the provider requires you to
+authenticate again, choose **Sign in again…** in that pane. OpenCommander shows
+the Microsoft device code first. Choose **Copy code and open browser**, paste the
+code on Microsoft's page with **⌘V**, and select **Next**. Sign in and review the
+requested access. **Copy code and reopen browser** copies the current code again.
+
+Choose **Connections → New connection → OneDrive (rclone)** to set up a separate
+rclone-backed connection, including rclone's drive selection.
 
 The macOS locations bar also offers **OneDrive online** directly. Under
 **Settings / Locations**, users can rename or hide this shortcut and local locations,

@@ -8,10 +8,18 @@ func fail(_ message: String, code: Int32) -> Never {
 }
 
 let diagnostic = CommandLine.arguments.count == 2 && CommandLine.arguments[1] == "--diagnostic"
-guard diagnostic || CommandLine.arguments.count == 1 else { fail("Expected no arguments or --diagnostic", code: 1) }
+let candidate = CommandLine.arguments.count == 3 && CommandLine.arguments[1] == "--candidate"
+guard diagnostic || candidate || CommandLine.arguments.count == 1 else {
+    fail("Expected no arguments, --diagnostic, or --candidate app-path", code: 1)
+}
 let identities = diagnostic ? ["com.github.niklaus85.OpenCommander.NTFSStartTest.NTFSModule": "openntfsdiag"] :
     ["com.github.niklaus85.OpenCommander.NTFSModule": "openntfs", "com.github.niklaus85.OpenCommander.NTFSModuleV2": "openntfs2"]
-let appPath = diagnostic ? "/Applications/OpenCommander NTFS Starttest.app" : "/Applications/OpenCommander.app"
+let appPath: String
+if candidate {
+    appPath = CommandLine.arguments[2]
+} else {
+    appPath = diagnostic ? "/Applications/OpenCommander NTFS Starttest.app" : "/Applications/OpenCommander.app"
+}
 
 // Registration alone does not mean this build implements loadResource().
 // Ordinary builds intentionally return ENOTSUP. Detect that before creating an image.
@@ -26,15 +34,15 @@ guard let data = try? Data(contentsOf: installedInfo),
     if diagnostic {
         fail("The signed launch diagnostic is not installed at \(appPath). Build with sh ntfs/NTFS3G/build-launch-diagnostic.sh and install it separately only after signing succeeds. No image created.", code: 6)
     }
-    fail("The installed app has no verified experimental NTFS write build. Registration/permissions cannot enable code omitted at build time. Build with sh ntfs/NTFS3G/build-experimental-app.sh and explicitly install that app. No image created.", code: 6)
+    fail("The selected app has no verified experimental NTFS write build. Registration and permissions cannot enable code omitted at build time. Build with sh ntfs/NTFS3G/build-experimental-app.sh. No image created.", code: 6)
 }
 
-func checkRegistrationFallback() {
+func checkRegistration() {
     // On macOS 15.6 FSClient can omit this module even when mount -F starts
     // and activates it. Absence from that API alone is not a consent failure.
     let task = Process()
     task.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
-    task.arguments = ["-m", "-v", "-p", "com.apple.fskit.fsmodule", "-i", expected]
+    task.arguments = ["-m", "-A", "-D", "-vv", "-p", "com.apple.fskit.fsmodule", "-i", expected]
     let pipe = Pipe()
     task.standardOutput = pipe
     do {
@@ -42,13 +50,12 @@ func checkRegistrationFallback() {
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         task.waitUntilExit()
         let output = String(decoding: data, as: UTF8.self)
-        guard task.terminationStatus == 0, output.contains(expected + "(") else {
-            fail("OpenCommander NTFS is not registered. Launch the experimental app and check its File System Extension in System Settings. No image created.", code: 3)
+        let expectedExtension = installedInfo.deletingLastPathComponent().deletingLastPathComponent().path
+        let paths = output.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard task.terminationStatus == 0, paths.contains("Path = " + expectedExtension) else {
+            fail("The selected OpenCommander NTFS extension is not registered. Launch the selected app and check File System Extensions in System Settings. No image created.", code: 3)
         }
-        print(output.trimmingCharacters(in: .whitespacesAndNewlines))
-        print("WARNING: FSClient omitted a registered module. This does not prove it is disabled.")
-        print("READY for isolated mount test; registration found, activation/write support NOT yet verified.")
-        exit(0)
+        print("Registered FSKit extension at \(expectedExtension)")
     } catch {
         fail("Could not inspect extension registration: \(error.localizedDescription)", code: 3)
     }
@@ -67,12 +74,15 @@ func checkExtension() {
             print("FSKit: \(module.bundleIdentifier) enabled=\(module.isEnabled)")
         }
         guard let module = modules?.first(where: { $0.bundleIdentifier == expected }) else {
-            checkRegistrationFallback()
-            return
+            checkRegistration()
+            print("WARNING: FSClient omitted a registered module. This does not prove it is disabled.")
+            print("READY for isolated mount test; registration found, activation/write support NOT yet verified.")
+            exit(0)
         }
         guard module.isEnabled else {
             fail("OpenCommander NTFS is disabled. Enable its File System Extension in System Settings. No image created.", code: 4)
         }
+        if candidate { checkRegistration() }
         print("PASS FSKit extension is visible and enabled (not a mount/write test).")
         exit(0)
     }

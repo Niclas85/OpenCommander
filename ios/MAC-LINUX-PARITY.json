@@ -1,7 +1,7 @@
 {
-  "reference": "origin/codex/linux-desktop@e3b2981ad5a88551be81b86b6c6453e26e2e2ff5",
+  "reference": "origin/codex/linux-desktop@4f8a05db4085697646bb1a543f1fc9591d18f62e",
   "target": "macOS / Mac Catalyst",
-  "verified_on": "2026-10-18",
+  "verified_on": "2026-12-05",
   "continuation_acceptance_2026_10_18": {
     "report": "docs/mac-continuation-2026-10-18.md",
     "implemented": "Bounded on-demand local folder-size report with explicit partial/error/limit outcomes; Command-L; shared safe literal local-path and file-URL parsing; Mac Documents alias correction; EN/DE handbook and messages",
@@ -139,7 +139,7 @@
     "complete_parity": false,
     "remaining": "Exhaustive external drag permutations, broader remaining recovery and handbook acceptance below. No new physical NTFS test without Elements."
   },
-  "status": "Latest Linux commit e3b2981 changes only website documentation. Verified incremental Mac build installed 2026-10-16, preserving the previous app. Authenticated upload/download recovery, confirmed replacement recovery after abrupt termination and replacement Undo passed with synthetic OneDrive files. Nested saved-session upload recovery passed fixtures. Installed app lists OneDrive without new login; post-install NTFS image write/read/detach/reattach recovery passed. No physical disk is currently connected. Full native parity and exhaustive external drag-and-drop acceptance remain open; see docs/mac-linux-parity-2026-10-16.md",
+  "status": "All 157 in-scope macOS acceptance cases are natively verified against the pinned Linux reference. Build 695 is installed. WebDAV and START-03 are excluded by user decision.",
   "implemented": [
     "Shared light/dark palette and two-pane styling",
     "Linux toolbar order, context-only extraction action, header Copy/Move and Dark switches",
@@ -177,7 +177,12 @@
     "Experimental NTFS precise timestamp updates, streaming native-cookie enumeration, checked read/metadata errors and resumed index-bitmap correction"
   ],
   "verified": {
-    "builds": ["Universal Mac Catalyst app, NTFS extension and UI-test target build-for-testing passed on 2026-10-14; arm64 and x86_64 binaries verified", "Mac Catalyst arm64 build with signing disabled passed on 2026-10-13", "Final Mac Catalyst signed experimental NTFS build on 2026-10-13", "Final iOS device-platform control build with signing disabled on 2026-10-13; current GitHub iOS Simulator build also passed"],
+    "builds": [
+      "Universal Mac Catalyst app, NTFS extension and UI-test target build-for-testing passed on 2026-10-14; arm64 and x86_64 binaries verified",
+      "Mac Catalyst arm64 build with signing disabled passed on 2026-10-13",
+      "Final Mac Catalyst signed experimental NTFS build on 2026-10-13",
+      "Final iOS device-platform control build with signing disabled on 2026-10-13; current GitHub iOS Simulator build also passed"
+    ],
     "automated": [
       "Read-only upstream CI run 38621972845 at a8839e0: Linux 400 passed, package build/upload and Apple job success. Does not verify this unpushed modified worktree or current FSKit module",
       "2026-10-14 continuation: 76 portable Linux cloud/config/OAuth/protocol/recovery tests and 27 portable Qt setup/transfer-details cases pass on this Mac, not a current real-Linux desktop run",
@@ -227,7 +232,7 @@
     "Full illustrated Mac screenshot handbook and interaction acceptance-plan parity",
     "Native direct Finder export, multi-folder export and internal drag/move/Undo/cancel passed on 2026-10-16; not every external application or modifier permutation is accepted",
     "Linux FUSE-dependent cases and interactive real Linux desktop acceptance remain unverified; the full headless suite and package build now pass on Linux CI",
-    "Xcode UI runner builds for this host but times out enabling automation mode; Developer mode is disabled and administrator authorization is unavailable. Separate visible CUA acceptance passed for the listed cases"
+    "Selected Xcode UI suites and signed-app desktop runs execute on this host. The current ledger records which original acceptance cases remain open."
   ],
   "ntfs": {
     "build_condition": "OPENCOMMANDER_NTFS3G_EXPERIMENTAL",
@@ -254,7 +259,14 @@
   "latest_upstream_batch": {
     "date": "2026-10-13",
     "linux_source_version": "0.3.25rc10 (unreleased)",
-    "new_linux_commits": ["7b87a72", "594b4d5", "567b95b", "96a2bdd", "9d79ef1", "9db1361"],
+    "new_linux_commits": [
+      "7b87a72",
+      "594b4d5",
+      "567b95b",
+      "96a2bdd",
+      "9d79ef1",
+      "9db1361"
+    ],
     "integration": "Initial Linux-only indexed patch plus newest source/release-draft working-tree patch; preserved all Mac work and Linux safety backports",
     "linux_headless_on_mac": "127 passed, 3 FUSE-dependent skipped in expanded cloud/OAuth/package-audit/safety subset; no complete Linux-host verification claim",
     "linux_qt_offscreen_on_mac": "27 targeted auth/iCloud/card/height/progress tests passed after explicit German test locale; historical platform-specific /proc failures remain documented",
@@ -290,5 +302,960 @@
     "system_permissions_changed": false,
     "folder_default_association_changed": false,
     "concurrent_ios_changes_preserved_and_excluded_from_mac_port_commits": true
-  }
+  },
+  "historical_reference": "origin/codex/linux-desktop@e3b2981ad5a88551be81b86b6c6453e26e2e2ff5",
+  "current_acceptance": {
+    "verified_on": "2026-12-08",
+    "complete_parity": true,
+    "authoritative_ledger": "docs/mac-linux-acceptance-ledger-2026-10-18.json",
+    "counts": {
+      "native_verified": 157
+    },
+    "scope_exclusions": [
+      "WebDAV",
+      "START-03"
+    ],
+    "installed_build": 695,
+    "installed_path": "/Applications/OpenCommander.app",
+    "release_evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/finder-folder-service-695/post-install-proof.json",
+    "requirements_audit": "docs/mac-open-case-requirements-audit.json",
+    "latest_notarized_candidate": {
+      "build": 695,
+      "notarization": "Accepted",
+      "distribution": "Passed",
+      "installed": true,
+      "coverage": "Native Finder service opens the selected desktop folder in the active OpenCommander pane. The system default folder association remains the open START-03 requirement. Physical NTFS post-install write, flush, rename and readback passed.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/finder-folder-service-695/post-install-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/finder-folder-service-695/distribution-gate.log"
+      ]
+    },
+    "latest_verified_candidate": {
+      "build": 681,
+      "notarized": true,
+      "installed": true,
+      "coverage": "REG-XP-152. Der native OneDrive-Client meldet während des echten Downloadstillstands Fortschritt und bricht nach der regulären Inaktivitätsfrist mit lokalisierter Fehlermeldung ab. Der gesonderte Test bestätigte 61’440 Fortschrittsbytes sowie bytegenaue Wiederholung. Build 681 öffnete im isolierten Profil ein eigenes lokales Video und lud die reale OneDrive-Liste. Die installierte Instanz startete, zeigte OneDrive und Elements. Der kleine NTFS-Dateisystemtest nach der Installation war erfolgreich. Der getrennte Mac-Testbuild 682 bestätigte CLOUD-10 nach einer echten OneDrive-Freigabe und widerrief die einzige Testfreigabe.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-preview-progress-live-681.VwWxRe/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-preview-progress-live-681.VwWxRe/onedrive-progress-regression.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-preview-progress-live-681.VwWxRe/installed-681-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-live-share-cancel-682.TjEmfa/proof.json"
+      ]
+    },
+    "previous_verified_candidate_2026_11_22": {
+      "build": 504,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/release-candidate-b504-tested-ntfs/notarized-verification.log",
+      "isolated_start": "ntfs/NTFS3G/.build-native/acceptance-20261030/release-candidate-b504-tested-ntfs/signed-start-proof.json",
+      "visible_onedrive_reauthentication": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-repair-b504-r2877/proof.json",
+      "live_google_drive_writeback": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-live-drive-writeback-b499-r2837/native-live-drive-writeback-b504-r2881-proof.json",
+      "live_google_drive_listing_deadline": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-live-drive-deadline-b504-r2883-proof.json",
+      "live_icloud_tree_restart": "ntfs/NTFS3G/.build-native/acceptance-20261030/icloud-cold-tree-resume-r2879/proof.json",
+      "native_smb_completion_receipt": "ntfs/NTFS3G/.build-native/acceptance-20261030/readonly-nas-d2-receipt-r2859/proof.json",
+      "installed_ntfs_disk_image": "ntfs/NTFS3G/.build-native/acceptance-20261030/fskit-cookie-installed-b504-r2877-verified.log",
+      "live_google_drive_mounted_deadline": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-mount-drive-deadline-b504-r2889-proof.json"
+    },
+    "latest_correction_report": "docs/cross-platform-regressions.md",
+    "linux_reference": "origin/codex/linux-desktop@4f8a05db4085697646bb1a543f1fc9591d18f62e",
+    "historical_sections": "Other dated sections retain their original results and limits; do not interpret them as current full acceptance.",
+    "previous_verified_candidate_build_544": {
+      "build": 544,
+      "coverage": "Developer ID signature and individually evidenced acceptance steps.",
+      "notarized": true,
+      "installed": false,
+      "signing": "ntfs/NTFS3G/.build-native/acceptance-20261030/release-current-b544-dec1.MSVBcb/sign.log",
+      "dropbox_interrupted_upload_and_readback": "ntfs/NTFS3G/.build-native/acceptance-20261030/live-dropbox-f5-roundtrip-b544.FuMpyP/resume-run.log",
+      "ntfs_exact_candidate_mount": "Guest mount refused: the registered FSKit module is disabled. No write performed.",
+      "ntfs_exact_candidate_guest_staging": "ntfs/NTFS3G/.build-native/acceptance-20261030/tart-d2-prebuilt-dec1.anotOY/fskit-b544-guest-stage.log",
+      "ntfs_exact_candidate_guest_registration": "ntfs/NTFS3G/.build-native/acceptance-20261030/tart-d2-prebuilt-dec1.anotOY/fskit-b544-guest-observe-registration.log",
+      "host_launchservices": "ntfs/NTFS3G/.build-native/acceptance-20261030/tart-d2-prebuilt-dec1.anotOY/fskit-b544-host-launchservices-proof.json",
+      "ntfs_exact_candidate_mount_evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/tart-d2-prebuilt-dec1.anotOY/TartGuestShare/Evidence/FSKIT-B544-D5EE7D72-A3CE-4697-894F-5648062A50BA/Mount.log"
+    },
+    "latest_signed_qa_candidate": {
+      "build": 546,
+      "scope": "Visible OAuth discard regression AUTH-03; non-optimized QA package with preview dylib and NTFS extension",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/qa-oauth-discard-b546-resume.Q6xZ2Y/build-receipt.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/qa-oauth-discard-b546-resume.Q6xZ2Y/sign-qa.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/qa-oauth-discard-b546-resume.Q6xZ2Y/native-oauth-discard.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/release-oauth-discard-b546.P0x4DL/proof.json"
+      ]
+    },
+    "previous_verified_candidate": {
+      "build": 546,
+      "coverage": "Regular signed arm64 Mac Catalyst; AUTH-03 visible cancellation and restart; NTFS section comparison to 545",
+      "notarized": false,
+      "installed": false,
+      "signing": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/release-oauth-discard-b546-optimized.A6PCqD/build-receipt.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/release-oauth-discard-b546-optimized.A6PCqD/signed-archive-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/release-oauth-discard-b546-optimized.A6PCqD/sign.log"
+      ],
+      "oauth_native_cancel_partial": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/release-oauth-discard-b546-optimized.A6PCqD/native-oauth-discard.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-Release546-j30tfzup/oauth-visible-evidence-from-captured-log.json"
+      ],
+      "ntfs_candidate_sections_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/release-oauth-discard-b546-optimized.A6PCqD/ntfs-driver-executable-sections.json",
+      "native_exact_ntfs_mount": true,
+      "native_exact_ntfs_mount_proof": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-FSKit546-exact.TvU5wf/proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-FSKit546-exact.TvU5wf/mounted-write-tests.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-FSKit546-exact.TvU5wf/independent-reopen.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-FSKit546-exact.TvU5wf/app-registration-cleanup.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-FSKit546-exact.TvU5wf/local-copied-app-cleanup.json"
+      ],
+      "native_ntfs_smb_copy_undo": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-FSKit546-NAS-undo.Y3YYdK/proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-FSKit546-NAS-undo.Y3YYdK/native-nas-transfer.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-FSKit546-NAS-undo.Y3YYdK/independent-kernel-readonly-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-FSKit546-NAS-undo.Y3YYdK/app-registration-cleanup.json"
+      ],
+      "live_dropbox_confirmed_share_revoke": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-ShareDropbox546-retest.djww6n/live-dropbox-native-share-b546-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-ShareDropbox546-retest.djww6n/run.log"
+      ],
+      "live_google_drive_confirmed_share_revoke": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-ShareDrive546.7PGeDh/live-drive-native-share-b546-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/OpenCommander-ShareDrive546.7PGeDh/run.log"
+      ]
+    },
+    "prior_iCloud_candidate": {
+      "build": 547,
+      "coverage": "Regular signed arm64 Mac Catalyst; controlled AUTH-06 visible status retention after website launch",
+      "notarized": false,
+      "installed": false,
+      "signing": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudStatus547.gcLT9z/build-receipt.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudStatus547.gcLT9z/sign.log"
+      ],
+      "auth06_native_evidence": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudStatus547.gcLT9z/546-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudStatus547.gcLT9z/547-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudStatus547.gcLT9z/547-web-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudStatus547.gcLT9z/547-code-proof.json"
+      ]
+    },
+    "prior_sharing_candidate": {
+      "build": 548,
+      "coverage": "Regular Developer ID signed arm64 Mac Catalyst; controlled CLOUD-10 on debug fixture build 548; matching NTFS section and provisioning profile comparison to 547",
+      "notarized": false,
+      "installed": false,
+      "signing": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ShareCancellation548.TXaq8R/release-build-receipt.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ShareCancellation548.TXaq8R/release-sign.log"
+      ],
+      "ntfs_candidate_sections_comparison": "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ShareCancellation548.TXaq8R/ntfs-sections.json",
+      "controlled_cloud_share_warning": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ShareCancellation548.TXaq8R/After-attached-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ShareCancellation548.TXaq8R/After-detached-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ShareCancellation548.TXaq8R/After-decline-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ShareCancellation548.TXaq8R/After-confirmed-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ShareCancellation548.TXaq8R/After-confirmed-late-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ShareCancellation548.TXaq8R/After-timeout-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ShareCancellation548.TXaq8R/After-denied-proof.json"
+      ],
+      "xctest_environment_limit": "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ShareCancellation548.TXaq8R/xctest.log",
+      "paired_native_provider_share_cancel": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/LiveShareCancel.rCEB1u/drive-attached-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/LiveShareCancel.rCEB1u/dropbox-detached-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/LiveShareCancel.rCEB1u/drive-retest.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/LiveShareCancel.rCEB1u/dropbox-retest.log"
+      ]
+    },
+    "prior_folder_size_candidate": {
+      "build": 549,
+      "coverage": "Regular Developer ID signed arm64 Catalyst. Visible repeat/timeout/retry with controlled OneDrive and 34-file live SMB folder-size proof. NTFS code sections match 548.",
+      "notarized": false,
+      "installed": false,
+      "signing": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderSize549.UjEvYA/build-receipt.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderSize549.UjEvYA/sign.log"
+      ],
+      "ntfs_candidate_sections_comparison": "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderSize549.UjEvYA/ntfs-sections.json",
+      "folder_size_native_evidence": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderSize549.UjEvYA/b548-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderSize549.UjEvYA/b549-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderSize549.UjEvYA/548-retest.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderSize549.UjEvYA/549.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderSize549.UjEvYA/smb-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderSize549.UjEvYA/smb.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderSize549.UjEvYA/smb-manifest-before.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderSize549.UjEvYA/smb-manifest-after.json"
+      ]
+    },
+    "prior_folder_handler_candidate": {
+      "build": 550,
+      "coverage": "Regular Developer-ID-signed arm64 Catalyst; START-03 confirmation check with read-only actual macOS handler query and controlled setter reply; NTFS sections match 549",
+      "notarized": false,
+      "installed": false,
+      "signing": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderRoute550.np51PL/build-receipt.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderRoute550.np51PL/sign.log"
+      ],
+      "ntfs_candidate_sections_comparison": "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderRoute550.np51PL/ntfs-sections.json",
+      "folder_handler_partial_evidence": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderRoute550.np51PL/launch-services-before.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/FolderRoute550.np51PL/read-only-regression.log"
+      ]
+    },
+    "prior_thumbnail_candidate": {
+      "build": 551,
+      "coverage": "Regular Developer-ID signed arm64 Catalyst. Thumbnail decoder byte boundary regressions; native Drive boundary and foreground check",
+      "notarized": false,
+      "installed": false,
+      "signing": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ThumbnailLimit551.mi8jmW/build-receipt.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ThumbnailLimit551.mi8jmW/sign.log"
+      ],
+      "ntfs_candidate_sections_comparison": "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ThumbnailLimit551.mi8jmW/ntfs-sections.json",
+      "thumbnail_limit_evidence": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ThumbnailLimit551.mi8jmW/before.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ThumbnailLimit551.mi8jmW/after.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ThumbnailLimit551.mi8jmW/image-suite.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ThumbnailLimit551.mi8jmW/proof-drive.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ThumbnailLimit551.mi8jmW/live-drive-retest.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ThumbnailLimit551.mi8jmW/listing-trace.jsonl"
+      ]
+    },
+    "previous_installed_ntfs_disk_image": "ntfs/NTFS3G/.build-native/acceptance-20261030/host-native-fskit-b544.C2VKXp/installed-exact.log",
+    "installed_ntfs_after_usb_reconnect": "ntfs/NTFS3G/.build-native/acceptance-20261030/device01-physical-627.5rmx93md/ntfs-update-helper-regression.json",
+    "previous_verified_candidate_build_552": {
+      "build": 552,
+      "coverage": "Regular Developer-ID signed arm64 Catalyst. Controlled native iCloud transient 503 classification and explicit retry, 31 runtime tests; matches NTFS driver sections from 551.",
+      "notarized": false,
+      "installed": false,
+      "signing": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudRetry.CFkKGE/build-receipt.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudRetry.CFkKGE/sign.log"
+      ],
+      "ntfs_candidate_sections_comparison": "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudRetry.CFkKGE/ntfs-sections.json",
+      "icloud_retry_evidence": [
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudRetry.CFkKGE/551-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudRetry.CFkKGE/552-proof.json",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudRetry.CFkKGE/551-retest.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudRetry.CFkKGE/552.log",
+        "/private/tmp/OpenCommander-APFS-QAWorkspace.ce6sHws9/ICloudRetry.CFkKGE/runtime.log"
+      ]
+    },
+    "installed_ntfs_physical_write_read": "ntfs/NTFS3G/.build-native/acceptance-20261030/ntfs-stale-helper-632.oDdfIVjY/physical-elements-proof.json",
+    "onedrive_component_suite": {
+      "date": "2026-12-05",
+      "checks_reported": 146,
+      "scope": "Full OneDrive Swift component suite with both cancellation boundaries for sharing, using controlled transport and owned temporary files.",
+      "evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-share-cancel-633.a2X1VUHl/full.log"
+    },
+    "onedrive_native_parallel_and_peer_cancel": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-installed-627-readonly.bIbncvn4/verified-live.json",
+    "onedrive_native_restart_existing_login": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-live-restart-recheck-627.vH2uqZMG/proof.json",
+    "onedrive_native_restart_owned_folder": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-owned-folder-restart-627.XTh1AkzH/scope-verification.json",
+    "onedrive_native_restart_full_root_census": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-root-census-627.olDvhqka/proof.json",
+    "latest_signed_candidate": {
+      "build": 650,
+      "status": "Build 650 mit REG-XP-136 ist als Catalyst-Release gebaut und mit Developer ID signiert. Apple-Notarisierung und Distributionsprüfung bestanden. Die 42 geprüften NTFS-Treiberabschnitte, Berechtigungen und Profile stimmen mit Build 649 überein. Die Build-Abbilder wurden getrennt und entfernt. Der sichtbare Nachtest wartet auf eine entsperrte Sitzung. Build 627 bleibt installiert.",
+      "installed": false,
+      "notarization": "Accepted",
+      "distribution": "Passed",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/history-save-retry-release-650.861_oqrr/notarized-650-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/history-save-retry-release-650.861_oqrr/notarized-650-verification.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/history-save-retry-release-650.861_oqrr/ntfs-650-payload-parity.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/history-save-retry-release-650.861_oqrr/scratch-cleanup.log"
+      ]
+    },
+    "previous_notarized_candidate_632": {
+      "build": 632,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/ntfs-stale-helper-632.oDdfIVjY/notarized-verification.log",
+      "repair_classification_live_xpc": "ntfs/NTFS3G/.build-native/acceptance-20261030/ntfs-stale-helper-632.oDdfIVjY/live-signed-xpc.log",
+      "ntfs_helper_tests": "ntfs/NTFS3G/.build-native/acceptance-20261030/ntfs-stale-helper-632.oDdfIVjY/regression-final.log",
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/ntfs-stale-helper-632.oDdfIVjY/ntfs-payload-parity.json",
+      "remaining_for_install": "Visible helper re-registration and write verification of the exact app build, and live OneDrive outage follow-up.",
+      "isolated_visible_safe_eject": "ntfs/NTFS3G/.build-native/acceptance-20261030/icloud-production-preflight-627.ygPAaujn/candidate-smoke/proof.json"
+    },
+    "previous_notarized_candidate_633": {
+      "build": 633,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/elements-native-drag-632.iwn9nrkC/notarized-633-verification.log",
+      "native_elements_chained_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/elements-native-drag-632.iwn9nrkC/proof-633.json",
+      "installed": false,
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/elements-native-drag-632.iwn9nrkC/ntfs-633-payload-parity.json",
+      "running_ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/elements-native-drag-632.iwn9nrkC/ntfs-633-running-driver-parity.json",
+      "remaining_for_install": "Visible helper re-registration under the final installation and remaining macOS acceptance, including the OneDrive live outage.",
+      "native_elements_fn_f5_copy": "ntfs/NTFS3G/.build-native/acceptance-20261030/elements-native-fn-copy-633.o8e90jpD/verified-fn-copy.json"
+    },
+    "previous_notarized_candidate_635": {
+      "build": 635,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-safe-eject-partitions.lswbpesf/notarized-635-verification.log",
+      "native_safe_eject_multiple_partitions": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-safe-eject-partitions.lswbpesf/ui-final/proof.json",
+      "native_elements_fn_f5_copy": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-safe-eject-partitions.lswbpesf/elements-635/verified-fn-copy.json",
+      "installed": false,
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-safe-eject-partitions.lswbpesf/ntfs-635-payload-parity.json",
+      "running_ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-safe-eject-partitions.lswbpesf/ntfs-635-running-driver-parity.json",
+      "remaining_for_install": "Visible helper re-registration under the final installation and remaining macOS acceptance, including the OneDrive live outage."
+    },
+    "previous_notarized_candidate_636": {
+      "build": 636,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/ntfs-helper-preflight-636.wDzKhLSe/notarized-636-verification.log",
+      "authenticated_stale_helper_preflight": "ntfs/NTFS3G/.build-native/acceptance-20261030/ntfs-helper-preflight-636.wDzKhLSe/verified-preflight-proof.json",
+      "isolated_visible_safe_eject": "ntfs/NTFS3G/.build-native/acceptance-20261030/ntfs-helper-preflight-636.wDzKhLSe/eject-smoke/proof.json",
+      "installed": false,
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/ntfs-helper-preflight-636.wDzKhLSe/ntfs-636-payload-parity.json",
+      "remaining_for_install": "Visible helper re-registration under the final installation and remaining macOS acceptance, including the OneDrive live outage."
+    },
+    "previous_signed_candidate_637": {
+      "build": 637,
+      "regression": "REG-XP-133",
+      "release_build": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-live-preview-limit627.VXhKoojB/build-637.log",
+      "signature": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-live-preview-limit627.VXhKoojB/sign-637.log",
+      "live_627_timeout_and_limit": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-live-preview-limit627.VXhKoojB/verified-live-proof.json",
+      "onedrive_timeout_component_test": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-live-preview-limit627.VXhKoojB/onedrive-timeout-final.log",
+      "notarized": false,
+      "installed": false
+    },
+    "previous_notarized_candidate_638": {
+      "build": 638,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-flat-resume-undo-638.nd8zBb86/notarized-638-verification.log",
+      "native_onedrive_flat_resume_and_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-flat-resume-undo-638.nd8zBb86/flat-resume.log",
+      "onedrive_component_suite": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-flat-resume-undo-638.nd8zBb86/onedrive-tests.log",
+      "isolated_visible_safe_eject": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-flat-resume-undo-638.nd8zBb86/eject-smoke/proof.json",
+      "installed": false,
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-flat-resume-undo-638.nd8zBb86/ntfs-638-payload-parity.json",
+      "remaining_for_install": "Visible helper re-registration and a USB reconnect under the final installation, live automatic timeout recovery and remaining macOS acceptance.",
+      "notarized": true,
+      "visible_live_onedrive_resume_and_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-live-resume-638.VTPRpRfU/verified-638-live-resume-undo.json"
+    },
+    "previous_notarized_candidate_639": {
+      "build": 639,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/notarized-639-verification.log",
+      "native_onedrive_flat_resume_and_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/graph-file-checkpoint-final.log",
+      "onedrive_component_suite": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/onedrive-tests.log",
+      "isolated_visible_safe_eject": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/eject-smoke/proof.json",
+      "installed": false,
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/ntfs-639-payload-parity.json",
+      "remaining_for_install": "Live OneDrive Undo correction, automated timeout coverage in the live provider and cleanup of owned failed test items, visible NTFS helper re-registration and USB reconnect, and remaining macOS acceptance.",
+      "notarized": true,
+      "visible_live_onedrive_acknowledged_upload": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/live-one-drive-48mib/proof.json"
+    },
+    "previous_notarized_candidate_640": {
+      "build": 640,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/notarized-640-verification.log",
+      "native_onedrive_flat_resume_and_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/graph-file-undo-single-read.log",
+      "onedrive_component_suite": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/onedrive-tests.log",
+      "installed": false,
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/ntfs-640-payload-parity.json",
+      "remaining_for_install": "Automatic fragment timeout with the live provider, visible NTFS helper re-registration and USB reconnect, and remaining macOS acceptance.",
+      "notarized": true,
+      "visible_live_onedrive_acknowledged_upload": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/live-one-drive-48mib/proof.json",
+      "visible_live_onedrive_undo_of_existing_receipt": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/live-retry-known-undo/verified-640-live-undo.json",
+      "isolated_visible_safe_eject_build_639": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/eject-smoke/proof.json",
+      "legacy_onedrive_recovery_and_cleanup": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/legacy-own-upload-recovery/verified-legacy-upload-recovery.json",
+      "isolated_visible_safe_eject": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/eject-smoke/proof.json"
+    },
+    "previous_notarized_candidate_641": {
+      "build": 641,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/ext4-driver-qualification.N2DQKVUq/notarized-641-verification.log",
+      "native_onedrive_flat_resume_and_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/graph-file-undo-single-read.log",
+      "onedrive_component_suite": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/onedrive-tests.log",
+      "installed": false,
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/ext4-driver-qualification.N2DQKVUq/ntfs-641-payload-parity.json",
+      "remaining_for_install": "Native ext4 read/write acceptance needs an enabled compatible driver. Automatic OneDrive fragment-timeout recovery, NTFS helper re-registration and USB reconnect, and remaining macOS acceptance.",
+      "notarized": true,
+      "visible_live_onedrive_acknowledged_upload": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/live-one-drive-48mib/proof.json",
+      "visible_live_onedrive_undo_of_existing_receipt": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/live-retry-known-undo/verified-640-live-undo.json",
+      "isolated_visible_safe_eject_build_639": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/eject-smoke/proof.json",
+      "legacy_onedrive_recovery_and_cleanup": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/legacy-own-upload-recovery/verified-legacy-upload-recovery.json",
+      "ext4_mbr_driver_notice": "ntfs/NTFS3G/.build-native/acceptance-20261030/ext4-driver-qualification.N2DQKVUq/candidate-mbr/receipt.json",
+      "ext4_gpt_driver_notice": "ntfs/NTFS3G/.build-native/acceptance-20261030/ext4-driver-qualification.N2DQKVUq/candidate-gpt/receipt.json",
+      "isolated_visible_safe_eject_build_640": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/eject-smoke/proof.json"
+    },
+    "previous_notarized_candidate_645": {
+      "build": 645,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-content-revision-645.LsinuoZk/notarized-645-verification.log",
+      "native_onedrive_flat_resume_and_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/graph-file-undo-single-read.log",
+      "onedrive_component_suite": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/onedrive-tests.log",
+      "installed": false,
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-content-revision-645.LsinuoZk/ntfs-645-payload-parity.json",
+      "remaining_for_install": "Complete remaining macOS acceptance, including cross-provider outages, native ext4 with an enabled driver, and visible NTFS helper re-registration and USB reconnect.",
+      "notarized": true,
+      "visible_live_onedrive_acknowledged_upload": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/live-one-drive-48mib/proof.json",
+      "visible_live_onedrive_undo_of_existing_receipt": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/live-retry-known-undo/verified-640-live-undo.json",
+      "isolated_visible_safe_eject_build_639": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/eject-smoke/proof.json",
+      "legacy_onedrive_recovery_and_cleanup": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/legacy-own-upload-recovery/verified-legacy-upload-recovery.json",
+      "isolated_visible_safe_eject_build_640": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/eject-smoke/proof.json",
+      "native_onedrive_content_revision_regression": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-content-revision-645.LsinuoZk/content-revision-regression.log",
+      "native_onedrive_legacy_content_revision_live": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-content-revision-645.LsinuoZk/live/verified-legacy-revision-recovery.json",
+      "ext4_gpt_driver_notice_build_641": "ntfs/NTFS3G/.build-native/acceptance-20261030/ext4-driver-qualification.N2DQKVUq/candidate-gpt/receipt.json",
+      "ext4_mbr_driver_notice_build_641": "ntfs/NTFS3G/.build-native/acceptance-20261030/ext4-driver-qualification.N2DQKVUq/candidate-mbr/receipt.json"
+    },
+    "google_setup_quota_retry_candidate": {
+      "build": 647,
+      "status": "Developer ID signed, notarized, and Gatekeeper verified. Safe eject passed on an isolated exFAT image. Not installed.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/cloud-runtime-tests.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/cloud-oauth-tests.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/localization.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/build.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/sign.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/ntfs-647-payload-parity.json"
+      ],
+      "visible_automatic_retry_after_cooldown": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/native-ui/success/proof.json",
+      "visible_cancel_during_cooldown": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/native-ui/cancel/proof.json",
+      "physical_elements_exfat_round_trip": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-exfat-elements-647.seje355v/proof.json",
+      "explicit_launchservices_unicode_folder_dispatch": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-folder-receive-647.9SK30wuK/proof.json",
+      "drive_video_visible_stall_and_playing_after_retry": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-video-stall-647.6srfjair/proof.json",
+      "notarization": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/notarized-647-proof.json",
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/notarized-647-verification.log",
+      "native_safe_eject": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/eject-smoke/proof.json",
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/ntfs-647-payload-parity.json",
+      "installed": false
+    },
+    "previous_verified_candidate_631": {
+      "build": 631,
+      "notarized": true,
+      "installed": false,
+      "coverage": "Isolated macOS start, visible eject of an owned HFS+ image, 13 NTFS helper and access-policy checks, signature and distribution verification.",
+      "smoke_evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/candidate-631-onedrive-root.ddRSvbAM/smoke-proof.json",
+      "ntfs_candidate_sections_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/candidate-631-onedrive-root.ddRSvbAM/ntfs-payload-parity.json",
+      "remaining_for_install": "Real NTFS write/read-back on Elements after old privileged helper restart, and live OneDrive outage follow-up.",
+      "live_google_drive_writeback": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-writeback-631.cc6wBahY/early-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-writeback-631.cc6wBahY/ui-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-writeback-631.cc6wBahY/online-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-writeback-631.cc6wBahY/cleanup.txt"
+      ],
+      "live_google_oauth": "ntfs/NTFS3G/.build-native/acceptance-20261030/live-google-oauth-631.Sp2T46hB/proof.json"
+    },
+    "previous_notarized_candidate_646": {
+      "build": 646,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-readback-timeout-646.GmT7qxEU/notarized-646-verification.log",
+      "native_onedrive_flat_resume_and_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/graph-file-undo-single-read.log",
+      "onedrive_component_suite": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/onedrive-tests.log",
+      "installed": false,
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-readback-timeout-646.GmT7qxEU/ntfs-646-payload-parity.json",
+      "remaining_for_install": "Remaining macOS acceptance, including the cross-provider checklists, native ext4 with a compatible enabled driver, and visible NTFS helper re-registration and USB reconnect.",
+      "visible_live_onedrive_acknowledged_upload": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/live-one-drive-48mib/proof.json",
+      "visible_live_onedrive_undo_of_existing_receipt": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/live-retry-known-undo/verified-640-live-undo.json",
+      "isolated_visible_safe_eject_build_639": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/eject-smoke/proof.json",
+      "legacy_onedrive_recovery_and_cleanup": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/legacy-own-upload-recovery/verified-legacy-upload-recovery.json",
+      "isolated_visible_safe_eject_build_640": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/eject-smoke/proof.json",
+      "native_onedrive_content_revision_regression": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-content-revision-645.LsinuoZk/content-revision-regression.log",
+      "native_onedrive_legacy_content_revision_live": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-content-revision-645.LsinuoZk/live/verified-legacy-revision-recovery.json",
+      "ext4_gpt_driver_notice_build_641": "ntfs/NTFS3G/.build-native/acceptance-20261030/ext4-driver-qualification.N2DQKVUq/candidate-gpt/receipt.json",
+      "ext4_mbr_driver_notice_build_641": "ntfs/NTFS3G/.build-native/acceptance-20261030/ext4-driver-qualification.N2DQKVUq/candidate-mbr/receipt.json",
+      "dropbox_relocation_timeout_regression": "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-readback-timeout-646.GmT7qxEU/provider-timeout-recovery-tests.log",
+      "dropbox_relocation_visible_move_and_undo_after_restart": "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-readback-timeout-646.GmT7qxEU/live/proof.json",
+      "google_drive_relocation_visible_move_and_undo_after_restart": "ntfs/NTFS3G/.build-native/acceptance-20261030/visible646-google-relocation.G0FcvU0g/proof.json",
+      "dropbox_external_writeback_visible_restart_and_undo_refusal": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-writeback-646.qfeu4ipg/online-proof.json",
+      "dropbox_visible_fast_preview_navigation_and_escape": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-preview-646._t8mv3ph/proof.json",
+      "google_drive_visible_media_navigation_and_preview_process_exit": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-media-cancel-646.jm4vgjk5/proof.json",
+      "dropbox_visible_share_stop_and_independent_permissions": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-share-stop-646.gw_n14wx/proof.json"
+    },
+    "previous_signed_candidate_646": {
+      "build": 646,
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-readback-timeout-646.GmT7qxEU/notarized-646-verification.log",
+      "native_onedrive_flat_resume_and_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/graph-file-undo-single-read.log",
+      "onedrive_component_suite": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/onedrive-tests.log",
+      "installed": false,
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-readback-timeout-646.GmT7qxEU/ntfs-646-payload-parity.json",
+      "remaining_for_install": "Remaining macOS acceptance, including the cross-provider checklists, native ext4 with a compatible enabled driver, and visible NTFS helper re-registration and USB reconnect.",
+      "notarized": true,
+      "visible_live_onedrive_acknowledged_upload": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/live-one-drive-48mib/proof.json",
+      "visible_live_onedrive_undo_of_existing_receipt": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/live-retry-known-undo/verified-640-live-undo.json",
+      "isolated_visible_safe_eject_build_639": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-upload-acknowledgement.EO9v8xZS/eject-smoke/proof.json",
+      "legacy_onedrive_recovery_and_cleanup": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/legacy-own-upload-recovery/verified-legacy-upload-recovery.json",
+      "isolated_visible_safe_eject_build_640": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-undo-readback-640.2Nlu72mY/eject-smoke/proof.json",
+      "native_onedrive_content_revision_regression": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-content-revision-645.LsinuoZk/content-revision-regression.log",
+      "native_onedrive_legacy_content_revision_live": "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-content-revision-645.LsinuoZk/live/verified-legacy-revision-recovery.json",
+      "ext4_gpt_driver_notice_build_641": "ntfs/NTFS3G/.build-native/acceptance-20261030/ext4-driver-qualification.N2DQKVUq/candidate-gpt/receipt.json",
+      "ext4_mbr_driver_notice_build_641": "ntfs/NTFS3G/.build-native/acceptance-20261030/ext4-driver-qualification.N2DQKVUq/candidate-mbr/receipt.json",
+      "dropbox_relocation_timeout_regression": "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-readback-timeout-646.GmT7qxEU/provider-timeout-recovery-tests.log",
+      "dropbox_relocation_visible_move_and_undo_after_restart": "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-readback-timeout-646.GmT7qxEU/live/proof.json",
+      "google_drive_relocation_visible_move_and_undo_after_restart": "ntfs/NTFS3G/.build-native/acceptance-20261030/visible646-google-relocation.G0FcvU0g/proof.json",
+      "dropbox_external_writeback_visible_restart_and_undo_refusal": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-writeback-646.qfeu4ipg/online-proof.json",
+      "dropbox_visible_fast_preview_navigation_and_escape": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-preview-646._t8mv3ph/proof.json",
+      "google_drive_visible_media_navigation_and_preview_process_exit": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-media-cancel-646.jm4vgjk5/proof.json",
+      "dropbox_visible_share_stop_and_independent_permissions": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-share-stop-646.gw_n14wx/proof.json"
+    },
+    "cross_provider_move_fresh_entry_read": {
+      "status": "5. Dezember 2026, Build 648. Der Catalyst-Release-Build, die Developer-ID-Signatur, die Apple-Notarisierung und die Distributionsprüfung waren erfolgreich. Die 42 dateibasierten NTFS-Treiberabschnitte, Berechtigungen und das Profil stimmten mit Build 647 überein. Das eigene Build-Abbild wurde sicher getrennt und entfernt, während Elements schreibbar eingebunden blieb. Der Live-Zeitvergleich und die vollständigen CLOUD-03-Schritte sind noch offen.",
+      "latest_signed_build_before_change": 647,
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cross-move-fresh-read.kwwbfa2E/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cross-move-fresh-read.kwwbfa2E/baseline.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cross-move-fresh-read.kwwbfa2E/optimized.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cross-move-fresh-read.kwwbfa2E/Probe.swift",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/notarized-648-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/notarized-648-verification.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/ntfs-648-payload-parity.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/scratch-cleanup.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/build.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/flat-move-retirement.log",
+        "ios/tests/CloudCheckpointTests/FlatMoveRetirement.swift"
+      ],
+      "automated_regression_cases_passed": 2,
+      "process_interruption_and_cold_undo": {
+        "coverage": "5. Dezember 2026, erfolgreicher Live-Nachtest der macOS-Transferlogik von Build 648 mit jeweils einer kleinen eigenen Datei. Ein gezielter Abbruch beendete den isolierten Testprozess nach der Veröffentlichung auf Dropbox und vor dem Entfernen der Quelle auf Google Drive. Ein neuer Prozess fand denselben pausierten Auftrag und bestätigte beide Providerobjekte unabhängig. Fortsetzen behielt die Auftrags-ID und die veröffentlichte Dropbox-ID bei und schrieb genau einen Verschiebebeleg (225.31 Sekunden für die Phase). Ein weiterer Prozess führte Rückgängig aus (110.68 Sekunden für die Phase). Die unabhängige Anbieterabfrage bestätigte danach auf beiden Diensten dieselben ursprünglichen IDs und Bytes. Beide eigenen Cloud-Testordner wurden entfernt. Die bisherige Installation und Produktionskonfigurationen wurden per Hash bestätigt. Der optionale zweite Retry war in diesem Lauf nicht erforderlich. Die sichtbare App-Abnahme und die übrigen Anbieter bleiben offen.",
+        "evidence": [
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/headless-cross-move-648-recovery.hstvlzda/proof.json",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/headless-cross-move-648-recovery.hstvlzda/owned-cleanup.json",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/headless-cross-move-648-recovery.hstvlzda/crash-owned-cross-queued-replace.log",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/headless-cross-move-648-recovery.hstvlzda/resume-owned-cross-queued-replace.log",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/headless-cross-move-648-recovery.hstvlzda/undo-owned-cross-queued-replace.log",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/headless-cross-move-648-recovery.hstvlzda/transport-summary.jsonl",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/headless-cross-move-648-recovery.hstvlzda/run.py"
+        ],
+        "visible_native_app_test": false
+      },
+      "latest_visible_live_candidate": {
+        "build": 650,
+        "status": "passed",
+        "seconds_to_committed_history": 363.35,
+        "evidence": [
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-650.8F4NsQg8/proof.json",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-650.8F4NsQg8/queue-phases.jsonl",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-650.8F4NsQg8/run.log",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-650.8F4NsQg8/owned-cleanup.json",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-650.8F4NsQg8/scratch-cleanup.log"
+        ]
+      }
+    },
+    "previous_signed_candidate_647": {
+      "build": 647,
+      "status": "Developer ID signed, notarized, and Gatekeeper verified. Safe eject passed on an isolated exFAT image. Not installed.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/cloud-runtime-tests.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/cloud-oauth-tests.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/localization.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/build.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/sign.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/ntfs-647-payload-parity.json"
+      ],
+      "visible_automatic_retry_after_cooldown": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/native-ui/success/proof.json",
+      "visible_cancel_during_cooldown": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/native-ui/cancel/proof.json",
+      "physical_elements_exfat_round_trip": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-exfat-elements-647.seje355v/proof.json",
+      "explicit_launchservices_unicode_folder_dispatch": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-folder-receive-647.9SK30wuK/proof.json",
+      "drive_video_visible_stall_and_playing_after_retry": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-video-stall-647.6srfjair/proof.json",
+      "notarization": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/notarized-647-proof.json",
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/notarized-647-verification.log",
+      "native_safe_eject": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/eject-smoke/proof.json",
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/ntfs-647-payload-parity.json",
+      "installed": false,
+      "dropbox_live_list_cancel_and_reopen": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-list-cancel-647.r66hdugu/proof.json",
+      "dropbox_live_upload_stall_resume_and_undo": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-upload-resume-647.ipiqdatx/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-upload-resume-647.ipiqdatx/independent-after-undo.json"
+      ],
+      "google_drive_live_upload_stall_resume_and_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-upload-resume-647.58zry_hh/proof.json",
+      "google_drive_to_dropbox_replace_provider_state_without_ui_completion": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-replace-647.7h7z7bvg/independent-cleanup-proof.json",
+      "google_drive_to_dropbox_replace_and_undo_after_restart": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-647.690741mb/proof.json"
+    },
+    "previous_notarized_candidate_647": {
+      "build": 647,
+      "status": "Developer ID signed, notarized, and Gatekeeper verified. Safe eject passed on an isolated exFAT image. Not installed.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/cloud-runtime-tests.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/cloud-oauth-tests.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/localization.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/build.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/sign.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/ntfs-647-payload-parity.json"
+      ],
+      "visible_automatic_retry_after_cooldown": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/native-ui/success/proof.json",
+      "visible_cancel_during_cooldown": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/native-ui/cancel/proof.json",
+      "physical_elements_exfat_round_trip": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-exfat-elements-647.seje355v/proof.json",
+      "explicit_launchservices_unicode_folder_dispatch": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-folder-receive-647.9SK30wuK/proof.json",
+      "drive_video_visible_stall_and_playing_after_retry": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-video-stall-647.6srfjair/proof.json",
+      "notarization": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/notarized-647-proof.json",
+      "distribution": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/notarized-647-verification.log",
+      "native_safe_eject": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/eject-smoke/proof.json",
+      "ntfs_module_comparison": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/ntfs-647-payload-parity.json",
+      "installed": false,
+      "dropbox_live_list_cancel_and_reopen": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-list-cancel-647.r66hdugu/proof.json",
+      "dropbox_live_upload_stall_resume_and_undo": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-upload-resume-647.ipiqdatx/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-upload-resume-647.ipiqdatx/independent-after-undo.json"
+      ],
+      "google_drive_live_upload_stall_resume_and_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-upload-resume-647.58zry_hh/proof.json",
+      "google_drive_to_dropbox_replace_provider_state_without_ui_completion": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-replace-647.7h7z7bvg/independent-cleanup-proof.json",
+      "google_drive_to_dropbox_replace_and_undo_after_restart": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-647.690741mb/proof.json"
+    },
+    "previous_signed_candidate_648": {
+      "build": 648,
+      "status": "5. Dezember 2026, Build 648. Der Catalyst-Release-Build, die Developer-ID-Signatur, die Apple-Notarisierung und die Distributionsprüfung waren erfolgreich. Die 42 dateibasierten NTFS-Treiberabschnitte, Berechtigungen und das Profil stimmten mit Build 647 überein. Das eigene Build-Abbild wurde sicher getrennt und entfernt, während Elements schreibbar eingebunden blieb. Der Live-Zeitvergleich und die vollständigen CLOUD-03-Schritte sind noch offen.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/notarized-648-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/notarized-648-verification.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/ntfs-648-payload-parity.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/scratch-cleanup.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/build.log"
+      ],
+      "installed": false,
+      "notarization": "Accepted",
+      "distribution": "Passed"
+    },
+    "cloud_receipt_persistence_out_of_space": {
+      "regression": "REG-XP-135",
+      "build": 649,
+      "confirmed_in_code_test": true,
+      "caused_previous_live_stall_confirmed": false,
+      "visible_app_check_passed": false,
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/build.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/sign.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/ntfs-649-payload-parity.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/cloud-queue-suite.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc.9xrkf43u/fixed.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/notarized-649-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/notarized-649-verification.log"
+      ]
+    },
+    "previous_notarized_candidate_648": {
+      "build": 648,
+      "status": "5. Dezember 2026, Build 648. Der Catalyst-Release-Build, die Developer-ID-Signatur, die Apple-Notarisierung und die Distributionsprüfung waren erfolgreich. Die 42 dateibasierten NTFS-Treiberabschnitte, Berechtigungen und das Profil stimmten mit Build 647 überein. Das eigene Build-Abbild wurde sicher getrennt und entfernt, während Elements schreibbar eingebunden blieb. Der Live-Zeitvergleich und die vollständigen CLOUD-03-Schritte sind noch offen.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/notarized-648-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/notarized-648-verification.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/ntfs-648-payload-parity.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/scratch-cleanup.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-move-release-648.3f1666b0/build.log"
+      ],
+      "installed": false,
+      "notarization": "Accepted",
+      "distribution": "Passed"
+    },
+    "previous_signed_candidate_649": {
+      "build": 649,
+      "installed": false,
+      "status": "Build 649 mit REG-XP-135 ist als Catalyst-Release gebaut, mit Developer ID signiert und von Apple notarisiert. Die Distributionsprüfung und alle 71 Cloud-Warteschlangentests bestanden. Die 42 dateibasierten NTFS-Treiberabschnitte, Berechtigungen und Profile stimmen mit Build 648 überein. Der sichtbare Nachtest war bei gesperrter macOS-Sitzung nicht möglich. Build 627 ist weiterhin installiert.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/build.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/sign.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/ntfs-649-payload-parity.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/cloud-queue-suite.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/notarized-649-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/notarized-649-verification.log"
+      ],
+      "notarization": "Accepted",
+      "distribution": "Passed"
+    },
+    "previous_notarized_candidate_649": {
+      "build": 649,
+      "installed": false,
+      "status": "Build 649 mit REG-XP-135 ist als Catalyst-Release gebaut, mit Developer ID signiert und von Apple notarisiert. Die Distributionsprüfung und alle 71 Cloud-Warteschlangentests bestanden. Die 42 dateibasierten NTFS-Treiberabschnitte, Berechtigungen und Profile stimmen mit Build 648 überein. Der sichtbare Nachtest war bei gesperrter macOS-Sitzung nicht möglich. Build 627 ist weiterhin installiert.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/build.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/sign.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/ntfs-649-payload-parity.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/cloud-queue-suite.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/notarized-649-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/cloud-queue-enospc-release-649.6sq85h1r/notarized-649-verification.log"
+      ],
+      "notarization": "Accepted",
+      "distribution": "Passed"
+    },
+    "previous_verified_candidate_647": {
+      "build": 647,
+      "notarized": true,
+      "installed": false,
+      "coverage": "Targeted native acceptance and package gate, with full acceptance still open.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/notarized-647-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/notarized-647-verification.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-setup-quota-retry-647.OAEBkNyP/eject-smoke/proof.json"
+      ],
+      "dropbox_live_list_cancel_and_reopen": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-list-cancel-647.r66hdugu/proof.json",
+      "dropbox_live_upload_stall_resume_and_undo": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-upload-resume-647.ipiqdatx/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-dropbox-upload-resume-647.ipiqdatx/independent-after-undo.json"
+      ],
+      "google_drive_live_upload_stall_resume_and_undo": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-upload-resume-647.58zry_hh/proof.json",
+      "google_drive_to_dropbox_replace_provider_state_without_ui_completion": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-replace-647.7h7z7bvg/independent-cleanup-proof.json",
+      "google_drive_to_dropbox_replace_and_undo_after_restart": "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-647.690741mb/proof.json"
+    },
+    "history_save_retry": {
+      "build": 650,
+      "regression": "REG-XP-136",
+      "visible_retry_passed": true,
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-history-enospc-650.0k1ur7fc/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-history-enospc-650.0k1ur7fc/run.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-history-enospc-650.0k1ur7fc/scratch-cleanup.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/visible-history-enospc-650.AZ4RQVpb/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/visible-history-enospc-650.AZ4RQVpb/run.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/visible-history-enospc-650.AZ4RQVpb/seed.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/visible-history-enospc-650.AZ4RQVpb/window.swift",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/visible-history-enospc-650.AZ4RQVpb/scratch-cleanup.log"
+      ]
+    },
+    "dropbox_share_cancel_after_provider_acceptance": {
+      "build": 651,
+      "qa_only": true,
+      "installed": false,
+      "visible_warning_after_real_provider_submission": true,
+      "verified_link_revoked": true,
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-post-submit-651-acceptance.o_vppcmm/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-post-submit-651-acceptance.o_vppcmm/visible-create.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-post-submit-651-acceptance.o_vppcmm/visible-cancel.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-post-submit-651-acceptance.o_vppcmm/run.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-post-submit-651-acceptance.o_vppcmm/acceptance-only-hold.patch",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-post-submit-651-acceptance.o_vppcmm/window.swift",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-post-submit-651-acceptance.o_vppcmm/run.py",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-post-submit-651-acceptance.o_vppcmm/scratch-cleanup.log"
+      ]
+    },
+    "previous_verified_candidate_650": {
+      "build": 650,
+      "notarized": true,
+      "installed": false,
+      "coverage": "5. Dezember 2026, sichtbarer Nachtest REG-XP-136 mit notarisiertem Build 650. Der signierte App-Prozess öffnete auf einem tatsächlich vollen 180-MiB-APFS-Testabbild einen gültigen synthetischen Abschlussbeleg. Der gespeicherte Beleg blieb bytegleich. Der offene Historie-Abschluss zeigte im Transferfenster den aktiven Retry-Knopf. Nach Entfernung des eigenen Testfüllers löste der sichtbare Knopf im selben App-Prozess genau einen Historie-Eintrag für dieselbe Auftrags-ID aus. Die App bestätigte diesen Abschluss in der Warteschlange. Im vorangegangenen getrennten Lauf bei gesperrter Sitzung lief der erste Neustart nach Freigabe des Platzes ins Zeitlimit. Ein späterer App-Start bestätigte den Beleg, und ein erneuter Start liess Historie und Beleg bytegleich. Die Testabbilder wurden entfernt, Elements blieb schreibbar eingebunden und Build 627 installiert. Dieser Test deckt den sichtbaren Speicher-Retry ab. Die übrigen CLOUD-04-Anbieterfälle bleiben offen.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-history-enospc-650.0k1ur7fc/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-history-enospc-650.0k1ur7fc/run.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-history-enospc-650.0k1ur7fc/scratch-cleanup.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/visible-history-enospc-650.AZ4RQVpb/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/visible-history-enospc-650.AZ4RQVpb/run.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/visible-history-enospc-650.AZ4RQVpb/seed.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/visible-history-enospc-650.AZ4RQVpb/window.swift",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/visible-history-enospc-650.AZ4RQVpb/scratch-cleanup.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-650.8F4NsQg8/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-650.8F4NsQg8/queue-phases.jsonl",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-650.8F4NsQg8/run.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-650.8F4NsQg8/owned-cleanup.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-drive-dropbox-checkpoint-650.8F4NsQg8/scratch-cleanup.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-cloud-cold-warm-650-provider-id.v5BzWwd7/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-cloud-cold-warm-650-provider-id.v5BzWwd7/run.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-cloud-cold-warm-650-provider-id.v5BzWwd7/run.py",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-cloud-cold-warm-650-provider-id.v5BzWwd7/window.swift",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/native-cloud-cold-warm-650-recheck.FZS4gdYv/run.log"
+      ],
+      "live_google_drive_to_dropbox_replace_and_undo": "5. Dezember 2026, erfolgreicher sichtbarer Live-Nachtest mit notarisiertem Build 650. F6 und Ersetzen verschoben eine eigene Google-Drive-Datei auf den gleichnamigen eigenen Dropbox-Zielnamen. Der Auftrag bestätigte nach 363.35 Sekunden im Status «Läuft» genau einen Historie-Eintrag. Die getrennte Provider-Lesung bestätigte die neue Dropbox-ID und alle Bytes sowie das Verschwinden des sichtbaren Google-Drive-Quellnamens. Nach regulärem Neustart der isolierten App stellte der sichtbare Rückgängig-Knopf beide Originale wieder her. Die unabhängige Anbieterprüfung bestätigte ihre ursprünglichen IDs und Bytes. Das gesamte Testprofil lag auf einem getrennten APFS-Abbild. Beide Cloud-Testordner wurden entfernt. Das Abbild wurde ausgeworfen und entfernt, Elements blieb schreibbar eingebunden. Die installierte App und beide Produktionskonfigurationen blieben bytegleich. Der Live-Abschluss dieses F6-Nachtests ist belegt. Die übrigen CLOUD-03-Schritte und Anbieter bleiben offen.",
+      "cloud_cold_and_warm_live": {
+        "coverage": "5. Dezember 2026, sichtbarer Kalt- und Warmstarttest mit notarisiertem Mac-Build 650. Dropbox und Google Drive wurden im jeweils neuen isolierten Profil aus «Orte» geöffnet. Der jeweilige Ladezustand zeigte die Schaltfläche zum Schliessen. Unterordner, Zurück und erneutes Öffnen zeigten die erwartete Liste. Nach regulärem Beenden der Test-App legte der unabhängige Anbieter-Client jeweils eine neue eigene Datei an. Beide neuen App-Prozesse öffneten den gespeicherten Unterordner und zeigten ohne Cachehinweis die ursprüngliche und die neu angelegte Datei. Die beobachteten Kaltzeiten bis zur Wurzelliste und Warmzeiten ab Prozessstart bis zum gespeicherten Unterordner betrugen bei Dropbox 2.347 bzw. 2.326 Sekunden, bei Google Drive 2.336 bzw. 3.191 Sekunden. Der Anbieterabgleich nach dem Warmstart prüfte die ursprüngliche Datei-ID, die neue Datei-ID, den Ordner und alle Bytes. Beide eigenen Ordner und Profile wurden entfernt. Ein Vorlauf verwechselte pro Prozess erzeugte UI-Zeilenkennungen mit dauerhaften Anbieter-IDs. Der Nachlauf prüft die sichtbaren Namen und die dauerhaften IDs auf ihren jeweiligen Ebenen. Die iCloud-Direktverbindung und die vollständige C1-Matrix bleiben offen.",
+        "evidence": [
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/native-cloud-cold-warm-650-provider-id.v5BzWwd7/proof.json",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/native-cloud-cold-warm-650-provider-id.v5BzWwd7/run.log",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/native-cloud-cold-warm-650-provider-id.v5BzWwd7/run.py",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/native-cloud-cold-warm-650-provider-id.v5BzWwd7/window.swift",
+          "ntfs/NTFS3G/.build-native/acceptance-20261030/native-cloud-cold-warm-650-recheck.FZS4gdYv/run.log"
+        ]
+      }
+    },
+    "previous_verified_candidate_652": {
+      "build": 652,
+      "notarized": false,
+      "installed": false,
+      "coverage": "5. Dezember 2026, signierter Mac-Build 652. Ein separater Google-Menüeintrag führt aus «Verbindungen» und aus den Ortseinstellungen direkt zu den Feldern für eine vorhandene eigene Desktop-Registrierung. Der normale Google-Eintrag startet den Browser-Ablauf automatisch. Der native Test mit kontrolliertem Transport wies leere Felder und eine einzelne Client-ID vor jedem Transportaufruf ab. Nach Wechsel der ID setzte der Testadapter genau das vollständige neue Paar ein. Nach erfolgreicher Liste wurde genau eine neue Verbindung gespeichert. Der Abbruch über die Ortseinstellungen erzeugte keine Anfrage. Der bisherige Testort und seine Konfiguration blieben bytegleich. Der zusätzliche Live-Lauf mit der vorhandenen Google-Registrierung erreichte den Browser-Schritt. Innerhalb von 55 Sekunden kam keine erfolgreiche Rückgabe mit sichtbarer Dateiliste zustande. Die isolierte Test-App wurde beendet und ihre Konfiguration entfernt. Die bestehende Google-Konfiguration blieb bytegleich. Der Build ist signiert und lokal geprüft. Alle 42 dateihinterlegten NTFS-Treiberabschnitte, Berechtigungen und Profile entsprechen Build 650. Die Live-Prüfung mit zwei gültigen Desktop-Registrierungen bleibt offen.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-custom-entry-652.HZ9fbfnF/native-ui/custom/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-custom-entry-652.HZ9fbfnF/native-ui/locations/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-custom-entry-652.HZ9fbfnF/native-ui/standard/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-custom-entry-652.HZ9fbfnF/native-ui/live/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-custom-entry-652.HZ9fbfnF/native-ui/exit-codes.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-custom-entry-652.HZ9fbfnF/cloud-oauth-tests.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-custom-entry-652.HZ9fbfnF/cloud-runtime-tests.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-custom-entry-652.HZ9fbfnF/sign.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-custom-entry-652.HZ9fbfnF/ntfs-652-payload-parity.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-custom-entry-652.HZ9fbfnF/scratch-cleanup.log"
+      ]
+    },
+    "previous_verified_candidate_653": {
+      "build": 653,
+      "notarized": false,
+      "installed": false,
+      "coverage": "5. Dezember 2026, REG-XP-137. Ein abrupt beendeter Mac-Testprozess aus Build 652 hinterliess einen rclone-Anmeldeprozess am lokalen Port 53682. Der Vorher-Nachher-Vergleich verwendete das echte rclone, eine synthetische Desktop-App-ID und die jeweiligen signierten Hilfsprogramme. Der bereits lauschende Prozess von Build 652 belegte den Port drei Sekunden nach Ende seines Prüfhosts weiterhin. Build 653 gab denselben Port nach 0.034 Sekunden frei. Im nativen App-Test schloss sichtbares Abbrechen den Dialog und entfernte den unbestätigten Entwurf. Nach absichtlichem hartem Ende der isolierten App wurde der belegte Rückrufport ebenfalls frei. Beide App-Tests verwendeten einen lokalen Adapter. Es wurde kein Anbieter-Konto angemeldet und kein unbestätigter Ort gespeichert. 46 Runtime-Prüfungen bestanden. Die 42 dateihinterlegten NTFS-Treiberabschnitte, Berechtigungen und Profile blieben gegenüber Build 652 identisch. Der Live-Abschluss der Google-Anmeldung mit eigenem Client und die vollständige OAuth-Anbietermatrix stehen weiterhin aus.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/oauth-parent-exit.YAeUepm0/real-listener-652.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/oauth-parent-exit.YAeUepm0/real-listener-653.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/oauth-parent-exit.YAeUepm0/real-listener.py",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/oauth-parent-exit.YAeUepm0/native-ui/cancel-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/oauth-parent-exit.YAeUepm0/native-ui/kill-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/oauth-parent-exit.YAeUepm0/native-ui/cancel-ui.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/oauth-parent-exit.YAeUepm0/native-ui/kill-ui.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/oauth-parent-exit.YAeUepm0/cloud-runtime-tests-final.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/oauth-parent-exit.YAeUepm0/sign.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/oauth-parent-exit.YAeUepm0/ntfs-653-payload-parity.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/oauth-parent-exit.YAeUepm0/scratch-cleanup.log"
+      ]
+    },
+    "previous_notarized_candidate_650": {
+      "build": 650,
+      "status": "Build 650 mit REG-XP-136 ist als Catalyst-Release gebaut und mit Developer ID signiert. Apple-Notarisierung und Distributionsprüfung bestanden. Die 42 geprüften NTFS-Treiberabschnitte, Berechtigungen und Profile stimmen mit Build 649 überein. Die Build-Abbilder wurden getrennt und entfernt. Der sichtbare Nachtest wartet auf eine entsperrte Sitzung. Build 627 bleibt installiert.",
+      "installed": false,
+      "notarization": "Accepted",
+      "distribution": "Passed",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/history-save-retry-release-650.861_oqrr/notarized-650-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/history-save-retry-release-650.861_oqrr/notarized-650-verification.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/history-save-retry-release-650.861_oqrr/ntfs-650-payload-parity.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/history-save-retry-release-650.861_oqrr/scratch-cleanup.log"
+      ]
+    },
+    "previous_verified_candidate_654": {
+      "build": 654,
+      "notarized": true,
+      "installed": false,
+      "coverage": "5. Dezember 2026, REG-XP-138. Zwei Mac-Dateibereiche zeigten denselben eigenen Dropbox-Unterordner. Nur für einen gekennzeichneten Listenabruf übergab der Testtreiber dem echten rclone einen ungültigen synthetischen Token. Dropbox meldete invalid_access_token. Build 653 räumte beide Anzeigen, unterdrückte die alte Liste und ermöglichte den Einstieg über «Verbindung reparieren». Der Hinweis verwies dabei irreführend auf rclone. Die neu kompilierte und signierte MacBridge in Build 654 zeigt in beiden Bereichen die Aufforderung, sich erneut anzumelden. Nach Schliessen des Reparaturmenüs und explizitem Wiederholen mit der ursprünglichen Testkonfiguration zeigten beide Bereiche frische Listen. Eine unabhängige Anbieterabfrage bestätigte dieselbe Datei-ID und dieselben Bytes. Beide eigenen Testordner wurden entfernt. Die bestehende Produktionskonfiguration blieb bytegleich. Kein echter Kontotoken wurde widerrufen. Eine neue persönliche Anmeldung wurde nicht ausgeführt. Alle 47 Runtime-Prüfgruppen bestanden. Der NTFS-Treiber und der OAuth-Hilfsprozess wurden aus Build 653 bytegleich übernommen. Der Fall mit Widerruf eines dedizierten echten Tokens und anschliessender Neuanmeldung bleibt offen.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-live-authorization-refusal-653.PstmIJdI/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-live-authorization-refusal-653.PstmIJdI/run.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-live-authorization-refusal-653.PstmIJdI/dropbox-trace.jsonl",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/run.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/dropbox-trace.jsonl",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/cloud-runtime-tests-final.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/bridge-build.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/sign.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/scratch-cleanup.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/notarized-654-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/notarized-654-verification.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/sign.log"
+      ]
+    },
+    "previous_latest_notarized_candidate_654": {
+      "build": 654,
+      "notarization": "Accepted",
+      "distribution": "Passed",
+      "installed": false,
+      "status": "Build 654 carries the attached Apple ticket. The full Developer ID, Gatekeeper and writable FSKit distribution gate passed. The end-to-end acceptance remains open and Build 627 is installed.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/notarized-654-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/notarized-654-verification.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/dropbox-repair-message-654.hQMrOBkq/sign.log"
+      ]
+    },
+    "previous_latest_verified_candidate_676": {
+      "build": 676,
+      "notarized": false,
+      "installed": false,
+      "coverage": "6. Dezember 2026, REG-XP-150. Developer-ID-signierter Mac-Catalyst-Build 676 zeigte einen echten schreibgeschützten, manuell eingehängten rclone-NFS-Export als iCloud Drive. Das sichtbare Ortsmenü bot «Ort bearbeiten» und «Auswerfen / Trennen». Der Klick öffnete den exakten Mountpfad im linken Bereich und zeigte die eigene Datei. Deren Kontextmenü bot «Online-Pfad kopieren» sowie «Anbieter-Webseite öffnen». Die Befehle wurden im Menü beobachtet. Der separate Anbieterabruf bestätigte die unveränderte Objekt-ID und alle 51 Bytes. Das isolierte App-Fenster wurde regulär beendet und der eigene Mount ausgehängt. Build 627 blieb installiert und aktiv. Ein externer Live-OneDrive-Export steht für CLOUD-08 noch aus.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/icloud-direct-login-handoff-654.a96VoWDm/explicit-provider-676-ui-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/icloud-direct-login-handoff-654.a96VoWDm/build-676-explicit-nfs-provider.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/icloud-direct-login-handoff-654.a96VoWDm/sign-676-explicit-nfs-provider.log"
+      ]
+    },
+    "previous_latest_notarized_candidate_680": {
+      "build": 680,
+      "notarization": "Accepted",
+      "distribution": "Passed",
+      "installed": true,
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-https-proxy-679.TSnyQo/installed-680-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-https-proxy-679.TSnyQo/release-680-notarized-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-https-proxy-679.TSnyQo/release-680-notarized-verification.log"
+      ]
+    },
+    "previous_latest_verified_candidate_680": {
+      "build": 680,
+      "notarized": true,
+      "installed": true,
+      "coverage": "Regulärer Mac-Build ohne Testproxy. Im isolierten Profil wurde nach neuem App-Start eine frische OneDrive-Liste mit der gleichen D1-Datei geladen. Die installierte App startete mit den Orten OneDrive und Elements. Ein separater Dateisystemtest schrieb, synchronisierte, las und entfernte ausschliesslich eine neue kleine Testdatei auf Elements. Die ursprüngliche Umgebung des Mac blieb in derselben Boot-Sitzung. Der gezielte OneDrive-Netzunterbruch wurde zuvor im separat signierten Build 679 belegt. Der zweite Live-Lauf mit regulärem Build 680 schloss externe rclone-Einbindung und Schreibcache bei OneDrive ab.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-https-proxy-679.TSnyQo/installed-680-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-https-proxy-679.TSnyQo/visible-onedrive-outage-and-undo.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-https-proxy-679.TSnyQo/visible-onedrive-connect-sequence.jsonl",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-external-nfs-680.tKz7p8/visible-mount-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-external-nfs-680.tKz7p8/online-proof.json"
+      ]
+    },
+    "previous_latest_notarized_candidate_681": {
+      "build": 681,
+      "notarization": "Accepted",
+      "distribution": "Passed",
+      "installed": true,
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-preview-progress-live-681.VwWxRe/installed-681-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-preview-progress-live-681.VwWxRe/release-681-notarized-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-preview-progress-live-681.VwWxRe/release-681-notarized-verification.log"
+      ]
+    },
+    "previous_latest_notarized_candidate_683": {
+      "build": 683,
+      "notarization": "Accepted",
+      "distribution": "Passed",
+      "installed": true,
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-auth01-fresh-681.jcsOEJ/notarized-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-auth01-fresh-681.jcsOEJ/notarized-verification.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-auth01-fresh-681.jcsOEJ/visible-onedrive-entry-683.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/onedrive-auth01-fresh-681.jcsOEJ/installed-683-proof.json"
+      ]
+    },
+    "live_google_client_switch": {
+      "build": 691,
+      "case": "AUTH-09",
+      "new_authorization_saved_under_same_location": true,
+      "original_connection_unchanged": true,
+      "evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/google-desktop-client-switch-691-A1w5qa.json"
+    },
+    "previous_notarized_candidate_691": {
+      "build": 691,
+      "notarization": "Accepted",
+      "distribution": "Passed",
+      "installed": true,
+      "coverage": "Native macOS OAuth client selection preserves the existing Google Drive desktop registration on repair. The targeted OAuth and cloud runtime regressions passed. Release packaging preserves the installed NTFSModuleV2 identity and signed iCloud runtime. No new live provider reauthentication was attempted during release verification. In the actual notarized release window, F5 copied an owned test file with exact source and destination bytes. The NTFS engine passed all 19 checks using a disposable image. Elements was mounted read-only and was not used for a write test. After installation, a standard read-only mount triggered the opt-in NTFS automount. A 4 KiB write, fsync, rename and exact readback passed on physical USB Elements. The saved cloud registration records and queue counts matched.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-reconnect-client-691/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-reconnect-client-691/release-ntfs-v2-build.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-reconnect-client-691/release-signing.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-reconnect-client-691/release-distribution-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-reconnect-client-691/signed-release-smoke.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-reconnect-client-691/ntfs-engine-regression.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/google-reconnect-client-691/post-install-691-proof.json"
+      ]
+    },
+    "icloud_live_web_denial": {
+      "case": "AUTH-06",
+      "build": 694,
+      "evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/icloud-keychain-autofill-694/native-live-apple-pcs-denial.json"
+    },
+    "previous_notarized_candidate_694": {
+      "build": 694,
+      "notarization": "Accepted",
+      "distribution": "Passed",
+      "installed": true,
+      "coverage": "iCloud code retry, clearer SMS action, and same-account macOS Keychain autofill. Live Apple rejection retained the code field in build 692. The SMS dispatch and web access message were exercised with an isolated helper in build 693. Build 694 filled a masked password only for the matching account in the Mac UI using a synthetic system Keychain entry. Existing saved connections and transfer counts were stable after installation. Physical Elements passed a 4 KiB write, flush, rename, and exact readback.",
+      "evidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/icloud-keychain-autofill-694/native-autofill-ui-proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/icloud-keychain-autofill-694/distribution-gate.log",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/icloud-keychain-autofill-694/post-install-694-proof.json"
+      ]
+    }
+  },
+  "continuation_2026_11_11": {
+    "report": "docs/mac-detached-cloud-followup-2026-11-11.md",
+    "installed_report": "docs/mac-installed-build33-2026-11-11.md",
+    "native": "Controlled source-close preview Cancel/failure/retry; replacement conflict queued behind navigation; normal new-process History Undo restores exact original bytes; actual external Save Cancel cleanup. Found false complete status, fixed and native QA171 verified.",
+    "installed_build": 33,
+    "installed_path": "/Applications/OpenCommander.app",
+    "notarization_id": "375dfa34-2c9d-4089-b152-450f97f71897",
+    "installed_executable_sha256": "aaf975272ef1c758a71b8e2d6c99f9714e61d18baf1813e0253d86436ed79950",
+    "ntfs": "Full writable NTFSModuleV2; installed own64MiB image runner exit0, exact file/tree/detach/offline/remount/resume/Undo; independently detached. No physical Elements/NAS.",
+    "complete_parity": false,
+    "limits": "Original158 ledger remains95 native_verified/56partial/7environment_required. Full current43-method XCTest blocked before execution by required automation authentication; no new security grant. Full provider/account/device/scale matrix remains unproven; WebDAV excluded."
+  },
+  "continuation_2026_11_11_history": {
+    "report": "docs/mac-cloud-conflict-keyboard-2026-11-11.md",
+    "installed_report": "docs/mac-installed-build34-2026-11-11.md",
+    "installed_build": 34,
+    "correction": "Swift typed and persisted CancellationError code1 now renders localized cancellation, including old unchanged history; native EN/DE and all20-language full History runner passed after baseline failure.",
+    "native": "CmdC/CmdV; closed cloud source; default Return KeepBoth; exact copies/Undo; immutable clipboard second Paste; Escape retains original/no duplicate. Controlled transport, no full provider matrix.",
+    "ntfs": "Installed own64MiB full detach/offline/remount/cold exact resume/Undo runner0, independently detached. Physical Elements/NAS not available.",
+    "complete_parity": false
+  },
+  "native_queue_keyboard_2026_11_11": {
+    "report": "docs/mac-native-queue-keyboard-2026-11-11.md",
+    "native": "Two paused jobs: queue-only keyboard shortcuts, independent resume, card-only removal, History preserved, normal new process no replay/exact files.",
+    "production_changed": false,
+    "installed_build": 34,
+    "complete_parity": false,
+    "limits": "Full D2/provider/latency and XCTest container identifier/value assertion unproven."
+  },
+  "native_large_undo_2026_11_11": {
+    "report": "docs/mac-native-large-undo-2026-11-11.md",
+    "native": "Fresh12000-file local tree; independently exact source/target; active Undo Cancel retains bytes and History; normal new process retry completes; third process no replay.",
+    "production_changed": false,
+    "installed_build": 34,
+    "complete_parity": false,
+    "limits": "Local APFS only; complete D1/provider prerequisites and exclusive NAS proof cancellation granularity not established."
+  },
+  "historical_status_2026_10_16": "Latest Linux commit e3b2981 changes only website documentation. Verified incremental Mac build installed 2026-10-16, preserving the previous app. Authenticated upload/download recovery, confirmed replacement recovery after abrupt termination and replacement Undo passed with synthetic OneDrive files. Nested saved-session upload recovery passed fixtures. Installed app lists OneDrive without new login; post-install NTFS image write/read/detach/reattach recovery passed. No physical disk is currently connected. Full native parity and exhaustive external drag-and-drop acceptance remain open; see docs/mac-linux-parity-2026-10-16.md",
+  "historical_status_2026_12_05": "The macOS acceptance ledger confirms 146 of 158 cases against the pinned Linux reference, with 8 partial and 4 requiring additional test environments. WebDAV is excluded. Build 627 is installed. Notarized Build 631 passed the launch and owned-volume eject smoke test. Build 632 with the helper repair is signed and notarized. Elements was mounted read/write by Build 627 and passed a physical write, rename and SHA-256 read-back. The new NTFS helper repair UI and the newer build installation remain to be verified. Notarized Build 635 passed the native multi-partition eject guard and physical Elements Fn-F5 round trip. Notarized Build 636 checks stale NTFS helper origin before unmounting and passed its isolated app launch. Notarized Build 638 preserves OneDrive Undo for a resumed upload when the final Graph response proves the owned file identity. Build 638 passed the real OneDrive Personal pause, app restart, same-job resume and Undo sequence."
 }

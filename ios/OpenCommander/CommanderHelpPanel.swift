@@ -2,7 +2,7 @@
 import UIKit
 import WebKit
 
-final class CommanderHelpPanel: UIViewController, WKNavigationDelegate {
+final class CommanderHelpPanel: UIViewController, WKNavigationDelegate, UIGestureRecognizerDelegate {
     private let chapters: [CommanderHandbook.Chapter]
     private let web = WKWebView()
     private let search = UIButton(type: .system)
@@ -11,17 +11,31 @@ final class CommanderHelpPanel: UIViewController, WKNavigationDelegate {
     private let searchRow = UIStackView()
     private let searchStatus = UILabel()
     private var searchRevision = 0
+    private(set) var ownsKeyboardFocus = false
     var closeRequested: (() -> Void)?
     init(chapters: [CommanderHandbook.Chapter]) { self.chapters = chapters; super.init(nibName: nil, bundle: nil) }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     override var canBecomeFirstResponder: Bool { true }
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        becomeFirstResponder()
+    func focusKeyboard() {
+        ownsKeyboardFocus = true
+        if !query.isFirstResponder { becomeFirstResponder() }
+    }
+    func releaseKeyboardFocus() {
+        ownsKeyboardFocus = false
+        if isFirstResponder { resignFirstResponder() }
+    }
+    @objc private func notePointerFocus() {
+        ownsKeyboardFocus = true
+    }
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        true
     }
     override var keyCommands: [UIKeyCommand]? {
         guard presentedViewController == nil else { return [] }
-        return [UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(closeForKeyboard))]
+        let close = UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(closeForKeyboard))
+        close.wantsPriorityOverSystemBehavior = true
+        return [close]
     }
     @objc private func closeForKeyboard() { closeRequested?() }
     override func viewDidLoad() {
@@ -29,12 +43,17 @@ final class CommanderHelpPanel: UIViewController, WKNavigationDelegate {
         view.backgroundColor = .secondarySystemBackground
         view.layer.cornerRadius = 12; view.clipsToBounds = true
         view.accessibilityIdentifier = "CommanderHelpPanel"
+        let focusTap = UITapGestureRecognizer(target: self, action: #selector(notePointerFocus))
+        focusTap.delegate = self
+        focusTap.cancelsTouchesInView = false
+        view.addGestureRecognizer(focusTap)
         let title = UILabel(); title.text = L10n.get("help_title"); title.font = .boldSystemFont(ofSize: 16)
         title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         search.setTitle(L10n.currentLanguage.hasPrefix("de") ? "Suchen" : "Search", for: .normal)
         search.accessibilityIdentifier = "HelpSearch"
         search.addAction(UIAction { [weak self] _ in
             guard let self else { return }
+            self.ownsKeyboardFocus = true
             self.searchRow.isHidden.toggle()
             if self.searchRow.isHidden { self.query.resignFirstResponder() }
             else { self.query.becomeFirstResponder() }
@@ -82,13 +101,15 @@ final class CommanderHelpPanel: UIViewController, WKNavigationDelegate {
             web.topAnchor.constraint(equalTo: controls.bottomAnchor, constant: 12),
             web.leadingAnchor.constraint(equalTo: view.leadingAnchor), web.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             web.bottomAnchor.constraint(equalTo: view.bottomAnchor)])
-        web.loadHTMLString(CommanderHandbook.html(chapters, german: L10n.currentLanguage.hasPrefix("de")), baseURL: nil)
+        let german = L10n.currentLanguage.hasPrefix("de")
+        let searchScreenshot = NSDataAsset(name: german ? "HandbookSearchDE" : "HandbookSearchEN")?.data
+        web.loadHTMLString(CommanderHandbook.html(chapters, german: german, searchScreenshot: searchScreenshot), baseURL: nil)
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         search.isEnabled = true; printButton.isEnabled = UIPrintInteractionController.isPrintingAvailable
     }
     private func find(backwards: Bool, navigate: Bool = true) {
-        let needle = query.text ?? ""
+        let needle = (query.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if navigate { query.resignFirstResponder(); web.becomeFirstResponder() }
         searchRevision += 1; let revision = searchRevision
         // Arguments are data, never interpolated into executable source. Only

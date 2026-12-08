@@ -1,14 +1,12 @@
 import Foundation
 import AppKit
-import Darwin
 
 @main struct InteractiveAcceptanceFixture {
     static func main() throws {
-        guard CommandLine.arguments.count == 2, let physical = realpath(CommandLine.arguments[1], nil) else { fatalError("Existing isolated root required") }
-        defer { free(physical) }
-        let root = URL(fileURLWithPath: String(cString: physical))
-        guard root.path.hasPrefix("/private/tmp/OpenCommander-MacUITest-Acceptance-20261018-"),
-              root.deletingLastPathComponent().path == "/private/tmp" else { fatalError("Not a test root") }
+        guard CommandLine.arguments.count == 2,
+              let root = CommanderRuntimeHooks.validateMacUITestRoot(CommandLine.arguments[1], requirePanes: true) else {
+            throw CocoaError(.fileReadInvalidFileName)
+        }
         let fm = FileManager.default
         func file(_ name: String, _ bytes: Data) throws {
             let url = root.appendingPathComponent(name)

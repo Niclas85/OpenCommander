@@ -1,4 +1,6 @@
 #!/bin/sh
+# OPENCOMMANDER_TEST_LOCKED_KEYCHAIN=1 also exercises a disposable macOS
+# file keychain. The default keychain is never locked or written by that test.
 set -eu
 task_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 task_output=$(mktemp -d -t opencommander-remote-tests)
@@ -22,7 +24,7 @@ if [ -n "$task_python" ]; then
     "$task_python" -c 'import paramiko, pyftpdlib, OpenSSL, cryptography'
 fi
 xcrun --sdk macosx clang -Os -Wall -Wextra -Werror ios/OpenCommanderMacBridge/SSHAskPass.c -o "$task_output/OpenCommanderSSHAskPass"
-xcrun swiftc -parse-as-library -DREMOTE_TRANSPORT_TESTS \
+xcrun swiftc ios/OpenCommander/CommanderProfile.swift -parse-as-library -DREMOTE_TRANSPORT_TESTS \
     ios/OpenCommander/CloudConnection.swift \
     ios/OpenCommander/Localization.swift \
     ios/OpenCommander/FileOperationSafety.swift \

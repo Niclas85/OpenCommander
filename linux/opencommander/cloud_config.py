@@ -6,7 +6,7 @@ import re
 import subprocess
 
 from . import rclone_runtime
-from .desktop import host_environment
+from .platform_support import host_environment
 
 
 class CloudSetupError(RuntimeError):
@@ -30,7 +30,22 @@ def login_error(kind, error):
                     '/ Google request limit reached; try again later.')
     if kind == 'iclouddrive':
         text = str(error).lower()
-        if 'missing pcs cookies' in text or 'requestpcs:' in text:
+        web_approval_required = 'missing pcs cookies' in text or (
+            'requestpcs' in text and any(detail in text for detail in (
+                'missing x-apple-webauth-token cookie', 'cookies still missing',
+                'timed out waiting for device approval',
+            ))
+        )
+        if not web_approval_required and (
+            re.search(r'\b(?:http(?:/[\d.]+)?(?:\s+(?:error|status)(?:\s+code)?)?|status\s+code)[:\s]+(?:429|50[0234])\b', text)
+            or any(detail in text for detail in (
+                'temporarily unavailable', '503 service unavailable', '502 bad gateway', '504 gateway timeout',
+                'connection refused', 'connection reset', 'network is unreachable', 'no such host', 'timed out',
+            ))
+        ):
+            return ('iCloud ist vorübergehend nicht erreichbar. Netzwerk prüfen und erneut versuchen. '
+                    '/ iCloud is temporarily unavailable. Check the network and try again.')
+        if web_approval_required or 'requestpcs:' in text:
             return ('iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben '
                     'und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.')
         if re.search(r'\b401\b', text) or 'invalid login' in text or 'invalid credentials' in text:
@@ -95,6 +110,9 @@ def validate(config, identifier):
         if kind == 'onedrive' and not all(section.get(key) for key in ('drive_id', 'drive_type')):
             raise CloudSetupError('OneDrive-Laufwerk noch nicht ausgewählt. Anmeldung im Assistenten abschließen. / Finish selecting your OneDrive drive.')
     elif kind == 'iclouddrive':
+        if section.get('service', 'drive') != 'drive':
+            raise CloudSetupError('Diese Verbindung benötigt iCloud Drive. Erneut anmelden oder eine Konfiguration für iCloud Drive wählen. '
+                                  '/ This connection requires iCloud Drive. Sign in again or choose an iCloud Drive configuration.')
         if not section.get('apple_id') or not obscured(section.get('password', '')):
             raise CloudSetupError('iCloud-Anmeldung unvollständig: Apple-ID und reguläres Apple-Passwort erneut eingeben. / Enter your Apple ID and regular password again.')
         if not section.get('trust_token') or not section.get('cookies'):

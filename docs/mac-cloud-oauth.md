@@ -6,12 +6,43 @@ when an approved publisher identity is supplied. No publisher identity is enable
 by this change. Provider approval, production limits and a real authenticated
 round trip must be verified separately before advertising universal sign-in.
 
-Mac Settings → Add location → provider opens the assistant in the existing window.
-“Custom desktop app registration” overrides the bundled identity for a **new**
-connection. Blank fields use the bundle identity, or the verified backend's default
-when none is bundled. Existing configurations/accounts are never migrated or
-overwritten. Cancelled/failed attempts are not saved as locations. Partial private
-setup configurations may remain, outside the repository.
+On Mac, choose **Connections → Add connection → Google Drive online** to start
+browser sign-in directly. To use an existing Google desktop app registration,
+choose **Google Drive — Custom desktop app registration (optional)** from the
+same menu or from **Settings → Add location**. Enter both the desktop client ID
+and its secret before starting sign-in. The standard entry uses the bundle
+identity or the verified backend default when no identity is bundled.
+
+The assistant verifies a directory listing before saving the new connection.
+Existing configurations and accounts stay in place during setup. Cancelled and
+failed attempts produce no saved location. Any private setup configuration is
+kept outside the repository.
+
+When signing in again to a saved Google Drive connection, OpenCommander reuses
+the desktop registration in that connection's private configuration when one
+is present. A complete pair entered explicitly overrides it for the new sign-in.
+Existing account tokens stay with the old connection until the replacement
+has been authorised and its folder verified.
+
+Google's `403 rate_limit_exceeded` for the shared rclone application limits new
+authorisations for that OAuth client. Keep working saved connections registered.
+For a new connection that needs a different client, use the publisher's
+configured build or the optional own desktop registration.
+
+## Use saved passwords on Mac
+
+Google Drive, OneDrive and Dropbox open the provider's sign-in page in the
+browser. Use the password or passkey offered by that browser. While the sign-in
+is pending, use **Open With** to continue in an alternative browser such as
+Safari, which can use Apple Passwords when Password AutoFill is enabled.
+OpenCommander receives the OAuth result from the provider.
+
+In the direct iCloud Drive assistant, the Apple Account, password and
+verification-code fields declare their purpose to macOS AutoFill. Select an
+entry when the system or your enabled password manager offers one. The choice
+depends on the macOS version, password manager and domain eligibility.
+OpenCommander does not query the system's website-password database. The
+assistant also accepts manual entry.
 
 ## Package an identity
 

@@ -2,6 +2,7 @@
 # Only fresh synthetic image files. Never repairs or mounts a physical volume.
 set -eu
 task_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+sh "$task_root/build-recovery-overlay.sh"
 mkdir -p "$task_root/.build-native"
 task_log=$(mktemp "$task_root/.build-native/recovery-safety.XXXXXX")
 if sh "$task_root/test-safety.sh" > "$task_log" 2>&1; then
@@ -44,7 +45,6 @@ if "$task_inspector" "$task_fixture/link.ntfs"; then echo 'Unexpected symlink ac
 if "$task_inspector" /dev/null; then echo 'Unexpected device acceptance' >&2; exit 1; else test "$?" = 65; fi
 if "$task_inspector" --force "$task_fixture/base.ntfs"; then echo 'Unexpected extra option acceptance' >&2; exit 1; else test "$?" = 64; fi
 echo 'PASS recovery inspector refuses symlinks, device nodes and caller-supplied recovery options'
-sh "$task_root/build-recovery-overlay.sh"
 task_inspector="$task_root/.build-native/recovery-overlay"
 "$task_inspector" --self-test
 task_check base 0

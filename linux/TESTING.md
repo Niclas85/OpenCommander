@@ -1,5 +1,7 @@
 # Unveröffentlicht – gemeinsame Cloud-Anmeldung vorbereiten
 
+Für Fehler aus der laufenden OpenCommander-Abnahme gibt es [gemeinsame Nachtests für Linux und Windows](../docs/cross-platform-regressions.md). Die dort genannten Fall-IDs bleiben bei der Linux-Prüfung erhalten.
+
 ## iCloud-SMS anfordern und erneut senden: 0.3.25rc10
 
 16 gezielte iCloud-GUI-Prüfungen bestanden. Neue Fälle prüfen die erste SMS-

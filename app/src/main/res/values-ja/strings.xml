@@ -131,4 +131,10 @@
     <string name="operation_cancelled">操作をキャンセルしました。完了した項目は元に戻せます。</string>
     <string name="more_apps">haenggi.vip のその他のアプリ ↗</string>
     <string name="more_apps_open_failed">利用できるブラウザがありません。別の端末で https://haenggi.vip/ を開いてください。</string>
+    <string name="share_download">OpenCommander でダウンロード</string>
+    <string name="share_download_confirm">共有されたファイルをダウンロードフォルダに保存し、最初のファイルを開きますか？</string>
+    <string name="share_download_unsupported">ファイルまたは直接ダウンロードできる HTTPS リンクを共有してください（最大 32 ファイル）。</string>
+    <string name="share_download_failed">ファイルを保存できませんでした。ファイル、リンク、空き容量を確認して再試行してください。</string>
+    <string name="share_download_partial">一部のファイルを保存できませんでした。残りはダウンロードフォルダにあります。</string>
+    <string name="share_download_cancelled">ダウンロードを中止しました。保存済みのファイルはダウンロードフォルダにあります。</string>
 </resources>

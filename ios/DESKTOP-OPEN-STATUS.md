@@ -1,3 +1,11 @@
+# Current native file opening — 4 November 2026
+
+Ordinary folders and supported archives open in the pane. Enter/Open displays supported images and media in the integrated viewer, matching the Linux interaction. Other documents use the macOS default application through NSWorkspace. The Open With context action always offers the native application picker for the clicked file and preserves the default association. Cancelling that picker returns the status line to Ready.
+
+The current FILE-10 acceptance uses a new33-file D1 fixture with empty A/B targets, a read-only R target, Unicode/long/hidden/zero/one-byte/1MiB files, nested/empty folders, local symlink and separate collisions. Actual Enter opens the expected text in TextEdit and the PNG in the integrated blue-image viewer. Explicit Open With→Preview opens that exact PNG URL and motif. Open With→Chrome creates the correct200×100 local image tab; browser page-content inspection is policy-blocked and not claimed. Native source/association readback remains exact. A stale Opening file status after Cancel was reproduced in QA52 and corrected. Final signed QA53 visibly returns to Ready after Cancel; the dataset and associations remain unchanged.
+
+Evidence: `../ntfs/NTFS3G/.build-native/acceptance-20261030/desktop-open-result-r597.json`. This bounded result does not certify every document format or account/provider matrix. The September observations below are historical and do not override the current media-routing behavior.
+
 # macOS default-application opening — 9 September 2026
 
 The Mac Catalyst app now delegates file opening to public AppKit NSWorkspace

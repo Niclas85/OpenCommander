@@ -2,6 +2,34 @@
 
 This is an incremental implementation, **not complete Finder parity**.
 
+## 2026-11-15 – Finder activates the destination during a drag
+
+With Build 224 and a writable FSKit NTFS test image, holding Command before
+entering the destination moved the original and produced one History receipt.
+Pressing Command over the destination with the same mouse driver left the
+original intact and produced no destination file or receipt.
+
+The native trace captured application activation while Finder was still
+dragging. OpenCommander unregistered its file URL destination at that point.
+It continued to receive some hover updates and never received the drop.
+The bridge now keeps its registration for the external drag sequence,
+including when the foreground application changes during hover. Drag-end
+and completion callbacks restore the ordinary registration and clear hover.
+The isolated diagnostic build and the notarized Build 225 both accepted the
+late Command move. After a volume remount and app relaunch, History Undo
+restored the exact source bytes and removed the destination.
+
+The longer-hover regression exposed an additional case. Finder activated the
+destination, Escape reached OpenCommander, and Finder still offered the
+file on mouse release. The destination now handles Escape for that external
+drag sequence and refuses its subsequent drop. The Escape monitor is scoped
+to the running drag and is removed at the end.
+
+Notarized Build 226 passed the late Command move and Undo after remount.
+The longer-hover Escape test kept the source, destination, queue and
+History unchanged through a 15-second observation. A subsequent internal
+drag in the same process copied the exact bytes and recorded one Copy.
+
 ## 2026-10-18: native browser promises and location-bar acceptance
 
 Safari and Chrome's synthetic local image promises reached OpenCommander with
@@ -416,3 +444,56 @@ An exhaustive arbitrary-third-party, server/account and modifier matrix remains
 unaccepted. Existing passes do not imply every Linux manual prerequisite or
 external application representation was exercised. No physical Elements disk
 was available for a new test on this date.
+
+### 2026-11-11: unavailable original URL and provider timeout
+
+A foreign item provider can advertise an original file URL and a separate file promise. If the original cannot be opened, the app now accepts the promise as temporary data. Move remains unavailable for that data. The test verifies the exact Unicode name and bytes, and that no original path is created or removed.
+
+An expired drop now cancels the active provider Progress while ignoring late replies. Cleanup remains private to the drop and can finish independently of reporting the timeout. The regression proves that a cooperative virtual producer stops on cancellation. All 18 Foundation item-provider and drag policy checks in `file-drop-timeout-r1558.log` passed.
+
+For outgoing online file promises, the browser checks names before advertising them. Its loading state stays visible while any native export is active, including across ordinary listing updates. The source parses successfully. The Mac was locked, so a Finder gesture and the outgoing indicator were not verified in the app. These changes postdate Build 49.
+
+### 2026-11-15: Chrome modifiers on a writable NTFS image
+
+Native mouse input from a disposable Chrome profile to an owned NTFS folder
+exercised Command and Command-Option on Build 222. Both gestures left the
+destination empty, the source byte-identical, and History unchanged. An Option
+drag from the same page to the same folder copied the exact PNG in each run.
+The copy survived NTFS detach and remount. Native Undo after relaunch removed
+the copy and preserved the Chrome source. The signed test app matched the
+installed executable and signature manifest, and the test used the installed
+FSKit extension. Physical media and other external applications remain separate.
+
+The evidence is recorded under `FILE-03` in
+`../docs/mac-linux-acceptance-ledger-2026-10-18.json`.
+
+### 2026-11-15: Finder move and cancellation on NTFS
+
+A native Finder Command drag moved an owned test file to an NTFS folder,
+with one Move entry in History and byte-exact persistence after detach and
+remount. Undo after reopening the app restored the original path and contents
+and removed the NTFS copy. A separate drag cancelled with Escape left the
+source, destination, and History unchanged. Both tests used signed Build 222
+and a writable virtual FSKit NTFS volume.
+
+### 2026-11-18: Exact names in promised drops
+
+Build 260 stripped leading and trailing spaces when an archive member was
+dragged into the opposite pane. Build 261 preserved the name's exact UTF-8
+bytes and the contents. History Undo removed the visible copy and the source
+ZIP hash stayed unchanged. The provider suite also verified that a promised
+directory keeps its supplied name when the temporary directory has a suffix.
+
+### 2026-12-02: Finder multi-selection with an existing target
+
+The signed Build 569 test used two selected files in a disposable Finder
+folder. The mouse driver verified both selections and the exact destination
+row. Dropping with Option opened a dialog for one existing file. Cancel left
+both sources, the destination and both operation journals untouched.
+
+A second Option drag followed by Replace copied both files into the
+subfolder. The source files and the neighbouring destination remained
+byte-identical. Undo restored the replaced file and removed the new copy.
+The earlier driver attempt had copied a single item. The corrected run
+verified the Finder selection and began movement promptly after mouse-down.
+All 23 component test groups also passed. The installed build stayed at 530.

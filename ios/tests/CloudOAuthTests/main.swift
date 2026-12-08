@@ -26,6 +26,128 @@ for value: [String: Any] in [["web": ["client_id": "synthetic.apps.googleusercon
 rejects({ _ = try PublicCloudOAuth.decode(Data(repeating: 65, count: 16385), kind: "onedrive") }, key: "cloud_oauth_client_invalid")
 print("PASS publisher schema matches Linux: desktop Google, secret-free Microsoft/Dropbox, tokens/server credentials/oversize rejected")
 
+do {
+    let manager = FileManager.default
+    let root = URL(fileURLWithPath: "/private/tmp/OpenCommander-OAuthDiscard-" + UUID().uuidString)
+    try manager.createDirectory(at: root, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+    defer { try? manager.removeItem(at: root) }
+    func attempt() throws -> (CloudConnection, URL) {
+        let id = UUID().uuidString
+        let directory = root.appendingPathComponent(id)
+        try manager.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        let config = directory.appendingPathComponent("rclone.conf")
+        let remote = "oc_" + id.replacingOccurrences(of: "-", with: "").lowercased()
+        return (CloudConnection(id: id, name: "QA", kind: "dropbox", remote: remote, configPath: config.path), config)
+    }
+    let fixture = Data("synthetic private config".utf8)
+    func write(_ path: URL) throws {
+        try fixture.write(to: path)
+        try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path.path)
+    }
+    let (cancelled, cancelledFile) = try attempt()
+    let (saved, savedFile) = try attempt()
+    try write(cancelledFile); try write(savedFile)
+    var wrongPath = cancelled
+    wrongPath.configPath = saved.configPath
+    CloudSetupConfiguration.discard(wrongPath, in: root)
+    require(try Data(contentsOf: savedFile) == fixture, "foreign setup configuration touched")
+    CloudSetupConfiguration.discard(cancelled, in: root)
+    CloudSetupConfiguration.discard(cancelled, in: root)
+    require(!manager.fileExists(atPath: cancelledFile.deletingLastPathComponent().path), "cancelled setup not removed")
+    let (aliased, aliasFile) = try attempt()
+    try manager.createSymbolicLink(at: aliasFile, withDestinationURL: savedFile)
+    CloudSetupConfiguration.discard(aliased, in: root)
+    require(manager.fileExists(atPath: aliasFile.path), "aliased setup path was modified")
+    let (hardLinked, linkedFile) = try attempt()
+    try manager.linkItem(at: savedFile, to: linkedFile)
+    CloudSetupConfiguration.discard(hardLinked, in: root)
+    require(manager.fileExists(atPath: linkedFile.path), "hard-linked setup path was modified")
+    var wrongRemote = saved
+    wrongRemote.remote = "unexpected"
+    CloudSetupConfiguration.discard(wrongRemote, in: root)
+    require(try Data(contentsOf: savedFile) == fixture, "existing setup bytes changed")
+    let (mixed, mixedFile) = try attempt()
+    try write(mixedFile)
+    let sibling = mixedFile.deletingLastPathComponent().appendingPathComponent("unknown")
+    try write(sibling)
+    CloudSetupConfiguration.discard(mixed, in: root)
+    let siblingBytes = try Data(contentsOf: sibling)
+    require(!manager.fileExists(atPath: mixedFile.path) && siblingBytes == fixture,
+            "cleanup recursed into unknown files")
+    print("PASS discarded private OAuth config removal preserves other connections, aliases and unknown files")
+}
+
+do {
+    let bundleRoot = URL(fileURLWithPath: "/private/tmp/OpenCommander-OAuthSelection-" + UUID().uuidString + ".bundle")
+    let contents = bundleRoot.appendingPathComponent("Contents", isDirectory: true)
+    let resources = contents.appendingPathComponent("Resources", isDirectory: true)
+    try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: bundleRoot) }
+    let info: [String: String] = ["CFBundleIdentifier": "org.opencommander.tests.oauth-" + UUID().uuidString,
+                                 "CFBundlePackageType": "BNDL"]
+    try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
+        .write(to: contents.appendingPathComponent("Info.plist"))
+    let publisher = ["client_id": "publisher-fixture.apps.googleusercontent.com", "client_secret": "publisher-fixture"]
+    try json(publisher).write(to: resources.appendingPathComponent("google-oauth.json"))
+    let bundle = Bundle(url: bundleRoot)!
+    let builtIn = try PublicCloudOAuth.decode(json(publisher), kind: "drive")
+    let customID = "synthetic.apps.googleusercontent.com"
+    for missingSecret in ["", "   ", "\u{00a0}", " leading", "trailing ", "split\u{2028}line"] {
+        rejects({
+            _ = try PublicCloudOAuth.setupClient(kind: "drive", useCustomClient: true, clientID: customID,
+                                                 clientSecret: missingSecret, bundle: bundle)
+        }, key: "cloud_oauth_client_invalid")
+    }
+    require(try PublicCloudOAuth.setupClient(kind: "drive", useCustomClient: true, clientID: " " + customID + " ",
+                                           clientSecret: google.clientSecret, bundle: bundle) == google,
+            "valid explicit pair lost to the publisher client")
+    require(try PublicCloudOAuth.setupClient(kind: "drive", useCustomClient: false, clientID: customID,
+                                           clientSecret: google.clientSecret, bundle: bundle) == builtIn,
+            "disabled expert values still override the publisher client")
+    require(try PublicCloudOAuth.setupClient(kind: "drive", useCustomClient: false, clientID: "", clientSecret: "",
+                                           bundle: bundle) == builtIn, "empty inactive fields overwrote the publisher client")
+    let config = bundleRoot.appendingPathComponent("private-fixture.conf")
+    let previous = CloudConnection(name: "Google reconnect fixture", kind: "drive", remote: "existing", configPath: config.path)
+    let original = Data("""
+        [other]
+        type = drive
+        client_id = other.apps.googleusercontent.com
+        client_secret = unrelated-fixture
+        [existing]
+        type = drive
+        client_id = \(google.clientID)
+        client_secret = \(google.clientSecret)
+        token = {"access_token":"old-synthetic-token"}
+        """.utf8)
+    try original.write(to: config)
+    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: config.path)
+    require(try PublicCloudOAuth.setupClient(kind: "drive", useCustomClient: false, clientID: "", clientSecret: "",
+                                            reconnecting: previous, bundle: bundle) == google,
+            "repair lost the existing Google client and switched to the bundled client")
+    require(try PublicCloudOAuth.setupClient(kind: "drive", useCustomClient: true, clientID: builtIn.clientID,
+                                            clientSecret: builtIn.clientSecret, reconnecting: previous, bundle: bundle) == builtIn,
+            "repair refused an explicitly chosen replacement client")
+    require(try Data(contentsOf: config) == original, "client selection changed the previous connection")
+    try Data("[existing]\ntype = drive\nclient_id = \(google.clientID)\n".utf8).write(to: config)
+    rejects({
+        _ = try PublicCloudOAuth.setupClient(kind: "drive", useCustomClient: false, clientID: "", clientSecret: "",
+                                             reconnecting: previous, bundle: bundle)
+    }, key: "cloud_oauth_client_invalid")
+    try Data("[existing]\ntype = drive\n".utf8).write(to: config)
+    require(try PublicCloudOAuth.setupClient(kind: "drive", useCustomClient: false, clientID: "", clientSecret: "",
+                                            reconnecting: previous, bundle: bundle) == builtIn,
+            "backend-default connection stopped preferring the bundled client")
+    print("PASS Google reconnect preserves its saved app registration and only switches to an explicitly chosen pair")
+    let switched = try PublicCloudOAuth.setupClient(kind: "drive", useCustomClient: true,
+        clientID: "second-fixture.apps.googleusercontent.com", clientSecret: "second-fixture", bundle: bundle)
+    require(switched?.clientID == "second-fixture.apps.googleusercontent.com" && switched != google,
+            "new explicit pair reused the old client")
+    require(try PublicCloudOAuth.setupClient(kind: "drive", useCustomClient: false, clientID: customID,
+                                           clientSecret: google.clientSecret) == PublicCloudOAuth.bundled(kind: "drive"),
+            "disabled hidden values ignored even without a publisher fixture")
+    print("PASS setup chooses the complete explicit Google pair only when enabled; blank and disabled fields retain the default")
+}
+
 // RFC 7636 reference vector: verify S256 rather than silently falling back to plain.
 require(NativeCloudOAuth.challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk") == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", "S256 vector")
 let randomA = NativeCloudOAuth.random(64), randomB = NativeCloudOAuth.random(64)
@@ -55,6 +177,11 @@ invalid(callback("/?state=expected-state&code=synthetic", extra: "Host: localhos
 invalid(callback("/other?state=expected-state&code=synthetic"))
 invalid(callback("/?state=expected-state&code=synthetic#fragment"))
 invalid(callback("/?state=expected-state&code=%00"))
+invalid(callback("/?state=expected-state&error"))
+invalid(callback("/?state=expected-state&error="))
+invalid(callback("/?state=expected-state&error=%00"))
+invalid(callback("/?state=expected-state&error=access_denied&error=server_error"))
+invalid(callback("/?state=expected-state&error=access_denied&code=synthetic"))
 invalid(Data(repeating: 65, count: 16385))
 if case .denied = receiver.parse(callback("/?state=expected-state&error=access_denied")) {} else { fatalError("denial not propagated") }
 if case .code(let code) = receiver.parse(callback("/?state=expected-state&code=a%2Bb")) { require(code == "a+b", "code decoding") } else { fatalError("valid callback refused") }
@@ -83,7 +210,7 @@ print("PASS real loopback callback receives code and returns no-store response w
 // Exercise the real listener across failed attempts, not just its URL parser.
 // The retry deliberately reuses the port so a delayed old callback reaches the
 // new listener and must still be refused by the new state.
-func sendOwnedCallback(port: UInt16, query: String, expectReply: Bool = true) {
+func sendOwnedCallback(port: UInt16, query: String, expectReply: Bool = true, expectedMessage: String? = nil) {
     let peer = socket(AF_INET, SOCK_STREAM, 0); defer { close(peer) }
     var address = sockaddr_in(); address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
     address.sin_family = sa_family_t(AF_INET); address.sin_addr.s_addr = inet_addr("127.0.0.1")
@@ -99,6 +226,7 @@ func sendOwnedCallback(port: UInt16, query: String, expectReply: Bool = true) {
     let count = recv(peer, &bytes, bytes.count, 0)
     let response = String(decoding: bytes.prefix(max(0, count)), as: UTF8.self)
     require(response.contains("Cache-Control: no-store") && !response.contains("SYNTHETIC_"), "retry callback response leaked synthetic credential")
+    if let expectedMessage { require(response.contains(expectedMessage), "wrong callback outcome in the browser") }
 }
 do {
     let listener = try OAuthLoopbackReceiver(state: "SYNTHETIC_EXPIRING_STATE", port: 0)
@@ -120,8 +248,16 @@ for failure in ["denied", "cancelled", "timeout"] {
     let old = try OAuthLoopbackReceiver(state: "SYNTHETIC_OLD_STATE", port: 0)
     let port = old.port
     if failure == "denied" {
-        DispatchQueue.global().async { sendOwnedCallback(port: port, query: "state=SYNTHETIC_OLD_STATE&error=access_denied") }
+        let receivedBrowserReply = DispatchSemaphore(value: 0)
+        DispatchQueue.global().async {
+            sendOwnedCallback(port: port, query: "state=SYNTHETIC_OLD_STATE&error=access_denied&code=SYNTHETIC_CONFLICT",
+                              expectedMessage: "400 Bad Request")
+            sendOwnedCallback(port: port, query: "state=SYNTHETIC_OLD_STATE&error=access_denied&error_description=SYNTHETIC_PRIVATE_TEXT",
+                              expectedMessage: "Sign-in could not be completed.")
+            receivedBrowserReply.signal()
+        }
         rejects({ _ = try old.wait(timeout: 2) {} }, key: "cloud_oauth_denied")
+        require(receivedBrowserReply.wait(timeout: .now() + 2) == .success, "browser did not receive the denial")
     } else if failure == "cancelled" {
         rejects { _ = try old.wait(timeout: 1) { throw CancellationError() } }
     } else {
@@ -151,10 +287,16 @@ print("PASS token exchange schema: refresh required, bounded Bearer tokens, vali
 
 final class SyntheticTokenProtocol: URLProtocol {
     static var body = Data(), status = 200
+    static var transportError: URLError?
+    static var headers: [String: String]?
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
-        let response = HTTPURLResponse(url: request.url!, statusCode: Self.status, httpVersion: "HTTP/1.1", headerFields: nil)!
+        if let error = Self.transportError {
+            client?.urlProtocol(self, didFailWithError: error)
+            return
+        }
+        let response = HTTPURLResponse(url: request.url!, statusCode: Self.status, httpVersion: "HTTP/1.1", headerFields: Self.headers)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Self.body); client?.urlProtocolDidFinishLoading(self)
     }
@@ -168,7 +310,48 @@ SyntheticTokenProtocol.body = Data(repeating: 65, count: 65537)
 rejects({ _ = try NativeCloudOAuth.exchangeToken(request, check: {}, configuration: config) }, key: "cloud_oauth_token_failed")
 SyntheticTokenProtocol.status = 400; SyntheticTokenProtocol.body = Data("SYNTHETIC_SECRET_IN_SERVER_ERROR".utf8)
 rejects({ _ = try NativeCloudOAuth.exchangeToken(request, check: {}, configuration: config) }, key: "cloud_oauth_token_failed")
+SyntheticTokenProtocol.status = 503
+rejects({ _ = try NativeCloudOAuth.exchangeToken(request, check: {}, configuration: config) }, key: "cloud_temporarily_unavailable")
+SyntheticTokenProtocol.status = 429
+SyntheticTokenProtocol.headers = ["Retry-After": "42"]
+do {
+    _ = try NativeCloudOAuth.exchangeToken(request, check: {}, configuration: config)
+    fatalError("throttled token exchange reported success")
+} catch {
+    require((error as NSError).localizedDescription == "cloud_rate_limited" &&
+            CloudProviderErrors.cooldown(error) == 42, "throttle response lost its retry delay")
+}
+let retryDate = Date().addingTimeInterval(90)
+let retryHeader = DateFormatter()
+retryHeader.locale = Locale(identifier: "en_US_POSIX")
+retryHeader.timeZone = TimeZone(secondsFromGMT: 0)
+retryHeader.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
+SyntheticTokenProtocol.headers = ["Retry-After": retryHeader.string(from: retryDate)]
+for (status, key) in [(429, "cloud_rate_limited"), (503, "cloud_temporarily_unavailable")] {
+    SyntheticTokenProtocol.status = status
+    do {
+        _ = try NativeCloudOAuth.exchangeToken(request, check: {}, configuration: config)
+        fatalError("temporarily unavailable token exchange reported success")
+    } catch {
+        let failure = error as NSError
+        let delay = CloudProviderErrors.cooldown(failure) ?? -1
+        require(failure.localizedDescription == key && CloudProviderErrors.hasProviderCooldown(failure) &&
+                abs(delay - retryDate.timeIntervalSinceNow) < 2,
+                "token exchange lost the server's HTTP date for status \(status)")
+    }
+}
+print("PASS token exchange preserves HTTP-date retry instructions on throttle and temporary outage")
+SyntheticTokenProtocol.headers = nil
+SyntheticTokenProtocol.transportError = URLError(.networkConnectionLost)
+rejects({ _ = try NativeCloudOAuth.exchangeToken(request, check: {}, configuration: config) }, key: "cloud_temporarily_unavailable")
+SyntheticTokenProtocol.transportError = URLError(.timedOut)
+rejects({ _ = try NativeCloudOAuth.exchangeToken(request, check: {}, configuration: config) }, key: "cloud_timeout")
+SyntheticTokenProtocol.transportError = nil
+SyntheticTokenProtocol.status = 200; SyntheticTokenProtocol.body = try json(validToken)
+require(try NativeCloudOAuth.exchangeToken(request, check: {}, configuration: config) == SyntheticTokenProtocol.body,
+        "fresh token exchange could not recover after connectivity returned")
 print("PASS bounded HTTP token exchange and sanitized failure via isolated mock transport (no provider account)")
+print("PASS token exchange distinguishes offline, timeout, HTTP 503 and throttling, then accepts one fresh attempt")
 
 let root = FileManager.default.temporaryDirectory.appendingPathComponent("OpenCommander-OAuth-" + UUID().uuidString)
 try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])

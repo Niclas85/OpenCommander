@@ -8,11 +8,9 @@ import UniformTypeIdentifiers
 @main struct AcceptanceMediaFixture {
     static func main() async throws {
         guard CommandLine.arguments.count == 2,
-              let physical = realpath(CommandLine.arguments[1], nil) else { fatalError("Existing test root required") }
-        defer { free(physical) }
-        let root = URL(fileURLWithPath: String(cString: physical))
-        guard root.path.hasPrefix("/private/tmp/OpenCommander-MacUITest-Acceptance-20261018-"),
-              root.deletingLastPathComponent().path == "/private/tmp" else { fatalError("Not a test root") }
+              let root = CommanderRuntimeHooks.validateMacUITestRoot(CommandLine.arguments[1], requirePanes: true) else {
+            throw CocoaError(.fileReadInvalidFileName)
+        }
         let fm = FileManager.default, directory = root.appendingPathComponent("MediaExtra")
         try fm.createDirectory(at: directory, withIntermediateDirectories: true)
         let audio = directory.appendingPathComponent("Synthetic.wav")

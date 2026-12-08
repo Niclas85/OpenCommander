@@ -204,7 +204,7 @@ final class MobileStorageUsabilityTests: XCTestCase {
     }
     func testSourceHubPermissionLabelsAndFriendlyPaths() {
         start()
-        for key in ["media_photos", "media_videos", "media_music", "choose_another_folder", "local_documents"] {
+        for key in ["files", "media_photos", "media_videos", "media_music", "choose_another_folder", "local_documents"] {
             XCTAssertTrue(app.cells["Source-" + key].exists)
         }
         shot("sources-permission-status")
@@ -222,11 +222,76 @@ final class MobileStorageUsabilityTests: XCTestCase {
         tapVisible(app.buttons["Up-1"])
         XCTAssertTrue(app.buttons["StorageSourcesClose"].waitForExistence(timeout: 5))
     }
+
+    func testStorageShortcutsRemainAvailableAfterClosingSources() {
+        start("de")
+        tapVisible(app.buttons["StorageSourcesClose"])
+        let files = app.buttons["StorageShortcut-files"]
+        XCTAssertEqual(files.label, "Dateien")
+        tapVisible(files)
+        let cancel = app.navigationBars.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Abbrechen"])).firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 10), app.debugDescription)
+        cancel.tap()
+
+        for (key, identifier) in [("media_photos", "PhotoLibrary"), ("media_videos", "PhotoLibrary"), ("media_music", "MusicLibrary")] {
+            tapVisible(app.buttons["StorageShortcut-" + key])
+            let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            let alert = springboard.alerts.firstMatch
+            if alert.waitForExistence(timeout: 3) {
+                let allow = alert.buttons.matching(NSPredicate(format: "label IN %@", ["Allow Full Access", "Allow", "OK", "Erlauben", "Vollen Zugriff erlauben"])).firstMatch
+                XCTAssertTrue(allow.exists, alert.debugDescription)
+                allow.tap()
+            }
+            XCTAssertTrue(app.descendants(matching: .any)[identifier].waitForExistence(timeout: 10))
+            tapVisible(app.buttons["MobileLibraryClose"])
+        }
+        tapVisible(app.buttons["OpenFolderButton"])
+        XCTAssertTrue(app.cells["Source-choose_another_folder"].isHittable)
+    }
+
+    func testSingleFileSelectionOpensQuickLook() {
+        func waitForTap(_ element: XCUIElement, timeout: TimeInterval) -> Bool {
+            let hittable = NSPredicate { _, _ in element.isHittable }
+            return XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: hittable, object: nil)], timeout: timeout) == .completed
+        }
+
+        app.launchArguments = ["--files-picker-fixture", "-language", "en", "-AppleLanguages", "(en)"]
+        app.launch()
+        tapVisible(app.cells["Source-files"])
+
+        let browse = app.tabBars.buttons["Browse"]
+        if browse.waitForExistence(timeout: 3), !browse.isSelected { browse.tap() }
+        let files = app.collectionViews["File View"].cells
+        let document = files.matching(NSPredicate(format: "label BEGINSWITH %@", "PickerFixture")).firstMatch
+        if !waitForTap(document, timeout: 3) {
+            let appFolder = files.matching(NSPredicate(format: "label BEGINSWITH %@", "OpenCommander,")).firstMatch
+            if !waitForTap(appFolder, timeout: 2) {
+                let browseBack = app.navigationBars.buttons.matching(NSPredicate(format: "label == %@", "Browse")).firstMatch
+                if browseBack.isHittable { browseBack.tap() }
+                let location = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "On My iPhone")).firstMatch
+                XCTAssertTrue(waitForTap(location, timeout: 5), app.debugDescription)
+                location.tap()
+            }
+            XCTAssertTrue(waitForTap(appFolder, timeout: 5), app.debugDescription)
+            appFolder.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+        }
+        XCTAssertTrue(waitForTap(document, timeout: 10), app.debugDescription)
+        document.tap()
+
+        XCTAssertTrue(app.otherElements["QLPreviewControllerView"].waitForExistence(timeout: 15))
+        let previewContent = app.textViews.matching(NSPredicate(format: "label == %@", "OpenCommander Files preview test")).firstMatch
+        XCTAssertTrue(previewContent.waitForExistence(timeout: 10), app.debugDescription)
+    }
+
     func testPaneFocusTreeToggleAndBothOrientations() {
         for language in ["de", "ar", "fr"] {
             start(language); tapVisible(app.buttons["StorageSourcesClose"])
             for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
                 XCUIDevice.shared.orientation = orientation
+                for key in ["files", "media_photos", "media_videos", "media_music"] {
+                    let shortcut = app.buttons["StorageShortcut-" + key]
+                    XCTAssertTrue(shortcut.isHittable, key)
+                }
                 tapVisible(app.buttons["ToggleTree-1"])
                 XCTAssertFalse(app.tables["TreeList-1"].isHittable)
                 let before = app.tables["FileList-1"].frame
@@ -273,15 +338,51 @@ final class MacDesktopParityTests: XCTestCase {
     }
 
     override func tearDownWithError() throws {
-        if let root { app.terminate(); try FileManager.default.removeItem(at: root) }
+        if let root {
+            if testRun?.hasSucceeded == false,
+               let data = try? Data(contentsOf: root.appendingPathComponent("PreviewIntents.log")), data.count <= 64 * 1024 {
+                let trace = XCTAttachment(data: data, uniformTypeIdentifier: "public.plain-text")
+                trace.name = "owned-preview-intents"; trace.lifetime = .keepAlways; add(trace)
+            }
+            app.terminate(); try FileManager.default.removeItem(at: root)
+        }
+    }
+
+    func testInvalidMacFixtureShowsErrorBeforeOpeningProfile() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        let invalid = URL(fileURLWithPath: "/private/tmp/OpenCommander-MacUITest-invalid-" + UUID().uuidString, isDirectory: true)
+        let fm = FileManager.default
+        try fm.createDirectory(at: invalid, withIntermediateDirectories: false)
+        defer { try? fm.removeItem(at: invalid) }
+        for pane in ["Left", "Right"] {
+            try fm.createDirectory(at: invalid.appendingPathComponent(pane), withIntermediateDirectories: false)
+        }
+
+        app.terminate()
+        app.launchEnvironment["OPENCOMMANDER_MAC_UI_ROOT"] = invalid.path
+        app.launch()
+        let message = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "OpenCommander-MacUITest-<UUID>")).firstMatch
+        XCTAssertTrue(message.waitForExistence(timeout: 15))
+        XCTAssertFalse(app.otherElements["TitleToolbar"].exists)
+        XCTAssertEqual(Set(try fm.contentsOfDirectory(atPath: invalid.path)), Set(["Left", "Right"]))
+
+        app.terminate()
+        app.launchEnvironment["OPENCOMMANDER_MAC_UI_ROOT"] = root.path
+        app.launch()
+        XCTAssertTrue(app.otherElements["TitleToolbar"].waitForExistence(timeout: 15))
+        XCTAssertEqual(canonical(app.textFields["Path-1"].value as? String), canonical(root.appendingPathComponent("Left").path))
+#endif
     }
 
     private func file(_ name: String, pane: Int) -> XCUIElement { app.descendants(matching: .any)["File-\(pane)-\(name)"] }
     private func canonical(_ path: String?) -> String? { path.map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path } }
     private func waitForFile(_ relative: String, exists: Bool) {
-        let path = root.appendingPathComponent(relative).path
+        waitForFile(root.appendingPathComponent(relative), exists: exists)
+    }
+    private func waitForFile(_ file: URL, exists: Bool) {
+        let path = file.path
         let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in FileManager.default.fileExists(atPath: path) == exists }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 20), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 20), .completed, "Unexpected presence for \(file.lastPathComponent)")
     }
 
 #if os(macOS) || targetEnvironment(macCatalyst)
@@ -427,6 +528,46 @@ final class MacDesktopParityTests: XCTestCase {
 #endif
     }
 
+    func testCloudOpenOffersTheCompleteCopyAboveThePreviewLimit() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        app.launchArguments += ["--mac-parity-online-preview", "--mac-parity-online-large"]
+        app.launch()
+        app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch.tap()
+        let row = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label == %@ AND identifier BEGINSWITH %@", "Huge.txt", "OneDriveFile-")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 15))
+        row.tap()
+        app.buttons.matching(identifier: "DesktopAction-preview").firstMatch.tap()
+        let error = app.staticTexts.matching(identifier: "OnlineReadError-1").firstMatch
+        XCTAssertTrue(error.waitForExistence(timeout: 15))
+        XCTAssertTrue(error.label.contains("2048 MiB"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("PreviewAnyDownload.txt").path))
+
+        row.rightClick()
+        let open = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Open")).firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.tap()
+        let picker = app.sheets["save-panel"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 20))
+        XCTAssertTrue((picker.textFields["saveAsNameTextField"].value as? String)?.hasPrefix("Huge") == true)
+        let marker = root.appendingPathComponent("PreviewDownloadPath.txt")
+        let staged = URL(fileURLWithPath: try String(contentsOf: marker, encoding: .utf8))
+        XCTAssertEqual(try staged.resourceValues(forKeys: [.fileSizeKey]).fileSize, 2 * 1024 * 1024 * 1024 + 1)
+        let handle = try FileHandle(forReadingFrom: staged)
+        try handle.seek(toOffset: 2 * 1024 * 1024 * 1024)
+        XCTAssertEqual(try handle.read(upToCount: 1), Data([0x5a]))
+        try handle.close()
+        picker.buttons["CancelButton"].tap()
+        XCTAssertTrue(picker.waitForNonExistence(timeout: 10))
+        let cleaned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !FileManager.default.fileExists(atPath: staged.deletingLastPathComponent().path)
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [cleaned], timeout: 15), .completed)
+        XCTAssertTrue(row.exists)
+#endif
+    }
+
     func testOnlineQuotaShowsDatedCacheWithoutRequestStormAndNavigationCancelsRetry() throws {
 #if os(macOS) || targetEnvironment(macCatalyst)
         app.terminate(); app.launchArguments += ["--mac-parity-online-preview"]; app.launch()
@@ -475,6 +616,54 @@ final class MacDesktopParityTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 15))
         XCTAssertFalse(app.alerts.firstMatch.exists)
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("PreviewDownloadPath.txt").path))
+#endif
+    }
+
+    func testChangedCloudBindingRequiresExplicitConfirmationAndCancelDoesNotWrite() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        app.launchArguments += ["--mac-parity-online-preview", "--mac-parity-online-binding"]
+        app.launch()
+        let configuration = root.appendingPathComponent("binding.conf")
+        let original = try Data(contentsOf: configuration)
+        let pins = root.appendingPathComponent("BindingPins")
+        app.buttons.matching(identifier: "Location-cloud://5D096C52-392C-4E7E-A00A-E78576A764E6").firstMatch.tap()
+        let reconfirm = app.buttons["OnlineConfirmBinding-1"]
+        XCTAssertTrue(reconfirm.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["OnlineReadError-1"].label.contains("account"))
+        reconfirm.tap()
+        let accept = app.buttons["CloudConfirmBindingAction"]
+        XCTAssertTrue(accept.waitForExistence(timeout: 15))
+        XCTAssertTrue((app.textViews["InformationContent"].value as? String)?.contains("not applied automatically") == true)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pins.path), "Preview must not create a binding")
+        app.buttons["InformationDismiss"].tap()
+        XCTAssertTrue(accept.waitForNonExistence(timeout: 10))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pins.path), "Cancel must not create a binding")
+        XCTAssertEqual(try Data(contentsOf: configuration), original)
+        reconfirm.tap(); XCTAssertTrue(accept.waitForExistence(timeout: 15))
+        try FileManager.default.removeItem(at: root.appendingPathComponent("BindingChanged.txt"))
+        accept.tap()
+        XCTAssertTrue(accept.waitForNonExistence(timeout: 15))
+        let complete = app.textViews["InformationContent"]
+        let confirmed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (complete.value as? String)?.contains("Connection confirmed.") == true
+        }, object: nil)
+        let confirmationResult = XCTWaiter.wait(for: [confirmed], timeout: 15)
+        if confirmationResult != .completed {
+            let diagnostic = XCTAttachment(string: app.debugDescription)
+            diagnostic.name = "binding-confirmation-failure-hierarchy"
+            diagnostic.lifetime = .keepAlways; add(diagnostic)
+        }
+        XCTAssertEqual(confirmationResult, .completed)
+        XCTAssertTrue((complete.value as? String)?.contains("Connection confirmed.") == true)
+        let files = try FileManager.default.contentsOfDirectory(at: pins, includingPropertiesForKeys: nil)
+        XCTAssertEqual(files.filter { $0.pathExtension == "json" }.count, 1)
+        XCTAssertEqual(try Data(contentsOf: configuration), original, "Confirmation must not modify credentials")
+        XCTAssertFalse(String(decoding: try Data(contentsOf: files.first!), as: UTF8.self).contains("SYNTHETIC_UI_ONLY"))
+        app.buttons["InformationDismiss"].tap()
+        let proof = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).firstMatch
+        XCTAssertTrue(proof.waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["OnlineConfirmBinding-1"].exists)
 #endif
     }
 
@@ -543,6 +732,123 @@ final class MacDesktopParityTests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(identifier: "RenameButton").firstMatch.isEnabled)
         app.buttons.matching(identifier: "HistoryButton").firstMatch.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", "No actions in history")).firstMatch.waitForExistence(timeout: 10))
+#endif
+    }
+
+    func testOnlineImageViewerClearsDownloadControlsAfterSwitchingImages() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        let gallery = root.appendingPathComponent("PreviewGalleryFixture", isDirectory: true)
+        try FileManager.default.createDirectory(at: gallery, withIntermediateDirectories: false)
+        for name in ["01-Slow.png", "02-Fast.png", "03-Slow.png"] {
+            let raster = try XCTUnwrap(CGContext(data: nil, width: 16, height: 16, bitsPerComponent: 8,
+                bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+            let url = gallery.appendingPathComponent(name)
+            let output = try XCTUnwrap(CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
+            CGImageDestinationAddImage(output, try XCTUnwrap(raster.makeImage()), nil)
+            XCTAssertTrue(CGImageDestinationFinalize(output))
+        }
+        app.launchArguments.append("--mac-parity-online-preview")
+        app.launch()
+        app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch.tap()
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@",
+            "01-Slow.png", "OneDriveFile-")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 15))
+        row.tap()
+        app.buttons.matching(identifier: "DesktopAction-preview").firstMatch.tap()
+        let cancel = app.buttons.matching(identifier: "ImageViewerCancelDownload").firstMatch
+        let loading = app.descendants(matching: .any).matching(identifier: "ImageViewerLoading").firstMatch
+        let title = app.staticTexts.matching(identifier: "ImageViewerTitle").firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+
+        app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
+        let fastImage = app.images.matching(NSPredicate(format: "identifier == %@ AND label == %@",
+            "ImageViewerImage", "02-Fast.png")).firstMatch
+        XCTAssertTrue(fastImage.waitForExistence(timeout: 10))
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(loading.waitForNonExistence(timeout: 10))
+
+        app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "03-Slow.png")
+        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
+        XCTAssertTrue(title.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(row.exists)
+#endif
+    }
+
+    func testOnlineThumbnailsFollowScrollingAndReuseVerifiedCacheAfterNavigation() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        let gallery = root.appendingPathComponent("PreviewGalleryFixture", isDirectory: true)
+        try FileManager.default.createDirectory(at: gallery, withIntermediateDirectories: false)
+        for name in ["ThumbnailStressFixture.txt", "TraceThumbnails.txt"] {
+            try Data().write(to: root.appendingPathComponent(name))
+        }
+        for index in 1...48 {
+            let raster = try XCTUnwrap(CGContext(data: nil, width: 16, height: 16, bitsPerComponent: 8,
+                bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+            raster.setFillColor(red: CGFloat(index) / 48, green: 0.25, blue: 0.5, alpha: 1)
+            raster.fill(CGRect(x: 0, y: 0, width: 16, height: 16))
+            let url = gallery.appendingPathComponent(String(format: "Thumbnail-%03d.png", index))
+            let output = try XCTUnwrap(CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
+            CGImageDestinationAddImage(output, try XCTUnwrap(raster.makeImage()), nil)
+            XCTAssertTrue(CGImageDestinationFinalize(output))
+        }
+
+        app.launchArguments.append("--mac-parity-online-preview")
+        app.launch()
+        app.buttons["Location-OneDriveOnline"].tap()
+        let list = app.descendants(matching: .any).matching(identifier: "OneDriveOnlineFiles").firstMatch
+        func row(_ name: String) -> XCUIElement {
+            list.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@",
+                name, "OneDriveFile-")).firstMatch
+        }
+        func waitForThumbnail(_ row: XCUIElement, value: String? = nil) {
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard row.isHittable, let state = row.value as? String else { return false }
+                return value.map { state == $0 } ?? ["Thumbnail cached", "Thumbnail rendered"].contains(state)
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed)
+        }
+        let first = row("Thumbnail-001.png"), last = row("Thumbnail-048.png")
+        let folder = row("Empty thumbnail folder")
+        XCTAssertTrue(first.waitForExistence(timeout: 15))
+        waitForThumbnail(first)
+        XCTAssertFalse(last.isHittable)
+        for _ in 0..<5 where !last.isHittable { list.scroll(byDeltaX: 0, deltaY: -480) }
+        waitForThumbnail(last)
+        XCTAssertFalse(first.isHittable)
+        for _ in 0..<5 where !folder.isHittable { list.scroll(byDeltaX: 0, deltaY: 480) }
+        XCTAssertTrue(folder.isHittable)
+        folder.tap()
+        app.typeKey("\r", modifierFlags: [])
+        XCTAssertTrue(first.waitForNonExistence(timeout: 10))
+
+        let trace = root.appendingPathComponent("PreviewIntents.log")
+        func firstRequests() throws -> Int {
+            try String(contentsOf: trace, encoding: .utf8).split(separator: "\n").filter {
+                $0.hasSuffix("gallery started Thumbnail-001.png")
+            }.count
+        }
+        let countBeforeReturning = try firstRequests()
+        XCTAssertGreaterThan(countBeforeReturning, 0)
+        app.typeKey(XCUIKeyboardKey.upArrow.rawValue, modifierFlags: .option)
+        waitForThumbnail(first, value: "Thumbnail cached")
+        XCTAssertEqual(try firstRequests(), countBeforeReturning)
+
+        let contents = try String(contentsOf: trace, encoding: .utf8)
+        var active = 0, peak = 0
+        for entry in contents.split(separator: "\n") where entry.contains("Thumbnail-") {
+            if entry.contains("gallery started") { active += 1; peak = max(active, peak) }
+            if entry.contains("gallery completed") || entry.contains("gallery cancelled") { active -= 1 }
+        }
+        XCTAssertTrue((1...2).contains(peak), "Peak provider downloads: \(peak)")
+        let evidence = XCTAttachment(string: contents)
+        evidence.name = "Owned online thumbnail requests"
+        evidence.lifetime = .keepAlways
+        add(evidence)
 #endif
     }
 
@@ -702,6 +1008,35 @@ final class MacDesktopParityTests: XCTestCase {
 #endif
     }
 
+    func testNewMenuFileShortcutCollisionHistoryAndUndo() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        file("Alpha.txt", pane: 1).tap()
+        app.buttons["DesktopAction-new_item"].tap()
+        app.buttons["New file"].tap()
+        let name = app.textFields["NewFileName"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap(); app.typeKey("a", modifierFlags: .command)
+        name.typeText("Neue Grüße 日本語.txt")
+        app.buttons["New file"].tap()
+        waitForFile("Left/Neue Grüße 日本語.txt", exists: true)
+        XCTAssertTrue(try Data(contentsOf: root.appendingPathComponent("Left/Neue Grüße 日本語.txt")).isEmpty)
+        let alpha = try Data(contentsOf: root.appendingPathComponent("Left/Alpha.txt"))
+        app.typeKey("n", modifierFlags: [.command, .option])
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap(); app.typeKey("a", modifierFlags: .command); name.typeText("Alpha.txt")
+        app.buttons["New file"].tap()
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Left/Alpha.txt")), alpha)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("Left/Alpha (2).txt").path))
+        app.terminate(); app.launchArguments = ["--mac-parity-fixtures"]; app.launch()
+        app.buttons["HistoryButton"].tap()
+        XCTAssertTrue(app.buttons["HistoryUndo-0"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "File created:")).firstMatch.exists)
+        app.buttons["HistoryUndo-0"].tap()
+        waitForFile("Left/Neue Grüße 日本語.txt", exists: false)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Left/Alpha.txt")), alpha)
+#endif
+    }
+
     func testCopyHistoryRelaunchAndUndo() throws {
 #if os(macOS) || targetEnvironment(macCatalyst)
         file("Alpha.txt", pane: 1).tap()
@@ -710,15 +1045,106 @@ final class MacDesktopParityTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Left/Alpha.txt")), try Data(contentsOf: root.appendingPathComponent("Right/Alpha.txt")))
         app.buttons["HistoryButton"].tap()
         XCTAssertTrue(app.buttons["HistoryUndo-0"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["HistoryPage"].exists)
+        XCTAssertFalse(app.buttons["HistoryOlder"].exists)
+        let durableHistory = root.appendingPathComponent("History/history-v1.json")
+        let before = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: durableHistory)) as? [String: Any])
+        XCTAssertEqual((before["history"] as? [Any])?.count, 1)
+        XCTAssertEqual((before["transferIDs"] as? [String])?.count, 1)
         app.terminate()
         app.launchArguments = ["--mac-parity-fixtures"]
         app.launch()
         app.buttons["HistoryButton"].tap()
         XCTAssertTrue(app.buttons["HistoryUndo-0"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["HistoryTime-0"].exists)
+        let reopened = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: durableHistory)) as? [String: Any])
+        XCTAssertEqual((reopened["history"] as? [Any])?.count, 1)
+        XCTAssertEqual(reopened["transferIDs"] as? [String], before["transferIDs"] as? [String])
         app.buttons["UndoButton"].tap()
         waitForFile("Right/Alpha.txt", exists: false)
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("Left/Alpha.txt").path))
+        let removed = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: durableHistory)) as? [String: Any])
+        XCTAssertEqual((removed["history"] as? [Any])?.count, 0)
+        XCTAssertEqual(removed["transferIDs"] as? [String], before["transferIDs"] as? [String])
+#endif
+    }
+
+    func testCopiedFileReceiptSurvivesRelaunchAndRefusesLaterEdit() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        let original = try Data(contentsOf: root.appendingPathComponent("Left/Alpha.txt"))
+        file("Alpha.txt", pane: 1).tap(); app.typeKey("\u{F708}", modifierFlags: [])
+        waitForFile("Right/Alpha.txt", exists: true)
+        let receiptSaved = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard let bytes = try? Data(contentsOf: self.root.appendingPathComponent("Transfers/copy-jobs-v1.json")),
+                  let value = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any],
+                  let job = (value["jobs"] as? [[String: Any]])?.first else { return false }
+            return job["completionRecord"] is String && job["historyCommitted"] as? Bool == true
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [receiptSaved], timeout: 15), .completed)
+        app.terminate()
+        let changed = Data("Owned later edit; receipt must preserve this\n".utf8)
+        try changed.write(to: root.appendingPathComponent("Right/Alpha.txt"))
+        app.launchArguments = ["--mac-parity-fixtures"]; app.launch()
+        app.buttons["HistoryButton"].tap()
+        XCTAssertTrue(app.buttons["HistoryUndo-0"].waitForExistence(timeout: 10))
+        app.buttons["HistoryUndo-0"].tap()
+        let refused = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            self.app.staticTexts["GlobalStatus"].label.contains("files have changed or cannot be verified")
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [refused], timeout: 15), .completed)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Right/Alpha.txt")), changed)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Left/Alpha.txt")), original)
+        let persisted = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("History/history-v1.json"))) as? [String: Any])
+        XCTAssertEqual((persisted["history"] as? [Any])?.count, 1)
+        XCTAssertEqual((persisted["local"] as? [Any])?.count, 1)
+#endif
+    }
+
+    func testDurableHistoryReconcilesFailedOrdinarySaveAndUncertainCloudCommit() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate(); app.launchArguments = ["--mac-parity-fixtures", "--mac-parity-history-commit"]; app.launch()
+        let fm = FileManager.default, fault = root.appendingPathComponent("FailHistoryPublication.txt")
+        let history = root.appendingPathComponent("History/history-v1.json"), receipt = root.appendingPathComponent("HistoryReceipt.json")
+        let result = root.appendingPathComponent("HistoryReceiptResult.txt")
+        func count(_ key: String) throws -> Int {
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: history)) as? [String: Any])
+            return try XCTUnwrap((json[key] as? [Any])?.count)
+        }
+        func prepareReceipt(_ id: UUID) throws {
+            let record: [String: Any] = ["action": "Copy", "actionKey": "copy", "identifier": id.uuidString,
+                "source": root.appendingPathComponent("Left/Alpha.txt").path, "destination": root.appendingPathComponent("Right/Alpha.txt").path,
+                "createdAt": Date().timeIntervalSinceReferenceDate]
+            try JSONSerialization.data(withJSONObject: ["id": id.uuidString, "operations": [["cloud": ["record": record]]]]).write(to: receipt, options: .atomic)
+        }
+        func commit(_ id: UUID, expected: String) throws {
+            if fm.fileExists(atPath: result.path) { try fm.removeItem(at: result) }
+            app.typeKey("g", modifierFlags: [.command, .option, .shift])
+            let saved = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                (try? String(contentsOf: result, encoding: .utf8)) == expected + ":" + id.uuidString
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 15), .completed)
+        }
+        try Data("file-synced".utf8).write(to: fault)
+        file("Alpha.txt", pane: 1).tap(); app.typeKey("\u{F708}", modifierFlags: [])
+        waitForFile("Right/Alpha.txt", exists: true)
+        let failed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            self.app.staticTexts["GlobalStatus"].label.contains("History could not be saved reliably")
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [failed], timeout: 15), .completed)
+        XCTAssertEqual(try count("history"), 0, "Failed ordinary publication must not invent durable success")
+        try fm.removeItem(at: fault)
+        let first = UUID(); try prepareReceipt(first); try commit(first, expected: "accepted")
+        XCTAssertEqual(try count("history"), 2, "Pending ordinary history must be committed before cloud completion")
+        XCTAssertEqual(try count("cloud"), 1); XCTAssertEqual(try count("transferIDs"), 1)
+        try Data("published".utf8).write(to: fault)
+        let second = UUID(); try prepareReceipt(second); try commit(second, expected: "failed")
+        XCTAssertEqual(try count("history"), 3); XCTAssertEqual(try count("cloud"), 2)
+        try fm.removeItem(at: fault); try commit(second, expected: "accepted")
+        XCTAssertEqual(try count("history"), 3, "Retry must preserve the already-published row exactly once")
+        app.terminate(); app.launch()
+        try commit(second, expected: "accepted")
+        XCTAssertEqual(try count("history"), 3); XCTAssertEqual(try count("cloud"), 2)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Left/Alpha.txt")), try Data(contentsOf: root.appendingPathComponent("Right/Alpha.txt")))
 #endif
     }
 
@@ -765,6 +1191,205 @@ final class MacDesktopParityTests: XCTestCase {
 #endif
     }
 
+    func testRenameAndDeleteIgnoreInactivePaneSelection() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        let source = root.appendingPathComponent("Left/Alpha.txt")
+        let original = try Data(contentsOf: source)
+        file("Alpha.txt", pane: 1).tap()
+        app.typeKey("\t", modifierFlags: [])
+        app.typeKey("f", modifierFlags: .command)
+        let searchPath = app.textFields["CommanderSearchPath"]
+        XCTAssertTrue(searchPath.waitForExistence(timeout: 10))
+        XCTAssertEqual(canonical(searchPath.value as? String), canonical(root.appendingPathComponent("Right").path))
+        app.buttons["CommanderToolClose"].tap()
+        XCTAssertTrue(searchPath.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Selection-1"].label.hasPrefix("1/"))
+        XCTAssertTrue(app.staticTexts["Selection-2"].label.hasPrefix("0/"))
+
+        let rename = app.sheets.containing(.button, identifier: "Rename item").firstMatch
+        let trash = app.sheets.containing(.button, identifier: "OpenCommander Trash").firstMatch
+        let status = app.staticTexts["GlobalStatus"]
+        app.typeKey("\u{F705}", modifierFlags: []) // F2
+        XCTAssertTrue(app.staticTexts.matching(identifier: "GlobalStatus")
+            .matching(NSPredicate(format: "label == %@", "Select exactly one file or folder to rename")).firstMatch
+            .waitForExistence(timeout: 10))
+        XCTAssertFalse(rename.exists)
+        app.typeKey(XCUIKeyboardKey.forwardDelete.rawValue, modifierFlags: [])
+        let noSelection = app.staticTexts.matching(identifier: "GlobalStatus")
+            .matching(NSPredicate(format: "label == %@", "No file selected")).firstMatch
+        XCTAssertTrue(noSelection.waitForExistence(timeout: 10), status.label)
+        XCTAssertFalse(trash.exists)
+        XCTAssertEqual(try Data(contentsOf: source), original)
+
+        app.typeKey("\t", modifierFlags: [])
+        app.typeKey("\u{F705}", modifierFlags: []) // F2
+        XCTAssertTrue(rename.waitForExistence(timeout: 10))
+        rename.buttons["Cancel"].click()
+        XCTAssertTrue(rename.waitForNonExistence(timeout: 10))
+        app.typeKey(XCUIKeyboardKey.forwardDelete.rawValue, modifierFlags: [])
+        XCTAssertTrue(trash.waitForExistence(timeout: 10))
+        trash.buttons["Cancel"].click()
+        XCTAssertEqual(try Data(contentsOf: source), original)
+#endif
+    }
+
+    func testDesktopFunctionKeysRenameCopyMoveAndUndo() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        let source = root.appendingPathComponent("Left/Alpha.txt")
+        let original = try Data(contentsOf: source)
+        app.typeKey("\u{F704}", modifierFlags: []) // F1
+        let help = app.buttons["HelpClose"]
+        XCTAssertTrue(help.waitForExistence(timeout: 10))
+        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
+        XCTAssertTrue(help.waitForNonExistence(timeout: 10))
+
+        file("Alpha.txt", pane: 1).tap()
+        app.typeKey("\u{F705}", modifierFlags: []) // F2
+        let name = app.textFields.matching(NSPredicate(format: "value == %@", "Alpha.txt")).firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.typeKey("a", modifierFlags: .command)
+        name.typeText("Renamed.txt")
+        let rename = app.sheets.containing(.button, identifier: "Rename item").firstMatch.buttons["Rename item"]
+        XCTAssertTrue(rename.exists)
+        rename.click()
+        waitForFile("Left/Alpha.txt", exists: false)
+        waitForFile("Left/Renamed.txt", exists: true)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Left/Renamed.txt")), original)
+
+        let renamed = file("Renamed.txt", pane: 1)
+        XCTAssertTrue(renamed.waitForExistence(timeout: 10))
+        renamed.tap()
+        app.typeKey("\u{F708}", modifierFlags: []) // F5
+        waitForFile("Right/Renamed.txt", exists: true)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Right/Renamed.txt")), original)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Left/Renamed.txt")), original)
+        let copyCompleted = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            self.app.staticTexts["GlobalStatus"].label.contains("Completed") || self.app.buttons["TransferRemoveCompleted"].isEnabled
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [copyCompleted], timeout: 10), .completed)
+        app.typeKey("z", modifierFlags: .command)
+        waitForFile("Right/Renamed.txt", exists: false)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Left/Renamed.txt")), original)
+
+        renamed.tap()
+        app.typeKey("\u{F709}", modifierFlags: []) // F6
+        waitForFile("Right/Renamed.txt", exists: true)
+        waitForFile("Left/Renamed.txt", exists: false)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Right/Renamed.txt")), original)
+#endif
+    }
+
+    func testDesktopSelectionPreviewCutPasteAndDeleteShortcuts() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        let alpha = file("Alpha.txt", pane: 1)
+        let source = root.appendingPathComponent("Left/Alpha.txt")
+        let original = try Data(contentsOf: source)
+        let untouched = root.appendingPathComponent("Left/Pack/Note.txt")
+        let untouchedBytes = try Data(contentsOf: untouched)
+        alpha.tap()
+        app.typeKey("a", modifierFlags: .command)
+        let selection = app.staticTexts["Selection-1"]
+        XCTAssertTrue(selection.label.hasPrefix("2/"))
+        alpha.tap()
+        app.typeKey(" ", modifierFlags: [])
+        let preview = app.buttons["TextPreviewClose"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 10))
+        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
+        XCTAssertTrue(preview.waitForNonExistence(timeout: 10))
+
+        app.typeKey("x", modifierFlags: .command)
+        app.typeKey("\t", modifierFlags: [])
+        app.typeKey("v", modifierFlags: .command)
+        let destination = root.appendingPathComponent("Right/Alpha.txt")
+        waitForFile(destination, exists: true)
+        waitForFile(source, exists: false)
+        XCTAssertEqual(try Data(contentsOf: destination), original)
+        let moved = file("Alpha.txt", pane: 2)
+        XCTAssertTrue(moved.waitForExistence(timeout: 10))
+        moved.tap()
+        let trash = app.sheets.containing(.button, identifier: "OpenCommander Trash").firstMatch.buttons["OpenCommander Trash"]
+        let path = app.textFields["Path-2"]
+        path.tap()
+        path.typeKey("a", modifierFlags: .command)
+        path.typeKey(XCUIKeyboardKey.forwardDelete.rawValue, modifierFlags: [])
+        XCTAssertEqual(path.value as? String, "")
+        XCTAssertFalse(trash.exists)
+        XCTAssertEqual(try Data(contentsOf: destination), original)
+        path.typeText(root.appendingPathComponent("Right").path + "\n")
+
+        moved.tap()
+        app.typeKey(XCUIKeyboardKey.forwardDelete.rawValue, modifierFlags: [])
+        XCTAssertTrue(trash.waitForExistence(timeout: 10))
+        trash.click()
+        waitForFile(destination, exists: false)
+        XCTAssertEqual(try Data(contentsOf: untouched), untouchedBytes)
+#endif
+    }
+
+    func testDesktopNavigationAndToolsKeyboardShortcuts() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        let path = app.textFields["Path-1"]
+        let folder = root.appendingPathComponent("Left/Pack")
+        func waitForPath(_ expected: URL) {
+            let changed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                self.canonical(path.value as? String) == self.canonical(expected.path)
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 10), .completed)
+        }
+        file("Pack", pane: 1).tap()
+        app.typeKey("\r", modifierFlags: [])
+        waitForPath(folder)
+        app.typeKey(XCUIKeyboardKey.upArrow.rawValue, modifierFlags: .option)
+        waitForPath(folder.deletingLastPathComponent())
+        app.typeKey(XCUIKeyboardKey.leftArrow.rawValue, modifierFlags: .option)
+        waitForPath(folder)
+        app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: .option)
+        waitForPath(folder.deletingLastPathComponent())
+
+        let hidden = root.appendingPathComponent("Left/.KeyboardHidden.txt")
+        try Data("hidden".utf8).write(to: hidden)
+        let hiddenRow = file(hidden.lastPathComponent, pane: 1)
+        app.typeKey("r", modifierFlags: .command)
+        XCTAssertFalse(hiddenRow.exists)
+        app.typeKey(".", modifierFlags: [.command, .shift])
+        XCTAssertTrue(hiddenRow.waitForExistence(timeout: 10))
+        app.typeKey(".", modifierFlags: [.command, .shift])
+        XCTAssertTrue(hiddenRow.waitForNonExistence(timeout: 10))
+
+        app.typeKey("l", modifierFlags: .command)
+        XCTAssertTrue(app.textFields["GoToFolderPath"].waitForExistence(timeout: 10))
+        app.sheets.firstMatch.buttons["Cancel"].click()
+        app.typeKey(",", modifierFlags: .command)
+        let settings = app.descendants(matching: .any)["LocationSettingsList"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
+        XCTAssertTrue(settings.waitForNonExistence(timeout: 10))
+
+        file("Alpha.txt", pane: 1).tap()
+        app.typeKey("c", modifierFlags: [.command, .option])
+        let run = app.buttons["CommanderToolRun"]
+        let close = app.buttons["CommanderToolClose"]
+        XCTAssertTrue(run.waitForExistence(timeout: 10))
+        XCTAssertEqual(run.label, "Start")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 10))
+        app.typeKey("m", modifierFlags: [.command, .shift])
+        XCTAssertTrue(app.textFields["CommanderToolField-0"].waitForExistence(timeout: 10))
+        XCTAssertEqual(run.label, "Preview")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 10))
+
+        app.typeKey("n", modifierFlags: [.command, .shift])
+        let folderDialog = app.sheets.containing(.button, identifier: "New Folder").firstMatch
+        let newFolder = folderDialog.textFields.firstMatch
+        XCTAssertTrue(newFolder.waitForExistence(timeout: 10), app.debugDescription)
+        newFolder.typeKey("a", modifierFlags: .command)
+        newFolder.typeText("Keyboard Folder")
+        folderDialog.buttons["New Folder"].click()
+        waitForFile("Left/Keyboard Folder", exists: true)
+#endif
+    }
+
     func testSearchUsesPanePathAndShowsResultPath() throws {
         file("Alpha.txt", pane: 1).tap()
         app.buttons["CommanderSearchButton"].tap()
@@ -784,6 +1409,54 @@ final class MacDesktopParityTests: XCTestCase {
         XCTAssertTrue(result.label.contains(root.appendingPathComponent("Left/Alpha.txt").path),
                       "Search result must expose its complete path; actual accessible label: \(result.label)")
         app.buttons["CommanderToolClose"].tap()
+    }
+
+    func testDraggingFileListScrollbarReachesBothEndsWithoutMovingFiles() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        let fm = FileManager.default
+        let folder = root.appendingPathComponent("Left/ScrollbarFixture", isDirectory: true)
+        try fm.createDirectory(at: folder, withIntermediateDirectories: false)
+        let names = (0..<160).map { String(format: "Row-%03d.txt", $0) }
+        for name in names {
+            try Data(name.utf8).write(to: folder.appendingPathComponent(name), options: .withoutOverwriting)
+        }
+
+        let path = app.textFields["Path-1"]
+        path.tap()
+        path.typeKey("a", modifierFlags: .command)
+        path.typeText(folder.path + "\n")
+        let first = file(names[0], pane: 1)
+        let last = file(names[names.count - 1], pane: 1)
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        XCTAssertTrue(first.isHittable)
+        XCTAssertFalse(last.isHittable)
+        first.tap()
+        let selection = app.staticTexts["Selection-1"].label
+
+        let bar = app.descendants(matching: .any).matching(identifier: "FileList-1-VerticalScrollbar").firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        XCTAssertTrue(bar.isHittable)
+        let percentageDigits = { (bar.value as? String)?.compactMap(\.wholeNumberValue) }
+        let offset = 8 / bar.frame.height
+        let top = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: offset))
+        let bottom = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1 - offset))
+        top.press(forDuration: 0.2, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.1)
+        let bottomReached = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in last.isHittable }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [bottomReached], timeout: 5), .completed)
+        XCTAssertFalse(first.isHittable)
+        XCTAssertEqual(percentageDigits(), [1, 0, 0])
+
+        bottom.press(forDuration: 0.2, thenDragTo: top, withVelocity: .slow, thenHoldForDuration: 0.1)
+        let topReached = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in first.isHittable }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [topReached], timeout: 5), .completed)
+        XCTAssertEqual(percentageDigits(), [0])
+        XCTAssertEqual(app.staticTexts["Selection-1"].label, selection)
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: folder.path).sorted(), names)
+        for name in names {
+            XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(name)), Data(name.utf8))
+        }
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: root.appendingPathComponent("Right").path), ["DropHere"])
+#endif
     }
 
     func testNativeDragBetweenPanesPublishesCompleteFile() throws {
@@ -838,20 +1511,27 @@ final class MacDesktopParityTests: XCTestCase {
         try JSONSerialization.data(withJSONObject: [["path": favourite.path, "name": "Keyboard favourite", "enabled": true, "custom": true]])
             .write(to: root.appendingPathComponent("AcceptanceLocations.json"), options: .atomic)
         app.launchArguments = ["--mac-parity-fixtures"]; app.launch()
+        let shortcut = app.buttons.matching(identifier: "Location-" + favourite.path).firstMatch
+        XCTAssertTrue(shortcut.waitForExistence(timeout: 15))
         app.typeKey(",", modifierFlags: .command)
         let list = app.descendants(matching: .any).matching(identifier: "LocationSettingsList").firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: 15))
-        // Six general settings, OneDrive and then our own first favourite.
-        for _ in 0..<8 { app.typeKey("\t", modifierFlags: []) }
-        XCTAssertEqual(list.value as? String, "Keyboard favourite")
-        let shortcut = app.buttons.matching(identifier: "Location-" + (canonical(favourite.path) ?? favourite.path)).firstMatch
-        XCTAssertTrue(shortcut.exists)
-        app.typeKey(" ", modifierFlags: [])
-        XCTAssertFalse(shortcut.exists)
-        app.typeKey(" ", modifierFlags: [])
-        XCTAssertTrue(shortcut.waitForExistence(timeout: 10))
-        app.typeKey(XCUIKeyboardKey.upArrow.rawValue, modifierFlags: .option)
+        XCTAssertTrue(list.descendants(matching: .any)["SettingsOneDriveSignIn"].exists)
         let ownRow = app.cells.matching(identifier: "LocationSetting-" + favourite.path).firstMatch
+        XCTAssertTrue(ownRow.exists, list.debugDescription)
+        for _ in 0..<(list.cells.count + 1) {
+            app.typeKey("\t", modifierFlags: [])
+            if list.value as? String == "Keyboard favourite" { break }
+        }
+        XCTAssertEqual(list.value as? String, "Keyboard favourite")
+        let visibility = app.switches.matching(identifier: "LocationVisible-" + favourite.path).firstMatch
+        XCTAssertTrue(visibility.exists)
+        XCTAssertEqual(visibility.value as? String, "1")
+        app.typeKey(" ", modifierFlags: [])
+        XCTAssertEqual(visibility.value as? String, "0")
+        app.typeKey(" ", modifierFlags: [])
+        XCTAssertEqual(visibility.value as? String, "1")
+        app.typeKey(XCUIKeyboardKey.upArrow.rawValue, modifierFlags: .option)
         let oneDrive = app.cells.matching(identifier: "LocationSetting-onedrive://online").firstMatch
         XCTAssertLessThan(ownRow.frame.minY, oneDrive.frame.minY)
         app.typeKey("\r", modifierFlags: [])
@@ -860,16 +1540,19 @@ final class MacDesktopParityTests: XCTestCase {
         name.typeKey("a", modifierFlags: .command); name.typeText("Keyboard renamed")
         app.typeKey("\r", modifierFlags: [])
         let renamed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            shortcut.label.contains("Keyboard renamed")
+            list.value as? String == "Keyboard renamed"
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [renamed], timeout: 10), .completed)
+        XCTAssertEqual(list.value as? String, "Keyboard renamed")
         app.typeKey("n", modifierFlags: .command)
-        XCTAssertTrue(app.buttons["SSH – SFTP (SCP)"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["SSH – SFTP"].waitForExistence(timeout: 10))
         app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
         XCTAssertTrue(list.exists)
         app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
         let closed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !list.exists }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 10), .completed)
+        XCTAssertTrue(shortcut.waitForExistence(timeout: 10))
+        XCTAssertTrue(shortcut.label.contains("Keyboard renamed"))
         XCTAssertEqual(try Data(contentsOf: proof), bytes)
         app.terminate(); app.launch()
         XCTAssertTrue(shortcut.waitForExistence(timeout: 15))
@@ -878,6 +1561,20 @@ final class MacDesktopParityTests: XCTestCase {
         XCTAssertTrue(ownRow.waitForExistence(timeout: 15))
         XCTAssertLessThan(ownRow.frame.minY, oneDrive.frame.minY)
         XCTAssertEqual(try Data(contentsOf: proof), bytes)
+        for _ in 0..<(list.cells.count + 1) {
+            app.typeKey("\t", modifierFlags: [])
+            if list.value as? String == "Keyboard renamed" { break }
+        }
+        XCTAssertEqual(list.value as? String, "Keyboard renamed")
+        app.typeKey(XCUIKeyboardKey.forwardDelete.rawValue, modifierFlags: [])
+        let remove = app.sheets.containing(.button, identifier: "Remove shortcut only").firstMatch.buttons["Remove shortcut only"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 10))
+        remove.click()
+        XCTAssertTrue(ownRow.waitForNonExistence(timeout: 10))
+        XCTAssertEqual(try Data(contentsOf: proof), bytes)
+        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
+        XCTAssertTrue(list.waitForNonExistence(timeout: 10))
+        XCTAssertFalse(shortcut.exists)
 #endif
     }
 
@@ -919,7 +1616,7 @@ final class MacDesktopParityTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Right/Keyboard-1.txt")), bytes)
         let finished = app.buttons["transfer_forget-\(ids[1])"]
         XCTAssertTrue(finished.waitForExistence(timeout: 15))
-        app.typeKey(XCUIKeyboardKey.delete.rawValue, modifierFlags: [])
+        app.typeKey(XCUIKeyboardKey.forwardDelete.rawValue, modifierFlags: [])
         let forgotten = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !finished.exists }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [forgotten], timeout: 10), .completed)
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("Right/Keyboard-1.txt").path))
@@ -928,7 +1625,7 @@ final class MacDesktopParityTests: XCTestCase {
         app.typeKey("r", modifierFlags: [])
         waitForFile("Right/Keyboard-0.txt", exists: true)
         XCTAssertTrue(app.buttons["transfer_forget-\(ids[0])"].waitForExistence(timeout: 15))
-        app.typeKey(XCUIKeyboardKey.delete.rawValue, modifierFlags: [.command, .shift])
+        app.typeKey(XCUIKeyboardKey.forwardDelete.rawValue, modifierFlags: [.command, .shift])
         let empty = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             !self.app.buttons["TransferRemoveCompleted"].isEnabled
         }, object: nil)
@@ -941,7 +1638,98 @@ final class MacDesktopParityTests: XCTestCase {
 #endif
     }
 
-    func testCloudProgressAllowsIndependentPaneNavigationWithoutRedirectingOwner() throws {
+    func testCloudSharingShowsConfirmedAndUncertainOutcomes() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        let requestCount = root.appendingPathComponent("SharingRequests.txt")
+        let holdResponse = root.appendingPathComponent("HoldSharingResponse.txt")
+        let control = root.appendingPathComponent("Left/Alpha.txt")
+        let original = try Data(contentsOf: control)
+        let warning = "A sharing link already created by the provider can remain active."
+        func text(_ value: String) -> XCUIElement {
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", value, value)).firstMatch
+        }
+        for (scenario, expected) in [
+            ("decline", ""),
+            ("timeout", "The cloud request timed out."),
+            ("denied", "The cloud provider is limiting requests."),
+            ("confirmed", "https://drive.google.com/file/d/synthetic/view"),
+            ("confirmed-late", "https://drive.google.com/file/d/synthetic/view"),
+            ("cancel", "Cancelled; completed steps are retained."),
+            ("cancel-detached", "Cancelled; completed steps are retained."),
+        ] {
+            app.terminate()
+            try? FileManager.default.removeItem(at: requestCount)
+            try? FileManager.default.removeItem(at: holdResponse)
+            if scenario == "confirmed-late" { try Data().write(to: holdResponse) }
+            let response = scenario == "decline" ? "timeout" : scenario == "cancel-detached" ? "cancel" : scenario
+            try Data(response.utf8).write(to: root.appendingPathComponent("SharingScenario.txt"), options: .atomic)
+            app.launchArguments = ["--mac-parity-fixtures", "--mac-parity-reset", "--mac-parity-cloud-sharing"]
+            app.launch()
+            app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch.tap()
+            let item = app.descendants(matching: .any).matching(
+                NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@", "OneDriveFile-", "Proof.txt")
+            ).firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 15))
+            item.rightClick()
+            let share = app.menuItems["Create sharing link…"].firstMatch
+            XCTAssertTrue(share.waitForExistence(timeout: 5))
+            share.click()
+            XCTAssertTrue(text("Only Create changes sharing.").waitForExistence(timeout: 10), app.debugDescription)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: requestCount.path))
+            let confirmation = app.sheets.containing(.button, identifier: "Create").firstMatch
+            XCTAssertTrue(confirmation.exists)
+            if scenario == "decline" {
+                confirmation.buttons["Cancel"].click()
+                XCTAssertTrue(confirmation.waitForNonExistence(timeout: 10))
+                XCTAssertFalse(FileManager.default.fileExists(atPath: requestCount.path))
+                XCTAssertEqual(try Data(contentsOf: control), original)
+                continue
+            }
+            confirmation.buttons["Create"].click()
+            if scenario == "confirmed-late" {
+                waitForFile("SharingRequests.txt", exists: true)
+                let closeOnline = app.buttons["OnlineClose-1"]
+                XCTAssertTrue(closeOnline.waitForExistence(timeout: 5))
+                closeOnline.tap()
+                XCTAssertTrue(app.textFields["Path-1"].waitForExistence(timeout: 10))
+                try FileManager.default.removeItem(at: holdResponse)
+            }
+            let cancelled = scenario == "cancel" || scenario == "cancel-detached"
+            if cancelled {
+                waitForFile("SharingRequests.txt", exists: true)
+                if scenario == "cancel-detached" {
+                    let closeOnline = app.buttons["OnlineClose-1"]
+                    XCTAssertTrue(closeOnline.waitForExistence(timeout: 5))
+                    closeOnline.tap()
+                    XCTAssertTrue(app.textFields["Path-1"].waitForExistence(timeout: 10))
+                }
+                let cancel = app.buttons["CancelFileOperation"]
+                XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+                cancel.tap()
+            }
+            if cancelled {
+                let notice = app.descendants(matching: .any)["InformationContent"].firstMatch
+                XCTAssertTrue(notice.waitForExistence(timeout: 10))
+                XCTAssertTrue(((notice.value as? String) ?? notice.label).contains(warning))
+                let dismiss = app.buttons["InformationDismiss"].firstMatch
+                XCTAssertTrue(dismiss.exists)
+                dismiss.tap()
+                XCTAssertTrue(notice.waitForNonExistence(timeout: 10))
+            }
+            XCTAssertTrue(text(expected).waitForExistence(timeout: 12), scenario)
+            if !cancelled { XCTAssertEqual(text(warning).exists, scenario == "timeout") }
+            let isConfirmed = scenario == "confirmed" || scenario == "confirmed-late"
+            let result = app.sheets.containing(.button, identifier: "Copy link").firstMatch
+            XCTAssertEqual(result.buttons["Copy link"].exists, isConfirmed)
+            XCTAssertEqual(result.buttons["Open link"].exists, isConfirmed)
+            XCTAssertEqual(try String(contentsOf: requestCount, encoding: .utf8), "1")
+            XCTAssertEqual(try Data(contentsOf: control), original)
+            if isConfirmed { result.buttons["Close"].click() }
+        }
+#endif
+    }
+
+    func testCloudProgressAllowsBothPaneNavigationWithoutRedirectingOperation() throws {
 #if os(macOS) || targetEnvironment(macCatalyst)
         app.terminate()
         let hold = root.appendingPathComponent("HoldPreviewDownload.txt")
@@ -958,7 +1746,11 @@ final class MacDesktopParityTests: XCTestCase {
         let ownerPath = app.staticTexts["OneDriveOnlinePath"]
         XCTAssertTrue(ownerPath.label.contains("OneDrive online:/"))
         app.buttons["Location-/"].tap()
-        XCTAssertTrue(ownerPath.exists, "Locations must not unmount the running operation owner")
+        let left = app.textFields["Path-1"]
+        XCTAssertTrue(left.waitForExistence(timeout: 10), "The operation's original pane may navigate away")
+        XCTAssertEqual(canonical(left.value as? String), "/")
+        XCTAssertFalse(ownerPath.exists)
+        XCTAssertTrue(cancel.exists, "Changing the visible source pane must not cancel its operation")
         let right = app.textFields["Path-2"]
         right.tap(); right.typeKey("a", modifierFlags: .command)
         right.typeText(root.appendingPathComponent("Right/DropHere").path + "\n")
@@ -969,27 +1761,38 @@ final class MacDesktopParityTests: XCTestCase {
         XCTAssertTrue(cancel.exists)
         app.typeKey("n", modifierFlags: [.command, .shift])
         XCTAssertFalse(app.alerts.firstMatch.exists, "Navigation mode must not enable concurrent mutations")
+        XCTAssertFalse(app.sheets.firstMatch.exists, "Catalyst must not present a new-folder sheet during a cloud operation")
         app.typeKey("l", modifierFlags: .command)
-        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 10), "Read-only navigation shortcuts remain available")
-        app.alerts.firstMatch.buttons["Cancel"].tap()
+        let goToPath = app.textFields["GoToFolderPath"]
+        XCTAssertTrue(goToPath.waitForExistence(timeout: 10), "Read-only navigation shortcuts remain available")
+        XCTAssertEqual(canonical(goToPath.value as? String), canonical(root.appendingPathComponent("Right/DropHere").path))
+        app.sheets.firstMatch.buttons["Cancel"].tap()
         XCTAssertTrue(cancel.exists)
         // Another pane may establish a read-only provider list without starting
         // another foreground operation or stealing the original Cancel target.
         app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch.tap()
         let secondRead = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            self.app.staticTexts.matching(identifier: "OneDriveOnlinePath").count == 2 &&
-            self.app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).count >= 2
+            self.app.staticTexts.matching(identifier: "OneDriveOnlinePath").count == 1 &&
+            self.app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).count == 1
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [secondRead], timeout: 15), .completed)
         XCTAssertTrue(cancel.exists)
         try FileManager.default.removeItem(at: hold)
         let content = app.textViews["TextPreviewContent"]
-        XCTAssertTrue(content.waitForExistence(timeout: 20))
+        let previewAppeared = content.waitForExistence(timeout: 20)
+        if !previewAppeared {
+            let trace = (try? String(contentsOf: root.appendingPathComponent("PreviewIntents.log"), encoding: .utf8)) ?? "No preview trace"
+            let evidence = XCTAttachment(string: trace + "\n" + app.debugDescription)
+            evidence.lifetime = .keepAlways
+            add(evidence)
+        }
+        XCTAssertTrue(previewAppeared)
         XCTAssertEqual(content.value as? String, "Synthetic cloud preview: Grüße 日本語 👋\n")
         app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
         XCTAssertTrue(content.waitForNonExistence(timeout: 10))
         XCTAssertFalse(cancel.exists)
-        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).element(boundBy: 1).tap()
+        XCTAssertEqual(canonical(left.value as? String), "/", "Completion must not restore the detached browser over the replacement pane")
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).firstMatch.tap()
         XCTAssertTrue(app.buttons["RenameButton"].isEnabled)
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Right/DropHere").path), [])
 #endif
@@ -1030,6 +1833,482 @@ final class MacDesktopParityTests: XCTestCase {
         app.buttons["HistoryButton"].tap()
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "HistoryUndo-")).firstMatch.tap()
         waitForFile("Right/DropHere/Proof.txt", exists: false)
+#endif
+    }
+
+    func testKeyboardPaneSwitchShowsTheActiveOnlineOrLocalLocation() {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        app.launchArguments.append("--mac-parity-online-preview")
+        app.launch()
+        let status = app.staticTexts["GlobalStatus"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        app.typeKey("r", modifierFlags: .command)
+        XCTAssertTrue(status.label.contains(" · "))
+        let localStatus = status.label
+        app.buttons["Location-OneDriveOnline"].tap()
+        XCTAssertTrue(app.buttons["OnlineClose-1"].waitForExistence(timeout: 10))
+        let onlineStatus = status.label
+        XCTAssertTrue(onlineStatus.localizedCaseInsensitiveContains("OneDrive"))
+        app.typeKey("\t", modifierFlags: [])
+        XCTAssertEqual(status.label, localStatus)
+        app.typeKey("\t", modifierFlags: [])
+        XCTAssertEqual(status.label, onlineStatus)
+        app.buttons["OnlineClose-1"].tap()
+        let restored = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            status.label == localStatus
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [restored], timeout: 10), .completed)
+#endif
+    }
+
+    func testCloudCopySurvivesClosingSourceAndNavigatingBothPanesThenRelaunch() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        let hold = root.appendingPathComponent("HoldPreviewDownload.txt")
+        try Data("hold owned cloud fixture".utf8).write(to: hold)
+        app.launchArguments.append("--mac-parity-online-preview"); app.launch()
+        app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch.tap()
+        let proof = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).firstMatch
+        XCTAssertTrue(proof.waitForExistence(timeout: 15)); proof.tap()
+        app.typeKey("c", modifierFlags: .command)
+        let right = app.textFields["Path-2"]
+        right.tap(); right.typeKey("a", modifierFlags: .command)
+        right.typeText(root.appendingPathComponent("Right/DropHere").path + "\n")
+        app.typeKey("v", modifierFlags: .command)
+        let cancel = app.buttons["CancelFileOperation"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 15))
+        waitForFile("PreviewDownloadPath.txt", exists: true)
+        let status = app.staticTexts["GlobalStatus"]
+        let transferStatus = status.label
+        app.buttons["OnlineClose-1"].tap()
+        let left = app.textFields["Path-1"]
+        XCTAssertTrue(left.waitForExistence(timeout: 10)); XCTAssertTrue(cancel.exists)
+        XCTAssertEqual(status.label, transferStatus)
+        left.tap(); left.typeKey("a", modifierFlags: .command)
+        left.typeText(root.appendingPathComponent("Left/Pack").path + "\n")
+        right.tap(); right.typeKey("a", modifierFlags: .command)
+        right.typeText(root.appendingPathComponent("Right").path + "\n")
+        XCTAssertEqual(canonical(left.value as? String), canonical(root.appendingPathComponent("Left/Pack").path))
+        XCTAssertEqual(canonical(right.value as? String), canonical(root.appendingPathComponent("Right").path))
+        XCTAssertTrue(cancel.exists)
+        try FileManager.default.removeItem(at: hold)
+        waitForFile("Right/DropHere/Proof.txt", exists: true)
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 15))
+        let bytes = Data("Synthetic cloud preview: Grüße 日本語 👋\n".utf8)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Right/DropHere/Proof.txt")), bytes)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("Right/Proof.txt").path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("Left/Pack/Proof.txt").path))
+        try Data("retain isolated pane state".utf8).write(to: root.appendingPathComponent("PreserveAppState.txt"))
+        app.terminate()
+        app.launchArguments = ["--mac-parity-fixtures", "--mac-parity-online-preview"]
+        app.launch()
+        XCTAssertTrue(left.waitForExistence(timeout: 15))
+        XCTAssertEqual(canonical(left.value as? String), canonical(root.appendingPathComponent("Left/Pack").path))
+        XCTAssertEqual(canonical(right.value as? String), canonical(root.appendingPathComponent("Right").path))
+        XCTAssertFalse(app.staticTexts["OneDriveOnlinePath"].exists, "Detached completion must not persist an obsolete online pane session")
+        app.buttons["HistoryButton"].tap()
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "HistoryUndo-")).firstMatch.tap()
+        waitForFile("Right/DropHere/Proof.txt", exists: false)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Left/Alpha.txt")), Data("Mac parity copy and drag fixture\n".utf8))
+#endif
+    }
+
+    func testDetachedCloudCancellationAndFailureRemainVisibleAndRetryWorks() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        let hold = root.appendingPathComponent("HoldPreviewDownload.txt")
+        try Data("hold owned preview fixture".utf8).write(to: hold)
+        app.launchArguments.append("--mac-parity-online-preview"); app.launch()
+        let location = app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch
+        let proof = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).firstMatch
+        location.tap(); XCTAssertTrue(proof.waitForExistence(timeout: 15)); proof.tap()
+        app.buttons["DesktopAction-preview"].tap()
+        let cancel = app.buttons["CancelFileOperation"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+        app.buttons["OnlineClose-1"].tap()
+        XCTAssertTrue(app.textFields["Path-1"].waitForExistence(timeout: 10)); XCTAssertTrue(cancel.exists)
+        cancel.tap(); XCTAssertTrue(cancel.waitForNonExistence(timeout: 15))
+        XCTAssertFalse(app.textViews["TextPreviewContent"].exists)
+        XCTAssertTrue(app.staticTexts["GlobalStatus"].label.lowercased().contains("cancel"))
+        try FileManager.default.removeItem(at: hold)
+        let failure = root.appendingPathComponent("PreviewDownloadFailure.txt")
+        try Data("one controlled failure".utf8).write(to: failure)
+        location.tap(); XCTAssertTrue(proof.waitForExistence(timeout: 15)); proof.tap()
+        app.buttons["DesktopAction-preview"].tap()
+        XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+        app.buttons["OnlineClose-1"].tap()
+        let error = app.textViews["InformationContent"]
+        XCTAssertTrue(error.waitForExistence(timeout: 20), "An unmounted operation must not hide its error in an invisible browser")
+        XCTAssertTrue((error.value as? String)?.contains("The cloud request failed.") == true)
+        XCTAssertFalse(cancel.exists)
+        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
+        XCTAssertTrue(error.waitForNonExistence(timeout: 10))
+        try FileManager.default.removeItem(at: failure)
+        location.tap(); XCTAssertTrue(proof.waitForExistence(timeout: 15)); proof.tap()
+        app.buttons["DesktopAction-preview"].tap()
+        let preview = app.textViews["TextPreviewContent"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 20))
+        XCTAssertEqual(preview.value as? String, "Synthetic cloud preview: Grüße 日本語 👋\n")
+        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
+        XCTAssertTrue(preview.waitForNonExistence(timeout: 10))
+        app.buttons["HistoryButton"].tap()
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "HistoryUndo-")).count, 0)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Right/DropHere").path), [])
+#endif
+    }
+
+    func testDetachedCloudFailureWaitsForNavigationDialogWithoutBeingLost() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        let hold = root.appendingPathComponent("HoldPreviewDownload.txt")
+        try Data("hold detached failure".utf8).write(to: hold)
+        try Data("controlled failure".utf8).write(to: root.appendingPathComponent("PreviewDownloadFailure.txt"))
+        app.launchArguments.append("--mac-parity-online-preview"); app.launch()
+        app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch.tap()
+        let proof = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).firstMatch
+        XCTAssertTrue(proof.waitForExistence(timeout: 15)); proof.tap()
+        app.buttons["DesktopAction-preview"].tap()
+        let cancel = app.buttons["CancelFileOperation"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+        waitForFile("PreviewDownloadPath.txt", exists: true)
+        app.buttons["OnlineClose-1"].tap()
+        app.typeKey("l", modifierFlags: .command)
+        let navigation = app.textFields["GoToFolderPath"]
+        XCTAssertTrue(navigation.waitForExistence(timeout: 10))
+        try FileManager.default.removeItem(at: hold)
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 15))
+        XCTAssertTrue(navigation.exists, "A failure must not replace the user's existing dialog")
+        XCTAssertFalse(app.textViews["InformationContent"].exists)
+        app.sheets.firstMatch.buttons["Cancel"].tap()
+        let error = app.textViews["InformationContent"]
+        XCTAssertTrue(error.waitForExistence(timeout: 15), "A detached failure must be retained until its presentation is possible")
+        XCTAssertTrue((error.value as? String)?.contains("The cloud request failed.") == true)
+        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
+        XCTAssertTrue(error.waitForNonExistence(timeout: 10))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Right/DropHere").path), [])
+#endif
+    }
+
+    func testDetachedCloudExportKeepsPickerDelegateAndCleansCancelledDownload() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        let hold = root.appendingPathComponent("HoldPreviewDownload.txt")
+        try Data("hold own export".utf8).write(to: hold)
+        app.launchArguments.append("--mac-parity-online-preview"); app.launch()
+        app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch.tap()
+        let proof = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).firstMatch
+        XCTAssertTrue(proof.waitForExistence(timeout: 15)); proof.tap()
+        app.typeKey("o", modifierFlags: .command)
+        let cancel = app.buttons["CancelFileOperation"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 15))
+        waitForFile("PreviewDownloadPath.txt", exists: true)
+        let temporary = URL(fileURLWithPath: try String(contentsOf: root.appendingPathComponent("PreviewDownloadPath.txt"), encoding: .utf8))
+        XCTAssertTrue(temporary.deletingLastPathComponent().lastPathComponent.hasPrefix("OpenCommander-Remote-"))
+        app.buttons["OnlineClose-1"].tap()
+        XCTAssertTrue(app.textFields["Path-1"].waitForExistence(timeout: 10))
+        XCTAssertTrue(cancel.exists)
+        try FileManager.default.removeItem(at: hold)
+        let picker = app.sheets["save-panel"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 20), "Export must present from the live commander after its source pane closes")
+        XCTAssertTrue((picker.textFields["saveAsNameTextField"].value as? String)?.hasPrefix("Proof") == true)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: temporary.path))
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 10))
+        picker.buttons["CancelButton"].tap()
+        XCTAssertTrue(picker.waitForNonExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["GlobalStatus"].label, "The operation was cancelled.",
+                       "Cancelling Save must not leave the earlier download-complete status")
+        let cleaned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !FileManager.default.fileExists(atPath: temporary.path)
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [cleaned], timeout: 15), .completed, "The detached export delegate must still receive Cancel and clean its owned download")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Right/DropHere").path), [])
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Left/Alpha.txt")), Data("Mac parity copy and drag fixture\n".utf8))
+#endif
+    }
+
+    func testCloudOpenWithOffersToSaveVerifiedCopyAndCleansOnCancel() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        app.launchArguments.append("--mac-parity-online-preview")
+        app.launch()
+        app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch.tap()
+        let proof = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).firstMatch
+        XCTAssertTrue(proof.waitForExistence(timeout: 15))
+        proof.rightClick()
+        let openWith = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Open With…", "Open With..."])).firstMatch
+        XCTAssertTrue(openWith.waitForExistence(timeout: 10))
+        openWith.tap()
+        let picker = app.sheets["save-panel"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 20))
+        XCTAssertTrue((picker.textFields["saveAsNameTextField"].value as? String)?.hasPrefix("Proof") == true)
+        let marker = root.appendingPathComponent("PreviewDownloadPath.txt")
+        let staged = URL(fileURLWithPath: try String(contentsOf: marker, encoding: .utf8))
+        XCTAssertEqual(try Data(contentsOf: staged), Data("Synthetic cloud preview: Grüße 日本語 👋\n".utf8))
+
+        picker.buttons["CancelButton"].tap()
+        XCTAssertTrue(picker.waitForNonExistence(timeout: 10))
+        let cleaned = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !FileManager.default.fileExists(atPath: staged.deletingLastPathComponent().path)
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [cleaned], timeout: 15), .completed)
+        XCTAssertTrue(proof.exists)
+        XCTAssertEqual(app.staticTexts["GlobalStatus"].label, "The operation was cancelled.")
+#endif
+    }
+
+    func testDetachedCloudReplacementWaitsForNavigationDialogAndUndoRestoresOriginal() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        let original = Data("original destination must survive until Replace\n".utf8)
+        let destination = root.appendingPathComponent("Right/DropHere/Proof.txt")
+        try original.write(to: destination)
+        let hold = root.appendingPathComponent("HoldPreviewDownload.txt")
+        try Data("hold replacement download".utf8).write(to: hold)
+        app.launchArguments.append("--mac-parity-online-preview"); app.launch()
+        app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch.tap()
+        let proof = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).firstMatch
+        XCTAssertTrue(proof.waitForExistence(timeout: 15)); proof.tap()
+        app.typeKey("c", modifierFlags: .command)
+        let right = app.textFields["Path-2"]
+        right.tap(); right.typeKey("a", modifierFlags: .command)
+        right.typeText(root.appendingPathComponent("Right/DropHere").path + "\n")
+        app.typeKey("v", modifierFlags: .command)
+        let cancel = app.buttons["CancelFileOperation"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 15))
+        waitForFile("PreviewDownloadPath.txt", exists: true)
+        app.buttons["OnlineClose-1"].tap()
+        right.tap(); right.typeKey("a", modifierFlags: .command)
+        right.typeText(root.appendingPathComponent("Right").path + "\n")
+        app.typeKey("l", modifierFlags: .command)
+        let navigation = app.textFields["GoToFolderPath"]
+        XCTAssertTrue(navigation.waitForExistence(timeout: 10))
+        try FileManager.default.removeItem(at: hold)
+        let waiting = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (try? String(contentsOf: self.root.appendingPathComponent("PreviewIntents.log"), encoding: .utf8))?.contains("presentation waiting") == true
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [waiting], timeout: 20), .completed)
+        XCTAssertTrue(navigation.exists, "A later conflict must not dismiss the user's navigation dialog")
+        XCTAssertFalse(app.buttons["Replace"].exists)
+        XCTAssertEqual(try Data(contentsOf: destination), original)
+        app.sheets.firstMatch.buttons["Cancel"].tap()
+        let replace = app.buttons["OnlineConflictReplace"]
+        XCTAssertTrue(replace.waitForExistence(timeout: 15))
+        XCTAssertEqual(replace.label, "Replace")
+        XCTAssertEqual(try Data(contentsOf: destination), original)
+        replace.tap()
+        let bytes = Data("Synthetic cloud preview: Grüße 日本語 👋\n".utf8)
+        let published = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (try? Data(contentsOf: destination)) == bytes
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [published], timeout: 15), .completed)
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 15))
+        XCTAssertEqual(canonical(right.value as? String), canonical(root.appendingPathComponent("Right").path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("Right/Proof.txt").path))
+        app.buttons["HistoryButton"].tap()
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "HistoryUndo-")).firstMatch.tap()
+        let restored = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (try? Data(contentsOf: destination)) == original
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [restored], timeout: 15), .completed)
+#endif
+    }
+
+    func testIndependentDeletionDuringPartialCloudPayloadPreservesProtectedPathsAndUndo() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        let fm = FileManager.default
+        // The primary fixture doubles as app-data storage. Keep both candidate
+        // folders outside it so only the cloud destination is reserved.
+        let workspace = root.deletingLastPathComponent().appendingPathComponent("OpenCommander-IndependentDeletion-" + UUID().uuidString)
+        try fm.createDirectory(at: workspace, withIntermediateDirectories: false)
+        defer { try? fm.removeItem(at: workspace) }
+        let independent = workspace.appendingPathComponent("Independent")
+        let target = workspace.appendingPathComponent("DropHere")
+        try fm.createDirectory(at: independent, withIntermediateDirectories: false)
+        try fm.createDirectory(at: target, withIntermediateDirectories: false)
+        let victim = independent.appendingPathComponent("Victim.txt")
+        let downloaded = target.appendingPathComponent("Proof.txt")
+        let victimBytes = Data("independent native deletion proof Grüße\n".utf8)
+        try victimBytes.write(to: victim)
+        let keep = target.appendingPathComponent("Keep.txt")
+        let keepBytes = Data("protected destination sibling\n".utf8)
+        try keepBytes.write(to: keep)
+        let hold = root.appendingPathComponent("HoldPreviewDownload.txt")
+        try Data("hold payload request only".utf8).write(to: hold)
+        app.launchArguments += ["--mac-parity-online-preview", "--mac-parity-independent-delete"]
+        app.launch()
+        app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch.tap()
+        let proof = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).firstMatch
+        XCTAssertTrue(proof.waitForExistence(timeout: 15)); proof.tap()
+        app.typeKey("c", modifierFlags: .command)
+        let right = app.textFields["Path-2"]
+        right.tap(); right.typeKey("a", modifierFlags: .command)
+        right.typeText(target.path + "\n")
+        app.typeKey("v", modifierFlags: .command)
+        let cancel = app.buttons["CancelFileOperation"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+        waitForFile("CloudPayloadDownloadReady.txt", exists: true)
+        let partial = URL(fileURLWithPath: try String(contentsOf: root.appendingPathComponent("CloudPayloadDownloadReady.txt"), encoding: .utf8))
+        let fullPayload = Data("Synthetic cloud preview: Grüße 日本語 👋\n".utf8)
+        XCTAssertEqual(try Data(contentsOf: partial), Data(fullPayload.prefix(fullPayload.count / 2)))
+        let partialProgress = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            self.app.staticTexts["GlobalStatus"].label.contains("\(fullPayload.count / 2)/\(fullPayload.count)")
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [partialProgress], timeout: 5), .completed)
+        app.buttons["OnlineClose-1"].tap()
+        let left = app.textFields["Path-1"]
+        left.tap(); left.typeKey("a", modifierFlags: .command); left.typeText(independent.path + "\n")
+        let victimRow = file("Victim.txt", pane: 1)
+        XCTAssertTrue(victimRow.waitForExistence(timeout: 10)); victimRow.tap()
+        XCTAssertTrue(app.buttons["DeleteButton"].isEnabled)
+        app.buttons["DeleteButton"].tap()
+        let trash = app.sheets.containing(.button, identifier: "macOS Trash").firstMatch.buttons["macOS Trash"]
+        XCTAssertTrue(trash.waitForExistence(timeout: 10)); trash.click()
+        waitForFile(victim, exists: false)
+        XCTAssertTrue(cancel.exists, "Independent deletion must not finish/cancel the cloud operation")
+        XCTAssertEqual(try Data(contentsOf: partial), Data(fullPayload.prefix(fullPayload.count / 2)))
+        XCTAssertFalse(fm.fileExists(atPath: downloaded.path))
+        XCTAssertEqual(try Data(contentsOf: keep), keepBytes)
+        // The same UI can queue a conflicting deletion, but it must wait for
+        // the immutable original destination even after both panes navigate.
+        let keepRow = file("Keep.txt", pane: 2)
+        XCTAssertTrue(keepRow.waitForExistence(timeout: 10)); keepRow.tap()
+        app.buttons["DeleteButton"].tap()
+        XCTAssertTrue(trash.waitForExistence(timeout: 10)); trash.click()
+        let store = root.appendingPathComponent("Transfers/copy-jobs-v1.json")
+        func jobs() -> [[String: Any]] {
+            guard let data = try? Data(contentsOf: store),
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [] }
+            return json["jobs"] as? [[String: Any]] ?? []
+        }
+        let protectedWaiting = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            jobs().contains { ($0["source"] as? String)?.hasSuffix("/Keep.txt") == true && $0["state"] as? String == "queued" }
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [protectedWaiting], timeout: 10), .completed)
+        let blocked = try XCTUnwrap(jobs().first { ($0["source"] as? String)?.hasSuffix("/Keep.txt") == true })
+        let blockedID = try XCTUnwrap(blocked["id"] as? String)
+        let blockedCancel = app.buttons["cancel-" + blockedID]
+        XCTAssertTrue(blockedCancel.waitForExistence(timeout: 10)); blockedCancel.tap()
+        XCTAssertEqual(try Data(contentsOf: keep), keepBytes)
+        XCTAssertTrue(cancel.exists)
+        try fm.removeItem(at: hold)
+        waitForFile(downloaded, exists: true)
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 15))
+        XCTAssertEqual(try Data(contentsOf: downloaded), fullPayload)
+        XCTAssertEqual(try Data(contentsOf: keep), keepBytes)
+        app.buttons["HistoryButton"].tap()
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "HistoryUndo-")).firstMatch.tap()
+        waitForFile(downloaded, exists: false)
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "HistoryUndo-")).firstMatch.tap()
+        waitForFile(victim, exists: true)
+        XCTAssertEqual(try Data(contentsOf: victim), victimBytes)
+        XCTAssertEqual(try Data(contentsOf: keep), keepBytes)
+#endif
+    }
+
+    func testDetachedCloudConflictKeyboardKeepBothUndoAndEscapePreserveOriginal() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        let original = Data("keyboard conflict original\n".utf8)
+        let destination = root.appendingPathComponent("Right/DropHere/Proof.txt")
+        try original.write(to: destination)
+        let hold = root.appendingPathComponent("HoldPreviewDownload.txt")
+        try Data("hold keyboard conflict".utf8).write(to: hold)
+        app.launchArguments.append("--mac-parity-online-preview"); app.launch()
+        app.buttons.matching(identifier: "Location-OneDriveOnline").firstMatch.tap()
+        let proof = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@", "Proof.txt", "OneDriveFile-")).firstMatch
+        XCTAssertTrue(proof.waitForExistence(timeout: 15)); proof.tap()
+        app.typeKey("c", modifierFlags: .command)
+        let right = app.textFields["Path-2"]
+        right.tap(); right.typeKey("a", modifierFlags: .command)
+        right.typeText(root.appendingPathComponent("Right/DropHere").path + "\n")
+        app.typeKey("v", modifierFlags: .command)
+        let cancel = app.buttons["CancelFileOperation"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 15))
+        app.buttons["OnlineClose-1"].tap()
+        try FileManager.default.removeItem(at: hold)
+        let keepBoth = app.buttons["OnlineConflictKeepBoth"]
+        XCTAssertTrue(keepBoth.waitForExistence(timeout: 20))
+        XCTAssertTrue(keepBoth.isSelected, "Return must not default to destructive Replace")
+        XCTAssertEqual(try Data(contentsOf: destination), original)
+        app.typeKey(XCUIKeyboardKey.return.rawValue, modifierFlags: [])
+        waitForFile("Right/DropHere/Proof (2).txt", exists: true)
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 15))
+        XCTAssertEqual(try Data(contentsOf: destination), original)
+        XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("Right/DropHere/Proof (2).txt")), Data("Synthetic cloud preview: Grüße 日本語 👋\n".utf8))
+        app.buttons["HistoryButton"].tap()
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "HistoryUndo-")).firstMatch.tap()
+        waitForFile("Right/DropHere/Proof (2).txt", exists: false)
+        // The private online clipboard retains its immutable source context,
+        // even though that source has no visible pane any more.
+        right.tap(); right.typeKey("a", modifierFlags: .command)
+        right.typeText(root.appendingPathComponent("Right/DropHere").path + "\n")
+        app.typeKey("v", modifierFlags: .command)
+        XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+        // The fixture delays EACH backend download by5s. A fresh durable
+        // copy verifies source content before checkpointing, before download,
+        // downloads the payload and verifies the source again:4×5s BEFORE
+        // presenting a conflict. A20s timeout races those mandatory checks;
+        // allow their known20s plus10s bounded UI/verification overhead.
+        // Keep all original-byte, KeepBoth, Undo and Escape assertions intact.
+        XCTAssertTrue(keepBoth.waitForExistence(timeout: 30))
+        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
+        XCTAssertTrue(keepBoth.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 15))
+        XCTAssertEqual(try Data(contentsOf: destination), original)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("Right/DropHere/Proof (2).txt").path))
+        let cancelledHistory = app.staticTexts["HistoryTime-0"]
+        XCTAssertTrue(cancelledHistory.waitForExistence(timeout: 10))
+        XCTAssertTrue(cancelledHistory.label.contains("The operation was cancelled."),
+                      "An intentional Escape must not become a generic history failure")
+#endif
+    }
+
+    func testTreeMeterSeparatesOverallCopyFromCompletedLeafVerification() throws {
+#if os(macOS) || targetEnvironment(macCatalyst)
+        app.terminate()
+        let fm = FileManager.default
+        let source = root.appendingPathComponent("TreeMeterSource")
+        let tree = source.appendingPathComponent("Tree")
+        let target = root.appendingPathComponent("TreeMeterTarget")
+        try fm.createDirectory(at: tree, withIntermediateDirectories: true)
+        try fm.createDirectory(at: target, withIntermediateDirectories: false)
+        let bytes = Data(repeating: 0x5a, count: 16384)
+        for name in ["One.bin", "Two.bin", "Three.bin"] { try bytes.write(to: tree.appendingPathComponent(name)) }
+        let hold = root.appendingPathComponent("HoldTreeMeter.txt")
+        try Data("hold first real completed leaf check".utf8).write(to: hold)
+        app.launchArguments.append("--mac-parity-tree-meter"); app.launch()
+        let right = app.textFields["Path-2"]
+        right.tap(); right.typeKey("a", modifierFlags: .command); right.typeText(target.path + "\n")
+        let left = app.textFields["Path-1"]
+        left.tap(); left.typeKey("a", modifierFlags: .command); left.typeText(source.path + "\n")
+        let row = file("Tree", pane: 1)
+        XCTAssertTrue(row.waitForExistence(timeout: 10)); row.tap()
+        app.typeKey(XCUIKeyboardKey.F5.rawValue, modifierFlags: [])
+        waitForFile("TreeMeterReady.txt", exists: true)
+        let id = try String(contentsOf: root.appendingPathComponent("TreeMeterReady.txt"), encoding: .utf8)
+        // Changing the real queue limit emits the current authoritative job;
+        // the worker is held after its actual first-file verification only.
+        app.segmentedControls["TransferParallelism"].buttons["1"].tap()
+        let title = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Overall progress: 33%")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertTrue(title.label.contains("Verifying data"))
+        XCTAssertFalse(fm.fileExists(atPath: target.appendingPathComponent("Tree").path))
+        let details = app.buttons["transfer_compact-" + id]
+        XCTAssertTrue(details.waitForExistence(timeout: 5)); details.tap()
+        let leaf = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Verification progress:")).firstMatch
+        XCTAssertTrue(leaf.waitForExistence(timeout: 5))
+        XCTAssertTrue(leaf.label.contains("(100%)"))
+        XCTAssertTrue(leaf.label.contains("Overall progress: 33%"))
+        try fm.removeItem(at: hold)
+        waitForFile("TreeMeterTarget/Tree/Three.bin", exists: true)
+        let complete = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Overall progress: 100%")).firstMatch
+        XCTAssertTrue(complete.waitForExistence(timeout: 15))
+        for name in ["One.bin", "Two.bin", "Three.bin"] {
+            XCTAssertEqual(try Data(contentsOf: tree.appendingPathComponent(name)), bytes)
+            XCTAssertEqual(try Data(contentsOf: target.appendingPathComponent("Tree/" + name)), bytes)
+        }
 #endif
     }
 
@@ -1123,9 +2402,14 @@ final class MacDesktopParityTests: XCTestCase {
 
     func testConnectionsRefreshAndCloseInCurrentWindow() throws {
         app.buttons["DesktopAction-connections"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["ConnectionsList"].waitForExistence(timeout: 10))
+        let list = app.descendants(matching: .any)["ConnectionsList"]
+        XCTAssertTrue(list.waitForExistence(timeout: 10))
+        let signIn = list.descendants(matching: .any)["ConnectionsOneDriveSignIn"]
+        XCTAssertTrue(signIn.waitForExistence(timeout: 10))
+        XCTAssertTrue(signIn.isHittable, "OneDrive sign-in should be visible without scrolling")
         app.buttons["ConnectionsRefresh"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["ConnectionsList"].exists)
+        XCTAssertTrue(list.exists)
+        XCTAssertTrue(signIn.isHittable, "Refreshing mounted devices should keep sign-in accessible")
         app.buttons["ConnectionsClose"].tap()
         XCTAssertTrue(app.textFields["Path-1"].waitForExistence(timeout: 10))
         XCTAssertEqual(canonical(app.textFields["Path-1"].value as? String), canonical(root.appendingPathComponent("Left").path))
@@ -1193,6 +2477,16 @@ final class MacDesktopParityTests: XCTestCase {
         app.buttons["TransferQueueButton"].tap()
         let older = app.buttons["TransferPageOlder"]
         XCTAssertTrue(older.waitForExistence(timeout: 15)); XCTAssertTrue(older.isEnabled)
+        app.typeKey(XCUIKeyboardKey.escape.rawValue, modifierFlags: [])
+        let closedByEscape = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !older.exists }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [closedByEscape], timeout: 10), .completed)
+        app.buttons["TransferQueueButton"].tap()
+        XCTAssertTrue(older.waitForExistence(timeout: 15))
+        app.buttons["TransferQueueButton"].tap()
+        let closedByToggle = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !older.exists }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [closedByToggle], timeout: 10), .completed)
+        app.buttons["TransferQueueButton"].tap()
+        XCTAssertTrue(older.waitForExistence(timeout: 15))
         older.tap()
         XCTAssertTrue(app.buttons["TransferPageNewer"].isEnabled)
         let lateFile = root.appendingPathComponent("Right/CreatedAfterListing.txt")
@@ -1326,7 +2620,7 @@ final class MacDesktopParityTests: XCTestCase {
             .write(to: root.appendingPathComponent("AcceptanceLocations.json"), options: .atomic)
         app.launchArguments = ["--mac-parity-fixtures"]; app.launch()
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("AcceptanceLocationsImported.txt").path), "Bounded favourite fixture was not imported")
-        let shortcut = app.buttons.matching(identifier: "Location-" + (canonical(directory.path) ?? directory.path)).firstMatch
+        let shortcut = app.buttons.matching(identifier: "Location-" + directory.path).firstMatch
         XCTAssertTrue(shortcut.waitForExistence(timeout: 15))
         app.buttons["LocationSettingsButton"].tap()
         let row = app.cells.matching(identifier: "LocationSetting-" + directory.path).firstMatch

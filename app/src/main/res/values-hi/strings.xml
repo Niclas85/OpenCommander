@@ -130,4 +130,10 @@
     <string name="operation_cancelled">कार्रवाई रद्द की गई। पूरे हुए आइटम पहले जैसे किए जा सकते हैं।</string>
     <string name="more_apps">haenggi.vip पर और ऐप्स ↗</string>
     <string name="more_apps_open_failed">कोई ब्राउज़र उपलब्ध नहीं है। किसी अन्य डिवाइस पर https://haenggi.vip/ खोलें।</string>
+    <string name="share_download">OpenCommander से डाउनलोड करें</string>
+    <string name="share_download_confirm">शेयर की गई फ़ाइलें डाउनलोड फ़ोल्डर में सेव करके पहली फ़ाइल खोलें?</string>
+    <string name="share_download_unsupported">कोई फ़ाइल या सीधा HTTPS डाउनलोड लिंक शेयर करें (अधिकतम 32 फ़ाइलें)।</string>
+    <string name="share_download_failed">कोई फ़ाइल सेव नहीं हुई। फ़ाइल, लिंक या खाली जगह जाँचकर फिर कोशिश करें।</string>
+    <string name="share_download_partial">कुछ फ़ाइलें सेव नहीं हो सकीं। बाकी डाउनलोड फ़ोल्डर में हैं।</string>
+    <string name="share_download_cancelled">डाउनलोड रुक गया। सेव की गई फ़ाइलें डाउनलोड फ़ोल्डर में हैं।</string>
 </resources>

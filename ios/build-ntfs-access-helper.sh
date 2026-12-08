@@ -9,7 +9,8 @@ task_temp=$(mktemp -d -t opencommander-ntfs-helper)
 for task_arch in ${ARCHS:-arm64}; do
     case "$task_arch" in arm64|x86_64) ;; *) exit 1 ;; esac
     xcrun --sdk macosx swiftc -O -sdk "$task_sdk" -target "$task_arch-apple-macos13" \
-        "$SRCROOT/OpenCommanderMacBridge/NTFSAccessPolicy.swift" "$SRCROOT/NTFSAccessHelper/main.swift" -o "$task_temp/$task_arch"
+        "$SRCROOT/OpenCommanderMacBridge/NTFSAccessPolicy.swift" "$SRCROOT/NTFSAccessHelper/ConnectionLifetime.swift" \
+        "$SRCROOT/NTFSAccessHelper/main.swift" -o "$task_temp/$task_arch"
 done
 xcrun lipo -create "$task_temp"/* -output "$task_output"
 cp "$SRCROOT/NTFSAccessHelper/com.github.niklaus85.OpenCommander.NTFSAccess.plist" "$task_plists/"

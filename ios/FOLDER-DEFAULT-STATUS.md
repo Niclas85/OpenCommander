@@ -1,3 +1,9 @@
+# Folder app setup — 7 December 2026
+
+After the first-run folder-app result is acknowledged, OpenCommander now continues to the storage-access and Help onboarding. This applies to both a confirmed association and a rejected or unavailable system request. The normal settings action stays in settings. The unconfirmed-association message no longer sends the user back through the same request.
+
+The Mac Catalyst Release build and four targeted onboarding scenarios passed. The scenario harness exercised the production routing with controlled system replies. macOS continued to resolve ordinary folders to Finder in the preceding physical tests. In the visible isolated Mac QA run, acknowledging the controlled rejection opened Help. A new app process kept the completed onboarding state. The separately signed and notarized Build 688 was installed and passed the physical NTFS check. Successful system-wide reassignment remains outstanding.
+
 # Folder default and unified Mac styling — 27 September 2026
 
 The Mac app asks once whether it should open folders instead of Finder. No

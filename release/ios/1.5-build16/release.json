@@ -1,0 +1,8 @@
+{
+  "bundleId": "com.github.niklaus85.OpenCommander",
+  "version": "1.5",
+  "build": 16,
+  "status": "simulator-passed-distribution-signing-blocked",
+  "archive": "/private/tmp/OC-iOS-1.5-16-Unsigned.xcarchive",
+  "appGroup": "group.com.github.niklaus85.OpenCommander"
+}

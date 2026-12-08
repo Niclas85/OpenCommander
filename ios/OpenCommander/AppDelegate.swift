@@ -10,11 +10,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 #endif
     func applicationWillTerminate(_ application: UIApplication) {
 #if targetEnvironment(macCatalyst)
+        (window?.rootViewController as? ViewController)?.closeOnlineArchiveSnapshots()
         DesktopBridge.shared?.shutdownCloudOperations()
 #endif
     }
 #if DEBUG && targetEnvironment(macCatalyst)
     static private(set) var macUITestRoot: URL?
+    private enum MacUITestLaunchError: Error { case invalidFixtureRoot }
 #endif
 
     func application(_ app: UIApplication, open url: URL,
@@ -29,16 +31,40 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Acquire before fixture preparation, preferences, queue recovery or
         // history import. LaunchServices normally reuses the running app, but a
         // forced second executable must not become another profile writer.
-        do { profileLease = try CommanderProfileLease(directory: desktopProfileDirectory()) }
+        do {
+            let profile = try CommanderProfile.current.get()
+#if DEBUG
+            if profile == nil, CommanderRuntimeHooks.isMacUITestHost,
+               CommanderRuntimeHooks.resolveMacUITestRoot(requirePanes: true) == nil {
+                throw MacUITestLaunchError.invalidFixtureRoot
+            }
+#endif
+            let directory = profile?.directory ?? desktopProfileDirectory()
+            profileLease = try CommanderProfileLease(directory: directory)
+        }
         catch {
             let occupied = (error as? CommanderProfileLease.Failure) == .inUse
+            if occupied,
+               let folders = try? CommanderTools.launchFolders(Array(ProcessInfo.processInfo.arguments.dropFirst()),
+                                                                 resolveDirectory: CommanderTools.folderArgumentURL),
+               let folder = folders.left, CommanderProfileLease.forwardFolder(folder, to: CommanderProfile.alternate?.directory ?? desktopProfileDirectory()) {
+                exit(EXIT_SUCCESS)
+            }
             let controller = UIViewController()
             controller.view.backgroundColor = .systemBackground
             window = UIWindow(frame: UIScreen.main.bounds)
             window?.rootViewController = controller; window?.makeKeyAndVisible()
+            let profileMessage = L10n.get(occupied ? "profile_in_use" : "profile_unavailable")
+#if DEBUG
+            let message = error is MacUITestLaunchError
+                ? "The UI test profile must be a /private/tmp/OpenCommander-MacUITest-<UUID> directory with Left and Right panes."
+                : profileMessage
+#else
+            let message = profileMessage
+#endif
             DispatchQueue.main.async {
                 let alert = UIAlertController(title: L10n.get("app_name"),
-                    message: L10n.get(occupied ? "profile_in_use" : "profile_unavailable"), preferredStyle: .alert)
+                    message: message, preferredStyle: .alert)
                 alert.addAction(UIAlertAction(title: L10n.get("ok"), style: .cancel) { _ in exit(0) })
                 controller.present(alert, animated: true)
             }
@@ -50,11 +76,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 #endif
 #if DEBUG
 #if targetEnvironment(macCatalyst)
-        if ProcessInfo.processInfo.arguments.contains("--mac-parity-fixtures") || Bundle.main.bundleIdentifier == "com.github.niklaus85.OpenCommander.MacUITests" { prepareMacParityFixtures() }
+        if ProcessInfo.processInfo.arguments.contains("--mac-parity-fixtures") || CommanderRuntimeHooks.isMacUITestHost {
+            prepareMacParityFixtures()
+        }
 #endif
         if ProcessInfo.processInfo.arguments.contains("--reset-file-access-onboarding") {
-            UserDefaults.standard.removeObject(forKey: "ios_file_access_onboarding_v2_shown")
-            UserDefaults.standard.removeObject(forKey: "ios_main_folder_onboarding_v3_completed")
+            UserDefaults.commander.removeObject(forKey: "ios_file_access_onboarding_v2_shown")
+            UserDefaults.commander.removeObject(forKey: "ios_main_folder_onboarding_v3_completed")
         }
         if ProcessInfo.processInfo.arguments.contains("--app-review-fixtures") {
             prepareAppReviewFixtures()
@@ -68,17 +96,39 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         if ProcessInfo.processInfo.arguments.contains("--reset-media-import-fixtures") {
             resetMediaImportFixtures()
         }
+#if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--files-picker-fixture"),
+           let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+            let fixture = documents.appendingPathComponent("PickerFixture.txt")
+            try? Data("OpenCommander Files preview test".utf8).write(to: fixture, options: .atomic)
+        }
+#endif
 #endif
         window = UIWindow(frame: UIScreen.main.bounds)
         window?.rootViewController = ViewController()
         window?.makeKeyAndVisible()
 #if targetEnvironment(macCatalyst)
+        profileLease?.receiveFolders { [weak self] path in
+            MainActor.assumeIsolated {
+                guard let controller = self?.window?.rootViewController as? ViewController else { return false }
+                controller.loadViewIfNeeded()
+                return controller.openIncomingFolder(URL.nativeFileURL(path, isDirectory: true))
+            }
+        }
         // Initialize native services at launch, including the once-per-update
         // refresh of the installed FSKit extension registration.
         _ = DesktopBridge.shared
+        if CommanderProfile.alternate == nil || Bundle.main.bundleIdentifier != "com.github.niklaus85.OpenCommander" {
+            DesktopBridge.shared?.registerFinderFolderService { [weak self] url in
+                MainActor.assumeIsolated {
+                    guard let controller = self?.window?.rootViewController as? ViewController else { return false }
+                    controller.loadViewIfNeeded()
+                    return controller.openIncomingFolder(url)
+                }
+            }
+        }
         if let windowScene = window?.windowScene {
             windowScene.title = "OpenCommander"
-            windowScene.sizeRestrictions?.minimumSize = CGSize(width: 900, height: 600)
         }
 #endif
         return true
@@ -86,21 +136,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 #if targetEnvironment(macCatalyst)
     private func desktopProfileDirectory() -> URL {
-#if DEBUG
-        if Bundle.main.bundleIdentifier == "com.github.niklaus85.OpenCommander.MacUITests" {
-            let resource = Bundle.main.url(forResource: "MacUITestRoot", withExtension: "txt")
-                .flatMap { try? String(contentsOf: $0, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines) }
-            if let path = ProcessInfo.processInfo.environment["OPENCOMMANDER_MAC_UI_ROOT"] ?? resource,
-               let canonical = realpath(path, nil) {
-                defer { free(canonical) }
-                let root = URL(fileURLWithPath: String(cString: canonical), isDirectory: true)
-                if root.path.hasPrefix("/private/tmp/OpenCommander-MacUITest-"),
-                   FileManager.default.fileExists(atPath: root.appendingPathComponent("Left").path),
-                   FileManager.default.fileExists(atPath: root.appendingPathComponent("Right").path) { return root }
-            }
+        if let root = CommanderRuntimeHooks.resolveMacUITestRoot(requirePanes: true) {
+            return root
         }
-#endif
-        return HostFileSystem.homeDirectory.appendingPathComponent("Library/Application Support/OpenCommander", isDirectory: true)
+        return CommanderDesktopDataDirectory.root(home: HostFileSystem.homeDirectory,
+            bundleIdentifier: Bundle.main.bundleIdentifier, fixture: nil)
     }
 #endif
 
@@ -112,7 +152,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return
 #else
         let fileManager = FileManager.default
-        UserDefaults.standard.set("en", forKey: "language")
+        UserDefaults.commander.set("en", forKey: "language")
         guard let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
         let source = documents.appendingPathComponent("Source", isDirectory: true)
         let notes = source.appendingPathComponent("Notes", isDirectory: true)
@@ -141,17 +181,29 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     private func prepareMacParityFixtures() {
         let testID = "com.github.niklaus85.OpenCommander.MacUITests"
         guard Bundle.main.bundleIdentifier == testID else { return }
-        // The environment is used by XCTest; an optional root-only resource
-        // allows the same isolated clone to be exercised by visible UI tools.
-        let resourcePath = Bundle.main.url(forResource: "MacUITestRoot", withExtension: "txt")
-            .flatMap { try? String(contentsOf: $0, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines) }
-        guard let path = ProcessInfo.processInfo.environment["OPENCOMMANDER_MAC_UI_ROOT"] ?? resourcePath else { return }
-        guard let physical = realpath(path, nil) else { return }
-        defer { free(physical) }
-        let root = URL(fileURLWithPath: String(cString: physical), isDirectory: true)
-        guard root.path.hasPrefix("/private/tmp/OpenCommander-MacUITest-"),
-              FileManager.default.fileExists(atPath: root.appendingPathComponent("Left").path),
-              FileManager.default.fileExists(atPath: root.appendingPathComponent("Right").path) else { return }
+        guard let root = CommanderRuntimeHooks.resolveMacUITestRoot(requirePanes: true) else { return }
+        if CommanderRuntimeHooks.isFolderOnboardingFixture {
+            Self.macUITestRoot = root
+            UserDefaults.commander.set(true, forKey: "mac_full_disk_access_onboarding_shown")
+            return
+        }
+        if let profile = CommanderProfile.alternate {
+            let fixtures = [
+                "--mac-parity-cloud-sharing": "Own cloud sharing outcome fixture",
+                "--mac-parity-move-cleanup": "Own cross-volume move cleanup fixture",
+                "--mac-parity-copy-admission": "Own copy admission fixture",
+                "--mac-parity-drop-admission": "Own drop admission fixture",
+                "--mac-parity-cloud-download-admission": "Own cloud download admission fixture",
+                "--mac-parity-native-throttle": "Own native Graph listing deadline fixture",
+                "--mac-parity-online-preview": "Own native cloud preview gallery fixture",
+            ]
+            guard profile.directory.path == root.appendingPathComponent("State", isDirectory: true).path,
+                  let marker = try? String(contentsOf: root.appendingPathComponent("Owned.scope"), encoding: .utf8),
+                  fixtures.contains(where: { ProcessInfo.processInfo.arguments.contains($0.key) && $0.value == marker })
+            else { return }
+            Self.macUITestRoot = root
+            return
+        }
         Self.macUITestRoot = root
 #if DEBUG
         // Regression for directly opened (including empty) drop destinations:
@@ -172,8 +224,87 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             CommanderDragDiagnostics.event("PASS directly opened drop roots, regular files and missing directory")
         } catch { preconditionFailure("Drop-root regression: \(error)") }
 #endif
-        let defaults = UserDefaults.standard
+        let defaults = UserDefaults.commander
         if ProcessInfo.processInfo.arguments.contains("--mac-parity-reset") { defaults.removePersistentDomain(forName: testID) }
+#if DEBUG
+        // An explicit own-fixture profile contains only the existing public
+        // connection reference, never a token. It enables visible acceptance
+        // against that already-authorized account without repeating OAuth or
+        // changing the installed app's preferences. Recovery journals below
+        // CommanderCloudJournalLocation stay in this test root.
+        if let data = try? Data(contentsOf: root.appendingPathComponent("GoogleQueueFixture.json")), data.count <= 64 * 1024 {
+            do {
+                let profile = try JSONDecoder().decode(CloudConnection.self, from: data)
+                try profile.validate()
+                guard profile.kind == "drive" else { throw CloudConnection.failure("cloud_invalid") }
+                var profiles = [profile]
+                let peerURL = root.appendingPathComponent("GoogleQueuePeerFixture.json")
+                if FileManager.default.fileExists(atPath: peerURL.path) {
+                    let bytes = try Data(contentsOf: peerURL)
+                    guard bytes.count <= 64 * 1024 else { throw CloudConnection.failure("cloud_invalid") }
+                    let peers = try JSONDecoder().decode([CloudConnection].self, from: bytes)
+                    guard peers.count <= 4 else { throw CloudConnection.failure("cloud_invalid") }
+                    for peer in peers {
+                        try peer.validate()
+                        // Public aliases of the same already-authorized account,
+                        // restricted to explicitly named own test directories.
+                        guard peer.kind == "drive", peer.remote == profile.remote, peer.configPath == profile.configPath,
+                              peer.root.hasPrefix("OpenCommander-"), !profiles.contains(where: { $0.id == peer.id })
+                        else { throw CloudConnection.failure("cloud_invalid") }
+                        profiles.append(peer)
+                    }
+                }
+                try CloudConnection.save(profiles)
+            } catch { preconditionFailure("Owned Google queue fixture profile is invalid") }
+        }
+        if ProcessInfo.processInfo.arguments.contains("--mac-parity-reset"),
+           ProcessInfo.processInfo.arguments.contains("--mac-parity-online-binding") {
+            do {
+                let profile = CloudConnection.bindingAcceptanceFixture(root)
+                try Data("[fixture]\ntype = drive\ntoken = {\"access_token\":\"SYNTHETIC_UI_ONLY\"}\n".utf8)
+                    .write(to: URL(fileURLWithPath: profile.configPath), options: .atomic)
+                chmod(profile.configPath, 0o600)
+                try Data("synthetic binding fixture\n".utf8).write(to: root.appendingPathComponent("BindingFixture.txt"), options: .atomic)
+                try Data("synthetic changed binding\n".utf8).write(to: root.appendingPathComponent("BindingChanged.txt"), options: .atomic)
+                try CloudConnection.save([profile])
+            } catch { preconditionFailure("Owned binding fixture could not be prepared") }
+        }
+        if ProcessInfo.processInfo.arguments.contains("--mac-parity-dropbox-delete") {
+            do {
+                let bytes = try Data(contentsOf: root.appendingPathComponent("DropboxDeleteFixture.json"))
+                guard bytes.count <= 64 * 1024 else { throw CloudConnection.failure("cloud_limit") }
+                let profile = try JSONDecoder().decode(CloudConnection.self, from: bytes)
+                let prefix = "OpenCommander-LiveQA-Delete-20261028-"
+                let fixture = (profile.root as NSString).lastPathComponent
+                guard profile.kind == "dropbox", fixture.hasPrefix(prefix),
+                      UUID(uuidString: String(fixture.dropFirst(prefix.count))) != nil
+                else { throw CloudConnection.failure("cloud_invalid") }
+                var profiles = CloudConnection.load()
+                guard !profiles.contains(where: { $0.id == profile.id }) else { throw CloudConnection.failure("cloud_invalid") }
+                profiles.append(profile)
+                try CloudConnection.save(profiles)
+            } catch { preconditionFailure("Owned Dropbox deletion fixture is invalid") }
+        }
+        if ProcessInfo.processInfo.arguments.contains("--mac-parity-cross-provider-move") {
+            do {
+                struct Fixture: Decodable {
+                    let source: CloudConnection
+                    let target: CloudConnection
+                    let fixture: String
+                }
+                let bytes = try Data(contentsOf: root.appendingPathComponent("CrossProviderMoveFixture.json"))
+                guard bytes.count <= 64 * 1024 else { throw CloudConnection.failure("cloud_limit") }
+                let value = try JSONDecoder().decode(Fixture.self, from: bytes)
+                let prefix = "OpenCommander-LiveQA-20261027-"
+                guard value.fixture.hasPrefix(prefix),
+                      UUID(uuidString: String(value.fixture.dropFirst(prefix.count))) != nil,
+                      Set([value.source.kind, value.target.kind]) == ["drive", "dropbox"],
+                      value.source.root == value.fixture, value.target.root == value.fixture
+                else { throw CloudConnection.failure("cloud_invalid") }
+                try CloudConnection.save([value.source, value.target])
+            } catch { preconditionFailure("Owned cross-provider move fixture is invalid") }
+        }
+#endif
         let historyFixture = root.appendingPathComponent("AcceptanceHistory.json")
         if defaults.string(forKey: "acceptance_history_root") != root.path,
            let bytes = try? Data(contentsOf: historyFixture), bytes.count <= 2 * 1024 * 1024,
@@ -213,7 +344,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                let physicalPath = String(cString: resolved)
                var directory: ObjCBool = false
                return location.custom && location.bookmark == nil &&
-                   physicalPath.hasPrefix(String(cString: physical) + "/") &&
+                   physicalPath.hasPrefix(root.path + "/") &&
                    FileManager.default.fileExists(atPath: physicalPath, isDirectory: &directory) && directory.boolValue
            }) {
             DesktopLocationPreferences.save(locations)
@@ -222,7 +353,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
         let initializeState = !preserveState || defaults.string(forKey: "acceptance_state_root") != root.path
         if initializeState { defaults.set("en", forKey: "language") }
-        for key in ["onboarding_shown", "mac_folder_default_prompt_v1", "mac_full_disk_access_onboarding_shown"] { defaults.set(true, forKey: key) }
+        for key in ["onboarding_shown", "mac_full_disk_access_onboarding_shown"] { defaults.set(true, forKey: key) }
+        // Exercise the real first-run choice only in this isolated QA profile.
+        // Preserve the recorded answer on relaunch, just as production does.
+        if ProcessInfo.processInfo.arguments.contains("--mac-parity-folder-onboarding") {
+            if initializeState { defaults.removeObject(forKey: "mac_folder_default_prompt_v1") }
+        } else {
+            defaults.set(true, forKey: "mac_folder_default_prompt_v1")
+        }
         if initializeState {
             for (pane, directory) in [("1", "Left"), ("2", "Right")] {
                 defaults.removeObject(forKey: "folder_bookmark_pane_" + pane)
@@ -235,7 +373,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 #endif
 
     private func prepareStaleFolderBookmarkFixture() {
-        let defaults = UserDefaults.standard
+        let defaults = UserDefaults.commander
         defaults.set(true, forKey: "ios_file_access_onboarding_v2_shown")
         defaults.set(true, forKey: "onboarding_shown")
         defaults.set(Data("not-a-bookmark".utf8), forKey: "folder_bookmark_pane_1")
@@ -256,7 +394,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return
 #else
         let fileManager = FileManager.default
-        UserDefaults.standard.set("en", forKey: "language")
+        UserDefaults.commander.set("en", forKey: "language")
         guard let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
         let folder = documents.appendingPathComponent("ImageViewerQA", isDirectory: true)
         try? fileManager.createDirectory(at: folder, withIntermediateDirectories: true)

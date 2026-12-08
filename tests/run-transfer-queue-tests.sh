@@ -3,7 +3,7 @@ set -eu
 task_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 task_output=$(mktemp -d)
 trap 'rm -rf "$task_output"' EXIT HUP INT TERM
-swiftc "$task_root/ios/OpenCommander/DurableFileCopy.swift" \
+swiftc "$task_root/ios/OpenCommander/CommanderProfile.swift" -D OPENCOMMANDER_NAS "$task_root/ios/OpenCommander/DurableFileCopy.swift" \
     "$task_root/ios/OpenCommander/NASExclusiveCopy.swift" \
     "$task_root/ios/OpenCommander/VolumeIdentity.swift" \
     "$task_root/ios/OpenCommander/Localization.swift" \

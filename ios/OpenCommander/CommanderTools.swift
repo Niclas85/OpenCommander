@@ -6,18 +6,65 @@ import Darwin
 enum CommanderTools {
     /// Shared local path input: never interpret shell syntax or remote URLs.
     static func searchDirectory(_ path: String) -> URL? {
+        guard let url = folderArgumentURL(path) else { return nil }
+        return URL.nativeFileURL((url.path as NSString).standardizingPath, isDirectory: true)
+    }
+
+    // A second process can forward the supplied path before any metadata
+    // lookup. The owner resolves it once on its background queue.
+    static func folderArgumentURL(_ path: String) -> URL? {
         guard !path.isEmpty, !path.contains("\0") else { return nil }
         if path.lowercased().hasPrefix("file:") {
-            guard let url = URL(string: path), url.isFileURL,
+            guard !path.contains("%00"),
+                  let url = URL(string: path), url.isFileURL,
                   url.host == nil || url.host == "" || url.host?.lowercased() == "localhost",
                   url.user == nil, url.password == nil, url.port == nil,
                   url.query == nil, url.fragment == nil,
                   url.path.hasPrefix("/"), !url.path.contains("\0") else { return nil }
-            return URL(fileURLWithPath: url.path, isDirectory: true).standardizedFileURL
+            return URL.nativeFileURL(url.path, isDirectory: true)
         }
         let expanded = (path as NSString).expandingTildeInPath
         guard expanded.hasPrefix("/") else { return nil }
-        return URL(fileURLWithPath: expanded, isDirectory: true).standardizedFileURL
+        return URL.nativeFileURL(expanded, isDirectory: true)
+    }
+    /// A positional folder opens on the left. AppKit/XCTest launch flags are
+    /// separate from folder arguments and are not interpreted as paths.
+    enum LaunchFolderPane { case left, right, positional }
+
+    static func launchFolderArguments(_ arguments: [String]) throws -> [(pane: LaunchFolderPane, path: String)] {
+        let arguments = try CommanderProfile.extract(from: arguments).remainingArguments
+        guard let first = arguments.first,
+              !first.hasPrefix("-") || ["--left", "--right", "--"].contains(first) else { return [] }
+        var values = arguments[...]
+        var paths: [(LaunchFolderPane, String)] = []
+        var hasPositional = false
+        var options = true
+        while let value = values.popFirst() {
+            if options, value == "--" {
+                options = false
+            } else if options, value == "--left" || value == "--right" {
+                guard let path = values.popFirst() else { throw CocoaError(.fileReadInvalidFileName) }
+                paths.append((value == "--left" ? .left : .right, path))
+            } else {
+                guard !hasPositional else { throw CocoaError(.fileReadInvalidFileName) }
+                hasPositional = true
+                paths.append((.positional, value))
+            }
+        }
+        return paths
+    }
+
+    static func launchFolders(_ arguments: [String], resolveDirectory: (String) -> URL? = searchDirectory) throws -> (left: URL?, right: URL?) {
+        var left: URL?, right: URL?, positional: URL?
+        for (pane, path) in try launchFolderArguments(arguments) {
+            guard let folder = resolveDirectory(path) else { throw CocoaError(.fileReadInvalidFileName) }
+            switch pane {
+            case .left: left = folder
+            case .right: right = folder
+            case .positional: positional = folder
+            }
+        }
+        return (positional ?? left, right)
     }
     struct Scan {
         var entries: [String: URL] = [:]
@@ -27,6 +74,11 @@ enum CommanderTools {
                      limit: Int = 100_000) throws -> Scan {
         let values = try root.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
         guard values.isDirectory == true, values.isSymbolicLink != true else { throw CocoaError(.fileReadUnsupportedScheme) }
+#if os(macOS) || targetEnvironment(macCatalyst)
+        if hidden, NativeDirectoryContents.isSMB(at: root) || !SafeFileOperations.maySynchronizeExternally(root, treatingAsDirectory: true) {
+            return try scanWithHiddenFiles(root, cancel: cancel, limit: limit)
+        }
+#endif
         var result = Scan()
         let base = root.standardizedFileURL.path
         guard let iterator = FileManager.default.enumerator(at: root,
@@ -41,6 +93,47 @@ enum CommanderTools {
         }
         return result
     }
+
+#if os(macOS) || targetEnvironment(macCatalyst)
+    private static func scanWithHiddenFiles(_ root: URL, cancel: FileOperationCancellation, limit: Int) throws -> Scan {
+        var result = Scan()
+        var pending = [(url: root, path: "")]
+        while let (folder, parentPath) = pending.popLast() {
+            try cancel.check()
+            let children: [URL]
+            do {
+                let smb = NativeDirectoryContents.isSMB(at: folder)
+                if !smb && SafeFileOperations.maySynchronizeExternally(folder, treatingAsDirectory: true) {
+                    children = try FileManager.default.contentsOfDirectory(at: folder,
+                        includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+                } else {
+                    children = try NativeDirectoryContents.children(of: folder, includingSMBHiddenFiles: smb, check: cancel.check)
+                }
+            } catch let error as CocoaError where error.code == .fileReadTooLarge {
+                throw failure("tools_limit", String(limit))
+            } catch {
+                try cancel.check()
+                result.warnings.append(folder.path + ": " + HistoryFailure.presentation(error))
+                continue
+            }
+            for child in children {
+                try cancel.check()
+                guard result.entries.count < limit else { throw failure("tools_limit", String(limit)) }
+                let relative = parentPath.isEmpty ? child.lastPathComponent : parentPath + "/" + child.lastPathComponent
+                result.entries[relative] = child
+                do {
+                    let attributes = try child.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+                    if attributes.isDirectory == true, attributes.isSymbolicLink != true {
+                        pending.append((child, relative))
+                    }
+                } catch {
+                    result.warnings.append(child.path + ": " + HistoryFailure.presentation(error))
+                }
+            }
+        }
+        return result
+    }
+#endif
     static func failure(_ key: String, _ detail: String? = nil) -> NSError {
         NSError(domain: "OpenCommander.Tools", code: 1,
                 userInfo: [NSLocalizedDescriptionKey: detail.map { L10n.get(key, $0) } ?? L10n.get(key)])
@@ -112,8 +205,40 @@ enum CommanderTools {
         return (rows, a.warnings + b.warnings)
     }
     static func identity(_ url: URL) throws -> String {
-        let a = try FileManager.default.attributesOfItem(atPath: url.path)
-        return [a[.systemNumber], a[.systemFileNumber], a[.type], a[.size], a[.modificationDate]].map { String(describing: $0) }.joined(separator: "|")
+        var attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+#if os(macOS) || targetEnvironment(macCatalyst)
+        if NativeDirectoryContents.isSMB(at: url.deletingLastPathComponent()),
+           let kind = attributes[.type] as? FileAttributeType, kind == .typeRegular || kind == .typeDirectory {
+            // The first SMB open can replace provisional timestamps with the server values.
+            let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+            guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+            defer { close(fd) }
+            var opened = stat()
+            let refreshed = try FileManager.default.attributesOfItem(atPath: url.path)
+            guard fstat(fd, &opened) == 0,
+                  (attributes[.systemFileNumber] as? NSNumber)?.uint64Value == opened.st_ino,
+                  (refreshed[.systemFileNumber] as? NSNumber)?.uint64Value == opened.st_ino,
+                  (refreshed[.systemNumber] as? NSNumber)?.int32Value == opened.st_dev,
+                  refreshed[.type] as? FileAttributeType == kind else { throw SafeFileOperations.conflict(url) }
+            attributes = refreshed
+        }
+#endif
+        return [FileAttributeKey.systemNumber, .systemFileNumber, .type, .size, .modificationDate]
+            .map { String(describing: attributes[$0]) }.joined(separator: "|")
+    }
+    /// An existing destination is allowed only when it is the source's own
+    /// case alias. Directory spelling is essential: distinct hard links may
+    /// share every identity attribute and must remain occupied destinations.
+    static func renameDestinationAvailable(_ source: URL, _ destination: URL) throws -> Bool {
+        if !SafeFileOperations.exists(destination) { return true }
+        guard source.deletingLastPathComponent().standardizedFileURL == destination.deletingLastPathComponent().standardizedFileURL,
+              source.lastPathComponent.precomposedStringWithCanonicalMapping.lowercased() == destination.lastPathComponent.precomposedStringWithCanonicalMapping.lowercased(),
+              try identity(source) == identity(destination) else { return false }
+        let names = try FileManager.default.contentsOfDirectory(atPath: source.deletingLastPathComponent().path)
+        return names.contains(source.lastPathComponent) && !names.contains(destination.lastPathComponent)
+    }
+    static func hasStoredName(_ url: URL) throws -> Bool {
+        try FileManager.default.contentsOfDirectory(atPath: url.deletingLastPathComponent().path).contains(url.lastPathComponent)
     }
     struct RenameRule {
         var pattern = "[N][E]"
@@ -157,9 +282,11 @@ enum CommanderTools {
             let destination = url.deletingLastPathComponent().appendingPathComponent(name)
             let key = destination.path.precomposedStringWithCanonicalMapping.lowercased()
             guard seen.insert(key).inserted else { throw failure("tools_duplicate_destination", name) }
-            // Conservatively refuse occupied names, including other selected sources.
-            // Only exact no-ops are permitted; case-only rename needs volume-specific handling.
-            if destination.path != url.path && SafeFileOperations.exists(destination) { throw failure("tools_destination_exists", name) }
+            // Other selected sources remain conflicts; the atomic rename helper
+            // alone performs an allowed case-only mutation without overwriting.
+            if destination.path != url.path {
+                guard try renameDestinationAvailable(url, destination) else { throw failure("tools_destination_exists", name) }
+            }
             plan.append(.init(source: url, destination: destination, identity: try identity(url)))
         }
         return plan
@@ -167,21 +294,46 @@ enum CommanderTools {
     static func rename(_ plan: [Rename], cancel: FileOperationCancellation,
                        journal: CommanderRenameJournal? = nil,
                        checkpoint: ((Int) throws -> Void)? = nil,
-                       move: (URL, URL) throws -> Void = { try SafeFileOperations.renameEntry($0, to: $1) }) throws -> [FileUndoRecord] {
+                       move: ((URL, URL) throws -> Void)? = nil) throws -> [FileUndoRecord] {
         var done: [FileUndoRecord] = []
         do {
             for row in plan {
                 try cancel.check()
                 guard row.identity == (try identity(row.source)) else { throw failure("tools_changed", row.source.path) }
                 if row.source.path == row.destination.path { continue }
-                guard !SafeFileOperations.exists(row.destination) else { throw failure("tools_destination_exists", row.destination.path) }
+                guard try renameDestinationAvailable(row.source, row.destination) else { throw failure("tools_destination_exists", row.destination.path) }
             }
             for row in plan where row.source.path != row.destination.path {
                 try cancel.check()
                 guard row.identity == (try identity(row.source)) else { throw failure("tools_changed", row.source.path) }
-                let intent = try journal?.prepare(row)
-                try move(row.source, row.destination)
-                let record = intent?.record ?? FileUndoRecord(source: row.source, destination: row.destination, replacedBackup: nil)
+                let intent = try journal?.prepare(row, checkCancellation: cancel.check)
+                try cancel.check()
+                if let move {
+                    try move(row.source, row.destination)
+                } else {
+                    do {
+                        try SafeFileOperations.renameEntry(row.source, to: row.destination, checkCancellation: cancel.check)
+                    } catch {
+#if OPENCOMMANDER_NAS || targetEnvironment(macCatalyst)
+                        guard SafeFileOperations.isExclusiveRenameUnsupported(error), let journal, let intent,
+                              SafeFileOperations.distinctNamesInSameDirectory(row.source, row.destination) else { throw error }
+                        let parent = row.source.deletingLastPathComponent()
+                        guard NASExclusiveCopy.isFSKitNTFS(parent) || NASExclusiveCopy.isSMB(parent) else { throw error }
+                        let stage = try journal.prepareExclusiveRename(intent, checkCancellation: cancel.check)
+                        done.append(intent.record)
+                        let outcome = try NASExclusiveCopy.resume(stage, control: { cancel.isCancelled ? .cancel : .proceed },
+                                                                  discardCancelledPayload: true)
+                        guard outcome == .completed else { throw CocoaError(.userCancelled) }
+                        try journal.committed(intent)
+                        try checkpoint?(done.count)
+                        continue
+#else
+                        throw error
+#endif
+                    }
+                }
+                let record = intent?.record ?? FileUndoRecord(source: row.source, destination: row.destination, replacedBackup: nil,
+                    iCloudDirectoryRename: SafeFileOperations.isICloudDirectory(row.destination))
                 done.append(record)
                 if let journal, let intent { try journal.committed(intent) }
                 try checkpoint?(done.count)
@@ -260,17 +412,25 @@ final class CommanderRenameJournal {
         guard fsync(fd) == 0, renameat(parent, temporary, parent, final) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
         guard fsync(parent) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
     }
-    func prepare(_ row: CommanderTools.Rename) throws -> Entry {
+    func prepare(_ row: CommanderTools.Rename, checkCancellation: () throws -> Void = {}) throws -> Entry {
         guard row.source.isFileURL, row.destination.isFileURL,
               row.source.deletingLastPathComponent().standardizedFileURL == row.destination.deletingLastPathComponent().standardizedFileURL,
-              row.source.path != row.destination.path, !SafeFileOperations.exists(row.destination),
+              row.source.path != row.destination.path, try CommanderTools.renameDestinationAvailable(row.source, row.destination),
               try CommanderTools.identity(row.source) == row.identity else { throw SafeFileOperations.conflict(row.source) }
-        let proof = try SafeFileOperations.snapshot(row.source, rootName: row.destination.lastPathComponent,
-            providerIdentity: SafeFileOperations.providerLocation(row.destination))
-        guard try CommanderTools.identity(row.source) == row.identity else { throw SafeFileOperations.conflict(row.source) }
+#if os(macOS) || targetEnvironment(macCatalyst)
+        try SafeFileOperations.prepareICloudRenameSource(row.source, check: checkCancellation)
+#endif
+        let materializedIdentity = try CommanderTools.identity(row.source)
+        let iCloudDirectory = SafeFileOperations.isICloudDirectory(row.source)
+        let proof = try iCloudDirectory
+            ? SafeFileOperations.iCloudDirectoryRenameSnapshot(row.source, rootName: row.destination.lastPathComponent,
+                checkCancellation: checkCancellation)
+            : SafeFileOperations.snapshot(row.source, rootName: row.destination.lastPathComponent,
+                providerIdentity: SafeFileOperations.providerLocation(row.destination), checkCancellation: checkCancellation)
+        guard try CommanderTools.identity(row.source) == materializedIdentity else { throw SafeFileOperations.conflict(row.source) }
         let entryID = UUID()
         let record = FileUndoRecord(source: row.source, destination: row.destination, replacedBackup: nil,
-            expectedRenameSnapshot: proof, renameBatchID: id, renameEntryID: entryID)
+            expectedRenameSnapshot: proof, renameBatchID: id, renameEntryID: entryID, iCloudDirectoryRename: iCloudDirectory)
         let entry = Entry(id: entryID, expected: proof, record: record, committed: false)
         try write(entry)
         return entry
@@ -280,6 +440,25 @@ final class CommanderRenameJournal {
         var committed = entry; committed.committed = true
         try write(committed)
     }
+#if OPENCOMMANDER_NAS || targetEnvironment(macCatalyst)
+    func prepareExclusiveRename(_ entry: Entry, checkCancellation: () throws -> Void) throws -> URL {
+        let record = entry.record
+        var info = stat()
+        guard try record.matchesOriginalRenameSource(), lstat(record.source.path, &info) == 0 else {
+            throw SafeFileOperations.conflict(record.source)
+        }
+        let parent = record.source.deletingLastPathComponent()
+        let volume = try NASExclusiveCopy.volume(parent)
+        let identity = SelectedFileIdentity(info).bindingNTFSVolume(at: record.source)
+        let stage = try NASExclusiveCopy.create(source: record.source, target: record.destination,
+            journalParent: parent, move: true, selectedSource: identity, check: checkCancellation,
+            expectedPlanningVolumes: .init(source: volume, target: volume))
+        guard try record.matchesOriginalRenameSource() else { throw SafeFileOperations.conflict(record.source) }
+        try record.bindExclusiveRenameStage(stage)
+        try write(entry)
+        return stage
+    }
+#endif
     private func entries(only id: UUID? = nil) throws -> [Entry] {
         let files = try id.map { [directory.appendingPathComponent($0.uuidString + ".json")] } ??
             FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil).filter { $0.pathExtension == "json" }
@@ -329,12 +508,15 @@ final class CommanderRenameJournal {
             result.knownIDs.insert(entry.id)
             result.proofs[entry.id] = record
             if entry.finished == true { continue }
+#if OPENCOMMANDER_NAS || targetEnvironment(macCatalyst)
+            if record.hasExclusiveRenameStage, (try? record.verifiedCompletedExclusiveRenameUndo()) == true { continue }
+#endif
             // A verified original at its original name means the mutation did
             // not happen or rollback/Undo already restored it. Never touch a
             // foreign occupied destination merely because its name matches.
-            if SafeFileOperations.exists(record.source),
-               (try? SafeFileOperations.snapshot(record.source, rootName: record.destination.lastPathComponent,
-                    providerIdentity: SafeFileOperations.providerLocation(record.destination))) == entry.expected {
+            if !record.hasExclusiveRenameStage, SafeFileOperations.exists(record.source),
+               (try? CommanderTools.hasStoredName(record.source)) == true,
+               (try? record.matchesOriginalRenameSource()) == true {
                 continue
             }
             do { try record.verifyUnchangedDestination() }

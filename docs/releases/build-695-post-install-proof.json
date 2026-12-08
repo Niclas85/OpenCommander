@@ -1,0 +1,14 @@
+{
+  "build": 695,
+  "notarized_and_installed": true,
+  "isolated_test_service_opened_exact_folder": true,
+  "installed_service_visible_and_opened_exact_desktop_folder": true,
+  "folder_content_visible": true,
+  "other_pane_preserved": true,
+  "original_pane_restored_after_test": true,
+  "test_folder_removed": true,
+  "production_cloud_and_queue_metadata_identical": true,
+  "same_boot_session": true,
+  "elements_ntfs_write_flush_rename_readback_bytes": 4096,
+  "system_default_assignment_changed": false
+}

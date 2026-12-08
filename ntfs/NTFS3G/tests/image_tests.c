@@ -3,6 +3,7 @@
 #include "ntfs_bridge.h"
 #include <assert.h>
 #include <errno.h>
+#include <limits.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -59,6 +60,39 @@ static void verify_pages(nk_volume *v) {
         CHECK(page.total == 200 && page.count == 0);
     }
 }
+struct directory_read_count {
+    nk_volume *volume;
+    unsigned entries;
+};
+static int legacy_fskit_entry(void *ctx, const nk_dirent *entry) {
+    struct directory_read_count *count = ctx;
+    char path[64];
+    nk_stat st;
+    CHECK(snprintf(path, sizeof(path), "/many/%s", entry->name) < (int)sizeof(path));
+    /* The former FSKit adapter resolved the child twice and its parent once. */
+    CHECK(!nk_stat_path(count->volume, path, &st));
+    CHECK(!nk_stat_path(count->volume, path, &st));
+    CHECK(!nk_stat_path(count->volume, "/many", &st));
+    count->entries++;
+    return 0;
+}
+static void verify_directory_read_cost(nk_volume *v, struct image *im) {
+    struct directory_read_count legacy = { .volume = v };
+    unsigned before = im->reads;
+    CHECK(!nk_list(v, "/many", legacy_fskit_entry, &legacy) && legacy.entries == 200);
+    unsigned legacy_reads = im->reads - before;
+    unsigned entries = 0;
+    before = im->reads;
+    CHECK(!nk_list_directory_page(v, "/many", 0, 1, count_entry, &entries) && entries == 200);
+    unsigned attribute_reads = im->reads - before;
+    entries = 0;
+    before = im->reads;
+    CHECK(!nk_list_directory_page(v, "/many", 0, 0, count_entry, &entries) && entries == 200);
+    unsigned name_reads = im->reads - before;
+    CHECK(name_reads < attribute_reads && attribute_reads < legacy_reads);
+    printf("PASS directory block reads for 200 entries: previous=%u indexed-attributes=%u names-only=%u\n",
+           legacy_reads, attribute_reads, name_reads);
+}
 struct expected_names { const char **names; unsigned count, seen; int stop; nk_volume *volume; };
 static int exact_entry(void *ctx, const nk_dirent *entry) {
     struct expected_names *expected = ctx;
@@ -74,6 +108,29 @@ static int exact_entry(void *ctx, const nk_dirent *entry) {
     CHECK(!nk_stat_path(expected->volume, "/CASE-PROOF/mIxEd.TxT", &st));
     return expected->stop;
 }
+struct indexed_entries {
+    const char **names;
+    nk_stat expected[3];
+    unsigned seen;
+    int include_attributes;
+};
+static int verify_indexed_entry(void *ctx, const nk_dirent *entry) {
+    struct indexed_entries *entries = ctx;
+    unsigned index;
+    for (index = 0; index < 3; index++)
+        if (!strcmp(entry->name, entries->names[index])) break;
+    CHECK(index < 3 && !(entries->seen & (1u << index)));
+    entries->seen |= 1u << index;
+    const nk_stat *expected = &entries->expected[index];
+    CHECK(entry->inode == expected->inode && entry->is_dir == expected->is_dir);
+    if (entries->include_attributes) {
+        CHECK(entry->attributes && entry->size == expected->size);
+        CHECK(!memcmp(entry->attributes, expected, sizeof(*expected)));
+    } else {
+        CHECK(!entry->attributes && entry->size == 0);
+    }
+    return 0;
+}
 static void verify_case_listing(nk_volume *v) {
     /* NTFS-3G's macOS UTF-8 conversion returns decomposed Unicode. */
     const char *names[] = { "MiXeD.txt", "Gru\xcc\x88sse-文件.TXT", "NestedFolder" };
@@ -86,6 +143,18 @@ static void verify_case_listing(nk_volume *v) {
     CHECK(nk_list(v, "/case-proof/mixed.txt", exact_entry, &expected) == -1);
     nk_stat st;
     CHECK(!nk_stat_path(v, "/CASE-PROOF/MIXED.TXT", &st));
+    struct indexed_entries indexed = { .names = names };
+    for (unsigned index = 0; index < 3; index++) {
+        char path[128];
+        CHECK(snprintf(path, sizeof(path), "/case-proof/%s", names[index]) < (int)sizeof(path));
+        CHECK(!nk_stat_path(v, path, &indexed.expected[index]));
+    }
+    for (int include = 0; include <= 1; include++) {
+        indexed.include_attributes = include;
+        indexed.seen = 0;
+        CHECK(!nk_list_directory_page(v, "/case-proof", 0, include, verify_indexed_entry, &indexed));
+        CHECK(indexed.seen == 7);
+    }
 }
 static nk_volume *mount_image(nk_io *io) {
     char error[512] = {0};
@@ -100,6 +169,14 @@ static void verify(nk_volume *v, const char *path, const void *expected, size_t 
     CHECK(nk_read(v, path, 0, length, readback) == (long long)length);
     CHECK(!memcmp(readback, expected, length));
     free(readback);
+}
+
+static int find_link(void *ctx, const nk_dirent *entry) {
+    if (strcmp(entry->name, "relative-link")) return 0;
+    CHECK(!entry->is_dir && entry->is_symlink);
+    if (entry->attributes) CHECK(entry->attributes->is_symlink && !entry->attributes->koio_ok);
+    *(int *)ctx = 1;
+    return 1;
 }
 
 int main(int argc, char **argv) {
@@ -140,6 +217,104 @@ int main(int argc, char **argv) {
     CHECK(nk_write(v, "/hello.txt", 0, 13, "Hello NTFS!\r\n") == 13);
     verify(v, "/hello.txt", "Hello NTFS!\r\n", 13);
     puts("PASS create, write, read small file");
+
+    const char *link_target = "../données/Gru\314\210sse 日本語.txt";
+    char link_result[PATH_MAX];
+    CHECK(!nk_symlink(v, "/", "relative-link", link_target));
+    CHECK(!nk_readlink(v, "/relative-link", link_result, sizeof(link_result)));
+    CHECK(!strcmp(link_result, link_target));
+    nk_stat link_attributes;
+    CHECK(!nk_stat_path(v, "/relative-link", &link_attributes));
+    CHECK(link_attributes.is_symlink && !link_attributes.is_dir && !link_attributes.koio_ok);
+    CHECK(link_attributes.size == (long long)strlen(link_target));
+    int found_link = 0;
+    CHECK(!nk_list_directory_page(v, "/", 0, 0, find_link, &found_link) && found_link);
+    found_link = 0;
+    CHECK(!nk_list_directory_page(v, "/", 0, 1, find_link, &found_link) && found_link);
+    CHECK(nk_symlink(v, "/", "relative-link", "/different") == -1 && errno == EEXIST);
+    CHECK(nk_symlink(v, "/", "invalid-link", "") == -1 && errno == EINVAL);
+    CHECK(nk_symlink(v, "/", "invalid-link", "\xff") == -1 && errno == EILSEQ);
+    CHECK(nk_readlink(v, "/hello.txt", link_result, sizeof(link_result)) == -1 && errno == EINVAL);
+    CHECK(nk_readlink(v, "/relative-link", link_result, 2) == -1 && errno == ENAMETOOLONG);
+    CHECK(nk_read(v, "/relative-link", 0, 1, link_result) == -1);
+    CHECK(nk_write(v, "/relative-link", 0, 1, "x") == -1);
+    CHECK(nk_truncate(v, "/relative-link", 1) == -1);
+    CHECK(!nk_readlink(v, "/relative-link", link_result, sizeof(link_result)) && !strcmp(link_result, link_target));
+    CHECK(!nk_symlink(v, "/", "absolute-link", "/nonexistent/test"));
+    CHECK(!nk_readlink(v, "/absolute-link", link_result, sizeof(link_result)) &&
+          !strcmp(link_result, "/nonexistent/test"));
+    CHECK(!nk_delete(v, "/absolute-link"));
+    CHECK(nk_readlink(v, "/absolute-link", link_result, sizeof(link_result)) == -1 && errno == ENOENT);
+    puts("PASS link creation, exact UTF-8 target, metadata, listing, collision and raw-write refusal");
+
+    nk_stat hardlink_source, hardlink_alias, hardlink_directory;
+    CHECK(!nk_create(v, "/", "hardlink-source.txt"));
+    CHECK(nk_write(v, "/hardlink-source.txt", 0, 4, "test") == 4);
+    CHECK(!nk_stat_path(v, "/hardlink-source.txt", &hardlink_source));
+    CHECK(hardlink_source.reference && hardlink_source.link_count == 1);
+    unsigned char claim[NK_PUBLICATION_CLAIM_SIZE], claim_readback[NK_PUBLICATION_CLAIM_SIZE];
+    for (size_t i = 0; i < sizeof(claim); ++i) claim[i] = (unsigned char)i;
+    CHECK(nk_publication_claim(v, "/hardlink-source.txt", hardlink_source.reference,
+          NK_CLAIM_READ, claim_readback, sizeof(claim_readback)) == -1 && errno == ENOATTR);
+    CHECK(!nk_publication_claim(v, "/hardlink-source.txt", hardlink_source.reference,
+          NK_CLAIM_CREATE, claim, sizeof(claim)));
+    CHECK(nk_publication_claim(v, "/hardlink-source.txt", hardlink_source.reference,
+          NK_CLAIM_CREATE, claim, sizeof(claim)) == -1 && errno == EEXIST);
+    CHECK(!nk_mkdir(v, "/", "aliases"));
+    CHECK(!nk_stat_path(v, "/aliases", &hardlink_directory));
+    CHECK(!nk_hardlink(v, "/hardlink-source.txt", hardlink_source.reference, "/aliases", "copy.txt"));
+    CHECK(!nk_stat_path(v, "/aliases/copy.txt", &hardlink_alias));
+    CHECK(hardlink_alias.reference == hardlink_source.reference && hardlink_alias.link_count == 2);
+    CHECK(!nk_publication_claim(v, "/aliases/copy.txt", hardlink_alias.reference,
+          NK_CLAIM_READ, claim_readback, sizeof(claim_readback)));
+    CHECK(!memcmp(claim, claim_readback, sizeof(claim)));
+    claim[0] = 0xff;
+    CHECK(nk_publication_claim(v, "/aliases/copy.txt", hardlink_alias.reference ^ (1ULL << 48),
+          NK_CLAIM_REPLACE, claim, sizeof(claim)) == -1 && errno == ESTALE);
+    CHECK(!nk_publication_claim(v, "/aliases/copy.txt", hardlink_alias.reference,
+          NK_CLAIM_REPLACE, claim, sizeof(claim)));
+    CHECK(nk_write(v, "/aliases/copy.txt", 0, 4, "link") == 4);
+    verify(v, "/hardlink-source.txt", "link", 4);
+    CHECK(nk_hardlink(v, "/hardlink-source.txt", hardlink_source.reference, "/aliases", "COPY.TXT") == -1 &&
+          errno == EEXIST);
+    CHECK(nk_hardlink(v, "/hardlink-source.txt", hardlink_source.reference ^ (1ULL << 48),
+          "/aliases", "stale.txt") == -1 && errno == ESTALE);
+    CHECK(nk_stat_path(v, "/aliases/stale.txt", &hardlink_alias) == -1 && errno == ENOENT);
+    CHECK(nk_hardlink(v, "/aliases", hardlink_directory.reference, "/", "directory-alias") == -1 &&
+          errno == EPERM);
+    char hardlink_recovery[4096];
+    CHECK(!nk_move(v, "/hardlink-source.txt", "/aliases", "copy.txt", 1,
+                   hardlink_recovery, sizeof(hardlink_recovery)));
+    CHECK(!nk_stat_path(v, "/hardlink-source.txt", &hardlink_alias));
+    CHECK(hardlink_alias.reference == hardlink_source.reference && hardlink_alias.link_count == 2);
+    CHECK(!nk_move(v, "/aliases/copy.txt", "/aliases", "COPY.TXT", 1,
+                   hardlink_recovery, sizeof(hardlink_recovery)));
+    CHECK(!nk_stat_path(v, "/aliases/COPY.TXT", &hardlink_alias));
+    CHECK(hardlink_alias.reference == hardlink_source.reference && hardlink_alias.link_count == 2);
+    CHECK(!nk_delete(v, "/hardlink-source.txt"));
+    CHECK(!nk_stat_path(v, "/aliases/copy.txt", &hardlink_alias));
+    CHECK(hardlink_alias.reference == hardlink_source.reference && hardlink_alias.link_count == 1);
+    verify(v, "/aliases/copy.txt", "link", 4);
+    CHECK(!nk_hardlink(v, "/relative-link", link_attributes.reference, "/aliases", "symbolic"));
+    CHECK(!nk_publication_claim(v, "/relative-link", link_attributes.reference,
+          NK_CLAIM_CREATE, claim, sizeof(claim)));
+    CHECK(!nk_stat_path(v, "/aliases/symbolic", &hardlink_alias));
+    CHECK(hardlink_alias.is_symlink && hardlink_alias.reference == link_attributes.reference &&
+          hardlink_alias.link_count == 2);
+    CHECK(!nk_readlink(v, "/aliases/symbolic", link_result, sizeof(link_result)) &&
+          !strcmp(link_result, link_target));
+    CHECK(!nk_publication_claim(v, "/aliases/symbolic", hardlink_alias.reference,
+          NK_CLAIM_READ, claim_readback, sizeof(claim_readback)));
+    CHECK(!memcmp(claim, claim_readback, sizeof(claim)));
+    CHECK(!nk_publication_claim(v, "/aliases/symbolic", hardlink_alias.reference,
+          NK_CLAIM_DELETE, NULL, 0));
+    CHECK(nk_publication_claim(v, "/relative-link", link_attributes.reference,
+          NK_CLAIM_READ, claim_readback, sizeof(claim_readback)) == -1 && errno == ENOATTR);
+    CHECK(!nk_delete(v, "/aliases/symbolic"));
+    CHECK(!nk_readlink(v, "/relative-link", link_result, sizeof(link_result)) &&
+          !strcmp(link_result, link_target));
+    puts("PASS hardlink identity, shared data, collision, stale reference, unlink and symbolic target");
+    puts("PASS inode publication claim survives aliasing and preserves file data and symbolic target");
 
     CHECK(!nk_create(v, "/", "timestamps.txt"));
     nk_times dates = { .valid = NK_TIME_ACCESS | NK_TIME_MODIFY | NK_TIME_CHANGE | NK_TIME_BIRTH,
@@ -286,7 +461,12 @@ int main(int argc, char **argv) {
     int reached_full = 0;
     while (filled < capacity * 2) {
         long long written = nk_write(v, "/fill.bin", filled, large_size, large);
-        if (written != (long long)large_size) { reached_full = 1; break; }
+        if (written < 0) {
+            CHECK(errno == ENOSPC);
+            reached_full = 1;
+            break;
+        }
+        CHECK(written > 0 && written <= (long long)large_size);
         filled += written;
     }
     CHECK(reached_full);
@@ -294,7 +474,7 @@ int main(int argc, char **argv) {
     CHECK(!nk_delete(v, "/fill.bin"));
     CHECK(!nk_create(v, "/", "after-full.txt"));
     CHECK(nk_write(v, "/after-full.txt", 0, 2, "OK") == 2);
-    puts("PASS disk full, existing content intact, free space reusable");
+    puts("PASS disk full reports ENOSPC, existing content intact, free space reusable");
 
     im.fail_flush = 1;
     CHECK(nk_sync(v) == -1);
@@ -318,6 +498,7 @@ int main(int argc, char **argv) {
     }
     unsigned count = 0;
     CHECK(!nk_list(v, "/many", count_entry, &count) && count == 200);
+    verify_directory_read_cost(v, &im);
     verify_pages(v);
     struct page_entries page = {.limit = 7};
     unsigned cookie_reads = im.reads;
@@ -346,6 +527,18 @@ int main(int argc, char **argv) {
     verify_pages(v);
     CHECK(nk_write(v, "/hello.txt", 0, 1, "X") == -1 && errno == EROFS);
     CHECK(nk_create(v, "/", "forbidden") == -1 && errno == EROFS);
+    CHECK(!nk_readlink(v, "/relative-link", link_result, sizeof(link_result)) && !strcmp(link_result, link_target));
+    CHECK(nk_symlink(v, "/", "readonly-link", "hello.txt") == -1 && errno == EROFS);
+    verify(v, "/aliases/copy.txt", "link", 4);
+    CHECK(!nk_stat_path(v, "/aliases/copy.txt", &hardlink_alias));
+    CHECK(hardlink_alias.reference == hardlink_source.reference && hardlink_alias.link_count == 1);
+    CHECK(!nk_publication_claim(v, "/aliases/copy.txt", hardlink_alias.reference,
+          NK_CLAIM_READ, claim_readback, sizeof(claim_readback)));
+    CHECK(!memcmp(claim, claim_readback, sizeof(claim)));
+    CHECK(nk_publication_claim(v, "/aliases/copy.txt", hardlink_alias.reference,
+          NK_CLAIM_DELETE, NULL, 0) == -1 && errno == EROFS);
+    CHECK(nk_hardlink(v, "/aliases/copy.txt", hardlink_alias.reference, "/", "readonly-alias") == -1 &&
+          errno == EROFS);
     CHECK(nk_delete(v, "/hello.txt") == -1 && errno == EROFS);
     CHECK(!nk_stat_path(v, "/timestamps.txt", &dated));
     CHECK(dated.mtime == 1500000001 && dated.mtime_nsec == 456789100);

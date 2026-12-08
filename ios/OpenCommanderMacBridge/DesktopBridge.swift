@@ -1,13 +1,32 @@
 import AppKit
+import Carbon.HIToolbox
+import IOKit
 import UniformTypeIdentifiers
 import Darwin
 import QuickLookUI
+import NetFS
+
+/// Raw SSH diagnostics stay private and bounded; only a stable error key leaves
+/// the transport. Continue draining after the cap so a banner cannot block SSH.
+private final class RemoteDiagnosticBuffer {
+    private let lock = NSLock()
+    private var bytes = Data()
+    func append(_ chunk: Data) {
+        lock.lock(); defer { lock.unlock() }
+        bytes.append(chunk.prefix(max(0, 8192 - bytes.count)))
+    }
+    var data: Data { lock.lock(); defer { lock.unlock() }; return bytes }
+}
 
 /// Original file URLs use AppKit's cross-application move negotiation; UIKit
 /// only accepts copy transport. Ordinary clicks continue through to Catalyst.
 private final class NativeFileDropView: NSView {
     var handlers: [String: (CGPoint, [URL], Int, Bool) -> Bool] = [:]
     private var trackedModifiers = 0
+    private var externalDragSequence: Int?
+    private var externalDragCancelled = false
+    private var escapeMonitor: Any?
+    private var hasDropHover = false
     private var activationObserver: NSObjectProtocol?
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
     override init(frame: NSRect) {
@@ -18,25 +37,36 @@ private final class NativeFileDropView: NSView {
         updateRegistration()
     }
     private func updateRegistration() {
+        // Finder can activate the destination while the mouse is still down.
+        // Keep the pasteboard registration until that external drag ends.
+        guard externalDragSequence == nil else { return }
         // Drag destination lookup is independent of ordinary hitTest. Remove
         // registration while our app is active so UIKit owns all internal
         // drags, including its native online/ZIP promises.
         if NSWorkspace.shared.frontmostApplication?.processIdentifier == ProcessInfo.processInfo.processIdentifier {
+            clearHover()
             unregisterDraggedTypes()
         } else { registerForDraggedTypes([.fileURL]) }
     }
-    deinit { if let activationObserver { NSWorkspace.shared.notificationCenter.removeObserver(activationObserver) } }
+    deinit {
+        if let activationObserver { NSWorkspace.shared.notificationCenter.removeObserver(activationObserver) }
+        if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
+    }
     required init?(coder: NSCoder) { fatalError("Not archived") }
     private func handle(_ sender: NSDraggingInfo, commit: Bool, track: Bool = false) -> NSDragOperation {
+        var accepted = false
+        defer { if !accepted { clearHover() } }
         guard sender.draggingSource == nil,
               let urls = sender.draggingPasteboard.readObjects(forClasses: [NSURL.self],
                 options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty else { return [] }
         // AppKit's external drag tracking does not update NSApp.currentEvent;
         // it can still contain the preceding unmodified keyboard event.
         if track {
+            trackExternalDrag(sender.draggingSequenceNumber)
             let flags = NSEvent.modifierFlags
             trackedModifiers = (flags.contains(.option) ? 1 : 0) | (flags.contains(.command) ? 2 : 0)
         }
+        guard externalDragSequence == sender.draggingSequenceNumber, !externalDragCancelled else { return [] }
         let modifiers = trackedModifiers
         guard modifiers != 3 else { return [] }
         let location = convert(sender.draggingLocation, from: nil)
@@ -46,6 +76,8 @@ private final class NativeFileDropView: NSView {
             ? (sender.draggingSourceOperationMask.contains(.generic) ? .generic : .move) : .copy
         guard sender.draggingSourceOperationMask.contains(operation) else { return [] }
         for handler in handlers.values where handler(point, urls, modifiers, commit) {
+            accepted = true
+            hasDropHover = !commit
             return operation
         }
         return []
@@ -57,8 +89,39 @@ private final class NativeFileDropView: NSView {
     override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool { !handle(sender, commit: false).isEmpty }
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool { !handle(sender, commit: true).isEmpty }
     override func draggingExited(_ sender: NSDraggingInfo?) { clearHover() }
-    override func concludeDragOperation(_ sender: NSDraggingInfo?) { clearHover() }
+    override func draggingEnded(_ sender: NSDraggingInfo) { finishExternalDrag(sender) }
+    override func concludeDragOperation(_ sender: NSDraggingInfo?) { finishExternalDrag(sender) }
+    private func trackExternalDrag(_ sequence: Int) {
+        guard externalDragSequence != sequence else { return }
+        externalDragSequence = sequence
+        externalDragCancelled = false
+        guard escapeMonitor == nil else { return }
+        // If Finder brought this window forward during hover, Escape can
+        // reach the destination while Finder still offers a drop.
+        escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, self.externalDragSequence != nil,
+                  event.keyCode == UInt16(kVK_Escape) else { return event }
+            self.externalDragCancelled = true
+            self.clearHover()
+            return nil
+        }
+    }
+    private func finishExternalDrag(_ sender: NSDraggingInfo?) {
+        guard let sequence = externalDragSequence,
+              sender?.draggingSequenceNumber == nil || sender?.draggingSequenceNumber == sequence else { return }
+        clearHover()
+        externalDragSequence = nil
+        externalDragCancelled = false
+        if let escapeMonitor {
+            NSEvent.removeMonitor(escapeMonitor)
+            self.escapeMonitor = nil
+        }
+        trackedModifiers = 0
+        updateRegistration()
+    }
     private func clearHover() {
+        guard hasDropHover else { return }
+        hasDropHover = false
         for handler in handlers.values { _ = handler(.zero, [], 0, false) }
     }
 }
@@ -95,6 +158,7 @@ private final class OnlineFilePromise: NSFilePromiseProvider, NSFilePromiseProvi
     let token: String
     let name: String
     let writer: (String, URL, @escaping (NSError?) -> Void) -> Void
+    var onFinished: ((String) -> Void)?
     init(token: String, name: String, type: String,
          writer: @escaping (String, URL, @escaping (NSError?) -> Void) -> Void) {
         self.token = token; self.name = name; self.writer = writer
@@ -114,7 +178,12 @@ private final class OnlineFilePromise: NSFilePromiseProvider, NSFilePromiseProvi
         NSLog("OpenCommander native promise write requested")
         DispatchQueue.main.async { [self] in
             writer(token, url) { [self] error in
-                withExtendedLifetime(self) { completionHandler(error) }
+                let release = onFinished
+                onFinished = nil
+                withExtendedLifetime(self) {
+                    completionHandler(error)
+                    DispatchQueue.main.async { release?(self.token) }
+                }
             }
         }
     }
@@ -122,12 +191,14 @@ private final class OnlineFilePromise: NSFilePromiseProvider, NSFilePromiseProvi
 
 private final class OnlineFilePromiseSource: NSObject, NSDraggingSource {
     typealias Writer = (String, URL, @escaping (NSError?) -> Void) -> Void
-    private var sources: [String: ((CGPoint) -> [[String: String]], Writer)] = [:]
+    typealias Snapshot = (CGPoint) -> (() -> [[String: String]])?
+    private var sources: [String: (Snapshot, Writer)] = [:]
     private var monitor: Any?
     private var down: NSEvent?
-    private var prepared: [OnlineFilePromise] = []
+    private var prepare: (() -> [OnlineFilePromise])?
     private var active: [OnlineFilePromise] = []
-    func register(_ id: String, items: @escaping (CGPoint) -> [[String: String]], write: @escaping Writer) {
+    private var pending: [String: (promise: OnlineFilePromise, cleanup: DispatchWorkItem)] = [:]
+    func register(_ id: String, items: @escaping Snapshot, write: @escaping Writer) {
         sources[id] = (items, write)
         guard monitor == nil else { return }
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged, .leftMouseUp]) { [weak self] event in
@@ -138,31 +209,34 @@ private final class OnlineFilePromiseSource: NSObject, NSDraggingSource {
     deinit { if let monitor { NSEvent.removeMonitor(monitor) } }
     private func handle(_ event: NSEvent) -> NSEvent? {
         if event.type == .leftMouseDown {
-            down = event; prepared = []
+            down = event; prepare = nil
             guard let view = event.window?.contentView else { return event }
             let location = view.convert(event.locationInWindow, from: nil)
             let point = CGPoint(x: location.x / view.bounds.width, y: (view.isFlipped ? location.y : view.bounds.height - location.y) / view.bounds.height)
             // Snapshot before UIKit changes selection for the pressed row.
             for (items, writer) in sources.values {
-                let entries = items(point)
-                guard !entries.isEmpty else { continue }
-                prepared = entries.compactMap { entry in
-                    guard let token = entry["token"], let name = entry["name"], let type = entry["type"] else { return nil }
-                    return OnlineFilePromise(token: token, name: name, type: type, writer: writer)
+                guard let snapshot = items(point) else { continue }
+                prepare = {
+                    snapshot().compactMap { entry in
+                        guard let token = entry["token"], let name = entry["name"], let type = entry["type"] else { return nil }
+                        return OnlineFilePromise(token: token, name: name, type: type, writer: writer)
+                    }
                 }
                 break
             }
             return event
         }
-        if event.type == .leftMouseUp { down = nil; prepared = []; return event }
+        if event.type == .leftMouseUp { down = nil; prepare = nil; return event }
         guard let start = down, start.window === event.window,
               hypot(event.locationInWindow.x - start.locationInWindow.x,
                     event.locationInWindow.y - start.locationInWindow.y) > 5,
               let view = event.window?.contentView else { return event }
         down = nil
         let location = view.convert(start.locationInWindow, from: nil)
-        if !prepared.isEmpty {
-            active = prepared; prepared = []
+        let promises = prepare?() ?? []
+        prepare = nil
+        if !promises.isEmpty {
+            active = promises
             let draggingItems = active.map { promise -> NSDraggingItem in
                 let item = NSDraggingItem(pasteboardWriter: promise)
                 let icon = NSWorkspace.shared.icon(for: UTType(promise.fileType) ?? .data)
@@ -170,6 +244,15 @@ private final class OnlineFilePromiseSource: NSObject, NSDraggingSource {
                 return item
             }
             guard !draggingItems.isEmpty else { return event }
+            // UIKit already received the press. AppKit owns the eventual
+            // release once the native drag starts, so balance the original
+            // input first without generating a click on the pressed row.
+            if let window = event.window,
+               let release = NSEvent.mouseEvent(with: .leftMouseUp, location: event.locationInWindow,
+                   modifierFlags: event.modifierFlags, timestamp: event.timestamp, windowNumber: event.windowNumber,
+                   context: nil, eventNumber: event.eventNumber, clickCount: 0, pressure: 0) {
+                window.sendEvent(release)
+            }
             view.beginDraggingSession(with: draggingItems, event: event, source: self)
             return nil
         }
@@ -180,10 +263,26 @@ private final class OnlineFilePromiseSource: NSObject, NSDraggingSource {
     }
     func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
         NSLog("OpenCommander native drag ended at %@ operation %lu", NSStringFromPoint(screenPoint), operation.rawValue)
-        // Keep delegate-backed providers alive through Finder's asynchronous
-        // write request. The writer's completion captures each provider too.
         let retained = active; active = []
-        DispatchQueue.main.asyncAfter(deadline: .now() + 300) { withExtendedLifetime(retained) {} }
+        guard !operation.isEmpty else { return }
+        // Keep delegate-backed providers alive until Finder's asynchronous write
+        // completes, with a bounded fallback sweep if Finder never invokes it.
+        for promise in retained {
+            let token = promise.token
+            let cleanup = DispatchWorkItem { [weak self] in
+                guard let self, let entry = self.pending[token], entry.promise === promise else { return }
+                entry.promise.onFinished = nil
+                self.pending.removeValue(forKey: token)
+            }
+            promise.onFinished = { [weak self] finishedToken in
+                guard let self, let entry = self.pending[finishedToken], entry.promise === promise else { return }
+                entry.cleanup.cancel()
+                self.pending.removeValue(forKey: finishedToken)
+            }
+            pending[token]?.cleanup.cancel()
+            pending[token] = (promise, cleanup)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 300, execute: cleanup)
+        }
     }
 }
 
@@ -237,12 +336,122 @@ private final class SSHPasswordBroker {
     }
 }
 
+/// Preserve Catalyst's existing window delegate, including its close decision.
+private final class CommanderWindowCloseDelegate: NSObject, NSWindowDelegate {
+    weak var previous: NSWindowDelegate?
+    let prepare: (@escaping (Bool) -> Void) -> Void
+    private var preparing = false
+    private var prepared = false
+
+    init(previous: NSWindowDelegate?, prepare: @escaping (@escaping (Bool) -> Void) -> Void) {
+        self.previous = previous
+        self.prepare = prepare
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        if prepared { return previous?.windowShouldClose?(sender) ?? true }
+        guard !preparing else { return false }
+        preparing = true
+        prepare { [weak self, weak sender] ready in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.preparing = false
+                guard ready, let sender, sender.delegate === self else { return }
+                self.prepared = true
+                sender.performClose(nil)
+                self.prepared = false
+            }
+        }
+        return false
+    }
+
+    override func responds(to aSelector: Selector!) -> Bool {
+        super.responds(to: aSelector) || previous?.responds(to: aSelector) == true
+    }
+
+    override func forwardingTarget(for aSelector: Selector!) -> Any? {
+        if let previous, previous.responds(to: aSelector) { return previous }
+        return super.forwardingTarget(for: aSelector)
+    }
+}
+
+/// Route application-wide Quit through the same saved checkpoint as window close.
+private final class CommanderApplicationTerminationDelegate: NSObject, NSApplicationDelegate {
+    private let previous: NSApplicationDelegate?
+    private let prepare: (@escaping (Bool) -> Void) -> Void
+    private var preparing = false
+
+    init(previous: NSApplicationDelegate?, prepare: @escaping (@escaping (Bool) -> Void) -> Void) {
+        self.previous = previous
+        self.prepare = prepare
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard !preparing else { return .terminateLater }
+        preparing = true
+        prepare { [weak self, weak sender] ready in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.preparing = false
+                guard let sender else { return }
+                guard ready, sender.delegate === self else {
+                    sender.reply(toApplicationShouldTerminate: false)
+                    return
+                }
+                let decision = self.previous?.applicationShouldTerminate?(sender) ?? .terminateNow
+                // If Catalyst defers as well, its delegate will send the reply.
+                if decision != .terminateLater {
+                    sender.reply(toApplicationShouldTerminate: decision == .terminateNow)
+                }
+            }
+        }
+        return .terminateLater
+    }
+
+    override func responds(to selector: Selector!) -> Bool {
+        super.responds(to: selector) || previous?.responds(to: selector) == true
+    }
+
+    override func forwardingTarget(for selector: Selector!) -> Any? {
+        if let previous, previous.responds(to: selector) { return previous }
+        return super.forwardingTarget(for: selector)
+    }
+}
+
 /// Native AppKit bundle loaded only by the Mac Catalyst host. Uses public
 /// NSWorkspace APIs, the same Launch Services associations as Finder, no shell.
-final class DesktopBridge: NSObject, DesktopBridgeProtocol {
+final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable {
+    func makeLocalAccessBookmark(_ url: URL) throws -> Data {
+        guard url.isFileURL else { throw CocoaError(.fileReadNoPermission) }
+        let started = url.startAccessingSecurityScopedResource()
+        defer { if started { url.stopAccessingSecurityScopedResource() } }
+        var data = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+        let scoped = data != nil
+        if data == nil { data = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) }
+        guard data.map({ !$0.isEmpty && $0.count <= 1024 * 1024 }) != false else { throw CocoaError(.fileReadNoPermission) }
+        return try JSONSerialization.data(withJSONObject: ["bookmark": data.map { $0.base64EncodedString() } as Any? ?? NSNull(), "scoped": scoped])
+    }
+    func resolveLocalAccessBookmark(_ data: Data, scoped: Bool) throws -> URL {
+        guard !data.isEmpty, data.count <= 1024 * 1024 else { throw CocoaError(.fileReadNoPermission) }
+        var stale = false
+        var options: URL.BookmarkResolutionOptions = [.withoutUI, .withoutMounting]
+        if scoped { options.insert(.withSecurityScope) }
+        return try URL(resolvingBookmarkData: data, options: options, relativeTo: nil, bookmarkDataIsStale: &stale)
+    }
     private var fileDropView: NativeFileDropView?
     private var fileDropHandlers: [String: (CGPoint, [URL], Int, Bool) -> Bool] = [:]
     private var fileDropObserver: NSObjectProtocol?
+    private var screenObservers: [NSObjectProtocol] = []
+    private var mainWindowAppearance: NSAppearance?
+    private weak var configuredMainWindow: NSWindow?
+    private weak var profileFrameWindow: NSWindow?
+    private var windowCloseHandler: ((@escaping (Bool) -> Void) -> Void)?
+    private var windowCloseDelegate: CommanderWindowCloseDelegate?
+    private var forwardDeleteHandler: ((Bool) -> Bool)?
+    private var paneTransferHandler: ((Bool) -> Bool)?
+    private var mainWindowKeyMonitor: Any?
+    private var terminationDelegate: CommanderApplicationTerminationDelegate?
+    private var finderFolderService: ((URL) -> Bool)?
 #if DEBUG
     private var acceptanceGeometryApplied = false
 #endif
@@ -253,15 +462,105 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                 self?.installFileDropTarget()
             }
         }
+        if screenObservers.isEmpty {
+            let notifications = NotificationCenter.default
+            screenObservers = [
+                notifications.addObserver(forName: NSWindow.didChangeScreenNotification, object: nil, queue: .main) { [weak self] event in
+                    guard let window = event.object as? NSWindow, window === self?.configuredMainWindow,
+                          !window.styleMask.contains(.fullScreen), let visible = window.screen?.visibleFrame else { return }
+                    let frame = window.frame
+                    if frame.width > visible.width || frame.height > visible.height {
+                        Self.fitRestoredFrame(frame, for: window, within: visible)
+                    } else {
+                        window.minSize = CommanderMainWindowGeometry.minimumSize(within: visible)
+                    }
+                },
+                notifications.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: NSApp, queue: .main) { [weak self] _ in
+                    guard let window = self?.configuredMainWindow else { return }
+                    Self.fitRestoredFrame(window.frame, for: window)
+                }
+            ]
+        }
         DispatchQueue.main.async { [weak self] in self?.installFileDropTarget() }
     }
+    func registerMainWindowCloseHandler(_ handler: @escaping (@escaping (Bool) -> Void) -> Void) {
+        windowCloseHandler = handler
+        if terminationDelegate == nil || NSApp.delegate !== terminationDelegate {
+            let delegate = CommanderApplicationTerminationDelegate(previous: NSApp.delegate, prepare: handler)
+            terminationDelegate = delegate
+            NSApp.delegate = delegate
+        }
+        installFileDropTarget()
+    }
+    func registerMainWindowForwardDeleteHandler(_ handler: @escaping (Bool) -> Bool) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        forwardDeleteHandler = handler
+        installMainWindowKeyMonitor()
+    }
+    func registerMainWindowPaneTransferHandler(_ handler: @escaping (Bool) -> Bool) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        paneTransferHandler = handler
+        installMainWindowKeyMonitor()
+    }
+    private func installMainWindowKeyMonitor() {
+        guard mainWindowKeyMonitor == nil else { return }
+        mainWindowKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            let key = Int(event.keyCode)
+            guard key == kVK_ForwardDelete || key == kVK_F5 || key == kVK_F6,
+                  let self, !event.isARepeat,
+                  let window = self.resolveMainWindow(), window === NSApp.keyWindow, event.window === window,
+                  window.attachedSheet == nil, !(window.firstResponder is NSTextView) else { return event }
+            let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+            if key == kVK_ForwardDelete {
+                // Catalyst's UIKeyCommand.inputDelete handles a different key.
+                let removeCompleted = modifiers == [.command, .shift]
+                guard modifiers.isEmpty || removeCompleted else { return event }
+                return self.forwardDeleteHandler?(removeCompleted) == true ? nil : event
+            }
+            // Keep these file-manager shortcuts in the main window even when a
+            // Catalyst file list does not pass function keys up its responder chain.
+            guard modifiers.isEmpty else { return event }
+            return self.paneTransferHandler?(key == kVK_F6) == true ? nil : event
+        }
+    }
+    private static let mainWindowIdentifier = NSUserInterfaceItemIdentifier("OpenCommanderMainWindow")
+    private func resolveMainWindow() -> NSWindow? {
+        if let window = configuredMainWindow, window.contentView != nil, NSApp.windows.contains(where: { $0 === window }) {
+            return window
+        }
+        if let identified = NSApp.windows.first(where: { $0.identifier == Self.mainWindowIdentifier && $0.contentView != nil }) {
+            return identified
+        }
+        return NSApp.windows.first(where: { ($0.title == "OpenCommander" || $0.title.hasPrefix("OpenCommander ")) && $0.contentView != nil })
+    }
+    func setMainWindowDarkMode(_ darkMode: Bool) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        let name: NSAppearance.Name = darkMode ? .darkAqua : .aqua
+        guard let appearance = mainWindowAppearance?.name == name ? mainWindowAppearance : NSAppearance(named: name) else { return }
+        mainWindowAppearance = appearance
+        // Native title bars and sheets are outside Catalyst's UIKit view hierarchy.
+        if NSApp.appearance?.name != name { NSApp.appearance = appearance }
+        if let window = resolveMainWindow(), window.appearance?.name != name { window.appearance = appearance }
+    }
     private func installFileDropTarget() {
-            guard let window = NSApp.windows.first(where: { $0.title == "OpenCommander" }), let content = window.contentView else { return }
-            // This host uses the legacy UIKit window lifecycle, so windowScene
-            // can be nil. Enforce the actual AppKit minimum as well.
-            window.minSize = NSSize(width: 900, height: 600)
+            guard let window = resolveMainWindow(), let content = window.contentView else { return }
+            if let appearance = mainWindowAppearance, window.appearance?.name != appearance.name {
+                window.appearance = appearance
+            }
+            if window.identifier != Self.mainWindowIdentifier {
+                window.identifier = Self.mainWindowIdentifier
+            }
+            if let windowCloseHandler, windowCloseDelegate == nil || window.delegate !== windowCloseDelegate {
+                let proxy = CommanderWindowCloseDelegate(previous: window.delegate, prepare: windowCloseHandler)
+                windowCloseDelegate = proxy
+                window.delegate = proxy
+            }
+            // Use the native screen's work area, which excludes the Dock and menu bar.
+            if let visible = (window.screen ?? NSScreen.main)?.visibleFrame {
+                window.minSize = CommanderMainWindowGeometry.minimumSize(within: visible)
+            }
 #if DEBUG
-            if !acceptanceGeometryApplied, Bundle.main.bundleIdentifier == "com.github.niklaus85.OpenCommander.MacUITests",
+            if !acceptanceGeometryApplied, CommanderRuntimeHooks.isMacUITestHost,
                let root = ProcessInfo.processInfo.environment["OPENCOMMANDER_MAC_UI_ROOT"],
                URL(fileURLWithPath: root).resolvingSymlinksInPath().path.hasPrefix("/tmp/OpenCommander-MacUITest-"),
                FileManager.default.fileExists(atPath: root + "/Left"), FileManager.default.fileExists(atPath: root + "/Right") {
@@ -270,11 +569,21 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                     : arguments.contains("--mac-parity-window-wide") ? NSSize(width: 1366, height: 768) : nil
                 if let size, let screen = window.screen ?? NSScreen.main {
                     acceptanceGeometryApplied = true
-                    window.setFrame(NSRect(x: screen.visibleFrame.minX + 20, y: screen.visibleFrame.maxY - size.height - 20,
-                                           width: size.width, height: size.height), display: true)
+                    let requested = NSRect(x: screen.visibleFrame.minX + 20, y: screen.visibleFrame.maxY - size.height - 20,
+                                           width: size.width, height: size.height)
+                    Self.fitRestoredFrame(requested, for: window, within: screen.visibleFrame)
                 }
             }
 #endif
+            if configuredMainWindow !== window {
+                configuredMainWindow = window
+#if DEBUG
+                // Explicit fixture dimensions must not load or save a user's layout.
+                if !acceptanceGeometryApplied { restoreMainWindowFrame(window) }
+#else
+                restoreMainWindowFrame(window)
+#endif
+            }
             if fileDropView?.superview !== content {
                 fileDropView?.removeFromSuperview()
                 let overlay = NativeFileDropView(frame: content.bounds)
@@ -283,6 +592,93 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                 fileDropView = overlay
             }
             fileDropView?.handlers = fileDropHandlers
+    }
+    private func restoreMainWindowFrame(_ window: NSWindow) {
+        let notifications = NotificationCenter.default
+        for event in Self.profileFrameEvents { notifications.removeObserver(self, name: event, object: nil) }
+        for event in Self.profileActivationEvents { notifications.removeObserver(self, name: event, object: nil) }
+        profileFrameWindow = nil
+        guard CommanderProfile.alternate != nil else {
+            window.setFrameUsingName("OpenCommanderMainWindow")
+            Self.fitRestoredFrame(window.frame, for: window)
+            window.setFrameAutosaveName("OpenCommanderMainWindow")
+            return
+        }
+        // AppKit frame autosave writes to the main bundle's preference suite,
+        // even when the autosave name includes an alternate profile ID.
+        window.setFrameAutosaveName("")
+        window.isRestorable = false
+        notifications.addObserver(self, selector: #selector(activateProfileWindowFrame(_:)),
+                                  name: NSWindow.didBecomeKeyNotification, object: window)
+        notifications.addObserver(self, selector: #selector(activateProfileWindowFrame(_:)),
+                                  name: NSApplication.didBecomeActiveNotification, object: NSApp)
+        activateProfileWindowFrame(nil)
+    }
+    private static let profileFrameEvents: [Notification.Name] =
+        [NSWindow.didMoveNotification, NSWindow.didResizeNotification, NSWindow.willCloseNotification]
+    private static let profileActivationEvents: [Notification.Name] =
+        [NSWindow.didBecomeKeyNotification, NSApplication.didBecomeActiveNotification]
+
+    private static func visibleFrameForRestoration(_ requested: NSRect) -> NSRect? {
+        guard [requested.minX, requested.minY, requested.maxX, requested.maxY].allSatisfy(\.isFinite),
+              requested.width > 0, requested.height > 0 else { return nil }
+        var result: NSRect?
+        var largestOverlap: CGFloat = 0
+        for screen in NSScreen.screens {
+            let visible = screen.visibleFrame
+            let overlap = requested.intersection(visible)
+            guard overlap.width >= 80, overlap.height >= 40 else { continue }
+            let area = overlap.width * overlap.height
+            if area > largestOverlap {
+                result = visible
+                largestOverlap = area
+            }
+        }
+        return result
+    }
+
+    private static func fitRestoredFrame(_ requested: NSRect, for window: NSWindow, within visibleFrame: NSRect? = nil) {
+        guard !window.styleMask.contains(.fullScreen),
+              let visible = visibleFrame ?? visibleFrameForRestoration(requested) ?? window.screen?.visibleFrame
+                ?? NSScreen.main?.visibleFrame else { return }
+        let minimum = CommanderMainWindowGeometry.minimumSize(within: visible)
+        if window.minSize != minimum { window.minSize = minimum }
+        let fitted = CommanderMainWindowGeometry.fittedFrame(requested, within: visible)
+        if fitted != window.frame { window.setFrame(fitted, display: true) }
+    }
+
+    @objc private func activateProfileWindowFrame(_ notification: Notification?) {
+        // Catalyst and the window server can arrange a background window
+        // after it is created. Wait for its first real presentation before
+        // applying or replacing the profile's saved geometry.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let window = self.configuredMainWindow, window !== self.profileFrameWindow,
+                  window.isKeyWindow, NSApp.isActive, let profile = CommanderProfile.alternate else { return }
+            self.profileFrameWindow = window
+            let notifications = NotificationCenter.default
+            for event in Self.profileActivationEvents { notifications.removeObserver(self, name: event, object: nil) }
+            let saved = NSRectFromString(profile.defaults.string(forKey: "mainWindowFrame") ?? "")
+            if let visible = Self.visibleFrameForRestoration(saved) {
+                Self.fitRestoredFrame(saved, for: window, within: visible)
+            } else if window.setFrameUsingName("OpenCommanderMainWindow." + profile.namespace) {
+                Self.fitRestoredFrame(window.frame, for: window)
+            } else {
+                // Catalyst also remembers geometry for its bundle. A brand-new
+                // alternate profile must not inherit another profile's layout.
+                let requested = NSRect(origin: window.frame.origin, size: window.minSize)
+                Self.fitRestoredFrame(requested, for: window, within: window.screen?.visibleFrame)
+                window.center()
+            }
+            profile.defaults.set(NSStringFromRect(window.frame), forKey: "mainWindowFrame")
+            for event in Self.profileFrameEvents {
+                notifications.addObserver(self, selector: #selector(saveProfileWindowFrame(_:)), name: event, object: window)
+            }
+        }
+    }
+    @objc private func saveProfileWindowFrame(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow, window === configuredMainWindow,
+              window === profileFrameWindow, let profile = CommanderProfile.alternate else { return }
+        profile.defaults.set(NSStringFromRect(window.frame), forKey: "mainWindowFrame")
     }
     func dragModifierKeys() -> Int {
         // Catalyst asks while handling the native drag event. Its flags also
@@ -302,7 +698,7 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
         return true
     }
     private let onlineDragSource = OnlineFilePromiseSource()
-    func registerOnlineDragSource(_ identifier: String, items: @escaping (CGPoint) -> [[String: String]],
+    func registerOnlineDragSource(_ identifier: String, items: @escaping (CGPoint) -> (() -> [[String: String]])?,
                                   write: @escaping (String, URL, @escaping (NSError?) -> Void) -> Void) {
         onlineDragSource.register(identifier, items: items, write: write)
     }
@@ -311,10 +707,12 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
         super.init()
         terminationObserver = NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification,
             object: nil, queue: nil) { [weak self] _ in self?.shutdownCloudOperations() }
-        NTFSExtensionRegistration.start()
-        NTFSAutoMount.shared.start()
+        if #available(macOS 15.4, *), CommanderProfile.alternate == nil {
+            NTFSExtensionRegistration.start()
+            NTFSAutoMount.shared.start()
+        }
     }
-    func showNTFSWriteSettings() { NTFSAutoMount.shared.showSettings() }
+    func showNTFSWriteSettings() { NTFSAutoMount.shared.showSettings(startSetup: true) }
     private var applicationPanel: NSOpenPanel?
     private var locationPanel: NSOpenPanel?
     private var archivePanel: NSSavePanel?
@@ -323,9 +721,19 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
     private var cancelledRemote = Set<String>()
     private let cloudRunner = RcloneProcessRunner()
     private var terminationObserver: NSObjectProtocol?
-    deinit { if let terminationObserver { NotificationCenter.default.removeObserver(terminationObserver) } }
+    deinit {
+        for observer in screenObservers { NotificationCenter.default.removeObserver(observer) }
+        if let terminationObserver { NotificationCenter.default.removeObserver(terminationObserver) }
+        if let mainWindowKeyMonitor { NSEvent.removeMonitor(mainWindowKeyMonitor) }
+        usbNotificationIterators.forEach { IOObjectRelease($0) }
+        if let usbNotificationPort { IONotificationPortDestroy(usbNotificationPort) }
+    }
     func shutdownCloudOperations() { cloudRunner.shutdown() }
     func stableVolumeIdentity(_ url: URL) -> String? { VolumeIdentity.nativeToken(at: url) }
+    func loopbackNFSExportIdentity(_ url: URL) -> String? { VolumeIdentity.nativeLoopbackNFSExport(at: url) }
+    func loopbackNFSServerPort(_ url: URL) -> NSNumber? {
+        VolumeIdentity.nativeLoopbackNFSServerPort(at: url).map { NSNumber(value: $0) }
+    }
     func chooseCloudConfiguration(title: String, completion: @escaping (URL?) -> Void) {
         guard locationPanel == nil else { completion(nil); return }
         let panel = NSOpenPanel(); locationPanel = panel
@@ -336,15 +744,59 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
         }
     }
     func cancelCloudOperation(_ requestID: String) { cloudRunner.cancel(requestID) }
-    func cloudIdentity(_ connection: Data, completion: @escaping (String?, NSError?) -> Void) {
+    func cloudIdentity(_ connection: Data, cancellation: Progress, completion: @escaping (String?, NSError?) -> Void) {
         DispatchQueue.global(qos: .utility).async {
             do {
                 guard connection.count <= 64 * 1024 else { throw CloudConnection.failure("cloud_invalid") }
                 let profile = try JSONDecoder().decode(CloudConnection.self, from: connection)
-                let lease = try CloudConfigurationLease(profile)
-                let identity = lease.identity
+                let identity = try CloudConfigurationLease.readIdentity(profile) {
+                    if cancellation.isCancelled { throw CancellationError() }
+                }
                 DispatchQueue.main.async { completion(identity, nil) }
             } catch { DispatchQueue.main.async { completion(nil, error as NSError) } }
+        }
+    }
+    private func cloudBindingAcceptanceRoot(_ profile: CloudConnection) throws -> URL? {
+        if let alternate = CommanderProfile.alternate { return alternate.directory.appendingPathComponent("CloudPins") }
+#if DEBUG
+        if CommanderRuntimeHooks.isMacUITestHost,
+           ProcessInfo.processInfo.arguments.contains("--mac-parity-online-binding") {
+            guard let path = ProcessInfo.processInfo.environment["OPENCOMMANDER_MAC_UI_ROOT"],
+                  let physical = realpath(path, nil) else { throw CloudConnection.failure("cloud_invalid") }
+            defer { free(physical) }
+            // Match AppDelegate's POSIX canonical test root. Catalyst URL
+            // resolution may map /private/tmp to /tmp even though the strict
+            // fixture/profile was created with the physical /private/tmp path.
+            let root = URL(fileURLWithPath: String(cString: physical), isDirectory: true)
+            guard root.path.hasPrefix("/private/tmp/OpenCommander-MacUITest-"),
+                  UUID(uuidString: String(root.lastPathComponent.dropFirst("OpenCommander-MacUITest-".count))) != nil,
+                  profile.remote == "fixture", profile.kind == "drive",
+                  profile.configPath == root.appendingPathComponent("binding.conf").path,
+                  try Data(contentsOf: root.appendingPathComponent("BindingFixture.txt")) == Data("synthetic binding fixture\n".utf8)
+            else { throw CloudConnection.failure("cloud_invalid") }
+            return root.appendingPathComponent("BindingPins")
+        }
+#endif
+        return nil
+    }
+    func previewCloudBinding(_ connection: Data, completion: @escaping (Data?, NSError?) -> Void) {
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                guard connection.count <= 64 * 1024 else { throw CloudConnection.failure("cloud_invalid") }
+                let profile = try JSONDecoder().decode(CloudConnection.self, from: connection)
+                let data = try CloudConfigurationLease.previewRebind(profile, root: self.cloudBindingAcceptanceRoot(profile))
+                DispatchQueue.main.async { completion(data, nil) }
+            } catch { DispatchQueue.main.async { completion(nil, error as NSError) } }
+        }
+    }
+    func confirmCloudBinding(_ connection: Data, preview: Data, completion: @escaping (NSError?) -> Void) {
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                guard connection.count <= 64 * 1024, preview.count <= 4096 else { throw CloudConnection.failure("cloud_invalid") }
+                let profile = try JSONDecoder().decode(CloudConnection.self, from: connection)
+                try CloudConfigurationLease.confirmRebind(profile, preview: preview, root: self.cloudBindingAcceptanceRoot(profile))
+                DispatchQueue.main.async { completion(nil) }
+            } catch { DispatchQueue.main.async { completion(error as NSError) } }
         }
     }
     func cloudSetup(_ requestID: String, connection: Data, state: String?, answer: String?, password: Bool, oauthClient: Data?,
@@ -358,7 +810,9 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                     (oauthClient?.count ?? 0) <= 16 * 1024, oauthClient == nil || state == nil else { throw CloudConnection.failure("cloud_invalid") }
                 let profile = try JSONDecoder().decode(CloudConnection.self, from: connection)
                 try profile.validate()
-                let root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/OpenCommander/CloudSetup", isDirectory: true)
+                let base = CommanderProfile.alternate?.directory ?? FileManager.default.homeDirectoryForCurrentUser
+                    .appendingPathComponent("Library/Application Support/OpenCommander")
+                let root = base.appendingPathComponent("CloudSetup", isDirectory: true)
                 let directory = root.appendingPathComponent(profile.id, isDirectory: true)
                 let configuration = directory.appendingPathComponent("rclone.conf")
                 guard profile.configPath == configuration.path, profile.remote == "oc_" + profile.id.replacingOccurrences(of: "-", with: "").lowercased() else {
@@ -368,7 +822,9 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                     try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
                     var info = stat()
                     guard lstat(path.path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR, info.st_uid == geteuid(),
-                        info.st_mode & 0o077 == 0, path.resolvingSymlinksInPath().path == path.path else { throw CloudConnection.failure("cloud_config_private") }
+                        info.st_mode & 0o077 == 0, CloudConfigurationValidator.hasPhysicalSpelling(path) else {
+                        throw CloudConnection.failure("cloud_config_private")
+                    }
                 }
                 let descriptor = open(configuration.path, O_RDWR | O_CREAT | O_NOFOLLOW, 0o600)
                 guard descriptor >= 0 else { throw CloudConnection.failure("cloud_config_private") }
@@ -376,7 +832,7 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                 let valid = fstat(descriptor, &info) == 0 && info.st_mode & S_IFMT == S_IFREG && info.st_uid == geteuid() && info.st_mode & 0o077 == 0 && info.st_size <= 1024 * 1024
                 close(descriptor)
                 guard valid else { throw CloudConnection.failure("cloud_config_private") }
-                let binary = try RcloneRuntime(runner: self.cloudRunner).executable(id: requestID)
+                let binary = try RcloneRuntime(runner: self.cloudRunner).executable(id: requestID, flavor: profile.kind == "iclouddrive" ? .iCloud : .standard)
                 var environment = ["RCLONE_CONFIG_" + profile.remote.uppercased() + "_CONFIG_AUTH_NO_BROWSER": "true"]
                 var arguments = ["--config", configuration.path, "config"]
                 let client = try oauthClient.map { try PublicCloudOAuth.decode($0, kind: profile.kind) }
@@ -415,7 +871,8 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                 let question = try CloudSetupQuestion.decode(response, kind: profile.kind)
                 guard chmod(configuration.path, 0o600) == 0 else { throw CloudConnection.failure("cloud_config_private") }
                 if question.complete { _ = try CloudConfigurationValidator.identity(profile) }
-                DispatchQueue.main.async { completion(response, nil) }
+                let validatedResponse = question.hasRetryQuestion(kind: profile.kind) ? try JSONEncoder().encode(question) : response
+                DispatchQueue.main.async { completion(validatedResponse, nil) }
             } catch { DispatchQueue.main.async { completion(nil, error as NSError) } }
         }
     }
@@ -424,13 +881,146 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
         DispatchQueue.global(qos: .utility).async {
             defer { self.cloudRunner.finish(requestID) }
             var lease: CloudConfigurationLease?
+            var launchedSharingCommand = false
+#if DEBUG
+            var traceProvider = "unknown"
+            var traceStage = "configuration"
+#endif
             do {
                 guard UUID(uuidString: requestID) != nil, connection.count <= 64 * 1024 else { throw CloudConnection.failure("cloud_invalid") }
                 var profile = try JSONDecoder().decode(CloudConnection.self, from: connection)
+#if DEBUG
+                if CloudConnection.kinds.contains(profile.kind) { traceProvider = profile.kind }
+#endif
                 if operation != "profiles" {
                     lease = try CloudConfigurationLease(profile, check: { try self.cloudRunner.check(requestID) })
                     profile = lease!.profile
                 }
+                if operation == "link" {
+                    guard ["drive", "onedrive", "dropbox"].contains(profile.kind), let lease,
+                          localURL == nil, let destination, destination.utf8.count <= 8192 else {
+                        throw CloudConnection.failure("cloud_invalid")
+                    }
+                    let target = try JSONDecoder().decode(CloudShareTarget.self, from: Data(destination.utf8))
+                    guard target.configurationIdentity == lease.identity else { throw CloudConnection.failure("cloud_config_changed") }
+                    try lease.validateStorageConfiguration()
+                    if try lease.storageTokenNeedsRefresh() {
+                        let binary = try RcloneRuntime(runner: self.cloudRunner).executable(id: requestID)
+                        _ = try self.cloudRunner.run(binary, RcloneCommandPlan.arguments(profile: profile, operation: "stat", path: ""),
+                            id: requestID, timeout: 30, maximumOutput: 1024 * 1024)
+                    }
+                    let provider: CloudStorageMetadataHTTP.Provider = profile.kind == "drive" ? .google : profile.kind == "onedrive" ? .oneDrive : .dropbox
+                    let http = CloudStorageMetadataHTTP(provider: provider); defer { http.close() }
+                    let deadline = ProcessInfo.processInfo.systemUptime + (profile.kind == "dropbox" ? 900 : 60)
+                    let url = try lease.createShare(path: path, target: target, http: http, check: {
+                        try self.cloudRunner.check(requestID)
+                        guard ProcessInfo.processInfo.systemUptime < deadline else { throw CloudConnection.failure("cloud_timeout") }
+                    }, didLaunch: { launchedSharingCommand = true })
+                    try lease.commit()
+                    let response = Data(url.absoluteString.utf8)
+                    DispatchQueue.main.async { completion(response, nil) }; return
+                }
+                if operation == "google-native-rename" {
+                    guard profile.kind == "drive", let lease, localURL == nil, let destination,
+                          destination.utf8.count <= 16 * 1024 else { throw CloudConnection.failure("cloud_invalid") }
+                    let request = try JSONDecoder().decode(GoogleNativeDocumentRename.self, from: Data(destination.utf8))
+                    try request.validate()
+                    guard request.configurationIdentity == lease.identity else { throw CloudConnection.failure("cloud_config_changed") }
+                    let binary = try RcloneRuntime(runner: self.cloudRunner).executable(id: requestID)
+                    if try lease.storageTokenNeedsRefresh() {
+                        _ = try self.cloudRunner.run(binary, RcloneCommandPlan.arguments(profile: profile, operation: "stat", path: ""),
+                            id: requestID, timeout: 30, maximumOutput: 1024 * 1024)
+                    }
+                    let http = GoogleDriveMetadataHTTP(); defer { http.close() }
+                    let revision = try lease.renameGoogleNativeDocument(path: path, request: request, http: http, listing: { parent in
+                        try self.cloudRunner.run(binary, RcloneCommandPlan.arguments(profile: profile, operation: "list", path: parent),
+                            id: requestID, timeout: 60, maximumOutput: 32 * 1024 * 1024)
+                    }, check: { try self.cloudRunner.check(requestID); try lease.checkSource() })
+                    try lease.commit()
+                    let data = try JSONEncoder().encode(revision)
+                    DispatchQueue.main.async { completion(data, nil) }; return
+                }
+                if operation == "storage-tree" {
+                    guard profile.kind == "iclouddrive", !path.isEmpty, destination == nil, localURL == nil,
+                          let lease else { throw CloudConnection.failure("cloud_invalid") }
+                    let binary = try RcloneRuntime(runner: self.cloudRunner).executable(id: requestID, flavor: .iCloudProof)
+                    let tree = try ICloudBackendTreeProof.resolve(profile: profile, path: path, configurationIdentity: lease.identity) { arguments, outputLimit in
+                        try lease.checkSource()
+                        return try self.cloudRunner.run(binary, arguments, id: requestID, timeout: 120, maximumOutput: outputLimit)
+                    }
+                    try self.cloudRunner.check(requestID)
+                    try lease.commit()
+                    let data = try JSONEncoder().encode(tree)
+                    DispatchQueue.main.async { completion(data, nil) }; return
+                }
+                if operation == "storage" || operation == "storage-entry" {
+#if DEBUG
+                    traceStage = "storage-metadata"
+#endif
+                    let entry = operation == "storage-entry"
+                    guard entry ? (CloudConnection.validRelative(path) && path.utf8.count <= 4096) : path.isEmpty,
+                          destination == nil, localURL == nil, let lease else { throw CloudConnection.failure("cloud_invalid") }
+                    if profile.kind == "iclouddrive" {
+                        let binary = try RcloneRuntime(runner: self.cloudRunner).executable(id: requestID, flavor: .iCloudProof)
+                        let root = try ICloudBackendPathProof.resolve(profile: profile, path: path, configurationIdentity: lease.identity, entry: entry) { arguments, outputLimit in
+                            try lease.checkSource()
+                            return try self.cloudRunner.run(binary, arguments, id: requestID, timeout: 60, maximumOutput: outputLimit)
+                        }
+                        try self.cloudRunner.check(requestID)
+                        try lease.commit()
+                        let data = try JSONEncoder().encode(root)
+                        DispatchQueue.main.async { completion(data, nil) }; return
+                    }
+                    try lease.validateStorageConfiguration()
+                    // The existing backend performs its normal access-token
+                    // refresh on the private lease. Do not confuse an expired
+                    // access token with a revoked persistent Google login.
+                    let binary = try RcloneRuntime(runner: self.cloudRunner).executable(id: requestID)
+                    func refreshToken() throws {
+                        _ = try self.cloudRunner.run(binary, RcloneCommandPlan.arguments(profile: profile, operation: "stat", path: ""),
+                            id: requestID, timeout: 30, maximumOutput: 1024 * 1024)
+                    }
+                    let provider: CloudStorageMetadataHTTP.Provider = profile.kind == "drive" ? .google : profile.kind == "onedrive" ? .oneDrive : .dropbox
+                    let http = CloudStorageMetadataHTTP(provider: provider); defer { http.close() }
+                    let deadline = ProcessInfo.processInfo.systemUptime + (profile.kind == "dropbox" ? 900 : 60)
+                    func check() throws {
+                        try self.cloudRunner.check(requestID)
+                        guard ProcessInfo.processInfo.systemUptime < deadline else { throw CloudConnection.failure("cloud_timeout") }
+                    }
+                    func resolveRoot() throws -> CloudStorageRoot {
+                        try lease.storageRoot(entryPath: entry ? path : nil, get: { token, resource, query in
+                            try http.get(token: token, resource: resource, query: query, check: check)
+                        }, readDropbox: { token, resource, body, namespace in
+                            try http.readDropbox(token: token, resource: resource, body: body, namespace: namespace, check: check)
+                        }, check: check)
+                    }
+                    let root = try CloudStorageAccessTokenPolicy.resolve(refreshInitially: lease.storageTokenNeedsRefresh(),
+                        refresh: refreshToken, read: resolveRoot)
+                    if entry && !path.isEmpty {
+#if DEBUG
+                        traceStage = "storage-backend-cross-check"
+#endif
+                        let parentPath = (path as NSString).deletingLastPathComponent
+                        let parent = try self.cloudRunner.run(binary, RcloneCommandPlan.arguments(profile: profile, operation: "stat", path: parentPath),
+                            id: requestID, timeout: 30, maximumOutput: 1024 * 1024)
+                        let listing = try self.cloudRunner.run(binary, RcloneCommandPlan.arguments(profile: profile, operation: "list", path: parentPath),
+                            id: requestID, timeout: 60, maximumOutput: 32 * 1024 * 1024)
+                        if profile.kind == "onedrive" { try OneDriveEntryBackendProof.validate(root, path: path, parent: parent, listing: listing) }
+                        else if profile.kind == "dropbox" { try DropboxEntryBackendProof.validate(root, path: path, parent: parent, listing: listing) }
+                        else { try GoogleEntryBackendProof.validate(root, path: path, parent: parent, listing: listing) }
+#if DEBUG
+                        traceStage = "storage-metadata-recheck"
+#endif
+                        guard try resolveRoot() == root else { throw CloudConnection.failure("cloud_changed") }
+                    }
+#if DEBUG
+                    traceStage = "configuration-commit"
+#endif
+                    try lease.commit()
+                    let data = try JSONEncoder().encode(root)
+                    DispatchQueue.main.async { completion(data, nil) }; return
+                }
+                guard operation != "icloud-path-proof", operation != "icloud-tree-proof" else { throw CloudConnection.failure("cloud_invalid") }
                 var arguments = try RcloneCommandPlan.arguments(profile: profile, operation: operation, path: path, destination: destination, local: localURL)
                 var info = stat()
                 guard lstat(profile.configPath, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
@@ -448,7 +1038,8 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                     let configuration = try file.read(upToCount: 1024 * 1024 + 1) ?? Data()
                     try CloudConfigurationValidator.validate(configuration, profile: profile)
                 }
-                let binary = try RcloneRuntime(runner: self.cloudRunner).executable(id: requestID)
+                let flavor: RcloneRuntime.Flavor = profile.kind == "iclouddrive" && operation != "profiles" ? .iCloud : .standard
+                let binary = try RcloneRuntime(runner: self.cloudRunner).executable(id: requestID, flavor: flavor)
                 if operation == "profiles" {
                     let profiles = try self.cloudRunner.run(binary, try RcloneCommandPlan.arguments(profile: profile, operation: "profiles", path: ""), id: requestID)
                     let available = try JSONDecoder().decode([RcloneRemoteInfo].self, from: profiles)
@@ -463,19 +1054,31 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                 // no account/content evidence. Keep lease checks around IO.
                 try lease?.checkSource()
                 if ["copy", "rename"].contains(operation) {
+#if DEBUG
+                    traceStage = "mutation-stat"
+#endif
                     let metadata = try self.cloudRunner.run(binary, RcloneCommandPlan.arguments(profile: profile, operation: "stat", path: path), id: requestID)
                     try lease?.checkSource()
                     let item = try JSONDecoder().decode(RcloneListingItem.self, from: metadata)
                     if item.IsDir { arguments = try RcloneCommandPlan.arguments(profile: profile, operation: operation + "tree", path: path, destination: destination) }
                 }
-                if ["download", "export"].contains(operation) {
-                    guard let localURL, lstat(localURL.path, &info) != 0, errno == ENOENT,
-                        localURL.deletingLastPathComponent().resolvingSymlinksInPath() == localURL.deletingLastPathComponent() else { throw CloudConnection.failure("cloud_invalid") }
+                let downloading = RcloneCommandPlan.downloadOperations.contains(operation)
+                if downloading {
+                    guard let localURL, CloudConfigurationLease.permitsNewDownloadDestination(localURL) else {
+                        throw CloudConnection.failure("cloud_invalid")
+                    }
                 } else if operation == "upload" {
                     guard let localURL, lstat(localURL.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { throw CloudConnection.failure("cloud_invalid") }
                 }
                 try lease?.checkSource()
-                let data = try self.cloudRunner.run(binary, arguments, id: requestID, timeout: ["download", "export", "upload", "copy", "rename"].contains(operation) ? 900 : 60)
+#if DEBUG
+                traceStage = "backend-command"
+#endif
+                let data = try self.cloudRunner.run(binary, arguments, id: requestID,
+                    timeout: downloading || ["upload", "copy", "rename"].contains(operation) ? 900 : 60)
+#if DEBUG
+                traceStage = "configuration-commit"
+#endif
                 try lease?.commit()
                 DispatchQueue.main.async { completion(data, nil) }
             } catch {
@@ -483,11 +1086,36 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                 // A failed request may still have legitimately rotated its
                 // refresh token. Preserve that rotation only with the same pin.
                 do { try lease?.commit() } catch { failure = error }
-                let result = failure as NSError
+                let result = CloudProviderErrors.sharingFailure(failure, afterLaunch: launchedSharingCommand)
+#if DEBUG
+                if CommanderRuntimeHooks.isMacUITestHost,
+                   ProcessInfo.processInfo.arguments.contains("--mac-parity-cloud-error-trace") {
+                    let knownOperations = ["list", "stat", "download", "upload", "copy", "rename", "storage", "storage-entry"]
+                    let name = knownOperations.contains(operation) ? operation : "other"
+                    let status = (result.userInfo[CloudStorageAccessTokenPolicy.statusKey] as? Int)
+                        ?? (result.userInfo[RcloneProcessRunner.qaHTTPStatusKey] as? Int) ?? 0
+                    // Never log paths, configuration, provider response bodies or error descriptions.
+                    NSLog("OpenCommander QA cloud failure: provider=%@ operation=%@ stage=%@ code=%ld http=%ld",
+                          traceProvider, name, traceStage, result.code, status)
+                }
+#endif
                 DispatchQueue.main.async { completion(nil, result) }
             }
         }
     }
+    private func readBoundedOutput(from handle: FileHandle, limit: Int, process: Process, limitError: Error) throws -> Data {
+        var data = Data()
+        while let chunk = try handle.read(upToCount: 64 * 1024), !chunk.isEmpty {
+            guard chunk.count <= limit - data.count else {
+                if process.isRunning { process.terminate() }
+                process.waitUntilExit()
+                throw limitError
+            }
+            data.append(chunk)
+        }
+        return data
+    }
+
     var sshAskPassURL = Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent("OpenCommanderSSHAskPass")
     func remoteHostKeys(_ connection: Data, completion: @escaping (String?, NSError?) -> Void) {
         DispatchQueue.global(qos: .utility).async {
@@ -498,8 +1126,13 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                 process.arguments = ["-T", "5", "-p", String(profile.port), "-t", "ed25519,ecdsa,rsa", profile.host]
                 process.standardOutput = pipe; process.standardError = FileHandle.nullDevice
                 try process.run()
-                let data = pipe.fileHandleForReading.readDataToEndOfFile(); process.waitUntilExit()
-                guard process.terminationStatus == 0, data.count < 64 * 1024, let keys = String(data: data, encoding: .utf8) else { throw RemoteConnection.failure("remote_ssh_failed") }
+                let timeout = DispatchWorkItem { if process.isRunning { process.terminate() } }
+                DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 15, execute: timeout)
+                defer { timeout.cancel() }
+                let data = try self.readBoundedOutput(from: pipe.fileHandleForReading, limit: 64 * 1024 - 1,
+                                                      process: process, limitError: RemoteConnection.failure("remote_ssh_failed"))
+                process.waitUntilExit()
+                guard process.terminationStatus == 0, let keys = String(data: data, encoding: .utf8) else { throw RemoteConnection.failure("remote_ssh_failed") }
                 _ = try RemoteConnection.fingerprints(keys)
                 DispatchQueue.main.async { completion(keys, nil) }
             } catch { DispatchQueue.main.async { completion(nil, error as NSError) } }
@@ -518,6 +1151,7 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
             do {
                 let profile = try JSONDecoder().decode(RemoteConnection.self, from: connection)
                 try profile.validate()
+                try profile.validatePrivateKey()
                 guard password?.contains("\0") != true else { throw RemoteConnection.failure("remote_invalid") }
                 guard profile.contains(path), destination.map(profile.contains) != false,
                       ["list", "download", "upload", "mkdir", "rename", "delete", "rmdir"].contains(operation) else {
@@ -525,10 +1159,8 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                 }
                 let task = Process(), input = Pipe(), output = Pipe()
                 task.standardInput = input; task.standardOutput = output
-                task.standardError = FileHandle.nullDevice // never leak authentication or server responses
-#if REMOTE_TRANSPORT_TESTS
-                task.standardError = FileHandle.standardError
-#endif
+                let errorPipe = profile.scheme == "sftp" ? Pipe() : nil
+                task.standardError = errorPipe.map { $0 as Any } ?? FileHandle.nullDevice
                 var payload = ""
                 var passwordBroker: SSHPasswordBroker?
                 defer { passwordBroker?.stop() }
@@ -548,8 +1180,10 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                     }
                     if let keys = profile.trustedHostKeys {
                         _ = try RemoteConnection.fingerprints(keys)
-                        let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-                            .appendingPathComponent("OpenCommander/SSH", isDirectory: true)
+                        let base = try CommanderProfile.alternate?.directory ?? FileManager.default.url(
+                            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+                            .appendingPathComponent("OpenCommander")
+                        let directory = base.appendingPathComponent("SSH", isDirectory: true)
                         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
                         let knownHosts = directory.appendingPathComponent(profile.id + "-known_hosts")
                         try Data(keys.utf8).write(to: knownHosts, options: .atomic)
@@ -634,6 +1268,23 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                 self.remoteTasks[requestID] = task
                 do { try task.run() } catch { self.remoteTasks.removeValue(forKey: requestID); self.remoteLock.unlock(); throw error }
                 self.remoteLock.unlock()
+                let diagnostic = RemoteDiagnosticBuffer(), diagnosticFinished = DispatchSemaphore(value: 0)
+                if let errorPipe {
+                    try? errorPipe.fileHandleForWriting.close()
+                    DispatchQueue.global(qos: .utility).async {
+                        defer {
+                            try? errorPipe.fileHandleForReading.close()
+                            diagnosticFinished.signal()
+                        }
+                        var buffer = [UInt8](repeating: 0, count: 4096)
+                        while true {
+                            let count = Darwin.read(errorPipe.fileHandleForReading.fileDescriptor, &buffer, buffer.count)
+                            if count < 0 && errno == EINTR { continue }
+                            guard count > 0 else { break }
+                            diagnostic.append(Data(buffer.prefix(count)))
+                        }
+                    }
+                }
                 defer {
                     self.remoteLock.lock(); self.remoteTasks.removeValue(forKey: requestID)
                     self.cancelledRemote.remove(requestID); self.remoteLock.unlock()
@@ -646,9 +1297,12 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                     if data.count > 16 * 1024 * 1024 { task.terminate(); throw RemoteConnection.failure("remote_limit") }
                 }
                 task.waitUntilExit()
+                if errorPipe != nil { _ = diagnosticFinished.wait(timeout: .now() + 1) }
                 self.remoteLock.lock(); let cancelled = self.cancelledRemote.contains(requestID); self.remoteLock.unlock()
                 if cancelled { throw CancellationError() }
-                guard task.terminationStatus == 0 else { throw RemoteConnection.failure(profile.scheme == "sftp" ? "remote_ssh_failed" : "remote_ftp_failed") }
+                guard task.terminationStatus == 0 else {
+                    throw RemoteConnection.transportFailure(scheme: profile.scheme, status: task.terminationStatus, diagnostic: diagnostic.data)
+                }
                 if operation == "list" {
                     guard let text = String(data: data, encoding: .utf8) else { throw RemoteConnection.failure("remote_listing") }
                     data = try JSONEncoder().encode(profile.scheme == "sftp" ? RemoteDirectoryItem.sftp(text) : RemoteDirectoryItem.mlsd(text))
@@ -656,6 +1310,29 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                 DispatchQueue.main.async { completion(data, nil) }
             } catch { DispatchQueue.main.async { completion(nil, error as NSError) } }
         }
+    }
+
+    func promptForRename(initialName: String, title: String, cancelTitle: String,
+                         completion: @escaping (String?) -> Void) -> Bool {
+        dispatchPrecondition(condition: .onQueue(.main))
+        guard let parent = resolveMainWindow() else { return false }
+        guard parent.attachedSheet == nil else { return true }
+
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.addButton(withTitle: title)
+        alert.addButton(withTitle: cancelTitle).keyEquivalent = "\u{1b}"
+        // Use AppKit's field editor for keyboard input and paste in the Mac sheet.
+        let name = NSTextField(string: initialName)
+        name.frame.size.width = 320
+        name.setAccessibilityIdentifier("RenameNameField")
+        name.setAccessibilityLabel(title)
+        alert.accessoryView = name
+        alert.window.initialFirstResponder = name
+        alert.beginSheetModal(for: parent) { response in
+            completion(response == .alertFirstButtonReturn ? name.stringValue : nil)
+        }
+        return true
     }
 
     func chooseArchiveDestination(name: String, directory: URL, title: String, completion: @escaping (URL?) -> Void) {
@@ -688,17 +1365,24 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
     }
 
     private func diskUtility(_ arguments: [String]) throws -> Data {
+        try volumeCommand("/usr/sbin/diskutil", arguments)
+    }
+
+    private func volumeCommand(_ executable: String, _ arguments: [String]) throws -> Data {
         let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/usr/sbin/diskutil")
+        task.executableURL = URL(fileURLWithPath: executable)
         task.arguments = arguments
         let output = Pipe()
         task.standardOutput = output
         task.standardError = FileHandle.nullDevice
         try task.run()
-        DispatchQueue.global().asyncAfter(deadline: .now() + 15) {
-            if task.isRunning { task.terminate() }
-        }
-        let data = output.fileHandleForReading.readDataToEndOfFile()
+        let timeout = DispatchWorkItem { if task.isRunning { task.terminate() } }
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 15, execute: timeout)
+        defer { timeout.cancel() }
+        let limitError = NSError(domain: "OpenCommander.Volumes", code: Int(EFBIG),
+            userInfo: [NSLocalizedDescriptionKey: "macOS could not complete the volume operation."])
+        let data = try readBoundedOutput(from: output.fileHandleForReading, limit: 16 * 1024 * 1024,
+                                         process: task, limitError: limitError)
         task.waitUntilExit()
         guard task.terminationStatus == 0 else {
             throw NSError(domain: "OpenCommander.Volumes", code: Int(task.terminationStatus),
@@ -713,16 +1397,38 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
         var result: [[String: String]] = []
         func visit(_ node: [String: Any]) {
             if let identifier = node["DeviceIdentifier"] as? String,
-               let name = node["VolumeName"] as? String, !name.isEmpty,
                (node["MountPoint"] as? String ?? "").isEmpty {
-                result.append(["identifier": identifier, "name": name])
+                let name = (node["VolumeName"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                if let content = node["Content"] as? String, Self.isLinuxPartition(content) {
+                    var candidate = ["identifier": identifier, "name": name ?? "Linux", "linuxContent": content]
+                    if let uuid = node["DiskUUID"] as? String, UUID(uuidString: uuid) != nil {
+                        candidate["partitionUUID"] = uuid
+                    }
+                    result.append(candidate)
+                } else if let name {
+                    result.append(["identifier": identifier, "name": name])
+                }
             }
             for key in ["Partitions", "APFSVolumes"] {
                 (node[key] as? [[String: Any]] ?? []).forEach(visit)
             }
         }
         (plist?["AllDisksAndPartitions"] as? [[String: Any]] ?? []).forEach(visit)
-        return result
+        return result.compactMap { candidate in
+            var candidate = candidate
+            if let identifier = candidate["identifier"], let entryID = NTFSAccessPolicy.mediaEntryID(device: identifier) {
+                candidate["mediaEntryID"] = String(entryID)
+            }
+            // MBR/Linux type 0x83 has no GPT partition UUID. List it only
+            // when this specific attachment can be identified independently.
+            if candidate["linuxContent"] != nil, candidate["partitionUUID"] == nil,
+               candidate["mediaEntryID"] == nil { return nil }
+            return candidate
+        }
+    }
+
+    private static func isLinuxPartition(_ content: String?) -> Bool {
+        content == "Linux Filesystem" || content == "Linux"
     }
 
     func unmountedVolumes(completion: @escaping ([[String: String]], NSError?) -> Void) {
@@ -734,44 +1440,369 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
         }
     }
 
-    func mountVolume(_ identifier: String, completion: @escaping (NSError?) -> Void) {
+    private let volumeMountLock = NSLock()
+    private var volumeMounts: [String: (device: [String: String], completions: [(URL?, NSError?) -> Void])] = [:]
+
+    func mountVolume(_ device: [String: String], completion: @escaping (URL?, NSError?) -> Void) {
+        guard let identifier = device["identifier"] else {
+            completion(nil, CocoaError(.fileNoSuchFile) as NSError)
+            return
+        }
+        let mediaEntryID = device["mediaEntryID"]
+        let partitionUUID = device["partitionUUID"]
+        let linuxContent = device["linuxContent"]
+        let shouldStart = volumeMountLock.withLock {
+            if var pending = volumeMounts[identifier] {
+                if pending.device["mediaEntryID"] == mediaEntryID,
+                   pending.device["partitionUUID"] == partitionUUID,
+                   pending.device["linuxContent"] == linuxContent {
+                    pending.completions.append(completion)
+                    volumeMounts[identifier] = pending
+                } else {
+                    DispatchQueue.main.async { completion(nil, CocoaError(.fileNoSuchFile) as NSError) }
+                }
+                return false
+            }
+            volumeMounts[identifier] = (device, [completion])
+            return true
+        }
+        guard shouldStart else { return }
         DispatchQueue.global(qos: .utility).async {
             do {
                 // Re-discover before acting. No shell, no formatting, no forcing
                 // read-write mode, and never target an internal/system device.
-                guard identifier.range(of: "^disk[0-9]+(s[0-9]+)*$", options: .regularExpression) != nil,
-                      try self.discoverUnmountedVolumes().contains(where: { $0["identifier"] == identifier }) else {
+                guard identifier.range(of: "^disk[0-9]+(s[0-9]+)*$", options: .regularExpression) != nil else {
                     throw CocoaError(.fileNoSuchFile)
                 }
-                _ = try self.diskUtility(["mount", identifier])
+                let candidate = try self.discoverUnmountedVolumes().first { $0["identifier"] == identifier }
+                let before = try self.volumeInformation(identifier)
+                let expectedAttachment = mediaEntryID.flatMap { UInt64($0) }
+                func matchesAttachment(_ info: [String: Any]) -> Bool {
+                    info["DeviceIdentifier"] as? String == identifier &&
+                    info["Internal"] as? Bool == false &&
+                    (partitionUUID == nil || info["DiskUUID"] as? String == partitionUUID) &&
+                    (linuxContent == nil || (info["Content"] as? String == linuxContent &&
+                        (partitionUUID != nil || expectedAttachment != nil))) &&
+                    (mediaEntryID == nil || (expectedAttachment != nil && NTFSAccessPolicy.mediaEntryID(device: identifier) == expectedAttachment))
+                }
+                guard matchesAttachment(before) else {
+                    throw CocoaError(.fileNoSuchFile)
+                }
+                // Finder or Disk Arbitration may have mounted this same
+                // attachment after the locations bar listed it.
+                if expectedAttachment != nil || partitionUUID != nil, let url = self.mountedVolumeURL(before) {
+                    self.finishVolumeMount(identifier, url: url, error: nil)
+                    return
+                }
+                guard let candidate, mediaEntryID == nil || candidate["mediaEntryID"] == mediaEntryID,
+                      candidate["partitionUUID"] == partitionUUID, candidate["linuxContent"] == linuxContent,
+                      (before["MountPoint"] as? String ?? "").isEmpty else {
+                    throw CocoaError(.fileNoSuchFile)
+                }
+                guard mediaEntryID == nil || NTFSAccessPolicy.mediaEntryID(device: identifier) == expectedAttachment else {
+                    throw CocoaError(.fileNoSuchFile)
+                }
+                guard before["Locked"] as? Bool != true else {
+                    throw NSError(domain: "OpenCommander.VolumeMount", code: 1)
+                }
+                let mountError: NSError?
+                do {
+                    _ = try self.diskUtility(["mount", identifier])
+                    mountError = nil
+                } catch {
+                    let needsLinuxDriver = Self.isLinuxPartition(before["Content"] as? String)
+                        && (before["FilesystemType"] as? String ?? "").isEmpty
+                    mountError = NSError(domain: "OpenCommander.VolumeMount", code: needsLinuxDriver ? 4 : 2)
+                    if needsLinuxDriver, linuxContent != nil,
+                       let current = try? self.volumeInformation(identifier), matchesAttachment(current),
+                       (current["MountPoint"] as? String ?? "").isEmpty,
+                       current["Locked"] as? Bool != true {
+                        let url = try self.mountExt4(identifier) {
+                            guard matchesAttachment(try self.volumeInformation(identifier)) else {
+                                throw CocoaError(.fileNoSuchFile)
+                            }
+                        }
+                        // Disk Arbitration can lag the kernel mount table
+                        // after an explicit FSKit mount.
+                        self.finishVolumeMount(identifier, url: url, error: nil)
+                        return
+                    }
+                }
+                guard mountError == nil || expectedAttachment != nil || partitionUUID != nil,
+                      let info = try? self.volumeInformation(identifier),
+                      matchesAttachment(info),
+                      linuxContent != nil || info["VolumeUUID"] as? String == before["VolumeUUID"] as? String,
+                      let url = self.mountedVolumeURL(info) else {
+                    throw mountError ?? NSError(domain: "OpenCommander.VolumeMount", code: 3)
+                }
+                self.finishVolumeMount(identifier, url: url, error: nil)
+            } catch {
+                self.finishVolumeMount(identifier, url: nil, error: error as NSError)
+            }
+        }
+    }
+
+    private func mountExt4(_ identifier: String, verifyAttachment: () throws -> Void) throws -> URL {
+        let parent = URL(fileURLWithPath: "/private/tmp/OpenCommander-Ext4-" + UUID().uuidString, isDirectory: true)
+        let target = parent.appendingPathComponent("ext4", isDirectory: true)
+        guard mkdir(parent.path, 0o700) == 0 else { throw CocoaError(.fileWriteNoPermission) }
+        var mounted = false
+        defer {
+            if !mounted {
+                _ = rmdir(target.path)
+                _ = rmdir(parent.path)
+            }
+        }
+        guard mkdir(target.path, 0o700) == 0 else { throw CocoaError(.fileWriteNoPermission) }
+        try verifyAttachment()
+        do {
+            _ = try volumeCommand("/sbin/mount", ["-F", "-t", "ext4", identifier, target.path])
+        } catch {
+            throw NSError(domain: "OpenCommander.VolumeMount", code: 4)
+        }
+        let deadline = ProcessInfo.processInfo.systemUptime + 2
+        repeat {
+            if ext4MountDevice(at: target) == "/dev/" + identifier {
+                mounted = true
+                try verifyAttachment()
+                return target
+            }
+            Thread.sleep(forTimeInterval: 0.05)
+        } while ProcessInfo.processInfo.systemUptime < deadline
+        throw NSError(domain: "OpenCommander.VolumeMount", code: 3)
+    }
+
+    private func mountedVolumeURL(_ info: [String: Any]) -> URL? {
+        guard let path = info["MountPoint"] as? String, path.hasPrefix("/") else { return nil }
+        let url = URL(fileURLWithPath: path, isDirectory: true)
+        guard url.standardizedFileURL.path == path else { return nil }
+        if path.hasPrefix("/Volumes/") { return url }
+        if let identifier = info["DeviceIdentifier"] as? String, ext4MountDevice(at: url) == "/dev/" + identifier { return url }
+        return nil
+    }
+
+    private func finishVolumeMount(_ identifier: String, url: URL?, error: NSError?) {
+        let callbacks = volumeMountLock.withLock {
+            volumeMounts.removeValue(forKey: identifier)?.completions ?? []
+        }
+        DispatchQueue.main.async {
+            for completion in callbacks { completion(url, error) }
+        }
+    }
+
+    private func volumeInformation(_ identifier: String) throws -> [String: Any] {
+        let data = try diskUtility(["info", "-plist", identifier])
+        guard let info = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return info
+    }
+
+    func isEjectableVolume(_ url: URL) -> Bool {
+        ejectableMountURL(url) != nil
+    }
+
+    private func ejectableMountURL(_ url: URL) -> URL? {
+        guard url.isFileURL else { return nil }
+        if let networkMount = networkMountRoot(at: url) { return networkMount }
+        if ext4MountDevice(at: url) == nil {
+            guard url.standardizedFileURL.path.hasPrefix("/Volumes/"),
+                  let values = try? url.resourceValues(forKeys: [.volumeURLKey, .volumeIsInternalKey]),
+                  (values.allValues[.volumeURLKey] as? URL)?.standardizedFileURL == url.standardizedFileURL,
+                  values.volumeIsInternal != true else { return nil }
+        }
+        // Disk images may omit Foundation's internal-volume flag. Confirm with
+        // Disk Arbitration metadata instead of treating an unknown flag as safe.
+        guard let info = try? volumeInformation(url.path),
+              (info["Internal"] as? Bool) == false,
+              let mountPoint = info["MountPoint"] as? String,
+              URL(fileURLWithPath: mountPoint).standardizedFileURL == url.standardizedFileURL
+        else { return nil }
+        return url
+    }
+
+    private func ext4MountDevice(at url: URL) -> String? {
+        mountedFileSystems().first { $0.type == "ext4" && $0.root.path == url.standardizedFileURL.path &&
+            $0.device.range(of: "^/dev/disk[0-9]+s[0-9]+$", options: .regularExpression) != nil }?.device
+    }
+
+    private func mountedFileSystems() -> [(device: String, type: String, root: URL)] {
+        var mounts: UnsafeMutablePointer<statfs>?
+        let count = getmntinfo_r_np(&mounts, MNT_NOWAIT)
+        guard let mounts else { return [] }
+        defer { free(mounts) }
+        guard count > 0 else { return [] }
+
+        func string<T>(_ field: T) -> String {
+            withUnsafeBytes(of: field) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        }
+        return UnsafeBufferPointer(start: mounts, count: Int(count)).compactMap { mount in
+            let path = string(mount.f_mntonname)
+            guard path.hasPrefix("/"), path != "/" else { return nil }
+            return (string(mount.f_mntfromname), string(mount.f_fstypename),
+                    URL(fileURLWithPath: path, isDirectory: true).standardizedFileURL)
+        }
+    }
+
+    private func networkMountRoot(at url: URL) -> URL? {
+        // SMB and NFS mounts have no diskutil device. Read the cached mount
+        // table so discovering the action does not wait for a network server.
+        let requestedPath = url.standardizedFileURL.path
+        return mountedFileSystems().first {
+            ($0.type == "smbfs" || $0.type == "nfs") && $0.root.path == requestedPath
+        }?.root
+    }
+
+    private func volumesAffectedByEject(_ mount: URL) throws -> [URL] {
+        if let network = networkMountRoot(at: mount) { return [network] }
+        let info = try volumeInformation(mount.path)
+        let data = try diskUtility(["list", "-plist"])
+        let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+        guard info["Internal"] as? Bool == false,
+              let mountPoint = info["MountPoint"] as? String,
+              URL(fileURLWithPath: mountPoint).standardizedFileURL.path == mount.standardizedFileURL.path,
+              let selected = info["DeviceIdentifier"] as? String,
+              let disks = plist?["AllDisksAndPartitions"] as? [[String: Any]] else {
+            throw CocoaError(.fileReadUnknown)
+        }
+        return try Self.affectedDiskVolumes(selected: selected, mount: mount, disks: disks,
+                                            mounted: mountedFileSystems())
+    }
+
+    static func affectedDiskVolumes(selected: String, mount: URL, disks: [[String: Any]],
+                                    mounted: [(device: String, type: String, root: URL)]) throws -> [URL] {
+        var devices: [String: Set<String>] = [:]
+        var paths: [String: URL] = [:]
+        func visit(_ node: [String: Any], root: String) {
+            guard let id = node["DeviceIdentifier"] as? String else { return }
+            devices[root, default: []].insert(id)
+            if let path = node["MountPoint"] as? String, path.hasPrefix("/") {
+                paths[id] = URL(fileURLWithPath: path, isDirectory: true).standardizedFileURL
+            }
+            for key in ["Partitions", "APFSVolumes", "APFSPhysicalStores", "MountedSnapshots"] {
+                for child in node[key] as? [[String: Any]] ?? [] { visit(child, root: root) }
+            }
+        }
+        for disk in disks {
+            if let id = disk["DeviceIdentifier"] as? String { visit(disk, root: id) }
+        }
+        guard devices.values.contains(where: { $0.contains(selected) }) else { throw CocoaError(.fileReadUnknown) }
+        var related: Set<String> = [selected]
+        // A synthesized APFS disk shares its physical-store identifiers with
+        // the physical disk. Follow both sets to include other partitions and
+        // containers on the same device.
+        var remaining = Array(devices.values)
+        while let index = remaining.firstIndex(where: { !$0.isDisjoint(with: related) }) {
+            related.formUnion(remaining.remove(at: index))
+        }
+        var result: Set<URL> = [mount.standardizedFileURL]
+        result.formUnion(related.compactMap { paths[$0] })
+        for entry in mounted where entry.device.hasPrefix("/dev/") &&
+            related.contains(String(entry.device.dropFirst("/dev/".count))) {
+            result.insert(entry.root)
+        }
+        return result.sorted { $0.path < $1.path }
+    }
+
+    func ejectVolume(_ url: URL, refusal: @escaping ([URL]) -> String?, completion: @escaping (NSError?) -> Void) {
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                guard let mount = self.ejectableMountURL(url) else { throw CocoaError(.fileWriteNoPermission) }
+                let ext4 = self.ext4MountDevice(at: mount)
+                let partition = ext4.map { URL(fileURLWithPath: $0).lastPathComponent }
+                let attachment = partition.flatMap { NTFSAccessPolicy.mediaEntryID(device: $0) }
+                let volumes = try self.volumesAffectedByEject(mount)
+                if let reason = DispatchQueue.main.sync(execute: { refusal(volumes) }) {
+                    throw NSError(domain: "OpenCommander.Volumes", code: Int(EBUSY),
+                                  userInfo: [NSLocalizedDescriptionKey: reason])
+                }
+                if let ext4, let partition {
+                    guard let attachment, self.ext4MountDevice(at: mount) == ext4,
+                          NTFSAccessPolicy.mediaEntryID(device: partition) == attachment else {
+                        throw CocoaError(.fileNoSuchFile)
+                    }
+                    // Disk Arbitration cannot unmount this FSKit module itself.
+                    // The non-forced unmount lets macOS refuse an in-use volume.
+                    _ = try self.volumeCommand("/sbin/umount", [mount.path])
+                    self.removeEmptyExt4Mountpoint(mount)
+                    guard NTFSAccessPolicy.mediaEntryID(device: partition) == attachment else {
+                        throw CocoaError(.fileNoSuchFile)
+                    }
+                    _ = try self.diskUtility(["eject", partition])
+                } else {
+                    try NSWorkspace.shared.unmountAndEjectDevice(at: mount)
+                }
                 DispatchQueue.main.async { completion(nil) }
             } catch { DispatchQueue.main.async { completion(error as NSError) } }
         }
     }
 
-    func isEjectableVolume(_ url: URL) -> Bool {
-        guard let values = try? url.resourceValues(forKeys: [.volumeURLKey, .volumeIsInternalKey]),
-              url.standardizedFileURL.path.hasPrefix("/Volumes/"),
-              (values.allValues[.volumeURLKey] as? URL)?.standardizedFileURL == url.standardizedFileURL,
-              values.volumeIsInternal != true else { return false }
-        // Disk images may omit Foundation's internal-volume flag. Confirm with
-        // Disk Arbitration metadata instead of treating an unknown flag as safe.
-        guard let data = try? diskUtility(["info", "-plist", url.path]),
-              let info = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any],
-              (info["Internal"] as? Bool) == false,
-              let mountPoint = info["MountPoint"] as? String,
-              URL(fileURLWithPath: mountPoint).standardizedFileURL == url.standardizedFileURL
-        else { return false }
-        return true
+    private func removeEmptyExt4Mountpoint(_ mount: URL) {
+        let parent = mount.deletingLastPathComponent()
+        let prefix = "OpenCommander-Ext4-"
+        guard mount.lastPathComponent == "ext4", parent.deletingLastPathComponent().path == "/private/tmp",
+              parent.lastPathComponent.hasPrefix(prefix),
+              UUID(uuidString: String(parent.lastPathComponent.dropFirst(prefix.count))) != nil else { return }
+        var info = stat()
+        guard lstat(parent.path, &info) == 0, info.st_uid == geteuid(),
+              info.st_mode & S_IFMT == S_IFDIR, info.st_mode & 0o077 == 0 else { return }
+        _ = rmdir(mount.path)
+        _ = rmdir(parent.path)
     }
 
-    func ejectVolume(_ url: URL, completion: @escaping (NSError?) -> Void) {
-        DispatchQueue.global(qos: .utility).async {
-            do {
-                guard self.isEjectableVolume(url) else { throw CocoaError(.fileWriteNoPermission) }
-                try NSWorkspace.shared.unmountAndEjectDevice(at: url)
-                DispatchQueue.main.async { completion(nil) }
-            } catch { DispatchQueue.main.async { completion(error as NSError) } }
+    private var usbNotificationPort: IONotificationPortRef?
+    private var usbNotificationIterators: [io_iterator_t] = []
+
+    func observeUSBDevices() {
+        guard usbNotificationPort == nil,
+              let port = IONotificationPortCreate(kIOMainPortDefault) else { return }
+        let change: IOServiceMatchingCallback = { _, iterator in
+            while case let device = IOIteratorNext(iterator), device != 0 { IOObjectRelease(device) }
+            NotificationCenter.default.post(name: .commanderUSBDevicesChanged, object: nil)
+        }
+        for event in [kIOFirstMatchNotification, kIOTerminatedNotification] {
+            var iterator: io_iterator_t = 0
+            guard IOServiceAddMatchingNotification(port, event, IOServiceMatching("IOUSBHostDevice"),
+                                                    change, nil, &iterator) == KERN_SUCCESS else { continue }
+            // Draining the first batch arms the notification for later changes.
+            while case let device = IOIteratorNext(iterator), device != 0 { IOObjectRelease(device) }
+            usbNotificationIterators.append(iterator)
+        }
+        guard !usbNotificationIterators.isEmpty else { IONotificationPortDestroy(port); return }
+        usbNotificationPort = port
+        IONotificationPortSetDispatchQueue(port, .main)
+    }
+
+    func connectedIPhones() -> [String] {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOUSBHostDevice"), &iterator) == KERN_SUCCESS else {
+            return []
+        }
+        defer { IOObjectRelease(iterator) }
+        var phones: [UInt64] = []
+        while case let device = IOIteratorNext(iterator), device != 0 {
+            defer { IOObjectRelease(device) }
+            let vendor = IORegistryEntryCreateCFProperty(device, "idVendor" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? NSNumber
+            guard vendor?.intValue == 0x05ac,
+                  let name = IORegistryEntryCreateCFProperty(device, "USB Product Name" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? String,
+                  name == "iPhone" || name.hasPrefix("iPhone ") else { continue }
+            // A registry entry identifies the connection without reading a serial number.
+            var id: UInt64 = 0
+            if IORegistryEntryGetRegistryEntryID(device, &id) == KERN_SUCCESS {
+                phones.append(id)
+            }
+        }
+        return phones.sorted().map { String($0) }
+    }
+
+    func openIPhoneMediaImporter(completion: @escaping (Bool) -> Void) {
+        let workspace = NSWorkspace.shared
+        guard let app = workspace.urlForApplication(withBundleIdentifier: "com.apple.Image_Capture") else {
+            completion(false)
+            return
+        }
+        workspace.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration()) { application, error in
+            DispatchQueue.main.async { completion(application != nil && error == nil) }
         }
     }
 
@@ -786,9 +1817,72 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
         }
     }
 
+    func registerFinderFolderService(_ handler: @escaping (URL) -> Bool) {
+        finderFolderService = handler
+        NSApp.servicesProvider = self
+        NSUpdateDynamicServices()
+    }
+
+    @objc(openCommanderFolder:userData:error:)
+    func openCommanderFolder(_ pasteboard: NSPasteboard, userData: String?,
+                             error: AutoreleasingUnsafeMutablePointer<NSString?>?) {
+        guard let urls = pasteboard.readObjects(forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]) as? [URL], urls.count == 1 else {
+            error?.pointee = Bundle.main.localizedString(
+                forKey: "Select one folder in Finder.", value: nil, table: "ServicesMenu") as NSString
+            return
+        }
+        guard finderFolderService?(urls[0]) == true else {
+            error?.pointee = Bundle.main.localizedString(
+                forKey: "OpenCommander could not open the selected folder.", value: nil, table: "ServicesMenu") as NSString
+            return
+        }
+        if #available(macOS 14.0, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        configuredMainWindow?.makeKeyAndOrderFront(nil)
+    }
+
     func setFolderApplication(_ application: URL, completion: @escaping (NSError?) -> Void) {
-        NSWorkspace.shared.setDefaultApplication(at: application, toOpen: .folder) { error in
-            DispatchQueue.main.async { completion(error as NSError?) }
+        let files = FileManager.default
+        let folder = files.temporaryDirectory.appendingPathComponent("OpenCommander-FolderRoute-" + UUID().uuidString,
+                                                                     isDirectory: true)
+        let unverified = NSError(domain: "OpenCommander.FolderAssociation", code: 1)
+        do {
+            try files.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        } catch {
+            completion(unverified)
+            return
+        }
+        let workspace = NSWorkspace.shared
+        let requestedPath = application.resolvingSymlinksInPath().path
+        if workspace.urlForApplication(toOpen: folder)?.resolvingSymlinksInPath().path == requestedPath {
+            // The request is already satisfied. In particular, Launch
+            // Services can reject a request to reassign Finder to itself.
+            try? files.removeItem(at: folder)
+            completion(nil)
+            return
+        }
+        workspace.setDefaultApplication(at: application, toOpen: .folder) { error in
+            DispatchQueue.main.async {
+                defer { try? files.removeItem(at: folder) }
+                if let error {
+                    let failure = error as NSError
+                    let cause = failure.userInfo[NSUnderlyingErrorKey] as? NSError ?? failure
+                    if cause.domain == NSOSStatusErrorDomain,
+                       cause.code == Int(paramErr) || cause.code == Int(kLSUnknownTypeErr) {
+                        completion(unverified)
+                    } else {
+                        completion(failure)
+                    }
+                    return
+                }
+                let resolved = workspace.urlForApplication(toOpen: folder)
+                let verified = resolved?.resolvingSymlinksInPath().path == requestedPath
+                completion(verified ? nil : unverified)
+            }
         }
     }
 
@@ -803,6 +1897,51 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol {
                                     configuration: configuration, completionHandler: finished)
         } else {
             NSWorkspace.shared.open(url, configuration: configuration, completionHandler: finished)
+        }
+    }
+
+    func alternateWebApplications(for url: URL) -> [URL] {
+        guard let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme) else { return [] }
+        let workspace = NSWorkspace.shared
+        let defaultApplication = workspace.urlForApplication(toOpen: url)?.standardizedFileURL
+        return workspace.urlsForApplications(toOpen: url).filter {
+            $0.isFileURL && $0.pathExtension.lowercased() == "app" && $0.standardizedFileURL != defaultApplication
+        }
+    }
+
+    func mountSMBShare(_ url: URL, completion: @escaping (Int32, URL?) -> Void) {
+        // Use the system's authentication UI and default mount location. The
+        // completion reports the mount outcome rather than just URL dispatch.
+        let options = NSMutableDictionary(dictionary: ["UIOption": "AllowUI"])
+        let mountOptions = NSMutableDictionary()
+        var request: AsyncRequestID?
+        var finished = false
+        let status = NetFSMountURLAsync(url as CFURL, nil, nil, nil,
+                                        options as CFMutableDictionary, mountOptions as CFMutableDictionary,
+                                        &request, DispatchQueue.main) { status, _, mountpoints in
+            guard !finished else { return }
+            finished = true
+            let paths = mountpoints as? [String] ?? []
+            if (status == 0 || status == EEXIST), let path = paths.first, path.hasPrefix("/") {
+                completion(0, URL(fileURLWithPath: path, isDirectory: true))
+            } else {
+                completion(status == 0 ? ENOENT : status, nil)
+            }
+        }
+        if status != 0 {
+            finished = true
+            completion(status, nil)
+            return
+        }
+        // NetFS may wait on an unreachable host or its authentication agent.
+        // Let the user retry and ignore any stale callback from this request.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 90) {
+            guard !finished else { return }
+            finished = true
+            completion(ETIMEDOUT, nil)
+            if let request {
+                DispatchQueue.global(qos: .utility).async { NetFSMountURLCancel(request) }
+            }
         }
     }
 

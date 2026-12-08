@@ -7,6 +7,44 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F02611240000000000000020 /* CommanderPlatformAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000120 /* CommanderPlatformAdapter.swift */; };
+		F02611240000000000000021 /* PaneTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000121 /* PaneTabs.swift */; };
+		F02611240000000000000022 /* ViewController+LocationsBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000122 /* ViewController+LocationsBar.swift */; };
+		F02611240000000000000023 /* ViewController+PreviewsAndActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000123 /* ViewController+PreviewsAndActions.swift */; };
+		F02611240000000000000024 /* ViewController+FileDropAndOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000124 /* ViewController+FileDropAndOperations.swift */; };
+		F02611240000000000000025 /* ViewController+Archives.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000125 /* ViewController+Archives.swift */; };
+		F02611240000000000000026 /* ViewController+DialogsAndHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000126 /* ViewController+DialogsAndHistory.swift */; };
+		F02611240000000000000027 /* ViewController+StorageSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000127 /* ViewController+StorageSources.swift */; };
+		F02611240000000000000028 /* ViewController+TransfersAndCloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000128 /* ViewController+TransfersAndCloud.swift */; };
+		F02611240000000000000029 /* ViewController+DesktopCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000129 /* ViewController+DesktopCommands.swift */; };
+		F0261124000000000000002A /* ViewController+MediaPickers.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0261124000000000000012A /* ViewController+MediaPickers.swift */; };
+		F02611240000000000000001 /* CommanderHistoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000101 /* CommanderHistoryViews.swift */; };
+		F02611240000000000000002 /* CommanderInformationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000102 /* CommanderInformationController.swift */; };
+		F02611240000000000000003 /* DocumentPreviewControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000103 /* DocumentPreviewControllers.swift */; };
+		F02611240000000000000004 /* ImageViewerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000104 /* ImageViewerViewController.swift */; };
+		F02611240000000000000005 /* SettingsLanguagePickerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000105 /* SettingsLanguagePickerController.swift */; };
+		F02611240000000000000006 /* DesktopLocationSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000106 /* DesktopLocationSettingsViewController.swift */; };
+		F02611240000000000000007 /* CompactActionToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000107 /* CompactActionToolbar.swift */; };
+		F02611240000000000000008 /* OneDriveDebugFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000108 /* OneDriveDebugFixtures.swift */; };
+		F02611240000000000000009 /* OnlineDownloadRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02611240000000000000109 /* OnlineDownloadRecovery.swift */; };
+		F0261124000000000000000A /* OnlineUploadRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0261124000000000000010A /* OnlineUploadRecovery.swift */; };
+		F0261124000000000000000B /* OnlineReplacementRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0261124000000000000010B /* OnlineReplacementRecovery.swift */; };
+		F0261124000000000000000C /* OnlineCrossCloudMoveRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0261124000000000000010C /* OnlineCrossCloudMoveRecovery.swift */; };
+		F0261124000000000000000D /* OnlineMoveRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0261124000000000000010D /* OnlineMoveRecovery.swift */; };
+		F0261124000000000000000E /* PersistentOnlineUndo.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0261124000000000000010E /* PersistentOnlineUndo.swift */; };
+        5A4E20261118000000000050 = {isa = PBXBuildFile; fileRef = 5A4E20261118000000000051; };
+        5A4E20261118000000000001 = {isa = PBXBuildFile; fileRef = 5A4E2026111800000000000A; };
+        5A4E20261118000000000002 = {isa = PBXBuildFile; fileRef = 5A4E2026111800000000000A; };
+        5A4E20261118000000000003 = {isa = PBXBuildFile; fileRef = 5A4E2026111800000000000B; };
+        5A4E20261118000000000004 = {isa = PBXBuildFile; fileRef = 5A4E20261118000000000014; };
+        5A4E20261118000000000005 = {isa = PBXBuildFile; fileRef = 5A4E20261118000000000015; };
+        5A4E20261118000000000006 = {isa = PBXBuildFile; fileRef = 5A4E2026111800000000000C; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+        D03020261030000000000001 = {isa = PBXBuildFile; fileRef = D03020261030000000000011; };
+        D02820261028000000000005 = {isa = PBXBuildFile; fileRef = D02820261028000000000015; };
+        D02820261028000000000004 = {isa = PBXBuildFile; fileRef = D02820261028000000000014; };
+        D02820261028000000000003 = {isa = PBXBuildFile; fileRef = D02820261028000000000013; };
+        D02820261028000000000002 = {isa = PBXBuildFile; fileRef = D02820261028000000000012; };
+        D02820261028000000000001 = {isa = PBXBuildFile; fileRef = D02820261028000000000011; };
         D01920261018000000000001 = {isa = PBXBuildFile; fileRef = D01920261018000000000011; platformFilter = maccatalyst; };
         D01920261018000000000002 = {isa = PBXBuildFile; fileRef = D01920261018000000000013; };
         D01720261014000000000001 = {isa = PBXBuildFile; fileRef = D01720261014000000000011; };
@@ -26,6 +64,8 @@
         D01220261012000000000005 = {isa = PBXBuildFile; fileRef = D01220261012000000000015; };
         D01220261012000000000006 = {isa = PBXBuildFile; fileRef = D01220261012000000000016; };
         D01220261012000000000007 = {isa = PBXBuildFile; fileRef = D01220261012000000000017; };
+        C00520261107000000000002 = {isa = PBXBuildFile; fileRef = C00520261107000000000001; };
+        C00520261107000000000003 = {isa = PBXBuildFile; fileRef = C00520261107000000000001; };
         D01220261012000000000008 = {isa = PBXBuildFile; fileRef = D01220261012000000000018; };
         D01220261012000000000009 = {isa = PBXBuildFile; fileRef = D01220261012000000000018; };
         D0122026101200000000000A = {isa = PBXBuildFile; fileRef = D01220261012000000000019; };
@@ -60,6 +100,7 @@
 		56DDDB0283BDE7F5CFDAB9C5 /* Localization-pl.json in Resources */ = {isa = PBXBuildFile; fileRef = C4F075BA945697CBCE974B1C /* Localization-pl.json */; };
 		5C922AF2C3FCB1F42B83D957 /* OpenCommanderNTFSFileSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC2FB1317E73BB36FF72AF3C /* OpenCommanderNTFSFileSystem.swift */; };
 		66FD241B56D3FB5B06D8A04B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4CADCE370033D94E97C19D6C /* Assets.xcassets */; };
+		B35620261208000000000001 /* ServicesMenu.strings in Resources */ = {isa = PBXBuildFile; fileRef = B35620261208000000000004 /* ServicesMenu.strings */; };
 		6C559C09C5FBB991C10E8589 /* Localization-tr.json in Resources */ = {isa = PBXBuildFile; fileRef = 078C1E7DEFF0D9A91F06BAEC /* Localization-tr.json */; };
 		6DC745F68BCEB7A65EA35B90 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = C0291728F2FBA6D34CE4542C /* ZIPFoundation */; };
 		71D10DF294C56A43F58AA1DC /* Localization-ar.json in Resources */ = {isa = PBXBuildFile; fileRef = 177BF22CC72C73144BF8A901 /* Localization-ar.json */; };
@@ -82,6 +123,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+        5A4E2026111800000000001E = {isa = PBXContainerItemProxy; containerPortal = B40AE4368478278C4D234276; proxyType = 1; remoteGlobalIDString = 5A4E20261118000000000021; remoteInfo = OpenCommanderShare; };
         A66000000000000000000020 = {isa = PBXContainerItemProxy; containerPortal = B40AE4368478278C4D234276; proxyType = 1; remoteGlobalIDString = A66000000000000000000030; remoteInfo = OpenCommanderMacBridge; };
 		48576129C6CA407C05C96F75 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -100,6 +142,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+        5A4E2026111800000000001F = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (5A4E20261118000000000006); name = "Embed Share Extension"; runOnlyForDeploymentPostprocessing = 0; };
         A66000000000000000000021 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (A66000000000000000000004); name = "Embed Desktop Bridge"; runOnlyForDeploymentPostprocessing = 0; };
 		500F0F4397A51D91361E950E /* Embed ExtensionKit Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
@@ -115,6 +158,47 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		F02611240000000000000120 /* CommanderPlatformAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommanderPlatformAdapter.swift; path = CommanderPlatformAdapter.swift; sourceTree = "<group>"; };
+		F02611240000000000000121 /* PaneTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PaneTabs.swift; path = PaneTabs.swift; sourceTree = "<group>"; };
+		F02611240000000000000122 /* ViewController+LocationsBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ViewController+LocationsBar.swift"; path = "ViewController+LocationsBar.swift"; sourceTree = "<group>"; };
+		F02611240000000000000123 /* ViewController+PreviewsAndActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ViewController+PreviewsAndActions.swift"; path = "ViewController+PreviewsAndActions.swift"; sourceTree = "<group>"; };
+		F02611240000000000000124 /* ViewController+FileDropAndOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ViewController+FileDropAndOperations.swift"; path = "ViewController+FileDropAndOperations.swift"; sourceTree = "<group>"; };
+		F02611240000000000000125 /* ViewController+Archives.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ViewController+Archives.swift"; path = "ViewController+Archives.swift"; sourceTree = "<group>"; };
+		F02611240000000000000126 /* ViewController+DialogsAndHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ViewController+DialogsAndHistory.swift"; path = "ViewController+DialogsAndHistory.swift"; sourceTree = "<group>"; };
+		F02611240000000000000127 /* ViewController+StorageSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ViewController+StorageSources.swift"; path = "ViewController+StorageSources.swift"; sourceTree = "<group>"; };
+		F02611240000000000000128 /* ViewController+TransfersAndCloud.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ViewController+TransfersAndCloud.swift"; path = "ViewController+TransfersAndCloud.swift"; sourceTree = "<group>"; };
+		F02611240000000000000129 /* ViewController+DesktopCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ViewController+DesktopCommands.swift"; path = "ViewController+DesktopCommands.swift"; sourceTree = "<group>"; };
+		F0261124000000000000012A /* ViewController+MediaPickers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ViewController+MediaPickers.swift"; path = "ViewController+MediaPickers.swift"; sourceTree = "<group>"; };
+		F02611240000000000000101 /* CommanderHistoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommanderHistoryViews.swift; path = CommanderHistoryViews.swift; sourceTree = "<group>"; };
+		F02611240000000000000102 /* CommanderInformationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommanderInformationController.swift; path = CommanderInformationController.swift; sourceTree = "<group>"; };
+		F02611240000000000000103 /* DocumentPreviewControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DocumentPreviewControllers.swift; path = DocumentPreviewControllers.swift; sourceTree = "<group>"; };
+		F02611240000000000000104 /* ImageViewerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImageViewerViewController.swift; path = ImageViewerViewController.swift; sourceTree = "<group>"; };
+		F02611240000000000000105 /* SettingsLanguagePickerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsLanguagePickerController.swift; path = SettingsLanguagePickerController.swift; sourceTree = "<group>"; };
+		F02611240000000000000106 /* DesktopLocationSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopLocationSettingsViewController.swift; path = DesktopLocationSettingsViewController.swift; sourceTree = "<group>"; };
+		F02611240000000000000107 /* CompactActionToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CompactActionToolbar.swift; path = CompactActionToolbar.swift; sourceTree = "<group>"; };
+		F02611240000000000000108 /* OneDriveDebugFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OneDriveDebugFixtures.swift; path = DebugFixtures/OneDriveDebugFixtures.swift; sourceTree = "<group>"; };
+		F02611240000000000000109 /* OnlineDownloadRecovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OnlineDownloadRecovery.swift; path = OnlineUndo/OnlineDownloadRecovery.swift; sourceTree = "<group>"; };
+		F0261124000000000000010A /* OnlineUploadRecovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OnlineUploadRecovery.swift; path = OnlineUndo/OnlineUploadRecovery.swift; sourceTree = "<group>"; };
+		F0261124000000000000010B /* OnlineReplacementRecovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OnlineReplacementRecovery.swift; path = OnlineUndo/OnlineReplacementRecovery.swift; sourceTree = "<group>"; };
+		F0261124000000000000010C /* OnlineCrossCloudMoveRecovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OnlineCrossCloudMoveRecovery.swift; path = OnlineUndo/OnlineCrossCloudMoveRecovery.swift; sourceTree = "<group>"; };
+		F0261124000000000000010D /* OnlineMoveRecovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OnlineMoveRecovery.swift; path = OnlineUndo/OnlineMoveRecovery.swift; sourceTree = "<group>"; };
+		F0261124000000000000010E /* PersistentOnlineUndo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PersistentOnlineUndo.swift; path = OnlineUndo/PersistentOnlineUndo.swift; sourceTree = "<group>"; };
+        5A4E20261118000000000051 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDownloadTests.swift; sourceTree = "<group>"; };
+        5A4E2026111800000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDownloads.swift; sourceTree = "<group>"; };
+        5A4E2026111800000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareDownloadController.swift; sourceTree = "<group>"; };
+        5A4E2026111800000000000C = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OpenCommanderShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+        5A4E2026111800000000000D = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenCommanderShareGroup.entitlements; sourceTree = "<group>"; };
+        5A4E2026111800000000000E = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+        5A4E2026111800000000000F = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+        5A4E20261118000000000010 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+        5A4E20261118000000000011 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+        5A4E20261118000000000012 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+        D03020261030000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferCard.swift; sourceTree = "<group>"; };
+        D02820261028000000000015 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudDownloadPublication.swift; sourceTree = "<group>"; };
+        D02820261028000000000014 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudTransferCheckpoints.swift; sourceTree = "<group>"; };
+        D02820261028000000000013 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudTransferQueue.swift; sourceTree = "<group>"; };
+        D02820261028000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderHistoryStore.swift; sourceTree = "<group>"; };
+        D02820261028000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderPrivateStore.swift; sourceTree = "<group>"; };
         D01920261018000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ZstandardDecoder.c; sourceTree = "<group>"; };
         D01920261018000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZstandardDecoder.h; sourceTree = "<group>"; };
         D01920261018000000000013 = {isa = PBXFileReference; lastKnownFileType = text; path = Vendor/Zstandard/Zstandard-LICENSE.txt; sourceTree = SOURCE_ROOT; };
@@ -134,6 +218,7 @@
         D01220261012000000000015 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDirectoryReads.swift; sourceTree = "<group>"; };
         D01220261012000000000016 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderHandbook.swift; sourceTree = "<group>"; };
         D01220261012000000000017 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderHelpPanel.swift; sourceTree = "<group>"; };
+        C00520261107000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderProfile.swift; sourceTree = "<group>"; };
         D01220261012000000000018 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudConnection.swift; sourceTree = "<group>"; };
         D01220261012000000000019 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudFileClient.swift; sourceTree = "<group>"; };
         D0122026101200000000001A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCommanderMacBridge/RcloneRuntime.swift; sourceTree = SOURCE_ROOT; };
@@ -164,6 +249,8 @@
 		449C74007FBF552E615E5322 /* FSKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = FSKit.framework; path = System/Library/Frameworks/FSKit.framework; sourceTree = SDKROOT; };
 		451F9645206C7B9C7FB2FA8D /* OpenCommanderNTFS */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OpenCommanderNTFS; path = ../ntfs/OpenCommanderNTFS; sourceTree = SOURCE_ROOT; };
 		4CADCE370033D94E97C19D6C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B35620261208000000000002 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ServicesMenu.strings; sourceTree = "<group>"; };
+		B35620261208000000000003 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/ServicesMenu.strings; sourceTree = "<group>"; };
 		5042823229407BA318732EAB /* Localization-sv.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "Localization-sv.json"; sourceTree = "<group>"; };
 		556918D3DC87DF614F200378 /* FileEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileEntry.swift; sourceTree = "<group>"; };
 		5B94884FA6967AD7E1E7AF17 /* OpenCommanderUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OpenCommanderUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -189,6 +276,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+        5A4E20261118000000000020 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		65487D88ADE12A608EDA02F3 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -210,6 +298,7 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+        5A4E20261118000000000013 = {isa = PBXGroup; children = (5A4E2026111800000000000B, 5A4E2026111800000000000E, 5A4E20261118000000000014, 5A4E20261118000000000015); path = OpenCommanderShare; sourceTree = "<group>"; };
 		07934F0F9D5872CFE7AC5AB8 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -222,6 +311,8 @@
 		0E1A43017A3ABCF26CDACD2B /* OpenCommander */ = {
 			isa = PBXGroup;
 			children = (
+                5A4E2026111800000000000D,
+                5A4E2026111800000000000A,
                 D01920261018000000000011,
                 D01920261018000000000012,
                 D01920261018000000000013,
@@ -236,12 +327,19 @@
                 D01820261014000000000011,
                 D01820261014000000000012,
 				4CADCE370033D94E97C19D6C /* Assets.xcassets */,
+				B35620261208000000000004 /* ServicesMenu.strings */,
 				556918D3DC87DF614F200378 /* FileEntry.swift */,
 				DAD000000000000000000002 /* FileDropTransfer.swift */,
 				5AFE00000000000000000002 /* FileOperationSafety.swift */,
                 D01220261012000000000011,
                 D01820261018000000000082,
                 D01220261012000000000012,
+                D03020261030000000000011,
+                D02820261028000000000015,
+                D02820261028000000000014,
+                D02820261028000000000013,
+                D02820261028000000000012,
+                D02820261028000000000011,
                 D01220261012000000000013,
                 D01320261013000000000011,
                 D01420261013000000000011,
@@ -252,6 +350,7 @@
                 D01220261012000000000015,
                 D01220261012000000000016,
                 D01220261012000000000017,
+                C00520261107000000000001,
                 D01220261012000000000018,
                 D01220261012000000000019,
                 D0122026101200000000001A,
@@ -277,6 +376,31 @@
 				C07020261007000000000011 /* CommanderTools.swift */,
 				C07020261007000000000012 /* CommanderToolsController.swift */,
 				BBE743717A2C7E13A6D5D574 /* ViewController.swift */,
+				F02611240000000000000120 /* CommanderPlatformAdapter.swift */,
+				F02611240000000000000121 /* PaneTabs.swift */,
+				F02611240000000000000122 /* ViewController+LocationsBar.swift */,
+				F02611240000000000000123 /* ViewController+PreviewsAndActions.swift */,
+				F02611240000000000000124 /* ViewController+FileDropAndOperations.swift */,
+				F02611240000000000000125 /* ViewController+Archives.swift */,
+				F02611240000000000000126 /* ViewController+DialogsAndHistory.swift */,
+				F02611240000000000000127 /* ViewController+StorageSources.swift */,
+				F02611240000000000000128 /* ViewController+TransfersAndCloud.swift */,
+				F02611240000000000000129 /* ViewController+DesktopCommands.swift */,
+				F0261124000000000000012A /* ViewController+MediaPickers.swift */,
+				F02611240000000000000101 /* CommanderHistoryViews.swift */,
+				F02611240000000000000102 /* CommanderInformationController.swift */,
+				F02611240000000000000103 /* DocumentPreviewControllers.swift */,
+				F02611240000000000000104 /* ImageViewerViewController.swift */,
+				F02611240000000000000105 /* SettingsLanguagePickerController.swift */,
+				F02611240000000000000106 /* DesktopLocationSettingsViewController.swift */,
+				F02611240000000000000107 /* CompactActionToolbar.swift */,
+				F02611240000000000000108 /* OneDriveDebugFixtures.swift */,
+				F02611240000000000000109 /* OnlineDownloadRecovery.swift */,
+				F0261124000000000000010A /* OnlineUploadRecovery.swift */,
+				F0261124000000000000010B /* OnlineReplacementRecovery.swift */,
+				F0261124000000000000010C /* OnlineCrossCloudMoveRecovery.swift */,
+				F0261124000000000000010D /* OnlineMoveRecovery.swift */,
+				F0261124000000000000010E /* PersistentOnlineUndo.swift */,
                 AABB20261003000000000002 /* MediaLibrary.swift */,
 			);
 			path = OpenCommander;
@@ -285,6 +409,7 @@
 		58F9C48FC775D790A21396B5 = {
 			isa = PBXGroup;
 			children = (
+                5A4E20261118000000000013,
 				0E1A43017A3ABCF26CDACD2B /* OpenCommander */,
 				9ECD2A26E38886CF7982F286 /* OpenCommanderNTFSModule */,
 				7F9F241FAF0BA5AB6C4E5F9B /* OpenCommanderUITests */,
@@ -298,6 +423,7 @@
 			isa = PBXGroup;
 			children = (
 				27E4B87A901AFDEFE6214623 /* AppReviewVideoTests.swift */,
+                5A4E20261118000000000051,
 			);
 			path = OpenCommanderUITests;
 			sourceTree = "<group>";
@@ -327,6 +453,7 @@
 		FA3E43236442B00C5DA066E6 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+                5A4E2026111800000000000C,
 				E1DBBB265AA7750A08DA0F19 /* OpenCommander.app */,
                 A66000000000000000000013,
 				83A833B5F153635B4ADB8FDC /* OpenCommanderNTFSModule.appex */,
@@ -338,6 +465,7 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+        5A4E20261118000000000021 = {isa = PBXNativeTarget; buildConfigurationList = 5A4E20261118000000000029; buildPhases = (5A4E20261118000000000022, 5A4E20261118000000000020, 5A4E20261118000000000023); buildRules = (); dependencies = (); name = OpenCommanderShare; productName = OpenCommanderShare; productReference = 5A4E2026111800000000000C; productType = "com.apple.product-type.app-extension"; };
         A66000000000000000000030 = {isa = PBXNativeTarget; buildConfigurationList = A66000000000000000000040; buildPhases = (A66000000000000000000031); buildRules = (); dependencies = (); name = OpenCommanderMacBridge; productName = OpenCommanderMacBridge; productReference = A66000000000000000000013; productType = "com.apple.product-type.bundle"; };
 		535682510FAF9394ABA0A62B /* OpenCommanderNTFSModule */ = {
 			isa = PBXNativeTarget;
@@ -381,6 +509,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = E00DBB1612B94F9E4DD9E3D7 /* Build configuration list for PBXNativeTarget "OpenCommander" */;
 			buildPhases = (
+                5A4E2026111800000000001F,
                 C08020261008000000000020 /* Build SSH password helper */,
                 D01820261014000000000020 /* Build NTFS access helper */,
 				664B47E5B1BD4453AB12B48C /* Sources */,
@@ -393,6 +522,7 @@
 			buildRules = (
 			);
 			dependencies = (
+                5A4E20261118000000000024,
 				CE8573530714CA241606170A /* PBXTargetDependency */,
                 A66000000000000000000022,
 			);
@@ -413,6 +543,12 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+                    5A4E20261118000000000021 = {
+                        DevelopmentTeam = WB497999XX;
+                        SystemCapabilities = {
+                            com.apple.ApplicationGroups.iOS = { enabled = 1; };
+                        };
+                    };
 					535682510FAF9394ABA0A62B = {
 						DevelopmentTeam = WB497999XX;
 						ProvisioningStyle = Automatic;
@@ -424,6 +560,9 @@
 					};
 					AA5F057D168538E2680754BB = {
 						DevelopmentTeam = WB497999XX;
+                        SystemCapabilities = {
+                            com.apple.ApplicationGroups.iOS = { enabled = 1; };
+                        };
 					};
 				};
 			};
@@ -431,6 +570,7 @@
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+                de,
 				Base,
 				en,
 			);
@@ -445,6 +585,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 				targets = (
+                5A4E20261118000000000021,
                 A66000000000000000000030,
 				AA5F057D168538E2680754BB /* OpenCommander */,
 				535682510FAF9394ABA0A62B /* OpenCommanderNTFSModule */,
@@ -454,12 +595,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+        5A4E20261118000000000023 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (5A4E20261118000000000004, 5A4E20261118000000000005); runOnlyForDeploymentPostprocessing = 0; };
 		AE61A00DE1C9FF2C2478036D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
                 D01920261018000000000002,
 				66FD241B56D3FB5B06D8A04B /* Assets.xcassets in Resources */,
+				B35620261208000000000001 /* ServicesMenu.strings in Resources */,
 				71D10DF294C56A43F58AA1DC /* Localization-ar.json in Resources */,
 				A39D2B39C5BDD442BCA25D52 /* Localization-hi.json in Resources */,
 				CD60EEF647CC5A14EC336739 /* Localization-id.json in Resources */,
@@ -511,7 +654,8 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-        A66000000000000000000031 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A66000000000000000000002, A66000000000000000000003, C08020261008000000000002, D01220261012000000000009, D0122026101200000000000B, D0122026101200000000000D, D01420261013000000000002, D01520261013000000000001, D01720261014000000000001, D01820261014000000000001, D01820261014000000000002); runOnlyForDeploymentPostprocessing = 0; };
+        5A4E20261118000000000022 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (5A4E20261118000000000002, 5A4E20261118000000000003); runOnlyForDeploymentPostprocessing = 0; };
+        A66000000000000000000031 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A66000000000000000000002, A66000000000000000000003, C08020261008000000000002, C00520261107000000000003, D01220261012000000000009, D0122026101200000000000B, D0122026101200000000000D, D01420261013000000000002, D01520261013000000000001, D01720261014000000000001, D01820261014000000000001, D01820261014000000000002); runOnlyForDeploymentPostprocessing = 0; };
 		2D748C0EB7CAA662C857EF35 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -529,6 +673,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				311846D10ED3A56E41EDD175 /* AppReviewVideoTests.swift in Sources */,
+                5A4E20261118000000000050,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -536,6 +681,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                5A4E20261118000000000001,
                 D01920261018000000000001,
                 0D0420261004000000000001 /* OneDriveClient.swift in Sources */,
                 C08020261008000000000001,
@@ -548,6 +694,12 @@
                 D01220261012000000000001,
                 D01820261018000000000081,
                 D01220261012000000000002,
+                D03020261030000000000001,
+                D02820261028000000000005,
+                D02820261028000000000004,
+                D02820261028000000000003,
+                D02820261028000000000002,
+                D02820261028000000000001,
                 D01220261012000000000003,
                 D01320261013000000000001,
                 D01420261013000000000001,
@@ -557,6 +709,7 @@
                 D01220261012000000000005,
                 D01220261012000000000006,
                 D01220261012000000000007,
+                C00520261107000000000002,
                 D01220261012000000000008,
                 D0122026101200000000000A,
                 D0122026101200000000000C,
@@ -568,6 +721,31 @@
 				C07020261007000000000001 /* CommanderTools.swift in Sources */,
 				C07020261007000000000002 /* CommanderToolsController.swift in Sources */,
 				03F20A0170EF4FB72D8E8C02 /* ViewController.swift in Sources */,
+				F02611240000000000000020 /* CommanderPlatformAdapter.swift in Sources */,
+				F02611240000000000000021 /* PaneTabs.swift in Sources */,
+				F02611240000000000000022 /* ViewController+LocationsBar.swift in Sources */,
+				F02611240000000000000023 /* ViewController+PreviewsAndActions.swift in Sources */,
+				F02611240000000000000024 /* ViewController+FileDropAndOperations.swift in Sources */,
+				F02611240000000000000025 /* ViewController+Archives.swift in Sources */,
+				F02611240000000000000026 /* ViewController+DialogsAndHistory.swift in Sources */,
+				F02611240000000000000027 /* ViewController+StorageSources.swift in Sources */,
+				F02611240000000000000028 /* ViewController+TransfersAndCloud.swift in Sources */,
+				F02611240000000000000029 /* ViewController+DesktopCommands.swift in Sources */,
+				F0261124000000000000002A /* ViewController+MediaPickers.swift in Sources */,
+				F02611240000000000000001 /* CommanderHistoryViews.swift in Sources */,
+				F02611240000000000000002 /* CommanderInformationController.swift in Sources */,
+				F02611240000000000000003 /* DocumentPreviewControllers.swift in Sources */,
+				F02611240000000000000004 /* ImageViewerViewController.swift in Sources */,
+				F02611240000000000000005 /* SettingsLanguagePickerController.swift in Sources */,
+				F02611240000000000000006 /* DesktopLocationSettingsViewController.swift in Sources */,
+				F02611240000000000000007 /* CompactActionToolbar.swift in Sources */,
+				F02611240000000000000008 /* OneDriveDebugFixtures.swift in Sources */,
+				F02611240000000000000009 /* OnlineDownloadRecovery.swift in Sources */,
+				F0261124000000000000000A /* OnlineUploadRecovery.swift in Sources */,
+				F0261124000000000000000B /* OnlineReplacementRecovery.swift in Sources */,
+				F0261124000000000000000C /* OnlineCrossCloudMoveRecovery.swift in Sources */,
+				F0261124000000000000000D /* OnlineMoveRecovery.swift in Sources */,
+				F0261124000000000000000E /* PersistentOnlineUndo.swift in Sources */,
                 AABB20261003000000000001 /* MediaLibrary.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -575,6 +753,7 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+        5A4E20261118000000000024 = {isa = PBXTargetDependency; platformFilter = ios; target = 5A4E20261118000000000021; targetProxy = 5A4E2026111800000000001E; };
         A66000000000000000000022 = {isa = PBXTargetDependency; platformFilter = maccatalyst; target = A66000000000000000000030; targetProxy = A66000000000000000000020; };
 		C585D13E4F63063F7ECFEF27 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -589,7 +768,33 @@
 		};
 /* End PBXTargetDependency section */
 
+/* Begin PBXVariantGroup section */
+		B35620261208000000000004 /* ServicesMenu.strings */ = {isa = PBXVariantGroup; children = (B35620261208000000000002, B35620261208000000000003); name = ServicesMenu.strings; sourceTree = "<group>"; };
+        5A4E20261118000000000014 = {isa = PBXVariantGroup; children = (5A4E2026111800000000000F, 5A4E20261118000000000010); name = InfoPlist.strings; sourceTree = "<group>"; };
+        5A4E20261118000000000015 = {isa = PBXVariantGroup; children = (5A4E20261118000000000011, 5A4E20261118000000000012); name = Localizable.strings; sourceTree = "<group>"; };
+/* End PBXVariantGroup section */
+
 /* Begin XCBuildConfiguration section */
+        5A4E20261118000000000027 = {isa = XCBuildConfiguration; buildSettings = {
+            APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = WB497999XX;
+            CODE_SIGN_ENTITLEMENTS = OpenCommander/OpenCommanderShareGroup.entitlements;
+            GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = OpenCommanderShare/Info.plist;
+            PRODUCT_BUNDLE_IDENTIFIER = com.github.niklaus85.OpenCommander.Share;
+            PRODUCT_NAME = "$(TARGET_NAME)"; IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+            SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO;
+            MARKETING_VERSION = 1.3; CURRENT_PROJECT_VERSION = 14; SKIP_INSTALL = YES;
+            SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2";
+        }; name = Debug; };
+        5A4E20261118000000000028 = {isa = XCBuildConfiguration; buildSettings = {
+            APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = WB497999XX;
+            CODE_SIGN_ENTITLEMENTS = OpenCommander/OpenCommanderShareGroup.entitlements;
+            GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = OpenCommanderShare/Info.plist;
+            PRODUCT_BUNDLE_IDENTIFIER = com.github.niklaus85.OpenCommander.Share;
+            PRODUCT_NAME = "$(TARGET_NAME)"; IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+            SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO;
+            MARKETING_VERSION = 1.3; CURRENT_PROJECT_VERSION = 14; SKIP_INSTALL = YES;
+            SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2";
+        }; name = Release; };
         A66000000000000000000041 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = WB497999XX; SDKROOT = macosx; MACOSX_DEPLOYMENT_TARGET = 13.0; SWIFT_VERSION = 5.0; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.github.niklaus85.OpenCommander.MacBridge; INFOPLIST_FILE = OpenCommanderMacBridge/Info.plist; SKIP_INSTALL = YES; GENERATE_INFOPLIST_FILE = NO; }; name = Debug; };
         A66000000000000000000042 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = WB497999XX; SDKROOT = macosx; MACOSX_DEPLOYMENT_TARGET = 13.0; SWIFT_VERSION = 5.0; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.github.niklaus85.OpenCommander.MacBridge; INFOPLIST_FILE = OpenCommanderMacBridge/Info.plist; SKIP_INSTALL = YES; GENERATE_INFOPLIST_FILE = NO; }; name = Release; };
 		16FE8EDE0A29A17323C2ABB6 /* Debug */ = {
@@ -630,6 +835,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = OpenCommander/OpenCommanderMac.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = OpenCommander/OpenCommanderShareGroup.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 14;
@@ -685,6 +891,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = OpenCommander/OpenCommanderMac.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = OpenCommander/OpenCommanderShareGroup.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 14;
@@ -885,6 +1092,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+        5A4E20261118000000000029 = {isa = XCConfigurationList; buildConfigurations = (5A4E20261118000000000027, 5A4E20261118000000000028); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
         A66000000000000000000040 = {isa = XCConfigurationList; buildConfigurations = (A66000000000000000000041, A66000000000000000000042); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		40904C5085FFC52BAFF76586 /* Build configuration list for PBXNativeTarget "OpenCommanderNTFSModule" */ = {
 			isa = XCConfigurationList;

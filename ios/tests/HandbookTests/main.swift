@@ -15,6 +15,11 @@ require(html.contains("<svg") && html.contains("role=\"img\""), "accessible illu
 require(html.contains("@media print") && html.contains("break-after:avoid"), "print-friendly offline layout missing")
 let invalid = CommanderHandbook.html([.init(id: "\"><script>", title: "bad", text: "bad")], german: false)
 require(!invalid.contains("<script>"), "invalid chapter IDs accepted")
+let toolsChapter = CommanderHandbook.Chapter(id: "werkzeuge", title: "Tools", text: "Search")
+let illustrated = CommanderHandbook.html([toolsChapter], german: false, searchScreenshot: Data([0x89, 0x50, 0x4E, 0x47]))
+require(illustrated.contains("src=\"data:image/png;base64,iVBORw==\"") &&
+        illustrated.contains("aria-controls=\"handbook-search-picture\"") &&
+        illustrated.contains("alt=\"macOS search dialog"), "offline screenshot or its accessible size control missing")
 print("PASS offline handbook navigation, language, accessible illustration and HTML/CSP safety")
 let baseIDs = ["anfang", "tastatur", "cloud", "uebertragungen", "probleme"]
 for german in [true, false] {
@@ -31,6 +36,10 @@ for german in [true, false] {
     require(complete.first(where: { $0.id == "cloud" })?.text.contains("PKCE") == true, "publisher desktop sign-in guidance missing")
     let media = complete.first(where: { $0.id == "medien" })!.text
     require(media.contains(german ? "Original beim Anbieter" : "provider original") && !media.contains("cannot yet be safely exported"), "media deletion/export guidance stale")
+    let drives = complete.first(where: { $0.id == "laufwerke" })!.text
+    require(drives.contains(german ? "Verbindungen › NTFS" : "Connections › NTFS") &&
+            drives.contains(german ? "Dateisystemerweiterungen" : "File System Extensions") &&
+            drives.contains(german ? "Lesen/Schreiben" : "Read/Write"), "NTFS setup, approval and mount status guidance missing")
     let recovery = complete.first(where: { $0.id == "wiederherstellen" })!.text
     require(recovery.contains(german ? "gemeinsamen Historie" : "shared chronological History") && !recovery.contains("only in the same online session"), "persistent chronological Undo guidance stale")
     let sharing = complete.first(where: { $0.id == "teilen" })!.text

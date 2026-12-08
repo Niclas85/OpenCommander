@@ -1,0 +1,1 @@
+New: Download with OpenCommander from the share menu. Save shared files and direct HTTPS file links, preview supported files, then open OpenCommander to find them under On My iPhone → OpenCommander → Downloads.

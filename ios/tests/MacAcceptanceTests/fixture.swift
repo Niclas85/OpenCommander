@@ -9,8 +9,11 @@ import Darwin
         defer { free(physical) }
         let root = URL(fileURLWithPath: String(cString: physical))
         let fm = FileManager.default
-        guard root.path.hasPrefix("/private/tmp/OpenCommander-MacUITest-Acceptance-20261018-"),
-              root.deletingLastPathComponent().path == "/private/tmp" else { fatalError("Not an acceptance fixture") }
+        let prefix = "/private/tmp/OpenCommander-MacUITest-"
+        guard root.path.hasPrefix(prefix),
+              UUID(uuidString: String(root.path.dropFirst(prefix.count))) != nil,
+              root.deletingLastPathComponent().path == "/private/tmp",
+              try fm.contentsOfDirectory(atPath: root.path).isEmpty else { fatalError("Not an empty acceptance fixture") }
         func file(_ path: String, _ data: Data) throws {
             let url = root.appendingPathComponent(path)
             try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

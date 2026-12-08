@@ -1,0 +1,15 @@
+# Wartende Aufträge starten nach Abschluss automatisch
+
+Am10.November2026 wurde der noch fehlende Abschluss-/Nachrückschritt von JOB-03 in der separat signierten Catalyst-QA167-App tatsächlich ausgeführt. Die vorausgehende vollständige D2-Runde ist in `mac-d2-copy-restart-2026-11-10.md` dokumentiert: vier unabhängige Aufträge wurden nativ bei Parallelität1/2/4 beobachtet und abschließend mit20.004 vollständigen Quell-/Zielprüfsummen bestätigt.
+
+Für den zusätzlichen Ablauf wurde ein frisches eigenes Profil angelegt: `/private/tmp/OpenCommander-MacUITest-BB146D07-B1DA-41FD-B904-FFC0049BDEB6`. Vier physisch geschriebene Dateien Alpha/Beta/Delta/Gamma zu jeweils32MiB wurden in der Oberfläche ausgewählt und mit F5 gemeinsam eingereiht. Die native Parallelität wurde vor dem Einreihen auf1gestellt. Die nur für eigene QueueControls-Pfade vorhandene DEBUG-Verzögerung hielt die tatsächlichen Arbeitsphasen beobachtbar. Dies ist eine langsame kontrollierte Quelle, kein Geschwindigkeitsbenchmark.
+
+Die Oberfläche zeigte zunächst Alpha aktiv, die anderen wartend. Danach waren Alpha/Beta abgeschlossen und Delta bzw.später Gamma aktiv, ohne dass irgendein weiteres Resume/Start ausgelöst wurde. Zum Schluss standen alle vier Karten bei Completed100Prozent. Die vier ursprünglichen UUIDs blieben erhalten und besitzen jeweils genau ihre abgeschlossene Queue-Zeile mit historyCommitted=true.
+
+Ein paralleler unabhängiger Leser erfasste395 dauerhafte Queue-Zustände über40,71s. In keiner Probe lief mehr als ein Auftrag. Jede der vier UUIDs wurde tatsächlich im Zustand running beobachtet; mindestens eine Probe enthält zugleich einen abgeschlossenen, einen bereits nachgerückten aktiven und einen weiteren wartenden Auftrag. Diese Kombination weist das automatische Nachrücken direkt nach. Die jeweiligen vollständigen Quell- und Ziel-SHA256 passen zu den vorab erstellten Manifesten; alle acht Dateien haben exakt32MiB.
+
+Zusammen mit der D2-Abnahme ist damit der ursprüngliche lokale Vier-Aufträge-Ablauf bei1/2/4 einschließlich automatischem Nachrücken nativ belegt. JOB-03 wird für diese ausdrücklich dokumentierte Sequenz native_verified. Die weitergehende Gesamtanforderung an alle Online-/Provider-Kombinationen und die separate gemessene Eingabe-zu-Bild-Latenz bleiben offen; diese lokale Runde wird nicht als vollständige Cloud-Parallelitäts-/Netzausfallabnahme ausgegeben. Die Gesamt-App ist weiterhin nicht vollständig abgenommen.
+
+Nur eigene Testdateien wurden verwendet. Die installierte Produktions-App und ihre Aufträge, Konten und Daten wurden nicht verändert. Nach dieser reinen Test-/Dokumentationsrunde bleibt die installierte signierte/notarisierte Build30-Version mit NTFS unverändert.
+
+Evidenz unter `ntfs/NTFS3G/.build-native/acceptance-20261030`: `serial-fixture-r1245.json`, `serial-qa-r1245.log`, `serial-samples-r1245.jsonl`, `serial-result-r1245.json` und `monitor-serial-r1245.py`; ergänzend das native Computersteuerungsprotokoll mit den eingereihten, nachgerückten und abgeschlossenen Karten.

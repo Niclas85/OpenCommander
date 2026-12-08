@@ -35,7 +35,7 @@ static nk_volume *open_image(nk_io *io) {
 static void clone_image(const char *base, const char *directory, const char *name, struct image *im) {
     char path[4096];
     CHECK(snprintf(path, sizeof(path), "%s/%s.ntfs", directory, name) < (int)sizeof(path));
-    CHECK(!copyfile(base, path, NULL, COPYFILE_DATA | COPYFILE_EXCL | COPYFILE_NOFOLLOW));
+    CHECK(!copyfile(base, path, NULL, COPYFILE_CLONE | COPYFILE_NOFOLLOW));
     *im = (struct image){.fd = open(path, O_RDWR | O_NOFOLLOW | O_CLOEXEC)};
     struct stat info;
     CHECK(im->fd >= 0 && !fstat(im->fd, &info) && S_ISREG(info.st_mode) && info.st_nlink == 1 && info.st_size == CAPACITY);

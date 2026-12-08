@@ -1,10 +1,131 @@
 # Linux → macOS parity transfer, October 2026
 
-Latest continuation: [14 October NTFS and Linux update](mac-linux-parity-2026-10-14.md).
-The fixed reference and results below are historical; latest fetched Linux is
-`653690e0c585c6a4ea664bd2d31acd1813e6702c`. Complete parity is still open.
+Latest software continuations: [31 October native local-source matrix and native destination parent identity](mac-native-local-cancel-2026-10-31.md),
+[31 October local-source cloud Move cancellation and final-source regressions](mac-local-cloud-cancel-2026-10-31.md),
+[31 October native OneDrive file cancellation and visible acceptance attempt](mac-native-file-cancel-2026-10-31.md),
+[31 October cross-provider file Move cancellation](mac-cloud-file-cancel-2026-10-31.md),
+[31 October provider object identity and upload publication recovery](mac-provider-undo-object-identity-2026-10-31.md),
+[31 October native directory move queue and Cancel recovery](mac-native-directory-move-queue-2026-10-31.md),
+[cloud source identity](mac-path-provider-source-identity-2026-10-31.md)
+and [native directory copy queue/process recovery](mac-native-directory-copy-queue-2026-10-31.md).
+The fixed reference and results below are historical; Linux was fetched again
+on 31 October at `4f8a05db4085697646bb1a543f1fc9591d18f62e`.
+Complete parity is still open. The [158-case manual ledger](mac-linux-acceptance-ledger-2026-10-18.json)
+remains authoritative; backend PASS counts do not promote complete manual cases.
+WebDAV is explicitly excluded from the current goal and acceptance.
 
-Current fixed reference: `origin/codex/linux-desktop` at `9db136167489b46bc6c7ad0a96375b8487c9be6e` (Linux 0.3.25rc10, not a public release).
+Use the smallest fixture that exercises the reported behaviour. A few small
+files cover ordinary copying, conflicts, cancellation, reopening a saved
+job and Undo. Run the 500 MB D2 fixture only where the acceptance case
+explicitly requires D2 or a failure depends on sustained load or file count.
+Record the fixture size and the outcome of each run in the ledger.
+
+## Acceptance and installation status, 4 December 2026
+
+The reference branch remains at `4f8a05db4085697646bb1a543f1fc9591d18f62e`.
+The 158-case ledger records 137 native-verified cases, 15 partial cases and
+6 cases that require additional test environments. WebDAV remains excluded.
+
+Build 625 passed the Developer ID, FSKit entitlement, notarization and
+Gatekeeper checks and launched on the physical Mac in a separate profile.
+Build 625 is installed and running in the normal profile. Elements remained
+writable through the update. The copy and Undo passed visibly in an isolated
+Build 625 profile. The NTFS setup button in the installed app reported the
+writable volume using its existing macOS approvals. The latest live checks verify
+Dropbox recovery after a scoped network failure and Google Drive writeback
+through an external mount. They did not exercise the visible Build 625
+interface. The case ledger retains the original steps and the new evidence.
+
+The latest source regression run passed 23 drag-and-drop checks, including
+32 modifier combinations, 25 transfer-card checks and both offline handbook
+checks. Transfer tests covered 240 interleaved local and cloud cards, immediate
+page clamping after clearing completed transfers, and retention of paused
+work. These are component checks and provide no new interactive case sign-off.
+
+The isolated F5 test finished at 100%, matched all 2,079 bytes, committed
+one History entry and verified Undo. Clear completed transfer cards then
+emptied the card list. The upgrade preserved the previous app for rollback
+and left the saved queues and History byte-identical until first launch.
+After launch the transfer stores had been rewritten and their state counts
+matched. History remained byte-identical. The Mac did not restart. The genuine
+first-run prompts still require an account without previous FSKit approvals.
+
+The complete acceptance also needs the account and hardware prerequisites
+recorded in the [open requirements audit](mac-open-case-requirements-audit.json).
+The audit identifies cases that require a fresh provider login or consent,
+a dedicated revocable token, a multi-drive OneDrive account, a physical USB
+reconnection or unavailable filesystem coverage. Finish the prescribed
+steps for each case using the physical Mac and owned fixtures.
+
+## Acceptance status, 1 December 2026
+
+The [current requirements audit](mac-open-case-requirements-audit.json) records
+126 native-verified cases, 26 partial cases and 6 cases that require their test
+environments. It links each open case to the original prerequisites, steps and
+expected results. The [cross-platform regression list](cross-platform-regressions.md)
+links new findings to the shared case IDs for Linux and Windows retesting.
+
+REC-03 passed in an isolated macOS VM with notarized Build 542. A native drag
+started the 500 MB copy. An abrupt process termination at 38% and a later
+full-volume error preserved the same job. After freeing space on the test
+volume, the visible Resume action completed the copy. Independent reads
+verified 20,004 files, 107 folders and 500,000,000 bytes on both sides. The
+journal contained exactly one completion entry.
+
+Build 530 is installed on the physical Mac. Build 542 passed signing and
+notarization checks and launched in the VM. The registered FSKit extension
+matches Build 542. The mounted write and independent read-back are pending.
+Four independent paused jobs and their NFS mounts are prepared for SAFE-06.
+The two-hour duration and network-loss sequence still need evidence.
+
+Developer ID-signed Build 543 fixes the error shown for a source whose read
+permission was revoked. Signed-app tests verified the localized denial and
+same-job continuation with exact bytes and one History entry in a dark German
+profile and a light English profile. The 32 compared read-only NTFS driver
+sections match Build 542. Apple accepted Build 543. The stapled ticket and
+the distribution check passed.
+
+## Acceptance status, 15 November 2026
+
+The [requirements audit](mac-open-case-requirements-audit.json) records 97 native-verified
+cases, 54 partial cases and 7 cases that still require their test environments.
+It links each open case to the evidence and the original expected behavior.
+
+Both Google Drive ↔ Dropbox directions passed live replace, process interruption,
+same-job resume and Undo in separate owned test profiles. Independent reads
+confirmed both restored object IDs and exact contents. The GUI variants and other
+provider combinations remain open. The October account-setup notes below describe
+that dated snapshot. Current builds include connection setup, while several
+new-account and provider-specific authorization paths still need live acceptance.
+
+Build 222 is installed at `/Applications/OpenCommander.app`. The notarized app
+launched in the same macOS boot and retained its History, transfer queues, and
+pane state. Its FSKit extension wrote, read, copied, replaced, renamed, truncated,
+and deleted files on a fresh NTFS image. The independent Apple NTFS driver
+reopened the detached image read-only, verified the persisted Unicode payload
+and timestamps, and returned `EROFS` for a write attempt.
+The cloud browser reconnect fix from Build 221 remains included. Build 222 also
+requires owned publication proof before completing a new direct-provider file
+upload whose destination was taken by another client. Real Google Drive and
+Dropbox tests confirmed that both conflict attempts preserve all existing IDs
+and bytes and that a fresh name completes with an owned publication receipt.
+Google Drive and Dropbox returned the same dated cached listing to both readers
+during a transport-only interruption. After cooldown, one fresh provider listing
+served both readers and the downloaded file matched the original ID and bytes.
+This test injected the error into the test client and used real providers before
+and after the interruption.
+Live NFS writeback through Google Drive and Dropbox passed with the new timestamp
+fallback. Both queues reported pending external synchronization while the final
+file was absent at the provider. Independent downloads later matched the exact
+test bytes, and reopening the queues preserved the synchronization notice.
+Live video previews from both providers reported byte progress before publication
+and passed exact download, playback, pause and seek in the test harness.
+Both original jobs in the physical SMB run completed with durable History
+receipts. Independent uncached SHA-256 reads matched all 20,004 files with zero
+errors. Source and target inventories matched across 107 directories, including
+three empty directories. This SMB run was verified before installation.
+
+Historical fixed reference: `origin/codex/linux-desktop` at `9db136167489b46bc6c7ad0a96375b8487c9be6e` (Linux 0.3.25rc10, not a public release).
 Previous upstream batch reference: `9d79ef1fc47d1ff57e1496336dc02098d3388cce` (0.3.24).
 Earlier continuation reference: `60ea0635bea0451ae370fddb586773143619552a`.
 Previous shared baseline: `4e72b174ec0ea2579819a0425de0990055edf05f`.
@@ -14,6 +135,29 @@ This is a work-in-progress checklist, **not a declaration of complete parity**.
 Linux uses Qt/Python/rclone; Mac uses UIKit/AppKit/Swift and direct Graph/server
 clients. Equivalent reachable behavior must be implemented and tested rather
 than copying Linux mount or GUI code into the Mac target.
+
+## Current evidence, 10 November 2026
+
+The historical implementation tables below are not the current completion claim.
+The authoritative ledger currently contains95 bounded native-verified cases,
+56 partial cases and7 environment-required cases; the full goal remains open.
+Current concrete evidence includes:
+
+- [Current installed signed/notarized Build31 with NTFS](mac-installed-build31-2026-11-10.md).
+- [Previous Build30 installation evidence](mac-installed-build30-2026-11-07.md).
+- [Actual Linux CI on both exact reference/current local trees](mac-linux-ci-acceptance-2026-11-10.md).
+- [Full D2 copies, independent hashes and two app restarts](mac-d2-copy-restart-2026-11-10.md).
+- [1,000 History entries plus20 paused jobs](mac-history-queue-scale-2026-11-10.md).
+- [Automatic serial job advancement](mac-serial-queue-followup-2026-11-10.md).
+- [First-run choices and restored macOS folder association](mac-folder-association-followup-2026-11-10.md).
+- [Fresh installed-driver NTFS detach/remount/resume/Undo](mac-ntfs-after-qa-registration-2026-11-10.md).
+- [Actual Drive/Dropbox timeout, read-only state investigation and Drive recovery/Undo](mac-live-replacement-timeout-2026-11-10.md).
+- [Completed Dropbox replacement/process-restart/Undo](mac-dropbox-replacement-restart-2026-11-10.md).
+- [Monotonic process deadlines and actual runtime regressions](mac-cloud-monotonic-deadlines-2026-11-10.md).
+
+The failed initial cloud run remains failed; the successful Drive recovery does
+not certify the complete Dropbox GUI matrix, missing direct iCloud login, physical Elements,
+NAS outside the home network or the remaining full provider/UI matrix.
 
 ## Implemented in this batch
 
@@ -827,3 +971,22 @@ were not changed in this continuation. Durable direct-cloud restart, cross-backe
 move Undo, Google native-document export/external editing and the remaining
 interaction gates are still tracked in `ios/MAC-LINUX-PARITY.json`; full parity
 has not been declared.
+
+## Installationsprüfung vom 29. November 2026
+
+Installiert ist Build 530. Das erhaltene Testpaket 540 hat eine gültige
+Developer-ID-Signatur und enthält die schreibfähige NTFS-Erweiterung.
+Die Distributionsprüfung stoppt beim fehlenden angehefteten
+Notarisierungsticket.
+
+Der Hashvergleich mit dem Build-Protokoll 540 bestätigt, dass die
+aktuellen SMB-Pfadkorrekturen, der NTFS-Fehlerpfad und die aktualisierte
+Google-OAuth-Validierung ausserhalb dieses Pakets liegen. Die Xcode-
+Projektdatei ist gültig. Alle acht isolierten Richtlinientests für das
+NTFS-Distributionspaket bestanden.
+
+Für den Installationsnachweis ist deshalb ein neu gebautes Paket aus
+dem aktuellen Quellstand erforderlich. Die gemeinsam abgestimmte
+Build-Pause ist noch in Kraft. Die Nachweise liegen unter
+`release-readiness-audit.twZ36PRR` im Abnahmeordner. Das aktuelle
+Abnahmeprotokoll zählt 122 bestandene und 36 offene Fälle ohne WebDAV.

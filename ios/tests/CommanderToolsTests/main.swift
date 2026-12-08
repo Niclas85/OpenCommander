@@ -26,19 +26,74 @@ _ = try file(b, "other.txt", "right")
 _ = try file(a, ".hidden.txt", "hidden")
 try fm.createSymbolicLink(at: a.appendingPathComponent("external"), withDestinationURL: b)
 let cancel = FileOperationCancellation()
+#if os(macOS)
+if let path = ProcessInfo.processInfo.environment["OPENCOMMANDER_SMB_TOOLS_FIXTURE"] {
+    let share = URL(fileURLWithPath: path, isDirectory: true)
+    guard share.path.hasPrefix("/Volumes/"), share.lastPathComponent.hasPrefix("OpenCommander-LiveQA-"),
+          share.resolvingSymlinksInPath().path == share.path, NativeDirectoryContents.isSMB(at: share),
+          try NativeDirectoryContents.children(of: share, includingSMBHiddenFiles: true).isEmpty
+    else { fatalError("Expected an empty owned SMB fixture under /Volumes") }
+    let remote = share.appendingPathComponent("Compare-" + UUID().uuidString, isDirectory: true)
+    let local = root.appendingPathComponent("SMBCompare", isDirectory: true)
+    try fm.createDirectory(at: remote, withIntermediateDirectories: false)
+    defer { try? fm.removeItem(at: remote) }
+    try fm.createDirectory(at: local, withIntermediateDirectories: false)
+    let files = ["Pair.txt": "ordinary file", "._Pair.txt": "ordinary hidden sibling", "._OnlyData.txt": "ordinary hidden file"]
+    let modificationDate = Date(timeIntervalSince1970: 1_700_000_000)
+    for folder in [local, remote] {
+        for (name, contents) in files {
+            let item = try file(folder, name, contents)
+            try fm.setAttributes([.modificationDate: modificationDate], ofItemAtPath: item.path)
+            let readback = try Data(contentsOf: item)
+            check(readback == Data(contents.utf8), "SMB comparison fixture differs before scanning")
+        }
+    }
+    try fm.createSymbolicLink(at: remote.appendingPathComponent("Outside"), withDestinationURL: share)
+    let hidden = try CommanderTools.search(remote, query: "._*", hidden: true, cancel: cancel)
+    check(Set(hidden.urls.map(\.lastPathComponent)) == ["._Pair.txt", "._OnlyData.txt"] && hidden.warnings.isEmpty,
+          "SMB search lost ordinary dot-underscore files or followed the outside link")
+    let ordinary = try CommanderTools.search(remote, query: "._*", hidden: false, cancel: cancel)
+    check(ordinary.urls.isEmpty, "SMB search ignored the hidden-files setting")
+    let differences = try CommanderTools.compare(remote, local, hidden: true, cancel: cancel)
+    check(differences.rows.count == 4 && differences.rows.filter { $0.state == .equal }.count == 3
+          && differences.rows.contains { $0.path == "Outside" && $0.state == .leftOnly } && differences.warnings.isEmpty,
+          "SMB comparison disagreed with identical local bytes or followed the outside link")
+    print("PASS SMB search and compare preserve ordinary dot-underscore files without following symlinks")
+}
+#endif
 check(CommanderTools.searchDirectory("relative/path") == nil, "Relative search paths refused")
 check(CommanderTools.searchDirectory("") == nil, "Empty search path refused")
 check(CommanderTools.searchDirectory("https://example.com") == nil, "Web URL is not a filesystem search path")
 check(CommanderTools.searchDirectory("~/Downloads")?.path.hasSuffix("/Downloads") == true, "Home path expands")
 check(CommanderTools.searchDirectory(a.path)?.path == a.path, "Active pane absolute path preserved")
-let specialPath = a.appendingPathComponent("Grüsse 日本語 ;$() `quote` # % trailing ", isDirectory: true)
-check(CommanderTools.searchDirectory(specialPath.path)?.path == specialPath.path, "Literal shell punctuation and trailing spaces preserved")
-check(CommanderTools.searchDirectory(specialPath.absoluteString)?.path == specialPath.path, "File URL roundtrip preserves exact Unicode and punctuation")
+let special = a.path + "/Gr\u{00fc}sse 日本語 ;$() `quote` # % trailing "
+let specialPath = URL.nativeFileURL(special, isDirectory: true)
+check(CommanderTools.searchDirectory(special)?.path.utf8.elementsEqual(special.utf8) == true, "Literal UTF-8, shell punctuation and trailing spaces preserved")
+check(CommanderTools.searchDirectory(specialPath.absoluteString)?.path.utf8.elementsEqual(special.utf8) == true, "File URL roundtrip preserves exact Unicode and punctuation")
 check(CommanderTools.searchDirectory("file://localhost/tmp/with%20space")?.path == "/tmp/with space", "Localhost file URL")
 check(CommanderTools.searchDirectory("/DocumentsExact")?.path == "/DocumentsExact", "No iOS Documents alias on desktop input")
 for invalid in ["file://remote.example/tmp/test", "file:///tmp/%00bad", "file:///tmp/test?query=1", "file:///tmp/test#fragment", "file://user@localhost/tmp/test", "sftp://localhost/tmp/test"] {
     check(CommanderTools.searchDirectory(invalid) == nil, "Invalid local URL refused: \(invalid)")
 }
+let positionalFolder = try CommanderTools.launchFolders([specialPath.path])
+check(positionalFolder.left?.path == specialPath.path && positionalFolder.right == nil, "Positional folder preserves literal argument")
+let paneFolders = try CommanderTools.launchFolders(["--right", b.path, "--left", a.path, "--", specialPath.absoluteString])
+check(paneFolders.left?.path == specialPath.path && paneFolders.right?.path == b.standardizedFileURL.path, "Encoded positional folder overrides left and preserves right")
+let arguments = try CommanderTools.launchFolderArguments(["--left", specialPath.absoluteString, "--right", b.path, "--", a.path])
+check(arguments.map(\.pane) == [.left, .right, .positional] && arguments.map(\.path) == [specialPath.absoluteString, b.path, a.path],
+      "Startup syntax preserves raw values so each pane can resolve its path separately")
+let unresolved = "/private/tmp/OpenCommander-Missing-Network-Handoff/../Grüße %"
+let forwarded = try CommanderTools.launchFolders(["--left", unresolved], resolveDirectory: CommanderTools.folderArgumentURL)
+check(forwarded.left?.path.utf8.elementsEqual(unresolved.utf8) == true, "Handoff preserves raw bytes and path components for background resolution in the owner")
+let platformFlags = try CommanderTools.launchFolders(["-AppleLanguages", "(de)"])
+check(platformFlags.left == nil && platformFlags.right == nil, "Platform options do not select folders")
+for invalid in [["file://remote.example/tmp/test"], ["--right"], ["--left", a.path, b.path, a.path], ["--left", a.path, "--unknown"]] {
+    do {
+        _ = try CommanderTools.launchFolders(invalid)
+        fatalError("Invalid launch arguments accepted")
+    } catch CocoaError.fileReadInvalidFileName {}
+}
+print("PASS folder arguments preserve literal and encoded paths, isolate pane options and reject malformed requests")
 let changedPath = CommanderTools.searchDirectory(b.path)!
 let changedResults = try CommanderTools.search(changedPath, query: "other.txt", hidden: false, cancel: cancel)
 check(changedResults.urls.map { $0.resolvingSymlinksInPath().path } == [b.appendingPathComponent("other.txt").resolvingSymlinksInPath().path], "Changed dialog path searches chosen folder")
@@ -67,6 +122,23 @@ check(comparison.rows.first { $0.path == "other.txt" }?.state == .rightOnly, "On
 check(comparison.rows.first { $0.path == "external" }?.state == .leftOnly, "Link not traversed")
 check(comparison.warnings.isEmpty, "No hidden scan failures")
 print("PASS content comparison, equal, changed, only-left/right and link safety")
+let prefixed = try file(a, "._data.txt", "first")
+_ = try file(b, "._data.txt", "other")
+let prefixedFolder = a.appendingPathComponent("._nested", isDirectory: true)
+try fm.createDirectory(at: prefixedFolder, withIntermediateDirectories: false)
+let insidePrefixed = try file(prefixedFolder, "deep.txt", "ordinary data")
+let dotSearch = try CommanderTools.search(a, query: "._data.txt", hidden: true, cancel: cancel)
+check(dotSearch.urls.map(\.path) == [prefixed.path], "An ordinary dot-underscore file is searchable")
+let nestedSearch = try CommanderTools.search(a, query: "deep.txt", hidden: true, cancel: cancel)
+check(nestedSearch.urls.map(\.path) == [insidePrefixed.path], "Search visits ordinary dot-underscore directories")
+let hiddenOff = try CommanderTools.search(a, query: "deep.txt", hidden: false, cancel: cancel)
+check(hiddenOff.urls.isEmpty, "Hidden-off search excludes the complete hidden subtree")
+let hiddenComparison = try CommanderTools.compare(a, b, hidden: true, cancel: cancel)
+check(hiddenComparison.rows.first { $0.path == "._data.txt" }?.state == .different,
+      "The two ordinary dot-underscore files are compared by contents")
+check(hiddenComparison.rows.first { $0.path == "._nested/deep.txt" }?.state == .leftOnly &&
+      !hiddenComparison.rows.contains { $0.path.hasPrefix("external/") }, "Hidden comparison reports the exact path without traversing a symlink")
+print("PASS search and comparison include ordinary dot-underscore names and respect hidden subtrees and symlinks")
 let another = try file(a, "second.txt", "second")
 let plan = try CommanderTools.renamePlan([source, another], rule: .init(pattern: "Foto-[C]-[N][E]", start: 7, digits: 2))
 check(plan.map { $0.destination.lastPathComponent } == ["Foto-07-Grüsse.txt", "Foto-08-second.txt"], "Preview tokens/counter")

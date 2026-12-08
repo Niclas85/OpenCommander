@@ -14,19 +14,31 @@ if find "$task_app" \( -name '*.p8' -o -name '*.p12' -o -name '*-oauth.json' -o 
     echo 'Publisher/account configuration found; refusing public packaging.' >&2
     exit 1
 fi
+task_version=$(plutil -extract CFBundleShortVersionString raw -o - "$task_app/Contents/Info.plist")
+task_release_tag=${OPENCOMMANDER_RELEASE_TAG:-$(date -u +%Y%m%d)}
+task_readme=${OPENCOMMANDER_RELEASE_README:-}
+if [ -z "$task_readme" ]; then
+    task_readme=$(ls -1 "$task_root"/docs/releases/macos-ntfs-*.md 2>/dev/null | sort | tail -n 1)
+fi
+test -f "$task_readme"
 mkdir -p "$task_output/Package"
 ditto "$task_app" "$task_output/Package/OpenCommander.app"
-cp "$task_root/docs/releases/macos-ntfs-2026-10-23.md" "$task_output/Package/README.md"
+cp "$task_readme" "$task_output/Package/README.md"
 cp "$task_root/LICENSE" "$task_output/Package/LICENSE-OpenCommander.txt"
 cp "$task_root/ntfs/NTFS3G/COPYING" "$task_output/Package/LICENSE-NTFS-GPL.txt"
 cp "$task_root/ntfs/NTFS3G/THIRD-PARTY.md" "$task_output/Package/NTFS-THIRD-PARTY.md"
 cp "$task_app/Contents/Resources/Zstandard-LICENSE.txt" "$task_output/Package/LICENSE-Zstandard.txt"
-task_zip_license="$task_root/ntfs/NTFS3G/.build-native/experimental-app/SourcePackages/checkouts/ZIPFoundation/LICENSE"
+task_zip_license=${OPENCOMMANDER_ZIPFOUNDATION_LICENSE:-$task_root/ntfs/NTFS3G/.build-native/experimental-app/SourcePackages/checkouts/ZIPFoundation/LICENSE}
+if [ ! -f "$task_zip_license" ]; then
+    task_zip_license=$(find "$task_root/ntfs/NTFS3G/.build-native" "$HOME/Library/Developer/Xcode/DerivedData" -maxdepth 7 -path '*ZIPFoundation*/LICENSE' -print -quit 2>/dev/null || true)
+fi
 test -f "$task_zip_license"
 cp "$task_zip_license" "$task_output/Package/LICENSE-ZIPFoundation.txt"
 git -C "$task_root" rev-parse HEAD > "$task_output/Package/SOURCE-COMMIT.txt"
 task_commit=$(git -C "$task_root" rev-parse --short=7 HEAD)
-git -C "$task_root" archive --format=zip --prefix=OpenCommander-source/ --output="$task_output/OpenCommander-$task_commit-ntfs-source.zip" HEAD
-ditto -c -k --sequesterRsrc --keepParent "$task_output/Package" "$task_output/OpenCommander-1.3-macos-arm64-ntfs-20261023-r2.zip"
-(cd "$task_output" && shasum -a 256 OpenCommander-1.3-macos-arm64-ntfs-20261023-r2.zip "OpenCommander-$task_commit-ntfs-source.zip" > SHA256SUMS-NTFS-20261023-r2.txt)
+task_archive="OpenCommander-${task_version}-macos-arm64-ntfs-${task_release_tag}.zip"
+task_source_archive="OpenCommander-${task_commit}-ntfs-source.zip"
+git -C "$task_root" archive --format=zip --prefix=OpenCommander-source/ --output="$task_output/$task_source_archive" HEAD
+ditto -c -k --sequesterRsrc --keepParent "$task_output/Package" "$task_output/$task_archive"
+(cd "$task_output" && shasum -a 256 "$task_archive" "$task_source_archive" > "SHA256SUMS-NTFS-${task_release_tag}.txt")
 echo 'PASS full notarized NTFS package, corresponding source and checksums created'

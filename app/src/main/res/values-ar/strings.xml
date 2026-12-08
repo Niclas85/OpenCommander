@@ -131,4 +131,10 @@
     <string name="operation_cancelled">تم إلغاء العملية. يمكن التراجع عن العناصر المكتملة.</string>
     <string name="more_apps">المزيد من التطبيقات على haenggi.vip ↗</string>
     <string name="more_apps_open_failed">لا يوجد متصفح متاح. افتح https://haenggi.vip/ على جهاز آخر.</string>
+    <string name="share_download">التنزيل باستخدام OpenCommander</string>
+    <string name="share_download_confirm">هل تريد حفظ الملفات المشتركة في مجلد التنزيلات وفتح الملف الأول؟</string>
+    <string name="share_download_unsupported">شارك ملفًا أو رابط تنزيل HTTPS مباشرًا (حتى 32 ملفًا).</string>
+    <string name="share_download_failed">لم يُحفظ أي ملف. تحقق من الملف أو الرابط أو المساحة المتاحة وحاول مرة أخرى.</string>
+    <string name="share_download_partial">تعذر حفظ بعض الملفات. الملفات الأخرى موجودة في مجلد التنزيلات.</string>
+    <string name="share_download_cancelled">تم إيقاف التنزيل. الملفات المحفوظة موجودة في مجلد التنزيلات.</string>
 </resources>

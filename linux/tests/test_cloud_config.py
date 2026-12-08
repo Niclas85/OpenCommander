@@ -1,10 +1,11 @@
+import base64
 import configparser
 import secrets
 import threading
 
 import pytest
 
-from opencommander import cloud_config, online_ui, rclone_runtime
+from opencommander import cloud_config, rclone_runtime
 
 
 @pytest.mark.parametrize('error,expected', [
@@ -22,6 +23,11 @@ def test_google_failure_explains_action_without_echoing_private_reply(error, exp
 @pytest.mark.parametrize('error,expected', [
     ('SRP complete: HTTP error 401 Unauthorized', '401'),
     ('Missing PCS cookies from the request', 'Webzugriff'),
+    ('requestPCS: HTTP error 503', 'vorübergehend'),
+    ('requestPCS: network is unreachable', 'vorübergehend'),
+    ('requestPCS: HTTP error 500: Missing X-APPLE-WEBAUTH-TOKEN cookie', 'Webzugriff'),
+    ('requestPCS: timed out waiting for device approval', 'Webzugriff'),
+    ('requestPCS: diagnostic at port 503', 'Webzugriff'),
     ('password: base64 decode failed when revealing password - is it obscured?', 'Passwort'),
 ])
 def test_icloud_auth_failure_explains_category_without_echoing_reply(error, expected):
@@ -33,6 +39,7 @@ def test_icloud_auth_failure_explains_category_without_echoing_reply(error, expe
 
 @pytest.mark.parametrize('length', [8, 22])
 def test_actual_icloud_password_question_stores_encoded_value(tmp_path, length):
+    from opencommander import online_ui
     if not rclone_runtime.binary():
         pytest.skip('rclone unavailable')
     config = online_ui.private_config(tmp_path / 'state')
@@ -74,6 +81,23 @@ def test_icloud_cannot_complete_before_device_verification(tmp_path):
         cloud_config.validate(config, 'oc_test')
     config.write_text(config.read_text() + 'trust_token = synthetic-fixture\ncookies = synthetic-fixture\n')
     cloud_config.validate(config, 'oc_test')
+
+
+@pytest.mark.parametrize('service,allowed', [(None, True), ('drive', True), ('photos', False), ('unknown', False), ('', False)])
+def test_only_icloud_drive_configuration_is_valid_for_drive(tmp_path, service, allowed):
+    config = tmp_path / 'config'
+    value = base64.urlsafe_b64encode(bytes(24)).decode('ascii')
+    body = ('[oc_test]\ntype = iclouddrive\napple_id = test@example.invalid\npassword = ' + value
+            + '\ntrust_token = synthetic-fixture\ncookies = synthetic-fixture\n')
+    if service is not None:
+        body += f'service = {service}\n'
+    config.write_text(body)
+    if allowed:
+        cloud_config.validate(config, 'oc_test')
+    else:
+        with pytest.raises(cloud_config.CloudSetupError, match='benötigt iCloud Drive'):
+            cloud_config.validate(config, 'oc_test')
+    assert config.read_text() == body
 
 
 def test_missing_runtime_refuses_password_preparation_before_process(monkeypatch):

@@ -35,7 +35,12 @@ NEW_LANGUAGES = set(LANGUAGES) - {"en", "de", "fr", "es", "it", "pt", "nl"}
 
 
 def placeholders(value):
-    return sorted(re.findall(r"%(?:\d+\$)?(?:@|[ds])|%%", value or ""))
+    # Include length modifiers: dropping %lld silently missed broken 64-bit
+    # preview/size placeholders even while declaring a locale structurally valid.
+    return sorted(re.findall(
+        r"%(?:\d+\$)?[-+#0 ]*(?:\d+|\*)?(?:\.(?:\d+|\*))?"
+        r"(?:hh|ll|[hljztL])?[@diuoxXfFeEgGaAcspn%]", value or ""
+    ))
 
 
 def android_strings(directory):
@@ -73,18 +78,22 @@ def main():
         if code in NEW_LANGUAGES:
             assert set(android) == set(android_base), (code, "incomplete Android locale")
             ios = json.loads((IOS / f"Localization-{code}.json").read_text())
-            assert set(ios) == set(ios_base), (
-                code,
-                "iOS key set",
-                sorted(set(ios_base) - set(ios)),
-                sorted(set(ios) - set(ios_base)),
+        else:
+            ios = swift_dictionary(swift_source, code)
+        # The built-in dictionaries must satisfy the same full gate as JSON
+        # locales; an English fallback is not a translated resource entry.
+        assert set(ios) == set(ios_base), (
+            code,
+            "iOS key set",
+            sorted(set(ios_base) - set(ios)),
+            sorted(set(ios) - set(ios_base)),
+        )
+        for key, source in ios_base.items():
+            assert placeholders(ios[key]) == placeholders(source), (
+                code, key, "iOS placeholders"
             )
-            for key, source in ios_base.items():
-                assert placeholders(ios[key]) == placeholders(source), (
-                    code, key, "iOS placeholders"
-                )
 
-    controller = (IOS / "ViewController.swift").read_text()
+    controller = "\n".join(path.read_text() for path in sorted(IOS.glob("ViewController*.swift")))
     activity = (ROOT / "app/src/main/java/com/opencommander/MainActivity.java").read_text()
     for code in LANGUAGES:
         assert f'"{code}"' in controller, (code, "missing from iOS picker")

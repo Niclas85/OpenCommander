@@ -1,0 +1,522 @@
+{
+  "observedAt": "2026-11-04T19:31:29.630409+00:00",
+  "reference": "4f8a05db4085697646bb1a543f1fc9591d18f62e",
+  "scope": "targeted current-reference audit, not exhaustive feature parity certification",
+  "previousGoalTurn": "progress: native destination parent defect reproduced/fixed, sixteen groups,253-line regression and QA build; mouse transfer not passed",
+  "newestLinuxCommitReviewed": "db8de8f6a6478d4a0e64b1b9bbd1e6e030d8a98f",
+  "reviewedReferenceRequirements": [
+    "JOB-03 parallel1/2/4 jobs",
+    "REC-01 saved restart/resume",
+    "CLOUD-03 complete D1 online actions and independent provider view",
+    "CLOUD-04 controlled network loss/retry without source loss or duplicates"
+  ],
+  "findings": [
+    {
+      "classification": "implemented with bounded earlier evidence",
+      "feature": "New File/archive presentation/latest Linux copy UI changes",
+      "reference": "linux/opencommander/ui.py, operations.py, resumable_copy.py at db8de8f",
+      "evidence": "docs/mac-new-file-archive-parity-2026-10-30.md; New menu, exclusive creation/Undo and archive format labels; Build 617 verified short blocker IDs in the compact and expanded queue, then released exactly the blocked job with byte-exact content and one History entry; docs/mac-transfer-metrics-parity-2026-10-26.md"
+    },
+    {
+      "classification": "not a current gap",
+      "feature": "Replace is not yet available message",
+      "evidence": "OneDriveBrowser.conflictChoice false branch exists, but both current destinationPlan callers pass allowReplacement:true; dead fallback text is not missing replacement behavior"
+    },
+    {
+      "classification": "confirmed implementation gap",
+      "feature": "whole directory copy from known generic provider to known generic provider through application lifetime queue",
+      "sourceEvidence": [
+        "OneDriveBrowser.receiveOnline queuedAdmission admits directories only for native OneDrive target",
+        "PendingCrossCloudMove.prepare readOnlyTreeCopy requires target is OneDriveClient; copyOnly rejects other directories",
+        "CloudTransferCheckpoints.queueRecoveryEligible only native-tree directory copy or flat file"
+      ],
+      "referenceEvidence": [
+        "Linux MainWindow.transfer uses common transfer store for selected paths/cloud mount endpoints without a directory exclusion",
+        "Linux TransferStore.create persists sources/roots for common resumable file/tree engine"
+      ],
+      "actualBaseline": "r368 focused contract exits1 with PARITY_GAP/cloud_invalid before provider mutations; complete source tree remains unchanged",
+      "nextImplementation": [
+        "typed generic-provider directory publication with captured created object identities, exact descendant proof and destination-only Undo",
+        "persist immutable readonly source/frozen payload claims across queue pause/reopen",
+        "wire existing browser producer and recovery eligibility for ordinary provider directory copies",
+        "include this focused contract in default regression once implemented; add actual pause/reopen/lost-reply/substitution cases before claiming completion",
+        "then extend required replacement/move directions; do not claim the smaller new-copy shape as full parity"
+      ]
+    },
+    {
+      "classification": "needs reference/reachability audit, not automatically a missing user function",
+      "feature": "legacy standalone onlineMove/localMove queue kinds",
+      "evidence": "queueRecoveryEligible defaults false for these shapes; most current browser producers use outer upload/replacement/cross checkpoints. Audit the actual reachable foreground recovery path before adding a separate queue feature."
+    },
+    {
+      "classification": "known guarded behavior, scope needs explicit mapping",
+      "feature": "native Google original mutations",
+      "evidence": "RemoteFileClient.remoteSnapshot refuses unknown-size native originals while export-aware copy/preview works. This is separate from copied export-byte behavior, not proven equivalent to Linux mounted-provider native-original actions."
+    },
+    {
+      "classification": "confirmed queue-recovery gap; simulated provider commit followed by lost reply reproduced at transport",
+      "feature": "same-account atomic relocation on direct providers and native Google document moves",
+      "reviewedAt": "2026-11-21",
+      "referenceEvidence": [
+        "4f8a05db:linux/opencommander/ui.py MainWindow.transfer sends selected mounted paths through the common transfer store"
+      ],
+      "sourceEvidence": [
+        "OneDriveBrowser.receiveOnline handles native Google moves before durable queue admission; it records Undo only after the provider call returns.",
+        "For same-account moves without replacement, receiveOnline admits an atomic relocation only for native OneDrive. Direct-provider moves use the foreground branch and write History only after provider acknowledgement and metadata verification.",
+        "PendingCrossCloudMove.prepare binds its existing atomic mode to OneDrive drive/object identity; routing direct providers through that mode would not establish their identity or recovery semantics.",
+        "The older onlineMove journals are still read by the foreground recovery dialog. They do not cover an interrupted foreground atomic relocation before it writes a History receipt."
+      ],
+      "acceptance": "Use isolated supported provider test accounts. Interrupt after the provider commits before returning a reply and before the app records History. On a new process, classify the original ID at the original or destination path, reject a foreign occupant, and demonstrate one terminal History receipt and exact Undo without a second mutation.",
+      "observedEvidence": [
+        "The isolated Google URLProtocol fixture applied a single conditional PATCH and then returned a connection loss.",
+        "A new metadata HTTP client read the same original object ID in the destination folder; retrying with the old revision did not mutate it.",
+        "Storage identity suite produced 55 PASS groups. The fixture does not establish app restart recovery, queue History, or Undo."
+      ],
+      "followUp": [
+        "Native Google same-account document move passed live controlled process death, reopening, one History receipt and cold Undo with the same document ID, type and content.",
+        "Independent Dropbox rclone moveto preserved the provider IDs and metadata of a folder, nested empty directory and file in both directions in the same account. The application queue and crash boundary for this provider remain open.",
+        "Direct Graph OneDrive uses a different existing native queue branch; this Dropbox result does not certify rclone-backed OneDrive or other configured accounts.",
+        "Direct rclone move and return of an ordinary Google Drive folder preserved all IDs, bytes and nested empty directories. The moved folder modification time changed on both moves; descendant metadata stayed exact. A recovery proof needs to permit the expected root metadata change and still verify every descendant."
+      ]
+    }
+  ],
+  "environment": {
+    "fullLinuxPytestExecuted": false,
+    "reason": "no linux/.venv/bin/python and no host PySide6; do not invent Linux GUI run evidence",
+    "mouse": "last actual attempt locked mid-observation and produced no target; unlock/visible-app request remains pending",
+    "hardware": "last read-only probe: Elements absent, no SMB mount,192.168.0.22:445 connection exit1"
+  },
+  "acceptance": {
+    "complete": false,
+    "native_verified": 53,
+    "partial": 97,
+    "environment_required": 8,
+    "total": 158,
+    "WebDAV": "excluded"
+  },
+  "production": "signed/notarized1.3 Build29 unchanged; prepared QA r365 unchanged because this turn changes focused tests/audit only",
+  "sourceSHA256": {
+    "ios/OpenCommander/OneDriveBrowser.swift": "4aca9554cec128acb794739b6a5500a56bacf775b1628a9edbb4ccbe18dbe224",
+    "ios/OpenCommander/OnlineUndo.swift": "0e9d35ec9b26c66058b2ce37eda8399c25b26153f406b47aa767c9d0cea0ff9d",
+    "ios/OpenCommander/CloudTransferCheckpoints.swift": "bd1228662d0353b5ad75ea21d8e8d1c78bdf4639c0677e143f1d18eb626fa068",
+    "ios/tests/CloudCheckpointTests/ProviderDirectoryCopy.swift": "e083b5d80aab97de5265ebd11435e0f1b9865b83a5f153848606fab8a82573f4",
+    "ios/tests/CloudCheckpointTests/main.swift": "c1174123f5da18a04a410a2c5ff2665d246cf26a0fab8be49b22ef1f5974b936",
+    "tests/run-cloud-checkpoint-tests.sh": "af14793bdb7b463018c75e23d0f6ecddc8e53bbdaffa7ef08b5c8d0b64140466"
+  },
+  "followUp20261104": {
+    "referenceFetched": "4f8a05db4085697646bb1a543f1fc9591d18f62e",
+    "directoryCopy": "new non-replacing shape implemented and wired, seven controlled known-provider groups in default regression r377; full runner exit0/260 PASS lines (includes summaries)",
+    "notCertified": [
+      "generic directory replacement/move queue shapes",
+      "earlier write-interruption boundaries",
+      "all-provider/parallel matrix",
+      "real online-provider GUI acceptance",
+      "full 158-case Linux ledger"
+    ],
+    "details": "docs/mac-provider-directory-queue-2026-11-04.md",
+    "macBuild": "r378 Catalyst QA Build31 build/signature/start passed",
+    "productionInstalled": false,
+    "liveGoogle": "r379 own QA folder copied Keep Both, History Undo and completed-card removal passed; copy active9min14s, performance open",
+    "latestRegression": "r543 full terminal0,448 PASS lines incl summaries; r53752 download groups/r53843 core groups/r5465 card groups terminal0. Exact completed download totals survive real owned process-death recovery and receipt-before-index cold load.",
+    "latestQA": "QA49 r544 built/signed/strict deep verified/launched; actual54B OneDrive download counters54/54B,1/1files remain after verified process exit/reopen; RemoveAllCompleted empties display/index while History/receipt/files remain. Production29 unchanged.",
+    "liveReopen": "r390/r525 own Google queue pause/app-close/reopen/same request/resume completed, History Undo and card removal now visibly passed; 146B copy active593.68s, performance open",
+    "nextConfirmedGap": "Native same-parent case-only naming/rename admission remains untested; legacy flat cancellation/publication and cross-provider scaling/export/reachability still open.",
+    "genericDirectoryMove": {
+      "implemented": "non-replacing known generic source/target queued move; source retention, durable History and two-sided Undo",
+      "focused": "r399 exit0, four groups",
+      "defaultRegression": {
+        "log": "cloud-checkpoint-r400.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 273,
+        "moveGroups": 7
+      },
+      "notCertified": [
+        "actual process death for new move format",
+        "generic directory replacement",
+        "native OneDrive SDK directory source to generic target",
+        "live provider direction/parallel matrix",
+        "raw Undo replay"
+      ]
+    },
+    "genericDirectoryReplacement": {
+      "implemented": "typed old-target descendant authority plus newly created target capability; common queued copy/move, durable completion/History and deterministic two-sided Undo",
+      "baseline": "r403 exit1/cloud_invalid",
+      "focused": "r404 two groups/r405 eight groups exit0",
+      "defaultRegression": {
+        "log": "cloud-checkpoint-r406.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 284,
+        "replacementGroups": 10,
+        "additional": "copy/move ancestor-overlap zero-write refusal"
+      },
+      "notCertified": [
+        "explicit Cancel before source retention/publication",
+        "actual process death for replacement and new move shapes",
+        "live provider/direction/parallel matrix",
+        "generic local directory upload/move queue admission"
+      ]
+    },
+    "replacementCancellation": {
+      "baseline": "r409 exit1 before-mutation copy cancel",
+      "focused": "r410 exit0,9 groups",
+      "default": {
+        "log": "cloud-checkpoint-r411.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 297,
+        "cancelGroups": 13
+      },
+      "policy": "no provider mutation during reconciliation; untouched original cancels normally; partial replacement retains recoverable failed job; final target-only commitment is a copy receipt; retained source commitment is a move receipt",
+      "localization": "r412 exit0 with bounded generated old-target recovery names",
+      "limits": [
+        "actual process death of new replacement/cancel shape",
+        "live-provider matrix",
+        "automatic rollback of partial replacement is not performed"
+      ]
+    },
+    "genericProcessDeath": {
+      "baseline": "r418 first eight actual SIGKILL groups passed, ninth incorrectly converted cancelled copy into source move",
+      "fix": "persistent coldCancellationRecovery, passive reopen, first explicit retry reconciles only; bound account/reader checks retain ownership",
+      "focused": "r419 exit0,9 actual own process-death groups",
+      "default": {
+        "log": "cloud-checkpoint-r421.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 306
+      },
+      "core": "r420 exit0,33 groups including5 controlled-index branches",
+      "presentation": "r422 resource checks exit0 / r423 cards exit0; r424 test-only compiler expression fixed for r425",
+      "notCertified": [
+        "more process-death/failure/provider/parallel combinations",
+        "actual provider APIs/GUI",
+        "full Linux manual ledger"
+      ]
+    },
+    "localGenericDirectory": {
+      "baseline": "r428 queue admission false before provider writes",
+      "implementation": "typed local upload/replacement/move producer, durable progress/retention/History/Undo and shared read-only target-commit cancellation",
+      "focused": "r429 exit0/10; r430 exit1 lost committed-copy receipt; r431 exit0/14",
+      "default": {
+        "log": "cloud-checkpoint-r432.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 333,
+        "localDirectoryGroups": 13,
+        "localCancelGroups": 14
+      },
+      "QA": "r433 Build38 built/strict ad hoc signature exit0, not launched or installed",
+      "limits": [
+        "known direct provider profiles only; controlled Drive/Dropbox-style local target transports",
+        "actual process death for local grant/retention/cancellation shape",
+        "generic non-replacing folder Undo replay",
+        "real provider/GUI/native rendered Keep Both path labels",
+        "conservative parent-wide parallel reservations",
+        "direct iCloud/other protocol queue admission not newly enabled"
+      ]
+    },
+    "genericUndoRetirement": {
+      "baseline": "r437 repeat non-replacing directory Undo fails remote_missing",
+      "fix": "optional publisher-bound saved retirement nonce, raw provider ID and exact descendant/namespace/account proof, read-only repeat; legacy receipts not upgraded",
+      "focused": "r439 exit0/2 replay groups; r440 exit0/12 actual local SIGKILL groups",
+      "default": "r441 exit0/351 PASS incl summaries; six replay groups include foreign same-byte root/child, account and namespace refusal with zero writes",
+      "notCertified": [
+        "live-provider APIs and GUI",
+        "native SDK directory source->generic target Move",
+        "native/legacy late-copy cancellation",
+        "original manual ledger and external pointer acceptance"
+      ]
+    },
+    "referenceFetchRechecked": "current turn git fetch origin codex/linux-desktop again returned4f8a05db4085697646bb1a543f1fc9591d18f62e",
+    "nativeSourceProviderDirectory": {
+      "baseline": "r444 terminal1: native source directory not durably queue eligible before provider writes",
+      "implementation": "nativeProviderMoveQueueVersion preserves original native drive/ID/revision map separately from frozen SHA manifest; source/parent/alias reservations recognize only bound original or own retained root; generic target capability remains mandatory; actual receiveOnline producer admits the new shape",
+      "focused": "r445 exit0/4; r446 exit0/10; r447 full351+10 passed then own simulated Graph store lock prevented child; r448 after harness store release exit0/12",
+      "default": {
+        "log": "cloud-checkpoint-r449.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 363,
+        "nativeSourceGroups": 12,
+        "actualNativeSourceSIGKILLGroups": 2
+      },
+      "notCertified": [
+        "live OneDrive SDK account->Drive/Dropbox/OneDrive target matrix",
+        "native SDK source->native SDK target directory move",
+        "full original manual GUI/external mouse acceptance",
+        "native/legacy target-only late cancellation outside this new format",
+        "native source root/child/share/alias/network/performance/parallel matrix"
+      ]
+    },
+    "nativeTargetCancellation": {
+      "baseline": "r452 terminal1 published target lost copy receipt",
+      "implementation": "read-only inner/native outer publication/replacement commitment readers bound to journaled root/descendant IDs, revisions, bytes and original frozen download; shared local typed-tree dispatch; partial replacements retain recovery/claims; actual move reported only after retained source",
+      "focused": "r4536 cross-copy groups; r45426 local groups; r4558 cross-copy groups with2 actual own Cancel-reader SIGKILLs; r4583 cross-move target-only/partial cases; all terminal0",
+      "default": {
+        "log": "cloud-checkpoint-r461.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 384,
+        "duplicateInvocationRemoved": true
+      },
+      "limits": [
+        "controlled Graph/source-provider transports, not live account GUI/native pointer acceptance",
+        "legacy flat lost-publication not newly certified",
+        "remaining native-to-native queued Move and protocol/export/parallel/account/share/network/performance cases"
+      ]
+    },
+    "nativeNativeReplacingDirectory": {
+      "baseline": "r464 terminal1 queue ineligible",
+      "implementation": "nativeNativeMoveQueueVersion1, original native revision/drive/parent scopes, frozen SHA binding distinct from native versions, persisted native completion before source retention; actual receiveOnline producer admits replacing same-connection folders",
+      "focused": "r4656 groups terminal0; r466 test-only async assertion compile error, r467 corrected12 groups terminal0 incl one actual own process SIGKILL",
+      "default": {
+        "log": "cloud-checkpoint-r468.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 396
+      },
+      "notCertified": [
+        "IMPORTANT: current copying/retention protocol allocates destination IDs; actual same-account server-side move preserving original source IDs/metadata/sharing is still required, not signed off",
+        "multiple independent native accounts/profile UI not newly implemented by this protocol",
+        "live account/share/alias/network/performance/parallel and original manual/external pointer acceptance",
+        "post-Cancel source edits and source lease read-cost scaling after freeze"
+      ]
+    },
+    "nextPrimaryGap": "same-account native replacement must move original source IDs server-side; current v1 copy/retain is a provisional recovery protocol, not final identity/sharing parity",
+    "nativeAtomicReplacementMove": {
+      "implemented": "new same-account/endpoint/drive replacing directory operations move original native containers server-side; exact old target retention, conditional rollback, durable typed receipt/History and two-step original-ID Undo",
+      "focused": "r477 exit0,15 groups; r474 includes4 actual own-child SIGKILL boundaries",
+      "defaultRegression": {
+        "log": "cloud-checkpoint-r478.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 411
+      },
+      "independentReadback": "15 owned History files, exactly one History/cloud record each; new typed proof/current original source ID/previous original old target ID; sourceRestore absent",
+      "legacy": "previous copy/retire journals retain original protocol; fixture producer explicitly opts in, not default UI",
+      "notCertified": [
+        "live sharing/permissions/metadata/account/drive matrix",
+        "ordinary non-replacing foreground native move lost-reply/History",
+        "full original manual158 ledger or pointer/endurance acceptance"
+      ],
+      "scaling": {
+        "focused": "r483/r484 exit0; full r485 exit0",
+        "files": [
+          100,
+          200
+        ],
+        "GraphRequestsEach": 427,
+        "previousGraphRequestsEach": 472,
+        "requestsSaved": 45,
+        "listedEntriesEach": 4,
+        "payloadDownloadsEach": 0,
+        "guardPolicy": "one duplicate full footprint resolution removed between read-only observations; fresh full check immediately before conditional mutation and all completion/cancel checks retained",
+        "limit": "high constant metadata request overhead still open; controlled transport only; separate cross-provider native-source map scaling unmeasured"
+      },
+      "acceptedCancelChildEdits": "r484/r485 terminal0: latest own child bytes/versions after accepted Cancel at source-relocated and old-target-retained phases survive read-only reconciliation, explicit Resume and original-ID Undo"
+    },
+    "historicalGapr395": "r395 ordinary generic-provider directory move not admitted/recoverable through common queue; source/target unchanged; focused contract exit1",
+    "nativeOrdinaryDirectoryRelocation": {
+      "baseline": "r489 exit1 preparation/admission refused",
+      "implementation": "new same native endpoint/account/drive folder relocation moves original raw source ID server-side; durable phase/receipt, nativeMove proof, shared queue and typed original-ID Undo; no copy/upload/delete",
+      "focused": "r4907/r49110/r49813 groups exit0; r491/r498 include2 actual own SIGKILL boundaries",
+      "default": {
+        "log": "cloud-checkpoint-r494.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 428,
+        "newGroups": 12
+      },
+      "rootDestination": "r498 focused terminal0, test-only addition after full run, identical application sources",
+      "independentHistoryReadback": "r49411 completed+1 early Cancel; r49812 completed+1 early Cancel; each completed exactly one original-ID nativeMove History/cloud entry",
+      "targetResponse": "metadata ID must equal admitted native parent ID, or actual account-root ID for historical nil root; explicit wrong-ID response test requires zero writes",
+      "limits": [
+        "native directory only; native regular-file foreground move still unverified",
+        "live account/drive/share/API behavior and GUI reachability not certified",
+        "post-forget cancelled checkpoint/orphan re-admission not covered",
+        "full original158 manual/external/endurance/device acceptance unchanged"
+      ]
+    },
+    "cancelledCheckpointRetirement": {
+      "baseline": "r499 exit1: forgotten cancelled checkpoint becomes unowned recovery offer",
+      "implemented": "fsynced per-checkpoint typed UUID/kind/request fingerprint before card removal; ownership retained, old nonce/kind replay denied before provider access, provider journals/Undo preserved; new explicit same-path transfer has new source proof/nonce",
+      "schema": "existing queue filename; index v2/retiredFormat2/minimum marker count; individually typed marker format1; canonical filename/record binding and live/cold loss/malformed refusal; valid-present old formats migrate",
+      "focused": "r50413 native ordinary relocation groups, actual session ownership/reopen/no re-admission reads",
+      "default": {
+        "log": "cloud-checkpoint-r511.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 429
+      },
+      "core": {
+        "log": "cloud-queue-r510.log",
+        "exit": 0,
+        "groups": 38,
+        "actualOwnRetirementSIGKILL": 1
+      },
+      "legacyFixtureCorrection": "r505 old test tried to re-enqueue identical forgotten Cancel; r508429-line pass verifies fresh source proof/new checkpoint explicit operation while old ownership stays retired",
+      "individualMarkerBaseline": "r509 exit1; final counted format refuses missing file live and cold",
+      "hostFailureGuard": "malformed ledger blocks new queued/foreground admission; no instantaneous rollback of issued external requests claimed",
+      "independentReadback": "empty cards, index2/format2/count1, one version1 marker/32-byte fingerprint matching retained original checkpoint, no History for Cancel",
+      "notCertified": [
+        "live provider/GUI test",
+        "all original manual158/endurance/device cases"
+      ]
+    },
+    "nativeRegularFileRelocation": {
+      "baseline": "r513 exit1 ordinary native file move not durably admitted",
+      "implemented": "new raw-ID metadata format2/isDirectory=false, same native endpoint/account/drive regular-file move/replace move, no payload download/copy/upload/delete, typed original-ID Undo; old directory format1 retained",
+      "focused": "r51413/r51616 groups terminal0,2 actual own-child SIGKILL boundaries; file/folder replacement and foreign source-slot refusal",
+      "progressFix": "r517 found completed Cancel file count stale; validated file receipt now derives1/1files/0 content bytes at normal/late Cancel/cold recovery",
+      "default": {
+        "log": "cloud-checkpoint-r523.log",
+        "exit": 0,
+        "PASSIncludingSummaries": 446
+      },
+      "core": {
+        "log": "cloud-queue-r522.log",
+        "exit": 0,
+        "groups": 40
+      },
+      "client": {
+        "log": "onedrive-r520.log",
+        "exit": 0,
+        "PASSLines": 79
+      },
+      "independentReadback": "15 completed file records+1 early Cancel,2 exact-old-ID replacements;13 completed directory records+1 early Cancel; typed file2 versus unchanged directory1",
+      "limits": [
+        "controlled SDK/client transports; live account/drive/share/UI not certified",
+        "case-only naming and other remaining software/manual/external/device scopes open"
+      ],
+      "liveBounded": "r528/r534 real QA48 own54B native same-drive move through Command-X/V, format2/nativeMove receipt+History27, originalID preserved, HistoryUndo27 restored same ID and empty target; does not certify other accounts/drives/shares or live Pause boundaries."
+    },
+    "currentUIFollowUp": "r536 native OneDrive->Finder actual pointer export exactSHA passed; r542 Finder Command-drag->OneDrive committed localMove, Undo28 restored exact Finder SHA. r539 actual NAS SMB backend acceptance and independent file/xattr readback passed. NAS GUI still blocked in app kernel open despite external own-directory read31ms; user asked once about possible system permission, tool cannot control protected UserNotificationCenter; no bypass.",
+    "identicalContentReplacementUndo": {
+      "baseline": "r529 actual native controlled SDK fails same way as live QA47 Undo24",
+      "fix": "already-undone read-only optimization requires saved previous object identity before matching content; nonmatching candidate proceeds through ordinary independent current+backup proofs",
+      "focused": "r5309 groups pass, includes read-only retry and zero-write foreign identical target refusal",
+      "default": "r532448 PASS lines terminal0",
+      "live": "QA48 same persisted History24 Undo succeeds; original previousID restored, Undo disabled",
+      "limits": "bounded owned file case, no blanket account/provider/manual158 certification"
+    },
+    "downloadCompletionCounters": {
+      "baseline": "r535 focused exit1 reproduces observed unknown final card counters",
+      "implementation": "optional display-only completedProgress from verified publication journal persists in completion receipt; complete/valid/download-only guard; does not grant transfer/Undo authority; old receipts remain unknown rather than fabricated",
+      "tests": "r53752/r53843/r543448/r5465 terminal0",
+      "live": "QA49 exact54B/1file live card, SHA check, process exit/reopen, RemoveAllCompleted/History retention all passed",
+      "scope": "file/tree/zero-byte/replace/move, both publication engines and controlled actual process-death boundaries; no new all-provider/manual158 certification"
+    },
+    "NASAvailable20261104": {
+      "share": "192.168.0.22/Public",
+      "backend": "r539 terminal0; independently verified four3MiB+17B hashes and four xattrs",
+      "limits": "Elements absent; injected lost acknowledgement over actual SMB, no physical outage; explicit ACL unsupported and refused before source removal; NAS GUI remains unaccepted",
+      "latestLive": "User confirmed network-volume access; QA50 opens exact owned SMB child and native OneDrive download passes actual54B independent SHA, completed54/54,1/1 and cold QA52 card retention. No Elements test; no physical network disconnect."
+    }
+  },
+  "nativeCaseOnlyRenameR564": {
+    "classification": "corrected with synthetic regression and actual native QA52 UI/cold reopen/Undo evidence",
+    "evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/continuation-r564.json",
+    "fullRegression": "r585 exit0,481 PASS lines including summaries; native client r58080 PASS lines",
+    "coreRegression": "r560 exit0,43 groups",
+    "cardRegression": "r561 exit0,5 groups",
+    "rootExtension": "r563 exit0,30 focused groups including8 root-level groups",
+    "production": "Build29 unchanged",
+    "liveEvidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/live-native-case-NAS-r591.json",
+    "producerFix": "real Graph children projection now includes file; actual typed Rename/nativeMove2 queued with original ID",
+    "legacyUndoFix": "old relocate receipt excludes only its own raw ID from same-parent folded collision, foreign target remains refused; existing failed History31 Undo passed",
+    "currentUI": "QA52 running, original own name/ID restored and UTF-8 content read; installed Build29 unchanged"
+  },
+  "currentEndurancePreflightR567": {
+    "classification": "fresh current r595 short smoke passed; new7200s r596 running with~3GiB host reserve; not accepted yet",
+    "baseline": [
+      "r566 missing compile dependency",
+      "r567 synthetic storage identity operation absent"
+    ],
+    "historicalResult": "r70–r98 two-hour pass retained only with recorded source hashes",
+    "currentSmoke": "r570 exit0; four lanes, configured10s, observed13.44s",
+    "fullRun": "r571 terminal wrapper1, failed disk capacity; terminal record endurance-terminal-r571-r590.json",
+    "cleanup": "r58916 closed QA roots archived to own NAS with full raw/decompressed proof; r593157 exact compiler archive files relocated; r594 whole owned derived cache sequentially proved then removed locally; ~3GiB free",
+    "newFullDuration": "r596 session24607, endurance-running-r596.json; final=endurance-final-r596.json",
+    "reportReserve": "own4MiB released before final JSON to improve failure reporting; no claim of guaranteed success under host disk exhaustion"
+  },
+  "nativeRetainedReadProofR575": {
+    "classification": "corrected",
+    "baseline": "r573 terminal1, new foreign empty child inserted during retained source content snapshot escaped two earlier revision snapshots",
+    "fix": "same two ID/revision snapshots now bracket byte read; no checks removed",
+    "focused": "r57513 groups exit0",
+    "full": "r585481 PASS lines including summaries,exit0",
+    "scaling": "r57220/40 extra leaves require5219/12019 Graph requests and132/252 downloads during transfer; above-linear cost remains open, no performance pass"
+  },
+  "followUp20261104BatchCase": {
+    "observedAt": "2026-11-04T20:43:27.906512+00:00",
+    "status": "confirmed higher-level local case-only rename gap corrected and native cold Undo verified",
+    "evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/continuation-r614.json",
+    "manualCounts": {
+      "native_verified": 55,
+      "partial": 95,
+      "environment_required": 8
+    },
+    "production": "Build29 unchanged",
+    "goalComplete": false
+  },
+  "followUp20261104D2NativeSnapshot": {
+    "observedAt": "2026-11-04T21:04:37.578909+00:00",
+    "evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/continuation-r634.json",
+    "manual": {
+      "native_verified": 56,
+      "partial": 94,
+      "environment_required": 8
+    },
+    "complete": false
+  },
+  "followUp20261104NASBoundedJournal": {
+    "observedAt": "2026-11-04T21:48:50.412164+00:00",
+    "evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/continuation-r654.json",
+    "manual": {
+      "native_verified": 56,
+      "partial": 94,
+      "environment_required": 8
+    },
+    "complete": false
+  },
+  "referenceRecheck20261203": {
+    "linuxRemoteHEAD": "4f8a05db4085697646bb1a543f1fc9591d18f62e",
+    "latestLinuxFeatureCommit": "db8de8f",
+    "localCopyAndResume": {
+      "currentSource": [
+        "DurableTransferQueue.resumeMatchingIntents",
+        "DurableTransferQueue.blockingTransferIDs"
+      ],
+      "ledger": [
+        "JOB-03",
+        "REC-01"
+      ],
+      "testedScope": "The Mac ledger contains the actual Copy command, identical-job recovery and owned destination proof. Direct cloud and hardware cases retain their own acceptance requirements."
+    },
+    "ordinaryDirectProviderTreeCopy": {
+      "currentSource": [
+        "OneDriveBrowser.receiveOnline providerDirectoryTransfer",
+        "CloudTransferCheckpoints.queueRecoveryEligible providerTreePublication",
+        "CommanderProviderTreePublication"
+      ],
+      "priorFinding": "The former blanket rejection of directory copies in the generic provider queue no longer describes supported provider pairs.",
+      "remaining": "Each account and live provider combination needs its own results."
+    },
+    "sameAccountRelocation": {
+      "currentSource": [
+        "OneDriveBrowser.receiveOnline googleDirectoryMove",
+        "CloudFileClient.supportsProviderRelocation (Dropbox and Google Drive)",
+        "CloudTransferCheckpoints.readCancellationOutcome"
+      ],
+      "liveComponentEvidence": [
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/live-drive-same-account-r2752/proof.json",
+        "ntfs/NTFS3G/.build-native/acceptance-20261030/live-dropbox-same-account-r2744/proof.json"
+      ],
+      "priorFinding": "The supported direct providers now use a durable same-account relocation path. Owned real Google Drive and Dropbox folder tests previously verified server identity, commit before lost acknowledgement, cold reopen, one History entry and cold Undo through the actual queue components.",
+      "remaining": "Other applicable provider variations remain open. Live process death after the provider commits is covered separately by component evidence; the visible Dropbox test used a normal restart after completion.",
+      "visibleMac627GoogleDrive": {
+        "evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/visible627-same-account.uxIL4I65/proof.json",
+        "moveAndUndoVerified": true,
+        "undoRequiredRetry": true,
+        "providerIDsAndBytesVerified": true
+      },
+      "visibleMac627Dropbox": {
+        "evidence": "ntfs/NTFS3G/.build-native/acceptance-20261030/visible627-dropbox-relocation.jhkqeaj0/proof.json",
+        "moveAndUndoAfterAppRestartVerified": true,
+        "initialMoveRequiredRetry": true,
+        "providerIDsAndBytesVerified": true,
+        "workerSeconds": 205.61
+      }
+    }
+  }
+}

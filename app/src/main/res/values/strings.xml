@@ -131,4 +131,10 @@
     <string name="move_cleanup_failed">Source cleanup failed. The complete copy has been retained at: %1$s</string>
     <string name="recovery_retained">Recovery files have been retained at: %1$s</string>
     <string name="operation_cancelled">Operation cancelled. Completed items can be undone.</string>
+    <string name="share_download">Download with OpenCommander</string>
+    <string name="share_download_confirm">Save the shared files to Downloads and open the first one?</string>
+    <string name="share_download_unsupported">Share a file or a direct HTTPS download link (up to 32 files).</string>
+    <string name="share_download_failed">No file was saved. Check the file, link or free space and try again.</string>
+    <string name="share_download_partial">Some files could not be saved. The rest are in Downloads.</string>
+    <string name="share_download_cancelled">Download stopped. Any completed files are in Downloads.</string>
 </resources>

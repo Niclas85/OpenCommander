@@ -1,0 +1,19 @@
+# Native Google custom-client input validation
+
+Signed isolated QA167, own new unsaved connection wizard. Existing real connections were not edited. This report records the native observations completed before the later interruption/OneDrive user report.
+
+Opened Settings → Add location → Google Drive online → custom desktop registration. Tested a synthetic client ID alone, a synthetic secret alone and both fields empty with custom registration selected. All were rejected with the explicit invalid desktop registration message explaining Google's required pair and that no account was saved. The first two presented alerts; the final attempt retained the inline error (no additional alert is claimed during the prior alert dismissal).
+
+The fake secret's accessibility value was masked with bullets. No real credentials were entered. Cancel closed the new wizard, and both original pane paths were still present. Independently hashed the existing public connection-record bytes before and after: identical, exactly two stored profiles. This does not assert that unrelated preference bytes or backend refresh-token files were audited.
+
+AUTH-09 remains partial: valid-pair authorization and a real client replacement were not exercised. This run proves only the native incomplete/empty-input handling, masking, cancellation and preservation of existing public references. It does not claim a completed provider sign-in, denied/expired OAuth sequence or zero network calls from external instrumentation.
+
+Evidence: `ntfs/NTFS3G/.build-native/acceptance-20261030/google-expert-input-r1236.json`. No source change was required by these checks.
+
+## Nativer Nachtest mit Build 609
+
+3. Dezember, notarisierter Build 609: In einem separaten nativen Google-Testprofil wurde eine einzelne Client-ID ohne Secret mit einer eindeutigen Meldung abgewiesen. Zwei vollständige synthetische Client-Paare wurden über die sichtbare Reparaturfunktion nacheinander autorisiert und erst nach verifizierter Liste gespeichert. Der Testadapter sah je einen neuen Autorisierungsaufruf in getrennten Konfigurationsordnern, die Orts-ID blieb gleich. Seine erste Listenprüfung scheiterte an einer zu engen Testadapter-Pfadprüfung. Nach Korrektur des Adapters speicherte «Test and save» denselben Entwurf ohne erneute Autorisierung. Die leere Eingabe zwischen beiden Paaren liess den ersten gespeicherten Eintrag und seine Konfigurationsdatei bytegenau erhalten. Die sichtbare Liste zeigte jeweils die eigene Testdatei. Die private Testumgebung wurde entfernt. Google wurde bei diesem Lauf nicht kontaktiert. Die Live-Autorisierung mit zwei gültigen eigenen Google-Registrierungen bleibt offen.
+
+## Eigener Einstieg für vorhandene Registrierungen in Build 652
+
+5. Dezember 2026, signierter Mac-Build 652. Ein separater Google-Menüeintrag führt aus «Verbindungen» und aus den Ortseinstellungen direkt zu den Feldern für eine vorhandene eigene Desktop-Registrierung. Der normale Google-Eintrag startet den Browser-Ablauf automatisch. Der native Test mit kontrolliertem Transport wies leere Felder und eine einzelne Client-ID vor jedem Transportaufruf ab. Nach Wechsel der ID setzte der Testadapter genau das vollständige neue Paar ein. Nach erfolgreicher Liste wurde genau eine neue Verbindung gespeichert. Der Abbruch über die Ortseinstellungen erzeugte keine Anfrage. Der bisherige Testort und seine Konfiguration blieben bytegleich. Der zusätzliche Live-Lauf mit der vorhandenen Google-Registrierung erreichte den Browser-Schritt. Innerhalb von 55 Sekunden kam keine erfolgreiche Rückgabe mit sichtbarer Dateiliste zustande. Die isolierte Test-App wurde beendet und ihre Konfiguration entfernt. Die bestehende Google-Konfiguration blieb bytegleich. Der Build ist signiert und lokal geprüft. Alle 42 dateihinterlegten NTFS-Treiberabschnitte, Berechtigungen und Profile entsprechen Build 650. Die Live-Prüfung mit zwei gültigen Desktop-Registrierungen bleibt offen.

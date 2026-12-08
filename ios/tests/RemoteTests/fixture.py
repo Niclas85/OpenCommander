@@ -39,11 +39,44 @@ askpass_path = root.parent / "synthetic-agent-askpass"
 askpass_path.write_text("#!/bin/sh\nprintf '%s\\n' 'synthetic-agent-passphrase'\n", encoding="utf-8")
 os.chmod(askpass_path, 0o700)
 
+def drop_after_rename(source, destination):
+    marker = root.parent / "Drop-rename.once"
+    drop = marker.read_text().splitlines() if marker.is_file() else []
+    if not drop or drop[0] != "/" + source.relative_to(root).as_posix():
+        return False
+    marker.rename(root.parent / "Drop-rename.committed")
+    if drop[1:] == ["reuse"]:
+        source.write_bytes(b"Independent file at original name\n")
+    elif drop[1:] == ["damage"]:
+        with destination.open("r+b") as payload:
+            payload.write(b"X")
+    return True
+
+class LostRenameReply:
+    def ftp_RNTO(self, path):
+        marker = root.parent / "Drop-rename.once"
+        if self._rnfr and marker.is_file():
+            source = Path(self._rnfr)
+            drop = marker.read_text().splitlines()
+            if drop and drop[0] == "/" + source.relative_to(root).as_posix():
+                self._rnfr = None
+                self.run_as_current_user(self.fs.rename, str(source), path)
+                drop_after_rename(source, Path(path))
+                self.close()
+                return
+        return super().ftp_RNTO(path)
+
+class QAFTPHandler(LostRenameReply, FTPHandler):
+    pass
+
+class QAFTPSHandler(LostRenameReply, TLS_FTPHandler):
+    pass
+
 authorizer = DummyAuthorizer()
 authorizer.add_user("fixture", "test-only-password", str(root), perm="elradfmwMT")
 authorizer.add_anonymous(str(root), perm="elr")
-FTPHandler.authorizer = authorizer
-ftp = FTPServer(("127.0.0.1", 0), FTPHandler)
+QAFTPHandler.authorizer = authorizer
+ftp = FTPServer(("127.0.0.1", 0), QAFTPHandler)
 ca_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "OpenCommander disposable QA CA")])
 now = datetime.datetime.now(datetime.timezone.utc)
@@ -63,11 +96,11 @@ ca_path.write_bytes(ca.public_bytes(serialization.Encoding.PEM))
 cert_path.write_bytes(server_key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
                                               serialization.NoEncryption()) + cert.public_bytes(serialization.Encoding.PEM))
 os.chmod(cert_path, 0o600)
-TLS_FTPHandler.authorizer = authorizer
-TLS_FTPHandler.certfile = str(cert_path)
-TLS_FTPHandler.tls_control_required = True
-TLS_FTPHandler.tls_data_required = True
-ftps = FTPServer(("127.0.0.1", 0), TLS_FTPHandler)
+QAFTPSHandler.authorizer = authorizer
+QAFTPSHandler.certfile = str(cert_path)
+QAFTPSHandler.tls_control_required = True
+QAFTPSHandler.tls_data_required = True
+ftps = FTPServer(("127.0.0.1", 0), QAFTPSHandler)
 stopped = threading.Event()
 def serve_ftp():
     try:
@@ -136,9 +169,14 @@ class Files(paramiko.SFTPServerInterface):
             return paramiko.SFTPServer.convert_errno(error.errno)
     def rename(self, source, destination):
         try:
-            if self.local(destination).exists():
+            source_path, destination_path = self.local(source), self.local(destination)
+            if destination_path.exists():
                 return paramiko.SFTP_FAILURE
-            os.rename(self.local(source), self.local(destination))
+            os.rename(source_path, destination_path)
+            if drop_after_rename(source_path, destination_path):
+                for active in list(transports):
+                    active.close()
+                return paramiko.SFTP_CONNECTION_LOST
             return paramiko.SFTP_OK
         except OSError as error:
             return paramiko.SFTPServer.convert_errno(error.errno)
@@ -185,8 +223,12 @@ print(json.dumps({"ftp": ftp.socket.getsockname()[1], "ftps": ftps.socket.getsoc
                   "hostKeys": f"[127.0.0.1]:{sftp_port} {host_key.get_name()} {host_key.get_base64()}\n",
                   "wrongHostKeys": f"[127.0.0.1]:{sftp_port} {wrong_host_key.get_name()} {wrong_host_key.get_base64()}\n"}), flush=True)
 for line in sys.stdin:
-    if line.strip() == "stop":
+    command = line.strip()
+    if command == "stop":
         break
+    if command == "rotate-host-key":
+        host_key, wrong_host_key = wrong_host_key, host_key
+        print(json.dumps({"rotatedHostKeys": f"[127.0.0.1]:{sftp_port} {host_key.get_name()} {host_key.get_base64()}\n"}), flush=True)
 stopped.set()
 ftp.close_all()
 ftps.close_all()

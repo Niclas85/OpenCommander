@@ -131,4 +131,10 @@
     <string name="operation_cancelled">Operacja anulowana. Ukończone elementy można cofnąć.</string>
     <string name="more_apps">Więcej aplikacji na haenggi.vip ↗</string>
     <string name="more_apps_open_failed">Brak dostępnej przeglądarki. Otwórz https://haenggi.vip/ na innym urządzeniu.</string>
+    <string name="share_download">Pobierz za pomocą OpenCommander</string>
+    <string name="share_download_confirm">Zapisać udostępnione pliki w folderze Pobrane i otworzyć pierwszy?</string>
+    <string name="share_download_unsupported">Udostępnij plik lub bezpośredni link HTTPS (do 32 plików).</string>
+    <string name="share_download_failed">Nie zapisano żadnego pliku. Sprawdź plik, link lub wolne miejsce i spróbuj ponownie.</string>
+    <string name="share_download_partial">Nie udało się zapisać niektórych plików. Pozostałe są w folderze Pobrane.</string>
+    <string name="share_download_cancelled">Pobieranie przerwano. Zapisane pliki są w folderze Pobrane.</string>
 </resources>

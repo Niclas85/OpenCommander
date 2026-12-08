@@ -131,4 +131,10 @@
     <string name="operation_cancelled">Đã hủy thao tác. Có thể hoàn tác các mục đã hoàn tất.</string>
     <string name="more_apps">Thêm ứng dụng tại haenggi.vip ↗</string>
     <string name="more_apps_open_failed">Không có trình duyệt. Hãy mở https://haenggi.vip/ trên thiết bị khác.</string>
+    <string name="share_download">Tải xuống bằng OpenCommander</string>
+    <string name="share_download_confirm">Lưu các tệp được chia sẻ vào thư mục Tải xuống rồi mở tệp đầu tiên?</string>
+    <string name="share_download_unsupported">Chia sẻ tệp hoặc liên kết tải xuống HTTPS trực tiếp (tối đa 32 tệp).</string>
+    <string name="share_download_failed">Không lưu được tệp nào. Hãy kiểm tra tệp, liên kết hoặc dung lượng trống rồi thử lại.</string>
+    <string name="share_download_partial">Không thể lưu một số tệp. Các tệp còn lại nằm trong thư mục Tải xuống.</string>
+    <string name="share_download_cancelled">Đã dừng tải xuống. Các tệp đã lưu nằm trong thư mục Tải xuống.</string>
 </resources>

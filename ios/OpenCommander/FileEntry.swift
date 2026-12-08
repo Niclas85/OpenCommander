@@ -3,6 +3,59 @@ import MobileCoreServices
 import UniformTypeIdentifiers
 import ZIPFoundation
 
+#if targetEnvironment(macCatalyst)
+final class OnlineArchiveSnapshot: @unchecked Sendable {
+    final class Use: @unchecked Sendable {
+        private let snapshot: OnlineArchiveSnapshot
+        fileprivate init(_ snapshot: OnlineArchiveSnapshot) { self.snapshot = snapshot }
+        deinit { snapshot.releaseUse() }
+    }
+
+    let url: URL
+    let location: String
+    private let downloadDirectory: FileDropDestination
+    private let lock = NSLock()
+    private var retired = false
+    private var uses = 0
+
+    init?(url: URL, location: String) {
+        guard let directory = FileDropDestination(url.deletingLastPathComponent()) else { return nil }
+        self.url = url
+        self.location = location
+        downloadDirectory = directory
+    }
+
+    func retainUse() throws -> Use {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !retired else { throw CancellationError() }
+        uses += 1
+        return Use(self)
+    }
+
+    private func releaseUse() {
+        lock.lock()
+        uses -= 1
+        let remove = retired && uses == 0
+        lock.unlock()
+        if remove { removeDownload() }
+    }
+
+    func retire() {
+        lock.lock()
+        let remove = !retired && uses == 0
+        retired = true
+        lock.unlock()
+        if remove { removeDownload() }
+    }
+
+    func removeDownload() {
+        if downloadDirectory.isCurrent { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+    }
+    deinit { removeDownload() }
+}
+#endif
+
 class FileEntry: Hashable, Equatable {
     let url: URL
     private let _parent: FileEntry?
@@ -17,21 +70,53 @@ class FileEntry: Hashable, Equatable {
     private var listingSize: Int64?
     private var listingModified: Int64?
     private var listingDirectory: Bool?
+    private var listingSymbolicLink: Bool?
     // Thumbnail requests must not turn a failed/unknown size into zero bytes.
     var thumbnailInputSize: Int64? { listingSize }
+    private(set) var thumbnailCacheKey: NSString?
+    private(set) var smbThumbnailGeneration: UUID?
+    private(set) var thumbnailIsOnRemoteStorage = false
     private let entryName: String
     private let archiveName: Bool
     private let volumeRoot: Bool
+    private let byteExactPath: Bool
+#if targetEnvironment(macCatalyst)
+    private(set) var onlineArchive: OnlineArchiveSnapshot?
 
-    private func cacheListingMetadata() {
-        let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey, .isDirectoryKey])
+    convenience init(onlineArchive: OnlineArchiveSnapshot) {
+        self.init(url: onlineArchive.url, parent: nil, knownDirectory: false)
+        self.onlineArchive = onlineArchive
+    }
+#endif
+
+    func rememberVerifiedSMBThumbnailVersion(_ version: String) {
+        thumbnailCacheKey = version as NSString
+    }
+
+    private func cacheListingMetadata(includeThumbnailKey: Bool, thumbnailIsOnRemoteStorage: Bool,
+                                      smbThumbnailGeneration: UUID?) {
+        let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey, .isDirectoryKey, .isSymbolicLinkKey])
         listingSize = values?.fileSize.map(Int64.init)
         listingModified = values?.contentModificationDate.map { Int64($0.timeIntervalSince1970 * 1000) }
         listingDirectory = values?.isDirectory
+        listingSymbolicLink = values?.isSymbolicLink
+        self.thumbnailIsOnRemoteStorage = thumbnailIsOnRemoteStorage
+        if includeThumbnailKey, listingDirectory == false, listingSymbolicLink == false, let listingSize {
+            let type = UTType(filenameExtension: url.pathExtension)
+            if ThumbnailInputPolicy.permitsFileList(size: listingSize, isImage: type?.conforms(to: .image) == true,
+                                                   isVideo: type?.conforms(to: .movie) == true,
+                                                   isRemote: thumbnailIsOnRemoteStorage) {
+                thumbnailCacheKey = LocalThumbnailCacheKey.read(at: url, listedSize: listingSize)
+                self.smbThumbnailGeneration = smbThumbnailGeneration
+            }
+        }
     }
 
     var parent: FileEntry? {
         if let p = _parent { return p }
+#if targetEnvironment(macCatalyst)
+        if onlineArchive != nil { return nil }
+#endif
         if zipPath != nil {
             // ZIP parent logic could be added here if needed
         }
@@ -40,14 +125,25 @@ class FileEntry: Hashable, Equatable {
     }
 
 
-    init(url: URL, parent: FileEntry?, zipPath: String? = nil, zipDirectory: Bool = false, zipSize: Int64 = 0, zipModified: Int64 = 0, isUpButton: Bool = false) {
+    init(url: URL, parent: FileEntry?, zipPath: String? = nil, zipDirectory: Bool = false, zipSize: Int64 = 0, zipModified: Int64 = 0, isUpButton: Bool = false, knownDirectory: Bool? = nil, localExt4: Bool? = nil) {
         self.url = url
         self._parent = parent
+#if targetEnvironment(macCatalyst)
+        self.onlineArchive = parent?.onlineArchive
+#endif
         self.zipPath = zipPath
         self.zipDirectory = zipDirectory
         self.zipSize = zipSize
         self.zipModified = zipModified
         self.isUpButton = isUpButton
+        self.listingDirectory = knownDirectory
+#if os(macOS) || targetEnvironment(macCatalyst)
+        byteExactPath = localExt4 ?? (parent?.byteExactPath == true ||
+            (!url.path.utf8.allSatisfy { $0 < 128 } &&
+                CommanderFileProperties.isLocalExt4(at: url.deletingLastPathComponent())))
+#else
+        byteExactPath = false
+#endif
         volumeRoot = zipPath == nil && !isUpButton && url.path == "/"
         if isUpButton { entryName = ".." }
         else if let zipPath {
@@ -69,18 +165,19 @@ class FileEntry: Hashable, Equatable {
         hasher.combine(key())
     }
 
-    func key() -> String {
-        if let zipPath = zipPath {
-            return physicalKey() + "!/" + zipPath
+    func key(standardizingForNavigation: Bool = false) -> String {
+        // Foundation standardization decomposes Unicode. Preserve ext4
+        // spellings even in the navigation key used to restore selection.
+        let path = standardizingForNavigation && !byteExactPath ? url.standardizedFileURL.path : url.path
+        let identity = byteExactPath && !path.utf8.allSatisfy({ $0 < 128 })
+            ? "file-bytes:" + Data(path.utf8).base64EncodedString() : path
+        if let zipPath {
+            return identity + "!/" + zipPath
         }
         if isZipArchive() {
-            return physicalKey() + "!/"
+            return identity + "!/"
         }
-        return physicalKey()
-    }
-
-    func physicalKey() -> String {
-        return url.path
+        return identity
     }
 
     func name() -> String {
@@ -99,6 +196,9 @@ class FileEntry: Hashable, Equatable {
     }
 
     func isPhysical() -> Bool {
+#if targetEnvironment(macCatalyst)
+        if onlineArchive != nil { return false }
+#endif
         return zipPath == nil
     }
 
@@ -133,9 +233,17 @@ class FileEntry: Hashable, Equatable {
     }
 
     func canWriteDirectory() -> Bool {
-        if !isPhysicalDirectory() {
-            return false
+        isPhysicalDirectory() && Self.allowsWriting(to: url)
+    }
+
+    var directoryWriteDenialMessage: String {
+        if isPhysicalDirectory() && CommanderFileProperties.isReadOnlyFileSystem(at: url) {
+            return L10n.get("mobile_error_readonly")
         }
+        return L10n.get("target_not_writable")
+    }
+
+    static func allowsWriting(to url: URL) -> Bool {
         if (try? url.resourceValues(forKeys: [.volumeIsReadOnlyKey]).volumeIsReadOnly) == true {
             return false
         }
@@ -143,6 +251,7 @@ class FileEntry: Hashable, Equatable {
     }
     /// Cached shape only: do not stat FileProvider/network paths on mouse moves.
     var isListedPhysicalDirectory: Bool { zipPath == nil && listingDirectory == true }
+    var offersCloudMenu: Bool { isPhysical() && !isUpButton && listingSymbolicLink == false }
     var offersDirectoryDrop: Bool { isListedPhysicalDirectory || (zipPath == nil && isUpButton) }
 
     func displayPath() -> String {
@@ -152,7 +261,12 @@ class FileEntry: Hashable, Equatable {
 #else
         let virtualDocumentsRoot = true
 #endif
-        let physicalPath = FilePathPresentation.path(for: url, documents: documents, virtualDocumentsRoot: virtualDocumentsRoot)
+        let path = FilePathPresentation.path(for: url, documents: documents, virtualDocumentsRoot: virtualDocumentsRoot)
+#if targetEnvironment(macCatalyst)
+        let physicalPath = onlineArchive?.location ?? path
+#else
+        let physicalPath = path
+#endif
         if let zipPath = zipPath {
             return physicalPath + "!/" + zipPath
         }
@@ -198,20 +312,52 @@ class FileEntry: Hashable, Equatable {
 
     func readChildren(directoriesOnly: Bool) throws -> [FileEntry] {
         if isZipArchive() || isZipEntry() {
+#if targetEnvironment(macCatalyst)
+            let use = try onlineArchive?.retainUse()
+            defer { withExtendedLifetime(use) {} }
+#endif
             return try zipChildren(directoriesOnly: directoriesOnly)
         }
         
         var entries: [FileEntry] = []
-        let urls = try HostFileSystem.directoryContents(at: url,
-            showHidden: UserDefaults.standard.bool(forKey: "show_hidden_files"))
+        let showHidden = UserDefaults.commander.bool(forKey: "show_hidden_files")
+        let urls: [URL]
+#if os(macOS) || targetEnvironment(macCatalyst)
+        let localExt4 = CommanderFileProperties.isLocalExt4(at: url)
+        if localExt4, let local = try NativeDirectoryContents.localBrowserChildren(of: url) {
+            urls = showHidden ? local : local.filter { !$0.lastPathComponent.hasPrefix(".") }
+        } else if showHidden, !HostFileSystem.isCloudStorage(url),
+                  let local = try NativeDirectoryContents.localBrowserChildren(of: url) {
+            urls = local
+        } else {
+            urls = try HostFileSystem.directoryContents(at: url, showHidden: showHidden)
+        }
+#else
+        let localExt4 = false
+        urls = try HostFileSystem.directoryContents(at: url, showHidden: showHidden)
+#endif
         // Directly opened roots are not children of a previous listing, so
         // their metadata cache starts empty. A successful enumeration proves
         // the root is a directory, including when it contains no children.
         // Drop proposals can now recognize it without blocking filesystem I/O.
         listingDirectory = true
+        var thumbnailIsOnRemoteStorage = false
+        var smbThumbnailGeneration: UUID?
+        if !directoriesOnly {
+            thumbnailIsOnRemoteStorage = (try? url.resourceValues(forKeys: [.volumeIsLocalKey]).volumeIsLocal) == false
+#if targetEnvironment(macCatalyst)
+            thumbnailIsOnRemoteStorage = thumbnailIsOnRemoteStorage || HostFileSystem.isCloudStorage(url)
+            if NASExclusiveCopy.smbMountRoot(at: url) != nil {
+                thumbnailIsOnRemoteStorage = true
+                smbThumbnailGeneration = UUID()
+            }
+#endif
+        }
         for childUrl in urls {
-            let entry = FileEntry(url: childUrl, parent: self)
-            entry.cacheListingMetadata()
+            let entry = FileEntry(url: childUrl, parent: self, localExt4: localExt4)
+            entry.cacheListingMetadata(includeThumbnailKey: !directoriesOnly,
+                                       thumbnailIsOnRemoteStorage: thumbnailIsOnRemoteStorage,
+                                       smbThumbnailGeneration: smbThumbnailGeneration)
             if directoriesOnly && !entry.isDirectoryLike() {
                 continue
             }
@@ -237,28 +383,36 @@ class FileEntry: Hashable, Equatable {
         return (try? BoundedFolderSize.bytes(at: url, excludingRecovery: true)) ?? -2
     }
 
-    func materializedURLForOpening(sourceURL: URL? = nil, temporaryRoot: ((URL) -> Void)? = nil) throws -> URL {
+    func materializedURLForOpening(sourceURL: URL? = nil, checkCancellation: () throws -> Void = {},
+                                   temporaryRoot: ((URL) -> Void)? = nil) throws -> URL {
+        try checkCancellation()
         let sourceURL = sourceURL ?? url
         guard let zipPath else { return sourceURL }
 #if targetEnvironment(macCatalyst)
+        let use = try onlineArchive?.retainUse()
+        defer { withExtendedLifetime(use) {} }
         if sourceURL.pathExtension.lowercased() != "zip" {
             guard !zipDirectory else { throw CocoaError(.fileReadUnsupportedScheme) }
             let parent = FileManager.default.temporaryDirectory.appendingPathComponent("OpenCommanderPreview", isDirectory: true)
             try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
             let root = parent.appendingPathComponent(UUID().uuidString, isDirectory: true)
-            try CommanderNativeArchive.extract(sourceURL, prefixes: [zipPath], to: root, maximumBytes: 128 * 1024 * 1024)
+            try CommanderNativeArchive.extract(sourceURL, prefixes: [zipPath], to: root,
+                maximumBytes: SafeArchiveLimits.maximumPreviewBytes, checkCancellation: checkCancellation)
             temporaryRoot?(root)
             return root.appendingPathComponent(zipPath)
         }
-        _ = try CommanderNativeArchive.members(sourceURL)
+        _ = try CommanderNativeArchive.members(sourceURL, checkCancellation: checkCancellation)
 #endif
         guard !zipDirectory, let archive = Archive(url: sourceURL, accessMode: .read),
-              let item = archive.first(where: { $0.path == zipPath }) else {
+              let item = try archive.first(where: {
+                  try checkCancellation()
+                  return $0.path == zipPath
+              }) else {
             throw NSError(domain: "OpenCommander", code: 2, userInfo: [NSLocalizedDescriptionKey: "ZIP entry is unavailable"])
         }
         var limits = SafeArchiveLimits()
         try limits.include(path: item.path, size: UInt64(item.uncompressedSize), symbolicLink: item.type == .symlink)
-        guard item.uncompressedSize <= 128 * 1024 * 1024 else { throw CocoaError(.fileReadTooLarge) }
+        guard item.uncompressedSize <= SafeArchiveLimits.maximumPreviewBytes else { throw CocoaError(.fileReadTooLarge) }
         let outputDirectory = FileManager.default.temporaryDirectory
             .appendingPathComponent("OpenCommanderPreview", isDirectory: true)
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -270,10 +424,12 @@ class FileEntry: Hashable, Equatable {
             defer { try? handle.close() }
             var written: UInt64 = 0
             let checksum = try archive.extract(item) { data in
+                try checkCancellation()
                 guard UInt64(data.count) <= item.uncompressedSize - written else { throw CocoaError(.fileReadCorruptFile) }
                 written += UInt64(data.count)
                 try handle.write(contentsOf: data)
             }
+            try checkCancellation()
             guard checksum == item.checksum, written == item.uncompressedSize else { throw CocoaError(.fileReadCorruptFile) }
             temporaryRoot?(outputDirectory)
             return output
@@ -285,6 +441,10 @@ class FileEntry: Hashable, Equatable {
 
     func archiveProperties() throws -> CommanderArchiveProperties {
         guard zipPath != nil || isZipArchive() else { throw CocoaError(.fileReadUnsupportedScheme) }
+#if targetEnvironment(macCatalyst)
+        let use = try onlineArchive?.retainUse()
+        defer { withExtendedLifetime(use) {} }
+#endif
         let selectedPath = zipPath ?? ""
         let deadline = ProcessInfo.processInfo.systemUptime + 10
         func zipMembers() throws -> [CommanderArchiveProperties.Member] {
@@ -352,7 +512,7 @@ class FileEntry: Hashable, Equatable {
         }
         var children: [String: ZipChild] = [:]
         var limits = SafeArchiveLimits()
-        let hidden = UserDefaults.standard.bool(forKey: "show_hidden_files")
+        let hidden = UserDefaults.commander.bool(forKey: "show_hidden_files")
         for item in members {
             try limits.include(path: item.path, size: UInt64(item.size), symbolicLink: item.symbolic)
             guard item.path.hasPrefix(base) else { continue }

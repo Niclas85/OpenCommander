@@ -7,7 +7,9 @@ eine separate GPL-2.0-or-later-Integration mit NTFS-3G und schreibenden
 Image-Tests. FSKit-Dateioperationen auf Testabbildern und unabhängiges erneutes
 Lesen mit Apples NTFS-Treiber sind inzwischen bestanden; Oberflächentests und
 Produktions-Sicherheitsprüfungen bleiben offen. Aktuelle Details und
-Lizenzabgrenzung stehen in [NTFS3G/README.md](NTFS3G/README.md).
+Lizenzabgrenzung stehen in [NTFS3G/README.md](NTFS3G/README.md). Die
+[NTFS-Einrichtungsanleitung für macOS](NTFS3G/AUTOMATIC-WRITE.md) beschreibt
+den Einstieg in der App, die einmaligen Freigaben und die Schreibstatusanzeige.
 Die nachfolgende Dokumentation beschreibt den vorherigen Adapter-Arbeitsschritt.
 
 ## Darf OpenCommander FSKit verwenden?

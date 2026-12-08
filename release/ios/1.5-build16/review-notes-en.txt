@@ -1,0 +1,1 @@
+To test, open Apple Files, preview a small text document or PDF, tap Share, select OpenCommander, and tap Save. A preview opens for supported files. Switch to OpenCommander. The app imports and opens the saved copy from its Downloads folder. No account is needed.

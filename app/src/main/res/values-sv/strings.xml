@@ -131,4 +131,10 @@
     <string name="operation_cancelled">Åtgärden avbröts. Slutförda objekt kan ångras.</string>
     <string name="more_apps">Fler appar på haenggi.vip ↗</string>
     <string name="more_apps_open_failed">Ingen webbläsare tillgänglig. Öppna https://haenggi.vip/ på en annan enhet.</string>
+    <string name="share_download">Ladda ned med OpenCommander</string>
+    <string name="share_download_confirm">Spara de delade filerna i Hämtade filer och öppna den första?</string>
+    <string name="share_download_unsupported">Dela en fil eller en direkt HTTPS-länk (högst 32 filer).</string>
+    <string name="share_download_failed">Ingen fil sparades. Kontrollera filen, länken eller ledigt utrymme och försök igen.</string>
+    <string name="share_download_partial">Vissa filer kunde inte sparas. Resten finns i Hämtade filer.</string>
+    <string name="share_download_cancelled">Nedladdningen stoppades. Sparade filer finns i Hämtade filer.</string>
 </resources>

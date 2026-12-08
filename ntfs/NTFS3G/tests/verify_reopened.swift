@@ -17,6 +17,16 @@ let folders = try fm.contentsOfDirectory(at: root, includingPropertiesForKeys: n
     .filter { $0.lastPathComponent.hasPrefix("OpenCommander-Test-") }
 precondition(folders.count == 1, "Expected one retained FSKit test directory")
 let folder = folders[0]
+let writeProbe = folder.appendingPathComponent("ReadOnlyWriteProbe-" + UUID().uuidString)
+let probe = open(writeProbe.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
+let probeError = errno
+if probe >= 0 {
+    close(probe)
+    _ = unlink(writeProbe.path)
+    fatalError("The read-only NTFS mount accepted file creation")
+}
+precondition(probeError == EROFS, "Expected EROFS for NTFS creation, got \(probeError)")
+print("PASS independent Apple NTFS read-only reopen: file creation refused with EROFS")
 let payload = Data("OpenCommander → FSKit → NTFS-3G\n".utf8)
 let small = try Data(contentsOf: folder.appendingPathComponent("Grüsse-文件.txt"))
 precondition(small == payload, "Unicode file did not persist")

@@ -1,0 +1,42 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "3D9DE7C2-D170-4455-B7C6-536CC58C86C9",
+        "deviceName" : "OpenCommander Release QA",
+        "modelName" : "iPhone 16e",
+        "osBuildNumber" : "23C52",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 0,
+      "passedTests" : 1,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "OpenCommander · Built with macOS 15.6",
+  "expectedFailures" : 0,
+  "failedTests" : 0,
+  "finishTime" : 1794993058.624,
+  "passedTests" : 1,
+  "result" : "Passed",
+  "skippedTests" : 0,
+  "startTime" : 1794992904.019,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+
+  ],
+  "title" : "Test - OpenCommander",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 1
+}

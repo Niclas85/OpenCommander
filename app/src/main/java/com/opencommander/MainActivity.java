@@ -74,6 +74,7 @@ import java.util.zip.ZipOutputStream;
 public class MainActivity extends Activity {
     private static final int REQUEST_STORAGE = 100;
     private static final int REQUEST_DOCUMENT_TREE = 101;
+    private static final int REQUEST_SHARED_DOWNLOAD_STORAGE = 102;
     private static final long DOUBLE_TAP_MS = 1200L;
     private static final String PREF_DARK_MODE = "dark_mode";
     private static final String PREF_LANGUAGE = "language";
@@ -110,6 +111,11 @@ public class MainActivity extends Activity {
     private int baseTopPadding;
     private int baseBottomPadding;
     private boolean storageAccessAtLastBuild;
+    private final java.util.ArrayDeque<List<Uri>> incomingShares = new java.util.ArrayDeque<>();
+    private List<Uri> shareAwaitingPermission;
+    private AlertDialog sharePrompt;
+    private SharedDownload.Saved sharedFileToOpen;
+    private boolean shareForeground;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -126,6 +132,26 @@ public class MainActivity extends Activity {
         rightPane = new CommanderPane("2", start, "#1F8A5B");
         buildLayout();
         refreshEverything(storageStatusMessage());
+        if (savedInstanceState == null) receiveSharedIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        receiveSharedIntent(intent);
+    }
+
+    @Override
+    protected void onPostResume() {
+        super.onPostResume();
+        shareForeground = true;
+        showNextSharedDownload();
+    }
+
+    @Override
+    protected void onPause() {
+        shareForeground = false;
+        super.onPause();
     }
 
     @Override
@@ -147,7 +173,8 @@ public class MainActivity extends Activity {
                 buildLayout();
             }
             refreshEverything(storageStatusMessage());
-            if (hasAccess) {
+            if (hasAccess && incomingShares.isEmpty() && shareAwaitingPermission == null
+                    && !operationInProgress && sharedFileToOpen == null) {
                 maybeShowFirstRunHelp();
             }
         }
@@ -158,6 +185,138 @@ public class MainActivity extends Activity {
             pendingPackageEntry = null;
             launchPackageInstaller(entry);
         }
+    }
+
+    private void receiveSharedIntent(Intent intent) {
+        if (!SharedDownload.isShare(intent)) return;
+        List<Uri> sources;
+        try {
+            sources = SharedDownload.sources(intent);
+        } catch (RuntimeException malformed) {
+            sources = Collections.emptyList();
+        }
+        if (sources.isEmpty() || sources.size() > SharedDownload.MAX_ITEMS) {
+            Toast.makeText(this, R.string.share_download_unsupported, Toast.LENGTH_LONG).show();
+            return;
+        }
+        incomingShares.add(sources);
+        showNextSharedDownload();
+    }
+
+    private void showNextSharedDownload() {
+        if (!shareForeground || isFinishing() || isDestroyed() || operationInProgress
+                || sharePrompt != null || shareAwaitingPermission != null) return;
+        if (sharedFileToOpen != null) {
+            SharedDownload.Saved saved = sharedFileToOpen;
+            sharedFileToOpen = null;
+            openSharedDownload(saved);
+            return;
+        }
+        List<Uri> sources = incomingShares.poll();
+        if (sources == null) return;
+        String message = getString(R.string.share_download_confirm);
+        if (SharedDownload.isLink(sources.get(0))) {
+            message += "\n\n" + sources.get(0).getHost();
+        }
+        sharePrompt = new AlertDialog.Builder(this)
+                .setTitle(R.string.share_download)
+                .setMessage(message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P
+                            && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                            != PackageManager.PERMISSION_GRANTED) {
+                        shareAwaitingPermission = sources;
+                        requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                                REQUEST_SHARED_DOWNLOAD_STORAGE);
+                    } else {
+                        saveSharedDownloads(sources);
+                    }
+                })
+                .create();
+        sharePrompt.setOnDismissListener(dialog -> {
+            sharePrompt = null;
+            if (!operationInProgress) showNextSharedDownload();
+        });
+        sharePrompt.show();
+    }
+
+    private void saveSharedDownloads(List<Uri> sources) {
+        String title = getString(R.string.share_download);
+        showProgress(title, 0, true);
+        new Thread(() -> {
+            List<SharedDownload.Saved> saved = new ArrayList<>();
+            int failures = 0;
+            for (Uri source : sources) {
+                if (operationCancelled || isDestroyed()) break;
+                try {
+                    saved.add(SharedDownload.save(this, source, () -> operationCancelled || isDestroyed()));
+                } catch (Exception failure) {
+                    if (operationCancelled) break;
+                    failures++;
+                }
+                updateProgress(title, (saved.size() + failures) * 1000 / sources.size());
+            }
+            int status = operationCancelled ? R.string.share_download_cancelled
+                    : failures > 0 ? (saved.isEmpty() ? R.string.share_download_failed : R.string.share_download_partial)
+                    : R.string.folder_opened;
+            runOnUiThread(() -> {
+                if (isDestroyed() || isFinishing()) return;
+                if (!saved.isEmpty() && !operationCancelled) sharedFileToOpen = saved.get(0);
+                if (status != R.string.folder_opened) Toast.makeText(this, status, Toast.LENGTH_LONG).show();
+                finishProgress(getString(status));
+            });
+        }, "OpenCommander-ShareDownload").start();
+    }
+
+    private void openSharedDownload(SharedDownload.Saved saved) {
+        CommanderPane pane = activePane == null ? leftPane : activePane;
+        FileEntry entry;
+        if (hasUsableStorageAccess() && saved.file.canRead()) {
+            FileEntry directory = new FileEntry(SharedDownload.directory(), null);
+            pane.openDirectory(directory);
+            entry = new FileEntry(saved.file, directory);
+            pane.selectedKeys.clear();
+            pane.selectedKeys.add(entry.key());
+            pane.updateSelectionStatus();
+            pane.fileAdapter.notifyDataSetChanged();
+        } else {
+            entry = saved.uri == null ? new FileEntry(saved.file, null)
+                    : new FileEntry(saved.uri, null, saved.name, saved.mime, 0, 0, 0);
+        }
+        if (entry.isZipArchive()) pane.openDirectory(entry);
+        else if (saved.mime.startsWith("text/") && !saved.mime.equals("text/html")) showSharedText(entry);
+        else if (!entry.isApkPackage()) openExternal(entry);
+        else showNextSharedDownload();
+    }
+
+    private void showSharedText(FileEntry entry) {
+        // Bound memory independently of the shared file size. The full file is
+        // still saved in Downloads and available through the normal file list.
+        new Thread(() -> {
+            String preview;
+            try (InputStream input = getContentResolver().openInputStream(entry.openUri())) {
+                byte[] bytes = new byte[64 * 1024];
+                int count = 0;
+                while (count < bytes.length) {
+                    int read = input.read(bytes, count, bytes.length - count);
+                    if (read < 0) break;
+                    count += read;
+                }
+                preview = new String(bytes, 0, count, java.nio.charset.StandardCharsets.UTF_8)
+                        + (input.read() < 0 ? "" : "\n…");
+            } catch (Exception unreadable) {
+                runOnUiThread(() -> { if (shareForeground && !isDestroyed()) openExternal(entry); });
+                return;
+            }
+            String content = preview;
+            runOnUiThread(() -> {
+                if (!shareForeground || isDestroyed() || isFinishing()) return;
+                new AlertDialog.Builder(this).setTitle(entry.name()).setMessage(content)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .setOnDismissListener(dialog -> showNextSharedDownload()).show();
+            });
+        }, "OpenCommander-SharePreview").start();
     }
 
     private void buildLayout() {
@@ -2514,7 +2673,8 @@ public class MainActivity extends Activity {
         if (name != null && name.toLowerCase(Locale.ROOT).endsWith(".apk")) {
             return "application/vnd.android.package-archive";
         }
-        String extension = MimeTypeMap.getFileExtensionFromUrl(name);
+        int dot = name == null ? -1 : name.lastIndexOf('.');
+        String extension = dot < 0 ? "" : name.substring(dot + 1);
         if (extension != null && !extension.isEmpty()) {
             String type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension.toLowerCase(Locale.ROOT));
             if (type != null) {
@@ -2591,6 +2751,14 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_SHARED_DOWNLOAD_STORAGE) {
+            List<Uri> sources = shareAwaitingPermission;
+            shareAwaitingPermission = null;
+            if (sources != null && grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) saveSharedDownloads(sources);
+            else Toast.makeText(this, R.string.share_download_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
         if (requestCode != REQUEST_STORAGE || leftPane == null || rightPane == null) {
             return;
         }
@@ -2696,6 +2864,7 @@ public class MainActivity extends Activity {
             progressBar.setProgress(1000);
         }
         updateGlobalStatus(message);
+        if (globalStatus != null) globalStatus.post(this::showNextSharedDownload);
     }
 
     private void updateGlobalStatus(String message) {

@@ -130,4 +130,10 @@
     <string name="operation_cancelled">Bewerking geannuleerd. Voltooide items kunnen ongedaan worden gemaakt.</string>
     <string name="more_apps">Meer apps op haenggi.vip ↗</string>
     <string name="more_apps_open_failed">Geen browser beschikbaar. Open https://haenggi.vip/ op een ander apparaat.</string>
+    <string name="share_download">Downloaden met OpenCommander</string>
+    <string name="share_download_confirm">Gedeelde bestanden opslaan in Downloads en het eerste bestand openen?</string>
+    <string name="share_download_unsupported">Deel een bestand of een directe HTTPS-link (maximaal 32 bestanden).</string>
+    <string name="share_download_failed">Geen bestand opgeslagen. Controleer het bestand, de link of de vrije ruimte en probeer het opnieuw.</string>
+    <string name="share_download_partial">Sommige bestanden konden niet worden opgeslagen. De overige staan in Downloads.</string>
+    <string name="share_download_cancelled">Download gestopt. Al opgeslagen bestanden staan in Downloads.</string>
 </resources>

@@ -1,0 +1,64 @@
+diff --git a/Ext4KitExtension/Ext4Item.swift b/Ext4KitExtension/Ext4Item.swift
+index f8f5fea..a71feb8 100644
+--- a/Ext4KitExtension/Ext4Item.swift
++++ b/Ext4KitExtension/Ext4Item.swift
+@@ -62,9 +62,9 @@ final class Ext4Item: FSItem {
+         weak var item: Ext4Item?
+     }
+ 
+-    /// Weak cache of live child items, keyed by entry name. Only meaningful
+-    /// for directories.
+-    private var childCache: [String: WeakChild] = [:]
++    /// Weak cache of live child items, keyed by exact UTF-8 entry bytes.
++    /// Swift String equality conflates names that ext4 stores separately.
++    private var childCache: [Data: WeakChild] = [:]
+ 
+     init(
+         inodeNumber: UInt32,
+@@ -110,26 +110,28 @@ final class Ext4Item: FSItem {
+     // MARK: child cache (volume lock held by all callers)
+ 
+     func cachedChild(named name: String) -> Ext4Item? {
+-        guard let boxed = childCache[name] else { return nil }
++        let key = Data(name.utf8)
++        guard let boxed = childCache[key] else { return nil }
+         guard let item = boxed.item else {
+-            childCache.removeValue(forKey: name)
++            childCache.removeValue(forKey: key)
+             return nil
+         }
+         return item
+     }
+ 
+     func cacheChild(_ item: Ext4Item) {
+-        childCache[item.name] = WeakChild(item: item)
++        childCache[Data(item.name.utf8)] = WeakChild(item: item)
+     }
+ 
+     /// Drop a cache entry. When `ifIdentical` is given, the entry is only
+     /// removed if it still maps to that exact instance — this keeps a stale
+     /// reclaim from evicting a newer item that reused the name.
+     func uncacheChild(named name: String, ifIdentical item: Ext4Item? = nil) {
+-        if let item, let cur = childCache[name]?.item, cur !== item {
++        let key = Data(name.utf8)
++        if let item, let cur = childCache[key]?.item, cur !== item {
+             return
+         }
+-        childCache.removeValue(forKey: name)
++        childCache.removeValue(forKey: key)
+     }
+ 
+     /// Re-home this item under a new parent/name (rename bookkeeping).
+diff --git a/Ext4KitExtension/Ext4Volume.swift b/Ext4KitExtension/Ext4Volume.swift
+index d092b09..e4899ca 100644
+--- a/Ext4KitExtension/Ext4Volume.swift
++++ b/Ext4KitExtension/Ext4Volume.swift
+@@ -946,7 +946,7 @@ final class Ext4Volume: FSVolume,
+             let srcPath = Ext4Item.joinPath(parent: srcDir.absolutePath, child: srcName)
+             let dstPath = Ext4Item.joinPath(parent: dstDir.absolutePath, child: dstName)
+ 
+-            if srcPath == dstPath {
++            if srcPath.utf8.elementsEqual(dstPath.utf8) {
+                 replyHandler(destinationName, nil)
+                 return
+             }

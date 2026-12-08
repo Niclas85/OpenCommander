@@ -15,15 +15,16 @@ func worker() throws {
     let info = try NTFSAccessPolicy.info(device)
     guard NTFSAccessPolicy.eligible(info, device: device, uuid: uuid), !NTFSAccessPolicy.isMounted(info) else { throw NTFSAccessPolicy.failure("Partition not eligible or mounted") }
     let fd = open("/dev/r" + device, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
-    guard fd >= 0 else { throw NTFSAccessPolicy.failure("Device open refused") }
+    guard fd >= 0 else { throw NTFSAccessPolicy.deviceIOFailure(errno, fallback: "Device open refused") }
     defer { close(fd) }
     var original = stat()
     guard fstat(fd, &original) == 0, original.st_mode & S_IFMT == S_IFCHR,
           original.st_uid == 0, original.st_gid == 5, original.st_mode & 0o777 == 0o640 else { throw NTFSAccessPolicy.failure("Unexpected device permissions") }
     var boot = [UInt8](repeating: 0, count: 512)
     var current = stat()
-    guard pread(fd, &boot, 512, 0) == 512,
-          Array(boot[3..<11]) == Array("NTFS    ".utf8), boot[510] == 0x55, boot[511] == 0xaa,
+    let bytesRead = pread(fd, &boot, 512, 0)
+    guard bytesRead >= 0 else { throw NTFSAccessPolicy.deviceIOFailure(errno, fallback: "Device read refused") }
+    guard bytesRead == 512, Array(boot[3..<11]) == Array("NTFS    ".utf8), boot[510] == 0x55, boot[511] == 0xaa,
           NTFSAccessPolicy.eligible(try NTFSAccessPolicy.info(device), device: device, uuid: uuid),
           lstat("/dev/r" + device, &current) == 0, current.st_rdev == original.st_rdev,
           current.st_ino == original.st_ino else { throw NTFSAccessPolicy.failure("Not an external NTFS partition") }
@@ -57,9 +58,18 @@ func worker() throws {
 final class Session: NSObject, NTFSAccessProtocol {
     static let queue = DispatchQueue(label: "NTFSAccess.serial")
     static var busy = false
+    static let lifetime = NTFSAccessConnectionLifetime(queue: queue) {
+        // The service stays registered. launchd starts a fresh process when
+        // another connection arrives.
+        exit(0)
+    }
+    private let connectionID = UUID()
     let uid: uid_t
     var process: Process?, input: Pipe?, token: String?
     init(uid: uid_t) { self.uid = uid }
+    func connected() {
+        Self.queue.sync { Self.lifetime.connected(connectionID) }
+    }
     func begin(device: String, uuid: String, reply: @escaping (String?, NSError?) -> Void) {
         Self.queue.async {
             guard !Self.busy, self.process == nil else { reply(nil, NTFSAccessPolicy.failure("NTFS access busy")); return }
@@ -78,9 +88,10 @@ final class Session: NSObject, NTFSAccessProtocol {
                 while line.count < 64, let b = try output.fileHandleForReading.read(upToCount: 1), !b.isEmpty {
                     line.append(b); if b[0] == 10 { break }
                 }
-                guard String(data: line, encoding: .utf8) == "READY\n" else {
+                let replyLine = String(data: line, encoding: .utf8)
+                guard replyLine == "READY\n" else {
                     try? input.fileHandleForWriting.close(); p.waitUntilExit()
-                    throw NTFSAccessPolicy.failure("External NTFS access refused")
+                    throw NTFSAccessPolicy.leaseFailure(reply: replyLine)
                 }
                 let token = UUID().uuidString
                 self.process = p; self.input = input; self.token = token
@@ -102,7 +113,12 @@ final class Session: NSObject, NTFSAccessProtocol {
         process = nil; input = nil; token = nil; Self.busy = false
         return failed ? NTFSAccessPolicy.failure("Device permission restoration failed") : nil
     }
-    func disconnect() { Self.queue.async { if self.process != nil { self.close() } } }
+    func disconnect(invalidated: Bool) {
+        Self.queue.async {
+            if self.process != nil { self.close() }
+            if invalidated { Self.lifetime.disconnected(self.connectionID) }
+        }
+    }
 }
 final class Listener: NSObject, NSXPCListenerDelegate {
     func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
@@ -112,15 +128,25 @@ final class Listener: NSObject, NSXPCListenerDelegate {
         let session = Session(uid: connection.effectiveUserIdentifier)
         connection.exportedInterface = NSXPCInterface(with: NTFSAccessProtocol.self)
         connection.exportedObject = session
-        connection.invalidationHandler = { session.disconnect() }
-        connection.interruptionHandler = { session.disconnect() }
+        connection.invalidationHandler = { session.disconnect(invalidated: true) }
+        connection.interruptionHandler = { session.disconnect(invalidated: false) }
+        session.connected()
         connection.resume(); return true
     }
 }
 guard geteuid() == 0 else { exit(1) }
 if CommandLine.arguments.dropFirst().first == "--lease" {
-    do { try worker(); exit(0) } catch { fputs("External NTFS access refused\n", stderr); exit(1) }
+    do { try worker(); exit(0) }
+    catch {
+        if NTFSAccessPolicy.isDeviceAccessDenied(error) {
+            fputs(NTFSAccessPolicy.deviceAccessDeniedReply, stdout)
+        } else { fputs("External NTFS access refused\n", stderr) }
+        exit(1)
+    }
 }
 guard CommandLine.arguments.count == 1 else { exit(1) }
 let delegate = Listener(), listener = NSXPCListener(machServiceName: NTFSAccessPolicy.service)
-listener.delegate = delegate; listener.resume(); RunLoop.current.run()
+listener.delegate = delegate
+listener.resume()
+Session.queue.async { Session.lifetime.scheduleIdleExit() }
+RunLoop.current.run()

@@ -6,6 +6,7 @@ import Darwin
 // the test process. All network failures are confined to injected adapters.
 @MainActor private final class EnduranceBackend {
     let root: URL
+    var account: String { "owned-endurance-" + SHA256.hash(data: Data(root.path.utf8)).map { String(format: "%02x", $0) }.joined() }
     var offline = false
     var operations = 0
     var cancelled = 0
@@ -35,6 +36,26 @@ import Darwin
                 let source = try scoped(path)
                 var response = Data()
                 switch operation {
+                case "storage", "storage-entry":
+                    // Actual identities of this lane's disposable filesystem,
+                    // not guessed capabilities for a real provider/account.
+                    let namespace = "gdrive:" + SHA256.hash(data: Data(root.path.utf8)).map { String(format: "%02x", $0) }.joined()
+                    let rootID = "owned-dir-" + String(describing: try fm.attributesOfItem(atPath: root.path)[.systemFileNumber]!)
+                    var proof = CloudStorageRoot(configurationIdentity: account, namespace: namespace,
+                        components: operation == "storage-entry" ? path.split(separator: "/").map(String.init) : [])
+                    proof.directoryProviderID = rootID
+                    if operation == "storage-entry", !path.isEmpty {
+                        proof.directoryProviderID = nil
+                        proof.entryExists = fm.fileExists(atPath: source.path)
+                        proof.entryParentProviderID = "owned-dir-" + String(describing: try fm.attributesOfItem(atPath: source.deletingLastPathComponent().path)[.systemFileNumber]!)
+                        if proof.entryExists == true {
+                            let attributes = try fm.attributesOfItem(atPath: source.path)
+                            proof.entryProviderID = "owned-entry-" + String(describing: attributes[.systemFileNumber]!)
+                            proof.entryIsDirectory = attributes[.type] as? FileAttributeType == .typeDirectory
+                            if proof.entryIsDirectory == true { proof.directoryProviderID = proof.entryProviderID }
+                        }
+                    }
+                    response = try JSONEncoder().encode(proof)
                 case "list":
                     let rows = try fm.contentsOfDirectory(at: source, includingPropertiesForKeys: nil).map { url -> [String: Any] in
                         let attrs = try fm.attributesOfItem(atPath: url.path)
@@ -92,7 +113,7 @@ import Darwin
                 configPath: root.appendingPathComponent("unused-private.conf").path)
             return CloudFileClient(profile, transport: { id, _, operation, path, destination, local, done in
                 backend.perform(id, operation: operation, path: path, destination: destination, local: local, completion: done)
-            }, cancel: { id in Task { @MainActor in backend.cancel(id) } })
+            }, cancel: { id in Task { @MainActor in backend.cancel(id) } }, configurationIdentity: { backend.account })
         }
         sourceClient = client(origin, "source"); targetClient = client(target, "target")
     }
@@ -107,7 +128,9 @@ import Darwin
             step("prepare")
             let bytes = Data(repeating: UInt8((cycles + number) % 251), count: 128 * 1024)
             try bytes.write(to: source, options: .atomic)
-            let item = try await sourceClient.children(of: nil).first { $0.name == "Payload.bin" }!
+            guard let item = try await sourceClient.children(of: nil).first(where: { $0.name == "Payload.bin" }) else {
+                throw CocoaError(.fileReadNoSuchFile)
+            }
             let job = try await PendingCrossCloudMove.prepare(item, source: sourceClient, target: targetClient,
                 parent: nil, name: "Result.bin", sourceLocation: "synthetic-source:/Payload.bin",
                 destinationLocation: "synthetic-target:/Result.bin", root: journal)
@@ -117,8 +140,7 @@ import Darwin
             do {
                 _ = try await PendingCrossCloudMove.resume(job, source: sourceClient, target: targetClient, root: journal)
                 throw NSError(domain: "OpenCommander.Endurance.UnexpectedSuccess", code: 1)
-            } catch {
-                if (error as NSError).domain == "OpenCommander.Endurance.UnexpectedSuccess" { throw error }
+            } catch let error as URLError where error.code == .networkConnectionLost {
                 outages += 1
             }
             target.offline = false
@@ -133,15 +155,19 @@ import Darwin
                 do {
                     _ = try await transfer.value
                     throw NSError(domain: "OpenCommander.Endurance.UnexpectedSuccess", code: 2)
-                } catch {
-                    if (error as NSError).domain == "OpenCommander.Endurance.UnexpectedSuccess" { throw error }
+                } catch is CancellationError {
+                    pauses += 1
+                } catch let error as URLError where error.code == .cancelled && transfer.isCancelled {
                     pauses += 1
                 }
                 try check(try Data(contentsOf: source) == bytes, "pause changed the source")
                 try await Task.sleep(nanoseconds: 200_000_000)
             }
             step("resume")
-            let restored = try PendingCrossCloudMove.pending(root: journal).first!
+            let pending = try PendingCrossCloudMove.pending(root: journal)
+            guard pending.count == 1, let restored = pending.first, restored.id == job.id else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
             let undo = try await PendingCrossCloudMove.resume(restored, source: sourceClient, target: targetClient, root: journal)
             try check(try Data(contentsOf: target.root.appendingPathComponent("Result.bin")) == bytes, "published bytes differ")
             try check(!fm.fileExists(atPath: source.path), "move left original visible")

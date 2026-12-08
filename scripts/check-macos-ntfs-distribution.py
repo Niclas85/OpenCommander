@@ -75,11 +75,15 @@ def check(app):
     require(not (contents / "MacOS/OpenCommander.debug.dylib").exists(),
             "Export a Release build, not the local Debug installation")
     extension = contents / "Extensions/OpenCommanderNTFSModule.appex"
+    icloud = contents / "MacOS/OpenCommanderICloudRclone"
+    licenses = contents / "Resources/OpenCommanderICloudRclone-Licenses"
+    require((licenses / "rclone.txt").is_file() and (licenses / "Go-LICENSE.txt").is_file() and
+            (licenses / "modules").is_dir() and not licenses.is_symlink(), "iCloud runtime license notices missing")
     required = [app, extension,
                 contents / "MacOS/OpenCommanderNTFSAccess",
                 contents / "PlugIns/OpenCommanderMacBridge.bundle",
                 contents / "MacOS/OpenCommanderCloudArguments",
-                contents / "MacOS/OpenCommanderSSHAskPass"]
+                contents / "MacOS/OpenCommanderSSHAskPass", icloud]
     team = None
     for item in required:
         require(item.exists() and not item.is_symlink(), "Required NTFS/app component missing")
@@ -94,6 +98,9 @@ def check(app):
             team = match.group(1)
         require(match.group(1) == team, "Components signed by different teams")
         require("(runtime)" in metadata, "Hardened runtime missing")
+        if item == icloud:
+            require("Identifier=com.github.niklaus85.OpenCommander.ICloudRclone" in metadata.splitlines(),
+                    "Signed iCloud runtime identity mismatch")
         signed, _ = run("/usr/bin/codesign", "-d", "--entitlements", ":-", str(item))
         entitlements = plistlib.loads(signed) if signed.strip() else {}
         require(not entitlements.get("get-task-allow") and

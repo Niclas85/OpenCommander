@@ -40,11 +40,11 @@ enum CommanderHandbook {
                 "Verbindungen verwaltet eigene Serverprofile mit Namen, Adresse, Port, Benutzer und Startordner. Online-Server öffnen im selben Dateibereich und unterstützen Ordnernavigation sowie Dateiaktionen. Ein SFTP-Zugang verwendet SSH; FTP überträgt ohne Verschlüsselung und sollte nicht für vertrauliche Daten über fremde Netze verwendet werden. Nutze dort SFTP oder FTPS.\n\nPrüfe bei SSH den Fingerabdruck des Servers unabhängig, bevor du einem neuen Host vertraust. Bestätige Zertifikats- oder Sicherheitshinweise nicht blind. Passwörter gehören nicht in Orte-Namen, Fehlerberichte oder Screenshots. Eine fehlende Anmeldung oder Schreibberechtigung kann die App nicht selbst ersetzen.",
                 "Connections manages server profiles with a name, address, port, user and starting folder. Servers open in the same file pane with folder navigation and file actions. SFTP uses SSH; FTP is unencrypted and should not carry confidential data across untrusted networks. Use SFTP or FTPS there.\n\nVerify an SSH server fingerprint independently before trusting a new host. Do not blindly accept certificate or security warnings. Passwords do not belong in location names, bug reports or screenshots. The app cannot replace missing login or write permissions."),
             chapter("laufwerke", "USB, NAS, Netzlaufwerke und NTFS", "USB, NAS, network drives and NTFS",
-                "Angeschlossene und eingebundene Laufwerke erscheinen als Orte. Der Mac-Ort bildet das lokale Wurzelsystem ab. Apple-Systembereiche können trotz Festplattenvollzugriff schreibgeschützt bleiben. Netzwerkfreigaben müssen erreichbar und angemeldet sein. Eine NAS-Freigabe kann andere Rechte haben als ein lokaler Ordner.\n\nNTFS-Schreiben benötigt die passende OpenCommander-FSKit-Erweiterung, ihre manuelle Freigabe und einen schreibfähigen Mount. Festplattenvollzugriff ersetzt die Erweiterungsfreigabe nicht. Ein nur lesbar eingebundenes NTFS-Laufwerk bleibt nur lesbar. Formatiere keine vorhandene Festplatte, um eine Fehlermeldung zu umgehen.\n\nPausiere und warte auf den gespeicherten Status, bevor du ein Laufwerk auswirfst. Verbinde zum Fortsetzen dasselbe Laufwerk. Unbekannte Laufwerksidentitäten oder veränderte Teildaten werden nicht blind übernommen.",
-                "Attached and mounted drives appear as locations. The Mac location represents the local filesystem root. Apple system areas can remain read-only even with Full Disk Access. Network shares must be reachable and authenticated; a NAS share can have different permissions from a local folder.\n\nNTFS writing requires the matching OpenCommander FSKit extension, manual approval and a writable mount. Full Disk Access does not replace extension approval. A read-only NTFS mount remains read-only. Do not format an existing drive to bypass an error.\n\nPause and wait for the saved status before ejecting a drive. Reconnect the same drive to resume. Unknown drive identities or changed partial data are not blindly adopted."),
+                "Angeschlossene und eingebundene Laufwerke erscheinen als Orte. Der Mac-Ort bildet das lokale Wurzelsystem ab. Apple-Systembereiche können trotz Festplattenvollzugriff schreibgeschützt bleiben. Netzwerkfreigaben müssen erreichbar und angemeldet sein. Eine NAS-Freigabe kann andere Rechte haben als ein lokaler Ordner.\n\nNTFS-Schreiben einrichten (Mac)\n1. Installiere die signierte OpenCommander-Version mit NTFS-Schreibunterstützung unter Programme. Du brauchst macOS 15.4 oder neuer.\n2. Klicke in OpenCommander unter Verbindungen › NTFS auf «NTFS-Schreiben einrichten». OpenCommander registriert den Hintergrunddienst und öffnet die Systemeinstellungen.\n3. Aktiviere dort «OpenCommander» unter App-Hintergrundaktivitäten und die OpenCommander-NTFS-Erweiterung unter Erweiterungen › Nach Kategorie › Dateisystemerweiterungen. Bestätige die macOS-Abfrage, falls sie erscheint.\n4. Kehre zu OpenCommander zurück und schließe ein externes USB-NTFS-Laufwerk an. Bei der Rückkehr zeigt OpenCommander das Prüfergebnis oder die nächste Freigabe. Falls Festplattenvollzugriff nötig ist, öffne ihn über den angebotenen Knopf und aktiviere OpenCommander. Falls macOS darum bittet, öffne nur die App erneut.\n5. Unter Orte zeigt «Lesen/Schreiben» am Laufwerk an, dass es schreibbar eingebunden ist. Wenn dort «Nur Lesen» steht, öffne erneut die NTFS-Einrichtung. Ein Klick prüft den aktuellen Zustand oder öffnet die bereits bekannte ausstehende Freigabe. Den Mac musst du für die Einrichtung nicht neu starten.\n\nKlicke unter Orte auf das Auswurfsymbol direkt neben dem Laufwerk. Dieselbe Aktion steht im Kontextmenü unter «Auswerfen / Trennen». Alternativ findest du unter Verbindungen › Laufwerke das Auswurfsymbol. Warte auf die Erfolgsmeldung, bevor du das Kabel abziehst. Schliesse Aufträge ab oder brich sie ab, wenn sie das Auswerfen blockieren. Nach einer unerwarteten Trennung verwende zum Fortsetzen dasselbe Laufwerk. Unbekannte Laufwerksidentitäten oder veränderte Teildaten werden nicht blind übernommen.",
+                "Attached and mounted drives appear as locations. The Mac location represents the local filesystem root. Apple system areas can remain read-only even with Full Disk Access. Network shares must be reachable and authenticated; a NAS share can have different permissions from a local folder.\n\nSet up NTFS writing (Mac)\n1. Install the signed OpenCommander version with NTFS write support in Applications. This requires macOS 15.4 or later.\n2. In OpenCommander, click Set Up NTFS Writing under Connections › NTFS. OpenCommander registers its background service and opens System Settings.\n3. Enable OpenCommander under App Background Activity and the OpenCommander NTFS extension under Extensions › By Category › File System Extensions. Confirm any macOS prompt.\n4. Return to OpenCommander and connect an external USB NTFS drive. When you return, OpenCommander shows the result or the next approval. If Full Disk Access is needed, use the button provided and turn on access. If macOS asks you to quit and reopen OpenCommander, reopen the app.\n5. In Locations, Read/Write confirms that the drive is mounted with write access. If the drive shows Read Only, click Set Up NTFS Writing again to check your drives or open the known outstanding approval. You can finish setup without restarting your Mac.\n\nTo safely remove a drive, click the eject icon next to it under Locations. You can also choose Eject / Disconnect from the drive’s context menu. You can also use the eject button under Connections › Drives. Wait for the success message before unplugging the drive. If a transfer blocks ejection, finish or cancel it first. After an unexpected disconnection, reconnect the same drive to resume. Unknown drive identities or changed partial data are not blindly adopted."),
             chapter("medien", "Bilder, Videos und Vorschau", "Images, video and preview",
-                "Vorschau oder Leertaste öffnet die aktive Auswahl. Unterstützte Bilder und Medien können intern angezeigt werden; Öffnen verwendet die Standardanwendung des Mac. Bei nicht unterstützten Formaten wähle Öffnen mit.\n\nOnline-Vorschauen benötigen zuerst einen Download und freien lokalen Speicher. Sie sind keine vollständige Offline-Kopie des Kontos. Ein Ladefehler darf nicht als leere Datei interpretiert werden. Vorschau und temporäres Öffnen sind nicht automatisch ein Zurückspeichern nach OneDrive oder zu einem Server.\n\nDer Papierkorb in der Medienvorschau fragt vor dem Entfernen nach. Bei Online-Dateien betrifft er das Original beim Anbieter, nicht nur die heruntergeladene Vorschau. Erst eine erfolgreiche Entfernung wechselt zum nächsten Medium. Rückgängig und die jeweilige Wiederherstellung bleiben über die Historie zugänglich; Archivmitglieder lassen sich hier nicht löschen.\n\nUnterstützte native Google-Dokumente werden in ein geeignetes Dateiformat exportiert. Das Ergebnis ist eine eigenständige Kopie, kein bearbeitbares Original und kein automatisches Zurückspeichern. Exportgrößen können zunächst unbekannt sein; Anbieterlimits und Sicherheitsprüfungen gelten weiterhin.",
-                "Preview or Space opens the active selection. Supported images and media can be shown internally; Open uses the Mac's default application. Choose Open With for unsupported formats.\n\nOnline previews first need a download and free local storage. They are not a complete offline copy of the account. A loading error must not be interpreted as an empty file. Preview and temporary external opening do not automatically save edits back to OneDrive or a server.\n\nThe media preview trash button asks before removal. For online files it affects the provider original, not just the downloaded preview. Only successful removal advances to the next item. Undo and applicable recovery remain accessible through History; archive members cannot be deleted here.\n\nSupported native Google documents are exported to an appropriate file format. The result is an independent copy, not an editable original or automatic writeback. Export sizes can initially be unknown; provider limits and safety checks still apply."),
+                "Vorschau oder Leertaste öffnet die aktive Auswahl. Enter oder Öffnen zeigt unterstützte Bilder und Medien in der integrierten Vorschau. Andere lokale Dateitypen öffnen sich in der Standardanwendung des Mac. Mit Öffnen mit wählst du eine Anwendung für die angeklickte Datei; die Standardzuordnung bleibt erhalten. Bei Online-Dateien speicherst du zuerst eine lokale Kopie und wählst dann die Anwendung.\n\nOnline-Vorschauen benötigen zuerst einen Download und freien lokalen Speicher. Sie sind keine vollständige Offline-Kopie des Kontos. Ein Ladefehler darf nicht als leere Datei interpretiert werden. Vorschau und temporäres Öffnen sind nicht automatisch ein Zurückspeichern nach OneDrive oder zu einem Server.\n\nDer Papierkorb in der Medienvorschau fragt vor dem Entfernen nach. Bei Online-Dateien betrifft er das Original beim Anbieter, nicht nur die heruntergeladene Vorschau. Erst eine erfolgreiche Entfernung wechselt zum nächsten Medium. Rückgängig und die jeweilige Wiederherstellung bleiben über die Historie zugänglich; Archivmitglieder lassen sich hier nicht löschen.\n\nUnterstützte native Google-Dokumente werden in ein geeignetes Dateiformat exportiert. Das Ergebnis ist eine eigenständige Kopie, kein bearbeitbares Original und kein automatisches Zurückspeichern. Exportgrößen können zunächst unbekannt sein; Anbieterlimits und Sicherheitsprüfungen gelten weiterhin.",
+                "Preview or Space opens the active selection. Enter or Open displays supported images and media in the integrated preview. Other local file types open in the Mac's default application. Open With selects an application for the clicked file and preserves its default association. For online files, save a local copy before choosing the application.\n\nOnline previews first need a download and free local storage. They are not a complete offline copy of the account. A loading error must not be interpreted as an empty file. Preview and temporary external opening do not automatically save edits back to OneDrive or a server.\n\nThe media preview trash button asks before removal. For online files it affects the provider original, not just the downloaded preview. Only successful removal advances to the next item. Undo and applicable recovery remain accessible through History; archive members cannot be deleted here.\n\nSupported native Google documents are exported to an appropriate file format. The result is an independent copy, not an editable original or automatic writeback. Export sizes can initially be unknown; provider limits and safety checks still apply."),
             chapter("archive", "Archive öffnen und entpacken", "Open and extract archives",
                 "ZIP sowie unterstützte TAR-, TGZ-, BZ2-, XZ-, 7z- und RAR-Dateien lassen sich wie Ordner durchsuchen. Wähle einzelne Einträge oder Unterordner und Entpacken, um sie in den anderen Bereich zu übernehmen. ZIP erstellt ein neues Archiv aus der aktiven Auswahl.\n\nNicht jeder Decoder oder verschlüsselte Archivtyp wird unterstützt. Unsichere Pfade, symbolische Links, besondere Dateitypen und mehrdeutige Namenskonflikte werden beim Entpacken abgewiesen. Für die native Entpackfunktion gelten Grenzen von 100.000 Einträgen und 4 GiB entpackten Daten; die Archivvorschau ist auf 128 MiB begrenzt.\n\nEin Archiv ist kein normaler schreibbarer Ordner. Dateien werden erst nach erfolgreichem Entpacken als reguläre Dateien verwendet. Ein Fehler bedeutet nicht, dass das ganze Archiv erfolgreich übernommen wurde.",
                 "ZIP and supported TAR, TGZ, BZ2, XZ, 7z and RAR files can be browsed like folders. Select entries or subfolders and Extract to place them in the other pane. ZIP creates a new archive from the active selection.\n\nNot every decoder or encrypted archive is supported. Unsafe paths, symbolic links, special file types and ambiguous name conflicts are rejected during extraction. Native extraction is limited to 100,000 entries and 4 GiB unpacked data; archive previews are limited to 128 MiB.\n\nAn archive is not an ordinary writable directory. Entries become regular files only after extraction succeeds. An error does not mean the whole archive was successfully transferred."),
@@ -72,7 +72,9 @@ enum CommanderHandbook {
             let external = german
                 ? "Beim Ziehen aus dem Finder: Option kopiert, Command verschiebt über die native macOS-Dateiannahme. Alternativ vor dem Ziehen den Schalter auf Verschieben stellen. Nur zugängliche Originaldateien können verschoben werden, keine temporären Exporte. Die Quelle wird erst nach erfolgreicher Übertragung aus ihrem ursprünglichen Ort entfernt; Rückgängig bleibt verfügbar. Innerhalb von OpenCommander gelten ebenfalls Option für Kopieren und Command für Verschieben. Command+Option-Verknüpfungen werden nicht unterstützt. Beim Herausziehen bestimmt das Zielprogramm die unterstützten Aktionen; Online- und ZIP-Exporte zum Finder sind Kopien."
                 : "When dragging from Finder: Option copies; Command moves through the native macOS file receiver. Alternatively select Move before dragging. Only accessible original files can be moved, not temporary exports. The source leaves its original location only after a successful transfer; Undo remains available. Within OpenCommander, Option also copies and Command moves. Command-Option links are not supported. Other destination apps determine their supported actions; online and ZIP exports to Finder are copies."
-            let pathShortcut = german ? "Command+L oder Command+Umschalt+G öffnet den Pfaddialog des aktiven Bereichs." : "Command+L or Command+Shift+G opens the active pane's folder dialog."
+            let pathShortcut = german
+                ? "Command+L oder Command+Umschalt+G öffnet den Pfaddialog des aktiven Bereichs. Option+Links und Option+Rechts navigieren zurück und vorwärts. Option+Oben öffnet den übergeordneten Ordner. Beim Bearbeiten eines Textfelds behalten die Tasten ihre Textbearbeitungsfunktion."
+                : "Command+L or Command+Shift+G opens the active pane's folder dialog. Option+Left and Option+Right navigate back and forward. Option+Up opens the parent folder. While editing a text field, these keys retain their text-editing behavior."
             indexed["tastatur"] = Chapter(id: keyboard.id, title: keyboard.title, text: keyboard.text + "\n\n" + external + "\n\n" + pathShortcut)
         }
         if let properties = indexed["einstellungen"] {
@@ -89,8 +91,27 @@ enum CommanderHandbook {
     /// Trusted host-side search only. Query is a callAsyncJavaScript argument;
     /// no user text is interpreted as markup, code or an unescaped expression.
     static let searchScript = #"""
+    const matchingChapters = (chapters, query) => {
+      const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('de');
+      const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
+      if (!terms.length) return [];
+      const matches = [];
+      for (const chapter of chapters) {
+        const heading = chapter.querySelector('h2');
+        if (!heading) continue;
+        const text = chapter.innerText.replace(/\s+/g, ' ').trim();
+        const folded = normalize(text);
+        if (!terms.every(term => folded.includes(term))) continue;
+        const start = Math.max(0, folded.indexOf(terms[0]) - 55);
+        const excerpt = (start ? '… ' : '') + text.slice(start, start + 180) + (start + 180 < text.length ? ' …' : '');
+        matches.push({chapter, heading, excerpt});
+      }
+      return matches;
+    };
+    const results = document.getElementById('handbook-search-results');
     let state = window.__commanderHandbookSearch;
     if (!state || state.needle !== needle) {
+      if (state) for (const hit of state.hits) hit.classList.remove('commander-current-hit');
       for (const mark of document.querySelectorAll('mark[data-commander-hit]')) {
         const parent = mark.parentNode;
         mark.replaceWith(document.createTextNode(mark.textContent));
@@ -98,13 +119,15 @@ enum CommanderHandbook {
       }
       state = {needle, hits: [], index: 0};
       window.__commanderHandbookSearch = state;
+      results.replaceChildren();
+      results.hidden = true;
       if (needle && needle.length <= 200) {
         const expression = new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu');
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         const nodes = [];
         while (walker.nextNode()) {
           const node = walker.currentNode;
-          if (!node.parentElement.closest('script,style')) nodes.push(node);
+          if (!node.parentElement.closest('script,style,#handbook-search-results')) nodes.push(node);
         }
         for (const node of nodes) {
           const matches = [...node.textContent.matchAll(expression)];
@@ -119,6 +142,19 @@ enum CommanderHandbook {
           fragment.append(document.createTextNode(node.textContent.slice(offset)));
           node.replaceWith(fragment);
         }
+        const chapters = matchingChapters([...document.querySelectorAll('section[id]')], needle);
+        if (!state.hits.length) state.hits = chapters.map(({heading}) => heading);
+        for (const {chapter, heading, excerpt} of chapters) {
+          const row = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = '#' + chapter.id;
+          link.textContent = heading.textContent;
+          const detail = document.createElement('small');
+          detail.textContent = excerpt;
+          row.append(link, detail);
+          results.append(row);
+        }
+        results.hidden = chapters.length === 0;
       }
     } else if (advance && state.hits.length) {
       state.index = (state.index + (backwards ? -1 : 1) + state.hits.length) % state.hits.length;
@@ -127,14 +163,35 @@ enum CommanderHandbook {
     const current = state.hits[state.index];
     if (current) {
       current.classList.add('commander-current-hit');
-      current.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
+      if (advance || results.hidden) {
+        current.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
+      } else {
+        results.scrollIntoView({block: 'start', inline: 'nearest', behavior: 'instant'});
+      }
     }
     return {count: state.hits.length, index: state.index};
     """#
 
-    static func html(_ chapters: [Chapter], german: Bool) -> String {
+    static func html(_ chapters: [Chapter], german: Bool, searchScreenshot: Data? = nil) -> String {
+        let searchFigure: String
+        if let searchScreenshot {
+            let description = german ? "macOS-Suchdialog mit Suchpfad, Dateiname und Option für Gross-/Kleinschreibung"
+                                     : "macOS search dialog with folder, file name and match-case option"
+            let zoom = german ? "Originalgrösse" : "Original size"
+            searchFigure = """
+            <figure class="handbook-screenshot">
+            <label><input type="checkbox" aria-controls="handbook-search-picture"> \(zoom)</label>
+            <div class="handbook-screenshot-frame" id="handbook-search-picture">
+            <img src="data:image/png;base64,\(searchScreenshot.base64EncodedString())" alt="\(escape(description))">
+            </div><figcaption>\(escape(description))</figcaption>
+            </figure>
+            """
+        } else {
+            searchFigure = ""
+        }
         let contents = chapters.filter { anchors.contains($0.id) }.map {
-            "<section id=\"\($0.id)\"><h2>\(escape($0.title))</h2><p>\(escape($0.text).replacingOccurrences(of: "\n", with: "<br>"))</p><a href=\"#anfang\">↑ \(german ? "Zum Anfang" : "Back to top")</a></section>"
+            let illustration = $0.id == "werkzeuge" ? searchFigure : ""
+            return "<section id=\"\($0.id)\"><h2>\(escape($0.title))</h2><p>\(escape($0.text).replacingOccurrences(of: "\n", with: "<br>"))</p>\(illustration)<a href=\"#anfang\">↑ \(german ? "Zum Anfang" : "Back to top")</a></section>"
         }.joined()
         let navigation = chapters.filter { anchors.contains($0.id) }.map { "<a href=\"#\($0.id)\">\(escape($0.title))</a>" }.joined()
         let left = german ? "Quelle / aktiver Bereich" : "Source / active pane"
@@ -143,10 +200,13 @@ enum CommanderHandbook {
         <!doctype html><html lang="\(german ? "de" : "en")"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
         <title>OpenCommander · \(german ? "Handbuch" : "Handbook")</title>
-        <style>mark[data-commander-hit]{background:#ffe680;color:#111}mark.commander-current-hit{background:#ffad33;outline:2px solid #7f4b00}@media print{mark[data-commander-hit]{background:transparent;color:inherit;outline:none}}</style>
+        <style>mark[data-commander-hit]{background:#ffe680;color:#111}.commander-current-hit{background:#ffad33;color:#111;outline:2px solid #7f4b00}@media print{mark[data-commander-hit],.commander-current-hit{background:transparent;color:inherit;outline:none}}</style>
+        <style>#handbook-search-results li{margin-block:8px}#handbook-search-results small{display:block;overflow-wrap:anywhere}@media print{#handbook-search-results{display:none}}</style>
+        <style>.handbook-screenshot{margin:1em 0}.handbook-screenshot-frame{overflow:auto;margin-top:.5em}.handbook-screenshot img{display:block;max-width:100%;height:auto}.handbook-screenshot:has(input:checked) img{max-width:none}.handbook-screenshot figcaption{font-size:.85em}@media print{.handbook-screenshot{break-inside:avoid}.handbook-screenshot label{display:none}.handbook-screenshot:has(input:checked) img{max-width:100%}.handbook-screenshot-frame{overflow:visible}}</style>
         <style>:root{color-scheme:light dark}body{font:16px -apple-system,system-ui;line-height:1.6;margin:24px;color:CanvasText;background:Canvas}h1{font-size:28px}h2{font-size:21px}nav{display:flex;flex-wrap:wrap;gap:12px}a{color:LinkText}section{margin-top:32px;border-top:1px solid GrayText;padding-top:12px}svg{width:100%;height:auto}rect{fill:Canvas;stroke:GrayText}text{fill:CanvasText;font:16px -apple-system,system-ui}.notice{background:color-mix(in srgb,CanvasText 7%,Canvas);padding:12px;border-radius:8px}p{overflow-wrap:anywhere}@media print{:root{color-scheme:light}body{font-size:11pt;color:#111;background:white}h1,h2{break-after:avoid}p{orphans:3;widows:3}section>a{display:none}nav{font-size:9pt}svg{break-inside:avoid}}</style></head><body>
         <h1>OpenCommander · macOS</h1><p class="notice">\(german ? "Offline-Handbuch. Die Hilfe kann beim Arbeiten geöffnet bleiben. Neue Kontoberechtigungen und macOS-Freigaben bestätigst du selbst." : "Offline handbook. Keep help open while working. You confirm new account permissions and macOS access yourself.")</p>
         <nav aria-label="\(german ? "Kapitel" : "Chapters")">\(navigation)</nav>
+        <ol id="handbook-search-results" aria-label="\(german ? "Passende Kapitel" : "Matching chapters")" hidden></ol>
         <svg viewBox="0 0 640 180" role="img" aria-label="\(german ? "Zwei Dateibereiche mit Ordnerbaum und Dateiliste" : "Two file panes, each with a folder tree and file list")">
         <rect x="2" y="12" width="300" height="150" rx="12"/><rect x="338" y="12" width="300" height="150" rx="12"/>
         <path d="M95 52v100M431 52v100M310 85h20m-8-8 8 8-8 8" stroke="GrayText" fill="none"/>

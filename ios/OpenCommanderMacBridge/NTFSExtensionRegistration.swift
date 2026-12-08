@@ -13,6 +13,7 @@ enum NTFSExtensionRegistration {
         let fingerprint: String
     }
     static let preferenceKey = "ntfs_registered_installed_build_v1"
+    static let moduleRelativePath = "Contents/Extensions/OpenCommanderNTFSModule.appex"
     static let registrationTool = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
     private static let queue = DispatchQueue(label: "OpenCommander.NTFSRegistration", qos: .utility)
     private static let logger = Logger(subsystem: "com.github.niklaus85.OpenCommander.NTFS", category: "Registration")
@@ -22,12 +23,23 @@ enum NTFSExtensionRegistration {
         queue.async {
             do {
                 guard let plan = try plan(for: host) else { return }
-                if try refresh(plan, defaults: .standard, run: run) {
-                    logger.notice("Installed NTFS extension registration refreshed; activation and mounting remain separate.")
-                }
+                try prepare(plan)
             } catch {
                 logger.error("Installed NTFS extension registration failed: \(error.localizedDescription, privacy: .public)")
             }
+        }
+    }
+
+    static func prepare(_ plan: Plan, completion: @escaping (Result<Void, Error>) -> Void) {
+        queue.async {
+            let result = Result { try prepare(plan) }
+            DispatchQueue.main.async { completion(result) }
+        }
+    }
+
+    private static func prepare(_ plan: Plan) throws {
+        if try refresh(plan, defaults: .standard, run: run) {
+            logger.notice("Installed NTFS extension registration refreshed; activation and mounting remain separate.")
         }
     }
 
@@ -39,7 +51,7 @@ enum NTFSExtensionRegistration {
               host.resolvingSymlinksInPath() == host,
               let bundle = Bundle(url: host),
               bundle.bundleIdentifier == "com.github.niklaus85.OpenCommander" else { return nil }
-        let module = host.appendingPathComponent("Contents/Extensions/OpenCommanderNTFSModule.appex", isDirectory: true)
+        let module = host.appendingPathComponent(moduleRelativePath, isDirectory: true)
         guard FileManager.default.fileExists(atPath: module.path) else { return nil }
         let hostIdentity = try signedIdentity(at: host)
         let moduleIdentity = try signedIdentity(at: module)

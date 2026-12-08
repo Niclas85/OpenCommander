@@ -131,4 +131,10 @@
     <string name="operation_cancelled">ยกเลิกการดำเนินการแล้ว สามารถเลิกทำรายการที่เสร็จแล้วได้</string>
     <string name="more_apps">แอปเพิ่มเติมที่ haenggi.vip ↗</string>
     <string name="more_apps_open_failed">ไม่มีเบราว์เซอร์ที่ใช้ได้ โปรดเปิด https://haenggi.vip/ บนอุปกรณ์อื่น</string>
+    <string name="share_download">ดาวน์โหลดด้วย OpenCommander</string>
+    <string name="share_download_confirm">บันทึกไฟล์ที่แชร์ลงในโฟลเดอร์ดาวน์โหลดแล้วเปิดไฟล์แรกหรือไม่</string>
+    <string name="share_download_unsupported">แชร์ไฟล์หรือลิงก์ดาวน์โหลด HTTPS โดยตรง (สูงสุด 32 ไฟล์)</string>
+    <string name="share_download_failed">ไม่ได้บันทึกไฟล์ ตรวจสอบไฟล์ ลิงก์ หรือพื้นที่ว่าง แล้วลองอีกครั้ง</string>
+    <string name="share_download_partial">บันทึกบางไฟล์ไม่ได้ ไฟล์ที่เหลืออยู่ในโฟลเดอร์ดาวน์โหลด</string>
+    <string name="share_download_cancelled">หยุดการดาวน์โหลดแล้ว ไฟล์ที่บันทึกแล้วอยู่ในโฟลเดอร์ดาวน์โหลด</string>
 </resources>

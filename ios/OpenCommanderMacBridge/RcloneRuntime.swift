@@ -2,10 +2,14 @@
 import Foundation
 import CryptoKit
 import Darwin
+import Security
 
 /// Bounded native child processes. No shell, inherited rclone credentials,
 /// stderr logging, or user-controlled executable path.
 final class RcloneProcessRunner {
+#if DEBUG
+    static let qaHTTPStatusKey = "OpenCommanderQAHTTPStatus"
+#endif
     private let argumentHelper: URL?
     init(argumentHelper: URL? = nil) {
         let bundled = Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent("OpenCommanderCloudArguments")
@@ -24,8 +28,8 @@ final class RcloneProcessRunner {
         let active = Array(processes.values)
         lock.unlock()
         for process in active where process.isRunning { process.terminate() }
-        let deadline = Date().addingTimeInterval(1)
-        while active.contains(where: { $0.isRunning }) && Date() < deadline { Thread.sleep(forTimeInterval: 0.01) }
+        let deadline = DispatchTime.now() + 1
+        while active.contains(where: { $0.isRunning }) && DispatchTime.now() < deadline { Thread.sleep(forTimeInterval: 0.01) }
         for process in active where process.isRunning { _ = kill(process.processIdentifier, SIGKILL) }
     }
     func cancel(_ id: String) {
@@ -39,8 +43,9 @@ final class RcloneProcessRunner {
     func finish(_ id: String) { lock.lock(); cancelled.remove(id); lock.unlock() }
     func run(_ executable: URL, _ arguments: [String], id: String, timeout: TimeInterval = 60,
              maximumOutput: Int = 32 * 1024 * 1024, input: Data? = nil, environment: [String: String] = [:],
-             browser: ((URL) -> Void)? = nil, setupKind: String? = nil) throws -> Data {
-        guard (input?.count ?? 0) <= 16384, environment.allSatisfy({ key, value in
+             browser: ((URL) -> Void)? = nil, setupKind: String? = nil, didLaunch: (() -> Void)? = nil) throws -> Data {
+        guard timeout.isFinite, timeout > 0, timeout <= 86400,
+              (input?.count ?? 0) <= 16384, environment.allSatisfy({ key, value in
             key.hasPrefix("RCLONE_") && key.range(of: #"^[A-Z0-9_]+$"#, options: .regularExpression) != nil && value.utf8.count <= 16384 && !value.contains("\0")
         }) else { throw CloudConnection.failure("cloud_invalid") }
         let process = Process(), pipe = Pipe(), errorPipe = Pipe()
@@ -61,12 +66,14 @@ final class RcloneProcessRunner {
             process.executableURL = argumentHelper
             process.arguments = []
             process.environment?["OPENCOMMANDER_CLOUD_ARGV"] = encoded
+            if browser != nil { process.environment?["OPENCOMMANDER_CLOUD_AUTHORIZATION"] = "1" }
         }
         lock.lock()
         if shuttingDown || cancelled.contains(id) { lock.unlock(); throw CancellationError() }
         processes[id] = process
         do { try process.run() } catch { processes.removeValue(forKey: id); lock.unlock(); throw error }
         lock.unlock()
+        didLaunch?()
         let errorOutput = RuntimeErrorOutput()
         let errorFinished = DispatchSemaphore(value: 0)
         DispatchQueue.global(qos: .utility).async {
@@ -93,12 +100,13 @@ final class RcloneProcessRunner {
         }
         defer { lock.lock(); processes.removeValue(forKey: id); lock.unlock() }
         let timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
-        let deadline = Date().addingTimeInterval(timeout)
+        // Calendar changes must not shorten or extend a running request.
+        let deadline = DispatchTime.now() + timeout
         let timeoutState = RuntimeFlag()
         timer.schedule(deadline: .now() + 0.1, repeating: 0.1)
         timer.setEventHandler { [weak self] in
             guard process.isRunning else { return }
-            let expired = Date() >= deadline
+            let expired = DispatchTime.now() >= deadline
             if expired || (try? self?.check(id)) == nil {
                 if expired { timeoutState.set() }
                 process.terminate()
@@ -125,8 +133,32 @@ final class RcloneProcessRunner {
             throw CloudProviderErrors.temporary("cloud_timeout")
         }
         guard process.terminationStatus == 0 else {
-            if let setupKind { throw CloudSetupQuestion.loginFailure(kind: setupKind, detail: String(decoding: errorOutput.data, as: UTF8.self)) }
-            throw CloudProviderErrors.classify(errorOutput.data)
+            if let setupKind {
+                let detail = String(decoding: errorOutput.data, as: UTF8.self)
+                if let retry = CloudSetupQuestion.retryRejectedICloudCode(
+                    kind: setupKind, state: environment["RCLONE_STATE"], detail: detail
+                ) {
+                    return try JSONEncoder().encode(retry)
+                }
+                throw CloudSetupQuestion.loginFailure(kind: setupKind, detail: detail)
+            }
+            let data = errorOutput.data
+            let classified = CloudProviderErrors.classify(data)
+            let failure = classified.localizedDescription == "cloud_login_incomplete"
+                ? CloudConnection.failure("cloud_session_expired")
+                : classified
+#if DEBUG
+            if CommanderRuntimeHooks.isMacUITestHost,
+               ProcessInfo.processInfo.arguments.contains("--mac-parity-cloud-error-trace") {
+                let detail = String(decoding: data.prefix(16 * 1024), as: UTF8.self)
+                if let range = detail.range(of: #"(?i)(?:googleapi: error |http(?:/[0-9.]+)?(?: status)?[ :]+)[45][0-9]{2}\b"#, options: .regularExpression),
+                   let status = Int(detail[range].suffix(3)) {
+                    var info = failure.userInfo; info[Self.qaHTTPStatusKey] = status
+                    throw NSError(domain: failure.domain, code: failure.code, userInfo: info)
+                }
+            }
+#endif
+            throw failure
         }
         return output
     }
@@ -151,6 +183,45 @@ private final class RuntimeFlag {
 /// Downloads only from the official HTTPS host, enforces a disk/response limit,
 /// validates the ZIP SHA-256, then atomically installs an app-private executable.
 final class RcloneRuntime {
+    enum Flavor { case standard, iCloud, iCloudProof }
+    static let iCloudExecutableName = CloudConnection.iCloudRuntimeExecutableName
+    static let iCloudSigningIdentifier = "com.github.niklaus85.OpenCommander.ICloudRclone"
+
+    static func bundledICloudExecutable(in directory: URL?, required: Bool, verify: (URL) throws -> Void) throws -> URL? {
+        let url = directory?.appendingPathComponent(iCloudExecutableName)
+        if let url {
+            var info = stat()
+            if lstat(url.path, &info) == 0 {
+                guard info.st_mode & S_IFMT == S_IFREG, info.st_nlink == 1, info.st_mode & 0o022 == 0,
+                      info.st_size > 0, info.st_size <= 128 * 1024 * 1024,
+                      FileManager.default.isExecutableFile(atPath: url.path) else {
+                    throw CloudConnection.failure("cloud_runtime_unsafe")
+                }
+                try verify(url)
+                return url
+            }
+            guard errno == ENOENT else { throw CloudConnection.failure("cloud_runtime_unsafe") }
+        }
+        guard !required else { throw CloudConnection.failure("cloud_backend_unavailable") }
+        return nil
+    }
+
+    private static func verifyICloudSignature(_ url: URL) throws {
+        var host: SecCode?, hostStatic: SecStaticCode?, signingInfo: CFDictionary?
+        var helper: SecStaticCode?, requirement: SecRequirement?
+        let flags = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures)
+        guard SecCodeCopySelf([], &host) == errSecSuccess, let host,
+              SecCodeCopyStaticCode(host, [], &hostStatic) == errSecSuccess, let hostStatic,
+              SecCodeCopySigningInformation(hostStatic, SecCSFlags(rawValue: kSecCSSigningInformation), &signingInfo) == errSecSuccess,
+              let team = (signingInfo as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String,
+              team.range(of: #"\A[A-Z0-9]{10}\z"#, options: .regularExpression) != nil,
+              SecRequirementCreateWithString("anchor apple generic and identifier \"\(iCloudSigningIdentifier)\" and certificate leaf[subject.OU] = \"\(team)\"" as CFString, [], &requirement) == errSecSuccess,
+              let requirement,
+              SecStaticCodeCreateWithPath(url as CFURL, [], &helper) == errSecSuccess, let helper,
+              SecStaticCodeCheckValidity(helper, flags, requirement) == errSecSuccess else {
+            throw CloudConnection.failure("cloud_runtime_unsafe")
+        }
+    }
     private static let installation = NSLock()
     // Process-local only: invalidate on replacement, writes (including restored
     // mtime), permissions or owner changes. Never cache remote content proofs.
@@ -169,6 +240,7 @@ final class RcloneRuntime {
     private static var verifiedBinaries: [String: (BinaryIdentity, String)] = [:]
 #if CLOUD_RUNTIME_TESTS
     private(set) var binaryVerificationCount = 0
+    var fetchFixture: ((URL, URL) throws -> Void)?
 #endif
     private func binaryIdentity(_ url: URL) throws -> BinaryIdentity {
         var value = stat()
@@ -179,13 +251,28 @@ final class RcloneRuntime {
         }
         return BinaryIdentity(value)
     }
+    private func installedDigest(_ marker: URL) throws -> String {
+        let descriptor = open(marker.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
+        guard descriptor >= 0 else { throw CloudConnection.failure("cloud_runtime_unsafe") }
+        let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        defer { try? handle.close() }
+        var info = stat()
+        guard fstat(descriptor, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
+              info.st_uid == geteuid(), info.st_mode & 0o022 == 0, info.st_size == 64,
+              let data = try handle.read(upToCount: 65), data.count == 64,
+              data.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else {
+            throw CloudConnection.failure("cloud_runtime_unsafe")
+        }
+        return String(decoding: data, as: UTF8.self)
+    }
     let root: URL
     let runner: RcloneProcessRunner
     var status: ((String) -> Void)?
     init(root: URL? = nil, runner: RcloneProcessRunner) {
         self.runner = runner
-        self.root = root ?? FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/OpenCommander/Runtime", isDirectory: true)
+        let profileDirectory = CommanderProfile.alternate?.directory ?? FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/OpenCommander", isDirectory: true)
+        self.root = root ?? profileDirectory.appendingPathComponent("Runtime", isDirectory: true)
     }
     private func privateDirectory(_ url: URL) throws {
         let fm = FileManager.default
@@ -195,9 +282,77 @@ final class RcloneRuntime {
             url.resolvingSymlinksInPath().standardizedFileURL == url.standardizedFileURL else { throw CloudConnection.failure("cloud_runtime_unsafe") }
         guard chmod(url.path, 0o700) == 0 else { throw CloudConnection.failure("cloud_runtime_unsafe") }
     }
+    private func acquireInstallationLock(id: String) throws -> (lock: Int32, directory: Int32) {
+        let directory = open(root.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+        guard directory >= 0 else { throw CloudConnection.failure("cloud_runtime_unsafe") }
+        let name = "install.lock"
+        let lock = openat(directory, name, O_RDWR | O_CREAT | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC, 0o600)
+        guard lock >= 0 else {
+            close(directory)
+            throw CloudConnection.failure("cloud_runtime_unsafe")
+        }
+        do {
+            var info = stat()
+            guard fstat(lock, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
+                  info.st_uid == geteuid(), info.st_mode & 0o077 == 0, info.st_nlink == 1 else {
+                throw CloudConnection.failure("cloud_runtime_unsafe")
+            }
+            while flock(lock, LOCK_EX | LOCK_NB) != 0 {
+                let code = errno
+                if code == EINTR { continue }
+                guard code == EWOULDBLOCK || code == EAGAIN else { throw CloudConnection.failure("cloud_runtime_unsafe") }
+                try runner.check(id)
+                Thread.sleep(forTimeInterval: 0.05)
+            }
+            try runner.check(id)
+            var openedRoot = stat(), namedRoot = stat(), namedLock = stat()
+            guard fstat(directory, &openedRoot) == 0, lstat(root.path, &namedRoot) == 0,
+                  namedRoot.st_dev == openedRoot.st_dev, namedRoot.st_ino == openedRoot.st_ino,
+                  fstatat(directory, name, &namedLock, AT_SYMLINK_NOFOLLOW) == 0,
+                  namedLock.st_dev == info.st_dev, namedLock.st_ino == info.st_ino,
+                  namedLock.st_uid == geteuid(), namedLock.st_mode & 0o077 == 0, namedLock.st_nlink == 1 else {
+                throw CloudConnection.failure("cloud_runtime_unsafe")
+            }
+            return (lock, directory)
+        } catch {
+            close(lock); close(directory)
+            throw error
+        }
+    }
+    private func reclaimInterruptedDownloads(in directory: Int32, id: String) throws {
+        let prefix = "download-"
+        let expectedFiles: Set<String> = ["version", "checksums", "runtime.zip", "rclone"]
+        let fm = FileManager.default
+        guard let names = try? fm.contentsOfDirectory(atPath: root.path) else { return }
+        for name in names where name.hasPrefix(prefix) {
+            try runner.check(id)
+            guard let uuid = UUID(uuidString: String(name.dropFirst(prefix.count))),
+                  name == prefix + uuid.uuidString else { continue }
+            let stage = openat(directory, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+            guard stage >= 0 else { continue }
+            defer { close(stage) }
+            var opened = stat()
+            guard fstat(stage, &opened) == 0, opened.st_uid == geteuid(), opened.st_mode & 0o077 == 0,
+                  let files = try? fm.contentsOfDirectory(atPath: root.appendingPathComponent(name).path),
+                  Set(files).isSubset(of: expectedFiles) else { continue }
+            func stageIsStillNamed() -> Bool {
+                var named = stat()
+                return fstatat(directory, name, &named, AT_SYMLINK_NOFOLLOW) == 0 &&
+                    named.st_dev == opened.st_dev && named.st_ino == opened.st_ino
+            }
+            guard stageIsStillNamed(), files.allSatisfy({ file in
+                var info = stat()
+                return fstatat(stage, file, &info, AT_SYMLINK_NOFOLLOW) == 0 &&
+                    info.st_mode & S_IFMT == S_IFREG && info.st_uid == geteuid() &&
+                    info.st_nlink == 1 && info.st_mode & 0o022 == 0
+            }) else { continue }
+            for file in files { _ = unlinkat(stage, file, 0) }
+            if stageIsStillNamed() { _ = unlinkat(directory, name, AT_REMOVEDIR) }
+        }
+    }
     static func hash(_ file: URL, limit: Int64 = 128 * 1024 * 1024) throws -> String {
         var info = stat()
-        let descriptor = open(file.path, O_RDONLY | O_NOFOLLOW)
+        let descriptor = open(file.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
         guard descriptor >= 0 else { throw CloudConnection.failure("cloud_runtime_unsafe") }
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         defer { try? handle.close() }
@@ -210,16 +365,29 @@ final class RcloneRuntime {
         guard count == info.st_size else { throw CloudConnection.failure("cloud_runtime_unsafe") }
         return hash.finalize().map { String(format: "%02x", $0) }.joined()
     }
-    func executable(id: String) throws -> URL {
+    func executable(id: String, flavor: Flavor = .standard) throws -> URL {
+        try runner.check(id)
+        if flavor != .standard {
+            if let helper = try Self.bundledICloudExecutable(in: Bundle.main.executableURL?.deletingLastPathComponent(),
+                required: flavor == .iCloudProof, verify: Self.verifyICloudSignature) { return helper }
+        }
         while !Self.installation.try() { try runner.check(id); Thread.sleep(forTimeInterval: 0.05) }
         defer { Self.installation.unlock() }
         try runner.check(id); try privateDirectory(root)
+        // A second app process may browse this same profile while an install
+        // is preparing its digest and executable.
+        let lease = try acquireInstallationLock(id: id)
+        defer { close(lease.directory); close(lease.lock) }
         let binary = root.appendingPathComponent("rclone"), marker = root.appendingPathComponent("binary-sha256.txt")
-        if FileManager.default.isExecutableFile(atPath: binary.path) {
+        let hasBinary = FileManager.default.isExecutableFile(atPath: binary.path)
+        // The lease excludes another installer, including another process with
+        // the same profile. A process crash may have bypassed staging cleanup.
+        if !hasBinary || Self.verifiedBinaries[binary.path] == nil {
+            try reclaimInterruptedDownloads(in: lease.directory, id: id)
+        }
+        if hasBinary {
             let identity = try binaryIdentity(binary)
-            guard let expected = try? String(contentsOf: marker, encoding: .utf8), expected.count == 64 else {
-                throw CloudConnection.failure("cloud_runtime_unsafe")
-            }
+            let expected = try installedDigest(marker)
             if let verifiedBinary = Self.verifiedBinaries[binary.path], verifiedBinary.0 == identity, verifiedBinary.1 == expected { return binary }
 #if CLOUD_RUNTIME_TESTS
             binaryVerificationCount += 1
@@ -262,26 +430,33 @@ final class RcloneRuntime {
         let extracted = try runner.run(URL(fileURLWithPath: "/usr/bin/unzip"), ["-p", archive.path, name + "/rclone"], id: id, timeout: 30, maximumOutput: 128 * 1024 * 1024)
         let candidate = temp.appendingPathComponent("rclone")
         try extracted.write(to: candidate, options: .withoutOverwriting); guard chmod(candidate.path, 0o700) == 0 else { throw CloudConnection.failure("cloud_runtime_unsafe") }
+        try runner.check(id)
         let found = try runner.run(candidate, ["version"], id: id, timeout: 10, maximumOutput: 64 * 1024)
         guard String(decoding: found, as: UTF8.self).hasPrefix(version + "\n") else { throw CloudConnection.failure("cloud_runtime_unsafe") }
         let license = try runner.run(URL(fileURLWithPath: "/usr/bin/unzip"), ["-p", archive.path, name + "/README.txt"], id: id, timeout: 10, maximumOutput: 8 * 1024 * 1024)
+        let digest = try Self.hash(candidate)
         try runner.check(id)
         try license.write(to: root.appendingPathComponent("rclone-README.txt"), options: .atomic)
-        let digest = try Self.hash(candidate)
         try Data(digest.utf8).write(to: marker, options: .atomic)
         guard rename(candidate.path, binary.path) == 0 else { throw CloudConnection.failure("cloud_runtime_unsafe") }
         return binary
     }
     private func fetch(_ url: URL, to destination: URL, id: String, limit: Int64, read: Bool = true) throws -> Data {
+#if CLOUD_RUNTIME_TESTS
+        if let fetchFixture {
+            try fetchFixture(url, destination)
+            return read ? try Data(contentsOf: destination) : Data()
+        }
+#endif
         let fetch = RuntimeDownload(destination: destination, limit: limit)
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 30; configuration.timeoutIntervalForResource = 300
         let session = URLSession(configuration: configuration, delegate: fetch, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         let task = session.downloadTask(with: url); task.resume()
-        let deadline = Date().addingTimeInterval(305)
+        let deadline = DispatchTime.now() + 305
         while fetch.done.wait(timeout: .now() + 0.1) != .success {
-            do { try runner.check(id); guard Date() < deadline else { throw CloudConnection.failure("cloud_timeout") } }
+            do { try runner.check(id); guard DispatchTime.now() < deadline else { throw CloudConnection.failure("cloud_timeout") } }
             catch { task.cancel(); throw error }
         }
         if let error = fetch.error { throw error }

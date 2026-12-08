@@ -20,6 +20,7 @@ jobs:
         with:
           packages: platform-tools
       - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - run: python3 tests/check-transfer-localization.py
       - run: python3 ios/localization_parity_test.py
       - run: tests/run-java-safety.sh
       - run: ./gradlew :app:assembleDebug :app:lintDebug --no-daemon
@@ -34,13 +35,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: tests/run-swift-safety.sh
+      - run: sh tests/run-pane-tab-tests.sh
       - run: sh tests/run-ntfs-registration-tests.sh
       - run: sh tests/run-ntfs-access-tests.sh
       - name: Verify cloud clients and local provider discovery
         run: |
           sh tests/run-cloud-client-tests.sh
+          sh tests/run-cloud-peer-tests.sh
+          sh tests/run-cloud-queue-tests.sh
+          sh tests/run-coordinated-queue-tests.sh
+          sh tests/run-transfer-card-tests.sh
+          sh tests/run-history-store-tests.sh
+          sh tests/run-localized-history-tests.sh
+          sh tests/run-local-completion-tests.sh
+          sh tests/run-durable-copy-tests.sh
+          sh tests/run-nas-journal-tests.sh
+          sh tests/run-cloud-checkpoint-tests.sh
+          sh tests/run-cloud-checkpoint-tests.sh --icloud-download-only
+          sh tests/run-cloud-checkpoint-tests.sh --native-tree-large-only
           sh tests/run-cloud-storage-tests.sh
           sh tests/run-cloud-lease-tests.sh
+          sh tests/run-cloud-storage-identity-tests.sh
       - run: swift test --package-path ntfs/OpenCommanderNTFS
       - name: Verify native NTFS safety and read-only recovery simulation
         run: |
@@ -52,6 +67,11 @@ jobs:
         run: >-
           xcodebuild -project ios/OpenCommander.xcodeproj -scheme OpenCommander
           -destination 'generic/platform=iOS Simulator' -configuration Debug
+          CODE_SIGNING_ALLOWED=NO build
+      - name: Build Mac Catalyst app
+        run: >-
+          xcodebuild -project ios/OpenCommander.xcodeproj -scheme OpenCommander
+          -destination 'platform=macOS,variant=Mac Catalyst' -configuration Debug
           CODE_SIGNING_ALLOWED=NO build
 
   linux:
@@ -66,6 +86,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python tests/check-desktop-regression-links.py
       - run: python -m venv linux/.venv
       - run: linux/.venv/bin/python -m pip install -r linux/requirements-dev.txt
       - name: Prepare checksum-verified pinned cloud test runtime

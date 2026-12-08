@@ -1,0 +1,63 @@
+--- a/src/ext4.c
++++ b/src/ext4.c
+@@ -1717,11 +1717,7 @@
+ 	iblock_last = (uint32_t)((file->fpos + size) / block_size);
+ 	unalg = (file->fpos) % block_size;
+ 
+-	/*If the size of symlink is smaller than 60 bytes*/
+-	bool softlink;
+-	softlink = ext4_inode_is_type(sb, ref.inode, EXT4_INODE_MODE_SOFTLINK);
+-	if (softlink && file->fsize < sizeof(ref.inode->blocks)
+-		     && !ext4_inode_get_blocks_count(sb, ref.inode)) {
++	if (ext4_inode_is_fast_symlink(sb, ref.inode)) {
+ 
+ 		char *content = (char *)ref.inode->blocks;
+ 		if (file->fpos < file->fsize) {
+--- a/src/ext4_fs.c
++++ b/src/ext4_fs.c
+@@ -1195,10 +1195,7 @@
+ 	if (old_size < new_size)
+ 		return EINVAL;
+ 
+-	/* For symbolic link which is small enough */
+-	v = ext4_inode_is_type(sb, inode_ref->inode, EXT4_INODE_MODE_SOFTLINK);
+-	if (v && old_size < sizeof(inode_ref->inode->blocks) &&
+-	    !ext4_inode_get_blocks_count(sb, inode_ref->inode)) {
++	if (ext4_inode_is_fast_symlink(sb, inode_ref->inode)) {
+ 		char *content = (char *)inode_ref->inode->blocks + new_size;
+ 		memset(content, 0,
+ 		       sizeof(inode_ref->inode->blocks) - (uint32_t)new_size);
+--- a/include/ext4_inode.h
++++ b/include/ext4_inode.h
+@@ -229,6 +229,9 @@
+ uint64_t ext4_inode_get_file_acl(struct ext4_inode *inode,
+ 				 struct ext4_sblock *sb);
+ 
++/* True when a symlink stores its target inline, independent of xattrs. */
++bool ext4_inode_is_fast_symlink(struct ext4_sblock *sb, struct ext4_inode *inode);
++
+ /**@brief Set address of block, where are extended attributes located.
+  * @param inode    I-node
+  * @param sb       Superblock
+--- a/src/ext4_inode.c
++++ b/src/ext4_inode.c
+@@ -300,6 +300,19 @@
+ 	return v;
+ }
+ 
++bool ext4_inode_is_fast_symlink(struct ext4_sblock *sb, struct ext4_inode *inode)
++{
++	if (!ext4_inode_is_type(sb, inode, EXT4_INODE_MODE_SOFTLINK) ||
++	    ext4_inode_get_size(sb, inode) >= sizeof(inode->blocks))
++		return false;
++
++	/* The data target can be inline even when xattrs occupy a block.
++	 * ext4_inode_get_blocks_count returns 512-byte sectors. */
++	uint64_t xattr_sectors = ext4_inode_get_file_acl(inode, sb) ?
++		ext4_sb_get_block_size(sb) / 512 : 0;
++	return ext4_inode_get_blocks_count(sb, inode) == xattr_sectors;
++}
++
+ void ext4_inode_set_file_acl(struct ext4_inode *inode, struct ext4_sblock *sb,
+ 			     uint64_t acl)
+ {

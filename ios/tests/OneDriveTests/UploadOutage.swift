@@ -2,7 +2,10 @@ import Foundation
 
 enum OneDriveUploadOutageTest {
     private final class Provider {
-        enum Phase { case loseFirstReply, rejectStatus(Int), failSecondReply, finish }
+        enum Phase {
+            case loseFirstReply, rejectStatus(Int), failSecondReply, finish
+            case timeoutAfterAccept, timeoutBeforeAccept, persistentTimeout, timeoutWithExpiredSession, timeoutOnCommittedFinal
+        }
         private let lock = NSLock()
         private let data: Data
         private var phase: Phase = .loseFirstReply
@@ -41,6 +44,10 @@ enum OneDriveUploadOutageTest {
                 if method == "GET" {
                     statusReads += 1
                     if case .rejectStatus(let status) = phase { return (status, "<html>Test gateway unavailable</html>") }
+                    switch phase {
+                    case .timeoutWithExpiredSession, .timeoutOnCommittedFinal: return (410, "{}")
+                    default: break
+                    }
                     return (200, remaining)
                 }
                 precondition(method == "PUT")
@@ -51,7 +58,20 @@ enum OneDriveUploadOutageTest {
                 precondition(request.value(forHTTPHeaderField: "Content-Range") == "bytes \(offset)-\(end-1)/\(data.count)")
                 precondition(fragment == data.subdata(in: offset..<end))
                 offsets.append(offset)
+                switch phase {
+                case .timeoutBeforeAccept:
+                    phase = .finish
+                    throw URLError(.timedOut)
+                case .persistentTimeout, .timeoutWithExpiredSession:
+                    throw URLError(.timedOut)
+                default: break
+                }
                 accepted.append(fragment)
+                if case .timeoutAfterAccept = phase {
+                    phase = .finish
+                    throw URLError(.timedOut)
+                }
+                if case .timeoutOnCommittedFinal = phase, end == data.count { throw URLError(.timedOut) }
                 if case .loseFirstReply = phase { throw URLError(.networkConnectionLost) }
                 if case .failSecondReply = phase { return (500, "<html>Test gateway unavailable</html>") }
                 if end == data.count { return (201, #"{"id":"own","name":"Payload.bin","size":\#(end),"file":{}}"#) }
@@ -128,6 +148,38 @@ enum OneDriveUploadOutageTest {
         let onDisk = try Data(contentsOf: source)
         precondition(onDisk == payload && !FileManager.default.fileExists(atPath: marker.path))
         print("PASS lost Graph fragment replies resume at the server offset with exact bytes and no replay")
+
+        let expectedOffsets = [0, block, 2 * block, 3 * block]
+        for (phase, offsets) in [
+            (Provider.Phase.timeoutAfterAccept, expectedOffsets),
+            (.timeoutBeforeAccept, [0] + expectedOffsets)
+        ] {
+            let timed = Provider(payload)
+            timed.enter(phase)
+            MockMicrosoft.handler = timed.respond
+            try await newClient().upload(source, parent: "test-folder")
+            timed.verify(sessions: 1, reads: 1, offsets: offsets, completed: true)
+            precondition(!FileManager.default.fileExists(atPath: marker.path))
+        }
+        print("PASS timed-out Graph fragments continue in the same session after checking whether the bytes arrived")
+
+        for (phase, reads, offsets, committed) in [
+            (Provider.Phase.persistentTimeout, 3, [0, 0, 0, 0], false),
+            (.timeoutWithExpiredSession, 1, [0], false),
+            (.timeoutOnCommittedFinal, 1, expectedOffsets, true)
+        ] {
+            let timed = Provider(payload)
+            timed.enter(phase)
+            MockMicrosoft.handler = timed.respond
+            do {
+                try await newClient().upload(source, parent: "test-folder")
+                fatalError("A timed-out upload was treated as confirmed")
+            } catch let error as URLError where error.code == .timedOut {}
+            timed.verify(sessions: 1, reads: reads, offsets: offsets, completed: committed)
+            precondition(FileManager.default.fileExists(atPath: marker.path))
+            try FileManager.default.removeItem(at: marker)
+        }
+        print("PASS timeout recovery is bounded and never replaces an expired session or discards its checkpoint")
 
         let delayed = Provider(payload)
         delayed.enter(.finish)

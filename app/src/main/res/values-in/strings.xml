@@ -131,4 +131,10 @@
     <string name="operation_cancelled">Operasi dibatalkan. Item yang selesai dapat diurungkan.</string>
     <string name="more_apps">Aplikasi lainnya di haenggi.vip ↗</string>
     <string name="more_apps_open_failed">Tidak ada browser yang tersedia. Buka https://haenggi.vip/ di perangkat lain.</string>
+    <string name="share_download">Unduh dengan OpenCommander</string>
+    <string name="share_download_confirm">Simpan berkas yang dibagikan ke folder Unduhan dan buka berkas pertama?</string>
+    <string name="share_download_unsupported">Bagikan berkas atau tautan unduhan HTTPS langsung (maksimal 32 berkas).</string>
+    <string name="share_download_failed">Tidak ada berkas yang disimpan. Periksa berkas, tautan, atau ruang kosong lalu coba lagi.</string>
+    <string name="share_download_partial">Beberapa berkas tidak dapat disimpan. Berkas lainnya ada di folder Unduhan.</string>
+    <string name="share_download_cancelled">Unduhan dihentikan. Berkas yang sudah disimpan ada di folder Unduhan.</string>
 </resources>

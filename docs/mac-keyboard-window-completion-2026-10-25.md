@@ -149,3 +149,37 @@ Both `/dev/disk6` mounts detached. Only newly created64MiB image
 `.build-native/fskit-fixture.Rl6xzu/test.ntfs` was used; no physical disk/NAS test
 is inferred. `/tmp/opencommander-b24-installed23-ntfs.log`, exit0. This checks
 installed Build23, not an unperformed Build24 installation.
+
+
+## Dateispalten, Sprache und Fenstergrösse am 12. November
+
+Im isolierten Profil von Build 88 wurde Dunkelmodus aktiviert und von Deutsch auf Englisch gewechselt. Nach dem Schliessen der Einstellungen erschienen die englische Hauptansicht, zwei pausierte Transferkarten und der englische Suchdialog. Der Suchdialog liess sich schliessen. Nach Beenden und erneutem Öffnen desselben Testprofils zeigten die Einstellungen weiterhin Englisch und Dunkelmodus. Die gespeicherten Werte, die Prüfsummen der Testdateien und beide pausierten Aufträge wurden separat überprüft. Der Wechsel zurück zur hellen Ansicht blieb beim anschliessenden Sprachwechsel erhalten.
+
+Im Dunkelmodus waren Grösse, Typ und Datum der lokalen Dateiliste schwach lesbar. Build 89 verwendet für diese drei Spalten die vorhandene sekundäre Textfarbe, wie sie bereits die Online-Dateiliste verwendet. Die Farbwerte stammen aus der gemeinsamen Linux-Palette. Die gemeinsam genutzte mobile Dateizelle übernimmt die Farben für Grösse und Datum ebenfalls. Dieser Sichttest wurde auf dem Mac durchgeführt.
+
+In Build 89 wurden die helle und dunkle Dateiliste bei kompakter Fenstergrösse visuell geprüft. Die Fenster-Zoom-Aktion wechselte zwischen Aufnahmen mit 1800 × 1200 und 3420 × 1982 Pixeln. Das Datum war in der grossen Ansicht vollständig sichtbar. Am rechten Rand der kompakten Ansicht ist es bei der anfänglichen Scrollposition weiterhin abgeschnitten. Der horizontale Steuerungsversuch in Build 88 bewegte die Liste nicht. Für diesen Versuch wird keine erfolgreiche Scrollprüfung behauptet.
+
+In der grossen Ansicht liessen sich die Details einer pausierten Übertragung öffnen und schliessen. Das Kontextmenü der langen Testdatei öffnete den Informationsdialog mit dem vollständigen Namen und Pfad und 45 Byte Grösse. Die Testdateien blieben bytegenau erhalten, der Zielordner blieb leer und beide Aufträge blieben pausiert. Das sind lokale Abnahmeschritte auf zwei tatsächlichen Fenstergrössen. Die vollständige Matrix mit den vorgegebenen Auflösungen, Skalierungen, NAS und Cloud bleibt offen. Nachweise sind `native-display-baseline-b88-r1841.json` und `native-display-b89-r1841.json`.
+
+Die Sicherheits- und Lokalisierungstests bestanden. Build 89 ist signiert, notarisiert und installiert. Beim Start waren Historie, Warteschlangen und gespeicherte Fensterbereiche vorhanden. Mit der installierten NTFS-Erweiterung bestanden 25 NTFS-/exFAT-Prüfschritte, darunter Wiederaufnahme nach erneutem Einbinden und Rückgängig in beiden Richtungen. Die Testabbilder wurden ausgehängt. Der Mac blieb in derselben Boot-Sitzung. Nachweise sind `swift-safety-b89-r1841.log`, `localized-history-b89-r1841.log`, `postinstall-b89-r1841.json` und `ntfs-exfat-b89-r1841.log`.
+
+
+## Flexible Spalten im kompakten Fenster
+
+Build 89 schnitt in derselben kompakten Fensteransicht die Datumsspalte sowohl im lokalen als auch im echten Dropbox-Bereich ab. Build 90 verwendet für Kopfzeilen und Dateizeilen gemeinsame flexible Breiten für Grösse, Typ und Datum. Ab der regulären Listenbreite gelten die bisherigen Spaltenbreiten aus der Linux-Referenz. Unterhalb der Mindestbreite kann der vorhandene horizontale Ausschnitt weiterhin scrollen.
+
+In der isolierten signierten Build-90-App wurden im kleinen Fenster beide vollständigen Zeitstempel sichtbar. Die lokale Alpha.txt zeigte 2025-02-03 14:57. Dropbox zeigte für die eigene Testdatei 2026-11-11 20:50. Beide Werte wurden separat abgeglichen. Der lokale Datumsknopf sortierte Alpha, Zeta und den langen Dateinamen aufsteigend und absteigend. Fenster-Zoom und Rückkehr vom 3420 × 1982 zum 1800 × 1200 Pixel grossen Screenshot erhielten die Reihenfolge und die vollständige Anzeige. Die Werte bezeichnen Fensteraufnahmen und keine umgestellten Bildschirmauflösungen.
+
+Datei-ID, Prüfsumme und Zeitstempel der Dropbox-Quelle sowie die lokalen Testdateien wurden unabhängig geprüft. Der Zielordner blieb leer. Es wurde kein Auftrag oder Historieneintrag erzeugt, und die private Kopie der Testkonfiguration wurde entfernt. Die Swift-Sicherheitsprüfung und 100 OneDrive-Prüfschritte bestanden. Für die vollständige Abnahme fehlen weiterhin die exakten Auflösungen und Skalierungen, der schmale Sonderfall mit angepasster Baumtrennlinie und weitere Anbieter- und NAS-Läufe. Nachweise sind `adaptive-list-baseline-b89-r1842.json`, `adaptive-list-native-b90-r1842.json`, `swift-safety-b90-r1842.log` und `onedrive-b90-r1842.log`.
+
+Build 90 ist signiert, notarisiert und installiert. Beim Start waren Historie, Warteschlangen und gespeicherte Fensterbereiche vorhanden. 25 NTFS-/exFAT-Prüfschritte mit der installierten Erweiterung bestanden, darunter erneutes Einbinden, Wiederaufnahme und Rückgängig in beiden Richtungen. Der Mac wurde nicht neu gestartet. Nachweise sind `postinstall-b90-r1842.json` und `ntfs-exfat-b90-r1842.log`.
+
+## Dateilisten mit geöffneter Historie und Auftragsanzeige
+
+In Build 98 kopierte F5 eine eigene 45-Byte-Datei in den lokalen Zielordner. Bei 1800 × 1200 Aufnahmepixeln und 330 Punkten gespeicherter Wunschhöhe für die Auftragsanzeige verschwanden nach Öffnen der Historie alle drei Dateizeilen. Die Zähler meldeten weiterhin zwei Dateien links und eine rechts. Nach Schliessen der Auftragsanzeige waren alle drei Zeilen wieder sichtbar. Ein separater Dateiabgleich bestätigte die Kopie und die unveränderten Quellen. Nachweis ist `panel-layout-b98-baseline-r1853.json`.
+
+Build 99 räumt den Dateilisten Vorrang vor der Wunschhöhe der beiden scrollbaren Bereiche ein. Im gleichen kompakten Fenster blieben beide Dateilisten bedienbar. Die lokale Zielzeile liess sich auswählen. Beim Zoomen auf 3420 × 1982 Aufnahmepixel und zurück blieben Historie und Auftragsanzeige geöffnet. Im erneut kompakten Fenster liess sich rechts auch die eigene Datei im echten Dropbox-Testordner auswählen, während links die lokale Liste sichtbar blieb.
+
+«Alle abgeschlossenen entfernen» leerte die Auftragsanzeige. Der kopierte Inhalt und der Historieneintrag waren weiterhin vorhanden. Rückgängig am Historieneintrag entfernte die eigene Zielkopie und liess beide lokalen Quelldateien bytegenau bestehen. Das Testprofil wurde beendet und die temporäre Dropbox-Konfigurationskopie entfernt. Die Karten-, Warteschlangen- und Historien-Suiten liefen erfolgreich. Die vollständige Auflösungs-, Skalierungs- und Anbietermatrix sowie der D2-Belastungslauf bleiben offen. Nachweise sind `panel-layout-b99-native-r1853.json`, `transfer-card-r1853.log`, `transfer-queue-r1853.log` und `history-store-r1853.log`.
+
+Build 99 ist signiert, notarisiert und installiert. Der App-Start bestätigte gespeicherte Historie, Warteschlangen und Fensterbereiche. Die installierte NTFS-Erweiterung bestand 25 Prüfschritte mit NTFS- und exFAT-Abbildern. Beide Richtungen wurden nach einer Unterbrechung und erneutem Einbinden fortgesetzt und mit exakten Inhalten rückgängig gemacht. Beide Abbilder wurden ausgehängt. Der Mac blieb in derselben Boot-Sitzung. Nachweise sind `postinstall-b99-r1853.json`, `installed-distribution-b99-r1853.log` und `ntfs-exfat-b99-r1853.log`.

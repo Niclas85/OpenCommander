@@ -1,5 +1,6 @@
 import Foundation
 import CryptoKit
+import Darwin
 
 /// Connection settings contain no passwords. Paths are absolute and never shell commands.
 struct RemoteConnection: Codable, Equatable {
@@ -14,25 +15,133 @@ struct RemoteConnection: Codable, Equatable {
     var trustedHostKeys: String? = nil
     var passwordAuthentication: Bool? = nil
     var tlsCAPath: String? = nil
+    // Nil identifies a profile that predates the storage choice.
+    var rememberPassword: Bool? = nil
+    var usesPassword: Bool { scheme != "sftp" || passwordAuthentication == true }
+    var passwordScope: String {
+        [scheme, host.lowercased(), String(port), user].joined(separator: "\0")
+    }
     var locationPath: String { "remote://" + id }
     var displayAddress: String { "\(scheme)://\(user)@\(host):\(port)\(root)" }
     static let defaultsKey = "remote_connections_v1"
     static func load() -> [RemoteConnection] {
-        guard let data = UserDefaults.standard.data(forKey: defaultsKey) else { return [] }
+        guard let data = UserDefaults.commander.data(forKey: defaultsKey) else { return [] }
         return (try? JSONDecoder().decode([Self].self, from: data)) ?? []
     }
     static func save(_ values: [Self]) throws {
-        UserDefaults.standard.set(try JSONEncoder().encode(values), forKey: defaultsKey)
+        UserDefaults.commander.set(try JSONEncoder().encode(values), forKey: defaultsKey)
     }
+    /// For shares opened by macOS. Leave the share path and authentication
+    /// parameters intact so the system can handle the actual connection.
+    static func desktopShareURL(_ input: String) -> URL? {
+        let address = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        let invalidHostCharacters = CharacterSet.whitespacesAndNewlines.union(.controlCharacters)
+        guard let url = URL(string: address.contains("://") ? address : "smb://" + address),
+              let scheme = url.scheme?.lowercased(), ["smb", "afp", "nfs"].contains(scheme),
+              let host = url.host, !host.isEmpty, host.rangeOfCharacter(from: invalidHostCharacters) == nil,
+              url.port.map({ (1...65535).contains($0) }) != false else { return nil }
+        return url
+    }
+
+    /// NetFS offers its share picker for a server URL without a share.
+    /// For a named share, keep the requested folder relative to the mount.
+    static func desktopSMBMount(_ url: URL) -> (root: URL, directory: [String])? {
+        guard url.scheme?.lowercased() == "smb",
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        let encoded = components.percentEncodedPath.split(separator: "/")
+        guard let share = encoded.first else {
+            guard components.percentEncodedPath.isEmpty || components.percentEncodedPath == "/" else { return nil }
+            components.percentEncodedPath = ""
+            return components.url.map { ($0, []) }
+        }
+        var directory: [String] = []
+        for part in encoded {
+            guard let name = part.removingPercentEncoding, name != ".", name != "..",
+                  !name.contains("/"), !name.contains("\\"),
+                  name.rangeOfCharacter(from: .controlCharacters) == nil else { return nil }
+            directory.append(name)
+        }
+        components.percentEncodedPath = "/" + share
+        guard let root = components.url else { return nil }
+        return (root, Array(directory.dropFirst()))
+    }
+
+    static func savedSMBLocationURL(_ input: String) -> URL? {
+        guard let url = desktopShareURL(input), let mount = desktopSMBMount(url),
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              components.user == nil, components.password == nil, components.query == nil,
+              components.fragment == nil else { return nil }
+        components.scheme = "smb"
+        components.host = components.host?.lowercased()
+        components.path = ([mount.root.path] + mount.directory).joined(separator: "/")
+        return components.url
+    }
+
+    static func desktopSMBFailureMessageKey(_ status: Int32) -> String {
+        switch status {
+        case ETIMEDOUT: return "server_connection_timeout"
+        case EAUTH: return "smb_auth_failed"
+        case EACCES, EPERM: return "history_error_permission"
+        default: return "server_connection_failed"
+        }
+    }
+
     func validate() throws {
-        guard UUID(uuidString: id) != nil, ["ftp", "ftps", "sftp"].contains(scheme), (1...65535).contains(port),
+        guard (1...65535).contains(port) else { throw Self.failure("remote_invalid_port") }
+        guard !host.isEmpty, host.range(of: "^[A-Za-z0-9.:-]+$", options: .regularExpression) != nil,
+              !host.hasPrefix("-") else { throw Self.failure("remote_invalid_host") }
+        guard UUID(uuidString: id) != nil, ["ftp", "ftps", "sftp"].contains(scheme),
               !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !host.isEmpty, host.range(of: "^[A-Za-z0-9.:-]+$", options: .regularExpression) != nil,
-              !host.hasPrefix("-"), !user.isEmpty,
+              !user.isEmpty,
               user.range(of: "^[A-Za-z0-9_.@-]+$", options: .regularExpression) != nil,
               !user.hasPrefix("-"), Self.validPath(root),
               keyPath.isEmpty || Self.validPath(keyPath),
               tlsCAPath == nil || Self.validPath(tlsCAPath!) else { throw Self.failure("remote_invalid") }
+    }
+    /// Preflight on the transport worker, never on the UI thread. It neither
+    /// modifies a private key nor reads special files or an unbounded payload.
+    func validatePrivateKey() throws {
+        guard scheme == "sftp", passwordAuthentication != true, !keyPath.isEmpty else { return }
+        var before = stat()
+        guard stat(keyPath, &before) == 0, before.st_mode & S_IFMT == S_IFREG else {
+            throw Self.failure("remote_key_unreadable")
+        }
+        let fd = open(keyPath, O_RDONLY | O_NONBLOCK | O_CLOEXEC)
+        guard fd >= 0 else { throw Self.failure("remote_key_unreadable") }
+        defer { close(fd) }
+        var info = stat()
+        guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG else {
+            throw Self.failure("remote_key_unreadable")
+        }
+        if info.st_uid == geteuid(), info.st_mode & 0o077 != 0 { throw Self.failure("remote_key_permissions") }
+        guard info.st_size > 0, info.st_size <= 1024 * 1024 else { throw Self.failure("remote_key_format") }
+        var header = [UInt8](repeating: 0, count: 1024)
+        let count = pread(fd, &header, header.count, 0)
+        guard count > 0 else { throw Self.failure("remote_key_unreadable") }
+        let lines = String(decoding: header.prefix(count), as: UTF8.self).components(separatedBy: .newlines)
+        let supported = ["OPENSSH", "RSA", "DSA", "EC", "ENCRYPTED"].reduce(into: Set(["-----BEGIN PRIVATE KEY-----"])) {
+            $0.insert("-----BEGIN \($1) PRIVATE KEY-----")
+        }
+        guard !lines.contains(where: { $0.hasPrefix("PuTTY-User-Key-File-") }),
+              lines.contains(where: { supported.contains($0.trimmingCharacters(in: .whitespaces)) }) else {
+            throw Self.failure("remote_key_format")
+        }
+    }
+    static func transportFailure(scheme: String, status: Int32, diagnostic: Data = Data()) -> NSError {
+        if scheme != "sftp" {
+            if status == 67 { return failure("remote_auth_failed") }
+            if [35, 58, 59, 60, 64, 77, 82, 83].contains(status) { return failure("remote_tls_failed") }
+            return failure("remote_ftp_failed")
+        }
+        // Classify only a bounded private diagnostic. Never return its contents
+        // (which may include server banners, names or paths) to UI or History.
+        let text = String(decoding: diagnostic.prefix(8192), as: UTF8.self).lowercased()
+        if text.contains("remote host identification has changed") { return failure("remote_host_key_changed") }
+        if text.contains("host key verification failed") { return failure("remote_host_key_unverified") }
+        if text.contains("permission denied (") || text.contains("authentication failed") { return failure("remote_auth_failed") }
+        if text.contains("unprotected private key file") || text.contains("bad permissions") { return failure("remote_key_permissions") }
+        if text.contains("load key \""), text.contains("invalid format") || text.contains("error in libcrypto") { return failure("remote_key_format") }
+        return failure("remote_ssh_failed")
     }
     static func fingerprints(_ keys: String) throws -> String {
         var result: [String] = []
@@ -62,7 +171,7 @@ struct RemoteConnection: Codable, Equatable {
     }
 }
 
-struct RemoteDirectoryItem: Codable {
+struct RemoteDirectoryItem: Codable, Sendable {
     var name: String
     var directory: Bool
     var size: Int64
@@ -73,6 +182,8 @@ struct RemoteDirectoryItem: Codable {
     // Unknown/unsafe FTP entries still block destination checks entirely.
     var nameCollision: Bool? = nil
     var providerID: String? = nil
+    var hasContentHash: Bool? = nil
+    var providerRevision: String? = nil
     var version: String { fingerprint ?? "\(directory):\(size):\(modified)" }
 
     /// RFC 3659 MLSD avoids locale-dependent FTP LIST parsing. Never follow links.

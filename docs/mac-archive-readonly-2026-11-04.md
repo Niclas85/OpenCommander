@@ -1,0 +1,13 @@
+# Native Archiv-Schreibschutzabnahme
+
+Originalfall ARCH-08 wurde mit acht ausschließlich eigenen gutartigen D4-Testarchiven in QA56 durchgeführt: ZIP, TAR, TGZ, TAR.BZ2, TAR.XZ, TAR.ZST, 7z und echtes RAR5. Jeder Bereich wurde tatsächlich geöffnet. Für jedes Format wurden Umbenennen, F6-Verschieben und Einfügen versucht sowie die Eigenschaften des angeklickten Textmitglieds gelesen. Die Schreibaktionen wurden abgelehnt. Name, exakter Archiv!/Mitgliedspfad,53Byte (RAR5:29Byte), Datum und Schreibschutz gehörten zum Mitglied.
+
+Anschließend wurde jedes Textmitglied über den echten „Öffnen mit“-Dialog in TextEdit geöffnet, ausschließlich die entpackte eigene UUID-Vorschaukopie bearbeitet und gespeichert. Alle acht Änderungen wurden unabhängig aus genau den sichtbaren Cache-URLs zurückgelesen. Sämtliche acht vollständigen Archive blieben SHA-identisch; die ursprünglichen Quelldaten blieben erhalten. Kein Mitglied wurde durch F6 in den anderen Bereich veröffentlicht. Vorhandene Dateizuordnungen wurden nicht geändert.
+
+Die Schritte schließen die bisher fehlende externe Bearbeitungsprüfung dieses ursprünglichen Falls. Sie behaupten keine Prüfung jedes beliebigen Fremdprogramms. ZIP und sämtliche libarchive-Formate wurden einzeln protokolliert. Nach einem spät aktualisierten Dialog wurden die sichtbaren Elemente neu erfasst; ein dadurch abgebrochener Steuerungsversuch wurde nicht als App-Fehler oder bestandener Formatlauf gewertet.
+
+Gefundene Darstellungslücke: Auch Nicht-ZIP-Formate meldeten „ZIP contents are read-only“. Der bestehende stabile Schlüssel zip_read_only zeigt jetzt in allen20 Sprachen eine allgemeine Archivmeldung. r682 besteht den tatsächlichen Bundle-/Laufzeittest aller20 Sprachen und307 expliziten Oberflächenlabels sowie der bestehenden gespeicherten Fehlerfälle. r683 baut den aktuellen Catalyst-Stand erfolgreich. Die neue Meldung ist noch im vorbereiteten Folgebuild sichtbar zu prüfen; die vorgenannten tatsächlich ausgeführten Schreibschutz-/Archivintegritätsschritte bleiben gültig.
+
+Evidenz: archive-readonly-fixture-r679.json, archive-readonly-zip-result-r680.json, archive-readonly-all-formats-r681.json und archive-localization-r682.log im bestehenden Abnahmeverzeichnis. Die ursprünglichen acht Archiv-SHAs und Hashes der real geprüften QA56-Binärdateien sind enthalten. ARCH-08 wird damit für genau diese ursprüngliche native Schrittfolge als native_verified geführt. Andere Archiv-/Cloud-/Fremdprogramm-Sonderfälle bleiben in ihren eigenen Fällen offen.
+
+QA59 bestätigte zusätzlich die korrigierte allgemeine deutsche Meldung am echten TAR.ZST-Mitglied über F2: „Archivinhalte sind schreibgeschützt“. Der vorherige nicht bestätigte Toolbar-Steuerungsversuch wurde nicht als Textnachweis gewertet.

@@ -17,11 +17,44 @@ enum MediaExportFiles {
 
 // A source hub: each row grants access through the API that owns that content.
 final class StorageSourcesController: UITableViewController {
+    enum Source: String {
+        case files, photos = "media_photos", videos = "media_videos", music = "media_music"
+        case folder = "choose_another_folder", local = "local_documents"
+        case imported = "media_folder", photoImport = "import_photos_videos", downloads = "downloads_folder"
+
+        var icon: String {
+            switch self {
+            case .files: return "folder"
+            case .photos: return "photo"
+            case .videos: return "video"
+            case .music: return "music.note"
+            case .folder: return "folder.badge.plus"
+            case .local: return "doc"
+            case .imported: return "tray"
+            case .downloads: return "arrow.down.circle"
+            case .photoImport: return "square.and.arrow.down"
+            }
+        }
+
+        func makeLibrary() -> UIViewController? {
+            switch self {
+            case .photos: return PhotoLibraryController(videos: false)
+            case .videos: return PhotoLibraryController(videos: true)
+            case .music: return MusicLibraryController()
+            default: return nil
+            }
+        }
+    }
+
     struct Location { let title: String; let open: () -> Void; var forget: (() -> Void)? = nil }
+    private let sections: [[Source]] = [[.files, .folder], [.photos, .videos, .music], [], [.local, .downloads, .imported, .photoImport]]
+    private let savedSection = 2
     var locations: [Location] = []
+    var chooseFile: (() -> Void)?
     var chooseFolder: (() -> Void)?
     var localFiles: (() -> Void)?
     var importedFiles: (() -> Void)?
+    var downloads: (() -> Void)?
     var importMedia: (() -> Void)?
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -37,51 +70,58 @@ final class StorageSourcesController: UITableViewController {
         super.viewWillAppear(animated)
         tableView.reloadData()
     }
-    override func numberOfSections(in tableView: UITableView) -> Int { 3 }
+    override func numberOfSections(in tableView: UITableView) -> Int { sections.count }
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        section == 0 ? 3 : (section == 1 ? 4 : locations.count)
+        section == savedSection ? locations.count : sections[section].count
     }
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        L10n.get(section == 0 ? "media_libraries" : (section == 1 ? "media_files" : "mobile_shared"))
-    }
-    override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        section == 0 ? L10n.get("media_source_note") : (section == 1 ? L10n.get("mobile_choose_note") : nil)
+        if section == savedSection && locations.isEmpty { return nil }
+        return L10n.get(["media_files", "media_libraries", "mobile_shared", "app_name"][section])
     }
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
-        let keys = indexPath.section == 0 ? ["media_photos", "media_videos", "media_music"] :
-            (indexPath.section == 1 ? ["choose_another_folder", "local_documents", "media_folder", "import_photos_videos"] : [])
-        cell.textLabel?.text = indexPath.row < keys.count ? L10n.get(keys[indexPath.row]) : locations[indexPath.row].title
         cell.textLabel?.numberOfLines = 0
-        cell.accessoryType = .disclosureIndicator
-        cell.accessibilityIdentifier = indexPath.row < keys.count ? "Source-\(keys[indexPath.row])" : "Source-saved-\(indexPath.row)"
-        let icons = indexPath.section == 0 ? ["photo", "video", "music.note"] : ["folder.badge.plus", "doc", "tray", "square.and.arrow.down"]
-        cell.imageView?.image = UIImage(systemName: indexPath.row < icons.count ? icons[indexPath.row] : "folder")
         cell.detailTextLabel?.numberOfLines = 0
-        if indexPath.section == 0 {
-            let key: String
-            if indexPath.row == 2 {
-                switch MPMediaLibrary.authorizationStatus() {
-                case .authorized: key = "mobile_allowed"
-                case .notDetermined: key = "mobile_ask"
-                default: key = "mobile_denied"
-                }
-            } else {
-                switch PHPhotoLibrary.authorizationStatus(for: .readWrite) {
-                case .authorized: key = "mobile_allowed"
-                case .limited: key = "mobile_limited"
-                case .notDetermined: key = "mobile_ask"
-                default: key = "mobile_denied"
-                }
-            }
-            cell.detailTextLabel?.text = L10n.get(key)
-        } else {
-            cell.detailTextLabel?.text = L10n.get(indexPath.section == 2 ? "mobile_saved_note" : (indexPath.row == 0 ? "mobile_choose_note" : "mobile_local_note"))
+        cell.accessoryType = .disclosureIndicator
+        if indexPath.section == savedSection {
+            cell.textLabel?.text = locations[indexPath.row].title
+            cell.accessibilityIdentifier = "Source-saved-\(indexPath.row)"
+            cell.imageView?.image = UIImage(systemName: "folder")
+            cell.detailTextLabel?.text = L10n.get("mobile_saved_note")
+            return cell
         }
+        let source = sections[indexPath.section][indexPath.row]
+        cell.textLabel?.text = L10n.get(source == .folder ? "mobile_connect_folder" : source.rawValue)
+        cell.accessibilityIdentifier = "Source-\(source.rawValue)"
+        cell.imageView?.image = UIImage(systemName: source.icon)
+        cell.detailTextLabel?.text = detailKey(for: source).map { L10n.get($0) }
         return cell
     }
+
+    private func detailKey(for source: Source) -> String? {
+        switch source {
+        case .files: return "mobile_browse_note"
+        case .folder: return "mobile_choose_note"
+        case .photos, .videos:
+            switch PHPhotoLibrary.authorizationStatus(for: .readWrite) {
+            case .authorized: return "mobile_allowed"
+            case .limited: return "mobile_limited"
+            case .notDetermined: return "mobile_ask"
+            default: return "mobile_denied"
+            }
+        case .music:
+            switch MPMediaLibrary.authorizationStatus() {
+            case .authorized: return "mobile_allowed"
+            case .notDetermined: return "mobile_ask"
+            default: return "mobile_denied"
+            }
+        case .local: return "mobile_local_note"
+        case .imported, .photoImport, .downloads: return nil
+        }
+    }
+
     override func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
-        indexPath.section == 2 && locations[indexPath.row].forget != nil
+        indexPath.section == savedSection && locations[indexPath.row].forget != nil
     }
     override func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
         guard self.tableView(tableView, canEditRowAt: indexPath) else { return nil }
@@ -98,13 +138,27 @@ final class StorageSourcesController: UITableViewController {
     }
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        if indexPath.section == 0 {
-            let controller: UIViewController = indexPath.row == 2 ? MusicLibraryController() : PhotoLibraryController(videos: indexPath.row == 1)
-            navigationController?.pushViewController(controller, animated: true)
-        } else {
-            let action = indexPath.section == 1 ? [chooseFolder, localFiles, importedFiles, importMedia][indexPath.row] : locations[indexPath.row].open
-            dismiss(animated: true) { action?() }
+        if indexPath.section == savedSection {
+            let open = locations[indexPath.row].open
+            dismiss(animated: true, completion: open)
+            return
         }
+        let source = sections[indexPath.section][indexPath.row]
+        if let controller = source.makeLibrary() {
+            navigationController?.pushViewController(controller, animated: true)
+            return
+        }
+        let action: (() -> Void)?
+        switch source {
+        case .files: action = chooseFile
+        case .folder: action = chooseFolder
+        case .local: action = localFiles
+        case .imported: action = importedFiles
+        case .downloads: action = downloads
+        case .photoImport: action = importMedia
+        default: return
+        }
+        dismiss(animated: true, completion: action)
     }
 }
 

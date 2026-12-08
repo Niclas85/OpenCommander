@@ -1,0 +1,1 @@
+Neu: „Download mit OpenCommander“ im Teilen-Menü. Geteilte Dateien und direkte HTTPS-Dateilinks werden in Downloads gespeichert und geöffnet. Gleichnamige Dateien bleiben erhalten.

@@ -60,6 +60,56 @@ check("Production tree copy, empty directory, hidden file and size") {
     let report = BoundedFolderSize.report(at: target)
     try require(report.complete && report.bytes == 6)
 }
+var filesystem = statfs()
+if statfs(root.path, &filesystem) == 0, NativeDirectoryContents.isSMB(filesystem) {
+#if OPENCOMMANDER_NAS
+    check("SMB typed Unicode path binds to the existing writable directory") {
+        let name = "Ordnergrösse"
+        let actual = root.appendingNativePath(name.decomposedStringWithCanonicalMapping, isDirectory: true)
+        let typed = root.appendingNativePath(name, isDirectory: true)
+        try fm.createDirectory(at: actual, withIntermediateDirectories: false)
+        try require(NativeDirectoryContents.localBrowserChildren(of: root)?.contains {
+            $0.path.utf8.elementsEqual(actual.path.utf8)
+        } == true)
+        let typedAlreadyResolves = FileDropDestination(typed) != nil
+        let resolved = NativeDirectoryContents.browserPath(typed)
+        let expected = typedAlreadyResolves ? typed : actual
+        try require(resolved.path.utf8.elementsEqual(expected.path.utf8))
+        try require(FileDropDestination(resolved)?.isCurrent == true)
+        let absent = root.appendingNativePath("Fehlender Ordnergrösse", isDirectory: true)
+        try require(NativeDirectoryContents.browserPath(absent).path.utf8.elementsEqual(absent.path.utf8))
+        let output = resolved.appendingNativePath("Unicode-proof.bin")
+        let stage = try NASExclusiveCopy.create(source: source, target: output, journalParent: resolved,
+                                                requiredSMBEndpoints: (false, true))
+        try require(NASExclusiveCopy.resume(stage) == .completed)
+        try require(Data(contentsOf: output) == bytes)
+        print("SMB Unicode fallback exercised: \(!typedAlreadyResolves)")
+    }
+#endif
+
+    check("SMB listing and folder size distinguish ordinary dot-underscore files from companions") {
+        let folder = root.appendingPathComponent("SizeEntries", isDirectory: true)
+        try fm.createDirectory(at: folder, withIntermediateDirectories: false)
+        let entries = ["Pair": "pair", "._Pair": "ordinary sibling", "._Standalone": "ordinary standalone", "Metadata": "data"]
+        for (name, contents) in entries {
+            try Data(contents.utf8).write(to: folder.appendingPathComponent(name), options: .withoutOverwriting)
+        }
+        // AppleDouble header and one 32-byte Finder Info entry.
+        var companion = Data([0, 5, 22, 7, 0, 2, 0, 0])
+        companion.append(Data(repeating: 0, count: 16))
+        companion.append(contentsOf: [0, 1, 0, 0, 0, 9, 0, 0, 0, 38, 0, 0, 0, 32])
+        companion.append(Data(repeating: 0, count: 32))
+        try companion.write(to: folder.appendingPathComponent("._Metadata"), options: .withoutOverwriting)
+        try fm.createSymbolicLink(at: folder.appendingPathComponent("Link"), withDestinationURL: root)
+
+        let visible = try NativeDirectoryContents.localBrowserChildren(of: folder)
+        try require(Set(visible?.map(\.lastPathComponent) ?? []) == Set(entries.keys).union(["Link"]))
+
+        let report = BoundedFolderSize.report(at: folder)
+        let expected = entries.values.reduce(0) { $0 + $1.utf8.count }
+        try require(report.complete && report.bytes == Int64(expected) && report.files == entries.count && report.subfolders == 0)
+    }
+}
 print("RETAINED_LIVE_FIXTURE \(root.path)")
 // Diagnostic for the rejected Foundation fallback, not the product publisher.
 // A failure here must never be treated as permission to install that fallback.

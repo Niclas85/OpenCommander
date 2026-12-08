@@ -1,0 +1,11 @@
+# Installierter NTFS-Treiber nach QA-Neubau
+
+Am10.November2026 wurde die installierte reguläre Build30-Erweiterung NTFSModuleV2 nach dem Build/Start der separaten QA168-App erneut überprüft. Security.framework bestätigte die exakte gültige Signatur mit Sandbox-/FSKit-Berechtigungen. PlugInKit registriert weiterhin ausschließlich den hier abgefragten installierten Modulpfad. FSClient ließ das registrierte Modul in seiner Auflistung aus; diese Liste allein beweist weder Deaktivierung noch Schreibfähigkeit.
+
+Deshalb wurde `tests/run-ntfs-transfer-tests.sh` anschließend vollständig gegen ein neu erzeugtes eigenes64MiB-Abbild ausgeführt, Exit0. Foundation-Datei-/Ordnerkopien von APFS nach NTFS, dauerhafte Datei-/Baumkopien und perEintrag gespeicherte Pausen waren erfolgreich. Nach vollständigem Abhängen blieb das APFS-Mountpoint-Verzeichnis leer; ein Abbruch am fehlenden Ziel blieb korrekt ausstehend. Nach erneutem Einhängen desselben Abbilds vervollständigte die kalte Queue exakt ihre Kopie; der ausstehende Abbruch entfernte ausschließlich eigene Teildaten. Der Version2-Baum wurde rekursiv bytegenau fortgesetzt und sein Undo erhielt die vollständige Quelle.
+
+Der Runner enthält26 PASS-Ausgabegruppen einschließlich überlappender Fixture-/Engine-Prüfungen. Das sind keine26 neuen manuellen Abnahmefälle. Das eigene Abbild wurde wieder ausgeworfen; dies wurde zusätzlich gegen die aktuelle hdiutil-Liste geprüft. Kein Administrator-/Sicherheitswechsel, kein Computer-Neustart, kein vorhandenes persönliches Laufwerk und kein NAS waren beteiligt. Insbesondere ist dies kein neuer Elements-Test.
+
+Der erfolgreiche tatsächliche Schreib-/Lese-/Wiederaufnahme-Test beseitigt die bloße Unsicherheit aus der unvollständigen FSClient-Auflistung für diesen installierten Treiber und dieses Abbild. Die breitere Geräte-/Netzwerk-/Provider-Matrix bleibt getrennt offen. Installiert bleibt die bereits notarisiert signierte Build30-Version; die reine DEBUG-Onboarding-Testoption benötigt keinen Produktionsaustausch.
+
+Evidenz unter `ntfs/NTFS3G/.build-native/acceptance-20261030`: `ntfs-registration-after-qa-r1248.log`, `ntfs-transfer-after-qa-r1249.log` und `ntfs-transfer-after-qa-r1249.json`; eigenes Fixture wird im maschinenlesbaren Ergebnis genannt.

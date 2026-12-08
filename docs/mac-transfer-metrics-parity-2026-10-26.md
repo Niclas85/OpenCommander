@@ -1,5 +1,19 @@
 # Transfer metrics parity, Build25, 26 October 2026
 
+## 12 November 2026
+
+Beim nativen Build-92-Vergleich mit 1.400 leeren Dateien zeigte die Karte trotz 61 erledigten Dateien noch 0 Prozent. Die unabhängige Schlussprüfung fand alle Namen und leeren Dateien im Ziel und genau einen Historieneintrag. Die Kopie war also vollständig, der Fortschrittsfehler war sichtbar.
+
+Die Karte nutzt jetzt die Dateianzahl, wenn ein positiver Byte-Gesamtwert fehlt und ein Dateifortschritt vorliegt. Bei der Planung, Veröffentlichung oder einem laufenden Auftrag ohne bekannten Gesamtumfang zeigt sie Aktivität ohne erfundenen Prozentwert. Bekannte kopierte Bytes bleiben auch bei unbekannter Gesamtgrösse sichtbar. Die Gesamtanzeige erreicht erst mit Abschluss 100 Prozent. Die Detailanzeige darf bereits den vollständigen Prüffortschritt ausweisen. Die Berechnung der Restzeit bleibt an eine aktive Kopierphase mit frischen Geschwindigkeitsdaten und bekanntem Byte-Gesamtwert gebunden.
+
+Die Tests der Karten, der lokalen Warteschlange und der Cloud-Warteschlange liefen erfolgreich durch. Sie prüfen unter anderem eine fertig geprüfte und noch unveröffentlichte Datei, leere Dateien, Cloud-Dateizähler mit unbekannter Bytezahl, fehlende Werte sowie die Neuberechnung und das Ausblenden der Restzeit nach Wiederaufnahme und Stillstand. Nachweise sind `native-transfer-metrics-baseline-b92-r1848.json`, `transfer-card-r1848.log`, `transfer-queue-r1848.log` und `cloud-queue-r1848.log`.
+
+Der erste korrigierte Build 93 zeigte den Dateifortschritt, doch die Bedienungshilfe rundete den Balken anders als die Kartenbeschriftung. Build 95 liefert beiden denselben Prozentwert und blendet den Balken bei unbekanntem Wert aus. Der isolierte App-Lauf zeigte bei 79 von 1.400 Dateien übereinstimmend 5 Prozent, bei 1.235 Dateien 88 Prozent und nach Abschluss 100 Prozent. Alle Namen und leeren Inhalte stimmten im Ziel, genau ein Historieneintrag war gespeichert. Die Suite bestätigte zusätzlich die Linux-Zeitgrenzen in Deutsch und Englisch. Nachweise sind `native-transfer-metrics-b93-r1848.json`, `native-transfer-metrics-b95-r1848.json`, `transfer-card-b95-r1848.log` und `swift-safety-r1848.log`.
+
+Die D2-Vorprüfung hatte 4.495.888.384 freie Byte bei 18.790.481.920 benötigten Byte. Sie beendete sich vor dem Anlegen eines Datensatzes. JOB-01 und JOB-02 bleiben wegen der vollständigen D2-Last und der ausstehenden Zeitmessung teilweise geprüft.
+
+Build 95 wurde signiert, notarisiert, installiert und gestartet. Historie, Warteschlangen und gespeicherte Fensterbereiche waren danach vorhanden. Die installierte NTFS-Erweiterung bestand 25 Prüfschritte mit eigenen NTFS- und exFAT-Abbildern, einschliesslich Wiederaufnahme und Rückgängig in beiden Richtungen. Beide Abbilder wurden ausgehängt. Die macOS-Boot-Sitzung blieb dieselbe. Nachweise sind `postinstall-b95-r1848.json` und `ntfs-exfat-b95-r1848.log`.
+
 ## Direct reference audit and implemented gaps
 
 The original JOB-01/JOB-02 requirements were read alongside
@@ -174,3 +188,32 @@ Elements test is inferred from synthetic images. No reboot, commit, push or
 new public release was performed. The overall goal remains active: particularly
 JOB-06's foreground-cloud navigation gap and the remaining provider/device/
 external-application matrix are still explicitly open.
+
+
+## 3. Dezember 2026 · Wartegrund in kompakten Karten
+
+Die Linux-Referenz `4f8a05d` zeigt bei einem belegten Pfad den älteren
+Auftrag mit Name und achtstelliger ID direkt in der kompakten Karte.
+OpenCommander für macOS zeigte dafür bisher eine zusätzliche Zeile mit
+der vollständigen ID. Build 617 zeigt Namen und kurze IDs in der kompakten
+Auftragszeile und in den geöffneten Details. Der Hinweis zum Fortsetzen
+oder Abbrechen erscheint bei pausierten oder fehlgeschlagenen Blockaden.
+
+Für den Nachtest auf Mac, Linux oder Windows zwei eigene Quellen mit
+verschiedenen Namen auf denselben Zielpfad einplanen. Den früheren Auftrag
+pausieren, den späteren Auftrag fortsetzen und seine Karte kompakt sowie
+ausgeklappt prüfen. Den früheren Auftrag abbrechen. Der zweite Auftrag soll
+100 Prozent und genau einen Historieneintrag erreichen. Ziel und zweite
+Quelle müssen bytegleich sein, die erste Quelle muss unverändert lesbar
+bleiben.
+
+Der signierte und notarisierte Mac-Build 617 erfüllte diese Schritte in
+einem separaten lokalen Profil mit zwei vorbereiteten Queue-Einträgen.
+Die Auftragszeile zeigte «Älterer Auftrag 日本語.txt [770BD125]».
+Genau die wartende 24-Byte-Kopie erreichte 100 Prozent. Die persistierte
+Queue, der einzige Historieneintrag und ein unabhängiger Bytevergleich
+bestätigten den Ausgang. 25 Prüfabschnitte für die Transferkarten und 31
+für die koordinierte Warteschlange bestanden. Der sichtbare Test war
+lokal. Die Suite prüfte zusätzlich die Zuordnung von lokalen und
+Cloud-Aufträgen bei identischer UUID. Nachweis: `queue-ui-proof.json`
+im Abnahmeverzeichnis von Build 617.

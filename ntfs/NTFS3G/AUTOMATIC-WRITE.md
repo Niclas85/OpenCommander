@@ -1,20 +1,52 @@
-# Opt-in automatic external NTFS writing (build 14)
+# NTFS-Schreiben auf dem Mac einrichten
 
-The setting is in **Connections → Configure automatic NTFS write access**, also
-reachable through the NTFS extension onboarding. It uses Apple's SMAppService
-daemon approval, not saved administrator credentials, sudoers edits, setuid
-executables or the deprecated one-shot diagnostic authorizer.
+Voraussetzung ist macOS 15.4 oder neuer und die signierte OpenCommander-Version
+mit NTFS-Schreibunterstützung im Ordner **Programme**.
+
+1. Öffne **Verbindungen** und klicke im Abschnitt **NTFS** auf **NTFS-Schreiben einrichten**. Beim ersten Mal registriert OpenCommander die mitgelieferte Erweiterung und den Hintergrunddienst und öffnet **Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen**.
+2. Aktiviere dort unter **App-Hintergrundaktivitäten** den Eintrag **OpenCommander**, falls er ausgeschaltet ist. Öffne darunter **Erweiterungen → Nach Kategorie → Dateisystemerweiterungen**. Aktiviere **OpenCommander NTFS 2** und bestätige die macOS-Abfrage, falls sie erscheint.
+3. Schließe ein USB-NTFS-Laufwerk an und kehre zu OpenCommander zurück. Die App prüft die Freigaben und zeigt, ob das Laufwerk schreibbar eingebunden ist, noch ein Laufwerk fehlt oder eine weitere Freigabe nötig ist. Wenn macOS den Gerätezugriff verweigert, führt **Festplattenvollzugriff öffnen** direkt zur benötigten Einstellung. Aktiviere dort **OpenCommander**. Falls macOS darum bittet, beende und öffne nur die App erneut.
+4. Öffne das Laufwerk unter **Orte**. **NTFS · Lesen/Schreiben** bestätigt den Schreibzugriff. Falls es weiter **Nur Lesen** meldet, öffne **NTFS-Schreiben einrichten** erneut. Bei einer bekannten ausstehenden Freigabe öffnet die App direkt die passende Systemeinstellung. Andernfalls startet derselbe Klick eine Prüfung und zeigt das Ergebnis in OpenCommander.
+
+Der Klick in OpenCommander startet die Einrichtung. Die macOS-Freigaben bestätigst
+du einmalig im System. Ein Neustart des Mac ist dafür nicht erforderlich. Für
+spätere USB-NTFS-Laufwerke prüft OpenCommander den Schreibzugriff, solange die App
+läuft. Nach erteilten Freigaben prüft derselbe Eintrag die Laufwerke und öffnet die
+Statusanzeige. Dort kannst du die Prüfung wiederholen oder den automatischen
+Zugriff deaktivieren.
+Die Schritte stehen auch in der App-Hilfe unter **USB, NAS, Netzlaufwerke und NTFS**.
+
+Ist ein Laufwerk in Gebrauch oder meldet NTFS einen unsicheren Zustand, zeigt
+OpenCommander das Ergebnis an und versucht bei Bedarf, das Laufwerk wieder
+schreibgeschützt bereitzustellen. Bei einem belegten Laufwerk schließe offene
+Dateien und Übertragungen und wähle dann **Laufwerke prüfen**.
+
+## NTFS-Laufwerk sicher auswerfen
+
+Öffne **Verbindungen → Laufwerke** und klicke beim externen Laufwerk auf das
+Auswurfsymbol. In neueren Builds findest du die Aktion zusätzlich direkt unter
+**Orte**, neben dem Laufwerksnamen und im Kontextmenü als **Auswerfen / Trennen**.
+Ziehe das Kabel erst nach der Meldung **Laufwerksaktion abgeschlossen.** ab.
+Blockiert ein laufender oder pausierter OpenCommander-Auftrag die Aktion,
+schliesse ihn ab oder brich ihn ab und versuche es erneut. Meldet macOS, dass das
+Laufwerk belegt ist, schliesse dort geöffnete Dateien auch in anderen Apps.
+
+The helper uses Apple's SMAppService daemon approval. It does not store
+administrator credentials or modify sudoers.
 
 ## Scope and boundaries
 
 - Disabled by default. Requires the separately approved FSKit extension and a
-  signed experimental write-enabled build installed in Applications.
+  signed write-enabled build installed in Applications.
 - While OpenCommander runs, it observes mounts and attempts normal unmount /
   writable remount of external **USB NTFS partitions** only. Internal disks,
   whole disks, disk images, non-NTFS and non-writable media are refused.
 - The service authenticates the XPC client's signing identifier, Apple signing
   anchor and team. The app likewise verifies the helper. Only the active console
   user is eligible; arbitrary commands, paths and user IDs are not an IPC API.
+- After the last client disconnects and device permissions are restored, the
+  helper exits after a short idle period. A new client cancels the pending exit.
+  Service Management keeps the registration for the next connection.
 - The independent root worker checks partition UUID, geometry, physical-device
   description, NTFS boot signature, original device owner/group/mode and device
   descriptor identity. It grants a **maximum 60-second ownership lease** for the
@@ -55,6 +87,64 @@ tests and remote transport regression pass. These are not proof of the complete
 privileged lifecycle. Live setup, writable automount, cancellation, daemon/client
 interruption, reconnect and independent readback must be recorded separately.
 The physical one-shot write test from build13 does not certify this new service.
+
+On 3 December 2026, the installed build 603 initially received FSKit exit 69
+because `OpenCommander NTFS 2` was disabled. After the user enabled it, the
+installed signed driver mounted an isolated image and passed writes, Unicode
+renames, replacement and independent Apple NTFS readback. The queue also resumed
+the same job after remounting the original image, rejected a different image at
+the same mountpoint, and undid the completed copy.
+
+The physical `Elements` test reached the approved helper, which reported that
+macOS denied direct device access. System Settings showed Full Disk Access for
+OpenCommander switched off. Both attempts restored the Apple read-only mount
+and the raw device retained `root:operator` permissions with mode `0640`.
+After the user granted Full Disk Access, OpenCommander mounted the physical
+disk writable. Both F5 transfers in the app, local to Elements and back to a
+separate local directory, reached 100%. All three 88-byte copies matched by
+SHA-256 (`fe606c72b85c20fa189805d6fecfb35ed5e4a07574bbfa9c23fc8432ef80a47a`).
+A separate Unicode file was written, fsynced and reopened on the physical
+mount. This run did not involve a reboot or a cable disconnect.
+
+Build 615: Im sichtbaren Mac-Testprofil war der NTFS-Eintrag unter
+**Verbindungen** vorhanden. Ein Klick zeigte die Meldung, dass Änderungen am
+Hintergrunddienst nur im Hauptprofil möglich sind. F5 kopierte eine eigene
+55-Byte-Datei mit Unicode-Namen auf das bereits schreibbar eingebundene
+USB-Laufwerk Elements. Die App zeigte 100 %, und das unabhängige Rücklesen
+bestätigte dieselbe SHA-256-Prüfsumme wie bei der Quelle.
+Die erstmalige Freigabe im Hauptprofil ist ein eigener Abnahmeschritt.
+
+Am 4. Dezember 2026 war Elements mit der installierten Version 622 über
+OpenCommanders FSKit-Erweiterung schreibbar eingebunden. Eine neu erzeugte
+4’134-Byte-Testdatei mit Unicode-Namen wurde geschrieben, synchronisiert und
+bytegenau zurückgelesen. Der Testordner wurde anschließend entfernt. Die
+überarbeitete Statusführung wurde separat im Quellstand geprüft. Die sichtbare
+Erstfreigabe ohne bereits erteilte macOS-Freigaben bleibt offen.
+
+Build 625 enthält die überarbeitete NTFS-Einrichtung und die Korrekturen für die Wiederaufnahme von Cloud-Übertragungen. Apple hat den signierten Build notarisiert. Die Paketprüfung bestätigte den Schreibtreiber und alle Berechtigungen. Die 46 geprüften Mach-O-Dateisektionen des Treibers sowie seine Berechtigungen und Signaturprofile sind unverändert gegenüber Build 624. Build 625 ist installiert. Die sichtbare F5-Kopie und Rückgängig auf Elements bestanden. Der Einrichtungsdialog im Hauptprofil meldete mit den bereits erteilten Freigaben ein schreibbar eingebundenes USB-NTFS-Laufwerk. Die erstmalige macOS-Freigabe bleibt ein eigener Testfall.
+
+Beim physischen Wiederanschluss unter Build 627 erschien Elements in der
+laufenden App und die eigene Testdatei war lesbar. Der noch aktive Hilfsdienst
+aus Build 626 wurde von macOS der Rückrollkopie zugeordnet. macOS verweigerte
+deshalb den Rohgerätezugriff und OpenCommander stellte den schreibgeschützten
+Mount wieder her. Build 628 enthält die Begrenzung des Leerlaufs. Der
+Komponententest prüft zwei Verbindungen, die erneute Verbindung während der
+Wartezeit und das Beenden nach der letzten Verbindung. Build 628 ist signiert
+und notarisiert. Der Schreib-Nachtest mit dem neu gestarteten Hilfsdienst
+steht aus.
+
+Wenn OpenCommander nach einem Update einen noch laufenden Hilfsdienst aus
+einer anderen App-Kopie erkennt, öffne **Verbindungen → NTFS-Schreiben
+einrichten → NTFS-Hilfsdienst neu registrieren**. OpenCommander registriert
+nur den eigenen Hintergrunddienst erneut. Falls macOS die Freigabe erneut
+verlangt, bestätige sie unter **Anmeldeobjekte & Erweiterungen** und kehre
+zur App zurück. Aktiviere den Festplattenvollzugriff, wenn OpenCommander ihn
+nach der erneuten Prüfung ausdrücklich verlangt.
+
+Ab Build 636 kannst du den Hilfsdienst auch bei bereits eingebundenem Laufwerk prüfen.
+Öffne dafür **Laufwerke prüfen** im NTFS-Dialog. Wenn OpenCommander noch den Hilfsdienst
+einer alten App-Kopie erkennt, erscheint dort die Aktion zur Neuregistrierung.
+Die Erkennung des alten Hilfsdiensts erfolgt vor einem möglichen Aushängen.
 
 Apple references:
 - https://developer.apple.com/documentation/servicemanagement/smappservice

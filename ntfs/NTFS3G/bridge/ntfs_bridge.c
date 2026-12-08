@@ -12,6 +12,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <limits.h>
+#include <CoreFoundation/CoreFoundation.h>
 #ifdef NK_TESTING
 int nk_test_fail_move_after_backup;
 #endif
@@ -328,6 +329,54 @@ static int is_intx_symlink(ntfs_attr *na) {
     return magic == INTX_SYMBOLIC_LINK;
 }
 
+static int read_intx_target(ntfs_attr *na, char *target, size_t capacity) {
+    const s64 length = na->data_size - (s64)sizeof(le64);
+    ntfschar units[PATH_MAX];
+    if (length <= 0 || length % sizeof(ntfschar)) { errno = EILSEQ; return -1; }
+    if (length >= (s64)sizeof(units)) { errno = ENAMETOOLONG; return -1; }
+    if (ntfs_attr_pread(na, sizeof(le64), length, units) != length) { errno = EIO; return -1; }
+    for (size_t i = 0; i < (size_t)length / sizeof(ntfschar); ++i) {
+        if (!units[i]) { errno = EILSEQ; return -1; }
+    }
+    CFStringRef text = CFStringCreateWithBytes(kCFAllocatorDefault, (const UInt8 *)units,
+                                              length, kCFStringEncodingUTF16LE, false);
+    if (!text) { errno = EILSEQ; return -1; }
+    const CFRange range = CFRangeMake(0, CFStringGetLength(text));
+    CFIndex bytes = 0;
+    const CFIndex converted = CFStringGetBytes(text, range, kCFStringEncodingUTF8,
+                                              0, false, NULL, 0, &bytes);
+    int result = 0;
+    if (converted != range.length || bytes <= 0) { errno = EILSEQ; result = -1; }
+    else if ((size_t)bytes >= capacity || bytes >= PATH_MAX) { errno = ENAMETOOLONG; result = -1; }
+    else if (!CFStringGetCString(text, target, bytes + 1, kCFStringEncodingUTF8)) {
+        errno = EILSEQ; result = -1;
+    }
+    CFRelease(text);
+    return result;
+}
+
+int nk_readlink(nk_volume *v, const char *path, char *target, size_t capacity) {
+    if (!v || !path || !target || !capacity) { errno = EINVAL; return -1; }
+    ntfs_inode *ni = ntfs_pathname_to_inode(v->vol, NULL, path);
+    if (!ni) return -1;
+    ntfs_attr *na = NULL;
+    int result = -1;
+    if (ni->flags & FILE_ATTR_REPARSE_POINT) errno = ENOTSUP;
+    else if (!(ni->flags & FILE_ATTR_SYSTEM)) errno = EINVAL;
+    else {
+        na = ntfs_attr_open(ni, AT_DATA, AT_UNNAMED, 0);
+        if (na) {
+            if (is_intx_symlink(na)) result = read_intx_target(na, target, capacity);
+            else errno = EINVAL;
+        }
+    }
+    int saved = result ? (errno ? errno : EIO) : 0;
+    if (na) ntfs_attr_close(na);
+    if (ntfs_inode_close(ni) && !saved) saved = errno ? errno : EIO;
+    if (saved) { errno = saved; return -1; }
+    return 0;
+}
+
 static void unpack_time(ntfs_time value, long long *seconds, int32_t *nanoseconds) {
     /* Floor, rather than truncate, fractional pre-1970 dates. Wide arithmetic
      * also avoids signed overflow when subtracting the NTFS epoch offset. */
@@ -339,16 +388,52 @@ static void unpack_time(ntfs_time value, long long *seconds, int32_t *nanosecond
     *nanoseconds = (int32_t)(remainder * 100);
 }
 
+static uint64_t inode_reference(ntfs_inode *inode) {
+    return MK_MREF(inode->mft_no, le16_to_cpu(inode->mrec->sequence_number));
+}
+
+static uint32_t logical_link_count(ntfs_inode *inode) {
+    const uint32_t raw = le16_to_cpu(inode->mrec->link_count);
+    if (raw <= 1 || (inode->mrec->flags & MFT_RECORD_IS_DIRECTORY)) return raw;
+
+    ntfs_attr_search_ctx *ctx = ntfs_attr_get_search_ctx(inode, NULL);
+    if (!ctx) return raw;
+    uint32_t count = 0;
+    while (!ntfs_attr_lookup(AT_FILE_NAME, AT_UNNAMED, 0, CASE_SENSITIVE, 0, NULL, 0, ctx)) {
+        ATTR_RECORD *attr = ctx->attr;
+        const uint32_t length = le32_to_cpu(attr->length);
+        const uint32_t offset = le16_to_cpu(attr->value_offset);
+        const uint32_t value_length = le32_to_cpu(attr->value_length);
+        if (attr->non_resident || offset > length ||
+            value_length > length - offset ||
+            value_length < offsetof(FILE_NAME_ATTR, file_name)) {
+            count = raw;
+            break;
+        }
+        const FILE_NAME_ATTR *name = (const FILE_NAME_ATTR *)((const char *)attr + offset);
+        if (name->file_name_type != FILE_NAME_DOS) ++count;
+    }
+    if (errno != ENOENT || !count || count > raw) count = raw;
+    ntfs_attr_put_search_ctx(ctx);
+    return count;
+}
+
 static void fill_stat(ntfs_inode *ni, ntfs_attr *na, nk_stat *st) {
     memset(st, 0, sizeof(*st));
     st->is_dir = (ni->mrec->flags & MFT_RECORD_IS_DIRECTORY) ? 1 : 0;
     st->inode = (uint64_t)ni->mft_no;
+    st->reference = inode_reference(ni);
+    st->link_count = logical_link_count(ni);
     st->is_symlink = (ni->flags & FILE_ATTR_REPARSE_POINT) ? 1 : 0;
-    if (!st->is_symlink && (ni->flags & FILE_ATTR_SYSTEM) && is_intx_symlink(na))
-        st->is_symlink = 1;
+    const int intx = !st->is_symlink && (ni->flags & FILE_ATTR_SYSTEM) && is_intx_symlink(na);
+    if (intx) st->is_symlink = 1;
     if (na) {
         st->size = (long long)na->data_size;
         st->alloc_size = (long long)na->allocated_size;
+        if (intx) {
+            char target[PATH_MAX];
+            if (!read_intx_target(na, target, sizeof(target))) st->size = (long long)strlen(target);
+        }
         st->is_resident = NAttrNonResident(na) ? 0 : 1;
         /* Compressed/encrypted data can't be mapped for the kernel — those go
          * through the byte-copy path. Resident files convert to non-resident
@@ -453,10 +538,13 @@ int nk_lookup_name(nk_volume *v, const char *directory, const char *name,
     return -1;
 }
 
+enum list_details { LIST_NAMES, LIST_SIZES, LIST_ATTRIBUTES };
+
 struct list_ctx {
     nk_volume   *v;
     nk_dirent_cb cb;
     void        *ctx;
+    enum list_details details;
     int          stop;
     int          error;
 };
@@ -479,13 +567,22 @@ static int nk_filldir(void *ctx, const ntfschar *name, const int name_len,
     if (!is_dot) {
         if (pos < 0 || pos == LLONG_MAX) { free(utf8); lc->error = EOVERFLOW; return 1; }
         nk_dirent e = { .name = utf8, .is_dir = dt_type == NTFS_DT_DIR,
-                        .size = 0, .inode = MREF(mref), .next_cookie = (uint64_t)pos + 1 };
-        if (!e.is_dir) {
+                        .is_symlink = dt_type == NTFS_DT_LNK, .size = 0, .inode = MREF(mref), .next_cookie = (uint64_t)pos + 1 };
+        nk_stat attributes;
+        if (lc->details == LIST_ATTRIBUTES || (lc->details == LIST_SIZES && !e.is_dir)) {
             ntfs_inode *ni = ntfs_inode_open(lc->v->vol, mref);
             if (ni) {
-                ntfs_attr *na = ntfs_attr_open(ni, AT_DATA, AT_UNNAMED, 0);
-                if (na) { e.size = (long long)na->data_size; ntfs_attr_close(na); }
-                else lc->error = errno ? errno : EIO;
+                int directory = (ni->mrec->flags & MFT_RECORD_IS_DIRECTORY) != 0;
+                ntfs_attr *na = directory ? NULL : ntfs_attr_open(ni, AT_DATA, AT_UNNAMED, 0);
+                if (!directory && !na) lc->error = errno ? errno : EIO;
+                else if (lc->details == LIST_ATTRIBUTES) {
+                    fill_stat(ni, na, &attributes);
+                    e.attributes = &attributes;
+                    e.is_dir = attributes.is_dir;
+                    e.is_symlink = attributes.is_symlink;
+                    e.size = attributes.size;
+                } else if (na) e.size = (long long)na->data_size;
+                if (na) ntfs_attr_close(na);
                 if (ntfs_inode_close(ni) && !lc->error) lc->error = errno ? errno : EIO;
             }
             else lc->error = errno ? errno : EIO;
@@ -496,15 +593,12 @@ static int nk_filldir(void *ctx, const ntfschar *name, const int name_len,
     return lc->stop || lc->error ? 1 : 0;
 }
 
-int nk_list(nk_volume *v, const char *dir_path, nk_dirent_cb cb, void *ctx) {
-    return nk_list_from(v, dir_path, 0, cb, ctx);
-}
-
-int nk_list_from(nk_volume *v, const char *dir_path, uint64_t cookie, nk_dirent_cb cb, void *ctx) {
+static int list_from(nk_volume *v, const char *dir_path, uint64_t cookie,
+                     enum list_details details, nk_dirent_cb cb, void *ctx) {
     if (!v || !dir_path || !cb || cookie > LLONG_MAX) { errno = EINVAL; return -1; }
     ntfs_inode *dir = ntfs_pathname_to_inode(v->vol, NULL, dir_path);
     if (!dir) return -1;
-    struct list_ctx lc = { v, cb, ctx, 0, 0 };
+    struct list_ctx lc = { v, cb, ctx, details, 0, 0 };
     s64 pos = (s64)cookie;
     int r = ntfs_readdir(dir, &pos, &lc, nk_filldir);
     int saved = lc.error ? lc.error : (r && !lc.stop ? (errno ? errno : EIO) : 0);
@@ -512,6 +606,19 @@ int nk_list_from(nk_volume *v, const char *dir_path, uint64_t cookie, nk_dirent_
     if (close_result && !saved) saved = errno ? errno : EIO;
     if (saved) { errno = saved; return -1; }
     return 0;
+}
+
+int nk_list(nk_volume *v, const char *dir_path, nk_dirent_cb cb, void *ctx) {
+    return nk_list_from(v, dir_path, 0, cb, ctx);
+}
+
+int nk_list_from(nk_volume *v, const char *dir_path, uint64_t cookie, nk_dirent_cb cb, void *ctx) {
+    return list_from(v, dir_path, cookie, LIST_SIZES, cb, ctx);
+}
+
+int nk_list_directory_page(nk_volume *v, const char *dir_path, uint64_t cookie,
+                           int include_attributes, nk_dirent_cb cb, void *ctx) {
+    return list_from(v, dir_path, cookie, include_attributes ? LIST_ATTRIBUTES : LIST_NAMES, cb, ctx);
 }
 
 long long nk_read(nk_volume *v, const char *path, long long offset,
@@ -524,7 +631,8 @@ long long nk_read(nk_volume *v, const char *path, long long offset,
     long long n = -1;
     ntfs_attr *na = ntfs_attr_open(ni, AT_DATA, AT_UNNAMED, 0);
     if (na) {
-        n = (long long)ntfs_attr_pread(na, offset, count, buf);
+        if ((ni->flags & FILE_ATTR_SYSTEM) && is_intx_symlink(na)) errno = EINVAL;
+        else n = (long long)ntfs_attr_pread(na, offset, count, buf);
         ntfs_attr_close(na);
     }
     int saved = n < 0 ? (errno ? errno : EIO) : 0;
@@ -547,19 +655,23 @@ long long nk_write(nk_volume *v, const char *path, long long offset,
     long long n = -1;
     ntfs_attr *na = ntfs_attr_open(ni, AT_DATA, AT_UNNAMED, 0);
     if (na) {
-        if (na->data_flags & (ATTR_IS_COMPRESSED | ATTR_IS_ENCRYPTED)) {
+        if ((na->data_flags & (ATTR_IS_COMPRESSED | ATTR_IS_ENCRYPTED)) ||
+            ((ni->flags & FILE_ATTR_SYSTEM) && is_intx_symlink(na))) {
             ntfs_attr_close(na); ntfs_inode_close(ni); errno = ENOTSUP; return -1;
         }
         n = (long long)ntfs_attr_pwrite(na, offset, count, buf);
-        ntfs_attr_close(na);
     }
+    /* Closing the attribute or inode can replace errno even on success. */
+    int saved = n < 0 ? (errno ? errno : EIO) : 0;
+    if (na) ntfs_attr_close(na);
     ntfs_inode_update_times(ni, NTFS_UPDATE_MCTIME);
-    if (ntfs_inode_close(ni)) return -1;   /* never report an unflushed write as successful */
+    if (ntfs_inode_close(ni) && !saved) saved = errno ? errno : EIO;
+    if (saved) { errno = saved; return -1; }
     return n;
 }
 
 static int create_node(nk_volume *v, const char *dir_path, const char *name,
-                       mode_t type) {
+                       mode_t type, const ntfschar *target, int target_len) {
     if (!writable(v) || !valid_name(name)) return -1;
     ntfs_inode *dir = ntfs_pathname_to_inode(v->vol, NULL, dir_path);
     if (!dir) return -1;
@@ -572,7 +684,9 @@ static int create_node(nk_volume *v, const char *dir_path, const char *name,
         int saved = existing != (u64)-1 ? EEXIST : errno;
         free(ucs); ntfs_inode_close(dir); errno = saved; return -1;
     }
-    ntfs_inode *ni = ntfs_create(dir, const_cpu_to_le32(0), ucs, (u8)len, type);
+    ntfs_inode *ni = type == S_IFLNK
+        ? ntfs_create_symlink(dir, const_cpu_to_le32(0), ucs, (u8)len, target, target_len)
+        : ntfs_create(dir, const_cpu_to_le32(0), ucs, (u8)len, type);
     free(ucs);
     int r = ni ? 0 : -1;
     if (ni && ntfs_inode_close(ni)) r = -1;
@@ -581,11 +695,125 @@ static int create_node(nk_volume *v, const char *dir_path, const char *name,
 }
 
 int nk_create(nk_volume *v, const char *dir_path, const char *name) {
-    return create_node(v, dir_path, name, S_IFREG);
+    return create_node(v, dir_path, name, S_IFREG, NULL, 0);
 }
 
 int nk_mkdir(nk_volume *v, const char *dir_path, const char *name) {
-    return create_node(v, dir_path, name, S_IFDIR);
+    return create_node(v, dir_path, name, S_IFDIR, NULL, 0);
+}
+
+int nk_symlink(nk_volume *v, const char *dir_path, const char *name, const char *target) {
+    if (!writable(v)) return -1;
+    if (!dir_path || !target || !*target) { errno = EINVAL; return -1; }
+    const size_t length = strnlen(target, PATH_MAX);
+    if (length == PATH_MAX) { errno = ENAMETOOLONG; return -1; }
+    /* Filename helpers NFC/NFD-normalize on Darwin. A link target is data. */
+    CFStringRef text = CFStringCreateWithBytes(kCFAllocatorDefault, (const UInt8 *)target,
+                                              length, kCFStringEncodingUTF8, false);
+    if (!text) { errno = EILSEQ; return -1; }
+    ntfschar units[PATH_MAX];
+    const CFRange range = CFRangeMake(0, CFStringGetLength(text));
+    CFIndex bytes = 0;
+    const CFIndex converted = CFStringGetBytes(text, range, kCFStringEncodingUTF16LE,
+                                              0, false, (UInt8 *)units, sizeof(units), &bytes);
+    CFRelease(text);
+    if (converted != range.length || bytes <= 0 || bytes % sizeof(ntfschar)) { errno = EILSEQ; return -1; }
+    return create_node(v, dir_path, name, S_IFLNK, units, (int)(bytes / sizeof(ntfschar)));
+}
+
+int nk_hardlink(nk_volume *v, const char *source, uint64_t expected_reference,
+                const char *dir_path, const char *name) {
+    if (!writable(v) || !valid_name(name)) return -1;
+    if (!source || !dir_path || !expected_reference) { errno = EINVAL; return -1; }
+    ntfs_inode *ni = ntfs_pathname_to_inode(v->vol, NULL, source);
+    if (!ni) return -1;
+    ntfs_inode *dir = NULL;
+    ntfschar *ucs = NULL;
+    int saved = 0;
+    if (inode_reference(ni) != expected_reference) { saved = ESTALE; goto cleanup; }
+    if (ni->mft_no < FILE_first_user || (ni->mrec->flags & MFT_RECORD_IS_DIRECTORY) ||
+        (ni->flags & FILE_ATTR_REPARSE_POINT)) { saved = EPERM; goto cleanup; }
+    /* Keep the link count within the Windows CreateHardLink limit. The
+     * on-disk count also bounds names in namespaces with DOS aliases. */
+    if (le16_to_cpu(ni->mrec->link_count) >= 1023) { saved = EMLINK; goto cleanup; }
+    dir = ntfs_pathname_to_inode(v->vol, NULL, dir_path);
+    if (!dir) { saved = errno ? errno : EIO; goto cleanup; }
+    if (!(dir->mrec->flags & MFT_RECORD_IS_DIRECTORY)) { saved = ENOTDIR; goto cleanup; }
+    if (dir->flags & FILE_ATTR_REPARSE_POINT) { saved = ENOTSUP; goto cleanup; }
+    const int len = ntfs_mbstoucs(name, &ucs);
+    if (len < 0) { saved = errno ? errno : EILSEQ; goto cleanup; }
+    if (!len || len > 255 || !ucs) { saved = ENAMETOOLONG; goto cleanup; }
+    const u64 existing = ntfs_inode_lookup_by_name(dir, ucs, len);
+    if (existing != (u64)-1 || errno != ENOENT) {
+        saved = existing != (u64)-1 ? EEXIST : (errno ? errno : EIO);
+        goto cleanup;
+    }
+    if (ntfs_link(ni, dir, ucs, (u8)len)) saved = errno ? errno : EIO;
+cleanup:
+    free(ucs);
+    if (dir && ntfs_inode_close(dir) && !saved) saved = errno ? errno : EIO;
+    if (ntfs_inode_close(ni) && !saved) saved = errno ? errno : EIO;
+    if (saved) { errno = saved; return -1; }
+    return 0;
+}
+
+int nk_publication_claim(nk_volume *v, const char *path, uint64_t expected_reference,
+                         int operation, void *bytes, size_t count) {
+    if (!v || !path || !expected_reference || operation < NK_CLAIM_READ ||
+        operation > NK_CLAIM_DELETE ||
+        (operation != NK_CLAIM_DELETE && (!bytes || count != NK_PUBLICATION_CLAIM_SIZE))) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (operation != NK_CLAIM_READ && !writable(v)) return -1;
+    ntfs_inode *inode = ntfs_pathname_to_inode(v->vol, NULL, path);
+    if (!inode) return -1;
+    ntfschar *name = NULL;
+    ntfs_attr *stream = NULL;
+    int saved = 0;
+    if (inode_reference(inode) != expected_reference) { saved = ESTALE; goto cleanup; }
+    if (inode->mft_no < FILE_first_user || (inode->flags & FILE_ATTR_REPARSE_POINT) ||
+        (inode->mrec->flags & MFT_RECORD_IS_DIRECTORY)) {
+        saved = ENOTSUP;
+        goto cleanup;
+    }
+    const int name_length = ntfs_mbstoucs("OpenCommander.PublicationClaim.v1", &name);
+    if (name_length <= 0) { saved = errno ? errno : EIO; goto cleanup; }
+    stream = ntfs_attr_open(inode, AT_DATA, name, (u32)name_length);
+    if (!stream) {
+        if (errno != ENOENT) { saved = errno ? errno : EIO; goto cleanup; }
+        if (operation == NK_CLAIM_CREATE || operation == NK_CLAIM_SET) {
+            if (ntfs_attr_add(inode, AT_DATA, name, (u8)name_length, bytes, (s64)count)) {
+                saved = errno ? errno : EIO;
+            }
+        } else saved = ENOATTR;
+        goto cleanup;
+    }
+    if (operation == NK_CLAIM_CREATE) { saved = EEXIST; goto cleanup; }
+    if (stream->data_size != NK_PUBLICATION_CLAIM_SIZE ||
+        (stream->data_flags & (ATTR_IS_COMPRESSED | ATTR_IS_ENCRYPTED))) {
+        saved = EIO;
+        goto cleanup;
+    }
+    s64 result;
+    switch (operation) {
+    case NK_CLAIM_READ:
+        result = ntfs_attr_pread(stream, 0, (s64)count, bytes);
+        break;
+    case NK_CLAIM_DELETE:
+        if (ntfs_attr_rm(stream)) saved = errno ? errno : EIO;
+        goto cleanup;
+    default:
+        result = ntfs_attr_pwrite(stream, 0, (s64)count, bytes);
+        break;
+    }
+    if (result != (s64)count) saved = result < 0 && errno ? errno : EIO;
+cleanup:
+    if (stream) ntfs_attr_close(stream);
+    free(name);
+    if (ntfs_inode_close(inode) && !saved) saved = errno ? errno : EIO;
+    if (saved) { errno = saved; return -1; }
+    return 0;
 }
 
 /* Split "/a/b/c" into parent "/a/b" (written into parent[]) and leaf "c". */
@@ -694,7 +922,8 @@ int nk_truncate(nk_volume *v, const char *path, long long size) {
     int r = -1;
     ntfs_attr *na = ntfs_attr_open(ni, AT_DATA, AT_UNNAMED, 0);
     if (na) {
-        if (na->data_flags & (ATTR_IS_COMPRESSED | ATTR_IS_ENCRYPTED)) {
+        if ((na->data_flags & (ATTR_IS_COMPRESSED | ATTR_IS_ENCRYPTED)) ||
+            ((ni->flags & FILE_ATTR_SYSTEM) && is_intx_symlink(na))) {
             ntfs_attr_close(na); ntfs_inode_close(ni); errno = ENOTSUP; return -1;
         }
         r = ntfs_attr_truncate(na, size);

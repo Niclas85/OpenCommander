@@ -16,7 +16,13 @@ def normalized(value):
     identifier, secret = desktop.get('client_id'), desktop.get('client_secret')
     if not isinstance(identifier, str) or not re.fullmatch(r'[A-Za-z0-9._-]+\.apps\.googleusercontent\.com', identifier):
         raise ValueError('Ungültige Desktop-Client-ID / Invalid Desktop client ID')
-    if not isinstance(secret, str) or not secret or len(secret) > 1024 or any(ord(c) < 32 for c in secret):
+    if (
+        not isinstance(secret, str)
+        or not secret
+        or len(secret.encode('utf-8')) > 1024
+        or secret != secret.strip()
+        or any(ord(c) < 32 or c in '\x7f\x85\u2028\u2029' for c in secret)
+    ):
         raise ValueError('Ungültige Desktop-Client-Konfiguration / Invalid Desktop client configuration')
     if 'installed' in value and set(value) != {'installed'}:
         raise ValueError('Zusätzliche Kontodaten nicht erlaubt / Additional account data forbidden')

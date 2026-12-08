@@ -1,6 +1,11 @@
 import Foundation
+#if os(macOS)
+import AppKit
+#endif
 
 precondition(HistoryPaging.indices(count: 0, page: 0).isEmpty)
+precondition([0, 1, 50, 51, 101].map { HistoryPaging.pageCount(count: $0) } == [0, 1, 1, 2, 3])
+precondition(HistoryPaging.indices(count: 50, page: 2) == Array((0..<50).reversed()))
 precondition(HistoryPaging.indices(count: 1000, page: 0) == Array((950..<1000).reversed()))
 precondition(HistoryPaging.indices(count: 1000, page: 19) == Array((0..<50).reversed()))
 precondition(HistoryPaging.indices(count: 1000, page: Int.max) == HistoryPaging.indices(count: 1000, page: 19))
@@ -11,7 +16,12 @@ print("PASS bounded history pages preserve every original Undo index exactly onc
 import CryptoKit
 
 let fm = FileManager.default
-let fixture = fm.temporaryDirectory.appendingPathComponent("OpenCommander-SafetyTests-\(UUID().uuidString)")
+// An isolated APFS test disk can hold the large streaming fixtures when the
+// system volume has little space. The suite still owns only its new subfolder.
+let scratch = ProcessInfo.processInfo.environment["OPENCOMMANDER_SWIFT_TEST_SCRATCH"].map {
+    URL(fileURLWithPath: $0, isDirectory: true)
+} ?? fm.temporaryDirectory
+let fixture = scratch.appendingPathComponent("OpenCommander-SafetyTests-\(UUID().uuidString)")
 try fm.createDirectory(at: fixture, withIntermediateDirectories: false)
 defer { try? fm.removeItem(at: fixture) }
 let displayDocuments = fixture.appendingPathComponent("Documents")
@@ -32,16 +42,215 @@ func write(_ name: String, _ content: String) throws -> URL {
     return url
 }
 func contents(_ url: URL) throws -> String { try String(contentsOf: url, encoding: .utf8) }
+do {
+    func rejects(_ action: () throws -> Void) throws {
+        var rejected = false
+        do { try action() } catch { rejected = true }
+        try check(rejected, "exclusive creation unexpectedly succeeded")
+    }
+    for name in ["", ".", "..", "a/b", "a:b", "a\0b"] {
+        try check(!SafeFileOperations.validNewFileName(name), "invalid component admitted")
+    }
+    let empty = fixture.appendingPathComponent("Neue Grüße 日本語.txt")
+    let record = try SafeFileOperations.createEmptyFile(empty)
+    try check(try Data(contentsOf: empty).isEmpty && record.createdFile == true, "empty Unicode creation missing")
+    let saved = try JSONDecoder().decode(FileUndoRecord.self, from: JSONEncoder().encode(record))
+    try check(saved.createdFile == true && saved.createdDirectory != true, "New File History type lost on reopen")
+    try saved.undo(move: false)
+    try check(!SafeFileOperations.exists(empty), "exact new-file Undo did not remove our empty file")
+    let occupied = try write("Occupied.txt", "preserve me")
+    try rejects { _ = try SafeFileOperations.createEmptyFile(occupied) }
+    try check(try contents(occupied) == "preserve me", "existing file truncated")
+    let directory = fixture.appendingPathComponent("Occupied folder")
+    try fm.createDirectory(at: directory, withIntermediateDirectories: false)
+    try rejects { _ = try SafeFileOperations.createEmptyFile(directory) }
+    let dangling = fixture.appendingPathComponent("Dangling.txt")
+    try fm.createSymbolicLink(atPath: dangling.path, withDestinationPath: "missing-target")
+    try rejects { _ = try SafeFileOperations.createEmptyFile(dangling) }
+    try check(try fm.destinationOfSymbolicLink(atPath: dangling.path) == "missing-target", "dangling link replaced")
+    let edited = fixture.appendingPathComponent("Edited new file.txt")
+    let editedRecord = try SafeFileOperations.createEmptyFile(edited)
+    try Data("later user edit".utf8).write(to: edited)
+    try rejects { try editedRecord.undo(move: false) }
+    try check(try contents(edited) == "later user edit", "Undo removed edited new file")
+    print("PASS exclusive empty Unicode file creation, persisted typed History/Undo, existing file/directory/dangling-link protection and edited-file Undo refusal")
+    let replaced = fixture.appendingPathComponent("Replaced during creation.txt")
+    let retained = fixture.appendingPathComponent("Our retained empty inode.txt")
+    try rejects {
+        _ = try SafeFileOperations.createEmptyFile(replaced, beforeProof: {
+            try fm.moveItem(at: replaced, to: retained)
+            try Data("different occupant".utf8).write(to: replaced)
+        })
+    }
+    try check(try contents(replaced) == "different occupant" && Data(contentsOf: retained).isEmpty, "raced occupant or original removed")
+    let mutated = fixture.appendingPathComponent("Mutated during creation.txt")
+    try rejects {
+        _ = try SafeFileOperations.createEmptyFile(mutated, beforeProof: { try Data("new bytes".utf8).write(to: mutated) })
+    }
+    try check(try contents(mutated) == "new bytes", "creation failure removed external bytes")
+    let linked = fixture.appendingPathComponent("Linked during creation.txt")
+    let alias = fixture.appendingPathComponent("Other link.txt")
+    try rejects { _ = try SafeFileOperations.createEmptyFile(linked, beforeProof: { try fm.linkItem(at: linked, to: alias) }) }
+    try check(SafeFileOperations.exists(linked) && SafeFileOperations.exists(alias), "hard-link refusal removed entries")
+    print("PASS creation ownership proof refuses raced replacement, in-place mutation and new hard link; failure retains all entries without destructive Undo")
+}
+do {
+    let previousLanguage = L10n.currentLanguage
+    defer { L10n.currentLanguage = previousLanguage }
+    for (language, kind) in [("de", "Archiv"), ("en", "Archive")] {
+        L10n.currentLanguage = language
+        for (name, format) in [("Archiv.TAR.GZ", "TAR.GZ"), ("日本語.tar.zst", "TAR.ZST"), ("Pack.7Z", "7Z"), ("Pack.ZIP", "ZIP")] {
+            try check(CommanderNativeArchive.supports(name) && CommanderNativeArchive.typeLabel(name) == "\(kind)\n\(format)", "archive eligibility/type label disagree")
+        }
+        try check(!CommanderNativeArchive.supports("note.txt") && CommanderNativeArchive.typeLabel("note.txt") == "TXT", "ordinary file classified as archive")
+        try check(!CommanderNativeArchive.supports("notes") && CommanderNativeArchive.typeLabel("notes").isEmpty, "extensionless file classified as archive")
+    }
+}
+print("PASS localized archive type and compound format agree with archive recognition in English and German")
 let propertyFile = try write("Properties ä.txt", "fresh metadata")
 try fm.setAttributes([.posixPermissions: 0o640], ofItemAtPath: propertyFile.path)
-let fileProperties = CommanderFileProperties(at: propertyFile)
+let fileProperties = CommanderFileProperties(at: propertyFile, includeLocalizedType: true)
 try check(fileProperties.size == 14 && !fileProperties.isDirectory && !fileProperties.isSymbolicLink, "properties selected regular file")
+try check(fileProperties.localizedTypeDescription != nil, "properties report the system type for the selected regular file")
 try check(fileProperties.permissions == "0640" && fileProperties.created != nil && fileProperties.modified != nil && fileProperties.accessed != nil, "properties fresh dates and reported mode")
 try check(fileProperties.filesystem != nil && fileProperties.capacity != nil && fileProperties.available != nil && fileProperties.readOnly != nil, "properties real volume metadata")
+let nativeProperties = CommanderFileProperties(at: propertyFile, readVolume: { _ in nil })
+var nativeVolume = statfs()
+try check(statfs(propertyFile.path, &nativeVolume) == 0, "real filesystem metadata fixture unavailable")
+try check(nativeProperties.readOnly == (nativeVolume.f_flags & UInt32(MNT_RDONLY) != 0) &&
+          nativeProperties.capacity == Int64(exactly: nativeVolume.f_blocks * UInt64(nativeVolume.f_bsize)) &&
+          nativeProperties.available != nil, "omitted Foundation values must use the native filesystem report")
+print("PASS properties recover filesystem capacity and access mode from statfs when Foundation omits them")
+let interruptedProperties = CommanderFileProperties(at: propertyFile, checkAccess: { _, mode in
+    errno = mode == R_OK ? ENOTCONN : EIO
+    return -1
+})
+try check(interruptedProperties.size == fileProperties.size && interruptedProperties.permissions == "0640" &&
+          interruptedProperties.readable == nil && interruptedProperties.writable == nil,
+          "a disconnected rights check keeps independent metadata and reports current access as unknown")
+let restrictedProperties = CommanderFileProperties(at: propertyFile, checkAccess: { _, mode in
+    errno = mode == R_OK ? EACCES : EROFS
+    return -1
+})
+try check(restrictedProperties.readable == false && restrictedProperties.writable == false,
+          "confirmed access denial and read-only filesystem report No")
+try check(fileProperties.readable == true && fileProperties.writable == true,
+          "successful rights checks report Yes")
+print("PASS: properties distinguish confirmed rights from unavailable access checks")
+let reboundPath = try write("Properties rebound.txt", "original")
+let retainedEntry = fixture.appendingPathComponent("Properties retained.txt")
+let originalProperties = CommanderFileProperties(at: reboundPath)
+var replacedDuringAccess = false
+let reboundProperties = CommanderFileProperties(at: reboundPath, checkAccess: { path, mode in
+    if !replacedDuringAccess {
+        try! fm.moveItem(at: reboundPath, to: retainedEntry)
+        try! Data("different rights and contents".utf8).write(to: reboundPath)
+        replacedDuringAccess = true
+    }
+    return access(path, mode)
+})
+try check(replacedDuringAccess && reboundProperties.size == originalProperties.size &&
+          reboundProperties.permissions == originalProperties.permissions && reboundProperties.modified == originalProperties.modified,
+          "properties keep the selected entry's initial size, mode and date when its path changes")
+try check(reboundProperties.readable == nil && reboundProperties.writable == nil &&
+          reboundProperties.filesystem == nil && reboundProperties.capacity == nil &&
+          reboundProperties.available == nil && reboundProperties.readOnly == nil,
+          "properties must not mix in permissions or volume data from a replacement")
+try check(try String(contentsOf: retainedEntry, encoding: .utf8) == "original" &&
+          String(contentsOf: reboundPath, encoding: .utf8) == "different rights and contents",
+          "collecting properties must preserve both entries")
+print("PASS: properties reject metadata from a replacement pathname")
+let typePath = try write("Properties rebound type.txt", "selected file")
+let retainedTypePath = fixture.appendingPathComponent("Properties retained type.txt")
+let selectedType = CommanderFileProperties(at: typePath, includeLocalizedType: true).localizedTypeDescription
+var replacedDuringTypeRead = false
+let typeProperties = CommanderFileProperties(at: typePath, includeLocalizedType: true, checkAccess: { path, mode in
+    if !replacedDuringTypeRead {
+        try! fm.moveItem(at: typePath, to: retainedTypePath)
+        try! fm.createDirectory(at: typePath, withIntermediateDirectories: false)
+        replacedDuringTypeRead = true
+    }
+    return access(path, mode)
+})
+let replacementType = try URL(fileURLWithPath: typePath.path).resourceValues(forKeys: [.localizedTypeDescriptionKey]).localizedTypeDescription
+try check(replacedDuringTypeRead && selectedType != nil && replacementType != nil && selectedType != replacementType &&
+          typeProperties.localizedTypeDescription == nil && typeProperties.size == 13 && !typeProperties.isDirectory,
+          "a rebound pathname must not mix the replacement directory type with the selected file's original metadata")
+try check(try String(contentsOf: retainedTypePath, encoding: .utf8) == "selected file",
+          "collecting the type must preserve the selected file")
+print("PASS properties bind the system file type to the same entry as the reported size")
 let propertyDirectory = fixture.appendingPathComponent("Properties directory")
 try fm.createDirectory(at: propertyDirectory, withIntermediateDirectories: false)
 let directoryProperties = CommanderFileProperties(at: propertyDirectory)
 try check(directoryProperties.isDirectory && directoryProperties.size == nil, "properties directory inode size is not content size")
+do {
+    let selected = fixture.appendingPathComponent("Selected size folder", isDirectory: true)
+    let original = fixture.appendingPathComponent("Parked size folder", isDirectory: true)
+    let replacement = fixture.appendingPathComponent("Replacement size folder", isDirectory: true)
+    try fm.createDirectory(at: selected, withIntermediateDirectories: false)
+    try fm.createDirectory(at: replacement, withIntermediateDirectories: false)
+    let originalBytes = Data(repeating: 7, count: 17), replacementBytes = Data(repeating: 8, count: 71)
+    try originalBytes.write(to: selected.appendingPathComponent("Original.bin"))
+    try replacementBytes.write(to: replacement.appendingPathComponent("Replacement.bin"))
+    let properties = CommanderFileProperties(at: selected)
+    let changed = L10n.get("properties_folder_entry_changed")
+    try check(properties.canCalculateFolderSize && properties.folderSizeDescription()?.hasPrefix("17 B\n") == true,
+              "calculation should report the original folder")
+
+    try fm.moveItem(at: selected, to: original)
+    try fm.moveItem(at: replacement, to: selected)
+    try check(properties.folderSizeDescription() == changed &&
+              CommanderFileProperties(at: selected).folderSizeDescription()?.hasPrefix("71 B\n") == true,
+              "an open dialog must not publish the size of a replacement; reopening may select it")
+    try fm.moveItem(at: selected, to: replacement)
+    try fm.createSymbolicLink(at: selected, withDestinationURL: replacement)
+    try check(properties.folderSizeDescription() == changed, "a replacement symlink must not be followed")
+    try fm.removeItem(at: selected)
+    try fm.moveItem(at: original, to: selected)
+
+    var samples = 0
+    var swapError: Error?
+    let interrupted = properties.folderSizeDescription(uptime: {
+        samples += 1
+        if samples == 11 {
+            do {
+                try fm.moveItem(at: selected, to: original)
+                try fm.moveItem(at: replacement, to: selected)
+            } catch { swapError = error }
+        }
+        return 0
+    })
+    try check(samples >= 11 && swapError == nil && interrupted == changed,
+              "changing the folder while reading must discard the scan result")
+    try check(try Data(contentsOf: original.appendingPathComponent("Original.bin")) == originalBytes &&
+              Data(contentsOf: selected.appendingPathComponent("Replacement.bin")) == replacementBytes,
+              "inspection must preserve both entries byte for byte")
+    try fm.moveItem(at: selected, to: replacement)
+    try fm.moveItem(at: original, to: selected)
+    try check(properties.folderSizeDescription()?.hasPrefix("17 B\n") == true,
+              "the same saved selection can calculate when the original folder is restored")
+    let cancelled = Progress.discreteProgress(totalUnitCount: 1)
+    cancelled.cancel()
+    try check(properties.folderSizeDescription(cancellation: cancelled) == nil &&
+              properties.folderSizeDescription(timeout: -1) == L10n.get("file_info_timeout"),
+              "cancellation and timeout must not publish the folder size")
+    print("PASS properties calculate the originally opened folder, reject replacement before/during a scan and a symlink, and can retry after restore")
+}
+let partialPropertiesFolder = fixture.appendingPathComponent("properties-partial-deadline")
+try fm.createDirectory(at: partialPropertiesFolder, withIntermediateDirectories: false)
+try Data(repeating: 1, count: 17).write(to: partialPropertiesFolder.appendingPathComponent("A.bin"))
+try Data(repeating: 2, count: 17).write(to: partialPropertiesFolder.appendingPathComponent("B.bin"))
+let partialProperties = CommanderFileProperties(at: partialPropertiesFolder)
+var partialPropertySamples = 0
+let boundedProperties = partialProperties.folderSizeDescription(uptime: {
+    partialPropertySamples += 1
+    if partialPropertySamples < 11 { return 0 }
+    return partialPropertySamples < 15 ? 9.5 : 10
+})
+try check(boundedProperties?.contains("17 B") == true &&
+          boundedProperties?.contains(L10n.get("folder_size_time_limit")) == true,
+          "the properties dialog must retain a verified lower bound at the scan time limit")
+print("PASS timed folder properties retain a verified partial size")
 let propertyLink = fixture.appendingPathComponent("Properties link")
 try fm.createSymbolicLink(at: propertyLink, withDestinationURL: propertyDirectory)
 let linkProperties = CommanderFileProperties(at: propertyLink)
@@ -51,12 +260,22 @@ try fm.removeItem(at: propertyDirectory)
 let brokenProperties = CommanderFileProperties(at: propertyLink)
 try check(brokenProperties.isSymbolicLink && brokenProperties.linkTarget == propertyDirectory.path, "properties broken link is still a reported link")
 let missingProperties = CommanderFileProperties(at: fixture.appendingPathComponent("Properties absent"))
-try check(missingProperties.size == nil && missingProperties.permissions == nil && missingProperties.readable == nil && missingProperties.readOnly == nil, "properties unknown is not zero or false")
+try check(missingProperties.size == nil && missingProperties.permissions == nil && missingProperties.readable == nil &&
+          missingProperties.readOnly == nil && missingProperties.capacity == nil && missingProperties.available == nil,
+          "properties unknown is not zero or false")
 let propertiesLanguage = L10n.currentLanguage
 L10n.currentLanguage = "de"
 try check(linkProperties.extraDescription.contains("Ziel der symbolischen Verknüpfung") && missingProperties.extraDescription.contains("Nicht vom Dateisystem gemeldet"), "properties German labels and unknown")
+let unreportedGerman = CommanderFileProperties.supplementalDescription()
+try check(unreportedGerman.split(separator: "\n").filter { $0.hasSuffix("Nicht vom Dateisystem gemeldet") }.count == 10 &&
+          !unreportedGerman.contains("0 B"), "online German unknown fields should be explicit and not zero")
 L10n.currentLanguage = "en"
 try check(fileProperties.extraDescription.contains("Filesystem:") && fileProperties.extraDescription.contains("may be synthetic"), "properties English provider caveat")
+let unreportedEnglish = CommanderFileProperties.supplementalDescription()
+try check(unreportedEnglish.contains("Write permitted (current process): Not reported by filesystem") &&
+          unreportedEnglish.contains("Filesystem: Not reported by filesystem") &&
+          unreportedEnglish.split(separator: "\n").filter { $0.hasSuffix("Not reported by filesystem") }.count == 10,
+          "online properties omitted or invented unreported rights, filesystem and capacity")
 L10n.currentLanguage = propertiesLanguage
 print("PASS properties: fresh file, directory without scan, link and broken link, unknown metadata, real volume, DE/EN provider caveat")
 let archiveMetadata: [CommanderArchiveProperties.Member] = [
@@ -110,6 +329,12 @@ let absentTree = fixture.appendingPathComponent("Absent directory")
 try check(DesktopInteractionPolicy.treePath(absentTree) == absentTree.standardizedFileURL.path, "missing tree path does not invent an identity")
 try check(aliasLink.lastPathComponent == "Tree alias", "tree canonicalization never rewrites display URL")
 print("PASS tree physical identity: Unicode alias, true private/tmp ancestry, missing fallback and unchanged displayed URL")
+try check(DesktopInteractionPolicy.treeListingPath(aliasLink) != DesktopInteractionPolicy.treePath(aliasLink),
+          "rendering a tree uses the alias spelling without requiring filesystem resolution")
+try check(DesktopInteractionPolicy.treeListingPath(URL(fileURLWithPath: "/Volumes/Absent/./Other/../Grüsse")) == "/Volumes/Absent/Grüsse",
+          "tree rendering normalizes a path on an unavailable volume without requiring it to exist")
+try check(DesktopInteractionPolicy.treeListingPath(URL(fileURLWithPath: "/")) == "/", "root spelling")
+print("PASS tree rendering paths stay lexical before asynchronously resolved navigation")
 func mustFail(_ label: String, _ action: () throws -> Void) {
     do { try action(); fatalError("FAIL: expected error: " + label) } catch { }
 }
@@ -180,6 +405,32 @@ try fm.setAttributes([.modificationDate: providerAttributes[.modificationDate]!]
 try check(SafeFileOperations.snapshot(providerFile, providerIdentity: true) != providerProof, "Provider proof rejects changed bytes even with restored timestamp")
 try check(SafeFileOperations.providerLocation(fixture.appendingPathComponent("Library/CloudStorage/Account/file"), home: fixture), "Known provider subtree accepted")
 try check(!SafeFileOperations.providerLocation(fixture.appendingPathComponent("Library/CloudStorage-other/file"), home: fixture), "Provider name-prefix collision refused")
+let iCloudRoot = fixture.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs")
+try fm.createDirectory(at: iCloudRoot, withIntermediateDirectories: true)
+let iCloudFile = iCloudRoot.appendingPathComponent("hydrated.txt")
+let iCloudBytes = Data("original iCloud bytes".utf8)
+try iCloudBytes.write(to: iCloudFile)
+func setICloudTime(_ nanoseconds: Int) throws {
+    let time = timespec(tv_sec: 1_794_008_798, tv_nsec: nanoseconds)
+    var times = [time, time]
+    try check(utimensat(AT_FDCWD, iCloudFile.path, &times, 0) == 0, "Set exact test timestamp")
+}
+try setICloudTime(266_375_867)
+let beforeHydration = try SafeFileOperations.snapshot(iCloudFile, providerIdentity: true)
+try setICloudTime(266_375_780)
+try check(SafeFileOperations.snapshot(iCloudFile, providerIdentity: true) != beforeHydration, "Reproduce the real 87 ns iCloud timestamp difference")
+try check(SafeFileOperations.matchesUndoSnapshot(beforeHydration, at: iCloudFile, providerIdentity: true, home: fixture),
+          "iCloud rehydration preserves the saved Undo proof")
+try check(!SafeFileOperations.matchesUndoSnapshot(beforeHydration, at: iCloudFile, providerIdentity: true, home: fixture.appendingPathComponent("DifferentHome")),
+          "Timestamp tolerance stays inside the actual iCloud root")
+try setICloudTime(266_372_000)
+try check(!SafeFileOperations.matchesUndoSnapshot(beforeHydration, at: iCloudFile, providerIdentity: true, home: fixture),
+          "Larger timestamp changes still refuse Undo")
+try Data(repeating: 0x41, count: iCloudBytes.count).write(to: iCloudFile)
+try setICloudTime(266_375_780)
+try check(!SafeFileOperations.matchesUndoSnapshot(beforeHydration, at: iCloudFile, providerIdentity: true, home: fixture),
+          "Same-size changed bytes still refuse iCloud Undo")
+print("PASS: iCloud timestamp rounding accepts exact old proofs only with matching remaining metadata and content")
 let racingFile = try write("racing-proof.txt", String(repeating: "a", count: 131072))
 var replacedDuringRead = false
 mustFail("provider changes during verification") {
@@ -202,6 +453,14 @@ let similarFile = sizeFixture.appendingPathComponent(".OpenCommanderUndo-" + UUI
 try Data("file".utf8).write(to: similarFile)
 try check(BoundedFolderSize.bytes(at: sizeFixture) == 19, "Default folder size includes all regular files")
 try check(BoundedFolderSize.bytes(at: sizeFixture, excludingRecovery: true) == 11, "UI size excludes private recovery directories, not hidden files or similarly named files")
+let retainedMoveFile = sizeFixture.appendingPathComponent(".OpenCommanderMoved-" + UUID().uuidString)
+try Data("retained move".utf8).write(to: retainedMoveFile)
+try Data("user".utf8).write(to: sizeFixture.appendingPathComponent(".OpenCommanderMoved-not-a-uuid"))
+try check(BoundedFolderSize.bytes(at: sizeFixture) == 36, "Default size retains recovery bytes")
+try check(BoundedFolderSize.bytes(at: sizeFixture, excludingRecovery: true) == 15, "UI size excludes retained moved files, but not malformed names or ordinary hidden files")
+let sizeReport = BoundedFolderSize.report(at: sizeFixture)
+try check(sizeReport.complete && sizeReport.bytes == 15 && sizeReport.files == 3 && sizeReport.subfolders == 0,
+          "Explicit folder totals include user files and exclude private recovery entries")
 print("PASS: folder size excludes internal recovery only")
 let missingClipboardSource = fixture.appendingPathComponent("missing-clipboard-source")
 let clipboardLink = fixture.appendingPathComponent("broken-clipboard-link")
@@ -211,6 +470,32 @@ try check(!SafeFileOperations.clipboardSourcesAvailable([source, missingClipboar
 try check(!SafeFileOperations.clipboardSourcesAvailable([]), "empty selection accepted")
 try check(!SafeFileOperations.clipboardSourcesAvailable([URL(string: "https://example.invalid/file")!]), "website treated as a local file")
 print("PASS: clipboard sources validated as a complete selection; missing members and web URLs refused, symlink objects retained")
+#if os(macOS)
+do {
+    let pasteboard = NSPasteboard.withUniqueName()
+    defer { pasteboard.releaseGlobally() }
+    let type = NSPasteboard.PasteboardType("com.opencommander.onedrive-selection")
+    let token = Data(UUID().uuidString.utf8)
+    pasteboard.clearContents()
+    try check(pasteboard.setData(token, forType: type), "Could not write the owned pasteboard marker")
+    let prior = CommanderClipboardRevision(changeCount: pasteboard.changeCount, marker: token)
+    try check(prior.matches(changeCount: pasteboard.changeCount, marker: pasteboard.data(forType: type)),
+              "The original cloud selection must match")
+    pasteboard.clearContents()
+    try check(pasteboard.setString("owned unrelated fixture", forType: .string), "Could not replace the test pasteboard")
+    try check(!prior.matches(changeCount: pasteboard.changeCount, marker: pasteboard.data(forType: type)),
+              "An unrelated pasteboard item accepted a cloud cut")
+    pasteboard.clearContents()
+    try check(pasteboard.setData(token, forType: type), "Could not replay the owned pasteboard marker")
+    try check(pasteboard.types?.contains(type) == true && pasteboard.data(forType: type) == token,
+              "The previous type-only check must admit this replay")
+    try check(!prior.matches(changeCount: pasteboard.changeCount, marker: pasteboard.data(forType: type)),
+              "A replayed clipboard marker renewed an old cloud cut")
+    try check(!prior.matches(changeCount: prior.changeCount, marker: Data()),
+              "The same revision with a different marker must be refused")
+    print("PASS: a real isolated macOS pasteboard rejects replayed cloud cut markers")
+}
+#endif
 let target = try write("target.txt", "old contents")
 mustFail("partial copy") {
     _ = try SafeFileOperations.copyReplacing(source: source, destination: target, replace: true, copy: { _, staging in
@@ -307,6 +592,60 @@ mustFail("changed backup") { try changedBackupUndo.undo(move: false) }
 try check(contents(changedBackupTarget) == "new", "changed backup refuses before current target removal")
 print("PASS: independent provider recovery, discarded staging, persisted verified backup and changed-backup refusal before writes")
 
+let lateBackupTarget = try write("undo-late-backup-target.txt", "published")
+let lateBackup = try write("undo-late-backup-previous.txt", "original")
+let lateBackupUndo = FileUndoRecord(source: source, destination: lateBackupTarget, replacedBackup: lateBackup)
+var undoChecks = 0
+var changedDuringUndo = false
+mustFail("backup edited during target verification") {
+    try lateBackupUndo.undo(move: false, checkCancellation: {
+        undoChecks += 1
+        // The tiny backup is read and verified before checking the target.
+        if undoChecks == 4 {
+            try Data("modified".utf8).write(to: lateBackup)
+            changedDuringUndo = true
+        }
+    })
+}
+try check(changedDuringUndo && !lateBackupUndo.completed, "the altered backup completed Undo")
+try check(contents(lateBackupTarget) == "published", "the altered backup displaced the published file")
+try check(contents(lateBackup) == "modified", "Undo changed an independently edited backup")
+try Data("original".utf8).write(to: lateBackup)
+try lateBackupUndo.undo(move: false)
+try check(contents(lateBackupTarget) == "original", "retry did not restore the original recovery bytes")
+print("PASS: backup edited during Undo is refused before publication; corrected retry restores exact bytes")
+
+let largeUndoTarget = try write("undo-copy-cancel-target.txt", "current")
+let largeUndoBackup = fixture.appendingPathComponent("undo-copy-cancel-previous.bin")
+let largeUndoBytes = Data(repeating: 0xB8, count: 8 * 1024 * 1024)
+try largeUndoBytes.write(to: largeUndoBackup)
+let largeUndo = FileUndoRecord(source: source, destination: largeUndoTarget, replacedBackup: largeUndoBackup)
+let beforeUndoStaging = Set(try fm.contentsOfDirectory(at: fixture, includingPropertiesForKeys: nil))
+var stoppedAtSize: Int64?
+do {
+    try largeUndo.undo(move: false, checkCancellation: {
+        for stage in try fm.contentsOfDirectory(at: fixture, includingPropertiesForKeys: nil)
+            where stage.lastPathComponent.hasPrefix(".OpenCommanderTransfer-") && !beforeUndoStaging.contains(stage) {
+            let payload = stage.appendingPathComponent("previous")
+            guard let size = (try? fm.attributesOfItem(atPath: payload.path))?[.size] as? NSNumber,
+                  (1..<Int64(largeUndoBytes.count)).contains(size.int64Value) else { continue }
+            stoppedAtSize = size.int64Value
+            throw CocoaError(.userCancelled)
+        }
+    })
+    fatalError("FAIL: cancelled Undo must stop while copying the backup")
+} catch let error as CocoaError where error.code == .userCancelled {}
+try check(stoppedAtSize != nil && !largeUndo.completed && contents(largeUndoTarget) == "current",
+          "Cancelling the backup copy must preserve the visible destination")
+try check(Set(try fm.contentsOfDirectory(at: fixture, includingPropertiesForKeys: nil)) == beforeUndoStaging,
+          "Cancelled Undo must remove its incomplete private copy")
+try check(try Data(contentsOf: largeUndoBackup) == largeUndoBytes, "Cancelled Undo changed the recovery backup")
+let coldUndo = try JSONDecoder().decode(FileUndoRecord.self, from: JSONEncoder().encode(largeUndo))
+try coldUndo.undo(move: false)
+try check(coldUndo.completed && Data(contentsOf: largeUndoTarget) == largeUndoBytes,
+          "The persisted Undo must still restore the exact previous bytes")
+print("PASS: Undo cancels during the backup copy and restores exact bytes after reopening")
+
 let providerFailTarget = try write("provider-fail-target.txt", "original provider bytes")
 mustFail("independent recovery publication failure") {
     _ = try SafeFileOperations.copyReplacing(source: source, destination: providerFailTarget,
@@ -379,15 +718,44 @@ mustFail("bounded folder timeout") { _ = try BoundedFolderSize.bytes(at: folder,
 print("PASS: recursive native copy, symlinks and bounded folder metadata")
 
 let fullSizeReport = BoundedFolderSize.report(at: folder)
-try check(fullSizeReport.complete && fullSizeReport.bytes == scannedBytes, "interactive size excludes symlink targets")
+try check(fullSizeReport.complete && fullSizeReport.bytes == scannedBytes && fullSizeReport.files == 2 &&
+          fullSizeReport.subfolders == 1, "interactive folder totals exclude symlinks and the scan root")
+let countsLanguage = L10n.currentLanguage
+L10n.currentLanguage = "de"
+try check(fullSizeReport.summary.contains("Dateien: 2 · Unterordner: 1"), "German folder totals")
+L10n.currentLanguage = "en"
+try check(fullSizeReport.summary.contains("Files: 2 · Subfolders: 1"), "English folder totals")
+L10n.currentLanguage = countsLanguage
 let limitedSizeReport = BoundedFolderSize.report(at: folder, maximumEntries: 1)
 try check(!limitedSizeReport.complete && limitedSizeReport.limit == "folder_size_entry_limit" && limitedSizeReport.entries == 1, "partial entry-limit report")
 let timedSizeReport = BoundedFolderSize.report(at: folder, timeout: -1)
 try check(!timedSizeReport.complete && timedSizeReport.limit == "folder_size_time_limit" && timedSizeReport.entries == 0, "monotonic time limit before scanning")
+let emptySizeFolder = fixture.appendingPathComponent("size-empty")
+try fm.createDirectory(at: emptySizeFolder, withIntermediateDirectories: false)
+let emptySizeReport = BoundedFolderSize.report(at: emptySizeFolder)
+try check(emptySizeReport.complete && emptySizeReport.bytes == 0 && emptySizeReport.files == 0 &&
+          emptySizeReport.subfolders == 0, "an empty folder reports complete zero totals")
+var clockReads = 0
+let delayedEOF = BoundedFolderSize.report(at: emptySizeFolder, timeout: 10, uptime: {
+    clockReads += 1
+    return clockReads >= 5 ? 11 : 0
+})
+try check(!delayedEOF.complete && delayedEOF.limit == "folder_size_time_limit" && delayedEOF.entries == 0,
+          "directory enumeration returning EOF after the deadline must not report completion")
+let cancelledScan = Progress.discreteProgress(totalUnitCount: 1)
+clockReads = 0
+let cancelledReport = BoundedFolderSize.report(at: folder, cancellation: cancelledScan, uptime: {
+    clockReads += 1
+    if clockReads == 5 { cancelledScan.cancel() }
+    return 0
+})
+try check(!cancelledReport.complete && cancelledReport.limit == "history_error_cancelled" &&
+          cancelledReport.entries == 0 && cancelledReport.bytes == 0 && clockReads == 5,
+          "cancelled folder scans stop without counting the in-flight directory entry")
 let linkedRoot = fixture.appendingPathComponent("size-root-link")
 try fm.createSymbolicLink(atPath: linkedRoot.path, withDestinationPath: folder.path)
 try check(!BoundedFolderSize.report(at: linkedRoot).complete, "folder properties must not follow root symlink")
-try check(BoundedFolderSize.report(at: sizeFixture).bytes == 11, "interactive size excludes private recovery directories")
+try check(BoundedFolderSize.report(at: sizeFixture).bytes == 15, "interactive size excludes private recovery directories and retained move files")
 let unreadableSize = fixture.appendingPathComponent("size-read-errors")
 try fm.createDirectory(at: unreadableSize, withIntermediateDirectories: false)
 let deniedSize = unreadableSize.appendingPathComponent("denied")
@@ -397,9 +765,28 @@ try Data("kept".utf8).write(to: unreadableSize.appendingPathComponent("readable.
 try fm.setAttributes([.posixPermissions: 0], ofItemAtPath: deniedSize.path)
 let unreadableReport = BoundedFolderSize.report(at: unreadableSize)
 try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: deniedSize.path)
-try check(!unreadableReport.complete && unreadableReport.errors > 0 && unreadableReport.bytes == 4, "partial read failure retains known bytes")
+try check(!unreadableReport.complete && unreadableReport.errors > 0 && unreadableReport.bytes == 4 &&
+          unreadableReport.files == 1 && unreadableReport.subfolders == 1,
+          "partial read failure retains the known file and subfolder totals")
 try check(unreadableReport.summary.contains("4"), "partial report includes known size")
 print("PASS: interactive folder size reports partial bytes, read errors, entry/time limits and refuses root symlinks")
+
+#if os(macOS)
+let hiddenListingFolder = fixture.appendingPathComponent("hidden-browser-fixture", isDirectory: true)
+let hiddenListingAlias = fixture.appendingPathComponent("hidden-browser-alias", isDirectory: true)
+try fm.createDirectory(at: hiddenListingFolder, withIntermediateDirectories: false)
+try fm.createSymbolicLink(at: hiddenListingAlias, withDestinationURL: hiddenListingFolder)
+let browserNames: Set<String> = ["Visible.txt", ".hidden", "._Visible.txt", "._Independent.txt"]
+for name in browserNames {
+    try Data(name.utf8).write(to: hiddenListingFolder.appendingPathComponent(name), options: .withoutOverwriting)
+}
+for browserRoot in [hiddenListingFolder, hiddenListingAlias] {
+    let entries = try NativeDirectoryContents.localBrowserChildren(of: browserRoot)
+    precondition(Set((entries ?? []).map(\.lastPathComponent)) == browserNames)
+    precondition(entries?.allSatisfy { $0.deletingLastPathComponent().path == browserRoot.path } == true)
+}
+print("PASS: local browser lists ordinary dot-underscore files and preserves a directory alias")
+#endif
 
 for name in ["../escape", "/absolute", "a/../escape", "a/./b", "a//b", "C:/escape", "a\\b", "nul\0name", ""] {
     mustFail("unsafe ZIP name \(name)") {
@@ -457,6 +844,13 @@ try check(addedRange.keys == Set(displayedKeys), "Command Shift adds a range")
 let staleAnchor = DesktopInteractionPolicy.selection(clicked: "b", visible: displayedKeys, selected: ["a"], anchor: "removed", extend: true, toggle: false)
 try check(staleAnchor.keys == ["b"], "hidden or stale anchors cannot select unrelated entries")
 print("PASS: shared desktop plain/Command/Shift selection, sorted ranges and stale-anchor protection")
+try check(DesktopInteractionPolicy.adjacentRow(visible: [], selected: [], anchor: nil, forward: true) == nil, "empty list")
+try check(DesktopInteractionPolicy.adjacentRow(visible: displayedKeys, selected: ["hidden"], anchor: "hidden", forward: true) == 0, "filtered selection starts at first row")
+try check(DesktopInteractionPolicy.adjacentRow(visible: displayedKeys, selected: [], anchor: nil, forward: false) == 3, "backward starts at last row")
+try check(DesktopInteractionPolicy.adjacentRow(visible: displayedKeys, selected: ["a", "b"], anchor: "a", forward: true) == 2, "visible active anchor determines next row")
+try check(DesktopInteractionPolicy.adjacentRow(visible: displayedKeys, selected: ["a", "b"], anchor: nil, forward: false) == 0, "without anchor use the selection edge")
+try check(DesktopInteractionPolicy.adjacentRow(visible: displayedKeys, selected: ["d"], anchor: "d", forward: true) == 3, "forward stops at final row")
+print("PASS: desktop arrow selection follows visible order, filters, anchors and list boundaries")
 let cloudRecord = CloudOperationRecord(action: "Verschieben", source: "OneDrive online:/Quelle/Grüsse.txt", destination: "OneDrive online:/Ziel/Grüsse.txt")
 let cloudData = try JSONEncoder().encode(cloudRecord)
 try check(JSONDecoder().decode(CloudOperationRecord.self, from: cloudData) == cloudRecord,
@@ -484,6 +878,32 @@ let invalidDigest = CloudUndoPayload(endpoint: "drive-account-1", account: "acco
     current: invalidDigestObject, originalName: "Vorher.txt", originalParent: nil, originalParentPath: nil)
 mustFail("invalid cloud Undo content proof") { try invalidDigest.validate() }
 print("PASS: cloud Undo proof round-trip and unsafe name/path/digest refusal")
+let nativeRecoveryName = ".OpenCommander-Recovery-00000000-0000-0000-0000-000000000001.docx"
+var nativeGoogle = CloudUndoPayload.Object(id: "native-item", name: nativeRecoveryName, path: "/source/" + nativeRecoveryName,
+    parent: nil, parentPath: nil, content: [:])
+nativeGoogle.providerID = "provider-document"
+var nativeReceipt = CloudUndoPayload(endpoint: "native-google", account: "google-account", kind: "googleNativeRename",
+    current: nativeGoogle, originalName: "Google.docx")
+nativeReceipt.googleNativeDocumentRevision = Data("""
+{"id":"provider-document","title":".OpenCommander-Recovery-00000000-0000-0000-0000-000000000001","mimeType":"application/vnd.google-apps.document","etag":"\\"owned\\"","version":"2","parents":[{"id":"source-parent"}],"labels":{"trashed":false}}
+""".utf8)
+let plainSource = CloudUndoPayload.SourceRestore(endpoint: "native-google", account: "google-account", recovery: nativeGoogle,
+    name: "Google.docx", parent: nil, parentPath: "/source")
+var typedSource = plainSource
+typedSource.googleNativeUndo = try JSONEncoder().encode(nativeReceipt)
+var nativeMove = CloudUndoPayload(endpoint: "dropbox", account: "dropbox-account", kind: "crossMove", current: cloudObject,
+    sourceRestore: typedSource)
+let decodedNativeMove = try JSONDecoder().decode(CloudUndoPayload.self, from: JSONEncoder().encode(nativeMove))
+try decodedNativeMove.validate()
+try check(decodedNativeMove == nativeMove, "native move must carry separate source and export proofs after restart")
+nativeMove.sourceRestore = plainSource
+mustFail("ordinary cross-cloud move cannot omit the source content manifest") { try nativeMove.validate() }
+nativeReceipt = CloudUndoPayload(endpoint: "wrong-account", account: "google-account", kind: "googleNativeRename",
+    current: nativeGoogle, originalName: "Google.docx", googleNativeDocumentRevision: nativeReceipt.googleNativeDocumentRevision)
+typedSource.googleNativeUndo = try JSONEncoder().encode(nativeReceipt)
+nativeMove.sourceRestore = typedSource
+mustFail("mismatched native source receipt cannot authorize Undo") { try nativeMove.validate() }
+print("PASS: native cross-cloud Undo round-trip binds its source receipt separately from export bytes")
 let mixedHistory: [OperationType] = [.copy(files: [permissionsRecord]), .cloud(record: cloudRecord)]
 let decodedHistory = try JSONDecoder().decode([OperationType].self, from: JSONEncoder().encode(mixedHistory))
 try check(decodedHistory.count == 2, "local and online history coexist")
@@ -512,6 +932,9 @@ for (domain, code, key) in [(NSCocoaErrorDomain, 513, "history_error_permission"
 }
 for language in ["de", "en"] {
     L10n.currentLanguage = language
+    let unsupportedLock = NSError(domain: "OpenCommander.DurableFileCopy", code: 7)
+    try check(HistoryFailure.presentation(unsupportedLock) == L10n.get("transfer_metadata_unsupported"),
+              "Unsupported stage locking must be reported as a destination limitation")
     let corruptArchive = NSError(domain: NSCocoaErrorDomain, code: NSFileReadCorruptFileError,
         userInfo: [NSLocalizedDescriptionKey: "English failure /private/SYNTHETIC-SECRET/archive"])
     try check(CommanderArchiveFailure.presentation(corruptArchive) == L10n.get("archive_unreadable"), "Archive failures use app language and explain unsupported encryption")
@@ -551,6 +974,16 @@ for (seconds, expected) in durationVectors {
 try check(CommanderDuration.format(.greatestFiniteMagnitude, german: false).hasSuffix(" s"), "Huge finite duration must not overflow")
 print("PASS: exact Linux duration boundaries, German/English days, fractional/negative/nonfinite and huge finite values")
 
+do {
+    let language = L10n.currentLanguage
+    defer { L10n.currentLanguage = language }
+    L10n.currentLanguage = "de-CH"
+    try check(L10n.fileSize(0) == "0 Byte" && L10n.fileSize(100) == "100 Byte", "German file sizes use system language")
+    L10n.currentLanguage = "en"
+    try check(L10n.fileSize(0) == "0 bytes" && L10n.fileSize(100) == "100 bytes", "English file sizes use system language")
+    print("PASS: file-size labels follow the selected app language within the same process")
+}
+
 let cancelUndoFile = try write("cancel-undo.bin", String(repeating: "x", count: 200_000))
 let cancelUndoRecord = FileUndoRecord(source: source, destination: cancelUndoFile, replacedBackup: nil)
 var snapshotChecks = 0
@@ -578,6 +1011,18 @@ for spelling in [archivePathRoot, URL(fileURLWithPath: archivePathRoot.path + "/
     }
 }
 print("PASS: archive path confinement for existing directory roots, missing Unicode children and unsafe path refusal")
+let emptyZIP = fixture.appendingPathComponent("empty.zip")
+let emptyZIPBytes = Data([0x50, 0x4b, 0x05, 0x06]) + Data(repeating: 0, count: 18)
+try emptyZIPBytes.write(to: emptyZIP, options: .withoutOverwriting)
+let emptyZIPOutput = fixture.appendingPathComponent("empty-zip-output")
+try check(CommanderNativeArchive.members(emptyZIP).isEmpty, "An empty ZIP is a valid empty listing")
+do {
+    try CommanderNativeArchive.extract(emptyZIP, to: emptyZIPOutput)
+    fatalError("Extraction created an output for an empty ZIP")
+} catch CommanderArchiveFailure.empty {}
+try check(!SafeFileOperations.exists(emptyZIPOutput), "Empty ZIP extraction left an output directory")
+try check(Data(contentsOf: emptyZIP) == emptyZIPBytes, "Empty ZIP extraction changed the archive")
+print("PASS empty ZIP remains browseable while extraction reports an empty archive and publishes nothing")
 let archiveSource = fixture.appendingPathComponent("archive-source")
 try fm.createDirectory(at: archiveSource.appendingPathComponent("Ordner"), withIntermediateDirectories: true)
 try Data("Grüsse aus dem Archiv".utf8).write(to: archiveSource.appendingPathComponent("Ordner/Grüsse.txt"))
@@ -666,21 +1111,22 @@ try check(try zstdStaging() == zstdStagingBefore, "Zstandard failure/cancel stag
 print("PASS: Zstandard bounded streaming, concatenated frames, truncation, output/window limits, cancellation and cleanup")
 #endif
 
+func tarHeader(_ path: String, type: UInt8 = 48, link: String = "", size: UInt64 = 0) -> Data {
+    var header = [UInt8](repeating: 0, count: 512)
+    func field(_ offset: Int, _ value: String) {
+        let bytes = Array(value.utf8); precondition(offset + bytes.count < 512)
+        header.replaceSubrange(offset..<(offset + bytes.count), with: bytes)
+    }
+    field(0, path); field(100, "0000644"); field(108, "0000000"); field(116, "0000000")
+    field(124, String(format: "%011llo", size)); field(136, "00000000000")
+    header.replaceSubrange(148..<156, with: [UInt8](repeating: 32, count: 8))
+    header[156] = type; field(157, link); field(257, "ustar"); field(263, "00")
+    field(148, String(format: "%06o", header.reduce(0) { $0 + Int($1) }) + "\0 ")
+    return Data(header)
+}
 func unsafeTar(_ name: String, entries: [(String, UInt8, String)]) throws -> URL {
     var tar = Data()
-    for (path, type, link) in entries {
-        var header = [UInt8](repeating: 0, count: 512)
-        func field(_ offset: Int, _ value: String) {
-            let bytes = Array(value.utf8); precondition(offset + bytes.count < 512)
-            header.replaceSubrange(offset..<(offset + bytes.count), with: bytes)
-        }
-        field(0, path); field(100, "0000644"); field(108, "0000000"); field(116, "0000000")
-        field(124, "00000000000"); field(136, "00000000000")
-        header.replaceSubrange(148..<156, with: [UInt8](repeating: 32, count: 8))
-        header[156] = type; field(157, link); field(257, "ustar"); field(263, "00")
-        field(148, String(format: "%06o", header.reduce(0) { $0 + Int($1) }) + "\0 ")
-        tar.append(contentsOf: header)
-    }
+    for (path, type, link) in entries { tar.append(tarHeader(path, type: type, link: link)) }
     tar.append(Data(repeating: 0, count: 1024))
     let url = fixture.appendingPathComponent(name + ".tar"); try tar.write(to: url); return url
 }
@@ -690,6 +1136,8 @@ for (name, entries) in [
     ("symlink", [("link", UInt8(50), "../outside")]),
     ("hardlink", [("link", UInt8(49), "outside")]),
     ("fifo", [("pipe", UInt8(54), "")]),
+    ("character-device", [("device", UInt8(51), "")]),
+    ("block-device", [("device", UInt8(52), "")]),
     ("duplicate", [("same.txt", UInt8(48), ""), ("same.txt", UInt8(48), "")]),
     ("case-collision", [("Same.txt", UInt8(48), ""), ("same.txt", UInt8(48), "")])
 ] {
@@ -700,6 +1148,29 @@ for (name, entries) in [
     try check(!SafeFileOperations.exists(output), "Unsafe archive is rejected before output creation")
 }
 print("PASS: native archive traversal, absolute paths, links, special files and duplicate/case-collision refusal")
+let previewLimit = SafeArchiveLimits.maximumPreviewBytes
+let oversizedPreview = fixture.appendingPathComponent("oversized-preview.tar")
+let previewOutput = fixture.appendingPathComponent("archive-preview-output")
+// A declaration-only fixture proves the size error wins before attempting to
+// consume the missing member payload, with no temporary output to clean up.
+try tarHeader("large.txt", size: previewLimit + 1).write(to: oversizedPreview)
+do {
+    try CommanderNativeArchive.extract(oversizedPreview, prefixes: ["large.txt"], to: previewOutput, maximumBytes: previewLimit)
+    fatalError("Oversized preview accepted")
+} catch {
+    try check((error as? CocoaError)?.code == .fileReadTooLarge, "Oversized preview must refuse at the header")
+}
+try check(!SafeFileOperations.exists(previewOutput), "Oversized preview created output")
+let overArchiveBudget = fixture.appendingPathComponent("over-archive-budget.tar")
+try tarHeader("large.txt", size: SafeArchiveLimits.maximumBytes + 1).write(to: overArchiveBudget)
+do {
+    try CommanderNativeArchive.extract(overArchiveBudget, to: previewOutput)
+    fatalError("Oversized archive accepted")
+} catch {
+    try check((error as NSError).domain == "OpenCommander.ZIP", "Archive byte-limit refusal must come from archive safety")
+}
+try check(!SafeFileOperations.exists(previewOutput), "Oversized archive created output")
+print("PASS: native TAR declared 128 MiB + 1 preview and 4 GiB + 1 archive refused before reading payload or creating output")
 let protectedZIP = fixture.appendingPathComponent("Protected.zip")
 let protectedZIPBytes = Data(base64Encoded: "UEsDBAoACQAAAGBHWV3JozvvRgAAADoAAAAKABwAU2VjcmV0LnR4dFVUCQADw7bdasO23Wp1eAsAAQT1AQAABAAAAADEiX+SqhbmYihCCim0CiNdRijEbb5bIgv+Q6uvxuP+3SNz08AocHvyWlvqhURgm2wcG3H18pvCWonP+T1l0lyiEAqf8w6TUEsHCMmjO+9GAAAAOgAAAFBLAQIeAwoACQAAAGBHWV3JozvvRgAAADoAAAAKABgAAAAAAAEAAACkgQAAAABTZWNyZXQudHh0VVQFAAPDtt1qdXgLAAEE9QEAAAQAAAAAUEsFBgAAAAABAAEAUAAAAJoAAAAAAA==")!
 try protectedZIPBytes.write(to: protectedZIP)
@@ -709,6 +1180,33 @@ mustFail("encrypted ZIP extraction refused before creating output") { try Comman
 try check(!SafeFileOperations.exists(protectedOutput), "Encrypted ZIP publishes no partial directory")
 try check(try Data(contentsOf: protectedZIP) == protectedZIPBytes, "Encrypted ZIP unchanged")
 print("PASS: real ZipCrypto ZIP rejected in preflight/extraction without password prompts, output or source mutation")
+
+func officeExport(_ name: String, order: [String]) throws -> URL {
+    let destination = fixture.appendingPathComponent(name + ".docx")
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/tar")
+    process.arguments = ["--format=zip", "-cf", destination.path, "-C", archiveSource.path] + order
+    process.environment = ["PATH": "/usr/bin:/bin", "COPYFILE_DISABLE": "1"]
+    try process.run(); process.waitUntilExit()
+    try check(process.terminationStatus == 0, "Create owned document ZIP fixture")
+    return destination
+}
+let exportedFile = archiveSource.appendingPathComponent("Other.txt")
+let firstExport = try officeExport("first-export", order: ["Other.txt", "Ordner/Grüsse.txt"])
+try fm.setAttributes([.modificationDate: Date(timeIntervalSince1970: 1_700_000_000)], ofItemAtPath: exportedFile.path)
+let secondExport = try officeExport("second-export", order: ["Ordner/Grüsse.txt", "Other.txt"])
+let baselineExport = try CommanderNativeArchive.zipContentProof(firstExport, maximumBytes: 1024, checkCancellation: {})
+let equivalentExport = try CommanderNativeArchive.zipContentProof(secondExport, maximumBytes: 1024, checkCancellation: {})
+try check(try Data(contentsOf: firstExport) != Data(contentsOf: secondExport) &&
+          baselineExport.count == 2 && baselineExport == equivalentExport, "ZIP proof compares complete entries across packaging changes")
+try Data("changed bytes".utf8).write(to: exportedFile)
+let editedExport = try officeExport("edited-export", order: ["Ordner/Grüsse.txt", "Other.txt"])
+let editedProof = try CommanderNativeArchive.zipContentProof(editedExport, maximumBytes: 1024, checkCancellation: {})
+try check(baselineExport != editedProof, "Content changes must remain visible")
+for (archive, limit) in [(firstExport, UInt64(1)), (fixture.appendingPathComponent("native.tar"), 1024), (protectedZIP, 1024)] {
+    mustFail("document ZIP refusal") { _ = try CommanderNativeArchive.zipContentProof(archive, maximumBytes: limit, checkCancellation: {}) }
+}
+print("PASS: document ZIP compares every entry across repackaging and refuses changed, oversized, non-ZIP and encrypted inputs")
 
 // RAR5 stored fixture from libarchive v3.7.2, also used by the Linux parity tests.
 // https://raw.githubusercontent.com/libarchive/libarchive/v3.7.2/libarchive/test/test_read_format_rar5_stored.rar.uu
@@ -788,6 +1286,33 @@ try token.copy(limitedSource, retried)
 try check(contents(retried) == "new complete contents", "Retry succeeds after cancellation")
 print("PASS: mobile provider diagnostics, low-storage/cancel rollback, untouched source and successful retry")
 
+// Finder file promises publish a new name only after a complete staged copy.
+let promiseSource = fixture.appendingPathComponent("PromiseSource", isDirectory: true)
+let promiseTarget = fixture.appendingPathComponent("PromiseTarget", isDirectory: true)
+try FileManager.default.createDirectory(at: promiseSource, withIntermediateDirectories: false)
+let promisedMember = promiseSource.appendingPathComponent("Grüße.txt")
+try Data("complete export".utf8).write(to: promisedMember)
+let beforePromise = Set(try FileManager.default.contentsOfDirectory(atPath: fixture.path))
+mustFail("interrupted folder promise") {
+    _ = try SafeFileOperations.copyReplacing(source: promiseSource, destination: promiseTarget, replace: false, copy: { _, partial in
+        try FileManager.default.createDirectory(at: partial, withIntermediateDirectories: false)
+        try Data("partial".utf8).write(to: partial.appendingPathComponent("Grüße.txt"))
+        throw POSIXError(.ENOSPC)
+    })
+}
+try check(Set(try FileManager.default.contentsOfDirectory(atPath: fixture.path)) == beforePromise,
+          "An incomplete promise exposed its public name or left staging")
+_ = try SafeFileOperations.copyReplacing(source: promiseSource, destination: promiseTarget, replace: false)
+let exportedMember = promiseTarget.appendingPathComponent("Grüße.txt")
+try check(contents(exportedMember) == "complete export", "Retried promise must preserve the full member")
+try Data("unrelated target".utf8).write(to: exportedMember)
+mustFail("existing Finder target") {
+    _ = try SafeFileOperations.copyReplacing(source: promiseSource, destination: promiseTarget, replace: false)
+}
+try check(contents(exportedMember) == "unrelated target" && contents(promisedMember) == "complete export",
+          "A destination collision must preserve both the exported target and its source")
+print("PASS: Finder promise publishes only complete folders and preserves an occupied destination")
+
 // Exercise the real Darwin copyfile callback after data has reached staging.
 // A bounded, non-sparse source prevents an instant sparse-file copy from racing the observer.
 let streamingSource = fixture.appendingPathComponent("streaming-source")
@@ -834,3 +1359,21 @@ try streamingReader.seek(toOffset: 256 * 1024 * 1024 + 12)
 try check(streamingReader.read(upToCount: 1) == Data([0x7f]), "Cancelled source suffix unchanged")
 try streamingReader.close()
 print("PASS: real in-flight copy cancellation after staging writes, original destination/source preserved, staging removed")
+
+let utc = TimeZone(secondsFromGMT: 0)!
+let providerStamp = "2026-11-04T17:49:54Z"
+let germanProviderDate = CommanderFileProperties.onlineModifiedDescription(providerStamp, language: "de", timeZone: utc)
+let expectedProviderFormatter = DateFormatter()
+expectedProviderFormatter.locale = Locale(identifier: "de"); expectedProviderFormatter.timeZone = utc
+expectedProviderFormatter.dateStyle = .medium; expectedProviderFormatter.timeStyle = .medium
+let expectedProviderInstant = Date(timeIntervalSince1970: 1793814594)
+try check(germanProviderDate == expectedProviderFormatter.string(from: expectedProviderInstant), "online properties use local properties language and time styles")
+try check(CommanderFileProperties.onlineModifiedDescription("2026-11-04T18:49:54+01:00", language: "de", timeZone: utc) == germanProviderDate, "provider offset describes same instant")
+try check(CommanderFileProperties.onlineModifiedDescription("2026-11-04T17:49:54.000Z", language: "de", timeZone: utc) == germanProviderDate, "fractional provider timestamps")
+try check(CommanderFileProperties.onlineModifiedDescription(providerStamp, language: "en", timeZone: utc) != germanProviderDate, "language changes rerender provider timestamp")
+try check(CommanderFileProperties.onlineModifiedDescription("not a date", language: "de", timeZone: utc) == L10n.get("properties_unknown"), "invalid provider date is unknown rather than fabricated/raw data")
+try check(CommanderFileProperties.onlineModifiedDescription(nil) == L10n.get("properties_unknown"), "missing provider date is unknown")
+print("PASS online properties timestamps: selected language, time zone/offset, fractional seconds, missing and invalid input")
+let partialByteReport = BoundedFolderSize.Report(bytes: 21, entries: 3, errors: 1)
+try check(partialByteReport.summary.contains("21 B") && !partialByteReport.summary.contains("21 bytes"), "partial folder summary uses same byte units as local properties")
+print("PASS partial folder-size report uses consistent byte units independent of system language")

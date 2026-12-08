@@ -1,11 +1,204 @@
 import Foundation
 import Darwin
+import Security
 
 func check(_ value: Bool, _ message: String) {
     if !value { fatalError(message) }
 }
+
+private final class FixturePasswordKeychain: OneDriveTokenStore {
+    var values: [String: String] = [:]
+    var unavailable = false
+    func read(clientID: String) throws -> String? {
+        if unavailable { throw POSIXError(.EACCES) }
+        return values[clientID]
+    }
+    func write(_ token: String?, clientID: String) throws {
+        if unavailable { throw POSIXError(.EACCES) }
+        values[clientID] = token
+    }
+}
+
+/// Only used by the opt-in macOS runner. Each Security query explicitly
+/// targets a disposable file keychain, never the user's default keychain.
+private final class LockedPasswordFixture: OneDriveTokenStore {
+    let keychain: SecKeychain
+    private let service = "OpenCommander.LockedFixture." + UUID().uuidString
+    private(set) var lastReadStatus: OSStatus = errSecSuccess
+    private(set) var lastWriteStatus: OSStatus = errSecSuccess
+
+    init(keychain: SecKeychain) { self.keychain = keychain }
+
+    private func attributes(_ clientID: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: service,
+         kSecAttrAccount as String: clientID]
+    }
+
+    func read(clientID: String) throws -> String? {
+        var query = attributes(clientID)
+        query[kSecMatchSearchList as String] = [keychain]
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var value: CFTypeRef?
+        lastReadStatus = SecItemCopyMatching(query as CFDictionary, &value)
+        if lastReadStatus == errSecItemNotFound { return nil }
+        guard lastReadStatus == errSecSuccess, let data = value as? Data,
+              let password = String(data: data, encoding: .utf8) else { throw POSIXError(.EACCES) }
+        return password
+    }
+
+    func write(_ token: String?, clientID: String) throws {
+        var query = attributes(clientID)
+        if let token {
+            query[kSecUseKeychain as String] = keychain
+            query[kSecValueData as String] = Data(token.utf8)
+            lastWriteStatus = SecItemAdd(query as CFDictionary, nil)
+        } else {
+            query[kSecMatchSearchList as String] = [keychain]
+            lastWriteStatus = SecItemDelete(query as CFDictionary)
+            if lastWriteStatus == errSecItemNotFound { return }
+        }
+        guard lastWriteStatus == errSecSuccess else { throw POSIXError(.EACCES) }
+    }
+
+    @MainActor static func run() async throws {
+        func require(_ value: Bool, _ message: String) throws {
+            guard value else { throw NSError(domain: "OpenCommander.LockedFixture", code: 1,
+                                             userInfo: [NSLocalizedDescriptionKey: message]) }
+        }
+        let directory = URL(fileURLWithPath: "/private/tmp/OpenCommander-LockedKeychain-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let path = directory.appendingPathComponent("fixture.keychain").path
+        let protection = Data(UUID().uuidString.utf8)
+        var temporary: SecKeychain?
+        let created = protection.withUnsafeBytes {
+            SecKeychainCreate(path, UInt32($0.count), $0.baseAddress, false, nil, &temporary)
+        }
+        guard created == errSecSuccess, let temporary else { throw POSIXError(.EIO) }
+        defer { _ = SecKeychainDelete(temporary) }
+        var interaction: DarwinBoolean = false
+        try require(SecKeychainGetUserInteractionAllowed(&interaction) == errSecSuccess, "could not read process interaction mode")
+        try require(SecKeychainSetUserInteractionAllowed(false) == errSecSuccess, "could not disable prompts in fixture process")
+        defer { _ = SecKeychainSetUserInteractionAllowed(interaction.boolValue) }
+
+        let fixture = LockedPasswordFixture(keychain: temporary)
+        let store = RemotePasswordStore(keychain: fixture)
+        let secret = UUID().uuidString
+        var profile = RemoteConnection(name: "Locked fixture", scheme: "ftps", host: "127.0.0.1",
+                                       port: 21, user: "fixture", root: "/", keyPath: "")
+        try store.update(&profile, previous: nil, password: secret, remember: true)
+        try require(try store.password(for: profile) == secret, "unlocked fixture baseline")
+        try require(SecKeychainLock(temporary) == errSecSuccess, "only disposable keychain must lock")
+        var status: SecKeychainStatus = 0
+        try require(SecKeychainGetStatus(temporary, &status) == errSecSuccess && (status & UInt32(kSecUnlockStateStatus)) == 0, "fixture was not locked")
+        var requests = 0
+        let savedProfile = profile
+        let client = RemoteFileClient(savedProfile, transport: { _, _, password, _, _, _, _, completion in
+            requests += 1
+            if password == "explicit own session retry" {
+                completion(Data("[]".utf8), nil)
+            } else {
+                completion(nil, RemoteConnection.failure("remote_invalid"))
+            }
+        }, password: { try store.password(for: savedProfile) })
+        do {
+            _ = try await client.children()
+            try require(false, "locked Keychain unexpectedly returned saved password")
+        } catch {
+            try require((error as NSError).localizedDescription == "remote_keychain_failed", "locked Keychain lost stable error")
+        }
+        let deniedStatuses = [errSecInteractionNotAllowed, errSecAuthFailed, errSecUserCanceled, errSecNotAvailable]
+        try require(requests == 0 && deniedStatuses.contains(fixture.lastReadStatus),
+                    "locked Keychain made \(requests) transport calls and returned read status \(fixture.lastReadStatus)")
+        var other = RemoteConnection(name: "Locked save", scheme: "ftps", host: "127.0.0.1",
+                                     port: 21, user: "fixture", root: "/", keyPath: "", rememberPassword: false)
+        do {
+            try store.update(&other, previous: nil, password: secret, remember: true)
+            try require(false, "locked Keychain unexpectedly saved password")
+        } catch {
+            try require((error as NSError).localizedDescription == "remote_keychain_failed", "locked save lost stable error")
+        }
+        let fallback = try store.password(for: other)
+        try require(other.rememberPassword == false && fallback == nil &&
+                    deniedStatuses.contains(fixture.lastWriteStatus),
+                    "locked save fell back or returned an unexpected OS status \(fixture.lastWriteStatus)")
+        let readDenied = fixture.lastReadStatus, writeDenied = fixture.lastWriteStatus
+        try store.setSessionPassword("explicit own session retry", for: savedProfile)
+        _ = try await client.children()
+        try require(requests == 1, "explicit password could not be used during lock")
+        let unlocked = protection.withUnsafeBytes { SecKeychainUnlock(temporary, UInt32($0.count), $0.baseAddress, true) }
+        try require(unlocked == errSecSuccess, "fixture unlock failed")
+        try require(try RemotePasswordStore(keychain: fixture).password(for: savedProfile) == secret, "locked failure or session override changed saved credential")
+        print("PASS actual locked disposable macOS Keychain: read \(readDenied), write \(writeDenied), no transport or implicit session fallback, explicit retry, original restored after unlock")
+    }
+}
+
 @main struct RemoteTests {
     @MainActor static func main() async throws {
+        let shortcut = RemoteConnection.desktopShareURL("  files.example.invalid/Public/Übung 01  ")
+        check(shortcut?.scheme == "smb" && shortcut?.host == "files.example.invalid" &&
+              shortcut?.path == "/Public/Übung 01", "SMB shortcut lost its share or Unicode start folder")
+        let ipv6 = RemoteConnection.desktopShareURL("smb://[::1]:445/Public/Foo%20Bar")
+        check(ipv6?.host == "::1" && ipv6?.port == 445 && ipv6?.path == "/Public/Foo Bar",
+              "SMB IPv6 address, port or escaped folder changed")
+        let unicodeShare = shortcut.flatMap(RemoteConnection.desktopSMBMount)
+        check(unicodeShare?.root.path == "/Public" && unicodeShare?.directory == ["Übung 01"],
+              "SMB share root and Unicode start directory were not kept separate")
+        let escapedShare = RemoteConnection.desktopShareURL("smb://user@[::1]:1445/Public%20Share/Foo%252FBar/Nested")
+            .flatMap(RemoteConnection.desktopSMBMount)
+        check(escapedShare?.root.host == "::1" && escapedShare?.root.port == 1445 &&
+              escapedShare?.root.user == "user" && escapedShare?.root.path == "/Public Share" &&
+              escapedShare?.directory == ["Foo%2FBar", "Nested"],
+              "SMB mount URL or single-decoding start path changed")
+        for (address, server) in [("192.168.0.22", "smb://192.168.0.22"), ("  nas.local  ", "smb://nas.local"),
+                                  ("smb://nas.local/", "smb://nas.local"), ("[::1]:1445", "smb://[::1]:1445")] {
+            let browse = RemoteConnection.desktopShareURL(address).flatMap(RemoteConnection.desktopSMBMount)
+            check(browse?.root.absoluteString == server && browse?.directory.isEmpty == true,
+                  "Server-only SMB address did not reach NetFS without a share")
+        }
+        for tail in ["//", "/Public/.", "/Public/%2e%2e", "/Public/Foo%2fBar", "/Public/Foo%5cBar", "/Public/%00"] {
+            check(RemoteConnection.desktopShareURL("smb://host" + tail).flatMap(RemoteConnection.desktopSMBMount) == nil,
+                  "Unsafe SMB path was treated as a mountable share")
+        }
+        check(RemoteConnection.savedSMBLocationURL("  NAS.local/  ")?.absoluteString == "smb://nas.local" &&
+              RemoteConnection.savedSMBLocationURL("[::1]:1445")?.absoluteString == "smb://[::1]:1445" &&
+              RemoteConnection.savedSMBLocationURL("192.168.0.22/Public/Übung")?.path == "/Public/Übung",
+              "Saved SMB place lost host normalization, IPv6 or Unicode subfolder")
+        let savedShare = RemoteConnection.savedSMBLocationURL("smb://nas.local/Public/Übung 01")
+        check(savedShare == RemoteConnection.savedSMBLocationURL("smb://NAS.local/Public//%C3%9Cbung%2001/"),
+              "Equivalent saved SMB locations did not get the same address")
+        check(RemoteConnection.savedSMBLocationURL("smb://nas.local/Public/Foo%252FBar/")?.absoluteString ==
+              "smb://nas.local/Public/Foo%252FBar",
+              "Saved SMB folder with a literal percent-escape was decoded more than once")
+        for address in ["smb://user@nas.local", "smb://user:secret@nas.local", "smb://nas.local/Public?x=y",
+                        "smb://nas.local/Public#part", "smb://nas.local/Public/%2e%2e", "nfs://nas.local/Public"] {
+            check(RemoteConnection.savedSMBLocationURL(address) == nil, "Unsafe or non-SMB saved network place accepted")
+        }
+        print("PASS saved SMB locations validate address and preserve the folder without saving authentication data")
+        check(RemoteConnection.desktopShareURL("afp://user@files.example.invalid/Public")?.user == "user" &&
+              RemoteConnection.desktopShareURL("nfs://files.example.invalid/export")?.path == "/export",
+              "Native AFP and NFS handoff routes changed")
+        for invalid in ["", "smb://", "smb:///Public", "smb://%20/Public", "smb://host:99999/Public",
+                        "smb://host:0/Public", "file:///tmp", "https://example.invalid/"] {
+            check(RemoteConnection.desktopShareURL(invalid) == nil, "Malformed native share accepted")
+        }
+        print("PASS host-only SMB browsing, direct Unicode share and folder routing, IPv6, and native AFP/NFS handoff")
+        let timeout = RemoteConnection.desktopSMBFailureMessageKey(ETIMEDOUT)
+        let authentication = RemoteConnection.desktopSMBFailureMessageKey(EAUTH)
+        check(timeout == "server_connection_timeout" &&
+              authentication == "smb_auth_failed" &&
+              RemoteConnection.desktopSMBFailureMessageKey(EACCES) == "history_error_permission" &&
+              RemoteConnection.desktopSMBFailureMessageKey(ENOENT) == "server_connection_failed",
+              "SMB timeout must be distinct from access and other mount errors")
+        L10n.currentLanguage = "de"
+        check(L10n.get(timeout).contains("Zeitlimit"), "SMB timeout missing its German translation")
+        check(L10n.get(authentication).contains("Benutzernamen und Passwort"), "SMB authentication missing its German guidance")
+        L10n.currentLanguage = "en"
+        check(L10n.get(timeout).contains("ran out of time"), "SMB timeout missing its English translation")
+        check(L10n.get(authentication).contains("username and password"), "SMB authentication missing its English guidance")
+        print("PASS macOS SMB timeout, authentication and file access failures stay distinct with localized guidance")
         var profile = RemoteConnection(name: "QA", scheme: "ftp", host: "127.0.0.1", port: 21, user: "fixture", root: "/", keyPath: "")
         try profile.validate()
         check(profile.contains("/folder/file"), "absolute remote path")
@@ -21,17 +214,12 @@ func check(_ value: Bool, _ message: String) {
         print("PASS profiles, traversal/option rejection, MLSD and SFTP parsing")
         check(try CommanderOnlineTools.matches("Grüße.TXT", query: "grÜße.*", caseSensitive: false), "online Unicode/glob search")
         check(try !CommanderOnlineTools.matches("Grüße.TXT", query: "grüße.*", caseSensitive: true), "online match-case option")
+        fflush(stdout)
+        func expects(_ key: String, _ action: () throws -> Void) {
+            do { try action(); fatalError("expected refusal: \(key)") }
+            catch { check((error as NSError).domain == "OpenCommander.Remote" && (error as NSError).localizedDescription == key, "wrong specific refusal for \(key)") }
+        }
         do {
-            func expectsUnsupported(_ action: () throws -> Void) {
-                do {
-                    try action()
-                    fatalError("Unsupported transfer source was accepted")
-                } catch {
-                    let value = error as NSError
-                    check(value.domain == "OpenCommander.Remote" && value.localizedDescription == "remote_unsupported_item",
-                          "Wrong reason for refusing an unsupported transfer source")
-                }
-            }
             let files = FileManager.default
             let fixture = files.temporaryDirectory.appendingPathComponent("OpenCommander-RemoteSource-" + UUID().uuidString)
             try files.createDirectory(at: fixture, withIntermediateDirectories: false)
@@ -43,15 +231,129 @@ func check(_ value: Bool, _ message: String) {
             check(valid["regular.txt"]?.hasPrefix("sha256:") == true, "regular transfer sources must remain supported")
             let link = fixture.appendingPathComponent("link")
             try files.createSymbolicLink(at: link, withDestinationURL: control)
-            expectsUnsupported { _ = try RemoteContent.snapshot(fixture) }
+            expects("remote_unsupported_item") { _ = try RemoteContent.snapshot(fixture) }
             try files.removeItem(at: link)
             let fifo = fixture.appendingPathComponent("special")
             check(mkfifo(fifo.path, 0o600) == 0, "named pipe fixture creation failed")
-            expectsUnsupported { _ = try RemoteContent.snapshot(fixture) }
+            expects("remote_unsupported_item") { _ = try RemoteContent.snapshot(fixture) }
             check(try Data(contentsOf: control) == bytes, "source refusal modified the regular file")
             print("PASS symbolic links and special files are refused with a source-specific transfer error")
         }
+        let keychain = FixturePasswordKeychain()
+        let store = RemotePasswordStore(keychain: keychain)
+        let secret = "own-synthetic-password"
+        var credentials = RemoteConnection(name: "Session", scheme: "ftps", host: "127.0.0.1", port: 21, user: "fixture", root: "/", keyPath: "")
+        try store.update(&credentials, previous: nil, password: secret, remember: false)
+        check(try store.password(for: credentials) == secret && keychain.values.isEmpty, "session password escaped process memory")
+        let restarted = RemotePasswordStore(keychain: keychain)
+        check(try restarted.password(for: credentials) == nil, "session password survived new process store")
+        let sessionProfile = credentials
+        let sessionIdentity = try await RemoteFileClient(sessionProfile).accountIdentity()
+        try store.update(&credentials, previous: sessionProfile, password: nil, remember: true)
+        check(try restarted.password(for: credentials) == secret, "explicit Keychain selection did not persist")
+        let savedIdentity = try await RemoteFileClient(credentials).accountIdentity()
+        check(savedIdentity == sessionIdentity, "storage preference changed remote account identity")
+        let profileJSON = try JSONEncoder().encode(credentials)
+        check(!String(decoding: profileJSON, as: UTF8.self).contains(secret), "profile serialized password")
+        var renamed = credentials; renamed.name = "Renamed"
+        try store.update(&renamed, previous: credentials, password: nil, remember: nil)
+        check(try restarted.password(for: renamed) == secret, "renaming lost password")
+        var otherUser = credentials; otherUser.user = "other"
+        check(try restarted.password(for: otherUser) == nil, "saved password sent to another user")
+        var otherPort = credentials; otherPort.port += 1
+        check(try restarted.password(for: otherPort) == nil, "saved password sent to another port")
+        keychain.unavailable = true
+        expects("remote_keychain_failed") { _ = try restarted.password(for: credentials) }
+        check(try restarted.password(for: sessionProfile) == nil, "session-only profile consulted unavailable Keychain")
+        try restarted.setSessionPassword("explicit retry", for: credentials)
+        check(try restarted.password(for: credentials) == "explicit retry", "explicit session retry did not work with unavailable Keychain")
+        var another = sessionProfile; another.id = UUID().uuidString
+        expects("remote_keychain_failed") { try restarted.update(&another, previous: nil, password: secret, remember: true) }
+        check(try restarted.password(for: another) == nil, "failed Keychain save fell back to a session secret")
+        keychain.unavailable = false
+        try store.update(&otherUser, previous: credentials, password: nil, remember: nil)
+        check(try restarted.password(for: otherUser) == nil && keychain.values.isEmpty, "endpoint edit retained old stored password")
+        var legacy = sessionProfile; legacy.rememberPassword = nil
+        keychain.values["remote:" + legacy.id] = secret
+        check(try store.password(for: legacy) == secret, "existing profile lost stored password")
+        var migrated = legacy
+        try store.update(&migrated, previous: legacy, password: nil, remember: true)
+        check(try store.password(for: migrated) == secret && keychain.values["remote:" + legacy.id] == nil, "legacy credential did not migrate to a bound record")
+        var downgraded = migrated
+        try store.update(&downgraded, previous: migrated, password: nil, remember: false)
+        let afterDowngradeRestart = RemotePasswordStore(keychain: keychain)
+        check(try store.password(for: downgraded) == secret && keychain.values.isEmpty && afterDowngradeRestart.password(for: downgraded) == nil, "session conversion kept persistent storage")
+        print("PASS session-only and optional Keychain storage, account binding, legacy compatibility, fail-closed Keychain errors")
         fflush(stdout)
+        if ProcessInfo.processInfo.environment["OPENCOMMANDER_TEST_LOCKED_KEYCHAIN"] == "1" {
+            try await LockedPasswordFixture.run()
+        }
+        var valid = RemoteConnection(name: "own-validation", scheme: "sftp", host: "127.0.0.1", port: 22, user: "fixture", root: "/", keyPath: "")
+        for port in [-1, 0, 65536] {
+            var bad = valid; bad.port = port
+            expects("remote_invalid_port") { try bad.validate() }
+        }
+        for host in ["sftp://127.0.0.1", "host/path", "-oProxyCommand=bad", ""] {
+            var bad = valid; bad.host = host
+            expects("remote_invalid_host") { try bad.validate() }
+        }
+        let keyRoot = URL(fileURLWithPath: "/private/tmp/OpenCommander-KeyValidation-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: keyRoot, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: keyRoot) }
+        let keyFile = keyRoot.appendingPathComponent("own-key")
+        func putKey(_ text: String) throws {
+            try Data(text.utf8).write(to: keyFile)
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: keyFile.path)
+            valid.keyPath = keyFile.path
+        }
+        valid.keyPath = keyFile.path
+        expects("remote_key_unreadable") { try valid.validatePrivateKey() }
+        valid.keyPath = keyRoot.path
+        expects("remote_key_unreadable") { try valid.validatePrivateKey() }
+        let fifo = keyRoot.appendingPathComponent("own-fifo")
+        check(mkfifo(fifo.path, 0o600) == 0, "own FIFO fixture")
+        valid.keyPath = fifo.path
+        expects("remote_key_unreadable") { try valid.validatePrivateKey() }
+        for text in ["PuTTY-User-Key-File-2: ssh-rsa\n", "PuTTY-User-Key-File-3: ssh-ed25519\n", "ssh-rsa AAAA own-public-key\n", "not a private key\n", ""] {
+            try putKey(text); expects("remote_key_format") { try valid.validatePrivateKey() }
+        }
+        for format in ["OPENSSH", "RSA", "DSA", "EC", "ENCRYPTED", ""] {
+            let prefix = format.isEmpty ? "" : format + " "
+            try putKey("-----BEGIN \(prefix)PRIVATE KEY-----\nonly-own-header-fixture\n")
+            let before = try Data(contentsOf: keyFile)
+            try valid.validatePrivateKey()
+            check(try Data(contentsOf: keyFile) == before, "preflight rewrote private key")
+        }
+        let alias = keyRoot.appendingPathComponent("own-key-alias")
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: keyFile)
+        valid.keyPath = alias.path; try valid.validatePrivateKey()
+        valid.keyPath = keyFile.path
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: keyFile.path)
+        expects("remote_key_permissions") { try valid.validatePrivateKey() }
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: keyFile.path)
+        try Data(repeating: 65, count: 1024 * 1024 + 1).write(to: keyFile)
+        expects("remote_key_format") { try valid.validatePrivateKey() }
+        valid.passwordAuthentication = true
+        valid.keyPath = keyRoot.appendingPathComponent("missing-ignored-key").path
+        try valid.validatePrivateKey() // Password mode must not inspect an unused key.
+        check(RemoteConnection.transportFailure(scheme: "ftp", status: 67).localizedDescription == "remote_auth_failed", "curl denied login")
+        for code: Int32 in [35, 58, 59, 60, 64, 77, 82, 83] {
+            check(RemoteConnection.transportFailure(scheme: "ftps", status: code).localizedDescription == "remote_tls_failed", "TLS error identity")
+        }
+        check(RemoteConnection.transportFailure(scheme: "ftp", status: 9).localizedDescription == "remote_ftp_failed", "path permission refusal is not a login failure")
+        let privateDiagnostic = "private-name@private-host: Permission denied (publickey,password). private-path-marker"
+        let denied = RemoteConnection.transportFailure(scheme: "sftp", status: 255, diagnostic: Data(privateDiagnostic.utf8))
+        check(denied.localizedDescription == "remote_auth_failed", "SSH denied authentication")
+        let changedHost = Data("WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!\nHost key verification failed.".utf8)
+        check(RemoteConnection.transportFailure(scheme: "sftp", status: 255, diagnostic: changedHost).localizedDescription == "remote_host_key_changed", "SSH changed key must take precedence")
+        let unverifiedHost = Data("Host key verification failed.".utf8)
+        check(RemoteConnection.transportFailure(scheme: "sftp", status: 255, diagnostic: unverifiedHost).localizedDescription == "remote_host_key_unverified", "SSH unverified key hint")
+        check(!String(decoding: try JSONEncoder().encode(HistoryFailure(denied)), as: UTF8.self).contains("private-"), "raw SSH diagnostic leaked to History")
+        check(RemoteConnection.transportFailure(scheme: "sftp", status: 255, diagnostic: Data("Load key \"private-path\": invalid format".utf8)).localizedDescription == "remote_key_format", "SSH key format hint")
+        check(RemoteConnection.transportFailure(scheme: "sftp", status: 255, diagnostic: Data("WARNING: UNPROTECTED PRIVATE KEY FILE!".utf8)).localizedDescription == "remote_key_permissions", "SSH key permission hint")
+        var bounded = Data(repeating: 65, count: 8192); bounded.append(Data(privateDiagnostic.utf8))
+        check(RemoteConnection.transportFailure(scheme: "sftp", status: 255, diagnostic: bounded).localizedDescription == "remote_ssh_failed", "diagnostic parser reads only bounded private prefix")
+        print("PASS specific host/port/key/PPK/public-key/permission/FIFO refusals, key/agent compatibility, stable auth/TLS errors and private bounded diagnostics")
         guard CommandLine.arguments.count == 4 else { return }
         let python = CommandLine.arguments[1], directory = URL(fileURLWithPath: CommandLine.arguments[2])
         let fm = FileManager.default
@@ -97,7 +399,94 @@ func check(_ value: Bool, _ message: String) {
                 bridge.remoteOperation(id, connection: connection, password: password, operation: operation, path: path,
                     destination: destination, localURL: local, completion: completion)
             }, cancel: { bridge.cancelRemoteOperation($0) }, password: { "test-only-password" })
+            if mode != "sftp" {
+                var refused = connection; refused.id = UUID().uuidString
+                let wrongPassword = RemoteFileClient(refused, transport: { id, data, password, operation, path, destination, local, completion in
+                    bridge.remoteOperation(id, connection: data, password: password, operation: operation, path: path,
+                        destination: destination, localURL: local, completion: completion)
+                }, password: { "own-deliberately-wrong-password" })
+                do { _ = try await wrongPassword.children(); fatalError("wrong password connected") }
+                catch { check((error as NSError).localizedDescription == "remote_auth_failed", "real incorrect-password error for \(mode)") }
+                print("PASS real \(mode) incorrect-password refusal has specific stable identity")
+            }
+            if mode == "ftps" {
+                var refused = connection; refused.id = UUID().uuidString; refused.tlsCAPath = nil
+                let untrusted = RemoteFileClient(refused, transport: { id, data, password, operation, path, destination, local, completion in
+                    bridge.remoteOperation(id, connection: data, password: password, operation: operation, path: path,
+                        destination: destination, localURL: local, completion: completion)
+                }, password: { "test-only-password" })
+                do { _ = try await untrusted.children(); fatalError("untrusted TLS certificate connected") }
+                catch { check((error as NSError).localizedDescription == "remote_tls_failed", "real invalid TLS error") }
+                print("PASS real untrusted FTPS certificate refused with specific stable TLS identity")
+            }
             let listing = try await client.children()
+            if mode != "sftp-password" {
+                let name = "Drop-rename.txt"
+                let recovery = ".OpenCommander-Recovery-" + UUID().uuidString
+                let server = directory.appendingPathComponent("server")
+                let source = server.appendingPathComponent(name)
+                let backup = server.appendingPathComponent(recovery)
+                let data = Data("SFTP rename acknowledgement test\n".utf8)
+                try data.write(to: source, options: .withoutOverwriting)
+                try Data(("/" + name).utf8).write(to: directory.appendingPathComponent("Drop-rename.once"), options: .withoutOverwriting)
+                let item = try await client.children().first { $0.name == name }!
+                let snapshot = try await client.remoteSnapshot(item)
+                let retained: OneDriveItem
+                do {
+                    retained = try await client.retainUnchanged(item, snapshot: snapshot, recoveryName: recovery)
+                } catch {
+                    check(fm.fileExists(atPath: directory.appendingPathComponent("Drop-rename.committed").path)
+                          && !fm.fileExists(atPath: source.path) && (try? Data(contentsOf: backup)) == data,
+                          "fixture must confirm exact server rename before closing the \(mode) connection")
+                    check(false, "\(mode) recovery must reconcile a committed rename whose response was lost")
+                    throw error
+                }
+                check(retained.id == item.id && retained.name == recovery && client.moveBackupLocation != nil,
+                      "verified retained object keeps its logical identity and recovery location")
+                check(fm.fileExists(atPath: directory.appendingPathComponent("Drop-rename.committed").path),
+                      "\(mode) fixture committed rename and closed connection")
+                check(try !fm.fileExists(atPath: source.path) && Data(contentsOf: backup) == data,
+                      "acknowledgement loss never replays rename or alters bytes")
+                try await client.rename(retained, to: name)
+                check((try Data(contentsOf: source)) == data && !fm.fileExists(atPath: backup.path),
+                      "verified retained item can be restored")
+                try fm.removeItem(at: source)
+                print("PASS \(mode) server commits recovery rename, drops acknowledgement, and exact bytes can be restored")
+                for scenario in (mode == "sftp" ? ["reuse", "damage"] : []) {
+                    let name = "Drop-rename-\(scenario).txt"
+                    let recovery = ".OpenCommander-Recovery-" + UUID().uuidString
+                    let source = server.appendingPathComponent(name)
+                    let backup = server.appendingPathComponent(recovery)
+                    let committed = directory.appendingPathComponent("Drop-rename.committed")
+                    try fm.removeItem(at: committed)
+                    try data.write(to: source, options: .withoutOverwriting)
+                    try Data(("/" + name + "\n" + scenario).utf8).write(
+                        to: directory.appendingPathComponent("Drop-rename.once"), options: .withoutOverwriting)
+                    let item = try await client.children().first { $0.name == name }!
+                    let snapshot = try await client.remoteSnapshot(item)
+                    do {
+                        _ = try await client.retainUnchanged(item, snapshot: snapshot, recoveryName: recovery)
+                        fatalError("unproven SFTP recovery was accepted")
+                    } catch {
+                        check((error as NSError).localizedDescription == "remote_ssh_failed", "preserve the original transport failure")
+                    }
+                    check(try fm.fileExists(atPath: committed.path) && client.moveBackupLocation == nil
+                          && client.logicalPath(item.id) == "/" + name, "unproven recovery must not alter the logical reference")
+                    if scenario == "reuse" {
+                        check(try Data(contentsOf: source) == Data("Independent file at original name\n".utf8), "reused source is preserved")
+                        check(try Data(contentsOf: backup) == data, "retained file is not replayed or removed")
+                        try fm.removeItem(at: source)
+                    } else {
+                        var damaged = data
+                        damaged[0] = 88
+                        check(try !fm.fileExists(atPath: source.path) && Data(contentsOf: backup) == damaged,
+                              "unproven bytes are untouched")
+                    }
+                    try fm.removeItem(at: backup)
+                    print("PASS SFTP recovery acknowledgement loss refuses \(scenario) without mutating either name")
+                }
+                try fm.removeItem(at: directory.appendingPathComponent("Drop-rename.committed"))
+            }
             var progressEvents: [(String, Int64, Int64)] = []
             client.transferProgress = { progressEvents.append(($0, $1, $2)) }
             check(listing.contains { $0.name == "Grüsse mit Leerzeichen.txt" }, "live listing")
@@ -184,6 +573,10 @@ func check(_ value: Bool, _ message: String) {
             do { try await client.recycleUnchanged(moved, snapshot: snapshot); fatalError("changed source removed") } catch { }
             check(fm.fileExists(atPath: sourceOnServer.path), "changed source retained")
             try originalBytes.write(to: sourceOnServer)
+            // Writing the original bytes back can still change the server's
+            // revision. The next case starts from that freshly listed revision.
+            let restoredSource = try await client.metadata(moved.id)
+            check(try await client.remoteSnapshot(restoredSource) == snapshot, "restored source contents")
             var failVerification = true
             let interrupted = RemoteFileClient(connection, transport: { id, connection, password, operation, path, destination, local, completion in
                 if failVerification && operation == "download" && path.contains(".OpenCommander-Recovery-") {
@@ -192,7 +585,8 @@ func check(_ value: Bool, _ message: String) {
                 }
                 bridge.remoteOperation(id, connection: connection, password: password, operation: operation, path: path, destination: destination, localURL: local, completion: completion)
             }, password: { "test-only-password" })
-            do { try await interrupted.recycleUnchanged(moved, snapshot: snapshot); fatalError("failed verification reported success") } catch { }
+            do { try await interrupted.recycleUnchanged(restoredSource, snapshot: snapshot); fatalError("failed verification reported success") } catch { }
+            check(!failVerification, "test reached the post-rename verification fault")
             check(fm.fileExists(atPath: sourceOnServer.path), "failed archive verification restores source path")
             check(try Data(contentsOf: sourceOnServer) == originalBytes, "rollback preserves original content")
             let targetProfile = RemoteConnection(name: "Cross-server", scheme: "ftp", host: "127.0.0.1", port: settings["ftp"] as! Int,
@@ -200,13 +594,14 @@ func check(_ value: Bool, _ message: String) {
             let target = RemoteFileClient(targetProfile, transport: { id, connection, password, operation, path, destination, local, completion in
                 bridge.remoteOperation(id, connection: connection, password: password, operation: operation, path: path, destination: destination, localURL: local, completion: completion)
             }, password: { "test-only-password" })
-            let crossSource = try await client.downloadTree(moved)
+            let sourceAfterRollback = try await client.metadata(restoredSource.id)
+            let crossSource = try await client.downloadTree(sourceAfterRollback)
             defer { try? fm.removeItem(at: crossSource.deletingLastPathComponent()) }
             try await target.uploadTree(crossSource, parent: nil)
             let crossItem = try await target.children().first { $0.name == moved.name }!
             check(try await target.remoteSnapshot(crossItem) == snapshot, "cross-connection destination hash")
             print("Verified source snapshot \(mode)"); fflush(stdout)
-            try await client.recycleUnchanged(moved, snapshot: snapshot)
+            try await client.recycleUnchanged(sourceAfterRollback, snapshot: snapshot)
             print("Quarantined source \(mode)"); fflush(stdout)
             check(client.moveBackupLocation != nil, "recoverable source move")
             check(!(try await client.children()).contains { $0.name == moved.name }, "original path removed")
@@ -225,12 +620,16 @@ func check(_ value: Bool, _ message: String) {
                 do {
                     let encoded = try JSONEncoder().encode(bad)
                     let _: Data = try await withCheckedThrowingContinuation { continuation in
-                        bridge.remoteOperation(UUID().uuidString, connection: encoded, password: nil, operation: "list", path: "/", destination: nil, localURL: nil) { data, error in
+                        bridge.remoteOperation(UUID().uuidString, connection: encoded,
+                            password: mode == "sftp-password" ? "test-only-password" : nil,
+                            operation: "list", path: "/", destination: nil, localURL: nil) { data, error in
                             if let error { continuation.resume(throwing: error) } else { continuation.resume(returning: data ?? Data()) }
                         }
                     }
                     fatalError("changed SSH host key accepted")
-                } catch { }
+                } catch {
+                    check((error as NSError).localizedDescription == "remote_host_key_changed", "real host key mismatch lost its error identity")
+                }
                 if mode == "sftp-password" {
                     let wrongPassword = RemoteFileClient(connection, transport: { id, connection, password, operation, path, destination, local, completion in
                         bridge.remoteOperation(id, connection: connection, password: password, operation: operation, path: path, destination: destination, localURL: local, completion: completion)

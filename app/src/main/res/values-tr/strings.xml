@@ -131,4 +131,10 @@
     <string name="operation_cancelled">İşlem iptal edildi. Tamamlanan öğeler geri alınabilir.</string>
     <string name="more_apps">haenggi.vip üzerinde daha fazla uygulama ↗</string>
     <string name="more_apps_open_failed">Kullanılabilir tarayıcı yok. Başka bir cihazda https://haenggi.vip/ adresini açın.</string>
+    <string name="share_download">OpenCommander ile indir</string>
+    <string name="share_download_confirm">Paylaşılan dosyalar İndirilenler klasörüne kaydedilsin ve ilki açılsın mı?</string>
+    <string name="share_download_unsupported">Bir dosya veya doğrudan HTTPS indirme bağlantısı paylaşın (en fazla 32 dosya).</string>
+    <string name="share_download_failed">Dosya kaydedilmedi. Dosyayı, bağlantıyı veya boş alanı kontrol edip tekrar deneyin.</string>
+    <string name="share_download_partial">Bazı dosyalar kaydedilemedi. Diğerleri İndirilenler klasöründe.</string>
+    <string name="share_download_cancelled">İndirme durduruldu. Kaydedilen dosyalar İndirilenler klasöründe.</string>
 </resources>

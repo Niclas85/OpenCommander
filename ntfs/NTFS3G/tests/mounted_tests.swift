@@ -1,7 +1,22 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import Foundation
 import Darwin
-func check(_ condition: Bool) { precondition(condition) }
+func check(_ condition: Bool, file: StaticString = #fileID, line: UInt = #line) {
+    precondition(condition, file: file, line: line)
+}
+
+// A small bulk buffer forces the kernel to resume at a directory cookie.
+func directoryPage(_ descriptor: Int32) throws -> Int {
+    var request = attrlist()
+    request.bitmapcount = UInt16(ATTR_BIT_MAP_COUNT)
+    request.commonattr = ATTR_CMN_RETURNED_ATTRS | attrgroup_t(ATTR_CMN_NAME)
+    var buffer = [UInt64](repeating: 0, count: 128)
+    let count = buffer.withUnsafeMutableBytes { bytes in
+        getattrlistbulk(descriptor, &request, bytes.baseAddress!, bytes.count, 0)
+    }
+    guard count >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+    return Int(count)
+}
 
 // Only run inside the private image mount created by test-fskit.sh.
 let root = URL(fileURLWithPath: CommandLine.arguments[1]).resolvingSymlinksInPath()
@@ -40,18 +55,102 @@ let unicodeCaseRenamed = folder.appendingPathComponent("δ.txt")
 try payload.write(to: unicodeCaseOriginal)
 let originalIdentity = try fm.attributesOfItem(atPath: unicodeCaseOriginal.path)[.systemFileNumber] as? NSNumber
 check(originalIdentity != nil)
-// Match the exclusive rename used by OpenCommander and verify the stored
-// spelling. Both spellings may resolve to the same inode after success.
-if renamex_np(unicodeCaseOriginal.path, unicodeCaseRenamed.path, UInt32(RENAME_EXCL)) != 0 {
+// Exercise the driver's rename operation. The app's guarded fallback for
+// RENAME_EXCL is tested separately in the queue integration suite.
+if rename(unicodeCaseOriginal.path, unicodeCaseRenamed.path) != 0 {
     throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
 }
 let unicodeCaseNames = try fm.contentsOfDirectory(atPath: folder.path)
 precondition(unicodeCaseNames.contains("δ.txt") && !unicodeCaseNames.contains("Δ.txt"),
-             "Exclusive Unicode case-only rename did not update the stored NTFS name")
+             "Unicode case-only rename did not update the stored NTFS name")
 let renamedIdentity = try fm.attributesOfItem(atPath: unicodeCaseRenamed.path)[.systemFileNumber] as? NSNumber
 check(renamedIdentity == originalIdentity)
 try check(Data(contentsOf: unicodeCaseRenamed) == payload)
-print("PASS FSKit exclusive Unicode case-only rename preserves identity and contents")
+print("PASS FSKit Unicode case-only rename preserves identity and contents")
+
+let link = folder.appendingPathComponent("relative-link")
+let storedLinkTarget = "./" + file.lastPathComponent
+check(symlink(storedLinkTarget, link.path) == 0)
+var linkStat = stat()
+check(lstat(link.path, &linkStat) == 0 && (linkStat.st_mode & S_IFMT) == S_IFLNK)
+check(linkStat.st_size == storedLinkTarget.utf8.count)
+var linkBytes = [UInt8](repeating: 0, count: Int(PATH_MAX))
+let linkLength = linkBytes.withUnsafeMutableBytes { bytes in
+    readlink(link.path, bytes.baseAddress!, bytes.count)
+}
+check(linkLength == storedLinkTarget.utf8.count)
+check(linkBytes.prefix(linkLength).elementsEqual(storedLinkTarget.utf8))
+try check(Data(contentsOf: link) == payload)
+let renamedLink = folder.appendingPathComponent("renamed-link")
+check(rename(link.path, renamedLink.path) == 0)
+check(unlink(renamedLink.path) == 0)
+try check(Data(contentsOf: file) == payload)
+print("PASS FSKit relative symlink target, byte readback, link traversal, rename and unlink")
+
+let hardlinkSource = folder.appendingPathComponent("hardlink-source.txt")
+try payload.write(to: hardlinkSource)
+let claimName = "com.opencommander.publication-claim"
+let claim = Data((0..<69).map(UInt8.init))
+check(claim.withUnsafeBytes {
+    setxattr(hardlinkSource.path, claimName, $0.baseAddress, $0.count, 0, XATTR_CREATE)
+} == 0)
+// The native claim is limited to one name. Ordinary metadata must still
+// round-trip through the same macOS mechanism used by earlier builds.
+let ordinaryName = "com.opencommander.mounted-test-ordinary"
+check(payload.withUnsafeBytes {
+    setxattr(hardlinkSource.path, ordinaryName, $0.baseAddress, $0.count, 0, XATTR_CREATE)
+} == 0)
+var ordinaryReadback = Data(count: payload.count)
+let ordinaryLength = ordinaryReadback.withUnsafeMutableBytes {
+    getxattr(hardlinkSource.path, ordinaryName, $0.baseAddress, $0.count, 0, 0)
+}
+check(ordinaryLength == payload.count && ordinaryReadback == payload)
+check(removexattr(hardlinkSource.path, ordinaryName, 0) == 0)
+let hardlinkDestination = folder.appendingPathComponent("hardlink-destination.txt")
+check(Darwin.link(hardlinkSource.path, hardlinkDestination.path) == 0)
+var sourceStat = stat()
+var aliasStat = stat()
+check(lstat(hardlinkSource.path, &sourceStat) == 0 && lstat(hardlinkDestination.path, &aliasStat) == 0)
+check(sourceStat.st_ino == aliasStat.st_ino && sourceStat.st_nlink == 2 && aliasStat.st_nlink == 2)
+let collision = folder.appendingPathComponent("HARDLINK-DESTINATION.TXT")
+check(Darwin.link(hardlinkSource.path, collision.path) == -1 && errno == EEXIST)
+check(rename(hardlinkSource.path, hardlinkDestination.path) == 0)
+check(lstat(hardlinkSource.path, &sourceStat) == 0 && sourceStat.st_nlink == 2)
+check(unlink(hardlinkSource.path) == 0)
+check(lstat(hardlinkDestination.path, &aliasStat) == 0 && aliasStat.st_nlink == 1)
+try check(Data(contentsOf: hardlinkDestination) == payload)
+var claimReadback = Data(count: claim.count)
+let claimLength = claimReadback.withUnsafeMutableBytes {
+    getxattr(hardlinkDestination.path, claimName, $0.baseAddress, $0.count, 0, 0)
+}
+check(claimLength == claim.count && claimReadback == claim)
+check(removexattr(hardlinkDestination.path, claimName, 0) == 0)
+check(getxattr(hardlinkDestination.path, claimName, nil, 0, 0, 0) == -1 && errno == ENOATTR)
+check(unlink(hardlinkDestination.path) == 0)
+
+let symbolicSource = folder.appendingPathComponent("symbolic-source")
+let symbolicAlias = folder.appendingPathComponent("symbolic-alias")
+check(symlink(storedLinkTarget, symbolicSource.path) == 0)
+check(claim.withUnsafeBytes {
+    setxattr(symbolicSource.path, claimName, $0.baseAddress, $0.count, 0, XATTR_CREATE | XATTR_NOFOLLOW)
+} == 0)
+check(linkat(AT_FDCWD, symbolicSource.path, AT_FDCWD, symbolicAlias.path, 0) == 0)
+check(lstat(symbolicSource.path, &sourceStat) == 0 && lstat(symbolicAlias.path, &aliasStat) == 0)
+check((aliasStat.st_mode & S_IFMT) == S_IFLNK && aliasStat.st_ino == sourceStat.st_ino)
+check(unlink(symbolicSource.path) == 0)
+let aliasTargetLength = linkBytes.withUnsafeMutableBytes { bytes in
+    readlink(symbolicAlias.path, bytes.baseAddress!, bytes.count)
+}
+check(aliasTargetLength == storedLinkTarget.utf8.count)
+check(linkBytes.prefix(aliasTargetLength).elementsEqual(storedLinkTarget.utf8))
+let symbolicClaimLength = claimReadback.withUnsafeMutableBytes {
+    getxattr(symbolicAlias.path, claimName, $0.baseAddress, $0.count, 0, XATTR_NOFOLLOW)
+}
+check(symbolicClaimLength == claim.count && claimReadback == claim)
+check(getxattr(file.path, claimName, nil, 0, 0, 0) == -1 && errno == ENOATTR)
+check(unlink(symbolicAlias.path) == 0)
+print("PASS FSKit no-replace hardlink, same-inode rename, native claim on aliases and ordinary metadata")
+
 let dated = folder.appendingPathComponent("Zeitstempel.txt")
 try payload.write(to: dated)
 let birth = Date(timeIntervalSince1970: 1_234_567_890)
@@ -91,4 +190,34 @@ try handle.synchronize()
 try handle.close()
 try check(Data(contentsOf: large) == bytes.prefix(517))
 print("PASS FSKit mount: Unicode, create, read/write, copy, rename, replace, delete, truncate, fsync")
+let paged = folder.appendingPathComponent("Paged")
+try fm.createDirectory(at: paged, withIntermediateDirectories: false)
+let names = (0..<120).map { String(format: "Prüfung-%03d-日本語.txt", $0) }
+for name in names { try payload.write(to: paged.appendingPathComponent(name)) }
+try check(Set(fm.contentsOfDirectory(atPath: paged.path)) == Set(names))
+let sibling = folder.appendingPathComponent("Unrelated")
+try fm.createDirectory(at: sibling, withIntermediateDirectories: false)
+func countDirectoryPages(betweenPages: () throws -> Void) throws -> Int {
+    let descriptor = open(paged.path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW)
+    guard descriptor >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+    defer { close(descriptor) }
+    var seen = try directoryPage(descriptor)
+    check(seen > 0 && seen < names.count)
+    try betweenPages()
+    while true {
+        let count = try directoryPage(descriptor)
+        if count == 0 { return seen }
+        seen += count
+        check(seen <= 2 * names.count)
+    }
+}
+// The raw syscall can include AppleDouble entries hidden by FileManager.
+let uninterrupted = try countDirectoryPages {}
+check(uninterrupted >= names.count)
+let interrupted = try countDirectoryPages {
+    try payload.write(to: sibling.appendingPathComponent("CreatedBetweenPages.txt"))
+}
+precondition(interrupted == uninterrupted, "An unrelated directory update truncated the paged NTFS listing")
+try check(Set(fm.contentsOfDirectory(atPath: paged.path)) == Set(names))
+print("PASS FSKit directory paging survives an unrelated directory update")
 print("Retained test directory: \(folder.path)")

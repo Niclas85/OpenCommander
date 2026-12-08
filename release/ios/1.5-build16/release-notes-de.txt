@@ -1,0 +1,1 @@
+Neu ist „Download mit OpenCommander“ im Teilen-Menü. Geteilte Dateien und direkte HTTPS-Dateilinks lassen sich für den Downloads-Ordner speichern. Vorschaufähige Dateien können direkt angesehen werden. Beim Öffnen der App erscheinen die Dateien unter Auf meinem iPhone → OpenCommander → Downloads.

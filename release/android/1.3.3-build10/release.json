@@ -1,0 +1,18 @@
+{
+  "package": "com.opencommander",
+  "version": "1.3.3",
+  "build": 10,
+  "status": "signed-release-emulator-tests-passed-awaiting-play-console",
+  "sha256": {
+    "OpenCommander-1.3.3-build10.aab": "7cad2bfe2e17cd923fefa71c96a264cc700b6ca3d05bdf795b444dbd187bfc9a",
+    "OpenCommander-1.3.3-build10.apk": "a149467d03cf5606bb4939fd13f9efba19f175f19dd709fb2b3fe0f6d7cd67af"
+  },
+  "tests": [
+    "real Android Files Sharesheet",
+    "cancel leaves Downloads unchanged",
+    "duplicate renamed and byte-verified",
+    "in-app text preview",
+    "direct HTTPS PDF byte-verified",
+    "AAB and installed APK DEX identical"
+  ]
+}

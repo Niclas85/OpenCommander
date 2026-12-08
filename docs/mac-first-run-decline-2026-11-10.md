@@ -1,0 +1,13 @@
+# Erststart-Abfrage: gespeicherte Ablehnung
+
+Am10.November2026 wurde eine separat signierte Catalyst-QA168-App aus dem aktuellen Arbeitsstand gebaut. Die neue ausschließlich in DEBUG und im bereits streng isolierten MacUITests-Pfad erreichbare Option `--mac-parity-folder-onboarding` unterdrückt die produktive Ordner-Standardprogramm-Abfrage nicht mehr. Bei einem neuen eigenen Testpfad wird genau dieser eine Antwortschlüssel zurückgesetzt; bei erneutem Start mit demselben PreserveAppState-Profil bleibt die echte Antwort erhalten. Andere Onboarding-/Berechtigungsfragen bleiben im Test unterdrückt. Die produktive Release-Ausführung wird von dieser Fixture-Option nicht verändert.
+
+Der frische native Start zeigte den echten Dialog „Default folder app“ mit „Use OpenCommander for folders“ und „Later“. „Later“ wurde tatsächlich angeklickt und die App regulär beendet. Ein neuer Prozess mit demselben Testpfad zeigte das normale Hauptfenster ohne wiederholten Dialog. Der passende eigene Preferences-Datensatz enthält für exakt diese acceptance_state_root den gespeicherten Schlüssel mac_folder_default_prompt_v1=true.
+
+Die read-only LaunchServices-Abfrage wurde vor der Aktion sowie nach der Ablehnung und dem Neustart ausgeführt. Für viewer/editor/all war und blieb com.github.niklaus85.OpenCommander zuständig. Die installierte App und die globale Ordnerzuordnung wurden durch die Ablehnung nicht verändert. Die Test-App besitzt keine eingebettete FSKit-Erweiterung; das Modul wurde vor Signierung und Start aus dem QA-Bundle herausgenommen.
+
+Der Build und die tiefe strenge Signaturprüfung sind erfolgreich. Die ursprüngliche START-04-Sequenz verlangt zusätzlich das tatsächliche Ordneröffnen über den Desktop. Dieser letzte Schritt wurde in dieser Runde nicht ausgeführt; START-04 bleibt partial. START-03 mit ausdrücklicher Zustimmung/Zuordnungswechsel und anschließendem Desktop-Öffnen bleibt ebenfalls separat offen. Die reine Bestätigung des gespeicherten Schalters wird nicht als vollständige Desktop-Routing-Abnahme gezählt.
+
+Die installierte notarisiert signierte Produktions-App Build30 mit NTFS wurde für diese reine DEBUG-Testvorbereitung nicht ersetzt. Die neue QA168 dient der noch offenen Erststart-Prüfung; sie ist kein veröffentlichtes Release.
+
+Evidenz unter ntfs/NTFS3G/.build-native/acceptance-20261030: build-folder-onboarding-r1246.log, sign-folder-onboarding-r1246.log, folder-decline-fixture-r1246.json, folder-decline-qa-r1246.log, folder-decline-restart-r1246.log, folder-default-before-r1246.json, folder-default-after-decline-r1246.json, folder-decline-result-r1246.json, read-folder-default-r1246.swift; zusätzlich die native Erststart-/Neustartansicht im Computersteuerungsprotokoll.

@@ -24,7 +24,8 @@ struct PublicCloudOAuth: Equatable {
             guard Set(values.keys).isSubset(of: allowed),
                 clientID.range(of: #"^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com\z"#, options: .regularExpression) != nil,
                 let secret = values["client_secret"] as? String, !secret.isEmpty, secret.utf8.count <= 1024,
-                !secret.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) else {
+                secret == secret.trimmingCharacters(in: .whitespacesAndNewlines),
+                !secret.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 || CharacterSet.newlines.contains($0) }) else {
                 throw CloudConnection.failure("cloud_oauth_client_invalid")
             }
             return Self(clientID: clientID, clientSecret: secret, pkce: false)
@@ -41,6 +42,27 @@ struct PublicCloudOAuth: Equatable {
     }
     func encoded() throws -> Data {
         try JSONSerialization.data(withJSONObject: pkce ? ["client_id": clientID, "flow": "pkce"] : ["client_id": clientID, "client_secret": clientSecret])
+    }
+    static func setupClient(kind: String, useCustomClient: Bool, clientID: String,
+                            clientSecret: String, reconnecting: CloudConnection? = nil,
+                            bundle: Bundle = .main) throws -> Self? {
+        if useCustomClient {
+            let id = clientID.trimmingCharacters(in: .whitespacesAndNewlines)
+            let values = kind == "drive" ? ["client_id": id, "client_secret": clientSecret] : ["client_id": id, "flow": "pkce"]
+            return try decode(JSONSerialization.data(withJSONObject: values), kind: kind)
+        }
+        if kind == "drive", let reconnecting {
+            guard reconnecting.kind == kind else { throw CloudConnection.failure("cloud_config_changed") }
+            let data = try CloudConfigurationValidator.readPrivateConfiguration(reconnecting)
+            let section = try CloudConfigurationValidator.selectedSection(data, profile: reconnecting)
+            let savedID = section["client_id"] ?? ""
+            let savedSecret = section["client_secret"] ?? ""
+            if !savedID.isEmpty || !savedSecret.isEmpty {
+                let values = ["client_id": savedID, "client_secret": savedSecret]
+                return try decode(JSONSerialization.data(withJSONObject: values), kind: kind)
+            }
+        }
+        return try bundled(kind: kind, bundle: bundle)
     }
     static func bundled(kind: String, bundle: Bundle = .main) throws -> Self? {
         let names = ["drive": "google", "onedrive": "onedrive", "dropbox": "dropbox"]
@@ -131,11 +153,12 @@ enum NativeCloudOAuth {
         let session = URLSession(configuration: configuration, delegate: exchange, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         let task = session.dataTask(with: request); task.resume()
-        let deadline = Date().addingTimeInterval(20)
+        let deadline = DispatchTime.now() + 20
         while exchange.done.wait(timeout: .now() + 0.1) != .success {
-            try check(); guard Date() < deadline else { throw CloudConnection.failure("cloud_timeout") }
+            try check(); guard DispatchTime.now() < deadline else { throw CloudProviderErrors.temporary("cloud_timeout") }
         }
         try check()
+        if let failure = exchange.temporaryFailure { throw failure }
         guard exchange.valid else { throw CloudConnection.failure("cloud_oauth_token_failed") }
         return exchange.data
     }
@@ -205,8 +228,15 @@ final class OAuthLoopbackReceiver {
         let items = components.queryItems ?? []
         let states = items.filter { $0.name == "state" }
         guard states.count == 1, let received = states.first?.value, constantEqual(received, state) else { return .invalid }
-        if items.contains(where: { $0.name == "error" }) { return .denied }
         let codes = items.filter { $0.name == "code" }
+        let errors = items.filter { $0.name == "error" }
+        if !errors.isEmpty {
+            // An authorization response has exactly one outcome. An empty,
+            // duplicate or mixed error cannot end the active attempt.
+            guard codes.isEmpty, errors.count == 1, let error = errors.first?.value, !error.isEmpty,
+                  error.utf8.allSatisfy({ (32...126).contains($0) && $0 != 34 && $0 != 92 }) else { return .invalid }
+            return .denied
+        }
         guard codes.count == 1, let code = codes.first?.value, !code.isEmpty, code.utf8.count <= 8192, !code.contains("\0") else { return .invalid }
         return .code(code)
     }
@@ -249,9 +279,20 @@ final class OAuthLoopbackReceiver {
             }
             guard clock.now < deadline else { break }
             let reply = parse(request)
-            let valid: Bool; switch reply { case .invalid: valid = false; default: valid = true }
-            let body = valid ? "Sign-in received. Return to OpenCommander. / Anmeldung empfangen. Zurück zu OpenCommander." : "Invalid callback."
-            let response = Data("HTTP/1.1 \(valid ? "200 OK" : "400 Bad Request")\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: \(body.utf8.count)\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n\(body)".utf8)
+            let status: String
+            let body: String
+            switch reply {
+            case .invalid:
+                status = "400 Bad Request"
+                body = "Invalid callback."
+            case .denied:
+                status = "200 OK"
+                body = "Sign-in could not be completed. Return to OpenCommander. / Die Anmeldung konnte nicht abgeschlossen werden. Zurück zu OpenCommander."
+            case .code:
+                status = "200 OK"
+                body = "Sign-in response received. Return to OpenCommander. / Anmeldeantwort empfangen. Zurück zu OpenCommander."
+            }
+            let response = Data("HTTP/1.1 \(status)\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: \(body.utf8.count)\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n\(body)".utf8)
             _ = response.withUnsafeBytes { send(peer, $0.baseAddress, $0.count, 0) }
             try check()
             guard clock.now < deadline else { break }
@@ -269,17 +310,32 @@ private final class OAuthTokenExchange: NSObject, URLSessionDataDelegate {
     let done = DispatchSemaphore(value: 0)
     var data = Data()
     private var responseOK = false, failed = false
+    private(set) var temporaryFailure: NSError?
     var valid: Bool { responseOK && !failed && !data.isEmpty }
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
                     completionHandler: @escaping (URLRequest?) -> Void) { failed = true; completionHandler(nil) }
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                     completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-        responseOK = (response as? HTTPURLResponse)?.statusCode == 200
+        if let response = response as? HTTPURLResponse {
+            responseOK = response.statusCode == 200
+            let delay = CloudProviderErrors.retryAfter(response.value(forHTTPHeaderField: "Retry-After"))
+            switch response.statusCode {
+            case 429: temporaryFailure = CloudProviderErrors.temporary("cloud_rate_limited", cooldown: delay)
+            case 408, 500, 502, 503, 504: temporaryFailure = CloudProviderErrors.temporary("cloud_temporarily_unavailable", cooldown: delay)
+            default: break
+            }
+        }
         if response.expectedContentLength > 65536 || !responseOK { failed = true; completionHandler(.cancel) } else { completionHandler(.allow) }
     }
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive chunk: Data) {
         guard chunk.count <= 65536 - data.count else { failed = true; dataTask.cancel(); return }; data.append(chunk)
     }
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) { if error != nil { failed = true }; done.signal() }
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if let error {
+            failed = true
+            if temporaryFailure == nil { temporaryFailure = CloudProviderErrors.temporaryTransportFailure(error) }
+        }
+        done.signal()
+    }
 }
 #endif

@@ -1,0 +1,29 @@
+# Recovery of prepared, unadmitted cloud downloads — 30 October 2026
+
+A cloud download publication can be durably prepared before the cloud queue accepts it. A provider-authority failure or process stop in that interval leaves an intent outside queue ownership. The browser previously enumerated only the older flat download journals, so it did not offer these outer publication intents on restart.
+
+The follow-up adds bounded local discovery of publication plans. The recovery prompt filters by endpoint and existing queue ownership and preserves the saved destination/conflict choice. Explicit Resume re-admits the same plan through fresh provider and local authority checks. Discovery does not download, upload, retain or delete remote files. Legacy recovery is completed before admitting new queued publications, so no legacy mutation begins underneath the newly started workers.
+
+Tests use the actual native OneDrive client and queue factory with synthetic URLSession responses and owned local files. They prepare a replacing copy/move, discover the durable intent, force admission authority to fail, and verify an empty queue, unchanged previous local content, unchanged remote source and retained recoverable plan before successful explicit admission and Undo. Results and final build status are recorded after completion below. No live-account or full Linux parity claim is made.
+
+The first new test run (`cloud-unadmitted-publication-r1.log`) correctly exposed a discovery bug: the private store's own lock file was treated as a publication directory. Discovery now excludes that validated lock file. A UUID-named preparation directory with no completed outer plan is preserved and does not hide valid plans. Malformed completed plans and unsafe directories continue to fail closed; no unowned staging data is automatically deleted.
+
+## Results
+
+`cloud-unadmitted-publication-r2.log` passed all ten native-client/factory groups, including the added unadmitted-publication assertions for both replacing copy and move. `cloud-unadmitted-full-r3.log` completed with exit 0: 39 checkpoint, ten native client/provider and 52 download/publication groups. This includes the existing owned child-process kill/recovery cases; the added pre-admission case itself is a failed-admission/reopen simulation, not an actual process-kill claim.
+
+`catalyst-cloud-recovery-r56.log` completed with `TEST BUILD SUCCEEDED`, exit 0. The separate r56 clone has its generated filesystem extension detached without registration and uses the existing owned UI root. The computer-control inventory again returned a locked-Mac error; the clone has not been launched and production was not replaced. Full visible recovery-prompt acceptance remains open. Source hashes are recorded in `cloud-unadmitted-source-hashes-r56.json` in the acceptance artifact directory.
+
+## Upload and cross-move recovery routing
+
+A further recovery audit found that flat uploads and cross-cloud moves discovered outside queue ownership still used the legacy foreground resume loop. The browser now partitions eligible recovery intents, completes any legacy recovery first, then admits eligible flat uploads and non-replacing flat cross-cloud moves through the application-lifetime queue. This requires canonical saved paths, supported native/Google/OneDrive/Dropbox clients and, for uploads, a real regular staged file plus existing move access where required. Old, recursive and replacing recovery shapes are not silently reclassified as fully supported by this narrow follow-up.
+
+`cloud-recovery-admission-r1.log` passed 39 checkpoint and ten native-client/provider groups, with added actual-factory assertions that prepared supported upload and cross-move intents select durable admission. `catalyst-cloud-recovery-r57.log` completed with `TEST BUILD SUCCEEDED`, exit 0. The prior 52 download/publication groups were not rerun for this routing-only change; they passed in `cloud-unadmitted-full-r3.log`. The final computer-control inventory again returned locked-Mac state, so no live recovery dialog or new drag pass is claimed. Production remains unchanged. Source hashes are in `cloud-recovery-admission-source-hashes-r57.json`.
+
+## File replacement recovery and refusal checks
+
+The recovery classifier now also supports confirmed flat file replacements and replacing flat cross-cloud moves. It requires a single valid SHA-256 file-content manifest for each previous object and a regular staged upload, so directory replacements and ambiguous legacy shapes remain outside this routing. Supported clients must match the saved endpoint. Saved move access remains required. The browser partitions these replacement intents with the other queue recoveries and admits them after all legacy mutations. Failed resumed ZIP/duplicate/new-file uploads retain their saved action key in History instead of being mislabeled as a generic copy.
+
+`cloud-recovery-shapes-r2.log` passed 39 checkpoint and ten native-client/provider groups (exit 0), including added assertions for prepared file replacement/cross-replacement recovery. The native actual-factory case temporarily substitutes only its own staged file with a symlink and then an empty directory: both refuse automatic flat queue routing; restoring the original file permits it. A missing-client factory also refuses selection. Existing replacement/cross-replacement execution still verifies exact destination bytes and two-sided Undo.
+
+`catalyst-cloud-recovery-r58.log` completed with `TEST BUILD SUCCEEDED`, exit 0. The r58 clone has its generated filesystem extension detached without registration and its owned UI root restored. The final computer-control inventory still reports locked Mac, so the recovery prompt remains untested in the live UI and production is unchanged. Source hashes are in `cloud-recovery-shapes-source-hashes-r58.json`.

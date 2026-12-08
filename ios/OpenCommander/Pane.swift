@@ -2,6 +2,34 @@ import UIKit
 import QuickLookThumbnailing
 import UniformTypeIdentifiers
 
+/// Opt-in measurements in the isolated acceptance app. Counts and elapsed
+/// times only; no filenames, account identifiers or document contents.
+private enum CommanderPaneMetrics {
+    static func begin() -> TimeInterval? {
+#if DEBUG && targetEnvironment(macCatalyst)
+        guard CommanderRuntimeHooks.isMacUITestHost,
+              let root = AppDelegate.macUITestRoot,
+              FileManager.default.fileExists(atPath: root.appendingPathComponent("EnablePaneMetrics").path) else { return nil }
+        return ProcessInfo.processInfo.systemUptime
+#else
+        return nil
+#endif
+    }
+    static func record(_ event: String, began: TimeInterval?, count: Int, visible: Int) {
+#if DEBUG && targetEnvironment(macCatalyst)
+        guard let began, let root = AppDelegate.macUITestRoot else { return }
+        let value: [String: Any] = ["event": event, "entries": count, "visible": visible,
+            "elapsedSeconds": ProcessInfo.processInfo.systemUptime - began]
+        guard var data = try? JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]) else { return }
+        data.append(10)
+        let path = root.appendingPathComponent("PaneMetrics.jsonl").path
+        let fd = open(path, O_WRONLY | O_APPEND | O_CREAT | O_NOFOLLOW, 0o600)
+        guard fd >= 0 else { return }; defer { close(fd) }
+        data.withUnsafeBytes { bytes in _ = write(fd, bytes.baseAddress, bytes.count) }
+#endif
+    }
+}
+
 extension FileEntry {
     private static var nativeArchiveDrags: [String: FileEntry] = [:]
     static func resolveDrag(_ item: UIDragItem) -> FileEntry? {
@@ -19,7 +47,7 @@ extension FileEntry {
 enum CommanderDragDiagnostics {
     static func event(_ value: String) {
 #if DEBUG && targetEnvironment(macCatalyst)
-        guard Bundle.main.bundleIdentifier == "com.github.niklaus85.OpenCommander.MacUITests",
+        guard CommanderRuntimeHooks.isMacUITestHost,
               let resource = Bundle.main.url(forResource: "MacUITestRoot", withExtension: "txt"),
               let root = try? String(contentsOf: resource, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines),
               root.hasPrefix("/private/tmp/OpenCommander-MacUITest-") else { return }
@@ -140,6 +168,30 @@ class TreeNode {
 }
 
 #if targetEnvironment(macCatalyst)
+enum CommanderFileColumn: Int {
+    case size = 1, type, date
+
+    static let minimumListingWidth: CGFloat = 292
+
+    func constrainWidth(of column: UIView, in listing: UIView) {
+        let minimum: CGFloat
+        let regular: CGFloat
+        switch self {
+        case .size: (minimum, regular) = (52, 90)
+        case .type: (minimum, regular) = (38, 70)
+        case .date: (minimum, regular) = (102, 125)
+        }
+        let preferred = column.widthAnchor.constraint(equalTo: listing.widthAnchor,
+                                                       multiplier: regular / 440)
+        preferred.priority = UILayoutPriority(751)
+        NSLayoutConstraint.activate([
+            column.widthAnchor.constraint(greaterThanOrEqualToConstant: minimum),
+            column.widthAnchor.constraint(lessThanOrEqualToConstant: regular),
+            preferred
+        ])
+    }
+}
+
 final class CommanderTreeTableView: UITableView {
     override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         if gestureRecognizer === panGestureRecognizer {
@@ -177,7 +229,9 @@ final class CommanderTreeViewport: UIScrollView {
         content.translatesAutoresizingMaskIntoConstraints = false
         addSubview(content)
         let fittingWidth = content.widthAnchor.constraint(equalTo: frameLayoutGuide.widthAnchor)
-        fittingWidth.priority = .defaultHigh
+        // Keep a listing at the viewport width unless its required minimum
+        // forces overflow. Optional column widths must adapt to that width.
+        fittingWidth.priority = UILayoutPriority(999)
         NSLayoutConstraint.activate([
             content.leadingAnchor.constraint(equalTo: contentLayoutGuide.leadingAnchor),
             content.trailingAnchor.constraint(equalTo: contentLayoutGuide.trailingAnchor),
@@ -196,7 +250,7 @@ final class CommanderTreeViewport: UIScrollView {
         if geometry != reportedGeometry {
             reportedGeometry = geometry
             CommanderDragDiagnostics.event(geometry)
-            if Bundle.main.bundleIdentifier == "com.github.niklaus85.OpenCommander.MacUITests",
+            if CommanderRuntimeHooks.isMacUITestHost,
                contentSize.width > bounds.width + 4,
                CommanderVisibleHit.contains(CGPoint(x: bounds.midX, y: bounds.midY), in: self) {
                 let outside = listingTable.convert(CGPoint(x: bounds.maxX + 2, y: bounds.midY), from: self)
@@ -213,6 +267,123 @@ final class CommanderTreeViewport: UIScrollView {
         minimumContentWidth.constant = ceil(titles.reduce(CGFloat(0)) {
             max($0, ($1 as NSString).size(withAttributes: [.font: font]).width)
         }) + 48
+    }
+}
+
+/// Catalyst's UIKit scroll indicator is visual only. Keep the mouse target
+/// outside the scrolling content so it never starts a file or folder drag.
+final class CommanderVerticalScrollArea: UIView {
+    private final class Track: UIView {
+        var scrollPage: ((CGFloat) -> Void)?
+
+        override func accessibilityIncrement() { scrollPage?(1) }
+        override func accessibilityDecrement() { scrollPage?(-1) }
+    }
+
+    private let scrollView: UIScrollView
+    private let track = Track()
+    private let thumb = UIView()
+    private var observations: [NSKeyValueObservation] = []
+    private var grabOffset: CGFloat = 0
+
+    init(_ scrollView: UIScrollView, viewport: UIView? = nil) {
+        self.scrollView = scrollView
+        super.init(frame: .zero)
+        let content = viewport ?? scrollView
+        scrollView.showsVerticalScrollIndicator = false
+        content.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(content)
+        NSLayoutConstraint.activate([
+            content.leadingAnchor.constraint(equalTo: leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+            content.topAnchor.constraint(equalTo: topAnchor),
+            content.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+        addSubview(track)
+        track.isAccessibilityElement = true
+        track.accessibilityTraits = .adjustable
+        track.accessibilityLabel = L10n.get("vertical_scrollbar")
+        track.scrollPage = { [weak self] direction in self?.scrollPage(direction) }
+        track.backgroundColor = .quaternarySystemFill
+        track.layer.cornerRadius = 6
+        track.isHidden = true
+        track.addSubview(thumb)
+        thumb.backgroundColor = .tertiaryLabel
+        thumb.layer.cornerRadius = 4
+        thumb.isUserInteractionEnabled = false
+        track.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(dragThumb(_:))))
+        track.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(clickTrack(_:))))
+        observations = [
+            scrollView.observe(\.contentOffset) { [weak self] _, _ in self?.updateThumb() },
+            scrollView.observe(\.contentSize) { [weak self] _, _ in self?.updateThumb() },
+            scrollView.observe(\.bounds, options: [.old, .new]) { [weak self] _, change in
+                if change.oldValue?.size != change.newValue?.size { self?.setNeedsLayout() }
+            }
+        ]
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        track.accessibilityIdentifier = scrollView.accessibilityIdentifier.map { $0 + "-VerticalScrollbar" }
+        let visible = scrollView.convert(scrollView.bounds, to: self).intersection(bounds)
+        track.frame = visible.isNull ? .zero : CGRect(
+            x: bounds.maxX - 13, y: visible.minY + 2, width: 12, height: max(0, visible.height - 4)
+        )
+        updateThumb()
+    }
+
+    private var topOffset: CGFloat { -scrollView.adjustedContentInset.top }
+    private var scrollRange: CGFloat {
+        max(0, scrollView.contentSize.height - scrollView.bounds.height
+            + scrollView.adjustedContentInset.bottom - topOffset)
+    }
+
+    private func updateThumb() {
+        let height = track.bounds.height
+        let range = scrollRange
+        track.isHidden = range <= 1 || height < 24
+        guard !track.isHidden else { return }
+        let visible = scrollView.bounds.height
+        let thumbHeight = min(height, max(24, height * visible / (visible + range)))
+        let fraction = min(1, max(0, (scrollView.contentOffset.y - topOffset) / range))
+        thumb.frame = CGRect(x: 2, y: (height - thumbHeight) * fraction, width: 8, height: thumbHeight)
+        track.accessibilityValue = Double(fraction).formatted(.percent.precision(.fractionLength(0)))
+    }
+
+    private func scrollPage(_ direction: CGFloat) {
+        scroll(toOffset: scrollView.contentOffset.y + direction * scrollView.bounds.height)
+    }
+
+    private func scroll(toOffset offset: CGFloat) {
+        let y = min(topOffset + scrollRange, max(topOffset, offset))
+        scrollView.setContentOffset(CGPoint(x: scrollView.contentOffset.x, y: y), animated: false)
+    }
+
+    private func scroll(toThumbTop y: CGFloat) {
+        let travel = track.bounds.height - thumb.bounds.height
+        guard travel > 0 else { return }
+        let offset = topOffset + scrollRange * min(1, max(0, y / travel))
+        scroll(toOffset: offset)
+    }
+
+    @objc private func dragThumb(_ gesture: UIPanGestureRecognizer) {
+        let y = gesture.location(in: track).y
+        if gesture.state == .began {
+            let initialY = y - gesture.translation(in: track).y
+            grabOffset = (thumb.frame.minY...thumb.frame.maxY).contains(initialY)
+                ? initialY - thumb.frame.minY : thumb.bounds.height / 2
+        }
+        if gesture.state == .began || gesture.state == .changed || gesture.state == .ended {
+            scroll(toThumbTop: y - grabOffset)
+        }
+    }
+
+    @objc private func clickTrack(_ gesture: UITapGestureRecognizer) {
+        let y = gesture.location(in: track).y
+        guard !(thumb.frame.minY...thumb.frame.maxY).contains(y) else { return }
+        scroll(toThumbTop: y - thumb.bounds.height / 2)
     }
 }
 #endif
@@ -239,11 +410,14 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
 #if targetEnvironment(macCatalyst)
     private weak var treeViewport: CommanderTreeViewport?
     private var pendingTreeRevealPath: String?
+    private var currentTreePath: String?
+    private var treePathPreparation: Operation?
+    private var mountedThumbnailRefresh: (revision: UUID, directory: String)?
 #endif
 #if !targetEnvironment(macCatalyst)
     private weak var mobileTreeColumn: UIView?
     private weak var breadcrumbButton: UIButton?
-    private lazy var treeVisible: Bool = UserDefaults.standard.object(forKey: "mobile_tree_" + title) as? Bool ?? true
+    private lazy var treeVisible: Bool = UserDefaults.commander.object(forKey: "mobile_tree_" + title) as? Bool ?? true
 #endif
     var selectedKeys: Set<String> = []
     private var selectionAnchor: String?
@@ -259,22 +433,107 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
     private var listingPending = false
     private var expandedTreeKeys = Set<String>()
     private var treeGeneration = 0
+    private(set) var navigationRevision = UUID()
     private var dropHoverWork: DispatchWorkItem?
+    private let dropIndicator = CommanderDropIndicator()
+    private var dropWriteProbe: Task<Void, Never>?
+    private var dropWriteTarget: URL?
+    private var dropTargetWritable: Bool?
+    private var dropTargetBinding: FileDropDestination?
     private var dropHoverKey: String?
     private var dropScrollTimer: Timer?
     private weak var dropHoverTable: UITableView?
     private var currentDropSession: UIDropSession?
     private var nativeDropPoint: CGPoint?
 #if targetEnvironment(macCatalyst)
+    private struct OnlineArchiveVisit {
+        let navigation: UINavigationController
+        let item: OneDriveItem
+        let localDirectory: FileEntry
+        let localTree: TreeNode
+        let localBack: [FileEntry]
+        let localForward: [FileEntry]
+        let localExpansion: Set<String>
+        let localFilter: String
+        let localSortField: Int
+        let localSortAscending: Bool
+    }
+    private var onlineArchiveVisit: OnlineArchiveVisit?
+    var isBrowsingOnlineArchive: Bool { onlineArchiveVisit != nil }
     var onlineNavigation: UINavigationController?
     private weak var paneShell: UIStackView?
+    private(set) var tabState = CommanderPaneTabState()
+    private weak var tabBar: CommanderPaneTabBar?
     var onlineBrowser: OneDriveBrowser? { onlineNavigation?.viewControllers.first as? OneDriveBrowser }
+    var attachedOnlineBrowser: OneDriveBrowser? {
+        onlineBrowser ?? (onlineArchiveVisit?.navigation.viewControllers.first as? OneDriveBrowser)
+    }
+    func focusDisplayedFileList() {
+        let list: UITableView? = onlineBrowser?.tableView ?? fileList
+        list?.becomeFirstResponder()
+    }
     func setNavigationInteractionEnabled(_ enabled: Bool) { paneShell?.isUserInteractionEnabled = enabled }
 
     func showOnline(_ navigation: UINavigationController) {
+        navigationRevision = UUID()
         onlineNavigation = navigation
         selectedKeys.removeAll()
         mountOnlineView()
+    }
+
+    func showOnlineArchive(_ snapshot: OnlineArchiveSnapshot, item: OneDriveItem, browser: OneDriveBrowser) -> Bool {
+        guard let navigation = onlineNavigation, onlineBrowser === browser, onlineArchiveVisit == nil else { return false }
+        onlineArchiveVisit = OnlineArchiveVisit(navigation: navigation, item: item, localDirectory: currentDirectory,
+            localTree: rootNode, localBack: backHistory, localForward: forwardHistory, localExpansion: expandedTreeKeys,
+            localFilter: nameFilter, localSortField: sortField, localSortAscending: sortAscending)
+        browser.suspendForArchive()
+        navigation.view.removeFromSuperview()
+        onlineNavigation = nil
+        paneShell?.arrangedSubviews.forEach { $0.isHidden = false }
+        backHistory.removeAll()
+        forwardHistory.removeAll()
+        expandedTreeKeys.removeAll()
+        nameFilter = ""
+        sortField = 0
+        sortAscending = true
+        filterInput?.text = ""
+        let root = FileEntry(onlineArchive: snapshot)
+        treeGeneration += 1
+        rootNode = TreeNode(entry: root, depth: 0)
+        rootNode.expanded = true
+        showDirectory(root)
+        return true
+    }
+
+    private func restoreLocalAfterArchive(_ visit: OnlineArchiveVisit) {
+        currentDirectory.onlineArchive?.retire()
+        onlineArchiveVisit = nil
+        navigationRevision = UUID()
+        listingGeneration += 1
+        cancelFileListings()
+        treeGeneration += 1
+        currentDirectory = visit.localDirectory
+        rootNode = visit.localTree
+        backHistory = visit.localBack
+        forwardHistory = visit.localForward
+        expandedTreeKeys = visit.localExpansion
+        nameFilter = visit.localFilter
+        sortField = visit.localSortField
+        sortAscending = visit.localSortAscending
+        filterInput?.text = nameFilter
+        reentrySelection = nil
+        prepareTreeReveal(for: currentDirectory)
+        rebuildTree()
+        refreshFiles()
+        syncActiveTab()
+    }
+
+    private func returnToOnlineFolder() -> Bool {
+        guard let visit = onlineArchiveVisit else { return false }
+        restoreLocalAfterArchive(visit)
+        showOnline(visit.navigation)
+        onlineBrowser?.returnFromArchive(visit.item)
+        return true
     }
     private func mountOnlineView() {
         guard let shell = paneShell, let navigation = onlineNavigation else { return }
@@ -301,8 +560,16 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         }
     }
     func closeOnline() {
+        if let visit = onlineArchiveVisit {
+            restoreLocalAfterArchive(visit)
+            onlineNavigation = visit.navigation
+            UserDefaults.commander.removeObject(forKey: OnlinePaneSession.key(title))
+        }
         guard let navigation = onlineNavigation else { return }
-        onlineBrowser?.cancelPendingWork()
+        navigationRevision = UUID()
+        if let browser = onlineBrowser, !browser.detachFromPanePreservingOperation() {
+            browser.cancelPendingWork()
+        }
         navigation.willMove(toParent: nil)
         navigation.view.removeFromSuperview()
         navigation.removeFromParent()
@@ -310,16 +577,39 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         paneShell?.arrangedSubviews.forEach { $0.isHidden = false }
     }
     private var cloudObserver: CloudDirectoryObserver?
+    private var cloudObservation: (url: URL, request: UUID)?
+    var observesCloudDirectory: Bool { cloudObserver != nil }
     private var cloudRefreshWork: DispatchWorkItem?
     private var directoryMenu: CommanderDirectoryMenu?
 #endif
-    private static let listingQueue: OperationQueue = {
+    private static let treeListingQueue: OperationQueue = {
         let queue = OperationQueue()
-        queue.name = "OpenCommander.directory-listing"
+        queue.name = "OpenCommander.tree-listing"
         queue.qualityOfService = .userInitiated
-        queue.maxConcurrentOperationCount = 4
+        queue.maxConcurrentOperationCount = 2
         return queue
     }()
+    // A stalled tree expansion, another pane, or both workers on an offline
+    // mount must not delay a newly selected local directory.
+    private let fileListingQueue = CommanderPane.makeFileListingQueue("OpenCommander.file-listing")
+#if targetEnvironment(macCatalyst)
+    private let remoteFileListingQueue = CommanderPane.makeFileListingQueue("OpenCommander.remote-file-listing")
+#endif
+
+    private static func makeFileListingQueue(_ name: String) -> OperationQueue {
+        let queue = OperationQueue()
+        queue.name = name
+        queue.qualityOfService = .userInitiated
+        queue.maxConcurrentOperationCount = 2
+        return queue
+    }
+
+    private func cancelFileListings() {
+        fileListingQueue.cancelAllOperations()
+#if targetEnvironment(macCatalyst)
+        remoteFileListingQueue.cancelAllOperations()
+#endif
+    }
     
     var treeList: UITableView!
     var fileList: UITableView!
@@ -339,17 +629,20 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
 
     deinit {
         dropHoverWork?.cancel(); dropScrollTimer?.invalidate()
+        dropWriteProbe?.cancel()
 #if targetEnvironment(macCatalyst)
         cloudObserver?.stop()
         cloudRefreshWork?.cancel()
+        treePathPreparation?.cancel()
 #endif
     }
     
-    func setRoot(_ root: FileEntry, recordHistory: Bool = true) {
+    func setRoot(_ root: FileEntry, recordHistory: Bool = true, preparedTreePath: String? = nil) {
 #if targetEnvironment(macCatalyst)
         guard viewController?.canNavigate(self) != false else { return }
         closeOnline()
 #endif
+        navigationRevision = UUID()
         if recordHistory, let current = currentDirectory, current.key() != root.key() {
             backHistory.append(current)
             forwardHistory.removeAll()
@@ -358,14 +651,17 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         treeGeneration += 1
         expandedTreeKeys.removeAll()
 #if targetEnvironment(macCatalyst)
-        rootNode = TreeNode(entry: FileEntry(url: URL(fileURLWithPath: "/", isDirectory: true), parent: nil), depth: 0)
-        pendingTreeRevealPath = DesktopInteractionPolicy.treePath(root.url)
+        rootNode = TreeNode(entry: FileEntry(url: URL(fileURLWithPath: "/", isDirectory: true), parent: nil, knownDirectory: true), depth: 0)
+        prepareTreeReveal(for: root, resolvedPath: preparedTreePath)
 #else
         rootNode = TreeNode(entry: currentDirectory, depth: 0)
 #endif
         rootNode.expanded = true
         loadChildren(for: rootNode)
         selectedKeys.removeAll()
+#if targetEnvironment(macCatalyst)
+        syncActiveTab()
+#endif
     }
     
     private func dp(_ value: CGFloat) -> CGFloat {
@@ -398,6 +694,14 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         accentLine.backgroundColor = UIColor(hex: title == "1" ? (vc.darkMode ? "#88baff" : "#185bb5") : (vc.darkMode ? "#79dcb9" : "#147454"))
         accentLine.heightAnchor.constraint(equalToConstant: 3).isActive = true
         shell.addArrangedSubview(accentLine)
+        let tabs = CommanderPaneTabBar(paneID: title)
+        tabs.onSelectTab = { [weak self] index in self?.selectTab(at: index) }
+        tabs.onCloseTab = { [weak self] index in self?.closeTab(at: index) }
+        tabs.onNewTab = { [weak self] in self?.openNewTab() }
+        tabBar = tabs
+        shell.addArrangedSubview(tabs)
+        restorePersistedTabsIfNeeded()
+        syncActiveTab()
 #endif
         
         let pathRow = UIStackView()
@@ -514,7 +818,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
 #if targetEnvironment(macCatalyst)
         let viewport = CommanderTreeViewport(table: treeList, identifier: "TreeHorizontal-\(title)")
         treeViewport = viewport
-        treeColumn.addArrangedSubview(viewport)
+        treeColumn.addArrangedSubview(CommanderVerticalScrollArea(treeList, viewport: viewport))
 #else
         treeColumn.addArrangedSubview(treeList)
 #endif
@@ -534,7 +838,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
                 guard let self else { return }
                 let visible = !self.treeVisible
                 self.treeVisible = visible
-                UserDefaults.standard.set(visible, forKey: "mobile_tree_" + self.title)
+                UserDefaults.commander.set(visible, forKey: "mobile_tree_" + self.title)
                 self.mobileTreeColumn?.isHidden = !visible
                 treeToggle?.isSelected = visible
             }, for: .touchUpInside)
@@ -581,7 +885,6 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
             button.setTitle(L10n.get(key), for: .normal)
             button.titleLabel?.font = .systemFont(ofSize: 11)
             button.accessibilityIdentifier = "Sort-\(title)-\(index)"
-            if index > 0 { button.widthAnchor.constraint(equalToConstant: [0, 90, 70, 125][index]).isActive = true }
             button.addAction(UIAction { [weak self] _ in
                 guard let self else { return }
                 self.sortAscending = self.sortField == index ? !self.sortAscending : true
@@ -589,9 +892,10 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
                 self.applyListingOrder()
             }, for: .touchUpInside)
             sortRow.addArrangedSubview(button)
+            CommanderFileColumn(rawValue: index)?.constrainWidth(of: button, in: sortRow)
         }
-        // Keep metadata columns intact at narrow pane widths. Header and rows
-        // share horizontal scrolling, while filter and title remain fixed.
+        // Header and rows use the same adaptive columns and share horizontal
+        // scrolling when the pane becomes narrower than the minimum listing.
 #endif
 #if targetEnvironment(macCatalyst)
         fileList = CommanderSelectionTableView()
@@ -608,6 +912,9 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
             return UIMenu(children: [
                 UIAction(title: L10n.get("new_folder"), image: UIImage(systemName: "folder.badge.plus"), attributes: mutations) { [weak self] _ in
                     guard let self else { return }; controller.activePane = self; controller.createFolder()
+                },
+                UIAction(title: L10n.get("new_file"), image: UIImage(systemName: "doc.badge.plus"), attributes: mutations) { [weak self] _ in
+                    guard let self else { return }; controller.activePane = self; controller.createFile()
                 },
                 UIAction(title: L10n.get("paste"), image: UIImage(systemName: "doc.on.clipboard"), attributes: mutations) { [weak self] _ in
                     guard let self else { return }; controller.activePane = self; controller.pasteClipboard()
@@ -640,8 +947,9 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         
         fileList.register(FileCell.self, forCellReuseIdentifier: "FileCell")
 #if targetEnvironment(macCatalyst)
-        fileColumn.addArrangedSubview(CommanderTreeViewport(table: fileList,
-            identifier: "FileHorizontal-\(title)", header: sortRow, minimumWidth: 440))
+        let fileViewport = CommanderTreeViewport(table: fileList,
+            identifier: "FileHorizontal-\(title)", header: sortRow, minimumWidth: CommanderFileColumn.minimumListingWidth)
+        fileColumn.addArrangedSubview(CommanderVerticalScrollArea(fileList, viewport: fileViewport))
 #else
         fileColumn.addArrangedSubview(fileList)
 #endif
@@ -658,7 +966,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         columns.addArrangedSubview(fileColumn)
 #if targetEnvironment(macCatalyst)
         columns.distribution = .fill
-        let savedFraction = UserDefaults.standard.double(forKey: "tree_fraction_\(title)")
+        let savedFraction = UserDefaults.commander.double(forKey: "tree_fraction_\(title)")
         treeFraction = savedFraction > 0 ? CGFloat(min(0.55, max(0.15, savedFraction))) : 0.28
         resizingColumns = columns
         resizingTree = treeColumn
@@ -693,6 +1001,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         shell.layer.borderWidth = active ? 2 : 1
         shell.layer.borderColor = (active ? accent : theme.panelBorder).cgColor
         shell.accessibilityValue = L10n.get(active ? "pane_active" : "pane_inactive")
+        refreshTabBar()
 #endif
     }
 
@@ -703,7 +1012,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         treeWidthConstraint?.isActive = false
         treeWidthConstraint = tree.widthAnchor.constraint(equalTo: columns.widthAnchor, multiplier: treeFraction)
         treeWidthConstraint?.isActive = true
-        if gesture.state == .ended { UserDefaults.standard.set(Double(treeFraction), forKey: "tree_fraction_\(title)") }
+        if gesture.state == .ended { UserDefaults.commander.set(Double(treeFraction), forKey: "tree_fraction_\(title)") }
     }
     
     private func createColumn(title: String, accent: String, theme: ViewController.ThemeColors) -> UIStackView {
@@ -742,6 +1051,9 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
     }
     
     @objc func navigateUp() {
+#if targetEnvironment(macCatalyst)
+        if currentDirectory.zipPath == nil, returnToOnlineFolder() { return }
+#endif
 #if !targetEnvironment(macCatalyst)
         if currentDirectory.key() == rootNode.entry.key() {
             viewController?.activePane = self
@@ -756,7 +1068,12 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
     }
 
     @objc func navigateBack() {
-        guard let previous = backHistory.popLast() else { return }
+        guard let previous = backHistory.popLast() else {
+#if targetEnvironment(macCatalyst)
+            _ = returnToOnlineFolder()
+#endif
+            return
+        }
         forwardHistory.append(currentDirectory)
         showDirectory(previous)
     }
@@ -770,11 +1087,8 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
     private func isEntryInside(_ parent: FileEntry, _ child: FileEntry) -> Bool {
 #if targetEnvironment(macCatalyst)
         if parent.isPhysicalDirectory() {
-            // macOS presents /tmp while directory enumeration returns
-            // /private/tmp. Compare physical directory identities for tree
-            // ancestry without changing the user's displayed/navigation path.
-            let parentPath = DesktopInteractionPolicy.treePath(parent.url)
-            let childPath = DesktopInteractionPolicy.treePath(child.url)
+            let parentPath = DesktopInteractionPolicy.treeListingPath(parent.url)
+            let childPath = currentTreePath ?? DesktopInteractionPolicy.treeListingPath(child.url)
             if parentPath == "/" || childPath == parentPath || childPath.hasPrefix(parentPath + "/") { return true }
         }
 #endif
@@ -786,8 +1100,44 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         return false
     }
 
+#if targetEnvironment(macCatalyst)
+    private func prepareTreeReveal(for directory: FileEntry, resolvedPath: String? = nil) {
+        treePathPreparation?.cancel()
+        treePathPreparation = nil
+        if directory.onlineArchive != nil {
+            currentTreePath = nil
+            pendingTreeRevealPath = nil
+            return
+        }
+        let url = directory.url
+        let initialPath = resolvedPath ?? DesktopInteractionPolicy.treeListingPath(url)
+        currentTreePath = initialPath
+        pendingTreeRevealPath = initialPath
+        guard resolvedPath == nil else { return }
+        let revision = navigationRevision
+        // realpath can block in SMB metadata lookup. Keep tree rebuilds on
+        // the spelling we already know until the separate lookup finishes.
+        let operation = BlockOperation { [weak self] in
+            let canonical = DesktopInteractionPolicy.treePath(url)
+            guard canonical != initialPath else { return }
+            DispatchQueue.main.async {
+                guard let self, self.navigationRevision == revision else { return }
+                self.currentTreePath = canonical
+                self.pendingTreeRevealPath = canonical
+                _ = self.ensureTreePathVisible(self.rootNode, target: self.currentDirectory)
+                self.rebuildTree()
+            }
+        }
+        treePathPreparation = operation
+        Self.treeListingQueue.addOperation(operation)
+    }
+#endif
+
     func openDirectory(_ directory: FileEntry) {
         viewController?.activePane = self
+#if targetEnvironment(macCatalyst)
+        if let archive = currentDirectory.onlineArchive, directory.onlineArchive !== archive { closeOnline() }
+#endif
         guard currentDirectory.key() != directory.key() else { return }
         backHistory.append(currentDirectory)
         forwardHistory.removeAll()
@@ -797,13 +1147,20 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
     private func navigationKey(_ entry: FileEntry) -> String {
         // Foundation may return /private/tmp children for a typed /tmp URL.
         // Keep the actual selection key; normalize only this navigation match.
-        entry.url.standardizedFileURL.path + String(entry.key().dropFirst(entry.url.path.count))
+        entry.key(standardizingForNavigation: true)
     }
+#if !targetEnvironment(macCatalyst)
+    func revealSharedDownload(_ entry: FileEntry) {
+        reentrySelection = (navigationKey(currentDirectory), navigationKey(entry))
+    }
+#endif
+
     private func showDirectory(_ directory: FileEntry) {
+        navigationRevision = UUID()
         if reentrySelection?.directory != navigationKey(directory) { reentrySelection = nil }
         currentDirectory = directory
 #if targetEnvironment(macCatalyst)
-        pendingTreeRevealPath = DesktopInteractionPolicy.treePath(directory.url)
+        prepareTreeReveal(for: directory)
 #endif
         if !isEntryInside(rootNode.entry, directory) {
             treeGeneration += 1
@@ -816,9 +1173,96 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
 #endif
         rebuildTree()
         refreshFiles()
+#if targetEnvironment(macCatalyst)
+        syncActiveTab()
+#endif
     }
+
+#if targetEnvironment(macCatalyst)
+    private var tabsRestored = false
+
+    private func restorePersistedTabsIfNeeded() {
+        guard !tabsRestored else { return }
+        tabsRestored = true
+        let fallbackPath = currentDirectory?.url.path ?? "/"
+        let fallbackTitle = (currentDirectory?.name().isEmpty == false ? currentDirectory?.name() : currentDirectory?.displayPath()) ?? "/"
+        tabState = CommanderPaneTabState.load(from: .commander, forPane: title, fallbackPath: fallbackPath, fallbackTitle: fallbackTitle)
+    }
+
+    private func persistTabs() {
+        tabState.save(to: .commander, forPane: title)
+    }
+
+    func syncActiveTab() {
+        guard !isBrowsingOnlineArchive, let current = currentDirectory, current.url.isFileURL else {
+            refreshTabBar()
+            return
+        }
+        let label = current.name().isEmpty ? current.displayPath() : current.name()
+        tabState.updateActiveTab(path: current.url.path, title: label)
+        persistTabs()
+        refreshTabBar()
+    }
+
+    func refreshTabBar() {
+        guard let theme = viewController?.theme else { return }
+        tabBar?.render(state: tabState, theme: theme)
+    }
+
+    func openNewTab() {
+        guard onlineNavigation == nil, !isBrowsingOnlineArchive, let current = currentDirectory, current.url.isFileURL else { return }
+        let label = current.name().isEmpty ? current.displayPath() : current.name()
+        guard tabState.openNewTab(path: current.url.path, title: label) != nil else { return }
+        viewController?.activePane = self
+        persistTabs()
+        refreshTabBar()
+    }
+
+    func selectTab(at index: Int) {
+        guard onlineNavigation == nil, !isBrowsingOnlineArchive, let tab = tabState.selectTab(at: index) else { return }
+        persistTabs()
+        navigateToTab(tab)
+    }
+
+    func closeTab(at index: Int) {
+        guard onlineNavigation == nil, !isBrowsingOnlineArchive, let tab = tabState.closeTab(at: index) else { return }
+        persistTabs()
+        navigateToTab(tab)
+    }
+
+    func closeActiveTab() {
+        guard onlineNavigation == nil, !isBrowsingOnlineArchive, let tab = tabState.closeActiveTab() else { return }
+        persistTabs()
+        navigateToTab(tab)
+    }
+
+    func selectNextTab() {
+        guard onlineNavigation == nil, !isBrowsingOnlineArchive, let tab = tabState.selectNextTab() else { return }
+        persistTabs()
+        navigateToTab(tab)
+    }
+
+    func selectPreviousTab() {
+        guard onlineNavigation == nil, !isBrowsingOnlineArchive, let tab = tabState.selectPreviousTab() else { return }
+        persistTabs()
+        navigateToTab(tab)
+    }
+
+    private func navigateToTab(_ tab: CommanderPaneTab) {
+        viewController?.activePane = self
+        let url = URL(fileURLWithPath: tab.path, isDirectory: true)
+        let entry = FileEntry(url: url, parent: nil)
+        if currentDirectory?.key() != entry.key() {
+            showDirectory(entry)
+        } else {
+            refreshTabBar()
+        }
+        viewController?.updateDesktopWindowTitle()
+    }
+#endif
     
     func refreshFiles() {
+        let metricBegan = CommanderPaneMetrics.begin()
         let directory = currentDirectory!
         listingGeneration += 1
         let generation = listingGeneration
@@ -838,12 +1282,22 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
 #if targetEnvironment(macCatalyst)
         observeCloudDirectory(directory.url)
 #endif
-        Self.listingQueue.addOperation { [weak self] in
+        cancelFileListings()
+#if targetEnvironment(macCatalyst)
+        let useRemoteQueue = directory.thumbnailIsOnRemoteStorage ||
+            HostFileSystem.usesRemoteDirectoryListing(directory.url, resolvedPath: currentTreePath)
+        let queue = useRemoteQueue ? remoteFileListingQueue : fileListingQueue
+#else
+        let queue = fileListingQueue
+#endif
+        queue.addOperation { [weak self] in
             let result = Result { try directory.readChildren(directoriesOnly: false) }
             DispatchQueue.main.async {
                 guard let self, self.listingGeneration == generation,
                       self.currentDirectory.key() == directory.key() else { return }
                 self.finishListing(result)
+                if metricBegan != nil { self.fileList?.layoutIfNeeded() }
+                CommanderPaneMetrics.record("listing-layout", began: metricBegan, count: self.allEntries.count, visible: self.visibleEntries.count)
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
@@ -854,12 +1308,39 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
     }
 
 #if targetEnvironment(macCatalyst)
+    private func refreshListingForChangedMountedThumbnail() {
+        let revision = navigationRevision, directory = currentDirectory.key()
+        guard !listingPending,
+              mountedThumbnailRefresh?.revision != revision || mountedThumbnailRefresh?.directory != directory else { return }
+        mountedThumbnailRefresh = (revision, directory)
+        let generation = listingGeneration
+        // Opening an SMB file may refresh its lease-cached timestamps.
+        // Coalesce affected rows and rebuild them with a current listing.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, self.navigationRevision == revision, self.currentDirectory.key() == directory,
+                  self.listingGeneration == generation, !self.listingPending,
+                  self.fileList?.window != nil else { return }
+            self.refreshFiles()
+        }
+    }
+
     private func observeCloudDirectory(_ url: URL) {
-        guard cloudObserver?.presentedItemURL != url else { return }
+        guard cloudObservation?.url != url else { return }
+        let request = UUID()
+        cloudObservation = (url, request)
         cloudObserver?.stop()
         cloudObserver = nil
         cloudRefreshWork?.cancel()
-        guard HostFileSystem.isCloudStorage(url) else { return }
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            guard HostFileSystem.isCloudStorage(url) else { return }
+            DispatchQueue.main.async {
+                guard let self, self.cloudObservation?.request == request, self.currentDirectory.url == url else { return }
+                self.startObservingCloudDirectory(url)
+            }
+        }
+    }
+
+    private func startObservingCloudDirectory(_ url: URL) {
         cloudObserver = CloudDirectoryObserver(url: url) { [weak self] in
             DispatchQueue.main.async {
                 guard let self, self.currentDirectory.url == url else { return }
@@ -900,12 +1381,17 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
             // language; retain the stable diagnostic code, not a frozen OS sentence.
             let failure = HistoryFailure(error)
             let diagnostic = "(\(failure.domain) \(failure.code))"
-            let message = HostFileSystem.cloudClientName(for: currentDirectory.url).map {
-                String(format: L10n.get(HostFileSystem.isDisabledProvider(error as NSError)
-                    ? "cloud_domain_disabled" : "cloud_unavailable"), $0) + "\n" + diagnostic
-            } ?? String(format: L10n.get("directory_error"),
-                        (currentDirectory.isZipArchive() || currentDirectory.zipPath != nil
-                            ? CommanderArchiveFailure.presentation(error) : failure.message) + "\n" + diagnostic)
+            let message: String
+            if failure.domain == "OpenCommander.FileSafety", failure.code == NativeDirectoryContents.ext4NameConflictCode {
+                message = failure.message
+            } else {
+                message = HostFileSystem.cloudClientName(for: currentDirectory.url).map {
+                    String(format: L10n.get(HostFileSystem.isDisabledProvider(error as NSError)
+                        ? "cloud_domain_disabled" : "cloud_unavailable"), $0) + "\n" + diagnostic
+                } ?? String(format: L10n.get("directory_error"),
+                            (currentDirectory.isZipArchive() || currentDirectory.zipPath != nil
+                                ? CommanderArchiveFailure.presentation(error) : failure.message) + "\n" + diagnostic)
+            }
 #else
             let message = L10n.get(MobileStorageIssue.key(for: error))
 #endif
@@ -928,6 +1414,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
     }
 
     private func applyListingOrder() {
+        let metricBegan = CommanderPaneMetrics.begin()
         let filtered = allEntries.filter { nameFilter.isEmpty || $0.name().localizedCaseInsensitiveContains(nameFilter) }
         // readChildren already sorts directory-first/natural-name in the worker.
         // Do not repeat that expensive comparison on the UI thread for the
@@ -951,6 +1438,8 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         updateSelectionStatus()
         let emptyMessage = listingPending ? "directory_loading" : (nameFilter.isEmpty ? "directory_empty" : "filter_no_matches")
         showDirectoryMessage(visibleEntries.isEmpty ? L10n.get(emptyMessage) : nil, retry: false)
+        if metricBegan != nil { fileList?.layoutIfNeeded() }
+        CommanderPaneMetrics.record("filter-sort-layout", began: metricBegan, count: allEntries.count, visible: visibleEntries.count)
     }
 
     private func showDirectoryMessage(_ message: String?, retry: Bool) {
@@ -1055,7 +1544,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         // Ancestors load asynchronously. Retain explicit navigation's reveal
         // until its row arrives; ordinary hover rebuilds keep the anchor above.
         if let target = pendingTreeRevealPath, let row = flatTree.firstIndex(where: {
-            DesktopInteractionPolicy.treePath($0.entry.url) == target
+            DesktopInteractionPolicy.treeListingPath($0.entry.url) == target
         }) {
             treeList?.scrollToRow(at: IndexPath(row: row, section: 0), at: .middle, animated: false)
             pendingTreeRevealPath = nil
@@ -1072,6 +1561,39 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         rebuildTree()
     }
 
+#if targetEnvironment(macCatalyst)
+    /// A detached mount path can still be an ordinary directory on the host.
+    /// Drop stale navigation entries before a fresh listing can mistake it for the volume.
+    func leaveDisconnectedMounts(_ mounts: [HostFileSystem.StorageLocation]) -> HostFileSystem.StorageLocation? {
+        func disconnectedMount(for entry: FileEntry) -> HostFileSystem.StorageLocation? {
+            mounts.lazy.filter { mount in
+                DesktopLocationPreferences.containsDirectory(entry.url, originalPath: mount.preferencePath, resolvedURL: mount.url)
+            }.max { $0.url.path.count < $1.url.path.count }
+        }
+        backHistory.removeAll { disconnectedMount(for: $0) != nil }
+        forwardHistory.removeAll { disconnectedMount(for: $0) != nil }
+        guard let mount = disconnectedMount(for: currentDirectory) else { return nil }
+        let fallback = backHistory.last ?? FileEntry(url: HostFileSystem.homeDirectory, parent: nil, knownDirectory: true)
+        if backHistory.last?.key() == fallback.key() { backHistory.removeLast() }
+        setRoot(fallback, recordHistory: false)
+        rebuildTree()
+        refreshFiles()
+        return mount
+    }
+
+    func refreshAfterRestoringLocationAccess() {
+        guard onlineNavigation == nil else { return }
+        treeGeneration += 1
+        expandedTreeKeys = Set(flatTree.filter { $0.expanded }.map { $0.entry.key() })
+        rootNode.children.removeAll()
+        rootNode.loaded = false
+        loadChildren(for: rootNode)
+        rebuildTree()
+        refreshFiles()
+        syncActiveTab()
+    }
+#endif
+
     private func rebuildNode(entry: FileEntry, depth: Int, expandedKeys: Set<String>) -> TreeNode {
         let node = TreeNode(entry: entry, depth: depth)
         node.expanded = depth == 0 || expandedKeys.contains(entry.key())
@@ -1086,8 +1608,8 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
     private func ensureTreePathVisible(_ node: TreeNode, target: FileEntry) -> Bool {
         if node.entry.key() == target.key() { return true }
 #if targetEnvironment(macCatalyst)
-        if node.entry.isPhysicalDirectory(), target.isPhysicalDirectory(),
-           DesktopInteractionPolicy.treePath(node.entry.url) == DesktopInteractionPolicy.treePath(target.url) { return true }
+        if target.zipPath == nil, node.entry.isPhysicalDirectory(),
+           DesktopInteractionPolicy.treeListingPath(node.entry.url) == currentTreePath { return true }
 #endif
         if !node.loaded { loadChildren(for: node) }
         for child in node.children where isEntryInside(child.entry, target) {
@@ -1106,20 +1628,14 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         updateSelectionStatus()
         return
 #else
-        let directoryPath = directory.url.standardizedFileURL.path
-        let homePath = HostFileSystem.homeDirectory.standardizedFileURL.path
-        let volumePaths = Set((FileManager.default.mountedVolumeURLs(
-            includingResourceValuesForKeys: nil,
-            options: [.skipHiddenVolumes]
-        ) ?? []).map { $0.standardizedFileURL.path })
-        if directoryPath == "/" || directoryPath == homePath || volumePaths.contains(directoryPath) ||
-            HostFileSystem.isCloudStorage(directory.url) {
-            currentDirectoryBytes = -2
-            updateSelectionStatus()
-            return
-        }
         DispatchQueue.global(qos: .utility).async {
-            let bytes = directory.contentBytes()
+            let directoryPath = directory.url.standardizedFileURL.path
+            let homePath = HostFileSystem.homeDirectory.standardizedFileURL.path
+            // An unrelated remote mount can stall a full volume enumeration.
+            // Query the filesystem containing this pane's directory only.
+            let skipSize = directoryPath == "/" || directoryPath == homePath ||
+                HostFileSystem.isCloudStorage(directory.url) || HostFileSystem.isBrowsableVolumeRoot(at: directory.url)
+            let bytes: Int64 = skipSize ? -2 : directory.contentBytes()
             DispatchQueue.main.async {
                 guard self.listingGeneration == generation, self.currentDirectory.key() == directory.key() else { return }
                 self.currentDirectoryBytes = bytes
@@ -1172,6 +1688,9 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
 #endif
 
     @objc private func activatePane() {
+#if targetEnvironment(macCatalyst)
+        viewController?.filePaneReceivedFocus()
+#endif
         viewController?.activePane = self
         viewController?.updateDesktopActions()
     }
@@ -1182,12 +1701,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
 #if targetEnvironment(macCatalyst)
         var input = value
         if input.hasSuffix("!/") { input.removeLast(2) }
-        guard let local = CommanderTools.searchDirectory(input) else {
-            updateSelectionStatus()
-            viewController?.updateGlobalStatus(L10n.get("path_invalid"))
-            return
-        }
-        let path = local.path
+        viewController?.openTypedDesktopLocation(input, in: self)
 #else
         var path = value.trimmingCharacters(in: .whitespacesAndNewlines)
         if path.hasPrefix("/Documents") {
@@ -1195,7 +1709,6 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
             path = documents + String(path.dropFirst("/Documents".count))
         }
         if path.hasSuffix("!/") { path.removeLast(2) }
-#endif
         guard !path.isEmpty else {
             updateSelectionStatus()
             viewController?.updateGlobalStatus(L10n.get("path_empty"))
@@ -1217,6 +1730,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         rebuildTree()
         refreshFiles()
         viewController?.updateGlobalStatus(L10n.get("folder_opened"))
+#endif
     }
     
     private func addVisibleNode(_ node: TreeNode) {
@@ -1233,7 +1747,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         // A refresh creates new nodes, so failures and empty startup listings retry.
         node.loaded = true
         let generation = treeGeneration
-        Self.listingQueue.addOperation { [weak self, weak node] in
+        Self.treeListingQueue.addOperation { [weak self, weak node] in
             guard let node else { return }
             let entries = (try? node.entry.readChildren(directoriesOnly: true)) ?? []
             DispatchQueue.main.async {
@@ -1254,7 +1768,7 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
     func updateSelectionStatus() {
         viewController?.updateDesktopActions()
         guard let selectionText = selectionText, let pathText = pathText else { return }
-        let sizeStr = currentDirectoryBytes >= 0 ? ByteCountFormatter.string(fromByteCount: currentDirectoryBytes, countStyle: .file) : (currentDirectoryBytes == -2 ? "—" : "...")
+        let sizeStr = currentDirectoryBytes >= 0 ? L10n.fileSize(currentDirectoryBytes) : (currentDirectoryBytes == -2 ? "—" : "...")
         selectionText.text = listingPending ? L10n.get("directory_loading") : "\(selectedKeys.count)/\(visibleEntries.count) | \(sizeStr)"
         // A background size scan must not overwrite a path being typed.
 #if targetEnvironment(macCatalyst)
@@ -1296,6 +1810,13 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
             let entry = visibleEntries[indexPath.row]
             
             cell.configure(with: entry, theme: viewController!.theme, isSelected: selectedKeys.contains(entry.key()))
+#if targetEnvironment(macCatalyst)
+            cell.mountedThumbnailVersionChanged = { [weak self, weak cell, weak tableView] in
+                guard let self, let cell, let index = tableView?.indexPath(for: cell),
+                      self.visibleEntries.indices.contains(index.row), self.visibleEntries[index.row] === entry else { return }
+                self.refreshListingForChangedMountedThumbnail()
+            }
+#endif
             cell.activateEntry = { [weak self, weak tableView] in
                 guard let self, let tableView, let row = self.visibleEntries.firstIndex(where: { $0.key() == entry.key() }) else { return }
 #if targetEnvironment(macCatalyst)
@@ -1311,9 +1832,20 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
         }
     }
     
+    func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+        (cell as? FileCell)?.requestThumbnailIfNeeded()
+    }
+
+    func tableView(_ tableView: UITableView, didEndDisplaying cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+        (cell as? FileCell)?.cancelThumbnailRequest()
+    }
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         viewController?.view.endEditing(true)
         tableView.deselectRow(at: indexPath, animated: true)
+#if targetEnvironment(macCatalyst)
+        viewController?.filePaneReceivedFocus()
+#endif
         viewController?.activePane = self
         
         if tableView === treeList {
@@ -1382,17 +1914,25 @@ class CommanderPane: NSObject, UITableViewDataSource, UITableViewDelegate, UITex
 extension CommanderPane {
     func tableView(_ tableView: UITableView, contextMenuConfigurationForRowAt indexPath: IndexPath,
                    point: CGPoint) -> UIContextMenuConfiguration? {
-        let entry = tableView === treeList ? flatTree[indexPath.row].entry : visibleEntries[indexPath.row]
+        let fromTree = tableView === treeList
+        let entry: FileEntry
+        if fromTree {
+            guard flatTree.indices.contains(indexPath.row) else { return nil }
+            entry = flatTree[indexPath.row].entry
+        } else {
+            guard visibleEntries.indices.contains(indexPath.row) else { return nil }
+            entry = visibleEntries[indexPath.row]
+        }
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             guard let self, let controller = self.viewController else { return nil }
             controller.activePane = self
             self.viewController?.view.endEditing(true)
-            if !self.selectedKeys.contains(entry.key()) {
+            if !fromTree, !self.selectedKeys.contains(entry.key()) {
                 self.selectedKeys = DesktopInteractionPolicy.contextSelection(clicked: entry.key(), selected: self.selectedKeys)
                 self.updateSelectionStatus()
                 self.fileList.reloadData()
             }
-            var actions: [UIAction] = [
+            var actions: [UIMenuElement] = [
                 UIAction(title: L10n.get("open"), image: UIImage(systemName: "arrow.up.forward.app")) { _ in
                     controller.activePane = self
                     if entry.opensInPaneByDefault() { self.openDirectory(entry) }
@@ -1428,8 +1968,9 @@ extension CommanderPane {
                 })
             }
             actions.append(UIAction(title: L10n.get("file_info"), image: UIImage(systemName: "info.circle")) { _ in
-                selectEntry(preserveSelection: false)
-                controller.showFileInfo()
+                guard !controller.operationInProgress else { return }
+                if !fromTree { selectEntry(preserveSelection: false) }
+                controller.loadFileInfo(entry)
             })
             if entry.isPhysical() {
                 for (title, selector) in [("copy", #selector(ViewController.copySelectionToClipboard)),
@@ -1440,6 +1981,36 @@ extension CommanderPane {
                         selectEntry()
                         controller.perform(selector)
                     })
+                }
+            }
+            if tableView === self.fileList {
+                let selection = self.selectedEntries()
+                let urls = selection.map(\.url)
+                if selection.allSatisfy(\.offersCloudMenu),
+                   let cloud = controller.cloudMenuSelection(for: urls),
+                   let website = CloudConnection.website(for: cloud.provider) {
+                    let copy = UIAction(title: L10n.get("cloud_copy_online_path"), image: UIImage(systemName: "doc.on.doc")) { [weak self, weak controller] _ in
+                        guard let self else { return }
+                        let directory = self.currentDirectory.url
+                        let clipboardVersion = UIPasteboard.general.changeCount
+                        DispatchQueue.global(qos: .userInitiated).async {
+                            let valid = urls.allSatisfy(HostFileSystem.isUnaliasedCloudMenuEntry)
+                            DispatchQueue.main.async { [weak self, weak controller] in
+                                guard let self, self.currentDirectory.url == directory,
+                                      UIPasteboard.general.changeCount == clipboardVersion else { return }
+                                guard valid else {
+                                    controller?.showScrollableDialog(title: L10n.get("cloud_copy_online_path"),
+                                                                     message: L10n.get("cloud_invalid"))
+                                    return
+                                }
+                                UIPasteboard.general.string = cloud.paths.joined(separator: "\n")
+                            }
+                        }
+                    }
+                    let open = UIAction(title: L10n.get("cloud_open_provider_website"), image: UIImage(systemName: "safari")) { _ in
+                        UIApplication.shared.open(website)
+                    }
+                    actions.append(UIMenu(title: L10n.get("cloud_storage") + " · " + cloud.name, children: [copy, open]))
                 }
             }
             return UIMenu(children: actions)
@@ -1466,8 +2037,11 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
 #if targetEnvironment(macCatalyst)
     private func archiveProvider(_ entry: FileEntry) -> NSItemProvider {
         let archive = entry.url, member = entry.zipPath!
+        let archiveUse = Result { try entry.onlineArchive?.retainUse() }
         let type = entry.zipDirectory ? UTType.folder : (UTType(filenameExtension: (entry.name() as NSString).pathExtension) ?? .data)
         return FileDropTransfer.materializingProvider(name: entry.name(), type: type) { root, progress in
+            let use = try archiveUse.get()
+            defer { withExtendedLifetime(use) {} }
             let scoped = archive.startAccessingSecurityScopedResource()
             defer { if scoped { archive.stopAccessingSecurityScopedResource() } }
             let output = root.appendingPathComponent("content")
@@ -1489,18 +2063,21 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
         DesktopBridge.shared?.registerOnlineDragSource(archiveDragSourceID, items: { [weak self] point in
             guard let self, self.onlineBrowser == nil, let window = self.fileList.window, window.isKeyWindow,
                   self.viewController?.presentedViewController == nil,
-                  self.viewController?.operationInProgress == false else { return [] }
+                  self.viewController?.operationInProgress == false else { return nil }
             let point = CGPoint(x: point.x * window.bounds.width, y: point.y * window.bounds.height)
             let local = self.fileList.convert(point, from: window)
             guard CommanderVisibleHit.contains(local, in: self.fileList), let index = self.fileList.indexPathForRow(at: local),
-                  self.visibleEntries.indices.contains(index.row) else { return [] }
+                  self.visibleEntries.indices.contains(index.row) else { return nil }
             let entry = self.visibleEntries[index.row]
-            guard entry.zipPath != nil, !entry.isUpButton else { return [] }
+            guard entry.zipPath != nil, !entry.isUpButton else { return nil }
             let entries = self.selectedKeys.contains(entry.key()) ? self.visibleEntries.filter { self.selectedKeys.contains($0.key()) } : [entry]
-            return entries.filter { $0.zipPath != nil && !$0.isUpButton }.map { entry in
-                entry.dragProvider = self.archiveProvider(entry)
-                return ["token": entry.registerArchiveDrag(), "name": entry.name(),
-                        "type": (entry.zipDirectory ? UTType.folder : (UTType(filenameExtension: (entry.name() as NSString).pathExtension) ?? .data)).identifier]
+            return { [weak self] in
+                guard let self else { return [] }
+                return entries.filter { $0.zipPath != nil && !$0.isUpButton }.map { entry in
+                    entry.dragProvider = self.archiveProvider(entry)
+                    let type = entry.zipDirectory ? UTType.folder : (UTType(filenameExtension: (entry.name() as NSString).pathExtension) ?? .data)
+                    return ["token": entry.registerArchiveDrag(), "name": entry.name(), "type": type.identifier]
+                }
             }
         }, write: { token, destination, completion in
             guard let provider = FileEntry.archiveDrag(token)?.dragProvider else {
@@ -1514,7 +2091,7 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
                         defer { batch.releaseResources() }
                         do {
                             guard let file = batch.items.first else { throw CocoaError(.fileReadUnknown) }
-                            try FileManager.default.copyItem(at: file.url, to: destination)
+                            _ = try SafeFileOperations.copyReplacing(source: file.url, destination: destination, replace: false)
                             completion(nil)
                         } catch { completion(error as NSError) }
                     }
@@ -1555,6 +2132,11 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
             provider = FileDropTransfer.provider(for: entry.url)
 #endif
             let item = UIDragItem(itemProvider: provider)
+#if targetEnvironment(macCatalyst)
+            let name = entry.name()
+            let folder = entry.isListedPhysicalDirectory || entry.zipDirectory
+            item.previewProvider = { CommanderDragPreview.make(name: name, folder: folder) }
+#endif
             entry.dragProvider = provider
             item.localObject = entry
             return item
@@ -1585,16 +2167,21 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
         let location = CGPoint(x: point.x * window.bounds.width, y: point.y * window.bounds.height)
         for table in [fileList, treeList].compactMap({ $0 }) {
             let local = table.convert(location, from: window)
-            guard let target = targetForDrop(in: table, point: local), target.canWriteDirectory(),
-                  CommanderDropPolicy.accepts(urls.map { ($0, (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true) }, target: target.url) else { continue }
+            // An ancestor path is unsafe even before the source type is known.
+            // Keep draggingEntered/Updated independent of network metadata.
+            guard let target = targetForDrop(in: table, point: local), target.isPhysical(),
+                  CommanderDropPolicy.accepts(urls.map { ($0, true) }, target: target.url),
+                  dropWriteTarget != target.url || dropTargetWritable != false else { continue }
             if commit {
+                let binding = dropWriteTarget == target.url ? dropTargetBinding : nil
                 stopDropHover()
                 controller.activePane = self
-                controller.receiveExternalDrop(providers: urls.map { FileDropTransfer.provider(for: $0) }, targetDirectory: target,
-                    moveOverride: FileDropAction.externalMove(modifiers: modifiers, moveMode: controller.moveMode))
+                controller.receiveNativeFileDrop(urls, targetDirectory: target,
+                    move: FileDropAction.externalMove(modifiers: modifiers, moveMode: controller.moveMode), binding: binding)
             } else {
                 dropHoverTable = table; currentDropSession = nil; nativeDropPoint = location
                 trackDropTarget(table, target: target)
+                updateDropIndicator(in: table, at: local, target: target.url)
             }
             return true
         }
@@ -1632,6 +2219,9 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
         return local.filter { $0.isPhysical() }.isEmpty || CommanderDropPolicy.accepts(local.filter { $0.isPhysical() }.map { ($0.url, $0.offersDirectoryDrop) }, target: target.url)
     }
     private func stopDropHover() {
+        dropIndicator.clear()
+        dropWriteProbe?.cancel(); dropWriteProbe = nil
+        dropWriteTarget = nil; dropTargetWritable = nil; dropTargetBinding = nil
         dropHoverWork?.cancel(); dropHoverWork = nil; dropHoverKey = nil
         dropScrollTimer?.invalidate(); dropScrollTimer = nil
         dropHoverTable = nil; currentDropSession = nil; nativeDropPoint = nil
@@ -1640,6 +2230,41 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
         dropHoverTable = table; currentDropSession = session
         nativeDropPoint = nil
         trackDropTarget(table, target: target)
+    }
+    private func folderDropRow(in table: UITableView, at point: CGPoint) -> IndexPath? {
+        guard let row = table.indexPathForRow(at: point) else { return nil }
+        if table === treeList || (visibleEntries.indices.contains(row.row) && visibleEntries[row.row].offersDirectoryDrop) {
+            return row
+        }
+        return nil
+    }
+    private func updateDropIndicator(in table: UITableView, at point: CGPoint, target: URL) {
+        if dropWriteTarget == target {
+            if dropTargetWritable == true { dropIndicator.show(in: table, row: folderDropRow(in: table, at: point)) }
+            return
+        }
+        dropIndicator.clear()
+        dropWriteProbe?.cancel()
+        dropWriteTarget = target; dropTargetWritable = nil; dropTargetBinding = nil
+        dropWriteProbe = Task { @MainActor [weak self] in
+            // A sweep across tree rows should never query every volume it crosses.
+            try? await Task.sleep(nanoseconds: 80_000_000)
+            guard !Task.isCancelled else { return }
+            let binding = await Task.detached(priority: .userInitiated) { () -> FileDropDestination? in
+                guard let binding = FileDropDestination(target), FileEntry.allowsWriting(to: target), binding.isCurrent else { return nil }
+                return binding
+            }.value
+            guard !Task.isCancelled, let self, self.dropWriteTarget == target,
+                  let table = self.dropHoverTable,
+                  let point = self.currentDropSession.map({ FileDropTransfer.location($0, in: table) })
+                    ?? self.nativeDropPoint.map({ table.convert($0, from: table.window) }) else { return }
+            let writable = binding != nil
+            self.dropTargetWritable = writable
+            self.dropTargetBinding = binding
+            CommanderDragDiagnostics.event(writable ? "drop target writable" : "drop target read-only")
+            guard writable, self.targetForDrop(in: table, point: point)?.url == target else { return }
+            self.dropIndicator.show(in: table, row: self.folderDropRow(in: table, at: point))
+        }
     }
     private func trackDropTarget(_ table: UITableView, target: FileEntry) {
         let hoverKey = table === treeList ? target.key() : nil
@@ -1682,33 +2307,48 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
             stopDropHover()
             return UITableViewDropProposal(operation: .forbidden)
         }
-        trackDrop(tableView, session: session, target: target)
         let archiveExport = session.items.contains { FileEntry.resolveDrag($0)?.zipPath != nil }
         let operation = FileDropAction.proposal(moveMode: viewController?.moveMode == true,
                                                allowsMove: session.allowsMoveOperation, archive: archiveExport)
+        guard operation != .forbidden else { stopDropHover(); return UITableViewDropProposal(operation: .forbidden) }
+        trackDrop(tableView, session: session, target: target)
         // Dropping on background means copying into the current directory, not
         // into a table row (which does not even exist for an empty directory).
-        let row = tableView.indexPathForRow(at: FileDropTransfer.location(session, in: tableView))
-        let intoFolder = row.map { index in
-            tableView === treeList || (visibleEntries.indices.contains(index.row) && visibleEntries[index.row].offersDirectoryDrop)
-        } ?? false
-        return UITableViewDropProposal(operation: operation, intent: intoFolder ? .insertIntoDestinationIndexPath : .unspecified)
+        let point = FileDropTransfer.location(session, in: tableView)
+        updateDropIndicator(in: tableView, at: point, target: target.url)
+        guard dropTargetWritable != false else { return UITableViewDropProposal(operation: .forbidden) }
+        let row = folderDropRow(in: tableView, at: point)
+        return UITableViewDropProposal(operation: operation, intent: row == nil ? .unspecified : .insertIntoDestinationIndexPath)
     }
     
     func tableView(_ tableView: UITableView, performDropWith coordinator: UITableViewDropCoordinator) {
         guard coordinator.proposal.operation == .copy || coordinator.proposal.operation == .move else { return }
         CommanderDragDiagnostics.event("drop committed pane \(title)")
-        stopDropHover()
-        guard self.tableView(tableView, canHandle: coordinator.session),
-              let target = targetForDrop(in: tableView, session: coordinator.session), target.canWriteDirectory(), permittedDrop(coordinator.session, target: target),
-              let controller = viewController else { return }
-        controller.activePane = self
 #if targetEnvironment(macCatalyst)
         let online = coordinator.items.compactMap { OneDriveSelection.resolve($0.dragItem) }
+        online.forEach { $0.claimInternalDrop() }
+#endif
+        guard self.tableView(tableView, canHandle: coordinator.session),
+              let target = targetForDrop(in: tableView, session: coordinator.session), permittedDrop(coordinator.session, target: target),
+              let controller = viewController else { stopDropHover(); return }
+#if targetEnvironment(macCatalyst)
+        let knownReadOnly = dropWriteTarget == target.url && dropTargetWritable == false
+#endif
+        let binding = dropWriteTarget == target.url ? dropTargetBinding : nil
+        stopDropHover()
+#if targetEnvironment(macCatalyst)
+        guard !knownReadOnly, target.isPhysical() else { return }
+#else
+        guard target.canWriteDirectory() else { return }
+#endif
+        controller.activePane = self
+#if targetEnvironment(macCatalyst)
         if let first = online.first {
-            guard online.count == coordinator.items.count, online.allSatisfy({ $0.browser === first.browser && $0.generation == first.generation }) else { return }
+            guard online.count == coordinator.items.count,
+                  online.allSatisfy({ $0.browser === first.browser && $0.generation == first.generation }) else { return }
             let selection = OneDriveSelection(browser: first.browser, items: online.flatMap(\.items), generation: first.generation)
-            first.browser.exportOnline(selection, to: target.url, move: coordinator.proposal.operation == .move)
+            selection.parentID = first.parentID
+            controller.exportOnlineSelection(selection, to: target, move: coordinator.proposal.operation == .move, dropDestination: binding)
             return
         }
 #endif
@@ -1716,7 +2356,7 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
         if archiveEntries.count == coordinator.items.count, archiveEntries.contains(where: { $0.zipPath != nil }) {
             controller.receiveExternalDrop(providers: coordinator.items.map {
                 FileEntry.resolveDrag($0.dragItem)?.dragProvider ?? $0.dragItem.itemProvider
-            }, targetDirectory: target, forceCopy: true)
+            }, targetDirectory: target, forceCopy: true, binding: binding)
             return
         }
         if let sourcePane = coordinator.session.localDragSession?.localContext as? CommanderPane {
@@ -1725,14 +2365,14 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
             if sources.contains(where: { $0.zipPath != nil }) {
                 controller.receiveExternalDrop(providers: coordinator.items.map {
                     ($0.dragItem.localObject as? FileEntry)?.dragProvider ?? $0.dragItem.itemProvider
-                }, targetDirectory: target, forceCopy: true)
+                }, targetDirectory: target, forceCopy: true, binding: binding)
                 return
             }
             controller.runFileOperation(sources: sources, sourcePane: sourcePane, targetDirectory: target,
-                                        move: coordinator.proposal.operation == .move)
+                                        move: coordinator.proposal.operation == .move, dropDestination: binding)
         } else {
             controller.receiveExternalDrop(providers: coordinator.items.map { $0.dragItem.itemProvider }, targetDirectory: target,
-                                           moveOverride: FileDropAction.externalMove(moveMode: controller.moveMode))
+                                           moveOverride: FileDropAction.externalMove(moveMode: controller.moveMode), binding: binding)
         }
     }
 
@@ -1755,6 +2395,17 @@ extension CommanderPane: UITableViewDragDelegate, UITableViewDropDelegate {
 }
 
 extension CommanderPane {
+#if targetEnvironment(macCatalyst)
+    func stepFileSelection(forward: Bool) {
+        guard let row = DesktopInteractionPolicy.adjacentRow(visible: visibleEntries.map { $0.key() },
+            selected: selectedKeys, anchor: selectionAnchor, forward: forward) else { return }
+        let index = IndexPath(row: row, section: 0)
+        (fileList as? CommanderSelectionTableView)?.resetSelectionModifiers()
+        tableView(fileList, didSelectRowAt: index)
+        if fileList.cellForRow(at: index) == nil { fileList.scrollToRow(at: index, at: .middle, animated: false) }
+    }
+#endif
+
     func selectedEntries() -> [FileEntry] {
 #if targetEnvironment(macCatalyst)
         if onlineNavigation != nil { return [] }
@@ -1777,8 +2428,10 @@ class FileCell: UITableViewCell {
         cache.totalCostLimit = 8 * 1024 * 1024
         return cache
     }()
+    private var thumbnailJob: (id: UUID, queue: ThumbnailWorkQueue)?
     private var thumbnailRequest: QLThumbnailGenerator.Request?
-    private var representedKey: String?
+    private var thumbnailEntry: FileEntry?
+    var mountedThumbnailVersionChanged: (() -> Void)?
     private let thumbnailView = UIImageView()
     let iconView = FileIconView()
     let nameLabel = UILabel()
@@ -1796,11 +2449,9 @@ class FileCell: UITableViewCell {
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         
         sizeLabel.font = UIFont.systemFont(ofSize: 10)
-        sizeLabel.textColor = .gray
         sizeLabel.translatesAutoresizingMaskIntoConstraints = false
         
         dateLabel.font = UIFont.systemFont(ofSize: 10)
-        dateLabel.textColor = .gray
         dateLabel.translatesAutoresizingMaskIntoConstraints = false
         
         contentView.addSubview(iconView)
@@ -1819,11 +2470,14 @@ class FileCell: UITableViewCell {
 #if targetEnvironment(macCatalyst)
         typeLabel.translatesAutoresizingMaskIntoConstraints = false
         typeLabel.font = .systemFont(ofSize: 11)
-        typeLabel.textColor = .gray
+        typeLabel.numberOfLines = 2
         sizeLabel.textAlignment = .right
         dateLabel.textAlignment = .center
         typeLabel.textAlignment = .center
         contentView.addSubview(typeLabel)
+        CommanderFileColumn.size.constrainWidth(of: sizeLabel, in: contentView)
+        CommanderFileColumn.type.constrainWidth(of: typeLabel, in: contentView)
+        CommanderFileColumn.date.constrainWidth(of: dateLabel, in: contentView)
         NSLayoutConstraint.activate([
             iconView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 8),
             iconView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
@@ -1832,13 +2486,10 @@ class FileCell: UITableViewCell {
             nameLabel.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             nameLabel.trailingAnchor.constraint(equalTo: sizeLabel.leadingAnchor, constant: -4),
             sizeLabel.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            sizeLabel.widthAnchor.constraint(equalToConstant: 90),
             sizeLabel.trailingAnchor.constraint(equalTo: typeLabel.leadingAnchor),
             typeLabel.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            typeLabel.widthAnchor.constraint(equalToConstant: 70),
             typeLabel.trailingAnchor.constraint(equalTo: dateLabel.leadingAnchor),
             dateLabel.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            dateLabel.widthAnchor.constraint(equalToConstant: 125),
             dateLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
 #else
@@ -1866,35 +2517,115 @@ class FileCell: UITableViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
-    func configure(with entry: FileEntry, theme: ViewController.ThemeColors, isSelected: Bool) {
+    func cancelThumbnailRequest() {
+        if let thumbnailJob { thumbnailJob.queue.cancel(thumbnailJob.id) }
+        thumbnailJob = nil
         if let request = thumbnailRequest { QLThumbnailGenerator.shared.cancel(request) }
         thumbnailRequest = nil
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        cancelThumbnailRequest()
+        mountedThumbnailVersionChanged = nil
+        thumbnailEntry = nil
         thumbnailView.image = nil
-        iconView.isHidden = false
-        iconView.text = ""
-        let key = "\(entry.key())|\(entry.modified())|\(entry.size())"
-        representedKey = key
-        let mime = entry.mimeType()
-        if entry.zipPath == nil && !entry.isDirectoryLike() && entry.thumbnailInputSize.map(ThumbnailInputPolicy.permits(size:)) == true && (mime.hasPrefix("image/") || mime.hasPrefix("video/")) {
-            if let cached = Self.thumbnails.object(forKey: key as NSString) {
-                thumbnailView.image = cached; iconView.isHidden = true
-            } else {
-                let request = QLThumbnailGenerator.Request(fileAt: entry.url, size: CGSize(width: 48, height: 48), scale: 1, representationTypes: .thumbnail)
-                thumbnailRequest = request
-                QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { [weak self] representation, _ in
-                    guard let representation else { return }
-                    DispatchQueue.main.async {
-                        guard let self, self.representedKey == key else { return }
-                        let image = representation.uiImage
-                        Self.thumbnails.setObject(image, forKey: key as NSString, cost: 48 * 48 * 4)
-                        self.thumbnailView.image = image
-                        self.iconView.isHidden = true
-                    }
+    }
+
+    func requestThumbnailIfNeeded() {
+        guard thumbnailJob == nil, thumbnailView.image == nil, let entry = thumbnailEntry,
+              let size = entry.thumbnailInputSize, let listedVersion = entry.thumbnailCacheKey else { return }
+        let id = UUID(), url = entry.url, version = listedVersion as String
+        let smbGeneration = entry.smbThumbnailGeneration
+        // SMB can report unchanged pathname metadata after an in-place
+        // rewrite. A newly enumerated list must read its own contents.
+        func cacheKey(for version: String) -> NSString {
+            smbGeneration.map { "\($0.uuidString):\(version)" as NSString } ?? (version as NSString)
+        }
+        let isRemote = entry.thumbnailIsOnRemoteStorage
+        let queue = ThumbnailWorkQueue.fileList(isRemote: isRemote)
+        thumbnailJob = (id, queue)
+        queue.enqueue(id, isMountedRemote: isRemote) { [weak self] in
+            defer {
+                if self?.thumbnailJob?.id == id {
+                    self?.thumbnailJob = nil
+                    self?.thumbnailRequest = nil
                 }
             }
+            // Filesystem metadata can block when a mount becomes unavailable.
+            @MainActor func versionIsCurrent(_ expected: String, notifyChange: Bool = true) async -> Bool {
+                let currentVersion = await Task.detached(priority: .utility) {
+                    LocalThumbnailCacheKey.read(at: url, listedSize: size) as String?
+                }.value
+                if notifyChange, isRemote, let currentVersion, currentVersion != expected,
+                   !Task.isCancelled, self?.thumbnailJob?.id == id {
+                    self?.mountedThumbnailVersionChanged?()
+                }
+                return currentVersion == expected
+            }
+            guard !Task.isCancelled, self?.thumbnailJob?.id == id else { return }
+            if smbGeneration == nil {
+                guard await versionIsCurrent(version), !Task.isCancelled, self?.thumbnailJob?.id == id else { return }
+            }
+            if let cached = Self.thumbnails.object(forKey: cacheKey(for: version)) {
+                let canReuse = smbGeneration == nil ? true : await versionIsCurrent(version, notifyChange: false)
+                if canReuse, !Task.isCancelled, let self, self.thumbnailJob?.id == id {
+                    self.thumbnailView.image = cached
+                    self.iconView.isHidden = true
+                    return
+                }
+            }
+            guard !Task.isCancelled, self?.thumbnailJob?.id == id else { return }
+            let resources = PreviewTemporaryFiles()
+            defer { withExtendedLifetime(resources) {} }
+            let input: (url: URL, version: String)
+            if isRemote {
+                let preparation = Task.detached(priority: .utility) {
+                    if smbGeneration != nil {
+                        return try ImagePreviewLoader.smbThumbnailSnapshot(at: url, listedSize: size, listedVersion: version,
+                                                                          retainedBy: resources)
+                    }
+                    let snapshot = try ImagePreviewLoader.mountedThumbnailSnapshot(at: url, listedSize: size, version: version,
+                                                                                    retainedBy: resources)
+                    return (url: snapshot, version: version)
+                }
+                do {
+                    input = try await withTaskCancellationHandler(operation: {
+                        try await preparation.value
+                    }, onCancel: { preparation.cancel() })
+                } catch ImagePreviewLoader.PreviewError.unsupportedFile {
+                    if !Task.isCancelled, self?.thumbnailJob?.id == id { _ = await versionIsCurrent(version) }
+                    return
+                } catch { return }
+                guard !Task.isCancelled, self?.thumbnailJob?.id == id else { return }
+            } else {
+                input = (url, version)
+            }
+            let request = QLThumbnailGenerator.Request(fileAt: input.url, size: CGSize(width: 48, height: 48), scale: 1, representationTypes: .thumbnail)
+            self?.thumbnailRequest = request
+            guard let representation = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request),
+                  !Task.isCancelled, await versionIsCurrent(input.version),
+                  !Task.isCancelled, let self, self.thumbnailJob?.id == id else { return }
+            let image = representation.uiImage
+            if smbGeneration != nil { entry.rememberVerifiedSMBThumbnailVersion(input.version) }
+            Self.thumbnails.setObject(image, forKey: cacheKey(for: input.version), cost: 48 * 48 * 4)
+            self.thumbnailView.image = image
+            self.iconView.isHidden = true
         }
+    }
+
+    func configure(with entry: FileEntry, theme: ViewController.ThemeColors, isSelected: Bool) {
+        if thumbnailEntry !== entry {
+            cancelThumbnailRequest()
+            thumbnailEntry = entry
+            thumbnailView.image = nil
+        }
+        iconView.isHidden = thumbnailView.image != nil
+        iconView.text = ""
         nameLabel.text = entry.name()
         nameLabel.textColor = theme.primaryText
+        sizeLabel.textColor = theme.secondaryText
+        dateLabel.textColor = theme.secondaryText
         
         if entry.isDirectoryLike() && !entry.isZipArchive() {
             sizeLabel.text = "DIR"
@@ -1910,12 +2641,17 @@ class FileCell: UITableViewCell {
             }
             
             let mime = entry.mimeType()
-            let ext = entry.url.pathExtension.lowercased()
-            if mime.starts(with: "image/") { iconView.kind = "image" }
+            let ext = (entry.name() as NSString).pathExtension.lowercased()
+#if targetEnvironment(macCatalyst)
+            let archive = CommanderNativeArchive.supports(entry.name())
+#else
+            let archive = ext == "zip"
+#endif
+            if archive { iconView.kind = "archive" }
+            else if mime.starts(with: "image/") { iconView.kind = "image" }
             else if mime.starts(with: "video/") { iconView.kind = "video" }
             else if mime.starts(with: "audio/") { iconView.kind = "audio" }
             else if ext == "pdf" { iconView.kind = "pdf" }
-            else if ext == "zip" { iconView.kind = "archive" }
             else if ext == "apk" { iconView.kind = "apk" }
             else if ext == "db" || ext == "sqlite" { iconView.kind = "database" }
             else if ext == "html" || ext == "xml" || ext == "json" || ext == "swift" || ext == "java" || ext == "py" { iconView.kind = "code" }
@@ -1927,7 +2663,9 @@ class FileCell: UITableViewCell {
         }
         iconView.setNeedsDisplay()
 #if targetEnvironment(macCatalyst)
-        typeLabel.text = entry.isPhysicalDirectory() || entry.zipDirectory ? "DIR" : (entry.name() as NSString).pathExtension.uppercased()
+        typeLabel.textColor = theme.secondaryText
+        typeLabel.text = entry.isPhysicalDirectory() || entry.zipDirectory ? "DIR" : CommanderNativeArchive.typeLabel(entry.name())
+        accessibilityValue = typeLabel.text?.replacingOccurrences(of: "\n", with: ", ")
 #endif
         
         if entry.modified() > 0 {
@@ -1949,9 +2687,6 @@ class FileIconView: UIView {
 
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
-        
-        let w = rect.width
-        let h = rect.height
         
         let fillPath = UIBezierPath(roundedRect: rect, cornerRadius: 4)
         UIColor(hex: iconFill(kind: kind)).setFill()

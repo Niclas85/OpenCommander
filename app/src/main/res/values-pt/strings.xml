@@ -130,4 +130,10 @@
     <string name="operation_cancelled">Operação cancelada. Os itens concluídos podem ser desfeitos.</string>
     <string name="more_apps">Mais aplicações em haenggi.vip ↗</string>
     <string name="more_apps_open_failed">Nenhum navegador disponível. Abra https://haenggi.vip/ noutro dispositivo.</string>
+    <string name="share_download">Baixar com OpenCommander</string>
+    <string name="share_download_confirm">Salvar os arquivos compartilhados em Downloads e abrir o primeiro?</string>
+    <string name="share_download_unsupported">Compartilhe um arquivo ou link HTTPS direto (até 32 arquivos).</string>
+    <string name="share_download_failed">Nenhum arquivo foi salvo. Verifique o arquivo, o link ou o espaço livre e tente novamente.</string>
+    <string name="share_download_partial">Alguns arquivos não puderam ser salvos. Os demais estão em Downloads.</string>
+    <string name="share_download_cancelled">Download cancelado. Os arquivos já salvos estão em Downloads.</string>
 </resources>

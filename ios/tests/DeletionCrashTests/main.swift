@@ -28,7 +28,8 @@ if CommandLine.arguments.count == 3 {
     var jobs: [DurableTransferQueue.Job] = [], error: String?
     queue.changed = { snapshot, _, failure in jobs = snapshot; error = failure }
     if mode == "crash" {
-        queue.enqueueDeletion(source: URL(fileURLWithPath: plan.source), toTrash: true)
+        queue.enqueueDeletion(source: URL(fileURLWithPath: plan.source), toTrash: true,
+                              forgetLocationAfterDeletion: plan.kind == "folder")
         wait({ error != nil || jobs.first?.state == .failed || jobs.first?.state == .completed })
         print("FAIL crash checkpoint not reached", error ?? jobs.first?.errorMessage ?? "unexpected completion")
         exit(3)
@@ -86,6 +87,8 @@ for kind in ["file", "folder", "symlink"] {
         let recovered = try run("recover")
         require(recovered.terminationStatus == 0, "fresh-process recovery failed")
         let result = try JSONDecoder().decode(DurableTransferQueue.Job.self, from: Data(contentsOf: area.appendingPathComponent("recovered.json")))
+        require((result.forgetLocationAfterDeletion == true) == (kind == "folder"),
+                "archive location cleanup intent changed across recovery")
         let actual = URL(fileURLWithPath: result.destination)
         let actualIdentity = try DurableTransferQueue.DeletionIdentity.read(actual)
         require(actualIdentity == identity, "recovered wrong selected identity")

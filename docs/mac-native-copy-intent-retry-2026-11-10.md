@@ -1,0 +1,9 @@
+# Native F5-Wiederaufnahme ohne doppelte Kopie
+
+Signierte QA170 mit eigener neuer UUID-Fixture r1291 und zwei gespeicherten pausierten lokalen Kopieraufträgen, zunächst0Bytes. Beide ursprünglichen UUIDs und expliziten Pause-Anzeigen wurden nativ bestätigt. Retry.txt im linken Dateifenster auswählen, F5: genau der bestehende passende Auftrag wurde unter derselben UUID zu Completed100%; Unrelated.txt blieb unter seiner ursprünglichen UUID pausiert0Bytes. Kein zusätzlicher Auftrag und kein Retry(2).txt. Unabhängig sind sämtliche Zielbytes gleich der Quelle; öffentliches anderes Ziel fehlt.
+
+Native Toolbar-Undo entfernt die ausgeführte Kopie. Nach regulärem App-Ende und neuem Prozess mit identischem eigenem Profil: Ziel bleibt leer, gespeicherte Pfade korrekt, derselbe andere Auftrag weiterhin explizit Paused0%, ursprüngliche abgeschlossene Karte weiter Completed100% (historische Karte, kein erneuter Kopiervorgang). Unabhängige Queue-/Dateisystemkontrolle bestätigt zweiIDs, unveränderte Pause und keine wiederholte Veröffentlichung. App anschließend regulär beendet.
+
+Das ist der echte native F5-Zusatznachweis für Linuxs matching-paused-Copy-Ablauf. Der pausierte Ausgangszustand wurde als zulässige eigene Queue-Fixture erzeugt und hatte noch keine teilweise kopierten Bytes; Wiederverwendung eines bereits vollständigen Payload-Inodes und echte Publish-/Abschlussfehler werden durch r1286/r1287 separat belegt. Keine Behauptung des vollständigen D2-/GUI-Latenz-/Cloud-/Hardware-Falls.
+
+Evidenz unter ntfs/NTFS3G/.build-native/acceptance-20261030: native-copy-retry-fixture-r1291.json, native-copy-retry-result-r1291.json und natives Steuerungsprotokoll. Produktionscode unverändert; geprüfte installierte Build32 mit NTFS bleibt bestehen, keine weitere Installation allein wegen dieses Tests.

@@ -20,6 +20,21 @@ with tempfile.TemporaryDirectory(prefix="OpenCommander-Publisher-Test-") as temp
     assert set(json.loads((resources / "google-oauth.json").read_text())) == {"client_id", "client_secret"}
     assert (resources / "google-oauth.json").stat().st_mode & 0o777 == 0o600
     previous = (resources / "onedrive-oauth.json").read_bytes()
+    previous_google = (resources / "google-oauth.json").read_bytes()
+    original_export = google.read_bytes()
+    for missing_secret in ("", "   ", "\u00a0", " leading", "trailing ", "split\u2028line"):
+        google.write_text(json.dumps({"installed": {
+            "client_id": "synthetic.apps.googleusercontent.com", "client_secret": missing_secret,
+        }}))
+        try:
+            packager.package(resources, environment)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid Google desktop secret packaged")
+        assert (resources / "google-oauth.json").read_bytes() == previous_google
+        assert (resources / "onedrive-oauth.json").read_bytes() == previous
+    google.write_bytes(original_export)
     microsoft.write_text(json.dumps({"client_id": "00000000-1111-2222-3333-444444444444", "flow": "pkce", "token": "SYNTHETIC_USER_TOKEN"}))
     try:
         packager.package(resources, environment)

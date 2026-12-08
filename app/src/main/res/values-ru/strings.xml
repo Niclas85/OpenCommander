@@ -131,4 +131,10 @@
     <string name="operation_cancelled">Операция отменена. Завершённые действия можно отменить.</string>
     <string name="more_apps">Другие приложения на haenggi.vip ↗</string>
     <string name="more_apps_open_failed">Браузер недоступен. Откройте https://haenggi.vip/ на другом устройстве.</string>
+    <string name="share_download">Скачать через OpenCommander</string>
+    <string name="share_download_confirm">Сохранить общие файлы в папку загрузок и открыть первый?</string>
+    <string name="share_download_unsupported">Поделитесь файлом или прямой HTTPS-ссылкой на скачивание (до 32 файлов).</string>
+    <string name="share_download_failed">Ни один файл не сохранён. Проверьте файл, ссылку или свободное место и повторите попытку.</string>
+    <string name="share_download_partial">Некоторые файлы не удалось сохранить. Остальные находятся в папке загрузок.</string>
+    <string name="share_download_cancelled">Скачивание остановлено. Сохранённые файлы находятся в папке загрузок.</string>
 </resources>

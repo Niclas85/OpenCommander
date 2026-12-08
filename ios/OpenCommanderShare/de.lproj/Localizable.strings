@@ -1,0 +1,11 @@
+"download" = "Download mit OpenCommander";
+"confirm" = "Geteilte Dateien für den Downloads-Ordner in OpenCommander speichern.";
+"link" = "Datei von %@ herunterladen?";
+"working" = "Dateien werden gespeichert …";
+"done" = "Öffne OpenCommander, um die Dateien unter „Auf meinem iPhone → OpenCommander → Downloads“ zu sehen.";
+"partial" = "Einige Dateien konnten nicht geladen werden. Die übrigen erscheinen beim Öffnen von OpenCommander unter „Downloads“.";
+"failed" = "Keine Datei gespeichert. Teile eine Datei oder einen direkten HTTPS-Dateilink und versuche es erneut.";
+"cancel" = "Abbrechen";
+"save" = "Speichern";
+"close" = "Schließen";
+"preview" = "Vorschau";

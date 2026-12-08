@@ -144,9 +144,27 @@ xcodebuild -project ios/OpenCommander.xcodeproj -scheme OpenCommander \
 
 Die direkte macOS-Version ist als Finder-Ersatz ohne App-Sandbox ausgelegt. Die linke Commander-Seite startet beim Macintosh-Stammordner `/`, die rechte bei `~/Downloads`. `Computer / Laufwerke` bietet Schnellzugriffe auf Root, Benutzerordner, Downloads, Schreibtisch und alle unter `/Volumes` eingebundenen externen Datentraeger.
 
+Ein per USB angeschlossenes iPhone erscheint automatisch in der Leiste **Orte** und unter **Verbindungen → Laufwerke**. Unter **Einstellungen / Orte** lässt sich der Eintrag umbenennen, verschieben oder ausblenden. Über den Eintrag öffnet sich die macOS-App **Digitale Bilder** für den Import von Fotos und Videos. Falls macOS danach fragt, entsperre das iPhone und bestätige **Diesem Computer vertrauen?** auf dem Gerät. Freigegebene Dokumente einzelner iPhone-Apps lassen sich über **Finder → iPhone → Dateien** verwalten.
+
+Zum sicheren Entfernen eines Laufwerks klicke unter **Orte** auf das Auswurfsymbol direkt neben dem Laufwerk. Im Kontextmenü des Laufwerks findest du dieselbe Aktion unter **Auswerfen / Trennen**. Alternativ findest du unter **Verbindungen → Laufwerke** das Auswurfsymbol. Über dieselbe Aktion trennst du eingebundene SMB- und NFS-Freigaben. Warte mit dem Abziehen eines externen Laufwerks, bis OpenCommander den erfolgreichen Abschluss meldet. Falls ein laufender oder pausierter Auftrag den Ort noch verwendet, schliesse den Auftrag zuerst ab oder brich ihn ab.
+
+Für ein separates Profil kann OpenCommander wie unter Linux mit `--state-dir` gestartet werden. Der Ordner wird bei Bedarf angelegt. Ein bereits vorhandener Profilordner muss dem eigenen Benutzer gehören und privat sein (Modus 700).
+
+```bash
+open -na /Applications/OpenCommander.app --args --state-dir "$HOME/OpenCommander-Testprofil"
+```
+
+Ein erneuter Start mit demselben Profil und einem zusätzlichen Ordnerpfad öffnet den Ordner in der laufenden Instanz. Einstellungen und Schlüsselbund-Einträge sind an den aufgelösten Profilpfad gebunden. Verlauf, Transferaufträge und die von OpenCommander angelegten Cloud-Konfigurationen liegen im Profilordner. macOS-Berechtigungen, eingebundene Laufwerke und der SSH-Agent gelten für das Benutzerkonto. Externe rclone-Konfigurationen bleiben an ihrem gewählten Speicherort.
+
+Wähle in Finder oder in seiner Schreibtisch-Ansicht einen Ordner und öffne **Dienste → In OpenCommander öffnen**. Der Ordner erscheint im aktiven Dateibereich. Der Dienst funktioniert auch, wenn Finder die macOS-Standard-App für Ordner ist.
+
 Beim ersten Mac-Start erklaert OpenCommander den Festplattenvollzugriff und oeffnet auf Wunsch direkt die passende Seite der Systemeinstellungen. Diese Freigabe muss aus Sicherheitsgruenden einmal vom Nutzer erteilt werden; eine App darf sie sich unter macOS nicht selbst geben. OpenCommander prueft den Status nach der Rueckkehr asynchron, zeigt unter `Computer / Laufwerke` dauerhaft `Festplattenvollzugriff aktiv ✓` und aktualisiert beide Dateiseiten automatisch. Bereits ueber den Ordnerdialog erteilte Rechte werden zusaetzlich als Security-Scoped-Bookmarks gespeichert und nach einem Neustart wiederverwendet.
 
 Fuer den Betrieb als primaerer Finder-Ersatz ist die direkt vertriebene, signierte macOS-Version ohne App-Sandbox vorgesehen. Eine Mac-App-Store-Version bleibt an Apples Sandbox und Ordnerauswahl gebunden. Auch die direkte Version kann die einmalige Bestaetigung unter `Datenschutz & Sicherheit > Festplattenvollzugriff` nicht automatisieren und Finder nicht als geschuetzte Systemkomponente deinstallieren; danach kann sie aber als alltaeglicher Dateimanager fuer Root, Benutzerordner und externe Laufwerke verwendet werden.
+
+### NTFS-Schreiben einrichten
+
+Die signierte Mac-Version mit NTFS-3G unterstützt Schreiben auf geeigneten externen USB-NTFS-Laufwerken. Klicke unter **Verbindungen → NTFS** auf **NTFS-Schreiben einrichten**. Ein Klick startet die Einrichtung und öffnet die benötigten macOS-Einstellungen. Die einmaligen Systemfreigaben und die Anzeige für ein schreibbar eingebundenes Laufwerk erklärt die [NTFS-Einrichtungsanleitung](ntfs/NTFS3G/AUTOMATIC-WRITE.md).
 
 ### NTFS-Komponenten
 
@@ -154,8 +172,8 @@ Der unabhaengige Swift-Kern unter `ntfs/OpenCommanderNTFS/` ist MIT-lizenziert.
 Daneben liegt unter `ntfs/NTFS3G/` ein separater experimenteller NTFS-3G-/FSKit-Prototyp
 mit GPL-2.0-or-later-Komponenten. Herkunft, Lizenztexte und der aktuelle Teststand
 stehen in `ntfs/NTFS3G/THIRD-PARTY.md` und `ntfs/NTFS3G/README.md`.
-Schreibbetrieb erfordert explizit `OPENCOMMANDER_NTFS3G_EXPERIMENTAL`; der normale
-Build verweigert Mounts weiterhin. Der Prototyp ist nicht produktionsreif.
+Die schreibfähige Ausgabe wird mit `OPENCOMMANDER_NTFS3G_EXPERIMENTAL` gebaut.
+Bei anderen Ausgaben richtet macOS den NTFS-Zugriff ein, in der Regel nur lesend.
 
 ### Unabhaengiger NTFS-Kern
 
@@ -170,8 +188,6 @@ Unter `ntfs/OpenCommanderNTFS/` entsteht eine eigenstaendige MIT-lizenzierte NTF
 - residente und allocation-basierte `$I30`-Verzeichnisindizes
 - automatische Pruefung von NTFS-Version, Volume-Flags, Backup-Bootsektor, `$MFTMirr` und `hiberfil.sys`
 - standardmaessig geschlossene Schreibfreigabe fuer ungepruefte, verschmutzte, hibernierte oder nicht unterstuetzte Volumes
-
-`OpenCommanderNTFSModule` bindet den Kern als native FSKit-Dateisystemerweiterung in die Mac-App ein. Sie kann in `Systemeinstellungen > Allgemein > Anmeldeobjekte & Erweiterungen > Dateisystemerweiterungen` aktiviert werden. Der aktuelle Entwicklungsstand erkennt NTFS-Medien, meldet sie aber absichtlich noch nicht als benutzbar: Reale allgemeine NTFS-Schreibzugriffe bleiben gesperrt, bis Verzeichnisindex-Mutationen, `$Bitmap`-Aktualisierungen, `$LogFile`-Wiederherstellung und absturzsichere Metadatenaktualisierungen implementiert und mit Datentraeger-Abbildern validiert sind. Bis dahin verwendet OpenCommander den von macOS bereitgestellten Mountmodus, normalerweise nur lesend.
 
 Tests des portablen Kerns:
 

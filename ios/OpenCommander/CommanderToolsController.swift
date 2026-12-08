@@ -235,7 +235,7 @@ final class CommanderToolsController: UIViewController, UITableViewDataSource, U
     }
     private func pauseToolResultsAcceptance() throws {
 #if DEBUG && targetEnvironment(macCatalyst)
-        guard Bundle.main.bundleIdentifier == "com.github.niklaus85.OpenCommander.MacUITests",
+        guard CommanderRuntimeHooks.isMacUITestHost,
               let root = AppDelegate.macUITestRoot else { return }
         let flag = root.appendingPathComponent("PauseToolResultsAfterRead")
         guard FileManager.default.fileExists(atPath: flag.path) else { return }
@@ -282,7 +282,7 @@ final class CommanderToolsController: UIViewController, UITableViewDataSource, U
     private func pauseRenameAcceptance(_ journal: CommanderRenameJournal?, count: Int) throws {
 #if DEBUG && targetEnvironment(macCatalyst)
         guard count == 1, let journal,
-              Bundle.main.bundleIdentifier == "com.github.niklaus85.OpenCommander.MacUITests",
+              CommanderRuntimeHooks.isMacUITestHost,
               let root = AppDelegate.macUITestRoot else { return }
         let flag = root.appendingPathComponent("PauseRenameAfterFirstCheckpoint")
         guard FileManager.default.fileExists(atPath: flag.path) else { return }

@@ -547,6 +547,15 @@ Windows state and hibernation still refuse repair. The overlay tests also
 exercise cross-page changes, fork visibility, memory exhaustion and writable
 descriptor refusal. `test-recovery.sh` includes these controls.
 
+The recovery parser test and checkpoint fault tests run with AddressSanitizer
+and UndefinedBehaviorSanitizer by default. Each test command has a 20-second
+timeout.
+If the AddressSanitizer runtime hangs during startup on the test Mac, select
+a compatible Xcode toolchain with `DEVELOPER_DIR`. To run only UBSan and the
+remaining image checks for diagnosis, set
+`OPENCOMMANDER_NTFS_PARSER_SANITIZERS=undefined`. This run provides no
+AddressSanitizer coverage.
+
 The physical `Elements` read-only sandbox was initially tested with the corrected boot
 adapter. Its kernel device ownership was restored **before** the worker started,
 which inherited only an already-open read-only descriptor. Upstream replay
@@ -797,6 +806,30 @@ Only once preflight succeeds and at least 512 MiB is free, run:
 ```sh
 sh ntfs/NTFS3G/test-fskit.sh
 ```
+
+To verify a signed release candidate from a separate standard test account,
+register that app in the test account and pass its exact absolute path.
+
+```sh
+sh ntfs/NTFS3G/test-fskit.sh --candidate /absolute/path/OpenCommander.app
+```
+
+If the checkout is on a nearly full volume, use an existing writable test
+directory on a volume with at least 512 MiB free. This mode uses the native
+image tools previously built by `test-engine.sh` and performs no rebuild in the
+checkout. The script retains the test image in the supplied directory and
+creates a separate mountpoint under `/private/tmp`.
+
+```sh
+sh ntfs/NTFS3G/test-fskit.sh --scratch-dir /absolute/test-directory \
+    --candidate /absolute/path/OpenCommander.app
+```
+
+The candidate mode leaves the installed app in place. Before testing writes,
+the script checks the loaded extension process and its mapped executable
+against the selected app bundle. If macOS starts a different registered build,
+the test detaches the fixture and exits. Use a test account with the intended
+extension registered and approved.
 
 This prepares a fresh image, verifies that its device is a virtual 64 MiB disk
 image, and mounts in the login user's context, without sudo. FSKit extension
