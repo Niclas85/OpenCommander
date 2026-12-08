@@ -10,7 +10,7 @@ case "$task_output" in /*) ;; *) exit 2 ;; esac
 test ! -e "$task_output"
 test -z "$(git -C "$task_root" status --porcelain)"
 python3 "$task_root/scripts/check-macos-ntfs-distribution.py" "$task_app"
-if find "$task_app" \( -name '*.p8' -o -name '*.p12' -o -name '*-oauth.json' -o -name 'rclone.conf' -o -name 'AuthKey_*' \) -print | rg .; then
+if find "$task_app" \( -name '*.p8' -o -name '*.p12' -o -name '*-oauth.json' -o -name 'rclone.conf' -o -name 'AuthKey_*' \) -print | grep -q .; then
     echo 'Publisher/account configuration found; refusing public packaging.' >&2
     exit 1
 fi

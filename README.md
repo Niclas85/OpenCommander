@@ -30,7 +30,7 @@ OpenCommander ist ein lokaler Dateimanager fuer Android, iOS, macOS und Linux im
 - `Dunkel` schaltet zwischen hellem und dunklem Design und wird gespeichert
 - Ueberarbeitete helle und dunkle Oberflaeche mit klareren Panels, Buttons und Dateizeilen
 - Kleiner `AGB`-Button zeigt AGB-/Impressum-Informationen
-- macOS: Zugriff auf lokal eingebundene Cloud-Ordner (z. B. Google Drive, OneDrive, iCloud Drive); Einrichtung und Synchronisation erfolgen in der jeweiligen Anbieter-App
+- macOS: direkte Cloud- und Serververbindungen (Google Drive, OneDrive, Dropbox, iCloud Drive sowie SMB, SFTP, FTP, FTPS), lokal eingebundene Cloud-Ordner, Tabs pro Dateibereich, Finder-Dienst «In OpenCommander öffnen» und optionales NTFS-Schreiben ab macOS 15.4
 - Mehrsprachige Oberflaeche mit 20 Sprachen: Deutsch, Englisch, Franzoesisch, Spanisch, Italienisch, Portugiesisch, Niederlaendisch, Chinesisch, Japanisch, Koreanisch, Arabisch, Hindi, Russisch, Tuerkisch, Polnisch, Indonesisch, Vietnamesisch, Thai, Ukrainisch und Schwedisch
 
 ## Warum OpenCommander?
@@ -118,22 +118,31 @@ Details zu Änderungen und Prüfungen stehen im [Linux-Änderungsprotokoll](linu
 
 ### macOS
 
-Neu im Mac-Ausbau: **Werkzeuge** mit rekursiver Dateisuche, Ordner-Inhaltsvergleich
-und Mehrfach-Umbenennen mit Vorschau. Bedienung, Sicherheitsgrenzen und noch offene
-Commander-Funktionen stehen in [docs/commander-tools.md](docs/commander-tools.md).
+**Abnahmestand (8. Dezember 2026):** Der signierte und notarisierte Apple-Silicon-Build **695** (Tag `macos-v1.3-build695`) hat alle **157 von 157 Mac-Prüffällen** bestanden. Details stehen im [Abnahmebericht](docs/opencommander-macos-abnahmebericht-2026-12-06.md) und in den [Release-Hinweisen](docs/releases/macos-ntfs-2026-12-08.md). Ausgenommen bleiben planmäßig WebDAV als eigener Online-Ortstyp sowie der automatische Mac-Catalyst-UI-Testlauf (`START-03`).
 
-Die Swift-App unter `ios/` wird zugleich als native Mac-Catalyst-App gebaut. Sie enthaelt die bestehenden Commander-Funktionen und zusaetzlich Mac-Tastaturbefehle:
+Die Swift-App unter `ios/` wird zugleich als native Mac-Catalyst-App in 20 Sprachen gebaut. Sie bietet:
 
-- `Command-C`, `Command-X`, `Command-V`: Dateien kopieren, ausschneiden und einfuegen
-- `Command-A`: alles in der aktiven Seite auswaehlen
-- `Command-Z`: letzte Dateioperation rueckgaengig machen
-- `Command-O`: ausgewaehlte Datei oder Ordner oeffnen
+- **Zwei Dateibereiche mit Tabs pro Seite** (`⌘T` neuer Tab, `⌘W` schließen, `⇧⌘[` / `⇧⌘]` wechseln) und `Tab` zum Seitenwechsel
+- **Direkte Cloud- & Serververbindungen** unter **Verbindungen**: Google Drive, OneDrive, Dropbox, iCloud Drive sowie SMB, SFTP, FTP und FTPS (inkl. SSH-Schlüsseldatei, macOS-Schlüsselbund, Suchfilter `⌘F` und Kontextmenüs)
+- **Überarbeitete Orte-Leiste**: aktive Ortshervorhebung, `+`-Schaltfläche zum Anheften des aktuellen Ordners sowie Rechtsklick-Aktionen (*Im anderen Bereich öffnen*, *In neuem Tab öffnen*, *Aus Leiste ausblenden*)
+- **Werkzeuge**: rekursive Dateisuche (`⌘F`), Ordner-Inhaltsvergleich (`⌥⌘C`) und Mehrfach-Umbenennen mit Vorschau (`⇧⌘M`) — Details und Sicherheitsgrenzen stehen in [docs/commander-tools.md](docs/commander-tools.md)
+
+Wichtige Mac-Tastaturbefehle:
+
+- `Command-C`, `Command-X`, `Command-V`: Dateien kopieren, ausschneiden und einfügen
+- `F5` / `F6` / `F2`: in den anderen Bereich kopieren / verschieben / umbenennen
+- `Tab`: zwischen linkem und rechtem Bereich wechseln
+- `Command-T` / `Command-W` / `Command-Shift-[` / `Command-Shift-]`: Tab öffnen, schließen und wechseln
+- `Command-F` / `Option-Command-C` / `Command-Shift-M`: Dateisuche, Ordnervergleich und Mehrfach-Umbenennen
+- `Command-K` / `Command-L` (oder `Command-Shift-G`): Mit Server verbinden / Gehe zu Ordner
+- `Command-A`, `Command-Z`, `Command-D`, `Command-I`: alles auswählen, rückgängig, duplizieren, Informationen
+- `Command-O` oder `Return`: ausgewählte Datei oder Ordner öffnen
 - `Command-R`: aktive Seite aktualisieren
-- `Command-Shift-N`: neuen Ordner erstellen
+- `Command-Shift-N` / `Option-Command-N`: neuen Ordner / neue Datei erstellen
 - `Command-Shift-.`: versteckte Dateien ein- oder ausblenden
-- `Return`: markierte Datei beziehungsweise Ordner oeffnen
 - `Leertaste` oder `Command-Y`: Quick-Look-Vorschau
-- `Rueckschritt`: markierte Elemente loeschen
+- `Command-Shift-T` / `Command-,`: Übertragungswarteschlange / Einstellungen & Orte
+- `Rückschritt` / `Command-Rückschritt`: markierte Elemente löschen / in den Papierkorb legen
 
 ```bash
 xcodegen generate --spec ios/project.yml --project ios
