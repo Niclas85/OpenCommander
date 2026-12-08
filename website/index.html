@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0b1320" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://opencommander.top/">
   <meta property="og:title" content="OpenCommander – kostenloser Dateimanager für 5 Plattformen">
-  <meta property="og:description" content="Deine Dateien. Deine Clouds. Ein Commander. Für fünf Plattformen – mit direkter Cloud-Verwaltung auf Windows und Linux.">
+  <meta property="og:description" content="Deine Dateien. Deine Clouds. Ein Commander. Für fünf Plattformen – mit direkter Cloud- und Serververwaltung auf dem Desktop.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://opencommander.top/">
   <meta property="og:image" content="https://opencommander.top/assets/desktop-dark.png">
@@ -44,7 +44,7 @@
       <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Deine Dateien. Deine Kontrolle.</p>
       <h1 id="hero-title" class="seo-hero-title">Dein Dateimanager.<br><em>Für fünf Plattformen.</em></h1>
       <p class="hero-lead">OpenCommander ist dein kostenloser Open-Source-Dateimanager mit zwei Dateibereichen. Organisiere Dateien auf Android, iPhone, Windows, Linux und macOS.</p>
-      <p class="hero-cloud">Verbinde Cloud- und Netzwerkorte auf dem Desktop. Für Apple Silicon steht die <a href="/macos/">notarisierte Mac-Vorschau mit NTFS-Schreibzugriff</a> bereit.</p>
+      <p class="hero-cloud">Verbinde Cloud- und Netzwerkorte auf dem Desktop. Auf macOS hat Build 695 alle 157 Prüffälle bestanden; die <a href="/macos/">notarisierte Apple-Silicon-Vorschau mit NTFS-Schreibzugriff</a> steht bereit.</p>
       <div class="actions">
         <a class="button" href="#plattformen">OpenCommander entdecken <span aria-hidden="true">↗</span></a>
         <a class="text-link" href="/neu/">Was ist neu? <span aria-hidden="true">→</span></a>
@@ -99,9 +99,9 @@
   <div class="wrap news-band">
     <section class="news-summary reveal-card" aria-labelledby="latest-title">
       <div>
-        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Aktuelles Update · Dezember 2026</p>
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Aktuelles Update · 8. Dezember 2026</p>
         <h2 id="latest-title">Neu in OpenCommander</h2>
-        <p>Die notarisierten Mac-Downloads enthalten jetzt die NTFS-Vorschau 1.3 r2. Im Qt-Quellcode verbessert 0.3.25rc13 das Fortsetzen und Prüfen von Kopieraufträgen.</p>
+        <p>Auf macOS hat der signierte und notarisierte Build 695 alle 157 Prüffälle bestanden – inklusive direkter Cloud- und Serververbindungen, Tabs, Finder-Dienst und NTFS-Schreiben. Im öffentlichen GitHub-Download steht aktuell noch die Vorschau 1.3 r2 bereit; im Qt-Quellcode verbessert 0.3.25rc13 das Fortsetzen von Kopieraufträgen.</p>
       </div>
       <a class="button" href="/neu/">Alle Neuerungen <span aria-hidden="true">→</span></a>
     </section>
@@ -125,7 +125,7 @@
           <div class="cloud-provider"><img src="/assets/iclouddrive.svg" alt="" width="42" height="42"><strong>iCloud</strong><span>Dein Apple-Speicher</span></div>
         </div>
         <div class="cloud-workflow"><span>Cloud ↔ Cloud</span><span>Cloud ↔ Computer</span></div>
-        <p class="cloud-scope">Direkte Cloud-Verbindungen auf Windows und Linux. Auf macOS hängt die Unterstützung vom Build und Anbieter ab. Die öffentliche Google-Verifizierung ist noch offen. <a href="/docs/#unterschiede">Plattformunterschiede ansehen</a>.</p>
+        <p class="cloud-scope">Direkte Cloud-Verbindungen auf Windows, Linux und auf macOS (ab Build 695 abgenommen; im älteren 1.3-r2-Download noch eingeschränkt). Die öffentliche Google-Verifizierung ist noch offen. <a href="/docs/#unterschiede">Plattformunterschiede ansehen</a>.</p>
       </div>
     </div>
   </section>
@@ -306,9 +306,9 @@
 
     <article class="platform-panel" id="macos" role="tabpanel" aria-labelledby="tab-macos">
       <div class="platform-main">
-        <span class="availability preview">macOS 1.3 NTFS r2 · öffentliche Vorschau</span>
+        <span class="availability preview">macOS 1.3 · Build 695 abgenommen (157/157)</span>
         <h3>Commander-Prinzip.<br>Mit Mac-Gefühl.</h3>
-        <p>Die Mac-Catalyst-Version verbindet Ordnerbäume, Dateilisten und Drag &amp; Drop mit Mac-Tastenkürzeln, Quick Look und dem Öffnen in deinen Standardprogrammen.</p>
+        <p>Die Mac-Catalyst-Version verbindet zwei Dateibereiche mit Tabs, Quick Look, Finder-Dienst, direkten Cloud- und Serververbindungen sowie experimentellem NTFS-Schreibzugriff.</p>
         <div class="actions">
           <a class="button" href="/macos/">macOS-Download und Voraussetzungen</a>
           <a class="text-link" href="/docs/#macos">Mac-Hinweise →</a>
@@ -318,13 +318,13 @@
       <div class="platform-details">
         <p class="eyebrow">macOS · Apple Silicon</p>
         <ul class="check-list">
-          <li>Native Mac-Catalyst-Oberfläche</li>
-          <li>Quick Look und „Öffnen mit“</li>
-          <li>Mac-Tastenkürzel und Zwischenablage</li>
-          <li>Experimentelles NTFS-Schreiben mit FSKit</li>
-          <li>Suche, Ordnervergleich und Mehrfachumbenennung</li>
+          <li>Native Mac-Catalyst-Oberfläche mit Tabs pro Bereich und 20 Sprachen</li>
+          <li>Google Drive, OneDrive, Dropbox, iCloud Drive sowie SMB, SFTP, FTP/FTPS (Build 695)</li>
+          <li>Finder-Dienst «In OpenCommander öffnen», Quick Look und Mac-Tastenkürzel</li>
+          <li>Suche, Ordnervergleich, Mehrfachumbenennung und geprüfte Rücknahme</li>
+          <li>Experimentelles NTFS-Schreiben mit FSKit ab macOS 15.4</li>
         </ul>
-        <p class="platform-footnote">Signiert und notarisiert. macOS 13+ für die App. NTFS-Schreiben ab macOS 15.4 nach Freigabe der Erweiterung und des Hilfsdiensts.</p>
+        <p class="platform-footnote">Signiert und notarisiert. macOS 13+ für die App; NTFS-Schreiben ab macOS 15.4. Der aktuelle GitHub-Download liefert noch Vorschau 1.3 r2, während Tag <code>macos-v1.3-build695</code> für den Release-Upload bereitliegt.</p>
       </div>
     </article>
 
@@ -335,7 +335,7 @@
       <a href="/linux/">Dateimanager für Linux</a>
       <a href="/macos/">Dateimanager für macOS</a>
     </nav>
-    <p class="release-note">Veröffentlichungsstand geprüft am 2. Dezember 2026. Funktionen und Speicherzugriffe unterscheiden sich je nach Betriebssystem. <a href="/docs/#unterschiede">Plattformunterschiede ansehen →</a></p>
+    <p class="release-note">Veröffentlichungsstand geprüft am 8. Dezember 2026. Funktionen und Speicherzugriffe unterscheiden sich je nach Betriebssystem. <a href="/docs/#unterschiede">Plattformunterschiede ansehen →</a></p>
   </section>
 
   <section class="docs-section">
@@ -402,11 +402,11 @@
       </details>
       <details>
         <summary>Kann ich meine Cloud-Konten verbinden?</summary>
-        <p>Windows und Linux bieten eigene Verbindungen zu Google Drive, OneDrive, Dropbox und iCloud. Für Google läuft die öffentliche Prüfung des vollständigen Drive-Zugriffs noch; es können Warnhinweise und eine Nutzerobergrenze gelten. Der Mac unterstützt je nach Build auch direkte Online-Verbindungen. Auf Apple-Geräten kannst du ausserdem die vom System freigegebenen Speicherorte öffnen. <a href="/cloud/">Cloud-Einrichtung nachlesen.</a></p>
+        <p>Windows, Linux und die abgenommene macOS-Version (Build 695) bieten eigene Verbindungen zu Google Drive, OneDrive, Dropbox und iCloud Drive. Für Google läuft die öffentliche Prüfung des vollständigen Drive-Zugriffs noch; es können Warnhinweise und eine Nutzerobergrenze gelten. Die ältere macOS-Vorschau 1.3 r2 enthält erst einen Teil dieser Online-Orte; auf Apple-Geräten kannst du ausserdem vom System freigegebene Speicherorte öffnen. <a href="/cloud/">Cloud-Einrichtung nachlesen.</a></p>
       </details>
       <details>
         <summary>Kann ich auf dem Mac auf NTFS schreiben?</summary>
-        <p>Die Apple-Silicon-Vorschau 1.3 r2 enthält die experimentelle NTFS-Erweiterung. Sie braucht macOS 15.4 oder neuer sowie die Freigabe für Erweiterung und Hilfsdienst. <a href="/macos/">Zur NTFS-Vorschau.</a></p>
+        <p>Die Apple-Silicon-Ausgaben mit NTFS-Erweiterung (öffentliche Vorschau 1.3 r2 sowie der abgenommene Build 695) enthalten den experimentellen NTFS-Schreibtreiber. Er braucht macOS 15.4 oder neuer sowie die Freigabe für Erweiterung und Hilfsdienst. <a href="/macos/">Zur macOS-Seite.</a></p>
       </details>
       <details>
         <summary>Wie melde ich einen Fehler oder eine Idee?</summary>

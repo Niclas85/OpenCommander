@@ -50,3 +50,11 @@ The official Sites helper requires Git Bash and Node on `PATH` for its packaging
 - Die Startseite, der Mac-Leitfaden, die Cloud-Seite und die Dokumentation unterscheiden Download, Qt-Quellcode 0.3.25rc13, früheren Windows-Prüfbericht und laufende Mac-Abnahme.
 - Der lokale Build enthält 13 HTML-Seiten, 12 Sitemap-Einträge und 342 geprüfte lokale Verweise. JSON-LD und JavaScript liessen sich parsen.
 - Die Startseite, Neuigkeiten, macOS und Cloud wurden bei 390 Pixeln ohne horizontalen Überlauf geprüft. Das mobile Navigationsmenü führt zu «Neuigkeiten». Die Cloud-Anleitung wurde zusätzlich in Desktop-Breite geprüft.
+
+# macOS Build 695 & Datenschutz — 8. Dezember 2026
+
+- Startseite, Neuigkeiten (`/neu/`), `/macos/`, `/cloud/` und `/docs/` dokumentieren die vollständige Abnahme von macOS 1.3 (Build 695, Tag `macos-v1.3-build695`, Commit `6f073a1`: 157/157 Prüffälle bestanden, direkte Cloud-/Serververbindungen, Tabs, Finder-Dienst, 20 Sprachen, ohne WebDAV und ohne `START-03`).
+- Der Download-Link auf `/macos/` und `/neu/` bleibt faktentreu auf dem aktuell live abrufbaren GitHub-Asset (`1.3 NTFS r2`, HTTP 200), bis die Build-695-Archive auf GitHub Releases hochgeladen sind. Alle neuen GitHub-Links (Tag, Abnahmebericht, Release-Hinweise) wurden per HTTP 200 bestätigt.
+- `privacy.html` enthält die Google-Drive-Ergänzungen (Schutz, Aufbewahrung und Löschen, Stand 7. Dezember 2026).
+- Lokaler Build: 13 HTML-Seiten, 12 Sitemap-Einträge, 436 geprüfte lokale Verweise (0 Fehler), 8 valide JSON-LD-Blöcke, `node --check` für `site.js` und `platform.mjs` bestanden.
+- Headless-Chrome-Prüfung (24 Kombinationen: `/`, `/neu/`, `/macos/`, `/cloud/`, `/docs/`, `/privacy` bei 390 px und 1440 px im hellen und dunklen Design): 0 Überläufe, je genau ein `<h1>`, 0 JavaScript-Fehler.
