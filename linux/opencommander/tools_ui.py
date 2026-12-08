@@ -3,10 +3,11 @@ import threading
 import time
 from pathlib import Path
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLineEdit, QLabel,
+from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLineEdit, QLabel,
     QPushButton, QCheckBox, QTreeWidget, QTreeWidgetItem, QProgressBar, QSpinBox)
 from shiboken6 import isValid
 from . import commander_tools as tools
+from .controls import scrollable_dialog_layout
 
 
 class ToolsDialog(QDialog):
@@ -22,7 +23,7 @@ class ToolsDialog(QDialog):
                  'rename': ('Mehrfach umbenennen', 'Multi-rename')}[mode]
         self.setWindowTitle(self.t(*title))
         self.resize(940, 600)
-        layout = QVBoxLayout(self)
+        layout = scrollable_dialog_layout(self)
         self.path = QLineEdit(str(main.active.directory))
         if mode == 'search':
             layout.addWidget(QLabel(self.t('Suchpfad', 'Search path')))
@@ -162,7 +163,10 @@ class ToolsDialog(QDialog):
     def open_result(self, item, column):
         path = item.data(0, Qt.UserRole)
         if path:
-            self.main.active.navigate(Path(path).parent)
+            entry = Path(path)
+            pane = self.main.active
+            pane.navigate(entry.parent)
+            pane.return_selection = entry.name
 
     def apply(self):
         if self.plan and not self.main.busy and self.apply_button.isEnabled():

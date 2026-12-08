@@ -26,6 +26,20 @@ def native_errors(callback):
     return call
 
 
+def ssh_agent_available():
+    """Detect the Windows agents supported by the bundled SFTP backend."""
+    import win32gui
+    import win32pipe
+    if win32gui.FindWindow('Pageant', 'Pageant'):
+        return True
+    try:
+        win32pipe.WaitNamedPipe(r'\\.\pipe\openssh-ssh-agent', 1)
+    except pywintypes.error as error:
+        # A busy or protected pipe still signals an existing agent.
+        return error.winerror not in (2, 3)
+    return True
+
+
 def drive_roots():
     import win32api
     return [Path(root) for root in win32api.GetLogicalDriveStrings().split('\0') if root]
@@ -35,7 +49,15 @@ def lexical_remote_location(path):
     import win32file
     from .provider_mounts import managed
     path = Path(os.path.abspath(path))
-    return managed(path) or str(path).startswith('\\\\') or win32file.GetDriveType(path.anchor) == 4
+    drive = path.drive
+    if drive.startswith('\\\\?\\'):
+        if drive.casefold().startswith('\\\\?\\unc\\'):
+            return True
+        if drive.endswith(':'):
+            path = Path(str(path)[4:])
+        else:
+            return win32file.GetDriveType(path.anchor) == 4
+    return managed(path) or path.drive.startswith('\\\\') or win32file.GetDriveType(path.anchor) == 4
 
 
 def remote_location(path):
@@ -43,11 +65,36 @@ def remote_location(path):
     return lexical_remote_location(canonical_path(path))
 
 
+def explain_volume_write_error(path, error):
+    """Distinguish a confirmed read-only volume from an ordinary ACL denial."""
+    import win32api
+    import win32con
+    import win32file
+    from winerror import ERROR_ACCESS_DENIED, ERROR_WRITE_PROTECT
+    from .operations import SafetyError
+    from .platform_support import canonical_path
+
+    if getattr(error, 'winerror', None) != ERROR_ACCESS_DENIED:
+        return error
+    try:
+        parent = canonical_path(Path(path).parent)
+        if lexical_remote_location(parent):
+            return error
+        volume = win32file.GetVolumePathName(str(parent))
+        flags = win32api.GetVolumeInformation(volume)[3]
+    except (OSError, pywintypes.error, SafetyError):
+        return error
+    if flags & win32con.FILE_READ_ONLY_VOLUME:
+        message = ctypes.FormatError(ERROR_WRITE_PROTECT).strip()
+        return OSError(0, message, error.filename or str(path), ERROR_WRITE_PROTECT)
+    return error
+
+
 def mount_identity(path):
     import win32api
     import win32file
-    from .provider_mounts import _roots
-    path = Path(os.path.abspath(path))
+    from .provider_mounts import _roots, mount_namespace_path
+    path = mount_namespace_path(path)
     for root in sorted(_roots, key=lambda p: len(p.parts), reverse=True):
         if root == path or root in path.parents:
             # Check the mount itself, never silently use its underlying C: volume.
@@ -149,9 +196,15 @@ def locations():
             except (OSError, pywintypes.error) as error:
                 if kind == 2 and getattr(error, 'winerror', None) in _REMOVED_MEDIA_ERRORS:
                     continue  # Safe-ejected USB controllers can retain an empty drive letter.
-        result.append(dict(id=str(root), path=str(root), name=name, mounted=True,
-                           eject=kind in (2, 5), unmount=kind == 4,
-                           kind={2: 'USB', 4: 'Network', 5: 'DVD'}.get(kind, 'Drive')))
+        row = dict(id=str(root), path=str(root), name=name, mounted=True,
+                   eject=kind in (2, 5), unmount=kind == 4,
+                   kind={2: 'USB', 4: 'Network', 5: 'DVD'}.get(kind, 'Drive'))
+        if kind == 2:
+            try:
+                row['volume_id'] = win32file.GetVolumeNameForVolumeMountPoint(str(root)).casefold()
+            except (OSError, pywintypes.error):
+                pass  # An unavailable volume ID leaves the drive-letter fallback usable.
+        result.append(row)
     import win32wnet
     try:
         enumeration = win32wnet.WNetOpenEnum(1, 1, 0, None)  # RESOURCE_CONNECTED, disk
@@ -186,15 +239,23 @@ def directory_size(path):
     result = dict(bytes=0, files=0, directories=0, errors=0, complete=True)
     queue = [root]
     deadline = time.monotonic() + 10
+    scanned = 0
     while queue:
         try:
             with os.scandir(queue.pop()) as stream:
                 for entry in stream:
-                    if time.monotonic() > deadline or result['files'] + result['directories'] >= 100000:
+                    if time.monotonic() > deadline or scanned >= 100000:
                         result['complete'] = False
                         return result
-                    info = entry.stat(follow_symlinks=False)
-                    if entry.is_dir(follow_symlinks=False) and not entry.is_junction():
+                    scanned += 1
+                    try:
+                        if entry.is_symlink() or entry.is_junction():
+                            continue
+                        info = entry.stat(follow_symlinks=False)
+                    except OSError:
+                        result['errors'] += 1
+                        continue
+                    if stat.S_ISDIR(info.st_mode):
                         result['directories'] += 1
                         queue.append(Path(entry.path))
                     else:
@@ -251,16 +312,6 @@ def dispatch(action, identifier):
         return directory_size(identifier)
     if action == 'list':
         return locations()
-    if action == 'open-with':
-        import ctypes
-        from ctypes import wintypes
-        class OPENASINFO(ctypes.Structure):
-            _fields_ = [('path', wintypes.LPCWSTR), ('class_name', wintypes.LPCWSTR), ('flags', wintypes.DWORD)]
-        info = OPENASINFO(identifier, None, 4)  # OAIF_EXEC: no association change.
-        result = ctypes.windll.shell32.SHOpenWithDialog(None, ctypes.byref(info))
-        if result not in (0, -2147023673):  # HRESULT_FROM_WIN32(ERROR_CANCELLED)
-            raise OSError('Open with failed: ' + hex(result & 0xffffffff))
-        return dict(launched=result == 0)
     if action == 'connect':
         import win32netcon
         import win32wnet
@@ -363,10 +414,45 @@ def keyring(state, identifier, action, secret=None):
 
 
 @native_errors
-def set_times(path, info):
+def remove_readonly_empty_directory(path):
+    import ntsecuritycon
+    import win32con
     import win32file
     from ctypes import wintypes
-    handle = win32file.CreateFile(str(path), 0x100, 7, None, 3, 0x02200000, None)
+
+    access = win32con.DELETE | ntsecuritycon.FILE_READ_ATTRIBUTES | ntsecuritycon.FILE_WRITE_ATTRIBUTES
+    share = win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE
+    flags = win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00200000  # FILE_FLAG_OPEN_REPARSE_POINT
+    handle = win32file.CreateFile(str(path), access, share, None, win32con.OPEN_EXISTING, flags, None)
+    try:
+        attributes = win32file.GetFileInformationByHandle(handle)[0]
+        required = win32con.FILE_ATTRIBUTE_DIRECTORY | win32con.FILE_ATTRIBUTE_READONLY
+        if attributes & required != required or attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ctypes.WinError(5)
+        # The filesystem rejects a nonempty directory, including changes
+        # after this handle was opened. No attributes or descendants are changed.
+        disposition = wintypes.DWORD(0x11)  # DELETE | IGNORE_READONLY_ATTRIBUTE
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        callback = kernel.SetFileInformationByHandle
+        callback.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+        callback.restype = wintypes.BOOL
+        if not callback(int(handle), 21, ctypes.byref(disposition), ctypes.sizeof(disposition)):
+            raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        handle.Close()
+
+
+@native_errors
+def set_times(path, info):
+    import ntsecuritycon
+    import win32con
+    import win32file
+    from ctypes import wintypes
+    hidden = bool(getattr(info, 'st_file_attributes', 0) & win32con.FILE_ATTRIBUTE_HIDDEN)
+    access = ntsecuritycon.FILE_WRITE_ATTRIBUTES
+    if hidden:
+        access |= ntsecuritycon.FILE_READ_ATTRIBUTES
+    handle = win32file.CreateFile(str(path), access, 7, None, 3, 0x02200000, None)
     try:
         def stamp(ns):
             ticks = ns // 100 + 116444736000000000
@@ -378,12 +464,28 @@ def set_times(path, info):
         callback.restype = wintypes.BOOL
         if not callback(int(handle), None, ctypes.byref(access), ctypes.byref(modified)):
             raise ctypes.WinError(ctypes.get_last_error())
+        if hidden:
+            attributes = win32file.GetFileInformationByHandle(handle)[0]
+            if not attributes & (win32con.FILE_ATTRIBUTE_REPARSE_POINT | win32con.FILE_ATTRIBUTE_HIDDEN):
+                class BasicInfo(ctypes.Structure):
+                    _fields_ = [('creation_time', ctypes.c_longlong),
+                                ('access_time', ctypes.c_longlong),
+                                ('write_time', ctypes.c_longlong),
+                                ('change_time', ctypes.c_longlong),
+                                ('attributes', wintypes.DWORD)]
+
+                attributes &= ~win32con.FILE_ATTRIBUTE_NORMAL
+                basic = BasicInfo(attributes=attributes | win32con.FILE_ATTRIBUTE_HIDDEN)
+                callback = kernel.SetFileInformationByHandle
+                callback.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+                callback.restype = wintypes.BOOL
+                if not callback(int(handle), 0, ctypes.byref(basic), ctypes.sizeof(basic)):
+                    raise ctypes.WinError(ctypes.get_last_error())
     finally:
         handle.Close()
 
 
-def protect_private_directory(path):
-    """Windows chmod does not restrict readers; give private backend data a DACL."""
+def _private_acl():
     import win32api
     import win32con
     import win32security
@@ -399,9 +501,46 @@ def protect_private_directory(path):
         acl.AddAccessAllowedAceEx(win32security.ACL_REVISION_DS,
                                  win32con.OBJECT_INHERIT_ACE | win32con.CONTAINER_INHERIT_ACE,
                                  ntsecuritycon.FILE_ALL_ACCESS, sid)
+    return acl
+
+
+def protect_private_directory(path):
+    """Windows chmod does not restrict readers; give private backend data a DACL."""
+    import win32security
     win32security.SetNamedSecurityInfo(str(path), win32security.SE_FILE_OBJECT,
         win32security.DACL_SECURITY_INFORMATION | win32security.PROTECTED_DACL_SECURITY_INFORMATION,
-        None, None, acl, None)
+                                 None, None, _private_acl(), None)
+
+
+@native_errors
+def protect_profile_metadata(state):
+    """Secure local app metadata without applying ACLs to existing mount points."""
+    import win32con
+    import win32file
+    import win32security
+    acl = _private_acl()
+    flags = win32security.DACL_SECURITY_INFORMATION | win32security.PROTECTED_DACL_SECURITY_INFORMATION
+
+    # MAXIMUM_ALLOWED suppresses propagation to existing descendants. New
+    # files inherit the root ACL, including temporary settings and SQLite files.
+    def protect(path):
+        handle = win32file.CreateFile(str(path), win32con.MAXIMUM_ALLOWED, 7, None, 3,
+                                      0x02200000, None)  # directory support, open reparse point
+        try:
+            if win32file.GetFileInformationByHandle(handle)[0] & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                raise OSError('Profile metadata must be stored on a local path without redirects')
+            win32security.SetSecurityInfo(handle, win32security.SE_FILE_OBJECT, flags, None, None, acl, None)
+        finally:
+            handle.Close()
+
+    protect(state)
+    for name in ('settings.ini', 'history.json', 'transfers.sqlite3',
+                 'transfers.sqlite3-journal', 'transfers.sqlite3-wal', 'transfers.sqlite3-shm'):
+        try:
+            protect(state / name)
+        except pywintypes.error as error:
+            if error.winerror not in (2, 3):
+                raise
 
 
 def private_key_readers(path):

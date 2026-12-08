@@ -1,5 +1,9 @@
+import os
+from contextlib import contextmanager
+from pathlib import Path
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 import pytest
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QImage, QColor
@@ -19,6 +23,14 @@ def test_thumbnail_dimensions_and_corrupt_file(tmp_path):
     path.write_bytes(b'bad image')
     with pytest.raises(ValueError):
         read_image(path, QSize(96, 64))
+
+
+def test_small_preview_does_not_expand_decoded_image(tmp_path):
+    path = tmp_path / 'small.jpg'
+    image = QImage(160, 90, QImage.Format_RGB32)
+    image.fill(QColor('blue'))
+    assert image.save(str(path))
+    assert read_image(path, QSize(2560, 1600)).size() == QSize(160, 90)
 
 
 @pytest.mark.skipif(not shutil.which('ffmpeg'), reason='ffmpeg is optional for video thumbnails')
@@ -46,28 +58,104 @@ def test_online_jpeg_downloads_sequentially_and_decodes(tmp_path):
     assert progress[-1] == (entry.size, entry.size)
 
 
+def test_online_download_reports_progress_before_helper_exit(tmp_path, monkeypatch):
+    import sys
+    from threading import Event
+    from opencommander import media, platform_support
+    from opencommander.filesystem import Entry
+
+    helper = tmp_path / 'helper.py'
+    helper.write_text('''
+import json
+from pathlib import Path
+import sys
+import time
+
+request = json.load(sys.stdin)
+target = Path(request['target'])
+print(json.dumps({'bytes': 1}), flush=True)
+acknowledged = target.with_suffix('.ack')
+deadline = time.monotonic() + 3
+while not acknowledged.exists():
+    if time.monotonic() > deadline:
+        sys.exit(1)
+    time.sleep(0.01)
+target.write_bytes(b'data')
+print(json.dumps({'done': True, 'bytes': 4}), flush=True)
+''', encoding='utf-8')
+    monkeypatch.setattr(platform_support, 'helper_command', lambda _: [sys.executable, str(helper)])
+    target = tmp_path / 'preview.mp4'
+    entry = Entry('source.mp4', tmp_path / 'source.mp4', False, 4)
+    progress = []
+
+    def reported(count, total):
+        progress.append((count, total))
+        target.with_suffix('.ack').touch()
+
+    assert media.download_online(entry, target, Event(), reported) == target
+    assert progress == [(1, 4), (4, 4)]
+    assert target.read_bytes() == b'data'
+
+
+@contextmanager
+def blocked_image_stream(tmp_path):
+    if os.name != 'nt':
+        import time
+        source = tmp_path / 'blocked.jpg'
+        os.mkfifo(source)
+        yield source, lambda: time.sleep(.15)
+        return
+
+    from uuid import uuid4
+    import pywintypes
+    import win32event
+    import win32file
+    import win32pipe
+
+    source = Path(r'\\.\pipe') / f'OpenCommander-media-test-{uuid4().hex}.jpg'
+    pipe = win32pipe.CreateNamedPipe(str(source), win32pipe.PIPE_ACCESS_OUTBOUND | win32file.FILE_FLAG_OVERLAPPED,
+                                    win32pipe.PIPE_REJECT_REMOTE_CLIENTS, 1, 4096, 4096, 0, None)
+    try:
+        event = win32event.CreateEvent(None, True, False, None)
+        try:
+            connection = pywintypes.OVERLAPPED()
+            connection.hEvent = event
+            win32pipe.ConnectNamedPipe(pipe, connection)
+
+            def wait_for_reader():
+                assert win32event.WaitForSingleObject(event, 8000) == win32event.WAIT_OBJECT_0
+                win32file.GetOverlappedResult(pipe, connection, False)
+
+            yield source, wait_for_reader
+        finally:
+            win32file.CancelIo(pipe)
+            event.Close()
+    finally:
+        pipe.Close()
+
+
 def test_online_image_cancel_interrupts_blocked_read(tmp_path):
-    import os
     import threading
-    import time
     from opencommander.media import online_image
     from opencommander.filesystem import Entry
-    fifo = tmp_path / 'blocked.jpg'
-    os.mkfifo(fifo)
     cancel = threading.Event()
     errors = []
-    def read():
+    def read(source):
         try:
-            online_image(Entry(fifo.name, fifo, False), QSize(96, 64), cancel)
+            online_image(Entry(source.name, source, False), QSize(96, 64), cancel)
         except Exception as error:
             errors.append(error)
-    thread = threading.Thread(target=read, daemon=True)
-    thread.start()
-    time.sleep(0.15)
-    cancel.set()
-    thread.join(2)
+    with blocked_image_stream(tmp_path) as (source, wait_for_reader):
+        thread = threading.Thread(target=read, args=(source,), daemon=True)
+        thread.start()
+        try:
+            wait_for_reader()
+            assert thread.is_alive() and not errors
+        finally:
+            cancel.set()
+            thread.join(2)
     assert not thread.is_alive()
-    assert isinstance(errors[0], RuntimeError)
+    assert len(errors) == 1 and isinstance(errors[0], RuntimeError)
     assert 'Cancelled' in str(errors[0])
 
 
@@ -87,13 +175,36 @@ def test_online_media_cache_preserves_bytes_permissions_and_actual_limit(tmp_pat
     source = tmp_path / 'movie.mp4'
     source.write_bytes(b'video payload' * 200000)
     entry = Entry(source.name, source, False, source.stat().st_size)
-    target = tmp_path / 'preview.mp4'
-    progress = []
-    assert download_online(entry, target, threading.Event(), lambda *args: progress.append(args)) == target
-    assert target.read_bytes() == source.read_bytes()
-    assert target.stat().st_mode & 0o777 == 0o600
-    assert progress[-1] == (entry.size, entry.size)
-    # A provider's advertised size must not bypass the actual byte bound.
-    entry.size = 0
-    with pytest.raises(RuntimeError, match='Could not download'):
-        download_online(entry, tmp_path / 'too-large.mp4', threading.Event(), limit=1024)
+    with TemporaryDirectory(dir=tmp_path, prefix='preview-') as cache:
+        target = Path(cache) / 'preview.mp4'
+        progress = []
+        assert download_online(entry, target, threading.Event(), lambda *args: progress.append(args)) == target
+        assert target.read_bytes() == source.read_bytes()
+        if os.name == 'nt':
+            import win32api
+            import win32con
+            import win32security
+
+            token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY)
+            try:
+                user = win32security.GetTokenInformation(token, win32security.TokenUser)[0]
+            finally:
+                token.Close()
+            system = win32security.CreateWellKnownSid(win32security.WinLocalSystemSid, None)
+            administrators = win32security.CreateWellKnownSid(win32security.WinBuiltinAdministratorsSid, None)
+            owner_rights = win32security.CreateWellKnownSid(win32security.WinCreatorOwnerRightsSid, None)
+            descriptor = win32security.GetNamedSecurityInfo(
+                str(target), win32security.SE_FILE_OBJECT,
+                win32security.DACL_SECURITY_INFORMATION | win32security.OWNER_SECURITY_INFORMATION)
+            acl = descriptor.GetSecurityDescriptorDacl()
+            trustees = {str(acl.GetAce(index)[2]) for index in range(acl.GetAceCount())}
+            assert str(descriptor.GetSecurityDescriptorOwner()) == str(user)
+            assert trustees & {str(user), str(owner_rights)}
+            assert trustees <= {str(user), str(owner_rights), str(system), str(administrators)}
+        else:
+            assert target.stat().st_mode & 0o777 == 0o600
+        assert progress[-1] == (entry.size, entry.size)
+        # A provider's advertised size must not bypass the actual byte bound.
+        entry.size = 0
+        with pytest.raises(RuntimeError, match='Could not download'):
+            download_online(entry, target.with_name('too-large.mp4'), threading.Event(), limit=1024)

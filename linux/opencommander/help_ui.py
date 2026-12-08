@@ -38,6 +38,9 @@ class HelpDialog(QDialog):
         self.notice.setTextInteractionFlags(Qt.TextSelectableByMouse)
         layout.addWidget(self.notice)
         row = QHBoxLayout()
+        self.more_apps_button = QPushButton()
+        self.more_apps_button.clicked.connect(self.open_more_apps)
+        row.addWidget(self.more_apps_button)
         row.addStretch()
         self.close_button = QPushButton()
         self.close_button.clicked.connect(self.close)
@@ -71,6 +74,12 @@ class HelpDialog(QDialog):
         self.notice.setText('' if present else ('Das Handbuch fehlt im Paket. Die Kurzhilfe oben bleibt verfügbar.' if de else
                                                'The handbook is missing from this package. Quick help remains available above.'))
         self.close_button.setText('Schließen' if de else 'Close')
+        self.more_apps_button.setText('Weitere Apps auf haenggi.vip' if de else 'More apps at haenggi.vip')
+
+    def open_more_apps(self):
+        if not QDesktopServices.openUrl(QUrl('https://haenggi.vip/')):
+            self.notice.setText('haenggi.vip konnte nicht geöffnet werden.' if self.main.language == 'de' else
+                                'Could not open haenggi.vip.')
 
     def open_chapter(self, anchor):
         if anchor not in self.buttons:

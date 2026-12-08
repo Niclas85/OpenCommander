@@ -2,7 +2,7 @@
 import configparser
 from pathlib import Path
 from PySide6.QtWidgets import (QWidget, QFormLayout, QHBoxLayout, QLineEdit,
-                              QComboBox, QSpinBox, QCheckBox, QPushButton, QFileDialog)
+                              QComboBox, QCheckBox, QPushButton, QFileDialog)
 from . import server_connections as server
 
 
@@ -20,8 +20,7 @@ class ServerForm(QWidget):
         self.host = QLineEdit()
         self.host.setPlaceholderText('nas.example.org')
         form.addRow('Server', self.host)
-        self.port = QSpinBox()
-        self.port.setRange(1, 65535)
+        self.port = QLineEdit()
         form.addRow('Port', self.port)
         self.user = QLineEdit()
         form.addRow('Benutzer' if de else 'User', self.user)
@@ -84,7 +83,7 @@ class ServerForm(QWidget):
         self.mode.setEnabled(kind == 'sftp')
         if kind != 'sftp':
             self.mode.setCurrentIndex(0)
-        self.port.setValue(22 if kind == 'sftp' else 21)
+        self.port.setText('22' if kind == 'sftp' else '21')
 
     def load(self, profile):
         parser = configparser.ConfigParser(interpolation=None)
@@ -92,7 +91,7 @@ class ServerForm(QWidget):
         section = parser[profile['id']]
         self.identifier = profile['id']
         self.host.setText(section.get('host', ''))
-        self.port.setValue(section.getint('port', 22 if profile['kind'] == 'sftp' else 21))
+        self.port.setText(section.get('port', '22' if profile['kind'] == 'sftp' else '21'))
         self.user.setText(section.get('user', ''))
         mode = profile.get('auth_mode', 'key' if section.get('key_file') else
                            'agent' if section.getboolean('key_use_agent', False) else 'password')
@@ -106,5 +105,5 @@ class ServerForm(QWidget):
         self.remember.setChecked(self.existing_secret)
 
     def values(self, kind):
-        return server.settings(kind, self.host.text(), self.port.value(), self.user.text(),
+        return server.settings(kind, self.host.text(), self.port.text(), self.user.text(),
                                self.mode.currentData(), self.key.text(), self.directory.text())

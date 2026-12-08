@@ -69,6 +69,7 @@ class PlaceButton(QPushButton):
     def mouseMoveEvent(self, event):
         if (event.buttons() & Qt.LeftButton and self.press_position is not None and
                 (event.position().toPoint() - self.press_position).manhattanLength() >= QApplication.startDragDistance()):
+            hotspot = self.press_position
             self.press_position = None
             self.dragged = True
             self.setDown(False)
@@ -77,11 +78,12 @@ class PlaceButton(QPushButton):
             drag = QDrag(self)
             drag.setMimeData(mime)
             drag.setPixmap(self.grab())
-            drag.setHotSpot(event.position().toPoint())
+            drag.setHotSpot(hotspot)
             self.main.place_drag_active = True
             try:
                 drag.exec(Qt.MoveAction)
             finally:
+                drag.deleteLater()
                 self.main.place_drag_active = False
                 if getattr(self.main, 'places_update_pending', False):
                     self.main.places_update_pending = False

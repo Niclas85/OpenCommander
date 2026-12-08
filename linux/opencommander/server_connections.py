@@ -8,6 +8,7 @@ import re
 import struct
 import subprocess
 import tempfile
+from types import SimpleNamespace
 
 from .desktop import host_environment
 from . import rclone_runtime
@@ -19,11 +20,14 @@ def settings(kind, host, port, user, mode, key='', directory=''):
     host, user, directory = host.strip(), user.strip(), directory.strip()
     if kind not in SERVER_KINDS or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.:-]*', host):
         raise ValueError('Server ohne Protokoll/Pfad eingeben, z. B. nas.example.org / Enter a host name only')
-    if not 1 <= int(port) <= 65535 or not user or any(c in user + directory for c in '\r\n\x00'):
-        raise ValueError('Benutzer, Port oder Startordner ungültig / Invalid user, port or folder')
+    port = str(port).strip()
+    if not re.fullmatch(r'[0-9]{1,5}', port) or not 1 <= int(port) <= 65535:
+        raise ValueError('Port zwischen 1 und 65535 eingeben / Enter a port between 1 and 65535')
+    if not user or any(c in user + directory for c in '\r\n\x00'):
+        raise ValueError('Benutzer oder Startordner ungültig / Invalid user or folder')
     if mode not in ('password', 'key', 'agent') or (kind != 'sftp' and mode != 'password'):
         raise ValueError('FTP/FTPS verwendet Benutzer und Passwort / FTP requires password authentication')
-    section = {'type': 'sftp' if kind == 'sftp' else 'ftp', 'host': host, 'port': str(port), 'user': user}
+    section = {'type': 'sftp' if kind == 'sftp' else 'ftp', 'host': host, 'port': str(int(port)), 'user': user}
     encrypted_openssh = False
     encrypted_pem = False
     if kind == 'sftp':
@@ -138,8 +142,15 @@ def credential_environment(main, profile):
                                 capture_output=True, env=agent_env, timeout=30)
         if result.returncode:
             raise RuntimeError('SSH-Schlüssel konnte nicht entsperrt werden. Passphrase und Agent prüfen / Could not unlock SSH key')
-    elif mode == 'agent' and not env.get('SSH_AUTH_SOCK') and os.name != 'nt':
-        raise RuntimeError('SSH-Agent fehlt / SSH agent unavailable')
+    elif mode == 'agent':
+        if os.name == 'nt':
+            from .windows_native import ssh_agent_available
+            if not ssh_agent_available():
+                raise RuntimeError(
+                    'SSH-Agent fehlt. Pageant oder den Windows-OpenSSH-Agent starten, Schlüssel laden und erneut verbinden. / '
+                    'SSH agent unavailable. Start Pageant or the Windows OpenSSH agent, load your key and reconnect.')
+        elif not env.get('SSH_AUTH_SOCK'):
+            raise RuntimeError('SSH-Agent fehlt / SSH agent unavailable')
     elif secret:
         # Obscure only for rclone's wire format, not for persistent storage.
         result = subprocess.run([rclone_runtime.binary(), 'obscure', '-'], input=secret + '\n',
@@ -151,6 +162,36 @@ def credential_environment(main, profile):
     return env
 
 
+def verify_sftp_password(state_dir, profile, section, password, cancel):
+    """Check a candidate login without replacing the saved remote or password."""
+    binary = rclone_runtime.ensure_cloud_backend(cancel)
+    candidate = SimpleNamespace(state_dir=state_dir, server_secrets={profile['id']: password})
+    env = credential_environment(candidate, profile)
+    prefix = 'RCLONE_CONFIG_' + profile['id'].upper() + '_'
+    env.update({prefix + option.upper(): value for option, value in section.items()})
+    command = [binary, '--config', 'NUL' if os.name == 'nt' else os.devnull,
+               'lsjson', profile['id'] + ':' + profile['remote_directory'],
+               '--stat', '--contimeout', '5s', '--timeout', '6s', '--retries', '1', '--low-level-retries', '1']
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    try:
+        result = subprocess.run(command, capture_output=True, env=env, timeout=12)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError('SFTP-Anmeldung dauerte zu lange. Server und Netzwerk prüfen. / SFTP sign-in timed out.') from None
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    if result.returncode == 0:
+        return
+    error = result.stderr.lower()
+    if b'unable to authenticate' in error or b'authentication failed' in error or b'permission denied (password' in error:
+        raise RuntimeError('SFTP-Anmeldung abgelehnt. Benutzername und Passwort prüfen. / SFTP sign-in rejected. Check username and password.')
+    if b'knownhosts:' in error or b'host key' in error:
+        raise RuntimeError('SSH-Serveridentität konnte nicht bestätigt werden. Fingerabdruck prüfen. / Verify the SSH host fingerprint.')
+    if b'directory not found' in error or b'object not found' in error:
+        raise RuntimeError('SFTP-Startordner wurde nicht gefunden. / SFTP initial folder not found.')
+    raise RuntimeError('SFTP-Verbindung konnte nicht geprüft werden. Server, Port und Startordner prüfen. / Check the SFTP server, port and initial folder.')
+
+
 def hostkey_status(target, keys):
     """Untrusted scans never replace a known key, even before the trust prompt."""
     rows = [row.split() for row in keys.decode().splitlines() if row and not row.startswith('#')]
@@ -158,8 +199,12 @@ def hostkey_status(target, keys):
         raise ValueError('Ungültige SSH-Serverschlüssel / Invalid host keys')
     if not target.exists():
         return 'unknown'
-    result = subprocess.run(['ssh-keygen', '-F', rows[0][0], '-f', str(target)],
-                            capture_output=True, timeout=5, env=host_environment())
+    try:
+        result = subprocess.run(['ssh-keygen', '-F', rows[0][0], '-f', str(target)],
+                                capture_output=True, timeout=5, env=host_environment())
+    except FileNotFoundError:
+        raise RuntimeError('SSH-Hostschlüssel konnten nicht geprüft werden. OpenSSH-Client (ssh-keygen) installieren und erneut verbinden. / '
+                           'SSH host keys could not be checked. Install the OpenSSH client (ssh-keygen), then reconnect.') from None
     if result.returncode not in (0, 1):
         raise RuntimeError('known_hosts nicht lesbar / Could not read known_hosts')
     known = [row.split() for row in result.stdout.decode().splitlines() if row and not row.startswith('#')]

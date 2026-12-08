@@ -2,6 +2,7 @@
 from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
+from queue import Empty, SimpleQueue
 import shutil
 import subprocess
 import json
@@ -45,7 +46,9 @@ def read_image(path, size):
     image = reader.read()
     if image.isNull():
         raise ValueError(reader.errorString())
-    return image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    if image.width() > size.width() or image.height() > size.height():
+        return image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    return image
 
 
 
@@ -63,37 +66,49 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
         deadline = time.monotonic() + timeout
         activity = time.monotonic()
         count = -1
-        first = True
+        messages = SimpleQueue()
+
+        def read_progress():
+            try:
+                for line in process.stdout:
+                    messages.put(line)
+            finally:
+                messages.put(None)
+
+        # communicate(timeout=...) only returns partial pipe data on POSIX.
+        reader = threading.Thread(target=read_progress, daemon=True)
+        reader.start()
         try:
+            process.stdin.write(request.encode())
+            process.stdin.close()
+            result = {}
             while True:
                 if cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
-                if time.monotonic() > deadline or time.monotonic() - activity > 30:
+                now = time.monotonic()
+                if now > deadline or now - activity > 30:
                     raise TimeoutError('Online-Medium: Zeitüberschreitung / Online media timed out')
                 try:
-                    output, _ = process.communicate(input=request.encode() if first else None, timeout=0.1)
+                    line = messages.get(timeout=0.1)
+                except Empty:
+                    continue
+                if line is None:
                     break
-                except subprocess.TimeoutExpired as waiting:
-                    first = False
-                    lines = (waiting.output or b'').split(b'\n')
-                    if len(lines) > 1:
-                        value = json.loads(lines[-2])
-                        current = value.get('bytes', 0)
-                        if current != count:
-                            count = current
-                            activity = time.monotonic()
-                            report(count, entry.size)
-            values = [json.loads(line) for line in output.splitlines()]
-            if process.returncode or not values or not values[-1].get('done'):
-                raise RuntimeError(values[-1].get('error', 'Online media download failed') if values else 'Online media download failed')
-            report(values[-1]['bytes'], entry.size)
+                result = json.loads(line)
+                current = result.get('bytes')
+                if current is not None and current > count:
+                    activity = now
+                    count = current
+                    report(count, entry.size)
+            if process.wait(timeout=2) or not result.get('done'):
+                raise RuntimeError(result.get('error', 'Online media download failed'))
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
             return target
         finally:
             if process.poll() is None:
                 process.kill()
-                process.communicate()
+            reader.join()
 
 
 def online_image(entry, size, cancel, report=lambda *_: None):
@@ -283,8 +298,6 @@ class MediaViewer(QDialog):
         self.player.stop()
         self.player.setSource(QUrl())
         self.clear_media_cache()
-        cache = tempfile.TemporaryDirectory(prefix='opencommander-media-') if remote_playback else None
-        self.media_cache = cache
         started = time.monotonic()
         def report(count, total):
             elapsed = max(0.1, time.monotonic() - started)
@@ -306,16 +319,24 @@ class MediaViewer(QDialog):
             if self.closed or generation != self.generation:
                 return None
             if remote_image:
-                return entry.path, online_image(entry, QSize(2560, 1600), cancel, report)
-            if remote_playback:
-                try:
-                    path = download_online(entry, Path(cache.name) / ('preview' + entry.path.suffix), cancel, report)
-                    return path, None
-                except Exception:
+                return entry.path, online_image(entry, QSize(2560, 1600), cancel, report), None
+            cache = None
+            try:
+                path = entry.path
+                if remote_playback or entry.member:
+                    # The worker owns the file until its I/O has completed.
+                    cache = tempfile.TemporaryDirectory(prefix='opencommander-media-')
+                    directory = Path(cache.name)
+                    if entry.member:
+                        path = self.main.materialize(entry, directory=directory)
+                    else:
+                        path = download_online(entry, directory / ('preview' + entry.path.suffix), cancel, report)
+                image = read_image(path, QSize(2560, 1600)) if kind == 'image' else None
+                return path, image, cache
+            except Exception:
+                if cache is not None:
                     cache.cleanup()
-                    raise
-            path = self.main.materialize(entry)
-            return path, read_image(path, QSize(2560, 1600)) if kind == 'image' else None
+                raise
         task = Task(work)
         def downloading(percent, label):
             if not self.closed and generation == self.generation:
@@ -325,15 +346,21 @@ class MediaViewer(QDialog):
         task.signals.progress.connect(downloading, Qt.QueuedConnection)
         self.main.tasks.add(task)
         def done(value, error):
+            # The worker and its callbacks capture each other. Disconnect once
+            # the last queued result arrives so the image can be released.
+            task.signals.result.disconnect(done)
+            task.signals.progress.disconnect(downloading)
             self.main.tasks.discard(task)
             if self.closed or generation != self.generation:
+                if value is not None and value[2] is not None:
+                    value[2].cleanup()
                 return
             self.download_progress.hide()
             self.cancel_download.hide()
             self.message.setText(str(error) if error else '')
             if error or value is None:
                 return
-            path, image = value
+            path, image, self.media_cache = value
             if kind == 'image':
                 self.current_image = image
                 self.fit_image()
@@ -413,6 +440,8 @@ class MediaViewer(QDialog):
         self.player.stop()
         self.player.setSource(QUrl())
         self.clear_media_cache()
+        self.current_image = QImage()
+        self.image_label.clear()
 
     def closeEvent(self, event):
         self.shutdown()

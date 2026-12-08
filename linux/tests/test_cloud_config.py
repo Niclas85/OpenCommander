@@ -22,6 +22,7 @@ def test_google_failure_explains_action_without_echoing_private_reply(error, exp
 @pytest.mark.parametrize('error,expected', [
     ('SRP complete: HTTP error 401 Unauthorized', '401'),
     ('Missing PCS cookies from the request', 'Webzugriff'),
+    ('trust token expired', 'iCloud-Sitzung ist abgelaufen'),
     ('password: base64 decode failed when revealing password - is it obscured?', 'Passwort'),
 ])
 def test_icloud_auth_failure_explains_category_without_echoing_reply(error, expected):

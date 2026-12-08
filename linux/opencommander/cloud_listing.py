@@ -30,6 +30,7 @@ def provider_error(stderr):
                           'eine eigene Google-Client-ID verwenden und erneut anmelden. Bitte mindestens eine Minute warten. / '
                           'Google application quota exceeded; configure your own Google client ID and sign in again.', True, 60)
     if any(term in value for term in ('invalid_grant', 'unauthorized', '401', 'token expired',
+                                      'invalid_access_token', 'expired_access_token', 'invalidauthenticationtoken',
                                       "couldn't decrypt password", 'invalid credentials', 'invalid session')):
         return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again')
     if any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
@@ -37,7 +38,7 @@ def provider_error(stderr):
         return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
     if any(term in value for term in ('timeout', 'timed out', 'temporary failure', 'connection reset',
                                       'connection refused', 'network is unreachable', 'no such host',
-                                      'server error', '503 service', '502 bad gateway', '504 gateway', '500 internal')):
+                                      'server error', '503 service', 'bad gateway', '504 gateway', '500 internal')):
         return CloudError('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 

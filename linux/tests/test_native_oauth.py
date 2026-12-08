@@ -84,6 +84,49 @@ def test_loopback_pkce_checks_state_and_exchanges_code_without_secret(kind, monk
     assert exchange['code'] == 'fixture-code'
 
 
+@pytest.mark.parametrize('kind', ['onedrive', 'dropbox'])
+def test_loopback_rejects_ambiguous_callbacks_without_ending_sign_in(kind, monkeypatch):
+    cancel = threading.Event()
+    requests = []
+    replies = []
+
+    monkeypatch.setattr(native_oauth, 'token_request', lambda *args: requests.append(args))
+
+    def callback(url):
+        parts = urlsplit(url)
+        state = parse_qs(parts.query)['state'][0]
+        base = f'{parts.scheme}://{parts.netloc}/?{urlencode({"state": state})}'
+        malformed = (
+            'error', 'error=', 'error=%20', 'error=denied&error=other',
+            'error=denied&error=', 'code=fixture&error=denied',
+            'code=fixture&error=', 'code=&error=denied',
+            'code=fixture&code=', 'state=&code=fixture',
+        )
+
+        def browser():
+            for fields in (*malformed, 'error=access_denied&error_description=fixture-detail'):
+                try:
+                    response = urlopen(f'{base}&{fields}', timeout=2)
+                except HTTPError as error:
+                    response = error
+                except OSError:
+                    break
+                with response:
+                    replies.append((response.code, response.read()))
+
+        thread = threading.Thread(target=browser, daemon=True)
+        thread.start()
+        workers.append(thread)
+
+    workers = []
+    with pytest.raises(RuntimeError, match='Sign-in denied or cancelled'):
+        native_oauth.authorize(kind, identity(kind), cancel, callback, timeout=5)
+    workers[0].join(3)
+    assert [status for status, _ in replies] == [400] * 10 + [200]
+    assert b'fixture-detail' not in replies[-1][1]
+    assert requests == []
+
+
 def test_cancel_closes_loopback_even_when_client_sends_incomplete_request():
     cancel, ready = threading.Event(), threading.Event(); errors=[]
     def run():

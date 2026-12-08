@@ -123,11 +123,19 @@ def test_cancel_during_retry_wait_does_not_restart_query(monkeypatch):
 
 
 @pytest.mark.parametrize('message,retryable', [('429 Too Many Requests', True),
-    ('403 rateLimitExceeded', True), ('503 Service Unavailable', True),
+    ('403 rateLimitExceeded', True), ('503 Service Unavailable', True), ('proxyconnect tcp: Bad Gateway', True),
     ('403 permission denied', False), ('401 Unauthorized', False), ('invalid_grant', False)])
 def test_provider_errors_distinguish_throttling_from_permissions_and_login(message, retryable):
     error = cloud_listing.provider_error(message + ' PRIVATE_FIXTURE')
     assert error.retryable is retryable and 'PRIVATE_FIXTURE' not in str(error)
+
+
+@pytest.mark.parametrize('provider_code', ['invalid_access_token', 'expired_access_token', 'InvalidAuthenticationToken'])
+def test_provider_token_rejection_prompts_for_sign_in(provider_code):
+    error = cloud_listing.provider_error(f'{provider_code}: PRIVATE_FIXTURE')
+    assert not error.retryable
+    assert 'Sign in again' in str(error)
+    assert 'PRIVATE_FIXTURE' not in str(error)
 
 
 def test_own_google_client_is_private_preserves_other_profiles_and_invalidates_old_token(tmp_path):

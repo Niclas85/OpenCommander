@@ -38,6 +38,7 @@ class LocationSettingsDialog(QDialog):
         self.theme_checkbox.toggled.connect(lambda checked: main.toggle_theme() if checked != main.dark else None)
         layout.addWidget(self.theme_checkbox)
         self.table = QTableWidget(0, 3)
+        self.table.setTabKeyNavigation(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)

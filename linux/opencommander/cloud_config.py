@@ -30,6 +30,9 @@ def login_error(kind, error):
                     '/ Google request limit reached; try again later.')
     if kind == 'iclouddrive':
         text = str(error).lower()
+        if any(term in text for term in ('trust token expired', 'session expired', 'invalid session')):
+            return ('Die iCloud-Sitzung ist abgelaufen. „Neue Anmeldung beginnen“ wählen und den neuen Code bestätigen. '
+                    '/ The iCloud session expired. Start a new sign-in and approve the new verification code.')
         if 'missing pcs cookies' in text or 'requestpcs:' in text:
             return ('iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben '
                     'und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.')

@@ -85,6 +85,20 @@ def test_trust_unknown_known_and_changed(tmp_path):
         server.hostkey_status(target, a)
 
 
+def test_known_host_check_reports_missing_openssh(tmp_path, monkeypatch):
+    target = tmp_path / 'known_hosts'
+    incoming = b'example.invalid ssh-ed25519 fixture-key\n'
+    target.write_bytes(incoming)
+
+    def unavailable(*args, **kwargs):
+        raise FileNotFoundError('fixture ssh-keygen unavailable')
+
+    monkeypatch.setattr(server.subprocess, 'run', unavailable)
+    with pytest.raises(RuntimeError, match='Install the OpenSSH client'):
+        server.hostkey_status(target, incoming)
+    assert target.read_bytes() == incoming
+
+
 def test_keyring_payload_not_in_command(tmp_path, monkeypatch):
     calls = []
     def run(command, **kwargs):

@@ -1,5 +1,4 @@
 """Provider actions for saved cloud mounts; never resolve remote paths on the GUI thread."""
-import os
 from pathlib import Path
 import subprocess
 import threading
@@ -9,7 +8,7 @@ from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QProgressBar, QApplication
 from .desktop import host_environment
-from .external_cloud import root_for, config_for, remote_for
+from .external_cloud import profile_at_path, config_for, remote_for
 from . import rclone_runtime
 
 WEBSITES = {'drive': 'https://drive.google.com/drive/my-drive',
@@ -21,17 +20,11 @@ LINK_PROVIDERS = {'drive', 'onedrive', 'dropbox'}
 def cloud_target(main, entry):
     if entry.member or entry.link:
         return None
-    path = Path(os.path.abspath(entry.path))
-    for profile in main.online_profiles + getattr(main, 'external_cloud_profiles', []):
-        if profile['kind'] not in WEBSITES:
-            continue
-        root = root_for(main, profile)
-        try:
-            relative = path.relative_to(root).as_posix()
-        except ValueError:
-            continue
-        return dict(profile), '' if relative == '.' else relative
-    return None
+    target = profile_at_path(main, entry.path, WEBSITES)
+    if target is None:
+        return None
+    profile, relative = target
+    return dict(profile), relative
 
 
 def share_link(main, profile, relative, cancel, timeout=30):
@@ -126,7 +119,9 @@ class ShareDialog(QDialog):
             return
         self.create.setEnabled(False)
         self.progress.show()
-        self.message.setText('Freigabelink wird erstellt … / Creating share link …')
+        self.message.setText('Freigabelink wird erstellt. Beim Abbrechen kann eine bereits angelegte Freigabe bestehen bleiben.'
+                             if self.main.language == 'de' else
+                             'Creating share link. Cancelling may leave a share that the provider has already created.')
         task = Task(lambda: share_link(self.main, self.profile, self.relative, self.cancel))
         def done(link, error):
             if self.closed or self.main.closing:
@@ -142,6 +137,11 @@ class ShareDialog(QDialog):
         self.main.start_background(task)
 
     def done(self, result):
+        if not self.closed and not self.progress.isHidden() and not self.main.closing:
+            self.main.status.setText(
+                'Freigabe abgebrochen. Bereits erstellte Links beim Anbieter prüfen und bei Bedarf widerrufen.'
+                if self.main.language == 'de' else
+                'Sharing cancelled. Check the provider and revoke any link it has already created if needed.')
         self.closed = True
         self.cancel.set()
         super().done(result)

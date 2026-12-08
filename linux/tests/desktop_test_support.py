@@ -1,5 +1,22 @@
-"""Compare private storage using the host operating system's permission model."""
+"""Filesystem fixtures that use the host operating system's native mechanisms."""
+from contextlib import contextmanager
 import os
+
+
+@contextmanager
+def directory_alias(link, target):
+    if os.name == 'nt':
+        import _winapi
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
+    try:
+        yield link
+    finally:
+        if os.name == 'nt':
+            link.rmdir()
+        else:
+            link.unlink()
 
 
 def assert_private_file(path):

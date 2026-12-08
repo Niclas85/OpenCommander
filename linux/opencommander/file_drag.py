@@ -1,5 +1,8 @@
 """In-window file dragging: preview first, transfer only on mouse release."""
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import BadZipFile
+from .operations import SafetyError, unpack_archive
 from PySide6.QtCore import QObject, QEvent, Qt, QTimer, QPoint, QRect, QModelIndex
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QApplication, QLabel, QRubberBand
@@ -12,7 +15,9 @@ class FileDrag(QObject):
         self.table, self.main = table, table.pane.main
         self.entries = tuple(entries)
         self.paths = tuple(entry.path for entry in entries)
-        self.move_files = self.main.mode.currentData() == 'move'
+        self.archive = table.pane.archive
+        self.prefix = table.pane.prefix if self.archive else ''
+        self.move_files = not self.archive and self.main.mode.currentData() == 'move'
         self.preview = preview
         self.target = None
         self.position = table.drag_position
@@ -42,6 +47,17 @@ class FileDrag(QObject):
         self.scroll_timer.start()
         self.update_position(self.position)
 
+    def clipped_viewport(self, viewport):
+        rect = viewport.rect()
+        ancestor = viewport.parentWidget()
+        while ancestor is not None:
+            origin = viewport.mapFrom(ancestor, QPoint())
+            rect = rect.intersected(ancestor.rect().translated(origin))
+            if ancestor is self.root or rect.isEmpty():
+                break
+            ancestor = ancestor.parentWidget()
+        return rect
+
     def target_at(self, position):
         if self.main.closing or (self.main.busy and not self.main.operation_running):
             return None
@@ -49,23 +65,26 @@ class FileDrag(QObject):
             for view in (pane.tree, pane.table):
                 viewport = view.viewport()
                 point = viewport.mapFromGlobal(position)
-                if not viewport.isVisible() or not viewport.rect().contains(point):
+                if not viewport.isVisible():
+                    continue
+                visible = self.clipped_viewport(viewport)
+                if not visible.contains(point):
                     continue
                 index = view.indexAt(point)
                 if view is pane.tree:
                     if not index.isValid() or not pane.tree_model.isDir(index):
                         return None
                     directory = Path(pane.tree_model.filePath(index))
-                    rect = view.visualRect(index).intersected(viewport.rect())
+                    rect = view.visualRect(index).intersected(visible)
                 else:
                     if pane.archive:
                         return None
                     entry = pane.entry_at(index)
                     directory = entry.path if entry and entry.directory else pane.directory
-                    rect = view.visualRect(index) if entry and entry.directory else viewport.rect()
+                    rect = view.visualRect(index).intersected(visible) if entry and entry.directory else visible
                 # No remote stat/resolve on pointer movement. Entries/model are
                 # already loaded; reject self/descendant/no-op targets lexically.
-                if all(path.parent == directory for path in self.paths):
+                if not self.archive and all(path.parent == directory for path in self.paths):
                     return None
                 if any(entry.directory and (directory == entry.path or entry.path in directory.parents)
                        for entry in self.entries):
@@ -112,12 +131,16 @@ class FileDrag(QObject):
         if self.finished or not self.target:
             return
         view = self.target[1]
+        if view is self.hover_tree and self.expand_timer.isActive() and not view.isExpanded(self.hover_index):
+            return
         y = view.viewport().mapFromGlobal(self.position).y()
         delta = -1 if y < 24 else 1 if y > view.viewport().height() - 24 else 0
         if delta:
             bar = view.verticalScrollBar()
-            bar.setValue(bar.value() + delta * max(1, bar.singleStep()))
-            self.update_position(self.position)
+            previous = bar.value()
+            bar.setValue(previous + delta * max(1, bar.singleStep()))
+            if bar.value() != previous:
+                self.update_position(self.position)
 
     def eventFilter(self, watched, event):
         if self.finished:
@@ -167,9 +190,26 @@ class FileDrag(QObject):
         if target:
             pane, _, _, directory, _ = target
             self.main.activate(pane)
-            self.main.transfer(self.move_files, self.paths, directory)
+            if self.archive:
+                self.main.drop_archive(self.archive, self.entries, self.prefix, directory)
+            else:
+                self.main.transfer(self.move_files, self.paths, directory)
 
     def export_native(self):
         # Preserve the established local-URL offer to other applications.
         self.cleanup()
-        self.table.export_drag(self.paths, self.preview, self.cursor.pixmap(), self.blocked_cursor.pixmap(), self.move_files)
+        if not self.archive:
+            self.table.export_drag(self.paths, self.preview, self.cursor.pixmap(),
+                                   self.blocked_cursor.pixmap(), self.move_files)
+            return
+        try:
+            with TemporaryDirectory(prefix='OpenCommander-Archive-') as temporary:
+                root = Path(temporary)
+                unpack_archive(self.archive, root, [entry.member for entry in self.entries], self.prefix)
+                paths = [root / entry.name for entry in self.entries]
+                self.table.export_drag(paths, self.preview, self.cursor.pixmap(),
+                                       self.blocked_cursor.pixmap(), False,
+                                       reenter=lambda directory: self.main.drop_archive(
+                                           self.archive, self.entries, self.prefix, directory))
+        except (OSError, SafetyError, BadZipFile, RuntimeError) as error:
+            self.main.status.setText(str(error))

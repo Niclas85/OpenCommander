@@ -8,10 +8,13 @@ import time
 import uuid
 from contextlib import contextmanager
 
+from .platform_support import native_path
+from .provider_mounts import mount_namespace_path
+
 
 class TransferStore:
     def __init__(self, state_dir):
-        self.path = Path(state_dir) / 'transfers.sqlite3'
+        self.path = native_path(Path(state_dir) / 'transfers.sqlite3')
         self.lock = threading.RLock()
         self.error = None
         try:
@@ -42,11 +45,11 @@ class TransferStore:
 
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False):
         job = dict(id=uuid.uuid4().hex, created=time.time(), status='queued',
-                   sources=[os.path.abspath(path) for path in paths],
-                   directory=os.path.abspath(directory), conflict=conflict,
+                   sources=[str(mount_namespace_path(path)) for path in paths],
+                   directory=str(mount_namespace_path(directory)), conflict=conflict,
                    guards=guards or [], profiles=profiles or [], roots=None, move=bool(move))
         if legacy_staging is not None:
-            stage = Path(os.path.abspath(legacy_staging))
+            stage = mount_namespace_path(legacy_staging)
             if len(job['sources']) != 1 or stage.parent != Path(job['directory']) or not stage.name.startswith('.OpenCommanderTransfer-'):
                 raise ValueError('Invalid legacy staging path')
             job['legacy_staging'] = str(stage)
@@ -73,8 +76,8 @@ class TransferStore:
 
     def matching(self, paths, directory, move=False):
         """Reuse the durable job instead of queueing a copy behind itself."""
-        sources = sorted(set(os.path.abspath(path) for path in paths))
-        directory = os.path.abspath(directory)
+        sources = sorted({str(mount_namespace_path(path)) for path in paths})
+        directory = str(mount_namespace_path(directory))
         return next((job for job in self.jobs() if sorted(set(job['sources'])) == sources and
                      job['directory'] == directory and bool(job.get('move')) == bool(move)), None)
 
@@ -128,4 +131,4 @@ def mount_identity(path):
 
 
 def guards_for(paths):
-    return [dict(path=os.path.abspath(path), mount=mount_identity(path)) for path in paths]
+    return [dict(path=str(mount_namespace_path(path)), mount=mount_identity(path)) for path in paths]

@@ -10,17 +10,24 @@ import os
 from pathlib import Path
 import shutil
 import stat
-import tempfile
 import time
 
-from .operations import (Cancelled, SafetyError, exists, selected_roots,
+from .operations import (Cancelled, SafetyError, exists, make_private_directory, selected_roots,
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot)
 from .transfer_store import mount_identity
-from .platform_support import is_link, canonical_path
+from .platform_support import is_link, canonical_path, native_path
 
 
 def signature(info):
     return [info.st_mode, info.st_size, info.st_mtime_ns]
+
+
+
+def provider_directory_time_drift(path, current, saved):
+    from .provider_mounts import managed, portable
+
+    return (os.name == 'nt' and stat.S_ISDIR(current[0]) and current[:2] == saved[:2]
+            and managed(path) and not portable(path) and not is_link(path))
 
 
 def open_regular(path, flags):
@@ -48,6 +55,31 @@ def digest_file(engine, path, resuming=False):
                 engine.report_transfer('resuming', path.name)
 
 
+def needs_native_network_readback(path):
+    if os.name != 'nt':
+        return False
+    from .provider_mounts import managed
+    from .windows_native import lexical_remote_location
+    return not managed(path) and lexical_remote_location(path)
+
+
+def verify_read_source(engine, source, expected):
+    if needs_native_network_readback(source):
+        engine.report_transfer('verifying', source.name)
+        if digest_file(engine, source) != expected:
+            raise SafetyError('Die erneut gelesene Quelle hat eine andere Prüfsumme. Auftrag abbrechen und neu starten. / '
+                              f'Source checksum mismatch on readback. Cancel the transfer and start it again: {source}')
+
+
+def verify_written_copy(engine, source, target, expected):
+    if needs_native_network_readback(target):
+        engine.report_transfer('verifying', target.name)
+        if digest_file(engine, target) != expected:
+            raise SafetyError('Die Prüfsumme der Kopie stimmt nicht überein. Kopierauftrag abbrechen und neu starten. / '
+                              f'Copy checksum mismatch. Cancel the copy and start it again: {target}')
+    verify_read_source(engine, source, expected)
+
+
 def verify_saved_file(engine, target, size, expected):
     engine.transfer_metrics.pop('verification_source', None)
     baseline = engine.transfer_metrics['resume_bytes_checked']
@@ -72,7 +104,8 @@ def verify_saved_file(engine, target, size, expected):
 def copy_file(engine, source, target):
     store = engine.transfers
     job, index, origin = engine.resuming_copy
-    relative = source.relative_to(origin).as_posix()
+    source, target = native_path(source), native_path(target)
+    relative = source.relative_to(native_path(origin)).as_posix()
     saved = store.file(job['id'], index, relative)
     credited = bool(saved and saved.get('complete'))
     engine.check_cancel()
@@ -85,8 +118,13 @@ def copy_file(engine, source, target):
     engine.report_transfer('resuming' if credited else 'copying', source.name)
     info = source.lstat()
     current = signature(info)
+    recheck_source_tree = False
     if saved and saved['source'] != current:
-        raise SafetyError(f'Quelle seit Pause geändert / Source changed since pause: {source}')
+        # An unchanged WinFsp directory can have a different timestamp after
+        # reconnect. A copy may resume by verifying its children and their bytes.
+        recheck_source_tree = not job.get('move') and provider_directory_time_drift(source, current, saved['source'])
+        if not recheck_source_tree:
+            raise SafetyError(f'Quelle seit Pause geändert / Source changed since pause: {source}')
     if not saved:
         if exists(target) and not job.get('legacy_staging'):
             # A process may have died after mkdir/create but before its checkpoint.
@@ -115,13 +153,18 @@ def copy_file(engine, source, target):
             target.mkdir()
         for name in saved['children']:
             engine.copy_file(source / name, target / name)
+        if recheck_source_tree:
+            for name in saved['children']:
+                verify_source(engine, job, index, source / name, origin, allow_directory_time_drift=True)
         engine.copy_metadata(source, target)
     elif stat.S_ISREG(info.st_mode):
         if saved['complete']:
             verify_saved_file(engine, target, info.st_size, saved['digest'])
+            verify_read_source(engine, source, saved['digest'])
         else:
             digest = hashlib.sha256()
             offset = 0
+            restarted_windows_upload = False
             with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
                 if exists(target):
                     from .provider_mounts import portable
@@ -158,12 +201,12 @@ def copy_file(engine, source, target):
                             # Finished files above remain read-only. Be conservative
                             # for external mounts whose cache mode can change.
                             inp.seek(0)
-                            if portable(target):
-                                # The device bridge rejects replacement PUTs.
-                                # This is exclusively our incomplete staging
-                                # file, whose entire prefix was just compared to
-                                # the source. Recreate it with exclusive creation
-                                # rather than asking WPD to overwrite an object.
+                            device = portable(target)
+                            restarted_windows_upload = os.name == 'nt' and not device
+                            if device or restarted_windows_upload:
+                                # WPD does not replace objects. WinFsp cache-off
+                                # may retain the old remote object on truncate.
+                                # Recreate only the verified staging object.
                                 current_partial = target.lstat()
                                 if (not stat.S_ISREG(current_partial.st_mode) or current_partial.st_size != offset or
                                         (current_partial.st_dev, current_partial.st_ino, current_partial.st_mtime_ns) !=
@@ -193,12 +236,21 @@ def copy_file(engine, source, target):
                 if signature(source.lstat()) != current or target.lstat().st_size != info.st_size:
                     engine.check_cancel()
                     raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
+            expected_digest = digest.hexdigest()
+            if restarted_windows_upload:
+                from .windows_mounts import settle
+                settle(target)
+                if digest_file(engine, target) != expected_digest:
+                    raise SafetyError(f'Der neu geschriebene Cloud-Zwischenstand stimmt nicht überein / '
+                                      f'Restarted cloud staging does not match: {target}')
+            verify_written_copy(engine, source, target, expected_digest)
             engine.copy_metadata(source, target)
-            saved['digest'] = digest.hexdigest()
+            saved['digest'] = expected_digest
     else:
         raise SafetyError(f'Unsupported file: {source}')
     if signature(source.lstat()) != current:
         raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
+    saved['source'] = current
     saved['complete'] = True
     store.checkpoint(job['id'], index, relative, saved)
     if not stat.S_ISDIR(info.st_mode):
@@ -214,7 +266,15 @@ def write_rest(engine, inp, fd, source, target, digest):
         try:
             while True:
                 engine.check_cancel()
-                block = inp.read(1024 * 1024)
+                try:
+                    block = inp.read(1024 * 1024)
+                except OSError as error:
+                    if os.name == 'nt' and error.errno == errno.EINVAL:
+                        from .provider_mounts import managed, portable
+                        if managed(source) and not portable(source):
+                            raise OSError(error.errno, 'Lesen vom Online-Laufwerk fehlgeschlagen. Verbindung und Datei prüfen, dann Fortsetzen wählen. '
+                                          '/ Reading from the online drive failed. Check the connection and file, then choose Resume.', str(source)) from error
+                    raise
                 if not block:
                     break
                 engine.check_cancel()
@@ -238,24 +298,66 @@ def staging_for(job, root):
     stage = Path(root['staging'])
     if stage.parent != Path(job['directory']) or not stage.name.startswith('.OpenCommanderTransfer-'):
         raise SafetyError(f'Invalid copy staging: {stage}')
-    if exists(stage) and (is_link(stage) or not stage.is_dir()):
+    if exists(stage) and (is_link(stage) or not native_path(stage).is_dir()):
         raise SafetyError(f'Copy staging changed: {stage}')
     return stage
 
 
-def verify_move_source(engine, job, index, source, origin=None):
-    """Never remove a source that changed after its checkpointed copy."""
+
+def native_webdav_stage(path):
+    return os.name == 'nt' and path.drive.casefold().endswith('\\davwwwroot')
+
+
+def cleanup_completed_stage(job, root):
+    if not root.get('staging') or root.get('backup'):
+        return
+    stage = native_path(staging_for(job, root))
+    webdav = native_webdav_stage(stage)
+    cleanup = stage.with_name(stage.name + '-cleanup')
+    try:
+        stage.rmdir()
+    except FileNotFoundError:
+        if webdav:
+            if is_link(cleanup):
+                raise SafetyError(f'Copy staging changed: {cleanup}') from None
+            try:
+                cleanup.rmdir()
+            except FileNotFoundError:
+                pass
+        return
+    except PermissionError as error:
+        if os.name != 'nt' or getattr(error, 'winerror', None) != 5:
+            raise
+        # Sync clients can mark the otherwise empty Windows directory read-only.
+        from .windows_native import remove_readonly_empty_directory
+        remove_readonly_empty_directory(stage)
+    except OSError as error:
+        if not webdav or getattr(error, 'winerror', None) != 145:
+            raise
+        payload = stage / 'payload'
+        # WebClient can keep listing the old payload after a successful MOVE.
+        if list(stage.iterdir()) != [payload] or exists(payload):
+            raise
+        rename_new(stage, cleanup)
+        cleanup.rmdir()
+
+
+def verify_source(engine, job, index, source, origin=None, *, allow_directory_time_drift=False):
+    """Check source checkpoints and bytes before publication after a reconnect or source removal."""
     origin = origin or Path(job['roots'][index]['source'])
-    saved = engine.transfers.file(job['id'], index, source.relative_to(origin).as_posix())
+    source = native_path(source)
+    saved = engine.transfers.file(job['id'], index, source.relative_to(native_path(origin)).as_posix())
     engine.check_cancel()
     info = source.lstat()
-    if not saved or not saved['complete'] or signature(info) != saved['source']:
+    current = signature(info)
+    if not saved or not saved['complete'] or (current != saved['source'] and not (
+            allow_directory_time_drift and provider_directory_time_drift(source, current, saved['source']))):
         raise SafetyError(f'Quelle seit Kopie geändert; bleibt erhalten / Changed source retained: {source}')
     if stat.S_ISDIR(info.st_mode):
         if sorted(child.name for child in source.iterdir()) != saved['children']:
             raise SafetyError(f'Quellordner geändert; bleibt erhalten / Changed source retained: {source}')
         for name in saved['children']:
-            verify_move_source(engine, job, index, source / name, origin)
+            verify_source(engine, job, index, source / name, origin, allow_directory_time_drift=allow_directory_time_drift)
     elif stat.S_ISREG(info.st_mode) and digest_file(engine, source) != saved['digest']:
         raise SafetyError(f'Quellinhalt geändert; bleibt erhalten / Changed source retained: {source}')
     elif stat.S_ISLNK(info.st_mode) and os.readlink(source) != saved.get('link'):
@@ -264,7 +366,8 @@ def verify_move_source(engine, job, index, source, origin=None):
 
 def remove_move_backup(engine, job, index, path, origin):
     engine.check_cancel()
-    saved = engine.transfers.file(job['id'], index, path.relative_to(origin).as_posix())
+    path = native_path(path)
+    saved = engine.transfers.file(job['id'], index, path.relative_to(native_path(origin)).as_posix())
     info = path.lstat()
     if not saved or not saved['complete']:
         raise SafetyError(f'Unbekannte Quelldaten bleiben erhalten / Unrecognized source retained: {path}')
@@ -276,7 +379,7 @@ def remove_move_backup(engine, job, index, path, origin):
         engine.check_cancel()
         path.rmdir()
     else:
-        verify_move_source(engine, job, index, path, origin)
+        verify_source(engine, job, index, path, origin)
         path.unlink()
 
 
@@ -286,9 +389,9 @@ def finish_move(engine, job, index, root, operation):
     if root['status'] == 'published':
         if record['snapshot'] is None:
             raise SafetyError('Ziel nicht verifizierbar; Quelle bleibt erhalten / Unverifiable target; source retained')
-        verify_move_source(engine, job, index, source)
+        verify_source(engine, job, index, source)
         engine.check_cancel()
-        container = Path(tempfile.mkdtemp(prefix='.OpenCommanderMove-', dir=source.parent))
+        container = make_private_directory(source.parent, '.OpenCommanderMove-')
         root.update(status='source-moving', source_backup=str(container / source.name))
         engine.transfers.save(job)
         rename_new(source, container / source.name)
@@ -305,10 +408,25 @@ def finish_move(engine, job, index, root, operation):
     if recorded_snapshot(record, target, engine.check_cancel) != record['snapshot'] or record['snapshot'] is None:
         raise SafetyError('Ziel geändert; Quellkopie bleibt erhalten / Changed target; source backup retained')
     engine.report_transfer('cleanup', source.name)
+    from .provider_mounts import managed, provider_mount, portable
+    if (managed(source) or provider_mount(source) is not None) and not portable(source):
+        # Keep the provider object, not just its bytes: recreating it during Undo
+        # changes IDs (and can break provider links). The private recovery folder
+        # follows the existing displaced-target retention policy.
+        from .operations import safe_snapshot
+        proof = safe_snapshot(backup, engine.check_cancel, ignore_inode=True)
+        if proof is None:
+            raise SafetyError('Quelloriginal nicht verifizierbar / Source recovery cannot be verified')
+        if record.get('preserved_source_snapshot') not in (None, proof):
+            raise SafetyError('Quelloriginal geändert / Source recovery changed')
+        with engine.history_lock:
+            record['preserved_source_snapshot'] = proof
+            engine.save()
+        return
     if exists(backup):
         remove_move_backup(engine, job, index, backup, backup)
     if exists(backup.parent):
-        backup.parent.rmdir()
+        native_path(backup.parent).rmdir()
     with engine.history_lock:
         record.pop('source_backup', None)
         engine.save()
@@ -355,7 +473,8 @@ def _discard(engine, identifier):
             raise SafetyError('Verschobene Daten sind am Ziel; Quellbereinigung bleibt gespeichert. Fortsetzen zum Abschließen. / Move cleanup saved; resume to finish')
         if exists(stage / 'previous'):
             continue
-        shutil.rmtree(stage, ignore_errors=False) if exists(stage) else None
+        if exists(stage):
+            shutil.rmtree(native_path(stage))
     engine.transfers.delete(identifier)
 
 
@@ -378,10 +497,14 @@ def transfer(engine, identifier):
                                       'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' + guard['path'])
                 raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
         directory = Path(job['directory'])
-        if not directory.is_dir():
+        if not native_path(directory).is_dir():
             raise NotADirectoryError(str(directory))
         if canonical_path(directory) == canonical_path(engine.state_dir) or canonical_path(engine.state_dir) in canonical_path(directory).parents:
             raise SafetyError('The recovery profile cannot be a destination')
+        if os.name == 'nt' and not job.get('provider_sync_unverified'):
+            from .windows_mounts import writeback_cache_enabled
+            if writeback_cache_enabled(directory):
+                job['provider_sync_unverified'] = True
         if job['roots'] is None:
             sources = selected_roots(job['sources'])
             if move:
@@ -401,6 +524,9 @@ def transfer(engine, identifier):
             with engine.history_lock:
                 operation.pop('paused', None)
                 operation.pop('error', None)
+        if job.get('provider_sync_unverified'):
+            with engine.history_lock:
+                operation.update(provider_sync_unverified=True, transfer_id=identifier)
         engine.transfer_metrics = dict(phase='copying', name='', bytes_done=0,
             bytes_resumed=0,
             bytes_total=sum(root['size'] for root in job['roots']),
@@ -425,12 +551,13 @@ def transfer(engine, identifier):
         if job.get('error'):
             job['last_error'] = job['error']
         engine.report_transfer('resuming' if engine.transfer_metrics['resume_files_total'] else 'copying')
-        job.update(status='running', error=None)
+        job.update(status='running', error=None, manual_pause=False)
         store.save(job)
         for index, root in enumerate(job['roots']):
             engine.check_cancel()
             source = Path(root['source'])
             if root['status'] == 'done':
+                cleanup_completed_stage(job, root)
                 continue
             if root['status'] == 'publishing':
                 # A rejected no-replace rename leaves the complete payload in
@@ -454,12 +581,12 @@ def transfer(engine, identifier):
                 target = unique_path(directory, source.name) if job['conflict'] == 'keep' or source == preferred else preferred
                 if job.get('legacy_staging'):
                     stage = Path(job['legacy_staging'])
-                    if stage.parent != directory or not stage.name.startswith('.OpenCommanderTransfer-') or is_link(stage) or not stage.is_dir():
+                    if stage.parent != directory or not stage.name.startswith('.OpenCommanderTransfer-') or is_link(stage) or not native_path(stage).is_dir():
                         raise SafetyError('Invalid legacy copy staging')
                     if exists(stage / 'previous') or not exists(stage / 'payload') or is_link(stage / 'payload'):
                         raise SafetyError('Legacy staging requires inspection; original or payload not identifiable')
                 else:
-                    stage = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=directory))
+                    stage = make_private_directory(directory, '.OpenCommanderTransfer-')
                 root.update(status='copying', staging=str(stage), target=str(target))
                 store.save(job)
                 if move and not exists(target):
@@ -511,20 +638,24 @@ def transfer(engine, identifier):
                     engine.transfer_metrics['files_done'] += root['files']
             engine.check_cancel()
             engine.report_transfer('verifying', source.name)
-            if not any(record['destination'] == str(target) for record in operation['records']):
+            record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
+            if record is None:
                 engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy', root.get('backup'), cancellable=True)
+            elif move and root['status'] == 'published' and record['snapshot'] is None:
+                # The published branch already rechecked the target against the
+                # saved copy checkpoint. Retry the proof before moving the source.
+                engine.record(operation, source, target, 'copy', root.get('backup'), cancellable=True, refresh=record)
             if move and root['status'] in ('published', 'cleanup'):
                 finish_move(engine, job, index, root, operation)
             root['status'] = 'done'
             store.save(job)
-            if not root.get('backup'):
-                shutil.rmtree(stage)
+            cleanup_completed_stage(job, root)
         engine.report_transfer('complete')
         store.delete(identifier)
         return operation
     except Cancelled:
         if engine.pause.is_set():
-            job.update(status='paused', error=None)
+            job.update(status='paused', error=None, manual_pause=engine.manual_pause)
             store.save(job)
         else:
             discard(engine, identifier)

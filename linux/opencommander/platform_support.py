@@ -67,6 +67,7 @@ def initialize():
 
 
 def is_link(path):
+    path = native_path(path)
     return path.is_symlink() or (WINDOWS and path.is_junction())
 
 
@@ -100,8 +101,9 @@ def canonical_path(path):
     """
     if not WINDOWS:
         return Path(path).resolve()
+    from .provider_mounts import mount_namespace_path
     from .windows_native import lexical_remote_location as remote_location
-    path = Path(os.path.abspath(path))
+    path = mount_namespace_path(path)
     for _ in range(32):
         prefix = Path(path.anchor)
         if remote_location(prefix):
@@ -110,9 +112,10 @@ def canonical_path(path):
             prefix /= part
             if remote_location(prefix):
                 return prefix.joinpath(*path.parts[index + 1:])
-            if prefix.is_symlink() or prefix.is_junction():
-                destination = os.readlink(prefix)
-                if destination.startswith('\\\\?\\UNC\\'):
+            probe = native_path(prefix)
+            if probe.is_symlink() or probe.is_junction():
+                destination = os.readlink(probe)
+                if destination.casefold().startswith('\\\\?\\unc\\'):
                     destination = '\\\\' + destination[8:]
                 elif destination.startswith(('\\\\?\\', '\\??\\')):
                     destination = destination[4:]

@@ -26,7 +26,7 @@ def test_cloud_target_uses_saved_mount_without_remote_stat(tmp_path, monkeypatch
 
 def fake_backend(tmp_path, monkeypatch, code):
     binary = tmp_path / 'rclone-fixture'
-    binary.write_text('#!/usr/bin/python3\n' + code)
+    binary.write_text('#!/usr/bin/python3\n' + code, encoding='utf-8')
     binary.chmod(0o700)
     monkeypatch.setattr(cloud.rclone_runtime, 'binary', lambda: str(binary))
 

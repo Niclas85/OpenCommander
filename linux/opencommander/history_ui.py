@@ -30,6 +30,9 @@ def describe(operation, german=True):
         lines.append('')
     if operation.get('error'):
         lines.append(('Fehler: ' if german else 'Error: ') + operation['error'])
+    if operation.get('provider_sync_unverified'):
+        lines.append('Cloud-Sync unbestätigt. Prüfe die Datei beim Cloud-Anbieter.' if german else
+                     'Cloud sync unverified. Check the file with the cloud provider.')
     for failure in operation.get('transfer_errors', []):
         lines.append(('Früherer Übertragungsfehler: ' if german else 'Earlier transfer error: ') + failure['message'])
     for warning in operation.get('warnings', []):
@@ -59,6 +62,8 @@ class HistoryCard(QWidget):
         records = operation['records']
         partial = operation.get('error') or any(r.get('reverted') for r in records)
         status = ('Teilweise abgeschlossen / Rücknahme offen' if de else 'Partial completion / undo pending') if partial else ('Gespeichert · Rücknahme wird geprüft' if de else 'Saved · undo requires verification')
+        if operation.get('provider_sync_unverified'):
+            status += ' · Cloud-Sync unbestätigt' if de else ' · Cloud sync unverified'
         state = QLabel(f'{len(records)} ' + (('Eintrag' if len(records) == 1 else 'Einträge') if de else ('entry' if len(records) == 1 else 'entries')) + ' · ' + status)
         state.setWordWrap(True)
         layout.addWidget(state)

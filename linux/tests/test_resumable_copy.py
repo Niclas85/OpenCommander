@@ -1,3 +1,4 @@
+import errno
 from pathlib import Path
 import os
 import stat
@@ -19,6 +20,163 @@ def fixture(tmp_path):
 
 def run(engine, job):
     return engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows WebClient staging behavior')
+@pytest.mark.parametrize('real_payload', [False, True])
+def test_completed_webdav_stage_cleanup_distinguishes_a_stale_listing(fixture, monkeypatch, real_payload):
+    import ctypes
+    from opencommander import resumable_copy
+
+    _, _, target = fixture
+    stage = target / '.OpenCommanderTransfer-fixture'
+    stage.mkdir()
+    payload = stage / 'payload'
+    if real_payload:
+        payload.write_bytes(b'recovery data')
+    root = {'staging': str(stage)}
+    job = {'directory': str(target)}
+    rmdir = Path.rmdir
+    iterdir = Path.iterdir
+    monkeypatch.setattr(resumable_copy, 'native_webdav_stage', lambda path: True)
+
+    def remove(path):
+        if path.name == stage.name:
+            raise ctypes.WinError(145)
+        return rmdir(path)
+
+    def contents(path):
+        if path.name == stage.name:
+            return iter((path / 'payload',))
+        return iterdir(path)
+
+    monkeypatch.setattr(Path, 'rmdir', remove)
+    monkeypatch.setattr(Path, 'iterdir', contents)
+    if real_payload:
+        with pytest.raises(OSError) as caught:
+            resumable_copy.cleanup_completed_stage(job, root)
+        assert caught.value.winerror == 145
+        assert payload.read_bytes() == b'recovery data'
+    else:
+        resumable_copy.cleanup_completed_stage(job, root)
+        assert not list(target.iterdir())
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows WebClient staging behavior')
+def test_completed_webdav_cleanup_resumes_after_staging_rename(fixture, monkeypatch):
+    from opencommander import resumable_copy
+
+    _, _, target = fixture
+    stage = target / '.OpenCommanderTransfer-fixture'
+    renamed = stage.with_name(stage.name + '-cleanup')
+    renamed.mkdir()
+    monkeypatch.setattr(resumable_copy, 'native_webdav_stage', lambda path: True)
+
+    resumable_copy.cleanup_completed_stage({'directory': str(target)}, {'staging': str(stage)})
+
+    assert not list(target.iterdir())
+
+
+def test_staging_permission_error_blocks_transfer_without_retrying(fixture, monkeypatch):
+    engine, source, target = fixture
+    file = source / 'test.bin'
+    file.write_bytes(b'original data')
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    mkdir = os.mkdir
+    attempts = []
+
+    def denied(path, mode, *args, **kwargs):
+        if Path(path).name.startswith('.OpenCommanderTransfer-'):
+            attempts.append(path)
+            if len(attempts) == 1:
+                raise PermissionError(errno.EACCES, 'Permission denied', path)
+        return mkdir(path, mode, *args, **kwargs)
+
+    monkeypatch.setattr(os, 'mkdir', denied)
+    with pytest.raises(PermissionError):
+        run(engine, job)
+    assert len(attempts) == 1
+    saved = engine.transfers.get(job['id'])
+    assert saved['status'] == 'blocked'
+    assert attempts[0].as_posix() in saved['error']
+    assert not list(target.iterdir()) and not engine.history
+
+    run(engine, saved)
+    assert (target / file.name).read_bytes() == file.read_bytes() == b'original data'
+    assert not engine.transfers.jobs()
+
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows read-only directory attribute')
+def test_published_copy_cleans_read_only_staging_directory(fixture, monkeypatch):
+    engine, source, target = fixture
+    file = source / 'test.bin'
+    file.write_bytes(b'payload')
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    publish = engine.publish
+    stages = []
+
+    def mark_read_only(payload, destination, replace=False):
+        result = publish(payload, destination, replace)
+        stage = payload.parent
+        stage.chmod(stat.S_IREAD)
+        assert stage.stat().st_file_attributes & stat.FILE_ATTRIBUTE_READONLY
+        stages.append(stage)
+        return result
+
+    monkeypatch.setattr(engine, 'publish', mark_read_only)
+    operation = run(engine, job)
+    assert len(stages) == 1 and not stages[0].exists()
+    assert (target / file.name).read_bytes() == b'payload'
+    assert not engine.transfers.jobs()
+    engine.undo(operation['id'])
+    assert file.read_bytes() == b'payload' and not (target / file.name).exists()
+
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows read-only directory attribute')
+def test_read_only_stage_cleanup_never_removes_unexpected_descendants(tmp_path):
+    from opencommander.windows_native import remove_readonly_empty_directory
+
+    stage = tmp_path / '.OpenCommanderTransfer-fixture'
+    stage.mkdir()
+    unexpected = stage / 'unrelated.bin'
+    unexpected.write_bytes(b'existing data')
+    stage.chmod(stat.S_IREAD)
+    try:
+        with pytest.raises(OSError):
+            remove_readonly_empty_directory(stage)
+        assert unexpected.read_bytes() == b'existing data'
+        assert stage.stat().st_file_attributes & stat.FILE_ATTRIBUTE_READONLY
+    finally:
+        stage.chmod(stat.S_IWRITE)
+
+
+def test_resume_retries_completed_staging_cleanup_without_copying_again(fixture, monkeypatch):
+    engine, source, target = fixture
+    file = source / 'test.bin'
+    file.write_bytes(b'payload')
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    rmdir = Path.rmdir
+
+    def denied(path):
+        if path.name.startswith('.OpenCommanderTransfer-'):
+            raise PermissionError(errno.EACCES, 'fixture staging cleanup denied')
+        return rmdir(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, 'rmdir', denied)
+        with pytest.raises(PermissionError):
+            run(engine, job)
+    saved = engine.transfers.get(job['id'])
+    stage = Path(saved['roots'][0]['staging'])
+    assert saved['status'] == 'blocked' and saved['roots'][0]['status'] == 'done' and stage.is_dir()
+    output = target / file.name
+    original_inode = output.stat().st_ino
+    resumed = FileEngine(engine.state_dir)
+    run(resumed, saved)
+    assert not stage.exists() and not resumed.transfers.jobs()
+    assert output.stat().st_ino == original_inode and output.read_bytes() == b'payload'
 
 
 def test_rejected_publication_resumes_complete_staging_without_recopy(fixture,monkeypatch):
@@ -53,6 +211,52 @@ def pause_after_block(engine, name=None):
             engine.pause.set()
             engine.cancel.set()
     engine.progress = progress
+
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows WinFsp copy checkpoints')
+@pytest.mark.parametrize('mutation', ['timestamp_only', 'new_child', 'file_contents', 'local_timestamp', 'same_signature_file'])
+def test_managed_windows_folder_resume_rechecks_children_and_file_checkpoints(fixture, monkeypatch, mutation):
+    from opencommander import provider_mounts
+
+    engine, source, target = fixture
+    root = source / 'folder'
+    root.mkdir()
+    file = root / 'a.bin'
+    payload = b'abc' * 1024**2
+    file.write_bytes(payload)
+    completed = root / '0-complete.txt'
+    completed.write_bytes(b'initial')
+    (root / 'b.txt').write_bytes(b'other file')
+    job = engine.transfers.create([root], target, 'keep', guards_for([root, target]))
+    if mutation != 'local_timestamp':
+        monkeypatch.setattr(provider_mounts, 'managed', lambda path: True)
+    pause_after_block(engine, file.name)
+    with pytest.raises(Cancelled):
+        run(engine, job)
+    original_stat = root.stat()
+    if mutation == 'new_child':
+        (root / 'unexpected.txt').write_bytes(b'must not publish')
+    if mutation == 'file_contents':
+        file.write_bytes(b'Z' + payload[1:])
+        metadata = file.stat()
+        os.utime(file, ns=(metadata.st_atime_ns, metadata.st_mtime_ns + 5_000_000_000))
+    if mutation == 'same_signature_file':
+        metadata = completed.stat()
+        completed.write_bytes(b'changed')
+        os.utime(completed, ns=(metadata.st_atime_ns, metadata.st_mtime_ns))
+    os.utime(root, ns=(original_stat.st_atime_ns, original_stat.st_mtime_ns + 5_000_000_000))
+    resumed = FileEngine(engine.state_dir)
+    if mutation == 'timestamp_only':
+        run(resumed, job)
+        assert (target/root.name/file.name).read_bytes() == payload
+        assert (target/root.name/'b.txt').read_bytes() == b'other file'
+        assert not resumed.transfers.jobs()
+    else:
+        with pytest.raises(SafetyError, match='Source (folder changed|changed since pause)|Changed source retained'):
+            run(resumed, job)
+        assert not (target/root.name).exists()
+        assert resumed.transfers.get(job['id'])['status'] == 'blocked'
 
 
 def test_partial_file_survives_restart_and_resumes_bytes(fixture):
@@ -217,7 +421,26 @@ def test_replacement_pause_keeps_original_and_undo_backup(fixture):
 def test_checkpoint_store_private_and_corruption_is_preserved(fixture):
     engine, source, target = fixture
     path = engine.transfers.path
-    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    if os.name == 'nt':
+        import win32api
+        import win32con
+        import win32security
+        from opencommander.windows_native import protect_profile_metadata
+
+        protect_profile_metadata(engine.state_dir)
+        token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY)
+        try:
+            user = win32security.GetTokenInformation(token, win32security.TokenUser)[0]
+        finally:
+            token.Close()
+        system = win32security.CreateWellKnownSid(win32security.WinLocalSystemSid, None)
+        descriptor = win32security.GetNamedSecurityInfo(
+            str(path), win32security.SE_FILE_OBJECT, win32security.DACL_SECURITY_INFORMATION)
+        acl = descriptor.GetSecurityDescriptorDacl()
+        readers = {str(acl.GetAce(index)[2]) for index in range(acl.GetAceCount())}
+        assert readers == {str(user), str(system)}
+    else:
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
     path.write_bytes(b'not a database')
     restarted = FileEngine(engine.state_dir)
     assert restarted.transfers.error
@@ -478,6 +701,111 @@ def test_provider_move_cleanup_honors_versioned_content_proof(fixture, monkeypat
         assert file.read_bytes() == b'original'
 
 
+@pytest.mark.parametrize('changed', [False, True])
+def test_published_move_retries_missing_history_proof(fixture, monkeypatch, changed):
+    from opencommander import operations, provider_mounts
+
+    engine, source, target = fixture
+    file = source / 'retry.bin'
+    file.write_bytes(b'original')
+    destination = target / file.name
+    destination.write_bytes(b'old target')
+    monkeypatch.setattr(provider_mounts, '_roots', {target})
+    if os.name == 'nt':
+        from opencommander import windows_mounts
+
+        def unavailable(_):
+            raise TimeoutError('mount control unavailable')
+
+        monkeypatch.setattr(windows_mounts, 'settle', unavailable)
+    job = engine.transfers.create([file], target, 'replace', move=True)
+    with monkeypatch.context() as temporary:
+        temporary.setattr(operations, 'safe_snapshot', lambda *args, **kwargs: None)
+        with pytest.raises(SafetyError, match='Unverifiable target'):
+            run(engine, job)
+    assert file.read_bytes() == b'original'
+    assert destination.read_bytes() == b'original'
+    operation_id = engine.history[0]['id']
+    assert engine.history[0]['records'][0]['snapshot'] is None
+    if changed:
+        destination.write_bytes(b'modified')
+    resumed = FileEngine(engine.state_dir)
+    if changed:
+        with pytest.raises(SafetyError):
+            run(resumed, job)
+        assert file.read_bytes() == b'original' and destination.read_bytes() == b'modified'
+        return
+    operation = run(resumed, job)
+    assert operation['id'] == operation_id and len(operation['records']) == 1
+    assert not file.exists() and not resumed.transfers.jobs()
+    resumed.undo(operation_id)
+    assert file.read_bytes() == b'original' and destination.read_bytes() == b'old target'
+
+
+@pytest.mark.parametrize('conflict', ['keep', 'replace'])
+def test_provider_source_identity_survives_persistent_undo(fixture, monkeypatch, conflict):
+    from opencommander import provider_mounts
+    engine, source, target = fixture
+    file = source / 'original.bin'
+    file.write_bytes(b'provider original')
+    inode = file.stat().st_ino
+    (target / file.name).write_bytes(b'old target')
+    monkeypatch.setattr(provider_mounts, '_roots', {source, target})
+    force_cross_device(monkeypatch, file)
+    job = engine.transfers.create([file], target, conflict, move=True)
+    operation = run(engine, job)
+    record = operation['records'][0]
+    assert not file.exists()
+    assert Path(record['source_backup']).stat().st_ino == inode
+    assert not engine.transfers.jobs()
+    FileEngine(engine.state_dir).undo(operation['id'])
+    assert file.stat().st_ino == inode and file.read_bytes() == b'provider original'
+    assert (target / file.name).read_bytes() == b'old target'
+
+
+@pytest.mark.parametrize('after_restore', [False, True])
+def test_provider_preserved_undo_resumes_after_target_is_parked(fixture, monkeypatch, after_restore):
+    from opencommander import provider_mounts, operations
+    engine, source, target = fixture
+    file = source / 'original.bin'
+    file.write_bytes(b'original')
+    inode = file.stat().st_ino
+    monkeypatch.setattr(provider_mounts, '_roots', {source, target})
+    force_cross_device(monkeypatch, file)
+    job = engine.transfers.create([file], target, 'keep', move=True)
+    operation = run(engine, job)
+    rename = operations.rename_new
+    def interrupt_restore(origin, destination):
+        if Path(destination) == file:
+            if after_restore:
+                rename(origin, destination)
+            raise OSError('simulated interrupted undo')
+        return rename(origin, destination)
+    monkeypatch.setattr(operations, 'rename_new', interrupt_restore)
+    with pytest.raises(OSError, match='interrupted undo'):
+        engine.undo(operation['id'])
+    assert file.exists() == after_restore and not (target / file.name).exists()
+    monkeypatch.setattr(operations, 'rename_new', rename)
+    FileEngine(engine.state_dir).undo(operation['id'])
+    assert file.stat().st_ino == inode and file.read_bytes() == b'original'
+
+
+def test_provider_preserved_source_rejects_changed_backup(fixture, monkeypatch):
+    from opencommander import provider_mounts
+    engine, source, target = fixture
+    file = source / 'original.bin'
+    file.write_bytes(b'original')
+    monkeypatch.setattr(provider_mounts, '_roots', {source, target})
+    force_cross_device(monkeypatch, file)
+    job = engine.transfers.create([file], target, 'keep', move=True)
+    operation = run(engine, job)
+    backup = Path(operation['records'][0]['source_backup'])
+    backup.write_bytes(b'changed')
+    with pytest.raises(SafetyError, match='source recovery changed'):
+        FileEngine(engine.state_dir).undo(operation['id'])
+    assert not file.exists() and (target / file.name).read_bytes() == b'original'
+
+
 def test_move_pause_during_source_cleanup_resumes_remaining_files(fixture, monkeypatch):
     import opencommander.resumable_copy as copies
     engine, source, target = fixture
@@ -546,6 +874,7 @@ def test_rclone_resume_restarts_only_verified_partial_file(fixture, monkeypatch)
     payload = Path(saved['roots'][0]['staging']) / 'payload'
     partial = payload / 'b.bin'
     assert (payload / 'a.txt').read_bytes() == b'complete'
+    completed_identity = (payload / 'a.txt').stat().st_ino
     assert partial.stat().st_size == 1024**2
     monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda path: (target, 'fixture'))
     partial.write_bytes(b'c' * 1024**2)
@@ -555,17 +884,59 @@ def test_rclone_resume_restarts_only_verified_partial_file(fixture, monkeypatch)
     partial.write_bytes(b'b' * 1024**2)
     original_open = os.open
     writes = []
+    write_mode = os.O_TRUNC | os.O_CREAT | os.O_EXCL
+
     def opening(path, flags, *args, **kwargs):
-        if Path(path).parent == payload and flags & os.O_WRONLY:
-            writes.append((Path(path).name, bool(flags & os.O_TRUNC)))
+        if provider_mounts.mount_namespace_path(path).parent == payload and flags & os.O_WRONLY:
+            writes.append((Path(path).name, flags & write_mode))
         return original_open(path, flags, *args, **kwargs)
     monkeypatch.setattr(os, 'open', opening)
     resumed = FileEngine(engine.state_dir)
     operation = run(resumed, saved)
-    assert writes == [('b.bin', True)]
+    expected_mode = os.O_CREAT | os.O_EXCL if os.name == 'nt' else os.O_TRUNC
+    assert writes == [('b.bin', expected_mode)]
     assert (target / 'folder' / 'a.txt').read_bytes() == b'complete'
+    assert (target / 'folder' / 'a.txt').stat().st_ino == completed_identity
     assert (target / 'folder' / 'b.bin').read_bytes() == (folder / 'b.bin').read_bytes()
     assert any('Partial file restarted' in value for value in operation['warnings'])
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows rclone staging behavior')
+@pytest.mark.parametrize('damaged_upload', [False, True])
+def test_windows_rclone_recreates_and_checks_verified_partial_before_publication(fixture, monkeypatch, damaged_upload):
+    from opencommander import provider_mounts, windows_mounts
+    engine, source, target = fixture
+    file = source / 'partial.bin'
+    content = b'a' * 1024**2 + b'b' * 1024**2
+    file.write_bytes(content)
+    job = engine.transfers.create([file], target, 'keep')
+    pause_after_block(engine)
+    with pytest.raises(Cancelled):
+        run(engine, job)
+    saved = engine.transfers.get(job['id'])
+    payload = Path(saved['roots'][0]['staging']) / 'payload'
+    previous_identity = payload.stat().st_ino
+    monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda path: (target, 'fixture'))
+
+    def settle(path):
+        if provider_mounts.mount_namespace_path(path) != payload:
+            return
+        assert path.read_bytes() == content
+        assert path.stat().st_ino != previous_identity
+        if damaged_upload:
+            path.write_bytes(b'x' + content[1:])
+
+    monkeypatch.setattr(windows_mounts, 'settle', settle)
+    resumed = FileEngine(engine.state_dir)
+    if damaged_upload:
+        with pytest.raises(SafetyError, match='Restarted cloud staging'):
+            run(resumed, saved)
+        assert resumed.transfers.get(job['id'])['status'] == 'blocked'
+        assert not (target / file.name).exists() and file.read_bytes() == content
+    else:
+        operation = run(resumed, saved)
+        assert (target / file.name).read_bytes() == content
+        assert any('Partial file restarted' in item for item in operation['warnings'])
 
 
 @pytest.mark.parametrize('external_change', [False, True])
@@ -583,7 +954,7 @@ def test_portable_resume_refreshes_metadata_before_verifying_partial(fixture, mo
     prefix = partial.read_bytes()
     refreshed, descriptors = [], set()
     def refresh(path):
-        if Path(path) != partial:
+        if provider_mounts.mount_namespace_path(path) != partial:
             return  # The completed publication also refreshes its recovery proof.
         info = partial.stat()
         os.utime(partial, ns=(info.st_atime_ns, info.st_mtime_ns + 5_000_000_000))
@@ -594,7 +965,7 @@ def test_portable_resume_refreshes_metadata_before_verifying_partial(fixture, mo
     original_open, original_fstat = resumable_copy.open_regular, os.fstat
     def opening(path, flags):
         fd = original_open(path, flags)
-        if Path(path) == partial and flags == os.O_RDONLY:
+        if provider_mounts.mount_namespace_path(path) == partial and flags == os.O_RDONLY:
             assert refreshed, 'Refresh the device cache before opening the verification handle'
             descriptors.add(fd)
         return fd

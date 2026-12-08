@@ -3,6 +3,7 @@ import configparser
 import hashlib
 import os
 from pathlib import Path
+from .provider_mounts import mount_namespace_path, rclone_mount
 
 KINDS = {'drive', 'onedrive', 'dropbox', 'iclouddrive'}
 
@@ -14,6 +15,22 @@ def root_for(main, profile):
     return mount_path(main.state_dir, profile['id'])
 
 
+def profile_at_path(main, path, kinds=None):
+    """Resolve a saved profile without inspecting files on the mounted drive."""
+    path = mount_namespace_path(path)
+    mounted = rclone_mount(path) if os.name == 'nt' else None
+    for profile in main.online_profiles + getattr(main, 'external_cloud_profiles', []):
+        if kinds is not None and profile['kind'] not in kinds:
+            continue
+        root = mount_namespace_path(root_for(main, profile))
+        if mounted is not None and root != mounted[0]:
+            continue
+        if path.is_relative_to(root):
+            relative = path.relative_to(root).as_posix()
+            return profile, '' if relative == '.' else relative
+    return None
+
+
 def config_for(main, profile):
     if profile.get('external'):
         return Path(profile['config_path'])
@@ -22,8 +39,12 @@ def config_for(main, profile):
 
 
 def remote_for(profile, relative):
-    base = profile.get('remote_base', profile['id'] + ':')
-    return base + relative if base.endswith(':') else base.rstrip('/') + ('/' + relative if relative else '')
+    base = profile.get('remote_base', profile['id'] + ':' + profile.get('remote_directory', ''))
+    if not relative:
+        return base
+    has_path = bool(base.partition(':')[2])
+    separator = '/' if has_path and not base.endswith('/') else ''
+    return base + separator + relative
 
 
 def discover(proc=Path('/proc'), home=None):

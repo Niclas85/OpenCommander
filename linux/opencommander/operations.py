@@ -9,6 +9,7 @@ from __future__ import annotations
 import sys
 import ctypes
 import copy
+from contextlib import contextmanager
 import errno
 import hashlib
 import json
@@ -17,11 +18,31 @@ from pathlib import Path, PurePosixPath
 from .platform_support import is_link, canonical_path, native_path
 import shutil
 import stat
-import tempfile
 import threading
 import time
 import uuid
 import zipfile
+
+
+@contextmanager
+def writing_path(path):
+    try:
+        yield
+    except PermissionError as error:
+        if os.name == 'nt':
+            from .windows_native import explain_volume_write_error
+            detail = explain_volume_write_error(path, error)
+            if detail is not error:
+                raise detail from error
+        raise
+
+
+def make_private_directory(directory, prefix):
+    # On Windows tempfile.mkdtemp can retry an ACL denial as a name collision.
+    path = Path(directory) / (prefix + uuid.uuid4().hex)
+    with writing_path(path):
+        os.mkdir(native_path(path), 0o700)
+    return path
 
 
 class SafetyError(Exception):
@@ -54,14 +75,15 @@ class SequentialZipOutput:
 
 
 def exists(path: Path) -> bool:
-    return os.path.lexists(path)
+    return os.path.lexists(native_path(path))
 
 
 def rename_new(source: Path, target: Path):
     """Linux atomic no-replace rename, including dangling symlink conflicts."""
     if os.name == 'nt':
         # MoveFileEx without REPLACE_EXISTING: Windows os.rename never replaces.
-        os.rename(native_path(source), native_path(target))
+        with writing_path(target):
+            os.rename(native_path(source), native_path(target))
         return
     libc = ctypes.CDLL(None, use_errno=True)
     rename = libc.renameat2
@@ -93,6 +115,7 @@ def rename_new(source: Path, target: Path):
 
 
 def remove_tree(path: Path):
+    path = native_path(path)
     if path.is_dir() and not path.is_symlink():
         shutil.rmtree(path)
     else:
@@ -137,7 +160,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False) ->
         current = item.lstat()
         if (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns) != (current.st_dev, current.st_ino, current.st_mode, current.st_size, current.st_mtime_ns):
             raise SafetyError(f'File changed while verifying: {item}')
-    visit(path)
+    visit(native_path(path))
     return digest.hexdigest()
 
 
@@ -162,6 +185,12 @@ def recorded_snapshot(record, path, check=None):
         if not managed(path) and provider_mount(path) is None:
             raise SafetyError(f'Verification stopped: provider mount is unavailable.\n{path}')
         return safe_snapshot(path, check, ignore_inode=True)
+    if version == 3 and os.name == 'nt':
+        from .windows_native import mount_identity
+        expected = record.get('snapshot_mount')
+        if not expected or mount_identity(path) != expected:
+            raise SafetyError(f'Undo stopped: the original exFAT volume is unavailable.\n{path}')
+        return safe_snapshot(path, check, ignore_inode=True)
     if version == 1:
         return safe_snapshot(path, check)
     raise SafetyError('Verification stopped: unsupported snapshot format.')
@@ -172,34 +201,49 @@ def unique_path(directory: Path, name: str) -> Path:
     number = 2
     while exists(candidate):
         p = Path(name)
-        candidate = directory / f'{p.stem} ({number}){p.suffix}'
+        stem, suffix = p.stem, p.suffix
+        counter = f' ({number})'
+        if os.name == 'nt':
+            # Leave room for the counter when the original name is at the Win32 limit.
+            # Supplementary characters take two UTF-16 code units.
+            unit_budget = 255 - len(counter)
+            while len((stem + suffix).encode('utf-16-le', errors='surrogatepass')) > unit_budget * 2:
+                if stem:
+                    stem = stem[:-1]
+                else:
+                    suffix = suffix[:-1]
+        candidate = directory / (stem + counter + suffix)
         number += 1
     return candidate
 
 
 def selected_roots(paths):
     # Preserve symlinks as objects; resolve only the parent for containment checks.
-    unique = list(dict.fromkeys(Path(os.path.abspath(p)) for p in paths))
-    return [p for p in unique if not any(q != p and not q.is_symlink() and q in p.parents for q in unique)]
+    from .provider_mounts import mount_namespace_path
+    unique = list(dict.fromkeys(mount_namespace_path(path) for path in paths))
+    return [p for p in unique if not any(q != p and q in p.parents and not native_path(q).is_symlink() for q in unique)]
 
 
 def validate_target(source, directory):
-    if source.is_dir() and not source.is_symlink():
+    probe = native_path(source)
+    if probe.is_dir() and not probe.is_symlink():
         origin, target = canonical_path(source), canonical_path(directory)
         if origin == target or origin in target.parents:
-            raise SafetyError(f'A folder cannot be copied into itself: {source}')
+            raise SafetyError('Ein Ordner kann nicht in sich selbst kopiert oder verschoben werden. Anderen Zielordner wählen. / '
+                              f'A folder cannot be copied into itself. Choose another destination.\n{source} → {directory}')
 
 
 class FileEngine:
     def __init__(self, state_dir: Path):
         self.state_dir = Path(state_dir)
-        self.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.history_file = self.state_dir / 'history.json'
+        native_path(self.state_dir).mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.history_file = native_path(self.state_dir / 'history.json')
         self.history = []
         self.history_lock = threading.RLock()
         self.load_error = None
         self.cancel = threading.Event()
         self.pause = threading.Event()
+        self.manual_pause = False
         self.resuming_copy = None
         self.progress = lambda count, name: None
         self.bytes_done = 0
@@ -238,7 +282,7 @@ class FileEngine:
     def _save(self):
         if self.load_error:
             raise SafetyError(f'History could not be read: {self.history_file}\n{self.load_error}')
-        temp = self.state_dir / f'.history-{uuid.uuid4().hex}'
+        temp = native_path(self.state_dir / f'.history-{uuid.uuid4().hex}')
         try:
             with temp.open('x', encoding='utf-8') as stream:
                 os.chmod(temp, 0o600)
@@ -258,7 +302,15 @@ class FileEngine:
             self.history.append(operation)
         return operation
 
-    def record(self, operation, source, destination, kind, backup=None, cancellable=False):
+    def record(self, operation, source, destination, kind, backup=None, cancellable=False, *, refresh=None):
+        def save_record(record):
+            with self.history_lock:
+                if refresh is None:
+                    operation['records'].append(record)
+                else:
+                    refresh.update(record)
+                self.save()
+
         check = self.check_cancel if cancellable else None
         def verification_progress(size, name):
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
@@ -266,8 +318,14 @@ class FileEngine:
         progress = verification_progress if cancellable and self.transfer_metrics is not None else None
         from .provider_mounts import managed, provider_mount
         provider = managed(destination) or provider_mount(destination) is not None
+        exfat_mount = None
         if os.name == 'nt':
             from .provider_mounts import portable
+            from .windows_native import mount_identity
+            if not provider:
+                identity = mount_identity(destination)
+                if identity and identity['filesystem'].casefold() == 'exfat':
+                    exfat_mount = identity
             settle = None
             if portable(destination):
                 from .windows_devices import settle
@@ -277,19 +335,19 @@ class FileEngine:
                 try:
                     settle(destination)
                 except (OSError, ValueError, KeyError, TypeError):
-                    # Preserve the completed data but never invent an undo proof.
-                    with self.history_lock:
-                        operation['records'].append({'source': str(source), 'destination': str(destination),
+                    # A retry has already verified the published bytes against
+                    # the durable copy checkpoint. Still require a stable
+                    # filesystem fingerprint even if mount control is offline.
+                    if refresh is None:
+                        save_record({'source': str(source), 'destination': str(destination),
                             'kind': kind, 'backup': str(backup) if backup else None,
                             'snapshot': None, 'snapshot_version': 2, 'reverted': False})
-                        self.save()
-                    return
+                        return
         def capture():
-            if provider:
-                # Provider mounts expose ephemeral inode numbers. Directory cache
-                # refresh can assign a new inode to unchanged remote bytes.
-                # Keep content, names, modes, times and mount identity in the hash;
-                # fingerprint still rejects identity changes during a read.
+            if provider or exfat_mount:
+                # Provider refresh and exFAT directory-entry moves can change inode
+                # numbers without changing data. The read still checks file identity
+                # while computing the content fingerprint.
                 return safe_snapshot(destination, check, progress, ignore_inode=True) if progress else safe_snapshot(destination, check, ignore_inode=True)
             return safe_snapshot(destination, check, progress) if progress else safe_snapshot(destination, check) if check else safe_snapshot(destination)
         snapshot = capture()
@@ -304,14 +362,14 @@ class FileEngine:
                 snapshot = current
             else:
                 snapshot = None
-        with self.history_lock:
-            record = {'source': str(source), 'destination': str(destination),
-                'kind': kind, 'backup': str(backup) if backup else None,
-                'snapshot': snapshot, 'reverted': False}
-            if provider:
-                record['snapshot_version'] = 2
-            operation['records'].append(record)
-            self.save()
+        record = {'source': str(source), 'destination': str(destination),
+            'kind': kind, 'backup': str(backup) if backup else None,
+            'snapshot': snapshot, 'reverted': False}
+        if provider:
+            record['snapshot_version'] = 2
+        elif exfat_mount:
+            record.update(snapshot_version=3, snapshot_mount=exfat_mount)
+        save_record(record)
 
     def finish(self, operation):
         with self.history_lock:
@@ -340,7 +398,7 @@ class FileEngine:
         self.report_transfer('planning')
         for source in sources:
             size = files = 0
-            queue = [source]
+            queue = [native_path(source)]
             while queue:
                 self.check_cancel()
                 item = queue.pop()
@@ -366,8 +424,15 @@ class FileEngine:
             # Do not fall back to following a potentially replaced symlink.
             self.compatibility_warnings.add(warning)
             return
-        if (error.errno not in (errno.EOPNOTSUPP, errno.ENOSYS) or
-                not (managed(target) or provider_mount(target) is not None)):
+        unsupported = error.errno in (errno.EOPNOTSUPP, errno.ENOSYS)
+        if os.name == 'nt':
+            # Windows may map ERROR_NOT_SUPPORTED to errno.EINVAL.
+            from .windows_native import lexical_remote_location
+            unsupported |= getattr(error, 'winerror', None) in (50, 120)
+            remote = unsupported and lexical_remote_location(target)
+        else:
+            remote = unsupported and (managed(target) or provider_mount(target) is not None)
+        if not remote:
             raise error
         self.compatibility_warnings.add(warning)
 
@@ -407,6 +472,7 @@ class FileEngine:
         if self.resuming_copy is not None:
             from .resumable_copy import copy_file
             return copy_file(self, source, target)
+        source, target = native_path(source), native_path(target)
         self.check_cancel()
         info = source.lstat()
         self.report_transfer('copying', source.name)
@@ -419,10 +485,15 @@ class FileEngine:
                 self.copy_file(item, target / item.name)
             self.copy_metadata(source, target)
         elif stat.S_ISREG(info.st_mode):
+            from .resumable_copy import needs_native_network_readback, verify_written_copy
+            verify = needs_native_network_readback(target) or needs_native_network_readback(source)
+            digest = hashlib.sha256() if verify else None
             with source.open('rb') as inp, target.open('xb') as out:
                 for block in iter(lambda: inp.read(1024 * 1024), b''):
                     self.check_cancel()
                     out.write(block)
+                    if digest is not None:
+                        digest.update(block)
                     self.bytes_done += len(block)
                     self.progress(self.bytes_done, source.name)
                     self.report_transfer('copying', source.name)
@@ -433,6 +504,8 @@ class FileEngine:
                 except OSError as error:
                     self.unsupported_provider_feature(error, target,
                         'NAS/Online: fsync nicht unterstützt; Server-Dauerhaftigkeit nicht bestätigt / Server durability not confirmed')
+            if digest is not None:
+                verify_written_copy(self, source, target, digest.hexdigest())
             self.copy_metadata(source, target)
         else:
             raise SafetyError(f'Unsupported file: {source}')
@@ -440,12 +513,12 @@ class FileEngine:
             self.transfer_metrics['files_done'] += 1
             self.report_transfer('copying', source.name)
 
-    def publish(self, payload: Path, target: Path, replace=False):
+    def publish(self, payload: Path, target: Path, replace=False, *, backup_dir=None):
         backup = None
         if exists(target):
             if not replace:
                 raise FileExistsError(str(target))
-            backup = payload.parent / 'previous'
+            backup = (backup_dir or payload.parent) / 'previous'
             rename_new(target, backup)
         try:
             rename_new(payload, target)
@@ -459,7 +532,7 @@ class FileEngine:
         return backup
 
     def copy_to(self, source: Path, target: Path, replace=False):
-        staging = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=native_path(target.parent)))
+        staging = make_private_directory(native_path(target.parent), '.OpenCommanderTransfer-')
         try:
             payload = staging / 'payload'
             self.copy_file(source, payload)
@@ -494,7 +567,7 @@ class FileEngine:
     def protect_state(self, paths):
         for path in paths:
             path = Path(path)
-            if not path.is_symlink():
+            if not native_path(path).is_symlink():
                 resolved = canonical_path(path)
                 state = canonical_path(self.state_dir)
                 if resolved == state or resolved in state.parents or state in resolved.parents:
@@ -504,8 +577,9 @@ class FileEngine:
         if job_id is not None:
             from .resumable_copy import transfer
             return transfer(self, job_id)
-        directory = Path(directory)
-        if not directory.is_dir():
+        from .provider_mounts import mount_namespace_path
+        directory = mount_namespace_path(directory) if os.name == 'nt' else Path(directory)
+        if not native_path(directory).is_dir():
             raise NotADirectoryError(str(directory))
         sources = selected_roots(paths)
         if move:
@@ -576,10 +650,11 @@ class FileEngine:
         validate_component(name)
         if not name or name in ('.', '..') or '/' in name or '\0' in name:
             raise SafetyError('Invalid name')
-        target = Path(directory) / name
+        target = native_path(Path(directory) / name)
         operation = self.begin('mkdir')
         try:
-            target.mkdir()
+            with writing_path(target):
+                target.mkdir()
             self.record(operation, target, target, 'copy')
         finally:
             self.finish(operation)
@@ -589,11 +664,11 @@ class FileEngine:
         validate_component(name)
         if not name or name in ('.', '..') or '/' in name or '\0' in name:
             raise SafetyError('Invalid name')
-        target = Path(directory) / name
+        target = native_path(Path(directory) / name)
         operation = self.begin('new_file')
         try:
             # Exclusive creation never truncates an existing file or link.
-            with target.open('xb'):
+            with writing_path(target), target.open('xb'):
                 pass
             self.record(operation, target, target, 'copy')
         finally:
@@ -608,13 +683,56 @@ class FileEngine:
                 self.check_cancel()
                 if source == Path(source.anchor):
                     raise SafetyError('The filesystem root cannot be removed')
-                root = Path(tempfile.mkdtemp(prefix='.OpenCommanderTrash-', dir=native_path(source.parent)))
+                root = make_private_directory(native_path(source.parent), '.OpenCommanderTrash-')
                 target = root / source.name
                 rename_new(source, target)
                 self.record(operation, source, target, 'move')
         finally:
             self.finish(operation)
         return operation
+
+    def undo_preserved_source(self, record, source, target):
+        """Restore a provider object using journaled same-provider renames."""
+        from .provider_mounts import managed, provider_mount
+        if not managed(source) and provider_mount(source) is None:
+            raise SafetyError('Source provider is unavailable')
+        backup = Path(record['source_backup'])
+        if (backup.parent.parent != source.parent or not backup.parent.name.startswith('.OpenCommanderMove-')
+                or backup.name != source.name or is_link(backup.parent)):
+            raise SafetyError('Invalid source recovery path')
+        proof = record['preserved_source_snapshot']
+        if not exists(backup) and not record.get('undo_destination_recovery'):
+            raise SafetyError('Undo stopped: source recovery is missing')
+        original = backup if exists(backup) else source
+        if not proof or safe_snapshot(original, self.check_cancel, ignore_inode=True) != proof:
+            raise SafetyError('Undo stopped: source recovery changed or cannot be verified')
+        if exists(backup) and exists(source):
+            raise SafetyError('Undo stopped: original path is occupied')
+        recovery = record.get('undo_destination_recovery')
+        if recovery:
+            recovery = Path(recovery)
+            if (recovery.parent.parent != target.parent or not recovery.parent.name.startswith('.OpenCommanderUndo-')
+                    or recovery.name != target.name or is_link(recovery.parent)):
+                raise SafetyError('Invalid destination recovery path')
+        else:
+            container = make_private_directory(native_path(target.parent), '.OpenCommanderUndo-')
+            # Store the provider's registered namespace, not the Win32 extended
+            # path alias used only for the mkdir system call.
+            recovery = target.parent / container.name / target.name
+            record['undo_destination_recovery'] = str(recovery)
+            self.save()
+        published = target if exists(target) else recovery
+        if exists(target) and exists(recovery):
+            raise SafetyError('Undo stopped: ambiguous destination recovery')
+        if record['snapshot'] is None or recorded_snapshot(record, published, self.check_cancel) != record['snapshot']:
+            raise SafetyError('Undo stopped: destination changed or cannot be verified')
+        if exists(target):
+            rename_new(target, recovery)
+        if exists(backup):
+            rename_new(backup, source)
+        record['recovery'] = str(recovery)
+        record['reverted'] = True
+        self.save()
 
     def undo(self, operation_id=None):
         if not self.history:
@@ -625,6 +743,8 @@ class FileEngine:
         for record in list(reversed(operation['records'])):
             self.check_cancel()
             source, target = Path(record['source']), Path(record['destination'])
+            if not record['reverted'] and record.get('preserved_source_snapshot'):
+                self.undo_preserved_source(record, source, target)
             if not record['reverted']:
                 snapshot = recorded_snapshot(record, target, self.check_cancel)
                 if record['snapshot'] is None or snapshot != record['snapshot']:
@@ -632,7 +752,7 @@ class FileEngine:
                 if record['kind'] == 'move':
                     if exists(source):
                         raise SafetyError(f'Undo stopped: original path is occupied.\n{source}')
-                    source.parent.mkdir(parents=True, exist_ok=True)
+                    native_path(source.parent).mkdir(parents=True, exist_ok=True)
                     try:
                         self.move_to(target, source)
                     except CleanupError:
@@ -640,7 +760,7 @@ class FileEngine:
                         self.save()
                         raise
                 else:
-                    recovery = Path(tempfile.mkdtemp(prefix='.OpenCommanderUndo-', dir=native_path(target.parent))) / target.name
+                    recovery = make_private_directory(native_path(target.parent), '.OpenCommanderUndo-') / target.name
                     rename_new(target, recovery)
                     record['recovery'] = str(recovery)
                     if os.name == 'nt':
@@ -665,7 +785,7 @@ class FileEngine:
             validate_target(source, target.parent)
         operation = self.begin('zip')
         operation['inputs'] = [str(source) for source in sources]
-        staging = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=native_path(target.parent)))
+        staging = make_private_directory(native_path(target.parent), '.OpenCommanderTransfer-')
         try:
             payload = staging / 'payload'
             with payload.open('xb') as output, zipfile.ZipFile(
@@ -695,48 +815,47 @@ class FileEngine:
             shutil.rmtree(staging, ignore_errors=True)
             self.finish(operation)
 
-    def extract_zip(self, archive_path, directory, members=None):
-        """Extract into private staging, then publish top-level entries without replacement."""
+    def extract_zip(self, archive_path, directory, members=None, *, prefix='',
+                    conflict='keep', check_target=lambda: None):
+        """Stage selected members, then publish top-level entries with undo support."""
         directory = Path(directory)
+        check_target()
         operation = self.begin('extract')
         operation['inputs'] = [str(archive_path)]
-        staging = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=native_path(directory)))
+        staging = make_private_directory(native_path(directory), '.OpenCommanderTransfer-')
         published = []
         complete = False
         try:
             payload = staging / 'contents'
             payload.mkdir()
-            from .archives import open_archive, member_blocks
-            with open_archive(archive_path) as archive:
-                entries = checked_members(archive)
-                if members is not None:
-                    entries = [e for e in entries if any(e.filename.rstrip('/') == m.rstrip('/')
-                        or e.filename.startswith(m.rstrip('/') + '/') for m in members)]
-                for entry, blocks in member_blocks(archive, entries):
-                    self.check_cancel()
-                    target = payload.joinpath(*PurePosixPath(entry.filename).parts)
-                    if entry.is_dir():
-                        target.mkdir(parents=True, exist_ok=True)
-                        continue
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    with target.open('xb') as out:
-                        total = 0
-                        for block in blocks:
-                            self.check_cancel()
-                            total += len(block)
-                            if total > entry.file_size:
-                                raise SafetyError('ZIP size mismatch')
-                            out.write(block)
-                            self.bytes_done += len(block)
-                            self.progress(self.bytes_done, entry.filename)
-                        if total != entry.file_size:
-                            raise SafetyError('Archive size mismatch')
-                for child in sorted(payload.iterdir()):
-                    target = unique_path(directory, child.name)
+            def progress(count, name):
+                self.bytes_done += count
+                self.progress(self.bytes_done, name)
+            unpack_archive(archive_path, payload, members, prefix, self.check_cancel, progress)
+            for child in sorted(payload.iterdir()):
+                check_target()
+                replace = conflict == 'replace'
+                target = directory / child.name if replace else unique_path(directory, child.name)
+                backup = None
+                if replace:
+                    # Keep the displaced entry in its own recovery directory for undo.
+                    recovery = make_private_directory(native_path(directory), '.OpenCommanderTransfer-')
+                    try:
+                        backup = self.publish(child, target, True, backup_dir=recovery)
+                    finally:
+                        if not exists(recovery / 'previous'):
+                            recovery.rmdir()
+                else:
                     rename_new(child, target)
-                    published.append(target)
-                complete = True
+                published.append((target, backup))
+            complete = True
         finally:
+            # A renamed/replaced destination no longer addresses our own staging.
+            try:
+                check_target()
+            except (OSError, SafetyError):
+                self.finish(operation)
+                raise
             if complete:
                 # All children were moved out. Never recursively traverse their
                 # stale WinFsp staging aliases after publishing the real output.
@@ -749,7 +868,7 @@ class FileEngine:
                 shutil.rmtree(staging, ignore_errors=True)
             if os.name == 'nt' and published:
                 from .windows_mounts import settle
-                for target in published:
+                for target, backup in published:
                     try:
                         settle(target)
                     except (OSError, ValueError, KeyError, TypeError):
@@ -764,10 +883,46 @@ class FileEngine:
                 # Staging cleanup can invalidate rclone's moved directory nodes.
                 # Capture recovery proofs from the final, refreshed namespace,
                 # just as copy_to() cleans staging before transfer() records it.
-                for target in published:
-                    self.record(operation, target, target, 'copy')
+                for target, backup in published:
+                    self.record(operation, target, target, 'copy', backup)
             finally:
                 self.finish(operation)
+
+
+def unpack_archive(archive_path, payload, members=None, prefix='', check=lambda: None,
+                   progress=lambda *_: None):
+    from .archives import open_archive, member_blocks
+    selected = None if members is None else {member.rstrip('/') for member in members}
+    matched = set()
+    with open_archive(archive_path) as archive:
+        entries = checked_members(archive)
+        if selected is not None:
+            def wanted(entry):
+                member = PurePosixPath(entry.filename)
+                matches = selected.intersection(str(path) for path in (member, *member.parents))
+                matched.update(matches)
+                return bool(matches)
+            entries = [entry for entry in entries if wanted(entry)]
+            if prefix and matched != selected:
+                raise SafetyError('Archive entry no longer exists: ' + ', '.join(sorted(selected - matched)))
+        for entry, blocks in member_blocks(archive, entries):
+            check()
+            target = payload.joinpath(*PurePosixPath(entry.filename).relative_to(PurePosixPath(prefix)).parts)
+            if entry.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as out:
+                total = 0
+                for block in blocks:
+                    check()
+                    total += len(block)
+                    if total > entry.file_size:
+                        raise SafetyError('Archive size mismatch')
+                    out.write(block)
+                    progress(len(block), entry.filename)
+                if total != entry.file_size:
+                    raise SafetyError('Archive size mismatch')
 
 
 def checked_members(archive):
@@ -777,9 +932,12 @@ def checked_members(archive):
     names = set()
     for entry in entries:
         name = entry.filename
+        # ZipInfo can normalize separators on Windows and truncate NULs before
+        # exposing filename. Reject those raw forms before listing or extraction.
+        raw_name = getattr(entry, 'orig_filename', name)
         path = PurePosixPath(name)
-        if not name or path.is_absolute() or '..' in path.parts or '\\' in name or '\0' in name:
-            raise SafetyError(f'Unsafe ZIP path: {name}')
+        if not name or raw_name != name or path.is_absolute() or '..' in path.parts or '\\' in name or '\0' in name:
+            raise SafetyError(f'Unsafe ZIP path: {raw_name!r}')
         normalized = str(path)
         if os.name == 'nt':
             from .platform_support import validate_component

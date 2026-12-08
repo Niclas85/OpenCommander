@@ -40,8 +40,60 @@ def processes():
 
 def option(args, key, default=''):
     if key in args:
-        return args[args.index(key) + 1]
+        index = args.index(key) + 1
+        return args[index] if index < len(args) else ''
     return next((arg.split('=', 1)[1] for arg in args if arg.startswith(key + '=')), default)
+
+
+def writeback_cache_enabled(path):
+    from .platform_support import canonical_path
+    from .provider_mounts import managed
+
+    path = canonical_path(path)
+    if not managed(path):
+        return False
+    matches = [(root, args) for _, args, _, root in processes() if path.is_relative_to(root)]
+    if not matches:
+        return False
+    _, args = max(matches, key=lambda match: len(match[0].parts))
+    return option(args, '--vfs-cache-mode') in ('writes', 'full')
+
+
+def external_config_kind(config, remote):
+    from .operations import SafetyError
+    from .windows_native import lexical_remote_location, open_regular
+    import msvcrt
+    import pywintypes
+    import win32api
+    import win32con
+    import win32security
+
+    if not config.is_absolute():
+        return None
+    try:
+        # Examine the local prefixes before opening anything through an alias.
+        for path in (*reversed(config.parents), config):
+            if lexical_remote_location(path) or path.is_symlink() or path.is_junction():
+                return None
+        with os.fdopen(open_regular(config, os.O_RDONLY), 'rb') as stream:
+            token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY)
+            try:
+                user = win32security.GetTokenInformation(token, win32security.TokenUser)[0]
+            finally:
+                token.Close()
+            owner = win32security.GetSecurityInfo(msvcrt.get_osfhandle(stream.fileno()), win32security.SE_FILE_OBJECT,
+                                                  win32security.OWNER_SECURITY_INFORMATION).GetSecurityDescriptorOwner()
+            if owner != user:
+                return None
+            limit = 4 * 1024**2
+            data = stream.read(limit + 1)
+            if len(data) > limit:
+                return None
+        parser = configparser.ConfigParser(interpolation=None)
+        parser.read_string(data.decode('utf-8-sig'))
+        return parser[remote.split(':', 1)[0]].get('type')
+    except (OSError, ValueError, KeyError, configparser.Error, SafetyError, pywintypes.error):
+        return None
 
 
 def discover():
@@ -62,18 +114,11 @@ def discover():
             continue
         default = Path(os.environ.get('APPDATA', Path.home() / 'AppData/Roaming')) / 'rclone/rclone.conf'
         config = Path(option(args, '--config', str(default)))
-        if not config.is_absolute():
-            continue
-        try:
-            parser = configparser.ConfigParser(interpolation=None)
-            parser.read(config, encoding='utf-8')
-            kind = parser[remote.split(':', 1)[0]].get('type')
-            if kind in KINDS:
-                result.append(dict(id='external_' + hashlib.sha256(str(root).encode()).hexdigest()[:16],
-                                   kind=kind, name=root.name or str(root), external=True, mount_root=str(root),
-                                   config_path=str(config), remote_base=remote))
-        except (OSError, KeyError, configparser.Error):
-            continue
+        kind = external_config_kind(config, remote)
+        if kind in KINDS:
+            result.append(dict(id='external_' + hashlib.sha256(str(root).encode()).hexdigest()[:16],
+                               kind=kind, name=root.name or str(root), external=True, mount_root=str(root),
+                               config_path=str(config), remote_base=remote))
     return result
 
 
@@ -131,7 +176,17 @@ def mount_profile(main, profile, cancel):
                 _known_roots.add(root)
                 return root
             time.sleep(.1)
-        raise RuntimeError('Online-Ort nicht eingebunden. Anmeldung, WinFsp und SSH-Hostschlüssel prüfen. / Mount failed.')
+        if profile.get('kind') == 'sftp' and profile.get('auth_mode') == 'agent' and process.poll() is not None:
+            raise RuntimeError(
+                'SFTP-Verbindung konnte nicht geöffnet werden. Server, WinFsp und SSH-Hostschlüssel prüfen. '
+                'Falls der Schlüssel im SSH-Agent abgelaufen ist, Schlüssel erneut laden und verbinden. / '
+                'SFTP connection failed. Check the server, WinFsp and SSH host key. '
+                'If the key in the SSH agent has expired, reload it and reconnect.')
+        if profile.get('kind') == 'sftp':
+            raise RuntimeError('Online-Ort nicht eingebunden. Server, Anmeldung, WinFsp und SSH-Hostschlüssel prüfen. / '
+                               'Mount failed. Check the server, sign-in, WinFsp and SSH host key.')
+        raise RuntimeError('Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp prüfen. / '
+                           'Mount failed. Check the connection, sign-in and WinFsp.')
     except BaseException:
         # No file operations are possible until this method publishes the mount.
         process.terminate()
@@ -154,10 +209,18 @@ def unmount(root):
     with urllib.request.urlopen(request, timeout=10) as response:
         response.read()
     for _ in range(100):
-        if not root.is_mount() and not root.is_junction():
-            _roots.discard(root)
-            keyring(root, 'mount-control', 'clear')
-            return
+        try:
+            mounted = root.is_mount() or root.is_junction()
+        except OSError as error:
+            # WinFsp can leave the volume name briefly invalid during teardown.
+            # Keep the control credential until detachment is confirmed.
+            if getattr(error, 'winerror', None) != 123:
+                raise
+        else:
+            if not mounted:
+                _roots.discard(root)
+                keyring(root, 'mount-control', 'clear')
+                return
         time.sleep(.1)
     raise RuntimeError('Laufwerk noch verbunden / Mount is still connected')
 
@@ -170,9 +233,9 @@ def settle(path):
     external mounts without an OpenCommander control credential remain untouched.
     """
     import base64
-    from .provider_mounts import _roots
+    from .provider_mounts import _roots, mount_namespace_path
     from .windows_native import keyring
-    path = Path(os.path.abspath(path))
+    path = mount_namespace_path(path)
     root = next((root for root in sorted(_roots, key=lambda p: len(p.parts), reverse=True)
                  if root == path or root in path.parents), None)
     if root is None:
@@ -197,10 +260,16 @@ def settle(path):
 
 
 def evicted_target(path):
-    path = Path(os.path.abspath(path))
-    for profile in discover():
-        root = Path(profile['mount_root'])
-        if profile['kind'] != 'drive' or not path.is_relative_to(root) or not profile['remote_base'].endswith(':'):
+    from .provider_mounts import mount_namespace_path, rclone_mount
+    path = mount_namespace_path(path)
+    profiles = discover()
+    mounted = rclone_mount(path)
+    if mounted is None:
+        return None
+    root, _ = mounted
+    for profile in profiles:
+        if (profile['kind'] != 'drive' or mount_namespace_path(profile['mount_root']) != root
+                or not profile['remote_base'].endswith(':')):
             continue
         for _, args, remote, mounted_root in processes():
             if mounted_root != root or remote != profile['remote_base']:

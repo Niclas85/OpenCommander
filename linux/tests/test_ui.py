@@ -10,6 +10,9 @@ from PySide6.QtWidgets import QApplication
 
 from opencommander.ui import MainWindow
 
+if os.name == 'nt':
+    # The Windows suite suppresses startup prompts when constructing windows.
+    from opencommander.windows_shell import ask_default as native_ask_default
 
 @pytest.fixture(scope='session')
 def app():
@@ -63,6 +66,58 @@ def test_toolbar_copy_and_undo(window, app):
     wait(app, lambda: result.count() == 2)
     assert result.at(1)[0] is None
     assert not (right.directory / 'Grüße.txt').exists()
+
+
+@pytest.mark.parametrize('choice', ['cancel', 'replace', 'keep'])
+def test_remote_conflict_dialog_lists_name_and_respects_choice(window, app, monkeypatch, choice):
+    import threading
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import ui
+
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    destination = right.directory / source.name
+    destination.write_bytes(b'previous target')
+    actual_listing = ui.listing
+    gui_thread = threading.get_ident()
+    calls = []
+
+    def listing(directory, *args, **kwargs):
+        if directory == right.directory:
+            calls.append(threading.get_ident())
+        return actual_listing(directory, *args, **kwargs)
+
+    monkeypatch.setattr(ui, 'listing', listing)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path == right.directory)
+    seen = []
+    timer = QTimer(window)
+
+    def choose():
+        dialog = QApplication.activeModalWidget()
+        if isinstance(dialog, QMessageBox):
+            seen.append(dialog.informativeText())
+            role = {'cancel': QMessageBox.RejectRole, 'replace': QMessageBox.DestructiveRole,
+                    'keep': QMessageBox.AcceptRole}[choice]
+            next(button for button in dialog.buttons() if dialog.buttonRole(button) == role).click()
+            timer.stop()
+
+    timer.timeout.connect(choose)
+    timer.start(10)
+    try:
+        window.transfer(True, [source], right.directory)
+        wait(app, lambda: seen and not window.tasks and not window.busy)
+    finally:
+        timer.stop()
+    assert seen == [source.name] and calls and calls[0] != gui_thread
+    if choice == 'cancel':
+        assert source.exists() and destination.read_bytes() == b'previous target'
+        assert not window.engine.history and not window.engine.transfers.jobs()
+    elif choice == 'replace':
+        assert not source.exists() and destination.read_bytes() == b'Hello from OpenCommander'
+    else:
+        assert not source.exists() and destination.read_bytes() == b'previous target'
+        assert any(p.read_bytes() == b'Hello from OpenCommander' for p in right.directory.glob('*.txt'))
 
 
 def test_repeating_copy_action_resumes_failed_job_instead_of_waiting_behind_itself(window, app, monkeypatch):
@@ -192,6 +247,19 @@ def test_clipboard_cut_paste_uses_active_destination(window, app):
     assert QApplication.clipboard().mimeData() is None or not QApplication.clipboard().mimeData().hasUrls()
 
 
+@pytest.mark.parametrize('address', ['https://example.invalid/test.txt', 'file:relative.txt'])
+def test_paste_reports_unsupported_file_address_without_copy(window, app, address):
+    pane, target = window.panes
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(pane.directory / 'Grüße.txt')), QUrl(address)])
+    app.clipboard().setMimeData(mime)
+    window.activate(target)
+    window.paste_clipboard()
+    assert 'unsupported file address' in window.status.text()
+    assert not (target.directory / 'Grüße.txt').exists()
+    assert not window.engine.transfers.jobs()
+
+
 def test_drop_uses_selected_transfer_mode(window, app):
     left, right = window.panes
     window.mode.setCurrentIndex(1)
@@ -204,6 +272,71 @@ def test_drop_uses_selected_transfer_mode(window, app):
     assert event.dropAction() == Qt.CopyAction  # The engine already moved; sender must not delete again.
     assert (right.directory / 'Grüße.txt').exists()
     assert not (left.directory / 'Grüße.txt').exists()
+
+
+@pytest.mark.parametrize('kind', ['file', 'folder', 'multiple'])
+@pytest.mark.parametrize('direction', ['import', 'export'])
+def test_external_drag_payload_matrix(window, app, monkeypatch, kind, direction):
+    from PySide6.QtCore import QPoint
+    from opencommander import ui
+
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    if kind == 'folder':
+        source = left.directory / 'Ordner 日本語'
+        source.mkdir()
+        (source / 'Inhalt.txt').write_bytes(b'nested content')
+    paths = [source]
+    if kind == 'multiple':
+        second = left.directory / '日本語.txt'
+        second.write_bytes(b'second file')
+        paths.append(second)
+    if direction == 'import':
+        mime = QMimeData()
+        mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
+        event = QDropEvent(QPointF(20, 250), Qt.CopyAction, mime, Qt.LeftButton, Qt.ControlModifier)
+        right.table.dropEvent(event)
+        wait(app, lambda: not window.busy)
+        assert event.isAccepted()
+        assert len(window.engine.history) == 1
+        for path in paths:
+            relative = path.relative_to(left.directory)
+            if path.is_dir():
+                relative /= 'Inhalt.txt'
+            assert (right.directory / relative).read_bytes() == (left.directory / relative).read_bytes()
+        window.actions['undo'].trigger()
+        wait(app, lambda: not window.busy)
+        assert all(path.exists() and not (right.directory / path.name).exists() for path in paths)
+    else:
+        from PySide6.QtCore import QItemSelectionModel
+        left.refresh()
+        wait(app, lambda: all(any(entry.path == path for entry in left.model.entries) for path in paths))
+        selection = left.table.selectionModel()
+        selection.clearSelection()
+        for row in range(left.proxy.rowCount()):
+            index = left.proxy.index(row, 0)
+            if left.entry_at(index).path in paths:
+                selection.select(index, QItemSelectionModel.Select | QItemSelectionModel.Rows)
+        offered = []
+
+        class DragReceiver:
+            def __init__(self, parent): pass
+            def setMimeData(self, mime): offered.extend(Path(url.toLocalFile()) for url in mime.urls())
+            def setPixmap(self, pixmap): pass
+            def setHotSpot(self, point): pass
+            def setDragCursor(self, cursor, action): pass
+            def exec(self, action):
+                assert action == Qt.CopyAction
+                return Qt.CopyAction
+            def deleteLater(self): pass
+
+        monkeypatch.setattr(ui, 'QDrag', DragReceiver)
+        left.table.drag_position = left.table.mapToGlobal(QPoint(20, 20))
+        left.table.startDrag(Qt.CopyAction)
+        assert left.table.file_drag is not None
+        left.table.file_drag.export_native()
+        assert set(offered) == set(paths) and len(offered) == len(paths)
+        assert all(path.exists() for path in paths) and not window.engine.history
 
 
 def test_path_delete_is_text_editing_not_file_removal(window, app):
@@ -219,6 +352,51 @@ def test_path_delete_is_text_editing_not_file_removal(window, app):
     assert spy.count() == 0
     assert pane.path_edit.text() == ''
     assert (pane.directory / 'Grüße.txt').exists()
+
+
+def test_name_sort_keeps_folders_first_and_preserves_qstring_order(window, app):
+    from opencommander.filesystem import Entry
+    pane = window.panes[0]
+    entries = [
+        Entry(name, pane.directory / name, directory)
+        for name, directory in [('z', True), ('B', False), ('a', False),
+                                ('A', True), (chr(0xE000), False), (chr(0x10000), False)]
+    ]
+    pane.model.replace(entries)
+    for order, expected in [
+        (Qt.AscendingOrder, ['A', 'z', 'a', 'B', chr(0x10000), chr(0xE000)]),
+        (Qt.DescendingOrder, ['z', 'A', chr(0xE000), chr(0x10000), 'B', 'a']),
+    ]:
+        pane.table.sortByColumn(0, order)
+        assert [pane.entry_at(pane.proxy.index(row, 0)).name for row in range(6)] == expected
+
+
+def test_metadata_sort_keeps_folders_first_and_rebuilds_type_keys(window):
+    from PySide6.QtCore import QPersistentModelIndex
+    from opencommander.filesystem import Entry
+
+    pane = window.panes[0]
+    names = ['large.a', 'small.Z', 'middle.' + chr(0xE000), 'old.' + chr(0x10000)]
+    entries = [Entry(name, pane.directory / name, False, size, modified)
+               for name, size, modified in zip(names, (9, 1, 6, 4), (2., 4., 3., 1.))]
+    folder = Entry('folder', pane.directory / 'folder', True)
+    for refresh in (entries, list(reversed(entries))):
+        pane.model.replace([folder, *refresh])
+        for column, order in ((1, (1, 3, 2, 0)), (2, (1, 0, 3, 2)), (3, (3, 0, 2, 1))):
+            for direction, sequence in ((Qt.AscendingOrder, order), (Qt.DescendingOrder, reversed(order))):
+                pane.table.sortByColumn(column, direction)
+                assert [pane.entry_at(pane.proxy.index(row, 0)).name for row in range(5)] == [
+                    folder.name, *(names[index] for index in sequence)]
+
+    pane.filter.setText('a')
+    pane.table.selectRow(next(row for row in range(pane.proxy.rowCount())
+                              if pane.proxy.index(row, 0).data() == names[0]))
+    selected = QPersistentModelIndex(pane.table.selectionModel().selectedRows()[0])
+    pane.table.sortByColumn(1, Qt.AscendingOrder)
+    assert selected.isValid() and selected.data() == names[0]
+    assert [entry.name for entry in pane.selected()] == [names[0]]
+    pane.filter.clear()
+    assert [pane.proxy.index(row, 0).data() for row in range(5)] == [folder.name, names[1], names[3], names[2], names[0]]
 
 
 def test_filter_language_and_theme(window, app):
@@ -238,9 +416,16 @@ def test_filter_language_and_theme(window, app):
 
 def test_missing_folder_is_reported_not_shown_as_empty(window, app):
     pane = window.panes[0]
-    pane.navigate(pane.directory / 'missing')
-    wait(app, lambda: 'No such file' in pane.message.text())
+    missing = pane.directory / 'missing-folder-qa'
+    pane.navigate(missing)
+    wait(app, lambda: not pane.retry_loading.isHidden() and missing.name in pane.message.text())
     assert pane.proxy.rowCount() == 0
+    assert pane.listed_location != pane.location()
+    missing.mkdir()
+    (missing / 'recovered.txt').write_text('available')
+    pane.retry_loading.click()
+    wait(app, lambda: pane.listed_location == pane.location() and pane.retry_loading.isHidden())
+    assert [entry.name for entry in pane.model.entries] == ['recovered.txt']
 
 
 def test_operation_failure_unlocks_actions(window, app):
@@ -382,23 +567,63 @@ def test_broken_image_shows_error(window, app, tmp_path):
     window.preview_dialog.close()
 
 
+def stub_windows_folder_association(monkeypatch):
+    from contextlib import nullcontext
+    import winreg
+
+    shell = r'Software\Classes\Directory\shell'
+    settings = {(shell, ''): 'explore'}
+    writes = []
+
+    def create(hive, path):
+        assert hive == winreg.HKEY_CURRENT_USER
+        return nullcontext(path)
+
+    def query(key, name):
+        return settings[key, name], winreg.REG_SZ
+
+    def write(key, name, reserved, kind, value):
+        assert reserved == 0 and kind == winreg.REG_SZ
+        settings[key, name] = value
+        writes.append((key, name, value))
+
+    monkeypatch.setattr(winreg, 'CreateKey', create)
+    monkeypatch.setattr(winreg, 'QueryValueEx', query)
+    monkeypatch.setattr(winreg, 'SetValueEx', write)
+    return settings, writes
+
+
 @pytest.mark.parametrize('accept', [False, True])
 def test_default_manager_prompt_once(window, monkeypatch, tmp_path, accept):
     from opencommander import desktop
     from PySide6.QtWidgets import QMessageBox
     from types import SimpleNamespace
-    applications = tmp_path / 'applications'
-    applications.mkdir()
-    (applications / 'opencommander.desktop').write_text('[Desktop Entry]\n')
-    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path))
     questions, calls = [], []
     def question(*args):
         questions.append(args)
         return QMessageBox.Yes if accept else QMessageBox.No
+    monkeypatch.setattr(QMessageBox, 'question', question)
+    if os.name == 'nt':
+        settings, writes = stub_windows_folder_association(monkeypatch)
+        native_ask_default(window)
+        native_ask_default(window)
+        assert len(questions) == 1
+        assert window.settings.value('windows_default_prompted', False, type=bool)
+        if accept:
+            assert settings[r'Software\Classes\Directory\shell', ''] == 'OpenCommander'
+            assert settings[r'Software\OpenCommander', 'PreviousDirectoryVerb'] == 'explore'
+            created = [value for key, name, value in writes if key.endswith(r'\command')]
+            assert len(created) == 2 and all(value.endswith(' "%1"') for value in created)
+        else:
+            assert not writes
+        return
+    applications = tmp_path / 'applications'
+    applications.mkdir()
+    (applications / 'opencommander.desktop').write_text('[Desktop Entry]\n')
+    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path))
     def run(command, **kwargs):
         calls.append(command)
         return SimpleNamespace(stdout='opencommander.desktop\n')
-    monkeypatch.setattr(QMessageBox, 'question', question)
     monkeypatch.setattr(desktop.subprocess, 'run', run)
     desktop.ask_default(window)
     desktop.ask_default(window)
@@ -417,6 +642,23 @@ def test_default_manager_failure_can_retry(window, monkeypatch):
     monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
     warnings = []
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args: warnings.append(args))
+    if os.name == 'nt':
+        import winreg
+
+        def refused(*args):
+            raise PermissionError('fixture registry access denied')
+
+        settings, writes = stub_windows_folder_association(monkeypatch)
+        with monkeypatch.context() as denied:
+            denied.setattr(winreg, 'CreateKey', refused)
+            native_ask_default(window)
+        assert len(warnings) == 1 and 'fixture registry access denied' in warnings[0][-1]
+        assert not window.settings.value('windows_default_prompted', False, type=bool)
+        assert not writes
+        native_ask_default(window)
+        assert settings[r'Software\Classes\Directory\shell', ''] == 'OpenCommander'
+        assert window.settings.value('windows_default_prompted', False, type=bool)
+        return
     def fail(*args, **kwargs):
         raise subprocess.CalledProcessError(1, 'xdg-mime')
     monkeypatch.setattr(desktop.subprocess, 'run', fail)
@@ -620,6 +862,83 @@ def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, m
     assert (window.panes[0].directory / 'Grüße.txt').exists()
 
 
+def archive_drag_fixture(window, app):
+    import zipfile
+    pane = window.panes[0]
+    archive = pane.directory / 'fixture.zip'
+    name = '  Datei-' + chr(0x65e5) + '.txt'
+    with zipfile.ZipFile(archive, 'w') as stream:
+        stream.writestr('parent/' + name, 'member bytes')
+        stream.writestr('parent/folder.with.dot/nested.txt', 'folder bytes')
+        stream.writestr('outside.txt', 'unselected')
+    pane.navigate(pane.directory, archive, 'parent/')
+    wait(app, lambda: pane.proxy.rowCount() == 2 and pane.entry_at(pane.proxy.index(0, 0)).member)
+    pane.table.selectAll()
+    return pane, archive, name
+
+
+@pytest.mark.parametrize('mode', ['keep', 'replace', None])
+@pytest.mark.parametrize('swap', [False, True])
+def test_archive_drag_checks_directory_and_supports_undo(window, app, monkeypatch, mode, swap):
+    from PySide6.QtCore import QPoint
+    pane, archive, name = archive_drag_fixture(window, app)
+    target_pane = window.panes[1]
+    target = target_pane.directory
+    (target / name).write_text('original')
+    previous = target.with_name('old-target')
+    def choose(collisions):
+        assert collisions == [name]
+        if swap:
+            target.rename(previous)
+            target.mkdir()
+            (target / 'sentinel').write_text('untouched')
+        return mode
+    monkeypatch.setattr(window, 'conflict_mode', choose)
+    window.mode.setCurrentIndex(1)
+    window.resize(1300, 800)
+    app.processEvents()
+    _, drag = begin_file_drag(window, app)
+    assert len(drag.entries) == 2 and not drag.move_files
+    point = target_pane.table.viewport().mapToGlobal(QPoint(20, 150))
+    drag.release(point)
+    wait(app, lambda: not window.busy)
+    assert archive.exists()
+    if swap or not mode:
+        assert not window.engine.history
+        if swap:
+            assert list(target.iterdir()) == [target / 'sentinel']
+            assert (previous / name).read_text() == 'original'
+            if mode:
+                assert 'Zielordner' in window.status.text()
+        else:
+            assert (target / name).read_text() == 'original'
+        return
+    saved = target / (name if mode == 'replace' else name[:-4] + ' (2).txt')
+    assert saved.read_text() == 'member bytes'
+    assert (target / 'folder.with.dot/nested.txt').read_text() == 'folder bytes'
+    assert not (target / 'outside.txt').exists()
+    assert len(window.engine.history) == 1
+    window.engine.undo()
+    assert (target / name).read_text() == 'original'
+    assert not (target / 'folder.with.dot').exists()
+
+
+def test_archive_native_drag_stages_selection_and_cleans_up(window, app, monkeypatch):
+    pane, archive, name = archive_drag_fixture(window, app)
+    staged = []
+    def receive(paths, preview, cursor, blocked_cursor, move, *, reenter):
+        assert not move
+        staged.extend(paths)
+        assert {path.name for path in paths} == {name, 'folder.with.dot'}
+        assert (paths[0].parent / name).read_text() == 'member bytes'
+        assert (paths[0].parent / 'folder.with.dot/nested.txt').read_text() == 'folder bytes'
+    monkeypatch.setattr(pane.table, 'export_drag', receive)
+    pane.table.startDrag(Qt.CopyAction)
+    pane.table.file_drag.export_native()
+    assert archive.exists()
+    assert staged and not any(path.exists() for path in staged)
+
+
 def test_drag_tree_hover_expands_folder_without_copying(window, app):
     right = window.panes[1]
     folder = right.directory / 'Destination'
@@ -689,6 +1008,27 @@ def test_history_details_thumbnail_and_individual_undo(window, app):
     assert window.history_list.count() == 1
 
 
+def test_floating_history_can_undo_and_dock_again(window, app):
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    window.engine.transfer([source], right.directory)
+    window.reload_history()
+    dock = window.history_dock
+    dock.show()
+    dock.setFloating(True)
+    wait(app, lambda: window.history_reattach_button.isVisible() and bool(window.history_cards))
+    assert dock.isFloating()
+    dock.activateWindow()
+    window.history_list.setFocus()
+    wait(app, lambda: dock.isActiveWindow())
+    QTest.keyClick(window.history_list, Qt.Key_Z, Qt.ControlModifier)
+    wait(app, lambda: not (right.directory / source.name).exists() and not window.busy)
+    assert source.exists()
+    QTest.mouseClick(window.history_reattach_button, Qt.LeftButton)
+    assert not dock.isFloating() and dock.isVisible()
+    assert not window.history_reattach_button.isVisible()
+
+
 def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, monkeypatch):
     from PySide6.QtWidgets import QMenu
     from opencommander import properties_ui
@@ -735,7 +1075,7 @@ def test_toolbar_extract_only_for_archive_and_no_folder_button(window, app):
 
 
 def test_open_with_selected_application_and_cancel(window, app, monkeypatch):
-    from opencommander import integrations
+    from opencommander import integrations, ui
     pane = window.panes[0]
     window.activate(pane)
     pane.table.selectRow(0)
@@ -743,13 +1083,89 @@ def test_open_with_selected_application_and_cancel(window, app, monkeypatch):
     def invoke(action, identifier):
         calls.append((action, identifier))
         return {'launched': False}
-    monkeypatch.setattr(integrations, 'invoke', invoke)
+    if os.name == 'nt':
+        monkeypatch.setattr(ui.QFileDialog, 'getOpenFileName', lambda *_: ('', ''))
+        monkeypatch.setattr(ui.QProcess, 'startDetached', lambda *_: pytest.fail('Picker was cancelled'))
+    else:
+        monkeypatch.setattr(integrations, 'invoke', invoke)
     window.actions['open_with'].trigger()
     wait(app, lambda: window.status.text() in ('Abgebrochen', 'Cancelled'))
-    assert calls == [('open-with', str(pane.directory / 'Grüße.txt'))]
+    assert calls == ([] if os.name == 'nt' else [('open-with', str(pane.directory / 'Grüße.txt'))])
     assert not window.engine.history
     assert window.status.text() in ('Abgebrochen', 'Cancelled')
     assert (pane.directory / 'Grüße.txt').exists()
+
+
+def test_text_preview_retains_prefix_at_utf8_boundary_and_explains_binary(window):
+    root = window.panes[0].directory
+    path = root / 'limit.txt'
+    prefix = b'a' * (2 * 1024**2 - 1)
+    path.write_bytes(prefix + 'ä'.encode() + b'text beyond the limit')
+    preview = window.read_text_preview(path)
+    assert preview == prefix.decode() + '\n\n' + window.tr_key('preview_large')
+    for payload in (b'a\0z', b'a\xffz', b'a\xc3'):
+        path.write_bytes(payload)
+        assert window.read_text_preview(path) == window.tr_key('preview_binary')
+
+
+def test_closing_online_playback_waits_for_worker_to_release_download(window, app, monkeypatch):
+    from pathlib import Path
+    from threading import Event
+    from opencommander import filesystem, media
+    from opencommander.filesystem import Entry
+
+    path = window.panes[0].directory / 'video.mp4'
+    opened, release = Event(), Event()
+    targets = []
+
+    def downloading(entry, target, cancel, report):
+        targets.append(target)
+        with target.open('xb') as stream:
+            stream.write(b'partial')
+            opened.set()
+            assert release.wait(5)
+        assert cancel.is_set()
+        # Also exercise a successful result already queued as the viewer closes.
+        return target
+
+    monkeypatch.setattr(filesystem, 'remote_location', lambda value: value == path)
+    monkeypatch.setattr(media, 'download_online', downloading)
+    window.open_media(Entry(path.name, path, False, 1024))
+    viewer = window.preview_dialog
+    try:
+        wait(app, opened.is_set)
+        viewer.close()
+        assert viewer.closed and viewer.load_cancel.is_set()
+        assert targets[0].exists()
+    finally:
+        release.set()
+    wait(app, lambda: not window.tasks)
+    assert not Path(targets[0]).parent.exists()
+
+
+def test_archive_image_preview_removes_temporary_copy_on_close(window, app):
+    from pathlib import Path
+    from zipfile import ZipFile
+    from PySide6.QtGui import QImage
+    from opencommander.filesystem import Entry
+
+    directory = window.panes[0].directory
+    image = QImage(16, 16, QImage.Format_RGB32)
+    image.fill(0xffa00000)
+    file = directory / 'fixture.png'
+    assert image.save(str(file))
+    archive_path = directory / 'fixture.zip'
+    with ZipFile(archive_path, 'w') as archive:
+        archive.write(file, file.name)
+    contents = archive_path.read_bytes()
+    window.open_media(Entry(file.name, archive_path, False, member=file.name))
+    viewer = window.preview_dialog
+    wait(app, lambda: not viewer.current_image.isNull())
+    cache = Path(viewer.media_cache.name)
+    assert (cache / file.name).is_file()
+    assert not viewer.delete_button.isEnabled()
+    viewer.close()
+    assert not cache.exists() and archive_path.read_bytes() == contents
 
 
 def test_preview_delete_moves_to_recoverable_trash_and_advances(window, app, monkeypatch):
@@ -817,6 +1233,26 @@ def test_search_dialog_and_settings_language(window, app):
     settings.language_combo.setCurrentIndex(0)
     assert window.language == 'de'
     settings.close()
+
+
+def test_search_result_opens_parent_and_selects_matched_entry(window, app):
+    folder = window.panes[1].directory / 'nested'
+    folder.mkdir()
+    (folder / 'match.txt').write_text('fixture')
+    (folder / 'unrelated.txt').write_text('another fixture')
+    pane = window.panes[0]
+    window.activate(pane)
+    window.show_tools('search')
+    dialog = window.tools_dialog
+    dialog.path.setText(str(folder.parent))
+    dialog.query.setText('MATCH')
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert dialog.items.topLevelItemCount() == 1
+    dialog.items.itemDoubleClicked.emit(dialog.items.topLevelItem(0), 0)
+    wait(app, lambda: pane.directory == folder and bool(pane.selected()))
+    assert [entry.name for entry in pane.selected()] == ['match.txt']
+    dialog.close()
 
 
 def test_cancelled_folder_load_ignores_stale_result(window, app, monkeypatch):
@@ -1091,6 +1527,9 @@ def test_saved_connection_survives_restart_and_opens_from_sidebar(window, app, m
     before_config=config.read_bytes()
     window.online_profiles = [profile]
     window.save_online_profiles()
+    # This fixture exercises a saved profile and a controlled mount. Avoid
+    # enumerating unrelated host drives or providers in the restored window.
+    monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
     restarted = MainWindow(window.state_dir, window.panes[0].directory, window.panes[1].directory)
     restarted.show()
     try:
@@ -1104,13 +1543,17 @@ def test_saved_connection_survives_restart_and_opens_from_sidebar(window, app, m
         monkeypatch.setattr(online_ui, 'mount_profile', lambda main, selected, cancel: calls.append(selected) or target)
         monkeypatch.setattr(online_ui,'command_json',lambda *a,**kw:pytest.fail('Opening a saved connection must not start a new login'))
         button.click()
-        wait(app, lambda: not restarted.tasks)
-        wait(app, lambda: restarted.active.directory == target)
+        # Await the saved place's actual listing in the active pane.
+        wait(app, lambda: calls and restarted.active.directory == target
+             and getattr(restarted.active, 'listed_location', None) == (target, None, ''))
         assert calls == [profile]
         assert config.read_bytes()==before_config
     finally:
         restarted.close()
         wait(app, lambda: not restarted.isVisible(), timeout=20)
+        restarted.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
+        app.processEvents()
 
 
 @pytest.mark.parametrize('kind',['drive','onedrive','dropbox','iclouddrive'])
@@ -1322,7 +1765,7 @@ def test_server_form_has_password_key_agent_and_saved_values(window, app):
     dialog.provider.setCurrentIndex(dialog.provider.findData('sftp'))
     dialog.show()
     assert dialog.server_form.isVisible()
-    assert dialog.server_form.port.value() == 22
+    assert dialog.server_form.port.text() == '22'
     from PySide6.QtWidgets import QLineEdit
     assert dialog.server_form.secret.echoMode() == QLineEdit.Password
     assert not dialog.server_form.remember.isChecked()
@@ -1339,7 +1782,7 @@ def test_server_form_has_password_key_agent_and_saved_values(window, app):
     dialog.reload()
     dialog.edit_saved()
     assert dialog.server_form.host.text() == 'nas.example.org'
-    assert dialog.server_form.port.value() == 2222
+    assert dialog.server_form.port.text() == '2222'
     assert dialog.server_form.directory.text() == '/data'
     assert not dialog.pending
     dialog.close()
@@ -1481,9 +1924,12 @@ def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window
     assert card.progress.value()==50 and '50%' in card.title.text()
     assert '99%' not in card.title.text() and 'Prüfen' in card.title.text()
     card.metrics=dict(card.metrics,verify_bytes_checked=1024);card.render()
-    assert card.progress.value()==100
+    assert card.progress.value()==99
     card.metrics=dict(card.metrics,phase='publishing');card.render()
     assert card.progress.maximum()==0 and 'übernehmen' in card.title.text()
+    card.state = 'complete'
+    card.render()
+    assert card.progress.value() == 100
     window.engine.transfers.delete(job['id']);card.state='cancelled'
     window.transfers.clear_completed()
 
@@ -1520,7 +1966,9 @@ def test_online_video_loading_progress_local_playback_and_cleanup(window, app, m
     monkeypatch.setattr(filesystem, 'remote_location', lambda path: True)
     release = threading.Event()
     original = media.download_online
+    downloads = []
     def delayed(entry, target, cancel, report):
+        downloads.append(target)
         report(entry.size // 2, entry.size)
         while not release.wait(.01):
             if cancel.is_set():
@@ -1535,7 +1983,8 @@ def test_online_video_loading_progress_local_playback_and_cleanup(window, app, m
         assert not viewer.cancel_download.isHidden()
         assert 'MiB' in viewer.message.text()
         assert viewer.player.source().isEmpty()
-        cache = Path(viewer.media_cache.name)
+        cache = downloads[0].parent
+        assert cache.is_dir()
         release.set()
         wait(app, lambda: viewer.video.videoSink().videoFrame().isValid(), timeout=10)
         local = Path(viewer.player.source().toLocalFile())
@@ -1551,13 +2000,17 @@ def test_online_video_loading_progress_local_playback_and_cleanup(window, app, m
 def test_online_video_cancel_keeps_player_empty(window, app, monkeypatch, tmp_path):
     from opencommander import media, filesystem
     monkeypatch.setattr(filesystem, 'remote_location', lambda path: True)
+    downloads = []
     def blocked(entry, target, cancel, report):
+        downloads.append(target)
         cancel.wait(3)
         raise RuntimeError('Cancelled')
     monkeypatch.setattr(media, 'download_online', blocked)
     viewer = media.MediaViewer(window, [filesystem.Entry('blocked.mp4', tmp_path / 'blocked.mp4', False)], 0)
     viewer.show()
-    cache = Path(viewer.media_cache.name)
+    wait(app, lambda: downloads)
+    cache = downloads[0].parent
+    assert cache.is_dir()
     viewer.cancel_download.click()
     wait(app, lambda: viewer.download_progress.isHidden())
     assert viewer.player.source().isEmpty()
@@ -1596,9 +2049,11 @@ def test_cloud_share_dialog_async_progress_result_and_cancel(window, app, monkey
     cancelled = cloud.ShareDialog(window, profile, 'folder', entry)
     cancelled.show()
     cancelled.create.click()
+    assert 'bestehen bleiben' in cancelled.message.text() or 'leave a share' in cancelled.message.text()
     cancelled.close()
     wait(app, lambda: cancelled.cancel.is_set() and not window.tasks)
     assert cancelled.url.text() == ''
+    assert 'widerrufen' in window.status.text() or 'revoke' in window.status.text()
 
 
 @pytest.mark.parametrize('succeeds', [True, False])
@@ -1763,7 +2218,7 @@ def test_sidebar_mount_failure_keeps_device_and_does_not_navigate(window, app, m
 def test_external_google_drive_context_and_direct_listing(window, app, monkeypatch):
     from opencommander import online_ui
     from opencommander.filesystem import Entry
-    from opencommander.cloud_actions import add_cloud_actions
+    from opencommander.cloud_actions import add_cloud_actions, cloud_target
     from PySide6.QtWidgets import QMenu
     import opencommander.ui as ui
     wait(app, lambda: not window.integration_scanning)
@@ -1789,6 +2244,21 @@ def test_external_google_drive_context_and_direct_listing(window, app, monkeypat
     submenu = menu.actions()[-1].menu()
     assert submenu.title() == 'Online · Google Drive Nikki'
     assert submenu.actions()[0].isEnabled()
+    if os.name == 'nt':
+        from opencommander import provider_mounts
+
+        nested_root = root / 'inner'
+        nested = dict(profile, id='external_nested', kind='dropbox', name='Inner Dropbox',
+                      mount_root=str(nested_root), remote_base='dropbox:fixture')
+        entry = Entry('photo.jpg', nested_root / 'photo.jpg', False)
+        monkeypatch.setattr(provider_mounts, '_roots', {root, nested_root})
+        assert cloud_target(window, entry) is None
+        window.external_cloud_profiles.append(nested)
+        assert cloud_target(window, entry) == (nested, 'photo.jpg')
+        pane.navigate(nested_root)
+        wait(app, lambda: pane.listed_location == pane.location())
+        assert calls[-1] == nested
+        assert 'Inner Dropbox' in pane.title.text()
 
 
 def test_folder_tree_wider_unelided_and_width_persisted(window, app):
@@ -1832,7 +2302,7 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
     window.external_cloud_profiles = [profile]
     monkeypatch.setattr(ui, 'remote_location', lambda path: root == path or root in path.parents)
     rows = CloudRows([Entry('photo.jpg', root / 'photo.jpg', False)])
-    replies = [rows, CloudError('Provider rate limit', True), CloudRows(rows, 'Gespeicherte Dateiliste')]
+    replies = [rows, CloudRows(rows, 'Gespeicherte Dateiliste · 5 s alt'), CloudError('Provider rate limit', True)]
     def cloud_list(*args):
         reply = replies.pop(0)
         if isinstance(reply, Exception):
@@ -1851,11 +2321,11 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
     wait(app, lambda: pane.proxy.rowCount() == 1 and not pane.loading_bar.isVisible())
     pane.refresh()
     wait(app, lambda: not pane.loading_bar.isVisible())
-    assert pane.proxy.rowCount() == 1 and 'Last loaded listing' in pane.message.text()
+    assert pane.proxy.rowCount() == 1 and 'Gespeicherte Dateiliste · 5 s alt' in pane.message.text()
     assert pane.retry_loading.isVisible() and scheduled[-1][0] == 10000
     scheduled[-1][1]()
     wait(app, lambda: not pane.loading_bar.isVisible())
-    assert pane.proxy.rowCount() == 1 and 'Gespeicherte Dateiliste' in pane.message.text()
+    assert pane.proxy.rowCount() == 0 and 'Provider rate limit' in pane.message.text()
     assert scheduled[-1][0] == 20000
     pane.navigate(local)
     wait(app, lambda: getattr(pane, 'listed_location', None) == pane.location())
@@ -1864,8 +2334,10 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
 
 
 def test_google_oauth_fields_are_provider_specific_and_stay_out_of_profile_settings(window, app, monkeypatch):
-    from opencommander import online_ui
+    from opencommander import online_ui, public_oauth
     from PySide6.QtWidgets import QLineEdit
+    # Exercise the unbundled-client flow independently of publisher build assets.
+    monkeypatch.setattr(public_oauth, 'bundled_client', lambda: None)
     window.online_locations()
     dialog = window.online_dialog
     assert dialog.google_client_id.isHidden()
@@ -2053,6 +2525,53 @@ def test_close_saves_current_and_queued_copies_then_restart_resumes(window, app)
     finally:
         restarted.close()
         wait(app, lambda: not restarted.isVisible(), timeout=10)
+        restarted.deleteLater()
+
+
+def test_explicit_pause_remains_paused_across_restart(window, app, monkeypatch):
+    import threading
+    source, target = window.panes
+    file = source.directory / 'paused.bin'
+    content = b'x' * (3 * 1024**2)
+    file.write_bytes(content)
+    entered = threading.Event()
+    engine = window.engine
+    copy_file = engine.copy_file
+    def wait_for_pause(src, dst):
+        def notify(count, name):
+            entered.set()
+            assert engine.cancel.wait(8)
+        engine.progress = notify
+        return copy_file(src, dst)
+    monkeypatch.setattr(engine, 'copy_file', wait_for_pause)
+    window.transfer(paths=[file], directory=target.directory)
+    wait(app, entered.is_set)
+    window.pause_button.click()
+    wait(app, lambda: not window.busy)
+    saved, = engine.transfers.jobs()
+    assert saved['status'] == 'paused' and saved['manual_pause']
+    payload = Path(saved['roots'][0]['staging']) / 'payload'
+    partial_size = payload.stat().st_size
+    assert partial_size == 1024**2
+
+    window.close()
+    wait(app, lambda: not window.isVisible())
+    restarted = MainWindow(window.state_dir, source.directory, target.directory)
+    restarted.show()
+    try:
+        wait(app, lambda: saved['id'] in restarted.transfers.cards)
+        card = restarted.transfers.cards[saved['id']]
+        assert card.state == 'paused' and card.resume.isEnabled()
+        assert restarted.engine.transfers.get(saved['id'])['status'] == 'paused'
+        assert not restarted.busy and payload.stat().st_size == partial_size
+        assert not (target.directory / file.name).exists()
+        card.resume.click()
+        wait(app, lambda: not restarted.busy and not restarted.engine.transfers.jobs())
+        assert (target.directory / file.name).read_bytes() == content
+        assert len(restarted.engine.history) == 1
+    finally:
+        restarted.close()
+        wait(app, lambda: not restarted.isVisible())
         restarted.deleteLater()
 
 
@@ -2277,10 +2796,12 @@ def test_parallel_close_saves_all_active_transfers(window, app, monkeypatch):
 
 def test_transfer_resource_checks_never_probe_provider_paths(tmp_path, monkeypatch):
     import opencommander.filesystem as fs
+    from opencommander.provider_mounts import mount_namespace_path
     from opencommander.transfers_ui import resources, conflicts
+    from desktop_test_support import directory_alias
     remote = tmp_path / 'provider'
     remote.mkdir()
-    monkeypatch.setattr(fs, 'remote_location', lambda path: remote == Path(path) or remote in Path(path).parents)
+    monkeypatch.setattr(fs, 'remote_location', lambda path: mount_namespace_path(path).is_relative_to(remote))
     if os.name == 'nt':
         from opencommander import provider_mounts
         monkeypatch.setattr(provider_mounts, '_roots', {remote})
@@ -2290,10 +2811,10 @@ def test_transfer_resource_checks_never_probe_provider_paths(tmp_path, monkeypat
         return probe(path)
     monkeypatch.setattr(Path, 'is_symlink', local_only)
     alias = tmp_path / 'alias'
-    alias.symlink_to(remote, target_is_directory=True)
     copy = dict(sources=[str(remote / 'source')], directory=str(tmp_path / 'destination'))
     move = dict(sources=[str(alias / 'source')], directory=str(tmp_path / 'other'), move=True)
-    assert conflicts(resources(copy), resources(move))
+    with directory_alias(alias, remote):
+        assert conflicts(resources(copy), resources(move))
 
 
 def test_parallel_paused_job_reserves_source_against_later_move(window, app, monkeypatch):
@@ -2529,17 +3050,28 @@ def test_failed_online_disconnect_releases_scheduler_in_gui_thread(window, app, 
     window.online_profiles = [profile]
     dialog = online_ui.OnlineDialog(window)
     monkeypatch.setattr(online_ui, 'remote_location', lambda _: True)
-    monkeypatch.setattr(online_ui.shutil, 'which', lambda _: '/fixture/fusermount3')
     observed = []
-    def unmount(*args, **kwargs):
-        observed.append((QThread.currentThread(), window.busy))
-        return SimpleNamespace(returncode=1)
-    monkeypatch.setattr(online_ui.subprocess, 'run', unmount)
+    if os.name == 'nt':
+        from opencommander import windows_mounts
+
+        native_unmount = windows_mounts.unmount
+        def unmount(root):
+            observed.append((QThread.currentThread(), window.busy))
+            return native_unmount(root)
+        monkeypatch.setattr(windows_mounts, 'unmount', unmount)
+        expected = 'Disconnect external mounts'
+    else:
+        def unmount(*args, **kwargs):
+            observed.append((QThread.currentThread(), window.busy))
+            return SimpleNamespace(returncode=1)
+        monkeypatch.setattr(online_ui.shutil, 'which', lambda _: '/fixture/fusermount3')
+        monkeypatch.setattr(online_ui.subprocess, 'run', unmount)
+        expected = 'nicht getrennt'
     dialog.disconnect_saved()
     wait(app, lambda: not dialog.pending)
     assert observed[0][0] != app.thread() and observed[0][1]
     assert not window.busy
-    assert 'nicht getrennt' in dialog.status.text()
+    assert expected in dialog.status.text()
     dialog.close()
 
 
@@ -2707,7 +3239,9 @@ def test_place_drag_release_never_activates_shortcut(window, app, monkeypatch):
         def setPixmap(self, pixmap):
             assert not pixmap.isNull()
         def setHotSpot(self, point):
-            pass
+            assert point == QPoint(2, 2)
+        def deleteLater(self):
+            captured['released'] = True
         def exec(self, action):
             assert action == Qt.MoveAction
             window.update_places()
@@ -2722,6 +3256,7 @@ def test_place_drag_release_never_activates_shortcut(window, app, monkeypatch):
     assert clicked.count() == 0
     assert captured['mime'].hasFormat(places_ui.PLACE_MIME)
     assert not captured['mime'].hasUrls()
+    assert captured['released']
     assert not window.place_drag_active
     app.processEvents()
 
@@ -2785,6 +3320,8 @@ def test_help_is_nonmodal_reused_and_links_to_offline_chapter(window, app, monke
     assert not dialog.buttons['anfang'].isEnabled()
     assert 'fehlt' in dialog.notice.text() if window.language == 'de' else 'missing' in dialog.notice.text()
     assert 'F5 / F6' in dialog.shortcuts.toPlainText()
+    dialog.more_apps_button.click()
+    assert opened[-1].toString() == 'https://haenggi.vip/'
     dialog.close()
 
 

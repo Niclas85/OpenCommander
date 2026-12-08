@@ -72,6 +72,7 @@ class TransferCard(QFrame):
         self.pause_requested_at = None
         self.previous_elapsed = job.get('elapsed', 0)
         self.error = job.get('error') or ''
+        self.provider_sync_unverified = False
         self.blocked_by = ()
         self.reserved = resources(job)
         self.task = self.engine = None
@@ -146,7 +147,7 @@ class TransferCard(QFrame):
         language = self.manager.window.language
         # Settled cards need no repeated text/layout work. Active elapsed time
         # only changes once per second; fresh metrics still render at 250 ms.
-        render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by,
+        render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by, self.provider_sync_unverified,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
                       int(time.monotonic() - self.started) if self.started else None)
         if getattr(self, '_render_key', None) == render_key:
@@ -211,15 +212,25 @@ class TransferCard(QFrame):
             if minimized:
                 self.title.setText(f'{kind} · {name} · {state} · {percent}% · {human_size(count)} / {human_size(total)}')
             rate = max(0, count - value.get('bytes_resumed', 0)) / max(time.monotonic() - self.started, .001) if self.started else getattr(self, 'last_rate', 0) if self.state == 'complete' else 0
-            remaining = max(0, total-count) / rate if rate and total > count and self.state == 'running' and phase == 'copying' else None
+            measuring_rate = self.state == 'running' and phase == 'copying'
+            remaining = (total-count) / rate if measuring_rate and rate and total > count else None
             clock = lambda seconds: human_duration(seconds, language)
-            eta = f' · {"Rest ca." if de else "Remaining ~"} {clock(remaining)}' if remaining is not None else ''
+            eta = ''
+            if measuring_rate:
+                eta = (f' · {"Rest ca." if de else "Remaining ~"} {clock(remaining)}' if remaining is not None else
+                       ' · Restzeit unbekannt' if de else ' · Remaining time unknown')
+            speed = f'{human_size(rate)}/s' if rate or not measuring_rate else '—'
             details = (f'{label} · {percent}% · {human_size(count)} / {human_size(total)} · '
                            f'{value["files_done"]} / {value["files_total"]} {"Dateien" if de else "files"}\n'
-                           f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {clock(elapsed)} · {human_size(rate)}/s{eta}\n{value["name"]}')
-            if phase == 'verifying':
+                           f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {clock(elapsed)} · {speed}{eta}\n{value["name"]}')
+            if phase == 'planning':
+                if minimized:
+                    self.title.setText(f'{kind} · {name} · {state} · {label}')
+                unknown = 'Gesamtgröße und Dateianzahl noch unbekannt' if de else 'Total size and file count still unknown'
+                details = f'{label} · {clock(elapsed)}\n{unknown}\n{value["name"]}'
+            elif phase == 'verifying':
                 checked = min(total, value.get('verify_bytes_checked', 0))
-                check_percent = int(checked * 100 / total) if total else 0
+                check_percent = min(100 if self.state == 'complete' else 99, int(checked * 100 / total)) if total else 0
                 self.progress.setValue(check_percent)
                 details = f'{label} · {check_percent}% · {human_size(checked)} / {human_size(total)}\n{value["name"]}'
                 if minimized:
@@ -272,6 +283,11 @@ class TransferCard(QFrame):
                         '\nResume the earlier job or cancel it to discard its partial staging.')
             if minimized:
                 self.title.setText(f'{kind} · {name} · {state} · {blockers}')
+        if self.state == 'complete' and self.provider_sync_unverified:
+            state = 'Cloud-Sync unbestätigt' if de else 'Cloud sync unverified'
+            self.title.setText(f'{state} · {name}')
+            details = (('Am eingebundenen Laufwerk abgeschlossen. Prüfe die Datei beim Cloud-Anbieter.' if de else
+                        'Completed on the mounted drive. Check the file with the cloud provider.') + '\n' + details)
         self.details.setText(details)
         self.title.setToolTip(self.route.text() + '\n' + details)
         self.progress.setToolTip(details)
@@ -447,6 +463,7 @@ class TransferOverview(QWidget):
         engine = w.engine if not any(c.engine is w.engine for c in self.active.values()) and not self.generic_running else w.engine.fork()
         engine.cancel.clear()
         engine.pause.clear()
+        engine.manual_pause = False
         engine.progress = lambda *_: None
         card.engine = engine
         card.state = 'cancelling' if discard else 'running'
@@ -490,6 +507,7 @@ class TransferOverview(QWidget):
         card.previous_elapsed += duration
         card.started = None
         card.state = saved['status'] if saved else 'cancelled' if isinstance(error, Cancelled) or card.state == 'cancelling' else 'complete'
+        card.provider_sync_unverified = bool(isinstance(value, dict) and value.get('provider_sync_unverified'))
         if saved:
             card.job = saved
             card.reserved = resources(saved)
@@ -521,24 +539,25 @@ class TransferOverview(QWidget):
         if not w.busy and not w.operation_queue:
             w.cancel_requested = False
 
-    def pause_one(self, identifier):
+    def pause_one(self, identifier, *, manual=True):
         card = self.cards[identifier]
         if identifier in self.active and card.state == 'running':
             card.state = 'pausing'
             card.pause_requested_at = time.monotonic()
+            card.engine.manual_pause = manual
             card.engine.pause.set()
             card.engine.cancel.set()
         elif identifier not in self.active and card.state in ('queued', 'waiting'):
             self.window.operation_queue[:] = [row for row in self.window.operation_queue if row[2] != identifier]
             card.state = 'paused'
-            card.job['status'] = 'paused'
+            card.job.update(status='paused', manual_pause=manual)
             self.window.engine.transfers.save(card.job)
         self.render()
 
-    def pause_all(self):
+    def pause_all(self, *, manual=True):
         self.window.transfers_paused = True
         for identifier in self.cards:
-            self.pause_one(identifier)
+            self.pause_one(identifier, manual=manual)
         self.render()
 
     def resume_one(self, identifier):
@@ -554,7 +573,8 @@ class TransferOverview(QWidget):
         w.transfers_paused = False
         for job in w.engine.transfers.jobs():
             self.add(job)
-            if job['id'] not in self.active and (not automatic or job['status'] != 'blocked'):
+            wait_for_resume = job['status'] == 'blocked' or job.get('manual_pause', False)
+            if job['id'] not in self.active and (not automatic or not wait_for_resume):
                 self.submit(job['id'])
         self.pump()
 

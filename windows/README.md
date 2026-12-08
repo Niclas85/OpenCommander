@@ -1,7 +1,7 @@
 # OpenCommander für Windows
 
 Native Windows-App mit derselben Qt-Oberfläche und demselben Funktionskern wie
-Linux **0.3.25rc10**. Kein WSL und keine separate Python-Installation für das
+die Linux-Ausgabe. Die Paketversion steht im Programmfenster. Kein WSL und keine separate Python-Installation für das
 fertige Paket nötig. Zielplattform: **Windows 11, x64**. Windows 10 und ARM64
 sind mit diesem Paket nicht geprüft.
 
@@ -108,6 +108,9 @@ Fehlende Fähigkeiten, Sperren und Verbindungsfehler werden nicht als erfolgreic
 Vorgang ausgegeben. Die Inhalte werden für Rückgängig weiterhin vollständig geprüft.
 Die native COM-API und die Dateibrücke sind automatisiert geprüft; die Abnahme
 an einem echten Handy oder einer Kamera steht mangels angeschlossenem Gerät aus.
+
+Das Windows-Anwenderhandbuch lässt sich mit **F1** oder über
+`docs/handbuch/index.html` im Paket offline öffnen.
 
 ## Daten und Wiederherstellung
 

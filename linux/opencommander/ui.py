@@ -12,22 +12,22 @@ import zipfile
 
 from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstractTableModel,
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
-    QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent)
+    QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent, QProcess)
 from PySide6.QtGui import (QAction, QKeySequence, QDrag, QDesktopServices, QImageReader,
     QPixmap, QIcon, QColor, QPainter, QPen)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
     QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolBar, QMenu, QFileDialog,
     QInputDialog, QMessageBox, QDialog, QTextEdit, QScrollArea, QDockWidget, QListWidget,
-    QListWidgetItem, QStyle, QFrame, QCheckBox)
+    QListWidgetItem, QStyle, QFrame, QCheckBox, QSizePolicy)
 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
 from .archives import is_archive, open_archive
-from .operations import FileEngine, SafetyError, Cancelled, exists, unique_path, checked_members
+from .operations import FileEngine, SafetyError, Cancelled, exists, unique_path, checked_members, unpack_archive
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
-from .controls import ModeToggle
+from .controls import ModeToggle, fit_to_work_area
 from .formatting import human_duration
 from .location_preferences import load_preferences, configured_locations
 from .places_ui import PlaceButton, load_order, ordered_places, provider_icon
@@ -67,6 +67,7 @@ class EntryModel(QAbstractTableModel):
         super().__init__(pane)
         self.pane = pane
         self.entries = []
+        self.order = (0, Qt.AscendingOrder)
         self.formatted = {}
         style = QApplication.style()
         self.folder_icon = QIcon(style.standardIcon(QStyle.SP_DirIcon).pixmap(24, 24))
@@ -88,14 +89,12 @@ class EntryModel(QAbstractTableModel):
 
     def flags(self, index):
         flags = super().flags(index)
-        if self.pane.archive:
-            return flags
         if not index.isValid():
-            return flags | Qt.ItemIsDropEnabled
+            return flags if self.pane.archive else flags | Qt.ItemIsDropEnabled
         entry = self.entries[index.row()]
         if not entry.error:
             flags |= Qt.ItemIsDragEnabled
-        if entry.directory:
+        if entry.directory and not self.pane.archive:
             flags |= Qt.ItemIsDropEnabled
         return flags
 
@@ -109,6 +108,10 @@ class EntryModel(QAbstractTableModel):
         if orientation == Qt.Horizontal and role == Qt.DisplayRole:
             return self.pane.main.tr_key(('name', 'size', 'type', 'modified')[section])
 
+    @staticmethod
+    def type_sort_value(entry):
+        return '0' if entry.directory else Path(entry.name).suffix
+
     def data(self, index, role=Qt.DisplayRole):
         if not index.isValid():
             return None
@@ -120,7 +123,7 @@ class EntryModel(QAbstractTableModel):
             if column == 1:
                 return item.size
             if column == 2:
-                return '0' if item.directory else Path(item.name).suffix
+                return self.type_sort_value(item)
             return item.modified
         if role == Qt.ForegroundRole and column == 0:
             dark = self.pane.main.dark
@@ -141,7 +144,13 @@ class EntryModel(QAbstractTableModel):
         if role == Qt.TextAlignmentRole and column == 1:
             return int(Qt.AlignRight | Qt.AlignVCenter)
         if role == Qt.ToolTipRole:
-            return str(item.path) + (f'!/{item.member}' if item.member else '') + ('\n' + item.error if item.error else '')
+            tooltip = str(item.path) + (f'!/{item.member}' if item.member else '')
+            if item.error:
+                return tooltip + '\n' + item.error
+            if (os.name == 'nt' and column == 0 and not (item.directory or item.member or self.pane.remote)
+                    and media_kind(item.name) == 'video' and not shutil.which('ffmpeg')):
+                return tooltip + '\n' + self.pane.main.tr_key('video_thumbnail_requires_ffmpeg')
+            return tooltip
         if role != Qt.DisplayRole:
             return None
         if item.error:
@@ -165,17 +174,44 @@ class EntryModel(QAbstractTableModel):
 
     def replace(self, entries):
         self.beginResetModel()
-        self.entries = entries
+        self.entries = [entries[row] for row in self.sorted_rows(entries)]
         self.formatted.clear()
         self.endResetModel()
 
+    def sorted_rows(self, entries):
+        column, order = self.order
+        descending = order == Qt.DescendingOrder
+        # Calculate each key once. Encoding strings preserves QString's
+        # UTF-16 ordering, including supplementary Unicode characters.
+        keys = (lambda entry: entry.name.casefold().encode('utf-16-be', 'surrogatepass'),
+                lambda entry: entry.size,
+                lambda entry: self.type_sort_value(entry).encode('utf-16-be', 'surrogatepass'),
+                lambda entry: entry.modified)
+        key = keys[column]
+        return sorted(range(len(entries)), key=lambda row: (entries[row].directory == descending, key(entries[row])),
+                      reverse=descending)
+
+    def sort(self, column, order=Qt.AscendingOrder):
+        if column not in range(4) or self.order == (column, order):
+            return
+        self.order = (column, order)
+        rows = self.sorted_rows(self.entries)
+        self.layoutAboutToBeChanged.emit()
+        old = self.persistentIndexList()
+        positions = {old_row: new_row for new_row, old_row in enumerate(rows)} if old else {}
+        self.entries = [self.entries[row] for row in rows]
+        self.formatted.clear()
+        self.changePersistentIndexList(old, [self.index(positions[index.row()], index.column()) for index in old])
+        self.layoutChanged.emit()
+
 
 class EntryProxy(QSortFilterProxyModel):
-    def lessThan(self, left, right):
-        a, b = self.sourceModel().entries[left.row()], self.sourceModel().entries[right.row()]
-        if a.directory != b.directory:
-            return a.directory if self.sortOrder() == Qt.AscendingOrder else b.directory
-        return super().lessThan(left, right)
+    def sort(self, column, order=Qt.AscendingOrder):
+        # Keep filtering in Qt. Sort the full source list once in Python to
+        # avoid a Python/Qt callback on every comparison or filter reset.
+        model = self.sourceModel()
+        if model is not None:
+            model.sort(column, order)
 
 
 class FileTable(QTableView):
@@ -185,6 +221,7 @@ class FileTable(QTableView):
         self.file_drag = None
         self.drag_position = QPoint()
         self.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.setTabKeyNavigation(False)
         self.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.setDragEnabled(True)
         self.setAcceptDrops(True)
@@ -206,7 +243,7 @@ class FileTable(QTableView):
 
     def startDrag(self, supported):
         entries = self.pane.selected()
-        if self.file_drag or self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running) or not entries:
+        if self.file_drag or (self.pane.main.busy and not self.pane.main.operation_running) or not entries:
             return
         ratio = max(1.0, self.devicePixelRatioF())
         preview = QPixmap(round(300 * ratio), round(64 * ratio))
@@ -228,7 +265,7 @@ class FileTable(QTableView):
         painter.drawText(62, 25, painter.fontMetrics().elidedText(entries[0].name, Qt.ElideMiddle, 225))
         font.setBold(False)
         painter.setFont(font)
-        mode = self.pane.main.mode.currentData() == 'move'
+        mode = not self.pane.archive and self.pane.main.mode.currentData() == 'move'
         label = ('Verschieben' if mode else 'Kopieren') if self.pane.main.language == 'de' else ('Move' if mode else 'Copy')
         painter.drawText(62, 47, f'{label} · {len(entries)}')
         painter.end()
@@ -239,7 +276,7 @@ class FileTable(QTableView):
         self.drag_position = event.globalPosition().toPoint()
         super().mouseMoveEvent(event)
 
-    def export_drag(self, paths, preview, cursor, blocked_cursor, move):
+    def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, reenter=None):
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
         drag = QDrag(self)
@@ -257,7 +294,10 @@ class FileTable(QTableView):
             self.pane.main.native_file_drag = None
             drag.deleteLater()
         if result == Qt.CopyAction and state['directory'] is not None:
-            self.pane.main.transfer(move, paths, state['directory'])
+            if reenter:
+                reenter(state['directory'])
+            else:
+                self.pane.main.transfer(move, paths, state['directory'])
 
     def dragEnterEvent(self, event):
         if event.mimeData().hasUrls() and not self.pane.archive and not (self.pane.main.busy and not self.pane.main.operation_running):
@@ -364,14 +404,14 @@ class Pane(QFrame):
         self.setObjectName('pane')
         self.setProperty('side', str(number))
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(10, 10, 10, 8)
-        layout.setSpacing(8)
+        layout.setContentsMargins(8, 6, 8, 5)
+        layout.setSpacing(4)
         title_row = QHBoxLayout()
         self.title = QLabel()
         self.title.setTextFormat(Qt.PlainText)
         self.title.setObjectName('paneTitle')
-        title_row.addWidget(self.title)
-        title_row.addStretch()
+        self.title.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        title_row.addWidget(self.title, 1)
         self.selected_label = QLabel()
         self.selected_label.setObjectName('muted')
         title_row.addWidget(self.selected_label)
@@ -401,14 +441,16 @@ class Pane(QFrame):
             self.tree.hideColumn(column)
         self.tree.clicked.connect(lambda index: self.navigate(Path(self.tree_model.filePath(index))))
         self.tree_model.directoryLoaded.connect(self.tree_directory_loaded)
-        self.tree.setMinimumWidth(150)
+        self.tree.setMinimumWidth(110)
         self.tree.setTextElideMode(Qt.ElideNone)
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.tree.header().setStretchLastSection(False)
         splitter.addWidget(self.tree)
         right = QWidget()
+        right.setMinimumWidth(170)
         right_layout = QVBoxLayout(right)
         right_layout.setContentsMargins(0, 0, 0, 0)
+        right_layout.setSpacing(3)
         self.filter = QLineEdit()
         self.filter.setClearButtonEnabled(True)
         right_layout.addWidget(self.filter)
@@ -437,6 +479,7 @@ class Pane(QFrame):
         self.filter.textChanged.connect(lambda _: self.selection_changed())
         self.table = FileTable(self)
         self.table.setModel(self.proxy)
+        self.table.horizontalHeader().setMinimumSectionSize(70)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         for column, width in ((1, 90), (2, 70), (3, 125)):
             self.table.setColumnWidth(column, width)
@@ -493,9 +536,9 @@ class Pane(QFrame):
     def eventFilter(self, watched, event):
         # Include labels, empty margins, headers, scrollbars and later-created
         # children; focus in an editor must keep its normal editing behaviour.
-        if (event.type() in (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick, QEvent.FocusIn)
-                and isinstance(watched, QWidget)
+        if (isinstance(watched, QWidget)
                 and (watched is self or self.isAncestorOf(watched))
+                and event.type() in (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick, QEvent.FocusIn)
                 and self in self.main.panes):
             if self.main.active is not self:
                 self.main.activate(self)
@@ -613,11 +656,10 @@ class Pane(QFrame):
         hidden = self.main.hidden
         profile = None
         if self.remote and not archive:
-            from .external_cloud import root_for
-            profile = next((dict(row) for row in self.main.online_profiles + self.main.external_cloud_profiles
-                            if row['kind'] in ('onedrive', 'drive', 'dropbox', 'iclouddrive') and
-                            (directory == root_for(self.main, row) or
-                             root_for(self.main, row) in directory.parents)), None)
+            from .external_cloud import KINDS, profile_at_path
+            location = profile_at_path(self.main, directory, KINDS)
+            if location is not None:
+                profile = dict(location[0])
         started = time.monotonic()
         timer = QTimer(self)
         timer.setInterval(250)
@@ -655,13 +697,11 @@ class Pane(QFrame):
             warning = getattr(entries, 'warning', '')
             retryable = bool(getattr(error, 'retryable', False) or warning)
             self.retry_loading.setVisible(bool(error or warning))
-            preserved = bool(error and retryable and getattr(self, 'listed_location', None) == self.location())
             same_location = getattr(self, 'listed_location', None) == self.location()
             selected = {(str(entry.path), entry.member) for entry in self.selected()} if same_location else set()
             current = self.entry_at(self.table.currentIndex()) if same_location else None
             current_key = (str(current.path), current.member) if current else None
-            if not preserved:
-                self.model.replace(entries or [])
+            self.model.replace(entries or [])
             if not error:
                 self.listed_location = (directory, archive, prefix)
                 for row, entry in enumerate(self.model.entries):
@@ -687,8 +727,6 @@ class Pane(QFrame):
                             break
                     self.return_selection = None
             message = str(error) if error else warning or (self.main.tr_key('empty') if not entries else '')
-            if preserved and self.model.entries:
-                message = 'Zuletzt geladene Dateiliste / Last loaded listing · ' + message
             self.message.setText(message)
             self.selection_changed()
             if profile and retryable and self.cloud_retry_count < 3 and not cancel.is_set():
@@ -794,13 +832,12 @@ class MainWindow(QMainWindow):
         from .platform_support import PLATFORM_NAME
         self.setWindowTitle(f'OpenCommander · {PLATFORM_NAME} {__version__}')
         self.resize(1440, 880)
-        self.setMinimumSize(1000, 580)
         icon = Path(__file__).resolve().parent / 'assets' / 'opencommander.png'
         self.setWindowIcon(QIcon(str(icon)))
         central = QWidget()
         layout = QVBoxLayout(central)
-        layout.setContentsMargins(16, 12, 16, 10)
-        layout.setSpacing(10)
+        layout.setContentsMargins(10, 8, 10, 6)
+        layout.setSpacing(5)
         self.setCentralWidget(central)
         header = QHBoxLayout()
         brand = QLabel('OpenCommander')
@@ -808,9 +845,12 @@ class MainWindow(QMainWindow):
         header.addWidget(brand)
         label = QLabel(PLATFORM_NAME.upper() + ' ' + __version__)
         label.setObjectName('badge')
+        label.setMinimumWidth(1)
+        self.version_badge = label
         header.addWidget(label)
         header.addStretch()
         self.mode_label = QLabel()
+        self.mode_label.setMinimumWidth(1)
         header.addWidget(self.mode_label)
         self.mode = ModeToggle()
         header.addWidget(self.mode)
@@ -854,6 +894,13 @@ class MainWindow(QMainWindow):
             self.addAction(action)
         self.actions['hidden'].setCheckable(True)
         self.actions['hidden'].setChecked(self.hidden)
+        tools_button = QPushButton('Werkzeuge' if self.language == 'de' else 'Tools')
+        tools_menu = QMenu(tools_button)
+        tools_menu.addAction(self.actions['compare'])
+        tools_menu.addAction(self.actions['multi_rename'])
+        tools_button.setMenu(tools_menu)
+        self.toolbar.addWidget(tools_button)
+        self.tools_button = tools_button
         for key in ('search', 'rename', 'new_folder', 'trash', 'zip', 'extract', 'preview', 'undo', 'history', 'help'):
             if key == 'new_folder':
                 button = QPushButton('Neu' if self.language == 'de' else 'New')
@@ -865,18 +912,11 @@ class MainWindow(QMainWindow):
                 self.new_menu_button = button
                 continue
             self.toolbar.addAction(self.actions[key])
-            self.toolbar.widgetForAction(self.actions[key]).setProperty('actionKind', key)
-        tools_button = QPushButton('Werkzeuge' if self.language == 'de' else 'Tools')
-        tools_menu = QMenu(tools_button)
-        tools_menu.addAction(self.actions['compare'])
-        tools_menu.addAction(self.actions['multi_rename'])
-        tools_button.setMenu(tools_menu)
-        self.toolbar.addWidget(tools_button)
-        self.tools_button = tools_button
-        self.hidden_checkbox = QCheckBox()
-        self.hidden_checkbox.setChecked(self.hidden)
-        self.hidden_checkbox.clicked.connect(self.toggle_hidden)
-        self.toolbar.addWidget(self.hidden_checkbox)
+            button = self.toolbar.widgetForAction(self.actions[key])
+            button.setProperty('actionKind', key)
+            button.setFocusPolicy(Qt.StrongFocus)
+        self.toolbar.addAction(self.actions['hidden'])
+        self.toolbar.widgetForAction(self.actions['hidden']).setFocusPolicy(Qt.StrongFocus)
         layout.addWidget(self.toolbar)
         self.places = QHBoxLayout()
         places_widget = QWidget()
@@ -885,7 +925,7 @@ class MainWindow(QMainWindow):
         places_scroll = QScrollArea()
         places_scroll.setWidgetResizable(True)
         places_scroll.setWidget(places_widget)
-        places_scroll.setFixedHeight(68)
+        places_scroll.setFixedHeight(49)
         layout.addWidget(places_scroll)
         self.integration_locations = []
         self.integration_scanning = False
@@ -906,7 +946,10 @@ class MainWindow(QMainWindow):
         self.content_splitter.setObjectName('fileTransferSplitter')
         self.content_splitter.setHandleWidth(8)
         self.content_splitter.setChildrenCollapsible(False)
-        self.content_splitter.addWidget(split)
+        file_scroll = QScrollArea()
+        file_scroll.setWidgetResizable(True)
+        file_scroll.setWidget(split)
+        self.content_splitter.addWidget(file_scroll)
         self.transfer_area = QWidget()
         transfer_layout = QVBoxLayout(self.transfer_area)
         transfer_layout.setContentsMargins(0, 0, 0, 0)
@@ -918,6 +961,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.content_splitter, 1)
         self.status = QLabel()
         self.status.setObjectName('muted')
+        self.status.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         self.status.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.transfer_details = QLabel()
         self.transfer_details.setObjectName('transferDetails')
@@ -962,10 +1006,21 @@ class MainWindow(QMainWindow):
         self.history_list.setWrapping(False)
         self.history_list.horizontalScrollBar().valueChanged.connect(self.load_history_previews)
         self.history_dock.setMinimumWidth(380)
-        self.history_dock.setMinimumHeight(345)
+        self.history_dock.setMinimumHeight(120)
         self.history_list.verticalScrollBar().valueChanged.connect(self.load_history_previews)
         self.history_dock.visibilityChanged.connect(self.history_visibility_changed)
-        self.history_dock.setWidget(self.history_list)
+        history_content = QWidget(self.history_dock)
+        history_layout = QVBoxLayout(history_content)
+        history_layout.setContentsMargins(0, 0, 0, 0)
+        self.history_reattach_button = QPushButton(history_content)
+        self.history_reattach_button.clicked.connect(lambda: self.history_dock.setFloating(False))
+        self.history_reattach_button.hide()
+        self.history_dock.topLevelChanged.connect(self.history_reattach_button.setVisible)
+        history_layout.addWidget(self.history_reattach_button)
+        history_layout.addWidget(self.history_list)
+        # The same window shortcut also applies when the dock is its own window.
+        history_content.addAction(self.actions['undo'])
+        self.history_dock.setWidget(history_content)
         self.addDockWidget(Qt.BottomDockWidgetArea, self.history_dock)
         self.history_dock.hide()
         # Clipboard shortcuts belong to file lists. Text edits retain their normal shortcuts.
@@ -1003,19 +1058,30 @@ class MainWindow(QMainWindow):
     def tr_key(self, key):
         return text(self.language, key)
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        fit_to_work_area(self)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, 'mode_label'):
+            compact = event.size().width() < 900
+            self.version_badge.setVisible(not compact)
+            self.mode_label.setVisible(not compact)
+
     def activate(self, pane):
         self.active = pane
         for p in self.panes:
             accent = ('#6caaff' if p.number == 1 else '#60c69d') if self.dark else ('#1e66c1' if p.number == 1 else '#1f8a5b')
             active = '  •  ' + self.tr_key('active') if p == pane else ''
-            from .external_cloud import root_for
-            profile = next((row for row in self.online_profiles + self.external_cloud_profiles if p.directory == root_for(self, row) or
-                            root_for(self, row) in p.directory.parents), None)
+            from .external_cloud import profile_at_path
+            location = profile_at_path(self, p.directory)
             device = next((row for row in self.integration_locations if row.get('path') and
                            (p.directory == Path(row['path']) or Path(row['path']) in p.directory.parents)), None)
-            name = profile['name'] if profile else device['name'] if device else ''
+            name = location[0]['name'] if location else device['name'] if device else ''
             place = '  ·  ' + name if name else ''
             p.title.setText(self.tr_key('left' if p.number == 1 else 'right') + place + active)
+            p.title.setToolTip(p.title.text())
             p.title.setStyleSheet(f'color: {accent}; font-weight: 700; letter-spacing: 1px;')
         self.update_context_actions()
 
@@ -1050,8 +1116,8 @@ class MainWindow(QMainWindow):
             height = self.settings.value('transfer_panel_height', max(header + 40, default), type=int)
         else:
             height = header
-        total = max(300, self.content_splitter.height())
-        height = max(header, min(height, total - 180))
+        total = self.content_splitter.height()
+        height = max(header, min(height, total // 2, total - 100))
         self.content_splitter.setSizes([total - height, height])
 
     def pause_transfers(self):
@@ -1085,7 +1151,7 @@ class MainWindow(QMainWindow):
         except Exception as error:
             if engine.cancel.is_set():
                 if engine.pause.is_set():
-                    job.update(status='paused', error=None)
+                    job.update(status='paused', error=None, manual_pause=engine.manual_pause)
                     engine.transfers.save(job)
                 else:
                     from .resumable_copy import discard
@@ -1094,7 +1160,8 @@ class MainWindow(QMainWindow):
             job.update(status='blocked', error=str(error))
             engine.transfers.save(job)
             raise
-        return engine.transfer(tuple(Path(p) for p in job['sources']), Path(job['directory']), job.get('move', False), job['conflict'], identifier)
+        directory = Path(job['directory'])
+        return engine.transfer(tuple(Path(p) for p in job['sources']), directory, job.get('move', False), job['conflict'], identifier)
 
     def resume_saved_transfers(self, automatic=False):
         self.transfers.restore(automatic)
@@ -1246,21 +1313,21 @@ class MainWindow(QMainWindow):
         task.signals.result.connect(lambda *_: self.tasks.discard(task), Qt.QueuedConnection)
         self.operation_pool.start(task)
 
-    def conflict_mode(self, paths, directory):
-        if remote_location(directory) or any(remote_location(p) for p in paths):
-            return 'keep'  # Resolve collisions in the worker, never stat a provider on the GUI thread.
-        if not any(exists(Path(directory) / Path(p).name) and Path(p) != Path(directory) / Path(p).name for p in paths):
+    def conflict_mode(self, collisions, move=False):
+        if not collisions:
             return 'keep'
         dialog = QMessageBox(self)
-        dialog.setWindowTitle(self.tr_key('copy'))
+        dialog.setWindowTitle(self.tr_key('move' if move else 'copy'))
         dialog.setText(self.tr_key('conflict'))
+        dialog.setInformativeText('\n'.join(collisions[:10]) +
+                                  (f'\n… (+{len(collisions) - 10})' if len(collisions) > 10 else ''))
         keep = dialog.addButton(self.tr_key('keep'), QMessageBox.AcceptRole)
         replace = dialog.addButton(self.tr_key('replace'), QMessageBox.DestructiveRole)
         dialog.addButton(self.tr_key('cancel'), QMessageBox.RejectRole)
         dialog.exec()
         return 'keep' if dialog.clickedButton() == keep else 'replace' if dialog.clickedButton() == replace else None
 
-    def transfer(self, move=False, paths=None, directory=None, after=None):
+    def transfer(self, move=False, paths=None, directory=None, after=None, *, conflict=None):
         if self.closing or (self.busy and not self.operation_running):
             return
         pane = self.active
@@ -1293,7 +1360,28 @@ class MainWindow(QMainWindow):
             self.status.setText('Vorhandener Kopier-/Verschiebeauftrag ausgewählt; gespeicherten Stand fortsetzen.' if self.language == 'de' else
                                 'Existing transfer selected; continuing saved progress.')
             return
-        mode = self.conflict_mode(paths, directory)
+        if conflict is None and remote_location(directory):
+            def scan_conflicts():
+                names = {directory / entry.name for entry in listing(directory, hidden=True)}
+                return [p.name for p in paths if p != directory / p.name and directory / p.name in names]
+
+            def checked(collisions, error):
+                if self.closing:
+                    return
+                if error:
+                    self.status.setText(str(error))
+                    return
+                mode = self.conflict_mode(collisions, move)
+                if mode:
+                    self.transfer(move, paths, directory, after, conflict=mode)
+
+            task = Task(scan_conflicts)
+            task.signals.result.connect(checked)
+            self.start_background(task)
+            return
+        mode = conflict or self.conflict_mode([
+            p.name for p in paths if p != directory / p.name and exists(directory / p.name)
+        ], move)
         if mode:
             from .transfer_store import guards_for
             from .online_ui import mount_path
@@ -1315,6 +1403,43 @@ class MainWindow(QMainWindow):
                 self.status.setText(str(error))
                 return
             self.run_operation(None, after, transfer_id=job['id'])
+
+    def drop_archive(self, archive, entries, prefix, directory):
+        from .platform_support import canonical_path
+        def identity(path):
+            info = path.stat()
+            return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+        def directory_id():
+            info = directory.stat()
+            return info.st_dev, info.st_ino, canonical_path(directory)
+        try:
+            original = directory_id()
+            archive_id = identity(archive)
+            state = canonical_path(self.state_dir)
+            if original[2] == state or state in original[2].parents:
+                raise SafetyError('The recovery profile cannot be a destination')
+            collisions = [entry.name for entry in entries if exists(directory / entry.name)]
+        except (OSError, SafetyError) as error:
+            self.status.setText(str(error))
+            return
+
+        def check_target():
+            try:
+                same = directory_id() == original
+            except OSError:
+                same = False
+            if not same:
+                raise SafetyError('Der Zielordner wurde geändert. / The destination folder changed.')
+
+        mode = self.conflict_mode(collisions)
+        if not mode:
+            return
+        def extract():
+            if identity(archive) != archive_id:
+                raise SafetyError('Das Archiv wurde geändert. / The archive changed.')
+            self.engine.extract_zip(archive, directory, [entry.member for entry in entries],
+                                    prefix=prefix, conflict=mode, check_target=check_target)
+        self.run_operation(extract)
 
     def drop_urls(self, urls, directory):
         paths = [Path(url.toLocalFile()) for url in urls if url.isLocalFile()]
@@ -1353,23 +1478,31 @@ class MainWindow(QMainWindow):
             return
         gnome = bytes(mime.data('x-special/gnome-copied-files'))
         urls = mime.urls()
+        invalid_source = ('Die Zwischenablage enthält eine nicht unterstützte Dateiadresse. / '
+                          'The clipboard contains an unsupported file address.')
         if not urls and gnome:
-            urls = [QUrl(line) for line in gnome.decode().splitlines()[1:]]
-        if not urls or any(not url.isLocalFile() for url in urls):
+            try:
+                urls = [QUrl(line) for line in gnome.decode().splitlines()[1:]]
+            except UnicodeDecodeError:
+                self.status.setText(invalid_source)
+                return
+        if not urls:
+            return
+        paths = [Path(url.toLocalFile()) for url in urls]
+        if any(not url.isLocalFile() or not path.is_absolute() for url, path in zip(urls, paths)):
+            self.status.setText(invalid_source)
             return
         move = gnome.startswith(b'cut\n') or bytes(mime.data('application/x-kde-cutselection')) == b'1'
         if os.name == 'nt':
             effect = bytes(mime.data('application/x-qt-windows-mime;value="Preferred DropEffect"'))
             move = move or (len(effect) == 4 and int.from_bytes(effect, 'little') == 2)
-        paths, directory = [Path(url.toLocalFile()) for url in urls], self.active.directory
-        mode = self.conflict_mode(paths, directory)
-        if mode:
-            before = [u.toString() for u in urls]
-            def finished(_):
-                current = QApplication.clipboard().mimeData()
-                if move and current and [u.toString() for u in current.urls()] == before:
-                    QApplication.clipboard().clear()
-            self.transfer(move, paths, directory, finished)
+        directory = self.active.directory
+        before = [u.toString() for u in urls]
+        def finished(_):
+            current = QApplication.clipboard().mimeData()
+            if move and current and [u.toString() for u in current.urls()] == before:
+                QApplication.clipboard().clear()
+        self.transfer(move, paths, directory, finished)
 
     def selected_one(self):
         selected = self.active.selected()
@@ -1573,22 +1706,46 @@ class MainWindow(QMainWindow):
         if entry.member and entry.directory:
             self.status.setText(self.tr_key('zip_readonly'))
             return
+        de = self.language == 'de'
+        if os.name == 'nt':
+            start = os.environ.get('ProgramFiles', str(Path.home()))
+            application, _ = QFileDialog.getOpenFileName(self,
+                'Anwendung zum Öffnen auswählen' if de else 'Choose an application', start,
+                'Anwendungen (*.exe)' if de else 'Applications (*.exe)')
+            if not application:
+                self.status.setText('Abgebrochen' if de else 'Cancelled')
+                return
+            if Path(application).suffix.casefold() != '.exe':
+                self.status.setText('Eine Windows-Anwendung (.exe) auswählen. / Choose a Windows application (.exe).')
+                return
+
+            def open_in_application(path):
+                launched, _ = QProcess.startDetached(application, [str(path)])
+                if not launched:
+                    self.status.setText(('Anwendung konnte nicht gestartet werden. Andere Anwendung auswählen. / '
+                                         'Could not open the application. Choose another one.\n') + application)
+                elif entry.member:
+                    self.status.setText(self.tr_key('archive_copy'))
+
+            self.run_readonly(lambda: self.materialize(entry), open_in_application)
+            return
         from .integrations import invoke
         def choose():
             return invoke('open-with', str(self.materialize(entry)))
         def done(result):
             if not result['launched']:
-                self.status.setText('Abgebrochen' if self.language == 'de' else 'Cancelled')
+                self.status.setText('Abgebrochen' if de else 'Cancelled')
             elif entry.member:
                 self.status.setText(self.tr_key('archive_copy'))
         self.run_readonly(choose, done)
 
-    def materialize(self, entry):
+    def materialize(self, entry, *, directory=None):
         if not entry.member:
             return entry.path
-        cache = self.state_dir / 'previews'
-        cache.mkdir(exist_ok=True, mode=0o700)
-        directory = Path(tempfile.mkdtemp(dir=cache))
+        if directory is None:
+            cache = self.state_dir / 'previews'
+            cache.mkdir(exist_ok=True, mode=0o700)
+            directory = Path(tempfile.mkdtemp(dir=cache))
         target = directory / entry.name
         try:
             with open_archive(entry.path) as archive:
@@ -1680,12 +1837,22 @@ class MainWindow(QMainWindow):
         dialog.show()
 
     def read_text_preview(self, path):
+        from codecs import getincrementaldecoder
+
+        limit = 2 * 1024**2
         try:
             with path.open('rb') as stream:
-                content = stream.read(2 * 1024**2)
-            return content.decode('utf-8') if b'\0' not in content else self.tr_key('preview_large')
-        except (UnicodeError, OSError):
+                content = stream.read(limit + 1)
+            truncated = len(content) > limit
+            prefix = content[:limit]
+            if b'\0' in prefix:
+                return self.tr_key('preview_binary')
+            text = getincrementaldecoder('utf-8')().decode(prefix, final=not truncated)
+        except UnicodeError:
+            return self.tr_key('preview_binary')
+        except OSError:
             return self.tr_key('open_external')
+        return text + ('\n\n' + self.tr_key('preview_large') if truncated else '')
 
     def info(self):
         entry = self.selected_one()
@@ -1710,7 +1877,6 @@ class MainWindow(QMainWindow):
 
     def toggle_hidden(self):
         self.hidden = not self.hidden
-        self.hidden_checkbox.setChecked(self.hidden)
         self.settings.setValue('hidden', self.hidden)
         self.actions['hidden'].setChecked(self.hidden)
         for pane in self.panes:
@@ -1733,7 +1899,6 @@ class MainWindow(QMainWindow):
             self.actions[key].setText(de if self.language == 'de' else en)
         self.actions['open_with'].setText('Öffnen mit …' if self.language == 'de' else 'Open with …')
         self.mode.set_labels(self.tr_key('copy'), self.tr_key('move'))
-        self.hidden_checkbox.setText(self.tr_key('hidden'))
         self.mode_label.setText('Beim Ziehen:' if self.language == 'de' else 'When dragging:')
         self.mode.setToolTip('Gilt für Drag & Drop. F5 kopiert, F6 verschiebt unabhängig davon.' if self.language == 'de' else
                              'Used for drag and drop. F5 always copies and F6 always moves.')
@@ -1744,6 +1909,7 @@ class MainWindow(QMainWindow):
         self.resume_button.setText('Fortsetzen' if self.language == 'de' else 'Resume')
         self.update_queue_label()
         self.history_dock.setWindowTitle(self.tr_key('history'))
+        self.history_reattach_button.setText('Historie wieder andocken' if self.language == 'de' else 'Dock history again')
         for pane in self.panes:
             pane.retranslate()
         self.activate(self.active or self.panes[0])
@@ -1800,6 +1966,7 @@ class MainWindow(QMainWindow):
         if not hasattr(self, 'online_dialog'):
             self.online_dialog = OnlineDialog(self)
         self.online_dialog.show()
+        fit_to_work_area(self.online_dialog)
         self.online_dialog.raise_()
 
     def connection_opened(self, path, pane=None):
@@ -1824,6 +1991,7 @@ class MainWindow(QMainWindow):
         from .tools_ui import ToolsDialog
         self.tools_dialog = ToolsDialog(self, mode)
         self.tools_dialog.show()
+        fit_to_work_area(self.tools_dialog)
 
     def location_settings(self):
         if self.closing:
@@ -1836,6 +2004,7 @@ class MainWindow(QMainWindow):
         from .location_settings import LocationSettingsDialog
         self.location_settings_dialog = LocationSettingsDialog(self, getattr(self, 'known_locations', []))
         self.location_settings_dialog.show()
+        fit_to_work_area(self.location_settings_dialog)
         self.location_settings_dialog.raise_()
         self.location_settings_dialog.activateWindow()
 
@@ -1853,6 +2022,7 @@ class MainWindow(QMainWindow):
             self.connections_dialog = ConnectionsDialog(self)
         self.connections_dialog.timer.start(5000)
         self.connections_dialog.show()
+        fit_to_work_area(self.connections_dialog)
         self.connections_dialog.raise_()
         self.connections_dialog.refresh()
 
@@ -1860,6 +2030,8 @@ class MainWindow(QMainWindow):
         if getattr(self, 'place_drag_active', False):
             self.places_update_pending = True
             return
+        focused = QApplication.focusWidget()
+        focused_key = focused.place_key if focused in getattr(self, 'place_buttons', ()) else None
         while self.places.count():
             item = self.places.takeAt(0)
             if item.widget():
@@ -1880,6 +2052,12 @@ class MainWindow(QMainWindow):
         from .provider_mounts import register
         if os.name == 'nt':
             from .windows_devices import paths as device_paths
+            removable_keys = {'device:' + row['id']: 'device:' + row['volume_id'] for row in self.integration_locations
+                              if row.get('kind') == 'USB' and row.get('volume_id')}
+            if removable_keys and any(key in removable_keys for key in self.place_order):
+                self.place_order = list(dict.fromkeys(removable_keys.get(key, key) for key in self.place_order))
+                self.settings.setValue('place_order', json.dumps(self.place_order))
+                self.settings.sync()
             for device in self.integration_locations:
                 if device.get('kind') == 'MTP' and device.get('mounted') and device.get('path'):
                     root = Path(device['path'])
@@ -1944,6 +2122,13 @@ class MainWindow(QMainWindow):
         self.places.addStretch()
         if self.active and self.panes:
             self.activate(self.active)
+        if focused_key is not None:
+            target = next((button for button in self.place_buttons if button.place_key == focused_key and button.isEnabled()), None)
+            if target is not None:
+                target.show()
+                target.setFocus(Qt.OtherFocusReason)
+            elif self.active is not None:
+                self.active.table.setFocus(Qt.OtherFocusReason)
 
     def place_key(self, path):
         from .online_ui import mount_path
@@ -2163,6 +2348,9 @@ class MainWindow(QMainWindow):
             QProgressBar::chunk {{ background: #6caaff; }}
             QMenu, QComboBox QAbstractItemView {{ background: {panel}; color: {fg}; }}
             QMenu::item:selected {{ background: {selection}; }}
+            QPushButton:focus, QToolButton:focus, QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color: {blue}; }}
+            QCheckBox::indicator:focus {{ border-color: {blue}; }}
+            QTreeView:focus, QTableView:focus, QListWidget:focus, QTextEdit:focus {{ border: 1px solid {blue}; }}
         ''')
 
     def closeEvent(self, event):
@@ -2174,7 +2362,7 @@ class MainWindow(QMainWindow):
         if self.busy and self.active_transfer_id:
             self.closing = True
             self.transfers_paused = True
-            self.transfers.pause_all()
+            self.transfers.pause_all(manual=False)
             self.status.setText('Kopierstand wird gespeichert … / Saving copy progress …')
             QTimer.singleShot(100, self.close)
             event.ignore()
@@ -2207,6 +2395,8 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.transfers.timer.stop()
+        for pane in self.panes:
+            QApplication.instance().removeEventFilter(pane)
         self.settings.setValue('geometry', self.saveGeometry())
         self.settings.sync()
         event.accept()

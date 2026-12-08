@@ -1,6 +1,32 @@
 from PySide6.QtCore import Signal, QSize, Qt
 from PySide6.QtGui import QPainter, QColor
-from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel, QCheckBox
+from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QCheckBox, QScrollArea
+
+
+def fit_to_work_area(widget):
+    """Keep the window frame inside the work area of its current screen."""
+    if widget.isMaximized() or widget.isFullScreen() or widget.windowHandle() is None:
+        return
+    area = widget.screen().availableGeometry()
+    margins = widget.windowHandle().frameMargins()
+    width = min(widget.width(), area.width() - margins.left() - margins.right())
+    height = min(widget.height(), area.height() - margins.top() - margins.bottom())
+    widget.resize(width, height)
+    frame = widget.frameGeometry()
+    widget.move(max(area.left(), min(frame.left(), area.right() + 1 - frame.width())),
+                max(area.top(), min(frame.top(), area.bottom() + 1 - frame.height())))
+
+
+def scrollable_dialog_layout(dialog):
+    outer = QVBoxLayout(dialog)
+    outer.setContentsMargins(0, 0, 0, 0)
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    content = QWidget()
+    layout = QVBoxLayout(content)
+    scroll.setWidget(content)
+    outer.addWidget(scroll)
+    return layout
 
 
 class Switch(QCheckBox):

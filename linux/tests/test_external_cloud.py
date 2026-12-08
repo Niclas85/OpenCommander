@@ -1,6 +1,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 import json
+import os
 import threading
 import pytest
 from opencommander import external_cloud, provider_mounts, online_ui, cloud_actions
@@ -9,14 +10,34 @@ from opencommander.filesystem import Entry
 
 @pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'iclouddrive'])
 def test_external_mount_discovery_keeps_namespace_and_never_returns_secrets(tmp_path, monkeypatch, kind):
-    proc = tmp_path / 'proc'; proc.mkdir()
-    process = proc / '123'; process.mkdir()
     root = tmp_path / 'cloud'
     config = tmp_path / 'rclone.conf'
     config.write_text(f'[fixture]\ntype = {kind}\ntoken = PRIVATE_TEST_TOKEN\n')
-    (process / 'cmdline').write_bytes('\0'.join(['/usr/bin/rclone', 'mount', 'fixture:subfolder', str(root), '--config', str(config)]).encode())
-    monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda path: (root, '99'))
-    profiles = external_cloud.discover(proc)
+    monkeypatch.setattr(provider_mounts, '_roots', set())
+    if os.name == 'nt':
+        import psutil
+        from opencommander import windows_mounts
+
+        process = SimpleNamespace(info=dict(name='rclone.exe', username=psutil.Process().username()))
+        monkeypatch.setattr(psutil, 'process_iter', lambda _: [process])
+        monkeypatch.setattr(windows_mounts, '_known_roots', set())
+        is_mount = Path.is_mount
+        monkeypatch.setattr(Path, 'is_mount', lambda path: path == root or is_mount(path))
+
+        def discover(arguments):
+            process.info['cmdline'] = ['rclone.exe', *arguments]
+            return external_cloud.discover()
+    else:
+        proc = tmp_path / 'proc'
+        process = proc / '123'
+        process.mkdir(parents=True)
+        monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda path: (root, '99'))
+
+        def discover(arguments):
+            (process / 'cmdline').write_bytes('\0'.join(['/usr/bin/rclone', *arguments]).encode())
+            return external_cloud.discover(proc)
+
+    profiles = discover(['mount', 'fixture:subfolder', str(root), '--config', str(config)])
     assert len(profiles) == 1
     profile = profiles[0]
     assert profile['kind'] == kind and profile['remote_base'] == 'fixture:subfolder'
@@ -24,10 +45,20 @@ def test_external_mount_discovery_keeps_namespace_and_never_returns_secrets(tmp_
     main = SimpleNamespace(online_profiles=[], external_cloud_profiles=profiles)
     assert cloud_actions.cloud_target(main, Entry('photo.jpg', root / 'folder/photo.jpg', False)) == (profile, 'folder/photo.jpg')
     assert external_cloud.remote_for(profile, 'folder/photo.jpg') == 'fixture:subfolder/folder/photo.jpg'
-    (process / 'cmdline').write_bytes('\0'.join(['/usr/bin/rclone', 'mount', 'fixture:', str(root), '--config', str(config), '--drive-shared-with-me']).encode())
-    assert not external_cloud.discover(proc)
-    (process / 'cmdline').write_bytes(b'bad\x00mount')
-    assert not external_cloud.discover(proc)
+    assert not discover(['mount', 'fixture:', str(root), '--config', str(config), '--drive-shared-with-me'])
+    assert not discover(['mount'])
+
+
+@pytest.mark.parametrize(('profile','root','child'), [
+    ({'id': 'oc_fixture', 'remote_directory': 'Photos/2026'}, 'oc_fixture:Photos/2026', 'oc_fixture:Photos/2026/a.jpg'),
+    ({'id': 'oc_fixture', 'remote_directory': '/home/qa/'}, 'oc_fixture:/home/qa/', 'oc_fixture:/home/qa/a.jpg'),
+    ({'id': 'oc_fixture', 'remote_directory': 'ignored', 'remote_base': 'external:/'}, 'external:/', 'external:/a.jpg'),
+    ({'id': 'oc_fixture', 'remote_directory': 'Project:'}, 'oc_fixture:Project:', 'oc_fixture:Project:/a.jpg'),
+    ({'id': 'oc_fixture'}, 'oc_fixture:', 'oc_fixture:a.jpg'),
+])
+def test_remote_paths_follow_mount_root(profile, root, child):
+    assert external_cloud.remote_for(profile, '') == root
+    assert external_cloud.remote_for(profile, 'a.jpg') == child
 
 
 def test_external_list_and_share_use_same_config_and_remote_root(tmp_path, monkeypatch):

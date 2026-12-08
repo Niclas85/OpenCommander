@@ -1,9 +1,10 @@
 from pathlib import Path
 import os
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListWidget,
+from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QListWidget,
                               QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar)
 from . import integrations
+from .controls import scrollable_dialog_layout
 
 
 class ConnectionsDialog(QDialog):
@@ -13,7 +14,7 @@ class ConnectionsDialog(QDialog):
         self.pending = False
         self.setWindowTitle(self.t('Verbindungen', 'Connections'))
         self.resize(780, 480)
-        layout = QVBoxLayout(self)
+        layout = scrollable_dialog_layout(self)
         layout.addWidget(QLabel(self.t('USB, Laufwerke, Netzwerk und Cloud', 'USB, drives, network and cloud')))
         self.items = QListWidget()
         self.items.setSpacing(5)

@@ -370,7 +370,6 @@ class OnlineDialog(QDialog):
         outer = QVBoxLayout(self)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         body = QWidget()
         body.setObjectName('onlineBody')
         layout = QVBoxLayout(body)
@@ -701,6 +700,8 @@ class OnlineDialog(QDialog):
                 password = server.keyring(self.main.state_dir, profile['id'], 'lookup') if use_existing else secret
                 if password is None and extra['auth_mode'] != 'agent':
                     raise RuntimeError('Passwort/Passphrase erneut eingeben / Enter credentials again')
+                if os.name == 'nt' and kind == 'sftp' and extra['auth_mode'] == 'password':
+                    server.verify_sftp_password(self.main.state_dir, profile, section, password, self.cancel)
                 if remember:
                     server.keyring(self.main.state_dir, profile['id'], 'store', password)
                 elif existing_secret:
@@ -933,12 +934,18 @@ class OnlineDialog(QDialog):
                               'Each user connects their own account; credentials stay in the private local profile.')
         else:
             self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
+            key_help_de = ('Verschlüsselte OpenSSH-Schlüssel werden beim Verbinden mit der Passphrase entsperrt. '
+                           if os.name == 'nt' else
+                           'Verschlüsselte OpenSSH-Schlüssel werden für eine Stunde im bestehenden SSH-Agent entsperrt. ')
+            key_help_en = ('Connecting with an encrypted OpenSSH key unlocks the key with its passphrase. '
+                           if os.name == 'nt' else
+                           'Encrypted OpenSSH keys are unlocked in your existing SSH agent for one hour. ')
             self.help.setText('Server, Benutzer und Anmeldung eingeben. SFTP ist verschlüsselt und unterstützt Passwort, SSH-Key und SSH-Agent. '
-                              'Verschlüsselte OpenSSH-Keys werden für eine Stunde im bestehenden SSH-Agent entsperrt. '
+                              f'{key_help_de}'
                               'FTPS prüft TLS-Zertifikate; FTP ist unverschlüsselt. Reine SCP-Server ohne SFTP werden nicht unterstützt. '
                               'Die Verbindung bleibt gespeichert; ohne Schlüsselbund wird die Anmeldung nach Neustart erneut abgefragt.' if self.de else
                               'Enter server, user and credentials. SFTP supports password, private key or SSH agent. '
-                              'Encrypted OpenSSH keys are unlocked in your existing SSH agent for one hour. '
+                              f'{key_help_en}'
                               'FTPS validates TLS certificates; FTP is unencrypted. SCP-only servers are unsupported. '
                               'Connections are saved; credentials are requested again after restarting unless saved in the keyring.')
 
@@ -1023,7 +1030,11 @@ class OnlineDialog(QDialog):
             if option.get('Name') == 'password':
                 # UI help only; never a credential stored in source.
                 self.help.setText('Reguläres Apple-ID-Passwort. App-spezifische Passwörter werden nicht unterstützt.')
-        self.status.setText('Eingabe nicht akzeptiert / Input not accepted' if value.get('Error') else '')
+        if value.get('Error') and self.profile['kind'] == 'iclouddrive' and self.auth_option_name in ('config_2fa', 'config_2fa_sms'):
+            self.status.setText('Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. '
+                                '/ Verification code rejected. Enter the latest code or request a new SMS code.')
+        else:
+            self.status.setText('Eingabe nicht akzeptiert / Input not accepted' if value.get('Error') else '')
         self.answer.clear()
         is_drive = self.profile['kind'] == 'onedrive' and option.get('Name') == 'config_driveid'
         examples = option.get('Examples', [])

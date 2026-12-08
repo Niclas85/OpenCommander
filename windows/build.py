@@ -33,7 +33,7 @@ def main():
     build.mkdir(exist_ok=True)
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONUTF8='1', PYTHONPATH=str(SOURCE))
     sys.path.insert(0, str(SOURCE))
-    from opencommander import rclone_runtime
+    from opencommander import __version__, rclone_runtime
     import threading
     rclone_runtime.runtime_root = lambda: build / 'runtime'
     backend = Path(rclone_runtime.ensure_cloud_backend(threading.Event()))
@@ -91,7 +91,11 @@ def main():
     shutil.copy2(REPO / 'LICENSE', bundle / 'LICENSE')
     shutil.copy2(SOURCE / 'THIRD-PARTY.md', bundle / 'THIRD-PARTY-LINUX.md')
     shutil.copytree(SOURCE / 'licenses', bundle / 'licenses', dirs_exist_ok=True)
-    shutil.copytree(SOURCE / 'docs/handbuch', bundle / 'docs/handbuch', dirs_exist_ok=True)
+    handbook = bundle / 'docs/handbuch'
+    shutil.copytree(SOURCE / 'docs/handbuch', handbook, dirs_exist_ok=True)
+    (handbook / 'index.html').replace(handbook / 'linux-referenz.html')
+    windows_handbook = (ROOT / 'handbook/index.html').read_text(encoding='utf-8')
+    (handbook / 'index.html').write_text(windows_handbook.replace('{{version}}', __version__), encoding='utf-8')
     shutil.copytree(REPO / 'release/linux', bundle / 'docs/public-release', dirs_exist_ok=True)
     shutil.copytree(SOURCE / 'opencommander', bundle / 'source/linux/opencommander', dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns('__pycache__', '*-oauth.json'))
@@ -99,6 +103,7 @@ def main():
     shutil.copytree(Path(paramiko.__file__).parent, bundle / 'source/vendor/paramiko', dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns('__pycache__'))
     (bundle / 'source/windows').mkdir(parents=True, exist_ok=True)
+    shutil.copytree(ROOT / 'handbook', bundle / 'source/windows/handbook', dirs_exist_ok=True)
     shutil.copy2(SOURCE / 'requirements.txt', bundle / 'source/linux/requirements.txt')
     for name in ('launcher.py', 'helper.py', 'requirements.txt', 'requirements-dev.txt', 'build.py', 'build.ps1', 'app.manifest'):
         shutil.copy2(ROOT / name, bundle / 'source/windows' / name)

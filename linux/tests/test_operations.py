@@ -9,6 +9,7 @@ import pytest
 from opencommander import operations as ops
 from opencommander.operations import FileEngine, SafetyError, CleanupError, Cancelled
 from opencommander.filesystem import listing, archive_listing
+from opencommander.platform_support import native_path
 
 
 @pytest.fixture
@@ -30,6 +31,18 @@ def test_ntfs_unsupported_no_replace_uses_guarded_rename_without_overwrite(fixtu
     engine,left,right=fixture
     source=left/'folder';source.mkdir();(source/'data').write_text('original')
     target=left/'renamed'
+    if os.name == 'nt' and conflict:
+        from desktop_test_support import directory_alias
+
+        referent = left / 'temporary referent'
+        referent.mkdir()
+        with directory_alias(target, referent):
+            referent.rmdir()
+            with pytest.raises(FileExistsError):
+                ops.rename_new(source, target)
+            assert target.is_junction() and not referent.exists()
+            assert (source / 'data').read_text() == 'original'
+        return
     if conflict:target.symlink_to(left/'missing')
     class Rename:
         def __call__(self,*args):
@@ -135,10 +148,11 @@ def test_provider_undo_after_directory_cache_refresh(fixture, monkeypatch, chang
     engine.transfer([source], right)
     target = right / source.name
     original = target.stat()
+    io_target = native_path(target)
     real_lstat = Path.lstat
     def refreshed_inode(path, *args, **kwargs):
         info = real_lstat(path, *args, **kwargs)
-        if path == target:
+        if path == io_target:
             values = {name: getattr(info, name) for name in dir(info) if name.startswith('st_')}
             values['st_ino'] += 1000
             return SimpleNamespace(**values)
@@ -174,10 +188,11 @@ def test_legacy_provider_snapshot_keeps_original_identity_guard(fixture, monkeyp
     record.pop('snapshot_version')
     record['snapshot'] = ops.fingerprint(target)
     engine.save()
+    io_target = native_path(target)
     real_lstat = Path.lstat
     def refreshed_inode(path, *args, **kwargs):
         info = real_lstat(path, *args, **kwargs)
-        if path == target:
+        if path == io_target:
             values = {name: getattr(info, name) for name in dir(info) if name.startswith('st_')}
             values['st_ino'] += 1000
             return SimpleNamespace(**values)
@@ -326,12 +341,17 @@ def test_zip_roundtrip_and_undo(fixture):
     assert not (right / '資料').exists()
 
 
-@pytest.mark.parametrize('name', ['../escape', '/absolute', 'a/../../escape', 'a\\b'])
+@pytest.mark.parametrize('name', ['../escape', '/absolute', 'a/../../escape', 'a\\b', 'embed\0ded'])
 def test_zip_slip_is_rejected(fixture, name):
     engine, left, right = fixture
     archive = left / 'unsafe.zip'
+    member = zipfile.ZipInfo('placeholder')
+    # Preserve raw spelling. ZipInfo normalizes backslashes in its constructor on Windows.
+    member.filename = name
     with zipfile.ZipFile(archive, 'w') as out:
-        out.writestr(name, 'unsafe')
+        out.writestr(member, 'unsafe')
+    with zipfile.ZipFile(archive) as source:
+        assert source.infolist()[0].orig_filename == name
     with pytest.raises(SafetyError):
         engine.extract_zip(archive, right)
     assert list(right.iterdir()) == []
@@ -418,24 +438,55 @@ def test_fast_move_reports_files_without_copying(tmp_path):
     assert not source.exists()
 
 
-def test_provider_unsupported_fsync_and_mode_keep_bytes_timestamps_and_undo(fixture, monkeypatch):
+def file_descriptor_path(fd):
+    if os.name == 'nt':
+        import msvcrt
+        import win32file
+        return Path(win32file.GetFinalPathNameByHandle(msvcrt.get_osfhandle(fd), 0))
+    return Path(os.readlink(f'/proc/self/fd/{fd}'))
+
+
+def configure_sync_fixture_provider(monkeypatch, directory, provider):
     from opencommander import provider_mounts
+    if os.name == 'nt':
+        from opencommander import windows_native
+        # Use a real NTFS file handle, with the destination classified as a
+        # provider so the injected error exercises Windows' fallback policy.
+        original = windows_native.lexical_remote_location
+        root = native_path(directory)
+        monkeypatch.setattr(windows_native, 'lexical_remote_location',
+                            lambda path: (provider and native_path(path).is_relative_to(root)) or original(path))
+    else:
+        monkeypatch.setattr(provider_mounts, '_roots', {directory} if provider else set())
+        monkeypatch.setattr(provider_mounts, 'provider_mount', lambda _: None)
+
+
+def test_provider_unsupported_fsync_and_mode_keep_bytes_timestamps_and_undo(fixture, monkeypatch):
     engine, left, right = fixture
-    monkeypatch.setattr(provider_mounts, '_roots', {right})
+    configure_sync_fixture_provider(monkeypatch, right, True)
     folder = left / '01_Anreise'
     folder.mkdir()
     source = write(folder / '20241104_164044.jpg', 'exact fixture bytes')
     os.utime(source, ns=(1700000000000000000, 1700000000000000000))
     real_sync, real_chmod = os.fsync, os.chmod
+    root = native_path(right)
+
+    def unsupported(path, message):
+        if os.name == 'nt':
+            return OSError(0, message, str(path), 50)  # ERROR_NOT_SUPPORTED
+        return OSError(errno.EOPNOTSUPP, message, str(path))
+
     def fsync(fd):
-        path = Path(os.readlink(f'/proc/self/fd/{fd}'))
-        if right in path.parents:
-            raise OSError(errno.EOPNOTSUPP, 'fixture unsupported fsync', str(path))
+        path = file_descriptor_path(fd)
+        if root in path.parents:
+            raise unsupported(path, 'fixture unsupported fsync')
         return real_sync(fd)
+
     def chmod(path, mode, **kwargs):
-        if right == Path(path) or right in Path(path).parents:
-            raise OSError(errno.EOPNOTSUPP, 'fixture unsupported chmod', str(path))
+        if native_path(path).is_relative_to(root):
+            raise unsupported(path, 'fixture unsupported chmod')
         return real_chmod(path, mode, **kwargs)
+
     monkeypatch.setattr(os, 'fsync', fsync)
     monkeypatch.setattr(os, 'chmod', chmod)
     operation = engine.transfer([folder], right)
@@ -453,17 +504,18 @@ def test_provider_unsupported_fsync_and_mode_keep_bytes_timestamps_and_undo(fixt
 @pytest.mark.parametrize('number,provider', [(errno.EIO, True), (errno.ENOSPC, True),
                                              (errno.EACCES, True), (errno.EOPNOTSUPP, False)])
 def test_real_sync_errors_and_local_unsupported_sync_fail_safely(fixture, monkeypatch, number, provider):
-    from opencommander import provider_mounts
     engine, left, right = fixture
-    monkeypatch.setattr(provider_mounts, '_roots', {right} if provider else set())
-    monkeypatch.setattr(provider_mounts, 'provider_mount', lambda _: None)
+    configure_sync_fixture_provider(monkeypatch, right, provider)
     source = write(left / 'original.jpg')
     original = os.fsync
+    root = native_path(right)
+
     def fsync(fd):
-        path = Path(os.readlink(f'/proc/self/fd/{fd}'))
-        if right in path.parents:
+        path = file_descriptor_path(fd)
+        if root in path.parents:
             raise OSError(number, 'fixture failure', str(path))
         return original(fd)
+
     monkeypatch.setattr(os, 'fsync', fsync)
     with pytest.raises(OSError) as error:
         engine.transfer([source], right)

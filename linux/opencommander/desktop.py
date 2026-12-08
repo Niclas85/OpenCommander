@@ -12,11 +12,19 @@ from .platform_support import host_environment
 
 
 def folder_argument(value):
-    if value.startswith('file:'):
-        url = QUrl(value)
-        if not url.isLocalFile() or (os.name != 'nt' and url.host() not in ('', 'localhost')):
+    if value[:5].lower() == 'file:':
+        url = QUrl(value, QUrl.StrictMode)
+        host = url.host()
+        if (not url.isValid() or not url.isLocalFile() or url.hasQuery() or url.hasFragment()
+                or url.userInfo() or url.port() != -1):
+            raise ValueError('Invalid file URL. Use an absolute folder path or file URL.')
+        if host.casefold() == 'localhost':
+            url.setHost('')
+        elif host and os.name != 'nt':
             raise ValueError('Only local folder URLs are supported.')
         value = url.toLocalFile()
+        if '\0' in value or not Path(value).is_absolute():
+            raise ValueError('Invalid file URL. Use an absolute folder path or file URL.')
     elif '://' in value:
         raise ValueError('Use Connections for network addresses.')
     return Path(os.path.abspath(os.path.expanduser(value)))

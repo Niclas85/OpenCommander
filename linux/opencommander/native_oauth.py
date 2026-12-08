@@ -111,7 +111,7 @@ def authorize(kind, client, cancel, browser_callback, timeout=600):
 
         def do_GET(self):
             parsed = urlsplit(self.path)
-            params = parse_qs(parsed.query)
+            params = parse_qs(parsed.query, keep_blank_values=True)
             if self.headers.get('Host') not in ('localhost:53682', '127.0.0.1:53682'):
                 self.reply(400, 'Invalid host'); return
             values = params.get('state', [])
@@ -121,11 +121,14 @@ def authorize(kind, client, cancel, browser_callback, timeout=600):
                 self.reply(302, 'OpenCommander sign-in', auth_url); return
             if parsed.path != '/':
                 self.reply(404, 'Not found'); return
-            if 'error' in params:
+            errors = params.get('error', [])
+            codes = params.get('code', [])
+            if errors:
+                if codes or len(errors) != 1 or not errors[0].strip():
+                    self.reply(400, 'Invalid sign-in response'); return
                 outcome['error'] = True
                 self.reply(200, 'Anmeldung abgebrochen. Zurueck zu OpenCommander. / Sign-in cancelled.'); return
-            codes = params.get('code', [])
-            if len(codes) != 1 or not codes[0] or len(codes[0]) > 8192:
+            if len(codes) != 1 or not codes[0].strip() or len(codes[0]) > 8192:
                 self.reply(400, 'Missing sign-in code'); return
             outcome['code'] = codes[0]
             self.reply(200, 'Anmeldung wird abgeschlossen. Zurueck zu OpenCommander. / Return to OpenCommander.')

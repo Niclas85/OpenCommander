@@ -35,8 +35,10 @@ def scan(root, hidden, cancel, progress=lambda *args: None, limit=100000):
         try:
             entries = listing(directory, hidden, cancel=cancel)
         except OSError as error:
+            check(cancel)
             warnings.append(f'{directory}: {error}')
             continue
+        check(cancel)
         for entry in entries:
             check(cancel)
             if len(result) >= limit:

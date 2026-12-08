@@ -23,6 +23,220 @@ def test_native_paths_and_drive_identity(tmp_path):
     assert not windows_native.remote_location(tmp_path)
 
 
+def test_directory_size_skips_known_links_and_continues_after_a_missing_entry(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+
+    target = tmp_path / 'fixture'
+    target.mkdir()
+    (target / 'own.txt').write_bytes(b'12345')
+    missing = target / 'missing.txt'
+    missing.touch()
+    link_target = tmp_path / 'link-target'
+    link_target.mkdir()
+    (link_target / 'other.txt').write_bytes(b'not part of the folder')
+    link = target / 'link'
+    result = subprocess.run(['cmd.exe', '/c', 'mklink', '/J', str(link), str(link_target)],
+                            capture_output=True, check=True)
+    assert result.returncode == 0 and link.is_junction()
+    scandir = os.scandir
+
+    @contextmanager
+    def list_with_removed_entry(path):
+        with scandir(path) as stream:
+            if Path(path) != target:
+                yield stream
+                return
+            entries = {entry.name: entry for entry in stream}
+            missing.unlink()
+            missing_entry = SimpleNamespace(is_symlink=lambda: False, is_junction=lambda: False,
+                                            stat=lambda **options: missing.stat(**options))
+            yield iter((missing_entry, entries['link'], entries['own.txt']))
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, 'scandir', list_with_removed_entry)
+            size = windows_native.directory_size(target)
+        assert size == dict(bytes=5, files=1, directories=0, errors=1, complete=False)
+    finally:
+        link.rmdir()
+
+
+@pytest.mark.parametrize('kind, expected', [('read-only', 19), ('writable', 5), ('unavailable', 5), ('provider', 5)])
+def test_write_error_explains_only_a_confirmed_local_readonly_volume(tmp_path, monkeypatch, kind, expected):
+    import win32api
+    import win32con
+    import win32file
+    from opencommander import provider_mounts
+
+    target = tmp_path / 'requested.bin'
+    original = OSError(0, 'Fixture access denied', str(target), 5)
+    assert isinstance(original, PermissionError)
+
+    def volume_path(directory):
+        if kind == 'provider':
+            pytest.fail('Must not query the volume of a registered provider')
+        if kind == 'unavailable':
+            raise OSError('Volume metadata unavailable')
+        assert Path(directory) == tmp_path
+        return tmp_path.anchor
+
+    flags = win32con.FILE_READ_ONLY_VOLUME if kind == 'read-only' else 0
+    monkeypatch.setattr(win32file, 'GetVolumePathName', volume_path)
+    monkeypatch.setattr(win32api, 'GetVolumeInformation', lambda _: ('fixture', 0, 255, flags, 'CDFS'))
+    monkeypatch.setattr(provider_mounts, '_roots', {tmp_path} if kind == 'provider' else set())
+    result = windows_native.explain_volume_write_error(target, original)
+    assert result.winerror == expected
+    assert result.filename == str(target)
+    if expected == 5:
+        assert result is original
+
+
+def test_remote_trash_recognizes_extended_windows_recovery_paths(tmp_path, monkeypatch):
+    from opencommander import provider_mounts
+    from opencommander.platform_support import native_path
+    mount = tmp_path / 'provider'
+    mount.mkdir()
+    monkeypatch.setattr(provider_mounts, '_roots', {mount})
+    refreshed = []
+    monkeypatch.setattr(windows_mounts, 'settle', lambda path: refreshed.append(path))
+    target = mount / 'document.txt'
+    target.write_bytes(b'recovery verification')
+    engine = FileEngine(tmp_path / 'state')
+    operation = engine.trash([target])
+    record, = operation['records']
+    recovery = Path(record['destination'])
+    assert recovery == native_path(recovery)
+    assert provider_mounts.rclone_mount(recovery) == (mount, str(mount))
+    assert record['snapshot_version'] == 2 and record['snapshot']
+    assert refreshed == [recovery]
+    assert not target.exists()
+    FileEngine(engine.state_dir).undo(operation['id'])
+    assert target.read_bytes() == b'recovery verification'
+
+
+def test_writeback_warning_and_transfer_id_survive_restart_after_target_detaches(tmp_path, monkeypatch):
+    from opencommander import provider_mounts
+    from opencommander.history_ui import describe
+    from opencommander.transfer_store import guards_for
+
+    target = tmp_path / 'provider'
+    target.mkdir()
+    source = tmp_path / 'fixture.bin'
+    source.write_bytes(b'provider verification')
+    engine = FileEngine(tmp_path / 'state')
+    roots = {target}
+    monkeypatch.setattr(provider_mounts, '_roots', roots)
+    monkeypatch.setattr(windows_mounts, 'writeback_cache_enabled', lambda path: path in roots)
+    monkeypatch.setattr(windows_mounts, 'settle', lambda _: None)
+    job = engine.transfers.create([source], target, 'keep', guards_for([source, target]))
+
+    def report(phase, name=''):
+        if phase == 'complete':
+            roots.clear()
+
+    monkeypatch.setattr(engine, 'report_transfer', report)
+    completed = engine.transfer([source], target, job_id=job['id'])
+    restarted = FileEngine(engine.state_dir)
+    saved, = restarted.history
+    assert completed['id'] == saved['id']
+    assert saved['transfer_id'] == job['id'] and saved['provider_sync_unverified'] is True
+    assert 'Cloud-Sync unbestätigt' in describe(saved)
+    assert 'Cloud sync unverified' in describe(saved, german=False)
+    assert restarted.transfers.get(job['id']) is None
+    with pytest.raises(SafetyError, match='provider mount is unavailable'):
+        restarted.undo(saved['id'])
+    assert (target / source.name).read_bytes() == source.read_bytes()
+
+
+@pytest.mark.parametrize('mount_kind', ['cloud', 'local', 'portable'])
+def test_invalid_argument_during_cloud_read_explains_retry(tmp_path, monkeypatch, mount_kind):
+    import errno
+    import hashlib
+    from opencommander import provider_mounts, resumable_copy
+
+    mount = tmp_path / 'source'
+    mount.mkdir()
+    monkeypatch.setattr(provider_mounts, '_roots', set())
+    monkeypatch.setattr(provider_mounts, '_portable_roots', set())
+    if mount_kind != 'local':
+        provider_mounts.register(mount, portable=mount_kind == 'portable')
+
+    class FailedRead:
+        def read(self, _):
+            raise OSError(errno.EINVAL, 'Invalid argument')
+
+    source = mount / 'file.bin'
+    target = tmp_path / 'partial.bin'
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT)
+    with pytest.raises(OSError) as caught:
+        resumable_copy.write_rest(FileEngine(tmp_path / 'profile'), FailedRead(), fd, source, target, hashlib.sha256())
+    assert caught.value.errno == errno.EINVAL
+    if mount_kind == 'cloud':
+        assert 'Reading from the online drive failed' in str(caught.value)
+        assert caught.value.filename == str(source)
+    else:
+        assert caught.value.strerror == 'Invalid argument'
+    assert target.read_bytes() == b''
+
+
+def test_profile_acl_migrates_metadata_without_touching_existing_subtrees(tmp_path):
+    import win32api
+    import win32con
+    import win32security
+    from PySide6.QtCore import QSettings
+
+    state = tmp_path / 'profile'
+    state.mkdir()
+    engine = FileEngine(state)
+    engine.save()
+    sqlite_path = engine.transfers.path
+    settings = QSettings(str(state / 'settings.ini'), QSettings.IniFormat)
+    settings.setValue('fixture', 42)
+    settings.sync()
+    metadata = (state / 'settings.ini', engine.history_file, sqlite_path)
+    existing_child = state / 'mounts'
+    existing_child.mkdir()
+    everyone = win32security.CreateWellKnownSid(win32security.WinWorldSid, None)
+    system = win32security.CreateWellKnownSid(win32security.WinLocalSystemSid, None)
+    token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY)
+    try:
+        user = win32security.GetTokenInformation(token, win32security.TokenUser)[0]
+    finally:
+        token.Close()
+    descriptor_flags = win32security.DACL_SECURITY_INFORMATION
+    acl = win32security.ACL()
+    acl.AddAccessAllowedAce(win32security.ACL_REVISION, win32con.GENERIC_ALL, user)
+    acl.AddAccessAllowedAce(win32security.ACL_REVISION, win32con.GENERIC_READ, everyone)
+    acl.AddAccessAllowedAceEx(win32security.ACL_REVISION, win32con.CONTAINER_INHERIT_ACE,
+                              win32con.GENERIC_READ, everyone)
+    for path in (state, *metadata):
+        win32security.SetNamedSecurityInfo(str(path), win32security.SE_FILE_OBJECT,
+                                           descriptor_flags, None, None, acl, None)
+
+    def readers(path):
+        descriptor = win32security.GetNamedSecurityInfo(str(path), win32security.SE_FILE_OBJECT, descriptor_flags)
+        dacl = descriptor.GetSecurityDescriptorDacl()
+        return {str(dacl.GetAce(index)[2]) for index in range(dacl.GetAceCount())}
+
+    assert all(str(everyone) in readers(path) for path in (state, *metadata, existing_child))
+    prior_child = readers(existing_child)
+    windows_native.protect_profile_metadata(state)
+    engine.save()
+    settings.setValue('fixture', 43)
+    settings.sync()
+    store_job = engine.transfers.create([tmp_path / 'source'], tmp_path, 'keep')
+    assert FileEngine(state).transfers.get(store_job['id']) == store_job
+    assert QSettings(str(state / 'settings.ini'), QSettings.IniFormat).value('fixture', type=int) == 43
+    with engine.transfers.connection() as database:
+        database.execute('UPDATE jobs SET data = ? WHERE id = ?', ('{}', store_job['id']))
+        journal = state / 'transfers.sqlite3-journal'
+        assert journal.is_file()
+        assert readers(journal) == {str(user), str(system)}
+    for path in (state, *metadata):
+        assert readers(path) == {str(user), str(system)}
+    assert readers(existing_child) == prior_child
+
+
 @pytest.mark.parametrize('sequence', [(5, 21), (32, 1167), (None, 15)])
 def test_safe_eject_waits_for_native_removal_status(monkeypatch, sequence):
     import pywintypes
@@ -89,6 +303,38 @@ def test_places_do_not_restore_safely_ejected_drive_from_logical_letters(window,
     assert [button.text() for button in window.place_buttons].count('SanDisk (D:)') == 1
 
 
+def test_removable_place_keeps_saved_position_under_a_different_letter(window, monkeypatch):
+    import win32api
+    import win32file
+    from opencommander import windows_devices
+
+    first = Path('E:/')
+    second = Path('W:/')
+    original_id = r'\\?\Volume{aaa}'
+    replacement_id = r'\\?\Volume{bbb}'
+    inventory = {}
+    monkeypatch.setattr(windows_native, 'drive_roots', lambda: list(inventory))
+    monkeypatch.setattr(win32file, 'GetDriveType', lambda root: 2)
+    monkeypatch.setattr(win32file, 'GetVolumeNameForVolumeMountPoint', lambda root: inventory[Path(root)])
+    monkeypatch.setattr(win32api, 'GetVolumeInformation', lambda root: ('Fixture',))
+    monkeypatch.setattr(windows_devices, 'locations', lambda: [])
+
+    def places(devices):
+        inventory.clear()
+        inventory.update(devices)
+        window.integration_locations = [row for row in windows_native.locations() if Path(row['path']) in inventory]
+        window.update_places()
+        return [button.place_key for button in window.place_buttons]
+
+    window.place_order = ['device:' + str(first), 'trash']
+    stable_order = ['device:' + original_id.casefold(), 'trash']
+    assert places({first: original_id})[:2] == stable_order
+    assert places({})[0] == 'trash'
+    assert places({first: replacement_id})[0] == 'trash'
+    assert places({second: original_id, first: replacement_id})[:2] == stable_order
+    assert json.loads(window.settings.value('place_order')) == stable_order
+
+
 def test_media_defaults_use_bundled_codecs_and_preserve_explicit_overrides(monkeypatch):
     from opencommander.platform_support import initialize
     # The autouse fixture wraps Popen in a function to launch POSIX test scripts.
@@ -105,12 +351,279 @@ def test_media_defaults_use_bundled_codecs_and_preserve_explicit_overrides(monke
     assert [os.environ[name] for name in names] == ['windows', 'd3d11va', 'd3d11va']
 
 
+def test_unsupported_windows_smb_metadata_warns_but_real_io_errors_fail(tmp_path, monkeypatch):
+    import ctypes
+    import win32file
+    from opencommander import windows_native
+
+    source, destination = tmp_path / 'photo.jpg', tmp_path / 'nas'
+    source.write_bytes(b'complete image fixture')
+    destination.mkdir()
+    monkeypatch.setattr(win32file, 'GetDriveType', lambda _: win32file.DRIVE_REMOTE)
+    engine = FileEngine(tmp_path / 'state')
+
+    def unsupported(*_):
+        raise ctypes.WinError(50)
+
+    monkeypatch.setattr(windows_native, 'set_times', unsupported)
+    operation = engine.transfer([source], destination)
+    assert (destination / source.name).read_bytes() == source.read_bytes()
+    assert any('Some file attributes unsupported' in item for item in operation['warnings'])
+    engine.undo(operation['id'])
+
+    def io_failure(*_):
+        raise ctypes.WinError(1117)
+
+    monkeypatch.setattr(windows_native, 'set_times', io_failure)
+    with pytest.raises(OSError) as caught:
+        engine.transfer([source], destination)
+    assert caught.value.winerror == 1117
+    assert source.exists() and not (destination / source.name).exists()
+
+    from opencommander.platform_support import native_path
+    monkeypatch.setattr(win32file, 'GetDriveType', lambda _: win32file.DRIVE_FIXED)
+    with pytest.raises(OSError) as local:
+        engine.unsupported_provider_feature(ctypes.WinError(50), native_path(destination), 'optional')
+    assert local.value.winerror == 50
+
+
+@pytest.mark.parametrize('queued', [False, True])
+@pytest.mark.parametrize('move', [False, True])
+def test_windows_network_copy_blocks_corrupt_staging_before_replacing_destination(tmp_path, monkeypatch, queued, move):
+    from opencommander.platform_support import native_path
+    from opencommander.transfer_store import guards_for
+
+    source, destination = tmp_path / 'source.bin', tmp_path / 'target'
+    destination.mkdir()
+    original = destination / source.name
+    original.write_bytes(b'existing destination')
+    payload = b'q' * (1024 * 1024)
+    source.write_bytes(payload)
+    monkeypatch.setattr(windows_native, 'lexical_remote_location',
+                        lambda path: Path(path).is_relative_to(native_path(destination)))
+    sync = os.fsync
+    damaged = []
+
+    def corrupt_staged_write(descriptor):
+        if os.fstat(descriptor).st_size == len(payload):
+            offset = os.lseek(descriptor, 0, os.SEEK_CUR)
+            os.lseek(descriptor, 123, os.SEEK_SET)
+            os.write(descriptor, b'!')
+            os.lseek(descriptor, offset, os.SEEK_SET)
+            damaged.append(True)
+        return sync(descriptor)
+
+    monkeypatch.setattr(os, 'fsync', corrupt_staged_write)
+    engine = FileEngine(tmp_path / 'state')
+    job_id = None
+    if queued:
+        job = engine.transfers.create([source], destination, 'replace',
+                                      guards_for([source, destination]), move=move)
+        job_id = job['id']
+    with pytest.raises(SafetyError, match='Copy checksum mismatch'):
+        engine.transfer([source], destination, move=move, conflict='replace', job_id=job_id)
+    assert damaged == [True]
+    assert source.read_bytes() == payload and original.read_bytes() == b'existing destination'
+    assert not engine.history
+    if queued:
+        from opencommander.resumable_copy import discard
+        assert engine.transfers.get(job_id)['status'] == 'blocked'
+        discard(engine, job_id)
+    assert list(destination.iterdir()) == [original]
+
+
+@pytest.mark.parametrize('queued', [False, True])
+@pytest.mark.parametrize('move', [False, True])
+def test_windows_network_copy_rechecks_source_after_corrupt_read(tmp_path, monkeypatch, queued, move):
+    from opencommander import resumable_copy
+    from opencommander.platform_support import native_path
+    from opencommander.transfer_store import guards_for
+
+    source, damaged, destination = tmp_path / 'source.bin', tmp_path / 'damaged.bin', tmp_path / 'target'
+    destination.mkdir()
+    original = destination / source.name
+    original.write_bytes(b'existing destination')
+    payload = b'q' * (1024 * 1024)
+    source.write_bytes(payload)
+    damaged.write_bytes(payload[:123] + b'p' + payload[124:])
+    source_path = native_path(source)
+    target_path = native_path(destination)
+    monkeypatch.setattr(windows_native, 'lexical_remote_location',
+                        lambda path: Path(path) == source_path or Path(path).is_relative_to(target_path))
+    opens = []
+
+    if queued:
+        open_regular = resumable_copy.open_regular
+
+        def first_read(path, flags):
+            if path == source_path and not opens:
+                opens.append(path)
+                return os.open(damaged, os.O_RDONLY | os.O_BINARY)
+            return open_regular(path, flags)
+
+        monkeypatch.setattr(resumable_copy, 'open_regular', first_read)
+    else:
+        open_path = Path.open
+
+        def first_path_read(path, mode='r', *args, **kwargs):
+            if path == source_path and mode == 'rb' and not opens:
+                opens.append(path)
+                return open_path(damaged, mode, *args, **kwargs)
+            return open_path(path, mode, *args, **kwargs)
+
+        monkeypatch.setattr(Path, 'open', first_path_read)
+
+    engine = FileEngine(tmp_path / 'state')
+    job_id = None
+    if queued:
+        job_id = engine.transfers.create([source], destination, 'replace',
+                                         guards_for([source, destination]), move=move)['id']
+    with pytest.raises(SafetyError, match='Source checksum mismatch on readback'):
+        engine.transfer([source], destination, move=move, conflict='replace', job_id=job_id)
+    assert opens == [source_path]
+    assert source.read_bytes() == payload and original.read_bytes() == b'existing destination'
+    assert not engine.history
+    if queued:
+        assert engine.transfers.get(job_id)['status'] == 'blocked'
+        resumable_copy.discard(engine, job_id)
+    assert list(destination.iterdir()) == [original]
+
+
 def test_atomic_rename_does_not_replace_case_insensitive_destination(tmp_path):
     source, target = tmp_path / 'source', tmp_path / 'Target'
     source.write_bytes(b'new'); target.write_bytes(b'old')
     with pytest.raises(FileExistsError):
         rename_new(source, tmp_path / 'target')
     assert source.read_bytes() == b'new' and target.read_bytes() == b'old'
+
+
+@pytest.mark.parametrize('method', ['new_file', 'mkdir'])
+def test_create_and_undo_maximum_windows_name(tmp_path, method):
+    from opencommander.platform_support import native_path
+
+    directory = tmp_path / 'target'
+    directory.mkdir()
+    name = 'x' * 251 + '.txt'
+    target = native_path(directory / name)
+    assert len(name) == 255 and len(str(directory / name)) > 260
+    engine = FileEngine(tmp_path / 'state')
+    try:
+        getattr(engine, method)(directory, name)
+        assert target.is_dir() if method == 'mkdir' else target.is_file()
+        with pytest.raises(FileExistsError):
+            getattr(engine, method)(directory, name)
+        with pytest.raises(OSError):
+            getattr(engine, method)(directory, name + 'x')
+        FileEngine(engine.state_dir).undo()
+        assert not target.exists()
+    finally:
+        import shutil
+        shutil.rmtree(native_path(directory))
+
+
+@pytest.mark.parametrize('queued', [False, True])
+def test_copy_and_undo_existing_maximum_windows_name(tmp_path, queued):
+    import shutil
+    from opencommander.operations import Cancelled
+    from opencommander.platform_support import native_path
+    from opencommander.transfer_store import guards_for
+
+    origin, directory = tmp_path / 'source', tmp_path / 'target'
+    origin.mkdir()
+    directory.mkdir()
+    source = origin / ('x' * 251 + '.txt')
+    target = directory / source.name
+    payload = bytes(range(256)) * 8192
+    native_path(source).write_bytes(payload)
+    engine = FileEngine(tmp_path / 'state')
+
+    try:
+        if queued:
+            job = engine.transfers.create([source], directory, 'keep', guards_for([source, directory]))
+
+            def pause(*_):
+                engine.pause.set()
+                engine.cancel.set()
+
+            engine.progress = pause
+            with pytest.raises(Cancelled):
+                engine.transfer([source], directory, job_id=job['id'])
+            assert engine.transfers.get(job['id'])['status'] == 'paused'
+            assert not native_path(target).exists()
+            engine = FileEngine(engine.state_dir)
+            operation = engine.transfer([source], directory, job_id=job['id'])
+            assert not engine.transfers.jobs()
+        else:
+            operation = engine.transfer([source], directory)
+        assert native_path(target).read_bytes() == payload
+        FileEngine(engine.state_dir).undo(operation['id'])
+        assert not native_path(target).exists()
+        assert native_path(source).read_bytes() == payload
+
+        native_path(target).write_bytes(b'existing target')
+        kept = engine.transfer([source], native_path(directory), conflict='keep')
+        destination = Path(kept['records'][0]['destination'])
+        assert len(destination.name) == 255 and destination.suffix == '.txt'
+        assert destination.name != source.name and native_path(destination).read_bytes() == payload
+        FileEngine(engine.state_dir).undo(kept['id'])
+        assert not native_path(destination).exists()
+        assert native_path(target).read_bytes() == b'existing target'
+    finally:
+        shutil.rmtree(native_path(origin))
+        shutil.rmtree(native_path(directory))
+
+
+def test_rename_and_undo_maximum_windows_name(tmp_path):
+    from opencommander.platform_support import native_path
+
+    short = tmp_path / 'original.txt'
+    long = tmp_path / ('x' * 251 + '.txt')
+    payload = b'original file'
+    short.write_bytes(payload)
+    engine = FileEngine(tmp_path / 'state')
+    try:
+        engine.rename(short, long.name)
+        assert not short.exists() and native_path(long).read_bytes() == payload
+        FileEngine(engine.state_dir).undo()
+        assert short.read_bytes() == payload and not native_path(long).exists()
+
+        engine = FileEngine(engine.state_dir)
+        engine.rename(short, long.name)
+        engine.rename(long, short.name)
+        FileEngine(engine.state_dir).undo()
+        assert not short.exists() and native_path(long).read_bytes() == payload
+    finally:
+        native_path(long).unlink(missing_ok=True)
+
+
+def test_history_and_queue_in_windows_profile_beyond_max_path(tmp_path):
+    import shutil
+    from opencommander.platform_support import native_path
+
+    state_dir = tmp_path / ('profile-' + 'a' * 128) / ('state-' + 'b' * 128)
+    assert len(str(state_dir)) > 260
+    source = tmp_path / 'source.bin'
+    source.write_bytes(b'persistent history and queue')
+    target = tmp_path / 'target'
+    target.mkdir()
+
+    try:
+        engine = FileEngine(state_dir)
+        job = engine.transfers.create([source], target, 'keep')
+        restarted = FileEngine(state_dir)
+        assert restarted.transfers.get(job['id']) == job
+        operation = restarted.transfer([source], target, job_id=job['id'])
+        assert (target / source.name).read_bytes() == source.read_bytes()
+
+        restored = FileEngine(state_dir)
+        assert not restored.transfers.jobs()
+        restored.undo(operation['id'])
+        assert not (target / source.name).exists()
+        assert source.read_bytes() == b'persistent history and queue'
+    finally:
+        state_path = native_path(state_dir)
+        if state_path.is_dir():
+            shutil.rmtree(state_path)
 
 
 def test_undo_retains_copy_when_recovery_path_exceeds_max_path(tmp_path):
@@ -196,6 +709,65 @@ def test_windows_hidden_attribute(tmp_path):
     assert listing(tmp_path, hidden=True)[0].name == path.name
 
 
+def test_exfat_undo_requires_same_volume_and_unchanged_content(tmp_path, monkeypatch):
+    path = tmp_path / 'original.txt'
+    path.write_bytes(b'original')
+    identity = dict(root=path.anchor, filesystem='exFAT', device='fixture')
+    monkeypatch.setattr(windows_native, 'mount_identity', lambda path: identity.copy())
+    engine = FileEngine(tmp_path / 'state')
+    engine.rename(path, 'renamed.txt')
+    operation = engine.history[-1]
+    renamed = path.with_name('renamed.txt')
+    assert operation['records'][0]['snapshot_version'] == 3
+
+    identity['device'] = 'different fixture'
+    with pytest.raises(SafetyError, match='original exFAT volume'):
+        engine.undo(operation['id'])
+    assert renamed.read_bytes() == b'original'
+    identity['device'] = 'fixture'
+    original_times = renamed.stat()
+    renamed.write_bytes(b'modified')
+    os.utime(renamed, ns=(original_times.st_atime_ns, original_times.st_mtime_ns))
+    with pytest.raises(SafetyError, match='file changed'):
+        engine.undo(operation['id'])
+    renamed.write_bytes(b'original')
+    os.utime(renamed, ns=(original_times.st_atime_ns, original_times.st_mtime_ns))
+    engine.undo(operation['id'])
+    assert path.read_bytes() == b'original'
+
+
+def test_copy_preserves_native_hidden_file_and_directory(tmp_path):
+    import win32api
+    import win32con
+    from opencommander.filesystem import listing
+
+    source, destination = tmp_path / 'source', tmp_path / 'destination'
+    source.mkdir()
+    destination.mkdir()
+    hidden_file = source / 'private.txt'
+    hidden_directory = source / 'private-folder'
+    visible_file = source / 'visible.txt'
+    hidden_file.write_bytes(b'hidden file')
+    hidden_directory.mkdir()
+    (hidden_directory / 'child.txt').write_bytes(b'visible child')
+    visible_file.write_bytes(b'visible file')
+    for path in (hidden_file, hidden_directory):
+        attributes = win32api.GetFileAttributes(str(path))
+        attributes &= ~win32con.FILE_ATTRIBUTE_NORMAL
+        win32api.SetFileAttributes(str(path), attributes | win32con.FILE_ATTRIBUTE_HIDDEN)
+
+    engine = FileEngine(tmp_path / 'state')
+    operation = engine.transfer([source], destination)
+    copied = destination / source.name
+    assert [entry.name for entry in listing(copied)] == [visible_file.name]
+    assert (copied / hidden_file.name).read_bytes() == hidden_file.read_bytes()
+    assert (copied / hidden_directory.name / 'child.txt').read_bytes() == b'visible child'
+    assert (copied / visible_file.name).read_bytes() == visible_file.read_bytes()
+    engine.undo(operation['id'])
+    assert not copied.exists()
+    assert hidden_file.exists() and hidden_directory.exists()
+
+
 def test_credentials_use_windows_vault_without_plaintext_file(tmp_path):
     import secrets
     secret = secrets.token_urlsafe(24) + 'ü'
@@ -236,6 +808,54 @@ def test_external_mount_namespace_overrides_are_not_shared(tmp_path, monkeypatch
                          '--drive-shared-with-me'], 'remote:', root)])
     monkeypatch.setattr(Path, 'is_mount', lambda self: self == root)
     assert windows_mounts.discover() == []
+
+
+@pytest.mark.parametrize('option, expected', [('full', True), ('writes', True), ('minimal', False), ('off', False)])
+def test_windows_writeback_detection_uses_destination_mount_mode(tmp_path, monkeypatch, option, expected):
+    from opencommander import provider_mounts
+
+    root = tmp_path / 'cloud'
+    monkeypatch.setattr(provider_mounts, '_roots', {root})
+    monkeypatch.setattr(windows_mounts, 'processes', lambda: [(None, ['--vfs-cache-mode=' + option], 'remote:', root)])
+    assert windows_mounts.writeback_cache_enabled(root / 'folder') is expected
+    assert not windows_mounts.writeback_cache_enabled(tmp_path / 'unrelated')
+
+
+def test_external_mount_config_requires_an_owned_local_regular_file(tmp_path, monkeypatch):
+    import _winapi
+    import win32security
+    from opencommander import windows_native
+
+    config = tmp_path / 'rclone.conf'
+    config.write_text('[fixture]\ntype = dropbox\n', encoding='utf-8')
+    root = tmp_path / 'cloud'
+    monkeypatch.setattr(Path, 'is_mount', lambda path: path == root)
+
+    def discover(*options):
+        args = ['rclone.exe', 'mount', 'fixture:Photos', str(root), *options]
+        monkeypatch.setattr(windows_mounts, 'processes', lambda: [(None, args, 'fixture:Photos', root)])
+        return windows_mounts.discover()
+
+    (profile,) = discover('--config', str(config))
+    assert profile['kind'] == 'dropbox' and profile['remote_base'] == 'fixture:Photos'
+    assert discover('--config') == []
+    alias = tmp_path / 'alias'
+    _winapi.CreateJunction(str(tmp_path), str(alias))
+    try:
+        with monkeypatch.context() as guard:
+            guard.setattr(windows_native, 'open_regular', lambda *args: pytest.fail('Untrusted path was opened'))
+            assert discover('--config', str(alias / config.name)) == []
+            assert discover('--config', '//fixture.invalid/share/rclone.conf') == []
+            assert discover('--config', config.name) == []
+    finally:
+        alias.rmdir()
+
+    foreign = win32security.ConvertStringSidToSid('S-1-5-18')
+    monkeypatch.setattr(win32security, 'GetSecurityInfo', lambda *args:
+                         SimpleNamespace(GetSecurityDescriptorOwner=lambda: foreign))
+    monkeypatch.setattr(windows_mounts.configparser.ConfigParser, 'read_string',
+                        lambda *args: pytest.fail('Foreign metadata was parsed'))
+    assert discover('--config=' + str(config)) == []
 
 
 def test_shell_registration_is_per_user_and_quoted(monkeypatch):
@@ -364,6 +984,48 @@ def test_mount_control_credential_does_not_resolve_mount_leaf(tmp_path, monkeypa
         windows_native.keyring(root, 'test-mount-control', 'clear')
 
 
+@pytest.mark.parametrize('detaches', [True, False])
+def test_unmount_retains_control_until_volume_probe_confirms_detachment(tmp_path, monkeypatch, detaches):
+    from opencommander import provider_mounts
+
+    root = tmp_path / 'mount'
+    monkeypatch.setattr(provider_mounts, '_roots', {root})
+    events = []
+
+    def keyring(path, identifier, action):
+        assert path == root and identifier == 'mount-control'
+        events.append(action)
+        if action == 'lookup':
+            return json.dumps(dict(port=47321, password='test-only'))
+
+    def quit_request(request, timeout):
+        assert request.full_url == 'http://127.0.0.1:47321/core/quit'
+        assert timeout == 10
+        events.append('quit')
+        return io.BytesIO()
+
+    def is_mount(path):
+        assert path == root
+        events.append('probe')
+        if not detaches or events.count('probe') == 1:
+            raise OSError(0, 'Invalid volume name', str(root), 123)
+        return False
+
+    monkeypatch.setattr(windows_native, 'keyring', keyring)
+    monkeypatch.setattr(windows_mounts.urllib.request, 'urlopen', quit_request)
+    monkeypatch.setattr(Path, 'is_mount', is_mount)
+    monkeypatch.setattr(windows_mounts.time, 'sleep', lambda _: None)
+    if detaches:
+        windows_mounts.unmount(root)
+        assert events == ['lookup', 'quit', 'probe', 'probe', 'clear']
+        assert root not in provider_mounts._roots
+    else:
+        with pytest.raises(RuntimeError, match='Mount is still connected'):
+            windows_mounts.unmount(root)
+        assert events == ['lookup', 'quit', *(['probe'] * 100)]
+        assert root in provider_mounts._roots
+
+
 def test_google_shared_choice_routes_to_visible_setup_without_empty_answer_loop(window, monkeypatch):
     window.online_locations(); dialog = window.online_dialog
     dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
@@ -448,11 +1110,13 @@ def test_remote_alias_never_reads_provider_links(tmp_path, monkeypatch, prefix):
     monkeypatch.setattr(provider_mounts, '_roots', {provider})
     original_link, original_read = Path.is_symlink, os.readlink
     def is_link(path):
-        assert path != provider and provider not in path.parents
-        return path == alias or original_link(path)
+        logical = provider_mounts.mount_namespace_path(path)
+        assert logical != provider and provider not in logical.parents
+        return logical == alias or original_link(path)
     def read_link(path):
-        assert Path(path) != provider and provider not in Path(path).parents
-        return prefix + str(provider) if Path(path) == alias else original_read(path)
+        logical = provider_mounts.mount_namespace_path(path)
+        assert logical != provider and provider not in logical.parents
+        return prefix + str(provider) if logical == alias else original_read(path)
     monkeypatch.setattr(Path, 'is_symlink', is_link)
     monkeypatch.setattr(os, 'readlink', read_link)
     assert windows_native.remote_location(alias / 'folder/photo.jpg')
@@ -463,17 +1127,24 @@ def test_remote_alias_never_reads_provider_links(tmp_path, monkeypatch, prefix):
 def test_transfer_reservations_normalize_native_alias_targets(tmp_path, monkeypatch, prefix):
     from opencommander import filesystem
     from opencommander.transfers_ui import resources, conflicts
+    from opencommander.provider_mounts import mount_namespace_path
     remote, alias = tmp_path / 'provider', tmp_path / 'alias'
     remote.mkdir()
     alias.mkdir()
-    monkeypatch.setattr(filesystem, 'remote_location', lambda path: Path(path) == remote or remote in Path(path).parents)
+    def is_remote(path):
+        logical = mount_namespace_path(path)
+        return logical == remote or remote in logical.parents
+    monkeypatch.setattr(filesystem, 'remote_location', is_remote)
     monkeypatch.setattr(windows_native, 'lexical_remote_location', filesystem.remote_location)
     original_link = Path.is_symlink
     def local_link(path):
         assert not filesystem.remote_location(path), 'Scheduler must not stat provider paths'
-        return path == alias or original_link(path)
+        return mount_namespace_path(path) == alias or original_link(path)
     monkeypatch.setattr(Path, 'is_symlink', local_link)
-    monkeypatch.setattr(os, 'readlink', lambda path: prefix + str(remote) if Path(path) == alias else pytest.fail('Unexpected alias read'))
+    def read_alias(path):
+        assert mount_namespace_path(path) == alias, 'Unexpected alias read'
+        return prefix + str(remote)
+    monkeypatch.setattr(os, 'readlink', read_alias)
     copy = dict(sources=[str(remote / 'source')], directory=str(tmp_path / 'destination'))
     move = dict(sources=[str(alias / 'source')], directory=str(tmp_path / 'other'), move=True)
     assert conflicts(resources(copy), resources(move))

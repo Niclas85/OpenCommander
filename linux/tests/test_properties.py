@@ -48,12 +48,23 @@ def test_archive_properties_use_member_not_container(tmp_path):
     assert result['path'].endswith('!/folder/a.txt')
 
 
-def test_cloud_locations_include_icloud_and_custom_dropbox(tmp_path):
+def test_cloud_locations_include_icloud_and_custom_dropbox(tmp_path, monkeypatch):
     for name in ('Google Drive', 'OneDrive', 'iCloud Drive', 'Company Dropbox'):
         (tmp_path / name).mkdir()
-    (tmp_path / '.dropbox').mkdir()
-    (tmp_path / '.dropbox/info.json').write_text(json.dumps({'personal': {'path': str(tmp_path / 'Company Dropbox')}}))
+    if os.name == 'nt':
+        local_app_data = tmp_path / 'AppData' / 'Local'
+        monkeypatch.setenv('LOCALAPPDATA', str(local_app_data))
+        monkeypatch.setenv('OneDrive', str(tmp_path / 'OneDrive'))
+        monkeypatch.setenv('OneDriveConsumer', str(tmp_path / 'OneDrive'))
+        monkeypatch.delenv('OneDriveCommercial', raising=False)
+        dropbox = local_app_data / 'Dropbox'
+    else:
+        dropbox = tmp_path / '.dropbox'
+    dropbox.mkdir(parents=True)
+    (dropbox / 'info.json').write_text(
+        json.dumps({'personal': {'path': str(tmp_path / 'Company Dropbox')}}), encoding='utf-8')
     locations = cloud_locations(tmp_path)
+    assert len(locations) == 4
     assert set(locations) == {tmp_path / name for name in ('Google Drive', 'OneDrive', 'iCloud Drive', 'Company Dropbox')}
 
 

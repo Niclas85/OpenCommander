@@ -7,7 +7,7 @@ import time
 import json
 
 from PySide6.QtCore import QLockFile, QTimer
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
 from .ui import MainWindow
 from . import __version__
 from .platform_support import PLATFORM_NAME, data_directory
@@ -53,6 +53,17 @@ def main():
             return 0
         print('OpenCommander is already using this profile. Please close the older version and restart.', file=sys.stderr)
         return 1
+    if os.name == 'nt':
+        from .windows_native import protect_profile_metadata
+        try:
+            protect_profile_metadata(state)
+        except OSError as error:
+            message = f'Windows-Profil konnte nicht geschützt werden / Could not secure the Windows profile.\n{error}'
+            if args.smoke_test or args.screenshot:
+                print(message, file=sys.stderr)
+            else:
+                QMessageBox.critical(None, 'OpenCommander', message)
+            return 1
     window = MainWindow(state, args.left, args.right)
     server = listen(window, socket_name(state))
     window.show()
