@@ -1,0 +1,38 @@
+# OpenCommander Linux – vollständige Abnahme und Fehlerkorrektur
+
+**Auftrag für Codex auf dem Linux-Rechner.** Prüfe OpenCommander mit derselben Prüftiefe wie bei der macOS-Abnahme. Führe die 158 Prüffälle in der tatsächlichen Linux-App durch und bewerte jeden der 300 Regressionsbefunde aus der Mac-Abnahme. Behebe alle auf Linux reproduzierten Produktfehler und prüfe die Korrekturen im neu gebauten Paket. Arbeite bei fehlenden Geräten, Konten oder Freigaben mit den unabhängigen Fällen weiter.
+
+## Ausgangslage und Unterlagen
+
+- Repository [Niclas85/OpenCommander](https://github.com/Niclas85/OpenCommander). Referenz ist `origin/codex/linux-desktop` auf `4f8a05db4085697646bb1a543f1fc9591d18f62e`. Die Linux-App und Paketierung liegen unter `linux/`. Der Qt-Funktionskern unter `linux/opencommander/` wird mit Windows geteilt. Prüfe zuerst den tatsächlich vorhandenen Branch, die App-Version und neuere Linux-Korrekturen. Behalte lokale Änderungen bei.
+- Der [Linux-Prüf- und Korrekturbericht](opencommander-linux-pruef-und-korrekturbericht-2026-12-08.md) enthält den dokumentierten Stand, bekannte Korrekturen, priorisierte Nachtests und den vollständigen Fallindex.
+- [Linux-Abnahme-CSV](linux-abnahmefaelle.csv) enthält die 158 Fälle mit Ausgangslage, Schritten, Soll und leeren Ergebnisfeldern für diese neue Abnahme. [Linux-Referenzplan](../linux/docs/testplan/testfaelle.json) ist der unveränderte Referenzplan. Die CSV hält die vereinbarten Abweichungen für WebDAV und SAFE-06 ausdrücklich fest.
+- [Linux-Regressions-CSV](linux-mac-regressions-nachtest.csv) enthält alle 300 REG-IDs und 533 Zuordnungen zu Fall-IDs. [Gemeinsames Fehlerregister](cross-platform-regressions.md) · [Historische Mac-Nachtests](windows-regressions-from-macos.md). Der zweite Dateiname stammt aus der früheren Windows-Übergabe. Verwende daraus die Mac-Beobachtungen und das fachliche Soll für die passende Linux-Funktion.
+- Der Linux-CI-Job zum Referenzstand bestand 433 automatisierte Tests und baute das x86_64-ZIP. Frühere Linux-Live- und Paketnachweise stehen in den Unterlagen des Referenzstands. Ordne sie dem jeweils geprüften Build und der Umgebung zu. [Linux-CI-Job](https://github.com/Niclas85/OpenCommander/actions/runs/40656986305/job/122710317083) · [Linux-Testprotokoll](https://github.com/Niclas85/OpenCommander/blob/4f8a05db4085697646bb1a543f1fc9591d18f62e/linux/TESTING.md)
+
+## Prüfumfang
+
+- Teste das reguläre Linux-Paket in einer Desktop-Sitzung. Notiere Distribution, Architektur, Kernel, Desktop-Umgebung, Wayland oder X11, Version und Paket-SHA-256. Prüfe, soweit verfügbar, die tatsächlichen Mausgesten und den Austausch mit Nautilus oder dem vorhandenen Dateimanager. Der sichtbare Test im installierten Paket hat Vorrang vor einem reinen Backend- oder VM-Lauf.
+- **START-03 bleibt enthalten.** Prüfe auf einem separaten Linux-Testprofil, ob die bestätigte Ordnerzuordnung für `inode/directory` tatsächlich greift, öffne einen normalen Ordner über den Desktop und stelle die ursprüngliche Zuordnung danach wieder her. Halte die Zuordnung und den beobachteten Desktop-Aufruf getrennt fest. Die Mac-Ausnahme betrifft den Finder.
+- **WebDAV ist ausgenommen.** `SERVER-08` umfasst SMB/NAS über GIO/GVFS oder den unterstützten Linux-Netzwerkweg. Prüfe echtes Anmelden, Listen, Kopieren und das Verhalten bei einer Unterbrechung.
+- **SAFE-06** ist wie im Übergabepaket für Windows als kurzer Funktionslauf mit höchstens 500 MB in der physischen App vorgesehen. Nutze für normale Dateitests kleine, eindeutig markierte Prüfdaten. Nutze Metadaten für Vorschaugrenzen, wenn die App sie vor dem Inhaltsabruf auswertet. Führe gezielte Lastmessungen nur für die dafür vorgesehenen Fälle durch.
+- Nutze eigene Testordner und getrennte Testautorisierungen, wenn Zugangsdaten widerrufen oder gewechselt werden. Bestehende Anmeldungen können für normale Zugriffstests weiterverwendet werden. Gib keine Passwörter, Token oder privaten Dateilisten in Belege. App-Neustarts sind Teil der Abnahme. Starte den Rechner dafür nicht neu.
+
+## Arbeitsauftrag
+
+1. **Ausgangszustand festhalten.** Dokumentiere den tatsächlichen Linux-Build, bekannte Vorprüfungen, zugängliche Hardware, Cloud-Konten und NAS. Prüfe Paketstart und beide Dateibereiche. Nutze `linux/README.md` und `linux/TESTING.md` für die zum Stand passenden Build- und Testbefehle. Arbeite im vorhandenen Linux-Aufgabenbranch oder verwende für notwendige Änderungen einen `codex/`-Branch.
+2. **P0 vor P1 und P2 bearbeiten.** Beginne mit Kopieren, Verschieben, Ersetzen, Quellschutz, Rückgängig und Wiederaufnahme in der App. Prüfe danach Netzwerk- und Cloud-Ausfall, NTFS↔NAS und Explorer-Äquivalente im vorhandenen Linux-Dateimanager. Ziehe unabhängige Fälle vor, wenn ein Zugang oder ein Gerät fehlt.
+3. **Jeden Mac-Befund auf Linux bewerten.** Verwende dieselbe Nutzeraktion und das fachliche Soll. Prüfe auf Linux insbesondere GIO/GVFS, Freedesktop-Zuordnungen, Wayland/X11, `rclone`/FUSE, Secret Service und den erkannten NTFS-Treiber. Falls ein Befund nur Finder, macOS-Schlüsselbund, FSKit oder einen Mac-Testtreiber betrifft, begründe das pro REG-ID und prüfe eine vorhandene Linux-Entsprechung.
+4. **Reproduzierte Fehler korrigieren.** Halte zuerst die genaue Abfolge, das Ist und das Soll fest. Behebe die Ursache im Linux-Adapter oder im gemeinsamen Qt-Kern. Führe einen gezielten Regressionstest aus und wiederhole Fehler- und Gegenprobe im neu gebauten Paket. Wenn gemeinsam verwendeter Code geändert wird, führe auch die vorhandenen plattformübergreifenden Prüfungen aus. Bestehende Profile, Übertragungsjournale und Rückgängig-Einträge müssen weiter funktionieren.
+5. **Aktuelle Produktlücken nachziehen.** Prüfe den gewünschten Link auf `https://haenggi.vip` in Hilfe/Info und ergänze ihn, falls er im aktuellen Paket fehlt. Prüfe die jüngsten Mac-Befunde zu Dateilisten, Wiederanmeldung, Cloud-Ersetzen, Sicherung des Originals, Historie und Seitennavigation mit den Linux-Abläufen. Dokumentiere ein Angebot, das an einem Linux-Systemdienst oder Anbieter scheitert, mit dem echten Fehlerzustand.
+6. **Geprüftes Paket abschliessen.** Baue das endgültige Linux-Paket. Wiederhole die von den Änderungen betroffenen Fälle, den Paketstart und die kritischen Datenintegritätsprüfungen. Halte Commit, Paket-SHA-256, native Ergebnisse, automatisierte Tests und verbleibende Blockaden fest.
+
+## Belege und Abschlusskriterien
+
+**158 Prüffälle.** Trage Linux-Build, Ergebnis, Ist-Beobachtung, Beleg und Fehler-ID ein. Verwende «Bestanden», «Fehlgeschlagen», «Blockiert» oder «Nicht zutreffend» mit Begründung. Aktuelle native Fälle und frühere CI-Ergebnisse separat zählen. Bei einem Teilnachweis den noch fehlenden Schritt benennen.
+
+**300 Regressionsbefunde.** Bewerte jeden Eintrag als «Reproduziert und behoben», «Bereits behoben und nachgeprüft», «Nachgestellt, Fehler tritt nicht auf», «Nur Mac/Testablauf» oder «Blockiert». Eine Korrektur ist erst durch den dokumentierten Nachtest im neuen Build abgeschlossen. Erfasse neu gefundene Linux-Fehler zusätzlich und verknüpfe sie mit den betreffenden Fall-IDs.
+
+Bei Transfers gehören Quell- und Zielzustand, Grössen und Byte- oder SHA-256-Vergleich in den Beleg. Bei Fortsetzung und Rückgängig denselben Auftrag und das Ergebnis im Dateisystem identifizieren. Bei externem Drag-and-drop die sichtbare Mausgeste und das tatsächliche Ergebnis an Quelle und Ziel belegen. Bei Hardwaretests Dateisystem, Treiber und echtes Gerät notieren.
+
+**Abgabe.** Aktualisierte Abnahme- und Regressions-CSV, Linux-Abschlussbericht mit Zahlen und Blockaden, Codekorrekturen mit Commit und Nachtesten sowie das geprüfte Linux-Paket mit Build und Prüfsumme. Eine öffentliche Veröffentlichung ist ein eigener Schritt.
