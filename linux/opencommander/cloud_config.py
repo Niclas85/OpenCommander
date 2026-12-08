@@ -13,6 +13,18 @@ class CloudSetupError(RuntimeError):
     """Saved configuration needs the login assistant, rather than another mount."""
 
 
+def icloud_session_expired(text):
+    if any(term in text for term in ('trust token expired', 'session expired', 'invalid session', 'invalid global session')):
+        return True
+    return bool(re.search(r'\b421\b', text) and any(term in text for term in
+                ('failed to validate session', 'apple session validation', 'icloud session validation')))
+
+
+def icloud_session_message():
+    return ('Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. '
+            '/ The iCloud session expired. Sign in again and complete device verification.')
+
+
 def login_error(kind, error):
     """Translate known failures without echoing provider replies or credentials."""
     if kind == 'drive':
@@ -30,9 +42,8 @@ def login_error(kind, error):
                     '/ Google request limit reached; try again later.')
     if kind == 'iclouddrive':
         text = str(error).lower()
-        if any(term in text for term in ('trust token expired', 'session expired', 'invalid session')):
-            return ('Die iCloud-Sitzung ist abgelaufen. „Neue Anmeldung beginnen“ wählen und den neuen Code bestätigen. '
-                    '/ The iCloud session expired. Start a new sign-in and approve the new verification code.')
+        if icloud_session_expired(text):
+            return icloud_session_message()
         if 'missing pcs cookies' in text or 'requestpcs:' in text:
             return ('iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben '
                     'und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.')

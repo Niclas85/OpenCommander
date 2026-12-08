@@ -168,6 +168,13 @@ def main():
         QTimer.singleShot(0, start_gui_copy)
     if args.screenshot or args.smoke_test:
         smoke_deadline = time.monotonic() + 20
+
+        def exit_after_window_closes():
+            if window.isVisible():
+                QTimer.singleShot(50, exit_after_window_closes)
+            else:
+                app.exit(exit_status[0])
+
         def finish():
             if args.smoke_test and (not smoke_copy['done'] or not smoke_download[0]) and time.monotonic() < smoke_deadline:
                 QTimer.singleShot(100, finish)
@@ -189,7 +196,10 @@ def main():
                     args.smoke_report.write_text(json.dumps(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
                         image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],
                         gui_copy=smoke_copy['done'] and not smoke_copy['error'])), encoding='utf-8')
-                window.close()
+            window.close()
+            # A packaged Qt session can keep running after the main window
+            # closes. These command-line diagnostics are one-shot operations.
+            exit_after_window_closes()
         QTimer.singleShot(2000, finish)
     result = app.exec()
     server.close()

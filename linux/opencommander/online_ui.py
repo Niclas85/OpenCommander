@@ -19,7 +19,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QLayout, QSizePolicy, QCheckBox)
+    QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QLayout, QSizePolicy, QCheckBox, QApplication)
 from .desktop import host_environment
 from .filesystem import remote_location
 from . import rclone_runtime
@@ -498,9 +498,14 @@ class OnlineDialog(QDialog):
         self.browser_button.clicked.connect(self.open_browser)
         self.browser_button.hide()
         layout.addWidget(self.browser_button)
+        self.copy_browser_button = QPushButton('Anmeldelink kopieren' if self.de else 'Copy sign-in link')
+        self.copy_browser_button.setAutoDefault(False)
+        self.copy_browser_button.clicked.connect(self.copy_browser)
+        self.copy_browser_button.hide()
+        layout.addWidget(self.copy_browser_button)
         cancel_button = QPushButton('Abbrechen / Cancel')
         cancel_button.setObjectName('cancelOnlineLogin')
-        cancel_button.clicked.connect(lambda: self.cancel.set())
+        cancel_button.clicked.connect(self.cancel_online_login)
         layout.addWidget(cancel_button)
         restart = QPushButton('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
         def reset():
@@ -544,6 +549,7 @@ class OnlineDialog(QDialog):
         self.cancel = threading.Event()
         self.browser_url = None
         self.browser_button.hide()
+        self.copy_browser_button.hide()
         self.progress.show()
         self.next_button.setEnabled(False)
         self.open_button.setEnabled(False)
@@ -561,6 +567,7 @@ class OnlineDialog(QDialog):
             self.pending = False
             self.browser_url = None
             self.browser_button.hide()
+            self.copy_browser_button.hide()
             self.progress.hide()
             self.next_button.setEnabled(True)
             self.open_button.setEnabled(True)
@@ -820,7 +827,20 @@ class OnlineDialog(QDialog):
     def open_browser(self):
         if not self.pending or self.cancel.is_set() or not self.browser_url:
             return
-        self.open_browser_url(self.browser_url)
+        opened = self.open_browser_url(self.browser_url)
+        self.copy_browser_button.setVisible(not opened)
+
+    def copy_browser(self):
+        if self.pending and not self.cancel.is_set() and self.browser_url:
+            QApplication.clipboard().setText(self.browser_url)
+            self.status.setText('Anmeldelink kopiert. Öffne ihn im Browser.' if self.de else
+                                'Sign-in link copied. Open it in your browser.')
+
+    def cancel_online_login(self):
+        self.cancel.set()
+        self.browser_url = None
+        self.browser_button.hide()
+        self.copy_browser_button.hide()
 
     def open_icloud_web(self):
         if self.pending or self.provider.currentData() != 'iclouddrive':
@@ -1247,13 +1267,13 @@ class OnlineDialog(QDialog):
 
     def reject(self):
         if self.pending:
-            self.cancel.set()
+            self.cancel_online_login()
         else:
             super().reject()
 
     def closeEvent(self, event):
         if self.pending:
-            self.cancel.set()
+            self.cancel_online_login()
             event.ignore()
         else:
             super().closeEvent(event)

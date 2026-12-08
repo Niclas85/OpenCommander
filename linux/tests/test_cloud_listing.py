@@ -225,3 +225,30 @@ def test_google_project_quota_has_actionable_help_and_no_immediate_retries(monke
         assert 'PRIVATE_FIXTURE' not in str(error.value)
         assert error.value.cooldown == 60
     assert len(calls) == 1
+
+
+@pytest.mark.parametrize('detail, expected', [
+    ('failed to validate session: HTTP error 421', 'iCloud-Sitzung ist abgelaufen'),
+    ('HTTP 421: Invalid global session', 'iCloud-Sitzung ist abgelaufen'),
+    ('HTTP 421: unrelated request error', 'Cloud-Ordner nicht erreichbar'),
+])
+def test_icloud_421_listing_distinguishes_session_from_other_errors(detail, expected):
+    from opencommander.cloud_listing import provider_error
+    diagnostic = provider_error(detail + '\nsynthetic-private-reply')
+    assert expected in str(diagnostic)
+    assert 'synthetic-private-reply' not in str(diagnostic)
+    assert not diagnostic.retryable
+
+
+def test_icloud_421_invalid_session_discards_cached_files(monkeypatch):
+    listing = CloudListings()
+    monkeypatch.setattr(cloud_listing, 'query', lambda *_: [{'Name': 'old-fixture.txt'}])
+    assert listing.read('icloud', [], threading.Event())
+
+    def failed(*args):
+        raise cloud_listing.provider_error('HTTP 421: Invalid global session')
+
+    monkeypatch.setattr(cloud_listing, 'query', failed)
+    with pytest.raises(CloudError, match='Gerätebestätigung'):
+        listing.read('icloud', [], threading.Event())
+    assert 'icloud' not in listing.cache

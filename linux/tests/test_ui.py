@@ -3674,3 +3674,26 @@ def test_oauth_provider_switch_clears_other_provider_identity_and_invalid_id_is_
     assert not dialog.pending and 'Invalid public application identifier' in dialog.status.text()
     assert dialog.google_client_secret.isHidden()
     dialog.close()
+
+
+def test_google_browser_failure_copies_only_active_sign_in_link(window, app, monkeypatch):
+    from opencommander import online_ui
+    dialog = online_ui.OnlineDialog(window)
+    dialog.show()
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    clipboard = app.clipboard()
+    clipboard.setText('previous value')
+    url = 'http://localhost:53682/auth?state=test-attempt'
+    monkeypatch.setattr(online_ui.QDesktopServices, 'openUrl', lambda url: False)
+    dialog.pending = True
+    dialog.browser_ready(dialog.cancel, url)
+    assert dialog.copy_browser_button.isVisible()
+    assert url not in dialog.status.text()
+    dialog.copy_browser_button.click()
+    assert clipboard.text() == url
+    dialog.findChild(online_ui.QPushButton, 'cancelOnlineLogin').click()
+    assert not dialog.copy_browser_button.isVisible()
+    clipboard.setText('replacement value')
+    dialog.copy_browser()
+    assert clipboard.text() == 'replacement value'
+    dialog.close()

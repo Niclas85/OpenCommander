@@ -23,6 +23,9 @@ def test_google_failure_explains_action_without_echoing_private_reply(error, exp
     ('SRP complete: HTTP error 401 Unauthorized', '401'),
     ('Missing PCS cookies from the request', 'Webzugriff'),
     ('trust token expired', 'iCloud-Sitzung ist abgelaufen'),
+    ('failed to validate session: HTTP error 421', 'iCloud-Sitzung ist abgelaufen'),
+    ('HTTP 421: Invalid global session', 'iCloud-Sitzung ist abgelaufen'),
+    ('HTTP 421: unrelated request error', 'iCloud-Anmeldung fehlgeschlagen'),
     ('password: base64 decode failed when revealing password - is it obscured?', 'Passwort'),
 ])
 def test_icloud_auth_failure_explains_category_without_echoing_reply(error, expected):

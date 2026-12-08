@@ -6,6 +6,7 @@ import threading
 import time
 import weakref
 
+from .cloud_config import icloud_session_expired, icloud_session_message
 from .desktop import host_environment
 
 
@@ -25,6 +26,8 @@ class CloudRows(list):
 def provider_error(stderr):
     # Only classify stderr: never display provider output or credential fragments.
     value = stderr.lower()
+    if '421' in value and icloud_session_expired(value):
+        return CloudError(icloud_session_message())
     if 'defaultperminuteperproject' in value:
         return CloudError('Google-Anfragelimit der gemeinsamen Anwendung erreicht. Unter Einstellungen → Online-Orte '
                           'eine eigene Google-Client-ID verwenden und erneut anmelden. Bitte mindestens eine Minute warten. / '
