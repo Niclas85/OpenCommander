@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import json
 import re
+import ssl
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -44,10 +45,17 @@ def _request(route, token, *, etag=None):
         if status in (401, 403):
             raise RuntimeError('OneDrive-Anmeldung oder Berechtigung prüfen. / Check OneDrive sign-in and permissions.') from None
         raise RuntimeError(f'OneDrive-Anfrage fehlgeschlagen (HTTP {status}). / OneDrive request failed.') from None
-    except (URLError, TimeoutError, OSError):
+    except (URLError, OSError) as error:
         if etag:
             raise RuntimeError('Ergebnis unklar. OneDrive-Papierkorb und Dateiliste prüfen. / Check the OneDrive recycle bin and file list.') from None
-        raise RuntimeError('OneDrive ist vorübergehend nicht erreichbar. / OneDrive is temporarily unreachable.') from None
+        reason = error.reason if isinstance(error, URLError) else error
+        if isinstance(reason, ssl.SSLCertVerificationError):
+            raise RuntimeError('OneDrive-Zertifikat konnte nicht geprüft werden. / Could not verify the OneDrive TLS certificate.') from None
+        # Report only the exception class and numeric system code. Provider
+        # replies, proxy addresses and request headers can contain account data.
+        error_number = getattr(reason, 'errno', None)
+        detail = f'{type(reason).__name__} {error_number}' if isinstance(error_number, int) else type(reason).__name__
+        raise RuntimeError(f'OneDrive ist vorübergehend nicht erreichbar ({detail}). / OneDrive is temporarily unreachable.') from None
     except (ValueError, UnicodeError):
         pass
     raise RuntimeError(_UNVERIFIED)

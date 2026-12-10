@@ -2,7 +2,7 @@ from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 from threading import Event
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 import pytest
 
@@ -119,3 +119,15 @@ def test_windows_menu_requires_one_identified_onedrive_item(tmp_path, monkeypatc
     menu, item_action = action_for_selection()
     assert not item_action.isEnabled()
     assert app is QApplication.instance()
+
+
+def test_network_error_redacts_address_and_provider_details(monkeypatch):
+    class Opener:
+        def open(self, request, timeout):
+            raise URLError(ConnectionError(1234, 'private proxy address'))
+
+    monkeypatch.setattr(onedrive_recycle, 'build_opener', lambda *_: Opener())
+    with pytest.raises(RuntimeError, match='ConnectionError 1234') as result:
+        onedrive_recycle._request('/fixture', 'fixture-token')
+    assert 'private proxy address' not in str(result.value)
+    assert 'fixture-token' not in str(result.value)
