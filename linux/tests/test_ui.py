@@ -1137,7 +1137,8 @@ def test_open_with_selected_application_and_cancel(window, app, monkeypatch):
     monkeypatch.setattr(integrations, 'invoke', invoke)
     window.actions['open_with'].trigger()
     wait(app, lambda: window.status.text() in ('Abgebrochen', 'Cancelled'))
-    assert calls == [('open-with', str(pane.directory / 'Grüße.txt'))]
+    path = str(pane.directory / 'Grüße.txt')
+    assert calls == [('open-with', {'path': path, 'owner': int(window.winId())} if os.name == 'nt' else path)]
     assert not window.engine.history
     assert window.status.text() in ('Abgebrochen', 'Cancelled')
     assert (pane.directory / 'Grüße.txt').exists()

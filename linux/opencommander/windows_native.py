@@ -329,13 +329,14 @@ def dispatch(action, identifier):
         class OpenAsInfo(ctypes.Structure):
             _fields_ = [('path', wintypes.LPCWSTR), ('class_name', wintypes.LPCWSTR), ('flags', wintypes.DWORD)]
 
-        info = OpenAsInfo(identifier, None, 4)  # OAIF_EXEC opens the selected file.
+        path, owner = (identifier['path'], identifier['owner']) if isinstance(identifier, dict) else (identifier, None)
+        info = OpenAsInfo(path, None, 4)  # OAIF_EXEC opens the selected file.
         picker = ctypes.windll.shell32.SHOpenWithDialog
         picker.argtypes = [wintypes.HWND, ctypes.POINTER(OpenAsInfo)]
         picker.restype = ctypes.c_long
         pythoncom.CoInitialize()
         try:
-            result = picker(None, ctypes.byref(info))
+            result = picker(owner, ctypes.byref(info))
         finally:
             pythoncom.CoUninitialize()
         if result not in (0, -2147023673):  # HRESULT_FROM_WIN32(ERROR_CANCELLED)

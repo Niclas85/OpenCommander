@@ -1751,8 +1751,11 @@ class MainWindow(QMainWindow):
             return
         de = self.language == 'de'
         from .integrations import invoke
+        owner = int(self.winId()) if os.name == 'nt' else None
+
         def choose():
-            return invoke('open-with', str(self.materialize(entry)))
+            path = str(self.materialize(entry))
+            return invoke('open-with', {'path': path, 'owner': owner} if owner else path)
         def done(result):
             if not result['launched']:
                 self.status.setText('Abgebrochen' if de else 'Cancelled')

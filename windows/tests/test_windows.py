@@ -28,9 +28,10 @@ def test_open_with_uses_native_picker_without_requesting_default_changes(monkeyp
     import ctypes
 
     file = r'C:\Test Ordner\Bild ä.png'
+    request = {'path': file, 'owner': 1024}
 
     def picker(parent, reference):
-        assert parent is None
+        assert parent == 1024
         info = ctypes.cast(reference, picker.argtypes[1]).contents
         assert (info.path, info.class_name, info.flags) == (file, None, 4)
         return result
@@ -38,9 +39,9 @@ def test_open_with_uses_native_picker_without_requesting_default_changes(monkeyp
     monkeypatch.setattr(ctypes.windll, 'shell32', SimpleNamespace(SHOpenWithDialog=picker))
     if launched is None:
         with pytest.raises(OSError, match='0x80004005'):
-            windows_native.dispatch('open-with', file)
+            windows_native.dispatch('open-with', request)
     else:
-        assert windows_native.dispatch('open-with', file) == {'launched': launched}
+        assert windows_native.dispatch('open-with', request) == {'launched': launched}
 
 
 def test_directory_size_skips_known_links_and_continues_after_a_missing_entry(tmp_path, monkeypatch):
