@@ -231,7 +231,9 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
             modified = datetime.fromisoformat(row.get('ModTime', '').replace('Z', '+00:00')).timestamp()
         except (ValueError, OverflowError, AttributeError):
             modified = 0
-        result.append(Entry(name, Path(directory) / name, row['IsDir'], max(0, row.get('Size', 0)), modified))
+        provider_id = row.get('ID')
+        result.append(Entry(name, Path(directory) / name, row['IsDir'], max(0, row.get('Size', 0)), modified,
+                            provider_id=provider_id if isinstance(provider_id, str) else ''))
     return CloudRows(result, rows.warning)
 
 

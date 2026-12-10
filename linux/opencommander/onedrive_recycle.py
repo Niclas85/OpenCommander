@@ -1,0 +1,132 @@
+"""Conditional OneDrive recycle operations for app-managed Windows connections."""
+import configparser
+from dataclasses import dataclass
+from datetime import datetime
+import json
+import re
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+
+_GRAPH = 'https://graph.microsoft.com/v1.0'
+_CHANGED = 'OneDrive-Element hat sich geändert. Dateiliste neu laden. / OneDrive item changed; reload the folder.'
+_UNVERIFIED = 'OneDrive-Element konnte nicht sicher zugeordnet werden. / Could not verify the OneDrive item.'
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, message, headers, url):
+        return None
+
+
+def _request(route, token, *, etag=None):
+    method = 'DELETE' if etag else 'GET'
+    headers = {'Authorization': 'Bearer ' + token, 'Cache-Control': 'no-cache'}
+    if etag:
+        headers['If-Match'] = etag
+    request = Request(_GRAPH + route, headers=headers, method=method)
+    try:
+        with build_opener(_NoRedirect).open(request, timeout=10) as response:
+            if etag:
+                if response.status != 204:
+                    raise RuntimeError('OneDrive-Papierkorb nicht bestätigt. / OneDrive did not confirm recycling.')
+                return
+            data = response.read(65537)
+            if len(data) <= 65536:
+                value = json.loads(data)
+                if isinstance(value, dict):
+                    return value
+    except HTTPError as error:
+        with error:
+            status = error.code
+        if status in (404, 412):
+            raise RuntimeError(_CHANGED) from None
+        if status in (401, 403):
+            raise RuntimeError('OneDrive-Anmeldung oder Berechtigung prüfen. / Check OneDrive sign-in and permissions.') from None
+        raise RuntimeError(f'OneDrive-Anfrage fehlgeschlagen (HTTP {status}). / OneDrive request failed.') from None
+    except (URLError, TimeoutError, OSError):
+        if etag:
+            raise RuntimeError('Ergebnis unklar. OneDrive-Papierkorb und Dateiliste prüfen. / Check the OneDrive recycle bin and file list.') from None
+        raise RuntimeError('OneDrive ist vorübergehend nicht erreichbar. / OneDrive is temporarily unreachable.') from None
+    except (ValueError, UnicodeError):
+        pass
+    raise RuntimeError(_UNVERIFIED)
+
+
+@dataclass(frozen=True)
+class RecycleTarget:
+    drive: str
+    item: str
+    etag: str
+
+
+def _session(config, profile_id):
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        parser.read(config, encoding='utf-8-sig')
+        section = parser[profile_id]
+        drive = section['drive_id']
+        token = json.loads(section['token'])['access_token']
+        if (section.get('type') != 'onedrive' or section.get('region', 'global') != 'global'
+                or any(section.get(key) for key in ('root_folder_id', 'tenant_url'))
+                or not isinstance(token, str) or not re.fullmatch(r'[!-~]+', token)
+                or not re.fullmatch(r'[A-Za-z0-9._!~-]+', drive)):
+            raise ValueError()
+    except (KeyError, TypeError, ValueError, configparser.Error, OSError):
+        raise RuntimeError('Diese OneDrive-Verbindung unterstützt den direkten Papierkorb nicht. / Direct recycling is unavailable for this OneDrive connection.') from None
+    return drive, token
+
+
+def prepare_recycle(config, profile_id, relative, entry, cancel):
+    from .operations import Cancelled
+
+    if cancel.is_set():
+        raise Cancelled()
+    parts = relative.split('/')
+    if not all(part and part not in ('.', '..') and '\\' not in part and part.isprintable() for part in parts):
+        raise RuntimeError(_UNVERIFIED)
+    if parts[-1] != entry.name or entry.link or entry.member:
+        raise RuntimeError(_UNVERIFIED)
+    drive, token = _session(config, profile_id)
+    item_id = entry.provider_id
+    if '#' in item_id:
+        owner, _, item_id = item_id.partition('#')
+        if owner != drive:
+            raise RuntimeError(_UNVERIFIED)
+    if not re.fullmatch(r'[A-Za-z0-9._!~-]+', item_id):
+        raise RuntimeError(_UNVERIFIED)
+    base = '/drives/' + quote(drive, safe='')
+    path_route = base + '/root:/' + '/'.join(quote(part, safe='') for part in parts)
+    item = _request(path_route, token)
+    parent = item.get('parentReference')
+    etag = item.get('eTag')
+    facets_match = isinstance(item.get('folder' if entry.directory else 'file'), dict)
+    if (item.get('id') != item_id or item.get('name') != entry.name or not facets_match
+            or any(key in item for key in ('remoteItem', 'root', 'deleted'))
+            or not isinstance(parent, dict) or parent.get('driveId') != drive or not parent.get('id')
+            or not isinstance(etag, str) or not re.fullmatch(r'"[ !#-~]+"', etag)):
+        raise RuntimeError(_CHANGED)
+    if not entry.directory:
+        info = item.get('fileSystemInfo')
+        changed = info.get('lastModifiedDateTime') if isinstance(info, dict) else None
+        changed = changed or item.get('lastModifiedDateTime')
+        try:
+            modified = datetime.fromisoformat(changed.replace('Z', '+00:00')).timestamp()
+        except (ValueError, AttributeError, OverflowError, OSError):
+            raise RuntimeError(_UNVERIFIED) from None
+        if item.get('size') != entry.size or abs(modified - entry.modified) >= 1:
+            raise RuntimeError(_CHANGED)
+    return RecycleTarget(drive, item_id, etag)
+
+
+def recycle(config, profile_id, target, cancel):
+    from .operations import Cancelled
+
+    if cancel.is_set():
+        raise Cancelled()
+    drive, token = _session(config, profile_id)
+    if target.drive != drive:
+        raise RuntimeError(_CHANGED)
+    # Never retry an ambiguous DELETE. Another attempt needs a fresh confirmation.
+    route = '/drives/' + quote(drive, safe='') + '/items/' + quote(target.item, safe='')
+    _request(route, token, etag=target.etag)

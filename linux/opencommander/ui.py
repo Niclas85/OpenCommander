@@ -1578,7 +1578,7 @@ class MainWindow(QMainWindow):
                     pane.selection_changed()
         self.run_operation(action, removed)
 
-    def trash_confirmation(self, paths):
+    def file_confirmation_names(self, paths):
         count = len(paths)
         lead = ''
         if count > 1:
@@ -1590,7 +1590,10 @@ class MainWindow(QMainWindow):
         remaining = count - len(examples)
         if remaining:
             examples.append(f'… (+{remaining})')
-        return '\n'.join(filter(None, [self.tr_key('confirm_trash'), lead, *examples]))
+        return '\n'.join(filter(None, [lead, *examples]))
+
+    def trash_confirmation(self, paths):
+        return self.tr_key('confirm_trash') + '\n' + self.file_confirmation_names(paths)
 
     def trash_selected(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:

@@ -18,6 +18,7 @@ class Entry:
     link: bool = False
     member: str | None = None
     error: str = ''
+    provider_id: str = ''
 
 
 def listing(directory: Path, hidden=False, cancel=None):
