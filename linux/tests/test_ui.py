@@ -3741,3 +3741,55 @@ def test_google_browser_failure_copies_only_active_sign_in_link(window, app, mon
     dialog.copy_browser()
     assert clipboard.text() == 'replacement value'
     dialog.close()
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows WinFsp restore')
+def test_windows_restores_both_saved_cloud_views_after_mount(app, tmp_path, monkeypatch):
+    import json
+    import threading
+    from PySide6.QtCore import QSettings
+    from opencommander import online_ui, provider_mounts, ui
+
+    state = tmp_path / 'state'
+    state.mkdir()
+    profile = dict(id='oc_pcloudfixture', name='pCloud', kind='pcloud')
+    mount = online_ui.mount_path(state, profile['id'])
+    nested = mount / 'saved-folder'
+    settings = QSettings(str(state / 'settings.ini'), QSettings.IniFormat)
+    settings.setValue('online_profiles', json.dumps([profile]))
+    settings.setValue('pane1', str(mount))
+    settings.setValue('pane2', str(nested))
+    settings.sync()
+    started, allow_mount = threading.Event(), threading.Event()
+    calls = []
+
+    def mount_profile(main, saved, cancel):
+        calls.append(saved['id'])
+        started.set()
+        if not allow_mount.wait(5) or cancel.is_set():
+            raise RuntimeError('fixture mount cancelled')
+        provider_mounts.register(mount)
+        return mount
+
+    monkeypatch.setattr(online_ui, 'mount_profile', mount_profile)
+    monkeypatch.setattr(online_ui, 'list_cloud', lambda *args: [])
+    monkeypatch.setattr(ui, 'remote_location', provider_mounts.managed)
+    monkeypatch.setattr(ui, 'listing', lambda *args, **kwargs: [])
+    monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
+    main = MainWindow(state)
+    try:
+        main.show()
+        wait(app, started.is_set)
+        assert [pane.directory for pane in main.panes] != [mount, nested]
+        allow_mount.set()
+        wait(app, lambda: [pane.directory for pane in main.panes] == [mount, nested])
+        assert all(pane.remote for pane in main.panes)
+        assert main.active is main.panes[0]
+        assert calls == [profile['id']]
+    finally:
+        allow_mount.set()
+        main.close()
+        wait(app, lambda: not main.isVisible())
+        main.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
+        provider_mounts._roots.discard(mount)

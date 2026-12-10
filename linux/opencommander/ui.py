@@ -939,11 +939,26 @@ class MainWindow(QMainWindow):
         split = QSplitter(Qt.Horizontal)
         downloads = Path(QStandardPaths.writableLocation(QStandardPaths.DownloadLocation))
         from .platform_support import root_directory
-        defaults = [left or self.settings.value('pane1', str(root_directory())), right or self.settings.value('pane2', str(downloads or Path.home()))]
+        local_defaults = (root_directory(), downloads or Path.home())
+        defaults = [left or self.settings.value('pane1', str(local_defaults[0])),
+                    right or self.settings.value('pane2', str(local_defaults[1]))]
+        from .external_cloud import profile_at_path
+        online_views = {}
         for index, path in enumerate(defaults, 1):
-            pane = Pane(self, index, Path(path))
+            path = Path(path)
+            # The provider registry is not populated at startup. Avoid asking
+            # QFileSystemModel or QImageReader to probe a restored WinFsp path.
+            online = profile_at_path(self, path) if os.name == 'nt' else None
+            pane = Pane(self, index, local_defaults[index - 1] if online else path)
             self.panes.append(pane)
             split.addWidget(pane)
+            if online:
+                profile, relative = online
+                views = online_views.setdefault(profile['id'], (profile, []))[1]
+                views.append((pane, pane.generation, relative))
+        for profile, views in online_views.values():
+            QTimer.singleShot(0, lambda profile=profile, views=views:
+                              self.open_online_profile(profile, restored_views=views))
         split.setSizes([700, 700])
         self.content_splitter = QSplitter(Qt.Vertical)
         self.content_splitter.setObjectName('fileTransferSplitter')
@@ -2246,21 +2261,24 @@ class MainWindow(QMainWindow):
             dialog.saved.setCurrentIndex(index)
             dialog.edit_saved()
 
-    def open_online_profile(self, profile):
+    def open_online_profile(self, profile, *, restored_views=()):
         if self.closing:
             return
         from .online_ui import mount_profile, mount_path
         if not hasattr(self, 'server_secrets'):
             self.server_secrets = {}
         path = mount_path(self.state_dir, profile['id'])
-        if remote_location(path):
-            self.connection_opened(path)
-            return
+        if not restored_views:
+            from .provider_mounts import managed
+            if (managed(path) if os.name == 'nt' else remote_location(path)):
+                self.connection_opened(path)
+                return
         pending = getattr(self, 'opening_online', {})
         self.opening_online = pending
         if profile['id'] in pending:
             return
-        if (profile.get('server_login') and profile.get('secret_required', profile.get('auth_mode') == 'password')
+        if (not restored_views and profile.get('server_login')
+                and profile.get('secret_required', profile.get('auth_mode') == 'password')
                 and not profile.get('remember_secret') and profile['id'] not in self.server_secrets):
             secret, accepted = QInputDialog.getText(self, profile['name'],
                 'Passwort / Passphrase' if self.language == 'de' else 'Password / Passphrase', QLineEdit.Password)
@@ -2283,7 +2301,7 @@ class MainWindow(QMainWindow):
             if error:
                 self.status.setText(str(error) + ' · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit')
                 from .cloud_config import CloudSetupError
-                if isinstance(error, CloudSetupError):
+                if isinstance(error, CloudSetupError) and not restored_views:
                     self.online_locations()
                     dialog = self.online_dialog
                     if not dialog.pending:
@@ -2294,7 +2312,14 @@ class MainWindow(QMainWindow):
                             dialog.edit_saved()
                             dialog.reconnect_saved()
             else:
-                if pane.generation == generation:
+                if restored_views:
+                    active = self.active
+                    for view, saved_generation, relative in restored_views:
+                        if view.generation == saved_generation:
+                            view.navigate(path / relative if relative else path)
+                    if active is not self.active:
+                        self.activate(active)
+                elif pane.generation == generation:
                     self.connection_opened(path, pane)
                 self.status.setText(('Verbunden: ' if self.language == 'de' else 'Connected: ') + profile['name'])
                 self.update_places()
