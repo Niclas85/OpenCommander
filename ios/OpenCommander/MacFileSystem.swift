@@ -978,6 +978,7 @@ enum HostFileSystem {
         var resolvedPreferencePath: String? = nil
         var externalProvider: String? = nil
         var syncProvider: String? = nil
+        var smbShareURL: URL? = nil
         var preferencePath: String { resolvedPreferencePath ?? url.standardizedFileURL.path }
         var visibleByDefault: Bool { !isLocalArchive && !isDisabled }
         var syncManagementApplication: String? {
@@ -1154,7 +1155,8 @@ enum HostFileSystem {
             let local = !loopback && isLocal && (!userFUSE || insideDirectory)
             let name = local ? (try? url.resourceValues(forKeys: [.volumeNameKey]).volumeName) : nil
             return StorageLocation(name: name ?? url.lastPathComponent, url: url,
-                                   kind: local ? .externalDrive : .networkShare, resolvedPreferencePath: normalized)
+                                   kind: local ? .externalDrive : .networkShare, resolvedPreferencePath: normalized,
+                                   smbShareURL: type == "smbfs" ? mountString(entry.f_mntfromname).flatMap(RemoteConnection.smbMountSource) : nil)
         }
         let providers = resolveProviders(rcloneCandidates)
         return locations.compactMap { location in

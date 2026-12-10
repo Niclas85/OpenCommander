@@ -1053,6 +1053,19 @@ final class MockMicrosoft: URLProtocol {
     }
 
     @MainActor static func main() async throws {
+        if CommandLine.arguments.count == 1 || CommandLine.arguments.dropFirst().elementsEqual(["--file-confirmation-only"]) {
+            let filenames = (1...500).map { "Fixture \($0) " + String(repeating: "界", count: 60) + "\nchild.txt" }
+            let summary = FileConfirmationSummary.message(for: filenames, name: { $0 })
+            let lines = summary.components(separatedBy: "\n")
+            check(lines.count == 6 && lines.first?.contains("500") == true && lines.last == "… (+497)",
+                  "Batch confirmation lost the total or expanded beyond three examples")
+            check(lines[2...4].allSatisfy { $0.unicodeScalars.count <= 48 && $0.hasSuffix(" child.txt") },
+                  "Long filenames lost their extension or introduced extra lines")
+            check(FileConfirmationSummary.message(for: ["Grüsse.txt"], name: { $0 }) == "Grüsse.txt",
+                  "Single ordinary filename should remain readable")
+            print("PASS file confirmation stays compact for 500 long Unicode filenames and preserves count and suffixes")
+            if CommandLine.arguments.count == 2 { return }
+        }
         if CommandLine.arguments.count == 1 || CommandLine.arguments.dropFirst().elementsEqual(["--production-preview-size-limits-only"]) {
             try await productionPreviewSizeLimits()
             if CommandLine.arguments.count == 2 { return }
@@ -1370,6 +1383,31 @@ final class MockMicrosoft: URLProtocol {
         let canonicalFile = try await api.canonicalPath("f!4"), canonicalParent = try await api.canonicalPath("b!2"), canonicalRoot = try await api.canonicalPath(nil)
         check(canonicalFile == "/Projects/Reports/Report.txt" && canonicalParent == "/Projects/Reports" && canonicalRoot == "/",
               "Native stable IDs did not resolve canonical journal paths")
+
+        var listedFile = nodes["f!4"]!
+        listedFile["eTag"] = "listed-version"
+        let selection = try JSONDecoder().decode(OneDriveItem.self, from: JSONSerialization.data(withJSONObject: listedFile))
+        let deletion = try await api.deletionStorage(selection)
+        let access = try deletion.scopes(relative: "").map {
+            CommanderTransferCoordinator.Remote(namespace: $0.namespace, components: $0.components, writing: true)
+        }
+        let pool = CommanderTransferCoordinator(limit: 2)
+        pool.register(.local, wake: {})
+        pool.register(.cloud, wake: {})
+        let failedDownload = UUID()
+        let deleteKey = CommanderTransferCoordinator.Key(owner: .cloud, id: UUID())
+        let claim = CommanderTransferCoordinator.Claim(local: .init(), remote: access)
+        func publishFailedDownload(_ components: [String]) {
+            pool.publish(.cloud, claims: [failedDownload: .init(local: .init(), remote: [
+                .init(namespace: deletion.namespace, components: components, writing: false)
+            ])])
+        }
+        publishFailedDownload(["Projects", "Reports", "Other.txt"])
+        check(pool.acquire(deleteKey, claim: claim), "Unrelated failed download blocked OneDrive deletion")
+        pool.release(deleteKey)
+        publishFailedDownload(["Projects", "Reports", "Report.txt"])
+        check(!pool.acquire(deleteKey, claim: claim), "OneDrive deletion bypassed a failed download of the same item")
+        print("PASS scoped OneDrive deletion permits a sibling of a reserved download and protects the reserved item")
         let absent = try await api.storageEntry("Projects/Reports/New.txt")
         check(absent.entryExists == false && absent.entryProviderID == nil && absent.entryParentProviderID == "b!2", "Native explicit absence invented an ID")
         check(store.value == "entry-refresh", "Native authority lost saved login")

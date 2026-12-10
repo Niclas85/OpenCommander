@@ -224,6 +224,9 @@ struct OneDriveKeychain: OneDriveTokenStore {
         var result: CFTypeRef?
         let status = SecItemCopyMatching(q as CFDictionary, &result)
         if status == errSecItemNotFound { return nil }
+        if status == errSecInteractionNotAllowed || status == errSecNotAvailable {
+            throw CloudProviderErrors.temporary("cloud_keychain_waiting")
+        }
         guard status == errSecSuccess, let data = result as? Data,
               let value = String(data: data, encoding: .utf8) else {
             throw OneDriveFailure.message("OneDrive: Keychain error (\(status)).")
@@ -600,8 +603,10 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
         var loginInProgress = false
         var refreshTask: Task<String, Error>?
         var refreshID: UUID?
+        var refreshCooldown: (generation: UUID, status: Int, until: TimeInterval)?
         var readRevision = 0
         var listingRoot: (id: String, session: UUID)?
+        var recycledItems: [String: (session: UUID, until: TimeInterval)] = [:]
     }
     private var authentication = Authentication()
     private let suppliedDownload: ((URL) async throws -> (URL, URLResponse))?
@@ -880,6 +885,11 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
     private func refreshBearer(expected: UUID) async throws -> String {
         try Task.checkCancellation()
         guard sessionGeneration == expected, !loginInProgress else { throw CancellationError() }
+        if let cooldown = authentication.refreshCooldown, cooldown.generation == expected {
+            let remaining = cooldown.until - monotonicNow()
+            if remaining > 0 { throw OneDriveFailure.temporarilyUnavailable(cooldown.status, retryAfter: remaining) }
+        }
+        authentication.refreshCooldown = nil
         guard let refresh = try store.read(clientID: clientID) else {
             authorizationLost()
             throw OneDriveFailure.signInRequired
@@ -894,6 +904,11 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
         // Read, compare and accept are synchronous on the main actor.
         guard try store.read(clientID: clientID) == refresh else { throw CancellationError() }
         guard http.statusCode == 200 else {
+            if Self.retryableHTTPStatuses.contains(http.statusCode) {
+                let delay = CloudProviderErrors.retryAfter(http.value(forHTTPHeaderField: "Retry-After")) ?? 10
+                authentication.refreshCooldown = (expected, http.statusCode, monotonicNow() + max(10, delay))
+                throw Self.temporaryHTTPFailure(http)
+            }
             if (try? JSONDecoder().decode(OAuthError.self, from: data))?.error == "invalid_grant" {
                 defer { authorizationLost() }
                 try store.write(nil, clientID: clientID)
@@ -931,7 +946,7 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
         let started = monotonicNow()
         let deadline = min(started + readTimeout, readDeadline ?? .infinity)
         if method == "GET", deadline <= started { throw CloudConnection.failure("cloud_timeout") }
-        var request = URLRequest(url: url)
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
         request.httpMethod = method; request.httpBody = body
         var token = try await bearer(readDeadline: method == "GET" ? deadline : nil)
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
@@ -939,6 +954,7 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
         if body != nil { request.setValue(contentType, forHTTPHeaderField: "Content-Type") }
         // Even an unsuccessful response can follow a completed server mutation.
         if method != "GET" { invalidateDisplayReads() }
+        var retriedAuthorization = false
         for attempt in 0..<3 {
         try Task.checkCancellation()
         guard sessionGeneration == expectedSession else { throw CancellationError() }
@@ -990,8 +1006,14 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
                 }
                 if accessToken == token {
                     accessToken = nil; expiresAt = .distantPast
-                    authorizationLost()
                 }
+                if method == "GET", !retriedAuthorization, attempt < 2 {
+                    retriedAuthorization = true
+                    token = try await bearer(readDeadline: deadline)
+                    request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+                    continue
+                }
+                authorizationLost()
                 throw OneDriveFailure.signInRequired
             }
             if http.statusCode == 409 { throw OneDriveFailure.nameConflict }
@@ -1136,11 +1158,13 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
             return try unavailableListing(for: key, reason: cooldown.reason, until: cooldown.until, now: now)
         }
         do {
-            let items = try await sharedListings.value(for: key, joining: alternateKey) {
+            let fetched = try await sharedListings.value(for: key, joining: alternateKey) {
                 try await self.children(of: listingID)
             }
             try Task.checkCancellation()
             guard authentication.readRevision == revision else { throw CancellationError() }
+            pruneRecycledItems()
+            let items = fetched.filter { $0.deleted == nil && authentication.recycledItems[$0.id] == nil }
             let cacheKey = normalizedListingKey(key)
             if listingCache.count >= 32, listingCache[cacheKey] == nil,
                let oldest = listingCache.min(by: { $0.value.elapsed < $1.value.elapsed })?.key { listingCache.removeValue(forKey: oldest) }
@@ -1321,7 +1345,24 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
         guard Self.validName(name) else { throw OneDriveFailure.message("Invalid OneDrive name.") }
         _ = try await request(itemPath(item.id), method: "PATCH", body: JSONSerialization.data(withJSONObject: ["name": name, "@microsoft.graph.conflictBehavior": "fail"]), matching: item.eTag)
     }
-    func recycle(_ item: OneDriveItem) async throws { _ = try await request(itemPath(item.id), method: "DELETE") }
+    func recycle(_ item: OneDriveItem) async throws {
+        _ = try await request(itemPath(item.id), method: "DELETE", matching: item.eTag)
+        noteRecycledItem(item.id)
+    }
+
+    private func pruneRecycledItems() {
+        let now = monotonicNow(), session = sessionGeneration
+        authentication.recycledItems = authentication.recycledItems.filter {
+            $0.value.session == session && $0.value.until > now
+        }
+    }
+
+    private func noteRecycledItem(_ id: String) {
+        // A fresh Graph listing can briefly include an item already in the recycle bin.
+        pruneRecycledItems()
+        authentication.recycledItems[id] = (sessionGeneration, monotonicNow() + 30)
+        NotificationCenter.default.post(name: Self.listingChanged, object: clientID, userInfo: ["recycledItemID": id])
+    }
     func metadata(_ id: String? = nil) async throws -> OneDriveItem {
         let session = sessionGeneration
         let revision = authentication.readRevision
@@ -1414,6 +1455,18 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
         return result
     }
     func storageEntry(_ path: String) async throws -> CloudStorageRoot { try await storageAuthority(path: path) }
+    func deletionStorage(_ item: OneDriveItem) async throws -> CloudStorageRoot {
+        guard item.eTag?.isEmpty == false, item.parentReference?.id != nil,
+              item.root == nil, item.deleted == nil, item.remoteItem == nil else {
+            throw CloudConnection.failure("cloud_changed")
+        }
+        let proof = try await storageAuthority(path: "", referenceID: item.id)
+        guard proof.entryProviderID == item.id, proof.entryParentProviderID == item.parentReference?.id,
+              proof.components.last == item.name, proof.entryIsDirectory == item.isFolder else {
+            throw CloudConnection.failure("cloud_changed")
+        }
+        return proof
+    }
     func canonicalPath(_ id: String?) async throws -> String {
         let proof = try await storageAuthority(path: "", referenceID: id)
         if let id { guard proof.entryProviderID == id || proof.directoryProviderID == id else { throw CloudConnection.failure("cloud_changed") } }
@@ -1740,6 +1793,7 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
         // the folder instead of risking removal of concurrently added content.
         guard !item.isFolder else { throw OneDriveFailure.message("The folder was copied successfully. Its online source was retained because OneDrive cannot atomically verify every child during removal. Move folders within OneDrive, or review and recycle the source explicitly.") }
         _ = try await request(itemPath(item.id), method: "DELETE", matching: tag)
+        noteRecycledItem(item.id)
     }
     func downloadTree(_ item: OneDriveItem) async throws -> URL {
         try await downloadTree(item, checkpoint: nil, progress: nil)

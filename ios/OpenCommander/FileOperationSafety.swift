@@ -16,6 +16,32 @@ extension URL {
     }
 }
 
+enum FileConfirmationSummary {
+    static func name(_ value: String) -> String {
+        let scalars = value.unicodeScalars
+        let visible: String
+        if scalars.count > 48 {
+            visible = String(scalars.prefix(32)) + "…" + String(scalars.suffix(15))
+        } else {
+            visible = value
+        }
+        // A filename can contain line breaks or direction controls. Keep the
+        // alert layout bounded and leave the selected item unchanged.
+        return visible.unicodeScalars.map {
+            CharacterSet.newlines.contains($0) || CharacterSet.controlCharacters.contains($0) ? " " : String($0)
+        }.joined()
+    }
+
+    static func message<Item>(for items: [Item], name itemName: (Item) -> String) -> String {
+        guard items.count > 1 else { return items.first.map { name(itemName($0)) } ?? "" }
+        let examples = items.prefix(3).map { name(itemName($0)) }
+        var lines = [L10n.get("delete_message", items.count), ""] + examples
+        let remaining = items.count - examples.count
+        if remaining > 0 { lines.append("… (+\(remaining))") }
+        return lines.joined(separator: "\n")
+    }
+}
+
 /// Immutable local read/write intent for an operation whose lifetime is
 /// independent of the visible pane. Comparison only, never a replacement for
 /// inode/content checks, security scopes or a filesystem write authorization.

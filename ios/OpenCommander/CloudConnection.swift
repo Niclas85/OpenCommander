@@ -86,6 +86,7 @@ struct CloudConnection: Codable, Equatable {
         case "drive": return "Google Drive"
         case "onedrive": return "OneDrive"
         case "dropbox": return "Dropbox"
+        case "pcloud": return "pCloud"
         case "iclouddrive": return "iCloud Drive"
         default: return kind
         }
@@ -106,7 +107,7 @@ struct CloudConnection: Codable, Equatable {
     }
     static let defaultsKey = "cloud_connections_v1"
     static let iCloudRuntimeExecutableName = "OpenCommanderICloudRclone"
-    static let kinds = ["drive", "onedrive", "dropbox", "iclouddrive"]
+    static let kinds = ["drive", "onedrive", "dropbox", "iclouddrive", "pcloud"]
     private struct StoredRecord {
         let value: Any
         let id: UUID?
@@ -183,7 +184,7 @@ struct CloudConnection: Codable, Equatable {
     }
     static func website(for kind: String) -> URL? {
         let sites = ["drive": "https://drive.google.com/drive/my-drive", "onedrive": "https://onedrive.live.com/",
-                     "dropbox": "https://www.dropbox.com/home", "iclouddrive": "https://www.icloud.com/iclouddrive/"]
+                     "dropbox": "https://www.dropbox.com/home", "pcloud": "https://my.pcloud.com/", "iclouddrive": "https://www.icloud.com/iclouddrive/"]
         return sites[kind].flatMap(URL.init(string:))
     }
     static func trustedSharingURL(_ address: String, kind: String) -> URL? {
@@ -1757,7 +1758,7 @@ struct CloudSetupQuestion: Codable {
         pattern: #"(?m)^description:[ \t]*no code returned by remote server:[ \t]*(access_denied|expired_token)(?=:[ \t]|[ \t]*\r?$)"#)
     static func loginFailure(kind: String, detail: String) -> NSError {
         let value = detail.prefix(16384).lowercased()
-        if ["drive", "dropbox", "onedrive"].contains(kind) {
+        if ["drive", "dropbox", "onedrive", "pcloud"].contains(kind) {
             // rclone's callback error carries the browser's reason separately
             // from arbitrary error descriptions that can include credentials.
             let object = (try? JSONSerialization.jsonObject(with: Data(value.utf8))) as? [String: Any]
@@ -1880,7 +1881,16 @@ enum CloudConfigurationValidator {
     static func validate(_ data: Data, profile: CloudConnection) throws {
         let selected = try selectedSection(data, profile: profile)
         func present(_ key: String) -> Bool { selected[key]?.isEmpty == false }
-        if ["drive", "onedrive", "dropbox"].contains(profile.kind) {
+        if ["drive", "onedrive", "dropbox", "pcloud"].contains(profile.kind) {
+            if profile.kind == "pcloud" {
+                let host = selected["hostname"] ?? ""
+                guard ["", "api.pcloud.com", "eapi.pcloud.com"].contains(host),
+                      !present("auth_url"), !present("token_url"),
+                      !present("username"), !present("password"),
+                      ["", "false"].contains(selected["client_credentials"] ?? "") else {
+                    throw CloudConnection.failure("cloud_invalid")
+                }
+            }
             guard let encoded = selected["token"], let json = encoded.data(using: .utf8),
                   let token = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
                   let access = token["access_token"] as? String, !access.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {

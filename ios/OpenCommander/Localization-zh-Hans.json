@@ -278,6 +278,7 @@
   "media_artists": "艺人",
   "media_disconnect": "断开连接",
   "history_store_error": "无法持久保存历史记录。请检查可用空间和访问权限。恢复数据已保留。",
+  "help_online_open": "打开在线帮助 ↗",
   "more_apps": "haenggi.vip 上的更多应用 ↗",
   "transfer_delete_title": "删除",
   "transfer_details": "详情",

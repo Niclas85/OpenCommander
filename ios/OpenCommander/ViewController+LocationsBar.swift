@@ -3,12 +3,17 @@ import UIKit
 #if targetEnvironment(macCatalyst)
 extension ViewController {
     func createStorageLocationsBar() -> UIView {
+        let controlsHeight: CGFloat = 30
+        let verticalInset: CGFloat = 4
+        let scrollIndicatorSpace: CGFloat = 20
         let container = UIView()
         container.backgroundColor = theme.headerBackground
         container.layer.borderColor = theme.panelBorder.cgColor
         container.layer.borderWidth = 1
         container.layer.cornerRadius = 9
-        container.heightAnchor.constraint(equalToConstant: 38).isActive = true
+        container.heightAnchor.constraint(
+            equalToConstant: controlsHeight + scrollIndicatorSpace + 2 * verticalInset
+        ).isActive = true
 
         let title = UILabel()
         title.text = L10n.get("locations")
@@ -17,7 +22,10 @@ extension ViewController {
         title.setContentHuggingPriority(.required, for: .horizontal)
 
         let scrollView = UIScrollView()
+        scrollView.accessibilityIdentifier = "StorageLocationsScroll"
         scrollView.showsHorizontalScrollIndicator = true
+        scrollView.showsVerticalScrollIndicator = false
+        scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.alwaysBounceHorizontal = true
 
         let stack = UIStackView()
@@ -62,15 +70,17 @@ extension ViewController {
         container.addSubview(row)
 
         NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: container.topAnchor, constant: 4),
-            row.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -4),
+            row.topAnchor.constraint(equalTo: container.topAnchor, constant: verticalInset),
+            row.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -verticalInset),
             row.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 8),
             row.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -6),
             stack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
             stack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
-            stack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
-            stack.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor)
+            stack.heightAnchor.constraint(equalToConstant: controlsHeight),
+            // Keep the reserved strip in the scroll viewport and lock vertical scrolling.
+            scrollView.contentLayoutGuide.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor),
+            stack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -scrollIndicatorSpace)
         ])
 
         reloadStorageLocationsBar()

@@ -84,7 +84,12 @@ extension OneDriveTests {
             do { _ = try await transfer.metadata("owned-file"); fatalError("rejected read succeeded") } catch { }
             check(notices.value.isEmpty, "permission or outage was announced as account expiry")
         }
-        MockMicrosoft.handler = { _ in (401, "{}") }
+        MockMicrosoft.handler = { request in
+            if request.url?.host == "login.microsoftonline.com" {
+                return (200, #"{"access_token":"also-rejected","expires_in":3600}"#)
+            }
+            return (401, "{}")
+        }
         do { _ = try await transfer.metadata("owned-file"); fatalError("unauthorized read succeeded") }
         catch OneDriveFailure.signInRequired { }
         check(notices.value == [client.clientID] && tokens.value == "fixture-refresh",

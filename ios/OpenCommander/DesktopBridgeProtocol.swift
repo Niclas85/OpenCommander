@@ -41,7 +41,7 @@ protocol DesktopBridgeProtocol: Sendable {
     func alternateWebApplications(for url: URL) -> [URL]
     func promptForRename(initialName: String, title: String, cancelTitle: String,
                          completion: @escaping (String?) -> Void) -> Bool
-    func mountSMBShare(_ url: URL, completion: @escaping (Int32, URL?) -> Void)
+    func mountSMBShare(_ url: URL, user: String?, password: String?, completion: @escaping (Int32, URL?) -> Void)
     func previewFile(_ url: URL, closed: @escaping () -> Void) -> Bool
     func chooseApplication(for url: URL, title: String, completion: @escaping (Bool, NSError?) -> Void)
     func unmountedVolumes(completion: @escaping ([[String: String]], NSError?) -> Void)

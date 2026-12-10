@@ -1909,14 +1909,14 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
         }
     }
 
-    func mountSMBShare(_ url: URL, completion: @escaping (Int32, URL?) -> Void) {
+    func mountSMBShare(_ url: URL, user: String?, password: String?, completion: @escaping (Int32, URL?) -> Void) {
         // Use the system's authentication UI and default mount location. The
         // completion reports the mount outcome rather than just URL dispatch.
         let options = NSMutableDictionary(dictionary: ["UIOption": "AllowUI"])
         let mountOptions = NSMutableDictionary()
         var request: AsyncRequestID?
         var finished = false
-        let status = NetFSMountURLAsync(url as CFURL, nil, nil, nil,
+        let status = NetFSMountURLAsync(url as CFURL, nil, user as CFString?, password as CFString?,
                                         options as CFMutableDictionary, mountOptions as CFMutableDictionary,
                                         &request, DispatchQueue.main) { status, _, mountpoints in
             guard !finished else { return }

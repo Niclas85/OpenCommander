@@ -545,6 +545,30 @@ extension ViewController {
         return true
     }
 
+    func recycleOneDriveItem(_ item: OneDriveItem, client: OneDriveClient) async throws {
+        guard !cloudTransferStoreUnavailable, cloudTransferQueue?.storeFailed != true else {
+            showCloudTransferStoreError()
+            throw CloudConnection.failure("transfer_paths_busy")
+        }
+        guard let transferCoordinator else {
+            guard allowForegroundCloudMutation() else { throw CloudConnection.failure("transfer_paths_busy") }
+            try await client.recycle(item)
+            return
+        }
+        let storage = try await client.deletionStorage(item)
+        let access = try storage.scopes(relative: "").map {
+            CommanderTransferCoordinator.Remote(namespace: $0.namespace, components: $0.components, writing: true)
+        }
+        let key = CommanderTransferCoordinator.Key(owner: .cloud, id: UUID())
+        let claim = CommanderTransferCoordinator.Claim(local: CommanderLocalReservation(), remote: access)
+        guard !cloudTransferStoreUnavailable, cloudTransferQueue?.storeFailed != true,
+              transferCoordinator.acquire(key, claim: claim) else {
+            throw CloudConnection.failure("transfer_paths_busy")
+        }
+        defer { transferCoordinator.release(key) }
+        try await client.recycle(item)
+    }
+
     func openSyncApplication(for url: URL) {
         guard let name = HostFileSystem.cloudClientName(for: url) else { return }
         openSyncApplication(named: name)
@@ -957,6 +981,7 @@ extension ViewController {
             return
         }
         let panel = DesktopConnectionsController(bridge: bridge)
+        panel.failedSMBLocations = failedSMBLocations
         panel.iPhoneLocationTitle = { [weak self] count in
             self?.connectedIPhonesLocationTitle(count: count, preferences: DesktopLocationPreferences.load())
         }
@@ -988,6 +1013,9 @@ extension ViewController {
         }
         panel.oneDriveSignInRequested = { [weak self] in
             self?.dismiss(animated: true) { [weak self] in self?.openOneDriveOnline(signIn: true) }
+        }
+        panel.openOneDriveRequested = { [weak self] in
+            self?.dismiss(animated: true) { [weak self] in self?.openOneDriveOnline() }
         }
         panel.openCloudRequested = { [weak self] profile in
             self?.dismiss(animated: true) { [weak self] in self?.openCloudConnection(profile) }
@@ -1041,11 +1069,6 @@ extension ViewController {
                 self.editCloudConnection(profile, customClient: customClient)
             }
         }
-        panel.addRemoteRequested = { [weak self] remote in
-            self?.dismiss(animated: true) { [weak self] in
-                self?.presentLocationSettings(focusing: nil, editing: remote)
-            }
-        }
         panel.applicationRequested = { [weak self] url in
             self?.dismiss(animated: true) {
                 bridge.openFile(url, application: nil) { _, error in
@@ -1063,8 +1086,56 @@ extension ViewController {
 
     @objc func showConnectToServerDialog() {
 #if targetEnvironment(macCatalyst)
-        if smbMountInProgress {
-            updateGlobalStatus(L10n.get("connect_to_server"))
+        if DesktopBridge.shared != nil {
+            guard !smbMountInProgress, presentedViewController == nil else { return }
+            let setup = ServerConnectionSetupController()
+            setup.onSMB = { [weak self] url, user, password, name, reply in
+                guard let self else { reply(.failure(CancellationError())); return }
+                self.mountSMBLocation(url, user: user, password: password) { result in
+                    if case .success = result {
+                        let defaultName = url.lastPathComponent.isEmpty ? (url.host ?? "SMB") : url.lastPathComponent
+                        var locations = DesktopLocationPreferences.load()
+                        if !locations.contains(where: { $0.path == url.absoluteString }) {
+                            locations.append(DesktopLocationPreference(path: url.absoluteString, name: name ?? defaultName,
+                                enabled: true, custom: true))
+                            DesktopLocationPreferences.save(locations)
+                        }
+                        self.reloadStorageLocationsBar()
+                    }
+                    reply(result)
+                }
+            }
+            setup.onSMBOpened = { [weak self] url in
+                guard let self else { return }
+                self.openLocation(url, in: self.activePane ?? self.leftPane)
+            }
+            setup.onSystemOpen = { [weak self] url in
+                UIApplication.shared.open(url, options: [:]) { opened in
+                    self?.updateGlobalStatus(L10n.get(opened ? "server_connection_opened" : "server_connection_failed"))
+                }
+            }
+            setup.onRemoteVerified = { [weak self] profile, password, remember in
+                guard let self else { throw CancellationError() }
+                var connection = profile
+                try RemotePasswordStore.shared.update(&connection, previous: nil, password: password, remember: remember)
+                do { try RemoteConnection.save(RemoteConnection.load() + [connection]) }
+                catch {
+                    try? RemotePasswordStore.shared.remove(connection)
+                    throw error
+                }
+                var locations = DesktopLocationPreferences.load()
+                locations.append(DesktopLocationPreference(path: connection.locationPath, name: connection.name,
+                                                           enabled: true, custom: true))
+                DesktopLocationPreferences.save(locations)
+                self.reloadStorageLocationsBar()
+                return connection
+            }
+            setup.onRemoteOpened = { [weak self] in self?.openRemoteConnection($0) }
+            let navigation = UINavigationController(rootViewController: setup)
+            navigation.modalPresentationStyle = .formSheet
+            navigation.preferredContentSize = CGSize(width: 560, height: 580)
+            navigation.overrideUserInterfaceStyle = darkMode ? .dark : .light
+            present(navigation, animated: true)
             return
         }
 #endif
@@ -1100,33 +1171,68 @@ extension ViewController {
     }
 
 #if targetEnvironment(macCatalyst)
-    func connectSMB(_ url: URL) {
-        guard !smbMountInProgress, let bridge = DesktopBridge.shared else { return }
-        guard let share = RemoteConnection.desktopSMBMount(url) else {
-            updateGlobalStatus(L10n.get("invalid_server_address"))
-            return
+    private func mountSMBLocation(_ url: URL, user: String? = nil, password: String? = nil,
+                                  completion: @escaping (Result<URL, Error>) -> Void) {
+        guard !smbMountInProgress, let bridge = DesktopBridge.shared else {
+            completion(.failure(RemoteConnection.failure("server_connection_failed"))); return
         }
-        let pane = activePane ?? leftPane
-        let revision = pane?.navigationRevision
+        guard let share = RemoteConnection.desktopSMBMount(url) else {
+            completion(.failure(RemoteConnection.failure("invalid_server_address"))); return
+        }
+        let savedURL = RemoteConnection.savedSMBLocationURL(url.absoluteString)
         smbMountInProgress = true
-        updateGlobalStatus(L10n.get("connect_to_server"))
-        bridge.mountSMBShare(share.root) { [weak self, weak pane] status, mountPoint in
+        let mounted: (Int32, URL?) -> Void = { [weak self] status, mountPoint in
             guard let self else { return }
             self.smbMountInProgress = false
             if status == 0, let mountPoint {
+                if let savedURL { self.failedSMBLocations.remove(savedURL) }
+                let directory = share.directory.reduce(mountPoint) { $0.appendingNativePath($1, isDirectory: true) }
+                completion(.success(directory))
+            } else if status == ECANCELED || status == -128 {
+                completion(.failure(CancellationError()))
+            } else {
+                if let savedURL { self.failedSMBLocations.insert(savedURL) }
+                completion(.failure(RemoteConnection.failure(RemoteConnection.desktopSMBFailureMessageKey(status))))
+            }
+        }
+        guard user == nil, password == nil, share.root.pathComponents.count > 1 else {
+            bridge.mountSMBShare(share.root, user: user, password: password, completion: mounted)
+            return
+        }
+        // An already mounted share can be opened through its existing macOS
+        // session. An address without a share still needs the system picker.
+        DispatchQueue.global(qos: .utility).async {
+            let matches = HostFileSystem.mountedStorageLocations(in: URL(fileURLWithPath: "/Volumes", isDirectory: true))
+                .filter { $0.smbShareURL.map { RemoteConnection.matchesSMBMount($0, requested: share.root) } == true }
+            DispatchQueue.main.async {
+                if matches.count == 1, let location = matches.first {
+                    mounted(0, location.url)
+                } else {
+                    bridge.mountSMBShare(share.root, user: nil, password: nil, completion: mounted)
+                }
+            }
+        }
+    }
+
+    func connectSMB(_ url: URL) {
+        guard !smbMountInProgress else { return }
+        let pane = activePane ?? leftPane
+        let revision = pane?.navigationRevision
+        updateGlobalStatus(L10n.get("connect_to_server"))
+        mountSMBLocation(url) { [weak self, weak pane] result in
+            guard let self else { return }
+            switch result {
+            case .success(let directory):
                 self.reloadStorageLocationsBar()
                 if let pane, (self.activePane ?? self.leftPane) === pane, pane.navigationRevision == revision, self.canNavigate(pane) {
-                    let directory = share.directory.reduce(mountPoint) { base, component in
-                        base.appendingNativePath(component, isDirectory: true)
-                    }
                     self.openLocation(directory, in: pane)
                 } else {
                     self.updateGlobalStatus(L10n.get("volume_operation_complete"))
                 }
-            } else if status == ECANCELED || status == -128 {
+            case .failure(let error) where error is CancellationError:
                 self.updateGlobalStatus(L10n.get("history_error_cancelled"))
-            } else {
-                let message = L10n.get(RemoteConnection.desktopSMBFailureMessageKey(status))
+            case .failure(let error):
+                let message = HistoryFailure.presentation(error)
                 self.updateGlobalStatus(message)
                 self.enqueueOperationNotice(title: L10n.get("connect_to_server"), message: message)
             }

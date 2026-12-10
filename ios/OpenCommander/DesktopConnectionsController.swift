@@ -15,13 +15,31 @@ import UIKit
     private enum ServerRow {
         case connectNew
         case smb(DesktopLocationPreference, URL)
+        case mounted(HostFileSystem.StorageLocation, DesktopLocationPreference?)
         case remote(RemoteConnection)
     }
 
+    private enum ConnectionState: String {
+        case checking, active, repair, unavailable, mounted, disconnected
+
+        var label: String { L10n.get("connection_state_" + rawValue) }
+        var color: UIColor {
+            switch self {
+            case .active, .mounted: return .systemGreen
+            case .repair: return .systemOrange
+            case .unavailable: return .systemRed
+            case .checking, .disconnected: return .secondaryLabel
+            }
+        }
+    }
+
     private let bridge: DesktopBridgeProtocol
+    private var connectionStates: [String: ConnectionState] = [:]
+    private var connectionCheck: Task<Void, Never>?
+    var failedSMBLocations = Set<URL>()
     private var locations: [HostFileSystem.StorageLocation] = []
     private var syncedFolders: [HostFileSystem.StorageLocation] { locations.filter { $0.kind == .cloudStorage } }
-    private var volumes: [HostFileSystem.StorageLocation] { locations.filter { $0.kind != .cloudStorage } }
+    private var volumes: [HostFileSystem.StorageLocation] { locations.filter { $0.kind == .externalDrive } }
     private var volumeMetadata: [String: String] = [:]
     private var unmounted: [[String: String]] = []
     private var applications: [[String: String]] = []
@@ -46,6 +64,7 @@ import UIKit
     var openIPhonesRequested: (() -> Void)?
     var connectRequested: (() -> Void)?
     var oneDriveSignInRequested: (() -> Void)?
+    var openOneDriveRequested: (() -> Void)?
     var openCloudRequested: ((CloudConnection) -> Void)?
     var openCloudInOtherPaneRequested: ((CloudConnection) -> Void)?
     var openRemoteRequested: ((RemoteConnection) -> Void)?
@@ -57,7 +76,6 @@ import UIKit
     var removeRemoteRequested: ((RemoteConnection) -> Bool)?
     var removeSMBRequested: ((String) -> Void)?
     var addCloudRequested: ((String, String, Bool) -> Void)?
-    var addRemoteRequested: ((RemoteConnection) -> Void)?
     private var onlineConnections = CloudConnection.load()
     private var serverConnections = RemoteConnection.load()
     private var smbConnections: [(DesktopLocationPreference, URL)] = []
@@ -108,15 +126,29 @@ import UIKit
         return unmounted.filter { matchesFilter($0["name"], $0["identifier"]) }
     }
 
+    private var serverEntries: [ServerRow] {
+        let mountedShares = locations.filter { $0.kind == .networkShare }
+        var saved = smbConnections
+        let mountedRows: [ServerRow] = mountedShares.map { location in
+            guard let source = location.smbShareURL,
+                  let index = saved.firstIndex(where: { RemoteConnection.matchesSavedSMBShareRoot(source, requested: $0.1) }),
+                  mountedShares.filter({ $0.smbShareURL.map { RemoteConnection.matchesSMBMount($0, requested: source) } == true }).count == 1 else {
+                return .mounted(location, nil)
+            }
+            return .mounted(location, saved.remove(at: index).0)
+        }
+        return mountedRows + saved.map { .smb($0.0, $0.1) } + serverConnections.map(ServerRow.remote)
+    }
+
     private var serverRows: [ServerRow] {
-        var rows: [ServerRow] = [.connectNew]
-        rows += smbConnections.map { .smb($0.0, $0.1) }
-        rows += serverConnections.map(ServerRow.remote)
+        let rows: [ServerRow] = [.connectNew] + serverEntries
         guard isFiltering else { return rows }
         return rows.filter { row in
             switch row {
             case .connectNew: return matchesFilter(L10n.get("connect_to_server"), "SMB")
             case .smb(let pref, let url): return matchesFilter(pref.name, url.absoluteString, "SMB")
+            case .mounted(let place, let pref):
+                return matchesFilter(pref?.name, place.displayName, place.url.path, place.smbShareURL?.absoluteString, volumeMetadata[place.url.path])
             case .remote(let r): return matchesFilter(r.name, r.displayAddress, r.scheme)
             }
         }
@@ -206,29 +238,15 @@ import UIKit
     }
 
     private func makeAddConnectionMenu() -> UIMenu? {
-        guard addCloudRequested != nil || addRemoteRequested != nil || connectRequested != nil else { return nil }
+        guard addCloudRequested != nil || connectRequested != nil else { return nil }
         var sections: [UIMenuElement] = []
         if let addCloud = addCloudRequested {
             let cloudActions = CloudSetupPanel.addConnectionActions(addCloud, connectOneDrive: oneDriveSignInRequested)
             sections.append(UIMenu(title: L10n.get("location_group_cloud"), options: .displayInline, children: cloudActions))
         }
-        var serverActions: [UIAction] = []
         if let connect = connectRequested {
-            serverActions.append(UIAction(title: "SMB", image: UIImage(systemName: "externaldrive.connected.to.line.below")) { _ in connect() })
-        }
-        if let addRemote = addRemoteRequested {
-            for scheme in ["sftp", "ftps", "ftp"] {
-                let label = scheme == "sftp" ? "SSH – SFTP" : scheme.uppercased()
-                serverActions.append(UIAction(title: label, image: UIImage(systemName: "server.rack")) { _ in
-                    addRemote(RemoteConnection(name: "", scheme: scheme, host: "", port: scheme == "sftp" ? 22 : 21, user: "", root: "/", keyPath: ""))
-                })
-            }
-            serverActions.append(UIAction(title: L10n.get("remote_ssh_password"), image: UIImage(systemName: "key.fill")) { _ in
-                addRemote(RemoteConnection(name: "", scheme: "sftp", host: "", port: 22, user: "", root: "/", keyPath: "", passwordAuthentication: true))
-            })
-        }
-        if !serverActions.isEmpty {
-            sections.append(UIMenu(title: L10n.get("location_group_server"), options: .displayInline, children: serverActions))
+            let action = UIAction(title: L10n.get("connect_to_server"), image: UIImage(systemName: "server.rack")) { _ in connect() }
+            sections.append(UIMenu(title: L10n.get("location_group_server"), options: .displayInline, children: [action]))
         }
         return sections.isEmpty ? nil : UIMenu(title: L10n.get("connections_add"), children: sections)
     }
@@ -304,12 +322,14 @@ import UIKit
         refreshList()
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refreshList() }
+            MainActor.assumeIsolated { self?.refreshVolumesAndProfiles() }
         }
     }
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         timer?.invalidate(); timer = nil
+        connectionCheck?.cancel()
+        connectionCheck = nil
         invalidateRefresh()
     }
     @objc private func close() { dismiss(animated: true) }
@@ -321,7 +341,7 @@ import UIKit
     private func updateIdleStatus() {
         let driveCount = volumes.count + (iPhoneTitle == nil ? 0 : 1)
         let onlineCount = onlineConnections.count + syncedFolders.count
-        let serverCount = serverConnections.count + smbConnections.count
+        let serverCount = serverEntries.count
         let summary = String(format: L10n.get("connections_summary"), driveCount, onlineCount, serverCount)
         status.text = discoveryError.map { HistoryFailure($0).message } ?? operationNotice ?? summary
     }
@@ -356,6 +376,55 @@ import UIKit
         }
     }
     @objc private func refreshList() {
+        refreshVolumesAndProfiles()
+        checkConnections()
+    }
+
+    private func checkConnections() {
+        guard connectionCheck == nil else { return }
+        let oneDriveID = UserDefaults.commander.string(forKey: "OneDriveApplicationClientID")
+            ?? Bundle.main.object(forInfoDictionaryKey: "OneDriveClientID") as? String ?? ""
+        let checks: [(key: String, make: @MainActor () -> any CommanderOnlineClient)] =
+            (OneDriveClient.validClientID(oneDriveID) ? [("onedrive", { OneDriveClient.browserClient(clientID: oneDriveID) })] : [])
+            + onlineConnections.map { profile in ("cloud:" + profile.id, { CloudFileClient.browserClient(profile) }) }
+            + serverConnections.map { profile in ("remote:" + profile.id, { RemoteFileClient(profile) }) }
+        connectionStates = Dictionary(checks.map { ($0.key, .checking) }, uniquingKeysWith: { first, _ in first })
+        tableView.reloadData()
+        connectionCheck = Task { @MainActor [weak self] in
+            for check in checks {
+                guard !Task.isCancelled else { return }
+                let outcome: ConnectionState
+                do {
+                    let client = check.make()
+                    let online = !(client is RemoteFileClient)
+                    try await DirectoryReadDeadline.read(within: online ? 32 : 12) {
+                        if online { _ = try await client.freshNavigationChildren(of: nil) }
+                        else { _ = try await client.children(of: nil) }
+                    }
+                    outcome = .active
+                } catch {
+                    let failure = HistoryFailure(error)
+                    switch failure.providerKey {
+                    case "remote_auth_failed", "remote_host_key_changed", "remote_host_key_unverified", "remote_tls_failed":
+                        outcome = .repair
+                    default: outcome = failure.accountAction == nil ? .unavailable : .repair
+                    }
+                }
+                guard !Task.isCancelled, let self else { return }
+                self.connectionStates[check.key] = outcome
+                self.tableView.reloadData()
+            }
+            self?.connectionCheck = nil
+        }
+    }
+
+    private func showState(_ state: ConnectionState, detail: String? = nil, in cell: UITableViewCell) {
+        cell.detailTextLabel?.text = [state.label, detail].compactMap { $0 }.joined(separator: " · ")
+        cell.detailTextLabel?.textColor = state.color
+        cell.detailTextLabel?.numberOfLines = 2
+    }
+
+    private func refreshVolumesAndProfiles() {
         refreshIPhones()
         let latestCloud = CloudConnection.load()
         let latestServers = RemoteConnection.load()
@@ -365,6 +434,9 @@ import UIKit
             onlineConnections = latestCloud
             serverConnections = latestServers
             smbConnections = latestSMB
+            connectionCheck?.cancel()
+            connectionCheck = nil
+            checkConnections()
             tableView.reloadData()
             if !mountedRefreshPending && !unmountedRefreshPending { updateIdleStatus() }
         }
@@ -418,7 +490,7 @@ import UIKit
     private func signature() -> [String] {
         var values: [String] = []
         for place in locations {
-            values.append(["place", place.displayName, place.url.path, volumeMetadata[place.url.path] ?? "", String(ejectable.contains(place.url.path))].joined(separator: "\0"))
+            values.append(["place", place.displayName, place.url.path, volumeMetadata[place.url.path] ?? "", String(ejectable.contains(place.url.path)), place.smbShareURL?.absoluteString ?? ""].joined(separator: "\0"))
         }
         for device in unmounted { values.append(["unmounted", device["identifier"] ?? "", device["name"] ?? ""].joined(separator: "\0")) }
         for app in applications { values.append(["app", app["name"] ?? "", app["path"] ?? ""].joined(separator: "\0")) }
@@ -480,27 +552,7 @@ import UIKit
                 return cell
             }
             let place = filteredVolumes[indexPath.row - iPhoneRowCount]
-            cell.textLabel?.text = place.displayName
-            cell.detailTextLabel?.text = volumeMetadata[place.url.path] ?? place.url.path
-            cell.detailTextLabel?.numberOfLines = 2
-            let isNetwork = place.kind == .networkShare
-            cell.imageView?.image = UIImage(systemName: isNetwork ? "externaldrive.connected.to.line.below" : ejectable.contains(place.url.path) ? "externaldrive.fill" : "internaldrive.fill")
-            cell.imageView?.tintColor = isNetwork ? .systemIndigo : ejectable.contains(place.url.path) ? .systemOrange : .secondaryLabel
-            cell.accessibilityIdentifier = "ConnectionPlace-" + place.url.path
-            if ejectable.contains(place.url.path) {
-                let button = UIButton(type: .system)
-                button.setImage(UIImage(systemName: "eject.fill"), for: .normal)
-                button.frame.size = CGSize(width: 40, height: 40); button.isEnabled = !changingVolume
-                button.accessibilityLabel = L10n.get("eject_volume") + ": " + place.displayName
-                cell.accessibilityCustomActions = [UIAccessibilityCustomAction(name: L10n.get("eject_volume")) { [weak self] _ in
-                    self?.eject(place.url)
-                    return true
-                }]
-                button.addAction(UIAction { [weak self] _ in
-                    self?.eject(place.url)
-                }, for: .touchUpInside)
-                cell.accessoryView = button
-            }
+            configureMountedCell(cell, place: place)
         case .unmountedVolumes:
             let device = filteredUnmounted[indexPath.row]
             cell.textLabel?.text = L10n.get("mount_volume") + ": " + (device["name"] ?? "")
@@ -514,17 +566,19 @@ import UIKit
                 cell.textLabel?.text = L10n.get("connect_to_server")
                 cell.imageView?.image = UIImage(systemName: "network")
                 cell.imageView?.tintColor = .systemBlue
+            case .mounted(let place, let pref):
+                configureMountedCell(cell, place: place, saved: pref)
             case .smb(let pref, let url):
                 cell.textLabel?.text = pref.name
-                cell.detailTextLabel?.text = url.absoluteString + " · SMB"
-                cell.detailTextLabel?.numberOfLines = 2
+                let mounted = locations.contains { $0.smbShareURL.map { RemoteConnection.matchesSMBMount($0, requested: url) } == true }
+                let state: ConnectionState = mounted ? .mounted : failedSMBLocations.contains(url) ? .unavailable : .disconnected
+                showState(state, detail: url.absoluteString, in: cell)
                 cell.imageView?.image = UIImage(systemName: "externaldrive.connected.to.line.below")
                 cell.imageView?.tintColor = .systemIndigo
                 cell.accessibilityIdentifier = "ConnectionSMB-" + pref.path
             case .remote(let connection):
                 cell.textLabel?.text = connection.name
-                cell.detailTextLabel?.text = connection.displayAddress + " · " + connection.scheme.uppercased()
-                cell.detailTextLabel?.numberOfLines = 2
+                showState(connectionStates["remote:" + connection.id] ?? .checking, detail: connection.displayAddress, in: cell)
                 let iconName = connection.scheme == "sftp" ? "ProviderSFTP" : "ProviderFTP"
                 if let image = Self.providerImage(named: iconName) {
                     cell.imageView?.image = image
@@ -544,19 +598,19 @@ import UIKit
             switch onlineRows[indexPath.row] {
             case .oneDrive:
                 cell.textLabel?.text = "OneDrive online"
-                cell.detailTextLabel?.text = L10n.get("connect")
+                showState(connectionStates["onedrive"] ?? .disconnected, in: cell)
                 cell.imageView?.image = Self.providerImage(named: "ProviderOneDrive") ?? UIImage(systemName: "cloud.fill")
                 cell.imageView?.tintColor = .systemBlue
                 cell.accessibilityIdentifier = "ConnectionsOneDriveSignIn"
             case .addICloud:
                 cell.textLabel?.text = "iCloud Drive online"
-                cell.detailTextLabel?.text = L10n.get("location_disconnected") + " · " + L10n.get("connect")
+                showState(.disconnected, detail: L10n.get("connect"), in: cell)
                 cell.imageView?.image = Self.providerImage(named: "ProviderICloud") ?? UIImage(systemName: "plus.icloud")
                 cell.imageView?.tintColor = .systemBlue
                 cell.accessibilityIdentifier = "ConnectionsICloudSignIn"
             case .saved(let connection):
                 cell.textLabel?.text = connection.name
-                cell.detailTextLabel?.text = L10n.get("connections_open") + " · " + connection.readableSubtitle
+                showState(connectionStates["cloud:" + connection.id] ?? .checking, detail: connection.readableSubtitle, in: cell)
                 if let image = Self.providerImage(named: connection.providerIconName) {
                     cell.imageView?.image = image
                 } else {
@@ -589,6 +643,34 @@ import UIKit
         }
         cell.isUserInteractionEnabled = !changingVolume
         return cell
+    }
+
+    private func configureMountedCell(_ cell: UITableViewCell, place: HostFileSystem.StorageLocation,
+                                      saved: DesktopLocationPreference? = nil) {
+        let displayName = saved?.name ?? place.displayName
+        let path = place.url.path
+        let canEject = ejectable.contains(path)
+        let isNetwork = place.kind == .networkShare
+        cell.textLabel?.text = displayName
+        cell.detailTextLabel?.text = place.smbShareURL?.absoluteString ?? volumeMetadata[path] ?? path
+        cell.detailTextLabel?.numberOfLines = 2
+        if isNetwork { showState(.mounted, detail: cell.detailTextLabel?.text, in: cell) }
+        cell.imageView?.image = UIImage(systemName: isNetwork ? "externaldrive.connected.to.line.below" : canEject ? "externaldrive.fill" : "internaldrive.fill")
+        cell.imageView?.tintColor = isNetwork ? .systemIndigo : canEject ? .systemOrange : .secondaryLabel
+        cell.accessibilityIdentifier = isNetwork ? "ConnectionMountedServer-" + path : "ConnectionPlace-" + path
+        if canEject {
+            let button = UIButton(type: .system)
+            button.setImage(UIImage(systemName: "eject.fill"), for: .normal)
+            button.frame.size = CGSize(width: 40, height: 40)
+            button.isEnabled = !changingVolume
+            button.accessibilityLabel = L10n.get("eject_volume") + ": " + displayName
+            cell.accessibilityCustomActions = [UIAccessibilityCustomAction(name: L10n.get("eject_volume")) { [weak self] _ in
+                self?.eject(place.url)
+                return true
+            }]
+            button.addAction(UIAction { [weak self] _ in self?.eject(place.url) }, for: .touchUpInside)
+            cell.accessoryView = button
+        }
     }
 
     override func tableView(_ tableView: UITableView, contextMenuConfigurationForRowAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
@@ -630,6 +712,8 @@ import UIKit
         case .servers:
             switch serverRows[indexPath.row] {
             case .connectNew: return nil
+            case .mounted(let place, let pref):
+                return makeLocationContextMenu(url: place.url, ejectable: ejectable.contains(place.url.path), saved: pref)
             case .smb(let pref, let url):
                 return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
                     guard let self else { return nil }
@@ -679,7 +763,7 @@ import UIKit
         }
     }
 
-    private func makeLocationContextMenu(url: URL, ejectable: Bool) -> UIContextMenuConfiguration {
+    private func makeLocationContextMenu(url: URL, ejectable: Bool, saved: DesktopLocationPreference? = nil) -> UIContextMenuConfiguration {
         UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             guard let self else { return nil }
             var items: [UIMenuElement] = [
@@ -695,6 +779,14 @@ import UIKit
             if ejectable {
                 items.append(UIAction(title: L10n.get("eject_volume"), image: UIImage(systemName: "eject.fill")) { [weak self] _ in
                     self?.eject(url)
+                })
+            }
+            if let saved, self.removeSMBRequested != nil {
+                items.append(UIAction(title: L10n.get("location_remove"), image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
+                    self?.confirmDisconnect(title: saved.name) {
+                        self?.removeSMBRequested?(saved.path)
+                        self?.refreshList()
+                    }
                 })
             }
             return UIMenu(children: items)
@@ -766,6 +858,7 @@ import UIKit
         case .servers:
             switch serverRows[indexPath.row] {
             case .connectNew: connectRequested?()
+            case .mounted(let place, _): openLocationRequested?(place.url)
             case .smb(_, let url):
                 if let openSMB = openSMBRequested { openSMB(url) }
                 else { connectRequested?() }
@@ -775,7 +868,11 @@ import UIKit
             }
         case .onlineAccounts:
             switch onlineRows[indexPath.row] {
-            case .oneDrive: oneDriveSignInRequested?()
+            case .oneDrive:
+                switch connectionStates["onedrive"] {
+                case .active, .checking, .unavailable: openOneDriveRequested?()
+                default: oneDriveSignInRequested?()
+                }
             case .addICloud: addCloudRequested?("iclouddrive", "iCloud Drive", false)
             case .saved(let connection):
                 if let openCloud = openCloudRequested { openCloud(connection) }

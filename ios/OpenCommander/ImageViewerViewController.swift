@@ -344,7 +344,7 @@ final class ImageViewerViewController: UIViewController {
     @objc private func confirmDeleteMedia() {
         guard !deletionInProgress, let deleteEntry, entries.indices.contains(index) else { return }
         let entry = entries[index]
-        let confirmation = UIAlertController(title: deletionTitle, message: entry.name, preferredStyle: .alert)
+        let confirmation = UIAlertController(title: deletionTitle, message: FileConfirmationSummary.name(entry.name), preferredStyle: .alert)
         confirmation.addAction(UIAlertAction(title: L10n.get("cancel"), style: .cancel))
         confirmation.addAction(UIAlertAction(title: deletionTitle, style: .destructive) { [weak self] _ in
             guard let self else { return }

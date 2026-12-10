@@ -150,6 +150,39 @@ extension OneDriveTests {
         check(requests.entries.count == before, "Invalid names cause no requests")
         print("PASS create/rename/recycle requests and invalid name protection")
 
+        do {
+            let previousHandler = MockMicrosoft.handler
+            defer { MockMicrosoft.handler = previousHandler }
+            var recycleClock: TimeInterval = 0
+            let recycleClient = OneDriveClient(clientID: UUID().uuidString, session: session, store: MemoryTokens(),
+                                              monotonicNow: { recycleClock })
+            let recyclePeer = recycleClient.independentTransferClient()
+            let stillListed = #"{"value":[{"id":"fixture-id","name":"fixture.txt"},{"id":"another-id","name":"fixture.txt"}]}"#
+            MockMicrosoft.handler = { request in
+                if request.url!.host == "login.microsoftonline.com" {
+                    return (200, #"{"access_token":"fixture-access","expires_in":3600}"#)
+                }
+                if request.httpMethod == "DELETE" { return (403, "{}") }
+                return (200, stillListed)
+            }
+            do { try await recyclePeer.recycle(file); fatalError("Rejected delete succeeded") } catch { }
+            let afterFailedDelete = try await recycleClient.browserListing(of: nil)
+            check(Set(afterFailedDelete.items.map(\.id)) == ["fixture-id", "another-id"],
+                  "Rejected delete must keep both entries")
+            MockMicrosoft.handler = { request in
+                if request.httpMethod == "DELETE" { return (204, "") }
+                return (200, stillListed)
+            }
+            try await recyclePeer.recycle(file)
+            let afterDelete = try await recycleClient.browserListing(of: nil)
+            check(afterDelete.items.map(\.id) == ["another-id"],
+                  "A delayed provider listing must not restore the recycled ID or hide a same-named entry")
+            recycleClock += 31
+            let eventuallyRestored = try await recycleClient.browserListing(of: nil)
+            check(eventuallyRestored.items.count == 2, "Provider restore must become visible after the brief reconciliation window")
+            print("PASS OneDrive recycled ID is hidden despite delayed provider listing, with failure and restore coverage")
+        }
+
         check(OneDriveConflictNames.available("Photo.JPG", folder: false, existing: ["photo.jpg", "PHOTO (2).jpg"]) == "Photo (3).JPG", "Keep both is case insensitive and preserves extension")
         check(OneDriveConflictNames.available("Grüsse.txt", folder: false, existing: ["Gru\u{0308}sse.txt"]) == "Grüsse (2).txt", "Canonically equivalent Unicode names conflict")
         check(OneDriveConflictNames.available("Folder.v1", folder: true, existing: ["Folder.v1"]) == "Folder.v1 (2)", "Folder dots are not extensions")

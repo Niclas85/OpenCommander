@@ -278,6 +278,7 @@
   "media_artists": "아티스트",
   "media_disconnect": "연결 해제",
   "history_store_error": "기록을 영구적으로 저장하지 못했습니다. 여유 공간과 접근 권한을 확인하세요. 복구 데이터는 유지됩니다.",
+  "help_online_open": "온라인 도움말 열기 ↗",
   "more_apps": "haenggi.vip의 더 많은 앱 ↗",
   "transfer_delete_title": "삭제",
   "transfer_details": "세부정보",

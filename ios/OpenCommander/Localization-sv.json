@@ -278,6 +278,7 @@
   "media_artists": "Artister",
   "media_disconnect": "Koppla från",
   "history_store_error": "Historiken kunde inte sparas permanent. Kontrollera ledigt utrymme och åtkomstbehörigheter. Återställningsdata finns kvar.",
+  "help_online_open": "Öppna onlinehjälpen ↗",
   "more_apps": "Fler appar på haenggi.vip ↗",
   "transfer_delete_title": "Ta bort",
   "transfer_details": "Detaljer",

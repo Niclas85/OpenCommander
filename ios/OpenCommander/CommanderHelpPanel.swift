@@ -83,6 +83,14 @@ final class CommanderHelpPanel: UIViewController, WKNavigationDelegate, UIGestur
         searchRow.addArrangedSubview(query); searchRow.addArrangedSubview(searchStatus)
         searchRow.addArrangedSubview(previous); searchRow.addArrangedSubview(next)
         searchRow.spacing = 8; searchRow.isHidden = true
+        let onlineHelp = UIButton(type: .system)
+        onlineHelp.setTitle(L10n.get("help_online_open"), for: .normal)
+        onlineHelp.accessibilityIdentifier = "HelpOnline"
+        onlineHelp.contentHorizontalAlignment = .leading
+        onlineHelp.titleLabel?.numberOfLines = 2
+        onlineHelp.addAction(UIAction { _ in
+            UIApplication.shared.open(CommanderHandbook.onlineHelpURL)
+        }, for: .touchUpInside)
         let moreApps = UIButton(type: .system)
         moreApps.setTitle(L10n.get("more_apps"), for: .normal)
         moreApps.accessibilityIdentifier = "HelpMoreApps"
@@ -90,7 +98,14 @@ final class CommanderHelpPanel: UIViewController, WKNavigationDelegate, UIGestur
         moreApps.addAction(UIAction { _ in
             DesktopBridge.shared?.openFile(CommanderHandbook.moreAppsURL, application: nil) { _, _ in }
         }, for: .touchUpInside)
-        let controls = UIStackView(arrangedSubviews: [header, moreApps, searchRow]); controls.axis = .vertical; controls.spacing = 8
+        moreApps.titleLabel?.numberOfLines = 2
+        let links = UIStackView(arrangedSubviews: [onlineHelp, moreApps])
+        links.alignment = .center
+        links.distribution = .fillEqually
+        links.spacing = 12
+        let controls = UIStackView(arrangedSubviews: [header, links, searchRow])
+        controls.axis = .vertical
+        controls.spacing = 8
         controls.translatesAutoresizingMaskIntoConstraints = false
         web.translatesAutoresizingMaskIntoConstraints = false; web.navigationDelegate = self
         view.addSubview(controls); view.addSubview(web)

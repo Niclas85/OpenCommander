@@ -177,6 +177,33 @@ private final class LockedPasswordFixture: OneDriveTokenStore {
             check(RemoteConnection.savedSMBLocationURL(address) == nil, "Unsafe or non-SMB saved network place accepted")
         }
         print("PASS saved SMB locations validate address and preserve the folder without saving authentication data")
+        check(RemoteConnection.serverAddress("192.168.0.22", scheme: "smb")?.absoluteString == "smb://192.168.0.22" &&
+              RemoteConnection.serverAddress("nas.local/Public/Übung", scheme: "smb")?.path == "/Public/Übung" &&
+              RemoteConnection.serverAddress("sftp://files.example.invalid:2222/home/user", scheme: "sftp")?.port == 2222 &&
+              RemoteConnection.serverAddress("2001:db8::1", scheme: "smb")?.absoluteString == "smb://[2001:db8::1]",
+              "Server setup did not accept host-only, Unicode share, explicit port or bare IPv6")
+        for address in ["smb://user:password@nas.local/Public", "ftp://nas.local/Public",
+                        "smb://nas.local:65536/Public", "nas.local/Public?option=value"] {
+            check(RemoteConnection.serverAddress(address, scheme: "smb") == nil,
+                  "Server setup accepted credentials, a different protocol or an invalid port/query")
+        }
+        let mounted = RemoteConnection.smbMountSource("//user@NAS.local/Public%20Share")
+        let shareSettings = RemoteConnection.savedSMBLocationURL("nas.local/Public%20Share/Folder")
+        let anotherShare = RemoteConnection.savedSMBLocationURL("nas.local/Other")
+        check(mounted?.absoluteString == "smb://nas.local/Public%20Share" &&
+              mounted.flatMap { mounted in shareSettings.map { RemoteConnection.matchesSMBMount(mounted, requested: $0) } } == true &&
+              mounted.flatMap { mounted in anotherShare.map { RemoteConnection.matchesSMBMount(mounted, requested: $0) } } == false,
+              "SMB mount status retained credentials or matched a different share")
+        let sameRoot = URL(string: "smb://NAS.local:445/public%20share")!
+        let hostOnly = URL(string: "smb://nas.local")!
+        let otherSMBPort = URL(string: "smb://nas.local:1445/Public%20Share")!
+        check(RemoteConnection.matchesSavedSMBShareRoot(mounted!, requested: sameRoot) &&
+              !RemoteConnection.matchesSavedSMBShareRoot(mounted!, requested: shareSettings!) &&
+              !RemoteConnection.matchesSavedSMBShareRoot(mounted!, requested: hostOnly) &&
+              !RemoteConnection.matchesSavedSMBShareRoot(mounted!, requested: otherSMBPort),
+              "Mounted SMB grouping merged a saved subfolder, host picker or different server port")
+        print("PASS mounted SMB and saved share root match without merging subfolders, host pickers or ports")
+        print("PASS unified server addresses and credential-free SMB mount identification")
         check(RemoteConnection.desktopShareURL("afp://user@files.example.invalid/Public")?.user == "user" &&
               RemoteConnection.desktopShareURL("nfs://files.example.invalid/export")?.path == "/export",
               "Native AFP and NFS handoff routes changed")

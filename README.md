@@ -30,7 +30,7 @@ OpenCommander ist ein lokaler Dateimanager fuer Android, iOS, macOS und Linux im
 - `Dunkel` schaltet zwischen hellem und dunklem Design und wird gespeichert
 - Ueberarbeitete helle und dunkle Oberflaeche mit klareren Panels, Buttons und Dateizeilen
 - Kleiner `AGB`-Button zeigt AGB-/Impressum-Informationen
-- macOS: direkte Cloud- und Serververbindungen (Google Drive, OneDrive, Dropbox, iCloud Drive sowie SMB, SFTP, FTP, FTPS), lokal eingebundene Cloud-Ordner, Tabs pro Dateibereich, Finder-Dienst «In OpenCommander öffnen» und optionales NTFS-Schreiben ab macOS 15.4
+- macOS: direkte Cloud- und Serververbindungen (Google Drive, OneDrive, Dropbox, iCloud Drive, pCloud sowie SMB, SFTP, FTP, FTPS), lokal eingebundene Cloud-Ordner, Tabs pro Dateibereich, Finder-Dienst «In OpenCommander öffnen» und optionales NTFS-Schreiben ab macOS 15.4
 - Mehrsprachige Oberflaeche mit 20 Sprachen: Deutsch, Englisch, Franzoesisch, Spanisch, Italienisch, Portugiesisch, Niederlaendisch, Chinesisch, Japanisch, Koreanisch, Arabisch, Hindi, Russisch, Tuerkisch, Polnisch, Indonesisch, Vietnamesisch, Thai, Ukrainisch und Schwedisch
 
 ## Warum OpenCommander?
@@ -123,7 +123,8 @@ Details zu Änderungen und Prüfungen stehen im [Linux-Änderungsprotokoll](linu
 Die Swift-App unter `ios/` wird zugleich als native Mac-Catalyst-App in 20 Sprachen gebaut. Sie bietet:
 
 - **Zwei Dateibereiche mit Tabs pro Seite** (`⌘T` neuer Tab, `⌘W` schließen, `⇧⌘[` / `⇧⌘]` wechseln) und `Tab` zum Seitenwechsel
-- **Direkte Cloud- & Serververbindungen** unter **Verbindungen**: Google Drive, OneDrive, Dropbox, iCloud Drive sowie SMB, SFTP, FTP und FTPS (inkl. SSH-Schlüsseldatei, macOS-Schlüsselbund, Suchfilter `⌘F` und Kontextmenüs)
+- **Direkte Cloud- & Serververbindungen** unter **Verbindungen**: Google Drive, OneDrive, Dropbox, iCloud Drive, pCloud sowie SMB, SFTP, FTP und FTPS (inkl. SSH-Schlüsseldatei, macOS-Schlüsselbund, Suchfilter `⌘F` und Kontextmenüs)
+- **pCloud** unter **Verbindungen › Neue Verbindung › pCloud online** hinzufügen. Die Anmeldung erfolgt bei pCloud im Browser. Die Region des Kontos (EU oder US) wird bei der Anmeldung übernommen.
 - **Überarbeitete Orte-Leiste**: aktive Ortshervorhebung, `+`-Schaltfläche zum Anheften des aktuellen Ordners sowie Rechtsklick-Aktionen (*Im anderen Bereich öffnen*, *In neuem Tab öffnen*, *Aus Leiste ausblenden*)
 - **Werkzeuge**: rekursive Dateisuche (`⌘F`), Ordner-Inhaltsvergleich (`⌥⌘C`) und Mehrfach-Umbenennen mit Vorschau (`⇧⌘M`) — Details und Sicherheitsgrenzen stehen in [docs/commander-tools.md](docs/commander-tools.md)
 
@@ -155,7 +156,11 @@ Die direkte macOS-Version ist als Finder-Ersatz ohne App-Sandbox ausgelegt. Die 
 
 Ein per USB angeschlossenes iPhone erscheint automatisch in der Leiste **Orte** und unter **Verbindungen → Laufwerke**. Unter **Einstellungen / Orte** lässt sich der Eintrag umbenennen, verschieben oder ausblenden. Über den Eintrag öffnet sich die macOS-App **Digitale Bilder** für den Import von Fotos und Videos. Falls macOS danach fragt, entsperre das iPhone und bestätige **Diesem Computer vertrauen?** auf dem Gerät. Freigegebene Dokumente einzelner iPhone-Apps lassen sich über **Finder → iPhone → Dateien** verwalten.
 
-Zum sicheren Entfernen eines Laufwerks klicke unter **Orte** auf das Auswurfsymbol direkt neben dem Laufwerk. Im Kontextmenü des Laufwerks findest du dieselbe Aktion unter **Auswerfen / Trennen**. Alternativ findest du unter **Verbindungen → Laufwerke** das Auswurfsymbol. Über dieselbe Aktion trennst du eingebundene SMB- und NFS-Freigaben. Warte mit dem Abziehen eines externen Laufwerks, bis OpenCommander den erfolgreichen Abschluss meldet. Falls ein laufender oder pausierter Auftrag den Ort noch verwendet, schliesse den Auftrag zuerst ab oder brich ihn ab.
+Zum sicheren Entfernen eines Laufwerks klicke unter **Orte** auf das Auswurfsymbol direkt neben dem Laufwerk. Im Kontextmenü des Laufwerks findest du dieselbe Aktion unter **Auswerfen / Trennen**. Alternativ findest du unter **Verbindungen → Laufwerke** das Auswurfsymbol. Eingebundene SMB- und NFS-Freigaben findest du unter **Verbindungen → Server**. Dort kannst du sie über das Auswurfsymbol trennen. Warte mit dem Abziehen eines externen Laufwerks, bis OpenCommander den erfolgreichen Abschluss meldet. Falls ein laufender oder pausierter Auftrag den Ort noch verwendet, schliesse den Auftrag zuerst ab oder brich ihn ab.
+
+Unter **Verbindungen → Mit Server verbinden** wählst du das Protokoll und gibst eine IP-Adresse, einen Hostnamen oder eine Server-URL ein. Für ein NAS wähle **SMB**. Eine Adresse wie `192.168.0.22` öffnet die Freigabeauswahl. `192.168.0.22/Public` öffnet die Freigabe direkt. SFTP unterstützt Passwort und SSH-Schlüssel oder Agent, FTP und FTPS verwenden Benutzername und Passwort. Bei Cloud-Anbietern erfolgt die Autorisierung über den jeweiligen Anmeldeassistenten.
+
+Die Verbindungsliste prüft gespeicherte Online-Konten und direkte Server beim Öffnen. **Aktiv** bedeutet, dass die App beim letzten Check auf die Verbindung zugreifen konnte. **Aktualisieren** startet einen neuen Check. Bei SMB bezeichnet **Eingebunden** den Mountstatus in macOS.
 
 Für ein separates Profil kann OpenCommander wie unter Linux mit `--state-dir` gestartet werden. Der Ordner wird bei Bedarf angelegt. Ein bereits vorhandener Profilordner muss dem eigenen Benutzer gehören und privat sein (Modus 700).
 

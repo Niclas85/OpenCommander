@@ -43,6 +43,50 @@ struct RemoteConnection: Codable, Equatable {
         return url
     }
 
+    /// The server form accepts a host, IP or URL. Credentials are collected
+    /// in dedicated fields and never accepted as part of the stored address.
+    static func serverAddress(_ input: String, scheme: String) -> URL? {
+        var address = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !address.contains("://") {
+            if !address.hasPrefix("["), !address.contains("/"), address.filter({ $0 == ":" }).count > 1 {
+                address = "[" + address + "]"
+            }
+            address = scheme + "://" + address
+        }
+        guard let components = URLComponents(string: address),
+              components.scheme?.lowercased() == scheme,
+              let host = components.host, !host.isEmpty,
+              host.rangeOfCharacter(from: .whitespacesAndNewlines.union(.controlCharacters)) == nil,
+              components.port.map({ (1...65535).contains($0) }) != false,
+              components.user == nil, components.password == nil, components.query == nil,
+              components.fragment == nil else { return nil }
+        return components.url
+    }
+
+    /// Kernel SMB sources have the form //user@host/share. Drop all user
+    /// information before retaining or presenting mount metadata.
+    static func smbMountSource(_ source: String) -> URL? {
+        guard source.hasPrefix("//"),
+              var components = URLComponents(string: "smb:" + source) else { return nil }
+        components.user = nil
+        components.password = nil
+        guard let url = components.url else { return nil }
+        return savedSMBLocationURL(url.absoluteString)
+    }
+
+    static func matchesSMBMount(_ mounted: URL, requested: URL) -> Bool {
+        guard mounted.host?.lowercased() == requested.host?.lowercased(),
+              (mounted.port ?? 445) == (requested.port ?? 445) else { return false }
+        let share = requested.pathComponents.dropFirst().first
+        return share == nil || mounted.pathComponents.dropFirst().first?.lowercased() == share?.lowercased()
+    }
+
+    static func matchesSavedSMBShareRoot(_ mounted: URL, requested: URL) -> Bool {
+        guard let share = desktopSMBMount(requested), share.directory.isEmpty,
+              share.root.pathComponents.count > 1 else { return false }
+        return matchesSMBMount(mounted, requested: requested)
+    }
+
     /// NetFS offers its share picker for a server URL without a share.
     /// For a named share, keep the requested folder relative to the mount.
     static func desktopSMBMount(_ url: URL) -> (root: URL, directory: [String])? {

@@ -1,5 +1,6 @@
 import Foundation
 assert(CommanderHandbook.moreAppsURL.absoluteString == "https://haenggi.vip/")
+assert(CommanderHandbook.onlineHelpURL.absoluteString == "https://opencommander.top/docs/#macos")
 func require(_ value: Bool, _ message: String) { if !value { fatalError(message) } }
 let chapters = CommanderHandbook.anchors.map { CommanderHandbook.Chapter(id: $0, title: "Titel <&>\"", text: "Deutsch\n<script>alert('unsafe')</script>") }
 let html = CommanderHandbook.html(chapters, german: true)
@@ -36,6 +37,9 @@ for german in [true, false] {
     require(complete.first(where: { $0.id == "cloud" })?.text.contains("PKCE") == true, "publisher desktop sign-in guidance missing")
     let media = complete.first(where: { $0.id == "medien" })!.text
     require(media.contains(german ? "Original beim Anbieter" : "provider original") && !media.contains("cannot yet be safely exported"), "media deletion/export guidance stale")
+    let servers = complete.first(where: { $0.id == "server" })!.text
+    require(servers.contains("192.168.0.22/Public") && servers.contains(german ? "Eingebunden" : "Mounted"),
+            "SMB address, share picker and connection status guidance missing")
     let drives = complete.first(where: { $0.id == "laufwerke" })!.text
     require(drives.contains(german ? "Verbindungen › NTFS" : "Connections › NTFS") &&
             drives.contains(german ? "Dateisystemerweiterungen" : "File System Extensions") &&

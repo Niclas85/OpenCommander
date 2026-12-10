@@ -613,6 +613,7 @@ class ViewController: UIViewController {
     var pendingOperationNotices: [(title: String, message: String)] = []
     var operationNoticeRetryScheduled = false
     var smbMountInProgress = false
+    var failedSMBLocations = Set<URL>()
 
     /// A late result must not replace a user's dialog, nor disappear merely
     /// because its source browser has been closed. Only immutable text is held.

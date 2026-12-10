@@ -843,6 +843,298 @@ final class DesktopLocationSettingsViewController: UIViewController, UITableView
     }
 }
 
+#if targetEnvironment(macCatalyst)
+/// New connections share one form. Existing profiles keep the advanced editor.
+@MainActor final class ServerConnectionSetupController: UIViewController {
+    private let protocols = ["smb", "sftp", "ftp", "ftps", "nfs", "afp"]
+    private let protocolPicker = UISegmentedControl(items: ["SMB", "SFTP", "FTP", "FTPS", "NFS", "AFP"])
+    private let authentication = UISegmentedControl(items: [L10n.get("server_setup_password"), L10n.get("server_setup_ssh_key")])
+    private let address = UITextField(), name = UITextField(), user = UITextField(), password = UITextField()
+    private let port = UITextField(), folder = UITextField(), key = UITextField()
+    private let certificate = UITextField()
+    private let hint = UILabel(), status = UILabel()
+    private let remember = UISwitch()
+    private let form = UIStackView()
+    private let scroll = UIScrollView()
+    private var remoteOptions: UIStackView!
+    private var passwordRow: UIStackView!
+    private var rememberRow: UIStackView!
+    private var keyRow: UIStackView!
+    private var certificateRow: UIStackView!
+    private var userRow: UIStackView!
+    private var nameRow: UIStackView!
+    private var checking = false
+    private var connectionTask: Task<Void, Never>?
+    private var scheme: String { protocols[protocolPicker.selectedSegmentIndex] }
+    private var usesKey: Bool { scheme == "sftp" && authentication.selectedSegmentIndex == 1 }
+    private var usesSystemOpen: Bool { ["nfs", "afp"].contains(scheme) }
+
+    var onSMB: ((URL, String?, String?, String?, @escaping (Result<URL, Error>) -> Void) -> Void)?
+    var onSystemOpen: ((URL) -> Void)?
+    var onSMBOpened: ((URL) -> Void)?
+    var onRemoteVerified: ((RemoteConnection, String?, Bool) throws -> RemoteConnection)?
+    var onRemoteOpened: ((RemoteConnection) -> Void)?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = L10n.get("connect_to_server")
+        view.backgroundColor = .systemGroupedBackground
+        view.accessibilityIdentifier = "ServerConnectionSetup"
+        navigationItem.leftBarButtonItem = UIBarButtonItem(title: L10n.get("cancel"), style: .plain, target: self, action: #selector(close))
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: L10n.get("connect"), style: .done, target: self, action: #selector(connect))
+        navigationItem.rightBarButtonItem?.accessibilityIdentifier = "ServerSetupConnect"
+
+        protocolPicker.selectedSegmentIndex = 0
+        protocolPicker.accessibilityLabel = L10n.get("server_setup_protocol")
+        protocolPicker.accessibilityIdentifier = "ServerSetupProtocol"
+        protocolPicker.addTarget(self, action: #selector(protocolChanged), for: .valueChanged)
+        authentication.selectedSegmentIndex = 0
+        authentication.accessibilityIdentifier = "ServerSetupAuthentication"
+        authentication.addTarget(self, action: #selector(authenticationChanged), for: .valueChanged)
+        password.isSecureTextEntry = true
+        password.textContentType = .password
+        user.textContentType = .username
+        address.keyboardType = .URL
+        address.placeholder = "nas.local / 192.168.0.22"
+        port.keyboardType = .numberPad
+        folder.placeholder = "/"
+        for label in [hint, status] {
+            label.numberOfLines = 0
+            label.font = .preferredFont(forTextStyle: .footnote)
+            label.textColor = .secondaryLabel
+        }
+        status.accessibilityIdentifier = "ServerSetupStatus"
+
+        remoteOptions = stack([row("remote_port", control: port, id: "Port"),
+                               row("remote_root", control: folder, id: "Folder")])
+        passwordRow = row("server_setup_password", control: password, id: "Password")
+        rememberRow = row("server_setup_saved", control: remember, id: "Remember")
+        userRow = row("remote_user", control: user, id: "User")
+        nameRow = row("remote_name", control: name, id: "Name")
+        certificateRow = row("remote_tls_ca", control: certificate, id: "Certificate")
+        let choose = UIButton(type: .system)
+        choose.setTitle(L10n.get("remote_choose_key"), for: .normal)
+        choose.addAction(UIAction { [weak self] _ in
+            DesktopBridge.shared?.chooseCloudConfiguration(title: L10n.get("remote_choose_key")) { [weak self] url in
+                if let url { self?.key.text = url.path }
+            }
+        }, for: .touchUpInside)
+        keyRow = stack([row("remote_key", control: key, id: "Key"), choose])
+
+        form.axis = .vertical
+        form.spacing = 12
+        let fields = [protocolPicker, row("server_setup_address", control: address, id: "Address"), hint, status,
+                      nameRow!, remoteOptions!, userRow!, authentication, passwordRow!, rememberRow!, keyRow!, certificateRow!]
+        fields.forEach { form.addArrangedSubview($0) }
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        form.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scroll)
+        scroll.addSubview(form)
+        let safe = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            scroll.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+            scroll.topAnchor.constraint(equalTo: safe.topAnchor),
+            scroll.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+            form.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 24),
+            form.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -24),
+            form.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 18),
+            form.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -18),
+            form.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -48)
+        ])
+        updateFields()
+    }
+
+    private func stack(_ views: [UIView]) -> UIStackView {
+        let result = UIStackView(arrangedSubviews: views)
+        result.axis = .vertical
+        result.spacing = 8
+        return result
+    }
+
+    private func row(_ key: String, control: UIView, id: String) -> UIStackView {
+        let caption = UILabel()
+        caption.text = L10n.get(key)
+        caption.font = .preferredFont(forTextStyle: .subheadline)
+        caption.numberOfLines = 0
+        caption.isAccessibilityElement = false
+        control.accessibilityIdentifier = "ServerSetup" + id
+        control.accessibilityLabel = caption.text
+        if let field = control as? UITextField {
+            field.borderStyle = .roundedRect
+            field.autocorrectionType = .no
+            field.autocapitalizationType = .none
+            field.addTarget(self, action: #selector(connect), for: .editingDidEndOnExit)
+            return stack([caption, field])
+        }
+        let result = UIStackView(arrangedSubviews: [caption, control])
+        result.spacing = 12
+        return result
+    }
+
+    @objc private func protocolChanged() {
+        password.text = nil
+        port.text = nil
+        updateFields()
+    }
+
+    @objc private func authenticationChanged() {
+        password.text = nil
+        updateFields()
+    }
+
+    private func updateFields() {
+        let smb = scheme == "smb"
+        remoteOptions.isHidden = smb || usesSystemOpen
+        nameRow.isHidden = usesSystemOpen
+        userRow.isHidden = usesSystemOpen
+        authentication.isHidden = scheme != "sftp"
+        passwordRow.isHidden = usesKey || usesSystemOpen
+        rememberRow.isHidden = smb || usesKey || usesSystemOpen
+        keyRow.isHidden = !usesKey
+        certificateRow.isHidden = scheme != "ftps"
+        port.placeholder = scheme == "sftp" ? "22" : "21"
+        let hintKey: String
+        switch scheme {
+        case "smb": hintKey = "server_setup_smb_hint"
+        case "ftp": hintKey = "server_setup_ftp_hint"
+        case "nfs", "afp": hintKey = "server_setup_system_hint"
+        default: hintKey = "server_setup_remote_hint"
+        }
+        hint.text = L10n.get(hintKey)
+        showStatus(nil)
+    }
+
+    private func value(_ field: UITextField) -> String {
+        field.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+    private func optional(_ value: String) -> String? { value.isEmpty ? nil : value }
+
+    private func showStatus(_ message: String?, error: Bool = false) {
+        status.text = message
+        status.textColor = error ? .systemRed : .secondaryLabel
+        status.isHidden = message == nil
+        if error, let message {
+            view.layoutIfNeeded()
+            scroll.scrollRectToVisible(status.convert(status.bounds, to: scroll), animated: true)
+            UIAccessibility.post(notification: .announcement, argument: message)
+        }
+    }
+
+    private func setChecking(_ value: Bool) {
+        checking = value
+        isModalInPresentation = value
+        form.isUserInteractionEnabled = !value
+        navigationItem.rightBarButtonItem?.isEnabled = !value
+        navigationItem.leftBarButtonItem?.isEnabled = !value
+        showStatus(value ? L10n.get("server_setup_connecting") : nil)
+    }
+
+    @objc private func close() {
+        connectionTask?.cancel()
+        dismiss(animated: true)
+    }
+
+    @objc private func connect() {
+        guard !checking else { return }
+        guard let url = RemoteConnection.serverAddress(value(address), scheme: scheme), let host = url.host else {
+            showStatus(L10n.get("invalid_server_address"), error: true)
+            return
+        }
+        view.endEditing(true)
+        if usesSystemOpen {
+            let open = onSystemOpen
+            dismiss(animated: true) { open?(url) }
+            return
+        }
+        let entered = optional(password.text ?? "")
+        if scheme == "smb" {
+            guard let onSMB, let share = RemoteConnection.savedSMBLocationURL(url.absoluteString) else {
+                showStatus(L10n.get("invalid_server_address"), error: true)
+                return
+            }
+            setChecking(true)
+            onSMB(share, optional(value(user)), entered, optional(value(name))) { [weak self] result in
+                guard let self else { return }
+                self.setChecking(false)
+                switch result {
+                case .success(let location):
+                    let open = self.onSMBOpened
+                    self.dismiss(animated: true) { open?(location) }
+                case .failure(let error):
+                    let message = error is CancellationError ? L10n.get("history_error_cancelled") : HistoryFailure.presentation(error)
+                    self.showStatus(message, error: true)
+                }
+            }
+            return
+        }
+        let portText = value(port)
+        let selectedPort = portText.isEmpty ? (url.port ?? (scheme == "sftp" ? 22 : 21)) : (Int(portText) ?? 0)
+        var root = optional(value(folder)) ?? optional(url.path) ?? "/"
+        while root.count > 1 && root.hasSuffix("/") { root.removeLast() }
+        let profile = RemoteConnection(name: optional(value(name)) ?? host, scheme: scheme,
+            host: host.trimmingCharacters(in: CharacterSet(charactersIn: "[]")), port: selectedPort,
+            user: value(user), root: root, keyPath: usesKey ? (value(key) as NSString).expandingTildeInPath : "",
+            passwordAuthentication: scheme == "sftp" ? !usesKey : nil,
+            tlsCAPath: scheme == "ftps" ? optional((value(certificate) as NSString).expandingTildeInPath) : nil)
+        do { try profile.validate() } catch {
+            showStatus(HistoryFailure.presentation(error), error: true)
+            return
+        }
+        if scheme == "sftp" { confirmHost(profile, password: usesKey ? nil : entered) }
+        else { verifyAndSave(profile, password: entered) }
+    }
+
+    private func confirmHost(_ profile: RemoteConnection, password: String?) {
+        guard let bridge = DesktopBridge.shared, let encoded = try? JSONEncoder().encode(profile) else { return }
+        setChecking(true)
+        bridge.remoteHostKeys(encoded) { [weak self] keys, error in
+            guard let self else { return }
+            self.setChecking(false)
+            guard error == nil, let keys, let fingerprints = try? RemoteConnection.fingerprints(keys) else {
+                self.showStatus(error.map { HistoryFailure.presentation($0) } ?? L10n.get("remote_ssh_failed"), error: true)
+                return
+            }
+            let prompt = UIAlertController(title: L10n.get("remote_check_host"),
+                message: profile.host + ":\(profile.port)\n\n" + fingerprints + "\n\n" + L10n.get("remote_trust_help"), preferredStyle: .alert)
+            prompt.addAction(UIAlertAction(title: L10n.get("cancel"), style: .cancel))
+            prompt.addAction(UIAlertAction(title: L10n.get("connect"), style: .default) { [weak self] _ in
+                var trusted = profile
+                trusted.trustedHostKeys = keys
+                self?.verifyAndSave(trusted, password: password)
+            })
+            self.present(prompt, animated: true)
+        }
+    }
+
+    private func verifyAndSave(_ profile: RemoteConnection, password: String?) {
+        let persistPassword = profile.usesPassword && remember.isOn
+        if persistPassword, password == nil {
+            showStatus(L10n.get("remote_password_enter"), error: true)
+            return
+        }
+        setChecking(true)
+        connectionTask = Task { @MainActor [weak self] in
+            do {
+                try await DirectoryReadDeadline.read(within: 20) {
+                    _ = try await RemoteFileClient(profile, password: { password }).children(of: nil)
+                }
+                guard !Task.isCancelled, let self, let save = self.onRemoteVerified else { return }
+                let saved = try save(profile, password, persistPassword)
+                self.setChecking(false)
+                let open = self.onRemoteOpened
+                self.dismiss(animated: true) { open?(saved) }
+            } catch {
+                guard !Task.isCancelled, let self else { return }
+                self.setChecking(false)
+                let message = error is DirectoryReadDeadline ? L10n.get("server_connection_timeout") : HistoryFailure.presentation(error)
+                self.showStatus(message, error: true)
+            }
+        }
+    }
+}
+#endif
+
 /// Dedicated labelled form sheet for SFTP / FTP / FTPS server configuration,
 /// replacing the multi-field system alert for readability and keyboard ergonomics.
 @MainActor final class RemoteConnectionEditorController: UITableViewController {

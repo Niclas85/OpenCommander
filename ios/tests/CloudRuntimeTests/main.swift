@@ -299,6 +299,26 @@ for body in ["[OpenCommander]\ntype = drive\n", "[OpenCommander]\ntype = drive\n
 try validateConfig("[OpenCommander]\ntype = drive\ntoken = {\"access_token\":\"synthetic\"}\n")
 rejects { try validateConfig("[OpenCommander]\ntype = onedrive\ntoken = {\"access_token\":\"synthetic\"}\n", kind: "onedrive") }
 try validateConfig("[OpenCommander]\ntype = onedrive\ntoken = {\"access_token\":\"synthetic\"}\ndrive_id = synthetic-drive\ndrive_type = personal\n", kind: "onedrive")
+let pcloudConfig = "[OpenCommander]\ntype = pcloud\ntoken = {\"access_token\":\"synthetic\"}\n"
+try validateConfig(pcloudConfig, kind: "pcloud")
+for host in ["api.pcloud.com", "eapi.pcloud.com"] {
+    try validateConfig(pcloudConfig + "hostname = \(host)\n", kind: "pcloud")
+}
+for override in ["hostname = eapi.pcloud.com.example.invalid", "hostname = api.pcloud.com:8443",
+                 "auth_url = https://example.invalid/authorize", "token_url = https://example.invalid/token",
+                 "password = synthetic", "client_credentials = true"] {
+    rejects { try validateConfig(pcloudConfig + override + "\n", kind: "pcloud") }
+}
+rejects { try validateConfig("[OpenCommander]\ntype = pcloud\n", kind: "pcloud") }
+let pcloudQuestion = try CloudSetupQuestion.decode(
+    Data(#"{"State":"*oauth-islocal,,,","Option":{"Name":"config_is_local"}}"#.utf8), kind: "pcloud")
+require(pcloudQuestion.automaticAnswer(kind: "pcloud") == "true", "pCloud setup did not continue to local browser")
+var pcloudProfile = profile
+pcloudProfile.kind = "pcloud"
+require(pcloudProfile.providerDisplayName == "pCloud", "pCloud provider name missing")
+let pcloudList = try RcloneCommandPlan.arguments(profile: pcloudProfile, operation: "list", path: "Grüsse")
+require(pcloudList.first == "lsjson" && pcloudList.last == "OpenCommander:Ordner/Grüsse", "pCloud listing bypassed the saved root")
+print("PASS pCloud browser setup, US/EU account configs, unsafe overrides and scoped file listing")
 let syntheticObscured = Data(repeating: 43, count: 24).base64EncodedString()
 let apple = "[OpenCommander]\ntype = iclouddrive\napple_id = test@example.invalid\npassword = \(syntheticObscured)\n"
 rejects { try validateConfig(apple, kind: "iclouddrive") }

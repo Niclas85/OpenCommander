@@ -68,6 +68,62 @@ extension OneDriveTests {
         catch OneDriveFailure.signInRequired { }
         print("PASS revoked credential and sanitized OAuth errors")
 
+        let restartStore = MemoryTokens()
+        let restarted = OneDriveClient(clientID: id, session: session, store: restartStore)
+        MockMicrosoft.handler = { request in
+            if request.url!.host == "login.microsoftonline.com" {
+                return restartStore.value == "fixture-refresh"
+                    ? (200, #"{"access_token":"rejected-on-restart","refresh_token":"rotated","expires_in":3600}"#)
+                    : (200, #"{"access_token":"recovered-after-refresh","refresh_token":"persisted","expires_in":3600}"#)
+            }
+            if request.value(forHTTPHeaderField: "Authorization") == "Bearer rejected-on-restart" {
+                return (401, "{}")
+            }
+            check(request.value(forHTTPHeaderField: "Authorization") == "Bearer recovered-after-refresh",
+                  "The rejected access token must be replaced")
+            return (200, #"{"value":[{"id":"restored","name":"Existing.txt"}]}"#)
+        }
+        let restoredListing = try await restarted.browserListing(of: nil)
+        check(restoredListing.items.map(\.id) == ["restored"] && restartStore.value == "persisted",
+              "A cold OneDrive session should reopen with the saved account and persist rotated credentials")
+        print("PASS OneDrive cold launch recovers from a rejected access token using the saved account")
+
+        let outageStore = MemoryTokens()
+        var outageClock: TimeInterval = 0
+        let restored = OneDriveClient(clientID: id, session: session, store: outageStore,
+                                      monotonicNow: { outageClock })
+        let secondPane = restored.independentTransferClient()
+        var refreshCalls = 0
+        MockMicrosoft.headers = ["Retry-After": "26"]
+        MockMicrosoft.handler = { request in
+            check(request.url?.host == "login.microsoftonline.com", "Graph must wait for a valid bearer")
+            refreshCalls += 1
+            return (503, "{}")
+        }
+        for (client, folder) in [(restored, "left"), (secondPane, "right")] {
+            do {
+                _ = try await client.browserListing(of: folder)
+                fatalError("Cold OAuth outage accepted as a live connection")
+            } catch OneDriveFailure.temporarilyUnavailable(let status, let delay) {
+                check(status == 503 && delay == 26, "OAuth restart cooldown was lost")
+            }
+        }
+        check(refreshCalls == 1 && outageStore.value == "fixture-refresh",
+              "Different panes bypassed the shared refresh cooldown or lost the saved credential")
+        outageClock += 27
+        MockMicrosoft.headers = [:]
+        MockMicrosoft.handler = { request in
+            if request.url?.host == "login.microsoftonline.com" {
+                refreshCalls += 1
+                return (200, #"{"access_token":"after-outage","refresh_token":"stored-after-outage","expires_in":3600}"#)
+            }
+            return (200, #"{"value":[{"id":"after-outage","name":"Online.txt"}]}"#)
+        }
+        let afterOutage = try await secondPane.browserListing(of: "right")
+        check(afterOutage.items.map(\.id) == ["after-outage"] && outageStore.value == "stored-after-outage" && refreshCalls == 2,
+              "Cold launch did not resume the saved session after Microsoft recovered")
+        print("PASS OneDrive cold OAuth outage preserves the login, shares Retry-After across panes and resumes")
+
         var toolName = "Kind.txt", toolTag = "v1"
         let toolClient = OneDriveClient(clientID: id, session: session, store: MemoryTokens(), downloadFile: { url in
             let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -274,7 +330,12 @@ extension OneDriveTests {
 
         MockMicrosoft.handler = { _ in (200, #"{"value":[{"id":"old","name":"Old.txt"}]}"#) }
         _ = try await retryAPI.browserListing(of: "old-auth-cache")
-        MockMicrosoft.handler = { _ in (401, "{}") }
+        MockMicrosoft.handler = { request in
+            if request.url?.host == "login.microsoftonline.com" {
+                return (200, #"{"access_token":"also-rejected","expires_in":3600}"#)
+            }
+            return (401, "{}")
+        }
         do { _ = try await retryAPI.browserListing(of: "expired-auth"); fatalError("Expired Graph access accepted") }
         catch OneDriveFailure.signInRequired { }
         MockMicrosoft.handler = { request in
@@ -288,7 +349,12 @@ extension OneDriveTests {
         MockMicrosoft.handler = { _ in (200, #"{"value":[{"id":"peer-old","name":"PeerOld.txt"}]}"#) }
         _ = try await retryAPI.browserListing(of: "peer-auth-cache")
         let authenticationPeer = retryAPI.independentTransferClient()
-        MockMicrosoft.handler = { _ in (401, "{}") }
+        MockMicrosoft.handler = { request in
+            if request.url?.host == "login.microsoftonline.com" {
+                return (200, #"{"access_token":"also-rejected","expires_in":3600}"#)
+            }
+            return (401, "{}")
+        }
         do { _ = try await authenticationPeer.metadata("probe"); fatalError("Expired Graph metadata request accepted") }
         catch OneDriveFailure.signInRequired { }
         MockMicrosoft.handler = { request in

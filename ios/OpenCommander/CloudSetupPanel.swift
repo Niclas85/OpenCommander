@@ -7,7 +7,7 @@ import Security
 final class CloudSetupPanel: UIViewController {
     static var addConnectionChoices: [(kind: String, name: String, title: String, customClient: Bool)] {
         let providers = [("drive", "Google Drive"), ("dropbox", "Dropbox"),
-                         ("iclouddrive", "iCloud Drive"), ("onedrive", "OneDrive")]
+                         ("iclouddrive", "iCloud Drive"), ("onedrive", "OneDrive"), ("pcloud", "pCloud")]
         return providers.map { ($0.0, $0.1, $0.1 + " online", false) } +
             [("drive", "Google Drive", "Google Drive — " + L10n.get("cloud_oauth_expert"), true)]
     }
@@ -248,7 +248,7 @@ final class CloudSetupPanel: UIViewController {
         existing.accessibilityIdentifier = "CloudSetupExisting"
         existing.contentHorizontalAlignment = .leading
         existing.addAction(UIAction { [weak self] _ in self?.existingConfigurationRequested?() }, for: .touchUpInside)
-        expert.setTitle(L10n.get("cloud_oauth_expert"), for: .normal); expert.isHidden = profile.kind == "iclouddrive"
+        expert.setTitle(L10n.get("cloud_oauth_expert"), for: .normal); expert.isHidden = ["iclouddrive", "pcloud"].contains(profile.kind)
         expert.accessibilityIdentifier = "CloudSetupExpert"
         expert.contentHorizontalAlignment = .leading
         clientID.borderStyle = .roundedRect; clientID.placeholder = L10n.get("cloud_oauth_client_id")

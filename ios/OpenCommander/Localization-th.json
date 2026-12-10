@@ -278,6 +278,7 @@
   "media_artists": "ศิลปิน",
   "media_disconnect": "ยกเลิกการเชื่อมต่อ",
   "history_store_error": "ไม่สามารถบันทึกประวัติอย่างถาวรได้ โปรดตรวจสอบพื้นที่ว่างและสิทธิ์การเข้าถึง ข้อมูลการกู้คืนยังคงอยู่",
+  "help_online_open": "เปิดความช่วยเหลือออนไลน์ ↗",
   "more_apps": "แอปเพิ่มเติมที่ haenggi.vip ↗",
   "transfer_delete_title": "ลบ",
   "transfer_details": "รายละเอียด",

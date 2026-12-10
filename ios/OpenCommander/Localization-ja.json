@@ -278,6 +278,7 @@
   "media_artists": "アーティスト",
   "media_disconnect": "接続解除",
   "history_store_error": "履歴を確実に保存できませんでした。空き容量とアクセス権を確認してください。復元用データは保持されています。",
+  "help_online_open": "オンラインヘルプを開く ↗",
   "more_apps": "haenggi.vip のその他のアプリ ↗",
   "transfer_delete_title": "削除",
   "transfer_details": "詳細",

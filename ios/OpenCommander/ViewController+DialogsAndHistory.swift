@@ -108,10 +108,13 @@ extension ViewController {
             return
         }
         let german = L10n.currentLanguage.hasPrefix("de")
+        let quickStart = german
+            ? "1. Öffne links die Quelle und rechts das Ziel. Klicke auf einen Ort, um ihn im aktiven Dateibereich zu öffnen.\n2. Wähle die Dateien aus. Kopiere sie mit F5 oder mit ⌘C und ⌘V. Zum Verschieben kannst du F6 verwenden.\n3. Unter Übertragungen siehst du Fortschritt und ausstehende Aufträge. In der Historie findest du abgeschlossene Aktionen und «Rückgängig», sofern die Aktion rückgängig gemacht werden kann.\n\nFür ein NAS oder ein Online-Konto öffne Verbindungen › Neue Verbindung. Mit F1 öffnest du dieses Handbuch. Die Suche im Handbuch findest du oben im Hilfefenster."
+            : "1. Open the source on the left and the destination on the right. Click a location to open it in the active pane.\n2. Select the files. Copy them with F5 or ⌘C followed by ⌘V. Use F6 to move them.\n3. Open Transfers to see progress and pending work. History shows completed actions and offers Undo where supported.\n\nFor a NAS or online account, open Connections › New Connection. Press F1 to open this handbook. The search control is at the top of the Help panel."
         let chapters = [
-            CommanderHandbook.Chapter(id: "anfang", title: german ? "Erste Schritte und Bedienung" : "Getting started and controls", text: L10n.get("help_message") + "\n\n" + L10n.get("help_desktop_parity") + "\n\n" + L10n.get("help_external_drop")),
+            CommanderHandbook.Chapter(id: "anfang", title: german ? "Schnellstart" : "Quick start", text: quickStart + "\n\n" + L10n.get("help_desktop_parity") + "\n\n" + L10n.get("help_external_drop")),
             .init(id: "tastatur", title: L10n.get("keyboard_shortcuts"), text: macKeyboardShortcutsHelp() + "\n\n" + L10n.get("commander_help") + "\n\nEscape — " + L10n.get("filter_clear")),
-            .init(id: "cloud", title: german ? "Cloud und Server" : "Cloud and servers", text: L10n.get("help_cloud_macos") + "\n\n" + L10n.get("help_remote_macos")),
+            .init(id: "cloud", title: german ? "Cloud verbinden und wieder öffnen" : "Connect and reopen cloud storage", text: L10n.get("help_cloud_macos")),
             .init(id: "uebertragungen", title: L10n.get("transfer_queue"), text: L10n.get("help_transfer_queue") + "\n\n" + L10n.get("transfer_keyboard_help")),
             .init(id: "probleme", title: german ? "Dateizugriff, Vorschau und NTFS" : "File access, preview and NTFS", text: L10n.get("help_access_macos") + "\n\n" + L10n.get("help_open_macos") + "\n\n" + L10n.get("help_ntfs_safety"))]
         let panel = CommanderHelpPanel(chapters: CommanderHandbook.complete(chapters, german: german))
