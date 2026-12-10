@@ -2265,7 +2265,11 @@ def test_folder_tree_wider_unelided_and_width_persisted(window, app):
     pane = window.panes[0]
     assert pane.tree.textElideMode() == Qt.ElideNone
     sizes = pane.tree_splitter.sizes()
-    assert sizes[0] >= 220
+    file_list_minimum = pane.tree_splitter.widget(1).minimumWidth()
+    tree_space = sum(sizes) - file_list_minimum
+    # A compact screen must still leave room for the file list.
+    assert sizes[1] >= file_list_minimum
+    assert sizes[0] >= min(220, tree_space)
     pane.tree_splitter.setSizes([320, 340])
     pane.tree_splitter.splitterMoved.emit(320, 1)
     assert window.settings.value('pane1_tree_sizes') == pane.tree_splitter.sizes()
