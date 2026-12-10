@@ -2368,7 +2368,8 @@ class MainWindow(QMainWindow):
         if self.busy and self.active_transfer_id:
             self.closing = True
             self.transfers_paused = True
-            self.transfers.pause_all(manual=False)
+            # Windows waits for Resume when the main window was closed during a transfer.
+            self.transfers.pause_all(manual=os.name == 'nt')
             self.status.setText('Kopierstand wird gespeichert … / Saving copy progress …')
             QTimer.singleShot(100, self.close)
             event.ignore()

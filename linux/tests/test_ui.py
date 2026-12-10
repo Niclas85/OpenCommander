@@ -2519,7 +2519,7 @@ def test_pause_resume_buttons_keep_pending_queue(window, app):
     assert not window.resume_button.isVisible()
 
 
-def test_close_saves_current_and_queued_copies_then_restart_resumes(window, app):
+def test_close_saves_current_and_queued_copies_for_restart(window, app):
     import threading
     source, target = window.panes
     first = source.directory / 'first.bin'
@@ -2544,10 +2544,20 @@ def test_close_saves_current_and_queued_copies_then_restart_resumes(window, app)
     window.close()
     wait(app, lambda: not window.isVisible(), timeout=10)
     assert not window.busy
-    assert len(window.engine.transfers.jobs()) == 2
+    saved = window.engine.transfers.jobs()
+    assert len(saved) == 2
+    if os.name == 'nt':
+        assert all(job['status'] == 'paused' and job['manual_pause'] for job in saved)
     restarted = MainWindow(state, source.directory, destination)
     restarted.show()
     try:
+        if os.name == 'nt':
+            wait(app, lambda: len(restarted.transfers.cards) == 2)
+            assert not restarted.busy
+            assert not (destination / first.name).exists()
+            assert not (destination / second.name).exists()
+            assert all(card.state == 'paused' for card in restarted.transfers.cards.values())
+            restarted.resume_button.click()
         wait(app, lambda: not restarted.busy and not restarted.engine.transfers.jobs(), timeout=10)
         assert (destination / first.name).read_bytes() == first.read_bytes()
         assert (destination / second.name).read_text() == 'queued copy'
