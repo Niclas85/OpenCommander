@@ -2307,6 +2307,7 @@ class MainWindow(QMainWindow):
         check_icon = (Path(__file__).parent / 'assets/check.svg').as_posix()
         self.setStyleSheet(f'''
             QMainWindow, QDialog, QWidget#places, QWidget#onlineBody, QScrollArea {{ background: {bg}; border: none; }}
+            QWidget#scrollableDialogContent {{ background: {bg}; }}
             QWidget {{ color: {fg}; font-family: "DejaVu Sans"; font-size: 12px; }}
             QFrame#pane {{ background: {panel}; border: 1px solid {border}; border-radius: 10px; }}
             QFrame#pane[side="1"] {{ border-top: 3px solid {blue}; }}

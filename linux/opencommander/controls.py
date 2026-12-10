@@ -23,6 +23,7 @@ def scrollable_dialog_layout(dialog):
     scroll = QScrollArea()
     scroll.setWidgetResizable(True)
     content = QWidget()
+    content.setObjectName('scrollableDialogContent')
     layout = QVBoxLayout(content)
     scroll.setWidget(content)
     outer.addWidget(scroll)

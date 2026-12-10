@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtCore import Qt, QUrl, QMimeData, QPointF, QEvent
 from PySide6.QtGui import QDropEvent
 from PySide6.QtTest import QTest, QSignalSpy
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QScrollArea
 
 from opencommander.ui import MainWindow
 
@@ -1247,6 +1247,18 @@ def test_search_dialog_and_settings_language(window, app):
     settings.language_combo.setCurrentIndex(0)
     assert window.language == 'de'
     settings.close()
+
+
+@pytest.mark.parametrize(('dark', 'background'), [(True, '#171e2d'), (False, '#eaf0fa')])
+def test_search_dialog_scroll_content_uses_theme_background(window, app, dark, background):
+    window.dark = dark
+    window.apply_theme()
+    window.show_tools('search')
+    dialog = window.tools_dialog
+    content = dialog.findChild(QScrollArea).widget()
+    app.processEvents()
+    assert content.grab().toImage().pixelColor(2, 2).name() == background
+    dialog.close()
 
 
 def test_search_result_opens_parent_and_selects_matched_entry(window, app):
