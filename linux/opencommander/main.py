@@ -30,6 +30,13 @@ def main():
             args.left = folder_argument(args.folder)
         except ValueError as error:
             parser.error(str(error))
+    if args.smoke_test and os.name == 'nt':
+        import ssl
+
+        try:
+            ssl.create_default_context()
+        except OSError as error:
+            raise RuntimeError('Windows HTTPS runtime could not initialize TLS.') from error
     fixture = tempfile.TemporaryDirectory(prefix='opencommander-smoke-') if args.smoke_test else None
     if fixture:
         root = Path(fixture.name)
@@ -195,7 +202,8 @@ def main():
                 if args.smoke_report:
                     args.smoke_report.write_text(json.dumps(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
                         image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],
-                        gui_copy=smoke_copy['done'] and not smoke_copy['error'])), encoding='utf-8')
+                        gui_copy=smoke_copy['done'] and not smoke_copy['error'],
+                        windows_tls_checked=os.name == 'nt')), encoding='utf-8')
             window.close()
             # A packaged Qt session can keep running after the main window
             # closes. These command-line diagnostics are one-shot operations.

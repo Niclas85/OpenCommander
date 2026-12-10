@@ -116,8 +116,9 @@ def main():
     if smoke.returncode:
         raise RuntimeError('Packaged application smoke test failed')
     import json
-    if not json.loads(report.read_text(encoding='utf-8'))['ok']:
-        raise RuntimeError('Packaged application did not confirm smoke test success')
+    results = json.loads(report.read_text(encoding='utf-8'))
+    if not results['ok'] or not results.get('windows_tls_checked'):
+        raise RuntimeError('Packaged application did not confirm smoke test and HTTPS runtime success')
     publisher_check = ['--require-publisher-google'] if args.require_publisher_google else []
     run(sys.executable, ROOT / 'tests/package_check.py', bundle, *publisher_check, env=env)
     artifacts = ROOT / 'artifacts'
