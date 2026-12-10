@@ -18,7 +18,7 @@ class ServerForm(QWidget):
         form = QFormLayout(self)
         form.setVerticalSpacing(8)
         self.host = QLineEdit()
-        self.host.setPlaceholderText('nas.example.org')
+        self.host.setPlaceholderText('nas.example.org  /  sftp://nas.example.org:22/daten')
         form.addRow('Server', self.host)
         self.port = QLineEdit()
         form.addRow('Port', self.port)

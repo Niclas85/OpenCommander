@@ -1,6 +1,7 @@
 """Validated server settings; credentials stay outside the rclone config."""
 import base64
 import configparser
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -9,17 +10,53 @@ import struct
 import subprocess
 import tempfile
 from types import SimpleNamespace
+from urllib.parse import unquote, urlsplit
 
-from .desktop import host_environment
+from .platform_support import host_environment
 from . import rclone_runtime
 
 SERVER_KINDS = ('sftp', 'ftp', 'ftps')
 
 
+def valid_server_host(host):
+    if ':' in host:
+        try:
+            ipaddress.IPv6Address(host)
+        except ValueError:
+            return False
+        return True
+    return bool(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*', host))
+
+
+def server_address(kind, address, port, directory):
+    if any(char.isspace() or not char.isprintable() for char in address):
+        raise ValueError('Serveradresse ungültig / Invalid server address')
+    try:
+        address = str(ipaddress.IPv6Address(address))
+    except ValueError:
+        pass
+    else:
+        return address, port, directory
+
+    parsed = urlsplit(address if '://' in address else f'{kind}://{address}')
+    if (parsed.scheme != kind or not parsed.hostname or parsed.username is not None or
+            parsed.password is not None or parsed.query or parsed.fragment):
+        raise ValueError('Serveradresse ohne Zugangsdaten oder Suchparameter eingeben / Enter a server address without credentials or query parameters')
+    host = parsed.hostname
+    if not valid_server_host(host):
+        raise ValueError('Serveradresse ungültig / Invalid server address')
+    if parsed.port is not None:
+        port = parsed.port
+    if not directory and parsed.path:
+        directory = unquote(parsed.path)
+    return host, port, directory
+
+
 def settings(kind, host, port, user, mode, key='', directory=''):
     host, user, directory = host.strip(), user.strip(), directory.strip()
-    if kind not in SERVER_KINDS or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.:-]*', host):
-        raise ValueError('Server ohne Protokoll/Pfad eingeben, z. B. nas.example.org / Enter a host name only')
+    if kind not in SERVER_KINDS:
+        raise ValueError('Serverprotokoll ungültig / Invalid server protocol')
+    host, port, directory = server_address(kind, host, port, directory)
     port = str(port).strip()
     if not re.fullmatch(r'[0-9]{1,5}', port) or not 1 <= int(port) <= 65535:
         raise ValueError('Port zwischen 1 und 65535 eingeben / Enter a port between 1 and 65535')

@@ -925,7 +925,10 @@ class MainWindow(QMainWindow):
         places_scroll = QScrollArea()
         places_scroll.setWidgetResizable(True)
         places_scroll.setWidget(places_widget)
-        places_scroll.setFixedHeight(49)
+        places_scroll.setObjectName('locationsScroll')
+        places_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scrollbar_height = places_scroll.horizontalScrollBar().sizeHint().height()
+        places_scroll.setFixedHeight(49 + scrollbar_height)
         layout.addWidget(places_scroll)
         self.integration_locations = []
         self.integration_scanning = False
@@ -1560,11 +1563,25 @@ class MainWindow(QMainWindow):
                     pane.selection_changed()
         self.run_operation(action, removed)
 
+    def trash_confirmation(self, paths):
+        count = len(paths)
+        lead = ''
+        if count > 1:
+            lead = f'{count} ausgewählt' if self.language == 'de' else f'{count} selected'
+        examples = []
+        for path in paths[:3]:
+            name = ''.join(' ' if not char.isprintable() else char for char in path.name)
+            examples.append(name if len(name) <= 48 else f'{name[:32]}…{name[-15:]}')
+        remaining = count - len(examples)
+        if remaining:
+            examples.append(f'… (+{remaining})')
+        return '\n'.join(filter(None, [self.tr_key('confirm_trash'), lead, *examples]))
+
     def trash_selected(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
         paths = [entry.path for entry in self.active.selected()]
-        if paths and QMessageBox.question(self, self.tr_key('trash'), self.tr_key('confirm_trash'),
+        if paths and QMessageBox.question(self, self.tr_key('trash'), self.trash_confirmation(paths),
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
             self.run_trash(paths)
 
@@ -1833,7 +1850,7 @@ class MainWindow(QMainWindow):
             delete = QPushButton('In Papierkorb' if self.language == 'de' else 'Move to trash')
             def remove():
                 if not self.closing and not (self.busy and not self.operation_running) and QMessageBox.question(dialog, self.tr_key('trash'),
-                        self.tr_key('confirm_trash') + '\n' + str(entry.path),
+                        self.trash_confirmation([entry.path]),
                         QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
                     self.run_trash([entry.path], lambda value, error: dialog.close() if not error and isValid(dialog) else None)
             delete.clicked.connect(remove)

@@ -2,13 +2,14 @@
 import base64
 import hashlib
 import logging
-import re
 import socket
 import time
 
+from .server_connections import valid_server_host
+
 
 def scan(host, port):
-    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.:-]*', host) or not 1 <= int(port) <= 65535:
+    if not valid_server_host(host) or not 1 <= int(port) <= 65535:
         raise ValueError('Ungültiger SSH-Server / Invalid SSH host')
     import paramiko
     # Windows ssh-keyscan can advertise a KEX it cannot execute (Win32-OpenSSH

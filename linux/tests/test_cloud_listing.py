@@ -252,3 +252,25 @@ def test_icloud_421_invalid_session_discards_cached_files(monkeypatch):
     with pytest.raises(CloudError, match='Gerätebestätigung'):
         listing.read('icloud', [], threading.Event())
     assert 'icloud' not in listing.cache
+
+
+@pytest.mark.parametrize(('reply', 'calls_expected'), [
+    ('401 Unauthorized: InvalidAuthenticationToken', 2),
+    ('invalid_grant: refresh revoked', 1),
+])
+def test_onedrive_retries_a_stale_bearer_but_not_revocation(monkeypatch, reply, calls_expected):
+    calls = []
+    def query(*args):
+        calls.append(1)
+        if len(calls) == 1:
+            raise cloud_listing.provider_error(reply)
+        return [{'Name': 'recovered'}]
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    listing = CloudListings()
+    key = ('onedrive', 'fixture.conf', 'fixture:', '/fixture')
+    if calls_expected == 2:
+        assert listing.read(key, [], FastCancel()) == [{'Name': 'recovered'}]
+    else:
+        with pytest.raises(CloudError, match='Sign in again'):
+            listing.read(key, [], FastCancel())
+    assert len(calls) == calls_expected

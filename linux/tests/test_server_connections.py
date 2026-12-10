@@ -17,11 +17,14 @@ def test_settings_validate_and_disable_remote_shell(tmp_path):
     section, _ = server.settings('ftps', 'nas.example.org', 21, 'alice', 'password')
     assert section['explicit_tls'] == 'true'
     assert section['no_check_certificate'] == 'false'
-    for host in ('-oProxyCommand=evil', 'sftp://server', 'server/path', 'server\noption'):
+    for host in ('-invalid-host', 'ftp://server', 'sftp://user@server', 'sftp://server?option=one', 'server\noption'):
         with pytest.raises(ValueError):
             server.settings('sftp', host, 22, 'alice', 'password')
     with pytest.raises(ValueError):
         server.settings('ftp', 'server', 21, 'alice', 'agent')
+    section, profile = server.settings('sftp', 'sftp://[2001:db8::1]:2222/Gr%C3%BC%C3%9Fe', 22, 'alice', 'password')
+    assert section['host'] == '2001:db8::1' and section['port'] == '2222'
+    assert profile['remote_directory'] == '/Grüße'
 
 
 def test_reconfigure_removes_old_secrets_without_affecting_cloud(tmp_path):

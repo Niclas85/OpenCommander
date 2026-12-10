@@ -38,6 +38,9 @@ class HelpDialog(QDialog):
         self.notice.setTextInteractionFlags(Qt.TextSelectableByMouse)
         layout.addWidget(self.notice)
         row = QHBoxLayout()
+        self.online_help_button = QPushButton()
+        self.online_help_button.clicked.connect(self.open_online_help)
+        row.addWidget(self.online_help_button)
         self.more_apps_button = QPushButton()
         self.more_apps_button.clicked.connect(self.open_more_apps)
         row.addWidget(self.more_apps_button)
@@ -74,7 +77,14 @@ class HelpDialog(QDialog):
         self.notice.setText('' if present else ('Das Handbuch fehlt im Paket. Die Kurzhilfe oben bleibt verfügbar.' if de else
                                                'The handbook is missing from this package. Quick help remains available above.'))
         self.close_button.setText('Schließen' if de else 'Close')
+        self.online_help_button.setText('Online-Handbuch öffnen' if de else 'Open online handbook')
         self.more_apps_button.setText('Weitere Apps auf haenggi.vip' if de else 'More apps at haenggi.vip')
+
+    def open_online_help(self):
+        platform = 'windows' if sys.platform == 'win32' else 'linux'
+        if not QDesktopServices.openUrl(QUrl(f'https://opencommander.top/docs/#{platform}')):
+            self.notice.setText('Online-Handbuch konnte nicht geöffnet werden.' if self.main.language == 'de' else
+                                'Could not open the online handbook.')
 
     def open_more_apps(self):
         if not QDesktopServices.openUrl(QUrl('https://haenggi.vip/')):

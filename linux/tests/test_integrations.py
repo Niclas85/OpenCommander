@@ -18,6 +18,15 @@ def test_invalid_or_password_addresses(uri):
         integrations.validate_uri(uri)
 
 
+@pytest.mark.parametrize(('address', 'expected'), [
+    ('nas', 'smb://nas'),
+    ('nas/Share', 'smb://nas/Share'),
+    (r'\\nas\Share', 'smb://nas/Share'),
+])
+def test_windows_smb_addresses(address, expected):
+    assert integrations.validate_uri(address, allow_bare_smb=True) == expected
+
+
 def test_helper_uses_stdin_without_shell(monkeypatch, tmp_path):
     address = 'smb://nas/share with spaces & Grüße'
     if os.name == 'nt':

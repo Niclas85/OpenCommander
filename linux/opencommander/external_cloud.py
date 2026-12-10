@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from .provider_mounts import mount_namespace_path, rclone_mount
 
-KINDS = {'drive', 'onedrive', 'dropbox', 'iclouddrive'}
+from .cloud_config import CLOUD_PROVIDERS as KINDS
 
 
 def root_for(main, profile):

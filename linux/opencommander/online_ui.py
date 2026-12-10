@@ -20,6 +20,7 @@ from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QLayout, QSizePolicy, QCheckBox, QApplication)
+from .cloud_config import BROWSER_PROVIDERS, CLOUD_PROVIDERS
 from .desktop import host_environment
 from .filesystem import remote_location
 from . import rclone_runtime
@@ -29,7 +30,7 @@ from .places_ui import provider_icon
 
 
 PROVIDERS = [('OneDrive online', 'onedrive'), ('Google Drive online', 'drive'),
-             ('Dropbox online', 'dropbox'), ('iCloud Drive online', 'iclouddrive'),
+             ('Dropbox online', 'dropbox'), ('iCloud Drive online', 'iclouddrive'), ('pCloud online', 'pcloud'),
              ('FTP', 'ftp'), ('FTPS (TLS)', 'ftps'), ('SSH / SFTP', 'sftp')]
 
 
@@ -235,7 +236,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
 
 
 def ssh_fingerprints(host, port):
-    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.:-]*', host) or not 1 <= int(port) <= 65535:
+    if not server.valid_server_host(host) or not 1 <= int(port) <= 65535:
         raise ValueError('Ungültiger SSH-Server / Invalid SSH host')
     if os.name == 'nt':
         from .windows_native import invoke
@@ -303,7 +304,7 @@ def mount_profile(main, profile, cancel):
 
 def _mount_profile(main, profile, cancel):
     config = private_config(main.state_dir)
-    if profile['kind'] in ('drive', 'onedrive', 'dropbox', 'iclouddrive'):
+    if profile['kind'] in CLOUD_PROVIDERS:
         from .cloud_config import validate
         validate(config, profile['id'])
     settings = configparser.ConfigParser(interpolation=None)
@@ -626,10 +627,10 @@ class OnlineDialog(QDialog):
             if kind == 'ftp' and QMessageBox.question(self, 'FTP', 'FTP überträgt Zugangsdaten unverschlüsselt. Fortfahren? / FTP is unencrypted. Continue?') != QMessageBox.Yes:
                 return
             self.profile = dict(id='oc_' + uuid.uuid4().hex, name=self.name.text().strip() or self.provider.currentText(), kind=kind)
-            self.cloud_auth = kind in ('onedrive', 'drive', 'dropbox', 'iclouddrive')
+            self.cloud_auth = kind in CLOUD_PROVIDERS
             arguments = ['config', 'create', self.profile['id'], 'ftp' if kind == 'ftps' else kind,
                          '--non-interactive']
-            if kind not in ('onedrive', 'drive', 'dropbox'):
+            if kind not in BROWSER_PROVIDERS:
                 arguments += ['--all']
             if kind == 'ftps':
                 arguments += ['explicit_tls', 'true']
@@ -775,7 +776,7 @@ class OnlineDialog(QDialog):
                 self.answer.setFocus()
                 return
         arguments = ['config', 'update', self.profile['id'], '--continue', '--non-interactive', '--state', self.state if state is None else state]
-        if self.profile['kind'] not in ('onedrive', 'drive', 'dropbox'):
+        if self.profile['kind'] not in BROWSER_PROVIDERS:
             arguments += ['--all']
         password_result = getattr(self, 'answer_is_password', False)
         if password_result and not answer and getattr(self, 'password_default', ''):
@@ -789,7 +790,7 @@ class OnlineDialog(QDialog):
                                 browser_callback=lambda url: self.browser_requested.emit(cancel, url),
                                 password_result=password_result)
         self.work(authenticate, self.question)
-        if self.profile['kind'] in ('drive', 'onedrive', 'dropbox') and answer == 'true':
+        if self.profile['kind'] in BROWSER_PROVIDERS and answer == 'true':
             self.status.setText('Bitte im Browser anmelden. Das Fenster bleibt währenddessen geöffnet. / Sign in in your browser.')
 
     def update_icloud_sms_button(self):
@@ -938,6 +939,12 @@ class OnlineDialog(QDialog):
             else:
                 self.help.setText(self.help.text() + ('\nDieses Paket verwendet derzeit die gemeinsame rclone-Anwendung. Die eigene OpenCommander-Registrierung ist noch nicht eingebettet.' if self.de else
                     '\nThis package currently uses the shared rclone application. OpenCommander’s own registration has not yet been bundled.'))
+        elif kind == 'pcloud':
+            self.next_button.setText('Mit pCloud im Browser anmelden' if self.de else 'Sign in with pCloud in browser')
+            self.help.setText('Melde dich im Browser bei pCloud an und erlaube den Dateizugriff. '
+                              'Die Verbindung wird anschliessend gespeichert und geöffnet.' if self.de else
+                              'Sign in to pCloud in your browser and allow file access. '
+                              'OpenCommander then saves and opens the connection.')
         elif kind == 'iclouddrive':
             self.next_button.setText('Mit Apple-ID verbinden' if self.de else 'Connect with Apple ID')
             self.help.setText('1. Auf dem iPhone: Einstellungen → Apple Account → iCloud → „Auf iCloud-Daten im Internet zugreifen“ aktivieren.\n'
@@ -976,7 +983,7 @@ class OnlineDialog(QDialog):
             from .cloud_config import login_error
             self.status.setText(login_error('iclouddrive', value['Error']) if self.profile['kind'] == 'iclouddrive' else
                                 'Anmeldung nicht abgeschlossen. „Neue Anmeldung beginnen“ wählen und den neuen Browser-Tab verwenden. / Start a new sign-in and use the new browser tab.')
-            if self.profile['kind'] in ('drive', 'onedrive', 'dropbox', 'iclouddrive'):
+            if self.profile['kind'] in CLOUD_PROVIDERS:
                 self.state = ''
                 self.auth_option_name = ''
                 self.auth_field_label.hide()
@@ -986,6 +993,13 @@ class OnlineDialog(QDialog):
                 self.provider_changed()
             self.provider.setEnabled(not bool(self.state))
             return
+        if self.profile['kind'] == 'pcloud' and not value.get('State'):
+            from .cloud_config import CloudSetupError, validate
+            try:
+                validate(self.config, self.profile['id'])
+            except CloudSetupError as error:
+                self.question({'Error': str(error)})
+                return
         self.state = value.get('State', '')
         self.provider.setEnabled(not bool(self.state))
         if not self.state:
@@ -1171,10 +1185,10 @@ class OnlineDialog(QDialog):
             self.status.setText('Anmeldung bearbeiten und Verbinden wählen / Edit login and connect')
             return
         self.profile = dict(profile)
-        self.cloud_auth = profile['kind'] in ('onedrive', 'drive', 'dropbox', 'iclouddrive')
+        self.cloud_auth = profile['kind'] in CLOUD_PROVIDERS
         self.state = ''
         arguments = ['config', 'update', profile['id'], '--non-interactive']
-        if profile['kind'] not in ('onedrive', 'drive', 'dropbox'):
+        if profile['kind'] not in BROWSER_PROVIDERS:
             arguments += ['--all']
         matching_provider = self.provider.currentData() == profile['kind']
         client_id = self.google_client_id.text().strip() if profile['kind'] == 'drive' and matching_provider else ''

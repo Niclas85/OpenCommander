@@ -85,13 +85,14 @@
 
   <section class="chapter" id="cloud" aria-labelledby="title-cloud">
     <h2 id="title-cloud">Cloud und Freigabelinks</h2>
-    <p>Öffne „Einstellungen / Orte“ und verwalte dort die Online-Orte. Google Drive, OneDrive und Dropbox verwenden den jeweiligen Anmeldedialog. iCloud erfordert eine Apple-ID und gegebenenfalls eine Zwei-Faktor-Bestätigung. Für app-eigene Einbindungen benötigt Windows den installierten WinFsp-Treiber. rclone ist im Paket enthalten.</p>
+    <p>Öffne „Einstellungen / Orte“ und verwalte dort die Online-Orte. Google Drive, OneDrive, Dropbox und pCloud werden im Browser verbunden. iCloud erfordert eine Apple-ID und gegebenenfalls eine Zwei-Faktor-Bestätigung. Für app-eigene Einbindungen benötigt Windows den installierten WinFsp-Treiber. rclone ist im Paket enthalten.</p>
     <p>Bei geeigneten Dateien auf Google Drive, OneDrive und Dropbox kannst du über das Kontextmenü einen Freigabelink anfordern. Prüfe vor dem Bestätigen die angezeigten Berechtigungen. Widerrufe nicht mehr benötigte Freigaben beim Anbieter.</p>
   </section>
 
   <section class="chapter" id="server" aria-labelledby="title-server">
-    <h2 id="title-server">SFTP, FTP und FTPS</h2>
-    <p>Trage im Verbindungsdialog Host, Port, Benutzer und gegebenenfalls einen Startordner ein. Prüfe bei SFTP den Fingerabdruck des Servers. Die Windows-OpenSSH-Werkzeuge werden dafür benötigt.</p>
+    <h2 id="title-server">NAS und Server verbinden</h2>
+    <p>Öffne „Einstellungen / Orte“ und dann „Verbindungen verwalten“. Für ein SMB-NAS kannst du eine IP-Adresse oder einen Servernamen eingeben. Windows zeigt die angebotenen Freigaben an. Mit einer Adresse wie <code>192.168.0.22/Public</code> öffnest du die gewünschte Freigabe direkt. Eine passende bereits eingebundene Freigabe wird wiederverwendet.</p>
+    <p>Gib für SFTP, FTP und FTPS den Host und optional Port und Startordner an. Der Host akzeptiert auch eine vollständige Serveradresse wie <code>sftp://nas.example.org:22/daten</code>. Benutzername und Passwort gehören in die eigenen Anmeldefelder. Prüfe bei SFTP den Fingerabdruck des Servers. Die Windows-OpenSSH-Werkzeuge werden dafür benötigt.</p>
     <p>SFTP unterstützt Passwort, einen geeigneten privaten OpenSSH- oder PEM-Schlüssel und den unterstützten SSH-Agenten. Passwort und Passphrase kannst du optional in Windows-Anmeldeinformationen speichern. FTPS prüft das TLS-Zertifikat. Einfaches FTP überträgt Dateien und Zugangsdaten unverschlüsselt.</p>
   </section>
 

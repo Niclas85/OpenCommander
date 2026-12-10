@@ -206,6 +206,7 @@ def locations():
                 pass  # An unavailable volume ID leaves the drive-letter fallback usable.
         result.append(row)
     import win32wnet
+    mapped = {row['id'].rstrip('\\').casefold(): row for row in result if row['unmount']}
     try:
         enumeration = win32wnet.WNetOpenEnum(1, 1, 0, None)  # RESOURCE_CONNECTED, disk
         try:
@@ -214,6 +215,11 @@ def locations():
                 if not resources:
                     break
                 for resource in resources:
+                    local = (resource.lpLocalName or '').rstrip('\\').casefold()
+                    if resource.lpRemoteName and local in mapped:
+                        row = mapped[local]
+                        row['remote'] = resource.lpRemoteName
+                        row['name'] = f"{resource.lpRemoteName} ({row['id'][:2]})"
                     if resource.lpRemoteName and not resource.lpLocalName:
                         name = resource.lpRemoteName
                         result.append(dict(id=name, path=name, name=name, mounted=True,
@@ -271,7 +277,10 @@ def network_path(uri):
     from urllib.parse import urlsplit, unquote
     parsed = urlsplit(uri)
     if parsed.scheme == 'smb':
-        return '\\\\' + parsed.hostname + unquote(parsed.path).replace('/', '\\')
+        host = parsed.hostname
+        if ':' in host:
+            host = host.replace(':', '-').replace('%', 's') + '.ipv6-literal.net'
+        return '\\\\' + host + unquote(parsed.path).replace('/', '\\')
     if parsed.scheme in ('dav', 'davs'):
         host = parsed.hostname + ('@SSL' if parsed.scheme == 'davs' else '')
         if parsed.port:
@@ -318,10 +327,17 @@ def dispatch(action, identifier):
         resource = win32wnet.NETRESOURCE()
         resource.dwType = win32netcon.RESOURCETYPE_DISK
         resource.lpRemoteName = network_path(identifier)
+        if identifier.lower().startswith('smb:'):
+            from pathlib import PureWindowsPath
+            path = PureWindowsPath(resource.lpRemoteName)
+            if path.drive and len(path.drive.lstrip('\\').split('\\')) >= 2:
+                resource.lpRemoteName = path.drive
         win32wnet.WNetAddConnection3(0, resource, None, None, 8 | 16)  # INTERACTIVE | PROMPT
         rows = locations()
-        rows.append(dict(id=resource.lpRemoteName, name=resource.lpRemoteName, path=resource.lpRemoteName,
-                         mounted=True, eject=False, unmount=True, kind='Network'))
+        if not any(row.get('remote', row['id']).rstrip('\\').casefold() == resource.lpRemoteName.casefold()
+                   for row in rows):
+            rows.append(dict(id=resource.lpRemoteName, name=resource.lpRemoteName, path=resource.lpRemoteName,
+                             mounted=True, eject=False, unmount=True, kind='Network'))
         return rows
     if action == 'unmount':
         import win32wnet

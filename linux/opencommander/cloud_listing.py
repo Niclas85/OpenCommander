@@ -7,14 +7,15 @@ import time
 import weakref
 
 from .cloud_config import icloud_session_expired, icloud_session_message
-from .desktop import host_environment
+from .platform_support import host_environment
 
 
 class CloudError(RuntimeError):
-    def __init__(self, message, retryable=False, cooldown=10):
+    def __init__(self, message, retryable=False, cooldown=10, *, retry_authorization=False):
         super().__init__(message)
         self.retryable = retryable
         self.cooldown = cooldown
+        self.retry_authorization = retry_authorization
 
 
 class CloudRows(list):
@@ -35,7 +36,9 @@ def provider_error(stderr):
     if any(term in value for term in ('invalid_grant', 'unauthorized', '401', 'token expired',
                                       'invalid_access_token', 'expired_access_token', 'invalidauthenticationtoken',
                                       "couldn't decrypt password", 'invalid credentials', 'invalid session')):
-        return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again')
+        return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again',
+                          retry_authorization='invalid_grant' not in value and any(term in value for term in
+                              ('401 unauthorized', 'token expired', 'expired_access_token', 'invalidauthenticationtoken')))
     if any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
                                       'quota exceeded', '429', 'too many requests')):
         return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
@@ -119,12 +122,20 @@ class CloudListings:
                 return CloudRows(cached[1])
             if cooldown and now < cooldown[0]:
                 return self.stale(key, cached, cooldown[1])
+            retried_authorization = False
+            onedrive = isinstance(key, tuple) and key[0] == 'onedrive'
             for attempt in range(3):
                 with self.lock:
                     revision = self.revision
                 try:
                     rows = query(command, cancel, deadline)
                 except CloudError as error:
+                    # OneDrive may reject a cached bearer while rclone is renewing the session.
+                    # A fresh read sees the latest private config; never retry a write or revocation.
+                    if (onedrive and error.retry_authorization and not retried_authorization
+                            and attempt < 2 and not cancel.is_set() and time.monotonic() < deadline):
+                        retried_authorization = True
+                        continue
                     if not error.retryable:
                         with self.lock:
                             self.cache.pop(key, None)

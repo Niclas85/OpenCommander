@@ -1,5 +1,6 @@
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import os
+from urllib.parse import urlsplit
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QListWidget,
                               QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar)
@@ -29,7 +30,9 @@ class ConnectionsDialog(QDialog):
             row.addWidget(button)
         layout.addLayout(row)
         self.address = QLineEdit()
-        self.address.setPlaceholderText('smb://server/freigabe   •   sftp://server   •   davs://server/pfad')
+        self.address.setPlaceholderText(
+            '192.168.0.22  /  192.168.0.22/Public  /  smb://nas/Share' if os.name == 'nt' else
+            'smb://server/freigabe   •   sftp://server   •   davs://server/pfad')
         layout.addWidget(self.address)
         connect = QPushButton(self.t('Netzlaufwerk verbinden', 'Connect network location'))
         connect.clicked.connect(self.connect_network)
@@ -49,7 +52,7 @@ class ConnectionsDialog(QDialog):
                 dialog.provider_changed()
         server_button.clicked.connect(server_login)
         layout.addWidget(server_button)
-        accounts = QPushButton(self.t('Google Drive / OneDrive – Konto hinzufügen', 'Google Drive / OneDrive – Add account'))
+        accounts = QPushButton(self.t('Cloud-Konto hinzufügen …', 'Add cloud account …'))
         accounts.clicked.connect(self.accounts)
         layout.addWidget(accounts)
         note = QLabel(self.t('Cloud-Anmeldung erfolgt in den Linux-Online-Konten. Datei-Zugriff dort aktivieren.\n'
@@ -105,7 +108,10 @@ class ConnectionsDialog(QDialog):
         self.items.clear()
         for location in locations:
             suffix = location['path'] or self.t('nicht eingebunden', 'not mounted')
-            item = QListWidgetItem(f"{location['name']}   [{location['kind']}]\n{suffix}")
+            label = location['kind']
+            if os.name == 'nt' and label == 'Network':
+                label = self.t('Netzwerk · Verbunden', 'Network · Connected')
+            item = QListWidgetItem(f"{location['name']}   [{label}]\n{suffix}")
             item.setData(Qt.UserRole, location)
             self.items.addItem(item)
             if previous and previous['id'] == location['id']:
@@ -132,11 +138,31 @@ class ConnectionsDialog(QDialog):
 
     def connect_network(self):
         try:
-            uri = integrations.validate_uri(self.address.text())
+            uri = integrations.validate_uri(self.address.text(), allow_bare_smb=os.name == 'nt')
         except ValueError as error:
             self.status.setText(str(error))
             return
-        self.work(lambda: integrations.invoke('connect', uri), self.populate)
+        if os.name == 'nt' and urlsplit(uri).scheme == 'smb':
+            from .windows_native import network_path
+            path = PureWindowsPath(network_path(uri))
+            if not path.drive or len(path.drive.lstrip('\\').split('\\')) < 2:
+                self.work(lambda: os.startfile(network_path(uri), 'explore'))
+                return
+            share = PureWindowsPath(path.anchor)
+            existing = next((row for row in self.main.integration_locations if row['kind'] == 'Network'
+                             and PureWindowsPath(row.get('remote', row['path'])) == share), None)
+            if existing:
+                root = PureWindowsPath(existing['path'])
+                self.main.connection_opened(Path(root.joinpath(*path.parts[1:])))
+                return
+
+            def connected(locations):
+                self.populate(locations)
+                self.main.connection_opened(Path(path))
+
+            self.work(lambda: integrations.invoke('connect', uri), connected)
+        else:
+            self.work(lambda: integrations.invoke('connect', uri), self.populate)
 
     def disconnect(self):
         selected = self.selected()

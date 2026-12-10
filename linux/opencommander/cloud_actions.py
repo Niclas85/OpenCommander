@@ -13,7 +13,7 @@ from . import rclone_runtime
 
 WEBSITES = {'drive': 'https://drive.google.com/drive/my-drive',
             'onedrive': 'https://onedrive.live.com/', 'dropbox': 'https://www.dropbox.com/home',
-            'iclouddrive': 'https://www.icloud.com/iclouddrive/'}
+            'iclouddrive': 'https://www.icloud.com/iclouddrive/', 'pcloud': 'https://my.pcloud.com/'}
 LINK_PROVIDERS = {'drive', 'onedrive', 'dropbox'}
 
 

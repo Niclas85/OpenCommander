@@ -1,3 +1,4 @@
+import sys
 import time
 import os
 from pathlib import Path
@@ -3360,6 +3361,9 @@ def test_help_is_nonmodal_reused_and_links_to_offline_chapter(window, app, monke
     assert not dialog.buttons['anfang'].isEnabled()
     assert 'fehlt' in dialog.notice.text() if window.language == 'de' else 'missing' in dialog.notice.text()
     assert 'F5 / F6' in dialog.shortcuts.toPlainText()
+    dialog.online_help_button.click()
+    platform = 'windows' if sys.platform == 'win32' else 'linux'
+    assert opened[-1].toString() == f'https://opencommander.top/docs/#{platform}'
     dialog.more_apps_button.click()
     assert opened[-1].toString() == 'https://haenggi.vip/'
     dialog.close()

@@ -27,7 +27,7 @@ def ordered_places(rows, order):
 def provider_icon(kind):
     # Bundled vector artwork works without a desktop icon theme or network access.
     kind = {'ftps': 'ftp'}.get(kind, kind)
-    if kind not in {'onedrive', 'drive', 'dropbox', 'iclouddrive', 'ftp', 'sftp'}:
+    if kind not in {'onedrive', 'drive', 'dropbox', 'iclouddrive', 'pcloud', 'ftp', 'sftp'}:
         return QIcon()
     path = Path(__file__).parent / 'assets' / 'providers' / (str(kind) + '.svg')
     return QIcon(str(path)) if path.is_file() else QIcon()
@@ -36,7 +36,7 @@ def provider_icon(kind):
 def local_provider_kind(path):
     name = Path(path).name.casefold()
     return next((kind for prefix, kind in [('onedrive', 'onedrive'), ('dropbox', 'dropbox'),
-        ('google drive', 'drive'), ('icloud', 'iclouddrive')]
+        ('google drive', 'drive'), ('icloud', 'iclouddrive'), ('pcloud', 'pcloud')]
         if name == prefix or name.startswith(prefix + ' ') or name.startswith(prefix + '-')), None)
 
 
@@ -45,7 +45,7 @@ def external_place_name(profile, language):
     if not re.fullmatch(r'oc_[0-9a-f]{32}', name):
         return name
     provider = {'onedrive': 'OneDrive', 'drive': 'Google Drive', 'dropbox': 'Dropbox',
-                'iclouddrive': 'iCloud Drive'}.get(profile.get('kind'), 'Cloud')
+                'iclouddrive': 'iCloud Drive', 'pcloud': 'pCloud'}.get(profile.get('kind'), 'Cloud')
     suffix = 'extern' if language == 'de' else 'external'
     return f'{provider} ({suffix}, {name[-6:]})'
 
