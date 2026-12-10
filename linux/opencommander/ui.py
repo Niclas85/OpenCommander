@@ -1066,11 +1066,19 @@ class MainWindow(QMainWindow):
             self.restoreGeometry(saved_geometry)
         self.reload_history()
         self.history_dock.setVisible(self.settings.value('history_visible', False, type=bool))
+        startup_errors = []
         if self.engine.load_error:
-            self.status.setText(self.engine.load_error)
+            label = 'Verlauf konnte nicht gelesen werden' if self.language == 'de' else 'History could not be read'
+            startup_errors.append(f'{label} ({self.engine.load_error})')
         if self.engine.transfers.error:
-            self.status.setText(self.engine.transfers.error)
-        else:
+            label = ('Kopierwarteschlange konnte nicht gelesen werden' if self.language == 'de' else
+                     'Transfer queue could not be read')
+            startup_errors.append(f'{label} ({self.engine.transfers.error})')
+        if startup_errors:
+            startup_errors.append('Betroffene Daten aus einer intakten Sicherung wiederherstellen.' if self.language == 'de'
+                                  else 'Restore the affected data from a valid backup.')
+            self.status.setText('\n'.join(startup_errors))
+        if not self.engine.transfers.error:
             QTimer.singleShot(0, lambda: self.resume_saved_transfers(automatic=True))
 
     def tr_key(self, key):

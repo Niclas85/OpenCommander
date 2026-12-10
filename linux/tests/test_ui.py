@@ -69,6 +69,42 @@ def test_toolbar_copy_and_undo(window, app):
     assert not (right.directory / 'Grüße.txt').exists()
 
 
+@pytest.mark.parametrize(('language', 'damaged', 'expected'), [
+    ('en', ('transfers.sqlite3',), ('Transfer queue could not be read',)),
+    ('de', ('history.json',), ('Verlauf konnte nicht gelesen werden',)),
+    ('en', ('history.json', 'transfers.sqlite3'), ('History could not be read', 'Transfer queue could not be read')),
+])
+def test_startup_identifies_damaged_recovery_metadata(app, tmp_path, language, damaged, expected):
+    from PySide6.QtCore import QSettings
+
+    state = tmp_path / 'profile'
+    left, right = tmp_path / 'left', tmp_path / 'right'
+    for directory in (state, left, right):
+        directory.mkdir()
+    sample = left / 'test.txt'
+    sample.write_bytes(b'original data')
+    for name in damaged:
+        (state / name).write_bytes(b'invalid test metadata')
+    settings = QSettings(str(state / 'settings.ini'), QSettings.IniFormat)
+    settings.setValue('language', language)
+    settings.sync()
+    main = MainWindow(state, left, right)
+    try:
+        main.show()
+        wait(app, lambda: main.panes[0].proxy.rowCount() == 1)
+        message = main.status.text()
+        assert all(label in message for label in expected)
+        assert ('Sicherung' if language == 'de' else 'backup') in message
+        assert all((state / name).read_bytes() == b'invalid test metadata' for name in damaged)
+        assert sample.read_bytes() == b'original data'
+        assert not list(right.iterdir())
+    finally:
+        main.close()
+        wait(app, lambda: not main.isVisible())
+        main.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
 @pytest.mark.parametrize('choice', ['cancel', 'replace', 'keep'])
 def test_remote_conflict_dialog_lists_name_and_respects_choice(window, app, monkeypatch, choice):
     import threading
