@@ -460,14 +460,28 @@ def test_browse_zip_and_copy_selected_member(window, app):
 
 
 def test_text_preview(window, app):
-    from PySide6.QtWidgets import QTextEdit
+    from PySide6.QtWidgets import QPlainTextEdit
     left = window.panes[0]
     window.activate(left)
     left.table.selectRow(0)
     window.actions['preview'].trigger()
     wait(app, lambda: hasattr(window, 'preview_dialog'))
-    area = window.preview_dialog.findChild(QTextEdit)
+    area = window.preview_dialog.findChild(QPlainTextEdit)
     wait(app, lambda: area.toPlainText() == 'Hello from OpenCommander')
+    window.preview_dialog.close()
+
+
+def test_text_preview_long_line_stays_intact_without_wrapping(window, app):
+    from PySide6.QtWidgets import QPlainTextEdit
+    path = window.panes[0].directory / 'long-line.txt'
+    prefix = 'x' * (2 * 1024**2)
+    path.write_text(prefix + 'outside preview', encoding='utf-8')
+
+    window.show_preview(path)
+    area = window.preview_dialog.findChild(QPlainTextEdit)
+    expected = prefix + '\n\n' + window.tr_key('preview_large')
+    wait(app, lambda: area.toPlainText() == expected)
+    assert area.lineWrapMode() == QPlainTextEdit.NoWrap
     window.preview_dialog.close()
 
 

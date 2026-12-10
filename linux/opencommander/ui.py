@@ -18,7 +18,7 @@ from PySide6.QtGui import (QAction, QKeySequence, QDrag, QDesktopServices, QImag
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
     QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolBar, QMenu, QFileDialog,
-    QInputDialog, QMessageBox, QDialog, QTextEdit, QScrollArea, QDockWidget, QListWidget,
+    QInputDialog, QMessageBox, QDialog, QPlainTextEdit, QScrollArea, QDockWidget, QListWidget,
     QListWidgetItem, QStyle, QFrame, QCheckBox, QSizePolicy)
 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
@@ -1811,14 +1811,19 @@ class MainWindow(QMainWindow):
         dialog.setWindowTitle(path.name)
         dialog.resize(850, 650)
         layout = QVBoxLayout(dialog)
-        area = QTextEdit()
+        area = QPlainTextEdit()
         area.setReadOnly(True)
         area.setPlainText(self.tr_key('loading'))
         layout.addWidget(area)
         task = Task(lambda: self.read_text_preview(path))
         def done(content, error):
-            if isValid(area):
-                area.setPlainText(str(error) if error else content)
+            if not isValid(area):
+                return
+            text = str(error) if error else content
+            # Wrapping very long lines can block Qt's GUI layout. Keep their text intact.
+            if any(len(line) > 4096 for line in text.split('\n')):
+                area.setLineWrapMode(QPlainTextEdit.NoWrap)
+            area.setPlainText(text)
         task.signals.result.connect(done)
         self.start_background(task)
         button = QPushButton(self.tr_key('open_external'))
@@ -2338,7 +2343,7 @@ class MainWindow(QMainWindow):
             QCheckBox#modeSwitch::indicator {{ width: 42px; height: 22px; border-radius: 11px; background: {blue}; }}
             QCheckBox#modeSwitch::indicator:checked {{ background: {green}; }}
             QToolBar {{ background: transparent; border: none; spacing: 6px; }}
-            QTreeView, QTableView, QListWidget, QTextEdit {{ background: {panel}; alternate-background-color: {inset}; border: none; selection-background-color: {selection}; selection-color: {fg}; }}
+            QTreeView, QTableView, QListWidget, QTextEdit, QPlainTextEdit {{ background: {panel}; alternate-background-color: {inset}; border: none; selection-background-color: {selection}; selection-color: {fg}; }}
             QTreeView::item {{ height: 29px; }}
             QHeaderView::section {{ background: {inset}; color: {muted}; border: none; padding: 8px 5px; font-size: 11px; }}
             QSplitter::handle {{ background: {bg}; width: 8px; }}
@@ -2350,7 +2355,7 @@ class MainWindow(QMainWindow):
             QMenu::item:selected {{ background: {selection}; }}
             QPushButton:focus, QToolButton:focus, QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color: {blue}; }}
             QCheckBox::indicator:focus {{ border-color: {blue}; }}
-            QTreeView:focus, QTableView:focus, QListWidget:focus, QTextEdit:focus {{ border: 1px solid {blue}; }}
+            QTreeView:focus, QTableView:focus, QListWidget:focus, QTextEdit:focus, QPlainTextEdit:focus {{ border: 1px solid {blue}; }}
         ''')
 
     def closeEvent(self, event):
