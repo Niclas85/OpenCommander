@@ -88,7 +88,7 @@ def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
             cloud.add_cloud_actions(menu, pane)
             submenu = menu.actions()[-1].menu()
             assert submenu.actions()[0].isEnabled() == enabled
-            submenu.actions()[1].trigger()
+            next(action for action in submenu.actions() if action.text() == 'Online-Pfad kopieren').trigger()
             assert app.clipboard().text() == '/item'
         pane.selected = lambda: [entry, Entry('other', root / 'other', False)]
         menu = QMenu()

@@ -84,3 +84,38 @@ def test_cancelled_confirmation_cannot_recycle(item):
     cancel.set()
     with pytest.raises(Cancelled):
         onedrive_recycle.recycle(config, 'oc_fixture', None, cancel)
+
+
+def test_windows_menu_requires_one_identified_onedrive_item(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from PySide6.QtWidgets import QApplication, QMenu
+    from opencommander import cloud_actions
+    from opencommander.online_ui import mount_path
+
+    app = QApplication.instance() or QApplication([])
+    profile = dict(id='oc_fixture', kind='onedrive', name='OneDrive')
+    main = SimpleNamespace(state_dir=tmp_path, online_profiles=[profile], language='en', closing=False)
+    entry = Entry('marked', mount_path(tmp_path, profile['id']) / 'marked', False, provider_id='Drive42#item42')
+    selected = [entry]
+    calls = []
+    monkeypatch.setattr(cloud_actions, 'recycle_onedrive', lambda *args: calls.append(args))
+    pane = SimpleNamespace(main=main, archive=None, selected=lambda: selected)
+
+    def action_for_selection():
+        menu = QMenu()
+        cloud_actions.add_cloud_actions(menu, pane)
+        action = next(action for action in menu.actions()[-1].menu().actions() if 'recycle bin' in action.text())
+        return menu, action
+
+    menu, item_action = action_for_selection()
+    assert item_action.isEnabled()
+    item_action.trigger()
+    assert calls == [(pane, profile, 'marked', entry)]
+
+    entry.provider_id = ''
+    menu, item_action = action_for_selection()
+    assert not item_action.isEnabled()
+    selected.append(Entry('other', entry.path.with_name('other'), True, provider_id='Drive42#item43'))
+    menu, item_action = action_for_selection()
+    assert not item_action.isEnabled()
+    assert app is QApplication.instance()
