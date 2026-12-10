@@ -12,7 +12,7 @@ import zipfile
 
 from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstractTableModel,
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
-    QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent, QProcess)
+    QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent)
 from PySide6.QtGui import (QAction, QKeySequence, QDrag, QDesktopServices, QImageReader,
     QPixmap, QIcon, QColor, QPainter, QPen)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
@@ -1750,28 +1750,6 @@ class MainWindow(QMainWindow):
             self.status.setText(self.tr_key('zip_readonly'))
             return
         de = self.language == 'de'
-        if os.name == 'nt':
-            start = os.environ.get('ProgramFiles', str(Path.home()))
-            application, _ = QFileDialog.getOpenFileName(self,
-                'Anwendung zum Öffnen auswählen' if de else 'Choose an application', start,
-                'Anwendungen (*.exe)' if de else 'Applications (*.exe)')
-            if not application:
-                self.status.setText('Abgebrochen' if de else 'Cancelled')
-                return
-            if Path(application).suffix.casefold() != '.exe':
-                self.status.setText('Eine Windows-Anwendung (.exe) auswählen. / Choose a Windows application (.exe).')
-                return
-
-            def open_in_application(path):
-                launched, _ = QProcess.startDetached(application, [str(path)])
-                if not launched:
-                    self.status.setText(('Anwendung konnte nicht gestartet werden. Andere Anwendung auswählen. / '
-                                         'Could not open the application. Choose another one.\n') + application)
-                elif entry.member:
-                    self.status.setText(self.tr_key('archive_copy'))
-
-            self.run_readonly(lambda: self.materialize(entry), open_in_application)
-            return
         from .integrations import invoke
         def choose():
             return invoke('open-with', str(self.materialize(entry)))

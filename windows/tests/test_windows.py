@@ -23,6 +23,26 @@ def test_native_paths_and_drive_identity(tmp_path):
     assert not windows_native.remote_location(tmp_path)
 
 
+@pytest.mark.parametrize(('result', 'launched'), [(0, True), (-2147023673, False), (-2147467259, None)])
+def test_open_with_uses_native_picker_without_requesting_default_changes(monkeypatch, result, launched):
+    import ctypes
+
+    file = r'C:\Test Ordner\Bild ä.png'
+
+    def picker(parent, reference):
+        assert parent is None
+        info = ctypes.cast(reference, picker.argtypes[1]).contents
+        assert (info.path, info.class_name, info.flags) == (file, None, 4)
+        return result
+
+    monkeypatch.setattr(ctypes.windll, 'shell32', SimpleNamespace(SHOpenWithDialog=picker))
+    if launched is None:
+        with pytest.raises(OSError, match='0x80004005'):
+            windows_native.dispatch('open-with', file)
+    else:
+        assert windows_native.dispatch('open-with', file) == {'launched': launched}
+
+
 def test_directory_size_skips_known_links_and_continues_after_a_missing_entry(tmp_path, monkeypatch):
     from contextlib import contextmanager
 

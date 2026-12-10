@@ -1126,7 +1126,7 @@ def test_toolbar_extract_only_for_archive_and_no_folder_button(window, app):
 
 
 def test_open_with_selected_application_and_cancel(window, app, monkeypatch):
-    from opencommander import integrations, ui
+    from opencommander import integrations
     pane = window.panes[0]
     window.activate(pane)
     pane.table.selectRow(0)
@@ -1134,14 +1134,10 @@ def test_open_with_selected_application_and_cancel(window, app, monkeypatch):
     def invoke(action, identifier):
         calls.append((action, identifier))
         return {'launched': False}
-    if os.name == 'nt':
-        monkeypatch.setattr(ui.QFileDialog, 'getOpenFileName', lambda *_: ('', ''))
-        monkeypatch.setattr(ui.QProcess, 'startDetached', lambda *_: pytest.fail('Picker was cancelled'))
-    else:
-        monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(integrations, 'invoke', invoke)
     window.actions['open_with'].trigger()
     wait(app, lambda: window.status.text() in ('Abgebrochen', 'Cancelled'))
-    assert calls == ([] if os.name == 'nt' else [('open-with', str(pane.directory / 'Grüße.txt'))])
+    assert calls == [('open-with', str(pane.directory / 'Grüße.txt'))]
     assert not window.engine.history
     assert window.status.text() in ('Abgebrochen', 'Cancelled')
     assert (pane.directory / 'Grüße.txt').exists()

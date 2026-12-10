@@ -321,6 +321,26 @@ def dispatch(action, identifier):
         return directory_size(identifier)
     if action == 'list':
         return locations()
+    if action == 'open-with':
+        import ctypes
+        from ctypes import wintypes
+        import pythoncom
+
+        class OpenAsInfo(ctypes.Structure):
+            _fields_ = [('path', wintypes.LPCWSTR), ('class_name', wintypes.LPCWSTR), ('flags', wintypes.DWORD)]
+
+        info = OpenAsInfo(identifier, None, 4)  # OAIF_EXEC opens the selected file.
+        picker = ctypes.windll.shell32.SHOpenWithDialog
+        picker.argtypes = [wintypes.HWND, ctypes.POINTER(OpenAsInfo)]
+        picker.restype = ctypes.c_long
+        pythoncom.CoInitialize()
+        try:
+            result = picker(None, ctypes.byref(info))
+        finally:
+            pythoncom.CoUninitialize()
+        if result not in (0, -2147023673):  # HRESULT_FROM_WIN32(ERROR_CANCELLED)
+            raise OSError(f'Windows-App-Auswahl fehlgeschlagen / Windows app picker failed (0x{result & 0xffffffff:08x})')
+        return {'launched': result == 0}
     if action == 'connect':
         import win32netcon
         import win32wnet
