@@ -488,7 +488,18 @@ def test_provider_unsupported_fsync_and_mode_keep_bytes_timestamps_and_undo(fixt
         return real_chmod(path, mode, **kwargs)
 
     monkeypatch.setattr(os, 'fsync', fsync)
-    monkeypatch.setattr(os, 'chmod', chmod)
+    if os.name == 'nt':
+        from opencommander import windows_native
+        real_set_attributes = windows_native.set_copy_attributes
+
+        def set_attributes(path, attributes):
+            if native_path(path).is_relative_to(root):
+                raise unsupported(path, 'fixture unsupported Windows file attributes')
+            return real_set_attributes(path, attributes)
+
+        monkeypatch.setattr(windows_native, 'set_copy_attributes', set_attributes)
+    else:
+        monkeypatch.setattr(os, 'chmod', chmod)
     operation = engine.transfer([folder], right)
     target = right / folder.name / source.name
     assert target.read_bytes() == source.read_bytes()
@@ -526,19 +537,27 @@ def test_real_sync_errors_and_local_unsupported_sync_fail_safely(fixture, monkey
     assert not engine.history
 
 
-def test_missing_nofollow_chmod_api_does_not_fail_after_writing(fixture, monkeypatch):
+def test_missing_nofollow_metadata_api_does_not_fail_after_writing(fixture, monkeypatch):
     engine, left, right = fixture
     source = write(left / 'file.webp', 'complete image fixture')
     os.utime(source, ns=(1700000000000000000, 1700000000000000000))
-    def copystat(*args, **kwargs):
-        raise NotImplementedError('chmod: follow_symlinks unavailable on this platform')
-    original = os.chmod
-    def chmod(path, mode, **kwargs):
-        if kwargs.get('follow_symlinks') is False:
-            raise NotImplementedError('chmod: follow_symlinks unavailable on this platform')
-        return original(path, mode, **kwargs)
-    monkeypatch.setattr(ops.shutil, 'copystat', copystat)
-    monkeypatch.setattr(os, 'chmod', chmod)
+
+    def unavailable(*args, **kwargs):
+        raise NotImplementedError('no-follow file attributes unavailable on this platform')
+
+    if os.name == 'nt':
+        from opencommander import windows_native
+        monkeypatch.setattr(windows_native, 'set_copy_attributes', unavailable)
+    else:
+        real_chmod = os.chmod
+
+        def chmod(path, mode, **kwargs):
+            if kwargs.get('follow_symlinks') is False:
+                unavailable()
+            return real_chmod(path, mode, **kwargs)
+
+        monkeypatch.setattr(ops.shutil, 'copystat', unavailable)
+        monkeypatch.setattr(os, 'chmod', chmod)
     operation = engine.transfer([source], right)
     target = right / source.name
     assert target.read_bytes() == source.read_bytes()

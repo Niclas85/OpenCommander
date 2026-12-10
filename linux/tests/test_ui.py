@@ -1849,6 +1849,8 @@ def test_startup_cloud_uses_direct_listing_and_can_be_cancelled(tmp_path, app, m
     import json
     settings.setValue('online_profiles', json.dumps([profile]))
     settings.setValue('pane1', str(root)); settings.setValue('pane2', str(local)); settings.sync()
+    if os.name == 'nt':
+        monkeypatch.setattr(online_ui, 'mount_profile', lambda main, profile, cancel: root)
     original_remote = ui.remote_location
     monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == root or root in Path(path).parents or original_remote(path))
     started = threading.Event()
