@@ -2820,8 +2820,11 @@ def test_parallel_close_saves_all_active_transfers(window, app, monkeypatch):
     minimized_id = minimized.job['id']
     window.close()
     wait(app, lambda: not window.isVisible(), timeout=10)
-    assert len(window.engine.transfers.jobs()) == 2
-    assert all(job['status'] == 'paused' for job in window.engine.transfers.jobs())
+    saved = window.engine.transfers.jobs()
+    assert len(saved) == 2
+    assert all(job['status'] == 'paused' for job in saved)
+    if os.name == 'nt':
+        assert all(job['manual_pause'] for job in saved)
     monkeypatch.setattr(FileEngine, 'copy_file', original)
     restored = MainWindow(window.state_dir, source.directory, target.directory)
     restored.show()
@@ -2829,6 +2832,11 @@ def test_parallel_close_saves_all_active_transfers(window, app, monkeypatch):
         assert restored.transfers.parallel.value() == 2
         wait(app, lambda: minimized_id in restored.transfers.cards)
         assert restored.transfers.cards[minimized_id].minimize.isChecked()
+        if os.name == 'nt':
+            assert not restored.busy
+            assert all(card.state == 'paused' for card in restored.transfers.cards.values())
+            assert not any((target.directory / file.name).exists() for file in files)
+            restored.resume_button.click()
         wait(app, lambda: not restored.busy and not restored.engine.transfers.jobs(), timeout=10)
         assert all((target.directory / file.name).read_bytes() == file.read_bytes() for file in files)
     finally:
