@@ -736,7 +736,8 @@ def test_exfat_undo_requires_same_volume_and_unchanged_content(tmp_path, monkeyp
     assert path.read_bytes() == b'original'
 
 
-def test_copy_preserves_native_hidden_file_and_directory(tmp_path):
+@pytest.mark.parametrize('queued', [False, True])
+def test_copy_preserves_native_attributes_and_times(tmp_path, queued):
     import win32api
     import win32con
     from opencommander.filesystem import listing
@@ -755,14 +756,24 @@ def test_copy_preserves_native_hidden_file_and_directory(tmp_path):
         attributes = win32api.GetFileAttributes(str(path))
         attributes &= ~win32con.FILE_ATTRIBUTE_NORMAL
         win32api.SetFileAttributes(str(path), attributes | win32con.FILE_ATTRIBUTE_HIDDEN)
+    win32api.SetFileAttributes(str(hidden_file),
+                              win32con.FILE_ATTRIBUTE_HIDDEN | win32con.FILE_ATTRIBUTE_READONLY)
+    modified = 1_700_000_000_123_456_700
+    os.utime(hidden_directory, ns=(modified, modified))
+    os.utime(visible_file, ns=(modified, modified))
 
     engine = FileEngine(tmp_path / 'state')
-    operation = engine.transfer([source], destination)
+    job = engine.transfers.create([source], destination, 'keep') if queued else None
+    operation = engine.transfer([source], destination, job_id=job['id'] if job else None)
     copied = destination / source.name
+    assert not operation.get('warnings')
     assert [entry.name for entry in listing(copied)] == [visible_file.name]
     assert (copied / hidden_file.name).read_bytes() == hidden_file.read_bytes()
     assert (copied / hidden_directory.name / 'child.txt').read_bytes() == b'visible child'
     assert (copied / visible_file.name).read_bytes() == visible_file.read_bytes()
+    assert (copied / visible_file.name).stat().st_mtime_ns == modified
+    assert (copied / hidden_directory.name).stat().st_mtime_ns == modified
+    assert win32api.GetFileAttributes(str(copied / hidden_file.name)) & win32con.FILE_ATTRIBUTE_READONLY
     engine.undo(operation['id'])
     assert not copied.exists()
     assert hidden_file.exists() and hidden_directory.exists()

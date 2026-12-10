@@ -445,13 +445,9 @@ def remove_readonly_empty_directory(path):
 @native_errors
 def set_times(path, info):
     import ntsecuritycon
-    import win32con
     import win32file
     from ctypes import wintypes
-    hidden = bool(getattr(info, 'st_file_attributes', 0) & win32con.FILE_ATTRIBUTE_HIDDEN)
     access = ntsecuritycon.FILE_WRITE_ATTRIBUTES
-    if hidden:
-        access |= ntsecuritycon.FILE_READ_ATTRIBUTES
     handle = win32file.CreateFile(str(path), access, 7, None, 3, 0x02200000, None)
     try:
         def stamp(ns):
@@ -464,23 +460,42 @@ def set_times(path, info):
         callback.restype = wintypes.BOOL
         if not callback(int(handle), None, ctypes.byref(access), ctypes.byref(modified)):
             raise ctypes.WinError(ctypes.get_last_error())
-        if hidden:
-            attributes = win32file.GetFileInformationByHandle(handle)[0]
-            if not attributes & (win32con.FILE_ATTRIBUTE_REPARSE_POINT | win32con.FILE_ATTRIBUTE_HIDDEN):
-                class BasicInfo(ctypes.Structure):
-                    _fields_ = [('creation_time', ctypes.c_longlong),
-                                ('access_time', ctypes.c_longlong),
-                                ('write_time', ctypes.c_longlong),
-                                ('change_time', ctypes.c_longlong),
-                                ('attributes', wintypes.DWORD)]
+    finally:
+        handle.Close()
 
-                attributes &= ~win32con.FILE_ATTRIBUTE_NORMAL
-                basic = BasicInfo(attributes=attributes | win32con.FILE_ATTRIBUTE_HIDDEN)
-                callback = kernel.SetFileInformationByHandle
-                callback.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
-                callback.restype = wintypes.BOOL
-                if not callback(int(handle), 0, ctypes.byref(basic), ctypes.sizeof(basic)):
-                    raise ctypes.WinError(ctypes.get_last_error())
+
+@native_errors
+def set_copy_attributes(path, source_attributes):
+    import ntsecuritycon
+    import win32con
+    import win32file
+    from ctypes import wintypes
+
+    access = ntsecuritycon.FILE_READ_ATTRIBUTES | ntsecuritycon.FILE_WRITE_ATTRIBUTES
+    share = win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE
+    flags = win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00200000  # FILE_FLAG_OPEN_REPARSE_POINT
+    handle = win32file.CreateFile(str(path), access, share, None, win32con.OPEN_EXISTING, flags, None)
+    try:
+        attributes = win32file.GetFileInformationByHandle(handle)[0]
+        if attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT:
+            return
+        copied = win32con.FILE_ATTRIBUTE_HIDDEN | win32con.FILE_ATTRIBUTE_READONLY
+        wanted = (attributes & ~copied) | (source_attributes & copied)
+        if wanted == attributes:
+            return
+        wanted &= ~win32con.FILE_ATTRIBUTE_NORMAL
+
+        class BasicInfo(ctypes.Structure):
+            _fields_ = [('creation_time', ctypes.c_longlong), ('access_time', ctypes.c_longlong),
+                        ('write_time', ctypes.c_longlong), ('change_time', ctypes.c_longlong),
+                        ('attributes', wintypes.DWORD)]
+
+        basic = BasicInfo(attributes=wanted or win32con.FILE_ATTRIBUTE_NORMAL)
+        callback = ctypes.WinDLL('kernel32', use_last_error=True).SetFileInformationByHandle
+        callback.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+        callback.restype = wintypes.BOOL
+        if not callback(int(handle), 0, ctypes.byref(basic), ctypes.sizeof(basic)):
+            raise ctypes.WinError(ctypes.get_last_error())
     finally:
         handle.Close()
 

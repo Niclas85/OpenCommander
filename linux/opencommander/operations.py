@@ -442,10 +442,10 @@ class FileEngine:
             if portable(target):
                 self.compatibility_warnings.add('MTP: Gerätezeitstempel und Dateirechte bleiben geräteabhängig / Device timestamps and permissions are device-specific')
                 return
-            from .windows_native import set_times
+            from .windows_native import set_copy_attributes, set_times
             info = source.stat(follow_symlinks=False)
             for callback in (lambda: set_times(target, info),
-                             lambda: os.chmod(target, stat.S_IMODE(info.st_mode), follow_symlinks=False)):
+                             lambda: set_copy_attributes(target, info.st_file_attributes)):
                 try:
                     callback()
                 except (OSError, NotImplementedError) as error:
