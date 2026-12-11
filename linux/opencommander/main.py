@@ -135,8 +135,18 @@ def main():
             external=True, mount_root=str(sample_path.parent), remote_base='smoke:', config_path=str(sample_path.parent / 'unused.conf'))]
         cloud_menu = QMenu(window)
         add_cloud_actions(cloud_menu, SimpleNamespace(main=window, archive=None, selected=lambda: [entry]))
-        assert cloud_menu.actions()[-1].menu().actions()[0].isEnabled()
+        assert cloud_menu.actions()[-1].menu().actions()[0].isEnabled() == (os.name != 'nt')
         window.external_cloud_profiles = []
+        if os.name == 'nt':
+            from .online_ui import mount_path
+            profile = dict(id='oc_smoke', kind='drive', name='Google Drive smoke')
+            window.online_profiles = [profile]
+            item = Entry('verified.jpg', mount_path(state, profile['id']) / 'verified.jpg', False,
+                         provider_id='verifiedID', provider_version=('verifiedID', False))
+            cloud_menu = QMenu(window)
+            add_cloud_actions(cloud_menu, SimpleNamespace(main=window, archive=None, selected=lambda: [item]))
+            assert cloud_menu.actions()[-1].menu().actions()[0].isEnabled()
+            window.online_profiles = []
         window.open_entry(entry)
         from .media import online_image
         from .ui import Task
