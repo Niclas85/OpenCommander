@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 45 | 0 | 10 | 13 | 232 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 46 | 0 | 10 | 13 | 231 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -472,3 +472,9 @@ REG-KEY-01 ist im sichtbaren entpackten Paket db2827a nachgeprüft. F1 öffnete 
 Der Windows-Gesamtlauf aus dem Git-Export von db2827a ergab 860 bestanden, 8 übersprungen, 0 fehlgeschlagen und 0 Fehler. Alle Test-IDs wurden mit den 16 JUnit-Protokollen abgeglichen. Die Suite und die Produktabnahme sind getrennt ausgewertet. [Windows-Gesamtauswertung](../../build/qa-undo-move-db2827a/shards/summary.json) · [Quellarchiv- und Protokollprüfsummen](../evidence/windows-goal-local/windows-undo-move-db2827a.json)
 
 708-QUEUE-PAGES bestand in der vollständigen entpackten EXE db2827a. Nach 50 echten NTFS-Kopien zeigte Seite 2/2 den gespeicherten pausierten Auftrag. «Remove all completed» liess exakt diesen Auftrag stehen und blendete die Seitennavigation aus. Das Journal enthielt nach regulärem Schliessen denselben pausierten Auftrag und 50 Kopierhistorien. Die 51 Quellen und 50 Ziele wurden unabhängig per SHA-256 verglichen. [Paketnachtest mit Dateimanifesten](../evidence/windows-goal-local/windows-708-queue-pages-db2827a.json)
+
+## Wiederaufnahme und ersetzter NTFS-Zielordner unter Windows 8a2df5e
+
+REG-QUEUE-02 bestand. Der ältere Build schrieb in den Ersatzordner. Die neue Warteschlange speichert die NTFS-Identität des Zielordners. «Ersetzen» und «Beide behalten» stoppten vor dem ersten Schreibzugriff. Nach Rückkehr des ursprünglichen Ordners schloss derselbe Auftrag ab. Beim sichtbaren EXE-Test mit «Ersetzen» erklärte die Auftragskarte den Konflikt. Sie zeigte nach dem Neustart denselben Fehler und nach «Fortsetzen» genau einen Abschluss. SHA-256 bestätigte die kopierten Daten, die Sicherung des früheren Ziels und die unveränderte Fremddatei. [Nachtest und Prüfsummen](../evidence/windows-goal-local/reg-queue-02-ntfs-destination-8a2df5e.json) · [Paketmanifest](../../build/qa-transfer-destination/artifacts/SHA256SUMS-unpacked)
+
+210 gezielte Prüfungen bestanden, 2 wurden übersprungen. Drei konkrete Schutztests und der Paketstart bestanden separat. Ubuntu unter WSL bestand den gezielten Kontrolllauf für die Wiederaufnahme. Im Gesamtlauf beendeten die ersten acht Partitionen ihre Prüfungen. Partition 9 brach wegen fehlenden Speicherplatzes auf C: ab und lieferte kein auswertbares XML. Die früheren 860 bestandenen Tests gehören zum Produktcommit db2827a.

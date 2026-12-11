@@ -1,0 +1,209 @@
+{
+  "case": "REG-QUEUE-02",
+  "package": {
+    "product_commit": "8a2df5e",
+    "baseline_manifest_sha256": "489e49b310b80ba4555ae8f32ffd73290e480124addabf7bf868110837f910d5",
+    "unpacked_manifest_sha256": "894ac892abfe7165a44fee669a8453198264e22b45b501f0f530109ecf1a2767",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "fb717d07f2b26962f740c83604239e09398478444839fa0d6a2253f69dbe5cf5",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "fb717d07f2b26962f740c83604239e09398478444839fa0d6a2253f69dbe5cf5"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "f45afb9859381a284dcdc89ac483fda30ea5fcad68d3f788c8199010c9358633"
+      }
+    }
+  },
+  "baseline": {
+    "commit": "db2827a",
+    "exe_sha256": "24da5cc065e73a365b01bb36f116171d6c07cc98601183b40fb2b6ee4e5c62a0",
+    "results": {
+      "replace": {
+        "published_to_replacement": true,
+        "foreign_overwritten": true,
+        "files": {
+          "test.txt": "0cc806a23c2b1677b8a4e89fe0725908e5a512b1bc9077f71304db9cf7e45594"
+        }
+      },
+      "keep": {
+        "published_to_replacement": true,
+        "foreign_overwritten": false,
+        "files": {
+          "test (2).txt": "0cc806a23c2b1677b8a4e89fe0725908e5a512b1bc9077f71304db9cf7e45594",
+          "test.txt": "152abc025ebcfacbfc200af9c48043e1495d22bee80156c79d472b553ed11268"
+        }
+      }
+    }
+  },
+  "native_tests": {
+    "commit": "8a2df5e",
+    "exe_sha256": "fb717d07f2b26962f740c83604239e09398478444839fa0d6a2253f69dbe5cf5",
+    "results": {
+      "keep": {
+        "block": {
+          "same_id": true,
+          "before_staging": true,
+          "error": "Zielordner fehlt oder wurde ersetzt. Urspr\u00fcnglichen Zielordner wiederherstellen und fortsetzen.",
+          "replacement_sha256": "319f12d499dc91af51efa9de3e826977fa00deb264a8ab4af97ced615ee06453",
+          "original_sha256": "5eb744f87d9a3e332e8b6c39be323cb66accdead59597f871953a0df580d9eb0"
+        },
+        "resume": {
+          "completed_same_id": true,
+          "history_records": 1,
+          "target_name": "Queue QA (2).txt",
+          "target_sha256": "e00774f5cc1c89f19793688e61b87efb05e0f0074f256893884dfb86f494fa7f",
+          "source_sha256": "e00774f5cc1c89f19793688e61b87efb05e0f0074f256893884dfb86f494fa7f",
+          "replacement_sha256": "319f12d499dc91af51efa9de3e826977fa00deb264a8ab4af97ced615ee06453"
+        }
+      },
+      "replace": {
+        "block": {
+          "same_id": true,
+          "before_staging": true,
+          "error": "Zielordner fehlt oder wurde ersetzt. Urspr\u00fcnglichen Zielordner wiederherstellen und fortsetzen.",
+          "replacement_sha256": "319f12d499dc91af51efa9de3e826977fa00deb264a8ab4af97ced615ee06453",
+          "original_sha256": "5eb744f87d9a3e332e8b6c39be323cb66accdead59597f871953a0df580d9eb0"
+        },
+        "resume": {
+          "completed_same_id": true,
+          "history_records": 1,
+          "target_name": "Queue QA.txt",
+          "target_sha256": "e00774f5cc1c89f19793688e61b87efb05e0f0074f256893884dfb86f494fa7f",
+          "source_sha256": "e00774f5cc1c89f19793688e61b87efb05e0f0074f256893884dfb86f494fa7f",
+          "replacement_sha256": "319f12d499dc91af51efa9de3e826977fa00deb264a8ab4af97ced615ee06453"
+        }
+      }
+    }
+  },
+  "standalone_exe": {
+    "blocked": {
+      "same_job_id": true,
+      "no_staging": true,
+      "error": "Zielordner fehlt oder wurde ersetzt. Urspr\u00fcnglichen Zielordner wiederherstellen und fortsetzen."
+    },
+    "completed": {
+      "history_entries": 1,
+      "sha256": [
+        "07c44427a5a5c00e92db16d4a2b62b569505834889ff499a04cdb1b20a5c729b",
+        "3304bd2992c147ac795d7e8d6766bfe93014d01a637253c2b9e881c3150c72be",
+        "e29c48a442082a517654a3e80b45bf9892c3dd04ea398b1acdfd01ab30d237d6"
+      ],
+      "foreign_retained": true
+    }
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused": {
+    "tests": 212,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 2
+  },
+  "safety": {
+    "tests": 3,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "linux_sha256": "03c49c0435f3d53690c6118d2f9ec949f3f3acd9a4cd2b374c59d48a6228caba",
+  "targeted_junit_sha256": "f6c40eee9c58634045fa30e3ec0bce0d081d0b8f54c01c30ce26cbc41dc17e5a",
+  "safety_junit_sha256": "d1528c505aeee9349af28e4a0e6926d07952ac2f21e9ae823d40f9ec774d25e5",
+  "screenshots": {
+    "keep-blocked.png": "14d34db6aadb988f2aed446fb25d123253d5ec81d336d8e7c3c8e0df8066c7a8",
+    "replace-blocked.png": "353fd557814e803e1e460b1c9d17a2e683487e2203b35e8de98b6b295ca94152"
+  },
+  "unfinished_suite": {
+    "completed": [
+      {
+        "partition": 1,
+        "planned": 55,
+        "exit": 0,
+        "tests": 55,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "partition": 2,
+        "planned": 55,
+        "exit": 0,
+        "tests": 55,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "partition": 3,
+        "planned": 55,
+        "exit": 0,
+        "tests": 55,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "partition": 4,
+        "planned": 55,
+        "exit": 0,
+        "tests": 55,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "partition": 5,
+        "planned": 55,
+        "exit": 0,
+        "tests": 55,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 1
+      },
+      {
+        "partition": 6,
+        "planned": 55,
+        "exit": 0,
+        "tests": 55,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 3
+      },
+      {
+        "partition": 7,
+        "planned": 55,
+        "exit": 0,
+        "tests": 55,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 2
+      },
+      {
+        "partition": 8,
+        "planned": 55,
+        "exit": 0,
+        "tests": 55,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 1
+      }
+    ],
+    "stop": "ENOSPC in shard 9 of 16, empty XML",
+    "diagnostics_sha256": "daac9ad9c82ba968e0a75492e81a8681a30c9dbb8f5482886e4d65a472a3d792"
+  }
+}
