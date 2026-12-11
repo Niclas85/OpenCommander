@@ -126,14 +126,23 @@ REMOTE_MTIME_SECOND_NS = 1_000_000_000
 
 
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
-                directory_mtime_resolution_ns=None) -> str:
+                directory_mtime_resolution_ns=None, ftp_times=False):
     digest = hashlib.sha256()
+    coarse_digest = hashlib.sha256() if ftp_times else None
+    whole_file_times = True
 
-    def field(value):
+    def encode(value):
         data = str(value).encode('utf-8', 'surrogateescape')
-        digest.update(str(len(data)).encode() + b':' + data)
+        return str(len(data)).encode() + b':' + data
+
+    def field(value, coarse_value=None):
+        data = encode(value)
+        digest.update(data)
+        if coarse_digest is not None:
+            coarse_digest.update(data if coarse_value is None else encode(coarse_value))
 
     def visit(item):
+        nonlocal whole_file_times
         if check:
             check()
         info = item.lstat()
@@ -141,10 +150,13 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         resolution = (directory_mtime_resolution_ns if stat.S_ISDIR(info.st_mode) and directory_mtime_resolution_ns
                       else mtime_resolution_ns)
         mtime = info.st_mtime_ns - info.st_mtime_ns % resolution
-        values = (info.st_dev, info.st_mode, mtime) if ignore_inode else (
-            info.st_dev, info.st_ino, info.st_mode, mtime)
-        for value in values:
-            field(value)
+        field(info.st_dev)
+        if not ignore_inode:
+            field(info.st_ino)
+        field(info.st_mode)
+        field(mtime, mtime - mtime % REMOTE_MTIME_SECOND_NS)
+        if ftp_times and stat.S_ISREG(info.st_mode):
+            whole_file_times &= info.st_mtime_ns % REMOTE_MTIME_SECOND_NS == 0
         if stat.S_ISLNK(info.st_mode) or (os.name == 'nt' and item.is_junction()):
             field(os.readlink(item))
         elif stat.S_ISDIR(info.st_mode):
@@ -161,23 +173,28 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
                     content.update(block)
                     if progress:
                         progress(len(block), item.name)
-            digest.update(content.digest())
+            checksum = content.digest()
+            digest.update(checksum)
+            if coarse_digest is not None:
+                coarse_digest.update(checksum)
         else:
             raise SafetyError(f'Unsupported file: {item}')
         current = item.lstat()
         if (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns) != (current.st_dev, current.st_ino, current.st_mode, current.st_size, current.st_mtime_ns):
             raise SafetyError(f'File changed while verifying: {item}')
     visit(native_path(path))
+    if coarse_digest is not None:
+        return digest.hexdigest(), coarse_digest.hexdigest(), whole_file_times
     return digest.hexdigest()
 
 
 def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
-                  directory_mtime_resolution_ns=None):
+                  directory_mtime_resolution_ns=None, ftp_times=False):
     try:
-        if directory_mtime_resolution_ns is not None:
+        if directory_mtime_resolution_ns is not None or ftp_times:
             return fingerprint(path, check, progress, ignore_inode=ignore_inode,
                                mtime_resolution_ns=mtime_resolution_ns,
-                               directory_mtime_resolution_ns=directory_mtime_resolution_ns)
+                               directory_mtime_resolution_ns=directory_mtime_resolution_ns, ftp_times=ftp_times)
         if mtime_resolution_ns != 1:
             return fingerprint(path, check, progress, ignore_inode=ignore_inode,
                                mtime_resolution_ns=mtime_resolution_ns)
@@ -212,12 +229,19 @@ def recorded_snapshot(record, path, check=None):
         if not expected or webdav_mount(path) != Path(expected):
             raise SafetyError(f'Undo stopped: the original WebDAV mount is unavailable.\n{path}')
         return safe_snapshot(path, check, ignore_inode=True, mtime_resolution_ns=REMOTE_MTIME_SECOND_NS)
-    if version == 5 and os.name == 'nt':
+    if version in (5, 6) and os.name == 'nt':
         from .windows_mounts import ftp_mount_identity
         expected = record.get('snapshot_mount')
         if not expected or ftp_mount_identity(path) != expected:
             raise SafetyError(f'Undo stopped: the original FTP mount is unavailable.\n{path}')
-        return safe_snapshot(path, check, ignore_inode=True, directory_mtime_resolution_ns=REMOTE_MTIME_SECOND_NS)
+        result = safe_snapshot(path, check, ignore_inode=True,
+                               directory_mtime_resolution_ns=REMOTE_MTIME_SECOND_NS, ftp_times=version == 6)
+        if version == 5 or result is None:
+            return result
+        exact, coarse, whole_file_times = result
+        if whole_file_times and coarse == record.get('snapshot_ftp_seconds'):
+            return record['snapshot']
+        return exact
     if version == 1:
         return safe_snapshot(path, check)
     raise SafetyError('Verification stopped: unsupported snapshot format.')
@@ -396,9 +420,10 @@ class FileEngine:
                 return safe_snapshot(destination, check, progress, ignore_inode=True,
                                      mtime_resolution_ns=REMOTE_MTIME_SECOND_NS)
             if ftp_identity is not None:
-                # FTP directory listings can lose fractional seconds across reconnects.
+                # Save both precisions from the same content read. Only use the coarse proof
+                # if the FTP mount subsequently reports whole-second file timestamps.
                 return safe_snapshot(destination, check, progress, ignore_inode=True,
-                                     directory_mtime_resolution_ns=REMOTE_MTIME_SECOND_NS)
+                                     directory_mtime_resolution_ns=REMOTE_MTIME_SECOND_NS, ftp_times=True)
             if provider or exfat_mount:
                 # Provider refresh and exFAT directory-entry moves can change inode
                 # numbers without changing data. The read still checks file identity
@@ -423,7 +448,9 @@ class FileEngine:
         if webdav is not None:
             record.update(snapshot_version=4, snapshot_mount=str(webdav))
         elif ftp_identity is not None:
-            record.update(snapshot_version=5, snapshot_mount=ftp_identity)
+            exact, coarse = snapshot[:2] if snapshot is not None else (None, None)
+            record.update(snapshot_version=6, snapshot_mount=ftp_identity,
+                          snapshot=exact, snapshot_ftp_seconds=coarse)
         elif provider:
             record['snapshot_version'] = 2
         elif exfat_mount:
