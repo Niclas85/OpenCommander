@@ -233,6 +233,15 @@ class CloudListings:
         self.revision = 0
         self.request_serial = 0
         self.completed_requests = {}
+        self.retired = False
+
+    def retire(self):
+        """Cancel this session's requests before opening a new listing session."""
+        with self.lock:
+            self.retired = True
+            for waiters in self.waiters.values():
+                for cancel in waiters.requests.values():
+                    cancel.set()
 
     def invalidate(self):
         """File mutations invalidate fallback lists and any older in-flight result."""
@@ -244,6 +253,8 @@ class CloudListings:
     def read(self, key, command, cancel, timeout=30, *, configuration=None):
         deadline = time.monotonic() + timeout
         with self.lock:
+            if self.retired:
+                raise RuntimeError('Abgebrochen / Cancelled')
             self.request_serial += 1
             request_id = self.request_serial
             waiters = self.waiters.get(key)

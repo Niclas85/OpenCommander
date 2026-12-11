@@ -1473,8 +1473,8 @@ class OnlineDialog(QDialog):
         self.icloud_sms_requested_at = None
         self.update_icloud_sms_button()
         self.auth_field_label.hide()
-        self.main.__dict__.pop('cloud_listings', None)
         self.main.save_online_profiles(profiles)
+        self.main.reload_cloud_listings()
         self.connected_profile_id = self.profile['id']
         self.reload(select_id=self.profile['id'])
         self.status.setText('Verbindung gespeichert. Beim nächsten Start den Ort links öffnen; keine neue Anmeldung nötig, solange die Sitzung gültig ist.' if self.de else

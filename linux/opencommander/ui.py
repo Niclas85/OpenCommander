@@ -2582,6 +2582,17 @@ class MainWindow(QMainWindow):
         self.online_profiles = profiles
         self.update_places()
 
+    def reload_cloud_listings(self):
+        from .external_cloud import KINDS, profile_at_path
+
+        previous = self.__dict__.pop('cloud_listings', None)
+        if previous is not None:
+            previous.retire()
+        for pane in self.panes:
+            if pane.remote and not pane.archive and profile_at_path(self, pane.directory, KINDS):
+                pane.listed_location = None
+                pane.refresh()
+
     def online_locations(self, *, icloud_setup=False):
         if self.closing:
             return

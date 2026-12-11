@@ -110,6 +110,37 @@ def test_parallel_panes_share_one_request_and_wait_can_be_cancelled(monkeypatch)
     assert len(calls) == 1
 
 
+def test_retired_cloud_session_discards_late_reply_while_new_session_loads(tmp_path, monkeypatch):
+    old, new = CloudListings(), CloudListings()
+    entered, release = threading.Event(), threading.Event()
+    cancel = threading.Event()
+    config = tmp_path / 'fixture.conf'
+
+    def query(command, transport_cancel, deadline):
+        if command == ['old']:
+            entered.set()
+            assert release.wait(5)
+            assert transport_cancel.is_set()
+        return [{'Name': command[0]}]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        pending = pool.submit(old.read, 'folder', ['old'], cancel, configuration=config)
+        try:
+            assert entered.wait(3)
+            old.retire()
+            assert cancel.is_set()
+            with pytest.raises(RuntimeError, match='Cancelled'):
+                old.read('folder', ['old'], threading.Event(), configuration=config)
+            current = pool.submit(new.read, 'folder', ['new'], threading.Event(), configuration=config)
+            assert current.result(3) == [{'Name': 'new'}]
+            assert not pending.done()
+        finally:
+            release.set()
+        with pytest.raises(RuntimeError, match='Cancelled'):
+            pending.result(3)
+
+
 def test_distinct_listings_wait_for_same_configuration_without_blocking_other_files(tmp_path, monkeypatch):
     listings = CloudListings()
     entered, release = threading.Event(), threading.Event()
