@@ -51,8 +51,11 @@
     "junit_sha256": "c414fb583ee44fe9a3d4bcbc59272cb2d5b1ce1c34a156c13834765d5777efde"
   },
   "full_run": {
-    "name": "Windows regression suite with window-close diagnostics",
-    "build": "b1adea8",
-    "status": "started"
+    "passed": 815,
+    "skipped": 8,
+    "failures": 0,
+    "teardown_errors": 0,
+    "duration_seconds": 390.9,
+    "junit_sha256": "14099f88c4e7666ed8c9af15ab3ee9d57ceac3365c6d24dc16319771c2a6c387"
   }
 }
