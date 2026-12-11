@@ -202,6 +202,44 @@ def verify_smb_identity(target, saved, info=None):
         raise SafetyError(f'SMB-Zwischendatei wurde ersetzt / SMB partial file was replaced: {target}')
 
 
+def allocate_smb_staging_file(target, stage, store, identifier, index, relative, saved):
+    # Give the empty file its durable identity before it can appear at the
+    # payload path. A lost rename acknowledgement can then be retried safely.
+    name = hashlib.sha256(os.fsencode(relative)).hexdigest()
+    pending = native_path(stage / ('.OpenCommanderAllocate-' + name))
+    if not saved.get('smb_partial_identity'):
+        try:
+            descriptor = os.open(pending, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_BINARY, 0o600)
+        except FileExistsError as error:
+            raise SafetyError(f'SMB-Dateireservierung nicht zugeordnet / Unrecognized SMB file reservation: {pending}') from error
+        try:
+            identity = smb_partial_identity(os.fstat(descriptor))
+            if not identity:
+                raise SafetyError(f'SMB meldet keine Dateiidentität / SMB does not report file identity: {target}')
+            saved['smb_partial_identity'] = identity
+            store.checkpoint(identifier, index, relative, saved)
+        finally:
+            os.close(descriptor)
+    elif not exists(pending):
+        raise SafetyError(f'SMB-Zwischendatei fehlt / SMB partial file is missing: {target}')
+
+    info = pending.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_size != 0:
+        raise SafetyError(f'SMB-Dateireservierung geändert / SMB file reservation changed: {pending}')
+    verify_smb_identity(pending, saved, info)
+    rename_new(pending, target)
+    descriptor = open_regular(target, os.O_WRONLY | os.O_APPEND)
+    try:
+        info = os.fstat(descriptor)
+        verify_smb_identity(target, saved, info)
+        if info.st_size != 0:
+            raise SafetyError(f'Zwischenstand geändert / Partial copy changed: {target}')
+    except BaseException:
+        os.close(descriptor)
+        raise
+    return descriptor
+
+
 def preflight_completed_smb_files(engine, job, index, root, stage):
     for relative, saved in engine.transfers.checkpoints(job['id'], index).items():
         if (not saved.get('complete') or not stat.S_ISREG(saved['source'][0])
@@ -389,20 +427,11 @@ def copy_file(engine, source, target):
                             except BaseException:
                                 os.close(fd)
                                 raise
+                elif smb_partial:
+                    stage = staging_for(job, job['roots'][index])
+                    fd = allocate_smb_staging_file(target, stage, store, job['id'], index, relative, saved)
                 else:
-                    if smb_partial and saved.get('smb_partial_identity'):
-                        raise SafetyError(f'SMB-Zwischendatei fehlt / SMB partial file is missing: {target}')
                     fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0), 0o600)
-                    if smb_partial:
-                        try:
-                            identity = smb_partial_identity(os.fstat(fd))
-                            if not identity:
-                                raise SafetyError(f'SMB meldet keine Dateiidentität / SMB does not report file identity: {target}')
-                            saved['smb_partial_identity'] = identity
-                            store.checkpoint(job['id'], index, relative, saved)
-                        except BaseException:
-                            os.close(fd)
-                            raise
                 if not credited_partial:
                     engine.bytes_done += offset
                     engine.transfer_metrics['bytes_resumed'] += offset

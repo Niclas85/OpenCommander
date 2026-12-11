@@ -633,6 +633,58 @@ def test_windows_smb_checks_completed_file_identity_before_writing_next_file(fix
     assert not restarted.history
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows SMB atomic file allocation')
+@pytest.mark.parametrize('interruption', ['before-rename', 'after-rename', 'replacement'])
+def test_windows_smb_allocation_survives_interruption(fixture, monkeypatch, interruption):
+    from opencommander import resumable_copy as copies
+
+    engine, source, target = fixture
+    monkeypatch.setattr(copies, 'is_windows_smb_partial', lambda _: True)
+    folder = source / 'tree'
+    folder.mkdir()
+    for name in ('a.txt', 'b.txt', 'c.txt'):
+        (folder / name).write_bytes(name.encode() * 8)
+    job = engine.transfers.create([folder], target, 'keep', guards_for([folder, target]))
+    rename = copies.rename_new
+
+    def interrupted_rename(old, new):
+        if new.name == 'c.txt':
+            if interruption != 'before-rename':
+                rename(old, new)
+            raise RuntimeError('interrupted around the empty file rename')
+        return rename(old, new)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(copies, 'rename_new', interrupted_rename)
+        with pytest.raises(RuntimeError, match='around the empty file rename'):
+            run(engine, job)
+
+    saved = engine.transfers.get(job['id'])
+    stage = Path(saved['roots'][0]['staging'])
+    partial = stage / 'payload' / 'c.txt'
+    expected = engine.transfers.file(job['id'], 0, 'c.txt')['smb_partial_identity']
+    assert partial.exists() is (interruption != 'before-rename')
+    completed = {p.name: p.stat().st_ino for p in (stage / 'payload').iterdir() if p.name != 'c.txt'}
+    assert set(completed) == {'a.txt', 'b.txt'}
+    if interruption == 'replacement':
+        partial.rename(source / 'original-empty.txt')
+        partial.write_bytes(b'')
+        with pytest.raises(SafetyError, match='SMB partial file was replaced'):
+            run(FileEngine(engine.state_dir), saved)
+        assert partial.stat().st_size == 0
+        assert not (target / folder.name).exists()
+        return
+
+    reopened = FileEngine(engine.state_dir)
+    run(reopened, saved)
+    published = target / folder.name
+    assert (published / 'c.txt').stat().st_ino == expected[1]
+    assert {p.name: p.stat().st_ino for p in published.iterdir() if p.name != 'c.txt'} == completed
+    assert {p.name: p.read_bytes() for p in published.iterdir()} == {p.name: p.read_bytes() for p in folder.iterdir()}
+    assert len(reopened.history) == 1
+    assert not stage.exists()
+
+
 def test_changed_completed_staged_file_is_not_published(fixture):
     engine, source, target = fixture
     folder = source / 'folder'
