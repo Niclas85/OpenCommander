@@ -1,0 +1,77 @@
+{
+  "product_commit": "0cf2405",
+  "verified_modules": [
+    "windows_mounts",
+    "provider_mounts",
+    "external_cloud",
+    "ui",
+    "places_ui"
+  ],
+  "fixture": "Native WinFsp with bundled rclone and controlled Dropbox HTTPS.",
+  "variants": {
+    "after-separated": {
+      "real_mount_listed_fixture": true,
+      "recognized_provider": "dropbox",
+      "provider_mount_registered": true
+    },
+    "after-inline": {
+      "real_mount_listed_fixture": true,
+      "recognized_provider": "dropbox",
+      "provider_mount_registered": true
+    },
+    "before-positional-inline": {
+      "real_mount_listed_fixture": true,
+      "recognized_provider": "dropbox",
+      "provider_mount_registered": true,
+      "visible_location_provider_icon": "dropbox",
+      "visible_location_label": "native-mount-before-positional-inline"
+    },
+    "before-positional-separated": {
+      "real_mount_listed_fixture": true,
+      "recognized_provider": "dropbox",
+      "provider_mount_registered": true
+    },
+    "identity-option-excluded": {
+      "real_mount_listed_fixture": true,
+      "recognized_provider": null,
+      "provider_mount_registered": true
+    }
+  },
+  "config_file_unchanged": true,
+  "unpacked_package": {
+    "product_commit": "0cf2405",
+    "baseline_manifest_sha256": "a4a53b9f15d3ce2cb16c2a60927426ee67224ef904e50e9539500bef078a63b0",
+    "unpacked_manifest_sha256": "78abca1e15b940f9fa75e7e9b25475b3ba5e024aea85c9f89ae4b7e2db194704",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "fe6ac4db0b6808ec756f8f72e7088c9dc61c9b5b1fdf2ec4f47b8abe754ba339",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.windows_mounts"
+        ],
+        "sha256": "fe6ac4db0b6808ec756f8f72e7088c9dc61c9b5b1fdf2ec4f47b8abe754ba339"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.windows_mounts"
+        ],
+        "sha256": "dd28f65027a9f4b6251b31b114ade83df086ad497c8e6dad5cb25c74fa37ebdf"
+      }
+    }
+  },
+  "starter_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted": {
+    "passed": 9,
+    "junit_sha256": "8d83a7e3ae2edc21d9881ca73c80a45d6ec2473c92b6207888ec64e062a8f9c2"
+  },
+  "fixture_log_sha256": "3c9f773f2849de535059ec93f247ef23cb8f6e1d106a91a7755e8b73eb9b82ef",
+  "visible_external_location_sha256": "bac210faa68b559b764f350489e01496b93708e8f178a18c4436e5e4ddc35593"
+}

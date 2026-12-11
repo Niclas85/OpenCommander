@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 35 | 0 | 10 | 13 | 242 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 36 | 0 | 10 | 12 | 242 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -382,3 +382,9 @@ REG-XP-143 ist teilbelegt. Der native WinFsp-Mount mit dem mitgelieferten rclone
 Die entpackte EXE bestand den Starttest. Alle 677 Dateien wurden geprüft. Im gezielten Windows-Lauf bestanden 105 Tests und eine Prüfung wurde übersprungen. Zusätzlich bestanden 60 kontrollierte Abbruchfolgen unter Windows und die Linux-Gegenprobe für die beiden Abbruchvarianten. [Windows-EXE](../../build/qa-shared-listing-package-d52e9c4/unpacked/OpenCommander/OpenCommander.exe) · [Datei-Hashes](../../build/qa-shared-listing-package-d52e9c4/artifacts/SHA256SUMS-unpacked) · [Gezielter Windows-Lauf](../../build/qa-shared-listing-source.xml)
 
 Der komplette automatisierte Windows-Lauf für `d52e9c4` umfasste 848 Einzeltests in 16 Prüfblöcken. 840 bestanden, 8 wurden übersprungen. Der Lauf enthielt 0 Fehlschläge und 0 Aufräumfehler. Alle Testnamen wurden mit den Einzelprotokollen abgeglichen. [Gesamtauswertung](../../build/qa-shared-listing-package-d52e9c4/shards/summary.json)
+
+## Entpacktes Windows-Paket 0cf2405
+
+REG-XP-143 bestand. Die Windows-Erkennung berücksichtigt die Bandbreitenoption vor den Pfadangaben. Mit dem mitgelieferten rclone und einem echten WinFsp-Mount erschien die Dropbox-Kennung für beide Schreibweisen vor und nach den Pfadangaben. Die Testdatei war in allen fünf Varianten lesbar. Der Mount mit geändertem Speicherwurzelargument blieb wie erwartet von der Anbietererkennung ausgenommen. [Fünf WinFsp-Varianten](../evidence/windows-goal-local/windows-external-bandwidth-0cf2405.json) · [Sichtbare Dropbox-Kennung](../../build/qa-external-bandwidth-package-0cf2405/external-dropbox-bandwidth.png)
+
+Der Starttest der entpackten EXE und neun gezielte Windows-Prüfungen bestanden. Alle 677 Dateien des Pakets wurden geprüft. Für den vorherigen Stand d52e9c4 bestand der Gesamtlauf. Ein zusätzlich erzeugtes und geprüftes ZIP füllte C: vollständig und wurde wieder entfernt. Beide geprüften entpackten Pakete sind verfügbar. [Windows-EXE](../../build/qa-external-bandwidth-package-0cf2405/unpacked/OpenCommander/OpenCommander.exe) · [Datei-Hashes](../../build/qa-external-bandwidth-package-0cf2405/artifacts/SHA256SUMS-unpacked) · [Neun gezielte Prüfungen](../../build/qa-shared-listing-package-d52e9c4/mount-options-recheck.xml)

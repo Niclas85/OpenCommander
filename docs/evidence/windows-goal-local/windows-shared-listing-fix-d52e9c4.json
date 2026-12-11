@@ -240,5 +240,11 @@
       "shard-15.xml": "ae83eff9a775649a233e9e049498ca6b1784b2d8688e7e6137c2219a12c1adfe",
       "shard-16.xml": "7da25cbcf4c18ff7098634085c5bff0ff09f220ae8379e6f8ab60e76f575472a"
     }
+  },
+  "release_zip": {
+    "verified_sha256": "f5b74224f767bd0b300aa1d2d7a1c3bf51d75e524106ac74081c5f95de1ff369",
+    "verified_members": 677,
+    "available": false,
+    "reason": "The duplicate archive was removed after filling C:. Unpacked package and manifest were kept."
   }
 }
