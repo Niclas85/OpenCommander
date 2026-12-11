@@ -70,10 +70,12 @@ def test_cache_survives_quota_cooldown_and_recovers_but_never_hides_auth_error(m
     clock[0] += 5
     stale = listing.read('drive', [], threading.Event())
     assert stale[0]['Name'] == 'old' and 'Gespeicherte Dateiliste' in stale.warning
+    assert stale.expires_at == 400
+    assert listing.cache['drive'].checked_at.isoformat(sep=' ', timespec='seconds') in stale.warning
     assert listing.read('drive', [], threading.Event()).warning and len(calls) == 2
     clock[0] += 11
     fresh = listing.read('drive', [], threading.Event())
-    assert fresh[0]['Name'] == 'new' and not fresh.warning
+    assert fresh[0]['Name'] == 'new' and not fresh.warning and fresh.expires_at is None
     clock[0] += 1
     with pytest.raises(CloudError, match='Sign in again'):
         listing.read('drive', [], threading.Event())
@@ -464,8 +466,8 @@ def test_onedrive_retries_a_stale_bearer_but_not_revocation(monkeypatch, reply, 
 def test_repeated_onedrive_401_invalidates_listing_without_asking_to_sign_in(monkeypatch):
     listing = CloudListings()
     key = ('onedrive', 'fixture.conf', 'fixture:', '/fixture')
-    with listing.lock:
-        listing.cache[key] = (time.monotonic(), [{'Name': 'old'}])
+    monkeypatch.setattr(cloud_listing, 'query', lambda *_: [{'Name': 'old'}])
+    assert listing.read(key, [], FastCancel()) == [{'Name': 'old'}]
     calls = []
 
     def query(*args):

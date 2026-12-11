@@ -448,6 +448,12 @@ class Pane(QFrame):
         self.navigation, self.nav_index = [], -1
         self.generation = 0
         self.load_cancel = threading.Event()
+        self.cloud_fallback_timer = QTimer(self)
+        self.cloud_fallback_timer.setSingleShot(True)
+        self.cloud_fallback_timer.setTimerType(Qt.PreciseTimer)
+        self.cloud_fallback_timer.timeout.connect(self.expire_cloud_fallback)
+        self.cloud_fallback_message = ''
+        self.cloud_fallback_expired_message = ''
         self.cloud_archive_selections = {}
         self.opening_cloud_archive = False
         self.remote = False
@@ -806,6 +812,13 @@ class Pane(QFrame):
         self.retry_loading.show()
         self.message.setText('Abgebrochen / Cancelled')
 
+    def expire_cloud_fallback(self):
+        self.listed_location = None
+        self.model.replace([])
+        self.selection_changed()
+        if self.message.text() == self.cloud_fallback_message:
+            self.message.setText(self.cloud_fallback_expired_message)
+
     def refresh(self, automatic=False, *, archive_rows=None):
         # A provider discovery refresh must not cancel a user-initiated archive check.
         if getattr(self.main, "closing", False) or self.opening_cloud_archive:
@@ -822,6 +835,7 @@ class Pane(QFrame):
         archive_selection = self.cloud_archive_selections.get(archive)
         self.message.setText(self.main.tr_key('loading'))
         if getattr(self, 'listed_location', None) != self.location():
+            self.cloud_fallback_timer.stop()
             self.model.replace([])
         self.loading_bar.show()
         self.stop_loading.show()
@@ -859,7 +873,7 @@ class Pane(QFrame):
                 from .cloud_listing import CloudRows
                 rows = list_cloud(self.main, profile, directory, cancel)
                 return CloudRows([entry for entry in rows if hidden or not entry.name.startswith('.')],
-                                 getattr(rows, 'warning', ''))
+                                 getattr(rows, 'warning', ''), expires_at=getattr(rows, 'expires_at', None))
             if archive:
                 if archive_rows is not None:
                     return archive_rows
@@ -871,6 +885,7 @@ class Pane(QFrame):
             timer.deleteLater()
             if generation != self.generation:
                 return
+            self.cloud_fallback_timer.stop()
             self.loading_bar.hide()
             self.stop_loading.hide()
             warning = getattr(entries, 'warning', '')
@@ -909,16 +924,28 @@ class Pane(QFrame):
                             break
                     self.return_selection = None
             message = str(error) if error else warning or (self.main.tr_key('empty') if not entries else '')
-            self.message.setText(message)
+            retry_status = ''
             self.selection_changed()
             if profile and retryable and self.cloud_retry_count < 3 and not cancel.is_set():
                 self.cloud_retry_count += 1
                 delay = self.cloud_retry_count * 10
-                self.message.setText(message + f' · Erneuter Versuch in {delay} s / Retrying')
+                retry_status = f' · Erneuter Versuch in {delay} s / Retrying'
                 def retry():
                     if generation == self.generation and not cancel.is_set() and not self.main.closing:
                         self.refresh(automatic=True)
                 QTimer.singleShot(delay * 1000, self, retry)
+            self.message.setText(message + retry_status)
+            expires_at = getattr(entries, 'expires_at', None)
+            if expires_at is not None:
+                self.cloud_fallback_message = self.message.text()
+                expired = ('Gespeicherte Dateiliste abgelaufen.' if self.main.language == 'de'
+                           else 'Cached listing expired.')
+                self.cloud_fallback_expired_message = expired + retry_status
+                remaining = expires_at - time.monotonic()
+                if remaining <= 0:
+                    self.expire_cloud_fallback()
+                else:
+                    self.cloud_fallback_timer.start(int(remaining * 1000) + 1)
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
 

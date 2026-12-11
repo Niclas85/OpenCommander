@@ -1,12 +1,14 @@
 """Bounded, read-only cloud queries with coalescing and an explicit stale cache."""
 from collections import OrderedDict
 from contextlib import contextmanager
+from datetime import datetime
 import json
 import os
 import re
 import subprocess
 import threading
 import time
+from typing import NamedTuple
 from weakref import WeakValueDictionary
 
 from .cloud_config import (icloud_session_expired, icloud_session_message,
@@ -28,9 +30,19 @@ class CloudAuthenticationError(CloudError):
 
 
 class CloudRows(list):
-    def __init__(self, rows, warning=''):
+    def __init__(self, rows, warning='', *, expires_at=None):
         super().__init__(rows)
         self.warning = warning
+        self.expires_at = expires_at
+
+
+class _CachedListing(NamedTuple):
+    expires_at: float
+    rows: list
+    checked_at: datetime
+
+
+_CACHE_LIFETIME = 300
 
 
 _TEXT_LOG_PREFIX = re.compile(r'^\d{4}[-/]\d{2}[-/]\d{2}[ T]\S+\s+(ERROR|NOTICE|CRITICAL)\s*:\s*')
@@ -297,9 +309,9 @@ class CloudListings:
             completed_request = self.completed_requests.get(key, 0)
         # Repeated pane requests share one query; never present old data silently.
         if cached and completed_request >= request_id and not cooldown:
-            return CloudRows(cached[1])
+            return CloudRows(cached.rows)
         if cooldown and now < cooldown[0]:
-            return self.stale(key, cached, cooldown[1])
+            return self.stale(cached, cooldown[1])
         retried_authorization = False
         provider_kind = key[0] if isinstance(key, tuple) and key else None
         for attempt in range(3):
@@ -329,10 +341,10 @@ class CloudListings:
                     raise
                 with self.lock:
                     cached = self.cache.get(key)
-                if error.cooldown > 10 or (cached and time.monotonic() - cached[0] < 300):
+                if error.cooldown > 10 or (cached and time.monotonic() < cached.expires_at):
                     with self.lock:
                         self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
-                    return self.stale(key, cached, error)
+                    return self.stale(cached, error)
                 remaining = deadline - time.monotonic()
                 if attempt == 2 or remaining <= 2 ** (attempt + 1):
                     with self.lock:
@@ -344,7 +356,8 @@ class CloudListings:
                 with self.lock:
                     if revision != self.revision:
                         continue
-                    self.cache[key] = (time.monotonic(), rows)
+                    self.cache[key] = _CachedListing(time.monotonic() + _CACHE_LIFETIME, rows,
+                                                     datetime.now().astimezone())
                     self.completed_requests[key] = self.request_serial
                     self.cache.move_to_end(key)
                     self.cooldowns.pop(key, None)
@@ -355,8 +368,11 @@ class CloudListings:
                 return CloudRows(rows)
         raise CloudError('Dateiliste während Dateiänderungen erneut laden / Reload listing after file changes', True)
 
-    def stale(self, key, cached, error):
-        if cached and time.monotonic() - cached[0] < 300:
-            age = int(time.monotonic() - cached[0])
-            return CloudRows(cached[1], f'Gespeicherte Dateiliste · {age} s alt · {error} / Cached listing')
+    def stale(self, cached, error):
+        now = time.monotonic()
+        if cached and now < cached.expires_at:
+            age = int(_CACHE_LIFETIME - (cached.expires_at - now))
+            checked = cached.checked_at.isoformat(sep=' ', timespec='seconds')
+            warning = f'Gespeicherte Dateiliste / Cached listing · {checked} · {age} s alt · {error}'
+            return CloudRows(cached.rows, warning, expires_at=cached.expires_at)
         raise error

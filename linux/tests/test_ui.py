@@ -2929,9 +2929,11 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
     window.external_cloud_profiles = [profile]
     monkeypatch.setattr(ui, 'remote_location', lambda path: root == path or root in path.parents)
     rows = CloudRows([Entry('photo.jpg', root / 'photo.jpg', False)])
-    replies = [rows, CloudRows(rows, 'Gespeicherte Dateiliste · 5 s alt'), CloudError('Provider rate limit', True)]
+    replies = [rows, 'cached', CloudError('Provider rate limit', True)]
     def cloud_list(*args):
         reply = replies.pop(0)
+        if reply == 'cached':
+            return CloudRows(rows, 'Gespeicherte Dateiliste · 5 s alt', expires_at=time.monotonic() + 1.3)
         if isinstance(reply, Exception):
             raise reply
         return reply
@@ -2950,6 +2952,11 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
     wait(app, lambda: not pane.loading_bar.isVisible())
     assert pane.proxy.rowCount() == 1 and 'Gespeicherte Dateiliste · 5 s alt' in pane.message.text()
     assert pane.retry_loading.isVisible() and scheduled[-1][0] == 10000
+    wait(app, lambda: pane.proxy.rowCount() == 0)
+    expired = pane.message.text()
+    assert pane.retry_loading.isVisible() and '10 s' in expired
+    assert 'expired' in expired or 'abgelaufen' in expired
+    assert len(replies) == 1
     scheduled[-1][1]()
     wait(app, lambda: not pane.loading_bar.isVisible())
     assert pane.proxy.rowCount() == 0 and 'Provider rate limit' in pane.message.text()

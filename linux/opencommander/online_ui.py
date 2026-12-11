@@ -293,7 +293,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
         provider_id = row.get('ID')
         result.append(Entry(name, Path(directory) / name, row['IsDir'], max(0, row.get('Size', 0)), modified,
                             provider_id=provider_id if isinstance(provider_id, str) else '', provider_version=provider_version(row)))
-    return CloudRows(result, rows.warning)
+    return CloudRows(result, rows.warning, expires_at=rows.expires_at)
 
 
 def ssh_fingerprints(host, port):
