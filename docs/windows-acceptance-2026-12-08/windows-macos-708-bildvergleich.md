@@ -673,3 +673,7 @@ Der Vergleich lief mit kontrollierten Anbieter-Metadaten und gegen die entpackte
 ## Weiterleitungen bei OneDrive-Freigaben
 
 REG-XP-122 bestand mit Windows `46c72da`. Ein lokaler Testserver antwortete auf die bestätigte OneDrive-Freigabe mit HTTP 307 beziehungsweise 308. Der Server verzeichnete je einen einzigen POST und keinen Aufruf der Weiterleitungsadresse. Das Dialogfenster warnte vor einer möglicherweise bereits aktiven Freigabe und liess Erstellen, Kopieren und Öffnen gesperrt. Bei einer Weiterleitung des vorausgehenden Metadatenabrufs blieb die Windows-Regel erhalten. Die App brach nach einem GET mit dem Hinweis zur fehlenden Verifizierung ab. Die Testdaten blieben lokal. [Prüfprotokoll](../evidence/windows-goal-local/reg-xp-122-onedrive-redirect-46c72da.json) · [HTTP-308-Warnung](../../build/qa-share-unverified-46c72da/redirects/write-308.png)
+
+## Automatisierter Gesamtlauf mit Historienkorrektur
+
+Für Windows `1037e1c` wurden alle 924 einzelnen Test-IDs gegen 58 JUnit-Dateien abgeglichen. 915 bestanden, 8 wurden übersprungen und 1 schlug fehl. Die fehlerhafte Erwartung gehörte zum Test für externe Google-Drive-Mounts. Windows führt deren Freigaben über die Anbieterwebsite. Der Test prüfte zuvor die in Linux verwendete direkte Freigabe. Mit der an beide Plattformen angepassten Erwartung bestätigten zwei gezielte Nachtests den externen Mount und die Historie. Der ursprüngliche Fehlereintrag bleibt im Laufprotokoll erhalten. [Gesamtlauf und Nachtest](../evidence/windows-goal-local/windows-automated-suite-1037e1c.json)
