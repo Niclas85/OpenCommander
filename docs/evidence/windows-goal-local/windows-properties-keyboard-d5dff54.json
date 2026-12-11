@@ -1,0 +1,144 @@
+{
+  "case": "REG-KEY-02",
+  "windows_build": "0.3.25rc13 x64",
+  "expected": "Tab and Shift+Tab move focus. Enter and Space calculate. Repeated Enter does not start another read or close the dialog. Escape stops the read. Context properties match the clicked item, including provider identity.",
+  "scope": "Native Windows Qt keyboard testing with exact frozen module matches and the packaged Windows helper. NTFS files, a controlled delayed backend, and real WinFsp/rclone on loopback WebDAV. The EXE passed its own start smoke test.",
+  "baseline_local": {
+    "commit": "8205886",
+    "matched_frozen_modules": [
+      "ui",
+      "properties_ui",
+      "windows_native",
+      "integrations"
+    ],
+    "local": [
+      {
+        "dark": false,
+        "keyboard": "Return",
+        "bytes": 555,
+        "files": 2,
+        "close": "Return"
+      },
+      {
+        "dark": true,
+        "keyboard": "Space",
+        "bytes": 555,
+        "files": 2,
+        "close": "Escape"
+      }
+    ],
+    "different_selection_context": {
+      "bytes": 99,
+      "target": "ZZ context target.bin",
+      "date_epoch": 1700000000
+    },
+    "delayed": {
+      "one_call_per_request": true,
+      "disabled_while_busy": true,
+      "second_return_keeps_dialog_open": false,
+      "closed_cancels": true,
+      "retry_bytes": 555
+    }
+  },
+  "fixed_local": {
+    "commit": "d5dff54",
+    "source_override": false,
+    "matched_frozen_modules": [
+      "ui",
+      "properties_ui",
+      "windows_native",
+      "integrations"
+    ],
+    "local": [
+      {
+        "dark": false,
+        "keyboard": "Return",
+        "bytes": 555,
+        "files": 2,
+        "close": "Return"
+      },
+      {
+        "dark": true,
+        "keyboard": "Space",
+        "bytes": 555,
+        "files": 2,
+        "close": "Escape"
+      }
+    ],
+    "different_selection_context": {
+      "bytes": 99,
+      "target": "ZZ context target.bin",
+      "date_epoch": 1700000000
+    },
+    "delayed": {
+      "one_call_per_request": true,
+      "disabled_while_busy": true,
+      "second_return_keeps_dialog_open": true,
+      "closed_cancels": true,
+      "retry_bytes": 555
+    }
+  },
+  "baseline_webdav": {
+    "dialog_open": false,
+    "app_webdav_requests": 1,
+    "helper_processes": 1,
+    "helper_running": true
+  },
+  "fixed_webdav": {
+    "exe_sha256": "f4bf28ae584a90c73274cf84314d00f7324e1170732a394cbe00035cfd4baa4d",
+    "helper_sha256": "e8908f771e0518e121754b77317a7c781bb8b4d42eb629d73d7f66c2150e4912",
+    "after_repeat": {
+      "dialog_open": true,
+      "app_webdav_requests": 1,
+      "helper_processes": 1,
+      "helper_running": true
+    },
+    "escape_ended_ui_task": true,
+    "helper_exited_while_server_held": false,
+    "helper_exited_after_server_release": true,
+    "recovered_bytes": 555,
+    "recovered_files": 2,
+    "network": "Native WinFsp/rclone against controlled loopback WebDAV"
+  },
+  "remaining": "In the held WebDAV run the window task finished after Escape while the packaged helper remained live during the 1.2 second observation. The helper exited after the WebDAV response was released. Native OneDrive metadata identity changes were not yet tested.",
+  "unpacked_package": {
+    "product_commit": "d5dff54",
+    "baseline_manifest_sha256": "99c74b5d1ff8b60d0c62422f76e5b14beb29d0208e9320a548ab025a03b351fc",
+    "unpacked_manifest_sha256": "935e563cbb7b02d4f04403afefafa87c0babf33517453b6322e324f29c32d319",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "f4bf28ae584a90c73274cf84314d00f7324e1170732a394cbe00035cfd4baa4d",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.properties_ui"
+        ],
+        "sha256": "f4bf28ae584a90c73274cf84314d00f7324e1170732a394cbe00035cfd4baa4d"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.properties_ui"
+        ],
+        "sha256": "e8908f771e0518e121754b77317a7c781bb8b4d42eb629d73d7f66c2150e4912"
+      }
+    }
+  },
+  "starter_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "screenshots": {
+    "focus-dark.png": "02dd3591482c46232a73931286a259b996b4a08604954ec5ce38749beaf58d1b",
+    "focus-light.png": "e8fc5bb2196079025c9c6ca85d05e561af893ff7264c495fd4b76c13cea0389a",
+    "webdav-pending.png": "0dd0db36044974b41f584aeecbcb760b4090512e5379e4dedfe32da2fc17928d",
+    "webdav-retried.png": "56c75015b96cc6c2975a4e769d43f5e916fcdb1900eacff00e186513577b0e01"
+  },
+  "targeted_windows_tests": {
+    "passed": 15,
+    "junit_sha256": "2cd31bace572771343386ea15e625bc8f643e4c43a0b7cafe7fd25d41245c646"
+  }
+}

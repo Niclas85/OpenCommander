@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 36 | 0 | 10 | 13 | 241 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 36 | 0 | 10 | 14 | 240 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -394,3 +394,9 @@ Der Starttest der entpackten EXE und neun gezielte Windows-Prüfungen bestanden.
 REG-KEY-01 ist teilbelegt. Der Vorgänger hatte kein Hilfesuchfeld. Die Kurzhilfe filtert jetzt Kapitel und Tastenkürzel auf Deutsch und Englisch. Strg+F springt innerhalb der Hilfe zur Suche. Im nativen Qt-Nachtest löste F2 in der Hilfe keine Dateiaktion aus. In der Dateiliste stellten Umbenennen und Strg+Z den ursprünglichen Namen, die SHA-256-Prüfsumme und die Historie wieder her. F1 holte dieselbe Hilfe zurück und Esc schloss sie. Die Rclone-Firewall-Abfrage lag über der interaktiven EXE. [Tastatur- und Paketnachweis](../evidence/windows-goal-local/windows-help-keyboard-8205886.json)
 
 Die entpackte EXE erzeugte die Aufnahmen der Hilfe und bestand den Starttest. Drei gezielte Windows-Tests bestanden. Alle 677 Paketdateien wurden geprüft. [Deutsch, dunkel, 150 %](../../build/qa-searchable-help-package-8205886/help-screenshots/help-de-1.5.png) · [Englisch, hell, 100 %](../../build/qa-searchable-help-package-8205886/help-screenshots/help-en-1.png) · [Suchergebnis im Tastaturnachtest](../../build/qa-searchable-help-package-8205886/help-witness/help-search-en.png) · [Paketdatei-Prüfsummen](../../build/qa-searchable-help-package-8205886/artifacts/SHA256SUMS-unpacked)
+
+## Tastatur im Infodialog auf Windows d5dff54
+
+In 8205886 schloss wiederholtes Enter den Infodialog beim laufenden Abruf. Mit d5dff54 blieb der Dialog bei einem tatsächlich verzögerten WinFsp-WebDAV-Abruf offen und die App startete genau einen Helfer. Esc beendete den sichtbaren Auftrag. Der Helfer war nach 1,2 Sekunden bei weiterhin blockierter Serverantwort noch sichtbar und endete nach Freigabe der Antwort. Eine neue Berechnung ergab 555 Byte aus zwei Dateien. [Vorlauf, Nachtest und Paketbeleg](../evidence/windows-goal-local/windows-properties-keyboard-d5dff54.json) · [Wartender Dialog](../../build/qa-properties-keyboard-package-d5dff54/keyboard/webdav-pending.png) · [Berechnung nach erneuter Abfrage](../../build/qa-properties-keyboard-package-d5dff54/keyboard/webdav-retried.png)
+
+Der lokale Windows-Nachtest prüfte Tab und Umschalt+Tab, Berechnen mit Enter und Leertaste sowie Schliessen mit Enter und Esc in heller und dunkler Ansicht. Die Eigenschaften aus dem Kontextmenü entsprachen der angeklickten 99-Byte-Datei trotz zuvor anderer Auswahl. Fünfzehn gezielte Tests und der Start-Selbsttest bestanden. Die OneDrive-Metadatenvarianten bleiben separat offen. [Fokus hell](../../build/qa-properties-keyboard-package-d5dff54/keyboard/focus-light.png) · [Fokus dunkel](../../build/qa-properties-keyboard-package-d5dff54/keyboard/focus-dark.png) · [Prüfsummen der 677 Paketdateien](../../build/qa-properties-keyboard-package-d5dff54/artifacts/SHA256SUMS-unpacked)
