@@ -422,6 +422,7 @@ class OnlineDialog(QDialog):
         self.browser_url = None
         self.browser_requested.connect(self.browser_ready)
         self.config = private_config(main.state_dir)
+        self.login_directory = None
         self.setWindowTitle('Online-Orte' if self.de else 'Online locations')
         self.resize(760, 520)
         outer = QVBoxLayout(self)
@@ -579,26 +580,59 @@ class OnlineDialog(QDialog):
         layout.addWidget(self.import_button)
         self.provider_changed()
 
-    def reset_login(self):
-        if self.pending:
-            return
+    @property
+    def login_config(self):
+        return private_config_path(self.login_directory.name) if self.login_directory else self.config
+
+    def begin_login(self, *, reconnecting=False):
+        self.discard_login()
+        try:
+            self.login_directory = tempfile.TemporaryDirectory(prefix='cloud-login-', dir=self.config.parent)
+            directory = Path(self.login_directory.name)
+            if os.name == 'nt':
+                from .windows_native import protect_private_directory
+                protect_private_directory(directory)
+            config = private_config(directory)
+            if reconnecting:
+                identifier = self.profile['id']
+                previous = server.read_config(self.config)
+                if previous.has_section(identifier):
+                    server.write_config(config, identifier, dict(previous[identifier]))
+        except (OSError, ValueError, configparser.Error):
+            self.discard_login()
+            self.status.setText('Private Anmeldung konnte nicht vorbereitet werden. / Cannot prepare the private sign-in.')
+            return False
+        return True
+
+    def discard_login(self):
+        if self.login_directory:
+            self.login_directory.cleanup()
+            self.login_directory = None
+
+    def clear_auth_step(self):
         self.state = ''
         self.auth_option_name = ''
         self.icloud_sms_requested_at = None
-        self.update_icloud_sms_button()
         self.auth_field_label.hide()
-        self.provider.setEnabled(True)
+        self.answer.clear()
+        self.answer.hide()
+        self.update_icloud_sms_button()
+        self.provider_changed()
+
+    def reset_login(self):
+        if self.pending:
+            return
+        self.discard_login()
         self.profile = None
+        self.provider.setEnabled(True)
         self.connected_profile_id = None
         self.editing_profile = None
         self.server_form.identifier = None
         self.server_form.existing_secret = False
         self.server_form.secret.clear()
         self.server_form.secret.setPlaceholderText('')
-        self.answer.clear()
-        self.answer.hide()
+        self.clear_auth_step()
         self.status.clear()
-        self.provider_changed()
 
     def reload(self, select_id=None):
         current = self.saved.currentData()
@@ -609,7 +643,7 @@ class OnlineDialog(QDialog):
             if profile['id'] == selected:
                 self.saved.setCurrentIndex(self.saved.count() - 1)
 
-    def work(self, callback, after, finished=None):
+    def work(self, callback, after, finished=None, *, signing_in=False):
         if self.pending:
             return
         from .ui import Task
@@ -649,6 +683,12 @@ class OnlineDialog(QDialog):
             for field in (self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
                 field.setEnabled(True)
             self.status.setText(str(error) if error else '')
+            if signing_in and (error or self.cancel.is_set()):
+                self.discard_login()
+                self.clear_auth_step()
+                if self.cancel.is_set():
+                    self.status.setText('Abgebrochen / Cancelled')
+                return
             expired = error and ('Authentication timed out' in str(error) or 'Sign-in timed out' in str(error))
             if error and self.profile and self.state and (self.profile['kind'] == 'iclouddrive' or expired):
                 # Fatal backend sign-in failures cannot resume an advanced-option
@@ -675,10 +715,9 @@ class OnlineDialog(QDialog):
             if self.answer.currentData() == 'false':
                 # rclone asks for a client after No. Generic automatic defaults
                 # would submit empty values and return to the same warning.
-                self.state = ''
-                self.auth_option_name = ''
+                self.discard_login()
+                self.clear_auth_step()
                 self.provider.setEnabled(True)
-                self.answer.hide()
                 self.google_custom.setChecked(True)
                 self.provider_changed()
                 self.status.setText('Google-Client-ID und Client-Secret eingeben. Die Anleitung oben erklärt die Einrichtung.' if self.de else
@@ -724,20 +763,23 @@ class OnlineDialog(QDialog):
                 self.status.setText(str(error)); return
             self.native_authenticated = False
             self.google_client_secret.clear()
+            if self.cloud_auth and not self.begin_login():
+                return
+            config = self.login_config
             def start():
                 if self.cloud_auth:
                     rclone_runtime.ensure_cloud_backend(self.cancel)
                 if native:
-                    native_login(self.config, self.profile['id'], kind, native, self.cancel,
+                    native_login(config, self.profile['id'], kind, native, self.cancel,
                                  lambda url: self.browser_requested.emit(self.cancel, url))
-                    value = command_json(self.config, ['config', 'update', self.profile['id'], '--non-interactive'], self.cancel)
+                    value = command_json(config, ['config', 'update', self.profile['id'], '--non-interactive'], self.cancel)
                     value['_oc_native_authenticated'] = True
                     return value
                 if kind == 'drive' and (client_id or client_secret):
-                    save_drive_client(self.config, self.profile['id'], client_id, client_secret)
-                    return command_json(self.config, ['config', 'update', self.profile['id'], '--non-interactive'], self.cancel)
-                return command_json(self.config, arguments, self.cancel)
-            self.work(start, self.question)
+                    save_drive_client(config, self.profile['id'], client_id, client_secret)
+                    return command_json(config, ['config', 'update', self.profile['id'], '--non-interactive'], self.cancel)
+                return command_json(config, arguments, self.cancel)
+            self.work(start, self.question, signing_in=self.cloud_auth)
             if self.cloud_auth:
                 self.status.setText('Anmeldung wird vorbereitet; aktuelles Backend wird bei Bedarf geladen … / Preparing sign-in …')
         else:
@@ -868,10 +910,10 @@ class OnlineDialog(QDialog):
             self.answer.lineEdit().clear()
         def authenticate():
             cancel = self.cancel
-            return command_json(self.config, arguments, cancel, result=answer, timeout=600,
+            return command_json(self.login_config, arguments, cancel, result=answer, timeout=600,
                                 browser_callback=lambda url: self.browser_requested.emit(cancel, url),
                                 password_result=password_result)
-        self.work(authenticate, self.question)
+        self.work(authenticate, self.question, signing_in=self.login_directory is not None)
         if self.profile['kind'] in BROWSER_PROVIDERS and answer == 'true':
             self.status.setText('Bitte im Browser anmelden. Das Fenster bleibt währenddessen geöffnet. / Sign in in your browser.')
 
@@ -923,6 +965,10 @@ class OnlineDialog(QDialog):
 
     def cancel_online_login(self):
         self.cancel.set()
+        if self.login_directory and not self.pending:
+            self.discard_login()
+            self.clear_auth_step()
+            self.status.setText('Abgebrochen / Cancelled')
         self.browser_url = None
         self.browser_button.hide()
         self.copy_browser_button.hide()
@@ -1173,25 +1219,31 @@ class OnlineDialog(QDialog):
             self.status.setText(login_error('iclouddrive', value['Error']) if self.profile['kind'] == 'iclouddrive' else
                                 'Anmeldung nicht abgeschlossen. „Neue Anmeldung beginnen“ wählen und den neuen Browser-Tab verwenden. / Start a new sign-in and use the new browser tab.')
             if self.profile['kind'] in CLOUD_PROVIDERS:
-                self.state = ''
-                self.auth_option_name = ''
-                self.auth_field_label.hide()
-                self.answer.clear()
-                self.answer.hide()
-                self.update_icloud_sms_button()
-                self.provider_changed()
+                self.discard_login()
+                self.clear_auth_step()
             self.provider.setEnabled(not bool(self.state))
             return
         if self.profile['kind'] == 'pcloud' and not value.get('State'):
             from .cloud_config import CloudSetupError, validate
             try:
-                validate(self.config, self.profile['id'])
+                validate(self.login_config, self.profile['id'])
             except CloudSetupError as error:
                 self.question({'Error': str(error)})
                 return
         self.state = value.get('State', '')
         self.provider.setEnabled(not bool(self.state))
         if not self.state:
+            if self.login_directory:
+                identifier = self.profile['id']
+                try:
+                    section = dict(server.read_config(self.login_config)[identifier])
+                    server.write_config(self.config, identifier, section)
+                except (OSError, ValueError, KeyError, configparser.Error):
+                    self.status.setText('Private Anmeldung konnte nicht gespeichert werden. / Cannot save the private sign-in.')
+                    self.clear_auth_step()
+                    return
+                finally:
+                    self.discard_login()
             self.auth_option_name = ''
             self.icloud_sms_requested_at = None
             self.update_icloud_sms_button()
@@ -1392,19 +1444,22 @@ class OnlineDialog(QDialog):
             self.status.setText(str(error)); return
         self.native_authenticated = False
         self.google_client_secret.clear()
+        if self.cloud_auth and not self.begin_login(reconnecting=True):
+            return
+        config = self.login_config
         def start():
             if client_id or client_secret:
-                save_drive_client(self.config, profile['id'], client_id, client_secret)
+                save_drive_client(config, profile['id'], client_id, client_secret)
             if self.cloud_auth:
                 rclone_runtime.ensure_cloud_backend(self.cancel)
             if native:
-                native_login(self.config, profile['id'], profile['kind'], native, self.cancel,
+                native_login(config, profile['id'], profile['kind'], native, self.cancel,
                              lambda url: self.browser_requested.emit(self.cancel, url))
-            value = command_json(self.config, arguments, self.cancel)
+            value = command_json(config, arguments, self.cancel)
             if native:
                 value['_oc_native_authenticated'] = True
             return value
-        self.work(start, self.question)
+        self.work(start, self.question, signing_in=self.cloud_auth)
 
     def check_hostkey(self):
         if self.pending:
@@ -1472,6 +1527,8 @@ class OnlineDialog(QDialog):
         if self.pending:
             self.cancel_online_login()
         else:
+            if self.login_directory:
+                self.reset_login()
             super().reject()
 
     def closeEvent(self, event):
@@ -1479,4 +1536,6 @@ class OnlineDialog(QDialog):
             self.cancel_online_login()
             event.ignore()
         else:
+            if self.login_directory:
+                self.reset_login()
             super().closeEvent(event)

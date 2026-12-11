@@ -2908,6 +2908,8 @@ class MainWindow(QMainWindow):
                 pane.watcher.removePaths(pane.watcher.directories())
         if hasattr(self, 'connections_dialog'):
             self.connections_dialog.timer.stop()
+        if hasattr(self, 'online_dialog'):
+            self.online_dialog.discard_login()
         # Listing workers must finish before their signal receivers are destroyed.
         if getattr(self, 'preview_dialog', None) is not None and isValid(self.preview_dialog):
             self.preview_dialog.close()

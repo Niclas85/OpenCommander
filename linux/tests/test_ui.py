@@ -4258,8 +4258,9 @@ def test_publisher_google_client_removes_console_setup_from_user_flow(window,app
     dialog.next();wait(app,lambda:not dialog.pending)
     assert calls and calls[0][:2]==['config','update']
     import configparser
-    p=configparser.ConfigParser(interpolation=None);p.read(dialog.config)
+    p=configparser.ConfigParser(interpolation=None);p.read(dialog.login_config)
     assert p[dialog.profile['id']]['client_id']==data['client_id']
+    assert not dialog.config.read_bytes()
     assert data['client_secret'] not in str(window.settings.value('online_profiles'))
     dialog.state='';dialog.close()
 
@@ -4301,8 +4302,9 @@ def test_publisher_native_oauth_saves_private_token_and_avoids_second_login(wind
     dialog.next();wait(app,lambda:len(calls)==expected and not dialog.pending)
     assert calls[1][1]['result']=='false'
     if kind=='onedrive':assert calls[2][1]['result']=='onedrive'
-    parser=configparser.ConfigParser(interpolation=None);parser.read(dialog.config)
+    parser=configparser.ConfigParser(interpolation=None);parser.read(dialog.login_config)
     section=parser[dialog.profile['id']]
+    assert not dialog.config.read_bytes()
     assert section['client_id']==data['client_id'] and section['client_secret']==''
     assert section['oc_oauth_flow']=='pkce' and json.loads(section['token'])==obtained
     import os
