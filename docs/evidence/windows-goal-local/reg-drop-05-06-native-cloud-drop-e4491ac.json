@@ -1,0 +1,182 @@
+{
+  "case": "REG-DROP-05",
+  "package": {
+    "product_commit": "e4491ac",
+    "baseline_manifest_sha256": "d6c084dfeed4c2aa6ae9d13f9d3c06a4ea17160bd5a1af5e6abde5e11e9ff131",
+    "unpacked_manifest_sha256": "40864f81b62b2fcf5be5f48b4fc70367d635711f7aa332c152499179d84848ab",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "973bdc336865828b2b7b7fb3961f5d0b793f886deac6ff815db4ae5b847a3855",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.transfer_store",
+          "opencommander.ui"
+        ],
+        "sha256": "973bdc336865828b2b7b7fb3961f5d0b793f886deac6ff815db4ae5b847a3855"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.transfer_store",
+          "opencommander.ui"
+        ],
+        "sha256": "1ae5d74762ad6bfc6c9745a00a5565e04654481fc4857008ac273c22e732ecf4"
+      }
+    }
+  },
+  "baseline": {
+    "product_commit": "fc60bdc",
+    "baseline_manifest_sha256": "3c4af118f74fca53dc37bac953090083e220d85d8a6ec6c703a9ba988627177c",
+    "unpacked_manifest_sha256": "d6c084dfeed4c2aa6ae9d13f9d3c06a4ea17160bd5a1af5e6abde5e11e9ff131",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "8c7257e0d134f216bf0349ea6ff259586ba99d6eddff0f7e644935b40f218c5f",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "8c7257e0d134f216bf0349ea6ff259586ba99d6eddff0f7e644935b40f218c5f"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "58fede6cb1461332ffee156c4e3e6f90a80104c1d6201b7d2f1ff6ca0eece2f3"
+      }
+    }
+  },
+  "transport": "Native Windows Qt internal FileDrag; controlled Dropbox connection adapter backed by a disposable local file.",
+  "cases": {
+    "baseline-dialog": {
+      "state": "complete",
+      "error": "",
+      "provider_requests": [
+        "Dropbox test adapter mount"
+      ],
+      "outbound_offers": [],
+      "history_receipts": 1,
+      "source_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7",
+      "navigated_while_waiting": false,
+      "target_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7"
+    },
+    "baseline-before": {
+      "state": "blocked",
+      "error": "Zielordner fehlt oder wurde ersetzt. UrsprÃ¼nglichen Zielordner wiederherstellen und fortsetzen. / Destination folder is missing or was replaced. Restore the original folder and resume: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-cloud-drop-target-e4491ac\\native\\baseline-before\\local\\Chosen folder",
+      "provider_requests": [
+        "Dropbox test adapter mount"
+      ],
+      "outbound_offers": [],
+      "history_receipts": 0,
+      "source_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7",
+      "navigated_while_waiting": false
+    },
+    "fixed-dialog": {
+      "state": "rejected before queuing",
+      "error": "Der Zielordner wurde geÃ¤ndert. Kopiervorgang erneut starten / The destination folder changed. Start the transfer again: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-cloud-drop-target-e4491ac\\native\\fixed-dialog\\local\\Chosen folder",
+      "provider_requests": [],
+      "outbound_offers": [],
+      "history_receipts": 0,
+      "source_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7",
+      "navigated_while_waiting": false
+    },
+    "fixed-before": {
+      "state": "blocked",
+      "error": "Zielordner fehlt oder wurde ersetzt. UrsprÃ¼nglichen Zielordner wiederherstellen und fortsetzen. / Destination folder is missing or was replaced. Restore the original folder and resume: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-cloud-drop-target-e4491ac\\native\\fixed-before\\local\\Chosen folder",
+      "provider_requests": [],
+      "outbound_offers": [],
+      "history_receipts": 0,
+      "source_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7",
+      "navigated_while_waiting": false
+    },
+    "fixed-during": {
+      "state": "blocked",
+      "error": "Zielordner fehlt oder wurde ersetzt. UrsprÃ¼nglichen Zielordner wiederherstellen und fortsetzen. / Destination folder is missing or was replaced. Restore the original folder and resume: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-cloud-drop-target-e4491ac\\native\\fixed-during\\local\\Chosen folder",
+      "provider_requests": [
+        "Dropbox test adapter mount"
+      ],
+      "outbound_offers": [],
+      "history_receipts": 0,
+      "source_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7",
+      "navigated_while_waiting": true
+    },
+    "fixed-toolbar-control": {
+      "state": "complete",
+      "error": "",
+      "provider_requests": [
+        "Dropbox test adapter mount"
+      ],
+      "outbound_offers": [],
+      "history_receipts": 1,
+      "source_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7",
+      "navigated_while_waiting": true,
+      "target_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7",
+      "undo_without_file_click": true
+    },
+    "fixed-cancel": {
+      "state": "first cancelled, second complete",
+      "provider_requests": [
+        "Dropbox test adapter mount",
+        "Dropbox test adapter mount"
+      ],
+      "outbound_offers": [],
+      "history_receipts": 1,
+      "source_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7",
+      "target_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7"
+    },
+    "fixed-history-cancel": {
+      "state": "first cancelled, second complete",
+      "provider_requests": [
+        "Dropbox test adapter mount",
+        "Dropbox test adapter mount"
+      ],
+      "outbound_offers": [],
+      "history_receipts": 1,
+      "source_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7",
+      "target_sha256": "dcf98cc0f8b8fb3c6cf479f65c0621ff61c392ceb186d0a802ca92f91eb68ab7",
+      "history_undo_without_file_click": true
+    },
+    "reopen-history": {
+      "state": "undone from reopened history",
+      "history_receipts": 0,
+      "operation": "1a78923ba5e948368431454c40a615a8",
+      "file_removed": true,
+      "control_preserved": true
+    }
+  },
+  "screenshots_sha256": {
+    "native/baseline-before/drop-result.png": "315dab267d41d53a7cb0676739be2a7389fd2c27469cf0da0ce9c7528ccb7d66",
+    "native/baseline-dialog/drop-result.png": "725471de96a5b4f662b7d726917595050be4c68d9f38496d9df4b0f7feea7396",
+    "native/fixed-before/drop-result.png": "f27c6d1722e8f62f4b6792ed93554d699a460dd978be1dfb1fc23b5c7047848f",
+    "native/fixed-cancel/drop-result.png": "0fe3245d5147f4e4bb22df7db25e977134865798bb97e66f80c85cb3fd3cbaf5",
+    "native/fixed-control/drop-result.png": "4d7f22104bfac16b29186a06d93dbb6756d20e897f7ea817430b60bd603f2f91",
+    "native/fixed-dialog/drop-result.png": "5e9ce9140c58e2f70f076de610bf0ca35528bd451e31aaa23952db90d601f781",
+    "native/fixed-during/drop-result.png": "46d0a8fc0bb4277d3f2ed8fad49e41ddef40dda3608f6658d230ada08541d29c",
+    "native/fixed-history-cancel/drop-result.png": "e3d1bd627e4517b7aef892ef6ea93d905c6ccfb849b67a1599d2fafabad60393",
+    "native/fixed-toolbar-control/drop-result.png": "fa5afe6a90812f8389e46b54c0d2e84925745018b8180a11957f3e84a829ff47",
+    "native/reopen-history/drop-result.png": "b5c5a575c80d14f968aa6caa83423efd52cfd41340ccfa1fdaa17c0e92fee7c9"
+  },
+  "version": "Windows 0.3.25rc13 x64",
+  "status": "partial",
+  "package_start": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "remaining": [
+    "Cloud-file export into a separate real Explorer window",
+    "ZIP-file export into a separate real Explorer window"
+  ],
+  "targeted_windows_tests": {
+    "tests": 11,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "targeted_junit_sha256": "f1bef75c23216a04a2ff28ff048ad1f8717c84e67aa19c0bff50cc121d77f8bf"
+}
