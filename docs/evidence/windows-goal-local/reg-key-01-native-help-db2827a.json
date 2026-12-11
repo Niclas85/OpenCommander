@@ -1,0 +1,24 @@
+{
+  "case": "REG-KEY-01",
+  "commit": "db2827a",
+  "exe_sha256": "24da5cc065e73a365b01bb36f116171d6c07cc98601183b40fb2b6ee4e5c62a0",
+  "execution": "Full unpacked EXE on the real Windows desktop, isolated profile, English interface.",
+  "observations": [
+    "F1 opened Help and focused Search help.",
+    "Searching for rename filtered to the F2 entry.",
+    "Clicking the file list while Help stayed open made F2 open Rename for the selected fixture.",
+    "Enter renamed the file. Ctrl+Z in the file list reversed the rename while Help stayed open.",
+    "After reselecting the file, clicking Search help retained the selection. F2 did not open Rename.",
+    "Escape closed Help and the original file was visible in the list."
+  ],
+  "renamed": {
+    "original_present": false,
+    "sha": "6189F1CAFCB8AF9F1078EACA6ABC655F3A1883407A33C2C6F1AA90F5D0F3206D",
+    "history": "rename"
+  },
+  "restored": {
+    "sha": "6189F1CAFCB8AF9F1078EACA6ABC655F3A1883407A33C2C6F1AA90F5D0F3206D",
+    "original_present": true,
+    "history_empty": true
+  }
+}

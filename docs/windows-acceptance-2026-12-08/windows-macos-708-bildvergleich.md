@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 44 | 0 | 10 | 14 | 232 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 45 | 0 | 10 | 13 | 232 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -466,3 +466,5 @@ Der Windows-Gesamtlauf aus dem Git-Export von 2b6b184 ergab 858 bestanden, 8 üb
 Der erneute FILE-10-Nachtest in der entpackten EXE db2827a zeigte den nativen Dialog mit Paint und «Nur einmal». Windows stellte der Computersteuerung dafür kein separat adressierbares Fenster bereit. Der Klick erreichte OpenCommander und schloss die Auswahl. Paint wurde nicht gestartet. Beide Prüfdateien und die Standardzuordnungen behielten ihre Prüfsummen. [FILE-10-Nachweis](../evidence/windows-goal-local/file-10-native-picker-db2827a.json)
 
 REG-XP-012 bestand auf dem bedienbaren Windows-Desktop. Die absichtlich falsche Qt-Testauswahl lieferte Code 4 und null Fälle. Beim korrigierten Aufruf stimmten die zwei vorgegebenen Methoden und die zwei bestandenen JUnit-Einträge exakt überein. [JUnit-Nachweis und Prüfsummen](../evidence/windows-goal-local/reg-xp-012-ui-test-selection-db2827a.json)
+
+REG-KEY-01 ist im sichtbaren entpackten Paket db2827a nachgeprüft. F1 öffnete die Hilfe mit Fokus im Suchfeld. Die Suche filterte auf den Eintrag zum Umbenennen. Ein Klick in die Dateiliste erlaubte F2 und anschliessend Strg+Z bei weiterhin geöffneter Hilfe. Beim Fokuswechsel zurück in die Hilfe blieb die Datei markiert und F2 löste keine Dateiaktion aus. Escape schloss die Hilfe. Name, SHA-256 und leere Historie sind separat bestätigt. [Nachweis des gepackten Tastaturtests](../evidence/windows-goal-local/reg-key-01-native-help-db2827a.json)
