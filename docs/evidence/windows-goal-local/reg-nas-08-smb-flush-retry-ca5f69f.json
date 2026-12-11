@@ -100,5 +100,9 @@
     "passed": 8,
     "junit_sha256": "3c3dbc6f1871db5aab34bb678cf1ecaf26b543d64abf8d02bbe4cd99dafad569"
   },
-  "screenshot_sha256": "60432b3be4b3ac8d453d341c0431cf63a584196adf4cf9d9cee2c50d5929d3a4"
+  "screenshot_sha256": "60432b3be4b3ac8d453d341c0431cf63a584196adf4cf9d9cee2c50d5929d3a4",
+  "ubuntu_wsl_control": {
+    "paused_copy_resumed": true,
+    "log_sha256": "03c49c0435f3d53690c6118d2f9ec949f3f3acd9a4cd2b374c59d48a6228caba"
+  }
 }
