@@ -1,0 +1,58 @@
+{
+  "package": {
+    "product_commit": "b1adea8",
+    "archive_sha256": "f09660fee8d749ff16a0dfc268b569b476e156ef0352d1c4454bc62b87047faa",
+    "file_count": 677,
+    "mode": "Both EXEs rebuilt using the 0.3.25rc13 Windows specs. Unchanged files were verified and reused from 2ee3560.",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "5fba4b9ac666a9de38e1fa656c1a497d6c94971f369beee346b7b11b840bf1b8",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.ui",
+          "opencommander.windows_native"
+        ],
+        "sha256": "5fba4b9ac666a9de38e1fa656c1a497d6c94971f369beee346b7b11b840bf1b8"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.ui",
+          "opencommander.windows_native"
+        ],
+        "sha256": "b0cb5b2255062bd928b132046fbc35a9f1e1d7c56470885eb8186151921f044c"
+      }
+    },
+    "omitted_python_cache_entries": []
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "windows_qt_close_with_package_modules": {
+    "package_commit": "b1adea8",
+    "helper_child_holds_pipes_seconds": 24,
+    "window_closed_seconds": 0.234,
+    "closing_cancels_inventory": true
+  },
+  "cancel_seconds_with_native_inherited_pipes_before": {
+    "parent-running": 2.906,
+    "parent-exited": 2.938
+  },
+  "cancel_seconds_with_native_inherited_pipes_after": {
+    "parent-running": 0.094,
+    "parent-exited": 0.094
+  },
+  "targeted": {
+    "passed": 9,
+    "junit_sha256": "c414fb583ee44fe9a3d4bcbc59272cb2d5b1ce1c34a156c13834765d5777efde"
+  },
+  "full_run": {
+    "name": "Windows regression suite with window-close diagnostics",
+    "build": "b1adea8",
+    "status": "started"
+  }
+}
