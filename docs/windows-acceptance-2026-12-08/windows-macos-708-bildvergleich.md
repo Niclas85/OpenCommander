@@ -33,7 +33,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
 | 300 historische Mac-Regressionen unter Windows | 45 | 0 | 10 | 13 | 232 | 0 |
-| 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
+| 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
 - Der vorige Windows-Regressionslauf zum Layoutstand `1ff9d5b` ergab 724 bestanden, 4 fehlgeschlagen und 8 übersprungen. Das kleine Fenster erhielt eine scrollbare Werkzeugleiste und eine begrenzte Transferüberschrift. Die Tests der Ziehvorschau berücksichtigen die Begrenzung am Fensterrand. Der Videotest bestand im gezielten Nachlauf. Der anschliessende gezielte Lauf ergab 9 bestanden. [Gesamtlauf](../../build/qa-macos-708-layout-20261211/windows-regression.xml) · [Gezielter Nachlauf](../../build/windows-708-offscreen-failures-recheck.xml)
@@ -470,3 +470,5 @@ REG-XP-012 bestand auf dem bedienbaren Windows-Desktop. Die absichtlich falsche 
 REG-KEY-01 ist im sichtbaren entpackten Paket db2827a nachgeprüft. F1 öffnete die Hilfe mit Fokus im Suchfeld. Die Suche filterte auf den Eintrag zum Umbenennen. Ein Klick in die Dateiliste erlaubte F2 und anschliessend Strg+Z bei weiterhin geöffneter Hilfe. Beim Fokuswechsel zurück in die Hilfe blieb die Datei markiert und F2 löste keine Dateiaktion aus. Escape schloss die Hilfe. Name, SHA-256 und leere Historie sind separat bestätigt. [Nachweis des gepackten Tastaturtests](../evidence/windows-goal-local/reg-key-01-native-help-db2827a.json)
 
 Der Windows-Gesamtlauf aus dem Git-Export von db2827a ergab 860 bestanden, 8 übersprungen, 0 fehlgeschlagen und 0 Fehler. Alle Test-IDs wurden mit den 16 JUnit-Protokollen abgeglichen. Die Suite und die Produktabnahme sind getrennt ausgewertet. [Windows-Gesamtauswertung](../../build/qa-undo-move-db2827a/shards/summary.json) · [Quellarchiv- und Protokollprüfsummen](../evidence/windows-goal-local/windows-undo-move-db2827a.json)
+
+708-QUEUE-PAGES bestand in der vollständigen entpackten EXE db2827a. Nach 50 echten NTFS-Kopien zeigte Seite 2/2 den gespeicherten pausierten Auftrag. «Remove all completed» liess exakt diesen Auftrag stehen und blendete die Seitennavigation aus. Das Journal enthielt nach regulärem Schliessen denselben pausierten Auftrag und 50 Kopierhistorien. Die 51 Quellen und 50 Ziele wurden unabhängig per SHA-256 verglichen. [Paketnachtest mit Dateimanifesten](../evidence/windows-goal-local/windows-708-queue-pages-db2827a.json)
