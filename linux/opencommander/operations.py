@@ -49,6 +49,12 @@ class SafetyError(Exception):
     pass
 
 
+class UndoConflict(SafetyError):
+    def __init__(self, code, path, message):
+        self.details = {'code': code, 'path': str(path)}
+        super().__init__(f'{message}\n{path}')
+
+
 class Cancelled(SafetyError):
     pass
 
@@ -860,6 +866,18 @@ class FileEngine:
             raise SafetyError('Beim Anbieter wiederherstellen / Restore using the provider trash')
         if not self.transfers.error and any(job.get('operation') == operation['id'] for job in self.transfers.jobs()):
             raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
+        try:
+            self._undo_records(operation)
+        except UndoConflict as error:
+            with self.history_lock:
+                operation['undo_error'] = error.details
+                self._save()
+            raise
+        with self.history_lock:
+            self.history.remove(operation)
+            self._save()
+
+    def _undo_records(self, operation):
         for record in list(reversed(operation['records'])):
             self.check_cancel()
             source, target = Path(record['source']), Path(record['destination'])
@@ -868,7 +886,7 @@ class FileEngine:
             if not record['reverted']:
                 snapshot = recorded_snapshot(record, target, self.check_cancel)
                 if record['snapshot'] is None or snapshot != record['snapshot']:
-                    raise SafetyError(f'Undo stopped: file changed or cannot be verified.\n{target}')
+                    raise UndoConflict('destination_changed', target, 'Undo stopped: file changed or cannot be verified.')
                 if record['kind'] == 'move':
                     if exists(source):
                         # Both spellings can resolve to the renamed file on Windows.
@@ -876,7 +894,7 @@ class FileEngine:
                                       and source == target and source.name != target.name
                                       and os.path.samestat(native_path(source).lstat(), native_path(target).lstat()))
                         if not case_alias:
-                            raise SafetyError(f'Undo stopped: original path is occupied.\n{source}')
+                            raise UndoConflict('source_occupied', source, 'Undo stopped: original path is occupied.')
                         rename_new(target, source)
                     else:
                         native_path(source.parent).mkdir(parents=True, exist_ok=True)
@@ -902,8 +920,6 @@ class FileEngine:
                 rename_new(Path(record['backup']), target)
             operation['records'].remove(record)
             self.save()  # A retry never repeats an already completed record.
-        self.history.remove(operation)
-        self.save()
 
     def make_zip(self, paths, target):
         sources = selected_roots(paths)

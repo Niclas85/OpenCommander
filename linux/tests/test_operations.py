@@ -120,10 +120,17 @@ def test_move_undo_conflict_retains_both(fixture):
     source = write(left / 'a')
     engine.transfer([source], right, move=True)
     write(source, 'new file')
-    with pytest.raises(SafetyError):
+    with pytest.raises(SafetyError, match='original path is occupied'):
         engine.undo()
     assert source.read_text() == 'new file'
     assert (right / 'a').read_text() == 'fixture content'
+    recovered = FileEngine(engine.state_dir)
+    assert recovered.history[-1]['undo_error'] == {'code': 'source_occupied', 'path': str(source)}
+    occupant = left / 'occupant'
+    source.rename(occupant)
+    recovered.undo()
+    assert source.read_text() == 'fixture content'
+    assert occupant.read_text() == 'new file' and not recovered.history
 
 
 def test_same_size_edit_even_with_original_mtime_stops_undo(fixture):
@@ -134,9 +141,15 @@ def test_same_size_edit_even_with_original_mtime_stops_undo(fixture):
     original = target.stat()
     write(target, 'two')
     os.utime(target, ns=(original.st_atime_ns, original.st_mtime_ns))
-    with pytest.raises(SafetyError):
+    with pytest.raises(SafetyError, match='file changed'):
         engine.undo()
     assert target.read_text() == 'two'
+    recovered = FileEngine(engine.state_dir)
+    assert recovered.history[-1]['undo_error'] == {'code': 'destination_changed', 'path': str(target)}
+    write(target, 'one')
+    os.utime(target, ns=(original.st_atime_ns, original.st_mtime_ns))
+    recovered.undo()
+    assert source.read_text() == 'one' and not target.exists() and not recovered.history
 
 
 @pytest.mark.parametrize('change', ['inode', 'content', 'metadata', 'mount'])

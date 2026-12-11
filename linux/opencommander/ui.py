@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
 from .archives import is_archive, open_archive
-from .operations import FileEngine, SafetyError, Cancelled, exists, unique_path, checked_members, unpack_archive
+from .operations import FileEngine, SafetyError, Cancelled, UndoConflict, exists, unique_path, checked_members, unpack_archive
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
@@ -1623,6 +1623,10 @@ class MainWindow(QMainWindow):
             self.busy = False
             self.operation_running = False
             self.active_transfer_id = None
+            error_text = str(error) if error else ''
+            if isinstance(error, UndoConflict):
+                from .history_ui import describe_undo_conflict
+                error_text = describe_undo_conflict(error.details, self.language == 'de')
             self.transfers.generic_running = False
             self.transfers.sync_busy()
             timer.stop()
@@ -1633,7 +1637,7 @@ class MainWindow(QMainWindow):
                     latest[0]['phase'] = 'paused' if engine.pause.is_set() else 'cancelled'
                 show_metrics()
                 if error and not isinstance(error, Cancelled):
-                    self.transfer_details.setText(self.transfer_details.text() + '\n' + str(error))
+                    self.transfer_details.setText(self.transfer_details.text() + '\n' + error_text)
                 elif isinstance(value, dict) and value.get('warnings'):
                     self.transfer_details.setText(self.transfer_details.text() + '\n' + '\n'.join(value['warnings']))
             engine.progress = lambda *_: None
@@ -1648,7 +1652,7 @@ class MainWindow(QMainWindow):
                     self.cloud_listings.invalidate()
                 self.refresh_all()
             self.status.setText(('Pausiert – Zwischenstand gespeichert / Paused – progress saved' if engine.pause.is_set() else
-                                 'Abgebrochen / Cancelled') if isinstance(error, Cancelled) else str(error) if error else self.tr_key('done'))
+                                 'Abgebrochen / Cancelled') if isinstance(error, Cancelled) else error_text if error else self.tr_key('done'))
             if not error and after and not self.closing:
                 after(value)
             if getattr(callback, 'finished', None):

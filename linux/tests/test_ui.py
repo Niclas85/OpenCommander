@@ -4029,6 +4029,18 @@ def test_history_keeps_previous_transfer_failure_after_success():
     assert 'Earlier transfer error: Test: offline' in describe(operation, False)
 
 
+def test_history_translates_saved_undo_conflict_without_rewriting_it():
+    from opencommander.history_ui import describe
+
+    details = dict(code='source_occupied', path='QA/Résumé.txt')
+    operation = dict(records=[], undo_error=details)
+    assert describe(operation) == 'Rückgängig gestoppt. Der ursprüngliche Pfad ist belegt.\nQA/Résumé.txt'
+    assert describe(operation, False) == 'Undo stopped. The original path is occupied.\nQA/Résumé.txt'
+    assert operation['undo_error'] == details
+    assert describe(dict(records=[])) == ''
+    assert describe(dict(records=[], undo_error={'code': [], 'path': 'unknown'})) == ''
+
+
 def test_help_is_nonmodal_reused_and_links_to_offline_chapter(window, app, monkeypatch):
     from opencommander import help_ui
     opened = []
