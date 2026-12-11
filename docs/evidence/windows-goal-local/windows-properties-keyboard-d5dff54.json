@@ -140,5 +140,68 @@
   "targeted_windows_tests": {
     "passed": 15,
     "junit_sha256": "2cd31bace572771343386ea15e625bc8f643e4c43a0b7cafe7fd25d41245c646"
+  },
+  "windows_regression_suite": {
+    "tests": 856,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 8,
+    "passed": 848,
+    "partition_count": 16,
+    "collection_sha256": "9e84d72bf431dfe15f05f24ccf549b13bd75f30559303e735d648798271ee38d",
+    "plan_sha256": "97a40bb74c75d7d225ce1d41c129790085f85b469d6bc1112db6808d9b98361c",
+    "junit_sha256": {
+      "shard-01.xml": "83a84e8f38eb821aa86e34689d2744a5b7157bc167681eb61e43885af6bc6916",
+      "shard-02.xml": "da29ff83b677c0c6cba8990633e9e6920bc430da8bff27f8c50147fdf67936f2",
+      "shard-03.xml": "d6b6f10da71867505e08fc83e13c98d129580bae108a518fcb2962ab0f0bdbae",
+      "shard-04.xml": "4a45f28a0e47d6c73cdb2792baa8ccb5666fa1077d56368c79a8207e72ccb464",
+      "shard-05.xml": "d04e667ba718561962778eebb07af261a8ded8ae6106c6905c1b8618c3367334",
+      "shard-06.xml": "6080ff838b2375b4032400f7c86d5449549f2bd78b5b9a474d95f2b7b7c17a7a",
+      "shard-07.xml": "164109bf16db43993042de63e7f28dc11ed610de5f85c60a13845a1b47e1aa38",
+      "shard-08.xml": "4571b3f39e6d65d4a6dc04d712237475fc770d95568749fdd8ad4d78461ba838",
+      "shard-09.xml": "bb060854263e23d6ba54da9026e7d9fb930db70014ea96db5691ddae75854299",
+      "shard-10.xml": "6d45b85cea76788cf7e6f9392cfbe4d5a2201e0905d7913a25c614c19abf3ca9",
+      "shard-11.xml": "f851a625b125324e9779dcc39f3f740c7f038cc22847ec24f1509dd7ed32b74b",
+      "shard-12.xml": "c70cbee599f017d92106d3beafe402ce1c9379a88be3de1682b3c155aeb5894a",
+      "shard-13.xml": "1d3e417822221c918c43078cc7a5d07957969b1de147a5e031be8f0d99e1e325",
+      "shard-14.xml": "c923a0d5564e5424f96dcaf013434fcb2c8629e0f881f291dfa72eda27e70ea5",
+      "shard-15.xml": "f02cc49d17cb44ae4361a3da08278c7ec45ea3c9c81aae25c11e00c44214ddde",
+      "shard-16.xml": "545d5448c09f9c57a7d4d843fd2cf000ea42ace96daf39434830f282e28e47ef"
+    },
+    "source_export": "git archive d5dff54 linux windows release",
+    "source_export_sha256": "7ca48bae2eaf67b976796cabad9feb8bf583f004a0ba05b35d2dd612dbf64480",
+    "runtime_programs": {
+      "ffmpeg.exe": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+      "rclone.exe": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+    }
+  },
+  "previous_worktree_suite": {
+    "tests": 854,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 8,
+    "passed": 846,
+    "partition_count": 16,
+    "collection_sha256": "f1c4a5f209269eddd14e9fbb87a419aa00f713e6c1b56655d6a699636fad5080",
+    "plan_sha256": "76dc3c2666a3fafe9739fc5bbf16f95639c499a11ecfb7ef77d609ecfbe2f7d2",
+    "junit_sha256": {
+      "shard-01.xml": "d79287fa8a35ac8ae74dc8567a1f342a193f462810bcda22b5ebdb0ccba9a64e",
+      "shard-02.xml": "de1e1edc2096e35ec6ae929f01137ad318328ca6b65bce53e2a827e3e1e859a1",
+      "shard-03.xml": "2093db8757f77b863819d9d2203e8e0a444cde5a844a3702cd6684f828697dbb",
+      "shard-04.xml": "97a5bcd86d1305c8742f0370190553f64b0718351d3ec228ff5aa2a1e56b8f32",
+      "shard-05.xml": "9725cc80011e3645a4f471b8e9cf4060e6b601e25fcaaecefa1f7a82c6545b10",
+      "shard-06.xml": "93acd4f26a38c1bf3156587f9eabaca9c17ca259611951fd35e5b06313cdc22a",
+      "shard-07.xml": "201d37d9d5f667ba6db4f4148d2c5d2f81b1561186b6515a3f266d9d7d32a7b8",
+      "shard-08.xml": "fc256f15d6f067adde805b9b79574b2320f896a7c5bcb5d1d03a2b88ab72d3d3",
+      "shard-09.xml": "015546f077e4bac0bce1df86676ebabd1e19c3ffa358abe78faa3ae3e554c6a4",
+      "shard-10.xml": "cf3591dc58c16863ac074a4356a4802921367e32d4ab4985a122fccdd66b967f",
+      "shard-11.xml": "b9c9e83541f6e54f7dcbc4d34f1ed02721f0a828c6b619469df69a768f361efc",
+      "shard-12.xml": "25b9bfcf987b45291847d50c2a72965566ce3d466271ad77249ea5bdc2351e88",
+      "shard-13.xml": "5a3f128b9e47ac192ff2366e21f657db9e0d4b4c8ccd1e5bd78f94bf72656ccc",
+      "shard-14.xml": "028cc2d943be37876cd5f9a69fa59b08b8eaf61ae975142e5e476eda22e277ae",
+      "shard-15.xml": "8273b6ed37a29951e916704f35955c892568720191031a69f9d375236cd3aa7a",
+      "shard-16.xml": "cafdc459b9f36acb3d856f2022fc4785de1f34fcbead6fb99c2e49a670572630"
+    },
+    "source_scope": "Development worktree. The help feature was edited during the run. Results are not assigned to one commit."
   }
 }
