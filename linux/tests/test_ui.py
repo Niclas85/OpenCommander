@@ -1871,7 +1871,7 @@ def test_icloud_sms_phone_selection_and_trimmed_code_use_backend_values(window, 
     monkeypatch.undo()
     dialog.question({'State':'2fa_sms_2_sms','Option':{'Name':'config_2fa_sms'}})
     calls=[]
-    def work(callback,after):
+    def work(callback, after, *, signing_in=False):
         monkeypatch.setattr('opencommander.online_ui.command_json',lambda *a,**kw:calls.append(kw))
         callback()
     monkeypatch.setattr(dialog,'work',work)
@@ -4166,7 +4166,7 @@ def test_icloud_password_field_does_not_reuse_plaintext_default(window, app, mon
     dialog.question({'State': '*all-set,password', 'Option': option})
     assert not dialog.answer.currentText() and not dialog.password_default
     calls = []
-    monkeypatch.setattr(dialog, 'work', lambda operation, done: operation())
+    monkeypatch.setattr(dialog, 'work', lambda operation, done, *, signing_in=False: operation())
     monkeypatch.setattr(online_ui, 'command_json', lambda *a, **kw: calls.append(kw))
     dialog.continue_auth('new value')
     assert calls[-1]['password_result'] is True
@@ -4206,7 +4206,7 @@ def test_automatic_cloud_answer_does_not_inherit_previous_password_question(wind
     dialog.answer_is_password = True
     dialog.password_default = 'previous question value'
     calls = []
-    monkeypatch.setattr(dialog, 'work', lambda operation, done: operation())
+    monkeypatch.setattr(dialog, 'work', lambda operation, done, *, signing_in=False: operation())
     monkeypatch.setattr(online_ui, 'command_json', lambda *a, **kw: calls.append(kw))
     dialog.question({'State': '*all-set,service', 'Option': {'Name': 'service'}})
     assert calls[-1]['result'] == 'drive'
