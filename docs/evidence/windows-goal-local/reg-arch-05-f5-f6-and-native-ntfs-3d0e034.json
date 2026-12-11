@@ -1,0 +1,212 @@
+{
+  "package": {
+    "product_commit": "3d0e034",
+    "archive_sha256": "ff3a993beedd6cfdd8f004f3b06fb987a82eb614ce9e81a3f9e174e3296b8db6",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812"
+  },
+  "ftp_and_local_f5": {
+    "selected_member": {
+      "selected_member": {
+        "exact_target": true,
+        "source_unchanged": true,
+        "visible_status": "Completed",
+        "destination_before_restart": {
+          "Docs (2)": {
+            "time_ns": 1796991100840576500,
+            "device": 3488306855421435856,
+            "size": 0,
+            "sha256": null,
+            "version": 1
+          }
+        },
+        "undo_restored_target": true,
+        "undo_after_process_restart": true,
+        "undo_succeeded": true,
+        "destination_after_reopen": {
+          "Docs (2)": {
+            "time_ns": 1796991100840576500,
+            "device": 3488306855421435856,
+            "size": 0,
+            "sha256": null,
+            "version": 1
+          }
+        },
+        "undo_status": "Completed"
+      },
+      "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812",
+      "two_independent_ftp_mounts": true,
+      "configured_F5_F6_actions_exercised": true,
+      "F6_refusal_checked": true
+    },
+    "selected_archive_folder": {
+      "selected_archive_folder": {
+        "exact_target": true,
+        "source_unchanged": true,
+        "visible_status": "Completed",
+        "destination_before_restart": {
+          "Docs (2)": {
+            "time_ns": 1796991118923363300,
+            "device": 3488306855421435856,
+            "size": 0,
+            "sha256": null,
+            "version": 1
+          }
+        },
+        "undo_restored_target": true,
+        "undo_after_process_restart": true,
+        "undo_succeeded": true,
+        "destination_after_reopen": {
+          "Docs (2)": {
+            "time_ns": 1796991118923363300,
+            "device": 3488306855421435856,
+            "size": 0,
+            "sha256": null,
+            "version": 1
+          }
+        },
+        "undo_status": "Completed"
+      },
+      "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812",
+      "two_independent_ftp_mounts": true,
+      "configured_F5_F6_actions_exercised": true,
+      "F6_refusal_checked": false
+    },
+    "ntfs_to_ftp": {
+      "ntfs_to_ftp": {
+        "exact_target": true,
+        "source_unchanged": true,
+        "visible_status": "Extract \u00b7 Fixture.zip \u00b7 Completed \u00b7 100% \u00b7 48 B / 48 B",
+        "destination_before_restart": {
+          "Docs (2)": {
+            "time_ns": 1796991138000000000,
+            "device": 3714573465,
+            "size": 0,
+            "sha256": null,
+            "version": 7
+          },
+          "Plain (2).txt": {
+            "time_ns": 1796991140000000000,
+            "device": 3714573465,
+            "size": 15,
+            "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+            "version": 7
+          }
+        },
+        "undo_restored_target": true,
+        "undo_after_process_restart": true,
+        "undo_succeeded": true,
+        "destination_after_reopen": {
+          "Docs (2)": {
+            "time_ns": 1796991138000000000,
+            "device": 3714573465,
+            "size": 0,
+            "sha256": null,
+            "version": 7
+          },
+          "Plain (2).txt": {
+            "time_ns": 1796991140000000000,
+            "device": 3714573465,
+            "size": 15,
+            "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+            "version": 7
+          }
+        },
+        "undo_status": "Completed"
+      },
+      "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812",
+      "two_independent_ftp_mounts": true,
+      "configured_F5_F6_actions_exercised": true,
+      "F6_refusal_checked": false
+    },
+    "ftp_to_ftp": {
+      "ftp_to_ftp": {
+        "exact_target": true,
+        "source_unchanged": true,
+        "visible_status": "Extract \u00b7 Fixture.zip \u00b7 Completed \u00b7 100% \u00b7 48 B / 48 B",
+        "destination_before_restart": {
+          "Docs (2)": {
+            "time_ns": 1796991160000000000,
+            "device": 3907835163,
+            "size": 0,
+            "sha256": null,
+            "version": 7
+          },
+          "Plain (2).txt": {
+            "time_ns": 1796991165000000000,
+            "device": 3907835163,
+            "size": 15,
+            "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+            "version": 7
+          }
+        },
+        "undo_restored_target": true,
+        "undo_after_process_restart": true,
+        "undo_succeeded": true,
+        "destination_after_reopen": {
+          "Docs (2)": {
+            "time_ns": 1796991160000000000,
+            "device": 3907835163,
+            "size": 0,
+            "sha256": null,
+            "version": 7
+          },
+          "Plain (2).txt": {
+            "time_ns": 1796991165000000000,
+            "device": 3907835163,
+            "size": 15,
+            "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+            "version": 7
+          }
+        },
+        "undo_status": "Completed"
+      },
+      "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812",
+      "two_independent_ftp_mounts": true,
+      "configured_F5_F6_actions_exercised": true,
+      "F6_refusal_checked": false
+    }
+  },
+  "ftp_qt_keyboard_f5_f6": {
+    "selected_member": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "destination_before_restart": {
+        "Docs (2)": {
+          "time_ns": 1796991276272482000,
+          "device": 3488306855421435856,
+          "size": 0,
+          "sha256": null,
+          "version": 1
+        }
+      },
+      "undo_restored_target": true,
+      "undo_after_process_restart": true,
+      "undo_succeeded": true,
+      "destination_after_reopen": {
+        "Docs (2)": {
+          "time_ns": 1796991276272482000,
+          "device": 3488306855421435856,
+          "size": 0,
+          "sha256": null,
+          "version": 1
+        }
+      },
+      "undo_status": "Completed"
+    },
+    "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812",
+    "two_independent_ftp_mounts": true,
+    "configured_F5_F6_actions_exercised": true,
+    "F6_refusal_checked": true
+  },
+  "local_qt_keyboard_f5": {
+    "archive_as_target_rejected": true,
+    "archive_file_copied_as_plain_bytes": true,
+    "ordinary_copy_undone": true,
+    "original_archives_preserved": true,
+    "exact_exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812"
+  }
+}

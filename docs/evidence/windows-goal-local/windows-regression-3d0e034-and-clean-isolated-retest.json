@@ -1,0 +1,38 @@
+{
+  "package": {
+    "product_commit": "3d0e034",
+    "archive_sha256": "ff3a993beedd6cfdd8f004f3b06fb987a82eb614ce9e81a3f9e174e3296b8db6",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812"
+  },
+  "whole_suite": {
+    "tests": 787,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 8
+  },
+  "fixture_timeout": "test_remote_conflict_dialog_lists_name_and_respects_choice[replace]",
+  "focused_recheck": {
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "packaged_ftp_resume_and_grouped_undo": {
+    "grouped_undo_after_second_restart": true,
+    "real_ftp_server_loss": true,
+    "completed_root_retained": true,
+    "unfinished_job_persisted": true,
+    "fresh_process_resume": true,
+    "regrouped_into_original_history": true,
+    "protected_source_and_neighbor": true,
+    "both_destination_contents_verified": true,
+    "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812",
+    "completed_one_history_group": true,
+    "restored_same_job": true,
+    "resumed_with_visible_button": true,
+    "staging_removed": true
+  }
+}

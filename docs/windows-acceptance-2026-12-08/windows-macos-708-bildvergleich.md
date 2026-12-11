@@ -28,7 +28,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 19 | 0 | 10 | 2 | 269 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 20 | 0 | 10 | 3 | 267 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -236,3 +236,11 @@ In `9ff52fd` übergab «Öffnen mit …» den FTP-Pfad direkt an die Windows-App
 Ein verzögerter Archivabruf überschrieb nach seiner Freigabe den inzwischen gewählten lokalen Ordner nicht. Auch der Wechsel aus dem bereits geöffneten Archiv blieb nach erneutem Start in einem eigenen Windows-Prozess erhalten. Die ZIP-Quelle und die Kontrolldateien stimmten mit dem ursprünglichen Manifest überein. [Testbeleg REG-ARCH-04](../evidence/windows-goal-local/reg-arch-04-ftp-save-and-navigation-3d0e034.json)
 
 Das Windows-x64-ZIP aus `3d0e034` wurde vollständig auf dem Windows-Rechner entpackt. Alle 680 Dateien, der Starttest der EXE und 21 Ansichtsaufnahmen wurden bestätigt. SHA-256 des ZIP ist `ff3a993beedd6cfdd8f004f3b06fb987a82eb614ce9e81a3f9e174e3296b8db6`. [Windows-x64-ZIP](../../build/qa-ftp-open-with-3d0e034/windows/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-ftp-open-with-3d0e034/windows/artifacts/SHA256SUMS) · [Bildübersicht](../../build/qa-ftp-open-with-3d0e034/windows-screenshots/captures.json)
+
+## F5 und F6 in geöffneten Archiven
+
+REG-ARCH-05 bestand mit `3d0e034`. Windows-Qt-Tastaturereignisse für F5 und F6 prüften das ausgewählte Unicode-Mitglied im geöffneten FTP-ZIP. F5 entpackte genau dieses Mitglied nach NTFS und F6 meldete den Schreibschutz. Weitere Durchläufe prüften den lokalen Archiv-Unterordner ohne Auswahl sowie das vollständige Archiv von NTFS und FTP nach FTP. Alle vier Extraktionen liessen sich in einem neuen Prozess rückgängig machen. Eine zweite Tastaturprüfung bestätigte, dass F5 bei einem geöffneten ZIP als Ziel abweist und ein ZIP aus der normalen Ordnerliste mit übereinstimmender SHA-256 kopiert. [Testbelege](../evidence/windows-goal-local/reg-arch-05-f5-f6-and-native-ntfs-3d0e034.json)
+
+In REG-ARCH-06 bestätigten sechs NTFS-Läufe die Varianten Zielordnerwechsel, Abbruch und normaler Abschluss jeweils mit ZIP und TAR.GZ. Während der verzögerten Lesezugriffe meldete die App den Zielwechsel und stoppte vor der Veröffentlichung. Beide Abbrüche erhielten den ursprünglichen Bestand. Beide normalen Kopien wurden im nächsten Prozess rückgängig gemacht. Die Variante auf einem separaten gesunden Wechselmedium bleibt offen. [Testbelege](../evidence/windows-goal-local/reg-arch-06-zip-tar-target-and-cancel-3d0e034.json) · [Verzögertes TAR.GZ bei Zielwechsel](../../build/qa-ftp-open-with-3d0e034/target-change-tar.gz-swap.png)
+
+Der automatisierte Windows-Gesamtlauf von `3d0e034` ergab 778 bestanden, 1 fehlgeschlagen und 8 übersprungen. Die Variante «Ersetzen» im Dialog für einen simulierten Remote-Konflikt überschritt im Gesamtlauf die Wartefrist von 20 Sekunden. Der gezielte Nachlauf mit dieser Variante und sieben verwandten Dialogtests bestand vollständig. Ein weiterer Gesamtlauf wurde gestartet. Im neuesten entpackten Paket bestand auch der erneut ausgeführte FTP-Abbruch mit Wiederaufnahme und gruppiertem Rückgängig über drei Prozesse. [Gesamtlauf](../../build/qa-ftp-open-with-3d0e034/windows-regression.xml) · [Gezielter Nachlauf](../../build/qa-ftp-open-with-3d0e034/windows-ui-recheck.xml) · [FTP-Nachtest im aktuellen Paket](../evidence/windows-goal-local/windows-regression-3d0e034-and-clean-isolated-retest.json)

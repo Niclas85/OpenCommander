@@ -1,0 +1,41 @@
+{
+  "package": {
+    "product_commit": "3d0e034",
+    "archive_sha256": "ff3a993beedd6cfdd8f004f3b06fb987a82eb614ce9e81a3f9e174e3296b8db6",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812"
+  },
+  "native_ntfs": {
+    "case": "REG-ARCH-06",
+    "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812",
+    "native_ntfs": {
+      "zip-swap": {
+        "verified_status": "Der Zielordner wurde ge\u00e4ndert. / The destination folder changed.",
+        "inputs_and_controls_unchanged": true
+      },
+      "zip-cancel": {
+        "verified_status": "Abgebrochen / Cancelled",
+        "inputs_and_controls_unchanged": true
+      },
+      "zip-normal": {
+        "persisted_undo_in_new_process": true,
+        "inputs_and_controls_unchanged": true
+      },
+      "tar.gz-swap": {
+        "verified_status": "Der Zielordner wurde ge\u00e4ndert. / The destination folder changed.",
+        "inputs_and_controls_unchanged": true
+      },
+      "tar.gz-cancel": {
+        "verified_status": "Abgebrochen / Cancelled",
+        "inputs_and_controls_unchanged": true
+      },
+      "tar.gz-normal": {
+        "persisted_undo_in_new_process": true,
+        "inputs_and_controls_unchanged": true
+      }
+    }
+  },
+  "separate_removable_test_available": false
+}
