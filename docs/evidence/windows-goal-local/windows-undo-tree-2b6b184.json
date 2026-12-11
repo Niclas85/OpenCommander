@@ -1,0 +1,188 @@
+{
+  "cases": [
+    "REG-HISTORY-04",
+    "REG-HISTORY-05"
+  ],
+  "scope": "Native Windows NTFS directory replacements in independent Qt test processes. Each folder version consisted of 96 small files in 12 subdirectories. Local directory trees with Windows reparse points, external providers, and replacement moves are outside this trace.",
+  "windows": {
+    "commit": "2b6b184",
+    "exe_sha256": "4afc664b37917682f998d890619c1e2d34ba200c13c95c6d196329e9e4f62ef7",
+    "source_override": false,
+    "filesystem": "local Windows NTFS",
+    "files_per_version": 96,
+    "checks": {
+      "cancel": {
+        "seed": {
+          "id": "b4c4a079cd9d433f8d6c1d7dacdca221",
+          "backup": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-tree-2b6b184\\folders\\undo-tree-cancel-cxrh8_2q\\right\\.OpenCommanderTransfer-6765c03210724a8ea6478d31bfeec0cf\\previous",
+          "old": {
+            "files": 96,
+            "sha256": "d3ac042cc315334fac0e741ba6d1f8e5516bf036cb3e725b29b991631ff23e7a"
+          },
+          "new": {
+            "files": 96,
+            "sha256": "f44dee198f412b865dbb8a710d50b65944ea7ac7e0e85f9f71cafa13fa19b817"
+          },
+          "original_identity": [
+            3488306855421435856,
+            1125899909457360,
+            1797011349311004700
+          ],
+          "control": "832df27ac66117c0bfd8c2e240b32013bcd5aa6d3e6b0b03b63167238cd2b3fd"
+        },
+        "interrupt": {
+          "partial_files": 1,
+          "partial_stage_removed": true,
+          "older": {
+            "files": 96,
+            "sha256": "d3ac042cc315334fac0e741ba6d1f8e5516bf036cb3e725b29b991631ff23e7a"
+          },
+          "visible": {
+            "files": 96,
+            "sha256": "f44dee198f412b865dbb8a710d50b65944ea7ac7e0e85f9f71cafa13fa19b817"
+          }
+        },
+        "resume": {
+          "cancellation_survived_restart": true,
+          "restored": {
+            "files": 96,
+            "sha256": "d3ac042cc315334fac0e741ba6d1f8e5516bf036cb3e725b29b991631ff23e7a"
+          },
+          "source_unchanged": true,
+          "control_unchanged": true,
+          "history_empty": true,
+          "original_identity": true
+        }
+      },
+      "displaced": {
+        "seed": {
+          "id": "820112f8c5654bc3b464bfa865418f72",
+          "backup": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-tree-2b6b184\\folders\\undo-tree-displaced-p61jmh71\\right\\.OpenCommanderTransfer-ddeecf12eec94bfe9a3ce0c461769bd6\\previous",
+          "old": {
+            "files": 96,
+            "sha256": "d3ac042cc315334fac0e741ba6d1f8e5516bf036cb3e725b29b991631ff23e7a"
+          },
+          "new": {
+            "files": 96,
+            "sha256": "f44dee198f412b865dbb8a710d50b65944ea7ac7e0e85f9f71cafa13fa19b817"
+          },
+          "original_identity": [
+            3488306855421435856,
+            1407374886168023,
+            1797011373144765300
+          ],
+          "control": "832df27ac66117c0bfd8c2e240b32013bcd5aa6d3e6b0b03b63167238cd2b3fd"
+        },
+        "interrupt": {
+          "boundary": "displaced",
+          "retained": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-tree-2b6b184\\folders\\undo-tree-displaced-p61jmh71\\right\\.OpenCommanderUndo-ad8dd654a47d4a7a9e22bb50bdcc2820\\displaced\\Folder QA",
+          "restored_identity": [
+            3488306855421435856,
+            1407374886168023,
+            1797011373144765300
+          ]
+        },
+        "resume": {
+          "retained_newer": {
+            "files": 96,
+            "sha256": "f44dee198f412b865dbb8a710d50b65944ea7ac7e0e85f9f71cafa13fa19b817"
+          },
+          "independent_target_kept": true,
+          "restored": {
+            "files": 96,
+            "sha256": "d3ac042cc315334fac0e741ba6d1f8e5516bf036cb3e725b29b991631ff23e7a"
+          },
+          "source_unchanged": true,
+          "control_unchanged": true,
+          "history_empty": true,
+          "original_identity": true
+        }
+      },
+      "published": {
+        "seed": {
+          "id": "ef6cd2fa2ed043be8f75245779b8f3f9",
+          "backup": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-tree-2b6b184\\folders\\undo-tree-published-f9zi4a_5\\right\\.OpenCommanderTransfer-b5b54453d0bf456986d5c726913f6692\\previous",
+          "old": {
+            "files": 96,
+            "sha256": "d3ac042cc315334fac0e741ba6d1f8e5516bf036cb3e725b29b991631ff23e7a"
+          },
+          "new": {
+            "files": 96,
+            "sha256": "f44dee198f412b865dbb8a710d50b65944ea7ac7e0e85f9f71cafa13fa19b817"
+          },
+          "original_identity": [
+            3488306855421435856,
+            1688849862878677,
+            1797011405074478800
+          ],
+          "control": "832df27ac66117c0bfd8c2e240b32013bcd5aa6d3e6b0b03b63167238cd2b3fd"
+        },
+        "interrupt": {
+          "boundary": "published",
+          "retained": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-tree-2b6b184\\folders\\undo-tree-published-f9zi4a_5\\right\\.OpenCommanderUndo-1f506e7e39744641b7d6e260bd646489\\displaced\\Folder QA",
+          "restored_identity": [
+            3488306855421435856,
+            1688849862878677,
+            1797011405074478800
+          ]
+        },
+        "resume": {
+          "retained_newer": {
+            "files": 96,
+            "sha256": "f44dee198f412b865dbb8a710d50b65944ea7ac7e0e85f9f71cafa13fa19b817"
+          },
+          "independent_target_kept": true,
+          "restored": {
+            "files": 96,
+            "sha256": "d3ac042cc315334fac0e741ba6d1f8e5516bf036cb3e725b29b991631ff23e7a"
+          },
+          "source_unchanged": true,
+          "control_unchanged": true,
+          "history_empty": true,
+          "original_identity": true
+        }
+      }
+    }
+  },
+  "package": {
+    "product_commit": "2b6b184",
+    "baseline_manifest_sha256": "acf3d72ccb4647f5501d9e8ec5663f3a86441c36f4bbd10039b646a3f15e2b27",
+    "unpacked_manifest_sha256": "fe6a555688f226389f214f43a3654b5b4d964427aa22f248fa2353d563deaede",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "4afc664b37917682f998d890619c1e2d34ba200c13c95c6d196329e9e4f62ef7",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations"
+        ],
+        "sha256": "4afc664b37917682f998d890619c1e2d34ba200c13c95c6d196329e9e4f62ef7"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations"
+        ],
+        "sha256": "6eaeff4850d806ca78ea7d2830ee444bfa3ffcddae2f671671a2378c87e61039"
+      }
+    }
+  },
+  "starter_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows": {
+    "passed": 78,
+    "junit_sha256": "322e1027b520b2a654a4656b6f4e4c3573e13b9da652572493e16da5c2782b56"
+  },
+  "linux_wsl_control": {
+    "passed": true,
+    "sha256": "7b33c5f19c93716976d8178e52d9e88d775c4e4382738ea982c3c5ac3c3c3020"
+  },
+  "screenshots": {
+    "folder-cancelled.png": "6fa44ab3d0bd35ac936b9f30b2907326493e69d22e95b43cdeddcaac7bfb2f4b"
+  }
+}

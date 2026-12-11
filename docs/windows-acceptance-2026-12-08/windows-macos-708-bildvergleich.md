@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 40 | 0 | 10 | 16 | 234 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 42 | 0 | 10 | 14 | 234 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -446,3 +446,9 @@ REG-HISTORY-04 und REG-HISTORY-05 sind für reguläre NTFS-Dateien teilbelegt. �
 Die entpackte EXE bestand den Starttest. Die Tasten- und Schaltflächenfolge sowie die Prozessabbrüche wurden mit abgeglichenem Windows-Paketcode in getrennten Prüfprozessen ausgeführt. 75 gezielte Windows-Tests bestanden. [Paketdatei-Prüfsummen](../../build/qa-undo-restart-cb03019/artifacts/SHA256SUMS-unpacked)
 
 Der unveränderliche Windows-Gesamtlauf d6a8b1f ergab 853 bestanden, 8 übersprungen, 1 fehlgeschlagen und 0 weitere Fehler. Der Test zum Ersetzen-Dialog erreichte die Zeitgrenze für die erwartete UI-Aktualisierung. Der Einzeltest bestand bei der Wiederholung im selben Git-Export. Die ursprünglichen Protokolle bleiben erhalten. [Gesamtauswertung](../../build/qa-undo-verified-backup-d6a8b1f/shards/summary.json) · [Einzelwiederholung](../../build/qa-undo-verified-backup-d6a8b1f/shards/remote-conflict-rerun.xml)
+
+## Rücknahme ersetzter NTFS-Ordner auf Windows 2b6b184
+
+REG-HISTORY-04 und REG-HISTORY-05 bestanden für reguläre lokale NTFS-Ordner. Der Probedurchlauf kopierte eine von 96 Dateien in den Prüfzwischenstand, bevor «Abbrechen» gedrückt wurde. Die App räumte den Zwischenstand auf. Ziel, ältere Sicherung, Quelle und Kontrolle wurden per Inventar und SHA-256 verglichen. Nach dem Neustart stellte «Rückgängig» den ursprünglichen Ordner wieder her. [Abbruchbild](../../build/qa-undo-tree-2b6b184/folders/folder-cancelled.png) · [Vollständiger Nachweis](../evidence/windows-goal-local/windows-undo-tree-2b6b184.json)
+
+Die getrennten Prozessabbrüche unmittelbar nach dem Weglegen und nach der Wiederherstellung schützten jeweils den unabhängig angelegten, inhaltsgleichen Ordner. Die Wiederholung mit demselben Historieneintrag erhielt beide Versionen und die ursprüngliche NTFS-Kennung. Der veröffentlichte Ordner ist das ursprüngliche NTFS-Objekt, wodurch seine vorhandenen Metadaten erhalten bleiben. Der Fall für gruppenweises Verschieben mit Ersetzen bleibt unter REG-HISTORY-06 offen. 78 gezielte Windows-Tests und der Starttest der entpackten EXE bestanden. [Paketdatei-Prüfsummen](../../build/qa-undo-tree-2b6b184/artifacts/SHA256SUMS-unpacked)
