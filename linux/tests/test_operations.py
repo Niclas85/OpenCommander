@@ -243,7 +243,7 @@ def test_undo_retry_after_partially_completed_batch(fixture):
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows atomic SMB trash undo')
-@pytest.mark.parametrize('interruption', ['occupied', 'restored_changed', 'clean_restart', 'recovery_changed', 'wrong_share'])
+@pytest.mark.parametrize('interruption', ['occupied', 'restored_changed', 'clean_restart', 'recovery_changed', 'wrong_share', 'legacy_acknowledged'])
 def test_windows_smb_trash_undo_checks_all_records_before_writing(fixture, monkeypatch, interruption):
     engine, source, _ = fixture
     a = write(source / 'a.txt', 'restore me')
@@ -275,6 +275,10 @@ def test_windows_smb_trash_undo_checks_all_records_before_writing(fixture, monke
         assert saved_a.exists() and saved_b.exists()
         write(recovery_file, 'original data')
         os.utime(recovery_file, ns=(original_times.st_atime_ns, original_times.st_mtime_ns))
+    elif interruption == 'legacy_acknowledged':
+        ops.rename_new(saved_b, b)
+        records[b.name]['reverted'] = True
+        engine.save()
     else:
         rename = ops.rename_new
 

@@ -977,10 +977,13 @@ class FileEngine:
             if (recovery.parent.parent != source.parent or not recovery.parent.name.startswith('.OpenCommanderTrash-')
                     or recovery.name != source.name or is_link(recovery.parent)):
                 raise UndoConflict('destination_changed', recovery, 'Undo stopped: invalid SMB recovery path.')
+            already_restored = record.get('reverted', False)
             if exists(source):
-                if not record.get('undo_smb_rename') or exists(recovery):
+                if not (already_restored or record.get('undo_smb_rename')) or exists(recovery):
                     raise UndoConflict('source_occupied', source, 'Undo stopped: original path is occupied.')
                 proof_path = source
+            elif already_restored:
+                raise UndoConflict('destination_changed', source, 'Undo stopped: restored item is missing.')
             else:
                 proof_path = recovery
                 pending.append((record, source, recovery))
