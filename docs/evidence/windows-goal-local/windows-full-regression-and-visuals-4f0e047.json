@@ -257,5 +257,14 @@
   "targeted_oauth_retest": {
     "passed": 6,
     "junit_sha256": "75737a9d970b83f5f814ef573593fb55783edccda1c33c50242e7786e3314d6e"
+  },
+  "full_retest": {
+    "passed": 799,
+    "skipped": 8,
+    "failed": 0,
+    "errors": 0,
+    "duration_seconds": 473.78,
+    "junit": "build/qa-full-4f0e047/recheck.xml",
+    "junit_sha256": "8efadeb226a854e4aa33a7de51953f734d11d2ecdf05df0edd4213175b28aa1e"
   }
 }
