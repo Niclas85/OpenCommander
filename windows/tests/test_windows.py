@@ -1071,6 +1071,38 @@ def test_bridge_scans_unicode_and_properties_without_gui(tmp_path):
     assert result['complete'] and result['bytes'] == 7
 
 
+@pytest.mark.parametrize('replace_during_scan', [False, True])
+def test_directory_size_rejects_replaced_folder(tmp_path, monkeypatch, replace_during_scan):
+    selected, other, moved = (tmp_path / name for name in ('selected', 'other', 'original'))
+    selected.mkdir()
+    other.mkdir()
+    (selected / 'first.txt').write_bytes(b'original')
+    (other / 'second.txt').write_bytes(b'replacement')
+    identity = windows_native.properties(selected)['folder_identity']
+
+    def replace():
+        selected.rename(moved)
+        other.rename(selected)
+
+    if replace_during_scan:
+        scan = os.scandir
+        def scan_replaced(path):
+            replace()
+            return scan(path)
+        with monkeypatch.context() as patch:
+            patch.setattr(windows_native.os, 'scandir', scan_replaced)
+            with pytest.raises(RuntimeError, match='folder was replaced'):
+                windows_native.directory_size(selected, identity)
+    else:
+        replace()
+        with pytest.raises(RuntimeError, match='folder was replaced'):
+            windows_native.directory_size(selected, identity)
+
+    assert (moved / 'first.txt').read_bytes() == b'original'
+    assert (selected / 'second.txt').read_bytes() == b'replacement'
+    assert windows_native.directory_size(selected)['bytes'] == len(b'replacement')
+
+
 @pytest.mark.parametrize("exists, winerror", [(True, 2), (False, 2), (True, 3), (False, 3)])
 def test_bridge_scan_distinguishes_empty_and_missing_windows_directories(tmp_path, monkeypatch, exists, winerror):
     directory = tmp_path / "provider-directory"

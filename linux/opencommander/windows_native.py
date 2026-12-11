@@ -234,6 +234,14 @@ def open_regular(path, flags):
         handle.Close()
 
 
+def folder_identity(info):
+    if not stat.S_ISDIR(info.st_mode) or not info.st_ino:
+        return None
+    if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        return None
+    return [info.st_dev, info.st_ino, info.st_birthtime_ns]
+
+
 def properties(path):
     import mimetypes
     import shutil
@@ -252,6 +260,8 @@ def properties(path):
                   created=info.st_birthtime, modified=info.st_mtime, accessed=info.st_atime,
                   owner=owner, content_type=mimetypes.guess_type(path.name)[0],
                   link=os.readlink(path) if path.is_symlink() or path.is_junction() else None)
+    if identity := folder_identity(info):
+        result['folder_identity'] = identity
     try:
         disk = shutil.disk_usage(path)
         result.update(filesystem_size=disk.total, filesystem_free=disk.free)
@@ -318,11 +328,30 @@ def locations():
     return result
 
 
-def directory_size(path):
+def directory_size(path, expected_identity=None, *, report_identity=False):
     root = Path(path)
-    if root.is_symlink() or root.is_junction() or not root.is_dir():
+    changed = 'Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen. / The folder was replaced. Reopen its properties.'
+    def read_identity():
+        try:
+            return folder_identity(root.lstat())
+        except OSError:
+            return None
+
+    original = read_identity()
+    if expected_identity is not None and original != expected_identity:
+        raise RuntimeError(changed)
+    if original is None and (root.is_symlink() or root.is_junction() or not root.is_dir()):
         raise ValueError('Not a directory, or a link: ' + str(root))
     result = dict(bytes=0, files=0, directories=0, errors=0, complete=True)
+
+    def finish():
+        if original is not None:
+            if read_identity() != original:
+                raise RuntimeError(changed)
+            if report_identity:
+                result['folder_identity'] = original
+        return result
+
     queue = [root]
     deadline = time.monotonic() + 10
     scanned = 0
@@ -332,7 +361,7 @@ def directory_size(path):
                 for entry in stream:
                     if time.monotonic() > deadline or scanned >= 100000:
                         result['complete'] = False
-                        return result
+                        return finish()
                     scanned += 1
                     try:
                         if entry.is_symlink() or entry.is_junction():
@@ -350,7 +379,7 @@ def directory_size(path):
         except OSError:
             result['errors'] += 1
     result['complete'] = not result['errors']
-    return result
+    return finish()
 
 
 def network_path(uri):
@@ -409,6 +438,8 @@ def dispatch(action, identifier):
     if action == 'properties':
         return properties(identifier)
     if action == 'directory-size':
+        if isinstance(identifier, dict):
+            return directory_size(identifier['path'], identifier.get('folder_identity'), report_identity=True)
         return directory_size(identifier)
     if action == 'list':
         return locations()

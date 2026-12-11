@@ -1277,6 +1277,42 @@ def test_recalculating_folder_size_replaces_stale_total(window, app, monkeypatch
         dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows folder identity from native helper')
+def test_directory_size_waits_to_verify_identity_against_pending_properties(window, app, monkeypatch):
+    from threading import Event
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import properties_ui
+    from opencommander.filesystem import Entry
+
+    expected = [42, 1, 700]
+    release_metadata = Event()
+    path = window.panes[0].directory
+    window.change_language('en')
+
+    def invoke(action, *_):
+        if action == 'properties':
+            assert release_metadata.wait(20)
+            return dict(name=path.name, path=str(path), directory=True, folder_identity=expected)
+        return dict(bytes=71, files=1, directories=0, errors=0, complete=True, folder_identity=[42, 2, 800])
+
+    monkeypatch.setattr(properties_ui, 'invoke', invoke)
+    dialog = properties_ui.PropertiesDialog(window, Entry(path.name, path, True))
+    dialog.show()
+    try:
+        button = next(widget for widget in dialog.findChildren(QPushButton)
+                      if widget.text() == 'Calculate folder size')
+        button.click()
+        wait(app, lambda: len(window.tasks) == 1)
+        assert not button.isEnabled()
+        assert '71 Bytes' not in dialog.details.toPlainText()
+        release_metadata.set()
+        wait(app, lambda: button.isEnabled() and 'folder identity no longer matches' in dialog.details.toPlainText())
+        assert '71 Bytes' not in dialog.details.toPlainText()
+    finally:
+        release_metadata.set()
+        dialog.close()
+
+
 def test_toolbar_archive_extract_rejects_replaced_target(window, app, monkeypatch):
     from zipfile import ZipFile
     from opencommander import archives

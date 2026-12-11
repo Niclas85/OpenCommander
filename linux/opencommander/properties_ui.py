@@ -15,7 +15,7 @@ from shiboken6 import isValid
 from .integrations import invoke
 
 
-def directory_size(main, path, cancel):
+def directory_size(main, path, cancel, expected_identity=None):
     if os.name == 'nt':
         from .external_cloud import config_for, profile_at_path, remote_for
         location = profile_at_path(main, path, {'drive'})
@@ -27,7 +27,8 @@ def directory_size(main, path, cancel):
             if not executable:
                 raise RuntimeError('Cloud-Backend fehlt / Cloud backend unavailable')
             return drive_directory_size(executable, config_for(main, profile), remote_for(profile, relative), cancel)
-        return invoke('directory-size', str(path), cancel)
+        target = {'path': str(path), 'folder_identity': expected_identity}
+        return invoke('directory-size', target, cancel)
     return invoke('directory-size', str(path))
 
 
@@ -128,6 +129,9 @@ class PropertiesDialog(QDialog):
         self.details.setReadOnly(True)
         metadata_text = 'Laden …' if main.language == 'de' else 'Loading …'
         size_text = ''
+        metadata_pending = True
+        opened_identity = None
+        pending_count = None
 
         def update_details(show_size=False):
             scrollbar = self.details.verticalScrollBar()
@@ -143,35 +147,42 @@ class PropertiesDialog(QDialog):
             layout.addWidget(calculate)
             cancel = Event()
             self.finished.connect(cancel.set)
+
+            def counted(value, error):
+                nonlocal size_text, pending_count
+                if not isValid(self.details):
+                    return
+                observed_identity = value.get('folder_identity') if value else None
+                if observed_identity is not None and metadata_pending:
+                    pending_count = value
+                    return
+                calculate.setEnabled(True)
+                de = main.language == 'de'
+                if isinstance(error, TimeoutExpired):
+                    size_text = ('Zeitüberschreitung bei der Ordnergrößenberechnung. Größe unbekannt. Verbindung prüfen und erneut versuchen.'
+                                 if de else 'Folder size calculation timed out. Size unknown. Check the connection and try again.')
+                elif error:
+                    size_text = str(error)
+                elif observed_identity is not None and observed_identity != opened_identity:
+                    size_text = ('Ordneridentität stimmt nicht überein. Eigenschaften erneut öffnen.' if de else
+                                 'The folder identity no longer matches. Reopen its properties.')
+                else:
+                    from .ui import human_size
+                    status = ('Vollständig' if de else 'Complete') if value['complete'] else ('Unvollständig (Grenze oder Zugriffsfehler)' if de else 'Incomplete (limit or access error)')
+                    size_text = (f"{status}: {human_size(value['bytes'])} ({value['bytes']} Bytes)\n"
+                                 f"{value['files']} {'Dateien' if de else 'files'}, {value['directories']} {'Ordner' if de else 'folders'}, "
+                                 f"{value['errors']} {'Zugriffsfehler' if de else 'access errors'}")
+                update_details(show_size=True)
+
             def calculate_size():
                 nonlocal size_text
                 from .ui import Task
                 calculate.setEnabled(False)
                 size_text = 'Ordnergröße wird berechnet …' if main.language == 'de' else 'Calculating folder size …'
                 update_details(show_size=True)
-                task = Task(lambda: directory_size(main, entry.path, cancel))
-                def counted(value, error):
-                    nonlocal size_text
-                    if not isValid(self.details):
-                        return
-                    calculate.setEnabled(True)
-                    if error:
-                        if isinstance(error, TimeoutExpired):
-                            size_text = ('Zeitüberschreitung bei der Ordnergrößenberechnung. Größe unbekannt. Verbindung prüfen und erneut versuchen.'
-                                         if main.language == 'de' else
-                                         'Folder size calculation timed out. Size unknown. Check the connection and try again.')
-                        else:
-                            size_text = str(error)
-                        update_details(show_size=True)
-                        return
-                    from .ui import human_size
-                    de = main.language == 'de'
-                    status = ('Vollständig' if de else 'Complete') if value['complete'] else ('Unvollständig (Grenze oder Zugriffsfehler)' if de else 'Incomplete (limit or access error)')
-                    size_text = (f"{status}: {human_size(value['bytes'])} ({value['bytes']} Bytes)\n"
-                                 f"{value['files']} {'Dateien' if de else 'files'}, {value['directories']} {'Ordner' if de else 'folders'}, "
-                                 f"{value['errors']} {'Zugriffsfehler' if de else 'access errors'}")
-                    update_details(show_size=True)
-                task.signals.result.connect(counted)
+                expected = opened_identity
+                task = Task(lambda: directory_size(main, entry.path, cancel, expected))
+                task.signals.result.connect(counted, Qt.QueuedConnection)
                 main.start_background(task)
             calculate.clicked.connect(calculate_size)
         close = QPushButton('Schließen' if main.language == 'de' else 'Close')
@@ -180,9 +191,14 @@ class PropertiesDialog(QDialog):
         from .ui import Task
         task = Task(lambda: properties(entry))
         def done(value, error):
-            nonlocal metadata_text
+            nonlocal metadata_text, metadata_pending, opened_identity, pending_count
             if isValid(self.details):
+                metadata_pending = False
+                opened_identity = value.get('folder_identity') if value else None
                 metadata_text = str(error) if error else format_properties(value, main.language == 'de')
                 update_details()
-        task.signals.result.connect(done)
+                if pending_count is not None:
+                    result, pending_count = pending_count, None
+                    counted(result, None)
+        task.signals.result.connect(done, Qt.QueuedConnection)
         main.start_background(task)
