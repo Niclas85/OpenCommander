@@ -681,7 +681,7 @@ class OnlineDialog(QDialog):
             return
         from .ui import Task
         self.pending = True
-        if self.icloud_setup:
+        if self.icloud_setup or signing_in:
             self.restart_button.show()
         self.update_icloud_sms_button()
         self.cancel = threading.Event()
@@ -1408,7 +1408,8 @@ class OnlineDialog(QDialog):
                 self.discard_login()
                 self.clear_auth_step()
                 self.status.setText('Abgebrochen / Cancelled')
-            elif isinstance(error, CloudAuthenticationError) or getattr(error, 'repair_login', False):
+                return
+            if isinstance(error, CloudAuthenticationError) or getattr(error, 'repair_login', False):
                 self.discard_login()
                 self.clear_auth_step()
                 if any(saved['id'] == profile['id'] for saved in self.main.online_profiles):
@@ -1416,14 +1417,16 @@ class OnlineDialog(QDialog):
                     self.provider.setCurrentIndex(self.provider.findData(profile['kind']))
                     self.editing_profile = profile
                 self.next_button.setText('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
-                self.status.setText(('Verbindungsprüfung: ' if self.de else 'Connection check: ') + str(error))
+                self.restart_button.hide()
             else:
                 self.provider.setEnabled(False)
                 self.import_button.setEnabled(False)
-                prefix = 'Verbindungsprüfung: ' if self.de else 'Connection check: '
-                message = str(error) if isinstance(error, CloudError) else (
-                    'Dateiliste konnte nicht geprüft werden.' if self.de else 'Could not verify the file list.')
-                self.status.setText(prefix + message)
+            if isinstance(error, CloudError):
+                german, _, english = str(error).partition(' / ')
+                message = german if self.de else (english or german)
+            else:
+                message = 'Dateiliste konnte nicht geprüft werden.' if self.de else 'Could not verify the file list.'
+            self.status.setText(('Verbindungsprüfung: ' if self.de else 'Connection check: ') + message)
 
         self.work(check, lambda _: self.save_authenticated_profile(), on_error=failed)
         self.status.setText('Dateiliste wird geprüft …' if self.de else 'Checking the file list …')

@@ -165,9 +165,10 @@ def test_cloud_draft_is_verified_before_replacing_saved_credentials(window, app,
     assert len(browser) == (0 if kind == 'iclouddrive' else 1)
     if diagnostic == 'invalid_grant':
         assert dialog.next_button.text() == 'Neue Anmeldung beginnen'
-        assert not signins[0][1].exists()
+        assert dialog.restart_button.isHidden() and not signins[0][1].exists()
         dialog.next_button.click()
         wait(app, lambda: dialog.state == 'controlled' and not dialog.pending)
+        assert not dialog.restart_button.isHidden()
         assert len(signins) == 2 and signins[0] != signins[1]
         dialog.continue_auth('ready')
     else:
