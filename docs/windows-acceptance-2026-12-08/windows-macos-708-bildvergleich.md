@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 60 | 0 | 10 | 13 | 217 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 61 | 0 | 10 | 13 | 216 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -576,3 +576,9 @@ Die gewöhnliche WebDAV-Verbindung wurde mit einem lokalen HTTP-WebDAV-Server un
 Der Windows-Nachtrag zu macOS Build 709 hat die zuvor dokumentierte Unterbrechung für unabhängige Übertragungen behoben. Zwei NTFS-Kopien schlossen ab. Eine lief, während der pCloud-Auftrag auf eine ältere Reservierung wartete. Die zweite lief während des kontrollierten Provider-Aufrufs. Eine weitere Kopie über den WinFsp-Alias blieb bis zur Freigabe des pCloud-Auftrags wartend. Anschliessend schloss sie mit der erwarteten SHA-256-Prüfsumme ab. Andere Vordergrundoperationen behalten ihre bisherige Reihenfolge.
 
 Der gegen das Paket abgeglichene Windows-Qt-Test prüfte gewöhnliches WebDAV erneut mit WinFsp und einem unabhängigen HTTP-Abruf. Wiederherstellen nach dem Öffnen desselben Profils, der EXE-Start und 30 gezielte Windows-Tests bestanden. Der Live-Test am pCloud-EU-Konto steht aus. [Prüfprotokoll](../evidence/windows-goal-local/macos-709-pcloud-parallel-3d12d21.json) · [Kopien während des kontrollierten Aufrufs](../../build/qa-pcloud-parallel-3d12d21/pcloud-reservation.png) · [Paketmanifest](../../build/qa-pcloud-parallel-3d12d21/artifacts/SHA256SUMS-unpacked)
+
+## Späte Änderungen am SMB-Ordner in 296e5c4
+
+REG-NAS-26 bestand auf der Windows-SMB-Freigabe mit einer spät hinzugefügten Datei im Wurzelordner und mit einer im Unterordner. Beide Dateien wurden nach zwei erfolgreich geprüften Einträgen hinzugefügt. Ihre Ordnerzeit wurde auf den ursprünglichen Wert zurückgesetzt. Windows prüfte den Verzeichnisinhalt erneut, zeigte den betroffenen Ordner und hielt die Auftrags-ID ohne Abschlussbeleg fest. Die Quelldateien, die zwei ursprünglichen Zieldateien und die unabhängige Kontrolldatei behielten ihre SHA-256-Werte.
+
+Nach Entfernen ausschliesslich der zusätzlichen Datei, Wiederherstellen der Ordnerzeit und erneuter SMB-Zuordnung schrieb derselbe Auftrag genau einen Abschlussbeleg. Die unabhängige UNC-Prüfung verglich danach alle Einträge und Prüfsummen. Sechs gezielte Windows-Tests, die Linux-Gegenprobe und der Start der entpackten EXE bestanden. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-26-late-smb-membership-296e5c4.json) · [Blockierter Unterordner](../../build/qa-smb-late-membership-296e5c4/subdirectory-inject.png) · [Geprüfte Wiederaufnahme](../../build/qa-smb-late-membership-296e5c4/subdirectory-resume.png) · [Paketmanifest](../../build/qa-smb-late-membership-296e5c4/artifacts/SHA256SUMS-unpacked)

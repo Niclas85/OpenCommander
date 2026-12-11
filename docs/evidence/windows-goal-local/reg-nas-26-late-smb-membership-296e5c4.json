@@ -1,0 +1,135 @@
+{
+  "case": "REG-NAS-26",
+  "package": {
+    "product_commit": "296e5c4",
+    "baseline_manifest_sha256": "9101b06a67cdb3ad6566c2a723016ebea60fa6d62b6f49d8912a6c03db33bea9",
+    "unpacked_manifest_sha256": "e391b7da9dc6df9ca5a6250dcb355bd1695ab43e2ca6dd95d21fa5965d07397f",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "047a38de33da7ce746a107cf9f362818756dac39b882e9acfcaed4e91b4da4d6",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations"
+        ],
+        "sha256": "047a38de33da7ce746a107cf9f362818756dac39b882e9acfcaed4e91b4da4d6"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations"
+        ],
+        "sha256": "58086cc36f8e7945d06d43e738ba5f6cbe85419eafd3c6b479f6477625deb936"
+      }
+    }
+  },
+  "variants": {
+    "root": {
+      "failure": {
+        "state": "blocked",
+        "id": "83ec591844834d78aa6c8b548380325c",
+        "error": "Inhalt des veröffentlichten Ordners wurde geändert / Published directory contents changed while verifying: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-26-5xjxjupa\\Daten",
+        "history_count": 0,
+        "initial_files_verified": [
+          "\\\\?\\Q:\\OpenCommander-QA-REG-NAS-26-5xjxjupa\\Daten\\01 Datei.bin",
+          "\\\\?\\Q:\\OpenCommander-QA-REG-NAS-26-5xjxjupa\\Daten\\02 Übersicht\\Grüße 日本語.txt"
+        ],
+        "directory_times": {
+          "accessed": 1797020731967728000,
+          "modified": 1797020723663972000
+        },
+        "last_status_path": "\\\\?\\Q:\\OpenCommander-QA-REG-NAS-26-5xjxjupa\\Daten"
+      },
+      "success": {
+        "state": "complete",
+        "id": "83ec591844834d78aa6c8b548380325c",
+        "error": "",
+        "history_count": 1
+      },
+      "before": {
+        "01 Datei.bin": "69061abade37610738655a7807eb48c74d5e3056a1d5b72556697d754cd5fc52",
+        "02 Übersicht": "directory",
+        "02 Übersicht/Grüße 日本語.txt": "e918ed7327a220f4c5258fe680b92f2e53c9e9dbffa6ac037a9b37dc8d4c1ca1"
+      },
+      "during": {
+        "01 Datei.bin": "69061abade37610738655a7807eb48c74d5e3056a1d5b72556697d754cd5fc52",
+        "02 Übersicht": "directory",
+        "02 Übersicht/Grüße 日本語.txt": "e918ed7327a220f4c5258fe680b92f2e53c9e9dbffa6ac037a9b37dc8d4c1ca1",
+        "spät hinzugefügt.bin": "5651d9310a2ac405d2c69b6841b50d5b82a2deea5378880a828ae4fa5b603e04"
+      },
+      "after": {
+        "01 Datei.bin": "69061abade37610738655a7807eb48c74d5e3056a1d5b72556697d754cd5fc52",
+        "02 Übersicht": "directory",
+        "02 Übersicht/Grüße 日本語.txt": "e918ed7327a220f4c5258fe680b92f2e53c9e9dbffa6ac037a9b37dc8d4c1ca1"
+      },
+      "control_sha256": "0f11e8cb0ada77f5383baa95b65cb10d607d4c7fe142cee922cc757cdae55a16"
+    },
+    "subdirectory": {
+      "failure": {
+        "state": "blocked",
+        "id": "3496ba5971a043738758e303630d4654",
+        "error": "Inhalt des veröffentlichten Ordners wurde geändert / Published directory contents changed while verifying: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-26-dm52o019\\Daten\\02 Übersicht",
+        "history_count": 0,
+        "initial_files_verified": [
+          "\\\\?\\Q:\\OpenCommander-QA-REG-NAS-26-dm52o019\\Daten\\01 Datei.bin",
+          "\\\\?\\Q:\\OpenCommander-QA-REG-NAS-26-dm52o019\\Daten\\02 Übersicht\\Grüße 日本語.txt"
+        ],
+        "directory_times": {
+          "accessed": 1797020754857729800,
+          "modified": 1797020744969061600
+        },
+        "last_status_path": "\\\\?\\Q:\\OpenCommander-QA-REG-NAS-26-dm52o019\\Daten\\02 Übersicht"
+      },
+      "success": {
+        "state": "complete",
+        "id": "3496ba5971a043738758e303630d4654",
+        "error": "",
+        "history_count": 1
+      },
+      "before": {
+        "01 Datei.bin": "69061abade37610738655a7807eb48c74d5e3056a1d5b72556697d754cd5fc52",
+        "02 Übersicht": "directory",
+        "02 Übersicht/Grüße 日本語.txt": "e918ed7327a220f4c5258fe680b92f2e53c9e9dbffa6ac037a9b37dc8d4c1ca1"
+      },
+      "during": {
+        "01 Datei.bin": "69061abade37610738655a7807eb48c74d5e3056a1d5b72556697d754cd5fc52",
+        "02 Übersicht": "directory",
+        "02 Übersicht/Grüße 日本語.txt": "e918ed7327a220f4c5258fe680b92f2e53c9e9dbffa6ac037a9b37dc8d4c1ca1",
+        "02 Übersicht/spät hinzugefügt.bin": "5651d9310a2ac405d2c69b6841b50d5b82a2deea5378880a828ae4fa5b603e04"
+      },
+      "after": {
+        "01 Datei.bin": "69061abade37610738655a7807eb48c74d5e3056a1d5b72556697d754cd5fc52",
+        "02 Übersicht": "directory",
+        "02 Übersicht/Grüße 日本語.txt": "e918ed7327a220f4c5258fe680b92f2e53c9e9dbffa6ac037a9b37dc8d4c1ca1"
+      },
+      "control_sha256": "0f11e8cb0ada77f5383baa95b65cb10d607d4c7fe142cee922cc757cdae55a16"
+    }
+  },
+  "temporary_mapping_removed": true,
+  "existing_mapping_unchanged": true,
+  "status": "passed",
+  "version": "Windows 0.3.25rc13 x64",
+  "scope": "Native Windows Qt modules compiled and matched to the final EXE. The changed directory was touched only through a synthetic SMB test folder. A separate UNC process read hashes, and the temporary mapped path was restored between attempts.",
+  "before_fix": "Both controlled Windows tests incorrectly completed a copy when an extra name appeared after the two successful file proofs and the directory mtime was reset.",
+  "linux_control": "Linux WSL checked the standard fingerprint path and the optional late directory validator.",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted_junit_sha256": "a00959a2a8d52ad4d8599e9da95638316e096c970692bc81f45583c129bab123",
+  "screenshots_sha256": {
+    "root-inject.png": "d7e45f0d22595dc9ee92169e3075e5d6ef1115dafa6bb9343e2448daddb2dc67",
+    "root-resume.png": "90b8f20b470d604ea3c1a87d0306d342a6cca8fbbe355788202ae40935d28699",
+    "subdirectory-inject.png": "6d913602e9271574c86b9f9f19bf1c02fc11963e504ef9e563fee6d2d333a57b",
+    "subdirectory-resume.png": "5a3dc70d9ee050ac70ce8d4b7fbcba7c9f152166bab99c3f4fc5c458ec83dfe6"
+  }
+}
