@@ -132,10 +132,13 @@ def query(command, cancel, deadline, *, environment=None, provider_kind=None):
                 process.communicate()
 
 
-def drive_directory_size(binary, config_path, remote, cancel):
-    """Count only real Drive descendants and keep readable siblings on failure."""
-    deadline = time.monotonic() + 10
-    prefix = [binary, '--config', str(config_path), 'lsjson', '--drive-skip-shortcuts', '--no-mimetype',
+def cloud_directory_size(binary, config_path, remote, cancel, *, provider_kind, deadline=None):
+    """Count provider descendants without touching the mounted filesystem."""
+    deadline = time.monotonic() + 10 if deadline is None else deadline
+    prefix = [binary, '--config', str(config_path), 'lsjson']
+    if provider_kind == 'drive':
+        prefix.append('--drive-skip-shortcuts')
+    prefix += ['--no-mimetype',
               '--contimeout', '5s', '--timeout', '10s', '--retries', '1', '--low-level-retries', '1', '--']
     result = dict(bytes=0, files=0, directories=0, errors=0, complete=True)
     pending = [remote]

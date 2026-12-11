@@ -57,6 +57,39 @@ def test_direct_onedrive_properties_accept_fresh_metadata_and_reject_a_replaceme
         properties_ui.display_properties(main, entry, Event())
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Direct OneDrive properties on Windows')
+def test_direct_onedrive_size_checks_selection_after_counting(tmp_path, monkeypatch):
+    from opencommander import cloud_listing, cloud_trash, online_ui
+    from opencommander.operations import SafetyError
+
+    profile = dict(id='oc_fixture', kind='onedrive')
+    main = SimpleNamespace(state_dir=tmp_path, online_profiles=[profile])
+    config = online_ui.private_config_path(tmp_path)
+    config.parent.mkdir()
+    config.write_text('[oc_fixture]\ntype = onedrive\n', encoding='utf-8')
+    folder = dict(ID='original', Name='folder', Path='folder', IsDir=True, Size=-1)
+    path = online_ui.mount_path(tmp_path, profile['id']) / folder['Name']
+    entry = Entry(folder['Name'], path, True, provider_id='original',
+                  provider_version=cloud_trash.version(folder))
+    replies = [[folder], [folder], [folder], [dict(folder, ID='replacement')]]
+    commands = []
+
+    def count_query(command, cancel, deadline):
+        commands.append(command)
+        return [dict(Name='first', IsDir=False, Size=187), dict(Name='second', IsDir=False, Size=368)]
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'test-provider')
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *_: replies.pop(0))
+    monkeypatch.setattr(cloud_listing, 'query', count_query)
+    result = properties_ui.selected_directory_size(main, entry, Event(), None)
+    assert result == dict(bytes=555, files=2, directories=0, errors=0, complete=True)
+    assert commands[0][-1] == 'oc_fixture:folder'
+    assert '--drive-skip-shortcuts' not in commands[0]
+    with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+        properties_ui.selected_directory_size(main, entry, Event(), None)
+    assert len(commands) == 2 and not replies
+
+
 def test_local_properties_without_gvfs(monkeypatch, tmp_path):
     path = tmp_path / 'a.txt'
     path.write_text('abc')

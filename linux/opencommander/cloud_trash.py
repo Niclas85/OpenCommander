@@ -170,6 +170,25 @@ def read_selected_metadata(main, selection, cancel):
         return _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline)
 
 
+def read_selected_directory_size(main, selection, cancel):
+    """Check the selected directory before and after the recursive count."""
+    from .cloud_listing import CloudListings, cloud_directory_size
+    profile = selection.profile
+    config = config_for(main, profile)
+    binary = rclone_runtime.binary()
+    if not binary:
+        raise SafetyError('Cloud-Backend nicht verfügbar / Cloud backend unavailable')
+    deadline = time.monotonic() + 15
+    if not hasattr(main, 'cloud_listings'):
+        main.__dict__.setdefault('cloud_listings', CloudListings())
+    with main.cloud_listings.configuration_access(config, cancel, deadline):
+        _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline)
+        result = cloud_directory_size(binary, config, remote_for(profile, selection.relative),
+                                      cancel, provider_kind=profile['kind'], deadline=deadline)
+        _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline)
+        return result
+
+
 def move_to_trash(main, engine, selections):
     operation = engine.begin('provider_trash')
     try:

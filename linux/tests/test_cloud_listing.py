@@ -496,9 +496,11 @@ def test_drive_folder_size_skips_shortcuts_and_reports_unreadable_child(monkeypa
         return children[path]
 
     monkeypatch.setattr(cloud_listing, 'query', query)
-    result = cloud_listing.drive_directory_size('rclone', 'config', 'fixture:Measured', threading.Event())
+    result = cloud_listing.cloud_directory_size('rclone', 'config', 'fixture:Measured', threading.Event(),
+                                                 provider_kind='drive')
     assert result == dict(bytes=99, files=2, directories=3, errors=0, complete=True)
     assert len(calls) == 4
     unreadable.add('fixture:Measured/Child A')
-    result = cloud_listing.drive_directory_size('rclone', 'config', 'fixture:Measured', threading.Event())
+    result = cloud_listing.cloud_directory_size('rclone', 'config', 'fixture:Measured', threading.Event(),
+                                                 provider_kind='drive')
     assert result == dict(bytes=99, files=2, directories=3, errors=1, complete=False)

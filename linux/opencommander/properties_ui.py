@@ -21,13 +21,14 @@ def directory_size(main, path, cancel, expected_identity=None):
         from .external_cloud import config_for, profile_at_path, remote_for
         location = profile_at_path(main, path, {'drive'})
         if location:
-            from .cloud_listing import drive_directory_size
+            from .cloud_listing import cloud_directory_size
             from .rclone_runtime import binary
             profile, relative = location
             executable = binary()
             if not executable:
                 raise RuntimeError('Cloud-Backend fehlt / Cloud backend unavailable')
-            return drive_directory_size(executable, config_for(main, profile), remote_for(profile, relative), cancel)
+            return cloud_directory_size(executable, config_for(main, profile), remote_for(profile, relative),
+                                        cancel, provider_kind='drive')
         target = {'path': str(path), 'folder_identity': expected_identity}
         return invoke('directory-size', target, cancel)
     return invoke('directory-size', str(path))
@@ -72,23 +73,35 @@ def properties(entry):
                     link=os.readlink(entry.path) if stat.S_ISLNK(info.st_mode) else None)
 
 
-def display_properties(main, entry, cancel):
-    if os.name == 'nt' and entry.provider_id and not (entry.directory or entry.member or entry.link):
+def _direct_onedrive_entry(main, entry):
+    if os.name == 'nt' and entry.provider_id and not (entry.member or entry.link):
         from .external_cloud import profile_at_path
         location = profile_at_path(main, entry.path, {'onedrive'})
-        if location and not location[0].get('external'):
-            from .cloud_trash import read_selected_metadata, select
-            row = read_selected_metadata(main, select(main, entry), cancel)
-            try:
-                modified = datetime.fromisoformat(row.get('ModTime', '').replace('Z', '+00:00')).timestamp()
-            except (ValueError, OverflowError, OSError, AttributeError):
-                modified = None
-            size = row.get('Size')
-            return dict(name=entry.name, path=str(entry.path),
-                        type='file', directory=False, modified=modified,
-                        size=size if type(size) is int and size >= 0 else None,
-                        content_type=mimetypes.guess_type(entry.name)[0])
-    return properties(entry)
+        return bool(location and not location[0].get('external'))
+    return False
+
+
+def display_properties(main, entry, cancel):
+    if not _direct_onedrive_entry(main, entry):
+        return properties(entry)
+    from .cloud_trash import read_selected_metadata, select
+    row = read_selected_metadata(main, select(main, entry), cancel)
+    try:
+        modified = datetime.fromisoformat(row.get('ModTime', '').replace('Z', '+00:00')).timestamp()
+    except (ValueError, OverflowError, OSError, AttributeError):
+        modified = None
+    size = row.get('Size')
+    return dict(name=entry.name, path=str(entry.path), type='directory' if entry.directory else 'file',
+                directory=entry.directory, modified=modified,
+                size=size if type(size) is int and size >= 0 else None,
+                content_type=None if entry.directory else mimetypes.guess_type(entry.name)[0])
+
+
+def selected_directory_size(main, entry, cancel, expected_identity):
+    if _direct_onedrive_entry(main, entry):
+        from .cloud_trash import read_selected_directory_size, select
+        return read_selected_directory_size(main, select(main, entry), cancel)
+    return directory_size(main, entry.path, cancel, expected_identity)
 
 
 def format_properties(data, de=True):
@@ -208,7 +221,7 @@ class PropertiesDialog(QDialog):
                 size_text = 'Ordnergröße wird berechnet …' if main.language == 'de' else 'Calculating folder size …'
                 update_details(show_size=True)
                 expected = opened_identity
-                task = Task(lambda: directory_size(main, entry.path, cancel, expected))
+                task = Task(lambda: selected_directory_size(main, entry, cancel, expected))
                 task.signals.result.connect(counted, Qt.QueuedConnection)
                 main.start_background(task)
             calculate.clicked.connect(calculate_size)
