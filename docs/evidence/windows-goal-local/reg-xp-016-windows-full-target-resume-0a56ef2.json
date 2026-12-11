@@ -1,0 +1,105 @@
+{
+  "case": "REG-XP-016 / REC-03",
+  "result": "The full-target and retry path passed. The forced Windows VM process interruption remains untested.",
+  "execution": "The Windows Qt UI was exercised in two native processes with seven modules matched to the extracted EXE. A separate ext4 loop image via the WSL2 Windows UNC filesystem returned genuine ENOSPC. Its identity was retained and capacity expanded online.",
+  "package": {
+    "product_commit": "0a56ef2",
+    "archive_sha256": "07f8788c4bbc318a68f456ef439bba4f4eabac25402bc26412e9b8a7a49d4772",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "02e5412238f6ab24e8c0b6cc5c3914a3812d1023516d35ee1a87414d9c2d43af"
+  },
+  "standalone_exe_observation": {
+    "running": true,
+    "isolated_profile": true,
+    "initial_paused_card_visible": true,
+    "first_resume_input": "Blocked by a Windows Security firewall prompt for Rclone. No security settings were changed."
+  },
+  "initial": {
+    "identity": "82ec35dd31d54211bf43c19508095ec4",
+    "initial_free_bytes": 6119424,
+    "initial_progress_bytes": 1048576,
+    "source_sha256": "fe6a3d209c33e9c842f3531d6063aa27f96e7d54e06ff7ee4f83a8718bec6bad",
+    "control_sha256": "98d81cea80baac748e1c11a1cd13ef330bf30af449d940514c00087390321e43",
+    "source_size": 11534336,
+    "target": "\\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-708-rec016-e9e6dfde9dab\\volume",
+    "manual_pause": true
+  },
+  "blocked": {
+    "identity": "82ec35dd31d54211bf43c19508095ec4",
+    "error": "[Errno 28] No space left on device",
+    "progress_bytes": 6291456,
+    "verified_partial_bytes": 7143424,
+    "verified_partial_sha256": "f0f08bc6aec29442aa0188bd57d0988ea057216e318bde7e50c4d43e0fd2fd57",
+    "stage": "\\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-708-rec016-e9e6dfde9dab\\volume\\.OpenCommanderTransfer-8590c095a6644e81a8e5906a01ab1098",
+    "no_published_file": true,
+    "history_entry_count": 0
+  },
+  "after_capacity_increase": {
+    "identity": "82ec35dd31d54211bf43c19508095ec4",
+    "error": "[Errno 28] No space left on device",
+    "progress_bytes": 6291456,
+    "verified_partial_bytes": 7143424,
+    "verified_partial_sha256": "f0f08bc6aec29442aa0188bd57d0988ea057216e318bde7e50c4d43e0fd2fd57",
+    "stage": "\\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-708-rec016-e9e6dfde9dab\\volume\\.OpenCommanderTransfer-8590c095a6644e81a8e5906a01ab1098",
+    "no_published_file": true,
+    "history_entry_count": 0,
+    "available_after_grow_bytes": 20992000
+  },
+  "completed": {
+    "final_sha256": "fe6a3d209c33e9c842f3531d6063aa27f96e7d54e06ff7ee4f83a8718bec6bad",
+    "control_sha256": "98d81cea80baac748e1c11a1cd13ef330bf30af449d940514c00087390321e43",
+    "history_entry_count": 1,
+    "queue_entry_count": 0,
+    "stage_removed": true
+  },
+  "qt": [
+    {
+      "phase": "blocked",
+      "pid": 10848,
+      "job": "82ec35dd31d54211bf43c19508095ec4",
+      "initial_caption": "Copy \u00b7 QA Resume Until Full.bin \u00b7 Paused \u2013 saved \u00b7 9% \u00b7 1.0 MiB / 11.0 MiB",
+      "final_caption": "Copy \u00b7 QA Resume Until Full.bin \u00b7 Stopped \u2013 error \u00b7 details below",
+      "final_details": "Copy \u00b7 54% \u00b7 6.0 MiB / 11.0 MiB \u00b7 0 / 1 files\nTotal active time 20 s \u00b7 0 B/s\nQA Resume Until Full.bin\n[Errno 28] No space left on device",
+      "visible_resume_button_clicked": true,
+      "windows_qt_backend": "windows",
+      "checked_exe_modules": [
+        "ui",
+        "transfers_ui",
+        "operations",
+        "resumable_copy",
+        "transfer_store",
+        "platform_support",
+        "windows_native"
+      ],
+      "screenshot": "build/qa-space-final-0a56ef2/blocked.png",
+      "screenshot_sha256": "00443e184c8f853b3df41d2edd0dd8024a02acd32ed6c692f6a6dd854190dffe"
+    },
+    {
+      "phase": "finish",
+      "pid": 29900,
+      "job": "82ec35dd31d54211bf43c19508095ec4",
+      "initial_caption": "Copy \u00b7 QA Resume Until Full.bin \u00b7 Stopped \u2013 error \u00b7 details below",
+      "final_caption": "Copy \u00b7 QA Resume Until Full.bin \u00b7 Completed",
+      "final_details": "Copy \u00b7 100% \u00b7 11.0 MiB / 11.0 MiB \u00b7 1 / 1 files\nTotal active time 28 s \u00b7 468.3 KiB/s\n\nLast error before resume: [Errno 28] No space left on device",
+      "visible_resume_button_clicked": true,
+      "windows_qt_backend": "windows",
+      "checked_exe_modules": [
+        "ui",
+        "transfers_ui",
+        "operations",
+        "resumable_copy",
+        "transfer_store",
+        "platform_support",
+        "windows_native"
+      ],
+      "screenshot": "build/qa-space-final-0a56ef2/finish.png",
+      "screenshot_sha256": "7386dc736c6ebddd983eb874267d52013f15300387f1a096ae6f6517c8825f5e"
+    }
+  ],
+  "cleanup": {
+    "owned_loop_image_removed": true
+  },
+  "prior_exe_evidence": "windows-708-queue-pages-and-full-target-cd994f8.json"
+}
