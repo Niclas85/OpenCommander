@@ -1,0 +1,453 @@
+{
+  "cases": [
+    "REG-ARCH-01",
+    "REG-ARCH-02"
+  ],
+  "correction_commits": [
+    "afb6bf3",
+    "619455a"
+  ],
+  "checked_package": {
+    "product_commit": "619455a",
+    "manifest_sha256": "a0cd1f579e291f722ff8f4ad6904bb758b9ab416b0c323fcc9c3b9ed2590f235",
+    "exe_sha256": "e52fa31f3fd33c32935999cf9004bedb7083d66bc267f28e78b8d5a01b923473",
+    "checked_file_count": 680,
+    "portable_each_file_verified": true,
+    "replaced_files": [
+      "OpenCommander.exe",
+      "helpers/OpenCommanderHelper.exe",
+      "source/linux/opencommander/ui.py"
+    ],
+    "frozen": {
+      "OpenCommander.exe": {
+        "modules": 495,
+        "changed": [
+          "opencommander.ui"
+        ]
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "modules": 476,
+        "changed": [
+          "opencommander.ui"
+        ]
+      }
+    },
+    "archive_sha256": "2f3ccf6f002440b271e280f5dea031b60e72880e213087b36d3569303488de23"
+  },
+  "positive_ftp_reconnect": {
+    "Empty.zip": {
+      "status": "Archiv enth\u00e4lt keine Eintr\u00e4ge / Archive contains no entries",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Corrupt.zip": {
+      "status": "File is not a zip file",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Valid.zip": {
+      "status": "Completed",
+      "target_clean": false,
+      "staging_calls": 1,
+      "source_unchanged": true,
+      "history_count": 1,
+      "unicode_and_empty_folder": true,
+      "mounted_metadata_before_process_restart": {
+        ".": {
+          "device": 3924803971,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796987293218220500,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 3924803971,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796987293000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 3924803971,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796987293000000000,
+          "sha256": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+        }
+      },
+      "separate_process_undo": true,
+      "mounted_metadata_after_process_restart": {
+        ".": {
+          "device": 3924803971,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796987293000000000,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 3924803971,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796987293000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 3924803971,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796987293000000000,
+          "sha256": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+        }
+      },
+      "stored_proof_version": 5,
+      "stored_proof_exists": true,
+      "recovery_payload_unchanged": true,
+      "undo_restored_target": true,
+      "undo_status": "Completed"
+    },
+    "mutated_server_bytes_after_close": false,
+    "source_hashes": {
+      "Corrupt.zip": "78f011e7a94548ab24c411ab7ea133070f165dc877b5b59014317aac3782a2a8",
+      "Empty.zip": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+      "Original control.txt": "85f6261e490d6e5f4d6e1e090ac348f44d82b889e4b6e4809a878978a328de49",
+      "Valid.zip": "e365e7e232d47179ba1e6adf4c23e7a314f51a86463e3237c1ca163fdc2a8538"
+    },
+    "source_control_after_undo": true,
+    "windows_exe_sha256": "e52fa31f3fd33c32935999cf9004bedb7083d66bc267f28e78b8d5a01b923473"
+  },
+  "modified_same_size_same_time_ftp_control": {
+    "Empty.zip": {
+      "status": "Archiv enth\u00e4lt keine Eintr\u00e4ge / Archive contains no entries",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Corrupt.zip": {
+      "status": "File is not a zip file",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Valid.zip": {
+      "status": "Completed",
+      "target_clean": false,
+      "staging_calls": 1,
+      "source_unchanged": true,
+      "history_count": 1,
+      "unicode_and_empty_folder": true,
+      "mounted_metadata_before_process_restart": {
+        ".": {
+          "device": 76383541,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796987341722367500,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 76383541,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796987341000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 76383541,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796987341000000000,
+          "sha256": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+        }
+      },
+      "separate_process_undo": true,
+      "mounted_metadata_after_process_restart": {
+        ".": {
+          "device": 76383541,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796987341000000000,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 76383541,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796987341000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 76383541,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796987341000000000,
+          "sha256": "2fc523e10630319793b3021b58a4eabf190329578afea7ff9f52e6bfa053abe3"
+        }
+      },
+      "stored_proof_version": 5,
+      "stored_proof_exists": true,
+      "undo_safely_preserved_published_data": true,
+      "undo_restored_target": false,
+      "undo_status": "Undo stopped: file changed or cannot be verified.\nTEST_MOUNT\\target\\Docs"
+    },
+    "mutated_server_bytes_after_close": true,
+    "source_hashes": {
+      "Corrupt.zip": "78f011e7a94548ab24c411ab7ea133070f165dc877b5b59014317aac3782a2a8",
+      "Empty.zip": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+      "Original control.txt": "85f6261e490d6e5f4d6e1e090ac348f44d82b889e4b6e4809a878978a328de49",
+      "Valid.zip": "b053187e02c66b70227dd149ab87fbef66696de563ba9952032fb95a578ad423"
+    },
+    "source_control_after_undo": true,
+    "windows_exe_sha256": "e52fa31f3fd33c32935999cf9004bedb7083d66bc267f28e78b8d5a01b923473"
+  },
+  "replaced_target_baseline": {
+    "case": "REG-ARCH-02",
+    "real_loopback_ftp": true,
+    "local_windows_directory_replaced_before_archive_read": true,
+    "original_unchanged": true,
+    "replacement_unchanged": false,
+    "source_unchanged": true,
+    "destination_guard_visible": false,
+    "published_after_replacement": true,
+    "history_count": 1,
+    "windows_exe_sha256": "61aa3c9cbaab001d10f05d7de9ab52639b5919d167bd6bac9d66d35b1b628459"
+  },
+  "replaced_target_retest": {
+    "case": "REG-ARCH-02",
+    "real_loopback_ftp": true,
+    "local_windows_directory_replaced_before_archive_read": true,
+    "original_unchanged": true,
+    "replacement_unchanged": true,
+    "source_unchanged": true,
+    "destination_guard_visible": true,
+    "published_after_replacement": false,
+    "history_count": 0,
+    "windows_exe_sha256": "e52fa31f3fd33c32935999cf9004bedb7083d66bc267f28e78b8d5a01b923473"
+  },
+  "archive_directions": {
+    "ftp_to_ntfs": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "undo_restored_target": true,
+      "undo_status": "Completed"
+    },
+    "ntfs_to_ftp": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "undo_restored_target": true,
+      "undo_status": "Completed"
+    },
+    "ftp_to_ftp": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "undo_restored_target": true,
+      "undo_status": "Completed"
+    },
+    "selected_member": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "undo_restored_target": true,
+      "undo_status": "Completed"
+    },
+    "selected_archive_folder": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "undo_restored_target": true,
+      "undo_status": "Completed"
+    },
+    "exe_sha256": "e52fa31f3fd33c32935999cf9004bedb7083d66bc267f28e78b8d5a01b923473"
+  },
+  "targeted_windows_tests_passed": 70,
+  "windows_reference_screenshot_count": 21,
+  "archive_directions_after_separate_process_restart": {
+    "ftp_to_ntfs": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "destination_before_restart": {
+        "Docs (2)": {
+          "time_ns": 1796987548042692600,
+          "device": 3488306855421435856,
+          "size": 0,
+          "sha256": null,
+          "version": 1
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796987548041690200,
+          "device": 3488306855421435856,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 1
+        }
+      },
+      "undo_restored_target": true,
+      "undo_after_process_restart": true,
+      "undo_succeeded": true,
+      "destination_after_reopen": {
+        "Docs (2)": {
+          "time_ns": 1796987548042692600,
+          "device": 3488306855421435856,
+          "size": 0,
+          "sha256": null,
+          "version": 1
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796987548041690200,
+          "device": 3488306855421435856,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 1
+        }
+      },
+      "undo_status": "Completed"
+    },
+    "ntfs_to_ftp": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "destination_before_restart": {
+        "Docs (2)": {
+          "time_ns": 1796987554948048400,
+          "device": 2158588073,
+          "size": 0,
+          "sha256": null,
+          "version": 5
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796987554940306800,
+          "device": 2158588073,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 5
+        }
+      },
+      "undo_restored_target": false,
+      "undo_after_process_restart": true,
+      "undo_succeeded": false,
+      "destination_after_reopen": {
+        "Docs (2)": {
+          "time_ns": 1796987554000000000,
+          "device": 2158588073,
+          "size": 0,
+          "sha256": null,
+          "version": 5
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796987554000000000,
+          "device": 2158588073,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 5
+        }
+      },
+      "undo_status": "Undo stopped: file changed or cannot be verified.\nTEST_TARGET_MOUNT\\ntfs_to_ftp\\Plain (2).txt"
+    },
+    "ftp_to_ftp": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "destination_before_restart": {
+        "Docs (2)": {
+          "time_ns": 1796987571497482600,
+          "device": 2158588073,
+          "size": 0,
+          "sha256": null,
+          "version": 5
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796987571479077100,
+          "device": 2158588073,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 5
+        }
+      },
+      "undo_restored_target": false,
+      "undo_after_process_restart": true,
+      "undo_succeeded": false,
+      "destination_after_reopen": {
+        "Docs (2)": {
+          "time_ns": 1796987571000000000,
+          "device": 2158588073,
+          "size": 0,
+          "sha256": null,
+          "version": 5
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796987571000000000,
+          "device": 2158588073,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 5
+        }
+      },
+      "undo_status": "Undo stopped: file changed or cannot be verified.\nTEST_TARGET_MOUNT\\ftp_to_ftp\\Plain (2).txt"
+    },
+    "selected_member": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "destination_before_restart": {
+        "Plain (2).txt": {
+          "time_ns": 1796987579730898500,
+          "device": 2158588073,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 5
+        }
+      },
+      "undo_restored_target": false,
+      "undo_after_process_restart": true,
+      "undo_succeeded": false,
+      "destination_after_reopen": {
+        "Plain (2).txt": {
+          "time_ns": 1796987579000000000,
+          "device": 2158588073,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 5
+        }
+      },
+      "undo_status": "Undo stopped: file changed or cannot be verified.\nTEST_TARGET_MOUNT\\selected_member\\Plain (2).txt"
+    },
+    "selected_archive_folder": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "destination_before_restart": {
+        "Docs (2)": {
+          "time_ns": 1796987588252100500,
+          "device": 2158588073,
+          "size": 0,
+          "sha256": null,
+          "version": 5
+        }
+      },
+      "undo_restored_target": true,
+      "undo_after_process_restart": true,
+      "undo_succeeded": true,
+      "destination_after_reopen": {
+        "Docs (2)": {
+          "time_ns": 1796987588000000000,
+          "device": 2158588073,
+          "size": 0,
+          "sha256": null,
+          "version": 5
+        }
+      },
+      "undo_status": "Completed"
+    },
+    "exe_sha256": "e52fa31f3fd33c32935999cf9004bedb7083d66bc267f28e78b8d5a01b923473",
+    "two_independent_ftp_mounts": true
+  },
+  "remaining_regression": "The fresh FTP mount reports whole seconds for standalone files. The version 5 undo proof retains full file timestamps and safely rejects these unchanged files."
+}
