@@ -1,0 +1,362 @@
+{
+  "commit": "cd994f883addb7875ef1e45ca728acc6dae15740",
+  "windows_version": "0.3.25rc13",
+  "zip_sha256": "2a113f8e4faf0369a5932588726fb2d67fadae533b9c3d5dcb60ee352df9fa79",
+  "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa",
+  "package_start_and_check": {
+    "windows_wpd_helper_and_missing_device_error": true,
+    "windows_tls_jpeg_and_download": true,
+    "windows_gui_copy_and_archives": true,
+    "verified_screenshots": 19
+  },
+  "onedrive": {
+    "case": "708-TRASH-ONEDRIVE",
+    "native_qt_with_verified_package_code": true,
+    "user_confirmation_modal_clicked": true,
+    "isolated_direct_location_nested_in_account": true,
+    "file_plus_five_nonempty_folders": true,
+    "control_unchanged": true,
+    "provider_items_absent_from_active_list": true,
+    "provider_restore_status": {
+      "File.txt": 200,
+      "Folder-1": 200,
+      "Folder-2": 200,
+      "Folder-3": 200,
+      "Folder-4": 200,
+      "Folder-5": 200
+    },
+    "provider_restore_verified_by_sha256": {
+      "File.txt": "f22cd1e20d39fbb3f8158b6e0663da0861e5fa3a29e770152f34dc55c2164c2d",
+      "Z-Control.txt": "5b84cf4ca67e2145289da46ea1ea117176d93e277095e798c9d24722b686a074",
+      "Folder-4/Child.txt": "d06b9d6a26774e544d73140494c59a17418f4c58b2ea54c83cdb41a222fcc54c",
+      "Folder-5/Child.txt": "1aca0f02a7b897fa6848d79aca3a32bf90a707d5d6e9e73e7fe8b06aba5a3cf7",
+      "Folder-2/Child.txt": "27635af45fd865715a8c81ed5bfcf52d277453e7dfda975c448fb6f91d5e2373",
+      "Folder-3/Child.txt": "c47b59201014856057a1c133679f4b7dca45dc8fae1979769c3df485bd04a566",
+      "Folder-1/Child.txt": "07c77829b0195561bcb873d858101a5d2f0cc995ec33403baea56a6e70a64e2c"
+    },
+    "local_history_contains_provider_records_only": true,
+    "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa",
+    "original_profile_unchanged": true,
+    "active_fixture_removed": true
+  },
+  "dropbox_prior_build_c99c270": {
+    "case": "708-TRASH-DROPBOX",
+    "native_qt_with_verified_package_code": true,
+    "user_confirmation_modal_clicked": true,
+    "confirmed_provider_deleted_file_and_folder": true,
+    "unselected_control_preserved": true,
+    "restored_file_via_dropbox_sha256": "feb46d49774e7d85955dced8ed787afea62aee0ac642d170a2ee2812c63c8f9b",
+    "local_history_contains_provider_records_only": true,
+    "exe_sha256": "67bbad5a77cce59de3c663c170ba31ae80acf8abcff2883adc85c06e7381b2ee",
+    "original_profile_unchanged": true,
+    "active_fixture_cleaned_by_normal_provider_trash": true,
+    "folder_recovery_from_provider_ui_verified": false
+  },
+  "native_windows_regressions": {
+    "REG-XP-009": {
+      "case": "REG-XP-009",
+      "native_windows_qt_matching_final_package": true,
+      "delete_in_path_field_edits_text_only": true,
+      "delete_in_list_opens_confirmation": true,
+      "ctrl_z_restored_bytes": true,
+      "keyboard_removes_only_custom_place": true,
+      "keyboard_clear_completed_keeps_files_and_history": true,
+      "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa"
+    },
+    "REG-XP-010": [
+      {
+        "case": "REG-XP-010",
+        "windows_qt_matching_final_package": true,
+        "files_per_pane": 80,
+        "own_places": 80,
+        "independent_pane_scroll": true,
+        "scaled_process_device_pixel_ratio": "1.0",
+        "appearance": "dark",
+        "samples": [
+          {
+            "requested_window": [
+              790,
+              520
+            ],
+            "actual_window": [
+              925,
+              520
+            ],
+            "last_file_and_location_scroll_positions": [
+              79,
+              84
+            ],
+            "other_pane_scroll_position": 7,
+            "visible_done_and_shortcut": true
+          },
+          {
+            "requested_window": [
+              1240,
+              740
+            ],
+            "actual_window": [
+              1240,
+              740
+            ],
+            "last_file_and_location_scroll_positions": [
+              75,
+              84
+            ],
+            "other_pane_scroll_position": 7,
+            "visible_done_and_shortcut": true
+          }
+        ],
+        "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa"
+      },
+      {
+        "case": "REG-XP-010",
+        "windows_qt_matching_final_package": true,
+        "files_per_pane": 80,
+        "own_places": 80,
+        "independent_pane_scroll": true,
+        "scaled_process_device_pixel_ratio": "1.0",
+        "appearance": "light",
+        "samples": [
+          {
+            "requested_window": [
+              790,
+              520
+            ],
+            "actual_window": [
+              807,
+              520
+            ],
+            "last_file_and_location_scroll_positions": [
+              79,
+              84
+            ],
+            "other_pane_scroll_position": 7,
+            "visible_done_and_shortcut": true
+          },
+          {
+            "requested_window": [
+              1240,
+              740
+            ],
+            "actual_window": [
+              1240,
+              740
+            ],
+            "last_file_and_location_scroll_positions": [
+              75,
+              84
+            ],
+            "other_pane_scroll_position": 7,
+            "visible_done_and_shortcut": true
+          }
+        ],
+        "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa"
+      },
+      {
+        "case": "REG-XP-010",
+        "windows_qt_matching_final_package": true,
+        "files_per_pane": 80,
+        "own_places": 80,
+        "independent_pane_scroll": true,
+        "scaled_process_device_pixel_ratio": "1.5",
+        "appearance": "dark",
+        "samples": [
+          {
+            "requested_window": [
+              790,
+              520
+            ],
+            "actual_window": [
+              910,
+              520
+            ],
+            "last_file_and_location_scroll_positions": [
+              79,
+              84
+            ],
+            "other_pane_scroll_position": 7,
+            "visible_done_and_shortcut": true
+          },
+          {
+            "requested_window": [
+              1240,
+              740
+            ],
+            "actual_window": [
+              1240,
+              740
+            ],
+            "last_file_and_location_scroll_positions": [
+              75,
+              84
+            ],
+            "other_pane_scroll_position": 7,
+            "visible_done_and_shortcut": true
+          }
+        ],
+        "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa"
+      },
+      {
+        "case": "REG-XP-010",
+        "windows_qt_matching_final_package": true,
+        "files_per_pane": 80,
+        "own_places": 80,
+        "independent_pane_scroll": true,
+        "scaled_process_device_pixel_ratio": "1.5",
+        "appearance": "light",
+        "samples": [
+          {
+            "requested_window": [
+              790,
+              520
+            ],
+            "actual_window": [
+              798,
+              520
+            ],
+            "last_file_and_location_scroll_positions": [
+              79,
+              79
+            ],
+            "other_pane_scroll_position": 7,
+            "visible_done_and_shortcut": true
+          },
+          {
+            "requested_window": [
+              1240,
+              740
+            ],
+            "actual_window": [
+              1240,
+              740
+            ],
+            "last_file_and_location_scroll_positions": [
+              75,
+              84
+            ],
+            "other_pane_scroll_position": 7,
+            "visible_done_and_shortcut": true
+          }
+        ],
+        "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa"
+      }
+    ],
+    "REG-XP-102": {
+      "case": "REG-XP-102",
+      "native_windows_qt_with_matching_bundle_code": true,
+      "actual_loopback_ftp": true,
+      "connected_by_hostname": true,
+      "mount_fixture_count": 3,
+      "selected_with_windows_ctrl_a": true,
+      "context_menu_selection": {
+        "selected": [
+          "Alpha.txt",
+          "Delta.txt",
+          "Example.txt"
+        ],
+        "available_actions": 9
+      },
+      "all_sources_unchanged": true,
+      "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa"
+    }
+  },
+  "windows_automated_corrected_harness": {
+    "tests": 748,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 8,
+    "passed": 740
+  },
+  "windows_initial_harness": {
+    "passed": 739,
+    "failed": 1,
+    "skipped": 8,
+    "failed_test": "test_saved_online_place_opens_directly_without_settings"
+  },
+  "real_smb": {
+    "scope": "Native Windows Qt with bundled code verified against cd994f8, physical NTFS and existing authorized SMB NAS",
+    "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa",
+    "cases": {
+      "FILE-01 and FILE-02": {
+        "result": "passed",
+        "directions": [
+          {
+            "direction": "NTFS to SMB",
+            "file_and_folder_sha256": {
+              "single.txt": "e360aef8005fbda46f6a81196fc031a879ed5ceb084e7b0745efd7a5dda06182",
+              "nested/child.txt": "6c78214cb8ec27516303de9ed6f8522ed57afa4004745fd24dc63112199b1731"
+            },
+            "copy_source_retained": true,
+            "copy_undo_verified": true,
+            "source_removed_after_move": true,
+            "move_undo_restored": true
+          },
+          {
+            "direction": "SMB to NTFS",
+            "file_and_folder_sha256": {
+              "single.txt": "e360aef8005fbda46f6a81196fc031a879ed5ceb084e7b0745efd7a5dda06182",
+              "nested/child.txt": "6c78214cb8ec27516303de9ed6f8522ed57afa4004745fd24dc63112199b1731"
+            },
+            "copy_source_retained": true,
+            "copy_undo_verified": true,
+            "source_removed_after_move": true,
+            "move_undo_restored": true
+          }
+        ]
+      },
+      "REC-10": {
+        "result": "passed",
+        "physical_cross_filesystem": true,
+        "scenarios": [
+          {
+            "changed_source_backup": false,
+            "restarted_with_same_job": true,
+            "changed_backup_not_removed": false,
+            "verified_target_sha256": "db12662229ed1f2fc31ef7a85caf997c38baed60e86d2ba1080d717c8c19f5bd",
+            "completed_without_duplicate_public_paths": true
+          },
+          {
+            "changed_source_backup": true,
+            "restarted_with_same_job": true,
+            "changed_backup_not_removed": true,
+            "verified_target_sha256": "db12662229ed1f2fc31ef7a85caf997c38baed60e86d2ba1080d717c8c19f5bd",
+            "completed_without_duplicate_public_paths": false
+          }
+        ]
+      }
+    },
+    "local_fs": "NTFS",
+    "remote_fs": "smb"
+  },
+  "https_webdav_timeout_retry_roundtrip": {
+    "case": "Build 708 WebDAV addendum",
+    "windows_qt_from_verified_package": true,
+    "app_rejected_untrusted_tls_then_wrong_password_without_saving": true,
+    "successful_connection_listed_and_opened": true,
+    "secrets_excluded_from_argv_and_files": true,
+    "unicode_roundtrip_sha256": "812729b0df509ce401f79d5d8fdddabfe6bff98bd07c944b02dec31f4b6ae2ef",
+    "disconnect_unmounted_test_share": true,
+    "system_trust_store_unchanged": true,
+    "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa",
+    "test_server_suspended_after_preflight": true,
+    "stalled_mount_left_original_pane": true,
+    "connection_dialog_responsive_during_mount": true,
+    "fresh_connection_succeeded_after_resuming_server": true
+  },
+  "dropbox_to_google_drive_with_network_failure": {
+    "actual_windows_qt": true,
+    "actual_dropbox_to_google_drive": true,
+    "transport_cut_after_bytes": 1048576,
+    "source_tls_connects_refused": 7,
+    "same_job_used_for_manual_pause_and_resume": true,
+    "no_public_target_while_blocked_or_paused": true,
+    "both_providers_bytes_matched_after_resume": true,
+    "undo_removed_google_target_and_preserved_dropbox_source": true,
+    "no_duplicate_final_output": true,
+    "provider_tls_connections": 23,
+    "status": "passed",
+    "frozen_exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa",
+    "both_test_folders_cleaned": true,
+    "original_cloud_config_unchanged": true
+  }
+}

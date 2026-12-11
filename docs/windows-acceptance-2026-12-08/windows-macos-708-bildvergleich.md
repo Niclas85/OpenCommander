@@ -10,16 +10,16 @@ Die Windows-Aufnahmen stammen aus der vollständig entpackten EXE. Beide Ansicht
 
 | Ansicht | Anpassung und verbleibender Unterschied | Windows-Aufnahme |
 | --- | --- | --- |
-| Hauptfenster | Reihenfolge und Farbgruppen entsprechen der Referenz. Hilfe, Orteinstellungen, Übertragungen und Verbindungen stehen oben. Der Baum und die Dateiliste sind bezeichnet. Die Bereiche behalten eigene Ordner-Tabs. Laufwerksnamen, Fensterschaltflächen und Symbole des Windows-Dateisystems kommen von Windows. | [Hell](../../build/qa-macos-708-delivery-20261211/windows-screenshots/main-en-light-1.png), [Dunkel bei 150 %](../../build/qa-macos-708-delivery-20261211/windows-screenshots/main-de-dark-1.5.png) |
-| Orte | Eigene Leiste mit separater horizontaler Scrollspur. Windows zeigt Laufwerksbuchstaben, UNC-Freigaben und vorhandene Provider-Mounts. | [Orte](../../build/qa-macos-708-delivery-20261211/windows-screenshots/locations-en-light-1.5-small.png) |
-| Verbindungen | Direkt erreichbar. Die Windows-Ansicht zeigt Laufwerke, Server und Cloud-Orte im eigenen Fenster. | [Verbindungen](../../build/qa-macos-708-delivery-20261211/windows-screenshots/connections-de-light-1.png) |
-| Suche | Suchpfad und Dateimuster stehen nebeneinander im Formular. Gross-/Kleinschreibung ist anfänglich aus. Treffer enthalten den vollständigen Pfad. Windows verwendet einen eigenen Dialog mit Ergebnisliste. | [Hell](../../build/qa-macos-708-delivery-20261211/windows-screenshots/search-en-light-1.png), [Dunkel](../../build/qa-macos-708-delivery-20261211/windows-screenshots/search-de-dark-1.5.png), [Treffer](../../build/qa-macos-708-delivery-20261211/windows-screenshots/search-results-de-dark-1.png) |
-| iCloud | Nächster Schritt, Abbruch und der Unterschied zwischen Webanmeldung und App-Verbindung sind im Windows-Dialog sichtbar. Die Aufnahme zeigt den Einstieg ohne Kontoangaben. | [iCloud](../../build/qa-macos-708-delivery-20261211/windows-screenshots/icloud-de-light-1.png) |
-| Übertragungen | Gemeinsame Auslastung mit 1–4 und Statusfilter. Nach dem Entfernen abgeschlossener Karten richtet sich die Seitennavigation nach der verbleibenden Trefferzahl. | [Übertragungen](../../build/qa-macos-708-delivery-20261211/windows-screenshots/transfers-de-dark-1.5.png) |
-| Historie | Aktion, Ziel und Zeitpunkt stehen auf der Karte. Rückgängig bleibt für unterstützte Vorgänge verfügbar. Anbieter-Papierkorb-Einträge verweisen zur Wiederherstellung auf den Anbieter. Windows kann die Historie andocken oder als eigenes Fenster öffnen. | [Historie](../../build/qa-macos-708-delivery-20261211/windows-screenshots/history-en-light-1.png) |
-| Hilfe | Windows-Kürzel und Links zum Handbuch im eigenen Dialog. | [Hilfe](../../build/qa-macos-708-delivery-20261211/windows-screenshots/help-de-dark-1.png) |
+| Hauptfenster | Reihenfolge und Farbgruppen entsprechen der Referenz. Hilfe, Orteinstellungen, Übertragungen und Verbindungen stehen oben. Der Baum und die Dateiliste sind bezeichnet. Die Bereiche behalten eigene Ordner-Tabs. Laufwerksnamen, Fensterschaltflächen und Symbole des Windows-Dateisystems kommen von Windows. | [Hell](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/main-en-light-1.png), [Dunkel bei 150 %](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/main-de-dark-1.5.png) |
+| Orte | Eigene Leiste mit separater horizontaler Scrollspur. Windows zeigt Laufwerksbuchstaben, UNC-Freigaben und vorhandene Provider-Mounts. | [Orte](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/locations-en-light-1.5-small.png) |
+| Verbindungen | Direkt erreichbar. Die Windows-Ansicht zeigt Laufwerke, Server und Cloud-Orte im eigenen Fenster. | [Verbindungen](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/connections-de-light-1.png) |
+| Suche | Suchpfad und Dateimuster stehen nebeneinander im Formular. Gross-/Kleinschreibung ist anfänglich aus. Treffer enthalten den vollständigen Pfad. Windows verwendet einen eigenen Dialog mit Ergebnisliste. | [Hell](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/search-en-light-1.png), [Dunkel](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/search-de-dark-1.5.png), [Treffer](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/search-results-de-dark-1.png) |
+| iCloud | Nächster Schritt, Abbruch und der Unterschied zwischen Webanmeldung und App-Verbindung sind im Windows-Dialog sichtbar. Die Aufnahme zeigt den Einstieg ohne Kontoangaben. | [iCloud](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/icloud-de-light-1.png) |
+| Übertragungen | Gemeinsame Auslastung mit 1–4 und Statusfilter. Nach dem Entfernen abgeschlossener Karten richtet sich die Seitennavigation nach der verbleibenden Trefferzahl. | [Übertragungen](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/transfers-de-dark-1.5.png) |
+| Historie | Aktion, Ziel und Zeitpunkt stehen auf der Karte. Rückgängig bleibt für unterstützte Vorgänge verfügbar. Anbieter-Papierkorb-Einträge verweisen zur Wiederherstellung auf den Anbieter. Windows kann die Historie andocken oder als eigenes Fenster öffnen. | [Historie](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/history-en-light-1.png) |
+| Hilfe | Windows-Kürzel und Links zum Handbuch im eigenen Dialog. | [Hilfe](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/help-de-dark-1.png) |
 
-Die 19 Ansichten stammen aus dem vollständig entpackten Prüf-ZIP von `c99c270`. SHA-256 `cb3ce1b4683a8ebecc38cd881aab40ca5e8b556156f889440fe9b8ec84b44956`. Die Übersicht enthält Sprache, Modus, Abmessung und SHA-256 jeder Aufnahme. [Aufnahmen und Prüfsummen](../../build/qa-macos-708-delivery-20261211/windows-screenshots/captures.json)
+Die 19 Ansichten stammen aus dem vollständig entpackten Prüf-ZIP von `cd994f8`. Die Übersicht enthält Sprache, Modus, Abmessung und SHA-256 jeder Aufnahme. [Aufnahmen und Prüfsummen](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/captures.json)
 
 ## Abnahme und offene Varianten
 
@@ -32,7 +32,7 @@ Die bisherige Fallmatrix hat 158 Zeilen und dokumentiert 127 bestandene sowie 31
 
 [158 Windows-Fälle](windows-acceptance-cases.csv) · [300 historische Regressionen](windows-mac-regressions-nachtest.csv)
 
-## Aktueller Prüfbuild
+## Prüfläufe mit c99c270
 
 [Übersicht der Build-708-Varianten](windows-build-708-varianten.csv) · [Paket- und Laufzeitbelege](../evidence/windows-goal-local/windows-macos-708-release-candidate-20261211.json)
 
@@ -40,10 +40,30 @@ Die bisherige Fallmatrix hat 158 Zeilen und dokumentiert 127 bestandene sowie 31
 - Google Drive bestätigte den Papierkorbzustand anhand der Objekt-IDs für Datei, nichtleeren Ordner und Google-Dokument. Die Kontroll-Datei blieb erreichbar. Die Wiederherstellung erfolgte beim Anbieter. Der Inhalt und der Google-Dokumenttyp blieben erhalten. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Lokales HTTPS-WebDAV lehnte das nicht vertrauenswürdige Zertifikat und das falsche Passwort getrennt ab. Der gültige Zugang öffnete den Bereich. Unicode-Upload und -Download stimmten überein. Der Test änderte den Windows-Zertifikatsspeicher nicht. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Drei lokale NTFS-Kopien und zwei HTTPS-WebDAV-Kopien nutzten dieselbe Warteschlange. Beim Senken auf 2 liefen alle begonnenen Vorgänge weiter. Der fünfte begann erst bei freiem Platz. Alle fünf Zielprüfsummen stimmten und die gespeicherte Grenze wurde erneut geladen. Der Lauf verwendete abgeglichenen Windows-Paketcode. [Einzelbeleg](../evidence/windows-goal-local/windows-708-mixed-queue-c99c270.json)
-- Im historischen Regressionsregister stehen 287 Fälle zur individuellen Prüfung aus und 10 haben dokumentierte offene Voraussetzungen. Drei Einzelergebnisse sind dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
+- Im historischen Regressionsregister stehen 284 Fälle zur individuellen Prüfung aus und 10 haben dokumentierte offene Voraussetzungen. Sechs Einzelergebnisse sind dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
 
-## Abschliessender Lauf für dieses Prüf-ZIP
+## Automatisierter Vorlauf mit c99c270
 
 - Der automatisierte Windows-Nachlauf für `c99c270` ergab 730 bestanden, 0 fehlgeschlagen und 8 übersprungen. Paketstart, Qt-Kopiervorgang, Bildanzeige, Download und TLS sind im gepackten Selbsttest belegt. [JUnit-Bericht](../../build/qa-macos-708-delivery-20261211/windows-regression.xml)
 - REG-XP-022 ist in zwei Profilen nachgestellt. Neuer und vorbereiteter Auftrag zeigten bei entzogenen NTFS-Leserechten den Zugriffsfehler. Nach Wiederherstellung der Rechte schlossen dieselben Aufträge mit identischen SHA-256-Werten ab. [Einzelbeleg](../evidence/windows-goal-local/reg-xp-022-read-denial-and-resumption-c99c270.json)
 - Das lokale x64-Prüf-ZIP aus `c99c270` hat SHA-256 `cb3ce1b4683a8ebecc38cd881aab40ca5e8b556156f889440fe9b8ec84b44956`. [ZIP](../../build/qa-macos-708-delivery-20261211/windows/artifacts/OpenCommander-windows-x64.zip)
+
+## Windows-Nachtest nach der OneDrive-Korrektur
+
+OpenCommander 0.3.25rc13 x64 aus Produktcommit `cd994f8`. Der gespeicherte OneDrive-Unterordner wird bei der Objektprüfung ab dem Laufwerksstamm aufgelöst. In einem isolierten Profil bestätigte OneDrive die Wiederherstellung einer Datei und fünf nichtleerer Ordner. Alle wiederhergestellten Inhalte und die unberührte Kontroll-Datei stimmten per SHA-256. [Nachweis](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)
+
+Dropbox bestätigte eine gelöschte Datei und einen nichtleeren Ordner im nativen Nachtest von `c99c270`. Die Wiederherstellung der Datei wurde per SHA-256 geprüft. Die Wiederherstellung des Ordners über die Dropbox-Website ist noch offen. [Nachweis](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)
+
+Die aktuellen Nachtests dokumentieren Entf im Pfadfeld und in der Dateiliste, Rückgängig, das Entfernen einer Verknüpfung und einer Auftragskarte per Tastatur, 80 sichtbare Einträge pro Liste und die FTP-Mehrfachauswahl im geöffneten Kontextmenü. [Einzelbelege](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)
+
+Alle 19 Ansichten wurden mit der entpackten EXE nach der Korrektur erneut aufgenommen. Bei 150 Prozent wurde der Qt-Prozess skaliert. [Windows-Bildübersicht](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/captures.json)
+
+SHA-256 des aktuellen ZIP `2a113f8e4faf0369a5932588726fb2d67fadae533b9c3d5dcb60ee352df9fa79`. [Windows-x64-ZIP](../../build/qa-macos-708-onedrive-20261211/windows/artifacts/OpenCommander-windows-x64.zip)
+
+Ein Live-Nachtest an der vorhandenen SMB-Freigabe belegt Kopieren, Verschieben und Rückgängig mit Datei und verschachteltem Ordner in beide Richtungen. Beim Fortsetzen wurde eine unveränderte Quellsicherung bereinigt. Eine veränderte Quellsicherung blieb erhalten und der Auftrag wurde blockiert. [SMB-Beleg](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)
+
+Der lokale HTTPS-WebDAV-Test unterbrach nach erfolgreicher Zugangskontrolle den tatsächlichen Testserver beim Einbinden. Der Dialog blieb bedienbar und zeigte den fehlgeschlagenen Mount. Nach erneuter Verbindung stimmte die Unicode-Datei in beiden Richtungen. Der Test änderte den Windows-Zertifikatsspeicher nicht. [WebDAV-Beleg](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)
+
+Dropbox → Google Drive bestand mit einem gezielt unterbrochenen HTTPS-Pfad für das Testprofil. Nach manuellem Pausieren und Fortsetzen blieben Auftragskennung und Quelle erhalten. Die Inhalte auf beiden Anbietern stimmten. Rückgängig entfernte die Google-Drive-Kopie. [Transferbeleg](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)
+
+Der automatisierte Nachlauf mit der korrigierten Windows-Mount-Prüfung ergab 740 bestanden, 0 fehlgeschlagen und 8 übersprungen. Die zuvor fehlgeschlagene Prüfung benutzte den Linux-Stellvertreter für die Windows-Mount-Erkennung. Der Test prüft nun den nativen Windows-Zweig und wartet auf den korrekten Auftragszustand. [JUnit-Bericht](../../build/qa-macos-708-onedrive-20261211/windows-regression-retest.xml)
