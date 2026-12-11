@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 46 | 0 | 10 | 13 | 231 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 47 | 0 | 10 | 13 | 230 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -478,3 +478,5 @@ Der Windows-Gesamtlauf aus dem Git-Export von db2827a ergab 860 bestanden, 8 üb
 REG-QUEUE-02 bestand. Der ältere Build schrieb in den Ersatzordner. Die neue Warteschlange speichert die NTFS-Identität des Zielordners. «Ersetzen» und «Beide behalten» stoppten vor dem ersten Schreibzugriff. Nach Rückkehr des ursprünglichen Ordners schloss derselbe Auftrag ab. Beim sichtbaren EXE-Test mit «Ersetzen» erklärte die Auftragskarte den Konflikt. Sie zeigte nach dem Neustart denselben Fehler und nach «Fortsetzen» genau einen Abschluss. SHA-256 bestätigte die kopierten Daten, die Sicherung des früheren Ziels und die unveränderte Fremddatei. [Nachtest und Prüfsummen](../evidence/windows-goal-local/reg-queue-02-ntfs-destination-8a2df5e.json) · [Paketmanifest](../../build/qa-transfer-destination/artifacts/SHA256SUMS-unpacked)
 
 210 gezielte Prüfungen bestanden, 2 wurden übersprungen. Drei konkrete Schutztests und der Paketstart bestanden separat. Ubuntu unter WSL bestand den gezielten Kontrolllauf für die Wiederaufnahme. Im Gesamtlauf beendeten die ersten acht Partitionen ihre Prüfungen. Partition 9 brach wegen fehlenden Speicherplatzes auf C: ab und lieferte kein auswertbares XML. Die früheren 860 bestandenen Tests gehören zum Produktcommit db2827a.
+
+REG-QUEUE-05 bestand für F5 und F6. Der Tastendruck nahm den gespeicherten Auftrag mit derselben ID und dem bereits reservierten Zielnamen wieder auf. Einzelne neue und gemischte Konflikte öffneten den Dialog. Nach Abbruch blieben der pausierte Auftrag und seine Prüfdaten erhalten. Nach erneutem Öffnen stellte Rückgängig beide ursprünglichen Dateiversionen mit passenden SHA-256-Werten wieder her. Die F6-Vorbereitung löste den Kopierpfad mit EXDEV aus. Die sichtbare Wiederaufnahme und Rückgängig nutzten den unveränderten Paketcode. [Einzelbeleg](../evidence/windows-goal-local/reg-queue-05-ntfs-shortcuts-8a2df5e.json) · [F6-Auftragskarte](../../build/qa-transfer-destination/shortcut-move-completed.png)

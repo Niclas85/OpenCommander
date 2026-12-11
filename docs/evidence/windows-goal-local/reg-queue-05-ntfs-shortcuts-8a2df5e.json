@@ -1,0 +1,45 @@
+{
+  "case": "REG-QUEUE-05",
+  "outcome": "passed",
+  "commit": "8a2df5e",
+  "exe_sha256": "fb717d07f2b26962f740c83604239e09398478444839fa0d6a2253f69dbe5cf5",
+  "move_fixture": "EXDEV during setup, unmodified package code for keyboard resume and undo",
+  "results": {
+    "copy": {
+      "resume": {
+        "same_saved_id": true,
+        "saved_target": "Existing transfer (2).txt",
+        "new_conflict": true,
+        "mixed_conflict_cancel_unchanged": true,
+        "bytes": "5bbce0aa2d2aa8a731b473e08f4acead62f27f2c576dfd0d5aebd7a0dde11f56"
+      },
+      "undo": {
+        "removed_new_name": true,
+        "original_target_sha256": "b6953a50c42d8cc90deec47487fc81efe14c76e367a1dda97ece1a93ea58b5b2",
+        "recovered_source_sha256": "5bbce0aa2d2aa8a731b473e08f4acead62f27f2c576dfd0d5aebd7a0dde11f56",
+        "original_target_preserved": true,
+        "history_empty": true
+      }
+    },
+    "move": {
+      "resume": {
+        "same_saved_id": true,
+        "saved_target": "Existing transfer (2).txt",
+        "new_conflict": true,
+        "mixed_conflict_cancel_unchanged": true,
+        "bytes": "5bbce0aa2d2aa8a731b473e08f4acead62f27f2c576dfd0d5aebd7a0dde11f56"
+      },
+      "undo": {
+        "removed_new_name": true,
+        "original_target_sha256": "b6953a50c42d8cc90deec47487fc81efe14c76e367a1dda97ece1a93ea58b5b2",
+        "recovered_source_sha256": "5bbce0aa2d2aa8a731b473e08f4acead62f27f2c576dfd0d5aebd7a0dde11f56",
+        "original_target_preserved": true,
+        "history_empty": true
+      }
+    }
+  },
+  "screenshots": {
+    "shortcut-copy-completed.png": "cbd75d3084c93f1aed0cc5ef6cdc4885d4b46c743bd882db093233634b26c756",
+    "shortcut-move-completed.png": "988e29b59468ffeb88cb79940a8e6a801d24a16afcc34b80eff2fa697503cb8b"
+  }
+}
