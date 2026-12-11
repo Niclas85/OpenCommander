@@ -194,5 +194,29 @@
     "Dropbox",
     "pCloud"
   ],
-  "linux_control": "Linux private rclone UTF-8 write, existing profile, cloud validation, saved OAuth client, and mode 0600 passed."
+  "linux_control": "Linux private rclone UTF-8 write, existing profile, cloud validation, saved OAuth client, and mode 0600 passed.",
+  "full": {
+    "summary": {
+      "tests": "814",
+      "failures": "0",
+      "errors": "2",
+      "skipped": "8",
+      "time": "597.314"
+    },
+    "junit_sha256": "0ab070c52cb30746439757130f587dffcb6d9d3792e588e5ad1b20d959f58b05",
+    "teardown_timeouts": [
+      "test_icloud_backend_failure_returns_to_new_login_instead_of_advanced_state",
+      "test_server_form_has_password_key_agent_and_saved_values"
+    ]
+  },
+  "close_retest": {
+    "summary": {
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.375"
+    },
+    "junit_sha256": "94ba4d67402278216fd07336e94054cd43db96134c4daf615814a02c823b2620"
+  }
 }
