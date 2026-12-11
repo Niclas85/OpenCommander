@@ -1,0 +1,114 @@
+{
+  "case": "REG-KEY-02",
+  "expected": "Show fresh OneDrive size and modification time for the object selected via the context menu. A different provider ID at the same name must not be shown as that object.",
+  "scope": "Controlled Windows OneDrive subprocess and NTFS mount fixture, native Qt context menu, exact modules verified against the unpacked executable. Direct app-managed OneDrive files. Download counts are zero by construction of the read-only fixture. The Windows EXE passed its separate start self-test.",
+  "baseline": {
+    "commit": "d10ce9b",
+    "source_override": false,
+    "exe_sha256": "e2171c7fcdb1f3648de58e43788e1cbdcf80e7311496679ffde4d6659fc0cb5a",
+    "checked_modules": [
+      "ui",
+      "windows_native",
+      "cloud_listing",
+      "cloud_trash",
+      "properties_ui",
+      "online_ui"
+    ],
+    "network": "Controlled OneDrive child process with a divergent NTFS mount view",
+    "results": {
+      "fresh-same-id": {
+        "fresh_provider_queries": 0,
+        "provider_size_appeared": false,
+        "mount_size_appeared": true,
+        "identity_error": false,
+        "expected_modified_appeared": false
+      },
+      "same-name-new-id": {
+        "fresh_provider_queries": 0,
+        "provider_size_appeared": false,
+        "mount_size_appeared": true,
+        "identity_error": false,
+        "expected_modified_appeared": false
+      }
+    },
+    "source_sha256": "94fe4e075dac32386dfe217fad7ea9865855a864268401efddf300343d5aa0c4",
+    "config_unchanged": true,
+    "history_empty": true
+  },
+  "retest": {
+    "commit": "84afc4d",
+    "source_override": false,
+    "exe_sha256": "ea5a85c5efea4f015d287545065f2d2cc220071be00956ff31cdc065112c2566",
+    "checked_modules": [
+      "ui",
+      "windows_native",
+      "cloud_listing",
+      "cloud_trash",
+      "properties_ui",
+      "online_ui"
+    ],
+    "network": "Controlled OneDrive child process with a divergent NTFS mount view",
+    "results": {
+      "fresh-same-id": {
+        "fresh_provider_queries": 1,
+        "provider_size_appeared": true,
+        "mount_size_appeared": false,
+        "identity_error": false,
+        "expected_modified_appeared": true
+      },
+      "same-name-new-id": {
+        "fresh_provider_queries": 1,
+        "provider_size_appeared": false,
+        "mount_size_appeared": false,
+        "identity_error": true,
+        "expected_modified_appeared": false
+      }
+    },
+    "source_sha256": "94fe4e075dac32386dfe217fad7ea9865855a864268401efddf300343d5aa0c4",
+    "config_unchanged": true,
+    "history_empty": true,
+    "held_metadata_process_cancelled": true
+  },
+  "package": {
+    "product_commit": "84afc4d",
+    "baseline_manifest_sha256": "8436ccd7a90fa611c809c2e7377016a2be5eb6a84e4cda01efd48691dcd19087",
+    "unpacked_manifest_sha256": "c9f8fca017f9af47e066ab8eee8199ec2774485fa7c88a958919678ea954153e",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "ea5a85c5efea4f015d287545065f2d2cc220071be00956ff31cdc065112c2566",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing",
+          "opencommander.cloud_trash",
+          "opencommander.properties_ui"
+        ],
+        "sha256": "ea5a85c5efea4f015d287545065f2d2cc220071be00956ff31cdc065112c2566"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing",
+          "opencommander.cloud_trash",
+          "opencommander.properties_ui"
+        ],
+        "sha256": "4196ef9d6edcba037b946e85424fe95199b210ce768636fa9af09185153f115b"
+      }
+    }
+  },
+  "starter_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "passed": 30,
+    "junit_sha256": "42dd5288ad9985e93f1b89e25a3fc70ade14883f4812d920435c0d4d2e169b48"
+  },
+  "screenshots": {
+    "fresh-same-id.png": "bead85e3da30b1a873788f62744aec14172ce0d192626e74e694cb19ccc2fe98",
+    "same-name-new-id.png": "6589a97eec8377cde916305accaa60b6951446339eb2d9080248527d383645d2"
+  }
+}
