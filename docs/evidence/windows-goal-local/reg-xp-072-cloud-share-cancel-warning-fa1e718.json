@@ -1,0 +1,127 @@
+{
+  "case": "REG-XP-072",
+  "status": "passed after correction",
+  "windows_build": "0.3.25rc13 x64",
+  "baseline_product_commit": "2fc0c77",
+  "baseline": "On an already-started link request, all four regression variants closed the share dialog and showed no dismissible warning.",
+  "baseline_junit": {
+    "file": "build/qa-share-cancel-baseline.xml",
+    "sha256": "2fbe8d951c6bc8d551a9992d850777467f8cdf5d9b53efa14544531b4869d8f6"
+  },
+  "package": {
+    "product_commit": "fa1e718",
+    "baseline_manifest_sha256": "0386c91246fad3c213471c55ff798e6ac1f321e751decc1df4d96bcbd69598f4",
+    "unpacked_manifest_sha256": "76f461fabfa5fb315674f0336f947ef4fd48f30c2709d0c124d8f732f6706cf0",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "e5ec51267ace937158eeeb0ad9c837113ab827488722668285fb2dd25eb5feb4",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions"
+        ],
+        "sha256": "e5ec51267ace937158eeeb0ad9c837113ab827488722668285fb2dd25eb5feb4"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions"
+        ],
+        "sha256": "aa6a346089117388ecbc1f07f36d16c5b6fc3866664475d7d0dd3fa7314df4b0"
+      }
+    }
+  },
+  "actual_package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "native_harness_scope": "Native Qt against exact matching frozen package code. The HTTP test adapter listened only on loopback. No provider account was accessed and no external link was created.",
+  "native_retest": {
+    "product": "fa1e718",
+    "sha256": "e5ec51267ace937158eeeb0ad9c837113ab827488722668285fb2dd25eb5feb4",
+    "cases": {
+      "de-online-closed": {
+        "title": "Freigabe abgebrochen",
+        "warning": "Der Link kann beim Anbieter weiterhin aktiv sein. Prüfe die Freigaben auf der Website des Anbieters und widerrufe den Link bei Bedarf.",
+        "calls": [
+          [
+            "GET",
+            "/drives/Drive%21qa/items/Drive%21file"
+          ],
+          [
+            "POST",
+            "/drives/Drive%21qa/items/Drive%21file/createLink"
+          ]
+        ],
+        "only_test_loopback": true,
+        "no_success_or_copy_after_late_response": true,
+        "dismissed": true
+      },
+      "de-online-open": {
+        "title": "Freigabe abgebrochen",
+        "warning": "Der Link kann beim Anbieter weiterhin aktiv sein. Prüfe die Freigaben auf der Website des Anbieters und widerrufe den Link bei Bedarf.",
+        "calls": [
+          [
+            "GET",
+            "/drives/Drive%21qa/items/Drive%21file"
+          ],
+          [
+            "POST",
+            "/drives/Drive%21qa/items/Drive%21file/createLink"
+          ]
+        ],
+        "only_test_loopback": true,
+        "no_success_or_copy_after_late_response": true,
+        "dismissed": true
+      },
+      "en-online-closed": {
+        "title": "Sharing cancelled",
+        "warning": "The link may still be active at the provider. Check sharing on the provider website and revoke the link if needed.",
+        "calls": [
+          [
+            "GET",
+            "/drives/Drive%21qa/items/Drive%21file"
+          ],
+          [
+            "POST",
+            "/drives/Drive%21qa/items/Drive%21file/createLink"
+          ]
+        ],
+        "only_test_loopback": true,
+        "no_success_or_copy_after_late_response": true,
+        "dismissed": true
+      },
+      "en-online-open": {
+        "title": "Sharing cancelled",
+        "warning": "The link may still be active at the provider. Check sharing on the provider website and revoke the link if needed.",
+        "calls": [
+          [
+            "GET",
+            "/drives/Drive%21qa/items/Drive%21file"
+          ],
+          [
+            "POST",
+            "/drives/Drive%21qa/items/Drive%21file/createLink"
+          ]
+        ],
+        "only_test_loopback": true,
+        "no_success_or_copy_after_late_response": true,
+        "dismissed": true
+      }
+    }
+  },
+  "native_test_junit": {
+    "file": "build/qa-share-cancel-native.xml",
+    "sha256": "06ceaa15d23e6c11cb67904446e0f30fd3153514515fd7d4cb08654c85634fb2",
+    "passed": 6
+  },
+  "screenshots_sha256": {
+    "build/qa-share-cancel-fa1e718/native/de-online-closed.png": "b08208bcc51ba05eccabbea19517c5a768e40500149530a156eb767d446c5e5e",
+    "build/qa-share-cancel-fa1e718/native/de-online-open.png": "b08208bcc51ba05eccabbea19517c5a768e40500149530a156eb767d446c5e5e",
+    "build/qa-share-cancel-fa1e718/native/en-online-closed.png": "137b27c039faed6e11ab8e7d1703419696a53a10240b387501cb27e8fde83e44",
+    "build/qa-share-cancel-fa1e718/native/en-online-open.png": "137b27c039faed6e11ab8e7d1703419696a53a10240b387501cb27e8fde83e44"
+  }
+}
