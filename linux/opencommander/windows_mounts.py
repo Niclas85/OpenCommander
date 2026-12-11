@@ -186,7 +186,7 @@ def ensure_move_destination(path):
             'Source data retained. Reconnect without write-back caching and retry: ' + str(path))
 
 
-def external_config_kind(config, remote):
+def _mount_config_section(config, remote):
     from .operations import SafetyError
     from .windows_native import lexical_remote_location, open_regular
     import msvcrt
@@ -218,9 +218,36 @@ def external_config_kind(config, remote):
                 return None
         parser = configparser.ConfigParser(interpolation=None)
         parser.read_string(data.decode('utf-8-sig'))
-        return parser[remote.split(':', 1)[0]].get('type')
+        return parser[remote.split(':', 1)[0]]
     except (OSError, ValueError, KeyError, configparser.Error, SafetyError, pywintypes.error):
         return None
+
+
+def external_config_kind(config, remote):
+    section = _mount_config_section(config, remote)
+    return section.get('type') if section is not None else None
+
+
+def ftp_mount_identity(path):
+    from .provider_mounts import rclone_mount
+
+    mount = rclone_mount(path)
+    if mount is None:
+        return None
+    root, _ = mount
+    for _, args, remote, mounted_root in processes():
+        if mounted_root != root:
+            continue
+        if any(arg.startswith('--ftp-') for arg in args):
+            return None
+        config = mount_config(args)
+        section = _mount_config_section(config, remote)
+        if section is None or section.get('type') != 'ftp' or not section.get('host'):
+            return None
+        settings = [section.get(key, '') for key in ('host', 'port', 'user', 'tls', 'explicit_tls')]
+        address = json.dumps([str(root), str(config), remote, settings], ensure_ascii=False)
+        return hashlib.sha256(address.encode('utf-8')).hexdigest()
+    return None
 
 
 def mount_config(args):

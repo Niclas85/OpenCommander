@@ -694,6 +694,50 @@ def test_copy_and_undo_existing_maximum_windows_name(tmp_path, queued):
         shutil.rmtree(native_path(directory))
 
 
+@pytest.mark.parametrize('change', ['directory_precision', 'bytes', 'endpoint', 'file_time', 'directory_second'])
+def test_ftp_undo_normalizes_only_directory_timestamp_precision(tmp_path, monkeypatch, change):
+    from opencommander import provider_mounts, windows_mounts
+
+    mount = tmp_path / 'ftp'
+    folder = mount / 'Docs'
+    folder.mkdir(parents=True)
+    file = folder / 'note.txt'
+    file.write_bytes(b'original')
+    second = 1_700_000_000_000_000_000
+    os.utime(file, ns=(second, second))
+    os.utime(folder, ns=(second + 800_000_000, second + 800_000_000))
+    monkeypatch.setattr(provider_mounts, '_roots', {mount})
+    monkeypatch.setattr(windows_mounts, 'settle', lambda _: False)
+    monkeypatch.setattr(windows_mounts, 'webdav_mount', lambda _: None)
+    monkeypatch.setattr(windows_mounts, 'ftp_mount_identity', lambda _: 'original FTP endpoint')
+    state = tmp_path / 'state'
+    engine = FileEngine(state)
+    operation = engine.begin('extract')
+    engine.record(operation, folder, folder, 'copy')
+    engine.finish(operation)
+    assert operation['records'][0]['snapshot_version'] == 5
+    if change == 'bytes':
+        file.write_bytes(b'modified')
+    if change == 'endpoint':
+        monkeypatch.setattr(windows_mounts, 'ftp_mount_identity', lambda _: 'other FTP endpoint')
+    file_time = second + 100_000_000 if change == 'file_time' else second
+    directory_time = second + 1_000_000_000 if change == 'directory_second' else second
+    os.utime(file, ns=(file_time, file_time))
+    os.utime(folder, ns=(directory_time, directory_time))
+
+    reopened = FileEngine(state)
+    if change == 'directory_precision':
+        reopened.undo(operation['id'])
+        assert not folder.exists()
+        recovered, = mount.glob('.OpenCommanderUndo-*/Docs/note.txt')
+        assert recovered.read_bytes() == b'original'
+    else:
+        with pytest.raises(SafetyError, match='Undo stopped'):
+            reopened.undo(operation['id'])
+        assert file.read_bytes() == (b'modified' if change == 'bytes' else b'original')
+        assert not list(mount.glob('.OpenCommanderUndo-*'))
+
+
 def test_smb_batch_rename_refreshes_cached_directory_timestamp(tmp_path, monkeypatch):
     from opencommander import commander_tools as tools, windows_native
 
