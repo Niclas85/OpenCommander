@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 52 | 0 | 10 | 13 | 225 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 52 | 0 | 10 | 14 | 224 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -508,3 +508,5 @@ Der automatisierte Windows-Gesamtlauf für dd85c16 ist abgeschlossen. Die 26 vol
 ## Fortlaufende Datenprüfung einer SMB-Einzeldatei in 35cd97f
 
 REG-NAS-07 bestand. Eine eigene 4-MiB-Datei wurde nach 2 MiB pausiert und in einem getrennten Windows-Prüfprozess fortgesetzt. Der Vorlauf zeigte beim erneuten Lesen des SMB-Ziels und der Quelle 0 B. Im korrigierten Paket liefen beide Leseprüfungen über denselben Zähler von 0 bis 8 MiB. Beim Wechsel zur Quelle zeigte die Auftragskarte 5 von 8 MiB. Die anschliessende Belegprüfung blieb separat erkennbar. Erst danach erschienen 100 Prozent und ein Historieneintrag. Der unabhängige UNC-Abruf bestätigte die ursprüngliche SHA-256-Prüfsumme. Drei gezielte Windows-Tests und der Paketstart bestanden. [Vor- und Nachtest](../evidence/windows-goal-local/reg-nas-07-single-smb-readback-35cd97f.json) · [Fortlaufender Zähler](../../build/qa-smb-single-readback/35cd97f-readback.png) · [Paketmanifest](../../build/qa-smb-single-readback/artifacts/SHA256SUMS-unpacked)
+
+REG-NAS-05 ist teilbelegt. Bei kontrolliert verzögertem Lesen auf einer SMB-Freigabe reagierte Windows auf sechs Bedienaktionen in 1,93 bis 26,67 ms. Ein verspäteter SMB-Ordnerabruf überschrieb die lokale Ansicht nicht. Der kollidierende Pfad blieb reserviert, während ein unabhängiger Auftrag abschloss. Abbrechen gab den wartenden Pfad frei. Beide Kopien stimmten per SHA-256. Die separate Gast- und Netzwerk-Latenzmatrix bleibt offen. [Messprotokoll und SHA-256-Werte](../evidence/windows-goal-local/reg-nas-05-smb-ui-latency-35cd97f.json)

@@ -1,0 +1,27 @@
+{
+  "case": "REG-NAS-05",
+  "commit": "35cd97f",
+  "exe_sha256": "a0549d0dad280d5163d2ffaeeb392f9d11b2e73d161a94e1ec4aa25941ce491b",
+  "native_smb_fixture": true,
+  "delay_injected_at_listing_and_worker_copy": true,
+  "response_ms": {
+    "filter_local_pane_during_remote_lookup": 7.6,
+    "resize_window_during_remote_lookup": 25.96,
+    "cancel_remote_folder_loading": 1.93,
+    "navigate_locally_while_remote_answer_is_pending": 26.67,
+    "pause_button_while_smb_read_is_held": 5.22,
+    "cancel_button_for_paused_job": 13.98
+  },
+  "paused_reservation_prevented_overlap": true,
+  "independent_transfer_completed_while_waiting": true,
+  "cancel_released_only_original_reservation": true,
+  "completed_ntfs_sha256": {
+    "same-name.txt": "09727959fa783f5db7749024e99fe8a089ee52f403417b4a01edcdabc9cd8115",
+    "independent.txt": "f82562ccc97c8c016c2f41de1127a9227d49fc11740775fbd905df7daed63c8e"
+  },
+  "network_control_unchanged": true,
+  "active_copy_unchanged_until_released": true,
+  "stale_remote_listing_ignored": true,
+  "screenshot_sha256": "96f0880f3389e506d49c70e802068c5bb006289832dcd4aca17cbbd50d507965",
+  "remaining": "Complete SMB latency matrix and a virtualized guest with actual network delay."
+}
