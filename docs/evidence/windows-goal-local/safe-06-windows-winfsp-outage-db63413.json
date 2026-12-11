@@ -1,0 +1,155 @@
+{
+  "case": "SAFE-06 / REG-XP-038",
+  "scope": "Four independent loopback WebDAV servers and WinFsp mounts with VFS cache off. Packaged Windows Qt modules in a native test process.",
+  "package": {
+    "product_commit": "db63413",
+    "archive_sha256": "b338e63a446d7a6f468bf0883e88ff0ebff60b4e720a4b5090c93984d138ad87",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "db9d55f3d8133b377eec9622b59fd6cc07e720be91193752f6e8e16162a55238"
+  },
+  "modules_verified_against_exe": [
+    "ui",
+    "transfers_ui",
+    "operations",
+    "resumable_copy",
+    "transfer_store",
+    "provider_mounts",
+    "windows_native"
+  ],
+  "ports": [
+    60553,
+    60554,
+    60555,
+    60556
+  ],
+  "initial": {
+    "all_running_bytes": [
+      23068695,
+      23068695,
+      1048599,
+      23068695
+    ],
+    "limit": 4,
+    "control_hashes": [
+      "b2f0cc042a711c22498303e32fcd79c585654f6f2e9bb820ed8c34a39779b1eb",
+      "bb09c83b1aaa528e476573352245b20c8db8d6ceb3dd60f78b49b33c420a0123",
+      "ebdc6463ab23f137a3e0e09c30d7555070c2113641dfaa90ae3d2f8e391c0778",
+      "be3f467b6770377e7bd28ebce920a149debdcdb7b32e6bc92da8a44664baa5db"
+    ]
+  },
+  "outage": {
+    "listener_confirmed_closed": true,
+    "progress_at_outage": [
+      23068695,
+      23068695,
+      23068695,
+      23068695
+    ],
+    "wire_bytes_at_outage": [
+      7335936,
+      5238784,
+      4190208,
+      6287360
+    ],
+    "wire_bytes_while_still_down": [
+      7335936,
+      5238784,
+      5238784,
+      7335936
+    ],
+    "manual_lane": 1,
+    "offline_lane": 2,
+    "error": "[WinError 1117] Die Anforderung konnte wegen eines E/A-Ger\u00e4tefehlers nicht ausgef\u00fchrt werden"
+  },
+  "result": {
+    "jobs": [
+      "1a0085cb416e40ceb34929b607d5a947",
+      "fbfbc670c4ee43a1a27a1438f2053e4c",
+      "91a8c567847747bc9520a03c09be8763",
+      "25fd067e406d4ef892e5a2f64ebed239"
+    ],
+    "histories": 4,
+    "bytes": 92274688,
+    "source_and_http_target_sha256": [
+      {
+        "A-marker.txt": "d2bc2bcb00cff11dbd8db674af0f542459e5cfd2f04ca563de35d39d80d60307",
+        "B-content.bin": "e7708885b8459b26fc47869df6e9cb77bd8f58db633b874a7f0464c8490e5b62"
+      },
+      {
+        "A-marker.txt": "b11914650bf5475b656ce0538404569be5a1f08a023144cdf9b79c7a78ea7986",
+        "B-content.bin": "97e7506a407ec06bcba36c8c59d5af18daa8fc10c9e12d6c73a056a39313b2d7"
+      },
+      {
+        "A-marker.txt": "8a66224c3103ead5ad014c331c61b91bcce1c82fc10f4168988898f888e6a6db",
+        "B-content.bin": "3d2169dc32fc665d3fbacdd30a42832febe2e939f3a1a1e6dde03f6c32f96b67"
+      },
+      {
+        "A-marker.txt": "dd030a4cd4c851798efadb37cfadee3eb86b586b5ee0d993d00053bf09657f2c",
+        "B-content.bin": "ac36bf9000370d5c1ae70e36eb8c441415df1b54e42832a4e50e4f51f9965402"
+      }
+    ],
+    "controls_preserved": true,
+    "no_staging_left": true,
+    "remaining_jobs": 0
+  },
+  "screenshots": {
+    "four": {
+      "path": "build/qa-safe06-native-db63413/four-running.png",
+      "sha256": "6509828fe9d106a63ad88bacc21743367a549e0f3c4792af17f839d1df3a9a4e"
+    },
+    "paused_and_blocked": {
+      "path": "build/qa-safe06-native-db63413/paused-and-blocked.png",
+      "sha256": "aceb0ca99542ae561bf2ee171e8f514f5bc898e61c541492e25bfebdfd687f0a"
+    },
+    "complete": {
+      "path": "build/qa-safe06-native-db63413/four-complete.png",
+      "sha256": "b267ab58162d8c6cfc5d66e0c3494afa79451b42892006c5a24833d58e8cef8c"
+    }
+  },
+  "untouched_connections_control": {
+    "previous_package": "0a56ef2",
+    "blocked": 4,
+    "first_failure": "FileNotFoundError from target.lstat() immediately after closing the Windows upload handle",
+    "server_bytes_when_control_stopped": [
+      12578816,
+      10481664,
+      8384512,
+      12578816
+    ],
+    "fixed_source_uninterrupted_completed": 4
+  },
+  "rec05_recheck": {
+    "initial_partial_bytes": 4194304,
+    "same_job_across_restart": "5ce4ca0753694bd087944737f0bd72b6",
+    "completed_identity_preserved": true,
+    "small": {
+      "size": 38,
+      "inode": 1125899909410725,
+      "sha256": "8841d08a1d31484bf588ba5a07b89f420565d268dff04c96f2e5548a1e7514c1"
+    },
+    "large": {
+      "size": 12582912,
+      "inode": 2533274792964280,
+      "sha256": "ff800c13f5795f17ea6e2bb16f444c00ced675ebb1d41bb5f81de301b87f584d"
+    },
+    "control": {
+      "size": 36,
+      "inode": 1407374886121342,
+      "sha256": "ad2890978f31375873fa5373f3f9817989861bd128ec478f42c4fad738793774"
+    }
+  },
+  "scope_gaps": [
+    "Independent SMB disks and the planned Windows VM network run",
+    "Full-duration D2 soak test"
+  ],
+  "standalone_packaged_app_smoke_test": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  }
+}
