@@ -3,9 +3,11 @@ import os
 from urllib.parse import urlsplit
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QListWidget,
-                              QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar)
+                              QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar,
+                              QGroupBox, QVBoxLayout)
 from . import integrations
 from .controls import scrollable_dialog_layout
+from .places_ui import provider_icon
 
 
 class ConnectionsDialog(QDialog):
@@ -54,7 +56,18 @@ class ConnectionsDialog(QDialog):
         layout.addWidget(server_button)
         accounts = QPushButton(self.t('Cloud-Konto hinzufügen …', 'Add cloud account …'))
         accounts.clicked.connect(self.accounts)
-        layout.addWidget(accounts)
+        self.icloud_setup_button = None
+        if os.name == 'nt':
+            online = QGroupBox(self.t('Online-Konten', 'Online accounts'))
+            online_layout = QVBoxLayout(online)
+            online_layout.addWidget(accounts)
+            self.icloud_setup_button = QPushButton(provider_icon('iclouddrive'), '')
+            self.icloud_setup_button.setObjectName('openICloudSetup')
+            self.icloud_setup_button.clicked.connect(self.open_icloud_setup)
+            online_layout.addWidget(self.icloud_setup_button)
+            layout.addWidget(online)
+        else:
+            layout.addWidget(accounts)
         note = QLabel(self.t('Cloud-Anmeldung erfolgt in den Linux-Online-Konten. Datei-Zugriff dort aktivieren.\n'
                             'Vorhandene GVFS- und rclone-Mounts erscheinen automatisch.\n'
                             'Weitere Cloud-Dienste und gespeicherte Server: über „Online-Orte“ verbinden.',
@@ -101,6 +114,11 @@ class ConnectionsDialog(QDialog):
         self.main.pool.start(task)
 
     def refresh(self):
+        if self.icloud_setup_button is not None:
+            configured = any(item['kind'] == 'iclouddrive' for item in self.main.online_profiles)
+            action = (self.t('Weiteres Konto verbinden', 'Connect another account') if configured else
+                      self.t('Momentan nicht verbunden · Verbinden', 'Not connected · Connect'))
+            self.icloud_setup_button.setText('iCloud Drive online · ' + action)
         self.work(integrations.invoke, self.populate)
 
     def populate(self, locations):
@@ -200,6 +218,16 @@ class ConnectionsDialog(QDialog):
                 self.populate(value)
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.pool.start(task)
+
+    def open_icloud_setup(self):
+        dialog = getattr(self.main, 'online_dialog', None)
+        in_progress = dialog is not None and (dialog.pending or (dialog.isVisible() and dialog.state))
+        self.main.online_locations()
+        if in_progress:
+            return
+        dialog = self.main.online_dialog
+        dialog.reset_login()
+        dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))
 
     def accounts(self):
         if os.name == 'nt':

@@ -2041,6 +2041,64 @@ def test_icloud_web_view_is_explicitly_separate_and_never_saves_authentication(w
     dialog.close()
 
 
+@pytest.mark.parametrize('provider_reply', [
+    {'Error': 'invalid global session'},
+    {'Error': 'missing pcs cookies'},
+    {'State': '*verification-code,', 'Option': {'Name': 'config_2fa'}, 'Error': 'synthetic rejection'},
+])
+@pytest.mark.parametrize('browser_started', [True, False])
+def test_icloud_website_preserves_specific_sign_in_guidance(window, app, monkeypatch, provider_reply, browser_started):
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('iclouddrive'))
+    dialog.profile = {'id': 'oc_icloud', 'kind': 'iclouddrive', 'name': 'iCloud QA'}
+    dialog.question(provider_reply)
+    status_before = dialog.status.text()
+    assert status_before and not dialog.icloud_web_feedback.isVisible()
+    requests = []
+    def open_site(url):
+        requests.append(url)
+        return browser_started
+    monkeypatch.setattr(dialog, 'open_browser_url', open_site)
+    dialog.icloud_web_button.click()
+    assert dialog.icloud_web_feedback.isVisible()
+    assert ('geöffnet' if browser_started else 'Standardbrowser') in dialog.icloud_web_feedback.text()
+    assert dialog.status.text() == status_before
+    assert requests == ['https://www.icloud.com/iclouddrive/']
+    assert not window.online_profiles
+    dialog.reset_login()
+    assert not dialog.icloud_web_feedback.isVisible()
+    dialog.close()
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows connection entry')
+def test_windows_connections_open_icloud_directly_without_changing_accounts(window, app, monkeypatch):
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import integrations
+    monkeypatch.setattr(integrations, 'invoke', lambda: [])
+    window.connections()
+    connections = window.connections_dialog
+    wait(app, lambda: not connections.pending)
+    direct = connections.findChild(QPushButton, 'openICloudSetup')
+    assert direct.isVisible() and 'Momentan nicht verbunden' in direct.text()
+    QTest.mouseClick(direct, Qt.LeftButton)
+    dialog = window.online_dialog
+    assert dialog.isVisible() and dialog.provider.currentData() == 'iclouddrive'
+    assert dialog.next_button.text() == 'Mit Apple-ID verbinden'
+    dialog.profile = {'id': 'oc_icloud', 'kind': 'iclouddrive', 'name': 'iCloud QA'}
+    dialog.question({'State': '*verification-code,', 'Option': {'Name': 'config_2fa'}})
+    connections.open_icloud_setup()
+    assert dialog.auth_option_name == 'config_2fa'
+    QTest.keyClick(dialog, Qt.Key_Escape)
+    assert not dialog.isVisible()
+    connections.open_icloud_setup()
+    assert dialog.provider.currentData() == 'iclouddrive' and not dialog.state
+    QTest.keyClick(dialog, Qt.Key_Escape)
+    assert not dialog.isVisible() and not window.online_profiles
+    assert not dialog.config.read_bytes()
+    connections.close()
+
+
 def test_darkmode_checkbox_is_visible_and_persisted(window, app):
     from PySide6.QtWidgets import QCheckBox
     checkbox = window.findChild(QCheckBox, 'darkModeCheckbox')

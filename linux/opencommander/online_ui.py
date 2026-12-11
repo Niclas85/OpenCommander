@@ -474,6 +474,11 @@ class OnlineDialog(QDialog):
         self.icloud_web_button.setAutoDefault(False)
         self.icloud_web_button.clicked.connect(self.open_icloud_web)
         layout.addWidget(self.icloud_web_button)
+        self.icloud_web_feedback = QLabel()
+        self.icloud_web_feedback.setTextFormat(Qt.PlainText)
+        self.icloud_web_feedback.setWordWrap(True)
+        self.icloud_web_feedback.hide()
+        layout.addWidget(self.icloud_web_feedback)
         self.icloud_web_hint = QLabel('Webansicht: Hier erfolgt die Anmeldung auf iCloud.com. '
             'Eine Dateiverbindung in OpenCommander wird dadurch nicht eingerichtet; '
             'dafür unten „Mit Apple-ID verbinden“ verwenden.' if self.de else
@@ -565,32 +570,34 @@ class OnlineDialog(QDialog):
         cancel_button.clicked.connect(self.cancel_online_login)
         layout.addWidget(cancel_button)
         restart = QPushButton('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
-        def reset():
-            if not self.pending:
-                self.state = ''
-                self.auth_option_name = ''
-                self.icloud_sms_requested_at = None
-                self.update_icloud_sms_button()
-                self.auth_field_label.hide()
-                self.provider.setEnabled(True)
-                self.profile = None
-                self.connected_profile_id = None
-                self.editing_profile = None
-                self.server_form.identifier = None
-                self.server_form.existing_secret = False
-                self.server_form.secret.clear()
-                self.server_form.secret.setPlaceholderText('')
-                self.answer.clear()
-                self.answer.hide()
-                self.status.clear()
-                self.provider_changed()
-        restart.clicked.connect(reset)
+        restart.clicked.connect(self.reset_login)
         layout.addWidget(restart)
         self.import_button = QPushButton('Vorhandene private Konfiguration verwenden …' if self.de else
                                          'Use an existing private configuration …')
         self.import_button.setAutoDefault(False)
         self.import_button.clicked.connect(self.import_cloud_configuration)
         layout.addWidget(self.import_button)
+        self.provider_changed()
+
+    def reset_login(self):
+        if self.pending:
+            return
+        self.state = ''
+        self.auth_option_name = ''
+        self.icloud_sms_requested_at = None
+        self.update_icloud_sms_button()
+        self.auth_field_label.hide()
+        self.provider.setEnabled(True)
+        self.profile = None
+        self.connected_profile_id = None
+        self.editing_profile = None
+        self.server_form.identifier = None
+        self.server_form.existing_secret = False
+        self.server_form.secret.clear()
+        self.server_form.secret.setPlaceholderText('')
+        self.answer.clear()
+        self.answer.hide()
+        self.status.clear()
         self.provider_changed()
 
     def reload(self, select_id=None):
@@ -905,6 +912,8 @@ class OnlineDialog(QDialog):
             return
         opened = self.open_browser_url(self.browser_url)
         self.copy_browser_button.setVisible(not opened)
+        if not opened:
+            self.status.setText(self.browser_open_failure())
 
     def copy_browser(self):
         if self.pending and not self.cancel.is_set() and self.browser_url:
@@ -922,8 +931,11 @@ class OnlineDialog(QDialog):
         if self.pending or self.provider.currentData() != 'iclouddrive':
             return
         if self.open_browser_url('https://www.icloud.com/iclouddrive/'):
-            self.status.setText('iCloud-Webansicht geöffnet. Die Dateiverbindung wird separat mit „Mit Apple-ID verbinden“ eingerichtet.' if self.de else
-                                'iCloud web view opened. Configure the file connection separately with “Connect with Apple ID”.')
+            message = 'iCloud-Webansicht geöffnet.' if self.de else 'iCloud web view opened.'
+        else:
+            message = self.browser_open_failure()
+        self.icloud_web_feedback.setText(message)
+        self.icloud_web_feedback.show()
 
     def open_browser_url(self, url):
         # Qt requests an XDG activation token from the focused Wayland window.
@@ -944,10 +956,11 @@ class OnlineDialog(QDialog):
                     os.environ.pop(key, None)
                 else:
                     os.environ[key] = value
-        if not opened:
-            self.status.setText('Browser konnte nicht geöffnet werden. Bitte Standardbrowser prüfen und erneut versuchen.' if self.de else
-                                'Could not open browser. Check your default browser and try again.')
         return opened
+
+    def browser_open_failure(self):
+        return ('Browser konnte nicht geöffnet werden. Bitte Standardbrowser prüfen und erneut versuchen.' if self.de else
+                'Could not open browser. Check your default browser and try again.')
 
     def google_mode_changed(self, checked):
         if not checked:
@@ -1061,6 +1074,8 @@ class OnlineDialog(QDialog):
         kind = self.provider.currentData()
         self.icloud_web_button.setVisible(kind == 'iclouddrive')
         self.icloud_web_hint.setVisible(kind == 'iclouddrive')
+        self.icloud_web_feedback.clear()
+        self.icloud_web_feedback.hide()
         self.import_button.setVisible(os.name == 'nt' and kind in CLOUD_PROVIDERS)
         if getattr(self, '_client_provider', kind) != kind:
             self.google_client_id.clear()
