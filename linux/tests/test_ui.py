@@ -1313,6 +1313,45 @@ def test_directory_size_waits_to_verify_identity_against_pending_properties(wind
         dialog.close()
 
 
+def test_repeated_enter_during_folder_size_does_not_close_properties(window, app, monkeypatch):
+    from threading import Event
+    from PySide6.QtWidgets import QPushButton
+    from shiboken6 import isValid
+    from opencommander import properties_ui
+    from opencommander.filesystem import Entry
+
+    path = window.panes[0].directory
+    window.change_language('en')
+    calls = []
+    cancelled = Event()
+
+    def calculate(main, path, cancel, expected_identity):
+        calls.append(path)
+        if cancel.wait(10):
+            cancelled.set()
+        return dict(bytes=555, files=2, directories=0, errors=0, complete=True)
+
+    monkeypatch.setattr(properties_ui, 'directory_size', calculate)
+    dialog = properties_ui.PropertiesDialog(window, Entry(path.name, path, True))
+    dialog.show()
+    button = next(button for button in dialog.findChildren(QPushButton)
+                  if button.text() == 'Calculate folder size')
+    try:
+        dialog.activateWindow()
+        button.setFocus()
+        wait(app, button.hasFocus)
+        QTest.keyClick(button, Qt.Key_Return)
+        wait(app, lambda: calls == [path])
+        assert not button.isEnabled()
+        QTest.keyClick(dialog, Qt.Key_Return)
+        assert dialog.isVisible() and calls == [path]
+        QTest.keyClick(dialog, Qt.Key_Escape)
+        wait(app, cancelled.is_set)
+    finally:
+        if isValid(dialog):
+            dialog.close()
+
+
 def test_toolbar_archive_extract_rejects_replaced_target(window, app, monkeypatch):
     from zipfile import ZipFile
     from opencommander import archives

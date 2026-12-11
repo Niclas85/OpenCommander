@@ -127,6 +127,7 @@ class PropertiesDialog(QDialog):
         layout = QVBoxLayout(self)
         self.details = QTextEdit()
         self.details.setReadOnly(True)
+        self.details.setTabChangesFocus(True)
         metadata_text = 'Laden …' if main.language == 'de' else 'Loading …'
         size_text = ''
         metadata_pending = True
@@ -144,6 +145,7 @@ class PropertiesDialog(QDialog):
         layout.addWidget(self.details)
         if entry.directory and not entry.member and not entry.link:
             calculate = QPushButton('Ordnergröße berechnen' if main.language == 'de' else 'Calculate folder size')
+            calculate.setDefault(True)
             layout.addWidget(calculate)
             cancel = Event()
             self.finished.connect(cancel.set)
@@ -177,6 +179,9 @@ class PropertiesDialog(QDialog):
             def calculate_size():
                 nonlocal size_text
                 from .ui import Task
+                # Keep a repeated Enter from reaching Close when Calculate becomes disabled.
+                if calculate.hasFocus():
+                    self.details.setFocus(Qt.OtherFocusReason)
                 calculate.setEnabled(False)
                 size_text = 'Ordnergröße wird berechnet …' if main.language == 'de' else 'Calculating folder size …'
                 update_details(show_size=True)
