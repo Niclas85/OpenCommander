@@ -237,11 +237,11 @@ def is_windows_ntfs_backup(backup):
     return stat.S_ISREG(info.st_mode) and not info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
 
 
-def undo_backup_digest(backup, check=None):
+def undo_backup_proof(backup, check=None):
     from .windows_native import locked_undo_backup
     try:
-        with locked_undo_backup(backup, check) as (digest, _):
-            return digest
+        with locked_undo_backup(backup, check) as (proof, _):
+            return proof
     except OSError:
         return None
 
@@ -491,7 +491,9 @@ class FileEngine:
             'kind': kind, 'backup': str(backup) if backup else None,
             'snapshot': snapshot, 'reverted': False}
         if backup and kind == 'copy' and is_windows_ntfs_backup(backup):
-            record['backup_digest'] = undo_backup_digest(backup, check)
+            proof = undo_backup_proof(backup, check)
+            record['backup_digest'] = proof['digest'] if proof else None
+            record['backup_identity'] = proof['identity'] if proof else None
         if webdav is not None:
             record.update(snapshot_version=4, snapshot_mount=str(webdav))
         elif ftp_identity is not None:
@@ -893,9 +895,9 @@ class FileEngine:
             raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
         try:
             self._undo_records(operation)
-        except UndoConflict as error:
+        except (UndoConflict, Cancelled) as error:
             with self.history_lock:
-                operation['undo_error'] = error.details
+                operation['undo_error'] = error.details if isinstance(error, UndoConflict) else {'code': 'cancelled'}
                 self._save()
             raise
         with self.history_lock:
@@ -969,26 +971,30 @@ class FileEngine:
                     raise UndoConflict('destination_changed', recovery, 'Undo stopped: file changed or cannot be verified.')
                 if not exists(target):
                     record['reverted'] = True
-                elif not exists(backup) and record['reverted'] and record.get('backup_digest'):
-                    if undo_backup_digest(target, self.check_cancel) == record['backup_digest']:
-                        return  # A previous process published the original before saving history.
-                    raise changed_backup()
+                elif record['reverted']:
+                    if not exists(backup) and record.get('backup_identity'):
+                        published = undo_backup_proof(target, self.check_cancel)
+                        if published == {'digest': record['backup_digest'], 'identity': record['backup_identity']}:
+                            return  # A previous process published the original before saving history.
+                    raise UndoConflict('target_occupied', target, 'Undo stopped: the destination path is occupied.')
 
-        observed = undo_backup_digest(backup, self.check_cancel)
-        expected = record.get('backup_digest', observed)
-        if not observed or observed != expected:
+        observed = undo_backup_proof(backup, self.check_cancel)
+        if not observed:
             raise changed_backup()
-        if 'backup_digest' not in record:
-            record['backup_digest'] = observed
-            self.save()
+        expected = {field: record.get('backup_' + field, observed[field]) for field in ('digest', 'identity')}
+        if observed != expected:
+            raise changed_backup()
         with ExitStack() as guards:
             try:
-                digest, restore = guards.enter_context(locked_undo_backup(backup, self.check_cancel))
+                proof, restore = guards.enter_context(locked_undo_backup(backup, self.check_cancel))
             except OSError as error:
                 raise changed_backup() from error
-            if digest != expected:
+            if proof != expected:
                 raise changed_backup()
             self.check_cancel()
+            if 'backup_identity' not in record:
+                record.update(backup_digest=proof['digest'], backup_identity=proof['identity'])
+                self.save()
             displaced_here = False
             if not record['reverted']:
                 if record['snapshot'] is None or recorded_snapshot(record, target, self.check_cancel) != record['snapshot']:

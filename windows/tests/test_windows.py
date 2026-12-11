@@ -1327,7 +1327,7 @@ def test_replacement_undo_rejects_changed_ntfs_backup(tmp_path, monkeypatch, whe
         if when == 'before_undo':
             change_backup()
         else:
-            original_read = operations.undo_backup_digest
+            original_read = operations.undo_backup_proof
 
             def replace_after_read(path, check=None):
                 digest = original_read(path, check)
@@ -1335,7 +1335,7 @@ def test_replacement_undo_rejects_changed_ntfs_backup(tmp_path, monkeypatch, whe
                     change_backup()
                 return digest
 
-            patch.setattr(operations, 'undo_backup_digest', replace_after_read)
+            patch.setattr(operations, 'undo_backup_proof', replace_after_read)
         with pytest.raises(SafetyError, match='backup changed'):
             engine.undo(operation['id'])
     assert target.read_bytes() == source.read_bytes() == b'new content'
@@ -1349,6 +1349,38 @@ def test_replacement_undo_rejects_changed_ntfs_backup(tmp_path, monkeypatch, whe
     assert target.read_bytes() == b'old content' and target.stat().st_ino == old_id
     assert source.read_bytes() == b'new content' and control.read_bytes() == b'untouched'
     assert not reloaded.history
+
+
+def test_replacement_undo_resume_preserves_a_byte_identical_foreign_target(tmp_path):
+    source_dir, target_dir, state = (tmp_path / name for name in ('source','target','state'))
+    source_dir.mkdir()
+    target_dir.mkdir()
+    source, target = source_dir / 'file.txt', target_dir / 'file.txt'
+    source.write_bytes(b'new bytes')
+    target.write_bytes(b'old bytes')
+    original = target.stat().st_ino
+    engine = FileEngine(state)
+    engine.transfer([source], target_dir, conflict='replace')
+    operation = engine.history[0]
+    record = operation['records'][0]
+    engine._undo_ntfs_replacement(record, target, Path(record['backup']))
+    # Simulate a process stopped before removing the record from its history.
+    parked = target_dir / 'retained original.txt'
+    target.rename(parked)
+    target.write_bytes(b'old bytes')
+    foreign = target.stat().st_ino
+    assert foreign != original
+    started_again = FileEngine(state)
+    with pytest.raises(SafetyError, match='destination path is occupied'):
+        started_again.undo(operation['id'])
+    assert target.stat().st_ino == foreign
+    assert started_again.history[0]['undo_error']['code'] == 'target_occupied'
+    target.rename(target_dir / 'independent file.txt')
+    parked.rename(target)
+    started_again.undo(operation['id'])
+    assert target.stat().st_ino == original
+    assert (target_dir / 'independent file.txt').stat().st_ino == foreign
+    assert source.read_bytes() == b'new bytes' and not started_again.history
 
 
 @pytest.mark.parametrize('queued', [False, True])

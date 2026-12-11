@@ -18,10 +18,16 @@ def describe_undo_conflict(details, german=True):
                             'Undo stopped. The original path is occupied.'),
         'backup_changed': ('Rückgängig gestoppt. Die Sicherungsdatei wurde geändert oder konnte nicht geprüft werden.',
                             'Undo stopped. The backup file changed or could not be verified.'),
+        'target_occupied': ('Rückgängig gestoppt. Der Zielpfad ist belegt.',
+                            'Undo stopped. The destination path is occupied.'),
+        'cancelled': ('Rückgängig abgebrochen. Der Vorgang kann erneut gestartet werden.',
+                      'Undo cancelled. You can retry the operation.'),
     }
     code, path = details.get('code'), details.get('path')
     text = messages.get(code) if isinstance(code, str) else None
-    return text[0 if german else 1] + '\n' + path if text and isinstance(path, str) else ''
+    if not text:
+        return ''
+    return text[0 if german else 1] + ('\n' + path if isinstance(path, str) else '')
 
 
 def describe(operation, german=True):
@@ -82,8 +88,12 @@ class HistoryCard(QWidget):
         records = operation['records']
         partial = operation.get('error') or any(r.get('reverted') for r in records)
         status = ('Teilweise abgeschlossen / Rücknahme offen' if de else 'Partial completion / undo pending') if partial else ('Gespeichert · Rücknahme wird geprüft' if de else 'Saved · undo requires verification')
-        if describe_undo_conflict(operation.get('undo_error'), de):
-            status = 'Rückgängig gestoppt' if de else 'Undo stopped'
+        undo_error = operation.get('undo_error')
+        if describe_undo_conflict(undo_error, de):
+            if undo_error['code'] == 'cancelled':
+                status = 'Rückgängig abgebrochen' if de else 'Undo cancelled'
+            else:
+                status = 'Rückgängig gestoppt' if de else 'Undo stopped'
         if operation['label'] == 'provider_trash':
             status = ('Teilweise abgeschlossen' if de else 'Partially completed') if partial else ('Beim Anbieter wiederherstellen' if de else 'Restore using the provider trash')
         if operation.get('provider_sync_unverified'):

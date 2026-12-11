@@ -257,17 +257,19 @@ def locked_undo_backup(path, check=None):
         handle = open_backup()
         cleanup.callback(handle.Close)
         @native_errors
-        def checksum():
-            attributes = win32file.GetFileInformationByHandle(handle)[0]
-            if attributes & (win32con.FILE_ATTRIBUTE_DIRECTORY | win32con.FILE_ATTRIBUTE_REPARSE_POINT):
+        def backup_proof():
+            info = win32file.GetFileInformationByHandle(handle)
+            if info[0] & (win32con.FILE_ATTRIBUTE_DIRECTORY | win32con.FILE_ATTRIBUTE_REPARSE_POINT):
                 raise OSError('Undo backup is no longer a regular file')
+            volume_serial, file_index_high, file_index_low = info[4], info[8], info[9]
             digest = sha256()
             while True:
                 if check:
                     check()
                 _, data = win32file.ReadFile(handle, 1024 * 1024)
                 if not data:
-                    return digest.hexdigest()
+                    return {'digest': digest.hexdigest(),
+                            'identity': [volume_serial, file_index_high, file_index_low]}
                 digest.update(data)
 
         def restore(target):
@@ -282,7 +284,7 @@ def locked_undo_backup(path, check=None):
             if not rename(int(handle), 3, buffer, len(buffer)):  # FileRenameInfo, without replacement
                 raise ctypes.WinError(ctypes.get_last_error())
 
-        yield checksum(), restore
+        yield backup_proof(), restore
 
 
 def folder_identity(path, info):
