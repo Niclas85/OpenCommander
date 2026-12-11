@@ -1556,6 +1556,8 @@ class MainWindow(QMainWindow):
         self.transfers.generic_engine = engine
         self.busy = self.operation_running = True
         self.transfers.generic_running = True
+        if hasattr(callback, 'transfer_predecessors'):
+            self.transfers.parallel_file_action = callback
         for card in self.history_cards.values():
             if card:
                 card.undo_button.setEnabled(False)
@@ -1637,6 +1639,7 @@ class MainWindow(QMainWindow):
                 from .history_ui import describe_undo_conflict
                 error_text = describe_undo_conflict(error.details, self.language == 'de')
             self.transfers.generic_running = False
+            self.transfers.parallel_file_action = None
             self.transfers.sync_busy()
             timer.stop()
             timer.deleteLater()
@@ -1988,13 +1991,18 @@ class MainWindow(QMainWindow):
             return
         engine = self.engine.fork()
         def action():
-            return move_to_trash(self, engine, selections) if selections is not None else engine.trash(paths)
+            if selections is not None:
+                return move_to_trash(self, engine, selections)
+            if os.name == 'nt' and any(provider_for(self, path) for path in paths):
+                raise SafetyError(unavailable_message())
+            return engine.trash(paths)
         action.engine = engine
         action.reserved = list(dict.fromkeys(pair for path in paths for pair in resources(
             dict(sources=[str(path)], directory=str(path.parent), move=True))))
         if pcloud_trash:
             from .windows_mounts import pcloud_trash_mounts
             action.reserved.extend((root, True) for root in pcloud_trash_mounts(self))
+            action.transfer_predecessors = frozenset(self.transfers.cards)
         action.label = ('Entfernen' if self.language == 'de' else 'Remove') + f' · {len(paths)} ' + ('Elemente' if self.language == 'de' else 'items')
         action.finished = finished
         def removed(operation):

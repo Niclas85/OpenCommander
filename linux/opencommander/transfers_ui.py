@@ -374,6 +374,7 @@ class TransferOverview(QWidget):
         self.cards = {}
         self.active = {}
         self.generic_running = False
+        self.parallel_file_action = None
         self.page_index = 0
         self.pool = QThreadPool(self)
         self.pool.setMaxThreadCount(4)
@@ -515,22 +516,30 @@ class TransferOverview(QWidget):
         reserved = getattr(callback, 'reserved', None)
         if reserved is None or self.generic_running:
             return False
-        # Saved/paused transfers also retain their sources and destinations.
-        return not any(conflicts(reserved, card.reserved) for card in self.cards.values()
-                       if card.state not in ('complete', 'cancelled'))
+        # Saved/paused predecessors retain their sources and destinations.
+        predecessors = getattr(callback, 'transfer_predecessors', None)
+        return not any(conflicts(reserved, card.reserved) for identifier, card in self.cards.items()
+                       if card.state not in ('complete', 'cancelled')
+                       and (predecessors is None or identifier in predecessors or identifier in self.active))
 
     def pump(self):
         w = self.window
-        if w.closing or self.generic_running or (w.busy and not w.operation_running):
+        if w.closing or (self.generic_running and self.parallel_file_action is None) or (w.busy and not w.operation_running):
             self.sync_busy()
             self.render()
             return
+        file_actions = [self.parallel_file_action] if self.parallel_file_action else []
         for callback, after, identifier in list(w.operation_queue):
             if identifier is None:
-                if (self.can_run_file_action(callback) if hasattr(callback, 'reserved') else not self.active and not w.transfers_paused):
+                parallel = hasattr(callback, 'transfer_predecessors')
+                if not self.generic_running and (self.can_run_file_action(callback) if hasattr(callback, 'reserved')
+                                                 else not self.active and not w.transfers_paused):
                     w.operation_queue.remove((callback, after, identifier))
                     w.run_operation(callback, after)
-                break
+                if not parallel:
+                    break
+                file_actions.append(callback)
+                continue
             if w.transfers_paused:
                 continue
             if len(self.active) >= self.parallel.checkedId():
@@ -540,7 +549,9 @@ class TransferOverview(QWidget):
                      and (c.job['created'] < card.job['created'] or c.job['id'] in self.active)]
             blockers = [c for c in prior if conflicts(card.reserved, c.reserved)]
             card.blocked_by = tuple(', '.join(Path(p).name for p in c.job['sources']) + ' [' + c.job['id'][:8] + ']' for c in blockers)
-            if blockers:
+            card.blocked_by += tuple(action.label for action in file_actions
+                                     if identifier not in action.transfer_predecessors and conflicts(card.reserved, action.reserved))
+            if card.blocked_by:
                 card.state = 'waiting'
                 continue
             w.operation_queue.remove((callback, after, identifier))

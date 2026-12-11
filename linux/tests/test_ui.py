@@ -3623,41 +3623,63 @@ def test_file_model_formats_only_requested_cells_and_handles_invalid_dates(windo
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows mounted pCloud aliases')
-def test_pcloud_trash_reserves_mounted_aliases(window, monkeypatch, tmp_path):
+def test_pcloud_trash_reserves_mounted_aliases(window, app, monkeypatch, tmp_path):
+    from threading import Event
     from types import SimpleNamespace
     from opencommander import cloud_trash, provider_mounts
-    from opencommander.transfers_ui import conflicts, resources
+    from opencommander.transfers_ui import conflicts
 
     mounted = tmp_path / 'external mount'
     mounted.mkdir()
     monkeypatch.setattr(provider_mounts, '_roots', {mounted})
     direct = tmp_path / 'direct provider' / 'file.txt'
-    alias = mounted / 'same-object.txt'
-    job = window.engine.transfers.create([alias], window.panes[1].directory, 'keep')
-    job.update(status='paused', manual_pause=True)
-    window.engine.transfers.save(job)
-    card = window.transfers.add(job)
-    launched = []
+    destination = window.panes[1].directory
+    prior = window.engine.transfers.create([mounted / 'earlier.txt'], destination, 'keep')
+    prior.update(status='paused', manual_pause=True)
+    window.engine.transfers.save(prior)
+    card = window.transfers.add(prior)
+    launched = Event()
+    release = Event()
 
     def fake_remove(main, engine, selections):
-        launched.append(selections)
+        launched.set()
+        assert release.wait(12)
         return dict(records=[])
+
+    def copy(path, content):
+        path.write_bytes(content)
+        job = window.engine.transfers.create([path], destination, 'keep')
+        window.transfers.submit(job['id'])
+        return window.transfers.cards[job['id']]
 
     monkeypatch.setattr(cloud_trash, 'move_to_trash', fake_remove)
     selection = SimpleNamespace(profile={'kind': 'pcloud'})
     finished = []
-    window.run_trash([direct], lambda value, error: finished.append(error), selections=[(selection, None)])
-    assert not launched
-    assert len(window.operation_queue) == 1
-    action = window.operation_queue[0][0]
-    assert conflicts(action.reserved, card.reserved)
-    local = resources(dict(sources=[str(tmp_path / 'local.txt')], directory=str(tmp_path / 'unrelated')))
-    assert not conflicts(action.reserved, local)
-    card.state = 'cancelled'
-    window.engine.transfers.delete(job['id'])
-    window.transfers.pump()
-    wait(QApplication.instance(), lambda: bool(finished))
-    assert len(launched) == 1 and finished == [None]
+    try:
+        window.run_trash([direct], lambda value, error: finished.append(error), selections=[(selection, None)])
+        assert not launched.is_set()
+        assert len(window.operation_queue) == 1
+        action = window.operation_queue[0][0]
+        assert conflicts(action.reserved, card.reserved)
+        overlap = copy(mounted / 'same-object.txt', b'alias source')
+        first = copy(tmp_path / 'independent-before.txt', b'first local copy')
+        wait(app, lambda: first.state == 'complete')
+        assert overlap.state == 'waiting' and not launched.is_set()
+        assert (destination / 'independent-before.txt').read_bytes() == b'first local copy'
+
+        card.state = 'cancelled'
+        window.engine.transfers.delete(prior['id'])
+        window.transfers.pump()
+        wait(app, launched.is_set)
+        second = copy(tmp_path / 'independent-during.txt', b'second local copy')
+        wait(app, lambda: second.state == 'complete')
+        assert overlap.state == 'waiting' and not finished
+        assert (destination / 'independent-during.txt').read_bytes() == b'second local copy'
+        assert not (destination / 'same-object.txt').exists()
+    finally:
+        release.set()
+    wait(app, lambda: bool(finished) and overlap.state == 'complete')
+    assert finished == [None] and (destination / 'same-object.txt').read_bytes() == b'alias source'
 
 
 def test_transfer_duration_and_idle_rendering(window, monkeypatch):
