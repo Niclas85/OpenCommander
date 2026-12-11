@@ -40,7 +40,7 @@ Die bisherige Fallmatrix hat 158 Zeilen und dokumentiert 127 bestandene sowie 31
 - Google Drive bestätigte den Papierkorbzustand anhand der Objekt-IDs für Datei, nichtleeren Ordner und Google-Dokument. Die Kontroll-Datei blieb erreichbar. Die Wiederherstellung erfolgte beim Anbieter. Der Inhalt und der Google-Dokumenttyp blieben erhalten. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Lokales HTTPS-WebDAV lehnte das nicht vertrauenswürdige Zertifikat und das falsche Passwort getrennt ab. Der gültige Zugang öffnete den Bereich. Unicode-Upload und -Download stimmten überein. Der Test änderte den Windows-Zertifikatsspeicher nicht. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Drei lokale NTFS-Kopien und zwei HTTPS-WebDAV-Kopien nutzten dieselbe Warteschlange. Beim Senken auf 2 liefen alle begonnenen Vorgänge weiter. Der fünfte begann erst bei freiem Platz. Alle fünf Zielprüfsummen stimmten und die gespeicherte Grenze wurde erneut geladen. Der Lauf verwendete abgeglichenen Windows-Paketcode. [Einzelbeleg](../evidence/windows-goal-local/windows-708-mixed-queue-c99c270.json)
-- Im historischen Regressionsregister stehen 284 Fälle zur individuellen Prüfung aus und 10 haben dokumentierte offene Voraussetzungen. Sechs Einzelergebnisse sind dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
+- Im historischen Regressionsregister stehen 283 Fälle zur individuellen Prüfung aus. 10 haben dokumentierte offene Voraussetzungen, ein Fall ist teilbelegt und sechs Einzelergebnisse sind vollständig dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
 
 ## Automatisierter Vorlauf mit c99c270
 
@@ -77,3 +77,9 @@ Der zunächst übersprungene Wechsel des rclone-Laufzeitpakets wurde separat nac
 Ein separater Linux-Kontrolllauf in WSL2 ergab 79 bestanden, 0 fehlgeschlagen und 1 übersprungen. Der Lauf prüfte Papierkorb, Cloud-Dateiliste, Anmeldung und Serververbindungen des gemeinsamen Codes. [JUnit-Bericht](../../build/qa-macos-708-onedrive-20261211/linux-shared-code.xml)
 
 Windows erkannte den exFAT-Datenträger E: mit dem Status «Full Repair Needed». Für einen erneuten physischen Wechseltest fehlen ein gesundes Testmedium und ein zweites entbehrliches Medium mit demselben Laufwerksbuchstaben. [Datenträgerbeleg](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)
+
+## Übertragungen und volles Ziel in der entpackten EXE
+
+Die Windows-EXE zeigte bei 50 abgeschlossenen Aufträgen und einem manuell pausierten Auftrag die Seite 1/2. Alle 50 Zielinhalte und die 51 Quelldateien entsprachen ihren SHA-256-Werten. Beim geplanten Seitenwechsel überlagerte die Windows-Firewallabfrage für Rclone das Fenster. Der Seitenwechsel und das Aufräumen bleiben für diese EXE separat offen. [Nachweis](../evidence/windows-goal-local/windows-708-queue-pages-and-full-target-cd994f8.json)
+
+REG-XP-016 wurde mit 11 MiB Testdaten im selben Paket nachgestellt. Nach einer vorbereiteten Pause mit 1 MiB bestätigte die EXE beim Wiederanlauf 6 MiB und meldete dann den vollen Datenträger. Nach Vergrössern des isolierten Testabbilds schloss der nächste EXE-Start denselben Auftrag ab. Ziel, Quelle und Kontroll-Datei wurden unabhängig geprüft. Ein Abbruch des ursprünglichen Prozesses in einer separaten Windows-VM und der Fortsetzen-Knopf nach ENOSPC sind weiterhin separat zu prüfen. [Nachweis](../evidence/windows-goal-local/windows-708-queue-pages-and-full-target-cd994f8.json)
