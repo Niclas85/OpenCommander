@@ -23,7 +23,7 @@ Die 19 Ansichten stammen aus dem vollständig entpackten Prüf-ZIP von `d400052`
 
 ## Abnahme und offene Varianten
 
-Die bisherige Fallmatrix hat 158 Zeilen und dokumentiert 127 bestandene sowie 31 offene Fälle aus den jeweils angegebenen Windows-Paketen. Diese Zahlen gelten als historischer Stand. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
+Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 126 bestandene, 31 blockierte und einen fehlgeschlagenen Fall aus den jeweils angegebenen Windows-Paketen. Ein bestandener Vorlauf wurde nach dem fehlgeschlagenen FTP-Rückgängig-Nachtest neu eingestuft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
 - Der vorige Windows-Regressionslauf zum Layoutstand `1ff9d5b` ergab 724 bestanden, 4 fehlgeschlagen und 8 übersprungen. Das kleine Fenster erhielt eine scrollbare Werkzeugleiste und eine begrenzte Transferüberschrift. Die Tests der Ziehvorschau berücksichtigen die Begrenzung am Fensterrand. Der Videotest bestand im gezielten Nachlauf. Der anschliessende gezielte Lauf ergab 9 bestanden. [Gesamtlauf](../../build/qa-macos-708-layout-20261211/windows-regression.xml) · [Gezielter Nachlauf](../../build/windows-708-offscreen-failures-recheck.xml)
@@ -40,7 +40,7 @@ Die bisherige Fallmatrix hat 158 Zeilen und dokumentiert 127 bestandene sowie 31
 - Google Drive bestätigte den Papierkorbzustand anhand der Objekt-IDs für Datei, nichtleeren Ordner und Google-Dokument. Die Kontroll-Datei blieb erreichbar. Die Wiederherstellung erfolgte beim Anbieter. Der Inhalt und der Google-Dokumenttyp blieben erhalten. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Lokales HTTPS-WebDAV lehnte das nicht vertrauenswürdige Zertifikat und das falsche Passwort getrennt ab. Der gültige Zugang öffnete den Bereich. Unicode-Upload und -Download stimmten überein. Der Test änderte den Windows-Zertifikatsspeicher nicht. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Drei lokale NTFS-Kopien und zwei HTTPS-WebDAV-Kopien nutzten dieselbe Warteschlange. Beim Senken auf 2 liefen alle begonnenen Vorgänge weiter. Der fünfte begann erst bei freiem Platz. Alle fünf Zielprüfsummen stimmten und die gespeicherte Grenze wurde erneut geladen. Der Lauf verwendete abgeglichenen Windows-Paketcode. [Einzelbeleg](../evidence/windows-goal-local/windows-708-mixed-queue-c99c270.json)
-- Im historischen Regressionsregister stehen 273 Fälle zur individuellen Prüfung aus. 10 haben dokumentierte offene Voraussetzungen, ein Fall ist teilbelegt, ein Fehler ist reproduziert und fünfzehn Einzelergebnisse sind vollständig dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
+- Im historischen Regressionsregister stehen 272 Fälle zur individuellen Prüfung aus. 10 haben dokumentierte offene Voraussetzungen, ein Fall ist teilbelegt, ein Fall ist fehlgeschlagen und sechzehn Einzelergebnisse sind vollständig dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
 
 ## Automatisierter Vorlauf mit c99c270
 
@@ -158,3 +158,19 @@ Einzelumbenennung, Rückgängig und früh oder spät belegte Ziele bestanden. Be
 Der normale Paketzusammenbau scheiterte beim Kopieren der Abhängigkeiten am freien Speicher auf C:. Das portable Prüfpaket enthält die neu eingefrorenen GUI- und Hilfsprogramme sowie den geänderten Quelltext. Die übrigen Dateien wurden per SHA-256 gegen das vorherige ZIP abgeglichen. Der Vergleich der eingebetteten Module wies in beiden Exe-Dateien ausschliesslich das geänderte Modul nach. Starttest und Laufzeitprüfung bestanden. [OpenCommander.exe](../../build/qa-smb-case-undo-d4bd0a8/portable/OpenCommander/OpenCommander.exe) · [680 SHA-256-Prüfsummen](../../build/qa-smb-case-undo-d4bd0a8/portable/SHA256SUMS) · [Paketvergleich](../../build/qa-smb-case-undo-d4bd0a8/portable-comparison.json)
 
 SHA-256 der Manifestdatei `dccc970633c16786dad5ae793cde6f5481780b9617e3d2c360063ca460923e89`. Der gezielte Windows-Nachlauf für Umbenennen und Rückgängig ergab 31 bestandene Tests. Unter Linux blieb eine Datei mit abweichender Schreibweise beim Konflikt erhalten. [Windows-JUnit](../../build/qa-cloud-auth-fa96067/smb-case-undo-targeted.xml) · [Linux-Kontrolle](../../build/qa-smb-case-undo-d4bd0a8/linux-rename.log)
+
+
+## Frische SMB-Vorschau bei der Mehrfachumbenennung
+
+REG-XP-107 bestand mit dem Windows-Paket aus `442328e`. Die Prüfung liest die Metadaten von SMB-Ordnern bei Vorschau und Ausführung erneut. Beim frischen Ordner wurden Datei und Unterordner ohne zusätzliche Vorbereitung umbenannt. Die App stoppte bei einer realen Änderung zwischen Vorschau und Ausführung. Beim verspäteten Konflikt blieben die belegte Datei und beide Quellen erhalten. Der Rollback machte den bereits ausgeführten ersten Schritt rückgängig. 41 gezielte Windows-Tests bestanden. [SMB-Nachtest](../evidence/windows-goal-local/reg-xp-107-windows-smb-preview-442328e.json) · [JUnit](../../build/qa-smb-case-undo-d4bd0a8/smb-directory-metadata-targeted.xml)
+
+Das neue ZIP wurde auf C: erstellt. Alle 680 ZIP-Einträge sind bytegleich mit dem Ordner, aus dem die neue EXE den Starttest bestand. [Windows-x64-ZIP](../../build/qa-smb-metadata-refresh-442328e/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-smb-metadata-refresh-442328e/SHA256SUMS)
+
+
+## Leere und beschädigte ZIP-Dateien auf FTP
+
+In d4bd0a8 meldete die App für ein leeres ZIP «Abgeschlossen». a7a33e9 meldet getrennt, dass das Archiv leer oder beschädigt ist. Bei beiden direkten Tests auf einem eigenen FTP-Server rief die App keine Erstellung des Staging-Ordners auf. Quelle, Ziel und Historie blieben unverändert. Ein gültiges Archiv veröffentlichte die Unicode-Datei und einen leeren Unterordner. Das erneute Öffnen der gespeicherten FTP-Verbindung und des Historieneintrags in einem eigenen Prozess gelang. Der Rückgängig-Vorgang wurde mit dem gespeicherten Fingerabdruck abgeblockt. Nur die Änderungszeit des Hauptordners wich nach dem neuen Prozess ab. Die entpackten Originalbytes blieben erhalten. [FTP-Nachweis](../evidence/windows-goal-local/reg-arch-01-windows-ftp-extraction-a7a33e9.json)
+
+22 gezielte Windows-Tests bestanden. Darunter ist das Ersetzen des Quellarchivs nach dem Schliessen des Lesezugriffs mit anschliessender Rücknahme. Der Linux-Kontrolllauf prüfte leere, beschädigte und gültige ZIPs sowie Rückgängig. [Windows-JUnit](../../build/qa-ftp-empty-archive-5093e4e/archive-final-targeted.xml) · [Linux-Beleg](../../build/qa-archive-final-a7a33e9/linux-controls.log)
+
+Alle 680 Einträge im ZIP aus `a7a33e9` wurden per SHA-256 gegen das portable Paket geprüft. Die EXE in diesem Ordner bestand den Starttest. Das zweite Entpacken auf C: brach wegen fehlenden freien Speichers ab. [Windows-x64-ZIP](../../build/qa-archive-final-a7a33e9/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-archive-final-a7a33e9/SHA256SUMS) · [Starttest](../../build/qa-archive-final-a7a33e9/package-smoke.json)

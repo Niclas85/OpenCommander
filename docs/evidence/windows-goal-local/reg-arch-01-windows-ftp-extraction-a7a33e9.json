@@ -1,0 +1,123 @@
+{
+  "case": "REG-ARCH-01",
+  "baseline_commit": "d4bd0a8",
+  "baseline_empty_zip_status": "Completed",
+  "corrections": [
+    "5093e4e",
+    "a7a33e9"
+  ],
+  "real_loopback_ftp_retest": {
+    "Empty.zip": {
+      "status": "Archiv enth\u00e4lt keine Eintr\u00e4ge / Archive contains no entries",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Corrupt.zip": {
+      "status": "File is not a zip file",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Valid.zip": {
+      "status": "Completed",
+      "target_clean": false,
+      "staging_calls": 1,
+      "source_unchanged": true,
+      "history_count": 1,
+      "unicode_and_empty_folder": true,
+      "mounted_metadata_before_process_restart": {
+        ".": {
+          "device": 996322374,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796986571951709900,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 996322374,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796986571000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 996322374,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796986572000000000,
+          "sha256": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+        }
+      },
+      "separate_process_undo": true,
+      "mounted_metadata_after_process_restart": {
+        ".": {
+          "device": 996322374,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796986571000000000,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 996322374,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796986571000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 996322374,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796986572000000000,
+          "sha256": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+        }
+      },
+      "stored_proof_version": 2,
+      "stored_proof_exists": true,
+      "undo_safely_preserved_published_data": true,
+      "undo_restored_target": false,
+      "undo_status": "Undo stopped: file changed or cannot be verified.\nTEST_MOUNT\\target\\Docs"
+    },
+    "source_hashes": {
+      "Corrupt.zip": "78f011e7a94548ab24c411ab7ea133070f165dc877b5b59014317aac3782a2a8",
+      "Empty.zip": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+      "Original control.txt": "85f6261e490d6e5f4d6e1e090ac348f44d82b889e4b6e4809a878978a328de49",
+      "Valid.zip": "81c1e9364da7ef3b87dd18b5d29b13f5308aa176152f618ffddaa479a099dbef"
+    },
+    "source_control_after_undo": true,
+    "windows_exe_sha256": "61aa3c9cbaab001d10f05d7de9ab52639b5919d167bd6bac9d66d35b1b628459"
+  },
+  "windows_package": {
+    "product_commit": "a7a33e9",
+    "archive_sha256": "590565fa88a990c40d8eb12f64fd181aa4c1fb861b3a0b6fcd2c96fd351cb752",
+    "manifest_sha256": "0dc913803bfa9f0b4a913d565a2e07c25ea3a7e0c6594d33f8a046e5326f4ef8",
+    "checked_file_count": 680,
+    "exe_sha256": "61aa3c9cbaab001d10f05d7de9ab52639b5919d167bd6bac9d66d35b1b628459",
+    "extracted_zip_verified": false,
+    "archive_and_portable_each_file_verified": true,
+    "separate_extraction_error": "Disk space exhausted while writing a duplicate extraction"
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "changed_metadata_after_restart": {
+    ".": {
+      "mtime_ns": [
+        1796986571951709900,
+        1796986571000000000
+      ]
+    },
+    "Empty": {},
+    "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {}
+  },
+  "windows_targeted_tests_passed": 22,
+  "linux_wsl_control": "empty and invalid ZIP, valid extraction, batch rename and persistent local undo passed"
+}

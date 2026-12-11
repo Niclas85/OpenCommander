@@ -1,0 +1,55 @@
+{
+  "case": "REG-XP-107",
+  "baseline": "reg-xp-105-107-windows-smb-rename-d4bd0a8.json",
+  "comparison": {
+    "new_smb_directories": 30,
+    "initial_write_time_differed": 30,
+    "refreshes_stable": 30,
+    "file_mutation_trials": 20,
+    "changed_write_times_detected": 20
+  },
+  "correction": "442328e",
+  "recheck": {
+    "native_smb": true,
+    "actual_post_preview_mutation_rejected": true,
+    "file_and_nonempty_folder": true,
+    "reopened_undo": true,
+    "late_collision_reported": true,
+    "first_rename_rolled_back": true,
+    "both_sources_and_late_occupant_preserved": true,
+    "package_bytecode_verified": true,
+    "checked_sha256": {
+      "A-Datei.txt": "7dd5ca7072439b6fe1c33374c3a17df9c70e58e8cd61856f19d429af7ae6eeea",
+      "Z-Ordner": "31a19043aed70b6751741ca1e096af5862b080b6cff9545e479ec4e096018599"
+    },
+    "fixture_removed": true
+  },
+  "package": {
+    "product_commit": "442328e",
+    "manifest_sha256": "1e00585d0afc4bb75e79d4b0c91536dec48b53eb6345e95bc1a958e8e5a014f8",
+    "archive_sha256": "c8fa7e7f68fe24a3a3d06afb826e7c1e06a30428b332f42d1910d2836d3b44e3",
+    "exe_sha256": "ca50047729e27b794092a11732af23d7b96256241376a877723d2020a7020e4b",
+    "checked_file_count": 680,
+    "replaced_files": [
+      "OpenCommander.exe",
+      "helpers/OpenCommanderHelper.exe",
+      "source/linux/opencommander/commander_tools.py"
+    ],
+    "frozen": {
+      "OpenCommander.exe": {
+        "modules": 495,
+        "changed": [
+          "opencommander.commander_tools"
+        ]
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "modules": 476,
+        "changed": [
+          "opencommander.commander_tools"
+        ]
+      }
+    },
+    "extracted_zip_verified": false
+  },
+  "focused_windows_tests_passed": 41
+}
