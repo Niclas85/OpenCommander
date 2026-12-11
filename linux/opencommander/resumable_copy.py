@@ -89,6 +89,52 @@ def verify_written_copy(engine, source, target, expected):
     verify_read_source(engine, source, expected)
 
 
+def written_file_has_size(engine, target, size, expected, just_written):
+    missing = None
+    try:
+        actual = target.lstat().st_size
+    except FileNotFoundError as error:
+        actual = None
+        missing = error
+    if actual == size:
+        return True
+    if just_written and os.name == 'nt' and (actual is None or actual < size):
+        from .provider_mounts import managed, portable
+        if managed(target) and not portable(target):
+            return wait_for_staged_upload(engine, target, size, expected, actual)
+    if missing is not None:
+        raise missing
+    return False
+
+
+def wait_for_staged_upload(engine, target, size, expected, actual):
+    # WinFsp can return from closing a staged upload before rclone publishes
+    # its full contents in the mount. Keep the job uncommitted until readback.
+    idle_until = time.monotonic() + 120
+    confirmed = actual if actual is not None else -1
+    while time.monotonic() < idle_until:
+        engine.check_cancel()
+        try:
+            actual = target.lstat().st_size
+        except FileNotFoundError:
+            actual = None
+        if actual == size:
+            engine.report_transfer('verifying', target.name)
+            if digest_file(engine, target) != expected:
+                raise SafetyError('Prüfsumme der Zwischendatei stimmt nicht überein / '
+                                  f'Staged upload checksum mismatch: {target}')
+            return True
+        if actual is not None and actual > size:
+            return False
+        if actual is not None and actual > confirmed:
+            confirmed = actual
+            idle_until = time.monotonic() + 120
+        time.sleep(0.25)
+    engine.check_cancel()
+    raise SafetyError('Upload der Zwischendatei nicht bestätigt. Verbindung prüfen und Fortsetzen wählen. / '
+                      f'Staged upload not confirmed. Check the connection and choose Resume: {target}')
+
+
 def verify_saved_file(engine, target, size, expected):
     engine.transfer_metrics.pop('verification_source', None)
     baseline = engine.transfer_metrics['resume_bytes_checked']
@@ -246,10 +292,11 @@ def copy_file(engine, source, target):
                 engine.transfer_metrics['bytes_resumed'] += offset
                 if fd is not None:
                     write_rest(engine, inp, fd, source, target, digest)
-                if signature(source.lstat()) != current or target.lstat().st_size != info.st_size:
+                expected_digest = digest.hexdigest()
+                if (signature(source.lstat()) != current or
+                        not written_file_has_size(engine, target, info.st_size, expected_digest, fd is not None)):
                     engine.check_cancel()
                     raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
-            expected_digest = digest.hexdigest()
             if restarted_windows_upload:
                 from .windows_mounts import settle
                 settle(target)

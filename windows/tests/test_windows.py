@@ -41,6 +41,39 @@ def test_native_paths_and_drive_identity(tmp_path):
     assert not windows_native.remote_location(tmp_path)
 
 
+@pytest.mark.parametrize('expected,match', [(b'good', True), (b'bad!', False)])
+def test_delayed_rclone_upload_is_read_back_before_accepting_size(tmp_path, monkeypatch, expected, match):
+    from hashlib import sha256
+    from opencommander import provider_mounts, resumable_copy
+
+    target = tmp_path / 'upload.bin'
+    target.write_bytes(b'good')
+    lstat = Path.lstat
+    pending = iter((None, 2))
+
+    def delayed_stat(path):
+        if path == target:
+            try:
+                size = next(pending)
+            except StopIteration:
+                return lstat(path)
+            if size is None:
+                raise FileNotFoundError(path)
+            return SimpleNamespace(st_size=size)
+        return lstat(path)
+
+    monkeypatch.setattr(Path, 'lstat', delayed_stat)
+    monkeypatch.setattr(provider_mounts, 'managed', lambda path: path == target)
+    monkeypatch.setattr(resumable_copy.time, 'sleep', lambda _: None)
+    engine = FileEngine(tmp_path / 'state')
+    expected_hash = sha256(expected).hexdigest()
+    if match:
+        assert resumable_copy.written_file_has_size(engine, target, len(expected), expected_hash, True)
+    else:
+        with pytest.raises(SafetyError, match='Staged upload checksum mismatch'):
+            resumable_copy.written_file_has_size(engine, target, len(expected), expected_hash, True)
+
+
 def test_local_directory_listing_preserves_windows_metadata(tmp_path):
     import _winapi
     import win32con
