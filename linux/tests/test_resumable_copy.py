@@ -530,6 +530,62 @@ def test_cancel_paused_copy_when_destination_disconnected_retains_checkpoint(fix
         assert not destination.exists()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows SMB partial identity')
+@pytest.mark.parametrize('tamper', ['valid-prefix', 'replacement', 'changed-byte'])
+def test_windows_smb_shortened_staging_preserves_verified_identity(fixture, monkeypatch, tamper):
+    from opencommander import resumable_copy as copies
+
+    engine, source, target = fixture
+    monkeypatch.setattr(copies, 'is_windows_smb_partial', lambda _: True, raising=False)
+    payload = source / 'file.bin'
+    data = b'abcd' * (768 * 1024)
+    payload.write_bytes(data)
+    job = engine.transfers.create([payload], target, 'keep', guards_for([payload, target]))
+    pause_after_block(engine)
+    with pytest.raises(Cancelled):
+        run(engine, job)
+    saved = engine.transfers.get(job['id'])
+    partial = Path(saved['roots'][0]['staging']) / 'payload'
+    original_inode = partial.stat().st_ino
+    prefix_size = 512 * 1024
+    if tamper == 'replacement':
+        partial.rename(source / 'moved-original')
+        partial.write_bytes(data[:prefix_size])
+    else:
+        with partial.open('r+b') as stream:
+            stream.truncate(prefix_size)
+            if tamper == 'changed-byte':
+                stream.write(b'X')
+    previous = partial.read_bytes()
+    started = FileEngine(engine.state_dir)
+    if tamper != 'valid-prefix':
+        with pytest.raises(SafetyError, match='Partial data mismatch|SMB partial file was replaced'):
+            run(started, saved)
+        assert partial.read_bytes() == previous and not (target / payload.name).exists()
+        return
+
+    report = started.report_transfer
+
+    def pause_after_verification(phase, name=''):
+        report(phase, name)
+        if phase == 'checking_partial' and started.bytes_done == prefix_size:
+            started.pause.set()
+            started.manual_pause = True
+            raise Cancelled('pause after correcting the progress')
+
+    started.report_transfer = pause_after_verification
+    with pytest.raises(Cancelled, match='after correcting the progress'):
+        run(started, saved)
+    saved = started.transfers.get(job['id'])
+    assert saved['progress']['bytes_done'] == prefix_size
+    assert partial.stat().st_ino == original_inode and partial.read_bytes() == previous
+    reopened = FileEngine(engine.state_dir)
+    run(reopened, saved)
+    published = target / payload.name
+    assert published.stat().st_ino == original_inode and published.read_bytes() == data
+    assert len(reopened.history) == 1
+
+
 def test_changed_completed_staged_file_is_not_published(fixture):
     engine, source, target = fixture
     folder = source / 'folder'

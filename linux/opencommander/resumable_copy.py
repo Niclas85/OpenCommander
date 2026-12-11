@@ -169,6 +169,20 @@ def wait_for_staged_upload(engine, target, size, expected, actual):
                       f'Staged upload not confirmed. Check the connection and choose Resume: {target}')
 
 
+def is_windows_smb_partial(path):
+    if not needs_native_network_readback(path):
+        return False
+    from .operations import windows_smb_share
+    share = windows_smb_share(path)
+    return bool(share and not share.endswith('\\davwwwroot'))
+
+
+def smb_partial_identity(info):
+    if not info.st_ino:
+        return None
+    return [info.st_dev, info.st_ino, info.st_birthtime_ns]
+
+
 def verify_saved_file(engine, target, size, expected):
     engine.transfer_metrics.pop('verification_source', None)
     baseline = engine.transfer_metrics['resume_bytes_checked']
@@ -255,6 +269,8 @@ def copy_file(engine, source, target):
             digest = hashlib.sha256()
             offset = 0
             restarted_windows_upload = False
+            smb_partial = 'smb_partial_identity' in saved or is_windows_smb_partial(target)
+            credited_partial = False
             with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
                 if exists(target):
                     from .provider_mounts import portable, rclone_mount
@@ -269,6 +285,12 @@ def copy_file(engine, source, target):
                         settle(target)
                     with os.fdopen(open_regular(target, os.O_RDONLY), 'rb') as previous:
                         partial_info = os.fstat(previous.fileno())
+                        if smb_partial:
+                            expected_identity = saved.get('smb_partial_identity')
+                            if not expected_identity:
+                                raise SafetyError(f'SMB-Zwischendatei nicht zugeordnet / SMB partial file has no recorded identity: {target}')
+                            if smb_partial_identity(partial_info) != expected_identity:
+                                raise SafetyError(f'SMB-Zwischendatei wurde ersetzt / SMB partial file was replaced: {target}')
                         while True:
                             engine.check_cancel()
                             block = previous.read(1024 * 1024)
@@ -281,6 +303,9 @@ def copy_file(engine, source, target):
                             engine.transfer_metrics.update(partial_bytes_checked=offset,
                                                            partial_bytes_total=partial_info.st_size)
                             engine.report_transfer('checking_partial', source.name)
+                        if smb_partial and (offset != partial_info.st_size or
+                                            signature(os.fstat(previous.fileno())) != signature(partial_info)):
+                            raise SafetyError(f'Zwischenstand geändert / Partial copy changed: {target}')
                         if offset < info.st_size and mounted and os.name == 'nt' and not device:
                             engine.check_cancel()
                             inp.seek(0)
@@ -289,6 +314,12 @@ def copy_file(engine, source, target):
                             # Compare and remove while the verified handle is alive.
                             remove_verified_partial(target, partial_info, offset)
                             restarted_windows_upload = True
+                    if smb_partial:
+                        engine.bytes_done += offset
+                        engine.transfer_metrics['bytes_resumed'] += offset
+                        credited_partial = True
+                        engine.report_transfer('checking_partial', source.name)
+                        engine.check_cancel()
                     # A legacy or interrupted checkpoint can contain a full file.
                     # Its prefix was compared to the source; do not open it for
                     # writing, since cloud mounts may upload on writable close.
@@ -320,13 +351,32 @@ def copy_file(engine, source, target):
                                 'Partial file restarted on resume; completed files retained')
                         else:
                             fd = open_regular(target, os.O_WRONLY | os.O_APPEND)
-                            if os.fstat(fd).st_size != offset:
+                            try:
+                                opened = os.fstat(fd)
+                                if smb_partial and smb_partial_identity(opened) != expected_identity:
+                                    raise SafetyError(f'SMB-Zwischendatei wurde ersetzt / SMB partial file was replaced: {target}')
+                                if opened.st_size != offset or (smb_partial and signature(opened) != signature(partial_info)):
+                                    raise SafetyError(f'Zwischenstand geändert / Partial copy changed: {target}')
+                            except BaseException:
                                 os.close(fd)
-                                raise SafetyError(f'Zwischenstand geändert / Partial copy changed: {target}')
+                                raise
                 else:
+                    if smb_partial and saved.get('smb_partial_identity'):
+                        raise SafetyError(f'SMB-Zwischendatei fehlt / SMB partial file is missing: {target}')
                     fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0), 0o600)
-                engine.bytes_done += offset
-                engine.transfer_metrics['bytes_resumed'] += offset
+                    if smb_partial:
+                        try:
+                            identity = smb_partial_identity(os.fstat(fd))
+                            if not identity:
+                                raise SafetyError(f'SMB meldet keine Dateiidentität / SMB does not report file identity: {target}')
+                            saved['smb_partial_identity'] = identity
+                            store.checkpoint(job['id'], index, relative, saved)
+                        except BaseException:
+                            os.close(fd)
+                            raise
+                if not credited_partial:
+                    engine.bytes_done += offset
+                    engine.transfer_metrics['bytes_resumed'] += offset
                 if fd is not None:
                     write_rest(engine, inp, fd, source, target, digest)
                 expected_digest = digest.hexdigest()
