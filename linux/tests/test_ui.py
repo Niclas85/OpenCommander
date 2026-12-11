@@ -2847,8 +2847,13 @@ def test_external_google_drive_context_and_direct_listing(window, app, monkeypat
     add_cloud_actions(menu, pane)
     submenu = menu.actions()[-1].menu()
     assert submenu.title() == 'Online · Google Drive Nikki'
-    assert submenu.actions()[0].isEnabled()
+    share = submenu.actions()[0]
+    assert share.isEnabled() == (os.name != 'nt')
     if os.name == 'nt':
+        assert share.isVisible()
+        website = next(action for action in submenu.actions()
+                       if action.text() == 'Freigaben im Cloud-Browser verwalten …')
+        assert website.isEnabled()
         from opencommander import provider_mounts
 
         nested_root = root / 'inner'
