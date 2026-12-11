@@ -1,0 +1,51 @@
+{
+  "commit": "1037e1c",
+  "version": "Windows 0.3.25rc13 x64",
+  "package": "build/qa-history-window-1037e1c/unpacked/OpenCommander/OpenCommander.exe",
+  "package_sha256": "f312153634ecfa47fad6edc215736589bf0f0c584eaa147b3817cc57929f1940",
+  "manifest": "build/qa-history-window-1037e1c/artifacts/SHA256SUMS-unpacked",
+  "manifest_sha256": "858f050047282d23d6a1e6aac78fb580a3741998b5178bdb9a69e1b64c47761b",
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "expectation": "A floating history reopens as a separate window. Redocking survives the next application restart.",
+  "actual": "F5 copied one owned fixture. The actual packaged application showed one completed copy and one history row. After closing it with the history detached, a fresh application process showed the same row and redock button in the separate window. The button restored the dock. The next fresh process showed the same history row docked.",
+  "packaged_result": "passed",
+  "fixture_sha256": "55c330c9bf7c26fd562cc0cf660f26a090b1125d4f1ed7a7e11f4caf760970d4",
+  "copied_sha256": "55c330c9bf7c26fd562cc0cf660f26a090b1125d4f1ed7a7e11f4caf760970d4",
+  "control_sha256": "d0da307c178f4b98f5efb3eb7482e47fe7ebc19ebe7b4cdbd3fe57f92b633257",
+  "screenshots": [
+    {
+      "path": "build/qa-history-window-1037e1c/desktop-test/history-docked-after-restart.png",
+      "sha256": "ae273b1e5f0708a91a19f76a56db0d5710b9047507ad16ab368b8bc358d7984a"
+    },
+    {
+      "path": "build/qa-history-window-1037e1c/desktop-test/history-docked.png",
+      "sha256": "30a671e64bbff23c3e09b0d5a014958a40bd4b10c981709cd63cef849dac7685"
+    },
+    {
+      "path": "build/qa-history-window-1037e1c/desktop-test/history-floating-before-restart.png",
+      "sha256": "5fda0c5b5100f29602d0d88392ae4d523a0abe554f4d2454eb6bcba3b2acfcf6"
+    },
+    {
+      "path": "build/qa-history-window-1037e1c/desktop-test/history-restored-after-restart.png",
+      "sha256": "9de79cc59e44691e5e97fdae758c85d1ac8e3c3de73e86bbb25d32dc3b03b3f6"
+    }
+  ],
+  "native_qt": {
+    "tests": [
+      "test_history_details_thumbnail_and_individual_undo",
+      "test_floating_history_can_undo_and_dock_again",
+      "test_windows_history_window_survives_restart_and_stays_docked_after_reattach"
+    ],
+    "result": "3 passed",
+    "junit": "build/qa-history-window-focused.xml",
+    "scope": "Restart as floating and as docked, history row undo, closing the floating window and reopening it from the toolbar."
+  },
+  "acceptance_scope": "Separate Windows history regression with an isolated state directory on the current Windows account."
+}
