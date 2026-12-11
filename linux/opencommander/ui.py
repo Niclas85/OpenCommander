@@ -2434,6 +2434,7 @@ class MainWindow(QMainWindow):
         self.activate(self.active or self.panes[0])
         self.update_places()
         self.reload_history()
+        self.transfers.render()
 
     def scan_integrations(self):
         if self.integration_scanning or self.closing:
