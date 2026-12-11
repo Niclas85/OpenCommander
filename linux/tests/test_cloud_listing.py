@@ -108,6 +108,54 @@ def test_parallel_panes_share_one_request_and_wait_can_be_cancelled(monkeypatch)
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize('cancel_both', [False, True])
+def test_listing_transport_follows_all_waiters_when_first_reader_cancels(monkeypatch, cancel_both):
+    listing = CloudListings()
+    started, release, stopped = threading.Event(), threading.Event(), threading.Event()
+    first_cancel, second_cancel = threading.Event(), threading.Event()
+    processed_first_cancel = threading.Event()
+    calls = []
+    def query(command, cancel, deadline, **kwargs):
+        calls.append(cancel)
+        started.set()
+        while not release.wait(.01):
+            if first_cancel.is_set():
+                processed_first_cancel.set()
+            if cancel.is_set():
+                stopped.set()
+                raise RuntimeError('Abgebrochen / Cancelled')
+        return [{'Name': 'kept-for-other-pane'}]
+    monkeypatch.setattr(cloud_listing, 'query', query)
+
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        first = pool.submit(listing.read, ('iclouddrive', 'fixture'), [], first_cancel)
+        try:
+            assert started.wait(3)
+            second = pool.submit(listing.read, ('iclouddrive', 'fixture'), [], second_cancel)
+            until = time.monotonic() + 3
+            while listing.request_serial < 2 and time.monotonic() < until:
+                time.sleep(.01)
+            assert listing.request_serial == 2
+            first_cancel.set()
+            assert processed_first_cancel.wait(3)
+            assert not calls[0].is_set()
+            if cancel_both:
+                second_cancel.set()
+                assert stopped.wait(3)
+                with pytest.raises(RuntimeError, match='Cancelled'):
+                    second.result(3)
+            else:
+                release.set()
+                assert second.result(3) == [{'Name': 'kept-for-other-pane'}]
+                assert not stopped.is_set()
+            with pytest.raises(RuntimeError, match='Cancelled'):
+                first.result(3)
+        finally:
+            release.set()
+    assert len(calls) == 1
+    assert not listing.waiters
+
+
 def test_exhausted_rate_limit_is_bounded_and_never_repeated_during_cooldown(monkeypatch):
     listing = CloudListings()
     calls = []

@@ -5,7 +5,6 @@ import re
 import subprocess
 import threading
 import time
-import weakref
 
 from .cloud_config import (icloud_session_expired, icloud_session_message,
                            icloud_web_approval_required, icloud_web_approval_message)
@@ -173,10 +172,34 @@ def drive_directory_size(binary, config_path, remote, cancel):
     return result
 
 
+class _ListingWaiters:
+    """Share a transport while at least one pending read still needs it."""
+
+    def __init__(self, lock):
+        self.lock = lock
+        self.serial = threading.Lock()
+        self.requests = {}
+
+    def _waiting(self):
+        with self.lock:
+            return next((cancel for cancel in self.requests.values() if not cancel.is_set()), None)
+
+    def is_set(self):
+        return self._waiting() is None
+
+    def wait(self, timeout):
+        deadline = time.monotonic() + timeout
+        while (cancel := self._waiting()) is not None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not cancel.wait(remaining):
+                return self.is_set()
+        return True
+
+
 class CloudListings:
     def __init__(self):
         self.lock = threading.Lock()
-        self.locks = weakref.WeakValueDictionary()
+        self.waiters = {}
         self.cache = OrderedDict()
         self.cooldowns = {}
         self.revision = 0
@@ -191,85 +214,104 @@ class CloudListings:
             self.cooldowns.clear()
 
     def read(self, key, command, cancel, timeout=30):
-        requested = time.monotonic()
-        deadline = requested + timeout
+        deadline = time.monotonic() + timeout
         with self.lock:
             self.request_serial += 1
             request_id = self.request_serial
-            serial = self.locks.setdefault(key, threading.Lock())
-        while not serial.acquire(timeout=.05):
-            if cancel.is_set():
-                raise RuntimeError('Abgebrochen / Cancelled')
-            if time.monotonic() >= deadline:
-                raise CloudError('Cloud-Abfrage wartet zu lange. Erneut laden. / Cloud query timed out', True)
+            waiters = self.waiters.get(key)
+            if waiters is None:
+                waiters = self.waiters[key] = _ListingWaiters(self.lock)
+            waiters.requests[request_id] = cancel
         try:
-            if cancel.is_set():
-                raise RuntimeError('Abgebrochen / Cancelled')
-            now = time.monotonic()
-            with self.lock:
-                cached = self.cache.get(key)
-                cooldown = self.cooldowns.get(key)
-                completed_request = self.completed_requests.get(key, 0)
-            # Repeated pane requests share one query; never present old data silently.
-            if cached and completed_request >= request_id and not cooldown:
-                return CloudRows(cached[1])
-            if cooldown and now < cooldown[0]:
-                return self.stale(key, cached, cooldown[1])
-            retried_authorization = False
-            provider_kind = key[0] if isinstance(key, tuple) and key else None
-            for attempt in range(3):
-                with self.lock:
-                    revision = self.revision
+            while not waiters.serial.acquire(timeout=.05):
+                if cancel.is_set():
+                    raise RuntimeError('Abgebrochen / Cancelled')
+                if time.monotonic() >= deadline:
+                    raise CloudError('Cloud-Abfrage wartet zu lange. Erneut laden. / Cloud query timed out', True)
+            try:
+                if cancel.is_set():
+                    raise RuntimeError('Abgebrochen / Cancelled')
                 try:
-                    rows = (query(command, cancel, deadline, provider_kind=provider_kind)
-                            if provider_kind == 'iclouddrive' else query(command, cancel, deadline))
-                except CloudError as error:
-                    # OneDrive may reject a cached bearer while rclone is renewing the session.
-                    # A fresh read sees the latest private config; never retry a write or revocation.
-                    if provider_kind == 'onedrive' and error.retry_authorization:
-                        if not retried_authorization and attempt < 2 and not cancel.is_set() and time.monotonic() < deadline:
-                            retried_authorization = True
-                            continue
-                        with self.lock:
-                            self.cache.pop(key, None)
-                            self.cooldowns.pop(key, None)
-                        raise CloudError('OneDrive hat die Sitzung vorübergehend abgewiesen. Die Anmeldung bleibt '
-                                         'gespeichert. Ordner erneut laden. / OneDrive temporarily rejected the '
-                                         'session. Your sign-in is still saved. Reload the folder.', True) from None
-                    if not error.retryable:
-                        with self.lock:
-                            self.cache.pop(key, None)
-                            self.cooldowns.pop(key, None)
-                        raise
-                    with self.lock:
-                        cached = self.cache.get(key)
-                    if error.cooldown > 10 or (cached and time.monotonic() - cached[0] < 300):
-                        with self.lock:
-                            self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
-                        return self.stale(key, cached, error)
-                    remaining = deadline - time.monotonic()
-                    if attempt == 2 or remaining <= 2 ** (attempt + 1):
-                        with self.lock:
-                            self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
-                        raise
-                    if cancel.wait(min(2 ** (attempt + 1), remaining)):
-                        raise RuntimeError('Abgebrochen / Cancelled')
-                else:
-                    with self.lock:
-                        if revision != self.revision:
-                            continue
-                        self.cache[key] = (time.monotonic(), rows)
-                        self.completed_requests[key] = self.request_serial
-                        self.cache.move_to_end(key)
-                        self.cooldowns.pop(key, None)
-                        while len(self.cache) > 32:
-                            old, _ = self.cache.popitem(last=False)
-                            self.cooldowns.pop(old, None)
-                            self.completed_requests.pop(old, None)
-                    return CloudRows(rows)
-            raise CloudError('Dateiliste während Dateiänderungen erneut laden / Reload listing after file changes', True)
+                    rows = self._read(key, command, waiters, deadline, request_id)
+                except CloudError:
+                    if cancel.is_set():
+                        raise RuntimeError('Abgebrochen / Cancelled') from None
+                    raise
+                if cancel.is_set():
+                    raise RuntimeError('Abgebrochen / Cancelled')
+                return rows
+            finally:
+                waiters.serial.release()
         finally:
-            serial.release()
+            with self.lock:
+                del waiters.requests[request_id]
+                if not waiters.requests:
+                    del self.waiters[key]
+
+    def _read(self, key, command, waiters, deadline, request_id):
+        now = time.monotonic()
+        with self.lock:
+            cached = self.cache.get(key)
+            cooldown = self.cooldowns.get(key)
+            completed_request = self.completed_requests.get(key, 0)
+        # Repeated pane requests share one query; never present old data silently.
+        if cached and completed_request >= request_id and not cooldown:
+            return CloudRows(cached[1])
+        if cooldown and now < cooldown[0]:
+            return self.stale(key, cached, cooldown[1])
+        retried_authorization = False
+        provider_kind = key[0] if isinstance(key, tuple) and key else None
+        for attempt in range(3):
+            with self.lock:
+                revision = self.revision
+            try:
+                rows = (query(command, waiters, deadline, provider_kind=provider_kind)
+                        if provider_kind == 'iclouddrive' else query(command, waiters, deadline))
+            except CloudError as error:
+                # OneDrive may reject a cached bearer while rclone is renewing the session.
+                # A fresh read sees the latest private config; never retry a write or revocation.
+                if provider_kind == 'onedrive' and error.retry_authorization:
+                    if not retried_authorization and attempt < 2 and not waiters.is_set() and time.monotonic() < deadline:
+                        retried_authorization = True
+                        continue
+                    with self.lock:
+                        self.cache.pop(key, None)
+                        self.cooldowns.pop(key, None)
+                    raise CloudError('OneDrive hat die Sitzung vorübergehend abgewiesen. Die Anmeldung bleibt '
+                                     'gespeichert. Ordner erneut laden. / OneDrive temporarily rejected the '
+                                     'session. Your sign-in is still saved. Reload the folder.', True) from None
+                if not error.retryable:
+                    with self.lock:
+                        self.cache.pop(key, None)
+                        self.cooldowns.pop(key, None)
+                    raise
+                with self.lock:
+                    cached = self.cache.get(key)
+                if error.cooldown > 10 or (cached and time.monotonic() - cached[0] < 300):
+                    with self.lock:
+                        self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
+                    return self.stale(key, cached, error)
+                remaining = deadline - time.monotonic()
+                if attempt == 2 or remaining <= 2 ** (attempt + 1):
+                    with self.lock:
+                        self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
+                    raise
+                if waiters.wait(min(2 ** (attempt + 1), remaining)):
+                    raise RuntimeError('Abgebrochen / Cancelled')
+            else:
+                with self.lock:
+                    if revision != self.revision:
+                        continue
+                    self.cache[key] = (time.monotonic(), rows)
+                    self.completed_requests[key] = self.request_serial
+                    self.cache.move_to_end(key)
+                    self.cooldowns.pop(key, None)
+                    while len(self.cache) > 32:
+                        old, _ = self.cache.popitem(last=False)
+                        self.cooldowns.pop(old, None)
+                        self.completed_requests.pop(old, None)
+                return CloudRows(rows)
+        raise CloudError('Dateiliste während Dateiänderungen erneut laden / Reload listing after file changes', True)
 
     def stale(self, key, cached, error):
         if cached and time.monotonic() - cached[0] < 300:
