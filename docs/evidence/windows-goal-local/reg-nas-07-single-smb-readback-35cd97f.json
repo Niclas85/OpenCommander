@@ -1,0 +1,226 @@
+{
+  "case": "REG-NAS-07",
+  "package": {
+    "product_commit": "35cd97f",
+    "baseline_manifest_sha256": "8fb2e50af8388c03bcaf132399452a7b08d80dba95664ac85d5d7d5aa1e15ebe",
+    "unpacked_manifest_sha256": "1ea025aebebeaff93fd8af19baa82f00a1697d7bf013646fd48b11aaa48a6b04",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "a0549d0dad280d5163d2ffaeeb392f9d11b2e73d161a94e1ec4aa25941ce491b",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui"
+        ],
+        "sha256": "a0549d0dad280d5163d2ffaeeb392f9d11b2e73d161a94e1ec4aa25941ce491b"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui"
+        ],
+        "sha256": "8e5b4423169087c9df6c6ca09766a700f1a0adad01a6f2f2866a59dc6448c71f"
+      }
+    }
+  },
+  "baseline": {
+    "case": "REG-NAS-07",
+    "commit": "a687509",
+    "exe_sha256": "a578325bcf193732bb460761d2d196cae546a5aaa5b9541550e36d04b0b4009a",
+    "native_smb": true,
+    "fresh_gui_process": true,
+    "source_size": 4194304,
+    "paused_bytes": 2097152,
+    "independent_unc_sha256": "6a550c18ee8f6525c5ccc34c4cbaa3007200951eeedfd31d37dc9a09fa00c710",
+    "progress_before_finish": "Verifying and finalizing \u00b7 0% \u00b7 0 B / 4.0 MiB\npayload",
+    "full_verification_readbacks": [
+      {
+        "name": "payload",
+        "phase": "verifying",
+        "role": "target"
+      },
+      {
+        "name": "Single SMB Test.bin",
+        "phase": "verifying",
+        "role": "source"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "verifying",
+        "bytes_checked": 0,
+        "readback_checked": 0,
+        "readback_total": 0
+      },
+      {
+        "phase": "verifying",
+        "bytes_checked": 0,
+        "readback_checked": 0,
+        "readback_total": 0
+      },
+      {
+        "phase": "verifying",
+        "bytes_checked": 0,
+        "readback_checked": 0,
+        "readback_total": 0
+      },
+      {
+        "phase": "verifying",
+        "bytes_checked": 1048576,
+        "readback_checked": 0,
+        "readback_total": 0
+      },
+      {
+        "phase": "verifying",
+        "bytes_checked": 2097152,
+        "readback_checked": 0,
+        "readback_total": 0
+      },
+      {
+        "phase": "verifying",
+        "bytes_checked": 3145728,
+        "readback_checked": 0,
+        "readback_total": 0
+      },
+      {
+        "phase": "verifying",
+        "bytes_checked": 4194304,
+        "readback_checked": 0,
+        "readback_total": 0
+      }
+    ],
+    "finished_with_one_history_entry": true,
+    "source_and_target_counters_shared": false
+  },
+  "native": {
+    "case": "REG-NAS-07",
+    "commit": "35cd97f",
+    "exe_sha256": "a0549d0dad280d5163d2ffaeeb392f9d11b2e73d161a94e1ec4aa25941ce491b",
+    "native_smb": true,
+    "fresh_gui_process": true,
+    "source_size": 4194304,
+    "paused_bytes": 2097152,
+    "independent_unc_sha256": "6a550c18ee8f6525c5ccc34c4cbaa3007200951eeedfd31d37dc9a09fa00c710",
+    "progress_before_finish": "Reading back copied data \u00b7 99% \u00b7 4.0 MiB / 4.0 MiB \u00b7 0 / 1 files\nTotal active time 2 s \u00b7 971.1 KiB/s\nSingle SMB Test.bin\nReading back copied data: 5.0 MiB / 8.0 MiB",
+    "full_verification_readbacks": [
+      {
+        "name": "payload",
+        "phase": "readback",
+        "role": "target"
+      },
+      {
+        "name": "Single SMB Test.bin",
+        "phase": "readback",
+        "role": "source"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "readback",
+        "bytes_checked": 0,
+        "readback_checked": 0,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "readback",
+        "bytes_checked": 0,
+        "readback_checked": 1048576,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "readback",
+        "bytes_checked": 0,
+        "readback_checked": 2097152,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "readback",
+        "bytes_checked": 0,
+        "readback_checked": 3145728,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "readback",
+        "bytes_checked": 0,
+        "readback_checked": 4194304,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "readback",
+        "bytes_checked": 0,
+        "readback_checked": 5242880,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "readback",
+        "bytes_checked": 0,
+        "readback_checked": 6291456,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "readback",
+        "bytes_checked": 0,
+        "readback_checked": 7340032,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "readback",
+        "bytes_checked": 0,
+        "readback_checked": 8388608,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "verifying",
+        "bytes_checked": 0,
+        "readback_checked": 8388608,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "verifying",
+        "bytes_checked": 1048576,
+        "readback_checked": 8388608,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "verifying",
+        "bytes_checked": 2097152,
+        "readback_checked": 8388608,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "verifying",
+        "bytes_checked": 3145728,
+        "readback_checked": 8388608,
+        "readback_total": 8388608
+      },
+      {
+        "phase": "verifying",
+        "bytes_checked": 4194304,
+        "readback_checked": 8388608,
+        "readback_total": 8388608
+      }
+    ],
+    "finished_with_one_history_entry": true,
+    "source_and_target_counters_shared": true
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted": {
+    "passed": 3,
+    "junit_sha256": "de4292b896f60e10b05fc15da60e8c84cc48afff847609af34e81ff1249748f0"
+  },
+  "screenshots": {
+    "35cd97f-readback.png": "6a6761864d90cbecf04cad1bf1ab19bd58d82c780e687e79ff91045a0f4d19e0",
+    "a687509-readback.png": "02d3eb8f9c400269a41b54067945c5c28d3eee9129a99989ae6006892f8d97a5"
+  },
+  "fixture_scope": "Small synthetic 4 MiB single file on native SMB, original share view preserved"
+}
