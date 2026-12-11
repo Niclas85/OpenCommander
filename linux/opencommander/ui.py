@@ -2077,10 +2077,36 @@ class MainWindow(QMainWindow):
         de = self.language == 'de'
         from .integrations import invoke
         owner = int(self.winId()) if os.name == 'nt' else None
+        saved_archive = None
+        if owner and not entry.member and not entry.directory and is_archive(entry.path):
+            from .external_cloud import profile_at_path
+            if profile_at_path(self, entry.path, ('ftp', 'ftps')):
+                downloads = QStandardPaths.writableLocation(QStandardPaths.DownloadLocation)
+                default = Path(downloads or Path.home()) / entry.name
+                filename, _ = QFileDialog.getSaveFileName(
+                    self, 'Archivkopie speichern' if de else 'Save archive copy', str(default),
+                    options=QFileDialog.Option.DontConfirmOverwrite)
+                if not filename:
+                    self.status.setText('Abgebrochen' if de else 'Cancelled')
+                    return
+                saved_archive = Path(filename)
+                if remote_location(saved_archive.parent):
+                    self.status.setText('Lokalen Speicherort auswählen' if de else 'Choose a local destination')
+                    return
 
         def choose():
-            path = str(self.materialize(entry))
-            return invoke('open-with', {'path': path, 'owner': owner} if owner else path)
+            if saved_archive is None:
+                path = self.materialize(entry)
+            else:
+                from .windows_mounts import ftp_mount_identity
+                if not ftp_mount_identity(entry.path):
+                    raise SafetyError('FTP-Verbindung erneut öffnen' if de else 'Reopen the FTP connection')
+                try:
+                    self.engine.fork().copy_to(entry.path, saved_archive)
+                except FileExistsError as error:
+                    raise SafetyError('Neuen Dateinamen auswählen' if de else 'Choose a new file name') from error
+                path = saved_archive
+            return invoke('open-with', {'path': str(path), 'owner': owner} if owner else str(path))
         def done(result):
             if not result['launched']:
                 self.status.setText('Abgebrochen' if de else 'Cancelled')

@@ -1353,6 +1353,66 @@ def test_open_with_selected_application_and_cancel(window, app, monkeypatch):
     assert (pane.directory / 'Grüße.txt').exists()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='The Windows FTP location uses a native app picker')
+@pytest.mark.parametrize('choice', ['cancel', 'save', 'conflict', 'disconnected'])
+def test_ftp_archive_open_with_uses_the_selected_local_copy(window, app, monkeypatch, choice):
+    import zipfile
+    from opencommander import external_cloud, integrations, windows_mounts
+    from PySide6.QtWidgets import QFileDialog
+
+    pane, target_pane = window.panes
+    archive = pane.directory / 'Archive.zip'
+    with zipfile.ZipFile(archive, 'w') as fixture:
+        fixture.writestr('Archive member.txt', 'Original archive content')
+    original = archive.read_bytes()
+    destination = target_pane.directory / archive.name
+    if choice == 'conflict':
+        destination.write_bytes(b'Existing local file')
+    window.activate(pane)
+    pane.refresh()
+    wait(app, lambda: pane.proxy.rowCount() == 2)
+    archive_row = next(row for row in range(pane.proxy.rowCount())
+                       if pane.entry_at(pane.proxy.index(row, 0)).path == archive)
+    pane.table.selectRow(archive_row)
+    monkeypatch.setattr(external_cloud, 'profile_at_path', lambda *_: ({'kind': 'ftp'}, archive.name))
+    monkeypatch.setattr(windows_mounts, 'ftp_mount_identity', lambda _: None if choice == 'disconnected' else 'fixture')
+    saved = []
+    invoked = []
+
+    def save_dialog(*args, **kwargs):
+        saved.append(args[2])
+        return '' if choice == 'cancel' else str(destination), ''
+
+    def choose_application(action, identifier):
+        invoked.append((action, identifier))
+        assert destination.read_bytes() == original
+        return {'launched': False}
+
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName', save_dialog)
+    monkeypatch.setattr(integrations, 'invoke', choose_application)
+    window.actions['open_with'].trigger()
+    expected_status = {
+        'cancel': ('Abgebrochen', 'Cancelled'),
+        'save': ('Abgebrochen', 'Cancelled'),
+        'conflict': ('Neuen Dateinamen auswählen', 'Choose a new file name'),
+        'disconnected': ('FTP-Verbindung erneut öffnen', 'Reopen the FTP connection'),
+    }
+    wait(app, lambda: window.status.text() in expected_status[choice])
+    assert len(saved) == 1 and Path(saved[0]).name == archive.name
+    if choice == 'save':
+        assert invoked == [('open-with', {'path': str(destination), 'owner': int(window.winId())})]
+        assert destination.read_bytes() == original
+    else:
+        assert not invoked
+        if choice == 'conflict':
+            assert destination.read_bytes() == b'Existing local file'
+        else:
+            assert not destination.exists()
+    assert archive.read_bytes() == original and pane.archive is None
+    assert not window.engine.history
+    assert not list(destination.parent.glob('.OpenCommanderTransfer-*'))
+
+
 def test_text_preview_retains_prefix_at_utf8_boundary_and_explains_binary(window):
     root = window.panes[0].directory
     path = root / 'limit.txt'
