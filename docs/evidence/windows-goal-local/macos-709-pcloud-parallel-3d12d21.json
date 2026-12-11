@@ -1,0 +1,68 @@
+{
+  "window_commit": "3d12d21",
+  "ordinary_removal": {
+    "dialog": {
+      "title": "Delete",
+      "text": "Move the selected items to OpenCommander recovery folders? Use Undo to restore them. This does not use the system Trash.\nGrüße für WebDAV.txt"
+    },
+    "history_label": "trash"
+  },
+  "ordinary_undo": {
+    "reopened": true,
+    "restored": true
+  },
+  "sha256": "41d5ebfb9cdf435b6b7ebbc6bf3ed8e3595e5a0629deaf0d80a9cc49dc7366ad",
+  "control_sha256": "4808924f77c9a50eb21e03b428ebd90f68f3d14a977c8d12c05ddc67a827eafb",
+  "pcloud_scheduler": {
+    "mounted_alias_blocked_before_provider_call": true,
+    "alias_completed_after_release": true,
+    "independent_before_sha256": "1dc80e9448ea4bc7f589776fd11a71f400d68e1af1445be4fd5bdb0bb5aa854f",
+    "independent_during_sha256": "443f1c31cb173c0ec314274bc761e87c42810b7278e560758f9fceaa6b447bab",
+    "alias_sha256": "4808924f77c9a50eb21e03b428ebd90f68f3d14a977c8d12c05ddc67a827eafb",
+    "provider_mode": "controlled test adapter"
+  },
+  "package": {
+    "product_commit": "3d12d21",
+    "baseline_manifest_sha256": "b50f45c93826b8962a089522227d975c3403628483ae91ac656b773cc329433e",
+    "unpacked_manifest_sha256": "9101b06a67cdb3ad6566c2a723016ebea60fa6d62b6f49d8912a6c03db33bea9",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "56d9cbb16d9de6253b39084c2849f96b8515d517b852b23d568a9dcbb503f8c9",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "56d9cbb16d9de6253b39084c2849f96b8515d517b852b23d568a9dcbb503f8c9"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "56eb5919637125c9f939378a5b0014f4e56e7616d2effb57d7174f3d4b6c0c58"
+      }
+    }
+  },
+  "webdav_loopback_only": true,
+  "mac_reference": "0842dfc",
+  "windows_version": "0.3.25rc13 x64",
+  "targeted_windows": {
+    "tests": 30,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "junit_sha256": "faa42c760d588d64a709712182738e231dc0d7c61d59b4e5ac3dcda26e56e6fa",
+  "screenshot_sha256": "34ddb08b4246cbb0d1cc92d381d20d25b79857037683f3ab94ce2189e45030ef",
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "scope": "Native Windows Qt using modules checked against the final EXE. Ordinary WebDAV was mounted through WinFsp. The pCloud mutation was controlled by a test adapter. No live EU account was exercised."
+}
