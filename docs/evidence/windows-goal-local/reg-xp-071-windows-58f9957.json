@@ -1,0 +1,39 @@
+{
+  "build": "58f9957",
+  "case": "REG-XP-071",
+  "native_qt_with_verified_package_modules": true,
+  "variants": {
+    "expired": {
+      "before": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+      "after": "iCloud-Webansicht geöffnet. Die Dateiverbindung wird separat mit „Mit Apple-ID verbinden“ eingerichtet.",
+      "existing_instruction_preserved": false,
+      "saved_profiles": 0,
+      "attempted_web_url": "https://www.icloud.com/iclouddrive/",
+      "browser_dispatch": "synthetic"
+    },
+    "approval": {
+      "before": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+      "after": "iCloud-Webansicht geöffnet. Die Dateiverbindung wird separat mit „Mit Apple-ID verbinden“ eingerichtet.",
+      "existing_instruction_preserved": false,
+      "saved_profiles": 0,
+      "attempted_web_url": "https://www.icloud.com/iclouddrive/",
+      "browser_dispatch": "synthetic"
+    },
+    "code": {
+      "before": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+      "after": "iCloud-Webansicht geöffnet. Die Dateiverbindung wird separat mit „Mit Apple-ID verbinden“ eingerichtet.",
+      "existing_instruction_preserved": false,
+      "saved_profiles": 0,
+      "attempted_web_url": "https://www.icloud.com/iclouddrive/",
+      "browser_dispatch": "synthetic"
+    }
+  },
+  "screenshot_hashes": {
+    "reg-xp-071-approval-after.png": "0cfff53c8043653e856a9a49442d7541bf785b2818ef6d56412abcf817fe6592",
+    "reg-xp-071-approval-before.png": "7c683aba3b256822e66061182ed18c7da0e1c6473981cacafcef7a94b0206a8b",
+    "reg-xp-071-code-after.png": "3cb53f5f3ced9e8d2eb4a719206089f0b2aa9a80496e045c79e904067e7dcd30",
+    "reg-xp-071-code-before.png": "f8cfe25a23067338cd8c76d84e0a68a73dad4cea490327ac66ee65c9e260f338",
+    "reg-xp-071-expired-after.png": "0cfff53c8043653e856a9a49442d7541bf785b2818ef6d56412abcf817fe6592",
+    "reg-xp-071-expired-before.png": "b9885d4ed38bcc64192205ac6fade88403145a78af46bb7ff2492d051f6ceb01"
+  }
+}

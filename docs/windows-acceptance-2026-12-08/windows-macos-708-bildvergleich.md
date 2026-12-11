@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 29 | 0 | 11 | 11 | 249 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 29 | 1 | 11 | 11 | 248 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -330,3 +330,5 @@ Der Windows-Nachtest verwendete neun mit der EXE abgeglichene Module, das mitgel
 Die beiden EXEs wurden neu gebaut und alle 677 Dateien im ZIP geprüft. Die unveränderten Ressourcen wurden aus `4f0e047` übernommen. Der gezielte Windows-Lauf ergab 66 bestanden und zwei übersprungen. Die Linux-Gegenprobe bestätigte bestehende Einstellungen, UTF-8, die Auswahl der gespeicherten OAuth-Anwendung und Dateimodus 0600. SHA-256 des ZIP ist `e9095a9b870f5a6c618fd72c64740097aa1f7137303b17f7a12e54ccf46aaedc`. [Windows-x64-ZIP](../../build/qa-cloud-import-package-58f9957/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-cloud-import-package-58f9957/artifacts/SHA256SUMS) · [Gezielte Windows-Tests](../../build/qa-cloud-import-package-58f9957/targeted.xml)
 
 REG-XP-117 ist teilbelegt. Ein frisches deutsches Windows-Profil öffnete den iCloud-Assistenten über «Cloud-Konto hinzufügen» und die Anbieterauswahl. Nach Esc war kein Konto gespeichert. Im Fenster «Verbindungen» fehlt der zusätzliche direkte iCloud-Eintrag aus Build 708. [Verbindungen](../../build/qa-cloud-import-package-58f9957/reg-xp-117-connections-de.png) · [Erreichter iCloud-Assistent](../../build/qa-cloud-import-package-58f9957/reg-xp-117-icloud-after-general-entry.png) · [Fallbeleg](../evidence/windows-goal-local/reg-xp-117-windows-58f9957.json)
+
+REG-XP-071 ist in `58f9957` reproduziert. Nach dem separaten Aufruf von iCloud.com ersetzt Windows die konkrete Anleitung bei abgelaufener Sitzung, fehlender Gerätefreigabe und abgelehntem Code durch dieselbe allgemeine Browser-Rückmeldung. Die Adressübergabe wurde am Qt-Dialog simuliert. Keine Variante hat eine Anmeldung gestartet oder ein Konto gespeichert. [Drei Varianten](../evidence/windows-goal-local/reg-xp-071-windows-58f9957.json) · [Vorher](../../build/qa-cloud-import-package-58f9957/reg-xp-071-code-before.png) · [Nachher](../../build/qa-cloud-import-package-58f9957/reg-xp-071-code-after.png)
