@@ -4614,3 +4614,31 @@ def test_search_dialog_matches_folder_pattern_and_status_controls(window, app):
     assert str(pane.directory / 'Grüße.txt') in dialog.items.topLevelItem(0).text(0)
     dialog.cancel_button.click()
     assert not dialog.isVisible()
+
+
+def test_resume_all_keeps_previous_error_when_provider_binding_is_missing(window, app):
+    source, target = (pane.directory for pane in window.panes)
+    file = source / 'Grüße.txt'
+    previous = 'Earlier test provider transport failure'
+    profile = {'id': 'missing-provider', 'kind': 'drive', 'root': str(source), 'remote_directory': ''}
+    store = window.engine.transfers
+    original = file.read_bytes()
+    job = store.create([file], target, 'replace', profiles=[profile])
+    job.update(status='blocked', error=previous)
+    store.save(job)
+    card = window.transfers.add(job)
+    window.transfers.render()
+    assert window.resume_button.isVisible() and window.resume_button.isEnabled()
+
+    for _ in range(2):
+        window.resume_button.click()
+        wait(app, lambda: card.state == 'blocked' and job['id'] not in window.transfers.active)
+        saved = store.get(job['id'])
+        assert saved['status'] == 'blocked' and 'Saved connection changed' in saved['error']
+        assert saved['last_error'] == previous
+        assert [error['message'] for error in saved['errors']] == [previous, saved['error']]
+        details = card.render()
+        assert previous in details and saved['error'] in details
+        assert saved['roots'] is None and not window.engine.history
+        assert file.read_bytes() == original and not (target / file.name).exists()
+    store.delete(job['id'])

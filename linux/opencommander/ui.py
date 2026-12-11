@@ -1507,7 +1507,16 @@ class MainWindow(QMainWindow):
                     from .resumable_copy import discard
                     discard(engine, identifier)
                 raise Cancelled('Cancelled') from error
-            job.update(status='blocked', error=str(error))
+            message = str(error)
+            previous = job.get('error')
+            failures = list(job.get('errors', []))
+            if previous and previous != message:
+                job['last_error'] = previous
+                if not failures or failures[-1]['message'] != previous:
+                    failures.append(dict(time=None, message=previous))
+            if not failures or failures[-1]['message'] != message:
+                failures.append(dict(time=time.time(), message=message))
+            job.update(status='blocked', error=message, errors=failures[-20:])
             engine.transfers.save(job)
             raise
         directory = Path(job['directory'])

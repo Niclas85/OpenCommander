@@ -307,8 +307,9 @@ class TransferCard(QFrame):
                         'Only “Paused – saved” confirms the saved state. Other areas remain available.')
         if self.error:
             details += '\n' + self.error
-        elif self.job.get('last_error'):
-            details += '\n' + ('Letzter Fehler vor Fortsetzung: ' if de else 'Last error before resume: ') + self.job['last_error']
+        previous_error = self.job.get('last_error')
+        if previous_error and previous_error != self.error:
+            details += '\n' + ('Letzter Fehler vor Fortsetzung: ' if de else 'Last error before resume: ') + previous_error
         if self.state == 'waiting' and self.blocked_by:
             blockers = ', '.join(self.blocked_by)
             details += ('\nWartet auf: ' if de else '\nWaiting for: ') + blockers
