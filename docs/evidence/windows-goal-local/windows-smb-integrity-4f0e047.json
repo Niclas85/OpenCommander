@@ -1,0 +1,325 @@
+{
+  "verified_package": {
+    "product_commit": "4f0e047",
+    "archive_sha256": "bba380c791ce24a3313a2569a6d10bf71b2a3e7d150522807324db3fb935405e",
+    "file_count": 677,
+    "mode": "Both EXEs rebuilt using the 0.3.25rc13 Windows specs. Unchanged files were verified and reused from db63413.",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "fb2c991aa8794e5a9dce041a20f58c05f623182fca2b22de29095c544050c561",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "fb2c991aa8794e5a9dce041a20f58c05f623182fca2b22de29095c544050c561"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "aa13ef1f09a7cc3967832d13eaba360f79786b0d8a8d8b861d1d555303403ac1"
+      }
+    },
+    "omitted_python_cache_entries": [
+      "OpenCommander/source/linux/opencommander/__pycache__/__init__.cpython-312.pyc",
+      "OpenCommander/source/linux/opencommander/__pycache__/platform_support.cpython-312.pyc",
+      "OpenCommander/source/linux/opencommander/__pycache__/public_oauth.cpython-312.pyc"
+    ]
+  },
+  "standalone_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "nas_09": {
+    "case": "REG-NAS-09",
+    "package": {
+      "product_commit": "4f0e047",
+      "archive_sha256": "bba380c791ce24a3313a2569a6d10bf71b2a3e7d150522807324db3fb935405e",
+      "file_count": 677,
+      "mode": "Both EXEs rebuilt using the 0.3.25rc13 Windows specs. Unchanged files were verified and reused from db63413.",
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "fb2c991aa8794e5a9dce041a20f58c05f623182fca2b22de29095c544050c561",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.operations",
+            "opencommander.resumable_copy",
+            "opencommander.transfer_store"
+          ],
+          "sha256": "fb2c991aa8794e5a9dce041a20f58c05f623182fca2b22de29095c544050c561"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.operations",
+            "opencommander.resumable_copy",
+            "opencommander.transfer_store"
+          ],
+          "sha256": "aa13ef1f09a7cc3967832d13eaba360f79786b0d8a8d8b861d1d555303403ac1"
+        }
+      },
+      "omitted_python_cache_entries": [
+        "OpenCommander/source/linux/opencommander/__pycache__/__init__.cpython-312.pyc",
+        "OpenCommander/source/linux/opencommander/__pycache__/platform_support.cpython-312.pyc",
+        "OpenCommander/source/linux/opencommander/__pycache__/public_oauth.cpython-312.pyc"
+      ]
+    },
+    "native_smb": true,
+    "matched_modules": [
+      "ui",
+      "transfers_ui",
+      "operations",
+      "resumable_copy",
+      "transfer_store",
+      "windows_native",
+      "platform_support"
+    ],
+    "fixtures_removed": true,
+    "negative_runs": [
+      {
+        "pid": 18176,
+        "identity": "b5102d9fe64d423384a4f1125523d7a9",
+        "transfer_state": "blocked",
+        "job_error": "Die erneut gelesene Quelle hat eine andere Pr\u00fcfsumme. Auftrag abbrechen und neu starten. / Source checksum mismatch on readback. Cancel the transfer and start it again: \\\\?\\UNC\\192.168.0.22\\Test\\OpenCommander-QA-integrity-f45facabb5c24eae98e9ca5e0080440e\\source_changed\\source\\QA-document.bin",
+        "history_count": 0,
+        "job_still_persisted": true,
+        "screenshot": {
+          "path": "build/qa-smb-proof-package-4f0e047/source_changed.png",
+          "sha256": "589335ed1923d03554116bddbeb33c663f0d534419bcee8f20317704c34da9a7"
+        },
+        "variant": "source_changed",
+        "independent_before_and_after_sha256": [
+          "3eafeb64ced29778292881bc129079a50bfcf79d3824f8b826ea0136e6d8f1de",
+          "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+          "1ad5f682c5b3259b78f341216cdb81c3a7a705aa104bb661ad9323b0b50c9ab7"
+        ],
+        "original_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+        "unchanged_metadata_signature": true,
+        "correct_file_named": true,
+        "no_published_file": true,
+        "distinct_process_after_pause": true
+      },
+      {
+        "pid": 656,
+        "identity": "b62a6f70035148809419a76e739d3968",
+        "transfer_state": "blocked",
+        "job_error": "Zwischenstand ge\u00e4ndert / Partial copy changed: \\\\?\\UNC\\192.168.0.22\\Test\\OpenCommander-QA-integrity-f45facabb5c24eae98e9ca5e0080440e\\target_changed\\destination\\.OpenCommanderTransfer-88612cc672bc43e19e42472ae07f6e89\\payload",
+        "history_count": 0,
+        "job_still_persisted": true,
+        "screenshot": {
+          "path": "build/qa-smb-proof-package-4f0e047/target_changed.png",
+          "sha256": "3157c9bac8d6a46c912ee4266db85b372828533e9a817e7c94641fc8e8279911"
+        },
+        "variant": "target_changed",
+        "independent_before_and_after_sha256": [
+          "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+          "3eafeb64ced29778292881bc129079a50bfcf79d3824f8b826ea0136e6d8f1de",
+          "1ad5f682c5b3259b78f341216cdb81c3a7a705aa104bb661ad9323b0b50c9ab7"
+        ],
+        "original_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+        "unchanged_metadata_signature": true,
+        "correct_file_named": true,
+        "no_published_file": true,
+        "distinct_process_after_pause": true
+      }
+    ]
+  },
+  "nas_16": {
+    "baseline": {
+      "case": "REG-NAS-16",
+      "package": {
+        "product_commit": "db63413",
+        "archive_sha256": "b338e63a446d7a6f468bf0883e88ff0ebff60b4e720a4b5090c93984d138ad87",
+        "file_count": 680,
+        "mode": "ZIP extracted and checked",
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "db9d55f3d8133b377eec9622b59fd6cc07e720be91193752f6e8e16162a55238"
+      },
+      "scenario": "Independent SMB content edit after initial byte verification and publication, before history proof",
+      "native_smb": true,
+      "matched_modules": [
+        "resumable_copy",
+        "operations",
+        "transfer_store",
+        "windows_native"
+      ],
+      "job": "0ac217754f704b0ea00f8925c3a2eafa",
+      "modified_relative_path": "Unterordner\\Datei-Gr\u00fc\u00dfe \u65e5\u672c\u8a9e.bin",
+      "original_hashes": [
+        "5a0fae921b085488c97777538d27c99524803f94bc5851478aef6f7e5a9a8aa4",
+        "2d7b141433885598043efab600b0a582fc3921c3d2a0b67d8fcdae45dac3f27b",
+        "af9675a409799c277bf789582fcadcd14fb8817366972ac0e010de2c719c5f08"
+      ],
+      "final_hashes": [
+        "ba83bb82f55c96f6f489aad24cbc67739c4cd85837218c38e70eb7d9d6e883f2",
+        "2d7b141433885598043efab600b0a582fc3921c3d2a0b67d8fcdae45dac3f27b",
+        "af9675a409799c277bf789582fcadcd14fb8817366972ac0e010de2c719c5f08"
+      ],
+      "source_unchanged": true,
+      "file_identity_size_mtime_preserved": true,
+      "history_record_count_after_reopen": 1,
+      "job_state_after_reopen": null,
+      "error": null,
+      "expected_safety_check": false,
+      "fixture_removed": true
+    },
+    "changed_file": {
+      "screenshot": {
+        "path": "smb-blocked-precise-path.png",
+        "sha256": "964a6fc775b33917d57a10f04c9b93124b8916004907e4b67080323acdb6fa72"
+      },
+      "positive_control": false,
+      "case": "REG-NAS-16",
+      "package": {
+        "product_commit": "4f0e047",
+        "archive_sha256": "bba380c791ce24a3313a2569a6d10bf71b2a3e7d150522807324db3fb935405e",
+        "file_count": 677,
+        "mode": "Both EXEs rebuilt using the 0.3.25rc13 Windows specs. Unchanged files were verified and reused from db63413.",
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "fb2c991aa8794e5a9dce041a20f58c05f623182fca2b22de29095c544050c561",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.operations",
+              "opencommander.resumable_copy",
+              "opencommander.transfer_store"
+            ],
+            "sha256": "fb2c991aa8794e5a9dce041a20f58c05f623182fca2b22de29095c544050c561"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.operations",
+              "opencommander.resumable_copy",
+              "opencommander.transfer_store"
+            ],
+            "sha256": "aa13ef1f09a7cc3967832d13eaba360f79786b0d8a8d8b861d1d555303403ac1"
+          }
+        },
+        "omitted_python_cache_entries": [
+          "OpenCommander/source/linux/opencommander/__pycache__/__init__.cpython-312.pyc",
+          "OpenCommander/source/linux/opencommander/__pycache__/platform_support.cpython-312.pyc",
+          "OpenCommander/source/linux/opencommander/__pycache__/public_oauth.cpython-312.pyc"
+        ]
+      },
+      "scenario": "Independent SMB content edit after initial byte verification and publication, before history proof",
+      "native_smb": true,
+      "matched_modules": [
+        "resumable_copy",
+        "operations",
+        "transfer_store",
+        "windows_native"
+      ],
+      "job": "0ac7439deeef426e8e28e526f5aca3d3",
+      "modified_relative_path": "Unterordner\\Datei-Gr\u00fc\u00dfe \u65e5\u672c\u8a9e.bin",
+      "original_hashes": [
+        "5a0fae921b085488c97777538d27c99524803f94bc5851478aef6f7e5a9a8aa4",
+        "2d7b141433885598043efab600b0a582fc3921c3d2a0b67d8fcdae45dac3f27b",
+        "af9675a409799c277bf789582fcadcd14fb8817366972ac0e010de2c719c5f08"
+      ],
+      "final_hashes": [
+        "ba83bb82f55c96f6f489aad24cbc67739c4cd85837218c38e70eb7d9d6e883f2",
+        "2d7b141433885598043efab600b0a582fc3921c3d2a0b67d8fcdae45dac3f27b",
+        "af9675a409799c277bf789582fcadcd14fb8817366972ac0e010de2c719c5f08"
+      ],
+      "source_unchanged": true,
+      "file_identity_size_mtime_preserved": true,
+      "history_record_count_after_reopen": 0,
+      "job_state_after_reopen": "blocked",
+      "error": "Ziel stimmt nicht mit der Kopie \u00fcberein; Abschluss nicht gespeichert / Published target does not match the copy; completion not recorded: \\\\?\\UNC\\192.168.0.22\\Test\\OpenCommander-QA-completion-1a3e5c3e28fc4b05aedbf2d5232399a4\\QA payload\\Unterordner\\Datei-Gr\u00fc\u00dfe \u65e5\u672c\u8a9e.bin",
+      "expected_safety_check": true,
+      "fixture_removed": true
+    },
+    "unmodified_control": {
+      "screenshot": {
+        "path": "smb-normal.png",
+        "sha256": "26808990f6c5974837c63e726e41d12a62b16a6dcac5cc4fe0d6e7d4faf5965d"
+      },
+      "positive_control": true,
+      "case": "REG-NAS-16",
+      "package": {
+        "product_commit": "4f0e047",
+        "archive_sha256": "bba380c791ce24a3313a2569a6d10bf71b2a3e7d150522807324db3fb935405e",
+        "file_count": 677,
+        "mode": "Both EXEs rebuilt using the 0.3.25rc13 Windows specs. Unchanged files were verified and reused from db63413.",
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "fb2c991aa8794e5a9dce041a20f58c05f623182fca2b22de29095c544050c561",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.operations",
+              "opencommander.resumable_copy",
+              "opencommander.transfer_store"
+            ],
+            "sha256": "fb2c991aa8794e5a9dce041a20f58c05f623182fca2b22de29095c544050c561"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.operations",
+              "opencommander.resumable_copy",
+              "opencommander.transfer_store"
+            ],
+            "sha256": "aa13ef1f09a7cc3967832d13eaba360f79786b0d8a8d8b861d1d555303403ac1"
+          }
+        },
+        "omitted_python_cache_entries": [
+          "OpenCommander/source/linux/opencommander/__pycache__/__init__.cpython-312.pyc",
+          "OpenCommander/source/linux/opencommander/__pycache__/platform_support.cpython-312.pyc",
+          "OpenCommander/source/linux/opencommander/__pycache__/public_oauth.cpython-312.pyc"
+        ]
+      },
+      "scenario": "Independent SMB content edit after initial byte verification and publication, before history proof",
+      "native_smb": true,
+      "matched_modules": [
+        "resumable_copy",
+        "operations",
+        "transfer_store",
+        "windows_native"
+      ],
+      "job": "d2a7eddecae244b5ad096e4a14cf9210",
+      "modified_relative_path": "Unterordner\\Datei-Gr\u00fc\u00dfe \u65e5\u672c\u8a9e.bin",
+      "original_hashes": [
+        "5a0fae921b085488c97777538d27c99524803f94bc5851478aef6f7e5a9a8aa4",
+        "2d7b141433885598043efab600b0a582fc3921c3d2a0b67d8fcdae45dac3f27b",
+        "af9675a409799c277bf789582fcadcd14fb8817366972ac0e010de2c719c5f08"
+      ],
+      "final_hashes": [
+        "5a0fae921b085488c97777538d27c99524803f94bc5851478aef6f7e5a9a8aa4",
+        "2d7b141433885598043efab600b0a582fc3921c3d2a0b67d8fcdae45dac3f27b",
+        "af9675a409799c277bf789582fcadcd14fb8817366972ac0e010de2c719c5f08"
+      ],
+      "source_unchanged": true,
+      "file_identity_size_mtime_preserved": true,
+      "history_record_count_after_reopen": 1,
+      "job_state_after_reopen": null,
+      "error": null,
+      "expected_safety_check": false,
+      "fixture_removed": true
+    },
+    "remaining": "Hash readback used a separate process on the connected Windows SMB session. An additional independent read-only SMB mount has not been tested."
+  },
+  "new_windows_integrity_regressions": {
+    "tests": 245,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5
+  },
+  "previous_windows_full_repeat": {
+    "tests": 805,
+    "failures": 0,
+    "errors": 2,
+    "skipped": 8
+  },
+  "previous_windows_full_repeat_targeted": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}
