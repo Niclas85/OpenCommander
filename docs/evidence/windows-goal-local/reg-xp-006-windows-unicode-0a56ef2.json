@@ -1,0 +1,120 @@
+{
+  "case": "REG-XP-006 / CLOUD-11 / START-03",
+  "status": "partial",
+  "expected": "Keep the exact selected Unicode path and distinguish different normalizations and mixed provider selections.",
+  "shell": {
+    "launch": "ShellExecuteEx open with explicit executable and ANSI-free argument marshaling",
+    "tests": [
+      {
+        "variant": "NFC path",
+        "secondary_pid": 48524,
+        "primary_pid": 46180,
+        "pane": "pane1",
+        "name": "Caf\u00e9 25% %2F \u65e5\u672c\u8a9e",
+        "utf8_hex": "436166c3a9203235252025324620e697a5e69cace8aa9e",
+        "listing_fixture_sha256": "983a6ec706fcf2c4ec3204e03f156dd0cb66a9ad66aefbeca34620ae6ec395cc",
+        "exact_pane_path_persisted": true
+      },
+      {
+        "variant": "NFD file URL",
+        "secondary_pid": 26988,
+        "primary_pid": 46180,
+        "pane": "pane1",
+        "name": "Cafe\u0301 25% %2F \u65e5\u672c\u8a9e",
+        "utf8_hex": "43616665cc81203235252025324620e697a5e69cace8aa9e",
+        "listing_fixture_sha256": "df2b0b3727d7c6ec37ece404775ed8fbbd7f7002c9ba79c62ae81d893a11525b",
+        "exact_pane_path_persisted": true
+      },
+      {
+        "variant": "NFC file URL",
+        "secondary_pid": 29948,
+        "primary_pid": 46180,
+        "pane": "pane1",
+        "name": "Caf\u00e9 25% %2F \u65e5\u672c\u8a9e",
+        "utf8_hex": "436166c3a9203235252025324620e697a5e69cace8aa9e",
+        "listing_fixture_sha256": "983a6ec706fcf2c4ec3204e03f156dd0cb66a9ad66aefbeca34620ae6ec395cc",
+        "exact_pane_path_persisted": true
+      }
+    ],
+    "new_process_views": {
+      "NFC": {
+        "image": "build/qa-unicode-0a56ef2/folder-NFC.png",
+        "sha256": "782b4ecd1f5a788d7cacdb86b905f73f4f9e891d089d240ede6bf0bc3dfceac3"
+      },
+      "NFD": {
+        "image": "build/qa-unicode-0a56ef2/folder-NFD.png",
+        "sha256": "6a2eae118e67834ad9b03610f120197dc88d6324a55ce0908ad246fc68f3f030"
+      }
+    },
+    "package": {
+      "product_commit": "0a56ef2",
+      "archive_sha256": "07f8788c4bbc318a68f456ef439bba4f4eabac25402bc26412e9b8a7a49d4772",
+      "file_count": 680,
+      "mode": "ZIP extracted and checked",
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "02e5412238f6ab24e8c0b6cc5c3914a3812d1023516d35ee1a87414d9c2d43af"
+    },
+    "windows_folder_association_changed": false
+  },
+  "clipboard": {
+    "execution": "Native Windows Qt. Two distinct NTFS test roots modeled as Drive and Dropbox, with real Windows clipboard CF_UNICODETEXT. No provider calls.",
+    "matched_archive_modules": [
+      "cloud_actions",
+      "external_cloud",
+      "provider_mounts",
+      "filesystem",
+      "ui"
+    ],
+    "mixed_profile_menu_suppressed": true,
+    "cases": [
+      {
+        "model": "drive",
+        "selection_count": 1,
+        "path_utf8_hex": "2f436166c3a9203235252025324620e697a5e69cace8aa9e",
+        "native_utf16le_hex": "2f00430061006600e900200032003500250020002500320046002000e5652c679e8a"
+      },
+      {
+        "model": "drive",
+        "selection_count": 1,
+        "path_utf8_hex": "2f43616665cc81203235252025324620e697a5e69cace8aa9e",
+        "native_utf16le_hex": "2f0043006100660065000103200032003500250020002500320046002000e5652c679e8a"
+      },
+      {
+        "model": "drive",
+        "selection_count": 2,
+        "path_utf8_hex": "2f43616665cc81203235252025324620e697a5e69cace8aa9e0a2f436166c3a9203235252025324620e697a5e69cace8aa9e",
+        "native_utf16le_hex": "2f0043006100660065000103200032003500250020002500320046002000e5652c679e8a0d000a002f00430061006600e900200032003500250020002500320046002000e5652c679e8a"
+      },
+      {
+        "model": "dropbox",
+        "selection_count": 1,
+        "path_utf8_hex": "2f436166c3a9203235252025324620e697a5e69cace8aa9e",
+        "native_utf16le_hex": "2f00430061006600e900200032003500250020002500320046002000e5652c679e8a"
+      },
+      {
+        "model": "dropbox",
+        "selection_count": 1,
+        "path_utf8_hex": "2f43616665cc81203235252025324620e697a5e69cace8aa9e",
+        "native_utf16le_hex": "2f0043006100660065000103200032003500250020002500320046002000e5652c679e8a"
+      },
+      {
+        "model": "dropbox",
+        "selection_count": 2,
+        "path_utf8_hex": "2f43616665cc81203235252025324620e697a5e69cace8aa9e0a2f436166c3a9203235252025324620e697a5e69cace8aa9e",
+        "native_utf16le_hex": "2f0043006100660065000103200032003500250020002500320046002000e5652c679e8a0d000a002f00430061006600e900200032003500250020002500320046002000e5652c679e8a"
+      }
+    ]
+  },
+  "native_context_menu": {
+    "configured_exe_sha256": "c04c3c2dba4048a984e4fafa6c48b12e4297e58734d207b05089876c04a566f5",
+    "matches_test_exe": false,
+    "invoked": false,
+    "registry_changed": false
+  },
+  "remaining": [
+    "Visible Explorer context menu using current package on a test user",
+    "Windows default-app opt-in on a test user",
+    "Live Drive and Dropbox mount menu comparison"
+  ],
+  "prior_live_icloud_evidence": "cloud-11-live-icloud-context-browser-and-clipboard-20261211.json"
+}
