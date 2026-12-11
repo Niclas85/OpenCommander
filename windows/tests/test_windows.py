@@ -1095,6 +1095,43 @@ def test_bridge_cancellation_does_not_wait_for_scan(tmp_path):
         windows_native.invoke('scan', str(tmp_path), cancel)
 
 
+def test_directory_size_timeout_does_not_wait_for_native_io(monkeypatch):
+    import subprocess
+
+    closing = threading.Event()
+    release = threading.Event()
+    closed = threading.Event()
+    times = iter((0, 16))
+
+    class PendingBridge:
+        killed = False
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            closing.set()
+            release.wait(5)
+            closed.set()
+
+        def poll(self):
+            return None
+
+        def kill(self):
+            self.killed = True
+
+    worker = PendingBridge()
+    monkeypatch.setattr(windows_native.subprocess, 'Popen', lambda *args, **kwargs: worker)
+    monkeypatch.setattr(windows_native, 'time', SimpleNamespace(monotonic=lambda: next(times)))
+    try:
+        with pytest.raises(subprocess.TimeoutExpired):
+            windows_native.invoke('directory-size', 'fixture')
+        assert worker.killed and closing.wait(1) and not closed.is_set()
+    finally:
+        release.set()
+    assert closed.wait(1)
+
+
 def test_windows_hidden_attribute(tmp_path):
     import win32api, win32con
     from opencommander.filesystem import listing

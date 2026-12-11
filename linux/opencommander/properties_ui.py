@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 import stat
 import os
+from subprocess import TimeoutExpired
 if os.name != 'nt':
     import pwd
     import grp
@@ -26,6 +27,7 @@ def directory_size(main, path, cancel):
             if not executable:
                 raise RuntimeError('Cloud-Backend fehlt / Cloud backend unavailable')
             return drive_directory_size(executable, config_for(main, profile), remote_for(profile, relative), cancel)
+        return invoke('directory-size', str(path), cancel)
     return invoke('directory-size', str(path))
 
 
@@ -154,7 +156,12 @@ class PropertiesDialog(QDialog):
                         return
                     calculate.setEnabled(True)
                     if error:
-                        size_text = str(error)
+                        if isinstance(error, TimeoutExpired):
+                            size_text = ('Zeitüberschreitung bei der Ordnergrößenberechnung. Größe unbekannt. Verbindung prüfen und erneut versuchen.'
+                                         if main.language == 'de' else
+                                         'Folder size calculation timed out. Size unknown. Check the connection and try again.')
+                        else:
+                            size_text = str(error)
                         update_details(show_size=True)
                         return
                     from .ui import human_size

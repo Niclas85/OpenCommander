@@ -1,11 +1,13 @@
 """Windows APIs; remote reads run in a killable helper, never on the GUI thread."""
 import json
+from contextlib import ExitStack
 import os
 from pathlib import Path
 import stat
 import subprocess
 import sys
 import time
+from threading import Thread
 import ctypes
 import functools
 import pywintypes
@@ -486,8 +488,10 @@ def invoke(action='list', identifier='', cancel=None):
     command = helper_command('windows_bridge')
     request = json.dumps(dict(action=action, id=identifier))
     timeout = 15 if action in ('list', 'scan', 'properties', 'directory-size', 'ssh-fingerprints') else None
-    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                          text=True, encoding='utf-8') as process:
+    with ExitStack() as cleanup:
+        process = cleanup.enter_context(subprocess.Popen(
+            command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, encoding='utf-8'))
         start, first = time.monotonic(), True
         try:
             while True:
@@ -507,7 +511,11 @@ def invoke(action='list', identifier='', cancel=None):
         finally:
             if process.poll() is None:
                 process.kill()
-                process.communicate()
+                if action == 'directory-size':
+                    # A driver can hold the process in pending filesystem I/O after kill.
+                    Thread(target=cleanup.pop_all().close, daemon=True).start()
+                else:
+                    process.communicate()
 
 
 @native_errors
