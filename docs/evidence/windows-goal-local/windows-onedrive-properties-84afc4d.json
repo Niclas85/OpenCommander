@@ -110,5 +110,39 @@
   "screenshots": {
     "fresh-same-id.png": "bead85e3da30b1a873788f62744aec14172ce0d192626e74e694cb19ccc2fe98",
     "same-name-new-id.png": "6589a97eec8377cde916305accaa60b6951446339eb2d9080248527d383645d2"
+  },
+  "windows_regression_suite": {
+    "tests": 858,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 8,
+    "passed": 850,
+    "partition_count": 16,
+    "collection_sha256": "aeee9ad0cecd3d9636bf0609d0bf17acdce388610c474c36c5f32840b1f0b35a",
+    "plan_sha256": "b14c56753fbb1a577d235cdf86b501812fa836491c080c1c0918e01633f05055",
+    "junit_sha256": {
+      "shard-01.xml": "fc64d5af7be072074296a53315dc2823769ec77c74c1bd110b102750cd6eec58",
+      "shard-02.xml": "afc0e523f1c341cd64ac38e1ffeed67883a1834943750f3a3bc5afe2d27232d4",
+      "shard-03.xml": "1d66bc9b32a038cbb4a667f3f9ff104c59104a24ccbea8c7ac798cc5259a9538",
+      "shard-04.xml": "9c8e569d6bfd901ccac2a72abd559fe91e8a1422612fec5948c19362affaf023",
+      "shard-05.xml": "1cf7ae8d44f331da58c19771b7f195941b4ccf6edbd7b961f119d8a091566d5e",
+      "shard-06.xml": "d88d7b1e01c8a5c4cc4c53076ee0a7d63f5fff566d937b979f8a7255260b9a11",
+      "shard-07.xml": "3092b28e6d45cb27275ffa26400f34beb269dd7a2221816e6ec20ce5031f2daa",
+      "shard-08.xml": "e24b74e418e2562269c307eed6e27d3eb7a8b4dd2d3732cc46c179e1ab0d9c5a",
+      "shard-09.xml": "a8caa9f52549959ad0179002baed81421f6b35ab24c9c411b0d82c9b8076c570",
+      "shard-10.xml": "dab7537bb43366719aa334825e245e27ddbc0b27f9918379a5cddfa34953d25f",
+      "shard-11.xml": "003a418edc59a0bb465b84836f2248b1d22157bafbc1cc184a097f878dfed2b1",
+      "shard-12.xml": "c26270559b8008073ce306474411a62585cbb33401aad7d59ce739c650213a84",
+      "shard-13.xml": "011dfc32dbc62f27c9a1946f5381cea5f99b824a3f93a99d97ed2f3c556195f8",
+      "shard-14.xml": "f634fd5d5feba60490b68c079776190ace161369b8606b61a2242d94fef37b8b",
+      "shard-15.xml": "005a477e2f25ff66181a5b427578c0daf679814aa3235476fda11475d893ebdb",
+      "shard-16.xml": "b781c0b44ea4c8fffedcca1f260d773275166de0d044a1cc4df032e557a5bc16"
+    },
+    "source_export": "git archive 84afc4d linux windows release",
+    "source_export_sha256": "02468decd8f5c32a422f5b237344e07d1f9f09ea3c01ff3408d70dbeb83adee0",
+    "runtime_programs": {
+      "ffmpeg.exe": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+      "rclone.exe": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+    }
   }
 }

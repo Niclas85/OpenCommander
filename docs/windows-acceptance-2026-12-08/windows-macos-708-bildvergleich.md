@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 37 | 0 | 10 | 14 | 239 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 38 | 0 | 10 | 13 | 239 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -416,3 +416,11 @@ Der Kontextmenü-Nachtest zu REG-KEY-02 hielt die angezeigte Objekt-ID im Dateib
 Esc beendete den gehaltenen OneDrive-Metadatenprozess. Dreissig gezielte Windows-Tests und der Selbsttest der entpackten EXE bestanden. REG-KEY-02 bleibt bis zum nachgewiesenen sofortigen Ende des blockierten WinFsp-Helfers bei der rekursiven Ordnergrössenberechnung teilbelegt. [SHA-256 aller Paketdateien](../../build/qa-onedrive-properties-84afc4d/artifacts/SHA256SUMS-unpacked)
 
 Der Windows-Gesamtlauf aus dem Git-Export von d10ce9b ergab 849 bestanden, 8 übersprungen, 0 fehlgeschlagen und 0 Fehler. Alle Test-IDs wurden mit den 16 JUnit-Protokollen abgeglichen. [Windows-Gesamtauswertung](../../build/qa-cloud-config-serialization-d10ce9b/shards/summary.json) · [Quellarchiv- und Protokollprüfsummen](../evidence/windows-goal-local/windows-cloud-keyboard-refresh-d10ce9b.json)
+
+Der Windows-Gesamtlauf aus dem Git-Export von 84afc4d ergab 850 bestanden, 8 übersprungen, 0 fehlgeschlagen und 0 Fehler. Alle Test-IDs wurden mit den 16 JUnit-Protokollen abgeglichen. [Windows-Gesamtauswertung](../../build/qa-onedrive-properties-84afc4d/shards/summary.json) · [Quellarchiv- und Protokollprüfsummen](../evidence/windows-goal-local/windows-onedrive-properties-84afc4d.json)
+
+## Direkte OneDrive-Ordnergrösse und Abbruch auf Windows c85f274
+
+REG-KEY-02 bestand im Umfang der Mac-Referenz. Der Vorlauf zählte nur das einzelne Byte in der eingebundenen Ansicht. Im Nachtest verzeichnete der kontrollierte OneDrive-Dienst vor «Berechnen» keine rekursive Abfrage. Wiederholtes Enter liess den Dialog offen und startete keinen zweiten Prozess. Esc beendete den gehaltenen Anbieterprozess vor Freigabe der Antwort. Die erneute Berechnung ergab 555 Byte aus zwei Dateien. Bei geänderter Ordner-ID wurde das Ergebnis verworfen. 75 gezielte Tests sowie der Starttest der EXE bestanden. [Testbeleg](../evidence/windows-goal-local/windows-onedrive-folder-c85f274.json) · [Laufender Abruf](../../build/qa-onedrive-folder-c85f274/folder/held.png) · [Berechnetes Ergebnis](../../build/qa-onedrive-folder-c85f274/folder/counted.png)
+
+Offen bleibt die zusätzliche WinFsp-WebDAV-Variante. Der direkte Versuch mit CancelSynchronousIo beendete den Helfer einmal vor der Serverantwort. Bei Wiederholung aus dem Aufräumpfad wartete bereits der API-Aufruf auf den Treiber. Der Versuch wurde aus dem Produktcode entfernt. Die Oberfläche beendet den Auftrag weiterhin unabhängig von diesem Helfer. [Windows-API-Dokumentation](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelsynchronousio)

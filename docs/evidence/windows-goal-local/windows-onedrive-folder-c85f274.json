@@ -1,0 +1,118 @@
+{
+  "case": "REG-KEY-02",
+  "scope": "Native Windows Qt input from modules matched to an unpacked Windows executable, with an independently controlled OneDrive subprocess and a contradictory NTFS mount. The Windows executable passed its start self-test.",
+  "package": {
+    "product_commit": "c85f274",
+    "baseline_manifest_sha256": "c9f8fca017f9af47e066ab8eee8199ec2774485fa7c88a958919678ea954153e",
+    "unpacked_manifest_sha256": "4c848074bfc37292c854ce797ff3c55606114c7d5a86c0896215fef58769d68f",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "439311cd0db7518bc65a3b9dff8c4b12aaf19f9b6f3335d7784f00140471ba4e",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing",
+          "opencommander.cloud_trash",
+          "opencommander.properties_ui"
+        ],
+        "sha256": "439311cd0db7518bc65a3b9dff8c4b12aaf19f9b6f3335d7784f00140471ba4e"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing",
+          "opencommander.cloud_trash",
+          "opencommander.properties_ui"
+        ],
+        "sha256": "65719c61a40c8e923a5c933da163514e278794397689fa48cb04c2ffd491e884"
+      }
+    }
+  },
+  "starter_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "one_drive_baseline": {
+    "commit": "84afc4d",
+    "exe_sha256": "ea5a85c5efea4f015d287545065f2d2cc220071be00956ff31cdc065112c2566",
+    "reported_mount_bytes": 1,
+    "provider_descendant_requests": 0
+  },
+  "one_drive": {
+    "commit": "c85f274",
+    "exe_sha256": "439311cd0db7518bc65a3b9dff8c4b12aaf19f9b6f3335d7784f00140471ba4e",
+    "source_override": false,
+    "modules": [
+      "ui",
+      "properties_ui",
+      "cloud_trash",
+      "cloud_listing",
+      "online_ui"
+    ],
+    "provider": "controlled OneDrive child process",
+    "recursive_read_only_after_activation": true,
+    "repeated_enter_uses_one_process": true,
+    "escape_killed_held_process_before_release": true,
+    "retry_bytes": 555,
+    "retry_files": 2,
+    "replaced_folder_total_rejected": true,
+    "mount_size_bytes": 1,
+    "config_and_mount_control_unchanged": true,
+    "history_empty": true
+  },
+  "targeted_windows_tests": {
+    "passed": 75,
+    "junit_sha256": "2647b6302f928870ab9174b7657c3ebfa170d3401b97ea8666f235586cf2a467"
+  },
+  "screenshots": {
+    "before-counted.png": "9958d631be289266977f63e74242831c14bc0d9ac2cb43b6094a78f00e12efc1",
+    "counted.png": "d0f2d30cfc9fbfd425d23df5820866944a2fbb2537cdbfd912a30535503bdfbe",
+    "held.png": "b3280ea5b9fbd65383037a4e2346c768fe6bf8602a51125714bae2886ee98288"
+  },
+  "additional_webdav_variant": {
+    "manual_cancel_io_probe": {
+      "exe_sha256": "ea5a85c5efea4f015d287545065f2d2cc220071be00956ff31cdc065112c2566",
+      "helper_sha256": "4196ef9d6edcba037b946e85424fe95199b210ce768636fa9af09185153f115b",
+      "after_repeat": {
+        "dialog_open": true,
+        "app_webdav_requests": 1,
+        "helper_processes": 1,
+        "helper_running": true
+      },
+      "escape_ended_ui_task": true,
+      "helper_exited_while_server_held": true,
+      "windows_cancel_synchronous_io": [
+        {
+          "opened": true,
+          "cancellation_requested": true,
+          "windows_error": 0
+        },
+        {
+          "opened": true,
+          "cancellation_requested": false,
+          "windows_error": 1168
+        },
+        {
+          "opened": true,
+          "cancellation_requested": false,
+          "windows_error": 1168
+        },
+        {
+          "opened": true,
+          "cancellation_requested": false,
+          "windows_error": 1168
+        }
+      ],
+      "helper_exited_after_server_release": true,
+      "recovered_bytes": 555,
+      "recovered_files": 2,
+      "network": "Native WinFsp/rclone against controlled loopback WebDAV"
+    },
+    "product_experiment": "Calling CancelSynchronousIo in native cleanup also got stuck while the WebDAV response was held. The cancellation API was not adopted. The existing UI task timeout and driver-backed helper are unchanged.",
+    "status": "The immediate exit of the driver-backed helper while the response stays held remains open.",
+    "api_reference": "https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelsynchronousio"
+  }
+}
