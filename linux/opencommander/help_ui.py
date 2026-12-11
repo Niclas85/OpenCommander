@@ -1,10 +1,11 @@
 """Non-modal quick help and offline handbook entry points."""
+from html import escape
 from pathlib import Path
 import sys
 
 from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QTextBrowser
+from PySide6.QtGui import QDesktopServices, QKeySequence, QShortcut
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QLineEdit, QTextBrowser
 
 
 def handbook_path():
@@ -23,6 +24,12 @@ class HelpDialog(QDialog):
         self.intro = QLabel()
         self.intro.setWordWrap(True)
         layout.addWidget(self.intro)
+        self.search = QLineEdit()
+        self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(self.filter_help)
+        layout.addWidget(self.search)
+        self.search_shortcut = QShortcut(QKeySequence.Find, self)
+        self.search_shortcut.activated.connect(self.search.setFocus)
         self.buttons = {}
         for anchor in ('anfang', 'tastatur', 'cloud', 'uebertragungen', 'probleme'):
             button = QPushButton()
@@ -32,6 +39,8 @@ class HelpDialog(QDialog):
         self.shortcuts = QTextBrowser()
         self.shortcuts.setOpenExternalLinks(False)
         layout.addWidget(self.shortcuts, 1)
+        self.no_matches = QLabel()
+        layout.addWidget(self.no_matches, 1)
         self.notice = QLabel()
         self.notice.setWordWrap(True)
         self.notice.setTextFormat(Qt.PlainText)
@@ -56,6 +65,11 @@ class HelpDialog(QDialog):
         self.setWindowTitle('Hilfe und Handbuch' if de else 'Help and handbook')
         self.intro.setText('Die Hilfe kann geöffnet bleiben, während du mit Dateien arbeitest. Das Handbuch öffnet sich offline im Browser.' if de else
                            'Keep this help open while working with files. The German handbook opens offline in your browser.')
+        search_label = 'Hilfe durchsuchen' if de else 'Search help'
+        self.search.setPlaceholderText(search_label)
+        self.search.setAccessibleName(search_label)
+        self.no_matches.setText('Keine passenden Hilfethemen oder Tastenkürzel.' if de else
+                                'No matching help topics or keyboard shortcuts.')
         titles = {'anfang': ('Anwenderhandbuch öffnen', 'Open user handbook (German)'),
                   'tastatur': ('Tastenkürzel und Bedienung', 'Keyboard shortcuts and controls'),
                   'cloud': ('Cloud-Dienste verbinden', 'Connect cloud services'),
@@ -65,20 +79,38 @@ class HelpDialog(QDialog):
         for anchor, button in self.buttons.items():
             button.setText(titles[anchor][0 if de else 1])
             button.setEnabled(present)
-        shortcuts = [('F5 / F6', 'In den anderen Bereich kopieren / verschieben', 'Copy / move to the other pane'),
+        shortcuts = [('F2', 'Ausgewählte Datei umbenennen', 'Rename the selected file'),
+                     ('Strg+Z / Ctrl+Z', 'Dateivorgang rückgängig machen', 'Undo the file operation'),
+                     ('F5 / F6', 'In den anderen Bereich kopieren / verschieben', 'Copy / move to the other pane'),
                      ('Strg+L / Ctrl+L', 'Pfad eingeben', 'Enter a path'),
                      ('Alt+↑', 'Eine Ebene höher; Herkunftsordner wird markiert', 'Go up and select the folder you came from'),
                      ('Strg+F / Ctrl+F', 'Dateien auch in Unterordnern suchen', 'Search files including subfolders'),
                      ('Esc', 'Aktiven Dateifilter löschen (Fokus im Filterfeld)', 'Clear file filter (while the filter field is focused)'),
                      ('Leertaste / Space', 'Ausgewählte Datei in der Vorschau öffnen', 'Preview the selected file'),
                      ('Strg+, / Ctrl+,', 'Einstellungen und Orte', 'Settings and locations')]
-        rows = ''.join(f'<tr><td><b>{key}</b></td><td>{german if de else english}</td></tr>' for key, german, english in shortcuts)
-        self.shortcuts.setHtml('<table cellpadding="7">' + rows + '</table>')
+        self.shortcut_rows = [(key, german if de else english) for key, german, english in shortcuts]
+        self.filter_help(self.search.text())
         self.notice.setText('' if present else ('Das Handbuch fehlt im Paket. Die Kurzhilfe oben bleibt verfügbar.' if de else
                                                'The handbook is missing from this package. Quick help remains available above.'))
         self.close_button.setText('Schließen' if de else 'Close')
         self.online_help_button.setText('Online-Handbuch öffnen' if de else 'Open online handbook')
         self.more_apps_button.setText('Weitere Apps auf haenggi.vip' if de else 'More apps at haenggi.vip')
+
+    def filter_help(self, query):
+        words = query.casefold().split()
+
+        def matches(text):
+            value = text.casefold()
+            return all(word in value for word in words)
+
+        matching_topics = [button for button in self.buttons.values() if matches(button.text())]
+        for button in self.buttons.values():
+            button.setVisible(button in matching_topics)
+        rows = [f'<tr><td><b>{escape(key)}</b></td><td>{escape(description)}</td></tr>'
+                for key, description in self.shortcut_rows if matches(f'{key} {description}')]
+        self.shortcuts.setHtml('<table cellpadding="7">' + ''.join(rows) + '</table>')
+        self.shortcuts.setVisible(bool(rows))
+        self.no_matches.setVisible(not (rows or matching_topics))
 
     def open_online_help(self):
         platform = 'windows' if sys.platform == 'win32' else 'linux'

@@ -4023,6 +4023,31 @@ def test_handbook_path_in_portable_installation(tmp_path, monkeypatch):
     assert help_ui.handbook_path() == tmp_path / 'docs/handbuch/index.html'
 
 
+def test_help_search_filters_chapters_and_shortcuts(window):
+    window.change_language('en')
+    window.help()
+    dialog = window.help_dialog
+    assert dialog.search.accessibleName() == 'Search help'
+    dialog.search.setText('F2')
+    assert dialog.shortcuts.isVisible()
+    assert 'Rename the selected file' in dialog.shortcuts.toPlainText()
+    assert 'F5 / F6' not in dialog.shortcuts.toPlainText()
+    assert all(button.isHidden() for button in dialog.buttons.values())
+    dialog.search.setText(' CLOUD services ')
+    assert dialog.buttons['cloud'].isVisible()
+    assert dialog.shortcuts.isHidden() and dialog.no_matches.isHidden()
+    window.change_language('de')
+    window.help()
+    assert dialog.no_matches.isVisible()
+    assert dialog.search.accessibleName() == 'Hilfe durchsuchen'
+    dialog.search.setText('datei umbenennen')
+    assert 'Ausgewählte Datei umbenennen' in dialog.shortcuts.toPlainText()
+    dialog.search.clear()
+    assert all(button.isVisible() for button in dialog.buttons.values())
+    assert dialog.no_matches.isHidden()
+    dialog.close()
+
+
 def test_filter_has_clear_empty_state_and_escape_does_not_remove_files(window, app):
     pane = window.panes[0]
     window.change_language('de')
