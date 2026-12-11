@@ -181,7 +181,7 @@ def render_news():
       <span class="source-note"><time datetime="2026-12-08">8. Dezember 2026</time></span>
     </div>
     <h2 id="news-mac-b695">macOS 1.3 (Build 695): 157 von 157 Prüffällen bestanden</h2>
-    <p>Der mit Developer ID signierte und von Apple notarisierte Apple-Silicon-Build 695 (Tag <code>macos-v1.3-build695</code>, Commit <code>6f073a1</code>) hat sämtliche 157 Mac-Prüffälle bestanden. Ausgenommen bleiben planmässig WebDAV als eigener Online-Ortstyp sowie der automatische Mac-Catalyst-UI-Testlauf.</p>
+    <p>Der mit Developer ID signierte und von Apple notarisierte Apple-Silicon-Build 695 (Tag <code>macos-v1.3-build695</code>, Commit <code>6f073a1</code>) hat sämtliche 157 vereinbarten Mac-Prüffälle bestanden. WebDAV und die automatische Ordneröffnung aus dem macOS-Schreibtisch (<code>START-03</code>) waren von dieser Abnahme ausgenommen. Der Finder-Dienst «In OpenCommander öffnen» wurde geprüft.</p>
     <ul class="check-list">
       <li>Direkte Cloud- und Serververbindungen: Google Drive, OneDrive, Dropbox, iCloud Drive sowie SMB, SFTP, FTP und FTPS (inkl. SSH-Schlüsselauswahl und Schlüsselbund-Speicherung).</li>
       <li>Tabs pro Dateibereich (<code>⌘T</code>, <code>⌘W</code>, <code>⇧⌘[</code>, <code>⇧⌘]</code>) und Finder-Dienst «In OpenCommander öffnen».</li>
