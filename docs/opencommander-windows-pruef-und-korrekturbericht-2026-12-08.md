@@ -44,7 +44,7 @@ Der gemeinsame Qt-Kern enthält seit `db8de8f` Änderungen am Kopierabschluss un
 
 Verwendet wird das entpackte oder installierte Paket aus dem zu prüfenden Commit. Für jeden Fall in der CSV stehen Voraussetzungen, Schritte und Soll bereit. Ein Windows-Ergebnis enthält Build, tatsächliches Verhalten, Beleg und gegebenenfalls Fehler-ID. Frühere Live-Nachweise ordnen sich dem damals geprüften Build zu. Die vorhandenen Windows-Tests sind dabei eine Grundlage für gezielte Nachtests. Bei Dateioperationen genügen kleine, eindeutig markierte Prüfdaten, sobald sich Zustand, Quelle und Ziel damit reproduzierbar belegen lassen.
 
-WebDAV gehört nicht zu diesem Auftrag. Frühere Windows-WebDAV-Tests bleiben im ursprünglichen Testprotokoll dokumentiert. Die macOS-Ausnahme START-03 gilt nur für die Mac-Abnahme.
+Der [Funktionsabgleich mit macOS Build 708](opencommander-windows-codex-uebergabe-2026-12-08.md#funktionsabgleich-mit-macos-build-708) beschreibt die neueren Korrekturen und Separatprüfungen einschliesslich WebDAV. Frühere Windows-WebDAV-Tests bleiben im ursprünglichen Testprotokoll dokumentiert. Die macOS-Ausnahme START-03 gilt nur für die Mac-Abnahme.
 
 ## Vollständiger Windows-Fallindex
 

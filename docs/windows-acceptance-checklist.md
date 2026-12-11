@@ -1,6 +1,6 @@
 # OpenCommander auf Windows prüfen
 
-Referenz ist die macOS-Abnahme von OpenCommander. Die Windows-Ergebnisse werden beim eigenen Durchlauf eingetragen. WebDAV gehört nicht zu diesem Durchlauf.
+Referenz ist die macOS-Abnahme von OpenCommander. Die Windows-Ergebnisse werden beim eigenen Durchlauf eingetragen. Der [Nachtrag zu macOS Build 708](opencommander-windows-codex-uebergabe-2026-12-08.md#funktionsabgleich-mit-macos-build-708) ergänzt den Anbieter-Papierkorb, die OneDrive-Sitzung, die gemeinsame Parallelität und eine separate WebDAV-/pCloud-Variante. Beim Online-Löschen gilt der Nachtrag für die Wiederherstellung beim Anbieter.
 
 ## Vollständige Prüfliste
 
