@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 54 | 0 | 10 | 14 | 222 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 55 | 0 | 10 | 14 | 221 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -518,3 +518,9 @@ REG-NAS-08 bestand. Der Vorlauf stoppte trotz vorübergehendem Windows-Fehler be
 ## SMB-Eigenschaften bei Verbindungsverlust in e1b89ea
 
 REG-NAS-06 bestand im nativen Windows-Nachtest. Die Abfrage las zuerst eine 17-Byte-Datei auf SMB. Danach wurde die temporäre SMB-Zuordnung wirklich getrennt. Ein Versuch liess den Laufwerksbuchstaben frei. Der zweite belegte ihn mit einer lokalen NTFS-Datei von 71 Byte und einem anderen Änderungsdatum. Beide Dialoge behielten die 17 Byte und die ursprünglichen Zeitstempel. Eigentümer und Speicherwerte wurden als unbekannt angezeigt. Nach dem Wiederanschluss lieferte der Pakethelfer die ursprünglichen SMB-Werte. Die vorhandene Benutzerzuordnung blieb verbunden. Zehn gezielte Eigenschaftentests und der Start der SHA-256-geprüften EXE bestanden. [Messprotokoll](../evidence/windows-goal-local/reg-nas-06-smb-properties-e1b89ea.json) · [Ersatzdatei](../../build/qa-smb-properties/replacement.png) · [Trennung](../../build/qa-smb-properties/disconnected.png) · [Wiederanschluss](../../build/qa-smb-properties/reconnected.png) · [Paketmanifest](../../build/qa-smb-properties/artifacts/SHA256SUMS-unpacked)
+
+## SMB-Abbruch nach Verbindungsverlust in d70b37e
+
+REG-NAS-03 bestand mit neuer Kopie, Ersetzen und durchgehend verbundenem Ziel. Bei den beiden getrennten Läufen war jeweils eine 2-MiB-Datei gespeichert, als die separate SMB-Zuordnung abgemeldet wurde. Die erneut geöffnete Test-App speicherte den Abbruch, hielt die Reservierung und bot «Bereinigung fortsetzen» an. Dieselbe Auftrags-ID endete nach Wiederanschluss als abgebrochen. Die Dateiliste aktualisierte sich ohne manuelles Neuladen. Die Explorer-Shell zeigte keine Teilkopie mehr. Quelle, Kontrolldatei und ursprüngliches Ersetzungsziel stimmten per unabhängigem SHA-256-Abgleich. Ein Kopierabschluss erschien in keinem der drei Läufe.
+
+Der erste Nachtest hatte einen zweiten Fehler gezeigt. Bei einem Ausfall direkt vor der Veröffentlichung konnte der Auftrag den Status für eine unterbrochene Veröffentlichung erhalten. Die erneute Prüfung der Zielverbindung hält den Auftrag jetzt im Zustand, in dem sich die Kopie sicher abbrechen lässt. Sechs gezielte Windows-Tests, zwei kontrollierte Linux-Gegenproben und der Start der entpackten EXE bestanden. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-03-smb-offline-cancel-d70b37e.json) · [Abbruch ausstehend](../../build/qa-smb-offline-cancel-d70b37e/replace-offline-pending.png) · [Abbruch abgeschlossen](../../build/qa-smb-offline-cancel-d70b37e/replace-offline-cancelled.png) · [Paketmanifest](../../build/qa-smb-offline-cancel-d70b37e/artifacts/SHA256SUMS-unpacked)

@@ -1,0 +1,143 @@
+{
+  "case": "REG-NAS-03",
+  "status": "passed",
+  "package": {
+    "product_commit": "d70b37e",
+    "baseline_manifest_sha256": "97c68a6348fbfe4b1c151a0b8773b1f55413747fa7744b1fafc7838fc418c297",
+    "unpacked_manifest_sha256": "f08456b6b5728d8e30c59497f08235dec0461e316c345c074fd69933bcb060d8",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "bb75669d4f6e0543e2c6cc342a85f435603f438db694e1529c42bfce7f7956c1",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui"
+        ],
+        "sha256": "bb75669d4f6e0543e2c6cc342a85f435603f438db694e1529c42bfce7f7956c1"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui"
+        ],
+        "sha256": "a4bb4623d08583d2b2074c8db896cb09622f0d167e7984c413d0baae88cff0eb"
+      }
+    }
+  },
+  "native_dialogs": true,
+  "variants": {
+    "new-offline": {
+      "stage_name": ".OpenCommanderTransfer-65561a5ab0f84627b36c4cbc00d00e0b",
+      "progress": 2097152,
+      "interruption": "SafetyError",
+      "checkpoint_status": "copying",
+      "offline_ui": {
+        "title": "Copy · cancellation-test.bin · Cancellation pending · cleanup required · 99% · 2.0 MiB / 2.0 MiB",
+        "button": "Continue cleanup",
+        "progress": 2097152,
+        "error": "Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy",
+        "operation_id": "98cc7bd34b1e4695a1111033bee80c58",
+        "overlap_still_reserved": true
+      },
+      "final_ui": {
+        "title": "Copy · cancellation-test.bin · Cancelled · 99% · 2.0 MiB / 2.0 MiB",
+        "operation_id": "98cc7bd34b1e4695a1111033bee80c58",
+        "stage_entry_removed_without_refresh": true,
+        "copy_history_entries": 0
+      },
+      "explorer_shell_namespace_confirmed": true,
+      "sha256": {
+        "source": "08170be01dc77c2ae8b3230ccdc802b3a9ae73d7ce30bb405c8a15f90a27d53c",
+        "independent": "2187cc408685255d9ac48dd92708751afb9ddf33caaa8133434690f8c36be01c",
+        "original_target": null,
+        "final_target": null
+      }
+    },
+    "replace-offline": {
+      "stage_name": ".OpenCommanderTransfer-d9ab88581270484faba6b0a4bec698f8",
+      "progress": 2097152,
+      "interruption": "SafetyError",
+      "checkpoint_status": "copying",
+      "offline_ui": {
+        "title": "Kopieren · cancellation-test.bin · Abbruch ausstehend · Bereinigung nötig · 99% · 2.0 MiB / 2.0 MiB",
+        "button": "Bereinigung fortsetzen",
+        "progress": 2097152,
+        "error": "Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy",
+        "operation_id": "b02193ac7bb54e0e84037954c08158a8",
+        "overlap_still_reserved": true
+      },
+      "final_ui": {
+        "title": "Kopieren · cancellation-test.bin · Abgebrochen · 99% · 2.0 MiB / 2.0 MiB",
+        "operation_id": "b02193ac7bb54e0e84037954c08158a8",
+        "stage_entry_removed_without_refresh": true,
+        "copy_history_entries": 0
+      },
+      "explorer_shell_namespace_confirmed": true,
+      "sha256": {
+        "source": "08170be01dc77c2ae8b3230ccdc802b3a9ae73d7ce30bb405c8a15f90a27d53c",
+        "independent": "2187cc408685255d9ac48dd92708751afb9ddf33caaa8133434690f8c36be01c",
+        "original_target": "3a4d49da364dec7dcae07137761d41a45599b7dd72225f7ee48eae8d02e228b2",
+        "final_target": "3a4d49da364dec7dcae07137761d41a45599b7dd72225f7ee48eae8d02e228b2"
+      }
+    },
+    "new-connected": {
+      "stage_name": ".OpenCommanderTransfer-64581f2361bc4b068b938039ff37a91e",
+      "progress": 2097152,
+      "interruption": "Cancelled",
+      "checkpoint_status": "copying",
+      "final_ui": {
+        "title": "Copy · cancellation-test.bin · Cancelled · 99% · 2.0 MiB / 2.0 MiB",
+        "operation_id": "72bf83f41f14419a9cbfd690e2bedb7e",
+        "stage_entry_removed_without_refresh": true,
+        "copy_history_entries": 0
+      },
+      "explorer_shell_namespace_confirmed": true,
+      "sha256": {
+        "source": "08170be01dc77c2ae8b3230ccdc802b3a9ae73d7ce30bb405c8a15f90a27d53c",
+        "independent": "2187cc408685255d9ac48dd92708751afb9ddf33caaa8133434690f8c36be01c",
+        "original_target": null,
+        "final_target": null
+      }
+    }
+  },
+  "temporary_mapping_removed": true,
+  "existing_mapping_unchanged": true,
+  "windows_build": "0.3.25rc13 x64",
+  "expected": "After a real SMB disconnect and subsequent cancellation from a reopened app profile, continue cleanup when the original mapping returns. Delete the partial file, keep earlier data and create no successful copy entry. The connected variant refreshes the file list without a manual reload.",
+  "test_scope": "The smoke test runs the actual final EXE. Behaviour was verified in independent native Qt processes with source compared byte-for-byte after compilation to the contained application modules. The file list was also checked through Windows Explorer Shell.Application and the bytes independently read through UNC.",
+  "before_fix": {
+    "e1b89ea": "Both controlled Windows tests showed resuming the disconnected cancellation executed the copy.",
+    "048cfe7": "The first native test exposed an attempt to publish after the loss of the target mount. This set the journal to an ambiguous publication state."
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused_windows_tests": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "focused_junit_sha256": "5244b5e7d17a296994296d7d512df890559ea34d7c1c7d516a1201ad5bc75b25",
+  "linux_control": {
+    "environment": "Ubuntu WSL with isolated Linux test directories",
+    "controlled_mount_loss_prevents_publication": true,
+    "cancelled_restart_checks": [
+      "keep",
+      "replace"
+    ]
+  },
+  "screenshots_sha256": {
+    "new-connected-cancelled.png": "d17900289008690d76f17190abacdf2e5ce48a62d3f3930dd081bd1797a0ba49",
+    "new-offline-cancelled.png": "d17900289008690d76f17190abacdf2e5ce48a62d3f3930dd081bd1797a0ba49",
+    "new-offline-pending.png": "1616806b547be6624d0e2d151568e7b8ed3c3e5a5dbe95dc1fe134a223e93d7b",
+    "replace-offline-cancelled.png": "3f5ec0a0e440bad5d66ece7ba1c2ae0919d7adcaaea7fbc34d39372c104f3d94",
+    "replace-offline-pending.png": "4073051f5b96c7e1ea5ec29bc888eecb543d3080dd8079c059548d4008bb10e0"
+  }
+}
