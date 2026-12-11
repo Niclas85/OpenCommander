@@ -1,0 +1,174 @@
+{
+  "cases": [
+    "REG-XP-105",
+    "REG-XP-106",
+    "REG-XP-107"
+  ],
+  "baseline_build": "fa96067",
+  "correction": "d4bd0a8",
+  "baseline": {
+    "before": {
+      "Belegt.txt": {
+        "file_id": 10933398163812144748,
+        "size": 46,
+        "sha256": "1ac1ea45b41a562cd11817d9739d3598e0ae90747361dceca836f07dcf1aced7"
+      },
+      "Pr\u00fcfung-\u00c4z.txt": {
+        "file_id": 10627506874768691836,
+        "size": 52,
+        "sha256": "2f42977f4c219578e650f58ce28c6d77039106500d7df2e37488afd21ce6257d"
+      },
+      "Quelle.txt": {
+        "file_id": 9796252314667200448,
+        "size": 46,
+        "sha256": "5acd36a23eccb658c64ba90dfaf88137e680ebf17b47f9df27c4c477470a06e3"
+      }
+    },
+    "after_restart_and_undo": {
+      "Belegt.txt": {
+        "file_id": 10933398163812144748,
+        "size": 46,
+        "sha256": "1ac1ea45b41a562cd11817d9739d3598e0ae90747361dceca836f07dcf1aced7"
+      },
+      "pr\u00fcfung-\u00e4z.txt": {
+        "file_id": 10627506874768691836,
+        "size": 52,
+        "sha256": "2f42977f4c219578e650f58ce28c6d77039106500d7df2e37488afd21ce6257d"
+      },
+      "Quelle.txt": {
+        "file_id": 9796252314667200448,
+        "size": 46,
+        "sha256": "5acd36a23eccb658c64ba90dfaf88137e680ebf17b47f9df27c4c477470a06e3"
+      }
+    },
+    "start": {
+      "cancelled_unchanged": true,
+      "unicode_clipboard_confirmed": true,
+      "renamed": true,
+      "conflict_unchanged": true,
+      "conflict_warning": true,
+      "late_conflict_preserved": true,
+      "normal_rename": true
+    },
+    "undo": {
+      "normal_undo": true,
+      "case_undo": false,
+      "case_undo_occupied_error": true,
+      "all_existing_files_preserved": true
+    },
+    "exe_sha256": "862967df7cb6f0de4234943f836741dde86c523f42ac7ab3c5920b33ffed56df",
+    "native_gui_different_process_after_restart": true,
+    "authorized_case_insensitive_smb_test_path": "Test",
+    "scoped_test_folder_removed": true
+  },
+  "native_qt_retest": {
+    "before": {
+      "Belegt.txt": {
+        "file_id": 10627507051929406596,
+        "size": 46,
+        "sha256": "1ac1ea45b41a562cd11817d9739d3598e0ae90747361dceca836f07dcf1aced7"
+      },
+      "Pr\u00fcfung-\u00c4z.txt": {
+        "file_id": 18407841950634569492,
+        "size": 52,
+        "sha256": "2f42977f4c219578e650f58ce28c6d77039106500d7df2e37488afd21ce6257d"
+      },
+      "Quelle.txt": {
+        "file_id": 16878385506060760256,
+        "size": 46,
+        "sha256": "5acd36a23eccb658c64ba90dfaf88137e680ebf17b47f9df27c4c477470a06e3"
+      }
+    },
+    "after_restart_and_undo": {
+      "Belegt.txt": {
+        "file_id": 10627507051929406596,
+        "size": 46,
+        "sha256": "1ac1ea45b41a562cd11817d9739d3598e0ae90747361dceca836f07dcf1aced7"
+      },
+      "Pr\u00fcfung-\u00c4z.txt": {
+        "file_id": 18407841950634569492,
+        "size": 52,
+        "sha256": "2f42977f4c219578e650f58ce28c6d77039106500d7df2e37488afd21ce6257d"
+      },
+      "Quelle.txt": {
+        "file_id": 16878385506060760256,
+        "size": 46,
+        "sha256": "5acd36a23eccb658c64ba90dfaf88137e680ebf17b47f9df27c4c477470a06e3"
+      }
+    },
+    "start": {
+      "cancelled_unchanged": true,
+      "unicode_clipboard_confirmed": true,
+      "renamed": true,
+      "conflict_unchanged": true,
+      "conflict_warning": true,
+      "late_conflict_preserved": true,
+      "normal_rename": true
+    },
+    "undo": {
+      "normal_undo": true,
+      "case_undo": true,
+      "case_undo_occupied_error": false,
+      "all_existing_files_preserved": true
+    },
+    "exe_sha256": "5356712a324c273f84381d449b04dd001dc2885ab5a4a389dad3d11132abb150",
+    "native_gui_different_process_after_restart": true,
+    "authorized_case_insensitive_smb_test_path": "Test",
+    "scoped_test_folder_removed": true
+  },
+  "portable_package": {
+    "frozen_images": {
+      "OpenCommander.exe": {
+        "modules": 495,
+        "changed": [
+          "opencommander.operations"
+        ]
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "modules": 476,
+        "changed": [
+          "opencommander.operations"
+        ]
+      }
+    },
+    "product_revision": "d4bd0a8",
+    "replaced_files": [
+      "OpenCommander.exe",
+      "helpers/OpenCommanderHelper.exe",
+      "source/linux/opencommander/operations.py"
+    ],
+    "checked_file_count": 680,
+    "exe_hash": "5356712a324c273f84381d449b04dd001dc2885ab5a4a389dad3d11132abb150",
+    "helper_hash": "9e4f20e4b9479b4a7fb12bc0f077d04593cff4662b9efd0db8563323ad9b11fc",
+    "manifest_sha256": "dccc970633c16786dad5ae793cde6f5481780b9617e3d2c360063ca460923e89"
+  },
+  "packaged_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "local_windows_targeted": 31,
+  "linux_control": "Native Linux rename, case-sensitive conflict and persisted undo passed in WSL2.",
+  "smb_batch": {
+    "initial_failure": "Windows returns a different modification time for an unchanged SMB folder on the first and subsequent reads. Fresh preview was rejected. Reproduced twice.",
+    "fixture": "New test directory with a file and a nonempty subdirectory, case-insensitive physical SMB share. No external file mutations before the first failure.",
+    "windows_provider_observation": "Unchanged directory identity differed only by its modification time, by 15 ms, across consecutive lstat calls.",
+    "warm_metadata_control": {
+      "native_smb": true,
+      "file_and_nonempty_folder": true,
+      "reopened_undo": true,
+      "late_collision_reported": true,
+      "first_rename_rolled_back": true,
+      "both_sources_and_late_occupant_preserved": true,
+      "package_bytecode_verified": true,
+      "checked_sha256": {
+        "A-Datei.txt": "7dd5ca7072439b6fe1c33374c3a17df9c70e58e8cd61856f19d429af7ae6eeea",
+        "Z-Ordner": "31a19043aed70b6751741ca1e096af5862b080b6cff9545e479ec4e096018599"
+      },
+      "fixture_removed": true
+    }
+  }
+}
