@@ -1,5 +1,6 @@
 from pathlib import Path
 from types import SimpleNamespace
+import json
 import threading
 import pytest
 from PySide6.QtWidgets import QApplication, QMenu
@@ -105,13 +106,89 @@ def test_share_link_rejects_root_or_outside_target(tmp_path, relative):
         cloud.share_link(main, profile, relative, threading.Event())
 
 
+@pytest.mark.parametrize('provider,item,other', [
+    ('drive', 'ORIGINAL_1', 'REPLACEMENT_2'),
+    ('onedrive', 'DRIVE!1#DRIVE!item-1', 'DRIVE!1#DRIVE!item-2'),
+    ('dropbox', 'id:Original-1', 'id:Replacement-2'),
+])
+@pytest.mark.parametrize('already_replaced', [False, True])
+def test_selected_share_survives_a_name_swap_without_sharing_replacement(tmp_path, monkeypatch, provider, item,
+                                                                          other, already_replaced):
+    from opencommander import cloud_trash
+    from opencommander.operations import SafetyError
+
+    main, profile = main_fixture(tmp_path, provider)
+    name = 'Grüße %.txt'
+    path = mount_path(tmp_path, profile['id']) / name
+    row = dict(ID=item, Name=name, Path=name, IsDir=False, Size=21, ModTime='2026-01-20T10:00:00Z')
+    entry = Entry(name, path, False, provider_id=item, provider_version=cloud_trash.version(row))
+    config = cloud.config_for(main, profile)
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text(f"[{profile['id']}]\ntype = {provider}\n"
+                      'drive_id = DRIVE!1\nroot_namespace = 123456\n'
+                      'token = {"access_token":"FIXTURE","refresh_token":"ORIGINAL_ACCOUNT"}\n', encoding='utf-8')
+    selection = cloud_trash.select(main, entry)
+    listing = [dict(row, ID=other) if already_replaced else row]
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *_: listing)
+    monkeypatch.setattr(cloud.rclone_runtime, 'binary', lambda: 'fixture')
+    actions = []
+    states = {item: False, other: False}
+    dropbox_receipt = {'id': item, '.tag': 'file', 'url': 'https://www.dropbox.com/scl/fi/original',
+        'link_permissions': {'effective_audience': {'.tag': 'public'}, 'link_access_level': {'.tag': 'viewer'}}}
+
+    def request(url, token, cancel, *, body=None, headers=None, writing=False, existing_link=False):
+        assert token == 'FIXTURE'
+        # Change the path mapping after the confirmed metadata lookup.
+        listing[:] = [dict(row, ID=other)]
+        if writing:
+            actions.append((url, body))
+            if provider == 'drive':
+                assert '/files/ORIGINAL_1/permissions?' in url
+                assert body == {'type': 'anyone', 'role': 'reader', 'allowFileDiscovery': False}
+                states[item] = True
+                return dict(id='anyoneWithLink', **body)
+            if provider == 'onedrive':
+                assert '/drives/DRIVE%211/items/DRIVE%21item-1/createLink' in url
+                assert body == {'type': 'view', 'scope': 'anonymous', 'retainInheritedPermissions': True}
+                states[item] = True
+                return {'link': {'type': 'view', 'scope': 'anonymous', 'webUrl': 'https://1drv.ms/u/original'}}
+            assert existing_link and body == {'path': item, 'settings': {'audience': 'public', 'access': 'viewer'}}
+            assert json.loads(headers['Dropbox-API-Path-Root'])['namespace_id'] == '123456'
+            if states[item]:
+                raise cloud._ExistingDropboxLink()
+            states[item] = True
+            return dropbox_receipt
+        if provider == 'drive':
+            return {'id': item, 'mimeType': 'text/plain', 'trashed': False, 'resourceKey': 'KEY_123'}
+        if provider == 'onedrive':
+            return {'id': 'DRIVE!item-1', 'file': {}, 'parentReference': {'driveId': 'DRIVE!1'}}
+        assert body == {'path': item, 'direct_only': True}
+        return {'links': [dropbox_receipt], 'has_more': False}
+
+    monkeypatch.setattr(cloud, '_provider_share_request', request)
+    if already_replaced:
+        with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+            cloud.share_selected(main, selection, threading.Event())
+        assert not actions and not any(states.values())
+        return
+    assert cloud.share_selected(main, selection, threading.Event()) in (
+        'https://drive.google.com/open?id=ORIGINAL_1&resourcekey=KEY_123',
+        'https://1drv.ms/u/original', 'https://www.dropbox.com/scl/fi/original')
+    assert len(actions) == 1 and states == {item: True, other: False}
+    if provider == 'dropbox':
+        listing[:] = [row]
+        assert cloud.share_selected(main, selection, threading.Event()) == dropbox_receipt['url']
+        assert len(actions) == 2 and states == {item: True, other: False}
+
+
 def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
     app = QApplication.instance() or QApplication([])
     for kind, enabled in [('drive', True), ('onedrive', True), ('dropbox', True), ('iclouddrive', False)]:
         main, profile = main_fixture(tmp_path, kind)
         root = mount_path(tmp_path, profile['id'])
         for directory in (False, True):
-            entry = Entry('item', root / 'item', directory)
+            entry = Entry('item', root / 'item', directory,
+                          provider_id='confirmed-id', provider_version=('confirmed-id', directory, 0, '', None))
             pane = SimpleNamespace(main=main, archive=None, selected=lambda: [entry])
             menu = QMenu()
             cloud.add_cloud_actions(menu, pane)

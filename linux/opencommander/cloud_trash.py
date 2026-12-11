@@ -67,7 +67,7 @@ def version(row):
     return (row.get('ID'), row.get('IsDir'), row.get('Size', 0), row.get('ModTime', ''), revision)
 
 
-def _identity(config, profile):
+def _read_section(config, profile):
     parsed = configparser.ConfigParser(interpolation=None)
     try:
         parsed.read(config, encoding='utf-8-sig')
@@ -76,16 +76,28 @@ def _identity(config, profile):
                 or any(section.get(key) for key in ('service_account_file', 'service_account_credentials',
                                                      'impersonate', 'root_folder_id') if profile['kind'] == 'onedrive')):
             raise ValueError()
-        token = json.loads(section.pop('token', '{}'))
+        return section
+    except (ValueError, KeyError, OSError, configparser.Error):
+        raise SafetyError(_CHANGED) from None
+
+
+def _section_identity(section):
+    details = dict(section)
+    try:
+        token = json.loads(details.pop('token', '{}'))
         # Ignore short-lived bearer renewals, but bind reconfiguration or a
         # changed refresh credential to a fresh selection and confirmation.
         session_key = token.get('refresh_token') or token.get('access_token', '')
         if not isinstance(session_key, str):
             raise ValueError()
-        section['session_key'] = session_key
-        return sha256(json.dumps(section, sort_keys=True).encode('utf-8')).hexdigest()
-    except (ValueError, TypeError, KeyError, AttributeError, OSError, configparser.Error):
+        details['session_key'] = session_key
+        return sha256(json.dumps(details, sort_keys=True).encode('utf-8')).hexdigest()
+    except (ValueError, TypeError, AttributeError):
         raise SafetyError(_CHANGED) from None
+
+
+def _identity(config, profile):
+    return _section_identity(_read_section(config, profile))
 
 
 def select(main, entry):
@@ -169,6 +181,15 @@ def _read_selected_item(main, selection, cancel, *, exact_version=True, deadline
 def verify_read_selection(main, selection, cancel):
     """Check the exact version of a displayed item before or after reading its contents."""
     _read_selected_item(main, selection, cancel)
+
+
+def read_verified_profile(main, selection, cancel):
+    """Read credentials from the same profile verified against the displayed item."""
+    _read_selected_item(main, selection, cancel, exact_version=False)
+    section = _read_section(config_for(main, selection.profile), selection.profile)
+    if _section_identity(section) != selection.identity:
+        raise SafetyError(_CHANGED)
+    return section
 
 
 def read_selected_metadata(main, selection, cancel):

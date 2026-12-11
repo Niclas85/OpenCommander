@@ -1,11 +1,15 @@
 """Provider actions for saved cloud mounts; never resolve remote paths on the GUI thread."""
 from pathlib import Path
+from http.client import HTTPException
+import json
 import os
 import re
 import subprocess
 import threading
 import time
-from urllib.parse import urlsplit
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QProgressBar, QApplication, QMessageBox
@@ -18,6 +22,11 @@ WEBSITES = {'drive': 'https://drive.google.com/drive/my-drive',
             'onedrive': 'https://onedrive.live.com/', 'dropbox': 'https://www.dropbox.com/home',
             'iclouddrive': 'https://www.icloud.com/iclouddrive/', 'pcloud': 'https://my.pcloud.com/'}
 LINK_PROVIDERS = {'drive', 'onedrive', 'dropbox'}
+_GOOGLE = 'https://www.googleapis.com/drive/v3/files/'
+_GRAPH = 'https://graph.microsoft.com/v1.0/drives/'
+_DROPBOX = 'https://api.dropboxapi.com/2/sharing/'
+_UNVERIFIED_SHARE = ('Online-Element oder Verbindung nicht sicher zugeordnet. Ordner neu laden oder Freigaben beim Dienst verwalten. / '
+                     'Could not verify this item or account. Reload the folder or manage sharing on the provider website.')
 
 
 class ShareOutcomeUnknown(RuntimeError):
@@ -26,6 +35,15 @@ class ShareOutcomeUnknown(RuntimeError):
     def __init__(self, german, english):
         super().__init__(f'{german} Beim Anbieter kann bereits ein Link aktiv sein. Freigaben dort prüfen. / '
                          f'{english} A link may already be active at the provider. Check sharing there.')
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, message, headers, url):
+        return None
+
+
+class _ExistingDropboxLink(RuntimeError):
+    pass
 
 
 _SHARE_STATUS = re.compile(
@@ -50,6 +68,176 @@ def share_command_error(stderr):
                             'The provider denied public sharing. Check account policy and permissions.')
     return ShareOutcomeUnknown('Der Freigabeversuch wurde nicht bestätigt.',
                                'The sharing attempt was not confirmed.')
+
+
+def _provider_share_request(url, token, cancel, *, body=None, headers=None, writing=False, existing_link=False):
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    request_headers = {'Authorization': 'Bearer ' + token, 'Cache-Control': 'no-cache', **(headers or {})}
+    if body is not None:
+        data = json.dumps(body).encode('utf-8')
+        request_headers['Content-Type'] = 'application/json'
+    else:
+        data = None
+    request = Request(url, data=data, headers=request_headers)
+    try:
+        with build_opener(_NoRedirect).open(request, timeout=10) as response:
+            payload = response.read(1_048_577)
+        if len(payload) <= 1_048_576:
+            value = json.loads(payload)
+            if isinstance(value, dict):
+                return value
+    except HTTPError as error:
+        with error:
+            status = error.code
+            if status == 409 and existing_link:
+                try:
+                    conflict = json.loads(error.read(65_536)).get('error')
+                except (ValueError, AttributeError, OSError):
+                    conflict = None
+                if isinstance(conflict, dict) and conflict.get('.tag') == 'shared_link_already_exists':
+                    raise _ExistingDropboxLink() from None
+        if status in (401, 403, 429):
+            raise share_command_error(f'HTTP {status}') from None
+        if status in (404, 412) or not writing:
+            raise RuntimeError(_UNVERIFIED_SHARE) from None
+    except (URLError, ValueError, OSError, HTTPException):
+        pass
+    if writing:
+        raise ShareOutcomeUnknown('Der Anbieter hat die Freigabe nicht bestätigt.',
+                                  'The provider did not confirm the share.') from None
+    raise RuntimeError(_UNVERIFIED_SHARE)
+
+
+def _trusted_link(value, kind):
+    if not isinstance(value, str) or len(value) > 8192 or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in value):
+        return None
+    try:
+        url = urlsplit(value)
+        if url.scheme != 'https' or not url.hostname or url.username is not None or url.port is not None:
+            return None
+    except ValueError:
+        return None
+    host = url.hostname
+    if kind == 'dropbox':
+        allowed = host in ('dropbox.com', 'www.dropbox.com')
+    else:
+        allowed = host in ('1drv.ms', 'onedrive.live.com') or host.endswith('.sharepoint.com')
+    return value if allowed else None
+
+
+def _google_share(item, directory, token, cancel):
+    if not re.fullmatch(r'[A-Za-z0-9_-]{1,256}', item):
+        raise RuntimeError(_UNVERIFIED_SHARE)
+    path = _GOOGLE + item
+    info = _provider_share_request(path + '?' + urlencode(
+        {'supportsAllDrives': 'true', 'fields': 'id,mimeType,trashed,resourceKey'}), token, cancel)
+    mime, key = info.get('mimeType'), info.get('resourceKey')
+    if (info.get('id') != item or info.get('trashed') is not False or not isinstance(mime, str)
+            or mime == 'application/vnd.google-apps.shortcut'
+            or (mime == 'application/vnd.google-apps.folder') != directory
+            or key is not None and (not isinstance(key, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,256}', key))):
+        raise RuntimeError(_UNVERIFIED_SHARE)
+    receipt = _provider_share_request(path + '/permissions?' + urlencode(
+        {'supportsAllDrives': 'true', 'fields': 'id,type,role,allowFileDiscovery'}), token, cancel,
+        body={'type': 'anyone', 'role': 'reader', 'allowFileDiscovery': False},
+        headers={'X-Goog-Drive-Resource-Keys': item + '/' + key} if key else None, writing=True)
+    if (isinstance(receipt.get('id'), str) and receipt['id'] and receipt.get('type') == 'anyone'
+            and receipt.get('role') == 'reader' and receipt.get('allowFileDiscovery') is False):
+        arguments = {'id': item}
+        if key:
+            arguments['resourcekey'] = key
+        return 'https://drive.google.com/open?' + urlencode(arguments)
+
+
+def _onedrive_share(section, item, directory, token, cancel):
+    drive = section.get('drive_id', '')
+    if '#' in item:
+        owner, _, item = item.partition('#')
+        if owner != drive:
+            raise RuntimeError(_UNVERIFIED_SHARE)
+    if not all(re.fullmatch(r'[A-Za-z0-9._!~-]{1,1024}', value) for value in (drive, item)):
+        raise RuntimeError(_UNVERIFIED_SHARE)
+    path = _GRAPH + quote(drive, safe='') + '/items/' + quote(item, safe='')
+    info = _provider_share_request(path + '?' + urlencode(
+        {'$select': 'id,folder,file,parentReference,remoteItem,root,deleted'}), token, cancel)
+    parent = info.get('parentReference')
+    if (info.get('id') != item or not isinstance(info.get('folder' if directory else 'file'), dict)
+            or any(info.get(key) is not None for key in ('remoteItem', 'root', 'deleted'))
+            or not isinstance(parent, dict) or parent.get('driveId') != drive):
+        raise RuntimeError(_UNVERIFIED_SHARE)
+    receipt = _provider_share_request(path + '/createLink', token, cancel,
+        body={'type': 'view', 'scope': 'anonymous', 'retainInheritedPermissions': True}, writing=True)
+    link = receipt.get('link')
+    if (isinstance(link, dict) and link.get('type') == 'view' and link.get('scope') == 'anonymous'
+            and receipt.get('hasPassword') is not True):
+        return _trusted_link(link.get('webUrl'), 'onedrive')
+
+
+def _dropbox_share(section, item, directory, token, cancel):
+    if not re.fullmatch(r'id:[A-Za-z0-9_-]{1,512}', item):
+        raise RuntimeError(_UNVERIFIED_SHARE)
+    namespace = section.get('root_namespace', '')
+    if namespace and not re.fullmatch(r'[0-9]{1,32}', namespace):
+        raise RuntimeError(_UNVERIFIED_SHARE)
+    headers = {'Dropbox-API-Path-Root': json.dumps({'.tag': 'namespace_id', 'namespace_id': namespace})} if namespace else None
+
+    def confirmed_link(row):
+        if not isinstance(row, dict) or row.get('id') != item or row.get('.tag') != ('folder' if directory else 'file'):
+            return None
+        permissions = row.get('link_permissions')
+        if not isinstance(permissions, dict) or permissions.get('require_password') is True:
+            return None
+        audience = permissions.get('effective_audience') or permissions.get('resolved_visibility')
+        access = permissions.get('link_access_level')
+        if audience == {'.tag': 'public'} and access == {'.tag': 'viewer'}:
+            return _trusted_link(row.get('url'), 'dropbox')
+        return None
+
+    try:
+        receipt = _provider_share_request(_DROPBOX + 'create_shared_link_with_settings', token, cancel,
+            body={'path': item, 'settings': {'audience': 'public', 'access': 'viewer'}},
+            headers=headers, writing=True, existing_link=True)
+        return confirmed_link(receipt)
+    except _ExistingDropboxLink:
+        existing = _provider_share_request(_DROPBOX + 'list_shared_links', token, cancel,
+            body={'path': item, 'direct_only': True}, headers=headers)
+        rows = existing.get('links')
+        if existing.get('has_more') is False and isinstance(rows, list):
+            links = [link for row in rows if (link := confirmed_link(row))]
+            if len(links) == 1:
+                return links[0]
+
+
+def share_selected(main, selection, cancel):
+    from .cloud_trash import read_verified_profile
+
+    section = read_verified_profile(main, selection, cancel)
+    kind = selection.profile['kind']
+    if (any(section.get(key) for key in ('impersonate', 'service_account_file', 'service_account_credentials',
+                                         'tenant_url', 'endpoint'))
+            or section.get('client_credentials', 'false').casefold() not in ('false', '0', '')
+            or kind == 'onedrive' and section.get('region', 'global') != 'global'):
+        raise RuntimeError(_UNVERIFIED_SHARE)
+    try:
+        token = json.loads(section['token'])['access_token']
+        if not isinstance(token, str) or not re.fullmatch(r'[!-~]{1,16384}', token):
+            raise ValueError()
+    except (KeyError, ValueError, TypeError):
+        raise share_command_error('HTTP 401') from None
+    item, directory = selection.version[:2]
+    if kind == 'drive':
+        link = _google_share(item, directory, token, cancel)
+    elif kind == 'onedrive':
+        link = _onedrive_share(section, item, directory, token, cancel)
+    elif kind == 'dropbox':
+        link = _dropbox_share(section, item, directory, token, cancel)
+    else:
+        raise RuntimeError(_UNVERIFIED_SHARE)
+    if not link:
+        raise ShareOutcomeUnknown('Der Dienst hat keinen gültigen öffentlichen Leselink bestätigt.',
+                                  'The provider did not confirm a valid public read-only link.')
+    return link
 
 
 def cloud_target(main, entry):
@@ -112,9 +300,10 @@ def share_link(main, profile, relative, cancel, timeout=30):
 
 
 class ShareDialog(QDialog):
-    def __init__(self, main, profile, relative, entry):
+    def __init__(self, main, profile, relative, entry, *, selection=None):
         super().__init__(main)
         self.main, self.profile, self.relative = main, profile, relative
+        self.selection = selection
         self.cancel = threading.Event()
         self.closed = False
         self.setWindowTitle('Teilen mit Link' if main.language == 'de' else 'Share with link')
@@ -163,7 +352,8 @@ class ShareDialog(QDialog):
         self.message.setText('Freigabelink wird erstellt. Beim Abbrechen kann eine bereits angelegte Freigabe bestehen bleiben.'
                              if self.main.language == 'de' else
                              'Creating share link. Cancelling may leave a share that the provider has already created.')
-        task = Task(lambda: share_link(self.main, self.profile, self.relative, self.cancel))
+        task = Task(lambda: share_selected(self.main, self.selection, self.cancel) if self.selection else
+                    share_link(self.main, self.profile, self.relative, self.cancel))
         def done(link, error):
             if self.closed or self.main.closing:
                 return
@@ -204,12 +394,30 @@ def add_cloud_actions(menu, pane):
     submenu = menu.addMenu('Online · ' + profile.get('name', profile.get('label', 'Cloud')))
     share = submenu.addAction('Teilen mit Link …' if de else 'Share with link …')
     supported = profile['kind'] in LINK_PROVIDERS
-    share.setEnabled(supported and len(entries) == 1 and bool(relative) and not main.closing)
+    pinned = (not profile.get('external') and bool(entries[0].provider_id) and
+              bool(entries[0].provider_version)) if os.name == 'nt' else True
+    share.setEnabled(supported and pinned and len(entries) == 1 and bool(relative) and not main.closing)
     if not supported:
         share.setToolTip('Für diesen Dienst Freigaben im Browser verwalten. / Manage sharing on the provider website.')
     elif len(entries) != 1:
         share.setToolTip('Eine Datei oder einen Ordner auswählen. / Select one file or folder.')
-    share.triggered.connect(lambda: ShareDialog(main, profile, relative, entries[0]).exec())
+    elif not pinned:
+        share.setToolTip(_UNVERIFIED_SHARE)
+
+    def share_selection():
+        if os.name == 'nt':
+            from .cloud_trash import select
+            from .operations import SafetyError
+            try:
+                selection = select(main, entries[0])
+            except SafetyError as error:
+                main.status.setText(str(error))
+                return
+        else:
+            selection = None
+        ShareDialog(main, profile, relative, entries[0], selection=selection).exec()
+
+    share.triggered.connect(share_selection)
     if os.name == 'nt' and not profile.get('external'):
         recycle = submenu.addAction('In den Online-Papierkorb legen …' if de else 'Move to online trash …')
         recycle.setEnabled(bool(relative) and all(entry.provider_id for entry in entries) and not main.closing)
