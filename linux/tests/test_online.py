@@ -187,7 +187,7 @@ def test_real_oauth_delivers_browser_url_without_external_launch(tmp_path, monke
     launcher = tmp_path / 'xdg-open'
     launcher.write_text('#!/bin/sh\ntouch "' + str(marker) + '"\n')
     launcher.chmod(0o700)
-    monkeypatch.setenv('PATH', str(tmp_path) + ':' + os.environ.get('PATH', ''))
+    monkeypatch.setenv('PATH', str(tmp_path) + os.pathsep + os.environ.get('PATH', ''))
     cancel = threading.Event()
     received = []
     def browser(url):
