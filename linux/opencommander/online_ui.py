@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import threading
+import tempfile
 import weakref
 import time
 import uuid
@@ -20,7 +21,8 @@ from urllib.parse import urlsplit
 from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QLayout, QSizePolicy, QCheckBox, QApplication)
+    QComboBox, QPushButton, QProgressBar, QMessageBox, QWidget, QScrollArea, QLayout, QSizePolicy, QCheckBox, QApplication,
+    QDialogButtonBox, QFileDialog, QFormLayout)
 from .cloud_config import BROWSER_PROVIDERS, CLOUD_PROVIDERS
 from .desktop import host_environment
 from .filesystem import remote_location
@@ -72,13 +74,55 @@ def private_config(state):
     return path
 
 
+def verify_imported_cloud_profile(config, profile, source, remote, cancel):
+    """Check a single copied configuration without reading or refreshing the original via rclone."""
+    from .cloud_config import validate
+    from .cloud_listing import query
+    from .external_cloud import remote_for
+
+    parser = configparser.ConfigParser(interpolation=None, delimiters=('=',))
+    try:
+        if not source.is_file():
+            raise OSError
+        with source.open(encoding='utf-8-sig') as handle:
+            data = handle.read(2 * 1024 * 1024 + 1)
+        if len(data) > 2 * 1024 * 1024:
+            raise ValueError
+        parser.read_string(data)
+    except (OSError, ValueError, configparser.Error):
+        raise ValueError('Private rclone-Konfiguration nicht lesbar. Eine unverschlüsselte .conf-Datei auswählen. / '
+                         'Cannot read configuration. Choose an unencrypted rclone .conf file.') from None
+    if parser.defaults() or remote not in parser or parser[remote].get('type') != profile['kind']:
+        raise ValueError('Der rclone-Profilname muss zum gewählten Cloud-Dienst gehören. / '
+                         'The rclone remote must match the selected cloud provider.')
+    section = dict(parser[remote])
+    if any(any(character in value for character in '\r\n\x00') for value in section.values()):
+        raise ValueError('Ungültige mehrzeilige rclone-Einstellung / Invalid multiline rclone setting')
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    identifier = profile['id']
+    with tempfile.TemporaryDirectory(prefix='cloud-import-', dir=config.parent) as directory:
+        from .windows_native import protect_private_directory
+        protect_private_directory(Path(directory))
+        staging = Path(directory) / 'rclone.conf'
+        server.write_config(staging, identifier, section)
+        validate(staging, identifier)
+        binary = rclone_runtime.ensure_cloud_backend(cancel)
+        query([binary, '--config', str(staging), '--ask-password=false', 'lsjson', '--no-mimetype',
+               '--contimeout', '5s', '--timeout', '10s', '--retries', '1', '--low-level-retries', '1',
+               '--', remote_for(profile, '')], cancel, time.monotonic() + 30)
+        try:
+            return dict(server.read_config(staging)[identifier])
+        except (OSError, UnicodeError, KeyError, configparser.Error):
+            raise ValueError('Privates Profil konnte nicht geprüft werden. / Cannot verify the private profile.') from None
+
+
 def save_drive_client(config, identifier, client_id, client_secret):
     """Persist user-supplied OAuth details only in the private backend config."""
     if not re.fullmatch(r'[A-Za-z0-9._-]+\.apps\.googleusercontent\.com', client_id) or not client_secret or any(
             ord(c) < 32 for c in client_secret):
         raise ValueError('Google OAuth-Client-ID und Client-Secret gemeinsam eingeben. / Enter both Google OAuth client fields')
-    parser = configparser.ConfigParser(interpolation=None)
-    parser.read(config)
+    parser = server.read_config(config)
     section = dict(parser[identifier]) if parser.has_section(identifier) else {'type': 'drive'}
     if section.get('type') != 'drive':
         raise ValueError('Kein Google-Drive-Profil / Not a Google Drive profile')
@@ -91,8 +135,7 @@ def save_drive_client(config, identifier, client_id, client_secret):
 def native_login(config, identifier, kind, client, cancel, browser_callback):
     from .native_oauth import authorize, PROVIDERS
     # Keep the previous login intact until the user has successfully authorized.
-    parser = configparser.ConfigParser(interpolation=None)
-    parser.read(config)
+    parser = server.read_config(config)
     section = dict(parser[identifier]) if parser.has_section(identifier) else {'type': kind}
     if section.get('type') != kind:
         raise ValueError('Online-Profil gehört zu einem anderen Dienst / Provider mismatch')
@@ -319,8 +362,7 @@ def _mount_profile(main, profile, cancel):
     if profile['kind'] in CLOUD_PROVIDERS:
         from .cloud_config import validate
         validate(config, profile['id'])
-    settings = configparser.ConfigParser(interpolation=None)
-    settings.read(config)
+    settings = server.read_config(config)
     section = settings[profile['id']]
     if profile['kind'] == 'webdav':
         server.check_webdav_section(section, profile)
@@ -544,6 +586,11 @@ class OnlineDialog(QDialog):
                 self.provider_changed()
         restart.clicked.connect(reset)
         layout.addWidget(restart)
+        self.import_button = QPushButton('Vorhandene private Konfiguration verwenden …' if self.de else
+                                         'Use an existing private configuration …')
+        self.import_button.setAutoDefault(False)
+        self.import_button.clicked.connect(self.import_cloud_configuration)
+        layout.addWidget(self.import_button)
         self.provider_changed()
 
     def reload(self, select_id=None):
@@ -572,6 +619,7 @@ class OnlineDialog(QDialog):
         self.server_form.setEnabled(False)
         self.answer.setEnabled(False)
         self.icloud_web_button.setEnabled(False)
+        self.import_button.setEnabled(False)
         for field in (self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
             field.setEnabled(False)
         self.status.setText('Bitte warten … / Please wait …')
@@ -590,6 +638,7 @@ class OnlineDialog(QDialog):
             self.server_form.setEnabled(True)
             self.answer.setEnabled(True)
             self.icloud_web_button.setEnabled(True)
+            self.import_button.setEnabled(True)
             for field in (self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
                 field.setEnabled(True)
             self.status.setText(str(error) if error else '')
@@ -913,6 +962,98 @@ class OnlineDialog(QDialog):
         if self.provider.currentData() in urls:
             QDesktopServices.openUrl(QUrl(urls[self.provider.currentData()]))
 
+    def import_cloud_configuration(self):
+        kind = self.provider.currentData()
+        if self.pending or self.state or kind not in CLOUD_PROVIDERS:
+            return
+        dialog = QDialog(self)
+        dialog.setWindowTitle(self.import_button.text().rstrip(' …'))
+        dialog.resize(600, 240)
+        form = QFormLayout(dialog)
+        hint = QLabel('OpenCommander prüft den Ordner und übernimmt das gewählte Profil in die private App-Konfiguration. '
+                      'Die ausgewählte Datei bleibt unverändert.' if self.de else
+                      'OpenCommander checks the folder and copies the selected profile into its private configuration. '
+                      'The selected file stays unchanged.')
+        hint.setWordWrap(True)
+        form.addRow(hint)
+        name = QLineEdit(self.name.text().strip() or self.provider.currentText())
+        remote = QLineEdit()
+        path = QLineEdit()
+        folder = QLineEdit()
+        name.setObjectName('cloudImportName')
+        path.setObjectName('cloudImportPath')
+        remote.setObjectName('cloudImportRemote')
+        folder.setObjectName('cloudImportFolder')
+        folder.setPlaceholderText('Leer für den obersten Ordner' if self.de else 'Leave empty for the top-level folder')
+        file_row = QHBoxLayout()
+        file_row.addWidget(path)
+        browse = QPushButton('Auswählen …' if self.de else 'Browse …')
+        browse.setAutoDefault(False)
+        file_row.addWidget(browse)
+        def choose_file():
+            selected, _ = QFileDialog.getOpenFileName(dialog, dialog.windowTitle(), path.text(),
+                'rclone (*.conf);;Alle Dateien (*)' if self.de else 'rclone (*.conf);;All files (*)')
+            if selected:
+                path.setText(selected)
+                remote.setFocus()
+        browse.clicked.connect(choose_file)
+        form.addRow('Anzeigename' if self.de else 'Display name', name)
+        file_label = QLabel('Konfigurationsdatei' if self.de else 'Configuration file')
+        file_label.setBuddy(path)
+        form.addRow(file_label, file_row)
+        form.addRow('rclone-Profilname' if self.de else 'rclone remote name', remote)
+        form.addRow('Cloud-Ordner' if self.de else 'Cloud folder', folder)
+        validation = QLabel()
+        validation.setWordWrap(True)
+        validation.setTextFormat(Qt.PlainText)
+        form.addRow(validation)
+        buttons = QDialogButtonBox()
+        submit = buttons.addButton('Prüfen und speichern' if self.de else 'Test and save', QDialogButtonBox.AcceptRole)
+        buttons.addButton('Abbrechen' if self.de else 'Cancel', QDialogButtonBox.RejectRole)
+        buttons.rejected.connect(dialog.reject)
+        form.addRow(buttons)
+        def accept():
+            identifier = remote.text().strip()
+            root = folder.text().strip()
+            if (not name.text().strip() or not Path(path.text().strip()).is_absolute()
+                    or not identifier or identifier.startswith('-') or re.search(r'[:/\\\x00]', identifier)
+                    or re.search(r'[\\\x00]', root)
+                    or (root and any(part in ('', '.', '..') for part in root.split('/')))):
+                validation.setText('Anzeigename, vollständigen Dateipfad und rclone-Profilnamen eingeben. '
+                                   'Einen relativen Cloud-Ordner wie Ordner/Unterordner verwenden.' if self.de else
+                                   'Enter a display name, an absolute file path and a rclone remote name. '
+                                   'Use a relative cloud folder such as Folder/Subfolder.')
+                return
+            dialog.accept()
+        submit.clicked.connect(accept)
+        path.setFocus()
+        if dialog.exec() != QDialog.Accepted:
+            return
+        profile = dict(id='oc_' + uuid.uuid4().hex, name=name.text().strip(), kind=kind,
+                       remote_directory=folder.text().strip())
+        source = Path(path.text().strip())
+        selected_remote = remote.text().strip()
+        pane = self.main.active
+        def verified(section):
+            if self.cancel.is_set() or self.main.closing:
+                self.status.setText('Abgebrochen / Cancelled')
+                return
+            try:
+                server.write_config(self.config, profile['id'], section)
+            except (OSError, ValueError, configparser.Error):
+                self.status.setText('Private Konfiguration konnte nicht gespeichert werden. / Cannot save private configuration.')
+                return
+            self.main.online_profiles.append(profile)
+            self.main.save_online_profiles()
+            self.reload(select_id=profile['id'])
+            self.connected_profile_id = profile['id']
+            self.next_button.setText('Gespeicherten Ort öffnen' if self.de else 'Open saved location')
+            def opened(location):
+                self.main.connection_opened(location, pane)
+                self.status.setText(('Verbunden und gespeichert: ' if self.de else 'Connected and saved: ') + profile['name'])
+            self.work(lambda: mount_profile(self.main, profile, self.cancel), opened)
+        self.work(lambda: verify_imported_cloud_profile(self.config, profile, source, selected_remote, self.cancel), verified)
+
     def provider_changed(self, *args):
         if self.state or self.pending:
             return
@@ -920,6 +1061,7 @@ class OnlineDialog(QDialog):
         kind = self.provider.currentData()
         self.icloud_web_button.setVisible(kind == 'iclouddrive')
         self.icloud_web_hint.setVisible(kind == 'iclouddrive')
+        self.import_button.setVisible(os.name == 'nt' and kind in CLOUD_PROVIDERS)
         if getattr(self, '_client_provider', kind) != kind:
             self.google_client_id.clear()
             self.google_client_secret.clear()

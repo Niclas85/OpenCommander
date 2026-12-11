@@ -6,6 +6,7 @@ import re
 import subprocess
 
 from . import rclone_runtime
+from .server_connections import read_config
 from .platform_support import host_environment
 
 
@@ -81,10 +82,9 @@ def login_error(kind, error):
 
 
 def config_login_error(config, identifier, error):
-    parser = configparser.ConfigParser(interpolation=None)
     try:
-        parser.read(config)
-    except (OSError, configparser.Error):
+        parser = read_config(config)
+    except (OSError, UnicodeError, configparser.Error):
         return login_error(None, '')
     return login_error(parser[identifier].get('type') if identifier in parser else None, error)
 
@@ -110,8 +110,7 @@ def obscure(value, cancel):
 
 
 def validate(config, identifier):
-    parser = configparser.ConfigParser(interpolation=None)
-    parser.read(config)
+    parser = read_config(config)
     section = parser[identifier] if identifier in parser else {}
     kind = section.get('type')
     if kind in BROWSER_PROVIDERS:

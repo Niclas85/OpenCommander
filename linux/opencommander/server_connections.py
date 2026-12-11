@@ -150,15 +150,24 @@ def settings(kind, host, port, user, mode, key='', directory=''):
                      'remote_directory': directory, 'server_login': True}
 
 
+def read_config(path):
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        parser.read(path, encoding='utf-8-sig')
+    except UnicodeDecodeError:
+        # Older Windows versions wrote through the active ANSI code page.
+        parser.read(path, encoding='locale')
+    return parser
+
+
 def write_config(path, identifier, section):
     if not re.fullmatch(r'oc_[A-Za-z0-9]+', identifier):
         raise ValueError('Invalid profile')
-    parser = configparser.ConfigParser(interpolation=None)
-    parser.read(path)
+    parser = read_config(path)
     parser[identifier] = section  # Replace removes stale passwords and alternative auth modes.
     fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.server-')
     try:
-        with os.fdopen(fd, 'w') as stream:
+        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
             parser.write(stream)
             stream.flush()
             os.fsync(stream.fileno())

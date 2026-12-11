@@ -1,9 +1,9 @@
 """Publisher-provided Google Desktop OAuth identity; never account tokens."""
-import configparser
 import json
 import os
 from pathlib import Path
 import re
+from .server_connections import read_config
 
 
 def normalized(value):
@@ -60,8 +60,7 @@ def select_client(identifier, secret, config=None, remote=None):
     if identifier or secret:
         return identifier, secret
     if config and remote:
-        parser = configparser.ConfigParser(interpolation=None)
-        parser.read(config)
+        parser = read_config(config)
         if parser.has_section(remote) and parser[remote].get('client_id'):
             # Reconnect must preserve the user's own OAuth application and token.
             return '', ''
@@ -112,8 +111,7 @@ def select_native(kind, identifier='', config=None, remote=None):
     if identifier:
         return normalized_native(kind, {'client_id': identifier, 'flow': 'pkce'})
     if config and remote:
-        parser = configparser.ConfigParser(interpolation=None)
-        parser.read(config)
+        parser = read_config(config)
         if parser.has_section(remote) and parser[remote].get('client_id'):
             if parser[remote].get('oc_oauth_flow') == 'pkce':
                 return normalized_native(kind, {'client_id': parser[remote]['client_id'], 'flow': 'pkce'})

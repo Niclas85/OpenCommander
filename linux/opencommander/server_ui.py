@@ -1,5 +1,4 @@
 """Simple server form shared by new and saved connections."""
-import configparser
 from pathlib import Path
 from PySide6.QtWidgets import (QWidget, QFormLayout, QHBoxLayout, QLineEdit,
                               QComboBox, QCheckBox, QPushButton, QFileDialog)
@@ -93,8 +92,7 @@ class ServerForm(QWidget):
             self.layout().labelForField(field).setVisible(visible)
 
     def load(self, profile):
-        parser = configparser.ConfigParser(interpolation=None)
-        parser.read(self.owner.config)
+        parser = server.read_config(self.owner.config)
         section = parser[profile['id']]
         self.identifier = profile['id']
         self.host.setText(section.get('url' if profile['kind'] == 'webdav' else 'host', ''))
