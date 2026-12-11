@@ -13,6 +13,8 @@ MAC_CHECKSUMS = MAC_ASSETS + 'SHA256SUMS-NTFS-20261023-r2.txt'
 MAC_B695_TAG = GITHUB + '/tree/macos-v1.3-build695'
 MAC_B695_NOTES = GITHUB + '/blob/6f073a1/docs/releases/macos-ntfs-2026-12-08.md'
 MAC_B695_REPORT = GITHUB + '/blob/6f073a1/docs/opencommander-macos-abnahmebericht-2026-12-06.md'
+MAC_B708_CHANGES = GITHUB + '/commit/95c069aea3ec2531b503dd5689d31b33e459d764'
+MAC_B708_HANDOFF = GITHUB + '/blob/b70467e20fdfddc418b8e3770df5753ec56e21d7/docs/opencommander-windows-codex-uebergabe-2026-12-08.md#funktionsabgleich-mit-macos-build-708'
 PLATFORMS = [
     dict(slug='android', name='Android', os='Android 8+', status='Kostenlos auf Google Play',
          title='Dateimanager für Android – kostenlos & Open Source',
@@ -44,18 +46,18 @@ PLATFORMS = [
          limit='Die erforderlichen Desktop-Dienste unterscheiden sich je nach Distribution. Die Qt-Version wird im Branch codex/linux-desktop entwickelt; aktuell ist kein öffentliches Linux-Paket auf GitHub verlinkt. Der Qt-Quellcode steht bei 0.3.25rc13. Die Abbildungen im Handbuch stammen aus Linux 0.3.21. Die öffentliche Google-OAuth-Prüfung ist noch offen.',
          url='/docs/handbuch/', cta='Linux-Handbuch öffnen', source='/tree/codex/linux-desktop/linux', image='desktop-light.png', caption='OpenCommander unter Linux: Quelle und Ziel nebeneinander, mit eigenem Ordnerbaum und Dateiliste.'),
     dict(slug='macos', name='macOS', os='macOS 13+ auf Apple Silicon; NTFS-Schreiben ab macOS 15.4',
-         status='Build 695 abgenommen (157/157) · Live-Download noch 1.3 NTFS r2',
+         status='Entwicklungsstand Build 708 · Öffentlicher Download 1.3 NTFS r2',
          title='Dateimanager für macOS mit Clouds, Tabs und NTFS-Schreiben',
-         intro='Zwei Dateibereiche mit Tabs, Quick Look, Finder-Dienst und experimentellem NTFS-Schreibtreiber. Build 695 hat am 8. Dezember 2026 alle 157 Mac-Prüffälle bestanden; bis zum Upload liegt auf GitHub noch die notarisierte Vorschau 1.3 r2 zum Download bereit.',
+         intro='Zwei Dateibereiche mit Tabs, Quick Look, Finder-Dienst und experimentellem NTFS-Schreibtreiber. Build 695 hat alle 157 Mac-Prüffälle bestanden. Build 708 erweitert die Cloud- und Übertragungsfunktionen. Der öffentliche Download liefert die notarisierte Vorschau 1.3 r2.',
          features=['Zwei Dateibereiche mit Tabs pro Seite, Quick Look, „Öffnen mit“ und 20 Sprachen',
-                   'Direkte Cloud- und Serververbindungen (Google Drive, OneDrive, Dropbox, iCloud Drive, SMB, SFTP, FTP/FTPS) in Build 695',
+                   'Direkte Cloud- und Serververbindungen im Entwicklungsstand, darunter pCloud und WebDAV über den Serverdialog',
                    'Finder-Dienst «In OpenCommander öffnen», überarbeitete Orte-Leiste und Suchfilter unter «Verbindungen»',
                    'Suche, Ordnervergleich, Mehrfachumbenennung, fortsetzbare Übertragungen und geprüfte Rücknahme',
                    'NTFS-Schreibzugriff für geeignete externe Laufwerke mit der integrierten FSKit-Erweiterung'],
-         setup=['Lade die signierte und von Apple notarisierte Apple-Silicon-Ausgabe (aktuell Vorschau 1.3 r2 auf GitHub; Build 695 ist getaggt und für den Upload vorbereitet) herunter.',
+         setup=['Lade die signierte und von Apple notarisierte Apple-Silicon-Vorschau 1.3 r2 von GitHub herunter.',
                 'Entpacke die ZIP-Datei, lege OpenCommander.app im Ordner Programme ab und erteile bei Bedarf Festplattenvollzugriff.',
                 'Für NTFS-Schreiben aktiviere «OpenCommander NTFS 2» in den macOS-Dateisystemerweiterungen und bestätige den Hilfsdienst.'],
-         limit='Die App-Oberfläche benötigt macOS 13 oder neuer; NTFS-Schreiben benötigt macOS 15.4 oder neuer und bleibt experimentell. Bei beschädigten oder von Windows im Ruhezustand hinterlassenen Volumes kann der Schreibzugriff abgelehnt werden. WebDAV ist unter macOS kein eigener Online-Ortstyp, die öffentliche Google-OAuth-Prüfung ist noch offen und für Intel-Macs gibt es kein Paket. Hinweis zum Download: Der GitHub-Download-Button liefert aktuell noch Vorschau 1.3 r2, bis die notarisierten Build-695-Archive auf GitHub hochgeladen sind.',
+         limit='Die App-Oberfläche benötigt macOS 13 oder neuer; experimentelles NTFS-Schreiben benötigt macOS 15.4 oder neuer. Bei beschädigten oder von Windows im Ruhezustand hinterlassenen Volumes kann der Schreibzugriff abgelehnt werden. Die öffentliche Google-OAuth-Prüfung ist noch offen und für Intel-Macs gibt es kein Paket. Details zu den Funktionen von Build 708 stehen in den Neuigkeiten.',
          url=MAC_DOWNLOAD, cta='macOS 1.3 r2 herunterladen', source='/tree/macos-v1.3-build695/ios'),
 ]
 
@@ -121,7 +123,7 @@ def render_platform(p):
     return head(p['title'],p['intro'],path,graph)+f'''
 <main id="inhalt"><section class="guide-hero wrap"><nav class="breadcrumbs" aria-label="Brotkrumennavigation"><a href="/">OpenCommander</a><span>/</span><span>{p['name']}</span></nav><div class="guide-hero-grid"><div><p class="eyebrow">OPENCOMMANDER FÜR {p['name'].upper()}</p><h1>{p['title']}</h1><p class="guide-lead">{p['intro']}</p><div class="actions"><a class="button" href="{p['url']}">{p['cta']}</a><a class="text-link" href="{GITHUB+p['source']}">Quellcode ansehen →</a></div></div><aside class="release-card" aria-label="Verfügbarkeit"><img src="/assets/icon.png" width="70" height="70" alt=""><p class="eyebrow">DEINE VERSION</p><h2>{p['name']}</h2><strong>{p['status']}</strong><p>{p['os']}</p><a href="/docs/#unterschiede">Alle Plattformen vergleichen →</a></aside></div></section>
 <section class="guide-section wrap"><div class="guide-columns"><div><p class="eyebrow">IM ALLTAG</p><h2>Was du damit machen kannst</h2><ul class="check-list">{features}</ul></div><div><p class="eyebrow">LOSLEGEN</p><h2>Dein Einstieg in drei Schritten</h2><ol class="guide-steps">{setup}</ol></div></div>{image}</section>
-<section class="guide-section guide-soft"><div class="wrap guide-narrow"><p class="eyebrow">GUT ZU WISSEN</p><h2>Voraussetzungen & Grenzen</h2><p>{p['limit']}</p>{release_links}<p>Rückgängig ist nur für unterstützte Aktionen und verfügbare Wiederherstellungsdaten möglich. Es ersetzt keine Sicherung.</p><p class="source-note">Stand: 8. Dezember 2026. Grundlage: Projektquellcode, Abnahmebericht Build 695, Handbuch und verlinkte Store- beziehungsweise Release-Seiten.</p></div></section>
+<section class="guide-section guide-soft"><div class="wrap guide-narrow"><p class="eyebrow">GUT ZU WISSEN</p><h2>Voraussetzungen & Grenzen</h2><p>{p['limit']}</p>{release_links}<p>Rückgängig ist nur für unterstützte Aktionen und verfügbare Wiederherstellungsdaten möglich. Es ersetzt keine Sicherung.</p><p class="source-note">Stand: 11. Dezember 2026. Grundlage: Projektquellcode, Mac-Abnahmebericht, Handbuch und verlinkte Store- beziehungsweise Release-Seiten.</p></div></section>
 <section class="guide-section wrap guide-next"><div><h2>Mehr aus deinen Dateien machen</h2><p>Die Dokumentation erklärt die Bedienung und die Unterschiede zwischen den Versionen.</p></div><div class="actions"><a class="button" href="/docs/">Dokumentation öffnen →</a><a class="text-link" href="/cloud/">Cloud-Verwaltung verstehen →</a></div></section></main>'''+footer()
 
 
@@ -139,13 +141,13 @@ def render_cloud():
 <article><img src="/assets/iclouddrive.svg" width="38" height="38" alt=""><h3>iCloud Drive verbinden</h3><p>Wähle „iCloud Drive online“ und „Mit Apple-ID verbinden“. Gib Apple-ID, Passwort und Zwei-Faktor-Bestätigung im App-Dialog ein. App-spezifische Passwörter werden von diesem Backend nicht unterstützt.</p><p>Der Webzugriff auf iCloud-Daten muss erlaubt sein. Eine Anmeldung auf iCloud.com allein verbindet den Dateibereich von OpenCommander noch nicht.</p><a href="/docs/handbuch/#cloud">iCloud-Einrichtung im Handbuch →</a></article></div>
 <figure class="guide-figure compact"><a href="/docs/handbuch/assets/04-onedrive.png" aria-label="OneDrive-Einrichtung in Originalgröße ansehen"><img src="/docs/handbuch/assets/04-onedrive.png" width="1080" height="620" loading="lazy" alt="OneDrive-Einrichtung in OpenCommander unter Linux mit Browser-Anmeldung; Beispielprofil."></a><figcaption>Echter Dialog aus dem Linux-Handbuch. Die gemeinsame Desktop-Bedienung ist vergleichbar; Dialogdetails hängen von Version und Plattform ab.</figcaption></figure></section>
 <section class="guide-section guide-soft" id="kopieren"><div class="wrap guide-narrow"><p class="eyebrow">BEISPIEL: GOOGLE DRIVE → ONEDRIVE</p><h2>Dateien zwischen Clouds kopieren</h2><ol class="guide-steps"><li><strong>Beide Konten verbinden.</strong> Kontrolliere, dass die passenden Ordner sichtbar sind. Falls Google die Anmeldung blockiert, kläre zuerst die oben beschriebenen OAuth-Voraussetzungen.</li><li><strong>Quelle und Ziel öffnen.</strong> Öffne Google Drive links und den gewünschten OneDrive-Zielordner rechts.</li><li><strong>Mit einer Testdatei beginnen.</strong> Markiere eine normale lokal beziehungsweise als Datei übertragbare Datei und starte „Kopieren“. Google-native Dokumente können Export oder Konvertierung erfordern; sie sind nicht immer wie gewöhnliche Dateien kopierbar.</li><li><strong>Den Auftrag abschließen lassen.</strong> Beobachte den Fortschritt. Eine Dateiliste allein beweist noch keinen abgeschlossenen Upload.</li><li><strong>Das Ergebnis prüfen.</strong> Aktualisiere den Zielordner und öffne die kopierte Datei, bei Bedarf auch auf der Anbieter-Website. Lösche die Quelle erst, wenn das Ergebnis geprüft ist.</li></ol><p>Dasselbe Prinzip gilt für andere verbundene Cloud-Orte und lokale Ordner. Rechte, Dateitypen, Speicherplatz und Anbieterbeschränkungen können einzelne Aktionen begrenzen.</p></div></section>
-<section class="guide-section wrap"><div class="guide-columns"><div><h2>Welche Plattform kann was?</h2><div class="table-scroll"><table><thead><tr><th>Plattform</th><th>Cloud-Zugriff</th></tr></thead><tbody><tr><td><a href="/windows/">Windows</a> / <a href="/linux/">Linux</a></td><td>Eigene Verbindungen zu den vier Anbietern.</td></tr><tr><td><a href="/iphone/">iPhone & iPad</a></td><td>Vom System und Anbieter freigegebene Orte in Apples Dateien-Auswahl.</td></tr><tr><td><a href="/macos/">macOS</a></td><td>Alle vier Anbieter (Google Drive, OneDrive, Dropbox, iCloud Drive) direkt in Build 695 abgenommen plus eingebundene Anbieter-Ordner. Im älteren GitHub-Download 1.3 r2 noch eingeschränkt; WebDAV ist kein eigener Online-Ortstyp.</td></tr><tr><td><a href="/android/">Android</a></td><td>Lokale Dateiverwaltung; keine Zusage der vier Desktop-Cloud-Verbindungen.</td></tr></tbody></table></div></div><div><h2>Deine Daten & Zugriffe</h2><p>OpenCommander leitet deine Dateien nicht über einen eigenen OpenCommander-Server. Die App verbindet sich mit den gewählten Diensten. Anmeldedaten und Tokens gehören nicht in Screenshots oder Fehlerberichte.</p><p>Die Speicherung und Absicherung unterscheiden sich nach Plattform und Verbindungsart. Das Handbuch beschreibt die Konfiguration; ein privates Benutzerprofil ist nicht automatisch eine verschlüsselte Schlüsselbundablage.</p><p><a href="/privacy">Datenschutzerklärung lesen →</a><br><a href="/docs/handbuch/#probleme">Verbindungsprobleme im Handbuch lösen →</a></p></div></div><p class="source-note">Stand: 8. Dezember 2026. Grundlage: Desktop-Handbuch, Windows-Prüfbericht, macOS-Abnahmebericht Build 695 und macOS-Veröffentlichung. Anbieter-Anmeldungen und Freigabebedingungen können sich ändern.</p></section></main>'''+footer()
+<section class="guide-section wrap"><div class="guide-columns"><div><h2>Welche Plattform kann was?</h2><div class="table-scroll"><table><thead><tr><th>Plattform</th><th>Cloud-Zugriff</th></tr></thead><tbody><tr><td><a href="/windows/">Windows</a> / <a href="/linux/">Linux</a></td><td>Eigene Verbindungen zu den vier Anbietern.</td></tr><tr><td><a href="/iphone/">iPhone & iPad</a></td><td>Vom System und Anbieter freigegebene Orte in Apples Dateien-Auswahl.</td></tr><tr><td><a href="/macos/">macOS</a></td><td>Alle vier Anbieter (Google Drive, OneDrive, Dropbox, iCloud Drive) direkt in Build 695 abgenommen plus eingebundene Anbieter-Ordner. Die Vorschau 1.3 r2 hat einen kleineren Funktionsumfang. Im Entwicklungsstand lässt sich WebDAV über den Serverdialog einbinden.</td></tr><tr><td><a href="/android/">Android</a></td><td>Lokale Dateiverwaltung; keine Zusage der vier Desktop-Cloud-Verbindungen.</td></tr></tbody></table></div></div><div><h2>Deine Daten & Zugriffe</h2><p>OpenCommander leitet deine Dateien nicht über einen eigenen OpenCommander-Server. Die App verbindet sich mit den gewählten Diensten. Anmeldedaten und Tokens gehören nicht in Screenshots oder Fehlerberichte.</p><p>Die Speicherung und Absicherung unterscheiden sich nach Plattform und Verbindungsart. Das Handbuch beschreibt die Konfiguration; ein privates Benutzerprofil ist nicht automatisch eine verschlüsselte Schlüsselbundablage.</p><p><a href="/privacy">Datenschutzerklärung lesen →</a><br><a href="/docs/handbuch/#probleme">Verbindungsprobleme im Handbuch lösen →</a></p></div></div><p class="source-note">Stand: 8. Dezember 2026. Grundlage: Desktop-Handbuch, Windows-Prüfbericht, macOS-Abnahmebericht Build 695 und macOS-Veröffentlichung. Anbieter-Anmeldungen und Freigabebedingungen können sich ändern.</p></section></main>'''+footer()
 
 
 
 def render_news():
     title = 'Was ist neu in OpenCommander?'
-    description = 'Abnahme von macOS 1.3 (Build 695) mit 157/157 bestandenen Prüffällen, die notarisierte macOS-Vorschau mit NTFS und der Stand der Qt-Desktop-Entwicklung.'
+    description = 'macOS Build 708 im Entwicklungsstand, die Abnahme von Build 695 und die öffentlich verfügbare notarisierte Mac-Vorschau mit NTFS.'
     path = '/neu/'
     graph = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebPage', '@id': BASE + path + '#page', 'url': BASE + path,
@@ -159,9 +161,23 @@ def render_news():
   <p class="guide-lead">Aktueller Abnahmestand auf macOS, die öffentlich herunterladbare Mac-Vorschau und die Entwicklungen für Windows, Linux und Mobilgeräte.</p>
 </section>
 <div class="wrap guide-narrow news-feed">
-  <article class="news-card featured reveal-card" aria-labelledby="news-mac-b695">
+  <article class="news-card featured reveal-card" aria-labelledby="news-mac-b708">
     <div class="news-meta">
-      <span class="availability live">Abgenommen &amp; notarisiert · GitHub-Upload vorbereitet</span>
+      <span class="availability preview">Mac-Entwicklungsstand · Build 708</span>
+      <span class="source-note"><time datetime="2026-12-11">11. Dezember 2026</time></span>
+    </div>
+    <h2 id="news-mac-b708">macOS Build 708 verbessert Cloud-Verbindungen und Übertragungen</h2>
+    <ul class="check-list">
+      <li>Direkte Cloud-Verbindungen und der neue Serverdialog umfassen auch pCloud und WebDAV. Der pCloud-EU-Zugang über WebDAV wurde mit Testdateien geprüft.</li>
+      <li>Bei unterstützten direkten Online-Verbindungen verschiebt «Löschen» Elemente in den Papierkorb des Anbieters. Wiederherstellen erfolgt beim Anbieter.</li>
+      <li>Die Einstellung für 1 bis 4 parallele Aufträge gilt für lokale und Online-Übertragungen. Die Kopfzeile zeigt die aktuelle Auslastung.</li>
+    </ul>
+    <p>Die 157 bestandenen Prüffälle gehören zur Abnahme von Build 695. Der öffentliche Mac-Download liefert weiterhin die Vorschau 1.3 r2.</p>
+    <div class="actions"><a class="button" href="{MAC_B708_HANDOFF}">Funktionsstand und Prüfnachweise ansehen</a><a class="text-link" href="{MAC_B708_CHANGES}">Änderungen auf GitHub</a></div>
+  </article>
+  <article class="news-card reveal-card" aria-labelledby="news-mac-b695">
+    <div class="news-meta">
+      <span class="availability preview">Historischer Abnahmestand · Build 695</span>
       <span class="source-note"><time datetime="2026-12-08">8. Dezember 2026</time></span>
     </div>
     <h2 id="news-mac-b695">macOS 1.3 (Build 695): 157 von 157 Prüffällen bestanden</h2>
@@ -172,7 +188,6 @@ def render_news():
       <li>Überarbeitete Orte-Leiste mit aktiver Hervorhebung und Anheften des aktuellen Ordners sowie Suchfilter und Kontextmenüs unter «Verbindungen».</li>
       <li>Vollständige 20-Sprachen-Parität, fortsetzbare Übertragungen, geprüfte Rücknahme und NTFS-Schreiben ab macOS 15.4.</li>
     </ul>
-    <p>Die signierten Release-Archive sind lokal gepackt und prüfsummengeprüft; sobald sie auf GitHub Releases hochgeladen sind, wechselt der direkte Mac-Download auf Build 695.</p>
     <div class="actions"><a class="button" href="{MAC_B695_REPORT}">Abnahmebericht ansehen <span aria-hidden="true">↗</span></a><a class="text-link" href="{MAC_B695_NOTES}">Release-Hinweise Build 695 <span aria-hidden="true">↗</span></a><a class="text-link" href="{MAC_B695_TAG}">Tag auf GitHub <span aria-hidden="true">↗</span></a></div>
   </article>
   <article class="news-card reveal-card" aria-labelledby="news-mac">
@@ -182,7 +197,7 @@ def render_news():
     </div>
     <h2 id="news-mac">macOS 1.3 r2 mit NTFS-Schreibzugriff</h2>
     <p>Die derzeit öffentlich auf GitHub herunterladbare Apple-Silicon-Vorschau 1.3 r2 ist mit Developer ID signiert und von Apple notarisiert. Sie enthält die Dateisystemerweiterung «OpenCommander NTFS 2» und den Hilfsdienst. Die App läuft ab macOS 13; NTFS-Schreiben benötigt macOS 15.4 oder neuer und eine Freigabe in den Systemeinstellungen.</p>
-    <p>Sie bringt Korrekturen für Drag &amp; Drop mit dem Finder, Fortschritt und Historie, Suche, Ordnervergleich und Mehrfachumbenennung. Der volle Umfang aus Build 695 folgt mit dem nächsten GitHub-Release-Upload.</p>
+    <p>Sie bringt Korrekturen für Drag &amp; Drop mit dem Finder, Fortschritt und Historie, Suche, Ordnervergleich und Mehrfachumbenennung.</p>
     <div class="actions"><a class="button" href="{MAC_DOWNLOAD}">macOS 1.3 r2 herunterladen <span aria-hidden="true">↓</span></a><a class="text-link" href="{MAC_NOTES}">Release-Hinweise 1.3 r2 <span aria-hidden="true">↗</span></a></div>
   </article>
   <article class="news-card reveal-card" aria-labelledby="news-qt">
