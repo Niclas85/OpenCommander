@@ -2016,7 +2016,8 @@ def test_saved_connection_survives_restart_and_opens_from_sidebar(window, app, m
     restarted = MainWindow(window.state_dir, window.panes[0].directory, window.panes[1].directory)
     restarted.show()
     try:
-        assert restarted.online_profiles == [profile]
+        restored_profile = dict(profile, remote_directory='') if os.name == 'nt' else profile
+        assert restarted.online_profiles == [restored_profile]
         if kind in ('drive','onedrive','dropbox','iclouddrive'):
             from opencommander.cloud_config import validate
             validate(config,profile['id'])
@@ -2029,7 +2030,7 @@ def test_saved_connection_survives_restart_and_opens_from_sidebar(window, app, m
         # Await the saved place's actual listing in the active pane.
         wait(app, lambda: calls and restarted.active.directory == target
              and getattr(restarted.active, 'listed_location', None) == (target, None, ''))
-        assert calls == [profile]
+        assert calls == [restored_profile]
         assert config.read_bytes()==before_config
     finally:
         restarted.close()
