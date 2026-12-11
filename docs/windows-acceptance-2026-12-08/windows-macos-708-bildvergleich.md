@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 64 | 0 | 10 | 13 | 213 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 65 | 0 | 10 | 13 | 212 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -594,3 +594,9 @@ REG-NAS-22 und REG-NAS-27 bestanden mit Windows 0.3.25rc13 x64. Die native Windo
 Nach Neustart begann die Wartezeit bei 0 Sekunden. Ein unabhängiger UNC-Zugriff bestätigte nach dem Fortsetzen zwei SHA-256-Werte und den erwarteten Verzeichnisbaum. Genau ein Historienbeleg blieb. Zehn gezielte Tests und der direkte Start der entpackten EXE bestanden. Die kontrollierte SMB-Wartezeit wurde im nativen Qt-Prüfprozess mit dem in der EXE verifizierten Bytecode ausgelöst. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-22-27-directory-pause-dd45d21.json) · [Kompakte Karte](../../build/qa-smb-directory-pause-dd45d21/pause-compact.png) · [Ausstehende Pause](../../build/qa-smb-directory-pause-dd45d21/pause-pause-pending.png) · [Englische Karte nach Neustart](../../build/qa-smb-directory-pause-dd45d21/resume-expanded.png) · [Paketmanifest](../../build/qa-smb-directory-pause-dd45d21/artifacts/SHA256SUMS-unpacked)
 
 Der separate automatisierte Windows-Gesamtlauf für `296e5c4` schloss mit 892 bestandenen und 8 übersprungenen Tests ab. Alle 900 Test-IDs wurden den 57 JUnit-Dateien zugeordnet und einzeln abgeglichen. Der erste WinFsp-Fehler ist separat erhalten. Der betroffene Fall bestand sowohl isoliert als auch im zweiten Durchlauf seines Testblocks. Für `dd45d21` liegen zehn gezielte Windows-Tests und eine Gegenprobe der Datei-Engine unter Ubuntu WSL vor. [Automatisierter Gesamtlauf](../evidence/windows-goal-local/windows-automated-suite-296e5c4.json)
+
+## Erneute SMB-Inhaltsprüfung vor dem Abschluss in 48b1a00
+
+REG-NAS-21 bestand. Auf der echten SMB-Freigabe ersetzte ein separater UNC-Dateizugriff nach dem ersten bestätigten Hash ein Byte in einer Unicode-Zieldatei über 1 MiB. Dateikennung, Grösse, Erstellungs- und Schreibzeit blieben erhalten. Unter `dd45d21` endete der Auftrag irrtümlich mit einem Historienbeleg. Unter `48b1a00` erkannte ein neu geöffneter Windows-Lesezugriff ohne Systemcache die abweichende Prüfsumme. Die App blockierte mit dem Dateipfad und erzeugte keinen Beleg.
+
+Eine regulär bestätigte Kopie wurde separat nachträglich geändert. Windows verweigerte Rückgängig nach App-Neustart und liess beide Dateien erhalten. Nach Wiederherstellung des ursprünglichen Bytes und erneutem Verbinden der Testzuordnung entfernte derselbe Historieneintrag die Kopie. Quelle und Kontrolldatei behielten die SHA-256-Werte. Neun gezielte Windows-Tests, der direkte Paketstart und der erneute SMB-Pausenlauf aus REG-NAS-22/27 bestanden. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-21-fresh-read-48b1a00.json) · [Blockierter Abschluss](../../build/qa-smb-fresh-read-48b1a00/after.png) · [Geschütztes Rückgängig](../../build/qa-smb-fresh-read-48b1a00/undo-refused.png) · [Paketmanifest](../../build/qa-smb-fresh-read-48b1a00/artifacts/SHA256SUMS-unpacked)

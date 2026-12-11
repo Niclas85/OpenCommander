@@ -1,0 +1,225 @@
+{
+  "case": "REG-NAS-21",
+  "package": {
+    "product_commit": "48b1a00",
+    "baseline_manifest_sha256": "9a22b86379543529112ce14d489c4cef3d72f5d418800cec19fff22a59c803d1",
+    "unpacked_manifest_sha256": "3c4af118f74fca53dc37bac953090083e220d85d8a6ec6c703a9ba988627177c",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "35c79c084b022186e9c0a047daa98a09bae0312b6cd45c5e32ee6bc037d4fcaa",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.windows_native"
+        ],
+        "sha256": "35c79c084b022186e9c0a047daa98a09bae0312b6cd45c5e32ee6bc037d4fcaa"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.windows_native"
+        ],
+        "sha256": "7501e7e53fd5c8eca4b3fdb0962cbd02706889e2699228b163855745cf532076"
+      }
+    }
+  },
+  "parent_package": {
+    "product_commit": "dd45d21",
+    "baseline_manifest_sha256": "e391b7da9dc6df9ca5a6250dcb355bd1695ab43e2ca6dd95d21fa5965d07397f",
+    "unpacked_manifest_sha256": "9a22b86379543529112ce14d489c4cef3d72f5d418800cec19fff22a59c803d1",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "acf4ba02651328d33512db0ad420039e9b1c0fbb997e6f1351ec6e6def81298a",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "acf4ba02651328d33512db0ad420039e9b1c0fbb997e6f1351ec6e6def81298a"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "c74bcfc04f38081ae55521abbfd9cfdd8f41f1fa3d38ee99883647a14087317e"
+      }
+    }
+  },
+  "transport": "Windows SMB; the worker used a mapped test drive; independent read/write processes used UNC on the same Windows host",
+  "trigger": "Change a byte after the first published SHA-256 matched its checkpoint and before final metadata/receipt",
+  "temporary_mapping_removed": true,
+  "existing_mapping_unchanged": true,
+  "outcomes": {
+    "before": {
+      "state": "complete",
+      "error": "",
+      "history_receipts": 1,
+      "operation": "970042fbe1604895a76b3652ca70e13a",
+      "edit": {
+        "size": 1048680,
+        "inode": 15043076967871220204,
+        "mtime": 1797021811018007600,
+        "birthtime": 1797021815233809700,
+        "sha256": "26c2636ea1af8bde55f9d2237d9aeb200d01d46ecc994c2a8665f53376706096",
+        "offset": 1048579
+      },
+      "source_sha256": "7bc8a54504d7e3136eedc9bce2423fbafec17d5aa9727303f5758f6be4d8e436",
+      "observed_target_sha256": "26c2636ea1af8bde55f9d2237d9aeb200d01d46ecc994c2a8665f53376706096",
+      "control_sha256": "e1cb9766e8819db4dcba83c77a1d5418dce9b048d80b7d09ed1559104e3c0485"
+    },
+    "after": {
+      "state": "blocked",
+      "error": "Zieldatei wurde während der Abschlussprüfung geändert / Published file changed during final verification: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-21-f1ghtk1q\\after\\Daten\\Ordner-日本語\\Grüße.bin",
+      "history_receipts": 0,
+      "edit": {
+        "size": 1048680,
+        "inode": 13992350437020077592,
+        "mtime": 1797021822144632300,
+        "birthtime": 1797021826030810500,
+        "sha256": "26c2636ea1af8bde55f9d2237d9aeb200d01d46ecc994c2a8665f53376706096",
+        "offset": 1048579
+      },
+      "source_sha256": "7bc8a54504d7e3136eedc9bce2423fbafec17d5aa9727303f5758f6be4d8e436",
+      "observed_target_sha256": "26c2636ea1af8bde55f9d2237d9aeb200d01d46ecc994c2a8665f53376706096",
+      "control_sha256": "e1cb9766e8819db4dcba83c77a1d5418dce9b048d80b7d09ed1559104e3c0485"
+    },
+    "normal": {
+      "state": "complete",
+      "error": "",
+      "history_receipts": 1,
+      "operation": "6920847d7b6748b59d59fafa434db773",
+      "source_sha256": "7bc8a54504d7e3136eedc9bce2423fbafec17d5aa9727303f5758f6be4d8e436",
+      "observed_target_sha256": "7bc8a54504d7e3136eedc9bce2423fbafec17d5aa9727303f5758f6be4d8e436",
+      "control_sha256": "e1cb9766e8819db4dcba83c77a1d5418dce9b048d80b7d09ed1559104e3c0485",
+      "edit": {
+        "size": 1048680,
+        "inode": 17796098594270199940,
+        "mtime": 1797021833029704500,
+        "birthtime": 1797021839497811500,
+        "sha256": "26c2636ea1af8bde55f9d2237d9aeb200d01d46ecc994c2a8665f53376706096",
+        "offset": 1048579
+      },
+      "undo_refused": {
+        "operation": "6920847d7b6748b59d59fafa434db773",
+        "visible": "Undo stopped. The destination changed or could not be verified.\nQ:\\OpenCommander-QA-REG-NAS-21-f1ghtk1q\\normal\\Daten",
+        "undo_error": {
+          "code": "destination_changed",
+          "path": "Q:\\OpenCommander-QA-REG-NAS-21-f1ghtk1q\\normal\\Daten"
+        }
+      },
+      "restored": {
+        "size": 1048680,
+        "inode": 17796098594270199940,
+        "mtime": 1797021833029704500,
+        "birthtime": 1797021839497811500,
+        "sha256": "7bc8a54504d7e3136eedc9bce2423fbafec17d5aa9727303f5758f6be4d8e436",
+        "offset": 1048579
+      },
+      "undo_success": {
+        "operation": "6920847d7b6748b59d59fafa434db773",
+        "visible": "Completed"
+      }
+    }
+  },
+  "screenshots_sha256": {
+    "after.png": "8fa268b0d4b8c8415567870b92935627528530616fd4649f8bf3691cffccb13f",
+    "before.png": "b84ff493bae50ee6ca82c2a08485f288e2085b324ddf8494925b5845d82c4ecb",
+    "normal.png": "fec75ffe461885a0fa5f4fc4c53d3c2cdfd24106365f24b9063e803a71634d3b",
+    "undo-refused.png": "c68eff89224279d0d5931ee5b22171ea8b77d6d0b327cc7271e1a9f04eba038e",
+    "undo-restored.png": "ecac56ed1c2b50ead41d2b9c8e69c934706dffb21b0f0cfdc2d0062d45903312"
+  },
+  "package_start": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "version": "Windows 0.3.25rc13 x64",
+  "status": "passed",
+  "test_scope": "Purpose-built native Windows Qt harness with bytecode verified against both packaged EXEs. Single-byte change on actual SMB through a separate process and UNC handle on the same Windows host. Physical server link remained connected. The test mapping alone was detached and remapped before the second undo.",
+  "targeted_windows_tests": {
+    "tests": 9,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "targeted_junit_sha256": "3b7bb3597d7725346bbef55eb52187ed621167503422a5d256ccc1632f5f69c6",
+  "pause_recheck": {
+    "cases": [
+      "REG-NAS-22",
+      "REG-NAS-27"
+    ],
+    "package": {
+      "product_commit": "48b1a00",
+      "baseline_manifest_sha256": "9a22b86379543529112ce14d489c4cef3d72f5d418800cec19fff22a59c803d1",
+      "unpacked_manifest_sha256": "3c4af118f74fca53dc37bac953090083e220d85d8a6ec6c703a9ba988627177c",
+      "file_count": 677,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "35c79c084b022186e9c0a047daa98a09bae0312b6cd45c5e32ee6bc037d4fcaa",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.operations",
+            "opencommander.windows_native"
+          ],
+          "sha256": "35c79c084b022186e9c0a047daa98a09bae0312b6cd45c5e32ee6bc037d4fcaa"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.operations",
+            "opencommander.windows_native"
+          ],
+          "sha256": "7501e7e53fd5c8eca4b3fdb0962cbd02706889e2699228b163855745cf532076"
+        }
+      }
+    },
+    "transport": "Windows SMB",
+    "trigger": "Hold the second real listing of the published Unicode directory after reading its SMB entries",
+    "client": "Native Qt Windows session, package-verified bytecode, injected listing delay in QA process",
+    "pause": {
+      "id": "d8ba77a921024b1d8d6f052be1f2ee25",
+      "compact": "Zielordner wird geprüft · Daten\\Ordner-日本語 · Wartezeit 0 s",
+      "expanded": "Zielordner wird geprüft · Daten\\Ordner-日本語 · Wartezeit 1 s",
+      "directory_started": 90753.14,
+      "listings_before_pause": 2,
+      "path": "Daten\\Ordner-日本語",
+      "pending_pause": "Zielordner wird geprüft · Daten\\Ordner-日本語 · Wartezeit 2 s",
+      "pending_compact_title": "Kopieren · Daten · Pause angefordert · warte auf Dateizugriff",
+      "local_pane_navigated": true,
+      "end_state": "paused"
+    },
+    "resume": {
+      "id": "d8ba77a921024b1d8d6f052be1f2ee25",
+      "compact": "Checking destination folder · Daten\\Ordner-日本語 · Waiting 0 s",
+      "expanded": "Checking destination folder · Daten\\Ordner-日本語 · Waiting 1 s",
+      "directory_started": 90763.828,
+      "listings_before_pause": 2,
+      "path": "Daten\\Ordner-日本語",
+      "end_state": "complete"
+    },
+    "readback": {
+      "Ordner-日本語": "directory",
+      "Root.txt": "da0f06864a01110978d39c0e069e05c48018ff4814c18ed4e083aa589953e69b",
+      "Ordner-日本語/Grüße.txt": "bda61b0a575e8acf5c9b2fe51abe4461614d646aa7fbb7ec96b496b3760a0f2c"
+    },
+    "history_receipts": 1,
+    "scratch_mapping_removed": true,
+    "original_mapping_unchanged": true,
+    "screenshots": {
+      "pause-compact.png": "d60eb22052a5ff04bfe11953b07b8c072bd2f58d492e97ea7241db08ad7ef2e0",
+      "pause-expanded.png": "4ed1e30da1b7688f9560d9fbba89bab84e0bf7457e45b194a876bc36bf0f1587",
+      "pause-pause-pending.png": "63deb1cfe3bdf2772ddd7b24f6b910f90b2ca23c6f0ff17c1db229c3a88f600d",
+      "pause-settled.png": "e6998ad1086024764a8c25e6acc3d6998012ac4404b1f2d089270c41d48ec3b9",
+      "resume-compact.png": "41ecf4cea08046c3e98929eea0626079e6613aaf1506b81448feac12981ad2af",
+      "resume-expanded.png": "ad3f338a1e7eba0909ad55fc31a93771033a84d19bfb7586759aa4a97800f9d3",
+      "resume-settled.png": "d03138788912d8069c4761edada1349b5fad8982c559be24a9c149df5b7e3903"
+    }
+  }
+}
