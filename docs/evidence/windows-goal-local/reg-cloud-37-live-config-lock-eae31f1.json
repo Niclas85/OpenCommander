@@ -1,0 +1,58 @@
+{
+  "commit": "eae31f1",
+  "exe_sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e",
+  "matched_modules": {
+    "ui": "1b4191d985bde4e226a9cb464165613a812e31d1d100abe0c6dec309e051c2c8",
+    "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+    "online_ui": "bfc789b1a642b0f420e17dd07ab9334f72f99d50a6c45e28ccfa484c07eb3f01",
+    "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+    "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859"
+  },
+  "providers": {
+    "drive": {
+      "joined_requests": 2,
+      "provider_calls_after_one_pane_leaves": 1,
+      "provider_calls_after_last_pane_leaves": 0,
+      "lock_still_held_when_cancelled": true,
+      "config_timeout_seconds": 1.281,
+      "timeout_status": "Gespeicherte Dateiliste / Cached listing · 2026-12-12 00:49:16+01:00 · 1 s alt · Cloud-Konfiguration ist belegt. Ordner erneut laden. / Cloud configuration is busy. Reload the folder. · Erneuter Versuch in 10 s / Retrying",
+      "files_during_timeout": [
+        "proof.txt"
+      ],
+      "provider_calls_during_timeout_and_cooldown": 0,
+      "provider_calls_after_cooldown": 1,
+      "prompt_opened": false,
+      "provider_file_id_unchanged": true,
+      "provider_sha256": "e1cfe733892ce8f0f144260e970cb545e53772f6acab42945f36812298f7c7ed",
+      "own_test_folder_removed": true
+    },
+    "dropbox": {
+      "joined_requests": 2,
+      "provider_calls_after_one_pane_leaves": 1,
+      "provider_calls_after_last_pane_leaves": 0,
+      "lock_still_held_when_cancelled": true,
+      "config_timeout_seconds": 1.281,
+      "timeout_status": "Gespeicherte Dateiliste / Cached listing · 2026-12-12 00:49:51+01:00 · 1 s alt · Cloud-Konfiguration ist belegt. Ordner erneut laden. / Cloud configuration is busy. Reload the folder. · Erneuter Versuch in 10 s / Retrying",
+      "files_during_timeout": [
+        "proof.txt"
+      ],
+      "provider_calls_during_timeout_and_cooldown": 0,
+      "provider_calls_after_cooldown": 1,
+      "prompt_opened": false,
+      "provider_file_id_unchanged": true,
+      "provider_sha256": "e1cfe733892ce8f0f144260e970cb545e53772f6acab42945f36812298f7c7ed",
+      "own_test_folder_removed": true
+    }
+  },
+  "method": "Native Windows Qt using the listing code matched with the ZIP EXE. Actual application configuration semaphore acquired by the test harness. Genuine rclone calls to Google Drive and Dropbox in isolated QA profiles. A 1.25 second test limit was used for the timeout case.",
+  "only_synthetic_cloud_folders_changed": true,
+  "original_qa_config_unchanged": true,
+  "screenshots": {
+    "build/qa-config-lock-eae31f1/drive-configuration-timeout.png": "d43c1779c815ab34f6dc91ae7069ac16ebd14c46ec4314060d54ed7f2c9d94fa",
+    "build/qa-config-lock-eae31f1/drive-one-pane-left-other-waits.png": "326fede3bc54ccef8f736281da5c964e3174b5a79c0c355a6701997ea1f49996",
+    "build/qa-config-lock-eae31f1/drive-recovered-provider-list.png": "e00e1201093177ae4f77a2ebe368f89b2131d8d8af634c816bec9e09afd8c585",
+    "build/qa-config-lock-eae31f1/dropbox-configuration-timeout.png": "c7649ba6f84c56c0a84e28650ff67c049212fcca69db67af86e765d5cec3fdfc",
+    "build/qa-config-lock-eae31f1/dropbox-one-pane-left-other-waits.png": "7c7faae804d5e6e1088b3385aeb4bba9009137cd2ab9c45e93e413bc26fbc33d",
+    "build/qa-config-lock-eae31f1/dropbox-recovered-provider-list.png": "f54552bbdf7d472566069b210961b40c03a13fc109fc99605752bf4b369cd53d"
+  }
+}
