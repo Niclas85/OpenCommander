@@ -1308,6 +1308,7 @@ class MainWindow(QMainWindow):
         self.transfers = TransferOverview(self)
         transfer_layout.insertWidget(0, self.transfers)
         self.history_dock = QDockWidget(self)
+        self.history_dock.setObjectName('HistoryDock')
         self.history_list = QListWidget()
         self.history_cards = {}
         self.history_operations = {}
@@ -1365,6 +1366,10 @@ class MainWindow(QMainWindow):
         saved_geometry = self.settings.value('geometry')
         if saved_geometry is not None:
             self.restoreGeometry(saved_geometry)
+        if os.name == 'nt':
+            history_state = self.settings.value('history_dock_state')
+            if history_state is not None:
+                self.restoreState(history_state)
         self.reload_history()
         self.history_dock.setVisible(self.settings.value('history_visible', False, type=bool))
         startup_errors = []
@@ -2992,5 +2997,9 @@ class MainWindow(QMainWindow):
         for pane in self.panes:
             QApplication.instance().removeEventFilter(pane)
         self.settings.setValue('geometry', self.saveGeometry())
+        if os.name == 'nt':
+            self.settings.setValue('history_dock_state', self.saveState())
+            # Closing the dock's own window also changes the user's preference.
+            self.settings.setValue('history_visible', not self.history_dock.isHidden())
         self.settings.sync()
         event.accept()

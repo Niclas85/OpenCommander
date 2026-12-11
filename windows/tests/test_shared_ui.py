@@ -2,6 +2,58 @@
 from test_ui import *
 
 
+def test_windows_history_window_survives_restart_and_stays_docked_after_reattach(window, app, tmp_path, monkeypatch):
+    from opencommander.ui import MainWindow
+
+    monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
+    directories = [pane.directory for pane in window.panes]
+    profile = tmp_path / 'history-restart'
+    source = directories[0] / 'Grüße.txt'
+    target = directories[1] / source.name
+
+    def reopen():
+        instance = MainWindow(profile, *directories)
+        instance.show()
+        wait(app, instance.isVisible)
+        return instance
+
+    first = reopen()
+    first.engine.transfer([source], directories[1])
+    first.history_dock.show()
+    first.history_dock.setFloating(True)
+    wait(app, first.history_reattach_button.isVisible)
+    first.close()
+    wait(app, lambda: not first.isVisible())
+
+    second = reopen()
+    wait(app, lambda: second.history_dock.isVisible() and bool(second.history_cards))
+    assert second.history_dock.isFloating() and second.history_reattach_button.isVisible()
+    QTest.mouseClick(second.history_reattach_button, Qt.LeftButton)
+    assert not second.history_dock.isFloating() and second.history_dock.isVisible()
+    second.close()
+    wait(app, lambda: not second.isVisible())
+
+    third = reopen()
+    wait(app, lambda: third.history_dock.isVisible() and bool(third.history_cards))
+    assert not third.history_dock.isFloating() and not third.history_reattach_button.isVisible()
+    card, = third.history_cards.values()
+    QTest.mouseClick(card.undo_button, Qt.LeftButton)
+    wait(app, lambda: not third.busy and not target.exists())
+    assert source.is_file() and not third.engine.history
+    third.history_dock.setFloating(True)
+    third.history_dock.close()
+    third.close()
+    wait(app, lambda: not third.isVisible())
+
+    fourth = reopen()
+    assert fourth.history_dock.isHidden()
+    fourth.toggle_history()
+    wait(app, fourth.history_reattach_button.isVisible)
+    assert fourth.history_dock.isFloating()
+    fourth.close()
+    wait(app, lambda: not fourth.isVisible())
+
+
 @pytest.mark.parametrize('language, title, contents, dismiss', [
     ('de', 'Teilen mit Link', 'diesen Ordner und seinen Inhalt', 'Abbrechen'),
     ('en', 'Share with link', 'this folder and its contents', 'Cancel'),
