@@ -144,5 +144,13 @@
     "build/qa-cloud-config-change-7de68dc/fixed-before-provider-answer.png": "c5af5d21e4453da62d158b04a701c1f2966a48b035e33713068e00ace6609633",
     "build/qa-cloud-config-change-7de68dc/fixed-new-lists-before-old-response.png": "1692c2944edf397d8851bef3d14d02c47fdcb39d149c97ea26e40544476f2f6f"
   },
-  "scope": "Saving a changed account in OpenCommander. No external config editor, live account or OAuth browser flow used."
+  "scope": "Saving a changed account in OpenCommander. No external config editor, live account or OAuth browser flow used.",
+  "archive": {
+    "commit": "eae31f1",
+    "files": 677,
+    "zip_sha256": "a22debe2dadaea37aa2b5fb22aa6252d67d7739e90600ced11aba5f224b6adc1",
+    "zip_bytes": 115142894,
+    "exe_sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e",
+    "manifest_sha256": "07ad23d35474b5cb241481e1d64aefb29f169131942c0db88dce12b640795a6b"
+  }
 }
