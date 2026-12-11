@@ -1206,6 +1206,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.locations_strip)
         self.integration_locations = []
         self.integration_scanning = False
+        self.integration_scan_cancel = threading.Event()
         self.integration_timer = QTimer(self)
         self.integration_timer.timeout.connect(self.scan_integrations)
         self.integration_timer.start(5000)
@@ -2416,9 +2417,11 @@ class MainWindow(QMainWindow):
         def scan():
             external = discover()
             try:
-                locations = invoke()
+                locations = invoke(cancel=self.integration_scan_cancel) if os.name == 'nt' else invoke()
             except Exception:
                 locations = None  # A broken GVFS service must not hide rclone cloud actions.
+            if self.integration_scan_cancel.is_set():
+                raise RuntimeError('Abgebrochen / Cancelled')
             return locations, cloud_locations(), external
         task = Task(scan)
         self.tasks.add(task)
@@ -2882,6 +2885,7 @@ class MainWindow(QMainWindow):
             return
         if self.busy and self.active_transfer_id:
             self.closing = True
+            self.integration_scan_cancel.set()
             self.transfers_paused = True
             # Windows waits for Resume when the main window was closed during a transfer.
             self.transfers.pause_all(manual=os.name == 'nt')
@@ -2894,6 +2898,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.closing = True
+        self.integration_scan_cancel.set()
         for cancel in getattr(self, 'opening_online', {}).values():
             cancel.set()
         self.integration_timer.stop()

@@ -1224,7 +1224,8 @@ def test_bridge_cancellation_does_not_wait_for_scan(tmp_path):
         windows_native.invoke('scan', str(tmp_path), cancel)
 
 
-def test_directory_size_timeout_does_not_wait_for_native_io(monkeypatch):
+@pytest.mark.parametrize(('action', 'running'), [('directory-size', True), ('list', True), ('list', False)])
+def test_bridge_timeout_does_not_wait_for_inherited_pipes(monkeypatch, action, running):
     import subprocess
 
     closing = threading.Event()
@@ -1244,7 +1245,7 @@ def test_directory_size_timeout_does_not_wait_for_native_io(monkeypatch):
             closed.set()
 
         def poll(self):
-            return None
+            return None if running else 0
 
         def kill(self):
             self.killed = True
@@ -1254,8 +1255,9 @@ def test_directory_size_timeout_does_not_wait_for_native_io(monkeypatch):
     monkeypatch.setattr(windows_native, 'time', SimpleNamespace(monotonic=lambda: next(times)))
     try:
         with pytest.raises(subprocess.TimeoutExpired):
-            windows_native.invoke('directory-size', 'fixture')
-        assert worker.killed and closing.wait(1) and not closed.is_set()
+            windows_native.invoke(action, 'fixture')
+        assert worker.killed is running
+        assert closing.wait(1) and not closed.is_set()
     finally:
         release.set()
     assert closed.wait(1)

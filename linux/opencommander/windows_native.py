@@ -534,6 +534,7 @@ def invoke(action='list', identifier='', cancel=None):
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             text=True, encoding='utf-8'))
         start, first = time.monotonic(), True
+        completed = False
         try:
             while True:
                 if cancel is not None and cancel.is_set():
@@ -542,6 +543,7 @@ def invoke(action='list', identifier='', cancel=None):
                     raise subprocess.TimeoutExpired(command, timeout)
                 try:
                     output, errors = process.communicate(request if first else None, timeout=.1)
+                    completed = True
                     break
                 except subprocess.TimeoutExpired:
                     first = False
@@ -550,13 +552,14 @@ def invoke(action='list', identifier='', cancel=None):
                 raise RuntimeError(value.get('error', errors))
             return value['locations']
         finally:
-            if process.poll() is None:
-                process.kill()
-                if action == 'directory-size':
-                    # A driver can hold the process in pending filesystem I/O after kill.
+            if not completed:
+                try:
+                    if process.poll() is None:
+                        process.kill()
+                finally:
+                    # A descendant can hold an inherited pipe open after the helper
+                    # has exited. Closing that pipe may block on Windows.
                     Thread(target=cleanup.pop_all().close, daemon=True).start()
-                else:
-                    process.communicate()
 
 
 @native_errors

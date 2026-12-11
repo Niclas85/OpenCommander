@@ -2075,7 +2075,7 @@ def test_icloud_website_preserves_specific_sign_in_guidance(window, app, monkeyp
 def test_windows_connections_open_icloud_directly_without_changing_accounts(window, app, monkeypatch):
     from PySide6.QtWidgets import QPushButton
     from opencommander import integrations
-    monkeypatch.setattr(integrations, 'invoke', lambda: [])
+    monkeypatch.setattr(integrations, 'invoke', lambda **kwargs: [])
     window.connections()
     connections = window.connections_dialog
     wait(app, lambda: not connections.pending)
@@ -2846,7 +2846,7 @@ def test_external_drive_survives_failed_desktop_scan(window, app, monkeypatch):
     window.integration_timer.stop()
     profile = dict(id='external_fixture', kind='drive', name='Google Drive', external=True,
                    mount_root=str(window.state_dir.parent / 'drive'), config_path='/unused.conf', remote_base='gdrive:')
-    def unavailable(*args):
+    def unavailable(*args, **kwargs):
         raise RuntimeError('GVFS unavailable')
     monkeypatch.setattr(integrations, 'invoke', unavailable)
     monkeypatch.setattr(external_cloud, 'discover', lambda: [profile])
