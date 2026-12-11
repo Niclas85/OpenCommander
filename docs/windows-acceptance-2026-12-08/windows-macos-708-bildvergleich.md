@@ -460,3 +460,5 @@ REG-HISTORY-06 bestand auf einem gemeinsamen NTFS-Volume. Zwei Ordner mit je zw�
 102 gezielte Windows-Tests und der Starttest des entpackten Windows-Pakets bestanden. Die Historienaktion wurde in getrennten nativen Windows-Qt-Prozessen mit bytecodegeprüften Paketmodulen ausgeführt.
 
 Beide Unterbrechungspunkte bestanden auch für eine Gruppe aus zwei regulären NTFS-Dateien. Ubuntu unter WSL bestand Verschieben mit Ersetzen und anschliessendes Rückgängig für zwei Ordner. [Datei-Nachtest und Linux-Kontrolllauf](../evidence/windows-goal-local/windows-undo-move-db2827a.json)
+
+Der Windows-Gesamtlauf aus dem Git-Export von 2b6b184 ergab 858 bestanden, 8 übersprungen, 0 fehlgeschlagen und 0 Fehler. Alle Test-IDs wurden mit den 16 JUnit-Protokollen abgeglichen. Der anschliessende Produktcommit db2827a wird separat geprüft. [Windows-Gesamtauswertung](../../build/qa-undo-tree-2b6b184/shards/summary.json) · [Quellarchiv- und Protokollprüfsummen](../evidence/windows-goal-local/windows-undo-tree-2b6b184.json)

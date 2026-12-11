@@ -184,5 +184,39 @@
   },
   "screenshots": {
     "folder-cancelled.png": "6fa44ab3d0bd35ac936b9f30b2907326493e69d22e95b43cdeddcaac7bfb2f4b"
+  },
+  "windows_regression_suite": {
+    "tests": 866,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 8,
+    "passed": 858,
+    "partition_count": 16,
+    "collection_sha256": "6250c3423bfaaabad96fdbd7a89cfc36bc47744e5c5e35ebbc652c8792e149a5",
+    "plan_sha256": "2685d73086a1f430411353479a9feef7693778a462a3094b3e3ec7fe7d962302",
+    "junit_sha256": {
+      "shard-01.xml": "c3bf268b4f8ff209603cac270a813dc707eda759743561bd4119853ea312cc4e",
+      "shard-02.xml": "85321c4079104e82544c478afd1612e5593040cde7e76b81b0a0890a07591608",
+      "shard-03.xml": "3e16ce2a196ec7676baf0376d09822c2ac2eadee1bc60d52fb6f289a3adb1c61",
+      "shard-04.xml": "fa69d116c37a89bc570034195a79fc1a9f01bec88afb2d251ec03fe14553a1d1",
+      "shard-05.xml": "982354988bf9be45354427854dffa992a03aa003ac4ee35cf835f7325b55801d",
+      "shard-06.xml": "757711cd36ca668e34fee349a0907c7540a228768f3d8d0ffec7a3b4761de21b",
+      "shard-07.xml": "c83ccca8b6aa22ba97c87595da3d874a5312fa04c9e5a5780a5e046ede53df5b",
+      "shard-08.xml": "6e9035149fa7bba9483d21b119a4b14dd300ad8c8e1f91fcc363c88fae29197a",
+      "shard-09.xml": "2271cb8e3682de20e69bbfa537af32b202a207fb9f71abf0dd4a476b99466490",
+      "shard-10.xml": "b22eba877feea963ae32b45ed3e97991141093bae457ea70ff9a1852d7d96dc1",
+      "shard-11.xml": "9b28c9d69f45b25802af5390f3b9b1ce7da37edba1323b556ab211e2cfd15d65",
+      "shard-12.xml": "db4d25c9f426c453575fce038665e38d68ef5ccd1ac4d26dc29a831d8042c068",
+      "shard-13.xml": "c07175d013d1ab96947d18a59c178b1b2098952b1a7f158830200e609d434f80",
+      "shard-14.xml": "fb00798391a03e61021268235847590f9d239b6a9d512546c26e5803033eb1ee",
+      "shard-15.xml": "6589dc52adfb0c4337d7fa0301991e9810ddd598dc54ddfcb5faeec10eca55b5",
+      "shard-16.xml": "5c73e5e5164f5dd3c2fefa89a3c78602d245518171d4780d11e694e06af9b4b9"
+    },
+    "source_export": "git archive 2b6b184 linux windows release",
+    "source_export_sha256": "d062cf0e0770ff1571950dbe629fb2750ec5ace68ca30dad66dfcbebe72e4720",
+    "runtime_programs": {
+      "ffmpeg.exe": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+      "rclone.exe": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+    }
   }
 }
