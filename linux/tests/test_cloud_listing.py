@@ -315,3 +315,33 @@ def test_repeated_onedrive_401_invalidates_listing_without_asking_to_sign_in(mon
     assert result.value.retryable and 'Sign in again' not in str(result.value)
     assert key not in listing.cache and len(calls) == 2
     assert listing.read(key, [], FastCancel()) == [{'Name': 'recovered'}]
+def test_drive_folder_size_skips_shortcuts_and_reports_unreadable_child(monkeypatch):
+    children = {
+        'fixture:Measured': [
+            dict(Name='A.txt', IsDir=False, Size=41),
+            dict(Name='B.txt', IsDir=False, Size=58),
+            dict(Name='Child A', IsDir=True, Size=-1),
+            dict(Name='Child B:', IsDir=True, Size=-1),
+        ],
+        'fixture:Measured/Child A': [],
+        'fixture:Measured/Child B:': [dict(Name='Nested', IsDir=True, Size=-1)],
+        'fixture:Measured/Child B:/Nested': [],
+    }
+    calls = []
+    unreadable = set()
+
+    def query(arguments, cancel, deadline):
+        assert '--drive-skip-shortcuts' in arguments
+        path = arguments[-1]
+        calls.append(path)
+        if path in unreadable:
+            raise cloud_listing.CloudError('The test provider denied access')
+        return children[path]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    result = cloud_listing.drive_directory_size('rclone', 'config', 'fixture:Measured', threading.Event())
+    assert result == dict(bytes=99, files=2, directories=3, errors=0, complete=True)
+    assert len(calls) == 4
+    unreadable.add('fixture:Measured/Child A')
+    result = cloud_listing.drive_directory_size('rclone', 'config', 'fixture:Measured', threading.Event())
+    assert result == dict(bytes=99, files=2, directories=3, errors=1, complete=False)

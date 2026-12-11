@@ -7,10 +7,26 @@ if os.name != 'nt':
     import pwd
     import grp
 import zipfile
+from threading import Event
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextEdit, QPushButton
 from shiboken6 import isValid
 from .integrations import invoke
+
+
+def directory_size(main, path, cancel):
+    if os.name == 'nt':
+        from .external_cloud import config_for, profile_at_path, remote_for
+        location = profile_at_path(main, path, {'drive'})
+        if location:
+            from .cloud_listing import drive_directory_size
+            from .rclone_runtime import binary
+            profile, relative = location
+            executable = binary()
+            if not executable:
+                raise RuntimeError('Cloud-Backend fehlt / Cloud backend unavailable')
+            return drive_directory_size(executable, config_for(main, profile), remote_for(profile, relative), cancel)
+    return invoke('directory-size', str(path))
 
 
 def properties(entry):
@@ -123,10 +139,12 @@ class PropertiesDialog(QDialog):
         if entry.directory and not entry.member and not entry.link:
             calculate = QPushButton('Ordnergröße berechnen' if main.language == 'de' else 'Calculate folder size')
             layout.addWidget(calculate)
+            cancel = Event()
+            self.finished.connect(cancel.set)
             def calculate_size():
                 from .ui import Task
                 calculate.setEnabled(False)
-                task = Task(lambda: invoke('directory-size', str(entry.path)))
+                task = Task(lambda: directory_size(main, entry.path, cancel))
                 def counted(value, error):
                     nonlocal size_text
                     if not isValid(self.details):

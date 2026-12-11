@@ -83,6 +83,49 @@ def query(command, cancel, deadline, *, environment=None):
                 process.communicate()
 
 
+def drive_directory_size(binary, config_path, remote, cancel):
+    """Count only real Drive descendants and keep readable siblings on failure."""
+    deadline = time.monotonic() + 10
+    prefix = [binary, '--config', str(config_path), 'lsjson', '--drive-skip-shortcuts', '--no-mimetype',
+              '--contimeout', '5s', '--timeout', '10s', '--retries', '1', '--low-level-retries', '1', '--']
+    result = dict(bytes=0, files=0, directories=0, errors=0, complete=True)
+    pending = [remote]
+    scanned = 0
+    while pending:
+        if time.monotonic() >= deadline or scanned >= 100000:
+            result['complete'] = False
+            return result
+        folder = pending.pop()
+        try:
+            rows = query([*prefix, folder], cancel, deadline)
+        except CloudError:
+            if folder == remote:
+                raise
+            result['errors'] += 1
+            continue
+        for row in rows:
+            if cancel.is_set():
+                raise RuntimeError('Abgebrochen / Cancelled')
+            if time.monotonic() >= deadline or scanned >= 100000:
+                result['complete'] = False
+                return result
+            scanned += 1
+            name, directory, size = row.get('Name'), row.get('IsDir'), row.get('Size')
+            if (not isinstance(name, str) or name in ('', '.', '..') or any(char in name for char in '/\\\x00')
+                    or not isinstance(directory, bool) or (not directory and (type(size) is not int or size < 0))):
+                result['errors'] += 1
+                continue
+            if directory:
+                result['directories'] += 1
+                separator = '/' if folder.partition(':')[2] and not folder.endswith('/') else ''
+                pending.append(folder + separator + name)
+            else:
+                result['files'] += 1
+                result['bytes'] += size
+    result['complete'] = not result['errors']
+    return result
+
+
 class CloudListings:
     def __init__(self):
         self.lock = threading.Lock()
