@@ -1,0 +1,185 @@
+{
+  "windows_build": "0.3.25rc13 x64",
+  "package": {
+    "product_commit": "f5b10dd",
+    "baseline_manifest_sha256": "76f461fabfa5fb315674f0336f947ef4fd48f30c2709d0c124d8f732f6706cf0",
+    "unpacked_manifest_sha256": "7102b4c146a1dbc849a29ceea03b07a3bd3749fbc0a49860a6c76d94d523c9c5",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "75a53f352ebc02e5ec1b9790e288c0ba135aef36abdeab6b588289692d0d7d29",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions"
+        ],
+        "sha256": "75a53f352ebc02e5ec1b9790e288c0ba135aef36abdeab6b588289692d0d7d29"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions"
+        ],
+        "sha256": "fdc9c6d2d7d6ec20d6880f0085789e76f77b4fcd13eec1c9842a431d636b64ff"
+      }
+    }
+  },
+  "actual_package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "cases": {
+    "REG-XP-048": {
+      "status": "partial",
+      "scope": "Genuine Windows clicks and Shift+Down on native Qt with matching packaged code and a controlled Drive listing.",
+      "open": "Actual Google Drive shortcut and independent live permissions and identity readback.",
+      "before": "In fa1e718 the unavailable public action remained visible in the submenu.",
+      "control": {
+        "product": "f5b10dd",
+        "checks": {
+          "multi": {
+            "selection_preserved": [
+              "First QA.txt",
+              "Second QA.txt"
+            ],
+            "copy_online_path_enabled": true,
+            "public_share_available": false,
+            "recorded_menu": true,
+            "context_event_fallback": true
+          },
+          "shortcut": {
+            "selection_preserved": [
+              "Drive shortcut"
+            ],
+            "copy_online_path_enabled": false,
+            "public_share_available": false,
+            "recorded_menu": true,
+            "context_event_fallback": true
+          }
+        },
+        "fixture_sha256": {
+          "First QA.txt": "227566270faf48738b849be64a0c8263a4a998a0ea751e163e19fcb0cbab7942",
+          "Second QA.txt": "62ded4b015750b9e690342ae9d3997230c3410ae9b252f1e5402f491bad04a68",
+          "Drive shortcut": "ce6b359481cd0031de06f7826356efde65ce3efbd835c934b701300bc844606f"
+        },
+        "requests": []
+      },
+      "genuine_desktop": {
+        "product": "f5b10dd",
+        "context_menu_events": [
+          [
+            "First QA.txt",
+            "Second QA.txt"
+          ],
+          [
+            "Drive shortcut"
+          ]
+        ],
+        "source_hashes_unchanged": true,
+        "provider_requests": []
+      }
+    },
+    "REG-XP-072": {
+      "status": "passed",
+      "retest": {
+        "product": "f5b10dd",
+        "sha256": "75a53f352ebc02e5ec1b9790e288c0ba135aef36abdeab6b588289692d0d7d29",
+        "cases": {
+          "de-online-closed": {
+            "title": "Freigabe abgebrochen",
+            "warning": "Der Link kann beim Anbieter weiterhin aktiv sein. Prüfe die Freigaben auf der Website des Anbieters und widerrufe den Link bei Bedarf.",
+            "calls": [
+              [
+                "GET",
+                "/drives/Drive%21qa/items/Drive%21file"
+              ],
+              [
+                "POST",
+                "/drives/Drive%21qa/items/Drive%21file/createLink"
+              ]
+            ],
+            "only_test_loopback": true,
+            "no_success_or_copy_after_late_response": true,
+            "dismissed": true
+          },
+          "de-online-open": {
+            "title": "Freigabe abgebrochen",
+            "warning": "Der Link kann beim Anbieter weiterhin aktiv sein. Prüfe die Freigaben auf der Website des Anbieters und widerrufe den Link bei Bedarf.",
+            "calls": [
+              [
+                "GET",
+                "/drives/Drive%21qa/items/Drive%21file"
+              ],
+              [
+                "POST",
+                "/drives/Drive%21qa/items/Drive%21file/createLink"
+              ]
+            ],
+            "only_test_loopback": true,
+            "no_success_or_copy_after_late_response": true,
+            "dismissed": true
+          },
+          "en-online-closed": {
+            "title": "Sharing cancelled",
+            "warning": "The link may still be active at the provider. Check sharing on the provider website and revoke the link if needed.",
+            "calls": [
+              [
+                "GET",
+                "/drives/Drive%21qa/items/Drive%21file"
+              ],
+              [
+                "POST",
+                "/drives/Drive%21qa/items/Drive%21file/createLink"
+              ]
+            ],
+            "only_test_loopback": true,
+            "no_success_or_copy_after_late_response": true,
+            "dismissed": true
+          },
+          "en-online-open": {
+            "title": "Sharing cancelled",
+            "warning": "The link may still be active at the provider. Check sharing on the provider website and revoke the link if needed.",
+            "calls": [
+              [
+                "GET",
+                "/drives/Drive%21qa/items/Drive%21file"
+              ],
+              [
+                "POST",
+                "/drives/Drive%21qa/items/Drive%21file/createLink"
+              ]
+            ],
+            "only_test_loopback": true,
+            "no_success_or_copy_after_late_response": true,
+            "dismissed": true
+          }
+        }
+      }
+    }
+  },
+  "previous_source_run": {
+    "junit": "build/qa-share-cancel-fa1e718/focused.xml",
+    "sha256": "a3227f61e2e9e321c092443484006f624255ee6e9e4609bc1fed74b74db3fa4c",
+    "passed": 294,
+    "failed": 1,
+    "legacy_status_text_assertion": "corrected in f5b10dd"
+  },
+  "focused_source_retest": {
+    "junit": "build/qa-share-menu-f5b10dd/focused.xml",
+    "sha256": "0fe1d8b3987502724dfc77590fb55d1e196cd5b69665a46bf511480c6f3fe41e",
+    "passed": 8
+  },
+  "screenshots_sha256": {
+    "build/qa-share-menu-f5b10dd/native/de-online-closed.png": "b08208bcc51ba05eccabbea19517c5a768e40500149530a156eb767d446c5e5e",
+    "build/qa-share-menu-f5b10dd/native/de-online-open.png": "b08208bcc51ba05eccabbea19517c5a768e40500149530a156eb767d446c5e5e",
+    "build/qa-share-menu-f5b10dd/native/en-online-closed.png": "137b27c039faed6e11ab8e7d1703419696a53a10240b387501cb27e8fde83e44",
+    "build/qa-share-menu-f5b10dd/native/en-online-open.png": "137b27c039faed6e11ab8e7d1703419696a53a10240b387501cb27e8fde83e44",
+    "build/qa-share-menu-f5b10dd/native-multiselect/desktop-multi.png": "6e9a51f7a96c07f0e68179332a7f4b9634b5846c6e42b7e2056167b9e14ffd88",
+    "build/qa-share-menu-f5b10dd/native-multiselect/desktop-shortcut.png": "1e901c581c4b2e3641f1d61012233072d52c609320dcd886a3eb48dbce0b7ed6",
+    "build/qa-share-menu-f5b10dd/native-multiselect/multi-context.png": "36db9e5b6a520d5b757743c11a939148e161b9046aad586714f2dde1e908fcf0",
+    "build/qa-share-menu-f5b10dd/native-multiselect/multi-online.png": "b8eb220805716ea50d3cede7ee7f54fe30b42398dd822bf260b26f4ee9c9336b",
+    "build/qa-share-menu-f5b10dd/native-multiselect/shortcut-context.png": "8ef17af802460d5c6c0b8003280d77244f95199093318488531e4b7cc19eadd6"
+  }
+}
