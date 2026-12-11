@@ -1,0 +1,96 @@
+{
+  "case": "REG-XP-116",
+  "status": "passed after correction",
+  "package": {
+    "product_commit": "67077a4",
+    "baseline_manifest_sha256": "c0cdf0e7aa95fc27e8c216b5c4ab6575e192b22c9ac94ff6578e5a307568bac4",
+    "unpacked_manifest_sha256": "4858473908fa8fbc55d244f961f124d229fd0a2422b885ff731fdc7e6a0e85e7",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "20594c1019b907a7f98c29846a199ae1f4ea29e847eeb6585ce0499152e733a6",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.external_cloud",
+          "opencommander.online_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "20594c1019b907a7f98c29846a199ae1f4ea29e847eeb6585ce0499152e733a6"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.external_cloud",
+          "opencommander.online_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "19a5fa030ed1ffe79ff7c6907d9e509a3a77ddb23c53332e0df61e00c771541b"
+      }
+    }
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "baseline": {
+    "product_commit": "08a6864",
+    "exe_sha256": "5099287180cfc947e521d4e31295b4fc9964bd952597f85fa7641d3687eab91a",
+    "observed": {
+      "initial_list": [
+        "QA unavailable Cloud",
+        "QA saved Cloud"
+      ],
+      "inferred_damaged_address": "oc_damaged:"
+    }
+  },
+  "retest": {
+    "product_commit": "67077a4",
+    "exe_sha256": "20594c1019b907a7f98c29846a199ae1f4ea29e847eeb6585ce0499152e733a6",
+    "observed": {
+      "initial_list": [
+        "QA saved Cloud"
+      ],
+      "damaged_excluded": true,
+      "damaged_record_preserved": true,
+      "healthy_and_new_reopen": true,
+      "existing_credentials_unchanged": true,
+      "listing_requests": [
+        "oc_cea2b0f7b9a24f57b2cd74c750feeff9:"
+      ],
+      "identity_collision_refused": true,
+      "malformed_preserved": true,
+      "legacy_root_migrated_to_explicit_scope": true
+    }
+  },
+  "packaged_desktop": {
+    "product_commit": "67077a4",
+    "damaged_record_semantically_equal": true,
+    "renamed_intact_record": {
+      "id": "oc_intact",
+      "kind": "drive",
+      "name": "QA saved Cloud renamed",
+      "remote_directory": "Private test folder"
+    },
+    "stored_records": 2,
+    "no_credentials_added": true
+  },
+  "desktop_observation": "The unpacked EXE showed one healthy account, renamed it, and reopened in a separate process. The unavailable record remained unavailable.",
+  "native_provider_scope": "Native Qt with exact packaged bytecode and controlled sign-in/listing transports. No live provider was accessed.",
+  "legacy_scope": "An unversioned Windows profile can legitimately omit the scope for a historical account-root connection. Such profiles retain legacy scope semantics until the next successful save creates explicit scopes.",
+  "focused": {
+    "tests": 46,
+    "junit": "build/qa-cloud-registry-retest.xml",
+    "sha256": "8e5dd08a8730e0d8176c42ca883ec3a15d6c306aa16d60f84194da3cfa370b0f"
+  },
+  "screenshots_sha256": {
+    "build/qa-cloud-registry-67077a4/native/67077a4/intact-and-new-after-reopen.png": "afc537086830b84c97d639920311e9a2160b2e4f904601e43d5d55d7ab0e0805",
+    "build/qa-cloud-registry-67077a4/native/67077a4/malformed-storage.png": "f55ae014592d3687eb75ba1236f379a1ed0076828d1d45f747492c49a0be4467",
+    "build/qa-cloud-registry-67077a4/native/67077a4/only-intact-before.png": "afc537086830b84c97d639920311e9a2160b2e4f904601e43d5d55d7ab0e0805",
+    "build/qa-cloud-registry-67077a4/desktop-test/intact-after-restart-in-exe.png": "07d0e8543cb241e4feaf0d74e1958139ed3859d1c6ef5159934b346b0132aa4d",
+    "build/qa-cloud-registry-67077a4/desktop-test/intact-in-exe.png": "b0859b1a985023c515eb0027222f561b077d6a9a77a46a0259c259812ef51a3e",
+    "build/qa-cloud-registry-67077a4/desktop-test/intact-renamed-in-exe.png": "5724dfd9e00f93a47e3631710a36fc08ee58128291c822ce559371d2d7c842cf"
+  }
+}
