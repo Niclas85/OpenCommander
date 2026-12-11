@@ -751,6 +751,68 @@ def test_ftp_undo_recognizes_server_timestamp_precision(tmp_path, monkeypatch, c
         assert not list(mount.glob('.OpenCommanderUndo-*'))
 
 
+def test_ftp_archive_transfer_keeps_one_history_entry_after_resume(tmp_path, monkeypatch):
+    from opencommander import windows_mounts
+
+    destination = tmp_path / 'target'
+    destination.mkdir()
+    archive = tmp_path / 'input.zip'
+    with zipfile.ZipFile(archive, 'w') as package:
+        package.writestr('A/folder member.txt', b'first')
+        package.writestr('B.txt', b'second')
+    state = tmp_path / 'state'
+    engine = FileEngine(state)
+    monkeypatch.setattr(windows_mounts, 'ftp_mount_identity', lambda _: 'ftp fixture')
+    job = engine.queue_ftp_archive(archive, destination, None, '', 'keep', lambda: None, 'ftp fixture', [])
+    stage = Path(job['archive']['stage'])
+    publish = engine.publish
+
+    def interrupt_second(payload, target, replace=False):
+        if target.name == 'B.txt':
+            raise OSError('FTP fixture lost connection')
+        return publish(payload, target, replace)
+
+    monkeypatch.setattr(engine, 'publish', interrupt_second)
+    with pytest.raises(OSError, match='lost connection'):
+        engine.transfer([], destination, job_id=job['id'])
+    original = engine.history[0]['id']
+    assert not (destination / 'B.txt').exists()
+    assert (destination / 'A/folder member.txt').read_bytes() == b'first'
+    assert engine.transfers.get(job['id'])['status'] == 'blocked'
+    assert stage.is_dir()
+
+    fresh = FileEngine(state)
+    fresh.transfer([], destination, job_id=job['id'])
+    assert (destination / 'B.txt').read_bytes() == b'second'
+    assert not stage.exists() and not fresh.transfers.jobs()
+    assert [item['id'] for item in fresh.history] == [original]
+    assert fresh.history[0]['label'] == 'extract'
+    assert fresh.history[0]['inputs'] == [str(archive)]
+    fresh.undo(original)
+    assert not (destination / 'A').exists() and not (destination / 'B.txt').exists()
+
+
+def test_cancel_queued_ftp_archive_removes_only_its_local_staging(tmp_path, monkeypatch):
+    from opencommander import windows_mounts
+    from opencommander.resumable_copy import discard
+
+    destination = tmp_path / 'target'
+    destination.mkdir()
+    control = destination / 'control.txt'
+    control.write_bytes(b'existing file')
+    archive = tmp_path / 'input.zip'
+    with zipfile.ZipFile(archive, 'w') as package:
+        package.writestr('entry.txt', b'archive data')
+    engine = FileEngine(tmp_path / 'state')
+    monkeypatch.setattr(windows_mounts, 'ftp_mount_identity', lambda _: 'ftp fixture')
+    job = engine.queue_ftp_archive(archive, destination, None, '', 'keep', lambda: None, 'ftp fixture', [])
+    stage = Path(job['archive']['stage'])
+    assert (stage / 'entry.txt').read_bytes() == b'archive data'
+    discard(engine, job['id'])
+    assert not stage.exists() and not engine.transfers.jobs()
+    assert control.read_bytes() == b'existing file' and archive.is_file()
+
+
 def test_smb_batch_rename_refreshes_cached_directory_timestamp(tmp_path, monkeypatch):
     from opencommander import commander_tools as tools, windows_native
 

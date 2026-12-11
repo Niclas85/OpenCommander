@@ -926,6 +926,42 @@ class FileEngine:
             shutil.rmtree(staging, ignore_errors=True)
             self.finish(operation)
 
+    def queue_ftp_archive(self, archive_path, directory, members, prefix, conflict, check_target,
+                          ftp_identity, profiles):
+        from .archives import open_archive
+        from .transfer_store import guards_for
+
+        check_target()
+        self.check_cancel()
+        selection = sorted(members) if members else None
+        request = dict(source=str(archive_path), members=selection, prefix=prefix, ftp=ftp_identity)
+        existing = next((job for job in self.transfers.jobs()
+                         if job.get('archive') and job['directory'] == str(directory)
+                         and job['conflict'] == conflict and job['archive']['request'] == request), None)
+        if existing:
+            return existing
+        with open_archive(archive_path) as archive:
+            entries = checked_members(archive)
+            if not entries:
+                raise SafetyError('Archiv enthält keine Einträge / Archive contains no entries')
+            check_target()
+            stage = make_private_directory(self.state_dir, '.OpenCommanderArchive-')
+            try:
+                _unpack_members(archive, entries, native_path(stage), members, prefix, self.check_cancel,
+                                lambda count, name: self.progress(count, name))
+                self.check_cancel()
+                check_target()
+                children = sorted(stage.iterdir())
+                if not children:
+                    raise SafetyError('Archiv enthält keine Einträge / Archive contains no entries')
+                info = stage.lstat()
+                archive_info = dict(request=request, stage=str(stage), identity=[info.st_dev, info.st_ino])
+                return self.transfers.create(children, directory, conflict,
+                                             guards_for([stage, directory]), profiles, archive=archive_info)
+            except BaseException:
+                shutil.rmtree(native_path(stage), ignore_errors=True)
+                raise
+
     def extract_zip(self, archive_path, directory, members=None, *, prefix='',
                     conflict='keep', check_target=lambda: None):
         """Stage selected members, then publish top-level entries with undo support."""

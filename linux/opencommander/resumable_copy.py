@@ -448,6 +448,27 @@ def finish_move(engine, job, index, root, operation):
         engine.save()
 
 
+def archive_staging(engine, job, *, allow_missing=False):
+    archive = job.get('archive')
+    if not archive:
+        return None
+    parent = native_path(engine.state_dir)
+    stage = native_path(Path(archive['stage']))
+    if stage.parent != parent or not stage.name.startswith('.OpenCommanderArchive-') or is_link(stage):
+        raise SafetyError('Ungültiger Archiv-Zwischenstand / Invalid archive staging')
+    if any(native_path(Path(path)).parent != stage for path in job['sources']):
+        raise SafetyError('Ungültige Archivquellen / Invalid archive sources')
+    try:
+        info = stage.lstat()
+    except FileNotFoundError:
+        if allow_missing:
+            return None
+        raise SafetyError('Archiv-Zwischenstand fehlt / Archive staging is missing') from None
+    if not stat.S_ISDIR(info.st_mode) or [info.st_dev, info.st_ino] != archive['identity']:
+        raise SafetyError('Archiv-Zwischenstand wurde geändert / Archive staging changed')
+    return stage
+
+
 def discard(engine, identifier):
     try:
         _discard(engine, identifier)
@@ -491,6 +512,9 @@ def _discard(engine, identifier):
             continue
         if exists(stage):
             shutil.rmtree(native_path(stage))
+    archive_stage = archive_staging(engine, job, allow_missing=True)
+    if archive_stage is not None:
+        shutil.rmtree(archive_stage)
     engine.transfers.delete(identifier)
 
 
@@ -513,6 +537,15 @@ def transfer(engine, identifier):
                                       'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' + guard['path'])
                 raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
         directory = Path(job['directory'])
+        archive = job.get('archive')
+        archive_stage = None
+        if archive:
+            from .windows_mounts import ftp_mount_identity
+            if ftp_mount_identity(directory) != archive['request']['ftp']:
+                raise SafetyError('Gespeicherte FTP-Verbindung wurde geändert / Saved FTP connection changed')
+            roots = job.get('roots')
+            archive_stage = archive_staging(engine, job,
+                                            allow_missing=bool(roots) and all(row['status'] == 'done' for row in roots))
         if not native_path(directory).is_dir():
             raise NotADirectoryError(str(directory))
         if canonical_path(directory) == canonical_path(engine.state_dir) or canonical_path(engine.state_dir) in canonical_path(directory).parents:
@@ -534,7 +567,9 @@ def transfer(engine, identifier):
             store.save(job)
         operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
         if operation is None:
-            operation = engine.begin('move' if move else 'copy')
+            operation = engine.begin('extract' if archive else 'move' if move else 'copy')
+            if archive:
+                operation['inputs'] = [archive['request']['source']]
             job['operation'] = operation['id']
         else:
             engine.bytes_done = 0
@@ -663,15 +698,20 @@ def transfer(engine, identifier):
             record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
             if record is None:
                 engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy', root.get('backup'), cancellable=True)
-            elif move and root['status'] == 'published' and record['snapshot'] is None:
+            elif (move or archive) and root['status'] == 'published' and record['snapshot'] is None:
                 # The published branch already rechecked the target against the
                 # saved copy checkpoint. Retry the proof before moving the source.
                 engine.record(operation, source, target, 'copy', root.get('backup'), cancellable=True, refresh=record)
+            if archive and next(row for row in operation['records'] if row['destination'] == str(target))['snapshot'] is None:
+                raise SafetyError('Archivziel nicht verifizierbar. Nach der Wiederverbindung fortsetzen. / '
+                                  f'Archive destination cannot be verified. Reconnect and resume: {target}')
             if move and root['status'] in ('published', 'cleanup'):
                 finish_move(engine, job, index, root, operation)
             root['status'] = 'done'
             store.save(job)
             cleanup_completed_stage(job, root)
+        if archive_stage is not None:
+            shutil.rmtree(archive_stage)
         engine.report_transfer('complete')
         store.delete(identifier)
         return operation

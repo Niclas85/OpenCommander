@@ -43,11 +43,14 @@ class TransferStore:
         finally:
             db.close()
 
-    def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False):
+    def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None,
+               legacy_totals=None, move=False, *, archive=None):
         job = dict(id=uuid.uuid4().hex, created=time.time(), status='queued',
                    sources=[str(mount_namespace_path(path)) for path in paths],
                    directory=str(mount_namespace_path(directory)), conflict=conflict,
                    guards=guards or [], profiles=profiles or [], roots=None, move=bool(move))
+        if archive is not None:
+            job['archive'] = archive
         if legacy_staging is not None:
             stage = mount_namespace_path(legacy_staging)
             if len(job['sources']) != 1 or stage.parent != Path(job['directory']) or not stage.name.startswith('.OpenCommanderTransfer-'):

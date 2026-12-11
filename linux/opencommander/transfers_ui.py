@@ -115,7 +115,8 @@ class TransferCard(QFrame):
         self.resume.clicked.connect(lambda: manager.resume_one(job['id']))
         self.cancel.clicked.connect(lambda: manager.cancel_one(job['id']))
         layout.addLayout(top)
-        self.route = QLabel(', '.join(job['sources']) + ' → ' + job['directory'])
+        inputs = job['archive']['request']['source'] if job.get('archive') else ', '.join(job['sources'])
+        self.route = QLabel(inputs + ' → ' + job['directory'])
         self.route.setTextFormat(Qt.PlainText)
         self.route.setWordWrap(True)
         self.route.setToolTip(self.route.text())
@@ -182,7 +183,10 @@ class TransferCard(QFrame):
         name = ', '.join(Path(p).name for p in self.job['sources'])
         state = states[self.state][0 if de else 1]
         minimized = self.minimize.isChecked()
-        if minimized and len(self.job['sources']) > 1:
+        if self.job.get('archive'):
+            name = Path(self.job['archive']['request']['source']).name
+            kind = 'Entpacken' if de else 'Extract'
+        elif minimized and len(self.job['sources']) > 1:
             name = Path(self.job['sources'][0]).name + f' · {len(self.job["sources"])} ' + ('Elemente' if de else 'items')
         if minimized and self.state == 'blocked':
             state = 'Angehalten – Fehler · Details öffnen' if de else 'Stopped – error · open details'

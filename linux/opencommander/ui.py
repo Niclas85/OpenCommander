@@ -1721,12 +1721,44 @@ class MainWindow(QMainWindow):
         mode = self.conflict_mode(collisions)
         if not mode:
             return
-        def extract():
+        def check_archive():
             if identity(archive) != archive_id:
                 raise SafetyError('Das Archiv wurde geändert. / The archive changed.')
-            self.engine.extract_zip(archive, directory, [entry.member for entry in entries],
-                                    prefix=prefix, conflict=mode, check_target=check_target)
-        self.run_operation(extract)
+
+        self.run_archive_extraction(archive, directory, [entry.member for entry in entries],
+                                    prefix=prefix, conflict=mode, check_target=check_target, check_archive=check_archive)
+
+    def run_archive_extraction(self, archive, directory, members, *, check_target,
+                               prefix='', conflict='keep', check_archive=lambda: None):
+        from .online_ui import mount_path
+
+        profiles = []
+        if os.name == 'nt':
+            for profile in self.online_profiles:
+                if profile['kind'] not in ('ftp', 'ftps'):
+                    continue
+                root = mount_path(self.state_dir, profile['id'])
+                if directory == root or root in directory.parents:
+                    profiles.append(dict(id=profile['id'], kind=profile['kind'], root=str(root),
+                                         remote_directory=profile.get('remote_directory', '')))
+
+        def extract():
+            check_archive()
+            if profiles:
+                from .windows_mounts import ftp_mount_identity
+                connection = ftp_mount_identity(directory)
+                if connection is None:
+                    raise SafetyError('FTP-Verbindung zum Entpacken erneut öffnen / Reopen the FTP connection to extract')
+                return self.engine.queue_ftp_archive(archive, directory, members, prefix, conflict,
+                                                     check_target, connection, profiles)
+            self.engine.extract_zip(archive, directory, members, prefix=prefix,
+                                    conflict=conflict, check_target=check_target)
+
+        def ready(job):
+            if job is not None:
+                self.transfers.submit(job['id'])
+
+        self.run_operation(extract, ready)
 
     def drop_urls(self, urls, directory):
         paths = [Path(url.toLocalFile()) for url in urls if url.isLocalFile()]
@@ -1938,8 +1970,7 @@ class MainWindow(QMainWindow):
         except (OSError, SafetyError) as error:
             self.status.setText(str(error))
             return
-        self.run_operation(lambda: self.engine.extract_zip(archive, directory, members,
-                                                           check_target=check_target))
+        self.run_archive_extraction(archive, directory, members, check_target=check_target)
 
     def undo(self, operation_id=None):
         if self.busy:
