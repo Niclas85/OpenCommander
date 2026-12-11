@@ -100,3 +100,34 @@ def test_partial_batch_keeps_confirmed_history_without_local_recovery(drive, mon
     assert not first.path.parent.exists()
     with pytest.raises(SafetyError, match='Restore using the provider trash'):
         engine.undo(operation['id'])
+
+@pytest.mark.parametrize(('remote_directory', 'graph_path'), [
+    ('', 'fixture.txt'),
+    ('QA/Unterordner/', 'QA/Unterordner/fixture.txt'),
+])
+def test_onedrive_trash_checks_path_from_provider_root(drive, monkeypatch, remote_directory, graph_path):
+    from opencommander import onedrive_recycle
+
+    main, config, profile, entry, info = drive
+    profile.update(kind='onedrive', remote_directory=remote_directory)
+    config.write_text('[oc_fixture]\ntype = onedrive\n', encoding='utf-8')
+    selection = cloud_trash.select(main, entry)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args: [info])
+    destination = object()
+    calls = []
+
+    def prepare(path, profile_id, relative, selected, cancel):
+        assert path == config and profile_id == profile['id'] and selected == entry
+        calls.append(relative)
+        return destination
+
+    def recycle(path, profile_id, target, cancel):
+        assert path == config and profile_id == profile['id'] and target is destination
+
+    monkeypatch.setattr(onedrive_recycle, 'prepare_recycle', prepare)
+    monkeypatch.setattr(onedrive_recycle, 'recycle', recycle)
+    engine = FileEngine(main.state_dir)
+    operation = cloud_trash.move_to_trash(main, engine, [(selection, entry)])
+    assert calls == [graph_path]
+    assert operation['records'][0]['destination'] == 'OneDrive'

@@ -154,7 +154,9 @@ def move_to_trash(main, engine, selections):
             try:
                 if profile['kind'] == 'onedrive':
                     from .onedrive_recycle import prepare_recycle, recycle
-                    target = prepare_recycle(config, profile['id'], relative, entry, engine.cancel)
+                    base = PurePosixPath(profile.get('remote_directory', '').strip('/'))
+                    drive_relative = (base / relative).as_posix()
+                    target = prepare_recycle(config, profile['id'], drive_relative, entry, engine.cancel)
                     if _identity(config, profile) != selection.identity:
                         raise SafetyError(_CHANGED)
                     recycle(config, profile['id'], target, engine.cancel)
