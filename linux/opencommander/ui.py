@@ -319,6 +319,8 @@ class FileTable(QTableView):
                 reenter(state['directory'])
             else:
                 self.pane.main.transfer(move, paths, state['directory'])
+            return False
+        return result == Qt.CopyAction
 
     def dragEnterEvent(self, event):
         if event.mimeData().hasUrls() and not self.pane.archive and not (self.pane.main.busy and not self.pane.main.operation_running):

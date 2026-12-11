@@ -1,12 +1,37 @@
 """In-window file dragging: preview first, transfer only on mouse release."""
+import os
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
+import time
 from zipfile import BadZipFile
-from .operations import SafetyError, unpack_archive
+from .operations import SafetyError, make_private_directory, unpack_archive
+from .platform_support import is_link, native_path
 from PySide6.QtCore import QObject, QEvent, Qt, QTimer, QPoint, QRect, QModelIndex
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QApplication, QLabel, QRubberBand
 from .drag_visuals import object_cursor
+
+
+ARCHIVE_EXPORT_MAX_AGE = 24 * 60 * 60
+ARCHIVE_EXPORT_PREFIX = 'export-'
+
+
+def prune_archive_exports(state_dir):
+    directory = native_path(state_dir / 'archive-drag-exports')
+    if not directory.is_dir() or is_link(directory):
+        return
+    cutoff = time.time() - ARCHIVE_EXPORT_MAX_AGE
+    for staged in directory.iterdir():
+        suffix = staged.name.removeprefix(ARCHIVE_EXPORT_PREFIX)
+        if suffix == staged.name or len(suffix) != 32 or any(char not in '0123456789abcdef' for char in suffix):
+            continue
+        try:
+            if not is_link(staged) and staged.is_dir() and staged.stat().st_mtime < cutoff:
+                shutil.rmtree(staged)
+        except OSError:
+            # A recipient may still have a file open. Try again later.
+            continue
 
 
 class FileDrag(QObject):
@@ -202,14 +227,33 @@ class FileDrag(QObject):
             self.table.export_drag(self.paths, self.preview, self.cursor.pixmap(),
                                    self.blocked_cursor.pixmap(), self.move_files)
             return
+        def offer(root):
+            unpack_archive(self.archive, root, [entry.member for entry in self.entries], self.prefix)
+            paths = [root / entry.name for entry in self.entries]
+            return self.table.export_drag(paths, self.preview, self.cursor.pixmap(),
+                                          self.blocked_cursor.pixmap(), False,
+                                          reenter=lambda directory: self.main.drop_archive(
+                                              self.archive, self.entries, self.prefix, directory))
+
         try:
-            with TemporaryDirectory(prefix='OpenCommander-Archive-') as temporary:
-                root = Path(temporary)
-                unpack_archive(self.archive, root, [entry.member for entry in self.entries], self.prefix)
-                paths = [root / entry.name for entry in self.entries]
-                self.table.export_drag(paths, self.preview, self.cursor.pixmap(),
-                                       self.blocked_cursor.pixmap(), False,
-                                       reenter=lambda directory: self.main.drop_archive(
-                                           self.archive, self.entries, self.prefix, directory))
+            if os.name != 'nt':
+                with TemporaryDirectory(prefix='OpenCommander-Archive-') as temporary:
+                    offer(Path(temporary))
+                return
+            cache = self.main.state_dir / 'archive-drag-exports'
+            cache.mkdir(mode=0o700, exist_ok=True)
+            if is_link(cache):
+                raise SafetyError(f'Archive export cache points outside the profile: {cache}')
+            prune_archive_exports(self.main.state_dir)
+            root = make_private_directory(cache, ARCHIVE_EXPORT_PREFIX)
+            accepted = False
+            try:
+                accepted = offer(root)
+                if accepted:
+                    # The receiving application can use the offered paths after the drag returns.
+                    os.utime(native_path(root), None)
+            finally:
+                if not accepted:
+                    shutil.rmtree(native_path(root), ignore_errors=True)
         except (OSError, SafetyError, BadZipFile, RuntimeError) as error:
             self.main.status.setText(str(error))

@@ -76,6 +76,10 @@ def main():
                 QMessageBox.critical(None, 'OpenCommander', message)
             return 1
     window = MainWindow(state, args.left, args.right)
+    if os.name == 'nt':
+        from .file_drag import prune_archive_exports
+        from .ui import Task
+        window.start_background(Task(lambda: prune_archive_exports(state)))
     if args.screenshot and args.screenshot_compact:
         window.resize(790, 520)
     server = listen(window, socket_name(state))

@@ -2,6 +2,54 @@
 from test_ui import *
 
 
+def test_windows_archive_drop_remains_readable_by_late_shell_copy(window, app, monkeypatch, tmp_path):
+    import os
+    import pythoncom
+    from win32com.shell import shell, shellcon
+    from opencommander.file_drag import ARCHIVE_EXPORT_MAX_AGE, prune_archive_exports
+
+    pane, archive, name = archive_drag_fixture(window, app)
+    offered = []
+
+    def accept(paths, preview, cursor, blocked_cursor, move, *, reenter):
+        assert not move
+        offered.extend(paths)
+        return True
+
+    monkeypatch.setattr(pane.table, 'export_drag', accept)
+    pane.table.startDrag(Qt.CopyAction)
+    pane.table.file_drag.export_native()
+    assert {path.name for path in offered} == {name, 'folder.with.dot'}
+    destination = tmp_path / 'shell-target'
+    destination.mkdir()
+    operation = pythoncom.CoCreateInstance(shell.CLSID_FileOperation, None, pythoncom.CLSCTX_INPROC_SERVER,
+                                           shell.IID_IFileOperation)
+    operation.SetOperationFlags(shellcon.FOF_SILENT | shellcon.FOF_NOERRORUI | shellcon.FOF_NOCONFIRMATION)
+    target = shell.SHCreateItemFromParsingName(str(destination), None, shell.IID_IShellItem)
+    for path in offered:
+        item = shell.SHCreateItemFromParsingName(str(path), None, shell.IID_IShellItem)
+        operation.CopyItem(item, target, None, None)
+    operation.PerformOperations()
+    assert not operation.GetAnyOperationsAborted()
+    exported_files = [path for path in destination.iterdir() if path.is_file()]
+    exported_file, = exported_files
+    assert exported_file.name in (name, name.lstrip(' '))
+    assert exported_file.read_text() == 'member bytes'
+    assert (destination / 'folder.with.dot/nested.txt').read_text() == 'folder bytes'
+    assert archive.exists()
+
+    staged = offered[0].parent
+    unknown = staged.parent / 'non-export'
+    unknown.mkdir()
+    prune_archive_exports(window.state_dir)
+    assert staged.exists()
+    expired = time.time() - ARCHIVE_EXPORT_MAX_AGE - 5
+    os.utime(staged, (expired, expired))
+    os.utime(unknown, (expired, expired))
+    prune_archive_exports(window.state_dir)
+    assert not staged.exists() and unknown.exists()
+
+
 def test_windows_drop_rejects_destination_replaced_during_conflict(window, app, monkeypatch):
     from PySide6.QtCore import QMimeData, QPointF, QUrl, Qt
     from PySide6.QtGui import QDropEvent
