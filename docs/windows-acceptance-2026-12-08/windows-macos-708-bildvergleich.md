@@ -698,3 +698,9 @@ Der vorherige Quellstand `46c72da` bestand 916 von 924 automatisierten Fällen b
 Windows meldet für SanDisk E: exFAT, «Warning» und «Full Repair Needed». Für den abschliessenden Auswurf- und Wechseltest fehlt ein gesundes Testmedium. Für den Wechsel unter demselben Laufwerksbuchstaben fehlt zudem ein zweites Medium. Der Testdatenträger blieb eingesteckt. Die Prüfungen von bewusst unterbrochenen Prozessen und manipulierten D2-Daten brauchen die in der Checkliste vorgesehene separate Windows-VM.
 
 Der Live-Test für pCloud-WebDAV Europa braucht eine dafür eingerichtete Verbindung. Die vorhandene Erkennung eines externen pCloud-Orts belegt keine WebDAV-Anmeldung. Für den Live-Widerruf von OneDrive- und anderen Cloud-Sitzungen fehlen getrennte Testkonten mit widerrufbarer Zustimmung. [Aktuelle Vorprüfung](../evidence/windows-goal-local/windows-external-preflight-2fc0c77.json) · [Voraussetzungen pro Fall](windows-acceptance-cases.csv)
+
+## Gesamtlauf und Windows-ZIP für `2fc0c77`
+
+Alle 924 Test-IDs sind den 58 JUnit-Dateien zugeordnet. 916 Tests bestanden, acht wurden übersprungen und es gab keinen Fehlschlag. Der isolierte Lauf mit rclone 1.75.1 bestätigte einen der acht übersprungenen Fälle. Die übrigen sieben betreffen fünf fehlende Symlink-Berechtigungen und zwei Linux-spezifische Fälle.
+
+Das x64-ZIP enthält exakt die 677 verifizierten Dateien des entpackten Prüfpakets. Der Inhalt jeder Datei im ZIP stimmt mit ihrem SHA-256 im Paketmanifest überein. [Gesamtlauf und ZIP-Beleg](../evidence/windows-goal-local/windows-automated-suite-2fc0c77.json) · [Windows-x64-ZIP](../../build/qa-icloud-setup-2fc0c77/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-icloud-setup-2fc0c77/artifacts/SHA256SUMS)
