@@ -8,7 +8,7 @@ Der Gesamtlauf des ZIP-Builds ergab **916 bestanden, 0 fehlgeschlagen und 8 übe
 
 Der entpackte Prüfbau `f5b10dd` enthält die bestätigbare Warnung beim Abbruch einer laufenden Cloud-Freigabe. Paketstart und gezielte Nachtests bestanden. Der vollständige Lauf ergab **920 bestanden, 0 fehlgeschlagen und 8 übersprungen**. Der Cache-Upgrade-Test bestand separat mit rclone 1.75.1. [Gesamtlauf](../evidence/windows-goal-local/windows-automated-suite-f5b10dd.json) · [Prüfprotokoll](../evidence/windows-goal-local/windows-cloud-menu-reg-xp-048-072-f5b10dd.json) · [Paketmanifest](../../build/qa-share-menu-f5b10dd/artifacts/SHA256SUMS-unpacked)
 
-Der aktuellste entpackte Prüfbau `42e5512` prüft Cloud-Dateilisten vor dem Speichern neuer Anmeldedaten. Paketstart und 43 gezielte Tests bestanden. [Prüfprotokoll](../evidence/windows-goal-local/reg-xp-114-cloud-draft-42e5512.json) · [Paketmanifest](../../build/qa-cloud-draft-42e5512/artifacts/SHA256SUMS-unpacked)
+Der aktuellste entpackte Prüfbau `08a6864` prüft Cloud-Dateilisten vor dem Speichern neuer Anmeldedaten. Paketstart und 44 gezielte Tests bestanden. [Prüfprotokoll](../evidence/windows-goal-local/reg-xp-114-rclone-auth-status-08a6864.json) · [Paketmanifest](../../build/qa-cloud-draft-08a6864/artifacts/SHA256SUMS-unpacked)
 
 Der folgende Bericht hält den Stand vom 8. Dezember fest. [Erster Nachtrag vom 10. Dezember](windows-nachtrag-2026-12-10.md)
 
