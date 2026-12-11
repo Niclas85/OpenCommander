@@ -50,7 +50,7 @@ def remove_verified_partial(target, verified, size):
     target.unlink()
 
 
-def digest_file(engine, path, resuming=False):
+def digest_file(engine, path, resuming=False, *, readback=False):
     digest = hashlib.sha256()
     with os.fdopen(open_regular(path, os.O_RDONLY), 'rb') as stream:
         while True:
@@ -62,6 +62,9 @@ def digest_file(engine, path, resuming=False):
             if resuming:
                 engine.transfer_metrics['resume_bytes_checked'] += len(block)
                 engine.report_transfer('resuming', path.name)
+            elif readback:
+                engine.transfer_metrics['readback_bytes_checked'] += len(block)
+                engine.report_transfer('readback', path.name)
 
 
 def needs_native_network_readback(path):
@@ -101,13 +104,23 @@ def published_copy_verifier(engine, identifier, index, target):
     return verify_entry
 
 
-def verify_written_copy(engine, source, target, expected):
+def verify_written_copy(engine, source, target, expected, size):
+    checks = []
     if needs_native_network_readback(target):
-        engine.report_transfer('verifying', target.name)
-        if digest_file(engine, target) != expected:
-            raise SafetyError('Die Prüfsumme der Kopie stimmt nicht überein. Kopierauftrag abbrechen und neu starten. / '
-                              f'Copy checksum mismatch. Cancel the copy and start it again: {target}')
-    verify_read_source(engine, source, expected)
+        checks.append((target, 'Die Prüfsumme der Kopie stimmt nicht überein. Kopierauftrag abbrechen und neu starten. / '
+                               'Copy checksum mismatch. Cancel the copy and start it again: '))
+    if needs_native_network_readback(source):
+        checks.append((source, 'Die erneut gelesene Quelle hat eine andere Prüfsumme. Auftrag abbrechen und neu starten. / '
+                               'Source checksum mismatch on readback. Cancel the transfer and start it again: '))
+    if not checks:
+        return
+    metrics = engine.transfer_metrics
+    if metrics is not None:
+        metrics.update(readback_bytes_checked=0, readback_bytes_total=size * len(checks))
+        engine.report_transfer('readback', checks[0][0].name)
+    for path, mismatch in checks:
+        if digest_file(engine, path, readback=metrics is not None) != expected:
+            raise SafetyError(mismatch + str(path))
 
 
 def written_file_has_size(engine, target, size, expected, just_written):
@@ -327,7 +340,7 @@ def copy_file(engine, source, target):
                 if digest_file(engine, target) != expected_digest:
                     raise SafetyError(f'Der neu geschriebene Cloud-Zwischenstand stimmt nicht überein / '
                                       f'Restarted cloud staging does not match: {target}')
-            verify_written_copy(engine, source, target, expected_digest)
+            verify_written_copy(engine, source, target, expected_digest, info.st_size)
             engine.copy_metadata(source, target)
             saved['digest'] = expected_digest
     else:

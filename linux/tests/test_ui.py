@@ -4657,3 +4657,33 @@ def test_transfer_shows_partial_verification_bytes_separately(window):
     card.metrics = dict(card.metrics, phase='copying')
     assert 'Geprüfter Zwischenstand' not in card.render()
     window.engine.transfers.delete(job['id'])
+
+
+def test_native_readback_counts_target_and_source_without_resetting(window, monkeypatch):
+    import hashlib
+    from opencommander import resumable_copy
+
+    left, right = (pane.directory for pane in window.panes)
+    source, destination = left / 'readback.txt', right / 'readback.txt'
+    content = b'independent readback test'
+    source.write_bytes(content)
+    destination.write_bytes(content)
+    engine = window.engine
+    job = engine.transfers.create([source], right, 'keep')
+    card = window.transfers.add(job)
+    card.state = 'running'
+    engine.transfer_metrics = dict(phase='copying', name='', bytes_done=len(content),
+                                   bytes_total=len(content), files_done=0, files_total=1)
+    engine.bytes_done = len(content)
+    observed = []
+    engine.metrics_report = observed.append
+    monkeypatch.setattr(resumable_copy, 'needs_native_network_readback', lambda path: True)
+    resumable_copy.verify_written_copy(engine, source, destination,
+                                       hashlib.sha256(content).hexdigest(), len(content))
+    assert all(step['phase'] == 'readback' for step in observed)
+    assert [step['readback_bytes_checked'] for step in observed] == [0, len(content), len(content) * 2]
+    card.metrics = observed[-1]
+    assert 'Kopierdaten erneut lesen' in card.render() and card.progress.value() == 99
+    card.metrics = dict(card.metrics, phase='verifying', verify_bytes_checked=0)
+    assert 'Prüfen und abschließen' in card.render() and 'Kopierdaten erneut lesen' not in card.render()
+    engine.transfers.delete(job['id'])

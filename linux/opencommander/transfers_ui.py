@@ -222,6 +222,7 @@ class TransferCard(QFrame):
             phases = {'planning': ('Dateien und Größe ermitteln', 'Counting files and size'),
                       'resuming': ('Gespeicherten Stand prüfen · kein erneutes Kopieren', 'Checking saved progress · not copying again'),
                       'checking_partial': ('Angefangene Datei prüfen', 'Checking partial file'),
+                      'readback': ('Kopierdaten erneut lesen', 'Reading back copied data'),
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
                       'publishing': ('Zielordner übernehmen', 'Publishing destination'),
                       'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
@@ -261,6 +262,10 @@ class TransferCard(QFrame):
                     self.title.setText(f'{kind} · {name} · {state} · {label}')
                 unknown = 'Gesamtgröße und Dateianzahl noch unbekannt' if de else 'Total size and file count still unknown'
                 details = f'{label} · {clock(elapsed)}\n{unknown}\n{value["name"]}'
+            elif phase == 'readback':
+                checked = min(value['readback_bytes_checked'], value['readback_bytes_total'])
+                check_total = value['readback_bytes_total']
+                details += f'\n{label}: {human_size(checked)} / {human_size(check_total)}'
             elif phase == 'verifying':
                 checked = min(total, value.get('verify_bytes_checked', 0))
                 check_percent = min(100 if self.state == 'complete' else 99, int(checked * 100 / total)) if total else 0

@@ -700,7 +700,7 @@ class FileEngine:
                     self.unsupported_provider_feature(error, target,
                         'NAS/Online: fsync nicht unterstützt; Server-Dauerhaftigkeit nicht bestätigt / Server durability not confirmed')
             if digest is not None:
-                verify_written_copy(self, source, target, digest.hexdigest())
+                verify_written_copy(self, source, target, digest.hexdigest(), info.st_size)
             self.copy_metadata(source, target)
         else:
             raise SafetyError(f'Unsupported file: {source}')
