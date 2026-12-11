@@ -30,6 +30,20 @@ def icloud_session_message():
             '/ The iCloud session expired. Sign in again and complete device verification.')
 
 
+def icloud_web_approval_required(text):
+    return 'missing pcs cookies' in text or (
+        'requestpcs' in text and any(detail in text for detail in (
+            'missing x-apple-webauth-token cookie', 'cookies still missing',
+            'timed out waiting for device approval',
+        ))
+    )
+
+
+def icloud_web_approval_message():
+    return ('iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben '
+            'und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.')
+
+
 def login_error(kind, error):
     """Translate known failures without echoing provider replies or credentials."""
     if kind == 'drive':
@@ -49,12 +63,7 @@ def login_error(kind, error):
         text = str(error).lower()
         if icloud_session_expired(text):
             return icloud_session_message()
-        web_approval_required = 'missing pcs cookies' in text or (
-            'requestpcs' in text and any(detail in text for detail in (
-                'missing x-apple-webauth-token cookie', 'cookies still missing',
-                'timed out waiting for device approval',
-            ))
-        )
+        web_approval_required = icloud_web_approval_required(text)
         if not web_approval_required and (
             re.search(r'\b(?:http(?:/[\d.]+)?(?:\s+(?:error|status)(?:\s+code)?)?|status\s+code)[:\s]+(?:429|50[0234])\b', text)
             or any(detail in text for detail in (
@@ -65,8 +74,7 @@ def login_error(kind, error):
             return ('iCloud ist vorübergehend nicht erreichbar. Netzwerk prüfen und erneut versuchen. '
                     '/ iCloud is temporarily unavailable. Check the network and try again.')
         if web_approval_required or 'requestpcs:' in text:
-            return ('iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben '
-                    'und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.')
+            return icloud_web_approval_message()
         if re.search(r'\b401\b', text) or 'invalid login' in text or 'invalid credentials' in text:
             return ('Apple hat die Anmeldung vor der Bestätigung abgelehnt (HTTP 401). '
                     'Apple-ID und aktuelles reguläres Apple-Passwort erneut eingeben. '

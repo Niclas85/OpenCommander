@@ -2902,6 +2902,47 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
     assert pane.directory == local and not pane.loading_bar.isVisible()
 
 
+@pytest.mark.parametrize('detail', ['trust token expired, please reauth', 'requestPCS: missing PCS cookies'])
+def test_saved_icloud_listing_opens_repair_for_affected_profile(window, app, monkeypatch, detail):
+    from opencommander import online_ui, ui
+    from opencommander.cloud_listing import CloudRows, provider_error
+    from opencommander.filesystem import Entry
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    saved = dict(id='oc_icloud', kind='iclouddrive', name='Saved iCloud fixture')
+    other = dict(id='oc_other', kind='dropbox', name='Independent cloud fixture')
+    window.online_profiles = [other, saved]
+    mount = online_ui.mount_path(window.state_dir, saved['id'])
+    mount.mkdir(parents=True)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path == mount)
+    def read_fixture(*args):
+        if expired:
+            raise provider_error(detail, provider_kind='iclouddrive')
+        return CloudRows([Entry('fixture.txt', mount / 'fixture.txt', False)])
+    expired = False
+    monkeypatch.setattr(online_ui, 'list_cloud', read_fixture)
+    for pane in window.panes:
+        pane.navigate(mount)
+    wait(app, lambda: all(pane.proxy.rowCount() == 1 for pane in window.panes))
+    expired = True
+    for pane in window.panes:
+        pane.refresh()
+    wait(app, lambda: all(pane.retry_loading.isVisible() for pane in window.panes))
+    for pane in window.panes:
+        assert pane.proxy.rowCount() == 0
+        assert 'Verbindung reparieren' in pane.retry_loading.text()
+    window.panes[0].retry_loading.click()
+    dialog = window.online_dialog
+    assert dialog.isVisible()
+    assert dialog.saved.currentData() == saved
+    assert dialog.provider.currentData() == 'iclouddrive'
+    assert dialog.next_button.text() == 'Erneut anmelden'
+    QTest.keyClick(dialog, Qt.Key_Escape)
+    assert not dialog.isVisible()
+    assert all(pane.retry_loading.isVisible() for pane in window.panes)
+    assert window.online_profiles == [other, saved]
+
+
 def test_google_oauth_fields_are_provider_specific_and_stay_out_of_profile_settings(window, app, monkeypatch):
     from opencommander import online_ui, public_oauth
     from PySide6.QtWidgets import QLineEdit

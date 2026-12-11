@@ -313,6 +313,25 @@ def test_icloud_421_listing_distinguishes_session_from_other_errors(detail, expe
     assert not diagnostic.retryable
 
 
+@pytest.mark.parametrize(('provider_kind', 'detail', 'expected', 'repair'), [
+    ('iclouddrive', 'trust token expired, please reauth', 'Gerätebestätigung', True),
+    ('iclouddrive', 'requestPCS: missing PCS cookies', 'Webzugriff nicht bestätigt', True),
+    ('iclouddrive', 'requestPCS: timed out waiting for device approval', 'Webzugriff nicht bestätigt', True),
+    ('iclouddrive', 'requestPCS(): timed out waiting for device approval', 'Webzugriff nicht bestätigt', True),
+    ('iclouddrive', 'requestPCS: missing x-apple-webauth-token cookie', 'Webzugriff nicht bestätigt', True),
+    ('iclouddrive', 'requestPCS: HTTP status 503 Service Unavailable', 'vorübergehend unterbrochen', False),
+    ('iclouddrive', 'requestPCS: dial tcp 127.0.0.1:503: connection refused', 'vorübergehend unterbrochen', False),
+    ('iclouddrive', 'HTTP 421 Misdirected Request', 'Cloud-Ordner nicht erreichbar', False),
+    ('dropbox', 'requestPCS: missing PCS cookies', 'Cloud-Ordner nicht erreichbar', False),
+])
+def test_provider_listing_repair_requires_icloud_login_diagnostic(provider_kind, detail, expected, repair):
+    message = cloud_listing.provider_error(detail + ' PRIVATE_FIXTURE', provider_kind=provider_kind)
+    assert expected in str(message) and 'PRIVATE_FIXTURE' not in str(message)
+    assert message.repair_login is repair
+    if repair:
+        assert not message.retryable
+
+
 def test_icloud_421_invalid_session_discards_cached_files(monkeypatch):
     listing = CloudListings()
     monkeypatch.setattr(cloud_listing, 'query', lambda *_: [{'Name': 'old-fixture.txt'}])

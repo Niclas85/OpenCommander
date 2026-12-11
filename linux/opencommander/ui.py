@@ -583,7 +583,8 @@ class Pane(QFrame):
         self.stop_loading.clicked.connect(self.cancel_loading)
         self.stop_loading.hide()
         self.retry_loading = QPushButton('Erneut laden / Retry')
-        self.retry_loading.clicked.connect(lambda: self.refresh())
+        self.repair_profile = None
+        self.retry_loading.clicked.connect(self.retry_or_repair)
         self.retry_loading.hide()
         loading_row.addWidget(self.loading_bar)
         loading_row.addWidget(self.stop_loading)
@@ -786,7 +787,15 @@ class Pane(QFrame):
         else:
             self.navigate(self.directory.parent)
 
+    def retry_or_repair(self):
+        if self.repair_profile is not None:
+            self.main.edit_online_profile(self.repair_profile)
+        else:
+            self.refresh()
+
     def cancel_loading(self):
+        self.repair_profile = None
+        self.retry_loading.setText('Erneut laden / Retry')
         self.opening_cloud_archive = False
         self.load_cancel.set()
         self.generation += 1
@@ -814,6 +823,8 @@ class Pane(QFrame):
             self.model.replace([])
         self.loading_bar.show()
         self.stop_loading.show()
+        self.repair_profile = None
+        self.retry_loading.setText('Erneut laden / Retry')
         self.retry_loading.hide()
         hidden = self.main.hidden
         profile = None
@@ -862,6 +873,9 @@ class Pane(QFrame):
             self.stop_loading.hide()
             warning = getattr(entries, 'warning', '')
             retryable = bool(getattr(error, 'retryable', False) or warning)
+            if profile and not profile.get('external') and getattr(error, 'repair_login', False):
+                self.repair_profile = profile
+                self.retry_loading.setText('Verbindung reparieren …' if self.main.language == 'de' else 'Repair connection …')
             self.retry_loading.setVisible(bool(error or warning))
             same_location = getattr(self, 'listed_location', None) == self.location()
             selected = {(str(entry.path), entry.member) for entry in self.selected()} if same_location else set()

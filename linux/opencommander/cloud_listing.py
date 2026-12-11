@@ -7,16 +7,18 @@ import threading
 import time
 import weakref
 
-from .cloud_config import icloud_session_expired, icloud_session_message
+from .cloud_config import (icloud_session_expired, icloud_session_message,
+                           icloud_web_approval_required, icloud_web_approval_message)
 from .platform_support import host_environment
 
 
 class CloudError(RuntimeError):
-    def __init__(self, message, retryable=False, cooldown=10, *, retry_authorization=False):
+    def __init__(self, message, retryable=False, cooldown=10, *, retry_authorization=False, repair_login=False):
         super().__init__(message)
         self.retryable = retryable
         self.cooldown = cooldown
         self.retry_authorization = retry_authorization
+        self.repair_login = repair_login
 
 
 class CloudRows(list):
@@ -63,11 +65,13 @@ def _provider_messages(stderr):
     return '\n'.join(messages).lower()
 
 
-def provider_error(stderr):
+def provider_error(stderr, *, provider_kind=None):
     # Only classify stderr: never display provider output or credential fragments.
     value = _provider_messages(stderr)
-    if '421' in value and icloud_session_expired(value):
-        return CloudError(icloud_session_message())
+    if (provider_kind == 'iclouddrive' or (provider_kind is None and '421' in value)) and icloud_session_expired(value):
+        return CloudError(icloud_session_message(), repair_login=True)
+    if provider_kind == 'iclouddrive' and icloud_web_approval_required(value):
+        return CloudError(icloud_web_approval_message(), repair_login=True)
     if 'defaultperminuteperproject' in value:
         return CloudError('Google-Anfragelimit der gemeinsamen Anwendung erreicht. Unter Einstellungen → Online-Orte '
                           'eine eigene Google-Client-ID verwenden und erneut anmelden. Bitte mindestens eine Minute warten. / '
@@ -93,7 +97,7 @@ def provider_error(stderr):
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 
 
-def query(command, cancel, deadline, *, environment=None):
+def query(command, cancel, deadline, *, environment=None, provider_kind=None):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     env = dict(host_environment() if environment is None else environment, RCLONE_USE_JSON_LOG='true')
@@ -112,7 +116,7 @@ def query(command, cancel, deadline, *, environment=None):
                 except subprocess.TimeoutExpired:
                     continue
             if process.returncode:
-                raise provider_error(error)
+                raise provider_error(error, provider_kind=provider_kind)
             try:
                 rows = json.loads(output)
                 if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
@@ -212,16 +216,17 @@ class CloudListings:
             if cooldown and now < cooldown[0]:
                 return self.stale(key, cached, cooldown[1])
             retried_authorization = False
-            onedrive = isinstance(key, tuple) and key[0] == 'onedrive'
+            provider_kind = key[0] if isinstance(key, tuple) and key else None
             for attempt in range(3):
                 with self.lock:
                     revision = self.revision
                 try:
-                    rows = query(command, cancel, deadline)
+                    rows = (query(command, cancel, deadline, provider_kind=provider_kind)
+                            if provider_kind == 'iclouddrive' else query(command, cancel, deadline))
                 except CloudError as error:
                     # OneDrive may reject a cached bearer while rclone is renewing the session.
                     # A fresh read sees the latest private config; never retry a write or revocation.
-                    if onedrive and error.retry_authorization:
+                    if provider_kind == 'onedrive' and error.retry_authorization:
                         if not retried_authorization and attempt < 2 and not cancel.is_set() and time.monotonic() < deadline:
                             retried_authorization = True
                             continue
