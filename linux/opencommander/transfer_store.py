@@ -45,7 +45,7 @@ class TransferStore:
             db.close()
 
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None,
-               legacy_totals=None, move=False, *, archive=None):
+               legacy_totals=None, move=False, *, archive=None, destination_before_conflict=None):
         job = dict(id=uuid.uuid4().hex, created=time.time(), status='queued',
                    sources=[str(mount_namespace_path(path)) for path in paths],
                    directory=str(mount_namespace_path(directory)), conflict=conflict,
@@ -63,7 +63,13 @@ class TransferStore:
                                  if Path(guard['path']) == Path(job['directory'])), None)
             if target_mount is None:
                 target_mount = mount_identity(job['directory'])
-            if target_mount and target_mount['filesystem'].casefold() == 'ntfs':
+            if destination_before_conflict is not None:
+                from .operations import SafetyError
+                if directory_identity(job['directory']) != destination_before_conflict:
+                    raise SafetyError('Der Zielordner wurde geändert. Kopiervorgang erneut starten / '
+                                      f'The destination folder changed. Start the transfer again: {job["directory"]}')
+                job['destination_identity'] = destination_before_conflict
+            elif target_mount and target_mount['filesystem'].casefold() == 'ntfs':
                 identity = directory_identity(job['directory'])
                 if identity is not None:
                     job['destination_identity'] = identity

@@ -1484,7 +1484,9 @@ class MainWindow(QMainWindow):
         try:
             engine.check_cancel()
             from .online_ui import mount_profile, mount_path
+            from .resumable_copy import check_destination_identity
             from .transfer_store import mount_identity
+            check_destination_identity(job)
             for required in job['profiles']:
                 profile = next((dict(row) for row in self.online_profiles if row['id'] == required['id']), None)
                 if profile is None or profile['kind'] != required['kind'] or profile.get('remote_directory', '') != required['remote_directory']:
@@ -1747,11 +1749,22 @@ class MainWindow(QMainWindow):
             task.signals.result.connect(checked)
             self.start_background(task)
             return
+        from .transfer_store import directory_identity, guards_for, mount_identity
+        destination_before_conflict = None
+        if os.name == 'nt' and conflict is None:
+            try:
+                target_mount = mount_identity(directory)
+                if target_mount and target_mount['filesystem'].casefold() == 'ntfs':
+                    destination_before_conflict = directory_identity(directory)
+                    if destination_before_conflict is None:
+                        raise NotADirectoryError(str(directory))
+            except OSError as error:
+                self.status.setText(str(error))
+                return
         mode = conflict or self.conflict_mode([
             p.name for p in paths if p != directory / p.name and exists(directory / p.name)
         ], move)
         if mode:
-            from .transfer_store import guards_for
             from .online_ui import mount_path
             endpoints = paths + (directory,)
             guards = guards_for(endpoints)
@@ -1766,7 +1779,8 @@ class MainWindow(QMainWindow):
                         if not remote_location(root):
                             guard['mount'] = None
             try:
-                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move)
+                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move,
+                                                   destination_before_conflict=destination_before_conflict)
             except Exception as error:
                 self.status.setText(str(error))
                 return
