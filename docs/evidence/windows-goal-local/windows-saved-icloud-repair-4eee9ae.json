@@ -327,5 +327,38 @@
     "status": "interrupted because local C: free space dropped below 1 MiB",
     "log_sha256": "f76a4f931230a960fea758743e6461eb0b5d650c1fdb89c75caaac9744fec3c4",
     "has_final_report": false
+  },
+  "full_run_in_partitions": {
+    "tests": 846,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 8,
+    "passed": 838,
+    "partitions": 16,
+    "retention": "failed",
+    "junit_sha256": {
+      "shard-01.xml": "3e27bd9b4c283d146f3022d56389d1b1d8a1fe487917192f2f6c550f2f6e53d6",
+      "shard-02.xml": "e904de3d2b047d949f4361971463efad21097457d2943d69c6d9af9920ec4da0",
+      "shard-03.xml": "63dec1a033afedcba089887b97d3a9cf22aa6d268e7b735956314782ed0419b8",
+      "shard-04.xml": "5400caf444bf9d579a0af99e281ab01f62b5faea58c1d8a0b5ec741537ec535d",
+      "shard-05.xml": "2a797419a5ec7f00ac4ce8c3f15daf3527c3b3bff7d22c250f0397f3a0d063c0",
+      "shard-06.xml": "964b33e7878cc90eb9284d6fafed72dc9a1ae43ebb8208f43b3028449d5c1fb2",
+      "shard-07.xml": "6f4d890b864921b212b83e01dbef8ba95e876ead3e19ef20e0ca06df5e3d435f",
+      "shard-08.xml": "98f1a4998b8b567d8e6ccb90685c00505c56d31191c73068ea72dab1d22aea3d",
+      "shard-09.xml": "0b8d3fcf7ba61ee6d0d0a3a74ab39f008b613c840f3768a55ca574ef9c0362be",
+      "shard-10.xml": "fb84c3bb70aef7ab3f73b95d3e454b31b4f838a05463c897093431a92cc4a680",
+      "shard-11.xml": "dee7084e17357940cfd5874260eab2b441133086b5276835422be8ca351032c3",
+      "shard-12.xml": "0a6013d4acb73ac8f0ab32aa3512df50d0f2d03dee8339ab98cf43f0576e492e",
+      "shard-13.xml": "85b3a99b35fcf668b9c66d7f8e95667b220a806a60c9a4214af10493e02119f9",
+      "shard-14.xml": "036b0b74da90afc172a48024e18e1fe7f4efc38c9a795651a986bad36a5f7cd4",
+      "shard-15.xml": "e6aeec970927bcba2796cb883d3b20ef3517186f90f67a3b9f0a29c93ae82433",
+      "shard-16.xml": "bcb8e248a7d0f39b249e2536840581b8209bc008c1cd4c8aadb212a0a463cb6f"
+    },
+    "collection_sha256": "b29393b6f4d0ab5493933ba9bfc7eec2229040aa244a4400a7255abe6331d08f",
+    "all_collected_test_ids_matched_junit": true
+  },
+  "release_zip": {
+    "status": "not created",
+    "reason": "Windows reported no space left during ZIP write; incomplete file removed"
   }
 }
