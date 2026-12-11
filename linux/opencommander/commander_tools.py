@@ -162,6 +162,24 @@ class Rename:
     identity: tuple
 
 
+def rename_identity(path):
+    original = identity(path)
+    if os.name != 'nt' or not stat.S_ISDIR(original[2]):
+        return original
+
+    from .provider_mounts import managed
+    from .windows_native import lexical_remote_location
+    if not lexical_remote_location(path) or managed(path):
+        return original
+
+    # On SMB the first lookup can return the cached directory write time.
+    # Compare the refreshed identity for both the preview and the execution.
+    refreshed = identity(path)
+    if refreshed[:4] != original[:4] or refreshed[5] != original[5]:
+        raise SafetyError(f'Ordner während Prüfung geändert / Folder changed during check: {path}')
+    return refreshed
+
+
 def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digits=3):
     limit = 10_000
     paths = list(islice(paths, limit + 1))
@@ -172,7 +190,7 @@ def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digit
     paths = sorted(map(Path, paths), key=lambda path: path.name.casefold())
     result, seen = [], set()
     for number, path in enumerate(paths, start):
-        before = identity(path)
+        before = rename_identity(path)
         ext = '' if stat.S_ISDIR(before[2]) else path.suffix
         stem = path.name[:-len(ext)] if ext else path.name
         values = {'N': stem, 'E': ext, 'C': str(number).zfill(digits)}
@@ -198,7 +216,7 @@ def rename_batch(engine, plan):
     engine.protect_state([row.source for row in plan])
     for row in plan:
         engine.check_cancel()
-        if identity(row.source) != row.identity or (row.source != row.destination and exists(row.destination)):
+        if rename_identity(row.source) != row.identity or (row.source != row.destination and exists(row.destination)):
             raise SafetyError(f'Vorschau veraltet / Preview is stale: {row.source}')
     operation = engine.begin('multi_rename')
     completed = []
@@ -207,15 +225,15 @@ def rename_batch(engine, plan):
             engine.check_cancel()
             if row.source == row.destination:
                 continue
-            if identity(row.source) != row.identity:
+            if rename_identity(row.source) != row.identity:
                 raise SafetyError(f'Quelle geändert / Source changed: {row.source}')
             rename_new(row.source, row.destination)
-            completed.append((row, identity(row.destination)))
+            completed.append((row, rename_identity(row.destination)))
             engine.record(operation, row.source, row.destination, 'move')
     except Exception:
         for row, moved in reversed(completed):
             try:
-                if exists(row.source) or identity(row.destination) != moved:
+                if exists(row.source) or rename_identity(row.destination) != moved:
                     raise SafetyError('Rollback target changed')
                 rename_new(row.destination, row.source)
                 operation['records'] = [r for r in operation['records'] if r['destination'] != str(row.destination)]

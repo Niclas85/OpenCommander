@@ -694,6 +694,40 @@ def test_copy_and_undo_existing_maximum_windows_name(tmp_path, queued):
         shutil.rmtree(native_path(directory))
 
 
+def test_smb_batch_rename_refreshes_cached_directory_timestamp(tmp_path, monkeypatch):
+    from opencommander import commander_tools as tools, windows_native
+
+    folder = tmp_path / 'Folder'
+    folder.mkdir()
+    (folder / 'example.txt').write_bytes(b'fixture')
+    real_identity = tools.identity
+    requested = 0
+
+    def cached_identity(path):
+        nonlocal requested
+        actual = real_identity(path)
+        requested += 1
+        if requested % 2 == 1:
+            return (*actual[:4], actual[4] - 15_000_000, actual[5])
+        return actual
+
+    monkeypatch.setattr(windows_native, 'lexical_remote_location', lambda path: True)
+    monkeypatch.setattr(tools, 'identity', cached_identity)
+    plan = tools.rename_plan([folder], pattern='Renamed')
+    tools.rename_batch(FileEngine(tmp_path / 'state'), plan)
+    renamed = tmp_path / 'Renamed'
+    assert not folder.exists()
+    assert (renamed / 'example.txt').read_bytes() == b'fixture'
+
+    stale = tools.rename_plan([renamed], pattern='Other')
+    modified = renamed.stat().st_mtime_ns + 1_000_000_000
+    os.utime(renamed, ns=(modified, modified))
+    with pytest.raises(SafetyError, match='Preview is stale'):
+        tools.rename_batch(FileEngine(tmp_path / 'state'), stale)
+    assert (renamed / 'example.txt').read_bytes() == b'fixture'
+    assert not (tmp_path / 'Other').exists()
+
+
 def test_case_only_rename_undo_after_restart(tmp_path):
     original = tmp_path / 'Prüfung-Äz.txt'
     renamed = tmp_path / 'prüfung-äz.txt'
