@@ -239,6 +239,20 @@ def is_windows_ntfs_backup(backup, *, directory=False):
     return match(info.st_mode) and not info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
 
 
+def windows_smb_share(path):
+    from .provider_mounts import mount_namespace_path
+    import win32wnet
+    from pywintypes import error
+
+    drive = mount_namespace_path(path).drive
+    if drive.startswith('\\\\'):
+        return drive.rstrip('\\').casefold()
+    try:
+        return win32wnet.WNetGetConnection(drive).rstrip('\\').casefold()
+    except error:
+        return None
+
+
 def undo_backup_proof(backup, check=None):
     from .windows_native import locked_undo_backup
     try:
@@ -950,7 +964,51 @@ class FileEngine:
             self.history.remove(operation)
             self._save()
 
+    def _undo_smb_trash(self, operation, share):
+        from .provider_mounts import mount_namespace_path
+
+        pending = []
+        for record in reversed(operation['records']):
+            self.check_cancel()
+            source = mount_namespace_path(record['source'])
+            recovery = mount_namespace_path(record['destination'])
+            if windows_smb_share(source) != share or windows_smb_share(recovery) != share:
+                raise UndoConflict('destination_changed', source, 'Undo stopped: the original SMB share is unavailable.')
+            if (recovery.parent.parent != source.parent or not recovery.parent.name.startswith('.OpenCommanderTrash-')
+                    or recovery.name != source.name or is_link(recovery.parent)):
+                raise UndoConflict('destination_changed', recovery, 'Undo stopped: invalid SMB recovery path.')
+            if exists(source):
+                if not record.get('undo_smb_rename') or exists(recovery):
+                    raise UndoConflict('source_occupied', source, 'Undo stopped: original path is occupied.')
+                proof_path = source
+            else:
+                proof_path = recovery
+                pending.append((record, source, recovery))
+            if not record['snapshot'] or recorded_snapshot(record, proof_path, self.check_cancel) != record['snapshot']:
+                raise UndoConflict('destination_changed', proof_path, 'Undo stopped: file changed or cannot be verified.')
+
+        for record, source, recovery in pending:
+            self.check_cancel()
+            if windows_smb_share(source) != share:
+                raise UndoConflict('destination_changed', source, 'Undo stopped: the original SMB share is unavailable.')
+            operation['undo_smb_share'] = share
+            record['undo_smb_rename'] = True
+            self.save()  # Preserve intent before the atomic SMB rename.
+            try:
+                rename_new(recovery, source)
+            except FileExistsError as error:
+                raise UndoConflict('source_occupied', source, 'Undo stopped: original path is occupied.') from error
+
     def _undo_records(self, operation):
+        if os.name == 'nt' and operation['label'] == 'trash':
+            share = operation.get('undo_smb_share')
+            if not share and operation['records'] and all(
+                    record.get('snapshot_version', 1) == 1 for record in operation['records']):
+                shares = {windows_smb_share(record['source']) for record in operation['records']}
+                if len(shares) == 1:
+                    share = shares.pop()
+            if share:
+                return self._undo_smb_trash(operation, share)
         for record in list(reversed(operation['records'])):
             self.check_cancel()
             source, target = Path(record['source']), Path(record['destination'])

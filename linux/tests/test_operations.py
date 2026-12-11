@@ -242,6 +242,73 @@ def test_undo_retry_after_partially_completed_batch(fixture):
     assert not target.exists()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows atomic SMB trash undo')
+@pytest.mark.parametrize('interruption', ['occupied', 'restored_changed', 'clean_restart', 'recovery_changed', 'wrong_share'])
+def test_windows_smb_trash_undo_checks_all_records_before_writing(fixture, monkeypatch, interruption):
+    engine, source, _ = fixture
+    a = write(source / 'a.txt', 'restore me')
+    b = source / 'b'
+    b.mkdir()
+    (b / 'empty').mkdir()
+    payload = write(b / 'Grüße.txt', 'original data')
+    monkeypatch.setattr(ops, 'windows_smb_share', lambda _: 'isolated-test-share', raising=False)
+    operation = engine.trash([a, b])
+    identifier = operation['id']
+    records = {Path(record['source']).name: record for record in operation['records']}
+    saved_a = Path(records[a.name]['destination'])
+    saved_b = Path(records[b.name]['destination'])
+    if interruption == 'occupied':
+        write(a, 'independent blocker')
+        with pytest.raises(ops.UndoConflict, match='original path is occupied'):
+            engine.undo(identifier)
+        assert a.read_text() == 'independent blocker'
+        assert not b.exists() and saved_a.exists() and saved_b.exists()
+        a.unlink()
+    elif interruption == 'recovery_changed':
+        recovery_file = saved_b / payload.name
+        original_times = recovery_file.stat()
+        write(recovery_file, 'different dat')
+        os.utime(recovery_file, ns=(original_times.st_atime_ns, original_times.st_mtime_ns))
+        with pytest.raises(ops.UndoConflict, match='changed or cannot be verified'):
+            engine.undo(identifier)
+        assert not a.exists() and not b.exists()
+        assert saved_a.exists() and saved_b.exists()
+        write(recovery_file, 'original data')
+        os.utime(recovery_file, ns=(original_times.st_atime_ns, original_times.st_mtime_ns))
+    else:
+        rename = ops.rename_new
+
+        def interruption_after_rename(old, new):
+            rename(old, new)
+            raise RuntimeError('lost the acknowledgement after rename')
+        with monkeypatch.context() as patch:
+            patch.setattr(ops, 'rename_new', interruption_after_rename)
+            with pytest.raises(RuntimeError, match='lost the acknowledgement'):
+                engine.undo(identifier)
+        assert b.exists() and not saved_b.exists()
+        assert not a.exists() and saved_a.exists()
+        if interruption == 'wrong_share':
+            with monkeypatch.context() as patch:
+                patch.setattr(ops, 'windows_smb_share', lambda _: 'different-test-share')
+                with pytest.raises(ops.UndoConflict, match='original SMB share'):
+                    FileEngine(engine.state_dir).undo(identifier)
+            assert not a.exists() and saved_a.exists()
+        if interruption == 'restored_changed':
+            original_times = payload.stat()
+            write(payload, 'different dat')
+            os.utime(payload, ns=(original_times.st_atime_ns, original_times.st_mtime_ns))
+            with pytest.raises(ops.UndoConflict, match='changed or cannot be verified'):
+                FileEngine(engine.state_dir).undo(identifier)
+            assert not a.exists() and saved_a.exists()
+            write(payload, 'original data')
+            os.utime(payload, ns=(original_times.st_atime_ns, original_times.st_mtime_ns))
+    reopened = FileEngine(engine.state_dir)
+    reopened.undo(identifier)
+    assert not reopened.history
+    assert a.read_text() == 'restore me' and payload.read_text() == 'original data'
+    assert (b / 'empty').is_dir()
+
+
 def test_copy_failure_never_displaces_target(fixture, monkeypatch):
     engine, left, right = fixture
     source = write(left / 'a', 'new')
