@@ -561,11 +561,20 @@ extension ViewController {
         if client.profile.kind == "pcloud" {
             // The durable queue cannot admit pCloud endpoints: their storage
             // identity is unsupported. The browser serializes foreground pCloud
-            // mutations, while queued jobs on other providers can proceed.
+            // mutations. Local filesystem aliases still need coordination.
             guard !cloudTransferStoreUnavailable, cloudTransferQueue?.storeFailed != true else {
                 showCloudTransferStoreError()
                 throw CloudConnection.failure("transfer_paths_busy")
             }
+            guard let transferCoordinator, let mounts = HostFileSystem.pCloudTrashMounts() else {
+                guard allowForegroundCloudMutation() else { throw CloudConnection.failure("transfer_paths_busy") }
+                try await client.moveToProviderTrash(item)
+                return
+            }
+            let key = CommanderTransferCoordinator.Key(owner: .cloud, id: UUID())
+            let claim = CommanderTransferCoordinator.Claim(local: CommanderLocalReservation(writing: mounts))
+            guard transferCoordinator.acquire(key, claim: claim) else { throw CloudConnection.failure("transfer_paths_busy") }
+            defer { transferCoordinator.release(key) }
             try await client.moveToProviderTrash(item)
             return
         }

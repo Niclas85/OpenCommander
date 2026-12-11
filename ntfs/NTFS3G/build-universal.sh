@@ -11,7 +11,7 @@ for task_arch in arm64 x86_64; do
     task_directory="$task_root/.build-native/universal-$task_arch"
     task_source="$task_directory/ntfs-3g-2026.7.7"
     mkdir -p "$task_directory"
-    if [ ! -d "$task_source" ]; then tar -xzf "$task_archive" -C "$task_directory"; fi
+    if [ ! -f "$task_source/configure" ]; then tar -xzf "$task_archive" -C "$task_directory"; fi
     (
         cd "$task_source"
         sh "$task_root/apply-engine-patches.sh" "$PWD"

@@ -1302,6 +1302,36 @@ enum HostFileSystem {
         return webDAVTrashPolicy(at: parent.appendingPathComponent(url.lastPathComponent).path) == .recovery
     }
 
+    /// The online API cannot identify aliases exported as local paths. Claim
+    /// pCloud WebDAV and possibly cloud-backed mounts while trash is in flight.
+    static func pCloudTrashMounts() -> [URL]? {
+        var mounts: UnsafeMutablePointer<statfs>?
+        let count = getmntinfo_r_np(&mounts, MNT_NOWAIT)
+        guard let mounts else { return nil }
+        defer { free(mounts) }
+        guard count > 0 else { return nil }
+        func string<T>(_ field: T) -> String {
+            withUnsafeBytes(of: field) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        }
+        let candidates: [URL] = UnsafeBufferPointer(start: mounts, count: Int(count)).compactMap { entry in
+            let type = string(entry.f_fstypename)
+            let source = string(entry.f_mntfromname)
+            if type == "webdav" {
+                guard RemoteConnection.webDAVMountRequiresProviderTrash(source) else { return nil }
+            } else {
+                let loopbackNFS = type == "nfs" &&
+                    ["localhost:/", "127.0.0.1:/", "[::1]:/"].contains { source.hasPrefix($0) }
+                guard loopbackNFS || type.contains("fuse") || type.hasPrefix("pcloud") else { return nil }
+            }
+            let path = string(entry.f_mntonname)
+            guard path.hasPrefix("/"), path != "/" else { return nil }
+            return URL.nativeFileURL(path, isDirectory: true)
+        }
+        return candidates + ["Library/CloudStorage", "pCloud Drive"].map {
+            homeDirectory.appendingPathComponent($0, isDirectory: true)
+        }
+    }
+
     private enum WebDAVTrashPolicy { case recovery, provider }
 
     private static func webDAVTrashPolicy(at path: String) -> WebDAVTrashPolicy? {

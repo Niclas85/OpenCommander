@@ -109,6 +109,28 @@ private final class PublicationFault {
             pass("generic WebDAV queued deletion and undo preserve file bytes and refuse a name conflict")
         }
         do {
+            let pool = CommanderTransferCoordinator(limit: 3)
+            pool.register(.cloud, wake: {})
+            pool.register(.local, wake: {})
+            let mount = root.appendingPathComponent("pCloud mount")
+            let other = root.appendingPathComponent("Unrelated provider")
+            let transfer = CommanderTransferCoordinator.Key(owner: .cloud, id: UUID())
+            let trash = CommanderTransferCoordinator.Key(owner: .cloud, id: UUID())
+            let overlapping = CommanderTransferCoordinator.Key(owner: .local, id: UUID())
+            let localRead = CommanderTransferCoordinator.Claim(local: .init(reading: [mount.appendingPathComponent("file.txt")]))
+            let pCloudTrash = CommanderTransferCoordinator.Claim(local: .init(writing: [mount]))
+            try check(pool.acquire(transfer, claim: .init(local: .init(writing: [other]))),
+                      "Failed to start unrelated cloud transfer")
+            try check(pool.acquire(overlapping, claim: localRead) && !pool.acquire(trash, claim: pCloudTrash),
+                      "Online trash was admitted while a mounted alias was in use")
+            pool.release(overlapping)
+            try check(pool.acquire(trash, claim: pCloudTrash) && !pool.acquire(overlapping, claim: localRead),
+                      "Online trash did not run beside unrelated work or protect the mounted alias")
+            pool.release(trash)
+            pool.release(transfer)
+            pass("pCloud trash can coexist with unrelated cloud work while protecting locally mounted aliases")
+        }
+        do {
             let target = root.appendingPathComponent("Prepared target", isDirectory: true)
             let retained = root.appendingPathComponent("Original target", isDirectory: true)
             let source = root.appendingPathComponent("Prepared source.txt")

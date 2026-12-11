@@ -6,7 +6,9 @@ task_archive="$task_root/vendor/ntfs-3g_ntfsprogs-2026.7.7.tgz"
 task_hash=d67b769025d32860549d35c2147e45024d172f81c540d750390ce3602c059dab
 test "$(shasum -a 256 "$task_archive" | cut -d ' ' -f 1)" = "$task_hash"
 mkdir -p "$task_root/.build-native"
-if [ ! -d "$task_root/.build-native/ntfs-3g-2026.7.7" ]; then
+# Xcode can create the parent of the declared config.h output before
+# running this build phase. An empty directory is not an extracted engine.
+if [ ! -f "$task_root/.build-native/ntfs-3g-2026.7.7/configure" ]; then
     tar -xzf "$task_archive" -C "$task_root/.build-native"
 fi
 cd "$task_root/.build-native/ntfs-3g-2026.7.7"
