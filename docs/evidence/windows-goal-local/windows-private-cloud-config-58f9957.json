@@ -1,0 +1,198 @@
+{
+  "package": {
+    "product_commit": "58f9957",
+    "archive_sha256": "e9095a9b870f5a6c618fd72c64740097aa1f7137303b17f7a12e54ccf46aaedc",
+    "file_count": 677,
+    "mode": "Both EXEs rebuilt using the 0.3.25rc13 Windows specs. Unchanged files were verified and reused from 4f0e047.",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "e91f51de72c9306d2ce1ab3bf64a9526f3bb2226dd99511da97b026bfce8a719",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_config",
+          "opencommander.online_ui",
+          "opencommander.public_oauth",
+          "opencommander.server_connections",
+          "opencommander.server_ui"
+        ],
+        "sha256": "e91f51de72c9306d2ce1ab3bf64a9526f3bb2226dd99511da97b026bfce8a719"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_config",
+          "opencommander.online_ui",
+          "opencommander.public_oauth",
+          "opencommander.server_connections",
+          "opencommander.server_ui"
+        ],
+        "sha256": "e1e7f80bb3428ec19a2d6170cf592263f489eb6f52684302b7c84c0de5d8ed6f"
+      }
+    },
+    "omitted_python_cache_entries": []
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted": {
+    "passed": 66,
+    "skipped": 2,
+    "junit_sha256": "d0d741e44a25b4800eafc5e1e6a1676d9793d28492d9831290defc75763b83fa"
+  },
+  "native_windows_qt": {
+    "first": {
+      "package_commit": "58f9957",
+      "exe_sha256": "e91f51de72c9306d2ce1ab3bf64a9526f3bb2226dd99511da97b026bfce8a719",
+      "modules_verified": [
+        "opencommander.cloud_config",
+        "opencommander.online_ui",
+        "opencommander.public_oauth",
+        "opencommander.server_connections",
+        "opencommander.server_ui",
+        "opencommander.ui",
+        "opencommander.windows_mounts",
+        "opencommander.cloud_listing",
+        "opencommander.cloud_trash"
+      ],
+      "source_sha256": "c68be981c93be9762e866e4a13fb95b9369bc4bdf922732d6f9f41b3b8939c99",
+      "original_unchanged": true,
+      "selected_profile_only": true,
+      "fixture_scope": "Synthetic Dropbox HTTPS, real bundled rclone and Windows WinFsp. Qt used matched packaged modules.",
+      "visible_name": "QA readback.txt",
+      "remote_path": "QA folder",
+      "opened_after_restart_without_auth_dialog": false,
+      "status": "Ready"
+    },
+    "reopen": {
+      "package_commit": "58f9957",
+      "exe_sha256": "e91f51de72c9306d2ce1ab3bf64a9526f3bb2226dd99511da97b026bfce8a719",
+      "modules_verified": [
+        "opencommander.cloud_config",
+        "opencommander.online_ui",
+        "opencommander.public_oauth",
+        "opencommander.server_connections",
+        "opencommander.server_ui",
+        "opencommander.ui",
+        "opencommander.windows_mounts",
+        "opencommander.cloud_listing",
+        "opencommander.cloud_trash"
+      ],
+      "source_sha256": "c68be981c93be9762e866e4a13fb95b9369bc4bdf922732d6f9f41b3b8939c99",
+      "original_unchanged": true,
+      "selected_profile_only": true,
+      "fixture_scope": "Synthetic Dropbox HTTPS, real bundled rclone and Windows WinFsp. Qt used matched packaged modules.",
+      "visible_name": "QA readback.txt",
+      "remote_path": "QA folder",
+      "opened_after_restart_without_auth_dialog": true,
+      "status": "Connected: Dropbox QA imported"
+    },
+    "missing_folder": {
+      "package_commit": "58f9957",
+      "source_unchanged": true,
+      "profile_saved": false,
+      "dialog_visible": true,
+      "status": "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable"
+    }
+  },
+  "synthetic_https_requests": [
+    {
+      "operation": "/2/files/get_metadata",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/list_folder",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/get_metadata",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/list_folder",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/get_metadata",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/list_folder/get_latest_cursor",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/users/get_space_usage",
+      "path": null,
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/get_metadata",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/list_folder",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/get_metadata",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/list_folder/get_latest_cursor",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/users/get_space_usage",
+      "path": null,
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/get_metadata",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/list_folder",
+      "path": "/QA folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/get_metadata",
+      "path": "/Missing folder",
+      "synthetic_token_matched": true
+    },
+    {
+      "operation": "/2/files/list_folder",
+      "path": "/Missing folder",
+      "synthetic_token_matched": true
+    }
+  ],
+  "images": {
+    "cloud-import-form-qt-package-code.png": "eae228ec14ff905c2912b358d647ec50d154769f900217b02f50e4a796cdadfe",
+    "cloud-import-qt-package-code-first.png": "0bc6c9e9245b7e647604df92e233b3525e421db87a23530af65e11a8b276a50f",
+    "cloud-import-qt-package-code-reopen.png": "84a3a9b3b66cce8e13500aad29756ad5205be292428290eb7000fcbdbd710c2a",
+    "icloud-import-windows.png": "38cce94a1f73662a35d51215cca185e5c1d3e985a117b96c1993c07e6a4c663e"
+  },
+  "visual_on_exe": "The package screenshot shows the new iCloud button. A Windows Firewall prompt blocked direct UI input.",
+  "real_provider_pending": [
+    "iCloud Drive",
+    "OneDrive",
+    "Google Drive",
+    "Dropbox",
+    "pCloud"
+  ],
+  "linux_control": "Linux private rclone UTF-8 write, existing profile, cloud validation, saved OAuth client, and mode 0600 passed."
+}
