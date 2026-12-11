@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 38 | 0 | 10 | 13 | 239 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 39 | 0 | 10 | 14 | 237 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -426,3 +426,9 @@ REG-KEY-02 bestand im Umfang der Mac-Referenz. Der Vorlauf zählte nur das einze
 Offen bleibt die zusätzliche WinFsp-WebDAV-Variante. Der direkte Versuch mit CancelSynchronousIo beendete den Helfer einmal vor der Serverantwort. Bei Wiederholung aus dem Aufräumpfad wartete bereits der API-Aufruf auf den Treiber. Der Versuch wurde aus dem Produktcode entfernt. Die Oberfläche beendet den Auftrag weiterhin unabhängig von diesem Helfer. [Windows-API-Dokumentation](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelsynchronousio)
 
 Der Windows-Gesamtlauf aus dem Git-Export von c85f274 ergab 851 bestanden, 8 übersprungen, 0 fehlgeschlagen und 0 Fehler. Alle Test-IDs wurden mit den 16 JUnit-Protokollen abgeglichen. [Windows-Gesamtauswertung](../../build/qa-onedrive-folder-c85f274/shards/summary.json) · [Quellarchiv- und Protokollprüfsummen](../evidence/windows-goal-local/windows-onedrive-folder-c85f274.json)
+
+## Rückgängig-Konflikte und Historie auf Windows 6361850
+
+REG-HISTORY-01 bestand. Der Vorlauf gab beide Fehler bei deutscher Oberfläche auf Englisch aus und speicherte die Ursache nicht. Der Nachtest zeigte die Ursache auf Deutsch in Statuszeile und Historie. Uhrzeit und Rückgängig waren sichtbar. Nach Prozessneustart erschien dieselbe Ursache auf Englisch. Dateien und Prüfsummen blieben im Konflikt erhalten. Die erneute Rücknahme nach Behebung stellte die ursprünglichen Bytes wieder her. [Vorlauf, Nachtest und Paketnachweis](../evidence/windows-goal-local/windows-undo-history-6361850.json)
+
+REG-HISTORY-02 bleibt teilbelegt. Der Nachtest bestand auch auf einem separat erzeugten exFAT-Abbild, das Windows über WSL als UNC-Pfad nutzte. Der SanDisk E: meldet einen fehlerhaften Dateisystemzustand. Ein nativer Schreibtest auf dem Medium steht aus. 57 gezielte Windows-Tests und der Paket-Starttest bestanden. [SHA-256 der 677 Paketdateien](../../build/qa-undo-history-6361850/artifacts/SHA256SUMS-unpacked)

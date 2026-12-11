@@ -1,0 +1,263 @@
+{
+  "cases": [
+    "REG-HISTORY-01",
+    "REG-HISTORY-02"
+  ],
+  "scope": "Native Windows Qt UI in separate processes, with verified frozen package modules, NTFS and an isolated WSL exFAT image exposed by UNC. The unpacked EXE separately passed its start self-test.",
+  "baseline": {
+    "commit": "c85f274",
+    "exe_sha256": "439311cd0db7518bc65a3b9dff8c4b12aaf19f9b6f3335d7784f00140471ba4e",
+    "source_override": false,
+    "filesystem": "Windows NTFS",
+    "two_processes_per_case": true,
+    "results": {
+      "copy": {
+        "conflict": {
+          "reason": null,
+          "german_status": "Undo stopped: file changed or cannot be verified.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-onedrive-folder-c85f274\\history-conflicts\\history-run-4uowlafo\\copy\\right\\QA R\u00e9sum\u00e9.txt",
+          "german_details": "1. QA R\u00e9sum\u00e9.txt\nQuelle: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-onedrive-folder-c85f274\\history-conflicts\\history-run-4uowlafo\\copy\\left\\QA R\u00e9sum\u00e9.txt\nZiel: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-onedrive-folder-c85f274\\history-conflicts\\history-run-4uowlafo\\copy\\right\\QA R\u00e9sum\u00e9.txt",
+          "history_time_visible": true,
+          "enabled_undo_button": true,
+          "source_target_sha256": [
+            "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba",
+            "3bf8add37cbc7d21eeef659a708c92c6030e088bc0fba2bb610073ba3d6296a3"
+          ],
+          "history_id": "a77d00fc14594deb9d586c9203ae9119"
+        },
+        "retry": {
+          "english_details": "1. QA R\u00e9sum\u00e9.txt\nSource: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-onedrive-folder-c85f274\\history-conflicts\\history-run-4uowlafo\\copy\\left\\QA R\u00e9sum\u00e9.txt\nDestination: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-onedrive-folder-c85f274\\history-conflicts\\history-run-4uowlafo\\copy\\right\\QA R\u00e9sum\u00e9.txt",
+          "reason": null,
+          "original_source_sha256": "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba",
+          "retry_succeeded": true,
+          "occupant_preserved": false,
+          "history_empty": true,
+          "contained_folders": [
+            ".OpenCommanderUndo-e6af5f3728ad4bb0a89c2675553edc81"
+          ]
+        }
+      },
+      "move": {
+        "conflict": {
+          "reason": null,
+          "german_status": "Undo stopped: original path is occupied.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-onedrive-folder-c85f274\\history-conflicts\\history-run-4uowlafo\\move\\left\\QA R\u00e9sum\u00e9.txt",
+          "german_details": "1. QA R\u00e9sum\u00e9.txt\nQuelle: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-onedrive-folder-c85f274\\history-conflicts\\history-run-4uowlafo\\move\\left\\QA R\u00e9sum\u00e9.txt\nZiel: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-onedrive-folder-c85f274\\history-conflicts\\history-run-4uowlafo\\move\\right\\QA R\u00e9sum\u00e9.txt",
+          "history_time_visible": true,
+          "enabled_undo_button": true,
+          "source_target_sha256": [
+            "6efcf90b4440f5353b08ed0ddd896d672f5e5ee8507c354845a9032ba3e6c2b4",
+            "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba"
+          ],
+          "history_id": "6f24ab21350245f19e0779aaa44e5c3c"
+        },
+        "retry": {
+          "english_details": "1. QA R\u00e9sum\u00e9.txt\nSource: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-onedrive-folder-c85f274\\history-conflicts\\history-run-4uowlafo\\move\\left\\QA R\u00e9sum\u00e9.txt\nDestination: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-onedrive-folder-c85f274\\history-conflicts\\history-run-4uowlafo\\move\\right\\QA R\u00e9sum\u00e9.txt",
+          "reason": null,
+          "original_source_sha256": "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba",
+          "retry_succeeded": true,
+          "occupant_preserved": true,
+          "history_empty": true,
+          "contained_folders": []
+        }
+      }
+    }
+  },
+  "ntfs": {
+    "commit": "6361850",
+    "exe_sha256": "91f0e89002eacd47af3afa5d777fc57efab770a878bb04f9ae14a3da289c0c80",
+    "source_override": false,
+    "filesystem": "Windows NTFS",
+    "two_processes_per_case": true,
+    "results": {
+      "copy": {
+        "conflict": {
+          "reason": {
+            "code": "destination_changed",
+            "path": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\copy\\right\\QA R\u00e9sum\u00e9.txt"
+          },
+          "german_status": "R\u00fcckg\u00e4ngig gestoppt. Die Zieldatei wurde ge\u00e4ndert oder konnte nicht gepr\u00fcft werden.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\copy\\right\\QA R\u00e9sum\u00e9.txt",
+          "german_details": "1. QA R\u00e9sum\u00e9.txt\nQuelle: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\copy\\left\\QA R\u00e9sum\u00e9.txt\nZiel: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\copy\\right\\QA R\u00e9sum\u00e9.txt\n\nR\u00fcckg\u00e4ngig gestoppt. Die Zieldatei wurde ge\u00e4ndert oder konnte nicht gepr\u00fcft werden.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\copy\\right\\QA R\u00e9sum\u00e9.txt",
+          "history_time_visible": true,
+          "enabled_undo_button": true,
+          "source_target_sha256": [
+            "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba",
+            "3bf8add37cbc7d21eeef659a708c92c6030e088bc0fba2bb610073ba3d6296a3"
+          ],
+          "history_id": "e87c5a8a569c464e96fff94aa69f0803"
+        },
+        "retry": {
+          "english_details": "1. QA R\u00e9sum\u00e9.txt\nSource: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\copy\\left\\QA R\u00e9sum\u00e9.txt\nDestination: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\copy\\right\\QA R\u00e9sum\u00e9.txt\n\nUndo stopped. The destination changed or could not be verified.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\copy\\right\\QA R\u00e9sum\u00e9.txt",
+          "reason": {
+            "code": "destination_changed",
+            "path": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\copy\\right\\QA R\u00e9sum\u00e9.txt"
+          },
+          "original_source_sha256": "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba",
+          "retry_succeeded": true,
+          "occupant_preserved": false,
+          "history_empty": true,
+          "contained_folders": [
+            ".OpenCommanderUndo-5ac2de0409474c868712605dcd8fc20a"
+          ]
+        }
+      },
+      "move": {
+        "conflict": {
+          "reason": {
+            "code": "source_occupied",
+            "path": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\move\\left\\QA R\u00e9sum\u00e9.txt"
+          },
+          "german_status": "R\u00fcckg\u00e4ngig gestoppt. Der urspr\u00fcngliche Pfad ist belegt.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\move\\left\\QA R\u00e9sum\u00e9.txt",
+          "german_details": "1. QA R\u00e9sum\u00e9.txt\nQuelle: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\move\\left\\QA R\u00e9sum\u00e9.txt\nZiel: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\move\\right\\QA R\u00e9sum\u00e9.txt\n\nR\u00fcckg\u00e4ngig gestoppt. Der urspr\u00fcngliche Pfad ist belegt.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\move\\left\\QA R\u00e9sum\u00e9.txt",
+          "history_time_visible": true,
+          "enabled_undo_button": true,
+          "source_target_sha256": [
+            "6efcf90b4440f5353b08ed0ddd896d672f5e5ee8507c354845a9032ba3e6c2b4",
+            "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba"
+          ],
+          "history_id": "8ad2ffa75c9a40d282a619447800dc31"
+        },
+        "retry": {
+          "english_details": "1. QA R\u00e9sum\u00e9.txt\nSource: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\move\\left\\QA R\u00e9sum\u00e9.txt\nDestination: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\move\\right\\QA R\u00e9sum\u00e9.txt\n\nUndo stopped. The original path is occupied.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\move\\left\\QA R\u00e9sum\u00e9.txt",
+          "reason": {
+            "code": "source_occupied",
+            "path": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-yypn2d5y\\move\\left\\QA R\u00e9sum\u00e9.txt"
+          },
+          "original_source_sha256": "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba",
+          "retry_succeeded": true,
+          "occupant_preserved": true,
+          "history_empty": true,
+          "contained_folders": []
+        }
+      }
+    }
+  },
+  "isolated_exfat": {
+    "commit": "6361850",
+    "exe_sha256": "91f0e89002eacd47af3afa5d777fc57efab770a878bb04f9ae14a3da289c0c80",
+    "source_override": false,
+    "filesystem": "WSL kernel exFAT via Windows UNC",
+    "two_processes_per_case": true,
+    "results": {
+      "copy": {
+        "conflict": {
+          "reason": {
+            "code": "destination_changed",
+            "path": "\\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-history-release.myBRGlZx\\mount\\copy\\QA R\u00e9sum\u00e9.txt"
+          },
+          "german_status": "R\u00fcckg\u00e4ngig gestoppt. Die Zieldatei wurde ge\u00e4ndert oder konnte nicht gepr\u00fcft werden.\n\\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-history-release.myBRGlZx\\mount\\copy\\QA R\u00e9sum\u00e9.txt",
+          "german_details": "1. QA R\u00e9sum\u00e9.txt\nQuelle: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-7605qfhk\\copy\\left\\QA R\u00e9sum\u00e9.txt\nZiel: \\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-history-release.myBRGlZx\\mount\\copy\\QA R\u00e9sum\u00e9.txt\n\nR\u00fcckg\u00e4ngig gestoppt. Die Zieldatei wurde ge\u00e4ndert oder konnte nicht gepr\u00fcft werden.\n\\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-history-release.myBRGlZx\\mount\\copy\\QA R\u00e9sum\u00e9.txt",
+          "history_time_visible": true,
+          "enabled_undo_button": true,
+          "source_target_sha256": [
+            "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba",
+            "3bf8add37cbc7d21eeef659a708c92c6030e088bc0fba2bb610073ba3d6296a3"
+          ],
+          "history_id": "46fece7307f846129586f280ba1184b8"
+        },
+        "retry": {
+          "english_details": "1. QA R\u00e9sum\u00e9.txt\nSource: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-7605qfhk\\copy\\left\\QA R\u00e9sum\u00e9.txt\nDestination: \\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-history-release.myBRGlZx\\mount\\copy\\QA R\u00e9sum\u00e9.txt\n\nUndo stopped. The destination changed or could not be verified.\n\\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-history-release.myBRGlZx\\mount\\copy\\QA R\u00e9sum\u00e9.txt",
+          "reason": {
+            "code": "destination_changed",
+            "path": "\\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-history-release.myBRGlZx\\mount\\copy\\QA R\u00e9sum\u00e9.txt"
+          },
+          "original_source_sha256": "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba",
+          "retry_succeeded": true,
+          "occupant_preserved": false,
+          "history_empty": true,
+          "contained_folders": [
+            ".OpenCommanderUndo-a443c5da977448cca8c857b025bb9003"
+          ]
+        }
+      },
+      "move": {
+        "conflict": {
+          "reason": {
+            "code": "source_occupied",
+            "path": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-7605qfhk\\move\\left\\QA R\u00e9sum\u00e9.txt"
+          },
+          "german_status": "R\u00fcckg\u00e4ngig gestoppt. Der urspr\u00fcngliche Pfad ist belegt.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-7605qfhk\\move\\left\\QA R\u00e9sum\u00e9.txt",
+          "german_details": "1. QA R\u00e9sum\u00e9.txt\nQuelle: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-7605qfhk\\move\\left\\QA R\u00e9sum\u00e9.txt\nZiel: \\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-history-release.myBRGlZx\\mount\\move\\QA R\u00e9sum\u00e9.txt\n\nR\u00fcckg\u00e4ngig gestoppt. Der urspr\u00fcngliche Pfad ist belegt.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-7605qfhk\\move\\left\\QA R\u00e9sum\u00e9.txt",
+          "history_time_visible": true,
+          "enabled_undo_button": true,
+          "source_target_sha256": [
+            "6efcf90b4440f5353b08ed0ddd896d672f5e5ee8507c354845a9032ba3e6c2b4",
+            "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba"
+          ],
+          "history_id": "468909253d654210944d5ad6251db46a"
+        },
+        "retry": {
+          "english_details": "1. QA R\u00e9sum\u00e9.txt\nSource: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-7605qfhk\\move\\left\\QA R\u00e9sum\u00e9.txt\nDestination: \\\\wsl.localhost\\Ubuntu\\var\\tmp\\oc-history-release.myBRGlZx\\mount\\move\\QA R\u00e9sum\u00e9.txt\n\nUndo stopped. The original path is occupied.\nC:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-7605qfhk\\move\\left\\QA R\u00e9sum\u00e9.txt",
+          "reason": {
+            "code": "source_occupied",
+            "path": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-history-6361850\\history\\history-run-7605qfhk\\move\\left\\QA R\u00e9sum\u00e9.txt"
+          },
+          "original_source_sha256": "96447ee34e897dd91a1d13a20f7b7584e558acb68ff6a02c19377604065e1bba",
+          "retry_succeeded": true,
+          "occupant_preserved": true,
+          "history_empty": true,
+          "contained_folders": []
+        }
+      }
+    }
+  },
+  "native_exfat_status": "No write test on SanDisk E:. fsutil dirty query reported the volume as dirty.",
+  "package": {
+    "product_commit": "6361850",
+    "baseline_manifest_sha256": "4c848074bfc37292c854ce797ff3c55606114c7d5a86c0896215fef58769d68f",
+    "unpacked_manifest_sha256": "317d5f311ca8654f5b983a351a66b4d3bffc3f61e970731bb2198301e9b32304",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "91f0e89002eacd47af3afa5d777fc57efab770a878bb04f9ae14a3da289c0c80",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.history_ui",
+          "opencommander.operations",
+          "opencommander.ui"
+        ],
+        "sha256": "91f0e89002eacd47af3afa5d777fc57efab770a878bb04f9ae14a3da289c0c80"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.history_ui",
+          "opencommander.operations",
+          "opencommander.ui"
+        ],
+        "sha256": "7670d2682f1e58399aeded245bde63853ae1762bb4df35fee76a34eb0db4a834"
+      }
+    }
+  },
+  "starter_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows": {
+    "passed": 57,
+    "junit_sha256": "058d21d68b8f95249caddfe124d6427ae5c4d893748b1297dbbe67074be36d45"
+  },
+  "isolated_image_check": {
+    "clean_after_unmount": true,
+    "log_sha256": "ee1fcf7c7dbdab617b6dbef4e0db7244bb796bfe32072162a70c0ea09b089b4f"
+  },
+  "linux_local_confirmation": {
+    "passed": true,
+    "log_sha256": "6a316eea0da11fdb04d6634fac4611806f7dbd4f5e4a6c0469a87f1e54ecaf97"
+  },
+  "screenshots": {
+    "copy-blocked-qa-undo-history-6361850.png": "d0ba06361768578e68d6b670e372c664a8a87d9b2f120c6b7e9174a4c23ba7ff",
+    "copy-info-de-qa-undo-history-6361850.png": "755318d3dd998a2ea12abee20337df19667cb13529d0fd39744aefeee6630479",
+    "copy-info-en-after-restart-qa-undo-history-6361850.png": "5f6939ef2f2778eaec1e38b733f1ca371473addceeb96f7c481cea9e46e9d988",
+    "exfat-copy-blocked-qa-undo-history-6361850.png": "0e4b11e69fbebad08538754d2c5d9195755e7ab3d5df350d6fe73d8e1dfd6d17",
+    "exfat-copy-info-de-qa-undo-history-6361850.png": "e976143d12db757530475085168d8bb34b3a039040c718cff2025f2e7da1fd12",
+    "exfat-copy-info-en-after-restart-qa-undo-history-6361850.png": "35926188825dbed499ed2393a4a14069ac99b5a3a2966504defaf84ce911cf62",
+    "exfat-move-blocked-qa-undo-history-6361850.png": "af900c8b6ac922f5dae6f64f384ce215f5d17ca55b89225a36b5f8a412facaeb",
+    "exfat-move-info-de-qa-undo-history-6361850.png": "ee9db1b2daa1af7dfccda3203a31d3bf3c7939968c5f55bd1699c1f8517ded6b",
+    "exfat-move-info-en-after-restart-qa-undo-history-6361850.png": "133559ee80b1a230986e4d7f6425a36fb733e0bb8fc68f3599fc51f67ab7a356",
+    "move-blocked-qa-undo-history-6361850.png": "e94c971735611fc4771d6065d07855ee72cf661559fd9c43a29076c72fdc1feb",
+    "move-info-de-qa-undo-history-6361850.png": "23e31e910f7d4891f25a555b10e9113345d35aba8f1b1da064d354e46a3cf7f3",
+    "move-info-en-after-restart-qa-undo-history-6361850.png": "22789a7d25aee2f4f6c208074dc290d24a477f73243780fc15e07217143f9007"
+  }
+}
