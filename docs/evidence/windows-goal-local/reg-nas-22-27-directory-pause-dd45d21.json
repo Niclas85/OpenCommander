@@ -86,5 +86,12 @@
     "failures": 0,
     "skipped": 0
   },
-  "targeted_junit_sha256": "e3ef49179ca709a7c9301b3c104bededc26216c5c2c6660610382115e7ce107d"
+  "targeted_junit_sha256": "e3ef49179ca709a7c9301b3c104bededc26216c5c2c6660610382115e7ce107d",
+  "linux_file_engine_control": {
+    "platform": "Ubuntu WSL",
+    "filesystem": "tmpfs",
+    "directory_cancel": true,
+    "copied_bytes_verified": true,
+    "persistent_undo": true
+  }
 }
