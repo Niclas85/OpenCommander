@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 15 | 209 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 16 | 208 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -614,3 +614,9 @@ REG-DROP-04 ist teilweise belegt. Eine Mehrfachablage mit zwei eigenen NTFS-Date
 Offen sind der Austausch während der externen Mehrfachbereitstellung und die Variante mit einem bytegleichen NTFS-Abbild mit anderer Seriennummer am selben Laufwerksbuchstaben. [Prüfprotokoll](../evidence/windows-goal-local/reg-drop-04-queued-ntfs-source-fc60bdc.json) · [Blockiertes Verschieben](../../build/qa-ntfs-queued-source-fc60bdc/native/fixed-move/resume-with-substitute.png) · [Paketmanifest](../../build/qa-ntfs-queued-source-fc60bdc/artifacts/SHA256SUMS-unpacked)
 
 Der automatisierte Windows-Gesamtlauf für `48b1a00` ergab 894 bestandene und 8 übersprungene Tests. Alle 902 Test-IDs wurden gegen die 57 JUnit-Dateien abgeglichen. [Gesamtlauf](../evidence/windows-goal-local/windows-automated-suite-48b1a00.json)
+
+## Wiederaufnahme bei ausgetauschtem Quellvolume
+
+REG-QUEUE-04 ist teilweise belegt. Eine Windows-Dateiablage wurde mit und ohne «Ersetzen» vor der Wahl des endgültigen Zielnamens pausiert. Nach getrennten App-Neustarts verweigerte derselbe Auftrag den fehlenden Quellbuchstaben und den bytegleichen Ersatz auf dem realen exFAT-Volume unter demselben Buchstaben. Mit dem ursprünglichen NTFS-Volume endete der Auftrag erfolgreich. SHA-256 stimmte in beiden Durchläufen. Rückgängig nach einem weiteren Neustart entfernte die Kontrollkopie beziehungsweise stellte die ursprüngliche Zieldatei wieder her.
+
+Das ursprüngliche NTFS-Volume und das exFAT-Volume waren über einen temporären Windows-Laufwerksbuchstaben nacheinander erreichbar. Der USB-Stick blieb verbunden. Die Belege ergänzen REG-DROP-04. Für die separate Variante mit zwei NTFS-Abbildern fehlt dem aktuellen Windows-Token das Recht zum Einbinden von VHDs. [Prüfprotokoll](../evidence/windows-goal-local/reg-drop-04-queue-04-volume-alias-fc60bdc.json) · [Blockierter Ersatz](../../build/qa-ntfs-queued-source-fc60bdc/volume-alias/replace/different-volume.png)

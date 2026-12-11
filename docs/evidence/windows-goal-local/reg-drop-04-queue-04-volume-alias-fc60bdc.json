@@ -1,0 +1,124 @@
+{
+  "cases": [
+    "REG-DROP-04",
+    "REG-QUEUE-04"
+  ],
+  "package": {
+    "product_commit": "fc60bdc",
+    "baseline_manifest_sha256": "3c4af118f74fca53dc37bac953090083e220d85d8a6ec6c703a9ba988627177c",
+    "unpacked_manifest_sha256": "d6c084dfeed4c2aa6ae9d13f9d3c06a4ea17160bd5a1af5e6abde5e11e9ff131",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "8c7257e0d134f216bf0349ea6ff259586ba99d6eddff0f7e644935b40f218c5f",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "8c7257e0d134f216bf0349ea6ff259586ba99d6eddff0f7e644935b40f218c5f"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "58fede6cb1461332ffee156c4e3e6f90a80104c1d6201b7d2f1ff6ca0eece2f3"
+      }
+    }
+  },
+  "mode": "Real Windows NTFS and exFAT filesystems under the same temporary DOS drive alias. No disk ejected or repartitioned.",
+  "variants": {
+    "keep": {
+      "original": {
+        "root": "T:\\",
+        "filesystem": "NTFS",
+        "device": "1760845776"
+      },
+      "substitute": {
+        "root": "T:\\",
+        "filesystem": "exFAT",
+        "device": "1775278986"
+      },
+      "original_sha256": "1e28c620602ceebe95a093465c7d5057e8c0f273e527ff7efd48ac9a1330cac2",
+      "prepared": {
+        "job": "00833c772f7f41f38bab6863f1865160",
+        "status": "paused",
+        "before_planning": true,
+        "conflict": "keep"
+      },
+      "no_drive": {
+        "job": "00833c772f7f41f38bab6863f1865160",
+        "status": "blocked",
+        "error": "Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: T:\\Volume replacement - 日本語.txt"
+      },
+      "different_volume": {
+        "job": "00833c772f7f41f38bab6863f1865160",
+        "status": "blocked",
+        "error": "Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: T:\\Volume replacement - 日本語.txt"
+      },
+      "original_volume": {
+        "job": "00833c772f7f41f38bab6863f1865160",
+        "status": "complete",
+        "error": "",
+        "operation": "4aaba9c83cce40aa899b29e6616be05d"
+      },
+      "undo": {
+        "operation": "4aaba9c83cce40aa899b29e6616be05d",
+        "visible": "Completed"
+      }
+    },
+    "replace": {
+      "original": {
+        "root": "T:\\",
+        "filesystem": "NTFS",
+        "device": "1760845776"
+      },
+      "substitute": {
+        "root": "T:\\",
+        "filesystem": "exFAT",
+        "device": "1775278986"
+      },
+      "original_sha256": "1e28c620602ceebe95a093465c7d5057e8c0f273e527ff7efd48ac9a1330cac2",
+      "prepared": {
+        "job": "b66a21973fcd49d2b4474c9b1ae8f8c4",
+        "status": "paused",
+        "before_planning": true,
+        "conflict": "replace"
+      },
+      "no_drive": {
+        "job": "b66a21973fcd49d2b4474c9b1ae8f8c4",
+        "status": "blocked",
+        "error": "Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: T:\\Volume replacement - 日本語.txt"
+      },
+      "different_volume": {
+        "job": "b66a21973fcd49d2b4474c9b1ae8f8c4",
+        "status": "blocked",
+        "error": "Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: T:\\Volume replacement - 日本語.txt"
+      },
+      "original_volume": {
+        "job": "b66a21973fcd49d2b4474c9b1ae8f8c4",
+        "status": "complete",
+        "error": "",
+        "operation": "0dfa800eed514e22a6ac8c98c289d4a1"
+      },
+      "undo": {
+        "operation": "0dfa800eed514e22a6ac8c98c289d4a1",
+        "visible": "Completed"
+      }
+    }
+  },
+  "temporary_alias_removed": true,
+  "original_usb_left_connected": true,
+  "screenshots_sha256": {
+    "volume-alias/keep/different-volume.png": "8c18e798e1404a17d57b60041bfbf1b9c25adc5e6433a208618dc78d55d71256",
+    "volume-alias/keep/original-volume.png": "53756986819d6446e28e25a0617ad555fe9d209ef6fad83f2133fedbc31251df",
+    "volume-alias/replace/different-volume.png": "4c228f36fc74404a8c5d142b505537bf0481d4415145c9e73ea4612f8bd9b317",
+    "volume-alias/replace/original-volume.png": "854b6a49f074606ed0de30d39c1ee3c7403c7ead096c210617aa8696db18c514"
+  },
+  "version": "Windows 0.3.25rc13 x64",
+  "status": "partial",
+  "scope": "Native Windows Qt dropEvent against bytecode checked against the unpacked EXE, pre-planning pause, new process at every stage, actual Windows mount serials.",
+  "outstanding": "Two native attached NTFS images. The available Windows token is not elevated; the recorded Mount-DiskImage attempt returned HRESULT 0x80070522, and the fixture is detached.",
+  "native_vhd_attempt": "device-04-writable-native-ntfs-201-files-20261211.json"
+}
