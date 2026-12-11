@@ -1,0 +1,68 @@
+{
+  "commit": "c99c27003743c26a369b0e2c1c927937ab1907ec",
+  "windows_x64_version": "0.3.25rc13",
+  "zip_sha256": "cb3ce1b4683a8ebecc38cd881aab40ca5e8b556156f889440fe9b8ec84b44956",
+  "exe_sha256": "67bbad5a77cce59de3c663c170ba31ae80acf8abcff2883adc85c06e7381b2ee",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "windows_screenshot_count": 19,
+  "native_provider_trash_drive": {
+    "case": "Build 708 cloud trash",
+    "provider": "drive",
+    "verified_package_embedded_modules": true,
+    "native_windows_qt_harness": true,
+    "read_only_confirmed_via_provider_trashed_field": true,
+    "selected_file_folder_and_native_google_document": true,
+    "nonempty_folder_and_unselected_control": true,
+    "restart_shows_only_unselected_file": true,
+    "restored_via_provider_and_mime_type_preserved": true,
+    "restored_payload_hashes": {
+      "B-file.txt": "d94669b559419e27167505f3b9364880b79701053c2666fb09988340661d7560",
+      "Z-control.txt": "6aab7fdac49fc90c184665bc9aea21feb04bd1c5951dd8811af208d0af4af77a",
+      "A-folder/child.txt": "4a6af66778b8ef0a90fd95ae786f26201f03d96a9cac1eef10c33aa6389f9402"
+    },
+    "provider_named_in_history": true,
+    "no_local_recovery_records": true,
+    "exe_sha256": "67bbad5a77cce59de3c663c170ba31ae80acf8abcff2883adc85c06e7381b2ee",
+    "synthetic_fixture_removed": true,
+    "original_profile_unchanged": true
+  },
+  "native_webdav_https_loopback": {
+    "case": "Build 708 WebDAV addendum",
+    "windows_qt_from_verified_package": true,
+    "app_rejected_untrusted_tls_then_wrong_password_without_saving": true,
+    "successful_connection_listed_and_opened": true,
+    "secrets_excluded_from_argv_and_files": true,
+    "unicode_roundtrip_sha256": "812729b0df509ce401f79d5d8fdddabfe6bff98bd07c944b02dec31f4b6ae2ef",
+    "disconnect_unmounted_test_share": true,
+    "system_trust_store_unchanged": true,
+    "exe_sha256": "67bbad5a77cce59de3c663c170ba31ae80acf8abcff2883adc85c06e7381b2ee"
+  },
+  "native_onedrive_signed_in_restart": {
+    "own_remote_objects_removed": true,
+    "original_profile_unchanged": true,
+    "synthetic_payload_sha256": "40270e49cbf67ee1d6af2fbb6ea29d57bce329eae9bf0dd249cb19b405fc8a92",
+    "observed_windows_processes": [
+      42408,
+      41060
+    ],
+    "isolated_test_file": "OneDrive-Restart-3503c7d7.txt",
+    "observed_location": "QA OneDrive Restart 708",
+    "first_start_file_visible": true,
+    "restarted_process_file_visible": true,
+    "reopened_without_login_dialog": true,
+    "observed_through_native_accessibility_tree": true,
+    "native_opencommander_exe": true
+  },
+  "automated_windows_regressions": {
+    "passed": 730,
+    "skipped": 8,
+    "failed": 0
+  }
+}

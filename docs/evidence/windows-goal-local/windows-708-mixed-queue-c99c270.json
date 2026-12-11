@@ -1,0 +1,33 @@
+{
+  "case": "Build 708 combined transfer queue",
+  "windows_qt_from_verified_package": true,
+  "app_rejected_untrusted_tls_then_wrong_password_without_saving": true,
+  "successful_connection_listed_and_opened": true,
+  "secrets_excluded_from_argv_and_files": true,
+  "unicode_roundtrip_sha256": "812729b0df509ce401f79d5d8fdddabfe6bff98bd07c944b02dec31f4b6ae2ef",
+  "disconnect_unmounted_test_share": true,
+  "system_trust_store_unchanged": true,
+  "combined_queue": {
+    "local_ntfs_jobs": 3,
+    "online_webdav_jobs": 2,
+    "steps": [
+      "1/1",
+      "4/4",
+      "4/2",
+      "2/2",
+      "0/2"
+    ],
+    "begun_jobs_continued_after_limit_reduction": true,
+    "next_job_waited_for_free_capacity": true,
+    "target_sha256": {
+      "mixed-capacity-0.bin": "bfa5a24faa8ddf576edcc46f4f05e2459ee4a383b8dc14ff7dba0056b9c59ed0",
+      "mixed-capacity-1.bin": "62cf8692ad10b68267c76eea240b82b5c74ac85a73885f361f95dd5fd4717018",
+      "mixed-capacity-2.bin": "e055745cb2588ea2abd25bda17933cfce6535cd593b7c548ab65a13faed402c7",
+      "mixed-capacity-3.bin": "8cfda42f2b5ce18950c4aa2d21b8c9068a5b40fd4eb5054641e3de71072a563c",
+      "mixed-capacity-4.bin": "e89ebe4918376359a40fb6949e551b963e8b70d8ab33f1b34059029049de6a2c"
+    },
+    "selected_limit_saved": 3,
+    "limit_restored_after_new_window": 3
+  },
+  "exe_sha256": "67bbad5a77cce59de3c663c170ba31ae80acf8abcff2883adc85c06e7381b2ee"
+}

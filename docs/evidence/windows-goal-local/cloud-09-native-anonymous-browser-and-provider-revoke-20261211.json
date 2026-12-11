@@ -1,0 +1,58 @@
+{
+  "case": "CLOUD-09",
+  "windows_zip_sha256": "fda8f66a1cbfd1025ee8fb8e87e2b889fef9dc8b956a8bf3ad33c23f45824a4e",
+  "providers": {
+    "drive": {
+      "case": "CLOUD-09",
+      "provider": "drive",
+      "windows_native": true,
+      "original_private_before_explicit_confirmation": true,
+      "contextual_menu_and_read_warning": true,
+      "public_permission_reader_and_unlisted": true,
+      "anonymous_edge_correct_file_title": true,
+      "anonymous_http_verified_payload_sha256": "3d8378bda27a0362e100e2951656d48dd27578fc7d50dc9a9415902d4a163cd4",
+      "revoked_with_provider_api_and_original_acl_verified": true,
+      "anonymous_edge_access_denied_after_revoke": true,
+      "post_revoke_download_status": 200,
+      "original_config_unchanged": true,
+      "fixture_and_private_folder_removed": true,
+      "exe_sha256": "1d4b24b388f7eb876e56fcb3c9d97f6253d7ccfc69a960a77e092ce6c366165c"
+    },
+    "dropbox": {
+      "case": "CLOUD-09",
+      "provider": "dropbox",
+      "windows_native": true,
+      "original_private_before_explicit_confirmation": true,
+      "contextual_menu_and_read_warning": true,
+      "exact_synthetic_public_file": true,
+      "anonymous_edge_correct_file_title": true,
+      "anonymous_http_verified_payload_sha256": "833bc20f9c53910108eeddb0ffb5b92a6c48429e2820e3e0e0ffbc7b3650ad14",
+      "revoked_with_provider_api_and_original_acl_verified": true,
+      "anonymous_edge_access_denied_after_revoke": true,
+      "post_revoke_download_status": 200,
+      "original_config_unchanged": true,
+      "fixture_and_private_folder_removed": true,
+      "exe_sha256": "1d4b24b388f7eb876e56fcb3c9d97f6253d7ccfc69a960a77e092ce6c366165c"
+    },
+    "onedrive": {
+      "case": "CLOUD-09",
+      "provider": "onedrive",
+      "windows_native": true,
+      "original_private_before_explicit_confirmation": true,
+      "contextual_menu_and_read_warning": true,
+      "public_permission_reader_and_unlisted": true,
+      "anonymous_edge_correct_file_title": true,
+      "browser_exact_download_sha256": "8f9bfd54d19aa3512967a28cfd66beb3115e6fb051ac6db854733e25adaebe38",
+      "anonymous_browser_rendered_payload": false,
+      "revoked_with_provider_api_and_original_acl_verified": true,
+      "anonymous_edge_file_content_absent_after_revoke": true,
+      "observed_edge_status_codes_after_revoke": [
+        200
+      ],
+      "browser_received_access_gate_after_revoke": false,
+      "original_config_unchanged": true,
+      "fixture_and_private_folder_removed": true,
+      "exe_sha256": "1d4b24b388f7eb876e56fcb3c9d97f6253d7ccfc69a960a77e092ce6c366165c"
+    }
+  }
+}

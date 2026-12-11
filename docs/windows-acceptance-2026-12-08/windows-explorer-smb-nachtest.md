@@ -1,0 +1,39 @@
+# Windows-Nachtest mit Explorer und SMB
+
+Geprüft wurde OpenCommander Windows 0.3.25rc13 aus dem regulär gebauten x64-ZIP, Produktcommit `79d5b36`. SHA-256 des ZIP `31f8f30e77e088da970c9e157be0c3b1c4083c03b2b61723a915e7587e10ebeb`. Die App lief mit separaten Prüfprofilen und eigenen lokalen und entfernten Prüfordnern.
+
+## SERVER-08 bestanden
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| UNC-Freigabe öffnen | Der rechte Bereich zeigte den eigens angelegten Testordner in der bestehenden Windows-SMB-Sitzung. |
+| NTFS → SMB per F5 | Die 30-Byte-Datei mit Umlaut wurde kopiert. Die Quelle blieb vorhanden. Der Auftrag zeigte 100 Prozent und der Zielhash stimmte mit der Quelle überein. |
+| NTFS → SMB per F6 | Die zweite 30-Byte-Datei wurde verschoben. Der Auftrag zeigte 100 Prozent. Die Quelle war anschliessend abwesend und der Zielhash stimmte überein. |
+| SMB → NTFS per F6 | Die Datei wurde zurückverschoben. Der Auftrag zeigte 100 Prozent, die lokale SHA-256 stimmte und die Datei war auf SMB abwesend. |
+| Unerreichbarer Host | Die App zeigte beim absichtlich unerreichbaren Testhost «Der Netzwerkpfad wurde nicht gefunden» (WinError 53) und «Erneut laden / Retry». Im anderen Bereich liess sich weiterhin eine lokale Datei auswählen. |
+
+Der angelegte SMB-Testordner wurde nach der Prüfung entfernt. [Ausgangsdaten](../evidence/windows-explorer-smb-followup/smb-before.json) · [Transfer auf SMB](../evidence/windows-explorer-smb-followup/smb-outbound.json) · [Rücktransfer](../evidence/windows-explorer-smb-followup/smb-inbound.json) · [Negativtest](../evidence/windows-explorer-smb-followup/smb-unreachable.json)
+
+## Drag-and-drop zwischen Explorer und OpenCommander
+
+| Richtung | Einzeldatei | Verschachtelter Ordner mit leerem Unterordner | Zwei gemeinsam ausgewählte Dateien |
+| --- | --- | --- | --- |
+| Explorer → OpenCommander | Blockiert | Blockiert | Blockiert |
+| OpenCommander → Explorer | Blockiert | Blockiert | Blockiert |
+
+Der reale Windows-Explorer und die entpackte App waren mit eindeutigen Prüfdaten geöffnet. Die Computersteuerung wies den Zieh-Endpunkt in beiden Richtungen vor der Eingabe als ausserhalb des Quellfensters ab. Die Ausgangsdateien und Ordner wurden erfasst. Ein Prüfsummenvergleich für bestätigte manuelle Ziehgesten steht aus. [Ausgangsdaten](../evidence/windows-explorer-smb-followup/dnd-before.json) · [Zielprüfung](../evidence/windows-explorer-smb-followup/dnd-destination-audit.json)
+[Fehlerausgaben der Computersteuerung](../evidence/windows-explorer-smb-followup/dnd-window-boundary.txt)
+
+## Nachprüfung mit Produktcommit `f3bf05f`
+
+Die regulär gebaute und separat entpackte Windows-App zeigte die SMB-Freigabe unter `\\192.168.0.22\Test` im rechten Bereich an. Die 44-Byte-Datei wurde per F5 kopiert. Die App zeigte «Completed · 100% · 44 B / 44 B». Der SHA-256-Wert am Ziel, an der lokalen Quelle und im Ausgangsmanifest war identisch. Der separate Testordner enthält die Kopie für den weiteren Nachtest. Verschieben, Rücktransfer und der Fehlerfall sind oben für `79d5b36` belegt. [Kopie und Prüfsummen](../evidence/windows-explorer-smb-followup/smb-final-copy.json)
+
+Am 14. November bestanden sechs echte Ziehgesten in der seinerzeit installierten Version 0.3.25rc13. Im aktuellen Lauf waren bei der erneuten Zielprüfung alle 14 erwarteten Datei- und Ordnereinträge abwesend. Die sechs neuen Ziehgesten bleiben offen. [Früherer Lauf mit SHA-256-Werten](../evidence/windows-acceptance-20261114/explorer-native-drag-complete.json) · [Erneute Zielprüfung](../evidence/windows-explorer-smb-followup/dnd-recheck.json)
+
+## SMB-Nachprüfung mit Produktcommit `9689366`
+
+Die App aus dem regulären Windows-x64-ZIP öffnete den isolierten Testordner auf `\\192.168.0.22\Test` in der bestehenden Windows-SMB-Sitzung. F5 von NTFS auf SMB und F6 in beide Richtungen zeigten 100 Prozent. Die unabhängig gelesenen SHA-256-Werte stimmten mit den Ausgangswerten überein. Nach beiden Verschiebevorgängen fehlte die jeweilige Quelldatei. Beim unerreichbaren Testhost blieben die lokale Dateiauswahl und die Schaltfläche «Erneut laden» verfügbar. Die App meldete «Der Netzwerkpfad wurde nicht gefunden» (WinError 53). Der entfernte Testordner wurde aufgeräumt. [Paketidentität, Transfers und Fehlerfall](../evidence/windows-explorer-smb-followup/smb-9689366.json)
+
+## Explorer-Nachprüfung mit Produktcommit `9689366`
+
+Je eine echte Fenster-zu-Fenster-Ziehgeste für eine Einzeldatei wurde in beiden Richtungen versucht. Die Eingabefunktion wies beide Zielkoordinaten bereits vor dem Drücken der Maustaste ab. Bei der Zielprüfung fehlten alle 14 erwarteten Einträge. Das native Ergebnis für Datei, Ordner und Mehrfachauswahl bleibt in beiden Richtungen offen. Beide Prüffenster wurden für die manuellen Ziehgesten nebeneinander bereitgestellt. [Eingabegrenze](../evidence/windows-explorer-smb-followup/dnd-9689366-input.txt) · [Zielprüfung](../evidence/windows-explorer-smb-followup/dnd-9689366.json)

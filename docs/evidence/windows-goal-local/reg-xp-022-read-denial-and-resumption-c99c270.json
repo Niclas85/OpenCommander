@@ -1,0 +1,36 @@
+{
+  "windows_exe_sha256": "67bbad5a77cce59de3c663c170ba31ae80acf8abcff2883adc85c06e7381b2ee",
+  "regression": "REG-XP-022",
+  "code_equivalent_windows_qt": true,
+  "runs": {
+    "de": {
+      "dark": true,
+      "denied_ntfs_read": true,
+      "new_and_prepared_blocked": true,
+      "permission_class_not_integrity_class": true,
+      "permission_error_reported_in_ui": true,
+      "no_destination_on_error": true,
+      "same_saved_transfer_ids_resumed": 2,
+      "history_records": 2,
+      "hashes": {
+        "prepared.bin": "9e0e985166169f39d9d1407a35e5686ed39a55a07d60fd930ce1789ac8161058",
+        "new.bin": "18b98cb4a6273780b5269f37d1f1313b60569849de2e82f804bc2515035cccc1"
+      }
+    },
+    "en": {
+      "dark": false,
+      "denied_ntfs_read": true,
+      "new_and_prepared_blocked": true,
+      "permission_class_not_integrity_class": true,
+      "permission_error_reported_in_ui": true,
+      "no_destination_on_error": true,
+      "same_saved_transfer_ids_resumed": 2,
+      "history_records": 2,
+      "hashes": {
+        "prepared.bin": "9e0e985166169f39d9d1407a35e5686ed39a55a07d60fd930ce1789ac8161058",
+        "new.bin": "18b98cb4a6273780b5269f37d1f1313b60569849de2e82f804bc2515035cccc1"
+      }
+    }
+  },
+  "windows_zip_sha256": "cb3ce1b4683a8ebecc38cd881aab40ca5e8b556156f889440fe9b8ec84b44956"
+}
