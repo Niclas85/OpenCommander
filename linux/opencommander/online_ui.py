@@ -74,11 +74,18 @@ def private_config(state):
     return path
 
 
+def probe_cloud_profile(binary, config, profile, cancel):
+    from .cloud_listing import query
+    from .external_cloud import remote_for
+
+    query([binary, '--config', str(config), '--ask-password=false', 'lsjson', '--no-mimetype',
+           '--contimeout', '5s', '--timeout', '10s', '--retries', '1', '--low-level-retries', '1',
+           '--', remote_for(profile, '')], cancel, time.monotonic() + 30, provider_kind=profile['kind'])
+
+
 def verify_imported_cloud_profile(config, profile, source, remote, cancel):
     """Check a single copied configuration without reading or refreshing the original via rclone."""
     from .cloud_config import validate
-    from .cloud_listing import query
-    from .external_cloud import remote_for
 
     parser = configparser.ConfigParser(interpolation=None, delimiters=('=',))
     try:
@@ -108,9 +115,7 @@ def verify_imported_cloud_profile(config, profile, source, remote, cancel):
         server.write_config(staging, identifier, section)
         validate(staging, identifier)
         binary = rclone_runtime.ensure_cloud_backend(cancel)
-        query([binary, '--config', str(staging), '--ask-password=false', 'lsjson', '--no-mimetype',
-               '--contimeout', '5s', '--timeout', '10s', '--retries', '1', '--low-level-retries', '1',
-               '--', remote_for(profile, '')], cancel, time.monotonic() + 30)
+        probe_cloud_profile(binary, staging, profile, cancel)
         try:
             return dict(server.read_config(staging)[identifier])
         except (OSError, UnicodeError, KeyError, configparser.Error):
@@ -425,6 +430,7 @@ class OnlineDialog(QDialog):
         self.browser_requested.connect(self.browser_ready)
         self.config = private_config(main.state_dir)
         self.login_directory = None
+        self.login_ready = False
         self.setWindowTitle('Online-Orte' if self.de else 'Online locations')
         self.resize(760, 520)
         outer = QVBoxLayout(self)
@@ -626,6 +632,11 @@ class OnlineDialog(QDialog):
         return True
 
     def discard_login(self):
+        if self.login_ready:
+            self.saved_controls.setEnabled(True)
+            self.save_name_button.setEnabled(True)
+            self.import_button.setEnabled(True)
+        self.login_ready = False
         if self.login_directory:
             self.login_directory.cleanup()
             self.login_directory = None
@@ -665,7 +676,7 @@ class OnlineDialog(QDialog):
             if profile['id'] == selected:
                 self.saved.setCurrentIndex(self.saved.count() - 1)
 
-    def work(self, callback, after, finished=None, *, signing_in=False):
+    def work(self, callback, after, finished=None, *, signing_in=False, on_error=None):
         if self.pending:
             return
         from .ui import Task
@@ -706,6 +717,9 @@ class OnlineDialog(QDialog):
             self.import_button.setEnabled(True)
             for field in (self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
                 field.setEnabled(True)
+            if on_error is not None and (error or self.cancel.is_set()):
+                on_error(error)
+                return
             self.status.setText(str(error) if error else '')
             if signing_in and (error or self.cancel.is_set()):
                 self.discard_login()
@@ -731,6 +745,9 @@ class OnlineDialog(QDialog):
 
     def next(self):
         if self.pending:
+            return
+        if self.login_ready:
+            self.verify_login()
             return
         if not self.state and self.connected_profile_id:
             self.open_saved()
@@ -1050,7 +1067,7 @@ class OnlineDialog(QDialog):
 
     def import_cloud_configuration(self):
         kind = self.provider.currentData()
-        if self.pending or self.state or kind not in CLOUD_PROVIDERS:
+        if self.pending or self.state or self.login_ready or kind not in CLOUD_PROVIDERS:
             return
         dialog = QDialog(self)
         dialog.setWindowTitle(self.import_button.text().rstrip(' …'))
@@ -1260,40 +1277,12 @@ class OnlineDialog(QDialog):
         self.state = value.get('State', '')
         self.provider.setEnabled(not bool(self.state))
         if not self.state:
-            if self.login_directory:
-                identifier = self.profile['id']
-                try:
-                    section = dict(server.read_config(self.login_config)[identifier])
-                    server.write_config(self.config, identifier, section)
-                except (OSError, ValueError, KeyError, configparser.Error):
-                    self.status.setText('Private Anmeldung konnte nicht gespeichert werden. / Cannot save the private sign-in.')
-                    self.clear_auth_step()
-                    return
-                finally:
-                    self.discard_login()
-            self.auth_option_name = ''
-            self.icloud_sms_requested_at = None
-            self.update_icloud_sms_button()
-            self.auth_field_label.hide()
-            self.main.__dict__.pop('cloud_listings', None)
-            self.main.online_profiles.append(self.profile)
-            # Re-authentication updates the existing shortcut, never duplicates it.
-            self.main.online_profiles = list({row['id']: row for row in self.main.online_profiles}.values())
-            self.main.save_online_profiles()
-            self.connected_profile_id = self.profile['id']
-            self.reload(select_id=self.profile['id'])
-            self.status.setText('Verbindung gespeichert. Beim nächsten Start den Ort links öffnen; keine neue Anmeldung nötig, solange die Sitzung gültig ist.' if self.de else
-                                'Connection saved. Open this location on the left after restarting; no new sign-in is needed while the session is valid.')
-            self.next_button.setText('Gespeicherten Ort öffnen' if self.de else 'Open saved location')
-            self.help.clear()
-            self.answer.clear()
-            self.answer.hide()
-            if self.cloud_auth:
-                profile, pane = dict(self.profile), self.main.active
-                def opened(path):
-                    self.main.connection_opened(path, pane)
-                    self.status.setText('Verbunden und gespeichert: ' + profile['name'] if self.de else 'Connected and saved: ' + profile['name'])
-                self.work(lambda: mount_profile(self.main, profile, self.cancel), opened)
+            if os.name == 'nt' and self.cloud_auth and self.login_directory:
+                self.login_ready = True
+                self.clear_auth_step()
+                self.verify_login()
+            else:
+                self.save_authenticated_profile()
             return
         option = value.get('Option') or {}
         self.auth_option_name = option.get('Name', '')
@@ -1398,6 +1387,82 @@ class OnlineDialog(QDialog):
                        'config_2fa_phone': ('SMS-Code senden', 'Send SMS code')}
             if self.auth_option_name in buttons:
                 self.next_button.setText(buttons[self.auth_option_name][0 if self.de else 1])
+
+    def verify_login(self):
+        from .cloud_listing import CloudError, CloudAuthenticationError
+
+        profile, config = dict(self.profile), self.login_config
+        self.saved_controls.setEnabled(False)
+        self.save_name_button.setEnabled(False)
+        self.provider.setEnabled(False)
+        self.next_button.setText('Testen und speichern' if self.de else 'Test and save')
+        self.help.setText('Die Dateiliste wird geprüft. Erst danach wird die Verbindung gespeichert.' if self.de else
+                          'The file list is checked before OpenCommander saves the connection.')
+
+        def check():
+            binary = rclone_runtime.ensure_cloud_backend(self.cancel)
+            probe_cloud_profile(binary, config, profile, self.cancel)
+
+        def failed(error):
+            if self.cancel.is_set():
+                self.discard_login()
+                self.clear_auth_step()
+                self.status.setText('Abgebrochen / Cancelled')
+            elif isinstance(error, CloudAuthenticationError) or getattr(error, 'repair_login', False):
+                self.discard_login()
+                self.clear_auth_step()
+                if any(saved['id'] == profile['id'] for saved in self.main.online_profiles):
+                    self.reload(select_id=profile['id'])
+                    self.provider.setCurrentIndex(self.provider.findData(profile['kind']))
+                    self.editing_profile = profile
+                self.next_button.setText('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
+                self.status.setText(('Verbindungsprüfung: ' if self.de else 'Connection check: ') + str(error))
+            else:
+                self.provider.setEnabled(False)
+                self.import_button.setEnabled(False)
+                prefix = 'Verbindungsprüfung: ' if self.de else 'Connection check: '
+                message = str(error) if isinstance(error, CloudError) else (
+                    'Dateiliste konnte nicht geprüft werden.' if self.de else 'Could not verify the file list.')
+                self.status.setText(prefix + message)
+
+        self.work(check, lambda _: self.save_authenticated_profile(), on_error=failed)
+        self.status.setText('Dateiliste wird geprüft …' if self.de else 'Checking the file list …')
+
+    def save_authenticated_profile(self):
+        if self.login_directory:
+            identifier = self.profile['id']
+            try:
+                section = dict(server.read_config(self.login_config)[identifier])
+                server.write_config(self.config, identifier, section)
+            except (OSError, ValueError, KeyError, configparser.Error):
+                self.status.setText('Private Anmeldung konnte nicht gespeichert werden. / Cannot save the private sign-in.')
+                self.clear_auth_step()
+                return
+            finally:
+                self.discard_login()
+        self.auth_option_name = ''
+        self.icloud_sms_requested_at = None
+        self.update_icloud_sms_button()
+        self.auth_field_label.hide()
+        self.main.__dict__.pop('cloud_listings', None)
+        self.main.online_profiles.append(self.profile)
+        # Re-authentication updates the existing shortcut, never duplicates it.
+        self.main.online_profiles = list({row['id']: row for row in self.main.online_profiles}.values())
+        self.main.save_online_profiles()
+        self.connected_profile_id = self.profile['id']
+        self.reload(select_id=self.profile['id'])
+        self.status.setText('Verbindung gespeichert. Beim nächsten Start den Ort links öffnen; keine neue Anmeldung nötig, solange die Sitzung gültig ist.' if self.de else
+                            'Connection saved. Open this location on the left after restarting; no new sign-in is needed while the session is valid.')
+        self.next_button.setText('Gespeicherten Ort öffnen' if self.de else 'Open saved location')
+        self.help.clear()
+        self.answer.clear()
+        self.answer.hide()
+        if self.cloud_auth:
+            profile, pane = dict(self.profile), self.main.active
+            def opened(path):
+                self.main.connection_opened(path, pane)
+                self.status.setText('Verbunden und gespeichert: ' + profile['name'] if self.de else 'Connected and saved: ' + profile['name'])
+            self.work(lambda: mount_profile(self.main, profile, self.cancel), opened)
 
     def edit_saved(self):
         profile = self.saved.currentData()

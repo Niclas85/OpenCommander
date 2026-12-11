@@ -23,6 +23,10 @@ class CloudError(RuntimeError):
         self.repair_login = repair_login
 
 
+class CloudAuthenticationError(CloudError):
+    """The provider rejected the authorization for a file listing."""
+
+
 class CloudRows(list):
     def __init__(self, rows, warning=''):
         super().__init__(rows)
@@ -80,7 +84,7 @@ def provider_error(stderr, *, provider_kind=None):
                           'Google application quota exceeded; configure your own Google client ID and sign in again.', True, 60)
     unauthorized_status = _UNAUTHORIZED_STATUS.search(value)
     if unauthorized_status or _AUTH_REASON.search(value):
-        return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again',
+        return CloudAuthenticationError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again',
                           retry_authorization='invalid_grant' not in value and (
                               bool(unauthorized_status) or any(term in value for term in
                                   ('token expired', 'expired_access_token', 'invalidauthenticationtoken'))))

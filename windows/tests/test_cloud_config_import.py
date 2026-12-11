@@ -37,7 +37,8 @@ def test_verify_cloud_config_copies_one_remote_and_never_changes_source(tmp_path
         source.write_bytes(b'fixture config is not valid INI')
         original = source.read_bytes()
     monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'bundle-rclone.exe')
-    def query(command, event, deadline):
+    def query(command, event, deadline, *, provider_kind):
+        assert provider_kind == profile['kind']
         started.append(True)
         index = command.index('--config') + 1
         staging = Path(command[index])
