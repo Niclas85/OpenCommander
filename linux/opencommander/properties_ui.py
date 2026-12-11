@@ -142,8 +142,11 @@ class PropertiesDialog(QDialog):
             cancel = Event()
             self.finished.connect(cancel.set)
             def calculate_size():
+                nonlocal size_text
                 from .ui import Task
                 calculate.setEnabled(False)
+                size_text = 'Ordnergröße wird berechnet …' if main.language == 'de' else 'Calculating folder size …'
+                update_details(show_size=True)
                 task = Task(lambda: directory_size(main, entry.path, cancel))
                 def counted(value, error):
                     nonlocal size_text

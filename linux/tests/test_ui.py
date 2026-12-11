@@ -1231,6 +1231,52 @@ def test_directory_size_survives_late_properties_result(window, app, monkeypatch
         dialog.close()
 
 
+@pytest.mark.parametrize(('language', 'button_label', 'pending_label'), [
+    ('en', 'Calculate folder size', 'Calculating folder size …'),
+    ('de', 'Ordnergröße berechnen', 'Ordnergröße wird berechnet …'),
+])
+def test_recalculating_folder_size_replaces_stale_total(window, app, monkeypatch, language, button_label, pending_label):
+    from threading import Event
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import properties_ui
+    from opencommander.filesystem import Entry
+
+    wait_for_timeout = Event()
+    path = window.panes[0].directory
+    window.change_language(language)
+    sizes = iter((555, None, 811))
+
+    def invoke(action, *_):
+        if action == 'properties':
+            return dict(name=path.name, path=str(path), directory=True)
+        assert action == 'directory-size'
+        size = next(sizes)
+        if size is None:
+            assert wait_for_timeout.wait(10)
+            raise TimeoutError('Test query timed out')
+        return dict(bytes=size, files=2, directories=0, errors=0, complete=True)
+
+    monkeypatch.setattr(properties_ui, 'invoke', invoke)
+    dialog = properties_ui.PropertiesDialog(window, Entry(path.name, path, True))
+    dialog.show()
+    try:
+        button = next(widget for widget in dialog.findChildren(QPushButton) if widget.text() == button_label)
+        button.click()
+        wait(app, lambda: button.isEnabled() and '(555 Bytes)' in dialog.details.toPlainText())
+        button.click()
+        assert not button.isEnabled()
+        assert pending_label in dialog.details.toPlainText()
+        assert '(555 Bytes)' not in dialog.details.toPlainText()
+        wait_for_timeout.set()
+        wait(app, lambda: button.isEnabled() and 'Test query timed out' in dialog.details.toPlainText())
+        button.click()
+        assert 'Test query timed out' not in dialog.details.toPlainText()
+        wait(app, lambda: button.isEnabled() and '(811 Bytes)' in dialog.details.toPlainText())
+    finally:
+        wait_for_timeout.set()
+        dialog.close()
+
+
 def test_toolbar_extract_only_for_archive_and_no_folder_button(window, app):
     import zipfile
     pane = window.panes[0]
