@@ -387,5 +387,14 @@
   },
   "screenshot_count": 21,
   "linux_fingerprint_control": "Two existing Linux fingerprint formats match. Copy and persistent undo passed.",
-  "full_suite_state": "Running separately. Results are not included in this evidence."
+  "full_windows_suite": {
+    "cases": 776,
+    "passed": 763,
+    "failed": 5,
+    "setup_or_teardown_errors": 1,
+    "skipped": 8,
+    "all_six_nonpassing_tests_passed_in_targeted_rerun": true,
+    "disk_full_seen_in_one_failure": true,
+    "clean_fresh_regression_started_from_product_commit_archive": true
+  }
 }
