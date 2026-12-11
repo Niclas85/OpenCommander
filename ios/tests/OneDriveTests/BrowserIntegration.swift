@@ -528,7 +528,7 @@ extension OneDriveTests {
         var visibleClient: OneDriveClient? = OneDriveClient.browserClient(clientID: detachedID, make: {
             OneDriveClient(clientID: detachedID, session: session, store: detachedStore)
         })
-        weak let releasedBrowser = visibleClient
+        weak var releasedBrowser = visibleClient
         let detachedTransfer = visibleClient!.independentTransferClient()
         visibleClient = nil
         check(releasedBrowser == nil, "Transfer must not retain the closed browser client")

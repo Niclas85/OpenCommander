@@ -409,7 +409,7 @@ private final class MemoryTokens: OneDriveTokenStore {
             let backend = Backend()
             var profile = CloudConnection(name: "Synthetic reopened", kind: "drive", remote: "fixture", configPath: "/private/tmp/unused-peer.conf")
             var browser: CloudFileClient? = CloudFileClient.browserClient(profile, make: { backend.client(profile) })
-            weak let old = browser
+            weak var old = browser
             let peer = browser!.independentTransferClient()
             browser = nil
             try check(old == nil, "weak family registry retained closed browser")
