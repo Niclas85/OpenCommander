@@ -153,5 +153,60 @@
     "reg-xp-117-connections-de.png": "0d75abcfac10f6c7879f13a9281a6ca8af6fb6a3824e6de6972639a7fb0ba22c",
     "reg-xp-117-icloud-after-direct-entry.png": "1d0c65998a51676f457d4d5d7556e75e83998c6422658d8b7afed9ba111ca14b",
     "reg-xp-117-icloud-after-general-entry.png": "92eba3b3b47263215251f410e4a54984162b79beb3e7c69ac5a19e5c131e09e1"
+  },
+  "full_regressions": {
+    "passed": 812,
+    "skipped": 8,
+    "failures": 1,
+    "teardown_errors": 2,
+    "tests": {
+      "failure": [
+        "test_close_saves_current_and_queued_copies_for_restart"
+      ],
+      "error": [
+        "test_drag_folder_into_its_child_is_rejected_before_transfer",
+        "test_pause_resume_buttons_keep_pending_queue"
+      ]
+    },
+    "junit_sha256": "f9994cd327aa881d6f284635ef114cc9e7ea3d3e552c5c203a7384db3cf4f59f"
+  },
+  "direct_exe_desktop_observation": "A pending Windows Firewall permission prompt for rclone covered the isolated app. No security setting or permission was changed.",
+  "window_close_diagnostic": {
+    "reported_windows": [
+      {
+        "test": "windows/tests/test_shared_ui.py::test_drag_folder_into_its_child_is_rejected_before_transfer",
+        "closing": true,
+        "busy": false,
+        "status": "Hintergrundzugriffe werden beendet … / Finishing background requests …",
+        "tasks": [
+          "MainWindow.scan_integrations.<locals>.scan"
+        ],
+        "pool": 1,
+        "operations": 0,
+        "transfers": 0,
+        "thumbnails": 0,
+        "opening_devices": 0,
+        "online_dialog_pending": false,
+        "connections_dialog_pending": false
+      },
+      {
+        "test": "windows/tests/test_shared_ui.py::test_pause_resume_buttons_keep_pending_queue",
+        "closing": true,
+        "busy": false,
+        "status": "Hintergrundzugriffe werden beendet … / Finishing background requests …",
+        "tasks": [
+          "MainWindow.scan_integrations.<locals>.scan"
+        ],
+        "pool": 1,
+        "operations": 0,
+        "transfers": 0,
+        "thumbnails": 0,
+        "opening_devices": 0,
+        "online_dialog_pending": false,
+        "connections_dialog_pending": false
+      }
+    ],
+    "trace_sha256": "edc1a460845333357b1a17ab1a7bb70ad71fc80cdce4040088af1b56afa807b2",
+    "blocked_call": "windows_native.invoke waited in process.communicate after killing the helper; pipe reader threads remained blocked."
   }
 }
