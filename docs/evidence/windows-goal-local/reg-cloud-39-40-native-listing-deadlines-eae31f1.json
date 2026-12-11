@@ -1,0 +1,106 @@
+{
+  "case_artifacts": {
+    "REG-CLOUD-39": {
+      "commit": "eae31f1",
+      "exe_sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e",
+      "matched_modules": {
+        "ui": "1b4191d985bde4e226a9cb464165613a812e31d1d100abe0c6dec309e051c2c8",
+        "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+        "online_ui": "bfc789b1a642b0f420e17dd07ab9334f72f99d50a6c45e28ccfa484c07eb3f01",
+        "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+        "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859"
+      },
+      "providers": {
+        "drive": {
+          "monotonic_timeout_seconds": 1.704,
+          "visible_status": [
+            "Gespeicherte Dateiliste / Cached listing · 2020-01-01 00:00:00+01:00 · 1 s alt · Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out · Erneuter Versuch in 10 s / Retrying",
+            "Gespeicherte Dateiliste / Cached listing · 2020-01-01 00:00:00+01:00 · 1 s alt · Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out · Erneuter Versuch in 10 s / Retrying"
+          ],
+          "provider_calls_before_cooldown": 1,
+          "provider_calls_after_cooldown": 1,
+          "new_result_before_old_answer": true,
+          "late_answer_ignored": true,
+          "shared_timeout_panes": 2,
+          "provider_file_id_unchanged": true,
+          "provider_sha256": "c783eeadf6e23fd8ed12fe87ac5ad0efc72e19486a85ae44e28dfd500274749d",
+          "frozen_wall_clock": "2020-01-01T00:00:00",
+          "own_test_folder_removed": true
+        },
+        "dropbox": {
+          "monotonic_timeout_seconds": 1.719,
+          "visible_status": [
+            "Gespeicherte Dateiliste / Cached listing · 2020-01-01 00:00:00+01:00 · 1 s alt · Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out · Erneuter Versuch in 10 s / Retrying",
+            "Gespeicherte Dateiliste / Cached listing · 2020-01-01 00:00:00+01:00 · 1 s alt · Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out · Erneuter Versuch in 10 s / Retrying"
+          ],
+          "provider_calls_before_cooldown": 1,
+          "provider_calls_after_cooldown": 1,
+          "new_result_before_old_answer": true,
+          "late_answer_ignored": true,
+          "shared_timeout_panes": 2,
+          "provider_file_id_unchanged": true,
+          "provider_sha256": "c783eeadf6e23fd8ed12fe87ac5ad0efc72e19486a85ae44e28dfd500274749d",
+          "frozen_wall_clock": "2020-01-01T00:00:00",
+          "own_test_folder_removed": true
+        }
+      },
+      "timer_limit_seconds": 1.65,
+      "provider_calls_before_cooldown_scope": "Excludes warming the panes before the delayed query.",
+      "method": "Native Windows Qt, five modules matched with the ZIP EXE. The delayed reply was injected at the rclone subprocess boundary through a private loopback HTTP fixture. Recovery and independent file verification were genuine provider calls. Only the test wall clock was frozen. The system clock was untouched.",
+      "screenshots": {
+        "build/qa-warm-list-deadline-eae31f1/drive-recovered-before-late-response.png": "3cfb33d406a2307d0f927aff189e5e4f7633e30ef41ce28bf3b0380444a3a653",
+        "build/qa-warm-list-deadline-eae31f1/drive-warm-timeout.png": "1da439fe2609600ae68003438f6e1749593b47e0c55abf8377c60ba826ffa83d",
+        "build/qa-warm-list-deadline-eae31f1/dropbox-recovered-before-late-response.png": "447bec64c9817d731831c131555078ffdabd5e5c8ce288c52e119dd81a536aae",
+        "build/qa-warm-list-deadline-eae31f1/dropbox-warm-timeout.png": "69e85cf94221d81d46bddaaacd9090c63b89435de66c76dd6cdc2ca00c3adba1"
+      },
+      "original_qa_config_unchanged": true
+    },
+    "REG-CLOUD-40": {
+      "commit": "eae31f1",
+      "exe_sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e",
+      "matched_modules": {
+        "ui": "1b4191d985bde4e226a9cb464165613a812e31d1d100abe0c6dec309e051c2c8",
+        "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+        "online_ui": "bfc789b1a642b0f420e17dd07ab9334f72f99d50a6c45e28ccfa484c07eb3f01",
+        "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+        "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859"
+      },
+      "providers": {
+        "drive": {
+          "monotonic_timeout_seconds": 2.438,
+          "visible_status": "Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out · Erneuter Versuch in 10 s / Retrying",
+          "provider_calls_before_cooldown": 1,
+          "provider_calls_after_cooldown": 1,
+          "new_result_before_old_answer": true,
+          "late_answer_ignored": true,
+          "provider_file_id_unchanged": true,
+          "provider_sha256": "fca67536c6b45d6cd4a63f8bf78242252375456c332183c8f2b7662005708c79",
+          "frozen_wall_clock": "2020-01-01T00:00:00",
+          "own_test_folder_removed": true
+        },
+        "dropbox": {
+          "monotonic_timeout_seconds": 1.766,
+          "visible_status": "Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out · Erneuter Versuch in 10 s / Retrying",
+          "provider_calls_before_cooldown": 1,
+          "provider_calls_after_cooldown": 1,
+          "new_result_before_old_answer": true,
+          "late_answer_ignored": true,
+          "provider_file_id_unchanged": true,
+          "provider_sha256": "fca67536c6b45d6cd4a63f8bf78242252375456c332183c8f2b7662005708c79",
+          "frozen_wall_clock": "2020-01-01T00:00:00",
+          "own_test_folder_removed": true
+        }
+      },
+      "timer_limit_seconds": 1.65,
+      "provider_calls_before_cooldown_scope": "Excludes warming the panes before the delayed query.",
+      "method": "Native Windows Qt, five modules matched with the ZIP EXE. The delayed reply was injected at the rclone subprocess boundary through a private loopback HTTP fixture. Recovery and independent file verification were genuine provider calls. Only the test wall clock was frozen. The system clock was untouched.",
+      "screenshots": {
+        "build/qa-cold-list-deadline-eae31f1/drive-cold-timeout.png": "4f4905e245cc77a1928ec06ecc862fd6f5e4b48010c550161a5df038c7c2c857",
+        "build/qa-cold-list-deadline-eae31f1/drive-recovered-before-late-response.png": "56cac61d4161baaf8b1e646cc33372ddfe63707ab35a2a46e72eef15688c074a",
+        "build/qa-cold-list-deadline-eae31f1/dropbox-cold-timeout.png": "55809f3ee6ba1f083781caf00b8ade23ea69d0b6f700543e80886e57b5b2b21c",
+        "build/qa-cold-list-deadline-eae31f1/dropbox-recovered-before-late-response.png": "24b84318e332ba3b82c3373951b0e36ad47f32dff2250b1e2a4a4af05f2dfae5"
+      },
+      "original_qa_config_unchanged": true
+    }
+  }
+}
