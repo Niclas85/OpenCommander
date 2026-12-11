@@ -2082,7 +2082,8 @@ def test_paused_ntfs_copy_rejects_replacement_destination(tmp_path, conflict):
     assert (tmp_path / 'foreign' / source.name).read_bytes() == b'foreign item'
 
 
-def test_ntfs_copy_rechecks_destination_after_staging(tmp_path, monkeypatch):
+@pytest.mark.parametrize('legacy_flag', [False, True])
+def test_ntfs_copy_rechecks_destination_after_staging(tmp_path, monkeypatch, legacy_flag):
     from opencommander.resumable_copy import discard
     from opencommander.transfer_store import guards_for
 
@@ -2111,6 +2112,11 @@ def test_ntfs_copy_rechecks_destination_after_staging(tmp_path, monkeypatch):
         discard(engine, job['id'])
     assert (target / source.name).read_bytes() == b'independent target'
     assert not engine.history
+    blocked = engine.transfers.get(job['id'])
+    assert 'discard_pending' not in blocked
+    if legacy_flag:
+        blocked['discard_pending'] = True
+        engine.transfers.save(blocked)
 
     target.rename(tmp_path / 'foreign')
     parked.rename(target)

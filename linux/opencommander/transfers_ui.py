@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt, QEvent, QThreadPool, QTimer
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
+from .resumable_copy import has_pending_discard
 from .formatting import human_duration
 
 COPY_RATE_IDLE_SECONDS = 5.0
@@ -162,7 +163,7 @@ class TransferCard(QFrame):
         run_elapsed = now - self.started if self.started is not None else 0
         # Settled cards need no repeated text/layout work. Active elapsed time
         # only changes once per second; fresh metrics still render at 250 ms.
-        discard_pending = self.job.get('discard_pending', False)
+        discard_pending = has_pending_discard(self.job)
         render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by, self.provider_sync_unverified,
                       discard_pending,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
@@ -549,7 +550,7 @@ class TransferOverview(QWidget):
 
     def start(self, card, discard=False):
         from .ui import Task
-        discard = discard or card.job.get('discard_pending', False)
+        discard = discard or has_pending_discard(card.job)
         w = self.window
         engine = w.engine if not any(c.engine is w.engine for c in self.active.values()) and not self.generic_running else w.engine.fork()
         engine.cancel.clear()

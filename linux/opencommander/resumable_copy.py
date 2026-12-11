@@ -696,6 +696,15 @@ def check_destination_identity(job):
                           + directory)
 
 
+def has_pending_discard(job):
+    pending = job.get('discard_pending')
+    if pending is True and 'Destination folder is missing or was replaced.' in (job.get('error') or ''):
+        # Earlier builds could set the flag even though a replacement folder
+        # prevented cancellation from being accepted on the original volume.
+        return False
+    return bool(pending)
+
+
 def discard(engine, identifier):
     job = engine.transfers.get(identifier)
     if job is None:
@@ -710,13 +719,10 @@ def discard(engine, identifier):
 
 def _discard(engine, job):
     if any(root.get('staging') for root in job.get('roots') or []):
-        try:
-            if not destination_mount_matches(job):
-                raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
-            check_destination_identity(job)
-        except SafetyError:
-            job['discard_pending'] = True
-            raise
+        if not destination_mount_matches(job):
+            job['discard_pending'] = 'mount'
+            raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
+        check_destination_identity(job)
     for root in job.get('roots') or []:
         if not root.get('staging') or root['status'] == 'done':
             continue
@@ -754,9 +760,10 @@ def transfer(engine, identifier):
     job = store.get(identifier)
     if job is None:
         return
-    if job.get('discard_pending'):
+    if has_pending_discard(job):
         discard(engine, identifier)
         raise Cancelled('Abgebrochen / Cancelled')
+    job.pop('discard_pending', None)
     operation = None
     started = time.monotonic()
     move = job.get('move', False)
