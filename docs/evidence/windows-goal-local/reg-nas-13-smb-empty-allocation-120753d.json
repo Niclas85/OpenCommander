@@ -1,0 +1,215 @@
+{
+  "case": "REG-NAS-13",
+  "build": {
+    "product_commit": "120753d",
+    "baseline_manifest_sha256": "0cac54a750fc5076923c9266dfc6a7c7bdd324eba93f997b59c3e9948e51ac14",
+    "unpacked_manifest_sha256": "6411a8eeb120f1ddbbb3383378861fb8dc8d3d12aa944ff2304e5f52f3daac00",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "1dea7abaf5451c89cf5a0a5ea07037dcca5fcbf4c8b76cae8cad0be542d1b72c",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy"
+        ],
+        "sha256": "1dea7abaf5451c89cf5a0a5ea07037dcca5fcbf4c8b76cae8cad0be542d1b72c"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy"
+        ],
+        "sha256": "102aa66841c0a3dd835a52a907e41904815e4268ef9fb5b686666784bb5d0e09"
+      }
+    }
+  },
+  "variants": {
+    "before-rename": {
+      "evidence": {
+        "state": "complete",
+        "error": "",
+        "title": "Copy · Daten · Completed · 100% · 5.8 KiB / 5.8 KiB",
+        "writes": [
+          "03 GrÃƒÂ¼ÃƒÅ¸e.txt"
+        ],
+        "operation_id": "50b7505839e14130bac885bac115f254",
+        "completed_records": 1,
+        "undo_after_restart": {
+          "completed_records": 0
+        },
+        "persisted_identity": [
+          140451577,
+          9490397630403186520,
+          1797019237524615400
+        ],
+        "first_two_unchanged": {
+          "01 Klartext.txt": {
+            "id": 11325745360389068172,
+            "mtime": 1797019227980125800,
+            "sha256": "dc443d1f485536406a4fe8c619c1ec526a5a81a042f3d3f887bee05a0beb2a1e"
+          },
+          "02 Dokument.bin": {
+            "id": 18101987087553406780,
+            "mtime": 1797019227981126200,
+            "sha256": "da6c60c099bc81fe023bf328787d001bbe1777e0f780e6001b7aaed5397734e0"
+          }
+        }
+      },
+      "source_hashes": {
+        "01 Klartext.txt": "dc443d1f485536406a4fe8c619c1ec526a5a81a042f3d3f887bee05a0beb2a1e",
+        "02 Dokument.bin": "da6c60c099bc81fe023bf328787d001bbe1777e0f780e6001b7aaed5397734e0",
+        "03 GrÃƒÂ¼ÃƒÅ¸e.txt": "52ccd1f5bb2e6e3d246b6b1b5bcb26f79d64d56528862e3162f2b88ea72532f1"
+      },
+      "control_sha256": "32f599dcc27ab7de192db5fdc79d800851c62d8a38b935e44b0232aa00f39590"
+    },
+    "after-rename": {
+      "evidence": {
+        "state": "complete",
+        "error": "",
+        "title": "Copy · Daten · Completed · 100% · 5.8 KiB / 5.8 KiB",
+        "writes": [
+          "03 GrÃƒÂ¼ÃƒÅ¸e.txt"
+        ],
+        "operation_id": "29afa9aef4a74ebea859ca3b9f4f1d03",
+        "completed_records": 1,
+        "undo_after_restart": {
+          "completed_records": 0
+        },
+        "persisted_identity": [
+          140451577,
+          10933434806762143672,
+          1797019273272618100
+        ],
+        "first_two_unchanged": {
+          "01 Klartext.txt": {
+            "id": 16353058694861381524,
+            "mtime": 1797019264885417900,
+            "sha256": "dc443d1f485536406a4fe8c619c1ec526a5a81a042f3d3f887bee05a0beb2a1e"
+          },
+          "02 Dokument.bin": {
+            "id": 11764689366362597160,
+            "mtime": 1797019264885954000,
+            "sha256": "da6c60c099bc81fe023bf328787d001bbe1777e0f780e6001b7aaed5397734e0"
+          }
+        }
+      },
+      "source_hashes": {
+        "01 Klartext.txt": "dc443d1f485536406a4fe8c619c1ec526a5a81a042f3d3f887bee05a0beb2a1e",
+        "02 Dokument.bin": "da6c60c099bc81fe023bf328787d001bbe1777e0f780e6001b7aaed5397734e0",
+        "03 GrÃƒÂ¼ÃƒÅ¸e.txt": "52ccd1f5bb2e6e3d246b6b1b5bcb26f79d64d56528862e3162f2b88ea72532f1"
+      },
+      "control_sha256": "32f599dcc27ab7de192db5fdc79d800851c62d8a38b935e44b0232aa00f39590"
+    },
+    "replacement": {
+      "evidence": {
+        "state": "blocked",
+        "error": "SMB-Zwischendatei wurde ersetzt / SMB partial file was replaced: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-13-5jaqvbzx\\.OpenCommanderTransfer-a72543e9a87b4b869b42e7b0b29c2565\\payload\\03 GrÃƒÂ¼ÃƒÅ¸e.txt",
+        "title": "Kopieren · Daten · Angehalten – Fehler · Details öffnen · 50% · 2.9 KiB / 5.8 KiB",
+        "writes": [],
+        "operation_id": "a70d7f80097e4a96bc4f57fb18ef6b97",
+        "completed_records": 0,
+        "copied_test_alternate_stream_intact": true,
+        "persisted_identity": [
+          140451577,
+          15129493569204646672,
+          1797019295697619800
+        ],
+        "first_two_unchanged": {
+          "01 Klartext.txt": {
+            "id": 14298239006540863436,
+            "mtime": 1797019290289731900,
+            "sha256": "dc443d1f485536406a4fe8c619c1ec526a5a81a042f3d3f887bee05a0beb2a1e"
+          },
+          "02 Dokument.bin": {
+            "id": 13294145834160834900,
+            "mtime": 1797019290289731900,
+            "sha256": "da6c60c099bc81fe023bf328787d001bbe1777e0f780e6001b7aaed5397734e0"
+          }
+        }
+      },
+      "source_hashes": {
+        "01 Klartext.txt": "dc443d1f485536406a4fe8c619c1ec526a5a81a042f3d3f887bee05a0beb2a1e",
+        "02 Dokument.bin": "da6c60c099bc81fe023bf328787d001bbe1777e0f780e6001b7aaed5397734e0",
+        "03 GrÃƒÂ¼ÃƒÅ¸e.txt": "52ccd1f5bb2e6e3d246b6b1b5bcb26f79d64d56528862e3162f2b88ea72532f1"
+      },
+      "control_sha256": "32f599dcc27ab7de192db5fdc79d800851c62d8a38b935e44b0232aa00f39590"
+    }
+  },
+  "existing_mapping_unchanged": true,
+  "temporary_mapping_removed": true,
+  "status": "passed",
+  "windows_build": "0.3.25rc13 x64",
+  "expected": "A process exit before or after giving an empty SMB reservation the payload name must preserve the same job and file. An unrelated object with copied metadata must be rejected before writing any bytes.",
+  "before_fix": {
+    "case": "REG-NAS-13",
+    "build": {
+      "product_commit": "f4afc88",
+      "baseline_manifest_sha256": "121b59544eac441df5c948d3802a046fbd04638b532bab33700ac212f31920f3",
+      "unpacked_manifest_sha256": "0cac54a750fc5076923c9266dfc6a7c7bdd324eba93f997b59c3e9948e51ac14",
+      "file_count": 677,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "d25aeeefbc10cf212098aed6d739611006ebae71dcf01ed058c507a0813defb7",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy",
+            "opencommander.transfers_ui",
+            "opencommander.ui"
+          ],
+          "sha256": "d25aeeefbc10cf212098aed6d739611006ebae71dcf01ed058c507a0813defb7"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy",
+            "opencommander.transfers_ui",
+            "opencommander.ui"
+          ],
+          "sha256": "52fb007ae1b7d82e534631b8f0d52c4a85ed9a88b78b787c41bef5675d66441e"
+        }
+      }
+    },
+    "variants": {
+      "legacy-window": {
+        "evidence": {
+          "state": "blocked",
+          "error": "SMB-Zwischendatei konnte dem Auftrag nicht zugeordnet werden: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-13-xyr2g9lb\\.OpenCommanderTransfer-7df7d78c2faf4a2f844734fd3fcd815a\\payload\\03 GrÃƒÂ¼ÃƒÅ¸e.txt / SMB partial file has no recorded identity: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-13-xyr2g9lb\\.OpenCommanderTransfer-7df7d78c2faf4a2f844734fd3fcd815a\\payload\\03 GrÃƒÂ¼ÃƒÅ¸e.txt",
+          "title": "Copy · Daten · Stopped – error · open details · 50% · 2.9 KiB / 5.8 KiB",
+          "writes": [],
+          "operation_id": "8459d22b9c414bf499bfe90152b41294",
+          "completed_records": 0
+        },
+        "source_hashes": {
+          "01 Klartext.txt": "dc443d1f485536406a4fe8c619c1ec526a5a81a042f3d3f887bee05a0beb2a1e",
+          "02 Dokument.bin": "da6c60c099bc81fe023bf328787d001bbe1777e0f780e6001b7aaed5397734e0",
+          "03 GrÃƒÂ¼ÃƒÅ¸e.txt": "52ccd1f5bb2e6e3d246b6b1b5bcb26f79d64d56528862e3162f2b88ea72532f1"
+        },
+        "control_sha256": "32f599dcc27ab7de192db5fdc79d800851c62d8a38b935e44b0232aa00f39590"
+      }
+    },
+    "existing_mapping_unchanged": true,
+    "temporary_mapping_removed": true
+  },
+  "scope": "The Windows implementation writes the empty file identity to the existing transfer journal before the exclusive rename from a private reservation name. Native Qt processes were matched to the packaged modules. The fault adapter terminated only the isolated process on either side of the real rename. Bytes and identities were independently verified over UNC.",
+  "reservation_limit": "An interruption before even the private reservation has a persisted file identity must stop for an unrecognised reservation. It is never adopted under the payload name.",
+  "linux_control": "Ubuntu WSL successfully copied three files and removed the published copy via undo after reopening the profile.",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted_junit_sha256": "cf32c15dfec1d3ea1eea70e205e89ed98a84002a48a94406fbd77781a2ac4400",
+  "screenshot_sha256": {
+    "after-rename-resume.png": "37ab41874411ec030ecbef9769666d36725184d6669e6b523350a37048927cf2",
+    "before-rename-resume.png": "057a185829fd662aad4df0dcd5e59a0dd761166ef63a5e46ce9f0515ddaf7c62",
+    "legacy-window-refuse.png": "fecdffd4246c8683c19326b567530dfff9641496747028deeeb8c1808e1e544e",
+    "replacement-refuse.png": "8875ad0bf557a10a774027e5537e011057200548df97ed725cf7971af7e30cb9"
+  }
+}

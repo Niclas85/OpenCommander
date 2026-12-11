@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 58 | 0 | 10 | 14 | 218 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 59 | 0 | 10 | 14 | 217 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -546,3 +546,9 @@ Der automatisierte Windows-Gesamtlauf für 35cd97f ist abgeschlossen. Drei volls
 REG-NAS-18 bestand mit drei nativen Windows-Varianten. Die erste Datei lag fertig im verschachtelten Unicode-Pfad, als der Auftrag pausierte. Ein Versuch entfernte nur den Identitätsnachweis aus dem lokalen Prüfstand. Ein zweiter setzte eine bytegleiche Datei mit anderer Identität ein. Beide Aufträge stoppten, bevor die zweite Datei angelegt wurde. Der exakte SMB-Pfad und die Auftrags-ID blieben beim Neustart erhalten. Beim Wechsel von Englisch auf Deutsch aktualisierte sich die Meldung auch bei ruhendem Auftrag.
 
 Die unabhängige UNC-Prüfung bestätigte die unveränderten Testdaten. Der Kontrollauftrag im leeren Zielordner veröffentlichte beide Dateien mit den richtigen SHA-256-Werten und schrieb genau einen Abschlussbeleg. Zwölf gezielte Windows-Tests, eine Linux-Gegenprobe und der Start der entpackten EXE bestanden. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-18-smb-file-ownership-f4afc88.json) · [Englische Meldung](../../build/qa-smb-ownership-f4afc88/missing-refuse.png) · [Deutsche Meldung nach erneutem Öffnen](../../build/qa-smb-ownership-f4afc88/missing-inspect.png) · [Paketmanifest](../../build/qa-smb-ownership-f4afc88/artifacts/SHA256SUMS-unpacked)
+
+## Prozessabbruch beim Anlegen einer SMB-Datei in 120753d
+
+REG-NAS-13 bestand in drei nativen Windows-Varianten. Im Vorlauf blieb nach dem Prozessabbruch eine leere, dem Auftrag nicht zugeordnete Datei zurück und Fortsetzen stoppte. Die Korrektur hinterlegt die Identität unter einem privaten Reservierungsnamen im Journal, bevor sie der leeren Datei ihren Namen in der Kopie gibt. Nach einem Prozessende vor oder nach der echten SMB-Umbenennung wurde die temporäre SMB-Zuordnung neu verbunden. Derselbe Auftrag ergänzte nur die dritte Datei. Die ersten zwei Dateien behielten Identität, Änderungszeit und SHA-256. Nach einem weiteren Start entfernte Rückgängig die veröffentlichte Kopie. Die Quelle und die separate Kontrolldatei blieben erhalten.
+
+Eine fremde leere Datei mit gleicher Ablageadresse und kopiertem Test-Datenstrom blockierte vor dem ersten Schreibzugriff. Eine private Reservierung ohne bereits gespeicherte Identität bleibt ebenfalls gesperrt. Elf gezielte Windows-Tests, eine Linux-Gegenprobe und der Start der entpackten EXE bestanden. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-13-smb-empty-allocation-120753d.json) · [Fortgesetzte Kopie](../../build/qa-smb-allocation-120753d/after-rename-resume.png) · [Blockierte Ersatzdatei](../../build/qa-smb-allocation-120753d/replacement-refuse.png) · [Paketmanifest](../../build/qa-smb-allocation-120753d/artifacts/SHA256SUMS-unpacked)
