@@ -1,0 +1,71 @@
+{
+  "product_commit": "2fc0c77",
+  "version": "Windows 0.3.25rc13 x64",
+  "package_sha256": "11f81d088d7ed79e4a0102b9056dc360c1f4ee107c2649d9acfbd8009ff13f82",
+  "package_manifest_sha256": "0386c91246fad3c213471c55ff798e6ac1f321e751decc1df4d96bcbd69598f4",
+  "package_file_count": 677,
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "expectation": "The direct iCloud entry opens a dedicated sign-in view. Cancelling returns to Connections. The general cloud management entry retains its controls.",
+  "actual_packaged_desktop": "Opened Connections, clicked the direct iCloud entry, saw only iCloud actions, cancelled, and reopened general cloud management. No sign-in started and private test configuration stayed empty.",
+  "status": "passed",
+  "desktop_shots": {
+    "build/qa-icloud-setup-2fc0c77/desktop-test/icloud-direct.png": "0dcaaa74deb49218ab02729627fc187b65d1c99fdaeb8cfd4e9e352a2e1e8133",
+    "build/qa-icloud-setup-2fc0c77/desktop-test/online-places-general-after-cancel.png": "118c7a5761ec70e5eeb520d1b0927b765167c91e69a44018afa1010f82bc2652"
+  },
+  "captures": {
+    "count": 23,
+    "index": "build/qa-icloud-setup-2fc0c77/windows-screenshots/captures.json",
+    "index_sha256": "d8215350cc46fd3f638f87dee9a9dd3df5f04c16f610c024c69459c3da69a47f"
+  },
+  "native_tests": {
+    "passed": 37,
+    "junit": "build/qa-icloud-setup-focused.xml",
+    "sha256": "d70b33b9221e1ee859515c6a4bb9b7376fd1ec3cdc424a566e72f70d2df5bcac",
+    "names": [
+      "test_onedrive_button_starts_browser_flow_without_expert_questions",
+      "test_icloud_dialog_explains_apple_credentials_and_masks_password",
+      "test_icloud_empty_required_field_cannot_advance_login[apple_id]",
+      "test_icloud_empty_required_field_cannot_advance_login[password]",
+      "test_icloud_empty_required_field_cannot_advance_login[config_2fa]",
+      "test_icloud_empty_required_field_cannot_advance_login[config_2fa_sms]",
+      "test_icloud_enter_advances_correct_field_with_label_visible",
+      "test_icloud_backend_failure_returns_to_new_login_instead_of_advanced_state",
+      "test_icloud_sms_request_and_resend_reuse_session_without_password_login[config_2fa-2fa_do]",
+      "test_icloud_sms_request_and_resend_reuse_session_without_password_login[config_2fa_sms-2fa_sms_1_sms]",
+      "test_icloud_sms_control_is_only_available_in_supported_code_states[iclouddrive-password-*all-set,2,false]",
+      "test_icloud_sms_control_is_only_available_in_supported_code_states[iclouddrive-config_2fa_phone-2fa_sms_select]",
+      "test_icloud_sms_control_is_only_available_in_supported_code_states[iclouddrive-config_2fa_sms-unknown-state]",
+      "test_icloud_sms_control_is_only_available_in_supported_code_states[onedrive-config_2fa-2fa_do]",
+      "test_icloud_sms_phone_selection_and_trimmed_code_use_backend_values",
+      "test_all_oauth_providers_explain_browser_and_saved_connection[onedrive-Microsoft]",
+      "test_all_oauth_providers_explain_browser_and_saved_connection[drive-Google]",
+      "test_all_oauth_providers_explain_browser_and_saved_connection[dropbox-Dropbox]",
+      "test_browser_signal_runs_on_gui_and_ignores_cancelled_flow",
+      "test_saved_connection_survives_restart_and_opens_from_sidebar[iclouddrive]",
+      "test_completed_cloud_login_selects_saved_place_and_next_opens_without_another_login[iclouddrive]",
+      "test_icloud_web_view_is_explicitly_separate_and_never_saves_authentication",
+      "test_icloud_website_preserves_specific_sign_in_guidance[True-provider_reply0]",
+      "test_icloud_website_preserves_specific_sign_in_guidance[True-provider_reply1]",
+      "test_icloud_website_preserves_specific_sign_in_guidance[True-provider_reply2]",
+      "test_icloud_website_preserves_specific_sign_in_guidance[False-provider_reply0]",
+      "test_icloud_website_preserves_specific_sign_in_guidance[False-provider_reply1]",
+      "test_icloud_website_preserves_specific_sign_in_guidance[False-provider_reply2]",
+      "test_windows_connections_open_icloud_directly_without_changing_accounts",
+      "test_saved_icloud_listing_opens_repair_for_affected_profile[trust token expired, please reauth]",
+      "test_saved_icloud_listing_opens_repair_for_affected_profile[requestPCS: missing PCS cookies]",
+      "test_icloud_password_field_does_not_reuse_plaintext_default",
+      "test_icloud_assistant_explains_personal_account_sms_and_web_access",
+      "test_google_browser_failure_copies_only_active_sign_in_link",
+      "test_windows_history_window_survives_restart_and_stays_docked_after_reattach",
+      "test_windows_share_folder_warning_and_cancel_follow_selected_language[de-Teilen mit Link-diesen Ordner und seinen Inhalt-Abbrechen]",
+      "test_windows_share_folder_warning_and_cancel_follow_selected_language[en-Share with link-this folder and its contents-Cancel]"
+    ]
+  }
+}
