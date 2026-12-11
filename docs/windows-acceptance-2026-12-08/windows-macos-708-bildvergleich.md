@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 47 | 0 | 10 | 13 | 230 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 48 | 0 | 10 | 13 | 229 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -480,3 +480,5 @@ REG-QUEUE-02 bestand. Der ältere Build schrieb in den Ersatzordner. Die neue Wa
 210 gezielte Prüfungen bestanden, 2 wurden übersprungen. Drei konkrete Schutztests und der Paketstart bestanden separat. Ubuntu unter WSL bestand den gezielten Kontrolllauf für die Wiederaufnahme. Im Gesamtlauf beendeten die ersten acht Partitionen ihre Prüfungen. Partition 9 brach wegen fehlenden Speicherplatzes auf C: ab und lieferte kein auswertbares XML. Die früheren 860 bestandenen Tests gehören zum Produktcommit db2827a.
 
 REG-QUEUE-05 bestand für F5 und F6. Der Tastendruck nahm den gespeicherten Auftrag mit derselben ID und dem bereits reservierten Zielnamen wieder auf. Einzelne neue und gemischte Konflikte öffneten den Dialog. Nach Abbruch blieben der pausierte Auftrag und seine Prüfdaten erhalten. Nach erneutem Öffnen stellte Rückgängig beide ursprünglichen Dateiversionen mit passenden SHA-256-Werten wieder her. Die F6-Vorbereitung löste den Kopierpfad mit EXDEV aus. Die sichtbare Wiederaufnahme und Rückgängig nutzten den unveränderten Paketcode. [Einzelbeleg](../evidence/windows-goal-local/reg-queue-05-ntfs-shortcuts-8a2df5e.json) · [F6-Auftragskarte](../../build/qa-transfer-destination/shortcut-move-completed.png)
+
+REG-QUEUE-01 bestand mit vier echten NTFS-Kopien. Die Aufräumaktion entfernte zwei fertige Karten. Ein vor der Veröffentlichung gehaltener Auftrag blieb aktiv, der andere gespeichert und pausiert. Beide schlossen danach ab. Die beiden Dateibereiche aktualisierten sich selbst. Rückgängig für eine entfernte Karte aus der Historie nahm nur deren Kopie zurück. Alle vier Kopien und Quellen stimmten per SHA-256. [Nachweis](../evidence/windows-goal-local/reg-queue-01-clear-active-8a2df5e.json) · [Aktiver und pausierter Auftrag nach dem Aufräumen](../../build/qa-transfer-destination/active-and-paused-after-clear.png)

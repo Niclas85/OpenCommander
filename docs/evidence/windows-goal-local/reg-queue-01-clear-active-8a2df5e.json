@@ -1,0 +1,18 @@
+{
+  "commit": "8a2df5e",
+  "exe_sha256": "fb717d07f2b26962f740c83604239e09398478444839fa0d6a2253f69dbe5cf5",
+  "case": "REG-QUEUE-01",
+  "completed_cards_removed": 2,
+  "active_continued": true,
+  "paused_retained_and_resumed": true,
+  "undo_of_cleared_card": true,
+  "automatic_content_updates": true,
+  "sha256": {
+    "complete-a": "639535c8fc944cde88d9a33b0b4da87f944b41c33059425d3543b74d55bf65f2",
+    "complete-b": "04cf83c7527a24677b14c5b61a98cf3c5b432814d7aebe0c8c9f19345481029c",
+    "paused": "fd916f4e3c084deb4a00669e258c1ca7d7305fee2aab5fd1efcc2369a87f2fa0",
+    "running": "d3d6ab2eeefe08a900d48e0cd7911cc626bb080bc120f8177139cbd03e4cd881"
+  },
+  "screenshot_sha256": "e59fbe5751b321f2a9ca101d87b569640cc051c9a07364cb2065c6fdf6e6da8e",
+  "controlled_boundary": "A test worker was held before publishing its destination while the user action ran."
+}
