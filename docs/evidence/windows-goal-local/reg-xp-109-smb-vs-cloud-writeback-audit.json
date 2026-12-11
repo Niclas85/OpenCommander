@@ -1,0 +1,38 @@
+{
+  "case": "REG-XP-109",
+  "status": "passed on recorded Windows builds",
+  "method": "Individual audit of three existing native Windows runs against the same check criteria.",
+  "smb": {
+    "build": "9689366a580d13be116374acfd6c4f60ab50e10a",
+    "copy": {
+      "direction": "NTFS -> SMB",
+      "action": "F5",
+      "appStatus": "Copy · QA-SMB-Hin-Grüße.txt · Completed · 100% · 38 B / 38 B",
+      "expectedSha256": "F471B5ABC5655E041248B988A88A50E67C27E4C7273543DC950D5D50D0B3DE39",
+      "sourceSha256": "F471B5ABC5655E041248B988A88A50E67C27E4C7273543DC950D5D50D0B3DE39",
+      "targetSha256": "F471B5ABC5655E041248B988A88A50E67C27E4C7273543DC950D5D50D0B3DE39",
+      "archivedHistoryId": "6e3392019fb2446c8078412b1949f495"
+    },
+    "evidence": "docs/evidence/windows-explorer-smb-followup/smb-9689366.json"
+  },
+  "controlled_full_cache": {
+    "build": "c66626b with local fixes",
+    "copy": {
+      "card_title": "Cloud sync unverified · Normal-Umlaut-ä.bin",
+      "card_details": "Completed on the mounted drive. Check the file with the cloud provider.\nCopy · 100% · 1.0 MiB / 1.0 MiB · 1 / 1 files\nTotal active time 12 s · 84.7 KiB/s\n",
+      "sha256_independent_http": "fa79362486ecbf4da80da098e39404187cd23380cdbb072b579d7e44d55621ca",
+      "local_ui_claim_of_provider_completion": false,
+      "job_identifier": "7ded59a2b2284e7fa70f6329464d37f9",
+      "server_returned_404_while_cache_dirty": true,
+      "elapsed_seconds": 12.12
+    },
+    "evidence": "docs/evidence/windows-goal-local/cloud-08-12-and-place-02-native-pcloud-writeback-and-icons.json"
+  },
+  "live_drive_full_cache": {
+    "executable_sha256": "763e2b282705a92e478c4555a15264d37269c15ee025590a581844dcc1cde98c",
+    "copy": "Cloud sync unverified · writeback-proof.bin",
+    "provider_after_local_completion_seconds": 8.91,
+    "sha256": "b67460bf1457b01767eac97fa10ef4a971755045b8e73066979a0d3e01f1435c",
+    "evidence": "docs/evidence/windows-acceptance-20261118-writeback-focus/writeback-drive-installed.json"
+  }
+}

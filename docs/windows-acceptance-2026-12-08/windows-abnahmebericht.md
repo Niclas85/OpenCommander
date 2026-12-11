@@ -1,6 +1,6 @@
 # Windows-Abnahme · 8. Dezember 2026
 
-Die laufende Fallmatrix weist **127 bestandene und 31 blockierte Fälle** aus. Von 300 historischen Regressionen sind **68 bestanden, 22 teilweise belegt, 10 blockiert und 200 ungeprüft**. Im separaten Build-708-Nachtrag sind **2 bestanden, 10 teilweise belegt und 2 blockiert**. Die Matrizen nennen den pro Fall tatsächlich geprüften Build. [Fallmatrix](windows-acceptance-cases.csv) · [Mac-Regressionen](windows-mac-regressions-nachtest.csv) · [Build-708-Varianten](windows-build-708-varianten.csv)
+Die laufende Fallmatrix weist **127 bestandene und 31 blockierte Fälle** aus. Von 300 historischen Regressionen sind **69 bestanden, 22 teilweise belegt, 10 blockiert und 199 ungeprüft**. Im separaten Build-708-Nachtrag sind **2 bestanden, 10 teilweise belegt und 2 blockiert**. Die Matrizen nennen den pro Fall tatsächlich geprüften Build. [Fallmatrix](windows-acceptance-cases.csv) · [Mac-Regressionen](windows-mac-regressions-nachtest.csv) · [Build-708-Varianten](windows-build-708-varianten.csv)
 
 Der aktuellste entpackte Prüfbau ist Windows 0.3.25rc13 x64 aus `46c72da`. Die EXE-Prüfsumme lautet `a0c379a1b9fd9dbb73b83682ea18eeb8e16065dc7d7745237d417fec55018b78`. Der Paketstart prüfte den Windows-TLS-Zugriff, den Bildabruf und eine GUI-Kopie. Für die Mac-Referenz ab Build 709 gilt der WebDAV- und pCloud-Nachtrag. [Bildvergleich und Build-709-Nachtrag](windows-macos-708-bildvergleich.md) · [Paketmanifest](../../build/qa-share-unverified-46c72da/artifacts/SHA256SUMS-unpacked)
 
