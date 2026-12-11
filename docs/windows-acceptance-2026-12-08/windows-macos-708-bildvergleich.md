@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 65 | 0 | 10 | 13 | 212 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 14 | 210 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -600,3 +600,9 @@ Der separate automatisierte Windows-Gesamtlauf für `296e5c4` schloss mit 892 be
 REG-NAS-21 bestand. Auf der echten SMB-Freigabe ersetzte ein separater UNC-Dateizugriff nach dem ersten bestätigten Hash ein Byte in einer Unicode-Zieldatei über 1 MiB. Dateikennung, Grösse, Erstellungs- und Schreibzeit blieben erhalten. Unter `dd45d21` endete der Auftrag irrtümlich mit einem Historienbeleg. Unter `48b1a00` erkannte ein neu geöffneter Windows-Lesezugriff ohne Systemcache die abweichende Prüfsumme. Die App blockierte mit dem Dateipfad und erzeugte keinen Beleg.
 
 Eine regulär bestätigte Kopie wurde separat nachträglich geändert. Windows verweigerte Rückgängig nach App-Neustart und liess beide Dateien erhalten. Nach Wiederherstellung des ursprünglichen Bytes und erneutem Verbinden der Testzuordnung entfernte derselbe Historieneintrag die Kopie. Quelle und Kontrolldatei behielten die SHA-256-Werte. Neun gezielte Windows-Tests, der direkte Paketstart und der erneute SMB-Pausenlauf aus REG-NAS-22/27 bestanden. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-21-fresh-read-48b1a00.json) · [Blockierter Abschluss](../../build/qa-smb-fresh-read-48b1a00/after.png) · [Geschütztes Rückgängig](../../build/qa-smb-fresh-read-48b1a00/undo-refused.png) · [Paketmanifest](../../build/qa-smb-fresh-read-48b1a00/artifacts/SHA256SUMS-unpacked)
+
+## ZIP-Ziehgesten und Zielwechsel in 48b1a00
+
+REG-DROP-01 bestand in der entpackten Windows-App. Nach dem Zielwechsel während des Konfliktdialogs blockierten «Beide behalten» und «Ersetzen». Die zwei ursprünglichen Testdateien und beide Marker behielten ihre SHA-256-Werte. Es gab bei beiden Abbrüchen keinen Historieneintrag. Die Kontrollkopie ohne Zielwechsel entsprach der Datei im ZIP.
+
+REG-DROP-02 ist teilweise belegt. Der echte Maus-Drop in den lokalen Bereich behielt zwei führende Leerzeichen und das Unicode-Zeichen im Dateinamen. Der Ordner mit Punkt im Namen und seine Datei blieben unverändert. Windows meldete `CON.txt` bereits beim Öffnen des separaten ZIP als ungültigen Namen. Der Export in den Explorer bleibt offen. Die verwendete Computersteuerung begrenzt den Ziehvorgang auf das Quellfenster. [Prüfprotokoll](../evidence/windows-goal-local/reg-drop-01-02-archive-conflict-and-names-48b1a00.json) · [Ersetzen abgesichert](../../build/qa-drop-conflict-48b1a00/replace-blocked.png) · [Lokale Archiv-Ziehgesten](../../build/qa-drop-conflict-48b1a00/archive-local-names.png) · [Reservierter Windows-Name](../../build/qa-drop-conflict-48b1a00/invalid-windows-name.png)

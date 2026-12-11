@@ -1,0 +1,71 @@
+{
+  "version": "Windows 0.3.25rc13 x64",
+  "package": {
+    "product_commit": "48b1a00",
+    "baseline_manifest_sha256": "9a22b86379543529112ce14d489c4cef3d72f5d418800cec19fff22a59c803d1",
+    "unpacked_manifest_sha256": "3c4af118f74fca53dc37bac953090083e220d85d8a6ec6c703a9ba988627177c",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "35c79c084b022186e9c0a047daa98a09bae0312b6cd45c5e32ee6bc037d4fcaa",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.windows_native"
+        ],
+        "sha256": "35c79c084b022186e9c0a047daa98a09bae0312b6cd45c5e32ee6bc037d4fcaa"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.windows_native"
+        ],
+        "sha256": "7501e7e53fd5c8eca4b3fdb0962cbd02706889e2699228b163855745cf532076"
+      }
+    }
+  },
+  "interaction": "Native Windows mouse gestures against the actual unpacked EXE and an isolated profile",
+  "archive_sha256": "54d53ad8d610daafc257154f346839f713469cadec88860731b3c255553ede4d",
+  "invalid_archive_sha256": "c7bf7709f0382beeb5ed901b66cea7319a444e005ad471d6e00ac8dc153c5506",
+  "status": {
+    "REG-DROP-01": {
+      "result": "passed",
+      "original_destination_sha256": "6764df4f55bd06be12e4917247f1ce422c6103f4b6e1441a17eb781c8d74039e",
+      "replacement_marker_sha256": {
+        "keep_both": "cfee487f8b2ea57dd7d94a30f9111139abc13a262485ef8f7c788697dc475417",
+        "replace": "838b652156800e38a95876023c0c4086f1268c32a954ec767abba0e6c842ffcd"
+      },
+      "blocked_variants": [
+        "Keep both",
+        "Replace"
+      ],
+      "displayed": "Der Zielordner wurde geändert. / The destination folder changed.",
+      "cancelled_history_receipts": 0,
+      "control_completed": true,
+      "target_switch": "Synthetic target only, renamed through the native filesystem while conflict dialog remained open"
+    },
+    "REG-DROP-02": {
+      "result": "partial",
+      "local_name_and_hash_checks": {
+        "Collision.txt": "4f5b49cefd470e8882fc3d765a0fe718d6bacafceb2000d15df0b7dd86a5dc7b",
+        "  Datei-日.txt": "26c142081d8d65aabfaafa89b9ff00d1a2563b3a70064c29df08629dbcb5007b",
+        "Ordner.mit.Punkt/Child.txt": "324a4d37e7492da5d053b40a65b8a1bd09865e6d1e08218c47cffb0664504fde"
+      },
+      "invalid_name": "CON.txt",
+      "visible_error": "Ungültiger Windows-Dateiname / Invalid Windows filename: CON.txt",
+      "explorer": "Opened and verified a genuine empty Explorer destination. The automation API rejected the drag endpoint outside the source window bounds before injecting any mouse input."
+    }
+  },
+  "successful_history_records": [
+    "a64127f1e610425e815e943df1354175",
+    "869b356e0b184925b985973744bdb536",
+    "8ff814671048423fb91557622be21cf5"
+  ],
+  "screenshot_sha256": {
+    "archive-local-names.png": "f86686483f62b4ce747541feb912ae4389284f3dac11fc50230b2aff5662a8a6",
+    "control-copy.png": "7b3bf61c7a8dce2444a3943ff752182cbeb72d7e02ccc46b3c14d61812a2e651",
+    "invalid-windows-name.png": "e792c94682e8f4a333d1a0a595718d1fd9bcc4916a65f754eb7906f4092534a9",
+    "kept-both-blocked.png": "bc45240dcf1541524b2f0df375751211624390c5a978df6ee2b3c41474434fdd",
+    "replace-blocked.png": "5cd839b24d05f2871a0068072f34d15d46ede3a052af849fe6a01587250ccfd3"
+  }
+}
