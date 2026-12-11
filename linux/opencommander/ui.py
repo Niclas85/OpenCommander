@@ -1978,12 +1978,23 @@ class MainWindow(QMainWindow):
         if os.name == 'nt' and selections is None and any(provider_for(self, path) for path in paths):
             self.status.setText(unavailable_message())
             return
+        pcloud_trash = os.name == 'nt' and selections and any(selection.profile['kind'] == 'pcloud' for selection, _ in selections)
+        if pcloud_trash and self.engine.transfers.error:
+            message = ('Kopierwarteschlange nicht lesbar. pCloud-Papierkorb bleibt gesperrt.' if self.language == 'de' else
+                       'Transfer queue unreadable. pCloud trash remains unavailable.')
+            self.status.setText(message)
+            if finished:
+                finished(None, SafetyError(message))
+            return
         engine = self.engine.fork()
         def action():
             return move_to_trash(self, engine, selections) if selections is not None else engine.trash(paths)
         action.engine = engine
         action.reserved = list(dict.fromkeys(pair for path in paths for pair in resources(
             dict(sources=[str(path)], directory=str(path.parent), move=True))))
+        if pcloud_trash:
+            from .windows_mounts import pcloud_trash_mounts
+            action.reserved.extend((root, True) for root in pcloud_trash_mounts(self))
         action.label = ('Entfernen' if self.language == 'de' else 'Remove') + f' · {len(paths)} ' + ('Elemente' if self.language == 'de' else 'items')
         action.finished = finished
         def removed(operation):

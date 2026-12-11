@@ -3622,6 +3622,44 @@ def test_file_model_formats_only_requested_cells_and_handles_invalid_dates(windo
     assert pane.model.data(pane.model.index(0, 1)) == '4.0 KiB'
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows mounted pCloud aliases')
+def test_pcloud_trash_reserves_mounted_aliases(window, monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    from opencommander import cloud_trash, provider_mounts
+    from opencommander.transfers_ui import conflicts, resources
+
+    mounted = tmp_path / 'external mount'
+    mounted.mkdir()
+    monkeypatch.setattr(provider_mounts, '_roots', {mounted})
+    direct = tmp_path / 'direct provider' / 'file.txt'
+    alias = mounted / 'same-object.txt'
+    job = window.engine.transfers.create([alias], window.panes[1].directory, 'keep')
+    job.update(status='paused', manual_pause=True)
+    window.engine.transfers.save(job)
+    card = window.transfers.add(job)
+    launched = []
+
+    def fake_remove(main, engine, selections):
+        launched.append(selections)
+        return dict(records=[])
+
+    monkeypatch.setattr(cloud_trash, 'move_to_trash', fake_remove)
+    selection = SimpleNamespace(profile={'kind': 'pcloud'})
+    finished = []
+    window.run_trash([direct], lambda value, error: finished.append(error), selections=[(selection, None)])
+    assert not launched
+    assert len(window.operation_queue) == 1
+    action = window.operation_queue[0][0]
+    assert conflicts(action.reserved, card.reserved)
+    local = resources(dict(sources=[str(tmp_path / 'local.txt')], directory=str(tmp_path / 'unrelated')))
+    assert not conflicts(action.reserved, local)
+    card.state = 'cancelled'
+    window.engine.transfers.delete(job['id'])
+    window.transfers.pump()
+    wait(QApplication.instance(), lambda: bool(finished))
+    assert len(launched) == 1 and finished == [None]
+
+
 def test_transfer_duration_and_idle_rendering(window, monkeypatch):
     job = window.engine.transfers.create([window.panes[0].directory / 'Grüße.txt'],
                                         window.panes[1].directory, 'keep', [])

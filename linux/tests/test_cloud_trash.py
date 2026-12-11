@@ -1,5 +1,6 @@
 
 from pathlib import Path
+import os
 import pytest
 
 from opencommander import cloud_trash
@@ -40,6 +41,37 @@ def test_trash_commands_never_use_a_local_target(kind, mode_flag):
     assert '--retries' in file and file[file.index('--retries')+1] == '1'
     if mode_flag:
         assert mode_flag in file and mode_flag in folder
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows pCloud and WebDAV aliases')
+def test_mounted_pcloud_aliases_require_provider_trash(tmp_path, monkeypatch):
+    from opencommander import operations, platform_support, windows_mounts
+
+    managed = tmp_path / 'webdav'
+    alias = tmp_path / 'shortcut'
+    main = SimpleNamespace(online_profiles=[], integration_locations=[
+        dict(path='P:/', name='pCloud Drive (P:)'), dict(path='R:/', name='Ordinary WebDAV')])
+    original = platform_support.canonical_path
+
+    def canonical(path):
+        path = Path(path)
+        return managed / path.relative_to(alias) if path.is_relative_to(alias) else original(path)
+
+    monkeypatch.setattr(platform_support, 'canonical_path', canonical)
+    monkeypatch.setattr(windows_mounts, '_pcloud_webdav_roots', frozenset({managed}))
+    from opencommander import provider_mounts
+    monkeypatch.setattr(provider_mounts, '_roots', {managed})
+    original_share = operations.windows_smb_share
+    monkeypatch.setattr(operations, 'windows_smb_share', lambda path: {
+        'Q:': r'\\ewebdav.pcloud.com@SSL\DavWWWRoot', 'R:': r'\\other.test@SSL\DavWWWRoot',
+    }.get(path.drive) or original_share(path))
+    assert cloud_trash.provider_for(main, alias / 'test.txt') == 'pcloud'
+    assert cloud_trash.provider_for(main, Path('Q:/test.txt')) == 'pcloud'
+    assert cloud_trash.provider_for(main, Path('P:/test.txt')) == 'pcloud'
+    assert cloud_trash.provider_for(main, Path('R:/test.txt')) is None
+    assert cloud_trash.provider_for(main, Path(r'\\ewebdav.pcloud.com@SSL\DavWWWRoot\test.txt')) == 'pcloud'
+    assert windows_mounts.pcloud_webdav_url('https://ewebdav.pcloud.com./some%20folder')
+    assert not windows_mounts.pcloud_webdav_url('https://ewebdav.pcloud.com.other.test/')
 
 
 def test_stale_or_ambiguous_selection_never_launches_delete(drive, monkeypatch):

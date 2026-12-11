@@ -13,6 +13,57 @@ import time
 import urllib.request
 
 _known_roots = set()
+_pcloud_webdav_roots = frozenset()
+
+
+def pcloud_webdav_host(host):
+    return host.casefold().rstrip('.') in ('webdav.pcloud.com', 'ewebdav.pcloud.com')
+
+
+def pcloud_webdav_url(url):
+    from urllib.parse import urlsplit
+    try:
+        return pcloud_webdav_host(urlsplit(url).hostname or '')
+    except ValueError:
+        return False
+
+
+def pcloud_webdav_path(main, path):
+    from .operations import windows_smb_share
+    from .provider_mounts import rclone_mount
+    from .external_cloud import profile_at_path, config_for
+
+    mount = rclone_mount(path)
+    if mount:
+        if mount[0] in _pcloud_webdav_roots:
+            return True
+        match = profile_at_path(main, path, {'webdav'})
+        if match:
+            profile, _ = match
+            section = _mount_config_section(config_for(main, profile), profile['id'])
+            return section is None or pcloud_webdav_url(section.get('url', ''))
+        return False
+    share = windows_smb_share(path)
+    return bool(share and pcloud_webdav_host(share.lstrip('\\').split('\\', 1)[0].split('@', 1)[0]))
+
+
+def named_pcloud_mounts(main):
+    from .places_ui import local_provider_kind
+    roots = {Path(root) for root in getattr(main, 'local_cloud_places', ()) if local_provider_kind(root) == 'pcloud'}
+    roots.update(Path(row['path']) for row in getattr(main, 'integration_locations', ()) or ()
+                 if row.get('path') and local_provider_kind(row.get('name', '')) == 'pcloud')
+    return roots
+
+
+def pcloud_trash_mounts(main):
+    from .provider_mounts import mounted_provider_roots
+    from .platform_support import canonical_path
+
+    roots = mounted_provider_roots() | named_pcloud_mounts(main) | {Path.home() / 'pCloud Drive'}
+    roots.update(Path(location['path']) for location in getattr(main, 'integration_locations', ()) or ()
+                 if location.get('path') and pcloud_webdav_path(main, Path(location['path'])))
+    aliases = {canonical_path(root) for root in roots}
+    return roots | aliases
 
 
 def _mount_endpoints(args):
@@ -304,9 +355,11 @@ def register_startup_mounts(paths):
 
 
 def discover():
+    global _pcloud_webdav_roots
     from .provider_mounts import _roots
     from .external_cloud import KINDS
     result = []
+    pcloud_webdav = set()
     running = processes()
     alive = {root for _, _, _, root in running}
     _roots.difference_update(_known_roots - alive)
@@ -316,11 +369,15 @@ def discover():
                                     '--onedrive-drive-id', '--onedrive-root-folder-id'} for arg in args):
             continue
         config = mount_config(args)
-        kind = external_config_kind(config, remote)
+        section = _mount_config_section(config, remote)
+        kind = section.get('type') if section is not None else None
+        if kind == 'webdav' and pcloud_webdav_url(option(args, '--webdav-url', section.get('url', ''))):
+            pcloud_webdav.add(root)
         if kind in KINDS:
             result.append(dict(id='external_' + hashlib.sha256(str(root).encode()).hexdigest()[:16],
                                kind=kind, name=root.name or str(root), external=True, mount_root=str(root),
                                config_path=str(config), remote_base=remote))
+    _pcloud_webdav_roots = frozenset(pcloud_webdav)
     return result
 
 

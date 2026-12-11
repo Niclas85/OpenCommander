@@ -41,6 +41,10 @@ def managed(path):
     return any(root == path or root in path.parents for root in _roots)
 
 
+def mounted_provider_roots():
+    return _roots - _portable_roots
+
+
 def same_mount(a, b):
     a, b = mount_namespace_path(a), mount_namespace_path(b)
     if os.name == 'nt':

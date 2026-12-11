@@ -95,6 +95,7 @@ def cloud_locations(home=None):
     candidates = [home / name for name in ('Dropbox', 'OneDrive', 'Google Drive', 'Nextcloud',
                                             'iCloud', 'iCloud Drive', 'iCloudDrive')]
     if os.name == 'nt':
+        candidates.append(home / 'pCloud Drive')
         candidates.extend(Path(os.environ[key]) for key in ('OneDrive', 'OneDriveConsumer', 'OneDriveCommercial')
                           if os.environ.get(key))
         try:
