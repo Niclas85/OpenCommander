@@ -76,8 +76,9 @@ def server_digest(engine, path, size, timeout=20):
                profile['remote_base'] + relative, '--stat', '--hash',
                '--retries', '1', '--low-level-retries', '1', '--contimeout', '5s', '--timeout', '10s']
     engine.check_cancel()
+    env = dict(host_environment(), RCLONE_USE_JSON_LOG='true')
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, text=True, env=host_environment()) as process:
+                          stderr=subprocess.PIPE, encoding='utf-8', env=env) as process:
         deadline = time.monotonic() + timeout
         try:
             while True:

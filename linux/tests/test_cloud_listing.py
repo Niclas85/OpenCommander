@@ -148,6 +148,51 @@ def test_provider_errors_distinguish_throttling_from_permissions_and_login(messa
     assert error.retryable is retryable and 'PRIVATE_FIXTURE' not in str(error)
 
 
+@pytest.mark.parametrize('diagnostic', [
+    '2026/12/11 11:00:00 ERROR : Unauthorized report.txt: failed to list: connection reset by peer',
+    '{"level":"error","object":"401 Unauthorized.txt","msg":"failed to list: connection reset by peer"}',
+    'Failed to lsjson: Get "https://example.test/401 Unauthorized report.txt": connection reset by peer',
+])
+def test_cloud_error_with_auth_words_in_path_keeps_cache_and_reloads(monkeypatch, diagnostic):
+    listings = CloudListings()
+    key = ('dropbox', 'config', 'fixture:', '/fixture')
+    cancel = threading.Event()
+    initial = [{'Name': 'visible-before.txt'}]
+    replacement = [{'Name': 'visible-after.txt'}]
+    monkeypatch.setattr(cloud_listing, 'query', lambda *_: initial)
+    assert listings.read(key, [], cancel) == initial
+
+    error = cloud_listing.provider_error(diagnostic)
+    assert error.retryable and 'Temporary cloud connection error' in str(error)
+    assert 'Sign in again' not in str(error) and 'report.txt' not in str(error)
+
+    def unavailable(*_):
+        raise error
+
+    monkeypatch.setattr(cloud_listing, 'query', unavailable)
+    stale = listings.read(key, [], cancel)
+    assert stale == initial and 'Cached listing' in stale.warning
+    monkeypatch.setitem(listings.cooldowns, key, (time.monotonic() - 1, error))
+    monkeypatch.setattr(cloud_listing, 'query', lambda *_: replacement)
+    assert listings.read(key, [], cancel) == replacement
+
+
+@pytest.mark.parametrize(('diagnostic', 'auth_failed', 'may_renew'), [
+    ('2026/12/11 11:00:00 ERROR : Unauthorized report.txt: 403 permission denied', False, False),
+    ('{"level":"error","object":"Unauthorized report.txt","msg":"HTTP 403: access denied"}', False, False),
+    ('{"level":"error","object":"ordinary.txt","msg":"HTTP status code: 401 ({})"}', True, True),
+    ('401 Unauthorized: InvalidAuthenticationToken', True, True),
+    ('googleapi: Error 401: Request had invalid authentication credentials', True, True),
+    ('oauth2: cannot fetch token: 400 Bad Request\nResponse: {"error":"invalid_grant"}', True, False),
+])
+def test_cloud_auth_requires_provider_diagnostic_evidence(diagnostic, auth_failed, may_renew):
+    error = cloud_listing.provider_error(diagnostic)
+    assert ('Sign in again' in str(error)) is auth_failed
+    assert error.retry_authorization is may_renew
+    assert not error.retryable
+    assert 'report.txt' not in str(error)
+
+
 @pytest.mark.parametrize('message', ['507 Insufficient Storage', '403 storageQuotaExceeded',
                                      'storage quota exceeded', 'insufficient_space'])
 def test_storage_quota_requests_freeing_space_without_retrying_or_exposing_provider_output(message):

@@ -1,6 +1,7 @@
 """Bounded, read-only cloud queries with coalescing and an explicit stale cache."""
 from collections import OrderedDict
 import json
+import re
 import subprocess
 import threading
 import time
@@ -24,27 +25,67 @@ class CloudRows(list):
         self.warning = warning
 
 
+_TEXT_LOG_PREFIX = re.compile(r'^\d{4}[-/]\d{2}[-/]\d{2}[ T]\S+\s+(ERROR|NOTICE|CRITICAL)\s*:\s*')
+_QUOTED_TEXT = re.compile(r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""")
+_JSON_ERROR_CODE = re.compile(r'(?<!\\)"(?:error|code)"\s*:\s*"([a-z_]+)"', re.IGNORECASE)
+_UNAUTHORIZED_STATUS = re.compile(
+    r'^401(?:[ \t]+unauthorized)?(?=$|[:,]|[ \t]*$|[ \t]+\{)'
+    r'|\b(?:http(?:\s+(?:error|status(?:\s+code)?))?|status(?:\s+code)?|googleapi:\s*error)'
+    r'\s*:?\s*401(?=$|[\s:,])', re.MULTILINE)
+_AUTH_REASON = re.compile(
+    r"(?:^|:\s*)(?:invalid_grant|invalid_access_token|expired_access_token|invalidauthenticationtoken|"
+    r"token expired|couldn't decrypt password|invalid credentials|invalid session)(?=$|[\s:,])"
+    r"|(?:^|:\s*)unauthorized(?=$|[:,]|\s*$)", re.MULTILINE)
+
+
+def _provider_messages(stderr):
+    messages = []
+    for line in stderr.splitlines():
+        line = line.strip()
+        if line.startswith('{'):
+            try:
+                record = json.loads(line)
+            except ValueError:
+                record = None
+            if isinstance(record, dict) and 'level' in record and isinstance(record.get('msg'), str):
+                if record['level'] not in ('error', 'warning', 'notice', 'critical', 'fatal'):
+                    continue
+                # rclone keeps the affected object name separate from the diagnostic.
+                line = record['msg']
+        elif prefix := _TEXT_LOG_PREFIX.match(line):
+            line = line[prefix.end():]
+            if prefix[1] == 'ERROR':
+                _, separator, diagnostic = line.partition(': ')
+                if separator:
+                    line = diagnostic
+        messages.extend(_JSON_ERROR_CODE.findall(line))
+        messages.append(_QUOTED_TEXT.sub(' ', line))
+    return '\n'.join(messages).lower()
+
+
 def provider_error(stderr):
     # Only classify stderr: never display provider output or credential fragments.
-    value = stderr.lower()
+    value = _provider_messages(stderr)
     if '421' in value and icloud_session_expired(value):
         return CloudError(icloud_session_message())
     if 'defaultperminuteperproject' in value:
         return CloudError('Google-Anfragelimit der gemeinsamen Anwendung erreicht. Unter Einstellungen → Online-Orte '
                           'eine eigene Google-Client-ID verwenden und erneut anmelden. Bitte mindestens eine Minute warten. / '
                           'Google application quota exceeded; configure your own Google client ID and sign in again.', True, 60)
-    if any(term in value for term in ('invalid_grant', 'unauthorized', '401', 'token expired',
-                                      'invalid_access_token', 'expired_access_token', 'invalidauthenticationtoken',
-                                      "couldn't decrypt password", 'invalid credentials', 'invalid session')):
+    unauthorized_status = _UNAUTHORIZED_STATUS.search(value)
+    if unauthorized_status or _AUTH_REASON.search(value):
         return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again',
-                          retry_authorization='invalid_grant' not in value and any(term in value for term in
-                              ('401', 'token expired', 'expired_access_token', 'invalidauthenticationtoken')))
+                          retry_authorization='invalid_grant' not in value and (
+                              bool(unauthorized_status) or any(term in value for term in
+                                  ('token expired', 'expired_access_token', 'invalidauthenticationtoken'))))
     if any(term in value for term in ('insufficient storage', 'storage quota exceeded', 'storagequotaexceeded', 'insufficient_space')):
         return CloudError('Cloud-Speicher voll. Speicherplatz freigeben und erneut versuchen. / '
                           'Cloud storage is full. Free some space and try again.')
     if any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
                                       'quota exceeded', '429', 'too many requests')):
         return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
+    if 'permission denied' in value or 'access denied' in value:
+        return CloudError('Cloud-Zugriff verweigert. Freigabe und Berechtigungen prüfen. / Cloud access denied')
     if any(term in value for term in ('timeout', 'timed out', 'temporary failure', 'connection reset',
                                       'connection refused', 'network is unreachable', 'no such host',
                                       'server error', '503 service', 'bad gateway', '504 gateway', '500 internal')):
@@ -55,9 +96,10 @@ def provider_error(stderr):
 def query(command, cancel, deadline, *, environment=None):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
+    env = dict(host_environment() if environment is None else environment, RCLONE_USE_JSON_LOG='true')
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, encoding='utf-8',
-                          env=host_environment() if environment is None else environment) as process:
+                          env=env) as process:
         try:
             while True:
                 if cancel.is_set():
