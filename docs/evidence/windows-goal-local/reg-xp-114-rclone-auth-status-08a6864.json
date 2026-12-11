@@ -290,5 +290,42 @@
     "build/qa-cloud-draft-08a6864/native/08a6864/pcloud-expired-de-reconnect.png": "2f0582039135ea0a4049883cb5b77c34df82fac52ce0818cae63eb04393201c4",
     "build/qa-cloud-draft-08a6864/native/08a6864/pcloud-quota-de.png": "c07fbe66312ca0fb378317b920c5ba8c42c1d07a9e5a726dd82331059bcd1bc2",
     "build/qa-cloud-draft-08a6864/native/08a6864/pcloud-temporary-de-reconnect.png": "0d6e6631bea7ef97b30840bf7a3d83445ec0cfa4464c3bddd69a6081b8448e30"
+  },
+  "package_archive": {
+    "commit": "08a6864",
+    "files": 677,
+    "zip_sha256": "ea74d33d62dec6c85b824dd9aed44cdff2cb67f261eb93283bde772e3489fec9",
+    "zip_bytes": 115129884,
+    "exe_sha256": "5099287180cfc947e521d4e31295b4fc9964bd952597f85fa7641d3687eab91a",
+    "manifest_sha256": "c0cdf0e7aa95fc27e8c216b5c4ab6575e192b22c9ac94ff6578e5a307568bac4"
+  },
+  "linux_diagnostic_control": {
+    "platform": "linux",
+    "checks": {
+      "rclone_401": {
+        "authorization_error": true,
+        "retryable": false
+      },
+      "expired_token": {
+        "authorization_error": true,
+        "retryable": false
+      },
+      "quota": {
+        "authorization_error": false,
+        "retryable": true
+      },
+      "file_name": {
+        "authorization_error": false,
+        "retryable": false
+      },
+      "server_failure": {
+        "authorization_error": false,
+        "retryable": true
+      }
+    }
+  },
+  "packaged_icloud_view": {
+    "path": "build/qa-cloud-draft-08a6864/packaged-icloud/icloud.png",
+    "sha256": "2467629c173afe5b7bb986bcb243910f46c901d7edbd383f2e6d5cd5aded28ba"
   }
 }
