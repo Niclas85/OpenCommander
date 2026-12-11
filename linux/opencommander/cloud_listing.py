@@ -1,10 +1,13 @@
 """Bounded, read-only cloud queries with coalescing and an explicit stale cache."""
 from collections import OrderedDict
+from contextlib import contextmanager
 import json
+import os
 import re
 import subprocess
 import threading
 import time
+from weakref import WeakValueDictionary
 
 from .cloud_config import (icloud_session_expired, icloud_session_message,
                            icloud_web_approval_required, icloud_web_approval_message)
@@ -200,6 +203,7 @@ class CloudListings:
     def __init__(self):
         self.lock = threading.Lock()
         self.waiters = {}
+        self.configuration_locks = WeakValueDictionary()
         self.cache = OrderedDict()
         self.cooldowns = {}
         self.revision = 0
@@ -213,7 +217,7 @@ class CloudListings:
             self.cache.clear()
             self.cooldowns.clear()
 
-    def read(self, key, command, cancel, timeout=30):
+    def read(self, key, command, cancel, timeout=30, *, configuration=None):
         deadline = time.monotonic() + timeout
         with self.lock:
             self.request_serial += 1
@@ -232,7 +236,7 @@ class CloudListings:
                 if cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
                 try:
-                    rows = self._read(key, command, waiters, deadline, request_id)
+                    rows = self._read(key, command, waiters, deadline, request_id, configuration)
                 except CloudError:
                     if cancel.is_set():
                         raise RuntimeError('Abgebrochen / Cancelled') from None
@@ -248,7 +252,32 @@ class CloudListings:
                 if not waiters.requests:
                     del self.waiters[key]
 
-    def _read(self, key, command, waiters, deadline, request_id):
+    @contextmanager
+    def _configuration_access(self, configuration, waiters, deadline):
+        if configuration is None:
+            yield
+            return
+        key = os.path.normcase(os.path.abspath(configuration))
+        with self.lock:
+            gate = self.configuration_locks.get(key)
+            if gate is None:
+                gate = self.configuration_locks[key] = threading.Lock()
+        # Distinct folder reads can both refresh credentials in the same file.
+        while True:
+            if waiters.is_set():
+                raise RuntimeError('Abgebrochen / Cancelled')
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise CloudError('Cloud-Konfiguration ist belegt. Ordner erneut laden. / '
+                                 'Cloud configuration is busy. Reload the folder.', True)
+            if gate.acquire(timeout=min(.05, remaining)):
+                break
+        try:
+            yield
+        finally:
+            gate.release()
+
+    def _read(self, key, command, waiters, deadline, request_id, configuration):
         now = time.monotonic()
         with self.lock:
             cached = self.cache.get(key)
@@ -265,8 +294,9 @@ class CloudListings:
             with self.lock:
                 revision = self.revision
             try:
-                rows = (query(command, waiters, deadline, provider_kind=provider_kind)
-                        if provider_kind == 'iclouddrive' else query(command, waiters, deadline))
+                with self._configuration_access(configuration, waiters, deadline):
+                    rows = (query(command, waiters, deadline, provider_kind=provider_kind)
+                            if provider_kind == 'iclouddrive' else query(command, waiters, deadline))
             except CloudError as error:
                 # OneDrive may reject a cached bearer while rclone is renewing the session.
                 # A fresh read sees the latest private config; never retry a write or revocation.

@@ -108,6 +108,43 @@ def test_parallel_panes_share_one_request_and_wait_can_be_cancelled(monkeypatch)
     assert len(calls) == 1
 
 
+def test_distinct_listings_wait_for_same_configuration_without_blocking_other_files(tmp_path, monkeypatch):
+    listings = CloudListings()
+    entered, release = threading.Event(), threading.Event()
+    config = tmp_path / 'rclone.conf'
+    separate = tmp_path / 'separate.conf'
+    calls = []
+
+    def query(command, cancel, deadline):
+        name = command[0]
+        calls.append(name)
+        if name == 'first':
+            entered.set()
+            assert release.wait(4)
+        return [{'Name': name}]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        first = pool.submit(listings.read, 'a', ['first'], threading.Event(), configuration=config)
+        try:
+            assert entered.wait(3)
+            queued = pool.submit(listings.read, 'b', ['queued'], threading.Event(), configuration=config)
+            aborted = threading.Event()
+            waiting = pool.submit(listings.read, 'c', ['cancelled'], aborted, configuration=config)
+            other = pool.submit(listings.read, 'd', ['independent'], threading.Event(), configuration=separate)
+            assert other.result(3) == [{'Name': 'independent'}]
+            aborted.set()
+            with pytest.raises(RuntimeError, match='Abgebrochen'):
+                waiting.result(3)
+            assert calls == ['first', 'independent']
+            assert not queued.done()
+        finally:
+            release.set()
+        assert first.result(3) == [{'Name': 'first'}]
+        assert queued.result(3) == [{'Name': 'queued'}]
+    assert calls == ['first', 'independent', 'queued']
+
+
 @pytest.mark.parametrize('cancel_both', [False, True])
 def test_listing_transport_follows_all_waiters_when_first_reader_cancels(monkeypatch, cancel_both):
     listing = CloudListings()

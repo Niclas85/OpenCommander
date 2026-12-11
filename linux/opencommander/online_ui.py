@@ -272,7 +272,8 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     # One cache per window/profile session; no credentials or listings on disk.
     main.__dict__.setdefault('cloud_listings', CloudListings())
     key = (profile['kind'], config_path, remote, str(root))
-    rows = main.cloud_listings.read(key, command, cancel, timeout)
+    rows = main.cloud_listings.read(key, command, cancel, timeout,
+                                    configuration=config_path if os.name == 'nt' else None)
     result = []
     for row in rows:
         name = row.get('Name')
