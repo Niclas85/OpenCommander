@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 21 | 203 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 22 | 202 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -648,3 +648,11 @@ Der automatisierte Windows-Gesamtlauf für `e4491ac` schloss mit 899 bestandenen
 REG-CLOUD-42 ist teilweise belegt. Unter `717728b` traf der frühere pfadbasierte Schreibaufruf im kontrollierten Vergleich den inzwischen eingesetzten Ersatz. Mit `c1f3d91` prüfen Google Drive, Dropbox und OneDrive den angezeigten Eintrag vor dem Schreiben. Bei einem bereits sichtbaren Namenswechsel wurde keine Freigabe gesendet. Wenn sich die Namen erst nach der Prüfung änderten, traf der einzelne Schreibaufruf die bestätigte Objekt-ID. SHA-256 des Originals und des Ersatzes blieb gleich. Der kontrollierte Adapter bestätigte einen Google-Leselink ohne Auffindbarkeit, den Graph-Aufruf mit geerbten Berechtigungen sowie die Wiederverwendung des bestehenden Dropbox-Viewer-Links.
 
 In Windows bieten direkt verbundene Konten die Freigabe nur bei verifizierbarer Objekt-ID an. Freigaben für externe Mounts lassen sich über die Anbieterwebsite verwalten. Der native Nachtest verwendete tatsächliche Qt-Menüs und einen kontrollierten HTTPS-Adapter. Es entstanden keine Anbieterfreigaben. 111 gezielte Windows-Tests und der Paketstart bestanden. Die Live-Variante mit Namenswechsel, externer Rechteprüfung und Widerruf bleibt offen. [Prüfprotokoll](../evidence/windows-goal-local/reg-cloud-42-object-bound-share-c1f3d91.json) · [Abgewiesener Namenswechsel](../../build/qa-cloud-share-object-c1f3d91/native/drive-before/share.png) · [Paketmanifest](../../build/qa-cloud-share-object-c1f3d91/artifacts/SHA256SUMS-unpacked)
+
+## Sprache und Ordnerinhalt im Windows-Freigabedialog
+
+REG-XP-111 ist teilweise belegt. Windows `e9390f5` zeigt Deutsch und Englisch durchgehend vom Kontextmenü bis zur Antwort. Der Ordnername mit japanischen Zeichen, Prozentzeichen und `%@` blieb unverändert. Der Dialog erklärt den Lesezugriff auf den Ordnerinhalt. Abbrechen vor der Bestätigung sendete in acht Varianten keine Freigabeanfrage. Nach ausdrücklicher Bestätigung erhielt nur der kontrollierte Testadapter eine Anfrage. Die simulierte Ablehnung wegen der Kontorichtlinie erschien vollständig in der gewählten Sprache.
+
+Die native Qt-Prüfung erfasste Hell und Dunkel bei 100 und 150 Prozent Skalierung sowie den schmalen Freigabedialog mit 490 logischen Pixeln Breite. Die Skalierung wurde pro Prüfprozess gesetzt. Der Paketstart und drei gezielte Dialogtests bestanden. Die Windows-Sprachwahl bietet Deutsch und Englisch. Die französische und japanische Oberfläche aus der Mac-Referenz bleiben offen. [Prüfprotokoll](../evidence/windows-goal-local/reg-xp-111-share-folder-language-e9390f5.json) · [Deutsch bei 150 Prozent](../../build/qa-share-language-e9390f5/de-1.5-light/confirmation.png) · [Englische Fehlermeldung im Dunkelmodus](../../build/qa-share-language-e9390f5/en-1.5-dark/denied.png) · [Paketmanifest](../../build/qa-share-language-e9390f5/artifacts/SHA256SUMS-unpacked)
+
+Der vollständige automatisierte Lauf für `717728b` ergab 907 bestandene und 8 übersprungene Tests. Alle 915 IDs wurden gegen 58 JUnit-Dateien abgeglichen. Der anfängliche Geräteprotokollfehler bestand im isolierten Nachtest und im erneut gelaufenen Block. [Automatisierter Gesamtlauf](../evidence/windows-goal-local/windows-automated-suite-717728b.json)

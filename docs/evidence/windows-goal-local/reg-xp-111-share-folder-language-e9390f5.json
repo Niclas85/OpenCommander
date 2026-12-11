@@ -1,0 +1,219 @@
+{
+  "case": "REG-XP-111",
+  "version": "Windows 0.3.25rc13 x64",
+  "package": {
+    "product_commit": "e9390f5",
+    "baseline_manifest_sha256": "825fbd931ea86dd4e9208974052a9e37e828bea39f14c04b3bedd21139aa7029",
+    "unpacked_manifest_sha256": "c8b92d495cbc8d322d5dc708fd69965189155ab7df12a32e603f362264a110e5",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "03cc2833992e5effb045455927d3b1448d1d33ab9b356ba523bee8edfdef131a",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions"
+        ],
+        "sha256": "03cc2833992e5effb045455927d3b1448d1d33ab9b356ba523bee8edfdef131a"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions"
+        ],
+        "sha256": "7d8f7cc52e0668a7e845f62a251f6ab20045d8eb9364965a8e91665c2be069c1"
+      }
+    }
+  },
+  "transport": "Native Windows Qt package-matched source and a controlled cloud folder, no provider calls",
+  "variants": {
+    "de-1-light": {
+      "menu": "Teilen mit Link …",
+      "language": "de",
+      "available_languages": [
+        "de",
+        "en"
+      ],
+      "theme": "light",
+      "forced_qt_scale": 1.0,
+      "title": "Teilen mit Link",
+      "folder_title": "Cloud QA · Projektordner 日本語 %@ 100%",
+      "warning": "Jede Person mit dem Link kann diesen Ordner und seinen Inhalt lesen. OpenCommander setzt kein Ablaufdatum. Freigaben lassen sich auf der Website des Anbieters verwalten.",
+      "dismiss": "Abbrechen",
+      "device_pixel_ratio": 1.0,
+      "requests_before_confirmation_or_on_cancel": 0,
+      "localized_rejection": "Der Anbieter verweigert öffentliche Freigaben. Kontorichtlinie und Berechtigungen prüfen.",
+      "confirmed_requests": 1,
+      "local_control_sha256": "c209e9aa646bbf44da9e39096ba964386009f046f539359d607eec290cfd6a7d"
+    },
+    "de-1-dark": {
+      "menu": "Teilen mit Link …",
+      "language": "de",
+      "available_languages": [
+        "de",
+        "en"
+      ],
+      "theme": "dark",
+      "forced_qt_scale": 1.0,
+      "title": "Teilen mit Link",
+      "folder_title": "Cloud QA · Projektordner 日本語 %@ 100%",
+      "warning": "Jede Person mit dem Link kann diesen Ordner und seinen Inhalt lesen. OpenCommander setzt kein Ablaufdatum. Freigaben lassen sich auf der Website des Anbieters verwalten.",
+      "dismiss": "Abbrechen",
+      "device_pixel_ratio": 1.0,
+      "requests_before_confirmation_or_on_cancel": 0,
+      "localized_rejection": "Der Anbieter verweigert öffentliche Freigaben. Kontorichtlinie und Berechtigungen prüfen.",
+      "confirmed_requests": 1,
+      "local_control_sha256": "c209e9aa646bbf44da9e39096ba964386009f046f539359d607eec290cfd6a7d"
+    },
+    "de-1.5-light": {
+      "menu": "Teilen mit Link …",
+      "language": "de",
+      "available_languages": [
+        "de",
+        "en"
+      ],
+      "theme": "light",
+      "forced_qt_scale": 1.5,
+      "small_dialog_width": 490,
+      "title": "Teilen mit Link",
+      "folder_title": "Cloud QA · Projektordner 日本語 %@ 100%",
+      "warning": "Jede Person mit dem Link kann diesen Ordner und seinen Inhalt lesen. OpenCommander setzt kein Ablaufdatum. Freigaben lassen sich auf der Website des Anbieters verwalten.",
+      "dismiss": "Abbrechen",
+      "device_pixel_ratio": 1.5,
+      "requests_before_confirmation_or_on_cancel": 0,
+      "localized_rejection": "Der Anbieter verweigert öffentliche Freigaben. Kontorichtlinie und Berechtigungen prüfen.",
+      "confirmed_requests": 1,
+      "local_control_sha256": "c209e9aa646bbf44da9e39096ba964386009f046f539359d607eec290cfd6a7d"
+    },
+    "de-1.5-dark": {
+      "menu": "Teilen mit Link …",
+      "language": "de",
+      "available_languages": [
+        "de",
+        "en"
+      ],
+      "theme": "dark",
+      "forced_qt_scale": 1.5,
+      "title": "Teilen mit Link",
+      "folder_title": "Cloud QA · Projektordner 日本語 %@ 100%",
+      "warning": "Jede Person mit dem Link kann diesen Ordner und seinen Inhalt lesen. OpenCommander setzt kein Ablaufdatum. Freigaben lassen sich auf der Website des Anbieters verwalten.",
+      "dismiss": "Abbrechen",
+      "device_pixel_ratio": 1.5,
+      "requests_before_confirmation_or_on_cancel": 0,
+      "localized_rejection": "Der Anbieter verweigert öffentliche Freigaben. Kontorichtlinie und Berechtigungen prüfen.",
+      "confirmed_requests": 1,
+      "local_control_sha256": "c209e9aa646bbf44da9e39096ba964386009f046f539359d607eec290cfd6a7d"
+    },
+    "en-1-light": {
+      "menu": "Share with link …",
+      "language": "en",
+      "available_languages": [
+        "de",
+        "en"
+      ],
+      "theme": "light",
+      "forced_qt_scale": 1.0,
+      "title": "Share with link",
+      "folder_title": "Cloud QA · Projektordner 日本語 %@ 100%",
+      "warning": "Anyone with the link can read this folder and its contents. OpenCommander does not set an expiry date. Manage sharing on the provider website.",
+      "dismiss": "Cancel",
+      "device_pixel_ratio": 1.0,
+      "requests_before_confirmation_or_on_cancel": 0,
+      "localized_rejection": "The provider denied public sharing. Check account policy and permissions.",
+      "confirmed_requests": 1,
+      "local_control_sha256": "c209e9aa646bbf44da9e39096ba964386009f046f539359d607eec290cfd6a7d"
+    },
+    "en-1-dark": {
+      "menu": "Share with link …",
+      "language": "en",
+      "available_languages": [
+        "de",
+        "en"
+      ],
+      "theme": "dark",
+      "forced_qt_scale": 1.0,
+      "title": "Share with link",
+      "folder_title": "Cloud QA · Projektordner 日本語 %@ 100%",
+      "warning": "Anyone with the link can read this folder and its contents. OpenCommander does not set an expiry date. Manage sharing on the provider website.",
+      "dismiss": "Cancel",
+      "device_pixel_ratio": 1.0,
+      "requests_before_confirmation_or_on_cancel": 0,
+      "localized_rejection": "The provider denied public sharing. Check account policy and permissions.",
+      "confirmed_requests": 1,
+      "local_control_sha256": "c209e9aa646bbf44da9e39096ba964386009f046f539359d607eec290cfd6a7d"
+    },
+    "en-1.5-light": {
+      "menu": "Share with link …",
+      "language": "en",
+      "available_languages": [
+        "de",
+        "en"
+      ],
+      "theme": "light",
+      "forced_qt_scale": 1.5,
+      "small_dialog_width": 490,
+      "title": "Share with link",
+      "folder_title": "Cloud QA · Projektordner 日本語 %@ 100%",
+      "warning": "Anyone with the link can read this folder and its contents. OpenCommander does not set an expiry date. Manage sharing on the provider website.",
+      "dismiss": "Cancel",
+      "device_pixel_ratio": 1.5,
+      "requests_before_confirmation_or_on_cancel": 0,
+      "localized_rejection": "The provider denied public sharing. Check account policy and permissions.",
+      "confirmed_requests": 1,
+      "local_control_sha256": "c209e9aa646bbf44da9e39096ba964386009f046f539359d607eec290cfd6a7d"
+    },
+    "en-1.5-dark": {
+      "menu": "Share with link …",
+      "language": "en",
+      "available_languages": [
+        "de",
+        "en"
+      ],
+      "theme": "dark",
+      "forced_qt_scale": 1.5,
+      "title": "Share with link",
+      "folder_title": "Cloud QA · Projektordner 日本語 %@ 100%",
+      "warning": "Anyone with the link can read this folder and its contents. OpenCommander does not set an expiry date. Manage sharing on the provider website.",
+      "dismiss": "Cancel",
+      "device_pixel_ratio": 1.5,
+      "requests_before_confirmation_or_on_cancel": 0,
+      "localized_rejection": "The provider denied public sharing. Check account policy and permissions.",
+      "confirmed_requests": 1,
+      "local_control_sha256": "c209e9aa646bbf44da9e39096ba964386009f046f539359d607eec290cfd6a7d"
+    }
+  },
+  "screenshot_sha256": {
+    "de-1-dark/confirmation.png": "35b413b8a4279efc2573b60dc78373c9dc2d50af5e9bd6830fc8197b7a253693",
+    "de-1-dark/denied.png": "06eda5f34664816bdc234a76a8e47241da0f2fc0c3ef8b7e314b23166b43f61c",
+    "de-1-light/confirmation.png": "850edf20e260e5d0ab05444ddf0eb3b2ccef6da02b8991dd7140a56a32fac150",
+    "de-1-light/denied.png": "86c7355e6b4e463ca1c809abbf59d515fd9cba29e1daea9fe703734d72d8533d",
+    "de-1.5-dark/confirmation.png": "cf2d26b6dd92873482f0eb1b163b8401c21555f9477298e7b8e3656a4980e047",
+    "de-1.5-dark/denied.png": "a48fe1723244b2bee69d12173793d7eb6d00e2a814c5328ae3aa1fbe6e58a277",
+    "de-1.5-light/confirmation.png": "7444e6550aa2d3f398c179452777c025790bc483af2cea5bc14c49436daed7d9",
+    "de-1.5-light/denied.png": "461c1c5f2a4247345eb26a54a6ad9dd83c8747d6f8bf41c2fa4ac8a964bb1b14",
+    "en-1-dark/confirmation.png": "1c21bedef71b939299151f5c42ff36d39c55cbb4581e6a898f38c01df1508b7e",
+    "en-1-dark/denied.png": "a785ec18be7b556b0d0fa9110ebca88a630a0c196b5da50768d1ca7cb28c612b",
+    "en-1-light/confirmation.png": "bc4bf5966914bf8df567a201b7e45e782dff60554acfd03156468bfcff72f4d4",
+    "en-1-light/denied.png": "5bb4955a663198b0d92d94bf7229e1a0f4dee975b0a485a968155c2bdf68cfb7",
+    "en-1.5-dark/confirmation.png": "26c791de94a3ea99d5153911d1f84febcc97daa398f28361bb22a1b1fcd07a4e",
+    "en-1.5-dark/denied.png": "973a21a4e931988696864b80fd3d29a5501ef7e7b3f582a637aae763679b7bc0",
+    "en-1.5-light/confirmation.png": "7ebb476f2438c70e00fb0065f9b5e8552f3e361ab4e97f52958952d8411a9f99",
+    "en-1.5-light/denied.png": "b0be7690f586eb9083e9d26c9a574ec3098ddd1be2e55aaf19f2af460e273cc6"
+  },
+  "targeted_windows_tests": {
+    "tests": 3,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "targeted_junit_sha256": "b949851beddfb56df815779188d3a92dd4bc844f9c090d3a5ee5ab7357301575",
+  "package_start": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "status": "partial",
+  "pending": "French and Japanese application-language editions shown on macOS are not available in the Windows language dropdown.",
+  "scale_scope": "Per-process Qt scale factor on a native Windows platform. No system DPI settings changed."
+}
