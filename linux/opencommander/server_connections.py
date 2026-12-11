@@ -254,7 +254,7 @@ def verify_webdav(state_dir, profile, section, password, cancel):
     env = credential_environment(candidate, profile)
     prefix = 'RCLONE_CONFIG_' + profile['id'].upper() + '_'
     env.update({prefix + key.upper(): value for key, value in section.items()})
-    command = [binary, '--config', os.devnull, 'lsjson', profile['id'] + ':',
+    command = [binary, '--config', 'NUL' if os.name == 'nt' else os.devnull, 'lsjson', profile['id'] + ':',
                '--dirs-only', '--max-depth', '1', '--contimeout', '5s', '--timeout', '7s', '--retries', '1', '--low-level-retries', '1']
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')

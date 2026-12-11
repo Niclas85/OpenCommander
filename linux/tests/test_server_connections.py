@@ -232,6 +232,7 @@ def test_webdav_sign_in_uses_tls_and_does_not_store_credentials(tmp_path, monkey
     assert 'secret fixture' not in str(result.value)
     command, args = calls[-1]
     assert 'secret fixture' not in str(command) and '--dirs-only' in command
+    assert command[2] == ('NUL' if os.name == 'nt' else os.devnull)
     assert args['env']['RCLONE_NO_CHECK_CERTIFICATE'] == 'false'
     assert 'RCLONE_WEBDAV_AUTH_REDIRECT' not in args['env']
     assert args['env']['RCLONE_CONFIG_OC_FIXTURE_AUTH_REDIRECT'] == 'false'
