@@ -1,0 +1,237 @@
+{
+  "case": "REG-NAS-10",
+  "build": {
+    "product_commit": "9f17584",
+    "baseline_manifest_sha256": "f08456b6b5728d8e30c59497f08235dec0461e316c345c074fd69933bcb060d8",
+    "unpacked_manifest_sha256": "ba0630a9456884b083b6804036d2cf8c46d12b16dbb98b59fe28f1aaa27f8824",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "eabfda1907fbfe3bdbeed845c5b5601c9ca9bdd109b90df95b73a599e9e55fd4",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations"
+        ],
+        "sha256": "eabfda1907fbfe3bdbeed845c5b5601c9ca9bdd109b90df95b73a599e9e55fd4"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations"
+        ],
+        "sha256": "a8be4dcb238e1712b8479a01f7ec922a1385c3a0dd847c6c4dbbabaa7d15f1cb"
+      }
+    }
+  },
+  "variants": {
+    "occupied": {
+      "operation": "75088356497545e387c801159d5de2fa",
+      "initial_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "refusal": {
+        "code": "source_occupied",
+        "status": "Rückgängig gestoppt. Der ursprüngliche Pfad ist belegt.\nZ:\\OpenCommander-QA-REG-NAS-10-pep4wqzv\\a-Dokument.txt",
+        "history": [
+          "75088356497545e387c801159d5de2fa"
+        ]
+      },
+      "success": {
+        "code": null,
+        "status": "Abgeschlossen",
+        "history": []
+      },
+      "confirmed_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "paused_control_unchanged": true
+    },
+    "bad-read": {
+      "operation": "979308167b39421192691e33e6711125",
+      "initial_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "refusal": {
+        "code": "destination_changed",
+        "status": "Undo stopped. The destination changed or could not be verified.\nZ:\\OpenCommander-QA-REG-NAS-10-s3h3_65c\\.OpenCommanderTrash-d8d1c7631ab14dc28fe1d22e20684dfa\\b-Wiederherstellen",
+        "history": [
+          "979308167b39421192691e33e6711125"
+        ]
+      },
+      "success": {
+        "code": null,
+        "status": "Completed",
+        "history": []
+      },
+      "confirmed_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "paused_control_unchanged": true
+    },
+    "before-rename": {
+      "operation": "c1d5d061967f4ad18027bfa4fdcc0cbd",
+      "initial_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "persisted_rename_intent": true,
+      "success": {
+        "code": null,
+        "status": "Abgeschlossen",
+        "history": []
+      },
+      "confirmed_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "paused_control_unchanged": true
+    },
+    "after-rename": {
+      "operation": "becb48f7cae04f809e90977451700a52",
+      "initial_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "persisted_rename_intent": true,
+      "success": {
+        "code": null,
+        "status": "Abgeschlossen",
+        "history": []
+      },
+      "confirmed_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "paused_control_unchanged": true
+    },
+    "restored-changed": {
+      "operation": "328b340c898640cabe2d202b9c8a7ecf",
+      "initial_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "persisted_rename_intent": true,
+      "refusal": {
+        "code": "destination_changed",
+        "status": "Rückgängig gestoppt. Die Zieldatei wurde geändert oder konnte nicht geprüft werden.\nZ:\\OpenCommander-QA-REG-NAS-10-9fwj9jz_\\b-Wiederherstellen",
+        "history": [
+          "328b340c898640cabe2d202b9c8a7ecf"
+        ]
+      },
+      "success": {
+        "code": null,
+        "status": "Abgeschlossen",
+        "history": []
+      },
+      "confirmed_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "paused_control_unchanged": true
+    },
+    "legacy-acknowledged": {
+      "operation": "b83a12cffb984483a0a0fe45b4873339",
+      "initial_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "earlier_windows_history_acknowledged": true,
+      "success": {
+        "code": null,
+        "status": "Abgeschlossen",
+        "history": []
+      },
+      "confirmed_manifest": {
+        "a-Dokument.txt": "91f728ea5038f3cd8e55d26fd5a0faf53cf1e258d86311d3cb16b0272ff06aa7",
+        "b-Wiederherstellen": "directory",
+        "b-Wiederherstellen/empty": "directory",
+        "b-Wiederherstellen/Grüße aus Zürich.txt": "c72e26f26b085c22afa5b03d8e0872ba5507fcee2c02e6f7f6eb765fe0694579",
+        "b-Wiederherstellen/other.bin": "404227b00fd62772cd752341ce04b65da459e5b9b276a9166e6aaf03f59a200f",
+        "independent.txt": "f63ef5228b93d76caad1d218d64e80f81f7c51a64bfe1a0556049e9337d76efc"
+      },
+      "paused_control_unchanged": true
+    }
+  },
+  "profile_volume": "NTFS",
+  "existing_mapping_unchanged": true,
+  "status": "passed",
+  "version": "Windows 0.3.25rc13 x64",
+  "scope": "Windows SMB restores a whole root atomically on the same share. The per-root rename intent is persisted in the existing Windows history. The fingerprint is taken from that history on each restart. No second expected fingerprint is stored in a Windows copy plan. The separate historical macOS journal format was not used.",
+  "expected": "Validate all recovery roots before any rename, refuse changed data and occupied original names, recover an interrupted rename from the same journal and preserve an independent paused job.",
+  "before_fix": "The old code restored a later record before finding the occupied path. After an interruption immediately following a successful SMB rename, the old Windows history could not recognise the restored root.",
+  "native_execution": "Independent Windows Qt processes used source modules compiled and matched to the final EXE. The interrupted processes exited immediately before or after the real SMB folder rename. A separate UNC path confirmed all file hashes.",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "junit_sha256": "f7f91248904c2aa4f6e3021ee83766d980fe01e4528f69018459ae907ce3384c",
+  "linux_control": "Linux WSL restored the original file after a restart and refused an occupied name before retry.",
+  "screenshot_sha256": {
+    "after-rename-finish.png": "8aa625cda0135fa4befa208a9807c4508605f4ae966c0b618597d98a17fcb56b",
+    "bad-read-finish.png": "96527045e2046a043fea4a857201b1f5116cc2ba160d64acbfa94f821a63a61b",
+    "bad-read-reject.png": "99546a25ced1e8be02adaf8e9c4adddc68db580f24011d722d8658cfb6cd997d",
+    "before-rename-finish.png": "d0b27e2f7cdeb9d8222776f22100daba33f84451f53239411e22819e8980ff46",
+    "legacy-acknowledged-finish.png": "1daff41f521fa10a5bd4640e3709426878b7ff247d33657a759715e32a178e85",
+    "occupied-finish.png": "3b8186b51f340ed7061435356b2d99b10d33182c93206c57113f02d879d5b43e",
+    "occupied-reject.png": "4f7148b60f858f89e7aa14440765232f7784d74782288e520d4219f62a465072",
+    "restored-changed-finish.png": "125e78e6a7266273c749b3b5a91c20e946ebf076e47c9a4534a881bda4460b62",
+    "restored-changed-reject.png": "893e819ff406a1d62b6c55d578e378f0dc5262884d788cbff5263f643e98ed62"
+  }
+}
