@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 48 | 1 | 10 | 13 | 228 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 49 | 0 | 10 | 13 | 228 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -484,3 +484,9 @@ REG-QUEUE-05 bestand für F5 und F6. Der Tastendruck nahm den gespeicherten Auft
 REG-QUEUE-01 bestand mit vier echten NTFS-Kopien. Die Aufräumaktion entfernte zwei fertige Karten. Ein vor der Veröffentlichung gehaltener Auftrag blieb aktiv, der andere gespeichert und pausiert. Beide schlossen danach ab. Die beiden Dateibereiche aktualisierten sich selbst. Rückgängig für eine entfernte Karte aus der Historie nahm nur deren Kopie zurück. Alle vier Kopien und Quellen stimmten per SHA-256. [Nachweis](../evidence/windows-goal-local/reg-queue-01-clear-active-8a2df5e.json) · [Aktiver und pausierter Auftrag nach dem Aufräumen](../../build/qa-transfer-destination/active-and-paused-after-clear.png)
 
 REG-QUEUE-07 reproduzierte die Abweichung auf Windows. Die Auftragskarte zeigte bei 75 Prozent der Bytes und zwei von acht kopierten Dateien rund eine Sekunde Restzeit. Die Hochrechnung nach Dateianzahl ergibt zwölf Sekunden. Build 708 verlangt bei einer solchen Abweichung den Status «Restzeit unbekannt». [Vorbefund](../evidence/windows-goal-local/reg-queue-07-eta-baseline-8a2df5e.json) · [Auftragskarte](../../build/qa-transfer-destination/eta-inconsistent-baseline.png)
+
+## Restzeit bei Windows-Ordnerkopien in d93b326
+
+REG-QUEUE-07 bestand. Bei gleich grossen Dateien zeigte die Karte im kontrollierten Nachtest etwa zwölf Sekunden. Bei dem gemischten Ordner blieb die Zeit unbekannt und die Kopierrate sichtbar. Nach Fortsetzen wurden die zwei gespeicherten Dateien und Bytes beim neuen Durchsatz nicht mitgezählt. Die Schätzung erschien nach der zweiten neu kopierten Datei. Stillstand und Abschluss entfernten sie. Vier gezielte Windows-Tests und der Paket-Starttest bestanden. [Gemischter Ordner](../../build/qa-transfer-eta/mixed-2.png) · [Wiederaufnahme](../../build/qa-transfer-eta/resumed-4.png) · [Prüfbeleg](../evidence/windows-goal-local/reg-queue-07-folder-eta-d93b326.json)
+
+Die entpackte EXE kopierte zwei Ordner mit zusammen 800 eigenen Dateien. Auf der aktiven gemischten Auftragskarte war «Restzeit unbekannt» sichtbar. Beide Karten zeigten nach Abschluss 100 Prozent. Die SHA-256-Werte der 800 Ziel- und Quelldateien stimmten. Ubuntu unter WSL bestand den gezielten Kontrolllauf für die Wiederaufnahme. Die Windows-Dateien wurden mit unverändertem Bootloader und unveränderter Laufzeit aus dem vorherigen Paket neu gepackt. In jedem EXE-Archiv änderten sich genau drei geprüfte Python-Module. [Paketdatei-Prüfsummen](../../build/qa-transfer-eta/artifacts/SHA256SUMS-unpacked)

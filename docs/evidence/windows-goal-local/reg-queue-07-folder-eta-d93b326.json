@@ -1,0 +1,140 @@
+{
+  "case": "REG-QUEUE-07",
+  "package": {
+    "product_commit": "d93b326",
+    "baseline_manifest_sha256": "894ac892abfe7165a44fee669a8453198264e22b45b501f0f530109ecf1a2767",
+    "unpacked_manifest_sha256": "6a3bb0899a591e90ded8da00288deb198f3068b566b14caeb542f2c0363a1d0d",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "3afbca19597504d73190dc0f0cacd27b39049ce56bc1010793b2833103a267fa",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui"
+        ],
+        "sha256": "3afbca19597504d73190dc0f0cacd27b39049ce56bc1010793b2833103a267fa"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui"
+        ],
+        "sha256": "9263089b68f1adc77fa60ae5c2ad9f0267c0e39a1bfcc4ad5cb0cf69c3537562"
+      }
+    }
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "native": {
+    "commit": "d93b326",
+    "exe_sha256": "3afbca19597504d73190dc0f0cacd27b39049ce56bc1010793b2833103a267fa",
+    "results": {
+      "uniform": {
+        "samples": {
+          "2": {
+            "eta": "Total active time 4 s \u00b7 512 B/s \u00b7 Remaining ~ 12 s",
+            "bytes": 2048,
+            "files": 2,
+            "saved_bytes": 0,
+            "saved_files": 0,
+            "stalled_prediction_removed": true
+          }
+        },
+        "completed_percent": 100,
+        "sha256": {
+          "00.txt": "5a648d8015900d89664e00e125df179636301a2d8fa191c1aa2bd9358ea53a69",
+          "01.txt": "14d6fc848712815bc1b5fe1ced1b8980eea1e0db781a946dac5aded9769d1984",
+          "02.txt": "fcb424e6d90e2da82f75e861af6e631e7d6b39d84b956bb83791ec42cce9b422",
+          "03.txt": "59c4f510b8a8d3fcfaf4debd27ad6711acce4899930c915eff5a455fa09ae971",
+          "04.txt": "1ba794e9305174cbcd58c9e8ce282af85b353d87ccd380db3a41c3bc4615d273",
+          "05.txt": "01d8e98fdbb8df935d42e035dbf72733a3ba1702a8df83356aceddc7fd9e500d",
+          "06.txt": "a99c07ce93703c7390589c5b007bd9a97a8b6de29e9a920d474d4f028ce2d42c",
+          "07.txt": "76dc13d83659a209fe0f516a18d82e0db47abbd96a1ab7dc65eca67455c3d7aa"
+        }
+      },
+      "mixed": {
+        "samples": {
+          "2": {
+            "eta": "Total active time 4 s \u00b7 1.9 KiB/s \u00b7 Remaining time unknown",
+            "bytes": 7680,
+            "files": 2,
+            "saved_bytes": 0,
+            "saved_files": 0
+          }
+        },
+        "completed_percent": 100,
+        "sha256": {
+          "00.txt": "c92ec4286acfe5f20525e3723e8db20d44447e122e8978b429d83b8a7213a50a",
+          "01.txt": "00e5553690b0587b957789a3fb2e5e8828042714b38feb524106c643f5f20d29",
+          "02.txt": "f4618f6e64823f431ee0a3dd18dd76787f696ad78496c78b274f6ad695e27944",
+          "03.txt": "9de82fc200106a6e49e987023c98d3950e6946767a723c596bd1427a72e180df",
+          "04.txt": "ea67157e96f50678fe51dd6dfdf9c6fe6e50924396a4ca0e40f7e643788a38f3",
+          "05.txt": "55039c33af102d95d02f95077a547edbf588e2de904333e1f50efb1007b85a69",
+          "06.txt": "3aadc2af91baf34fbc945f1139cdf872ea862b142999a0917d5c6b997de4a94f",
+          "07.txt": "eb105000a4ea7c57c41937f139ba586b95a206a6a6571bb85477729034cf4f60"
+        }
+      },
+      "resumed": {
+        "samples": {
+          "3": {
+            "eta": "Total active time 4 s \u00b7 256 B/s \u00b7 Remaining time unknown",
+            "bytes": 3072,
+            "files": 3,
+            "saved_bytes": 2048,
+            "saved_files": 2
+          },
+          "4": {
+            "eta": "Total active time 4 s \u00b7 482 B/s \u00b7 Remaining ~ 8 s",
+            "bytes": 4096,
+            "files": 4,
+            "saved_bytes": 2048,
+            "saved_files": 2
+          }
+        },
+        "completed_percent": 100,
+        "sha256": {
+          "00.txt": "5a648d8015900d89664e00e125df179636301a2d8fa191c1aa2bd9358ea53a69",
+          "01.txt": "14d6fc848712815bc1b5fe1ced1b8980eea1e0db781a946dac5aded9769d1984",
+          "02.txt": "fcb424e6d90e2da82f75e861af6e631e7d6b39d84b956bb83791ec42cce9b422",
+          "03.txt": "59c4f510b8a8d3fcfaf4debd27ad6711acce4899930c915eff5a455fa09ae971",
+          "04.txt": "1ba794e9305174cbcd58c9e8ce282af85b353d87ccd380db3a41c3bc4615d273",
+          "05.txt": "01d8e98fdbb8df935d42e035dbf72733a3ba1702a8df83356aceddc7fd9e500d",
+          "06.txt": "a99c07ce93703c7390589c5b007bd9a97a8b6de29e9a920d474d4f028ce2d42c",
+          "07.txt": "76dc13d83659a209fe0f516a18d82e0db47abbd96a1ab7dc65eca67455c3d7aa"
+        }
+      }
+    }
+  },
+  "standalone_exe": {
+    "commit": "d93b326",
+    "exe_sha256": "3afbca19597504d73190dc0f0cacd27b39049ce56bc1010793b2833103a267fa",
+    "verified_files": 800,
+    "history_entries": 2,
+    "result_sha256": "5bb259ab7cff21940766b81d6eeb9fea3ab58147d340860dc521b3fe6bc0cfb0",
+    "visible_observations": [
+      "Live mixed copy showed unknown remaining at 10/400 files.",
+      "Both cards completed and showed 100 percent."
+    ]
+  },
+  "focused": {
+    "passed": 4,
+    "junit_sha256": "392704dbe17f57dc3c54b5f82d4cdb5301e80b34760089cc8836be64a5601785"
+  },
+  "linux_wsl_control_sha256": "03c49c0435f3d53690c6118d2f9ec949f3f3acd9a4cd2b374c59d48a6228caba",
+  "build_method": "Repacked unchanged unsigned Windows bootloader and runtime with exactly three changed frozen Python modules per EXE. Verified other CArchive entries and all 677 unpacked paths.",
+  "screenshots": {
+    "mixed-2.png": "0e376d7a184233cb5c8da391f57174d2dbf488c3349e5705a68b891bb2f8932e",
+    "resumed-3.png": "787af23d0d8c530a5162deefb8444af874a8cbe9eb64bbeb8ca90b683015a836",
+    "resumed-4.png": "de90287c2c5501f3e1c4428e4a47abb2bfaa1c757fd634cc5ca459deea4253cb",
+    "uniform-2.png": "763805d08631468f2ccf84fcef03730034a18355b7b6e6e0b5786e8b98a15eee"
+  }
+}
