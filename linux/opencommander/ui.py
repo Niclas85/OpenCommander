@@ -447,6 +447,7 @@ class Pane(QFrame):
         self.generation = 0
         self.load_cancel = threading.Event()
         self.cloud_archive_selections = {}
+        self.opening_cloud_archive = False
         self.remote = False
         self.setObjectName('pane')
         self.setProperty('side', str(number))
@@ -705,6 +706,7 @@ class Pane(QFrame):
 
     def navigate(self, directory, archive=None, prefix='', remember=True, *, archive_rows=None):
         self.main.activate(self)
+        self.opening_cloud_archive = False
         directory = Path(os.path.abspath(directory))
         previous_directory, previous_archive, previous_prefix = self.location()
         self.return_selection = None
@@ -785,6 +787,7 @@ class Pane(QFrame):
             self.navigate(self.directory.parent)
 
     def cancel_loading(self):
+        self.opening_cloud_archive = False
         self.load_cancel.set()
         self.generation += 1
         self.loading_bar.hide()
@@ -793,7 +796,8 @@ class Pane(QFrame):
         self.message.setText('Abgebrochen / Cancelled')
 
     def refresh(self, automatic=False, *, archive_rows=None):
-        if getattr(self.main, "closing", False):
+        # A provider discovery refresh must not cancel a user-initiated archive check.
+        if getattr(self.main, "closing", False) or self.opening_cloud_archive:
             return
         if not automatic:
             self.cloud_retry_count = 0
@@ -963,6 +967,7 @@ class Pane(QFrame):
         return rows
 
     def open_cloud_archive(self, path, selection):
+        self.opening_cloud_archive = True
         self.load_cancel.set()
         self.load_cancel = threading.Event()
         self.generation += 1
@@ -976,6 +981,7 @@ class Pane(QFrame):
         def done(rows, error):
             if generation != self.generation or cancel.is_set() or self.main.closing:
                 return
+            self.opening_cloud_archive = False
             self.loading_bar.hide()
             self.stop_loading.hide()
             if error:

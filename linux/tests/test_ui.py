@@ -1417,6 +1417,7 @@ def test_ftp_archive_open_with_uses_the_selected_local_copy(window, app, monkeyp
 @pytest.mark.parametrize('action', ['open', 'extract'])
 @pytest.mark.parametrize('change', ['before', 'after', None])
 def test_cloud_archive_uses_the_displayed_provider_version(window, app, monkeypatch, action, change):
+    from threading import Event
     from zipfile import ZipFile
     from opencommander import cloud_trash, online_ui, operations, ui
     from opencommander.cloud_listing import CloudRows
@@ -1440,6 +1441,8 @@ def test_cloud_archive_uses_the_displayed_provider_version(window, app, monkeypa
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
     monkeypatch.setattr(cloud_trash, '_identity', lambda *_: 'fixture-account')
     state = {'changed': change == 'before', 'checks': 0, 'reads': 0}
+    refresh_during_open = action == 'open' and change == 'after'
+    started, resume = Event(), Event()
 
     def server_rows(*_):
         state['checks'] += 1
@@ -1451,6 +1454,9 @@ def test_cloud_archive_uses_the_displayed_provider_version(window, app, monkeypa
             result = read(*args, **kwargs)
             if change == 'after':
                 state['changed'] = True
+            if refresh_during_open:
+                started.set()
+                assert resume.wait(10), 'The test did not release the archive read'
             return result
         return wrapped
 
@@ -1462,6 +1468,12 @@ def test_cloud_archive_uses_the_displayed_provider_version(window, app, monkeypa
     pane.table.selectRow(0)
     if action == 'open':
         pane.open_entry(entry)
+        if refresh_during_open:
+            try:
+                wait(app, started.is_set)
+                pane.refresh(automatic=True)
+            finally:
+                resume.set()
     else:
         window.extract_selected()
     wait(app, lambda: not window.tasks and not window.busy and pane.loading_bar.isHidden())
