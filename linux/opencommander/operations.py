@@ -133,11 +133,25 @@ REMOTE_MTIME_SECOND_NS = 1_000_000_000
 
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
                 directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False,
-                verify_entry=None, include_root_name=True):
+                verify_entry=None, include_root_name=True, directory_progress=None):
     digest = hashlib.sha256()
     coarse_digest = hashlib.sha256() if ftp_times else None
     whole_file_times = True
     checked_directories = []
+
+    def list_directory(directory):
+        if check:
+            check()
+        if directory_progress:
+            directory_progress(directory)
+        try:
+            children = sorted(directory.iterdir(), key=lambda child: child.name)
+        finally:
+            if directory_progress:
+                directory_progress(None)
+        if check:
+            check()
+        return children
 
     def encode(value):
         data = str(value).encode('utf-8', 'surrogateescape')
@@ -179,7 +193,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
             content_proof = os.readlink(item)
             field(content_proof)
         elif stat.S_ISDIR(info.st_mode):
-            children = sorted(item.iterdir(), key=lambda p: p.name)
+            children = list_directory(item)
             field(len(children))
             if verify_entry:
                 checked_directories.append((item, info, [child.name for child in children]))
@@ -209,11 +223,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
     # A server can preserve the directory mtime when another writer adds a
     # name. Validate membership only after all file proofs have completed.
     for directory, initial, names in reversed(checked_directories):
-        if check:
-            check()
-        if progress:
-            progress(0, str(directory))
-        current_names = sorted(child.name for child in directory.iterdir())
+        current_names = [child.name for child in list_directory(directory)]
         if current_names != names:
             raise SafetyError('Inhalt des veröffentlichten Ordners wurde geändert / '
                               f'Published directory contents changed while verifying: {directory}')
@@ -492,6 +502,17 @@ class FileEngine:
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
             self.report_transfer('verifying', name)
         progress = verification_progress if cancellable and self.transfer_metrics is not None else None
+
+        def directory_progress(directory):
+            # An in-flight filesystem call belongs to the live view only.
+            metrics = dict(self.transfer_metrics)
+            if directory is not None:
+                metrics['directory_check'] = {
+                    'path': Path(destination.name) / directory.relative_to(native_path(destination)),
+                    'started': time.monotonic(),
+                }
+            self.metrics_report(metrics)
+
         from .provider_mounts import managed, provider_mount
         provider = managed(destination) or provider_mount(destination) is not None
         exfat_mount = None
@@ -528,7 +549,8 @@ class FileEngine:
             if verify_entry:
                 # A native network copy needs a successful proof against the
                 # transfer checkpoints, even if a plain undo fingerprint could be made.
-                return fingerprint(destination, check, progress, verify_entry=verify_entry)
+                return fingerprint(destination, check, progress, verify_entry=verify_entry,
+                                   directory_progress=directory_progress if progress else None)
             if webdav is not None:
                 # The mount can show a cached, subsecond timestamp until a WebDAV refresh.
                 # The consistency check during each read still compares the exact attributes.
@@ -582,6 +604,8 @@ class FileEngine:
             record['snapshot_version'] = 2
         elif exfat_mount:
             record.update(snapshot_version=3, snapshot_mount=exfat_mount)
+        if verify_entry and check:
+            check()
         save_record(record)
 
     def record_provider_trash(self, operation, source, provider):

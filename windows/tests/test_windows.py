@@ -110,6 +110,52 @@ def test_native_network_copy_proves_published_bytes_against_checkpoint(tmp_path,
         assert published_file.read_bytes() == b'original bytes'
 
 
+def test_native_network_copy_pauses_after_final_directory_access(tmp_path, monkeypatch):
+    from opencommander import resumable_copy
+    from opencommander.operations import Cancelled
+
+    source = tmp_path / 'source'
+    source.mkdir()
+    (source / 'file.txt').write_bytes(b'payload')
+    destination = tmp_path / 'destination'
+    destination.mkdir()
+    published = destination / source.name
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], destination, 'keep')
+    monkeypatch.setattr(resumable_copy, 'needs_native_network_readback', lambda path: path == published)
+    list_directory = Path.iterdir
+    active_checks = []
+    paused_inside_listing = False
+
+    def observe(metrics):
+        if metrics.get('directory_check'):
+            active_checks.append(metrics['directory_check'])
+
+    def pause_at_final_listing(directory):
+        nonlocal paused_inside_listing
+        if directory == resumable_copy.native_path(published) and len(active_checks) == 2 and not paused_inside_listing:
+            paused_inside_listing = True
+            assert active_checks[-1]['path'] == Path(source.name)
+            assert active_checks[-1]['started'] >= active_checks[0]['started']
+            engine.pause.set()
+            engine.cancel.set()
+        return list_directory(directory)
+
+    engine.metrics_report = observe
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, 'iterdir', pause_at_final_listing)
+        with pytest.raises(Cancelled):
+            engine.transfer([source], destination, job_id=job['id'])
+    assert paused_inside_listing
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['status'] == 'paused' and 'directory_check' not in saved['progress']
+    assert not reopened.history
+    reopened.transfer([source], destination, job_id=job['id'])
+    assert len(reopened.history) == 1 and not reopened.transfers.jobs()
+    assert (published / 'file.txt').read_bytes() == b'payload'
+
+
 @pytest.mark.parametrize('subfolder', [False, True])
 def test_native_network_proof_rechecks_late_directory_entries(tmp_path, monkeypatch, subfolder):
     import stat

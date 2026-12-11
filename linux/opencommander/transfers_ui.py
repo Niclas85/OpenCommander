@@ -116,6 +116,10 @@ class TransferCard(QFrame):
         self.resume.clicked.connect(lambda: manager.resume_one(job['id']))
         self.cancel.clicked.connect(lambda: manager.cancel_one(job['id']))
         layout.addLayout(top)
+        self.directory_check = QLabel()
+        self.directory_check.setTextFormat(Qt.PlainText)
+        self.directory_check.setWordWrap(True)
+        layout.addWidget(self.directory_check)
         inputs = job['archive']['request']['source'] if job.get('archive') else ', '.join(job['sources'])
         self.route = QLabel(inputs + ' → ' + job['directory'])
         self.route.setTextFormat(Qt.PlainText)
@@ -129,7 +133,7 @@ class TransferCard(QFrame):
         layout.addWidget(self.details)
         # Long cloud paths must wrap within the viewport, rather than forcing
         # the whole card (including its controls) beyond the visible width.
-        for label in (self.title, self.route, self.details):
+        for label in (self.title, self.directory_check, self.route, self.details):
             policy = label.sizePolicy()
             policy.setHorizontalPolicy(QSizePolicy.Ignored)
             label.setSizePolicy(policy)
@@ -161,17 +165,26 @@ class TransferCard(QFrame):
         language = self.manager.window.language
         now = time.monotonic()
         run_elapsed = now - self.started if self.started is not None else 0
+        directory_check = (self.metrics or {}).get('directory_check') if self.state in ('running', 'pausing', 'cancelling') else None
+        directory_wait = int(max(0, now - directory_check['started'])) if directory_check else None
         # Settled cards need no repeated text/layout work. Active elapsed time
         # only changes once per second; fresh metrics still render at 250 ms.
         discard_pending = has_pending_discard(self.job)
         render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by, self.provider_sync_unverified,
                       discard_pending,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
-                      int(run_elapsed) if self.started is not None else None)
+                      int(run_elapsed) if self.started is not None else None, directory_wait)
         if getattr(self, '_render_key', None) == render_key:
             return self.details.text()
         self._render_key = render_key
         de = language == 'de'
+        directory_text = ''
+        if directory_check:
+            label = 'Zielordner wird geprüft' if de else 'Checking destination folder'
+            waiting = 'Wartezeit' if de else 'Waiting'
+            directory_text = f'{label} · {directory_check["path"]} · {waiting} {human_duration(directory_wait, language)}'
+        self.directory_check.setText(directory_text)
+        self.directory_check.setVisible(bool(directory_text))
         self.copy_details.setText('Details kopieren' if de else 'Copy details')
         self.copy_details.setToolTip('Status und Fehler in die Zwischenablage kopieren. Enthält Quell- und Zielpfade.' if de else
                                     'Copy status and error to the clipboard. Includes source and destination paths.')
@@ -344,7 +357,7 @@ class TransferCard(QFrame):
             details = (('Am eingebundenen Laufwerk abgeschlossen. Prüfe die Datei beim Cloud-Anbieter.' if de else
                         'Completed on the mounted drive. Check the file with the cloud provider.') + '\n' + details)
         self.details.setText(details)
-        self.title.setToolTip(self.route.text() + '\n' + details)
+        self.title.setToolTip('\n'.join(part for part in (self.route.text(), directory_text, details) if part))
         self.progress.setToolTip(details)
         return details
 
@@ -353,7 +366,8 @@ class TransferCard(QFrame):
         details = self.render()
         from .platform_support import PLATFORM_NAME
         QApplication.clipboard().setText(f'OpenCommander {PLATFORM_NAME} {__version__}\n'
-            f'ID: {self.job["id"]}\n{self.title.text()}\n{self.route.text()}\n{details}')
+            '\n'.join(part for part in (f'ID: {self.job["id"]}', self.title.text(), self.route.text(),
+                                         self.directory_check.text(), details) if part))
         self.manager.window.status.setText('Details kopiert (mit Dateipfaden).' if self.manager.window.language == 'de' else
                                            'Details copied (including file paths).')
 
