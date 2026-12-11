@@ -114,5 +114,39 @@
     "product_experiment": "Calling CancelSynchronousIo in native cleanup also got stuck while the WebDAV response was held. The cancellation API was not adopted. The existing UI task timeout and driver-backed helper are unchanged.",
     "status": "The immediate exit of the driver-backed helper while the response stays held remains open.",
     "api_reference": "https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelsynchronousio"
+  },
+  "windows_regression_suite": {
+    "tests": 859,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 8,
+    "passed": 851,
+    "partition_count": 16,
+    "collection_sha256": "7ebd0868347505bb81910ed0aab54fce3c3fcb6f77d1befd5b1be86da67fefee",
+    "plan_sha256": "e902d32b3019c4a12c0e19dd551706dc1ca38b1739ea34251b5eac703814a160",
+    "junit_sha256": {
+      "shard-01.xml": "1aaf55f4c85774cab13a19174101c0667b487744555a239b4f4f64119d12c719",
+      "shard-02.xml": "225f8d6febfc44a062e6969019a5f40e8741fd1a1ac0e69f20bcfc78e6bba151",
+      "shard-03.xml": "84a7df5fdbd89ce033c99a7600793cbdfd34f6b0d1765eab4b30a2eb05e0e30e",
+      "shard-04.xml": "4b45f8db688e986b88e02f622ea37432e0b855cddf84af401086faa1203a08a9",
+      "shard-05.xml": "45a01c2ce81a440e0f8c52067933618e07ebd741ecf3a9ed4fc03a78302dd92f",
+      "shard-06.xml": "18482e9d135c6a7da7ef2a2263cc6bd479274148c947e50e56931f70ee67749f",
+      "shard-07.xml": "5437ccacf3b9a02b6880d2c43a66c62589fd946179e25fb5c05cd7f3eb89f02c",
+      "shard-08.xml": "cb7307bf86fb3728d3e8ee7b3ee222dbed133c3591babca971522e93b6c8aa1c",
+      "shard-09.xml": "b534def10eace1e2ddc7baa6d210ce16651cf92d3790e91bd38f8d8485fcb49f",
+      "shard-10.xml": "b6b25e495a4f811427f6a361dce7caaf5d9624c7a4b6de477ad2dfb8d8cb09cd",
+      "shard-11.xml": "9c230f06ecfef179cec1c524ee1a5040f61a93aa8237b2de656f7b42841017a2",
+      "shard-12.xml": "9598b73619a6a440003f0f5b1ca75ed614594d4c3175a0843b513969e012b471",
+      "shard-13.xml": "f5b84e7a3604001d32a0140a270f1c39d8ac20d8dc3c97023c8796fb791386a0",
+      "shard-14.xml": "66cef4b4d0cdb5838f989bb14b86380e73a257c33b638cbb2beb4b503c2474c8",
+      "shard-15.xml": "3b81d5a88d00f7a9252f5141cbe9cec507224244679bf12ee899d2d98f5786ba",
+      "shard-16.xml": "28b92834587709b274d53aaab24469b42c6164e62986f8f5ee73113bdd555345"
+    },
+    "source_export": "git archive c85f274 linux windows release",
+    "source_export_sha256": "0e05ae22f6bb5e35d1c1e819e8c46b3160cea690f4569bd3b73a34ecf2a21347",
+    "runtime_programs": {
+      "ffmpeg.exe": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+      "rclone.exe": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+    }
   }
 }
