@@ -56,7 +56,8 @@ def query(command, cancel, deadline, *, environment=None):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, text=True, env=host_environment() if environment is None else environment) as process:
+                          stderr=subprocess.PIPE, encoding='utf-8',
+                          env=host_environment() if environment is None else environment) as process:
         try:
             while True:
                 if cancel.is_set():

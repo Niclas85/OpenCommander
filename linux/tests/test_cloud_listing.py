@@ -17,6 +17,13 @@ class FastCancel(threading.Event):
         return self.is_set()
 
 
+def test_provider_json_uses_utf8_independent_of_system_encoding():
+    rows = [{'Name': 'Grüße 日本語.txt', 'Size': 41, 'IsDir': False}]
+    payload = json.dumps(rows, ensure_ascii=False).encode('utf-8')
+    command = [sys.executable, '-c', f'import sys; sys.stdout.buffer.write({payload!r})']
+    assert cloud_listing.query(command, threading.Event(), time.monotonic() + 5) == rows
+
+
 @pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'iclouddrive'])
 def test_first_cloud_listing_recovers_after_provider_rate_limits(tmp_path, monkeypatch, kind):
     script = tmp_path / 'rclone'
