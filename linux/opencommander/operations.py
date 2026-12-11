@@ -581,7 +581,8 @@ class FileEngine:
 
     def plan_transfer(self, sources):
         totals = {}
-        self.transfer_metrics = dict(phase='planning', name='', bytes_done=0, bytes_total=0, files_done=0, files_total=0)
+        self.transfer_metrics = dict(phase='planning', name='', bytes_done=0, bytes_total=0,
+                                     files_done=0, files_total=0, has_directories=False)
         self.bytes_done = 0
         self.report_transfer('planning')
         for source in sources:
@@ -594,6 +595,7 @@ class FileEngine:
                 if os.name == 'nt' and item.is_junction():
                     raise SafetyError(f'Junction nicht rekursiv kopieren / Cannot recursively copy junction: {item}')
                 if stat.S_ISDIR(info.st_mode):
+                    self.transfer_metrics['has_directories'] = True
                     queue.extend(item.iterdir())
                 else:
                     files += 1

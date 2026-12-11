@@ -238,6 +238,15 @@ class TransferCard(QFrame):
             if measuring_rate and (self.rate_sample_time is None or now - self.rate_sample_time >= COPY_RATE_IDLE_SECONDS):
                 rate = 0
             remaining = (total-count) / rate if measuring_rate and rate and total > count else None
+            if os.name == 'nt' and remaining is not None and value.get('has_directories'):
+                files_copied = value['files_done'] - value.get('files_resumed', 0)
+                files_left = value['files_total'] - value['files_done']
+                if run_elapsed < 1 or files_copied < 2 or files_left <= 0:
+                    remaining = None
+                else:
+                    by_files = files_left * run_elapsed / files_copied
+                    if max(remaining, by_files) > 2 * min(remaining, by_files):
+                        remaining = None
             clock = lambda seconds: human_duration(seconds, language)
             eta = ''
             if measuring_rate:
@@ -535,6 +544,7 @@ class TransferOverview(QWidget):
         # Keep saved progress while mount checks or worker startup are pending.
         if card.metrics:
             card.metrics = dict(card.metrics, bytes_resumed=card.metrics['bytes_done'],
+                                files_resumed=card.metrics['files_done'],
                                 phase=card.metrics['phase'] if discard else 'resuming')
         identifier = card.job['id']
         self.active[identifier] = card

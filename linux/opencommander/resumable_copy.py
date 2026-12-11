@@ -220,6 +220,7 @@ def copy_file(engine, source, target):
         else:
             os.symlink(link, target, target_is_directory=bool(getattr(info, 'st_file_attributes', 0) & 16))
     elif stat.S_ISDIR(info.st_mode):
+        engine.transfer_metrics['has_directories'] = True
         if sorted(child.name for child in source.iterdir()) != saved['children']:
             raise SafetyError(f'Quellordner geändert / Source folder changed: {source}')
         if exists(target):
@@ -648,6 +649,8 @@ def transfer(engine, identifier):
             if move:
                 engine.protect_state(sources)
             totals = {sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None else engine.plan_transfer(sources)
+            if engine.transfer_metrics is not None and job.get('legacy_totals') is None:
+                job['has_directories'] = engine.transfer_metrics['has_directories']
             job['roots'] = [dict(source=str(source), status='pending', size=totals[source][0], files=totals[source][1]) for source in sources]
             store.save(job)
         operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
@@ -666,7 +669,8 @@ def transfer(engine, identifier):
             with engine.history_lock:
                 operation.update(provider_sync_unverified=True, transfer_id=identifier)
         engine.transfer_metrics = dict(phase='copying', name='', bytes_done=0,
-            bytes_resumed=0,
+            bytes_resumed=0, files_resumed=0,
+            has_directories=job.get('has_directories', any(root['files'] > 1 for root in job['roots'])),
             bytes_total=sum(root['size'] for root in job['roots']),
             files_total=sum(root['files'] for root in job['roots']), files_done=0,
             resume_files_total=0, resume_files_checked=0,
@@ -686,6 +690,7 @@ def transfer(engine, identifier):
             engine.bytes_done += size
             engine.transfer_metrics['files_done'] += files
         engine.transfer_metrics['bytes_resumed'] = engine.bytes_done
+        engine.transfer_metrics['files_resumed'] = engine.transfer_metrics['files_done']
         if job.get('error'):
             job['last_error'] = job['error']
         engine.report_transfer('resuming' if engine.transfer_metrics['resume_files_total'] else 'copying')
