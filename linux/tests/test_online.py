@@ -363,6 +363,19 @@ def test_cloud_list_direct_metadata_and_cancellation(tmp_path, monkeypatch):
     assert 'SECRET-TOKEN' not in str(error.value)
 
 
+def test_listing_recognizes_rclone_auth_status_without_treating_file_names_as_errors():
+    from opencommander.cloud_listing import CloudAuthenticationError, provider_error
+
+    diagnostic = json.dumps({
+        'level': 'error', 'msg': "couldn't list files: controlled directory response: 401 Unauthorized",
+    })
+    assert isinstance(provider_error(diagnostic), CloudAuthenticationError)
+    for message in ('operation failed for "Draft: 401 Unauthorized"', 'Could not open: 401 Unauthorized.txt',
+                    'response: 401 Unauthorized: 503 Service Unavailable'):
+        diagnostic = json.dumps({'level': 'error', 'object': 'Draft: 401 Unauthorized', 'msg': message})
+        assert not isinstance(provider_error(diagnostic), CloudAuthenticationError)
+
+
 def test_remote_alias_detected_without_probing_provider(tmp_path, monkeypatch):
     from opencommander.filesystem import remote_location
     from opencommander.provider_mounts import mount_namespace_path

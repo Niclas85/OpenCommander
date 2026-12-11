@@ -38,6 +38,7 @@ _QUOTED_TEXT = re.compile(r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""")
 _JSON_ERROR_CODE = re.compile(r'(?<!\\)"(?:error|code|\.tag)"\s*:\s*"([a-z_]+)"', re.IGNORECASE)
 _UNAUTHORIZED_STATUS = re.compile(
     r'^401(?:[ \t]+unauthorized)?(?=$|[:,]|[ \t]*$|[ \t]+\{)'
+    r'|:[ \t]*401[ \t]+unauthorized[ \t]*$'
     r'|\b(?:http(?:\s+(?:error|status(?:\s+code)?))?|status(?:\s+code)?|googleapi:\s*error)'
     r'\s*:?\s*401(?=$|[\s:,])', re.MULTILINE)
 _AUTH_REASON = re.compile(
