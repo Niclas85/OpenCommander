@@ -1,7 +1,8 @@
 {
   "cases": [
     "REG-ARCH-02",
-    "REG-ARCH-03"
+    "REG-ARCH-03",
+    "REG-ARCH-04"
   ],
   "correction": "7216c6a",
   "checked_package": {
@@ -396,5 +397,28 @@
     "all_six_nonpassing_tests_passed_in_targeted_rerun": true,
     "disk_full_seen_in_one_failure": true,
     "clean_fresh_regression_started_from_product_commit_archive": true
+  },
+  "ftp_archive_navigation": {
+    "case": "REG-ARCH-04",
+    "same_source_pane": true,
+    "ftp_back_and_forward": true,
+    "nested_parent_paths": true,
+    "native_unicode_preview_byte_identical": true,
+    "extracted_one_member": true,
+    "undo_restored_target": true,
+    "corrupt_archive_error": true,
+    "source_upload_hashes_unchanged": true,
+    "exe_sha256": "f5ac694662e97dda57c7e3ae9de0b040e677517b7815f13159e3696e7a9cbea3"
+  },
+  "archive_fixture_checks_with_verified_rclone": {
+    "passed": 4,
+    "scope": "same product source archive with rclone binary from verified unpacked package"
+  },
+  "archive_source_only_windows_suite": {
+    "passed": 753,
+    "failed": 4,
+    "skipped": 19,
+    "missing_fixture": "Bundled rclone missing from Git source archive",
+    "all_four_failed_cases_pass_after_adding_sha256_checked_rclone": true
   }
 }
