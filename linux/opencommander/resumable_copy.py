@@ -14,7 +14,7 @@ import time
 
 from .operations import (Cancelled, SafetyError, exists, make_private_directory, selected_roots,
                          validate_transfer_paths, unique_path, rename_new, safe_snapshot, recorded_snapshot)
-from .transfer_store import directory_identity, mount_identity
+from .transfer_store import directory_identity, mount_identity, source_identity
 from .platform_support import is_link, canonical_path, native_path
 
 
@@ -755,6 +755,19 @@ def _discard(engine, job):
     engine.transfers.delete(job['id'])
 
 
+def check_source_identity(job, source):
+    expected = job.get('source_identities', {}).get(str(source))
+    if expected is None:
+        return
+    try:
+        unchanged = source_identity(source) == expected
+    except FileNotFoundError:
+        unchanged = False
+    if not unchanged:
+        raise SafetyError('Die Quelldatei oder der Quellordner wurde ersetzt. Original wiederherstellen und fortsetzen / '
+                          f'Source file or folder was replaced. Restore the original and resume: {source}')
+
+
 def transfer(engine, identifier):
     store = engine.transfers
     job = store.get(identifier)
@@ -777,6 +790,14 @@ def transfer(engine, identifier):
                     raise SafetyError('Online-Laufwerk nicht verbunden. Wieder verbinden und danach Fortsetzen wählen; '
                                       'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' + guard['path'])
                 raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
+        roots = job.get('roots')
+        if roots is None:
+            for source in job['sources']:
+                check_source_identity(job, source)
+        else:
+            for root in roots:
+                if root['status'] in ('pending', 'copying', 'publishing', 'published'):
+                    check_source_identity(job, root['source'])
         check_destination_identity(job)
         directory = Path(job['directory'])
         archive = job.get('archive')
@@ -860,6 +881,8 @@ def transfer(engine, identifier):
             if root['status'] == 'done':
                 cleanup_completed_stage(job, root)
                 continue
+            if root['status'] in ('pending', 'copying', 'publishing', 'published'):
+                check_source_identity(job, source)
             if root['status'] == 'publishing':
                 # A rejected no-replace rename leaves the complete payload in
                 # staging. Retry only this unambiguous, unpublished case. The

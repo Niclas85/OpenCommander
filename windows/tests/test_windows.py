@@ -110,6 +110,43 @@ def test_native_network_copy_proves_published_bytes_against_checkpoint(tmp_path,
         assert published_file.read_bytes() == b'original bytes'
 
 
+@pytest.mark.parametrize('move', [False, True])
+def test_ntfs_queued_transfer_rejects_byte_identical_replacement_before_planning(tmp_path, move):
+    from opencommander.transfer_store import guards_for, mount_identity
+
+    destination = tmp_path / 'destination'
+    destination.mkdir()
+    source = tmp_path / 'original.txt'
+    original = tmp_path / 'shelved.txt'
+    source.write_bytes(b'byte-identical fixture')
+    info = source.stat()
+    if mount_identity(source)['filesystem'].casefold() != 'ntfs':
+        pytest.skip('This case requires native NTFS')
+    state = tmp_path / 'state'
+    engine = FileEngine(state)
+    job = engine.transfers.create([source], destination, 'keep', guards_for([source, destination]), move=move)
+    job.update(status='paused', manual_pause=True)
+    engine.transfers.save(job)
+    source.rename(original)
+    source.write_bytes(original.read_bytes())
+    os.utime(source, ns=(info.st_atime_ns, info.st_mtime_ns))
+    assert source.stat().st_ino != info.st_ino
+    reopened = FileEngine(state)
+    with pytest.raises(SafetyError, match='Source file or folder was replaced'):
+        reopened.transfer([source], destination, move=move, job_id=job['id'])
+    assert list(destination.iterdir()) == [] and not reopened.history
+    assert reopened.transfers.get(job['id'])['roots'] is None
+    assert source.read_bytes() == original.read_bytes()
+    source.rename(tmp_path / 'replacement.txt')
+    original.rename(source)
+    reopened.transfer([source], destination, move=move, job_id=job['id'])
+    assert not reopened.transfers.jobs()
+    assert (destination / source.name).read_bytes() == b'byte-identical fixture'
+    assert source.exists() is not move
+    FileEngine(state).undo()
+    assert source.read_bytes() == b'byte-identical fixture' and not (destination / source.name).exists()
+
+
 def test_native_network_proof_rechecks_contents_after_the_first_hash(tmp_path, monkeypatch):
     from opencommander import resumable_copy
 

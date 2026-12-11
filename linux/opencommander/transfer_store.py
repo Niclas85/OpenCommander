@@ -51,6 +51,14 @@ class TransferStore:
                    directory=str(mount_namespace_path(directory)), conflict=conflict,
                    guards=guards or [], profiles=profiles or [], roots=None, move=bool(move))
         if os.name == 'nt':
+            identities = {}
+            for guard in job['guards']:
+                mount = guard.get('mount')
+                path = guard['path']
+                if path in job['sources'] and mount and mount['filesystem'].casefold() == 'ntfs':
+                    identities[path] = source_identity(path)
+            if identities:
+                job['source_identities'] = identities
             target_mount = next((guard['mount'] for guard in job['guards']
                                  if Path(guard['path']) == Path(job['directory'])), None)
             if target_mount is None:
@@ -156,6 +164,11 @@ def directory_identity(path):
     if not stat.S_ISDIR(info.st_mode):
         return None
     return [info.st_dev, info.st_ino, info.st_birthtime_ns]
+
+
+def source_identity(path):
+    info = native_path(path).lstat()
+    return [info.st_dev, info.st_ino, info.st_birthtime_ns, stat.S_IFMT(info.st_mode)]
 
 
 def guards_for(paths):
