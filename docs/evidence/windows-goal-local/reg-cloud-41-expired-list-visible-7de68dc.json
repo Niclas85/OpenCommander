@@ -1,0 +1,187 @@
+{
+  "commit": "7de68dc",
+  "package_exe_sha256": "e21383c8dcfc49f11fd2c52c2e15d6b51111f9983174ce047077da8038bd9f9b",
+  "method": "Native Windows Qt with four modules matched against the packaged EXE. Isolated subprocess provider replies. Real retry intervals. Seeded cache age at about 299 seconds while preserving its recorded wall-clock time.",
+  "REG-CLOUD-34": {
+    "first_warning": "Gespeicherte Dateiliste / Cached listing · 2026-12-12 00:28:09+01:00 · 0 s alt · Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+    "rate_limit_warning": "Gespeicherte Dateiliste / Cached listing · 2026-12-12 00:28:20+01:00 · 0 s alt · Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly · Erneuter Versuch in 10 s / Retrying",
+    "503_recovered_with_one_automatic_request": true,
+    "429_calls_after_navigation": 0,
+    "calls": [
+      [
+        "oc_onedrive:",
+        "Old.txt",
+        100539.875
+      ],
+      [
+        "oc_onedrive:",
+        "HTTP 503: serviceNotAvailable",
+        100540.187
+      ],
+      [
+        "oc_onedrive:",
+        "New.txt",
+        100550.609
+      ],
+      [
+        "oc_onedrive:",
+        "HTTP 429: too_many_requests",
+        100550.875
+      ]
+    ]
+  },
+  "REG-CLOUD-41": {
+    "drive": {
+      "prefailure_warning": "Gespeicherte Dateiliste / Cached listing · 2026-12-12 00:28:41+01:00 · 298 s alt · Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+      "list_while_pending_after_expiry": [],
+      "expired_status": "Cached listing expired. · Erneuter Versuch in 10 s / Retrying",
+      "expiry_lag_seconds": 0.25,
+      "retry_interval_seconds": [
+        2.281,
+        4.312
+      ],
+      "provider_calls": [
+        [
+          "oc_drive:",
+          "Old.txt",
+          100571.75
+        ],
+        [
+          "oc_drive:",
+          "HTTP 503: serviceNotAvailable",
+          100571.921
+        ],
+        [
+          "oc_drive:",
+          "fail-twice",
+          100582.203
+        ],
+        [
+          "oc_drive:",
+          "fail-twice",
+          100584.484
+        ],
+        [
+          "oc_drive:",
+          "fail-twice",
+          100588.796
+        ]
+      ],
+      "final_rows": [
+        "New.txt"
+      ],
+      "remaining_warning": ""
+    },
+    "dropbox": {
+      "prefailure_warning": "Gespeicherte Dateiliste / Cached listing · 2026-12-12 00:28:58+01:00 · 298 s alt · Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+      "list_while_pending_after_expiry": [],
+      "expired_status": "Cached listing expired. · Erneuter Versuch in 10 s / Retrying",
+      "expiry_lag_seconds": 0.0,
+      "retry_interval_seconds": [
+        2.172,
+        4.172
+      ],
+      "provider_calls": [
+        [
+          "oc_dropbox:",
+          "Old.txt",
+          100589.25
+        ],
+        [
+          "oc_dropbox:",
+          "HTTP 503: serviceNotAvailable",
+          100589.453
+        ],
+        [
+          "oc_dropbox:",
+          "fail-twice",
+          100599.64
+        ],
+        [
+          "oc_dropbox:",
+          "fail-twice",
+          100601.812
+        ],
+        [
+          "oc_dropbox:",
+          "fail-twice",
+          100605.984
+        ]
+      ],
+      "final_rows": [
+        "New.txt"
+      ],
+      "remaining_warning": ""
+    }
+  },
+  "unchanged_right_panel": [
+    "control.txt"
+  ],
+  "baseline": {
+    "product_commit": "9ac7656",
+    "evidence": "docs/evidence/windows-goal-local/reg-cloud-34-41-http503-retry-9ac7656.json",
+    "observed": "Expired rows retained while the same pane was loading; relative cache age only."
+  },
+  "package": {
+    "product_commit": "7de68dc",
+    "baseline_manifest_sha256": "36ba446dd3c7b95940194eb059b73a6ebe5e01868dd2421595549cf0bf69a60b",
+    "unpacked_manifest_sha256": "71a8489bad3273d7fc4c6fe08a8d571643d36d9d049d04ffe4175f9652663344",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "e21383c8dcfc49f11fd2c52c2e15d6b51111f9983174ce047077da8038bd9f9b",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing",
+          "opencommander.online_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "e21383c8dcfc49f11fd2c52c2e15d6b51111f9983174ce047077da8038bd9f9b"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing",
+          "opencommander.online_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "671a7c1f3ed8566c729108cbba445750eac41b681eed94a6a0fae66525eb73e7"
+      }
+    }
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "screenshots": {
+    "build/qa-listing-expiry-7de68dc/reg-cloud-34-onedrive-automatic-recovery.png": "fe13e9e922ec42ddd04d1fc5cdc98cf41442a88340ed69f6c555c8abb4c9964d",
+    "build/qa-listing-expiry-7de68dc/reg-cloud-34-onedrive-stale-503.png": "448fc9f822228a86da09f8999deb5a63f3aae055d4321c08b81ffb3dd69d226c",
+    "build/qa-listing-expiry-7de68dc/reg-cloud-41-drive-during-retry.png": "ea445713885c34737cc7663bfd59a85f876f2822c4037d4eaef8c9a010192e1f",
+    "build/qa-listing-expiry-7de68dc/reg-cloud-41-drive-expired-before-retry.png": "4f65564cc831c3db4ca77ce5a3fbc7af68562ae2ea6afe89ad1d4d55bf75679d",
+    "build/qa-listing-expiry-7de68dc/reg-cloud-41-drive-recovered.png": "7c5753dc58d2952508729f52655ec1f2d6213ab85001fc955a2752d55a599687",
+    "build/qa-listing-expiry-7de68dc/reg-cloud-41-drive-stale.png": "76ef2176aa87a8729200dd4ccf5fd9ea2aa3ab1434a090accf421d8c41f96408",
+    "build/qa-listing-expiry-7de68dc/reg-cloud-41-dropbox-during-retry.png": "a87f841502020dc956d74cea29d5f0a1f146714ed3bf8af625cdb8ba62cdb000",
+    "build/qa-listing-expiry-7de68dc/reg-cloud-41-dropbox-expired-before-retry.png": "5de7cf0f575f45cc48e3fb339f450a371cee744a88a5b566e04b5bbe714d6c8b",
+    "build/qa-listing-expiry-7de68dc/reg-cloud-41-dropbox-recovered.png": "25b7cebbdd88448fc944e57d6f375fdbad9b1846a51cd546c7e6ef0ae7289a53",
+    "build/qa-listing-expiry-7de68dc/reg-cloud-41-dropbox-stale.png": "cc7a5560642061778e68be05a465550b60d085d52412ee2c96bea50833da2148"
+  },
+  "automated_windows": {
+    "passed": 65,
+    "junit": "build/qa-listing-parity-9ac7656/expiry-focused.xml",
+    "sha256": "cd19d0e839b36b4a563be012c40ecb555f5ad117797888d0737697626e88f420"
+  },
+  "linux_targeted": {
+    "platform": "Ubuntu under WSL",
+    "expiry_deadline_passed": true,
+    "expired_fallback_rejected": true,
+    "fresh_recovery": true,
+    "full_suite": false
+  },
+  "interpretation": {
+    "REG-CLOUD-34": "OneDrive HTTP 503 and 429 regression rechecked.",
+    "REG-CLOUD-41": "Passed on native Windows Qt against controlled provider responses. No live provider authentication involved."
+  }
+}
