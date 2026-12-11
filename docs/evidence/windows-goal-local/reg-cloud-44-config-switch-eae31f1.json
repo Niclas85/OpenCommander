@@ -1,0 +1,144 @@
+{
+  "method": "Native Windows Qt using five modules matched against the packaged EXE. Test config stored via the real connection-save handler. Controlled provider responses and an isolated test profile.",
+  "REG-CLOUD-44": {
+    "baseline": {
+      "commit": "7de68dc",
+      "exe_sha256": "e21383c8dcfc49f11fd2c52c2e15d6b51111f9983174ce047077da8038bd9f9b",
+      "provider_calls": [
+        [
+          "old-fixture",
+          "oc_fixture:Left"
+        ],
+        [
+          "new-fixture",
+          "oc_fixture:Right"
+        ]
+      ],
+      "actual": {
+        "stale_left_finished": [
+          "old-Left.txt"
+        ],
+        "right_finished": [
+          "new-Right.txt"
+        ],
+        "old_cancelled": false
+      }
+    },
+    "switch_before_reply": {
+      "commit": "eae31f1",
+      "exe_sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e",
+      "provider_calls": [
+        [
+          "old-fixture",
+          "oc_fixture:Left"
+        ],
+        [
+          "new-fixture",
+          "oc_fixture:Right"
+        ],
+        [
+          "new-fixture",
+          "oc_fixture:Left"
+        ]
+      ],
+      "actual": {
+        "left_finished": [
+          "new-Left.txt"
+        ],
+        "right_finished": [
+          "new-Right.txt"
+        ],
+        "old_cancelled": true,
+        "late_result_ignored": true,
+        "new_right_readers": 2,
+        "new_right_provider_calls": 1,
+        "old_right_answer_before_save": false
+      }
+    },
+    "switch_after_reply": {
+      "commit": "eae31f1",
+      "exe_sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e",
+      "provider_calls": [
+        [
+          "old-fixture",
+          "oc_fixture:Left"
+        ],
+        [
+          "old-fixture",
+          "oc_fixture:Right"
+        ],
+        [
+          "new-fixture",
+          "oc_fixture:Right"
+        ],
+        [
+          "new-fixture",
+          "oc_fixture:Left"
+        ]
+      ],
+      "actual": {
+        "left_finished": [
+          "new-Left.txt"
+        ],
+        "right_finished": [
+          "new-Right.txt"
+        ],
+        "old_cancelled": true,
+        "late_result_ignored": true,
+        "new_right_readers": 2,
+        "new_right_provider_calls": 1,
+        "old_right_answer_before_save": true
+      }
+    }
+  },
+  "package": {
+    "product_commit": "eae31f1",
+    "baseline_manifest_sha256": "71a8489bad3273d7fc4c6fe08a8d571643d36d9d049d04ffe4175f9652663344",
+    "unpacked_manifest_sha256": "07ad23d35474b5cb241481e1d64aefb29f169131942c0db88dce12b640795a6b",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing",
+          "opencommander.online_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing",
+          "opencommander.online_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "1a67866713bea91775e1bda1e642b6f25cfbaa90a8bf436afc2514c9fba268a5"
+      }
+    }
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "automated_windows": {
+    "passed": 101,
+    "junit": "build/qa-cloud-config-change-7de68dc/focused.xml",
+    "sha256": "fcdd5accb752091c6953975e7b452584d71a26dfbb5c0896664ae07962f6ce5f"
+  },
+  "linux_targeted": {
+    "status": "unverified",
+    "reason": "Ubuntu WSL reported an I/O error in its standard library and then Wsl/Service/CreateInstance/E_FAIL on retry."
+  },
+  "screenshots": {
+    "build/qa-cloud-config-change-7de68dc/baseline-mixed-configuration.png": "52f4bf5c0b512e2fed21901d2bafb68dc88432bd2784600ee3e122bf1fb26222",
+    "build/qa-cloud-config-change-7de68dc/fixed-after-provider-answer.png": "0a5ac90b5b0b7aa21687493da8e28f33ff8bb83e5494c75b49a082269ed8a607",
+    "build/qa-cloud-config-change-7de68dc/fixed-before-provider-answer.png": "c5af5d21e4453da62d158b04a701c1f2966a48b035e33713068e00ace6609633",
+    "build/qa-cloud-config-change-7de68dc/fixed-new-lists-before-old-response.png": "1692c2944edf397d8851bef3d14d02c47fdcb39d149c97ea26e40544476f2f6f"
+  },
+  "scope": "Saving a changed account in OpenCommander. No external config editor, live account or OAuth browser flow used."
+}
