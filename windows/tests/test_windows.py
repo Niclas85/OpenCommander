@@ -1376,6 +1376,25 @@ def test_encrypted_openssh_key_remains_off_disk(tmp_path):
     assert path.read_bytes() == original and list(tmp_path.iterdir()) == [path]
 
 
+@pytest.mark.parametrize('options', [
+    [],
+    ['--bwlimit', '64k'],
+    ['--bwlimit=1M:64k'],
+    ['--config', 'C:/qa/rclone.conf', '--bwlimit=1M:64k'],
+    ['--bwlimit', '64k', '--'],
+])
+def test_external_mount_bandwidth_options_preceding_operands(options):
+    from opencommander.windows_mounts import _mount_endpoints
+    command = ['rclone.exe', 'mount', *options, 'fixture:QA Folder', 'C:/qa/Mount']
+    assert _mount_endpoints(command) == ('fixture:QA Folder', 'C:/qa/Mount')
+
+
+def test_external_mount_rejects_incomplete_bandwidth_option():
+    from opencommander.windows_mounts import _mount_endpoints
+    with pytest.raises(ValueError):
+        _mount_endpoints(['rclone.exe', 'mount', '--bwlimit', '--'])
+
+
 def test_external_mount_namespace_overrides_are_not_shared(tmp_path, monkeypatch):
     root = tmp_path / 'cloud'
     monkeypatch.setattr(windows_mounts, 'processes', lambda: [(None, ['rclone.exe', 'mount', 'remote:', str(root),

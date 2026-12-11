@@ -15,6 +15,24 @@ import urllib.request
 _known_roots = set()
 
 
+def _mount_endpoints(args):
+    """Skip rclone options with known arity ahead of its mount operands."""
+    index = args.index('mount') + 1
+    while index < len(args):
+        option, separator, _ = args[index].partition('=')
+        if option not in ('--bwlimit', '--bwlimit-file', '--config'):
+            break
+        if not separator:
+            index += 1
+            if index >= len(args) or args[index].startswith('--'):
+                raise ValueError('Missing rclone mount option value')
+        index += 1
+    if index < len(args) and args[index] == '--':
+        index += 1
+    remote, root = args[index:index + 2]
+    return remote, root
+
+
 def processes():
     import psutil
     user = psutil.Process().username().casefold()
@@ -27,8 +45,7 @@ def processes():
             args = data['cmdline'] or []
             if 'mount' not in args:
                 continue
-            index = args.index('mount')
-            remote, root = args[index + 1:index + 3]
+            remote, root = _mount_endpoints(args)
             if re.fullmatch(r'[A-Za-z]:', root):
                 root += '\\'
             if ':' not in remote or not Path(root).is_absolute():
