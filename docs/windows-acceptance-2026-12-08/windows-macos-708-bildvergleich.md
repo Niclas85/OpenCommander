@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 14 | 210 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 15 | 209 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -606,3 +606,11 @@ Eine regulär bestätigte Kopie wurde separat nachträglich geändert. Windows v
 REG-DROP-01 bestand in der entpackten Windows-App. Nach dem Zielwechsel während des Konfliktdialogs blockierten «Beide behalten» und «Ersetzen». Die zwei ursprünglichen Testdateien und beide Marker behielten ihre SHA-256-Werte. Es gab bei beiden Abbrüchen keinen Historieneintrag. Die Kontrollkopie ohne Zielwechsel entsprach der Datei im ZIP.
 
 REG-DROP-02 ist teilweise belegt. Der echte Maus-Drop in den lokalen Bereich behielt zwei führende Leerzeichen und das Unicode-Zeichen im Dateinamen. Der Ordner mit Punkt im Namen und seine Datei blieben unverändert. Windows meldete `CON.txt` bereits beim Öffnen des separaten ZIP als ungültigen Namen. Der Export in den Explorer bleibt offen. Die verwendete Computersteuerung begrenzt den Ziehvorgang auf das Quellfenster. [Prüfprotokoll](../evidence/windows-goal-local/reg-drop-01-02-archive-conflict-and-names-48b1a00.json) · [Ersetzen abgesichert](../../build/qa-drop-conflict-48b1a00/replace-blocked.png) · [Lokale Archiv-Ziehgesten](../../build/qa-drop-conflict-48b1a00/archive-local-names.png) · [Reservierter Windows-Name](../../build/qa-drop-conflict-48b1a00/invalid-windows-name.png)
+
+## Identität der NTFS-Quelle in gespeicherten Aufträgen
+
+REG-DROP-04 ist teilweise belegt. Eine Mehrfachablage mit zwei eigenen NTFS-Dateien wurde in der nativen Qt-Ansicht angenommen. Der Prüfprozess hielt die Warteschlange vor der Planung an und speicherte die Pause. Danach wurde die erste Datei durch eine Datei mit gleichem Inhalt und gleichem Schreibzeitpunkt, aber anderer NTFS-Dateikennung ersetzt. Unter `48b1a00` wurde die Ersatzdatei beim Kopieren und Verschieben übernommen. Unter `fc60bdc` blieben beide Zielordner leer, die App nannte die ausgetauschte Quelle und der Auftrag behielt seine ID. Nach Wiedereinsetzen des Originals stimmten beide SHA-256-Werte. Rückgängig nach einem weiteren Prozessneustart bestand in beiden Modi. Der Paketstart und 17 gezielte Windows-Tests bestanden.
+
+Offen sind der Austausch während der externen Mehrfachbereitstellung und die Variante mit einem bytegleichen NTFS-Abbild mit anderer Seriennummer am selben Laufwerksbuchstaben. [Prüfprotokoll](../evidence/windows-goal-local/reg-drop-04-queued-ntfs-source-fc60bdc.json) · [Blockiertes Verschieben](../../build/qa-ntfs-queued-source-fc60bdc/native/fixed-move/resume-with-substitute.png) · [Paketmanifest](../../build/qa-ntfs-queued-source-fc60bdc/artifacts/SHA256SUMS-unpacked)
+
+Der automatisierte Windows-Gesamtlauf für `48b1a00` ergab 894 bestandene und 8 übersprungene Tests. Alle 902 Test-IDs wurden gegen die 57 JUnit-Dateien abgeglichen. [Gesamtlauf](../evidence/windows-goal-local/windows-automated-suite-48b1a00.json)

@@ -1,0 +1,193 @@
+{
+  "case": "REG-DROP-04",
+  "package": {
+    "product_commit": "fc60bdc",
+    "baseline_manifest_sha256": "3c4af118f74fca53dc37bac953090083e220d85d8a6ec6c703a9ba988627177c",
+    "unpacked_manifest_sha256": "d6c084dfeed4c2aa6ae9d13f9d3c06a4ea17160bd5a1af5e6abde5e11e9ff131",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "8c7257e0d134f216bf0349ea6ff259586ba99d6eddff0f7e644935b40f218c5f",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "8c7257e0d134f216bf0349ea6ff259586ba99d6eddff0f7e644935b40f218c5f"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "58fede6cb1461332ffee156c4e3e6f90a80104c1d6201b7d2f1ff6ca0eece2f3"
+      }
+    }
+  },
+  "baseline": {
+    "product_commit": "48b1a00",
+    "baseline_manifest_sha256": "9a22b86379543529112ce14d489c4cef3d72f5d418800cec19fff22a59c803d1",
+    "unpacked_manifest_sha256": "3c4af118f74fca53dc37bac953090083e220d85d8a6ec6c703a9ba988627177c",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "35c79c084b022186e9c0a047daa98a09bae0312b6cd45c5e32ee6bc037d4fcaa",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.windows_native"
+        ],
+        "sha256": "35c79c084b022186e9c0a047daa98a09bae0312b6cd45c5e32ee6bc037d4fcaa"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.windows_native"
+        ],
+        "sha256": "7501e7e53fd5c8eca4b3fdb0962cbd02706889e2699228b163855745cf532076"
+      }
+    }
+  },
+  "scopes": "Durable accepted NTFS file URL drop, copy and move, separate process for every stage",
+  "cases": {
+    "baseline-copy": {
+      "native_file_system": "NTFS",
+      "original": {
+        "01-Grüße.txt": "d4addbbef7f532cdf1b1acaf510e72b42724e410afee640968a40447e11afe3f",
+        "02-日本語.txt": "7117005804589b61bb5c34f607718dc5222f08ff13d03fad1d02b61bb27ff797"
+      },
+      "accepted": {
+        "job": "7d4822a415ef4b91935578317c4c77e9",
+        "before_planning": true,
+        "move": false,
+        "saved_state": "paused"
+      },
+      "original_file_id": 844424932769236,
+      "substitute_file_id": 1407374886190558,
+      "resume_with_substitute": {
+        "job": "7d4822a415ef4b91935578317c4c77e9",
+        "state": "complete",
+        "error": "",
+        "history_receipts": 2
+      }
+    },
+    "baseline-move": {
+      "native_file_system": "NTFS",
+      "original": {
+        "01-Grüße.txt": "d4addbbef7f532cdf1b1acaf510e72b42724e410afee640968a40447e11afe3f",
+        "02-日本語.txt": "7117005804589b61bb5c34f607718dc5222f08ff13d03fad1d02b61bb27ff797"
+      },
+      "accepted": {
+        "job": "d6634ea0a6614a488a3b2e24d223a9e4",
+        "before_planning": true,
+        "move": true,
+        "saved_state": "paused"
+      },
+      "original_file_id": 562949956058602,
+      "substitute_file_id": 844424932769265,
+      "resume_with_substitute": {
+        "job": "d6634ea0a6614a488a3b2e24d223a9e4",
+        "state": "complete",
+        "error": "",
+        "history_receipts": 2
+      }
+    },
+    "fixed-copy": {
+      "native_file_system": "NTFS",
+      "original": {
+        "01-Grüße.txt": "d4addbbef7f532cdf1b1acaf510e72b42724e410afee640968a40447e11afe3f",
+        "02-日本語.txt": "7117005804589b61bb5c34f607718dc5222f08ff13d03fad1d02b61bb27ff797"
+      },
+      "accepted": {
+        "job": "7bc05420b92c4e6db4bdff3eb4a9c98f",
+        "before_planning": true,
+        "move": false,
+        "saved_state": "paused"
+      },
+      "original_file_id": 562949956058619,
+      "substitute_file_id": 844424932769309,
+      "resume_with_substitute": {
+        "job": "7bc05420b92c4e6db4bdff3eb4a9c98f",
+        "state": "blocked",
+        "error": "Die Quelldatei oder der Quellordner wurde ersetzt. Original wiederherstellen und fortsetzen / Source file or folder was replaced. Restore the original and resume: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-ntfs-queued-source-fc60bdc\\native\\fixed-copy\\Drop source\\01-Grüße.txt",
+        "history_receipts": 0
+      },
+      "resume_with_original": {
+        "job": "7bc05420b92c4e6db4bdff3eb4a9c98f",
+        "state": "complete",
+        "error": "",
+        "history_receipts": 2
+      },
+      "undo": {
+        "undid": "b32e830de2e740798b296e0966e3283b",
+        "visible": "Completed"
+      }
+    },
+    "fixed-move": {
+      "native_file_system": "NTFS",
+      "original": {
+        "01-Grüße.txt": "d4addbbef7f532cdf1b1acaf510e72b42724e410afee640968a40447e11afe3f",
+        "02-日本語.txt": "7117005804589b61bb5c34f607718dc5222f08ff13d03fad1d02b61bb27ff797"
+      },
+      "accepted": {
+        "job": "a80174b93ae64b418feb0a8735968c74",
+        "before_planning": true,
+        "move": true,
+        "saved_state": "paused"
+      },
+      "original_file_id": 562949956058675,
+      "substitute_file_id": 844424932769338,
+      "resume_with_substitute": {
+        "job": "a80174b93ae64b418feb0a8735968c74",
+        "state": "blocked",
+        "error": "Die Quelldatei oder der Quellordner wurde ersetzt. Original wiederherstellen und fortsetzen / Source file or folder was replaced. Restore the original and resume: C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-ntfs-queued-source-fc60bdc\\native\\fixed-move\\Drop source\\01-Grüße.txt",
+        "history_receipts": 0
+      },
+      "resume_with_original": {
+        "job": "a80174b93ae64b418feb0a8735968c74",
+        "state": "complete",
+        "error": "",
+        "history_receipts": 2
+      },
+      "undo": {
+        "undid": "b7a53869a53b40e29945bb3c66f041c4",
+        "visible": "Completed"
+      }
+    }
+  },
+  "screenshots_sha256": {
+    "native/baseline-copy/accept.png": "56e55c63d52e95cd1a3ea80529c4162fad58f403ee437f31a08d75ef70989a1e",
+    "native/baseline-copy/resume-with-substitute.png": "96ed25c24dc4d2028bd4dfd39c1355e9d40ad3183c38d4f0ad005c4c8263e767",
+    "native/baseline-move/accept.png": "95d916e656069bf845edde54ce6483b072fb573ce6634baf8b9ca134d351cd92",
+    "native/baseline-move/resume-with-substitute.png": "9ad586aa1071cecc57ba6344e1cbd8c4cd10821aa88594e42ec4d918ab9a60a1",
+    "native/fixed-copy/accept.png": "3d92e8baed22a9d9c3d896a6f8ce041806afc2f36bdab76aa172767dec70f0c3",
+    "native/fixed-copy/resume-with-original.png": "cd6c9fda327297377fdf98c37a83868d8f61daf1e69e316ac582635562bc1dab",
+    "native/fixed-copy/resume-with-substitute.png": "66a6ffd1f9ff7418f97849d4b2c8cd292c349c5db9462c73b0f40f320995e95f",
+    "native/fixed-copy/undo.png": "e9cbceea4b3a3481aa1a8d71c30f4202885f3d6f49468ac2700e12bf25bd21cd",
+    "native/fixed-move/accept.png": "a4f4ec8778b8fda309c22a1e36e7408e2e63ee4fb657f7e55492f809f9251b4f",
+    "native/fixed-move/resume-with-original.png": "7a52c09e6550e8f32a50fe38dc1409fc185fb59b12f2514cf05b0ff309654a06",
+    "native/fixed-move/resume-with-substitute.png": "f14e70c6bbb60b7770a304fd4c82ff940db6eed74508a3bc772b0cb0a8787ddb",
+    "native/fixed-move/undo.png": "6c44f2a26cbdc4f892ab3a9bcc8eeee5676d24343242ae99bc9a90b9a60d40de"
+  },
+  "targeted_windows_tests": {
+    "tests": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted_junit_sha256": "0de7c96fd445233ce645678107fdfd86ce52329123d6137cabba064fcf85d050",
+  "status": "partial",
+  "package_start": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "scope": "Native Windows Qt dropEvent using package-verified bytecode. An isolated dispatch hold pauses the accepted job before planning. Each reopen uses a separate process.",
+  "outstanding": [
+    "Source replacement while a second external drop item is still being materialized.",
+    "Byte-identical replacement NTFS image with a different volume serial at the same drive letter."
+  ]
+}
