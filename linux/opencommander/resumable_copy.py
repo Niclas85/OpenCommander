@@ -568,6 +568,11 @@ def archive_staging(engine, job, *, allow_missing=False):
     return stage
 
 
+def destination_mount_matches(job):
+    return all(mount_identity(guard['path']) == guard['mount']
+               for guard in job['guards'] if guard['path'] == job['directory'])
+
+
 def check_destination_identity(job):
     expected = job.get('destination_identity')
     if expected is None:
@@ -598,9 +603,8 @@ def discard(engine, identifier):
 def _discard(engine, job):
     if any(root.get('staging') for root in job.get('roots') or []):
         try:
-            for guard in job['guards']:
-                if guard['path'] == job['directory'] and mount_identity(guard['path']) != guard['mount']:
-                    raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
+            if not destination_mount_matches(job):
+                raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
             check_destination_identity(job)
         except SafetyError:
             job['discard_pending'] = True
@@ -804,6 +808,9 @@ def transfer(engine, identifier):
                     from .windows_mounts import wait_for_writeback
                     engine.report_transfer('uploading', source.name)
                     wait_for_writeback(stage / 'payload', engine.check_cancel)
+                if not destination_mount_matches(job):
+                    raise SafetyError('Ziellaufwerk fehlt oder wurde ersetzt / Destination drive missing or replaced: ' +
+                                      job['directory'])
                 engine.report_transfer('publishing', source.name)
                 check_destination_identity(job)
                 root['status'] = 'publishing'
