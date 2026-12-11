@@ -2336,7 +2336,7 @@ def test_connect_dialogs_close_only_after_successful_saved_connection(window, ap
 
 
 def test_saved_online_place_opens_directly_without_settings(window, app, monkeypatch):
-    from opencommander import online_ui
+    from opencommander import online_ui, provider_mounts
     import opencommander.ui as ui
     profile = dict(id='oc_fixture', kind='drive', name='Saved cloud')
     root = online_ui.mount_path(window.state_dir, profile['id'])
@@ -2346,6 +2346,7 @@ def test_saved_online_place_opens_directly_without_settings(window, app, monkeyp
     calls = []
     monkeypatch.setattr(online_ui, 'mount_profile', lambda main, row, cancel: calls.append(row['id']) or root)
     monkeypatch.setattr(ui, 'remote_location', lambda path: False)
+    monkeypatch.setattr(provider_mounts, 'managed', lambda path: False)
     window.update_places()
     button = next(window.places.itemAt(i).widget() for i in range(window.places.count())
                   if window.places.itemAt(i).widget() and window.places.itemAt(i).widget().text() == profile['name'])
@@ -2353,7 +2354,9 @@ def test_saved_online_place_opens_directly_without_settings(window, app, monkeyp
     wait(app, lambda: window.active.directory == root and not window.opening_online)
     assert calls == ['oc_fixture']
     monkeypatch.setattr(ui, 'remote_location', lambda path: path == root)
+    monkeypatch.setattr(provider_mounts, 'managed', lambda path: path == root)
     window.open_online_profile(profile)
+    assert not window.opening_online
     assert calls == ['oc_fixture']
 
 
