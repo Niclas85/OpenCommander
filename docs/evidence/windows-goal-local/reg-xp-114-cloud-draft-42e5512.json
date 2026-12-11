@@ -1,0 +1,244 @@
+{
+  "case": "REG-XP-114",
+  "status": "passed with controlled providers",
+  "scope": "Native Qt on Windows matched to the unpacked EXE bytecode. The backend and browser handoff were controlled. No real provider accounts were authorized.",
+  "baseline": {
+    "commit": "f5b10dd",
+    "package_sha256": "75a53f352ebc02e5ec1b9790e288c0ba135aef36abdeab6b588289692d0d7d29",
+    "cases": {
+      "drive-expired-de-reconnect": {
+        "saved_without_initial_verification": true,
+        "listing_probe_count": 0
+      }
+    }
+  },
+  "package": {
+    "product_commit": "42e5512",
+    "baseline_manifest_sha256": "e26e97438d09be177fafcadc0b0ead661e46056b5f992b71e352f063305fe019",
+    "unpacked_manifest_sha256": "b54f670b05c7cc59055f555e0d864dd0cc383a24e4d45c11c74e3e10befbfe7f",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "cbe2b2e62fd0931cfda12087c00797f8309fd29c4964c0fb04e90d959a9af967",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.online_ui"
+        ],
+        "sha256": "cbe2b2e62fd0931cfda12087c00797f8309fd29c4964c0fb04e90d959a9af967"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.online_ui"
+        ],
+        "sha256": "6b4e02f3813af1af10cb8e5f2493fc8ac9f49ccd3c42e95ce3fcb5f7e9266674"
+      }
+    }
+  },
+  "actual_package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "verified_cases": {
+    "commit": "42e5512",
+    "package_sha256": "cbe2b2e62fd0931cfda12087c00797f8309fd29c4964c0fb04e90d959a9af967",
+    "cases": {
+      "drive-expired-de-reconnect": {
+        "caption": "Neue Anmeldung beginnen",
+        "message": "Verbindungsprüfung: Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden.",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": false,
+        "probes": 2,
+        "new_signin_attempts": 2,
+        "browser_handoffs": 2,
+        "reconnect_kept_identity": true,
+        "draft_removed": true
+      },
+      "drive-temporary-de-reconnect": {
+        "caption": "Testen und speichern",
+        "message": "Verbindungsprüfung: Cloud-Verbindung vorübergehend unterbrochen. Erneut laden.",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": true,
+        "probes": 2,
+        "new_signin_attempts": 1,
+        "browser_handoffs": 1,
+        "reconnect_kept_identity": true,
+        "draft_removed": true
+      },
+      "drive-quota-de": {
+        "caption": "Testen und speichern",
+        "message": "Verbindungsprüfung: Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden.",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": true,
+        "probes": 2,
+        "new_signin_attempts": 1,
+        "browser_handoffs": 1,
+        "reconnect_kept_identity": false,
+        "draft_removed": true
+      },
+      "dropbox-expired-en-reconnect": {
+        "caption": "Start a new sign-in",
+        "message": "Connection check: Sign in again",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": false,
+        "probes": 2,
+        "new_signin_attempts": 2,
+        "browser_handoffs": 2,
+        "reconnect_kept_identity": true,
+        "draft_removed": true
+      },
+      "dropbox-temporary-en-reconnect": {
+        "caption": "Test and save",
+        "message": "Connection check: Temporary cloud connection error",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": true,
+        "probes": 2,
+        "new_signin_attempts": 1,
+        "browser_handoffs": 1,
+        "reconnect_kept_identity": true,
+        "draft_removed": true
+      },
+      "dropbox-quota-en": {
+        "caption": "Test and save",
+        "message": "Connection check: Provider rate limit; retry shortly",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": true,
+        "probes": 2,
+        "new_signin_attempts": 1,
+        "browser_handoffs": 1,
+        "reconnect_kept_identity": false,
+        "draft_removed": true
+      },
+      "onedrive-expired-de-reconnect": {
+        "caption": "Neue Anmeldung beginnen",
+        "message": "Verbindungsprüfung: Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden.",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": false,
+        "probes": 2,
+        "new_signin_attempts": 2,
+        "browser_handoffs": 2,
+        "reconnect_kept_identity": true,
+        "draft_removed": true
+      },
+      "onedrive-temporary-de-reconnect": {
+        "caption": "Testen und speichern",
+        "message": "Verbindungsprüfung: Cloud-Verbindung vorübergehend unterbrochen. Erneut laden.",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": true,
+        "probes": 2,
+        "new_signin_attempts": 1,
+        "browser_handoffs": 1,
+        "reconnect_kept_identity": true,
+        "draft_removed": true
+      },
+      "onedrive-quota-de": {
+        "caption": "Testen und speichern",
+        "message": "Verbindungsprüfung: Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden.",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": true,
+        "probes": 2,
+        "new_signin_attempts": 1,
+        "browser_handoffs": 1,
+        "reconnect_kept_identity": false,
+        "draft_removed": true
+      },
+      "iclouddrive-expired-en-reconnect": {
+        "caption": "Start a new sign-in",
+        "message": "Connection check: Sign in again",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": false,
+        "probes": 2,
+        "new_signin_attempts": 2,
+        "browser_handoffs": 0,
+        "reconnect_kept_identity": true,
+        "draft_removed": true
+      },
+      "iclouddrive-temporary-en-reconnect": {
+        "caption": "Test and save",
+        "message": "Connection check: Temporary cloud connection error",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": true,
+        "probes": 2,
+        "new_signin_attempts": 1,
+        "browser_handoffs": 0,
+        "reconnect_kept_identity": true,
+        "draft_removed": true
+      },
+      "iclouddrive-quota-en": {
+        "caption": "Test and save",
+        "message": "Connection check: Provider rate limit; retry shortly",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": true,
+        "probes": 2,
+        "new_signin_attempts": 1,
+        "browser_handoffs": 0,
+        "reconnect_kept_identity": false,
+        "draft_removed": true
+      }
+    }
+  },
+  "separate_pcloud": {
+    "commit": "42e5512",
+    "package_sha256": "cbe2b2e62fd0931cfda12087c00797f8309fd29c4964c0fb04e90d959a9af967",
+    "cases": {
+      "pcloud-expired-de-reconnect": {
+        "caption": "Neue Anmeldung beginnen",
+        "message": "Verbindungsprüfung: Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden.",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": false,
+        "probes": 2,
+        "new_signin_attempts": 2,
+        "browser_handoffs": 2,
+        "reconnect_kept_identity": true,
+        "draft_removed": true
+      },
+      "pcloud-temporary-de-reconnect": {
+        "caption": "Testen und speichern",
+        "message": "Verbindungsprüfung: Cloud-Verbindung vorübergehend unterbrochen. Erneut laden.",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": true,
+        "probes": 2,
+        "new_signin_attempts": 1,
+        "browser_handoffs": 1,
+        "reconnect_kept_identity": true,
+        "draft_removed": true
+      },
+      "pcloud-quota-de": {
+        "caption": "Testen und speichern",
+        "message": "Verbindungsprüfung: Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden.",
+        "saved_bytes_unchanged_before_success": true,
+        "same_draft_on_retry": true,
+        "probes": 2,
+        "new_signin_attempts": 1,
+        "browser_handoffs": 1,
+        "reconnect_kept_identity": false,
+        "draft_removed": true
+      }
+    }
+  },
+  "focused": {
+    "count": 43,
+    "junit": "build/qa-cloud-draft-presentation.xml",
+    "sha256": "4f82d3a7d42504c553f1ddac070de58d9ac8551dc63f7c447b411aa255cb8303"
+  },
+  "screenshots_sha256": {
+    "build/qa-cloud-draft-42e5512/native/42e5512/drive-expired-de-reconnect.png": "47374794e5a5d1903c35f23a5e2f93568e5a363aa79ea3fa574b552abe909cbf",
+    "build/qa-cloud-draft-42e5512/native/42e5512/drive-quota-de.png": "14d20d12217eab989109b11e05904e6503f96fcf2d920eda2e6a6eb110630a2b",
+    "build/qa-cloud-draft-42e5512/native/42e5512/drive-temporary-de-reconnect.png": "f2d247c57ee3ddd1c99a1c710a71c19202a7433101441b1445ee4f8eabc0fd87",
+    "build/qa-cloud-draft-42e5512/native/42e5512/dropbox-expired-en-reconnect.png": "c884aebfff25f943caea3cce15cceafc37169cb7cc243e6ecc5040555d4bc698",
+    "build/qa-cloud-draft-42e5512/native/42e5512/dropbox-quota-en.png": "d8d1e0e2546828eaaf2fed868468acc93b0984052b6dfa823a66c2436cd272c4",
+    "build/qa-cloud-draft-42e5512/native/42e5512/dropbox-temporary-en-reconnect.png": "ae7ed1bb04c9779d15ba5a7e01b57668a2d999f43b1564588268bf99bd92b6e7",
+    "build/qa-cloud-draft-42e5512/native/42e5512/iclouddrive-expired-en-reconnect.png": "5573e0b1d6c77244a3a91237c833dc3d736f0069fad768a344a915ac2c125bfa",
+    "build/qa-cloud-draft-42e5512/native/42e5512/iclouddrive-quota-en.png": "7c8cc6b0f5f6682ee9263bf9ca6de7323a0b1daf203472aaed7cd1de11393f0d",
+    "build/qa-cloud-draft-42e5512/native/42e5512/iclouddrive-temporary-en-reconnect.png": "611065330b1541e1bcae1719bfaedd110676f388be39af9b51e65aea00336f9f",
+    "build/qa-cloud-draft-42e5512/native/42e5512/onedrive-expired-de-reconnect.png": "ce1e9813f78abeaf17b3adb8ebcc88a06e3094a478be14b431d1bc5479907475",
+    "build/qa-cloud-draft-42e5512/native/42e5512/onedrive-quota-de.png": "f22df27b852b5c79d47c77b1e3434e891e58a74568de685da34a3e60188de910",
+    "build/qa-cloud-draft-42e5512/native/42e5512/onedrive-temporary-de-reconnect.png": "d80d28b2ea689f1f15f511f310bcef66cce98137ccb778b31e326f450dabfcef",
+    "build/qa-cloud-draft-42e5512/native/42e5512/pcloud-expired-de-reconnect.png": "2f0582039135ea0a4049883cb5b77c34df82fac52ce0818cae63eb04393201c4",
+    "build/qa-cloud-draft-42e5512/native/42e5512/pcloud-quota-de.png": "c07fbe66312ca0fb378317b920c5ba8c42c1d07a9e5a726dd82331059bcd1bc2",
+    "build/qa-cloud-draft-42e5512/native/42e5512/pcloud-temporary-de-reconnect.png": "0d6e6631bea7ef97b30840bf7a3d83445ec0cfa4464c3bddd69a6081b8448e30"
+  }
+}
