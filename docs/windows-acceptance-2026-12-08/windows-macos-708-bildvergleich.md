@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 40 | 0 | 10 | 14 | 236 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 40 | 0 | 10 | 16 | 234 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -438,3 +438,9 @@ REG-HISTORY-02 bleibt teilbelegt. Der Nachtest bestand auch auf einem separat er
 REG-HISTORY-03 bestand. Der Vorlauf veröffentlichte die veränderte Testsicherung. In zwei Nachtests stoppte Rückgängig bei einer zuvor und bei einer erst nach der ersten Prüfung geänderten Sicherung. Quelle, Kontroll-Datei und sichtbares Ziel behielten ihre Prüfsummen. In einem neuen App-Fenster blieb die Ursache in der Historie erhalten. Nach Wiederherstellung der Sicherungsbytes gelang die Rücknahme mit ursprünglicher SHA-256-Prüfsumme und NTFS-Dateikennung. [Vorlauf und Nachtest](../evidence/windows-goal-local/windows-undo-verified-backup-d6a8b1f.json) · [Meldung nach Änderung zwischen den Prüfungen](../../build/qa-undo-verified-backup-d6a8b1f/replacement/after-first-check-conflict.png)
 
 Neue lokale NTFS-Ersetzungen speichern eine Sicherungsprüfsumme. Bei einem älteren Eintrag beginnt der Inhaltsvergleich mit dem Rückgängig-Versuch. Die App prüft die Datei über denselben Windows-Dateihandle, den sie zur Wiederherstellung verwendet. 74 gezielte Windows-Tests und der Paket-Starttest bestanden. [Windows-API-Dokumentation](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_rename_info) · [SHA-256 der 677 Paketdateien](../../build/qa-undo-verified-backup-d6a8b1f/artifacts/SHA256SUMS-unpacked)
+
+## Abbruch und Prozessneustart bei NTFS-Dateien auf Windows cb03019
+
+REG-HISTORY-04 und REG-HISTORY-05 sind für reguläre NTFS-Dateien teilbelegt. «Abbrechen» stoppte die Sicherungsprüfung nach dem ersten gelesenen MiB. Der Historieneintrag behielt den Grund nach Neustart. Zwei erzwungene Prozessabbrüche prüften den Zeitpunkt unmittelbar nach dem Weglegen der neueren Datei sowie nach Veröffentlichung der früheren Version. Im Vorlauf akzeptierte die App eine bytegleiche fremde Datei nach dem zweiten Prozessabbruch als abgeschlossen. Im Nachtest stoppte dieselbe Gegenprobe die Rücknahme bei beiden Abbruchzeitpunkten. Die Wiederholung nach Beheben des Konflikts erhielt die SHA-256-Werte beider Versionen, Quelle und Kontrolle und stellte die ursprüngliche NTFS-Dateikennung wieder her. Die Ordnerfälle bleiben offen. [Nachweise und Prozessmarken](../evidence/windows-goal-local/windows-undo-restart-cb03019.json) · [Gespeicherter Abbruch](../../build/qa-undo-restart-cb03019/restart/cancelled-history.png)
+
+Die entpackte EXE bestand den Starttest. Die Tasten- und Schaltflächenfolge sowie die Prozessabbrüche wurden mit abgeglichenem Windows-Paketcode in getrennten Prüfprozessen ausgeführt. 75 gezielte Windows-Tests bestanden. [Paketdatei-Prüfsummen](../../build/qa-undo-restart-cb03019/artifacts/SHA256SUMS-unpacked)

@@ -1,0 +1,154 @@
+{
+  "cases": [
+    "REG-HISTORY-04",
+    "REG-HISTORY-05"
+  ],
+  "scope": "Native Windows NTFS regular-file replacement and Qt history actions in separate test processes. Test checkpoints observe or terminate the fixture process. Product modules match the unpacked executable. Windows restores the verified NTFS file by rename, with no staging copy of the backup.",
+  "baseline": {
+    "commit": "d6a8b1f",
+    "exe_sha256": "216523b118ffd56197e1b29c6a0f255abf43d920f572ddc03fa743764cb0cc23",
+    "source_override": false,
+    "checks": {
+      "published": {
+        "seed": {
+          "operation": "1d60221ee6594a74a7afdcad9b91b272",
+          "backup": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-verified-backup-d6a8b1f\\restart\\undo-resume-862hbjdo\\published\\right\\.OpenCommanderTransfer-aaae3690dbf84a2ea7e95094ab4419b2\\previous",
+          "original_inode": 1970324839585023,
+          "control_hash": "09cfe27fe48d3e92661e92ff17371d422d6f375aae5138ae0cc2940d2302bb8e",
+          "old_hash": "18ba2bcdcabb0ce914e7b7d7866446fd1b2f77c30d971e303c1d1a1e7a6fbbbd",
+          "new_hash": "1a84e7db97301476558b5e39998d427a61a3fc02b75f86011a7ad5f6a9433d2f"
+        },
+        "interrupt": {
+          "recovery": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-verified-backup-d6a8b1f\\restart\\undo-resume-862hbjdo\\published\\right\\.OpenCommanderUndo-709f642e70894f55a1b37da3b5c31675\\Undo QA.txt",
+          "boundary": "published_before_history_save"
+        },
+        "resume": {
+          "byte_identical_foreign_file_accepted_as_completed": true,
+          "actual_original_remained_parked": true
+        }
+      }
+    },
+    "filesystem": "local Windows NTFS regular files"
+  },
+  "results": {
+    "commit": "cb03019",
+    "exe_sha256": "ca99edf83489fab6232e60561814031ce9d51f49a08642bcda4eb4b18f456904",
+    "source_override": false,
+    "checks": {
+      "cancel": {
+        "seed": {
+          "operation": "ed725ac20b7745319f5e5512697e9e76",
+          "backup": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-restart-cb03019\\restart\\undo-resume-_k1uibpk\\cancel\\right\\.OpenCommanderTransfer-c8258e13e6704213bcd4df9b0bf3b1d4\\previous",
+          "original_inode": 5066549583402245,
+          "control_hash": "09cfe27fe48d3e92661e92ff17371d422d6f375aae5138ae0cc2940d2302bb8e",
+          "old_hash": "18ba2bcdcabb0ce914e7b7d7866446fd1b2f77c30d971e303c1d1a1e7a6fbbbd",
+          "new_hash": "1a84e7db97301476558b5e39998d427a61a3fc02b75f86011a7ad5f6a9433d2f"
+        },
+        "interrupt": {
+          "backup_bytes_read": 1048576,
+          "no_private_recovery": true,
+          "reason": {
+            "code": "cancelled"
+          },
+          "visible_hash": "1a84e7db97301476558b5e39998d427a61a3fc02b75f86011a7ad5f6a9433d2f",
+          "backup_hash": "18ba2bcdcabb0ce914e7b7d7866446fd1b2f77c30d971e303c1d1a1e7a6fbbbd"
+        },
+        "resume": {
+          "cancel_message_survived_restart": true,
+          "restored_hash": "18ba2bcdcabb0ce914e7b7d7866446fd1b2f77c30d971e303c1d1a1e7a6fbbbd",
+          "original_identity_restored": true,
+          "source_control_unchanged": true,
+          "original_history_empty": true
+        }
+      },
+      "displaced": {
+        "seed": {
+          "operation": "178f9cc3d55f4f2a9a1c917458aced67",
+          "backup": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-restart-cb03019\\restart\\undo-resume-_k1uibpk\\displaced\\right\\.OpenCommanderTransfer-7e9e0c2c80ac4ee59695eba98a2da344\\previous",
+          "original_inode": 1970324839586490,
+          "control_hash": "09cfe27fe48d3e92661e92ff17371d422d6f375aae5138ae0cc2940d2302bb8e",
+          "old_hash": "18ba2bcdcabb0ce914e7b7d7866446fd1b2f77c30d971e303c1d1a1e7a6fbbbd",
+          "new_hash": "1a84e7db97301476558b5e39998d427a61a3fc02b75f86011a7ad5f6a9433d2f"
+        },
+        "interrupt": {
+          "recovery": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-restart-cb03019\\restart\\undo-resume-_k1uibpk\\displaced\\right\\.OpenCommanderUndo-4f240e5523804f5da9d6c98b23b351a5\\Undo QA.txt",
+          "boundary": "displaced_before_reverted_save"
+        },
+        "resume": {
+          "byte_identical_independent_object_preserved": true,
+          "conflict_code": "destination_changed",
+          "retained_newer_hash": "1a84e7db97301476558b5e39998d427a61a3fc02b75f86011a7ad5f6a9433d2f",
+          "restored_hash": "18ba2bcdcabb0ce914e7b7d7866446fd1b2f77c30d971e303c1d1a1e7a6fbbbd",
+          "original_identity_restored": true,
+          "source_control_unchanged": true,
+          "original_history_empty": true
+        }
+      },
+      "published": {
+        "seed": {
+          "operation": "205989c6e002405f83d4cc53e683dd81",
+          "backup": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-restart-cb03019\\restart\\undo-resume-_k1uibpk\\published\\right\\.OpenCommanderTransfer-8fe6892b8aad4a8ebdff1a6a120679ca\\previous",
+          "original_inode": 2533274793007830,
+          "control_hash": "09cfe27fe48d3e92661e92ff17371d422d6f375aae5138ae0cc2940d2302bb8e",
+          "old_hash": "18ba2bcdcabb0ce914e7b7d7866446fd1b2f77c30d971e303c1d1a1e7a6fbbbd",
+          "new_hash": "1a84e7db97301476558b5e39998d427a61a3fc02b75f86011a7ad5f6a9433d2f"
+        },
+        "interrupt": {
+          "recovery": "\\\\?\\C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-undo-restart-cb03019\\restart\\undo-resume-_k1uibpk\\published\\right\\.OpenCommanderUndo-36265204be534640b2c9b8997ba24f51\\Undo QA.txt",
+          "boundary": "published_before_history_save"
+        },
+        "resume": {
+          "byte_identical_independent_object_preserved": true,
+          "conflict_code": "target_occupied",
+          "retained_newer_hash": "1a84e7db97301476558b5e39998d427a61a3fc02b75f86011a7ad5f6a9433d2f",
+          "restored_hash": "18ba2bcdcabb0ce914e7b7d7866446fd1b2f77c30d971e303c1d1a1e7a6fbbbd",
+          "original_identity_restored": true,
+          "source_control_unchanged": true,
+          "original_history_empty": true
+        }
+      }
+    },
+    "filesystem": "local Windows NTFS regular files"
+  },
+  "package": {
+    "product_commit": "cb03019",
+    "baseline_manifest_sha256": "2af90591b778467ed3ebc1cd72063e5fc6fb55da724aa8b4dac7b13373cf7541",
+    "unpacked_manifest_sha256": "acf3d72ccb4647f5501d9e8ec5663f3a86441c36f4bbd10039b646a3f15e2b27",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "ca99edf83489fab6232e60561814031ce9d51f49a08642bcda4eb4b18f456904",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.history_ui",
+          "opencommander.operations",
+          "opencommander.windows_native"
+        ],
+        "sha256": "ca99edf83489fab6232e60561814031ce9d51f49a08642bcda4eb4b18f456904"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.history_ui",
+          "opencommander.operations",
+          "opencommander.windows_native"
+        ],
+        "sha256": "7c7056318d7a18dc5c043398b96d8cc53f28cee1cf1a728ee27438b16fcac3f9"
+      }
+    }
+  },
+  "starter_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted": {
+    "passed": 75,
+    "junit_sha256": "014a87b8ee3e0ab925c83bfcb2a0eb2273cc37ac1d9d7988115499d405b3c3aa"
+  },
+  "screenshots": {
+    "cancelled-history.png": "5bdf7eb4e536864acc12b61b12b7a9052cd381eefce3cd961dde3b3584413a83"
+  }
+}
