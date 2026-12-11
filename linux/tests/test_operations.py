@@ -313,6 +313,30 @@ def test_nested_target_and_selected_descendants(fixture):
     assert len(engine.history[-1]['records']) == 1
 
 
+@pytest.mark.parametrize('empty', [True, False])
+def test_empty_or_invalid_zip_never_creates_target_staging(fixture, monkeypatch, empty):
+    engine, source, destination = fixture
+    archive = source / 'test.zip'
+    if empty:
+        with zipfile.ZipFile(archive, 'w'):
+            pass
+        error = SafetyError
+        message = 'Archive contains no entries'
+    else:
+        archive.write_bytes(b'not a ZIP archive')
+        error = zipfile.BadZipFile
+        message = 'File is not a zip file'
+
+    def unexpected_staging(*args, **kwargs):
+        pytest.fail('Invalid or empty ZIP must not change the target directory')
+
+    monkeypatch.setattr(ops, 'make_private_directory', unexpected_staging)
+    with pytest.raises(error, match=message):
+        engine.extract_zip(archive, destination)
+    assert not list(destination.iterdir())
+    assert not engine.history
+
+
 def test_rename_new_folder_and_recoverable_remove(fixture):
     engine, left, right = fixture
     engine.mkdir(left, 'new')

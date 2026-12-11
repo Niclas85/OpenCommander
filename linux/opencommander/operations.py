@@ -879,7 +879,19 @@ class FileEngine:
     def extract_zip(self, archive_path, directory, members=None, *, prefix='',
                     conflict='keep', check_target=lambda: None):
         """Stage selected members, then publish top-level entries with undo support."""
-        directory = Path(directory)
+        from .archives import open_archive
+
+        check_target()
+        self.check_cancel()
+        with open_archive(archive_path) as archive:
+            entries = checked_members(archive)
+            if not entries:
+                raise SafetyError('Archiv enthält keine Einträge / Archive contains no entries')
+            self.check_cancel()
+            self._extract_archive_members(archive_path, archive, entries, Path(directory), members,
+                                         prefix, conflict, check_target)
+
+    def _extract_archive_members(self, archive_path, archive, entries, directory, members, prefix, conflict, check_target):
         check_target()
         operation = self.begin('extract')
         operation['inputs'] = [str(archive_path)]
@@ -892,7 +904,7 @@ class FileEngine:
             def progress(count, name):
                 self.bytes_done += count
                 self.progress(self.bytes_done, name)
-            unpack_archive(archive_path, payload, members, prefix, self.check_cancel, progress)
+            _unpack_members(archive, entries, payload, members, prefix, self.check_cancel, progress)
             for child in sorted(payload.iterdir()):
                 check_target()
                 replace = conflict == 'replace'
@@ -952,38 +964,44 @@ class FileEngine:
 
 def unpack_archive(archive_path, payload, members=None, prefix='', check=lambda: None,
                    progress=lambda *_: None):
-    from .archives import open_archive, member_blocks
+    from .archives import open_archive
+
+    with open_archive(archive_path) as archive:
+        _unpack_members(archive, checked_members(archive), payload, members, prefix, check, progress)
+
+
+def _unpack_members(archive, entries, payload, members, prefix, check, progress):
+    from .archives import member_blocks
+
     selected = None if members is None else {member.rstrip('/') for member in members}
     matched = set()
-    with open_archive(archive_path) as archive:
-        entries = checked_members(archive)
-        if selected is not None:
-            def wanted(entry):
-                member = PurePosixPath(entry.filename)
-                matches = selected.intersection(str(path) for path in (member, *member.parents))
-                matched.update(matches)
-                return bool(matches)
-            entries = [entry for entry in entries if wanted(entry)]
-            if prefix and matched != selected:
-                raise SafetyError('Archive entry no longer exists: ' + ', '.join(sorted(selected - matched)))
-        for entry, blocks in member_blocks(archive, entries):
-            check()
-            target = payload.joinpath(*PurePosixPath(entry.filename).relative_to(PurePosixPath(prefix)).parts)
-            if entry.is_dir():
-                target.mkdir(parents=True, exist_ok=True)
-                continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open('xb') as out:
-                total = 0
-                for block in blocks:
-                    check()
-                    total += len(block)
-                    if total > entry.file_size:
-                        raise SafetyError('Archive size mismatch')
-                    out.write(block)
-                    progress(len(block), entry.filename)
-                if total != entry.file_size:
+    if selected is not None:
+        def wanted(entry):
+            member = PurePosixPath(entry.filename)
+            matches = selected.intersection(str(path) for path in (member, *member.parents))
+            matched.update(matches)
+            return bool(matches)
+        entries = [entry for entry in entries if wanted(entry)]
+        if prefix and matched != selected:
+            raise SafetyError('Archive entry no longer exists: ' + ', '.join(sorted(selected - matched)))
+    for entry, blocks in member_blocks(archive, entries):
+        check()
+        target = payload.joinpath(*PurePosixPath(entry.filename).relative_to(PurePosixPath(prefix)).parts)
+        if entry.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open('xb') as out:
+            total = 0
+            for block in blocks:
+                check()
+                total += len(block)
+                if total > entry.file_size:
                     raise SafetyError('Archive size mismatch')
+                out.write(block)
+                progress(len(block), entry.filename)
+            if total != entry.file_size:
+                raise SafetyError('Archive size mismatch')
 
 
 def checked_members(archive):
