@@ -4,9 +4,9 @@ Die laufende Fallmatrix weist **127 bestandene und 31 blockierte Fälle** aus. V
 
 Das zuletzt als ZIP geprüfte Paket ist Windows 0.3.25rc13 x64 aus `2fc0c77`. Die EXE-Prüfsumme lautet `11f81d088d7ed79e4a0102b9056dc360c1f4ee107c2649d9acfbd8009ff13f82`. Der Paketstart prüfte den Windows-TLS-Zugriff, den Bildabruf und eine GUI-Kopie. Für die Mac-Referenz ab Build 709 gilt der WebDAV- und pCloud-Nachtrag. [Bildvergleich und Build-709-Nachtrag](windows-macos-708-bildvergleich.md) · [Windows-x64-ZIP](../../build/qa-icloud-setup-2fc0c77/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-icloud-setup-2fc0c77/artifacts/SHA256SUMS) · [Paketmanifest](../../build/qa-icloud-setup-2fc0c77/artifacts/SHA256SUMS-unpacked)
 
-Der Gesamtlauf des aktuellen Builds ergab **916 bestanden, 0 fehlgeschlagen und 8 übersprungen**. Einer der acht Skips bestand separat mit der früheren rclone-Version. [Junit-Auswertung und ZIP-Beleg](../evidence/windows-goal-local/windows-automated-suite-2fc0c77.json)
+Der Gesamtlauf des ZIP-Builds ergab **916 bestanden, 0 fehlgeschlagen und 8 übersprungen**. Einer der acht Skips bestand separat mit der früheren rclone-Version. [Junit-Auswertung und ZIP-Beleg](../evidence/windows-goal-local/windows-automated-suite-2fc0c77.json)
 
-Der neuere entpackte Prüfbau `f5b10dd` enthält die bestätigbare Warnung beim Abbruch einer laufenden Cloud-Freigabe. Paketstart und gezielte Nachtests bestanden. [Prüfprotokoll](../evidence/windows-goal-local/windows-cloud-menu-reg-xp-048-072-f5b10dd.json) · [Paketmanifest](../../build/qa-share-menu-f5b10dd/artifacts/SHA256SUMS-unpacked)
+Der neuere entpackte Prüfbau `f5b10dd` enthält die bestätigbare Warnung beim Abbruch einer laufenden Cloud-Freigabe. Paketstart und gezielte Nachtests bestanden. Der vollständige Lauf ergab **920 bestanden, 0 fehlgeschlagen und 8 übersprungen**. Der Cache-Upgrade-Test bestand separat mit rclone 1.75.1. [Gesamtlauf](../evidence/windows-goal-local/windows-automated-suite-f5b10dd.json) · [Prüfprotokoll](../evidence/windows-goal-local/windows-cloud-menu-reg-xp-048-072-f5b10dd.json) · [Paketmanifest](../../build/qa-share-menu-f5b10dd/artifacts/SHA256SUMS-unpacked)
 
 Der folgende Bericht hält den Stand vom 8. Dezember fest. [Erster Nachtrag vom 10. Dezember](windows-nachtrag-2026-12-10.md)
 
