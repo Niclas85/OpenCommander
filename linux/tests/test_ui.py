@@ -4108,3 +4108,18 @@ def test_transfer_pages_disappear_after_removing_completed_cards(window, app):
     assert not overview.next_page.isVisible() and not overview.previous_page.isVisible()
     assert list(overview.cards.values()) == [keep] and keep.isVisible()
     assert window.engine.history == before
+
+
+def test_file_list_keeps_name_readable_on_narrow_scaled_panes(window, app):
+    pane = window.panes[0]
+    table = pane.table
+    table.setFixedWidth(340)
+    app.processEvents()
+    assert table.isColumnHidden(3)
+    assert not table.isColumnHidden(0)
+    name_space = table.iconSize().width() + table.fontMetrics().horizontalAdvance('Project overview')
+    assert table.columnWidth(0) >= name_space
+
+    table.setFixedWidth(650)
+    app.processEvents()
+    assert all(not table.isColumnHidden(column) for column in range(4))

@@ -242,6 +242,21 @@ class FileTable(QTableView):
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.context_menu)
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        header = self.horizontalHeader()
+        if header.count() != 4:
+            return
+        available = self.viewport().width()
+        name_space = self.iconSize().width() + self.fontMetrics().horizontalAdvance('Project overview') + 18
+        budget = max(0, available - name_space)
+        for column, width in ((1, 84), (2, 64), (3, 122)):
+            fits = budget >= width
+            header.setSectionHidden(column, not fits)
+            if fits:
+                header.resizeSection(column, width)
+                budget -= width
+
     def focusInEvent(self, event):
         self.pane.main.activate(self.pane)
         super().focusInEvent(event)
@@ -500,10 +515,8 @@ class Pane(QFrame):
         self.filter.textChanged.connect(lambda _: self.selection_changed())
         self.table = FileTable(self)
         self.table.setModel(self.proxy)
-        self.table.horizontalHeader().setMinimumSectionSize(70)
+        self.table.horizontalHeader().setMinimumSectionSize(56)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        for column, width in ((1, 90), (2, 70), (3, 125)):
-            self.table.setColumnWidth(column, width)
         self.table.sortByColumn(0, Qt.AscendingOrder)
         self.table.doubleClicked.connect(lambda index: self.open_entry(self.entry_at(index)))
         self.table.selectionModel().selectionChanged.connect(self.selection_changed)
