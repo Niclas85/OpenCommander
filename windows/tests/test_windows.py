@@ -9,6 +9,24 @@ from types import SimpleNamespace
 
 import pytest
 from opencommander import windows_native, windows_mounts
+
+
+def test_tools_rejects_ntfs_junction_even_with_matching_mount_process(tmp_path, monkeypatch):
+    import _winapi
+    from threading import Event
+    from opencommander import commander_tools
+    from opencommander.operations import SafetyError
+
+    directory = tmp_path / 'directory'
+    directory.mkdir()
+    junction = tmp_path / 'mount'
+    _winapi.CreateJunction(str(directory), str(junction))
+    monkeypatch.setattr(windows_mounts, 'mounted_process', lambda root: (None, (), 'fixture:', junction))
+    try:
+        with pytest.raises(SafetyError, match='symbolic link'):
+            commander_tools.scan(junction, False, Event())
+    finally:
+        junction.rmdir()
 from opencommander.operations import FileEngine, SafetyError, checked_members, rename_new
 from opencommander.platform_support import data_directory, helper_command, root_directory
 
@@ -21,6 +39,41 @@ def test_native_paths_and_drive_identity(tmp_path):
     assert identity['device'] and identity['filesystem']
     assert windows_native.remote_location(r'\\server\share\folder')
     assert not windows_native.remote_location(tmp_path)
+
+
+def test_local_directory_listing_preserves_windows_metadata(tmp_path):
+    import _winapi
+    import win32con
+    import win32file
+    from opencommander.filesystem import listing
+
+    local = tmp_path / 'listing'
+    local.mkdir()
+    ordinary = local / 'Grüße 日本語.txt'
+    ordinary.write_bytes(b'contents')
+    os.utime(ordinary, (1700000000, 1700000001))
+    hidden = local / 'dos-hidden.txt'
+    hidden.touch()
+    win32file.SetFileAttributes(str(hidden), win32con.FILE_ATTRIBUTE_HIDDEN)
+    (local / '.dot-hidden').touch()
+    folder = local / 'folder'
+    folder.mkdir()
+    junction = local / 'junction'
+    _winapi.CreateJunction(str(folder), str(junction))
+    try:
+        rows = {entry.name: entry for entry in listing(local)}
+        assert set(rows) == {ordinary.name, folder.name, junction.name}
+        file = rows[ordinary.name]
+        assert (file.path, file.size, file.modified, file.directory, file.link) == (
+            ordinary, ordinary.stat().st_size, ordinary.stat().st_mtime, False, False)
+        assert rows[folder.name].directory and not rows[folder.name].link
+        assert rows[junction.name].directory and rows[junction.name].link
+        assert {entry.name for entry in listing(local, hidden=True)} == set(rows) | {hidden.name, '.dot-hidden'}
+        assert listing(folder) == []
+        with pytest.raises(FileNotFoundError):
+            listing(local / 'missing')
+    finally:
+        junction.rmdir()
 
 
 @pytest.mark.parametrize(('result', 'launched'), [(0, True), (-2147023673, False), (-2147467259, None)])
@@ -135,6 +188,47 @@ def test_remote_trash_recognizes_extended_windows_recovery_paths(tmp_path, monke
     assert target.read_bytes() == b'recovery verification'
 
 
+@pytest.mark.parametrize('change', ['precision', 'bytes', 'second', 'mount'])
+def test_webdav_undo_accepts_timestamp_precision_change_only(tmp_path, monkeypatch, change):
+    from opencommander import provider_mounts
+
+    mount = tmp_path / 'webdav'
+    mount.mkdir()
+    monkeypatch.setattr(provider_mounts, '_roots', {mount})
+    monkeypatch.setattr(windows_mounts, 'settle', lambda _: False)
+    monkeypatch.setattr(windows_mounts, 'webdav_mount', lambda _: mount)
+    source = tmp_path / 'draft.txt'
+    target = mount / source.name
+    original = b'unchanged data'
+    target.write_bytes(original)
+    mtime = 1_700_000_000_000_000_000
+    os.utime(target, ns=(mtime, mtime + 432_000_000))
+    engine = FileEngine(tmp_path / 'profile')
+    operation = engine.begin('move')
+    engine.record(operation, source, target, 'move')
+    assert operation['records'][0]['snapshot_version'] == 4
+
+    if change == 'mount':
+        monkeypatch.setattr(windows_mounts, 'webdav_mount', lambda _: tmp_path / 'other')
+    if change == 'bytes':
+        target.write_bytes(b'different data')
+    later = mtime + 1_000_000_000 if change == 'second' else mtime
+    os.utime(target, ns=(later, later))
+
+    restarted = FileEngine(engine.state_dir)
+    if change == 'precision':
+        restarted.undo(operation['id'])
+        assert source.read_bytes() == original
+        assert not target.exists()
+        assert not restarted.history
+    else:
+        with pytest.raises(SafetyError, match='Undo stopped'):
+            restarted.undo(operation['id'])
+        assert not source.exists()
+        assert target.exists()
+        assert restarted.history[0]['id'] == operation['id']
+
+
 def test_writeback_warning_and_transfer_id_survive_restart_after_target_detaches(tmp_path, monkeypatch):
     from opencommander import provider_mounts
     from opencommander.history_ui import describe
@@ -214,7 +308,12 @@ def test_profile_acl_migrates_metadata_without_touching_existing_subtrees(tmp_pa
     settings = QSettings(str(state / 'settings.ini'), QSettings.IniFormat)
     settings.setValue('fixture', 42)
     settings.sync()
-    metadata = (state / 'settings.ini', engine.history_file, sqlite_path)
+    online_directory = state / 'online'
+    online_directory.mkdir()
+    config = online_directory / 'rclone.conf'
+    original_config = b'[oc_fixture]\ntype = drive\ntoken = synthetic\n'
+    config.write_bytes(original_config)
+    metadata = (state / 'settings.ini', engine.history_file, sqlite_path, online_directory, config)
     existing_child = state / 'mounts'
     existing_child.mkdir()
     everyone = win32security.CreateWellKnownSid(win32security.WinWorldSid, None)
@@ -256,6 +355,7 @@ def test_profile_acl_migrates_metadata_without_touching_existing_subtrees(tmp_pa
     for path in (state, *metadata):
         assert readers(path) == {str(user), str(system)}
     assert readers(existing_child) == prior_child
+    assert config.read_bytes() == original_config
 
 
 @pytest.mark.parametrize('sequence', [(5, 21), (32, 1167), (None, 15)])
@@ -715,6 +815,24 @@ def test_bridge_scans_unicode_and_properties_without_gui(tmp_path):
     assert result['complete'] and result['bytes'] == 7
 
 
+@pytest.mark.parametrize("exists, winerror", [(True, 2), (False, 2), (True, 3), (False, 3)])
+def test_bridge_scan_distinguishes_empty_and_missing_windows_directories(tmp_path, monkeypatch, exists, winerror):
+    directory = tmp_path / "provider-directory"
+    if exists:
+        directory.mkdir()
+
+    def scandir(_path):
+        raise OSError(0, "provider listing found no matches", str(directory), winerror)
+
+    monkeypatch.setattr(os, "scandir", scandir)
+    if exists and winerror == 2:
+        assert windows_native.dispatch("scan", str(directory)) == []
+    else:
+        with pytest.raises(FileNotFoundError) as error:
+            windows_native.dispatch("scan", str(directory))
+        assert error.value.winerror == winerror
+
+
 def test_bridge_cancellation_does_not_wait_for_scan(tmp_path):
     cancel = threading.Event(); cancel.set()
     with pytest.raises(RuntimeError, match='Cancelled'):
@@ -909,15 +1027,31 @@ def test_shell_registration_is_per_user_and_quoted(monkeypatch):
 
 
 def test_backend_directory_acl_is_private(tmp_path):
+    import win32con
     import win32security
     from opencommander.online_ui import private_config
-    config = private_config(tmp_path / 'state')
-    descriptor = win32security.GetNamedSecurityInfo(str(config.parent), win32security.SE_FILE_OBJECT,
-                                                    win32security.DACL_SECURITY_INFORMATION)
-    acl = descriptor.GetSecurityDescriptorDacl()
-    assert acl.GetAceCount() == 2
-    assert all(win32security.ConvertSidToStringSid(acl.GetAce(index)[2]) not in ('S-1-1-0', 'S-1-5-32-545')
-               for index in range(acl.GetAceCount()))
+
+    state = tmp_path / 'state'
+    config = private_config(state)
+    config.write_bytes(b'[oc_fixture]\ntype = drive\ntoken = synthetic\n')
+    flags = win32security.DACL_SECURITY_INFORMATION
+
+    def acl(path):
+        return win32security.GetNamedSecurityInfo(str(path), win32security.SE_FILE_OBJECT, flags).GetSecurityDescriptorDacl()
+
+    original = acl(config)
+    original.AddAccessAllowedAce(win32security.ACL_REVISION, win32con.GENERIC_READ,
+                                 win32security.CreateWellKnownSid(win32security.WinWorldSid, None))
+    win32security.SetNamedSecurityInfo(str(config), win32security.SE_FILE_OBJECT,
+        flags | win32security.PROTECTED_DACL_SECURITY_INFORMATION, None, None, original, None)
+    assert acl(config).GetAceCount() == 3
+    assert private_config(state) == config
+    for path in (config.parent, config):
+        private = acl(path)
+        assert private.GetAceCount() == 2
+        assert all(win32security.ConvertSidToStringSid(private.GetAce(index)[2]) not in ('S-1-1-0', 'S-1-5-32-545')
+                   for index in range(private.GetAceCount()))
+    assert config.read_bytes().endswith(b'token = synthetic\n')
 
 
 def test_junction_is_not_recursively_copied_and_trash_can_restore_it(tmp_path):
@@ -932,6 +1066,44 @@ def test_junction_is_not_recursively_copied_and_trash_can_restore_it(tmp_path):
     assert file.read_bytes() == b'original' and not list(destination.iterdir())
     engine.trash([junction]); assert not junction.exists() and file.exists()
     engine.undo(); assert junction.is_junction() and file.read_bytes() == b'original'
+
+
+@pytest.mark.parametrize("move", [False, True])
+@pytest.mark.parametrize("queue_state", [None, "new", "prepared"])
+def test_transfer_rejects_alias_of_source_folder_before_staging(tmp_path, move, queue_state):
+    import _winapi
+    from opencommander.operations import FileEngine, SafetyError
+    from opencommander.transfer_store import guards_for
+
+    parent = tmp_path / "source"
+    parent.mkdir()
+    source = parent / "ordinary.txt"
+    source.write_bytes(b"untouched test source")
+    directory = parent / "folder"
+    directory.mkdir()
+    (directory / "nested.txt").write_bytes(b"untouched nested file")
+    alias = tmp_path / "same-folder-alias"
+    _winapi.CreateJunction(str(parent), str(alias))
+    engine = FileEngine(tmp_path / "state")
+    paths = [source, directory]
+    try:
+        identifier = None
+        if queue_state:
+            job = engine.transfers.create(paths, alias, "replace", guards_for([*paths, alias]), move=move)
+            identifier = job["id"]
+            if queue_state == "prepared":
+                job["roots"] = [dict(source=str(path), status="pending", size=0, files=1) for path in paths]
+                engine.transfers.save(job)
+        with pytest.raises(SafetyError, match="Source and destination are in the same folder"):
+            engine.transfer(paths, alias, move, "replace", identifier)
+        assert source.read_bytes() == b"untouched test source"
+        assert (directory / "nested.txt").read_bytes() == b"untouched nested file"
+        assert set(parent.iterdir()) == {directory, source}
+        assert not engine.history
+        if queue_state:
+            assert engine.transfers.get(identifier)["status"] == "blocked"
+    finally:
+        alias.rmdir()
 
 
 def test_resume_rejects_staging_directory_replaced_by_junction(tmp_path):

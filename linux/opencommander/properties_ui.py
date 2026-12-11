@@ -108,7 +108,17 @@ class PropertiesDialog(QDialog):
         layout = QVBoxLayout(self)
         self.details = QTextEdit()
         self.details.setReadOnly(True)
-        self.details.setPlainText('Laden …' if main.language == 'de' else 'Loading …')
+        metadata_text = 'Laden …' if main.language == 'de' else 'Loading …'
+        size_text = ''
+
+        def update_details(show_size=False):
+            scrollbar = self.details.verticalScrollBar()
+            position = scrollbar.value()
+            follow_size = show_size or (bool(size_text) and position == scrollbar.maximum())
+            self.details.setPlainText(f'{metadata_text}\n\n{size_text}' if size_text else metadata_text)
+            scrollbar.setValue(scrollbar.maximum() if follow_size else position)
+
+        update_details()
         layout.addWidget(self.details)
         if entry.directory and not entry.member and not entry.link:
             calculate = QPushButton('Ordnergröße berechnen' if main.language == 'de' else 'Calculate folder size')
@@ -118,19 +128,21 @@ class PropertiesDialog(QDialog):
                 calculate.setEnabled(False)
                 task = Task(lambda: invoke('directory-size', str(entry.path)))
                 def counted(value, error):
+                    nonlocal size_text
                     if not isValid(self.details):
                         return
                     calculate.setEnabled(True)
                     if error:
-                        self.details.append('')
-                        self.details.insertPlainText(str(error))
+                        size_text = str(error)
+                        update_details(show_size=True)
                         return
                     from .ui import human_size
                     de = main.language == 'de'
                     status = ('Vollständig' if de else 'Complete') if value['complete'] else ('Unvollständig (Grenze oder Zugriffsfehler)' if de else 'Incomplete (limit or access error)')
-                    self.details.append(f"\n{status}: {human_size(value['bytes'])} ({value['bytes']} Bytes)\n"
-                                        f"{value['files']} {'Dateien' if de else 'files'}, {value['directories']} {'Ordner' if de else 'folders'}, "
-                                        f"{value['errors']} {'Zugriffsfehler' if de else 'access errors'}")
+                    size_text = (f"{status}: {human_size(value['bytes'])} ({value['bytes']} Bytes)\n"
+                                 f"{value['files']} {'Dateien' if de else 'files'}, {value['directories']} {'Ordner' if de else 'folders'}, "
+                                 f"{value['errors']} {'Zugriffsfehler' if de else 'access errors'}")
+                    update_details(show_size=True)
                 task.signals.result.connect(counted)
                 main.start_background(task)
             calculate.clicked.connect(calculate_size)
@@ -140,7 +152,9 @@ class PropertiesDialog(QDialog):
         from .ui import Task
         task = Task(lambda: properties(entry))
         def done(value, error):
+            nonlocal metadata_text
             if isValid(self.details):
-                self.details.setPlainText(str(error) if error else format_properties(value, main.language == 'de'))
+                metadata_text = str(error) if error else format_properties(value, main.language == 'de')
+                update_details()
         task.signals.result.connect(done)
         main.start_background(task)

@@ -10,14 +10,18 @@ import tempfile
 import threading
 import time
 
-from PySide6.QtCore import Qt, QSize, QUrl, QThreadPool
+from PySide6.QtCore import Qt, QSize, QUrl, QThreadPool, QTimer
 from PySide6.QtGui import QImageReader, QImage, QPixmap, QIcon, QShortcut, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-                              QStackedWidget, QSlider, QMessageBox, QProgressBar)
+                              QStackedWidget, QSlider, QProgressBar)
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from .desktop import host_environment
 from .formatting import human_duration
+
+ONLINE_THUMBNAIL_LIMIT = 32 * 1024**2
+ONLINE_IDLE_TIMEOUT = 30
+ONLINE_TIMEOUT_MESSAGE = 'Online-Medium: Zeitüberschreitung / Online media timed out'
 
 IMAGES = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tif', '.tiff', '.svg', '.heic', '.avif'}
 VIDEOS = {'.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v', '.mpeg', '.mpg'}
@@ -86,8 +90,8 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
                 if cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
                 now = time.monotonic()
-                if now > deadline or now - activity > 30:
-                    raise TimeoutError('Online-Medium: Zeitüberschreitung / Online media timed out')
+                if now > deadline or now - activity > ONLINE_IDLE_TIMEOUT:
+                    raise TimeoutError(ONLINE_TIMEOUT_MESSAGE)
                 try:
                     line = messages.get(timeout=0.1)
                 except Empty:
@@ -113,7 +117,7 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
 
 def online_image(entry, size, cancel, report=lambda *_: None):
     """Sequential bounded download, then decode locally (no remote seeks)."""
-    limit = (32 if size.width() <= 96 else 128) * 1024**2
+    limit = ONLINE_THUMBNAIL_LIMIT if size.width() <= 96 else 128 * 1024**2
     if entry.size > limit:
         raise ValueError(f'Online-Bild zu groß / Online image too large (limit {limit // 1024**2} MiB)')
     with tempfile.TemporaryDirectory(prefix='opencommander-image-') as temp:
@@ -149,7 +153,8 @@ class ThumbnailCache:
             return None
         kind = media_kind(entry.name)
         remote = getattr(model.pane, 'remote', False)
-        if (remote and kind != 'image') or entry.directory or entry.error or entry.member or kind not in ('image', 'video'):
+        if (entry.directory or entry.error or entry.member or kind not in ('image', 'video')
+                or (remote and (kind != 'image' or entry.size > ONLINE_THUMBNAIL_LIMIT))):
             return None
         key = (str(entry.path), entry.size, entry.modified)
         if key in self.cache and self.cache[key] is None and time.monotonic() >= self.failures.get(key, float('inf')):
@@ -235,6 +240,11 @@ class MediaViewer(QDialog):
         self.cancel_download.hide()
         self.cancel_download.clicked.connect(self.load_cancelled)
         layout.addWidget(self.cancel_download)
+        self.download_idle = QTimer(self)
+        self.download_idle.setSingleShot(True)
+        self.download_idle.setTimerType(Qt.PreciseTimer)
+        self.download_idle.setInterval(ONLINE_IDLE_TIMEOUT * 1000)
+        self.download_idle.timeout.connect(lambda: self.stop_download(ONLINE_TIMEOUT_MESSAGE))
         self.player = QMediaPlayer(self)
         self.audio = QAudioOutput(self)
         self.audio.setVolume(0.6)
@@ -290,6 +300,9 @@ class MediaViewer(QDialog):
         remote = not entry.member and remote_location(entry.path)
         remote_image = kind == 'image' and remote
         remote_playback = kind in ('video', 'audio') and remote
+        self.download_idle.stop()
+        if remote:
+            self.download_idle.start()
         self.download_progress.setVisible(remote)
         self.cancel_download.setVisible(remote)
         self.cancel_download.setEnabled(True)
@@ -340,6 +353,7 @@ class MediaViewer(QDialog):
         task = Task(work)
         def downloading(percent, label):
             if not self.closed and generation == self.generation:
+                self.download_idle.start()
                 self.download_progress.setRange(0, 100 if entry.size else 0)
                 self.download_progress.setValue(percent)
                 self.message.setText(('Medium herunterladen: ' if self.main.language == 'de' else 'Downloading media: ') + f'{percent}% · ' + label)
@@ -355,6 +369,7 @@ class MediaViewer(QDialog):
                 if value is not None and value[2] is not None:
                     value[2].cleanup()
                 return
+            self.download_idle.stop()
             self.download_progress.hide()
             self.cancel_download.hide()
             self.message.setText(str(error) if error else '')
@@ -382,10 +397,10 @@ class MediaViewer(QDialog):
         if entry.member:
             self.message.setText(self.main.tr_key('zip_readonly'))
             return
-        if QMessageBox.question(self, self.main.tr_key('trash'),
-                self.main.tr_key('confirm_trash') + '\n' + str(entry.path),
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+        confirmed = self.main.confirm_removal([entry], self)
+        if not confirmed:
             return
+        paths, selections = confirmed
         self.deleting = True
         self.load_cancel.set()
         self.generation += 1
@@ -408,7 +423,7 @@ class MediaViewer(QDialog):
                 return
             self.index = min(self.index, len(self.entries) - 1)
             self.load()
-        self.main.run_trash([entry.path], finished)
+        self.main.run_trash(paths, finished, selections=selections)
 
     def fit_image(self):
         if not self.current_image.isNull():
@@ -424,9 +439,17 @@ class MediaViewer(QDialog):
             self.player.pause() if self.player.playbackState() == QMediaPlayer.PlayingState else self.player.play()
 
     def load_cancelled(self):
+        self.stop_download('Laden abgebrochen.' if self.main.language == 'de' else 'Download cancelled.')
+
+    def stop_download(self, message):
+        # A remote filesystem can keep a terminated helper blocked in I/O.
+        # Keep cleanup in the worker, while the viewer discards the old result.
+        self.download_idle.stop()
         self.load_cancel.set()
-        self.cancel_download.setEnabled(False)
-        self.message.setText('Laden wird abgebrochen …' if self.main.language == 'de' else 'Cancelling download …')
+        self.generation += 1
+        self.download_progress.hide()
+        self.cancel_download.hide()
+        self.message.setText(message)
 
     def clear_media_cache(self):
         if self.media_cache is not None:
@@ -435,6 +458,7 @@ class MediaViewer(QDialog):
 
     def shutdown(self):
         self.closed = True
+        self.download_idle.stop()
         self.load_cancel.set()
         self.generation += 1
         self.player.stop()

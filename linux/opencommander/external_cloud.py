@@ -34,8 +34,10 @@ def profile_at_path(main, path, kinds=None):
 def config_for(main, profile):
     if profile.get('external'):
         return Path(profile['config_path'])
-    from .online_ui import private_config
-    return private_config(main.state_dir)
+    # Profile startup and connection setup prepare this protected file. Looking
+    # up its path must not reopen it for writing before requests can coalesce.
+    from .online_ui import private_config_path
+    return private_config_path(main.state_dir)
 
 
 def remote_for(profile, relative):

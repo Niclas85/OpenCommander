@@ -593,21 +593,18 @@ def test_undo_cancel_during_verification_retains_both_files(fixture, monkeypatch
 
 
 def test_local_listing_stops_when_cancelled(tmp_path, monkeypatch):
-    import threading
-    from types import SimpleNamespace
     from opencommander import filesystem
-    cancel = threading.Event()
-    seen = []
-    class Stream:
-        def __enter__(self): return self
-        def __exit__(self, *args): pass
-        def __iter__(self):
-            for number in range(10000):
-                seen.append(number)
-                if number == 5:
-                    cancel.set()
-                yield SimpleNamespace(name='.hidden')
+
+    class CancelDuringListing:
+        checks = 0
+
+        def is_set(self):
+            self.checks += 1
+            return self.checks >= 6
+
+    for number in range(16):
+        (tmp_path / str(number)).touch()
+    cancel = CancelDuringListing()
     monkeypatch.setattr(filesystem, 'remote_location', lambda _: False)
-    monkeypatch.setattr(filesystem.os, 'scandir', lambda _: Stream())
     assert filesystem.listing(tmp_path, cancel=cancel) == []
-    assert len(seen) == 6
+    assert cancel.checks == 6

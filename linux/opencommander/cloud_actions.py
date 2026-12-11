@@ -148,47 +148,6 @@ class ShareDialog(QDialog):
         super().done(result)
 
 
-def recycle_onedrive(pane, profile, relative, entry):
-    from .onedrive_recycle import prepare_recycle, recycle
-    from .transfers_ui import resources
-    from .ui import Task
-
-    main = pane.main
-    de = main.language == 'de'
-    title = 'In OneDrive-Papierkorb verschieben' if de else 'Move to OneDrive recycle bin'
-    prompt = ('Dieses Element im OneDrive-Papierkorb ablegen? Wiederherstellung erfolgt in OneDrive.' if de else
-              'Move this item to the OneDrive recycle bin? Restore it in OneDrive if needed.')
-    engine = main.engine.fork()
-    config = config_for(main, profile)
-    task = Task(lambda: prepare_recycle(config, profile['id'], relative, entry, engine.cancel))
-    main.status.setText('OneDrive-Element wird geprüft …' if de else 'Checking OneDrive item …')
-
-    def confirm(target, error):
-        if main.closing:
-            return
-        if error:
-            main.status.setText(str(error))
-            return
-        dialog = QMessageBox(QMessageBox.Question, title, prompt + '\n' + main.file_confirmation_names([entry.path]),
-                             QMessageBox.Yes | QMessageBox.No, main)
-        dialog.setTextFormat(Qt.PlainText)
-        dialog.setDefaultButton(QMessageBox.No)
-        if dialog.exec() != QMessageBox.Yes:
-            main.status.setText(main.tr_key('ready'))
-            return
-
-        def action():
-            recycle(config, profile['id'], target, engine.cancel)
-
-        action.engine = engine
-        action.reserved = resources(dict(sources=[str(entry.path)], directory=str(entry.path.parent), move=True))
-        action.label = title
-        main.run_operation(action)
-
-    task.signals.result.connect(confirm, Qt.QueuedConnection)
-    main.start_background(task)
-
-
 def add_cloud_actions(menu, pane):
     if pane.archive:
         return
@@ -211,10 +170,17 @@ def add_cloud_actions(menu, pane):
     elif len(entries) != 1:
         share.setToolTip('Eine Datei oder einen Ordner auswählen. / Select one file or folder.')
     share.triggered.connect(lambda: ShareDialog(main, profile, relative, entries[0]).exec())
-    if os.name == 'nt' and profile['kind'] == 'onedrive' and not profile.get('external'):
-        recycle = submenu.addAction('In OneDrive-Papierkorb verschieben …' if de else 'Move to OneDrive recycle bin …')
-        recycle.setEnabled(len(entries) == 1 and bool(relative) and bool(entries[0].provider_id) and not main.closing)
-        recycle.triggered.connect(lambda: recycle_onedrive(pane, profile, relative, entries[0]))
+    if os.name == 'nt' and not profile.get('external'):
+        recycle = submenu.addAction('In den Online-Papierkorb legen …' if de else 'Move to online trash …')
+        recycle.setEnabled(bool(relative) and all(entry.provider_id for entry in entries) and not main.closing)
+
+        def recycle_selection():
+            confirmed = main.confirm_removal(entries, main)
+            if confirmed:
+                paths, selections = confirmed
+                main.run_trash(paths, selections=selections)
+
+        recycle.triggered.connect(recycle_selection)
     copy = submenu.addAction('Online-Pfad kopieren' if de else 'Copy online path')
     copy.triggered.connect(lambda: QApplication.clipboard().setText('\n'.join('/' + target[1] for target in targets)))
     browser = submenu.addAction('Freigaben im Cloud-Browser verwalten …' if de else 'Manage sharing on provider website …')

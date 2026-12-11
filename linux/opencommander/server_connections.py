@@ -10,12 +10,12 @@ import struct
 import subprocess
 import tempfile
 from types import SimpleNamespace
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from .platform_support import host_environment
 from . import rclone_runtime
 
-SERVER_KINDS = ('sftp', 'ftp', 'ftps')
+SERVER_KINDS = ('sftp', 'ftp', 'ftps', 'webdav')
 
 
 def valid_server_host(host):
@@ -52,10 +52,52 @@ def server_address(kind, address, port, directory):
     return host, port, directory
 
 
+def webdav_address(address):
+    message = ('Gültige WebDAV-HTTPS-Adresse ohne Zugangsdaten, Abfrage oder Fragment eingeben. / '
+               'Enter a valid WebDAV HTTPS address without credentials, query or fragment.')
+    try:
+        if ('?' in address or '#' in address or '\\' in address
+                or any(char.isspace() or not char.isprintable() for char in address)):
+            raise ValueError()
+        parsed = urlsplit(address)
+        if (parsed.scheme != 'https' or not parsed.hostname or not valid_server_host(parsed.hostname)
+                or parsed.username is not None or parsed.password is not None
+                or parsed.netloc.endswith(':') or parsed.port == 0):
+            raise ValueError()
+        return urlunsplit(('https', parsed.netloc, parsed.path or '/', '', ''))
+    except ValueError:
+        raise ValueError(message) from None
+
+
+def check_webdav_credentials(user, password):
+    if (bool(user) != bool(password) or ':' in user
+            or any(len(value.encode('utf-8')) > 255 or any(not c.isprintable() for c in value)
+                   for value in (user, password))):
+        raise ValueError('WebDAV benötigt einen Benutzer und ein Passwort oder zwei leere Felder für den Gastzugriff. / '
+                         'Enter a WebDAV username and password, or leave both fields empty for guest access.')
+
+
+def check_webdav_section(section, profile):
+    if (set(section) - {'type', 'url', 'vendor', 'user', 'auth_redirect'}
+            or section.get('type') != 'webdav' or section.get('vendor') != 'other'
+            or section.get('auth_redirect') != 'false' or profile.get('remote_directory')
+            or bool(section.get('user')) != bool(profile.get('secret_required'))):
+        raise ValueError('Ungültige WebDAV-Konfiguration / Invalid WebDAV configuration')
+    webdav_address(section.get('url', ''))
+
+
 def settings(kind, host, port, user, mode, key='', directory=''):
     host, user, directory = host.strip(), user.strip(), directory.strip()
     if kind not in SERVER_KINDS:
         raise ValueError('Serverprotokoll ungültig / Invalid server protocol')
+    if kind == 'webdav':
+        url = webdav_address(host)
+        if ':' in user or any(not c.isprintable() for c in user) or len(user.encode('utf-8')) > 255:
+            raise ValueError('WebDAV-Benutzer ungültig / Invalid WebDAV username')
+        return dict(type='webdav', url=url, vendor='other', user=user, auth_redirect='false'), {
+            'auth_mode': 'password', 'key_path': '', 'agent_key': False, 'secret_required': bool(user),
+            'remote_directory': '', 'server_login': True,
+        }
     host, port, directory = server_address(kind, host, port, directory)
     port = str(port).strip()
     if not re.fullmatch(r'[0-9]{1,5}', port) or not 1 <= int(port) <= 65535:
@@ -147,6 +189,11 @@ def keyring(state, identifier, action, secret=None):
 
 def credential_environment(main, profile):
     env = host_environment()
+    if profile.get('kind') == 'webdav':
+        prefix = 'RCLONE_CONFIG_' + profile['id'].upper() + '_'
+        env = {name: value for name, value in env.items()
+               if not name.upper().startswith(('RCLONE_WEBDAV_', prefix))}
+        env['RCLONE_NO_CHECK_CERTIFICATE'] = 'false'
     if not profile.get('server_login'):
         return env
     secret = getattr(main, 'server_secrets', {}).get(profile['id'])
@@ -197,6 +244,38 @@ def credential_environment(main, profile):
         option = 'PASS' if mode == 'password' else 'KEY_FILE_PASS'
         env['RCLONE_CONFIG_' + profile['id'].upper() + '_' + option] = result.stdout.strip()
     return env
+
+
+def verify_webdav(state_dir, profile, section, password, cancel):
+    check_webdav_section(section, profile)
+    check_webdav_credentials(section['user'], password)
+    binary = rclone_runtime.ensure_cloud_backend(cancel)
+    candidate = SimpleNamespace(state_dir=state_dir, server_secrets={profile['id']: password})
+    env = credential_environment(candidate, profile)
+    prefix = 'RCLONE_CONFIG_' + profile['id'].upper() + '_'
+    env.update({prefix + key.upper(): value for key, value in section.items()})
+    command = [binary, '--config', os.devnull, 'lsjson', profile['id'] + ':',
+               '--dirs-only', '--max-depth', '1', '--contimeout', '5s', '--timeout', '7s', '--retries', '1', '--low-level-retries', '1']
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    try:
+        result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env=env, timeout=14)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError('WebDAV antwortet nicht rechtzeitig. / WebDAV server timed out.') from None
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    if not result.returncode:
+        return
+    error = result.stderr.lower()
+    if b'401' in error or b'unauthorized' in error or b'403' in error or b'forbidden' in error:
+        raise RuntimeError('WebDAV-Anmeldung abgelehnt. Benutzer, Passwort und Freigabe prüfen. / '
+                           'WebDAV sign-in rejected. Check your username, password and share permissions.')
+    if b'x509' in error or b'certificate' in error:
+        raise RuntimeError('WebDAV-TLS-Zertifikat konnte nicht geprüft werden. / Could not verify the WebDAV TLS certificate.')
+    if b'timeout' in error or b'timed out' in error or b'deadline exceeded' in error:
+        raise RuntimeError('WebDAV antwortet nicht rechtzeitig. / WebDAV server timed out.')
+    raise RuntimeError('WebDAV-Verbindung fehlgeschlagen. HTTPS-Adresse und Erreichbarkeit prüfen. / '
+                       'WebDAV connection failed. Check the HTTPS address and server availability.')
 
 
 def verify_sftp_password(state_dir, profile, section, password, cancel):

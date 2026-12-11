@@ -1,5 +1,7 @@
 TEXT = {
 'en': {
+ 'provider_trash':'Online trash', 'provider_trash_confirmation':'Move to trash',
+ 'provider_trash_restore':'The selected items will go to the online trash at {provider}. Restore them there.',
  'mkdir':'New folder', 'copy':'Copy', 'move':'Move', 'rename':'Rename', 'trash':'Remove', 'zip':'Create ZIP',
  'extract':'Extract', 'undo':'Undo', 'history':'History', 'new_folder':'New folder', 'new_file':'New text file', 'new_file_default':'New document.txt', 'archive':'Archive',
  'open':'Open', 'preview':'Preview', 'refresh':'Refresh', 'hidden':'Hidden files',
@@ -25,6 +27,8 @@ TEXT = {
  'help_text': 'Two panes, each with its own folder tree and file list. Double-click to open. Ctrl-click or Shift-click selects multiple items. F5 copies to the other pane; F6 moves. Drag files between panes or from another application. The toolbar determines Copy or Move. Ctrl-C/X/V uses the desktop clipboard. ZIP contents can be browsed and extracted.\n\nCtrl-L: path · Alt-Up: parent · Alt-Left/Right: history · F2: rename · Ctrl-Shift-N: new folder · Delete: recoverable removal · Ctrl-Z: undo · Space: preview · Ctrl-H: hidden files · Ctrl-R: refresh.\n\nModified files and occupied original paths stop Undo. Removed copies are retained in hidden .OpenCommanderUndo-* folders. Removal uses .OpenCommanderTrash-* recovery folders, not the desktop Trash. History persists in your user data directory. Recovery does not replace a backup. Connections provides USB mounting/ejection, SMB/SFTP/WebDAV connections and Google Drive/OneDrive setup through Linux Online Accounts. Mounted drives, including NTFS and provider-mounted cloud folders, use Linux permissions and drivers. No driver installation or permission escalation is performed.',
 },
 'de': {
+ 'provider_trash':'Online-Papierkorb', 'provider_trash_confirmation':'In den Papierkorb legen',
+ 'provider_trash_restore':'Die ausgewählten Elemente kommen in den Online-Papierkorb bei {provider}. Dort kannst du sie wiederherstellen.',
  'mkdir':'Neuer Ordner', 'copy':'Kopieren', 'move':'Verschieben', 'rename':'Umbenennen', 'trash':'Entfernen', 'zip':'ZIP erstellen',
  'extract':'Entpacken', 'undo':'Rückgängig', 'history':'Historie', 'new_folder':'Neuer Ordner', 'new_file':'Neue Textdatei', 'new_file_default':'Neues Dokument.txt', 'archive':'Archiv',
  'open':'Öffnen', 'preview':'Vorschau', 'refresh':'Aktualisieren', 'hidden':'Versteckte Dateien',
@@ -54,6 +58,8 @@ TEXT = {
 def text(language, key):
     value = TEXT.get(language, TEXT['en']).get(key, TEXT['en'].get(key, key))
     from .platform_support import WINDOWS
+    if WINDOWS and key == 'trash':
+        return 'Löschen' if language == 'de' else 'Delete'
     if WINDOWS and key == 'help_text':
         value = value.replace('Linux-Online-Konten', 'Online-Orte (WinFsp benötigt)').replace('Linux Online Accounts', 'Online locations (requires WinFsp)')
         value = value.replace('von Linux', 'von Windows').replace('Linux permissions', 'Windows permissions')

@@ -19,6 +19,7 @@ class Entry:
     member: str | None = None
     error: str = ''
     provider_id: str = ''
+    provider_version: tuple = ()
 
 
 def listing(directory: Path, hidden=False, cancel=None):
@@ -33,6 +34,9 @@ def listing(directory: Path, hidden=False, cancel=None):
         entries = [Entry(**dict(record, path=Path(record['path']))) for record in records
                    if hidden or not record['name'].startswith('.')]
         return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
+    if os.name == 'nt':
+        from .windows_native import local_directory_entries
+        return sorted(local_directory_entries(directory, hidden, cancel), key=lambda e: (not e.directory, e.name.casefold()))
     entries = []
     with os.scandir(directory) as stream:
         for item in stream:
@@ -42,10 +46,8 @@ def listing(directory: Path, hidden=False, cancel=None):
                 continue
             try:
                 info = item.stat(follow_symlinks=False)
-                if not hidden and (item.name.startswith('.') or getattr(info, 'st_file_attributes', 0) & 2):
-                    continue
                 entries.append(Entry(item.name, Path(item.path), item.is_dir(), info.st_size,
-                                     info.st_mtime, item.is_symlink() or (os.name == 'nt' and item.is_junction())))
+                                     info.st_mtime, item.is_symlink()))
             except FileNotFoundError:
                 continue  # An external writer removed this entry while listing.
             except PermissionError as error:

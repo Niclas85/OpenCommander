@@ -38,7 +38,10 @@ def provider_error(stderr):
                                       "couldn't decrypt password", 'invalid credentials', 'invalid session')):
         return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again',
                           retry_authorization='invalid_grant' not in value and any(term in value for term in
-                              ('401 unauthorized', 'token expired', 'expired_access_token', 'invalidauthenticationtoken')))
+                              ('401', 'token expired', 'expired_access_token', 'invalidauthenticationtoken')))
+    if any(term in value for term in ('insufficient storage', 'storage quota exceeded', 'storagequotaexceeded', 'insufficient_space')):
+        return CloudError('Cloud-Speicher voll. Speicherplatz freigeben und erneut versuchen. / '
+                          'Cloud storage is full. Free some space and try again.')
     if any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
                                       'quota exceeded', '429', 'too many requests')):
         return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
@@ -49,11 +52,11 @@ def provider_error(stderr):
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 
 
-def query(command, cancel, deadline):
+def query(command, cancel, deadline, *, environment=None):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, text=True, env=host_environment()) as process:
+                          stderr=subprocess.PIPE, text=True, env=host_environment() if environment is None else environment) as process:
         try:
             while True:
                 if cancel.is_set():
@@ -132,10 +135,16 @@ class CloudListings:
                 except CloudError as error:
                     # OneDrive may reject a cached bearer while rclone is renewing the session.
                     # A fresh read sees the latest private config; never retry a write or revocation.
-                    if (onedrive and error.retry_authorization and not retried_authorization
-                            and attempt < 2 and not cancel.is_set() and time.monotonic() < deadline):
-                        retried_authorization = True
-                        continue
+                    if onedrive and error.retry_authorization:
+                        if not retried_authorization and attempt < 2 and not cancel.is_set() and time.monotonic() < deadline:
+                            retried_authorization = True
+                            continue
+                        with self.lock:
+                            self.cache.pop(key, None)
+                            self.cooldowns.pop(key, None)
+                        raise CloudError('OneDrive hat die Sitzung vorübergehend abgewiesen. Die Anmeldung bleibt '
+                                         'gespeichert. Ordner erneut laden. / OneDrive temporarily rejected the '
+                                         'session. Your sign-in is still saved. Reload the folder.', True) from None
                     if not error.retryable:
                         with self.lock:
                             self.cache.pop(key, None)

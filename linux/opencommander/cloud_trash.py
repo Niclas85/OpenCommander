@@ -1,0 +1,175 @@
+"""Move direct cloud entries to their provider's trash without opening the mount."""
+import configparser
+from dataclasses import dataclass
+from hashlib import sha256
+import json
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import unicodedata
+
+from .external_cloud import KINDS, config_for, profile_at_path, remote_for
+from .operations import SafetyError
+from .platform_support import host_environment
+from . import rclone_runtime
+
+_CHANGED = 'Online-Element oder Verbindung hat sich geändert. Ordner neu laden. / Cloud item or connection changed. Reload the folder.'
+_UNSAFE = ('Kein sicherer Zugriff auf den Online-Papierkorb. Den direkten Online-Ort oder die Website des Anbieters öffnen. / '
+           'Provider trash is unavailable here. Open the direct online location or the provider website.')
+_UNCERTAIN = ('Anbieter hat den Papierkorb nicht bestätigt. Dateiliste und Anbieter-Papierkorb vor einem neuen Versuch prüfen. / '
+              'The provider did not confirm trashing. Check the file list and provider trash before retrying.')
+
+PROVIDERS = {'drive': 'Google Drive', 'onedrive': 'OneDrive', 'dropbox': 'Dropbox',
+             'iclouddrive': 'iCloud Drive', 'pcloud': 'pCloud'}
+
+
+@dataclass(frozen=True)
+class Selection:
+    path: Path
+    name: str
+    profile: dict
+    relative: str
+    version: tuple
+    identity: str
+
+
+def unavailable_message():
+    return _UNSAFE
+
+
+def provider_for(main, path):
+    match = profile_at_path(main, path, KINDS)
+    if match:
+        return match[0]['kind']
+    from .places_ui import local_provider_kind
+    for root in getattr(main, 'local_cloud_places', ()):
+        if path.is_relative_to(root):
+            return local_provider_kind(root)
+    return None
+
+
+def version(row):
+    """Keep backend metadata used to re-identify the displayed object."""
+    metadata = row.get('Metadata')
+    revision = metadata.get('icloud-etag') if isinstance(metadata, dict) else None
+    return (row.get('ID'), row.get('IsDir'), row.get('Size', 0), row.get('ModTime', ''), revision)
+
+
+def _identity(config, profile):
+    parsed = configparser.ConfigParser(interpolation=None)
+    try:
+        parsed.read(config, encoding='utf-8-sig')
+        section = dict(parsed[profile['id']])
+        if (section.get('type') != profile['kind']
+                or any(section.get(key) for key in ('service_account_file', 'service_account_credentials',
+                                                     'impersonate', 'root_folder_id') if profile['kind'] == 'onedrive')):
+            raise ValueError()
+        token = json.loads(section.pop('token', '{}'))
+        # Ignore short-lived bearer renewals, but bind reconfiguration or a
+        # changed refresh credential to a fresh selection and confirmation.
+        session_key = token.get('refresh_token') or token.get('access_token', '')
+        if not isinstance(session_key, str):
+            raise ValueError()
+        section['session_key'] = session_key
+        return sha256(json.dumps(section, sort_keys=True).encode('utf-8')).hexdigest()
+    except (ValueError, TypeError, KeyError, AttributeError, OSError, configparser.Error):
+        raise SafetyError(_CHANGED) from None
+
+
+def select(main, entry):
+    resolved = profile_at_path(main, entry.path, KINDS)
+    if not resolved or resolved[0].get('external'):
+        raise SafetyError(_UNSAFE)
+    profile, relative = resolved
+    parts = relative.split('/')
+    base_parts = profile.get('remote_directory', '').strip('/').split('/') if profile.get('remote_directory') else []
+    if (profile['kind'] not in PROVIDERS or not re.fullmatch(r'oc_[A-Za-z0-9]+', profile['id'])
+            or not relative or any(not part or part in ('.', '..') or '\\' in part or
+                                   not part.isprintable() or part.casefold().startswith('.opencommander')
+                                   for part in base_parts + parts)
+            or parts[-1] != entry.name or entry.link or entry.member
+            or not isinstance(entry.provider_id, str) or not re.fullmatch(r'[!-~]{1,1024}', entry.provider_id)
+            or not entry.provider_version or entry.provider_version[0] != entry.provider_id):
+        raise SafetyError(_CHANGED)
+    return Selection(entry.path, entry.name, dict(profile), relative, entry.provider_version,
+                     _identity(config_for(main, profile), profile))
+
+
+def _arguments(binary, config, profile, relative, directory):
+    flags = ['--config', str(config), '--contimeout', '8s', '--timeout', '20s',
+             '--retries', '1', '--low-level-retries', '1']
+    flags += {'drive': ['--drive-use-trash=true'], 'onedrive': ['--onedrive-hard-delete=false']}.get(profile['kind'], [])
+    if directory:
+        if profile['kind'] == 'iclouddrive':
+            relative = unicodedata.normalize('NFC', relative)
+        return [binary, *flags, 'rc', '--loopback', '--', 'operations/purge',
+                'fs=' + remote_for(profile, ''), 'remote=' + relative]
+    return [binary, *flags, 'deletefile', '--', remote_for(profile, relative)]
+
+
+def _environment():
+    # The protected profile supplies credentials and the provider address.
+    # Ambient rclone options can otherwise override a remote or trash mode.
+    return {key: value for key, value in host_environment().items() if not key.upper().startswith('RCLONE_')}
+
+
+def _parent_rows(binary, config, selection, cancel):
+    from .cloud_listing import query
+    import time
+    parent = str(PurePosixPath(selection.relative).parent)
+    command = [binary, '--config', str(config), 'lsjson', remote_for(selection.profile, '' if parent == '.' else parent),
+               '--no-mimetype', '--contimeout', '8s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
+    if selection.profile['kind'] == 'iclouddrive':
+        command.append('--metadata')
+    return query(command, cancel, time.monotonic() + 26, environment=_environment())
+
+
+def _current_item(binary, config, selection, cancel):
+    expected = unicodedata.normalize('NFC', selection.name).casefold()
+    rows = _parent_rows(binary, config, selection, cancel)
+    matches = [row for row in rows if isinstance(row.get('Name'), str)
+               and unicodedata.normalize('NFC', row['Name']).casefold() == expected]
+    if len(matches) != 1 or matches[0].get('Path') != selection.name or version(matches[0]) != selection.version:
+        raise SafetyError(_CHANGED)
+
+
+def move_to_trash(main, engine, selections):
+    operation = engine.begin('provider_trash')
+    try:
+        for selection, entry in selections:
+            engine.check_cancel()
+            profile, relative = selection.profile, selection.relative
+            if profile_at_path(main, selection.path, KINDS) != (profile, relative):
+                raise SafetyError(_CHANGED)
+            config = config_for(main, profile)
+            if _identity(config, profile) != selection.identity:
+                raise SafetyError(_CHANGED)
+            binary = rclone_runtime.binary()
+            if not binary:
+                raise SafetyError(_UNSAFE)
+            _current_item(binary, config, selection, engine.cancel)
+            if _identity(config, profile) != selection.identity:
+                raise SafetyError(_CHANGED)
+            engine.check_cancel()
+            try:
+                if profile['kind'] == 'onedrive':
+                    from .onedrive_recycle import prepare_recycle, recycle
+                    target = prepare_recycle(config, profile['id'], relative, entry, engine.cancel)
+                    if _identity(config, profile) != selection.identity:
+                        raise SafetyError(_CHANGED)
+                    recycle(config, profile['id'], target, engine.cancel)
+                else:
+                    command = _arguments(binary, config, profile, relative, entry.directory)
+                    result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                            stderr=subprocess.PIPE, env=_environment(), timeout=38)
+                    if result.returncode:
+                        if any(code in result.stderr.lower() for code in (b'permission denied', b'403 forbidden')):
+                            raise SafetyError('Anbieter verweigert den Papierkorb. Berechtigungen prüfen. / '
+                                              'Provider denied the trash operation. Check permissions.')
+                        raise SafetyError(_UNCERTAIN)
+            except (subprocess.TimeoutExpired, OSError):
+                raise SafetyError(_UNCERTAIN) from None
+            engine.record_provider_trash(operation, selection.path, PROVIDERS[profile['kind']])
+    finally:
+        engine.finish(operation)
+    return operation

@@ -41,7 +41,7 @@ def window(tmp_path, app):
     right.mkdir()
     (left / 'Grüße.txt').write_text('Hello from OpenCommander')
     main = MainWindow(tmp_path / 'state', left, right)
-    main.transfers.parallel.setValue(1)  # Existing cases explicitly exercise serial queue behavior.
+    main.transfers.set_parallel_limit(1)  # Existing cases explicitly exercise serial queue behavior.
     main.show()
     wait(app, lambda: main.panes[0].proxy.rowCount() == 1)
     yield main
@@ -752,6 +752,47 @@ def test_media_navigation_thumbnails_and_toggle(window, app):
     viewer.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='WinFsp folder mount discovery')
+@pytest.mark.parametrize('present_at_start', [True, False])
+def test_windows_external_mount_applies_thumbnail_limit(tmp_path, app, monkeypatch, present_at_start):
+    from dataclasses import replace
+    from PySide6.QtGui import QIcon
+    from opencommander import provider_mounts, windows_mounts
+
+    mount = tmp_path / 'webdav'
+    local = tmp_path / 'local'
+    mount.mkdir()
+    local.mkdir()
+    (mount / 'large.jpg').touch()
+    args = ['rclone.exe', 'mount', 'fixture:', str(mount), '--drive-shared-with-me']
+    running = [(None, args, 'fixture:', mount)]
+    monkeypatch.setattr(provider_mounts, '_roots', set())
+    monkeypatch.setattr(windows_mounts, '_known_roots', set())
+    monkeypatch.setattr(windows_mounts, 'processes', lambda: running if present_at_start else [])
+    monkeypatch.setattr(Path, 'is_mount', lambda path: path == mount)
+
+    main = MainWindow(tmp_path / 'state', mount, local)
+    try:
+        pane = main.panes[0]
+        assert pane.remote is present_at_start
+        wait(app, lambda: pane.model.rowCount() == 1 and not main.integration_scanning)
+        if not present_at_start:
+            pane.filter.setText('large')
+            monkeypatch.setattr(windows_mounts, 'processes', lambda: running)
+            main.scan_integrations()
+            wait(app, lambda: not main.integration_scanning and pane.loading_bar.isHidden())
+            assert pane.filter.text() == 'large'
+        assert pane.remote and not pane.watcher.directories()
+        entry = replace(pane.model.entries[0], size=32 * 1024**2 + 1)
+        key = (str(entry.path), entry.size, entry.modified)
+        main.thumbnails.cache[key] = QIcon()
+        assert main.thumbnails.get(entry, pane.model, 0) is None
+        assert key not in main.thumbnails.pending
+    finally:
+        main.close()
+        wait(app, lambda: not main.tasks and not main.isVisible())
+
+
 def test_audio_opens_in_media_viewer_and_stops_on_close(window, app):
     import wave
     from opencommander.filesystem import Entry
@@ -1012,6 +1053,27 @@ def test_drag_tree_hover_expands_folder_without_copying(window, app):
     QTest.keyClick(viewport, Qt.Key_Escape)
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows folder tree uses compact indentation')
+def test_long_folder_name_keeps_drive_label_visible(window, app):
+    pane = window.panes[0]
+    folder = pane.directory.joinpath('a', 'b', 'c', 'd', 'e', 'f', 'g', ('Long Folder Name ' * 5).strip())
+    folder.mkdir(parents=True)
+    tree = pane.tree
+    index = pane.tree_model.index(str(folder))
+    drive = pane.tree_model.index(folder.anchor)
+    tree.setFixedWidth(16 * (len(folder.parts) + 1) + 60)
+    pane.navigate(folder)
+    wait(app, lambda: tree.visualRect(index).isValid() and tree.horizontalScrollBar().maximum() > 0)
+    tree.scrollTo(index)
+    assert tree.visualRect(index).right() >= tree.viewport().width()
+    assert 0 <= tree.visualRect(drive).left()
+    assert 0 <= tree.visualRect(index).left() < tree.viewport().width()
+
+    tree.setFixedWidth(tree.minimumSizeHint().width())
+    tree.scrollTo(index)
+    assert 0 <= tree.visualRect(index).left() < tree.viewport().width()
+
+
 def test_drag_folder_into_its_child_is_rejected_before_transfer(window, app):
     left, right = window.panes
     (left.directory / 'Grüße.txt').unlink()
@@ -1100,6 +1162,70 @@ def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, mo
     wait(app, lambda: '12,345 Bytes' in window.properties_dialog.details.toPlainText())
     assert clicked.name in window.properties_dialog.details.toPlainText()
     window.properties_dialog.close()
+
+
+def test_compact_header_and_location_settings_fit_a_short_screen(tmp_path, app, monkeypatch):
+    from PySide6.QtCore import QRect
+    from PySide6.QtGui import QScreen
+
+    work_area = QRect(0, 0, 683, 360)
+    monkeypatch.setattr(QScreen, 'availableGeometry', lambda screen: work_area)
+    window = MainWindow(tmp_path / 'state', tmp_path, tmp_path)
+    try:
+        window.show()
+        app.processEvents()
+        assert work_area.contains(window.frameGeometry()), window.frameGeometry()
+        assert window.location_settings_button.isVisible()
+        assert work_area.contains(window.location_settings_button.mapToGlobal(
+            window.location_settings_button.rect().center()))
+        window.location_settings_button.click()
+        dialog = window.location_settings_dialog
+        app.processEvents()
+        assert work_area.contains(dialog.frameGeometry()), dialog.frameGeometry()
+        assert dialog.connections_button.isVisible()
+        assert work_area.contains(dialog.connections_button.mapToGlobal(dialog.connections_button.rect().center()))
+        dialog.close()
+    finally:
+        window.close()
+        wait(app, lambda: not window.isVisible() and not window.tasks)
+
+
+@pytest.mark.parametrize('size_error', [False, True])
+def test_directory_size_survives_late_properties_result(window, app, monkeypatch, size_error):
+    from threading import Event
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import properties_ui
+    from opencommander.filesystem import Entry
+
+    release_metadata = Event()
+    path = window.panes[0].directory
+    window.change_language('en')
+
+    def invoke(action, *_):
+        if action == 'properties':
+            assert release_metadata.wait(20)
+            return dict(name=path.name, path=str(path), directory=True)
+        assert action == 'directory-size'
+        if size_error:
+            raise TimeoutError('Folder size calculation timed out')
+        return dict(bytes=123, files=1, directories=0, errors=0, complete=True)
+
+    monkeypatch.setattr(properties_ui, 'invoke', invoke)
+    dialog = properties_ui.PropertiesDialog(window, Entry(path.name, path, True))
+    dialog.show()
+    message = 'Folder size calculation timed out' if size_error else '(123 Bytes)'
+    try:
+        next(button for button in dialog.findChildren(QPushButton)
+             if button.text() == 'Calculate folder size').click()
+        wait(app, lambda: message in dialog.details.toPlainText())
+        release_metadata.set()
+        wait(app, lambda: f'Name: {path.name}' in dialog.details.toPlainText())
+        assert message in dialog.details.toPlainText()
+        scrollbar = dialog.details.verticalScrollBar()
+        assert scrollbar.value() == scrollbar.maximum()
+    finally:
+        release_metadata.set()
+        dialog.close()
 
 
 def test_toolbar_extract_only_for_archive_and_no_folder_button(window, app):
@@ -1976,6 +2102,31 @@ def test_zip_has_archive_icon_type_and_opens_in_pane(window, app):
     wait(app,lambda:pane.archive==path and any(e.name=='inside.txt' for e in pane.model.entries))
 
 
+def test_transfer_estimate_disappears_during_a_stall_and_returns_with_progress(window, monkeypatch):
+    from types import SimpleNamespace
+    from opencommander import transfers_ui
+
+    now = [100.0]
+    monkeypatch.setattr(transfers_ui, 'time', SimpleNamespace(monotonic=lambda: now[0]))
+    source, target = window.panes
+    job = window.engine.transfers.create([source.directory / 'Grüße.txt'], target.directory, 'keep')
+    card = window.transfers.add(job)
+    card.state = 'running'
+    card.started = now[0] - 2
+    card.metrics = dict(phase='copying', name='Grüße.txt', bytes_done=1024, bytes_total=4096,
+                        files_done=1, files_total=4)
+    assert 'Rest ca.' in card.render()
+
+    now[0] += 6
+    details = card.render()
+    assert 'Restzeit unbekannt' in details and 'Rest ca.' not in details
+    assert 'Zeit insgesamt (aktiv) 8 s' in details and '25%' in details
+
+    card.metrics = dict(card.metrics, bytes_done=2048, files_done=2)
+    assert 'Rest ca.' in card.render()
+    window.engine.transfers.delete(job['id'])
+
+
 def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window, app):
     job=window.engine.transfers.create([window.panes[0].directory/'Grüße.txt'],window.panes[1].directory,'keep')
     card=window.transfers.add(job)
@@ -2116,6 +2267,39 @@ def test_cloud_share_dialog_async_progress_result_and_cancel(window, app, monkey
     wait(app, lambda: cancelled.cancel.is_set() and not window.tasks)
     assert cancelled.url.text() == ''
     assert 'widerrufen' in window.status.text() or 'revoke' in window.status.text()
+
+
+def test_online_preview_timeout_does_not_wait_for_stalled_io(window, app, monkeypatch):
+    import threading
+    from opencommander import filesystem, media
+
+    release = threading.Event()
+    downloads = []
+
+    def finish_late(entry, target, cancel, *_):
+        downloads.append((target, cancel))
+        assert release.wait(10)
+        target.write_bytes(b'Late media bytes')
+        return target
+
+    monkeypatch.setattr(filesystem, 'remote_location', lambda _: True)
+    monkeypatch.setattr(media, 'download_online', finish_late)
+    path = window.panes[0].directory / 'stalled.mp4'
+    viewer = media.MediaViewer(window, [filesystem.Entry(path.name, path, False)], 0)
+    viewer.show()
+    try:
+        wait(app, lambda: downloads and viewer.download_progress.isVisible())
+        target, cancel = downloads[0]
+        viewer.download_idle.start(1)
+        wait(app, lambda: viewer.message.text() == media.ONLINE_TIMEOUT_MESSAGE)
+        assert cancel.is_set() and window.tasks
+        assert viewer.download_progress.isHidden() and viewer.cancel_download.isHidden()
+    finally:
+        release.set()
+    wait(app, lambda: not window.tasks)
+    assert viewer.player.source().isEmpty() and not target.parent.exists()
+    assert viewer.message.text() == media.ONLINE_TIMEOUT_MESSAGE
+    viewer.close()
 
 
 @pytest.mark.parametrize('succeeds', [True, False])
@@ -2711,7 +2895,7 @@ def test_parallel_transfers_have_independent_controls_and_responsive_gui(window,
             assert release[src.name].wait(10)
         return original(engine, src, dst)
     monkeypatch.setattr(FileEngine, 'copy_file', blocked_copy)
-    window.transfers.parallel.setValue(2)
+    window.transfers.set_parallel_limit(2)
     ticks = []
     timer = QTimer(window)
     timer.setInterval(10)
@@ -2765,6 +2949,63 @@ def test_parallel_transfers_have_independent_controls_and_responsive_gui(window,
         timer.stop()
 
 
+def test_parallel_selector_changes_capacity_without_interrupting_running_jobs(window, app, monkeypatch):
+    import threading
+    from opencommander.operations import FileEngine
+
+    source, target = window.panes
+    files = [source.directory / f'capacity-{number}.bin' for number in range(5)]
+    tokens = {file.name: (threading.Event(), threading.Event()) for file in files}
+    for number, file in enumerate(files):
+        file.write_bytes(bytes([number]) * 1000)
+
+    original = FileEngine.copy_file
+
+    def held_copy(engine, src, dst):
+        if src.name in tokens and engine.resuming_copy:
+            started, release = tokens[src.name]
+            started.set()
+            assert release.wait(15)
+        return original(engine, src, dst)
+
+    monkeypatch.setattr(FileEngine, 'copy_file', held_copy)
+    transfers = window.transfers
+    QTest.mouseClick(transfers.parallel.button(1), Qt.LeftButton)
+    assert transfers.parallel_label.text() == 'Parallel: 0/1'
+    assert transfers.parallel_label.isVisible()
+    try:
+        for file in files:
+            window.transfer(paths=[file], directory=target.directory)
+        wait(app, lambda: tokens[files[0].name][0].is_set())
+        assert transfers.parallel_label.text() == 'Parallel: 1/1'
+        assert not any(tokens[file.name][0].is_set() for file in files[1:])
+
+        QTest.mouseClick(transfers.parallel.button(4), Qt.LeftButton)
+        wait(app, lambda: all(tokens[file.name][0].is_set() for file in files[:4]))
+        assert transfers.parallel_label.text() == 'Parallel: 4/4'
+        assert not tokens[files[4].name][0].is_set()
+
+        QTest.mouseClick(transfers.parallel.button(2), Qt.LeftButton)
+        assert transfers.parallel_label.text() == 'Parallel: 4/2'
+        assert all(not card.engine.cancel.is_set() for card in transfers.active.values())
+        for number in range(2):
+            tokens[files[number].name][1].set()
+            wait(app, lambda: len(transfers.active) == 3 - number)
+            assert not tokens[files[4].name][0].is_set()
+
+        tokens[files[2].name][1].set()
+        wait(app, lambda: tokens[files[4].name][0].is_set())
+        assert transfers.parallel_label.text() == 'Parallel: 2/2'
+        assert window.settings.value('transfer_parallel', type=int) == 2
+    finally:
+        for _, release in tokens.values():
+            release.set()
+    wait(app, lambda: not window.busy)
+    assert transfers.parallel_label.text() == 'Parallel: 0/2'
+    for file in files:
+        assert (target.directory / file.name).read_bytes() == file.read_bytes()
+
+
 def test_parallel_conflicting_copy_and_move_wait_for_same_path(window, app, monkeypatch):
     import threading
     from opencommander.operations import FileEngine
@@ -2780,7 +3021,7 @@ def test_parallel_conflicting_copy_and_move_wait_for_same_path(window, app, monk
             assert release.wait(10)
         return original(engine, src, dst)
     monkeypatch.setattr(FileEngine, 'copy_file', blocked_copy)
-    window.transfers.parallel.setValue(2)
+    window.transfers.set_parallel_limit(2)
     try:
         window.transfer(paths=[file], directory=target.directory)
         wait(app, entered.is_set)
@@ -2811,7 +3052,7 @@ def test_parallel_cancel_one_preserves_other_transfer(window, app, monkeypatch):
             assert release.wait(10)
         return original(engine, src, dst)
     monkeypatch.setattr(FileEngine, 'copy_file', blocked_copy)
-    window.transfers.parallel.setValue(2)
+    window.transfers.set_parallel_limit(2)
     try:
         for file in files:
             window.transfer(paths=[file], directory=target.directory)
@@ -2844,7 +3085,7 @@ def test_parallel_close_saves_all_active_transfers(window, app, monkeypatch):
             assert engine.cancel.wait(10)
         return original(engine, src, dst)
     monkeypatch.setattr(FileEngine, 'copy_file', wait_for_pause)
-    window.transfers.parallel.setValue(2)
+    window.transfers.set_parallel_limit(2)
     for file in files:
         window.transfer(paths=[file], directory=target.directory)
     wait(app, lambda: all(event.is_set() for event in entered))
@@ -2862,7 +3103,7 @@ def test_parallel_close_saves_all_active_transfers(window, app, monkeypatch):
     restored = MainWindow(window.state_dir, source.directory, target.directory)
     restored.show()
     try:
-        assert restored.transfers.parallel.value() == 2
+        assert restored.transfers.parallel.checkedId() == 2
         wait(app, lambda: minimized_id in restored.transfers.cards)
         assert restored.transfers.cards[minimized_id].minimize.isChecked()
         if os.name == 'nt':
@@ -2915,7 +3156,7 @@ def test_parallel_paused_job_reserves_source_against_later_move(window, app, mon
         assert engine.cancel.wait(10)
         return original(engine, src, dst)
     monkeypatch.setattr(FileEngine, 'copy_file', wait_pause)
-    window.transfers.parallel.setValue(2)
+    window.transfers.set_parallel_limit(2)
     window.transfer(paths=[file], directory=target.directory)
     wait(app, entered.is_set)
     card = next(iter(window.transfers.cards.values()))
@@ -2925,6 +3166,9 @@ def test_parallel_paused_job_reserves_source_against_later_move(window, app, mon
     window.transfer(True, paths=[file], directory=other)
     move = next(card for card in window.transfers.cards.values() if card.job.get('move'))
     assert move.state == 'waiting' and not window.busy and file.exists()
+    window.transfer(True, paths=[file], directory=other)
+    assert len(window.operation_queue) == 1 and move.state == 'waiting'
+    assert window.status.text() == move.title.text()
     card.resume.click()
     wait(app, lambda: not window.busy and not window.operation_queue)
     assert card.state == move.state == 'complete'
@@ -3836,3 +4080,31 @@ def test_windows_restores_both_saved_cloud_views_after_mount(app, tmp_path, monk
         main.deleteLater()
         app.sendPostedEvents(None, QEvent.DeferredDelete)
         provider_mounts._roots.discard(mount)
+
+
+def test_transfer_pages_disappear_after_removing_completed_cards(window, app):
+    from uuid import uuid4
+    source, target = window.panes
+    keep = None
+    for number in range(51):
+        path = source.directory / f'page-{number}.bin'
+        job = dict(id=uuid4().hex, status='paused' if number == 0 else 'complete',
+                   sources=[str(path)], directory=str(target.directory), created=number)
+        card = window.transfers.add(job)
+        if number == 0:
+            keep = card
+
+    overview = window.transfers
+    if not overview.toggle.isChecked():
+        overview.toggle.click()
+    overview.render()
+    assert overview.next_page.isVisible() and overview.next_page.isEnabled()
+    assert overview.page_label.text() == '1/2' and keep.isHidden()
+    overview.next_page.click()
+    assert overview.page_label.text() == '2/2' and keep.isVisible()
+    assert not overview.next_page.isEnabled()
+    before = list(window.engine.history)
+    overview.clear_button.click()
+    assert not overview.next_page.isVisible() and not overview.previous_page.isVisible()
+    assert list(overview.cards.values()) == [keep] and keep.isVisible()
+    assert window.engine.history == before

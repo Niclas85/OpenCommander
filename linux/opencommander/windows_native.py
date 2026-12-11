@@ -65,6 +65,84 @@ def remote_location(path):
     return lexical_remote_location(canonical_path(path))
 
 
+def local_directory_entries(directory, hidden=False, cancel=None):
+    """Read local directory metadata without requesting DOS short names."""
+    from ctypes import wintypes
+    from winerror import ERROR_FILE_NOT_FOUND, ERROR_NO_MORE_FILES
+    from .filesystem import Entry
+    from .platform_support import native_path
+
+    class FindData(ctypes.Structure):
+        _fields_ = [('attributes', wintypes.DWORD), ('created', wintypes.FILETIME),
+                    ('accessed', wintypes.FILETIME), ('modified', wintypes.FILETIME),
+                    ('size_high', wintypes.DWORD), ('size_low', wintypes.DWORD),
+                    ('tag', wintypes.DWORD), ('reserved', wintypes.DWORD),
+                    ('name', wintypes.WCHAR * 260), ('short_name', wintypes.WCHAR * 14)]
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    find = kernel.FindFirstFileExW
+    find.argtypes = [wintypes.LPCWSTR, ctypes.c_int, ctypes.POINTER(FindData),
+                     ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    find.restype = wintypes.HANDLE
+    advance = kernel.FindNextFileW
+    advance.argtypes = [wintypes.HANDLE, ctypes.POINTER(FindData)]
+    advance.restype = wintypes.BOOL
+    close = kernel.FindClose
+    close.argtypes = [wintypes.HANDLE]
+    close.restype = wintypes.BOOL
+
+    if cancel is not None and cancel.is_set():
+        return []
+    result = FindData()
+    # FindExInfoBasic skips short names. FindExSearchNameMatch includes files and folders.
+    handle = find(str(native_path(directory) / '*'), 1, ctypes.byref(result), 0, None, 0)
+    if handle == ctypes.c_void_p(-1).value:
+        code = ctypes.get_last_error()
+        if code == ERROR_FILE_NOT_FOUND and native_path(directory).is_dir():
+            return []
+        raise OSError(0, ctypes.FormatError(code).strip(), str(directory), code)
+
+    rows = []
+    try:
+        while True:
+            if cancel is not None and cancel.is_set():
+                return []
+            name = result.name
+            attributes = result.attributes
+            if name not in ('.', '..') and (hidden or not (name.startswith('.') or attributes & stat.FILE_ATTRIBUTE_HIDDEN)):
+                path = directory / name
+                is_directory = bool(attributes & stat.FILE_ATTRIBUTE_DIRECTORY)
+                size = result.size_high << 32 | result.size_low
+                ticks = result.modified.dwHighDateTime << 32 | result.modified.dwLowDateTime
+                modified = (ticks - 116444736000000000) / 10_000_000
+                link = False
+                if attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                    link = result.tag in (stat.IO_REPARSE_TAG_SYMLINK, stat.IO_REPARSE_TAG_MOUNT_POINT)
+                    # A symlink's type follows its target in the ordinary listing.
+                    # Look up only such entries rather than reopening every file.
+                    try:
+                        local = native_path(path)
+                        info = local.lstat()
+                        size, modified = info.st_size, info.st_mtime
+                        if result.tag == stat.IO_REPARSE_TAG_SYMLINK:
+                            is_directory = local.is_dir()
+                    except FileNotFoundError:
+                        pass  # A concurrently removed link is skipped below.
+                        path = None
+                    except PermissionError as error:
+                        rows.append(Entry(name, path, False, error=str(error)))
+                        path = None
+                if path is not None:
+                    rows.append(Entry(name, path, is_directory, size, modified, link))
+            if not advance(handle, ctypes.byref(result)):
+                code = ctypes.get_last_error()
+                if code != ERROR_NO_MORE_FILES:
+                    raise OSError(0, ctypes.FormatError(code).strip(), str(directory), code)
+                return rows
+    finally:
+        close(handle)
+
+
 def explain_volume_write_error(path, error):
     """Distinguish a confirmed read-only volume from an ordinary ACL denial."""
     import win32api
@@ -302,8 +380,19 @@ def dispatch(action, identifier):
         unmount(identifier)
         return locations()
     if action == 'scan':
+        from winerror import ERROR_FILE_NOT_FOUND
+        from .platform_support import native_path
+
         result = []
-        with os.scandir(identifier) as entries:
+        try:
+            entries = os.scandir(identifier)
+        except FileNotFoundError as error:
+            # WinFsp can return ERROR_FILE_NOT_FOUND for an existing directory
+            # with no matches. Never treat an absent or disconnected path as empty.
+            if error.winerror == ERROR_FILE_NOT_FOUND and native_path(Path(identifier)).is_dir():
+                return []
+            raise
+        with entries:
             for entry in entries:
                 try:
                     info = entry.stat(follow_symlinks=False)
@@ -564,35 +653,49 @@ def protect_private_directory(path):
                                  None, None, _private_acl(), None)
 
 
-@native_errors
-def protect_profile_metadata(state):
-    """Secure local app metadata without applying ACLs to existing mount points."""
+def _protect_existing_metadata(path, acl):
     import win32con
     import win32file
     import win32security
-    acl = _private_acl()
     flags = win32security.DACL_SECURITY_INFORMATION | win32security.PROTECTED_DACL_SECURITY_INFORMATION
 
     # MAXIMUM_ALLOWED suppresses propagation to existing descendants. New
     # files inherit the root ACL, including temporary settings and SQLite files.
-    def protect(path):
+    try:
         handle = win32file.CreateFile(str(path), win32con.MAXIMUM_ALLOWED, 7, None, 3,
                                       0x02200000, None)  # directory support, open reparse point
-        try:
-            if win32file.GetFileInformationByHandle(handle)[0] & stat.FILE_ATTRIBUTE_REPARSE_POINT:
-                raise OSError('Profile metadata must be stored on a local path without redirects')
-            win32security.SetSecurityInfo(handle, win32security.SE_FILE_OBJECT, flags, None, None, acl, None)
-        finally:
-            handle.Close()
+    except pywintypes.error as error:
+        if error.winerror in (2, 3):
+            return False
+        raise
+    try:
+        if win32file.GetFileInformationByHandle(handle)[0] & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise OSError('Profile metadata must be stored on a local path without redirects')
+        win32security.SetSecurityInfo(handle, win32security.SE_FILE_OBJECT, flags, None, None, acl, None)
+    finally:
+        handle.Close()
+    return True
 
-    protect(state)
+
+@native_errors
+def protect_cloud_config(state):
+    """Protect an existing rclone config as well as the directory it inherits from."""
+    acl = _private_acl()
+    directory = state / 'online'
+    if _protect_existing_metadata(directory, acl):
+        _protect_existing_metadata(directory / 'rclone.conf', acl)
+
+
+@native_errors
+def protect_profile_metadata(state):
+    """Secure local app metadata without applying ACLs to existing mount points."""
+    acl = _private_acl()
+    if not _protect_existing_metadata(state, acl):
+        raise FileNotFoundError(state)
     for name in ('settings.ini', 'history.json', 'transfers.sqlite3',
                  'transfers.sqlite3-journal', 'transfers.sqlite3-wal', 'transfers.sqlite3-shm'):
-        try:
-            protect(state / name)
-        except pywintypes.error as error:
-            if error.winerror not in (2, 3):
-                raise
+        _protect_existing_metadata(state / name, acl)
+    protect_cloud_config(state)
 
 
 def private_key_readers(path):

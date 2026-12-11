@@ -15,7 +15,7 @@ from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstra
     QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent)
 from PySide6.QtGui import (QAction, QKeySequence, QDrag, QDesktopServices, QImageReader,
     QPixmap, QIcon, QColor, QPainter, QPen)
-from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
+from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
     QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolBar, QMenu, QFileDialog,
     QInputDialog, QMessageBox, QDialog, QPlainTextEdit, QScrollArea, QDockWidget, QListWidget,
@@ -63,6 +63,11 @@ class Task(QRunnable):
 
 
 class EntryModel(QAbstractTableModel):
+    supported_roles = frozenset((
+        Qt.DisplayRole, Qt.DecorationRole, Qt.ToolTipRole,
+        Qt.TextAlignmentRole, Qt.ForegroundRole, Qt.UserRole,
+    ))
+
     def __init__(self, pane):
         super().__init__(pane)
         self.pane = pane
@@ -113,10 +118,12 @@ class EntryModel(QAbstractTableModel):
         return '0' if entry.directory else Path(entry.name).suffix
 
     def data(self, index, role=Qt.DisplayRole):
-        if not index.isValid():
+        if role not in self.supported_roles or not index.isValid():
             return None
         item = self.entries[index.row()]
         column = index.column()
+        if role == Qt.DisplayRole and column == 0:
+            return item.name
         if role == Qt.UserRole:
             if column == 0:
                 return item.name.casefold()
@@ -155,8 +162,6 @@ class EntryModel(QAbstractTableModel):
             return None
         if item.error:
             return (item.name, '—', '⚠', '—')[column]
-        if column == 0:
-            return item.name
         key = (index.row(), column, self.pane.main.language)
         if key not in self.formatted:
             if column == 1:
@@ -364,9 +369,25 @@ class FolderTree(QTreeView):
         super().__init__(pane)
         self.pane = pane
         self.setHeaderHidden(True)
+        self.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
+        if os.name == 'nt':
+            self.setIndentation(16)
         self.setAcceptDrops(True)
         self.setDragDropMode(QAbstractItemView.DropOnly)
         self.setDropIndicatorShown(True)
+
+    def scrollTo(self, index, hint=QAbstractItemView.EnsureVisible):
+        super().scrollTo(index, hint)
+        rect = self.visualRect(index)
+        if rect.isValid():
+            # Reveal the start of the label without scrolling to the end of
+            # the entire column, which can hide labels in shallower rows.
+            label_width = self.fontMetrics().horizontalAdvance('MMMM')
+            last_start = max(0, self.viewport().width() - label_width)
+            offset = min(rect.left(), 0) + max(0, rect.left() - last_start)
+            horizontal = self.horizontalScrollBar()
+            if offset:
+                horizontal.setValue(horizontal.value() + offset)
 
     def dragEnterEvent(self, event):
         if event.mimeData().hasUrls() and not (self.pane.main.busy and not self.pane.main.operation_running):
@@ -839,34 +860,38 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(10, 8, 10, 6)
         layout.setSpacing(5)
         self.setCentralWidget(central)
-        header = QHBoxLayout()
-        brand = QLabel('OpenCommander')
-        brand.setObjectName('brand')
-        header.addWidget(brand)
+        self.header_layout = QBoxLayout(QBoxLayout.LeftToRight)
+        branding = QHBoxLayout()
+        preferences = QHBoxLayout()
+        self.brand_label = QLabel('OpenCommander')
+        self.brand_label.setObjectName('brand')
+        branding.addWidget(self.brand_label)
         label = QLabel(PLATFORM_NAME.upper() + ' ' + __version__)
         label.setObjectName('badge')
         label.setMinimumWidth(1)
         self.version_badge = label
-        header.addWidget(label)
-        header.addStretch()
+        branding.addWidget(label)
+        branding.addStretch()
         self.mode_label = QLabel()
         self.mode_label.setMinimumWidth(1)
-        header.addWidget(self.mode_label)
+        preferences.addWidget(self.mode_label)
         self.mode = ModeToggle()
-        header.addWidget(self.mode)
+        preferences.addWidget(self.mode)
         self.theme_button = QCheckBox()
         self.theme_button.setChecked(self.dark)
         self.theme_button.clicked.connect(self.toggle_theme)
         self.theme_button.setObjectName("darkModeCheckbox")
-        header.addWidget(self.theme_button)
+        preferences.addWidget(self.theme_button)
         self.location_settings_button = QPushButton()
         self.location_settings_button.clicked.connect(self.location_settings)
-        header.addWidget(self.location_settings_button)
+        preferences.addWidget(self.location_settings_button)
         settings_action = QAction(self)
         settings_action.setShortcut(QKeySequence('Ctrl+,'))
         settings_action.triggered.connect(self.location_settings)
         self.addAction(settings_action)
-        layout.addLayout(header)
+        self.header_layout.addLayout(branding, 1)
+        self.header_layout.addLayout(preferences)
+        layout.addLayout(self.header_layout)
         self.actions = {}
         callbacks = {
             'copy': (lambda: self.transfer(False), 'F5'), 'move': (lambda: self.transfer(True), 'F6'),
@@ -943,6 +968,9 @@ class MainWindow(QMainWindow):
         defaults = [left or self.settings.value('pane1', str(local_defaults[0])),
                     right or self.settings.value('pane2', str(local_defaults[1]))]
         from .external_cloud import profile_at_path
+        if os.name == 'nt':
+            from .windows_mounts import register_startup_mounts
+            register_startup_mounts(defaults)
         online_views = {}
         for index, path in enumerate(defaults, 1):
             path = Path(path)
@@ -1086,14 +1114,28 @@ class MainWindow(QMainWindow):
 
     def showEvent(self, event):
         super().showEvent(event)
+        self.update_header_layout(min(self.width(), self.screen().availableGeometry().width()))
+        self.centralWidget().layout().activate()
+        self.layout().activate()
         fit_to_work_area(self)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        if hasattr(self, 'mode_label'):
-            compact = event.size().width() < 900
-            self.version_badge.setVisible(not compact)
-            self.mode_label.setVisible(not compact)
+        if hasattr(self, 'location_settings_button'):
+            self.update_header_layout(event.size().width())
+
+    def update_header_layout(self, width):
+        compact = width < 900
+        short = compact and self.screen().availableGeometry().height() < 420
+        self.header_layout.setDirection(QBoxLayout.TopToBottom if compact and not short else QBoxLayout.LeftToRight)
+        self.brand_label.setVisible(not short)
+        self.version_badge.setVisible(not compact)
+        self.mode_label.setVisible(not compact)
+        if short:
+            label = 'Einstellungen' if self.language == 'de' else 'Settings'
+        else:
+            label = self.location_settings_button.accessibleName()
+        self.location_settings_button.setText(label)
 
     def activate(self, pane):
         self.active = pane
@@ -1382,9 +1424,9 @@ class MainWindow(QMainWindow):
             self.transfers_paused = False
             self.run_operation(None, after, transfer_id=existing['id'])
             self.transfers.toggle.setChecked(True)
-            self.transfers.scroll.ensureWidgetVisible(self.transfers.cards[existing['id']])
-            self.status.setText('Vorhandener Kopier-/Verschiebeauftrag ausgewählt; gespeicherten Stand fortsetzen.' if self.language == 'de' else
-                                'Existing transfer selected; continuing saved progress.')
+            card = self.transfers.cards[existing['id']]
+            self.transfers.scroll.ensureWidgetVisible(card)
+            self.status.setText(card.title.text())
             return
         if conflict is None and remote_location(directory):
             def scan_conflicts():
@@ -1563,14 +1605,18 @@ class MainWindow(QMainWindow):
         if accepted:
             self.run_operation(lambda: self.engine.new_file(directory, name))
 
-    def run_trash(self, paths, finished=None):
+    def run_trash(self, paths, finished=None, *, selections=None):
         from .transfers_ui import resources
+        from .cloud_trash import move_to_trash, provider_for, unavailable_message
         paths = [Path(path) for path in paths]
         if not paths:
             return
+        if os.name == 'nt' and selections is None and any(provider_for(self, path) for path in paths):
+            self.status.setText(unavailable_message())
+            return
         engine = self.engine.fork()
         def action():
-            return engine.trash(paths)
+            return move_to_trash(self, engine, selections) if selections is not None else engine.trash(paths)
         action.engine = engine
         action.reserved = list(dict.fromkeys(pair for path in paths for pair in resources(
             dict(sources=[str(path)], directory=str(path.parent), move=True))))
@@ -1603,13 +1649,36 @@ class MainWindow(QMainWindow):
     def trash_confirmation(self, paths):
         return self.tr_key('confirm_trash') + '\n' + self.file_confirmation_names(paths)
 
+    def confirm_removal(self, entries, owner):
+        from .cloud_trash import PROVIDERS, provider_for, select, unavailable_message
+        paths = [entry.path for entry in entries]
+        providers = [provider_for(self, path) for path in paths] if os.name == 'nt' else []
+        selections = None
+        title, message = self.tr_key('trash'), self.trash_confirmation(paths)
+        if any(providers):
+            try:
+                if not all(providers):
+                    raise SafetyError(unavailable_message())
+                selections = [(select(self, entry), entry) for entry in entries]
+            except SafetyError as error:
+                self.status.setText(str(error))
+                QMessageBox.information(owner, self.tr_key('trash'), str(error))
+                return None
+            title = self.tr_key('provider_trash_confirmation')
+            destinations = ', '.join(dict.fromkeys(PROVIDERS[kind] for kind in providers))
+            message = self.tr_key('provider_trash_restore').format(provider=destinations) + '\n' + self.file_confirmation_names(paths)
+        answer = QMessageBox.question(owner, title, message, QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        return (paths, selections) if answer == QMessageBox.Yes else None
+
     def trash_selected(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
-        paths = [entry.path for entry in self.active.selected()]
-        if paths and QMessageBox.question(self, self.tr_key('trash'), self.trash_confirmation(paths),
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
-            self.run_trash(paths)
+        entries = self.active.selected()
+        if entries:
+            confirmed = self.confirm_removal(entries, self)
+            if confirmed:
+                paths, selections = confirmed
+                self.run_trash(paths, selections=selections)
 
     def zip_selected(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
@@ -1652,7 +1721,7 @@ class MainWindow(QMainWindow):
             return
         if isinstance(operation_id, bool):
             operation_id = None
-        if self.engine.history:
+        if operation_id or self.engine.latest_undoable():
             self.run_operation(lambda: self.engine.undo(operation_id))
         else:
             self.status.setText(self.tr_key('no_history'))
@@ -1665,7 +1734,7 @@ class MainWindow(QMainWindow):
                 self.load_history_previews()
 
     def reload_history(self):
-        self.actions['undo'].setEnabled(bool(self.engine.history) and not self.busy)
+        self.actions['undo'].setEnabled(self.engine.latest_undoable() is not None and not self.busy)
         if not self.history_dock.isVisible():
             self.history_dirty = True
             return
@@ -1679,7 +1748,7 @@ class MainWindow(QMainWindow):
             item.setData(Qt.UserRole, operation['id'])
             item.setSizeHint(QSize(350, 220))
             self.history_list.addItem(item)
-        self.actions['undo'].setEnabled(bool(self.engine.history) and not self.busy)
+        self.actions['undo'].setEnabled(self.engine.latest_undoable() is not None and not self.busy)
         self.history_list.horizontalScrollBar().setValue(position)
         QTimer.singleShot(0, self.load_history_previews)
 
@@ -1814,6 +1883,7 @@ class MainWindow(QMainWindow):
             self.preview_dialog.close()
         self.preview_dialog = MediaViewer(self, entries, entries.index(entry))
         self.preview_dialog.show()
+        fit_to_work_area(self.preview_dialog)
 
     @staticmethod
     def is_image(path):
@@ -1856,14 +1926,18 @@ class MainWindow(QMainWindow):
         if entry and not entry.member:
             delete = QPushButton('In Papierkorb' if self.language == 'de' else 'Move to trash')
             def remove():
-                if not self.closing and not (self.busy and not self.operation_running) and QMessageBox.question(dialog, self.tr_key('trash'),
-                        self.trash_confirmation([entry.path]),
-                        QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
-                    self.run_trash([entry.path], lambda value, error: dialog.close() if not error and isValid(dialog) else None)
+                if self.closing or (self.busy and not self.operation_running):
+                    return
+                confirmed = self.confirm_removal([entry], dialog)
+                if confirmed:
+                    paths, selections = confirmed
+                    self.run_trash(paths, lambda value, error: dialog.close() if not error and isValid(dialog) else None,
+                                   selections=selections)
             delete.clicked.connect(remove)
             layout.addWidget(delete)
         self.preview_dialog = dialog
         dialog.show()
+        fit_to_work_area(dialog)
 
     def read_text_preview(self, path):
         from codecs import getincrementaldecoder
@@ -1889,6 +1963,7 @@ class MainWindow(QMainWindow):
             from .properties_ui import PropertiesDialog
             self.properties_dialog = PropertiesDialog(self, entry)
             self.properties_dialog.show()
+            fit_to_work_area(self.properties_dialog)
 
     def help(self):
         from .help_ui import HelpDialog
@@ -1897,6 +1972,7 @@ class MainWindow(QMainWindow):
             dialog = self.help_dialog = HelpDialog(self)
         dialog.retranslate()
         dialog.show()
+        fit_to_work_area(dialog)
         dialog.raise_()
         dialog.activateWindow()
 
@@ -1918,7 +1994,10 @@ class MainWindow(QMainWindow):
         self.retranslate()
 
     def retranslate(self):
-        self.location_settings_button.setText('Einstellungen / Orte' if self.language == 'de' else 'Settings / Locations')
+        settings_label = 'Einstellungen / Orte' if self.language == 'de' else 'Settings / Locations'
+        self.location_settings_button.setAccessibleName(settings_label)
+        self.location_settings_button.setToolTip(settings_label)
+        self.update_header_layout(self.width())
         self.tools_button.setText('Werkzeuge' if self.language == 'de' else 'Tools')
         self.new_menu_button.setText('Neu' if self.language == 'de' else 'New')
         for key, action in self.actions.items():
@@ -1976,10 +2055,17 @@ class MainWindow(QMainWindow):
                     self.local_cloud_places = clouds
                     self.external_cloud_profiles = external
                     self.update_places()
-                    if external_changed:
-                        for pane in self.panes:
-                            if pane.remote and not pane.archive:
-                                pane.refresh()
+                if os.name == 'nt':
+                    from .provider_mounts import managed
+                for pane in self.panes:
+                    newly_managed = os.name == 'nt' and not pane.remote and managed(pane.directory)
+                    if newly_managed:
+                        pane.remote = True
+                        watched = pane.watcher.directories()
+                        if watched:
+                            pane.watcher.removePaths(watched)
+                    if newly_managed or (external_changed and pane.remote and not pane.archive):
+                        pane.refresh()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.pool.start(task)
 
@@ -2015,7 +2101,7 @@ class MainWindow(QMainWindow):
         if self.closing:
             return
         if any(pane.archive for pane in (self.panes if mode == 'compare' else [self.active])):
-            self.status.setText('Werkzeuge unterstützen keine ZIP-Inhalte / Tools do not support ZIP contents')
+            self.status.setText('Werkzeuge sind in Archiven nicht verfügbar / Tools are unavailable inside archives')
             return
         from .tools_ui import ToolsDialog
         self.tools_dialog = ToolsDialog(self, mode)

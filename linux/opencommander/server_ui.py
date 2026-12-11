@@ -13,6 +13,7 @@ class ServerForm(QWidget):
         self.identifier = None
         self.existing_secret = False
         self.loaded_mode = None
+        self.loaded_endpoint = None
         self.profile_kind = None
         de = owner.de
         form = QFormLayout(self)
@@ -84,13 +85,20 @@ class ServerForm(QWidget):
         if kind != 'sftp':
             self.mode.setCurrentIndex(0)
         self.port.setText('22' if kind == 'sftp' else '21')
+        self.host.setPlaceholderText('https://ewebdav.pcloud.com' if kind == 'webdav' else
+                                     'nas.example.org  /  sftp://nas.example.org:22/daten')
+        for field in (self.port, self.mode, self.directory):
+            visible = kind != 'webdav'
+            field.setVisible(visible)
+            self.layout().labelForField(field).setVisible(visible)
 
     def load(self, profile):
         parser = configparser.ConfigParser(interpolation=None)
         parser.read(self.owner.config)
         section = parser[profile['id']]
         self.identifier = profile['id']
-        self.host.setText(section.get('host', ''))
+        self.host.setText(section.get('url' if profile['kind'] == 'webdav' else 'host', ''))
+        self.loaded_endpoint = (section.get('url'), section.get('user', ''))
         self.port.setText(section.get('port', '22' if profile['kind'] == 'sftp' else '21'))
         self.user.setText(section.get('user', ''))
         mode = profile.get('auth_mode', 'key' if section.get('key_file') else

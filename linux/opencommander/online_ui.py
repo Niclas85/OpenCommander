@@ -16,6 +16,7 @@ import re
 import queue
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
@@ -31,7 +32,7 @@ from .places_ui import provider_icon
 
 PROVIDERS = [('OneDrive online', 'onedrive'), ('Google Drive online', 'drive'),
              ('Dropbox online', 'dropbox'), ('iCloud Drive online', 'iclouddrive'), ('pCloud online', 'pcloud'),
-             ('FTP', 'ftp'), ('FTPS (TLS)', 'ftps'), ('SSH / SFTP', 'sftp')]
+             ('FTP', 'ftp'), ('FTPS (TLS)', 'ftps'), ('SSH / SFTP', 'sftp'), ('HTTPS / WebDAV', 'webdav')]
 
 
 def automatic_auth_answer(kind, option):
@@ -53,13 +54,18 @@ def automatic_auth_answer(kind, option):
     return None
 
 
+def private_config_path(state):
+    return Path(state) / 'online' / 'rclone.conf'
+
+
 def private_config(state):
-    path = Path(state) / 'online' / 'rclone.conf'
+    path = private_config_path(state)
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(path.parent, 0o700)
     if os.name == 'nt':
-        from .windows_native import protect_private_directory
-        protect_private_directory(path.parent)
+        from .windows_native import protect_cloud_config
+        protect_cloud_config(path.parent.parent)
+    else:
+        os.chmod(path.parent, 0o700)
     descriptor = os.open(path, os.O_CREAT | os.O_WRONLY, 0o600)
     os.close(descriptor)
     os.chmod(path, 0o600)
@@ -205,6 +211,7 @@ def mount_path(state, identifier):
 def list_cloud(main, profile, directory, cancel, timeout=30):
     """Read provider metadata directly; a stale FUSE daemon cannot stall listing."""
     from .filesystem import Entry
+    from .cloud_trash import version as provider_version
     from .external_cloud import root_for, config_for, remote_for
     root = root_for(main, profile)
     relative = Path(directory).relative_to(root).as_posix()
@@ -212,13 +219,16 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     binary = rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')
-    command = [binary, '--config', str(config_for(main, profile)),
+    config_path = str(config_for(main, profile))
+    command = [binary, '--config', config_path,
                'lsjson', remote, '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
                '--retries', '1', '--low-level-retries', '1']
+    if os.name == 'nt' and profile['kind'] == 'iclouddrive' and not profile.get('external'):
+        command.append('--metadata')
     from .cloud_listing import CloudListings, CloudRows
     # One cache per window/profile session; no credentials or listings on disk.
     main.__dict__.setdefault('cloud_listings', CloudListings())
-    key = (profile['kind'], str(config_for(main, profile)), remote, str(root))
+    key = (profile['kind'], config_path, remote, str(root))
     rows = main.cloud_listings.read(key, command, cancel, timeout)
     result = []
     for row in rows:
@@ -233,7 +243,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
             modified = 0
         provider_id = row.get('ID')
         result.append(Entry(name, Path(directory) / name, row['IsDir'], max(0, row.get('Size', 0)), modified,
-                            provider_id=provider_id if isinstance(provider_id, str) else ''))
+                            provider_id=provider_id if isinstance(provider_id, str) else '', provider_version=provider_version(row)))
     return CloudRows(result, rows.warning)
 
 
@@ -312,6 +322,8 @@ def _mount_profile(main, profile, cancel):
     settings = configparser.ConfigParser(interpolation=None)
     settings.read(config)
     section = settings[profile['id']]
+    if profile['kind'] == 'webdav':
+        server.check_webdav_section(section, profile)
     if profile['kind'] == 'ftps' and (section.get('explicit_tls') != 'true' or
                                      section.get('tls', 'false') == 'true' or
                                      section.get('no_check_certificate', 'false') == 'true'):
@@ -688,8 +700,9 @@ class OnlineDialog(QDialog):
                 'FTP sendet Passwort und Dateien unverschlüsselt. Besser SFTP oder FTPS verwenden. Trotzdem verbinden? / FTP is unencrypted. Continue?',
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
             return
+        default_name = urlsplit(section['url']).hostname if kind == 'webdav' else section['user'] + '@' + section['host']
         profile = dict(id=self.server_form.identifier or 'oc_' + uuid.uuid4().hex,
-                       name=self.name.text().strip() or section['user'] + '@' + section['host'], kind=kind, **extra)
+                       name=self.name.text().strip() or default_name, kind=kind, **extra)
         if remote_location(mount_path(self.main.state_dir, profile['id'])):
             self.status.setText('Vor Änderungen an der Anmeldung bitte Trennen wählen / Disconnect before editing login')
             return
@@ -700,6 +713,14 @@ class OnlineDialog(QDialog):
             return
         remember = self.server_form.remember.isChecked() and extra['auth_mode'] != 'agent'
         use_existing = not secret and existing_secret and self.server_form.loaded_mode == extra['auth_mode']
+        if kind == 'webdav':
+            use_existing = use_existing and self.server_form.loaded_endpoint == (section['url'], section['user'])
+            remember = remember and bool(section['user'])
+            try:
+                server.check_webdav_credentials(section['user'], secret or ('saved' if use_existing else ''))
+            except ValueError as error:
+                self.status.setText(str(error))
+                return
         if extra['secret_required'] and not secret and not use_existing:
             self.status.setText('Passwort/Passphrase eingeben / Enter password or passphrase')
             return
@@ -712,6 +733,8 @@ class OnlineDialog(QDialog):
                     raise RuntimeError('Passwort/Passphrase erneut eingeben / Enter credentials again')
                 if os.name == 'nt' and kind == 'sftp' and extra['auth_mode'] == 'password':
                     server.verify_sftp_password(self.main.state_dir, profile, section, password, self.cancel)
+                if kind == 'webdav':
+                    server.verify_webdav(self.main.state_dir, profile, section, password, self.cancel)
                 if remember:
                     server.keyring(self.main.state_dir, profile['id'], 'store', password)
                 elif existing_secret:
@@ -733,6 +756,7 @@ class OnlineDialog(QDialog):
                 self.server_form.identifier = profile['id']
                 self.server_form.existing_secret = remember
                 self.server_form.loaded_mode = profile['auth_mode']
+                self.server_form.loaded_endpoint = (section.get('url'), section['user'])
                 self.server_form.secret.setPlaceholderText('Leer = gespeicherte Anmeldung verwenden' if remember else '')
                 pane = self.main.active
                 self.work(lambda: mount_profile(self.main, profile, self.cancel),
@@ -941,6 +965,12 @@ class OnlineDialog(QDialog):
             else:
                 self.help.setText(self.help.text() + ('\nDieses Paket verwendet derzeit die gemeinsame rclone-Anwendung. Die eigene OpenCommander-Registrierung ist noch nicht eingebettet.' if self.de else
                     '\nThis package currently uses the shared rclone application. OpenCommander’s own registration has not yet been bundled.'))
+        elif kind == 'webdav':
+            self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
+            self.help.setText('HTTPS-Adresse und WebDAV-Zugangsdaten eingeben. Für pCloud Europa die pCloud-E-Mail '
+                              'und das Passwort verwenden. Für Gastzugriff beide Anmeldefelder leer lassen.' if self.de else
+                              'Enter the HTTPS address and WebDAV credentials. For pCloud Europe, use your pCloud '
+                              'email address and password. Leave both sign-in fields empty for guest access.')
         elif kind == 'pcloud':
             self.next_button.setText('Mit pCloud im Browser anmelden' if self.de else 'Sign in with pCloud in browser')
             self.help.setText('Melde dich im Browser bei pCloud an und erlaube den Dateizugriff. '

@@ -1,3 +1,4 @@
+import os
 import threading
 from pathlib import Path
 import pytest
@@ -62,6 +63,31 @@ def test_comparison_checks_content_not_just_size(tmp_path):
     assert not warnings
 
 
+def test_comparison_rejects_a_file_that_changes_during_digest(tmp_path, monkeypatch):
+    left, right = tmp_path / 'left', tmp_path / 'right'
+    for directory in (left, right):
+        directory.mkdir()
+        (directory / 'same.txt').write_bytes(b'same')
+    changed = left / 'same.txt'
+    original = tools.digest
+    changed_time = False
+
+    def digest_and_change(stream, cancel):
+        nonlocal changed_time
+        result = original(stream, cancel)
+        if os.fstat(stream.fileno()).st_ino == changed.stat().st_ino:
+            stamp = changed.stat()
+            os.utime(changed, ns=(stamp.st_atime_ns, stamp.st_mtime_ns + 5_000_000_000))
+            changed_time = True
+        return result
+
+    monkeypatch.setattr(tools, 'digest', digest_and_change)
+    (name, state, error), = tools.compare(left, right, False, threading.Event())[0]
+    assert (name, state) == ('same.txt', 'unreadable')
+    assert changed_time
+    assert 'File changed during comparison' in error
+
+
 def test_rename_preview_execution_persistence_and_undo(tmp_path):
     a, b = tmp_path / 'A.txt', tmp_path / 'B.txt'
     a.write_text('a'); b.write_text('b')
@@ -73,6 +99,16 @@ def test_rename_preview_execution_persistence_and_undo(tmp_path):
     reloaded = FileEngine(tmp_path / 'state')
     reloaded.undo()
     assert a.read_text() == 'a' and b.read_text() == 'b'
+
+
+def test_rename_preview_reports_limit_before_accessing_paths(tmp_path):
+    def candidates():
+        for number in range(10_001):
+            yield tmp_path / f'not-created-{number}.txt'
+        pytest.fail('Read more candidates after reaching the safety limit')
+
+    with pytest.raises(SafetyError, match='10,000 entries maximum'):
+        tools.rename_plan(candidates())
 
 
 @pytest.mark.parametrize('pattern', ['../escape', '.', 'same.txt', '[N]/bad', '[N]:bad', 'x' * 256])

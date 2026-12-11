@@ -5,10 +5,11 @@ import re
 import stat
 import unicodedata
 from dataclasses import dataclass
+from itertools import islice
 from pathlib import Path
 from .filesystem import listing
 from .operations import SafetyError, Cancelled, exists, rename_new
-from .platform_support import is_link
+from .platform_support import is_link, native_path
 
 
 def check(cancel):
@@ -25,7 +26,12 @@ def search_directory(value):
 
 def scan(root, hidden, cancel, progress=lambda *args: None, limit=100000):
     root = Path(root)
-    if is_link(root) or not root.is_dir():
+    check(cancel)
+    linked_root = is_link(root)
+    if linked_root and os.name == 'nt':
+        from .windows_mounts import is_active_mount_root
+        linked_root = not is_active_mount_root(root)
+    if linked_root or not root.is_dir():
         raise SafetyError('Kein Ordner oder symbolischer Link / Not a directory or symbolic link')
     result, warnings, queue = {}, [], [root]
     while queue:
@@ -63,20 +69,48 @@ def search(root, query, hidden, sensitive, cancel, progress=lambda *args: None, 
 
 
 def identity(path):
-    info = Path(path).lstat()
+    return stat_identity(Path(path).lstat())
+
+
+def stat_identity(info):
     return info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
-def digest(path, cancel):
+def digest(stream, cancel):
     value = hashlib.sha256()
-    with Path(path).open('rb') as stream:
-        while True:
-            check(cancel)
-            block = stream.read(1024 * 1024)
-            if not block:
-                break
-            value.update(block)
-    return value.digest()
+    while True:
+        check(cancel)
+        block = stream.read(1024 * 1024)
+        if not block:
+            return value.digest()
+        value.update(block)
+
+
+def verify_identity(current, expected):
+    if current != expected:
+        raise SafetyError('Datei während Vergleich geändert / File changed during comparison')
+
+
+def compare_file_contents(left, right, before_left, before_right, cancel):
+    from .resumable_copy import open_regular
+
+    with (
+        os.fdopen(open_regular(native_path(left), os.O_RDONLY), 'rb') as left_stream,
+        os.fdopen(open_regular(native_path(right), os.O_RDONLY), 'rb') as right_stream,
+    ):
+        files = ((left, left_stream, before_left), (right, right_stream, before_right))
+        opened = [stat_identity(os.fstat(stream.fileno())) for _, stream, _ in files]
+        for (_, _, expected), handle in zip(files, opened):
+            # Windows fstat and lstat may report different ctime values for the
+            # same NTFS file. Compare ctime within each API's own snapshots.
+            verify_identity(handle[:5], expected[:5])
+        equal = digest(left_stream, cancel) == digest(right_stream, cancel)
+        check(cancel)
+        for (path, stream, expected), handle in zip(files, opened):
+            verify_identity(stat_identity(os.fstat(stream.fileno())), handle)
+            # WinFsp may rotate a cached inode after the last handle closes.
+            verify_identity(identity(path), expected)
+        return equal
 
 
 def compare(left, right, hidden, cancel, progress=lambda *args: None):
@@ -97,6 +131,10 @@ def compare(left, right, hidden, cancel, progress=lambda *args: None):
                     raise SafetyError(l.error or r.error)
                 before_l, before_r = identity(l.path), identity(r.path)
                 lt, rt = stat.S_IFMT(before_l[2]), stat.S_IFMT(before_r[2])
+                if lt == rt == stat.S_IFREG and before_l[3] == before_r[3]:
+                    equal = compare_file_contents(l.path, r.path, before_l, before_r, cancel)
+                    rows.append((name, 'equal' if equal else 'different', ''))
+                    continue
                 if lt != rt:
                     equal = False
                 elif stat.S_ISDIR(lt):
@@ -104,15 +142,16 @@ def compare(left, right, hidden, cancel, progress=lambda *args: None):
                 elif stat.S_ISLNK(lt):
                     equal = os.readlink(l.path) == os.readlink(r.path)
                 elif stat.S_ISREG(lt):
-                    equal = l.size == r.size and digest(l.path, cancel) == digest(r.path, cancel)
+                    equal = False
                 else:
                     raise SafetyError('Nicht unterstützter Dateityp / Unsupported file type')
-                if before_l != identity(l.path) or before_r != identity(r.path):
-                    raise SafetyError('Datei während Vergleich geändert / File changed during comparison')
+                verify_identity(identity(l.path), before_l)
+                verify_identity(identity(r.path), before_r)
                 rows.append((name, 'equal' if equal else 'different', ''))
             except (OSError, SafetyError) as error:
                 check(cancel)
                 rows.append((name, 'unreadable', str(error)))
+    check(cancel)
     return rows, aw + bw
 
 
@@ -124,9 +163,13 @@ class Rename:
 
 
 def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digits=3):
-    paths = sorted(map(Path, paths), key=lambda path: path.name.casefold())
-    if not paths or len(paths) > 10000 or start < 0 or not 1 <= digits <= 9:
+    limit = 10_000
+    paths = list(islice(paths, limit + 1))
+    if len(paths) > limit:
+        raise SafetyError('Mehrfach umbenennen: maximal 10.000 Einträge / Multi-rename: 10,000 entries maximum')
+    if not paths or start < 0 or not 1 <= digits <= 9:
         raise SafetyError('Ungültige Auswahl / Invalid selection or counter')
+    paths = sorted(map(Path, paths), key=lambda path: path.name.casefold())
     result, seen = [], set()
     for number, path in enumerate(paths, start):
         before = identity(path)

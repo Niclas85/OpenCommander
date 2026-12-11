@@ -122,7 +122,10 @@ def remove_tree(path: Path):
         path.unlink()
 
 
-def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False) -> str:
+WEBDAV_MTIME_RESOLUTION_NS = 1_000_000_000
+
+
+def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1) -> str:
     digest = hashlib.sha256()
 
     def field(value):
@@ -134,8 +137,9 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False) ->
             check()
         info = item.lstat()
         field(item.name)
-        values = (info.st_dev, info.st_mode, info.st_mtime_ns) if ignore_inode else (
-            info.st_dev, info.st_ino, info.st_mode, info.st_mtime_ns)
+        mtime = info.st_mtime_ns - info.st_mtime_ns % mtime_resolution_ns
+        values = (info.st_dev, info.st_mode, mtime) if ignore_inode else (
+            info.st_dev, info.st_ino, info.st_mode, mtime)
         for value in values:
             field(value)
         if stat.S_ISLNK(info.st_mode) or (os.name == 'nt' and item.is_junction()):
@@ -164,8 +168,11 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False) ->
     return digest.hexdigest()
 
 
-def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False):
+def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1):
     try:
+        if mtime_resolution_ns != 1:
+            return fingerprint(path, check, progress, ignore_inode=ignore_inode,
+                               mtime_resolution_ns=mtime_resolution_ns)
         if progress:
             return fingerprint(path, check, progress, ignore_inode=ignore_inode)
         if ignore_inode:
@@ -191,6 +198,12 @@ def recorded_snapshot(record, path, check=None):
         if not expected or mount_identity(path) != expected:
             raise SafetyError(f'Undo stopped: the original exFAT volume is unavailable.\n{path}')
         return safe_snapshot(path, check, ignore_inode=True)
+    if version == 4 and os.name == 'nt':
+        from .windows_mounts import webdav_mount
+        expected = record.get('snapshot_mount')
+        if not expected or webdav_mount(path) != Path(expected):
+            raise SafetyError(f'Undo stopped: the original WebDAV mount is unavailable.\n{path}')
+        return safe_snapshot(path, check, ignore_inode=True, mtime_resolution_ns=WEBDAV_MTIME_RESOLUTION_NS)
     if version == 1:
         return safe_snapshot(path, check)
     raise SafetyError('Verification stopped: unsupported snapshot format.')
@@ -224,13 +237,27 @@ def selected_roots(paths):
     return [p for p in unique if not any(q != p and q in p.parents and not native_path(q).is_symlink() for q in unique)]
 
 
-def validate_target(source, directory):
+def validate_target(source, directory, resolved_directory=None):
     probe = native_path(source)
     if probe.is_dir() and not probe.is_symlink():
-        origin, target = canonical_path(source), canonical_path(directory)
+        origin = canonical_path(source)
+        target = resolved_directory if resolved_directory is not None else canonical_path(directory)
         if origin == target or origin in target.parents:
             raise SafetyError('Ein Ordner kann nicht in sich selbst kopiert oder verschoben werden. Anderen Zielordner wählen. / '
                               f'A folder cannot be copied into itself. Choose another destination.\n{source} → {directory}')
+
+
+def validate_transfer_paths(sources, directory):
+    target = canonical_path(directory)
+    parents_checked = set()
+    for source in sources:
+        parent = source.parent
+        if parent not in parents_checked:
+            parents_checked.add(parent)
+            if parent != directory and canonical_path(parent) == target:
+                raise SafetyError('Quelle und Ziel liegen im selben Ordner. Anderen Zielordner wählen. / '
+                                  f'Source and destination are in the same folder. Choose another destination.\n{source} → {directory}')
+        validate_target(source, directory, target)
 
 
 class FileEngine:
@@ -319,6 +346,7 @@ class FileEngine:
         from .provider_mounts import managed, provider_mount
         provider = managed(destination) or provider_mount(destination) is not None
         exfat_mount = None
+        webdav = None
         if os.name == 'nt':
             from .provider_mounts import portable
             from .windows_native import mount_identity
@@ -330,7 +358,8 @@ class FileEngine:
             if portable(destination):
                 from .windows_devices import settle
             elif provider:
-                from .windows_mounts import settle
+                from .windows_mounts import settle, webdav_mount
+                webdav = webdav_mount(destination)
             if settle is not None:
                 try:
                     settle(destination)
@@ -344,6 +373,11 @@ class FileEngine:
                             'snapshot': None, 'snapshot_version': 2, 'reverted': False})
                         return
         def capture():
+            if webdav is not None:
+                # The mount can show a cached, subsecond timestamp until a WebDAV refresh.
+                # The consistency check during each read still compares the exact attributes.
+                return safe_snapshot(destination, check, progress, ignore_inode=True,
+                                     mtime_resolution_ns=WEBDAV_MTIME_RESOLUTION_NS)
             if provider or exfat_mount:
                 # Provider refresh and exFAT directory-entry moves can change inode
                 # numbers without changing data. The read still checks file identity
@@ -365,11 +399,23 @@ class FileEngine:
         record = {'source': str(source), 'destination': str(destination),
             'kind': kind, 'backup': str(backup) if backup else None,
             'snapshot': snapshot, 'reverted': False}
-        if provider:
+        if webdav is not None:
+            record.update(snapshot_version=4, snapshot_mount=str(webdav))
+        elif provider:
             record['snapshot_version'] = 2
         elif exfat_mount:
             record.update(snapshot_version=3, snapshot_mount=exfat_mount)
         save_record(record)
+
+    def record_provider_trash(self, operation, source, provider):
+        with self.history_lock:
+            operation['records'].append({'source': str(source), 'destination': provider,
+                                         'kind': 'provider_trash', 'reverted': False})
+            self.save()
+
+    def latest_undoable(self):
+        return next((operation for operation in reversed(self.history)
+                     if operation['label'] != 'provider_trash'), None)
 
     def finish(self, operation):
         with self.history_lock:
@@ -544,6 +590,9 @@ class FileEngine:
                 shutil.rmtree(staging, ignore_errors=True)
 
     def move_to(self, source, target, replace=False):
+        if os.name == 'nt':
+            from .windows_mounts import ensure_move_destination
+            ensure_move_destination(target.parent)
         if exists(target):
             if not replace:
                 raise FileExistsError(str(target))
@@ -557,6 +606,8 @@ class FileEngine:
                 if error.errno != errno.EXDEV:
                     raise
             backup = self.copy_to(source, target)
+        if os.name == 'nt':
+            ensure_move_destination(target.parent)
         try:
             remove_tree(source)
         except OSError as error:
@@ -587,8 +638,7 @@ class FileEngine:
         # Only forbid writing within the profile, not to its ancestors.
         if canonical_path(directory) == canonical_path(self.state_dir) or canonical_path(self.state_dir) in canonical_path(directory).parents:
             raise SafetyError('The recovery profile cannot be a destination')
-        for source in sources:
-            validate_target(source, directory)
+        validate_transfer_paths(sources, directory)
         try:
             totals = self.plan_transfer(sources)
         except Exception:
@@ -737,7 +787,11 @@ class FileEngine:
     def undo(self, operation_id=None):
         if not self.history:
             return
-        operation = next(op for op in self.history if op['id'] == operation_id) if operation_id else self.history[-1]
+        operation = next(op for op in self.history if op['id'] == operation_id) if operation_id else self.latest_undoable()
+        if operation is None:
+            return
+        if operation['label'] == 'provider_trash':
+            raise SafetyError('Beim Anbieter wiederherstellen / Restore using the provider trash')
         if not self.transfers.error and any(job.get('operation') == operation['id'] for job in self.transfers.jobs()):
             raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
         for record in list(reversed(operation['records'])):
@@ -949,7 +1003,7 @@ def checked_members(archive):
         names.add(normalized)
         mode = entry.external_attr >> 16
         if stat.S_ISLNK(mode) or (stat.S_IFMT(mode) not in (0, stat.S_IFREG, stat.S_IFDIR)):
-            raise SafetyError(f'Unsupported ZIP entry: {name}')
+            raise SafetyError(f'Unsupported archive entry type: {name}')
         if entry.flag_bits & 1:
             raise SafetyError('Encrypted ZIP archives are not supported')
     return entries

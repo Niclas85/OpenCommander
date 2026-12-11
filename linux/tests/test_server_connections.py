@@ -194,3 +194,57 @@ def test_real_local_sftp_password_key_and_encrypted_key(tmp_path):
         if agent_pid:
             import signal
             os.kill(agent_pid, signal.SIGTERM)
+
+
+@pytest.mark.parametrize('url', [
+    'http://example.com/', 'https://user:password@example.com/', 'https://example.com/?',
+    'https://example.com/#', 'https://example.com:0/', 'https://example.com:/',
+    'https://example.com:65536/', 'https://example.com/with space', 'https://example.com\\\\path',
+])
+def test_webdav_rejects_insecure_or_invalid_addresses(url):
+    with pytest.raises(ValueError, match='valid WebDAV HTTPS address'):
+        server.webdav_address(url)
+
+
+def test_webdav_sign_in_uses_tls_and_does_not_store_credentials(tmp_path, monkeypatch):
+    section, detail = server.settings('webdav', 'https://[2001:db8::1]:8443/dav', '', 'qa@example.test', 'password')
+    profile = dict(id='oc_fixture', kind='webdav', **detail)
+    assert section['url'] == 'https://[2001:db8::1]:8443/dav'
+    assert section['auth_redirect'] == 'false' and detail['secret_required']
+    assert 'pass' not in section
+    monkeypatch.setenv('RCLONE_NO_CHECK_CERTIFICATE', 'true')
+    monkeypatch.setenv('RCLONE_WEBDAV_AUTH_REDIRECT', 'true')
+    monkeypatch.setenv('RCLONE_CONFIG_OC_FIXTURE_URL', 'http://incorrect.test')
+    monkeypatch.setattr(server.rclone_runtime, 'ensure_cloud_backend', lambda cancel: 'rclone')
+    monkeypatch.setattr(server.rclone_runtime, 'binary', lambda: 'rclone')
+    calls = []
+
+    def launch(command, **kwargs):
+        calls.append((command, kwargs))
+        if command[1] == 'obscure':
+            return SimpleNamespace(returncode=0, stdout='obscured-only\n')
+        return SimpleNamespace(returncode=1, stderr=b'401 Unauthorized and secret fixture')
+
+    monkeypatch.setattr(server.subprocess, 'run', launch)
+    import threading
+    with pytest.raises(RuntimeError, match='WebDAV sign-in rejected') as result:
+        server.verify_webdav(tmp_path, profile, section, 'secret fixture', threading.Event())
+    assert 'secret fixture' not in str(result.value)
+    command, args = calls[-1]
+    assert 'secret fixture' not in str(command) and '--dirs-only' in command
+    assert args['env']['RCLONE_NO_CHECK_CERTIFICATE'] == 'false'
+    assert 'RCLONE_WEBDAV_AUTH_REDIRECT' not in args['env']
+    assert args['env']['RCLONE_CONFIG_OC_FIXTURE_AUTH_REDIRECT'] == 'false'
+    assert args['env']['RCLONE_CONFIG_OC_FIXTURE_URL'] == section['url']
+    assert args['env']['RCLONE_CONFIG_OC_FIXTURE_PASS'] == 'obscured-only'
+    for forbidden in ('pass', 'headers', 'bearer_token_command'):
+        with pytest.raises(ValueError, match='Invalid WebDAV configuration'):
+            server.check_webdav_section(dict(section, **{forbidden: 'unexpected'}), profile)
+
+
+@pytest.mark.parametrize(('user', 'password'), [('', 'secret'), ('qa', ''), ('qa', 'a\nb'), ('qa', 'ü' * 128)])
+def test_webdav_credentials_require_pair_and_limit_encoded_length(user, password):
+    with pytest.raises(ValueError, match='WebDAV username and password'):
+        server.check_webdav_credentials(user, password)
+    server.check_webdav_credentials('', '')
+    server.check_webdav_credentials('qa', 'ü' * 127)

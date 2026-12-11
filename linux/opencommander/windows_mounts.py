@@ -4,9 +4,10 @@ import hashlib
 import json
 import os
 import re
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import secrets
 import socket
+import stat
 import subprocess
 import time
 import urllib.request
@@ -45,18 +46,144 @@ def option(args, key, default=''):
     return next((arg.split('=', 1)[1] for arg in args if arg.startswith(key + '=')), default)
 
 
-def writeback_cache_enabled(path):
+def mounted_process(path):
     from .platform_support import canonical_path
     from .provider_mounts import managed
 
     path = canonical_path(path)
     if not managed(path):
+        return None
+    matches = (entry for entry in processes() if path.is_relative_to(entry[3]))
+    return max(matches, key=lambda entry: len(entry[3].parts), default=None)
+
+
+def is_active_mount_root(path):
+    """Distinguish a WinFsp mount point from an ordinary directory junction."""
+    import pywintypes
+    import win32api
+    import win32file
+    from .platform_support import native_path
+    from .provider_mounts import mount_namespace_path
+
+    root = mount_namespace_path(path)
+    mount = mounted_process(root)
+    if mount is None or mount[3] != root or native_path(root).is_symlink():
         return False
-    matches = [(root, args) for _, args, _, root in processes() if path.is_relative_to(root)]
-    if not matches:
+    try:
+        volume = win32file.GetVolumePathName(str(native_path(root)))
+        return win32api.GetVolumeInformation(volume)[-1].casefold() == 'fuse-rclone'
+    except (OSError, pywintypes.error):
         return False
-    _, args = max(matches, key=lambda match: len(match[0].parts))
-    return option(args, '--vfs-cache-mode') in ('writes', 'full')
+
+
+def writeback_cache_enabled(path):
+    mount = mounted_process(path)
+    return mount is not None and option(mount[1], '--vfs-cache-mode') in ('writes', 'full')
+
+
+def cached_upload_paths(payload, mount, check_cancel):
+    """Map the staged object's regular files to the local rclone cache."""
+    from .operations import SafetyError
+    from .platform_support import native_path, validate_component
+    from .windows_native import lexical_remote_location
+
+    process, args, remote, mount_root = mount
+    cache_option = option(args, '--cache-dir')
+    if cache_option:
+        cache = Path(cache_option)
+    else:
+        env = process.environ()
+        cache = Path(env.get('RCLONE_CACHE_DIR') or Path(env['LOCALAPPDATA']) / 'rclone')
+    if not cache.is_absolute():
+        cache = Path(process.cwd()) / cache
+    name, directory = remote.split(':', 1)
+    if not name:
+        raise ValueError('Unrecognized rclone cache namespace')
+    namespace = (name, *PurePosixPath(directory.strip('/')).parts)
+    for part in namespace:
+        validate_component(part)
+        if part in ('.', '..') or Path(part).name != part or '/' in part:
+            raise ValueError('Unrecognized rclone cache namespace')
+
+    def files(path):
+        check_cancel()
+        info = path.lstat()
+        if getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise SafetyError('Verknüpfung im rclone-Zwischenstand / Link in rclone staging: ' + str(path))
+        if stat.S_ISDIR(info.st_mode):
+            for child in path.iterdir():
+                yield from files(child)
+        elif stat.S_ISREG(info.st_mode):
+            yield path, info.st_size
+
+    root = native_path(mount_root)
+    checked = set()
+    for file, size in files(native_path(payload)):
+        relative = file.relative_to(root)
+        metadata = cache.joinpath('vfsMeta', *namespace, relative)
+        data = cache.joinpath('vfs', *namespace, relative)
+        for path in (metadata, data):
+            for parent in reversed(path.parents):
+                if parent in checked:
+                    continue
+                if lexical_remote_location(parent) or parent.is_symlink() or parent.is_junction():
+                    raise ValueError('Unrecognized rclone cache location')
+                checked.add(parent)
+        yield native_path(metadata), native_path(data), size
+
+
+def wait_for_writeback(payload, check_cancel):
+    """Let rclone finish uploading staged files before issuing the rename."""
+    import psutil
+    from .operations import SafetyError
+    from .windows_native import open_regular
+
+    mount = mounted_process(payload)
+    if mount is None or option(mount[1], '--vfs-cache-mode') not in ('writes', 'full'):
+        return
+    error = ('rclone-Upload am Zwischenpfad nicht bestätigt. Fortsetzen versucht erneut. / '
+             'Staged rclone upload not confirmed. Resume to retry: ' + str(payload))
+    try:
+        pending = list(cached_upload_paths(payload, mount, check_cancel))
+    except (OSError, ValueError, KeyError, psutil.Error) as cause:
+        raise SafetyError(error) from cause
+    deadline = time.monotonic() + 120
+    while pending:
+        check_cancel()
+        if time.monotonic() >= deadline:
+            raise SafetyError(error)
+        remaining = []
+        for meta, data, size in pending:
+            check_cancel()
+            try:
+                with os.fdopen(open_regular(meta, os.O_RDONLY), 'rb') as stream:
+                    value = json.loads(stream.read(1024 * 1024))
+                cached = data.lstat()
+                if (isinstance(value, dict) and value.get('Dirty') is False and value.get('Size') == size
+                        and stat.S_ISREG(cached.st_mode)
+                        and not cached.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                        and cached.st_size == size):
+                    continue
+            except (OSError, ValueError):
+                pass  # A concurrent rclone metadata update can temporarily hide the proof.
+            remaining.append((meta, data, size))
+        if len(remaining) < len(pending):
+            deadline = time.monotonic() + 120
+        pending = remaining
+        if pending:
+            time.sleep(0.2)
+    if not mount[0].is_running():
+        raise SafetyError(error)
+
+
+def ensure_move_destination(path):
+    if writeback_cache_enabled(path):
+        from .operations import SafetyError
+        raise SafetyError(
+            'Das Ziel verwendet einen rclone-Schreibcache. Die Serverkopie kann nicht bestätigt werden. '
+            'Quelldaten bleiben erhalten. Ziel ohne Schreibcache verbinden und erneut versuchen. / '
+            'The destination uses an rclone write-back cache. The server copy cannot be verified. '
+            'Source data retained. Reconnect without write-back caching and retry: ' + str(path))
 
 
 def external_config_kind(config, remote):
@@ -96,24 +223,55 @@ def external_config_kind(config, remote):
         return None
 
 
+def mount_config(args):
+    default = Path(os.environ.get('APPDATA', Path.home() / 'AppData/Roaming')) / 'rclone/rclone.conf'
+    return Path(option(args, '--config', str(default)))
+
+
+def webdav_mount(path):
+    from .provider_mounts import rclone_mount
+
+    mount = rclone_mount(path)
+    if mount is not None:
+        root, _ = mount
+        for _, args, remote, mounted_root in processes():
+            if mounted_root == root and external_config_kind(mount_config(args), remote) == 'webdav':
+                return root
+    return None
+
+
+def register_live_mounts(running):
+    from .provider_mounts import register
+    for entry in running:
+        _, _, _, root = entry
+        # WinFsp folder mounts are junctions. Check the reparse point before
+        # probing the mounted filesystem for the drive-root case.
+        if root.is_junction() or root.is_mount():
+            register(root)
+            _known_roots.add(root)
+            yield entry
+
+
+def register_startup_mounts(paths):
+    paths = [Path(os.path.abspath(path)) for path in paths]
+    matching = (entry for entry in processes() if any(path.is_relative_to(entry[3]) for path in paths))
+    for _ in register_live_mounts(matching):
+        pass
+
+
 def discover():
-    from .provider_mounts import register, _roots
+    from .provider_mounts import _roots
     from .external_cloud import KINDS
     result = []
     running = processes()
     alive = {root for _, _, _, root in running}
     _roots.difference_update(_known_roots - alive)
     _known_roots.intersection_update(alive)
-    for _, args, remote, root in running:
-        if not root.is_mount() and not root.is_junction():
-            continue
-        register(root)
-        _known_roots.add(root)
+    for _, args, remote, root in register_live_mounts(running):
         if any(arg.split('=')[0] in {'--drive-root-folder-id', '--drive-shared-with-me', '--drive-team-drive',
                                     '--onedrive-drive-id', '--onedrive-root-folder-id'} for arg in args):
             continue
-        default = Path(os.environ.get('APPDATA', Path.home() / 'AppData/Roaming')) / 'rclone/rclone.conf'
-        config = Path(option(args, '--config', str(default)))
+        config = mount_config(args)
         kind = external_config_kind(config, remote)
         if kind in KINDS:
             result.append(dict(id='external_' + hashlib.sha256(str(root).encode()).hexdigest()[:16],

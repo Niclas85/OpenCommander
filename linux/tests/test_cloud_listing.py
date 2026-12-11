@@ -1,5 +1,7 @@
 import concurrent.futures
 import json
+import os
+import sys
 import threading
 import time
 from types import SimpleNamespace
@@ -25,6 +27,15 @@ def test_first_cloud_listing_recovers_after_provider_rate_limits(tmp_path, monke
                       'if n<2:\n print("403 Quota exceeded RATE_LIMIT_EXCEEDED PRIVATE_FIXTURE",file=sys.stderr)\n sys.exit(1)\n'
                       'print(json.dumps([{"Name":"photo.jpg","IsDir":False,"Size":12}]))\n')
     script.chmod(0o700)
+    if os.name == 'nt':
+        popen = cloud_listing.subprocess.Popen
+
+        def launch_test_script(command, *args, **kwargs):
+            if command[0] == str(script):
+                command = [sys.executable, *command]
+            return popen(command, *args, **kwargs)
+
+        monkeypatch.setattr(cloud_listing.subprocess, 'Popen', launch_test_script)
     monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: str(script))
     main = SimpleNamespace(state_dir=tmp_path / 'state')
     profile = dict(id='oc_fixture', kind=kind)
@@ -128,6 +139,15 @@ def test_cancel_during_retry_wait_does_not_restart_query(monkeypatch):
 def test_provider_errors_distinguish_throttling_from_permissions_and_login(message, retryable):
     error = cloud_listing.provider_error(message + ' PRIVATE_FIXTURE')
     assert error.retryable is retryable and 'PRIVATE_FIXTURE' not in str(error)
+
+
+@pytest.mark.parametrize('message', ['507 Insufficient Storage', '403 storageQuotaExceeded',
+                                     'storage quota exceeded', 'insufficient_space'])
+def test_storage_quota_requests_freeing_space_without_retrying_or_exposing_provider_output(message):
+    error = cloud_listing.provider_error(message + ' PRIVATE_FIXTURE')
+    assert not error.retryable
+    assert 'Free some space' in str(error)
+    assert 'PRIVATE_FIXTURE' not in str(error)
 
 
 @pytest.mark.parametrize('provider_code', ['invalid_access_token', 'expired_access_token', 'InvalidAuthenticationToken'])
@@ -274,3 +294,24 @@ def test_onedrive_retries_a_stale_bearer_but_not_revocation(monkeypatch, reply, 
         with pytest.raises(CloudError, match='Sign in again'):
             listing.read(key, [], FastCancel())
     assert len(calls) == calls_expected
+
+
+def test_repeated_onedrive_401_invalidates_listing_without_asking_to_sign_in(monkeypatch):
+    listing = CloudListings()
+    key = ('onedrive', 'fixture.conf', 'fixture:', '/fixture')
+    with listing.lock:
+        listing.cache[key] = (time.monotonic(), [{'Name': 'old'}])
+    calls = []
+
+    def query(*args):
+        calls.append(None)
+        if len(calls) <= 2:
+            raise cloud_listing.provider_error('Graph HTTP 401: invalid access token')
+        return [{'Name': 'recovered'}]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    with pytest.raises(CloudError, match='Your sign-in is still saved') as result:
+        listing.read(key, [], FastCancel())
+    assert result.value.retryable and 'Sign in again' not in str(result.value)
+    assert key not in listing.cache and len(calls) == 2
+    assert listing.read(key, [], FastCancel()) == [{'Name': 'recovered'}]

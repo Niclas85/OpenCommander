@@ -61,6 +61,19 @@ def test_remote_paths_follow_mount_root(profile, root, child):
     assert external_cloud.remote_for(profile, 'a.jpg') == child
 
 
+def test_saved_cloud_config_path_does_not_prepare_or_modify_credentials(tmp_path, monkeypatch):
+    state = tmp_path / 'state'
+    main = SimpleNamespace(state_dir=state)
+    config = state / 'online' / 'rclone.conf'
+
+    def prepare(_):
+        pytest.fail('Looking up a saved cloud config must not prepare it for writing')
+
+    monkeypatch.setattr(online_ui, 'private_config', prepare)
+    assert external_cloud.config_for(main, {'id': 'oc_fixture'}) == config
+    assert not state.exists()
+
+
 def test_external_list_and_share_use_same_config_and_remote_root(tmp_path, monkeypatch):
     config = tmp_path / 'external.conf'
     root = tmp_path / 'drive'

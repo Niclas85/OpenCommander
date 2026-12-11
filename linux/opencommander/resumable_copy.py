@@ -13,7 +13,7 @@ import stat
 import time
 
 from .operations import (Cancelled, SafetyError, exists, make_private_directory, selected_roots,
-                         validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot)
+                         validate_transfer_paths, unique_path, rename_new, safe_snapshot, recorded_snapshot)
 from .transfer_store import mount_identity
 from .platform_support import is_link, canonical_path, native_path
 
@@ -39,6 +39,15 @@ def open_regular(path, flags):
         os.close(fd)
         raise SafetyError(f'Keine reguläre Datei / Not a regular file: {path}')
     return fd
+
+
+def remove_verified_partial(target, verified, size):
+    current = target.lstat()
+    if (not stat.S_ISREG(current.st_mode) or current.st_size != size or
+            (current.st_dev, current.st_ino, current.st_mtime_ns) !=
+            (verified.st_dev, verified.st_ino, verified.st_mtime_ns)):
+        raise SafetyError(f'Zwischenstand geändert / Partial copy changed: {target}')
+    target.unlink()
 
 
 def digest_file(engine, path, resuming=False):
@@ -167,8 +176,10 @@ def copy_file(engine, source, target):
             restarted_windows_upload = False
             with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
                 if exists(target):
-                    from .provider_mounts import portable
-                    if portable(target):
+                    from .provider_mounts import portable, rclone_mount
+                    device = portable(target)
+                    mounted = rclone_mount(target) is not None
+                    if device:
                         # A paused upload can still have rclone's synthetic
                         # timestamp cached. Refresh before opening the read-only
                         # verification handle so both metadata checks describe
@@ -187,32 +198,34 @@ def copy_file(engine, source, target):
                             digest.update(block)
                             offset += len(block)
                             engine.report_transfer('checking_partial', source.name)
+                        if offset < info.st_size and mounted and os.name == 'nt' and not device:
+                            engine.check_cancel()
+                            inp.seek(0)
+                            # WinFsp/rclone can assign a fresh inode when the last
+                            # handle closes and its directory cache is refreshed.
+                            # Compare and remove while the verified handle is alive.
+                            remove_verified_partial(target, partial_info, offset)
+                            restarted_windows_upload = True
                     # A legacy or interrupted checkpoint can contain a full file.
                     # Its prefix was compared to the source; do not open it for
                     # writing, since cloud mounts may upload on writable close.
                     fd = None
                     if offset < info.st_size:
-                        from .provider_mounts import rclone_mount, portable
                         engine.check_cancel()
-                        if rclone_mount(target) is not None:
+                        if mounted:
                             # Cache-off rclone accepts an append descriptor but
                             # fails on write (ESPIPE); closing it may also fail.
                             # Only restart our verified incomplete staging file.
                             # Finished files above remain read-only. Be conservative
                             # for external mounts whose cache mode can change.
-                            inp.seek(0)
-                            device = portable(target)
-                            restarted_windows_upload = os.name == 'nt' and not device
+                            if not restarted_windows_upload:
+                                inp.seek(0)
                             if device or restarted_windows_upload:
                                 # WPD does not replace objects. WinFsp cache-off
                                 # may retain the old remote object on truncate.
                                 # Recreate only the verified staging object.
-                                current_partial = target.lstat()
-                                if (not stat.S_ISREG(current_partial.st_mode) or current_partial.st_size != offset or
-                                        (current_partial.st_dev, current_partial.st_ino, current_partial.st_mtime_ns) !=
-                                        (partial_info.st_dev, partial_info.st_ino, partial_info.st_mtime_ns)):
-                                    raise SafetyError(f'Zwischenstand geändert / Partial copy changed: {target}')
-                                target.unlink()
+                                if device:
+                                    remove_verified_partial(target, partial_info, offset)
                                 fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL |
                                              getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0), 0o600)
                             else:
@@ -385,6 +398,9 @@ def remove_move_backup(engine, job, index, path, origin):
 
 def finish_move(engine, job, index, root, operation):
     source, target = Path(root['source']), Path(root['target'])
+    if os.name == 'nt':
+        from .windows_mounts import ensure_move_destination
+        ensure_move_destination(target.parent)
     record = next(row for row in operation['records'] if row['destination'] == str(target))
     if root['status'] == 'published':
         if record['snapshot'] is None:
@@ -501,16 +517,18 @@ def transfer(engine, identifier):
             raise NotADirectoryError(str(directory))
         if canonical_path(directory) == canonical_path(engine.state_dir) or canonical_path(engine.state_dir) in canonical_path(directory).parents:
             raise SafetyError('The recovery profile cannot be a destination')
-        if os.name == 'nt' and not job.get('provider_sync_unverified'):
-            from .windows_mounts import writeback_cache_enabled
-            if writeback_cache_enabled(directory):
+        if os.name == 'nt':
+            from .windows_mounts import ensure_move_destination, writeback_cache_enabled
+            if move and any(Path(source).parent != directory for source in job['sources']):
+                ensure_move_destination(directory)
+            elif not move and not job.get('provider_sync_unverified') and writeback_cache_enabled(directory):
                 job['provider_sync_unverified'] = True
+        sources = (selected_roots(job['sources']) if job['roots'] is None
+                   else [Path(root['source']) for root in job['roots'] if root['status'] != 'done'])
+        validate_transfer_paths(sources, directory)
         if job['roots'] is None:
-            sources = selected_roots(job['sources'])
             if move:
                 engine.protect_state(sources)
-            for source in sources:
-                validate_target(source, directory)
             totals = {sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None else engine.plan_transfer(sources)
             job['roots'] = [dict(source=str(source), status='pending', size=totals[source][0], files=totals[source][1]) for source in sources]
             store.save(job)
@@ -619,6 +637,10 @@ def transfer(engine, identifier):
                     engine.deferred_copy_checks = None
                     engine.resuming_copy = None
                 engine.check_cancel()
+                if os.name == 'nt' and job.get('provider_sync_unverified'):
+                    from .windows_mounts import wait_for_writeback
+                    engine.report_transfer('uploading', source.name)
+                    wait_for_writeback(stage / 'payload', engine.check_cancel)
                 engine.report_transfer('publishing', source.name)
                 root['status'] = 'publishing'
                 store.save(job)

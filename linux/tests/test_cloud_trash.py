@@ -1,0 +1,102 @@
+
+from pathlib import Path
+import pytest
+
+from opencommander import cloud_trash
+from opencommander.filesystem import Entry
+from opencommander.operations import FileEngine, SafetyError
+from opencommander.online_ui import mount_path
+from types import SimpleNamespace
+
+
+@pytest.fixture
+def drive(tmp_path):
+    state = tmp_path / 'state'
+    config = state / 'online/rclone.conf'
+    config.parent.mkdir(parents=True)
+    config.write_text('[oc_fixture]\ntype = drive\nscope = drive\n'
+                      'token = {"refresh_token": "private-fixture", "access_token": "first"}\n',
+                      encoding='utf-8')
+    profile = dict(id='oc_fixture', kind='drive', remote_directory='qa')
+    main = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    root = mount_path(state, profile['id'])
+    info = dict(ID='item-7', Name='fixture.txt', Path='fixture.txt', IsDir=False, Size=11,
+                ModTime='2026-12-11T09:00:00Z')
+    entry = Entry(info['Name'], root / info['Name'], False, provider_id=info['ID'],
+                  provider_version=cloud_trash.version(info))
+    return main, config, profile, entry, info
+
+
+@pytest.mark.parametrize(('kind', 'mode_flag'), [
+    ('drive', '--drive-use-trash=true'), ('onedrive', '--onedrive-hard-delete=false'),
+    ('dropbox', None), ('pcloud', None), ('iclouddrive', None),
+])
+def test_trash_commands_never_use_a_local_target(kind, mode_flag):
+    profile = dict(id='oc_fixture', kind=kind, remote_directory='qa')
+    file = cloud_trash._arguments('rclone', Path('profile.conf'), profile, 'sub/file.txt', False)
+    folder = cloud_trash._arguments('rclone', Path('profile.conf'), profile, 'sub/folder', True)
+    assert file[-3:] == ['deletefile', '--', 'oc_fixture:qa/sub/file.txt']
+    assert folder[-5:] == ['--loopback', '--', 'operations/purge', 'fs=oc_fixture:qa', 'remote=sub/folder']
+    assert '--retries' in file and file[file.index('--retries')+1] == '1'
+    if mode_flag:
+        assert mode_flag in file and mode_flag in folder
+
+
+def test_stale_or_ambiguous_selection_never_launches_delete(drive, monkeypatch):
+    main, _, _, entry, info = drive
+    selection = cloud_trash.select(main, entry)
+    engine = FileEngine(main.state_dir)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_trash.subprocess, 'run', lambda *a, **k: pytest.fail('Unsafe write'))
+    for rows in ([dict(info, ID='replacement')], [dict(info, Size=12)], [info, dict(info, Name='FIXTURE.txt')]):
+        monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args: rows)
+        with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+            cloud_trash.move_to_trash(main, engine, [(selection, entry)])
+        assert not engine.history
+
+
+def test_changed_account_mount_and_reserved_path_are_rejected(drive):
+    main, config, profile, entry, _ = drive
+    selection = cloud_trash.select(main, entry)
+    config.write_text(config.read_text(encoding='utf-8').replace('private-fixture', 'different-account'), encoding='utf-8')
+    with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+        cloud_trash.move_to_trash(main, FileEngine(main.state_dir), [(selection, entry)])
+    reserved = entry.path.parent / '.OpenCommanderTrash-fixture' / entry.name
+    from dataclasses import replace
+    with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+        cloud_trash.select(main, replace(entry, path=reserved))
+    profile['external'] = True
+    profile['mount_root'] = str(entry.path.parent)
+    with pytest.raises(SafetyError, match='Provider trash is unavailable'):
+        cloud_trash.select(main, entry)
+
+
+def test_partial_batch_keeps_confirmed_history_without_local_recovery(drive, monkeypatch):
+    from dataclasses import replace
+    main, _, _, first, info = drive
+    second_info = dict(info, Name='next.txt', Path='next.txt', ID='item-8')
+    second = replace(first, name=second_info['Name'], path=first.path.with_name(second_info['Name']),
+                     provider_id=second_info['ID'], provider_version=cloud_trash.version(second_info))
+    selections = [(cloud_trash.select(main, entry), entry) for entry in (first, second)]
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args: [info, second_info])
+    calls = []
+
+    def launch(command, **kwargs):
+        calls.append(command)
+        return SimpleNamespace(returncode=0 if len(calls) == 1 else 1, stderr=b'unknown error, no receipt')
+
+    monkeypatch.setattr(cloud_trash.subprocess, 'run', launch)
+    engine = FileEngine(main.state_dir)
+    with pytest.raises(SafetyError, match='did not confirm trashing'):
+        cloud_trash.move_to_trash(main, engine, selections)
+    assert len(calls) == 2
+    assert engine.latest_undoable() is None
+    operation, = engine.history
+    assert operation['label'] == 'provider_trash'
+    assert [item['source'] for item in operation['records']] == [str(first.path)]
+    assert operation['records'][0]['destination'] == 'Google Drive'
+    assert 'did not confirm trashing' in operation['error']
+    assert not first.path.parent.exists()
+    with pytest.raises(SafetyError, match='Restore using the provider trash'):
+        engine.undo(operation['id'])

@@ -22,6 +22,8 @@ def describe(operation, german=True):
         else:
             lines.append(('Quelle: ' if german else 'Source: ') + source)
             lines.append(('Ziel: ' if german else 'Destination: ') + destination)
+        if record.get('kind') == 'provider_trash':
+            lines.append('Beim Anbieter wiederherstellen.' if german else 'Restore using the provider trash.')
         if record.get('backup'):
             lines.append(('Ersetzte Datei gesichert: ' if german else 'Replaced file retained: ') + record['backup'])
         if record.get('reverted'):
@@ -62,6 +64,8 @@ class HistoryCard(QWidget):
         records = operation['records']
         partial = operation.get('error') or any(r.get('reverted') for r in records)
         status = ('Teilweise abgeschlossen / Rücknahme offen' if de else 'Partial completion / undo pending') if partial else ('Gespeichert · Rücknahme wird geprüft' if de else 'Saved · undo requires verification')
+        if operation['label'] == 'provider_trash':
+            status = ('Teilweise abgeschlossen' if de else 'Partially completed') if partial else ('Beim Anbieter wiederherstellen' if de else 'Restore using the provider trash')
         if operation.get('provider_sync_unverified'):
             status += ' · Cloud-Sync unbestätigt' if de else ' · Cloud sync unverified'
         state = QLabel(f'{len(records)} ' + (('Eintrag' if len(records) == 1 else 'Einträge') if de else ('entry' if len(records) == 1 else 'entries')) + ' · ' + status)
@@ -81,7 +85,8 @@ class HistoryCard(QWidget):
         layout.addWidget(summary)
         self.undo_button = QPushButton(main.tr_key('undo'))
         self.undo_button.setToolTip(('Diesen Vorgang rückgängig machen: ' if de else 'Undo this operation: ') + main.tr_key(operation['label']))
-        self.undo_button.setEnabled(not main.busy)
+        self.undo_button.setEnabled(not main.busy and operation['label'] != 'provider_trash')
+        self.undo_button.setVisible(operation['label'] != 'provider_trash')
         self.undo_button.clicked.connect(lambda: main.undo(operation['id']))
         buttons = QHBoxLayout()
         self.info_button = QPushButton('Info')
@@ -104,7 +109,7 @@ class HistoryCard(QWidget):
         self.info_dialog.show()
 
     def request_preview(self):
-        if self.preview_requested:
+        if self.preview_requested or self.operation['label'] == 'provider_trash':
             return
         self.preview_requested = True
         record = next((r for r in self.operation['records']

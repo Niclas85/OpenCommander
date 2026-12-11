@@ -37,8 +37,8 @@ class ConnectionsDialog(QDialog):
         connect = QPushButton(self.t('Netzlaufwerk verbinden', 'Connect network location'))
         connect.clicked.connect(self.connect_network)
         layout.addWidget(connect)
-        server_button = QPushButton(self.t('SFTP / FTP / FTPS – Passwort oder SSH-Key …',
-                                          'SFTP / FTP / FTPS – Password or SSH key …'))
+        server_button = QPushButton(self.t('Server verbinden · SFTP, FTP, FTPS oder WebDAV …',
+                                          'Connect to server · SFTP, FTP, FTPS or WebDAV …'))
         def server_login():
             self.main.online_locations()
             dialog = self.main.online_dialog
@@ -63,8 +63,8 @@ class ConnectionsDialog(QDialog):
                             'More cloud services and saved servers: connect through “Online locations”.'))
         note.setWordWrap(True)
         if os.name == 'nt':
-            note.setText(self.t('Windows-Laufwerke und SMB/WebDAV-Freigaben. Cloud und SFTP/FTP/FTPS über Online-Orte verbinden. Cloud-Laufwerke benötigen WinFsp.',
-                                'Windows drives and SMB/WebDAV shares. Connect cloud and SFTP/FTP/FTPS through Online locations. Cloud mounts require WinFsp.'))
+            note.setText(self.t('Windows-Laufwerke und SMB/WebDAV-Freigaben. Cloud, SFTP/FTP/FTPS und HTTPS-WebDAV über Online-Orte verbinden. Cloud-Laufwerke benötigen WinFsp.',
+                                'Windows drives and SMB/WebDAV shares. Connect cloud, SFTP/FTP/FTPS and HTTPS WebDAV through Online locations. Cloud mounts require WinFsp.'))
         layout.addWidget(note)
         self.status = QLabel()
         self.status.setWordWrap(True)

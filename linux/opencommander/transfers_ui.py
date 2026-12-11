@@ -6,9 +6,12 @@ from collections import Counter
 
 from PySide6.QtCore import Qt, QThreadPool, QTimer
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-                              QToolButton, QScrollArea, QProgressBar, QSpinBox, QFrame, QSizePolicy)
+                              QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy)
 from .operations import Cancelled
 from .formatting import human_duration
+
+COPY_RATE_IDLE_SECONDS = 5.0
+TRANSFER_PAGE_SIZE = 50
 
 
 class TransferTitle(QLabel):
@@ -71,6 +74,8 @@ class TransferCard(QFrame):
         self.started = None
         self.pause_requested_at = None
         self.previous_elapsed = job.get('elapsed', 0)
+        self.rate_sample_bytes = 0
+        self.rate_sample_time = None
         self.error = job.get('error') or ''
         self.provider_sync_unverified = False
         self.blocked_by = ()
@@ -145,11 +150,13 @@ class TransferCard(QFrame):
         if self.pending_metrics and self.pending_metrics[0] is not None:
             self.metrics = self.pending_metrics[0]
         language = self.manager.window.language
+        now = time.monotonic()
+        run_elapsed = now - self.started if self.started is not None else 0
         # Settled cards need no repeated text/layout work. Active elapsed time
         # only changes once per second; fresh metrics still render at 250 ms.
         render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by, self.provider_sync_unverified,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
-                      int(time.monotonic() - self.started) if self.started else None)
+                      int(run_elapsed) if self.started is not None else None)
         if getattr(self, '_render_key', None) == render_key:
             return self.details.text()
         self._render_key = render_key
@@ -198,7 +205,7 @@ class TransferCard(QFrame):
             count, total = value['bytes_done'], value['bytes_total']
             phase = value['phase']
             percent = 100 if self.state == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
-            elapsed = self.previous_elapsed + (time.monotonic() - self.started if self.started else 0)
+            elapsed = self.previous_elapsed + run_elapsed
             self.progress.setRange(0, 0 if phase == 'planning' and self.state == 'running' else 100)
             self.progress.setValue(percent)
             phases = {'planning': ('Dateien und Größe ermitteln', 'Counting files and size'),
@@ -211,8 +218,14 @@ class TransferCard(QFrame):
             label = phases.get(phase, (kind, kind))[0 if de else 1]
             if minimized:
                 self.title.setText(f'{kind} · {name} · {state} · {percent}% · {human_size(count)} / {human_size(total)}')
-            rate = max(0, count - value.get('bytes_resumed', 0)) / max(time.monotonic() - self.started, .001) if self.started else getattr(self, 'last_rate', 0) if self.state == 'complete' else 0
+            copied = max(0, count - value.get('bytes_resumed', 0))
+            rate = copied / max(run_elapsed, .001) if self.started is not None else getattr(self, 'last_rate', 0) if self.state == 'complete' else 0
             measuring_rate = self.state == 'running' and phase == 'copying'
+            if measuring_rate and copied != self.rate_sample_bytes:
+                self.rate_sample_bytes = copied
+                self.rate_sample_time = now
+            if measuring_rate and (self.rate_sample_time is None or now - self.rate_sample_time >= COPY_RATE_IDLE_SECONDS):
+                rate = 0
             remaining = (total-count) / rate if measuring_rate and rate and total > count else None
             clock = lambda seconds: human_duration(seconds, language)
             eta = ''
@@ -319,6 +332,7 @@ class TransferOverview(QWidget):
         self.cards = {}
         self.active = {}
         self.generic_running = False
+        self.page_index = 0
         self.pool = QThreadPool(self)
         self.pool.setMaxThreadCount(4)
         layout = QVBoxLayout(self)
@@ -336,10 +350,29 @@ class TransferOverview(QWidget):
         body.setContentsMargins(0, 0, 0, 0)
         self.parallel_label = QLabel()
         header.addWidget(self.parallel_label)
-        self.parallel = QSpinBox()
-        self.parallel.setRange(1, 4)
-        self.parallel.setValue(window.settings.value('transfer_parallel', 2, type=int))
-        header.addWidget(self.parallel)
+        self.parallel = QButtonGroup(self)
+        self.parallel.setExclusive(True)
+        choices = QHBoxLayout()
+        choices.setSpacing(2)
+        for value in range(1, 5):
+            button = QToolButton()
+            button.setText(str(value))
+            button.setCheckable(True)
+            self.parallel.addButton(button, value)
+            choices.addWidget(button)
+        saved_limit = window.settings.value('transfer_parallel', 2, type=int)
+        self.parallel.button(max(1, min(4, saved_limit))).setChecked(True)
+        header.addLayout(choices)
+        self.previous_page = QToolButton()
+        self.previous_page.setArrowType(Qt.LeftArrow)
+        self.previous_page.clicked.connect(lambda: self.change_page(-1))
+        self.page_label = QLabel()
+        self.next_page = QToolButton()
+        self.next_page.setArrowType(Qt.RightArrow)
+        self.next_page.clicked.connect(lambda: self.change_page(1))
+        for widget in (self.previous_page, self.page_label, self.next_page):
+            widget.hide()
+            header.addWidget(widget)
         self.clear_button = QPushButton()
         self.clear_button.clicked.connect(self.clear_completed)
         header.addWidget(self.clear_button)
@@ -362,25 +395,23 @@ class TransferOverview(QWidget):
         self.toggle.toggled.connect(self.set_expanded)
         self.toggle.setChecked(window.settings.value('transfer_expanded', True, type=bool))
         self.set_expanded(self.toggle.isChecked(), save=False)
-        self.parallel.valueChanged.connect(self.limit_changed)
+        self.parallel.idClicked.connect(self.set_parallel_limit)
         self.timer = QTimer(self)
         self.timer.setInterval(250)
         self.timer.timeout.connect(self.render)
-        self.hide()
 
     def set_expanded(self, expanded, save=True):
-        self.body.setVisible(expanded)
-        self.parallel_label.setVisible(expanded)
-        self.parallel.setVisible(expanded)
+        self.body.setVisible(expanded and bool(self.cards))
         self.toggle.setArrowType(Qt.DownArrow if expanded else Qt.RightArrow)
         if save:
             self.window.settings.setValue('transfer_expanded', expanded)
         if hasattr(self, 'timer'):
             self.render()
         if save and hasattr(self.window, 'transfers'):
-            self.window.resize_transfer_panel(expanded)
+            self.window.resize_transfer_panel(expanded and bool(self.cards))
 
-    def limit_changed(self, value):
+    def set_parallel_limit(self, value):
+        self.parallel.button(value).setChecked(True)
         self.window.settings.setValue('transfer_parallel', value)
         self.pump()
 
@@ -388,7 +419,7 @@ class TransferOverview(QWidget):
         if job['id'] not in self.cards:
             card = TransferCard(self, job)
             self.cards[job['id']] = card
-            self.rows.insertWidget(self.rows.count()-1, card)
+            self.rows.insertWidget(0, card)
             if len(self.cards) > 1 and not self.window.settings.contains('transfer_expanded'):
                 self.toggle.setChecked(True)
         self.show()
@@ -415,7 +446,7 @@ class TransferOverview(QWidget):
         w.busy = bool(self.active) or self.generic_running
         w.operation_running = w.busy
         w.active_transfer_id = next(iter(self.active), None)
-        w.actions['undo'].setEnabled(bool(w.engine.history) and not w.busy)
+        w.actions['undo'].setEnabled(w.engine.latest_undoable() is not None and not w.busy)
         for card in w.history_cards.values():
             if w.busy:
                 card.undo_button.setEnabled(False)
@@ -442,7 +473,7 @@ class TransferOverview(QWidget):
                 break
             if w.transfers_paused:
                 continue
-            if len(self.active) >= self.parallel.value():
+            if len(self.active) >= self.parallel.checkedId():
                 break
             card = self.cards[identifier]
             prior = [c for c in self.cards.values() if c is not card and c.state not in ('complete', 'cancelled')
@@ -468,6 +499,8 @@ class TransferOverview(QWidget):
         card.engine = engine
         card.state = 'cancelling' if discard else 'running'
         card.started = time.monotonic()
+        card.rate_sample_bytes = 0
+        card.rate_sample_time = None
         card.pause_requested_at = None
         card.previous_elapsed = card.job.get('elapsed', 0)
         # Keep saved progress while mount checks or worker startup are pending.
@@ -611,6 +644,11 @@ class TransferOverview(QWidget):
         self.sync_busy()
         self.render()
 
+    def change_page(self, direction):
+        self.page_index += direction
+        self.scroll.verticalScrollBar().setValue(0)
+        self.render()
+
     def clear_completed(self):
         for identifier, card in list(self.cards.items()):
             if card.state in ('complete', 'cancelled'):
@@ -618,7 +656,6 @@ class TransferOverview(QWidget):
                 card.deleteLater()
                 self.cards.pop(identifier)
                 self.window.settings.remove('transfer_minimized/' + identifier)
-        self.setVisible(bool(self.cards))
         self.render()
 
     def render(self):
@@ -638,8 +675,31 @@ class TransferOverview(QWidget):
         if counts['blocked']:
             parts.append(f'{counts["blocked"]} {"Fehler" if de else "errors"}')
         self.toggle.setText(('Übertragungen' if de else 'Transfers') + ' · ' + (' · '.join(parts) or f'{counts["complete"]} {"abgeschlossen" if de else "completed"}'))
-        self.parallel_label.setText('Gleichzeitig:' if de else 'Parallel:')
-        self.clear_button.setText('Abgeschlossene ausblenden' if de else 'Hide completed')
+        limit = self.parallel.checkedId()
+        self.parallel_label.setText(f'Parallel: {active}/{limit}')
+        self.body.setVisible(self.toggle.isChecked() and bool(self.cards))
+        for button in self.parallel.buttons():
+            label = (f'Maximal {button.text()} gleichzeitige Übertragungen' if de else
+                     f'Maximum {button.text()} parallel transfers')
+            button.setAccessibleName(label)
+            button.setToolTip(label)
+        cards = list(reversed(self.cards.values()))
+        pages = max(1, (len(cards) + TRANSFER_PAGE_SIZE - 1) // TRANSFER_PAGE_SIZE)
+        self.page_index = max(0, min(self.page_index, pages - 1))
+        start = self.page_index * TRANSFER_PAGE_SIZE
+        page = set(cards[start:start + TRANSFER_PAGE_SIZE])
+        paginated = self.toggle.isChecked() and pages > 1
+        for control in (self.previous_page, self.page_label, self.next_page):
+            control.setVisible(paginated)
+        if paginated:
+            self.page_label.setText(f'{self.page_index + 1}/{pages}')
+            self.previous_page.setAccessibleName('Vorherige Seite' if de else 'Previous page')
+            self.next_page.setAccessibleName('Nächste Seite' if de else 'Next page')
+            self.previous_page.setEnabled(self.page_index > 0)
+            self.next_page.setEnabled(self.page_index < pages - 1)
+        for card in cards:
+            card.setVisible(card in page)
+        self.clear_button.setText('Alle abgeschlossenen entfernen' if de else 'Remove all completed')
         self.clear_button.setVisible(self.toggle.isChecked() and bool(counts['complete'] or counts['cancelled']))
         w.queue_label.setToolTip('\n'.join(getattr(row[0], 'label', 'Dateivorgang / File operation') for row in w.operation_queue if row[2] is None))
         w.queue_label.setText(' · '.join(parts[1:] if active else parts) or (f'{len(w.operation_queue)} wartend' if w.operation_queue else ''))
@@ -672,10 +732,11 @@ class TransferOverview(QWidget):
             w.transfer_details.hide()
             w.progress.hide()
         if hasattr(w, 'transfer_area'):
-            visible = bool(self.cards) or not w.transfer_details.isHidden()
             was_hidden = w.transfer_area.isHidden()
-            w.transfer_area.setVisible(visible)
-            geometry_key = (self.toggle.isChecked(), tuple(card.minimize.isChecked() for card in self.cards.values()))
-            if visible and (was_hidden or (geometry_key != getattr(self, '_geometry_key', None) and not w.settings.contains('transfer_panel_height'))):
-                w.resize_transfer_panel(self.toggle.isChecked())
+            w.transfer_area.show()
+            expanded = self.toggle.isChecked() and bool(self.cards)
+            geometry_key = (expanded, tuple(card.minimize.isChecked() for card in self.cards.values()))
+            previous = getattr(self, '_geometry_key', (None,))
+            if was_hidden or expanded != previous[0] or (geometry_key != previous and not w.settings.contains('transfer_panel_height')):
+                w.resize_transfer_panel(expanded)
             self._geometry_key = geometry_key

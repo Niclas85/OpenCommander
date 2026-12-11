@@ -904,7 +904,7 @@ def test_rclone_resume_restarts_only_verified_partial_file(fixture, monkeypatch)
 @pytest.mark.skipif(os.name != 'nt', reason='Windows rclone staging behavior')
 @pytest.mark.parametrize('damaged_upload', [False, True])
 def test_windows_rclone_recreates_and_checks_verified_partial_before_publication(fixture, monkeypatch, damaged_upload):
-    from opencommander import provider_mounts, windows_mounts
+    from opencommander import provider_mounts, resumable_copy, windows_mounts
     engine, source, target = fixture
     file = source / 'partial.bin'
     content = b'a' * 1024**2 + b'b' * 1024**2
@@ -917,6 +917,28 @@ def test_windows_rclone_recreates_and_checks_verified_partial_before_publication
     payload = Path(saved['roots'][0]['staging']) / 'payload'
     previous_identity = payload.stat().st_ino
     monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda path: (target, 'fixture'))
+    original_open, original_unlink = resumable_copy.open_regular, Path.unlink
+    verification_fd = None
+    removed_verified_partial = False
+
+    def opening(path, flags):
+        nonlocal verification_fd
+        fd = original_open(path, flags)
+        if flags == os.O_RDONLY and provider_mounts.mount_namespace_path(path) == payload:
+            verification_fd = fd
+        return fd
+
+    def unlink(path, *args, **kwargs):
+        nonlocal removed_verified_partial
+        if not removed_verified_partial and provider_mounts.mount_namespace_path(path) == payload:
+            # WinFsp can replace the inode once the verification handle closes.
+            assert verification_fd is not None
+            assert os.fstat(verification_fd).st_ino == previous_identity
+            removed_verified_partial = True
+        return original_unlink(path, *args, **kwargs)
+
+    monkeypatch.setattr(resumable_copy, 'open_regular', opening)
+    monkeypatch.setattr(Path, 'unlink', unlink)
 
     def settle(path):
         if provider_mounts.mount_namespace_path(path) != payload:
@@ -937,6 +959,7 @@ def test_windows_rclone_recreates_and_checks_verified_partial_before_publication
         operation = run(resumed, saved)
         assert (target / file.name).read_bytes() == content
         assert any('Partial file restarted' in item for item in operation['warnings'])
+    assert removed_verified_partial
 
 
 @pytest.mark.parametrize('external_change', [False, True])

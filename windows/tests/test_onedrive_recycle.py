@@ -86,7 +86,7 @@ def test_cancelled_confirmation_cannot_recycle(item):
         onedrive_recycle.recycle(config, 'oc_fixture', None, cancel)
 
 
-def test_windows_menu_requires_one_identified_onedrive_item(tmp_path, monkeypatch):
+def test_windows_menu_requires_identified_onedrive_items(tmp_path):
     from types import SimpleNamespace
     from PySide6.QtWidgets import QApplication, QMenu
     from opencommander import cloud_actions
@@ -95,27 +95,32 @@ def test_windows_menu_requires_one_identified_onedrive_item(tmp_path, monkeypatc
     app = QApplication.instance() or QApplication([])
     profile = dict(id='oc_fixture', kind='onedrive', name='OneDrive')
     main = SimpleNamespace(state_dir=tmp_path, online_profiles=[profile], language='en', closing=False)
-    entry = Entry('marked', mount_path(tmp_path, profile['id']) / 'marked', False, provider_id='Drive42#item42')
-    selected = [entry]
-    calls = []
-    monkeypatch.setattr(cloud_actions, 'recycle_onedrive', lambda *args: calls.append(args))
+    first = Entry('marked', mount_path(tmp_path, profile['id']) / 'marked', False, provider_id='Drive42#item42')
+    second = Entry('other', first.path.with_name('other'), True, provider_id='Drive42#item43')
+    selected = [first, second]
+    confirmations, calls = [], []
+
+    def confirm(entries, owner):
+        confirmations.append((entries, owner))
+        return ([entry.path for entry in entries], 'verified targets')
+
+    main.confirm_removal = confirm
+    main.run_trash = lambda paths, *, selections: calls.append((paths, selections))
     pane = SimpleNamespace(main=main, archive=None, selected=lambda: selected)
 
     def action_for_selection():
         menu = QMenu()
         cloud_actions.add_cloud_actions(menu, pane)
-        action = next(action for action in menu.actions()[-1].menu().actions() if 'recycle bin' in action.text())
+        action = next(action for action in menu.actions()[-1].menu().actions() if 'online trash' in action.text())
         return menu, action
 
     menu, item_action = action_for_selection()
     assert item_action.isEnabled()
     item_action.trigger()
-    assert calls == [(pane, profile, 'marked', entry)]
+    assert confirmations == [(selected, main)]
+    assert calls == [([first.path, second.path], 'verified targets')]
 
-    entry.provider_id = ''
-    menu, item_action = action_for_selection()
-    assert not item_action.isEnabled()
-    selected.append(Entry('other', entry.path.with_name('other'), True, provider_id='Drive42#item43'))
+    second.provider_id = ''
     menu, item_action = action_for_selection()
     assert not item_action.isEnabled()
     assert app is QApplication.instance()
