@@ -42,7 +42,7 @@ _AUTH_REASON = re.compile(
     r"|(?:^|:\s*)unauthorized(?=$|[:,]|\s*$)", re.MULTILINE)
 
 
-def _provider_messages(stderr):
+def provider_messages(stderr):
     messages = []
     for line in stderr.splitlines():
         line = line.strip()
@@ -69,7 +69,7 @@ def _provider_messages(stderr):
 
 def provider_error(stderr, *, provider_kind=None):
     # Only classify stderr: never display provider output or credential fragments.
-    value = _provider_messages(stderr)
+    value = provider_messages(stderr)
     if (provider_kind == 'iclouddrive' or (provider_kind is None and '421' in value)) and icloud_session_expired(value):
         return CloudError(icloud_session_message(), repair_login=True)
     if provider_kind == 'iclouddrive' and icloud_web_approval_required(value):

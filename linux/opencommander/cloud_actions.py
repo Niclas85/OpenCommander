@@ -1,6 +1,7 @@
 """Provider actions for saved cloud mounts; never resolve remote paths on the GUI thread."""
 from pathlib import Path
 import os
+import re
 import subprocess
 import threading
 import time
@@ -9,6 +10,7 @@ from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QProgressBar, QApplication, QMessageBox
 from .desktop import host_environment
+from .cloud_listing import provider_messages
 from .external_cloud import profile_at_path, config_for, remote_for
 from . import rclone_runtime
 
@@ -16,6 +18,38 @@ WEBSITES = {'drive': 'https://drive.google.com/drive/my-drive',
             'onedrive': 'https://onedrive.live.com/', 'dropbox': 'https://www.dropbox.com/home',
             'iclouddrive': 'https://www.icloud.com/iclouddrive/', 'pcloud': 'https://my.pcloud.com/'}
 LINK_PROVIDERS = {'drive', 'onedrive', 'dropbox'}
+
+
+class ShareOutcomeUnknown(RuntimeError):
+    """The command was sent, but no reliable creation result is available."""
+
+    def __init__(self, german, english):
+        super().__init__(f'{german} Beim Anbieter kann bereits ein Link aktiv sein. Freigaben dort prüfen. / '
+                         f'{english} A link may already be active at the provider. Check sharing there.')
+
+
+_SHARE_STATUS = re.compile(
+    r'(?:^|\b(?:http(?:\s+(?:error|status(?:\s+code)?))?|status(?:\s+code)?|googleapi:\s*error)\s*:?\s*)'
+    r'(401|403|429)(?=$|[\s:,])', re.MULTILINE)
+
+
+def share_command_error(stderr):
+    diagnostic = provider_messages(stderr)
+    statuses = set(_SHARE_STATUS.findall(diagnostic))
+    if '429' in statuses or any(reason in diagnostic for reason in (
+            'ratelimitexceeded', 'rate_limit_exceeded', 'too many requests')):
+        return RuntimeError('Der Cloud-Dienst begrenzt Anfragen. Bitte warten und später erneut versuchen. / '
+                            'The provider rate limit was reached. Wait before trying again.')
+    if '401' in statuses or any(reason in diagnostic for reason in (
+            'invalid_grant', 'expired_access_token', 'invalidauthenticationtoken', 'invalid_access_token')):
+        return RuntimeError('Cloud-Anmeldung fehlt oder ist abgelaufen. Bitte erneut anmelden. / '
+                            'Cloud authorization is missing or expired. Sign in again.')
+    if '403' in statuses or any(reason in diagnostic for reason in (
+            'sharingdisabled', 'domainpolicy', 'shared_link_access_denied', 'accessdenied', 'access denied')):
+        return RuntimeError('Der Anbieter verweigert öffentliche Freigaben. Kontorichtlinie und Berechtigungen prüfen. / '
+                            'The provider denied public sharing. Check account policy and permissions.')
+    return ShareOutcomeUnknown('Der Freigabeversuch wurde nicht bestätigt.',
+                               'The sharing attempt was not confirmed.')
 
 
 def cloud_target(main, entry):
@@ -44,26 +78,32 @@ def share_link(main, profile, relative, cancel, timeout=30):
         command += ['--onedrive-link-type', 'view', '--onedrive-link-scope', 'anonymous']
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
+    environment = dict(host_environment(), RCLONE_USE_JSON_LOG='true')
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, text=True, env=host_environment()) as process:
+                          stderr=subprocess.PIPE, text=True, encoding='utf-8', errors='replace', env=environment) as process:
         deadline = time.monotonic() + timeout
         try:
             while True:
                 if cancel.is_set():
-                    raise RuntimeError('Abgebrochen. Eine bereits erstellte Freigabe kann beim Dienst bestehen bleiben. / Cancelled; an already created share may remain.')
+                    raise ShareOutcomeUnknown('Abgebrochen.', 'Cancelled.')
                 if time.monotonic() >= deadline:
-                    raise RuntimeError('Zeitüberschreitung. Freigaben gegebenenfalls beim Dienst prüfen. / Timed out; check sharing on the provider website.')
+                    raise ShareOutcomeUnknown('Zeitüberschreitung.', 'Timed out.')
                 try:
-                    output, _ = process.communicate(timeout=.1)
+                    output, stderr = process.communicate(timeout=.1)
                     break
                 except subprocess.TimeoutExpired:
                     continue
             if process.returncode:
-                raise RuntimeError('Link konnte nicht erstellt werden. Anmeldung und Freigaberechte beim Dienst prüfen. / Check sign-in and sharing permissions.')
+                raise share_command_error(stderr)
             link = output.strip().splitlines()[-1] if output.strip() else ''
-            parsed = urlsplit(link)
-            if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or any(ord(c) < 32 for c in link):
-                raise RuntimeError('Der Dienst hat keinen gültigen HTTPS-Link geliefert. / No valid HTTPS link returned.')
+            try:
+                parsed = urlsplit(link)
+                valid = parsed.scheme == 'https' and parsed.hostname and not (parsed.username or parsed.password)
+            except ValueError:
+                valid = False
+            if not valid or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in link):
+                raise ShareOutcomeUnknown('Der Dienst hat keinen gültigen HTTPS-Link bestätigt.',
+                                          'The provider did not confirm a valid HTTPS link.')
             return link
         finally:
             if process.poll() is None:
@@ -128,7 +168,7 @@ class ShareDialog(QDialog):
             if self.closed or self.main.closing:
                 return
             self.progress.hide()
-            self.create.setEnabled(bool(error))
+            self.create.setEnabled(bool(error) and not isinstance(error, ShareOutcomeUnknown))
             self.message.setText(str(error) if error else 'Freigabelink bereit. Jeder mit dem Link kann lesen. / Share link ready; anyone with the link can read.')
             if not error:
                 self.url.setText(link)

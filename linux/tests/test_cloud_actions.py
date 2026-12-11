@@ -46,11 +46,12 @@ print('https://example.org/share/test')
     assert cloud.share_link(main, profile, 'folder/Grüße.txt', threading.Event()) == 'https://example.org/share/test'
 
 
-@pytest.mark.parametrize('output', ['http://example.org/link', 'javascript:alert(1)', 'https://user:pass@example.org/link', ''])
+@pytest.mark.parametrize('output', ['http://example.org/link', 'javascript:alert(1)', 'https://user:pass@example.org/link',
+                                    'https://[broken/link', 'https://example.org/embedded space', ''])
 def test_share_link_rejects_invalid_output(tmp_path, monkeypatch, output):
     main, profile = main_fixture(tmp_path)
     fake_backend(tmp_path, monkeypatch, f'print({output!r})\n')
-    with pytest.raises(RuntimeError, match='HTTPS'):
+    with pytest.raises(cloud.ShareOutcomeUnknown, match='HTTPS'):
         cloud.share_link(main, profile, 'file', threading.Event())
 
 
@@ -67,6 +68,34 @@ def test_share_link_redacts_provider_error_and_is_bounded(tmp_path, monkeypatch)
     cancel.set()
     with pytest.raises(RuntimeError, match='Cancelled'):
         cloud.share_link(main, profile, 'file', cancel)
+
+
+@pytest.mark.parametrize('reply, expected, uncertain', [
+    ('HTTP 503 Service Unavailable', 'may already be active', True),
+    ('connection reset by peer', 'may already be active', True),
+    ('HTTP 401 Unauthorized', 'Sign in again', False),
+    ('googleapi: Error 403: domainPolicy', 'account policy', False),
+    ('HTTP status code 429', 'rate limit', False),
+])
+def test_share_attempt_classifies_provider_error_without_resending(tmp_path, monkeypatch, reply, expected, uncertain):
+    main, profile = main_fixture(tmp_path, 'onedrive')
+    trace = tmp_path / 'started'
+    fake_backend(tmp_path, monkeypatch, f'''
+from pathlib import Path
+import json, os, sys
+assert os.environ['RCLONE_USE_JSON_LOG'] == 'true'
+assert sys.argv[sys.argv.index('--retries')+1] == '1'
+assert sys.argv[sys.argv.index('--low-level-retries')+1] == '1'
+with Path({str(trace)!r}).open('a') as stream:
+    stream.write('link\\n')
+print(json.dumps({{'level': 'error', 'object': 'PRIVATE_OBJECT', 'msg': {reply!r} + ' PRIVATE_FIXTURE'}}), file=sys.stderr)
+sys.exit(1)
+''')
+    with pytest.raises(RuntimeError, match=expected) as error:
+        cloud.share_link(main, profile, 'fixture.txt', threading.Event())
+    assert isinstance(error.value, cloud.ShareOutcomeUnknown) is uncertain
+    assert 'PRIVATE_FIXTURE' not in str(error.value) and 'PRIVATE_OBJECT' not in str(error.value)
+    assert trace.read_text().splitlines() == ['link']
 
 
 @pytest.mark.parametrize('relative', ['', '../outside', 'folder/../outside', '/outside'])
