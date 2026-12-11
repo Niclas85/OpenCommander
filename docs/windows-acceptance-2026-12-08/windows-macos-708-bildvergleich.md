@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 53 | 0 | 10 | 14 | 223 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 54 | 0 | 10 | 14 | 222 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -514,3 +514,7 @@ REG-NAS-05 ist teilbelegt. Bei kontrolliert verzögertem Lesen auf einer SMB-Fre
 ## Vorübergehende SMB-Sicherungsfehler in ca5f69f
 
 REG-NAS-08 bestand. Der Vorlauf stoppte trotz vorübergehendem Windows-Fehler beim ersten Sicherungsversuch. Die Korrektur wiederholte die Sicherung am selben Dateihandle und schloss nach erfolgreichem drittem Versuch ab. Der unabhängige UNC-Abruf bestätigte die Datei. Bei dauerhafter Ablehnung blieb die Kopie nach dem dritten Versuch blockiert. Quelle und Kontrolldatei blieben erhalten. In der gemischten Warteschlange schloss eine unabhängige NTFS-Kopie ab, während die erste SMB-Sicherung gehalten wurde. Acht gezielte Windows-Tests und der EXE-Start bestanden. [Vorlauf, Nachtest und SHA-256-Werte](../evidence/windows-goal-local/reg-nas-08-smb-flush-retry-ca5f69f.json) · [Blockierter SMB-Auftrag und fertige lokale Kopie](../../build/qa-smb-sync-retry/persistent-flush-and-local-complete.png) · [Geprüftes Bundle-Manifest](../../build/qa-smb-sync-retry/artifacts/SHA256SUMS-unpacked)
+
+## SMB-Eigenschaften bei Verbindungsverlust in e1b89ea
+
+REG-NAS-06 bestand im nativen Windows-Nachtest. Die Abfrage las zuerst eine 17-Byte-Datei auf SMB. Danach wurde die temporäre SMB-Zuordnung wirklich getrennt. Ein Versuch liess den Laufwerksbuchstaben frei. Der zweite belegte ihn mit einer lokalen NTFS-Datei von 71 Byte und einem anderen Änderungsdatum. Beide Dialoge behielten die 17 Byte und die ursprünglichen Zeitstempel. Eigentümer und Speicherwerte wurden als unbekannt angezeigt. Nach dem Wiederanschluss lieferte der Pakethelfer die ursprünglichen SMB-Werte. Die vorhandene Benutzerzuordnung blieb verbunden. Zehn gezielte Eigenschaftentests und der Start der SHA-256-geprüften EXE bestanden. [Messprotokoll](../evidence/windows-goal-local/reg-nas-06-smb-properties-e1b89ea.json) · [Ersatzdatei](../../build/qa-smb-properties/replacement.png) · [Trennung](../../build/qa-smb-properties/disconnected.png) · [Wiederanschluss](../../build/qa-smb-properties/reconnected.png) · [Paketmanifest](../../build/qa-smb-properties/artifacts/SHA256SUMS-unpacked)

@@ -1,0 +1,108 @@
+{
+  "status": "passed",
+  "case": "REG-NAS-06",
+  "build": {
+    "product_commit": "e1b89ea",
+    "baseline_manifest_sha256": "ee1ae2f8957606207a9473454d5be160679582663ae58609caa58d73e376d2d6",
+    "unpacked_manifest_sha256": "97c68a6348fbfe4b1c151a0b8773b1f55413747fa7744b1fafc7838fc418c297",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "9088ad8bef0407698fb41193b2759f92a308ddc7e93a00001442e15ad1288914",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.windows_native"
+        ],
+        "sha256": "9088ad8bef0407698fb41193b2759f92a308ddc7e93a00001442e15ad1288914"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.windows_native"
+        ],
+        "sha256": "87b5d98db724e8c07f93a96d4ae6e5bbc2ccbd3904af10636b21b5baa48245c8"
+      }
+    },
+    "version": "Windows 0.3.25rc13 x64"
+  },
+  "native_platform": "windows",
+  "temporary_mapping": "Q:",
+  "observed": {
+    "before": {
+      "size": 17,
+      "created": 1797016693.0284235,
+      "modified": 1700000000.0,
+      "type": "file",
+      "filesystem_size": 56945966731264,
+      "filesystem_free": 8374493110272
+    },
+    "replacement": {
+      "metadata": {
+        "size": 17,
+        "created": 1797016693.0284235,
+        "modified": 1700000000.0,
+        "type": "file",
+        "filesystem_size": null,
+        "filesystem_free": null
+      },
+      "owner_known": false,
+      "replacement_volume_size": 497692962816,
+      "dialog": "replacement.png",
+      "expected_ui": [
+        "Free space: Not reported by filesystem",
+        "Owner: Not reported by filesystem"
+      ]
+    },
+    "disconnected": {
+      "metadata": {
+        "size": 17,
+        "created": 1797016693.0284235,
+        "modified": 1700000000.0,
+        "type": "file",
+        "filesystem_size": null,
+        "filesystem_free": null
+      },
+      "owner_known": false,
+      "replacement_volume_size": null,
+      "dialog": "disconnected.png",
+      "expected_ui": [
+        "Freier Speicher: Nicht vom Dateisystem gemeldet",
+        "Eigentümer: Nicht vom Dateisystem gemeldet"
+      ]
+    },
+    "reconnected": {
+      "size": 17,
+      "created": 1797016693.0284235,
+      "modified": 1700000000.0,
+      "type": "file",
+      "filesystem_size": 56945966731264,
+      "filesystem_free": 8374493110272
+    }
+  },
+  "fixture_sha256": "c752f777fbc22579a2f7d77a5b84d9ffa5fbc32716a6cb02c4a447a34cfb31a9",
+  "temporary_mapping_removed": true,
+  "original_mapping_unchanged": true,
+  "scope": "Windows Qt dialog using verified package bytecode and controlled metadata timing. Native frozen helper verified before loss and after reconnect.",
+  "expected": "The original size, type and timestamps survive path loss or replacement. Unverifiable values are shown as unknown. Fresh metadata returns after reconnect.",
+  "before_fix": "The two controlled path-change tests failed on ca5f69f. The old properties code continued to publish secondary path data, including the replacement volume capacity.",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted_windows_junit_sha256": "a4f04dc5aec771e60e4640892d8adfc7874183fcf02dcc62af37f7b5072336a3",
+  "screenshots_sha256": {
+    "original.png": "564e4c80f5b89061a3174874ed50ae9d78cd94376b8d0eebe3db735d835d6e70",
+    "replacement.png": "cf2053d0ad07398cb2ce74125c25a8f4690ef74737aece2673d37becdd8b29c4",
+    "disconnected.png": "84d28fc69ba879b23764c6a9897cc0dc6aa6e678bf119073e0c73c6c24655778",
+    "reconnected.png": "564e4c80f5b89061a3174874ed50ae9d78cd94376b8d0eebe3db735d835d6e70"
+  }
+}
