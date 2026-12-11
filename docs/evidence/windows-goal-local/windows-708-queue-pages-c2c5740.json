@@ -1,0 +1,34 @@
+{
+  "product_commit": "c2c5740",
+  "windows_package": {
+    "product_commit": "c2c5740",
+    "archive_sha256": "bc71f06224b0a09cba58f409de58051f7c57447b9c31b386cc47e41b3ca4c389",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "358dd7ce8074d7136d1e8e26e46be97342c6ece55d648b235475e7aac6380406"
+  },
+  "standalone_exe": {
+    "verified_source_files": 51,
+    "verified_destination_files": 50,
+    "visible_page": "1/2",
+    "next_page_and_clear_visible": true,
+    "visible_saved_jobs": 1,
+    "activation_blocker": "Windows Firewall Rclone permission modal",
+    "second_page_or_clear_verified": false
+  },
+  "native_qt_with_verified_packaged_code": {
+    "real_completed_transfers": 50,
+    "retained_paused_jobs": 1,
+    "actual_first_and_second_pages": true,
+    "user_control_removed_completed_cards": true,
+    "pagination_hidden": true,
+    "history_preserved": 50,
+    "source_and_target_sha256_match": true,
+    "exe_sha256": "358dd7ce8074d7136d1e8e26e46be97342c6ece55d648b235475e7aac6380406"
+  },
+  "screenshots": {
+    "second_page": "build/qa-ftp-resume-c2c5740/transfer-page-before-clear.png",
+    "after_clear": "build/qa-ftp-resume-c2c5740/transfer-page-after-clear.png"
+  }
+}

@@ -420,5 +420,11 @@
     "skipped": 19,
     "missing_fixture": "Bundled rclone missing from Git source archive",
     "all_four_failed_cases_pass_after_adding_sha256_checked_rclone": true
+  },
+  "full_windows_suite_with_verified_rclone": {
+    "passed": 768,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 8
   }
 }

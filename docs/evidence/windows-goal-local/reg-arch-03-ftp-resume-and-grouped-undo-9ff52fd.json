@@ -1,0 +1,223 @@
+{
+  "package": {
+    "product_commit": "9ff52fd",
+    "archive_sha256": "7a77e1984db7fc6767952bc7b61744a79f90064f8ded118caf6e34895df30f49",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "e81fcb2c483d04fe3582e9654132519a5b24720da55ee8d31eceb158e7afc07e"
+  },
+  "exact_windows_exe_startup": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "three_process_resume_and_undo": {
+    "grouped_undo_after_second_restart": true,
+    "real_ftp_server_loss": true,
+    "completed_root_retained": true,
+    "unfinished_job_persisted": true,
+    "fresh_process_resume": true,
+    "regrouped_into_original_history": true,
+    "protected_source_and_neighbor": true,
+    "both_destination_contents_verified": true,
+    "exe_sha256": "e81fcb2c483d04fe3582e9654132519a5b24720da55ee8d31eceb158e7afc07e",
+    "completed_one_history_group": true,
+    "restored_same_job": true,
+    "resumed_with_visible_button": true,
+    "staging_removed": true
+  },
+  "invalid_empty_valid_archives": {
+    "Empty.zip": {
+      "status": "Archiv enth\u00e4lt keine Eintr\u00e4ge / Archive contains no entries",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Corrupt.zip": {
+      "status": "File is not a zip file",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Valid.zip": {
+      "status": "Extract \u00b7 Valid.zip \u00b7 Completed \u00b7 100% \u00b7 39 B / 39 B",
+      "target_clean": false,
+      "staging_calls": 2,
+      "source_unchanged": true,
+      "history_count": 1,
+      "unicode_and_empty_folder": true,
+      "mounted_metadata_before_process_restart": {
+        ".": {
+          "device": 1511700474,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796990071000000000,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 1511700474,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796990071000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 1511700474,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796990072000000000,
+          "sha256": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+        }
+      },
+      "separate_process_undo": true,
+      "mounted_metadata_after_process_restart": {
+        ".": {
+          "device": 1511700474,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796990071000000000,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 1511700474,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796990071000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 1511700474,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796990072000000000,
+          "sha256": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+        }
+      },
+      "stored_proof_version": 7,
+      "stored_proof_exists": true,
+      "recovery_payload_unchanged": true,
+      "undo_restored_target": true,
+      "undo_status": "Completed"
+    },
+    "mutated_server_bytes_after_close": false,
+    "source_hashes": {
+      "Corrupt.zip": "78f011e7a94548ab24c411ab7ea133070f165dc877b5b59014317aac3782a2a8",
+      "Empty.zip": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+      "Original control.txt": "85f6261e490d6e5f4d6e1e090ac348f44d82b889e4b6e4809a878978a328de49",
+      "Valid.zip": "8bcd5625f088857c6da92f5b861f32223e7e5e287566f831d8604fa161beab92"
+    },
+    "source_control_after_undo": true,
+    "windows_exe_sha256": "e81fcb2c483d04fe3582e9654132519a5b24720da55ee8d31eceb158e7afc07e"
+  },
+  "same_size_same_mtime_server_edit": {
+    "Empty.zip": {
+      "status": "Archiv enth\u00e4lt keine Eintr\u00e4ge / Archive contains no entries",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Corrupt.zip": {
+      "status": "File is not a zip file",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Valid.zip": {
+      "status": "Extract \u00b7 Valid.zip \u00b7 Completed \u00b7 100% \u00b7 64 B / 64 B",
+      "target_clean": false,
+      "staging_calls": 3,
+      "source_unchanged": true,
+      "history_count": 1,
+      "unicode_and_empty_folder": true,
+      "grouped_entries": [
+        "Docs",
+        "Plain.txt"
+      ],
+      "mounted_metadata_before_process_restart": {
+        ".": {
+          "device": 1824469575,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796990106000000000,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 1824469575,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796990106000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 1824469575,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796990106000000000,
+          "sha256": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+        }
+      },
+      "separate_process_undo": true,
+      "mounted_metadata_after_process_restart": {
+        ".": {
+          "device": 1824469575,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796990106000000000,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 1824469575,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796990106000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 1824469575,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796990106000000000,
+          "sha256": "2fc523e10630319793b3021b58a4eabf190329578afea7ff9f52e6bfa053abe3"
+        }
+      },
+      "stored_proof_version": 7,
+      "stored_proof_exists": true,
+      "undo_safely_preserved_published_data": true,
+      "unmodified_member_reverted": true,
+      "remaining_entry_reverted_after_restoring_bytes": true,
+      "undo_restored_target": true,
+      "undo_status": "Undo stopped: file changed or cannot be verified.\nTEST_MOUNT\\target\\Docs"
+    },
+    "mutated_server_bytes_after_close": true,
+    "source_hashes": {
+      "Corrupt.zip": "78f011e7a94548ab24c411ab7ea133070f165dc877b5b59014317aac3782a2a8",
+      "Empty.zip": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+      "Original control.txt": "85f6261e490d6e5f4d6e1e090ac348f44d82b889e4b6e4809a878978a328de49",
+      "Valid.zip": "5c06b654ea7d0eb0f27dc7e7bac7ab60eb8741e56790ab4150d7ff166c00fb05"
+    },
+    "source_control_after_undo": true,
+    "windows_exe_sha256": "e81fcb2c483d04fe3582e9654132519a5b24720da55ee8d31eceb158e7afc07e"
+  },
+  "failure_before_fix": {
+    "product_commit": "c2c5740",
+    "grouped_undo": false,
+    "remount_changed_volume_number": true,
+    "remount_changed_root_directory_mtime": true,
+    "file_hash_before": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+  },
+  "source_tests": {
+    "current_targeted_passed": 15,
+    "prior_full_commit": "c2c5740",
+    "prior_full_passed": 770,
+    "prior_full_skipped": 8,
+    "linux_local_persisted_undo": true
+  }
+}
