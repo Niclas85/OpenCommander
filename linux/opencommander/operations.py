@@ -805,14 +805,21 @@ class FileEngine:
                     raise SafetyError(f'Undo stopped: file changed or cannot be verified.\n{target}')
                 if record['kind'] == 'move':
                     if exists(source):
-                        raise SafetyError(f'Undo stopped: original path is occupied.\n{source}')
-                    native_path(source.parent).mkdir(parents=True, exist_ok=True)
-                    try:
-                        self.move_to(target, source)
-                    except CleanupError:
-                        record['reverted'] = True
-                        self.save()
-                        raise
+                        # Both spellings can resolve to the renamed file on Windows.
+                        case_alias = (os.name == 'nt' and operation['label'] == 'rename'
+                                      and source == target and source.name != target.name
+                                      and os.path.samestat(native_path(source).lstat(), native_path(target).lstat()))
+                        if not case_alias:
+                            raise SafetyError(f'Undo stopped: original path is occupied.\n{source}')
+                        rename_new(target, source)
+                    else:
+                        native_path(source.parent).mkdir(parents=True, exist_ok=True)
+                        try:
+                            self.move_to(target, source)
+                        except CleanupError:
+                            record['reverted'] = True
+                            self.save()
+                            raise
                 else:
                     recovery = make_private_directory(native_path(target.parent), '.OpenCommanderUndo-') / target.name
                     rename_new(target, recovery)

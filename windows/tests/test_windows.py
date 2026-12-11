@@ -694,6 +694,28 @@ def test_copy_and_undo_existing_maximum_windows_name(tmp_path, queued):
         shutil.rmtree(native_path(directory))
 
 
+def test_case_only_rename_undo_after_restart(tmp_path):
+    original = tmp_path / 'Prüfung-Äz.txt'
+    renamed = tmp_path / 'prüfung-äz.txt'
+    neighbor = tmp_path / 'Neighbor.txt'
+    original.write_bytes(b'own file')
+    neighbor.write_bytes(b'independent')
+    identity = original.stat()
+    state = tmp_path / 'state'
+
+    FileEngine(state).rename(original, renamed.name)
+    assert renamed.name in {path.name for path in tmp_path.iterdir()}
+    assert original.name not in {path.name for path in tmp_path.iterdir()}
+    assert os.path.samestat(renamed.stat(), identity)
+
+    FileEngine(state).undo()
+    assert original.name in {path.name for path in tmp_path.iterdir()}
+    assert renamed.name not in {path.name for path in tmp_path.iterdir()}
+    assert os.path.samestat(original.stat(), identity)
+    assert original.read_bytes() == b'own file'
+    assert neighbor.read_bytes() == b'independent'
+
+
 def test_rename_and_undo_maximum_windows_name(tmp_path):
     from opencommander.platform_support import native_path
 
