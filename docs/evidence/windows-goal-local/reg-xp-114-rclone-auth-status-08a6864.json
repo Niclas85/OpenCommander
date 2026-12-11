@@ -289,7 +289,9 @@
     "build/qa-cloud-draft-08a6864/native/08a6864/onedrive-temporary-de-reconnect.png": "979c203809165fbd99ff67788385a246f4abb87fa569c1c650f7c55da9323c7f",
     "build/qa-cloud-draft-08a6864/native/08a6864/pcloud-expired-de-reconnect.png": "2f0582039135ea0a4049883cb5b77c34df82fac52ce0818cae63eb04393201c4",
     "build/qa-cloud-draft-08a6864/native/08a6864/pcloud-quota-de.png": "c07fbe66312ca0fb378317b920c5ba8c42c1d07a9e5a726dd82331059bcd1bc2",
-    "build/qa-cloud-draft-08a6864/native/08a6864/pcloud-temporary-de-reconnect.png": "0d6e6631bea7ef97b30840bf7a3d83445ec0cfa4464c3bddd69a6081b8448e30"
+    "build/qa-cloud-draft-08a6864/native/08a6864/pcloud-temporary-de-reconnect.png": "0d6e6631bea7ef97b30840bf7a3d83445ec0cfa4464c3bddd69a6081b8448e30",
+    "build/qa-cloud-draft-08a6864/native/08a6864/cancel-verification-new.png": "87d8f14bebc78b68ac6f3af50b44f057b2353491c3818b66b84fb89c1f356d33",
+    "build/qa-cloud-draft-08a6864/native/08a6864/cancel-verification-reconnect.png": "b3ea2ad22538a20b0d54f024fb732734a8770e8c0d9a3adabcd1f3017e192188"
   },
   "package_archive": {
     "commit": "08a6864",
@@ -327,5 +329,22 @@
   "packaged_icloud_view": {
     "path": "build/qa-cloud-draft-08a6864/packaged-icloud/icloud.png",
     "sha256": "2467629c173afe5b7bb986bcb243910f46c901d7edbd383f2e6d5cd5aded28ba"
+  },
+  "cancel_during_first_verification": {
+    "commit": "08a6864",
+    "cases": {
+      "cancel-verification-new": {
+        "saved_configuration_unchanged": true,
+        "late_listing_ignored": true,
+        "draft_removed": true,
+        "connection_not_opened": true
+      },
+      "cancel-verification-reconnect": {
+        "saved_configuration_unchanged": true,
+        "late_listing_ignored": true,
+        "draft_removed": true,
+        "connection_not_opened": true
+      }
+    }
   }
 }
