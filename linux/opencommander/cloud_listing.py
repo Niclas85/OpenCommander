@@ -41,6 +41,9 @@ _UNAUTHORIZED_STATUS = re.compile(
     r'|:[ \t]*401[ \t]+unauthorized[ \t]*$'
     r'|\b(?:http(?:\s+(?:error|status(?:\s+code)?))?|status(?:\s+code)?|googleapi:\s*error)'
     r'\s*:?\s*401(?=$|[\s:,])', re.MULTILINE)
+_SERVICE_UNAVAILABLE_STATUS = re.compile(
+    r'^(?:503(?=$|[\s:,])|servicenotavailable$)'
+    r'|\bhttp(?:\s+(?:error|status(?:\s+code)?))?\s*:?\s*503(?=$|[\s:,])', re.MULTILINE)
 _AUTH_REASON = re.compile(
     r"(?:^|:\s*)(?:invalid_grant|invalid_access_token|expired_access_token|invalidauthenticationtoken|"
     r"token expired|couldn't decrypt password|invalid credentials|invalid session)(?=$|[\s:,]|/$)"
@@ -97,7 +100,8 @@ def provider_error(stderr, *, provider_kind=None):
         return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
     if 'permission denied' in value or 'access denied' in value:
         return CloudError('Cloud-Zugriff verweigert. Freigabe und Berechtigungen prüfen. / Cloud access denied')
-    if any(term in value for term in ('timeout', 'timed out', 'temporary failure', 'connection reset',
+    if _SERVICE_UNAVAILABLE_STATUS.search(value) or any(term in value for term in (
+                                      'timeout', 'timed out', 'temporary failure', 'connection reset',
                                       'connection refused', 'network is unreachable', 'no such host',
                                       'server error', '503 service', 'bad gateway', '504 gateway', '500 internal')):
         return CloudError('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)

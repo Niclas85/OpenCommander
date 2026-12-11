@@ -227,10 +227,18 @@ def test_cancel_during_retry_wait_does_not_restart_query(monkeypatch):
 
 @pytest.mark.parametrize('message,retryable', [('429 Too Many Requests', True),
     ('403 rateLimitExceeded', True), ('503 Service Unavailable', True), ('proxyconnect tcp: Bad Gateway', True),
+    ('HTTP 503: serviceNotAvailable', True), ('status detail: HTTP status code: 503', True),
+    ('Failed to lsjson: reading "HTTP 503: serviceNotAvailable.txt"', False),
     ('403 permission denied', False), ('401 Unauthorized', False), ('invalid_grant', False)])
 def test_provider_errors_distinguish_throttling_from_permissions_and_login(message, retryable):
     error = cloud_listing.provider_error(message + ' PRIVATE_FIXTURE')
     assert error.retryable is retryable and 'PRIVATE_FIXTURE' not in str(error)
+
+
+def test_graph_service_unavailable_code_is_retryable_without_a_status():
+    diagnostic = json.dumps({'level': 'error', 'msg': 'failed: {"code":"serviceNotAvailable"} PRIVATE_FIXTURE'})
+    error = cloud_listing.provider_error(diagnostic)
+    assert error.retryable and 'PRIVATE_FIXTURE' not in str(error)
 
 
 @pytest.mark.parametrize('diagnostic', [
