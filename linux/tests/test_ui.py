@@ -2124,6 +2124,12 @@ def test_windows_connections_open_icloud_directly_without_changing_accounts(wind
     dialog = window.online_dialog
     assert dialog.isVisible() and dialog.provider.currentData() == 'iclouddrive'
     assert dialog.next_button.text() == 'Mit Apple-ID verbinden'
+    if os.name == 'nt':
+        assert dialog.windowTitle() == 'iCloud Drive online'
+        assert dialog.saved_controls.isHidden() and dialog.provider.isHidden()
+        assert dialog.restart_button.isHidden()
+        assert dialog.name.isVisible() and dialog.import_button.isVisible()
+        assert dialog.icloud_web_button.isVisible() and dialog.icloud_web_hint.isVisible()
     dialog.profile = {'id': 'oc_icloud', 'kind': 'iclouddrive', 'name': 'iCloud QA'}
     dialog.question({'State': '*verification-code,', 'Option': {'Name': 'config_2fa'}})
     connections.open_icloud_setup()
@@ -2135,6 +2141,13 @@ def test_windows_connections_open_icloud_directly_without_changing_accounts(wind
     QTest.keyClick(dialog, Qt.Key_Escape)
     assert not dialog.isVisible() and not window.online_profiles
     assert not dialog.config.read_bytes()
+    if os.name == 'nt':
+        window.online_locations()
+        assert dialog.saved_controls.isVisible() and dialog.provider.isVisible()
+        assert dialog.restart_button.isVisible()
+        connections.open_icloud_setup()
+        QTest.mouseClick(dialog.cancel_button, Qt.LeftButton)
+        assert not dialog.isVisible()
     connections.close()
 
 

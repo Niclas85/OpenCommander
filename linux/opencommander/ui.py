@@ -2530,12 +2530,15 @@ class MainWindow(QMainWindow):
         self.settings.sync()
         self.update_places()
 
-    def online_locations(self):
+    def online_locations(self, *, icloud_setup=False):
         if self.closing:
             return
         from .online_ui import OnlineDialog
         if not hasattr(self, 'online_dialog'):
             self.online_dialog = OnlineDialog(self)
+        if os.name == 'nt' and not (self.online_dialog.pending or
+                                   self.online_dialog.isVisible() and self.online_dialog.state):
+            self.online_dialog.set_icloud_setup(icloud_setup)
         self.online_dialog.show()
         fit_to_work_area(self.online_dialog)
         self.online_dialog.raise_()

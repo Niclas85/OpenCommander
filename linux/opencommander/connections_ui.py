@@ -222,7 +222,7 @@ class ConnectionsDialog(QDialog):
     def open_icloud_setup(self):
         dialog = getattr(self.main, 'online_dialog', None)
         in_progress = dialog is not None and (dialog.pending or (dialog.isVisible() and dialog.state))
-        self.main.online_locations()
+        self.main.online_locations(icloud_setup=True)
         if in_progress:
             return
         dialog = self.main.online_dialog

@@ -215,7 +215,7 @@ def main():
                     if view == 'search-results':
                         screenshot_widget.run_button.click()
                 elif view == 'icloud':
-                    window.online_locations()
+                    window.online_locations(icloud_setup=True)
                     screenshot_widget = window.online_dialog
                     index = screenshot_widget.provider.findData('iclouddrive')
                     screenshot_widget.provider.setCurrentIndex(index)

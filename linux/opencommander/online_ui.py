@@ -420,6 +420,7 @@ class OnlineDialog(QDialog):
         self.icloud_sms_requested_at = None
         self.connected_profile_id = None
         self.cloud_auth = False
+        self.icloud_setup = False
         self.browser_url = None
         self.browser_requested.connect(self.browser_ready)
         self.config = private_config(main.state_dir)
@@ -435,9 +436,13 @@ class OnlineDialog(QDialog):
         layout.setSizeConstraint(QLayout.SetMinAndMaxSize)
         scroll.setWidget(body)
         outer.addWidget(scroll, 1)
+        self.saved_controls = QWidget()
+        layout.addWidget(self.saved_controls)
+        saved_layout = QVBoxLayout(self.saved_controls)
+        saved_layout.setContentsMargins(0, 0, 0, 0)
         self.saved = QComboBox()
         self.reload()
-        layout.addWidget(self.saved)
+        saved_layout.addWidget(self.saved)
         row = QHBoxLayout()
         open_button = QPushButton('Im aktiven Bereich öffnen' if self.de else 'Open in active pane')
         open_button.clicked.connect(self.open_saved)
@@ -455,7 +460,7 @@ class OnlineDialog(QDialog):
         hide_button = QPushButton('Verknüpfung entfernen' if self.de else 'Remove shortcut')
         hide_button.clicked.connect(self.remove_saved)
         row.addWidget(hide_button)
-        layout.addLayout(row)
+        saved_layout.addLayout(row)
         trust_button = QPushButton('SSH-Serverschlüssel prüfen …' if self.de else 'Check SSH host key …')
         trust_button.clicked.connect(self.check_hostkey)
         self.trust_button = trust_button
@@ -465,6 +470,7 @@ class OnlineDialog(QDialog):
         layout.addWidget(self.name)
         save_name = QPushButton('Anzeigename speichern' if self.de else 'Save display name')
         save_name.clicked.connect(self.save_display_name)
+        self.save_name_button = save_name
         layout.addWidget(save_name)
         self.provider = QComboBox()
         for label, kind in PROVIDERS:
@@ -523,6 +529,7 @@ class OnlineDialog(QDialog):
                         'Online actions check existing targets but are not atomic transactions with other clients. '
                         'Uploads use no deferred write-back queue. Removal uses recovery copies.')
         safety.setWordWrap(True)
+        self.safety_note = safety
         layout.addWidget(safety)
         self.help = QLabel()
         self.help.setWordWrap(True)
@@ -569,10 +576,12 @@ class OnlineDialog(QDialog):
         layout.addWidget(self.copy_browser_button)
         cancel_button = QPushButton('Abbrechen / Cancel')
         cancel_button.setObjectName('cancelOnlineLogin')
+        self.cancel_button = cancel_button
         cancel_button.clicked.connect(self.cancel_online_login)
         layout.addWidget(cancel_button)
         restart = QPushButton('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
         restart.clicked.connect(self.reset_login)
+        self.restart_button = restart
         layout.addWidget(restart)
         self.import_button = QPushButton('Vorhandene private Konfiguration verwenden …' if self.de else
                                          'Use an existing private configuration …')
@@ -580,6 +589,17 @@ class OnlineDialog(QDialog):
         self.import_button.clicked.connect(self.import_cloud_configuration)
         layout.addWidget(self.import_button)
         self.provider_changed()
+
+    def set_icloud_setup(self, enabled):
+        self.icloud_setup = enabled
+        self.setWindowTitle('iCloud Drive online' if enabled else
+                            ('Online-Orte' if self.de else 'Online locations'))
+        for widget in (self.saved_controls, self.save_name_button, self.provider, self.note, self.safety_note):
+            widget.setVisible(not enabled)
+        self.cancel_button.setText(('Abbrechen' if self.de else 'Cancel') if enabled else 'Abbrechen / Cancel')
+        if enabled:
+            self.provider.setCurrentIndex(self.provider.findData('iclouddrive'))
+        self.restart_button.setVisible(not enabled or self.profile is not None)
 
     @property
     def login_config(self):
@@ -633,6 +653,7 @@ class OnlineDialog(QDialog):
         self.server_form.secret.clear()
         self.server_form.secret.setPlaceholderText('')
         self.clear_auth_step()
+        self.restart_button.setVisible(not self.icloud_setup)
         self.status.clear()
 
     def reload(self, select_id=None):
@@ -649,6 +670,8 @@ class OnlineDialog(QDialog):
             return
         from .ui import Task
         self.pending = True
+        if self.icloud_setup:
+            self.restart_button.show()
         self.update_icloud_sms_button()
         self.cancel = threading.Event()
         self.browser_url = None
@@ -965,6 +988,9 @@ class OnlineDialog(QDialog):
                                 'Sign-in link copied. Open it in your browser.')
 
     def cancel_online_login(self):
+        if self.icloud_setup and not self.pending:
+            self.reject()
+            return
         self.cancel.set()
         if self.login_directory and not self.pending:
             self.discard_login()
