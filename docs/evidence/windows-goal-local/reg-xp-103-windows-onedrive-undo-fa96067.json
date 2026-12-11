@@ -1,0 +1,26 @@
+{
+  "empty": {
+    "original_path_present": false,
+    "original_id_retained": true,
+    "original_id_elsewhere": true,
+    "child_payload_preserved": null,
+    "history_entry_still_present": false,
+    "visible_failure": false
+  },
+  "nonempty": {
+    "original_path_present": true,
+    "original_id_retained": true,
+    "original_id_elsewhere": false,
+    "child_payload_preserved": true,
+    "history_entry_still_present": true,
+    "visible_failure": true
+  },
+  "source_profile_unchanged": true,
+  "provider_control_verified": true,
+  "fixture_removed": true,
+  "exe_sha256": "862967df7cb6f0de4234943f836741dde86c523f42ac7ab3c5920b33ffed56df",
+  "case": "REG-XP-103",
+  "product_commit": "fa96067c58f095895687b3f8510d8343f11af2e2",
+  "mechanism": "User-facing new folder dialog and undo button for that specific history card, in Windows Qt with package code identical to frozen executable modules. Scope: isolated real OneDrive folder and two synthetic subfolders. Provider ID and data independently checked using packaged rclone.",
+  "windows_result": "passed"
+}

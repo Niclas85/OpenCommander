@@ -40,7 +40,7 @@ Die bisherige Fallmatrix hat 158 Zeilen und dokumentiert 127 bestandene sowie 31
 - Google Drive bestätigte den Papierkorbzustand anhand der Objekt-IDs für Datei, nichtleeren Ordner und Google-Dokument. Die Kontroll-Datei blieb erreichbar. Die Wiederherstellung erfolgte beim Anbieter. Der Inhalt und der Google-Dokumenttyp blieben erhalten. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Lokales HTTPS-WebDAV lehnte das nicht vertrauenswürdige Zertifikat und das falsche Passwort getrennt ab. Der gültige Zugang öffnete den Bereich. Unicode-Upload und -Download stimmten überein. Der Test änderte den Windows-Zertifikatsspeicher nicht. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Drei lokale NTFS-Kopien und zwei HTTPS-WebDAV-Kopien nutzten dieselbe Warteschlange. Beim Senken auf 2 liefen alle begonnenen Vorgänge weiter. Der fünfte begann erst bei freiem Platz. Alle fünf Zielprüfsummen stimmten und die gespeicherte Grenze wurde erneut geladen. Der Lauf verwendete abgeglichenen Windows-Paketcode. [Einzelbeleg](../evidence/windows-goal-local/windows-708-mixed-queue-c99c270.json)
-- Im historischen Regressionsregister stehen 277 Fälle zur individuellen Prüfung aus. 10 haben dokumentierte offene Voraussetzungen, ein Fehler ist reproduziert, ein Fall ist teilbelegt und elf Einzelergebnisse sind vollständig dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
+- Im historischen Regressionsregister stehen 276 Fälle zur individuellen Prüfung aus. 10 haben dokumentierte offene Voraussetzungen, ein Fall ist teilbelegt und dreizehn Einzelergebnisse sind vollständig dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
 
 ## Automatisierter Vorlauf mit c99c270
 
@@ -118,8 +118,32 @@ REG-XP-007 bestätigte bei echten Google-Drive-Daten und einem lokalen NTFS-Verw
 
 19 Ansichten der neu entpackten Windows-EXE sind erneut erfasst. [Bildübersicht](../../build/qa-macos-708-size-refresh-20261211/windows-screenshots/captures.json)
 
-REG-XP-100 ist im Paketcode reproduziert. Ein Dateiname löst bei einem Verbindungsabbruch fälschlich eine Anmeldeaufforderung aus und die vorhandene Liste wird verworfen. Die eigenständige HTTP-401-Kontrolle meldet die Anmeldung erwartungsgemäss. [Fehlerbeleg](../evidence/windows-goal-local/reg-xp-100-windows-cloud-error-baseline-c47cafd.json)
+REG-XP-100 wurde im Paketcode von c47cafd reproduziert. Ein Dateiname löst bei einem Verbindungsabbruch fälschlich eine Anmeldeaufforderung aus und die vorhandene Liste wird verworfen. Die eigenständige HTTP-401-Kontrolle meldet die Anmeldung erwartungsgemäss. [Fehlerbeleg](../evidence/windows-goal-local/reg-xp-100-windows-cloud-error-baseline-c47cafd.json)
 
 Gezielte Tests ergaben 5 bestanden, 0 fehlgeschlagen und 0 übersprungen. [JUnit-Bericht](../../build/windows-drive-size-recalculation-targeted.xml)
 
 Windows-UI- und Eigenschaftentests ergaben 223 bestanden, 0 fehlgeschlagen und 0 übersprungen. [JUnit-Bericht](../../build/windows-drive-size-recalculation-ui.xml)
+
+## Dropbox-Fehlermeldungen und Wiederholung
+
+REG-XP-100 ist mit dem Paketcode von `fa96067` nachgeprüft. Nach einem simulierten Verbindungsabbruch blieb die datierte Liste mit derselben Dropbox-Objekt-ID sichtbar. Die automatische Wiederholung lud die Datei erneut. Ein simulierter HTTP-403-Fehler meldete fehlende Zugriffsrechte. Dropbox beantwortete eine separate Anfrage mit einem absichtlich ungültigen Testtoken mit HTTP 401. Die App blendete in diesem Zustand die bisherige Liste aus und bot eine erneute Anmeldung an. Mit der gültigen Testkonfiguration erschien dieselbe Datei wieder. Die ursprüngliche Konfiguration und die Kontroll-Datei blieben unverändert. [Einzelbeleg](../evidence/windows-goal-local/reg-xp-100-windows-cloud-error-fa96067.json)
+
+[Zwischengespeicherte Liste](../../build/qa-cloud-auth-fa96067/cloud-diagnostic-cached-and-retry.png) · [Fehlende Zugriffsrechte](../../build/qa-cloud-auth-fa96067/cloud-diagnostic-access-denied.png) · [Wiederanmeldung](../../build/qa-cloud-auth-fa96067/cloud-diagnostic-auth-required.png)
+
+Die Fehlerzustände wurden im nativen Windows-Qt-Fenster mit Modulen geprüft, deren Bytecode mit der eingefrorenen EXE übereinstimmt. Der Starttest der eingefrorenen EXE bestand im Build-Verzeichnis. Ein zweites Entpacken scheiterte am freien Speicher. Alle 680 Dateien im ZIP wurden per SHA-256 gegen das geprüfte Build-Verzeichnis verglichen. [Windows-x64-Paket](../../build/qa-cloud-auth-fa96067/windows/artifacts/OpenCommander-windows-x64.zip) · [Starttest](../../build/qa-cloud-auth-fa96067/package-smoke.json)
+
+SHA-256 des Windows-Pakets `87b073520345b6199253e9965ad7d75de2eac360ea258e3837d18e3a0254f236`.
+
+Die gezielten Windows-Tests ergaben 92 bestanden und 1 übersprungen. Der gezielte Linux-Kontrolllauf in WSL2 ergab 54 bestanden. [Windows-JUnit](../../build/windows-cloud-error-100-targeted-final.xml) · [Linux-JUnit](../../build/qa-cloud-auth-fa96067/linux-cloud-errors.xml)
+
+Die eingefrorene EXE wurde zusätzlich für 21 Vergleichsaufnahmen gestartet. Dazu gehören Deutsch und Englisch, hell und dunkel, kompakte Fenster sowie 100, 150 und 200 Prozent im Qt-Prozess. Bei 200 Prozent benötigen das kompakte Fenster und die Ortsleiste Scrollen für Inhalte ausserhalb des sichtbaren Ausschnitts. Ein Wechsel der systemweiten Windows-Anzeigeskalierung ist separat offen. [Bildübersicht](../../build/qa-cloud-auth-fa96067/windows-screenshots/captures.json) · [Kompakt bei 200 Prozent](../../build/qa-cloud-auth-fa96067/windows-screenshots/main-en-dark-2-small.png)
+
+
+## OneDrive-Ordner in der Historie rückgängig machen
+
+REG-XP-103 bestand in zwei Varianten. Die Rücknahme des leeren Ordners entfernte den ursprünglichen Namen. Der unabhängige Provider-Abruf bestätigte dieselbe OneDrive-ID unter dem Wiederherstellungsnamen. Beim zweiten Ordner ergänzte der Test vor der Rücknahme eine Datei. Die App stoppte den Eingriff sichtbar. Der Ordner blieb mit derselben Anbieter-ID und die hinzugefügte Datei bytegleich erhalten. Der Lauf verwendete native Qt-Dialoge mit dem gegen die eingefrorene EXE geprüften Paketcode. [OneDrive-Nachweis](../evidence/windows-goal-local/reg-xp-103-windows-onedrive-undo-fa96067.json)
+
+
+## Windows-Gesamtlauf für fa96067
+
+753 Tests bestanden, 8 wurden übersprungen. Ein Prüffall scheiterte bei der Vorbereitung, als auf C: kein freier Speicher für die 2-MiB-Testdatei verfügbar war. Der gezielte Nachlauf bestand und bestätigte, dass OpenCommander einen gleich grossen, veränderten Zwischenstand trotz zurückgesetzter Dateizeit erkennt. Beide Läufe sind getrennt protokolliert. [Gesamtlauf](../../build/qa-cloud-auth-fa96067/windows-regression.xml) · [Gezielter Nachlauf](../../build/qa-cloud-auth-fa96067/checkpoint-retest.xml)

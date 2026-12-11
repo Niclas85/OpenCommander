@@ -1,0 +1,63 @@
+{
+  "case": "REG-XP-100",
+  "native_qt_matching_extracted_windows_package": true,
+  "actual_isolated_dropbox_listing": true,
+  "same_visible_id_during_transport_outage": true,
+  "synthetic_transport_and_permission_commands_processed_by_real_query": true,
+  "timed_retry_restored_normal_listing": true,
+  "403_distinguished_from_login": true,
+  "real_dropbox_http_401_with_synthetic_invalid_bearer": true,
+  "actual_invalid_bearer_hid_the_previous_live_list": true,
+  "valid_login_recovered": true,
+  "local_control_and_provider_payload_unchanged": true,
+  "raw_paths_and_bearer_hidden": true,
+  "snapshots_sha256": {
+    "cached-and-retry": "fc6468b592735da48c8dbff9a81d27ac64a12e16ade4fd01363c395234596ba0",
+    "access-denied": "aa8ff76749a4ef27b7603fea5a421b15bb1b931ce0913a0c362cc9bd00be2589",
+    "auth-required": "2bdc82a6f05754aaa9325904eb30c1bcff62f0a7eee6287fd1640f250a4cb19a"
+  },
+  "exe_sha256": "862967df7cb6f0de4234943f836741dde86c523f42ac7ab3c5920b33ffed56df",
+  "original_profile_unchanged": true,
+  "active_fixture_removed": true,
+  "product_commit": "fa96067c58f095895687b3f8510d8343f11af2e2",
+  "correction_commits": [
+    "8363e80",
+    "fa96067"
+  ],
+  "zip_sha256": "87b073520345b6199253e9965ad7d75de2eac360ea258e3837d18e3a0254f236",
+  "baseline": "reg-xp-100-windows-cloud-error-baseline-c47cafd.json",
+  "verified_archive_files": 680,
+  "package_execution": "Frozen Windows smoke from the byte-verified build directory. Native Qt test uses package modules verified against the PyInstaller bytecode.",
+  "fault_scope": "Synthetic transient transport error and permission denial processed by the real command runner. Dropbox independently returns HTTP 401 for a deliberately invalid bearer on a separate request. No existing token was revoked.",
+  "packaged_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_tests": {
+    "windows_targeted": {
+      "passed": 92,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0
+    },
+    "linux_wsl_targeted": {
+      "passed": 54,
+      "skipped": 0,
+      "failed": 0,
+      "errors": 0
+    }
+  },
+  "windows_full_regression": {
+    "passed": 753,
+    "failed": 1,
+    "skipped": 8,
+    "errors": 0,
+    "failure": "Test setup could not write its 2 MiB fixture on the C: SSD. No application assertions were reached.",
+    "failed_test": "test_completed_checkpoint_tampering_is_still_detected",
+    "targeted_retest": "passed"
+  }
+}
