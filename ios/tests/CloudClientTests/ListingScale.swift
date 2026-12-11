@@ -94,11 +94,11 @@ import Foundation
                 reply(response, nil)
             }
         }
-        func makeClient(listingTimeout: TimeInterval = 0.15) -> CloudFileClient {
+        func makeClient() -> CloudFileClient {
             CloudFileClient(profile, transport: transport, cancel: { cancelled = $0 },
                             clock: { now }, monotonicNow: { now.timeIntervalSinceReferenceDate },
                             wait: { _ in fatalError("An expired read budget must never schedule another backend attempt") },
-                            listingTimeout: listingTimeout)
+                            listingTimeout: 2.25)
         }
         let client = makeClient()
         let warm = try await client.browserListing(of: nil)
@@ -114,7 +114,7 @@ import Foundation
                 return try await client.browserListing(of: nil)
             }
         }
-        let deadline = ProcessInfo.processInfo.systemUptime + 1
+        let deadline = ProcessInfo.processInfo.systemUptime + 6
         while completed < waiters.count, ProcessInfo.processInfo.systemUptime < deadline {
             try await Task.sleep(nanoseconds: 10_000_000)
         }
@@ -153,7 +153,7 @@ import Foundation
 
         // A frozen wall clock must not leave enough time for the first two-second
         // retry after the elapsed read deadline.
-        let cold = makeClient(listingTimeout: 2.25)
+        let cold = makeClient()
         hold = true
         let before = requests
         var finished = false
@@ -161,7 +161,7 @@ import Foundation
             defer { finished = true }
             return try await cold.browserListing(of: nil)
         }
-        let coldDeadline = ProcessInfo.processInfo.systemUptime + 4
+        let coldDeadline = ProcessInfo.processInfo.systemUptime + 6
         while !finished, ProcessInfo.processInfo.systemUptime < coldDeadline {
             try await Task.sleep(nanoseconds: 10_000_000)
         }

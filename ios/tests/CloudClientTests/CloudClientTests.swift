@@ -103,6 +103,8 @@ import Darwin
     }
 
     @MainActor static func main() async throws {
+        // Preserve completed case diagnostics if a later asynchronous test traps.
+        setbuf(stdout, nil)
         if CommandLine.arguments.contains("--provider-trash-only") {
             try await providerTrash()
             return

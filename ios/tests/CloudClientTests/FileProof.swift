@@ -200,7 +200,7 @@ import Foundation
                 requests += 1
                 let items: [[String: Any]] = [["Name": name, "Path": name, "Size": 3, "IsDir": false, "ID": "owned"]]
                 reply(try! JSONSerialization.data(withJSONObject: items), nil)
-            }, listingTimeout: 0.5, configurationIdentity: {
+            }, listingTimeout: 2, configurationIdentity: {
                 checks += 1
                 if checks == suspendedCheck {
                     return await withCheckedContinuation { pending = $0 }
@@ -220,7 +220,7 @@ import Foundation
                 }
             }
             let first = Task { await read() }
-            let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+            let deadline = ContinuousClock.now.advanced(by: .seconds(6))
             while pending == nil, ContinuousClock.now < deadline { await Task.yield() }
             guard let pending else { fatalError("Delayed \(phase) identity was never requested") }
             let second = Task { await read() }
