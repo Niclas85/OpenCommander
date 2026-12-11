@@ -1,0 +1,31 @@
+{
+  "package": {
+    "product_commit": "0a56ef2",
+    "archive_sha256": "07f8788c4bbc318a68f456ef439bba4f4eabac25402bc26412e9b8a7a49d4772",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "02e5412238f6ab24e8c0b6cc5c3914a3812d1023516d35ee1a87414d9c2d43af"
+  },
+  "cloud_listing": {
+    "case": "REG-XP-005",
+    "exe_sha256": "02e5412238f6ab24e8c0b6cc5c3914a3812d1023516d35ee1a87414d9c2d43af",
+    "controlled_rclone_listing": true,
+    "results": {
+      "drive": {
+        "both_panes_updated": true,
+        "single_request_per_refresh": true,
+        "navigating_left_did_not_discard_right_result": true,
+        "late_reply_did_not_overwrite_local_pane": true
+      },
+      "dropbox": {
+        "both_panes_updated": true,
+        "single_request_per_refresh": true,
+        "navigating_left_did_not_discard_right_result": true,
+        "late_reply_did_not_overwrite_local_pane": true
+      }
+    },
+    "onedrive_alias_after_account_change_tested": false,
+    "direct_icloud_tested": false
+  }
+}

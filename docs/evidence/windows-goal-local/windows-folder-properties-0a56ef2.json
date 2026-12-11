@@ -1,0 +1,102 @@
+{
+  "package": {
+    "product_commit": "0a56ef2",
+    "archive_sha256": "07f8788c4bbc318a68f456ef439bba4f4eabac25402bc26412e9b8a7a49d4772",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "02e5412238f6ab24e8c0b6cc5c3914a3812d1023516d35ee1a87414d9c2d43af"
+  },
+  "frozen_exe_start": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "before": {
+    "case": "REG-PROP-01",
+    "exe_sha256": "89825b8ca03f2d2a1aad12303a82f2641b3d5c83590c103864b19cff1d555bfd",
+    "helper_sha256": "21afecb2aa4ae9934fb367b95f2a55c02739e5bc29219504b5646e4c3ffff5c8",
+    "original_folder_bytes": 17,
+    "replacement_folder_bytes": 71,
+    "replacement_size_displayed_in_original_dialog": true,
+    "original_and_replacement_content_unchanged": true
+  },
+  "webdav_timeout": {
+    "en": {
+      "case": "REG-XP-021",
+      "sources_match_exe": true,
+      "exe_sha256": "02e5412238f6ab24e8c0b6cc5c3914a3812d1023516d35ee1a87414d9c2d43af",
+      "helper_sha256": "648d3e9956d36d2f4148496b44b2faee67bee0f9c352f273a22d39f95681dbd9",
+      "separate_uncached_control_blocked": true,
+      "app_request_blocked": true,
+      "timeout_seconds": 15.12,
+      "raw_command_shown": false,
+      "localized_timeout": true,
+      "recovered_bytes": 8017,
+      "recovered_files": 3,
+      "recovered_subfolders": 2
+    },
+    "de": {
+      "case": "REG-XP-021",
+      "sources_match_exe": true,
+      "exe_sha256": "02e5412238f6ab24e8c0b6cc5c3914a3812d1023516d35ee1a87414d9c2d43af",
+      "helper_sha256": "648d3e9956d36d2f4148496b44b2faee67bee0f9c352f273a22d39f95681dbd9",
+      "separate_uncached_control_blocked": true,
+      "app_request_blocked": true,
+      "timeout_seconds": 15.2,
+      "raw_command_shown": false,
+      "localized_timeout": true,
+      "recovered_bytes": 8017,
+      "recovered_files": 3,
+      "recovered_subfolders": 2
+    }
+  },
+  "folder_identity": {
+    "case": "REG-PROP-01",
+    "exe_sha256": "02e5412238f6ab24e8c0b6cc5c3914a3812d1023516d35ee1a87414d9c2d43af",
+    "helper_sha256": "648d3e9956d36d2f4148496b44b2faee67bee0f9c352f273a22d39f95681dbd9",
+    "native_package_code_verified": true,
+    "ntfs_fixtures_only": true,
+    "scenarios": {
+      "prior-replacement": {
+        "replacement_rejected": true,
+        "reopened_bytes": 71,
+        "original_and_replacement_content_unchanged": true
+      },
+      "concurrent-replacement": {
+        "replacement_rejected": true,
+        "reopened_bytes": 71,
+        "original_and_replacement_content_unchanged": true
+      },
+      "junction-replacement": {
+        "replacement_rejected": true,
+        "reopened_bytes": 17,
+        "original_and_replacement_content_unchanged": true
+      },
+      "symlink-replacement": {
+        "blocked": "Windows refused symlink creation with WinError 1314"
+      }
+    }
+  },
+  "different_volume": {
+    "case": "REG-PROP-01",
+    "exe_sha256": "02e5412238f6ab24e8c0b6cc5c3914a3812d1023516d35ee1a87414d9c2d43af",
+    "helper_sha256": "648d3e9956d36d2f4148496b44b2faee67bee0f9c352f273a22d39f95681dbd9",
+    "original_ntfs_and_win_fsp_have_distinct_volumes": true,
+    "same_path": true,
+    "old_dialog_rejected_replacement": true,
+    "reopened_bytes": 8017,
+    "original_hash_unchanged": true
+  },
+  "targeted_windows_passes": 12,
+  "windows_regression": {
+    "passed": 791,
+    "skipped": 8,
+    "failed": 0,
+    "errors": 0,
+    "evidence": "build/qa-folder-final-0a56ef2/windows-regression.xml"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "controlled_baseline": {
+    "case": "REG-XP-008",
+    "exe_sha256": "89825b8ca03f2d2a1aad12303a82f2641b3d5c83590c103864b19cff1d555bfd",
+    "controlled_download_transport": true,
+    "arrow_replaced_slow_reply": true,
+    "late_result_did_not_replace_fast_image": true,
+    "stale_progress_and_cancel_hidden_in_widgets_and_qt_accessibility": true,
+    "escape_closed_and_cancelled_last_download": true,
+    "temporary_files_removed": true
+  },
+  "final_package": {
+    "case": "REG-XP-008",
+    "exe_sha256": "02e5412238f6ab24e8c0b6cc5c3914a3812d1023516d35ee1a87414d9c2d43af",
+    "controlled_download_transport": true,
+    "arrow_replaced_slow_reply": true,
+    "late_result_did_not_replace_fast_image": true,
+    "stale_progress_and_cancel_hidden_in_widgets_and_qt_accessibility": true,
+    "escape_closed_and_cancelled_last_download": true,
+    "temporary_files_removed": true
+  }
+}
