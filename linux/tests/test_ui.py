@@ -1277,6 +1277,40 @@ def test_recalculating_folder_size_replaces_stale_total(window, app, monkeypatch
         dialog.close()
 
 
+def test_toolbar_archive_extract_rejects_replaced_target(window, app, monkeypatch):
+    from zipfile import ZipFile
+    from opencommander import archives
+
+    left, right = window.panes
+    source, destination = left.directory / 'pending.zip', right.directory
+    prior = destination.with_name('previous-target')
+    (destination / 'control.txt').write_bytes(b'original destination')
+    with ZipFile(source, 'w') as package:
+        package.writestr('result.txt', b'archive member')
+    left.refresh()
+    wait(app, lambda: left.proxy.rowCount() == 2)
+    index = next(i for i in range(left.proxy.rowCount())
+                 if left.entry_at(left.proxy.index(i, 0)).path == source)
+    left.table.selectRow(index)
+    window.activate(left)
+    open_original = archives.open_archive
+
+    def replace_target(path):
+        destination.rename(prior)
+        destination.mkdir()
+        (destination / 'control.txt').write_bytes(b'replacement destination')
+        return open_original(path)
+
+    monkeypatch.setattr(archives, 'open_archive', replace_target)
+    completed = QSignalSpy(window.operation_finished)
+    window.extract_selected()
+    wait(app, lambda: completed.count() == 1)
+    assert 'destination folder changed' in window.status.text().lower()
+    assert [(item.name, item.read_bytes()) for item in prior.iterdir()] == [('control.txt', b'original destination')]
+    assert [(item.name, item.read_bytes()) for item in destination.iterdir()] == [('control.txt', b'replacement destination')]
+    assert not window.engine.history
+
+
 def test_toolbar_extract_only_for_archive_and_no_folder_button(window, app):
     import zipfile
     pane = window.panes[0]

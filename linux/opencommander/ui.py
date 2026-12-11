@@ -1683,24 +1683,17 @@ class MainWindow(QMainWindow):
                 return
             self.run_operation(None, after, transfer_id=job['id'])
 
-    def drop_archive(self, archive, entries, prefix, directory):
+    def archive_destination_guard(self, directory):
         from .platform_support import canonical_path
-        def identity(path):
-            info = path.stat()
-            return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
         def directory_id():
             info = directory.stat()
             return info.st_dev, info.st_ino, canonical_path(directory)
-        try:
-            original = directory_id()
-            archive_id = identity(archive)
-            state = canonical_path(self.state_dir)
-            if original[2] == state or state in original[2].parents:
-                raise SafetyError('The recovery profile cannot be a destination')
-            collisions = [entry.name for entry in entries if exists(directory / entry.name)]
-        except (OSError, SafetyError) as error:
-            self.status.setText(str(error))
-            return
+
+        original = directory_id()
+        state = canonical_path(self.state_dir)
+        if original[2] == state or state in original[2].parents:
+            raise SafetyError('The recovery profile cannot be a destination')
 
         def check_target():
             try:
@@ -1709,6 +1702,21 @@ class MainWindow(QMainWindow):
                 same = False
             if not same:
                 raise SafetyError('Der Zielordner wurde geändert. / The destination folder changed.')
+
+        return check_target
+
+    def drop_archive(self, archive, entries, prefix, directory):
+        def identity(path):
+            info = path.stat()
+            return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
+        try:
+            check_target = self.archive_destination_guard(directory)
+            archive_id = identity(archive)
+            collisions = [entry.name for entry in entries if exists(directory / entry.name)]
+        except (OSError, SafetyError) as error:
+            self.status.setText(str(error))
+            return
 
         mode = self.conflict_mode(collisions)
         if not mode:
@@ -1925,7 +1933,13 @@ class MainWindow(QMainWindow):
             if not entry or not is_archive(entry.path):
                 return
             archive = entry.path
-        self.run_operation(lambda: self.engine.extract_zip(archive, directory, members))
+        try:
+            check_target = self.archive_destination_guard(directory)
+        except (OSError, SafetyError) as error:
+            self.status.setText(str(error))
+            return
+        self.run_operation(lambda: self.engine.extract_zip(archive, directory, members,
+                                                           check_target=check_target))
 
     def undo(self, operation_id=None):
         if self.busy:
