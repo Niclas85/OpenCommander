@@ -110,6 +110,47 @@ def test_native_network_copy_proves_published_bytes_against_checkpoint(tmp_path,
         assert published_file.read_bytes() == b'original bytes'
 
 
+def test_native_network_proof_rechecks_contents_after_the_first_hash(tmp_path, monkeypatch):
+    from opencommander import resumable_copy
+
+    source = tmp_path / 'source'
+    source.mkdir()
+    name = 'Grüße.bin'
+    original = b'a' * (1024 * 1024 + 19)
+    (source / name).write_bytes(original)
+    destination = tmp_path / 'destination'
+    destination.mkdir()
+    published = destination / source.name / name
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], destination, 'keep')
+    monkeypatch.setattr(resumable_copy, 'needs_native_network_readback',
+                        lambda path: resumable_copy.native_path(destination) in resumable_copy.native_path(path).parents)
+    verifier = resumable_copy.published_copy_verifier
+
+    def change_after_hash(owner, identifier, index, target):
+        verify = verifier(owner, identifier, index, target)
+
+        def entry(path, mode, proof):
+            verify(path, mode, proof)
+            if path.name == name:
+                before = published.stat()
+                with published.open('r+b') as stream:
+                    stream.seek(-1, os.SEEK_END)
+                    stream.write(b'b')
+                os.utime(published, ns=(before.st_atime_ns, before.st_mtime_ns))
+                after = published.stat()
+                assert os.path.samestat(before, after)
+                assert (before.st_size, before.st_mtime_ns) == (after.st_size, after.st_mtime_ns)
+        return entry
+
+    monkeypatch.setattr(resumable_copy, 'published_copy_verifier', change_after_hash)
+    with pytest.raises(SafetyError, match='Published file changed during final verification'):
+        engine.transfer([source], destination, job_id=job['id'])
+    saved = FileEngine(engine.state_dir)
+    assert not saved.history and saved.transfers.get(job['id'])['status'] == 'blocked'
+    assert published.read_bytes() == original[:-1] + b'b'
+
+
 def test_native_network_copy_pauses_after_final_directory_access(tmp_path, monkeypatch):
     from opencommander import resumable_copy
     from opencommander.operations import Cancelled

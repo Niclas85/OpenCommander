@@ -218,6 +218,13 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         check_metadata(item, info)
         if verify_entry and children is None:
             verify_entry(item, info.st_mode, content_proof)
+            if os.name == 'nt' and stat.S_ISREG(info.st_mode):
+                from .windows_native import uncached_digest
+                fresh_proof = uncached_digest(item, info, check)
+                if fresh_proof != content_proof:
+                    raise SafetyError('Zieldatei wurde während der Abschlussprüfung geändert / '
+                                      f'Published file changed during final verification: {item}')
+                check_metadata(item, info)
 
     visit(native_path(path), is_root=True)
     # A server can preserve the directory mtime when another writer adds a

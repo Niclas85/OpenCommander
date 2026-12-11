@@ -192,16 +192,19 @@ def mount_identity(path):
 
 
 @native_errors
-def open_regular(path, flags):
+def open_regular(path, flags, *, uncached=False):
     """Open without following final reparse points or truncating before validation."""
     import msvcrt
     import win32con
     import win32file
     from .operations import SafetyError
     writing = bool(flags & (os.O_WRONLY | os.O_RDWR))
+    attributes = 0x00200000  # FILE_FLAG_OPEN_REPARSE_POINT
+    if uncached:
+        attributes |= win32con.FILE_FLAG_NO_BUFFERING
     handle = win32file.CreateFile(str(path), win32con.GENERIC_WRITE if writing else win32con.GENERIC_READ,
                                  win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE,
-                                 None, win32con.OPEN_EXISTING, 0x00200000, None)
+                                 None, win32con.OPEN_EXISTING, attributes, None)
     try:
         info = win32file.GetFileInformationByHandle(handle)
         name_surrogate = False
@@ -232,6 +235,55 @@ def open_regular(path, flags):
         return fd
     finally:
         handle.Close()
+
+
+def uncached_digest(path, initial, check):
+    """Hash a newly opened payload without reusing cached SMB data."""
+    from ctypes import wintypes
+    from hashlib import sha256
+    import mmap
+    import msvcrt
+    from winerror import ERROR_HANDLE_EOF
+    from .operations import SafetyError
+
+    read = ctypes.WinDLL('kernel32', use_last_error=True).ReadFile
+    read.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD,
+                     ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
+    read.restype = wintypes.BOOL
+    block_size = 1024 * 1024
+    digest = sha256()
+    count = 0
+    if check:
+        check()
+    with mmap.mmap(-1, block_size) as buffer:
+        address = ctypes.addressof(ctypes.c_char.from_buffer(buffer))
+        fd = open_regular(path, os.O_RDONLY, uncached=True)
+        try:
+            opened = os.fstat(fd)
+            if not os.path.samestat(initial, opened) or (opened.st_size, opened.st_mtime_ns) != (
+                    initial.st_size, initial.st_mtime_ns):
+                raise SafetyError(f'File changed while opening uncached verification: {path}')
+            handle = msvcrt.get_osfhandle(fd)
+            size = wintypes.DWORD()
+            while True:
+                if check:
+                    check()
+                if not read(handle, address, block_size, ctypes.byref(size), None):
+                    error = ctypes.get_last_error()
+                    if error != ERROR_HANDLE_EOF:
+                        raise ctypes.WinError(error)
+                    break
+                count += size.value
+                digest.update(buffer[:size.value])
+                if size.value < block_size:
+                    break
+            if check:
+                check()
+            if count != initial.st_size:
+                raise SafetyError(f'File size changed during uncached verification: {path}')
+        finally:
+            os.close(fd)
+    return digest.hexdigest()
 
 
 @contextmanager
