@@ -246,6 +246,105 @@
   },
   "screenshots": {
     "grouped-source-occupied.png": "80e76081ff2a405feb13fb49a1a0def62dff0a65215864321d6931ffac17ca47",
-    "grouped-target-occupied.png": "7156a8c25cf8d39831cf41e267d8ce4d0314c04ae6bf70428640ee5f20bfa634"
+    "grouped-target-occupied.png": "7156a8c25cf8d39831cf41e267d8ce4d0314c04ae6bf70428640ee5f20bfa634",
+    "grouped-file-source-occupied.png": "5e1ee1486ac6b24edea0de843322e1461ab2d0c56c2fa13418d3383ffedb83d1",
+    "grouped-file-target-occupied.png": "05a01aef475ebdc91b8353f915019444dbaa3cb17563f2a10de748fa6a97749f"
+  },
+  "windows_file_retest": {
+    "commit": "db2827a",
+    "exe_sha256": "24da5cc065e73a365b01bb36f116171d6c07cc98601183b40fb2b6ee4e5c62a0",
+    "fixture": "Two small native NTFS files",
+    "cases": {
+      "source": {
+        "interrupt": {
+          "checkpoint": "source",
+          "completed_other_member": true,
+          "source_identity": [
+            3488306855421435856,
+            6192449490248618,
+            1797011858084329300
+          ]
+        },
+        "restart": {
+          "source_occupied": true,
+          "independent_identity_preserved": true,
+          "hashes": {
+            "left/a": {
+              "": "546900a472d8376a50d401b85685a4347915f538e658bccbe48bbd107da2a560"
+            },
+            "right/a": {
+              "": "f4e5b5b1dee2065a4796e6e2a1ffa075b3eedca78c77a37d524153fe1d4993dd"
+            },
+            "left/b": {
+              "": "dbbbaa038c48b52d31311e10cf1335f523f67e0637b7207f9b8b2c86f0d79828"
+            },
+            "right/b": {
+              "": "421349f0ccb5419a0a630b580ee1ebd6d6350144da266998a8df5c4bc95a3949"
+            }
+          },
+          "original_target_ids": {
+            "a": [
+              3488306855421435856,
+              2251799816299423,
+              1797011858089144700
+            ],
+            "b": [
+              3488306855421435856,
+              1970324839588769,
+              1797011858098269700
+            ]
+          },
+          "control": "d897f29dce33c0e0618f4c246902b8ead8555657d42ce2e211715f0b7c776729",
+          "persisted_history_empty": true
+        }
+      },
+      "target": {
+        "interrupt": {
+          "checkpoint": "target",
+          "completed_other_member": true,
+          "source_identity": [
+            3488306855421435856,
+            7036874420380586,
+            1797011865642593600
+          ]
+        },
+        "restart": {
+          "source_occupied": true,
+          "independent_identity_preserved": true,
+          "hashes": {
+            "left/a": {
+              "": "546900a472d8376a50d401b85685a4347915f538e658bccbe48bbd107da2a560"
+            },
+            "right/a": {
+              "": "f4e5b5b1dee2065a4796e6e2a1ffa075b3eedca78c77a37d524153fe1d4993dd"
+            },
+            "left/b": {
+              "": "dbbbaa038c48b52d31311e10cf1335f523f67e0637b7207f9b8b2c86f0d79828"
+            },
+            "right/b": {
+              "": "421349f0ccb5419a0a630b580ee1ebd6d6350144da266998a8df5c4bc95a3949"
+            }
+          },
+          "original_target_ids": {
+            "a": [
+              3488306855421435856,
+              2533274793010079,
+              1797011865646106500
+            ],
+            "b": [
+              3488306855421435856,
+              2251799816299425,
+              1797011865650620800
+            ]
+          },
+          "control": "d897f29dce33c0e0618f4c246902b8ead8555657d42ce2e211715f0b7c776729",
+          "persisted_history_empty": true
+        }
+      }
+    }
+  },
+  "linux_wsl_control": {
+    "passed": true,
+    "log_sha256": "5b0e6a975b387ce4b81bf8b0c7a6091c5a4aff6138cbab88b85bb74c972b6714"
   }
 }
