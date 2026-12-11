@@ -10,16 +10,16 @@ Die Windows-Aufnahmen stammen aus der vollständig entpackten EXE. Beide Ansicht
 
 | Ansicht | Anpassung und verbleibender Unterschied | Windows-Aufnahme |
 | --- | --- | --- |
-| Hauptfenster | Reihenfolge und Farbgruppen entsprechen der Referenz. Hilfe, Orteinstellungen, Übertragungen und Verbindungen stehen oben. Der Baum und die Dateiliste sind bezeichnet. Die Bereiche behalten eigene Ordner-Tabs. Laufwerksnamen, Fensterschaltflächen und Symbole des Windows-Dateisystems kommen von Windows. | [Hell](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/main-en-light-1.png), [Dunkel bei 150 %](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/main-de-dark-1.5.png) |
-| Orte | Eigene Leiste mit separater horizontaler Scrollspur. Windows zeigt Laufwerksbuchstaben, UNC-Freigaben und vorhandene Provider-Mounts. | [Orte](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/locations-en-light-1.5-small.png) |
-| Verbindungen | Direkt erreichbar. Die Windows-Ansicht zeigt Laufwerke, Server und Cloud-Orte im eigenen Fenster. | [Verbindungen](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/connections-de-light-1.png) |
-| Suche | Suchpfad und Dateimuster stehen nebeneinander im Formular. Gross-/Kleinschreibung ist anfänglich aus. Treffer enthalten den vollständigen Pfad. Windows verwendet einen eigenen Dialog mit Ergebnisliste. | [Hell](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/search-en-light-1.png), [Dunkel](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/search-de-dark-1.5.png), [Treffer](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/search-results-de-dark-1.png) |
-| iCloud | Nächster Schritt, Abbruch und der Unterschied zwischen Webanmeldung und App-Verbindung sind im Windows-Dialog sichtbar. Die Aufnahme zeigt den Einstieg ohne Kontoangaben. | [iCloud](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/icloud-de-light-1.png) |
-| Übertragungen | Gemeinsame Auslastung mit 1–4 und Statusfilter. Nach dem Entfernen abgeschlossener Karten richtet sich die Seitennavigation nach der verbleibenden Trefferzahl. | [Übertragungen](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/transfers-de-dark-1.5.png) |
-| Historie | Aktion, Ziel und Zeitpunkt stehen auf der Karte. Rückgängig bleibt für unterstützte Vorgänge verfügbar. Anbieter-Papierkorb-Einträge verweisen zur Wiederherstellung auf den Anbieter. Windows kann die Historie andocken oder als eigenes Fenster öffnen. | [Historie](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/history-en-light-1.png) |
-| Hilfe | Windows-Kürzel und Links zum Handbuch im eigenen Dialog. | [Hilfe](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/help-de-dark-1.png) |
+| Hauptfenster | Reihenfolge und Farbgruppen entsprechen der Referenz. Hilfe, Orteinstellungen, Übertragungen und Verbindungen stehen oben. Der Baum und die Dateiliste sind bezeichnet. Die Bereiche behalten eigene Ordner-Tabs. Laufwerksnamen, Fensterschaltflächen und Symbole des Windows-Dateisystems kommen von Windows. | [Hell](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/main-en-light-1.png), [Dunkel bei 150 %](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/main-de-dark-1.5.png) |
+| Orte | Eigene Leiste mit separater horizontaler Scrollspur. Windows zeigt Laufwerksbuchstaben, UNC-Freigaben und vorhandene Provider-Mounts. | [Orte](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/locations-en-light-1.5-small.png) |
+| Verbindungen | Direkt erreichbar. Die Windows-Ansicht zeigt Laufwerke, Server und Cloud-Orte im eigenen Fenster. | [Verbindungen](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/connections-de-light-1.png) |
+| Suche | Suchpfad und Dateimuster stehen nebeneinander im Formular. Gross-/Kleinschreibung ist anfänglich aus. Treffer enthalten den vollständigen Pfad. Windows verwendet einen eigenen Dialog mit Ergebnisliste. | [Hell](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/search-en-light-1.png), [Dunkel](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/search-de-dark-1.5.png), [Treffer](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/search-results-de-dark-1.png) |
+| iCloud | Nächster Schritt, Abbruch und der Unterschied zwischen Webanmeldung und App-Verbindung sind im Windows-Dialog sichtbar. Die Aufnahme zeigt den Einstieg ohne Kontoangaben. | [iCloud](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/icloud-de-light-1.png) |
+| Übertragungen | Gemeinsame Auslastung mit 1–4 und Statusfilter. Nach dem Entfernen abgeschlossener Karten richtet sich die Seitennavigation nach der verbleibenden Trefferzahl. | [Übertragungen](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/transfers-de-dark-1.5.png) |
+| Historie | Aktion, Ziel und Zeitpunkt stehen auf der Karte. Rückgängig bleibt für unterstützte Vorgänge verfügbar. Anbieter-Papierkorb-Einträge verweisen zur Wiederherstellung auf den Anbieter. Windows kann die Historie andocken oder als eigenes Fenster öffnen. | [Historie](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/history-en-light-1.png) |
+| Hilfe | Windows-Kürzel und Links zum Handbuch im eigenen Dialog. | [Hilfe](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/help-de-dark-1.png) |
 
-Die 19 Ansichten stammen aus dem vollständig entpackten Prüf-ZIP von `cd994f8`. Die Übersicht enthält Sprache, Modus, Abmessung und SHA-256 jeder Aufnahme. [Aufnahmen und Prüfsummen](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/captures.json)
+Die 19 Ansichten stammen aus dem vollständig entpackten Prüf-ZIP von `d400052`. Die Übersicht enthält Sprache, Modus, Abmessung und SHA-256 jeder Aufnahme. [Aufnahmen und Prüfsummen](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/captures.json)
 
 ## Abnahme und offene Varianten
 
@@ -40,7 +40,7 @@ Die bisherige Fallmatrix hat 158 Zeilen und dokumentiert 127 bestandene sowie 31
 - Google Drive bestätigte den Papierkorbzustand anhand der Objekt-IDs für Datei, nichtleeren Ordner und Google-Dokument. Die Kontroll-Datei blieb erreichbar. Die Wiederherstellung erfolgte beim Anbieter. Der Inhalt und der Google-Dokumenttyp blieben erhalten. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Lokales HTTPS-WebDAV lehnte das nicht vertrauenswürdige Zertifikat und das falsche Passwort getrennt ab. Der gültige Zugang öffnete den Bereich. Unicode-Upload und -Download stimmten überein. Der Test änderte den Windows-Zertifikatsspeicher nicht. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Drei lokale NTFS-Kopien und zwei HTTPS-WebDAV-Kopien nutzten dieselbe Warteschlange. Beim Senken auf 2 liefen alle begonnenen Vorgänge weiter. Der fünfte begann erst bei freiem Platz. Alle fünf Zielprüfsummen stimmten und die gespeicherte Grenze wurde erneut geladen. Der Lauf verwendete abgeglichenen Windows-Paketcode. [Einzelbeleg](../evidence/windows-goal-local/windows-708-mixed-queue-c99c270.json)
-- Im historischen Regressionsregister stehen 282 Fälle zur individuellen Prüfung aus. 10 haben dokumentierte offene Voraussetzungen, ein Fall ist teilbelegt und sieben Einzelergebnisse sind vollständig dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
+- Im historischen Regressionsregister stehen 280 Fälle zur individuellen Prüfung aus. 10 haben dokumentierte offene Voraussetzungen, ein Fall ist teilbelegt und neun Einzelergebnisse sind vollständig dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
 
 ## Automatisierter Vorlauf mit c99c270
 
@@ -56,7 +56,7 @@ Dropbox bestätigte eine gelöschte Datei und einen nichtleeren Ordner im native
 
 Die aktuellen Nachtests dokumentieren Entf im Pfadfeld und in der Dateiliste, Rückgängig, das Entfernen einer Verknüpfung und einer Auftragskarte per Tastatur, 80 sichtbare Einträge pro Liste und die FTP-Mehrfachauswahl im geöffneten Kontextmenü. [Einzelbelege](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)
 
-Alle 19 Ansichten wurden mit der entpackten EXE nach der Korrektur erneut aufgenommen. Bei 150 Prozent wurde der Qt-Prozess skaliert. [Windows-Bildübersicht](../../build/qa-macos-708-onedrive-20261211/windows-screenshots/captures.json)
+Alle 19 Ansichten wurden mit der entpackten EXE nach der Korrektur erneut aufgenommen. Bei 150 Prozent wurde der Qt-Prozess skaliert. [Windows-Bildübersicht](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/captures.json)
 
 SHA-256 des aktuellen ZIP `2a113f8e4faf0369a5932588726fb2d67fadae533b9c3d5dcb60ee352df9fa79`. [Windows-x64-ZIP](../../build/qa-macos-708-onedrive-20261211/windows/artifacts/OpenCommander-windows-x64.zip)
 
@@ -85,3 +85,23 @@ Die Windows-EXE zeigte bei 50 abgeschlossenen Aufträgen und einem manuell pausi
 REG-XP-016 wurde mit 11 MiB Testdaten im selben Paket nachgestellt. Nach einer vorbereiteten Pause mit 1 MiB bestätigte die EXE beim Wiederanlauf 6 MiB und meldete dann den vollen Datenträger. Nach Vergrössern des isolierten Testabbilds schloss der nächste EXE-Start denselben Auftrag ab. Ziel, Quelle und Kontroll-Datei wurden unabhängig geprüft. Ein Abbruch des ursprünglichen Prozesses in einer separaten Windows-VM und der Fortsetzen-Knopf nach ENOSPC sind weiterhin separat zu prüfen. [Nachweis](../evidence/windows-goal-local/windows-708-queue-pages-and-full-target-cd994f8.json)
 
 REG-XP-027 bestand mit zwei isolierten Dropbox-Dateien und einer lokalen Kontroll-Datei. Die Eigenschaften gehörten zur angeklickten Datei und stimmten in Typ, Pfad, Grösse und Änderungszeit mit dem Anbieter überein. Der Lauf verwendete nativen Windows-Qt-Code mit geprüftem Gleichstand zur EXE. [Dropbox-Einzelbeleg](../evidence/windows-goal-local/reg-xp-027-dropbox-properties-cd994f8.json)
+
+## Google-Drive-Verknüpfungen in der Windows-Grössenberechnung
+
+Mit Produktcommit `cd994f8` zeigte der native Windows-Eigenschaftendialog 354 Byte, drei Dateien und drei Ordner. Der Inhalt am Ziel der Google-Drive-Verknüpfung floss mit 255 Byte in diese Summe ein. Der Nachtest mit `d400052` zeigte 99 Byte, zwei Dateien, zwei Ordner und keinen Fehler. Er las auch einen japanischen Ordnernamen exakt. [Vorher und Nachher](../evidence/windows-goal-local/reg-xp-028-google-drive-shortcuts-d400052.json)
+
+Bei einer separaten fehlgeschlagenen Anbieterabfrage für einen Unterordner blieb die verfügbare Summe von 99 Byte sichtbar und der Dialog zeigte einen Zugriffsfehler. Die beiden Läufe verwendeten native Qt-Dialoge mit dem Code aus der entpackten EXE. [Vollständiges Resultat](../../build/qa-macos-708-drive-size-utf8-20261211/drive-properties-shortcuts-excluded.png) · [Teilresultat](../../build/qa-macos-708-drive-size-utf8-20261211/drive-properties-partial-listing.png)
+
+Aktuelles Windows-x64-Prüf-ZIP aus `d400052` mit SHA-256 `27d9806da6870e58fc62f339bb6cd386845da603067192696bd6a39f87af785a`. [Paket](../../build/qa-macos-708-drive-size-utf8-20261211/windows/artifacts/OpenCommander-windows-x64.zip)
+
+Die 19 Ansichten aus Deutsch und Englisch, Hell und Dunkel sowie 100 und 150 Prozent wurden mit der neu entpackten EXE erneut aufgenommen. [Bildübersicht des aktuellen Pakets](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/captures.json)
+
+REG-XP-101 bestand erneut im nativen Windows-Lauf. F5 startete den Dropbox-Download in den lokalen Zielordner. Nach dem kontrollierten Ausfall der echten HTTPS-Verbindung schloss derselbe Auftrag bytegenau ab. Die lokale Kontroll-Datei und genau ein Historieneintrag blieben erhalten. [Dropbox-Nachweis](../evidence/windows-goal-local/reg-xp-028-google-drive-shortcuts-d400052.json)
+
+Gezielte Cloud- und Eigenschaftentests unter Windows ergaben 42 bestanden, 0 fehlgeschlagen und 0 übersprungen.
+
+Windows-UI- und Cloud-Nachlauf mit dem ersten Korrekturcommit ergaben 256 bestanden, 0 fehlgeschlagen und 0 übersprungen.
+
+Linux-Kontrolllauf in WSL2 ergaben 42 bestanden, 0 fehlgeschlagen und 0 übersprungen.
+
+Automatisierter Windows-Gesamtlauf für d400052 ergaben 742 bestanden, 0 fehlgeschlagen und 8 übersprungen.

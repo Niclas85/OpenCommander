@@ -1,0 +1,117 @@
+{
+  "case": "REG-XP-028",
+  "product_commit": "d400052",
+  "windows_version": "0.3.25rc13 x64",
+  "zip_sha256": "27d9806da6870e58fc62f339bb6cd386845da603067192696bd6a39f87af785a",
+  "exe_sha256": "26ef3b8c4d7b2db1485e5ec0cb6db5616f24b8b84d3d5a810c670943c08f60ff",
+  "live_baseline_cd994f8": {
+    "case": "REG-XP-028",
+    "verified_live_drive_shortcut": true,
+    "native_windows_qt_with_verified_package_code": true,
+    "own_file_bytes_excluding_shortcut": 99,
+    "own_directory_count_excluding_shortcut": 2,
+    "outside_directory_bytes": 255,
+    "observed": [
+      "Complete: 354 B (354 Bytes)",
+      "3 files, 3 folders, 0 access errors"
+    ],
+    "matched_mac_behavior": false,
+    "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa",
+    "original_profile_unchanged": true,
+    "synthetic_fixture_removed": true
+  },
+  "first_correction_3948290": {
+    "case": "REG-XP-028",
+    "verified_live_drive_shortcut": true,
+    "native_windows_qt_with_verified_package_code": true,
+    "own_file_bytes_excluding_shortcut": 99,
+    "own_directory_count_excluding_shortcut": 2,
+    "outside_directory_bytes": 255,
+    "observed": [
+      "Complete: 99 B (99 Bytes)",
+      "2 files, 2 folders, 0 access errors"
+    ],
+    "matched_mac_behavior": true,
+    "simulated_read_denial_count": 1,
+    "partial_count_kept_available_bytes": true,
+    "shortcut_target_unchanged": true,
+    "exe_sha256": "431723311332c1e70f1933424af8b0ee496e451add4bb4970e30f54c7adae642",
+    "original_profile_unchanged": true,
+    "synthetic_fixture_removed": true
+  },
+  "corrected_live_windows": {
+    "case": "REG-XP-028",
+    "verified_live_drive_shortcut": true,
+    "native_windows_qt_with_verified_package_code": true,
+    "own_file_bytes_excluding_shortcut": 99,
+    "own_directory_count_excluding_shortcut": 2,
+    "outside_directory_bytes": 255,
+    "observed": [
+      "Complete: 99 B (99 Bytes)",
+      "2 files, 2 folders, 0 access errors"
+    ],
+    "matched_mac_behavior": true,
+    "real_provider_read_failure_for_one_child": 1,
+    "partial_count_kept_available_bytes": true,
+    "unicode_folder_was_listed_by_its_exact_name": true,
+    "shortcut_target_unchanged": true,
+    "exe_sha256": "26ef3b8c4d7b2db1485e5ec0cb6db5616f24b8b84d3d5a810c670943c08f60ff",
+    "original_profile_unchanged": true,
+    "synthetic_fixture_removed": true
+  },
+  "properties_png_sha256": {
+    "drive-properties-shortcuts-excluded.png": "27768a523dec06ef268e0d079b5eac21d1be890b7a2152653e71496d782f9a17",
+    "drive-properties-partial-listing.png": "2a490e511cc171338d19bd0aabb5ea79ebe20e2bda159da70761d62e924b9cb0"
+  },
+  "windows_qt_properties_and_cloud_latest": {
+    "tests": 42,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 42
+  },
+  "windows_shared_ui_properties_and_cloud_at_3948290": {
+    "tests": 256,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 256
+  },
+  "linux_wsl2_properties_and_cloud_latest": {
+    "tests": 42,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 42
+  },
+  "windows_full_suite_latest": {
+    "tests": 750,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 8,
+    "passed": 742
+  },
+  "windows_screenshot_count_latest": 19,
+  "dropbox_F5_regression_101": {
+    "case": "CLOUD-04",
+    "physical_qt_F5_event_started_copy": true,
+    "one_verified_final_history_entry": true,
+    "same_job_after_F5_and_resume": true,
+    "status": "passed_live_provider_branch",
+    "actual_provider_tls_tunnels": 6,
+    "isolated_connection_attempts_rejected": 10,
+    "bytes_written_before_transport_cut": 1048576,
+    "native_timer_gap_ms": 484.0,
+    "native_timer_samples": 16,
+    "visible_list_error_and_retry": true,
+    "independent_route_and_local_pane_remained_usable": true,
+    "interrupted_transfer_remained_blocked_without_final_output": true,
+    "production_retry_and_resume_restored_list_and_copy": true,
+    "provider_source_and_local_sha256_match": true,
+    "no_duplicate_output": true,
+    "isolated_provider_fixture_removed": true,
+    "original_account_config_unchanged": true,
+    "provider": "dropbox",
+    "app_binary_sha256": "26ef3b8c4d7b2db1485e5ec0cb6db5616f24b8b84d3d5a810c670943c08f60ff"
+  }
+}
