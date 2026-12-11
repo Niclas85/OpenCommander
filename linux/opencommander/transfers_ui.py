@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 from collections import Counter
 
-from PySide6.QtCore import Qt, QThreadPool, QTimer
+from PySide6.QtCore import Qt, QEvent, QThreadPool, QTimer
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
@@ -347,7 +347,9 @@ class TransferOverview(QWidget):
         self.toggle = QToolButton()
         self.toggle.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         self.toggle.setCheckable(True)
-        self.toggle.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.toggle.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        self.toggle.setMinimumWidth(72)
+        self.toggle.installEventFilter(self)
         header = QHBoxLayout()
         header.addWidget(self.toggle, 1)
         self.body = QWidget()
@@ -411,6 +413,17 @@ class TransferOverview(QWidget):
         self.timer = QTimer(self)
         self.timer.setInterval(250)
         self.timer.timeout.connect(self.render)
+
+    def eventFilter(self, watched, event):
+        if watched is self.toggle and event.type() == QEvent.Resize:
+            self.update_summary_text()
+        return super().eventFilter(watched, event)
+
+    def update_summary_text(self):
+        summary = self.toggle.accessibleName()
+        if summary:
+            self.toggle.setText(self.toggle.fontMetrics().elidedText(
+                summary, Qt.ElideRight, max(20, self.toggle.width() - 34)))
 
     def set_expanded(self, expanded, save=True):
         self.body.setVisible(expanded and bool(self.cards))
@@ -691,7 +704,10 @@ class TransferOverview(QWidget):
             parts.append(f'{paused} {"gespeichert" if de else "saved"}')
         if counts['blocked']:
             parts.append(f'{counts["blocked"]} {"Fehler" if de else "errors"}')
-        self.toggle.setText(('Übertragungen' if de else 'Transfers') + ' · ' + (' · '.join(parts) or f'{counts["complete"]} {"abgeschlossen" if de else "completed"}'))
+        summary = ('Übertragungen' if de else 'Transfers') + ' · ' + (' · '.join(parts) or f'{counts["complete"]} {"abgeschlossen" if de else "completed"}')
+        self.toggle.setAccessibleName(summary)
+        self.toggle.setToolTip(summary)
+        self.update_summary_text()
         limit = self.parallel.checkedId()
         self.parallel_label.setText(f'Parallel: {active}/{limit}')
         self.body.setVisible(self.toggle.isChecked() and bool(self.cards))

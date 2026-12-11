@@ -1085,6 +1085,11 @@ class MainWindow(QMainWindow):
         tools_menu = QMenu(tools_button)
         tools_menu.addAction(self.actions['compare'])
         tools_menu.addAction(self.actions['multi_rename'])
+        if os.name == 'nt':
+            tools_menu.addSeparator()
+            self.tool_transfers = tools_menu.addAction('', self.show_transfers)
+            self.tool_connections = tools_menu.addAction('', self.connections)
+            tools_menu.addAction(self.actions['help'])
         tools_button.setMenu(tools_menu)
         tools_button.setProperty('actionKind', 'tools')
         self.tools_button = tools_button
@@ -1111,7 +1116,16 @@ class MainWindow(QMainWindow):
             self.toolbar.addWidget(tools_button)
         self.toolbar.addAction(self.actions['hidden'])
         self.toolbar.widgetForAction(self.actions['hidden']).setFocusPolicy(Qt.StrongFocus)
-        chrome_layout.addWidget(self.toolbar)
+        if os.name == 'nt':
+            self.toolbar_scroll = QScrollArea()
+            self.toolbar_scroll.setObjectName('toolbarScroll')
+            self.toolbar_scroll.setWidgetResizable(True)
+            self.toolbar_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            self.toolbar_scroll.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+            self.toolbar_scroll.setWidget(self.toolbar)
+            chrome_layout.addWidget(self.toolbar_scroll)
+        else:
+            chrome_layout.addWidget(self.toolbar)
         self.places = QHBoxLayout()
         places_widget = QWidget()
         places_widget.setObjectName('places')
@@ -1324,7 +1338,11 @@ class MainWindow(QMainWindow):
         self.location_settings_button.setText(label)
         if os.name == 'nt':
             for control in (self.header_help_button, self.transfer_button, self.connections_button):
+                control.setVisible(not short)
                 control.setMaximumWidth(110 if compact else 167)
+            needs_scroll = self.toolbar.sizeHint().width() > width - 36
+            bar = self.toolbar_scroll.horizontalScrollBar()
+            self.toolbar_scroll.setFixedHeight(self.toolbar.sizeHint().height() + (bar.sizeHint().height() if needs_scroll else 0))
 
     def show_transfers(self):
         self.transfers.toggle.setChecked(True)
@@ -2194,6 +2212,9 @@ class MainWindow(QMainWindow):
         self.header_help_button.setText(self.tr_key('help'))
         self.transfer_button.setText('Übertragungen' if de else 'Transfers')
         self.connections_button.setText('Verbindungen' if de else 'Connections')
+        if os.name == 'nt':
+            self.tool_transfers.setText(self.transfer_button.text())
+            self.tool_connections.setText(self.connections_button.text())
         self.locations_label.setText('Orte' if de else 'Locations')
         self.update_header_layout(self.width())
         self.tools_button.setText('Werkzeuge' if self.language == 'de' else 'Tools')
@@ -2204,6 +2225,7 @@ class MainWindow(QMainWindow):
         for key, de, en in [('search', 'Suchen', 'Search'), ('compare', 'Ordner vergleichen', 'Compare folders'), ('multi_rename', 'Mehrfach umbenennen', 'Multi-rename')]:
             self.actions[key].setText(de if self.language == 'de' else en)
         self.actions['open_with'].setText('Öffnen mit …' if self.language == 'de' else 'Open with …')
+        self.update_header_layout(self.width())
         self.mode.set_labels(self.tr_key('copy'), self.tr_key('move'))
         self.mode_label.setText('Beim Ziehen:' if self.language == 'de' else 'When dragging:')
         self.mode.setToolTip('Gilt für Drag & Drop. F5 kopiert, F6 verschiebt unabhängig davon.' if self.language == 'de' else

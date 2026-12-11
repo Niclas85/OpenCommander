@@ -892,7 +892,10 @@ def test_mouse_gesture_starts_drag_and_transfers(window, app, move, target_kind)
     assert not (destination / 'Grüße.txt').exists()
     assert (left.directory / 'Grüße.txt').exists()
     assert len(window.engine.transfers.jobs()) == before  # Holding never creates a copy.
-    assert drag.ghost.pos() == drag.root.mapFromGlobal(point) + QPoint(14, 14)
+    offset = drag.root.mapFromGlobal(point) + QPoint(14, 14)
+    assert drag.ghost.pos() == QPoint(max(0, min(offset.x(), drag.root.width() - drag.ghost.width())),
+                                      max(0, min(offset.y(), drag.root.height() - drag.ghost.height())))
+    assert drag.root.rect().contains(drag.ghost.geometry())
     QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
     wait(app, lambda: not window.busy)
     assert drag.finished and left.table.file_drag is None
