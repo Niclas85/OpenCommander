@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 20 | 204 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 21 | 203 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -642,3 +642,9 @@ REG-CLOUD-30 und REG-CLOUD-35 sind teilweise belegt. Der frühere Windows-Build 
 Die native Qt-Prüfung zeigte den Menüpunkt und bestätigte null Aufrufe beim Abbruch vor der Bestätigung. Der kontrollierte rclone-Ersatzprozess sah je bestätigtem Versuch genau einen Aufruf. Nach Abbruch eines bereits gestarteten Versuchs zeigte die App die Warnung zum möglichen Link. Quelle und Kontrolle blieben bytegleich. 94 gezielte Windows-Tests und der Paketstart bestanden. Ein entsprechend fehlernder Live-Anbieter und die tatsächliche Freigabesperre eines Testkontos stehen aus. [Prüfprotokoll](../evidence/windows-goal-local/reg-cloud-30-35-share-confirmation-717728b.json) · [HTTP-503-Dialog](../../build/qa-cloud-share-outcome-717728b/native/onedrive-503/dialog.png) · [HTTP-403-Kontorichtlinie](../../build/qa-cloud-share-outcome-717728b/native/onedrive-policy-403/dialog.png) · [Paketmanifest](../../build/qa-cloud-share-outcome-717728b/artifacts/SHA256SUMS-unpacked)
 
 Der automatisierte Windows-Gesamtlauf für `e4491ac` schloss mit 899 bestandenen und 8 übersprungenen Tests ab. Alle 907 IDs wurden gegen 57 JUnit-Dateien abgeglichen. [Automatisierter Gesamtlauf](../evidence/windows-goal-local/windows-automated-suite-e4491ac.json)
+
+## Öffentliche Freigabe über die bestätigte Cloud-ID
+
+REG-CLOUD-42 ist teilweise belegt. Unter `717728b` traf der frühere pfadbasierte Schreibaufruf im kontrollierten Vergleich den inzwischen eingesetzten Ersatz. Mit `c1f3d91` prüfen Google Drive, Dropbox und OneDrive den angezeigten Eintrag vor dem Schreiben. Bei einem bereits sichtbaren Namenswechsel wurde keine Freigabe gesendet. Wenn sich die Namen erst nach der Prüfung änderten, traf der einzelne Schreibaufruf die bestätigte Objekt-ID. SHA-256 des Originals und des Ersatzes blieb gleich. Der kontrollierte Adapter bestätigte einen Google-Leselink ohne Auffindbarkeit, den Graph-Aufruf mit geerbten Berechtigungen sowie die Wiederverwendung des bestehenden Dropbox-Viewer-Links.
+
+In Windows bieten direkt verbundene Konten die Freigabe nur bei verifizierbarer Objekt-ID an. Freigaben für externe Mounts lassen sich über die Anbieterwebsite verwalten. Der native Nachtest verwendete tatsächliche Qt-Menüs und einen kontrollierten HTTPS-Adapter. Es entstanden keine Anbieterfreigaben. 111 gezielte Windows-Tests und der Paketstart bestanden. Die Live-Variante mit Namenswechsel, externer Rechteprüfung und Widerruf bleibt offen. [Prüfprotokoll](../evidence/windows-goal-local/reg-cloud-42-object-bound-share-c1f3d91.json) · [Abgewiesener Namenswechsel](../../build/qa-cloud-share-object-c1f3d91/native/drive-before/share.png) · [Paketmanifest](../../build/qa-cloud-share-object-c1f3d91/artifacts/SHA256SUMS-unpacked)

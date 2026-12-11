@@ -1,0 +1,282 @@
+{
+  "case": "REG-CLOUD-42",
+  "package": {
+    "product_commit": "c1f3d91",
+    "baseline_manifest_sha256": "64e904352e27d0336c72058a2b647930d59330d772cbfca4cc100aca070b8afd",
+    "unpacked_manifest_sha256": "825fbd931ea86dd4e9208974052a9e37e828bea39f14c04b3bedd21139aa7029",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "b28dee6030dd86a06c7f2f93ea787931688d4dc790ba2cc241d07f660db447c0",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions",
+          "opencommander.cloud_trash",
+          "opencommander.main"
+        ],
+        "sha256": "b28dee6030dd86a06c7f2f93ea787931688d4dc790ba2cc241d07f660db447c0"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions",
+          "opencommander.cloud_trash"
+        ],
+        "sha256": "b6ecbfd53ffbf302e632a6d8a72440103a7c6931a0d10112bad5a294134031c7"
+      }
+    }
+  },
+  "baseline": {
+    "product_commit": "717728b",
+    "baseline_manifest_sha256": "98c2c3553d2330ffc2545658ce6664f694f89e93888a6e9d1683acfe0702e42c",
+    "unpacked_manifest_sha256": "64e904352e27d0336c72058a2b647930d59330d772cbfca4cc100aca070b8afd",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "50f1e741e94d90b4b5696ee3340e9de322b664d74be045615a83b92694292f40",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions",
+          "opencommander.cloud_listing"
+        ],
+        "sha256": "50f1e741e94d90b4b5696ee3340e9de322b664d74be045615a83b92694292f40"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions",
+          "opencommander.cloud_listing"
+        ],
+        "sha256": "ad91a342f04109140f4ec98c20db3ff9e7babff4cfa9ace2bae841870aa485cf"
+      }
+    }
+  },
+  "backend": "Controlled native Qt menu and HTTPS adapter, no network writes or public links",
+  "cases": {
+    "drive-baseline": {
+      "message": "Freigabelink bereit. Jeder mit dem Link kann lesen. / Share link ready; anyone with the link can read.",
+      "link": "https://drive.google.com/open?id=Replacement_19",
+      "copy": true,
+      "opened": true,
+      "transport_calls": [
+        {
+          "writable": true,
+          "path": "/old/path-only",
+          "body": {
+            "path": "Freigabe 日本語 %.txt"
+          }
+        }
+      ],
+      "public_permissions": {
+        "Replacement_19": "reader"
+      },
+      "listing_requests": 0,
+      "sha256": {
+        "original": "8b8d55dd7fb8202188ee94fc21d28ee8e65f2c27eb47cc1b3e0372c550950a44",
+        "replacement": "0d1af71b352b870905e5a6cfb9e090d22ec600b226d25cdccc9286a11b74b50e"
+      },
+      "still_private": "Original_41"
+    },
+    "drive-before": {
+      "message": "Online-Element oder Verbindung hat sich geändert. Ordner neu laden. / Cloud item or connection changed. Reload the folder.",
+      "link": "",
+      "copy": false,
+      "opened": false,
+      "transport_calls": [],
+      "public_permissions": {},
+      "listing_requests": 1,
+      "sha256": {
+        "original": "8b8d55dd7fb8202188ee94fc21d28ee8e65f2c27eb47cc1b3e0372c550950a44",
+        "replacement": "0d1af71b352b870905e5a6cfb9e090d22ec600b226d25cdccc9286a11b74b50e"
+      },
+      "still_private": "Replacement_19"
+    },
+    "drive-after": {
+      "message": "Freigabelink bereit. Jeder mit dem Link kann lesen. / Share link ready; anyone with the link can read.",
+      "link": "https://drive.google.com/open?id=Original_41&resourcekey=RESOURCE_9",
+      "copy": true,
+      "opened": true,
+      "transport_calls": [
+        {
+          "host": "www.googleapis.com",
+          "path": "/drive/v3/files/Original_41",
+          "body": null,
+          "writable": false
+        },
+        {
+          "host": "www.googleapis.com",
+          "path": "/drive/v3/files/Original_41/permissions",
+          "body": {
+            "type": "anyone",
+            "role": "reader",
+            "allowFileDiscovery": false
+          },
+          "writable": true
+        }
+      ],
+      "public_permissions": {
+        "Original_41": "reader"
+      },
+      "listing_requests": 1,
+      "sha256": {
+        "original": "8b8d55dd7fb8202188ee94fc21d28ee8e65f2c27eb47cc1b3e0372c550950a44",
+        "replacement": "0d1af71b352b870905e5a6cfb9e090d22ec600b226d25cdccc9286a11b74b50e"
+      },
+      "still_private": "Replacement_19"
+    },
+    "dropbox-before": {
+      "message": "Online-Element oder Verbindung hat sich geändert. Ordner neu laden. / Cloud item or connection changed. Reload the folder.",
+      "link": "",
+      "copy": false,
+      "opened": false,
+      "transport_calls": [],
+      "public_permissions": {},
+      "listing_requests": 1,
+      "sha256": {
+        "original": "8b8d55dd7fb8202188ee94fc21d28ee8e65f2c27eb47cc1b3e0372c550950a44",
+        "replacement": "0d1af71b352b870905e5a6cfb9e090d22ec600b226d25cdccc9286a11b74b50e"
+      },
+      "still_private": "id:Replacement_19"
+    },
+    "dropbox-after": {
+      "message": "Freigabelink bereit. Jeder mit dem Link kann lesen. / Share link ready; anyone with the link can read.",
+      "link": "https://www.dropbox.com/scl/fi/fixture-test-only",
+      "copy": true,
+      "opened": true,
+      "transport_calls": [
+        {
+          "host": "api.dropboxapi.com",
+          "path": "/2/sharing/create_shared_link_with_settings",
+          "body": {
+            "path": "id:Original_41",
+            "settings": {
+              "audience": "public",
+              "access": "viewer"
+            }
+          },
+          "writable": true
+        }
+      ],
+      "public_permissions": {
+        "id:Original_41": "reader"
+      },
+      "listing_requests": 1,
+      "sha256": {
+        "original": "8b8d55dd7fb8202188ee94fc21d28ee8e65f2c27eb47cc1b3e0372c550950a44",
+        "replacement": "0d1af71b352b870905e5a6cfb9e090d22ec600b226d25cdccc9286a11b74b50e"
+      },
+      "still_private": "id:Replacement_19"
+    },
+    "onedrive-before": {
+      "message": "Online-Element oder Verbindung hat sich geändert. Ordner neu laden. / Cloud item or connection changed. Reload the folder.",
+      "link": "",
+      "copy": false,
+      "opened": false,
+      "transport_calls": [],
+      "public_permissions": {},
+      "listing_requests": 1,
+      "sha256": {
+        "original": "8b8d55dd7fb8202188ee94fc21d28ee8e65f2c27eb47cc1b3e0372c550950a44",
+        "replacement": "0d1af71b352b870905e5a6cfb9e090d22ec600b226d25cdccc9286a11b74b50e"
+      },
+      "still_private": "Drive!cart#Drive!Replacement_19"
+    },
+    "onedrive-after": {
+      "message": "Freigabelink bereit. Jeder mit dem Link kann lesen. / Share link ready; anyone with the link can read.",
+      "link": "https://1drv.ms/u/fixture-only",
+      "copy": true,
+      "opened": true,
+      "transport_calls": [
+        {
+          "host": "graph.microsoft.com",
+          "path": "/v1.0/drives/Drive!cart/items/Drive!Original_41",
+          "body": null,
+          "writable": false
+        },
+        {
+          "host": "graph.microsoft.com",
+          "path": "/v1.0/drives/Drive!cart/items/Drive!Original_41/createLink",
+          "body": {
+            "type": "view",
+            "scope": "anonymous",
+            "retainInheritedPermissions": true
+          },
+          "writable": true
+        }
+      ],
+      "public_permissions": {
+        "Drive!cart#Drive!Original_41": "reader"
+      },
+      "listing_requests": 1,
+      "sha256": {
+        "original": "8b8d55dd7fb8202188ee94fc21d28ee8e65f2c27eb47cc1b3e0372c550950a44",
+        "replacement": "0d1af71b352b870905e5a6cfb9e090d22ec600b226d25cdccc9286a11b74b50e"
+      },
+      "still_private": "Drive!cart#Drive!Replacement_19"
+    },
+    "dropbox-existing": {
+      "message": "Freigabelink bereit. Jeder mit dem Link kann lesen. / Share link ready; anyone with the link can read.",
+      "link": "https://www.dropbox.com/scl/fi/fixture-test-only",
+      "copy": true,
+      "opened": true,
+      "transport_calls": [
+        {
+          "host": "api.dropboxapi.com",
+          "path": "/2/sharing/create_shared_link_with_settings",
+          "body": {
+            "path": "id:Original_41",
+            "settings": {
+              "audience": "public",
+              "access": "viewer"
+            }
+          },
+          "writable": true
+        },
+        {
+          "host": "api.dropboxapi.com",
+          "path": "/2/sharing/list_shared_links",
+          "body": {
+            "path": "id:Original_41",
+            "direct_only": true
+          },
+          "writable": false
+        }
+      ],
+      "public_permissions": {
+        "id:Original_41": "reader"
+      },
+      "listing_requests": 1,
+      "sha256": {
+        "original": "8b8d55dd7fb8202188ee94fc21d28ee8e65f2c27eb47cc1b3e0372c550950a44",
+        "replacement": "0d1af71b352b870905e5a6cfb9e090d22ec600b226d25cdccc9286a11b74b50e"
+      },
+      "still_private": "id:Replacement_19"
+    }
+  },
+  "screenshots_sha256": {
+    "native/drive-after/share.png": "5db267f0d5e161bb18d1a7ae4384d826b515b44328bced83c35fa90a6db8c91e",
+    "native/drive-baseline/share.png": "0f47eccce127de2ed53f21179fe6cf1e77650e12b3d080cfe8520ffb6275f7b2",
+    "native/drive-before/share.png": "d4cbc852ca3bf0f28be532749ed33515db331c660315f0f633bb6848ae130286",
+    "native/dropbox-after/share.png": "8e2bb2648a5fda7cf33f3fe3e1d198d66836c66b8a6358eaedd3efb43e08a265",
+    "native/dropbox-before/share.png": "f29492e3d98541c3446b19b475fef9bf90bc2b097a5a64828cd8022dfc073ee4",
+    "native/dropbox-existing/share.png": "8e2bb2648a5fda7cf33f3fe3e1d198d66836c66b8a6358eaedd3efb43e08a265",
+    "native/onedrive-after/share.png": "f6f22af5eb7174a50e7331dac0fc545b65b6337e759bb327e2362af7d822ed4d",
+    "native/onedrive-before/share.png": "0eb0311e6c844073f895416c73aa6b24dbd838196c75e9e93ec79e61058de011"
+  },
+  "targeted_windows_tests": {
+    "tests": 111,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "package_start": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_junit_sha256": "5891eac39ee24b5b36fa3157f121ba5f2d2e12c4061ab3aeceecf6e83c06040a",
+  "version": "Windows 0.3.25rc13 x64",
+  "status": "partial",
+  "pending": "Live rename race, independently verified provider permissions, and revocation using real synthetic test objects."
+}
