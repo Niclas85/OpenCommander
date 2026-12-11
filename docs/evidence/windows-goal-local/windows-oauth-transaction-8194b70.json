@@ -1,0 +1,133 @@
+{
+  "package": {
+    "product_commit": "8194b70",
+    "archive_sha256": "a12f19f558e68e3e6da682532db0c01be515d3f87f62f8e0ee507023ce7d7b2f",
+    "file_count": 677,
+    "mode": "Both EXEs rebuilt using the 0.3.25rc13 Windows specs. Unchanged files were verified and reused from b1adea8.",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "47a79b10bda729622fd877a714134cc2191f23f4fa60fc1ff0944041829fe650",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.online_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "47a79b10bda729622fd877a714134cc2191f23f4fa60fc1ff0944041829fe650"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.online_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "fd973b9b6d89b8e439a9a82ec4d7a71f96984528fe448adebb5d429793515cdc"
+      }
+    },
+    "omitted_python_cache_entries": []
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted": {
+    "oauth": {
+      "passed": 57,
+      "junit_sha256": "817580e5a9d8d7e3a45561af26084504bf9e9b172fa2cf377b1af68daa65de81"
+    },
+    "support": {
+      "passed": 4,
+      "junit_sha256": "eb3e95e40c4102b0e4e718013198666676af98245be6ba03eaa98ad4956de0b6"
+    }
+  },
+  "real_oauth_backend": {
+    "package_commit": "8194b70",
+    "verified_modules": [
+      "online_ui",
+      "ui",
+      "rclone_runtime",
+      "public_oauth",
+      "server_connections",
+      "native_oauth"
+    ],
+    "scope": "Actual bundled backend, browser dispatch intercepted before user login.",
+    "variants": {
+      "drive": {
+        "browser_callback_observed": true,
+        "opened_external_browser": false,
+        "aborted_existing_file_unchanged": true,
+        "staging_gone": true,
+        "abort_seconds": 0.203
+      },
+      "dropbox": {
+        "browser_callback_observed": true,
+        "opened_external_browser": false,
+        "aborted_existing_file_unchanged": true,
+        "staging_gone": true,
+        "abort_seconds": 0.125
+      }
+    }
+  },
+  "synthetic_icloud_replies": {
+    "package_commit": "8194b70",
+    "verified_modules": [
+      "ui",
+      "online_ui",
+      "rclone_runtime",
+      "cloud_config",
+      "server_connections"
+    ],
+    "variants": {
+      "http-503": {
+        "category": "vorübergehend nicht erreichbar",
+        "notice": "iCloud ist vorübergehend nicht erreichbar. Netzwerk prüfen und erneut versuchen. / iCloud is temporarily unavailable. Check the network and try again.",
+        "explicit_retry_reached_password": true,
+        "profile_saved": false
+      },
+      "connection-refused": {
+        "category": "vorübergehend nicht erreichbar",
+        "notice": "iCloud ist vorübergehend nicht erreichbar. Netzwerk prüfen und erneut versuchen. / iCloud is temporarily unavailable. Check the network and try again.",
+        "explicit_retry_reached_password": true,
+        "profile_saved": false
+      },
+      "missing-cookies": {
+        "category": "Webzugriff nicht bestätigt",
+        "notice": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+        "explicit_retry_reached_password": true,
+        "profile_saved": false
+      },
+      "device-approval-colon": {
+        "category": "Webzugriff nicht bestätigt",
+        "notice": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+        "explicit_retry_reached_password": true,
+        "profile_saved": false
+      },
+      "device-approval-parentheses": {
+        "category": "Webzugriff nicht bestätigt",
+        "notice": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+        "explicit_retry_reached_password": true,
+        "profile_saved": false
+      },
+      "missing-webauth-cookie": {
+        "category": "Webzugriff nicht bestätigt",
+        "notice": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+        "explicit_retry_reached_password": true,
+        "profile_saved": false
+      }
+    },
+    "scope": "Native Windows Qt and real child process with only synthetic provider replies."
+  },
+  "icloud_screenshots": {
+    "icloud-error-connection-refused.png": "ec92b97594af7735229b922ab409caa3caa7fa52640eb7374c83cfa59c337d94",
+    "icloud-error-device-approval-colon.png": "7c683aba3b256822e66061182ed18c7da0e1c6473981cacafcef7a94b0206a8b",
+    "icloud-error-device-approval-parentheses.png": "7c683aba3b256822e66061182ed18c7da0e1c6473981cacafcef7a94b0206a8b",
+    "icloud-error-http-503.png": "f5e0f95e4803ebaf698005828121d73f23adede2bf31da740af5d962b9194d5c",
+    "icloud-error-missing-cookies.png": "7c683aba3b256822e66061182ed18c7da0e1c6473981cacafcef7a94b0206a8b",
+    "icloud-error-missing-webauth-cookie.png": "7c683aba3b256822e66061182ed18c7da0e1c6473981cacafcef7a94b0206a8b"
+  },
+  "test_fixture_commit": "8a43fa1",
+  "latest_full_run": "Pending local test volume space; predecessor b1adea8 passed 815, skipped 8.",
+  "packaging_recovery": "The first ZIP build ran out of disk space. The incomplete attempt was removed and the two already checked binaries were reused. All 677 final ZIP members were verified."
+}
