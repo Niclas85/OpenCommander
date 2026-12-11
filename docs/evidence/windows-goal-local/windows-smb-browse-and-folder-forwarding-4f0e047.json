@@ -1,0 +1,134 @@
+{
+  "cases": [
+    "REG-NAS-04",
+    "REG-NAS-11",
+    "REG-NAV-04"
+  ],
+  "package": {
+    "product_commit": "4f0e047",
+    "archive_sha256": "bba380c791ce24a3313a2569a6d10bf71b2a3e7d150522807324db3fb935405e",
+    "file_count": 677,
+    "mode": "Both EXEs rebuilt using the 0.3.25rc13 Windows specs. Unchanged files were verified and reused from db63413.",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "fb2c991aa8794e5a9dce041a20f58c05f623182fca2b22de29095c544050c561",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "fb2c991aa8794e5a9dce041a20f58c05f623182fca2b22de29095c544050c561"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store"
+        ],
+        "sha256": "aa13ef1f09a7cc3967832d13eaba360f79786b0d8a8d8b861d1d555303403ac1"
+      }
+    },
+    "omitted_python_cache_entries": [
+      "OpenCommander/source/linux/opencommander/__pycache__/__init__.cpython-312.pyc",
+      "OpenCommander/source/linux/opencommander/__pycache__/platform_support.cpython-312.pyc",
+      "OpenCommander/source/linux/opencommander/__pycache__/public_oauth.cpython-312.pyc"
+    ]
+  },
+  "matched_exe_modules": [
+    "ui",
+    "filesystem",
+    "platform_support",
+    "windows_native",
+    "integrations",
+    "desktop",
+    "main"
+  ],
+  "frozen_bridge_used": true,
+  "limitation": "A test adapter held the result of a real frozen SMB bridge scan. No production SMB session or network configuration was interrupted.",
+  "observations": {
+    "failure_to_valid": {
+      "message": "[WinError 53] Der Netzwerkpfad wurde nicht gefunden: '\\\\\\\\opencommander-qa-unreachable.invalid\\\\OpenCommander-QA\\\\'",
+      "local_preview_seconds": 0.9539999999979045,
+      "held_seconds": 1.3430000000080327,
+      "valid_location_scans": 2,
+      "valid_marker_sha256": "da9eff5559053d65b62119f06e4a28aac62b475a192ed67bbcc7cd88fdb57c57"
+    },
+    "startup": {
+      "local_preview_seconds": 0.375,
+      "held_seconds": 1.0469999999913853,
+      "stale_result_discarded": true
+    },
+    "timeout": {
+      "visible_after_seconds": 17.062999999994645,
+      "message": "Verbindung antwortet nicht rechtzeitig. Erneut laden oder anderen Ordner \u00f6ffnen. / Connection timed out; retry or open another folder.",
+      "local_view_usable": true
+    },
+    "alias": {
+      "view_kept_extended_unc_spelling": true,
+      "marker_sha256": "da9eff5559053d65b62119f06e4a28aac62b475a192ed67bbcc7cd88fdb57c57",
+      "automatic_remote_tree_sync": false
+    },
+    "folder_forwarding": {
+      "network_folder": {
+        "secondary_pid": 44320,
+        "launch_to_exit_seconds": 0.6720000000059372
+      },
+      "local_preview_seconds": 0.20299999999406282,
+      "available_folder": {
+        "secondary_pid": 40656,
+        "launch_to_exit_seconds": 1.375
+      },
+      "errors": {
+        "missing_directory": {
+          "secondary_pid": 36216,
+          "launch_to_exit_seconds": 0.35899999999674037,
+          "visible_message": "[WinError 3] Das System kann den angegebenen Pfad nicht finden.: 'C:\\\\Users\\\\nikki\\\\AppData\\\\Local\\\\Temp\\\\oc-smb-browse-ophu3y_t\\\\Shell 25% Gr\u00fc\u00dfe \u65e5\u672c\u8a9e\\\\Does not exist'"
+        },
+        "ordinary_file": {
+          "secondary_pid": 39072,
+          "launch_to_exit_seconds": 1.0,
+          "visible_message": "[WinError 267] Der Verzeichnisname ist ung\u00fcltig.: 'C:\\\\Users\\\\nikki\\\\AppData\\\\Local\\\\Temp\\\\oc-smb-browse-ophu3y_t\\\\Shell 25% Gr\u00fc\u00dfe \u65e5\u672c\u8a9e\\\\Shell marker.txt'"
+        }
+      },
+      "late_reply_did_not_replace_new_local_path": true,
+      "profile_lock_retained": true
+    }
+  },
+  "screenshots": {
+    "preview-during-unavailable-request": {
+      "path": "build/qa-smb-browse-4f0e047/preview-during-unavailable-request.png",
+      "sha256": "cad24a4fd5b64cfd288ddfd1f641e43f4e1d69a8d705b322dfd7372b9f7bc11f"
+    },
+    "connection_error": {
+      "path": "build/qa-smb-browse-4f0e047/smb-path-error.png",
+      "sha256": "3d72a330792e31098ec4f8b16d9dd79c2456935bd4cc974da5b43a46cfcc7074"
+    },
+    "preview-during-startup-smb-request": {
+      "path": "build/qa-smb-browse-4f0e047/preview-during-startup-smb-request.png",
+      "sha256": "cad24a4fd5b64cfd288ddfd1f641e43f4e1d69a8d705b322dfd7372b9f7bc11f"
+    },
+    "stale_answer_ignored": {
+      "path": "build/qa-smb-browse-4f0e047/new-local-path-after-stale-smb.png",
+      "sha256": "e6a55c90975e8f188566b19aa8984b41b74070fbf52ff1d228b1bdc818ea0495"
+    },
+    "listing_timeout": {
+      "path": "build/qa-smb-browse-4f0e047/smb-listing-timeout.png",
+      "sha256": "cdd776d16a6914239e2ca85d676743680ed8f8faf1b790bd404eb30cd5496f19"
+    },
+    "unicode_unc_alias": {
+      "path": "build/qa-smb-browse-4f0e047/unicode-unc-alias.png",
+      "sha256": "7cf689b0ea0d5d1ce6c92103cee781c64aa06df2061722622da81c864d25d2cb"
+    },
+    "local-preview-during-shell-forwarding": {
+      "path": "build/qa-smb-browse-4f0e047/local-preview-during-shell-forwarding.png",
+      "sha256": "1aed24bf6de8dbe54b69c90b56a966fb0df4888b5880e4b4ede1b5053f8ea93c"
+    },
+    "forwarding_error": {
+      "path": "build/qa-smb-browse-4f0e047/ordinary-file-forwarding-error.png",
+      "sha256": "5999157ef62155ae7bd8dbb34c9d235c63645baff786b3f9f1aefb83fb7728eb"
+    }
+  },
+  "fixture_removed": true,
+  "reg_nas_11_remaining": "The Windows tree intentionally skips automatic positioning for remote paths and does not expand to the resolved SMB folder."
+}
