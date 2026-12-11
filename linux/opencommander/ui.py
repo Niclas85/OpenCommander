@@ -1462,7 +1462,9 @@ class MainWindow(QMainWindow):
             return
         header = self.transfers.toggle.sizeHint().height() + 8
         if expanded:
-            default = min(220, header + sum(card.sizeHint().height() + 3 for card in list(self.transfers.cards.values())[:3]))
+            filter_height = self.transfers.status_filter.sizeHint().height() + self.transfers.body.layout().spacing()
+            default = min(220, header + filter_height +
+                          sum(card.sizeHint().height() + 3 for card in list(self.transfers.cards.values())[:3]))
             height = self.settings.value('transfer_panel_height', max(header + 40, default), type=int)
         else:
             height = header

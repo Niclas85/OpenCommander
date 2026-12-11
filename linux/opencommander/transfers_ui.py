@@ -835,7 +835,8 @@ class TransferOverview(QWidget):
             was_hidden = w.transfer_area.isHidden()
             w.transfer_area.show()
             expanded = self.toggle.isChecked() and bool(self.cards)
-            geometry_key = (expanded, tuple(card.minimize.isChecked() for card in self.cards.values()))
+            geometry_key = (expanded, tuple((card.minimize.isChecked(), not card.directory_check.isHidden())
+                                            for card in self.cards.values()))
             previous = getattr(self, '_geometry_key', (None,))
             if was_hidden or expanded != previous[0] or (geometry_key != previous and not w.settings.contains('transfer_panel_height')):
                 w.resize_transfer_panel(expanded)
