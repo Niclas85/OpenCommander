@@ -1288,14 +1288,45 @@ enum HostFileSystem {
         var parent = url.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL
         let path = parent.appendingPathComponent(url.lastPathComponent).path
         let synced = isCloudStoragePath(path, homePath: homeDirectory.resolvingSymlinksInPath().standardizedFileURL.path)
-        if RemoteConnection.webDAVMountParent(path) != nil { return true }
+        if webDAVTrashPolicy(at: path) == .provider { return true }
         if synced && isRemovableGoogleDriveArchive(url.standardizedFileURL) { return false }
         while parent.path != "/" {
-            if RemoteConnection.webDAVMountParent(parent.path) != nil { return true }
             if synced && isRemovableGoogleDriveArchive(parent) { return false }
             parent.deleteLastPathComponent()
         }
         return synced
+    }
+
+    static func usesPrivateWebDAVTrash(_ url: URL) -> Bool {
+        let parent = url.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL
+        return webDAVTrashPolicy(at: parent.appendingPathComponent(url.lastPathComponent).path) == .recovery
+    }
+
+    private enum WebDAVTrashPolicy { case recovery, provider }
+
+    private static func webDAVTrashPolicy(at path: String) -> WebDAVTrashPolicy? {
+        let path = DesktopLocationPreferences.mountPath(path)
+        var mounts: UnsafeMutablePointer<statfs>?
+        let count = getmntinfo_r_np(&mounts, MNT_NOWAIT)
+        if let mounts {
+            defer { free(mounts) }
+            func string<T>(_ field: T) -> String {
+                withUnsafeBytes(of: field) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+            }
+            var nearest: (length: Int, type: String, source: String)?
+            for entry in UnsafeBufferPointer(start: mounts, count: max(0, Int(count))) {
+                let root = DesktopLocationPreferences.mountPath(string(entry.f_mntonname))
+                guard root != "/", (path.utf8.elementsEqual(root.utf8) || path.utf8.starts(with: (root + "/").utf8)),
+                      root.utf8.count > (nearest?.length ?? 0) else { continue }
+                nearest = (root.utf8.count, string(entry.f_fstypename), string(entry.f_mntfromname))
+            }
+            if let nearest {
+                guard nearest.type == "webdav" else { return nil }
+                return RemoteConnection.webDAVMountRequiresProviderTrash(nearest.source) ? .provider : .recovery
+            }
+        }
+        let parts = path.split(separator: "/")
+        return RemoteConnection.webDAVMountParent("/" + parts.prefix(3).joined(separator: "/")) != nil ? .provider : nil
     }
 
     private static func isCloudStoragePath(_ path: String, homePath: String) -> Bool {

@@ -74,6 +74,40 @@ private final class PublicationFault {
         print("COORDINATED_QUEUE_FIXTURE \(root.path)")
         var passed = 0
         func pass(_ text: String) { passed += 1; print("PASS " + text) }
+        if let path = ProcessInfo.processInfo.environment["OPENCOMMANDER_WEBDAV_TEST_MOUNT"] {
+            let mount = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+            let marker = try Data(contentsOf: mount.appendingPathComponent("WebDAV-Fixture.txt"))
+            try check((mount.path.hasPrefix("/private/tmp/oc-webdav-final.") || mount.path.hasPrefix("/tmp/oc-webdav-final.")) &&
+                      NASExclusiveCopy.isWebDAV(mount) && marker == Data("WebDAV local test\n".utf8),
+                      "Expected an isolated WebDAV test mount")
+            let folder = mount.appendingPathComponent("Queue-" + UUID().uuidString)
+            try fm.createDirectory(at: folder, withIntermediateDirectories: false)
+            defer { try? fm.removeItem(at: folder) }
+            let source = folder.appendingPathComponent("Test.txt")
+            let original = Data("recoverable WebDAV file".utf8)
+            let occupant = Data("independent new file".utf8)
+            try original.write(to: source)
+            let queue = DurableTransferQueue(directory: root.appendingPathComponent("webdav-queue"))
+            var jobs: [DurableTransferQueue.Job] = []
+            queue.changed = { rows, _, _ in jobs = rows }
+            queue.enqueueDeletion(source: source, toTrash: false)
+            try await wait(timeout: 20) { jobs.first.map { [.completed, .failed].contains($0.state) } == true }
+            try check(jobs[0].state == .completed, "WebDAV deletion failed: \(jobs[0].errorKey ?? "unknown")")
+            guard let undo = try DurableTransferQueue.completion(jobs[0]) else { throw Failure(message: "Missing WebDAV undo receipt") }
+            let retained = try Data(contentsOf: undo.destination)
+            try check(!SafeFileOperations.exists(source) && retained == original, "WebDAV delete lost the original")
+            try occupant.write(to: source)
+            guard case .failure = Result(catching: { try undo.undo(move: true) }) else {
+                throw Failure(message: "WebDAV undo replaced a new file")
+            }
+            let unchanged = try Data(contentsOf: source)
+            try check(unchanged == occupant, "WebDAV undo changed an independent file")
+            try fm.removeItem(at: source)
+            try undo.undo(move: true)
+            let restored = try Data(contentsOf: source)
+            try check(restored == original, "WebDAV undo did not restore the original bytes")
+            pass("generic WebDAV queued deletion and undo preserve file bytes and refuse a name conflict")
+        }
         do {
             let target = root.appendingPathComponent("Prepared target", isDirectory: true)
             let retained = root.appendingPathComponent("Original target", isDirectory: true)

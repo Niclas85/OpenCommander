@@ -8,7 +8,10 @@ task_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 case "$task_app" in /*/OpenCommander.app) ;; *) exit 2 ;; esac
 case "$task_output" in /*) ;; *) exit 2 ;; esac
 test ! -e "$task_output"
-test -z "$(git -C "$task_root" status --porcelain)"
+if [ -n "$(git -C "$task_root" status --porcelain)" ]; then
+    echo 'Packaging requires a clean checkout. Use a separate git worktree at the commit used to build the app.' >&2
+    exit 1
+fi
 python3 "$task_root/scripts/check-macos-ntfs-distribution.py" "$task_app"
 if find "$task_app" \( -name '*.p8' -o -name '*.p12' -o -name '*-oauth.json' -o -name 'rclone.conf' -o -name 'AuthKey_*' \) -print | grep -q .; then
     echo 'Publisher/account configuration found; refusing public packaging.' >&2

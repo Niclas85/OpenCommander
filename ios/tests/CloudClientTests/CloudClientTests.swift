@@ -62,6 +62,12 @@ import Darwin
             let items = try await client.children(of: nil)
             let file = items.first { !$0.isFolder }!
             let folder = items.first(where: \.isFolder)!
+            if kind == "pcloud" {
+                do {
+                    _ = try await client.storageRoot()
+                    fatalError("pCloud unexpectedly admitted to the durable cloud queue")
+                } catch { precondition(error.localizedDescription == "cloud_invalid") }
+            }
             try await client.moveToProviderTrash(file)
             try await client.moveToProviderTrash(folder)
             precondition(executed.count == 2 && executed[0].first == "deletefile" &&

@@ -2162,6 +2162,7 @@ final class DurableTransferQueue {
             try Self.validateDeletionDirectory(stage, device: expected.device)
             try Self.validateDeletionDirectory(items, device: expected.device)
             let privateSMBDeletion = job.deleteToTrash == false && NASExclusiveCopy.isSMB(items)
+            let privateWebDAVDeletion = job.deleteToTrash == false && NASExclusiveCopy.isWebDAV(items)
             guard !portable || privateSMBDeletion else { throw DurableFileCopy.Failure.changedSource }
             let lock = try VolumeIdentity.openVerifiedStageLock(stage, named: "deletion-worker.lock") { info in
                 guard UInt64(info.st_dev) == expected.device, NASExclusiveCopy.privateDirectory(info, at: stage) else {
@@ -2255,7 +2256,7 @@ final class DurableTransferQueue {
                     // No-follow atomic rename closes the gap between validating
                     // the path and acting on it. Validate again after rename.
                     try Self.renameIntoPrivateDeletionDirectory(source, to: payload, expected: expected)
-                    if portable { deletionAttempted = true }
+                    if portable || privateWebDAVDeletion { deletionAttempted = true }
                     deletionCheckpoint?(job, .afterRelocationBeforeProof)
                     do {
                         try verifyRelocatedPayload()
@@ -2267,7 +2268,7 @@ final class DurableTransferQueue {
                     try Self.syncDeletionDirectory(source.deletingLastPathComponent())
                     try Self.syncDeletionDirectory(items)
                 } else {
-                    if portable { deletionAttempted = true }
+                    if portable || privateWebDAVDeletion { deletionAttempted = true }
                     try verifyRelocatedPayload()
                 }
                 if job.deleteToTrash == true {
@@ -2436,9 +2437,10 @@ final class DurableTransferQueue {
               try DeletionIdentity.read(item) == expected else { throw DurableFileCopy.Failure.changedSource }
         if renameatx_np(from, originalName, to, pendingName, UInt32(RENAME_EXCL)) == 0 { return }
         let renameError = errno
-        // Some SMB and FSKit mounts lack RENAME_EXCL. This fallback can only
+        // Some SMB, WebDAV and FSKit mounts lack RENAME_EXCL. This fallback can only
         // write inside the locked recovery directory, never onto a public name.
-        guard renameError == ENOTSUP, NASExclusiveCopy.isSMB(parent) || NASExclusiveCopy.isFSKitNTFS(parent),
+        guard renameError == ENOTSUP,
+              NASExclusiveCopy.isSMB(parent) || NASExclusiveCopy.isFSKitNTFS(parent) || NASExclusiveCopy.isWebDAV(parent),
               fstat(to, &opened) == 0, UInt64(opened.st_dev) == expected.device,
               NASExclusiveCopy.privateDirectory(opened, at: parent),
               lstat(parent.path, &current) == 0, current.st_dev == opened.st_dev, current.st_ino == opened.st_ino

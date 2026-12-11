@@ -84,15 +84,18 @@ extension ViewController {
         let lifetime = PreviewDownloadLifetime(releaseDownload)
         guard presentedViewController == nil else { return }
 #if targetEnvironment(macCatalyst)
+        let privateWebDAVTrash = releaseDownload == nil && entry.isPhysical() && HostFileSystem.usesPrivateWebDAVTrash(entry.url)
+        let previewDeletionTitle = deletionTitle ?? (privateWebDAVTrash ? L10n.get("private_trash_title") : nil)
         let mime = entry.mimeType()
         if ["image/", "video/", "audio/"].contains(where: { mime.hasPrefix($0) }) {
             guard presentedViewController == nil else { return }
             let delete = deleteEntry ?? (releaseDownload == nil && entry.isPhysical() ? { [weak self] (file: FileEntry, completion: @escaping (Bool) -> Void) in
                 guard let self, !self.operationInProgress else { completion(false); return }
-                self.executeDeleteOperation(panes: [], sources: [file], toTrash: true, completion: completion)
+                let toTrash = !HostFileSystem.usesPrivateWebDAVTrash(file.url)
+                self.executeDeleteOperation(panes: [], sources: [file], toTrash: toTrash, completion: completion)
             } : nil)
             openImageViewer(entry, folderEntries: releaseDownload == nil ? activePane?.visibleEntries ?? [entry] : [entry],
-                            releaseDownload: { _ = lifetime }, deletionTitle: deletionTitle, deleteEntry: delete)
+                            releaseDownload: { _ = lifetime }, deletionTitle: previewDeletionTitle, deleteEntry: delete)
             return
         }
 #endif
@@ -113,13 +116,13 @@ extension ViewController {
                         guard let identity = try? DurableTransferQueue.DeletionIdentity.read(entry.url) else { return nil }
                         return { [weak self] completed in
                             guard let self else { completed(false); return }
-                            self.enqueueDesktopDeletion(sources: [entry], toTrash: true,
+                            self.enqueueDesktopDeletion(sources: [entry], toTrash: !privateWebDAVTrash,
                                                         expectedIdentity: identity, completion: completed)
                         }
                     }
                 } else { prepareDeletion = nil }
                 let preview = BoundedTextPreviewController(url: url, name: entry.name(), openExternally: externalAction,
-                    deletionTitle: deletionTitle ?? L10n.get("move_to_trash"), prepareDeletion: prepareDeletion)
+                    deletionTitle: previewDeletionTitle ?? L10n.get("move_to_trash"), prepareDeletion: prepareDeletion)
                 preview.releaseDownload = { _ = lifetime; _ = archiveFiles }
                 self.present(preview, animated: true)
                 self.updateGlobalStatus(L10n.get("preview"))
@@ -635,15 +638,19 @@ extension ViewController {
         let alert = UIAlertController(title: L10n.get("delete_title"), message: String(format: L10n.get("delete_message"), sources.count), preferredStyle: .alert)
 #if targetEnvironment(macCatalyst)
         let privateRemovalTitle = L10n.get("private_trash_title"), systemRemovalTitle = L10n.get("system_trash_title")
+        let offersSystemRemoval = !sources.contains { HostFileSystem.usesPrivateWebDAVTrash($0.url) }
 #else
         let privateRemovalTitle = L10n.get("delete_permanent"), systemRemovalTitle = L10n.get("trash")
+        let offersSystemRemoval = true
 #endif
         alert.addAction(UIAlertAction(title: privateRemovalTitle, style: .destructive, handler: { _ in
             self.executeDeleteOperation(panes: panes, sources: sources, toTrash: false)
         }))
-        alert.addAction(UIAlertAction(title: systemRemovalTitle, style: .default, handler: { _ in
-            self.executeDeleteOperation(panes: panes, sources: sources, toTrash: true)
-        }))
+        if offersSystemRemoval {
+            alert.addAction(UIAlertAction(title: systemRemovalTitle, style: .default, handler: { _ in
+                self.executeDeleteOperation(panes: panes, sources: sources, toTrash: true)
+            }))
+        }
         alert.addAction(UIAlertAction(title: L10n.get("cancel"), style: .cancel, handler: nil))
         self.present(alert, animated: true)
     }
@@ -661,6 +668,11 @@ extension ViewController {
             let alert = UIAlertController(title: L10n.get("move_to_trash"), message: message, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: L10n.get("ok"), style: .default))
             present(alert, animated: true)
+            completion(false)
+            return
+        }
+        if toTrash, let source = sources.first(where: { HostFileSystem.usesPrivateWebDAVTrash($0.url) }) {
+            updateGlobalStatus(L10n.get("cannot_move_to_trash", source.name()) + " · " + L10n.get("private_trash_title"))
             completion(false)
             return
         }

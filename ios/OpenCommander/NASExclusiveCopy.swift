@@ -150,6 +150,9 @@ enum NASExclusiveCopy {
     static func isSMB(_ url: URL) -> Bool {
         smbMountRoot(at: url) != nil
     }
+    static func isWebDAV(_ url: URL) -> Bool {
+        filesystemType(url) == "webdav"
+    }
     static func isLoopbackNFS(_ url: URL) -> Bool {
         var info = statfs()
         return statfs(url.path, &info) == 0 && isLoopbackNFS(info)

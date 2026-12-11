@@ -2005,15 +2005,8 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
         guard RemoteConnection.validWebDAVCredentials(user: user, password: password) else {
             throw RemoteConnection.failure("remote_webdav_credentials")
         }
-        func sharePath(_ url: URL) -> String {
-            let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath ?? ""
-            return path.isEmpty ? "/" : path
-        }
         if let existing = mountedFileSystems().first(where: {
-            guard $0.type == "webdav", let mounted = RemoteConnection.webDAVAddress($0.device) else { return false }
-            return mounted.scheme == address.scheme && mounted.host?.lowercased() == address.host?.lowercased() &&
-                (mounted.port ?? (mounted.scheme == "https" ? 443 : 80)) == (address.port ?? (address.scheme == "https" ? 443 : 80)) &&
-                sharePath(mounted).utf8.elementsEqual(sharePath(address).utf8)
+            $0.type == "webdav" && RemoteConnection.matchesWebDAVMount($0.device, address: address)
         }) {
             // Entered credentials must never appear to succeed by opening an
             // already authenticated mount belonging to another login.

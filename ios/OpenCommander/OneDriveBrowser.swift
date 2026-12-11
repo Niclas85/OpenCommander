@@ -248,7 +248,7 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
         updateNavigation()
         rebuildTree()
     }
-    private var scopedOnlineTrash: Bool { remoteProfile == nil && cloudProfile?.kind != "pcloud" }
+    private var scopedOnlineTrash: Bool { remoteProfile == nil }
     private var deleteTitle: String { L10n.get(remoteProfile == nil ? "move_to_trash" : "cloud_recovery_delete") }
     private func deleteSummary(_ selection: String) -> String {
         guard remoteProfile == nil else { return selection }

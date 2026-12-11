@@ -834,6 +834,12 @@ extension ViewController: UIDocumentPickerDelegate {
             updateGlobalStatus(L10n.get("zip_read_only"))
             return
         }
+#if targetEnvironment(macCatalyst)
+        if sources.contains(where: { HostFileSystem.usesPrivateWebDAVTrash($0.url) }) {
+            confirmDeleteSelection()
+            return
+        }
+#endif
         executeDeleteOperation(panes: panes, sources: sources, toTrash: true)
     }
 

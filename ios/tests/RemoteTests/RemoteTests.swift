@@ -218,6 +218,18 @@ private final class LockedPasswordFixture: OneDriveTokenStore {
             check(RemoteConnection.webDAVAddress(invalid) == nil, "WebDAV accepted an unsafe address")
         }
         let mountParent = "/private/tmp/OpenCommander-WebDAV-\(UUID().uuidString)"
+        let davShare = RemoteConnection.webDAVAddress("https://nas.local/dav/")!
+        check(RemoteConnection.matchesWebDAVMount("https://NAS.local:443/dav", address: davShare) &&
+              !RemoteConnection.matchesWebDAVMount("https://nas.local/dav/sub", address: davShare) &&
+              !RemoteConnection.matchesWebDAVMount("https://nas.local:8443/dav", address: davShare) &&
+              !RemoteConnection.matchesWebDAVMount("https://nas.local/Dav", address: davShare) &&
+              !RemoteConnection.matchesWebDAVMount("https://nas.local/dav//", address: davShare),
+              "WebDAV duplicate detection split an alias or merged another share")
+        check(RemoteConnection.webDAVMountRequiresProviderTrash("https://ewebdav.pcloud.com/") &&
+              RemoteConnection.webDAVMountRequiresProviderTrash("https://webdav.pcloud.com./Folder") &&
+              RemoteConnection.webDAVMountRequiresProviderTrash("unresolved mount source") &&
+              !RemoteConnection.webDAVMountRequiresProviderTrash("https://nas.local/dav"),
+              "WebDAV trash protection did not distinguish generic and pCloud mounts")
         check(RemoteConnection.webDAVMountParent(mountParent + "/nas.local") == mountParent &&
               RemoteConnection.webDAVMountParent(String(mountParent.dropFirst("/private".count)) + "/nas.local") == mountParent &&
               RemoteConnection.webDAVMountParent(mountParent + "/nas.local/child") == nil &&
@@ -807,9 +819,9 @@ private final class LockedPasswordFixture: OneDriveTokenStore {
         }
         let bridge = DesktopBridge()
         let authenticated = ProcessInfo.processInfo.environment["OPENCOMMANDER_WEBDAV_FIXTURE_AUTH"] == "1"
-        func mount(user: String?, password: String?) async throws -> URL {
+        func mount(_ address: URL, user: String?, password: String?) async throws -> URL {
             try await withCheckedThrowingContinuation { continuation in
-                bridge.mountWebDAVShare(url, user: user, password: password) { root, error in
+                bridge.mountWebDAVShare(address, user: user, password: password) { root, error in
                     if let root { continuation.resume(returning: root) }
                     else { continuation.resume(throwing: error ?? POSIXError(.EIO)) }
                 }
@@ -818,20 +830,30 @@ private final class LockedPasswordFixture: OneDriveTokenStore {
         let fixtureUser: String? = authenticated ? "oc-webdav-fixture" : nil
         if authenticated {
             do {
-                _ = try await mount(user: fixtureUser, password: "invalid-test-password")
+                _ = try await mount(url, user: fixtureUser, password: "invalid-test-password")
                 throw POSIXError(.EINVAL)
             } catch let error as NSError {
                 guard error.domain == "OpenCommander.Remote", error.localizedDescription == "remote_webdav_auth" else { throw error }
             }
         }
-        let root = try await mount(user: fixtureUser, password: authenticated ? "dedicated-test-only" : nil)
+        var alias = URLComponents(url: url, resolvingAgainstBaseURL: false)!
+        let path = alias.percentEncodedPath
+        alias.percentEncodedPath = path.hasSuffix("/") ? String(path.dropLast()) : path + "/"
+        guard let alternate = alias.url else { throw POSIXError(.EINVAL) }
+        let root = try await mount(url, user: fixtureUser, password: authenticated ? "dedicated-test-only" : nil)
+        let reopened: Result<URL, Error>
+        do { reopened = .success(try await mount(alternate, user: nil, password: nil)) }
+        catch { reopened = .failure(error) }
         let result = Result {
             let entries = try HostFileSystem.directoryContents(at: root, showHidden: false)
             let expected = Data("WebDAV local test\n".utf8)
             let places = HostFileSystem.mountedStorageLocations(in: URL(fileURLWithPath: "/Volumes", isDirectory: true),
                                                                 includeUserMountedDisks: true)
             guard let marker = entries.first(where: { $0.lastPathComponent == "WebDAV-Fixture.txt" }),
-                  try Data(contentsOf: marker) == expected, bridge.isEjectableVolume(root),
+                  try Data(contentsOf: marker) == expected, !HostFileSystem.needsOnlineTrash(marker),
+                  HostFileSystem.usesPrivateWebDAVTrash(marker),
+                  try reopened.get().path == root.path,
+                  bridge.isEjectableVolume(root),
                   places.contains(where: { $0.kind == .networkShare && $0.url.lastPathComponent == root.lastPathComponent &&
                       RemoteConnection.webDAVMountParent($0.url.path) == RemoteConnection.webDAVMountParent(root.path) }) else {
                 throw POSIXError(.EINVAL)
@@ -861,6 +883,6 @@ private final class LockedPasswordFixture: OneDriveTokenStore {
         }
         try result.get()
         if authenticated { print("PASS invalid WebDAV credentials rejected, valid credentials connected through the protected descriptor") }
-        print("PASS WebDAV mount, network place discovery, listing, byte-exact copy in both directions, rename, delete and eject")
+        print("PASS WebDAV mount, slash-alias reuse, generic WebDAV trash policy, listing, byte-exact copy, rename, delete and eject")
     }
 }

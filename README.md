@@ -118,7 +118,7 @@ Details zu Änderungen und Prüfungen stehen im [Linux-Änderungsprotokoll](linu
 
 ### macOS
 
-**Abnahmestand (8. Dezember 2026):** Der signierte und notarisierte Apple-Silicon-Build **695** (Tag `macos-v1.3-build695`) hat alle **157 von 157 Mac-Prüffällen** bestanden. Details stehen im [Abnahmebericht](docs/opencommander-macos-abnahmebericht-2026-12-06.md) und in den [Release-Hinweisen](docs/releases/macos-ntfs-2026-12-08.md). Ausgenommen bleiben planmäßig WebDAV als eigener Online-Ortstyp sowie der automatische Mac-Catalyst-UI-Testlauf (`START-03`).
+**Abnahmestand (8. Dezember 2026):** Der signierte und notarisierte Apple-Silicon-Build **695** (Tag `macos-v1.3-build695`) hat alle **157 von 157 Mac-Prüffällen** bestanden. WebDAV und die automatische Ordneröffnung aus dem macOS-Schreibtisch (`START-03`) waren von dieser Abnahme ausgenommen. Der Finder-Dienst «In OpenCommander öffnen» wurde geprüft. Details stehen im [Abnahmebericht](docs/opencommander-macos-abnahmebericht-2026-12-06.md) und in den [Release-Hinweisen](docs/releases/macos-ntfs-2026-12-08.md).
 
 Die Swift-App unter `ios/` wird zugleich als native Mac-Catalyst-App in 20 Sprachen gebaut. Sie bietet:
 
@@ -161,6 +161,8 @@ Zum sicheren Entfernen eines Laufwerks klicke unter **Orte** auf das Auswurfsymb
 Unter **Verbindungen → Mit Server verbinden** wählst du das Protokoll und gibst eine IP-Adresse, einen Hostnamen oder eine Server-URL ein. Für ein NAS wähle **SMB**. Eine Adresse wie `192.168.0.22` öffnet die Freigabeauswahl. `192.168.0.22/Public` öffnet die Freigabe direkt. SFTP unterstützt Passwort und SSH-Schlüssel oder Agent, FTP und FTPS verwenden Benutzername und Passwort. Bei Cloud-Anbietern erfolgt die Autorisierung über den jeweiligen Anmeldeassistenten.
 
 Für **WebDAV** gibst du die HTTPS-Adresse der Freigabe und die Zugangsdaten direkt in OpenCommander ein. Für pCloud Europa verwendest du `https://ewebdav.pcloud.com` sowie deine pCloud-E-Mail-Adresse und dein Passwort. Falls pCloud eine Bestätigungs-E-Mail sendet, bestätige die Anmeldung dort und versuche es erneut. Nach erfolgreichem Einbinden öffnet OpenCommander den Ordner im aktiven Dateifenster und zeigt ihn unter **Verbindungen → Server**. Dort kannst du die Freigabe über das Auswurfsymbol trennen.
+
+Für gewöhnliche WebDAV-Freigaben verschiebt **OpenCommander-Papierkorb** den ausgewählten Eintrag in einen Wiederherstellungsordner auf derselben Freigabe. Bei pCloud verwendest du den direkten Online-Ort oder die Anbieter-Website, damit der Eintrag im Papierkorb des Anbieters landet.
 
 Die Verbindungsliste prüft gespeicherte Online-Konten und direkte Server beim Öffnen. **Aktiv** bedeutet, dass die App beim letzten Check auf die Verbindung zugreifen konnte. **Aktualisieren** startet einen neuen Check. Bei SMB bezeichnet **Eingebunden** den Mountstatus in macOS.
 

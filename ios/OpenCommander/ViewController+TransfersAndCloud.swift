@@ -558,6 +558,17 @@ extension ViewController {
     }
 
     func recycleCloudItem(_ item: OneDriveItem, client: CloudFileClient) async throws {
+        if client.profile.kind == "pcloud" {
+            // The durable queue cannot admit pCloud endpoints: their storage
+            // identity is unsupported. The browser serializes foreground pCloud
+            // mutations, while queued jobs on other providers can proceed.
+            guard !cloudTransferStoreUnavailable, cloudTransferQueue?.storeFailed != true else {
+                showCloudTransferStoreError()
+                throw CloudConnection.failure("transfer_paths_busy")
+            }
+            try await client.moveToProviderTrash(item)
+            return
+        }
         try await withOnlineTrashReservation(storage: {
             // The provider can expose a Google document under an export
             // filename. Claim the verified parent before issuing the delete.

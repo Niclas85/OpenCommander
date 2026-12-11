@@ -82,6 +82,24 @@ struct RemoteConnection: Codable, Equatable {
 
     static let webDAVMountPrefix = "OpenCommander-WebDAV-"
 
+    static func matchesWebDAVMount(_ source: String, address: URL) -> Bool {
+        guard let mounted = webDAVAddress(source), mounted.scheme == address.scheme,
+              mounted.host?.lowercased() == address.host?.lowercased() else { return false }
+        let defaultPort = address.scheme == "https" ? 443 : 80
+        guard (mounted.port ?? defaultPort) == (address.port ?? defaultPort) else { return false }
+        func directoryPath(_ url: URL) -> String {
+            let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath ?? ""
+            return path.hasSuffix("/") ? String(path.dropLast()) : path
+        }
+        return directoryPath(mounted).utf8.elementsEqual(directoryPath(address).utf8)
+    }
+
+    static func webDAVMountRequiresProviderTrash(_ source: String) -> Bool {
+        guard let host = webDAVAddress(source)?.host?.lowercased() else { return true }
+        let name = host.hasSuffix(".") ? String(host.dropLast()) : host
+        return ["webdav.pcloud.com", "ewebdav.pcloud.com"].contains(name)
+    }
+
     static func validWebDAVCredentials(user: String?, password: String?) -> Bool {
         if user == nil && password == nil { return true }
         guard let user, let password, !user.isEmpty, !password.isEmpty,
