@@ -337,6 +337,19 @@ def test_empty_or_invalid_zip_never_creates_target_staging(fixture, monkeypatch,
     assert not engine.history
 
 
+def test_extract_can_replace_its_source_archive_after_reading(fixture):
+    engine, _, destination = fixture
+    archive = destination / 'self.zip'
+    with zipfile.ZipFile(archive, 'w') as package:
+        package.writestr(archive.name, b'extracted content')
+    original = archive.read_bytes()
+
+    engine.extract_zip(archive, destination, conflict='replace')
+    assert archive.read_bytes() == b'extracted content'
+    FileEngine(engine.state_dir).undo()
+    assert archive.read_bytes() == original
+
+
 def test_rename_new_folder_and_recoverable_remove(fixture):
     engine, left, right = fixture
     engine.mkdir(left, 'new')

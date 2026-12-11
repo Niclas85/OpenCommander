@@ -879,19 +879,22 @@ class FileEngine:
     def extract_zip(self, archive_path, directory, members=None, *, prefix='',
                     conflict='keep', check_target=lambda: None):
         """Stage selected members, then publish top-level entries with undo support."""
+        from contextlib import ExitStack
         from .archives import open_archive
 
         check_target()
         self.check_cancel()
-        with open_archive(archive_path) as archive:
+        with ExitStack() as opened:
+            archive = opened.enter_context(open_archive(archive_path))
             entries = checked_members(archive)
             if not entries:
                 raise SafetyError('Archiv enthält keine Einträge / Archive contains no entries')
             self.check_cancel()
             self._extract_archive_members(archive_path, archive, entries, Path(directory), members,
-                                         prefix, conflict, check_target)
+                                          prefix, conflict, check_target, opened.close)
 
-    def _extract_archive_members(self, archive_path, archive, entries, directory, members, prefix, conflict, check_target):
+    def _extract_archive_members(self, archive_path, archive, entries, directory, members,
+                                 prefix, conflict, check_target, close_archive):
         check_target()
         operation = self.begin('extract')
         operation['inputs'] = [str(archive_path)]
@@ -905,6 +908,8 @@ class FileEngine:
                 self.bytes_done += count
                 self.progress(self.bytes_done, name)
             _unpack_members(archive, entries, payload, members, prefix, self.check_cancel, progress)
+            # The original archive may itself be a replacement destination on Windows.
+            close_archive()
             for child in sorted(payload.iterdir()):
                 check_target()
                 replace = conflict == 'replace'
