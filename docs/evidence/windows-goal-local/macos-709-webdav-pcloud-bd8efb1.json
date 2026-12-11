@@ -1,0 +1,74 @@
+{
+  "window_commit": "bd8efb1",
+  "ordinary_removal": {
+    "dialog": {
+      "title": "Delete",
+      "text": "Move the selected items to OpenCommander recovery folders? Use Undo to restore them. This does not use the system Trash.\nGrüße für WebDAV.txt"
+    },
+    "history_label": "trash"
+  },
+  "ordinary_undo": {
+    "reopened": true,
+    "restored": true
+  },
+  "sha256": "41d5ebfb9cdf435b6b7ebbc6bf3ed8e3595e5a0629deaf0d80a9cc49dc7366ad",
+  "control_sha256": "4808924f77c9a50eb21e03b428ebd90f68f3d14a977c8d12c05ddc67a827eafb",
+  "pcloud_scheduler": {
+    "mounted_alias_blocked_before_provider_call": true,
+    "released_after_conflict": true,
+    "provider_mode": "controlled test adapter"
+  },
+  "package": {
+    "product_commit": "bd8efb1",
+    "baseline_manifest_sha256": "f70cd4bd2c66e7ea38f45b45888f4d5e786d2e3087b8349aab7c984179d32a83",
+    "unpacked_manifest_sha256": "b50f45c93826b8962a089522227d975c3403628483ae91ac656b773cc329433e",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "09c967cc510668576f3a0fe2d54053317332f7f733ecff5a03a83927a8237175",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash",
+          "opencommander.filesystem",
+          "opencommander.provider_mounts",
+          "opencommander.ui",
+          "opencommander.windows_mounts"
+        ],
+        "sha256": "09c967cc510668576f3a0fe2d54053317332f7f733ecff5a03a83927a8237175"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash",
+          "opencommander.filesystem",
+          "opencommander.provider_mounts",
+          "opencommander.ui",
+          "opencommander.windows_mounts"
+        ],
+        "sha256": "006b925af8723c9a6e53cd2213958e98c6e6cfa7cf8918213725e87df6abd90e"
+      }
+    }
+  },
+  "webdav_loopback_only": true,
+  "mac_build": 709,
+  "mac_commit": "0842dfc56d75f5acac60c99a8aecfd84a7b0affa",
+  "mac_webdav_fix": "a3977b11a9f3a1368ff963e30a0c9dcc9be205ba",
+  "mac_ci": "https://github.com/Niclas85/OpenCommander/actions/runs/48802678691",
+  "windows_build": "0.3.25rc13 x64",
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused_windows": {
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "focused_junit_sha256": "04b12fcf40e8a578aae6429f333f0e058c644f41ec4c95429814ca0b0a7428d2",
+  "screenshot_sha256": "0e447e8f3ae5037a75b4de85316127fbd7c41dd4a72de1eaba43a21dc8f113de",
+  "limits": "The pCloud provider operation was replaced with a controlled adapter. No authenticated live pCloud EU trash or restore was exercised. The Windows transfer scheduler still serializes startup of new transfers while the foreground removal runs."
+}
