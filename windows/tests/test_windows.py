@@ -1299,6 +1299,58 @@ def test_exfat_undo_requires_same_volume_and_unchanged_content(tmp_path, monkeyp
     assert path.read_bytes() == b'original'
 
 
+@pytest.mark.parametrize('when', ['before_undo', 'after_first_undo_read'])
+def test_replacement_undo_rejects_changed_ntfs_backup(tmp_path, monkeypatch, when):
+    from opencommander import operations
+
+    source_dir, target_dir, state = (tmp_path / name for name in ('source', 'target', 'state'))
+    source_dir.mkdir()
+    target_dir.mkdir()
+    source, target = source_dir / 'file.txt', target_dir / 'file.txt'
+    source.write_bytes(b'new content')
+    target.write_bytes(b'old content')
+    old_id = target.stat().st_ino
+    engine = FileEngine(state)
+    engine.transfer([source], target_dir, conflict='replace')
+    operation = engine.history[-1]
+    record = operation['records'][0]
+    backup = Path(record['backup'])
+    control = target_dir / 'control.txt'
+    control.write_bytes(b'untouched')
+    original_times = backup.stat()
+
+    def change_backup():
+        backup.write_bytes(b'bad content')
+        os.utime(backup, ns=(original_times.st_atime_ns, original_times.st_mtime_ns))
+
+    with monkeypatch.context() as patch:
+        if when == 'before_undo':
+            change_backup()
+        else:
+            original_read = operations.undo_backup_digest
+
+            def replace_after_read(path, check=None):
+                digest = original_read(path, check)
+                if path == backup:
+                    change_backup()
+                return digest
+
+            patch.setattr(operations, 'undo_backup_digest', replace_after_read)
+        with pytest.raises(SafetyError, match='backup changed'):
+            engine.undo(operation['id'])
+    assert target.read_bytes() == source.read_bytes() == b'new content'
+    assert control.read_bytes() == b'untouched' and backup.read_bytes() == b'bad content'
+    assert not record['reverted']
+    reloaded = FileEngine(state)
+    assert reloaded.history[0]['undo_error']['code'] == 'backup_changed'
+    backup.write_bytes(b'old content')
+    os.utime(backup, ns=(original_times.st_atime_ns, original_times.st_mtime_ns))
+    reloaded.undo(operation['id'])
+    assert target.read_bytes() == b'old content' and target.stat().st_ino == old_id
+    assert source.read_bytes() == b'new content' and control.read_bytes() == b'untouched'
+    assert not reloaded.history
+
+
 @pytest.mark.parametrize('queued', [False, True])
 def test_copy_preserves_native_attributes_and_times(tmp_path, queued):
     import win32api

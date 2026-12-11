@@ -9,7 +9,7 @@ from __future__ import annotations
 import sys
 import ctypes
 import copy
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 import errno
 import hashlib
 import json
@@ -221,6 +221,29 @@ def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, mtime_
         raise
     except (OSError, SafetyError):
         return None  # A failed verification never invalidates a completed transfer.
+
+
+def is_windows_ntfs_backup(backup):
+    if os.name != 'nt':
+        return False
+    from .windows_native import mount_identity
+    identity = mount_identity(backup)
+    if not identity or identity['filesystem'].casefold() != 'ntfs':
+        return False
+    try:
+        info = native_path(backup).lstat()
+    except OSError:
+        return False
+    return stat.S_ISREG(info.st_mode) and not info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
+
+
+def undo_backup_digest(backup, check=None):
+    from .windows_native import locked_undo_backup
+    try:
+        with locked_undo_backup(backup, check) as (digest, _):
+            return digest
+    except OSError:
+        return None
 
 
 def recorded_snapshot(record, path, check=None):
@@ -467,6 +490,8 @@ class FileEngine:
         record = {'source': str(source), 'destination': str(destination),
             'kind': kind, 'backup': str(backup) if backup else None,
             'snapshot': snapshot, 'reverted': False}
+        if backup and kind == 'copy' and is_windows_ntfs_backup(backup):
+            record['backup_digest'] = undo_backup_digest(backup, check)
         if webdav is not None:
             record.update(snapshot_version=4, snapshot_mount=str(webdav))
         elif ftp_identity is not None:
@@ -881,6 +906,13 @@ class FileEngine:
         for record in list(reversed(operation['records'])):
             self.check_cancel()
             source, target = Path(record['source']), Path(record['destination'])
+            backup = Path(record['backup']) if record.get('backup') else None
+            if (os.name == 'nt' and backup and record['kind'] == 'copy'
+                    and ('backup_digest' in record or is_windows_ntfs_backup(backup))):
+                self._undo_ntfs_replacement(record, target, backup)
+                operation['records'].remove(record)
+                self.save()
+                continue
             if not record['reverted'] and record.get('preserved_source_snapshot'):
                 self.undo_preserved_source(record, source, target)
             if not record['reverted']:
@@ -920,6 +952,66 @@ class FileEngine:
                 rename_new(Path(record['backup']), target)
             operation['records'].remove(record)
             self.save()  # A retry never repeats an already completed record.
+
+    def _undo_ntfs_replacement(self, record, target, backup):
+        from .windows_native import locked_undo_backup
+
+        def changed_backup():
+            return UndoConflict('backup_changed', backup, 'Undo stopped: backup changed or cannot be verified.')
+
+        recovery = Path(record['recovery']) if record.get('recovery') else None
+        if recovery is not None:
+            if (recovery.parent.parent != native_path(target.parent) or recovery.name != target.name
+                    or not recovery.parent.name.startswith('.OpenCommanderUndo-') or is_link(recovery.parent)):
+                raise SafetyError('Invalid destination recovery path')
+            if exists(recovery):
+                if record['snapshot'] is None or recorded_snapshot(record, recovery, self.check_cancel) != record['snapshot']:
+                    raise UndoConflict('destination_changed', recovery, 'Undo stopped: file changed or cannot be verified.')
+                if not exists(target):
+                    record['reverted'] = True
+                elif not exists(backup) and record['reverted'] and record.get('backup_digest'):
+                    if undo_backup_digest(target, self.check_cancel) == record['backup_digest']:
+                        return  # A previous process published the original before saving history.
+                    raise changed_backup()
+
+        observed = undo_backup_digest(backup, self.check_cancel)
+        expected = record.get('backup_digest', observed)
+        if not observed or observed != expected:
+            raise changed_backup()
+        if 'backup_digest' not in record:
+            record['backup_digest'] = observed
+            self.save()
+        with ExitStack() as guards:
+            try:
+                digest, restore = guards.enter_context(locked_undo_backup(backup, self.check_cancel))
+            except OSError as error:
+                raise changed_backup() from error
+            if digest != expected:
+                raise changed_backup()
+            self.check_cancel()
+            displaced_here = False
+            if not record['reverted']:
+                if record['snapshot'] is None or recorded_snapshot(record, target, self.check_cancel) != record['snapshot']:
+                    raise UndoConflict('destination_changed', target, 'Undo stopped: file changed or cannot be verified.')
+                self.check_cancel()
+                if recovery is None:
+                    recovery = make_private_directory(native_path(target.parent), '.OpenCommanderUndo-') / target.name
+                    record['recovery'] = str(recovery)
+                    self.save()
+                rename_new(target, recovery)
+                displaced_here = True
+                record['reverted'] = True
+                self.save()
+            try:
+                if displaced_here and recorded_snapshot(record, recovery, self.check_cancel) != record['snapshot']:
+                    raise UndoConflict('destination_changed', target, 'Undo stopped: file changed or cannot be verified.')
+                restore(target)
+            except (OSError, SafetyError):
+                if displaced_here and not exists(target):
+                    rename_new(recovery, target)
+                    record['reverted'] = False
+                    self.save()
+                raise
 
     def make_zip(self, paths, target):
         sources = selected_roots(paths)

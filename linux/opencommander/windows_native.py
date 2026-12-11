@@ -1,6 +1,6 @@
 """Windows APIs; remote reads run in a killable helper, never on the GUI thread."""
 import json
-from contextlib import ExitStack
+from contextlib import contextmanager, ExitStack
 import os
 from pathlib import Path
 import stat
@@ -232,6 +232,57 @@ def open_regular(path, flags):
         return fd
     finally:
         handle.Close()
+
+
+@contextmanager
+def locked_undo_backup(path, check=None):
+    """Hash and publish the same NTFS file while denying other writes and renames."""
+    from ctypes import wintypes
+    from hashlib import sha256
+    import win32con
+    import win32file
+    from .platform_support import native_path
+
+    class RenameInfo(ctypes.Structure):
+        _fields_ = [('flags', wintypes.DWORD), ('root', wintypes.HANDLE),
+                    ('name_length', wintypes.DWORD), ('name', wintypes.WCHAR * 1)]
+
+    @native_errors
+    def open_backup():
+        return win32file.CreateFile(str(native_path(path)), win32con.GENERIC_READ | win32con.DELETE,
+                                    win32con.FILE_SHARE_READ, None, win32con.OPEN_EXISTING,
+                                    0x00200000, None)  # FILE_FLAG_OPEN_REPARSE_POINT
+
+    with ExitStack() as cleanup:
+        handle = open_backup()
+        cleanup.callback(handle.Close)
+        @native_errors
+        def checksum():
+            attributes = win32file.GetFileInformationByHandle(handle)[0]
+            if attributes & (win32con.FILE_ATTRIBUTE_DIRECTORY | win32con.FILE_ATTRIBUTE_REPARSE_POINT):
+                raise OSError('Undo backup is no longer a regular file')
+            digest = sha256()
+            while True:
+                if check:
+                    check()
+                _, data = win32file.ReadFile(handle, 1024 * 1024)
+                if not data:
+                    return digest.hexdigest()
+                digest.update(data)
+
+        def restore(target):
+            name = str(native_path(target)).encode('utf-16-le')
+            buffer = ctypes.create_string_buffer(RenameInfo.name.offset + len(name) + 2)
+            info = RenameInfo.from_buffer(buffer)
+            info.name_length = len(name)
+            ctypes.memmove(ctypes.addressof(buffer) + RenameInfo.name.offset, name, len(name))
+            rename = ctypes.WinDLL('kernel32', use_last_error=True).SetFileInformationByHandle
+            rename.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+            rename.restype = wintypes.BOOL
+            if not rename(int(handle), 3, buffer, len(buffer)):  # FileRenameInfo, without replacement
+                raise ctypes.WinError(ctypes.get_last_error())
+
+        yield checksum(), restore
 
 
 def folder_identity(path, info):

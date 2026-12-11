@@ -16,6 +16,8 @@ def describe_undo_conflict(details, german=True):
                                 'Undo stopped. The destination changed or could not be verified.'),
         'source_occupied': ('Rückgängig gestoppt. Der ursprüngliche Pfad ist belegt.',
                             'Undo stopped. The original path is occupied.'),
+        'backup_changed': ('Rückgängig gestoppt. Die Sicherungsdatei wurde geändert oder konnte nicht geprüft werden.',
+                            'Undo stopped. The backup file changed or could not be verified.'),
     }
     code, path = details.get('code'), details.get('path')
     text = messages.get(code) if isinstance(code, str) else None
