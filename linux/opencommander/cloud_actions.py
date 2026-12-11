@@ -383,14 +383,25 @@ class ShareDialog(QDialog):
         self.main.start_background(task)
 
     def done(self, result):
-        if not self.closed and not self.progress.isHidden() and not self.main.closing:
-            self.main.status.setText(
-                'Freigabe abgebrochen. Bereits erstellte Links beim Anbieter prüfen und bei Bedarf widerrufen.'
-                if self.german else
-                'Sharing cancelled. Check the provider and revoke any link it has already created if needed.')
+        interrupted = (result == QDialog.Rejected and not self.closed
+                       and not self.progress.isHidden() and not self.main.closing)
         self.closed = True
         self.cancel.set()
         super().done(result)
+        if not interrupted or self.main.closing:
+            return
+        title = 'Freigabe abgebrochen' if self.german else 'Sharing cancelled'
+        message = ('Der Link kann beim Anbieter weiterhin aktiv sein. Prüfe die Freigaben auf der Website '
+                   'des Anbieters und widerrufe den Link bei Bedarf.' if self.german else
+                   'The link may still be active at the provider. Check sharing on the provider website '
+                   'and revoke the link if needed.')
+        self.main.status.setText(title + '. ' + message)
+        if os.name == 'nt':
+            notice = QMessageBox(QMessageBox.Warning, title, message, QMessageBox.Ok, self.main)
+            notice.setObjectName('cloudShareCancellationNotice')
+            notice.setTextFormat(Qt.PlainText)
+            notice.setAttribute(Qt.WA_DeleteOnClose)
+            notice.open()
 
 
 def add_cloud_actions(menu, pane):

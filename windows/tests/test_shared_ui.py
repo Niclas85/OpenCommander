@@ -99,6 +99,59 @@ def test_windows_share_folder_warning_and_cancel_follow_selected_language(window
     assert not observations['link'] and not requests and not window.engine.history and not window.engine.transfers.jobs()
 
 
+@pytest.mark.parametrize('language, online_places_open', [
+    ('de', False), ('de', True), ('en', False), ('en', True),
+])
+def test_windows_share_cancellation_warning_remains_visible(window, app, monkeypatch, language, online_places_open):
+    from threading import Event
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import cloud_actions
+    from opencommander.filesystem import Entry
+
+    window.change_language(language)
+    if online_places_open:
+        window.online_locations()
+
+    profile = {'id': 'oc_test', 'kind': 'drive', 'name': 'Drive QA'}
+    entry = Entry('Own sample.txt', window.panes[0].directory / 'Own sample.txt', False)
+    requested = Event()
+    release = Event()
+    requests = []
+
+    def held_response(_main, _selection, cancel):
+        requests.append('create')
+        requested.set()
+        if not release.wait(12):
+            raise RuntimeError('Test response not released')
+        assert cancel.is_set()
+        return 'https://drive.google.com/open?id=synthetic'
+
+    monkeypatch.setattr(cloud_actions, 'share_selected', held_response)
+    dialog = cloud_actions.ShareDialog(window, profile, entry.name, entry, selection=object())
+    dialog.show()
+    try:
+        QTest.mouseClick(dialog.create, Qt.LeftButton)
+        wait(app, requested.is_set)
+        QTest.mouseClick(dialog.close_button, Qt.LeftButton)
+        assert not dialog.isVisible()
+        notice = app.activeModalWidget()
+        assert isinstance(notice, QMessageBox)
+        assert notice.objectName() == 'cloudShareCancellationNotice'
+        assert ('Link kann beim Anbieter weiterhin aktiv sein' if language == 'de'
+                else 'link may still be active at the provider') in notice.text()
+        assert requests == ['create']
+        assert not dialog.url.text() and not dialog.copy.isEnabled() and not dialog.open.isEnabled()
+
+        release.set()
+        wait(app, lambda: not window.tasks)
+        assert notice.isVisible()
+        assert not dialog.url.text() and not dialog.copy.isEnabled() and not dialog.open.isEnabled()
+        QTest.mouseClick(notice.button(QMessageBox.Ok), Qt.LeftButton)
+        assert app.activeModalWidget() is None
+    finally:
+        release.set()
+
+
 def test_windows_archive_drop_remains_readable_by_late_shell_copy(window, app, monkeypatch, tmp_path):
     import os
     import pythoncom
