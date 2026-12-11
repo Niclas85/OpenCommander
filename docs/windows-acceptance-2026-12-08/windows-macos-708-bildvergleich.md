@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 43 | 0 | 10 | 14 | 233 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 44 | 0 | 10 | 14 | 232 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -464,3 +464,5 @@ Beide Unterbrechungspunkte bestanden auch für eine Gruppe aus zwei regulären N
 Der Windows-Gesamtlauf aus dem Git-Export von 2b6b184 ergab 858 bestanden, 8 übersprungen, 0 fehlgeschlagen und 0 Fehler. Alle Test-IDs wurden mit den 16 JUnit-Protokollen abgeglichen. Der anschliessende Produktcommit db2827a wird separat geprüft. [Windows-Gesamtauswertung](../../build/qa-undo-tree-2b6b184/shards/summary.json) · [Quellarchiv- und Protokollprüfsummen](../evidence/windows-goal-local/windows-undo-tree-2b6b184.json)
 
 Der erneute FILE-10-Nachtest in der entpackten EXE db2827a zeigte den nativen Dialog mit Paint und «Nur einmal». Windows stellte der Computersteuerung dafür kein separat adressierbares Fenster bereit. Der Klick erreichte OpenCommander und schloss die Auswahl. Paint wurde nicht gestartet. Beide Prüfdateien und die Standardzuordnungen behielten ihre Prüfsummen. [FILE-10-Nachweis](../evidence/windows-goal-local/file-10-native-picker-db2827a.json)
+
+REG-XP-012 bestand auf dem bedienbaren Windows-Desktop. Die absichtlich falsche Qt-Testauswahl lieferte Code 4 und null Fälle. Beim korrigierten Aufruf stimmten die zwei vorgegebenen Methoden und die zwei bestandenen JUnit-Einträge exakt überein. [JUnit-Nachweis und Prüfsummen](../evidence/windows-goal-local/reg-xp-012-ui-test-selection-db2827a.json)

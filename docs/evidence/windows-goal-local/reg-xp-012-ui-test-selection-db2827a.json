@@ -1,0 +1,33 @@
+{
+  "commit": "db2827a",
+  "qt_platform": "windows",
+  "wrong_selection": {
+    "exit_code": 4,
+    "test_counts": {
+      "tests": 0,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "methods": []
+  },
+  "exact_selection": {
+    "exit_code": 0,
+    "test_counts": {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "methods": [
+      "test_path_delete_is_text_editing_not_file_removal",
+      "test_search_dialog_scroll_content_uses_theme_background[True-#171e2d]"
+    ]
+  },
+  "proof": {
+    "test-selection-wrong.xml": "b7a4c3af3b46f30882b59e22384bb3b99b40005538e973bacda49af7ad42fbd9",
+    "test-selection-exact.xml": "7addb21edcc956c9fb7acec786dd0a392694b0bf2906753a3574b80eb4c46104",
+    "suite-source.tar": "df6d28d6754dc46c1dc5f434d0c98e22b28c91906df37aab5cac4a7c5f1d0309"
+  },
+  "desktop_evidence": "file-10-native-picker-db2827a.json"
+}
