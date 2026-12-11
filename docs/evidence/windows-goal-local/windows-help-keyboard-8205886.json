@@ -1,0 +1,91 @@
+{
+  "case": "REG-KEY-01",
+  "windows_build": "0.3.25rc13 x64",
+  "expected": "F1 opens or refocuses nonmodal help. F2 only renames from the file pane. Ctrl+Z restores name, bytes and history. Help is searchable and closes with Escape.",
+  "scope": "The unpacked EXE generated the Help captures and passed its start self-test. Native Windows Qt keyboard input was exercised in a separate process with exact matching frozen modules, isolated NTFS files and the packaged handbook path. The foreground EXE was covered by a Rclone Windows Firewall prompt. No Windows security setting was changed.",
+  "baseline": {
+    "package_commit": "0cf2405",
+    "checked_modules": [
+      "help_ui",
+      "ui",
+      "operations",
+      "history_ui"
+    ],
+    "platform": "windows",
+    "f2_escape_leaves_file_and_history": true,
+    "search_control_exists": false,
+    "f2_in_help_does_not_rename": true,
+    "f2_then_ctrl_z_restore_name_bytes_and_history": "17df77da9741ee2f8abc88383b43e330b2bbec400d01c58b2c1d7a97b9a2ef52",
+    "f1_refocuses_existing_help_and_escape_closes_it": true
+  },
+  "retest": {
+    "package_commit": "8205886",
+    "checked_modules": [
+      "help_ui",
+      "ui",
+      "operations",
+      "history_ui"
+    ],
+    "platform": "windows",
+    "f2_escape_leaves_file_and_history": true,
+    "search_control_exists": true,
+    "f2_in_help_does_not_rename": true,
+    "f2_then_ctrl_z_restore_name_bytes_and_history": "17df77da9741ee2f8abc88383b43e330b2bbec400d01c58b2c1d7a97b9a2ef52",
+    "english_and_german_search": true,
+    "f1_refocuses_existing_help_and_escape_closes_it": true
+  },
+  "unpacked_package": {
+    "product_commit": "8205886",
+    "baseline_manifest_sha256": "78abca1e15b940f9fa75e7e9b25475b3ba5e024aea85c9f89ae4b7e2db194704",
+    "unpacked_manifest_sha256": "99c74b5d1ff8b60d0c62422f76e5b14beb29d0208e9320a548ab025a03b351fc",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "2d2750c751a78d12307d7f6efd5f87fdec98239a7aa4e51a85099e9bb78a34d0",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.help_ui"
+        ],
+        "sha256": "2d2750c751a78d12307d7f6efd5f87fdec98239a7aa4e51a85099e9bb78a34d0"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.help_ui"
+        ],
+        "sha256": "5f5e3ab4f1ad516c592633ab37afdf8d359323815324b7120f76120c667d855e"
+      }
+    }
+  },
+  "starter_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "exact_exe_captures": [
+    {
+      "language": "en",
+      "dark": false,
+      "qt_scale_factor": "1",
+      "file": "help-en-1.png",
+      "sha256": "1e7f09dc361429a48aa00507f3343ecb90810c608f84e352127f1a4fe8acd962"
+    },
+    {
+      "language": "de",
+      "dark": true,
+      "qt_scale_factor": "1.5",
+      "file": "help-de-1.5.png",
+      "sha256": "28fca79fc6ff83476c0a95f36d1f184dc79ad4a8fd0d67ab96b4b0020d4f1dd7"
+    }
+  ],
+  "keyboard_captures": {
+    "help-search-de.png": "73e23ac1635146afca729ed33b5293e6c16b5bcbff7038fc7fa35c00d0ed39d7",
+    "help-search-en.png": "2840f0bd97c598cfc71e27e3111aaa4d49b7eda597fe3969c00e9b8121473f31"
+  },
+  "targeted_windows_tests": {
+    "passed": 3,
+    "junit_sha256": "57dd059c1ff15ae8df0f67f55b3279ea2f2896db9cc9f41661133f77874858f2"
+  }
+}
