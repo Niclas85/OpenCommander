@@ -53,7 +53,51 @@
         "build/qa-warm-list-deadline-eae31f1/dropbox-recovered-before-late-response.png": "447bec64c9817d731831c131555078ffdabd5e5c8ce288c52e119dd81a536aae",
         "build/qa-warm-list-deadline-eae31f1/dropbox-warm-timeout.png": "69e85cf94221d81d46bddaaacd9090c63b89435de66c76dd6cdc2ca00c3adba1"
       },
-      "original_qa_config_unchanged": true
+      "original_qa_config_unchanged": true,
+      "painted_layout_recheck": {
+        "providers": {
+          "drive": {
+            "monotonic_timeout_seconds": 1.719,
+            "visible_status": [
+              "Gespeicherte Dateiliste / Cached listing · 2020-01-01 00:00:00+01:00 · 1 s alt · Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out · Erneuter Versuch in 10 s / Retrying",
+              "Gespeicherte Dateiliste / Cached listing · 2020-01-01 00:00:00+01:00 · 1 s alt · Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out · Erneuter Versuch in 10 s / Retrying"
+            ],
+            "provider_calls_before_cooldown": 1,
+            "provider_calls_after_cooldown": 1,
+            "new_result_before_old_answer": true,
+            "late_answer_ignored": true,
+            "shared_timeout_panes": 2,
+            "provider_file_id_unchanged": true,
+            "provider_sha256": "c783eeadf6e23fd8ed12fe87ac5ad0efc72e19486a85ae44e28dfd500274749d",
+            "frozen_wall_clock": "2020-01-01T00:00:00",
+            "own_test_folder_removed": true
+          },
+          "dropbox": {
+            "monotonic_timeout_seconds": 1.765,
+            "visible_status": [
+              "Gespeicherte Dateiliste / Cached listing · 2020-01-01 00:00:00+01:00 · 2 s alt · Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out · Erneuter Versuch in 10 s / Retrying",
+              "Gespeicherte Dateiliste / Cached listing · 2020-01-01 00:00:00+01:00 · 2 s alt · Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out · Erneuter Versuch in 10 s / Retrying"
+            ],
+            "provider_calls_before_cooldown": 1,
+            "provider_calls_after_cooldown": 1,
+            "new_result_before_old_answer": true,
+            "late_answer_ignored": true,
+            "shared_timeout_panes": 2,
+            "provider_file_id_unchanged": true,
+            "provider_sha256": "c783eeadf6e23fd8ed12fe87ac5ad0efc72e19486a85ae44e28dfd500274749d",
+            "frozen_wall_clock": "2020-01-01T00:00:00",
+            "own_test_folder_removed": true
+          }
+        },
+        "layout_measured_after_event_loop_settled": true,
+        "all_status_text_fit": true,
+        "screenshots": {
+          "build/qa-warm-list-deadline-painted-eae31f1/drive-recovered-before-late-response.png": "4507bec921a92523d553313f3499f07519d54cc8390371785faab9757d1f8b8f",
+          "build/qa-warm-list-deadline-painted-eae31f1/drive-warm-timeout.png": "3b2df20cfd375ff63bdce45c13d907c50bed6cd67daf65d3e886f0d5e4482331",
+          "build/qa-warm-list-deadline-painted-eae31f1/dropbox-recovered-before-late-response.png": "6e35e96c093071f6c94033d9e78ccfae4f2ffaffb33bee47878fd54cf32e91ed",
+          "build/qa-warm-list-deadline-painted-eae31f1/dropbox-warm-timeout.png": "dc1b4a2403d4b6807738933f6e8ab0daa10111296a6750563c60a9a96bf8c349"
+        }
+      }
     },
     "REG-CLOUD-40": {
       "commit": "eae31f1",
