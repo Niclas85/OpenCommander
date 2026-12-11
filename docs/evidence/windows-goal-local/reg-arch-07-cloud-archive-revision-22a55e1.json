@@ -1,0 +1,129 @@
+{
+  "package": {
+    "product_commit": "22a55e1",
+    "archive_sha256": "ae121f86dc908bb28d2223692a42791641a83cd740a80a996116a2ddf4fa5e4e",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "e7c4efbdf5ddcf42666ccaff8b91a9bd11812c95fd72610cc1a9ebeb0fa02978"
+  },
+  "exe_startup": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "before": {
+    "case": "REG-ARCH-07",
+    "controlled_provider_transport": true,
+    "product_commit": "3d0e034",
+    "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812",
+    "results": {
+      "open_before_read": {
+        "old_entry_selected": true,
+        "same_size_same_timestamp": true,
+        "fresh_provider_version_checks": 0,
+        "opened_replaced_path": true,
+        "published_replacement_bytes": false,
+        "local_control_unchanged": true
+      },
+      "open_after_read": {
+        "old_entry_selected": true,
+        "same_size_same_timestamp": true,
+        "fresh_provider_version_checks": 0,
+        "opened_replaced_path": true,
+        "published_replacement_bytes": false,
+        "local_control_unchanged": true
+      },
+      "extract_before_read": {
+        "old_entry_selected": true,
+        "same_size_same_timestamp": true,
+        "fresh_provider_version_checks": 0,
+        "opened_replaced_path": false,
+        "published_replacement_bytes": true,
+        "local_control_unchanged": true
+      }
+    }
+  },
+  "after": {
+    "case": "REG-ARCH-07",
+    "controlled_provider_transport": true,
+    "product_commit": "22a55e1",
+    "exe_sha256": "e7c4efbdf5ddcf42666ccaff8b91a9bd11812c95fd72610cc1a9ebeb0fa02978",
+    "results": {
+      "open_before_read": {
+        "old_entry_selected": true,
+        "same_size_same_timestamp": true,
+        "fresh_provider_version_checks": 1,
+        "reads": [],
+        "stale_archive_blocked": true,
+        "published_replacement_bytes": false,
+        "partial_copy_or_history_created": false,
+        "local_control_unchanged": true
+      },
+      "open_after_read": {
+        "old_entry_selected": true,
+        "same_size_same_timestamp": true,
+        "fresh_provider_version_checks": 2,
+        "reads": [
+          "listing"
+        ],
+        "stale_archive_blocked": true,
+        "published_replacement_bytes": false,
+        "partial_copy_or_history_created": false,
+        "local_control_unchanged": true
+      },
+      "extract_before_read": {
+        "old_entry_selected": true,
+        "same_size_same_timestamp": true,
+        "fresh_provider_version_checks": 1,
+        "reads": [],
+        "stale_archive_blocked": true,
+        "published_replacement_bytes": false,
+        "partial_copy_or_history_created": false,
+        "local_control_unchanged": true
+      },
+      "extract_after_read": {
+        "old_entry_selected": true,
+        "same_size_same_timestamp": true,
+        "fresh_provider_version_checks": 2,
+        "reads": [
+          "unpack"
+        ],
+        "stale_archive_blocked": true,
+        "published_replacement_bytes": false,
+        "partial_copy_or_history_created": false,
+        "local_control_unchanged": true
+      },
+      "fresh_control": {
+        "reads": [
+          "listing",
+          "listing",
+          "unpack",
+          "listing"
+        ],
+        "provider_checks": 8,
+        "exact_content_and_fresh_process_undo": true
+      }
+    }
+  },
+  "packaged_ftp_recovery_control": {
+    "grouped_undo_after_second_restart": true,
+    "real_ftp_server_loss": true,
+    "completed_root_retained": true,
+    "unfinished_job_persisted": true,
+    "fresh_process_resume": true,
+    "regrouped_into_original_history": true,
+    "protected_source_and_neighbor": true,
+    "both_destination_contents_verified": true,
+    "exe_sha256": "e7c4efbdf5ddcf42666ccaff8b91a9bd11812c95fd72610cc1a9ebeb0fa02978",
+    "completed_one_history_group": true,
+    "restored_same_job": true,
+    "resumed_with_visible_button": true,
+    "staging_removed": true
+  },
+  "targeted_windows_passed": 40,
+  "linux_zip_undo_and_reject_after_read_passed": true
+}

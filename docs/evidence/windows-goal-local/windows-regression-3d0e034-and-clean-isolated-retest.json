@@ -34,5 +34,13 @@
     "restored_same_job": true,
     "resumed_with_visible_button": true,
     "staging_removed": true
+  },
+  "clean_whole_suite_rerun": {
+    "tests": 787,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 8,
+    "passed": 779,
+    "evidence": "build/qa-ftp-open-with-3d0e034/windows-regression-clean-rerun.xml"
   }
 }
