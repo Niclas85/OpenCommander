@@ -137,6 +137,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
     digest = hashlib.sha256()
     coarse_digest = hashlib.sha256() if ftp_times else None
     whole_file_times = True
+    checked_directories = []
 
     def encode(value):
         data = str(value).encode('utf-8', 'surrogateescape')
@@ -147,6 +148,12 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         digest.update(data)
         if coarse_digest is not None:
             coarse_digest.update(data if coarse_value is None else encode(coarse_value))
+
+    def check_metadata(item, initial):
+        current = item.lstat()
+        if not os.path.samestat(initial, current) or (initial.st_mode, initial.st_size, initial.st_mtime_ns) != (
+                current.st_mode, current.st_size, current.st_mtime_ns):
+            raise SafetyError(f'File changed while verifying: {item}')
 
     def visit(item, is_root=False):
         nonlocal whole_file_times
@@ -167,13 +174,15 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
             field(mtime, mtime - mtime % REMOTE_MTIME_SECOND_NS)
         if ftp_times and stat.S_ISREG(info.st_mode):
             whole_file_times &= info.st_mtime_ns % REMOTE_MTIME_SECOND_NS == 0
+        children = None
         if stat.S_ISLNK(info.st_mode) or (os.name == 'nt' and item.is_junction()):
             content_proof = os.readlink(item)
             field(content_proof)
         elif stat.S_ISDIR(info.st_mode):
             children = sorted(item.iterdir(), key=lambda p: p.name)
             field(len(children))
-            content_proof = [child.name for child in children] if verify_entry else None
+            if verify_entry:
+                checked_directories.append((item, info, [child.name for child in children]))
             for child in children:
                 visit(child)
         elif stat.S_ISREG(info.st_mode):
@@ -192,12 +201,24 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
                 coarse_digest.update(checksum)
         else:
             raise SafetyError(f'Unsupported file: {item}')
-        current = item.lstat()
-        if (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns) != (current.st_dev, current.st_ino, current.st_mode, current.st_size, current.st_mtime_ns):
-            raise SafetyError(f'File changed while verifying: {item}')
-        if verify_entry:
+        check_metadata(item, info)
+        if verify_entry and children is None:
             verify_entry(item, info.st_mode, content_proof)
+
     visit(native_path(path), is_root=True)
+    # A server can preserve the directory mtime when another writer adds a
+    # name. Validate membership only after all file proofs have completed.
+    for directory, initial, names in reversed(checked_directories):
+        if check:
+            check()
+        if progress:
+            progress(0, str(directory))
+        current_names = sorted(child.name for child in directory.iterdir())
+        if current_names != names:
+            raise SafetyError('Inhalt des veröffentlichten Ordners wurde geändert / '
+                              f'Published directory contents changed while verifying: {directory}')
+        check_metadata(directory, initial)
+        verify_entry(directory, initial.st_mode, current_names)
     if coarse_digest is not None:
         return digest.hexdigest(), coarse_digest.hexdigest(), whole_file_times
     return digest.hexdigest()

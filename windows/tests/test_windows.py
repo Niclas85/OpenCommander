@@ -110,6 +110,55 @@ def test_native_network_copy_proves_published_bytes_against_checkpoint(tmp_path,
         assert published_file.read_bytes() == b'original bytes'
 
 
+@pytest.mark.parametrize('subfolder', [False, True])
+def test_native_network_proof_rechecks_late_directory_entries(tmp_path, monkeypatch, subfolder):
+    import stat
+    from opencommander import resumable_copy
+
+    source = tmp_path / 'source'
+    destination = tmp_path / 'destination'
+    target = destination / source.name
+    (source / 'z-Ordner').mkdir(parents=True)
+    destination.mkdir()
+    (source / 'a-Datei.bin').write_bytes(b'root contents')
+    (source / 'z-Ordner' / 'Grüße.bin').write_bytes(b'nested contents')
+    directory = target / 'z-Ordner' if subfolder else target
+    late = directory / 'late.txt'
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], destination, 'keep')
+    monkeypatch.setattr(resumable_copy, 'needs_native_network_readback',
+                        lambda path: resumable_copy.native_path(destination) in resumable_copy.native_path(path).parents)
+    original = resumable_copy.published_copy_verifier
+    checked = []
+
+    def inject(owner, identifier, index, output):
+        verify = original(owner, identifier, index, output)
+
+        def entry(path, mode, proof):
+            verify(path, mode, proof)
+            if stat.S_ISREG(mode):
+                checked.append(path)
+                if len(checked) == 2:
+                    before = directory.stat()
+                    late.write_bytes(b'late test content')
+                    os.utime(directory, ns=(before.st_atime_ns, before.st_mtime_ns))
+        return entry
+
+    with monkeypatch.context() as patch:
+        patch.setattr(resumable_copy, 'published_copy_verifier', inject)
+        with pytest.raises(SafetyError, match='Published directory contents changed') as error:
+            engine.transfer([source], destination, job_id=job['id'])
+    assert directory.name in str(error.value)
+    reopened = FileEngine(engine.state_dir)
+    assert not reopened.history and reopened.transfers.get(job['id'])['status'] == 'blocked'
+    assert late.read_bytes() == b'late test content'
+    late.unlink()
+    reopened.transfer([source], destination, job_id=job['id'])
+    assert len(reopened.history) == 1
+    assert sorted(p.relative_to(source).as_posix() for p in source.rglob('*')) == sorted(
+        p.relative_to(target).as_posix() for p in target.rglob('*'))
+
+
 def test_local_directory_listing_preserves_windows_metadata(tmp_path):
     import _winapi
     import win32con
