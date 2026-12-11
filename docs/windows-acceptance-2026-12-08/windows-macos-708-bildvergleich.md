@@ -40,7 +40,7 @@ Die bisherige Fallmatrix hat 158 Zeilen und dokumentiert 127 bestandene sowie 31
 - Google Drive bestätigte den Papierkorbzustand anhand der Objekt-IDs für Datei, nichtleeren Ordner und Google-Dokument. Die Kontroll-Datei blieb erreichbar. Die Wiederherstellung erfolgte beim Anbieter. Der Inhalt und der Google-Dokumenttyp blieben erhalten. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Lokales HTTPS-WebDAV lehnte das nicht vertrauenswürdige Zertifikat und das falsche Passwort getrennt ab. Der gültige Zugang öffnete den Bereich. Unicode-Upload und -Download stimmten überein. Der Test änderte den Windows-Zertifikatsspeicher nicht. Der Lauf verwendete den mit dem Paket abgeglichenen Qt-Code.
 - Drei lokale NTFS-Kopien und zwei HTTPS-WebDAV-Kopien nutzten dieselbe Warteschlange. Beim Senken auf 2 liefen alle begonnenen Vorgänge weiter. Der fünfte begann erst bei freiem Platz. Alle fünf Zielprüfsummen stimmten und die gespeicherte Grenze wurde erneut geladen. Der Lauf verwendete abgeglichenen Windows-Paketcode. [Einzelbeleg](../evidence/windows-goal-local/windows-708-mixed-queue-c99c270.json)
-- Im historischen Regressionsregister stehen 280 Fälle zur individuellen Prüfung aus. 10 haben dokumentierte offene Voraussetzungen, ein Fall ist teilbelegt und neun Einzelergebnisse sind vollständig dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
+- Im historischen Regressionsregister stehen 277 Fälle zur individuellen Prüfung aus. 10 haben dokumentierte offene Voraussetzungen, ein Fehler ist reproduziert, ein Fall ist teilbelegt und elf Einzelergebnisse sind vollständig dokumentiert. Frühere Verweise auf einen gesperrten Desktop wurden als historische Vorläufe gekennzeichnet.
 
 ## Automatisierter Vorlauf mit c99c270
 
@@ -105,3 +105,21 @@ Windows-UI- und Cloud-Nachlauf mit dem ersten Korrekturcommit ergaben 256 bestan
 Linux-Kontrolllauf in WSL2 ergaben 42 bestanden, 0 fehlgeschlagen und 0 übersprungen.
 
 Automatisierter Windows-Gesamtlauf für d400052 ergaben 742 bestanden, 0 fehlgeschlagen und 8 übersprungen.
+
+## Ordnergrösse beim erneuten Berechnen
+
+Der Live-Nachtest mit Google Drive bestätigte den Unterschied zum Mac. Während eines zweiten Abrufs blieb in `d400052` die vorherige Summe von 555 Byte sichtbar. `c47cafd` zeigt währenddessen «Calculating folder size …», meldet das Zeitlimit und berechnet nach einer tatsächlich geänderten Datei 811 Byte. Die Qt-Dialoge verwendeten den Code der jeweiligen entpackten EXE. [Einzelbeleg](../evidence/windows-goal-local/reg-xp-074-windows-drive-recalculation-c47cafd.json)
+
+[Laufende Berechnung](../../build/qa-macos-708-size-refresh-20261211/drive-size-recalculation-pending.png) · [Zeitlimit](../../build/qa-macos-708-size-refresh-20261211/drive-size-recalculation-timeout.png) · [Neues Ergebnis](../../build/qa-macos-708-size-refresh-20261211/drive-size-recalculation-recovered.png)
+
+Windows-x64-Prüf-ZIP aus `c47cafd` mit SHA-256 `bb52bbf7ca0bd8650dbb52bda54744d7dc4820e8caf594a4f2561ec3bc72ccb7`. [Paket](../../build/qa-macos-708-size-refresh-20261211/windows/artifacts/OpenCommander-windows-x64.zip)
+
+REG-XP-007 bestätigte bei echten Google-Drive-Daten und einem lokalen NTFS-Verweis jeweils 7 Byte. Der rekursive Abruf begann erst beim Klick auf «Ordnergrösse berechnen». Das Linkziel blieb ausserhalb der Summe. [Einzelbeleg](../evidence/windows-goal-local/reg-xp-074-windows-drive-recalculation-c47cafd.json)
+
+19 Ansichten der neu entpackten Windows-EXE sind erneut erfasst. [Bildübersicht](../../build/qa-macos-708-size-refresh-20261211/windows-screenshots/captures.json)
+
+REG-XP-100 ist im Paketcode reproduziert. Ein Dateiname löst bei einem Verbindungsabbruch fälschlich eine Anmeldeaufforderung aus und die vorhandene Liste wird verworfen. Die eigenständige HTTP-401-Kontrolle meldet die Anmeldung erwartungsgemäss. [Fehlerbeleg](../evidence/windows-goal-local/reg-xp-100-windows-cloud-error-baseline-c47cafd.json)
+
+Gezielte Tests ergaben 5 bestanden, 0 fehlgeschlagen und 0 übersprungen. [JUnit-Bericht](../../build/windows-drive-size-recalculation-targeted.xml)
+
+Windows-UI- und Eigenschaftentests ergaben 223 bestanden, 0 fehlgeschlagen und 0 übersprungen. [JUnit-Bericht](../../build/windows-drive-size-recalculation-ui.xml)

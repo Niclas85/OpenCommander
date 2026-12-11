@@ -1,0 +1,12 @@
+{
+  "case": "REG-XP-100",
+  "product_commit": "c47cafd",
+  "exe_sha256": "f0c7b83d1152f4cf247991d99c350889373c5cab135580e4f28c7410b63e730f",
+  "verified_package_module": true,
+  "transport_error_misclassified_as_authentication": true,
+  "valid_previous_listing_evicted": true,
+  "separate_permission_denial_misclassified": true,
+  "real_401_control_requests_authentication": true,
+  "raw_path_not_disclosed": true,
+  "inputs": "synthetic rclone diagnostics through the actual cloud error/cache code"
+}

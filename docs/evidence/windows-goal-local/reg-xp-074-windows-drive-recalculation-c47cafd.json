@@ -1,0 +1,70 @@
+{
+  "product_commit": "c47cafd",
+  "windows_version": "0.3.25rc13 x64",
+  "zip_sha256": "bb52bbf7ca0bd8650dbb52bda54744d7dc4820e8caf594a4f2561ec3bc72ccb7",
+  "exe_sha256": "f0c7b83d1152f4cf247991d99c350889373c5cab135580e4f28c7410b63e730f",
+  "baseline_d400052": {
+    "case": "REG-XP-074",
+    "native_qt_verified_package_code": true,
+    "live_google_drive": true,
+    "first_total": 555,
+    "stale_total_while_pending": true,
+    "pending_status_visible": false,
+    "simulated_transport_stall_until_real_query_deadline": true,
+    "timed_out_at_query_deadline": true,
+    "changed_file_verified_by_independent_provider_read": true,
+    "new_total_after_retry": 811,
+    "old_error_replaced_by_fresh_total": true,
+    "exe_sha256": "26ef3b8c4d7b2db1485e5ec0cb6db5616f24b8b84d3d5a810c670943c08f60ff",
+    "original_profile_unchanged": true,
+    "synthetic_fixture_removed": true
+  },
+  "live_windows_after_correction": {
+    "case": "REG-XP-074",
+    "native_qt_verified_package_code": true,
+    "live_google_drive": true,
+    "first_total": 555,
+    "stale_total_while_pending": false,
+    "pending_status_visible": true,
+    "simulated_transport_stall_until_real_query_deadline": true,
+    "timed_out_at_query_deadline": true,
+    "changed_file_verified_by_independent_provider_read": true,
+    "new_total_after_retry": 811,
+    "old_error_replaced_by_fresh_total": true,
+    "exe_sha256": "f0c7b83d1152f4cf247991d99c350889373c5cab135580e4f28c7410b63e730f",
+    "voluntary_size_and_link_targets": {
+      "case": "REG-XP-007",
+      "cloud_no_recursive_read_before_explicit_calculation": true,
+      "cloud_own_file_bytes": 7,
+      "cloud_provider_requests_for_measured_branch": 3,
+      "cloud_shortcut_target_excluded": true,
+      "ntfs_directory_junction_skipped": true,
+      "ntfs_fixture_bytes": 7,
+      "ntfs_control_bytes": 255,
+      "ntfs_control_retained": true
+    },
+    "original_profile_unchanged": true,
+    "synthetic_fixture_removed": true
+  },
+  "native_dialog_png_sha256": {
+    "drive-size-recalculation-pending.png": "ad19ec1b568bb85e9fb633eadde5faf7956208fc3cc1940640d6b3b60105346a",
+    "drive-size-recalculation-timeout.png": "50361bda4eb92d7494af06eccf2ab99ac12f859f088d272ef5f6f7a18774005d",
+    "drive-size-recalculation-recovered.png": "cb467e09cc0ae771b550c814a2f4758cc468990839fb4f1eead9372508a5cb13"
+  },
+  "targeted_windows_regressions": {
+    "tests": 5,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 5
+  },
+  "windows_shared_ui_and_properties": {
+    "tests": 223,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 223
+  },
+  "standalone_exe_screenshot_count": 19,
+  "standalone_exe_packaged_smoke_passed": true
+}
