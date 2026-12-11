@@ -1,0 +1,86 @@
+{
+  "product": "46c72da",
+  "sha256": "a0c379a1b9fd9dbb73b83682ea18eeb8e16065dc7d7745237d417fec55018b78",
+  "cases": {
+    "write-307": {
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/drives/Drive%21qa/items/Drive%21file"
+        },
+        {
+          "method": "POST",
+          "path": "/drives/Drive%21qa/items/Drive%21file/createLink",
+          "body": {
+            "type": "view",
+            "scope": "anonymous",
+            "retainInheritedPermissions": true
+          }
+        }
+      ],
+      "message": "The provider did not confirm the share. A link may already be active at the provider. Check sharing there.",
+      "create": false,
+      "link": "",
+      "copy": false,
+      "open": false
+    },
+    "read-307": {
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/drives/Drive%21qa/items/Drive%21file"
+        }
+      ],
+      "message": "Could not verify this item or account. Reload the folder or manage sharing on the provider website.",
+      "create": true,
+      "link": "",
+      "copy": false,
+      "open": false
+    },
+    "write-308": {
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/drives/Drive%21qa/items/Drive%21file"
+        },
+        {
+          "method": "POST",
+          "path": "/drives/Drive%21qa/items/Drive%21file/createLink",
+          "body": {
+            "type": "view",
+            "scope": "anonymous",
+            "retainInheritedPermissions": true
+          }
+        }
+      ],
+      "message": "The provider did not confirm the share. A link may already be active at the provider. Check sharing there.",
+      "create": false,
+      "link": "",
+      "copy": false,
+      "open": false
+    },
+    "read-308": {
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/drives/Drive%21qa/items/Drive%21file"
+        }
+      ],
+      "message": "Could not verify this item or account. Reload the folder or manage sharing on the provider website.",
+      "create": true,
+      "link": "",
+      "copy": false,
+      "open": false
+    }
+  },
+  "case": "REG-XP-122",
+  "status": "passed",
+  "method": "Native Windows Qt with package bytecode verified against its source; real HTTP redirected responses from a local Graph fixture.",
+  "screenshots_sha256": {
+    "build/qa-share-unverified-46c72da/redirects/read-307.png": "a6897b7586631f881c6380c518fb03e6ec966b028ee40cd58d29601f77e2b6db",
+    "build/qa-share-unverified-46c72da/redirects/read-308.png": "6a9caaa6e7d448c33d19c451d8a0d3b4830af5526cdd0631ffe7e829dde48ece",
+    "build/qa-share-unverified-46c72da/redirects/write-307.png": "f564e91e6f0fd3ea15d0ed70d3abdf83ccefb2591a04bb94505d2f6d7c3e2f02",
+    "build/qa-share-unverified-46c72da/redirects/write-308.png": "3cfae094a6329e5c010be5c2521dd3752a60ad3d0bdba42321f83b67d0fdae2f"
+  },
+  "local_reproduction_script": "build/qa-share-unverified-46c72da/verify-redirect.py"
+}
