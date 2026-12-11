@@ -104,6 +104,41 @@ def test_local_properties_without_gvfs(monkeypatch, tmp_path):
         assert result['created'] is None
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Native Windows properties')
+@pytest.mark.parametrize('replace', [True, False])
+def test_windows_properties_preserve_original_after_path_changes(tmp_path, monkeypatch, replace):
+    import shutil
+    from opencommander.windows_native import properties
+
+    path = tmp_path / 'original.txt'
+    path.write_bytes(b'original content')
+    original = properties(path)
+    assert original['filesystem_size'] > 0
+    disk_usage = shutil.disk_usage
+    moved = tmp_path / 'moved.txt'
+
+    def change_path(probe_path):
+        assert probe_path == path
+        path.rename(moved)
+        if replace:
+            path.write_bytes(b'replacement content with a different size')
+        return disk_usage(probe_path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(shutil, 'disk_usage', change_path)
+        result = properties(path)
+    for key in ('size', 'created', 'modified', 'type'):
+        assert result[key] == original[key]
+    assert result.get('owner') is None
+    assert 'filesystem_size' not in result and 'filesystem_free' not in result
+    if replace:
+        path.unlink()
+    moved.rename(path)
+    restored = properties(path)
+    assert restored['size'] == original['size']
+    assert restored['filesystem_size'] == original['filesystem_size']
+
+
 def test_archive_properties_use_member_not_container(tmp_path):
     path = tmp_path / 'test.zip'
     with zipfile.ZipFile(path, 'w') as archive:

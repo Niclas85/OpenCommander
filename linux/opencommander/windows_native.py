@@ -311,25 +311,41 @@ def properties(path):
     import win32security
     path = Path(path)
     info = path.lstat()
-    owner = None
-    try:
-        descriptor = win32security.GetFileSecurity(str(path), win32security.OWNER_SECURITY_INFORMATION)
-        name, domain, _ = win32security.LookupAccountSid(None, descriptor.GetSecurityDescriptorOwner())
-        owner = domain + '\\' + name
-    except (OSError, pywintypes.error):
-        pass
     result = dict(name=path.name, path=str(path), uri=path.absolute().as_uri(), size=info.st_size,
                   directory=stat.S_ISDIR(info.st_mode), type='directory' if stat.S_ISDIR(info.st_mode) else 'file',
                   created=info.st_birthtime, modified=info.st_mtime, accessed=info.st_atime,
-                  owner=owner, content_type=mimetypes.guess_type(path.name)[0],
-                  link=os.readlink(path) if path.is_symlink() or path.is_junction() else None)
+                  content_type=mimetypes.guess_type(path.name)[0])
+    if not info.st_ino:
+        return result
+
+    extra = {}
+    try:
+        descriptor = win32security.GetFileSecurity(str(path), win32security.OWNER_SECURITY_INFORMATION)
+        name, domain, _ = win32security.LookupAccountSid(None, descriptor.GetSecurityDescriptorOwner())
+        extra['owner'] = domain + '\\' + name
+    except (OSError, pywintypes.error):
+        pass
+    if info.st_reparse_tag in (stat.IO_REPARSE_TAG_SYMLINK, stat.IO_REPARSE_TAG_MOUNT_POINT):
+        try:
+            extra['link'] = os.readlink(path)
+        except OSError:
+            pass
     if identity := folder_identity(path, info):
-        result['folder_identity'] = identity
+        extra['folder_identity'] = identity
     try:
         disk = shutil.disk_usage(path)
-        result.update(filesystem_size=disk.total, filesystem_free=disk.free)
+        extra.update(filesystem_size=disk.total, filesystem_free=disk.free)
     except OSError:
         pass
+
+    # A network path or mount can disappear or refer to a different object
+    # while the secondary, path-based queries run.
+    try:
+        observed = path.lstat()
+    except OSError:
+        return result
+    if os.path.samestat(info, observed) and observed.st_birthtime_ns == info.st_birthtime_ns:
+        result.update(extra)
     return result
 
 
