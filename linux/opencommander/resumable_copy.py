@@ -80,6 +80,27 @@ def verify_read_source(engine, source, expected):
                               f'Source checksum mismatch on readback. Cancel the transfer and start it again: {source}')
 
 
+def published_copy_verifier(engine, identifier, index, target):
+    checkpoints = engine.transfers.checkpoints(identifier, index)
+    target = native_path(target)
+
+    def verify_entry(path, mode, proof):
+        saved = checkpoints.get(path.relative_to(target).as_posix())
+        if saved and saved['complete'] and stat.S_IFMT(saved['source'][0]) == stat.S_IFMT(mode):
+            if stat.S_ISREG(mode):
+                expected = saved['digest']
+            elif stat.S_ISDIR(mode):
+                expected = saved['children']
+            else:
+                expected = saved.get('link')
+            if proof == expected:
+                return
+        raise SafetyError('Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / '
+                          f'Published target does not match the copy; completion not recorded: {path}')
+
+    return verify_entry
+
+
 def verify_written_copy(engine, source, target, expected):
     if needs_native_network_readback(target):
         engine.report_transfer('verifying', target.name)
@@ -744,8 +765,11 @@ def transfer(engine, identifier):
             engine.report_transfer('verifying', source.name)
             record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
             if record is None:
+                verification = {}
+                if root['status'] == 'published' and needs_native_network_readback(target):
+                    verification['verify_entry'] = published_copy_verifier(engine, identifier, index, target)
                 engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy',
-                              root.get('backup'), cancellable=True, ftp_reconnect=bool(archive))
+                              root.get('backup'), cancellable=True, ftp_reconnect=bool(archive), **verification)
             elif (move or archive) and root['status'] == 'published' and record['snapshot'] is None:
                 # The published branch already rechecked the target against the
                 # saved copy checkpoint. Retry the proof before moving the source.

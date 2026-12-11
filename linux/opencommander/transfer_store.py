@@ -95,6 +95,11 @@ class TransferStore:
                              (identifier, root, relative)).fetchone()
             return json.loads(row[0]) if row else None
 
+    def checkpoints(self, identifier, root):
+        with self.lock, self.connection() as db:
+            return {path: json.loads(data) for path, data in db.execute(
+                'SELECT path, data FROM files WHERE job=? AND root=?', (identifier, root))}
+
     def completed_totals(self, identifier):
         """Count durable checkpoints locally, without touching mounted files."""
         import stat

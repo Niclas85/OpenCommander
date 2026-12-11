@@ -74,6 +74,42 @@ def test_delayed_rclone_upload_is_read_back_before_accepting_size(tmp_path, monk
             resumable_copy.written_file_has_size(engine, target, len(expected), expected_hash, True)
 
 
+@pytest.mark.parametrize('change_published_file', [False, True])
+def test_native_network_copy_proves_published_bytes_against_checkpoint(tmp_path, monkeypatch, change_published_file):
+    from opencommander import resumable_copy
+
+    source = tmp_path / 'source'
+    source_file = source / 'nested' / 'data.bin'
+    source_file.parent.mkdir(parents=True)
+    source_file.write_bytes(b'original bytes')
+    destination = tmp_path / 'destination'
+    destination.mkdir()
+    published_file = destination / source.name / 'nested' / 'data.bin'
+    monkeypatch.setattr(resumable_copy, 'needs_native_network_readback',
+                        lambda path: resumable_copy.native_path(destination) in resumable_copy.native_path(path).parents)
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], destination, 'keep')
+
+    def change_before_record(progress):
+        if progress['phase'] == 'verifying' and published_file.is_file():
+            info = published_file.stat()
+            published_file.write_bytes(b'modified bytes')
+            os.utime(published_file, ns=(info.st_atime_ns, info.st_mtime_ns))
+
+    if change_published_file:
+        engine.metrics_report = change_before_record
+        with pytest.raises(SafetyError, match=r'Published target does not match.*data\.bin'):
+            engine.transfer([source], destination, job_id=job['id'])
+        reopened = FileEngine(engine.state_dir)
+        assert not reopened.history
+        assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+        assert published_file.read_bytes() == b'modified bytes'
+    else:
+        engine.transfer([source], destination, job_id=job['id'])
+        assert len(engine.history) == 1 and not engine.transfers.jobs()
+        assert published_file.read_bytes() == b'original bytes'
+
+
 def test_local_directory_listing_preserves_windows_metadata(tmp_path):
     import _winapi
     import win32con

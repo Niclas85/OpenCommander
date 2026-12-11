@@ -126,7 +126,8 @@ REMOTE_MTIME_SECOND_NS = 1_000_000_000
 
 
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
-                directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False):
+                directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False,
+                verify_entry=None):
     digest = hashlib.sha256()
     coarse_digest = hashlib.sha256() if ftp_times else None
     whole_file_times = True
@@ -160,10 +161,12 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         if ftp_times and stat.S_ISREG(info.st_mode):
             whole_file_times &= info.st_mtime_ns % REMOTE_MTIME_SECOND_NS == 0
         if stat.S_ISLNK(info.st_mode) or (os.name == 'nt' and item.is_junction()):
-            field(os.readlink(item))
+            content_proof = os.readlink(item)
+            field(content_proof)
         elif stat.S_ISDIR(info.st_mode):
             children = sorted(item.iterdir(), key=lambda p: p.name)
             field(len(children))
+            content_proof = [child.name for child in children] if verify_entry else None
             for child in children:
                 visit(child)
         elif stat.S_ISREG(info.st_mode):
@@ -176,6 +179,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
                     if progress:
                         progress(len(block), item.name)
             checksum = content.digest()
+            content_proof = checksum.hex() if verify_entry else None
             digest.update(checksum)
             if coarse_digest is not None:
                 coarse_digest.update(checksum)
@@ -184,6 +188,8 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         current = item.lstat()
         if (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns) != (current.st_dev, current.st_ino, current.st_mode, current.st_size, current.st_mtime_ns):
             raise SafetyError(f'File changed while verifying: {item}')
+        if verify_entry:
+            verify_entry(item, info.st_mode, content_proof)
     visit(native_path(path))
     if coarse_digest is not None:
         return digest.hexdigest(), coarse_digest.hexdigest(), whole_file_times
@@ -371,7 +377,7 @@ class FileEngine:
         return operation
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *, refresh=None,
-               ftp_reconnect=False):
+               ftp_reconnect=False, verify_entry=None):
         def save_record(record):
             with self.history_lock:
                 if refresh is None:
@@ -418,6 +424,10 @@ class FileEngine:
                             'snapshot': None, 'snapshot_version': 2, 'reverted': False})
                         return
         def capture():
+            if verify_entry:
+                # A native network copy needs a successful proof against the
+                # transfer checkpoints, even if a plain undo fingerprint could be made.
+                return fingerprint(destination, check, progress, verify_entry=verify_entry)
             if webdav is not None:
                 # The mount can show a cached, subsecond timestamp until a WebDAV refresh.
                 # The consistency check during each read still compares the exact attributes.
