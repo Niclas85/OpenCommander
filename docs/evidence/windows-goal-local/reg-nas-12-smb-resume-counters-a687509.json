@@ -1,0 +1,148 @@
+{
+  "case": "REG-NAS-12",
+  "package": {
+    "product_commit": "a687509",
+    "baseline_manifest_sha256": "90863c810755ec9f9b89c1fab5b805d64036724ddbd0af2755b6cf4912468f14",
+    "unpacked_manifest_sha256": "8fb2e50af8388c03bcaf132399452a7b08d80dba95664ac85d5d7d5aa1e15ebe",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "a578325bcf193732bb460761d2d196cae546a5aaa5b9541550e36d04b0b4009a",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui"
+        ],
+        "sha256": "a578325bcf193732bb460761d2d196cae546a5aaa5b9541550e36d04b0b4009a"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui"
+        ],
+        "sha256": "0195214b9bd3f0e4ce20ab69d0c594058763545e30fcfd8ec8305874d9441d8f"
+      }
+    }
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "native": {
+    "case": "REG-NAS-12",
+    "commit": "a687509",
+    "exe_sha256": "a578325bcf193732bb460761d2d196cae546a5aaa5b9541550e36d04b0b4009a",
+    "physical_share": "Windows mapped SMB drive to an existing NAS, verified independently via UNC",
+    "actual_partial_bytes": 2097152,
+    "new_app_process": true,
+    "temporary_drive_remapped": true,
+    "original_user_mapping_untouched": true,
+    "detail_counters": [
+      {
+        "phase": "resuming",
+        "name": "",
+        "files": 0,
+        "saved_bytes": 0,
+        "partial": 0
+      },
+      {
+        "phase": "checking_partial",
+        "name": "02.bin",
+        "files": 0,
+        "saved_bytes": 0,
+        "partial": 1048576
+      },
+      {
+        "phase": "checking_partial",
+        "name": "02.bin",
+        "files": 0,
+        "saved_bytes": 0,
+        "partial": 2097152
+      },
+      {
+        "phase": "resuming",
+        "name": "00.bin",
+        "files": 0,
+        "saved_bytes": 0,
+        "partial": 2097152
+      },
+      {
+        "phase": "resuming",
+        "name": "00.bin",
+        "files": 0,
+        "saved_bytes": 2048,
+        "partial": 2097152
+      },
+      {
+        "phase": "resuming",
+        "name": "00.bin",
+        "files": 1,
+        "saved_bytes": 2048,
+        "partial": 2097152
+      },
+      {
+        "phase": "resuming",
+        "name": "01.bin",
+        "files": 1,
+        "saved_bytes": 2048,
+        "partial": 2097152
+      },
+      {
+        "phase": "resuming",
+        "name": "01.bin",
+        "files": 1,
+        "saved_bytes": 6144,
+        "partial": 2097152
+      },
+      {
+        "phase": "resuming",
+        "name": "01.bin",
+        "files": 2,
+        "saved_bytes": 6144,
+        "partial": 2097152
+      }
+    ],
+    "visible_detail_counters": [
+      "Checked: 0 / 2 saved files \u00b7 0 B / 6.0 KiB",
+      "Checked: 1 / 2 saved files \u00b7 2.0 KiB / 6.0 KiB",
+      "Checked: 2 / 2 saved files \u00b7 6.0 KiB / 6.0 KiB"
+    ],
+    "visible_partial_counters": [
+      "Checked partial data: 1.0 MiB / 2.0 MiB",
+      "Checked partial data: 2.0 MiB / 2.0 MiB"
+    ],
+    "written_files": [
+      "02.bin",
+      "03.bin",
+      "04.bin",
+      "05.bin"
+    ],
+    "finished_ids_retained": true,
+    "independent_unc_sha256": {
+      "00.bin": "48a3843f25ef1f89d6f991c7fd407cf1c5506ca09cf793404516a426f358db1d",
+      "01.bin": "c150fdde6caca7012e0b945b0917146ec19da5d03e9ca14685b66e4c8190f1b3",
+      "02.bin": "fdf919b0664af583f8ceaeeaa53875399c8ab9dd7225e215d5b0f852ae0a90fd",
+      "03.bin": "c6e6ab72f21682256a545b6de6f25cd1f14de3f8c064106ccc17588b93a63ce3",
+      "04.bin": "2c781860ebeff397c46a66c75198a6e213ed8484cf872ae42b5de15b0b31088d",
+      "05.bin": "57ba70f7ac3b68d5bc59bb537aac0d4346c90a6daba6b46ac28f62b4fc9f48b4"
+    },
+    "history_count": 1,
+    "percent": 100
+  },
+  "focused": {
+    "passed": 3,
+    "junit_sha256": "09014a496a5e1c75fb3a83b62adb54f6c313874b523c1575700075bbf1be2471"
+  },
+  "screenshots": {
+    "smb-partial-bytes-1.png": "059890135f16d6986695728ac24dcf26b0f1de80b9ec99de66a5bc9cd4cb0065",
+    "smb-partial-bytes-2.png": "1cffc33ec2656ed95d3fe7b1f56879fc5f93613561659f28944adf40ab3771b3",
+    "smb-resume-counter-0.png": "a42b9ba9ab09f80467d3bc24c6cf5d3458b7585e41a72e8d39f6eac8c336dc1f",
+    "smb-resume-counter-1.png": "6399a601f7f8ff17d9ab605282ffe128c7b67f5e3c908b30b4ed00cca4fa23cf",
+    "smb-resume-counter-2.png": "cb4dc04328d80762a5385d3be42a26677863044453256b52f6cb6bdd09188a64",
+    "smb-resume-counter-completed.png": "9d2759f62ec74c55be2563cb594c450cef31f6d4b926b432900bb90c63ae6af3"
+  }
+}
