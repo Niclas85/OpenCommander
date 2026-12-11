@@ -1,0 +1,139 @@
+{
+  "case": "REG-NAS-17",
+  "build": {
+    "product_commit": "5e7c0be",
+    "baseline_manifest_sha256": "ba0630a9456884b083b6804036d2cf8c46d12b16dbb98b59fe28f1aaa27f8824",
+    "unpacked_manifest_sha256": "121b59544eac441df5c948d3802a046fbd04638b532bab33700ac212f31920f3",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "8d1ac01b5ddafd51073630afb417a884369c20c2609900d5b7d8d1a485116bdf",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy"
+        ],
+        "sha256": "8d1ac01b5ddafd51073630afb417a884369c20c2609900d5b7d8d1a485116bdf"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy"
+        ],
+        "sha256": "022f32dc0997c9099bc235a078520a7d1ee83aa3f6de90727496000a4997e824"
+      }
+    }
+  },
+  "variants": {
+    "same-file": {
+      "job": "b394c7e3f35c47bfb6689b899f1f61d6",
+      "original_file_id": 16878420971973767300,
+      "original_bytes": 4194304,
+      "current_file_id": 16878420971973767300,
+      "shortened_bytes": 2621440,
+      "original_source_sha256": "126852088f7d89346e0ce7b5a04b305e2a27a6eb68b39d26c886587954979ef6",
+      "shortened_sha256": "b0d4f919ed042f2d4b006b95e2a97cb83efef2427c56e91a2440dcbe96734932",
+      "verified_pause": {
+        "state": "paused",
+        "error": "",
+        "title": "Copy · Daten-übertragung.bin · Paused – saved · 31% · 2.5 MiB / 8.0 MiB",
+        "bytes_done": 2621440,
+        "completed_records": 0,
+        "operation_id": "b394c7e3f35c47bfb6689b899f1f61d6"
+      },
+      "completed": {
+        "state": "complete",
+        "error": "",
+        "title": "Copy · Daten-übertragung.bin · Completed · 100% · 8.0 MiB / 8.0 MiB",
+        "bytes_done": 8388608,
+        "completed_records": 1,
+        "operation_id": "b394c7e3f35c47bfb6689b899f1f61d6"
+      },
+      "published_sha256": "126852088f7d89346e0ce7b5a04b305e2a27a6eb68b39d26c886587954979ef6",
+      "control_sha256": "bccde08783c0dcc08129506fa8d5d6019e58d03d3f8997ed40a99517a0419939"
+    },
+    "changed-byte": {
+      "job": "8d11d830fbf84041a29625ed2fec82bd",
+      "original_file_id": 16878421000412649124,
+      "original_bytes": 4194304,
+      "current_file_id": 16878421000412649124,
+      "shortened_bytes": 2621440,
+      "original_source_sha256": "126852088f7d89346e0ce7b5a04b305e2a27a6eb68b39d26c886587954979ef6",
+      "shortened_sha256": "174b44a462a3087667eb9b55458aa38c447c570355786b8fe9ac0f0fc2de2c8d",
+      "refused": {
+        "state": "blocked",
+        "error": "Unvollständige Datei stimmt nicht überein / Partial data mismatch: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-17-odr6t753\\.OpenCommanderTransfer-a5ef019a99de479599d1296fd7d5a367\\payload",
+        "title": "Copy · Daten-übertragung.bin · Stopped – error · open details · 0% · 0 B / 8.0 MiB",
+        "bytes_done": 0,
+        "completed_records": 0,
+        "operation_id": "8d11d830fbf84041a29625ed2fec82bd"
+      },
+      "control_sha256": "bccde08783c0dcc08129506fa8d5d6019e58d03d3f8997ed40a99517a0419939"
+    },
+    "different-file": {
+      "job": "519dbedcc801455dbe2f36cbf63a8fc3",
+      "original_file_id": 18015566856995000192,
+      "original_bytes": 4194304,
+      "current_file_id": 17490203586190059316,
+      "shortened_bytes": 2621440,
+      "original_source_sha256": "126852088f7d89346e0ce7b5a04b305e2a27a6eb68b39d26c886587954979ef6",
+      "shortened_sha256": "b0d4f919ed042f2d4b006b95e2a97cb83efef2427c56e91a2440dcbe96734932",
+      "refused": {
+        "state": "blocked",
+        "error": "SMB-Zwischendatei wurde ersetzt / SMB partial file was replaced: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-17-nziy9jwu\\.OpenCommanderTransfer-7369dccedda04c2187cb091720fd0770\\payload",
+        "title": "Kopieren · Daten-übertragung.bin · Angehalten – Fehler · Details öffnen · 0% · 0 B / 8.0 MiB",
+        "bytes_done": 0,
+        "completed_records": 0,
+        "operation_id": "519dbedcc801455dbe2f36cbf63a8fc3"
+      },
+      "control_sha256": "bccde08783c0dcc08129506fa8d5d6019e58d03d3f8997ed40a99517a0419939"
+    },
+    "completed-shortened": {
+      "job": "465fed349441463389c4efec5380d2b7",
+      "original_file_id": 13905927435950115708,
+      "original_bytes": 8388608,
+      "current_file_id": 13905927435950115708,
+      "shortened_bytes": 2621440,
+      "original_source_sha256": "126852088f7d89346e0ce7b5a04b305e2a27a6eb68b39d26c886587954979ef6",
+      "shortened_sha256": "b0d4f919ed042f2d4b006b95e2a97cb83efef2427c56e91a2440dcbe96734932",
+      "refused": {
+        "state": "blocked",
+        "error": "Zwischenstand geändert / Partial copy changed: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-17-1qgcdvin\\.OpenCommanderTransfer-3467677e4223472b835727a41384a8a7\\payload",
+        "title": "Copy · Daten-übertragung.bin · Stopped – error · open details · Verification 0% · 8.0 MiB already copied",
+        "bytes_done": 8388608,
+        "completed_records": 0,
+        "operation_id": "465fed349441463389c4efec5380d2b7"
+      },
+      "control_sha256": "bccde08783c0dcc08129506fa8d5d6019e58d03d3f8997ed40a99517a0419939"
+    }
+  },
+  "temporary_mapping_removed": true,
+  "existing_mapping_unchanged": true,
+  "status": "passed",
+  "windows_build": "0.3.25rc13 x64",
+  "expected": "On restart, correct the checkpoint of the same SMB file only after the surviving prefix is checked. Disallow a different identity, changed prefix or a shortened completed checkpoint.",
+  "before_fix": "The previous Windows checkpoint accepted a byte-identical replacement and did not save the shortened progress at the first safe pause. A changed byte already stopped the copy.",
+  "scope": "Actual Windows SMB mapping remounted. Independent Windows Qt processes used modules compiled and matched to the unpacked package bytecode. A separate UNC process opened each test file read-only for the SHA-256 comparison.",
+  "compatibility": "Existing incomplete Windows SMB jobs with no recorded staging identity need a fresh copy. Their existing partial data is left untouched on resume.",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted_junit_sha256": "b60096992646f82d78c0e0b7c5834bb26bf6c44806cf5962aeaeb4642659c25f",
+  "linux_control": "Ubuntu WSL on a native Linux filesystem successfully resumed the valid shortened prefix after a restart and wrote one history entry.",
+  "screenshots_sha256": {
+    "changed-byte-refuse.png": "065bc090c8c54e336b206250f2145817341820f1553c14b0aa0b5a2cfb087962",
+    "completed-shortened-refuse.png": "7b1ec5d510202c5178fa3d9f6c480a4602da4312c2b10de2ce808c2528c48215",
+    "different-file-refuse.png": "02ce378d266d0b871fd2cafce70e09135a3dd89384a1649b013ad67a2db10a6c",
+    "same-file-finish.png": "532acead256fe53f526f2ad955506d68a7a1f986f1f4d9f81f02d4c7c653f6aa",
+    "same-file-proof-pause.png": "38cf9c2a03d7b477877b1fc3455245c0f8ee0d953cabb67a6cb7fe1cdff68346"
+  }
+}
