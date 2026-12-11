@@ -1103,6 +1103,34 @@ def test_directory_size_rejects_replaced_folder(tmp_path, monkeypatch, replace_d
     assert windows_native.directory_size(selected)['bytes'] == len(b'replacement')
 
 
+def test_rclone_folder_size_ignores_unstable_directory_ids_but_checks_the_volume(tmp_path, monkeypatch):
+    import stat
+    import win32api
+    import win32file
+
+    folder = tmp_path / 'fixture'
+    folder.mkdir()
+    (folder / 'payload').write_bytes(b'data')
+    monkeypatch.setattr(win32file, 'GetVolumePathName', lambda path: folder.anchor)
+    monkeypatch.setattr(win32api, 'GetVolumeInformation', lambda root: ('Fixture', 41, 255, 0, 'FUSE-rclone'))
+    actual_stat = Path.lstat
+    revision = 0
+
+    def provider_stat(path, *args, **kwargs):
+        nonlocal revision
+        if path != folder:
+            return actual_stat(path, *args, **kwargs)
+        revision += 1
+        return SimpleNamespace(st_mode=stat.S_IFDIR, st_dev=41, st_ino=100 + revision,
+                               st_birthtime_ns=200 + revision, st_file_attributes=0)
+
+    monkeypatch.setattr(Path, 'lstat', provider_stat)
+    result = windows_native.directory_size(folder, [41], report_identity=True)
+    assert result['bytes'] == 4 and result['folder_identity'] == [41] and revision >= 2
+    with pytest.raises(RuntimeError, match='folder was replaced'):
+        windows_native.directory_size(folder, [99])
+
+
 @pytest.mark.parametrize("exists, winerror", [(True, 2), (False, 2), (True, 3), (False, 3)])
 def test_bridge_scan_distinguishes_empty_and_missing_windows_directories(tmp_path, monkeypatch, exists, winerror):
     directory = tmp_path / "provider-directory"

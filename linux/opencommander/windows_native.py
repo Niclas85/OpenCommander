@@ -234,11 +234,21 @@ def open_regular(path, flags):
         handle.Close()
 
 
-def folder_identity(info):
+def folder_identity(path, info):
     if not stat.S_ISDIR(info.st_mode) or not info.st_ino:
         return None
     if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
         return None
+    import win32api
+    import win32file
+    try:
+        volume = win32file.GetVolumePathName(str(path))
+        filesystem = win32api.GetVolumeInformation(volume)[4].casefold()
+    except (OSError, pywintypes.error):
+        filesystem = ''
+    if filesystem in ('fuse-rclone', 'fuse.rclone'):
+        # rclone may assign fresh directory IDs after its metadata cache expires.
+        return [info.st_dev]
     return [info.st_dev, info.st_ino, info.st_birthtime_ns]
 
 
@@ -260,7 +270,7 @@ def properties(path):
                   created=info.st_birthtime, modified=info.st_mtime, accessed=info.st_atime,
                   owner=owner, content_type=mimetypes.guess_type(path.name)[0],
                   link=os.readlink(path) if path.is_symlink() or path.is_junction() else None)
-    if identity := folder_identity(info):
+    if identity := folder_identity(path, info):
         result['folder_identity'] = identity
     try:
         disk = shutil.disk_usage(path)
@@ -333,7 +343,7 @@ def directory_size(path, expected_identity=None, *, report_identity=False):
     changed = 'Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen. / The folder was replaced. Reopen its properties.'
     def read_identity():
         try:
-            return folder_identity(root.lstat())
+            return folder_identity(root, root.lstat())
         except OSError:
             return None
 
