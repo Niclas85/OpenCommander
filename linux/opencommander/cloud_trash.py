@@ -100,6 +100,13 @@ def _identity(config, profile):
     return _section_identity(_read_section(config, profile))
 
 
+def has_provider_identity(entry):
+    return (isinstance(entry.provider_id, str)
+            and re.fullmatch(r'[!-~]{1,1024}', entry.provider_id) is not None
+            and bool(entry.provider_version)
+            and entry.provider_version[0] == entry.provider_id)
+
+
 def select(main, entry):
     resolved = profile_at_path(main, entry.path, KINDS)
     if not resolved or resolved[0].get('external'):
@@ -112,8 +119,7 @@ def select(main, entry):
                                    not part.isprintable() or part.casefold().startswith('.opencommander')
                                    for part in base_parts + parts)
             or parts[-1] != entry.name or entry.link or entry.member
-            or not isinstance(entry.provider_id, str) or not re.fullmatch(r'[!-~]{1,1024}', entry.provider_id)
-            or not entry.provider_version or entry.provider_version[0] != entry.provider_id):
+            or not has_provider_identity(entry)):
         raise SafetyError(_CHANGED)
     return Selection(entry.path, entry.name, dict(profile), relative, entry.provider_version,
                      _identity(config_for(main, profile), profile))

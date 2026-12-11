@@ -409,8 +409,12 @@ def add_cloud_actions(menu, pane):
     submenu = menu.addMenu('Online · ' + profile.get('name', profile.get('label', 'Cloud')))
     share = submenu.addAction('Teilen mit Link …' if de else 'Share with link …')
     supported = profile['kind'] in LINK_PROVIDERS
-    pinned = (not profile.get('external') and bool(entries[0].provider_id) and
-              bool(entries[0].provider_version)) if os.name == 'nt' else True
+    pinned = True
+    if os.name == 'nt':
+        from .cloud_trash import has_provider_identity
+        pinned = not profile.get('external') and has_provider_identity(entries[0])
+        if supported and len(entries) == 1 and relative and not profile.get('external') and not pinned:
+            share.setVisible(False)
     share.setEnabled(supported and pinned and len(entries) == 1 and bool(relative) and not main.closing)
     if not supported:
         share.setToolTip('Freigaben auf der Website des Anbieters verwalten.' if de else 'Manage sharing on the provider website.')
