@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 42 | 0 | 10 | 14 | 234 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 43 | 0 | 10 | 14 | 233 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -452,3 +452,9 @@ Der unveränderliche Windows-Gesamtlauf d6a8b1f ergab 853 bestanden, 8 überspru
 REG-HISTORY-04 und REG-HISTORY-05 bestanden für reguläre lokale NTFS-Ordner. Der Probedurchlauf kopierte eine von 96 Dateien in den Prüfzwischenstand, bevor «Abbrechen» gedrückt wurde. Die App räumte den Zwischenstand auf. Ziel, ältere Sicherung, Quelle und Kontrolle wurden per Inventar und SHA-256 verglichen. Nach dem Neustart stellte «Rückgängig» den ursprünglichen Ordner wieder her. [Abbruchbild](../../build/qa-undo-tree-2b6b184/folders/folder-cancelled.png) · [Vollständiger Nachweis](../evidence/windows-goal-local/windows-undo-tree-2b6b184.json)
 
 Die getrennten Prozessabbrüche unmittelbar nach dem Weglegen und nach der Wiederherstellung schützten jeweils den unabhängig angelegten, inhaltsgleichen Ordner. Die Wiederholung mit demselben Historieneintrag erhielt beide Versionen und die ursprüngliche NTFS-Kennung. Der veröffentlichte Ordner ist das ursprüngliche NTFS-Objekt, wodurch seine vorhandenen Metadaten erhalten bleiben. Der Fall für gruppenweises Verschieben mit Ersetzen bleibt unter REG-HISTORY-06 offen. 78 gezielte Windows-Tests und der Starttest der entpackten EXE bestanden. [Paketdatei-Prüfsummen](../../build/qa-undo-tree-2b6b184/artifacts/SHA256SUMS-unpacked)
+
+## Verschieben mit Ersetzen nach Prozessabbruch auf Windows db2827a
+
+REG-HISTORY-06 bestand auf einem gemeinsamen NTFS-Volume. Zwei Ordner mit je zwölf Dateien pro Version wurden gemeinsam verschoben. Die Historie speicherte den ersten Abschluss. Die Prozessabbrüche folgten unmittelbar nach dem Zurückbenennen der Quelle und nach dem Wiederherstellen des früheren Ziels. Im alten Build blieb die Gruppe in beiden Varianten hängen. Im korrigierten Build blockierte ein fremder inhaltsgleicher Quellordner mit einer verständlichen Meldung. Derselbe Historieneintrag stellte nach Auflösen des Konflikts beide Versionen mit unveränderten Datei-Hashes und ursprünglichen Zielkennungen wieder her. [Testbeleg](../evidence/windows-goal-local/windows-undo-move-db2827a.json) · [Belegter Quellpfad](../../build/qa-undo-move-db2827a/grouped-source-occupied.png) · [SHA-256 der Paketdateien](../../build/qa-undo-move-db2827a/artifacts/SHA256SUMS-unpacked)
+
+102 gezielte Windows-Tests und der Starttest des entpackten Windows-Pakets bestanden. Die Historienaktion wurde in getrennten nativen Windows-Qt-Prozessen mit bytecodegeprüften Paketmodulen ausgeführt.
