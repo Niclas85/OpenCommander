@@ -1,0 +1,126 @@
+{
+  "case": "REG-DROP-02",
+  "package": {
+    "product_commit": "e8942f5",
+    "baseline_manifest_sha256": "40864f81b62b2fcf5be5f48b4fc70367d635711f7aa332c152499179d84848ab",
+    "unpacked_manifest_sha256": "98c2c3553d2330ffc2545658ce6664f694f89e93888a6e9d1683acfe0702e42c",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "0efa12a2aa8b320963bbfc929ce9dbc97b62d5f30e3af03180466171346f6d67",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.file_drag",
+          "opencommander.main",
+          "opencommander.ui"
+        ],
+        "sha256": "0efa12a2aa8b320963bbfc929ce9dbc97b62d5f30e3af03180466171346f6d67"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.file_drag",
+          "opencommander.ui"
+        ],
+        "sha256": "c86d8876c3a5480db8fcb315efab7565aa4fce9e377990b4378df3c8bea7df3d"
+      }
+    }
+  },
+  "baseline": {
+    "product_commit": "e4491ac",
+    "baseline_manifest_sha256": "d6c084dfeed4c2aa6ae9d13f9d3c06a4ea17160bd5a1af5e6abde5e11e9ff131",
+    "unpacked_manifest_sha256": "40864f81b62b2fcf5be5f48b4fc70367d635711f7aa332c152499179d84848ab",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "973bdc336865828b2b7b7fb3961f5d0b793f886deac6ff815db4ae5b847a3855",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.transfer_store",
+          "opencommander.ui"
+        ],
+        "sha256": "973bdc336865828b2b7b7fb3961f5d0b793f886deac6ff815db4ae5b847a3855"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.transfer_store",
+          "opencommander.ui"
+        ],
+        "sha256": "1ae5d74762ad6bfc6c9745a00a5565e04654481fc4857008ac273c22e732ecf4"
+      }
+    }
+  },
+  "receiving_path": "IFileOperation native Windows shell copy after source process exit; CF_HDROP candidate paths captured at the Qt drag boundary.",
+  "cases": {
+    "old-accepted": {
+      "offered_paths": [
+        "C:/Users/nikki/AppData/Local/Temp/OpenCommander-Archive-r5a1ixhd/Ordner.mit.Punkt",
+        "C:/Users/nikki/AppData/Local/Temp/OpenCommander-Archive-r5a1ixhd/  Datei-日本語.txt"
+      ],
+      "offered_names": [
+        "Ordner.mit.Punkt",
+        "  Datei-日本語.txt"
+      ],
+      "files_available_when_drag_returned": false,
+      "files_available_after_source_process_exit": false,
+      "archive_sha256": "0d0a933b7ba31c817d98160b573fa8f6beedeaf1283c3ab3682cd07628141eba"
+    },
+    "new-accepted": {
+      "offered_paths": [
+        "C:/Users/nikki/IdeaProjects/OpenCommander-windows-acceptance-20261114/build/qa-archive-shell-late-e8942f5/new-accepted/profile/archive-drag-exports/export-568c9909343f4e6c955b190a7303a23e/Ordner.mit.Punkt",
+        "C:/Users/nikki/IdeaProjects/OpenCommander-windows-acceptance-20261114/build/qa-archive-shell-late-e8942f5/new-accepted/profile/archive-drag-exports/export-568c9909343f4e6c955b190a7303a23e/  Datei-日本語.txt"
+      ],
+      "offered_names": [
+        "Ordner.mit.Punkt",
+        "  Datei-日本語.txt"
+      ],
+      "files_available_when_drag_returned": true,
+      "files_available_after_source_process_exit": true,
+      "default_shell_copy": {
+        "Datei-日本語.txt": "5ab7caf66df93ba04f2413a1bad12130bde674c9a9033d7a2fb1f586c249d429",
+        "Ordner.mit.Punkt/Child.txt": "b2fe8cabc84d91ba41fb36a0bfbe7470a215834700d03453101a4a8acaa4081d"
+      },
+      "explicit_name_shell_copy": {
+        "  Datei-日本語.txt": "5ab7caf66df93ba04f2413a1bad12130bde674c9a9033d7a2fb1f586c249d429",
+        "Ordner.mit.Punkt/Child.txt": "b2fe8cabc84d91ba41fb36a0bfbe7470a215834700d03453101a4a8acaa4081d"
+      },
+      "expired_exports_pruned_at_packaged_startup": true,
+      "unrelated_directory_preserved": true,
+      "archive_sha256": "57d1c0b849b99a0e92516d6732b54ab280b9b7217b45fdb4287e8a606f04ed33"
+    },
+    "new-cancelled": {
+      "offered_paths": [
+        "C:/Users/nikki/IdeaProjects/OpenCommander-windows-acceptance-20261114/build/qa-archive-shell-late-e8942f5/new-cancelled/profile/archive-drag-exports/export-3cb03500e85d499596f58df0211e0751/Ordner.mit.Punkt",
+        "C:/Users/nikki/IdeaProjects/OpenCommander-windows-acceptance-20261114/build/qa-archive-shell-late-e8942f5/new-cancelled/profile/archive-drag-exports/export-3cb03500e85d499596f58df0211e0751/  Datei-日本語.txt"
+      ],
+      "offered_names": [
+        "Ordner.mit.Punkt",
+        "  Datei-日本語.txt"
+      ],
+      "files_available_when_drag_returned": false,
+      "files_available_after_source_process_exit": false,
+      "archive_sha256": "a9ad0cdd6ed26d9c710044dfaaf4a5b30147a2defdd7135b70feb9c58af56758"
+    }
+  },
+  "screenshot_sha256": "9c81ec82cf721281a99f82710d20b4e422dfc9c26e23072777f48538977c9dc6",
+  "version": "Windows 0.3.25rc13 x64",
+  "status": "partial",
+  "package_start": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "remaining": [
+    "Actual Explorer window mouse drop",
+    "Preservation of leading spaces when the default receiving Shell supplies no explicit destination name"
+  ],
+  "targeted_windows_tests": {
+    "tests": 14,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "targeted_junit_sha256": "3b827759cea3c669802f6334be6451dbbe7c8878c66c6df1e4bc01fce9a81869"
+}
