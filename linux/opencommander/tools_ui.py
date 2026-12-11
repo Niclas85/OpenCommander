@@ -3,7 +3,7 @@ import threading
 import time
 from pathlib import Path
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLineEdit, QLabel,
+from PySide6.QtWidgets import (QDialog, QFormLayout, QHBoxLayout, QLineEdit, QLabel,
     QPushButton, QCheckBox, QTreeWidget, QTreeWidgetItem, QProgressBar, QSpinBox)
 from shiboken6 import isValid
 from . import commander_tools as tools
@@ -26,13 +26,20 @@ class ToolsDialog(QDialog):
         layout = scrollable_dialog_layout(self)
         self.path = QLineEdit(str(main.active.directory))
         if mode == 'search':
-            layout.addWidget(QLabel(self.t('Suchpfad', 'Search path')))
-            layout.addWidget(self.path)
-            self.query = QLineEdit()
+            hint = QLabel(self.t('Suche im angegebenen Ordner und seinen Unterordnern. Symbolischen Links wird nicht gefolgt.',
+                                 'Search the chosen folder and its subfolders. Symbolic links are not followed.'))
+            hint.setWordWrap(True)
+            layout.addWidget(hint)
+            form = QFormLayout()
+            form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+            form.setRowWrapPolicy(QFormLayout.WrapLongRows)
+            form.addRow(self.t('Suchpfad', 'Search folder'), self.path)
+            self.query = QLineEdit('*')
             self.query.setPlaceholderText(self.t('Teilname oder Muster mit * und ?', 'Part of name or pattern with * and ?'))
-            layout.addWidget(self.query)
-            self.sensitive = QCheckBox(self.t('Groß-/Kleinschreibung beachten', 'Case sensitive'))
-            layout.addWidget(self.sensitive)
+            form.addRow(self.t('Dateiname (* und ? möglich)', 'File name (* and ? allowed)'), self.query)
+            self.sensitive = QCheckBox(self.t('Groß-/Kleinschreibung beachten', 'Match case'))
+            form.addRow(self.sensitive)
+            layout.addLayout(form)
         elif mode == 'compare':
             layout.addWidget(QLabel('\n'.join(str(pane.directory) for pane in main.panes)))
             layout.addWidget(QLabel(self.t('SHA-256-Inhaltsvergleich kann Cloud-Dateien herunterladen.',
@@ -79,9 +86,13 @@ class ToolsDialog(QDialog):
         self.apply_button.setEnabled(False)
         self.apply_button.clicked.connect(self.apply)
         row.addWidget(self.apply_button)
-        self.cancel_button = QPushButton(self.t('Abbrechen', 'Cancel'))
-        self.cancel_button.clicked.connect(lambda: self.cancel.set())
-        self.cancel_button.setEnabled(False)
+        self.cancel_button = QPushButton(self.t('Abbrechen / Schließen', 'Cancel / Close') if mode == 'search' else self.t('Abbrechen', 'Cancel'))
+        self.cancel_button.clicked.connect(self.reject if mode == 'search' else lambda: self.cancel.set())
+        self.cancel_button.setEnabled(mode == 'search')
+        if mode == 'search':
+            self.run_button.setDefault(True)
+            self.query.selectAll()
+            self.query.setFocus()
         row.addWidget(self.cancel_button)
         layout.addLayout(row)
 
@@ -127,7 +138,7 @@ class ToolsDialog(QDialog):
             self.pending = False
             self.progress.hide()
             self.run_button.setEnabled(True)
-            self.cancel_button.setEnabled(False)
+            self.cancel_button.setEnabled(self.mode == 'search')
             if error:
                 self.status.setText(str(error))
                 return

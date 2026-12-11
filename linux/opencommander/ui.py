@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 import json
@@ -12,14 +13,14 @@ import zipfile
 
 from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstractTableModel,
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
-    QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent)
+    QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent, QSignalBlocker)
 from PySide6.QtGui import (QAction, QKeySequence, QDrag, QDesktopServices, QImageReader,
     QPixmap, QIcon, QColor, QPainter, QPen)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
     QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolBar, QMenu, QFileDialog,
     QInputDialog, QMessageBox, QDialog, QPlainTextEdit, QScrollArea, QDockWidget, QListWidget,
-    QListWidgetItem, QStyle, QFrame, QCheckBox, QSizePolicy)
+    QListWidgetItem, QStyle, QFrame, QCheckBox, QSizePolicy, QTabBar)
 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
 from .archives import is_archive, open_archive
@@ -428,8 +429,17 @@ class FolderTree(QTreeView):
         event.accept()
 
 
+@dataclass
+class PaneTab:
+    location: tuple
+    navigation: list
+    navigation_index: int
+
+
 class Pane(QFrame):
-    def __init__(self, main, number, directory):
+    MAX_TABS = 32
+
+    def __init__(self, main, number, directory, *, has_saved_online_view=False):
         super().__init__()
         self.main, self.number = main, number
         self.directory, self.archive, self.prefix = Path(directory), None, ''
@@ -452,6 +462,21 @@ class Pane(QFrame):
         self.selected_label.setObjectName('muted')
         title_row.addWidget(self.selected_label)
         layout.addLayout(title_row)
+        if os.name == 'nt':
+            tabs_row = QHBoxLayout()
+            tabs_row.setSpacing(4)
+            self.tab_bar = QTabBar()
+            self.tab_bar.setObjectName('paneTabs')
+            self.tab_bar.setElideMode(Qt.ElideMiddle)
+            self.tab_bar.setExpanding(False)
+            self.tab_bar.setUsesScrollButtons(True)
+            self.tab_bar.setDocumentMode(True)
+            tabs_row.addWidget(self.tab_bar, 1)
+            self.add_tab_button = QPushButton('+')
+            self.add_tab_button.setFixedWidth(28)
+            self.add_tab_button.clicked.connect(self.new_tab)
+            tabs_row.addWidget(self.add_tab_button)
+            layout.addLayout(tabs_row)
         navigation = QHBoxLayout()
         for label, hint, callback in [('‹', 'Alt+Left', lambda: self.travel(-1)),
                                       ('›', 'Alt+Right', lambda: self.travel(1)),
@@ -471,6 +496,7 @@ class Pane(QFrame):
         self.tree_model.setFilter(QDir.AllDirs | QDir.NoDotAndDotDot | (QDir.Hidden if main.hidden else QDir.Filter(0)))
         self.tree_model.setRootPath('' if os.name == 'nt' else '/')
         self.tree = FolderTree(self)
+        self.tree.setObjectName('folderTree')
         self.tree.setModel(self.tree_model)
         self.tree.setRootIndex(self.tree_model.index('' if os.name == 'nt' else '/'))
         for column in range(1, 4):
@@ -481,12 +507,28 @@ class Pane(QFrame):
         self.tree.setTextElideMode(Qt.ElideNone)
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.tree.header().setStretchLastSection(False)
-        splitter.addWidget(self.tree)
+        if os.name == 'nt':
+            tree_panel = QWidget()
+            tree_panel.setObjectName('treePanel')
+            tree_layout = QVBoxLayout(tree_panel)
+            tree_layout.setContentsMargins(5, 4, 3, 3)
+            tree_layout.setSpacing(2)
+            self.tree_label = QLabel()
+            self.tree_label.setObjectName('paneSectionLabel')
+            tree_layout.addWidget(self.tree_label)
+            tree_layout.addWidget(self.tree, 1)
+            splitter.addWidget(tree_panel)
+        else:
+            splitter.addWidget(self.tree)
         right = QWidget()
         right.setMinimumWidth(170)
         right_layout = QVBoxLayout(right)
         right_layout.setContentsMargins(0, 0, 0, 0)
         right_layout.setSpacing(3)
+        if os.name == 'nt':
+            self.files_label = QLabel()
+            self.files_label.setObjectName('paneSectionLabel')
+            right_layout.addWidget(self.files_label)
         self.filter = QLineEdit()
         self.filter.setClearButtonEnabled(True)
         right_layout.addWidget(self.filter)
@@ -565,6 +607,8 @@ class Pane(QFrame):
         self.refresh_timer.timeout.connect(lambda: self.refresh() if not self.main.busy else None)
         self.watcher.directoryChanged.connect(lambda _: self.refresh_timer.start())
         self.navigate(self.directory)
+        if os.name == 'nt':
+            self.restore_tabs(has_saved_online_view)
         QApplication.instance().installEventFilter(self)
 
     def eventFilter(self, watched, event):
@@ -584,6 +628,76 @@ class Pane(QFrame):
                     target = self.table
                 target.setFocus(Qt.MouseFocusReason)
         return super().eventFilter(watched, event)
+
+    def restore_tabs(self, has_saved_online_view):
+        try:
+            data = json.loads(self.main.settings.value(f'pane{self.number}_tabs', '{}'))
+            directories = data['directories']
+            index = data['selected']
+            if not 0 <= index < len(directories) <= self.MAX_TABS:
+                raise ValueError()
+            if not all(isinstance(value, str) and Path(value).is_absolute() for value in directories):
+                raise ValueError()
+        except (KeyError, ValueError, TypeError):
+            directories, index = [str(self.directory)], 0
+        if not has_saved_online_view:
+            directories[index] = str(self.directory)
+        self.tab_sessions = [
+            PaneTab((Path(directory), None, ''), [(Path(directory), None, '')], 0) for directory in directories
+        ]
+        self.tab_index = index
+        for tab in self.tab_sessions:
+            self.tab_bar.addTab(self.tab_title(tab.location))
+        self.tab_bar.setCurrentIndex(index)
+        self.tab_bar.setTabsClosable(len(self.tab_sessions) > 1)
+        self.tab_bar.currentChanged.connect(self.switch_tab)
+        self.tab_bar.tabCloseRequested.connect(self.close_tab)
+        self.save_tabs()
+
+    def tab_title(self, location):
+        directory, archive, _ = location
+        return (archive or directory).name or str(directory)
+
+    def save_tabs(self):
+        data = {'directories': [str(tab.location[0]) for tab in self.tab_sessions], 'selected': self.tab_index}
+        self.main.settings.setValue(f'pane{self.number}_tabs', json.dumps(data, ensure_ascii=False))
+
+    def new_tab(self):
+        if self.remote or len(self.tab_sessions) >= self.MAX_TABS:
+            return
+        location = self.location()
+        self.tab_sessions.append(PaneTab(location, [location], 0))
+        index = self.tab_bar.addTab(self.tab_title(location))
+        self.tab_bar.setTabsClosable(True)
+        self.tab_bar.setCurrentIndex(index)
+
+    def switch_tab(self, index):
+        if index < 0 or self.remote:
+            return
+        tab = self.tab_sessions[index]
+        self.tab_index = index
+        self.navigation = tab.navigation
+        self.nav_index = tab.navigation_index
+        self.navigate(*tab.location, remember=False)
+
+    def close_tab(self, index=None):
+        if self.remote or len(self.tab_sessions) <= 1:
+            return
+        current = self.tab_index
+        if index is None:
+            index = current
+        self.tab_sessions.pop(index)
+        next_tab = min(current, len(self.tab_sessions) - 1) if index == current else current - int(index < current)
+        with QSignalBlocker(self.tab_bar):
+            self.tab_bar.removeTab(index)
+            self.tab_bar.setCurrentIndex(next_tab)
+            self.tab_bar.setTabsClosable(len(self.tab_sessions) > 1)
+        if index == current:
+            self.switch_tab(next_tab)
+        else:
+            self.tab_index = next_tab
+            self.save_tabs()
+        self.add_tab_button.setEnabled(True)
 
     def location(self):
         return (self.directory, self.archive, self.prefix)
@@ -613,6 +727,14 @@ class Pane(QFrame):
         if self.watcher.directories():
             self.watcher.removePaths(self.watcher.directories())
         self.remote = remote_location(directory)
+        if hasattr(self, 'tab_sessions'):
+            self.tab_bar.setEnabled(not self.remote)
+            self.add_tab_button.setEnabled(not self.remote and len(self.tab_sessions) < self.MAX_TABS)
+            if not self.remote:
+                self.tab_sessions[self.tab_index] = PaneTab(self.location(), self.navigation, self.nav_index)
+                self.tab_bar.setTabText(self.tab_index, self.tab_title(self.location()))
+                self.tab_bar.setTabToolTip(self.tab_index, self.path_edit.text())
+                self.save_tabs()
         if not self.remote:
             self.watcher.addPath(str(directory))
         self.main.settings.setValue(f'pane{self.number}', str(directory))
@@ -817,6 +939,12 @@ class Pane(QFrame):
             self.main.open_entry(entry)
 
     def retranslate(self):
+        if os.name == 'nt':
+            self.tree_label.setText(self.main.tr_key('tree'))
+            self.files_label.setText(self.main.tr_key('files'))
+            label = 'Neuer Ordner-Tab (Strg+T)' if self.main.language == 'de' else 'New folder tab (Ctrl+T)'
+            self.add_tab_button.setAccessibleName(label)
+            self.add_tab_button.setToolTip(label)
         self.filter.setPlaceholderText(self.main.tr_key('filter'))
         de = self.main.language == 'de'
         self.filter.setAccessibleName('Dateien im aktuellen Ordner filtern' if de else 'Filter files in this folder')
@@ -873,6 +1001,12 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(10, 8, 10, 6)
         layout.setSpacing(5)
         self.setCentralWidget(central)
+        self.chrome = QFrame()
+        self.chrome.setObjectName('commanderHeader')
+        chrome_layout = QVBoxLayout(self.chrome)
+        chrome_layout.setContentsMargins(8, 6, 8, 6)
+        chrome_layout.setSpacing(4)
+        layout.addWidget(self.chrome)
         self.header_layout = QBoxLayout(QBoxLayout.LeftToRight)
         branding = QHBoxLayout()
         preferences = QHBoxLayout()
@@ -895,16 +1029,31 @@ class MainWindow(QMainWindow):
         self.theme_button.clicked.connect(self.toggle_theme)
         self.theme_button.setObjectName("darkModeCheckbox")
         preferences.addWidget(self.theme_button)
+        self.header_help_button = QPushButton()
+        self.header_help_button.clicked.connect(self.help)
         self.location_settings_button = QPushButton()
         self.location_settings_button.clicked.connect(self.location_settings)
+        self.transfer_button = QPushButton()
+        self.transfer_button.clicked.connect(self.show_transfers)
+        self.connections_button = QPushButton()
+        self.connections_button.clicked.connect(self.connections)
+        if os.name == 'nt':
+            preferences.addWidget(self.header_help_button)
         preferences.addWidget(self.location_settings_button)
+        for button in (self.transfer_button, self.connections_button):
+            if os.name == 'nt':
+                preferences.addWidget(button)
+            else:
+                button.hide()
+        if os.name != 'nt':
+            self.header_help_button.hide()
         settings_action = QAction(self)
         settings_action.setShortcut(QKeySequence('Ctrl+,'))
         settings_action.triggered.connect(self.location_settings)
         self.addAction(settings_action)
         self.header_layout.addLayout(branding, 1)
         self.header_layout.addLayout(preferences)
-        layout.addLayout(self.header_layout)
+        chrome_layout.addLayout(self.header_layout)
         self.actions = {}
         callbacks = {
             'copy': (lambda: self.transfer(False), 'F5'), 'move': (lambda: self.transfer(True), 'F6'),
@@ -937,15 +1086,20 @@ class MainWindow(QMainWindow):
         tools_menu.addAction(self.actions['compare'])
         tools_menu.addAction(self.actions['multi_rename'])
         tools_button.setMenu(tools_menu)
-        self.toolbar.addWidget(tools_button)
+        tools_button.setProperty('actionKind', 'tools')
         self.tools_button = tools_button
-        for key in ('search', 'rename', 'new_folder', 'trash', 'zip', 'extract', 'preview', 'undo', 'history', 'help'):
+        toolbar_order = ('rename', 'new_folder', 'trash', 'zip', 'extract', 'preview', 'undo', 'history', 'search') if os.name == 'nt' else (
+            'search', 'rename', 'new_folder', 'trash', 'zip', 'extract', 'preview', 'undo', 'history', 'help')
+        if os.name != 'nt':
+            self.toolbar.addWidget(tools_button)
+        for key in toolbar_order:
             if key == 'new_folder':
                 button = QPushButton('Neu' if self.language == 'de' else 'New')
                 new_menu = QMenu(button)
                 new_menu.addAction(self.actions['new_folder'])
                 new_menu.addAction(self.actions['new_file'])
                 button.setMenu(new_menu)
+                button.setProperty('actionKind', 'new_folder')
                 self.toolbar.addWidget(button)
                 self.new_menu_button = button
                 continue
@@ -953,9 +1107,11 @@ class MainWindow(QMainWindow):
             button = self.toolbar.widgetForAction(self.actions[key])
             button.setProperty('actionKind', key)
             button.setFocusPolicy(Qt.StrongFocus)
+        if os.name == 'nt':
+            self.toolbar.addWidget(tools_button)
         self.toolbar.addAction(self.actions['hidden'])
         self.toolbar.widgetForAction(self.actions['hidden']).setFocusPolicy(Qt.StrongFocus)
-        layout.addWidget(self.toolbar)
+        chrome_layout.addWidget(self.toolbar)
         self.places = QHBoxLayout()
         places_widget = QWidget()
         places_widget.setObjectName('places')
@@ -967,7 +1123,17 @@ class MainWindow(QMainWindow):
         places_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scrollbar_height = places_scroll.horizontalScrollBar().sizeHint().height()
         places_scroll.setFixedHeight(49 + scrollbar_height)
-        layout.addWidget(places_scroll)
+        self.locations_strip = QFrame()
+        self.locations_strip.setObjectName('locationsStrip')
+        locations_layout = QHBoxLayout(self.locations_strip)
+        locations_layout.setContentsMargins(8, 2, 5, 2)
+        locations_layout.setSpacing(5)
+        self.locations_label = QLabel()
+        self.locations_label.setObjectName('locationsLabel')
+        locations_layout.addWidget(self.locations_label)
+        locations_layout.addWidget(places_scroll, 1)
+        self.locations_label.setVisible(os.name == 'nt')
+        layout.addWidget(self.locations_strip)
         self.integration_locations = []
         self.integration_scanning = False
         self.integration_timer = QTimer(self)
@@ -990,7 +1156,7 @@ class MainWindow(QMainWindow):
             # The provider registry is not populated at startup. Avoid asking
             # QFileSystemModel or QImageReader to probe a restored WinFsp path.
             online = profile_at_path(self, path) if os.name == 'nt' else None
-            pane = Pane(self, index, local_defaults[index - 1] if online else path)
+            pane = Pane(self, index, local_defaults[index - 1] if online else path, has_saved_online_view=bool(online))
             self.panes.append(pane)
             split.addWidget(pane)
             if online:
@@ -1098,6 +1264,13 @@ class MainWindow(QMainWindow):
             action.setShortcut(QKeySequence(sequence))
             action.triggered.connect(callback)
             self.addAction(action)
+        if os.name == 'nt':
+            for sequence, callback in [('Ctrl+T', lambda: self.active.new_tab()),
+                                       ('Ctrl+W', lambda: self.active.close_tab())]:
+                action = QAction(self)
+                action.setShortcut(QKeySequence(sequence))
+                action.triggered.connect(callback)
+                self.addAction(action)
         self.retranslate()
         self.apply_theme()
         self.activate(self.panes[0])
@@ -1138,7 +1311,7 @@ class MainWindow(QMainWindow):
             self.update_header_layout(event.size().width())
 
     def update_header_layout(self, width):
-        compact = width < 900
+        compact = width < (1040 if os.name == 'nt' else 900)
         short = compact and self.screen().availableGeometry().height() < 420
         self.header_layout.setDirection(QBoxLayout.TopToBottom if compact and not short else QBoxLayout.LeftToRight)
         self.brand_label.setVisible(not short)
@@ -1149,6 +1322,13 @@ class MainWindow(QMainWindow):
         else:
             label = self.location_settings_button.accessibleName()
         self.location_settings_button.setText(label)
+        if os.name == 'nt':
+            for control in (self.header_help_button, self.transfer_button, self.connections_button):
+                control.setMaximumWidth(110 if compact else 167)
+
+    def show_transfers(self):
+        self.transfers.toggle.setChecked(True)
+        self.transfers.toggle.setFocus(Qt.ShortcutFocusReason)
 
     def activate(self, pane):
         self.active = pane
@@ -2010,6 +2190,11 @@ class MainWindow(QMainWindow):
         settings_label = 'Einstellungen / Orte' if self.language == 'de' else 'Settings / Locations'
         self.location_settings_button.setAccessibleName(settings_label)
         self.location_settings_button.setToolTip(settings_label)
+        de = self.language == 'de'
+        self.header_help_button.setText(self.tr_key('help'))
+        self.transfer_button.setText('Übertragungen' if de else 'Transfers')
+        self.connections_button.setText('Verbindungen' if de else 'Connections')
+        self.locations_label.setText('Orte' if de else 'Locations')
         self.update_header_layout(self.width())
         self.tools_button.setText('Werkzeuge' if self.language == 'de' else 'Tools')
         self.new_menu_button.setText('Neu' if self.language == 'de' else 'New')
@@ -2442,6 +2627,13 @@ class MainWindow(QMainWindow):
             QMainWindow, QDialog, QWidget#places, QWidget#onlineBody, QScrollArea {{ background: {bg}; border: none; }}
             QWidget#scrollableDialogContent {{ background: {bg}; }}
             QWidget {{ color: {fg}; font-family: "DejaVu Sans"; font-size: 12px; }}
+            QFrame#commanderHeader, QFrame#locationsStrip {{ background: {panel}; border: 1px solid {border}; border-radius: 8px; }}
+            QTabBar#paneTabs::tab {{ background: {inset}; color: {fg}; border: 1px solid {border};
+                                    border-radius: 5px; padding: 4px 8px; margin-right: 3px; }}
+            QTabBar#paneTabs::tab:selected {{ background: {selection}; border-color: {blue}; }}
+            QLabel#locationsLabel, QLabel#paneSectionLabel {{ color: {blue}; font-weight: 650; padding: 2px 3px; }}
+            QFrame#pane[side="2"] QLabel#paneSectionLabel {{ color: {green}; }}
+            QWidget#treePanel, QTreeView#folderTree {{ background: {inset}; border-radius: 5px; }}
             QFrame#pane {{ background: {panel}; border: 1px solid {border}; border-radius: 10px; }}
             QFrame#pane[side="1"] {{ border-top: 3px solid {blue}; }}
             QFrame#pane[side="2"] {{ border-top: 3px solid {green}; }}
@@ -2465,7 +2657,8 @@ class MainWindow(QMainWindow):
             QToolButton[actionKind="zip"], QToolButton[actionKind="extract"] {{ color: {purple}; border-bottom: 2px solid {purple}; }}
             QToolButton[actionKind="rename"], QToolButton[actionKind="undo"] {{ color: {gold}; border-bottom: 2px solid {gold}; }}
             QToolButton[actionKind="trash"] {{ color: {red}; border-bottom: 2px solid {red}; }}
-            QToolButton[actionKind="new_folder"] {{ background: {'#173f2a' if self.dark else '#e9f8ef'}; color: {green}; }}
+            QToolButton[actionKind="new_folder"], QPushButton[actionKind="new_folder"], QPushButton[actionKind="tools"] {{ background: {'#173f2a' if self.dark else '#e9f8ef'}; color: {green}; }}
+            QToolButton[actionKind="search"] {{ background: {'#1f344d' if self.dark else '#e8f1ff'}; color: {blue}; }}
             QToolButton[actionKind="rename"], QToolButton[actionKind="preview"] {{ background: {'#1f344d' if self.dark else '#e8f1ff'}; color: {blue}; }}
             QToolButton[actionKind="trash"] {{ background: {'#51231f' if self.dark else '#ffe4e0'}; color: {red}; }}
             QToolButton[actionKind="zip"], QToolButton[actionKind="extract"] {{ background: {'#4b3514' if self.dark else '#fff4d8'}; color: {gold}; }}
@@ -2483,6 +2676,10 @@ class MainWindow(QMainWindow):
             QSplitter::handle {{ background: {bg}; width: 8px; }}
             QScrollBar:vertical {{ background: {inset}; width: 10px; }}
             QScrollBar::handle:vertical {{ background: {border}; min-height: 24px; border-radius: 4px; }}
+            QScrollBar:horizontal {{ background: {inset}; height: 12px; margin: 1px 0; border-radius: 5px; }}
+            QScrollBar::handle:horizontal {{ background: {border}; min-width: 34px; border-radius: 4px; }}
+            QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0; }}
+            QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{ background: transparent; }}
             QProgressBar {{ background: {inset}; border: 1px solid {border}; border-radius: 4px; height: 8px; }}
             QProgressBar::chunk {{ background: #6caaff; }}
             QMenu, QComboBox QAbstractItemView {{ background: {panel}; color: {fg}; }}

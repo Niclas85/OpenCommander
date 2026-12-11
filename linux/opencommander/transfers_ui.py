@@ -6,12 +6,19 @@ from collections import Counter
 
 from PySide6.QtCore import Qt, QThreadPool, QTimer
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-                              QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy)
+                              QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
 from .formatting import human_duration
 
 COPY_RATE_IDLE_SECONDS = 5.0
 TRANSFER_PAGE_SIZE = 50
+TRANSFER_FILTERS = (
+    ('Alle', 'All', ()),
+    ('Aktiv', 'Active', ('queued', 'waiting', 'running', 'pausing', 'cancelling')),
+    ('Pausiert', 'Paused', ('paused',)),
+    ('Fehler', 'Failed', ('blocked',)),
+    ('Abgeschlossen', 'Completed', ('complete', 'cancelled')),
+)
 
 
 class TransferTitle(QLabel):
@@ -348,6 +355,11 @@ class TransferOverview(QWidget):
         self.body.setAttribute(Qt.WA_StyledBackground, True)
         body = QVBoxLayout(self.body)
         body.setContentsMargins(0, 0, 0, 0)
+        self.status_filter = QComboBox()
+        for _, label, _ in TRANSFER_FILTERS:
+            self.status_filter.addItem(label)
+        body.addWidget(self.status_filter, 0, Qt.AlignLeft)
+        self.status_filter.currentIndexChanged.connect(self.change_filter)
         self.parallel_label = QLabel()
         header.addWidget(self.parallel_label)
         self.parallel = QButtonGroup(self)
@@ -644,6 +656,11 @@ class TransferOverview(QWidget):
         self.sync_busy()
         self.render()
 
+    def change_filter(self, _):
+        self.page_index = 0
+        self.scroll.verticalScrollBar().setValue(0)
+        self.render()
+
     def change_page(self, direction):
         self.page_index += direction
         self.scroll.verticalScrollBar().setValue(0)
@@ -683,7 +700,12 @@ class TransferOverview(QWidget):
                      f'Maximum {button.text()} parallel transfers')
             button.setAccessibleName(label)
             button.setToolTip(label)
-        cards = list(reversed(self.cards.values()))
+        self.status_filter.setAccessibleName('Auftragsstatus filtern' if de else 'Filter transfer status')
+        for index, (german, english, states) in enumerate(TRANSFER_FILTERS):
+            amount = sum(counts[state] for state in states) if states else len(self.cards)
+            self.status_filter.setItemText(index, f'{german if de else english} · {amount}')
+        chosen = TRANSFER_FILTERS[self.status_filter.currentIndex()][2]
+        cards = [card for card in reversed(self.cards.values()) if not chosen or card.state in chosen]
         pages = max(1, (len(cards) + TRANSFER_PAGE_SIZE - 1) // TRANSFER_PAGE_SIZE)
         self.page_index = max(0, min(self.page_index, pages - 1))
         start = self.page_index * TRANSFER_PAGE_SIZE
@@ -697,7 +719,7 @@ class TransferOverview(QWidget):
             self.next_page.setAccessibleName('Nächste Seite' if de else 'Next page')
             self.previous_page.setEnabled(self.page_index > 0)
             self.next_page.setEnabled(self.page_index < pages - 1)
-        for card in cards:
+        for card in self.cards.values():
             card.setVisible(card in page)
         self.clear_button.setText('Alle abgeschlossenen entfernen' if de else 'Remove all completed')
         self.clear_button.setVisible(self.toggle.isChecked() and bool(counts['complete'] or counts['cancelled']))

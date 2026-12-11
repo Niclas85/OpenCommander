@@ -4123,3 +4123,56 @@ def test_file_list_keeps_name_readable_on_narrow_scaled_panes(window, app):
     table.setFixedWidth(650)
     app.processEvents()
     assert all(not table.isColumnHidden(column) for column in range(4))
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows folder tabs')
+def test_independent_windows_folder_tabs_restore_after_restart(window, app):
+    from opencommander.ui import MainWindow
+
+    left, right = window.panes
+    root = left.directory
+    first, second = root / 'First', root / 'Second'
+    first.mkdir()
+    second.mkdir()
+    left.navigate(first)
+    left.add_tab_button.click()
+    assert (left.tab_bar.count(), left.tab_bar.currentIndex()) == (2, 1)
+    left.navigate(second)
+    left.tab_bar.setCurrentIndex(0)
+    assert left.directory == first
+    left.travel(-1)
+    assert left.directory == root
+    left.travel(1)
+    left.tab_bar.setCurrentIndex(1)
+    assert left.directory == second
+    assert right.tab_bar.count() == 1
+    window.settings.sync()
+
+    restored = MainWindow(window.state_dir)
+    restored.show()
+    try:
+        pane = restored.panes[0]
+        assert (pane.tab_bar.count(), pane.tab_bar.currentIndex()) == (2, 1)
+        assert pane.directory == second
+        pane.close_tab(0)
+        assert pane.tab_bar.count() == 1 and pane.directory == second
+        assert restored.panes[1].directory == right.directory
+    finally:
+        restored.close()
+
+
+def test_search_dialog_matches_folder_pattern_and_status_controls(window, app):
+    from opencommander.tools_ui import ToolsDialog
+    pane = window.active
+    dialog = ToolsDialog(window, 'search')
+    dialog.show()
+    assert dialog.path.text() == str(pane.directory)
+    assert dialog.query.text() == '*' and not dialog.sensitive.isChecked()
+    assert dialog.cancel_button.isEnabled() and dialog.run_button.isDefault()
+    dialog.query.setText('Grüße.txt')
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert dialog.items.topLevelItemCount() == 1
+    assert str(pane.directory / 'Grüße.txt') in dialog.items.topLevelItem(0).text(0)
+    dialog.cancel_button.click()
+    assert not dialog.isVisible()

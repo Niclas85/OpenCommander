@@ -22,6 +22,10 @@ def main():
     parser.add_argument('--right', type=Path)
     parser.add_argument('--state-dir', type=Path)
     parser.add_argument('--screenshot', type=Path)
+    parser.add_argument('--screenshot-view', choices=('main', 'search', 'search-results', 'icloud', 'connections',
+                                                     'locations', 'history', 'transfers', 'help'),
+                        default='main', help=argparse.SUPPRESS)
+    parser.add_argument('--screenshot-compact', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--smoke-test', action='store_true')
     parser.add_argument('--smoke-report', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -72,6 +76,8 @@ def main():
                 QMessageBox.critical(None, 'OpenCommander', message)
             return 1
     window = MainWindow(state, args.left, args.right)
+    if args.screenshot and args.screenshot_compact:
+        window.resize(790, 520)
     server = listen(window, socket_name(state))
     window.show()
     if not args.smoke_test and not args.screenshot:
@@ -182,13 +188,48 @@ def main():
             else:
                 app.exit(exit_status[0])
 
+        screenshot_widget = None
+
         def finish():
+            nonlocal screenshot_widget
+            if args.screenshot and screenshot_widget is None:
+                screenshot_widget = window
+                view = args.screenshot_view
+                if view in ('search', 'search-results'):
+                    window.show_tools('search')
+                    screenshot_widget = window.tools_dialog
+                    if view == 'search-results':
+                        screenshot_widget.run_button.click()
+                elif view == 'icloud':
+                    window.online_locations()
+                    screenshot_widget = window.online_dialog
+                    index = screenshot_widget.provider.findData('iclouddrive')
+                    screenshot_widget.provider.setCurrentIndex(index)
+                elif view == 'connections':
+                    window.connections()
+                    screenshot_widget = window.connections_dialog
+                elif view == 'locations':
+                    window.location_settings()
+                    screenshot_widget = window.location_settings_dialog
+                elif view == 'history':
+                    if not window.history_dock.isVisible():
+                        window.toggle_history()
+                elif view == 'transfers':
+                    window.show_transfers()
+                elif view == 'help':
+                    window.help()
+                    screenshot_widget = window.help_dialog
+                QTimer.singleShot(250, finish)
+                return
+            if args.screenshot and getattr(screenshot_widget, 'pending', False) and time.monotonic() < smoke_deadline:
+                QTimer.singleShot(100, finish)
+                return
             if args.smoke_test and (not smoke_copy['done'] or not smoke_download[0]) and time.monotonic() < smoke_deadline:
                 QTimer.singleShot(100, finish)
                 return
             if args.screenshot:
                 args.screenshot.parent.mkdir(parents=True, exist_ok=True)
-                if not window.grab().save(str(args.screenshot)):
+                if not screenshot_widget.grab().save(str(args.screenshot)):
                     exit_status[0] = 1
             if args.smoke_test:
                 if not smoke_copy['done'] or smoke_copy['error']:
