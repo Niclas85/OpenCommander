@@ -1,0 +1,216 @@
+{
+  "unpacked_package": {
+    "product_commit": "d52e9c4",
+    "baseline_manifest_sha256": "b331d8b69e2b69eb27d61ab7d253fa1d7dbeb313e872fd22f13c52d47330c9c1",
+    "unpacked_manifest_sha256": "a4a53b9f15d3ce2cb16c2a60927426ee67224ef904e50e9539500bef078a63b0",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "bcb6ded9ed44bc2b2b3ad8a625f1289ab87956ec971b941ec06bb58fc7219ea4",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing"
+        ],
+        "sha256": "bcb6ded9ed44bc2b2b3ad8a625f1289ab87956ec971b941ec06bb58fc7219ea4"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing"
+        ],
+        "sha256": "5550487ca0bb337aa1e87c29f823528ff55367358da5cd5710a7120f359a2b95"
+      }
+    }
+  },
+  "executable_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "matched_bundle_windows_qt": {
+    "iclouddrive": {
+      "product_commit": "d52e9c4",
+      "verified_modules": [
+        "ui",
+        "online_ui",
+        "cloud_listing",
+        "cloud_config",
+        "external_cloud"
+      ],
+      "cases": {
+        "opened": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            0,
+            1
+          ],
+          "object_id": "object-opened",
+          "late_reply_left_local_pane_untouched": false
+        },
+        "refreshed": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            0,
+            1
+          ],
+          "object_id": "object-refreshed",
+          "late_reply_left_local_pane_untouched": false
+        },
+        "left-cancels-waiter": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            1
+          ],
+          "object_id": "object-left-cancels-waiter",
+          "late_reply_left_local_pane_untouched": true
+        },
+        "left-cancels-owner": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            1
+          ],
+          "object_id": "object-left-cancels-owner",
+          "late_reply_left_local_pane_untouched": true
+        },
+        "both-cancel": {
+          "list_invocations": 1,
+          "both_panes_local": true,
+          "backend_ended_without_release": true
+        }
+      },
+      "config_unmodified": true,
+      "scope": "Windows Qt using verified package modules and a real synthetic rclone child process."
+    },
+    "drive": {
+      "product_commit": "d52e9c4",
+      "verified_modules": [
+        "ui",
+        "online_ui",
+        "cloud_listing",
+        "cloud_config",
+        "external_cloud"
+      ],
+      "provider": "drive",
+      "cases": {
+        "opened": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            0,
+            1
+          ],
+          "object_id": "object-opened",
+          "late_reply_left_local_pane_untouched": false
+        },
+        "refreshed": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            0,
+            1
+          ],
+          "object_id": "object-refreshed",
+          "late_reply_left_local_pane_untouched": false
+        },
+        "left-cancels-waiter": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            1
+          ],
+          "object_id": "object-left-cancels-waiter",
+          "late_reply_left_local_pane_untouched": true
+        },
+        "left-cancels-owner": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            1
+          ],
+          "object_id": "object-left-cancels-owner",
+          "late_reply_left_local_pane_untouched": true
+        },
+        "both-cancel": {
+          "list_invocations": 1,
+          "both_panes_local": true,
+          "backend_ended_without_release": true
+        }
+      },
+      "config_unmodified": true,
+      "scope": "Windows Qt using verified package modules and a real synthetic rclone child process."
+    },
+    "dropbox": {
+      "product_commit": "d52e9c4",
+      "verified_modules": [
+        "ui",
+        "online_ui",
+        "cloud_listing",
+        "cloud_config",
+        "external_cloud"
+      ],
+      "provider": "dropbox",
+      "cases": {
+        "opened": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            0,
+            1
+          ],
+          "object_id": "object-opened",
+          "late_reply_left_local_pane_untouched": false
+        },
+        "refreshed": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            0,
+            1
+          ],
+          "object_id": "object-refreshed",
+          "late_reply_left_local_pane_untouched": false
+        },
+        "left-cancels-waiter": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            1
+          ],
+          "object_id": "object-left-cancels-waiter",
+          "late_reply_left_local_pane_untouched": true
+        },
+        "left-cancels-owner": {
+          "list_invocations": 1,
+          "cloud_panes": [
+            1
+          ],
+          "object_id": "object-left-cancels-owner",
+          "late_reply_left_local_pane_untouched": true
+        },
+        "both-cancel": {
+          "list_invocations": 1,
+          "both_panes_local": true,
+          "backend_ended_without_release": true
+        }
+      },
+      "config_unmodified": true,
+      "scope": "Windows Qt using verified package modules and a real synthetic rclone child process."
+    }
+  },
+  "focused_windows": {
+    "passed": 105,
+    "skipped": 1,
+    "junit_sha256": "543bc18b1cf0300d805eba72693c636fc3c409ce0465f3d91b6006dcf2210ad9"
+  },
+  "linux_control": "Linux: shared transport survives the first cancellation and stops once both consumers cancel.",
+  "windows_overlap_control": "60 overlapping Windows reader cases passed; one request and no leftover waiters per case.",
+  "shared_listing_screenshot_sha256": {
+    "drive-shared-left-cancels-owner.png": "80805b8a1607654756a87fc0edbe9a33f4a8885ad1b0e291e36b39d7285c2ca9",
+    "drive-shared-left-cancels-waiter.png": "a14cc69309723d104a44c4119c727558d785fb0632739b36baf0e53cbaa78330",
+    "drive-shared-opened.png": "5c4713f8987b5c2de220e8d09d61ca543f3b0c53cca3804e32d534d1a461b9f1",
+    "drive-shared-refreshed.png": "6764037ec93bde99e71e478bc980a80549be11937d1d0ad2d3331a05c015799d",
+    "dropbox-shared-left-cancels-owner.png": "861a66def667bfa25fd619c6d3631928525efe24239d3a2c32993e09282937f5",
+    "dropbox-shared-left-cancels-waiter.png": "409cc65c1ffb89199965126cd5bd22c71c994631d6b5188e778bec1912c55d5d",
+    "dropbox-shared-opened.png": "2087ee8514c2b17eb4440e507bd57d78e6c558a7af229592a31ebc8b9ce8a913",
+    "dropbox-shared-refreshed.png": "90ec967eb054dd65105c1ec80bfd99e22298d696d4f2e53097a02b2555f40e8b",
+    "icloud-shared-left-cancels-owner.png": "6d6ecb9064deb7f5b9cfb50aee0246c652ff5b2a93fd344464bdea5465d169c9",
+    "icloud-shared-left-cancels-waiter.png": "7ba116389f453812a95bcc7c6a9b5a36ced59862466af18b5637a02346c5807e",
+    "icloud-shared-opened.png": "9d342a040e08a38eef0440f25979e3374cfa2782e6d21ae633be1198bdb8fa8c",
+    "icloud-shared-refreshed.png": "27c8cd1c4b67d9e98b8767487bd6f9972ba894ae292f342fb71b82dd3d5e43a1"
+  }
+}

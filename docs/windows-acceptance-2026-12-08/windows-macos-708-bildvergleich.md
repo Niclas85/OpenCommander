@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 34 | 0 | 10 | 13 | 243 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 35 | 0 | 10 | 13 | 242 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -372,3 +372,11 @@ REG-XP-005 und REG-XP-029 sind für iCloud teilbelegt. Beide Bereiche teilten be
 Der vollständige automatisierte Windows-Test für `4eee9ae` lief danach in 16 separaten Prüfblöcken. Alle 846 gesammelten Tests sind den Einzelprotokollen zugeordnet. Ergebnis waren 838 bestanden, 8 übersprungen, 0 Fehlschläge und 0 Aufräumfehler. Die Unterteilung hielt die temporären Testdaten klein. [Zusammenfassung](../../build/qa-saved-icloud-package-4eee9ae/shards/summary.json) · [Prüfblöcke und Belege](../evidence/windows-goal-local/windows-saved-icloud-repair-4eee9ae.json)
 
 Der Versuch, das geprüfte entpackte Paket zusätzlich als ZIP zu schreiben, endete mit der Windows-Speicherplatzmeldung. Die unvollständige ZIP-Datei wurde entfernt. Für `4eee9ae` liegen die entpackte EXE und die Prüfsummen aller 677 Dateien vor.
+
+## Entpacktes Windows-Paket d52e9c4
+
+REG-XP-029 bestand mit kontrollierten Google-Drive-, Dropbox- und iCloud-Abrufen. In 15 Varianten lief jeweils nur ein Abrufprozess. Beim Bereichswechsel blieb die lokale Dateiliste unverändert. Wenn beide Bereiche den Cloud-Ordner verliessen, stoppte der Prozess. Die private Konfiguration blieb unverändert. REG-XP-005 ist teilbelegt, weil die Live-Abrufe und der OneDrive-Alias nach Kontowechsel separat ausstehen. [Fünf Varianten je Anbieter](../evidence/windows-goal-local/windows-shared-listing-fix-d52e9c4.json) · [iCloud-Dateiliste nach Bereichswechsel](../../build/qa-shared-listing-package-d52e9c4/icloud-shared-left-cancels-owner.png)
+
+REG-XP-143 ist teilbelegt. Der native WinFsp-Mount mit dem mitgelieferten rclone lieferte die Testdatei. Nach den beiden Pfadangaben blieb die Dropbox-Kennung mit getrennter und mit gleichnamiger Inline-Option erhalten. Die Inline-Option vor den Pfadangaben verdeckte die Kennung. Die Gegenprobe mit geändertem Speicherwurzelargument wurde wie erwartet von der Anbietererkennung ausgeschlossen. [Vier reale WinFsp-Varianten mit synthetischem HTTPS-Dienst](../evidence/windows-goal-local/windows-external-bandwidth-d52e9c4.json)
+
+Die entpackte EXE bestand den Starttest. Alle 677 Dateien wurden geprüft. Im gezielten Windows-Lauf bestanden 105 Tests und eine Prüfung wurde übersprungen. Zusätzlich bestanden 60 kontrollierte Abbruchfolgen unter Windows und die Linux-Gegenprobe für die beiden Abbruchvarianten. [Windows-EXE](../../build/qa-shared-listing-package-d52e9c4/unpacked/OpenCommander/OpenCommander.exe) · [Datei-Hashes](../../build/qa-shared-listing-package-d52e9c4/artifacts/SHA256SUMS-unpacked) · [Gezielter Windows-Lauf](../../build/qa-shared-listing-source.xml)

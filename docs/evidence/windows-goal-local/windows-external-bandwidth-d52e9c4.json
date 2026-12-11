@@ -1,0 +1,33 @@
+{
+  "product_commit": "d52e9c4",
+  "verified_modules": [
+    "windows_mounts",
+    "provider_mounts",
+    "external_cloud"
+  ],
+  "fixture": "Native WinFsp with bundled rclone and controlled Dropbox HTTPS.",
+  "variants": {
+    "after-separated": {
+      "real_mount_listed_fixture": true,
+      "recognized_provider": "dropbox",
+      "provider_mount_registered": true
+    },
+    "after-inline": {
+      "real_mount_listed_fixture": true,
+      "recognized_provider": "dropbox",
+      "provider_mount_registered": true
+    },
+    "before-positional-inline": {
+      "real_mount_listed_fixture": true,
+      "recognized_provider": null,
+      "provider_mount_registered": false
+    },
+    "identity-option-excluded": {
+      "real_mount_listed_fixture": true,
+      "recognized_provider": null,
+      "provider_mount_registered": true
+    }
+  },
+  "config_file_unchanged": true,
+  "rclone_call_log_sha256": "460644db4ac3a0f3fcf5adc45cc765a18d44d1707cc0325026a7854c1ba443d0"
+}
