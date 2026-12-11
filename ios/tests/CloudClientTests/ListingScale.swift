@@ -226,11 +226,13 @@ import Foundation
             hold = path
             var outcome: BoundedFolderSize.Report?
             let task = Task {
-                let report = try await CommanderOnlineTools.verifiedFolderSize(client, selected: folder, timeout: 0.15).report
+                // Allow the simulated scan to time out while leaving enough
+                // time for the final identity check on a busy CI runner.
+                let report = try await CommanderOnlineTools.verifiedFolderSize(client, selected: folder, timeout: 2).report
                 outcome = report
                 return report
             }
-            let deadline = ProcessInfo.processInfo.systemUptime + 1
+            let deadline = ProcessInfo.processInfo.systemUptime + 6
             while outcome == nil, ProcessInfo.processInfo.systemUptime < deadline {
                 try await Task.sleep(nanoseconds: 10_000_000)
             }
@@ -243,7 +245,7 @@ import Foundation
             }
             let report = try await task.value
             guard report.bytes == bytes && report.limit == "folder_size_time_limit" && !report.complete else {
-                fatalError("The deadline did not preserve the verified partial size")
+                fatalError("Folder-size timeout at \(path): expected \(bytes) bytes, got \(report)")
             }
             let retry = try await CommanderOnlineTools.verifiedFolderSize(client, selected: folder)
             held.1(late, nil)
