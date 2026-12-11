@@ -1,0 +1,56 @@
+{
+  "product_commit": "4eee9ae",
+  "verified_modules": [
+    "ui",
+    "online_ui",
+    "cloud_listing",
+    "cloud_config",
+    "external_cloud"
+  ],
+  "cases": {
+    "opened": {
+      "list_invocations": 1,
+      "cloud_panes": [
+        0,
+        1
+      ],
+      "object_id": "object-opened",
+      "late_reply_left_local_pane_untouched": false
+    },
+    "refreshed": {
+      "list_invocations": 1,
+      "cloud_panes": [
+        0,
+        1
+      ],
+      "object_id": "object-refreshed",
+      "late_reply_left_local_pane_untouched": false
+    },
+    "left-cancels-waiter": {
+      "list_invocations": 1,
+      "cloud_panes": [
+        1
+      ],
+      "object_id": "object-left-cancels-waiter",
+      "late_reply_left_local_pane_untouched": true
+    },
+    "left-cancels-owner": {
+      "list_invocations": 2,
+      "cloud_panes": [
+        1
+      ],
+      "object_id": "object-left-cancels-owner",
+      "late_reply_left_local_pane_untouched": true
+    }
+  },
+  "config_unmodified": true,
+  "scope": "Windows Qt using verified package modules and a real synthetic rclone child process.",
+  "held_after_leaving_ms": 500,
+  "both_requesters_registered_before_navigation": true,
+  "screenshot_sha256": {
+    "icloud-shared-left-cancels-owner.png": "dd2d923278e662bb5dcb8790f017dac5893fd8d12522514fb702c5a03bf3d9b4",
+    "icloud-shared-left-cancels-waiter.png": "ea3e845c71e9909245362a1720210b00d78fd2e4986ffaf46ef295f6f5c24590",
+    "icloud-shared-opened.png": "c73ec08399a14d75dc7c577c8c15fe15e2b4599ab7b95d486fba83f11a911d2c",
+    "icloud-shared-refreshed.png": "70030ddfd12f96c92715914aaba0f62f16f39452c720f8c8e60233e13b5e2274"
+  }
+}
