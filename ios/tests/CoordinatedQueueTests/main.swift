@@ -194,6 +194,49 @@ private final class PublicationFault {
             pass("actual local/cloud queues: restore barrier, hard combined cap, Pause/Cancel acknowledged by real worker, path conflict and independent bypass, reduced limit drains safely")
         }
         do {
+            let base = root.appendingPathComponent("live-parallelism")
+            let localState = base.appendingPathComponent("local"), cloudState = base.appendingPathComponent("cloud")
+            let harness = CloudHarness()
+            do {
+                let legacy = try CloudTransferQueue(directory: cloudState, validateBindings: { _ in }, execute: harness.run)
+                try legacy.setLimit(1)
+            }
+            do {
+                let pool = CommanderTransferCoordinator(limit: 2)
+                let local = DurableTransferQueue(directory: localState, coordinator: pool)
+                let cloud = try CloudTransferQueue(directory: cloudState, coordinator: pool, validateBindings: { _ in }, execute: harness.run)
+                var displayedLimit = 0
+                cloud.changed = { _, limit, _ in displayedLimit = limit }
+                local.setLimit(1)
+                try await wait { pool.limit == 1 }
+                let requests = try (1...5).map { try request("Parallel-\($0)") }
+                for job in requests { try cloud.enqueue(job) }
+                try await wait { harness.started.count == 1 }
+                try check(pool.activeCount == 1 && displayedLimit == 1, "Shared limit of one not applied")
+                local.setLimit(4)
+                try await wait { harness.started.count == 4 }
+                try check(pool.activeCount == 4 && displayedLimit == 4,
+                          "Old cloud queue limit prevented the new shared selection")
+                local.setLimit(2)
+                try await wait { pool.limit == 2 }
+                try check(pool.activeCount == 4, "Lowering the shared limit interrupted running jobs")
+                for job in requests.prefix(2) { harness.complete(job) }
+                try await wait { pool.activeCount == 2 }
+                try check(harness.started.count == 4, "A fifth job started before a slot became available")
+                harness.complete(requests[2])
+                try await wait { harness.started.count == 5 }
+                harness.complete(requests[3]); harness.complete(requests[4])
+                try await wait { pool.activeCount == 0 }
+            }
+            let restoredPool = CommanderTransferCoordinator(limit: 4)
+            let restoredLocal = DurableTransferQueue(directory: localState, coordinator: restoredPool)
+            let restoredCloud = try CloudTransferQueue(directory: cloudState, coordinator: restoredPool, validateBindings: { _ in }, execute: harness.run)
+            withExtendedLifetime((restoredLocal, restoredCloud)) {
+                precondition(restoredPool.limit == 2)
+            }
+            pass("shared selector drives 1 → 4 → 2 workers despite a legacy cloud limit; running jobs drain and restart retains the shared selection")
+        }
+        do {
             let base = root.appendingPathComponent("local-pause-all-overlap")
             try fm.createDirectory(at: base, withIntermediateDirectories: false)
             let source = base.appendingPathComponent("Source.txt"), middle = base.appendingPathComponent("Middle.txt")

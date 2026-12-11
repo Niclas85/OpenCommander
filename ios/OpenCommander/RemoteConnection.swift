@@ -63,6 +63,45 @@ struct RemoteConnection: Codable, Equatable {
         return components.url
     }
 
+    /// WebDAV uses HTTPS by default. Cleartext is restricted to local tests.
+    /// Pass only a credential-free URL to the macOS mount tool.
+    static func webDAVAddress(_ input: String) -> URL? {
+        let address = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !address.isEmpty, address.rangeOfCharacter(from: .controlCharacters) == nil else { return nil }
+        let scheme = URLComponents(string: address)?.scheme?.lowercased()
+        if scheme == "http" {
+            guard let url = serverAddress(address, scheme: "http"),
+                  let host = url.host?.lowercased(), ["127.0.0.1", "[::1]", "::1"].contains(host),
+                  validPath(url.path.isEmpty ? "/" : url.path) else { return nil }
+            return url
+        }
+        guard let url = serverAddress(address, scheme: "https"),
+              validPath(url.path.isEmpty ? "/" : url.path) else { return nil }
+        return url
+    }
+
+    static let webDAVMountPrefix = "OpenCommander-WebDAV-"
+
+    static func validWebDAVCredentials(user: String?, password: String?) -> Bool {
+        if user == nil && password == nil { return true }
+        guard let user, let password, !user.isEmpty, !password.isEmpty,
+              user.utf8.count < 256, password.utf8.count < 256,
+              user.rangeOfCharacter(from: .controlCharacters) == nil, !password.contains("\0") else { return false }
+        return true
+    }
+
+    /// Identify the app's private two-component mount location lexically.
+    static func webDAVMountParent(_ path: String) -> String? {
+        let parts = path.split(separator: "/")
+        let prefix = Array(parts.dropLast(2))
+        guard path.hasPrefix("/"), prefix == ["private", "tmp"] || prefix == ["tmp"],
+              parts.count == prefix.count + 2,
+              let directory = parts.dropLast().last, directory.hasPrefix(webDAVMountPrefix),
+              UUID(uuidString: String(directory.dropFirst(webDAVMountPrefix.count))) != nil,
+              let name = parts.last, validName(String(name)) else { return nil }
+        return "/private/tmp/" + directory
+    }
+
     /// Kernel SMB sources have the form //user@host/share. Drop all user
     /// information before retaining or presenting mount metadata.
     static func smbMountSource(_ source: String) -> URL? {

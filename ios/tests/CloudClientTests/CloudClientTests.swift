@@ -36,11 +36,76 @@ import Darwin
 }
 
 @main struct CloudClientTests {
+    @MainActor static func providerTrash() async throws {
+        let listing = Data(#"[{"Name":"Ordner","Path":"Ordner","Size":-1,"IsDir":true,"ID":"folder-id"},{"Name":"Datei.txt","Path":"Datei.txt","Size":3,"IsDir":false,"ID":"file-id"}]"#.utf8)
+        let replacement = Data(String(decoding: listing, as: UTF8.self).replacingOccurrences(of: "file-id", with: "new-file-id").utf8)
+        let ambiguous = Data(#"[{"Name":"Datei.txt","Path":"Datei.txt","Size":3,"IsDir":false,"ID":"file-id"},{"Name":"DATEI.TXT","Path":"DATEI.TXT","Size":3,"IsDir":false,"ID":"other-id"}]"#.utf8)
+        for kind in CloudConnection.kinds {
+            let profile = CloudConnection(name: kind, kind: kind, remote: "fixture", root: "Test root", configPath: "/private/tmp/test.conf")
+            var current = listing
+            var executed = [[String]]()
+            let client = CloudFileClient(profile, transport: { _, _, operation, path, proof, local, reply in
+                do {
+                    if operation == "list" {
+                        precondition(path.isEmpty && local == nil)
+                        reply(current, nil); return
+                    }
+                    precondition(operation == "provider-trash" && local == nil, "Unexpected operation or local staging")
+                    let selection = try JSONDecoder().decode(CloudTrashSelection.self, from: Data(proof!.utf8))
+                    precondition(selection.configurationIdentity == "fixture-account")
+                    try selection.validate(in: current, name: path, kind: kind)
+                    executed.append(try RcloneCommandPlan.arguments(profile: profile,
+                        operation: selection.directory ? "trash-folder" : "trash-file", path: path))
+                    reply(nil, nil)
+                } catch { reply(nil, error as NSError) }
+            }, configurationIdentity: { "fixture-account" })
+            let items = try await client.children(of: nil)
+            let file = items.first { !$0.isFolder }!
+            let folder = items.first(where: \.isFolder)!
+            try await client.moveToProviderTrash(file)
+            try await client.moveToProviderTrash(folder)
+            precondition(executed.count == 2 && executed[0].first == "deletefile" &&
+                         executed[0].last == "fixture:Test root/Datei.txt")
+            precondition(executed[1].first == "rc" && executed[1].contains("--loopback") &&
+                         Array(executed[1].suffix(3)) == ["operations/purge", "fs=fixture:Test root", "remote=Ordner"])
+            if kind == "drive" { precondition(executed.allSatisfy { $0.contains("--drive-use-trash=true") }) }
+            if kind == "onedrive" { precondition(executed.allSatisfy { $0.contains("--onedrive-hard-delete=false") }) }
+            for changed in [replacement, ambiguous] {
+                current = changed
+                do { try await client.moveToProviderTrash(file); fatalError("Unverified selection was deleted") }
+                catch { precondition(error.localizedDescription == "cloud_changed") }
+            }
+            precondition(executed.count == 2)
+            for operation in ["trash-file", "trash-folder"] {
+                do {
+                    _ = try RcloneCommandPlan.arguments(profile: profile, operation: operation, path: "")
+                    fatalError("Storage root accepted as a trash target")
+                } catch { precondition(error.localizedDescription == "cloud_invalid") }
+                var ambiguousRemote = profile
+                ambiguousRemote.remote = "fixture,option"
+                do {
+                    _ = try RcloneCommandPlan.arguments(profile: ambiguousRemote, operation: operation, path: "Datei.txt")
+                    fatalError("Inline remote options accepted for a trash operation")
+                } catch { precondition(error.localizedDescription == "cloud_invalid") }
+            }
+            do {
+                try await client.moveToProviderTrash(file, expectedConfiguration: "other-account")
+                fatalError("Changed account accepted for a trash operation")
+            } catch { precondition(error.localizedDescription == "cloud_config_changed") }
+            print("PASS \(kind): provider trash for files and folders, no download or recovery copy, replaced and ambiguous entries refused")
+        }
+    }
+
     @MainActor static func main() async throws {
+        if CommandLine.arguments.contains("--provider-trash-only") {
+            try await providerTrash()
+            return
+        }
         let listingScaleOnly = CommandLine.arguments.contains("--listing-scale-only")
         if listingScaleOnly || ProcessInfo.processInfo.environment["OPENCOMMANDER_RESTART_PHASE"] == nil {
             try await CloudListingScaleQA.run()
             if listingScaleOnly { return }
+            try await providerTrash()
             try await CloudListingScaleQA.runCancellation()
             try await CloudListingScaleQA.runBackgroundAuthorizationLoss()
             try await CloudListingScaleQA.runIdentityTimeout()

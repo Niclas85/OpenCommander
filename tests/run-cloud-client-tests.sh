@@ -43,6 +43,10 @@ if [ "$task_mode" = "--listing-scale-only" ]; then
     "$task_output/cloud-client-tests" --listing-scale-only
     exit
 fi
+if [ "$task_mode" = "--provider-trash-only" ]; then
+    "$task_output/cloud-client-tests" --provider-trash-only
+    exit
+fi
 "$task_output/cloud-client-tests"
 task_restart=$(mktemp -d /private/tmp/OpenCommander-CloudRestart-XXXXXX)
 trap 'rm -rf "$task_output" "$task_restart"' EXIT HUP INT TERM

@@ -137,6 +137,10 @@ private final class LockedPasswordFixture: OneDriveTokenStore {
 
 @main struct RemoteTests {
     @MainActor static func main() async throws {
+        if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--webdav-fixture" {
+            try await runWebDAVFixture(CommandLine.arguments[2])
+            return
+        }
         let shortcut = RemoteConnection.desktopShareURL("  files.example.invalid/Public/Übung 01  ")
         check(shortcut?.scheme == "smb" && shortcut?.host == "files.example.invalid" &&
               shortcut?.path == "/Public/Übung 01", "SMB shortcut lost its share or Unicode start folder")
@@ -204,6 +208,22 @@ private final class LockedPasswordFixture: OneDriveTokenStore {
               "Mounted SMB grouping merged a saved subfolder, host picker or different server port")
         print("PASS mounted SMB and saved share root match without merging subfolders, host pickers or ports")
         print("PASS unified server addresses and credential-free SMB mount identification")
+        check(RemoteConnection.webDAVAddress(" ewebdav.pcloud.com ")?.absoluteString == "https://ewebdav.pcloud.com" &&
+              RemoteConnection.webDAVAddress("https://nas.local:5006/Übung")?.path == "/Übung" &&
+              RemoteConnection.webDAVAddress("http://127.0.0.1:8080/dav")?.scheme == "http",
+              "WebDAV setup rejected a host, HTTPS share or explicit loopback test address")
+        for invalid in ["", "ftp://nas.local/dav", "http://nas.local/dav", "https://user:secret@nas.local/dav",
+                        "https://nas.local/dav?token=test", "https://nas.local/dav#fragment",
+                        "https://nas.local/%2e%2e", "https://nas.local/%00"] {
+            check(RemoteConnection.webDAVAddress(invalid) == nil, "WebDAV accepted an unsafe address")
+        }
+        let mountParent = "/private/tmp/OpenCommander-WebDAV-\(UUID().uuidString)"
+        check(RemoteConnection.webDAVMountParent(mountParent + "/nas.local") == mountParent &&
+              RemoteConnection.webDAVMountParent(String(mountParent.dropFirst("/private".count)) + "/nas.local") == mountParent &&
+              RemoteConnection.webDAVMountParent(mountParent + "/nas.local/child") == nil &&
+              RemoteConnection.webDAVMountParent("/tmp/OpenCommander-WebDAV-unmanaged/nas.local") == nil,
+              "WebDAV mount recognition accepted a foreign or non-root location")
+        print("PASS WebDAV URL policy and managed mount identity")
         check(RemoteConnection.desktopShareURL("afp://user@files.example.invalid/Public")?.user == "user" &&
               RemoteConnection.desktopShareURL("nfs://files.example.invalid/export")?.path == "/export",
               "Native AFP and NFS handoff routes changed")
@@ -778,5 +798,69 @@ private final class LockedPasswordFixture: OneDriveTokenStore {
         check(try Data(contentsOf: URL(fileURLWithPath: encryptedPath)) == encryptedBefore, "encrypted private key rewritten")
         check((try fm.attributesOfItem(atPath: encryptedPath)[.posixPermissions] as? NSNumber)?.intValue == 0o600, "private key permissions changed")
         print("PASS encrypted SFTP key: isolated agent, locked refusal, timed expiry, explicit unlock/reconnect and unchanged encrypted key")
+    }
+
+    @MainActor private static func runWebDAVFixture(_ address: String) async throws {
+        guard let url = RemoteConnection.webDAVAddress(address), url.scheme == "http",
+              url.host == "127.0.0.1", url.port != nil else {
+            throw RemoteConnection.failure("remote_webdav_invalid")
+        }
+        let bridge = DesktopBridge()
+        let authenticated = ProcessInfo.processInfo.environment["OPENCOMMANDER_WEBDAV_FIXTURE_AUTH"] == "1"
+        func mount(user: String?, password: String?) async throws -> URL {
+            try await withCheckedThrowingContinuation { continuation in
+                bridge.mountWebDAVShare(url, user: user, password: password) { root, error in
+                    if let root { continuation.resume(returning: root) }
+                    else { continuation.resume(throwing: error ?? POSIXError(.EIO)) }
+                }
+            }
+        }
+        let fixtureUser: String? = authenticated ? "oc-webdav-fixture" : nil
+        if authenticated {
+            do {
+                _ = try await mount(user: fixtureUser, password: "invalid-test-password")
+                throw POSIXError(.EINVAL)
+            } catch let error as NSError {
+                guard error.domain == "OpenCommander.Remote", error.localizedDescription == "remote_webdav_auth" else { throw error }
+            }
+        }
+        let root = try await mount(user: fixtureUser, password: authenticated ? "dedicated-test-only" : nil)
+        let result = Result {
+            let entries = try HostFileSystem.directoryContents(at: root, showHidden: false)
+            let expected = Data("WebDAV local test\n".utf8)
+            let places = HostFileSystem.mountedStorageLocations(in: URL(fileURLWithPath: "/Volumes", isDirectory: true),
+                                                                includeUserMountedDisks: true)
+            guard let marker = entries.first(where: { $0.lastPathComponent == "WebDAV-Fixture.txt" }),
+                  try Data(contentsOf: marker) == expected, bridge.isEjectableVolume(root),
+                  places.contains(where: { $0.kind == .networkShare && $0.url.lastPathComponent == root.lastPathComponent &&
+                      RemoteConnection.webDAVMountParent($0.url.path) == RemoteConnection.webDAVMountParent(root.path) }) else {
+                throw POSIXError(.EINVAL)
+            }
+            let name = "OpenCommander-E2E-" + UUID().uuidString
+            let upload = root.appendingPathComponent(name + ".txt")
+            let renamed = root.appendingPathComponent(name + "-renamed.txt")
+            let local = FileManager.default.temporaryDirectory.appendingPathComponent(name, isDirectory: true)
+            try FileManager.default.createDirectory(at: local, withIntermediateDirectories: false,
+                                                    attributes: [.posixPermissions: 0o700])
+            defer { try? FileManager.default.removeItem(at: local) }
+            let source = local.appendingPathComponent("upload.txt")
+            let download = local.appendingPathComponent("download.txt")
+            try expected.write(to: source, options: .withoutOverwriting)
+            try FileOperationCancellation().copy(source, upload)
+            defer { try? FileManager.default.removeItem(at: upload); try? FileManager.default.removeItem(at: renamed) }
+            try FileManager.default.moveItem(at: upload, to: renamed)
+            try FileOperationCancellation().copy(renamed, download)
+            guard try Data(contentsOf: download) == expected else { throw POSIXError(.EIO) }
+            try FileManager.default.removeItem(at: renamed)
+        }
+        let _: Void = try await withCheckedThrowingContinuation { continuation in
+            bridge.ejectVolume(root, refusal: { _ in nil }) { error in
+                if let error { continuation.resume(throwing: error) }
+                else { continuation.resume(returning: ()) }
+            }
+        }
+        try result.get()
+        if authenticated { print("PASS invalid WebDAV credentials rejected, valid credentials connected through the protected descriptor") }
+        print("PASS WebDAV mount, network place discovery, listing, byte-exact copy in both directions, rename, delete and eject")
     }
 }

@@ -736,6 +736,27 @@ do {
     print("PASS location preparation off UI thread, independent panes/latest request and changed-navigation refusal")
 }
 do {
+    let gate = DispatchSemaphore(value: 0), events = BookmarkEvents()
+    let preparation = DesktopLocationPreparation()
+    var timedOut = false
+    var opened: [String] = []
+    preparation.prepare(slot: "left", read: {
+        gate.wait()
+        events.add("readFinished")
+        return "stalled"
+    }, isCurrent: { true }, timeout: 0.1, onTimeout: {
+        timedOut = true
+    }) { opened.append($0) }
+    pumpBookmarks("A blocked path did not time out") { timedOut }
+    preparation.prepare(slot: "left", read: { "local" }, isCurrent: { true }) { opened.append($0) }
+    pumpBookmarks("Local navigation failed after a path timeout") { opened == ["local"] }
+    gate.signal()
+    pumpBookmarks("Stalled metadata reader never finished") { events.count("readFinished") == 1 }
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+    check(opened == ["local"], "A timed-out lookup replaced the local destination")
+    print("PASS blocked path times out, local navigation continues, late metadata is discarded")
+}
+do {
     let folder = try directory("OpenMetadataTarget")
     let alias = fixture.appendingPathComponent("OpenMetadataAlias")
     try fm.createSymbolicLink(at: alias, withDestinationURL: folder)

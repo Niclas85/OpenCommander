@@ -846,8 +846,8 @@ final class DesktopLocationSettingsViewController: UIViewController, UITableView
 #if targetEnvironment(macCatalyst)
 /// New connections share one form. Existing profiles keep the advanced editor.
 @MainActor final class ServerConnectionSetupController: UIViewController {
-    private let protocols = ["smb", "sftp", "ftp", "ftps", "nfs", "afp"]
-    private let protocolPicker = UISegmentedControl(items: ["SMB", "SFTP", "FTP", "FTPS", "NFS", "AFP"])
+    private let protocols = ["smb", "sftp", "ftp", "ftps", "nfs", "afp", "webdav"]
+    private let protocolPicker = UISegmentedControl(items: ["SMB", "SFTP", "FTP", "FTPS", "NFS", "AFP", "WebDAV"])
     private let authentication = UISegmentedControl(items: [L10n.get("server_setup_password"), L10n.get("server_setup_ssh_key")])
     private let address = UITextField(), name = UITextField(), user = UITextField(), password = UITextField()
     private let port = UITextField(), folder = UITextField(), key = UITextField()
@@ -868,10 +868,12 @@ final class DesktopLocationSettingsViewController: UIViewController, UITableView
     private var scheme: String { protocols[protocolPicker.selectedSegmentIndex] }
     private var usesKey: Bool { scheme == "sftp" && authentication.selectedSegmentIndex == 1 }
     private var usesSystemOpen: Bool { ["nfs", "afp"].contains(scheme) }
+    private var usesWebDAV: Bool { scheme == "webdav" }
 
     var onSMB: ((URL, String?, String?, String?, @escaping (Result<URL, Error>) -> Void) -> Void)?
     var onSystemOpen: ((URL) -> Void)?
-    var onSMBOpened: ((URL) -> Void)?
+    var onMountedShareOpened: ((URL) -> Void)?
+    var onWebDAV: ((URL, String?, String?, @escaping (URL?, NSError?) -> Void) -> Void)?
     var onRemoteVerified: ((RemoteConnection, String?, Bool) throws -> RemoteConnection)?
     var onRemoteOpened: ((RemoteConnection) -> Void)?
 
@@ -985,20 +987,23 @@ final class DesktopLocationSettingsViewController: UIViewController, UITableView
 
     private func updateFields() {
         let smb = scheme == "smb"
-        remoteOptions.isHidden = smb || usesSystemOpen
-        nameRow.isHidden = usesSystemOpen
+        let systemCredentials = usesSystemOpen || usesWebDAV
+        remoteOptions.isHidden = smb || systemCredentials
+        nameRow.isHidden = systemCredentials
         userRow.isHidden = usesSystemOpen
         authentication.isHidden = scheme != "sftp"
         passwordRow.isHidden = usesKey || usesSystemOpen
-        rememberRow.isHidden = smb || usesKey || usesSystemOpen
+        rememberRow.isHidden = smb || usesKey || systemCredentials
         keyRow.isHidden = !usesKey
         certificateRow.isHidden = scheme != "ftps"
         port.placeholder = scheme == "sftp" ? "22" : "21"
+        address.placeholder = usesWebDAV ? "https://ewebdav.pcloud.com" : "nas.local / 192.168.0.22"
         let hintKey: String
         switch scheme {
         case "smb": hintKey = "server_setup_smb_hint"
         case "ftp": hintKey = "server_setup_ftp_hint"
         case "nfs", "afp": hintKey = "server_setup_system_hint"
+        case "webdav": hintKey = "server_setup_webdav_hint"
         default: hintKey = "server_setup_remote_hint"
         }
         hint.text = L10n.get(hintKey)
@@ -1037,6 +1042,34 @@ final class DesktopLocationSettingsViewController: UIViewController, UITableView
 
     @objc private func connect() {
         guard !checking else { return }
+        if usesWebDAV {
+            guard let url = RemoteConnection.webDAVAddress(value(address)), let onWebDAV else {
+                showStatus(L10n.get("remote_webdav_invalid"), error: true)
+                return
+            }
+            let username = optional(value(user))
+            let secret = optional(password.text ?? "")
+            guard RemoteConnection.validWebDAVCredentials(user: username, password: secret) else {
+                showStatus(L10n.get("remote_webdav_credentials"), error: true)
+                return
+            }
+            view.endEditing(true)
+            password.text = nil
+            setChecking(true)
+            onWebDAV(url, username, secret) { [weak self] location, error in
+                guard let self else { return }
+                self.setChecking(false)
+                if let location {
+                    let open = self.onMountedShareOpened
+                    self.dismiss(animated: true) { open?(location) }
+                } else if let error {
+                    self.showStatus(HistoryFailure.presentation(error), error: true)
+                } else {
+                    self.showStatus(L10n.get("server_connection_failed"), error: true)
+                }
+            }
+            return
+        }
         guard let url = RemoteConnection.serverAddress(value(address), scheme: scheme), let host = url.host else {
             showStatus(L10n.get("invalid_server_address"), error: true)
             return
@@ -1059,7 +1092,7 @@ final class DesktopLocationSettingsViewController: UIViewController, UITableView
                 self.setChecking(false)
                 switch result {
                 case .success(let location):
-                    let open = self.onSMBOpened
+                    let open = self.onMountedShareOpened
                     self.dismiss(animated: true) { open?(location) }
                 case .failure(let error):
                     let message = error is CancellationError ? L10n.get("history_error_cancelled") : HistoryFailure.presentation(error)

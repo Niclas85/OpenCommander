@@ -337,7 +337,9 @@ extension OneDriveTests {
             return (401, "{}")
         }
         do { _ = try await retryAPI.browserListing(of: "expired-auth"); fatalError("Expired Graph access accepted") }
-        catch OneDriveFailure.signInRequired { }
+        catch let error as NSError {
+            check(error.localizedDescription == "cloud_onedrive_session_waiting", "Graph rejection should not request sign-in")
+        }
         MockMicrosoft.handler = { request in
             if request.url!.host == "login.microsoftonline.com" { return (200, #"{"access_token":"fixture-access","expires_in":3600}"#) }
             return (503, "{}")
@@ -356,7 +358,9 @@ extension OneDriveTests {
             return (401, "{}")
         }
         do { _ = try await authenticationPeer.metadata("probe"); fatalError("Expired Graph metadata request accepted") }
-        catch OneDriveFailure.signInRequired { }
+        catch let error as NSError {
+            check(error.localizedDescription == "cloud_onedrive_session_waiting", "Graph metadata rejection should not request sign-in")
+        }
         MockMicrosoft.handler = { request in
             if request.url!.host == "login.microsoftonline.com" { return (200, #"{"access_token":"fixture-after-peer-expiry","expires_in":3600}"#) }
             return (503, "{}")

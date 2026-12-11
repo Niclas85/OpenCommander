@@ -352,6 +352,7 @@ final class DurableTransferQueue {
     private var deletionProofSignals: [UUID: Signal] = [:]
     private let deletionProofWorker = DispatchQueue(label: "OpenCommander.DeletionProofs", qos: .utility)
     private var limit = 2
+    private var pendingLimit: Int?
     private let coordinator: CommanderTransferCoordinator?
     private var coordinatorRegistered = false
     private var storeFailure: Error?
@@ -660,16 +661,19 @@ final class DurableTransferQueue {
     func retryPersistence() {
         serial.async {
             guard (self.storeFailure as? StoreWriteFailure)?.retryable == true else { self.emit(); return }
+            let previousLimit = self.limit
             do {
                 guard try self.currentStoreDigest() == self.publishedStoreDigest else {
                     throw DurableFileCopy.Failure.invalidJournal
                 }
+                self.limit = self.pendingLimit ?? previousLimit
                 try self.persist(retrying: true)
+                self.pendingLimit = nil
                 self.storeFailure = nil
                 self.coordinator?.setLimit(self.limit)
                 self.registerCoordinatorIfNeeded()
                 self.schedule()
-            } catch { self.storeFailure = error }
+            } catch { self.limit = previousLimit; self.storeFailure = error }
             self.emit()
         }
     }
@@ -743,9 +747,20 @@ final class DurableTransferQueue {
     func setLimit(_ value: Int) {
         serial.async {
             guard (1...4).contains(value) else { return }
-            self.limit = value
-            self.commitAndSchedule()
-            if self.storeFailure == nil { self.coordinator?.setLimit(value) }
+            let previousLimit = self.limit
+            do {
+                if let failure = self.storeFailure { throw failure }
+                guard value != previousLimit else { self.emit(); return }
+                self.limit = value
+                try self.persist()
+                self.coordinator?.setLimit(value)
+                self.schedule()
+            } catch {
+                self.limit = previousLimit
+                self.storeFailure = error
+                if (error as? StoreWriteFailure)?.retryable == true { self.pendingLimit = value }
+            }
+            self.emit()
         }
     }
     func enqueue(source: URL, destination: URL, move: Bool = false, replace: Bool = false, renamesEntry: Bool = false,

@@ -91,21 +91,24 @@ extension OneDriveTests {
             return (401, "{}")
         }
         do { _ = try await transfer.metadata("owned-file"); fatalError("unauthorized read succeeded") }
-        catch OneDriveFailure.signInRequired { }
-        check(notices.value == [client.clientID] && tokens.value == "fixture-refresh",
-              "the rejected current Graph bearer did not notify its account or discarded the refresh token")
+        catch let error as NSError {
+            check(error.localizedDescription == "cloud_onedrive_session_waiting" &&
+                  CloudProviderErrors.cooldown(error) != nil, "Graph rejection lost its temporary diagnosis")
+        }
+        check(notices.value.isEmpty && tokens.value == "fixture-refresh",
+              "Graph bearer rejection prompted sign-in or discarded the refresh token")
         MockMicrosoft.handler = { request in
             request.url?.host == "login.microsoftonline.com" ? (400, #"{"error":"invalid_grant"}"#) : (503, "{}")
         }
         do { _ = try await transfer.metadata("owned-file"); fatalError("revoked refresh succeeded") }
         catch OneDriveFailure.signInRequired { }
-        check(notices.value == [client.clientID, client.clientID] && tokens.value == nil,
+        check(notices.value == [client.clientID] && tokens.value == nil,
               "revoked refresh did not announce its own account and clear its token")
         for folder in ["left", "right"] {
             do { _ = try await client.browserListing(of: folder); fatalError("pane returned an old listing after revocation") }
             catch OneDriveFailure.signInRequired { }
         }
-        check(notices.value.count == 2, "foreground reads duplicated their own error notification")
+        check(notices.value.count == 1, "foreground reads duplicated their own error notification")
         print("PASS OneDrive background authorization loss notifies only its account, invalidates both warm lists and excludes outages and permission errors")
     }
 

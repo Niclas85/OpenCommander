@@ -1151,6 +1151,35 @@ import CryptoKit
             retainedMove = core.moveBackupLocation
         } catch { retainedMove = core.moveBackupLocation; throw error }
     }
+    func moveToProviderTrash(_ item: OneDriveItem, expectedConfiguration: String? = nil) async throws {
+        guard item.root == nil, item.deleted == nil, !item.isOnlineLink,
+              let version = item.eTag, let providerID = item.providerID,
+              CloudTrashSelection.validProviderID(providerID) else {
+            throw CloudConnection.failure("cloud_changed")
+        }
+        let path = try Self.relative(core.logicalPath(item.id))
+        guard !path.isEmpty, path.split(separator: "/").last.map(String.init) == item.name else {
+            throw CloudConnection.failure("cloud_changed")
+        }
+        let identity = try await configurationIdentity()
+        guard expectedConfiguration == nil || expectedConfiguration == identity else { throw CloudConnection.failure("cloud_config_changed") }
+        let target = CloudTrashSelection(configurationIdentity: identity, providerID: providerID,
+                                         version: version, directory: item.isFolder)
+        let request = try JSONEncoder().encode(profile)
+        let proof = String(decoding: try JSONEncoder().encode(target), as: UTF8.self)
+        let id = UUID().uuidString, cancel = cancelTransport
+        try Task.checkCancellation()
+        invalidate()
+        defer { invalidate() }
+        try await withTaskCancellationHandler(operation: {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                send(id, request, "provider-trash", path, proof, nil) { _, error in
+                    if let error { continuation.resume(throwing: error) }
+                    else { continuation.resume() }
+                }
+            }
+        }, onCancel: { cancel(id) })
+    }
     func upload(_ url: URL, parent: String?) async throws { try await core.upload(url, parent: parent) }
     func uploadTreeLeaf(_ url: URL, parent: String?, tree: UUID) async throws {
         try await core.upload(url, parent: parent, temporaryPrefix: CloudTreeUploadNames.temporaryPrefix(tree))

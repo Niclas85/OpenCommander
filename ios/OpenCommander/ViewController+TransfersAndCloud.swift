@@ -357,6 +357,12 @@ extension ViewController {
                                                        dropItems: [String: FileDropBatch.Item]?,
                                                        queue: DurableTransferQueue,
                                                        checkCancellation: () throws -> Void) throws -> PreparedDurableCopy? {
+        var targetVolume = statfs()
+        // The macOS WebDAV driver does not support the exclusive rename used
+        // to publish durable copies. Use the existing staged foreground path.
+        if statfs(target.path, &targetVolume) == 0, withUnsafeBytes(of: targetVolume.f_fstypename, {
+            $0.prefix { $0 != 0 }.elementsEqual("webdav".utf8)
+        }) { return nil }
         let synced = HostFileSystem.isCloudStorage(target)
         guard !synced || queue.supportsSyncedDestination(target) else { return nil }
         var resolved: [URL] = []
@@ -546,16 +552,35 @@ extension ViewController {
     }
 
     func recycleOneDriveItem(_ item: OneDriveItem, client: OneDriveClient) async throws {
+        try await withOnlineTrashReservation(storage: { try await client.deletionStorage(item) }) { _ in
+            try await client.recycle(item)
+        }
+    }
+
+    func recycleCloudItem(_ item: OneDriveItem, client: CloudFileClient) async throws {
+        try await withOnlineTrashReservation(storage: {
+            // The provider can expose a Google document under an export
+            // filename. Claim the verified parent before issuing the delete.
+            let path = try client.persistentPath(item.parentReference?.id) ?? "/"
+            guard path.hasPrefix("/") else { throw CloudConnection.failure("cloud_invalid") }
+            return path == "/" ? try await client.storageRoot() : try await client.storageEntry(String(path.dropFirst()))
+        }) { identity in
+            try await client.moveToProviderTrash(item, expectedConfiguration: identity)
+        }
+    }
+
+    private func withOnlineTrashReservation(storage: () async throws -> CloudStorageRoot,
+                                            perform: (String?) async throws -> Void) async throws {
         guard !cloudTransferStoreUnavailable, cloudTransferQueue?.storeFailed != true else {
             showCloudTransferStoreError()
             throw CloudConnection.failure("transfer_paths_busy")
         }
         guard let transferCoordinator else {
             guard allowForegroundCloudMutation() else { throw CloudConnection.failure("transfer_paths_busy") }
-            try await client.recycle(item)
+            try await perform(nil)
             return
         }
-        let storage = try await client.deletionStorage(item)
+        let storage = try await storage()
         let access = try storage.scopes(relative: "").map {
             CommanderTransferCoordinator.Remote(namespace: $0.namespace, components: $0.components, writing: true)
         }
@@ -566,7 +591,7 @@ extension ViewController {
             throw CloudConnection.failure("transfer_paths_busy")
         }
         defer { transferCoordinator.release(key) }
-        try await client.recycle(item)
+        try await perform(storage.configurationIdentity)
     }
 
     func openSyncApplication(for url: URL) {
@@ -1105,9 +1130,19 @@ extension ViewController {
                     reply(result)
                 }
             }
-            setup.onSMBOpened = { [weak self] url in
+            setup.onMountedShareOpened = { [weak self] url in
                 guard let self else { return }
                 self.openLocation(url, in: self.activePane ?? self.leftPane)
+            }
+            setup.onWebDAV = { [weak self] url, user, password, reply in
+                guard let self, let bridge = DesktopBridge.shared else {
+                    reply(nil, RemoteConnection.failure("server_connection_failed"))
+                    return
+                }
+                bridge.mountWebDAVShare(url, user: user, password: password) { [weak self] location, error in
+                    if location != nil { self?.reloadStorageLocationsBar() }
+                    reply(location, error)
+                }
             }
             setup.onSystemOpen = { [weak self] url in
                 UIApplication.shared.open(url, options: [:]) { opened in

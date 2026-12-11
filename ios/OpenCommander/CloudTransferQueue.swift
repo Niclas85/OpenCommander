@@ -213,6 +213,8 @@ import Darwin
     private var jobs: [Job]
     private var workers: [UUID: Worker] = [:]
     private(set) var limit: Int
+    // A coordinated desktop uses the durable local queue's setting.
+    private var effectiveLimit: Int { coordinator?.limit ?? limit }
     private(set) var storeFailed = false
     private(set) var storeSpaceRetryable = false
     var canRetryPersistence: Bool { storeSpaceRetryable && workers.isEmpty }
@@ -397,7 +399,7 @@ import Darwin
         schedule(); return job.id
     }
     func setLimit(_ value: Int) throws {
-        guard (1...4).contains(value), !storeFailed else { throw Failure.invalid }
+        guard coordinator == nil, (1...4).contains(value), !storeFailed else { throw Failure.invalid }
         let previous = limit; limit = value
         do { try persist() } catch {
             limit = previous
@@ -405,7 +407,6 @@ import Darwin
             failStore(error)
             throw error
         }
-        coordinator?.setLimit(value)
         schedule()
     }
     func retryPersistence() {
@@ -420,7 +421,6 @@ import Darwin
             try persist()
             pendingLimitAfterStoreFailure = nil
             storeSpaceRetryable = false; storeFailed = false
-            coordinator?.setLimit(limit)
             registerCoordinatorIfNeeded()
             schedule()
         } catch {
@@ -575,7 +575,7 @@ import Darwin
         publishReservations()
         guard !storeFailed else { emit(); return }
         for id in jobs.filter({ $0.state == .queued }).map(\.id) {
-            guard workers.count < limit else { break }
+            guard workers.count < effectiveLimit else { break }
             guard let index = jobs.firstIndex(where: { $0.id == id }), !reserved(jobs[index]) else { continue }
             let key = CommanderTransferCoordinator.Key(owner: .cloud, id: id)
             let claim = jobs[index].request.coordinatedClaim
@@ -862,7 +862,7 @@ import Darwin
         try storage.write(data, name: "queue-v1.json", maximum: 4 * 1024 * 1024, reportSpaceBeforePublication: true)
         publishedIndexDigest = SHA256.hash(data: data)
     }
-    private func emit() { changed?(snapshot(), limit, storeFailed) }
+    private func emit() { changed?(snapshot(), effectiveLimit, storeFailed) }
     private func failStore(_ error: Error? = nil) {
         storeFailed = true
         storeSpaceRetryable = (error as? CommanderPrivateStore.Failure) == .spaceBeforePublication

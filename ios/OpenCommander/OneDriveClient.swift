@@ -250,6 +250,9 @@ struct OneDriveKeychain: OneDriveTokenStore {
             insertion[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             status = SecItemAdd(insertion as CFDictionary, nil)
         }
+        if status == errSecInteractionNotAllowed || status == errSecNotAvailable {
+            throw CloudProviderErrors.temporary("cloud_keychain_waiting")
+        }
         guard status == errSecSuccess else { throw OneDriveFailure.message("OneDrive: Keychain error (\(status)).") }
     }
 }
@@ -662,11 +665,11 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
         localReadRevision = authentication.readRevision
         sharedListings.invalidate(); listingCache.removeAll(); listingCooldown.removeAll()
     }
-    private func authorizationLost() {
+    private func invalidateAuthorizationViews(notifySignIn: Bool) {
         // Preserve the requesting listing so it can deliver the typed error.
         authentication.listingRoot = nil
         authentication.readRevision += 1
-        if reportsBackgroundAuthorizationLoss {
+        if notifySignIn && reportsBackgroundAuthorizationLoss {
             NotificationCenter.default.post(name: Self.listingChanged, object: clientID,
                 userInfo: ["accessError": OneDriveFailure.signInRequired])
         }
@@ -891,7 +894,7 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
         }
         authentication.refreshCooldown = nil
         guard let refresh = try store.read(clientID: clientID) else {
-            authorizationLost()
+            invalidateAuthorizationViews(notifySignIn: true)
             throw OneDriveFailure.signInRequired
         }
         let (data, http) = try await post("token", values: ["client_id": clientID,
@@ -910,7 +913,7 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
                 throw Self.temporaryHTTPFailure(http)
             }
             if (try? JSONDecoder().decode(OAuthError.self, from: data))?.error == "invalid_grant" {
-                defer { authorizationLost() }
+                defer { invalidateAuthorizationViews(notifySignIn: true) }
                 try store.write(nil, clientID: clientID)
                 throw OneDriveFailure.signInRequired
             }
@@ -1013,8 +1016,10 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
                     request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
                     continue
                 }
-                authorizationLost()
-                throw OneDriveFailure.signInRequired
+                // Graph rejected an access token, not the saved login. Reads
+                // can retry after a pause. Never replay mutations here.
+                invalidateAuthorizationViews(notifySignIn: false)
+                throw CloudProviderErrors.temporary("cloud_onedrive_session_waiting")
             }
             if http.statusCode == 409 { throw OneDriveFailure.nameConflict }
             try Self.checkPermissionAndQuota(http.statusCode)
@@ -1424,7 +1429,7 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
     }
     /// Real item/directory identity is resolved through Graph, including all
     /// ancestors; native item IDs never become an invented display namespace.
-    private func storageAuthority(path: String, referenceID: String? = nil) async throws -> CloudStorageRoot {
+    private func storageAuthority(path: String, referenceID: String? = nil, terminalEntry: Bool = false) async throws -> CloudStorageRoot {
         guard CloudConnection.validRelative(path), path.utf8.count <= 4096 else { throw CloudConnection.failure("cloud_invalid") }
         let deadline = monotonicNow() + 60
         let check: () throws -> Void = { [monotonicNow] in
@@ -1438,7 +1443,7 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
               OneDriveStorageResolver.validID(driveID) else { throw CloudConnection.failure("cloud_invalid_listing") }
         let account = clientID + ":" + root.id
         let result = try await OneDriveStorageResolver.resolveAsync(configurationIdentity: account,
-            section: ["type": "onedrive", "drive_id": driveID], root: path, terminalEntry: !path.isEmpty, referenceID: referenceID,
+            section: ["type": "onedrive", "drive_id": driveID], root: path, terminalEntry: terminalEntry || !path.isEmpty, referenceID: referenceID,
             get: { resource, query in
                 guard OneDriveStorageResolver.validGraphResource(resource), query.count == 1, query[0].name == "$select" else { throw CloudConnection.failure("cloud_invalid") }
                 var url = URLComponents(string: self.graph + "/" + resource)!
@@ -1460,7 +1465,7 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
               item.root == nil, item.deleted == nil, item.remoteItem == nil else {
             throw CloudConnection.failure("cloud_changed")
         }
-        let proof = try await storageAuthority(path: "", referenceID: item.id)
+        let proof = try await storageAuthority(path: "", referenceID: item.id, terminalEntry: true)
         guard proof.entryProviderID == item.id, proof.entryParentProviderID == item.parentReference?.id,
               proof.components.last == item.name, proof.entryIsDirectory == item.isFolder else {
             throw CloudConnection.failure("cloud_changed")

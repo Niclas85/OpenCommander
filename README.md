@@ -160,6 +160,8 @@ Zum sicheren Entfernen eines Laufwerks klicke unter **Orte** auf das Auswurfsymb
 
 Unter **Verbindungen → Mit Server verbinden** wählst du das Protokoll und gibst eine IP-Adresse, einen Hostnamen oder eine Server-URL ein. Für ein NAS wähle **SMB**. Eine Adresse wie `192.168.0.22` öffnet die Freigabeauswahl. `192.168.0.22/Public` öffnet die Freigabe direkt. SFTP unterstützt Passwort und SSH-Schlüssel oder Agent, FTP und FTPS verwenden Benutzername und Passwort. Bei Cloud-Anbietern erfolgt die Autorisierung über den jeweiligen Anmeldeassistenten.
 
+Für **WebDAV** gibst du die HTTPS-Adresse der Freigabe und die Zugangsdaten direkt in OpenCommander ein. Für pCloud Europa verwendest du `https://ewebdav.pcloud.com` sowie deine pCloud-E-Mail-Adresse und dein Passwort. Falls pCloud eine Bestätigungs-E-Mail sendet, bestätige die Anmeldung dort und versuche es erneut. Nach erfolgreichem Einbinden öffnet OpenCommander den Ordner im aktiven Dateifenster und zeigt ihn unter **Verbindungen → Server**. Dort kannst du die Freigabe über das Auswurfsymbol trennen.
+
 Die Verbindungsliste prüft gespeicherte Online-Konten und direkte Server beim Öffnen. **Aktiv** bedeutet, dass die App beim letzten Check auf die Verbindung zugreifen konnte. **Aktualisieren** startet einen neuen Check. Bei SMB bezeichnet **Eingebunden** den Mountstatus in macOS.
 
 Für ein separates Profil kann OpenCommander wie unter Linux mit `--state-dir` gestartet werden. Der Ordner wird bei Bedarf angelegt. Ein bereits vorhandener Profilordner muss dem eigenen Benutzer gehören und privat sein (Modus 700).

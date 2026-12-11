@@ -248,7 +248,13 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
         updateNavigation()
         rebuildTree()
     }
-    private var deleteTitle: String { L10n.get(cloudProfile == nil ? "move_to_trash" : "cloud_recovery_delete") }
+    private var scopedOnlineTrash: Bool { remoteProfile == nil && cloudProfile?.kind != "pcloud" }
+    private var deleteTitle: String { L10n.get(remoteProfile == nil ? "move_to_trash" : "cloud_recovery_delete") }
+    private func deleteSummary(_ selection: String) -> String {
+        guard remoteProfile == nil else { return selection }
+        let provider = cloudProfile?.providerDisplayName ?? "OneDrive"
+        return selection + "\n\n" + L10n.get("cloud_provider_restore", provider)
+    }
     private func onlineLocation(_ name: String? = nil) -> String {
         locationTitle + ":/" + (folders.map(\.name) + (name.map { [$0] } ?? [])).joined(separator: "/")
     }
@@ -739,17 +745,16 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
         guard !selected.isEmpty, !busy else { return }
         let deleteTitle = self.deleteTitle
         let summary = FileConfirmationSummary.message(for: selected, name: \.name)
-        let alert = UIAlertController(title: deleteTitle, message: summary, preferredStyle: .alert)
+        let alert = UIAlertController(title: deleteTitle, message: deleteSummary(summary), preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: deleteTitle, style: .destructive) { [weak self] _ in
             guard let self else { return }
-            let queueAdmission = self.canQueueGoogleFolderDeletion(selected)
-            self.run(transfer: true, historyAction: "delete", queueAdmission: queueAdmission, oneDriveDeletion: self.isOneDrive) { [weak self] in
+            self.run(transfer: true, historyAction: "delete", scopedTrash: self.scopedOnlineTrash) { [weak self] in
                 guard let self, let client = self.client else { return }
                 try await self.batch(selected, action: "delete") { item in
                     try Task.checkCancellation()
-                    try await self.deleteAndRecord(client, item: item, queueAdmission: queueAdmission)
+                    try await self.deleteAndRecord(client, item: item)
                 }
-                if !queueAdmission { try await self.load() }
+                try await self.load()
             }
         })
         alert.addAction(UIAlertAction(title: L10n.get("cancel"), style: .cancel))
@@ -1078,13 +1083,11 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
     private func deletePreviewItem(_ item: OneDriveItem, client: any CommanderOnlineClient, epoch: UUID,
                                    completed: @escaping (Bool) -> Void) {
         guard generation == epoch, self.client === client, !busy, commander?.operationInProgress != true,
-              (client is OneDriveClient || commander?.allowForegroundCloudMutation() != false) else { completed(false); return }
-        run(transfer: true, historyAction: "delete", oneDriveDeletion: client is OneDriveClient) { [weak self] in
+              (scopedOnlineTrash || commander?.allowForegroundCloudMutation() != false) else { completed(false); return }
+        run(transfer: true, historyAction: "delete", scopedTrash: scopedOnlineTrash) { [weak self] in
             guard let self else { completed(false); return }
             do {
-                let undo = try await self.recycleWithUndo(client, item: item)
-                self.record(self.deleteTitle, source: self.onlineLocation(item.name), destination: client.moveBackupLocation ?? L10n.get("remote_deleted"), undo: undo)
-                if !(client is RemoteFileClient) { self.rememberRecovery(client, source: self.onlineLocation(item.name)) }
+                try await self.deleteAndRecord(client, item: item)
             } catch { completed(false); throw error }
             completed(true)
             try await self.load()
@@ -1814,8 +1817,14 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
             if note.userInfo?["accountChanged"] as? Bool == true {
                 if !self.signingIn { self.work?.cancel() }
                 self.resetAccountView()
-                self.authenticated = (try? self.client?.hasSavedLogin()) == true
-                if !self.authenticated { self.offerMicrosoftSignIn(OneDriveFailure.signInRequired.localizedDescription) }
+                do {
+                    self.authenticated = try self.client?.hasSavedLogin() == true
+                    if !self.authenticated { self.offerMicrosoftSignIn(OneDriveFailure.signInRequired.localizedDescription) }
+                } catch {
+                    // The account notification can arrive while Keychain is
+                    // unlocking. Retry the read instead of offering sign-in.
+                    if !self.signingIn { self.scheduleListingRefresh(after: 0.1) }
+                }
                 self.applyListingOrder(); self.rebuildTree()
                 if self.authenticated && !self.signingIn { self.scheduleListingRefresh(after: 0.1) }
                 return
@@ -2214,12 +2223,12 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
                      activityKey: String? = nil, readOnly: Bool = false, folderListing: Bool = false, retryRead: (() -> Void)? = nil,
                      retryTemporaryListing: Bool = false,
                      automaticListingRetry: (() -> Void)? = nil,
-                     queueAdmission: Bool = false, authenticating: Bool = false, oneDriveDeletion: Bool = false,
+                     queueAdmission: Bool = false, authenticating: Bool = false, scopedTrash: Bool = false,
                      independentDeletionReservation: CommanderLocalReservation? = nil,
                      _ action: @escaping () async throws -> Void) {
         guard !busy, commander?.operationInProgress != true ||
             (readOnly && activityKey == nil && commander?.allowsOperationNavigation == true) else { return }
-        guard readOnly || authenticating || oneDriveDeletion ||
+        guard readOnly || authenticating || scopedTrash ||
             (queueAdmission ? commander?.canAdmitCloudTransfers == true : commander?.allowForegroundCloudMutation() != false) else { return }
         readErrorBox.isHidden = true
         readRetryButton.isHidden = false
@@ -2861,47 +2870,40 @@ private final class OnlineConflictController: UIViewController, UIAdaptivePresen
         alert.addAction(UIAlertAction(title: text("Abbrechen", "Cancel"), style: .cancel))
         present(alert, animated: true)
     }
-    private func recycleWithUndo(_ client: any CommanderOnlineClient, item: OneDriveItem) async throws -> CloudUndoPayload? {
+    private func deleteAndRecord(_ client: any CommanderOnlineClient, item: OneDriveItem) async throws {
+        let source = onlineLocation(item.name)
+        if let remote = client as? RemoteFileClient {
+            let undo = try await PersistentOnlineUndo.remoteRecoveryDelete(remote, item: item)
+            record(deleteTitle, source: source, destination: remote.moveBackupLocation ?? L10n.get("remote_deleted"), undo: undo)
+            return
+        }
+        let provider: String
 #if targetEnvironment(macCatalyst)
         if let native = client as? OneDriveClient, let commander {
             try await commander.recycleOneDriveItem(item, client: native)
-            return nil
+            provider = "OneDrive"
+        } else if let cloud = client as? CloudFileClient {
+            if scopedOnlineTrash, let commander { try await commander.recycleCloudItem(item, client: cloud) }
+            else { try await cloud.moveToProviderTrash(item) }
+            provider = cloud.profile.providerDisplayName
+        } else {
+            try await client.recycle(item)
+            provider = "OneDrive"
         }
-#endif
-        if let cloud = client as? CloudFileClient { return try await PersistentOnlineUndo.cloudRecoveryDelete(cloud, item: item) }
-        if let remote = client as? RemoteFileClient { return try await PersistentOnlineUndo.remoteRecoveryDelete(remote, item: item) }
+#else
         try await client.recycle(item)
-        return nil // Provider trash.
-    }
-    private func canQueueGoogleFolderDeletion(_ selected: [OneDriveItem]) -> Bool {
-        commander?.canAdmitCloudTransfers == true && (client as? CloudFileClient)?.profile.kind == "drive" &&
-            selected.allSatisfy { $0.isFolder && $0.remoteItem == nil && $0.deleted == nil && $0.root == nil }
-    }
-    private func deleteAndRecord(_ client: any CommanderOnlineClient, item: OneDriveItem, queueAdmission: Bool) async throws {
-        let source = onlineLocation(item.name)
-        if queueAdmission {
-            guard let commander, let cloud = client as? CloudFileClient else { throw CancellationError() }
-            let intent = try await cloud.prepareGoogleDirectoryRecoveryDelete(item)
-            let job = try PendingCrossCloudMove.prepareGoogleRelocation(intent,
-                sourceLocation: source, destinationLocation: onlineLocation(intent.request.destinationName))
-            try await commander.admitCloudCheckpoint(.crossMove(job))
-            completionNotice = L10n.get("transfer_queued")
-            return
-        }
-        let undo = try await recycleWithUndo(client, item: item)
-        record(deleteTitle, source: source, destination: client.moveBackupLocation ??
-            (isOneDrive ? "OneDrive Papierkorb / Recycle bin" : L10n.get("remote_deleted")), undo: undo)
-        if !(client is RemoteFileClient) { rememberRecovery(client, source: source) }
+        provider = "OneDrive"
+#endif
+        record(deleteTitle, source: source, destination: L10n.get("cloud_provider_trash", provider))
     }
     private func confirmRecycle(_ item: OneDriveItem) {
-        let alert = UIAlertController(title: deleteTitle, message: FileConfirmationSummary.name(item.name), preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: text("Verschieben", "Move"), style: .destructive) { [weak self] _ in
+        let alert = UIAlertController(title: deleteTitle, message: deleteSummary(FileConfirmationSummary.name(item.name)), preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: deleteTitle, style: .destructive) { [weak self] _ in
             guard let self else { return }
-            let queueAdmission = self.canQueueGoogleFolderDeletion([item])
-            self.run(transfer: queueAdmission || self.isOneDrive, historyAction: "delete", queueAdmission: queueAdmission, oneDriveDeletion: self.isOneDrive) { [weak self] in
+            self.run(transfer: true, historyAction: "delete", scopedTrash: self.scopedOnlineTrash) { [weak self] in
                 guard let self, let client = self.client else { return }
-                try await self.deleteAndRecord(client, item: item, queueAdmission: queueAdmission)
-                if !queueAdmission { try await self.load() }
+                try await self.deleteAndRecord(client, item: item)
+                try await self.load()
             }
         })
         alert.addAction(UIAlertAction(title: text("Abbrechen", "Cancel"), style: .cancel))

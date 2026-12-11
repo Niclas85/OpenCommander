@@ -6,6 +6,9 @@ trap 'rm -rf "$task_output"' EXIT HUP INT TERM
 swiftc "$task_root/ios/OpenCommander/CommanderProfile.swift" "$task_root/ios/OpenCommander/Localization.swift" \
     "$task_root/ios/OpenCommander/FileOperationSafety.swift" "$task_root/ios/OpenCommander/MacFileSystem.swift" \
     "$task_root/ios/OpenCommander/VolumeIdentity.swift" \
+    "$task_root/ios/OpenCommander/RemoteConnection.swift" "$task_root/ios/OpenCommander/CloudConnection.swift" \
+    "$task_root/ios/OpenCommander/OneDriveClient.swift" "$task_root/ios/OpenCommander/PublicCloudOAuth.swift" \
+    "$task_root/ios/OpenCommander/SharedDirectoryReads.swift" \
     "$task_root/ios/tests/CloudStorageTests/main.swift" -o "$task_output/cloud-storage-tests"
 if test "${1-}" = --rclone-mount-pair || test "${1-}" = --rclone-mount-providers; then
     test "$#" = 1

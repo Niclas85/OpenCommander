@@ -655,6 +655,15 @@ extension ViewController {
                                         completion: @escaping (Bool) -> Void) {
         guard !sources.isEmpty, sources.allSatisfy({ $0.isPhysical() }), let queue = transferQueue else { completion(false); return }
         guard expectedIdentity == nil || sources.count == 1 else { completion(false); return }
+        guard forgetLocationAfterDeletion || !sources.contains(where: { HostFileSystem.needsOnlineTrash($0.url) }) else {
+            let message = L10n.get("cloud_trash_open_online")
+            updateGlobalStatus(message)
+            let alert = UIAlertController(title: L10n.get("move_to_trash"), message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: L10n.get("ok"), style: .default))
+            present(alert, animated: true)
+            completion(false)
+            return
+        }
         if operationInProgress {
             guard operationDeletionReservation?.isValid == true, allowsOperationNavigation else { completion(false); return }
         }

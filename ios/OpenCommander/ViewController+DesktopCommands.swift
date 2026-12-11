@@ -73,30 +73,40 @@ extension ViewController: UIDocumentPickerDelegate {
     func openLocation(_ url: URL, in pane: CommanderPane, persistPath: Bool = true,
                       openContainingFolderIfNeeded: Bool = false) {
 #if targetEnvironment(macCatalyst)
-        guard canNavigate(pane) else { return }
-        let revision = pane.navigationRevision
-        activePane = pane
-        updateGlobalStatus(L10n.get("directory_loading"))
-        locationPreparation.prepare(slot: pane.title, read: {
-            DesktopLocationOpenMetadata.navigationFolder(url, openContainingFolderIfNeeded: openContainingFolderIfNeeded)
-        }, isCurrent: { [weak self, weak pane] in
-            guard let self, let pane else { return false }
-            return pane.navigationRevision == revision && self.canNavigate(pane)
-        }, completion: { [weak self, weak pane] result in
-            guard let self, let pane else { return }
-            guard let (folder, metadata) = result else {
-                if self.activePane === pane { self.updateGlobalStatus(L10n.get("path_not_found")) }
-                return
-            }
-            self.finishOpeningLocation(folder, in: pane, persistPath: persistPath,
-                                       preparedTreePath: metadata.treePath, status: metadata.status)
-        })
+        prepareOpeningLocation(in: pane, persistPath: persistPath, openContainingFolderIfNeeded: openContainingFolderIfNeeded) { url }
 #else
         finishOpeningLocation(url, in: pane, persistPath: persistPath)
 #endif
     }
 
 #if targetEnvironment(macCatalyst)
+    private func prepareOpeningLocation(in pane: CommanderPane, persistPath: Bool = true,
+                                        openContainingFolderIfNeeded: Bool = false,
+                                        requestedURL: @escaping () -> URL?) {
+        guard canNavigate(pane) else { return }
+        let revision = pane.navigationRevision
+        activePane = pane
+        updateGlobalStatus(L10n.get("directory_loading"))
+        locationPreparation.prepare(slot: pane.title, read: { () -> (valid: Bool, folder: (URL, DesktopLocationOpenMetadata)?) in
+            guard let url = requestedURL() else { return (false, nil) }
+            return (true, DesktopLocationOpenMetadata.navigationFolder(url, openContainingFolderIfNeeded: openContainingFolderIfNeeded))
+        }, isCurrent: { [weak self, weak pane] in
+            guard let self, let pane else { return false }
+            return pane.navigationRevision == revision && self.canNavigate(pane)
+        }, onTimeout: { [weak self, weak pane] in
+            guard let self, let pane, self.activePane === pane else { return }
+            self.updateGlobalStatus(L10n.get("file_open_slow"))
+        }, completion: { [weak self, weak pane] result in
+            guard let self, let pane else { return }
+            guard let (folder, metadata) = result.folder else {
+                if self.activePane === pane { self.updateGlobalStatus(L10n.get(result.valid ? "path_not_found" : "path_invalid")) }
+                return
+            }
+            self.finishOpeningLocation(folder, in: pane, persistPath: persistPath,
+                                       preparedTreePath: metadata.treePath, status: metadata.status)
+        })
+    }
+
     func restoreDesktopStartup(pane: CommanderPane, requested: String?, fallback: URL, argumentFailure: String?) {
         let defaults = UserDefaults.commander
         let title = pane.title
@@ -177,6 +187,9 @@ extension ViewController: UIDocumentPickerDelegate {
         }, isCurrent: { [weak self, weak pane] in
             guard let self, let pane else { return false }
             return pane.navigationRevision == revision && self.canNavigate(pane)
+        }, onTimeout: { [weak self, weak pane] in
+            guard let self, let pane, self.activePane === pane else { return }
+            self.updateGlobalStatus(L10n.get("file_open_slow"))
         }, completion: { [weak self, weak pane] result in
             guard let self, let pane else { return }
             guard let (url, target) = result else {
@@ -835,10 +848,14 @@ extension ViewController: UIDocumentPickerDelegate {
         alert.addAction(UIAlertAction(title: L10n.get("open"), style: .default) { [weak alert] _ in
             guard let value = alert?.textFields?.first?.text,
                   let pane = self.activePane else { return }
+#if targetEnvironment(macCatalyst)
+            self.prepareOpeningLocation(in: pane) { CommanderTools.searchDirectory(value) }
+#else
             guard let url = CommanderTools.searchDirectory(value) else {
                 self.updateGlobalStatus(L10n.get("path_invalid")); return
             }
             self.openLocation(url, in: pane)
+#endif
         })
         alert.addAction(UIAlertAction(title: L10n.get("cancel"), style: .cancel))
         present(alert, animated: true)

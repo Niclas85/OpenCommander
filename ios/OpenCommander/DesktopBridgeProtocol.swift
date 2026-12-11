@@ -42,6 +42,7 @@ protocol DesktopBridgeProtocol: Sendable {
     func promptForRename(initialName: String, title: String, cancelTitle: String,
                          completion: @escaping (String?) -> Void) -> Bool
     func mountSMBShare(_ url: URL, user: String?, password: String?, completion: @escaping (Int32, URL?) -> Void)
+    func mountWebDAVShare(_ url: URL, user: String?, password: String?, completion: @escaping (URL?, NSError?) -> Void)
     func previewFile(_ url: URL, closed: @escaping () -> Void) -> Bool
     func chooseApplication(for url: URL, title: String, completion: @escaping (Bool, NSError?) -> Void)
     func unmountedVolumes(completion: @escaping ([[String: String]], NSError?) -> Void)

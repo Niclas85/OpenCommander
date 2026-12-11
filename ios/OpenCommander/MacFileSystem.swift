@@ -827,9 +827,17 @@ final class DesktopLocationPreparation {
     }
 
     func prepare<Metadata>(slot: String, read: @escaping () -> Metadata,
-                           isCurrent: @escaping () -> Bool, completion: @escaping (Metadata) -> Void) {
+                           isCurrent: @escaping () -> Bool, timeout: TimeInterval = 15,
+                           onTimeout: (() -> Void)? = nil, completion: @escaping (Metadata) -> Void) {
         dispatchPrecondition(condition: .onQueue(.main))
         let token = UUID(); tickets[slot] = token
+        if let onTimeout {
+            DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { [weak self] in
+                guard let self, self.tickets[slot] == token else { return }
+                self.tickets.removeValue(forKey: slot)
+                if isCurrent() { onTimeout() }
+            }
+        }
         DispatchQueue.global(qos: .utility).async { [weak self] in
             let metadata = read()
             DispatchQueue.main.async { [weak self] in
@@ -1140,7 +1148,9 @@ enum HostFileSystem {
             // These filesystem modules can mount at a user-owned path.
             let userMountedDisk = includeUserMountedDisks && owned && isLocal &&
                 ["ntfs", "openntfs", "openntfs2", "ext4"].contains(type)
-            let includeOutsideDirectory = loopback || userMountedDisk || (includeUserCloudMounts && userFUSE)
+            let managedWebDAV = includeUserMountedDisks && owned && type == "webdav" &&
+                RemoteConnection.webDAVMountParent(path) != nil
+            let includeOutsideDirectory = loopback || userMountedDisk || managedWebDAV || (includeUserCloudMounts && userFUSE)
             let normalized = DesktopLocationPreferences.mountPath(path)
             let key = Data(normalized.utf8)
             let insideDirectory = key.starts(with: prefix.utf8) && key.count > prefix.utf8.count
@@ -1272,6 +1282,20 @@ enum HostFileSystem {
         if roots.contains(where: { path == $0 || path.hasPrefix($0 + "/") }) { return true }
         let homePath = home.resolvingSymlinksInPath().standardizedFileURL.path
         return isCloudHomeFolder(path, homePath: homePath)
+    }
+
+    static func needsOnlineTrash(_ url: URL) -> Bool {
+        var parent = url.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL
+        let path = parent.appendingPathComponent(url.lastPathComponent).path
+        let synced = isCloudStoragePath(path, homePath: homeDirectory.resolvingSymlinksInPath().standardizedFileURL.path)
+        if RemoteConnection.webDAVMountParent(path) != nil { return true }
+        if synced && isRemovableGoogleDriveArchive(url.standardizedFileURL) { return false }
+        while parent.path != "/" {
+            if RemoteConnection.webDAVMountParent(parent.path) != nil { return true }
+            if synced && isRemovableGoogleDriveArchive(parent) { return false }
+            parent.deleteLastPathComponent()
+        }
+        return synced
     }
 
     private static func isCloudStoragePath(_ path: String, homePath: String) -> Bool {

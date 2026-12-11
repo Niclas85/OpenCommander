@@ -41,6 +41,8 @@ final class TransferQueuePanel: UIViewController {
     private let stack = UIStackView()
     private let scroll = UIScrollView()
     private let selector = UISegmentedControl(items: ["1", "2", "3", "4"])
+    private let concurrency = UILabel()
+    private var appliedLimit = 2
     private let filterControl = UISegmentedControl(items: StatusFilter.allCases.map { L10n.get($0.localizationKey) })
     private var activeFilter: StatusFilter = .all
     private let pauseAll = UIButton(type: .system)
@@ -114,7 +116,7 @@ final class TransferQueuePanel: UIViewController {
         if activeFilter != .all {
             activeFilter = .all
             filterControl.selectedSegmentIndex = 0
-            renderCards(rendered, limit: selector.selectedSegmentIndex + 1, error: renderedStoreError, force: true)
+            renderCards(rendered, limit: appliedLimit, error: renderedStoreError, force: true)
         }
         selectKeyboardJob(identity.value)
     }
@@ -124,7 +126,7 @@ final class TransferQueuePanel: UIViewController {
             let pages = CommanderTransferCard.page(filteredRendered, index: 0).count
             if let index = (0..<pages).first(where: { CommanderTransferCard.page(filteredRendered, index: $0).jobs.contains { $0.id == id } }), index != pageIndex {
                 pageIndex = index
-                renderCards(rendered, limit: selector.selectedSegmentIndex + 1, error: renderedStoreError, force: true)
+                renderCards(rendered, limit: appliedLimit, error: renderedStoreError, force: true)
             }
         }
         decorateKeyboardJob()
@@ -204,10 +206,10 @@ final class TransferQueuePanel: UIViewController {
         let title = UILabel(); title.text = L10n.get("transfer_queue")
         title.accessibilityHint = L10n.get("transfer_keyboard_help")
         title.font = .boldSystemFont(ofSize: 15)
-        let concurrency = UILabel(); concurrency.text = L10n.get("transfer_parallel")
         concurrency.font = .systemFont(ofSize: 12)
         concurrency.textColor = .secondaryLabel
         selector.accessibilityIdentifier = "TransferParallelism"
+        selector.accessibilityLabel = L10n.get("transfer_parallel")
         selector.addAction(UIAction { [weak self] _ in
             guard let self else { return }; self.changeLimit(self.selector.selectedSegmentIndex + 1)
         }, for: .valueChanged)
@@ -235,7 +237,7 @@ final class TransferQueuePanel: UIViewController {
             guard let self, let chosen = StatusFilter(rawValue: self.filterControl.selectedSegmentIndex) else { return }
             self.activeFilter = chosen
             self.pageIndex = 0
-            self.renderCards(self.rendered, limit: self.selector.selectedSegmentIndex + 1, error: self.renderedStoreError, force: true)
+            self.renderCards(self.rendered, limit: self.appliedLimit, error: self.renderedStoreError, force: true)
         }, for: .valueChanged)
 
         pauseAll.setTitle(L10n.get("transfer_pause_all"), for: .normal)
@@ -321,7 +323,7 @@ final class TransferQueuePanel: UIViewController {
     }
     private func changePage(_ delta: Int) {
         pageIndex += delta
-        renderCards(rendered, limit: selector.selectedSegmentIndex + 1, error: renderedStoreError, force: true)
+        renderCards(rendered, limit: appliedLimit, error: renderedStoreError, force: true)
     }
     func render(_ jobs: [DurableTransferQueue.Job], limit: Int, error: String?,
                 initialCloudJobs: [CloudTransferQueue.Job]? = nil, force: Bool = false) {
@@ -335,7 +337,7 @@ final class TransferQueuePanel: UIViewController {
     func renderCloud(_ jobs: [CloudTransferQueue.Job], force: Bool = false) {
         guard cloudQueue != nil else { return }
         cloudJobs = jobs; cloudCapturedAt = ProcessInfo.processInfo.systemUptime
-        renderCombined(limit: selector.selectedSegmentIndex >= 0 ? selector.selectedSegmentIndex + 1 : 2, force: force)
+        renderCombined(limit: appliedLimit, force: force)
     }
     private func refreshSaveRetry() {
         let history = canRetryHistorySave?() == true
@@ -361,7 +363,7 @@ final class TransferQueuePanel: UIViewController {
             }
         }
         cloudJobs = cloudQueue.snapshot(); cloudCapturedAt = ProcessInfo.processInfo.systemUptime
-        renderCombined(limit: selector.selectedSegmentIndex + 1)
+        renderCombined(limit: appliedLimit)
     }
     private func control(_ card: CommanderTransferCard, _ command: DurableFileCopy.Control) {
         switch card.identity {
@@ -385,7 +387,7 @@ final class TransferQueuePanel: UIViewController {
         queue.forgetCompleted(); cloudAction { try $0.forgetCompleted() }
     }
     private func changeLimit(_ value: Int) {
-        queue.setLimit(value); cloudAction { try $0.setLimit(value) }
+        queue.setLimit(value)
     }
     private func updateFilterCounts(_ jobs: [CommanderTransferCard]) {
         for filter in StatusFilter.allCases {
@@ -411,7 +413,11 @@ final class TransferQueuePanel: UIViewController {
         pauseAll.isEnabled = jobs.contains { [.queued, .running].contains($0.state) && $0.requestedControl != "pause" }
         resumeAll.isEnabled = jobs.contains { [.paused, .failed].contains($0.state) && $0.requestedControl != "cancel" }
         removeCompleted.isEnabled = jobs.contains { $0.state == .completed && $0.canForget }
-        loadViewIfNeeded(); selector.selectedSegmentIndex = limit - 1
+        loadViewIfNeeded()
+        appliedLimit = limit
+        selector.selectedSegmentIndex = limit - 1
+        let running = jobs.filter { $0.state == .running }.count
+        concurrency.text = L10n.get("transfer_parallel") + " \(running)/\(limit)"
         updateFilterCounts(jobs)
         let visibleJobs = jobs.filter { activeFilter.matches($0) }
         refreshSaveRetry()

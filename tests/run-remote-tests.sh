@@ -7,8 +7,11 @@ task_output=$(mktemp -d -t opencommander-remote-tests)
 trap 'rm -rf "$task_output"' EXIT HUP INT TERM
 cd "$task_root"
 task_python=""
-if [ "$#" -gt 1 ]; then
-    echo "Usage: sh tests/run-remote-tests.sh [--live | /absolute/path/to/python]" >&2
+task_webdav=""
+if [ "${1-}" = "--webdav-fixture" ] && [ "$#" -eq 2 ]; then
+    task_webdav="$2"
+elif [ "$#" -gt 1 ] || [ "${1-}" = "--webdav-fixture" ]; then
+    echo "Usage: sh tests/run-remote-tests.sh [--live | /absolute/path/to/python | --webdav-fixture URL]" >&2
     exit 2
 fi
 if [ "${1-}" = "--live" ]; then
@@ -28,6 +31,7 @@ xcrun swiftc ios/OpenCommander/CommanderProfile.swift -parse-as-library -DREMOTE
     ios/OpenCommander/CloudConnection.swift \
     ios/OpenCommander/Localization.swift \
     ios/OpenCommander/FileOperationSafety.swift \
+    ios/OpenCommander/MacFileSystem.swift \
     ios/OpenCommander/PublicCloudOAuth.swift \
     ios/OpenCommanderMacBridge/CloudConfigurationLease.swift \
     ios/OpenCommander/VolumeIdentity.swift \
@@ -42,7 +46,9 @@ xcrun swiftc ios/OpenCommander/CommanderProfile.swift -parse-as-library -DREMOTE
     ios/OpenCommander/OneDriveClient.swift \
     ios/OpenCommander/RemoteFileClient.swift \
     ios/tests/RemoteTests/RemoteTests.swift -o "$task_output/remote-tests"
-if [ -n "$task_python" ]; then
+if [ -n "$task_webdav" ]; then
+    "$task_output/remote-tests" --webdav-fixture "$task_webdav"
+elif [ -n "$task_python" ]; then
     "$task_output/remote-tests" "$task_python" "$task_output/fixture" "$task_output/OpenCommanderSSHAskPass"
 else
     "$task_output/remote-tests"

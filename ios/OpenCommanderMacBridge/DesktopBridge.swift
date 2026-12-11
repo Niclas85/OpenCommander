@@ -896,6 +896,28 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
                     lease = try CloudConfigurationLease(profile, check: { try self.cloudRunner.check(requestID) })
                     profile = lease!.profile
                 }
+                if operation == "provider-trash" {
+                    guard let lease, localURL == nil, let destination, destination.utf8.count <= 8192,
+                          CloudConnection.validRelative(path), !path.isEmpty, path.utf8.count <= 4096 else {
+                        throw CloudConnection.failure("cloud_invalid")
+                    }
+                    let selection = try JSONDecoder().decode(CloudTrashSelection.self, from: Data(destination.utf8))
+                    guard selection.configurationIdentity == lease.identity else { throw CloudConnection.failure("cloud_config_changed") }
+                    let command = selection.directory ? "trash-folder" : "trash-file"
+                    let arguments = try RcloneCommandPlan.arguments(profile: profile, operation: command, path: path)
+                    if ["drive", "onedrive", "dropbox"].contains(profile.kind) { try lease.validateStorageConfiguration() }
+                    let flavor: RcloneRuntime.Flavor = profile.kind == "iclouddrive" ? .iCloudProof : .standard
+                    let binary = try RcloneRuntime(runner: self.cloudRunner).executable(id: requestID, flavor: flavor)
+                    let parent = (path as NSString).deletingLastPathComponent
+                    let listing = try self.cloudRunner.run(binary,
+                        RcloneCommandPlan.arguments(profile: profile, operation: "list", path: parent),
+                        id: requestID, timeout: 60, maximumOutput: 32 * 1024 * 1024)
+                    try selection.validate(in: listing, name: (path as NSString).lastPathComponent, kind: profile.kind)
+                    try lease.checkSource()
+                    _ = try self.cloudRunner.run(binary, arguments, id: requestID, timeout: 60, maximumOutput: 1024 * 1024)
+                    try lease.commit()
+                    DispatchQueue.main.async { completion(nil, nil) }; return
+                }
                 if operation == "link" {
                     guard ["drive", "onedrive", "dropbox"].contains(profile.kind), let lease,
                           localURL == nil, let destination, destination.utf8.count <= 8192 else {
@@ -1368,16 +1390,18 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
         try volumeCommand("/usr/sbin/diskutil", arguments)
     }
 
-    private func volumeCommand(_ executable: String, _ arguments: [String]) throws -> Data {
+    private func volumeCommand(_ executable: String, _ arguments: [String], timeout seconds: TimeInterval = 15,
+                               input: FileHandle? = nil) throws -> Data {
         let task = Process()
         task.executableURL = URL(fileURLWithPath: executable)
         task.arguments = arguments
         let output = Pipe()
         task.standardOutput = output
         task.standardError = FileHandle.nullDevice
+        if let input { task.standardInput = input }
         try task.run()
         let timeout = DispatchWorkItem { if task.isRunning { task.terminate() } }
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 15, execute: timeout)
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + seconds, execute: timeout)
         defer { timeout.cancel() }
         let limitError = NSError(domain: "OpenCommander.Volumes", code: Int(EFBIG),
             userInfo: [NSLocalizedDescriptionKey: "macOS could not complete the volume operation."])
@@ -1622,8 +1646,20 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
     }
 
     private func ext4MountDevice(at url: URL) -> String? {
-        mountedFileSystems().first { $0.type == "ext4" && $0.root.path == url.standardizedFileURL.path &&
+        let requestedPath = mountLookupPath(url.path)
+        return mountedFileSystems().first { $0.type == "ext4" &&
+            mountLookupPath($0.root.path).utf8.elementsEqual(requestedPath.utf8) &&
             $0.device.range(of: "^/dev/disk[0-9]+s[0-9]+$", options: .regularExpression) != nil }?.device
+    }
+
+    private func mountLookupPath(_ path: String) -> Substring {
+        // Match the system aliases used in the location list without touching
+        // arbitrary symlinks or contacting the mounted filesystem.
+        for alias in ["/tmp", "/var", "/etc"] {
+            let physical = "/private" + alias
+            if path == physical || path.hasPrefix(physical + "/") { return path.dropFirst("/private".count) }
+        }
+        return path[...]
     }
 
     private func mountedFileSystems() -> [(device: String, type: String, root: URL)] {
@@ -1640,16 +1676,17 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
             let path = string(mount.f_mntonname)
             guard path.hasPrefix("/"), path != "/" else { return nil }
             return (string(mount.f_mntfromname), string(mount.f_fstypename),
-                    URL(fileURLWithPath: path, isDirectory: true).standardizedFileURL)
+                    path.withCString { URL(fileURLWithFileSystemRepresentation: $0, isDirectory: true, relativeTo: nil) })
         }
     }
 
     private func networkMountRoot(at url: URL) -> URL? {
-        // SMB and NFS mounts have no diskutil device. Read the cached mount
-        // table so discovering the action does not wait for a network server.
-        let requestedPath = url.standardizedFileURL.path
+        // Use the mount table's path spelling without standardizing file URLs.
+        // Foundation can stat an unresponsive volume during standardization.
+        let requestedPath = mountLookupPath(url.path)
         return mountedFileSystems().first {
-            ($0.type == "smbfs" || $0.type == "nfs") && $0.root.path == requestedPath
+            ["smbfs", "nfs", "webdav"].contains($0.type) &&
+                mountLookupPath($0.root.path).utf8.elementsEqual(requestedPath.utf8)
         }?.root
     }
 
@@ -1729,6 +1766,10 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
                         throw CocoaError(.fileNoSuchFile)
                     }
                     _ = try self.diskUtility(["eject", partition])
+                } else if let parent = RemoteConnection.webDAVMountParent(mount.path), self.networkMountRoot(at: mount) != nil {
+                    _ = try self.volumeCommand("/sbin/umount", [mount.path])
+                    _ = rmdir(mount.path)
+                    _ = rmdir(parent)
                 } else {
                     try NSWorkspace.shared.unmountAndEjectDevice(at: mount)
                 }
@@ -1943,6 +1984,93 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
                 DispatchQueue.global(qos: .utility).async { NetFSMountURLCancel(request) }
             }
         }
+    }
+
+    func mountWebDAVShare(_ url: URL, user: String?, password: String?, completion: @escaping (URL?, NSError?) -> Void) {
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                let mount = try self.connectWebDAV(url, user: user, password: password)
+                DispatchQueue.main.async { completion(mount, nil) }
+            } catch {
+                DispatchQueue.main.async { completion(nil, error as NSError) }
+            }
+        }
+    }
+
+    private func connectWebDAV(_ url: URL, user: String?, password: String?) throws -> URL {
+        guard let address = RemoteConnection.webDAVAddress(url.absoluteString),
+              let host = address.host, RemoteConnection.validName(host) else {
+            throw RemoteConnection.failure("remote_webdav_invalid")
+        }
+        guard RemoteConnection.validWebDAVCredentials(user: user, password: password) else {
+            throw RemoteConnection.failure("remote_webdav_credentials")
+        }
+        func sharePath(_ url: URL) -> String {
+            let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath ?? ""
+            return path.isEmpty ? "/" : path
+        }
+        if let existing = mountedFileSystems().first(where: {
+            guard $0.type == "webdav", let mounted = RemoteConnection.webDAVAddress($0.device) else { return false }
+            return mounted.scheme == address.scheme && mounted.host?.lowercased() == address.host?.lowercased() &&
+                (mounted.port ?? (mounted.scheme == "https" ? 443 : 80)) == (address.port ?? (address.scheme == "https" ? 443 : 80)) &&
+                sharePath(mounted).utf8.elementsEqual(sharePath(address).utf8)
+        }) {
+            // Entered credentials must never appear to succeed by opening an
+            // already authenticated mount belonging to another login.
+            if user != nil { throw RemoteConnection.failure("remote_webdav_already_mounted") }
+            return existing.root
+        }
+        let parent = "/private/tmp/" + RemoteConnection.webDAVMountPrefix + UUID().uuidString
+        let target = parent + "/" + host
+        guard mkdir(parent, 0o700) == 0 else { throw RemoteConnection.failure("remote_webdav_failed") }
+        var mounted = false
+        defer {
+            if !mounted { _ = rmdir(target); _ = rmdir(parent) }
+        }
+        guard mkdir(target, 0o700) == 0 else { throw RemoteConnection.failure("remote_webdav_failed") }
+        let began = ProcessInfo.processInfo.systemUptime
+        do {
+            let input = try user.flatMap { account in
+                try password.map { try webDAVCredentialInput(user: account, password: $0, in: parent) }
+            }
+            defer { try? input?.close() }
+            // The macOS WebDAV agent reads credentials from descriptor 0.
+            // Use its standard trust store and suppress system fallback dialogs.
+            let options = ["-s", "-S"] + (input == nil ? [] : ["-a0"])
+            _ = try volumeCommand("/sbin/mount_webdav", options + [address.absoluteString, target], timeout: 30, input: input)
+        } catch {
+            let code = (error as NSError).code
+            if ProcessInfo.processInfo.systemUptime - began >= 30 { throw RemoteConnection.failure("remote_webdav_timeout") }
+            if code == Int(EACCES) || code == Int(EAUTH) { throw RemoteConnection.failure("remote_webdav_auth") }
+            if code == Int(EBUSY) { throw RemoteConnection.failure("remote_webdav_already_mounted") }
+            if code == Int(ECANCELED) { throw CancellationError() }
+            throw RemoteConnection.failure("remote_webdav_failed")
+        }
+        guard let root = mountedFileSystems().first(where: { $0.type == "webdav" && $0.root.path == target })?.root else {
+            throw RemoteConnection.failure("remote_webdav_failed")
+        }
+        mounted = true
+        return root
+    }
+
+    private func webDAVCredentialInput(user: String, password: String, in parent: String) throws -> FileHandle {
+        // The agent seeks to byte zero, so a pipe cannot carry this protocol.
+        // Remove the private file's name before writing any credentials.
+        var template = (parent + "/auth.XXXXXX").utf8CString
+        let fd = template.withUnsafeMutableBufferPointer { mkstemp($0.baseAddress!) }
+        guard fd >= 0 else { throw POSIXError(.EIO) }
+        let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        guard template.withUnsafeBufferPointer({ unlink($0.baseAddress!) }) == 0,
+              fcntl(fd, F_SETFD, FD_CLOEXEC) == 0 else { throw POSIXError(.EIO) }
+        // Length-prefixed UTF-8, followed by empty proxy credentials and
+        // no supplied certificate exceptions.
+        for field in [user, password, "", "", ""] {
+            var length = UInt32(field.utf8.count).bigEndian
+            try withUnsafeBytes(of: &length) { try handle.write(contentsOf: Data($0)) }
+            if !field.isEmpty { try handle.write(contentsOf: Data(field.utf8)) }
+        }
+        try handle.seek(toOffset: 0)
+        return handle
     }
 
     func chooseApplication(for url: URL, title: String, completion: @escaping (Bool, NSError?) -> Void) {

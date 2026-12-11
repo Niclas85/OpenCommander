@@ -847,7 +847,7 @@ enum OneDriveStorageResolver {
         try observe(current)
         let parts = root.split(separator: "/").map(String.init)
         var terminalParent: Node?, terminalResource: String?, absentName: String?
-        if referenceID != nil && current.file != nil {
+        if referenceID != nil && (current.file != nil || terminalEntry) {
             guard let parentID = current.parentReference.id else { throw CloudConnection.failure("cloud_invalid_listing") }
             terminalParent = try await item(parentID); try observe(terminalParent!)
         }
@@ -892,7 +892,7 @@ enum OneDriveStorageResolver {
         }
         guard try await decode(Drive.self, base, fields: "id").id == driveID else { throw CloudConnection.failure("cloud_changed") }
         var result = try makeRoot(configurationIdentity: configurationIdentity, driveID: driveID, components: Array(names.reversed()))
-        if (terminalEntry && !parts.isEmpty) || (referenceID != nil && resolved.file != nil) {
+        if (terminalEntry && !parts.isEmpty) || (referenceID != nil && (resolved.file != nil || terminalEntry)) {
             guard let parent = terminalParent else { throw CloudConnection.failure("cloud_invalid_listing") }
             result.entryExists = absentName == nil; result.entryParentProviderID = parent.id
             if absentName == nil {
@@ -1174,6 +1174,32 @@ struct GoogleNativeDocumentRename: Codable {
     }
 }
 
+struct CloudTrashSelection: Codable {
+    let configurationIdentity: String
+    let providerID: String
+    let version: String
+    let directory: Bool
+
+    static func validProviderID(_ value: String) -> Bool {
+        !value.isEmpty && value.utf8.count <= 1024 && value.utf8.allSatisfy { $0 >= 32 && $0 != 127 }
+    }
+
+    func validate(in data: Data, name: String, kind: String) throws {
+        guard data.count <= 32 * 1024 * 1024, CloudConnection.validName(name),
+              Self.validProviderID(providerID), !version.isEmpty else { throw CloudConnection.failure("cloud_invalid") }
+        let entries = try JSONDecoder().decode([RcloneListingItem].self, from: data)
+        guard entries.count <= 100_000 else { throw CloudConnection.failure("cloud_limit") }
+        let key = OneDriveStorageResolver.nameKey(name)
+        let candidates = entries.filter { OneDriveStorageResolver.nameKey($0.Name) == key }
+        guard candidates.count == 1, let item = candidates.first, item.Name == name, item.Path == name,
+              item.ID == providerID, item.IsDir == directory,
+              try item.listingVersion(includeICloudRevision: kind == "iclouddrive") == version else {
+            throw CloudConnection.failure("cloud_changed")
+        }
+        try item.validate()
+    }
+}
+
 enum RcloneCommandPlan {
     static let downloadOperations: Set<String> = ["download", "export", "preview-download", "preview-export"]
 
@@ -1194,6 +1220,11 @@ enum RcloneCommandPlan {
             // copies, even for tiny files. Serialize files inside each command
             // and require synchronous upload completion before verification.
             global += ["--transfers", "1", "--checkers", "1", "--dropbox-batch-mode", "sync"]
+        }
+        if operation == "trash-file" || operation == "trash-folder" {
+            // Override imported remotes that would otherwise permanently delete.
+            if profile.kind == "drive" { global += ["--drive-use-trash=true"] }
+            if profile.kind == "onedrive" { global += ["--onedrive-hard-delete=false"] }
         }
         let address = try profile.address(path)
         let listingMetadata = profile.kind == "iclouddrive" ? ["--metadata"] : []
@@ -1218,6 +1249,14 @@ enum RcloneCommandPlan {
         case "mkdir", "rmdir", "deletefile":
             guard !path.isEmpty else { throw CloudConnection.failure("cloud_invalid") }
             return [operation] + global + ["--", address]
+        case "trash-file", "trash-folder":
+            guard !path.isEmpty, destination == nil, local == nil,
+                  !profile.remote.contains(","), !profile.remote.contains("=") else { throw CloudConnection.failure("cloud_invalid") }
+            if operation == "trash-file" { return ["deletefile"] + global + ["--", address] }
+            // Keep the directory relative to a real backend root so rclone
+            // can use the provider's folder operation (notably on iCloud).
+            let relative = profile.kind == "iclouddrive" ? path.precomposedStringWithCanonicalMapping : path
+            return ["rc", "--loopback"] + global + ["--", "operations/purge", "fs=" + (try profile.address("")), "remote=" + relative]
         case "download", "preview-download":
             // Drive can resolve a vanished binary path to a native document
             // with the same export name. Only the explicit export may do so.

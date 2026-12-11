@@ -2,6 +2,9 @@ import Foundation
 import MobileCoreServices
 import UniformTypeIdentifiers
 import ZIPFoundation
+#if targetEnvironment(macCatalyst)
+import Darwin
+#endif
 
 #if targetEnvironment(macCatalyst)
 final class OnlineArchiveSnapshot: @unchecked Sendable {
@@ -182,10 +185,35 @@ class FileEntry: Hashable, Equatable {
 
     func name() -> String {
         if volumeRoot {
+#if targetEnvironment(macCatalyst)
+            return Self.systemVolumeName
+#else
             return (try? url.resourceValues(forKeys: [.volumeNameKey]).volumeName) ?? "Macintosh HD"
+#endif
         }
         return entryName
     }
+
+#if targetEnvironment(macCatalyst)
+    private static let systemVolumeName: String = {
+        // Ask only the kernel for the local startup volume's name. Foundation's
+        // volume property lookup can wait on an unrelated network mount.
+        var attributes = attrlist()
+        attributes.bitmapcount = UInt16(ATTR_BIT_MAP_COUNT)
+        attributes.volattr = ATTR_VOL_INFO | UInt32(ATTR_VOL_NAME)
+        var buffer = [UInt8](repeating: 0, count: Int(PATH_MAX) + 16)
+        let name = buffer.withUnsafeMutableBytes { bytes -> String? in
+            guard getattrlist("/", &attributes, bytes.baseAddress!, bytes.count, 0) == 0 else { return nil }
+            let headerSize = MemoryLayout<UInt32>.size
+            let reference = bytes.loadUnaligned(fromByteOffset: headerSize, as: attrreference_t.self)
+            let start = headerSize + Int(reference.attr_dataoffset)
+            let count = Int(reference.attr_length)
+            guard start >= 0, count > 0, start <= bytes.count - count else { return nil }
+            return String(bytes: bytes[start ..< start + count].prefix { $0 != 0 }, encoding: .utf8)
+        }
+        return name ?? "Macintosh HD"
+    }()
+#endif
 
     func mimeType() -> String {
         if isDirectoryLike() {

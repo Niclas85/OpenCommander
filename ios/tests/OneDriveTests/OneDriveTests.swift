@@ -1398,6 +1398,9 @@ final class MockMicrosoft: URLProtocol {
         let deleteKey = CommanderTransferCoordinator.Key(owner: .cloud, id: UUID())
         let claim = CommanderTransferCoordinator.Claim(local: .init(), remote: access)
         func publishFailedDownload(_ components: [String]) {
+            // The old fixture has ended. A suspended real job retains its
+            // original reservation when published again under the same ID.
+            pool.publish(.cloud, claims: [:])
             pool.publish(.cloud, claims: [failedDownload: .init(local: .init(), remote: [
                 .init(namespace: deletion.namespace, components: components, writing: false)
             ])])
@@ -1408,6 +1411,45 @@ final class MockMicrosoft: URLProtocol {
         publishFailedDownload(["Projects", "Reports", "Report.txt"])
         check(!pool.acquire(deleteKey, claim: claim), "OneDrive deletion bypassed a failed download of the same item")
         print("PASS scoped OneDrive deletion permits a sibling of a reserved download and protects the reserved item")
+        let folderIDs = (1...5).map { "folder-\($0)" }
+        for id in folderIDs {
+            nodes[id] = node(id, id, parent: "b!2")
+            nodes[id]?["eTag"] = "version-" + id
+        }
+        var deletes: [String] = []
+        let readHandler = MockMicrosoft.handler!
+        MockMicrosoft.handler = { request in
+            guard request.httpMethod == "DELETE" else { return try readHandler(request) }
+            let id = request.url!.lastPathComponent
+            check(folderIDs.contains(id) && request.value(forHTTPHeaderField: "If-Match") == "version-" + id,
+                  "A folder recycle did not retain the selected ID and version")
+            lock.withLock { deletes.append(id) }
+            return (204, "")
+        }
+        var reserved = false
+        for id in folderIDs {
+            let item = try JSONDecoder().decode(OneDriveItem.self, from: JSONSerialization.data(withJSONObject: nodes[id]!))
+            let proof = try await api.deletionStorage(item)
+            check(proof.entryProviderID == id && proof.entryParentProviderID == "b!2" &&
+                  proof.entryIsDirectory == true && proof.components == ["Projects", "Reports", id],
+                  "OneDrive folder deletion did not prove the selected subtree")
+            let scopes = try proof.scopes(relative: "")
+            let folderClaim = CommanderTransferCoordinator.Claim(local: .init(), remote: scopes.map {
+                .init(namespace: $0.namespace, components: $0.components, writing: true)
+            })
+            if id == folderIDs[0] {
+                publishFailedDownload(proof.components + ["child.txt"])
+                reserved = !pool.acquire(deleteKey, claim: folderClaim)
+                publishFailedDownload(["Projects", "Reports", "Other.txt"])
+            }
+            check(pool.acquire(deleteKey, claim: folderClaim), "An unrelated reservation blocked a selected folder")
+            defer { pool.release(deleteKey) }
+            try await api.recycle(item)
+        }
+        check(reserved && lock.withLock { deletes == folderIDs },
+              "Folder subtree protection or five conditional recycle requests regressed")
+        MockMicrosoft.handler = readHandler
+        print("PASS five OneDrive folders recycle with exact ID/version and respect descendant reservations")
         let absent = try await api.storageEntry("Projects/Reports/New.txt")
         check(absent.entryExists == false && absent.entryProviderID == nil && absent.entryParentProviderID == "b!2", "Native explicit absence invented an ID")
         check(store.value == "entry-refresh", "Native authority lost saved login")
