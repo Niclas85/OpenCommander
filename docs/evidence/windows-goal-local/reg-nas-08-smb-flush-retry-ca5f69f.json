@@ -1,0 +1,104 @@
+{
+  "case": "REG-NAS-08",
+  "package": {
+    "product_commit": "ca5f69f",
+    "baseline_manifest_sha256": "1ea025aebebeaff93fd8af19baa82f00a1697d7bf013646fd48b11aaa48a6b04",
+    "unpacked_manifest_sha256": "ee1ae2f8957606207a9473454d5be160679582663ae58609caa58d73e376d2d6",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "f50a786e385635ed4538c750a784190177d8773d6d25af866ecee95e8d0244fb",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.resumable_copy"
+        ],
+        "sha256": "f50a786e385635ed4538c750a784190177d8773d6d25af866ecee95e8d0244fb"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.resumable_copy"
+        ],
+        "sha256": "98f1463a0eef4c74b2a3b9715094534efe5ed1ab9e423f2005d13cf58b9a848d"
+      }
+    }
+  },
+  "baseline": {
+    "case": "REG-NAS-08",
+    "commit": "35cd97f",
+    "exe_sha256": "a0549d0dad280d5163d2ffaeeb392f9d11b2e73d161a94e1ec4aa25941ce491b",
+    "native_smb": true,
+    "injected_error": "Windows ERROR_RETRY (1237) on the real destination write handle",
+    "cases": {
+      "transient": {
+        "attempts": 1,
+        "completed": false,
+        "source_retained": true,
+        "control_retained": true,
+        "exact_target_sha256": null,
+        "error": "[WinError 1237] QA SMB flush temporarily busy"
+      },
+      "persistent": {
+        "attempts": 1,
+        "completed": false,
+        "source_retained": true,
+        "control_retained": true,
+        "exact_target_sha256": null,
+        "error": "[WinError 1237] QA SMB flush temporarily busy"
+      }
+    }
+  },
+  "native": {
+    "case": "REG-NAS-08",
+    "commit": "ca5f69f",
+    "exe_sha256": "f50a786e385635ed4538c750a784190177d8773d6d25af866ecee95e8d0244fb",
+    "native_smb": true,
+    "injected_error": "Windows ERROR_RETRY (1237) on the real destination write handle",
+    "cases": {
+      "transient": {
+        "attempts": 3,
+        "completed": true,
+        "source_retained": true,
+        "control_retained": true,
+        "exact_target_sha256": "65c100b5b7ca2195f3bdb97cce28ad51be9dc946ed9f8a77d8b99d39ed56970c",
+        "error": null
+      },
+      "persistent": {
+        "attempts": 3,
+        "completed": false,
+        "source_retained": true,
+        "control_retained": true,
+        "exact_target_sha256": null,
+        "error": "[WinError 1237] QA SMB flush temporarily busy"
+      }
+    }
+  },
+  "mixed_native_gui": {
+    "commit": "ca5f69f",
+    "exe_sha256": "f50a786e385635ed4538c750a784190177d8773d6d25af866ecee95e8d0244fb",
+    "actual_smb_target": true,
+    "injected_error": "ERROR_RETRY fixture",
+    "attempt_count": 3,
+    "same_native_handle": true,
+    "failed_job_reported": true,
+    "failed_source_sha256": "3ba1c2a063806557aa4b15fc04fe1e4e0e21ebd15db9bbae4da69fbc040d49cf",
+    "independent_completed_during_smb_wait": true,
+    "independent_sha256": "6d0c3b1f2d26f23972bd64fed308193e2c080c21a09c241730cdb8371d6dc352",
+    "remote_control_retained": true,
+    "completed_history_entries": 1
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused": {
+    "passed": 8,
+    "junit_sha256": "3c3dbc6f1871db5aab34bb678cf1ecaf26b543d64abf8d02bbe4cd99dafad569"
+  },
+  "screenshot_sha256": "60432b3be4b3ac8d453d341c0431cf63a584196adf4cf9d9cee2c50d5929d3a4"
+}
