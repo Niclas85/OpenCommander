@@ -1383,6 +1383,80 @@ def test_replacement_undo_resume_preserves_a_byte_identical_foreign_target(tmp_p
     assert source.read_bytes() == b'new bytes' and not started_again.history
 
 
+def _replacement_tree_fixture(tmp_path):
+    source, target = (tmp_path / side / 'folder' for side in ('left', 'right'))
+    for folder, value in ((source, b'new'), (target,b'old')):
+        folder.mkdir(parents=True)
+        (folder / 'entry').write_bytes(value)
+    engine = FileEngine(tmp_path / 'state')
+    engine.transfer([source], target.parent, conflict='replace')
+    return source, target, engine, engine.history[0]
+
+
+def test_replacement_tree_undo_cancel_discards_only_the_incomplete_copy(tmp_path, monkeypatch):
+    from opencommander.operations import Cancelled
+
+    source, target, engine, operation = _replacement_tree_fixture(tmp_path)
+    backup = Path(operation['records'][0]['backup'])
+    copy_file = engine.copy_file
+
+    def cancel_after_child(source, destination, **kwargs):
+        copy_file(source, destination, **kwargs)
+        if source.name == 'entry':
+            engine.cancel.set()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(engine, 'copy_file', cancel_after_child)
+        with pytest.raises(Cancelled):
+            engine.undo(operation['id'])
+    saved = FileEngine(engine.state_dir)
+    assert saved.history[0]['undo_error']['code'] == 'cancelled'
+    assert not list(target.parent.glob('.OpenCommanderUndo-*'))
+    assert (target / 'entry').read_bytes() == b'new' and (backup / 'entry').read_bytes() == b'old'
+    saved.undo(operation['id'])
+    assert (target / 'entry').read_bytes() == b'old' and (source / 'entry').read_bytes() == b'new'
+    assert not saved.history
+
+
+@pytest.mark.parametrize('boundary', ['displacement', 'publication'])
+def test_replacement_tree_undo_resume_identifies_original_published_tree(tmp_path, monkeypatch, boundary):
+    from opencommander import operations
+    import shutil
+
+    source, target, engine, operation = _replacement_tree_fixture(tmp_path)
+    rename = operations.rename_new
+
+    def interrupted_rename(before, after):
+        rename(before, after)
+        if boundary == 'displacement' and before == target:
+            raise SystemExit(71)
+        if boundary == 'publication' and after == target:
+            raise SystemExit(72)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(operations, 'rename_new', interrupted_rename)
+        with pytest.raises(SystemExit):
+            engine.undo(operation['id'])
+    original = target.with_name('original')
+    if boundary == 'publication':
+        target.rename(original)
+        shutil.copytree(original,target)
+    else:
+        target.mkdir()
+        (target/'entry').write_bytes(b'old')
+    foreign_id = target.stat().st_ino
+    started_again = FileEngine(engine.state_dir)
+    with pytest.raises(SafetyError, match='destination path is occupied'):
+        started_again.undo(operation['id'])
+    target.rename(target.with_name('independent'))
+    if original.exists():
+        original.rename(target)
+    started_again.undo(operation['id'])
+    assert (target/'entry').read_bytes()==b'old'
+    assert target.with_name('independent').stat().st_ino == foreign_id
+    assert (source/'entry').read_bytes()==b'new' and not started_again.history
+
+
 @pytest.mark.parametrize('queued', [False, True])
 def test_copy_preserves_native_attributes_and_times(tmp_path, queued):
     import win32api

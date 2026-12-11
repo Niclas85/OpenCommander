@@ -133,7 +133,7 @@ REMOTE_MTIME_SECOND_NS = 1_000_000_000
 
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
                 directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False,
-                verify_entry=None):
+                verify_entry=None, include_root_name=True):
     digest = hashlib.sha256()
     coarse_digest = hashlib.sha256() if ftp_times else None
     whole_file_times = True
@@ -148,12 +148,13 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         if coarse_digest is not None:
             coarse_digest.update(data if coarse_value is None else encode(coarse_value))
 
-    def visit(item):
+    def visit(item, is_root=False):
         nonlocal whole_file_times
         if check:
             check()
         info = item.lstat()
-        field(item.name)
+        if include_root_name or not is_root:
+            field(item.name)
         resolution = (directory_mtime_resolution_ns if stat.S_ISDIR(info.st_mode) and directory_mtime_resolution_ns
                       else mtime_resolution_ns)
         mtime = info.st_mtime_ns - info.st_mtime_ns % resolution
@@ -196,7 +197,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
             raise SafetyError(f'File changed while verifying: {item}')
         if verify_entry:
             verify_entry(item, info.st_mode, content_proof)
-    visit(native_path(path))
+    visit(native_path(path), is_root=True)
     if coarse_digest is not None:
         return digest.hexdigest(), coarse_digest.hexdigest(), whole_file_times
     return digest.hexdigest()
@@ -223,7 +224,7 @@ def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, mtime_
         return None  # A failed verification never invalidates a completed transfer.
 
 
-def is_windows_ntfs_backup(backup):
+def is_windows_ntfs_backup(backup, *, directory=False):
     if os.name != 'nt':
         return False
     from .windows_native import mount_identity
@@ -234,7 +235,8 @@ def is_windows_ntfs_backup(backup):
         info = native_path(backup).lstat()
     except OSError:
         return False
-    return stat.S_ISREG(info.st_mode) and not info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    match = stat.S_ISDIR if directory else stat.S_ISREG
+    return match(info.st_mode) and not info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
 
 
 def undo_backup_proof(backup, check=None):
@@ -243,6 +245,41 @@ def undo_backup_proof(backup, check=None):
         with locked_undo_backup(backup, check) as (proof, _):
             return proof
     except OSError:
+        return None
+
+
+def undo_tree_identity(path):
+    info = native_path(path).lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise OSError(f'Undo tree is not a local directory: {path}')
+    return [info.st_dev, info.st_ino, info.st_birthtime_ns]
+
+
+def is_plain_ntfs_backup_tree(path):
+    if not is_windows_ntfs_backup(path, directory=True):
+        return False
+    pending = [native_path(path)]
+    try:
+        while pending:
+            with os.scandir(pending.pop()) as children:
+                for child in children:
+                    info = child.stat(follow_symlinks=False)
+                    if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                        return False
+                    if stat.S_ISDIR(info.st_mode):
+                        pending.append(child.path)
+    except OSError:
+        return False
+    return True
+
+
+def undo_tree_digest(path, check=None):
+    try:
+        undo_tree_identity(path)
+        return fingerprint(path, check, ignore_inode=True, include_root_name=False)
+    except Cancelled:
+        raise
+    except (OSError, SafetyError):
         return None
 
 
@@ -494,6 +531,12 @@ class FileEngine:
             proof = undo_backup_proof(backup, check)
             record['backup_digest'] = proof['digest'] if proof else None
             record['backup_identity'] = proof['identity'] if proof else None
+        elif backup and kind == 'copy' and is_plain_ntfs_backup_tree(backup):
+            record['backup_tree_digest'] = undo_tree_digest(backup, check)
+            try:
+                record['backup_tree_identity'] = undo_tree_identity(backup)
+            except OSError:
+                record['backup_tree_digest'] = None
         if webdav is not None:
             record.update(snapshot_version=4, snapshot_mount=str(webdav))
         elif ftp_identity is not None:
@@ -613,13 +656,15 @@ class FileEngine:
                     self.unsupported_provider_feature(unsupported, target,
                         'NAS/Online: Dateiattribute nur teilweise übernommen / Some file attributes unsupported')
 
-    def copy_file(self, source, target):
+    def copy_file(self, source, target, *, allow_reparse=True):
         if self.resuming_copy is not None:
             from .resumable_copy import copy_file
             return copy_file(self, source, target)
         source, target = native_path(source), native_path(target)
         self.check_cancel()
         info = source.lstat()
+        if not allow_reparse and info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise SafetyError(f'Undo cannot copy a reparse point in the backup: {source}')
         self.report_transfer('copying', source.name)
         if stat.S_ISLNK(info.st_mode):
             os.symlink(os.readlink(source), target,
@@ -627,7 +672,10 @@ class FileEngine:
         elif stat.S_ISDIR(info.st_mode):
             target.mkdir()
             for item in sorted(source.iterdir()):
-                self.copy_file(item, target / item.name)
+                if allow_reparse:
+                    self.copy_file(item, target / item.name)
+                else:
+                    self.copy_file(item, target / item.name, allow_reparse=False)
             self.copy_metadata(source, target)
         elif stat.S_ISREG(info.st_mode):
             from .resumable_copy import needs_native_network_readback, verify_written_copy
@@ -915,6 +963,12 @@ class FileEngine:
                 operation['records'].remove(record)
                 self.save()
                 continue
+            if (os.name == 'nt' and backup and record['kind'] == 'copy'
+                    and ('backup_tree_digest' in record or is_plain_ntfs_backup_tree(backup))):
+                self._undo_ntfs_tree_replacement(record, target, backup)
+                operation['records'].remove(record)
+                self.save()
+                continue
             if not record['reverted'] and record.get('preserved_source_snapshot'):
                 self.undo_preserved_source(record, source, target)
             if not record['reverted']:
@@ -1018,6 +1072,126 @@ class FileEngine:
                     record['reverted'] = False
                     self.save()
                 raise
+
+    def _undo_ntfs_tree_replacement(self, record, target, backup):
+        def changed(path):
+            return UndoConflict('backup_changed', path, 'Undo stopped: backup changed or cannot be verified.')
+
+        def changed_destination():
+            return UndoConflict('destination_changed', target, 'Undo stopped: file changed or cannot be verified.')
+
+        def occupied():
+            return UndoConflict('target_occupied', target, 'Undo stopped: the destination path is occupied.')
+
+        transaction = record.get('undo_tree')
+        if transaction is None:
+            private = make_private_directory(native_path(target.parent), '.OpenCommanderUndo-')
+            transaction = {'root': str(private), 'identity': undo_tree_identity(private)}
+            record['undo_tree'] = transaction
+            self.save()
+        else:
+            private = Path(transaction['root'])
+            if (private.parent != native_path(target.parent) or not private.name.startswith('.OpenCommanderUndo-')
+                    or undo_tree_identity(private) != transaction['identity']):
+                raise SafetyError('Invalid destination recovery path')
+
+        staged = private / 'previous'
+        displaced_parent = private / 'displaced'
+        displaced = displaced_parent / target.name
+        expected = record.get('backup_tree_digest')
+
+        def is_verified_version(path, identity):
+            if not exists(path) or not identity or not expected:
+                return False
+            try:
+                return (undo_tree_identity(path) == identity
+                        and undo_tree_digest(path, self.check_cancel) == expected)
+            except OSError:
+                return False
+
+        def publish_original():
+            if not is_verified_version(staged, transaction.get('staged_identity')):
+                raise changed(staged)
+            if not is_verified_version(backup, transaction.get('backup_identity')):
+                raise changed(backup)
+            self.check_cancel()
+            # Publishing the original directory preserves its NTFS metadata,
+            # streams, and file identities. The private copy verifies the read.
+            rename_new(backup, target)
+
+        def discard_incomplete_stage():
+            if exists(staged):
+                remove_tree(staged)
+            private.rmdir()
+            record.pop('undo_tree')
+            self.save()
+
+        try:
+            if exists(displaced):
+                if (record['snapshot'] is None
+                        or recorded_snapshot(record, displaced, self.check_cancel) != record['snapshot']):
+                    raise changed_destination()
+                if exists(target):
+                    if exists(backup) or not is_verified_version(target, transaction.get('backup_identity')):
+                        raise occupied()
+                else:
+                    publish_original()
+            else:
+                if record['snapshot'] is None or recorded_snapshot(record, target, self.check_cancel) != record['snapshot']:
+                    raise changed_destination()
+                if not is_verified_version(staged, transaction.get('staged_identity')):
+                    if exists(staged):
+                        if transaction.get('staged_identity'):
+                            raise changed(staged)
+                        remove_tree(staged)  # A previous process stopped while preparing this copy.
+                    observed = undo_tree_digest(backup, self.check_cancel)
+                    if 'backup_tree_digest' not in record:
+                        expected = observed
+                    if not observed or observed != expected:
+                        raise changed(backup)
+                    try:
+                        identity = undo_tree_identity(backup)
+                    except OSError as error:
+                        raise changed(backup) from error
+                    if record.get('backup_tree_identity', identity) != identity:
+                        raise changed(backup)
+                    if 'backup_tree_identity' not in record:
+                        record.update(backup_tree_digest=expected, backup_tree_identity=identity)
+                        self.save()
+                    transaction['backup_identity'] = identity
+                    self.copy_file(backup, staged, allow_reparse=False)
+                    if undo_tree_digest(staged, self.check_cancel) != expected:
+                        raise changed(backup)
+                    transaction['staged_identity'] = undo_tree_identity(staged)
+                    self.save()
+                if recorded_snapshot(record, target, self.check_cancel) != record['snapshot']:
+                    raise changed_destination()
+                displaced_parent.mkdir(exist_ok=True)
+                undo_tree_identity(displaced_parent)
+                self.check_cancel()
+                rename_new(target, displaced)
+                try:
+                    if recorded_snapshot(record, displaced, self.check_cancel) != record['snapshot']:
+                        raise changed_destination()
+                    publish_original()
+                except (OSError, SafetyError):
+                    if not exists(target):
+                        rename_new(displaced, target)
+                    raise
+        except Cancelled:
+            if not exists(displaced):
+                if exists(displaced_parent):
+                    displaced_parent.rmdir()
+                discard_incomplete_stage()
+            raise
+        record['recovery'] = str(displaced)
+        # The verified original is live. A failed cleanup leaves the
+        # independent private copy intact.
+        if exists(staged):
+            try:
+                remove_tree(staged)
+            except OSError:
+                pass
 
     def make_zip(self, paths, target):
         sources = selected_roots(paths)
