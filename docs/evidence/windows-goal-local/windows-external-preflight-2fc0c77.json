@@ -1,0 +1,18 @@
+{
+  "tested_at": "2026-12-11T23:04:35.6068734+01:00",
+  "product_commit": "2fc0c77",
+  "usb_exfat": {
+    "letter": "E",
+    "filesystem": "exFAT",
+    "remaining_bytes": 409330515968,
+    "health": "Warning",
+    "operational": "Full Repair Needed"
+  },
+  "pcloud_eu_webdav_private_profile": {
+    "default_profile_exists": false,
+    "direct_pcloud_profile": false,
+    "pcloud_eu_webdav_profile": false,
+    "pcloud_eu_webdav_remembered": false
+  },
+  "method": "Read-only volume and saved profile metadata query. No USB eject or credential lookup."
+}
