@@ -162,7 +162,9 @@ class TransferCard(QFrame):
         run_elapsed = now - self.started if self.started is not None else 0
         # Settled cards need no repeated text/layout work. Active elapsed time
         # only changes once per second; fresh metrics still render at 250 ms.
+        discard_pending = self.job.get('discard_pending', False)
         render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by, self.provider_sync_unverified,
+                      discard_pending,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
                       int(run_elapsed) if self.started is not None else None)
         if getattr(self, '_render_key', None) == render_key:
@@ -190,6 +192,8 @@ class TransferCard(QFrame):
             name = Path(self.job['sources'][0]).name + f' · {len(self.job["sources"])} ' + ('Elemente' if de else 'items')
         if minimized and self.state == 'blocked':
             state = 'Angehalten – Fehler · Details öffnen' if de else 'Stopped – error · open details'
+        if discard_pending and self.state == 'blocked':
+            state = 'Abbruch ausstehend · Bereinigung nötig' if de else 'Cancellation pending · cleanup required'
         if self.title.property('transferState') != self.state:
             self.title.setProperty('transferState', self.state)
             self.title.style().unpolish(self.title)
@@ -202,13 +206,16 @@ class TransferCard(QFrame):
         self.pause.setText('Pause')
         self.pause.setToolTip('Stoppt vor dem nächsten Datenblock. Laufender Netzwerkzugriff und Upload-Abschluss müssen noch enden.' if de else
                               'Stops before the next data block. Pending network access and upload finalization must finish first.')
-        self.resume.setText('Fortsetzen' if de else 'Resume')
+        if discard_pending:
+            self.resume.setText('Bereinigung fortsetzen' if de else 'Continue cleanup')
+        else:
+            self.resume.setText('Fortsetzen' if de else 'Resume')
         self.cancel.setText('Abbrechen' if de else 'Cancel')
         self.pause.setVisible(self.state in ('running', 'pausing'))
         self.pause.setEnabled(self.state == 'running' and not self.manager.window.closing)
         self.resume.setVisible(self.state in ('paused', 'blocked'))
         self.resume.setEnabled(not self.manager.window.closing)
-        self.cancel.setVisible(self.state not in ('complete', 'cancelled'))
+        self.cancel.setVisible(not discard_pending and self.state not in ('complete', 'cancelled'))
         self.cancel.setEnabled(self.state != 'cancelling' and not self.manager.window.closing)
         value = self.metrics
         details = state
@@ -538,6 +545,7 @@ class TransferOverview(QWidget):
 
     def start(self, card, discard=False):
         from .ui import Task
+        discard = discard or card.job.get('discard_pending', False)
         w = self.window
         engine = w.engine if not any(c.engine is w.engine for c in self.active.values()) and not self.generic_running else w.engine.fork()
         engine.cancel.clear()

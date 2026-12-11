@@ -584,25 +584,27 @@ def check_destination_identity(job):
 
 
 def discard(engine, identifier):
-    try:
-        _discard(engine, identifier)
-    except Exception as error:
-        job = engine.transfers.get(identifier)
-        if job:
-            job.update(status='blocked', error=str(error))
-            engine.transfers.save(job)
-        raise
-
-
-def _discard(engine, identifier):
     job = engine.transfers.get(identifier)
     if job is None:
         return
+    try:
+        _discard(engine, job)
+    except Exception as error:
+        job.update(status='blocked', error=str(error))
+        engine.transfers.save(job)
+        raise
+
+
+def _discard(engine, job):
     if any(root.get('staging') for root in job.get('roots') or []):
-        for guard in job['guards']:
-            if guard['path'] == job['directory'] and mount_identity(guard['path']) != guard['mount']:
-                raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
-        check_destination_identity(job)
+        try:
+            for guard in job['guards']:
+                if guard['path'] == job['directory'] and mount_identity(guard['path']) != guard['mount']:
+                    raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
+            check_destination_identity(job)
+        except SafetyError:
+            job['discard_pending'] = True
+            raise
     for root in job.get('roots') or []:
         if not root.get('staging') or root['status'] == 'done':
             continue
@@ -620,8 +622,10 @@ def _discard(engine, identifier):
                     engine.save()
         # Displaced originals and ambiguous publication are retained for recovery.
         if root['status'] in ('publishing', 'renaming', 'source-moving'):
+            job.pop('discard_pending', None)
             raise SafetyError(f'Unterbrochene Veröffentlichung prüfen / Inspect interrupted publication: {root["target"]}\n{stage}')
         if root['status'] == 'cleanup':
+            job.pop('discard_pending', None)
             raise SafetyError('Verschobene Daten sind am Ziel; Quellbereinigung bleibt gespeichert. Fortsetzen zum Abschließen. / Move cleanup saved; resume to finish')
         if exists(stage / 'previous'):
             continue
@@ -630,7 +634,7 @@ def _discard(engine, identifier):
     archive_stage = archive_staging(engine, job, allow_missing=True)
     if archive_stage is not None:
         shutil.rmtree(archive_stage)
-    engine.transfers.delete(identifier)
+    engine.transfers.delete(job['id'])
 
 
 def transfer(engine, identifier):
@@ -638,6 +642,9 @@ def transfer(engine, identifier):
     job = store.get(identifier)
     if job is None:
         return
+    if job.get('discard_pending'):
+        discard(engine, identifier)
+        raise Cancelled('Abgebrochen / Cancelled')
     operation = None
     started = time.monotonic()
     move = job.get('move', False)

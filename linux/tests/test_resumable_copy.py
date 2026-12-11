@@ -494,19 +494,40 @@ def test_ambiguous_crash_during_publish_stops_without_duplicate_or_deletion(fixt
     assert not (target / 'a (2)').exists()
 
 
-def test_cancel_paused_copy_when_destination_disconnected_retains_checkpoint(fixture, monkeypatch):
+@pytest.mark.parametrize('conflict', ['keep', 'replace'])
+def test_cancel_paused_copy_when_destination_disconnected_retains_checkpoint(fixture, monkeypatch, conflict):
+    from opencommander import resumable_copy as copies
+
     engine, source, target = fixture
     file = source / 'large.bin'
     file.write_bytes(b'a' * 2 * 1024**2)
-    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    destination = target / file.name
+    if conflict == 'replace':
+        destination.write_bytes(b'original target')
+    job = engine.transfers.create([file], target, conflict, guards_for([file, target]))
     pause_after_block(engine)
     with pytest.raises(Cancelled):
         run(engine, job)
-    import opencommander.resumable_copy as copies
-    monkeypatch.setattr(copies, 'mount_identity', lambda path: None)
-    with pytest.raises(SafetyError, match='Reconnect destination'):
-        discard(engine, job['id'])
-    assert engine.transfers.get(job['id'])['status'] == 'blocked'
+    saved = engine.transfers.get(job['id'])
+    stage = Path(saved['roots'][0]['staging'])
+    with monkeypatch.context() as patch:
+        patch.setattr(copies, 'mount_identity', lambda path: None)
+        with pytest.raises(SafetyError, match='Reconnect destination'):
+            discard(engine, job['id'])
+        assert engine.transfers.get(job['id'])['status'] == 'blocked'
+        assert stage.exists()
+
+    restarted = FileEngine(engine.state_dir)
+    pending = restarted.transfers.get(job['id'])
+    with pytest.raises(Cancelled):
+        run(restarted, pending)
+    assert restarted.transfers.get(job['id']) is None
+    assert not stage.exists()
+    assert not restarted.history
+    if conflict == 'replace':
+        assert destination.read_bytes() == b'original target'
+    else:
+        assert not destination.exists()
 
 
 def test_changed_completed_staged_file_is_not_published(fixture):
