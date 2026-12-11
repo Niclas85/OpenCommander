@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 18 | 206 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 20 | 204 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -634,3 +634,11 @@ Der automatisierte Gesamtlauf für den vorherigen Build `fc60bdc` ergab 896 best
 Der frühere Build `e4491ac` entfernte die Entpackdateien beim Ende des nativen Drags. Windows `e8942f5` behält die Dateien eines angenommenen externen Drops in einem privaten Exportordner. Abgebrochene und intern zurückgeführte Drops hinterlassen den Exportordner nicht. Beim Paketstart und bei einem weiteren Export räumt die App abgelaufene Exportordner auf.
 
 Ein separater nativer Shell-Empfänger kopierte Datei und Unterordner nach Ende des Quellprozesses mit den erwarteten SHA-256-Werten. Die App bot den Unicode-Namen mit beiden führenden Leerzeichen an. Die Standardkopie der Windows-Shell entfernte die Leerzeichen. Dieselbe Shell erhielt sie bei expliziter Angabe des Zielnamens. Der native Shell-Aufruf prüft die Übernahme, der tatsächliche Drop in einem separaten Explorer-Fenster bleibt offen. REG-DROP-02 bleibt teilweise belegt. Vierzehn gezielte Windows-Tests und der Paketstart bestanden. [Prüfprotokoll](../evidence/windows-goal-local/reg-drop-02-late-shell-archive-export-e8942f5.json) · [Paketmanifest](../../build/qa-archive-shell-late-e8942f5/artifacts/SHA256SUMS-unpacked)
+
+## Freigabeanfragen ohne bestätigtes Ergebnis
+
+REG-CLOUD-30 und REG-CLOUD-35 sind teilweise belegt. Der frühere Windows-Build behandelte HTTP 503 als allgemeinen Fehler und erlaubte im gleichen Dialog einen neuen Versuch. Windows `717728b` meldet nach Verbindungsabbruch, Zeitüberschreitung, HTTP 503 oder unbrauchbarer Antwort, dass beim Anbieter bereits ein Link aktiv sein kann. Der Dialog lässt Kopieren, Öffnen und erneutes Senden in diesem Zustand deaktiviert. Eine gültige Bestätigung schaltet die Linkaktionen ein. HTTP 401 zeigt die erneute Anmeldung, HTTP 403 die Kontorichtlinie beziehungsweise Berechtigungen und HTTP 429 das Anfragelimit.
+
+Die native Qt-Prüfung zeigte den Menüpunkt und bestätigte null Aufrufe beim Abbruch vor der Bestätigung. Der kontrollierte rclone-Ersatzprozess sah je bestätigtem Versuch genau einen Aufruf. Nach Abbruch eines bereits gestarteten Versuchs zeigte die App die Warnung zum möglichen Link. Quelle und Kontrolle blieben bytegleich. 94 gezielte Windows-Tests und der Paketstart bestanden. Ein entsprechend fehlernder Live-Anbieter und die tatsächliche Freigabesperre eines Testkontos stehen aus. [Prüfprotokoll](../evidence/windows-goal-local/reg-cloud-30-35-share-confirmation-717728b.json) · [HTTP-503-Dialog](../../build/qa-cloud-share-outcome-717728b/native/onedrive-503/dialog.png) · [HTTP-403-Kontorichtlinie](../../build/qa-cloud-share-outcome-717728b/native/onedrive-policy-403/dialog.png) · [Paketmanifest](../../build/qa-cloud-share-outcome-717728b/artifacts/SHA256SUMS-unpacked)
+
+Der automatisierte Windows-Gesamtlauf für `e4491ac` schloss mit 899 bestandenen und 8 übersprungenen Tests ab. Alle 907 IDs wurden gegen 57 JUnit-Dateien abgeglichen. [Automatisierter Gesamtlauf](../evidence/windows-goal-local/windows-automated-suite-e4491ac.json)

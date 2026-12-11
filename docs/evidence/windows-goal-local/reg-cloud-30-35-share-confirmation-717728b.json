@@ -1,0 +1,257 @@
+{
+  "cases": [
+    "REG-CLOUD-30",
+    "REG-CLOUD-35"
+  ],
+  "package": {
+    "product_commit": "717728b",
+    "baseline_manifest_sha256": "98c2c3553d2330ffc2545658ce6664f694f89e93888a6e9d1683acfe0702e42c",
+    "unpacked_manifest_sha256": "64e904352e27d0336c72058a2b647930d59330d772cbfca4cc100aca070b8afd",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "50f1e741e94d90b4b5696ee3340e9de322b664d74be045615a83b92694292f40",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions",
+          "opencommander.cloud_listing"
+        ],
+        "sha256": "50f1e741e94d90b4b5696ee3340e9de322b664d74be045615a83b92694292f40"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions",
+          "opencommander.cloud_listing"
+        ],
+        "sha256": "ad91a342f04109140f4ec98c20db3ff9e7babff4cfa9ace2bae841870aa485cf"
+      }
+    }
+  },
+  "baseline": {
+    "product_commit": "e8942f5",
+    "baseline_manifest_sha256": "40864f81b62b2fcf5be5f48b4fc70367d635711f7aa332c152499179d84848ab",
+    "unpacked_manifest_sha256": "98c2c3553d2330ffc2545658ce6664f694f89e93888a6e9d1683acfe0702e42c",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "0efa12a2aa8b320963bbfc929ce9dbc97b62d5f30e3af03180466171346f6d67",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.file_drag",
+          "opencommander.main",
+          "opencommander.ui"
+        ],
+        "sha256": "0efa12a2aa8b320963bbfc929ce9dbc97b62d5f30e3af03180466171346f6d67"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.file_drag",
+          "opencommander.ui"
+        ],
+        "sha256": "c86d8876c3a5480db8fcb315efab7565aa4fce9e377990b4378df3c8bea7df3d"
+      }
+    }
+  },
+  "provider": "Controlled subprocess, no real provider requests or permissions changed",
+  "qt_cases": {
+    "baseline-503": {
+      "requests": 1,
+      "message": "Link konnte nicht erstellt werden. Anmeldung und Freigaberechte beim Dienst prüfen. / Check sign-in and sharing permissions.",
+      "copy": false,
+      "open": false,
+      "retry_enabled": true,
+      "dialog_had_progress": true,
+      "provider": "onedrive",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    },
+    "before-confirmation": {
+      "requests": 0,
+      "link_offered": false,
+      "context_action": "Share with link …",
+      "provider": "onedrive",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    },
+    "onedrive-reset": {
+      "requests": 1,
+      "message": "Der Freigabeversuch wurde nicht bestätigt. Beim Anbieter kann bereits ein Link aktiv sein. Freigaben dort prüfen. / The sharing attempt was not confirmed. A link may already be active at the provider. Check sharing there.",
+      "copy": false,
+      "open": false,
+      "retry_enabled": false,
+      "dialog_had_progress": true,
+      "provider": "onedrive",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    },
+    "onedrive-503": {
+      "requests": 1,
+      "message": "Der Freigabeversuch wurde nicht bestätigt. Beim Anbieter kann bereits ein Link aktiv sein. Freigaben dort prüfen. / The sharing attempt was not confirmed. A link may already be active at the provider. Check sharing there.",
+      "copy": false,
+      "open": false,
+      "retry_enabled": false,
+      "dialog_had_progress": true,
+      "provider": "onedrive",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    },
+    "onedrive-unusable": {
+      "requests": 1,
+      "message": "Der Dienst hat keinen gültigen HTTPS-Link bestätigt. Beim Anbieter kann bereits ein Link aktiv sein. Freigaben dort prüfen. / The provider did not confirm a valid HTTPS link. A link may already be active at the provider. Check sharing there.",
+      "copy": false,
+      "open": false,
+      "retry_enabled": false,
+      "dialog_had_progress": true,
+      "provider": "onedrive",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    },
+    "onedrive-valid": {
+      "requests": 1,
+      "message": "Freigabelink bereit. Jeder mit dem Link kann lesen. / Share link ready; anyone with the link can read.",
+      "copy": true,
+      "open": true,
+      "retry_enabled": false,
+      "dialog_had_progress": true,
+      "provider": "onedrive",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    },
+    "onedrive-429": {
+      "requests": 1,
+      "message": "Der Cloud-Dienst begrenzt Anfragen. Bitte warten und später erneut versuchen. / The provider rate limit was reached. Wait before trying again.",
+      "copy": false,
+      "open": false,
+      "retry_enabled": true,
+      "dialog_had_progress": true,
+      "provider": "onedrive",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    },
+    "onedrive-policy-403": {
+      "requests": 1,
+      "message": "Der Anbieter verweigert öffentliche Freigaben. Kontorichtlinie und Berechtigungen prüfen. / The provider denied public sharing. Check account policy and permissions.",
+      "copy": false,
+      "open": false,
+      "retry_enabled": true,
+      "dialog_had_progress": true,
+      "provider": "onedrive",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    },
+    "drive-policy-403": {
+      "requests": 1,
+      "message": "Der Anbieter verweigert öffentliche Freigaben. Kontorichtlinie und Berechtigungen prüfen. / The provider denied public sharing. Check account policy and permissions.",
+      "copy": false,
+      "open": false,
+      "retry_enabled": true,
+      "dialog_had_progress": true,
+      "provider": "drive",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    },
+    "dropbox-401": {
+      "requests": 1,
+      "message": "Cloud-Anmeldung fehlt oder ist abgelaufen. Bitte erneut anmelden. / Cloud authorization is missing or expired. Sign in again.",
+      "copy": false,
+      "open": false,
+      "retry_enabled": true,
+      "dialog_had_progress": true,
+      "provider": "dropbox",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    },
+    "dropbox-timeout": {
+      "requests": 1,
+      "message": "Zeitüberschreitung. Beim Anbieter kann bereits ein Link aktiv sein. Freigaben dort prüfen. / Timed out. A link may already be active at the provider. Check sharing there.",
+      "copy": false,
+      "open": false,
+      "retry_enabled": false,
+      "dialog_had_progress": true,
+      "provider": "dropbox",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    },
+    "dropbox-cancel-dispatched": {
+      "requests": 1,
+      "message": "Sharing cancelled. Check the provider and revoke any link it has already created if needed.",
+      "copy": false,
+      "open": false,
+      "retry_enabled": false,
+      "dialog_had_progress": true,
+      "provider": "dropbox",
+      "fixture_hashes": {
+        "file": "f073f3c25a58168b709171e37d95fa927f68171476b7da926269716791958596",
+        "control": "f59d56cbbfef0db248866dfa4dc825f5251f0fac6c01245d56733b7352378c5e"
+      },
+      "history_receipts": 0
+    }
+  },
+  "screenshots_sha256": {
+    "native/baseline-503/dialog.png": "62ba62884fe57e7dc242ccaa90727934134961d6e49b82c4efbddfded1a84c4f",
+    "native/drive-policy-403/dialog.png": "9382db25947a4126eebfbcf33175583cfa5d9419a3ae3a639ac7c2ca1a593dd2",
+    "native/dropbox-401/dialog.png": "fa6bfd88818e2b2a88e05ff2d574a6904096b12ba682ccbfbd9327e65e1a68d1",
+    "native/dropbox-cancel-dispatched/dialog.png": "fedb85f0b50ad0e8a64f8a38004516915612ad9377098b93bda4b3659c2f52f7",
+    "native/dropbox-timeout/dialog.png": "7f7746e044d9e36d7c9bce0c9221720a5e2b811bcaf01ee60117e965612278b0",
+    "native/onedrive-429/dialog.png": "e744839e2042a82bf3e372685b3dec20a9ed08f92b0eb40f7a906d55ab09dfb3",
+    "native/onedrive-503/dialog.png": "697e07d0e8e3e1a5cf360946ca690393d40487dd0f52e55e4655ae2a4bcad755",
+    "native/onedrive-policy-403/dialog.png": "d375922695cf78df1b8b8bcefb76399ce65b4b4ca1de15264856bad382652437",
+    "native/onedrive-reset/dialog.png": "d3d3b5e7672c71d79b47a39f4986991e28cc1fb765c8a625e2cff037d36f8cb2",
+    "native/onedrive-unusable/dialog.png": "e128e11c098bb1fb681a1fd950568cfcb84bb7e7ee38673a94df54a37303c8cb",
+    "native/onedrive-valid/dialog.png": "dd9646c525ba78ac7b09f41c60ca3c7459a1c1316ba15ee3ce2bfd599a574104"
+  },
+  "version": "Windows 0.3.25rc13 x64",
+  "status": "partial",
+  "remaining": [
+    "Missing confirmation from a live OneDrive provider.",
+    "Actual public sharing denial by an account policy."
+  ],
+  "package_start": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "tests": 94,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "targeted_junit_sha256": "5805c0060b854ffa78a3bb3f34d3b8b6fa53089e3890439c87b2cde2de038977"
+}
