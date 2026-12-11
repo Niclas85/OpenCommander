@@ -131,8 +131,12 @@
     "sha256": "fcdd5accb752091c6953975e7b452584d71a26dfbb5c0896664ae07962f6ce5f"
   },
   "linux_targeted": {
-    "status": "unverified",
-    "reason": "Ubuntu WSL reported an I/O error in its standard library and then Wsl/Service/CreateInstance/E_FAIL on retry."
+    "status": "passed",
+    "platform": "Ubuntu under WSL2",
+    "late_result_rejected": true,
+    "fresh_response_before_retired_transport": true,
+    "script_sha256": "ce57294573c38145f206e99a9dfdaf86c3504542ee14a1835661a394f28c24f7",
+    "previous_attempt": "Temporary WSL I/O and startup errors; repeat ran successfully."
   },
   "screenshots": {
     "build/qa-cloud-config-change-7de68dc/baseline-mixed-configuration.png": "52f4bf5c0b512e2fed21901d2bafb68dc88432bd2784600ee3e122bf1fb26222",
