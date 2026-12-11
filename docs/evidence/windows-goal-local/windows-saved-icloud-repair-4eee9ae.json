@@ -1,0 +1,331 @@
+{
+  "unpacked_package": {
+    "product_commit": "4eee9ae",
+    "baseline_archive_sha256": "a12f19f558e68e3e6da682532db0c01be515d3f87f62f8e0ee507023ce7d7b2f",
+    "unpacked_manifest_sha256": "b331d8b69e2b69eb27d61ab7d253fa1d7dbeb313e872fd22f13c52d47330c9c1",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "151e6ac8911476f097e0558ec02f0a60db207cd987f2e7cf15c0566072f64274",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_config",
+          "opencommander.cloud_listing",
+          "opencommander.ui"
+        ],
+        "sha256": "151e6ac8911476f097e0558ec02f0a60db207cd987f2e7cf15c0566072f64274"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_config",
+          "opencommander.cloud_listing",
+          "opencommander.ui"
+        ],
+        "sha256": "34f55973ed3df7647e1d3136af568c22ab455ba19b809a6a6b79432211242187"
+      }
+    }
+  },
+  "executable_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "baseline": {
+    "package_commit": "8194b70",
+    "verified_modules": [
+      "ui",
+      "online_ui",
+      "cloud_listing",
+      "cloud_config",
+      "external_cloud"
+    ],
+    "variants": {
+      "trust-token": {
+        "notices": [
+          "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable",
+          "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable"
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Erneut laden / Retry",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_separately": true,
+        "notice_after_relogin_cancel": "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable"
+      },
+      "missing-pcs": {
+        "notices": [
+          "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable",
+          "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable"
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Erneut laden / Retry",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_separately": true,
+        "notice_after_relogin_cancel": "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable"
+      },
+      "device-deadline-colon": {
+        "notices": [
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Erneut laden / Retry",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_separately": false,
+        "notice_after_relogin_cancel": null
+      },
+      "device-deadline-parentheses": {
+        "notices": [
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Erneut laden / Retry",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_separately": false,
+        "notice_after_relogin_cancel": null
+      },
+      "expired-421": {
+        "notices": [
+          "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+          "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification."
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Erneut laden / Retry",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_separately": true,
+        "notice_after_relogin_cancel": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification."
+      },
+      "ordinary-421": {
+        "notices": [
+          "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable",
+          "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable"
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Erneut laden / Retry",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_separately": false,
+        "notice_after_relogin_cancel": null
+      },
+      "service-503": {
+        "notices": [
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Erneut laden / Retry",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_separately": false,
+        "notice_after_relogin_cancel": null
+      },
+      "connection-refused": {
+        "notices": [
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Erneut laden / Retry",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_separately": false,
+        "notice_after_relogin_cancel": null
+      }
+    },
+    "scope": "Windows Qt using bundle-verified modules, native child process, controlled replies, no provider sign-in."
+  },
+  "fixed": {
+    "package_commit": "4eee9ae",
+    "verified_modules": [
+      "ui",
+      "online_ui",
+      "cloud_listing",
+      "cloud_config",
+      "external_cloud"
+    ],
+    "variants": {
+      "trust-token": {
+        "notices": [
+          "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+          "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification."
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Verbindung reparieren …",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_by_repair_action": true,
+        "notice_after_relogin_cancel": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification."
+      },
+      "missing-pcs": {
+        "notices": [
+          "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+          "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device."
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Verbindung reparieren …",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_by_repair_action": true,
+        "notice_after_relogin_cancel": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device."
+      },
+      "missing-webauth": {
+        "notices": [
+          "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+          "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device."
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Verbindung reparieren …",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_by_repair_action": true,
+        "notice_after_relogin_cancel": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device."
+      },
+      "device-deadline-colon": {
+        "notices": [
+          "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+          "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device."
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Verbindung reparieren …",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_by_repair_action": true,
+        "notice_after_relogin_cancel": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device."
+      },
+      "device-deadline-parentheses": {
+        "notices": [
+          "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+          "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device."
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Verbindung reparieren …",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_by_repair_action": true,
+        "notice_after_relogin_cancel": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device."
+      },
+      "expired-421": {
+        "notices": [
+          "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+          "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification."
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Verbindung reparieren …",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_by_repair_action": true,
+        "notice_after_relogin_cancel": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification."
+      },
+      "ordinary-421": {
+        "notices": [
+          "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable",
+          "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable"
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Erneut laden / Retry",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_by_repair_action": false,
+        "notice_after_relogin_cancel": null
+      },
+      "service-503": {
+        "notices": [
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Erneut laden / Retry",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_by_repair_action": false,
+        "notice_after_relogin_cancel": null
+      },
+      "connection-refused": {
+        "notices": [
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+          "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+        ],
+        "rows_retained": [
+          0,
+          0
+        ],
+        "available_action": "Erneut laden / Retry",
+        "saved_configuration_unchanged": true,
+        "saved_settings_opened_by_repair_action": false,
+        "notice_after_relogin_cancel": null
+      }
+    },
+    "scope": "Windows Qt using bundle-verified modules, native child process, controlled replies, no provider sign-in."
+  },
+  "focused_windows_tests": {
+    "passed": 16,
+    "junit_sha256": "82083c7dc9be9ff6352719291915160cb1d4167ae46d7097442456765b834cdd"
+  },
+  "cloud_windows_tests": {
+    "passed": 113,
+    "skipped": 1,
+    "junit_sha256": "cc3e4d4f80c7da0c2e46c2d77831ebe88090280d75dbb40b119b035ac3a96132"
+  },
+  "linux_category_control": "Linux: iCloud sign-in and listing agree on expiry, device approval, HTTP 503 and ordinary HTTP 421.",
+  "unpacked_screenshot_hashes": {
+    "saved-icloud-connection-refused.png": "10d5171cdcb564248238344b221a168c4ee95301a72477eb2ab2036e1d1f901d",
+    "saved-icloud-device-deadline-colon.png": "5236a84a278bf5f98704640ef8f3e2c68fcdc4cc33ed759589de1f507f6ec24c",
+    "saved-icloud-device-deadline-parentheses.png": "3e06f643d7f93df6e03467db31618b12c588c3cca3dd9e285a5b7d31911e12d5",
+    "saved-icloud-expired-421.png": "4015cb4df3ae67efd3d9ed0cc2e5422678ae61c59251d39f27215e0ef2c2949a",
+    "saved-icloud-missing-pcs.png": "8a5155723a66945e0772872ae172b31b8ae2fa58d5000b0394a3ba7508f20870",
+    "saved-icloud-missing-webauth.png": "ae7f7f01be0dc8d4c6db9655f2aa2d7d31cca8b60cfb1fb7aae263a650105873",
+    "saved-icloud-ordinary-421.png": "00881ad5acd0826229e06af79b3454953241ecc2f50c7e65dc323398c04cbd22",
+    "saved-icloud-relogin-trust-token.png": "f7967d9a3a57e1e2b7e06ea12fa56d63b1c1fe9a6c8afdfe94797b0b980f87c3",
+    "saved-icloud-service-503.png": "f504cfda03bb072cb107d13fcaf0e493f3631ce0719eec4c78325b4f6ce14d44",
+    "saved-icloud-trust-token.png": "201bff1180f58f5b5f1fe2320bdd42221e6e01d9e5f28ceba91a232a47f43887"
+  },
+  "mounted_relogin": {
+    "status": "requires explicit Disconnect before sign-in",
+    "probe_log_sha256": "ebb1bea634b16149043c304728300358f4c1023a23e4adb79daaae3ad17540bb"
+  },
+  "full_run_first_attempt": {
+    "status": "interrupted because local C: free space dropped below 1 MiB",
+    "log_sha256": "f76a4f931230a960fea758743e6461eb0b5d650c1fdb89c75caaac9744fec3c4",
+    "has_final_report": false
+  }
+}
