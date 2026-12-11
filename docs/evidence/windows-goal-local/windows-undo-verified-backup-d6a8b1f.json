@@ -103,5 +103,37 @@
   "screenshots": {
     "after-first-check-conflict.png": "6da711593eceee6ff44449087527c27d5ff446d3130984591c0cfeb1777c0508",
     "before-undo-conflict.png": "45827c04a613bf82152d2f029876f97f187ac17e924d76d07631a390b2e18274"
+  },
+  "windows_regression_suite": {
+    "tests": 862,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 8,
+    "passed": 853,
+    "exact_source": "d6a8b1f",
+    "source_export_sha256": "fb3c2da2a50e7b090eaabcf8917118e2dc624bba32b194ab6618e5f57684a5c4",
+    "shard_xml_sha256": {
+      "shard-01.xml": "65085bcb08dbf8f0ffacf0be8279c75d324c296748bb661ddd2beaebb518e2d7",
+      "shard-02.xml": "9c5337adadbab78ddf8c380aefdce5ebfc65d629a98dc11864ae84011c249d28",
+      "shard-03.xml": "cbf2b51446a9cced47393899426ab96935c7879c353d62a9a802dfe5cef3ba7a",
+      "shard-04.xml": "753da766f999a4d27d9f8a09796cf706e4363ce6f2bf8c1e6fc42f01220b890c",
+      "shard-05.xml": "a09e8c3f7bbfb4a3a0e8fac09a4025150dccc49b4cfcdd1030327befe3f0b5f3",
+      "shard-06.xml": "873b9433581ad6b9313f1478d91be6c12882b9397848b1bde659f758a3c44958",
+      "shard-07.xml": "a8c2dc36d623c4418423bf00d7340fa229ce2b95a5bb9dbf5ebdcb3dca3f577f",
+      "shard-08.xml": "6dce68c79f4fe7ef43d944197b1294bfaceaaa3e32f6ad6152dbed65898b03d0",
+      "shard-09.xml": "6ddeff8008694074dffd62abfdd1c3cc67d511cc814a2f7d6fcd4c97f8663c52",
+      "shard-10.xml": "8900a508b6bfa1003eafe4873a7e02a1cf20626a7ecfd679a2a07affc623d39b",
+      "shard-11.xml": "9c5f4e1765a013c0e5fbea3f634c3e9a555f804b7ec1c1e34d9fa6e883a58697",
+      "shard-12.xml": "fc9ceddb3e2be2cd764709ee3440fb0c67931b023caeb363f29fdd1c43dcea98",
+      "shard-13.xml": "47fe8767445264ffec57061a2dddfc89eaa5802bca7583e4effa7eb621a1bba0",
+      "shard-14.xml": "42922449593083f2c4ae518e8b9f9b4c087f522348d6f9b61d32e04f6397985d",
+      "shard-15.xml": "6c1491e72d8e75cfb9fdba601710e48763baae1778bc03948698d7a135a1b986",
+      "shard-16.xml": "3d06247e69325c129380e51c30ef4db083ed9f1534080b1b97db7d2d3ac34457"
+    },
+    "isolated_rerun": {
+      "passed": 1,
+      "original_failure": "test_remote_conflict_dialog_lists_name_and_respects_choice[replace]",
+      "sha256": "9ea2e1eece5bedf3e59417e95531d770d900f48e64885f9004966cafa5520839"
+    }
   }
 }
