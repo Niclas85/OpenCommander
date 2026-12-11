@@ -14,7 +14,7 @@ import time
 
 from .operations import (Cancelled, SafetyError, exists, make_private_directory, selected_roots,
                          validate_transfer_paths, unique_path, rename_new, safe_snapshot, recorded_snapshot)
-from .transfer_store import mount_identity
+from .transfer_store import directory_identity, mount_identity
 from .platform_support import is_link, canonical_path, native_path
 
 
@@ -537,6 +537,21 @@ def archive_staging(engine, job, *, allow_missing=False):
     return stage
 
 
+def check_destination_identity(job):
+    expected = job.get('destination_identity')
+    if expected is None:
+        return  # Older jobs only have the mount and staging checks they recorded.
+    directory = job['directory']
+    try:
+        actual = directory_identity(directory)
+    except OSError:
+        actual = None
+    if actual != expected:
+        raise SafetyError('Zielordner fehlt oder wurde ersetzt. Ursprünglichen Zielordner wiederherstellen und fortsetzen. / '
+                          'Destination folder is missing or was replaced. Restore the original folder and resume: '
+                          + directory)
+
+
 def discard(engine, identifier):
     try:
         _discard(engine, identifier)
@@ -556,6 +571,7 @@ def _discard(engine, identifier):
         for guard in job['guards']:
             if guard['path'] == job['directory'] and mount_identity(guard['path']) != guard['mount']:
                 raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
+        check_destination_identity(job)
     for root in job.get('roots') or []:
         if not root.get('staging') or root['status'] == 'done':
             continue
@@ -604,6 +620,7 @@ def transfer(engine, identifier):
                     raise SafetyError('Online-Laufwerk nicht verbunden. Wieder verbinden und danach Fortsetzen wählen; '
                                       'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' + guard['path'])
                 raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
+        check_destination_identity(job)
         directory = Path(job['directory'])
         archive = job.get('archive')
         archive_stage = None
@@ -676,6 +693,7 @@ def transfer(engine, identifier):
         store.save(job)
         for index, root in enumerate(job['roots']):
             engine.check_cancel()
+            check_destination_identity(job)
             source = Path(root['source'])
             if root['status'] == 'done':
                 cleanup_completed_stage(job, root)
@@ -745,6 +763,7 @@ def transfer(engine, identifier):
                     engine.report_transfer('uploading', source.name)
                     wait_for_writeback(stage / 'payload', engine.check_cancel)
                 engine.report_transfer('publishing', source.name)
+                check_destination_identity(job)
                 root['status'] = 'publishing'
                 store.save(job)
                 backup = engine.publish(stage / 'payload', target, job['conflict'] == 'replace' and source != target)

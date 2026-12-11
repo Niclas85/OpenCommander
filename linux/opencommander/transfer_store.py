@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import stat
 import threading
 import time
 import uuid
@@ -49,6 +50,15 @@ class TransferStore:
                    sources=[str(mount_namespace_path(path)) for path in paths],
                    directory=str(mount_namespace_path(directory)), conflict=conflict,
                    guards=guards or [], profiles=profiles or [], roots=None, move=bool(move))
+        if os.name == 'nt':
+            target_mount = next((guard['mount'] for guard in job['guards']
+                                 if Path(guard['path']) == Path(job['directory'])), None)
+            if target_mount is None:
+                target_mount = mount_identity(job['directory'])
+            if target_mount and target_mount['filesystem'].casefold() == 'ntfs':
+                identity = directory_identity(job['directory'])
+                if identity is not None:
+                    job['destination_identity'] = identity
         if archive is not None:
             job['archive'] = archive
         if legacy_staging is not None:
@@ -136,6 +146,16 @@ def mount_identity(path):
                 fields = after.split()
                 result = dict(root=str(root), filesystem=fields[0], device=fields[1])
     return result
+
+
+def directory_identity(path):
+    try:
+        info = native_path(path).stat()
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISDIR(info.st_mode):
+        return None
+    return [info.st_dev, info.st_ino, info.st_birthtime_ns]
 
 
 def guards_for(paths):

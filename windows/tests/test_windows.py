@@ -2041,3 +2041,79 @@ def test_grouped_ntfs_move_replacement_undo_resumes_after_rename(tmp_path, monke
     assert foreign.stat().st_ino == independent
     assert (foreign / 'entry').read_bytes() == b'newa'
     assert not FileEngine(state).history
+
+
+@pytest.mark.parametrize('conflict', ['keep', 'replace'])
+def test_paused_ntfs_copy_rejects_replacement_destination(tmp_path, conflict):
+    from opencommander.transfer_store import guards_for
+
+    left, right, parked, state = (tmp_path / name for name in ('left', 'right', 'parked', 'state'))
+    left.mkdir()
+    right.mkdir()
+    source, original = left / 'item.txt', right / 'item.txt'
+    source.write_bytes(b'new item')
+    original.write_bytes(b'original item')
+    engine = FileEngine(state)
+    job = engine.transfers.create([source], right, conflict, guards_for([source, right]))
+    job.update(status='paused', manual_pause=True)
+    engine.transfers.save(job)
+
+    right.rename(parked)
+    right.mkdir()
+    original.write_bytes(b'foreign item')
+    restart = FileEngine(state)
+    with pytest.raises(SafetyError, match='Destination folder is missing or was replaced'):
+        restart.transfer([source], right, job_id=job['id'])
+    blocked = restart.transfers.get(job['id'])
+    assert blocked['status'] == 'blocked' and blocked['roots'] is None
+    assert list(right.iterdir()) == [original] and original.read_bytes() == b'foreign item'
+    assert not restart.history
+
+    right.rename(tmp_path / 'foreign')
+    parked.rename(right)
+    restart.transfer([source], right, job_id=job['id'])
+    published = right / ('item (2).txt' if conflict == 'keep' else source.name)
+    assert published.read_bytes() == source.read_bytes() == b'new item'
+    if conflict == 'keep':
+        assert original.read_bytes() == b'original item'
+    assert not restart.transfers.jobs() and len(restart.history) == 1
+    restart.undo()
+    assert original.read_bytes() == b'original item'
+    assert (tmp_path / 'foreign' / source.name).read_bytes() == b'foreign item'
+
+
+def test_ntfs_copy_rechecks_destination_after_staging(tmp_path, monkeypatch):
+    from opencommander.resumable_copy import discard
+    from opencommander.transfer_store import guards_for
+
+    source, target, parked = (tmp_path / name for name in ('source.txt', 'target', 'parked'))
+    target.mkdir()
+    source.write_bytes(b'copy payload')
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], target, 'replace', guards_for([source, target]))
+    report = engine.report_transfer
+
+    def replace_before_publication(phase, name=''):
+        report(phase, name)
+        if phase == 'publishing':
+            target.rename(parked)
+            target.mkdir()
+            (target / source.name).write_bytes(b'independent target')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(engine, 'report_transfer', replace_before_publication)
+        with pytest.raises(SafetyError, match='Destination folder is missing or was replaced'):
+            engine.transfer([source], target, job_id=job['id'])
+    saved = engine.transfers.get(job['id'])
+    root = saved['roots'][0]
+    assert root['status'] == 'copying' and (parked / Path(root['staging']).name / 'payload').read_bytes() == b'copy payload'
+    with pytest.raises(SafetyError, match='Destination folder is missing or was replaced'):
+        discard(engine, job['id'])
+    assert (target / source.name).read_bytes() == b'independent target'
+    assert not engine.history
+
+    target.rename(tmp_path / 'foreign')
+    parked.rename(target)
+    engine.transfer([source], target, job_id=job['id'])
+    assert (target / source.name).read_bytes() == b'copy payload'
+    assert not engine.transfers.jobs() and len(engine.history) == 1
