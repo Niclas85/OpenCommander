@@ -2,6 +2,11 @@ from pathlib import Path
 import os
 import json
 import zipfile
+from threading import Event
+from types import SimpleNamespace
+
+import pytest
+
 from opencommander.filesystem import Entry, cloud_locations
 from opencommander import properties_ui
 
@@ -23,6 +28,33 @@ def test_fresh_properties_not_cached_size(monkeypatch, tmp_path):
     monkeypatch.setattr(properties_ui, 'invoke', invoke)
     assert properties_ui.properties(entry)['size'] == 999
     assert calls == [('properties', str(entry.path))]
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Direct OneDrive properties on Windows')
+def test_direct_onedrive_properties_accept_fresh_metadata_and_reject_a_replacement(tmp_path, monkeypatch):
+    from opencommander import cloud_trash, online_ui
+    from opencommander.operations import SafetyError
+
+    profile = dict(id='oc_fixture', kind='onedrive')
+    main = SimpleNamespace(state_dir=tmp_path, online_profiles=[profile])
+    config = online_ui.private_config_path(tmp_path)
+    config.parent.mkdir()
+    config.write_text('[oc_fixture]\ntype = onedrive\n', encoding='utf-8')
+    previous = dict(ID='old-item', Name='example.txt', Path='example.txt', IsDir=False,
+                    Size=30, ModTime='2026-12-10T09:00:00Z')
+    path = online_ui.mount_path(tmp_path, profile['id']) / previous['Name']
+    entry = Entry(previous['Name'], path, False, size=30, provider_id='old-item',
+                  provider_version=cloud_trash.version(previous))
+    updated = dict(previous, Size=99, ModTime='2026-12-11T10:00:00Z')
+    responses = [[updated], [dict(updated, ID='replacement', Size=222)]]
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'test-provider')
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *_: responses.pop(0))
+    monkeypatch.setattr(properties_ui, 'properties', lambda *_: pytest.fail('Mount metadata was read'))
+    result = properties_ui.display_properties(main, entry, Event())
+    assert result['name'] == entry.name and result['path'] == str(path)
+    assert result['size'] == 99 and result['modified'] == 1796983200
+    with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+        properties_ui.display_properties(main, entry, Event())
 
 
 def test_local_properties_without_gvfs(monkeypatch, tmp_path):

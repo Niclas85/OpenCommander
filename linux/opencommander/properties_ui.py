@@ -1,5 +1,6 @@
 """Refresh properties asynchronously; never present directory inode size as content size."""
 from datetime import datetime
+import mimetypes
 from pathlib import Path
 import stat
 import os
@@ -71,6 +72,25 @@ def properties(entry):
                     link=os.readlink(entry.path) if stat.S_ISLNK(info.st_mode) else None)
 
 
+def display_properties(main, entry, cancel):
+    if os.name == 'nt' and entry.provider_id and not (entry.directory or entry.member or entry.link):
+        from .external_cloud import profile_at_path
+        location = profile_at_path(main, entry.path, {'onedrive'})
+        if location and not location[0].get('external'):
+            from .cloud_trash import read_selected_metadata, select
+            row = read_selected_metadata(main, select(main, entry), cancel)
+            try:
+                modified = datetime.fromisoformat(row.get('ModTime', '').replace('Z', '+00:00')).timestamp()
+            except (ValueError, OverflowError, OSError, AttributeError):
+                modified = None
+            size = row.get('Size')
+            return dict(name=entry.name, path=str(entry.path),
+                        type='file', directory=False, modified=modified,
+                        size=size if type(size) is int and size >= 0 else None,
+                        content_type=mimetypes.guess_type(entry.name)[0])
+    return properties(entry)
+
+
 def format_properties(data, de=True):
     from .ui import human_size
     unknown = 'Nicht vom Dateisystem gemeldet' if de else 'Not reported by filesystem'
@@ -131,6 +151,8 @@ class PropertiesDialog(QDialog):
         metadata_text = 'Laden …' if main.language == 'de' else 'Loading …'
         size_text = ''
         metadata_pending = True
+        metadata_cancel = Event()
+        self.finished.connect(metadata_cancel.set)
         opened_identity = None
         pending_count = None
 
@@ -194,7 +216,7 @@ class PropertiesDialog(QDialog):
         close.clicked.connect(self.close)
         layout.addWidget(close)
         from .ui import Task
-        task = Task(lambda: properties(entry))
+        task = Task(lambda: display_properties(main, entry, metadata_cancel))
         def done(value, error):
             nonlocal metadata_text, metadata_pending, opened_identity, pending_count
             if isValid(self.details):

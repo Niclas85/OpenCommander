@@ -253,7 +253,7 @@ class CloudListings:
                     del self.waiters[key]
 
     @contextmanager
-    def _configuration_access(self, configuration, waiters, deadline):
+    def configuration_access(self, configuration, waiters, deadline):
         if configuration is None:
             yield
             return
@@ -294,7 +294,7 @@ class CloudListings:
             with self.lock:
                 revision = self.revision
             try:
-                with self._configuration_access(configuration, waiters, deadline):
+                with self.configuration_access(configuration, waiters, deadline):
                     rows = (query(command, waiters, deadline, provider_kind=provider_kind)
                             if provider_kind == 'iclouddrive' else query(command, waiters, deadline))
             except CloudError as error:

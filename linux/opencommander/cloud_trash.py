@@ -6,6 +6,7 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import time
 import unicodedata
 
 from .external_cloud import KINDS, config_for, profile_at_path, remote_for
@@ -113,28 +114,31 @@ def _environment():
     return {key: value for key, value in host_environment().items() if not key.upper().startswith('RCLONE_')}
 
 
-def _parent_rows(binary, config, selection, cancel):
+def _parent_rows(binary, config, selection, cancel, deadline=None):
     from .cloud_listing import query
-    import time
     parent = str(PurePosixPath(selection.relative).parent)
     command = [binary, '--config', str(config), 'lsjson', remote_for(selection.profile, '' if parent == '.' else parent),
                '--no-mimetype', '--contimeout', '8s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
     if selection.profile['kind'] == 'iclouddrive':
         command.append('--metadata')
-    return query(command, cancel, time.monotonic() + 26, environment=_environment())
+    return query(command, cancel, time.monotonic() + 26 if deadline is None else deadline, environment=_environment())
 
 
-def _current_item(binary, config, selection, cancel):
+def _current_item(binary, config, selection, cancel, *, exact_version=True, deadline=None):
     expected = unicodedata.normalize('NFC', selection.name).casefold()
-    rows = _parent_rows(binary, config, selection, cancel)
+    # Keep the same name and object ID even when the caller only needs current metadata.
+    rows = _parent_rows(binary, config, selection, cancel, deadline)
     matches = [row for row in rows if isinstance(row.get('Name'), str)
                and unicodedata.normalize('NFC', row['Name']).casefold() == expected]
-    if len(matches) != 1 or matches[0].get('Path') != selection.name or version(matches[0]) != selection.version:
+    if len(matches) != 1 or matches[0].get('Path') != selection.name:
         raise SafetyError(_CHANGED)
+    observed = version(matches[0])
+    if observed[:2] != selection.version[:2] or (exact_version and observed != selection.version):
+        raise SafetyError(_CHANGED)
+    return matches[0]
 
 
-def verify_read_selection(main, selection, cancel):
-    """Check a displayed item directly with the provider, bypassing listing caches."""
+def _read_selected_item(main, selection, cancel, *, exact_version=True, deadline=None):
     profile = selection.profile
     if profile_at_path(main, selection.path, KINDS) != (profile, selection.relative):
         raise SafetyError(_CHANGED)
@@ -144,9 +148,26 @@ def verify_read_selection(main, selection, cancel):
     binary = rclone_runtime.binary()
     if not binary:
         raise SafetyError('Cloud-Backend nicht verfügbar / Cloud backend unavailable')
-    _current_item(binary, config, selection, cancel)
-    if _identity(config, profile) != selection.identity:
+    row = _current_item(binary, config, selection, cancel, exact_version=exact_version, deadline=deadline)
+    if (profile_at_path(main, selection.path, KINDS) != (profile, selection.relative)
+            or _identity(config, profile) != selection.identity):
         raise SafetyError(_CHANGED)
+    return row
+
+
+def verify_read_selection(main, selection, cancel):
+    """Check the exact version of a displayed item before or after reading its contents."""
+    _read_selected_item(main, selection, cancel)
+
+
+def read_selected_metadata(main, selection, cancel):
+    """Read current properties of the same item, independent of any cached listing."""
+    from .cloud_listing import CloudListings
+    deadline = time.monotonic() + 26
+    if not hasattr(main, 'cloud_listings'):
+        main.__dict__.setdefault('cloud_listings', CloudListings())
+    with main.cloud_listings.configuration_access(config_for(main, selection.profile), cancel, deadline):
+        return _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline)
 
 
 def move_to_trash(main, engine, selections):
