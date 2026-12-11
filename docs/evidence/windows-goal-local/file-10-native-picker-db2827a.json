@@ -1,0 +1,29 @@
+{
+  "case": "FILE-10",
+  "product_commit": "db2827a",
+  "exe_sha256": "24da5cc065e73a365b01bb36f116171d6c07cc98601183b40fb2b6ee4e5c62a0",
+  "launch": "Full unpacked EXE with isolated profile and two synthetic files.",
+  "status": "blocked",
+  "native_dialog_visible": true,
+  "paint_visible": true,
+  "one_time_only_visible": true,
+  "separately_addressable_picker_window": false,
+  "observed_result": "The click was delivered to OpenCommander and dismissed the picker. No Paint window opened.",
+  "unchanged_hashes": {
+    "files": {
+      "AA-OpenCommander-QA.txt": "776a6dcea4be9565a8113a345944e3572a43dfa3b0b3fa501e1e7e4b75382937",
+      "BB-OpenCommander-Paint-Once-QA.png": "d203b40e02cad0e4297c1f05b804ca8088bb75b43cf42036d02b92c6b0663bd9"
+    },
+    "user_choices": {
+      ".png": {
+        "UserChoice": "654e25f25b3b0a3385d0018c4f80d6039b79a5b347cfcd81ad14504a4f524323",
+        "UserChoiceLatest": "20e936206e3bb2c8ac194d21b926d8dd88ab59ea86295cf05ac123ed6d7feee5"
+      },
+      ".txt": {
+        "UserChoice": "3404399ebc37bf8f7aed64d8e6bdd3377a8a1b46099db4cc4793e9142d6e6289",
+        "UserChoiceLatest": "eaf631e4aab1281110583b41426ff2abc9623e585f18ef5fca78ce3a8401d7aa"
+      }
+    }
+  },
+  "isolated_test_window_closed": true
+}
