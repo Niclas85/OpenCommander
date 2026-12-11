@@ -1,0 +1,90 @@
+{
+  "cases": [
+    "REG-NAS-22",
+    "REG-NAS-27"
+  ],
+  "package": {
+    "product_commit": "dd45d21",
+    "baseline_manifest_sha256": "e391b7da9dc6df9ca5a6250dcb355bd1695ab43e2ca6dd95d21fa5965d07397f",
+    "unpacked_manifest_sha256": "9a22b86379543529112ce14d489c4cef3d72f5d418800cec19fff22a59c803d1",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "acf4ba02651328d33512db0ad420039e9b1c0fbb997e6f1351ec6e6def81298a",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "acf4ba02651328d33512db0ad420039e9b1c0fbb997e6f1351ec6e6def81298a"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "c74bcfc04f38081ae55521abbfd9cfdd8f41f1fa3d38ee99883647a14087317e"
+      }
+    }
+  },
+  "transport": "Windows SMB",
+  "trigger": "Hold the second real listing of the published Unicode directory after reading its SMB entries",
+  "client": "Native Qt Windows session, package-verified bytecode, injected listing delay in QA process",
+  "pause": {
+    "id": "43f3464f38dc4db1a895db8d1e8a82b0",
+    "compact": "Zielordner wird geprüft · Daten\\Ordner-日本語 · Wartezeit 0 s",
+    "expanded": "Zielordner wird geprüft · Daten\\Ordner-日本語 · Wartezeit 1 s",
+    "directory_started": 90271.828,
+    "listings_before_pause": 2,
+    "path": "Daten\\Ordner-日本語",
+    "pending_pause": "Zielordner wird geprüft · Daten\\Ordner-日本語 · Wartezeit 2 s",
+    "pending_compact_title": "Kopieren · Daten · Pause angefordert · warte auf Dateizugriff",
+    "local_pane_navigated": true,
+    "end_state": "paused"
+  },
+  "resume": {
+    "id": "43f3464f38dc4db1a895db8d1e8a82b0",
+    "compact": "Checking destination folder · Daten\\Ordner-日本語 · Waiting 0 s",
+    "expanded": "Checking destination folder · Daten\\Ordner-日本語 · Waiting 1 s",
+    "directory_started": 90280.906,
+    "listings_before_pause": 2,
+    "path": "Daten\\Ordner-日本語",
+    "end_state": "complete"
+  },
+  "readback": {
+    "Ordner-日本語": "directory",
+    "Root.txt": "da0f06864a01110978d39c0e069e05c48018ff4814c18ed4e083aa589953e69b",
+    "Ordner-日本語/Grüße.txt": "bda61b0a575e8acf5c9b2fe51abe4461614d646aa7fbb7ec96b496b3760a0f2c"
+  },
+  "history_receipts": 1,
+  "scratch_mapping_removed": true,
+  "original_mapping_unchanged": true,
+  "screenshots": {
+    "pause-compact.png": "d60eb22052a5ff04bfe11953b07b8c072bd2f58d492e97ea7241db08ad7ef2e0",
+    "pause-expanded.png": "12c2048a7a4fa23626632c2e9a0d85b33b52f9fa1afe1c4df9b2b92617f2723c",
+    "pause-pause-pending.png": "b53492da81c9803d9a3d85c5abfc4c22aa94caebaae7020cbd6787dc4824e881",
+    "pause-settled.png": "22eda2d0a76ee9989fee4818f161531769bbdc0d1fca5485b9bdb2b8054270b3",
+    "resume-compact.png": "41ecf4cea08046c3e98929eea0626079e6613aaf1506b81448feac12981ad2af",
+    "resume-expanded.png": "d0fd5923e6d1066548c0e3b2d733d646cc058a2b9df364ece9b3cc67638d8058",
+    "resume-settled.png": "1c9e1b17f60f9680d0256ea20398192d72c9c37ff4a0bd668d065b4837c1b0aa"
+  },
+  "status": "passed",
+  "version": "Windows 0.3.25rc13 x64",
+  "package_start": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "tests": 10,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "targeted_junit_sha256": "e3ef49179ca709a7c9301b3c104bededc26216c5c2c6660610382115e7ce107d"
+}

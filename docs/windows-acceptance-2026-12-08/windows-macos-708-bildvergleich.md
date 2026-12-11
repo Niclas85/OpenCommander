@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 62 | 0 | 10 | 13 | 215 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 64 | 0 | 10 | 13 | 213 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -586,3 +586,9 @@ Nach Entfernen ausschliesslich der zusätzlichen Datei, Wiederherstellen der Ord
 ## Lokale Ordnergrösse bei wartender SMB-Abfrage
 
 REG-NAS-24 bestand mit Windows `296e5c4`. Die Laufwerksabfrage hielt an der temporären echten SMB-Zuordnung, nachdem der Prüfadapter die dortige Kontrolldatei gelesen hatte. Während die Abfrage wartete, lieferte der Pakethelfer für beide lokalen Ordner exakt 41 und 5 Byte. Die Anzeige erschien nach 359 und 859 ms ab Beginn der lokalen Prüfung. Alle drei SHA-256-Werte waren unverändert. Nach Freigabe endete die Laufwerksabfrage. Der Eingriff war ein kontrollierter Wartezustand am SMB-Zugriff des Prüfprozesses. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-24-local-folder-size-296e5c4.json) · [41 Byte links](../../build/qa-local-size-nas-296e5c4/left-during-smb.png) · [5 Byte rechts](../../build/qa-local-size-nas-296e5c4/right-during-smb.png)
+
+## Ausstehende SMB-Ordnerprüfung in dd45d21
+
+REG-NAS-22 und REG-NAS-27 bestanden mit Windows 0.3.25rc13 x64. Die native Windows-App zeigte während der abschliessenden Prüfung den relativen Pfad `Daten\Ordner-日本語` in beiden Kartenansichten. Die Wartezeit stieg von 0 auf 1 Sekunde und nach Anforderung der Pause auf 2 Sekunden. Der linke lokale Bereich blieb bedienbar. Bis zur Rückkehr der Ordnerauflistung hielt der Auftrag seine Reservierung und hatte keinen Abschlussbeleg. Das Protokoll des gespeicherten Auftrags enthielt keine laufende Prüfanzeige.
+
+Nach Neustart begann die Wartezeit bei 0 Sekunden. Ein unabhängiger UNC-Zugriff bestätigte nach dem Fortsetzen zwei SHA-256-Werte und den erwarteten Verzeichnisbaum. Genau ein Historienbeleg blieb. Zehn gezielte Tests und der direkte Start der entpackten EXE bestanden. Die kontrollierte SMB-Wartezeit wurde im nativen Qt-Prüfprozess mit dem in der EXE verifizierten Bytecode ausgelöst. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-22-27-directory-pause-dd45d21.json) · [Kompakte Karte](../../build/qa-smb-directory-pause-dd45d21/pause-compact.png) · [Ausstehende Pause](../../build/qa-smb-directory-pause-dd45d21/pause-pause-pending.png) · [Englische Karte nach Neustart](../../build/qa-smb-directory-pause-dd45d21/resume-expanded.png) · [Paketmanifest](../../build/qa-smb-directory-pause-dd45d21/artifacts/SHA256SUMS-unpacked)
