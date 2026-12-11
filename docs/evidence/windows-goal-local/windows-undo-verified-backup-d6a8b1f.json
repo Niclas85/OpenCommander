@@ -1,0 +1,107 @@
+{
+  "case": "REG-HISTORY-03",
+  "scope": "Local Windows NTFS regular-file replacement copies. Qt tests drove the app transfer queue and History undo using modules verified against the unpacked executable. The executable also passed a separate start self-test.",
+  "baseline": {
+    "commit": "6361850",
+    "exe_sha256": "91f0e89002eacd47af3afa5d777fc57efab770a878bb04f9ae14a3da289c0c80",
+    "mode": "baseline",
+    "source_override": false,
+    "frozen_modules": [
+      "windows_native",
+      "operations",
+      "history_ui",
+      "ui"
+    ],
+    "result": {
+      "corrupt_backup_was_published": true,
+      "source_unchanged": true,
+      "control_unchanged": true
+    }
+  },
+  "windows_runs": [
+    {
+      "commit": "d6a8b1f",
+      "exe_sha256": "216523b118ffd56197e1b29c6a0f255abf43d920f572ddc03fa743764cb0cc23",
+      "mode": "before-undo",
+      "source_override": false,
+      "frozen_modules": [
+        "windows_native",
+        "operations",
+        "history_ui",
+        "ui"
+      ],
+      "result": {
+        "edited_backup_stayed_private": true,
+        "visible_target_sha256_before_retry": "30e4af48343ed4e5b11ac1d072de79d7b02107894975ceda841cce472a63ab33",
+        "original_target_sha256_after_retry": "810e0a408c7146f0af24c1a05aa7fc9a34bb16fcda2b0566ff2bba739f28e58e",
+        "original_inode_restored": true,
+        "source_unchanged": true,
+        "control_unchanged": true,
+        "history_conflict_persisted": true
+      }
+    },
+    {
+      "commit": "d6a8b1f",
+      "exe_sha256": "216523b118ffd56197e1b29c6a0f255abf43d920f572ddc03fa743764cb0cc23",
+      "mode": "after-first-check",
+      "source_override": false,
+      "frozen_modules": [
+        "windows_native",
+        "operations",
+        "history_ui",
+        "ui"
+      ],
+      "result": {
+        "edited_backup_stayed_private": true,
+        "visible_target_sha256_before_retry": "30e4af48343ed4e5b11ac1d072de79d7b02107894975ceda841cce472a63ab33",
+        "original_target_sha256_after_retry": "810e0a408c7146f0af24c1a05aa7fc9a34bb16fcda2b0566ff2bba739f28e58e",
+        "original_inode_restored": true,
+        "source_unchanged": true,
+        "control_unchanged": true,
+        "history_conflict_persisted": true
+      }
+    }
+  ],
+  "package": {
+    "product_commit": "d6a8b1f",
+    "baseline_manifest_sha256": "317d5f311ca8654f5b983a351a66b4d3bffc3f61e970731bb2198301e9b32304",
+    "unpacked_manifest_sha256": "2af90591b778467ed3ebc1cd72063e5fc6fb55da724aa8b4dac7b13373cf7541",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "216523b118ffd56197e1b29c6a0f255abf43d920f572ddc03fa743764cb0cc23",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.history_ui",
+          "opencommander.operations",
+          "opencommander.windows_native"
+        ],
+        "sha256": "216523b118ffd56197e1b29c6a0f255abf43d920f572ddc03fa743764cb0cc23"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.history_ui",
+          "opencommander.operations",
+          "opencommander.windows_native"
+        ],
+        "sha256": "120e315c0d497e204a5972de16dc114422392d66bea4b8ca2d9f6e6b35035ab2"
+      }
+    }
+  },
+  "starter_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "passed": 74,
+    "junit_sha256": "38d5a5088b3a28bb1231067d72eec8fe119ccfc57143d5f006417cdafbbddaf8"
+  },
+  "screenshots": {
+    "after-first-check-conflict.png": "6da711593eceee6ff44449087527c27d5ff446d3130984591c0cfeb1777c0508",
+    "before-undo-conflict.png": "45827c04a613bf82152d2f029876f97f187ac17e924d76d07631a390b2e18274"
+  }
+}
