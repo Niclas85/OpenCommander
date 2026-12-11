@@ -395,7 +395,10 @@ class ShareDialog(QDialog):
                    'des Anbieters und widerrufe den Link bei Bedarf.' if self.german else
                    'The link may still be active at the provider. Check sharing on the provider website '
                    'and revoke the link if needed.')
-        self.main.status.setText(title + '. ' + message)
+        self.main.status.setText(
+            'Freigabe abgebrochen. Bereits erstellte Links beim Anbieter prüfen und bei Bedarf widerrufen.'
+            if self.german else
+            'Sharing cancelled. Check the provider and revoke any link it has already created if needed.')
         if os.name == 'nt':
             notice = QMessageBox(QMessageBox.Warning, title, message, QMessageBox.Ok, self.main)
             notice.setObjectName('cloudShareCancellationNotice')
@@ -424,8 +427,8 @@ def add_cloud_actions(menu, pane):
     if os.name == 'nt':
         from .cloud_trash import has_provider_identity
         pinned = not profile.get('external') and has_provider_identity(entries[0])
-        if supported and len(entries) == 1 and relative and not profile.get('external') and not pinned:
-            share.setVisible(False)
+        if supported and not profile.get('external'):
+            share.setVisible(len(entries) == 1 and (not relative or pinned))
     share.setEnabled(supported and pinned and len(entries) == 1 and bool(relative) and not main.closing)
     if not supported:
         share.setToolTip('Freigaben auf der Website des Anbieters verwalten.' if de else 'Manage sharing on the provider website.')

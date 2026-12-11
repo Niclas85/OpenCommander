@@ -1,6 +1,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 import json
+import os
 import threading
 import pytest
 from PySide6.QtWidgets import QApplication, QMenu
@@ -199,7 +200,11 @@ def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
         pane.selected = lambda: [entry, Entry('other', root / 'other', False)]
         menu = QMenu()
         cloud.add_cloud_actions(menu, pane)
-        assert not menu.actions()[-1].menu().actions()[0].isEnabled()
+        actions = menu.actions()[-1].menu().actions()
+        share = actions[0]
+        assert not share.isEnabled()
+        assert share.isVisible() == (os.name != 'nt' or not enabled)
+        assert next(action for action in actions if action.text() == 'Online-Pfad kopieren').isEnabled()
         pane.archive = root / 'file.zip'
         menu = QMenu()
         cloud.add_cloud_actions(menu, pane)
