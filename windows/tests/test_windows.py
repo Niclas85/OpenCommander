@@ -751,6 +751,66 @@ def test_ftp_undo_recognizes_server_timestamp_precision(tmp_path, monkeypatch, c
         assert not list(mount.glob('.OpenCommanderUndo-*'))
 
 
+@pytest.mark.parametrize('change', ['mount_metadata', 'file_time', 'bytes', 'endpoint', 'extra_item'])
+def test_queued_ftp_archive_undo_after_win_fsp_remount(tmp_path, monkeypatch, change):
+    from opencommander import provider_mounts, windows_mounts
+    from opencommander.platform_support import native_path
+
+    mount = tmp_path / 'ftp'
+    folder = mount / 'Docs'
+    folder.mkdir(parents=True)
+    note = folder / 'note.txt'
+    note.write_bytes(b'original')
+    original_stat = note.stat()
+    monkeypatch.setattr(provider_mounts, '_roots', {mount})
+    monkeypatch.setattr(windows_mounts, 'settle', lambda _: False)
+    monkeypatch.setattr(windows_mounts, 'webdav_mount', lambda _: None)
+    monkeypatch.setattr(windows_mounts, 'ftp_mount_identity', lambda _: 'original FTP endpoint')
+    engine = FileEngine(tmp_path / 'state')
+    operation = engine.begin('extract')
+    engine.record(operation, folder, folder, 'copy', ftp_reconnect=True)
+    engine.finish(operation)
+    assert operation['records'][0]['snapshot_version'] == 7
+
+    if change == 'bytes':
+        note.write_bytes(b'modified')
+        os.utime(note, ns=(original_stat.st_atime_ns, original_stat.st_mtime_ns))
+    if change == 'file_time':
+        os.utime(note, ns=(original_stat.st_atime_ns, original_stat.st_mtime_ns + 2_000_000_000))
+    if change == 'extra_item':
+        (folder / 'new.txt').write_bytes(b'keep me')
+    if change == 'endpoint':
+        monkeypatch.setattr(windows_mounts, 'ftp_mount_identity', lambda _: 'other FTP endpoint')
+    folder_stat = folder.stat()
+    os.utime(folder, ns=(folder_stat.st_atime_ns, folder_stat.st_mtime_ns + 2_000_000_000))
+    real_lstat = Path.lstat
+    native_mount = native_path(mount)
+
+    def remounted_lstat(path, *args, **kwargs):
+        result = real_lstat(path, *args, **kwargs)
+        if path.is_relative_to(native_mount):
+            return SimpleNamespace(**{
+                name: getattr(result, name) + 1 if name == 'st_dev' else getattr(result, name)
+                for name in dir(result) if name.startswith('st_')
+            })
+        return result
+
+    monkeypatch.setattr(Path, 'lstat', remounted_lstat)
+    reopened = FileEngine(engine.state_dir)
+    if change == 'mount_metadata':
+        reopened.undo(operation['id'])
+        assert not folder.exists()
+        recovered, = mount.glob('.OpenCommanderUndo-*/Docs/note.txt')
+        assert recovered.read_bytes() == b'original'
+    else:
+        with pytest.raises(SafetyError, match='Undo stopped'):
+            reopened.undo(operation['id'])
+        assert note.read_bytes() == (b'modified' if change == 'bytes' else b'original')
+        if change == 'extra_item':
+            assert (folder / 'new.txt').read_bytes() == b'keep me'
+        assert not list(mount.glob('.OpenCommanderUndo-*'))
+
+
 def test_ftp_archive_transfer_keeps_one_history_entry_after_resume(tmp_path, monkeypatch):
     from opencommander import windows_mounts
 

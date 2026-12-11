@@ -697,11 +697,13 @@ def transfer(engine, identifier):
             engine.report_transfer('verifying', source.name)
             record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
             if record is None:
-                engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy', root.get('backup'), cancellable=True)
+                engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy',
+                              root.get('backup'), cancellable=True, ftp_reconnect=bool(archive))
             elif (move or archive) and root['status'] == 'published' and record['snapshot'] is None:
                 # The published branch already rechecked the target against the
                 # saved copy checkpoint. Retry the proof before moving the source.
-                engine.record(operation, source, target, 'copy', root.get('backup'), cancellable=True, refresh=record)
+                engine.record(operation, source, target, 'copy', root.get('backup'), cancellable=True,
+                              refresh=record, ftp_reconnect=bool(archive))
             if archive and next(row for row in operation['records'] if row['destination'] == str(target))['snapshot'] is None:
                 raise SafetyError('Archivziel nicht verifizierbar. Nach der Wiederverbindung fortsetzen. / '
                                   f'Archive destination cannot be verified. Reconnect and resume: {target}')
