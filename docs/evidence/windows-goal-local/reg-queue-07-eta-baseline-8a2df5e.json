@@ -1,0 +1,17 @@
+{
+  "case": "REG-QUEUE-07",
+  "commit": "8a2df5e",
+  "exe_sha256": "fb717d07f2b26962f740c83604239e09398478444839fa0d6a2253f69dbe5cf5",
+  "controlled_progress": {
+    "bytes_based_seconds": 1.3333333333333333,
+    "files_based_seconds": 12.0,
+    "bytes_done": 7680,
+    "bytes_total": 10240,
+    "files_done": 2,
+    "files_total": 8
+  },
+  "actual": "Total active time 4 s \u00b7 1.9 KiB/s \u00b7 Remaining ~ 1 s",
+  "expected": "remaining time unknown",
+  "outcome": "reproduced",
+  "screenshot_sha256": "a25565098cd353a74d3f985ceae3e4aa54ed04c2cba897eb2a763980218d51b4"
+}
