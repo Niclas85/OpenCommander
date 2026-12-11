@@ -212,5 +212,33 @@
     "icloud-shared-left-cancels-waiter.png": "7ba116389f453812a95bcc7c6a9b5a36ced59862466af18b5637a02346c5807e",
     "icloud-shared-opened.png": "9d342a040e08a38eef0440f25979e3374cfa2782e6d21ae633be1198bdb8fa8c",
     "icloud-shared-refreshed.png": "27c8cd1c4b67d9e98b8767487bd6f9972ba894ae292f342fb71b82dd3d5e43a1"
+  },
+  "segmented_full_run": {
+    "tests": 848,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 8,
+    "passed": 840,
+    "partitions": 16,
+    "matched_every_collected_case": true,
+    "collection_sha256": "126852cb35d0835265d649733037c8a7c4c9d3d019d496f2f38b9ea36dd5ebc9",
+    "junit_sha256": {
+      "shard-01.xml": "43a5c615de1d6a68ef9cad03f11d4090c13331bdd7fadeebb1f8151231ea8e9d",
+      "shard-02.xml": "d51477a386db1da152a1836076a72a4ec32724b7b5423b33b84496fcf3fa30d9",
+      "shard-03.xml": "6eac83ebd918ce577314b2c0863cbce2159a0fe8bdc897c35939f6a0e1d95584",
+      "shard-04.xml": "5e6ca1023d8cdaa07c0732faf0f8ebf86e9960e7c69d3ff51ee790c094032131",
+      "shard-05.xml": "840396afed2fbdac3c07fcd45a0815306cb48ec70fd5f24379bfddcb0b481caf",
+      "shard-06.xml": "9c1b72ab3335845a7611a46e105736ac0945b7b0144a8f11a7b7b42d62f7bf82",
+      "shard-07.xml": "0f0358da45795911b4a594277fb9a65f35e6756ed0cc2b07845d7f44318b276d",
+      "shard-08.xml": "49108e3c522f2ec043bcf74b2befd180abb4df01e6199f1d855a6716d1e93ff9",
+      "shard-09.xml": "f1d4bcbc619aaefb65dd469952a11577cc25dcd6f967b15b236411ca3d9df6fe",
+      "shard-10.xml": "83d180ae025ff18e1c787640804d02c5c1be1dac4259f41226ad6824a63e24d0",
+      "shard-11.xml": "afacaa906de2001f3c4e73352236fe839f0dea6011c4d96d8244a4e495748622",
+      "shard-12.xml": "3f5947bfe5a80de0f2766c46ec7629b954beb0faf0c781ca11f45bdb1b8a1b7b",
+      "shard-13.xml": "75c0a89f967b7192c6f66988c9268e336858ced57b39cf123b04dd377aecc6d7",
+      "shard-14.xml": "e0a18c6088be9f0599b5c40b888457adad8c2ec9e7111cde2b933a2581858d56",
+      "shard-15.xml": "ae83eff9a775649a233e9e049498ca6b1784b2d8688e7e6137c2219a12c1adfe",
+      "shard-16.xml": "7da25cbcf4c18ff7098634085c5bff0ff09f220ae8379e6f8ab60e76f575472a"
+    }
   }
 }
