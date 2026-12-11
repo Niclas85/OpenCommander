@@ -2,6 +2,51 @@
 from test_ui import *
 
 
+@pytest.mark.parametrize('language, title, contents, dismiss', [
+    ('de', 'Teilen mit Link', 'diesen Ordner und seinen Inhalt', 'Abbrechen'),
+    ('en', 'Share with link', 'this folder and its contents', 'Cancel'),
+])
+def test_windows_share_folder_warning_and_cancel_follow_selected_language(window, app, monkeypatch,
+                                                                         language, title, contents, dismiss):
+    from PySide6.QtCore import QTimer, Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QLabel, QMenu
+    from types import SimpleNamespace
+    from opencommander import cloud_actions, online_ui
+    from opencommander.filesystem import Entry
+
+    window.change_language(language)
+    profile = dict(id='oc_folder', kind='drive', name='Drive')
+    window.online_profiles = [profile]
+    config = cloud_actions.config_for(window, profile)
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text('[oc_folder]\ntype = drive\n', encoding='utf-8')
+    name = 'Projektordner 日本語 %@ 100%'
+    path = online_ui.mount_path(window.state_dir, profile['id']) / name
+    entry = Entry(name, path, True, provider_id='dirID', provider_version=('dirID', True))
+    requests = []
+    monkeypatch.setattr(cloud_actions, 'share_selected', lambda *args: requests.append(args))
+    menu = QMenu(window)
+    cloud_actions.add_cloud_actions(menu, SimpleNamespace(main=window, archive=None, selected=lambda: [entry]))
+    submenu = next(item.menu() for item in menu.actions() if item.menu())
+    share = submenu.actions()[0]
+    assert share.text() == title + ' …'
+    observations = {}
+
+    def inspect_and_cancel():
+        dialog = app.activeModalWidget()
+        observations.update(title=dialog.windowTitle(), warning=dialog.message.text(),
+                            displayed_names=[item.text() for item in dialog.findChildren(QLabel)],
+                            link=dialog.url.text(), button=dialog.close_button.text())
+        QTest.mouseClick(dialog.close_button, Qt.LeftButton)
+
+    QTimer.singleShot(0, inspect_and_cancel)
+    share.trigger()
+    assert observations['title'] == title and observations['button'] == dismiss
+    assert contents in observations['warning'] and 'Drive · ' + name in observations['displayed_names']
+    assert not observations['link'] and not requests and not window.engine.history and not window.engine.transfers.jobs()
+
+
 def test_windows_archive_drop_remains_readable_by_late_shell_copy(window, app, monkeypatch, tmp_path):
     import os
     import pythoncom

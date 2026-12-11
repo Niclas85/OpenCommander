@@ -299,6 +299,11 @@ def share_link(main, profile, relative, cancel, timeout=30):
                 process.communicate()
 
 
+def _share_ui_error(error, german):
+    message, separator, english = str(error).partition(' / ')
+    return message if german or not separator else english
+
+
 class ShareDialog(QDialog):
     def __init__(self, main, profile, relative, entry, *, selection=None):
         super().__init__(main)
@@ -306,15 +311,22 @@ class ShareDialog(QDialog):
         self.selection = selection
         self.cancel = threading.Event()
         self.closed = False
-        self.setWindowTitle('Teilen mit Link' if main.language == 'de' else 'Share with link')
+        self.german = main.language == 'de'
+        de = self.german
+        self.setWindowTitle('Teilen mit Link' if de else 'Share with link')
         self.resize(620, 240)
-        de = main.language == 'de'
         layout = QVBoxLayout(self)
         title = QLabel(f'{profile.get("name", profile.get("label", "Cloud"))} · {entry.name}')
         title.setTextFormat(Qt.PlainText)
+        title.setWordWrap(True)
         layout.addWidget(title)
-        self.message = QLabel('„Link erstellen“ erstellt oder verwendet eine Freigabe. Jeder mit dem Link kann lesen; bei Ordnern auch deren Inhalt. Kein automatisches Ablaufdatum. Rechte lassen sich auf der Website des Dienstes verwalten.' if de else
-                             'Create link creates or retrieves a share. Anyone with the link can read the file or folder contents. No automatic expiry. Manage permissions on the provider website.')
+        subject = ('diesen Ordner und seinen Inhalt' if entry.directory else 'diese Datei') if de else (
+            'this folder and its contents' if entry.directory else 'this file')
+        self.message = QLabel(
+            f'Jede Person mit dem Link kann {subject} lesen. OpenCommander setzt kein Ablaufdatum. '
+            'Freigaben lassen sich auf der Website des Anbieters verwalten.' if de else
+            f'Anyone with the link can read {subject}. OpenCommander does not set an expiry date. '
+            'Manage sharing on the provider website.')
         self.message.setWordWrap(True)
         self.message.setTextFormat(Qt.PlainText)
         layout.addWidget(self.message)
@@ -324,7 +336,7 @@ class ShareDialog(QDialog):
         layout.addWidget(self.progress)
         self.url = QLineEdit()
         self.url.setReadOnly(True)
-        self.url.setPlaceholderText('Freigabelink / Share link')
+        self.url.setPlaceholderText('Freigabelink' if de else 'Share link')
         layout.addWidget(self.url)
         row = QHBoxLayout()
         self.create = QPushButton('Link erstellen' if de else 'Create link')
@@ -338,9 +350,9 @@ class ShareDialog(QDialog):
         self.open.setEnabled(False)
         self.open.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(self.url.text())))
         row.addWidget(self.open)
-        close = QPushButton('Schließen / Abbrechen' if de else 'Close / Cancel')
-        close.clicked.connect(self.reject)
-        row.addWidget(close)
+        self.close_button = QPushButton('Abbrechen' if de else 'Cancel')
+        self.close_button.clicked.connect(self.reject)
+        row.addWidget(self.close_button)
         layout.addLayout(row)
 
     def start(self):
@@ -350,7 +362,7 @@ class ShareDialog(QDialog):
         self.create.setEnabled(False)
         self.progress.show()
         self.message.setText('Freigabelink wird erstellt. Beim Abbrechen kann eine bereits angelegte Freigabe bestehen bleiben.'
-                             if self.main.language == 'de' else
+                             if self.german else
                              'Creating share link. Cancelling may leave a share that the provider has already created.')
         task = Task(lambda: share_selected(self.main, self.selection, self.cancel) if self.selection else
                     share_link(self.main, self.profile, self.relative, self.cancel))
@@ -358,8 +370,11 @@ class ShareDialog(QDialog):
             if self.closed or self.main.closing:
                 return
             self.progress.hide()
+            self.close_button.setText('Schließen' if self.german else 'Close')
             self.create.setEnabled(bool(error) and not isinstance(error, ShareOutcomeUnknown))
-            self.message.setText(str(error) if error else 'Freigabelink bereit. Jeder mit dem Link kann lesen. / Share link ready; anyone with the link can read.')
+            self.message.setText(_share_ui_error(error, self.german) if error else
+                                 ('Freigabelink bereit. Jede Person mit dem Link hat Lesezugriff.' if self.german else
+                                  'Share link ready. Anyone with the link has read access.'))
             if not error:
                 self.url.setText(link)
                 self.copy.setEnabled(True)
@@ -371,7 +386,7 @@ class ShareDialog(QDialog):
         if not self.closed and not self.progress.isHidden() and not self.main.closing:
             self.main.status.setText(
                 'Freigabe abgebrochen. Bereits erstellte Links beim Anbieter prüfen und bei Bedarf widerrufen.'
-                if self.main.language == 'de' else
+                if self.german else
                 'Sharing cancelled. Check the provider and revoke any link it has already created if needed.')
         self.closed = True
         self.cancel.set()
@@ -398,11 +413,11 @@ def add_cloud_actions(menu, pane):
               bool(entries[0].provider_version)) if os.name == 'nt' else True
     share.setEnabled(supported and pinned and len(entries) == 1 and bool(relative) and not main.closing)
     if not supported:
-        share.setToolTip('Für diesen Dienst Freigaben im Browser verwalten. / Manage sharing on the provider website.')
+        share.setToolTip('Freigaben auf der Website des Anbieters verwalten.' if de else 'Manage sharing on the provider website.')
     elif len(entries) != 1:
-        share.setToolTip('Eine Datei oder einen Ordner auswählen. / Select one file or folder.')
+        share.setToolTip('Eine Datei oder einen Ordner auswählen.' if de else 'Select one file or folder.')
     elif not pinned:
-        share.setToolTip(_UNVERIFIED_SHARE)
+        share.setToolTip(_share_ui_error(_UNVERIFIED_SHARE, de))
 
     def share_selection():
         if os.name == 'nt':
@@ -411,7 +426,7 @@ def add_cloud_actions(menu, pane):
             try:
                 selection = select(main, entries[0])
             except SafetyError as error:
-                main.status.setText(str(error))
+                main.status.setText(_share_ui_error(error, de))
                 return
         else:
             selection = None
