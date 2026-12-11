@@ -1,0 +1,391 @@
+{
+  "cases": [
+    "REG-ARCH-02",
+    "REG-ARCH-03"
+  ],
+  "correction": "7216c6a",
+  "checked_package": {
+    "product_commit": "7216c6a",
+    "archive_sha256": "9eac930a093caa8be952811df1dd4f2f805797a65681d22f73e8347ee94a14a2",
+    "file_count": 680,
+    "mode": "ZIP fully extracted and checked after resuming unpacking",
+    "bundle_dir": "unpacked/OpenCommander",
+    "exe_sha256": "f5ac694662e97dda57c7e3ae9de0b040e677517b7815f13159e3696e7a9cbea3"
+  },
+  "decoded_frozen_module_check": true,
+  "independent_ftp_remount_cases": {
+    "ftp_to_ntfs": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "destination_before_restart": {
+        "Docs (2)": {
+          "time_ns": 1796988300247856300,
+          "device": 3488306855421435856,
+          "size": 0,
+          "sha256": null,
+          "version": 1
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796988300100792800,
+          "device": 3488306855421435856,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 1
+        }
+      },
+      "undo_restored_target": true,
+      "undo_after_process_restart": true,
+      "undo_succeeded": true,
+      "destination_after_reopen": {
+        "Docs (2)": {
+          "time_ns": 1796988300247856300,
+          "device": 3488306855421435856,
+          "size": 0,
+          "sha256": null,
+          "version": 1
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796988300100792800,
+          "device": 3488306855421435856,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 1
+        }
+      },
+      "undo_status": "Completed"
+    },
+    "ntfs_to_ftp": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "destination_before_restart": {
+        "Docs (2)": {
+          "time_ns": 1796988194000000000,
+          "device": 51610852,
+          "size": 0,
+          "sha256": null,
+          "version": 6
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796988194000000000,
+          "device": 51610852,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 6
+        }
+      },
+      "undo_restored_target": true,
+      "undo_after_process_restart": true,
+      "undo_succeeded": true,
+      "destination_after_reopen": {
+        "Docs (2)": {
+          "time_ns": 1796988194000000000,
+          "device": 51610852,
+          "size": 0,
+          "sha256": null,
+          "version": 6
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796988194000000000,
+          "device": 51610852,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 6
+        }
+      },
+      "undo_status": "Completed"
+    },
+    "ftp_to_ftp": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "destination_before_restart": {
+        "Docs (2)": {
+          "time_ns": 1796988216000000000,
+          "device": 236867994,
+          "size": 0,
+          "sha256": null,
+          "version": 6
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796988216000000000,
+          "device": 236867994,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 6
+        }
+      },
+      "undo_restored_target": true,
+      "undo_after_process_restart": true,
+      "undo_succeeded": true,
+      "destination_after_reopen": {
+        "Docs (2)": {
+          "time_ns": 1796988216000000000,
+          "device": 236867994,
+          "size": 0,
+          "sha256": null,
+          "version": 6
+        },
+        "Plain (2).txt": {
+          "time_ns": 1796988216000000000,
+          "device": 236867994,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 6
+        }
+      },
+      "undo_status": "Completed"
+    },
+    "selected_member": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "destination_before_restart": {
+        "Plain (2).txt": {
+          "time_ns": 1796988241010481600,
+          "device": 521523918,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 6
+        }
+      },
+      "undo_restored_target": true,
+      "undo_after_process_restart": true,
+      "undo_succeeded": true,
+      "destination_after_reopen": {
+        "Plain (2).txt": {
+          "time_ns": 1796988241000000000,
+          "device": 521523918,
+          "size": 15,
+          "sha256": "3eef6171dc89e17530df41dd655814bdc8e67558020f3169d2a8d22001badf94",
+          "version": 6
+        }
+      },
+      "undo_status": "Completed"
+    },
+    "selected_archive_folder": {
+      "exact_target": true,
+      "source_unchanged": true,
+      "visible_status": "Completed",
+      "destination_before_restart": {
+        "Docs (2)": {
+          "time_ns": 1796988264047696700,
+          "device": 763704714,
+          "size": 0,
+          "sha256": null,
+          "version": 6
+        }
+      },
+      "undo_restored_target": true,
+      "undo_after_process_restart": true,
+      "undo_succeeded": true,
+      "destination_after_reopen": {
+        "Docs (2)": {
+          "time_ns": 1796988264000000000,
+          "device": 763704714,
+          "size": 0,
+          "sha256": null,
+          "version": 6
+        }
+      },
+      "undo_status": "Completed"
+    }
+  },
+  "grouped_archive_undo": {
+    "Empty.zip": {
+      "status": "Archiv enth\u00e4lt keine Eintr\u00e4ge / Archive contains no entries",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Corrupt.zip": {
+      "status": "File is not a zip file",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Valid.zip": {
+      "status": "Completed",
+      "target_clean": false,
+      "staging_calls": 1,
+      "source_unchanged": true,
+      "history_count": 1,
+      "unicode_and_empty_folder": true,
+      "grouped_entries": [
+        "Docs",
+        "Plain.txt"
+      ],
+      "mounted_metadata_before_process_restart": {
+        ".": {
+          "device": 3556187233,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796988113000000000,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 3556187233,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796988113000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 3556187233,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796988113000000000,
+          "sha256": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+        }
+      },
+      "separate_process_undo": true,
+      "mounted_metadata_after_process_restart": {
+        ".": {
+          "device": 3556187233,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796988113000000000,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 3556187233,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796988113000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 3556187233,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796988113000000000,
+          "sha256": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+        }
+      },
+      "stored_proof_version": 6,
+      "stored_proof_exists": true,
+      "recovery_payload_unchanged": true,
+      "undo_restored_target": true,
+      "undo_status": "Completed"
+    },
+    "mutated_server_bytes_after_close": false,
+    "source_hashes": {
+      "Corrupt.zip": "78f011e7a94548ab24c411ab7ea133070f165dc877b5b59014317aac3782a2a8",
+      "Empty.zip": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+      "Original control.txt": "85f6261e490d6e5f4d6e1e090ac348f44d82b889e4b6e4809a878978a328de49",
+      "Valid.zip": "93464e402a41924458cf0117f0d8abeab16dff9cd985763e19a7016bb64a9b76"
+    },
+    "source_control_after_undo": true,
+    "windows_exe_sha256": "f5ac694662e97dda57c7e3ae9de0b040e677517b7815f13159e3696e7a9cbea3"
+  },
+  "modified_member_and_partial_undo": {
+    "Empty.zip": {
+      "status": "Archiv enth\u00e4lt keine Eintr\u00e4ge / Archive contains no entries",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Corrupt.zip": {
+      "status": "File is not a zip file",
+      "target_clean": true,
+      "staging_calls": 0,
+      "source_unchanged": true,
+      "history_count": 0
+    },
+    "Valid.zip": {
+      "status": "Completed",
+      "target_clean": false,
+      "staging_calls": 1,
+      "source_unchanged": true,
+      "history_count": 1,
+      "unicode_and_empty_folder": true,
+      "grouped_entries": [
+        "Docs",
+        "Plain.txt"
+      ],
+      "mounted_metadata_before_process_restart": {
+        ".": {
+          "device": 600179971,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796988247959640100,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 600179971,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796988247000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 600179971,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796988247000000000,
+          "sha256": "15b0f304f994b7f970bd7d96a1f9245d80eec7d6aeaa24cfabb465fa8aec3d6f"
+        }
+      },
+      "separate_process_undo": true,
+      "mounted_metadata_after_process_restart": {
+        ".": {
+          "device": 600179971,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796988247000000000,
+          "sha256": null
+        },
+        "Empty": {
+          "device": 600179971,
+          "mode": 16895,
+          "size": 0,
+          "mtime_ns": 1796988247000000000,
+          "sha256": null
+        },
+        "Pr\u00fcfung \u65e5\u672c\u8a9e.txt": {
+          "device": 600179971,
+          "mode": 33206,
+          "size": 39,
+          "mtime_ns": 1796988247000000000,
+          "sha256": "2fc523e10630319793b3021b58a4eabf190329578afea7ff9f52e6bfa053abe3"
+        }
+      },
+      "stored_proof_version": 6,
+      "stored_proof_exists": true,
+      "undo_safely_preserved_published_data": true,
+      "unmodified_member_reverted": true,
+      "remaining_entry_reverted_after_restoring_bytes": true,
+      "undo_restored_target": true,
+      "undo_status": "Undo stopped: file changed or cannot be verified.\nTEST_MOUNT\\target\\Docs"
+    },
+    "mutated_server_bytes_after_close": true,
+    "source_hashes": {
+      "Corrupt.zip": "78f011e7a94548ab24c411ab7ea133070f165dc877b5b59014317aac3782a2a8",
+      "Empty.zip": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+      "Original control.txt": "85f6261e490d6e5f4d6e1e090ac348f44d82b889e4b6e4809a878978a328de49",
+      "Valid.zip": "deb373f44c7e65a1f7e8cb14966ecf104d68e9e197896c8b9bdb1e73f4c09417"
+    },
+    "source_control_after_undo": true,
+    "windows_exe_sha256": "f5ac694662e97dda57c7e3ae9de0b040e677517b7815f13159e3696e7a9cbea3"
+  },
+  "actual_ftp_interruption_during_publish": {
+    "case": "REG-ARCH-03",
+    "real_local_ftp_server_stopped": true,
+    "one_published_root": true,
+    "other_root_absent": true,
+    "control_unchanged": true,
+    "source_unchanged": true,
+    "visible_error": "[WinError 1117] Die Anforderung konnte wegen eines E/A-Ger\u00e4tefehlers nicht ausgef\u00fchrt werden",
+    "queued_before_restart": 0,
+    "queued_after_restart": 0,
+    "stored_grouped_history_count": 1,
+    "exe_sha256": "f5ac694662e97dda57c7e3ae9de0b040e677517b7815f13159e3696e7a9cbea3"
+  },
+  "screenshot_count": 21,
+  "linux_fingerprint_control": "Two existing Linux fingerprint formats match. Copy and persistent undo passed.",
+  "full_suite_state": "Running separately. Results are not included in this evidence."
+}
