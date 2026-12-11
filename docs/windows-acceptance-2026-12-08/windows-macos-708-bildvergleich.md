@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 31 | 0 | 11 | 10 | 248 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 31 | 1 | 11 | 10 | 247 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -342,3 +342,5 @@ REG-XP-117 bestand für beide Einstiege. Der direkte Eintrag steht im Bereich «
 REG-XP-071 bestand für die drei Anmeldefehler jeweils mit erfolgreicher und fehlgeschlagener simulierter Browserübergabe. Die Anmeldeanweisung blieb sichtbar. Die Browser-Rückmeldung erschien direkt am Webbutton. Eine echte Apple-Anmeldung und ein nativ synchronisierter iCloud-Ordner stehen weiterhin separat zur Prüfung aus. [Meldungen gleichzeitig sichtbar](../../build/qa-icloud-parity-package-2ee3560/reg-xp-071-code-opened.png) · [Fehlgeschlagener Browserstart](../../build/qa-icloud-parity-package-2ee3560/reg-xp-071-code-failed.png)
 
 Der Start-Selbsttest der EXE und 36 gezielte Windows-Tests bestanden. Das ZIP enthält 677 geprüfte Dateien. SHA-256 ist `2502118303ee2ea0fa43af55332f3eb00e49e0f228f229a1c0205e2573a43971`. [Windows-x64-ZIP](../../build/qa-icloud-parity-package-2ee3560/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-icloud-parity-package-2ee3560/artifacts/SHA256SUMS) · [36 gezielte Prüfungen](../../build/qa-icloud-parity-package-2ee3560/targeted.xml)
+
+REG-XP-063 ist in `2ee3560` reproduziert. Je ein abgebrochener und ein zurückgesetzter OAuth-Anlauf für Google Drive und Dropbox hinterliessen einen eigenen, ungespeicherten Konfigurationsabschnitt. Das bestehende Testprofil und sein Abschnitt blieben bei allen vier Varianten unverändert. Das Backend und der Browserstart waren simuliert. [Vier Abbruch- und Neustartvarianten](../evidence/windows-goal-local/reg-xp-063-windows-2ee3560.json)

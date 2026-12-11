@@ -1,0 +1,50 @@
+{
+  "product_commit": "2ee3560",
+  "modules_verified": [
+    "online_ui",
+    "server_connections",
+    "public_oauth",
+    "ui"
+  ],
+  "variants": {
+    "drive-cancel": {
+      "discarded_attempt_left_config": true,
+      "existing_profile_retained": true,
+      "original_configuration_bytes_preserved": false,
+      "simulated_browser_signal_sent": true,
+      "backend_calls": [
+        "create",
+        "update"
+      ]
+    },
+    "drive-restart": {
+      "discarded_attempt_left_config": true,
+      "existing_profile_retained": true,
+      "original_configuration_bytes_preserved": false,
+      "simulated_browser_signal_sent": false,
+      "backend_calls": [
+        "create"
+      ]
+    },
+    "dropbox-cancel": {
+      "discarded_attempt_left_config": true,
+      "existing_profile_retained": true,
+      "original_configuration_bytes_preserved": false,
+      "simulated_browser_signal_sent": true,
+      "backend_calls": [
+        "create",
+        "update"
+      ]
+    },
+    "dropbox-restart": {
+      "discarded_attempt_left_config": true,
+      "existing_profile_retained": true,
+      "original_configuration_bytes_preserved": false,
+      "simulated_browser_signal_sent": false,
+      "backend_calls": [
+        "create"
+      ]
+    }
+  },
+  "scope": "Isolated synthetic rclone OAuth state. No accounts, tokens or callback URLs were recorded."
+}
