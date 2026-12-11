@@ -586,6 +586,53 @@ def test_windows_smb_shortened_staging_preserves_verified_identity(fixture, monk
     assert len(reopened.history) == 1
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows SMB checkpoint ownership')
+@pytest.mark.parametrize('remove_identity', [True, False])
+def test_windows_smb_checks_completed_file_identity_before_writing_next_file(fixture, monkeypatch, remove_identity):
+    from opencommander import resumable_copy as copies
+
+    engine, source, target = fixture
+    monkeypatch.setattr(copies, 'is_windows_smb_partial', lambda _: True)
+    a = source / 'Étage' / '01 Grüße.txt'
+    b = a.with_name('02 other.txt')
+    a.parent.mkdir()
+    a.write_bytes(b'first payload')
+    b.write_bytes(b'second payload')
+    job = engine.transfers.create([a.parent], target, 'keep', guards_for([a.parent, target]))
+    previous_report = engine.report_transfer
+
+    def pause_after_first(phase, name=''):
+        previous_report(phase, name)
+        if phase == 'copying' and name == a.name and engine.transfer_metrics['files_done'] == 1:
+            engine.pause.set()
+            engine.manual_pause = True
+            raise Cancelled('checkpointed first file')
+
+    engine.report_transfer = pause_after_first
+    with pytest.raises(Cancelled):
+        run(engine, job)
+    saved = engine.transfers.get(job['id'])
+    partial = Path(saved['roots'][0]['staging']) / 'payload' / a.name
+    checkpoint = engine.transfers.file(job['id'], 0, a.name)
+    assert checkpoint['complete'] and checkpoint['smb_partial_identity']
+    if remove_identity:
+        del checkpoint['smb_partial_identity']
+        engine.transfers.checkpoint(job['id'], 0, a.name, checkpoint)
+    else:
+        partial.rename(source / 'moved-original.txt')
+        partial.write_bytes(a.read_bytes())
+
+    restarted = FileEngine(engine.state_dir)
+    reason = 'SMB partial file has no recorded identity' if remove_identity else 'SMB partial file was replaced'
+    with pytest.raises(SafetyError, match=reason) as caught:
+        run(restarted, saved)
+    assert a.name in str(caught.value)
+    assert not partial.with_name(b.name).exists()
+    assert partial.read_bytes() == a.read_bytes()
+    assert not (target / a.parent.name).exists()
+    assert not restarted.history
+
+
 def test_changed_completed_staged_file_is_not_published(fixture):
     engine, source, target = fixture
     folder = source / 'folder'

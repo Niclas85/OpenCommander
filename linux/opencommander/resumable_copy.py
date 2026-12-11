@@ -183,6 +183,37 @@ def smb_partial_identity(info):
     return [info.st_dev, info.st_ino, info.st_birthtime_ns]
 
 
+def smb_identity_missing_message(path, german):
+    reason = 'SMB-Zwischendatei konnte dem Auftrag nicht zugeordnet werden' if german else 'SMB partial file has no recorded identity'
+    return f'{reason}: {path}'
+
+
+class MissingSmbIdentity(SafetyError):
+    def __init__(self, path):
+        self.path = str(path)
+        super().__init__(smb_identity_missing_message(path, True) + ' / ' + smb_identity_missing_message(path, False))
+
+
+def verify_smb_identity(target, saved, info=None):
+    expected = saved.get('smb_partial_identity')
+    if not expected:
+        raise MissingSmbIdentity(target)
+    if smb_partial_identity(target.lstat() if info is None else info) != expected:
+        raise SafetyError(f'SMB-Zwischendatei wurde ersetzt / SMB partial file was replaced: {target}')
+
+
+def preflight_completed_smb_files(engine, job, index, root, stage):
+    for relative, saved in engine.transfers.checkpoints(job['id'], index).items():
+        if (not saved.get('complete') or not stat.S_ISREG(saved['source'][0])
+                or not (root.get('smb_identity_tracked') or 'smb_partial_identity' in saved)):
+            continue
+        engine.check_cancel()
+        path = Path(relative)
+        if path.drive or path.root or '..' in path.parts:
+            raise SafetyError(f'Ungültiger SMB-Zwischenstand / Invalid SMB checkpoint path: {relative}')
+        verify_smb_identity(native_path(stage / 'payload' / path), saved)
+
+
 def verify_saved_file(engine, target, size, expected):
     engine.transfer_metrics.pop('verification_source', None)
     baseline = engine.transfer_metrics['resume_bytes_checked']
@@ -263,6 +294,8 @@ def copy_file(engine, source, target):
         engine.copy_metadata(source, target)
     elif stat.S_ISREG(info.st_mode):
         if saved['complete']:
+            if job['roots'][index].get('smb_identity_tracked') or 'smb_partial_identity' in saved:
+                verify_smb_identity(target, saved)
             verify_saved_file(engine, target, info.st_size, saved['digest'])
             verify_read_source(engine, source, saved['digest'])
         else:
@@ -286,11 +319,7 @@ def copy_file(engine, source, target):
                     with os.fdopen(open_regular(target, os.O_RDONLY), 'rb') as previous:
                         partial_info = os.fstat(previous.fileno())
                         if smb_partial:
-                            expected_identity = saved.get('smb_partial_identity')
-                            if not expected_identity:
-                                raise SafetyError(f'SMB-Zwischendatei nicht zugeordnet / SMB partial file has no recorded identity: {target}')
-                            if smb_partial_identity(partial_info) != expected_identity:
-                                raise SafetyError(f'SMB-Zwischendatei wurde ersetzt / SMB partial file was replaced: {target}')
+                            verify_smb_identity(target, saved, partial_info)
                         while True:
                             engine.check_cancel()
                             block = previous.read(1024 * 1024)
@@ -353,8 +382,8 @@ def copy_file(engine, source, target):
                             fd = open_regular(target, os.O_WRONLY | os.O_APPEND)
                             try:
                                 opened = os.fstat(fd)
-                                if smb_partial and smb_partial_identity(opened) != expected_identity:
-                                    raise SafetyError(f'SMB-Zwischendatei wurde ersetzt / SMB partial file was replaced: {target}')
+                                if smb_partial:
+                                    verify_smb_identity(target, saved, opened)
                                 if opened.st_size != offset or (smb_partial and signature(opened) != signature(partial_info)):
                                     raise SafetyError(f'Zwischenstand geändert / Partial copy changed: {target}')
                             except BaseException:
@@ -786,6 +815,7 @@ def transfer(engine, identifier):
             job['last_error'] = job['error']
         engine.report_transfer('resuming' if engine.transfer_metrics['resume_files_total'] else 'copying')
         job.update(status='running', error=None, manual_pause=False)
+        job.pop('smb_identity_missing_path', None)
         store.save(job)
         for index, root in enumerate(job['roots']):
             engine.check_cancel()
@@ -822,6 +852,8 @@ def transfer(engine, identifier):
                         raise SafetyError('Legacy staging requires inspection; original or payload not identifiable')
                 else:
                     stage = make_private_directory(directory, '.OpenCommanderTransfer-')
+                    if is_windows_smb_partial(stage):
+                        root['smb_identity_tracked'] = True
                 root.update(status='copying', staging=str(stage), target=str(target))
                 store.save(job)
                 if move and not exists(target):
@@ -841,6 +873,8 @@ def transfer(engine, identifier):
             if target.parent != directory:
                 raise SafetyError('Invalid copy destination')
             if root['status'] == 'copying':
+                if root.get('smb_identity_tracked') or is_windows_smb_partial(stage):
+                    preflight_completed_smb_files(engine, job, index, root, stage)
                 engine.resuming_copy = (job, index, source)
                 engine.deferred_copy_checks = []
                 try:
@@ -915,6 +949,9 @@ def transfer(engine, identifier):
         raise
     except Exception as error:
         job.update(status='blocked', error=str(error))
+        job.pop('smb_identity_missing_path', None)
+        if isinstance(error, MissingSmbIdentity):
+            job['smb_identity_missing_path'] = error.path
         job['last_error'] = str(error)
         job['errors'] = (job.get('errors', []) + [dict(time=time.time(), message=str(error))])[-20:]
         store.save(job)
