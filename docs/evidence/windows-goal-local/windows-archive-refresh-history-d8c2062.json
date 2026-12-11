@@ -1,0 +1,130 @@
+{
+  "package": {
+    "product_commit": "d8c2062",
+    "archive_sha256": "3fd91c39662ec8f5b367d154d9ff5a494e024cc5a4921faf6a4330c1801dd96d",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "89825b8ca03f2d2a1aad12303a82f2641b3d5c83590c103864b19cff1d555bfd"
+  },
+  "frozen_exe_startup": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "source_tests": {
+    "tests": 40,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0
+  },
+  "predecessor_suite": {
+    "tests": 794,
+    "skipped": 8,
+    "failures": 1,
+    "errors": 0
+  },
+  "predecessor_automatic_refresh_lost_status_reproduced": true,
+  "cloud_archive_with_concurrent_refresh": {
+    "case": "REG-ARCH-07",
+    "controlled_provider_transport": true,
+    "product_commit": "d8c2062",
+    "exe_sha256": "89825b8ca03f2d2a1aad12303a82f2641b3d5c83590c103864b19cff1d555bfd",
+    "results": {
+      "open_before_read": {
+        "old_entry_selected": true,
+        "same_size_same_timestamp": true,
+        "fresh_provider_version_checks": 1,
+        "reads": [],
+        "stale_archive_blocked": true,
+        "published_replacement_bytes": false,
+        "automatic_refresh_injected": false,
+        "partial_copy_or_history_created": false,
+        "local_control_unchanged": true
+      },
+      "open_after_read": {
+        "old_entry_selected": true,
+        "same_size_same_timestamp": true,
+        "fresh_provider_version_checks": 2,
+        "reads": [
+          "listing"
+        ],
+        "stale_archive_blocked": true,
+        "published_replacement_bytes": false,
+        "automatic_refresh_injected": true,
+        "partial_copy_or_history_created": false,
+        "local_control_unchanged": true
+      },
+      "extract_before_read": {
+        "old_entry_selected": true,
+        "same_size_same_timestamp": true,
+        "fresh_provider_version_checks": 1,
+        "reads": [],
+        "stale_archive_blocked": true,
+        "published_replacement_bytes": false,
+        "automatic_refresh_injected": false,
+        "partial_copy_or_history_created": false,
+        "local_control_unchanged": true
+      },
+      "extract_after_read": {
+        "old_entry_selected": true,
+        "same_size_same_timestamp": true,
+        "fresh_provider_version_checks": 2,
+        "reads": [
+          "unpack"
+        ],
+        "stale_archive_blocked": true,
+        "published_replacement_bytes": false,
+        "automatic_refresh_injected": false,
+        "partial_copy_or_history_created": false,
+        "local_control_unchanged": true
+      },
+      "fresh_control": {
+        "reads": [
+          "listing",
+          "listing",
+          "unpack",
+          "listing"
+        ],
+        "provider_checks": 8,
+        "exact_content_and_fresh_process_undo": true
+      }
+    }
+  },
+  "packaged_ftp_resume_and_undo": {
+    "grouped_undo_after_second_restart": true,
+    "real_ftp_server_loss": true,
+    "completed_root_retained": true,
+    "unfinished_job_persisted": true,
+    "fresh_process_resume": true,
+    "regrouped_into_original_history": true,
+    "protected_source_and_neighbor": true,
+    "both_destination_contents_verified": true,
+    "exe_sha256": "89825b8ca03f2d2a1aad12303a82f2641b3d5c83590c103864b19cff1d555bfd",
+    "completed_one_history_group": true,
+    "restored_same_job": true,
+    "resumed_with_visible_button": true,
+    "staging_removed": true
+  },
+  "packaged_floating_history": {
+    "exe_sha256": "89825b8ca03f2d2a1aad12303a82f2641b3d5c83590c103864b19cff1d555bfd",
+    "visible_separate_history_window": true,
+    "reversible_copy_via_ctrl_z_in_separate_window": true,
+    "source_and_control_bytes_unchanged": true,
+    "clicked_native_qt_reattach_control": true,
+    "history_panel_docked": true
+  },
+  "latest_windows_view_count": 21,
+  "linux_archive_control_passed": true,
+  "latest_suite": {
+    "tests": 794,
+    "passed": 786,
+    "skipped": 8,
+    "failures": 0,
+    "errors": 0,
+    "evidence": "build/qa-cloud-archive-refresh-d8c2062/windows-regression.xml"
+  }
+}

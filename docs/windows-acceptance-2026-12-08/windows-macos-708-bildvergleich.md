@@ -21,6 +21,8 @@ Die Windows-Aufnahmen stammen aus der vollständig entpackten EXE. Beide Ansicht
 
 Die 19 Ansichten stammen aus dem vollständig entpackten Prüf-ZIP von `d400052`. Die Übersicht enthält Sprache, Modus, Abmessung und SHA-256 jeder Aufnahme. [Aufnahmen und Prüfsummen](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/captures.json)
 
+Im aktuellen Windows-Hauptfenster richtet sich die Datumsspalte nach der Breite der Dateiliste. Bei breitem Ordnerbaum und schmaler Dateiliste priorisiert die Ansicht den Namen, die Grösse und den Typ. Die Mac-Referenz zeigt das Datum bei ihrer gezeigten Baum- und Fensterbreite. [Windows-Hauptfenster](../../build/qa-cloud-archive-refresh-d8c2062/windows-screenshots/main-en-light-1.png)
+
 ## Abnahme und offene Varianten
 
 Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte Fälle aus den jeweils angegebenen Windows-Paketen. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
@@ -28,7 +30,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 22 | 0 | 10 | 4 | 264 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 22 | 0 | 11 | 4 | 263 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -258,3 +260,15 @@ Der erneute lesende Datenträgercheck zeigte das USB-Laufwerk E: mit exFAT, Stat
 In REG-AUTH-01 lehnte ein eigener SFTP-Server das falsche Testpasswort ab. Die App meldete den Fehler verständlich und liess den Dialog zur Korrektur offen. Mit gültigen Zugangsdaten öffnete sie den ausgewählten Startordner und las die Testdatei bytegleich. Die beiden synthetischen Passwörter fehlten in der gespeicherten Konfiguration, Historie und den Prüfprotokollen. [SFTP-Testbeleg](../evidence/windows-goal-local/reg-auth-01-03-sftp-and-google-22a55e1.json) · [Abgelehnte Anmeldung](../../build/qa-cloud-archive-version-22a55e1/sftp-wrong-password.png) · [Verbundener Startordner](../../build/qa-cloud-archive-version-22a55e1/sftp-connected-control-folder.png)
 
 REG-AUTH-03 bestätigte, dass die Google-Expertenoption beim Ausschalten beide Eingaben löscht. Eine danach einzeln eingegebene Client-ID führte vor dem Browserstart zur Meldung über das fehlende Secret. Für den Wechsel zwischen zwei echten Google-Registrierungen fehlen dafür autorisierte Testregistrierungen. [Google-Testbeleg](../evidence/windows-goal-local/reg-auth-01-03-sftp-and-google-22a55e1.json) · [Meldung im Dialog](../../build/qa-cloud-archive-version-22a55e1/google-oauth-incomplete-settings.png)
+
+## Aktuelles Windows-Paket d8c2062
+
+Eine Hintergrundaktualisierung konnte die Prüfung eines Cloud-Archivs in `22a55e1` unterbrechen. In diesem Fall blieb der Ordner geöffnet und der Status zeigte «Bereit». Der automatisierte Nachtest reproduzierte den fehlenden Hinweis mit gezielt ausgelöster Aktualisierung. `d8c2062` hält die Archivprüfung während dieser Aktualisierung aktiv. Im Nachtest des entpackten Pakets erschien nach Freigabe des Lesens die erwartete Versionsmeldung. Auch die drei übrigen Gegenproben, die frische Auswahl und Rückgängig nach App-Neustart bestanden. [Vorher-Nachher-Belege](../evidence/windows-goal-local/windows-archive-refresh-history-d8c2062.json) · [Status im Nachtest](../../build/qa-cloud-archive-refresh-d8c2062/cloud-archive-open_after_read.png)
+
+Die 680 Dateien des Windows-x64-ZIP wurden nach dem Entpacken geprüft. Die EXE bestand den Starttest und lieferte 21 Ansichten. Weitere Nachtests bestätigten den FTP-Abbruch mit Fortsetzen und gruppiertem Rückgängig, die lokale Linux-ZIP-Extraktion und 40 gezielte Windows-Regressionsprüfungen. SHA-256 des ZIP ist `3fd91c39662ec8f5b367d154d9ff5a494e024cc5a4921faf6a4330c1801dd96d`. [Windows-x64-ZIP](../../build/qa-cloud-archive-refresh-d8c2062/windows/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-cloud-archive-refresh-d8c2062/windows/artifacts/SHA256SUMS) · [21 Ansichten](../../build/qa-cloud-archive-refresh-d8c2062/windows-screenshots/captures.json) · [Gezielte Windows-Tests](../../build/qa-cloud-archive-refresh-d8c2062/cloud-archive-refresh-targeted.xml) · [Linux-Kontrolle](../../build/qa-cloud-archive-refresh-d8c2062/linux-archive-controls.log)
+
+Der Windows-Gesamtlauf für `d8c2062` endete nach 392,61 Sekunden mit 786 bestandenen und 8 übersprungenen Tests. Der Gesamtlauf des vorherigen Builds `22a55e1` hatte den gezielt korrigierten Fehler bei der Hintergrundaktualisierung gefunden. [Windows-Gesamtlauf](../../build/qa-cloud-archive-refresh-d8c2062/windows-regression.xml) · [Gezielte Reproduktion in 22a55e1](../../build/qa-cloud-archive-version-22a55e1/windows-predecessor-refresh-repro.log)
+
+Beim Nachtest der abgetrennten Historie machte Strg+Z die eigene NTFS-Kopie rückgängig. Quelle und Kontrolldatei blieben bytegleich. Die Schaltfläche dockte das separate Historienfenster wieder an. [Historie vor Rückgängig](../../build/qa-cloud-archive-refresh-d8c2062/history-detached-before-undo.png) · [Historie nach Andocken](../../build/qa-cloud-archive-refresh-d8c2062/history-reattached-after-undo.png)
+
+Im aktuellen Paket bestätigten drei NTFS- und zwei HTTPS-WebDAV-Kopien gemeinsam die Zustände 1/1, 4/4, 4/2, 2/2 und 0/2. Beim Senken des Limits liefen begonnene Aufträge weiter. Alle fünf Zielprüfsummen stimmten. 50 weitere NTFS-Kopien füllten zwei Seiten. Aufräumen entfernte alle abgeschlossenen Karten und blendete die Navigation aus. Verlauf, Daten und ein pausierter Auftrag blieben erhalten. Die Nachweise verwendeten die native Windows-Qt-Oberfläche mit abgeglichenem Inhalt des Pakets. [Warteschlange und Prüfsummen](../evidence/windows-goal-local/windows-708-transfer-controls-d8c2062.json) · [Seite 2/2](../../build/qa-cloud-archive-refresh-d8c2062/transfer-page-before-clear.png) · [Aufgeräumte Warteschlange](../../build/qa-cloud-archive-refresh-d8c2062/transfer-page-after-clear.png)
