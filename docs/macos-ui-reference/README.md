@@ -1,12 +1,12 @@
 # Mac-Bildreferenz für OpenCommander unter Windows
 
-Die PNGs stammen aus früheren macOS-Abnahmen. Sie lassen sich unter Windows direkt öffnen. Für den Funktionsabgleich gilt der dokumentierte Stand von macOS Build 708. Neue Aufnahmen aus Build 708 stehen noch aus.
+Die PNGs stammen aus früheren macOS-Abnahmen. Die Bilder zeigen ausschliesslich OpenCommander-Fenster und -Dialoge. Sie lassen sich unter Windows direkt öffnen. Für den Funktionsabgleich gilt der dokumentierte Stand von macOS Build 708. Neue Aufnahmen aus Build 708 stehen noch aus.
 
 [Windows-Ziel zum Kopieren](Windows-Codex-Ziel.txt) · [Windows-Abnahme und Funktionsabgleich mit Build 708](../opencommander-windows-codex-uebergabe-2026-12-08.md#funktionsabgleich-mit-macos-build-708)
 
 | Mac-Aufnahme | Was unter Windows zu vergleichen ist |
 | --- | --- |
-| [Hauptfenster in Hell, Build 542](01-hauptfenster-hell-build542.png) | Farbgruppen der Werkzeugleiste, Orte-Leiste, zweiteiliges Fenster, aktiver Rahmen, Tabs, Pfad und Navigation, Baum, Namensfilter, Sortierspalten, Scrollleisten. Der Windows-Vergleich beschränkt sich auf das OpenCommander-Fenster. |
+| [Hauptfenster in Hell, Build 542](01-hauptfenster-hell-build542.png) | Farbgruppen der Werkzeugleiste, Orte-Leiste, zweiteiliges Fenster, aktiver Rahmen, Tabs, Pfad und Navigation, Baum, Namensfilter, Sortierspalten, Scrollleisten. |
 | [Suche im hellen Fenster, QA-Aufnahme](02-suche-im-hellen-fenster.png) | Eigener Suchbutton, Dialog über dem Zweifensterlayout und Eingabefelder im Kontext des aktiven Ordners. |
 | [Suche im dunklen Fenster, QA-Aufnahme](03-suche-im-dunklen-fenster.png) | Kontrast im Dialog und abgedunkelter Hintergrund. |
 | [Suchdialog in Dunkel, Detailaufnahme](04-suche-dunkel-detail.png) | Suchpfad, Dateinamenmuster und standardmässig abgewählte Gross-/Kleinschreibung. Die Windows-Suche soll im aktiven Pfad starten, den Pfad ändern lassen und Treffer samt Pfad anzeigen. |
