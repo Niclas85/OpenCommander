@@ -1,0 +1,57 @@
+{
+  "package": {
+    "product_commit": "3d0e034",
+    "archive_sha256": "ff3a993beedd6cfdd8f004f3b06fb987a82eb614ce9e81a3f9e174e3296b8db6",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812"
+  },
+  "unpacked_exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "before_9ff52fd": {
+    "case": "REG-ARCH-04",
+    "same_source_pane": true,
+    "ftp_back_and_forward": true,
+    "nested_parent_paths": true,
+    "native_unicode_preview_byte_identical": true,
+    "extracted_one_member": true,
+    "undo_restored_target": true,
+    "corrupt_archive_error": true,
+    "source_upload_hashes_unchanged": true,
+    "stale_read_did_not_change_local_pane": true,
+    "local_choice_saved_after_reopening_window": true,
+    "temporary_archive_copy_created": false,
+    "open_with_passes_remote_path_directly": true,
+    "mac_expected_save_dialog": false,
+    "exe_sha256": "e81fcb2c483d04fe3582e9654132519a5b24720da55ee8d31eceb158e7afc07e"
+  },
+  "after_3d0e034": {
+    "case": "REG-ARCH-04",
+    "same_source_pane": true,
+    "ftp_back_and_forward": true,
+    "nested_parent_paths": true,
+    "native_unicode_preview_byte_identical": true,
+    "extracted_one_member": true,
+    "undo_restored_target": true,
+    "corrupt_archive_error": true,
+    "source_upload_hashes_unchanged": true,
+    "stale_read_did_not_change_local_pane": true,
+    "local_choice_saved_after_process_restart": true,
+    "temporary_archive_copy_created": false,
+    "open_with_save_dialog_visible": true,
+    "canceled_save_no_download_or_picker": true,
+    "saved_copy_sha256_matches_ftp": true,
+    "saved_copy_retained_after_app_picker_cancel": true,
+    "no_open_with_target_staging_left": true,
+    "app_picker_interface_verified_with_recording_adapter": true,
+    "qt_save_dialog_rendered": true,
+    "exe_sha256": "3e4b9e231f693c36a97715c1f146aa643d3fd1d2256cd684355f88e8d5e65812"
+  }
+}
