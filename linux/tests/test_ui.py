@@ -4642,3 +4642,18 @@ def test_resume_all_keeps_previous_error_when_provider_binding_is_missing(window
         assert saved['roots'] is None and not window.engine.history
         assert file.read_bytes() == original and not (target / file.name).exists()
     store.delete(job['id'])
+
+
+def test_transfer_shows_partial_verification_bytes_separately(window):
+    source, target = (pane.directory for pane in window.panes)
+    job = window.engine.transfers.create([source / 'Grüße.txt'], target, 'keep')
+    card = window.transfers.add(job)
+    card.state = 'running'
+    card.metrics = dict(phase='checking_partial', name='Grüße.txt', bytes_done=1024, bytes_total=4096,
+                        files_done=1, files_total=4, partial_bytes_checked=1024, partial_bytes_total=2048)
+    details = card.render()
+    assert 'Geprüfter Zwischenstand: 1.0 KiB / 2.0 KiB' in details
+    assert '1 / 4 Dateien' in details and card.progress.value() == 25
+    card.metrics = dict(card.metrics, phase='copying')
+    assert 'Geprüfter Zwischenstand' not in card.render()
+    window.engine.transfers.delete(job['id'])

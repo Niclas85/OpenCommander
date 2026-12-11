@@ -268,6 +268,10 @@ class TransferCard(QFrame):
                 details = f'{label} · {check_percent}% · {human_size(checked)} / {human_size(total)}\n{value["name"]}'
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label} {check_percent}%')
+            elif phase == 'checking_partial' and value.get('partial_bytes_total'):
+                checked = human_size(value['partial_bytes_checked'])
+                check_total = human_size(value['partial_bytes_total'])
+                details += f'\n{"Geprüfter Zwischenstand" if de else "Checked partial data"}: {checked} / {check_total}'
             elif phase == 'publishing':
                 if self.state == 'running':
                     self.progress.setRange(0, 0)

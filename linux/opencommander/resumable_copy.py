@@ -265,6 +265,8 @@ def copy_file(engine, source, target):
                                 raise SafetyError(f'Unvollständige Datei stimmt nicht überein / Partial data mismatch: {target}')
                             digest.update(block)
                             offset += len(block)
+                            engine.transfer_metrics.update(partial_bytes_checked=offset,
+                                                           partial_bytes_total=partial_info.st_size)
                             engine.report_transfer('checking_partial', source.name)
                         if offset < info.st_size and mounted and os.name == 'nt' and not device:
                             engine.check_cancel()
