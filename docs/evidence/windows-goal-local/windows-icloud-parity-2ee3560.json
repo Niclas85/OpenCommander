@@ -1,0 +1,157 @@
+{
+  "package": {
+    "product_commit": "2ee3560",
+    "archive_sha256": "2502118303ee2ea0fa43af55332f3eb00e49e0f228f229a1c0205e2573a43971",
+    "file_count": 677,
+    "mode": "Both EXEs rebuilt using the 0.3.25rc13 Windows specs. Unchanged files were verified and reused from 58f9957.",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "2162e85b9067a59dfca2f4d18d53a83da13ac7720a8e3c9f024db7e2596f1cab",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.connections_ui",
+          "opencommander.online_ui"
+        ],
+        "sha256": "2162e85b9067a59dfca2f4d18d53a83da13ac7720a8e3c9f024db7e2596f1cab"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.connections_ui",
+          "opencommander.online_ui"
+        ],
+        "sha256": "7db06d304f4b4c7f99eada5117eee7cf7e034c65c0068e89ece1e86f2d2b0afb"
+      }
+    },
+    "omitted_python_cache_entries": []
+  },
+  "smoke_test": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted": {
+    "passed": 36,
+    "junit_sha256": "b8221c59d5a6ae9a064f3d1e9ec0be054d96cfb42f9a901ed520e5c7a4f3c10e"
+  },
+  "screenshots_from_exe": {
+    "connections-de-light-1": {
+      "sha256": "beb2165dfc29182890e108e87031973e4eeab1883f83bab666a9d476bc9c797d",
+      "pixels": [
+        780,
+        480
+      ]
+    },
+    "connections-en-dark-1.5": {
+      "sha256": "caf7fd42280500f61dfa5c27f10d6fbc5536caee7945db37e7213127bfeb3800",
+      "pixels": [
+        1170,
+        720
+      ]
+    },
+    "icloud-de-light-1": {
+      "sha256": "190d0f9dc4ab94a18949ca0b5fbab4c02c1480bfb95d190c5f863a384126405d",
+      "pixels": [
+        760,
+        520
+      ]
+    },
+    "icloud-en-dark-1.5": {
+      "sha256": "744a29db98f79ef18899473ecd18a83ae349cfa7c6c5ebcd1d9e6d300dbf57cc",
+      "pixels": [
+        1140,
+        780
+      ]
+    }
+  },
+  "windows_qt_matching_bundle": {
+    "REG-XP-117": {
+      "case": "REG-XP-117",
+      "windows_build": "2ee3560",
+      "matched_frozen_modules": [
+        "ui",
+        "connections_ui",
+        "online_ui",
+        "controls"
+      ],
+      "language": "de",
+      "visible_general_route": true,
+      "visible_direct_icloud_route": true,
+      "verified_by_mouse_and_keyboard": true,
+      "saved_profiles_after_cancellation": 0,
+      "account_access_attempted": false
+    },
+    "REG-XP-071": {
+      "expired-opened": {
+        "before": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+        "after": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+        "existing_instruction_preserved": true,
+        "saved_profiles": 0,
+        "separate_browser_feedback": "iCloud-Webansicht geöffnet.",
+        "attempted_web_url": "https://www.icloud.com/iclouddrive/",
+        "browser_dispatch": "synthetic"
+      },
+      "expired-failed": {
+        "before": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+        "after": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+        "existing_instruction_preserved": true,
+        "saved_profiles": 0,
+        "separate_browser_feedback": "Browser konnte nicht geöffnet werden. Bitte Standardbrowser prüfen und erneut versuchen.",
+        "attempted_web_url": "https://www.icloud.com/iclouddrive/",
+        "browser_dispatch": "synthetic"
+      },
+      "approval-opened": {
+        "before": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+        "after": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+        "existing_instruction_preserved": true,
+        "saved_profiles": 0,
+        "separate_browser_feedback": "iCloud-Webansicht geöffnet.",
+        "attempted_web_url": "https://www.icloud.com/iclouddrive/",
+        "browser_dispatch": "synthetic"
+      },
+      "approval-failed": {
+        "before": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+        "after": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+        "existing_instruction_preserved": true,
+        "saved_profiles": 0,
+        "separate_browser_feedback": "Browser konnte nicht geöffnet werden. Bitte Standardbrowser prüfen und erneut versuchen.",
+        "attempted_web_url": "https://www.icloud.com/iclouddrive/",
+        "browser_dispatch": "synthetic"
+      },
+      "code-opened": {
+        "before": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "after": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "existing_instruction_preserved": true,
+        "saved_profiles": 0,
+        "separate_browser_feedback": "iCloud-Webansicht geöffnet.",
+        "attempted_web_url": "https://www.icloud.com/iclouddrive/",
+        "browser_dispatch": "synthetic"
+      },
+      "code-failed": {
+        "before": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "after": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "existing_instruction_preserved": true,
+        "saved_profiles": 0,
+        "separate_browser_feedback": "Browser konnte nicht geöffnet werden. Bitte Standardbrowser prüfen und erneut versuchen.",
+        "attempted_web_url": "https://www.icloud.com/iclouddrive/",
+        "browser_dispatch": "synthetic"
+      }
+    }
+  },
+  "windows_qt_screenshot_hashes": {
+    "reg-xp-071-approval-before.png": "7c683aba3b256822e66061182ed18c7da0e1c6473981cacafcef7a94b0206a8b",
+    "reg-xp-071-approval-failed.png": "d0dfcb54b1e6993431f03dbf224a55118d7469f25ee5d4553c7e5b7923d026a7",
+    "reg-xp-071-approval-opened.png": "2581d050471bca4240ddcba7d9d7fbb1a9ff173bdbd34445caf43b42e52688c2",
+    "reg-xp-071-code-before.png": "f8cfe25a23067338cd8c76d84e0a68a73dad4cea490327ac66ee65c9e260f338",
+    "reg-xp-071-code-failed.png": "8c7ae3ea3e45a1a645ad753a77833ee013098cd1d3d8dd0a3b5be94df441260a",
+    "reg-xp-071-code-opened.png": "e60708064001c55dcfe56f0c175a8606c34942b57e41c2a1d787dd0daa9846aa",
+    "reg-xp-071-expired-before.png": "b9885d4ed38bcc64192205ac6fade88403145a78af46bb7ff2492d051f6ceb01",
+    "reg-xp-071-expired-failed.png": "667cf8576f57be2c28a0047c4fef0ce87a6dc748384f50bdefcfb99878c1b7bd",
+    "reg-xp-071-expired-opened.png": "bac6f463a6e5ff05bde72305a7b99c905d5daecd5dbc79f8d523677e3fbb971e",
+    "reg-xp-117-connections-de.png": "0d75abcfac10f6c7879f13a9281a6ca8af6fb6a3824e6de6972639a7fb0ba22c",
+    "reg-xp-117-icloud-after-direct-entry.png": "1d0c65998a51676f457d4d5d7556e75e83998c6422658d8b7afed9ba111ca14b",
+    "reg-xp-117-icloud-after-general-entry.png": "92eba3b3b47263215251f410e4a54984162b79beb3e7c69ac5a19e5c131e09e1"
+  }
+}
