@@ -1413,6 +1413,73 @@ def test_ftp_archive_open_with_uses_the_selected_local_copy(window, app, monkeyp
     assert not list(destination.parent.glob('.OpenCommanderTransfer-*'))
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows provider archive verification')
+@pytest.mark.parametrize('action', ['open', 'extract'])
+@pytest.mark.parametrize('change', ['before', 'after', None])
+def test_cloud_archive_uses_the_displayed_provider_version(window, app, monkeypatch, action, change):
+    from zipfile import ZipFile
+    from opencommander import cloud_trash, online_ui, operations, ui
+    from opencommander.cloud_listing import CloudRows
+    from opencommander.filesystem import Entry
+
+    pane, target = window.panes
+    profile = {'id': 'oc_testArchive', 'kind': 'drive', 'name': 'Test Drive'}
+    window.online_profiles = [profile]
+    mounted = online_ui.mount_path(window.state_dir, profile['id'])
+    mounted.mkdir(parents=True)
+    path = mounted / 'archive.zip'
+    with ZipFile(path, 'w') as archive:
+        archive.writestr('test.txt', 'original content')
+    original = path.read_bytes()
+    listed = {'ID': 'expected-version', 'Name': path.name, 'Path': path.name,
+              'Size': len(original), 'IsDir': False, 'ModTime': '2026-12-11T09:00:00Z'}
+    entry = Entry(path.name, path, False, len(original), provider_id=listed['ID'],
+                  provider_version=cloud_trash.version(listed))
+    monkeypatch.setattr(ui, 'remote_location', lambda directory: directory == mounted)
+    monkeypatch.setattr(online_ui, 'list_cloud', lambda *args: CloudRows([entry]))
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash, '_identity', lambda *_: 'fixture-account')
+    state = {'changed': change == 'before', 'checks': 0, 'reads': 0}
+
+    def server_rows(*_):
+        state['checks'] += 1
+        return [dict(listed, ID='different-version') if state['changed'] else listed]
+
+    def after_read(read):
+        def wrapped(*args, **kwargs):
+            state['reads'] += 1
+            result = read(*args, **kwargs)
+            if change == 'after':
+                state['changed'] = True
+            return result
+        return wrapped
+
+    monkeypatch.setattr(cloud_trash, '_parent_rows', server_rows)
+    monkeypatch.setattr(ui, 'archive_listing', after_read(ui.archive_listing))
+    monkeypatch.setattr(operations, '_unpack_members', after_read(operations._unpack_members))
+    pane.navigate(mounted)
+    wait(app, lambda: pane.proxy.rowCount() == 1 and pane.loading_bar.isHidden())
+    pane.table.selectRow(0)
+    if action == 'open':
+        pane.open_entry(entry)
+    else:
+        window.extract_selected()
+    wait(app, lambda: not window.tasks and not window.busy and pane.loading_bar.isHidden())
+    if change is not None:
+        assert pane.archive is None and pane.directory == mounted
+        assert not (target.directory / 'test.txt').exists()
+        assert not window.engine.history
+        assert not list(target.directory.glob('.OpenCommanderTransfer-*'))
+        assert 'Cloud item or connection changed' in window.status.text()
+    elif action == 'open':
+        assert pane.archive == path and pane.proxy.rowCount() == 1
+    else:
+        assert (target.directory / 'test.txt').read_text() == 'original content'
+        assert len(window.engine.history) == 1
+    assert state['checks'] == (1 if change == 'before' else 2)
+    assert state['reads'] == (0 if change == 'before' else 1)
+
+
 def test_text_preview_retains_prefix_at_utf8_boundary_and_explains_binary(window):
     root = window.panes[0].directory
     path = root / 'limit.txt'

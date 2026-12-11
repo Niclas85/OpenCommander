@@ -446,6 +446,7 @@ class Pane(QFrame):
         self.navigation, self.nav_index = [], -1
         self.generation = 0
         self.load_cancel = threading.Event()
+        self.cloud_archive_selections = {}
         self.remote = False
         self.setObjectName('pane')
         self.setProperty('side', str(number))
@@ -702,7 +703,7 @@ class Pane(QFrame):
     def location(self):
         return (self.directory, self.archive, self.prefix)
 
-    def navigate(self, directory, archive=None, prefix='', remember=True):
+    def navigate(self, directory, archive=None, prefix='', remember=True, *, archive_rows=None):
         self.main.activate(self)
         directory = Path(os.path.abspath(directory))
         previous_directory, previous_archive, previous_prefix = self.location()
@@ -739,7 +740,7 @@ class Pane(QFrame):
             self.watcher.addPath(str(directory))
         self.main.settings.setValue(f'pane{self.number}', str(directory))
         self.sync_tree()
-        self.refresh()
+        self.refresh(archive_rows=archive_rows)
 
     def tree_directory_loaded(self, *_):
         if any(getattr(pane.table, 'file_drag', None) for pane in self.main.panes):
@@ -791,7 +792,7 @@ class Pane(QFrame):
         self.retry_loading.show()
         self.message.setText('Abgebrochen / Cancelled')
 
-    def refresh(self, automatic=False):
+    def refresh(self, automatic=False, *, archive_rows=None):
         if getattr(self.main, "closing", False):
             return
         if not automatic:
@@ -803,6 +804,7 @@ class Pane(QFrame):
         self.generation += 1
         generation = self.generation
         directory, archive, prefix = self.location()
+        archive_selection = self.cloud_archive_selections.get(archive)
         self.message.setText(self.main.tr_key('loading'))
         if getattr(self, 'listed_location', None) != self.location():
             self.model.replace([])
@@ -841,7 +843,11 @@ class Pane(QFrame):
                 rows = list_cloud(self.main, profile, directory, cancel)
                 return CloudRows([entry for entry in rows if hidden or not entry.name.startswith('.')],
                                  getattr(rows, 'warning', ''))
-            return archive_listing(archive, prefix) if archive else listing(directory, hidden, cancel=cancel)
+            if archive:
+                if archive_rows is not None:
+                    return archive_rows
+                return self.read_archive(archive, prefix, archive_selection, cancel)
+            return listing(directory, hidden, cancel=cancel)
         task = Task(work)
         def done(entries, error):
             timer.stop()
@@ -934,9 +940,53 @@ class Pane(QFrame):
         elif entry.directory:
             self.navigate(entry.path)
         elif is_archive(entry.path):
-            self.navigate(entry.path.parent, entry.path)
+            try:
+                selected_archive = self.main.cloud_archive_selection(entry)
+            except SafetyError as error:
+                self.message.setText(str(error))
+                self.main.status.setText(str(error))
+                return
+            if selected_archive is None:
+                self.navigate(entry.path.parent, entry.path)
+            else:
+                self.open_cloud_archive(entry.path, selected_archive)
         else:
             self.main.open_entry(entry)
+
+    def read_archive(self, path, prefix, selection, cancel):
+        if selection is None:
+            return archive_listing(path, prefix)
+        from .cloud_trash import verify_read_selection
+        verify_read_selection(self.main, selection, cancel)
+        rows = archive_listing(path, prefix)
+        verify_read_selection(self.main, selection, cancel)
+        return rows
+
+    def open_cloud_archive(self, path, selection):
+        self.load_cancel.set()
+        self.load_cancel = threading.Event()
+        self.generation += 1
+        generation = self.generation
+        cancel = self.load_cancel
+        self.message.setText(self.main.tr_key('loading'))
+        self.loading_bar.show()
+        self.stop_loading.show()
+        task = Task(lambda: self.read_archive(path, '', selection, cancel))
+
+        def done(rows, error):
+            if generation != self.generation or cancel.is_set() or self.main.closing:
+                return
+            self.loading_bar.hide()
+            self.stop_loading.hide()
+            if error:
+                self.message.setText(str(error))
+                self.main.status.setText(str(error))
+                return
+            self.cloud_archive_selections[path] = selection
+            self.navigate(path.parent, path, archive_rows=rows)
+
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.main.start_background(task)
 
     def retranslate(self):
         if os.name == 'nt':
@@ -1725,11 +1775,28 @@ class MainWindow(QMainWindow):
             if identity(archive) != archive_id:
                 raise SafetyError('Das Archiv wurde geändert. / The archive changed.')
 
+        versions = [pane.cloud_archive_selections[archive] for pane in self.panes
+                    if archive in pane.cloud_archive_selections]
+        cloud_selection = versions[0] if versions else None
+        if any(version != cloud_selection for version in versions):
+            self.status.setText('Online-Archiv wurde geändert. Neu öffnen. / Cloud archive changed. Reopen it.')
+            return
         self.run_archive_extraction(archive, directory, [entry.member for entry in entries],
-                                    prefix=prefix, conflict=mode, check_target=check_target, check_archive=check_archive)
+                                    prefix=prefix, conflict=mode, check_target=check_target,
+                                    check_archive=check_archive, cloud_selection=cloud_selection)
+
+    def cloud_archive_selection(self, entry):
+        if os.name != 'nt':
+            return None
+        from .cloud_trash import select
+        from .external_cloud import KINDS, profile_at_path
+        matched = profile_at_path(self, entry.path, KINDS)
+        if matched and not matched[0].get('external'):
+            return select(self, entry)
+        return None
 
     def run_archive_extraction(self, archive, directory, members, *, check_target,
-                               prefix='', conflict='keep', check_archive=lambda: None):
+                               prefix='', conflict='keep', check_archive=lambda: None, cloud_selection=None):
         from .online_ui import mount_path
 
         profiles = []
@@ -1744,15 +1811,27 @@ class MainWindow(QMainWindow):
 
         def extract():
             check_archive()
+
+            def check_source():
+                if cloud_selection is not None:
+                    from .cloud_trash import verify_read_selection
+                    verify_read_selection(self, cloud_selection, self.engine.cancel)
+
             if profiles:
                 from .windows_mounts import ftp_mount_identity
                 connection = ftp_mount_identity(directory)
                 if connection is None:
                     raise SafetyError('FTP-Verbindung zum Entpacken erneut öffnen / Reopen the FTP connection to extract')
+                source_version = None
+                if cloud_selection is not None:
+                    from hashlib import sha256
+                    version = [cloud_selection.identity, cloud_selection.version]
+                    source_version = sha256(json.dumps(version).encode()).hexdigest()
                 return self.engine.queue_ftp_archive(archive, directory, members, prefix, conflict,
-                                                     check_target, connection, profiles)
+                                                     check_target, connection, profiles,
+                                                     check_source=check_source, source_version=source_version)
             self.engine.extract_zip(archive, directory, members, prefix=prefix,
-                                    conflict=conflict, check_target=check_target)
+                                    conflict=conflict, check_target=check_target, check_source=check_source)
 
         def ready(job):
             if job is not None:
@@ -1957,6 +2036,7 @@ class MainWindow(QMainWindow):
         directory = Path(directory or other.directory)
         members = None
         archive = pane.archive
+        cloud_selection = pane.cloud_archive_selections.get(archive)
         if archive:
             selected = pane.selected()
             members = [entry.member for entry in selected] if selected else ([pane.prefix] if pane.prefix else None)
@@ -1965,12 +2045,18 @@ class MainWindow(QMainWindow):
             if not entry or not is_archive(entry.path):
                 return
             archive = entry.path
+            try:
+                cloud_selection = self.cloud_archive_selection(entry)
+            except SafetyError as error:
+                self.status.setText(str(error))
+                return
         try:
             check_target = self.archive_destination_guard(directory)
         except (OSError, SafetyError) as error:
             self.status.setText(str(error))
             return
-        self.run_archive_extraction(archive, directory, members, check_target=check_target)
+        self.run_archive_extraction(archive, directory, members, check_target=check_target,
+                                    cloud_selection=cloud_selection)
 
     def undo(self, operation_id=None):
         if self.busy:

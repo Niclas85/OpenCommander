@@ -933,14 +933,17 @@ class FileEngine:
             self.finish(operation)
 
     def queue_ftp_archive(self, archive_path, directory, members, prefix, conflict, check_target,
-                          ftp_identity, profiles):
+                          ftp_identity, profiles, *, check_source=lambda: None, source_version=None):
         from .archives import open_archive
         from .transfer_store import guards_for
 
         check_target()
         self.check_cancel()
+        check_source()
         selection = sorted(members) if members else None
         request = dict(source=str(archive_path), members=selection, prefix=prefix, ftp=ftp_identity)
+        if source_version is not None:
+            request['source_version'] = source_version
         existing = next((job for job in self.transfers.jobs()
                          if job.get('archive') and job['directory'] == str(directory)
                          and job['conflict'] == conflict and job['archive']['request'] == request), None)
@@ -956,6 +959,7 @@ class FileEngine:
                 _unpack_members(archive, entries, native_path(stage), members, prefix, self.check_cancel,
                                 lambda count, name: self.progress(count, name))
                 self.check_cancel()
+                check_source()
                 check_target()
                 children = sorted(stage.iterdir())
                 if not children:
@@ -969,13 +973,14 @@ class FileEngine:
                 raise
 
     def extract_zip(self, archive_path, directory, members=None, *, prefix='',
-                    conflict='keep', check_target=lambda: None):
+                    conflict='keep', check_target=lambda: None, check_source=lambda: None):
         """Stage selected members, then publish top-level entries with undo support."""
         from contextlib import ExitStack
         from .archives import open_archive
 
         check_target()
         self.check_cancel()
+        check_source()
         with ExitStack() as opened:
             archive = opened.enter_context(open_archive(archive_path))
             entries = checked_members(archive)
@@ -983,10 +988,10 @@ class FileEngine:
                 raise SafetyError('Archiv enthält keine Einträge / Archive contains no entries')
             self.check_cancel()
             self._extract_archive_members(archive_path, archive, entries, Path(directory), members,
-                                          prefix, conflict, check_target, opened.close)
+                                          prefix, conflict, check_target, check_source, opened.close)
 
     def _extract_archive_members(self, archive_path, archive, entries, directory, members,
-                                 prefix, conflict, check_target, close_archive):
+                                 prefix, conflict, check_target, check_source, close_archive):
         check_target()
         operation = self.begin('extract')
         operation['inputs'] = [str(archive_path)]
@@ -1002,6 +1007,7 @@ class FileEngine:
             _unpack_members(archive, entries, payload, members, prefix, self.check_cancel, progress)
             # The original archive may itself be a replacement destination on Windows.
             close_archive()
+            check_source()
             for child in sorted(payload.iterdir()):
                 check_target()
                 replace = conflict == 'replace'

@@ -133,6 +133,22 @@ def _current_item(binary, config, selection, cancel):
         raise SafetyError(_CHANGED)
 
 
+def verify_read_selection(main, selection, cancel):
+    """Check a displayed item directly with the provider, bypassing listing caches."""
+    profile = selection.profile
+    if profile_at_path(main, selection.path, KINDS) != (profile, selection.relative):
+        raise SafetyError(_CHANGED)
+    config = config_for(main, profile)
+    if _identity(config, profile) != selection.identity:
+        raise SafetyError(_CHANGED)
+    binary = rclone_runtime.binary()
+    if not binary:
+        raise SafetyError('Cloud-Backend nicht verfügbar / Cloud backend unavailable')
+    _current_item(binary, config, selection, cancel)
+    if _identity(config, profile) != selection.identity:
+        raise SafetyError(_CHANGED)
+
+
 def move_to_trash(main, engine, selections):
     operation = engine.begin('provider_trash')
     try:

@@ -852,6 +852,27 @@ def test_ftp_archive_transfer_keeps_one_history_entry_after_resume(tmp_path, mon
     assert not (destination / 'A').exists() and not (destination / 'B.txt').exists()
 
 
+def test_ftp_archive_queue_reuses_only_the_same_cloud_source_version(tmp_path):
+    destination = tmp_path / 'target'
+    destination.mkdir()
+    archive = tmp_path / 'input.zip'
+    engine = FileEngine(tmp_path / 'state')
+
+    def queue(version, content):
+        with zipfile.ZipFile(archive, 'w') as package:
+            package.writestr('entry.txt', content)
+        return engine.queue_ftp_archive(archive, destination, None, '', 'keep', lambda: None,
+                                        'ftp fixture', [], source_version=version)
+
+    first = queue('first cloud version', b'old data')
+    assert queue('first cloud version', b'old data')['id'] == first['id']
+    second = queue('new cloud version', b'new data')
+    assert second['id'] != first['id']
+    assert queue('new cloud version', b'new data')['id'] == second['id']
+    assert (Path(first['archive']['stage']) / 'entry.txt').read_bytes() == b'old data'
+    assert (Path(second['archive']['stage']) / 'entry.txt').read_bytes() == b'new data'
+
+
 def test_cancel_queued_ftp_archive_removes_only_its_local_staging(tmp_path, monkeypatch):
     from opencommander import windows_mounts
     from opencommander.resumable_copy import discard
