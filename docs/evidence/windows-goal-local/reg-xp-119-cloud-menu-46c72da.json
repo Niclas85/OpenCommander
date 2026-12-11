@@ -1,0 +1,136 @@
+{
+  "case": "REG-XP-119",
+  "expected": "The direct share action appears only for a verified object. Copy path remains available; cancelling makes no provider request.",
+  "status": "passed after correction",
+  "method": "Native Windows Qt with package bytecode verified against its source. Controlled listing, clipboard sink and provider transport.",
+  "baseline": {
+    "commit": "1037e1c",
+    "exe_sha256": "f312153634ecfa47fad6edc215736589bf0f0c584eaa147b3817cc57929f1940",
+    "observations": {
+      "Missing ID": {
+        "share_visible": true,
+        "share_enabled": false,
+        "copied_path": "/Missing ID"
+      },
+      "Empty ID": {
+        "share_visible": true,
+        "share_enabled": false,
+        "copied_path": "/Empty ID"
+      },
+      "Shortcut ID": {
+        "share_visible": true,
+        "share_enabled": true,
+        "copied_path": "/Shortcut ID"
+      },
+      "Valid folder": {
+        "share_visible": true,
+        "share_enabled": true,
+        "copied_path": "/Valid folder",
+        "cancelled": true,
+        "initial_url": ""
+      },
+      "Missing version": {
+        "share_visible": true,
+        "share_enabled": false,
+        "copied_path": "/Valid folder"
+      },
+      "Mismatched version": {
+        "share_visible": true,
+        "share_enabled": true,
+        "copied_path": "/Valid folder"
+      },
+      "Link entry": {
+        "submenu": false
+      }
+    },
+    "provider_requests": []
+  },
+  "retest": {
+    "commit": "46c72da",
+    "exe_sha256": "a0c379a1b9fd9dbb73b83682ea18eeb8e16065dc7d7745237d417fec55018b78",
+    "observations": {
+      "Missing ID": {
+        "share_visible": false,
+        "share_enabled": false,
+        "copied_path": "/Missing ID"
+      },
+      "Empty ID": {
+        "share_visible": false,
+        "share_enabled": false,
+        "copied_path": "/Empty ID"
+      },
+      "Shortcut ID": {
+        "share_visible": false,
+        "share_enabled": false,
+        "copied_path": "/Shortcut ID"
+      },
+      "Valid folder": {
+        "share_visible": true,
+        "share_enabled": true,
+        "copied_path": "/Valid folder",
+        "cancelled": true,
+        "initial_url": ""
+      },
+      "Missing version": {
+        "share_visible": false,
+        "share_enabled": false,
+        "copied_path": "/Valid folder"
+      },
+      "Mismatched version": {
+        "share_visible": false,
+        "share_enabled": false,
+        "copied_path": "/Valid folder"
+      },
+      "Link entry": {
+        "submenu": false
+      }
+    },
+    "provider_requests": []
+  },
+  "package": {
+    "product_commit": "46c72da",
+    "baseline_manifest_sha256": "858f050047282d23d6a1e6aac78fb580a3741998b5178bdb9a69e1b64c47761b",
+    "unpacked_manifest_sha256": "934fc60c2789d47414067dbb788f1fade418e9bebe3d4e053903818189c37fc2",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "a0c379a1b9fd9dbb73b83682ea18eeb8e16065dc7d7745237d417fec55018b78",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions",
+          "opencommander.cloud_trash"
+        ],
+        "sha256": "a0c379a1b9fd9dbb73b83682ea18eeb8e16065dc7d7745237d417fec55018b78"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_actions",
+          "opencommander.cloud_trash"
+        ],
+        "sha256": "e1afd6a8ef5aefc4d5cc4567b74d5519b6744c34b7263da48268dcd966b8bcd3"
+      }
+    }
+  },
+  "actual_package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused_tests": {
+    "passed": 49,
+    "junit": "build/qa-share-unverified-46c72da/focused.xml",
+    "sha256": "3b24e8d5f1b18a99110c06d60c3741bf37ae34a2fcf555bc81ecacb6293d6cb7"
+  },
+  "screenshots": {
+    "build/qa-share-unverified-46c72da/1037e1c/missing-id-menu.png": "b65d26923fe28d513f0d012e91194367af9a84baaf8621b90d657851ae1a5c55",
+    "build/qa-share-unverified-46c72da/1037e1c/valid-folder-confirmation.png": "4c51a5ceaa61ff93bc569062540198fb1172d7e74c53e8ed77d8c204648fb141",
+    "build/qa-share-unverified-46c72da/1037e1c/valid-folder-menu.png": "b65d26923fe28d513f0d012e91194367af9a84baaf8621b90d657851ae1a5c55",
+    "build/qa-share-unverified-46c72da/46c72da/missing-id-menu.png": "b8eb220805716ea50d3cede7ee7f54fe30b42398dd822bf260b26f4ee9c9336b",
+    "build/qa-share-unverified-46c72da/46c72da/valid-folder-confirmation.png": "4c51a5ceaa61ff93bc569062540198fb1172d7e74c53e8ed77d8c204648fb141",
+    "build/qa-share-unverified-46c72da/46c72da/valid-folder-menu.png": "b65d26923fe28d513f0d012e91194367af9a84baaf8621b90d657851ae1a5c55"
+  },
+  "local_reproduction_script": "build/qa-share-unverified-46c72da/verify.py"
+}
