@@ -1,0 +1,30 @@
+{
+  "package": {
+    "product_commit": "22a55e1",
+    "archive_sha256": "ae121f86dc908bb28d2223692a42791641a83cd740a80a996116a2ddf4fa5e4e",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "e7c4efbdf5ddcf42666ccaff8b91a9bd11812c95fd72610cc1a9ebeb0fa02978"
+  },
+  "sftp": {
+    "case": "REG-AUTH-01",
+    "exe_sha256": "e7c4efbdf5ddcf42666ccaff8b91a9bd11812c95fd72610cc1a9ebeb0fa02978",
+    "normal_server_authentication": true,
+    "wrong_password_rejected": true,
+    "retry_available": true,
+    "first_attempt_created_no_profile": true,
+    "separate_fixture_known_hosts_verified": true,
+    "valid_password_reopened_intended_folder": true,
+    "fixture_bytes_verified": true,
+    "password_absent_from_settings_history_and_logs": true
+  },
+  "google_expert": {
+    "case": "REG-AUTH-03",
+    "exe_sha256": "e7c4efbdf5ddcf42666ccaff8b91a9bd11812c95fd72610cc1a9ebeb0fa02978",
+    "toggling_expert_mode_clears_id_and_secret": true,
+    "incomplete_pair_reported_before_browser": true,
+    "private_backend_config_unchanged": true,
+    "two_live_oauth_registrations_checked": false
+  }
+}

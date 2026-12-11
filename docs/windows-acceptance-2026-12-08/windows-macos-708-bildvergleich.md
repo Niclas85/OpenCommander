@@ -28,7 +28,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 21 | 0 | 10 | 3 | 266 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 22 | 0 | 10 | 4 | 264 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -252,3 +252,9 @@ Der kontrollierte Provider-Transport von REG-ARCH-07 lieferte ein anderes ZIP mi
 Das ZIP aus `22a55e1` wurde unter Windows vollständig entpackt. Alle 680 Dateien und der Starttest der EXE wurden bestätigt. Die SHA-256 des ZIP lautet `ae121f86dc908bb28d2223692a42791641a83cd740a80a996116a2ddf4fa5e4e`. Im nativen Nachtest mit bytecodegeprüftem Paketcode bestanden der Cloud-Versionswechsel und erneut der FTP-Verbindungsabbruch mit Wiederaufnahme und gruppiertem Rückgängig. 40 gezielte Windows-Tests bestanden. Unter Linux bestanden Entpacken, Rückgängig nach erneutem Laden und die Quellprüfung vor der Veröffentlichung im isolierten Kontrolllauf. [Windows-x64-ZIP](../../build/qa-cloud-archive-version-22a55e1/windows/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-cloud-archive-version-22a55e1/windows/artifacts/SHA256SUMS) · [21 Ansichten](../../build/qa-cloud-archive-version-22a55e1/windows-screenshots/captures.json) · [Linux-Kontrolle](../../build/qa-cloud-archive-version-22a55e1/linux-archive-standalone.log)
 
 Der erneute lesende Datenträgercheck zeigte das USB-Laufwerk E: mit exFAT, Status «Warning» und Betriebsstatus «Full Repair Needed». Der Medienwechsel-Nachtest braucht weiterhin ein gesundes, entbehrliches Medium. Auf dem verbundenen Datenträger wurde weder geschrieben noch eine Reparatur gestartet.
+
+## SFTP-Anmeldefehler und Google-Expertenoptionen
+
+In REG-AUTH-01 lehnte ein eigener SFTP-Server das falsche Testpasswort ab. Die App meldete den Fehler verständlich und liess den Dialog zur Korrektur offen. Mit gültigen Zugangsdaten öffnete sie den ausgewählten Startordner und las die Testdatei bytegleich. Die beiden synthetischen Passwörter fehlten in der gespeicherten Konfiguration, Historie und den Prüfprotokollen. [SFTP-Testbeleg](../evidence/windows-goal-local/reg-auth-01-03-sftp-and-google-22a55e1.json) · [Abgelehnte Anmeldung](../../build/qa-cloud-archive-version-22a55e1/sftp-wrong-password.png) · [Verbundener Startordner](../../build/qa-cloud-archive-version-22a55e1/sftp-connected-control-folder.png)
+
+REG-AUTH-03 bestätigte, dass die Google-Expertenoption beim Ausschalten beide Eingaben löscht. Eine danach einzeln eingegebene Client-ID führte vor dem Browserstart zur Meldung über das fehlende Secret. Für den Wechsel zwischen zwei echten Google-Registrierungen fehlen dafür autorisierte Testregistrierungen. [Google-Testbeleg](../evidence/windows-goal-local/reg-auth-01-03-sftp-and-google-22a55e1.json) · [Meldung im Dialog](../../build/qa-cloud-archive-version-22a55e1/google-oauth-incomplete-settings.png)
