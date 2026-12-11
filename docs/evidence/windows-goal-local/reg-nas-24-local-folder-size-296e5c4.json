@@ -1,0 +1,59 @@
+{
+  "case": "REG-NAS-24",
+  "build": {
+    "product_commit": "296e5c4",
+    "baseline_manifest_sha256": "9101b06a67cdb3ad6566c2a723016ebea60fa6d62b6f49d8912a6c03db33bea9",
+    "unpacked_manifest_sha256": "e391b7da9dc6df9ca5a6250dcb355bd1695ab43e2ca6dd95d21fa5965d07397f",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "047a38de33da7ce746a107cf9f362818756dac39b882e9acfcaed4e91b4da4d6",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations"
+        ],
+        "sha256": "047a38de33da7ce746a107cf9f362818756dac39b882e9acfcaed4e91b4da4d6"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations"
+        ],
+        "sha256": "58086cc36f8e7945d06d43e738ba5f6cbe85419eafd3c6b479f6477625deb936"
+      }
+    }
+  },
+  "observed": {
+    "left": {
+      "byte_count": 41,
+      "elapsed_ms": 359.0,
+      "held_scan": true,
+      "visible": "41 B (41 Bytes)\n2 files, 1 folders, 0 access errors"
+    },
+    "right": {
+      "byte_count": 5,
+      "elapsed_ms": 859.0,
+      "held_scan": true,
+      "visible": "5 B (5 Bytes)\n1 files, 0 folders, 0 access errors"
+    }
+  },
+  "readback_sha256": {
+    "left/QA left folder/17 bytes.txt": "d7b0505fa34ab0d17cd81ffeadccaff1504d8e3370486515e25e5cdbd79ee747",
+    "left/QA left folder/Nested/24 bytes.txt": "193706308a806a9a540d0b19015a3cd4438358c1defdbb0b76c64ccbf7a60e8c",
+    "right/QA right folder/5 bytes.txt": "cdddd4e964f5b70dce75b5fdcfe1a1ec04b2d893085d2efa155f8ba36b040f68"
+  },
+  "current_windows_mapping_unchanged": true,
+  "controlled_smb_probe": "Q: native network drive query",
+  "released_scan_completed": true,
+  "local_targets": [
+    "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-local-size-nas-296e5c4\\folder-size-uktwytid\\left\\QA left folder",
+    "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-local-size-nas-296e5c4\\folder-size-uktwytid\\right\\QA right folder"
+  ],
+  "status": "passed",
+  "windows_build": "Windows 0.3.25rc13 x64",
+  "expected": "Both local folder sizes should finish while the global drive discovery is still waiting on an SMB drive.",
+  "scope": "Qt UI modules were compared with the unpacked Windows EXE. Both properties and folder-size requests were executed in the packaged Windows helper. A separate process running the matching native integration code held drive enumeration at the temporary real SMB drive after successfully reading a control file. The delay was controlled in the adapter.",
+  "screenshots_sha256": {
+    "left-during-smb.png": "759efd21b35f09b57cfb4718444a4a53f6ce658b03931a43f55dc8a0e85d873e",
+    "right-during-smb.png": "475faaaff5fea6b356355849701615c256631c85a7dcf4b44aefb088525283b6"
+  }
+}
