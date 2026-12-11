@@ -1978,3 +1978,66 @@ def test_private_ssh_key_rejects_world_readable_ntfs_acl(tmp_path, reader):
     assert not windows_native.private_key_readers(path)
     with pytest.raises(ValueError, match='NTFS'):
         server_connections.settings('sftp', 'localhost', 22, 'fixture', 'key', str(path))
+
+
+@pytest.mark.parametrize('boundary', ['source', 'target'])
+def test_grouped_ntfs_move_replacement_undo_resumes_after_rename(tmp_path, monkeypatch, boundary):
+    import opencommander.operations as operations
+    from opencommander.transfer_store import guards_for
+
+    class Interrupted(BaseException):
+        pass
+
+    left, right, state = (tmp_path / name for name in ('left', 'right', 'state'))
+    rows = {}
+    original_targets = {}
+    for name in ('a', 'b'):
+        source, target = left / name, right / name
+        for path, contents in ((source, b'new'), (target, b'old')):
+            path.mkdir(parents=True)
+            (path / 'entry').write_bytes(contents + name.encode())
+        rows[name] = source, target
+        original_targets[name] = target.stat().st_ino
+
+    sources = [source for source, _ in rows.values()]
+    engine = FileEngine(state)
+    job = engine.transfers.create(sources, right, 'replace', guards_for([*sources, right]), move=True)
+    engine.transfer(sources, right, move=True, conflict='replace', job_id=job['id'])
+    identifier = engine.history[0]['id']
+    source, target = rows['a']
+    restored = source if boundary == 'source' else target
+    real_rename = operations.rename_new
+
+    def interrupt(before, after):
+        real_rename(before, after)
+        if operations.native_path(after) == operations.native_path(restored):
+            raise Interrupted()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(operations, 'rename_new', interrupt)
+        with pytest.raises(Interrupted):
+            engine.undo(identifier)
+
+    restarted = FileEngine(state)
+    assert len(restarted.history[0]['records']) == 1
+    parked = left / 'original source while testing'
+    source.rename(parked)
+    source.mkdir()
+    (source / 'entry').write_bytes(b'newa')
+    independent = source.stat().st_ino
+    with pytest.raises(SafetyError, match='original path is occupied'):
+        restarted.undo(identifier)
+    assert restarted.history[0]['undo_error']['code'] == 'source_occupied'
+    foreign = left / 'independent directory'
+    source.rename(foreign)
+    parked.rename(source)
+    restored_source = source.stat().st_ino
+    restarted.undo(identifier)
+    for name, (original_source, original_target) in rows.items():
+        assert (original_source / 'entry').read_bytes() == b'new' + name.encode()
+        assert (original_target / 'entry').read_bytes() == b'old' + name.encode()
+        assert original_target.stat().st_ino == original_targets[name]
+    assert source.stat().st_ino == restored_source
+    assert foreign.stat().st_ino == independent
+    assert (foreign / 'entry').read_bytes() == b'newa'
+    assert not FileEngine(state).history

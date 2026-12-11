@@ -969,6 +969,13 @@ class FileEngine:
                 operation['records'].remove(record)
                 self.save()
                 continue
+            if (os.name == 'nt' and backup and record['kind'] == 'move'
+                    and not record.get('preserved_source_snapshot')
+                    and (record.get('undo_move') or self._same_ntfs_replacement(source, target, backup, record))):
+                self._undo_ntfs_move_replacement(record, source, target, backup)
+                operation['records'].remove(record)
+                self.save()
+                continue
             if not record['reverted'] and record.get('preserved_source_snapshot'):
                 self.undo_preserved_source(record, source, target)
             if not record['reverted']:
@@ -1008,6 +1015,95 @@ class FileEngine:
                 rename_new(Path(record['backup']), target)
             operation['records'].remove(record)
             self.save()  # A retry never repeats an already completed record.
+
+    @staticmethod
+    def _same_ntfs_replacement(source, target, backup, record):
+        from .windows_native import mount_identity
+
+        if source.name != target.name or record.get('snapshot_version', 1) != 1:
+            return False
+        identity = mount_identity(source)
+        if not identity or identity['filesystem'].casefold() != 'ntfs' or mount_identity(target) != identity:
+            return False
+        try:
+            devices = {native_path(path).stat().st_dev for path in (source.parent, target.parent, backup)}
+        except OSError:
+            return False
+        return len(devices) == 1 and (is_windows_ntfs_backup(backup) or is_plain_ntfs_backup_tree(backup))
+
+    def _undo_ntfs_move_replacement(self, record, source, target, backup):
+        from .windows_native import mount_identity
+
+        def original_proof(path):
+            try:
+                info = native_path(path).lstat()
+                digest = fingerprint(path, self.check_cancel, include_root_name=False)
+                return [info.st_birthtime_ns, digest]
+            except Cancelled:
+                raise
+            except (OSError, SafetyError):
+                return None
+
+        def occupied_source():
+            return UndoConflict('source_occupied', source, 'Undo stopped: original path is occupied.')
+
+        def changed_backup():
+            return UndoConflict('backup_changed', backup, 'Undo stopped: backup changed or cannot be verified.')
+
+        def changed_destination():
+            return UndoConflict('destination_changed', target, 'Undo stopped: file changed or cannot be verified.')
+
+        saved = record.get('undo_move')
+        if saved is None:
+            if record['reverted']:
+                if not record['snapshot'] or recorded_snapshot(record, source, self.check_cancel) != record['snapshot']:
+                    raise occupied_source()
+            else:
+                if exists(source):
+                    raise occupied_source()
+                if not record['snapshot'] or recorded_snapshot(record, target, self.check_cancel) != record['snapshot']:
+                    raise changed_destination()
+            proof = original_proof(backup)
+            if proof is None:
+                raise changed_backup()
+            if 'backup_digest' in record and undo_backup_proof(backup, self.check_cancel) != {
+                    'digest': record['backup_digest'], 'identity': record['backup_identity']}:
+                raise changed_backup()
+            if 'backup_tree_digest' in record and (
+                    undo_tree_digest(backup, self.check_cancel) != record['backup_tree_digest']
+                    or undo_tree_identity(backup) != record['backup_tree_identity']):
+                raise changed_backup()
+            saved = {'mount': mount_identity(target), 'backup_proof': proof}
+            record['undo_move'] = saved
+            self.save()
+
+        if mount_identity(source) != saved['mount'] or mount_identity(target) != saved['mount']:
+            raise SafetyError('Undo stopped: the original NTFS volume is unavailable.')
+
+        if exists(source):
+            if recorded_snapshot(record, source, self.check_cancel) != record['snapshot']:
+                raise occupied_source()
+        elif not record['reverted']:
+            if recorded_snapshot(record, target, self.check_cancel) != record['snapshot']:
+                raise changed_destination()
+            if original_proof(backup) != saved['backup_proof']:
+                raise changed_backup()
+            self.check_cancel()
+            rename_new(target, source)
+        else:
+            raise UndoConflict('source_occupied', source, 'Undo stopped: the restored source is missing.')
+        if not record['reverted']:
+            record['reverted'] = True
+            self.save()
+
+        if exists(target):
+            if not exists(backup) and original_proof(target) == saved['backup_proof']:
+                return
+            raise UndoConflict('target_occupied', target, 'Undo stopped: the destination path is occupied.')
+        if original_proof(backup) != saved['backup_proof']:
+            raise changed_backup()
+        self.check_cancel()
+        rename_new(backup, target)
 
     def _undo_ntfs_replacement(self, record, target, backup):
         from .windows_native import locked_undo_backup
