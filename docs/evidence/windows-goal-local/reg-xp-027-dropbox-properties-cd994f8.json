@@ -1,0 +1,14 @@
+{
+  "case": "REG-XP-027",
+  "actual_dropbox_native_windows_with_matched_bundle_code": true,
+  "correct_context_row_type_path_size_provider_timestamp": true,
+  "locally_visible_fixture_untouched": true,
+  "provider_file_sha256": "dbeb9b332e7f4ecf8af098dbb0aa10c34925ed29adaffd6f3b8eb7d30ff8c771",
+  "local_control_sha256": "5f5bfc7aeee6c6ffc2932ad5fb9d22884391f89886895ecf237c5640a4e05c42",
+  "provider_bytes": 2096,
+  "provider_timestamp": "2026-12-11T09:39:29Z",
+  "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa",
+  "original_profile_unchanged": true,
+  "active_fixture_cleaned_by_normal_provider_trash": true,
+  "preserved_original_profile": true
+}
