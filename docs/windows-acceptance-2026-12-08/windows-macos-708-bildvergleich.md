@@ -30,7 +30,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 24 | 0 | 11 | 6 | 259 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 25 | 0 | 11 | 6 | 258 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -284,3 +284,5 @@ REG-XP-008 bestätigte mit drei eigenen Bilddateien den Wechsel per Pfeiltaste b
 Alle 680 Dateien des neuen Windows-x64-ZIP wurden nach dem Entpacken geprüft. Die EXE bestand den Starttest und lieferte 21 Ansichten. 12 gezielte Windows-Prüfungen bestanden. SHA-256 des ZIP ist `07f8788c4bbc318a68f456ef439bba4f4eabac25402bc26412e9b8a7a49d4772`. [Windows-x64-ZIP](../../build/qa-folder-final-0a56ef2/windows/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-folder-final-0a56ef2/windows/artifacts/SHA256SUMS) · [21 Ansichten](../../build/qa-folder-final-0a56ef2/windows-screenshots/captures.json) · [Gezielte Prüfungen](../../build/qa-folder-final-0a56ef2/windows-folder-rclone-targeted.xml)
 
 Der vollständige Windows-Regressionslauf des neuen Paketcodes ergab 791 bestanden und 8 übersprungen. Die zwei Aufräumfehler des vorherigen Laufs unter `e6e0b92` liessen sich weder im gezielten Nachtest noch im vollständigen Lauf von `0a56ef2` reproduzieren. [Windows-Gesamtlauf](../../build/qa-folder-final-0a56ef2/windows-regression.xml) · [Gezielter Nachtest der Aufräumfehler](../../build/qa-folder-final-0a56ef2/windows-teardown-recheck.xml)
+
+REG-XP-003 und REC-05 bestanden erneut auf WinFsp-WebDAV ohne Append. Nach 4 MiB von 12 MiB pausierte der Auftrag. Ein separater Windows-Qt-Prozess setzte dieselbe Auftrags-ID fort. Nur die Teildatei begann erneut bei Byte null. Die fertige Datei behielt ihre NTFS-Datei-ID und ihre Prüfsumme. Beide endgültigen Dateien stimmten beim direkten WebDAV-Abruf mit den Quellprüfsummen überein. Ein Verlaufseintrag blieb, die Warteschlange und das Zwischenverzeichnis waren leer. Acht verwendete Module wurden gegen das EXE-Archiv abgeglichen. [Prüfsummen und Serverereignisse](../evidence/windows-goal-local/reg-xp-003-resume-without-append-0a56ef2.json) · [Pause bei 33 %](../../build/qa-rec05-proof-0a56ef2/pause.png) · [Abgeschlossen](../../build/qa-rec05-proof-0a56ef2/resume.png)

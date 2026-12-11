@@ -1,0 +1,112 @@
+{
+  "case": "REG-XP-003 / REC-05",
+  "result": "passed",
+  "expected": "After an orderly pause and reopening, resume the same job on a target without append. Rewrite the incomplete file only and retain the finished file and one history entry.",
+  "execution": "Two separate processes using native Windows Qt and eight modules matched to the PyInstaller EXE bytecode. Both use separate temporary test data/profile and registered loopback WinFsp WebDAV mounts with cache off. The packaged rclone.exe served and mounted both endpoints. No process kill or real cloud account.",
+  "windows_platform": "Microsoft Windows [Version 10.0.26200.7019]",
+  "package": {
+    "product_commit": "0a56ef2",
+    "archive_sha256": "07f8788c4bbc318a68f456ef439bba4f4eabac25402bc26412e9b8a7a49d4772",
+    "file_count": 680,
+    "mode": "ZIP extracted and checked",
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "02e5412238f6ab24e8c0b6cc5c3914a3812d1023516d35ee1a87414d9c2d43af"
+  },
+  "append_probe": {
+    "existing_confirmed": true,
+    "initial_hex": "73796e746865746963206578697374696e6720617070656e642070726f62650d0a",
+    "attempt_hex": "7375666669780d0a",
+    "error": {
+      "errno": 22,
+      "winerror": null,
+      "message": "[Errno 22] Invalid argument"
+    },
+    "server_after_hex": "73796e746865746963206578697374696e6720617070656e642070726f62650d0a",
+    "correct_append": false
+  },
+  "processes": [
+    {
+      "pid": 41288,
+      "job": "b22fca8bd4db4535bd9b1e475f23c6bb",
+      "state": "pause",
+      "verified_bundle_modules": [
+        "ui",
+        "transfers_ui",
+        "operations",
+        "transfer_store",
+        "resumable_copy",
+        "platform_support",
+        "windows_native",
+        "provider_mounts"
+      ],
+      "history_count": 0
+    },
+    {
+      "pid": 48820,
+      "job": "b22fca8bd4db4535bd9b1e475f23c6bb",
+      "state": "resume",
+      "verified_bundle_modules": [
+        "ui",
+        "transfers_ui",
+        "operations",
+        "transfer_store",
+        "resumable_copy",
+        "platform_support",
+        "windows_native",
+        "provider_mounts"
+      ],
+      "history_count": 1
+    }
+  ],
+  "paused_at": "2026-12-11T13:18:49.969184+00:00",
+  "completed_at": "2026-12-11T13:19:57.113063+00:00",
+  "resume": {
+    "job_id": "b22fca8bd4db4535bd9b1e475f23c6bb",
+    "migrated_to_history_once": true,
+    "staging_removed": true,
+    "journal_entries_remaining": 0,
+    "match_sha256_direct_webdav": true,
+    "completed_file_before": {
+      "size": 38,
+      "inode": 1407374886113587,
+      "sha256": "8841d08a1d31484bf588ba5a07b89f420565d268dff04c96f2e5548a1e7514c1"
+    },
+    "completed_file_after": {
+      "size": 38,
+      "inode": 1407374886113587,
+      "sha256": "8841d08a1d31484bf588ba5a07b89f420565d268dff04c96f2e5548a1e7514c1"
+    },
+    "partial_before": {
+      "size": 4194304,
+      "inode": 1125899909402933,
+      "sha256": "8b7f0702dac3971e0c95dc9b9272c89cddf04475d42999bfbdfd279891dae7f8"
+    },
+    "partial_after": {
+      "size": 12582912,
+      "inode": 5348024560062772,
+      "sha256": "d74dfc257ee9eebae76885960a47e83ff5735ed560c94c6e28d27f6871edd8e1"
+    },
+    "control_unchanged": {
+      "size": 36,
+      "inode": 844424932692253,
+      "sha256": "ad2890978f31375873fa5373f3f9817989861bd128ec478f42c4fad738793774"
+    }
+  },
+  "winfsp_write_log": [
+    "2026/12/11 14:18:46 DEBUG : /.OpenCommanderTransfer-7add947de0ba4a8bbf658887cfb54a26/payload/A-finished.txt: Write: ofst=0, fh=0x0",
+    "2026/12/11 14:18:47 DEBUG : /.OpenCommanderTransfer-7add947de0ba4a8bbf658887cfb54a26/payload/Z-large.bin: Write: ofst=0, fh=0x0",
+    "2026/12/11 14:19:18 DEBUG : /.OpenCommanderTransfer-7add947de0ba4a8bbf658887cfb54a26/payload/Z-large.bin: Unlink: ",
+    "2026/12/11 14:19:19 DEBUG : /.OpenCommanderTransfer-7add947de0ba4a8bbf658887cfb54a26/payload/Z-large.bin: Write: ofst=0, fh=0x0"
+  ],
+  "prior_retest_in_packaged_exe": "rec-05-packaged-retest.json",
+  "screenshots": {
+    "pause": {
+      "path": "build/qa-rec05-proof-0a56ef2/pause.png",
+      "sha256": "01e8ee14bb232b4e13ee56e7ab218dc7e59325fa618408af5243c5ad428ee12d"
+    },
+    "resume": {
+      "path": "build/qa-rec05-proof-0a56ef2/resume.png",
+      "sha256": "fe78424a5ce296a515f6049c1e8cc3d84d61296c270f14fa96d47deb14af246a"
+    }
+  }
+}
