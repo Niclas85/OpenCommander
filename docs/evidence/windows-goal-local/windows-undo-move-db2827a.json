@@ -346,5 +346,39 @@
   "linux_wsl_control": {
     "passed": true,
     "log_sha256": "5b0e6a975b387ce4b81bf8b0c7a6091c5a4aff6138cbab88b85bb74c972b6714"
+  },
+  "windows_regression_suite": {
+    "tests": 868,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 8,
+    "passed": 860,
+    "partition_count": 16,
+    "collection_sha256": "37dd30a51fcc83b3b7b2ddc7e72ceae38bd4df45dcba25019d4768378554bc37",
+    "plan_sha256": "95012d07d89610e35be0e2ed6f7e53f5da3bb5b8555ea8897191bb80785f1973",
+    "junit_sha256": {
+      "shard-01.xml": "0655964d1655331e198fd5be733f86ced474d14d51d383a806c001de2946da33",
+      "shard-02.xml": "765cc923821d076e04cbccf382835c91fb2d5840bb85336f19bf287f13d064ab",
+      "shard-03.xml": "825e80c0de92fa833b2beb529105bf23e04c998cff322b59eab05aed962af561",
+      "shard-04.xml": "70bf1cbf9e963b7a42b7cd7879d019a3fd3bd0a9571e0ef4b09c17bad8b928b5",
+      "shard-05.xml": "9facbfa3f12b705b379c091c9937c97122acf5e37b4197555982577e6414062f",
+      "shard-06.xml": "ee33505643a42dac8124a95fc0ed92d31fc88f2ab81a58cb89d00bb99b61a347",
+      "shard-07.xml": "8c286bea2899fc0083c2563257bb72801ae4b1745697dbbad7d1da95faa958ce",
+      "shard-08.xml": "b399567a9a5bef5a21777391db3cc518391965dc92e64e38b4c6f4e4b94eb04b",
+      "shard-09.xml": "9da4a83d32aae799821e51a497f986b586e34bf76925212c869e08c3344e9a09",
+      "shard-10.xml": "8ddb9582690f3044b06819ef773dd3f91480176d1d23d6762bde3e9e8210c2a3",
+      "shard-11.xml": "54f7d069041be31010027f21618d7d462104c2401f9fa3e06d91e704f1d73ec0",
+      "shard-12.xml": "04fe1b7abc7f782013cc0628dc96b1b0406dcb743921c215ba646357b79ed2ba",
+      "shard-13.xml": "ab335bfe07baed8726af725caf1311e89e6efce35872b99f2c6cc9a6cfeca0ef",
+      "shard-14.xml": "f45914a620e5ebe9a9ec25eb05ea086698e58e260beec5db6f32f9c141e5ce2f",
+      "shard-15.xml": "74cd4a49e35b095a94f64035ca7af0a8d46974456b36e0ef8becb098fa398cbc",
+      "shard-16.xml": "935a542035fc7ce190bf9a5d879d32a8c3f021961e3681de03a689add6b709f1"
+    },
+    "source_export": "git archive db2827a linux windows release",
+    "source_export_sha256": "df6d28d6754dc46c1dc5f434d0c98e22b28c91906df37aab5cac4a7c5f1d0309",
+    "runtime_programs": {
+      "ffmpeg.exe": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+      "rclone.exe": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+    }
   }
 }
