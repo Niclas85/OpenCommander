@@ -1,0 +1,110 @@
+{
+  "case": "REG-NAS-18",
+  "build": {
+    "product_commit": "f4afc88",
+    "baseline_manifest_sha256": "121b59544eac441df5c948d3802a046fbd04638b532bab33700ac212f31920f3",
+    "unpacked_manifest_sha256": "0cac54a750fc5076923c9266dfc6a7c7bdd324eba93f997b59c3e9948e51ac14",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "d25aeeefbc10cf212098aed6d739611006ebae71dcf01ed058c507a0813defb7",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "d25aeeefbc10cf212098aed6d739611006ebae71dcf01ed058c507a0813defb7"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "52fb007ae1b7d82e534631b8f0d52c4a85ed9a88b78b787c41bef5675d66441e"
+      }
+    }
+  },
+  "variants": {
+    "missing": {
+      "evidence": {
+        "state": "blocked",
+        "title": "Copy · Daten · Stopped – error · open details · Verification 0% · 31 B already copied",
+        "completed_records": 0,
+        "operation_id": "27decfc7a287459d82bc217152906c28",
+        "english_details": "Checking saved progress · not copying again · Verification 0%\nAlready copied: 31 B / 66 B · 1 / 2 files\nTotal active time 1 s\n\nChecked: 0 / 1 saved files · 0 B / 31 B\nSMB partial file has no recorded identity: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-18-6qj84jka\\.OpenCommanderTransfer-44650d15e5f84b3fbd640960c2c2c79e\\payload\\01 Überträge\\Grüße aus Zürich.txt",
+        "after_restart": {
+          "state": "blocked",
+          "title": "Kopieren · Daten · Angehalten – Fehler · Details öffnen · Prüfung 0% · 31 B bereits kopiert",
+          "completed_records": 0,
+          "operation_id": "27decfc7a287459d82bc217152906c28",
+          "english_details": "Checking saved progress · not copying again · Verification 0%\nAlready copied: 31 B / 66 B · 1 / 2 files\nTotal active time 0 s\n\nChecked: 0 / 1 saved files · 0 B / 31 B\nSMB partial file has no recorded identity: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-18-6qj84jka\\.OpenCommanderTransfer-44650d15e5f84b3fbd640960c2c2c79e\\payload\\01 Überträge\\Grüße aus Zürich.txt",
+          "german_details": "Gespeicherten Stand prüfen · kein erneutes Kopieren · Prüfung 0%\nBereits kopiert: 31 B / 66 B · 1 / 2 Dateien\nZeit insgesamt (aktiv) 0 s\n\nGeprüft: 0 / 1 gespeicherte Dateien · 0 B / 31 B\nSMB-Zwischendatei konnte dem Auftrag nicht zugeordnet werden: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-18-6qj84jka\\.OpenCommanderTransfer-44650d15e5f84b3fbd640960c2c2c79e\\payload\\01 Überträge\\Grüße aus Zürich.txt"
+        }
+      },
+      "certified_source_sha256": {
+        "01 Überträge/Grüße aus Zürich.txt": "8318456389f7f4fc77fccf4168b6f241b77a4e1e8ac5d4739ed2a350db16988e",
+        "02 unabhängige Datei.bin": "c47ea502bb3243d4218ba3145684b15467990318c45782be05b988edbd94e235"
+      },
+      "control_sha256": "32f599dcc27ab7de192db5fdc79d800851c62d8a38b935e44b0232aa00f39590"
+    },
+    "different": {
+      "evidence": {
+        "state": "blocked",
+        "title": "Copy · Daten · Stopped – error · open details · Verification 0% · 31 B already copied",
+        "completed_records": 0,
+        "operation_id": "56afaeceec7e4fe8b428201303e1def1",
+        "english_details": "Checking saved progress · not copying again · Verification 0%\nAlready copied: 31 B / 66 B · 1 / 2 files\nTotal active time 1 s\n\nChecked: 0 / 1 saved files · 0 B / 31 B\nSMB-Zwischendatei wurde ersetzt / SMB partial file was replaced: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-18-2i3iotp7\\.OpenCommanderTransfer-3004dbaf4bfb47bfb7c956377bb4be5e\\payload\\01 Überträge\\Grüße aus Zürich.txt"
+      },
+      "certified_source_sha256": {
+        "01 Überträge/Grüße aus Zürich.txt": "8318456389f7f4fc77fccf4168b6f241b77a4e1e8ac5d4739ed2a350db16988e",
+        "02 unabhängige Datei.bin": "c47ea502bb3243d4218ba3145684b15467990318c45782be05b988edbd94e235"
+      },
+      "control_sha256": "32f599dcc27ab7de192db5fdc79d800851c62d8a38b935e44b0232aa00f39590"
+    },
+    "new-copy": {
+      "evidence": {
+        "state": "complete",
+        "title": "Copy · Daten · Completed · 100% · 66 B / 66 B",
+        "completed_records": 1,
+        "operation_id": "1db663445ae949c5b59f2d77da6d3572"
+      },
+      "certified_source_sha256": {
+        "01 Überträge/Grüße aus Zürich.txt": "8318456389f7f4fc77fccf4168b6f241b77a4e1e8ac5d4739ed2a350db16988e",
+        "02 unabhängige Datei.bin": "c47ea502bb3243d4218ba3145684b15467990318c45782be05b988edbd94e235"
+      },
+      "control_sha256": "32f599dcc27ab7de192db5fdc79d800851c62d8a38b935e44b0232aa00f39590"
+    }
+  },
+  "temporary_mapping_removed": true,
+  "existing_mapping_unchanged": true,
+  "status": "passed",
+  "windows_build": "Windows 0.3.25rc13 x64",
+  "expected": "A missing or replaced identity for an already completed SMB staging file must stop the same job before the next file. The precise path and reason survive a restart and are rendered in the chosen language.",
+  "before_fix": "Both targeted reproductions on 5e7c0be published the folder even though the first completed checkpoint had lost its identity or pointed to a byte-identical replacement.",
+  "fault_adapter": "The missing case removed only smb_partial_identity from the first file checkpoint in the isolated local test database. The test did not change the staged file. The replacement case deliberately changed the real SMB file identity and kept identical file bytes.",
+  "scope": "The separate Windows Qt processes used sources compiled and compared to the final package bytecode. Writes used an isolated SMB mapping. Independent Windows processes read hashes over UNC through read-only handles.",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted_junit_sha256": "6ab364609b07fc1c14a9b8609484a7e458c738aaa819724069521727e4049986",
+  "linux_control": "Ubuntu WSL completed a two-file interrupted Linux transfer after the first completed checkpoint. Both bytes and the one history entry were verified.",
+  "screenshots_sha256": {
+    "different-refuse.png": "880bbf67626a2faeb95ee892e3116d22c55a05931e7fedc5ef3cf0df152d7bfb",
+    "missing-inspect.png": "e1b4ab26b3269d071563be97a7af56b1964fbfbeb416e4ce6c85bf1fc0fb5590",
+    "missing-refuse.png": "73a70b83cb5563a679218ccb4eaf132bc08522ddda644169ad8a472f5b9f0b81",
+    "new-copy-finish.png": "4260270c470119a267b4a3597ad2af444f04e18b10602c2e6cc566a037032a23"
+  }
+}

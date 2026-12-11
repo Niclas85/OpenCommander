@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 57 | 0 | 10 | 14 | 219 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 58 | 0 | 10 | 14 | 218 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -540,3 +540,9 @@ Eine bytegleiche Ersatzdatei, ein verändertes Byte und die Kürzung einer berei
 ## Automatisierter Windows-Gesamtlauf 35cd97f
 
 Der automatisierte Windows-Gesamtlauf für 35cd97f ist abgeschlossen. Drei vollständige Partitionen aus dem Vorlauf und 52 Wiederaufnahmegruppen decken alle 875 eindeutigen Test-IDs ab. 867 Tests bestanden und 8 wurden übersprungen. Der ursprüngliche Lauf meldete einen WinFsp-I/O-Fehler bei geringem freiem Speicher. Nach Freigabe von Platz bestand dieselbe Test-ID im selben Git-Export im Einzel-Nachtest und bei der Wiederaufnahme. Eine spätere Gruppe wurde bei geringem freiem Speicher gestoppt. Beim ersten Lauf der folgenden Gruppe überschritt der Thumbnail-Test die Zeitgrenze. Derselbe Test bestand einzeln und bei der Wiederholung der Gruppe. Auch eine Zeitüberschreitung beim Schliessen eines Testfensters bestand im Einzeltest und bei der Wiederholung der Gruppe. Die ursprünglichen Protokolle sind in der Auswertung referenziert. [Vollständige Auswertung](../../build/qa-smb-single-readback/summary-rejoined.json) · [Protokollprüfsummen](../evidence/windows-goal-local/reg-nas-07-single-smb-readback-35cd97f.json)
+
+## Fehlende SMB-Dateizuordnung in f4afc88
+
+REG-NAS-18 bestand mit drei nativen Windows-Varianten. Die erste Datei lag fertig im verschachtelten Unicode-Pfad, als der Auftrag pausierte. Ein Versuch entfernte nur den Identitätsnachweis aus dem lokalen Prüfstand. Ein zweiter setzte eine bytegleiche Datei mit anderer Identität ein. Beide Aufträge stoppten, bevor die zweite Datei angelegt wurde. Der exakte SMB-Pfad und die Auftrags-ID blieben beim Neustart erhalten. Beim Wechsel von Englisch auf Deutsch aktualisierte sich die Meldung auch bei ruhendem Auftrag.
+
+Die unabhängige UNC-Prüfung bestätigte die unveränderten Testdaten. Der Kontrollauftrag im leeren Zielordner veröffentlichte beide Dateien mit den richtigen SHA-256-Werten und schrieb genau einen Abschlussbeleg. Zwölf gezielte Windows-Tests, eine Linux-Gegenprobe und der Start der entpackten EXE bestanden. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-18-smb-file-ownership-f4afc88.json) · [Englische Meldung](../../build/qa-smb-ownership-f4afc88/missing-refuse.png) · [Deutsche Meldung nach erneutem Öffnen](../../build/qa-smb-ownership-f4afc88/missing-inspect.png) · [Paketmanifest](../../build/qa-smb-ownership-f4afc88/artifacts/SHA256SUMS-unpacked)
