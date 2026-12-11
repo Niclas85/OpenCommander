@@ -1038,8 +1038,15 @@ class MainWindow(QMainWindow):
         self.location_preferences = load_preferences(self.settings.value('locations', '[]'))
         self.place_order = load_order(self.settings.value('place_order', '[]'))
         try:
-            profiles = json.loads(self.settings.value('online_profiles', '[]'))
-            self.online_profiles = [row for row in profiles if isinstance(row, dict) and isinstance(row.get('id'), str) and row['id'].startswith('oc_') and row['id'][3:].isalnum() and isinstance(row.get('name'), str)] if isinstance(profiles, list) else []
+            raw_profiles = self.settings.value('online_profiles', '[]')
+            if os.name == 'nt':
+                from .external_cloud import read_windows_profiles
+
+                self.online_profiles, _ = read_windows_profiles(
+                    raw_profiles, self.settings.value('online_profile_scope_version', 0))
+            else:
+                profiles = json.loads(raw_profiles)
+                self.online_profiles = [row for row in profiles if isinstance(row, dict) and isinstance(row.get('id'), str) and row['id'].startswith('oc_') and row['id'][3:].isalnum() and isinstance(row.get('name'), str)] if isinstance(profiles, list) else []
         except (TypeError, ValueError):
             self.online_profiles = []
         self.external_cloud_profiles = []
@@ -2503,8 +2510,13 @@ class MainWindow(QMainWindow):
                 if locations is None:
                     locations = self.integration_locations
                 from .online_ui import mount_path
-                saved_roots = {str(mount_path(self.state_dir, row['id'])) for row in self.online_profiles}
-                external = [row for row in external if row['mount_root'] not in saved_roots]
+                if os.name == 'nt':
+                    # A surviving mount with unavailable saved metadata is still app-owned.
+                    namespace = mount_path(self.state_dir, '')
+                    external = [row for row in external if not Path(row['mount_root']).is_relative_to(namespace)]
+                else:
+                    saved_roots = {str(mount_path(self.state_dir, row['id'])) for row in self.online_profiles}
+                    external = [row for row in external if row['mount_root'] not in saved_roots]
                 external_changed = external != self.external_cloud_profiles
                 if external_changed or locations != self.integration_locations or clouds != getattr(self, 'local_cloud_places', []):
                     self.integration_locations = locations
@@ -2525,9 +2537,22 @@ class MainWindow(QMainWindow):
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.pool.start(task)
 
-    def save_online_profiles(self):
-        self.settings.setValue('online_profiles', json.dumps(self.online_profiles, ensure_ascii=False))
+    def online_profiles_value(self, profiles):
+        if os.name == 'nt':
+            from .external_cloud import encode_windows_profiles
+
+            return encode_windows_profiles(profiles, self.settings.value('online_profiles', '[]'),
+                                           self.settings.value('online_profile_scope_version', 0))
+        return json.dumps(profiles, ensure_ascii=False)
+
+    def save_online_profiles(self, profiles=None):
+        profiles = self.online_profiles if profiles is None else profiles
+        value = self.online_profiles_value(profiles)
+        self.settings.setValue('online_profiles', value)
+        if os.name == 'nt':
+            self.settings.setValue('online_profile_scope_version', 1)
         self.settings.sync()
+        self.online_profiles = profiles
         self.update_places()
 
     def online_locations(self, *, icloud_setup=False):

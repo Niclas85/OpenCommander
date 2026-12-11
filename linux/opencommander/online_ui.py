@@ -743,6 +743,16 @@ class OnlineDialog(QDialog):
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
 
+    def can_save_profiles(self, profiles):
+        try:
+            self.main.online_profiles_value(profiles)
+        except (TypeError, ValueError):
+            self.status.setText(
+                'Gespeicherte Verbindungen sind beschädigt oder die Verbindungskennung ist mehrdeutig.'
+                if self.de else 'Saved connections are damaged or the connection identity is ambiguous.')
+            return False
+        return True
+
     def next(self):
         if self.pending:
             return
@@ -777,6 +787,8 @@ class OnlineDialog(QDialog):
             if kind == 'ftp' and QMessageBox.question(self, 'FTP', 'FTP überträgt Zugangsdaten unverschlüsselt. Fortfahren? / FTP is unencrypted. Continue?') != QMessageBox.Yes:
                 return
             self.profile = dict(id='oc_' + uuid.uuid4().hex, name=self.name.text().strip() or self.provider.currentText(), kind=kind)
+            if not self.can_save_profiles([*self.main.online_profiles, self.profile]):
+                return
             self.cloud_auth = kind in CLOUD_PROVIDERS
             arguments = ['config', 'create', self.profile['id'], 'ftp' if kind == 'ftps' else kind,
                          '--non-interactive']
@@ -842,6 +854,9 @@ class OnlineDialog(QDialog):
         default_name = urlsplit(section['url']).hostname if kind == 'webdav' else section['user'] + '@' + section['host']
         profile = dict(id=self.server_form.identifier or 'oc_' + uuid.uuid4().hex,
                        name=self.name.text().strip() or default_name, kind=kind, **extra)
+        profiles = [row for row in self.main.online_profiles if row['id'] != profile['id']] + [profile]
+        if not self.can_save_profiles(profiles):
+            return
         if remote_location(mount_path(self.main.state_dir, profile['id'])):
             self.status.setText('Vor Änderungen an der Anmeldung bitte Trennen wählen / Disconnect before editing login')
             return
@@ -888,8 +903,7 @@ class OnlineDialog(QDialog):
                 if not hasattr(self.main, 'server_secrets'):
                     self.main.server_secrets = {}
                 self.main.server_secrets[profile['id']] = password
-                self.main.online_profiles = [row for row in self.main.online_profiles if row['id'] != profile['id']] + [profile]
-                self.main.save_online_profiles()
+                self.main.save_online_profiles(profiles)
                 self.reload()
                 self.saved.setCurrentIndex(self.saved.findData(profile))
                 self.server_form.identifier = profile['id']
@@ -1069,6 +1083,8 @@ class OnlineDialog(QDialog):
         kind = self.provider.currentData()
         if self.pending or self.state or self.login_ready or kind not in CLOUD_PROVIDERS:
             return
+        if not self.can_save_profiles(self.main.online_profiles):
+            return
         dialog = QDialog(self)
         dialog.setWindowTitle(self.import_button.text().rstrip(' …'))
         dialog.resize(600, 240)
@@ -1141,13 +1157,15 @@ class OnlineDialog(QDialog):
             if self.cancel.is_set() or self.main.closing:
                 self.status.setText('Abgebrochen / Cancelled')
                 return
+            profiles = [*self.main.online_profiles, profile]
+            if not self.can_save_profiles(profiles):
+                return
             try:
                 server.write_config(self.config, profile['id'], section)
             except (OSError, ValueError, configparser.Error):
                 self.status.setText('Private Konfiguration konnte nicht gespeichert werden. / Cannot save private configuration.')
                 return
-            self.main.online_profiles.append(profile)
-            self.main.save_online_profiles()
+            self.main.save_online_profiles(profiles)
             self.reload(select_id=profile['id'])
             self.connected_profile_id = profile['id']
             self.next_button.setText('Gespeicherten Ort öffnen' if self.de else 'Open saved location')
@@ -1432,6 +1450,14 @@ class OnlineDialog(QDialog):
         self.status.setText('Dateiliste wird geprüft …' if self.de else 'Checking the file list …')
 
     def save_authenticated_profile(self):
+        # Re-authentication updates the existing shortcut, never duplicates it.
+        profiles = {row['id']: row for row in self.main.online_profiles}
+        profiles[self.profile['id']] = self.profile
+        profiles = list(profiles.values())
+        if not self.can_save_profiles(profiles):
+            self.discard_login()
+            self.clear_auth_step()
+            return
         if self.login_directory:
             identifier = self.profile['id']
             try:
@@ -1448,10 +1474,7 @@ class OnlineDialog(QDialog):
         self.update_icloud_sms_button()
         self.auth_field_label.hide()
         self.main.__dict__.pop('cloud_listings', None)
-        self.main.online_profiles.append(self.profile)
-        # Re-authentication updates the existing shortcut, never duplicates it.
-        self.main.online_profiles = list({row['id']: row for row in self.main.online_profiles}.values())
-        self.main.save_online_profiles()
+        self.main.save_online_profiles(profiles)
         self.connected_profile_id = self.profile['id']
         self.reload(select_id=self.profile['id'])
         self.status.setText('Verbindung gespeichert. Beim nächsten Start den Ort links öffnen; keine neue Anmeldung nötig, solange die Sitzung gültig ist.' if self.de else
@@ -1491,8 +1514,10 @@ class OnlineDialog(QDialog):
         if not profile or self.pending or not name:
             return
         updated = dict(profile, name=name)
-        self.main.online_profiles = [updated if row['id'] == profile['id'] else row for row in self.main.online_profiles]
-        self.main.save_online_profiles()
+        profiles = [updated if row['id'] == profile['id'] else row for row in self.main.online_profiles]
+        if not self.can_save_profiles(profiles):
+            return
+        self.main.save_online_profiles(profiles)
         self.reload()
         index = next((i for i in range(self.saved.count()) if self.saved.itemData(i)['id'] == profile['id']), -1)
         self.saved.setCurrentIndex(index)
@@ -1505,7 +1530,7 @@ class OnlineDialog(QDialog):
 
     def reconnect_saved(self):
         profile = self.saved.currentData()
-        if not profile or self.pending:
+        if not profile or self.pending or not self.can_save_profiles(self.main.online_profiles):
             return
         self.connected_profile_id = None
         if remote_location(mount_path(self.main.state_dir, profile['id'])):
@@ -1583,8 +1608,10 @@ class OnlineDialog(QDialog):
         profile = self.saved.currentData()
         if not profile or self.pending:
             return
-        self.main.online_profiles = [row for row in self.main.online_profiles if row['id'] != profile['id']]
-        self.main.save_online_profiles()
+        profiles = [row for row in self.main.online_profiles if row['id'] != profile['id']]
+        if not self.can_save_profiles(profiles):
+            return
+        self.main.save_online_profiles(profiles)
         self.reload()
         self.status.setText('Verknüpfung entfernt; Zugangsdaten und Serverdateien erhalten. / Shortcut removed; credentials and server files retained.')
 

@@ -1,9 +1,10 @@
 """Isolated Windows checks for private Cloud OAuth transactions."""
 import hashlib
+import json
 from pathlib import Path
 import threading
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QPushButton
 import pytest
@@ -186,3 +187,97 @@ def test_cloud_draft_is_verified_before_replacing_saved_credentials(window, app,
         assert final[saved['id']]['token'] == '{"access_token":"existing"}'
     assert final[opened[0]]['token'] == '{"access_token":"draft"}'
     assert not any(staging.exists() for _, staging in signins)
+
+def test_saved_connections_preserve_unreadable_scope_while_adding_an_account(window, app, monkeypatch):
+    from opencommander import external_cloud, integrations
+    from opencommander.external_cloud import profile_at_path
+    from opencommander.ui import MainWindow
+
+    profile_root = window.state_dir.parent / 'connections-profile'
+    profile_root.mkdir()
+    intact = dict(id='oc_intact', name='Intact', kind='drive', remote_directory='Private/Ordner')
+    damaged = dict(id='oc_damaged', name='Damaged', kind='drive', unknown_field={'keep': 7})
+    settings = QSettings(str(profile_root / 'settings.ini'), QSettings.IniFormat)
+    settings.setValue('online_profile_scope_version', 1)
+    settings.setValue('online_profiles', json.dumps([damaged, intact]))
+    settings.sync()
+
+    damaged_mount = online_ui.mount_path(profile_root, damaged['id'])
+    unrelated_mount = profile_root.parent / 'External cloud'
+    stale = dict(id='external_stale', name='Stale', kind='drive', external=True,
+                 mount_root=str(damaged_mount), config_path='unused', remote_base='oc_damaged:')
+    external = dict(stale, id='external_unrelated', name='External', mount_root=str(unrelated_mount))
+    monkeypatch.setattr(external_cloud, 'discover', lambda: [stale, external])
+    monkeypatch.setattr(integrations, 'invoke', lambda **kwargs: [])
+    ui = MainWindow(profile_root, window.active.directory, window.active.directory)
+    ui.show()
+    wait(app, lambda: ui.external_cloud_profiles == [external])
+    ui.online_locations()
+    dialog = ui.online_dialog
+    assert ui.online_profiles == [intact]
+    assert dialog.saved.count() == 1 and dialog.saved.currentData() == intact
+    assert profile_at_path(ui, online_ui.mount_path(profile_root, damaged['id'])) is None
+    assert profile_at_path(ui, online_ui.mount_path(profile_root, intact['id'])) == (intact, '')
+    issued = []
+    probes = []
+    mounted = []
+
+    def authenticate(staging, args, cancel, **kwargs):
+        issued.append(args[2])
+        server_connections.write_config(staging, args[2], dict(type='drive', token='{"access_token":"draft"}'))
+        return {}
+
+    def query(command, cancel, deadline, **kwargs):
+        probes.append(command[-1])
+        return []
+
+    monkeypatch.setattr(online_ui, 'command_json', authenticate)
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(public_oauth, 'select_native', lambda *args: None)
+    monkeypatch.setattr(public_oauth, 'select_client', lambda *args: ('', ''))
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda cancel: 'controlled')
+    monkeypatch.setattr(online_ui, 'mount_profile',
+                        lambda main, profile, cancel: mounted.append(profile['id']) or main.active.directory)
+
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    dialog.name.setText('New account')
+    QTest.mouseClick(dialog.next_button, Qt.LeftButton)
+    wait(app, lambda: bool(mounted) and not dialog.pending)
+    assert len(issued) == 1 and issued == mounted and probes == [issued[0]+':']
+    saved = json.loads(ui.settings.value('online_profiles'))
+    assert damaged in saved and intact in saved and len(saved) == 3
+    added = next(row for row in saved if row['id'] == issued[0])
+    assert added['remote_directory'] == ''
+    ui.close()
+    reopened = MainWindow(profile_root, window.active.directory, window.active.directory)
+    assert reopened.online_profiles == [intact, added]
+    assert profile_at_path(reopened, online_ui.mount_path(profile_root, damaged['id'])) is None
+    reopened.close()
+
+
+def test_windows_connection_registry_collision_and_invalid_json_preserve_original_data(window, app, monkeypatch):
+    from opencommander.external_cloud import encode_windows_profiles, read_windows_profiles
+
+    good = dict(id='oc_valid', name='Good', kind='drive', remote_directory='')
+    malformed = dict(id='oc_aBcd', name='Bad', kind='drive')
+    colliding = dict(id='oc_abCD', name='Collision', kind='drive', remote_directory='')
+    stored = json.dumps([malformed, colliding, good, None])
+    assert read_windows_profiles(stored, 1) == ([good], [malformed, colliding, None])
+    with pytest.raises(ValueError, match='ambiguous'):
+        encode_windows_profiles([good, colliding], stored, 1)
+    legacy_root = dict(id='oc_oldroot', name='Legacy account root', kind='drive')
+    assert read_windows_profiles(json.dumps([legacy_root]), 0) == ([legacy_root], [])
+    upgraded = json.loads(encode_windows_profiles([legacy_root], json.dumps([legacy_root]), 0))
+    assert upgraded == [dict(legacy_root, remote_directory='')]
+
+    window.settings.setValue('online_profiles', '[{')
+    config = online_ui.private_config(window.state_dir)
+    before = config.read_bytes()
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    monkeypatch.setattr(online_ui, 'command_json', lambda *args: pytest.fail('Damaged storage started a new sign-in'))
+    QTest.mouseClick(dialog.next_button, Qt.LeftButton)
+    assert not dialog.pending and not dialog.login_directory
+    assert 'beschädigt' in dialog.status.text()
+    assert window.settings.value('online_profiles') == '[{' and config.read_bytes() == before

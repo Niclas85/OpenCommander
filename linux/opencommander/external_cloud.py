@@ -1,11 +1,67 @@
 """Discover current-user rclone mounts without probing cloud files or copying secrets."""
+from collections import Counter
 import configparser
 import hashlib
+import json
 import os
+import re
 from pathlib import Path
 from .provider_mounts import mount_namespace_path, rclone_mount
 
 from .cloud_config import CLOUD_PROVIDERS as KINDS
+
+
+def _profile_key(row):
+    if not isinstance(row, dict):
+        return None
+    identifier = row.get('id')
+    if isinstance(identifier, str) and re.fullmatch(r'oc_[A-Za-z0-9]+', identifier, re.IGNORECASE):
+        return identifier.casefold()
+    return None
+
+
+def _known_profile(row, explicit_scope):
+    from .server_connections import SERVER_KINDS
+
+    if (_profile_key(row) is None or not row['id'].startswith('oc_')
+            or not isinstance(row.get('name'), str) or not row['name'].strip()
+            or not isinstance(row.get('kind'), str) or row['kind'] not in KINDS.union(SERVER_KINDS)
+            or row.get('external') or any(field in row for field in ('remote_base', 'mount_root', 'config_path'))):
+        return False
+    scope = row.get('remote_directory', None if explicit_scope else '')
+    if not isinstance(scope, str) or '\x00' in scope:
+        return False
+    if row['kind'] in KINDS and scope:
+        return '\\' not in scope and all(part not in ('', '.', '..') for part in scope.split('/'))
+    return True
+
+
+def read_windows_profiles(value, scope_version):
+    """Return usable connections and opaque records that must survive edits."""
+    if str(scope_version) not in ('0', '1'):
+        raise ValueError('Unsupported online connection storage version')
+    rows = json.loads(value)
+    if not isinstance(rows, list):
+        raise ValueError('Online connection storage must contain a list')
+    identities = Counter(_profile_key(row) for row in rows)
+    explicit_scope = str(scope_version) == '1'
+    profiles, unavailable = [], []
+    for row in rows:
+        if _known_profile(row, explicit_scope) and identities[_profile_key(row)] == 1:
+            profiles.append(row)
+        else:
+            unavailable.append(row)
+    return profiles, unavailable
+
+
+def encode_windows_profiles(profiles, value, scope_version):
+    """Never overwrite unreadable storage or reuse a quarantined connection ID."""
+    _, retained = read_windows_profiles(value, scope_version)
+    known = [dict(row, remote_directory=row.get('remote_directory', '')) for row in profiles]
+    identities = Counter(_profile_key(row) for row in known + retained)
+    if any(not _known_profile(row, True) or identities[_profile_key(row)] != 1 for row in known):
+        raise ValueError('Invalid or ambiguous online connection')
+    return json.dumps(known + retained, ensure_ascii=False)
 
 
 def root_for(main, profile):
