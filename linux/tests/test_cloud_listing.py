@@ -184,6 +184,7 @@ def test_cloud_error_with_auth_words_in_path_keeps_cache_and_reloads(monkeypatch
     ('401 Unauthorized: InvalidAuthenticationToken', True, True),
     ('googleapi: Error 401: Request had invalid authentication credentials', True, True),
     ('oauth2: cannot fetch token: 400 Bad Request\nResponse: {"error":"invalid_grant"}', True, False),
+    ('{"level":"error","msg":"error listing: invalid_access_token/"}', True, False),
 ])
 def test_cloud_auth_requires_provider_diagnostic_evidence(diagnostic, auth_failed, may_renew):
     error = cloud_listing.provider_error(diagnostic)

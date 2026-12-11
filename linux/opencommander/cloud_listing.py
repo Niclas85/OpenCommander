@@ -27,14 +27,14 @@ class CloudRows(list):
 
 _TEXT_LOG_PREFIX = re.compile(r'^\d{4}[-/]\d{2}[-/]\d{2}[ T]\S+\s+(ERROR|NOTICE|CRITICAL)\s*:\s*')
 _QUOTED_TEXT = re.compile(r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""")
-_JSON_ERROR_CODE = re.compile(r'(?<!\\)"(?:error|code)"\s*:\s*"([a-z_]+)"', re.IGNORECASE)
+_JSON_ERROR_CODE = re.compile(r'(?<!\\)"(?:error|code|\.tag)"\s*:\s*"([a-z_]+)"', re.IGNORECASE)
 _UNAUTHORIZED_STATUS = re.compile(
     r'^401(?:[ \t]+unauthorized)?(?=$|[:,]|[ \t]*$|[ \t]+\{)'
     r'|\b(?:http(?:\s+(?:error|status(?:\s+code)?))?|status(?:\s+code)?|googleapi:\s*error)'
     r'\s*:?\s*401(?=$|[\s:,])', re.MULTILINE)
 _AUTH_REASON = re.compile(
     r"(?:^|:\s*)(?:invalid_grant|invalid_access_token|expired_access_token|invalidauthenticationtoken|"
-    r"token expired|couldn't decrypt password|invalid credentials|invalid session)(?=$|[\s:,])"
+    r"token expired|couldn't decrypt password|invalid credentials|invalid session)(?=$|[\s:,]|/$)"
     r"|(?:^|:\s*)unauthorized(?=$|[:,]|\s*$)", re.MULTILINE)
 
 

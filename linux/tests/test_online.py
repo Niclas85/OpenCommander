@@ -353,7 +353,10 @@ def test_cloud_list_direct_metadata_and_cancellation(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match='rechtzeitig'):
         online_ui.list_cloud(main, profile, root, cancel, timeout=.2)
     main.cloud_listings = CloudListings()
-    script.write_text('#!/usr/bin/python3\nimport sys\nprint("401 unauthorized SECRET-TOKEN",file=sys.stderr)\nsys.exit(1)\n')
+    script.write_text('#!/usr/bin/python3\nimport json, sys\n'
+                      'print(json.dumps({"level":"error","object":"401 Unauthorized.txt",'
+                      '"msg":"HTTP status code: 401: unauthorized SECRET-TOKEN"}),file=sys.stderr)\n'
+                      'sys.exit(1)\n')
     with pytest.raises(RuntimeError) as error:
         online_ui.list_cloud(main, profile, root, cancel)
     assert 'Anmeldung' in str(error.value)
