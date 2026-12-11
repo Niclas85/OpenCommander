@@ -66,4 +66,14 @@ Der lokale HTTPS-WebDAV-Test unterbrach nach erfolgreicher Zugangskontrolle den 
 
 Dropbox → Google Drive bestand mit einem gezielt unterbrochenen HTTPS-Pfad für das Testprofil. Nach manuellem Pausieren und Fortsetzen blieben Auftragskennung und Quelle erhalten. Die Inhalte auf beiden Anbietern stimmten. Rückgängig entfernte die Google-Drive-Kopie. [Transferbeleg](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)
 
+Bei iCloud Drive bestätigte der native Windows-Nachtest die Anbieteraktion an einer eigenen Datei und einem nichtleeren Ordner. Der unabhängige Listenabruf enthielt danach nur die unveränderte Kontroll-Datei. «Zuletzt gelöscht» und die Wiederherstellung bleiben separat offen. [iCloud-Beleg](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)
+
+Der registrierte externe pCloud-Ort war für die lesende Dateiprüfung erreichbar. Die separate Abfrage des Papierkorbs verlangte eine Anmeldung. Für pCloud-EU-WebDAV lag kein gespeicherter EU-Zugang im Testprofil vor. [Prüfbeleg](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json) · [pCloud-API](https://docs.pcloud.com/methods/trash/trash_list.html)
+
 Der automatisierte Nachlauf mit der korrigierten Windows-Mount-Prüfung ergab 740 bestanden, 0 fehlgeschlagen und 8 übersprungen. Die zuvor fehlgeschlagene Prüfung benutzte den Linux-Stellvertreter für die Windows-Mount-Erkennung. Der Test prüft nun den nativen Windows-Zweig und wartet auf den korrekten Auftragszustand. [JUnit-Bericht](../../build/qa-macos-708-onedrive-20261211/windows-regression-retest.xml)
+
+Der zunächst übersprungene Wechsel des rclone-Laufzeitpakets wurde separat nachgeholt. Der isolierte WinFsp-Test stellte einen zurückgestellten Upload von rclone 1.75.1 in der gepackten 1.75.2 bytegleich fertig. Das ältere Paket wurde vor der Ausführung per SHA-256 geprüft. [JUnit-Einzeltest](../../build/qa-macos-708-onedrive-20261211/rclone-compatibility.xml) · [Offizielle rclone-Version 1.75.1](https://downloads.rclone.org/v1.75.1/)
+
+Ein separater Linux-Kontrolllauf in WSL2 ergab 79 bestanden, 0 fehlgeschlagen und 1 übersprungen. Der Lauf prüfte Papierkorb, Cloud-Dateiliste, Anmeldung und Serververbindungen des gemeinsamen Codes. [JUnit-Bericht](../../build/qa-macos-708-onedrive-20261211/linux-shared-code.xml)
+
+Windows erkannte den exFAT-Datenträger E: mit dem Status «Full Repair Needed». Für einen erneuten physischen Wechseltest fehlen ein gesundes Testmedium und ein zweites entbehrliches Medium mit demselben Laufwerksbuchstaben. [Datenträgerbeleg](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)

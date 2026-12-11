@@ -358,5 +358,51 @@
     "frozen_exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa",
     "both_test_folders_cleaned": true,
     "original_cloud_config_unchanged": true
+  },
+  "pcloud_existing_session_check": {
+    "read_only_using_existing_pcloud_oauth": true,
+    "verified_external_mount_detected": true,
+    "http_status": 200,
+    "metadata_probe_for_unallocated_owned_fixture_path": 2005,
+    "trash_list_provider_result": 1000,
+    "saved_eu_webdav_profiles_in_qa": 0,
+    "existing_profile_config_changed": false
+  },
+  "icloud_direct_delete": {
+    "case": "708-TRASH-ICLOUD",
+    "native_qt_with_verified_package_code": true,
+    "user_confirmation_modal_clicked": true,
+    "direct_provider_action_removed_own_file_and_nonempty_folder": true,
+    "local_profile_contains_provider_records_only": true,
+    "no_destination_files_created": true,
+    "unselected_control_sha256": "49b1365fce31de50876f2ee3543a08cfc31561b04baeb00c035ca32ac8e7c8f0",
+    "apple_recently_deleted_listing_and_restore_verified": false,
+    "exe_sha256": "23842c56ae970a69fa3080a3aa072a8cf11cdbf6b188bdd52a332869a32d3bfa",
+    "original_profile_unchanged": true,
+    "active_fixture_cleaned_by_normal_provider_trash": true,
+    "deleted_own_fixtures_may_remain_recoverable": true
+  },
+  "windows_runtime_upgrade_additional_test": {
+    "old_bundle_sha256": "200eb602c126d82aa38b51e0f6b9ae837473ff99b51278d3f6f837574c494d6e",
+    "versions": [
+      "rclone v1.75.1",
+      "rclone v1.75.2"
+    ],
+    "local_isolated_win_fsp_fixture": true,
+    "dirty_upload_survived_runtime_change": true,
+    "fixture_bytes_identical": true
+  },
+  "auxiliary_linux_regression_wsl2": {
+    "tests": 80,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 1,
+    "passed": 79
+  },
+  "removable_media_read_only_status": {
+    "drive": "E:",
+    "filesystem": "exFAT",
+    "health": "Warning",
+    "operational_status": "Full Repair Needed"
   }
 }
