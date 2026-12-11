@@ -86,9 +86,52 @@
     "passed": 4,
     "junit_sha256": "8ce4fe1da7f65af4883c9c327bbd04c92291bd26f1e8647b5483e7b59bd703af"
   },
-  "remaining": "Resuming a mixed online queue with a valid test adapter on the final package.",
   "screenshots": {
     "resume-all-missing-profile.png": "c7e7ce888cf0550e9a7c21048e3c9878d4011d849118b8d2fc00188f47390e42",
-    "resume-all-mixed.png": "c706d87af65acb9c0c662f413a06cc14051461110fc7e8f63e98b85e57f5a6aa"
+    "resume-all-mixed.png": "c706d87af65acb9c0c662f413a06cc14051461110fc7e8f63e98b85e57f5a6aa",
+    "online-resume-finished.png": "0b28d5f0526d293b23f954d3f278f1bb13bde536af55aee7297afefa817888da",
+    "resume-all-missing-profile-cancelled.png": "93825da5147d868d200f34b03b2f69547830b5d97e42960e56524a6ee0f5d448"
+  },
+  "https_webdav": {
+    "case": "REG-QUEUE-06",
+    "commit": "dd85c16",
+    "exe_sha256": "f6e5cd5c49fa931f6f326c701a5bf26af8dc84253bf1261bdacde1426ea86d99",
+    "valid_authenticated_loopback_https_webdav": true,
+    "initial_failure_injected_at_mount_preflight": true,
+    "restarted_before_resume": true,
+    "same_ids": true,
+    "completed_history_count": 2,
+    "cancelled_unchanged": true,
+    "initial_diagnostic_in_history": true,
+    "target_sha256": {
+      "failed.txt": "ba8f0272d959ad611d1627d7457b90c78cec536ae021f0f51756f7833706bda7",
+      "paused.txt": "d0ffcfc261c458d5d9f0fc4fb939ee010bf8a2370f152839a38cf60b1e013cef"
+    },
+    "isolated_mount_removed": true
+  },
+  "absent_binding_with_cancelled": {
+    "case": "REG-QUEUE-06",
+    "scope": "provider binding preflight with a synthetic stored profile ID",
+    "commit": "dd85c16",
+    "exe_sha256": "f6e5cd5c49fa931f6f326c701a5bf26af8dc84253bf1261bdacde1426ea86d99",
+    "resume_all_enabled": true,
+    "same_id": true,
+    "blocked": true,
+    "prior_diagnostic": "Earlier test provider transport diagnostic",
+    "prior_diagnostic_retained": true,
+    "current_diagnostic": "Gespeicherte Online-Verbindung wurde ge\u00e4ndert / Saved connection changed",
+    "foreign_target_sha256": "3e0beb74e591dcc7ac79fd740529bda10e05040d484c1fad25003e9645fa9dc0",
+    "no_history": true,
+    "cancelled_unchanged": true
+  },
+  "local_missing_destination": {
+    "commit": "dd85c16",
+    "exe_sha256": "f6e5cd5c49fa931f6f326c701a5bf26af8dc84253bf1261bdacde1426ea86d99",
+    "actual_missing_directory": true,
+    "reopened_profile": true,
+    "only_failed_job": true,
+    "original_id_completed": true,
+    "completed_history_count": 1,
+    "destination_sha256": "31b820cd867262a2f709e0eb35c321dbe1bf759df59fa66baf0d2143f7427280"
   }
 }

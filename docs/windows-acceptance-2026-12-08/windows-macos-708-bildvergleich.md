@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 49 | 0 | 10 | 14 | 227 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 50 | 0 | 10 | 13 | 227 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -496,3 +496,5 @@ Der Windows-Gesamtlauf für Produktcommit 8a2df5e ist abgeschlossen. Die acht au
 ## Gemeinsame Wiederaufnahme und Online-Fehler in dd85c16
 
 REG-QUEUE-06 ist teilbelegt. Im Vorlauf verwarf die Verbindungsprüfung den vorigen Fehler. In der korrigierten entpackten EXE war «Alle fortsetzen» verfügbar. Die App hielt die ursprüngliche Auftrags-ID an und zeigte die aktuelle und die vorherige Meldung zusammen. Beide Testdateien blieben unverändert. Die gemischte lokale Warteschlange schloss genau die zwei fortsetzbaren, unveränderten Aufträge ab. Der endgültig abgebrochene Auftrag blieb abgebrochen. Beim nachträglich ersetzten bereits veröffentlichten Ziel blockierte die App den ursprünglichen Auftrag und bewahrte den fremden SHA-256-Wert. Eine gemischte Online-Warteschlange mit gültigem Anbieteradapter steht aus. Vier gezielte Windows-Tests und der Paket-Starttest bestanden. [Testbeleg](../evidence/windows-goal-local/reg-queue-06-resume-errors-dd85c16.json) · [Gemischte lokale Warteschlange](../../build/qa-resume-provider-error/resume-all-mixed.png) · [Paketmanifest](../../build/qa-resume-provider-error/artifacts/SHA256SUMS-unpacked)
+
+REG-QUEUE-06 ist mit den Zusatzläufen für dd85c16 abgeschlossen. Der einzige lokale Auftrag stoppte bei einem fehlenden Zielordner und lief nach Wiederherstellung und erneutem Öffnen unter derselben ID weiter. Im Lauf mit gültigem Loopback-HTTPS-WebDAV schlossen die zwei fortsetzbaren Online-Aufträge nach dem Neustart ab. Der erste Verbindungsfehler wurde bei der Verbindungsprüfung ausgelöst. Unabhängige SHA-256-Werte bestätigten die Dateien auf dem WebDAV-Server, und die vorherige Diagnose blieb in der Historie. Der endgültig abgebrochene Auftrag blieb auch beim gesonderten Test ohne gültige Kontobindung unverändert. [Ergänzte Prüfbelege](../evidence/windows-goal-local/reg-queue-06-resume-errors-dd85c16.json)
