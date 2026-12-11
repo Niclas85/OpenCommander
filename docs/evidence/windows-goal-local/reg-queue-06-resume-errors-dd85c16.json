@@ -1,0 +1,94 @@
+{
+  "case": "REG-QUEUE-06",
+  "package": {
+    "product_commit": "dd85c16",
+    "baseline_manifest_sha256": "6a3bb0899a591e90ded8da00288deb198f3068b566b14caeb542f2c0363a1d0d",
+    "unpacked_manifest_sha256": "90863c810755ec9f9b89c1fab5b805d64036724ddbd0af2755b6cf4912468f14",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "f6e5cd5c49fa931f6f326c701a5bf26af8dc84253bf1261bdacde1426ea86d99",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "f6e5cd5c49fa931f6f326c701a5bf26af8dc84253bf1261bdacde1426ea86d99"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "9e38d1540be6e18f688cc36b35fa7216fa6a7ce84837aee2f01e7e4f594ca96d"
+      }
+    }
+  },
+  "baseline": {
+    "case": "REG-QUEUE-06",
+    "scope": "provider binding preflight with a synthetic stored profile ID",
+    "commit": "d93b326",
+    "exe_sha256": "3afbca19597504d73190dc0f0cacd27b39049ce56bc1010793b2833103a267fa",
+    "resume_all_enabled": true,
+    "same_id": true,
+    "blocked": true,
+    "prior_diagnostic": "Earlier test provider transport diagnostic",
+    "prior_diagnostic_retained": false,
+    "current_diagnostic": "Gespeicherte Online-Verbindung wurde ge\u00e4ndert / Saved connection changed",
+    "foreign_target_sha256": "3e0beb74e591dcc7ac79fd740529bda10e05040d484c1fad25003e9645fa9dc0",
+    "no_history": true
+  },
+  "native_missing_binding": {
+    "case": "REG-QUEUE-06",
+    "scope": "provider binding preflight with a synthetic stored profile ID",
+    "commit": "dd85c16",
+    "exe_sha256": "f6e5cd5c49fa931f6f326c701a5bf26af8dc84253bf1261bdacde1426ea86d99",
+    "resume_all_enabled": true,
+    "same_id": true,
+    "blocked": true,
+    "prior_diagnostic": "Earlier test provider transport diagnostic",
+    "prior_diagnostic_retained": true,
+    "current_diagnostic": "Gespeicherte Online-Verbindung wurde ge\u00e4ndert / Saved connection changed",
+    "foreign_target_sha256": "3e0beb74e591dcc7ac79fd740529bda10e05040d484c1fad25003e9645fa9dc0",
+    "no_history": true
+  },
+  "native_mixed_queue": {
+    "commit": "dd85c16",
+    "exe_sha256": "f6e5cd5c49fa931f6f326c701a5bf26af8dc84253bf1261bdacde1426ea86d99",
+    "same_job_ids": true,
+    "paused_and_failed_completed": {
+      "paused.txt": "087c7156dd2e344e07af6a6c3fd9107e25e20dc16af2da1639a687a7c9e35701",
+      "failed.txt": "fbb353852c0d8e657a8bfb4dc4e3098b5a6e63e8e9ac21a4d8126b18292ce0f1"
+    },
+    "cancelled_unchanged": true,
+    "altered_remained_blocked": true,
+    "altered_sha256": "564cd5aeb79d80fbe9071d91ac2d3d7528a8289cfbe9a3a1a2ef0772bb79756e",
+    "completed_history_count": 2
+  },
+  "standalone_exe": {
+    "same_id": true,
+    "previous_error": "QA: Previous provider connection failed",
+    "current_error": "Gespeicherte Online-Verbindung wurde ge\u00e4ndert / Saved connection changed",
+    "no_staging": true,
+    "history_absent": true,
+    "source_sha256": "7bb19c304cfe02921cf1a52bfb87b6c112ead78c3ec05369249f5d7860c9b611",
+    "target_sha256": "a8c04b173dff0a9f8276179ec6a83f50a0befbb3ec934a6d2cec31970816b9ef"
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused": {
+    "passed": 4,
+    "junit_sha256": "8ce4fe1da7f65af4883c9c327bbd04c92291bd26f1e8647b5483e7b59bd703af"
+  },
+  "remaining": "Resuming a mixed online queue with a valid test adapter on the final package.",
+  "screenshots": {
+    "resume-all-missing-profile.png": "c7e7ce888cf0550e9a7c21048e3c9878d4011d849118b8d2fc00188f47390e42",
+    "resume-all-mixed.png": "c706d87af65acb9c0c662f413a06cc14051461110fc7e8f63e98b85e57f5a6aa"
+  }
+}
