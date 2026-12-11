@@ -358,6 +358,25 @@ def copy_file(engine, source, target):
         engine.report_transfer('resuming' if credited else 'copying', source.name)
 
 
+def sync_copied_file(engine, descriptor, target):
+    for attempt in range(3):
+        try:
+            os.fsync(descriptor)
+            return
+        except OSError as error:
+            transient = (error.errno in (errno.EAGAIN, errno.EBUSY, errno.EINTR, errno.ETIMEDOUT)
+                         or getattr(error, 'winerror', None) in (121, 170, 1237))
+            if os.name == 'nt' and transient and attempt < 2:
+                mount = mount_identity(target)
+                if mount and mount['filesystem'] == 'smb':
+                    # Retry the same handle. Reopening by path could address a replacement file.
+                    time.sleep(0.05 * (attempt + 1))
+                    continue
+            engine.unsupported_provider_feature(error, target,
+                'NAS/Online: Server-Dauerhaftigkeit nicht bestätigt / Server durability not confirmed')
+            return
+
+
 def write_rest(engine, inp, fd, source, target, digest):
     with os.fdopen(fd, 'wb') as out:
         try:
@@ -384,11 +403,7 @@ def write_rest(engine, inp, fd, source, target, digest):
         finally:
             out.flush()
             if not engine.cancel.is_set() or engine.pause.is_set():
-                try:
-                    os.fsync(out.fileno())
-                except OSError as error:
-                    engine.unsupported_provider_feature(error, target,
-                        'NAS/Online: Server-Dauerhaftigkeit nicht bestätigt / Server durability not confirmed')
+                sync_copied_file(engine, out.fileno(), target)
 
 
 def staging_for(job, root):

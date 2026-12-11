@@ -2117,3 +2117,35 @@ def test_ntfs_copy_rechecks_destination_after_staging(tmp_path, monkeypatch):
     engine.transfer([source], target, job_id=job['id'])
     assert (target / source.name).read_bytes() == b'copy payload'
     assert not engine.transfers.jobs() and len(engine.history) == 1
+
+
+@pytest.mark.parametrize('filesystem,failures,attempts', [('smb', 2, 3), ('smb', 3, 3), ('ntfs', 2, 1)])
+def test_flush_retries_transient_failure_only_on_smb(tmp_path, monkeypatch, filesystem, failures, attempts):
+    import errno
+    from opencommander import resumable_copy
+
+    engine = FileEngine(tmp_path / 'state')
+    fixture = tmp_path / 'write.bin'
+    observed = []
+    original = os.fsync
+
+    def flush(descriptor):
+        observed.append(descriptor)
+        if len(observed) <= failures:
+            raise OSError(errno.EAGAIN, 'test retryable flush error', str(fixture), 1237)
+        return original(descriptor)
+
+    monkeypatch.setattr(resumable_copy, 'mount_identity', lambda path: {'filesystem': filesystem})
+    with fixture.open('wb') as stream:
+        stream.write(b'staged bytes')
+        stream.flush()
+        descriptor = stream.fileno()
+        with monkeypatch.context() as patch:
+            patch.setattr(os, 'fsync', flush)
+            if attempts <= failures:
+                with pytest.raises(OSError, match='test retryable flush error'):
+                    resumable_copy.sync_copied_file(engine, descriptor, fixture)
+            else:
+                resumable_copy.sync_copied_file(engine, descriptor, fixture)
+    assert observed == [descriptor] * attempts
+    assert fixture.read_bytes() == b'staged bytes'

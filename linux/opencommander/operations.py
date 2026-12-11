@@ -680,7 +680,7 @@ class FileEngine:
                     self.copy_file(item, target / item.name, allow_reparse=False)
             self.copy_metadata(source, target)
         elif stat.S_ISREG(info.st_mode):
-            from .resumable_copy import needs_native_network_readback, verify_written_copy
+            from .resumable_copy import needs_native_network_readback, sync_copied_file, verify_written_copy
             verify = needs_native_network_readback(target) or needs_native_network_readback(source)
             digest = hashlib.sha256() if verify else None
             with source.open('rb') as inp, target.open('xb') as out:
@@ -694,11 +694,7 @@ class FileEngine:
                     self.report_transfer('copying', source.name)
                 self.report_transfer('uploading', source.name)
                 out.flush()
-                try:
-                    os.fsync(out.fileno())
-                except OSError as error:
-                    self.unsupported_provider_feature(error, target,
-                        'NAS/Online: fsync nicht unterstützt; Server-Dauerhaftigkeit nicht bestätigt / Server durability not confirmed')
+                sync_copied_file(self, out.fileno(), target)
             if digest is not None:
                 verify_written_copy(self, source, target, digest.hexdigest(), info.st_size)
             self.copy_metadata(source, target)
