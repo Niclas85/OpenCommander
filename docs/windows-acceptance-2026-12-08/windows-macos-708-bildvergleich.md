@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 36 | 0 | 10 | 14 | 240 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 37 | 0 | 10 | 14 | 239 | 0 |
 | 14 Build-708-Varianten | 1 | 0 | 2 | 11 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -402,3 +402,9 @@ In 8205886 schloss wiederholtes Enter den Infodialog beim laufenden Abruf. Mit d
 Der lokale Windows-Nachtest prüfte Tab und Umschalt+Tab, Berechnen mit Enter und Leertaste sowie Schliessen mit Enter und Esc in heller und dunkler Ansicht. Die Eigenschaften aus dem Kontextmenü entsprachen der angeklickten 99-Byte-Datei trotz zuvor anderer Auswahl. Fünfzehn gezielte Tests und der Start-Selbsttest bestanden. Die OneDrive-Metadatenvarianten bleiben separat offen. [Fokus hell](../../build/qa-properties-keyboard-package-d5dff54/keyboard/focus-light.png) · [Fokus dunkel](../../build/qa-properties-keyboard-package-d5dff54/keyboard/focus-dark.png) · [Prüfsummen der 677 Paketdateien](../../build/qa-properties-keyboard-package-d5dff54/artifacts/SHA256SUMS-unpacked)
 
 Der automatisierte Windows-Gesamtlauf aus einem unveränderlichen Git-Export von d5dff54 ergab 848 bestanden, 8 übersprungen, 0 fehlgeschlagen und 0 Fehler. Alle Test-IDs sind mit den 16 JUnit-Protokollen abgeglichen. Der vorherige Lauf im Entwicklungsbaum ergab 846 bestanden und 8 übersprungen. Während dieses Laufs wurde die Hilfe geändert. Die Ergebnisse des vorherigen Laufs gehören deshalb zu keinem einzelnen Commit. [Windows-Gesamtauswertung](../../build/qa-properties-keyboard-package-d5dff54/shards/summary.json) · [Prüfsummen für Quellarchiv und Testprotokolle](../evidence/windows-goal-local/windows-properties-keyboard-d5dff54.json)
+
+## Aktualisieren beider Dateibereiche mit Strg+R auf Windows d10ce9b
+
+REG-KEY-03 bestand. Ein Tastendruck aktualisierte beide Dateibereiche mit gleichen oder unterschiedlichen Cloud-Ordnern sowie die inaktive Online-Liste neben einem lokalen Bereich. Der Abbruch links verwarf das Ergebnis für rechts nicht. Vor der Korrektur starteten beide unterschiedlichen Ordnerabrufe gleichzeitig mit derselben rclone-Konfigurationsdatei. Im Nachtest wartete der zweite Abruf auf den ersten. Beide Dateilisten wurden aktualisiert und die Prüfsumme der Konfiguration blieb gleich. Für verschiedene Konfigurationsdateien belegte die Regression weiterhin unabhängige Abrufe. [Windows-Testbeleg](../evidence/windows-goal-local/windows-cloud-keyboard-refresh-d10ce9b.json) · [Unterschiedliche Cloud-Ordner](../../build/qa-cloud-config-serialization-d10ce9b/keyboard/distinct.png) · [Lokaler Bereich aktiv](../../build/qa-cloud-config-serialization-d10ce9b/keyboard/local-focused.png)
+
+Die entpackte EXE bestand den Starttest. Alle 677 Dateien sind SHA-256-geprüft. Die Tastenfolge wurde mit dem abgeglichenen Paketcode und einem kontrollierten OneDrive-Hintergrundprozess geprüft. [Paketdatei-Prüfsummen](../../build/qa-cloud-config-serialization-d10ce9b/artifacts/SHA256SUMS-unpacked)

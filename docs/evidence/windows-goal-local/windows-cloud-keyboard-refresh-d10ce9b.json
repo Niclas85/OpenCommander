@@ -1,0 +1,215 @@
+{
+  "case": "REG-KEY-03",
+  "windows_build": "0.3.25rc13 x64",
+  "expected": "A single Ctrl+R updates both panes. Identical directories share a request. Distinct requests using one configuration wait for each other. Leaving one pane does not discard the other pane\u2019s response.",
+  "scope": "Native Windows Qt keyboard input using matched modules from the unpacked executable and controlled OneDrive subprocesses. The Windows app\u2019s directory listings are coordinated per configuration file. External processes and OAuth token rotation were not part of this case.",
+  "baseline": {
+    "commit": "d5dff54",
+    "exe_sha256": "f4bf28ae584a90c73274cf84314d00f7324e1170732a394cbe00035cfd4baa4d",
+    "source_override": false,
+    "checked_modules": [
+      "ui",
+      "online_ui",
+      "cloud_listing",
+      "external_cloud"
+    ],
+    "provider": "controlled OneDrive subprocess",
+    "checks": {
+      "distinct": {
+        "backend_folders_while_held": [
+          "A",
+          "B"
+        ],
+        "completed_backend_folders": [
+          "A",
+          "B"
+        ],
+        "active_location": "left",
+        "both_online_panes_loading": true,
+        "left_navigation_during_shared_request": false,
+        "cloud_entries": [
+          "A",
+          "B"
+        ]
+      },
+      "shared": {
+        "backend_folders_while_held": [
+          "A"
+        ],
+        "completed_backend_folders": [
+          "A"
+        ],
+        "active_location": "right",
+        "both_online_panes_loading": true,
+        "left_navigation_during_shared_request": false,
+        "cloud_entries": [
+          "A",
+          "A"
+        ]
+      },
+      "shared-left-leaves": {
+        "backend_folders_while_held": [
+          "A"
+        ],
+        "completed_backend_folders": [
+          "A"
+        ],
+        "active_location": "left",
+        "both_online_panes_loading": true,
+        "left_navigation_during_shared_request": true,
+        "cloud_entries": [
+          "A"
+        ]
+      },
+      "local-focused": {
+        "backend_folders_while_held": [
+          "A"
+        ],
+        "completed_backend_folders": [
+          "A"
+        ],
+        "active_location": "left",
+        "both_online_panes_loading": false,
+        "left_navigation_during_shared_request": false,
+        "cloud_entries": [
+          "A"
+        ]
+      }
+    },
+    "original_qa_config_hash_unchanged": true
+  },
+  "retest": {
+    "commit": "d10ce9b",
+    "exe_sha256": "e2171c7fcdb1f3648de58e43788e1cbdcf80e7311496679ffde4d6659fc0cb5a",
+    "source_override": false,
+    "checked_modules": [
+      "ui",
+      "online_ui",
+      "cloud_listing",
+      "external_cloud"
+    ],
+    "provider": "controlled OneDrive subprocess",
+    "checks": {
+      "distinct": {
+        "backend_folders_while_held": [
+          "A"
+        ],
+        "completed_backend_folders": [
+          "A",
+          "B"
+        ],
+        "active_location": "left",
+        "both_online_panes_loading": true,
+        "left_navigation_during_shared_request": false,
+        "cloud_entries": [
+          "A",
+          "B"
+        ]
+      },
+      "shared": {
+        "backend_folders_while_held": [
+          "A"
+        ],
+        "completed_backend_folders": [
+          "A"
+        ],
+        "active_location": "right",
+        "both_online_panes_loading": true,
+        "left_navigation_during_shared_request": false,
+        "cloud_entries": [
+          "A",
+          "A"
+        ]
+      },
+      "shared-left-leaves": {
+        "backend_folders_while_held": [
+          "A"
+        ],
+        "completed_backend_folders": [
+          "A"
+        ],
+        "active_location": "left",
+        "both_online_panes_loading": true,
+        "left_navigation_during_shared_request": true,
+        "cloud_entries": [
+          "A"
+        ]
+      },
+      "local-focused": {
+        "backend_folders_while_held": [
+          "A"
+        ],
+        "completed_backend_folders": [
+          "A"
+        ],
+        "active_location": "left",
+        "both_online_panes_loading": false,
+        "left_navigation_during_shared_request": false,
+        "cloud_entries": [
+          "A"
+        ]
+      }
+    },
+    "original_qa_config_hash_unchanged": true
+  },
+  "package": {
+    "product_commit": "d10ce9b",
+    "baseline_manifest_sha256": "935e563cbb7b02d4f04403afefafa87c0babf33517453b6322e324f29c32d319",
+    "unpacked_manifest_sha256": "8436ccd7a90fa611c809c2e7377016a2be5eb6a84e4cda01efd48691dcd19087",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "e2171c7fcdb1f3648de58e43788e1cbdcf80e7311496679ffde4d6659fc0cb5a",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing",
+          "opencommander.online_ui"
+        ],
+        "sha256": "e2171c7fcdb1f3648de58e43788e1cbdcf80e7311496679ffde4d6659fc0cb5a"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_listing",
+          "opencommander.online_ui"
+        ],
+        "sha256": "9f424887c1e4f15e2b724ab68103546c6a5714d396429a0b1303752339f611a6"
+      }
+    }
+  },
+  "starter_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows": [
+    {
+      "tests": 65,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 65,
+      "sha256": "b984740d13607a26e5bd1231c4c7b303ef7772f81a072f3348fdc0346c342303"
+    },
+    {
+      "tests": 108,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 108,
+      "sha256": "1a0049f0f6484c8d385b4706026e473da29a375d461a7e71f418909375ca1da4"
+    }
+  ],
+  "linux_wsl_cloud_listing_check": {
+    "passed": true,
+    "sha256": "7db3ddfb7e408297274b99ba4a4009a2fa9903a006dbd1627c93406a58b34ef0"
+  },
+  "screenshots": {
+    "distinct.png": "d1dcda136ee8bbab41df0ec007de1b5a68eb78622ad93e924571db55d98c3e3f",
+    "local-focused.png": "927e1b686b45df7385f16216bf4e9b17a9cb335d191683a4ebce74001744b764",
+    "shared-left-leaves.png": "ba3e53d4aadc068127dc6b007342de6608a7e4cf5f2c92dc876c7cad9b5909e5",
+    "shared.png": "9e9a6354cf8a98a49193f758f5d60b39cdfb0e012f0ef0de297c17ed5b5b3062"
+  }
+}
