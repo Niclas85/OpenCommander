@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 59 | 0 | 10 | 14 | 217 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 60 | 0 | 10 | 13 | 217 | 0 |
 | 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -552,3 +552,11 @@ Die unabhängige UNC-Prüfung bestätigte die unveränderten Testdaten. Der Kont
 REG-NAS-13 bestand in drei nativen Windows-Varianten. Im Vorlauf blieb nach dem Prozessabbruch eine leere, dem Auftrag nicht zugeordnete Datei zurück und Fortsetzen stoppte. Die Korrektur hinterlegt die Identität unter einem privaten Reservierungsnamen im Journal, bevor sie der leeren Datei ihren Namen in der Kopie gibt. Nach einem Prozessende vor oder nach der echten SMB-Umbenennung wurde die temporäre SMB-Zuordnung neu verbunden. Derselbe Auftrag ergänzte nur die dritte Datei. Die ersten zwei Dateien behielten Identität, Änderungszeit und SHA-256. Nach einem weiteren Start entfernte Rückgängig die veröffentlichte Kopie. Die Quelle und die separate Kontrolldatei blieben erhalten.
 
 Eine fremde leere Datei mit gleicher Ablageadresse und kopiertem Test-Datenstrom blockierte vor dem ersten Schreibzugriff. Eine private Reservierung ohne bereits gespeicherte Identität bleibt ebenfalls gesperrt. Elf gezielte Windows-Tests, eine Linux-Gegenprobe und der Start der entpackten EXE bestanden. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-13-smb-empty-allocation-120753d.json) · [Fortgesetzte Kopie](../../build/qa-smb-allocation-120753d/after-rename-resume.png) · [Blockierte Ersatzdatei](../../build/qa-smb-allocation-120753d/replacement-refuse.png) · [Paketmanifest](../../build/qa-smb-allocation-120753d/artifacts/SHA256SUMS-unpacked)
+
+## Separater schreibgeschützter SMB-Nachtest in 98e5fa0
+
+REG-NAS-16 bestand mit einem serverseitig schreibgeschützten zweiten SMB-Zugang. Ein eigenständiger Windows-Prozess las die Zielprüfsummen über diese Freigabe. Der Server verweigerte einen Schreibzugriff. Die Korrektur aus 4f0e047 erkannte weiterhin das nach der ersten Prüfung geänderte Byte im verschachtelten Unicode-Pfad. Nach erneutem Start derselben Windows-EXE blieb der Auftrag mit demselben Pfad blockiert. Ein Rückgängig-Eintrag fehlte. Der unveränderte Kontrolllauf schrieb genau einen Erfolgsbeleg. [Prüfprotokoll](../evidence/windows-goal-local/reg-nas-16-readonly-smb-proof-98e5fa0.json) · [Blockierter Auftrag](../../build/qa-smb-remount-98e5fa0/tampered.png) · [Paketmanifest](../../build/qa-smb-remount-98e5fa0/artifacts/SHA256SUMS-unpacked)
+
+## Automatisierter Windows-Gesamtlauf 5e7c0be
+
+Die 56 Gruppen deckten 890 eindeutige Test-IDs ab. 881 bestanden, 8 wurden übersprungen und ein NTFS-Test schlug fehl. Ein erster Drag-and-drop-Fehler und eine Zeitüberschreitung beim Schliessen eines Verbindungsdialogs bestanden jeweils einzeln und bei Wiederholung der betroffenen Gruppe. Nach einem ausgetauschten NTFS-Zielordner hatte ein fehlgeschlagener Abbruch fälschlich die ausstehende Bereinigung gespeichert. In 98e5fa0 zeigte die Windows-App wieder «Fortsetzen» und stellte die Kopie am ursprünglichen Ordner fertig. Der fremde Ordner blieb unverändert. Das Verhalten bestand mit einem aktuellen und einem älteren gespeicherten Auftrag. Acht gezielte Tests und der Start der entpackten EXE bestanden. [Gesamtlauf](../../build/qa-smb-shortened-5e7c0be/shards/summary.json) · [Gezielter Nachtest](../../build/qa-smb-readonly-120753d/deferred-discard-targeted.xml) · [Fortsetzen mit älterem Auftrag](../../build/qa-smb-remount-98e5fa0/legacy-ntfs-resume.png)

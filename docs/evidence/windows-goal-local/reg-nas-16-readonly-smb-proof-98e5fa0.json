@@ -1,0 +1,213 @@
+{
+  "case": "REG-NAS-16",
+  "status": "passed",
+  "package": {
+    "product_commit": "98e5fa0",
+    "baseline_manifest_sha256": "6411a8eeb120f1ddbbb3383378861fb8dc8d3d12aa944ff2304e5f52f3daac00",
+    "unpacked_manifest_sha256": "f70cd4bd2c66e7ea38f45b45888f4d5e786d2e3087b8349aab7c984179d32a83",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "7d66bf43edfc96724c3d0581a108afcfbd4fa985e563a6eef546545c94ea414d",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui"
+        ],
+        "sha256": "7d66bf43edfc96724c3d0581a108afcfbd4fa985e563a6eef546545c94ea414d"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui"
+        ],
+        "sha256": "1fdf3d5b14476f2c7c9727217e6cd3f56931805504915fd8d5ae0b6ef2a5acba"
+      }
+    }
+  },
+  "variants": {
+    "tampered": {
+      "operation_id": "0d200855111145a5bd886dd08fe3d923",
+      "error": "Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / Published target does not match the copy; completion not recorded: \\\\?\\Q:\\OpenCommander-QA-REG-NAS-16-_50g8xzp\\Testdaten\\Ordner Ümlaut\\Datei Grüße 日本語.bin",
+      "receipts": 0,
+      "state_after_native_package_restart": "blocked",
+      "source_sha256": [
+        "5e5cad2de853a0180493827a9fe7e80ef20eb3b1f757ab9b1049a7390a2869d2",
+        "4dd7677ec7f6cd21af3ff11db765090a82a60acf784bfbb7e7afbe970cbf4122"
+      ],
+      "checked_sha256": [
+        "d96471ead4f7afc7a647db955aec47fa479c457f0bdff5b2b717af5e36019581",
+        "4dd7677ec7f6cd21af3ff11db765090a82a60acf784bfbb7e7afbe970cbf4122",
+        "1120747ee1329d8fa58139df5370f4eaca845ca703999e8551db84355f4c0311"
+      ],
+      "control_sha256": "1120747ee1329d8fa58139df5370f4eaca845ca703999e8551db84355f4c0311",
+      "readonly_write_open_denied": true,
+      "screenshot": {
+        "name": "tampered.png",
+        "sha256": "004f76c0be4eaa985c106ca57a08b7f845b6eca8ddb28f1e629440625e7ea48e"
+      }
+    },
+    "control": {
+      "operation_id": "23d14157051a423ebdff3317cebab40d",
+      "error": null,
+      "receipts": 1,
+      "state_after_native_package_restart": null,
+      "source_sha256": [
+        "5e5cad2de853a0180493827a9fe7e80ef20eb3b1f757ab9b1049a7390a2869d2",
+        "4dd7677ec7f6cd21af3ff11db765090a82a60acf784bfbb7e7afbe970cbf4122"
+      ],
+      "checked_sha256": [
+        "5e5cad2de853a0180493827a9fe7e80ef20eb3b1f757ab9b1049a7390a2869d2",
+        "4dd7677ec7f6cd21af3ff11db765090a82a60acf784bfbb7e7afbe970cbf4122",
+        "1120747ee1329d8fa58139df5370f4eaca845ca703999e8551db84355f4c0311"
+      ],
+      "control_sha256": "1120747ee1329d8fa58139df5370f4eaca845ca703999e8551db84355f4c0311",
+      "readonly_write_open_denied": true,
+      "screenshot": {
+        "name": "control.png",
+        "sha256": "8692735ab1d2fe3f8114226fd34451f7d71d4322ebae60ea90c65f392001e2ca"
+      }
+    }
+  },
+  "test_server": "Local Samba in WSL",
+  "readonly_tree_separate": true,
+  "existing_user_mapping_unchanged": true,
+  "windows_build": "Windows 0.3.25rc13 x64",
+  "reader_scope": "A distinct SMB tree exported the same isolated WSL fixture as server-side read-only. The Windows reader used its own mapped drive and a separate process opening each file with GENERIC_READ. A GENERIC_WRITE open was denied by the server. Both trees used the same synthetic SMB account.",
+  "fixture_cleanup": "Temporary test mappings were removed; the pre-existing NAS mapping stayed active. The isolated Samba service was stopped and its temporary plaintext password was removed.",
+  "expected": "A byte edit between first verification and the final proof must keep the same job blocked across restart, name the precise Unicode destination and prevent an undo entry.",
+  "native_package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "ntfs_replacement_recheck": {
+    "package": {
+      "product_commit": "98e5fa0",
+      "baseline_manifest_sha256": "6411a8eeb120f1ddbbb3383378861fb8dc8d3d12aa944ff2304e5f52f3daac00",
+      "unpacked_manifest_sha256": "f70cd4bd2c66e7ea38f45b45888f4d5e786d2e3087b8349aab7c984179d32a83",
+      "file_count": 677,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "7d66bf43edfc96724c3d0581a108afcfbd4fa985e563a6eef546545c94ea414d",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy",
+            "opencommander.transfers_ui"
+          ],
+          "sha256": "7d66bf43edfc96724c3d0581a108afcfbd4fa985e563a6eef546545c94ea414d"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy",
+            "opencommander.transfers_ui"
+          ],
+          "sha256": "1fdf3d5b14476f2c7c9727217e6cd3f56931805504915fd8d5ae0b6ef2a5acba"
+        }
+      }
+    },
+    "variants": {
+      "current": {
+        "operation_id": "1073ac4d939f4c0f9765405f9d15396e",
+        "state": "complete",
+        "action": "Resume",
+        "history_entries": 1,
+        "foreign_target_unchanged": true
+      },
+      "legacy": {
+        "operation_id": "22975a66f95e4e1dbed7edfd7ba9ad5a",
+        "state": "complete",
+        "action": "Resume",
+        "history_entries": 1,
+        "foreign_target_unchanged": true
+      }
+    }
+  },
+  "targeted_junit_sha256": "d2d59291ede29ae3eb2432e4a8d1282e9965e2eaa7f7f0cc9f904a5b7702772b",
+  "targeted_windows_tests": 8,
+  "preceding_full_automated_suite": {
+    "build": "5e7c0be",
+    "counts": {
+      "tests": 890,
+      "errors": 0,
+      "failures": 1,
+      "skipped": 8,
+      "passed": 881
+    },
+    "failure": "test_ntfs_copy_rechecks_destination_after_staging",
+    "failure_fixed_in": "98e5fa0",
+    "source_proof": {
+      "product_commit": "5e7c0be",
+      "archive_sha256": "8fda2b6b9539ecba9c8b402f2b9774078d70f008620e90c8e9dc6eba921dfd49",
+      "runtime": {
+        "ffmpeg.exe": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3",
+        "rclone.exe": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+      }
+    },
+    "junit_manifest_sha256": {
+      "shard-01.xml": "719764401b81684dcc156391aab1f6fc92e2d1b83e256dbc669b60b48137fa70",
+      "shard-02.xml": "b59f65f614b8c4b46173e948fd9759debdd81cc7036d7bcb03b5b2762c70a737",
+      "shard-03.xml": "f5a0567b8650bcd83ef6361d2f84ae48d5c46be342187b2b09068383ed5e78a7",
+      "shard-04.xml": "3b8a9bfc428d0e4792ad4f30a60ec1bfd8e42c50286411a72e55766c16b2f1cb",
+      "shard-05.xml": "940bd3441bb0c61bf96bba6b5ea6b2dba074625d3c412649be8141924a948757",
+      "shard-06.xml": "63edf470623f7644a2fcfb85e5dd17fbe2d2893452dc0a8f2ebd0cfbf371df8c",
+      "shard-07.xml": "384d3f9597156105d865213f260c52a9bd8a3b34b56315a068d7f1cdd34d06c2",
+      "shard-08.xml": "721df4acb37b639b5d7fbcb21d645c7d0ff75bc05471ae1f62c3e4d0cc65e95b",
+      "shard-09.xml": "55f8064cb26082401ea7dad20cbd60f54f69c949366c01a41c7d1af76220d36f",
+      "shard-10.xml": "577027e2b258453429828213678073a0a2137e063beff67c88510095cb71895a",
+      "shard-11.xml": "afb651591167fb7ea6c2ce3ac32d0283c2afb14750abd65b60974b94621f11fa",
+      "shard-12.xml": "027c9810872144a93d49ae39e9bbbcb20da39296a052d7e454e2925b6c2db7c6",
+      "shard-13.xml": "d89be98b6d166540ae6e001827b573a167e44a60b10b4236daee0c7a36b14a02",
+      "shard-14.xml": "88f42108b73c8631ac6e1901d190f85d731bc24a931f3013fb21f13050ab7d92",
+      "shard-15.xml": "ba07fe7c2f5bdfda915f2b584e69443c9782cef416cdca68b280dc55c093341d",
+      "shard-16.xml": "1154f34210437bcaa0f310b04277d0e4e2945ca681a44cf76f060affc940e787",
+      "shard-17.xml": "ad885280711f9fdff4a8f8a576a6acb1e4d608e95616bb1cefeac9336f6a11a6",
+      "shard-18.xml": "81819859f3656773b4e79b51d86d49f95c43746ae9a2706b350cc04a4c615780",
+      "shard-19.xml": "3ab2b12ce487523e6b067b3aff44c236614d60b90f4d3bbe63fd772efaeb05d1",
+      "shard-20.xml": "2db6640418bcab697f7ed10b22f2d27aff74c0c5951cd5e63f2e184b84ef0a1f",
+      "shard-21.xml": "f52ff18beb3d981719dd06104cda608be379fa0e6d133e287e54d70434d23b49",
+      "shard-22.xml": "86ed7dde49de0f2adc35a3cbe710c48d3815bb0f126b16fad4fc3ef91974c6ae",
+      "shard-23.xml": "709b05893ed3db2d5db71c8e7bd6d4a73e430ba138e22ece283b6701e700e7a5",
+      "shard-24.xml": "e77943680137f1315ff68f2b19d3becb1e55e088ccb183ed2a6a8e18b3b0a6fe",
+      "shard-25.xml": "d83333ef028b1a0d8b12c0d7a5a0a5ab394b62187e1eba8df2b33b439aedf35a",
+      "shard-26.xml": "487282cc10c3534e3c7c72d0bb1d39fc8cf1df8a04e80ce47d1804a800a3bb55",
+      "shard-27.xml": "665b56e175fca3bbab688e2f4df2e7de5881630aea8c8dda7de23e2cfcb21c53",
+      "shard-28.xml": "92c7fdfe00db99374bcbe6bf3caa61363d73682274cbe837a6983e29b5ad3441",
+      "shard-29.xml": "edda766bceb1514a2a8c53ea88a49a4b9dc7d6b4effd62c6b783ac15fd3a70c4",
+      "shard-30.xml": "91315bb8bead478276f36ccaaba6fbff94b57800599b62531a3063085a7f529e",
+      "shard-31.xml": "e5972c3a2d3e78505ea1a6b7031ac875c582efef8a3c21375ce6088163c47f9f",
+      "shard-32.xml": "487beb301cbb6e72ce04d03f8464cb67aff674d3acf4a7e8b417a9965eeb4cd8",
+      "shard-33.xml": "0e3b334512d2e0aaea59e5e2ca3539be9eed36c3b7adab073e508cb5d0c45551",
+      "shard-34.xml": "cb5c331913bfcfec8d3c01617974257beab5bd3d2c9531259102d4b93e9cbd95",
+      "shard-35.xml": "af8e41791702864db0ea1b0a9f3f799ee6673c1924c45d7e9cb89a4c3b3334b5",
+      "shard-36.xml": "714bd1ff580ec8ac1392ff5354eed11c796d78e05c67f4e65a429573b8246970",
+      "shard-37.xml": "01a9262e6e4d73702ffb2569c8df9b855840fc35027c22179b3df636b8be872c",
+      "shard-38.xml": "200176b1f2f2125a9ba7a533fd700ab65bf93060776f8b772436b71072c8d1ca",
+      "shard-39.xml": "f18c36ac9ed5c80dc4e0335c8cf841e0081f5edeb5926cfb8fa55ec235b47e71",
+      "shard-40.xml": "22b336f7350228954157f02ea42604be6bd5be905c56ccc8dbbacfe219c2b4da",
+      "shard-41.xml": "010b19ce9e787b4affaaad72f4e7df6e931248fad34a4f27ab3b8242b2e91ae7",
+      "shard-42.xml": "7936f5df05eb6e4b58fc75c8e8954f3258591263e2d230ea73c3edd2c2b43ef8",
+      "shard-43.xml": "1963c01eeccf91a6be365c5b4056c12d98045ffe2eaf72a057f1e3053a498cc7",
+      "shard-44.xml": "29e0b8f51d8cc88f960921e9ff0b42d2b577e0462d5e0d9176de92f44fc92faf",
+      "shard-45.xml": "5fb71c09a014ccd443f1bc84d747a0c070d3677e9df90dbd9c8bb289015b0e10",
+      "shard-46.xml": "a24a3be97d2c65d13fc663996d8ac253cc6cf41738678537d733dc64e53db847",
+      "shard-47.xml": "7510f8cce2e8cd3c8c06752b2f8d0d2bcd363f08530e82df02d910321ebe47f2",
+      "shard-48.xml": "9261ce4a8b2f6dee6b1505b0a5b25d1a9fe1369298259495dacc1b44ae2e12e5",
+      "shard-49.xml": "b0280e1d6e89eeb84ce76bd597fba64cdb44fc63bc983b062eb7422a86a20da8",
+      "shard-50.xml": "9f6ff8512d6282642886f3783c8cb05d706cdd542b918b57dedee6510120bfc5",
+      "shard-51.xml": "6e745d46ed29f0576639902df929b057c25542379f1661917fd5178309c9ff7f",
+      "shard-52.xml": "804188415de4a390c02e601a0b867e07af09b5f6ddff335fb9724104202d930a",
+      "shard-53.xml": "78d9fdc1d03a21725d018e15ab9578ae56ef1f3b36e9d371628be267180a7336",
+      "shard-54.xml": "0ffb63bc1b9054092a1be487c36f6b846ade7168b3d7b9024d39706a88764a84",
+      "shard-55.xml": "d9f70e47698e905c9250c4bf022e314013d7963c908eeea2a46fa13510128a70",
+      "shard-56.xml": "dedefe4e85b334aad63ea9392783b64a83fc356649547cda10777ae3fc1f5e5a"
+    },
+    "first_attempt_34_sha256": "56f898ded9e697fe81857adfb632b6fde075ef343ee7916d3013bf264518241d",
+    "first_attempt_40_sha256": "2539daffbb188f5e8a768ab5bbf4aaec0f15d29a0dba6e1b726bee98767f5287",
+    "drag_hover_single_recheck_sha256": "b01f77122dbf2d45a81e0cf16c12c680b4487b9b140825de7b20d66954eee0ce",
+    "dialog_teardown_single_recheck_sha256": "0606a08cc0ee63da559f2a14ac779183cbef2f417734e25b3bbd8fdd82e5b358"
+  }
+}
