@@ -1,0 +1,20 @@
+{
+  "case": "REG-XP-117",
+  "windows_build": "58f9957",
+  "matched_frozen_modules": [
+    "ui",
+    "connections_ui",
+    "online_ui",
+    "controls"
+  ],
+  "language": "de",
+  "visible_general_route": true,
+  "visible_direct_icloud_route": false,
+  "verified_by_mouse_and_keyboard": true,
+  "saved_profiles_after_cancellation": 0,
+  "account_access_attempted": false,
+  "screenshot_sha256": {
+    "reg-xp-117-connections-de.png": "6d3795aa5c366084d2265cff9050ba18ea969a70ac6d721a0ce1b1a70240e563",
+    "reg-xp-117-icloud-after-general-entry.png": "92eba3b3b47263215251f410e4a54984162b79beb3e7c69ac5a19e5c131e09e1"
+  }
+}
