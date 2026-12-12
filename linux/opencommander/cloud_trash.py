@@ -1,6 +1,6 @@
 """Move direct cloud entries to their provider's trash without opening the mount."""
 import configparser
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 import os
 import json
@@ -729,8 +729,63 @@ def _verify_move_dropbox(main, authorization, path, engine, digest, *, expected_
     return item['id']
 
 
+def _docx_contents(source, check_cancel):
+    from zipfile import BadZipFile, ZipFile
+
+    try:
+        with ZipFile(source) as document:
+            files = [entry for entry in document.infolist() if not entry.is_dir()]
+            names = {entry.filename for entry in files}
+            if (len(names) != len(files) or sum(entry.file_size for entry in files) > 128 * 1024**2
+                    or not {'[Content_Types].xml', 'word/document.xml'} <= names):
+                raise BadZipFile()
+            contents = {}
+            for entry in files:
+                digest = sha256()
+                with document.open(entry) as stream:
+                    while block := stream.read(256 * 1024):
+                        check_cancel()
+                        digest.update(block)
+                contents[entry.filename] = digest.digest()
+            return contents
+    except (BadZipFile, NotImplementedError, RuntimeError) as error:
+        check_cancel()
+        raise SafetyError('DOCX-Inhalt nicht verifizierbar / DOCX contents could not be verified') from error
+
+
+def _fresh_drive_docx(main, selection, engine):
+    from io import BytesIO
+    from urllib.parse import urlencode
+    from urllib.request import Request, urlopen
+
+    identifier = selection.version[0]
+    if not isinstance(identifier, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', identifier):
+        raise SafetyError(_CHANGED)
+    section = read_verified_profile(main, selection, engine.cancel)
+    token = json.loads(section.get('token', '{}')).get('access_token')
+    if not token:
+        raise SafetyError(_CHANGED)
+    mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    url = f'https://www.googleapis.com/drive/v3/files/{identifier}/export?' + urlencode({'mimeType': mime})
+    request = Request(url, headers={'Authorization': 'Bearer ' + token})
+    deadline = time.monotonic() + 30
+    limit = 10 * 1024**2
+    payload = BytesIO()
+    try:
+        with urlopen(request, timeout=8) as response:
+            while block := response.read(256 * 1024):
+                engine.check_cancel()
+                if time.monotonic() > deadline or payload.tell() + len(block) > limit:
+                    raise SafetyError('Google-Export nicht verifizierbar / Google export could not be verified')
+                payload.write(block)
+    except OSError as error:
+        raise SafetyError('Google-Export nicht verifizierbar / Google export could not be verified') from error
+    return _docx_contents(payload, engine.check_cancel)
+
+
 def prepare_drive_export_move(main, engine, job):
     from .online_ui import mount_profile
+    from .platform_support import native_path
     export = job['drive_export']
     authorization = export['native_move']
     if dropbox_move_profile(main, Path(job['directory'])) != authorization:
@@ -742,11 +797,23 @@ def prepare_drive_export_move(main, engine, job):
     if not roots or roots[0]['status'] in ('pending', 'copying', 'publishing'):
         mount_profile(main, selection.profile, engine.cancel)
         observed = _drive_move_state(main, selection, backup, engine.cancel, private_name=backup.name)
-        if [value for _, value in observed] != [selection.version, None]:
+        current, retained = (value for _, value in observed)
+        if (retained is not None or not current or current[:2] != selection.version[:2]
+                or current[4] != selection.version[4]):
             raise SafetyError(_CHANGED)
+        if prior is not None:
+            prior_selection = selection_from_record(prior['drive_native']['selection'])
+            expected = _drive_rename_record(replace(selection, version=prior_selection.version), backup,
+                                            observed, None, protected_target=True)
+            if prior != expected or prior_selection.version[:2] != current[:2] or prior_selection.version[4] != current[4]:
+                raise SafetyError(_CHANGED)
+        if current != selection.version:
+            sealed, = map(Path, job['sources'])
+            selection = replace(selection, version=current)
+            if (_docx_contents(native_path(sealed), engine.check_cancel) != _fresh_drive_docx(main, selection, engine)
+                    or _drive_move_state(main, selection, backup, engine.cancel, private_name=backup.name) != observed):
+                raise SafetyError(_CHANGED)
         proof = _drive_rename_record(selection, backup, observed, None, protected_target=True)
-        if prior is not None and prior != proof:
-            raise SafetyError(_CHANGED)
         export['source_recovery'] = proof
         if not export.get('dropbox_hash'):
             export['dropbox_hash'] = _dropbox_content_hash(Path(job['sources'][0]), engine.check_cancel)

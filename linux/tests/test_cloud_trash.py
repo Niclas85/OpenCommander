@@ -508,3 +508,24 @@ def test_native_move_reads_dropbox_hash_from_rclone_listing(tmp_path, monkeypatc
     authorization = dict(profile=profile, identity='qa-account')
     assert cloud_trash._read_move_dropbox(main, authorization, path, SimpleNamespace(cancel=Event())) == {
         'id': 'id:document', 'hash': expected_hash}
+
+
+def test_docx_contents_ignore_zip_metadata_but_check_all_document_parts():
+    from io import BytesIO
+    from zipfile import ZIP_DEFLATED, ZipFile
+
+    entries = {'[Content_Types].xml': b'types', 'word/document.xml': b'text', 'word/comments.xml': b'comments'}
+
+    def proof(order, *, year, compression, changed=False):
+        from zipfile import ZipInfo
+        archive = BytesIO()
+        with ZipFile(archive, 'w') as document:
+            for name in order:
+                entry = ZipInfo(name, date_time=(year, 1, 1, 0, 0, 0))
+                data = b'edited comments' if changed and name == 'word/comments.xml' else entries[name]
+                document.writestr(entry, data, compress_type=compression)
+        return cloud_trash._docx_contents(archive, lambda: None)
+
+    original = proof(entries, year=2025, compression=0)
+    assert original == proof(reversed(entries), year=2026, compression=ZIP_DEFLATED)
+    assert original != proof(entries, year=2026, compression=ZIP_DEFLATED, changed=True)
