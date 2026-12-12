@@ -1,5 +1,35 @@
 # Linux-Abgleich mit dem Mac-Paritätsbranch
 
+## Referenz für den Abgleich mit macOS Build 709
+
+- Regulärer macOS-Build 709. Quellstand von `origin/codex/mac-linux-parity`:
+  `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
+- Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
+  `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
+- Prüflisten: [158 Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+  [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
+  Die App-Screenshots unter `docs/macos-ui-reference` auf
+  `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
+
+| Bereich | Stand dieses Abgleichs |
+| --- | --- |
+| Hilfe | Der gemeinsame Qt-Hilfedialog öffnet das Online-Handbuch und haenggi.vip auch dann, wenn das lokale Handbuch fehlt. |
+| Serveradresse | Der Qt-Dialog nimmt eine IP-Adresse, Domain oder URI entgegen. SMB ist vorausgewählt. WebDAV über HTTPS akzeptiert auch vollständige HTTPS-Adressen. Die Linux-Abnahme für die Freigabensuche, Anmeldung und Dateioperationen steht aus. |
+| pCloud | Ein generischer WebDAV-Zugang ist über das System vorgesehen. Eine eigene pCloud-Einrichtung samt EU-Auswahl und Live-Abnahme steht aus. |
+| Cloud-Papierkorb | Die Qt-Engine verschiebt in einen eigenen Wiederherstellungsordner. Für Gleichstand braucht es den jeweiligen Anbieter-Papierkorb und die zugehörigen Prüfungen für Ordner, Mehrfachauswahl und parallel laufende Übertragungen. |
+| Übertragungen | Das gemeinsame Limit von 1 bis 4 und das Entfernen abgeschlossener Einträge sind bereits vorhanden. Die Filter- und Seitennavigation der Mac-Version sowie der sichtbare Vergleich stehen aus. |
+
+Prüfung auf macOS mit Qt im Offscreen-Modus: 29 gezielte Prüfungen der
+Linux-Suite bestanden. In der gemeinsamen Windows-Testsammlung bestanden 26,
+drei Linux-spezifische Tests wurden übersprungen. Die vollständige Linux-Suite
+ergab auf demselben Mac 331 bestandene, 106 fehlgeschlagene und 9 übersprungene
+Tests. Alle 106 Fehlfälle traten auch am Linux-Ausgangscommit auf, unter anderem
+wegen der auf macOS fehlenden Linux-Funktion `renameat2`. Linux/GVFS,
+Windows-Systemintegration und das gebaute Linux-Paket brauchen die Abnahme
+auf den jeweiligen Zielsystemen.
+
+## Frühere Referenz vom 10.10.2026
+
 Referenz: `codex/mac-linux-parity`, `2f96726e07ccd687e825740c71ab255bb023ca3f`,
 abgerufen am 10.10.2026. Die letzten beiden Commits ergänzen Commander-Werkzeuge,
 Historienansicht und FTP/FTPS/SFTP samt Online-Werkzeugen. Frühere Commits ergänzen

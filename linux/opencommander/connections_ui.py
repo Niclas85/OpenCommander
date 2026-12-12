@@ -2,7 +2,8 @@ from pathlib import Path
 import os
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListWidget,
-                              QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar)
+                              QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar,
+                              QComboBox)
 from . import integrations
 
 
@@ -27,9 +28,22 @@ class ConnectionsDialog(QDialog):
             button.clicked.connect(callback)
             row.addWidget(button)
         layout.addLayout(row)
+        server_row = QHBoxLayout()
+        self.protocol = QComboBox()
+        self.protocol.setAccessibleName(self.t('Protokoll', 'Protocol'))
+        self.protocol.addItem('SMB', 'smb')
+        self.protocol.addItem('WebDAV (HTTPS)', 'davs')
+        if os.name != 'nt':
+            self.protocol.addItem('SFTP', 'sftp')
+            self.protocol.addItem('FTP', 'ftp')
+        server_row.addWidget(self.protocol)
         self.address = QLineEdit()
-        self.address.setPlaceholderText('smb://server/freigabe   •   sftp://server   •   davs://server/pfad')
-        layout.addWidget(self.address)
+        self.address.setAccessibleName(self.t('Serveradresse', 'Server address'))
+        self.address.setPlaceholderText(self.t('IP-Adresse, Domain oder vollständige URL',
+                                               'IP address, domain or full URL'))
+        self.address.returnPressed.connect(self.connect_network)
+        server_row.addWidget(self.address, 1)
+        layout.addLayout(server_row)
         connect = QPushButton(self.t('Netzlaufwerk verbinden', 'Connect network location'))
         connect.clicked.connect(self.connect_network)
         layout.addWidget(connect)
@@ -131,7 +145,7 @@ class ConnectionsDialog(QDialog):
 
     def connect_network(self):
         try:
-            uri = integrations.validate_uri(self.address.text())
+            uri = integrations.network_address(self.address.text(), self.protocol.currentData())
         except ValueError as error:
             self.status.setText(str(error))
             return

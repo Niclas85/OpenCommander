@@ -318,6 +318,15 @@ def test_connections_open_mount_and_busy_eject(window, app, monkeypatch, tmp_pat
     dialog.connect_network()
     wait(app, lambda: not dialog.pending)
     assert ('connect', 'smb://nas/share') in calls
+    dialog.address.setText('192.168.0.22')
+    dialog.address.returnPressed.emit()
+    wait(app, lambda: not dialog.pending)
+    assert ('connect', 'smb://192.168.0.22') in calls
+    dialog.protocol.setCurrentIndex(dialog.protocol.findData('davs'))
+    dialog.address.setText('https://example.org/dav/')
+    dialog.connect_network()
+    wait(app, lambda: not dialog.pending)
+    assert ('connect', 'davs://example.org/dav/') in calls
     dialog.close()
 
 
@@ -2785,6 +2794,22 @@ def test_help_is_nonmodal_reused_and_links_to_offline_chapter(window, app, monke
     assert not dialog.buttons['anfang'].isEnabled()
     assert 'fehlt' in dialog.notice.text() if window.language == 'de' else 'missing' in dialog.notice.text()
     assert 'F5 / F6' in dialog.shortcuts.toPlainText()
+    dialog.close()
+
+
+def test_help_links_available_without_offline_handbook(window, monkeypatch):
+    from opencommander import help_ui
+    opened = []
+    monkeypatch.setattr(help_ui.QDesktopServices, 'openUrl', lambda url: opened.append(url) or True)
+    monkeypatch.setattr(help_ui, 'handbook_path', lambda: window.state_dir / 'missing.html')
+    window.help()
+    dialog = window.help_dialog
+    dialog.online_help.click()
+    dialog.more_apps.click()
+    assert [url.toString() for url in opened] == [
+        'https://opencommander.top/docs/#handbuch',
+        'https://haenggi.vip/',
+    ]
     dialog.close()
 
 

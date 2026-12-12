@@ -7,6 +7,10 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QTextBrowser
 
 
+ONLINE_HELP_URL = 'https://opencommander.top/docs/#handbuch'
+MORE_APPS_URL = 'https://haenggi.vip/'
+
+
 def handbook_path():
     root = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parents[1]
     return root / 'docs' / 'handbuch' / 'index.html'
@@ -38,6 +42,12 @@ class HelpDialog(QDialog):
         self.notice.setTextInteractionFlags(Qt.TextSelectableByMouse)
         layout.addWidget(self.notice)
         row = QHBoxLayout()
+        self.online_help = QPushButton()
+        self.online_help.clicked.connect(lambda: self.open_website(ONLINE_HELP_URL))
+        row.addWidget(self.online_help)
+        self.more_apps = QPushButton()
+        self.more_apps.clicked.connect(lambda: self.open_website(MORE_APPS_URL))
+        row.addWidget(self.more_apps)
         row.addStretch()
         self.close_button = QPushButton()
         self.close_button.clicked.connect(self.close)
@@ -70,7 +80,14 @@ class HelpDialog(QDialog):
         self.shortcuts.setHtml('<table cellpadding="7">' + rows + '</table>')
         self.notice.setText('' if present else ('Das Handbuch fehlt im Paket. Die Kurzhilfe oben bleibt verfügbar.' if de else
                                                'The handbook is missing from this package. Quick help remains available above.'))
+        self.online_help.setText('Online-Hilfe öffnen' if de else 'Open online help')
+        self.more_apps.setText('Weitere Apps' if de else 'More apps')
         self.close_button.setText('Schließen' if de else 'Close')
+
+    def open_website(self, address):
+        if not QDesktopServices.openUrl(QUrl(address)):
+            self.notice.setText(('Der Browser konnte nicht geöffnet werden. ' if self.main.language == 'de' else
+                                 'Could not open the browser. ') + address)
 
     def open_chapter(self, anchor):
         if anchor not in self.buttons:

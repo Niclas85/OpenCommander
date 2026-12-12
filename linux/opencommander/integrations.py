@@ -8,6 +8,18 @@ from urllib.parse import urlsplit
 from .desktop import host_environment
 
 
+def network_address(value, protocol):
+    """Accept a hostname, IP, or full URI in the desktop connection form."""
+    value = value.strip()
+    if '://' not in value:
+        value = f'{protocol}://{value}'
+    elif protocol == 'davs':
+        scheme, address = value.split('://', 1)
+        if scheme.lower() == 'https':
+            value = 'davs://' + address
+    return validate_uri(value)
+
+
 def validate_uri(value):
     value = value.strip()
     parsed = urlsplit(value)
@@ -15,6 +27,8 @@ def validate_uri(value):
         raise ValueError('Adresse: smb://server/freigabe, sftp://server oder davs://server/pfad')
     if parsed.password is not None or any(ord(c) < 32 for c in value):
         raise ValueError('Passwörter bitte ausschließlich im System-Anmeldedialog eingeben.')
+    if any(c.isspace() or c == '\\' for c in parsed.hostname) or parsed.port == 0:
+        raise ValueError('Ungültiger Servername oder Port / Invalid server name or port')
     return value
 
 

@@ -9,11 +9,32 @@ def test_network_addresses(uri):
     assert integrations.validate_uri(' ' + uri + ' ') == uri
 
 
+@pytest.mark.parametrize(('address', 'protocol', 'uri'), [
+    (' 192.168.0.22 ', 'smb', 'smb://192.168.0.22'),
+    ('nas.local/Public', 'smb', 'smb://nas.local/Public'),
+    ('[2001:db8::1]/Public', 'smb', 'smb://[2001:db8::1]/Public'),
+    ('example.org:8443/dav/', 'davs', 'davs://example.org:8443/dav/'),
+    ('https://example.org/dav', 'davs', 'davs://example.org/dav'),
+    ('sftp://alice@server/folder', 'smb', 'sftp://alice@server/folder'),
+])
+def test_server_address_form(address, protocol, uri):
+    assert integrations.network_address(address, protocol) == uri
+
+
 @pytest.mark.parametrize('uri', ['file:///etc', 'https://example.org', 'smb:///share',
                                   'sftp://user:secret@server', 'smb://nas/a\nb'])
 def test_invalid_or_password_addresses(uri):
     with pytest.raises(ValueError):
         integrations.validate_uri(uri)
+
+
+@pytest.mark.parametrize('address', [
+    '', 'https://alice:password@server/dav', 'http://server/dav',
+    'two hosts/dav', 'example.org:0/dav', 'example.org:65536/dav',
+])
+def test_server_address_form_rejects_incomplete_or_unsafe_input(address):
+    with pytest.raises(ValueError):
+        integrations.network_address(address, 'davs')
 
 
 def test_helper_uses_stdin_without_shell(monkeypatch):
