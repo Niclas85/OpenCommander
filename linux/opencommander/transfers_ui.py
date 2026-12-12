@@ -62,31 +62,33 @@ class TransferTitle(QLabel):
         painter.drawText(self.contentsRect(), Qt.AlignLeft | Qt.AlignVCenter, text)
 
 
-def resources(job):
+def reservation_path(value):
     # Lexical paths plus local symlink aliases. Never resolve inside a provider.
     from .filesystem import remote_location
-    def normalized(value):
-        path = Path(os.path.abspath(value))
-        if os.name == 'nt':
-            from .platform_support import canonical_path
-            return canonical_path(path)
-        prefix = Path(path.anchor)
-        parts = path.parts[1:]
-        for index, part in enumerate(parts):
-            prefix = prefix / part
+    path = Path(os.path.abspath(value))
+    if os.name == 'nt':
+        from .platform_support import canonical_path
+        return canonical_path(path)
+    prefix = Path(path.anchor)
+    parts = path.parts[1:]
+    for index, part in enumerate(parts):
+        prefix = prefix / part
+        if remote_location(prefix):
+            return prefix.joinpath(*parts[index+1:])
+        if prefix.is_symlink():
+            link = prefix.readlink()
+            prefix = Path(os.path.abspath(link if link.is_absolute() else prefix.parent / link))
             if remote_location(prefix):
                 return prefix.joinpath(*parts[index+1:])
-            if prefix.is_symlink():
-                link = prefix.readlink()
-                prefix = Path(os.path.abspath(link if link.is_absolute() else prefix.parent / link))
-                if remote_location(prefix):
-                    return prefix.joinpath(*parts[index+1:])
-        return prefix
+    return prefix
+
+
+def resources(job):
     sources = [(Path(os.path.abspath(p)), bool(job.get('move'))) for p in job['sources']]
     targets = [Path(job['directory']) / Path(p).name for p in job['sources']]
     targets += [Path(root['target']) for root in job.get('roots') or [] if root.get('target')]
     paths = sources + [(p, True) for p in targets]
-    return paths + [(normalized(p), write) for p, write in paths]
+    return paths + [(reservation_path(p), write) for p, write in paths]
 
 
 def conflicts(left, right):
@@ -467,7 +469,7 @@ class TransferOverview(QWidget):
         w.busy = bool(self.active) or self.generic_running
         w.operation_running = w.busy
         w.active_transfer_id = next(iter(self.active), None)
-        w.actions['undo'].setEnabled(bool(w.engine.history) and not w.busy)
+        w.actions['undo'].setEnabled(w.engine.can_undo and not w.busy)
         for card in w.history_cards.values():
             if w.busy:
                 card.undo_button.setEnabled(False)

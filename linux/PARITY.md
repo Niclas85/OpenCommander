@@ -15,8 +15,8 @@
 | --- | --- |
 | Hilfe | Der gemeinsame Qt-Hilfedialog öffnet das Online-Handbuch und haenggi.vip auch dann, wenn das lokale Handbuch fehlt. |
 | Serveradresse | Der Qt-Dialog nimmt eine IP-Adresse, Domain oder URI entgegen. SMB ist vorausgewählt. WebDAV über HTTPS akzeptiert auch vollständige HTTPS-Adressen. Die Linux-Abnahme für die Freigabensuche, Anmeldung und Dateioperationen steht aus. |
-| pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Der gespeicherte Ort ist über die Orte-Leiste erreichbar. Eine ausdrücklich gestartete Neuanmeldung erhält einen eigenen Ort, damit alte Pfade und Aufträge an der ursprünglichen Verbindung bleiben. Ein Live-Dateitest mit einem EU-Konto und der Anbieter-Papierkorb stehen aus. |
-| Cloud-Papierkorb | Die Qt-Engine verschiebt in einen eigenen Wiederherstellungsordner. Für Gleichstand braucht es den jeweiligen Anbieter-Papierkorb und die zugehörigen Prüfungen für Ordner, Mehrfachauswahl und parallel laufende Übertragungen. |
+| pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Eine ausdrücklich gestartete Neuanmeldung erhält einen eigenen Ort, damit alte Pfade und Aufträge an der ursprünglichen Verbindung bleiben. Der Live-Dateitest mit einem EU-Konto steht aus. |
+| Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
 
 Prüfung auf macOS mit Qt im Offscreen-Modus: 29 gezielte Prüfungen der
@@ -43,6 +43,18 @@ Parallelitätsstufen, alle fünf Filter, das Blättern und das Entfernen von 52
 fertigen Karten bei unverändertem pausiertem Auftrag. Der Scheduler lief dabei
 mit simulierten Transfer-Workern. Die Qt-Oberfläche wurde im Hell- und
 Dunkelmodus als App-Fenster gesichtet.
+
+Die Qt- und Backend-Prüfungen zum Anbieter-Papierkorb verwenden künstliche
+Dateilisten und abgefangene Anbieterantworten. Je 51 gezielte Prüfungen aus der
+Linux- und der gemeinsamen Windows-Sammlung bestanden auf macOS. Sie decken einzelne Dateien,
+Ordner, Mehrfachauswahl, eine geänderte Verbindung, Namensmehrdeutigkeit,
+Teilabschluss und kurzzeitig veraltete Listen ab. Die echte rclone-Version
+1.75.2 führte die Datei- und Ordnerbefehle auf einem separaten lokalen
+Testverzeichnis aus. Für die Cloud-Auswahl werden Anbieter-ID und Metadaten,
+bei Drive, OneDrive und Dropbox auch die angebotenen Hashes, erneut geprüft.
+Das Prüflesen und der anschliessende rclone-Aufruf sind zwei Schritte.
+Im vollständigen Qt-Lauf auf macOS traten ausschliesslich bereits am
+Ausgangscommit beobachtete Fehlfälle auf. TRASH-11 bleibt bis zum Live-Test offen.
 
 ## Frühere Referenz vom 10.10.2026
 
@@ -71,7 +83,7 @@ benutzbaren Funktionen mit Linux-Backends, nicht den Swift-/AppKit-Code.
 | Online-Suche/Vergleich/Umbenennen/ZIP/Vorschau/Transfers | Gleiche Linux-Werkzeuge auf eingerichteten Mounts | Isolierter echter rclone/FUSE-Test; kein vollständiger Protokolltest gegen FTP/FTPS/SFTP/Graph |
 | Google Drive, Dropbox, iCloud | Vorhandene Mounts/Sync-Ordner plus Online-Assistent | iCloud benötigt rclone mit passendem Backend; Benutzeranmeldung erforderlich |
 
-## Grenzen, die keine identische Portierung darstellen
+## Unterschiede des früheren Referenzstands
 
 - Linux benutzt rclone/FUSE statt des Mac-Graph-Clients. Graph-spezifische bedingte
   Lösch-/Versionsanforderungen werden nicht gleichwertig nachgebildet. Die eigene

@@ -1409,36 +1409,71 @@ class MainWindow(QMainWindow):
         if accepted:
             self.run_operation(lambda: self.engine.new_file(directory, name))
 
-    def run_trash(self, paths, finished=None):
+    def confirm_removal(self, entries, parent=None):
+        from .cloud_trash import needs_provider_trash
+        provider = any(needs_provider_trash(self, entry) for entry in entries)
+        title, prompt = ('provider_trash', 'confirm_provider_trash') if provider else ('trash', 'confirm_trash')
+        text = self.tr_key(prompt)
+        if len(entries) == 1:
+            text += '\n' + str(entries[0].path)
+        return QMessageBox.question(parent or self, self.tr_key(title), text,
+                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
+
+    def run_trash(self, items, finished=None):
+        from . import cloud_trash
+        from .external_cloud import root_for
         from .transfers_ui import resources
-        paths = [Path(path) for path in paths]
+        entries = [item if isinstance(item, Entry) else Entry(Path(item).name, Path(item), False) for item in items]
+        paths = [entry.path for entry in entries]
         if not paths:
+            return
+        profiles = [cloud_trash.location(self, path) for path in paths]
+        profile = dict(profiles[0]) if all(profiles) and all(row == profiles[0] for row in profiles) else None
+        if not profile and any(cloud_trash.needs_provider_trash(self, entry) for entry in entries):
+            error = SafetyError(self.tr_key('provider_trash_use_online'))
+            self.status.setText(str(error))
+            if finished:
+                finished(None, error)
             return
         engine = self.engine.fork()
         def action():
+            if profile:
+                if any(cloud_trash.location(self, path) != profile for path in paths):
+                    raise SafetyError(cloud_trash.CHANGED)
+                return cloud_trash.execute(self, profile, entries, engine)
+            if any(cloud_trash.needs_provider_trash(self, entry) for entry in entries):
+                raise SafetyError(self.tr_key('provider_trash_use_online'))
             return engine.trash(paths)
         action.engine = engine
-        action.reserved = list(dict.fromkeys(pair for path in paths for pair in resources(
-            dict(sources=[str(path)], directory=str(path.parent), move=True))))
-        action.label = ('Entfernen' if self.language == 'de' else 'Remove') + f' · {len(paths)} ' + ('Elemente' if self.language == 'de' else 'items')
+        reserved = [pair for path in paths for pair in resources(dict(sources=[str(path)], directory=str(path.parent), move=True))]
+        if profile:
+            # A second mount can refer to the same cloud account under another
+            # path. Reserve known aliases of this provider conservatively.
+            reserved += [(root_for(self, alias), True)
+                         for alias in (*self.online_profiles, *self.external_cloud_profiles)
+                         if alias['kind'] == profile['kind'] and alias != profile]
+            reserved += [(root, True) for root in cloud_trash.alias_roots(self, profile['kind'])]
+        action.reserved = list(dict.fromkeys(reserved))
+        action.label = f'{self.tr_key("provider_trash" if profile else "trash")} · {len(paths)} {self.tr_key("items")}'
         action.finished = finished
         def removed(operation):
-            # Only hide entries acknowledged by a completed recovery operation.
+            # Keep a replacement that arrived at the same path during the operation.
             removed_paths = {record['source'] for record in operation['records']}
+            stamps = {entry.path: entry.cloud_stamp for entry in entries}
             for pane in self.panes:
-                entries = [entry for entry in pane.model.entries if str(entry.path) not in removed_paths]
-                if len(entries) != len(pane.model.entries):
-                    pane.model.replace(entries)
+                remaining = [entry for entry in pane.model.entries if str(entry.path) not in removed_paths or
+                             (profile and entry.cloud_stamp != stamps.get(entry.path))]
+                if len(remaining) != len(pane.model.entries):
+                    pane.model.replace(remaining)
                     pane.selection_changed()
         self.run_operation(action, removed)
 
     def trash_selected(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
-        paths = [entry.path for entry in self.active.selected()]
-        if paths and QMessageBox.question(self, self.tr_key('trash'), self.tr_key('confirm_trash'),
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
-            self.run_trash(paths)
+        entries = self.active.selected()
+        if entries and self.confirm_removal(entries):
+            self.run_trash(entries)
 
     def zip_selected(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
@@ -1494,7 +1529,7 @@ class MainWindow(QMainWindow):
                 self.load_history_previews()
 
     def reload_history(self):
-        self.actions['undo'].setEnabled(bool(self.engine.history) and not self.busy)
+        self.actions['undo'].setEnabled(self.engine.can_undo and not self.busy)
         if not self.history_dock.isVisible():
             self.history_dirty = True
             return
@@ -1508,7 +1543,7 @@ class MainWindow(QMainWindow):
             item.setData(Qt.UserRole, operation['id'])
             item.setSizeHint(QSize(350, 220))
             self.history_list.addItem(item)
-        self.actions['undo'].setEnabled(bool(self.engine.history) and not self.busy)
+        self.actions['undo'].setEnabled(self.engine.can_undo and not self.busy)
         self.history_list.horizontalScrollBar().setValue(position)
         QTimer.singleShot(0, self.load_history_previews)
 
@@ -1675,10 +1710,8 @@ class MainWindow(QMainWindow):
         if entry and not entry.member:
             delete = QPushButton('In Papierkorb' if self.language == 'de' else 'Move to trash')
             def remove():
-                if not self.closing and not (self.busy and not self.operation_running) and QMessageBox.question(dialog, self.tr_key('trash'),
-                        self.tr_key('confirm_trash') + '\n' + str(entry.path),
-                        QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
-                    self.run_trash([entry.path], lambda value, error: dialog.close() if not error and isValid(dialog) else None)
+                if not self.closing and not (self.busy and not self.operation_running) and self.confirm_removal([entry], dialog):
+                    self.run_trash([entry], lambda value, error: dialog.close() if not error and isValid(dialog) else None)
             delete.clicked.connect(remove)
             layout.addWidget(delete)
         self.preview_dialog = dialog

@@ -12,7 +12,7 @@ import time
 from PySide6.QtCore import Qt, QSize, QUrl, QThreadPool
 from PySide6.QtGui import QImageReader, QImage, QPixmap, QIcon, QShortcut, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-                              QStackedWidget, QSlider, QMessageBox, QProgressBar)
+                              QStackedWidget, QSlider, QProgressBar)
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from .desktop import host_environment
@@ -355,9 +355,7 @@ class MediaViewer(QDialog):
         if entry.member:
             self.message.setText(self.main.tr_key('zip_readonly'))
             return
-        if QMessageBox.question(self, self.main.tr_key('trash'),
-                self.main.tr_key('confirm_trash') + '\n' + str(entry.path),
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+        if not self.main.confirm_removal([entry], self):
             return
         self.deleting = True
         self.load_cancel.set()
@@ -381,7 +379,7 @@ class MediaViewer(QDialog):
                 return
             self.index = min(self.index, len(self.entries) - 1)
             self.load()
-        self.main.run_trash([entry.path], finished)
+        self.main.run_trash([entry], finished)
 
     def fit_image(self):
         if not self.current_image.isNull():

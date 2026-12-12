@@ -176,10 +176,10 @@ nur Ziele zum Öffnen; ein Klick öffnet den Ort beziehungsweise bindet ihn zuer
 Das Einstellungsfenster ist nicht modal: Dateibereiche und Einstellungen bleiben
 auch während eines Kopiervorgangs gleichzeitig bedienbar.
 
-**Papierkorb** zeigt die von OpenCommander entfernten Dateien aus der persistenten
-Historie mit Originalpfad, Zeitpunkt und Wiederherstellung des ausgewählten
-Löschvorgangs. Das betreffende Laufwerk muss verbunden sein. Dies ist weiterhin
-OpenCommanders eigener Wiederherstellungsbereich, getrennt vom System-Papierkorb.
+**Papierkorb** zeigt lokale OpenCommander-Wiederherstellungseinträge mit
+Originalpfad und Zeitpunkt. Zur Wiederherstellung muss das Laufwerk verbunden
+sein. Einträge aus dem Cloud-Papierkorb findest du in der Historie. Über
+**Website des Anbieters öffnen** gelangst du zur Wiederherstellung beim Dienst.
 Die Medien- und Textvorschau bietet **In Papierkorb**; nach Bestätigung wird die
 aktuelle Datei entfernt. Der Medienbetrachter zeigt anschließend die nächste Datei
 oder schließt sich, wenn keine Datei mehr übrig ist. ZIP-Vorschauen sind schreibgeschützt.
@@ -195,10 +195,11 @@ Auftrag läuft unverändert weiter. **Details** blendet Pfade und ausführliche 
 ein. Die kompakte Ansicht wird für gespeicherte Aufträge nach Neustart übernommen.
 
 Bei mehreren Aufträgen öffnet sich die Übersicht automatisch, sofern noch keine eigene
-Einstellung zum Aufklappen gespeichert wurde. Abgeschlossene Einträge lassen sich ausblenden.
+Einstellung zum Aufklappen gespeichert wurde. **Alle abgeschlossenen entfernen**
+räumt fertige Karten aus der Ansicht. Die Statusfilter blättern ab 51 Treffern.
 
-Standardmäßig laufen **zwei** unabhängige Aufträge gleichzeitig; **Gleichzeitig** lässt
-sich zwischen eins und vier einstellen. Überlappende Quell-/Zielpfade, lokale Pfad-Aliase
+Standardmäßig laufen **zwei** unabhängige Aufträge gleichzeitig. Bei **Parallel**
+stehen die Schaltflächen eins bis vier zur Wahl. Überlappende Quell-/Zielpfade, lokale Pfad-Aliase
 und Namen möglicher „Beide behalten“-Kopien werden vorsichtig nacheinander bearbeitet.
 Pausierte oder wegen Fehlern gespeicherte Aufträge reservieren ihre Pfade weiter.
 **Entfernen** unabhängiger Dateien ist während einer Kopie möglich, einschließlich
@@ -206,8 +207,8 @@ Dropbox/anderer Online-Orte und der Vorschau. Quell-/Zielpfade laufender, warten
 und pausierter Aufträge bleiben geschützt. Betroffene Löschaktionen zeigen den
 Wartegrund und werden nach Freigabe des Pfads ausgeführt. Andere Mutationen wie
 Umbenennen oder Entpacken warten weiterhin auf laufende Übertragungen.
-Löschaktionen werden als wiederherstellbare OpenCommander-Papierkorb-Verschiebungen
-ausgeführt; die Rücknahmekopie belegt weiterhin Speicher auf dem betreffenden Laufwerk.
+Bei verbundenen Cloud-Diensten verwendet die Löschaktion den Anbieter-Papierkorb.
+Bei lokalen Dateien bleibt der Wiederherstellungsordner auf dem betreffenden Laufwerk.
 
 Jeder Auftrag bietet **Pause**, **Fortsetzen** und **Abbrechen**. Die Fußzeile steuert
 alle Aufträge. **Pause angefordert** und **Abbruch angefordert** erscheinen sofort;
@@ -393,10 +394,10 @@ Diese Ausnahme gilt für registrierte app-eigene Online-Mounts und anhand von
 /proc/self/mountinfo erkannte fuse.rclone-Mounts;
 gewöhnliche lokale Laufwerke und andere externe Mounts behalten den bisherigen Schutz.
 Der VFS-Schreibcache ist ausgeschaltet: es gibt keine verzögerte Upload-Warteschlange.
-Die Mac-Graph-spezifischen ETag-/If-Match-Bedingungen und dessen OneDrive-Papierkorb
-werden dadurch nicht nachgebildet. Entfernen verwendet die eigenen Rücknahmekopien.
-Die Linux-Datei-Historie und Inhaltsprüfung bleiben aktiv; bei Netzwerkfehlern
-können unvollständige temporäre Online-Dateien zurückbleiben.
+Für den Anbieter-Papierkorb prüft OpenCommander die Cloud-Verbindung und die
+ausgewählten Dateien vor dem rclone-Aufruf erneut. Der Namenszugriff über rclone
+ist eine separate Anfrage. Bei Netzwerkfehlern können unvollständige temporäre
+Online-Dateien zurückbleiben.
 
 Feature-Vergleich und Prüfgrenzen: [PARITY.md](PARITY.md).
 
@@ -480,8 +481,11 @@ ZIP-Pfade mit `..`, absoluten Pfaden, doppelten Namen oder symbolischen Links we
 abgelehnt. ZIP-Entpacken ist auf 100.000 Einträge und insgesamt 4 GiB begrenzt;
 verschlüsselte ZIP-Dateien werden nicht unterstützt.
 
-**Entfernen verwendet eigene `.OpenCommanderTrash-*`-Wiederherstellungsordner,
-nicht den System-Papierkorb.** Zurückgenommene Kopien liegen in
+Für lokale Dateien verwendet **Entfernen** eigene `.OpenCommanderTrash-*`-Ordner.
+Bei verbundenen OneDrive-, Google-Drive-, Dropbox-, iCloud- und pCloud-Orten
+verschiebt OpenCommander die Auswahl in den Papierkorb des Anbieters. Die
+Historie verlinkt zur Anbieter-Website für die Wiederherstellung.
+Zurückgenommene Kopien liegen in
 `.OpenCommanderUndo-*`; ersetzte Originale gegebenenfalls in
 `.OpenCommanderTransfer-*/previous`. Diese Ordner bleiben auf dem jeweiligen
 Laufwerk erhalten und belegen Speicher, bis sie bewusst manuell entfernt werden.

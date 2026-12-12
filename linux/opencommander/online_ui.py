@@ -207,6 +207,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     """Read provider metadata directly; a stale FUSE daemon cannot stall listing."""
     from .filesystem import Entry
     from .external_cloud import root_for, config_for, remote_for
+    from . import cloud_trash
     root = root_for(main, profile)
     relative = Path(directory).relative_to(root).as_posix()
     remote = remote_for(profile, '' if relative == '.' else relative)
@@ -216,14 +217,22 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     binary = rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')
-    command = [binary, '--config', str(config),
-               'lsjson', remote, '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
-               '--retries', '1', '--low-level-retries', '1']
+    command = [binary, '--config', str(config), '--ask-password=false',
+               'lsjson', '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
+               '--retries', '1', '--low-level-retries', '1'] + cloud_trash.listing_flags(profile['kind']) + ['--', remote]
+    def identity():
+        try:
+            return cloud_trash.configuration_digest(config, remote_for(profile, ''), profile['kind'])
+        except cloud_trash.SafetyError:
+            return None
+    digest = identity()
     from .cloud_listing import CloudListings, CloudRows
     # One cache per window/profile session; no credentials or listings on disk.
     main.__dict__.setdefault('cloud_listings', CloudListings())
-    key = (profile['kind'], str(config), remote, str(root))
-    rows = main.cloud_listings.read(key, command, cancel, timeout)
+    key = (profile['kind'], str(config), remote, str(root), digest)
+    rows = main.cloud_listings.read(key, command, cancel, timeout, environment=cloud_trash.environment())
+    verified = digest and digest == identity()
+    recently_trashed = main.cloud_listings.trash_snapshot()
     result = []
     for row in rows:
         name = row.get('Name')
@@ -235,7 +244,12 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
             modified = datetime.fromisoformat(row.get('ModTime', '').replace('Z', '+00:00')).timestamp()
         except (ValueError, OverflowError, AttributeError):
             modified = 0
-        result.append(Entry(name, Path(directory) / name, row['IsDir'], max(0, row.get('Size', 0)), modified))
+        path = Path(directory) / name
+        stamp = cloud_trash.selection_stamp(digest, row) if verified else None
+        if stamp is not None and recently_trashed.get(path) == stamp:
+            continue
+        result.append(Entry(name, path, row['IsDir'], max(0, row.get('Size', 0)), modified,
+                            cloud_stamp=None if rows.warning else stamp))
     return CloudRows(result, rows.warning)
 
 
@@ -459,10 +473,10 @@ class OnlineDialog(QDialog):
                               .replace('Linux-Schlüsselbund', 'Windows-Anmeldeinformationen')
                               .replace('Linux keyring', 'Windows Credential Manager'))
         layout.addWidget(self.note)
-        safety = QLabel('Online-Aktionen prüfen vorhandene Ziele, sind aber keine atomaren Transaktionen mit anderen Clients. '
-                        'Uploads werden ohne verzögerte Schreibwarteschlange ausgeführt. Entfernen nutzt Wiederherstellungskopien.' if self.de else
-                        'Online actions check existing targets but are not atomic transactions with other clients. '
-                        'Uploads use no deferred write-back queue. Removal uses recovery copies.')
+        safety = QLabel('OpenCommander prüft Online-Ziele vor Änderungen. Andere Programme können dieselben Dateien gleichzeitig ändern. '
+                        'Bei verbundenen Cloud-Diensten verschiebt Entfernen in den Anbieter-Papierkorb.' if self.de else
+                        'OpenCommander checks online targets before changes. Other applications can change the same files concurrently. '
+                        'For connected cloud providers, Remove moves items to the provider trash.')
         safety.setWordWrap(True)
         layout.addWidget(safety)
         self.help = QLabel()

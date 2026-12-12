@@ -1,0 +1,204 @@
+"""Move a verified selection to the provider's trash using metadata only."""
+
+import configparser
+import hashlib
+import json
+import re
+import subprocess
+import time
+import unicodedata
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from . import cloud_listing, rclone_runtime
+from .desktop import host_environment
+from .external_cloud import config_for, remote_for, root_for
+from .operations import Cancelled, SafetyError
+
+
+WEBSITES = {'drive': 'https://drive.google.com/drive/trash',
+            'onedrive': 'https://onedrive.live.com/?qt=recyclebin',
+            'dropbox': 'https://www.dropbox.com/deleted_files',
+            'iclouddrive': 'https://www.icloud.com/iclouddrive/',
+            'pcloud': 'https://my.pcloud.com/'}
+PROVIDER_NAMES = {'drive': 'Google Drive', 'onedrive': 'OneDrive', 'dropbox': 'Dropbox',
+                  'iclouddrive': 'iCloud Drive', 'pcloud': 'pCloud'}
+CHANGED = 'Cloud-Auswahl wurde geändert. Ansicht neu laden. / Cloud selection changed; refresh the view.'
+
+
+def location(main, path):
+    path = Path(path)
+    for profile in (*main.online_profiles, *getattr(main, 'external_cloud_profiles', ())):
+        if profile['kind'] in WEBSITES and path.is_relative_to(root_for(main, profile)):
+            return profile
+    return None
+
+
+def alias_roots(main, kind=None):
+    from .places_ui import local_provider_kind
+    for path in getattr(main, 'local_cloud_places', ()):
+        provider = local_provider_kind(path)
+        if kind is None or provider in (None, kind):
+            yield Path(path)
+    for mount in getattr(main, 'integration_locations', ()):
+        if not mount.get('path'):
+            continue
+        try:
+            uri = urlsplit(mount['id'])
+            provider = {'google-drive': 'drive', 'onedrive': 'onedrive'}.get(uri.scheme)
+            if uri.scheme in ('dav', 'davs') and uri.hostname in ('webdav.pcloud.com', 'ewebdav.pcloud.com'):
+                provider = 'pcloud'
+        except (KeyError, ValueError):
+            continue
+        if provider and kind in (None, provider):
+            yield Path(mount['path'])
+
+
+def needs_provider_trash(main, entry):
+    if entry.cloud_stamp or location(main, entry.path):
+        return True
+    roots = [*alias_roots(main)]
+    roots.extend(root_for(main, row) for row in (*main.online_profiles, *getattr(main, 'external_cloud_profiles', ()))
+                 if row['kind'] in WEBSITES)
+    if not roots:
+        return False
+    from .transfers_ui import reservation_path
+    path = entry.path
+    resolved = reservation_path(path.parent) / path.name
+    return any(path.is_relative_to(root) or resolved.is_relative_to(root) for root in roots)
+
+
+def relative_path(value):
+    if (not value or len(value.encode('utf-8')) > 4096 or '\\' in value or
+            any(ord(char) < 32 or ord(char) == 127 for char in value) or
+            any(part in ('', '.', '..') for part in value.split('/'))):
+        raise SafetyError(CHANGED)
+    return value
+
+
+def configuration_digest(config, remote, kind):
+    name, separator, root = remote.partition(':')
+    if not separator or not re.fullmatch(r'[A-Za-z0-9_-]+', name) or kind not in WEBSITES:
+        raise SafetyError(CHANGED)
+    if root:
+        relative_path(root)
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        with config.open(encoding='utf-8') as stream:
+            parser.read_file(stream)
+        if not parser.has_section(name) or parser[name].get('type') != kind:
+            raise ValueError
+        section = sorted(parser[name].items())
+    except (OSError, ValueError, configparser.Error):
+        raise SafetyError(CHANGED) from None
+    return hashlib.sha256(json.dumps([remote, section], ensure_ascii=True).encode()).hexdigest()
+
+
+def selection_stamp(digest, row):
+    name = row.get('Name')
+    identifier = row.get('ID')
+    if (not isinstance(name, str) or row.get('Path') != name or not isinstance(identifier, str) or
+            not identifier or len(identifier.encode('utf-8')) > 1024 or
+            any(ord(char) < 32 or ord(char) == 127 for char in identifier) or
+            type(row.get('IsDir')) is not bool or type(row.get('Size')) is not int):
+        return None
+    metadata = row.get('Metadata')
+    version = metadata.get('icloud-etag', '') if isinstance(metadata, dict) else ''
+    return (digest, identifier, row['IsDir'], row['Size'], row.get('ModTime') or '', row.get('Hashes') or {}, version)
+
+
+def listing_flags(kind):
+    if kind == 'iclouddrive':
+        return ['--metadata']
+    # These backends expose hashes in listing metadata. In pCloud they require
+    # a separate request per object, so use its ID, size and modification time.
+    return ['--hash'] if kind in ('drive', 'onedrive', 'dropbox') else []
+
+
+def environment():
+    # Prevent inherited overrides from replacing the selected backend, account
+    # or deletion policy. The only remote definition is the selected config.
+    return {key: value for key, value in host_environment().items() if not key.upper().startswith('RCLONE_')}
+
+
+def execute(main, profile, entries, engine):
+    """Revalidate the selected batch, then record only acknowledged mutations."""
+    kind = profile['kind']
+    config = config_for(main, profile)
+    root = root_for(main, profile)
+    remote = remote_for(profile, '')
+    digest = configuration_digest(config, remote, kind)
+    binary = rclone_runtime.binary()
+    if not binary:
+        raise SafetyError('Cloud-Backend fehlt. / Cloud backend unavailable.')
+    base = [binary, '--config', str(config), '--ask-password=false', '--contimeout', '5s',
+            '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
+    items = {Path(entry.path): entry for entry in entries}
+    targets = []
+    selected_folders = {path for path, entry in items.items() if entry.directory and not entry.link}
+    for path in items:
+        if not selected_folders.isdisjoint(path.parents):
+            continue
+        entry = items[path]
+        relative = relative_path(path.relative_to(root).as_posix())
+        if (entry.link or entry.member or not entry.cloud_stamp or entry.cloud_stamp[0] != digest or
+                entry.cloud_stamp[2] != entry.directory or path.name != entry.name):
+            raise SafetyError(CHANGED)
+        targets.append((relative, entry))
+
+    def verify(relative, entry, cache):
+        parent = relative.rpartition('/')[0]
+        checked, names = cache.get(parent, (0, {}))
+        if time.monotonic() - checked > 10 or parent not in cache:
+            rows = cloud_listing.query(base + ['lsjson', '--no-mimetype'] + listing_flags(kind) +
+                                       ['--', remote_for(profile, parent)], engine.cancel,
+                                       time.monotonic() + 25, environment=environment())
+            names = {}
+            for row in rows:
+                if isinstance(row.get('Name'), str):
+                    key = unicodedata.normalize('NFC', row['Name']).casefold()
+                    names.setdefault(key, []).append(row)
+            cache[parent] = (time.monotonic(), names)
+        matches = names.get(unicodedata.normalize('NFC', entry.name).casefold(), ())
+        if (len(matches) != 1 or matches[0]['Name'] != entry.name or
+                selection_stamp(digest, matches[0]) != entry.cloud_stamp):
+            raise SafetyError(CHANGED)
+
+    fresh = {}
+    for relative, entry in targets:
+        engine.check_cancel()
+        verify(relative, entry, fresh)
+
+    flags = {'drive': ['--drive-use-trash=true'], 'onedrive': ['--onedrive-hard-delete=false']}.get(kind, [])
+    operation = engine.begin('provider_trash')
+    operation['provider'] = kind
+    try:
+        for relative, entry in targets:
+            engine.check_cancel()
+            verify(relative, entry, fresh)
+            if configuration_digest(config, remote, kind) != digest:
+                raise SafetyError(CHANGED)
+            if entry.directory:
+                folder = unicodedata.normalize('NFC', relative) if kind == 'iclouddrive' else relative
+                command = ['rc', '--loopback', '--', 'operations/purge', 'fs=' + remote, 'remote=' + folder]
+            else:
+                command = ['deletefile', '--', remote_for(profile, relative)]
+            try:
+                result = subprocess.run(base + flags + command, stdin=subprocess.DEVNULL,
+                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                        timeout=30, env=environment())
+            except (OSError, subprocess.TimeoutExpired):
+                result = None
+            if result is None or result.returncode:
+                raise SafetyError('Cloud-Papierkorb nicht bestätigt. Ansicht und Anbieter-Papierkorb prüfen. / '
+                                  'Cloud trash not confirmed; check the view and provider trash before retrying.')
+            engine.record_provider_trash(operation, entry.path, PROVIDER_NAMES[kind])
+            if listings := getattr(main, 'cloud_listings', None):
+                listings.note_provider_trash(entry.path, entry.cloud_stamp)
+    except (SafetyError, cloud_listing.CloudError, Cancelled) as error:
+        if not operation['records']:
+            raise
+        raise SafetyError(f'{len(operation["records"])}/{len(targets)} · {error}') from None
+    finally:
+        engine.finish(operation)
+    return operation

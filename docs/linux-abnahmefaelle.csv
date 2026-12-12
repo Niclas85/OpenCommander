@@ -219,7 +219,7 @@ TRASH-10;Papierkorb, Historie und Rückgängig;P1;Papierkorb offline und Rechtef
 TRASH-11;Papierkorb, Historie und Rückgängig;P0;Anbieter-Papierkorb für Online-Dateien und Ordner;Dedizierte Testordner bei OneDrive, Google Drive, Dropbox, iCloud Drive und pCloud.;"1. Mehrere kleine Dateien und einen nicht leeren Testordner markieren
 2. In den Anbieter-Papierkorb verschieben und Dateiliste kontrollieren
 3. Im Papierkorb des Anbieters nachsehen, wiederherstellen und Prüfsummen vergleichen
-4. Parallel eine getrennte Übertragung durchführen";"Einträge sind im Anbieter-Papierkorb mitsamt Ordnerstruktur wiederherstellbar. Keine lokale Download- oder Wiederherstellungskopie. Erfolg und Teilerfolg sind korrekt ausgewiesen. Überlappende Übertragungen werden geschützt.";;;;Nicht ausgeführt;;;
+4. Parallel eine getrennte Übertragung durchführen";"Einträge sind im Anbieter-Papierkorb mitsamt Ordnerstruktur wiederherstellbar. Keine lokale Download- oder Wiederherstellungskopie. Erfolg und Teilerfolg sind korrekt ausgewiesen. Überlappende Übertragungen werden geschützt.";"Qt- und Backend-Fixtures belegt. Linux-Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_cloud_actions.py;
 AUTH-01;Cloud-Anmeldung und Profilverwaltung;P0;OAuth für drei Dienste;"Eigene Testkonten; frisches Testprofil; Browser installiert; keine Geheimnisse in Protokoll/Screenshots.";"1. OneDrive, Google Drive und Dropbox jeweils neu verbinden
 2. Browseranmeldung abschließen
 3. Ort öffnen";"Browser öffnet sich automatisch und wird nach Möglichkeit aktiviert; verständliche Anleitung; Konto und Dateiliste korrekt. Jeden Dienst separat protokollieren.";;REG-XP-108, REG-XP-115, REG-XP-137, REG-XP-153;;Nicht ausgeführt;;;

@@ -324,6 +324,19 @@ class FileEngine:
                 self.history.remove(operation)
             self.save()
 
+    def record_provider_trash(self, operation, source, provider):
+        # The provider owns the recovery item. Keep an audit entry without
+        # opening or copying the file or promising local Undo.
+        with self.history_lock:
+            operation['records'].append({'source': str(source), 'destination': provider,
+                                         'kind': 'provider_trash', 'backup': None,
+                                         'snapshot': None, 'reverted': False})
+            self.save()
+
+    @property
+    def can_undo(self):
+        return bool(self.history and self.history[-1].get('label') != 'provider_trash')
+
     def check_cancel(self):
         if self.cancel.is_set():
             raise Cancelled('Cancelled')
@@ -620,6 +633,8 @@ class FileEngine:
         if not self.history:
             return
         operation = next(op for op in self.history if op['id'] == operation_id) if operation_id else self.history[-1]
+        if operation['label'] == 'provider_trash':
+            raise SafetyError('Wiederherstellung im Anbieter-Papierkorb. / Restore from the provider trash.')
         if not self.transfers.error and any(job.get('operation') == operation['id'] for job in self.transfers.jobs()):
             raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
         for record in list(reversed(operation['records'])):

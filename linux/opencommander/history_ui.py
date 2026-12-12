@@ -1,11 +1,12 @@
 """Readable recovery history, with an explicit undo button for each operation."""
 from datetime import datetime
 from pathlib import Path
-from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QPixmap
+from PySide6.QtCore import Qt, QSize, QUrl
+from PySide6.QtGui import QPixmap, QDesktopServices
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit, QDialog
 from shiboken6 import isValid
 from .media import media_kind, thumbnail
+from .cloud_trash import WEBSITES
 
 
 def describe(operation, german=True):
@@ -59,6 +60,10 @@ class HistoryCard(QWidget):
         records = operation['records']
         partial = operation.get('error') or any(r.get('reverted') for r in records)
         status = ('Teilweise abgeschlossen / Rücknahme offen' if de else 'Partial completion / undo pending') if partial else ('Gespeichert · Rücknahme wird geprüft' if de else 'Saved · undo requires verification')
+        provider_trash = operation['label'] == 'provider_trash'
+        if provider_trash:
+            status = ('Teilweise im Anbieter-Papierkorb' if de else 'Partially moved to provider trash') if partial else (
+                'Im Anbieter-Papierkorb' if de else 'In provider trash')
         state = QLabel(f'{len(records)} ' + (('Eintrag' if len(records) == 1 else 'Einträge') if de else ('entry' if len(records) == 1 else 'entries')) + ' · ' + status)
         state.setWordWrap(True)
         layout.addWidget(state)
@@ -82,7 +87,15 @@ class HistoryCard(QWidget):
         self.info_button = QPushButton('Info')
         self.info_button.clicked.connect(self.show_info)
         buttons.addWidget(self.info_button)
-        buttons.addWidget(self.undo_button)
+        if provider_trash:
+            self.undo_button.hide()
+            address = WEBSITES.get(operation.get('provider'))
+            if address:
+                browser = QPushButton(main.tr_key('restore_provider_trash'))
+                browser.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(address)))
+                buttons.addWidget(browser)
+        else:
+            buttons.addWidget(self.undo_button)
         layout.addLayout(buttons)
         self.preview_requested = False
         self.main, self.operation = main, operation
@@ -99,7 +112,7 @@ class HistoryCard(QWidget):
         self.info_dialog.show()
 
     def request_preview(self):
-        if self.preview_requested:
+        if self.preview_requested or self.operation['label'] == 'provider_trash':
             return
         self.preview_requested = True
         record = next((r for r in self.operation['records']

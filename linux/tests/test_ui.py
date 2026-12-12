@@ -3086,6 +3086,81 @@ def test_transfer_parallel_buttons_update_the_scheduler_limit(window, monkeypatc
             window.engine.transfers.delete(job['id'])
 
 
+@pytest.mark.parametrize('overlaps', [True, False])
+def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(window, app, monkeypatch, overlaps):
+    from types import SimpleNamespace
+    from PySide6.QtWidgets import QMessageBox, QPushButton
+    from opencommander import cloud_trash, history_ui, online_ui
+    from opencommander.filesystem import Entry
+    from opencommander.operations import FileEngine
+
+    profile = dict(kind='onedrive', id='oc_cloud', name='Test online')
+    window.online_profiles = [profile]
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    entry = Entry('Folder', root / 'Folder', True)
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_cloud]\ntype = onedrive\n')
+    provider_row = dict(Name=entry.name, Path=entry.name, IsDir=True, Size=-1, ID='provider-folder')
+    entry.cloud_stamp = cloud_trash.selection_stamp(
+        cloud_trash.configuration_digest(config, 'oc_cloud:', profile['kind']), provider_row)
+    monkeypatch.setattr(window.active, 'selected', lambda: [entry])
+    prompts = []
+    monkeypatch.setattr(QMessageBox, 'question', lambda _, title, *args: prompts.append(title) or QMessageBox.Yes)
+    monkeypatch.setattr(FileEngine, 'trash', lambda *args: pytest.fail('Unexpected local recovery operation'))
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda *args, **kwargs: [provider_row])
+    mutations = []
+    native_run = cloud_trash.subprocess.run
+    def run(command, **kwargs):
+        if command[0] == 'fixture-rclone':
+            mutations.append(command)
+            return SimpleNamespace(returncode=0)
+        return native_run(command, **kwargs)
+    monkeypatch.setattr(cloud_trash.subprocess, 'run', run)
+    source = (entry.path if overlaps else root / 'Separate folder') / 'child.txt'
+    job = dict(id='blocked-test-fixture', created=0, sources=[str(source)],
+               directory=str(window.panes[1].directory), status='paused')
+    blocker = window.transfers.add(job)
+    done = QSignalSpy(window.operation_finished)
+    window.trash_selected()
+    assert prompts == [window.tr_key('provider_trash')]
+    assert bool(window.operation_queue) == overlaps
+    if overlaps:
+        assert not mutations
+        blocker.state = 'complete'
+        window.transfers.pump()
+    wait(app, lambda: done.count() == 1)
+    assert done.at(0)[0] is None and len(mutations) == 1
+    assert not window.actions['undo'].isEnabled()
+    [operation] = window.engine.history
+    card = history_ui.HistoryCard(window, operation)
+    urls = []
+    monkeypatch.setattr(history_ui.QDesktopServices, 'openUrl', lambda url: urls.append(url.toString()) or True)
+    next(button for button in card.findChildren(QPushButton)
+         if button.text() == window.tr_key('restore_provider_trash')).click()
+    assert urls == [cloud_trash.WEBSITES['onedrive']]
+    assert card.undo_button.isHidden()
+    card.deleteLater()
+
+
+@pytest.mark.parametrize('use_alias', [False, True])
+def test_cloud_sync_location_cannot_fall_back_to_local_recovery(window, monkeypatch, tmp_path, use_alias):
+    from opencommander.operations import FileEngine
+    root = tmp_path / 'Dropbox'
+    root.mkdir()
+    file = root / 'test.txt'
+    file.write_bytes(b'original')
+    window.local_cloud_places = [root]
+    folder = root
+    if use_alias:
+        folder = tmp_path / 'alias'
+        folder.symlink_to(root, target_is_directory=True)
+    monkeypatch.setattr(FileEngine, 'trash', lambda *args: pytest.fail('Unexpected local recovery operation'))
+    window.run_trash([folder / file.name])
+    assert file.read_bytes() == b'original'
+    assert window.status.text() == window.tr_key('provider_trash_use_online')
+
+
 def test_terminal_cloud_auth_error_does_not_save_or_mount(window, app, monkeypatch):
     from opencommander import online_ui
     window.online_locations()

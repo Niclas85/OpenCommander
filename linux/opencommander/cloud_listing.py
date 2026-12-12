@@ -42,11 +42,12 @@ def provider_error(stderr):
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 
 
-def query(command, cancel, deadline):
+def query(command, cancel, deadline, *, environment=None):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, text=True, env=host_environment()) as process:
+                          stderr=subprocess.PIPE, text=True,
+                          env=host_environment() if environment is None else environment) as process:
         try:
             while True:
                 if cancel.is_set():
@@ -82,6 +83,17 @@ class CloudListings:
         self.revision = 0
         self.request_serial = 0
         self.completed_requests = {}
+        self.recently_trashed = {}
+
+    def note_provider_trash(self, path, stamp):
+        with self.lock:
+            self.recently_trashed[path] = (time.monotonic() + 30, stamp)
+
+    def trash_snapshot(self):
+        with self.lock:
+            now = time.monotonic()
+            self.recently_trashed = {path: value for path, value in self.recently_trashed.items() if value[0] > now}
+            return {path: stamp for path, (_, stamp) in self.recently_trashed.items()}
 
     def invalidate(self):
         """File mutations invalidate fallback lists and any older in-flight result."""
@@ -90,7 +102,7 @@ class CloudListings:
             self.cache.clear()
             self.cooldowns.clear()
 
-    def read(self, key, command, cancel, timeout=30):
+    def read(self, key, command, cancel, timeout=30, *, environment=None):
         requested = time.monotonic()
         deadline = requested + timeout
         with self.lock:
@@ -119,7 +131,8 @@ class CloudListings:
                 with self.lock:
                     revision = self.revision
                 try:
-                    rows = query(command, cancel, deadline)
+                    rows = (query(command, cancel, deadline) if environment is None else
+                            query(command, cancel, deadline, environment=environment))
                 except CloudError as error:
                     if not error.retryable:
                         with self.lock:
