@@ -1032,7 +1032,8 @@ def test_cancel_button_stops_current_online_login_worker(window, app, monkeypatc
     dialog.close()
 
 
-@pytest.mark.parametrize('kind,brand', [('onedrive', 'Microsoft'), ('drive', 'Google'), ('dropbox', 'Dropbox')])
+@pytest.mark.parametrize('kind,brand', [('onedrive', 'Microsoft'), ('drive', 'Google'),
+                                        ('dropbox', 'Dropbox'), ('pcloud', 'pCloud')])
 def test_all_oauth_providers_explain_browser_and_saved_connection(window, kind, brand):
     window.online_locations()
     dialog = window.online_dialog
@@ -1079,7 +1080,7 @@ def test_browser_signal_runs_on_gui_and_ignores_cancelled_flow(window, monkeypat
     dialog.close()
 
 
-@pytest.mark.parametrize('kind',['drive','onedrive','dropbox','iclouddrive','sftp','ftp','ftps'])
+@pytest.mark.parametrize('kind',['drive','onedrive','dropbox','iclouddrive','pcloud','sftp','ftp','ftps'])
 def test_saved_connection_survives_restart_and_opens_from_sidebar(window, app, monkeypatch, kind):
     from PySide6.QtWidgets import QPushButton
     from opencommander import online_ui
@@ -1088,7 +1089,7 @@ def test_saved_connection_survives_restart_and_opens_from_sidebar(window, app, m
     config=online_ui.private_config(window.state_dir)
     parser=configparser.ConfigParser(interpolation=None)
     section={'type':'ftp' if kind=='ftps' else kind}
-    if kind in ('drive','onedrive','dropbox'):
+    if kind in ('drive','onedrive','dropbox','pcloud'):
         section['token']=json.dumps({'access_token':secrets.token_urlsafe(20),'refresh_token':secrets.token_urlsafe(20)})
         if kind=='onedrive':section.update(drive_id='fixture-drive',drive_type='personal')
     elif kind=='iclouddrive':
@@ -1104,7 +1105,7 @@ def test_saved_connection_survives_restart_and_opens_from_sidebar(window, app, m
     restarted.show()
     try:
         assert restarted.online_profiles == [profile]
-        if kind in ('drive','onedrive','dropbox','iclouddrive'):
+        if kind in ('drive','onedrive','dropbox','iclouddrive','pcloud'):
             from opencommander.cloud_config import validate
             validate(config,profile['id'])
         button = next(button for button in restarted.findChildren(QPushButton, 'place') if button.text() == profile['name'])
@@ -1122,7 +1123,7 @@ def test_saved_connection_survives_restart_and_opens_from_sidebar(window, app, m
         wait(app, lambda: not restarted.isVisible(), timeout=20)
 
 
-@pytest.mark.parametrize('kind',['drive','onedrive','dropbox','iclouddrive'])
+@pytest.mark.parametrize('kind',['drive','onedrive','dropbox','iclouddrive','pcloud'])
 def test_completed_cloud_login_selects_saved_place_and_next_opens_without_another_login(window, app, monkeypatch, kind):
     from opencommander import online_ui
     window.online_profiles=[dict(id='oc_existing',name='Existing',kind='onedrive')]
@@ -1132,6 +1133,11 @@ def test_completed_cloud_login_selects_saved_place_and_next_opens_without_anothe
     dialog.cloud_auth=True
     mounts=[]
     monkeypatch.setattr(online_ui,'mount_profile',lambda main,p,c:mounts.append(dict(p)) or window.panes[1].directory)
+    if kind == 'pcloud':
+        dialog.question({'State': ''})
+        assert not mounts and len(window.online_profiles) == 1
+        dialog.config.write_text('[oc_newfixture]\ntype = pcloud\nhostname = eapi.pcloud.com\n'
+                                 'token = {"access_token":"synthetic-fixture"}\n')
     dialog.question({'State':''})
     wait(app,lambda:not dialog.pending)
     assert mounts==[dialog.profile] and dialog.saved.currentData()==dialog.profile
@@ -1145,6 +1151,33 @@ def test_completed_cloud_login_selects_saved_place_and_next_opens_without_anothe
     # The saved-location selector remains authoritative when changing accounts.
     dialog.saved.setCurrentIndex(0);dialog.next_button.click()
     assert opened[-1]['id']=='oc_existing'
+    dialog.close()
+
+
+def test_pcloud_browser_sign_in_again_keeps_the_original_location(window, app, monkeypatch):
+    from opencommander import online_ui
+
+    existing = dict(id='oc_original', name='pCloud', kind='pcloud')
+    window.online_profiles = [existing]
+    window.online_locations()
+    dialog = window.online_dialog
+    original_config = ('[oc_original]\ntype = pcloud\nhostname = eapi.pcloud.com\n'
+                       'token = {"access_token":"synthetic-fixture"}\n')
+    dialog.config.write_text(original_config)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: None)
+    calls = []
+
+    def command(config, arguments, cancel, **kwargs):
+        calls.append(arguments)
+        raise RuntimeError('Cancelled')
+
+    monkeypatch.setattr(online_ui, 'command_json', command)
+    dialog.reconnect_saved()
+    wait(app, lambda: not dialog.pending)
+    assert dialog.profile['id'] != existing['id']
+    assert calls == [['config', 'create', dialog.profile['id'], 'pcloud', '--non-interactive']]
+    assert window.online_profiles == [existing]
+    assert dialog.config.read_text() == original_config
     dialog.close()
 
 

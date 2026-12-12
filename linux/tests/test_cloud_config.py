@@ -66,6 +66,28 @@ def test_incomplete_onedrive_requires_login_and_drive_selection(tmp_path):
     cloud_config.validate(config, 'oc_test')
 
 
+@pytest.mark.parametrize('hostname', ['', 'api.pcloud.com', 'eapi.pcloud.com'])
+def test_pcloud_accepts_us_and_eu_oauth_profiles(tmp_path, hostname):
+    config = tmp_path / 'config'
+    config.write_text('[oc_test]\ntype = pcloud\nhostname = ' + hostname + '\n')
+    with pytest.raises(cloud_config.CloudSetupError, match='Sign-in incomplete'):
+        cloud_config.validate(config, 'oc_test', expected_kind='pcloud')
+    config.write_text(config.read_text() + 'token = {"access_token":"synthetic-fixture"}\n')
+    cloud_config.validate(config, 'oc_test', expected_kind='pcloud')
+
+
+@pytest.mark.parametrize('option', [
+    'hostname = example.invalid', 'auth_url = https://example.invalid',
+    'token_url = https://example.invalid', 'username = fixture', 'password = fixture',
+    'client_credentials = true',
+])
+def test_pcloud_rejects_config_that_bypasses_official_oauth(tmp_path, option):
+    config = tmp_path / 'config'
+    config.write_text('[oc_test]\ntype = pcloud\ntoken = {"access_token":"synthetic-fixture"}\n' + option + '\n')
+    with pytest.raises(cloud_config.CloudSetupError, match='official browser sign-in'):
+        cloud_config.validate(config, 'oc_test', expected_kind='pcloud')
+
+
 def test_icloud_cannot_complete_before_device_verification(tmp_path):
     config = tmp_path / 'config'
     value = cloud_config.obscure(secrets.token_urlsafe(12), threading.Event())

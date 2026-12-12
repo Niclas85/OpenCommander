@@ -149,17 +149,19 @@ def test_browser_url_accepts_only_local_oauth():
     assert online_ui.oauth_browser_url(('NOTICE: Please go to: ' + url + '\n').encode()) == url
 
 
-def test_real_oauth_delivers_browser_url_without_external_launch(tmp_path, monkeypatch):
+@pytest.mark.parametrize('provider', ['onedrive', 'pcloud'])
+def test_real_oauth_delivers_browser_url_without_external_launch(tmp_path, monkeypatch, provider):
     if not online_ui.rclone_runtime.binary():
         pytest.skip('rclone unavailable')
     config = online_ui.private_config(tmp_path / 'state')
-    first = online_ui.command_json(config, ['config', 'create', 'oc_fixture', 'onedrive', '--non-interactive'], threading.Event())
+    first = online_ui.command_json(config, ['config', 'create', 'oc_fixture', provider, '--non-interactive'], threading.Event())
     # A fixture launcher must never be called: the GUI owns browser activation.
     marker = tmp_path / 'external-launch'
-    launcher = tmp_path / 'xdg-open'
-    launcher.write_text('#!/bin/sh\ntouch "' + str(marker) + '"\n')
-    launcher.chmod(0o700)
-    monkeypatch.setenv('PATH', str(tmp_path) + ':' + os.environ.get('PATH', ''))
+    for name in ('xdg-open', 'open'):
+        launcher = tmp_path / name
+        launcher.write_text('#!/bin/sh\ntouch "' + str(marker) + '"\n')
+        launcher.chmod(0o700)
+    monkeypatch.setenv('PATH', str(tmp_path) + os.pathsep + os.environ.get('PATH', ''))
     cancel = threading.Event()
     received = []
     def browser(url):

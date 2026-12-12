@@ -613,9 +613,10 @@ class Pane(QFrame):
         hidden = self.main.hidden
         profile = None
         if self.remote and not archive:
+            from .cloud_config import CLOUD_KINDS
             from .external_cloud import root_for
             profile = next((dict(row) for row in self.main.online_profiles + self.main.external_cloud_profiles
-                            if row['kind'] in ('onedrive', 'drive', 'dropbox', 'iclouddrive') and
+                            if row['kind'] in CLOUD_KINDS and
                             (directory == root_for(self.main, row) or
                              root_for(self.main, row) in directory.parents)), None)
         started = time.monotonic()

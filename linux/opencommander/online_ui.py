@@ -26,10 +26,12 @@ from . import rclone_runtime
 from . import server_connections as server
 from .server_ui import ServerForm
 from .places_ui import provider_icon
+from .cloud_config import BROWSER_CLOUDS, CLOUD_KINDS, CloudSetupError, validate
 
 
 PROVIDERS = [('OneDrive online', 'onedrive'), ('Google Drive online', 'drive'),
              ('Dropbox online', 'dropbox'), ('iCloud Drive online', 'iclouddrive'),
+             ('pCloud online', 'pcloud'),
              ('FTP', 'ftp'), ('FTPS (TLS)', 'ftps'), ('SSH / SFTP', 'sftp')]
 
 
@@ -208,16 +210,19 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     root = root_for(main, profile)
     relative = Path(directory).relative_to(root).as_posix()
     remote = remote_for(profile, '' if relative == '.' else relative)
+    config = config_for(main, profile)
+    if profile['kind'] == 'pcloud':
+        validate(config, profile['id'], expected_kind='pcloud')
     binary = rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')
-    command = [binary, '--config', str(config_for(main, profile)),
+    command = [binary, '--config', str(config),
                'lsjson', remote, '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
                '--retries', '1', '--low-level-retries', '1']
     from .cloud_listing import CloudListings, CloudRows
     # One cache per window/profile session; no credentials or listings on disk.
     main.__dict__.setdefault('cloud_listings', CloudListings())
-    key = (profile['kind'], str(config_for(main, profile)), remote, str(root))
+    key = (profile['kind'], str(config), remote, str(root))
     rows = main.cloud_listings.read(key, command, cancel, timeout)
     result = []
     for row in rows:
@@ -303,9 +308,8 @@ def mount_profile(main, profile, cancel):
 
 def _mount_profile(main, profile, cancel):
     config = private_config(main.state_dir)
-    if profile['kind'] in ('drive', 'onedrive', 'dropbox', 'iclouddrive'):
-        from .cloud_config import validate
-        validate(config, profile['id'])
+    if profile['kind'] in CLOUD_KINDS:
+        validate(config, profile['id'], expected_kind=profile['kind'])
     settings = configparser.ConfigParser(interpolation=None)
     settings.read(config)
     section = settings[profile['id']]
@@ -573,7 +577,7 @@ class OnlineDialog(QDialog):
                 field.setEnabled(True)
             self.status.setText(str(error) if error else '')
             expired = error and ('Authentication timed out' in str(error) or 'Sign-in timed out' in str(error))
-            if error and self.profile and self.state and (self.profile['kind'] == 'iclouddrive' or expired):
+            if error and self.profile and self.state and (self.profile['kind'] in ('iclouddrive', 'pcloud') or expired):
                 # Fatal backend sign-in failures cannot resume an advanced-option
                 # state as though it were another password question.
                 self.state = ''
@@ -620,10 +624,10 @@ class OnlineDialog(QDialog):
             if kind == 'ftp' and QMessageBox.question(self, 'FTP', 'FTP überträgt Zugangsdaten unverschlüsselt. Fortfahren? / FTP is unencrypted. Continue?') != QMessageBox.Yes:
                 return
             self.profile = dict(id='oc_' + uuid.uuid4().hex, name=self.name.text().strip() or self.provider.currentText(), kind=kind)
-            self.cloud_auth = kind in ('onedrive', 'drive', 'dropbox', 'iclouddrive')
+            self.cloud_auth = kind in CLOUD_KINDS
             arguments = ['config', 'create', self.profile['id'], 'ftp' if kind == 'ftps' else kind,
                          '--non-interactive']
-            if kind not in ('onedrive', 'drive', 'dropbox'):
+            if kind not in BROWSER_CLOUDS:
                 arguments += ['--all']
             if kind == 'ftps':
                 arguments += ['explicit_tls', 'true']
@@ -767,7 +771,7 @@ class OnlineDialog(QDialog):
                 self.answer.setFocus()
                 return
         arguments = ['config', 'update', self.profile['id'], '--continue', '--non-interactive', '--state', self.state if state is None else state]
-        if self.profile['kind'] not in ('onedrive', 'drive', 'dropbox'):
+        if self.profile['kind'] not in BROWSER_CLOUDS:
             arguments += ['--all']
         password_result = getattr(self, 'answer_is_password', False)
         if password_result and not answer and getattr(self, 'password_default', ''):
@@ -781,7 +785,7 @@ class OnlineDialog(QDialog):
                                 browser_callback=lambda url: self.browser_requested.emit(cancel, url),
                                 password_result=password_result)
         self.work(authenticate, self.question)
-        if self.profile['kind'] in ('drive', 'onedrive', 'dropbox') and answer == 'true':
+        if self.profile['kind'] in BROWSER_CLOUDS and answer == 'true':
             self.status.setText('Bitte im Browser anmelden. Das Fenster bleibt währenddessen geöffnet. / Sign in in your browser.')
 
     def update_icloud_sms_button(self):
@@ -894,7 +898,13 @@ class OnlineDialog(QDialog):
         self.trust_button.hide()
         self.server_form.setVisible(kind in server.SERVER_KINDS)
         self.server_form.protocol_changed(kind)
-        if kind in ('onedrive', 'drive', 'dropbox'):
+        if kind == 'pcloud':
+            self.next_button.setText('Mit pCloud im Browser anmelden' if self.de else 'Sign in with pCloud in browser')
+            self.help.setText('Melde dich bei pCloud an und bestätige den Dateizugriff. Dein pCloud-Konto bestimmt die Datenregion. '
+                              'Nach einem Neustart öffnest du die gespeicherte Verbindung unter Orte.' if self.de else
+                              'Sign in to pCloud and approve file access. Your pCloud account determines the data region. '
+                              'After a restart, open the saved connection under Locations.')
+        elif kind in BROWSER_CLOUDS:
             brand = {'onedrive': 'Microsoft', 'drive': 'Google', 'dropbox': 'Dropbox'}[kind]
             self.next_button.setText(f'Mit {brand} im Browser anmelden' if self.de else f'Sign in with {brand} in browser')
             self.help.setText((f'1. Anzeigename eingeben und Anmeldung starten.\n2. Im Browser bei {brand} anmelden und Zugriff erlauben.\n'
@@ -949,7 +959,7 @@ class OnlineDialog(QDialog):
             from .cloud_config import login_error
             self.status.setText(login_error('iclouddrive', value['Error']) if self.profile['kind'] == 'iclouddrive' else
                                 'Anmeldung nicht abgeschlossen. „Neue Anmeldung beginnen“ wählen und den neuen Browser-Tab verwenden. / Start a new sign-in and use the new browser tab.')
-            if self.profile['kind'] in ('drive', 'onedrive', 'dropbox', 'iclouddrive'):
+            if self.profile['kind'] in CLOUD_KINDS:
                 self.state = ''
                 self.auth_option_name = ''
                 self.auth_field_label.hide()
@@ -966,6 +976,16 @@ class OnlineDialog(QDialog):
             self.icloud_sms_requested_at = None
             self.update_icloud_sms_button()
             self.auth_field_label.hide()
+            if self.profile['kind'] == 'pcloud':
+                try:
+                    validate(self.config, self.profile['id'], expected_kind='pcloud')
+                except (CloudSetupError, configparser.Error, OSError):
+                    self.answer.clear()
+                    self.answer.hide()
+                    self.provider_changed()
+                    self.status.setText('pCloud-Anmeldung unvollständig. Bitte im Browser erneut anmelden.' if self.de else
+                                        'pCloud sign-in is incomplete. Sign in again in your browser.')
+                    return
             self.main.__dict__.pop('cloud_listings', None)
             self.main.online_profiles.append(self.profile)
             # Re-authentication updates the existing shortcut, never duplicates it.
@@ -1139,11 +1159,23 @@ class OnlineDialog(QDialog):
             self.answer.hide()
             self.status.setText('Anmeldung bearbeiten und Verbinden wählen / Edit login and connect')
             return
+        if profile['kind'] == 'pcloud':
+            # The browser may authorize a different account. Keep saved paths
+            # and their transfer/undo records bound to the original profile.
+            self.state = ''
+            self.editing_profile = None
+            self.provider.setCurrentIndex(self.provider.findData('pcloud'))
+            self.provider_changed()
+            self.name.setText(profile['name'] + (' (neue Anmeldung)' if self.de else ' (new sign-in)'))
+            self.next()
+            self.help.setText('Die Anmeldung erhält einen eigenen Ort. Der bisherige Ort bleibt für gespeicherte Vorgänge erhalten.' if self.de else
+                              'This sign-in creates a separate location. The previous location remains available for saved operations.')
+            return
         self.profile = dict(profile)
-        self.cloud_auth = profile['kind'] in ('onedrive', 'drive', 'dropbox', 'iclouddrive')
+        self.cloud_auth = profile['kind'] in CLOUD_KINDS
         self.state = ''
         arguments = ['config', 'update', profile['id'], '--non-interactive']
-        if profile['kind'] not in ('onedrive', 'drive', 'dropbox'):
+        if profile['kind'] not in BROWSER_CLOUDS:
             arguments += ['--all']
         matching_provider = self.provider.currentData() == profile['kind']
         client_id = self.google_client_id.text().strip() if profile['kind'] == 'drive' and matching_provider else ''

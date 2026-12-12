@@ -9,6 +9,10 @@ from . import rclone_runtime
 from .desktop import host_environment
 
 
+BROWSER_CLOUDS = ('drive', 'onedrive', 'dropbox', 'pcloud')
+CLOUD_KINDS = (*BROWSER_CLOUDS, 'iclouddrive')
+
+
 class CloudSetupError(RuntimeError):
     """Saved configuration needs the login assistant, rather than another mount."""
 
@@ -76,15 +80,23 @@ def obscure(value, cancel):
     return result.stdout.strip()
 
 
-def validate(config, identifier):
+def validate(config, identifier, *, expected_kind=None):
     parser = configparser.ConfigParser(interpolation=None)
     parser.read(config)
     section = parser[identifier] if identifier in parser else {}
     kind = section.get('type')
-    if kind in ('onedrive', 'drive', 'dropbox'):
+    if expected_kind is not None and kind != expected_kind:
+        raise CloudSetupError('Online-Profil stimmt nicht mit der Verbindung überein. / Online profile does not match the connection.')
+    if kind == 'pcloud':
+        if (section.get('hostname', '') not in ('', 'api.pcloud.com', 'eapi.pcloud.com') or
+                section.get('client_credentials', '') not in ('', 'false') or
+                any(section.get(key) for key in ('auth_url', 'token_url', 'username', 'password'))):
+            raise CloudSetupError('pCloud benötigt die offizielle Browser-Anmeldung. / pCloud requires official browser sign-in.')
+    if kind in BROWSER_CLOUDS:
         try:
             token = json.loads(section.get('token', ''))
-            logged_in = isinstance(token, dict) and bool(token.get('access_token'))
+            access = token.get('access_token') if isinstance(token, dict) else None
+            logged_in = isinstance(access, str) and bool(access.strip())
         except (ValueError, TypeError):
             logged_in = False
         if not logged_in:

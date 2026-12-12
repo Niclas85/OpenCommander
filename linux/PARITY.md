@@ -15,18 +15,27 @@
 | --- | --- |
 | Hilfe | Der gemeinsame Qt-Hilfedialog öffnet das Online-Handbuch und haenggi.vip auch dann, wenn das lokale Handbuch fehlt. |
 | Serveradresse | Der Qt-Dialog nimmt eine IP-Adresse, Domain oder URI entgegen. SMB ist vorausgewählt. WebDAV über HTTPS akzeptiert auch vollständige HTTPS-Adressen. Die Linux-Abnahme für die Freigabensuche, Anmeldung und Dateioperationen steht aus. |
-| pCloud | Ein generischer WebDAV-Zugang ist über das System vorgesehen. Eine eigene pCloud-Einrichtung samt EU-Auswahl und Live-Abnahme steht aus. |
+| pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Der gespeicherte Ort ist über die Orte-Leiste erreichbar. Eine ausdrücklich gestartete Neuanmeldung erhält einen eigenen Ort, damit alte Pfade und Aufträge an der ursprünglichen Verbindung bleiben. Ein Live-Dateitest mit einem EU-Konto und der Anbieter-Papierkorb stehen aus. |
 | Cloud-Papierkorb | Die Qt-Engine verschiebt in einen eigenen Wiederherstellungsordner. Für Gleichstand braucht es den jeweiligen Anbieter-Papierkorb und die zugehörigen Prüfungen für Ordner, Mehrfachauswahl und parallel laufende Übertragungen. |
 | Übertragungen | Das gemeinsame Limit von 1 bis 4 und das Entfernen abgeschlossener Einträge sind bereits vorhanden. Die Filter- und Seitennavigation der Mac-Version sowie der sichtbare Vergleich stehen aus. |
 
 Prüfung auf macOS mit Qt im Offscreen-Modus: 29 gezielte Prüfungen der
 Linux-Suite bestanden. In der gemeinsamen Windows-Testsammlung bestanden 26,
-drei Linux-spezifische Tests wurden übersprungen. Die vollständige Linux-Suite
-ergab auf demselben Mac 331 bestandene, 106 fehlgeschlagene und 9 übersprungene
+drei Linux-spezifische Tests wurden übersprungen. Nach den Änderungen am
+Serverdialog und an der Hilfe ergab die vollständige Linux-Suite auf demselben
+Mac 331 bestandene, 106 fehlgeschlagene und 9 übersprungene
 Tests. Alle 106 Fehlfälle traten auch am Linux-Ausgangscommit auf, unter anderem
 wegen der auf macOS fehlenden Linux-Funktion `renameat2`. Linux/GVFS,
 Windows-Systemintegration und das gebaute Linux-Paket brauchen die Abnahme
 auf den jeweiligen Zielsystemen.
+
+Für pCloud wurde der Browser-Rückkanal mit der SHA-256-geprüften offiziellen
+rclone-Version 1.75.2 aufgebaut und vor dem Login abgebrochen. Die Qt-Tests
+decken das Speichern eines vollständigen Profils, das Öffnen nach einem
+App-Neustart sowie die separate Neuanmeldung mit Testdaten ab. 72 gezielte
+Tests aus der Linux-Suite und dieselben 72 aus der gemeinsamen Windows-Sammlung
+bestanden auf dem Mac.
+[rclone-Dokumentation zu pCloud](https://rclone.org/pcloud/)
 
 ## Frühere Referenz vom 10.10.2026
 
