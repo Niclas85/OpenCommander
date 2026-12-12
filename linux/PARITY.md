@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und vier neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -17,7 +17,7 @@
 | Serveradresse | Der Qt-Dialog nimmt eine IP-Adresse, Domain oder URI entgegen. SMB ist vorausgewählt. WebDAV über HTTPS akzeptiert auch vollständige HTTPS-Adressen. Die Linux-Abnahme für die Freigabensuche, Anmeldung und Dateioperationen steht aus. |
 | pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Der gespeicherte Ort ist über die Orte-Leiste erreichbar. Eine ausdrücklich gestartete Neuanmeldung erhält einen eigenen Ort, damit alte Pfade und Aufträge an der ursprünglichen Verbindung bleiben. Ein Live-Dateitest mit einem EU-Konto und der Anbieter-Papierkorb stehen aus. |
 | Cloud-Papierkorb | Die Qt-Engine verschiebt in einen eigenen Wiederherstellungsordner. Für Gleichstand braucht es den jeweiligen Anbieter-Papierkorb und die zugehörigen Prüfungen für Ordner, Mehrfachauswahl und parallel laufende Übertragungen. |
-| Übertragungen | Das gemeinsame Limit von 1 bis 4 und das Entfernen abgeschlossener Einträge sind bereits vorhanden. Die Filter- und Seitennavigation der Mac-Version sowie der sichtbare Vergleich stehen aus. |
+| Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
 
 Prüfung auf macOS mit Qt im Offscreen-Modus: 29 gezielte Prüfungen der
 Linux-Suite bestanden. In der gemeinsamen Windows-Testsammlung bestanden 26,
@@ -36,6 +36,13 @@ App-Neustart sowie die separate Neuanmeldung mit Testdaten ab. 72 gezielte
 Tests aus der Linux-Suite und dieselben 72 aus der gemeinsamen Windows-Sammlung
 bestanden auf dem Mac.
 [rclone-Dokumentation zu pCloud](https://rclone.org/pcloud/)
+
+Je sieben Qt-Prüfungen der Linux- und der gemeinsamen Windows-Sammlung wurden
+auf macOS für die Übertragungsansicht ausgeführt. Darunter waren die vier
+Parallelitätsstufen, alle fünf Filter, das Blättern und das Entfernen von 52
+fertigen Karten bei unverändertem pausiertem Auftrag. Der Scheduler lief dabei
+mit simulierten Transfer-Workern. Die Qt-Oberfläche wurde im Hell- und
+Dunkelmodus als App-Fenster gesichtet.
 
 ## Frühere Referenz vom 10.10.2026
 

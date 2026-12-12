@@ -1047,8 +1047,12 @@ class MainWindow(QMainWindow):
             return
         header = self.transfers.toggle.sizeHint().height() + 8
         if expanded:
-            default = min(220, header + sum(card.sizeHint().height() + 3 for card in list(self.transfers.cards.values())[:3]))
-            height = self.settings.value('transfer_panel_height', max(header + 40, default), type=int)
+            header += self.transfers.filters.sizeHint().height() + 6
+            if not self.transfers.pages.isHidden():
+                header += self.transfers.pages.sizeHint().height() + 6
+            default = min(220, header + sum(card.sizeHint().height() + 3 for card in self.transfers.visible_cards[:3]))
+            saved = self.settings.value('transfer_panel_height', default, type=int)
+            height = max(header + 40, saved)
         else:
             height = header
         total = max(300, self.content_splitter.height())
@@ -2137,6 +2141,9 @@ class MainWindow(QMainWindow):
             QPushButton, QToolButton {{ background: {panel}; border: 1px solid {border}; border-radius: 5px; padding: 7px 10px; }}
             QPushButton:hover, QToolButton:hover, QToolButton:checked {{ background: {selection}; }}
             QPushButton:disabled, QToolButton:disabled {{ color: {muted}; }}
+            QToolButton#transferSegment {{ padding: 4px 8px; background: {inset}; }}
+            QToolButton#transferSegment:hover {{ background: {selection}; }}
+            QToolButton#transferSegment:checked {{ background: {selection}; border-color: {blue}; }}
             QToolButton[actionKind="copy"], QToolButton[actionKind="preview"] {{ color: {blue}; border-bottom: 2px solid {blue}; }}
             QToolButton[actionKind="move"], QToolButton[actionKind="new_folder"] {{ color: {green}; border-bottom: 2px solid {green}; }}
             QToolButton[actionKind="zip"], QToolButton[actionKind="extract"] {{ color: {purple}; border-bottom: 2px solid {purple}; }}

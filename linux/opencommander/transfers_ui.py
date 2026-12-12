@@ -4,11 +4,51 @@ import time
 from pathlib import Path
 from collections import Counter
 
-from PySide6.QtCore import Qt, QThreadPool, QTimer
+from PySide6.QtCore import Qt, QThreadPool, QTimer, Signal
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-                              QToolButton, QScrollArea, QProgressBar, QSpinBox, QFrame, QSizePolicy)
+                              QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy)
 from .operations import Cancelled
 from .formatting import human_duration
+
+
+PAGE_SIZE = 50
+FINISHED_STATES = ('complete', 'cancelled')
+TRANSFER_FILTERS = (
+    ('Alle', 'All', ()),
+    ('Aktiv', 'Active', ('queued', 'waiting', 'running', 'pausing', 'cancelling')),
+    ('Pausiert', 'Paused', ('paused',)),
+    ('Fehler', 'Errors', ('blocked',)),
+    ('Fertig', 'Finished', FINISHED_STATES),
+)
+
+
+class TransferSegments(QWidget):
+    valueChanged = Signal(int)
+
+    def __init__(self, options):
+        super().__init__()
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(1)
+        self.group = QButtonGroup(self)
+        for value, text in options:
+            button = QToolButton()
+            button.setObjectName('transferSegment')
+            button.setText(text)
+            button.setCheckable(True)
+            self.group.addButton(button, value)
+            row.addWidget(button)
+        self.group.idToggled.connect(self.selection_changed)
+
+    def selection_changed(self, value, checked):
+        if checked:
+            self.valueChanged.emit(value)
+
+    def value(self):
+        return self.group.checkedId()
+
+    def setValue(self, value):
+        self.group.button(value).setChecked(True)
 
 
 class TransferTitle(QLabel):
@@ -303,6 +343,8 @@ class TransferOverview(QWidget):
         self.cards = {}
         self.active = {}
         self.generic_running = False
+        self.visible_cards = ()
+        self.page_index = 0
         self.pool = QThreadPool(self)
         self.pool.setMaxThreadCount(4)
         layout = QVBoxLayout(self)
@@ -320,14 +362,36 @@ class TransferOverview(QWidget):
         body.setContentsMargins(0, 0, 0, 0)
         self.parallel_label = QLabel()
         header.addWidget(self.parallel_label)
-        self.parallel = QSpinBox()
-        self.parallel.setRange(1, 4)
-        self.parallel.setValue(window.settings.value('transfer_parallel', 2, type=int))
+        self.parallel = TransferSegments((value, str(value)) for value in range(1, 5))
+        self.parallel.setValue(max(1, min(4, window.settings.value('transfer_parallel', 2, type=int))))
         header.addWidget(self.parallel)
+        layout.addLayout(header)
+
+        filter_row = QHBoxLayout()
+        self.filters = TransferSegments(enumerate(row[1] for row in TRANSFER_FILTERS))
+        self.filters.setValue(0)
+        self.filters.valueChanged.connect(self.reset_view)
+        filter_row.addWidget(self.filters)
+        filter_row.addStretch()
         self.clear_button = QPushButton()
         self.clear_button.clicked.connect(self.clear_completed)
-        header.addWidget(self.clear_button)
-        layout.addLayout(header)
+        filter_row.addWidget(self.clear_button)
+        body.addLayout(filter_row)
+
+        self.pages = QWidget()
+        page_row = QHBoxLayout(self.pages)
+        page_row.setContentsMargins(0, 0, 0, 0)
+        self.newer_page = QPushButton()
+        self.older_page = QPushButton()
+        self.page_label = QLabel()
+        self.newer_page.clicked.connect(lambda: self.change_page(-1))
+        self.older_page.clicked.connect(lambda: self.change_page(1))
+        for widget in (self.newer_page, self.page_label, self.older_page):
+            page_row.addWidget(widget)
+        page_row.addStretch()
+        body.addWidget(self.pages)
+        self.pages.hide()
+
         self.scroll = QScrollArea()
         self.scroll.setObjectName('transferScroll')
         self.scroll.setWidgetResizable(True)
@@ -339,6 +403,9 @@ class TransferOverview(QWidget):
         self.rows = QVBoxLayout(self.items)
         self.rows.setContentsMargins(0, 0, 0, 0)
         self.rows.setSpacing(3)
+        self.empty = QLabel()
+        self.empty.setObjectName('muted')
+        self.rows.addWidget(self.empty)
         self.rows.addStretch()
         self.scroll.setWidget(self.items)
         body.addWidget(self.scroll)
@@ -371,8 +438,9 @@ class TransferOverview(QWidget):
     def add(self, job):
         if job['id'] not in self.cards:
             card = TransferCard(self, job)
+            card.setParent(self.items)
+            card.hide()
             self.cards[job['id']] = card
-            self.rows.insertWidget(self.rows.count()-1, card)
             if len(self.cards) > 1 and not self.window.settings.contains('transfer_expanded'):
                 self.toggle.setChecked(True)
         self.show()
@@ -592,14 +660,62 @@ class TransferOverview(QWidget):
         self.render()
 
     def clear_completed(self):
+        removed = []
         for identifier, card in list(self.cards.items()):
-            if card.state in ('complete', 'cancelled'):
-                self.rows.removeWidget(card)
-                card.deleteLater()
+            if card.state in FINISHED_STATES:
                 self.cards.pop(identifier)
+                removed.append(card)
                 self.window.settings.remove('transfer_minimized/' + identifier)
         self.setVisible(bool(self.cards))
+        self.reset_view()
+        for card in removed:
+            card.deleteLater()
+
+    def reset_view(self):
+        self.page_index = 0
+        self.scroll.verticalScrollBar().setValue(0)
         self.render()
+
+    def change_page(self, delta):
+        self.page_index += delta
+        self.scroll.verticalScrollBar().setValue(0)
+        self.render()
+
+    def render_page(self, counts, de):
+        for index, (german, english, states) in enumerate(TRANSFER_FILTERS):
+            count = sum(counts[state] for state in states) if states else len(self.cards)
+            label = german if de else english
+            self.filters.group.button(index).setText(f'{label} ({count})' if count else label)
+        self.filters.setAccessibleName('Übertragungen filtern' if de else 'Filter transfers')
+
+        states = TRANSFER_FILTERS[self.filters.value()][2]
+        matching = sorted((card for card in self.cards.values() if not states or card.state in states),
+                          key=lambda card: card.job['created'], reverse=True)
+        page_count = max(1, (len(matching) + PAGE_SIZE - 1) // PAGE_SIZE)
+        index = max(0, min(self.page_index, page_count - 1))
+        if index != self.page_index:
+            self.scroll.verticalScrollBar().setValue(0)
+        self.page_index = index
+        shown = tuple(matching[index * PAGE_SIZE:(index + 1) * PAGE_SIZE])
+        if shown != self.visible_cards:
+            for card in self.visible_cards:
+                self.rows.removeWidget(card)
+                card.hide()
+            for row, card in enumerate(shown):
+                self.rows.insertWidget(row, card)
+                card.show()
+            self.visible_cards = shown
+
+        self.empty.setText('Keine passenden Übertragungen' if de else 'No matching transfers')
+        self.empty.setVisible(not shown)
+        self.newer_page.setText('Neuere' if de else 'Newer')
+        self.older_page.setText('Ältere' if de else 'Older')
+        self.newer_page.setEnabled(index > 0)
+        self.older_page.setEnabled(index + 1 < page_count)
+        self.page_label.setText(
+            (f'Seite {index + 1}/{page_count} · {len(matching)} Übertragungen' if de else
+             f'Page {index + 1}/{page_count} · {len(matching)} transfers') if page_count > 1 else '')
+        self.pages.setVisible(page_count > 1)
 
     def render(self):
         w = self.window
@@ -618,9 +734,11 @@ class TransferOverview(QWidget):
         if counts['blocked']:
             parts.append(f'{counts["blocked"]} {"Fehler" if de else "errors"}')
         self.toggle.setText(('Übertragungen' if de else 'Transfers') + ' · ' + (' · '.join(parts) or f'{counts["complete"]} {"abgeschlossen" if de else "completed"}'))
-        self.parallel_label.setText('Gleichzeitig:' if de else 'Parallel:')
-        self.clear_button.setText('Abgeschlossene ausblenden' if de else 'Hide completed')
-        self.clear_button.setVisible(self.toggle.isChecked() and bool(counts['complete'] or counts['cancelled']))
+        self.parallel_label.setText(f'Parallel {active}/{self.parallel.value()}')
+        self.parallel.setAccessibleName('Gleichzeitige Übertragungen' if de else 'Concurrent transfers')
+        self.clear_button.setText('Alle abgeschlossenen entfernen' if de else 'Remove all completed')
+        self.clear_button.setVisible(bool(counts['complete'] or counts['cancelled']))
+        self.render_page(counts, de)
         w.queue_label.setToolTip('\n'.join(getattr(row[0], 'label', 'Dateivorgang / File operation') for row in w.operation_queue if row[2] is None))
         w.queue_label.setText(' · '.join(parts[1:] if active else parts) or (f'{len(w.operation_queue)} wartend' if w.operation_queue else ''))
         w.pause_button.setVisible(bool(active) and not w.closing)
@@ -630,7 +748,7 @@ class TransferOverview(QWidget):
         w.resume_button.setText('Alle fortsetzen' if de else 'Resume all')
         w.resume_button.setEnabled(True)
         w.cancel_button.setVisible(w.busy or bool(paused or queued))
-        for card in self.cards.values():
+        for card in dict.fromkeys((*self.visible_cards, *self.active.values())):
             details = card.render()
             if active == 1 and card.job['id'] in self.active and not self.generic_running:
                 w.transfer_details.setText(card.title.text() + ('' if card.minimize.isChecked() else '\n' + details))
@@ -655,7 +773,8 @@ class TransferOverview(QWidget):
             visible = bool(self.cards) or not w.transfer_details.isHidden()
             was_hidden = w.transfer_area.isHidden()
             w.transfer_area.setVisible(visible)
-            geometry_key = (self.toggle.isChecked(), tuple(card.minimize.isChecked() for card in self.cards.values()))
+            geometry_key = (self.toggle.isChecked(), not self.pages.isHidden(),
+                            tuple(card.minimize.isChecked() for card in self.visible_cards[:3]))
             if visible and (was_hidden or (geometry_key != getattr(self, '_geometry_key', None) and not w.settings.contains('transfer_panel_height'))):
                 w.resize_transfer_panel(self.toggle.isChecked())
             self._geometry_key = geometry_key

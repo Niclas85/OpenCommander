@@ -3009,6 +3009,83 @@ def test_transfers_default_to_single_rows_and_panel_height_stays_adjustable(wind
     window.transfers.clear_completed()
 
 
+def test_transfer_filters_and_clear_completed_remove_obsolete_pages(window, app):
+    overview = window.transfers
+    source, destination = (pane.directory for pane in window.panes)
+    status = ['complete'] * 50 + ['cancelled'] * 2 + ['paused', 'blocked', 'waiting', 'running']
+    for index, state in enumerate(status):
+        job = dict(id=f'job-{index}', created=index, sources=[str(source / f'{index}.txt')],
+                   directory=str(destination), status=state)
+        overview.add(job).state = state
+    pending = window.engine.transfers.create([source / 'Grüße.txt'], destination, 'keep')
+    pending['status'] = 'paused'
+    window.engine.transfers.save(pending)
+    overview.add(pending)
+    overview.render()
+    app.processEvents()
+    assert overview.pages.isVisible() and overview.page_label.text().startswith('Seite 1/2')
+    assert overview.visible_cards[0].job['id'] == pending['id']
+    assert len(overview.visible_cards) == 50
+    overview.older_page.click()
+    assert overview.newer_page.isEnabled() and not overview.older_page.isEnabled()
+    assert overview.page_label.text().startswith('Seite 2/2')
+    overview.newer_page.click()
+    assert overview.page_label.text().startswith('Seite 1/2')
+
+    filters = overview.filters.group
+    assert filters.button(4).text() == 'Fertig (52)'
+    for index, expected in [(1, {'running', 'waiting'}), (2, {'paused'}), (3, {'blocked'})]:
+        filters.button(index).click()
+        assert {card.state for card in overview.visible_cards} == expected
+        assert overview.page_index == 0 and overview.pages.isHidden()
+    filters.button(4).click()
+    assert len(overview.visible_cards) == 50
+    overview.older_page.click()
+    assert len(overview.visible_cards) == 2
+    overview.clear_button.click()
+    assert overview.page_index == 0 and overview.pages.isHidden() and not overview.page_label.text()
+    assert overview.empty.isVisible() and overview.clear_button.isHidden()
+    assert window.engine.transfers.get(pending['id']) == pending
+    assert (source / 'Grüße.txt').read_text() == 'Hello from OpenCommander'
+    filters.button(0).click()
+    assert len(overview.visible_cards) == 5
+    assert all(card.isVisible() for card in overview.visible_cards)
+    window.engine.transfers.delete(pending['id'])
+
+
+def test_transfer_parallel_buttons_update_the_scheduler_limit(window, monkeypatch):
+    overview = window.transfers
+
+    def start(card):
+        card.state = 'running'
+        overview.active[card.job['id']] = card
+
+    monkeypatch.setattr(overview, 'start', start)
+    source, destination = (pane.directory for pane in window.panes)
+    jobs = [window.engine.transfers.create([source / f'{index}.txt'], destination, 'keep')
+            for index in range(5)]
+    try:
+        for job in jobs:
+            overview.submit(job['id'])
+        assert len(overview.active) == 1
+        for value, active_count in ((2, 2), (3, 3), (4, 4), (1, 4)):
+            overview.parallel.group.button(value).click()
+            assert overview.parallel.value() == value
+            assert window.settings.value('transfer_parallel', type=int) == value
+            assert len(overview.active) == active_count
+        assert [row[2] for row in window.operation_queue] == [jobs[-1]['id']]
+        for identifier in tuple(overview.active):
+            overview.active.pop(identifier).state = 'complete'
+            overview.pump()
+        assert list(overview.active) == [jobs[-1]['id']]
+    finally:
+        overview.active.clear()
+        window.operation_queue.clear()
+        overview.sync_busy()
+        for job in jobs:
+            window.engine.transfers.delete(job['id'])
+
+
 def test_terminal_cloud_auth_error_does_not_save_or_mount(window, app, monkeypatch):
     from opencommander import online_ui
     window.online_locations()

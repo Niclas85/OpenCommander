@@ -115,7 +115,8 @@ JOB-01;Warteschlange, Parallelität und Bedienbarkeit;P0;Fortschritt vollständi
 2. Planen, Kopieren und Abschluss beobachten";"Prozent, Bytes, Dateien, Zeit, Geschwindigkeit und brauchbare Restzeit; unbekannte Werte als unbekannt; 100 % erst nach bestätigtem Abschluss.";;REG-NAS-07, REG-NAS-12, REG-CLOUD-10, REG-CLOUD-19, REG-CLOUD-21, REG-CLOUD-22, REG-CLOUD-23, REG-CLOUD-24, REG-CLOUD-33, REG-NAS-26, REG-QUEUE-07, REG-NAS-27, REG-QUEUE-08, REG-XP-148;;Nicht ausgeführt;;;
 JOB-02;Warteschlange, Parallelität und Bedienbarkeit;P1;Zeitformate und Grenzwerte;"D2; unabhängige Ziele A/B/C; langsame Testquelle; UI-Latenz per Video/Timer messen.";1. Kontrollierte Testwerte unter/über 60 s, 60 min und 24 h anzeigen lassen;"Lesbare Sekunden/Minuten/Stunden/Tage; kein riesiger Sekundenwert; keine negative Zeit, Division durch null oder absurde feste Restzeit bei Stillstand.";;;;Nicht ausgeführt;;;
 JOB-03;Warteschlange, Parallelität und Bedienbarkeit;P0;Mehrere Aufträge und Parallelität;"D2; unabhängige Ziele A/B/C; langsame Testquelle; UI-Latenz per Video/Timer messen.";"1. Vier unabhängige Jobs einstellen
-2. Parallelität 1, 2 und 4 prüfen";"Jeweils maximal konfigurierte Zahl läuft; andere sichtbar wartend; Abschluss startet nächste passende Arbeit; keine verlorenen Jobs.";;;;Nicht ausgeführt;;;
+2. Parallelität über die Tasten 1 bis 4 ändern
+3. App neu öffnen und zuletzt gewähltes Limit prüfen";"Jeweils maximal konfigurierte Zahl läuft; andere sichtbar wartend; Abschluss startet nächste passende Arbeit; Einstellung bleibt gespeichert.";;;;Nicht ausgeführt;;;
 JOB-04;Warteschlange, Parallelität und Bedienbarkeit;P0;Überlappende Pfade schützen;"D2; unabhängige Ziele A/B/C; langsame Testquelle; UI-Latenz per Video/Timer messen.";"1. Kopieren und Verschieben mit überlappender Quelle/Ziel einreihen
 2. Unabhängigen Job ergänzen";"Unsichere Überschneidung wartet mit nachvollziehbarem Grund; unabhängiger Job kann starten; keine gleichzeitigen widersprüchlichen Änderungen.";;REG-NAS-05;;Nicht ausgeführt;;;
 JOB-05;Warteschlange, Parallelität und Bedienbarkeit;P0;Pausierte Aufträge reservieren Pfade;"D2; unabhängige Ziele A/B/C; langsame Testquelle; UI-Latenz per Video/Timer messen.";"1. Kopie pausieren
@@ -145,6 +146,9 @@ JOB-12;Warteschlange, Parallelität und Bedienbarkeit;P0;Unabhängig löschen w�
 JOB-13;Warteschlange, Parallelität und Bedienbarkeit;P0;Schnelle wiederholte Steuerung;"D2; unabhängige Ziele A/B/C; langsame Testquelle; UI-Latenz per Video/Timer messen.";"1. Pause mehrfach klicken
 2. Fortsetzen mehrfach
 3. Abbrechen während Zustandswechsel";"Keine doppelte Ausführung, Inkonsistenz oder unbedienbare Karte; ungültige Aktionen deaktiviert oder sicher ignoriert.";;;;Nicht ausgeführt;;;
+JOB-14;Warteschlange, Parallelität und Bedienbarkeit;P1;Statusfilter und Seitennavigation beim Entfernen;"Isoliertes Testprofil, mindestens 51 fertige Karten sowie laufende, pausierte und fehlerhafte Testaufträge.";"1. Alle Statusfilter und deren Zähler prüfen
+2. Unter Fertig auf die ältere Seite wechseln
+3. Abgeschlossene entfernen und zu Alle wechseln";"Höchstens 50 Karten pro Seite, neueste zuerst. Leere oder einseitige Ergebnisse ohne Seitennavigation. Gespeicherte Aufträge, Dateien und Rückgängig-Historie bleiben verfügbar.";"Qt-Quelltest vorhanden. App-Abnahme am Linux-Paket offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_transfer_filters_and_clear_completed_remove_obsolete_pages;
 REC-01;Neustart, Unterbrechung und Datenintegrität;P0;Geordnet schließen und später fortsetzen;"Nur isolierte Testinstanz mit D2 und eigenem Journal; Fehler/Prozessabbruch ausschließlich in Test-VM.";"1. Kopie starten
 2. Fenster schließen
 3. Auf gespeicherte Pause warten
@@ -212,6 +216,10 @@ TRASH-09;Papierkorb, Historie und Rückgängig;P1;Große Historie;"D1; pro Vorga
 2. Zum Ende und zurück scrollen
 3. Historie aus-/einblenden";"Reaktionsfähige Oberfläche; nur nötige sichtbare Karten aufgebaut; korrekte Einträge/Undo auch weit unten.";;;;Nicht ausgeführt;;;
 TRASH-10;Papierkorb, Historie und Rückgängig;P1;Papierkorb offline und Rechtefehler;"D1; pro Vorgang frische Testdateien; Hashmanifest und unabhängige Provider-Ansicht.";1. Entfernung auf schreibgeschützter oder unerreichbarer Testquelle versuchen;"Fehler sichtbar; Original bleibt, soweit Entfernung nicht erfolgt; kein Erfolg nur wegen vorhandenem Historieneintrag.";;;;Nicht ausgeführt;;;
+TRASH-11;Papierkorb, Historie und Rückgängig;P0;Anbieter-Papierkorb für Online-Dateien und Ordner;Dedizierte Testordner bei OneDrive, Google Drive, Dropbox, iCloud Drive und pCloud.;"1. Mehrere kleine Dateien und einen nicht leeren Testordner markieren
+2. In den Anbieter-Papierkorb verschieben und Dateiliste kontrollieren
+3. Im Papierkorb des Anbieters nachsehen, wiederherstellen und Prüfsummen vergleichen
+4. Parallel eine getrennte Übertragung durchführen";"Einträge sind im Anbieter-Papierkorb mitsamt Ordnerstruktur wiederherstellbar. Keine lokale Download- oder Wiederherstellungskopie. Erfolg und Teilerfolg sind korrekt ausgewiesen. Überlappende Übertragungen werden geschützt.";;;;Nicht ausgeführt;;;
 AUTH-01;Cloud-Anmeldung und Profilverwaltung;P0;OAuth für drei Dienste;"Eigene Testkonten; frisches Testprofil; Browser installiert; keine Geheimnisse in Protokoll/Screenshots.";"1. OneDrive, Google Drive und Dropbox jeweils neu verbinden
 2. Browseranmeldung abschließen
 3. Ort öffnen";"Browser öffnet sich automatisch und wird nach Möglichkeit aktiviert; verständliche Anleitung; Konto und Dateiliste korrekt. Jeden Dienst separat protokollieren.";;REG-XP-108, REG-XP-115, REG-XP-137, REG-XP-153;;Nicht ausgeführt;;;
@@ -239,6 +247,10 @@ AUTH-09;Cloud-Anmeldung und Profilverwaltung;P1;Google eigene OAuth-Konfiguratio
 AUTH-10;Cloud-Anmeldung und Profilverwaltung;P0;Trennen und erneutes Verbinden;"Eigene Testkonten; frisches Testprofil; Browser installiert; keine Geheimnisse in Protokoll/Screenshots.";"1. Inaktiven Testmount trennen
 2. Wieder öffnen
 3. Während reserviertem Transfer Trennen versuchen";"Sicheres Trennen im Leerlauf; belegter Mount wird nicht gewaltsam entfernt; Busy-Zustand wird bei Erfolg und Fehler freigegeben.";;REG-XP-132;;Nicht ausgeführt;;;
+AUTH-11;Cloud-Anmeldung und Profilverwaltung;P0;pCloud-Browseranmeldung und Neustart;Eigenes pCloud-EU-Testkonto mit kleinem Testordner und frisches App-Profil.;"1. pCloud online verbinden und OAuth im Browser bestätigen
+2. Testordner öffnen, kleine Datei hin- und zurückkopieren und Bytes vergleichen
+3. App regulär neu öffnen und denselben Ort erneut öffnen
+4. Erneute Anmeldung abbrechen und Ursprungsort kontrollieren";"pCloud-EU-Dateien sind direkt erreichbar. Ein gültiges Profil öffnet sich nach Neustart ohne neue Anmeldung. Der abgebrochene Vorgang ändert den Ursprungsort nicht.";"Anmeldestart ohne Konto und Qt-Quelltests belegt. Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_online.py::test_real_oauth_delivers_browser_url_without_external_launch[pcloud];
 CLOUD-01;Cloud-Dateien, Live-Zugriff und Freigaben;P0;Erste Liste und Warmstart;"Matrix C1 vollständig je Testdienst; dedizierter Testordner mit externer Kontrollansicht und D1.";"1. Ort erstmals öffnen
 2. Unterordner öffnen
 3. Zurück
@@ -298,6 +310,10 @@ SERVER-08;SFTP, FTP, FTPS und Netzwerkorte;P0;SMB/NAS auf Linux;Erreichbare SMB-
 SERVER-09;SFTP, FTP, FTPS und Netzwerkorte;P1;Serverprofil bearbeiten;"Kontrollierte Testserver mit bekannten Fingerabdrücken/Zertifikaten; Testkonto ohne Zugriff auf Produktionsdaten.";"1. Port/Benutzer/Startordner am Testprofil ändern
 2. Neu verbinden
 3. Anzeige prüfen";"Neue Werte wirksam, keine Vermischung alter Sitzung; Anzeigename kann ohne Geheimnisverlust geändert werden.";;;;Nicht ausgeführt;;;
+SERVER-10;SFTP, FTP, FTPS und Netzwerkorte;P0;WebDAV über HTTPS in den Verbindungen;Kontrollierter WebDAV-HTTPS-Testserver mit gültigem Zertifikat und eigenem Testverzeichnis.;"1. WebDAV (HTTPS) wählen und Domain mit Pfad eingeben
+2. Anmelden, kleine Testdatei in beide Richtungen kopieren und Bytes vergleichen
+3. Dieselbe HTTPS-URL mit und ohne abschliessenden Schrägstrich eingeben
+4. Falsche Anmeldung sowie ungültiges Zertifikat getrennt prüfen";"Freigabe in der App geöffnet, Dateiinhalte korrekt, dieselbe Freigabe nur einmal unter Orte. Eingabe und Fehlerbehandlung bleiben bedienbar. Passwörter erscheinen weder in Adressen noch im Protokoll.";"Adressübergabe per Qt-Quelltest belegt. Linux/GVFS-Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_connections_open_mount_and_busy_eject;
 DEVICE-01;Datenträger und Dateisysteme;P0;Datenträger entdecken;"Entbehrliche USB-Testmedien und VM-Testvolumes; niemals reale Partitionen reparieren oder formatieren.";"1. USB-Testmedium anschließen
 2. Orte beobachten
 3. Öffnen";"Medium zeitnah sichtbar (Ziel ≤ 10 s bei gesunder Desktop-Erkennung); richtiger Name und Inhalt; kein manueller App-Neustart nötig.";;REG-XP-011, REG-XP-095;;Nicht ausgeführt;;;
