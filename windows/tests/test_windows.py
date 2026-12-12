@@ -2298,6 +2298,62 @@ def test_ntfs_copy_rechecks_destination_after_staging(tmp_path, monkeypatch, leg
     assert not engine.transfers.jobs() and len(engine.history) == 1
 
 
+def test_named_stream_copy_resumes_and_undo_checks_metadata(tmp_path, monkeypatch):
+    from opencommander.operations import Cancelled, UndoConflict
+
+    source = tmp_path / 'source.txt'
+    source.write_bytes(b'primary payload')
+    target = tmp_path / 'target'
+    target.mkdir()
+    state = tmp_path / 'state'
+    note = 'metadata'
+    source_stream = Path(f'{source}:{note}:$DATA')
+    payload = b'test stream' * 200
+    source_stream.write_bytes(payload)
+    Path(f'{source}:empty:$DATA').touch()
+    engine = FileEngine(state)
+    job = engine.transfers.create([source], target, 'keep')
+
+    def pause_with_prefix(original, pending, expected, check):
+        assert original.name == source.name and expected[note][0] == len(payload)
+        Path(f'{pending}:{note}:$DATA').write_bytes(payload[:27])
+        engine.pause.set()
+        engine.cancel.set()
+        check()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(windows_native, 'copy_named_streams', pause_with_prefix)
+        with pytest.raises(Cancelled):
+            engine.transfer([source], target, job_id=job['id'])
+
+    saved = engine.transfers.get(job['id'])
+    partial = Path(saved['roots'][0]['staging']) / 'payload'
+    partial_stream = Path(f'{partial}:{note}:$DATA')
+    assert saved['status'] == 'paused' and partial_stream.read_bytes() == payload[:27]
+    assert not (target / source.name).exists()
+    restarted = FileEngine(state)
+    partial_stream.write_bytes(b'x' + payload[1:27])
+    with pytest.raises(SafetyError, match='Partial named stream changed'):
+        restarted.transfer([source], target, job_id=job['id'])
+    assert not (target / source.name).exists()
+    partial_stream.write_bytes(payload[:27])
+    restarted.transfer([source], target, job_id=job['id'])
+    final = target / source.name
+    final_stream = Path(f'{final}:{note}:$DATA')
+    assert final.read_bytes() == source.read_bytes()
+    assert final_stream.read_bytes() == payload and Path(f'{final}:empty:$DATA').read_bytes() == b''
+    assert restarted.history[-1]['records'][0]['windows_streams']['.'][note][0] == len(payload)
+    final_stream.write_bytes(b'x' + payload[1:])
+    verifier = FileEngine(state)
+    with pytest.raises(UndoConflict, match='Undo stopped'):
+        verifier.undo()
+    assert final.exists() and source_stream.read_bytes() == payload
+    final_stream.write_bytes(payload)
+    os.utime(final, ns=(source.stat().st_atime_ns, source.stat().st_mtime_ns))
+    verifier.undo()
+    assert not final.exists() and source_stream.read_bytes() == payload
+
+
 @pytest.mark.parametrize('filesystem,failures,attempts', [('smb', 2, 3), ('smb', 3, 3), ('ntfs', 2, 1)])
 def test_flush_retries_transient_failure_only_on_smb(tmp_path, monkeypatch, filesystem, failures, attempts):
     import errno

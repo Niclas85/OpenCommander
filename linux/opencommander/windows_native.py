@@ -1,5 +1,6 @@
 """Windows APIs; remote reads run in a killable helper, never on the GUI thread."""
 import json
+import hashlib
 from contextlib import contextmanager, ExitStack
 import os
 from pathlib import Path
@@ -26,6 +27,141 @@ def native_errors(callback):
         except pywintypes.error as error:
             raise ctypes.WinError(error.winerror) from None
     return call
+
+
+def _named_stream_path(path, name):
+    from .operations import SafetyError
+    from .platform_support import native_path
+
+    if not name or any(char in '\\/:*?"<>|' or ord(char) < 32 for char in name):
+        raise SafetyError('Ungültiger Dateidatenstrom / Invalid named data stream')
+    return Path(f'{native_path(path)}:{name}:$DATA')
+
+
+def _named_stream_sizes(path):
+    from ctypes import wintypes
+    from winerror import ERROR_HANDLE_EOF, ERROR_INVALID_FUNCTION, ERROR_INVALID_PARAMETER, ERROR_NOT_SUPPORTED
+    from .operations import SafetyError
+    from .platform_support import native_path
+    from .provider_mounts import managed
+
+    if managed(path):
+        return {}  # These file gateways do not expose Windows data streams.
+
+    class StreamData(ctypes.Structure):
+        _fields_ = [('size', ctypes.c_longlong), ('name', wintypes.WCHAR * 296)]
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    first, advance, close = kernel.FindFirstStreamW, kernel.FindNextStreamW, kernel.FindClose
+    first.argtypes = [wintypes.LPCWSTR, ctypes.c_int, ctypes.POINTER(StreamData), wintypes.DWORD]
+    first.restype = wintypes.HANDLE
+    advance.argtypes = [wintypes.HANDLE, ctypes.POINTER(StreamData)]
+    advance.restype = wintypes.BOOL
+    close.argtypes = [wintypes.HANDLE]
+    close.restype = wintypes.BOOL
+
+    data = StreamData()
+    handle = first(str(native_path(path)), 0, ctypes.byref(data), 0)
+    if handle == ctypes.c_void_p(-1).value:
+        error = ctypes.get_last_error()
+        if error in (ERROR_HANDLE_EOF, ERROR_INVALID_FUNCTION, ERROR_INVALID_PARAMETER, ERROR_NOT_SUPPORTED):
+            return {}
+        raise ctypes.WinError(error)
+    sizes = {}
+    folded = set()
+    try:
+        while True:
+            if data.name != '::$DATA':
+                if not data.name.startswith(':') or not data.name.endswith(':$DATA') or data.size < 0:
+                    raise SafetyError('Unbekannter Dateidatenstrom / Unsupported named data stream')
+                name = data.name[1:-6]
+                _named_stream_path(path, name)
+                if name.casefold() in folded:
+                    raise SafetyError('Mehrdeutiger Dateidatenstrom / Ambiguous named data stream')
+                folded.add(name.casefold())
+                sizes[name] = data.size
+            if not advance(handle, ctypes.byref(data)):
+                error = ctypes.get_last_error()
+                if error != ERROR_HANDLE_EOF:
+                    raise ctypes.WinError(error)
+                return sizes
+    finally:
+        close(handle)
+
+
+def named_stream_proof(path, check=None):
+    from .operations import SafetyError
+
+    sizes = _named_stream_sizes(path)
+    proof = {}
+    for name, size in sizes.items():
+        digest = hashlib.sha256()
+        count = 0
+        with _named_stream_path(path, name).open('rb') as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b''):
+                if check:
+                    check()
+                count += len(block)
+                digest.update(block)
+        if count != size:
+            raise SafetyError(f'Dateidatenstrom geändert / Named data stream changed: {path}')
+        proof[name] = [size, digest.hexdigest()]
+    if sizes and _named_stream_sizes(path) != sizes:
+        raise SafetyError(f'Dateidatenströme geändert / Named data streams changed: {path}')
+    return proof
+
+
+def verify_named_streams(path, expected, check=None):
+    from .operations import SafetyError
+
+    if named_stream_proof(path, check) != expected:
+        raise SafetyError(f'Dateidatenströme stimmen nicht überein / Named data streams do not match: {path}')
+
+
+def copy_named_streams(source, target, expected, check):
+    from .operations import SafetyError
+    from .platform_support import is_link
+
+    if not expected:
+        return
+    if is_link(source) or is_link(target):
+        raise SafetyError(f'Datei durch Verknüpfung ersetzt / File replaced by a link: {source}')
+    verify_named_streams(source, expected, check)
+    existing = _named_stream_sizes(target)
+    if existing.keys() - expected.keys():
+        raise SafetyError(f'Unerwartete Dateidatenströme im Zwischenstand / Unexpected named streams in staging: {target}')
+    for name, (size, expected_digest) in expected.items():
+        check()
+        checksum = hashlib.sha256()
+        remaining = size
+        destination = _named_stream_path(target, name)
+        with _named_stream_path(source, name).open('rb') as inp:
+            if name in existing:
+                with destination.open('rb') as partial:
+                    for block in iter(lambda: partial.read(1024 * 1024), b''):
+                        check()
+                        remaining -= len(block)
+                        if remaining < 0 or inp.read(len(block)) != block:
+                            raise SafetyError(f'Dateidatenstrom im Zwischenstand geändert / Partial named stream changed: {target}')
+                        checksum.update(block)
+            if remaining or name not in existing:
+                try:
+                    with destination.open('ab' if name in existing else 'xb') as out:
+                        while remaining:
+                            check()
+                            block = inp.read(min(remaining, 1024 * 1024))
+                            if not block:
+                                break
+                            checksum.update(block)
+                            out.write(block)
+                            remaining -= len(block)
+                        out.flush()
+                        os.fsync(out.fileno())
+                except OSError as error:
+                    raise SafetyError(f'Zieldatenstrom konnte nicht gespeichert werden / Cannot save named stream at destination: {target}: {error}') from error
+            if remaining or inp.read(1) or checksum.hexdigest() != expected_digest:
+                raise SafetyError(f'Quelldatenstrom geändert / Source named stream changed: {source}')
+    verify_named_streams(target, expected, check)
 
 
 def ssh_agent_available():

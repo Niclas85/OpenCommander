@@ -305,6 +305,17 @@ def copy_file(engine, source, target):
         if stat.S_ISDIR(info.st_mode):
             saved['children'] = sorted(child.name for child in source.iterdir())
         store.checkpoint(job['id'], index, relative, saved)
+    windows_data = os.name == 'nt' and (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode))
+    if windows_data:
+        from .windows_native import copy_named_streams, named_stream_proof, verify_named_streams
+        if 'windows_streams' not in saved:
+            streams = named_stream_proof(source, engine.check_cancel)
+            if saved['complete'] and streams:
+                raise SafetyError(f'Gespeicherte Kopie kennt Dateidatenströme nicht; Auftrag neu starten / '
+                                  f'Saved copy lacks named stream verification; start a new transfer: {source}')
+            saved['windows_streams'] = streams
+            store.checkpoint(job['id'], index, relative, saved)
+        streams = saved['windows_streams']
     if stat.S_ISLNK(info.st_mode):
         link = os.readlink(source)
         if saved.get('link', link) != link:
@@ -329,6 +340,8 @@ def copy_file(engine, source, target):
         if recheck_source_tree:
             for name in saved['children']:
                 verify_source(engine, job, index, source / name, origin, allow_directory_time_drift=True)
+        if windows_data and not credited:
+            copy_named_streams(source, target, streams, engine.check_cancel)
         engine.copy_metadata(source, target)
     elif stat.S_ISREG(info.st_mode):
         if saved['complete']:
@@ -449,10 +462,16 @@ def copy_file(engine, source, target):
                     raise SafetyError(f'Der neu geschriebene Cloud-Zwischenstand stimmt nicht überein / '
                                       f'Restarted cloud staging does not match: {target}')
             verify_written_copy(engine, source, target, expected_digest, info.st_size)
+            if windows_data:
+                copy_named_streams(source, target, streams, engine.check_cancel)
             engine.copy_metadata(source, target)
             saved['digest'] = expected_digest
     else:
         raise SafetyError(f'Unsupported file: {source}')
+    if windows_data:
+        verify_named_streams(source, streams, engine.check_cancel)
+        if credited or not streams:
+            verify_named_streams(target, streams, engine.check_cancel)
     if signature(source.lstat()) != current:
         raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
     saved['source'] = current
@@ -582,6 +601,9 @@ def verify_source(engine, job, index, source, origin=None, *, allow_directory_ti
         raise SafetyError(f'Quellinhalt geändert; bleibt erhalten / Changed source retained: {source}')
     elif stat.S_ISLNK(info.st_mode) and os.readlink(source) != saved.get('link'):
         raise SafetyError(f'Quellverknüpfung geändert; bleibt erhalten / Changed source retained: {source}')
+    if os.name == 'nt' and (stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)):
+        from .windows_native import verify_named_streams
+        verify_named_streams(source, saved.get('windows_streams', {}), engine.check_cancel)
 
 
 def remove_move_backup(engine, job, index, path, origin):
@@ -979,6 +1001,11 @@ def transfer(engine, identifier):
                 verification = {}
                 if root['status'] == 'published' and needs_native_network_readback(target):
                     verification['verify_entry'] = published_copy_verifier(engine, identifier, index, target)
+                if os.name == 'nt' and root['status'] == 'published':
+                    streams = {path: saved['windows_streams'] for path, saved in store.checkpoints(identifier, index).items()
+                               if 'windows_streams' in saved}
+                    if any(streams.values()):
+                        verification['windows_streams'] = streams
                 engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy',
                               root.get('backup'), cancellable=True, ftp_reconnect=bool(archive), **verification)
             elif (move or archive) and root['status'] == 'published' and record['snapshot'] is None:

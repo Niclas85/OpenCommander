@@ -337,6 +337,13 @@ def undo_tree_digest(path, check=None):
 
 def recorded_snapshot(record, path, check=None):
     """Apply the saved proof format consistently to undo and move cleanup."""
+    if os.name == 'nt' and record.get('windows_streams'):
+        try:
+            verify_windows_stream_tree(path, record['windows_streams'], check)
+        except Cancelled:
+            raise
+        except (OSError, SafetyError):
+            return None
     version = record.get('snapshot_version', 1)
     if version == 2:
         from .provider_mounts import managed, provider_mount
@@ -372,6 +379,19 @@ def recorded_snapshot(record, path, check=None):
     if version == 1:
         return safe_snapshot(path, check)
     raise SafetyError('Verification stopped: unsupported snapshot format.')
+
+
+def verify_windows_stream_tree(root, streams, check=None):
+    from .windows_native import verify_named_streams
+
+    for relative, expected in streams.items():
+        subpath = Path(relative)
+        if subpath.anchor or '..' in subpath.parts or any(':' in part for part in subpath.parts):
+            raise SafetyError('Ungültiger Pfad zum Dateidatenstrom / Invalid named stream path')
+        path = Path(root) / subpath
+        if is_link(path):
+            raise SafetyError(f'Datei durch Verknüpfung ersetzt / File replaced by a link: {path}')
+        verify_named_streams(path, expected, check)
 
 
 def unique_path(directory: Path, name: str) -> Path:
@@ -495,7 +515,7 @@ class FileEngine:
         return operation
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *, refresh=None,
-               ftp_reconnect=False, verify_entry=None):
+               ftp_reconnect=False, verify_entry=None, windows_streams=None):
         def save_record(record):
             with self.history_lock:
                 if refresh is None:
@@ -505,6 +525,8 @@ class FileEngine:
                 self.save()
 
         check = self.check_cancel if cancellable else None
+        if windows_streams:
+            verify_windows_stream_tree(destination, windows_streams, check)
         def verification_progress(size, name):
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
             self.report_transfer('verifying', name)
@@ -591,6 +613,8 @@ class FileEngine:
         record = {'source': str(source), 'destination': str(destination),
             'kind': kind, 'backup': str(backup) if backup else None,
             'snapshot': snapshot, 'reverted': False}
+        if windows_streams:
+            record['windows_streams'] = windows_streams
         if backup and kind == 'copy' and is_windows_ntfs_backup(backup):
             proof = undo_backup_proof(backup, check)
             record['backup_digest'] = proof['digest'] if proof else None
@@ -734,6 +758,10 @@ class FileEngine:
         if not allow_reparse and info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
             raise SafetyError(f'Undo cannot copy a reparse point in the backup: {source}')
         self.report_transfer('copying', source.name)
+        windows_data = os.name == 'nt' and (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode))
+        if windows_data:
+            from .windows_native import copy_named_streams, named_stream_proof, verify_named_streams
+            streams = named_stream_proof(source, self.check_cancel)
         if stat.S_ISLNK(info.st_mode):
             os.symlink(os.readlink(source), target,
                        target_is_directory=bool(getattr(info, 'st_file_attributes', 0) & 16))
@@ -744,7 +772,6 @@ class FileEngine:
                     self.copy_file(item, target / item.name)
                 else:
                     self.copy_file(item, target / item.name, allow_reparse=False)
-            self.copy_metadata(source, target)
         elif stat.S_ISREG(info.st_mode):
             from .resumable_copy import needs_native_network_readback, sync_copied_file, verify_written_copy
             verify = needs_native_network_readback(target) or needs_native_network_readback(source)
@@ -763,9 +790,13 @@ class FileEngine:
                 sync_copied_file(self, out.fileno(), target)
             if digest is not None:
                 verify_written_copy(self, source, target, digest.hexdigest(), info.st_size)
-            self.copy_metadata(source, target)
         else:
             raise SafetyError(f'Unsupported file: {source}')
+        if windows_data:
+            copy_named_streams(source, target, streams, self.check_cancel)
+            verify_named_streams(source, streams, self.check_cancel)
+        if not stat.S_ISLNK(info.st_mode):
+            self.copy_metadata(source, target)
         if not stat.S_ISDIR(info.st_mode) and self.transfer_metrics is not None:
             self.transfer_metrics['files_done'] += 1
             self.report_transfer('copying', source.name)
