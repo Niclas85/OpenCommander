@@ -298,8 +298,9 @@ def _drive_move_state(main, selection, destination, cancel):
 
     observed = []
     for path in (source, destination):
-        if (not path.name.isprintable() or path.name.casefold().startswith('.opencommander')
-                or path.suffix.casefold() != '.docx'):
+        if not path.name.isprintable() or path.name.casefold().startswith('.opencommander'):
+            raise SafetyError(_CHANGED)
+        if not selection.version[1] and path.suffix.casefold() != '.docx':
             raise SafetyError('Google-Dokumente behalten die DOCX-Endung / Native Google documents keep their .docx extension')
         binding = profile_at_path(main, path.parent, {'drive'})
         if binding is None or binding[0] != profile:
@@ -323,14 +324,23 @@ def _drive_move_state(main, selection, destination, cancel):
     return observed
 
 
-def _native_rename(engine, main, selection, destination, proof, *, undo=False):
+def _drive_rename_tree(main, selection, path, cancel):
+    if not selection.version[1]:
+        return None
+    inventory = drive_copy_inventory(main, path, cancel, selected_version=selection.version, preserve_native=True)
+    if inventory is None:
+        raise SafetyError(_CHANGED)
+    return inventory[0]
+
+
+def _native_rename(engine, main, selection, destination, proof, *, tree=None, undo=False):
     from .operations import UndoConflict, rename_new
     from .online_ui import mount_profile
     from .platform_support import validate_component
 
     def conflict():
         return UndoConflict('drive_document_changed', destination,
-                            'Google-Dokument, Name oder Ordner geändert. / Google document, name or folder changed.')
+                            'Google-Objekt, Name oder Ordner geändert. / Google item, name or folder changed.')
 
     validate_component(destination.name)
     mount_profile(main, selection.profile, engine.cancel)
@@ -339,23 +349,30 @@ def _native_rename(engine, main, selection, destination, proof, *, undo=False):
         raise conflict()
     expected = [None, selection.version] if undo else [selection.version, None]
     versions = [value for _, value in current]
-    if versions == list(reversed(expected)):
+    start, end = (destination, selection.path) if undo else (selection.path, destination)
+    completed = list(zip(proof, reversed(expected)))
+
+    def verify_tree(path):
+        if selection.version[1] and _drive_rename_tree(main, selection, path, engine.cancel) != tree:
+            raise conflict()
+
+    if current == completed:
+        verify_tree(end)
         return  # The provider already applied the requested change.
     if versions != expected:
         raise conflict()
+    verify_tree(start)
     engine.check_cancel()
-    start, end = (destination, selection.path) if undo else (selection.path, destination)
     try:
         rename_new(start, end)
     except OSError:
         # A network error can arrive after Google has accepted the update.
-        current = _drive_move_state(main, selection, destination, engine.cancel)
-        if current != list(zip(proof, reversed(expected))):
+        if _drive_move_state(main, selection, destination, engine.cancel) != completed:
             raise
     else:
-        current = _drive_move_state(main, selection, destination, engine.cancel)
-        if current != list(zip(proof, reversed(expected))):
+        if _drive_move_state(main, selection, destination, engine.cancel) != completed:
             raise conflict()
+    verify_tree(end)
 
 
 def rename_native_drive(engine, main, selection, destination, *, label='rename', job_id=None):
@@ -369,13 +386,14 @@ def rename_native_drive(engine, main, selection, destination, *, label='rename',
         if [value for _, value in observed] != [selection.version, None]:
             raise UndoConflict('drive_document_changed', destination,
                                'Die Google-Quelle oder der Zielname wurde geändert. / Google source or target name changed.')
+        tree = _drive_rename_tree(main, selection, selection.path, engine.cancel)
         operation = engine.begin(label)
         if job_id:
             operation['id'] = job_id
         operation['error'] = 'Google-Bestätigung ausstehend / Waiting for Google confirmation'
         record = dict(source=str(selection.path), destination=str(destination), kind='move', backup=None,
                       snapshot=None, reverted=False, drive_native=dict(selection=selection_record(selection),
-                                                        parents=[parent for parent, _ in observed]))
+                                                        parents=[parent for parent, _ in observed], tree=tree))
         with engine.history_lock:
             operation['records'].append(record)
             engine.save()  # Persist the provider IDs before the mutation.
@@ -383,7 +401,8 @@ def rename_native_drive(engine, main, selection, destination, *, label='rename',
         record, = operation['records']
         if record.get('drive_native', {}).get('selection') != selection_record(selection) or record['destination'] != str(destination):
             raise SafetyError(_CHANGED)
-    _native_rename(engine, main, selection, destination, record['drive_native']['parents'])
+    proof = record['drive_native']
+    _native_rename(engine, main, selection, destination, proof['parents'], tree=proof.get('tree'))
     with engine.history_lock:
         operation.pop('error', None)
         engine.save()
@@ -405,7 +424,7 @@ def undo_native_drive_rename(engine, record):
     if (str(selection.path) != record['source'] or selection.profile not in profiles
             or not drive_native_same_profile(main, selection, selection.path.parent)):
         raise SafetyError(_CHANGED)
-    _native_rename(engine, main, selection, destination, proof['parents'], undo=True)
+    _native_rename(engine, main, selection, destination, proof['parents'], tree=proof.get('tree'), undo=True)
 
 
 def drive_export_record(engine, selection):
@@ -473,7 +492,7 @@ def prepare_drive_export(main, engine, job):
     return verify_payload
 
 
-def drive_copy_inventory(main, path, cancel, *, selected_version=None):
+def drive_copy_inventory(main, path, cancel, *, selected_version=None, preserve_native=False):
     """Read the identities and binary checksums of a managed Drive copy source."""
     from .cloud_listing import query
     from .provider_mounts import mount_namespace_path
@@ -522,8 +541,13 @@ def drive_copy_inventory(main, path, cancel, *, selected_version=None):
             raise SafetyError(_CHANGED)
         checksum = None
         if not directory:
-            if (isinstance(content_type, str) and content_type.startswith('application/vnd.google-apps.')
-                    or type(size) is int and size < 0):
+            native = isinstance(content_type, str) and content_type.startswith('application/vnd.google-apps.')
+            if native and preserve_native:
+                # For a provider-side rename the native identity is the input,
+                # so no DOCX export or invented byte checksum is needed.
+                inventory[name] = (observed, None)
+                continue
+            if native or type(size) is int and size < 0:
                 raise SafetyError('Google-Dokument muss ausdrücklich exportiert werden. «Öffnen mit …» verwenden / '
                                   'A native Google document requires an explicit export. Use Open with: '
                                   + str(path if name == '.' else path / name))

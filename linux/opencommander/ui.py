@@ -1569,17 +1569,19 @@ class MainWindow(QMainWindow):
                         or not job.get('move') or job['conflict'] != 'keep'):
                     raise SafetyError('Gespeicherter Google-Auftrag wurde geändert / Saved Google transfer changed')
                 directory = Path(job['directory'])
-                if selection.path.parent == directory:
-                    engine.transfers.delete(identifier)
-                    return
+                same_directory = selection.path.parent == directory
                 if not job.get('drive_rename_target'):
+                    if same_directory:
+                        engine.transfers.delete(identifier)
+                        return
                     job['drive_rename_target'] = str(unique_path(directory, selection.name))
                 destination = Path(job['drive_rename_target'])
                 if destination.parent != directory:
                     raise SafetyError('Gespeichertes Google-Ziel wurde geändert / Saved Google target changed')
                 job['operation'] = identifier
                 engine.transfers.save(job)
-                operation = rename_native_drive(engine, self, selection, destination, label='move', job_id=identifier)
+                operation = rename_native_drive(engine, self, selection, destination,
+                                                label='rename' if same_directory else 'move', job_id=identifier)
                 engine.transfers.delete(identifier)
                 return operation
             if job.get('drive_export'):
@@ -2151,17 +2153,45 @@ class MainWindow(QMainWindow):
         if entry:
             name, accepted = QInputDialog.getText(self, self.tr_key('rename'), self.tr_key('name_prompt'), text=entry.name)
             if accepted and name != entry.name:
-                from .cloud_trash import native_google_document, rename_native_drive
+                from .cloud_trash import native_google_document, rename_native_drive, select
+                from .external_cloud import profile_at_path
                 try:
+                    if os.name == 'nt' and entry.directory:
+                        matched = profile_at_path(self, entry.path, {'drive'})
+                        if matched and not matched[0].get('external'):
+                            self.queue_drive_folder_rename(select(self, entry), entry.path.with_name(name))
+                            return
                     selection = self.cloud_read_selection(entry) if os.name == 'nt' and native_google_document(entry) else None
                     destination = entry.path.with_name(name) if selection else None
-                except (ValueError, SafetyError) as error:
+                except (ValueError, SafetyError, OSError) as error:
                     self.status.setText(str(error))
                     return
-                if selection:
+                if selection and native_google_document(entry):
                     self.run_operation(lambda: rename_native_drive(self.engine, self, selection, destination))
                 else:
                     self.run_operation(lambda: self.engine.rename(entry.path, name))
+
+    def queue_drive_folder_rename(self, selection, destination):
+        from .cloud_trash import selection_record
+        from .online_ui import mount_path
+        from .platform_support import validate_component
+        from .transfer_store import guards_for
+
+        validate_component(destination.name)
+        profile = selection.profile
+        root = mount_path(self.state_dir, profile['id'])
+        connection = dict(id=profile['id'], kind='drive', root=str(root),
+                          remote_directory=profile.get('remote_directory', ''))
+        saved = selection_record(selection)
+        job = next((row for row in self.engine.transfers.jobs()
+                    if row.get('drive_rename') == saved and row.get('drive_rename_target') == str(destination)), None)
+        if job is None:
+            guards = guards_for((selection.path, destination.parent))
+            for guard in guards:
+                guard['profile'] = profile['id']
+            job = self.engine.transfers.create((selection.path,), destination.parent, 'keep', guards, [connection],
+                                               move=True, drive_rename=saved, drive_rename_target=destination)
+        self.run_operation(None, transfer_id=job['id'])
 
     def new_folder(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:

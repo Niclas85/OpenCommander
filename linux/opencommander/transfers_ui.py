@@ -212,6 +212,9 @@ class TransferCard(QFrame):
         if self.job.get('archive'):
             name = Path(self.job['archive']['request']['source']).name
             kind = 'Entpacken' if de else 'Extract'
+        elif self.job.get('drive_rename_target') and Path(self.job['sources'][0]).parent == Path(self.job['directory']):
+            kind = 'Umbenennen' if de else 'Rename'
+            name = f'{name} → {Path(self.job["drive_rename_target"]).name}'
         elif minimized and len(self.job['sources']) > 1:
             name = Path(self.job['sources'][0]).name + f' · {len(self.job["sources"])} ' + ('Elemente' if de else 'items')
         if minimized and self.state == 'blocked':
