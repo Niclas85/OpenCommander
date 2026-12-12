@@ -1296,5 +1296,81 @@
     "build/qa-smb-streams-359bc5c/to-smb.png": "190bc718cc6b7ba74ad926ea13481cf92098a3e73217ad5d4c36a76b48821007"
   },
   "method": "F5 in the unpacked Windows EXE was verified in both directions with a single file and three streams. The repeated 20-file matrix used the native Qt controls with six modules matched against the packaged EXE and the real SMB helper. Independent processes read the data.",
-  "scope": "Windows named data streams on NTFS and the test SMB share. A separate Mac resource-fork test was not run."
+  "scope": "Windows named data streams on NTFS and the test SMB share. A separate Mac resource-fork test was not run.",
+  "visible_move_and_undo_after_restart": {
+    "items": {
+      "From-NTFS-dir": {
+        "directory": true,
+        "main_sha256": null,
+        "streams": {
+          "short": {
+            "size": 8,
+            "sha256": "8f8ee6334ab2453cfb95393975b75f4a84587c89931aed7702c814510cb1028b"
+          },
+          "boundary": {
+            "size": 1024,
+            "sha256": "26ad8132e3b544caefd85b30bf36df8d012dc7245c9d2224e0f9f50a2ac55a61"
+          },
+          "large": {
+            "size": 8193,
+            "sha256": "8d8127fdaadd01ec969040a982a3a50e392f8cccf78c81796533a7505d02ffb1"
+          }
+        }
+      },
+      "From-NTFS-dir/Deep/sample.txt": {
+        "directory": false,
+        "main_sha256": "872bb7890e232ccbf228807cfae6cbb37e09d99b8f5835b2c84d9ba215626322",
+        "streams": {
+          "short": {
+            "size": 8,
+            "sha256": "8f8ee6334ab2453cfb95393975b75f4a84587c89931aed7702c814510cb1028b"
+          },
+          "boundary": {
+            "size": 1024,
+            "sha256": "26ad8132e3b544caefd85b30bf36df8d012dc7245c9d2224e0f9f50a2ac55a61"
+          },
+          "large": {
+            "size": 8193,
+            "sha256": "8d8127fdaadd01ec969040a982a3a50e392f8cccf78c81796533a7505d02ffb1"
+          }
+        }
+      },
+      "From-SMB.txt": {
+        "directory": false,
+        "main_sha256": "9b1988047b9b1bf4d22c98713a4e798df48739c4fbad811e0281e3f45199fd7e",
+        "streams": {
+          "short": {
+            "size": 8,
+            "sha256": "eef526b7ebbf16caa0f5e7903019a38556aeda65f04dff3dd1857ea45dcb1552"
+          },
+          "boundary": {
+            "size": 1024,
+            "sha256": "dc78ef1f27b612d8de8cf8cb512fd737dd8fe1b2158db565a781aec4a13876de"
+          },
+          "large": {
+            "size": 8193,
+            "sha256": "16c4f99ba3421625a72689274760e67e88d04ae55f978a71240c83e5169c3682"
+          }
+        }
+      }
+    },
+    "pid": 52244,
+    "reopened_pid": 18440,
+    "after_move": {
+      "all_source_names_absent": true,
+      "all_primary_bytes_and_stream_hashes_match": true,
+      "durable_history_records": 2,
+      "fresh_exe_process": true
+    },
+    "after_undo": {
+      "all_original_names_restored": true,
+      "all_primary_and_stream_hashes_match": true,
+      "history_empty": true,
+      "remote_fixture_removed": true
+    },
+    "screenshots": {
+      "build/qa-smb-streams-359bc5c/visible-move/f6-completed.jpg": "7dcfeb982597b0d81d41873b12ce32019ec3cd35016142b4f5e6895b94166308",
+      "build/qa-smb-streams-359bc5c/visible-move/undo-after-restart.jpg": "ed3a3ca5de43c71cd0843ff640348b80414854776016d4b1644d3e7f7727d30d"
+    }
+  }
 }

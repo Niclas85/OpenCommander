@@ -1,0 +1,74 @@
+{
+  "commit": "359bc5c",
+  "exe_sha256": "c7202819159706414bf3f3e76ca652ede0bd7a8841d5f7112c492cfd0fbe3c41",
+  "mapping": "Q:",
+  "cases": [
+    {
+      "stage_before_disconnect": true,
+      "offline_variants": [
+        {
+          "mode": "detached",
+          "job_id": "e98c49a398154556acbec7bcdff67383",
+          "error": "Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: Q:\\OpenCommander-QA-reconnect-qlh65ujh",
+          "path_resolution_called": false,
+          "local_empty": true,
+          "bytes_preserved": 499751
+        },
+        {
+          "mode": "local-substitute",
+          "job_id": "e98c49a398154556acbec7bcdff67383",
+          "error": "Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: Q:\\OpenCommander-QA-reconnect-qlh65ujh",
+          "path_resolution_called": false,
+          "local_empty": true,
+          "bytes_preserved": 499751
+        }
+      ],
+      "same_completed_job": true,
+      "one_completion_record": true,
+      "independent_target_sha256": {
+        "main": "f26aff57b093e9ab0952552e325e6870dab54d98c53899dbef2f15cc3df5740e",
+        "ads": "b46571ed8ca58e0b725b8a529a67a6af3e4ab7dd8e42ce27c19b9cd58db71f93"
+      },
+      "only_own_smb_fixture_removed": true
+    },
+    {
+      "stage_before_disconnect": false,
+      "offline_variants": [
+        {
+          "mode": "detached",
+          "job_id": "65e7f9b954834bf7a1783ddffa8f23ef",
+          "error": "Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: Q:\\OpenCommander-QA-reconnect-o7tpd1p1",
+          "path_resolution_called": false,
+          "local_empty": true,
+          "bytes_preserved": 0
+        },
+        {
+          "mode": "local-substitute",
+          "job_id": "65e7f9b954834bf7a1783ddffa8f23ef",
+          "error": "Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: Q:\\OpenCommander-QA-reconnect-o7tpd1p1",
+          "path_resolution_called": false,
+          "local_empty": true,
+          "bytes_preserved": 0
+        }
+      ],
+      "same_completed_job": true,
+      "one_completion_record": true,
+      "independent_target_sha256": {
+        "main": "f26aff57b093e9ab0952552e325e6870dab54d98c53899dbef2f15cc3df5740e",
+        "ads": "b46571ed8ca58e0b725b8a529a67a6af3e4ab7dd8e42ce27c19b9cd58db71f93"
+      },
+      "only_own_smb_fixture_removed": true
+    }
+  ],
+  "existing_mappings_unchanged": true,
+  "method": "Native Windows Qt controls with six modules matched against the frozen EXE. Temporarily mapped the established Test share on its own free drive letter. Removed only the test mapping and briefly substituted an empty local test folder at the same drive letter. Restored the original share for completion.",
+  "screenshots": {
+    "build/qa-smb-reconnect-359bc5c/queued-completed.png": "6d7e6ea3eb070f69fa9d97a756263e21a1e70c7d2d2c792157f99ca2afa2d534",
+    "build/qa-smb-reconnect-359bc5c/queued-detached.png": "43ec72392d217e9148b78b0806bd96a65bfec8631f5082d6dcfb55657aa763c1",
+    "build/qa-smb-reconnect-359bc5c/queued-local-substitute.png": "8f5d1a8d7089f476c829dfd565826ac2fff03b66bd3d457b41db59856ed0bf6a",
+    "build/qa-smb-reconnect-359bc5c/staged-completed.png": "23e39fb10e358e6500100018eacd97667083e4ca0bc5550da382171f05926564",
+    "build/qa-smb-reconnect-359bc5c/staged-detached.png": "29af7a0f1800b0657172ab378d1d22bf073c8cbbdf19877fc8824c57bbe46332",
+    "build/qa-smb-reconnect-359bc5c/staged-local-substitute.png": "fa6e08b92ca51752f98bcd6768797eb373c8f500bc981d3bf2c271d2dbd69376"
+  },
+  "scope": "Small files and an isolated journal on real Windows. Separate D2 Windows VM case REC-08 remains open."
+}
