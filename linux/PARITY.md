@@ -51,6 +51,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
 | Namenskonflikte | Bei Konflikten am eingebundenen Online- oder Serverziel bietet die App wie Build 709 Ersetzen, Beide behalten, Überspringen und Abbrechen. Zielnamen werden im Hintergrund geprüft. Die Warteschlange bindet Ersetzen an das ausgewählte Ziel und prüft die Sicherung bei Rückgängig. Die Linux-Live-Abnahme für FILE-07 bleibt offen. |
+| Lokale Sammelkonflikte und Auswahlbindung | Eindeutige lokale Konflikte erscheinen gemeinsam wie in Build 709. Mehrere Quellen für denselben Zieleintrag werden einzeln abgefragt. F5/F6 übernehmen eine Auswahlbindung in die Warteschlange. Ein ausgetauschter Zielordner stoppt die Veröffentlichung. Eine geänderte Gerätenummer wird nur mit übereinstimmender gespeicherter Datenträgeridentität akzeptiert. Die native Abnahme für FILE-06 und FILE-14 bleibt offen. |
 | Externe Laufwerke und iPhone | Orte und Verbindungen zeigen AFC-Volumes sowie ein über USB erkanntes iPhone mit Einrichtungshinweis. Ein freigegebener AFC-Pfad öffnet sich im Dateibereich. Sicheres Auswerfen ist auch im Orte-Menü verfügbar. Ein pausierter Auftrag auf einer anderen betroffenen Partition schützt den ganzen Datenträger. Die Linux-Hardwareabnahme für DEVICE-02 und DEVICE-07 steht aus. |
 | NTFS | Ein Klick unter Orte startet das Einbinden über den Linux-Desktop. Orte und Verbindungen zeigen bei erkanntem NTFS den Einbindungsmodus, auch bei NTFS-3G. Die App behandelt blockbasierte FUSE-Mounts als lokale Dateisysteme. Bei einer Zeitüberschreitung wird der Einbindezustand neu geprüft. DEVICE-04 und DEVICE-05 sind am Linux-Paket noch offen. |
 | Datenträger nach Unterbrechung | Für neue Warteschlangenaufträge erfasst die App verfügbare Dateisystem- und Partitions-IDs aus den Linux-Gerätemetadaten. Das Originalmedium kann damit auch unter einem neuen Gerätenamen weiterverwendet werden. Die App kontrolliert die Einbindung vor der Veröffentlichung und vor der Quellbereinigung. Ältere Aufträge verwenden ihre gespeicherte Pfad- und Geräteprüfung. Die Hardwareabnahme für REC-09, REC-10 und DEVICE-03 ist offen. |
@@ -97,6 +98,16 @@ Windows-Sammlung auf macOS mit Qt offscreen. Der Quell-Smoke-Test öffnete
 einen per `file:`-URL eingegebenen Testordner und kopierte daraus einen
 Ordner mit geprüften Inhaltsbytes. Abbruch, Zeitlimit und ein zwischenzeitlich
 gewechselter Tab wurden mit kleinen Testpfaden und Verzögerungsadaptern geprüft.
+
+Für Sammelkonflikte, Zwischenablage, Auftragssteuerung und sichere
+Wiederaufnahme bestanden je 31 gezielte Prüfungen der Linux- und der
+gemeinsamen Windows-Sammlung auf macOS mit Qt offscreen. Wiederhergestellte
+und unangetastete Dateien wurden byteweise mit den Testquellen verglichen.
+Der NTFS-Fall verwendet eine simulierte Linux-Mounttabelle mit geänderter
+Gerätenummer. Die Prüfung am physischen Laufwerk steht aus.
+Die vollständige Suite zur Wiederaufnahme umfasste 49 erfolgreiche Fälle
+mit Darwin-Dateisystemadapter, einschliesslich der Fortsetzung in einem
+frischen Prozess mit erneut geöffnetem Journal.
 
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur

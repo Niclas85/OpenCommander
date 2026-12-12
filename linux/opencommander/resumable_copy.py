@@ -498,7 +498,7 @@ def transfer(engine, identifier):
         guards_by_path = {guard['path']: guard for guard in job['guards']}
         directory = Path(job['directory'])
         if drop is not None:
-            verify_drop(drop, directory, job['sources'] if job['roots'] is None else ())
+            verify_drop(drop, directory, job['sources'] if job['roots'] is None else (), guards=guards_by_path)
         if not directory.is_dir():
             raise NotADirectoryError(str(directory))
         if canonical_path(directory) == canonical_path(engine.state_dir) or canonical_path(engine.state_dir) in canonical_path(directory).parents:
@@ -579,7 +579,7 @@ def transfer(engine, identifier):
                              if path in guards_by_path]
             verify_mounts(active_guards)
             if drop is not None:
-                verify_drop(drop, directory, (source,) if root['status'] == 'pending' else ())
+                verify_drop(drop, directory, (source,) if root['status'] == 'pending' else (), guards=guards_by_path)
             if root['status'] == 'publishing':
                 # A rejected no-replace rename leaves the complete payload in
                 # staging. Retry only this unambiguous, unpublished case. The
@@ -631,6 +631,8 @@ def transfer(engine, identifier):
                 store.save(job)
                 if move and not retain_drive and replacement is None and not exists(target):
                     verify_mounts(active_guards)
+                    if drop is not None:
+                        verify_drop(drop, directory, (source,), guards=guards_by_path)
                     root['status'] = 'renaming'
                     store.save(job)
                     try:
@@ -671,6 +673,8 @@ def transfer(engine, identifier):
                     google_documents.verify_tree(drive_folder, expected_tree, engine.cancel, engine.check_cancel)
                 engine.report_transfer('publishing', source.name)
                 verify_mounts(active_guards)
+                if drop is not None:
+                    verify_drop(drop, directory, guards=guards_by_path)
                 root['status'] = 'publishing'
                 store.save(job)
                 replace = target != source and (replacement is not None or job['conflict'] == 'replace')

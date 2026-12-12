@@ -10,6 +10,7 @@ import stat
 import tempfile
 import time
 import threading
+import unicodedata
 
 from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstractTableModel,
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
@@ -1524,12 +1525,16 @@ class MainWindow(QMainWindow):
         task.signals.result.connect(lambda *_: self.tasks.discard(task), Qt.QueuedConnection)
         self.operation_pool.start(task)
 
-    def transfer_conflict_choice(self, name, directory, can_replace):
+    def transfer_conflict_choice(self, name, directory, can_replace, *, details=None):
         dialog = QMessageBox(self)
         german = self.language == 'de'
         dialog.setWindowTitle('Name bereits vorhanden' if german else 'Name already exists')
         dialog.setTextFormat(Qt.PlainText)
-        dialog.setText(name + '\n' + str(directory))
+        location = str(directory)
+        if details is not None:
+            location = dialog.fontMetrics().elidedText(location, Qt.ElideMiddle, 420)
+            dialog.setDetailedText(str(directory) + '\n\n' + details)
+        dialog.setText(name + '\n' + location)
         keep = dialog.addButton(self.tr_key('keep'), QMessageBox.AcceptRole)
         replace = dialog.addButton(self.tr_key('replace'), QMessageBox.DestructiveRole) if can_replace else None
         skip = dialog.addButton('Überspringen' if german else 'Skip', QMessageBox.ActionRole)
@@ -1538,6 +1543,7 @@ class MainWindow(QMainWindow):
         dialog.setEscapeButton(cancel)
         dialog.exec()
         chosen = dialog.clickedButton()
+        dialog.deleteLater()
         if chosen is None:
             return None
         return {keep: 'keep', replace: 'replace', skip: 'skip'}.get(chosen)
@@ -1636,9 +1642,9 @@ class MainWindow(QMainWindow):
             self.status.setText(str(error))
             return
         online_target = remote_location(directory)
-        if online_target and drop is None:
+        if drop is None:
             try:
-                drop = capture_drop((path for path in paths if str(path) not in exports), directory)
+                drop = capture_drop((path for path in paths if str(path) not in exports), directory, selection=True)
             except OSError as error:
                 self.status.setText(str(error))
                 return
@@ -1651,21 +1657,31 @@ class MainWindow(QMainWindow):
         def schedule(conflicts):
             if self.closing or (self.busy and not self.operation_running):
                 return
-            sources, replacements, approved_names = [], {}, set()
-            for path in paths:
-                proof = conflicts.get(path.name)
-                if proof is not None and path != directory / path.name:
-                    key = path.name.casefold()
-                    choice = self.transfer_conflict_choice(path.name, directory, key not in approved_names)
-                    if choice is None:
-                        self.status.setText('Übertragung abgebrochen.' if self.language == 'de' else 'Transfer cancelled.')
-                        return
-                    if choice == 'skip':
-                        continue
-                    if choice == 'replace':
-                        replacements[str(path)] = proof
-                        approved_names.add(key)
-                sources.append(path)
+            collisions = [(path, conflicts[path.name]) for path in paths
+                          if path.name in conflicts and path != directory / path.name]
+            keys = [(unicodedata.normalize('NFC', path.name).casefold(), tuple(proof[:3]))
+                    for path, proof in collisions]
+            group_choice = None
+            if not online_target and len(collisions) > 1 and len(keys) == len(set(keys)):
+                summary = self.tr_key('transfer_conflicts_count').format(count=len(collisions))
+                details = '\n'.join(path.name.replace('\n', '↵').replace('\r', '↵') for path, _ in collisions)
+                group_choice = self.transfer_conflict_choice(summary, directory, True, details=details)
+                if group_choice is None:
+                    self.status.setText(self.tr_key('transfer_cancelled'))
+                    return
+
+            replacements, approved_names, skipped = {}, set(), set()
+            for (path, proof), key in zip(collisions, keys):
+                choice = group_choice or self.transfer_conflict_choice(path.name, directory, key not in approved_names)
+                if choice is None:
+                    self.status.setText(self.tr_key('transfer_cancelled'))
+                    return
+                if choice == 'skip':
+                    skipped.add(path)
+                elif choice == 'replace':
+                    replacements[str(path)] = proof
+                    approved_names.add(key)
+            sources = [path for path in paths if path not in skipped]
             if not sources:
                 self.status.setText('Auswahl übersprungen.' if self.language == 'de' else 'Selection skipped.')
                 return

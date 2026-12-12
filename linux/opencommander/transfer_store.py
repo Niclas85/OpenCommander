@@ -202,26 +202,44 @@ def probe_conflicts(directory, names):
     return conflicts
 
 
-def capture_drop(paths, directory):
+def capture_drop(paths, directory, *, selection=False):
     """Bind local paths before a conflict dialog or queued wait."""
     from .filesystem import remote_location
     directory = Path(directory)
     local_target = None if remote_location(directory) else drop_identity(directory, directory=True)
     sources = {str(path): drop_identity(path, directory=False)
                for path in map(Path, paths) if not remote_location(path)}
-    return dict(directory=local_target, sources=sources)
+    binding = dict(directory=local_target, sources=sources)
+    if selection:
+        binding['selection'] = True
+    return binding
 
 
-def verify_drop(drop, directory, sources=()):
+def verify_drop(drop, directory, sources=(), *, guards=None):
     from .operations import SafetyError
+
+    def unchanged(path, expected, *, directory):
+        current = drop_identity(Path(path), directory=directory)
+        if current == expected:
+            return True
+        # A remount can allocate a different device number for the same
+        # volume. Only a recorded volume identity can justify ignoring it.
+        if guards is None or current[1:] != expected[1:]:
+            return False
+        expected_mount = guards.get(os.path.abspath(path), {}).get('mount')
+        return bool(expected_mount and 'volume' in expected_mount and same_volume(expected_mount, mount_identity(path)))
+
     try:
         target = drop['directory']
-        if target is not None and drop_identity(Path(directory), directory=True) != target:
+        if target is not None and not unchanged(directory, target, directory=True):
             raise OSError('drop directory changed')
         for path in sources:
             proof = drop['sources'].get(str(path))
-            if proof is not None and drop_identity(Path(path), directory=False) != proof:
+            if proof is not None and not unchanged(path, proof, directory=False):
                 raise OSError('drop source changed')
     except OSError as error:
+        if drop.get('selection'):
+            raise SafetyError('Quelle oder Ziel der Übertragung hat sich geändert. Wähle die Dateien erneut. / '
+                              'The transfer source or destination has changed. Select the files again.') from error
         raise SafetyError('Quelle oder Ziel der Ziehaktion hat sich geändert. Erneut ziehen. / '
                           'The drag source or destination has changed. Drag the files again.') from error

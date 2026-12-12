@@ -50,6 +50,35 @@ def test_drop_job_rejects_replaced_endpoint_before_first_mutation(fixture, chang
         assert not list(target.iterdir())
 
 
+def test_selection_binding_is_checked_again_before_publishing(fixture):
+    from opencommander.transfer_store import capture_drop
+
+    engine, source, target = fixture
+    file = source / 'Proof.txt'
+    file.write_bytes(b'selected bytes')
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]),
+                                  drop=capture_drop([file], target, selection=True))
+    moved_target = target.with_name('selected-target')
+    original_report = engine.report_transfer
+
+    def replace_folder(phase, *args):
+        if phase == 'publishing':
+            target.rename(moved_target)
+            target.mkdir()
+            (target / 'unrelated.txt').write_bytes(b'other folder')
+        return original_report(phase, *args)
+
+    engine.report_transfer = replace_folder
+    with pytest.raises(SafetyError, match='transfer source or destination has changed'):
+        run(engine, job)
+    assert file.read_bytes() == b'selected bytes'
+    assert {path.name: path.read_bytes() for path in target.iterdir()} == {'unrelated.txt': b'other folder'}
+    saved = engine.transfers.get(job['id'])
+    stage = moved_target / Path(saved['roots'][0]['staging']).name
+    assert saved['status'] == 'blocked' and (stage / 'payload').read_bytes() == file.read_bytes()
+    assert not engine.history
+
+
 @pytest.mark.parametrize('changed_at', ['before_publish', 'during_backup'])
 def test_replacement_preserves_a_destination_changed_after_approval(fixture, monkeypatch, changed_at):
     from opencommander import operations
@@ -169,11 +198,21 @@ def ntfs_mount(fixture, monkeypatch):
     return disk
 
 
-def test_resume_and_discard_protect_replacement_ntfs_volume(fixture, ntfs_mount):
+def test_resume_and_discard_protect_replacement_ntfs_volume(fixture, ntfs_mount, monkeypatch):
+    from opencommander import transfer_store
+
     engine, source, target = fixture
     file = source / 'saved.bin'
     file.write_bytes(b'a' * 1024**2 + b'b' * 1024**2)
-    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    binding = transfer_store.capture_drop([file], target, selection=True)
+    identity = transfer_store.drop_identity
+    def remounted(path, *, directory):
+        result = identity(path, directory=directory)
+        if path == target and ntfs_mount['name'] == 'sdz1':
+            result[0] += 1
+        return result
+    monkeypatch.setattr(transfer_store, 'drop_identity', remounted)
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]), drop=binding)
     pause_after_block(engine)
     with pytest.raises(Cancelled):
         run(engine, job)

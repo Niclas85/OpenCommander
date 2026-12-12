@@ -2307,7 +2307,8 @@ def test_native_drop_negotiation_protects_sender_and_dispatches_selected_action(
         assert event.isAccepted() and event.dropAction() == Qt.CopyAction
 
 
-def test_drop_rechecks_target_after_conflict_dialog(window, app, monkeypatch):
+@pytest.mark.parametrize('drag', [True, False])
+def test_transfer_rechecks_target_after_conflict_dialog(window, app, monkeypatch, drag):
     left, right = window.panes
     target = right.directory
     original = target.with_name('previous-target')
@@ -2322,10 +2323,111 @@ def test_drop_rechecks_target_after_conflict_dialog(window, app, monkeypatch):
         return 'replace'
 
     monkeypatch.setattr(window, 'transfer_conflict_choice', replace_target)
-    window.drop_files([source], True, target)
+    if drag:
+        window.drop_files([source], True, target)
+    else:
+        left.table.setFocus()
+        left.table.selectRow(0)
+        QTest.keyClick(left.table, Qt.Key_F6)
     assert 'has changed' in window.status.text()
     assert not window.engine.transfers.jobs() and not window.engine.history
     assert source.read_text() == 'Hello from OpenCommander' and not list(target.iterdir())
+
+
+@pytest.mark.parametrize('choice', ['keep', 'replace', 'skip', 'cancel'])
+def test_local_transfer_resolves_distinct_conflicts_in_one_dialog(window, app, choice):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QMessageBox
+
+    left, right = window.panes
+    sources = [left.directory / name for name in ('Bericht.txt', 'Fotos.txt', 'Frisch.txt')]
+    for index, source in enumerate(sources):
+        source.write_bytes(f'Quelle {index}'.encode())
+    for index, source in enumerate(sources[:2]):
+        (right.directory / source.name).write_bytes(f'Vorhanden {index}'.encode())
+    expected_button = ('Überspringen' if window.language == 'de' else 'Skip') if choice == 'skip' else window.tr_key(choice)
+    seen = []
+    timer = QTimer()
+    def answer():
+        dialog = app.activeModalWidget()
+        if not isinstance(dialog, QMessageBox):
+            return
+        seen.append((dialog.text(), dialog.detailedText()))
+        button = next((button for button in dialog.buttons() if button.text() == expected_button), None)
+        if button is None:
+            dialog.reject()
+        else:
+            button.click()
+    timer.timeout.connect(answer)
+    timer.start(10)
+    finished = QSignalSpy(window.operation_finished)
+    try:
+        window.transfer(False, sources, right.directory)
+    finally:
+        timer.stop()
+    assert len(seen) == 1 and window.tr_key('transfer_conflicts_count').format(count=2) in seen[0][0]
+    assert 'Bericht.txt' in seen[0][1] and 'Fotos.txt' in seen[0][1] and 'Frisch.txt' not in seen[0][1]
+    fresh = right.directory / 'Frisch.txt'
+    if choice == 'cancel':
+        assert not window.engine.transfers.jobs() and not window.engine.history and not fresh.exists()
+    else:
+        wait(app, lambda: finished.count() == 1)
+        assert finished.at(0)[0] is None and fresh.read_bytes() == sources[-1].read_bytes()
+    for index, source in enumerate(sources[:2]):
+        existing = right.directory / source.name
+        assert existing.read_bytes() == (source.read_bytes() if choice == 'replace' else f'Vorhanden {index}'.encode())
+        duplicate = right.directory / (source.stem + ' (2).txt')
+        assert duplicate.exists() == (choice == 'keep')
+        if choice == 'keep':
+            assert duplicate.read_bytes() == source.read_bytes()
+    if choice == 'replace':
+        window.actions['undo'].trigger()
+        wait(app, lambda: finished.count() == 2)
+        assert finished.at(1)[0] is None and not fresh.exists()
+        assert [(right.directory / item.name).read_bytes() for item in sources[:2]] == [b'Vorhanden 0', b'Vorhanden 1']
+
+
+def test_local_transfer_does_not_approve_the_same_destination_twice(window, app, monkeypatch):
+    left, right = window.panes
+    first = left.directory / 'Grüße.txt'
+    second = left.directory / 'Other' / first.name
+    second.parent.mkdir()
+    second.write_bytes(b'other copy')
+    target = right.directory / first.name
+    target.write_bytes(b'old target')
+    choices = []
+    def choose(name, directory, can_replace):
+        choices.append((name, directory, can_replace))
+        return 'replace' if can_replace else 'keep'
+    monkeypatch.setattr(window, 'transfer_conflict_choice', choose)
+    finished = QSignalSpy(window.operation_finished)
+    window.transfer(False, [first, second], right.directory)
+    wait(app, lambda: finished.count() == 1)
+    assert finished.at(0)[0] is None
+    assert choices == [(first.name, right.directory, True), (first.name, right.directory, False)]
+    assert target.read_bytes() == first.read_bytes()
+    assert (right.directory / 'Grüße (2).txt').read_bytes() == second.read_bytes()
+
+
+def test_keyboard_transfer_cannot_use_a_different_source_while_queued(window, app):
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    original = source.read_bytes()
+    window.transfers_paused = True
+    left.table.setFocus()
+    left.table.selectRow(0)
+    QTest.keyClick(left.table, Qt.Key_F5)
+    job, = window.engine.transfers.jobs()
+    renamed = source.with_suffix('.retained')
+    source.rename(renamed)
+    source.write_bytes(b'unrelated source bytes')
+    signal = QSignalSpy(window.operation_finished)
+    window.transfers.resume_one(job['id'])
+    wait(app, lambda: signal.count() == 1)
+    assert 'The transfer source or destination has changed' in str(signal.at(0)[0])
+    assert not list(right.directory.iterdir()) and not window.engine.history
+    assert source.read_bytes() == b'unrelated source bytes' and renamed.read_bytes() == original
+    assert window.engine.transfers.get(job['id'])['status'] == 'blocked'
 
 
 @pytest.mark.parametrize('choice', ['replace', 'keep', 'skip', 'cancel'])
