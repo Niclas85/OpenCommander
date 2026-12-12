@@ -1404,22 +1404,27 @@ class MainWindow(QMainWindow):
             return
         if not entries:
             selected_paths = set(paths)
-            entries = {entry.path: entry for source_pane in self.panes for entry in source_pane.model.entries
-                       if entry.path in selected_paths}.values()
+            entries = tuple({entry.path: entry for source_pane in self.panes for entry in source_pane.model.entries
+                             if entry.path in selected_paths}.values())
         native_documents = [entry for entry in entries if entry.google_native]
         from . import google_documents
         native_move = bool(native_documents and move)
         target_config = None
-        if native_move:
+        target_profile = None
+        if move:
             from . import cloud_trash
+            target_profile = cloud_trash.location(self, directory)
+            if target_profile and target_profile['kind'] == 'drive':
+                relocations = [entries[index] for index in google_documents.desktop_export_indices(self, entries)]
+                if len(relocations) == len(paths) and all(cloud_trash.location(self, item.path) == target_profile
+                                                          for item in relocations):
+                    self.relocate_google_entries(relocations, [directory / item.name for item in relocations],
+                                                 'move', drop=drop, after=after)
+                    return
+        if native_move:
             from .external_cloud import config_for, remote_for
             if len(native_documents) != len(paths):
                 self.status.setText(google_documents.MOVE_REQUIRES_ORIGINAL)
-                return
-            target_profile = cloud_trash.location(self, directory)
-            if target_profile and all(cloud_trash.location(self, item.path) == target_profile for item in native_documents):
-                self.relocate_google_documents(native_documents, [directory / item.name for item in native_documents],
-                                               'move', drop=drop, after=after)
                 return
             if target_profile:
                 if target_profile.get('external'):
@@ -1545,7 +1550,7 @@ class MainWindow(QMainWindow):
         entries = self.active.selected()
         indices = desktop_export_indices(self, entries)
         if indices:
-            if move and any(entry.google_native for entry in entries) and any(not entry.google_native for entry in entries):
+            if move and len(indices) != len(entries) and any(entry.google_native for entry in entries):
                 self.status.setText('Google-Dokumente und andere Dateien getrennt ausschneiden. / '
                                     'Cut Google documents and other files separately.')
                 return
@@ -1600,13 +1605,15 @@ class MainWindow(QMainWindow):
         return selected[0]
 
     def rename_selected(self):
+        from .google_documents import desktop_export_indices
+
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
         entry = self.selected_one()
         if entry:
             name, accepted = QInputDialog.getText(self, self.tr_key('rename'), self.tr_key('name_prompt'), text=entry.name)
             if accepted and name != entry.name:
-                if entry.google_native:
+                if desktop_export_indices(self, [entry]):
                     from .cloud_trash import relative_path
                     try:
                         if '/' in relative_path(name):
@@ -1614,11 +1621,11 @@ class MainWindow(QMainWindow):
                     except SafetyError as error:
                         self.status.setText(str(error))
                         return
-                    self.relocate_google_documents([entry], [entry.path.with_name(name)], 'rename')
+                    self.relocate_google_entries([entry], [entry.path.with_name(name)], 'rename')
                 else:
                     self.run_operation(lambda: self.engine.rename(entry.path, name))
 
-    def relocate_google_documents(self, entries, targets, label, *, drop=None, after=None):
+    def relocate_google_entries(self, entries, targets, label, *, drop=None, after=None):
         from . import cloud_trash, google_documents, google_relocation
         from .external_cloud import root_for
         from .transfer_store import verify_drop
@@ -1630,7 +1637,7 @@ class MainWindow(QMainWindow):
                 if not profile or cloud_trash.location(self, target.parent) != profile:
                     raise SafetyError(google_documents.MOVE_REQUIRES_ORIGINAL)
                 if entry.path != target:
-                    selection = google_documents.definition(self, entry)
+                    selection = google_documents.definition(self, entry, directory=entry.directory)
                     relative = target.relative_to(root_for(self, profile)).as_posix()
                     planned.append((selection, entry.path, target, relative))
         except SafetyError as error:

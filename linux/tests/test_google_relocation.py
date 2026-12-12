@@ -75,6 +75,28 @@ class FakeDrive:
         return json.loads(json.dumps(self.document))
 
 
+class FakeFolderDrive(FakeDrive):
+    def __init__(self, config, monkeypatch):
+        super().__init__(config, monkeypatch)
+        self.document.update(id='folder_project', title='Projekt', mimeType='application/vnd.google-apps.folder')
+        self.children = [dict(Name='Notes.docx', Path='Notes.docx', ID='child_document_id', IsDir=False, Size=-1),
+                         dict(Name='Empty', Path='Empty', ID='child_empty_id', IsDir=True, Size=-1)]
+
+    def row(self):
+        name = self.document['title']
+        return dict(Name=name, Path=name, ID=self.document['id'], IsDir=True, Size=-1, ModTime=self.modified)
+
+    def selection(self):
+        definition = super().selection()
+        return dict(definition, relative='left/Projekt')
+
+    def list_rows(self, selection, relative, *args):
+        parent = next(path for path, identifier in self.folders.items() if identifier == self.document['parents'][0]['id'])
+        if relative == parent + '/' + self.document['title']:
+            return self.children[:]
+        return super().list_rows(selection, relative, *args)
+
+
 @pytest.fixture
 def native_drive(tmp_path, monkeypatch):
     drive = FakeDrive(tmp_path / 'drive.conf', monkeypatch)
@@ -111,6 +133,34 @@ def test_native_move_keeps_an_existing_binary_of_the_same_name(native_drive, tmp
     assert operation['records'][0]['destination'] == str(tmp_path / 'right/Plan (2).docx')
     engine.undo(operation['id'])
     assert drive.collision and len(drive.patches) == 2 and not engine.history
+
+
+@pytest.mark.parametrize(('action', 'destination', 'title', 'parent'), [
+    ('rename', 'left/Projekt neu', 'Projekt neu', 'folder_left'),
+    ('move', 'right/Projekt', 'Projekt', 'folder_right'),
+])
+def test_drive_folder_metadata_move_and_undo_preserve_child_ids(tmp_path, monkeypatch, action, destination, title, parent):
+    drive = FakeFolderDrive(tmp_path / 'drive.conf', monkeypatch)
+    engine = FileEngine(tmp_path / 'state')
+    selection = drive.selection()
+    source = tmp_path / selection['relative']
+    children = drive.children[:]
+    if action == 'move':
+        with pytest.raises(SafetyError, match='inside the Google source folder'):
+            google_relocation.relocate(engine, selection, source, source / 'Empty' / source.name,
+                                       'left/Projekt/Empty/Projekt', 'move')
+        assert not drive.patches
+
+    operation = google_relocation.relocate(engine, selection, source, tmp_path / destination, destination, action)
+    assert drive.document['id'] == 'folder_project'
+    assert drive.document['title'] == title and drive.document['parents'] == [{'id': parent}]
+    assert drive.list_rows(selection, destination) == children
+    drive.write_token('fixture-refreshed-token')
+    reopened = FileEngine(engine.state_dir)
+    reopened.undo(operation['id'])
+    assert drive.document['title'] == 'Projekt' and drive.document['parents'] == [{'id': 'folder_left'}]
+    assert drive.list_rows(selection, selection['relative']) == children
+    assert len(drive.patches) == 2 and not reopened.history
 
 
 @pytest.mark.parametrize('lost_step', ['forward', 'undo'])

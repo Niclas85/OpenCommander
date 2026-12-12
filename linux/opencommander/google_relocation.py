@@ -1,4 +1,4 @@
-"""Change native Workspace metadata and keep a recoverable Drive revision."""
+"""Change Google Drive metadata and keep a recoverable revision."""
 import configparser
 from datetime import datetime
 import hashlib
@@ -90,6 +90,7 @@ class DriveSession:
         self.selection = dict(selection, stamp=list(selection['stamp']))
         self.digest = digest
         self.selection['stamp'][0] = self.digest
+        self.directory = self.selection['stamp'][2]
         if cloud_trash.configuration_digest(path, selection['remote'], 'drive') != self.digest:
             raise SafetyError(cloud_trash.CHANGED)
         # Retain a scope and an account ID, never a token, in the user's history.
@@ -141,8 +142,11 @@ class DriveSession:
         title, mime, current = row.get('title'), row.get('mimeType'), row.get('etag')
         modified, version = row.get('modifiedDate'), row.get('version')
         labels = row.get('labels')
+        expected_mime = (mime == MIME_PREFIX + 'folder' if self.directory else
+                         isinstance(mime, str) and mime.startswith(MIME_PREFIX) and
+                         mime not in (MIME_PREFIX + 'folder', MIME_PREFIX + 'shortcut'))
         if (row.get('id') != identifier or not isinstance(title, str) or not isinstance(mime, str) or
-                not mime.startswith(MIME_PREFIX) or mime in (MIME_PREFIX + 'folder', MIME_PREFIX + 'shortcut') or
+                not expected_mime or
                 not isinstance(current, str) or not re.fullmatch(r'"[!#-~]{1,1024}"', current) or
                 not isinstance(version, str) or not re.fullmatch(r'[0-9]{1,25}', version) or
                 not isinstance(modified, str) or not isinstance(labels, dict) or labels.get('trashed') is not False or
@@ -169,7 +173,8 @@ def require_visible(session, relative, revision):
     parent, _, name = cloud_trash.relative_path(relative).rpartition('/')
     row = matching(session.siblings(parent), name)
     if (not row or row.get('Name') != name or row.get('ID') != revision['id'] or
-            row.get('IsDir') is not False or row.get('Size') != -1 or session.parent(parent) != revision['parent']):
+            row.get('IsDir') is not session.directory or (not session.directory and row.get('Size') != -1) or
+            session.parent(parent) != revision['parent']):
         raise SafetyError(cloud_trash.CHANGED)
     try:
         listed = datetime.fromisoformat(row['ModTime'])
@@ -200,7 +205,8 @@ def change(session, before, title, parent):
 
 def observe(engine, selection):
     stamp = selection['stamp']
-    google_documents.require_type(stamp, native=True)
+    directory = stamp[2] is True
+    google_documents.require_type(stamp, native=not directory, directory=directory)
     google_documents.verify(selection, engine.cancel, engine.check_cancel)
     session = DriveSession(selection, engine)
     if session.digest != stamp[0]:
@@ -219,13 +225,23 @@ def relocate(engine, selection, source, target, target_relative, label, *, keep_
     session, before = observe(engine, selection)
     parent_path, _, name = cloud_trash.relative_path(target_relative).rpartition('/')
     validate_component(name)
-    suffix = source.name.removeprefix(before['title'])
-    if (not source.name.startswith(before['title']) or not re.fullmatch(r'\.[A-Za-z0-9]{1,15}', suffix) or
-            not name.endswith(suffix) or len(name) <= len(suffix)):
-        raise SafetyError('Die Endung des Google-Exports muss erhalten bleiben. / Keep the Google export extension.')
-    title = name[:-len(suffix)]
+    if session.directory:
+        origin = selection['relative']
+        if parent_path == origin or parent_path.startswith(origin + '/'):
+            raise SafetyError('Ziel liegt im Google-Quellordner. / Destination is inside the Google source folder.')
+        if source.name != before['title']:
+            raise SafetyError(cloud_trash.CHANGED)
+        suffix, title = '', name
+    else:
+        suffix = source.name.removeprefix(before['title'])
+        if (not source.name.startswith(before['title']) or not re.fullmatch(r'\.[A-Za-z0-9]{1,15}', suffix) or
+                not name.endswith(suffix) or len(name) <= len(suffix)):
+            raise SafetyError('Die Endung des Google-Exports muss erhalten bleiben. / Keep the Google export extension.')
+        title = name[:-len(suffix)]
     cloud_trash.relative_path(title)
     parent = session.parent(parent_path)
+    if parent == before['id']:
+        raise SafetyError('Ziel liegt im Google-Quellordner. / Destination is inside the Google source folder.')
     siblings = session.siblings(parent_path)
     occupied = matching(siblings, name)
     if occupied and occupied.get('ID') != before['id']:

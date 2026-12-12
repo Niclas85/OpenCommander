@@ -473,6 +473,40 @@ def test_google_native_clipboard_late_result_preserves_new_clipboard(window, app
     assert clipboard.text() == 'New clipboard content' and not drive.patches
 
 
+def test_google_drive_folder_cut_paste_moves_the_original_and_undoes(window, app, monkeypatch):
+    from opencommander import online_ui
+    from opencommander.file_clipboard import DRIVE_OFFER
+    from opencommander.filesystem import Entry
+    from test_google_relocation import FakeFolderDrive
+
+    left, right = window.panes
+    drive = FakeFolderDrive(online_ui.private_config(window.state_dir), monkeypatch)
+    window.online_profiles = [dict(id='oc_drive', name='Drive fixture', kind='drive')]
+    root = online_ui.mount_path(window.state_dir, 'oc_drive')
+    selection = drive.selection()
+    source = root / selection['relative']
+    left.model.replace([Entry(source.name, source, True, cloud_stamp=tuple(selection['stamp']))])
+    left.table.selectRow(0)
+    window.activate(left)
+    window.copy_clipboard(True)
+    clipboard = QApplication.clipboard()
+    assert clipboard.mimeData().hasFormat(DRIVE_OFFER) and not clipboard.mimeData().hasUrls()
+    left.model.replace([])
+    right.directory = root / 'right'
+    window.activate(right)
+    done = QSignalSpy(window.operation_finished)
+    window.paste_clipboard()
+    wait(app, lambda: done.count() == 1)
+    assert done.at(0)[0] is None and len(drive.patches) == 1
+    assert drive.document['parents'] == [{'id': 'folder_right'}]
+    assert drive.list_rows(selection, 'right/Projekt') == drive.children
+    assert not clipboard.mimeData() or not clipboard.mimeData().hasFormat(DRIVE_OFFER)
+    window.actions['undo'].trigger()
+    wait(app, lambda: done.count() == 2)
+    assert done.at(1)[0] is None and drive.document['parents'] == [{'id': 'folder_left'}]
+    assert drive.list_rows(selection, 'left/Projekt') == drive.children
+
+
 def test_drop_uses_selected_transfer_mode(window, app):
     left, right = window.panes
     window.mode.setCurrentIndex(1)
