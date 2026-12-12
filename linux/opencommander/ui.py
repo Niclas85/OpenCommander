@@ -1924,6 +1924,9 @@ class MainWindow(QMainWindow):
                     self.local_cloud_places = clouds
                     self.external_cloud_profiles = external
                     self.update_places()
+                    dialog = getattr(self, 'connections_dialog', None)
+                    if dialog is not None and dialog.isVisible():
+                        dialog.render()
                     if external_changed:
                         for pane in self.panes:
                             if pane.remote and not pane.archive:
@@ -1935,6 +1938,9 @@ class MainWindow(QMainWindow):
         self.settings.setValue('online_profiles', json.dumps(self.online_profiles, ensure_ascii=False))
         self.settings.sync()
         self.update_places()
+        dialog = getattr(self, 'connections_dialog', None)
+        if dialog is not None and dialog.isVisible():
+            dialog.render()
 
     def online_locations(self):
         if self.closing:
@@ -2384,6 +2390,7 @@ class MainWindow(QMainWindow):
                 pane.watcher.removePaths(pane.watcher.directories())
         if hasattr(self, 'connections_dialog'):
             self.connections_dialog.timer.stop()
+            self.connections_dialog.stop_checks()
         # Listing workers must finish before their signal receivers are destroyed.
         if getattr(self, 'preview_dialog', None) is not None and isValid(self.preview_dialog):
             self.preview_dialog.close()

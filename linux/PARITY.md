@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und sechs neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und sieben neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -15,6 +15,7 @@
 | --- | --- |
 | Hilfe | Der gemeinsame Qt-Hilfedialog öffnet das Online-Handbuch und haenggi.vip auch dann, wenn das lokale Handbuch fehlt. |
 | Serveradresse | Der Qt-Dialog nimmt eine IP-Adresse, Domain oder URI entgegen. SMB ist vorausgewählt. WebDAV über HTTPS akzeptiert auch vollständige HTTPS-Adressen. Die Linux-Abnahme für die Freigabensuche, Anmeldung und Dateioperationen steht aus. |
+| Verbindungsstatus | Gespeicherte Cloud- und Serverprofile erscheinen bei den Geräten und Freigaben. Eine Cloud-Leseprüfung unterscheidet aktive, vorübergehend nicht erreichbare und neu anzumeldende Konten. Serverprofile und native Freigaben zeigen ihren Einbindungsstatus. „Neue Verbindung“ und „Erneut anmelden“ öffnen die Einrichtung für den ausgewählten Dienst. Die Linux-Paketprüfung für AUTH-12 bleibt offen. |
 | pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Eine ausdrücklich gestartete Neuanmeldung erhält einen eigenen Ort, damit alte Pfade und Aufträge an der ursprünglichen Verbindung bleiben. Der Live-Dateitest mit einem EU-Konto steht aus. |
 | Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
@@ -66,6 +67,13 @@ Aufnahmen zeigen ausschliesslich das App-Fenster mit Testdaten.
 bestanden auf macOS. Ein Linux-spezifischer Fall wurde in der Windows-Sammlung
 übersprungen. Der vollständige Lauf auf macOS ergab 369 bestandene, 106 bereits
 am Ausgangscommit beobachtete Fehlfälle und 10 übersprungene Tests.
+
+Für die Verbindungsverwaltung bestanden auf macOS im Qt-Offscreen-Modus 74
+gezielte Linux-Quelltests und 70 Tests der gemeinsamen Windows-Sammlung.
+Zwei beziehungsweise sechs Fälle wurden übersprungen. Der neue Dialogtest
+verwendet simulierte Antworten für ein erreichbares Konto, eine abgelaufene
+Anmeldung, eine fehlende Konfiguration und einen nicht erreichbaren Dienst.
+Die passenden Anmeldedialoge werden nur nach einer Aktion geöffnet.
 
 ## Frühere Referenz vom 10.10.2026
 

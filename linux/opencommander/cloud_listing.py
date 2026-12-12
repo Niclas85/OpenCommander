@@ -1,6 +1,7 @@
 """Bounded, read-only cloud queries with coalescing and an explicit stale cache."""
 from collections import OrderedDict
 import json
+import re
 import subprocess
 import threading
 import time
@@ -10,10 +11,11 @@ from .desktop import host_environment
 
 
 class CloudError(RuntimeError):
-    def __init__(self, message, retryable=False, cooldown=10):
+    def __init__(self, message, retryable=False, cooldown=10, *, authentication=False):
         super().__init__(message)
         self.retryable = retryable
         self.cooldown = cooldown
+        self.authentication = authentication
 
 
 class CloudRows(list):
@@ -29,9 +31,6 @@ def provider_error(stderr):
         return CloudError('Google-Anfragelimit der gemeinsamen Anwendung erreicht. Unter Einstellungen → Online-Orte '
                           'eine eigene Google-Client-ID verwenden und erneut anmelden. Bitte mindestens eine Minute warten. / '
                           'Google application quota exceeded; configure your own Google client ID and sign in again.', True, 60)
-    if any(term in value for term in ('invalid_grant', 'unauthorized', '401', 'token expired',
-                                      "couldn't decrypt password", 'invalid credentials', 'invalid session')):
-        return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again')
     if any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
                                       'quota exceeded', '429', 'too many requests')):
         return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
@@ -39,6 +38,11 @@ def provider_error(stderr):
                                       'connection refused', 'network is unreachable', 'no such host',
                                       'server error', '503 service', '502 bad gateway', '504 gateway', '500 internal')):
         return CloudError('Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error', True)
+    if (re.search(r'\b401\b', value) or
+            any(term in value for term in ('invalid_grant', 'unauthorized', 'token expired',
+                                          "couldn't decrypt password", 'invalid credentials', 'invalid session'))):
+        return CloudError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Verbindungen erneut anmelden. / Sign in again',
+                          authentication=True)
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 
 

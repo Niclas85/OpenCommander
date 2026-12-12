@@ -522,27 +522,31 @@ class OnlineDialog(QDialog):
         cancel_button.clicked.connect(lambda: self.cancel.set())
         layout.addWidget(cancel_button)
         restart = QPushButton('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
-        def reset():
-            if not self.pending:
-                self.state = ''
-                self.auth_option_name = ''
-                self.icloud_sms_requested_at = None
-                self.update_icloud_sms_button()
-                self.auth_field_label.hide()
-                self.provider.setEnabled(True)
-                self.profile = None
-                self.connected_profile_id = None
-                self.editing_profile = None
-                self.server_form.identifier = None
-                self.server_form.existing_secret = False
-                self.server_form.secret.clear()
-                self.server_form.secret.setPlaceholderText('')
-                self.answer.clear()
-                self.answer.hide()
-                self.status.clear()
-                self.provider_changed()
-        restart.clicked.connect(reset)
+        restart.clicked.connect(lambda: self.start_new())
         layout.addWidget(restart)
+        self.provider_changed()
+
+    def start_new(self, kind=None):
+        if self.pending:
+            return
+        self.state = ''
+        self.auth_option_name = ''
+        self.icloud_sms_requested_at = None
+        self.update_icloud_sms_button()
+        self.auth_field_label.hide()
+        self.provider.setEnabled(True)
+        self.profile = None
+        self.connected_profile_id = None
+        self.editing_profile = None
+        self.server_form.identifier = None
+        self.server_form.existing_secret = False
+        self.server_form.secret.clear()
+        self.server_form.secret.setPlaceholderText('')
+        self.answer.clear()
+        self.answer.hide()
+        self.status.clear()
+        if kind is not None:
+            self.provider.setCurrentIndex(self.provider.findData(kind))
         self.provider_changed()
 
     def reload(self, select_id=None):
@@ -1277,8 +1281,13 @@ class OnlineDialog(QDialog):
                 raise RuntimeError('Ort noch in Benutzung; nicht getrennt / Location still in use; not disconnected')
         # Busy belongs to the GUI scheduler; release it on the GUI thread on
         # both success and failure, after the worker's result is delivered.
-        self.work(unmount, lambda _: (self.main.update_places(), self.status.setText('Getrennt / Disconnected')),
-                  finished=lambda: setattr(self.main, 'busy', False))
+        def disconnected(_):
+            self.main.update_places()
+            dialog = getattr(self.main, 'connections_dialog', None)
+            if dialog is not None and dialog.isVisible():
+                dialog.render()
+            self.status.setText('Getrennt / Disconnected')
+        self.work(unmount, disconnected, finished=lambda: setattr(self.main, 'busy', False))
 
     def reject(self):
         if self.pending:

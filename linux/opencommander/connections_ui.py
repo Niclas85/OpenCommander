@@ -1,10 +1,42 @@
+from concurrent.futures import ThreadPoolExecutor
+import configparser
+from functools import partial
 from pathlib import Path
 import os
+import threading
+import time
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListWidget,
                               QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar,
-                              QComboBox)
-from . import integrations
+                              QComboBox, QMenu)
+from . import cloud_listing, integrations, rclone_runtime
+from .cloud_config import CLOUD_KINDS, CloudSetupError, validate
+from .cloud_trash import environment
+from .filesystem import remote_location
+from .online_ui import PROVIDERS, mount_path
+
+
+def check_cloud(config, profile, cancel):
+    try:
+        validate(config, profile['id'], expected_kind=profile['kind'])
+    except CloudSetupError:
+        return 'repair'
+    except (OSError, configparser.Error, UnicodeError):
+        # Config parser errors can contain credential text.
+        return 'unavailable'
+    binary = rclone_runtime.binary()
+    if not binary or cancel.is_set():
+        return 'unavailable'
+    command = [binary, '--config', str(config), '--ask-password=false', 'lsjson',
+               '--no-mimetype', '--no-modtime', '--contimeout', '4s', '--timeout', '6s',
+               '--retries', '1', '--low-level-retries', '1', '--', profile['id'] + ':']
+    try:
+        cloud_listing.query(command, cancel, time.monotonic() + 8, environment=environment())
+    except cloud_listing.CloudError as error:
+        return 'repair' if error.authentication else 'unavailable'
+    except (OSError, RuntimeError):
+        return 'unavailable'
+    return 'active'
 
 
 class ConnectionsDialog(QDialog):
@@ -12,21 +44,41 @@ class ConnectionsDialog(QDialog):
         super().__init__(main)
         self.main = main
         self.pending = False
+        self.cloud_states = {}
+        self.check_cancel = None
+        self.rendered = None
         self.setWindowTitle(self.t('Verbindungen', 'Connections'))
         self.resize(780, 480)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel(self.t('USB, Laufwerke, Netzwerk und Cloud', 'USB, drives, network and cloud')))
+        header = QHBoxLayout()
+        header.addWidget(QLabel(self.t('USB, Laufwerke, Netzwerk und Cloud', 'USB, drives, network and cloud')), 1)
+        new_connection = QPushButton(self.t('Neue Verbindung', 'New connection'))
+        new_connection.setObjectName('addConnection')
+        menu = QMenu(new_connection)
+        for label, kind in PROVIDERS:
+            menu.addAction(label, partial(self.start_new, kind))
+        if os.name != 'nt':
+            menu.addSeparator()
+            menu.addAction(self.t('Linux-Online-Konten öffnen', 'Open Linux Online Accounts'), self.accounts)
+        new_connection.setMenu(menu)
+        header.addWidget(new_connection)
+        layout.addLayout(header)
         self.items = QListWidget()
         self.items.setSpacing(5)
         layout.addWidget(self.items)
         self.items.itemDoubleClicked.connect(lambda _: self.open_selected())
         row = QHBoxLayout()
-        for de, en, callback in [('Öffnen / Einbinden', 'Open / Mount', self.open_selected),
-                                 ('Trennen / Auswerfen', 'Disconnect / Eject', self.disconnect),
-                                 ('Aktualisieren', 'Refresh', self.refresh)]:
-            button = QPushButton(self.t(de, en))
-            button.clicked.connect(callback)
+        self.open_button = QPushButton(self.t('Öffnen / Einbinden', 'Open / Mount'))
+        self.open_button.clicked.connect(self.open_selected)
+        self.repair_button = QPushButton(self.t('Erneut anmelden …', 'Sign in again …'))
+        self.repair_button.clicked.connect(self.repair_selected)
+        self.disconnect_button = QPushButton(self.t('Trennen / Auswerfen', 'Disconnect / Eject'))
+        self.disconnect_button.clicked.connect(self.disconnect)
+        refresh_button = QPushButton(self.t('Aktualisieren', 'Refresh'))
+        refresh_button.clicked.connect(self.refresh)
+        for button in (self.open_button, self.repair_button, self.disconnect_button, refresh_button):
             row.addWidget(button)
+        self.items.currentItemChanged.connect(self.update_actions)
         layout.addLayout(row)
         server_row = QHBoxLayout()
         self.protocol = QComboBox()
@@ -47,46 +99,19 @@ class ConnectionsDialog(QDialog):
         connect = QPushButton(self.t('Netzlaufwerk verbinden', 'Connect network location'))
         connect.clicked.connect(self.connect_network)
         layout.addWidget(connect)
-        server_button = QPushButton(self.t('SFTP / FTP / FTPS – Passwort oder SSH-Key …',
-                                          'SFTP / FTP / FTPS – Password or SSH key …'))
-        def server_login():
-            self.main.online_locations()
-            dialog = self.main.online_dialog
-            if not dialog.pending:
-                dialog.state = ''
-                dialog.server_form.identifier = None
-                dialog.server_form.existing_secret = False
-                dialog.server_form.secret.clear()
-                dialog.server_form.secret.setPlaceholderText('')
-                dialog.provider.setCurrentIndex(dialog.provider.findData('sftp'))
-                dialog.provider_changed()
-        server_button.clicked.connect(server_login)
-        layout.addWidget(server_button)
-        accounts = QPushButton(self.t('Google Drive / OneDrive – Konto hinzufügen', 'Google Drive / OneDrive – Add account'))
-        accounts.clicked.connect(self.accounts)
-        layout.addWidget(accounts)
-        note = QLabel(self.t('Cloud-Anmeldung erfolgt in den Linux-Online-Konten. Datei-Zugriff dort aktivieren.\n'
-                            'Vorhandene GVFS- und rclone-Mounts erscheinen automatisch.\n'
-                            'Weitere Cloud-Dienste und gespeicherte Server: über „Online-Orte“ verbinden.',
-                            'Sign in through Linux Online Accounts and enable file access there.\n'
-                            'Existing GVFS and rclone mounts appear automatically.\n'
-                            'More cloud services and saved servers: connect through “Online locations”.'))
-        note.setWordWrap(True)
-        if os.name == 'nt':
-            note.setText(self.t('Windows-Laufwerke und SMB/WebDAV-Freigaben. Cloud und SFTP/FTP/FTPS über Online-Orte verbinden. Cloud-Laufwerke benötigen WinFsp.',
-                                'Windows drives and SMB/WebDAV shares. Connect cloud and SFTP/FTP/FTPS through Online locations. Cloud mounts require WinFsp.'))
-        layout.addWidget(note)
         self.status = QLabel()
         self.status.setWordWrap(True)
+        self.status.setTextFormat(Qt.PlainText)
         layout.addWidget(self.status)
         self.progress = QProgressBar()
         self.progress.setRange(0, 0)
         self.progress.hide()
         layout.addWidget(self.progress)
         self.timer = QTimer(self)
-        self.timer.timeout.connect(self.refresh)
+        self.timer.timeout.connect(self.refresh_devices)
         self.timer.start(5000)
-        self.refresh()
+        self.render()
+        self.refresh_devices()
 
     def t(self, de, en):
         return de if self.main.language == 'de' else en
@@ -111,30 +136,149 @@ class ConnectionsDialog(QDialog):
         self.main.pool.start(task)
 
     def refresh(self):
+        self.refresh_devices()
+        if self.check_cancel is None:
+            self.check_saved_clouds()
+
+    def refresh_devices(self):
         self.work(integrations.invoke, self.populate)
 
     def populate(self, locations):
+        if self.main.integration_locations != locations:
+            self.main.integration_locations = locations
+            self.main.update_places()
+        self.render()
+
+    def check_saved_clouds(self):
+        self.stop_checks()
+        profiles = [dict(profile) for profile in self.main.online_profiles if profile.get('kind') in CLOUD_KINDS]
+        self.cloud_states = {profile['id']: 'checking' for profile in profiles}
+        self.render()
+        if not profiles:
+            return
+        from .ui import Task
+        cancel = threading.Event()
+        self.check_cancel = cancel
+        config = Path(self.main.state_dir) / 'online' / 'rclone.conf'
+
+        def check(profile):
+            if cancel.is_set():
+                return 'unavailable'
+            return check_cloud(config, profile, cancel)
+
+        def scan():
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                return {profile['id']: state for profile, state in zip(profiles, pool.map(check, profiles))}
+
+        def done(value, error):
+            if self.check_cancel is cancel:
+                self.check_cancel = None
+                self.cloud_states = value if not error else dict.fromkeys(self.cloud_states, 'unavailable')
+                self.render()
+
+        task = Task(scan)
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.main.start_background(task)
+
+    def stop_checks(self):
+        if self.check_cancel is not None:
+            self.check_cancel.set()
+            self.check_cancel = None
+
+    def render(self):
+        from .external_cloud import root_for
+        names = {kind: label for label, kind in PROVIDERS}
+        native_paths = {row.get('path') for row in self.main.integration_locations}
+        saved_roots = set()
+        managed = []
+        for profile in self.main.online_profiles + self.main.external_cloud_profiles:
+            root = root_for(self.main, profile)
+            external = bool(profile.get('external'))
+            if external and str(root) in native_paths:
+                continue  # Keep the desktop's mount/unmount actions.
+            saved_roots.add(str(root))
+            mounted = external or remote_location(root)
+            kind = profile.get('kind', '')
+            managed.append(dict(id=profile['id'], name=profile['name'], kind=names.get(kind, kind),
+                                path=str(root) if mounted else '', mounted=mounted,
+                                profile=dict(profile), external=external, eject=False,
+                                unmount=mounted and not external))
+        locations = [row for row in self.main.integration_locations if row.get('path') not in saved_roots]
+        locations = managed + locations
+        rendered = (locations, self.cloud_states.copy())
+        if self.rendered == rendered:
+            return
+        self.rendered = rendered
+        states = {'checking': ('Wird geprüft …', 'Checking …'), 'active': ('Aktiv', 'Active'),
+                  'repair': ('Anmeldung erforderlich', 'Sign-in required'),
+                  'unavailable': ('Nicht erreichbar', 'Unavailable'),
+                  'mounted': ('Eingebunden', 'Mounted'), 'disconnected': ('Getrennt', 'Disconnected')}
         previous = self.selected()
         self.items.clear()
         for location in locations:
-            suffix = location['path'] or self.t('nicht eingebunden', 'not mounted')
+            state = self.cloud_states.get(location['id']) if location.get('profile') and not location.get('external') else None
+            state = state or ('mounted' if location['mounted'] and location['path'] else
+                              'unavailable' if location['mounted'] else 'disconnected')
+            suffix = self.t(*states[state])
+            if location['path']:
+                suffix += ' · ' + location['path']
             item = QListWidgetItem(f"{location['name']}   [{location['kind']}]\n{suffix}")
+            item.setToolTip(item.text())
             item.setData(Qt.UserRole, location)
             self.items.addItem(item)
             if previous and previous['id'] == location['id']:
                 self.items.setCurrentItem(item)
-        self.main.integration_locations = locations
-        self.main.update_places()
+        self.update_actions()
 
     def selected(self):
         item = self.items.currentItem()
         return item.data(Qt.UserRole) if item else None
 
+    def update_actions(self):
+        selected = self.selected() or {}
+        self.open_button.setEnabled(bool(selected))
+        self.repair_button.setEnabled(bool(selected.get('profile')) and not selected.get('external'))
+        self.disconnect_button.setEnabled(bool(selected.get('eject') or selected.get('unmount')))
+
+    def start_new(self, kind):
+        if self.main.closing:
+            return
+        self.main.online_locations()
+        dialog = self.main.online_dialog
+        if not dialog.pending:
+            dialog.start_new(kind)
+            if kind in CLOUD_KINDS:
+                dialog.name.clear()
+                dialog.next()
+
+    def selected_setup(self, selected):
+        if self.main.closing:
+            return None
+        self.main.online_locations()
+        dialog = self.main.online_dialog
+        if dialog.pending:
+            return None
+        dialog.reload(select_id=selected['id'])
+        if (dialog.saved.currentData() or {}).get('id') == selected['id']:
+            return dialog
+        return None
+
+    def repair_selected(self):
+        selected = self.selected()
+        if not selected or not selected.get('profile') or selected.get('external') or self.pending:
+            return
+        dialog = self.selected_setup(selected)
+        if dialog:
+            dialog.edit_saved()
+            dialog.reconnect_saved()
+
     def open_selected(self):
         selected = self.selected()
         if not selected or self.pending:
             return
-        if selected['mounted']:
+        if selected.get('profile') and not selected.get('external'):
+            self.main.open_online_profile(selected['profile'])
+        elif selected['mounted']:
             if selected['path']:
                 self.main.connection_opened(Path(selected['path']))
             else:
@@ -161,6 +305,11 @@ class ConnectionsDialog(QDialog):
         if not (selected['eject'] or selected['unmount']):
             return
         if QMessageBox.question(self, self.windowTitle(), self.t('Verbindung trennen: ', 'Disconnect: ') + selected['name']) != QMessageBox.Yes:
+            return
+        if selected.get('profile'):
+            dialog = self.selected_setup(selected)
+            if dialog:
+                dialog.disconnect_saved()
             return
         # Release directory watches before asking the desktop to unmount safely.
         if selected['path']:
@@ -189,9 +338,6 @@ class ConnectionsDialog(QDialog):
         self.main.pool.start(task)
 
     def accounts(self):
-        if os.name == 'nt':
-            self.main.online_locations()
-            return
         try:
             integrations.open_accounts()
         except OSError as error:
@@ -208,3 +354,8 @@ class ConnectionsDialog(QDialog):
         if not self.pending:
             self.timer.stop()
             super().reject()
+
+    def hideEvent(self, event):
+        self.stop_checks()
+        self.timer.stop()
+        super().hideEvent(event)

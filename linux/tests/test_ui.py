@@ -356,6 +356,68 @@ def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tm
     dialog.close()
 
 
+def test_connections_cloud_states_and_direct_repair(window, app, monkeypatch):
+    from opencommander import cloud_listing, integrations, online_ui, rclone_runtime
+    from PySide6.QtWidgets import QPushButton
+
+    healthy = dict(id='oc_healthy', kind='onedrive', name='Healthy OneDrive')
+    expired = dict(id='oc_expired', kind='dropbox', name='Expired Dropbox')
+    missing = dict(id='oc_missing', kind='drive', name='Missing Google login')
+    offline = dict(id='oc_offline', kind='pcloud', name='Offline pCloud')
+    window.online_profiles = [healthy, expired, missing, offline]
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('''
+[oc_healthy]
+type = onedrive
+token = {"access_token":"fixture"}
+drive_id = fixture
+drive_type = personal
+[oc_expired]
+type = dropbox
+token = {"access_token":"fixture"}
+[oc_offline]
+type = pcloud
+token = {"access_token":"fixture"}
+''')
+    calls = []
+    monkeypatch.setattr(integrations, 'invoke', lambda *_: [])
+    monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setenv('RCLONE_CONFIG_OC_HEALTHY_TYPE', 'local')
+
+    def query(command, cancel, deadline, *, environment):
+        remote = command[-1]
+        calls.append(remote)
+        assert 'lsjson' in command and '--ask-password=false' in command
+        assert 'RCLONE_CONFIG_OC_HEALTHY_TYPE' not in environment
+        if remote == 'oc_expired:':
+            raise cloud_listing.provider_error('invalid_grant')
+        if remote == 'oc_offline:':
+            raise cloud_listing.provider_error('503 Service Unavailable')
+        return []
+
+    logins = []
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(online_ui.OnlineDialog, 'reconnect_saved', lambda dialog: logins.append(dialog.saved.currentData()))
+    monkeypatch.setattr(online_ui.OnlineDialog, 'next', lambda dialog: logins.append(dialog.provider.currentData()))
+    window.connections()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending and dialog.check_cancel is None)
+    assert sorted(calls) == ['oc_expired:', 'oc_healthy:', 'oc_offline:']
+    assert dialog.cloud_states == {healthy['id']: 'active', expired['id']: 'repair',
+                                  missing['id']: 'repair', offline['id']: 'unavailable'}
+    assert all(dialog.cloud_states[row['id']] != 'checking' for row in window.online_profiles)
+    assert 'fixture' not in '\n'.join(dialog.items.item(i).text() for i in range(dialog.items.count()))
+    assert not logins and not hasattr(window, 'online_dialog')
+    dialog.items.setCurrentRow(1)
+    dialog.repair_button.click()
+    assert logins == [expired]
+    dialog.findChild(QPushButton, 'addConnection').menu().actions()[4].trigger()
+    assert logins == [expired, 'pcloud']
+    assert window.online_profiles == [healthy, expired, missing, offline]
+    assert 'fixture' in config.read_text()
+    dialog.close()
+
+
 @pytest.mark.parametrize('suffix', ['png', 'jpg'])
 def test_open_image_uses_internal_viewer(window, app, tmp_path, monkeypatch, suffix):
     from PySide6.QtGui import QImage, QColor, QDesktopServices
