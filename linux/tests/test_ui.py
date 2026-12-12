@@ -2793,6 +2793,37 @@ def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, mo
     window.properties_dialog.close()
 
 
+def test_properties_folder_size_requires_click_and_cancels_a_slow_read(window, app, monkeypatch):
+    from opencommander import properties_ui
+    from opencommander.filesystem import Entry
+    folder = window.panes[0].directory / 'Prüfung'
+    folder.mkdir()
+    (folder / 'inhalt.txt').write_bytes(b'Inhalt')
+    entry = Entry(folder.name, folder, True)
+    calls = []
+    real_helper = properties_ui.read_only_helper
+    def probe(name, request, cancel, **kwargs):
+        calls.append(request['action'])
+        if calls.count('folder-size') > 1:
+            assert cancel.wait(3)
+            return dict(bytes=999)  # A late reply must not replace cancellation.
+        return real_helper(name, request, cancel, **kwargs)
+    monkeypatch.setattr(properties_ui, 'read_only_helper', probe)
+    dialog = properties_ui.PropertiesDialog(window, entry)
+    dialog.show()
+    wait(app, dialog.calculate.isEnabled)
+    assert calls == ['folder-identity'] and 'Ordnerinhalt nicht rekursiv berechnet' in dialog.details.toPlainText()
+    dialog.calculate.click()
+    wait(app, lambda: '6 Bytes' in dialog.details.toPlainText() and dialog.calculate.isEnabled())
+    assert 'Ordnerinhalt nicht rekursiv berechnet' not in dialog.details.toPlainText()
+    dialog.calculate.click()
+    wait(app, lambda: calls.count('folder-size') == 2)
+    dialog.calculate.click()
+    wait(app, dialog.calculate.isEnabled)
+    assert 'abgebrochen' in dialog.details.toPlainText() and '999' not in dialog.details.toPlainText()
+    dialog.close()
+
+
 def test_toolbar_extract_only_for_archive_and_no_folder_button(window, app):
     import zipfile
     from PySide6.QtWidgets import QToolButton

@@ -107,8 +107,10 @@ def main():
         from .cloud_actions import add_cloud_actions
         window.external_cloud_profiles = [dict(id='external_smoke', kind='drive', name='Google Drive smoke',
             external=True, mount_root=str(sample_path.parent), remote_base='smoke:', config_path=str(sample_path.parent / 'unused.conf'))]
+        share_entry = Entry(sample_path.name, sample_path, False, entry.size,
+                            cloud_stamp=('fixture-config', 'fixture-object', False, entry.size, '', {}, ''))
         cloud_menu = QMenu(window)
-        add_cloud_actions(cloud_menu, SimpleNamespace(main=window, archive=None, selected=lambda: [entry]))
+        add_cloud_actions(cloud_menu, SimpleNamespace(main=window, archive=None, selected=lambda: [share_entry]))
         assert cloud_menu.actions()[-1].menu().actions()[0].isEnabled()
         window.external_cloud_profiles = []
         window.open_entry(entry)
@@ -116,6 +118,12 @@ def main():
         from .ui import Task
         from PySide6.QtCore import QSize
         import threading
+        from .desktop import read_only_helper
+        folder_query = {'path': str(copy_target), 'action': 'folder-identity'}
+        folder_query['identity'] = read_only_helper('path_probe', folder_query, threading.Event(), timeout=4)
+        folder_query['action'] = 'folder-size'
+        measured = read_only_helper('path_probe', folder_query, threading.Event(), timeout=10)
+        assert measured['complete'] and measured['bytes'] == copy_source.stat().st_size
         smoke_download = [False]
         task = Task(lambda: online_image(entry, QSize(96, 64), threading.Event()))
         task.signals.result.connect(lambda value, error: smoke_download.__setitem__(0, not error and not value.isNull()))

@@ -34,6 +34,14 @@ with tempfile.TemporaryDirectory() as directory:
     probe = subprocess.run([str(helper), 'path_probe'], input=json.dumps(dict(path=str(root))),
                            text=True, capture_output=True, timeout=20, check=True)
     assert json.loads(probe.stdout) == 'directory'
+    folder_query = dict(path=str(root), action='folder-identity')
+    folder = subprocess.run([str(helper), 'path_probe'], input=json.dumps(folder_query),
+                            text=True, capture_output=True, timeout=10, check=True)
+    folder_query.update(action='folder-size', identity=json.loads(folder.stdout))
+    folder = subprocess.run([str(helper), 'path_probe'], input=json.dumps(folder_query),
+                            text=True, capture_output=True, timeout=10, check=True)
+    report = json.loads(folder.stdout)
+    assert report['complete'] and report['files'] == 1 and report['bytes'] == source.stat().st_size
     target = root / 'copy'
     fetch = subprocess.run([str(helper), 'media_fetch'], input=json.dumps(dict(source=str(source), target=str(target), limit=30000)),
                            text=True, capture_output=True, timeout=20, check=True)

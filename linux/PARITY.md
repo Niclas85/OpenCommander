@@ -67,6 +67,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Ziehen aus Archiven | Dateien und Ordner lassen sich aus geöffneten Archiven herauskopieren. Innerhalb der App sind Namenskonflikte und Rückgängig in die Extraktion eingebunden. Andere Anwendungen erhalten vorübergehende Datei-URLs. Die Linux-Paketprüfung für ARCH-09 bleibt offen. |
 | Archivordnerbaum | Beim Öffnen eines Archivs stehen seine Ordner im Baum des aktiven Dateibereichs. Klick, Enter, Pfadleiste und Verlauf wählen denselben Pfad. Dateiliste und Baum verwenden dieselben gelesenen Archivdaten und dieselbe Einstellung für versteckte Einträge. Beim Verlassen des Archivs erscheint der vorhandene Dateisystembaum wieder. Qt-Quelltests decken auch den Austausch eines Archivs und verspätete Ergebnisse ab. Die native Linux-Paketprüfung für ARCH-01 bleibt offen. |
 | Archiveigenschaften und Vorschau | Das Eigenschaftenfenster zeigt für ZIP, TAR-Varianten, 7z und RAR den Pfad und die bekannten Metadaten des gewählten Eintrags. Bei Ordnern zeigt es den Inhalt unter dem gewählten Pfad, auch bei impliziten Ordnern. Vorschau, Eigenschaften und F5 prüfen den Archivstand aus der Dateiliste. Schreibaktionen sind im Archiv deaktiviert. Die App räumt eigene Vorschaukopien beim Wechsel oder Schliessen auf. Die Linux-Paketabnahme für ARCH-08 und MEDIA-11 ist offen. |
+| Eigenschaften und Ordnergrösse | Auf Klick ermittelt die App die Ordnergrösse abbrechbar. Die Berechnung prüft vor und nach dem Lesen, ob der ausgewählte Ordner noch derselbe ist. Links und private Wiederherstellungsordner werden ausgelassen. Teilresultate nennen Grenze oder Lesefehler. Bei registrierten Cloud-Orten verwendet die Berechnung die Metadaten des Anbieters. Die Paketprüfung mit NAS und Cloud für PROP-03 bleibt offen. |
 | Dateien öffnen | Normale Dokumente gehen an die Standardanwendung. Linux verwendet dafür die asynchrone GIO-Übergabe aus dem Hosthelfer. Bei einer abgelehnten Übergabe bietet der Fehlerdialog die native Programmauswahl für dieselbe Datei an. Die Textvorschau begrenzt die gelesenen Bytes und erhält vollständige UTF-8-Zeichen bis zum Schnitt. Leertaste öffnet bei Ordnern und Archivcontainern die Eigenschaften. Die Linux-Paketabnahme für FILE-10 und MEDIA-10 steht aus. |
 | PDF-Vorschau | Die Leertaste öffnet lokale, archivierte und online gespeicherte PDFs im gemeinsamen Qt-Betrachter mit Seitenauswahl und Zoom. Passwortgeschützte PDFs lassen sich im Vorschaufenster entsperren. Auf Online-Pfaden zeigt die App den laufenden Download an und beendet ihn beim Schliessen. Qt-Quelltests prüfen Seiten, Zoom, Dateiübergabe, Abbruch und temporäre Kopien. Die Paketabnahme für MEDIA-10 ist offen. |
 | Historie und OpenCommander-Papierkorb | Die Historie zeigt wie Build 709 vertikale Karten mit 50 Einträgen pro Seite. Der Orte-Eintrag „Papierkorb“ fokussiert die gefilterte Ansicht im Hauptfenster. Anbieter-Papierkörbe bleiben über ihren Link in der allgemeinen Historie erreichbar. Rückgängig bindet sich an die Vorgangs-ID. Bekannte Rücknahmekonflikte bleiben am Vorgang gespeichert und werden in Deutsch oder Englisch angezeigt. Die native Abnahme für TRASH-04, TRASH-06, TRASH-08 und TRASH-09 bleibt offen. |
@@ -125,6 +126,15 @@ Mount-Erkennung sind in der Windows-Sammlung ausgenommen. Die simulierten
 Anbieter prüften Konto- und Versionswechsel, mehrdeutige Namen, falsche
 Linkziele und den Abbruch nach dem Absenden. Die sichtbare Abnahme am
 Linux-Paket und die Prüfung echter Links bleiben offen.
+
+Für Eigenschaften, Ordnergrösse und angrenzende Pfad-, Cloud- und Archivfälle
+bestanden auf dem Mac 72 gezielte Linux-Quelltests und 67 Tests der gemeinsamen
+Windows-Sammlung. Fünf Linux-spezifische Mount-Tests wurden in der gemeinsamen
+Sammlung übersprungen. Der Quell-Smoke-Test prüfte die Berechnung im separaten
+Hilfsprozess. Kleine lokale Ordner und simulierte Cloud-Metadaten deckten
+symbolische Links, Wiederherstellungsordner, Teilresultate, Abbruch und den
+zwischenzeitlichen Austausch des ausgewählten Ordners ab. Die native Prüfung
+des Linux-Pakets mit NAS und Online-Konten steht aus.
 
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur

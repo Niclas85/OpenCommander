@@ -1,11 +1,12 @@
 from pathlib import Path
 import os
 import json
+import threading
 import zipfile
 import pytest
 from opencommander.filesystem import Entry, archive_listing, cloud_locations
 from opencommander.operations import SafetyError
-from opencommander import properties_ui
+from opencommander import cloud_listing, cloud_trash, path_probe, properties_ui
 
 
 def test_unknown_values_not_false_or_zero_and_directory_size():
@@ -97,3 +98,85 @@ def test_cloud_locations_include_icloud_and_custom_dropbox(tmp_path):
 def test_invalid_provider_timestamp_is_unknown():
     text = properties_ui.format_properties(dict(name='NAS', path='/nas', modified=2**64-1))
     assert 'Geändert: Nicht vom Dateisystem gemeldet' in text
+
+
+def test_folder_size_counts_regular_entries_and_excludes_recovery_and_links(tmp_path):
+    root = tmp_path / 'Prüfung'
+    root.mkdir()
+    (root / 'regular.txt').write_bytes(b'abc')
+    sub = root / 'Unterordner'
+    sub.mkdir()
+    (sub / 'another.txt').write_bytes(b'1234')
+    backup = root / '.OpenCommanderTrash-u48bru79'
+    backup.mkdir()
+    (backup / 'saved.txt').write_bytes(b'saved elsewhere')
+    (root / '.OpenCommanderTrash-not-an-id').write_bytes(b'normal file')
+    (root / 'cycle').symlink_to(root, target_is_directory=True)
+    if hasattr(os, 'mkfifo'):
+        os.mkfifo(root / 'pipe')
+    result = path_probe.measure_folder(root, path_probe.current_folder(root))
+    assert result['complete'] and result['directories'] == 1 and result['files'] == 3
+    assert result['bytes'] == len(b'abc1234normal file')
+
+
+def test_folder_size_reports_budget_and_rejects_replaced_selection(tmp_path):
+    root = tmp_path / 'selected'
+    root.mkdir()
+    (root / 'one').write_bytes(b'123')
+    (root / 'two').write_bytes(b'456')
+    token = path_probe.current_folder(root)
+    timed_out = path_probe.measure_folder(root, token, timeout=0)
+    assert not timed_out['complete'] and timed_out['limit'] == 'time' and timed_out['files'] == 0
+    limited = path_probe.measure_folder(root, token, maximum=1)
+    assert not limited['complete'] and limited['limit'] == 'entries'
+    assert limited['bytes'] == 3 and limited['files'] == 1 and limited['errors'] == 0
+    root.rename(root.with_name('original'))
+    root.mkdir()
+    assert path_probe.measure_folder(root, token) is None
+
+
+def test_folder_size_remote_metadata_and_changed_root(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from opencommander.online_ui import mount_path, private_config
+    state = tmp_path / 'state'
+    config = private_config(state)
+    config.write_text('[oc_fixture]\ntype = drive\ntoken = dummy-account\n')
+    profile = dict(id='oc_fixture', kind='drive', name='Test Drive')
+    main = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    def row(name, identifier, size=-1, directory=False, **extra):
+        return dict(Name=name, Path=name, ID=identifier, Size=size, IsDir=directory, **extra)
+    root = row('Ordner', 'folder-id', directory=True)
+    entry = Entry('Ordner', mount_path(state, profile['id']) / 'Ordner', True,
+                  cloud_stamp=cloud_trash.selection_stamp(cloud_trash.configuration_digest(config, 'oc_fixture:', 'drive'), root))
+    calls = []
+    replaced_during_scan = False
+    responses = {
+        '': [root],
+        'Ordner': [row('Prüfung.txt', 'file-id', 5), row('UnknownSize.gdoc', 'doc-id'),
+                   row('Kind', 'child-id', directory=True), row('Verknüpfung', 'never-visit', directory=True, IsLink=True)],
+    }
+    def query(command, cancel, deadline, *, environment):
+        assert 'lsjson' in command and '--drive-skip-shortcuts' in command
+        relative = command[-1].removeprefix('oc_fixture:')
+        calls.append(relative)
+        if relative == 'Ordner/Kind':
+            if replaced_during_scan:
+                responses[''][0] = dict(root, ID='replacement')
+            raise cloud_listing.CloudError('Read denied')
+        return responses[relative]
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'test-rclone')
+    report = properties_ui.cloud_folder_size(main, profile, entry, threading.Event())
+    assert calls == ['', 'Ordner', 'Ordner/Kind', '']
+    assert report['bytes'] == 5 and report['directories'] == 1 and report['files'] == 2
+    assert report['errors'] == 2 and not report['complete']
+    assert 'Teilresultat' in properties_ui.format_folder_size(report, True)
+    calls.clear()
+    replaced_during_scan = True
+    with pytest.raises(SafetyError, match='selection changed'):
+        properties_ui.cloud_folder_size(main, profile, entry, threading.Event())
+    assert calls == ['', 'Ordner', 'Ordner/Kind', '']
+    calls.clear()
+    with pytest.raises(SafetyError, match='selection changed'):
+        properties_ui.cloud_folder_size(main, profile, entry, threading.Event())
+    assert calls == ['']
