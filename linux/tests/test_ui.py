@@ -583,6 +583,41 @@ def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tm
     dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows UNC namespace')
+def test_connections_disconnect_resets_extended_unc_pane_but_not_sibling(window, app, monkeypatch):
+    from opencommander import integrations
+    from opencommander.connections_ui import ConnectionsDialog
+    from PySide6.QtWidgets import QMessageBox
+
+    record = dict(id='qa-share', name='QA SMB', kind='Network',
+                  path=r'\\fixture\share\Folder', mounted=True, eject=False, unmount=True)
+    detached = []
+
+    def invoke(action='list', identifier='', cancel=None):
+        if action == 'unmount':
+            detached.append(identifier)
+            return []
+        return [record]
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+    dialog = ConnectionsDialog(window)
+    dialog.timer.stop()
+    wait(app, lambda: not dialog.pending)
+    left, right = window.panes
+    left.directory = Path(r'\\?\UNC\fixture\share\Folder\Nested')
+    right.directory = Path(r'\\?\UNC\fixture\share\Folder-neighbor')
+    calls = []
+    monkeypatch.setattr(left, 'navigate', lambda path: calls.append(('left', path)))
+    monkeypatch.setattr(right, 'navigate', lambda path: calls.append(('right', path)))
+    dialog.items.setCurrentRow(0)
+    dialog.disconnect()
+    wait(app, lambda: not dialog.pending)
+    assert calls == [('left', Path.home())]
+    assert detached == ['qa-share']
+    dialog.close()
+
+
 @pytest.mark.parametrize('suffix', ['png', 'jpg'])
 def test_open_image_uses_internal_viewer(window, app, tmp_path, monkeypatch, suffix):
     from PySide6.QtGui import QImage, QColor, QDesktopServices

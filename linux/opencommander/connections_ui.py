@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QListWidget,
 from . import integrations
 from .controls import scrollable_dialog_layout
 from .places_ui import provider_icon
+from .provider_mounts import mount_namespace_path
 
 
 class ConnectionsDialog(QDialog):
@@ -195,9 +196,9 @@ class ConnectionsDialog(QDialog):
             return
         # Release directory watches before asking the desktop to unmount safely.
         if selected['path']:
-            root = Path(selected['path'])
+            root = mount_namespace_path(selected['path'])
             for pane in self.main.panes:
-                if pane.directory == root or root in pane.directory.parents:
+                if mount_namespace_path(pane.directory).is_relative_to(root):
                     pane.navigate(Path.home())
         self.main.busy = True
         def action():
