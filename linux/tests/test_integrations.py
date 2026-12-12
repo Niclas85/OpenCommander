@@ -16,6 +16,8 @@ def test_network_addresses(uri):
     ('2001:db8::1', 'smb', 'smb://[2001:db8::1]'),
     ('example.org:8443/dav/', 'davs', 'davs://example.org:8443/dav/'),
     ('https://example.org/dav', 'davs', 'davs://example.org/dav'),
+    ('http://127.0.0.1:8080/dav', 'davs', 'dav://127.0.0.1:8080/dav'),
+    ('http://[::1]:8080/dav', 'davs', 'dav://[::1]:8080/dav'),
     ('sftp://alice@server/folder', 'smb', 'sftp://alice@server/folder'),
 ])
 def test_server_address_form(address, protocol, uri):
@@ -60,8 +62,44 @@ def test_gvfs_share_enumerator_excludes_shortcuts_and_closes(monkeypatch):
     assert bridge['smb_shares'](SimpleNamespace(enumerate_children=enumerate_children)) == ['Archive', 'Public']
     assert closed == [True]
 
+
+def test_gvfs_webdav_reuses_only_unambiguous_matching_mount(monkeypatch):
+    import io
+    from pathlib import Path
+    import runpy
+    import sys
+
+    monitor = object()
+    gio = SimpleNamespace(VolumeMonitor=SimpleNamespace(get=lambda: monitor))
+    require_version = lambda *_: pytest.fail('An existing mount should not start a new mount request')
+    monkeypatch.setitem(sys.modules, 'gi', SimpleNamespace(require_version=require_version))
+    monkeypatch.setitem(sys.modules, 'gi.repository', SimpleNamespace(Gio=gio, GLib=None))
+    bridge = runpy.run_path(str(Path(integrations.__file__).with_name('gio_bridge.py')))
+    reuse = bridge['mounted_webdav_path']
+    alice = dict(mounted=True, path='/run/user/1000/gvfs/dav-alice', id='davs://alice@DAV.EXAMPLE.org:443/team/')
+    bob = dict(mounted=True, path='/run/user/1000/gvfs/dav-bob', id='davs://bob@dav.example.org/team')
+    assert reuse('davs://dav.example.org/team', [alice]) == alice['path']
+    assert reuse('davs://al%69ce@dav.example.org/team', [alice, bob]) == alice['path']
+    assert reuse('davs://dav.example.org/team', [alice, bob]) is None
+    assert reuse('davs://bob@dav.example.org/team', [alice]) is None
+    assert reuse('davs://dav.example.org/Team', [alice]) is None
+    assert reuse('davs://dav.example.org/team/subfolder', [alice]) is None
+    assert reuse('davs://dav.example.org:8443/team', [alice]) is None
+    assert reuse('dav://dav.example.org/team', [alice]) is None
+    assert reuse('davs://dav.example.org/team', [dict(alice, path=None)]) is None
+    encoded = dict(alice, id='davs://alice@dav.example.org/Öffentlich%20A%2Fb/')
+    assert reuse('davs://dav.example.org/%C3%96ffentlich A%2fb', [encoded]) == alice['path']
+    assert reuse('davs://dav.example.org/%C3%96ffentlich%20A/b', [encoded]) is None
+    monkeypatch.setitem(bridge['main'].__globals__, 'locations', lambda seen: [alice] if seen is monitor else [])
+    monkeypatch.setattr(sys, 'stdin', io.StringIO(json.dumps({'action': 'connect-location',
+                                                            'id': 'davs://dav.example.org/team'})))
+    assert bridge['main']() == dict(path=alice['path'], mounts=[alice])
+
+
 @pytest.mark.parametrize('uri', ['file:///etc', 'https://example.org', 'smb:///share',
-                                  'sftp://user:secret@server', 'smb://nas/a\nb', 'smb://nas/Work#1'])
+                                  'sftp://user:secret@server', 'smb://nas/a\nb', 'smb://nas/Work#1',
+                                  'dav://example.org/team', 'davs://example.org/team?token=example',
+                                  'davs://example.org/team#fragment'])
 def test_invalid_or_password_addresses(uri):
     with pytest.raises(ValueError):
         integrations.validate_uri(uri)

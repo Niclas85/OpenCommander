@@ -333,7 +333,7 @@ SERVER-09;SFTP, FTP, FTPS und Netzwerkorte;P1;Serverprofil bearbeiten;"Kontrolli
 SERVER-10;SFTP, FTP, FTPS und Netzwerkorte;P0;WebDAV über HTTPS in den Verbindungen;Kontrollierter WebDAV-HTTPS-Testserver mit gültigem Zertifikat und eigenem Testverzeichnis.;"1. WebDAV (HTTPS) wählen und Domain mit Pfad eingeben
 2. Anmelden, kleine Testdatei in beide Richtungen kopieren und Bytes vergleichen
 3. Dieselbe HTTPS-URL mit und ohne abschliessenden Schrägstrich eingeben
-4. Falsche Anmeldung sowie ungültiges Zertifikat getrennt prüfen";"Freigabe in der App geöffnet, Dateiinhalte korrekt, dieselbe Freigabe nur einmal unter Orte. Eingabe und Fehlerbehandlung bleiben bedienbar. Passwörter erscheinen weder in Adressen noch im Protokoll.";"Adressübergabe per Qt-Quelltest belegt. Linux/GVFS-Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_connections_open_mount_and_busy_eject;
+4. Falsche Anmeldung sowie ungültiges Zertifikat getrennt prüfen";"Freigabe in der App geöffnet, Dateiinhalte korrekt, dieselbe Freigabe nur einmal unter Orte. Eingabe und Fehlerbehandlung bleiben bedienbar. Passwörter erscheinen weder in Adressen noch im Protokoll.";"Adressübergabe und Wiederverwendung bei simulierten GVFS-Einbindungen geprüft. Linux/GVFS-Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_integrations.py::test_gvfs_webdav_reuses_only_unambiguous_matching_mount;
 SERVER-11;SFTP, FTP, FTPS und Netzwerkorte;P1;SMB-Freigaben ab Serveradresse durchsuchen;Linux-Desktop mit GVFS und SMB-Testserver mit zwei lesbaren Freigaben.;"1. Nur IP-Adresse eingeben und Freigaben durchsuchen
 2. Freigabe mit einem Leer- oder Sonderzeichen auswählen und öffnen
 3. Einen Servernamen eingeben und erneut suchen
@@ -343,6 +343,10 @@ SERVER-12;SFTP, FTP, FTPS und Netzwerkorte;P1;SMB-Ort speichern und verwalten;Li
 3. Freigabe trennen und OpenCommander neu starten
 4. Verknüpfung öffnen und prüfen, ob die korrekte Freigabe ohne doppelten Ort erscheint
 5. Nur die Verknüpfung entfernen und Inhalt der Freigabe kontrollieren";"Name und Adresse bleiben nach dem Neustart verfügbar. Der gespeicherte Ort wird über die Serveradresse wieder verbunden. Beim Entfernen bleiben die Freigabe und ihre Dateien erhalten.";"Qt-Test mit simulierten Desktop-Antworten und echtem Neustart des Hauptfensters. Linux/GVFS-Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_saved_smb_location_survives_restart_and_can_be_removed;
+SERVER-13;SFTP, FTP, FTPS und Netzwerkorte;P0;WebDAV-Wiederherstellung und pCloud-Alias;Isolierter Ordner eines WebDAV-Testservers und dedizierter pCloud-EU-Testordner über WebDAV und pCloud online.;"1. Kleine Datei auf der allgemeinen Freigabe entfernen und aus der OpenCommander-Historie wiederherstellen
+2. Im pCloud-WebDAV-Ort Entfernen testen und die unveränderte Quelldatei prüfen
+3. Den Anbieter-Papierkorb über pCloud online mit einem pausierten Auftrag am WebDAV-Alias testen
+4. Nach Freigabe des Pfades den Anbieter-Papierkorb und mit einem unabhängigen Auftrag den parallelen Ablauf prüfen";"Allgemeine Freigabe behält die Wiederherstellung auf dem Server und der Dateihash stimmt nach Rückgängig. Der pCloud-WebDAV-Ort verweist auf pCloud online. Überlappende Aufträge werden geschützt und unabhängige Aufträge bleiben möglich.";Qt-Test mit Testdateien und simulierter Freigabe sowie abgefangener Anbieter-Antwort. Linux-Live-Abnahme offen.;;;Nicht ausgeführt;;linux/tests/test_ui.py::test_webdav_mount_removal_uses_the_correct_recovery_policy;
 DEVICE-01;Datenträger und Dateisysteme;P0;Datenträger entdecken;"Entbehrliche USB-Testmedien und VM-Testvolumes; niemals reale Partitionen reparieren oder formatieren.";"1. USB-Testmedium anschließen
 2. Orte beobachten
 3. Öffnen";"Medium zeitnah sichtbar (Ziel ≤ 10 s bei gesunder Desktop-Erkennung); richtiger Name und Inhalt; kein manueller App-Neustart nötig.";;REG-XP-011, REG-XP-095;;Nicht ausgeführt;;;

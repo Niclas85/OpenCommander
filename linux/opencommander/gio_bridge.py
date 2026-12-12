@@ -6,7 +6,7 @@ import json
 import os
 import sys
 import time
-from urllib.parse import urlsplit
+from urllib.parse import unquote_to_bytes, urlsplit
 import gi
 from gi.repository import Gio, GLib
 
@@ -140,6 +140,37 @@ def smb_shares(server):
     return sorted(set(names), key=str.casefold)
 
 
+def mounted_webdav_path(uri, rows):
+    """Find one existing, usable WebDAV root without starting authentication."""
+    target = urlsplit(uri)
+    if target.scheme not in ('dav', 'davs'):
+        return None
+
+    def endpoint(address):
+        port = address.port
+        if port is None:
+            port = 443 if address.scheme == 'davs' else 80
+        # Split before decoding so an escaped slash stays inside its segment.
+        path = tuple(map(unquote_to_bytes, address.path.removesuffix('/').split('/')))
+        return address.scheme, address.hostname, port, path
+
+    matches = set()
+    for row in rows:
+        path = row.get('path')
+        if not row['mounted'] or not path or not os.path.isabs(path):
+            continue
+        try:
+            source = urlsplit(row['id'])
+            if source.query or source.fragment or source.password is not None or endpoint(source) != endpoint(target):
+                continue
+            if target.username is not None and unquote_to_bytes(source.username or '') != unquote_to_bytes(target.username):
+                continue
+        except ValueError:
+            continue
+        matches.add(path)
+    return next(iter(matches)) if len(matches) == 1 else None
+
+
 def main():
     request = json.load(sys.stdin)
     action = request['action']
@@ -164,6 +195,10 @@ def main():
         return properties(request['id'], monitor)
     if action == 'list':
         return locations(monitor)
+    if action == 'connect-location' and urlsplit(request['id']).scheme in ('dav', 'davs'):
+        rows = locations(monitor)
+        if path := mounted_webdav_path(request['id'], rows):
+            return dict(path=path, mounts=rows)
     gi.require_version('Gtk', '4.0')
     from gi.repository import Gtk
     Gtk.init()
@@ -228,7 +263,8 @@ def main():
     if action == 'browse-shares':
         return smb_shares(target)
     if action == 'connect-location':
-        return dict(path=target.get_path(), mounts=locations(monitor))
+        rows = locations(monitor)
+        return dict(path=target.get_path() or mounted_webdav_path(key, rows), mounts=rows)
     return locations(monitor)
 
 

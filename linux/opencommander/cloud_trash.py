@@ -46,7 +46,8 @@ def alias_roots(main, kind=None):
         try:
             uri = urlsplit(mount['id'])
             provider = {'google-drive': 'drive', 'onedrive': 'onedrive'}.get(uri.scheme)
-            if uri.scheme in ('dav', 'davs') and uri.hostname in ('webdav.pcloud.com', 'ewebdav.pcloud.com'):
+            if (uri.scheme in ('dav', 'davs') and uri.hostname and
+                    uri.hostname.removesuffix('.') in ('webdav.pcloud.com', 'ewebdav.pcloud.com')):
                 provider = 'pcloud'
         except (KeyError, ValueError):
             continue

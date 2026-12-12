@@ -1,5 +1,5 @@
 """Desktop integration through the host's GIO/GVFS services."""
-from ipaddress import IPv6Address
+from ipaddress import IPv6Address, ip_address
 from pathlib import Path
 import json
 import os
@@ -20,8 +20,8 @@ def network_address(value, protocol):
         value = f'{protocol}://{value}'
     elif protocol == 'davs':
         scheme, address = value.split('://', 1)
-        if scheme.lower() == 'https':
-            value = 'davs://' + address
+        if scheme.lower() in ('http', 'https'):
+            value = ('davs://' if scheme.lower() == 'https' else 'dav://') + address
     return validate_uri(value)
 
 
@@ -36,9 +36,20 @@ def validate_uri(value):
         raise ValueError('Passwörter bitte ausschließlich im System-Anmeldedialog eingeben.')
     if parsed.scheme == 'smb' and (parsed.query or parsed.fragment):
         raise ValueError('Sonderzeichen im Freigabenamen codieren oder den Server durchsuchen. / Encode special characters in the share name or browse the server.')
+    if parsed.scheme in ('dav', 'davs') and (parsed.query or parsed.fragment):
+        raise ValueError('WebDAV-Adresse ohne Abfrage oder Fragment eingeben. / Enter a WebDAV address without a query or fragment.')
     if any(c.isspace() or c == '\\' for c in parsed.hostname) or parsed.port == 0:
         raise ValueError('Ungültiger Servername oder Port / Invalid server name or port')
+    if parsed.scheme == 'dav' and not loopback(parsed.hostname):
+        raise ValueError('Für WebDAV ist HTTPS erforderlich. / WebDAV requires HTTPS.')
     return value
+
+
+def loopback(host):
+    try:
+        return ip_address(host).is_loopback
+    except ValueError:
+        return host == 'localhost'
 
 
 def is_smb_server(uri):

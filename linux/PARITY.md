@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und zwölf neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und 13 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -30,6 +30,7 @@ Linux-Desktop-Sitzung stehen aus.
 | Hilfe | Der gemeinsame Qt-Hilfedialog öffnet das Online-Handbuch und haenggi.vip auch dann, wenn das lokale Handbuch fehlt. |
 | Serveradresse | Der Qt-Dialog nimmt eine IP-Adresse, Domain oder URI entgegen. Bei einer reinen SMB-Serveradresse zeigt die App die gefundenen Freigaben im selben Dialog. Vollständige Adressen wie SMB-Freigaben und HTTPS-WebDAV öffnen nach dem Einbinden direkt im Dateibereich. Die Linux-Abnahme für die Freigabensuche, Anmeldung und Dateioperationen (SERVER-08, SERVER-10 und SERVER-11) steht aus. |
 | Gespeicherte SMB-Orte | Server und Freigaben können unter Orte gespeichert, umbenannt, ausgeblendet und entfernt werden. Die App verbindet gespeicherte Adressen beim Öffnen erneut und fasst eine eindeutig zugeordnete Einbindung und ihre Verknüpfung zusammen. Die Linux-Paketprüfung für SERVER-12 bleibt offen. |
+| WebDAV und pCloud | GVFS verwendet eine eindeutig passende WebDAV-Einbindung auch bei abweichendem abschliessendem Schrägstrich. Auf gewöhnlichen WebDAV-Freigaben verwendet Entfernen die Wiederherstellung auf der Freigabe. Bei erkannten pCloud-WebDAV-Orten führt die App zum Online-Ort mit Anbieter-Papierkorb. Die Linux-Live-Abnahme für SERVER-10 und SERVER-13 bleibt offen. |
 | Verbindungsstatus | Gespeicherte Cloud- und Serverprofile erscheinen bei den Geräten und Freigaben. Eine Cloud-Leseprüfung unterscheidet aktive, vorübergehend nicht erreichbare und neu anzumeldende Konten. Serverprofile und native Freigaben zeigen ihren Einbindungsstatus. „Neue Verbindung“ und „Erneut anmelden“ öffnen die Einrichtung für den ausgewählten Dienst. Die Linux-Paketprüfung für AUTH-12 bleibt offen. |
 | pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Eine ausdrücklich gestartete Neuanmeldung erhält einen eigenen Ort, damit alte Pfade und Aufträge an der ursprünglichen Verbindung bleiben. Der Live-Dateitest mit einem EU-Konto steht aus. |
 | Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
@@ -100,6 +101,18 @@ Die Tests decken die Auswahl einer Freigabe mit Sonderzeichen, zwischenzeitlich
 geänderte Serveradressen, die anschliessende Navigation im Dateibereich und
 die Meldung bei fehlendem GVFS-Dateipfad ab. Die Serverantworten waren simuliert.
 [SMB-Freigaben im GVFS-Backend](https://github.com/GNOME/gvfs/blob/master/daemon/gvfsbackendsmbbrowse.c)
+
+Für WebDAV und pCloud bestanden auf macOS im Qt-Offscreen-Modus je 58
+ausgewählte Tests aus der Linux-Sammlung und der gemeinsamen Windows-Sammlung.
+Eine simulierte GVFS-Mountliste prüft Wiederverwendung bei Standardport und
+abschliessendem Schrägstrich sowie die Trennung von Pfaden und Konten. Die
+Adressprüfung erlaubt unverschlüsseltes WebDAV nur auf Loopback. Im Qt-Test
+wurde eine kleine Datei auf einer simulierten allgemeinen WebDAV-Freigabe
+entfernt und mit identischen Bytes wiederhergestellt. Der pCloud-EU-Alias
+mit abschliessendem Punkt blockiert die lokale Wiederherstellungsaktion.
+Ein pausierter Auftrag auf diesem Alias hält den Online-Papierkorbvorgang
+zurück. Ein unabhängiger Auftrag bleibt parallel möglich. Die echte
+Serveranmeldung, TLS-Prüfung und Dateimutation über GVFS bleiben offen.
 
 Für gespeicherte SMB-Orte liefen 55 gezielte Linux-Quelltests und 53 Tests
 der gemeinsamen Windows-Sammlung unter macOS im Qt-Offscreen-Modus. Zwei

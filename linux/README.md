@@ -413,9 +413,16 @@ kann es geöffnet werden. **Trennen / Auswerfen** verwendet die sichere Linux-
 Auswerf-Funktion, ohne erzwungenes Unmount. Während eines Dateivorgangs ist dies gesperrt.
 Die Liste und die Schnellzugriffe werden alle fünf Sekunden aktualisiert.
 
-Netzlaufwerke mit `smb://server/freigabe`, `sftp://server/pfad` oder
-`davs://server/pfad` verbinden. Zugangsdaten werden im Systemdialog eingegeben.
-OpenCommander speichert keine Passwörter oder OAuth-Tokens.
+Unter **Verbindungen** lassen sich Netzlaufwerke über IP-Adresse, Domain oder
+vollständige Adresse öffnen. Für WebDAV wähle **WebDAV (HTTPS)** und gib zum
+Beispiel `https://server/pfad/` ein. Eine eindeutig passende WebDAV-Freigabe
+wird auch bei fehlendem abschliessendem Schrägstrich wiederverwendet. GVFS
+fragt die Zugangsdaten im Systemdialog ab. Unverschlüsseltes WebDAV ist nur
+für eine lokale Testadresse auf Loopback zulässig.
+
+Auf gewöhnlichen WebDAV-Freigaben legt **Entfernen** die Datei zur
+Wiederherstellung auf derselben Freigabe ab. Für pCloud verwende den Ort
+**pCloud online** und den Anbieter-Papierkorb.
 
 **Google Drive / OneDrive – Konto hinzufügen** öffnet GNOME Online-Konten.
 Google beziehungsweise Microsoft 365 hinzufügen und den Dateizugriff aktivieren.

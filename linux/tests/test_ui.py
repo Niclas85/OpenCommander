@@ -3885,20 +3885,21 @@ def test_transfer_parallel_buttons_update_the_scheduler_limit(window, monkeypatc
             window.engine.transfers.delete(job['id'])
 
 
-@pytest.mark.parametrize('overlaps', [True, False])
-def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(window, app, monkeypatch, overlaps):
+@pytest.mark.parametrize(('kind', 'placement'), [('onedrive', 'item'), ('onedrive', 'separate'),
+                                                ('pcloud', 'webdav-alias'), ('pcloud', 'separate')])
+def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(window, app, monkeypatch, kind, placement):
     from types import SimpleNamespace
     from PySide6.QtWidgets import QMessageBox, QPushButton
     from opencommander import cloud_trash, history_ui, online_ui
     from opencommander.filesystem import Entry
     from opencommander.operations import FileEngine
 
-    profile = dict(kind='onedrive', id='oc_cloud', name='Test online')
+    profile = dict(kind=kind, id='oc_cloud', name='Test online')
     window.online_profiles = [profile]
     root = online_ui.mount_path(window.state_dir, profile['id'])
     entry = Entry('Folder', root / 'Folder', True)
     config = online_ui.private_config(window.state_dir)
-    config.write_text('[oc_cloud]\ntype = onedrive\n')
+    config.write_text(f'[oc_cloud]\ntype = {kind}\n')
     provider_row = dict(Name=entry.name, Path=entry.name, IsDir=True, Size=-1, ID='provider-folder')
     entry.cloud_stamp = cloud_trash.selection_stamp(
         cloud_trash.configuration_digest(config, 'oc_cloud:', profile['kind']), provider_row)
@@ -3916,7 +3917,14 @@ def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(wind
             return SimpleNamespace(returncode=0)
         return native_run(command, **kwargs)
     monkeypatch.setattr(cloud_trash.subprocess, 'run', run)
-    source = (entry.path if overlaps else root / 'Separate folder') / 'child.txt'
+    alias = window.state_dir.parent / 'DAV'
+    if kind == 'pcloud':
+        window.integration_locations = [dict(id='davs://ewebdav.pcloud.com./', path=str(alias))]
+    if placement == 'webdav-alias':
+        source = alias / 'child.txt'
+    else:
+        source = (entry.path if placement == 'item' else root / 'Separate folder') / 'child.txt'
+    overlaps = placement != 'separate'
     job = dict(id='blocked-test-fixture', created=0, sources=[str(source)],
                directory=str(window.panes[1].directory), status='paused')
     blocker = window.transfers.add(job)
@@ -3937,7 +3945,7 @@ def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(wind
     monkeypatch.setattr(history_ui.QDesktopServices, 'openUrl', lambda url: urls.append(url.toString()) or True)
     next(button for button in card.findChildren(QPushButton)
          if button.text() == window.tr_key('restore_provider_trash')).click()
-    assert urls == [cloud_trash.WEBSITES['onedrive']]
+    assert urls == [cloud_trash.WEBSITES[kind]]
     assert card.undo_button.isHidden()
     card.deleteLater()
 
@@ -3958,6 +3966,34 @@ def test_cloud_sync_location_cannot_fall_back_to_local_recovery(window, monkeypa
     window.run_trash([folder / file.name])
     assert file.read_bytes() == b'original'
     assert window.status.text() == window.tr_key('provider_trash_use_online')
+
+
+@pytest.mark.parametrize('pcloud', [False, True])
+def test_webdav_mount_removal_uses_the_correct_recovery_policy(window, app, tmp_path, pcloud):
+    from opencommander import cloud_trash
+
+    root = tmp_path / 'DAV'
+    root.mkdir()
+    source = root / 'Transfer.txt'
+    source.write_bytes(b'WebDAV fixture')
+    uri = 'davs://EWEBDAV.PCLOUD.COM.:443/' if pcloud else 'davs://nas.example.org/dav/'
+    window.integration_locations = [dict(id=uri, name='DAV', kind='Network / Cloud', path=str(root),
+                                         mounted=True, eject=False, unmount=True)]
+    window.run_trash([source])
+    if pcloud:
+        assert list(cloud_trash.alias_roots(window, 'pcloud')) == [root]
+        assert window.status.text() == window.tr_key('provider_trash_use_online')
+        assert source.read_bytes() == b'WebDAV fixture' and not window.engine.history
+        assert list(root.iterdir()) == [source]
+        return
+    wait(app, lambda: not window.busy and not source.exists())
+    [operation] = window.engine.history
+    [record] = operation['records']
+    recovered = Path(record['destination'])
+    assert recovered.parent.parent == root and recovered.read_bytes() == b'WebDAV fixture'
+    window.undo(operation['id'])
+    wait(app, lambda: not window.busy and source.exists())
+    assert source.read_bytes() == b'WebDAV fixture' and not recovered.exists()
 
 
 def test_terminal_cloud_auth_error_does_not_save_or_mount(window, app, monkeypatch):
