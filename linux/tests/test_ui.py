@@ -1019,7 +1019,7 @@ def test_broken_image_shows_error(window, app, tmp_path):
 
 
 @pytest.mark.parametrize('accept', [False, True])
-def test_default_manager_prompt_once(window, monkeypatch, tmp_path, accept):
+def test_default_manager_prompt_once(window, app, monkeypatch, tmp_path, accept):
     from opencommander import desktop
     from PySide6.QtWidgets import QMessageBox
     from types import SimpleNamespace
@@ -1028,37 +1028,95 @@ def test_default_manager_prompt_once(window, monkeypatch, tmp_path, accept):
     (applications / 'opencommander.desktop').write_text('[Desktop Entry]\n')
     monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path))
     questions, calls = [], []
+    current = ['org.gnome.Nautilus.desktop']
     def question(*args):
         questions.append(args)
         return QMessageBox.Yes if accept else QMessageBox.No
     def run(command, **kwargs):
         calls.append(command)
-        return SimpleNamespace(stdout='opencommander.desktop\n')
+        if command[:2] == ['xdg-mime', 'default']:
+            current[0] = command[2]
+        return SimpleNamespace(stdout=current[0] + '\n')
     monkeypatch.setattr(QMessageBox, 'question', question)
     monkeypatch.setattr(desktop.subprocess, 'run', run)
     desktop.ask_default(window)
     desktop.ask_default(window)
     assert len(questions) == 1
-    assert len(calls) == (2 if accept else 0)
+    wait(app, lambda: window.settings.value('default_manager_prompted', False, type=bool))
+    assert len(calls) == (4 if accept else 0)
     if accept:
-        assert calls[0] == ['xdg-mime', 'default', 'opencommander.desktop', 'inode/directory']
-        assert calls[1][:2] == ['/usr/bin/python3', '-c']
-        assert 'Gio.AppInfo.get_default_for_type' in calls[1][2]
+        assert calls[0][:2] == ['/usr/bin/python3', '-c']
+        assert 'Gio.AppInfo.get_default_for_type' in calls[0][2]
+        assert calls[2] == ['xdg-mime', 'default', 'opencommander.desktop', 'inode/directory']
+        assert window.settings.value(desktop.PREVIOUS_HANDLER) == 'org.gnome.Nautilus.desktop'
 
 
-def test_default_manager_failure_can_retry(window, monkeypatch):
+def test_default_manager_failure_can_retry(window, app, monkeypatch, tmp_path):
     from opencommander import desktop
     from PySide6.QtWidgets import QMessageBox
+    from types import SimpleNamespace
     import subprocess
+    applications = tmp_path / 'applications'
+    applications.mkdir()
+    (applications / 'opencommander.desktop').write_text('[Desktop Entry]\n')
+    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path))
     monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
     warnings = []
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args: warnings.append(args))
-    def fail(*args, **kwargs):
-        raise subprocess.CalledProcessError(1, 'xdg-mime')
+    def fail(command, **kwargs):
+        if command[:2] == ['xdg-mime', 'default']:
+            raise subprocess.CalledProcessError(1, 'xdg-mime')
+        return SimpleNamespace(stdout='org.gnome.Nautilus.desktop\n')
     monkeypatch.setattr(desktop.subprocess, 'run', fail)
     desktop.ask_default(window)
-    assert warnings
+    wait(app, lambda: warnings)
     assert not window.settings.value('default_manager_prompted', False, type=bool)
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Linux user MIME association')
+@pytest.mark.parametrize('external_change', [False, True])
+def test_default_manager_settings_restore_previous_without_overwriting_external_change(window, app, monkeypatch, tmp_path,
+                                                                                       external_change):
+    from types import SimpleNamespace
+    from PySide6.QtCore import QSettings
+    from opencommander import desktop
+    applications = tmp_path / 'applications'
+    applications.mkdir()
+    (applications / desktop.DESKTOP_ID).write_text('[Desktop Entry]\n')
+    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path))
+    previous = 'org.gnome.Nautilus.desktop'
+    current = [previous]
+    edited = []
+
+    def xdg(command, **kwargs):
+        if command[:2] == ['xdg-mime', 'default']:
+            assert command[3] == 'inode/directory'
+            edited.append(command[2])
+            current[0] = command[2]
+        return SimpleNamespace(stdout=current[0] + '\n')
+
+    monkeypatch.setattr(desktop.subprocess, 'run', xdg)
+    window.location_settings()
+    window.location_settings_dialog.default_manager_button.click()
+    settings = window.default_manager_dialog
+    wait(app, lambda: settings.current == previous)
+    settings.enable.click()
+    wait(app, lambda: settings.current == desktop.DESKTOP_ID and settings.restore.isEnabled())
+    saved = QSettings(window.settings.fileName(), QSettings.IniFormat)
+    assert saved.value(desktop.PREVIOUS_HANDLER) == previous
+    if external_change:
+        current[0] = 'org.kde.dolphin.desktop'
+    settings.restore.click()
+    wait(app, lambda: not window.default_manager_pending)
+    if external_change:
+        assert current[0] == settings.current == 'org.kde.dolphin.desktop'
+        assert edited == [desktop.DESKTOP_ID] and not settings.restore.isEnabled()
+        assert settings.message.text() and window.settings.value(desktop.PREVIOUS_HANDLER) == previous
+    else:
+        assert current[0] == settings.current == previous
+        assert edited == [desktop.DESKTOP_ID, previous]
+        assert not window.settings.contains(desktop.PREVIOUS_HANDLER)
+    settings.close()
 
 
 def test_media_navigation_thumbnails_and_toggle(window, app):

@@ -99,10 +99,16 @@ Dateimanager werden soll. Erst bei **Ja** wird die Benutzerzuordnung für
 Bestehende Installationen erhalten diese Nachfrage beim ersten Start nach dem Update.
 Der Menü-Starter muss zuvor mit `install-local.sh` registriert worden sein.
 
+Unter **Einstellungen / Orte → Standard-Dateimanager** siehst du die
+aktuelle Zuordnung. Dort kannst du OpenCommander als Standard aktivieren
+oder den zuvor gespeicherten Standard wiederherstellen. Ändert ein anderes
+Programm die Zuordnung zwischenzeitlich, bleibt dessen Auswahl erhalten.
+
 Ordnerpfade und lokale `file://`-URLs können an die Anwendung übergeben werden.
 Läuft OpenCommander bereits, wird der Ordner an das vorhandene Fenster weitergereicht.
-Dies betrifft die Standard-Zuordnung für Ordner, nicht jedes fest eingebaute
-Dateimanager-Kommando anderer Anwendungen oder die Verwaltung des Desktops.
+Über „Öffnen mit“ im Desktop-Dateimanager lässt sich OpenCommander auch
+gezielt für einen einzelnen Ordner wählen. Die Systemzuordnung gilt für
+Ordneröffnungen durch den Desktop.
 
 ## Funktionen
 

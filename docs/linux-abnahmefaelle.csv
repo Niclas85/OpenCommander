@@ -14,9 +14,10 @@ START-04;Installation, Start und Integration;P1;Standardprogramm ablehnen;"Saube
 4. Ordner im Desktop öffnen";"Bisherige Zuordnung bleibt erhalten; Ablehnung bleibt gespeichert; kein wiederholter Dialog bei jedem Start.";;;;Nicht ausgeführt;;;
 START-05;Installation, Start und Integration;P1;Zweite Instanz und Ordnerübergabe;"Saubere Linux-Testumgebung; separates Benutzerkonto für Desktop-Zuordnung; portable Version und Quellstand 0.3.19.";"1. App mit Testprofil starten
 2. Dieselbe Installation erneut mit Testordner aufrufen
-3. Zweites unabhängiges Profil starten";"Gleiches Profil verwendet vorhandene Instanz und öffnet den Ordner; anderes Profil darf unabhängig starten; keine parallelen Schreiber im selben Journal.";;REG-NAV-04;;Nicht ausgeführt;;;
+3. Den Aufruf beim Start und beim Schliessen der ersten Instanz wiederholen
+4. Zweites unabhängiges Profil starten";"Gleiches Profil verwendet vorhandene Instanz und öffnet den Ordner einmal. Ein Aufruf während eines Zustandswechsels verwendet die nächste erreichbare Instanz. Ein anderes Profil darf unabhängig starten.";"Lokale Qt-Socket-Übergabe mit separaten Prozessen und den Zustandswechseln geprüft. Zusätzlicher Starttest mit dem echten Qt-Hauptfenster im Offscreen-Modus auf macOS. Linux-Paketabnahme offen.";REG-NAV-04;;Nicht ausgeführt;;linux/tests/test_desktop.py::test_existing_instance_accepts_one_folder_after_transition;
 START-06;Installation, Start und Integration;P1;Startargumente und Sonderzeichen;"Saubere Linux-Testumgebung; separates Benutzerkonto für Desktop-Zuordnung; portable Version und Quellstand 0.3.19.";"1. Ordner mit Umlauten, Leerzeichen und Shell-Sonderzeichen anlegen
-2. Per absolutem Pfad und file://-URL öffnen
+2. Per absolutem Pfad und per file://-URL öffnen. Auch file://localhost und Prozentkodierung prüfen
 3. Ungültige URL übergeben";"Gültige Pfade werden unverändert geöffnet; keine Befehlsausführung; ungültige Eingabe führt zu verständlicher Ablehnung ohne Absturz.";;REG-NAV-03;;Nicht ausgeführt;;;
 START-07;Installation, Start und Integration;P1;Einstellungen nach Neustart;"Saubere Linux-Testumgebung; separates Benutzerkonto für Desktop-Zuordnung; portable Version und Quellstand 0.3.19.";"1. Sprache, Theme, Fenstergröße, Pane-Pfade und Baumweite ändern
 2. Geordnet schließen
@@ -26,6 +27,10 @@ START-08;Installation, Start und Integration;P1;Versionswechsel mit bestehendem 
 3. Historie und Warteschlange öffnen";"Profil lesbar; keine verschwundenen Aufträge oder History-Daten; keine zweite aktive Instanz desselben Profils.";;;;Nicht ausgeführt;;;
 START-09;Installation, Start und Integration;P2;Fehlende optionale Komponenten;"Saubere Linux-Testumgebung; separates Benutzerkonto für Desktop-Zuordnung; portable Version und Quellstand 0.3.19.";"1. In Test-VM ffmpeg bzw. Desktop-GIO/Schlüsselbund getrennt nicht verfügbar machen
 2. Betroffene Funktionen öffnen";"Funktion fällt gezielt aus oder erklärt Voraussetzung; lokale Dateiverwaltung bleibt nutzbar; kein stiller unsicherer Ersatz.";;;;Nicht ausgeführt;;;
+START-10;Installation, Start und Integration;P1;Ordnerstandard in den Einstellungen ändern und zurücksetzen;Separates Linux-Testkonto mit registriertem OpenCommander-Starter und einem anderen aktiven Dateimanager.;"1. Unter Einstellungen / Orte den Standard-Dateimanager öffnen und die angezeigte Zuordnung prüfen
+2. OpenCommander aktivieren und einen Ordner über den Desktop öffnen
+3. App erneut starten und den zuvor gespeicherten Standard wiederherstellen
+4. Wieder aktivieren. Während der offene Dialog OpenCommander als Standard anzeigt, extern einen dritten Dateimanager wählen. Anschliessend die Wiederherstellung versuchen";Die Änderung betrifft die Ordnerzuordnung. Der zuvor gespeicherte Standard lässt sich wieder aktivieren. Eine zwischenzeitlich extern geänderte Zuordnung bleibt erhalten.;Qt-Dialog mit simulierten GIO- und XDG-Antworten geprüft. Desktop-Zuordnung auf echtem Linux nachprüfen.;REG-XP-075;;Nicht ausgeführt;;linux/tests/test_ui.py::test_default_manager_settings_restore_previous_without_overwriting_external_change;
 NAV-01;Navigation und Dateibereiche;P0;Unabhängige Bereiche und aktives Ziel;"Datensatz D1 lokal; zwei unterschiedliche Ordner in den beiden Bereichen.";"1. Links und rechts andere Ordner öffnen
 2. Jeweils Bereich aktivieren
 3. Auswahl und Pfad beobachten";"Aktiver Bereich ist klar erkennbar; Navigation ändert nicht ungewollt den anderen Bereich; Aktionen verwenden richtigen Quellbereich.";;;;Nicht ausgeführt;;;

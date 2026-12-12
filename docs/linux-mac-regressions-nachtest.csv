@@ -216,7 +216,7 @@ REG-XP-071;AUTH-06 · Öffnen von iCloud.com verdeckt die Anmeldeanweisung;AUTH-
 REG-XP-072;CLOUD-10 · Warnung nach Freigabeabbruch bleibt in der Statuszeile verborgen;CLOUD-10;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-073;CLOUD-10 · Live-Prüfer verwirft einen gültigen Testpfad oder eine Diagnosezeile;CLOUD-10;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-074;PROP-03 · Alter Ordnerwert bleibt während erneuter Grössenberechnung sichtbar;PROP-03;cross-platform-regressions.md;Nicht geprüft;;;;;;
-REG-XP-075;START-03 · Erfolgsmeldung ohne bestätigte Ordnerzuordnung;START-03;cross-platform-regressions.md;Nicht geprüft;;;;;;
+REG-XP-075;START-03 · Erfolgsmeldung ohne bestätigte Ordnerzuordnung;START-03, START-10;cross-platform-regressions.md;Nicht geprüft;;Qt prüft die wirksame Ordnerzuordnung vor und nach der Änderung mit simuliertem Desktop. Ein extern gesetzter Standard bleibt erhalten.;;;linux/tests/test_ui.py;Linux-Paketprüfung der echten Zuordnung offen.
 REG-XP-076;MEDIA-09, MEDIA-12 · Thumbnail-Decoder akzeptiert Datei über 32 MiB;MEDIA-09, MEDIA-12;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-077;MEDIA-09 · Thumbnail-Prüfer verwechselt einen fremden Abschluss mit der Zieldatei;MEDIA-09;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-078;AUTH-06 · iCloud-Assistent verwechselt einen Netzausfall mit fehlendem Webzugriff;AUTH-06;cross-platform-regressions.md;Nicht geprüft;;;;;;

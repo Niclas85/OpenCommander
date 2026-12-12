@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QApplication
 from .ui import MainWindow
 from . import __version__
 from .platform_support import PLATFORM_NAME, data_directory
-from .desktop import ask_default, folder_argument, socket_name, forward, listen
+from .desktop import ask_default, claim_instance, folder_argument, socket_name, listen
 
 
 def main():
@@ -48,13 +48,15 @@ def main():
     app.setOrganizationName('OpenCommander')
     app.setStyle('Fusion')
     lock = QLockFile(str(state / 'session.lock'))
-    if not lock.tryLock(0):
-        if forward(socket_name(state), args.left):
-            return 0
-        print('OpenCommander is already using this profile. Please close the older version and restart.', file=sys.stderr)
+    name = socket_name(state)
+    instance = claim_instance(lock, name, args.left)
+    if instance == 'forwarded':
+        return 0
+    if instance != 'primary':
+        print('OpenCommander could not open this profile or contact its window.', file=sys.stderr)
         return 1
     window = MainWindow(state, args.left, args.right)
-    server = listen(window, socket_name(state))
+    server = listen(window, name)
     window.show()
     if not args.smoke_test and not args.screenshot:
         QTimer.singleShot(500, lambda: ask_default(window))

@@ -3,21 +3,35 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
+import time
 
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QLockFile, QSettings, Qt, QUrl
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton, QVBoxLayout
 from .platform_support import host_environment
 
 
+DESKTOP_ID = 'opencommander.desktop'
+DIRECTORY_TYPE = 'inode/directory'
+PREVIOUS_HANDLER = 'previous_directory_handler'
+
+
 def folder_argument(value):
-    if value.startswith('file:'):
-        url = QUrl(value)
-        if not url.isLocalFile() or (os.name != 'nt' and url.host() not in ('', 'localhost')):
+    if not isinstance(value, str) or not value or '\0' in value:
+        raise ValueError('Invalid folder path.')
+    if value.lower().startswith('file:'):
+        url = QUrl(value, QUrl.StrictMode)
+        if (not url.isValid() or not url.isLocalFile() or url.hasQuery() or url.hasFragment() or
+                url.userInfo() or url.port() != -1 or (os.name != 'nt' and url.host() not in ('', 'localhost'))):
             raise ValueError('Only local folder URLs are supported.')
+        if url.host().lower() == 'localhost':
+            url.setHost('')
         value = url.toLocalFile()
-    elif '://' in value:
+        if not os.path.isabs(value) or '\0' in value:
+            raise ValueError('Folder URLs must use an absolute path.')
+    elif not os.path.isabs(value) and '://' in value:
         raise ValueError('Use Connections for network addresses.')
     return Path(os.path.abspath(os.path.expanduser(value)))
 
@@ -27,15 +41,44 @@ def socket_name(state):
 
 
 def forward(name, folder):
+    """Return None only when it is safe to retry without opening a folder twice."""
     client = QLocalSocket()
     client.connectToServer(name)
-    if not client.waitForConnected(1500):
+    try:
+        if not client.waitForConnected(150):
+            return None
+        client.write(json.dumps({'folder': str(folder) if folder else None}).encode() + b'\n')
+        client.flush()
+        deadline = time.monotonic() + 3
+        response = bytearray()
+        while remaining := max(0, int((deadline - time.monotonic()) * 1000)):
+            if client.bytesAvailable() or client.waitForReadyRead(remaining):
+                response.extend(bytes(client.readAll()))
+                if b'\n' in response:
+                    if response == b'RETRY\n':
+                        return None
+                    return response == b'OK\n'
+            else:
+                break
         return False
-    client.write(json.dumps({'folder': str(folder) if folder else None}).encode() + b'\n')
-    client.flush()
-    if not client.waitForReadyRead(2000):
-        return False
-    return bytes(client.readAll()) == b'OK\n'
+    finally:
+        client.abort()
+
+
+def claim_instance(lock, name, folder, *, wait_seconds=5):
+    """Distinguish startup and shutdown gaps from a refused folder request."""
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        if lock.tryLock(0):
+            return 'primary'
+        if lock.error() != QLockFile.LockFailedError:
+            return 'failed'
+        received = forward(name, folder)
+        if received is not None:
+            return 'forwarded' if received else 'failed'
+        if time.monotonic() >= deadline:
+            return 'failed'
+        time.sleep(.05)
 
 
 def listen(window, name):
@@ -55,14 +98,21 @@ def listen(window, name):
                     return
                 try:
                     request = json.loads(buffer.split(b'\n')[0])
-                    if request.get('folder'):
-                        window.active.navigate(folder_argument(request['folder']))
-                    window.showNormal()
+                    if window.closing:
+                        client.write(b'RETRY\n')
+                        client.disconnectFromServer()
+                        return
+                    folder = request.get('folder')
+                    if folder is not None:
+                        window.active.navigate(folder_argument(folder))
+                    if window.isMinimized():
+                        window.setWindowState(window.windowState() & ~Qt.WindowMinimized)
+                    window.show()
                     window.raise_()
                     window.activateWindow()
                     client.write(b'OK\n')
                     client.flush()
-                except (ValueError, TypeError, AttributeError):
+                except (OSError, ValueError, TypeError, AttributeError):
                     client.write(b'ERROR\n')
                 client.disconnectFromServer()
             client.readyRead.connect(read)
@@ -75,12 +125,194 @@ def listen(window, name):
     return server
 
 
+def directory_handler():
+    # GIO uses the desktop association lookup, including valid quoted launchers.
+    query = ['/usr/bin/python3', '-c',
+             'from gi.repository import Gio; '
+             'app = Gio.AppInfo.get_default_for_type("inode/directory", False); '
+             'print(app.get_id() if app and app.get_id() else "")']
+    options = dict(check=True, timeout=7, env=host_environment(), capture_output=True, text=True)
+    try:
+        result = subprocess.run(query, **options)
+    except (OSError, subprocess.SubprocessError):
+        result = subprocess.run(['xdg-mime', 'query', 'default', DIRECTORY_TYPE], **options)
+    return result.stdout.strip()
+
+
+def valid_desktop_id(value):
+    return isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*\.desktop', value) is not None
+
+
+def manager_task(window, work, finished):
+    from .ui import Task
+
+    task = Task(work)
+    task.signals.result.connect(finished, Qt.QueuedConnection)
+    window.start_background(task)
+
+
+def change_directory_handler(window, *, restore=False, finished):
+    if window.closing or getattr(window, 'default_manager_pending', False):
+        return False
+    settings = window.settings
+    de = window.language == 'de'
+    desired = settings.value(PREVIOUS_HANDLER, '') if restore else DESKTOP_ID
+    if restore and (not valid_desktop_id(desired) or desired == DESKTOP_ID):
+        return False
+    window.default_manager_pending = True
+
+    def complete(value, error):
+        window.default_manager_pending = False
+        if not error:
+            settings.setValue('default_manager_prompted', True)
+            if restore:
+                settings.remove(PREVIOUS_HANDLER)
+            settings.sync()
+        if not window.closing:
+            finished(value, error)
+
+    def choose(current, error):
+        if window.closing:
+            window.default_manager_pending = False
+            return
+        if error:
+            complete(current, error)
+            return
+        if restore and current != DESKTOP_ID:
+            complete(current, RuntimeError('Die Standardzuordnung wurde ausserhalb der App geändert.' if de else
+                                           'The default was changed outside OpenCommander.'))
+            return
+        if current == desired:
+            complete(current, None)
+            return
+        if not restore:
+            settings.setValue(PREVIOUS_HANDLER, current if valid_desktop_id(current) else '')
+            settings.sync()
+            if settings.status() != QSettings.NoError:
+                complete(current, RuntimeError('Der vorherige Standard konnte nicht gespeichert werden.' if de else
+                                               'The previous default could not be saved.'))
+                return
+
+        def apply():
+            if directory_handler() != current:
+                raise RuntimeError('Die Standardzuordnung hat sich inzwischen geändert.' if de else
+                                   'The default folder application has since changed.')
+            subprocess.run(['xdg-mime', 'default', desired, DIRECTORY_TYPE], check=True, timeout=7,
+                           env=host_environment(), capture_output=True)
+            if directory_handler() != desired:
+                raise RuntimeError('Der Desktop hat die Zuordnung nicht übernommen.' if de else
+                                   'The desktop did not apply the folder association.')
+            return desired
+
+        manager_task(window, apply, complete)
+
+    def inspect():
+        if not restore:
+            data = Path(os.environ.get('XDG_DATA_HOME', ''))
+            if not data.is_absolute():
+                data = Path.home() / '.local/share'
+            if not (data / 'applications' / DESKTOP_ID).is_file():
+                raise RuntimeError('Bitte zuerst install-local.sh im Anwendungspaket ausführen.' if de else
+                                   'Run install-local.sh in the application package first.')
+        return directory_handler()
+
+    manager_task(window, inspect, choose)
+    return True
+
+
+class DefaultManagerDialog(QDialog):
+    def __init__(self, window):
+        super().__init__(window)
+        self.window = window
+        self.query_pending = False
+        self.current = None
+        layout = QVBoxLayout(self)
+        self.status = QLabel()
+        self.status.setTextFormat(Qt.PlainText)
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.message = QLabel()
+        self.message.setTextFormat(Qt.PlainText)
+        self.message.setWordWrap(True)
+        layout.addWidget(self.message)
+        self.enable = QPushButton()
+        self.restore = QPushButton()
+        self.close_button = QPushButton()
+        for button in (self.enable, self.restore, self.close_button):
+            layout.addWidget(button)
+        self.enable.clicked.connect(lambda: self.change(False))
+        self.restore.clicked.connect(lambda: self.change(True))
+        self.close_button.clicked.connect(self.close)
+        self.resize(445, 200)
+
+    def update_status(self):
+        de = self.window.language == 'de'
+        self.setWindowTitle('Standard-Dateimanager' if de else 'Default file manager')
+        self.enable.setText('OpenCommander als Standard verwenden' if de else 'Make OpenCommander the default')
+        self.restore.setText('Vorherigen Standard wiederherstellen' if de else 'Restore previous default')
+        self.close_button.setText('Schliessen' if de else 'Close')
+        busy = self.query_pending or getattr(self.window, 'default_manager_pending', False)
+        active = self.current == DESKTOP_ID
+        previous = self.window.settings.value(PREVIOUS_HANDLER, '')
+        self.enable.setEnabled(not busy and not active)
+        self.restore.setEnabled(not busy and active and valid_desktop_id(previous) and previous != DESKTOP_ID)
+        if busy:
+            status = 'Ordnerzuordnung wird geprüft …' if de else 'Checking folder association …'
+        elif active:
+            status = 'OpenCommander öffnet Ordner standardmässig.' if de else 'OpenCommander is the default for folders.'
+        elif self.current:
+            status = ('Aktueller Standard ist ' if de else 'The current default is ') + self.current
+        elif self.current == '':
+            status = 'Kein Standard für Ordner gesetzt.' if de else 'No default is set for folders.'
+        else:
+            status = 'Standard für Ordner konnte nicht ermittelt werden.' if de else 'Could not check the default for folders.'
+        self.status.setText(status)
+
+    def refresh(self):
+        if self.window.closing:
+            return
+        if self.query_pending or getattr(self.window, 'default_manager_pending', False):
+            self.update_status()
+            return
+        self.query_pending = True
+        self.update_status()
+
+        def done(value, error):
+            self.query_pending = False
+            self.current = value
+            self.message.setText(str(error) if error else '')
+            self.update_status()
+
+        manager_task(self.window, directory_handler, done)
+
+    def change(self, restore):
+        def done(value, error):
+            self.current = value
+            self.message.setText(str(error) if error else '')
+            self.update_status()
+        if change_directory_handler(self.window, restore=restore, finished=done):
+            self.message.clear()
+            self.update_status()
+
+
+def show_default_manager(window):
+    if window.closing:
+        return
+    if not hasattr(window, 'default_manager_dialog'):
+        window.default_manager_dialog = DefaultManagerDialog(window)
+    dialog = window.default_manager_dialog
+    dialog.refresh()
+    dialog.show()
+    dialog.raise_()
+
+
 def ask_default(window):
     if os.name == 'nt':
         from .windows_shell import ask_default as windows_default
         return windows_default(window)
     settings = window.settings
-    if settings.value('default_manager_prompted', False, type=bool):
+    if (settings.value('default_manager_prompted', False, type=bool) or
+            getattr(window, 'default_manager_pending', False) or window.closing):
         return
     de = window.language == 'de'
     title = 'Standard-Dateimanager' if de else 'Default file manager'
@@ -89,30 +321,12 @@ def ask_default(window):
     answer = QMessageBox.question(window, title, question,
                                   QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
     if answer == QMessageBox.Yes:
-        try:
-            data = Path(os.environ.get('XDG_DATA_HOME', str(Path.home() / '.local/share')))
-            if not (data / 'applications/opencommander.desktop').is_file():
-                raise RuntimeError('Bitte zuerst install-local.sh im Anwendungspaket ausführen.' if de
-                                   else 'Run install-local.sh in the application package first.')
-            subprocess.run(['xdg-mime', 'default', 'opencommander.desktop', 'inode/directory'],
-                           check=True, timeout=10, env=host_environment(), capture_output=True)
-            # GIO follows GNOME's real association lookup. Some xdg-mime versions
-            # incorrectly reject a valid quoted Exec path during their query.
-            query = ['/usr/bin/python3', '-c',
-                     'from gi.repository import Gio; '
-                     'app = Gio.AppInfo.get_default_for_type("inode/directory", False); '
-                     'print(app.get_id() if app else "")']
-            try:
-                result = subprocess.run(query, check=True, timeout=10, env=host_environment(),
-                                        capture_output=True, text=True)
-            except (OSError, subprocess.SubprocessError):
-                result = subprocess.run(['xdg-mime', 'query', 'default', 'inode/directory'],
-                                        check=True, timeout=10, env=host_environment(),
-                                        capture_output=True, text=True)
-            if result.stdout.strip() != 'opencommander.desktop':
-                raise RuntimeError('Die Zuordnung wurde nicht übernommen.' if de else 'Association was not applied.')
-        except (OSError, subprocess.SubprocessError, RuntimeError) as error:
-            QMessageBox.warning(window, title, str(error))
-            return
-    settings.setValue('default_manager_prompted', True)
-    settings.sync()
+        def done(_, error):
+            if error:
+                QMessageBox.warning(window, title, str(error))
+            if hasattr(window, 'default_manager_dialog'):
+                window.default_manager_dialog.refresh()
+        change_directory_handler(window, finished=done)
+    else:
+        settings.setValue('default_manager_prompted', True)
+        settings.sync()

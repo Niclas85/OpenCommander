@@ -10,10 +10,13 @@ fi
 python3 - "$task_root" <<'PY'
 from pathlib import Path
 import os, sys, re
+from tempfile import NamedTemporaryFile
 root = Path(sys.argv[1])
 if any(ord(character) < 32 for character in str(root)):
     raise SystemExit('The package path must not contain control characters.')
-data = Path(os.environ.get('XDG_DATA_HOME', str(Path.home() / '.local/share')))
+data = Path(os.environ.get('XDG_DATA_HOME', ''))
+if not data.is_absolute():
+    data = Path.home() / '.local/share'
 applications = data / 'applications'
 applications.mkdir(parents=True, exist_ok=True)
 # Desktop Entry Exec has its own escaping rules, independent of shell quoting.
@@ -24,8 +27,16 @@ def exec_quote(value):
 icon = root / '_internal/opencommander/assets/opencommander.png'
 entry = '[Desktop Entry]\nType=Application\nName=OpenCommander\nComment=Two-pane file manager\n'
 entry += 'Exec=' + exec_quote(str(root / 'opencommander')) + ' %u\n'
-entry += 'Icon=' + str(icon) + '\nTerminal=false\nMimeType=inode/directory;\nCategories=System;FileManager;\nStartupNotify=true\n'
+entry += 'Icon=' + str(icon).replace('\\', '\\\\') + '\nTerminal=false\nMimeType=inode/directory;\nCategories=System;FileManager;\nStartupNotify=true\n'
 path = applications / 'opencommander.desktop'
-path.write_text(entry)
+staged = None
+try:
+    with NamedTemporaryFile(mode='w', encoding='utf-8', dir=applications, prefix='.opencommander-', delete=False) as output:
+        staged = Path(output.name)
+        output.write(entry)
+    os.replace(staged, path)
+finally:
+    if staged is not None:
+        staged.unlink(missing_ok=True)
 print('Desktop launcher:', path)
 PY

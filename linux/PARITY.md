@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und 23 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und 24 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -28,6 +28,7 @@ Linux-Desktop-Sitzung stehen aus.
 | Bereich | Stand dieses Abgleichs |
 | --- | --- |
 | Hilfe | Der gemeinsame Qt-Hilfedialog öffnet das Online-Handbuch und haenggi.vip auch dann, wenn das lokale Handbuch fehlt. |
+| Ordner aus dem Desktop öffnen | Der Linux-Starter registriert den Ordner-Dateityp im Benutzerkonto. Die App übernimmt lokale Ordner-URLs in der vorhandenen Instanz und wartet bei Start- und Schliessübergängen auf eine erreichbare Instanz. Die Einstellungen zeigen die aktuelle Zuordnung und können den vorherigen Ordnerstandard wiederherstellen. Die Linux-Paketabnahme für START-02 bis START-06 und START-10 bleibt offen. |
 | Serveradresse | Der Qt-Dialog nimmt eine IP-Adresse, Domain oder URI entgegen. Bei einer reinen SMB-Serveradresse zeigt die App die gefundenen Freigaben im selben Dialog. Vollständige Adressen wie SMB-Freigaben und HTTPS-WebDAV öffnen nach dem Einbinden direkt im Dateibereich. Die Linux-Abnahme für die Freigabensuche, Anmeldung und Dateioperationen (SERVER-08, SERVER-10 und SERVER-11) steht aus. |
 | Gespeicherte SMB-Orte | Server und Freigaben können unter Orte gespeichert, umbenannt, ausgeblendet und entfernt werden. Die App verbindet gespeicherte Adressen beim Öffnen erneut und fasst eine eindeutig zugeordnete Einbindung und ihre Verknüpfung zusammen. Die Linux-Paketprüfung für SERVER-12 bleibt offen. |
 | WebDAV und pCloud | GVFS verwendet eine eindeutig passende WebDAV-Einbindung auch bei abweichendem abschliessendem Schrägstrich. Auf gewöhnlichen WebDAV-Freigaben verwendet Entfernen die Wiederherstellung auf der Freigabe. Bei erkannten pCloud-WebDAV-Orten führt die App zum Online-Ort mit Anbieter-Papierkorb. Die Linux-Live-Abnahme für SERVER-10 und SERVER-13 bleibt offen. |
@@ -311,6 +312,18 @@ Linux-Quelltests und 68 Tests der gemeinsamen Windows-Sammlung. Zwei
 POSIX-Fälle wurden in der Windows-Sammlung übersprungen. Der Live-Test
 mit USB und iPhone am Linux-Paket steht aus.
 [GVFS-AFC-Implementierung](https://github.com/GNOME/gvfs/blob/master/monitor/afc/afcvolume.c)
+
+Für START-05 und START-06 wurde die Ordnerübergabe mit zwei Qt-Prozessen
+beim verzögerten Start und während des Schliessens geprüft. Der tatsächliche
+Qt-Hauptprozess öffnete im Offscreen-Modus eine `file://localhost`-URL mit
+Umlaut, Raute und Prozentzeichen im vorhandenen Fenster und zeigte die
+Testdatei an. Die isolierte Installation ersetzte den Starter atomar. Die
+Tests für START-03, START-04 und START-10 verwendeten simulierte
+GIO- und XDG-Antworten. Die native Ordnerzuordnung und der Start aus einem
+Linux-Dateimanager stehen aus. Auf macOS bestanden 36 gezielte Linux-Quelltests
+und 33 Tests der gemeinsamen Windows-Sammlung. Drei Linux-spezifische
+Startdialogfälle wurden dort übersprungen.
+[Freedesktop-Spezifikation der Standardanwendung](https://specifications.freedesktop.org/mime-apps/latest/default.html)
 
 ## Frühere Referenz vom 10.10.2026
 

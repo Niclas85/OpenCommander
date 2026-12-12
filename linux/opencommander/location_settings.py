@@ -73,6 +73,12 @@ class LocationSettingsDialog(QDialog):
         self.connections_button = QPushButton()
         self.connections_button.clicked.connect(lambda: (self.accept(), main.connections()))
         layout.addWidget(self.connections_button)
+        if os.name != 'nt':
+            from .desktop import show_default_manager
+            self.default_manager_button = QPushButton()
+            self.default_manager_button.setObjectName('DefaultManagerSettings')
+            self.default_manager_button.clicked.connect(lambda: (self.accept(), show_default_manager(main)))
+            layout.addWidget(self.default_manager_button)
         self.reload_locations(locations)
         self.retranslate()
         self.table.itemChanged.connect(self.save)
@@ -92,6 +98,8 @@ class LocationSettingsDialog(QDialog):
         self.smb_edit_button.setText('SMB-Adresse ändern …' if self.de else 'Edit SMB address …')
         self.online_button.setText('Online-Orte verwalten …' if self.de else 'Manage online locations …')
         self.connections_button.setText('Verbindungen verwalten …' if self.de else 'Manage connections …')
+        if hasattr(self, 'default_manager_button'):
+            self.default_manager_button.setText('Standard-Dateimanager …' if self.de else 'Default file manager …')
         self.table.setHorizontalHeaderLabels(['Sichtbar', 'Name', 'Pfad'] if self.de else ['Visible', 'Name', 'Path'])
         self.help_label.setText('Orte oben durch Ziehen oder per Rechtsklick umsortieren.\n'
                                'Nur Verknüpfungen werden geändert; Dateien bleiben erhalten.' if self.de
