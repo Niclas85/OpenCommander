@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 import os
 import re
@@ -56,31 +56,71 @@ def listing(directory: Path, hidden=False, cancel=None):
     return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
 
 
+@dataclass
+class ArchiveFolder:
+    name: str
+    parent: int
+    children: dict[str, int] = field(default_factory=dict)
+    ordered: tuple[int, ...] = ()
+    row: int = 0
+
+
 class ArchiveRows(list):
-    def __init__(self, rows, stamp):
+    def __init__(self, rows, stamp, folders):
         super().__init__(rows)
         self.stamp = stamp
+        self.folders = folders
 
 
-def archive_listing(path: Path, prefix=''):
+def archive_listing(path: Path, prefix='', *, hidden=False, cancel=None):
+    from .archives import ARCHIVE_MEMBER_MISSING, archive_snapshot, member_path, member_timestamp
+    from .operations import Cancelled, SafetyError
+
     result = {}
-    from .archives import archive_snapshot, member_timestamp
+    folders = [ArchiveFolder(path.name, -1)]
+    found = not prefix
     with archive_snapshot(path) as (archive, stamp):
         for item in checked_members(archive):
-            if not item.filename.startswith(prefix):
+            if cancel is not None and cancel.is_set():
+                raise Cancelled('Abgebrochen / Cancelled')
+            filename = member_path(item)
+            parts = filename.rstrip('/').split('/')
+            parent = 0
+            for name in (parts if item.is_dir() else parts[:-1]):
+                if not hidden and name.startswith('.'):
+                    break
+                children = folders[parent].children
+                if name not in children:
+                    children[name] = len(folders)
+                    folders.append(ArchiveFolder(name, parent))
+                parent = children[name]
+
+            if not filename.startswith(prefix):
                 continue
-            remainder = item.filename[len(prefix):].rstrip('/')
+            found = True
+            remainder = filename[len(prefix):].rstrip('/')
             if not remainder:
                 continue
             name, separator, _ = remainder.partition('/')
+            if not hidden and name.startswith('.'):
+                continue
             directory = bool(separator) or item.is_dir()
-            if separator and name in result:
+            existing = result.get(name)
+            if existing and existing.directory != directory:
+                raise SafetyError('Datei und Ordner verwenden denselben Archivpfad. / File and folder share an archive path.')
+            if separator and existing:
                 continue  # An explicit directory header has its own timestamp.
             modified = (member_timestamp(item) or 0) if not separator else 0
             result[name] = Entry(name, path, directory, item.file_size if not directory else 0, modified,
                                  member=prefix + name + ('/' if directory else ''), archive_stamp=stamp)
+    if not found:
+        raise SafetyError(ARCHIVE_MEMBER_MISSING)
+    for folder in folders:
+        folder.ordered = tuple(folder.children[name] for name in sorted(folder.children, key=str.casefold))
+        for row, child in enumerate(folder.ordered):
+            folders[child].row = row
     rows = sorted(result.values(), key=lambda e: (not e.directory, e.name.casefold()))
-    return ArchiveRows(rows, stamp)
+    return ArchiveRows(rows, stamp, folders)
 
 
 @dataclass(frozen=True)

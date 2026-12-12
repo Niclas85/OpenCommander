@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QListWidgetItem, QStyle, QFrame, QCheckBox)
 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
+from .archive_tree import ArchiveTree
 from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
 from .operations import FileEngine, SafetyError, Cancelled, exists, unique_path, checked_members
 from .i18n import text
@@ -381,6 +382,8 @@ class FolderTree(QTreeView):
         self.drop_hover.leave(event)
 
     def drop_target(self, point):
+        if self.pane.archive:
+            return None
         index = self.indexAt(point)
         model = self.pane.tree_model
         if (not self.viewport().rect().contains(point) or not index.isValid() or
@@ -455,6 +458,8 @@ class Pane(QFrame):
         self.tree_heading.setObjectName('paneSectionHeading')
         tree_layout.addWidget(self.tree_heading)
         tree_layout.addWidget(self.tree)
+        self.archive_tree = ArchiveTree(self)
+        tree_layout.addWidget(self.archive_tree)
         splitter.addWidget(tree_area)
         right = QFrame()
         right.setObjectName('paneSection')
@@ -592,6 +597,10 @@ class Pane(QFrame):
             elif not archive and not previous_archive and previous_directory != directory and previous_directory.parent == directory:
                 self.return_selection = previous_directory.name
         self.directory, self.archive, self.prefix = directory, archive, prefix
+        if archive:
+            self.archive_tree.prepare(archive)
+        self.tree.setVisible(archive is None)
+        self.archive_tree.setVisible(archive is not None)
         self.main.activate(self if activate else self.main.active or self)
         if remember:
             del self.navigation[self.nav_index + 1:]
@@ -619,7 +628,7 @@ class Pane(QFrame):
         self.sync_tree()
 
     def sync_tree(self):
-        if self.remote or getattr(self.main, "closing", False):
+        if self.archive or self.remote or getattr(self.main, "closing", False):
             return
         index = self.tree_model.index(str(self.directory))
         if index.isValid():
@@ -635,8 +644,11 @@ class Pane(QFrame):
         marker = value.find('!/')
         if marker >= 0 and is_archive(value[:marker]):
             archive = Path(value[:marker])
-            prefix = value[marker + 2:]
-            self.navigate(archive.parent, archive, prefix.rstrip('/') + '/' if prefix else '')
+            prefix = PurePosixPath(value[marker + 2:])
+            if prefix.is_absolute() or '..' in prefix.parts or '\\' in str(prefix):
+                self.message.setText('Ungültiger Archivpfad. / Invalid archive path.')
+                return
+            self.navigate(archive.parent, archive, str(prefix) + '/' if prefix.parts else '')
         else:
             self.navigate(Path(value))
 
@@ -746,7 +758,7 @@ class Pane(QFrame):
                 rows = list_cloud(self.main, profile, directory, cancel)
                 return CloudRows([entry for entry in rows if hidden or not entry.name.startswith('.')],
                                  getattr(rows, 'warning', ''))
-            return archive_listing(archive, prefix) if archive else listing(directory, hidden, cancel=cancel)
+            return archive_listing(archive, prefix, hidden=hidden, cancel=cancel) if archive else listing(directory, hidden, cancel=cancel)
         task = Task(work)
         def done(entries, error):
             timer.stop()
@@ -767,6 +779,11 @@ class Pane(QFrame):
             if not preserved:
                 self.model.replace(entries or [])
             self.archive_stamp = getattr(entries, 'stamp', None)
+            if archive:
+                if error or self.archive_stamp is None:
+                    self.archive_tree.clear()
+                else:
+                    self.archive_tree.reveal(archive, entries, prefix, hidden)
             if not error:
                 self.listed_location = (directory, archive, prefix)
                 for row, entry in enumerate(self.model.entries):
@@ -851,6 +868,7 @@ class Pane(QFrame):
 
     def retranslate(self):
         self.tree_heading.setText(self.main.tr_key('tree'))
+        self.archive_tree.setAccessibleName('Archivordner' if self.main.language == 'de' else 'Archive folders')
         self.files_heading.setText(self.main.tr_key('files'))
         self.filter.setPlaceholderText(self.main.tr_key('filter'))
         de = self.main.language == 'de'
@@ -2959,7 +2977,7 @@ class MainWindow(QMainWindow):
             QToolButton[actionKind="zip"], QToolButton[actionKind="extract"], QToolButton[actionKind="undo"] {{ background: {'#4b3514' if self.dark else '#fff4d8'}; color: {gold}; border-color: {gold}; }}
             QToolButton[actionKind="history"] {{ background: {inset}; }}
             QWidget#actionToolbar QToolButton:hover, QWidget#actionToolbar QPushButton:hover {{ background: {selection}; }}
-            QWidget#actionToolbar QToolButton:disabled {{ color: {muted}; border-color: {border}; }}
+            QWidget#actionToolbar QToolButton:disabled, QWidget#actionToolbar QPushButton:disabled {{ color: {muted}; border-color: {border}; }}
             QPushButton#place, QPushButton#unmountedDevice {{ background: {inset}; color: {blue}; padding: 3px 8px; }}
             QCheckBox {{ spacing: 7px; padding: 4px; }}
             QCheckBox::indicator {{ width: 18px; height: 18px; border: 1px solid {border}; border-radius: 4px; background: {inset}; }}

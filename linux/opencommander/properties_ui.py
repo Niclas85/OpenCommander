@@ -8,7 +8,8 @@ if os.name != 'nt':
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextEdit, QPushButton
 from shiboken6 import isValid
-from .archives import archive_format, archive_snapshot, file_member, member_timestamp
+from .archives import (ARCHIVE_MEMBER_MISSING, archive_format, archive_snapshot, file_member,
+                       member_path, member_timestamp)
 from .controls import size_desktop_dialog
 from .integrations import invoke
 from .operations import SafetyError, checked_members
@@ -21,10 +22,16 @@ def archive_properties(entry):
         entries = checked_members(archive)
         if entry.directory:
             prefix = entry.member.rstrip('/') + '/'
-            contents = [item for item in entries if item.filename.startswith(prefix) and item.filename != prefix]
-            directory = next((item for item in entries if item.filename == prefix and item.is_dir()), None)
+            contents = []
+            directory = None
+            for item in entries:
+                name = member_path(item)
+                if name == prefix:
+                    directory = item
+                elif name.startswith(prefix):
+                    contents.append(item)
             if not contents and directory is None:
-                raise SafetyError('Archiveintrag fehlt. Ansicht neu laden. / Archive member missing. Reload the folder.')
+                raise SafetyError(ARCHIVE_MEMBER_MISSING)
             data.update(archive_bytes=sum(item.file_size for item in contents if not item.is_dir()),
                         archive_entries=len(contents), modified=member_timestamp(directory) if directory else None)
         else:

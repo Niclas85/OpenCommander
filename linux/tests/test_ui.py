@@ -3021,6 +3021,141 @@ def test_up_selects_archive_folder_and_archive_file(window, app):
     assert pane.selected()[0].path == archive
 
 
+@pytest.mark.parametrize('suffix', ['.zip', '.tar'])
+def test_archive_tree_follows_navigation_visibility_and_refresh(window, app, tmp_path, suffix):
+    import io
+    import tarfile
+    import zipfile
+
+    def write(path, files):
+        if suffix == '.zip':
+            with zipfile.ZipFile(path, 'w') as stream:
+                for name in files:
+                    stream.writestr(name, '' if name.endswith('/') else 'fixture')
+        else:
+            with tarfile.open(path, 'w') as stream:
+                for name in files:
+                    item = tarfile.TarInfo(name)
+                    if name.endswith('/'):
+                        item.type = tarfile.DIRTYPE
+                        stream.addfile(item)
+                    else:
+                        item.size = 7
+                        stream.addfile(item, io.BytesIO(b'fixture'))
+
+    pane, other = window.panes
+    directory = pane.directory
+    initial_other = other.location()
+    archive = directory / ('Fixture' + suffix)
+    write(archive, ('Documents/Long folder/Read me.txt', 'Empty/', '.private/hidden.txt'))
+    pane.navigate(directory, archive)
+    wait(app, lambda: getattr(pane, 'listed_location', None) == pane.location())
+    tree = pane.archive_tree
+    model = tree.model()
+    root = model.index_for_prefix('')
+    assert tree.isVisible() and pane.tree.isHidden()
+    assert tree.currentIndex() == root and root.data() == archive.name and tree.isExpanded(root)
+    documents = model.index_for_prefix('Documents/')
+    empty = model.index_for_prefix('Empty/')
+    assert documents.isValid() and empty.isValid() and model.rowCount(empty) == 0
+    assert not model.index_for_prefix('.private/').isValid()
+
+    QTest.mouseClick(tree.viewport(), Qt.LeftButton, pos=tree.visualRect(documents).center())
+    wait(app, lambda: pane.prefix == 'Documents/' and pane.listed_location == pane.location())
+    tree.expand(documents)
+    subfolder = model.index_for_prefix('Documents/Long folder/')
+    tree.setCurrentIndex(subfolder)
+    tree.setFocus()
+    QTest.keyClick(tree, Qt.Key_Return)
+    wait(app, lambda: pane.prefix == 'Documents/Long folder/' and pane.listed_location == pane.location())
+    assert [item.name for item in pane.model.entries] == ['Read me.txt']
+    assert tree.currentIndex() == subfolder and other.location() == initial_other
+    assert not tree.acceptDrops() and pane.tree.drop_target(pane.tree.viewport().rect().center()) is None
+
+    pane.travel(-1)
+    wait(app, lambda: pane.prefix == 'Documents/' and pane.listed_location == pane.location())
+    assert tree.currentIndex() == documents and tree.isExpanded(documents)
+    pane.travel(1)
+    wait(app, lambda: pane.prefix == 'Documents/Long folder/' and pane.listed_location == pane.location())
+    assert tree.currentIndex() == subfolder
+    pane.travel(-1)
+    wait(app, lambda: pane.prefix == 'Documents/' and pane.listed_location == pane.location())
+    pane.up()
+    wait(app, lambda: pane.listed_location == pane.location())
+    window.toggle_hidden()
+    wait(app, lambda: model.index_for_prefix('.private/').isValid())
+    assert '.private' in [item.name for item in pane.model.entries]
+    window.toggle_hidden()
+    wait(app, lambda: not model.index_for_prefix('.private/').isValid())
+    assert '.private' not in [item.name for item in pane.model.entries]
+
+    replacement = tmp_path / ('replacement' + suffix)
+    write(replacement, ('New folder/new.txt',))
+    replacement.replace(archive)
+    pane.refresh()
+    wait(app, lambda: model.index_for_prefix('New folder/').isValid())
+    assert not model.index_for_prefix('Documents/').isValid()
+    pane.up()
+    wait(app, lambda: pane.archive is None and pane.listed_location == pane.location())
+    assert tree.isHidden() and pane.tree.isVisible()
+    assert [item.path for item in pane.selected()] == [archive]
+
+
+def test_archive_tree_and_files_normalize_member_paths(window, app):
+    import zipfile
+    from opencommander.properties_ui import properties
+
+    pane = window.panes[0]
+    archive = pane.directory / 'Relative.zip'
+    with zipfile.ZipFile(archive, 'w') as stream:
+        stream.writestr('./Folder//Child.txt', 'hello')
+    pane.path_edit.setText(str(archive) + '!/./Folder')
+    pane.navigate_text()
+    wait(app, lambda: getattr(pane, 'listed_location', None) == pane.location())
+    entry, = pane.model.entries
+    assert entry.member == 'Folder/Child.txt' and pane.prefix == 'Folder/'
+    assert pane.archive_tree.currentIndex().data() == 'Folder'
+    assert properties(entry)['size'] == 5
+    assert window.materialize(entry).read_bytes() == b'hello'
+    pane.path_edit.setText(str(archive) + '!/missing/')
+    pane.navigate_text()
+    wait(app, lambda: pane.retry_loading.isVisible())
+    assert 'Archive member missing' in pane.message.text()
+    assert not pane.model.entries
+
+
+def test_archive_tree_ignores_late_snapshot_after_leaving_archive(window, app, monkeypatch):
+    import threading
+    import zipfile
+    from opencommander import ui
+
+    entered, release = threading.Event(), threading.Event()
+    original = ui.archive_listing
+
+    def delayed(*args, **kwargs):
+        rows = original(*args, **kwargs)
+        entered.set()
+        assert release.wait(5)
+        return rows
+
+    monkeypatch.setattr(ui, 'archive_listing', delayed)
+    pane = window.panes[0]
+    archive = pane.directory / 'Delayed.zip'
+    with zipfile.ZipFile(archive, 'w') as stream:
+        stream.writestr('Late/File.txt', 'fixture')
+    pane.navigate(pane.directory, archive)
+    try:
+        wait(app, entered.is_set)
+        pane.up()
+        wait(app, lambda: pane.archive is None and pane.listed_location == pane.location())
+    finally:
+        release.set()
+    wait(app, lambda: not window.tasks)
+    assert pane.tree.isVisible() and pane.archive_tree.isHidden()
+    assert pane.archive_tree.model().rowCount() == 0
+    assert {entry.name for entry in pane.model.entries} == {'Delayed.zip', 'Grüße.txt'}
+
+
 def test_copy_keeps_navigation_preview_and_queue_available(window, app):
     import threading
     from PySide6.QtGui import QImage

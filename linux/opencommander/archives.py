@@ -22,6 +22,7 @@ EXTENSIONS = ('.zip', '.7z', '.rar', '.tar', '.tgz', '.tar.gz', '.tbz', '.tbz2',
 DRAG_MEMBER_LIMIT = 256 * 1024**2
 DRAG_EXPORT_LIFETIME = 15 * 60
 ARCHIVE_CHANGED = 'Archiv wurde geändert. Ansicht neu laden. / Archive changed. Reload the folder.'
+ARCHIVE_MEMBER_MISSING = 'Archiveintrag fehlt. Ansicht neu laden. / Archive member missing. Reload the folder.'
 
 
 def is_archive(path):
@@ -64,10 +65,14 @@ def member_timestamp(member):
     return member.modified
 
 
+def member_path(member):
+    return str(PurePosixPath(member.filename)) + ('/' if member.is_dir() else '')
+
+
 def file_member(entries, name):
-    member = next((item for item in entries if item.filename == name and not item.is_dir()), None)
+    member = next((item for item in entries if not item.is_dir() and member_path(item) == name), None)
     if member is None:
-        raise SafetyError('Archiveintrag fehlt. Ansicht neu laden. / Archive member missing. Reload the folder.')
+        raise SafetyError(ARCHIVE_MEMBER_MISSING)
     return member
 
 
