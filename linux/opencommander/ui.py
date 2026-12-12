@@ -1546,17 +1546,41 @@ class MainWindow(QMainWindow):
                             raise SafetyError('Online-Laufwerk fehlt / Cloud mount missing')
                         guard['mount'] = identity
             engine.drive_copy_validator = None
+            if job.get('drive_rename'):
+                from .cloud_trash import rename_native_drive, selection_from_record
+                from .resumable_copy import destination_mount_matches
+                selection = selection_from_record(job['drive_rename'])
+                if (not destination_mount_matches(job) or job['sources'] != [str(selection.path)]
+                        or not job.get('move') or job['conflict'] != 'keep'):
+                    raise SafetyError('Gespeicherter Google-Auftrag wurde geändert / Saved Google transfer changed')
+                directory = Path(job['directory'])
+                if selection.path.parent == directory:
+                    engine.transfers.delete(identifier)
+                    return
+                if not job.get('drive_rename_target'):
+                    job['drive_rename_target'] = str(unique_path(directory, selection.name))
+                destination = Path(job['drive_rename_target'])
+                if destination.parent != directory:
+                    raise SafetyError('Gespeichertes Google-Ziel wurde geändert / Saved Google target changed')
+                job['operation'] = identifier
+                engine.transfers.save(job)
+                operation = rename_native_drive(engine, self, selection, destination, label='move', job_id=identifier)
+                engine.transfers.delete(identifier)
+                return operation
             if job.get('drive_export'):
                 from .cloud_trash import prepare_drive_export
                 engine.drive_copy_validator = prepare_drive_export(self, engine, job)
-            elif os.name == 'nt' and not job.get('move') and any(row['kind'] == 'drive' for row in job['profiles']):
+            elif os.name == 'nt' and any(row['kind'] == 'drive' for row in job['profiles']):
                 from .cloud_trash import drive_copy_inventory, verify_drive_copy_payload
                 from .provider_mounts import mount_namespace_path
                 saved = job.get('drive_copy_fingerprints', {})
                 selections = job.get('drive_copy_selections', {})
                 roots = job['roots']
+                states = {'pending', 'copying', 'publishing'}
+                if job.get('move'):
+                    states.add('published')  # A published export cannot authorize removal of a native original.
                 pending = job['sources'] if roots is None else (
-                    root['source'] for root in roots if root['status'] in ('pending', 'copying', 'publishing'))
+                    root['source'] for root in roots if root['status'] in states)
                 snapshots = {}
                 for source in pending:
                     path = mount_namespace_path(source)
@@ -1779,7 +1803,8 @@ class MainWindow(QMainWindow):
         dialog.exec()
         return 'keep' if dialog.clickedButton() == keep else 'replace' if dialog.clickedButton() == replace else None
 
-    def transfer(self, move=False, paths=None, directory=None, after=None, *, conflict=None, drive_export=None):
+    def transfer(self, move=False, paths=None, directory=None, after=None, *, conflict=None,
+                 drive_export=None, drive_rename=None):
         if self.closing or (self.busy and not self.operation_running):
             return
         pane = self.active
@@ -1800,11 +1825,18 @@ class MainWindow(QMainWindow):
             return
         paths = tuple(Path(path) for path in paths)
         try:
-            if os.name == 'nt' and not move and len(paths) == 1 and conflict is None:
-                from .cloud_trash import native_google_document
+            if os.name == 'nt' and len(paths) == 1 and conflict is None:
+                from .cloud_trash import drive_native_same_profile, native_google_document
                 entry = next((row for row in pane.model.entries if row.path == paths[0]), None)
                 if entry is not None and native_google_document(entry):
-                    drive_export = self.cloud_read_selection(entry)
+                    selection = self.cloud_read_selection(entry)
+                    if move and selection:
+                        if not drive_native_same_profile(self, selection, directory):
+                            raise SafetyError('Google-Dokument mit F5 als DOCX exportieren oder in derselben Drive-Verbindung verschieben. / '
+                                              'Use F5 to export the Google document as DOCX or move it within the same Drive connection.')
+                        drive_rename = selection
+                    else:
+                        drive_export = selection
             if drive_export:
                 from .provider_mounts import mount_namespace_path
                 target = str(mount_namespace_path(directory))
@@ -1815,6 +1847,8 @@ class MainWindow(QMainWindow):
                                  and job['drive_export']['selection']['version'] == list(drive_export.version)), None)
             else:
                 existing = self.engine.transfers.matching(paths, directory, move)
+                if drive_rename and existing and not existing.get('drive_rename'):
+                    raise SafetyError('Früheren Verschiebeauftrag zuerst prüfen. / Inspect the earlier move job first.')
         except Exception as error:
             self.status.setText(str(error))
             return
@@ -1839,7 +1873,8 @@ class MainWindow(QMainWindow):
                     return
                 mode = self.conflict_mode(collisions, move)
                 if mode:
-                    self.transfer(move, paths, directory, after, conflict=mode, drive_export=drive_export)
+                    self.transfer(move, paths, directory, after, conflict=mode,
+                                  drive_export=drive_export, drive_rename=drive_rename)
 
             task = Task(scan_conflicts)
             task.signals.result.connect(checked)
@@ -1861,7 +1896,12 @@ class MainWindow(QMainWindow):
             p.name for p in paths if p != directory / p.name and exists(directory / p.name)
         ], move)
         if mode:
+            from .cloud_trash import selection_record
             from .online_ui import mount_path
+            if drive_rename and mode != 'keep':
+                self.status.setText('Nativer Google-Verschiebeauftrag benötigt einen freien Namen. / '
+                                    'Moving a native Google document requires a free name.')
+                return
             export_record = stage = None
             endpoints = paths + (directory,)
             if drive_export:
@@ -1892,7 +1932,7 @@ class MainWindow(QMainWindow):
                             guard['mount'] = None
             try:
                 drive_selections = {}
-                if os.name == 'nt' and not move and any(profile['kind'] == 'drive' for profile in profiles):
+                if os.name == 'nt' and not drive_rename and any(profile['kind'] == 'drive' for profile in profiles):
                     from .provider_mounts import mount_namespace_path
                     chosen = set(paths)
                     drive_selections = {str(mount_namespace_path(entry.path)): entry.provider_version
@@ -1901,7 +1941,8 @@ class MainWindow(QMainWindow):
                 job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move,
                                                    destination_before_conflict=destination_before_conflict,
                                                    drive_copy_selections=drive_selections,
-                                                   drive_export=export_record)
+                                                   drive_export=export_record,
+                                                   drive_rename=selection_record(drive_rename) if drive_rename else None)
             except Exception as error:
                 if stage is not None:
                     stage.rmdir()
@@ -2095,7 +2136,17 @@ class MainWindow(QMainWindow):
         if entry:
             name, accepted = QInputDialog.getText(self, self.tr_key('rename'), self.tr_key('name_prompt'), text=entry.name)
             if accepted and name != entry.name:
-                self.run_operation(lambda: self.engine.rename(entry.path, name))
+                from .cloud_trash import native_google_document, rename_native_drive
+                try:
+                    selection = self.cloud_read_selection(entry) if os.name == 'nt' and native_google_document(entry) else None
+                    destination = entry.path.with_name(name) if selection else None
+                except (ValueError, SafetyError) as error:
+                    self.status.setText(str(error))
+                    return
+                if selection:
+                    self.run_operation(lambda: rename_native_drive(self.engine, self, selection, destination))
+                else:
+                    self.run_operation(lambda: self.engine.rename(entry.path, name))
 
     def new_folder(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:

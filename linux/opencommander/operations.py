@@ -1100,6 +1100,13 @@ class FileEngine:
         for record in list(reversed(operation['records'])):
             self.check_cancel()
             source, target = Path(record['source']), Path(record['destination'])
+            if os.name == 'nt' and record.get('drive_native'):
+                from .cloud_trash import undo_native_drive_rename
+                undo_native_drive_rename(self, record)
+                with self.history_lock:
+                    operation['records'].remove(record)
+                    self.save()
+                continue
             backup = Path(record['backup']) if record.get('backup') else None
             if (os.name == 'nt' and backup and record['kind'] == 'copy'
                     and ('backup_digest' in record or is_windows_ntfs_backup(backup))):

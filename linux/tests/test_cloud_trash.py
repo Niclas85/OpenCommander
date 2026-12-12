@@ -295,3 +295,55 @@ def test_prepared_drive_export_survives_rename_and_can_be_undone(drive, tmp_path
     reopened.undo()
     assert not copy.exists()
     assert renamed.read_bytes() == original_bytes
+
+
+def test_native_drive_rename_recovers_lost_reply_and_binds_undo(drive, tmp_path, monkeypatch):
+    from opencommander import online_ui, operations
+    from opencommander.operations import UndoConflict
+
+    main, _, profile, initial, info = drive
+    source = initial.path.with_name('document.docx')
+    destination = initial.path.with_name('renamed.docx')
+    info.update(Name=source.name, Path=source.name,
+                Metadata={'content-type': 'application/vnd.google-apps.document'})
+    entry = Entry(source.name, source, False, provider_id=info['ID'],
+                  provider_version=cloud_trash.version(info, kind='drive'))
+    selection = cloud_trash.select(main, entry)
+    engine = FileEngine(main.state_dir)
+    observed = [('folder-1', selection.version), ('folder-1', None)]
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *args: None)
+    monkeypatch.setattr(cloud_trash, '_drive_move_state', lambda *args: list(observed))
+    calls = []
+
+    def lost_reply(first, second):
+        calls.append((first, second))
+        observed[:] = [('folder-1', None), ('folder-1', selection.version)]
+        raise OSError('response lost')
+
+    monkeypatch.setattr(operations, 'rename_new', lost_reply)
+    identifier = '9' * 32
+    result = cloud_trash.rename_native_drive(engine, main, selection, destination, label='move', job_id=identifier)
+    assert result['id'] == identifier and len(result['records']) == 1
+    reopened = FileEngine(main.state_dir)
+    cloud_trash.rename_native_drive(reopened, main, selection, destination, label='move', job_id=identifier)
+    assert calls == [(source, destination)]
+    assert len(reopened.history) == 1
+
+    wrong = tuple([*selection.version[:3], 'changed', selection.version[4]])
+    for changed in ([('folder-2', None), ('folder-1', selection.version)],
+                    [('folder-1', None), ('folder-1', wrong)],
+                    [('folder-1', wrong), ('folder-1', selection.version)]):
+        observed[:] = changed
+        with pytest.raises(UndoConflict):
+            cloud_trash._native_rename(reopened, main, selection, destination, ['folder-1', 'folder-1'], undo=True)
+    assert calls == [(source, destination)]
+
+    def restored(first, second):
+        calls.append((first, second))
+        observed[:] = [('folder-1', selection.version), ('folder-1', None)]
+
+    observed[:] = [('folder-1', None), ('folder-1', selection.version)]
+    monkeypatch.setattr(operations, 'rename_new', restored)
+    cloud_trash._native_rename(reopened, main, selection, destination, ['folder-1', 'folder-1'], undo=True)
+    cloud_trash._native_rename(reopened, main, selection, destination, ['folder-1', 'folder-1'], undo=True)
+    assert calls == [(source, destination), (destination, source)]

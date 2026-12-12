@@ -59,6 +59,8 @@ def resources(job):
         sources.append((Path(export['selection']['path']), False))
     targets = [Path(job['directory']) / Path(p).name for p in job['sources']]
     targets += [Path(root['target']) for root in job.get('roots') or [] if root.get('target')]
+    if job.get('drive_rename_target'):
+        targets.append(Path(job['drive_rename_target']))
     paths = sources + [(p, True) for p in targets]
     return paths + [(normalized(p), write) for p, write in paths]
 

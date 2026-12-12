@@ -236,16 +236,184 @@ def native_google_document(entry):
             and entry.path.suffix.casefold() == '.docx')
 
 
+def selection_record(selection):
+    saved = asdict(selection)
+    saved['path'] = str(selection.path)
+    saved['version'] = list(selection.version)
+    return saved
+
+
+def selection_from_record(saved):
+    return Selection(**{**saved, 'path': Path(saved['path']), 'version': tuple(saved['version'])})
+
+
+def drive_native_same_profile(main, selection, directory):
+    match = profile_at_path(main, directory, {'drive'})
+    return match is not None and match[0] == selection.profile
+
+
+def _drive_move_state(main, selection, destination, cancel):
+    from .cloud_listing import query
+
+    binary = rclone_runtime.binary()
+    source = selection.path
+    if not binary or source == destination and source.name == destination.name:
+        raise SafetyError(_CHANGED)
+    profile = selection.profile
+    config = config_for(main, profile)
+    if _identity(config, profile) != selection.identity:
+        raise SafetyError(_CHANGED)
+    common = [binary, '--config', str(config), 'lsjson', '--metadata', '--drive-skip-shortcuts',
+              '--contimeout', '8s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
+    deadline = time.monotonic() + 40
+    listings = {}
+    root = profile['id'] + ':'
+
+    def rows(folder):
+        if folder not in listings:
+            listings[folder] = query([*common, '--', root + folder], cancel, deadline,
+                                     environment=_environment(), provider_kind='drive')
+        return listings[folder]
+
+    def fold(name):
+        return unicodedata.normalize('NFC', name).casefold()
+
+    def exact(listing, name, *, case_rename=False):
+        matches = [row for row in listing if isinstance(row.get('Name'), str)
+                   and fold(row['Name']) == fold(name)]
+        if len(matches) > 1:
+            raise SafetyError(_CHANGED)
+        if not matches:
+            return None
+        row = matches[0]
+        if row['Name'] != name:
+            if case_rename and row['Name'] in (source.name, destination.name):
+                return None
+            raise SafetyError(_CHANGED)
+        if row.get('Path') != name:
+            raise SafetyError(_CHANGED)
+        return row
+
+    observed = []
+    for path in (source, destination):
+        if (not path.name.isprintable() or path.name.casefold().startswith('.opencommander')
+                or path.suffix.casefold() != '.docx'):
+            raise SafetyError('Google-Dokumente behalten die DOCX-Endung / Native Google documents keep their .docx extension')
+        binding = profile_at_path(main, path.parent, {'drive'})
+        if binding is None or binding[0] != profile:
+            raise SafetyError(_CHANGED)
+        relative = '/'.join(part for part in (profile.get('remote_directory', ''), binding[1]) if part)
+        if any(part.casefold().startswith('.opencommander') for part in relative.split('/')):
+            raise SafetyError(_CHANGED)
+        grandparent, _, parent_name = relative.rpartition('/')
+        if relative:
+            parent = exact(rows(grandparent), parent_name)
+            if not parent or parent.get('IsDir') is not True or not parent.get('ID'):
+                raise SafetyError(_CHANGED)
+            parent_id = parent['ID']
+        else:
+            # A configured account root is bound by the same protected profile identity.
+            parent_id = 'profile-root:' + selection.identity
+        row = exact(rows(relative), path.name, case_rename=source == destination)
+        observed.append((parent_id, version(row, kind='drive') if row else None))
+    if _identity(config, profile) != selection.identity:
+        raise SafetyError(_CHANGED)
+    return observed
+
+
+def _native_rename(engine, main, selection, destination, proof, *, undo=False):
+    from .operations import UndoConflict, rename_new
+    from .online_ui import mount_profile
+    from .platform_support import validate_component
+
+    def conflict():
+        return UndoConflict('drive_document_changed', destination,
+                            'Google-Dokument, Name oder Ordner geändert. / Google document, name or folder changed.')
+
+    validate_component(destination.name)
+    mount_profile(main, selection.profile, engine.cancel)
+    current = _drive_move_state(main, selection, destination, engine.cancel)
+    if [parent for parent, _ in current] != proof:
+        raise conflict()
+    expected = [None, selection.version] if undo else [selection.version, None]
+    versions = [value for _, value in current]
+    if versions == list(reversed(expected)):
+        return  # The provider already applied the requested change.
+    if versions != expected:
+        raise conflict()
+    engine.check_cancel()
+    start, end = (destination, selection.path) if undo else (selection.path, destination)
+    try:
+        rename_new(start, end)
+    except OSError:
+        # A network error can arrive after Google has accepted the update.
+        current = _drive_move_state(main, selection, destination, engine.cancel)
+        if current != list(zip(proof, reversed(expected))):
+            raise
+    else:
+        current = _drive_move_state(main, selection, destination, engine.cancel)
+        if current != list(zip(proof, reversed(expected))):
+            raise conflict()
+
+
+def rename_native_drive(engine, main, selection, destination, *, label='rename', job_id=None):
+    from .operations import UndoConflict
+    from .platform_support import validate_component
+
+    validate_component(destination.name)
+    operation = next((row for row in engine.history if row['id'] == job_id), None) if job_id else None
+    if operation is None:
+        observed = _drive_move_state(main, selection, destination, engine.cancel)
+        if [value for _, value in observed] != [selection.version, None]:
+            raise UndoConflict('drive_document_changed', destination,
+                               'Die Google-Quelle oder der Zielname wurde geändert. / Google source or target name changed.')
+        operation = engine.begin(label)
+        if job_id:
+            operation['id'] = job_id
+        operation['error'] = 'Google-Bestätigung ausstehend / Waiting for Google confirmation'
+        record = dict(source=str(selection.path), destination=str(destination), kind='move', backup=None,
+                      snapshot=None, reverted=False, drive_native=dict(selection=selection_record(selection),
+                                                        parents=[parent for parent, _ in observed]))
+        with engine.history_lock:
+            operation['records'].append(record)
+            engine.save()  # Persist the provider IDs before the mutation.
+    else:
+        record, = operation['records']
+        if record.get('drive_native', {}).get('selection') != selection_record(selection) or record['destination'] != str(destination):
+            raise SafetyError(_CHANGED)
+    _native_rename(engine, main, selection, destination, record['drive_native']['parents'])
+    with engine.history_lock:
+        operation.pop('error', None)
+        engine.save()
+    return operation
+
+
+def undo_native_drive_rename(engine, record):
+    from types import SimpleNamespace
+    from PySide6.QtCore import QSettings
+    from .external_cloud import read_windows_profiles
+
+    options = QSettings(str(engine.state_dir / 'settings.ini'), QSettings.IniFormat)
+    profiles, _ = read_windows_profiles(options.value('online_profiles', '[]'),
+                                        options.value('online_profile_scope_version', 0))
+    main = SimpleNamespace(state_dir=engine.state_dir, online_profiles=profiles)
+    proof = record['drive_native']
+    selection = selection_from_record(proof['selection'])
+    destination = Path(record['destination'])
+    if (str(selection.path) != record['source'] or selection.profile not in profiles
+            or not drive_native_same_profile(main, selection, selection.path.parent)):
+        raise SafetyError(_CHANGED)
+    _native_rename(engine, main, selection, destination, proof['parents'], undo=True)
+
+
 def drive_export_record(engine, selection):
     from .operations import make_private_directory
     from .platform_support import native_path
 
     stage = make_private_directory(engine.state_dir, '.OpenCommanderDriveExport-')
     info = native_path(stage).lstat()
-    saved = asdict(selection)
-    saved['path'] = str(selection.path)
-    saved['version'] = list(selection.version)
-    return stage, dict(stage=str(stage), identity=[info.st_dev, info.st_ino], selection=saved)
+    return stage, dict(stage=str(stage), identity=[info.st_dev, info.st_ino],
+                       selection=selection_record(selection))
 
 
 def prepare_drive_export(main, engine, job):
@@ -267,7 +435,7 @@ def prepare_drive_export(main, engine, job):
         raise SafetyError(_CHANGED)
     target = native_path(target)
     if not record.get('sha256'):
-        selection = Selection(**{**saved, 'path': Path(saved['path']), 'version': tuple(saved['version'])})
+        selection = selection_from_record(saved)
         if selection.profile['kind'] != 'drive' or selection.version[4] != 'application/vnd.google-apps.document':
             raise SafetyError(_CHANGED)
         profile = next((row for row in main.online_profiles if row == selection.profile), None)

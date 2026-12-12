@@ -46,7 +46,7 @@ class TransferStore:
 
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None,
                legacy_totals=None, move=False, *, archive=None, destination_before_conflict=None,
-               drive_copy_selections=None, drive_export=None):
+               drive_copy_selections=None, drive_export=None, drive_rename=None):
         job = dict(id=uuid.uuid4().hex, created=time.time(), status='queued',
                    sources=[str(mount_namespace_path(path)) for path in paths],
                    directory=str(mount_namespace_path(directory)), conflict=conflict,
@@ -78,6 +78,8 @@ class TransferStore:
             job['archive'] = archive
         if drive_export is not None:
             job['drive_export'] = drive_export
+        if drive_rename is not None:
+            job['drive_rename'] = drive_rename
         if legacy_staging is not None:
             stage = mount_namespace_path(legacy_staging)
             if len(job['sources']) != 1 or stage.parent != Path(job['directory']) or not stage.name.startswith('.OpenCommanderTransfer-'):
