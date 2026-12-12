@@ -324,6 +324,14 @@ def _drive_move_state(main, selection, destination, cancel):
     return observed
 
 
+def _rename_binding(value):
+    # Google can update a folder's modification time on a name-only PATCH.
+    # Its identity and recursively verified children bind the transaction.
+    if value and value[1]:
+        return (*value[:3], '', value[4])
+    return value
+
+
 def _drive_rename_tree(main, selection, path, cancel):
     if not selection.version[1]:
         return None
@@ -342,7 +350,8 @@ def _rename_drive_case(main, selection, start, end, parent_id, check_cancel):
     config = config_for(main, profile)
     section = _read_section(config, profile)
     identifier = selection.version[0]
-    if _section_identity(section) != selection.identity or not re.fullmatch(r'[A-Za-z0-9_-]+', identifier):
+    if (_section_identity(section) != selection.identity or not isinstance(identifier, str)
+            or not re.fullmatch(r'[A-Za-z0-9_-]+', identifier)):
         raise SafetyError(_CHANGED)
     token = json.loads(section.get('token', '{}')).get('access_token')
     if not isinstance(token, str) or not re.fullmatch(r'[!-~]+', token):
@@ -393,10 +402,15 @@ def _native_rename(engine, main, selection, destination, proof, *, tree=None, un
 
     validate_component(destination.name)
     mount_profile(main, selection.profile, engine.cancel)
-    current = _drive_move_state(main, selection, destination, engine.cancel)
+    def state():
+        return [(parent, _rename_binding(value))
+                for parent, value in _drive_move_state(main, selection, destination, engine.cancel)]
+
+    current = state()
     if [parent for parent, _ in current] != proof:
         raise conflict()
-    expected = [None, selection.version] if undo else [selection.version, None]
+    binding = _rename_binding(selection.version)
+    expected = [None, binding] if undo else [binding, None]
     versions = [value for _, value in current]
     start, end = (destination, selection.path) if undo else (selection.path, destination)
     completed = list(zip(proof, reversed(expected)))
@@ -419,10 +433,10 @@ def _native_rename(engine, main, selection, destination, proof, *, tree=None, un
             rename_new(start, end)
     except OSError:
         # A network error can arrive after Google has accepted the update.
-        if _drive_move_state(main, selection, destination, engine.cancel) != completed:
+        if state() != completed:
             raise
     else:
-        if _drive_move_state(main, selection, destination, engine.cancel) != completed:
+        if state() != completed:
             raise conflict()
     verify_tree(end)
 
@@ -574,8 +588,14 @@ def drive_copy_inventory(main, path, cancel, *, selected_version=None, preserve_
     if len(matches) != 1 or matches[0].get('Path') != path.name:
         raise SafetyError(_CHANGED)
     root = matches[0]
-    if selected_version is not None and version(root, kind='drive') != tuple(selected_version):
-        raise SafetyError(_CHANGED)
+    root_version = version(root, kind='drive')
+    if selected_version is not None:
+        expected_version = tuple(selected_version)
+        if preserve_native:
+            root_version = _rename_binding(root_version)
+            expected_version = _rename_binding(expected_version)
+        if root_version != expected_version:
+            raise SafetyError(_CHANGED)
     inventory = {}
     names = set()
     items = [('.', root)]
@@ -588,6 +608,8 @@ def drive_copy_inventory(main, path, cancel, *, selected_version=None, preserve_
             raise SafetyError(_CHANGED)
         names.add(name.casefold())
         observed = version(row, kind='drive')
+        if name == '.' and preserve_native:
+            observed = _rename_binding(observed)
         identifier, directory, size, _, content_type = observed
         if not identifier or type(directory) is not bool:
             raise SafetyError(_CHANGED)

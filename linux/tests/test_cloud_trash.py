@@ -414,3 +414,39 @@ def test_drive_trash_receipt_survives_restart_without_recording_an_unproven_resu
     assert not final.pending_provider_trash
     assert len(final.history) == 1 and final.history[0]['id'] == operation['id']
     assert len(final.history[0]['records']) == 1
+
+
+def test_drive_case_rename_binds_parent_and_uses_conditional_metadata_update(drive, monkeypatch):
+    import io
+    import urllib.request
+
+    main, _, _, initial, info = drive
+    source = initial.path.with_name('Box')
+    entry = Entry(source.name, source, True, provider_id=info['ID'],
+                  provider_version=cloud_trash.version(dict(info, IsDir=True), kind='drive'))
+    selection = cloud_trash.select(main, entry)
+    requests = []
+    parent = 'different-folder'
+
+    class Response(io.BytesIO):
+        headers = {'ETag': '"revision-1"'}
+
+    def open_request(request, timeout):
+        requests.append(request)
+        assert timeout == 15 and '/files/item-7?' in request.full_url
+        if request.get_method() == 'GET':
+            data = dict(id='item-7', name='Box', parents=[parent], trashed=False,
+                        mimeType='application/vnd.google-apps.folder')
+        else:
+            data = dict(id='item-7', name='bOX')
+        return Response(cloud_trash.json.dumps(data).encode())
+
+    monkeypatch.setattr(urllib.request, 'urlopen', open_request)
+    with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+        cloud_trash._rename_drive_case(main, selection, source, source.with_name('bOX'), 'intended-folder', lambda: None)
+    assert [request.get_method() for request in requests] == ['GET']
+    parent = 'intended-folder'
+    cloud_trash._rename_drive_case(main, selection, source, source.with_name('bOX'), parent, lambda: None)
+    assert [request.get_method() for request in requests] == ['GET', 'GET', 'PATCH']
+    assert requests[-1].get_header('If-match') == '"revision-1"'
+    assert cloud_trash.json.loads(requests[-1].data) == {'name': 'bOX'}
