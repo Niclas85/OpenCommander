@@ -11,13 +11,15 @@ from PySide6.QtCore import Qt, QEvent, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListWidget,
                               QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar,
-                              QComboBox, QMenu, QCheckBox, QFormLayout, QWidget)
+                              QComboBox, QMenu, QCheckBox, QFormLayout, QWidget, QScrollArea, QSizePolicy)
 from . import cloud_listing, integrations, rclone_runtime
+from .controls import ActionRow, size_desktop_dialog
 from .cloud_config import CLOUD_KINDS, CloudSetupError, validate
 from .cloud_trash import environment
 from .filesystem import remote_location
 from .location_preferences import location_identity, smb_location, smb_mount
 from .online_ui import PROVIDERS, mount_path
+from .places_ui import provider_icon
 
 
 def check_cloud(config, profile, cancel):
@@ -53,7 +55,7 @@ class ConnectionsDialog(QDialog):
         self.queued_smb_server = None
         self.rendered = None
         self.setWindowTitle(self.t('Verbindungen', 'Connections'))
-        self.resize(780, 480)
+        size_desktop_dialog(self, 780, 480)
         layout = QVBoxLayout(self)
         header = QHBoxLayout()
         header.addWidget(QLabel(self.t('USB, Laufwerke, Netzwerk und Cloud', 'USB, drives, network and cloud')), 1)
@@ -74,12 +76,12 @@ class ConnectionsDialog(QDialog):
         layout.addWidget(self.search)
         self.items = QListWidget()
         self.items.setSpacing(5)
-        layout.addWidget(self.items)
+        layout.addWidget(self.items, 1)
         self.items.itemDoubleClicked.connect(lambda _: self.open_selected())
         self.search.textChanged.connect(self.filter_connections)
         self.search.installEventFilter(self)
         self.items.installEventFilter(self)
-        row = QHBoxLayout()
+        row = ActionRow()
         self.open_button = QPushButton(self.t('Öffnen / Einbinden', 'Open / Mount'))
         self.open_button.clicked.connect(self.open_selected)
         self.repair_button = QPushButton(self.t('Erneut anmelden …', 'Sign in again …'))
@@ -94,6 +96,16 @@ class ConnectionsDialog(QDialog):
             row.addWidget(button)
         self.items.currentItemChanged.connect(self.update_actions)
         layout.addLayout(row)
+        self.server_scroll = QScrollArea()
+        self.server_scroll.setWidgetResizable(True)
+        self.server_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.server_scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        server_form = QWidget()
+        server_form.setObjectName('scrollBody')
+        server_layout = QVBoxLayout(server_form)
+        server_layout.setContentsMargins(0, 0, 0, 0)
+        self.server_scroll.setWidget(server_form)
+        layout.addWidget(self.server_scroll)
         server_row = QHBoxLayout()
         self.protocol = QComboBox()
         self.protocol.setAccessibleName(self.t('Protokoll', 'Protocol'))
@@ -115,18 +127,18 @@ class ConnectionsDialog(QDialog):
         self.shares.setMinimumContentsLength(16)
         self.shares.hide()
         server_row.addWidget(self.shares)
-        layout.addLayout(server_row)
+        server_layout.addLayout(server_row)
         self.connect_button = QPushButton()
         self.connect_button.clicked.connect(self.connect_network)
-        layout.addWidget(self.connect_button)
+        server_layout.addWidget(self.connect_button)
         self.remember = QCheckBox(self.t('SMB-Freigabe unter Orte speichern', 'Save the SMB share in Locations'))
         self.remember.setChecked(True)
-        layout.addWidget(self.remember)
+        server_layout.addWidget(self.remember)
         self.webdav_login = QPushButton(self.t('WebDAV-Anmeldung in OpenCommander …', 'WebDAV sign-in in OpenCommander …'))
         self.webdav_login.clicked.connect(self.open_webdav_setup)
-        layout.addWidget(self.webdav_login)
+        server_layout.addWidget(self.webdav_login)
         self.smb_login = QCheckBox(self.t('Zugangsdaten in OpenCommander eingeben', 'Enter credentials in OpenCommander'))
-        layout.addWidget(self.smb_login)
+        server_layout.addWidget(self.smb_login)
         self.smb_fields = QWidget()
         login_form = QFormLayout(self.smb_fields)
         login_form.setContentsMargins(0, 0, 0, 0)
@@ -140,7 +152,8 @@ class ConnectionsDialog(QDialog):
         login_form.addRow(self.t('Arbeitsgruppe oder Domäne (optional)', 'Workgroup or domain (optional)'), self.smb_domain)
         login_form.addRow(self.t('Passwort', 'Password'), self.smb_password)
         login_form.addRow(self.smb_store_secret)
-        layout.addWidget(self.smb_fields)
+        server_layout.addWidget(self.smb_fields)
+        server_layout.addStretch()
         self.smb_endpoint = None
         self.smb_login.toggled.connect(self.network_form_changed)
         self.smb_user.textChanged.connect(self.smb_account_changed)
@@ -196,6 +209,7 @@ class ConnectionsDialog(QDialog):
     def focus_server_address(self):
         self.address.setFocus()
         self.address.selectAll()
+        self.server_scroll.ensureWidgetVisible(self.address, 0, 4)
 
     def leave_search(self):
         self.search.clear()
@@ -347,7 +361,11 @@ class ConnectionsDialog(QDialog):
             detail = location.get('smb_uri') or location['path']
             if detail:
                 suffix += ' · ' + detail
-            item = QListWidgetItem(f"{location['name']}   [{location['kind']}]\n{suffix}")
+            name = location['name']
+            kind = location['kind']
+            title = f'{name}   [{kind}]' if kind and name.casefold() != kind.casefold() else name
+            profile = location.get('profile') or {}
+            item = QListWidgetItem(provider_icon(profile.get('kind')), title + '\n' + suffix)
             item.setToolTip(item.text())
             item.setData(Qt.UserRole, location)
             self.items.addItem(item)

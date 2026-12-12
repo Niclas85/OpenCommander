@@ -651,6 +651,64 @@ def test_keyboard_opens_transfer_queue_and_server_address(window, app, monkeypat
     dialog.close()
 
 
+@pytest.mark.parametrize('language,dark', [('de', False), ('en', True)])
+def test_compact_main_window_keeps_toolbar_and_transfer_controls_reachable(window, app, monkeypatch, language, dark):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtWidgets import QAbstractButton
+    from opencommander import integrations
+
+    monkeypatch.setattr(integrations, 'invoke', lambda *args: [])
+    window.change_language(language)
+    if window.dark != dark:
+        window.toggle_theme()
+    # Approximate 1366×768 at 200% without changing the host display.
+    window.resize(683, 384)
+    wait(app, lambda: window.width() == 683 and window.height() == 384)
+    scroll = window.main_scroll
+    viewport = scroll.viewport()
+    buttons = [control for control in window.toolbar.findChildren(QAbstractButton, options=Qt.FindDirectChildrenOnly)
+               if control.isVisible()]
+    assert [control.property('actionKind') for control in buttons[:-1]] == [
+        'rename', 'new_folder', 'trash', 'zip', 'preview', 'undo', 'history', 'search', 'tools']
+    assert len({control.y() // 20 for control in buttons}) >= 2
+    for control in (*buttons, window.help_button, window.location_settings_button,
+                    window.transfer_button, window.connections_button):
+        top_left = control.mapTo(viewport, QPoint())
+        assert viewport.rect().contains(control.rect().translated(top_left))
+
+    pane = window.panes[1]
+    pane.table.setFocus()
+    QTest.mouseClick(window.connections_button, Qt.LeftButton)
+    dialog = window.connections_dialog
+    wait(app, lambda: dialog.isVisible() and not dialog.pending)
+    assert window.active is pane
+    dialog.resize(620, 330)
+    dialog.address.setText('nas.example.org/Public')
+    if os.name != 'nt':
+        dialog.smb_login.setChecked(True)
+        app.processEvents()
+        form_view = dialog.server_scroll.viewport()
+        form_bar = dialog.server_scroll.verticalScrollBar()
+        assert form_bar.maximum() > 0
+        form_bar.setValue(form_bar.maximum())
+        password_origin = dialog.smb_password.mapTo(form_view, QPoint())
+        assert form_view.rect().contains(dialog.smb_password.rect().translated(password_origin))
+    dialog.close()
+    window.activateWindow()
+    wait(app, window.isActiveWindow)
+    scroll.verticalScrollBar().setValue(0)
+
+    QTest.mouseClick(window.transfer_button, Qt.LeftButton)
+    queue = window.transfers
+    wait(app, lambda: queue.toggle.hasFocus() and queue.empty.isVisible())
+    assert scroll.verticalScrollBar().value() > 0
+    queue_origin = queue.toggle.mapTo(viewport, QPoint())
+    assert viewport.rect().contains(queue.toggle.rect().translated(queue_origin))
+    QTest.keyClick(queue.toggle, Qt.Key_Escape)
+    assert window.transfer_area.isHidden() and pane.table.hasFocus()
+    assert pane.directory.name == 'right'
+
+
 def test_keyboard_navigation_and_tab_shortcuts_target_active_pane(window, app, monkeypatch):
     from opencommander import ui
 
@@ -2219,11 +2277,14 @@ def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, mo
 
 def test_toolbar_extract_only_for_archive_and_no_folder_button(window, app):
     import zipfile
+    from PySide6.QtWidgets import QToolButton
     pane = window.panes[0]
     window.activate(pane)
     pane.table.selectRow(0)
-    assert not window.actions['extract'].isVisible()
-    assert window.actions['folder'] not in window.toolbar.actions()
+    actions = {button.defaultAction(): button for button in window.toolbar.findChildren(QToolButton)}
+    extract = actions[window.actions['extract']]
+    assert extract.isHidden()
+    assert window.actions['folder'] not in actions
     path = pane.directory / 'test.zip'
     with zipfile.ZipFile(path, 'w') as archive:
         archive.writestr('a.txt', 'text')
@@ -2231,13 +2292,13 @@ def test_toolbar_extract_only_for_archive_and_no_folder_button(window, app):
     wait(app, lambda: pane.proxy.rowCount() == 2)
     row = next(row for row in range(2) if pane.entry_at(pane.proxy.index(row, 0)).name == 'test.zip')
     pane.table.selectRow(row)
-    assert window.actions['extract'].isVisible()
+    assert extract.isVisible()
     window.activate(window.panes[1])
-    assert not window.actions['extract'].isVisible()
+    assert extract.isHidden()
     window.activate(pane)
     pane.open_entry(pane.selected()[0])
     wait(app, lambda: pane.archive == path and pane.proxy.rowCount() == 1)
-    assert window.actions['extract'].isVisible()
+    assert extract.isVisible()
 
 
 def test_open_with_selected_application_and_cancel(window, app, monkeypatch):
@@ -2395,12 +2456,21 @@ def test_commander_tools_discard_late_results_after_cancel(window, app, monkeypa
 
 
 def test_multi_rename_preview_displays_changes_and_invalidates_when_edited(window, app):
+    from PySide6.QtCore import QPoint
+
     pane = window.active
     window.show_tools('rename')
     assert not hasattr(window, 'tools_dialog')
     pane.table.selectRow(0)
     window.show_tools('rename')
     dialog = window.tools_dialog
+    dialog.resize(620, 320)
+    app.processEvents()
+    assert dialog.height() == 320
+    for button in (dialog.run_button, dialog.apply_button, dialog.cancel_button):
+        assert dialog.rect().contains(button.rect().translated(button.mapTo(dialog, QPoint())))
+    form_bar = dialog.form_scroll.verticalScrollBar()
+    assert form_bar.maximum() > 0
     dialog.pattern.setText('Kopie-[C]-[N][E]')
     dialog.run_button.click()
     wait(app, lambda: not dialog.pending and dialog.apply_button.isEnabled())
@@ -4643,7 +4713,8 @@ def test_online_place_icons_keep_names_and_unavailable_order(window, app, monkey
     profiles = [dict(id='oc_' + str(index), name=name, kind=kind)
                 for index, (name, kind) in enumerate([
                     ('OneDrive Nikki', 'onedrive'), ('Drive Reisen', 'drive'),
-                    ('Dropbox Fotos', 'dropbox'), ('iCloud', 'iclouddrive')])]
+                    ('Dropbox Fotos', 'dropbox'), ('iCloud', 'iclouddrive'),
+                    ('pCloud online', 'pcloud'), ('Team WebDAV', 'webdav')])]
     window.online_profiles = profiles
     window.external_cloud_profiles = [dict(id='external_fixture', name='Google extern', kind='drive',
                                            external=True, mount_root=str(tmp_path / 'external'))]

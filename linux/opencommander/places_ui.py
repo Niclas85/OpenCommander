@@ -26,7 +26,7 @@ def ordered_places(rows, order):
 
 def provider_icon(kind):
     # Bundled vector artwork works without a desktop icon theme or network access.
-    kind = {'ftps': 'ftp'}.get(kind, kind)
+    kind = {'ftps': 'ftp', 'webdav': 'ftp', 'pcloud': 'iclouddrive'}.get(kind, kind)
     if kind not in {'onedrive', 'drive', 'dropbox', 'iclouddrive', 'ftp', 'sftp'}:
         return QIcon()
     path = Path(__file__).parent / 'assets' / 'providers' / (str(kind) + '.svg')

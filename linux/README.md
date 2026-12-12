@@ -143,8 +143,9 @@ Ordneröffnungen durch den Desktop.
   Datei. Dafür werden System-Python, PyGObject und GTK 4 benötigt (siehe unten).
   ZIP-Dateiinhalte werden zunächst als Vorschaukopie entpackt; Änderungen durch
   externe Programme werden nicht in das Archiv zurückgeschrieben.
-- Checkboxen für versteckte Dateien und dunkles Design; Kopieren/Verschieben als Umschalter.
-- Versteckte Dateien, helles/dunkles Design, Deutsch/Englisch und gespeicherte Pfade.
+- Umschalter für Kopieren/Verschieben beim Ziehen und Anzeige versteckter Dateien.
+- Hilfe, Einstellungen, Übertragungen und Verbindungen direkt in der Kopfzeile.
+  Helles oder dunkles Design sowie Deutsch oder Englisch unter **Einstellungen / Orte**.
 - Gespeicherte Rückgängig-Historie, auch nach Neustart, mit eigenem
   Rückgängig-Button pro Vorgang.
   Die Historie zeigt Zeit, Quell-/Zielpfade, gesicherte Originale und Fehlerhinweise.

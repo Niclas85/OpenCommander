@@ -17,7 +17,7 @@ from PySide6.QtGui import (QAction, QKeySequence, QDrag, QDesktopServices, QImag
     QPixmap, QIcon, QColor, QPainter, QPen)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
-    QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolBar, QMenu, QFileDialog,
+    QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolButton, QMenu, QFileDialog, QSizePolicy,
     QInputDialog, QMessageBox, QDialog, QTextEdit, QScrollArea, QDockWidget, QListWidget,
     QListWidgetItem, QStyle, QFrame, QCheckBox)
 
@@ -27,7 +27,7 @@ from .operations import FileEngine, SafetyError, Cancelled, exists, unique_path,
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
-from .controls import ModeToggle
+from .controls import ActionRow, ModeToggle, OptionalMessage
 from .formatting import human_duration
 from .location_preferences import (load_preferences, configured_locations, location_identity,
                                    smb_account, smb_location, smb_name, smb_mount)
@@ -204,11 +204,12 @@ class FileTable(QTableView):
         self.setDragDropMode(QAbstractItemView.DragDrop)
         self.setAlternatingRowColors(True)
         self.setShowGrid(False)
+        self.setWordWrap(False)
         self.setSortingEnabled(True)
         self.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.verticalHeader().hide()
-        self.verticalHeader().setDefaultSectionSize(52)
-        self.setIconSize(QSize(72, 44))
+        self.verticalHeader().setDefaultSectionSize(41)
+        self.setIconSize(QSize(64, 34))
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.context_menu)
 
@@ -400,14 +401,14 @@ class Pane(QFrame):
         self.setObjectName('pane')
         self.setProperty('side', str(number))
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(10, 10, 10, 8)
-        layout.setSpacing(8)
+        layout.setContentsMargins(6, 6, 6, 6)
+        layout.setSpacing(5)
         title_row = QHBoxLayout()
         self.title = QLabel()
         self.title.setTextFormat(Qt.PlainText)
         self.title.setObjectName('paneTitle')
-        title_row.addWidget(self.title)
-        title_row.addStretch()
+        self.title.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        title_row.addWidget(self.title, 1)
         self.selected_label = QLabel()
         self.selected_label.setObjectName('muted')
         title_row.addWidget(self.selected_label)
@@ -433,6 +434,7 @@ class Pane(QFrame):
         self.tree_model.setFilter(QDir.AllDirs | QDir.NoDotAndDotDot | (QDir.Hidden if main.hidden else QDir.Filter(0)))
         self.tree_model.setRootPath('' if os.name == 'nt' else '/')
         self.tree = FolderTree(self)
+        self.tree.setMinimumSize(66, 58)
         self.tree.setModel(self.tree_model)
         self.tree.setRootIndex(self.tree_model.index('' if os.name == 'nt' else '/'))
         for column in range(1, 4):
@@ -444,7 +446,7 @@ class Pane(QFrame):
         self.tree.header().setStretchLastSection(False)
         tree_area = QFrame()
         tree_area.setObjectName('paneSection')
-        tree_area.setMinimumWidth(145)
+        tree_area.setMinimumWidth(96)
         tree_layout = QVBoxLayout(tree_area)
         tree_layout.setContentsMargins(2, 2, 2, 2)
         tree_layout.setSpacing(2)
@@ -455,7 +457,7 @@ class Pane(QFrame):
         splitter.addWidget(tree_area)
         right = QFrame()
         right.setObjectName('paneSection')
-        right.setMinimumWidth(220)
+        right.setMinimumWidth(151)
         right_layout = QVBoxLayout(right)
         right_layout.setContentsMargins(2, 2, 2, 2)
         right_layout.setSpacing(4)
@@ -489,20 +491,18 @@ class Pane(QFrame):
         self.filter.textChanged.connect(self.proxy.setFilterFixedString)
         self.filter.textChanged.connect(lambda _: self.selection_changed())
         self.table = FileTable(self)
+        self.table.setMinimumSize(130, 69)
         self.table.setModel(self.proxy)
         self.table.configure_columns()
         self.table.sortByColumn(0, Qt.AscendingOrder)
         self.table.doubleClicked.connect(lambda index: self.open_entry(self.entry_at(index)))
         self.table.selectionModel().selectionChanged.connect(self.selection_changed)
         right_layout.addWidget(self.table)
-        self.message = QLabel()
-        self.message.setWordWrap(True)
+        self.message = OptionalMessage()
         self.message.setObjectName('muted')
         right_layout.addWidget(self.message)
-        self.thumbnail_status = QLabel()
+        self.thumbnail_status = OptionalMessage()
         self.thumbnail_status.setObjectName('muted')
-        self.thumbnail_status.setWordWrap(True)
-        self.thumbnail_status.setTextFormat(Qt.PlainText)
         right_layout.addWidget(self.thumbnail_status)
         loading_row = QHBoxLayout()
         self.loading_bar = QProgressBar()
@@ -906,39 +906,49 @@ class MainWindow(QMainWindow):
         from .platform_support import PLATFORM_NAME
         self.setWindowTitle(f'OpenCommander · {PLATFORM_NAME} {__version__}')
         self.resize(1440, 880)
-        self.setMinimumSize(1000, 580)
+        self.setMinimumSize(560, 320)
         icon = Path(__file__).resolve().parent / 'assets' / 'opencommander.png'
         self.setWindowIcon(QIcon(str(icon)))
         central = QWidget()
+        central.setObjectName('scrollBody')
         layout = QVBoxLayout(central)
-        layout.setContentsMargins(16, 12, 16, 10)
-        layout.setSpacing(10)
-        self.setCentralWidget(central)
+        layout.setContentsMargins(9, 6, 9, 6)
+        layout.setSpacing(5)
+        self.main_scroll = QScrollArea()
+        self.main_scroll.setObjectName('mainScroll')
+        self.main_scroll.setWidgetResizable(True)
+        self.main_scroll.setWidget(central)
+        self.setCentralWidget(self.main_scroll)
+        top_bar = QFrame()
+        top_bar.setObjectName('topBar')
+        top_layout = QVBoxLayout(top_bar)
+        top_layout.setContentsMargins(9, 6, 9, 6)
+        top_layout.setSpacing(6)
+        layout.addWidget(top_bar)
         header = QHBoxLayout()
         brand = QLabel('OpenCommander')
         brand.setObjectName('brand')
         header.addWidget(brand)
-        label = QLabel(PLATFORM_NAME.upper() + ' ' + __version__)
-        label.setObjectName('badge')
-        header.addWidget(label)
-        header.addStretch()
-        self.mode_label = QLabel()
-        header.addWidget(self.mode_label)
+        header_actions = ActionRow(align_right=True)
+        header.addLayout(header_actions, 1)
         self.mode = ModeToggle()
-        header.addWidget(self.mode)
-        self.theme_button = QCheckBox()
-        self.theme_button.setChecked(self.dark)
-        self.theme_button.clicked.connect(self.toggle_theme)
-        self.theme_button.setObjectName("darkModeCheckbox")
-        header.addWidget(self.theme_button)
+        header_actions.addWidget(self.mode)
+        self.help_button = QToolButton()
+        header_actions.addWidget(self.help_button)
         self.location_settings_button = QPushButton()
         self.location_settings_button.clicked.connect(self.location_settings)
-        header.addWidget(self.location_settings_button)
+        header_actions.addWidget(self.location_settings_button)
+        self.transfer_button = QPushButton()
+        self.transfer_button.clicked.connect(self.toggle_transfer_panel)
+        header_actions.addWidget(self.transfer_button)
+        self.connections_button = QPushButton()
+        self.connections_button.clicked.connect(self.connections)
+        header_actions.addWidget(self.connections_button)
         settings_action = QAction(self)
         settings_action.setShortcut(QKeySequence('Ctrl+,'))
         settings_action.triggered.connect(self.location_settings)
         self.addAction(settings_action)
-        layout.addLayout(header)
+        top_layout.addLayout(header)
         self.actions = {}
         callbacks = {
             'copy': (lambda: self.transfer(False), 'F5'), 'move': (lambda: self.transfer(True), 'F6'),
@@ -956,8 +966,6 @@ class MainWindow(QMainWindow):
             'multi_rename': (lambda: self.show_tools('rename'), 'Ctrl+Shift+M'),
             'help': (self.help, 'F1'), 'info': (self.info, 'Ctrl+I'),
         }
-        self.toolbar = QToolBar()
-        self.toolbar.setToolButtonStyle(Qt.ToolButtonTextOnly)
         for key, (callback, shortcut) in callbacks.items():
             action = QAction(self)
             if isinstance(shortcut, tuple):
@@ -969,33 +977,42 @@ class MainWindow(QMainWindow):
             self.addAction(action)
         self.actions['hidden'].setCheckable(True)
         self.actions['hidden'].setChecked(self.hidden)
-        for key in ('search', 'rename', 'new_folder', 'trash', 'zip', 'extract', 'preview', 'undo', 'history', 'help'):
+        self.help_button.setDefaultAction(self.actions['help'])
+        self.help_button.setFocusPolicy(Qt.StrongFocus)
+        self.toolbar = QWidget()
+        self.toolbar.setObjectName('actionToolbar')
+        toolbar_row = ActionRow()
+        self.toolbar.setLayout(toolbar_row)
+        for key in ('rename', 'new_folder', 'trash', 'zip', 'extract', 'preview', 'undo', 'history', 'search'):
             if key == 'new_folder':
                 button = QPushButton('Neu' if self.language == 'de' else 'New')
                 new_menu = QMenu(button)
                 new_menu.addAction(self.actions['new_folder'])
                 new_menu.addAction(self.actions['new_file'])
                 button.setMenu(new_menu)
-                self.toolbar.addWidget(button)
                 self.new_menu_button = button
-                continue
-            self.toolbar.addAction(self.actions[key])
-            self.toolbar.widgetForAction(self.actions[key]).setProperty('actionKind', key)
+            else:
+                button = QToolButton()
+                button.setDefaultAction(self.actions[key])
+                button.setFocusPolicy(Qt.StrongFocus)
+                if key == 'extract':
+                    action = self.actions[key]
+                    action.changed.connect(lambda button=button: button.setVisible(self.actions['extract'].isVisible()))
+            button.setProperty('actionKind', key)
+            toolbar_row.addWidget(button)
         tools_button = QPushButton('Werkzeuge' if self.language == 'de' else 'Tools')
         tools_menu = QMenu(tools_button)
         tools_menu.addAction(self.actions['compare'])
         tools_menu.addAction(self.actions['multi_rename'])
         tools_button.setMenu(tools_menu)
-        self.toolbar.addWidget(tools_button)
+        tools_button.setProperty('actionKind', 'tools')
+        toolbar_row.addWidget(tools_button)
         self.tools_button = tools_button
         self.hidden_checkbox = QCheckBox()
         self.hidden_checkbox.setChecked(self.hidden)
         self.hidden_checkbox.clicked.connect(self.toggle_hidden)
-        toolbar_row = QHBoxLayout()
-        toolbar_row.setSpacing(6)
-        toolbar_row.addWidget(self.toolbar, 1)
         toolbar_row.addWidget(self.hidden_checkbox)
-        layout.addLayout(toolbar_row)
+        top_layout.addWidget(self.toolbar)
         places_strip = QFrame()
         places_strip.setObjectName('placesStrip')
         places_row = QHBoxLayout(places_strip)
@@ -1015,7 +1032,7 @@ class MainWindow(QMainWindow):
         self.places_scroll.setWidgetResizable(True)
         self.places_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.places_scroll.setWidget(places_widget)
-        self.places_scroll.setFixedHeight(58)
+        self.places_scroll.setFixedHeight(52)
         places_row.addWidget(self.places_scroll, 1)
         self.places_manage = QPushButton('+')
         self.places_manage.setFixedWidth(32)
@@ -1053,6 +1070,8 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.content_splitter, 1)
         self.status = QLabel()
         self.status.setObjectName('muted')
+        self.status.setTextFormat(Qt.PlainText)
+        self.status.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         self.status.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.transfer_details = QLabel()
         self.transfer_details.setObjectName('transferDetails')
@@ -1092,12 +1111,13 @@ class MainWindow(QMainWindow):
         self.history_operations = {}
         self.history_list.viewport().installEventFilter(self)
         self.history_list.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.history_list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.history_list.setSpacing(8)
         self.history_list.setFlow(QListWidget.LeftToRight)
         self.history_list.setWrapping(False)
         self.history_list.horizontalScrollBar().valueChanged.connect(self.load_history_previews)
         self.history_dock.setMinimumWidth(380)
-        self.history_dock.setMinimumHeight(345)
+        self.history_dock.setMinimumHeight(152)
         self.history_list.verticalScrollBar().valueChanged.connect(self.load_history_previews)
         self.history_dock.visibilityChanged.connect(self.history_visibility_changed)
         self.history_dock.setWidget(self.history_list)
@@ -1199,6 +1219,12 @@ class MainWindow(QMainWindow):
     def save_transfer_panel_height(self, *_):
         if self.transfer_area.isVisible() and self.transfers.toggle.isChecked():
             self.settings.setValue('transfer_panel_height', self.content_splitter.sizes()[1])
+
+    def toggle_transfer_panel(self):
+        if self.transfers.isVisible() and self.transfers.toggle.isChecked():
+            self.transfers.leave_panel()
+        else:
+            self.transfers.focus_panel()
 
     def resize_transfer_panel(self, expanded=True):
         if not hasattr(self, 'transfers') or self.transfer_area.isHidden():
@@ -1900,6 +1926,7 @@ class MainWindow(QMainWindow):
             self.status.setText(self.tr_key('no_history'))
 
     def history_visibility_changed(self, visible):
+        self.actions['history'].setText(self.tr_key('history') + (' −' if visible else ' +'))
         if visible:
             if getattr(self, 'history_dirty', False):
                 self.reload_history()
@@ -2160,6 +2187,8 @@ class MainWindow(QMainWindow):
 
     def retranslate(self):
         self.location_settings_button.setText('Einstellungen / Orte' if self.language == 'de' else 'Settings / Locations')
+        self.transfer_button.setText('Übertragungen' if self.language == 'de' else 'Transfers')
+        self.connections_button.setText('Verbindungen …' if self.language == 'de' else 'Connections …')
         self.places_label.setText('Orte:' if self.language == 'de' else 'Locations:')
         manage_places = 'Orte verwalten' if self.language == 'de' else 'Manage locations'
         self.places_manage.setAccessibleName(manage_places)
@@ -2169,16 +2198,14 @@ class MainWindow(QMainWindow):
         for key, action in self.actions.items():
             action.setText(self.tr_key(key))
             action.setToolTip(self.tr_key(key) + (f' ({action.shortcut().toString()})' if not action.shortcut().isEmpty() else ''))
+        self.actions['history'].setText(self.tr_key('history') + (' −' if self.history_dock.isVisible() else ' +'))
         for key, de, en in [('search', 'Suchen', 'Search'), ('compare', 'Ordner vergleichen', 'Compare folders'), ('multi_rename', 'Mehrfach umbenennen', 'Multi-rename')]:
             self.actions[key].setText(de if self.language == 'de' else en)
         self.actions['open_with'].setText('Öffnen mit …' if self.language == 'de' else 'Open with …')
         self.mode.set_labels(self.tr_key('copy'), self.tr_key('move'))
         self.hidden_checkbox.setText(self.tr_key('hidden'))
-        self.mode_label.setText('Beim Ziehen:' if self.language == 'de' else 'When dragging:')
         self.mode.setToolTip('Gilt für Drag & Drop. F5 kopiert, F6 verschiebt unabhängig davon.' if self.language == 'de' else
                              'Used for drag and drop. F5 always copies and F6 always moves.')
-        self.theme_button.setText(self.tr_key('dark'))
-        self.theme_button.setChecked(self.dark)
         self.cancel_button.setText(self.tr_key('cancel'))
         self.pause_button.setText('Pause' if self.language == 'de' else 'Pause')
         self.resume_button.setText('Fortsetzen' if self.language == 'de' else 'Resume')
@@ -2312,11 +2339,11 @@ class MainWindow(QMainWindow):
         self.connections_dialog.timer.start(5000)
         self.connections_dialog.show()
         self.connections_dialog.raise_()
+        self.connections_dialog.activateWindow()
         self.connections_dialog.refresh()
 
     def connect_to_server(self):
         self.connections()
-        self.connections_dialog.activateWindow()
         self.connections_dialog.focus_server_address()
 
     def save_location_preferences(self, rows, *, source=None):
@@ -2457,6 +2484,7 @@ class MainWindow(QMainWindow):
         locations += [(external_place_name(row, self.language), Path(row['mount_root']))
                       for row in self.external_cloud_profiles]
         trash = PlaceButton(self, 'Papierkorb' if self.language == 'de' else 'Trash', 'trash')
+        trash.setObjectName('place')
         trash.setIcon(self.style().standardIcon(QStyle.SP_TrashIcon))
         trash.clicked.connect(self.show_trash)
         rows = [dict(key='trash', button=trash)]
@@ -2842,8 +2870,6 @@ class MainWindow(QMainWindow):
         self.settings.setValue('dark', self.dark)
         self.apply_theme()
         self.activate(self.active)
-        self.theme_button.setText(self.tr_key('dark'))
-        self.theme_button.setChecked(self.dark)
         dialog = getattr(self, 'location_settings_dialog', None)
         if dialog is not None and isValid(dialog):
             dialog.theme_checkbox.blockSignals(True)
@@ -2854,19 +2880,19 @@ class MainWindow(QMainWindow):
         bg, panel, inset, fg, muted, border, selection = (
             ('#171e2d', '#242e40', '#1c2638', '#e8eef9', '#afbed3', '#40516b', '#334f76') if self.dark else
             ('#eaf0fa', '#ffffff', '#f0f4fc', '#202c43', '#53647c', '#c9d6e8', '#dceaff'))
-        blue, green, purple, gold, red = (
-            ('#88baff', '#79dcb9', '#cfadff', '#f1c36d', '#ff919c') if self.dark else
-            ('#185bb5', '#147454', '#753bb0', '#885400', '#b42338'))
+        blue, green, gold, red = (
+            ('#88baff', '#79dcb9', '#f1c36d', '#ff919c') if self.dark else
+            ('#185bb5', '#147454', '#885400', '#b42338'))
         check_icon = (Path(__file__).parent / 'assets/check.svg').as_posix()
         self.setStyleSheet(f'''
-            QMainWindow, QDialog, QWidget#places, QWidget#onlineBody, QScrollArea {{ background: {bg}; border: none; }}
+            QMainWindow, QDialog, QWidget#places, QWidget#onlineBody, QWidget#scrollBody, QScrollArea {{ background: {bg}; border: none; }}
             QWidget {{ color: {fg}; font-family: "DejaVu Sans"; font-size: 12px; }}
             QFrame#pane {{ background: {panel}; border: 1px solid {border}; border-radius: 10px; }}
             QFrame#pane[side="1"] {{ border-top: 3px solid {blue}; }}
             QFrame#pane[side="2"] {{ border-top: 3px solid {green}; }}
             QFrame#pane[side="1"][activePane="true"] {{ border: 2px solid {blue}; border-top: 3px solid {blue}; }}
             QFrame#pane[side="2"][activePane="true"] {{ border: 2px solid {green}; border-top: 3px solid {green}; }}
-            QFrame#paneSection, QFrame#placesStrip {{ background: {panel}; border: 1px solid {border}; border-radius: 8px; }}
+            QFrame#paneSection, QFrame#placesStrip, QFrame#topBar {{ background: {panel}; border: 1px solid {border}; border-radius: 8px; }}
             QScrollArea#placesScroll, QWidget#places {{ background: {panel}; }}
             QLabel#paneSectionHeading {{ background: {inset}; color: {blue}; font-weight: 700; padding: 4px 6px; }}
             QFrame#pane[side="2"] QLabel#paneSectionHeading {{ color: {green}; }}
@@ -2883,35 +2909,31 @@ class MainWindow(QMainWindow):
             QLabel#transferTitle[transferState="complete"] {{ color: {green}; }}
             QLabel#transferTitle[transferState="paused"], QLabel#transferTitle[transferState="pausing"] {{ color: {gold}; }}
             QLabel#transferTitle[transferState="blocked"] {{ color: {red}; }}
-            QLabel#brand {{ color: {blue}; font-size: 25px; font-weight: 700; }}
-            QLabel#badge {{ color: #6caaff; background: {inset}; padding: 5px 9px; border-radius: 4px; font-size: 10px; font-weight: 700; }}
+            QLabel#brand {{ color: {fg}; font-size: 19px; font-weight: 700; }}
             QLabel#muted {{ color: {muted}; font-size: 11px; }}
             QLineEdit, QComboBox, QSpinBox {{ background: {inset}; border: 1px solid {border}; padding: 7px; border-radius: 5px; selection-background-color: {selection}; }}
             QSpinBox QLineEdit {{ background: transparent; border: none; padding: 0; }}
             QPushButton, QToolButton {{ background: {panel}; border: 1px solid {border}; border-radius: 5px; padding: 7px 10px; }}
             QPushButton:hover, QToolButton:hover, QToolButton:checked {{ background: {selection}; }}
+            QFrame#topBar QPushButton, QFrame#topBar QToolButton {{ padding: 5px 8px; }}
+            QFrame#topBar QPushButton:focus, QFrame#topBar QToolButton:focus {{ border: 1px dashed {blue}; }}
             QPushButton:disabled, QToolButton:disabled {{ color: {muted}; }}
             QToolButton#transferSegment {{ padding: 4px 8px; background: {inset}; }}
             QToolButton#transferSegment:hover {{ background: {selection}; }}
             QToolButton#transferSegment:checked {{ background: {selection}; border-color: {blue}; }}
-            QToolButton[actionKind="copy"], QToolButton[actionKind="preview"] {{ color: {blue}; border-bottom: 2px solid {blue}; }}
-            QToolButton[actionKind="move"], QToolButton[actionKind="new_folder"] {{ color: {green}; border-bottom: 2px solid {green}; }}
-            QToolButton[actionKind="zip"], QToolButton[actionKind="extract"] {{ color: {purple}; border-bottom: 2px solid {purple}; }}
-            QToolButton[actionKind="rename"], QToolButton[actionKind="undo"] {{ color: {gold}; border-bottom: 2px solid {gold}; }}
-            QToolButton[actionKind="trash"] {{ color: {red}; border-bottom: 2px solid {red}; }}
-            QToolButton[actionKind="new_folder"] {{ background: {'#173f2a' if self.dark else '#e9f8ef'}; color: {green}; }}
-            QToolButton[actionKind="rename"], QToolButton[actionKind="preview"] {{ background: {'#1f344d' if self.dark else '#e8f1ff'}; color: {blue}; }}
-            QToolButton[actionKind="trash"] {{ background: {'#51231f' if self.dark else '#ffe4e0'}; color: {red}; }}
-            QToolButton[actionKind="zip"], QToolButton[actionKind="extract"] {{ background: {'#4b3514' if self.dark else '#fff4d8'}; color: {gold}; }}
-            QToolButton:disabled {{ color: {muted}; border-bottom: 1px solid {border}; }}
-            QPushButton#place {{ background: {inset}; color: {blue}; padding: 5px 10px; }}
+            QPushButton[actionKind="new_folder"], QPushButton[actionKind="tools"] {{ background: {'#173f2a' if self.dark else '#e9f8ef'}; color: {green}; border-color: {green}; }}
+            QToolButton[actionKind="rename"], QToolButton[actionKind="preview"], QToolButton[actionKind="search"] {{ background: {'#1f344d' if self.dark else '#e8f1ff'}; color: {blue}; border-color: {blue}; }}
+            QToolButton[actionKind="trash"] {{ background: {'#51231f' if self.dark else '#ffe4e0'}; color: {red}; border-color: {red}; }}
+            QToolButton[actionKind="zip"], QToolButton[actionKind="extract"], QToolButton[actionKind="undo"] {{ background: {'#4b3514' if self.dark else '#fff4d8'}; color: {gold}; border-color: {gold}; }}
+            QToolButton[actionKind="history"] {{ background: {inset}; }}
+            QWidget#actionToolbar QToolButton:hover, QWidget#actionToolbar QPushButton:hover {{ background: {selection}; }}
+            QWidget#actionToolbar QToolButton:disabled {{ color: {muted}; border-color: {border}; }}
+            QPushButton#place, QPushButton#unmountedDevice {{ background: {inset}; color: {blue}; padding: 3px 8px; }}
             QCheckBox {{ spacing: 7px; padding: 4px; }}
             QCheckBox::indicator {{ width: 18px; height: 18px; border: 1px solid {border}; border-radius: 4px; background: {inset}; }}
             QCheckBox::indicator:checked {{ background: {green}; border: 2px solid {green}; image: url("{check_icon}"); }}
             QCheckBox#modeSwitch::indicator {{ width: 42px; height: 22px; border-radius: 11px; background: {blue}; }}
             QCheckBox#modeSwitch::indicator:checked {{ background: {green}; }}
-            QToolBar {{ background: transparent; border: none; spacing: 3px; }}
-            QToolBar QToolButton, QToolBar QPushButton {{ padding: 7px 6px; }}
             QTreeView, QTableView, QListWidget, QTextEdit {{ background: {panel}; alternate-background-color: {inset}; border: none; selection-background-color: {selection}; selection-color: {fg}; }}
             QTreeView::item {{ height: 29px; }}
             QHeaderView::section {{ background: {inset}; color: {muted}; border: none; padding: 8px 5px; font-size: 11px; }}

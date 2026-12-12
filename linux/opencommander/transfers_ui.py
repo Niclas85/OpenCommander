@@ -427,6 +427,7 @@ class TransferOverview(QWidget):
         self.timer = QTimer(self)
         self.timer.setInterval(250)
         self.timer.timeout.connect(self.render)
+        window.main_scroll.verticalScrollBar().rangeChanged.connect(self.schedule_header_reveal)
         self.hide()
 
     def set_expanded(self, expanded, save=True):
@@ -449,12 +450,23 @@ class TransferOverview(QWidget):
         self.toggle.setChecked(True)
         self.render()
         self.toggle.setFocus(Qt.ShortcutFocusReason)
+        self.window.main_scroll.ensureWidgetVisible(self.toggle, 0, 8)
+
+    def schedule_header_reveal(self, *_):
+        if self.toggle.hasFocus() and self.toggle.isChecked():
+            # The scroll area is updating its range for the new content height.
+            QTimer.singleShot(0, self, self.reveal_header)
+
+    def reveal_header(self):
+        if self.toggle.hasFocus() and self.toggle.isChecked():
+            self.window.main_scroll.ensureWidgetVisible(self.toggle, 0, 8)
 
     def leave_panel(self):
         self.keep_open = False
         self.toggle.setChecked(False)
         self.render()
         self.window.active.table.setFocus(Qt.ShortcutFocusReason)
+        self.window.main_scroll.ensureWidgetVisible(self.window.active.table, 0, 8)
 
     def limit_changed(self, value):
         self.window.settings.setValue('transfer_parallel', value)

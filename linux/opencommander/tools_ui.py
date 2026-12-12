@@ -4,10 +4,11 @@ import time
 from pathlib import Path
 from PySide6.QtCore import Qt, QEvent, QSize
 from PySide6.QtGui import QFontMetrics, QPalette
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QLineEdit, QLabel,
+from PySide6.QtWidgets import (QDialog, QVBoxLayout, QGridLayout, QLineEdit, QLabel,
     QPushButton, QCheckBox, QTreeWidget, QTreeWidgetItem, QProgressBar, QSpinBox, QHeaderView,
-    QStyledItemDelegate, QStyleOptionViewItem, QStyle)
+    QStyledItemDelegate, QStyleOptionViewItem, QStyle, QScrollArea, QSizePolicy, QWidget)
 from . import commander_tools as tools
+from .controls import ActionRow, size_desktop_dialog
 
 
 class ToolResultDelegate(QStyledItemDelegate):
@@ -64,13 +65,23 @@ class ToolsDialog(QDialog):
         self.setWindowTitle(self.t(*title))
         self.setWindowModality(Qt.WindowModal)
         self.setAttribute(Qt.WA_DeleteOnClose)
-        self.resize(940, 720)
+        size_desktop_dialog(self, 940, 720)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(12)
         heading = QLabel(self.t(*title))
         heading.setStyleSheet('font-size: 19px; font-weight: 600;')
         layout.addWidget(heading)
+        self.form_scroll = QScrollArea()
+        self.form_scroll.setWidgetResizable(True)
+        self.form_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.form_scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        form_widget = QWidget()
+        form_widget.setObjectName('scrollBody')
+        self.form_scroll.setWidget(form_widget)
+        form = QVBoxLayout(form_widget)
+        form.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.form_scroll)
         self.fields = []
         fields = QGridLayout()
         fields.setHorizontalSpacing(12)
@@ -87,7 +98,7 @@ class ToolsDialog(QDialog):
             self.fields.append(widget)
 
         if mode == 'search':
-            self.note(layout, 'Suche im gewählten Ordner und seinen Unterordnern. Symbolischen Links wird nicht gefolgt.',
+            self.note(form, 'Suche im gewählten Ordner und seinen Unterordnern. Symbolischen Links wird nicht gefolgt.',
                       'Searches the chosen folder and its subfolders. Symbolic links are skipped.')
             self.path = QLineEdit(str(self.pane.directory))
             self.path.setClearButtonEnabled(True)
@@ -95,17 +106,17 @@ class ToolsDialog(QDialog):
             self.query.setClearButtonEnabled(True)
             field(0, self.t('Suchpfad', 'Search folder'), self.path)
             field(1, self.t('Dateiname (* und ? möglich)', 'File name (* and ? allowed)'), self.query)
-            layout.addLayout(fields)
+            form.addLayout(fields)
             self.sensitive = QCheckBox(self.t('Groß-/Kleinschreibung beachten', 'Match case'))
             self.fields.append(self.sensitive)
-            layout.addWidget(self.sensitive)
+            form.addWidget(self.sensitive)
         elif mode == 'compare':
             pair = f'{self.roots[0]}\n↔ {self.roots[1]}'
-            self.note(layout, pair, pair, selectable=True)
-            self.note(layout, 'Vergleicht Unterordner und Dateiinhalte. Cloud-Dateien werden ggf. heruntergeladen.',
+            self.note(form, pair, pair, selectable=True)
+            self.note(form, 'Vergleicht Unterordner und Dateiinhalte. Cloud-Dateien werden ggf. heruntergeladen.',
                       'Compares subfolders and file contents. Cloud files may need to download.')
         else:
-            self.note(layout, '[N] Name ohne Erweiterung · [E] Erweiterung mit Punkt · [C] Zähler\n'
+            self.note(form, '[N] Name ohne Erweiterung · [E] Erweiterung mit Punkt · [C] Zähler\n'
                       'Die Vorschau zeigt die neuen Namen. Vorhandene Dateien werden nicht überschrieben.',
                       '[N] Base name · [E] Extension including dot · [C] Counter\n'
                       'Preview the new names before applying. Existing files are protected from replacement.')
@@ -123,11 +134,12 @@ class ToolsDialog(QDialog):
             field(2, self.t('Ersetzen durch', 'Replace with'), self.replacement)
             field(3, self.t('Zähler beginnt bei', 'Counter starts at'), self.start)
             field(4, self.t('Zählerstellen (1–9)', 'Counter digits (1–9)'), self.digits)
-            layout.addLayout(fields)
+            form.addLayout(fields)
             for widget in (self.pattern, self.find, self.replacement):
                 widget.textChanged.connect(self.invalidate)
             for widget in (self.start, self.digits):
                 widget.valueChanged.connect(self.invalidate)
+        form.addStretch()
         self.items = QTreeWidget()
         self.items.setRootIsDecorated(False)
         self.items.setWordWrap(True)
@@ -143,7 +155,7 @@ class ToolsDialog(QDialog):
         if mode == 'search':
             self.items.itemDoubleClicked.connect(self.open_result)
             self.items.installEventFilter(self)
-        row = QHBoxLayout()
+        row = ActionRow()
         self.run_button = QPushButton(self.t('Vorschau', 'Preview') if mode == 'rename' else self.t('Starten', 'Start'))
         self.run_button.setDefault(True)
         self.run_button.clicked.connect(self.run)
@@ -154,7 +166,6 @@ class ToolsDialog(QDialog):
         self.apply_button.setEnabled(False)
         self.apply_button.clicked.connect(self.apply)
         row.addWidget(self.apply_button)
-        row.addStretch()
         self.cancel_button = QPushButton(self.t('Schließen', 'Close'))
         self.cancel_button.setAutoDefault(False)
         self.cancel_button.clicked.connect(self.reject)
