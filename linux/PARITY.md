@@ -11,6 +11,20 @@
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
 
+Der isolierte Linux-Lauf vom 10. November 2026 am Commit `3931668` enthält
+425 bestandene automatisierte Tests. Zwischen diesem Snapshot und `b70467e`
+änderten sich unter `linux/` 28 Dateien. Betroffen sind unter anderem
+Einzelinstanz und Ordnerübergabe, Cloud-Listen, die Kopier-Wiederaufnahme und
+die Übertragungsansicht. [Linux-Snapshot vom 10. November](https://github.com/Niclas85/OpenCommander/actions/runs/42812344316)
+
+Für `b70467e` meldet GitHub Actions 433 bestandene Linux-Tests und ein
+Linux-Paket. Der Windows-Job meldet 486 bestandene und 40 übersprungene
+Tests. Der Android-Job desselben Laufs scheiterte bei der Einrichtung der
+Android-Umgebung. Beide Desktop-Läufe gelten für den Ausgangscommit. Das
+Linux-Paket des Paritätsbranches und die sichtbare Prüfung in einer
+Linux-Desktop-Sitzung stehen aus.
+[CI-Lauf vom 11. Dezember](https://github.com/Niclas85/OpenCommander/actions/runs/48740887461)
+
 | Bereich | Stand dieses Abgleichs |
 | --- | --- |
 | Hilfe | Der gemeinsame Qt-Hilfedialog öffnet das Online-Handbuch und haenggi.vip auch dann, wenn das lokale Handbuch fehlt. |
