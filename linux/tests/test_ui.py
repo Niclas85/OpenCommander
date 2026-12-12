@@ -4226,12 +4226,18 @@ def test_cloud_share_dialog_async_progress_result_and_cancel(window, app, monkey
     profile = dict(id='oc_fixture', kind='drive', label='Fixture cloud')
     entry = Entry('folder', Path('/not-read/folder'), True)
     release = threading.Event()
-    def delayed(main, profile, relative, cancel):
+    calls = []
+    def delayed(main, profile, relative, selected, cancel):
+        calls.append(selected)
         while not release.wait(.01):
             if cancel.is_set():
-                raise RuntimeError('Cancelled')
+                raise cloud.UnconfirmedShare(cloud.LINK_MAY_REMAIN)
         return 'https://example.org/fixture-share'
     monkeypatch.setattr(cloud, 'share_link', delayed)
+    dismissed = cloud.ShareDialog(window, profile, 'folder', entry)
+    dismissed.show()
+    QTest.keyClick(dismissed, Qt.Key_Return)
+    assert dismissed.closed and not calls
     dialog = cloud.ShareDialog(window, profile, 'folder', entry)
     dialog.show()
     assert dialog.url.text() == ''
@@ -4250,9 +4256,13 @@ def test_cloud_share_dialog_async_progress_result_and_cancel(window, app, monkey
     cancelled = cloud.ShareDialog(window, profile, 'folder', entry)
     cancelled.show()
     cancelled.create.click()
+    wait(app, lambda: calls == [entry, entry])
     cancelled.close()
-    wait(app, lambda: cancelled.cancel.is_set() and not window.tasks)
-    assert cancelled.url.text() == ''
+    wait(app, lambda: cancelled.cancel.is_set() and not window.tasks and not cancelled.pending)
+    assert cancelled.isVisible() and 'may remain' in cancelled.message.text()
+    assert cancelled.url.text() == '' and not cancelled.copy.isEnabled() and not cancelled.create.isEnabled()
+    cancelled.reject()
+    assert cancelled.closed
 
 
 @pytest.mark.parametrize('succeeds', [True, False])

@@ -32,49 +32,105 @@ def fake_backend(tmp_path, monkeypatch, code):
     monkeypatch.setattr(cloud.rclone_runtime, 'binary', lambda: str(binary))
 
 
-@pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox'])
-def test_share_link_command_and_unicode_path(tmp_path, monkeypatch, kind):
+def share_fixture(main, profile, monkeypatch, relative='folder/Grüße.txt', *, directory=False):
+    config = private_config(main.state_dir)
+    kind = profile['kind']
+    config.write_text(f'[oc_test]\ntype = {kind}\ntoken = test-account\n')
+    path = mount_path(main.state_dir, profile['id']) / relative
+    row = dict(Name=path.name, Path=path.name, ID='original', Size=-1 if directory else 4,
+               IsDir=directory, ModTime='2026-12-12T19:00:00Z')
+    digest = cloud_trash.configuration_digest(config, 'oc_test:', kind)
+    selection = Entry(path.name, path, directory, cloud_stamp=cloud_trash.selection_stamp(digest, row))
+    monkeypatch.setattr(cloud.cloud_listing, 'query', lambda *args, **kwargs: [row.copy()])
+    return config, row, selection
+
+
+@pytest.mark.parametrize(('kind', 'host'), [('drive', 'drive.google.com'), ('onedrive', '1drv.ms'), ('dropbox', 'www.dropbox.com')])
+@pytest.mark.parametrize('directory', [False, True], ids=['file', 'folder'])
+def test_share_link_command_and_unicode_path(tmp_path, monkeypatch, kind, host, directory):
     main, profile = main_fixture(tmp_path, kind)
-    fake_backend(tmp_path, monkeypatch, '''import sys
-assert 'oc_test:folder/Grüße.txt' in sys.argv
+    relative = 'folder/Grüße' if directory else 'folder/Grüße.txt'
+    with monkeypatch.context() as setup:
+        _, row, selection = share_fixture(main, profile, setup, relative, directory=directory)
+    monkeypatch.setenv('RCLONE_ONEDRIVE_LINK_TYPE', 'edit')
+    fake_backend(tmp_path, monkeypatch, f'''import json, os, sys
+assert not any(key.startswith('RCLONE_') for key in os.environ)
+assert '--config' in sys.argv and '--ask-password=false' in sys.argv
+if 'lsjson' in sys.argv:
+    assert sys.argv[-2:] == ['--', 'oc_test:folder']
+    print(json.dumps([{row!r}]))
+    sys.exit(0)
 assert 'link' in sys.argv
-assert '--config' in sys.argv
-if '--onedrive-link-type' in sys.argv:
+assert sys.argv[-2:] == ['--', 'oc_test:' + {relative!r}]
+if {kind!r} == 'onedrive':
     assert sys.argv[sys.argv.index('--onedrive-link-type')+1] == 'view'
     assert sys.argv[sys.argv.index('--onedrive-link-scope')+1] == 'anonymous'
-print('https://example.org/share/test')
+print('https://{host}/share/test')
 ''')
-    assert cloud.share_link(main, profile, 'folder/Grüße.txt', threading.Event()) == 'https://example.org/share/test'
+    assert cloud.share_link(main, profile, relative, selection, threading.Event()) == f'https://{host}/share/test'
 
 
-@pytest.mark.parametrize('output', ['http://example.org/link', 'javascript:alert(1)', 'https://user:pass@example.org/link', ''])
+@pytest.mark.parametrize('output', ['http://drive.google.com/link', 'javascript:alert(1)', 'https://user:pass@drive.google.com/link',
+                                    'https://drive.google.com:443/link', 'https://drive.google.com.example.org/link',
+                                    'https://drive.google.com/\\link', 'https://drive.google.com/li\tnk', ''])
 def test_share_link_rejects_invalid_output(tmp_path, monkeypatch, output):
     main, profile = main_fixture(tmp_path)
+    _, _, selection = share_fixture(main, profile, monkeypatch, 'file')
     fake_backend(tmp_path, monkeypatch, f'print({output!r})\n')
-    with pytest.raises(RuntimeError, match='HTTPS'):
-        cloud.share_link(main, profile, 'file', threading.Event())
+    with pytest.raises(cloud.UnconfirmedShare, match='HTTPS') as result:
+        cloud.share_link(main, profile, 'file', selection, threading.Event())
+    assert 'may remain' in str(result.value)
 
 
 def test_share_link_redacts_provider_error_and_is_bounded(tmp_path, monkeypatch):
     main, profile = main_fixture(tmp_path)
+    _, _, selection = share_fixture(main, profile, monkeypatch, 'file')
     fake_backend(tmp_path, monkeypatch, "import sys\nprint('PRIVATE_TOKEN_FIXTURE',file=sys.stderr)\nsys.exit(1)\n")
-    with pytest.raises(RuntimeError) as error:
-        cloud.share_link(main, profile, 'file', threading.Event())
+    with pytest.raises(cloud.UnconfirmedShare) as error:
+        cloud.share_link(main, profile, 'file', selection, threading.Event())
     assert 'PRIVATE_TOKEN_FIXTURE' not in str(error.value)
     fake_backend(tmp_path, monkeypatch, 'import time\ntime.sleep(5)\n')
     with pytest.raises(RuntimeError, match='Timed out'):
-        cloud.share_link(main, profile, 'file', threading.Event(), timeout=.1)
+        cloud.share_link(main, profile, 'file', selection, threading.Event(), timeout=.1)
     cancel = threading.Event()
     cancel.set()
-    with pytest.raises(RuntimeError, match='Cancelled'):
-        cloud.share_link(main, profile, 'file', cancel)
+    with pytest.raises(cloud.Cancelled, match='Cancelled'):
+        cloud.share_link(main, profile, 'file', selection, cancel)
 
 
 @pytest.mark.parametrize('relative', ['', '../outside', 'folder/../outside', '/outside'])
 def test_share_link_rejects_root_or_outside_target(tmp_path, relative):
     main, profile = main_fixture(tmp_path)
-    with pytest.raises(ValueError):
-        cloud.share_link(main, profile, relative, threading.Event())
+    with pytest.raises(SafetyError):
+        cloud.share_link(main, profile, relative, None, threading.Event())
+
+
+@pytest.mark.parametrize('change', ['provider-id', 'version', 'duplicate', 'profile-removed', 'config-before', 'config-during', 'missing-proof'])
+def test_share_link_checks_confirmed_selection_before_publication(tmp_path, monkeypatch, change):
+    main, profile = main_fixture(tmp_path)
+    config, row, entry = share_fixture(main, profile, monkeypatch, 'file')
+    def fresh_rows(*args, **kwargs):
+        current = row.copy()
+        if change == 'provider-id':
+            current['ID'] = 'replacement'
+        elif change == 'version':
+            current['ModTime'] = '2026-12-12T19:01:00Z'
+        elif change == 'duplicate':
+            return [current, dict(current, Name='FILE', Path='FILE', ID='different')]
+        elif change == 'config-during':
+            config.write_text('[oc_test]\ntype = drive\ntoken = different-account\n')
+        return [current]
+    monkeypatch.setattr(cloud.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud.cloud_listing, 'query', fresh_rows)
+    monkeypatch.setattr(cloud.subprocess, 'Popen', lambda *args, **kwargs: pytest.fail('Unexpected share mutation'))
+    if change == 'missing-proof':
+        entry.cloud_stamp = None
+    elif change == 'config-before':
+        config.write_text('[oc_test]\ntype = drive\ntoken = different-account\n')
+    elif change == 'profile-removed':
+        main.online_profiles.clear()
+    with pytest.raises(SafetyError, match='refresh the view'):
+        cloud.share_link(main, profile, 'file', entry, threading.Event())
 
 
 def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
@@ -83,7 +139,7 @@ def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
         main, profile = main_fixture(tmp_path, kind)
         root = mount_path(tmp_path, profile['id'])
         for directory in (False, True):
-            entry = Entry('item', root / 'item', directory)
+            entry = Entry('item', root / 'item', directory, cloud_stamp=('digest', 'id', directory, 4, '', {}, ''))
             pane = SimpleNamespace(main=main, archive=None, selected=lambda: [entry])
             menu = QMenu()
             cloud.add_cloud_actions(menu, pane)
@@ -91,6 +147,10 @@ def test_cloud_context_capabilities_files_folders_multiselect(tmp_path):
             assert submenu.actions()[0].isEnabled() == enabled
             submenu.actions()[1].trigger()
             assert app.clipboard().text() == '/item'
+        entry.cloud_stamp = None
+        menu = QMenu()
+        cloud.add_cloud_actions(menu, pane)
+        assert not menu.actions()[-1].menu().actions()[0].isEnabled()
         pane.selected = lambda: [entry, Entry('other', root / 'other', False)]
         menu = QMenu()
         cloud.add_cloud_actions(menu, pane)

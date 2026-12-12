@@ -49,6 +49,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Der Live-Dateitest mit einem EU-Konto steht aus. |
 | Google-Dokumente | Die Dateiliste unterscheidet native Google-Dokumente von gewöhnlichen Dateien. F5 und „Öffnen mit“ exportieren das gewählte Dokument anhand seiner Google-ID. Die Ordnerkopie berücksichtigt native Dokumente, gewöhnliche Dateien und leere Verzeichnisse. Eine pausierte Kopie verwendet die geprüften Exportbytes wieder. Im selben vollständigen Drive-Ort arbeiten F2, F6 und Rückgängig an nativen Dokumenten und Ordnern. Bei F6 an einen anderen Ort prüft die Warteschlange die Zielkopie und behält das native Dokument oder den ganzen Ordner zur Rücknahme in Drive. Andere Anwendungen erhalten beim Ziehen oder Kopieren einzelner Google-Dokumente und ganzer Drive-Ordner eine Exportkopie. Die Linux-Live-Abnahme von CLOUD-13 bis CLOUD-21 bleibt offen. |
 | Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
+| Cloud-Freigabelinks | Bei Google Drive, OneDrive und Dropbox prüft die App nach der ausdrücklichen Bestätigung das Konto und den ausgewählten Eintrag anhand frischer Anbieter-Metadaten. Sie übernimmt HTTPS-Links des jeweiligen Dienstes. Bleibt nach dem Absenden unklar, ob die Freigabe erstellt wurde, bleibt der Hinweis im Dialog sichtbar. Die Linux-Live-Abnahme für CLOUD-08 bis CLOUD-10 bleibt offen. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
 | Namenskonflikte | Bei Konflikten am eingebundenen Online- oder Serverziel bietet die App wie Build 709 Ersetzen, Beide behalten, Überspringen und Abbrechen. Zielnamen werden im Hintergrund geprüft. Die Warteschlange bindet Ersetzen an das ausgewählte Ziel und prüft die Sicherung bei Rückgängig. Die Linux-Live-Abnahme für FILE-07 bleibt offen. |
 | Lokale Sammelkonflikte und Auswahlbindung | Eindeutige lokale Konflikte erscheinen gemeinsam wie in Build 709. Mehrere Quellen für denselben Zieleintrag werden einzeln abgefragt. F5/F6 übernehmen eine Auswahlbindung in die Warteschlange. Ein ausgetauschter Zielordner stoppt die Veröffentlichung. Eine geänderte Gerätenummer wird nur mit übereinstimmender gespeicherter Datenträgeridentität akzeptiert. Die native Abnahme für FILE-06 und FILE-14 bleibt offen. |
@@ -116,6 +117,14 @@ POSIX-spezifische Fälle wurden in der Windows-Sammlung übersprungen. Geprüft
 wurden 2’500 synthetische Suchtreffer, die sichtbare Kennzeichnung eines
 Lesefehlers und der Abbruch eines blockierenden Hilfsprozesses. Der
 Quell-Smoke-Test bestand ebenfalls. Die native Paketabnahme steht aus.
+
+Für Freigabelinks, Anbieter-Papierkorb, Cloud-Listen und die zugehörigen
+Profile bestanden auf dem Mac 95 gezielte Linux-Quelltests und 91 Tests der
+gemeinsamen Windows-Sammlung. Vier Linux-spezifische Tests zur
+Mount-Erkennung sind in der Windows-Sammlung ausgenommen. Die simulierten
+Anbieter prüften Konto- und Versionswechsel, mehrdeutige Namen, falsche
+Linkziele und den Abbruch nach dem Absenden. Die sichtbare Abnahme am
+Linux-Paket und die Prüfung echter Links bleiben offen.
 
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur

@@ -122,6 +122,11 @@ def selection_stamp(digest, row):
     return (digest, identifier, row['IsDir'], row['Size'], row.get('ModTime') or '', row.get('Hashes') or {}, version)
 
 
+def matching_selection(digest, entry, matches):
+    return (len(matches) == 1 and matches[0]['Name'] == entry.name and
+            selection_stamp(digest, matches[0]) == entry.cloud_stamp)
+
+
 def listing_flags(kind):
     if kind == 'iclouddrive':
         return ['--metadata']
@@ -175,8 +180,7 @@ def execute(main, profile, entries, engine):
                     names.setdefault(key, []).append(row)
             cache[parent] = (time.monotonic(), names)
         matches = names.get(unicodedata.normalize('NFC', entry.name).casefold(), ())
-        if (len(matches) != 1 or matches[0]['Name'] != entry.name or
-                selection_stamp(digest, matches[0]) != entry.cloud_stamp):
+        if not matching_selection(digest, entry, matches):
             raise SafetyError(CHANGED)
 
     fresh = {}

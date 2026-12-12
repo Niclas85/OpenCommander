@@ -4,18 +4,28 @@ from pathlib import Path
 import subprocess
 import threading
 import time
+import unicodedata
 from urllib.parse import urlsplit
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QProgressBar, QApplication
-from .desktop import host_environment
 from .external_cloud import root_for, config_for, remote_for
-from . import rclone_runtime
+from .operations import Cancelled, SafetyError
+from . import cloud_listing, cloud_trash, rclone_runtime
 
 WEBSITES = {'drive': 'https://drive.google.com/drive/my-drive',
             'onedrive': 'https://onedrive.live.com/', 'dropbox': 'https://www.dropbox.com/home',
             'iclouddrive': 'https://www.icloud.com/iclouddrive/'}
 LINK_PROVIDERS = {'drive', 'onedrive', 'dropbox'}
+LINK_HOSTS = {'drive': {'drive.google.com', 'docs.google.com'},
+              'dropbox': {'dropbox.com', 'www.dropbox.com'},
+              'onedrive': {'1drv.ms', 'onedrive.live.com'}}
+LINK_MAY_REMAIN = ('Eine begonnene Freigabe kann beim Anbieter bestehen bleiben. Prüfe die Freigaben dort. / '
+                   'A submitted share may remain. Check permissions on the provider website.')
+
+
+class UnconfirmedShare(RuntimeError):
+    pass
 
 
 def cloud_target(main, entry):
@@ -34,42 +44,85 @@ def cloud_target(main, entry):
     return None
 
 
-def share_link(main, profile, relative, cancel, timeout=30):
-    if profile['kind'] not in LINK_PROVIDERS:
+def trusted_link(value, kind):
+    if any(char.isspace() or unicodedata.category(char) == 'Cc' or char == '\\' for char in value):
+        return False
+    try:
+        url = urlsplit(value)
+        host = url.hostname or ''
+        if url.scheme != 'https' or url.netloc.lower() != host:
+            return False
+    except ValueError:
+        return False
+    if kind == 'onedrive' and host.endswith('.sharepoint.com'):
+        tenant = host.removesuffix('.sharepoint.com')
+        return bool(tenant) and all(char in 'abcdefghijklmnopqrstuvwxyz0123456789-' for char in tenant)
+    return host in LINK_HOSTS[kind]
+
+
+def share_link(main, profile, relative, entry, cancel, timeout=30):
+    if cancel.is_set():
+        raise Cancelled('Abgebrochen / Cancelled')
+    kind = profile['kind']
+    if kind not in LINK_PROVIDERS:
         raise ValueError('Dieser Dienst unterstützt Linkfreigaben nur im Browser. / Share using the provider website.')
-    # Keep the target within the saved remote, including when called outside the menu.
-    if not relative or relative.startswith('/') or '..' in Path(relative).parts or '\x00' in relative:
-        raise ValueError('Ungültiger Cloud-Pfad / Invalid cloud path')
+    cloud_trash.relative_path(relative)
+    config = config_for(main, profile)
+    remote = remote_for(profile, '')
+    digest = cloud_trash.configuration_digest(config, remote, kind)
+    if (cloud_target(main, entry) != (profile, relative) or entry.path.name != entry.name or
+            not entry.cloud_stamp or entry.cloud_stamp[0] != digest or entry.cloud_stamp[2] != entry.directory):
+        raise SafetyError(cloud_trash.CHANGED)
     binary = rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt / Cloud backend unavailable')
-    command = [binary, '--config', str(config_for(main, profile)), 'link',
-               remote_for(profile, relative), '--contimeout', '5s', '--timeout', '10s',
-               '--retries', '1', '--low-level-retries', '1']
-    if profile['kind'] == 'onedrive':
+    base = [binary, '--config', str(config), '--ask-password=false', '--contimeout', '5s',
+            '--timeout', '10s', '--retries', '1', '--low-level-retries', '1']
+    environment = cloud_trash.environment()
+    parent = relative.rpartition('/')[0]
+    deadline = time.monotonic() + timeout
+    rows = cloud_listing.query(base + ['lsjson', '--no-mimetype'] + cloud_trash.listing_flags(kind) +
+                               ['--', remote_for(profile, parent)], cancel, deadline, environment=environment)
+    key = unicodedata.normalize('NFC', entry.name).casefold()
+    matches = [row for row in rows if isinstance(row.get('Name'), str) and
+               unicodedata.normalize('NFC', row['Name']).casefold() == key]
+    if (not cloud_trash.matching_selection(digest, entry, matches) or
+            cloud_target(main, entry) != (profile, relative) or
+            cloud_trash.configuration_digest(config, remote, kind) != digest):
+        raise SafetyError(cloud_trash.CHANGED)
+    command = base + ['link']
+    if kind == 'onedrive':
         command += ['--onedrive-link-type', 'view', '--onedrive-link-scope', 'anonymous']
+    command += ['--', remote_for(profile, relative)]
     if cancel.is_set():
-        raise RuntimeError('Abgebrochen / Cancelled')
+        raise Cancelled('Abgebrochen / Cancelled')
+    if time.monotonic() >= deadline:
+        raise TimeoutError('Auswahlprüfung hat zu lange gedauert. / Selection verification timed out.')
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, text=True, env=host_environment()) as process:
-        deadline = time.monotonic() + timeout
+                          stderr=subprocess.DEVNULL, env=environment) as process:
         try:
             while True:
                 if cancel.is_set():
-                    raise RuntimeError('Abgebrochen. Eine bereits erstellte Freigabe kann beim Dienst bestehen bleiben. / Cancelled; an already created share may remain.')
+                    raise UnconfirmedShare(LINK_MAY_REMAIN)
                 if time.monotonic() >= deadline:
-                    raise RuntimeError('Zeitüberschreitung. Freigaben gegebenenfalls beim Dienst prüfen. / Timed out; check sharing on the provider website.')
+                    raise UnconfirmedShare('Zeitüberschreitung / Timed out\n' + LINK_MAY_REMAIN)
                 try:
-                    output, _ = process.communicate(timeout=.1)
+                    output, _ = process.communicate(timeout=min(.1, max(.001, deadline - time.monotonic())))
                     break
                 except subprocess.TimeoutExpired:
                     continue
+            if cancel.is_set():
+                raise UnconfirmedShare(LINK_MAY_REMAIN)
             if process.returncode:
-                raise RuntimeError('Link konnte nicht erstellt werden. Anmeldung und Freigaberechte beim Dienst prüfen. / Check sign-in and sharing permissions.')
-            link = output.strip().splitlines()[-1] if output.strip() else ''
-            parsed = urlsplit(link)
-            if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or any(ord(c) < 32 for c in link):
-                raise RuntimeError('Der Dienst hat keinen gültigen HTTPS-Link geliefert. / No valid HTTPS link returned.')
+                raise UnconfirmedShare('Freigabe nicht bestätigt. Anmeldung und Freigaberechte beim Anbieter prüfen. / '
+                                       'Share not confirmed. Check sign-in and sharing permissions.\n' + LINK_MAY_REMAIN)
+            try:
+                receipt = output.rstrip(b' \r\n').rsplit(b'\n', 1)[-1] if len(output) <= 8192 else b''
+                link = receipt.strip(b' \r').decode('utf-8')
+            except UnicodeDecodeError:
+                link = ''
+            if not trusted_link(link, kind):
+                raise UnconfirmedShare('Kein gültiger HTTPS-Link des Anbieters. / No valid provider HTTPS link.\n' + LINK_MAY_REMAIN)
             return link
         finally:
             if process.poll() is None:
@@ -80,15 +133,17 @@ def share_link(main, profile, relative, cancel, timeout=30):
 class ShareDialog(QDialog):
     def __init__(self, main, profile, relative, entry):
         super().__init__(main)
-        self.main, self.profile, self.relative = main, profile, relative
+        self.main, self.profile, self.relative, self.entry = main, profile, relative, entry
         self.cancel = threading.Event()
         self.closed = False
+        self.pending = False
         self.setWindowTitle('Teilen mit Link' if main.language == 'de' else 'Share with link')
         self.resize(620, 240)
         de = main.language == 'de'
         layout = QVBoxLayout(self)
         title = QLabel(f'{profile.get("name", profile.get("label", "Cloud"))} · {entry.name}')
         title.setTextFormat(Qt.PlainText)
+        title.setWordWrap(True)
         layout.addWidget(title)
         self.message = QLabel('„Link erstellen“ erstellt oder verwendet eine Freigabe. Jeder mit dem Link kann lesen; bei Ordnern auch deren Inhalt. Kein automatisches Ablaufdatum. Rechte lassen sich auf der Website des Dienstes verwalten.' if de else
                              'Create link creates or retrieves a share. Anyone with the link can read the file or folder contents. No automatic expiry. Manage permissions on the provider website.')
@@ -115,24 +170,34 @@ class ShareDialog(QDialog):
         self.open.setEnabled(False)
         self.open.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(self.url.text())))
         row.addWidget(self.open)
-        close = QPushButton('Schließen / Abbrechen' if de else 'Close / Cancel')
-        close.clicked.connect(self.reject)
-        row.addWidget(close)
+        self.close_button = QPushButton('Schließen' if de else 'Close')
+        self.close_button.clicked.connect(self.reject)
+        row.addWidget(self.close_button)
+        self.close_button.setDefault(True)
+        for action in (self.create, self.copy, self.open):
+            action.setAutoDefault(False)
         layout.addLayout(row)
 
     def start(self):
         from .ui import Task
         if self.closed or not self.create.isEnabled():
             return
+        self.pending = True
         self.create.setEnabled(False)
+        self.close_button.setText('Abbrechen' if self.main.language == 'de' else 'Cancel')
         self.progress.show()
         self.message.setText('Freigabelink wird erstellt … / Creating share link …')
-        task = Task(lambda: share_link(self.main, self.profile, self.relative, self.cancel))
+        task = Task(lambda: share_link(self.main, self.profile, self.relative, self.entry, self.cancel))
+
         def done(link, error):
             if self.closed or self.main.closing:
                 return
+            self.pending = False
+            self.close_button.setText('Schließen' if self.main.language == 'de' else 'Close')
             self.progress.hide()
-            self.create.setEnabled(bool(error))
+            if self.cancel.is_set() and link:
+                error = UnconfirmedShare(LINK_MAY_REMAIN)
+            self.create.setEnabled(bool(error) and not self.cancel.is_set() and not isinstance(error, UnconfirmedShare))
             self.message.setText(str(error) if error else 'Freigabelink bereit. Jeder mit dem Link kann lesen. / Share link ready; anyone with the link can read.')
             if not error:
                 self.url.setText(link)
@@ -142,8 +207,11 @@ class ShareDialog(QDialog):
         self.main.start_background(task)
 
     def done(self, result):
-        self.closed = True
         self.cancel.set()
+        if self.pending:
+            self.message.setText('Freigabe wird abgebrochen … / Cancelling sharing …')
+            return
+        self.closed = True
         super().done(result)
 
 
@@ -163,11 +231,13 @@ def add_cloud_actions(menu, pane):
     submenu = menu.addMenu('Online · ' + profile.get('name', profile.get('label', 'Cloud')))
     share = submenu.addAction('Teilen mit Link …' if de else 'Share with link …')
     supported = profile['kind'] in LINK_PROVIDERS
-    share.setEnabled(supported and len(entries) == 1 and bool(relative) and not main.closing)
+    share.setEnabled(supported and len(entries) == 1 and bool(relative) and entries[0].cloud_stamp is not None and not main.closing)
     if not supported:
         share.setToolTip('Für diesen Dienst Freigaben im Browser verwalten. / Manage sharing on the provider website.')
     elif len(entries) != 1:
         share.setToolTip('Eine Datei oder einen Ordner auswählen. / Select one file or folder.')
+    elif not entries[0].cloud_stamp:
+        share.setToolTip('Cloud-Ordner neu laden, um die Auswahl zu prüfen. / Reload the cloud folder to verify the selection.')
     share.triggered.connect(lambda: ShareDialog(main, profile, relative, entries[0]).exec())
     copy = submenu.addAction('Online-Pfad kopieren' if de else 'Copy online path')
     copy.triggered.connect(lambda: QApplication.clipboard().setText('\n'.join('/' + target[1] for target in targets)))

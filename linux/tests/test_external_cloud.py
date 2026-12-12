@@ -35,21 +35,22 @@ def test_external_list_and_share_use_same_config_and_remote_root(tmp_path, monke
     root = tmp_path / 'drive'
     profile = dict(id='external_fixture', external=True, name='Drive', kind='drive', mount_root=str(root),
                    config_path=str(config), remote_base='fixture:photos')
-    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    config.write_text('[fixture]\ntype = drive\ntoken = external-test-account\n')
+    main = SimpleNamespace(state_dir=tmp_path / 'state', online_profiles=[], external_cloud_profiles=[profile])
     script = tmp_path / 'rclone'
     script.write_text('#!/usr/bin/python3\nimport sys,json\n'
                       f'assert sys.argv[sys.argv.index("--config")+1] == {str(config)!r}\n'
                       'if "lsjson" in sys.argv:\n'
                       ' assert "fixture:photos/folder" in sys.argv\n'
-                      ' print(json.dumps([{"Name":"image.jpg","IsDir":False,"Size":12}]))\n'
+                      ' print(json.dumps([{"Name":"image.jpg","Path":"image.jpg","ID":"file-id","IsDir":False,"Size":12}]))\n'
                       'else:\n'
                       ' assert "fixture:photos/folder/image.jpg" in sys.argv\n'
-                      ' print("https://example.org/share")\n')
+                      ' print("https://drive.google.com/share")\n')
     script.chmod(0o700)
     monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: str(script))
     rows = online_ui.list_cloud(main, profile, root / 'folder', threading.Event())
     assert rows[0].path == root / 'folder/image.jpg'
-    assert cloud_actions.share_link(main, profile, 'folder/image.jpg', threading.Event()) == 'https://example.org/share'
+    assert cloud_actions.share_link(main, profile, 'folder/image.jpg', rows[0], threading.Event()) == 'https://drive.google.com/share'
     assert not (main.state_dir / 'online/rclone.conf').exists()
 
 
