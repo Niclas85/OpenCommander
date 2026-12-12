@@ -704,7 +704,7 @@ def _read_move_dropbox(main, authorization, path, engine):
     if not relative or not binary or _identity(config, profile) != authorization['identity']:
         raise SafetyError(_CHANGED)
     parent = str(PurePosixPath(relative).parent)
-    command = [binary, '--config', str(config), 'lsjson', '--hash-type', 'DropboxHash',
+    command = [binary, '--config', str(config), 'lsjson', '--hash-type', 'dropbox',
                '--contimeout', '8s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1',
                '--', remote_for(profile, '' if parent == '.' else parent)]
     rows = query(command, engine.cancel, time.monotonic() + 25,
@@ -715,7 +715,7 @@ def _read_move_dropbox(main, authorization, path, engine):
     item = matches[0]
     identifier = item.get('ID')
     hashes = item.get('Hashes') or {}
-    value = next((value for kind, value in hashes.items() if kind.casefold() == 'dropboxhash'), None)
+    value = next((value for kind, value in hashes.items() if kind.casefold() in ('dropbox', 'dropboxhash')), None)
     if (not identifier or item.get('IsDir') is not False or not isinstance(value, str)
             or not re.fullmatch(r'[a-f0-9]{64}', value) or _identity(config, profile) != authorization['identity']):
         raise SafetyError('Dropbox-Ziel nicht bestätigt / Dropbox destination could not be verified')

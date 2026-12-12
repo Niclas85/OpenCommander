@@ -476,3 +476,35 @@ def test_drive_replacement_undo_checks_backup_before_touching_incoming_folder(dr
         engine.undo(operation['id'])
     assert operation['records'] == [previous, incoming]
     assert operation['undo_error']['code'] == 'drive_backup_changed'
+
+
+def test_dropbox_move_hash_uses_raw_binary_hashes_for_each_provider_block(tmp_path):
+    from hashlib import sha256
+    path = tmp_path / 'prepared.docx'
+    for chunks in ((), (b'first',), (b'a' * (4 * 1024 * 1024), b'second')):
+        path.write_bytes(b''.join(chunks))
+        expected = sha256(b''.join(sha256(chunk).digest() for chunk in chunks)).hexdigest()
+        assert cloud_trash._dropbox_content_hash(path, lambda: None) == expected
+
+
+@pytest.mark.parametrize('hash_name', ['dropbox', 'DropboxHash'])
+def test_native_move_reads_dropbox_hash_from_rclone_listing(tmp_path, monkeypatch, hash_name):
+    from opencommander import cloud_listing
+    from threading import Event
+
+    profile = dict(id='oc_fixture', kind='dropbox', remote_directory='qa')
+    main = SimpleNamespace(state_dir=tmp_path, online_profiles=[profile])
+    path = mount_path(tmp_path, profile['id']) / 'document.docx'
+    expected_hash = 'c' * 64
+    monkeypatch.setattr(cloud_trash, '_identity', lambda *_: 'qa-account')
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+
+    def query(command, *_args, **_kwargs):
+        assert command[command.index('--hash-type') + 1] == 'dropbox'
+        return [dict(Name=path.name, Path=path.name, ID='id:document', IsDir=False,
+                     Hashes={hash_name: expected_hash})]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    authorization = dict(profile=profile, identity='qa-account')
+    assert cloud_trash._read_move_dropbox(main, authorization, path, SimpleNamespace(cancel=Event())) == {
+        'id': 'id:document', 'hash': expected_hash}
