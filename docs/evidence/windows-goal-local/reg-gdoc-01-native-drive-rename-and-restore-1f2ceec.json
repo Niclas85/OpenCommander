@@ -1,0 +1,117 @@
+{
+  "case": "REG-GDOC-01",
+  "status": "partial",
+  "baseline_build": "b32a643",
+  "baseline_rename_and_move_preserved_native_id_but_undo_failed": true,
+  "live_package_matched": {
+    "commit": "1f2ceec",
+    "exe_sha256": "d2e2b433ce6268dd4d12cd5a5f831aa02fb337f90816fb802c87f02b6d37fde0",
+    "matched_modules": {
+      "ui": "eb04bfe958b94d50c7ee9fc345dfb1d2be521f45be4dc492a33b79098ba9e3fe",
+      "operations": "2a89e34aea94d7fa4a80fca56220f3e6b1d67f0f19d3370f216511f8891f53dc",
+      "cloud_trash": "10a0fef63e0c2d4bf80cb1562dcf9306d01b455c69656687aa586a34b0ace255",
+      "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+      "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+      "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+      "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+      "resumable_copy": "7800d13ce6969cfaca625a382cc521e11739ed753a81c55f37a55b091ab603a2",
+      "transfer_store": "d26578e0f2696f5a0fe0986b018de563853341c187625f277522544cb8293577",
+      "transfers_ui": "7b3e0f6308a4288736f17f75e437a20388e2f7fd82b4110f23fa3a3e32345903"
+    },
+    "tested_source_override": false,
+    "rename": {
+      "initial_id_sha256": "fab0c85b0a3f66078e58fa9e71dd05ff8ae86a75bf41eb73d303c51a13e78796",
+      "visible_status": "Completed",
+      "errors": [],
+      "card_errors": [],
+      "parent_stat": {
+        "keys": [
+          "IsDir",
+          "MimeType",
+          "ModTime",
+          "Name",
+          "Path",
+          "Size"
+        ],
+        "id_present": false,
+        "is_directory": true
+      },
+      "history_labels": [
+        "rename"
+      ],
+      "provider_identity_and_docx_text_preserved": true,
+      "undo_blocked_occupied_name_through_new_process": true,
+      "undo_through_new_process_succeeded": true
+    },
+    "move": {
+      "initial_id_sha256": "7af2921210c1cf1ca257509dc26f38441a7a2d7da53761bf86848fc97969aa29",
+      "visible_status": "Move · source.docx · Completed",
+      "errors": [],
+      "card_errors": [],
+      "history_labels": [
+        "move"
+      ],
+      "provider_identity_and_docx_text_preserved": true,
+      "undo_blocked_replacement_folder_through_new_process": true,
+      "undo_through_new_process_succeeded": true
+    },
+    "trash": {
+      "initial_id_sha256": "e87311f8525a8328516934377c4c0c56d43b57f4fbb1d5bd1351bfd6dca3e170",
+      "visible_status": "Completed",
+      "errors": [],
+      "card_errors": [],
+      "history_labels": [
+        "provider_trash"
+      ],
+      "direct_provider_history": true,
+      "provider_trash_has_same_id": true,
+      "provider_restore_same_id_type_and_text": true
+    }
+  },
+  "actual_package_ui": {
+    "product_commit": "1f2ceec",
+    "exe_sha256": "d2e2b433ce6268dd4d12cd5a5f831aa02fb337f90816fb802c87f02b6d37fde0",
+    "actual_frozen_gui_rename_and_undo_live": true,
+    "one_history_record_then_removed": true,
+    "same_native_object_id_type_and_unicode_text_after_undo": true
+  },
+  "controlled_fixtures": {
+    "lost_forward_response_reconciled_on_same_job_id": true,
+    "changed_revision_same_id_blocked_without_rename": true,
+    "repeated_undo_did_not_repeat_mutation": true
+  },
+  "windows_cloud_tests": {
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "windows_shared_tests": {
+    "tests": 75,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ubuntu_wsl_copy_and_cleanup": "passed",
+  "packaged_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "archive_verification": {
+    "commit": "1f2ceec",
+    "files": 677,
+    "zip_sha256": "5efd4e656f8453c607dee5d4eabe78488d7e1a6929933e3a803294accca4b08b",
+    "zip_bytes": 115201368,
+    "exe_sha256": "d2e2b433ce6268dd4d12cd5a5f831aa02fb337f90816fb802c87f02b6d37fde0",
+    "manifest_sha256": "d92d9fcc222927e73c0dfdd3250074437c6c0987dad1caff6ba7a34491c1f3fe"
+  },
+  "open": [
+    "A live loss of the Google reply at the mutation boundary was not injected.",
+    "The changed-revision variant used controlled provider metadata.",
+    "Moving a native Google document to Dropbox is a separate open case."
+  ]
+}
