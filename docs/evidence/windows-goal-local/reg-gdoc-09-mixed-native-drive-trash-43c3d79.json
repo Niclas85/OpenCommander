@@ -1,0 +1,78 @@
+{
+  "case": "REG-GDOC-09",
+  "status": "partial",
+  "acceptance_target": "Build 709 direct provider trash for a Drive folder containing native and ordinary entries.",
+  "actual": {
+    "commit": "43c3d79",
+    "exe_sha256": "66fbded10ccb80cb0c01df6f27f310af9fe80f813a133b3fad85a9590f48da5e",
+    "matched_modules": {
+      "ui": "eb04bfe958b94d50c7ee9fc345dfb1d2be521f45be4dc492a33b79098ba9e3fe",
+      "operations": "2a89e34aea94d7fa4a80fca56220f3e6b1d67f0f19d3370f216511f8891f53dc",
+      "cloud_trash": "f5dd62ee6593dde85d0fdc7e8f2bc335325be4df0e0bf849d5b469824296995d",
+      "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+      "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+      "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+      "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+      "resumable_copy": "7800d13ce6969cfaca625a382cc521e11739ed753a81c55f37a55b091ab603a2",
+      "transfer_store": "d26578e0f2696f5a0fe0986b018de563853341c187625f277522544cb8293577",
+      "transfers_ui": "7b3e0f6308a4288736f17f75e437a20388e2f7fd82b4110f23fa3a3e32345903"
+    },
+    "windows_qt": "windows",
+    "synthetic_files_only": true,
+    "no_action_after_declining": true,
+    "runs": [
+      {
+        "reply_lost": false,
+        "provider_writes": 1,
+        "reconciliation_reads": 0,
+        "same_folder_id_in_provider_trash": true,
+        "no_local_payload": true,
+        "provider_restore_same_folder_and_descendant_ids_and_contents": true
+      },
+      {
+        "reply_lost": true,
+        "provider_writes": 1,
+        "reconciliation_reads": 1,
+        "same_folder_id_in_provider_trash": true,
+        "no_local_payload": true,
+        "provider_restore_same_folder_and_descendant_ids_and_contents": true
+      }
+    ],
+    "rclone_processes_started_without_console": 7,
+    "one_history_receipt_per_run": true,
+    "no_opencommander_recovery_folder": true,
+    "binary_sha256": "7f5c973cff953358412b62554ca2587b55f4e927bc19301ae848d5d7c7ebda9a",
+    "original_profile_unchanged": true
+  },
+  "note": "The failure-injected run discarded the successful mutation reply after the real cloud call. Reconciliation was read-only in the same process. The separate hard process interruption and restart remain open.",
+  "locale": "en",
+  "targeted_windows_cloud": {
+    "tests": 83,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "shared_windows_provider_actions": {
+    "tests": 101,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ubuntu_wsl_copy_and_cleanup": "passed",
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "archive_verification": {
+    "commit": "43c3d79",
+    "files": 677,
+    "zip_sha256": "bb423c0b794414126295ea626575eca6e9580dac206711c74ca8b3aa8afd2f90",
+    "zip_bytes": 115203603,
+    "exe_sha256": "66fbded10ccb80cb0c01df6f27f310af9fe80f813a133b3fad85a9590f48da5e",
+    "manifest_sha256": "1d4e86507a319262a9c25e2e273c1e3f5dbf2ffa0a6a8adb0d29b5836a4d0606"
+  }
+}
