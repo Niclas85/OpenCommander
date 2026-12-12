@@ -1406,26 +1406,26 @@ class MainWindow(QMainWindow):
             selected_paths = set(paths)
             entries = tuple({entry.path: entry for source_pane in self.panes for entry in source_pane.model.entries
                              if entry.path in selected_paths}.values())
-        native_documents = [entry for entry in entries if entry.google_native]
         from . import google_documents
-        native_move = bool(native_documents and move)
+        drive_entries = [entries[index] for index in google_documents.desktop_export_indices(self, entries)] if move else []
+        native_move = bool(drive_entries)
         target_config = None
         target_profile = None
         if move:
             from . import cloud_trash
             target_profile = cloud_trash.location(self, directory)
             if target_profile and target_profile['kind'] == 'drive':
-                relocations = [entries[index] for index in google_documents.desktop_export_indices(self, entries)]
-                if len(relocations) == len(paths) and all(cloud_trash.location(self, item.path) == target_profile
-                                                          for item in relocations):
-                    self.relocate_google_entries(relocations, [directory / item.name for item in relocations],
+                matching_drive = [item for item in drive_entries if cloud_trash.location(self, item.path) == target_profile]
+                if len(matching_drive) == len(paths):
+                    self.relocate_google_entries(matching_drive, [directory / item.name for item in matching_drive],
                                                  'move', drop=drop, after=after)
+                    return
+                if matching_drive:
+                    self.status.setText('Wähle Google-Dokumente und Drive-Ordner für dieses Verschieben separat aus. / '
+                                        'Select Google documents and Drive folders separately for this move.')
                     return
         if native_move:
             from .external_cloud import config_for, remote_for
-            if len(native_documents) != len(paths):
-                self.status.setText(google_documents.MOVE_REQUIRES_ORIGINAL)
-                return
             if target_profile:
                 if target_profile.get('external'):
                     self.status.setText('Zum Verschieben den in OpenCommander verbundenen Cloud-Ort öffnen. / '
@@ -1449,6 +1449,10 @@ class MainWindow(QMainWindow):
             self.status.setText(str(error))
             return
         if existing:
+            if native_move and not existing.get('native_move'):
+                self.status.setText('Brich den alten Auftrag ab und starte die Verschiebung erneut, damit das Drive-Original '
+                                    'gesichert wird. / Cancel the older job and start the move again to retain the Drive original.')
+                return
             self.transfers_paused = False
             self.run_operation(None, after, transfer_id=existing['id'])
             self.transfers.toggle.setChecked(True)
@@ -1550,10 +1554,6 @@ class MainWindow(QMainWindow):
         entries = self.active.selected()
         indices = desktop_export_indices(self, entries)
         if indices:
-            if move and len(indices) != len(entries) and any(entry.google_native for entry in entries):
-                self.status.setText('Google-Dokumente und andere Dateien getrennt ausschneiden. / '
-                                    'Cut Google documents and other files separately.')
-                return
             self.drive_clipboard.write(entries, move, indices)
             return
         paths = [entry.path for entry in entries]

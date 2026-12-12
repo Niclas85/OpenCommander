@@ -507,6 +507,44 @@ def test_google_drive_folder_cut_paste_moves_the_original_and_undoes(window, app
     assert drive.list_rows(selection, 'left/Projekt') == drive.children
 
 
+def test_google_drive_folder_move_to_local_pane_and_undo(window, app, monkeypatch):
+    from opencommander import google_documents, online_ui, ui
+    from opencommander.filesystem import Entry
+    from test_google_relocation import FakeFolderDrive
+
+    left, right = window.panes
+    drive = FakeFolderDrive(online_ui.private_config(window.state_dir), monkeypatch)
+    window.online_profiles = [dict(id='oc_drive', name='Drive fixture', kind='drive', remote_directory='')]
+    root = online_ui.mount_path(window.state_dir, 'oc_drive')
+    selection = drive.selection()
+    source = root / selection['relative']
+    (source / 'Empty').mkdir(parents=True)
+    left.model.replace([Entry(source.name, source, True, cloud_stamp=tuple(selection['stamp']))])
+    left.table.selectRow(0)
+    window.activate(left)
+    payload = b'native test contents'
+    original_remote_location = ui.remote_location
+
+    def export(selection, path, cancel, check):
+        google_documents.verify(selection, cancel, check)
+        path.write_bytes(payload)
+        return google_documents.snapshot(path)
+
+    monkeypatch.setattr(google_documents, 'export', export)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path.is_relative_to(root) or original_remote_location(path))
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: root)
+    result = QSignalSpy(window.operation_finished)
+    window.actions['move'].trigger()
+    wait(app, lambda: result.count() == 1)
+    target = right.directory / source.name
+    assert result.at(0)[0] is None and len(drive.patches) == 1
+    assert (target / 'Notes.docx').read_bytes() == payload and (target / 'Empty').is_dir()
+    assert drive.document['title'].startswith('.OpenCommander-Recovery-')
+    window.actions['undo'].trigger()
+    wait(app, lambda: result.count() == 2)
+    assert result.at(1)[0] is None and not target.exists() and drive.document['title'] == 'Projekt'
+
+
 def test_drop_uses_selected_transfer_mode(window, app):
     left, right = window.panes
     window.mode.setCurrentIndex(1)

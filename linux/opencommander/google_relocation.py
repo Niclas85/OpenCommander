@@ -312,7 +312,7 @@ def identical_exports(left, right, suffix, check):
     return True
 
 
-def verify_frozen_export(session, revision, relative, frozen):
+def verify_frozen_export(session, revision, relative, frozen, folder_digest=None):
     """Compare the revision's contents with the bytes that were published."""
     require_visible(session, relative, revision)
     parent, _, name = relative.rpartition('/')
@@ -321,12 +321,26 @@ def verify_frozen_export(session, revision, relative, frozen):
     if stamp is None or stamp[1] != revision['id']:
         raise SafetyError(cloud_trash.CHANGED)
     selection = dict(session.selection, relative=relative, stamp=list(stamp))
+    engine = session.engine
     with tempfile.TemporaryDirectory(prefix='verify-relocation-', dir=session.engine.state_dir) as workspace:
         observed = Path(workspace) / 'payload'
-        engine = session.engine
-        google_documents.export(selection, observed, engine.cancel, engine.check_cancel)
-        if not identical_exports(frozen, observed, Path(name).suffix, engine.check_cancel):
-            raise SafetyError(cloud_trash.CHANGED)
+        if session.directory:
+            tree = google_documents.read_tree(selection, engine.cancel, engine.check_cancel)
+            if not folder_digest or google_documents.descendant_digest(tree) != folder_digest:
+                raise SafetyError(cloud_trash.CHANGED)
+            for path, child_stamp in tree['stamps'].items():
+                engine.check_cancel()
+                if child_stamp[2] or child_stamp[3] != -1:
+                    continue
+                child = dict(selection, relative=cloud_trash.relative_path(relative + '/' + path), stamp=child_stamp)
+                google_documents.export(child, observed, engine.cancel, engine.check_cancel)
+                if not identical_exports(frozen / path, observed, Path(path).suffix, engine.check_cancel):
+                    raise SafetyError(cloud_trash.CHANGED)
+            google_documents.verify_tree(selection, tree, engine.cancel, engine.check_cancel)
+        else:
+            google_documents.export(selection, observed, engine.cancel, engine.check_cancel)
+            if not identical_exports(frozen, observed, Path(name).suffix, engine.check_cancel):
+                raise SafetyError(cloud_trash.CHANGED)
     confirmed = session.revision(revision['id'])
     if not same_export_metadata(revision, confirmed):
         raise SafetyError(cloud_trash.CHANGED)
@@ -340,16 +354,20 @@ def retain_exported_source(engine, record, pin, frozen, recovery_key, verify_tar
         raise SafetyError(cloud_trash.CHANGED)
     initial = pin['before']
     observed = session.revision(initial['id'])
+    folder_digest = pin.get('folder_digest')
+    if current is not None and current.get('folder_digest') != folder_digest:
+        raise SafetyError(cloud_trash.CHANGED)
     verified_source = False
     if current is None:
         relative = pin['selection']['relative']
         parent, _, original_name = relative.rpartition('/')
         suffix = original_name.removeprefix(initial['title'])
-        if not original_name.startswith(initial['title']) or not re.fullmatch(r'\.[A-Za-z0-9]{1,15}', suffix):
+        if (original_name != initial['title'] if session.directory else
+                not original_name.startswith(initial['title']) or not re.fullmatch(r'\.[A-Za-z0-9]{1,15}', suffix)):
             raise SafetyError(cloud_trash.CHANGED)
         if not same_export_metadata(initial, observed):
             raise SafetyError(cloud_trash.CHANGED)
-        observed = verify_frozen_export(session, observed, relative, frozen)
+        observed = verify_frozen_export(session, observed, relative, frozen, folder_digest)
         verified_source = True
         title = '.OpenCommander-Recovery-' + recovery_key
         name = title + suffix
@@ -365,7 +383,7 @@ def retain_exported_source(engine, record, pin, frozen, recovery_key, verify_tar
             raise SafetyError(cloud_trash.CHANGED)
     elif same_export_metadata(current['before'], observed):
         if not verified_source:
-            observed = verify_frozen_export(session, observed, pin['selection']['relative'], frozen)
+            observed = verify_frozen_export(session, observed, pin['selection']['relative'], frozen, folder_digest)
         parent, _, name = current['target_relative'].rpartition('/')
         if session.parent(parent) != current['parent'] or matching(session.siblings(parent), name):
             raise SafetyError(cloud_trash.CHANGED)
@@ -378,7 +396,7 @@ def retain_exported_source(engine, record, pin, frozen, recovery_key, verify_tar
     elif not relocated(current['before'], observed, current['title'], current['parent']):
         raise SafetyError(UNCONFIRMED)
     # A lost reply is reconciled by native ID, revision metadata and export bytes.
-    confirmed = verify_frozen_export(session, observed, current['target_relative'], frozen)
+    confirmed = verify_frozen_export(session, observed, current['target_relative'], frozen, folder_digest)
     verify_target()
     current['after'] = confirmed
     engine.save()
@@ -392,19 +410,22 @@ def restore_proof(engine, proof, *, frozen=None):
         raise SafetyError(cloud_trash.CHANGED)
     current = session.revision(before['id'])
     source = proof['selection']['relative']
+    folder_digest = proof.get('folder_digest')
     unmoved = (frozen is not None and saved is None and
                all(current[key] == before[key] for key in ('title', 'parent', 'mime')))
     if current == before or unmoved or (proof.get('undoing') and saved and relocated(saved, current, before['title'], before['parent'])):
         require_visible(session, source, current)
+        if folder_digest is not None:
+            verify_frozen_export(session, current, source, frozen, folder_digest)
     else:
         if saved is None:
             if not relocated(before, current, proof['title'], proof['parent']) or int(current['version']) != int(before['version']) + 1:
                 raise SafetyError(UNCONFIRMED)
             proof['after'] = saved = current
-        if current != saved:
+        if current != saved or folder_digest is not None:
             if frozen is None or not same_export_metadata(current, saved):
                 raise SafetyError(cloud_trash.CHANGED)
-            current = verify_frozen_export(session, current, proof['target_relative'], frozen)
+            current = verify_frozen_export(session, current, proof['target_relative'], frozen, folder_digest)
         require_visible(session, proof['target_relative'], current)
         parent_path, _, name = source.rpartition('/')
         occupied = matching(session.siblings(parent_path), name)

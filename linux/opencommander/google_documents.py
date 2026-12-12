@@ -1,5 +1,6 @@
 """Bind Google Drive operations to a selected provider file and its type."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -182,6 +183,13 @@ def read_tree(selection, cancel, check):
 def verify_tree(selection, expected, cancel, check):
     if read_tree(selection, cancel, check) != expected:
         raise SafetyError(cloud_trash.CHANGED)
+
+
+def descendant_digest(tree):
+    """Fingerprint Drive descendants independently of a root rename or a token refresh."""
+    stamps = tree['stamps']
+    proof = [(path, stamps[path][1:]) for path in sorted(stamps.keys() - {'.'})]
+    return hashlib.sha256(json.dumps(proof, sort_keys=True, ensure_ascii=True).encode()).hexdigest()
 
 
 def export(selection, target, cancel, check):

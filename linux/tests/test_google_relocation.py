@@ -1,4 +1,5 @@
 import io
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -90,7 +91,7 @@ class FakeFolderDrive(FakeDrive):
         definition = super().selection()
         return dict(definition, relative='left/Projekt')
 
-    def list_rows(self, selection, relative, *args):
+    def list_rows(self, selection, relative, *args, **kwargs):
         parent = next(path for path, identifier in self.folders.items() if identifier == self.document['parents'][0]['id'])
         if relative == parent + '/' + self.document['title']:
             return self.children[:]
@@ -345,6 +346,152 @@ def test_native_cross_move_accepts_version_only_change_after_rechecking_export(c
     assert len(drive.patches) == 1 and target.read_bytes() == exports[0][1]
     engine.undo()
     assert target.read_bytes() == previous and drive.document['title'] == 'Plan'
+
+
+@pytest.fixture
+def cross_folder_move(tmp_path, monkeypatch):
+    drive = FakeFolderDrive(tmp_path / 'drive.conf', monkeypatch)
+    engine = FileEngine(tmp_path / 'state')
+    source = tmp_path / 'left' / drive.document['title']
+    source.mkdir(parents=True)
+    (source / 'Empty').mkdir()
+    binary = b'ordinary binary payload'
+    (source / 'File.bin').write_bytes(binary)
+    drive.children.append(dict(Name='File.bin', Path='File.bin', ID='child_binary_id', IsDir=False,
+                               Size=len(binary), Hashes={'sha256': hashlib.sha256(binary).hexdigest()}))
+    destination = tmp_path / 'destination'
+    destination.mkdir()
+    target = destination / source.name
+    target.mkdir()
+    (target / 'Previous.txt').write_bytes(b'previous folder contents')
+    config = tmp_path / 'destination.conf'
+    config.write_text('[destination]\ntype = dropbox\n')
+    binding = dict(kind='dropbox', remote='destination:', config=str(config),
+                   digest=cloud_trash.configuration_digest(config, 'destination:', 'dropbox'))
+    job = engine.transfers.create([source], destination, 'replace', move=True, native_move=True, target_config=binding,
+                                  drive_folders={str(source): drive.selection()})
+    document = [b'google workspace export contents']
+    calls = []
+
+    def export(selection, path, cancel, check):
+        google_documents.verify(selection, cancel, check)
+        assert selection['stamp'][1] == 'child_document_id'
+        calls.append(selection['relative'])
+        path.write_bytes(document[0])
+        return google_documents.snapshot(path)
+
+    monkeypatch.setattr(google_documents, 'export', export)
+    return SimpleNamespace(drive=drive, engine=engine, source=source, target=target, job=job, config=config,
+                           binary=binary, native=document, calls=calls)
+
+
+def test_drive_folder_cross_move_resumes_lost_reply_and_undoes_replacement(cross_folder_move, tmp_path):
+    case = cross_folder_move
+    case.drive.lose_response = True
+    with pytest.raises(SafetyError, match='Google operation not confirmed'):
+        resumable_copy.transfer(case.engine, case.job['id'])
+    assert case.drive.document['title'].startswith('.OpenCommander-Recovery-')
+    assert (case.target / 'Notes.docx').read_bytes() == case.native[0]
+    assert (case.target / 'File.bin').read_bytes() == case.binary and (case.target / 'Empty').is_dir()
+    case.source.rename(case.source.with_name(case.drive.document['title']))
+    provider = tmp_path / 'folder-provider.json'
+    provider.write_text(json.dumps([case.drive.document, case.drive.children, case.native[0].decode()]))
+    resume = '''import sys, json
+from pathlib import Path
+from pytest import MonkeyPatch
+from test_google_relocation import FakeFolderDrive
+from opencommander import google_documents, resumable_copy
+from opencommander.operations import FileEngine
+
+with MonkeyPatch.context() as patch:
+    drive = FakeFolderDrive(Path(sys.argv[3]), patch)
+    drive.document, drive.children, native = json.loads(Path(sys.argv[4]).read_text())
+    drive.write_token('fixture-refreshed-token')
+    calls = []
+    def export(selection, path, cancel, check):
+        google_documents.verify(selection, cancel, check)
+        calls.append(selection['relative'])
+        path.write_bytes(native.encode())
+        return google_documents.snapshot(path)
+    patch.setattr(google_documents, 'export', export)
+    resumable_copy.transfer(FileEngine(sys.argv[1]), sys.argv[2])
+    assert len(calls) == 1 and not drive.patches
+'''
+    test_dir = Path(__file__).resolve().parent
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (test_dir.parent, test_dir))))
+    result = subprocess.run([sys.executable, '-c', resume, str(case.engine.state_dir), case.job['id'],
+                             str(case.drive.config), str(provider)], capture_output=True, text=True, env=env, timeout=10)
+    assert result.returncode == 0, result.stderr
+    reopened = FileEngine(case.engine.state_dir)
+    [operation] = reopened.history
+    assert len(case.drive.patches) == 1 and not reopened.transfers.jobs()
+    assert operation['records'][0]['drive_source']['after']['id'] == 'folder_project'
+    FileEngine(case.engine.state_dir).undo(operation['id'])
+    assert case.drive.document['title'] == 'Projekt' and len(case.drive.patches) == 2
+    assert [entry.name for entry in case.target.iterdir()] == ['Previous.txt']
+    assert (case.target / 'Previous.txt').read_bytes() == b'previous folder contents'
+
+
+def test_drive_folder_cross_move_can_share_a_job_with_an_ordinary_file(cross_folder_move, tmp_path):
+    case = cross_folder_move
+    ordinary = tmp_path / 'Ordinary.txt'
+    ordinary.write_text('local file in the same move')
+    case.job['sources'].append(str(ordinary))
+    case.engine.transfers.save(case.job)
+    operation = resumable_copy.transfer(case.engine, case.job['id'])
+    other_target = case.target.parent / ordinary.name
+    assert other_target.read_text() == 'local file in the same move' and not ordinary.exists()
+    assert (case.target / 'File.bin').read_bytes() == case.binary and len(case.drive.patches) == 1
+    case.engine.undo(operation['id'])
+    assert ordinary.read_text() == 'local file in the same move' and not other_target.exists()
+    assert (case.target / 'Previous.txt').exists() and case.drive.document['title'] == 'Projekt'
+
+
+@pytest.mark.parametrize('change', ['target', 'source'])
+def test_drive_folder_cross_move_keeps_original_if_published_bytes_or_source_changed(cross_folder_move, monkeypatch, change):
+    case = cross_folder_move
+    publish = case.engine.publish
+
+    def changed_publish(*args):
+        backup = publish(*args)
+        if change == 'target':
+            (case.target / 'File.bin').write_bytes(b'X' * len(case.binary))
+        else:
+            case.drive.children[-1]['ID'] = 'replaced_provider_file_id'
+        return backup
+
+    monkeypatch.setattr(case.engine, 'publish', changed_publish)
+    with pytest.raises(SafetyError, match='Verified Google folder copy missing|Cloud selection changed'):
+        resumable_copy.transfer(case.engine, case.job['id'])
+    assert not case.drive.patches and case.drive.document['title'] == 'Projekt'
+    assert case.source.is_dir() and case.engine.transfers.get(case.job['id'])['status'] == 'blocked'
+
+
+def test_drive_folder_cross_move_undo_preserves_new_native_child_content(cross_folder_move):
+    case = cross_folder_move
+    operation = resumable_copy.transfer(case.engine, case.job['id'])
+    original = case.native[0]
+    case.native[0] = b'new native content even with unchanged list metadata'
+    with pytest.raises(SafetyError, match='Cloud selection changed'):
+        FileEngine(case.engine.state_dir).undo(operation['id'])
+    assert case.drive.document['title'].startswith('.OpenCommander-Recovery-') and len(case.drive.patches) == 1
+    assert (case.target / 'Notes.docx').read_bytes() == original
+
+
+def test_drive_folder_cross_move_cancel_retains_a_verified_copy_for_undo(cross_folder_move, monkeypatch):
+    case = cross_folder_move
+
+    def cancel(*_):
+        case.engine.cancel.set()
+        raise Cancelled('cancel before Drive source retention')
+
+    monkeypatch.setattr(google_relocation, 'retain_exported_source', cancel)
+    with pytest.raises(Cancelled):
+        resumable_copy.transfer(case.engine, case.job['id'])
+    assert (case.target / 'Notes.docx').read_bytes() == case.native[0]
+    assert case.source.is_dir() and not case.drive.patches and not case.engine.transfers.jobs()
+    FileEngine(case.engine.state_dir).undo()
+    assert (case.target / 'Previous.txt').read_bytes() == b'previous folder contents'
 
 
 def test_native_cross_move_refuses_a_retained_document_edited_after_lost_reply(cross_move):
