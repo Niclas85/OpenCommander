@@ -40,6 +40,13 @@ class ConflictChanged(SafetyError):
     """The approved destination changed before the replacement was published."""
 
 
+class UndoConflict(SafetyError):
+    def __init__(self, key, path):
+        from .i18n import text
+        self.key, self.path = key, str(path)
+        super().__init__(text('en', key) + '\n' + self.path)
+
+
 class SequentialZipOutput:
     """Write ZIP data descriptors without probing a provider's seek support.
 
@@ -660,6 +667,24 @@ class FileEngine:
             raise SafetyError('Wiederherstellung im Anbieter-Papierkorb. / Restore from the provider trash.')
         if not self.transfers.error and any(job.get('operation') == operation['id'] for job in self.transfers.jobs()):
             raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
+        try:
+            self._undo_operation(operation)
+        except (OSError, SafetyError) as error:
+            with self.history_lock:
+                if operation in self.history:
+                    detail = {'message': str(error)}
+                    if isinstance(error, UndoConflict):
+                        detail.update(key=error.key, path=error.path)
+                    elif isinstance(error, Cancelled):
+                        detail['key'] = 'undo_interrupted'
+                    operation['undo_error'] = detail
+                    try:
+                        self._save()
+                    except (OSError, SafetyError) as persistence_error:
+                        error.add_note(str(persistence_error))
+            raise
+
+    def _undo_operation(self, operation):
         for record in list(reversed(operation['records'])):
             self.check_cancel()
             if record.get('drive_relocation'):
@@ -677,11 +702,11 @@ class FileEngine:
             if record['backup'] and ('backup_snapshot' in record or 'native_backup_snapshot' in record):
                 expected_backup = record.get('backup_snapshot', record.get('native_backup_snapshot'))
                 if expected_backup is None or recorded_snapshot(record, Path(record['backup']), self.check_cancel) != expected_backup:
-                    raise SafetyError(f'Undo stopped: replaced file changed.\n{target}')
+                    raise UndoConflict('undo_backup_changed', target)
             if not record['reverted']:
                 snapshot = recorded_snapshot(record, target, self.check_cancel)
                 if record['snapshot'] is None or snapshot != record['snapshot']:
-                    raise SafetyError(f'Undo stopped: file changed or cannot be verified.\n{target}')
+                    raise UndoConflict('undo_target_changed', target)
                 if record.get('drive_source') and not record.get('drive_source_restored'):
                     from .google_relocation import restore_proof, verify_destination_scope
                     restore_proof(self, record['drive_source'], frozen=target)
@@ -689,10 +714,10 @@ class FileEngine:
                     self.save()
                     verify_destination_scope(record.get('native_destination'))
                     if recorded_snapshot(record, target, self.check_cancel) != snapshot:
-                        raise SafetyError(f'Undo stopped: file changed or cannot be verified.\n{target}')
+                        raise UndoConflict('undo_target_changed', target)
                 if record['kind'] == 'move':
                     if exists(source):
-                        raise SafetyError(f'Undo stopped: original path is occupied.\n{source}')
+                        raise UndoConflict('undo_source_occupied', source)
                     source.parent.mkdir(parents=True, exist_ok=True)
                     try:
                         self.move_to(target, source)
@@ -715,7 +740,7 @@ class FileEngine:
             if record['backup']:
                 if ('backup_snapshot' in record or 'native_backup_snapshot' in record) and recorded_snapshot(
                         record, Path(record['backup']), self.check_cancel) != expected_backup:
-                    raise SafetyError(f'Undo stopped: replaced file changed.\n{target}')
+                    raise UndoConflict('undo_backup_changed', target)
                 rename_new(Path(record['backup']), target)
             operation['records'].remove(record)
             self.save()  # A retry never repeats an already completed record.

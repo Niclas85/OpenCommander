@@ -620,9 +620,8 @@ class TransferOverview(QWidget):
         w.operation_running = w.busy
         w.active_transfer_id = next(iter(self.active), None)
         w.actions['undo'].setEnabled(w.engine.can_undo and not w.busy)
-        for card in w.history_cards.values():
-            if w.busy:
-                card.undo_button.setEnabled(False)
+        if w.busy:
+            w.history_panel.disable_undo()
 
     def can_run_file_action(self, callback):
         reserved = getattr(callback, 'reserved', None)

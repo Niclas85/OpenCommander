@@ -14,7 +14,6 @@ from opencommander import ui
 from opencommander.filesystem import Entry
 from opencommander.online_ui import OnlineDialog
 from opencommander.tools_ui import ToolsDialog
-from opencommander.trash_ui import TrashDialog
 from opencommander.cloud_actions import ShareDialog
 from opencommander.connections_ui import ConnectionsDialog
 from opencommander.properties_ui import PropertiesDialog
@@ -148,8 +147,7 @@ with tempfile.TemporaryDirectory(prefix='OC-Handbuch-') as temp:
     main.engine.trash([disposable])
     main.refresh_all(); main.reload_history(); main.history_dock.show(); settle(.8)
     shot(main,'09-historie'); main.history_dock.hide()
-    trash=TrashDialog(main); trash.items.setCurrentItem(trash.items.topLevelItem(0))
-    shot(trash,'10-papierkorb'); trash.close()
+    main.show_trash(); settle(); shot(main,'10-papierkorb'); main.history_dock.hide()
     main.panes[0].navigate(source/'Bilder'); wait(lambda: len(main.panes[0].model.entries)==2)
     entry=next(e for e in main.panes[0].model.entries if e.name=='Alpenblick.jpg')
     main.open_entry(entry); wait(lambda: not main.preview_dialog.current_image.isNull())

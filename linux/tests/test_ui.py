@@ -2395,31 +2395,140 @@ def test_drag_folder_into_its_child_is_rejected_before_transfer(window, app):
 
 
 def test_history_details_thumbnail_and_individual_undo(window, app):
+    from PySide6.QtCore import QPoint
     from PySide6.QtGui import QImage, QColor
+    from PySide6.QtWidgets import QLabel, QTextEdit
+    from opencommander.history_ui import timestamp
+
     left, right = window.panes
+    window.resize(683, 384)
     image_path = left.directory / 'Photo.png'
     image = QImage(96, 64, QImage.Format_RGB32)
     image.fill(QColor('gold'))
     image.save(str(image_path))
     window.engine.transfer([image_path], right.directory)
+    image_operation = window.engine.history[-1]
+    image_operation['warnings'] = ['Testhinweis für die Bildkopie']
     window.engine.transfer([left.directory / 'Grüße.txt'], right.directory)
     window.reload_history()
     window.history_dock.show()
     app.processEvents()
-    assert window.history_list.count() == 2
-    image_item = window.history_list.item(1)
-    card = window.history_list.itemWidget(image_item)
-    assert str(image_path) in card.details.toPlainText()
-    assert str(right.directory / 'Photo.png') in card.details.toPlainText()
-    window.history_list.scrollToItem(image_item)
-    window.load_history_previews()
-    wait(app, lambda: not card.thumbnail_label.pixmap().isNull())
+    history = window.history_panel
+    assert history.list.count() == 2
+    scrollbar = history.list.verticalScrollBar()
+    wait(app, lambda: scrollbar.maximum() > 0)
+    scrollbar.setValue(scrollbar.maximum())
+    wait(app, lambda: 1 in history.cards and not history.cards[1].thumbnail_label.pixmap().isNull())
+    card = history.cards[1]
+    assert 'Testhinweis' in card.findChild(QLabel, 'historyWarning').text()
+    viewport = history.list.viewport()
+    for control in (card.findChild(QLabel, 'historyTime'), card.undo_button, card.info_button):
+        assert viewport.rect().contains(control.rect().translated(control.mapTo(viewport, QPoint())))
+    card.info_button.click()
+    dialog = card.info_dialog
+    details = dialog.findChild(QTextEdit)
+    assert dialog.isVisible() and details.isReadOnly()
+    assert timestamp(image_operation, window.language == 'de') in details.toPlainText()
+    assert str(image_path) in details.toPlainText()
+    assert str(right.directory / 'Photo.png') in details.toPlainText()
+    assert 'Testhinweis für die Bildkopie' in details.toPlainText()
+    dialog.close()
     QTest.mouseClick(card.undo_button, Qt.LeftButton)
     wait(app, lambda: not window.busy)
     assert not (right.directory / 'Photo.png').exists()
     assert image_path.exists()
     assert (right.directory / 'Grüße.txt').exists()
-    assert window.history_list.count() == 1
+    assert history.list.count() == 1
+
+
+def test_history_recovery_filter_restores_only_opencommander_trash(window, app, monkeypatch):
+    from opencommander import history_ui
+    from PySide6.QtWidgets import QPushButton
+
+    left, right = window.panes
+    original = left.directory / 'entfernt.txt'
+    original.write_bytes(b'Zeile 1\nZeile 2\n')
+    private = window.engine.trash([original])
+    copy_source = left.directory / 'Grüße.txt'
+    window.engine.transfer([copy_source], right.directory)
+    provider = window.engine.begin('provider_trash')
+    provider['provider'] = 'dropbox'
+    window.engine.record_provider_trash(provider, left.directory / 'online.txt', 'dropbox')
+    window.engine.finish(provider)
+    recovery_path = Path(private['records'][0]['destination'])
+    assert recovery_path.read_bytes() == b'Zeile 1\nZeile 2\n'
+
+    urls = []
+    monkeypatch.setattr(history_ui.QDesktopServices, 'openUrl', lambda url: urls.append(url.toString()) or True)
+    window.history_dock.show()
+    history = window.history_panel
+    wait(app, lambda: 0 in history.cards)
+    assert history.list.count() == 3
+    card = history.cards[0]
+    assert card.operation['id'] == provider['id'] and card.undo_button.isHidden()
+    next(button for button in card.findChildren(QPushButton)
+         if button.text() == window.tr_key('restore_provider_trash')).click()
+    assert urls == [history_ui.WEBSITES['dropbox']]
+
+    history.recovery.click()
+    wait(app, lambda: 0 in history.cards)
+    assert history.list.count() == 1 and history.hint.isVisible()
+    card = history.cards[0]
+    assert card.operation['id'] == private['id']
+    card.undo_button.click()
+    wait(app, lambda: original.exists() and not window.busy)
+    assert original.read_bytes() == b'Zeile 1\nZeile 2\n' and not recovery_path.exists()
+    assert (right.directory / copy_source.name).read_bytes() == copy_source.read_bytes()
+    assert history.empty.isVisible() and history.recovery.isChecked()
+    history.recovery.click()
+    assert history.list.count() == 2 and not history.hint.isVisible()
+    assert history.list.item(0).data(Qt.UserRole) == provider['id']
+
+
+def test_history_persists_undo_conflict_and_displays_it_in_the_current_language(window, app):
+    from PySide6.QtWidgets import QLabel, QTextEdit
+    from opencommander.operations import FileEngine, UndoConflict
+
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    payload = source.read_bytes()
+    target = right.directory / source.name
+    window.engine.transfer([source], right.directory, move=True)
+    identifier = window.engine.history[-1]['id']
+    assert not source.exists() and target.read_bytes() == payload
+    source.write_bytes(b'Neue unabhaengige Datei')
+    window.change_language('de')
+    window.history_dock.show()
+    history = window.history_panel
+    wait(app, lambda: 0 in history.cards)
+    result = QSignalSpy(window.operation_finished)
+    history.cards[0].undo_button.click()
+    wait(app, lambda: result.count() == 1)
+    assert isinstance(result.at(0)[0], UndoConflict)
+    assert target.read_bytes() == payload and source.read_bytes() == b'Neue unabhaengige Datei'
+    persisted, = FileEngine(window.state_dir).history
+    assert persisted['id'] == identifier and persisted['undo_error']['key'] == 'undo_source_occupied'
+    assert persisted['undo_error']['path'] == str(source)
+    wait(app, lambda: 0 in history.cards)
+    assert 'ursprüngliche Pfad ist belegt' in history.cards[0].findChild(QLabel, 'historyWarning').text()
+    assert window.tr_key('undo_source_occupied') in window.status.text()
+
+    window.change_language('en')
+    wait(app, lambda: 0 in history.cards)
+    card = history.cards[0]
+    assert card.operation['id'] == identifier
+    assert 'original path is occupied' in card.findChild(QLabel, 'historyWarning').text()
+    card.info_button.click()
+    info = card.info_dialog
+    assert str(source) in info.findChild(QTextEdit).toPlainText()
+    info.close()
+    unrelated = source.with_name('unrelated.txt')
+    source.rename(unrelated)
+    card.undo_button.click()
+    wait(app, lambda: result.count() == 2)
+    assert result.at(1)[0] is None and not window.engine.history
+    assert source.read_bytes() == payload and not target.exists()
+    assert unrelated.read_bytes() == b'Neue unabhaengige Datei'
 
 
 def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, monkeypatch):
@@ -2602,13 +2711,14 @@ def test_preview_delete_moves_to_recoverable_trash_and_advances(window, app, mon
     assert viewer.entries[viewer.index].path == paths[1]
     assert window.engine.history[-1]['label'] == 'trash'
     window.show_trash()
-    trash = window.trash_dialog
-    assert trash.items.topLevelItemCount() == 1
-    trash.items.setCurrentItem(trash.items.topLevelItem(0))
-    trash.restore()
+    history = window.history_panel
+    wait(app, lambda: 0 in history.cards)
+    assert window.history_dock.isVisible() and history.recovery.isChecked() and history.list.count() == 1
+    history.cards[0].undo_button.click()
     wait(app, lambda: not window.busy and paths[0].exists())
-    assert trash.items.topLevelItemCount() == 0
-    viewer.close(); trash.close()
+    assert history.list.count() == 0
+    viewer.close()
+    window.history_dock.hide()
 
 
 def test_preview_delete_cancel_preserves_file(window, app, monkeypatch):
@@ -4930,16 +5040,17 @@ def test_transfer_duration_and_idle_rendering(window, monkeypatch):
 
 def test_hidden_history_defers_widget_rebuild(window, app):
     window.history_dock.hide()
+    history = window.history_panel
     source = window.panes[0].directory / 'Grüße.txt'
     window.engine.transfer([source], window.panes[1].directory)
     window.reload_history()
-    assert window.history_dirty
-    assert window.history_list.count() == 0
+    assert history.dirty
+    assert history.list.count() == 0
     window.history_dock.show()
     app.processEvents()
-    assert not window.history_dirty
-    assert window.history_list.count() == 1
-    assert window.history_list.itemWidget(window.history_list.item(0)) is not None
+    assert not history.dirty
+    assert history.list.count() == 1
+    assert history.list.itemWidget(history.list.item(0)) is not None
 
 
 def test_independent_removal_runs_during_copy_and_preserves_worker_state(window, app, monkeypatch):
@@ -5029,20 +5140,26 @@ def test_large_history_creates_only_visible_cards_and_releases_old_cards(window,
     window.engine.history[:] = [dict(id=f'fixture-{i}', label='copy', time=1700000000+i,
                                     records=[], inputs=[]) for i in range(1000)]
     try:
+        history = window.history_panel
         window.reload_history()
         window.history_dock.show()
-        wait(app, lambda: bool(window.history_cards))
-        assert window.history_list.count() == 1000
-        assert len(window.history_cards) <= 6
-        item = window.history_list.item(900)
-        window.history_list.scrollToItem(item)
-        window.load_history_previews()
-        wait(app, lambda: 900 in window.history_cards)
-        assert len(window.history_cards) <= 6
-        assert 0 not in window.history_cards
+        wait(app, lambda: bool(history.cards))
+        assert history.list.count() == 50 and history.page == 0
+        assert history.page_label.text() == '1 / 20 · 1000'
+        assert history.list.item(0).data(Qt.UserRole) == 'fixture-999'
+        assert len(history.cards) <= 6
+        history.last.click()
+        assert history.page == 19 and history.list.item(0).data(Qt.UserRole) == 'fixture-49'
+        item = history.list.item(49)
+        history.list.scrollToItem(item)
+        wait(app, lambda: 49 in history.cards)
+        assert history.cards[49].operation['id'] == 'fixture-0'
+        assert len(history.cards) <= 6 and 0 not in history.cards
         from opencommander.history_ui import HistoryCard
         app.sendPostedEvents(None, QEvent.DeferredDelete)
-        assert len(window.history_list.findChildren(HistoryCard)) <= 6
+        assert len(history.list.findChildren(HistoryCard)) <= 6
+        history.first.click()
+        assert history.page == 0 and history.list.item(0).data(Qt.UserRole) == 'fixture-999'
     finally:
         window.engine.history[:] = original
         window.reload_history()

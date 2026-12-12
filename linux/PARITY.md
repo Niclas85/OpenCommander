@@ -66,6 +66,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Archiveigenschaften und Vorschau | Das Eigenschaftenfenster zeigt für ZIP, TAR-Varianten, 7z und RAR den Pfad und die bekannten Metadaten des gewählten Eintrags. Bei Ordnern zeigt es den Inhalt unter dem gewählten Pfad, auch bei impliziten Ordnern. Vorschau, Eigenschaften und F5 prüfen den Archivstand aus der Dateiliste. Schreibaktionen sind im Archiv deaktiviert. Die App räumt eigene Vorschaukopien beim Wechsel oder Schliessen auf. Die Linux-Paketabnahme für ARCH-08 und MEDIA-11 ist offen. |
 | Dateien öffnen | Normale Dokumente gehen an die Standardanwendung. Linux verwendet dafür die asynchrone GIO-Übergabe aus dem Hosthelfer. Bei einer abgelehnten Übergabe bietet der Fehlerdialog die native Programmauswahl für dieselbe Datei an. Die Textvorschau begrenzt die gelesenen Bytes und erhält vollständige UTF-8-Zeichen bis zum Schnitt. Leertaste öffnet bei Ordnern und Archivcontainern die Eigenschaften. Die Linux-Paketabnahme für FILE-10 und MEDIA-10 steht aus. |
 | PDF-Vorschau | Die Leertaste öffnet lokale, archivierte und online gespeicherte PDFs im gemeinsamen Qt-Betrachter mit Seitenauswahl und Zoom. Passwortgeschützte PDFs lassen sich im Vorschaufenster entsperren. Auf Online-Pfaden zeigt die App den laufenden Download an und beendet ihn beim Schliessen. Qt-Quelltests prüfen Seiten, Zoom, Dateiübergabe, Abbruch und temporäre Kopien. Die Paketabnahme für MEDIA-10 ist offen. |
+| Historie und OpenCommander-Papierkorb | Die Historie zeigt wie Build 709 vertikale Karten mit 50 Einträgen pro Seite. Der Orte-Eintrag „Papierkorb“ fokussiert die gefilterte Ansicht im Hauptfenster. Anbieter-Papierkörbe bleiben über ihren Link in der allgemeinen Historie erreichbar. Rückgängig bindet sich an die Vorgangs-ID. Bekannte Rücknahmekonflikte bleiben am Vorgang gespeichert und werden in Deutsch oder Englisch angezeigt. Die native Abnahme für TRASH-04, TRASH-06, TRASH-08 und TRASH-09 bleibt offen. |
 | Prüflisten im Paket | Der Linux-Build übernimmt die 182 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
 
 Für PDF-Vorschau, Textvorschau, Archivöffnung und Hilfe bestanden 14 Linux-Quelltests
@@ -80,6 +81,14 @@ Dateisystem und Mountdaten. Die Tastaturprüfung nutzt kleine lokale Dateien,
 vergleicht den Inhalt am Ziel und nimmt nach dem Ausblenden der Karten eine
 Kopie über Rückgängig zurück. Die markierte Karte bleibt auch über einen
 Seitenwechsel in einer 683 × 384 Pixel grossen Testansicht sichtbar.
+
+Für Historie, Vorschau-Entfernung und Rücknahme bestanden je 24 gezielte
+Prüfungen der Linux- und der gemeinsamen Windows-Sammlung auf macOS mit Qt
+offscreen und Dateisystemadaptern. Abgedeckt sind unter anderem die lokale
+Wiederherstellung, getrennte Anbieter-Einträge mit simuliertem Browseraufruf,
+ein gespeicherter Rücknahmekonflikt mit Sprachwechsel und ein erfolgreicher
+zweiter Versuch. Die Paginierung wurde mit 1.000 synthetischen Metadatensätzen
+und die Bedienelemente mit einer kompakten Testansicht geprüft.
 
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur

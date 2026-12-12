@@ -1,12 +1,41 @@
 """Readable recovery history, with an explicit undo button for each operation."""
 from datetime import datetime
 from pathlib import Path
-from PySide6.QtCore import Qt, QSize, QUrl
+from PySide6.QtCore import QEvent, Qt, QSize, QTimer, QUrl
 from PySide6.QtGui import QPixmap, QDesktopServices
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit, QDialog
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit,
+                               QDialog, QDialogButtonBox, QListWidget, QListWidgetItem, QSizePolicy)
 from shiboken6 import isValid
 from .media import media_kind, thumbnail
 from .cloud_trash import WEBSITES
+from .controls import ActionRow, size_desktop_dialog
+from .i18n import text
+
+
+PAGE_SIZE = 50
+CARD_HEIGHT = 126
+
+
+def timestamp(operation, german):
+    value = operation.get('time')
+    return '—' if value is None else datetime.fromtimestamp(value).strftime(
+        '%d.%m.%Y · %H:%M:%S' if german else '%Y-%m-%d · %H:%M:%S')
+
+
+def diagnostic_lines(operation, german):
+    undo = operation.get('undo_error')
+    if undo:
+        if undo.get('key'):
+            label = text('de' if german else 'en', undo['key'])
+            yield label + ('\n' + undo['path'] if undo.get('path') else '')
+        else:
+            yield ('Rückgängig gestoppt. ' if german else 'Undo stopped. ') + undo['message']
+    if operation.get('error'):
+        yield ('Fehler: ' if german else 'Error: ') + operation['error']
+    for failure in operation.get('transfer_errors', []):
+        yield ('Früherer Übertragungsfehler: ' if german else 'Earlier transfer error: ') + failure['message']
+    for warning in operation.get('warnings', []):
+        yield ('Hinweis: ' if german else 'Note: ') + warning
 
 
 def describe(operation, german=True):
@@ -44,62 +73,74 @@ def describe(operation, german=True):
             lines.append('Rücknahme teilweise ausgeführt; Wiederherstellung noch offen.' if german
                          else 'Partially undone; restoration still pending.')
         lines.append('')
-    if operation.get('error'):
-        lines.append(('Fehler: ' if german else 'Error: ') + operation['error'])
-    for failure in operation.get('transfer_errors', []):
-        lines.append(('Früherer Übertragungsfehler: ' if german else 'Earlier transfer error: ') + failure['message'])
-    for warning in operation.get('warnings', []):
-        lines.append(('Hinweis: ' if german else 'Note: ') + warning)
+    lines.extend(diagnostic_lines(operation, german))
     return '\n'.join(lines).strip()
 
 
 class HistoryCard(QWidget):
-    def __init__(self, main, operation):
+    def __init__(self, main, operation, *, preview=True):
         super().__init__()
         self.setObjectName("historyCard")
         self.setAttribute(Qt.WA_StyledBackground)
+        self.main, self.operation = main, operation
         de = main.language == 'de'
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(10, 10, 10, 10)
-        header = QHBoxLayout()
+        records = operation['records']
+        provider_trash = operation['label'] == 'provider_trash'
+        private_trash = operation['label'] == 'trash'
+        self.title = main.tr_key(operation['label'])
+        if private_trash:
+            self.title = 'OpenCommander-Papierkorb' if de else 'OpenCommander trash'
+        elif operation['label'] == 'multi_rename':
+            self.title = 'Mehrfach umbenennen' if de else 'Multi-rename'
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(10, 8, 10, 8)
+        layout.setSpacing(10)
         self.thumbnail_label = QLabel()
-        self.thumbnail_label.setFixedSize(76, 54)
+        self.thumbnail_label.setFixedSize(76 if preview else 30, 54)
         self.thumbnail_label.setAlignment(Qt.AlignCenter)
         self.thumbnail_label.setText('↶')
-        header.addWidget(self.thumbnail_label)
-        title = QLabel((('Mehrfach umbenennen' if de else 'Multi-rename') if operation['label'] == 'multi_rename' else main.tr_key(operation['label'])) + '\n' +
-                       datetime.fromtimestamp(operation['time']).strftime('%d.%m.%Y · %H:%M:%S'))
-        title.setWordWrap(True)
-        header.addWidget(title, 1)
-        layout.addLayout(header)
-        records = operation['records']
+        layout.addWidget(self.thumbnail_label)
+
+        body = QVBoxLayout()
+        body.setSpacing(2)
+        heading = QLabel(self.title)
+        heading.setObjectName('historyHeading')
+        when = QLabel(timestamp(operation, de))
+        when.setObjectName('historyTime')
+        head = QHBoxLayout()
+        head.addWidget(heading, 1)
+        head.addWidget(when)
+        body.addLayout(head)
         partial = operation.get('error') or any(r.get('reverted') or r.get('rename_pending') for r in records)
         status = ('Teilweise abgeschlossen / Rücknahme offen' if de else 'Partial completion / undo pending') if partial else ('Gespeichert · Rücknahme wird geprüft' if de else 'Saved · undo requires verification')
-        provider_trash = operation['label'] == 'provider_trash'
         if provider_trash:
             status = ('Teilweise im Anbieter-Papierkorb' if de else 'Partially moved to provider trash') if partial else (
                 'Im Anbieter-Papierkorb' if de else 'In provider trash')
         state = QLabel(f'{len(records)} ' + (('Eintrag' if len(records) == 1 else 'Einträge') if de else ('entry' if len(records) == 1 else 'entries')) + ' · ' + status)
-        state.setWordWrap(True)
-        layout.addWidget(state)
-        self.details = QTextEdit()
-        self.details.setReadOnly(True)
-        self.details.setPlainText(describe(operation, de))
-        self.details.setMinimumHeight(90)
-        self.details.setMaximumHeight(160)
-        self.details.hide()
-        summary = QLabel('\n'.join((('Quelle: ' if de else 'Source: ') + records[0]['source'],
-                                  ('Ziel: ' if de else 'Destination: ') + records[0]['destination'])) if records else '')
+        body.addWidget(state)
+        summary = QLabel(records[0]['source'] + '\n→ ' + records[0]['destination'] if records else '')
         summary.setWordWrap(True)
-        summary.setMaximumHeight(58)
-        summary.setToolTip(describe(operation, de))
-        layout.addWidget(summary)
+        summary.setMaximumHeight(34)
+        body.addWidget(summary)
+        notice = next(diagnostic_lines(operation, de), '')
+        warning = QLabel(notice.partition('\n')[0])
+        warning.setObjectName('historyWarning')
+        warning.setVisible(bool(warning.text()))
+        body.addWidget(warning)
+        for label in (heading, state, summary, warning):
+            label.setTextFormat(Qt.PlainText)
+            label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+            label.setToolTip(label.text())
+        layout.addLayout(body, 1)
+
         self.undo_button = QPushButton(main.tr_key('undo'))
-        self.undo_button.setToolTip(('Diesen Vorgang rückgängig machen: ' if de else 'Undo this operation: ') + main.tr_key(operation['label']))
-        self.undo_button.setEnabled(not main.busy)
+        self.undo_button.setToolTip(('Diesen Vorgang rückgängig machen: ' if de else 'Undo this operation: ') + self.title)
+        self.undo_button.setEnabled(bool(records) and not main.busy and not main.closing)
         self.undo_button.clicked.connect(lambda: main.undo(operation['id']))
-        buttons = QHBoxLayout()
+        buttons = QVBoxLayout()
+        buttons.addStretch()
         self.info_button = QPushButton('Info')
+        self.info_button.setAccessibleName('Details zum Vorgang' if de else 'Operation details')
         self.info_button.clicked.connect(self.show_info)
         buttons.addWidget(self.info_button)
         if provider_trash:
@@ -111,20 +152,25 @@ class HistoryCard(QWidget):
                 buttons.addWidget(browser)
         else:
             buttons.addWidget(self.undo_button)
+        buttons.addStretch()
         layout.addLayout(buttons)
-        self.preview_requested = False
-        self.main, self.operation = main, operation
+        self.preview_requested = not preview
 
     def show_info(self):
         self.info_dialog = QDialog(self.main)
-        self.info_dialog.setWindowTitle(self.main.tr_key('history'))
-        self.info_dialog.resize(760, 450)
+        self.info_dialog.setAttribute(Qt.WA_DeleteOnClose)
+        self.info_dialog.setWindowTitle(self.title)
+        size_desktop_dialog(self.info_dialog, 760, 450)
         layout = QVBoxLayout(self.info_dialog)
         details = QTextEdit()
         details.setReadOnly(True)
-        details.setPlainText(describe(self.operation, self.main.language == 'de'))
+        de = self.main.language == 'de'
+        details.setPlainText(timestamp(self.operation, de) + '\n\n' + describe(self.operation, de))
         layout.addWidget(details)
-        self.info_dialog.show()
+        buttons = QDialogButtonBox(QDialogButtonBox.Close)
+        buttons.rejected.connect(self.info_dialog.reject)
+        layout.addWidget(buttons)
+        self.info_dialog.open()
 
     def request_preview(self):
         if self.preview_requested or self.operation['label'] == 'provider_trash':
@@ -153,3 +199,165 @@ class HistoryCard(QWidget):
                 self.thumbnail_label.setPixmap(QPixmap.fromImage(image).scaled(QSize(76, 54), Qt.KeepAspectRatio, Qt.SmoothTransformation))
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.thumbnails.pool.start(task)
+
+
+class HistoryPanel(QWidget):
+    """Paged history with live widgets only for rows in the viewport."""
+
+    def __init__(self, main):
+        super().__init__()
+        self.main = main
+        self.dirty = True
+        self.page = 0
+        self.cards = {}
+        self.operations = {}
+        self.rebuilding = False
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(6, 3, 6, 4)
+        layout.setSpacing(4)
+        header = ActionRow()
+        self.recovery = QPushButton()
+        self.recovery.setObjectName('historyRecoveryFilter')
+        self.recovery.setCheckable(True)
+        self.recovery.toggled.connect(lambda: self.open_page(0))
+        header.addWidget(self.recovery)
+        self.pagination = QWidget()
+        page_layout = QHBoxLayout(self.pagination)
+        page_layout.setContentsMargins(0, 0, 0, 0)
+        page_layout.setSpacing(4)
+        self.first = QPushButton()
+        self.newer = QPushButton()
+        self.page_label = QLabel()
+        self.older = QPushButton()
+        self.last = QPushButton()
+        self.first.clicked.connect(lambda: self.open_page(0))
+        self.newer.clicked.connect(lambda: self.open_page(self.page - 1))
+        self.older.clicked.connect(lambda: self.open_page(self.page + 1))
+        self.last.clicked.connect(lambda: self.open_page(self.last_page))
+        for control in (self.first, self.newer, self.page_label, self.older, self.last):
+            page_layout.addWidget(control)
+        header.addWidget(self.pagination)
+        layout.addLayout(header)
+        self.hint = QLabel()
+        self.hint.setWordWrap(True)
+        layout.addWidget(self.hint)
+        self.empty = QLabel()
+        self.empty.setAlignment(Qt.AlignCenter)
+        self.empty.setWordWrap(True)
+        layout.addWidget(self.empty)
+        self.list = QListWidget()
+        self.list.setObjectName('historyList')
+        self.list.setUniformItemSizes(True)
+        self.list.setVerticalScrollMode(QListWidget.ScrollPerPixel)
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.setSpacing(3)
+        self.list.viewport().installEventFilter(self)
+        self.list.verticalScrollBar().valueChanged.connect(self.load_visible)
+        layout.addWidget(self.list, 1)
+
+    def open_page(self, index):
+        self.page = index
+        self.reload(keep_position=False)
+
+    def reload(self, *, keep_position=True):
+        self.dirty = False
+        recovery_only = self.recovery.isChecked()
+        engine = self.main.engine
+        with engine.history_lock:
+            matching = [op for op in reversed(engine.history) if not recovery_only or
+                        (op['label'] == 'trash' and op.get('records'))]
+            total = len(matching)
+            self.last_page = max(0, (total - 1) // PAGE_SIZE)
+            self.page = max(0, min(self.page, self.last_page))
+            start = self.page * PAGE_SIZE
+            # Capture the page without copying the potentially large undo proofs.
+            self.operations = {op['id']: dict(op, records=[record.copy() for record in op['records']])
+                               for op in matching[start:start + PAGE_SIZE]}
+
+        de = self.main.language == 'de'
+        self.recovery.setText(self.main.tr_key('history') if recovery_only else
+                              ('OpenCommander-Papierkorb' if de else 'OpenCommander trash'))
+        self.recovery.setAccessibleName('Zur Historie wechseln' if recovery_only and de else
+                                        'Show history' if recovery_only else self.recovery.text())
+        self.hint.setText('Stelle entfernte Dateien mit „Rückgängig“ wieder her. Das ursprüngliche Laufwerk muss verbunden sein.' if de else
+                          'Use Undo to restore removed files. The original drive must be connected.')
+        self.hint.setVisible(recovery_only)
+        self.empty.setText(('Keine Dateien im OpenCommander-Papierkorb' if recovery_only else 'Keine Vorgänge in der Historie') if de else
+                           ('OpenCommander trash is empty' if recovery_only else 'No operations in history'))
+        self.empty.setVisible(not total)
+        self.list.setVisible(bool(total))
+        self.list.setAccessibleName(self.hint.text() if recovery_only else self.main.tr_key('history'))
+        self.first.setText('Erste' if de else 'First')
+        self.newer.setText('Neuere' if de else 'Newer')
+        self.older.setText('Ältere' if de else 'Older')
+        self.last.setText('Letzte' if de else 'Last')
+        self.first.setEnabled(self.page > 0)
+        self.newer.setEnabled(self.page > 0)
+        self.older.setEnabled(self.page < self.last_page)
+        self.last.setEnabled(self.page < self.last_page)
+        self.page_label.setText(f'{self.page + 1} / {self.last_page + 1} · {total}')
+        self.pagination.setVisible(self.last_page > 0)
+
+        scrollbar = self.list.verticalScrollBar()
+        position = scrollbar.value() if keep_position else 0
+        self.rebuilding = True
+        try:
+            self.cards.clear()
+            self.list.clear()
+            for identifier in self.operations:
+                item = QListWidgetItem()
+                item.setData(Qt.UserRole, identifier)
+                item.setSizeHint(QSize(1, CARD_HEIGHT))
+                self.list.addItem(item)
+            self.list.doItemsLayout()
+            scrollbar.setValue(position)
+        finally:
+            self.rebuilding = False
+        QTimer.singleShot(0, self, self.load_visible)
+
+    def event(self, event):
+        # A Delete meant for a history row must never reach the file pane.
+        if event.type() in (QEvent.ShortcutOverride, QEvent.KeyPress) and event.key() == Qt.Key_Delete:
+            event.accept()
+            return True
+        return super().event(event)
+
+    def eventFilter(self, watched, event):
+        if watched is self.list.viewport() and event.type() in (QEvent.Resize, QEvent.Show):
+            QTimer.singleShot(0, self, self.load_visible)
+        return super().eventFilter(watched, event)
+
+    def load_visible(self, *_):
+        if self.rebuilding or not self.list.isVisible():
+            return
+        viewport = self.list.viewport().rect()
+        count = self.list.count()
+        low, high = 0, count
+        while low < high:
+            middle = (low + high) // 2
+            if self.list.visualItemRect(self.list.item(middle)).bottom() < viewport.top():
+                low = middle + 1
+            else:
+                high = middle
+        visible = set()
+        for row in range(low, count):
+            item = self.list.item(row)
+            rect = self.list.visualItemRect(item)
+            if rect.top() > viewport.bottom():
+                break
+            if rect.intersects(viewport):
+                visible.add(row)
+                if row not in self.cards:
+                    operation = self.operations[item.data(Qt.UserRole)]
+                    card = HistoryCard(self.main, operation, preview=not self.recovery.isChecked())
+                    self.list.setItemWidget(item, card)
+                    self.cards[row] = card
+                self.cards[row].request_preview()
+        for row in self.cards.keys() - visible:
+            self.list.removeItemWidget(self.list.item(row))
+            self.cards.pop(row)
+
+    def disable_undo(self):
+        for card in self.cards.values():
+            card.undo_button.setEnabled(False)

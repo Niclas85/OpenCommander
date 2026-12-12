@@ -19,13 +19,12 @@ from PySide6.QtGui import (QAction, QKeySequence, QDrag, QImageReader,
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
     QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolButton, QMenu, QFileDialog, QSizePolicy,
-    QInputDialog, QMessageBox, QDialog, QTextEdit, QScrollArea, QDockWidget, QListWidget,
-    QListWidgetItem, QStyle, QFrame, QCheckBox)
+    QInputDialog, QMessageBox, QDialog, QTextEdit, QScrollArea, QDockWidget, QStyle, QFrame, QCheckBox)
 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
 from .archive_tree import ArchiveTree
 from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
-from .operations import FileEngine, SafetyError, Cancelled, exists, unique_path, checked_members
+from .operations import FileEngine, SafetyError, Cancelled, UndoConflict, exists, unique_path, checked_members
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
@@ -1128,21 +1127,13 @@ class MainWindow(QMainWindow):
         self.transfers = TransferOverview(self)
         transfer_layout.insertWidget(0, self.transfers)
         self.history_dock = QDockWidget(self)
-        self.history_list = QListWidget()
-        self.history_cards = {}
-        self.history_operations = {}
-        self.history_list.viewport().installEventFilter(self)
-        self.history_list.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
-        self.history_list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
-        self.history_list.setSpacing(8)
-        self.history_list.setFlow(QListWidget.LeftToRight)
-        self.history_list.setWrapping(False)
-        self.history_list.horizontalScrollBar().valueChanged.connect(self.load_history_previews)
+        from .history_ui import HistoryPanel
+        self.history_panel = HistoryPanel(self)
+        self.history_dock.setFeatures(QDockWidget.DockWidgetClosable)
         self.history_dock.setMinimumWidth(380)
-        self.history_dock.setMinimumHeight(152)
-        self.history_list.verticalScrollBar().valueChanged.connect(self.load_history_previews)
+        self.history_dock.setMinimumHeight(196)
         self.history_dock.visibilityChanged.connect(self.history_visibility_changed)
-        self.history_dock.setWidget(self.history_list)
+        self.history_dock.setWidget(self.history_panel)
         self.addDockWidget(Qt.BottomDockWidgetArea, self.history_dock)
         self.history_dock.hide()
         # File-list shortcuts must not intercept text editing keys.
@@ -1345,9 +1336,7 @@ class MainWindow(QMainWindow):
         self.transfers.generic_engine = engine
         self.busy = self.operation_running = True
         self.transfers.generic_running = True
-        for card in self.history_cards.values():
-            if card:
-                card.undo_button.setEnabled(False)
+        self.history_panel.disable_undo()
         engine.cancel.clear()
         engine.pause.clear()
         self.status.setText(self.tr_key('working'))
@@ -1445,8 +1434,13 @@ class MainWindow(QMainWindow):
                 if hasattr(self, 'cloud_listings'):
                     self.cloud_listings.invalidate()
                 self.refresh_all()
-            self.status.setText(('Pausiert – Zwischenstand gespeichert / Paused – progress saved' if engine.pause.is_set() else
-                                 'Abgebrochen / Cancelled') if isinstance(error, Cancelled) else str(error) if error else self.tr_key('done'))
+            if isinstance(error, UndoConflict):
+                self.status.setText(self.tr_key(error.key) + ' ' + error.path)
+            elif isinstance(error, Cancelled):
+                self.status.setText('Pausiert – Zwischenstand gespeichert / Paused – progress saved' if engine.pause.is_set() else
+                                    'Abgebrochen / Cancelled')
+            else:
+                self.status.setText(str(error) if error else self.tr_key('done'))
             if not error and after and not self.closing:
                 after(value)
             if getattr(callback, 'finished', None):
@@ -1959,70 +1953,17 @@ class MainWindow(QMainWindow):
     def history_visibility_changed(self, visible):
         self.actions['history'].setText(self.tr_key('history') + (' −' if visible else ' +'))
         if visible:
-            if getattr(self, 'history_dirty', False):
+            if self.history_panel.dirty:
                 self.reload_history()
             else:
-                self.load_history_previews()
+                self.history_panel.load_visible()
 
     def reload_history(self):
         self.actions['undo'].setEnabled(self.engine.can_undo and not self.busy)
-        if not self.history_dock.isVisible():
-            self.history_dirty = True
-            return
-        self.history_dirty = False
-        position = self.history_list.horizontalScrollBar().value()
-        self.history_list.clear()
-        self.history_cards.clear()
-        self.history_operations = {operation['id']: operation for operation in self.engine.history}
-        for operation in reversed(self.engine.history):
-            item = QListWidgetItem()
-            item.setData(Qt.UserRole, operation['id'])
-            item.setSizeHint(QSize(350, 220))
-            self.history_list.addItem(item)
-        self.actions['undo'].setEnabled(self.engine.can_undo and not self.busy)
-        self.history_list.horizontalScrollBar().setValue(position)
-        QTimer.singleShot(0, self.load_history_previews)
-
-    def eventFilter(self, watched, event):
-        if hasattr(self, 'history_list') and watched is self.history_list.viewport() and event.type() in (QEvent.Resize, QEvent.Show):
-            QTimer.singleShot(0, self.load_history_previews)
-        return super().eventFilter(watched, event)
-
-    def load_history_previews(self, *args):
-        if not self.history_dock.isVisible():
-            return
-        from .history_ui import HistoryCard
-        visible = self.history_list.viewport().rect()
-        count = self.history_list.count()
-        # Fixed-size horizontal cards: binary-search the first visible item.
-        # Scroll cost depends on visible cards, rather than the full history.
-        low, high = 0, count
-        while low < high:
-            middle = (low + high) // 2
-            rect = self.history_list.visualItemRect(self.history_list.item(middle))
-            if rect.right() < visible.left():
-                low = middle + 1
-            else:
-                high = middle
-        rows = set()
-        for row in range(low, count):
-            item = self.history_list.item(row)
-            rect = self.history_list.visualItemRect(item)
-            if rect.left() > visible.right():
-                break
-            if visible.intersects(rect):
-                rows.add(row)
-                if row not in self.history_cards:
-                    operation = self.history_operations.get(item.data(Qt.UserRole))
-                    if operation is None:
-                        continue
-                    card = HistoryCard(self, operation)
-                    self.history_list.setItemWidget(item, card)
-                    self.history_cards[row] = card
-                self.history_cards[row].request_preview()
-        for row in self.history_cards.keys() - rows:
-            self.history_list.removeItemWidget(self.history_list.item(row))
-            self.history_cards.pop(row)
+        if self.history_dock.isVisible():
+            self.history_panel.reload()
+        else:
+            self.history_panel.dirty = True
 
     def toggle_history(self):
         self.history_dock.setVisible(not self.history_dock.isVisible())
@@ -2471,12 +2412,14 @@ class MainWindow(QMainWindow):
         self.location_settings_dialog.activateWindow()
 
     def show_trash(self):
-        from .trash_ui import TrashDialog
-        if not hasattr(self, 'trash_dialog'):
-            self.trash_dialog = TrashDialog(self)
-        self.trash_dialog.refresh()
-        self.trash_dialog.show()
-        self.trash_dialog.raise_()
+        if self.history_panel.recovery.isChecked():
+            self.history_panel.reload()
+        else:
+            self.history_panel.recovery.setChecked(True)
+        self.history_dock.show()
+        self.history_dock.raise_()
+        self.settings.setValue('history_visible', True)
+        self.history_panel.recovery.setFocus(Qt.ShortcutFocusReason)
 
     def connections(self):
         from .connections_ui import ConnectionsDialog
@@ -3052,6 +2995,8 @@ class MainWindow(QMainWindow):
             QWidget#historyCard[keyboardSelected="true"] {{ border: 2px solid {blue}; }}
             QWidget#transferOverview, QWidget#transferBody, QWidget#transferItems, QScrollArea#transferScroll {{ background: {bg}; border: none; }}
             QLabel {{ background: transparent; }}
+            QLabel#historyHeading {{ font-weight: 650; }}
+            QLabel#historyWarning {{ color: {gold}; }}
             QLabel#transferTitle {{ font-weight: 600; }}
             QLabel#transferTitle[transferState="complete"] {{ color: {green}; }}
             QLabel#transferTitle[transferState="paused"], QLabel#transferTitle[transferState="pausing"] {{ color: {gold}; }}
