@@ -1,6 +1,7 @@
 """Verify frozen helper I/O and dependencies using a disposable local fixture."""
 import json
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -38,6 +39,12 @@ with tempfile.TemporaryDirectory() as directory:
                            text=True, capture_output=True, timeout=20, check=True)
     assert json.loads(fetch.stdout.splitlines()[-1])['done']
     assert source.read_bytes() == target.read_bytes()
+    heartbeat = root / 'checksum-progress'
+    heartbeat.touch()
+    checksum = subprocess.run([str(helper), 'media_fetch'],
+        input=json.dumps(dict(action='sha256', source=str(source), heartbeat=str(heartbeat))),
+        text=True, capture_output=True, timeout=20, check=True)
+    assert json.loads(checksum.stdout)['sha256'] == hashlib.sha256(source.read_bytes()).hexdigest()
     backend = subprocess.run([str(bundle / 'tools/rclone.exe'), 'version'], capture_output=True, check=True, timeout=10)
     assert b'rclone v' in backend.stdout
     # Exercise the frozen SSH scanner and its crypto dependencies against a real

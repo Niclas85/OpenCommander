@@ -1,7 +1,10 @@
-"""Read-only helper isolating slow FUSE reads from the Qt process."""
+"""Helper isolating slow FUSE reads from the Qt process."""
+import hashlib
 import json
 import os
+import stat
 import sys
+import time
 
 
 def fetch(source, target, limit, report):
@@ -20,13 +23,40 @@ def fetch(source, target, limit, report):
     return transferred
 
 
+def checksum(source, *, check=lambda: None, report=lambda _: None):
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0)
+    value = hashlib.sha256()
+    transferred = 0
+    last_report = time.monotonic()
+    check()
+    with os.fdopen(os.open(source, flags), 'rb') as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise OSError('Not a regular file')
+        while True:
+            check()
+            block = stream.read(1024 * 1024)
+            if not block:
+                return value.digest()
+            value.update(block)
+            transferred += len(block)
+            now = time.monotonic()
+            if now - last_report >= 1:
+                report(transferred)
+                last_report = now
+
+
 if __name__ == '__main__':
     request = json.load(sys.stdin)
     def report(count):
         print(json.dumps({'bytes': count}), flush=True)
     try:
-        count = fetch(request['source'], request['target'], request['limit'], report)
-        print(json.dumps({'done': True, 'bytes': count}), flush=True)
+        if request.get('action') == 'sha256':
+            def heartbeat(_):
+                os.utime(request['heartbeat'], None)
+            print(json.dumps({'sha256': checksum(request['source'], report=heartbeat).hex()}), flush=True)
+        else:
+            count = fetch(request['source'], request['target'], request['limit'], report)
+            print(json.dumps({'done': True, 'bytes': count}), flush=True)
     except Exception:
         # Never echo provider errors which could contain credentials.
         print(json.dumps({'error': 'Online-Medium konnte nicht geladen werden. Verbindung, Leserechte und Dateigröße prüfen. / Could not download online media.'}), flush=True)

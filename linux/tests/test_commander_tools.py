@@ -67,6 +67,16 @@ def test_comparison_checks_content_not_just_size(tmp_path):
     assert not warnings
 
 
+def test_online_comparison_checksum_matches_local_bytes_through_the_helper(tmp_path, monkeypatch):
+    import hashlib
+
+    source = tmp_path / 'Vergleich 日本語.bin'
+    source.write_bytes(b'checksum fixture' * 64)
+    monkeypatch.setattr(tools, 'remote_location', lambda path: path == source)
+    assert tools.digest(source, threading.Event()) == hashlib.sha256(source.read_bytes()).digest()
+    assert list(tmp_path.iterdir()) == [source]
+
+
 def test_comparison_uses_current_size_after_directory_listing(tmp_path, monkeypatch):
     left, right = tmp_path / 'left', tmp_path / 'right'
     left.mkdir()

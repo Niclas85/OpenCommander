@@ -2987,8 +2987,8 @@ def test_search_dialog_and_settings_language(window, app):
     dialog.query.setText('Grüße')
     dialog.run()
     wait(app, lambda: not dialog.pending)
-    assert dialog.items.topLevelItemCount() == 1
-    assert str(window.active.directory) in dialog.items.topLevelItem(0).data(0, Qt.AccessibleDescriptionRole)
+    assert dialog.results.rowCount() == 1
+    assert str(window.active.directory) in dialog.results.index(0, 0).data(Qt.AccessibleDescriptionRole)
     dialog.close()
     from opencommander.location_settings import LocationSettingsDialog
     settings = LocationSettingsDialog(window, window.known_locations)
@@ -3011,14 +3011,14 @@ def test_search_uses_edited_path_and_reveals_selected_result(window, app, tmp_pa
     dialog.query.clear()
     dialog.run_button.click()
     assert not dialog.pending and dialog.status.text() in ('Bitte Suchmuster eingeben.', 'Enter a search pattern.')
-    dialog.path.setText(str(root))
+    dialog.path.setText(root.as_uri())
     dialog.query.setText('bericht.*')
     QTest.keyClick(dialog.query, Qt.Key_Return)
-    wait(app, lambda: not dialog.pending and dialog.items.topLevelItemCount() == 1)
-    item = dialog.items.topLevelItem(0)
-    assert item.toolTip(0) == str(child / 'Bericht.TXT')
+    wait(app, lambda: not dialog.pending and dialog.results.rowCount() == 1)
+    item = dialog.results.index(0, 0)
+    assert item.data(Qt.ToolTipRole) == str(child / 'Bericht.TXT')
     window.activate(other)
-    dialog.items.setCurrentItem(item)
+    dialog.items.setCurrentIndex(item)
     dialog.items.setFocus()
     QTest.keyClick(dialog.items, Qt.Key_Return)
     wait(app, lambda: not isValid(dialog) or not dialog.isVisible())
@@ -3060,7 +3060,7 @@ def test_commander_tools_discard_late_results_after_cancel(window, app, monkeypa
     finally:
         release.set()
     wait(app, lambda: not dialog.pending)
-    assert not dialog.items.topLevelItemCount() and not dialog.apply_button.isEnabled() and dialog.plan is None
+    assert not dialog.results.rowCount() and not dialog.apply_button.isEnabled() and dialog.plan is None
     assert dialog.status.text() in ('Abgebrochen.', 'Cancelled.')
     dialog.cancel_button.click()
 
@@ -3084,11 +3084,102 @@ def test_multi_rename_preview_displays_changes_and_invalidates_when_edited(windo
     dialog.pattern.setText('Kopie-[C]-[N][E]')
     dialog.run_button.click()
     wait(app, lambda: not dialog.pending and dialog.apply_button.isEnabled())
-    assert 'Grüße.txt → Kopie-001-Grüße.txt' in dialog.items.topLevelItem(0).text(0)
+    assert 'Grüße.txt → Kopie-001-Grüße.txt' in dialog.results.index(0, 0).data()
     assert (pane.directory / 'Grüße.txt').exists()
     assert not (pane.directory / 'Kopie-001-Grüße.txt').exists()
     dialog.digits.setValue(4)
-    assert dialog.plan is None and not dialog.apply_button.isEnabled() and not dialog.items.topLevelItemCount()
+    assert dialog.plan is None and not dialog.apply_button.isEnabled() and not dialog.results.rowCount()
+    dialog.close()
+
+
+def test_search_uses_lazy_rows_and_clears_results_when_the_query_changes(window, app, monkeypatch):
+    from opencommander import commander_tools
+    from opencommander.filesystem import Entry
+    from opencommander.tools_ui import ToolResults
+
+    directory = window.active.directory
+    entries = [Entry(f'Bericht {index}.txt', directory / f'Bericht {index}.txt', False) for index in range(2500)]
+    monkeypatch.setattr(commander_tools, 'search', lambda *args: (entries, []))
+    queried = set()
+    original = ToolResults.data
+    def data(model, index, role=Qt.DisplayRole):
+        if role == Qt.DisplayRole and index.isValid():
+            queried.add(index.row())
+        return original(model, index, role)
+    monkeypatch.setattr(ToolResults, 'data', data)
+    window.show_tools('search')
+    dialog = window.tools_dialog
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert dialog.results.rows is entries and dialog.results.rowCount() == 2500
+    assert len(queried) < 100
+    last = dialog.results.index(2499, 0)
+    assert last.data() == 'Bericht 2499.txt'
+    assert last.data(Qt.AccessibleTextRole).splitlines()[-1] == str(entries[-1].path)
+    dialog.query.setText('anders')
+    assert dialog.results.rowCount() == 0 and not dialog.items.currentIndex().isValid()
+    dialog.close()
+
+
+def test_compare_exposes_read_errors_in_results_and_bounded_warnings(window, app, monkeypatch):
+    from opencommander import commander_tools
+
+    left, right = window.panes
+    for pane in (left, right):
+        (pane.directory / 'Vergleich.txt').write_bytes(b'Pruefung')
+        (pane.directory / 'Gleich.txt').write_bytes(b'gleiche Daten')
+    digest = commander_tools.digest
+    blocked = right.directory / 'Vergleich.txt'
+    def fail(path, cancel):
+        if path == blocked:
+            raise PermissionError('Lesetest: Zugriff verweigert')
+        return digest(path, cancel)
+    monkeypatch.setattr(commander_tools, 'digest', fail)
+    window.show_tools('compare')
+    dialog = window.tools_dialog
+    dialog.resize(650, 350)
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending)
+    rows = [dialog.results.index(i, 0) for i in range(dialog.results.rowCount())]
+    assert any(index.data() == dialog.t('Gleich', 'Equal') and 'Gleich.txt' in index.data(Qt.ToolTipRole) for index in rows)
+    error_row = next(index for index in rows if index.data() == dialog.t('Nicht lesbar / verändert', 'Unreadable / changed'))
+    assert 'Vergleich.txt' in error_row.data(Qt.AccessibleDescriptionRole)
+    assert 'Lesetest: Zugriff verweigert' in error_row.data(Qt.ToolTipRole)
+    assert dialog.t('Unvollständig', 'Incomplete') in dialog.status.text()
+    assert dialog.warning_button.isVisible() and not dialog.warnings.isVisible()
+    dialog.warning_button.click()
+    assert dialog.warnings.isVisible() and dialog.warnings.isReadOnly()
+    assert 'Lesetest: Zugriff verweigert' in dialog.warnings.toPlainText()
+    assert dialog.warnings.height() <= 92 and dialog.cancel_button.isVisible()
+    dialog.close()
+
+
+def test_compare_cancels_a_blocked_online_checksum_process(window, app, monkeypatch):
+    import sys
+    from opencommander import commander_tools, platform_support
+
+    left, right = window.panes
+    for pane in (left, right):
+        (pane.directory / 'online.bin').write_bytes(b'data for comparison')
+    delayed = right.directory / 'online.bin'
+    started = window.state_dir / 'checksum-started'
+    original = platform_support.helper_command
+    def command(name):
+        if name != 'media_fetch':
+            return original(name)
+        return [sys.executable, '-c', 'import json, pathlib, sys, time; json.load(sys.stdin); '
+                'pathlib.Path(sys.argv[1]).touch(); time.sleep(10)', str(started)]
+    monkeypatch.setattr(platform_support, 'helper_command', command)
+    monkeypatch.setattr(commander_tools, 'remote_location', lambda path: path == delayed)
+    window.show_tools('compare')
+    dialog = window.tools_dialog
+    dialog.run_button.click()
+    wait(app, started.exists)
+    assert dialog.pending
+    dialog.cancel_button.click()
+    wait(app, lambda: not dialog.pending, timeout=3)
+    assert not dialog.results.rowCount() and not dialog.warning_button.isVisible()
+    assert dialog.status.text() == dialog.t('Abgebrochen.', 'Cancelled.')
     dialog.close()
 
 

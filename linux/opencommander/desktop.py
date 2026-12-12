@@ -36,15 +36,19 @@ def folder_argument(value):
     return Path(os.path.abspath(os.path.expanduser(value)))
 
 
+def absolute_location_argument(value):
+    expanded = os.path.expanduser(value)
+    if not expanded.lower().startswith('file:') and not os.path.isabs(expanded):
+        raise ValueError('An absolute path is required.')
+    return folder_argument(expanded)
+
+
 def typed_location(value):
     """Parse a folder, archive or virtual archive directory without touching the disk."""
     from .archives import is_archive
 
-    expanded = os.path.expanduser(value)
-    if not expanded.lower().startswith('file:') and not os.path.isabs(expanded):
-        raise ValueError('An absolute path is required.')
-    path = folder_argument(expanded)
-    outer, marker, member = expanded.partition('!/')
+    path = absolute_location_argument(value)
+    outer, marker, member = value.partition('!/')
     if marker:
         archive = folder_argument(outer)
         if is_archive(archive):
@@ -56,33 +60,56 @@ def typed_location(value):
 
 
 def check_typed_path(path, archive, cancel, *, timeout=15):
+    from .operations import Cancelled
+
+    request = {'path': str(path), 'archive': str(archive) if archive is not None else None}
+    try:
+        result = read_only_helper('path_probe', request, cancel, timeout=timeout)
+    except Cancelled:
+        return 'cancelled'
+    except TimeoutError:
+        return 'timeout'
+    except OSError:
+        return 'unavailable'
+    return result if result in ('directory', 'archive', 'not_folder', 'missing', 'denied', 'unavailable') else 'unavailable'
+
+
+def read_only_helper(name, data, cancel, *, timeout, heartbeat=None):
+    from .operations import Cancelled
     from .platform_support import helper_command
 
-    request = json.dumps({'path': str(path), 'archive': str(archive) if archive is not None else None})
-    command = helper_command('path_probe')
     if cancel.is_set():
-        return 'cancelled'
+        raise Cancelled('Abgebrochen / Cancelled')
+    request = json.dumps(data)
+    command = helper_command(name)
     deadline = time.monotonic() + timeout
+    progress = heartbeat.stat().st_mtime_ns if heartbeat is not None else None
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                text=True, encoding='utf-8', env=host_environment())
     try:
         while not cancel.is_set():
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                return 'timeout'
+                raise TimeoutError('Dateizugriff antwortet nicht rechtzeitig. / File access timed out.')
             try:
                 output, _ = process.communicate(request, timeout=min(0.1, remaining))
             except subprocess.TimeoutExpired:
                 request = None
+                if heartbeat is not None:
+                    current = heartbeat.stat().st_mtime_ns
+                    if current != progress:
+                        progress = current
+                        deadline = time.monotonic() + timeout
                 continue
             if cancel.is_set():
-                return 'cancelled'
+                break
+            if process.returncode != 0:
+                raise OSError('Dateizugriff fehlgeschlagen. / File access failed.')
             try:
-                result = json.loads(output) if process.returncode == 0 else None
-            except ValueError:
-                result = None
-            return result if result in ('directory', 'archive', 'not_folder', 'missing', 'denied', 'unavailable') else 'unavailable'
-        return 'cancelled'
+                return json.loads(output)
+            except ValueError as error:
+                raise OSError('Ungültige Antwort beim Dateizugriff. / Invalid file access response.') from error
+        raise Cancelled('Abgebrochen / Cancelled')
     finally:
         if process.poll() is None:
             process.kill()
@@ -92,8 +119,9 @@ def check_typed_path(path, archive, cancel, *, timeout=15):
                 # A disconnected filesystem can hold a killed process in the
                 # kernel. Let Popen reap it once the filesystem returns.
                 pass
-        process.stdin.close()
-        process.stdout.close()
+        if process.poll() is not None:
+            process.stdin.close()
+            process.stdout.close()
 
 
 def socket_name(state):

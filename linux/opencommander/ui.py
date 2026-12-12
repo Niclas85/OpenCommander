@@ -3111,7 +3111,7 @@ class MainWindow(QMainWindow):
             QCheckBox::indicator:checked {{ background: {green}; border: 2px solid {green}; image: url("{check_icon}"); }}
             QCheckBox#modeSwitch::indicator {{ width: 42px; height: 22px; border-radius: 11px; background: {blue}; }}
             QCheckBox#modeSwitch::indicator:checked {{ background: {green}; }}
-            QTreeView, QTableView, QListWidget, QTextEdit {{ background: {panel}; alternate-background-color: {inset}; border: none; selection-background-color: {selection}; selection-color: {fg}; }}
+            QTreeView, QTableView, QListView, QTextEdit {{ background: {panel}; alternate-background-color: {inset}; border: none; selection-background-color: {selection}; selection-color: {fg}; }}
             QTreeView::item {{ height: 29px; }}
             QHeaderView::section {{ background: {inset}; color: {muted}; border: none; padding: 8px 5px; font-size: 11px; }}
             QSplitter::handle {{ background: {bg}; width: 8px; }}

@@ -53,6 +53,24 @@ def test_path_probe_distinguishes_literal_folders_archive_members_and_denied_acc
     assert path_probe.inspect(str(special)) == 'denied'
 
 
+def test_read_only_helper_renews_idle_timeout_when_file_read_progresses(tmp_path, monkeypatch):
+    from threading import Event
+    from opencommander import desktop, platform_support
+
+    heartbeat = tmp_path / 'progress'
+    heartbeat.touch()
+    worker = '''import json, os, sys, time
+path = json.load(sys.stdin)['heartbeat']
+for _ in range(5):
+    time.sleep(.28)
+    os.utime(path, None)
+print(json.dumps('complete'))
+'''
+    monkeypatch.setattr(platform_support, 'helper_command', lambda _: [sys.executable, '-c', worker])
+    assert desktop.read_only_helper('fixture', {'heartbeat': str(heartbeat)}, Event(), timeout=1.0,
+                                    heartbeat=heartbeat) == 'complete'
+
+
 @pytest.mark.parametrize('gap', ['starting', 'closing'])
 def test_existing_instance_accepts_one_folder_after_transition(tmp_path, gap):
     folder = tmp_path / 'Bücher # 10%'

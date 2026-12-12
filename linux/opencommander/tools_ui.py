@@ -2,11 +2,11 @@
 import threading
 import time
 from pathlib import Path
-from PySide6.QtCore import Qt, QEvent, QSize
+from PySide6.QtCore import QAbstractListModel, Qt, QEvent, QSize
 from PySide6.QtGui import QFontMetrics, QPalette
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QGridLayout, QLineEdit, QLabel,
-    QPushButton, QCheckBox, QTreeWidget, QTreeWidgetItem, QProgressBar, QSpinBox, QHeaderView,
-    QStyledItemDelegate, QStyleOptionViewItem, QStyle, QScrollArea, QSizePolicy, QWidget)
+from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QLineEdit, QLabel,
+    QPushButton, QCheckBox, QListView, QProgressBar, QSpinBox, QTextEdit, QStyledItemDelegate,
+    QStyleOptionViewItem, QStyle, QScrollArea, QSizePolicy, QWidget)
 from . import commander_tools as tools
 from .controls import ActionRow, size_desktop_dialog
 
@@ -41,11 +41,39 @@ class ToolResultDelegate(QStyledItemDelegate):
         painter.restore()
 
 
-def result_item(title, detail):
-    item = QTreeWidgetItem([title])
-    item.setData(0, Qt.AccessibleDescriptionRole, detail)
-    item.setToolTip(0, detail)
-    return item
+class ToolResults(QAbstractListModel):
+    def __init__(self, parent, mode, states):
+        super().__init__(parent)
+        self.mode, self.states = mode, states
+        self.rows = ()
+
+    def replace(self, rows=()):
+        self.beginResetModel()
+        self.rows = rows
+        self.endResetModel()
+
+    def rowCount(self, parent=None):
+        return 0 if parent is not None and parent.isValid() else len(self.rows)
+
+    def data(self, index, role=Qt.DisplayRole):
+        if not index.isValid() or index.row() >= len(self.rows) or role not in (
+                Qt.DisplayRole, Qt.AccessibleDescriptionRole, Qt.AccessibleTextRole, Qt.ToolTipRole, Qt.UserRole):
+            return None
+        row = self.rows[index.row()]
+        if self.mode == 'search':
+            title, detail = row.name, str(row.path)
+        elif self.mode == 'compare':
+            name, state, error = row
+            title, detail = self.states[state], name + (' · ' + error if error else '')
+        else:
+            title, detail = f'{row.source.name} → {row.destination.name}', str(row.source.parent)
+        if role == Qt.DisplayRole:
+            return title
+        if role == Qt.AccessibleTextRole:
+            return title + '\n' + detail
+        if role == Qt.UserRole and self.mode != 'search':
+            return None
+        return detail
 
 
 class ToolsDialog(QDialog):
@@ -110,6 +138,9 @@ class ToolsDialog(QDialog):
             self.sensitive = QCheckBox(self.t('Groß-/Kleinschreibung beachten', 'Match case'))
             self.fields.append(self.sensitive)
             form.addWidget(self.sensitive)
+            self.path.textChanged.connect(self.invalidate)
+            self.query.textChanged.connect(self.invalidate)
+            self.sensitive.toggled.connect(self.invalidate)
         elif mode == 'compare':
             pair = f'{self.roots[0]}\n↔ {self.roots[1]}'
             self.note(form, pair, pair, selectable=True)
@@ -140,20 +171,20 @@ class ToolsDialog(QDialog):
             for widget in (self.start, self.digits):
                 widget.valueChanged.connect(self.invalidate)
         form.addStretch()
-        self.items = QTreeWidget()
-        self.items.setRootIsDecorated(False)
-        self.items.setWordWrap(True)
-        if mode == 'compare':
-            self.items.setHeaderLabels([self.t('Pfad', 'Path'), self.t('Ergebnis', 'Result')])
-            self.items.header().setStretchLastSection(False)
-            self.items.header().setSectionResizeMode(0, QHeaderView.Stretch)
-            self.items.header().setSectionResizeMode(1, QHeaderView.ResizeToContents)
-        else:
-            self.items.setColumnCount(1)
-            self.items.setHeaderHidden(True)
-            self.items.setItemDelegate(ToolResultDelegate(self.items))
+        self.items = QListView()
+        self.items.setUniformItemSizes(True)
+        self.items.setLayoutMode(QListView.Batched)
+        self.items.setBatchSize(256)
+        self.items.setVerticalScrollMode(QListView.ScrollPerPixel)
+        self.items.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.items.setItemDelegate(ToolResultDelegate(self.items))
+        states = {'equal': self.t('Gleich', 'Equal'), 'different': self.t('Unterschiedlich', 'Different'),
+                  'left': self.t('Nur links', 'Left only'), 'right': self.t('Nur rechts', 'Right only'),
+                  'unreadable': self.t('Nicht lesbar / verändert', 'Unreadable / changed')}
+        self.results = ToolResults(self.items, mode, states)
+        self.items.setModel(self.results)
         if mode == 'search':
-            self.items.itemDoubleClicked.connect(self.open_result)
+            self.items.doubleClicked.connect(self.open_result)
             self.items.installEventFilter(self)
         row = ActionRow()
         self.run_button = QPushButton(self.t('Vorschau', 'Preview') if mode == 'rename' else self.t('Starten', 'Start'))
@@ -178,7 +209,21 @@ class ToolsDialog(QDialog):
         self.status = QLabel()
         self.status.setTextFormat(Qt.PlainText)
         self.status.setWordWrap(True)
-        layout.addWidget(self.status)
+        status_row = QHBoxLayout()
+        status_row.addWidget(self.status, 1)
+        self.warning_button = QPushButton(self.t('Hinweise', 'Warnings'))
+        self.warning_button.setAutoDefault(False)
+        self.warning_button.setCheckable(True)
+        self.warning_button.hide()
+        self.warnings = QTextEdit()
+        self.warnings.setReadOnly(True)
+        self.warnings.setMaximumHeight(92)
+        self.warnings.setAccessibleName(self.warning_button.text())
+        self.warnings.hide()
+        self.warning_button.toggled.connect(self.warnings.setVisible)
+        status_row.addWidget(self.warning_button)
+        layout.addLayout(status_row)
+        layout.addWidget(self.warnings)
         layout.addWidget(self.items, 1)
         if mode == 'search':
             self.query.setFocus()
@@ -189,8 +234,8 @@ class ToolsDialog(QDialog):
 
     def eventFilter(self, watched, event):
         if (watched is self.items and event.type() == QEvent.KeyPress and
-                event.key() in (Qt.Key_Return, Qt.Key_Enter) and self.items.currentItem() is not None):
-            self.open_result(self.items.currentItem(), 0)
+                event.key() in (Qt.Key_Return, Qt.Key_Enter) and self.items.currentIndex().isValid()):
+            self.open_result(self.items.currentIndex())
             return True
         return super().eventFilter(watched, event)
 
@@ -206,9 +251,11 @@ class ToolsDialog(QDialog):
         self.plan = None
         if hasattr(self, 'apply_button'):
             self.apply_button.setEnabled(False)
-            self.items.clear()
+            self.results.replace()
             self.status.clear()
-            self.status.setToolTip('')
+            self.warning_button.setChecked(False)
+            self.warning_button.hide()
+            self.warnings.clear()
 
     def run(self):
         if self.pending:
@@ -264,9 +311,7 @@ class ToolsDialog(QDialog):
                 return
             if self.mode == 'rename':
                 self.plan = value
-                for row in value:
-                    item = result_item(f'{row.source.name} → {row.destination.name}', str(row.source.parent))
-                    self.items.addTopLevelItem(item)
+                self.results.replace(value)
                 # Editing while a preview runs invalidates its result.
                 current = self.pattern.text(), self.find.text(), self.replacement.text(), self.start.value(), self.digits.value()
                 self.apply_button.setEnabled(current == rule)
@@ -275,26 +320,24 @@ class ToolsDialog(QDialog):
                 self.status.setText(self.t('Vorschau prüfen, dann anwenden.', 'Review the preview, then apply.'))
             else:
                 rows, warnings = value
-                states = {'equal': self.t('Gleich', 'Equal'), 'different': self.t('Unterschiedlich', 'Different'),
-                          'left': self.t('Nur links', 'Left only'), 'right': self.t('Nur rechts', 'Right only'),
-                          'unreadable': self.t('Nicht lesbar', 'Unreadable')}
-                for result in rows:
-                    if self.mode == 'search':
-                        item = result_item(result.name, str(result.path))
-                        item.setData(0, Qt.UserRole, str(result.path))
-                    else:
-                        name, state, detail = result
-                        item = QTreeWidgetItem([name, states[state]])
-                        item.setToolTip(1, detail)
-                    self.items.addTopLevelItem(item)
+                if self.mode == 'search' and (self.path.text(), self.query.text(), self.sensitive.isChecked()) != (root, query, sensitive):
+                    self.status.setText(self.t('Suchkriterien geändert. Starte die Suche erneut.', 'Search criteria changed. Start the search again.'))
+                    return
+                self.results.replace(rows)
                 self.status.setText(f'{len(rows)} ' + self.t('Ergebnisse', 'results') +
                                     (' · ' + self.t('Unvollständig', 'Incomplete') + f' ({len(warnings)})' if warnings else ''))
-                self.status.setToolTip('\n'.join(warnings[:5]))
+                if warnings:
+                    messages = warnings[:5]
+                    if len(warnings) > len(messages):
+                        more = len(warnings) - len(messages)
+                        messages = [*messages, self.t(f'{more} weitere Hinweise', f'{more} more warnings')]
+                    self.warnings.setPlainText('\n'.join(messages))
+                    self.warning_button.show()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
 
-    def open_result(self, item, column):
-        path = item.data(0, Qt.UserRole)
+    def open_result(self, index):
+        path = index.data(Qt.UserRole)
         if path and not self.pending:
             result = Path(path)
             self.accept()

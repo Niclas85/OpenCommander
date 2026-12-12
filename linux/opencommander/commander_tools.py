@@ -1,14 +1,15 @@
 """Bounded Commander tools shared by local paths and Linux provider mounts."""
-import hashlib
 import os
 import re
 import stat
+import tempfile
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
-from .filesystem import listing
+from .filesystem import listing, remote_location
+from .media_fetch import checksum
 from .operations import SafetyError, Cancelled, rename_new
-from .platform_support import is_link
+from .platform_support import is_link, native_path
 from .rename_history import identity
 from . import rename_history
 
@@ -19,10 +20,11 @@ def check(cancel):
 
 
 def search_directory(value):
-    path = Path(os.path.expanduser(value))
-    if not value or '\0' in value or not path.is_absolute():
-        raise SafetyError('Absoluten Suchpfad oder ~/… angeben / Use an absolute search path')
-    return Path(os.path.abspath(path))
+    from .desktop import absolute_location_argument
+    try:
+        return absolute_location_argument(value)
+    except ValueError as error:
+        raise SafetyError('Absoluten Suchpfad, ~/… oder file:-URL angeben / Use an absolute search path, ~/… or a file URL') from error
 
 
 def scan(root, hidden, cancel, progress=lambda *args: None, limit=100000):
@@ -67,21 +69,28 @@ def search(root, query, hidden, sensitive, cancel, progress=lambda *args: None, 
 
 
 def digest(path, cancel):
-    value = hashlib.sha256()
-    with Path(path).open('rb') as stream:
-        while True:
-            check(cancel)
-            block = stream.read(1024 * 1024)
-            if not block:
-                break
-            value.update(block)
-    return value.digest()
+    source = native_path(path)
+    if not remote_location(path):
+        return checksum(source, check=lambda: check(cancel))
+    from .desktop import read_only_helper
+    with tempfile.TemporaryDirectory(prefix='opencommander-compare-') as directory:
+        heartbeat = Path(directory) / 'progress'
+        heartbeat.touch()
+        request = {'action': 'sha256', 'source': os.fspath(source), 'heartbeat': str(heartbeat)}
+        response = read_only_helper('media_fetch', request, cancel, timeout=30, heartbeat=heartbeat)
+    try:
+        value = bytes.fromhex(response['sha256'])
+    except (KeyError, TypeError, ValueError) as error:
+        raise SafetyError('Ungültige Prüfsumme / Invalid checksum') from error
+    if len(value) != 32:
+        raise SafetyError('Ungültige Prüfsumme / Invalid checksum')
+    return value
 
 
 def compare(left, right, hidden, cancel, progress=lambda *args: None):
     a, aw = scan(left, hidden, cancel, progress)
     b, bw = scan(right, hidden, cancel, progress)
-    rows = []
+    rows, warnings = [], aw + bw
     for number, name in enumerate(sorted(a.keys() | b.keys())):
         check(cancel)
         progress(number, name)
@@ -112,7 +121,8 @@ def compare(left, right, hidden, cancel, progress=lambda *args: None):
             except (OSError, SafetyError) as error:
                 check(cancel)
                 rows.append((name, 'unreadable', str(error)))
-    return rows, aw + bw
+                warnings.append(f'{name}: {error}')
+    return rows, warnings
 
 
 @dataclass(frozen=True)
