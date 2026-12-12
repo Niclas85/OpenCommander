@@ -420,3 +420,60 @@ def test_large_cloud_text_preview_and_full_default_open(window, app, monkeypatch
     assert not preview_reads
     assert not list(destination.parent.glob('.OpenCommanderTransfer-*'))
     dialog.close()
+
+
+
+@pytest.mark.parametrize('folder', [False, True])
+def test_drive_type_change_at_publication_blocks_and_can_resume(window, monkeypatch, folder):
+    from hashlib import md5
+    from opencommander import cloud_listing, cloud_trash, online_ui
+    from opencommander.operations import SafetyError
+    from opencommander.transfer_store import guards_for
+
+    mount = window.panes[0].directory
+    destination = window.panes[1].directory
+    source = mount / ('Folder' if folder else 'fixture.docx')
+    if folder:
+        source.mkdir()
+    member = source / 'fixture.docx' if folder else source
+    data = b'ordinary binary copy fixture'
+    member.write_bytes(data)
+    profile = {'id': 'oc_drive_fixture', 'kind': 'drive', 'remote_directory': '', 'name': 'Drive QA'}
+    window.online_profiles = [profile]
+    config = window.state_dir / 'online/rclone.conf'
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text('[oc_drive_fixture]\ntype = drive\n', encoding='utf-8')
+    monkeypatch.setattr(online_ui, 'mount_path', lambda *_: mount)
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: mount)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    row = dict(ID='item', IsDir=False, Name=member.name, Path=member.name, Size=len(data),
+               Hashes={'md5': md5(data, usedforsecurity=False).hexdigest()},
+               Metadata={'content-type': 'application/octet-stream'})
+    directory = dict(ID='folder', IsDir=True, Name=source.name, Path=source.name, Size=-1)
+    observed = []
+
+    def listing(command, *_args, **_kwargs):
+        if folder and '--recursive' not in command:
+            return [directory]
+        observed.append(command[-1])
+        if len(observed) == 2:
+            return [dict(row, Metadata={'content-type': 'application/vnd.google-apps.document'})]
+        return [row]
+
+    monkeypatch.setattr(cloud_listing, 'query', listing)
+    guards = guards_for([source, destination])
+    job = window.engine.transfers.create(
+        [source], destination, 'keep', guards, [dict(profile, root=str(mount))],
+        drive_copy_selections={str(source): cloud_trash.version(directory if folder else row, kind='drive')})
+    with pytest.raises(SafetyError, match='Cloud item or connection changed|explicit export'):
+        window.run_copy_job(job['id'])
+    persisted = window.engine.transfers.get(job['id'])
+    assert persisted['status'] == 'blocked' and persisted['drive_copy_fingerprints']
+    assert member.read_bytes() == data and not (destination / source.name).exists()
+    assert not any(operation['records'] for operation in window.engine.history)
+
+    window.run_copy_job(job['id'])
+    result = destination / source.name
+    assert (result / member.name if folder else result).read_bytes() == data
+    assert not window.engine.transfers.jobs()
+    assert sum(len(operation['records']) for operation in window.engine.history) == 1
