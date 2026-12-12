@@ -11,6 +11,61 @@ import pytest
 from opencommander import windows_native, windows_mounts
 
 
+def test_mapped_smb_identity_uses_full_share_and_preserves_unc_format(monkeypatch):
+    import win32file
+    import win32wnet
+    from pywintypes import error
+
+    monkeypatch.setattr(win32file, 'GetDriveType', lambda root: 4)
+    mapping = [r'\\nas\Test\subfolder']
+
+    def resolve(drive):
+        assert drive == 'Q:'
+        if mapping[0] is None:
+            raise error(2250, 'WNetGetConnection', 'No connection')
+        return mapping[0]
+
+    monkeypatch.setattr(win32wnet, 'WNetGetConnection', resolve)
+    original = windows_native.mount_identity(r'Q:\leaf')
+    assert original == dict(root='Q:\\', filesystem='smb', device=r'\\nas\test\subfolder')
+    mapping[0] = r'\\NAS\TEST\SUBFOLDER'
+    assert windows_native.mount_identity(r'Q:\leaf') == original
+    mapping[0] = r'\\nas\Other\subfolder'
+    assert windows_native.mount_identity(r'Q:\leaf') != original
+    mapping[0] = None
+    assert windows_native.mount_identity(r'Q:\leaf') is None
+    assert windows_native.mount_identity(r'\\NAS\Test\leaf')['device'] == '\\\\nas\\test\\'
+
+
+def test_old_mapped_smb_job_never_uses_unverified_letter(tmp_path, monkeypatch):
+    from opencommander import resumable_copy
+    from opencommander.transfer_store import guards_for
+
+    source = tmp_path / 'source.txt'
+    source.write_bytes(b'keep source')
+    target = Path(r'Q:\target')
+    expected = dict(root='Q:\\', filesystem='smb', device='q:\\')
+    guards = guards_for([source]) + [dict(path=str(target), mount=expected)]
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], target, 'keep', guards)
+    actual = resumable_copy.mount_identity
+
+    def mount_identity(path):
+        if Path(path) == target:
+            return dict(root='Q:\\', filesystem='smb', device=r'\\nas\actual')
+        return actual(path)
+
+    monkeypatch.setattr(resumable_copy, 'mount_identity', mount_identity)
+    monkeypatch.setattr(resumable_copy, 'validate_transfer_paths',
+                        lambda *_: pytest.fail('Unverified SMB target was accessed'))
+    with pytest.raises(SafetyError, match='Original SMB share was not recorded in this older job'):
+        engine.transfer([source], target, job_id=job['id'])
+    assert engine.transfers.get(job['id'])['status'] == 'blocked'
+    assert source.read_bytes() == b'keep source'
+    resumable_copy.discard(engine, job['id'])
+    assert not engine.transfers.jobs()
+
+
 def test_tools_rejects_ntfs_junction_even_with_matching_mount_process(tmp_path, monkeypatch):
     import _winapi
     from threading import Event

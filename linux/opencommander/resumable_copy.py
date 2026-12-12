@@ -703,6 +703,19 @@ def destination_mount_matches(job):
                for guard in job['guards'] if guard['path'] == job['directory'])
 
 
+def legacy_mapped_share(guard):
+    mount = guard.get('mount') or {}
+    root = mount.get('root', '')
+    return (os.name == 'nt' and mount.get('filesystem') == 'smb'
+            and len(root) == 3 and root[1:] == ':\\' and mount.get('device') == root.casefold())
+
+
+def unbound_smb_message(path):
+    return ('Ursprüngliche SMB-Freigabe im alten Auftrag nicht gespeichert. Neuen Auftrag anlegen. '
+            'Vorhandenen Zwischenstand manuell prüfen. / Original SMB share was not recorded in this older job. '
+            'Start a new transfer and inspect any existing partial copy manually: ' + str(path))
+
+
 def check_destination_identity(job):
     expected = job.get('destination_identity')
     if expected is None:
@@ -741,6 +754,8 @@ def discard(engine, identifier):
 
 def _discard(engine, job):
     if any(root.get('staging') for root in job.get('roots') or []):
+        if any(guard['path'] == job['directory'] and legacy_mapped_share(guard) for guard in job['guards']):
+            raise SafetyError(unbound_smb_message(job['directory']))
         if not destination_mount_matches(job):
             job['discard_pending'] = 'mount'
             raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
@@ -808,9 +823,14 @@ def transfer(engine, identifier):
             actual_mount = mount_identity(guard['path'])
             if actual_mount != guard['mount']:
                 expected_mount = guard.get('mount') or {}
+                if legacy_mapped_share(guard):
+                    raise SafetyError(unbound_smb_message(guard['path']))
                 if expected_mount.get('filesystem') == 'fuse.rclone' and (not actual_mount or actual_mount.get('root') != expected_mount.get('root')):
                     raise SafetyError('Online-Laufwerk nicht verbunden. Wieder verbinden und danach Fortsetzen wählen; '
                                       'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' + guard['path'])
+                if expected_mount.get('filesystem') == 'smb' and len(expected_mount.get('root', '')) == 3:
+                    raise SafetyError('Netzlaufwerk fehlt oder wurde ersetzt. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / '
+                                      f'Drive missing or replaced. Reconnect the original SMB share and resume: {guard["path"]}')
                 raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
         roots = job.get('roots')
         if roots is None:

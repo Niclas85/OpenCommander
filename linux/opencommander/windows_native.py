@@ -318,8 +318,14 @@ def mount_identity(path):
                 return None
             return dict(root=str(root), filesystem='fuse.rclone', device=str(root))
     root = path.anchor
-    if str(path).startswith('\\\\') or win32file.GetDriveType(root) == 4:
+    if str(path).startswith('\\\\'):
         return dict(root=root, filesystem='smb', device=root.casefold())
+    if win32file.GetDriveType(root) == 4:
+        from .operations import windows_smb_share
+        share = windows_smb_share(path)
+        if share:
+            return dict(root=root, filesystem='smb', device=share)
+        return None
     try:
         info = win32api.GetVolumeInformation(root)
         return dict(root=root, filesystem=info[4], device=str(info[1]))
