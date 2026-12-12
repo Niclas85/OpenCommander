@@ -333,6 +333,55 @@ def _drive_rename_tree(main, selection, path, cancel):
     return inventory[0]
 
 
+def _rename_drive_case(main, selection, start, end, parent_id, check_cancel):
+    """WinFsp treats the two names as aliases. Change the Google object by ID."""
+    from urllib.error import HTTPError, URLError
+    from urllib.request import Request, urlopen
+
+    profile = selection.profile
+    config = config_for(main, profile)
+    section = _read_section(config, profile)
+    identifier = selection.version[0]
+    if _section_identity(section) != selection.identity or not re.fullmatch(r'[A-Za-z0-9_-]+', identifier):
+        raise SafetyError(_CHANGED)
+    token = json.loads(section.get('token', '{}')).get('access_token')
+    if not isinstance(token, str) or not re.fullmatch(r'[!-~]+', token):
+        raise SafetyError('Google-Verbindung erneut öffnen / Reopen the Google connection')
+    fields = 'id,name,parents,trashed,mimeType'
+
+    def api(item, *, payload=None, etag=None):
+        check_cancel()
+        url = f'https://www.googleapis.com/drive/v3/files/{item}?supportsAllDrives=true&fields={fields}'
+        headers = {'Authorization': 'Bearer ' + token}
+        data = None
+        if payload is not None:
+            data = json.dumps(payload).encode('utf-8')
+            headers['Content-Type'] = 'application/json'
+            if etag:
+                headers['If-Match'] = etag
+        try:
+            request = Request(url, headers=headers, data=data, method='PATCH' if data is not None else 'GET')
+            with urlopen(request, timeout=15) as response:
+                return json.load(response), response.headers.get('ETag')
+        except HTTPError as error:
+            raise OSError(f'Google-Namensänderung fehlgeschlagen / Google rename failed (HTTP {error.code})') from None
+        except (URLError, TimeoutError, ValueError):
+            raise OSError('Google-Namensänderung nicht bestätigt / Google rename not confirmed') from None
+
+    if parent_id.startswith('profile-root:'):
+        parent_id = section.get('root_folder_id') or section.get('team_drive') or api('root')[0].get('id')
+    current, tag = api(identifier)
+    expect_type = 'application/vnd.google-apps.folder' if selection.version[1] else 'application/vnd.google-apps.document'
+    source_name, next_name = (start.name, end.name) if selection.version[1] else (start.stem, end.stem)
+    if (current.get('id') != identifier or current.get('name') != source_name or not parent_id
+            or current.get('parents') != [parent_id] or current.get('trashed') is not False
+            or current.get('mimeType') != expect_type or _identity(config, profile) != selection.identity):
+        raise SafetyError(_CHANGED)
+    result, _ = api(identifier, payload={'name': next_name}, etag=tag)
+    if result.get('id') != identifier or result.get('name') != next_name:
+        raise OSError('Google-Namensänderung nicht bestätigt / Google rename not confirmed')
+
+
 def _native_rename(engine, main, selection, destination, proof, *, tree=None, undo=False):
     from .operations import UndoConflict, rename_new
     from .online_ui import mount_profile
@@ -364,7 +413,10 @@ def _native_rename(engine, main, selection, destination, proof, *, tree=None, un
     verify_tree(start)
     engine.check_cancel()
     try:
-        rename_new(start, end)
+        if start == end and start.name != end.name:
+            _rename_drive_case(main, selection, start, end, proof[1 if undo else 0], engine.check_cancel)
+        else:
+            rename_new(start, end)
     except OSError:
         # A network error can arrive after Google has accepted the update.
         if _drive_move_state(main, selection, destination, engine.cancel) != completed:

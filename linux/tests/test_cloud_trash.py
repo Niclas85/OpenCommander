@@ -228,6 +228,14 @@ def test_drive_binary_inventory_and_staging_reject_provider_replacement(drive, m
     with pytest.raises(SafetyError, match='Cloud item or connection changed|explicit export'):
         cloud_trash.drive_copy_inventory(main, source, cancel, selected_version=displayed)
     assert staged.read_bytes() == b'different!!'
+    if mode == 'folder':
+        fingerprint, tree = cloud_trash.drive_copy_inventory(main, source, cancel, selected_version=displayed,
+                                                            preserve_native=True)
+        assert tree[row['Name']][0][0] == native['ID'] and tree[row['Name']][1] is None
+        provider_row = dict(native, ModTime='2026-12-11T10:12:00Z')
+        changed, _ = cloud_trash.drive_copy_inventory(main, source, cancel, selected_version=displayed,
+                                                     preserve_native=True)
+        assert changed != fingerprint
 
 
 def test_prepared_drive_export_survives_rename_and_can_be_undone(drive, tmp_path, monkeypatch):
