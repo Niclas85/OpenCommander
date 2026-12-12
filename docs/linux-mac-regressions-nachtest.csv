@@ -74,7 +74,7 @@ REG-GDOC-03;CLOUD-03, REC-01, REC-03, TRASH-05, TRASH-06;REC-01, REC-03, TRASH-0
 REG-GDOC-04;CLOUD-03, FILE-07, REC-03, TRASH-05;FILE-07, REC-03, TRASH-05, CLOUD-03;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-GDOC-05;CLOUD-03, FILE-07, REC-01, REC-03, TRASH-05;FILE-07, REC-01, REC-03, TRASH-05, CLOUD-03;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-GDOC-06;REC-03, REC-10;REC-03, REC-10;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
-REG-GDOC-07;FILE-10, CLOUD-03, TRASH-05;FILE-10, TRASH-05, CLOUD-03;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
+REG-GDOC-07;FILE-10, CLOUD-03, TRASH-05;FILE-10, TRASH-05, CLOUD-03, CLOUD-13;windows-regressions-from-macos.md;Nicht geprüft;;Qt-Quelltest auf macOS mit simulierten Drive-Antworten, bytegenauer binärer Kopie und Ablehnung eines gleichnamigen nativen Ersatzes.;;;linux/tests/test_google_documents.py;Live-Nachtest am Linux-Paket ausstehend.
 REG-GDOC-08;REC-03, CLOUD-03;REC-03, CLOUD-03;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-GDOC-09;CLOUD-03;CLOUD-03;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-HISTORY-01;TRASH-08, PROP-08;TRASH-08, PROP-08;windows-regressions-from-macos.md;Nicht geprüft;;;;;;

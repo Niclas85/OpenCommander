@@ -84,6 +84,16 @@ def copy_file(engine, source, target):
         return
     engine.report_transfer('resuming' if credited else 'copying', source.name)
     info = source.lstat()
+    binding = job.get('drive_files', {}).get(str(source))
+    algorithm = expected = None
+    if binding is not None:
+        from .google_documents import provider_checksum, require_type
+        from .cloud_trash import CHANGED
+        stamp = binding['stamp']
+        require_type(stamp, native=False)
+        if not stat.S_ISREG(info.st_mode) or is_link(source) or info.st_size != stamp[3]:
+            raise SafetyError(CHANGED)
+        algorithm, expected = provider_checksum(stamp)
     current = signature(info)
     if saved and saved['source'] != current:
         raise SafetyError(f'Quelle seit Pause geändert / Source changed since pause: {source}')
@@ -118,9 +128,12 @@ def copy_file(engine, source, target):
         engine.copy_metadata(source, target)
     elif stat.S_ISREG(info.st_mode):
         if saved['complete']:
+            if expected is not None and saved.get('provider_digest') != expected:
+                raise SafetyError(CHANGED)
             verify_saved_file(engine, target, info.st_size, saved['digest'])
         else:
-            digest = hashlib.sha256()
+            algorithms = ('sha256', algorithm) if algorithm and algorithm != 'sha256' else ('sha256',)
+            digests = {name: hashlib.new(name, usedforsecurity=(name == 'sha256')) for name in algorithms}
             offset = 0
             with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
                 if exists(target):
@@ -141,7 +154,8 @@ def copy_file(engine, source, target):
                                 break
                             if inp.read(len(block)) != block:
                                 raise SafetyError(f'Unvollständige Datei stimmt nicht überein / Partial data mismatch: {target}')
-                            digest.update(block)
+                            for digest in digests.values():
+                                digest.update(block)
                             offset += len(block)
                             engine.report_transfer('checking_partial', source.name)
                     # A legacy or interrupted checkpoint can contain a full file.
@@ -174,7 +188,7 @@ def copy_file(engine, source, target):
                                              getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0), 0o600)
                             else:
                                 fd = open_regular(target, os.O_WRONLY | os.O_TRUNC)
-                            digest = hashlib.sha256()
+                            digests = {name: hashlib.new(name, usedforsecurity=(name == 'sha256')) for name in algorithms}
                             offset = 0
                             engine.compatibility_warnings.add(
                                 'rclone: Unvollständige Datei beim Fortsetzen neu geschrieben; fertige Dateien erhalten / '
@@ -189,12 +203,16 @@ def copy_file(engine, source, target):
                 engine.bytes_done += offset
                 engine.transfer_metrics['bytes_resumed'] += offset
                 if fd is not None:
-                    write_rest(engine, inp, fd, source, target, digest)
+                    write_rest(engine, inp, fd, source, target, digests.values())
                 if signature(source.lstat()) != current or target.lstat().st_size != info.st_size:
                     engine.check_cancel()
                     raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
             engine.copy_metadata(source, target)
-            saved['digest'] = digest.hexdigest()
+            saved['digest'] = digests['sha256'].hexdigest()
+            if expected is not None:
+                if digests[algorithm].hexdigest() != expected:
+                    raise SafetyError(CHANGED)
+                saved['provider_digest'] = expected
     else:
         raise SafetyError(f'Unsupported file: {source}')
     if signature(source.lstat()) != current:
@@ -209,7 +227,7 @@ def copy_file(engine, source, target):
         engine.report_transfer('resuming' if credited else 'copying', source.name)
 
 
-def write_rest(engine, inp, fd, source, target, digest):
+def write_rest(engine, inp, fd, source, target, digests):
     with os.fdopen(fd, 'wb') as out:
         try:
             while True:
@@ -219,7 +237,8 @@ def write_rest(engine, inp, fd, source, target, digest):
                     break
                 engine.check_cancel()
                 out.write(block)
-                digest.update(block)
+                for digest in digests:
+                    digest.update(block)
                 engine.bytes_done += len(block)
                 engine.progress(engine.bytes_done, source.name)
                 engine.report_transfer('copying', source.name)
@@ -466,6 +485,9 @@ def transfer(engine, identifier):
                 raise SafetyError(f'Unterbrochene Veröffentlichung prüfen / Inspect interrupted publication: {root["target"]}\n{root["staging"]}')
             read_source = source
             export_proof = None
+            drive_binding = job.get('drive_files', {}).get(str(source))
+            if drive_binding is not None and root['status'] in ('pending', 'copying'):
+                google_documents.verify(drive_binding, engine.cancel, engine.check_cancel)
             if str(source) in exports:
                 export_proof = job.get('prepared_exports', {}).get(str(index))
                 if export_proof is None:
@@ -524,6 +546,8 @@ def transfer(engine, identifier):
                     copied = store.file(identifier, index, '.') or {}
                     if not copied.get('complete') or copied.get('digest') != export_proof['sha256']:
                         raise SafetyError('Google-Export hat sich geändert. / Google export bytes changed.')
+                if drive_binding is not None:
+                    google_documents.verify(drive_binding, engine.cancel, engine.check_cancel)
                 engine.report_transfer('publishing', source.name)
                 root['status'] = 'publishing'
                 store.save(job)

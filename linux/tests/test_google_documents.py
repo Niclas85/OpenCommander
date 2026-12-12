@@ -1,3 +1,4 @@
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -31,8 +32,9 @@ def drive_export(tmp_path, monkeypatch):
     class Process:
         def __init__(self, command, **kwargs):
             calls.append(command)
-            assert command[-5:-1] == ['copyid', '--', 'oc_drive:', 'native_object']
-            assert '--drive-skip-gdocs=false' in command
+            selected = rows[0]
+            assert command[-5:-1] == ['copyid', '--', 'oc_drive:', selected['ID']]
+            assert ('--drive-skip-gdocs=false' if selected['Size'] == -1 else '--drive-skip-gdocs=true') in command
             assert '--' in command and 'moveid' not in command
             Path(command[-1]).write_bytes(content)
             self.returncode = 0
@@ -50,6 +52,62 @@ def drive_export(tmp_path, monkeypatch):
     monkeypatch.setattr(docs.cloud_listing, 'query', query)
     monkeypatch.setattr(docs, 'subprocess', SimpleNamespace(Popen=Process, DEVNULL=subprocess.DEVNULL))
     return definition, rows, calls, content
+
+
+def binary_object(drive_export):
+    definition, rows, _, content = drive_export
+    native = rows[0]
+    binary = dict(native, ID='ordinary_docx', Size=len(content),
+                  Hashes={'md5': hashlib.md5(content, usedforsecurity=False).hexdigest()})
+    rows[:] = [binary]
+    return dict(definition, stamp=cloud_trash.selection_stamp(definition['stamp'][0], binary)), native
+
+
+def test_drive_binary_download_disables_native_export(drive_export, tmp_path):
+    selection, native = binary_object(drive_export)
+    _, rows, calls, content = drive_export
+    target = tmp_path / 'ordinary.docx'
+    docs.export(selection, target, Event(), lambda: None)
+    assert target.read_bytes() == content and len(calls) == 1
+    rows[:] = [native]
+    with pytest.raises(SafetyError, match='Cloud selection changed'):
+        docs.export(selection, target, Event(), lambda: None)
+    assert target.read_bytes() == content and len(calls) == 1
+
+
+@pytest.mark.parametrize('change', [None, 'before', 'after', 'bytes'])
+def test_queued_drive_binary_copy_revalidates_object_and_bytes(drive_export, tmp_path, monkeypatch, change):
+    selection, native = binary_object(drive_export)
+    _, rows, calls, content = drive_export
+    source = tmp_path / 'Notes.docx'
+    source_bytes = b'?' * len(content) if change == 'bytes' else content
+    source.write_bytes(source_bytes)
+    output = tmp_path / 'output'
+    output.mkdir()
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], output, 'keep', drive_files={str(source): selection})
+    if change == 'before':
+        rows[:] = [native]
+    elif change == 'after':
+        query = docs.cloud_listing.query
+        count = 0
+        def switch(*args, **kwargs):
+            nonlocal count
+            count += 1
+            if count == 2:
+                rows[:] = [native]
+            return query(*args, **kwargs)
+        monkeypatch.setattr(docs.cloud_listing, 'query', switch)
+    target = output / source.name
+    if change is None:
+        operation = resumable_copy.transfer(engine, job['id'])
+        assert target.read_bytes() == content and operation['records'][0]['destination'] == str(target)
+    else:
+        with pytest.raises(SafetyError, match='Cloud selection changed'):
+            resumable_copy.transfer(engine, job['id'])
+        assert not target.exists() and not engine.history
+        assert engine.transfers.get(job['id'])['status'] == 'blocked'
+    assert not calls and source.read_bytes() == source_bytes
 
 
 @pytest.mark.parametrize('change', ['binary', 'duplicate', 'after'])

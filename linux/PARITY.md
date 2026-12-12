@@ -181,6 +181,17 @@ Verschieben eines nativen Originals mit Erhalt von Typ und Google-ID sowie
 der Export aus gemischten Drive-Ordnern sind getrennte offene Fälle.
 [rclone-Exportverhalten](https://rclone.org/drive/#limitations-of-google-docs)
 
+REG-GDOC-07 ist im Quelltest nachgestellt. Für direkt ausgewählte gewöhnliche
+Drive-Dateien prüft die Warteschlange Anbieter-ID und Dateityp vor dem Lesen
+und vor der Veröffentlichung. Die übertragene Größe und, sofern vorhanden,
+die vom Anbieter gelieferte Prüfsumme müssen übereinstimmen. „Öffnen mit“
+lädt die gewählte Datei anhand ihrer ID. Beim binären Abruf ist der native
+Export für Workspace-Dateien deaktiviert. Auf macOS bestanden 84 gezielte
+Tests der Linux-Sammlung und 81 der gemeinsamen Windows-Sammlung. Drei
+POSIX-spezifische Fälle wurden in der Windows-Sammlung übersprungen. Die
+simulierten Drive-Antworten deckten einen gleichnamigen Austausch vor und
+während der Kopie ab. Der Live-Nachtest für CLOUD-13 steht noch aus.
+
 ## Frühere Referenz vom 10.10.2026
 
 Referenz: `codex/mac-linux-parity`, `2f96726e07ccd687e825740c71ab255bb023ca3f`,

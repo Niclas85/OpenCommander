@@ -118,6 +118,41 @@ def test_google_native_entry_exports_in_copy_and_open_with(window, app, monkeypa
     assert not entry.path.exists()
 
 
+@pytest.mark.parametrize('replaced', [False, True])
+def test_google_drive_binary_copy_from_the_visible_panel(window, app, monkeypatch, replaced):
+    from hashlib import sha256
+    from opencommander import cloud_trash, google_documents
+    from opencommander.filesystem import Entry
+
+    left, right = window.panes
+    source = left.directory / 'Binary.docx'
+    source.write_bytes(b'ordinary Drive document')
+    config = window.state_dir / 'fixture-drive.conf'
+    config.write_text('[drive_fixture]\ntype = drive\n')
+    profile = dict(id='drive_fixture', name='Drive fixture', kind='drive', external=True,
+                   mount_root=str(left.directory), config_path=str(config), remote_base='drive_fixture:')
+    window.external_cloud_profiles = [profile]
+    row = dict(Name=source.name, Path=source.name, IsDir=False, Size=source.stat().st_size, ID='binary_fixture',
+               Hashes={'sha256': sha256(source.read_bytes()).hexdigest()})
+    stamp = cloud_trash.selection_stamp(cloud_trash.configuration_digest(config, 'drive_fixture:', 'drive'), row)
+    left.model.replace([Entry(source.name, source, False, size=source.stat().st_size, cloud_stamp=stamp)])
+    replacement = dict(row, Size=-1, Hashes={}, ID='native_fixture')
+    monkeypatch.setattr(google_documents.rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(google_documents.cloud_listing, 'query', lambda *a, **kw: [replacement if replaced else row])
+    window.activate(left)
+    left.table.selectRow(0)
+    result = QSignalSpy(window.operation_finished)
+    window.actions['copy'].trigger()
+    wait(app, lambda: result.count() == 1)
+    target = right.directory / source.name
+    if replaced:
+        assert 'Cloud selection changed' in str(result.at(0)[0])
+        assert not target.exists() and not window.engine.history
+    else:
+        assert result.at(0)[0] is None and target.read_bytes() == source.read_bytes()
+        assert window.engine.history[-1]['records'][0]['destination'] == str(target)
+
+
 def test_repeating_copy_action_resumes_failed_job_instead_of_waiting_behind_itself(window, app, monkeypatch):
     import errno
     from opencommander.operations import FileEngine

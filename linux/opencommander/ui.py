@@ -1396,7 +1396,7 @@ class MainWindow(QMainWindow):
         if not entries:
             selected_paths = set(paths)
             entries = {entry.path: entry for source_pane in self.panes for entry in source_pane.model.entries
-                       if entry.google_native and entry.path in selected_paths}.values()
+                       if entry.path in selected_paths}.values()
         native_documents = [entry for entry in entries if entry.google_native]
         from . import google_documents
         if native_documents and move:
@@ -1419,7 +1419,12 @@ class MainWindow(QMainWindow):
                                 'Existing transfer selected; continuing saved progress.')
             return
         try:
-            exports = {str(entry.path): google_documents.definition(self, entry) for entry in native_documents}
+            exports, drive_files = {}, {}
+            if not move:
+                for entry in entries:
+                    selection = google_documents.definition(self, entry)
+                    if selection is not None:
+                        (exports if entry.google_native else drive_files)[str(entry.path)] = selection
         except SafetyError as error:
             self.status.setText(str(error))
             return
@@ -1446,7 +1451,8 @@ class MainWindow(QMainWindow):
                         if not remote_location(root):
                             guard['mount'] = None
             try:
-                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move, drop=drop, exports=exports)
+                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move, drop=drop,
+                                                   exports=exports, drive_files=drive_files)
             except Exception as error:
                 self.status.setText(str(error))
                 return
@@ -1784,18 +1790,19 @@ class MainWindow(QMainWindow):
         self.run_readonly(choose, done)
 
     def materialize(self, entry):
-        if not entry.member and not entry.google_native:
+        from .google_documents import definition, export
+        selection = definition(self, entry)
+        if not entry.member and selection is None:
             return entry.path
         cache = self.state_dir / 'previews'
         cache.mkdir(exist_ok=True, mode=0o700)
         directory = Path(tempfile.mkdtemp(dir=cache))
         target = directory / entry.name
         try:
-            if entry.google_native:
-                from .google_documents import definition, export
+            if selection is not None:
                 from .platform_support import validate_component
                 validate_component(entry.name)
-                export(definition(self, entry), target, threading.Event(), lambda: None)
+                export(selection, target, threading.Event(), lambda: None)
                 return target
             with open_archive(entry.path) as archive:
                 checked_members(archive)
