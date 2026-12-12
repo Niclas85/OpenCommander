@@ -867,6 +867,8 @@ class MainWindow(QMainWindow):
         self.operation_running = False
         self.operation_queue = []
         self.pending_transfer_checks = set()
+        self.integration_revision = 0
+        self.disconnecting_device = False
         self.active_transfer_id = None
         self.transfers_paused = False
         self.cancel_requested = False
@@ -2127,10 +2129,11 @@ class MainWindow(QMainWindow):
         self.reload_history()
 
     def scan_integrations(self):
-        if self.integration_scanning or self.closing:
+        if self.integration_scanning or self.closing or self.disconnecting_device:
             return
         from .integrations import invoke
         self.integration_scanning = True
+        revision = self.integration_revision
         from .external_cloud import discover
         def scan():
             external = discover()
@@ -2144,7 +2147,7 @@ class MainWindow(QMainWindow):
         def done(value, error):
             self.tasks.discard(task)
             self.integration_scanning = False
-            if not error:
+            if not error and revision == self.integration_revision:
                 locations, clouds, external = value
                 if locations is None:
                     locations = self.integration_locations
@@ -2400,6 +2403,7 @@ class MainWindow(QMainWindow):
             button.setToolTip(str(path))
             button.setObjectName('place')
             profile = next((row for row in self.online_profiles if mount_path(self.state_dir, row['id']) == path), None)
+            device = next((row for row in self.integration_locations if row.get('path') == str(path)), None)
             from .external_cloud import root_for
             icon_profile = profile or next((row for row in self.external_cloud_profiles if root_for(self, row) == path), None)
             if icon_profile:
@@ -2407,23 +2411,33 @@ class MainWindow(QMainWindow):
             elif path in getattr(self, 'local_cloud_places', []) and local_provider_kind(path):
                 button.setIcon(provider_icon(local_provider_kind(path)))
             else:
-                device = next((row for row in self.integration_locations if row.get('path') == str(path)), None)
                 standard = QStyle.SP_DriveHDIcon if device else QStyle.SP_DirHomeIcon if path == Path.home() else QStyle.SP_DirIcon
-                button.setIcon(self.style().standardIcon(standard))
+                fallback = self.style().standardIcon(standard)
+                button.setIcon(QIcon.fromTheme('phone-apple-iphone', fallback)
+                               if device and device.get('kind') == 'Apple mobile device' else fallback)
             if profile:
                 button.clicked.connect(lambda checked=False, profile=profile: self.open_online_profile(profile))
             else:
                 button.clicked.connect(lambda checked=False, path=path: self.active.navigate(path))
             button.edit_place = lambda profile=profile: self.edit_online_profile(profile) if profile else self.location_settings()
+            if device and (device.get('eject') or device.get('unmount')):
+                button.remove_device = dict(device)
             rows.append(dict(key=button.place_key, button=button))
         for device in self.integration_locations:
-            if device.get('mounted') or device.get('path'):
+            apple = device.get('kind') == 'Apple mobile device'
+            if device.get('path') or (device.get('mounted') and not apple):
                 continue
             button = PlaceButton(self, device['name'], 'device:' + device['id'])
-            button.setIcon(self.style().standardIcon(QStyle.SP_DriveHDIcon))
+            fallback = self.style().standardIcon(QStyle.SP_DriveHDIcon)
+            button.setIcon(QIcon.fromTheme('phone-apple-iphone', fallback) if apple else fallback)
             button.setObjectName('unmountedDevice')
-            button.setToolTip('Datenträger einbinden und öffnen' if self.language == 'de' else 'Mount and open drive')
+            if apple:
+                button.setToolTip('Zum Öffnen das iPhone entsperren' if self.language == 'de' else 'Unlock the iPhone to open it')
+            else:
+                button.setToolTip('Datenträger einbinden und öffnen' if self.language == 'de' else 'Mount and open drive')
             button.clicked.connect(lambda checked=False, device=dict(device): self.open_device(device))
+            if device.get('eject') or device.get('unmount'):
+                button.remove_device = dict(device)
             button.setEnabled(device['id'] not in getattr(self, 'opening_devices', set()))
             rows.append(dict(key=button.place_key, button=button))
         self.place_buttons = [row['button'] for row in ordered_places(rows, self.place_order)]
@@ -2480,23 +2494,46 @@ class MainWindow(QMainWindow):
         if hasattr(button, 'edit_place'):
             menu.addSeparator()
             menu.addAction('Bearbeiten …' if self.language == 'de' else 'Edit …', button.edit_place)
+        if hasattr(button, 'remove_device'):
+            device = button.remove_device
+            eject = device.get('eject')
+            caption = ('Sicher auswerfen' if self.language == 'de' else 'Safely eject') if eject else (
+                'Verbindung trennen' if self.language == 'de' else 'Disconnect')
+            menu.addAction(caption, lambda: self.disconnect_device(device))
         menu.exec(button.mapToGlobal(point))
 
-    def open_device(self, device):
-        if self.closing:
-            return
+    def open_device(self, device, finished=None):
+        if self.closing or self.disconnecting_device:
+            return False
+        apple = device.get('kind') == 'Apple mobile device'
+        de = self.language == 'de'
+
+        def status(message):
+            self.status.setText(message)
+            if finished:
+                finished(message)
+
+        if device['id'] == 'iphone:setup':
+            status('Entsperre das iPhone, bestätige „Vertrauen“ auf dem Gerät und prüfe den Linux-AFC-Dienst (gvfs und usbmuxd).'
+                   if de else 'Unlock the iPhone, tap Trust on the device and check the Linux AFC service (GVFS and usbmuxd).')
+            self.scan_integrations()
+            return False
         if device.get('mounted') and device.get('path'):
-            self.active.navigate(Path(device['path']))
-            return
+            self.connection_opened(Path(device['path']))
+            return False
+        if apple and device.get('mounted'):
+            status('iPhone erkannt. Der lokale Dateipfad fehlt. Prüfe gvfs-fuse und verbinde das iPhone erneut.'
+                   if de else 'iPhone detected. The local file path is missing. Check gvfs-fuse and reconnect the iPhone.')
+            return False
         from .integrations import invoke
         pending = getattr(self, 'opening_devices', set())
         self.opening_devices = pending
         if device['id'] in pending:
-            return
+            return False
         pending.add(device['id'])
         pane = self.active
         generation = pane.generation
-        self.status.setText(('Datenträger einbinden: ' if self.language == 'de' else 'Mounting drive: ') + device['name'])
+        self.status.setText(('Einbinden: ' if de else 'Mounting: ') + device['name'])
         self.update_places()
         task = Task(lambda: invoke('mount', device['id']))
         def done(locations, error):
@@ -2504,20 +2541,106 @@ class MainWindow(QMainWindow):
             if self.closing:
                 return
             if error:
-                self.status.setText(str(error))
+                hint = ('Entsperre das iPhone und bestätige „Vertrauen“. ' if de else
+                        'Unlock the iPhone and tap Trust. ') if apple else ''
+                status(hint + str(error))
             else:
                 self.integration_locations = locations
                 mounted = next((row for row in locations if row.get('mounted') and row.get('path') and
                                 (row.get('volume_id') == device['id'] or row['id'] == device['id'])), None)
                 if mounted:
-                    if pane.generation == generation:
-                        pane.navigate(Path(mounted['path']))
-                    self.status.setText(('Datenträger bereit: ' if self.language == 'de' else 'Drive ready: ') + mounted['name'])
+                    if pane is self.active and pane.generation == generation:
+                        self.connection_opened(Path(mounted['path']), pane)
+                    status(('Bereit: ' if de else 'Ready: ') + mounted['name'])
+                elif apple:
+                    status('Kein lokaler iPhone-Pfad verfügbar. Prüfe gvfs-fuse und verbinde das iPhone erneut.' if de else
+                           'No local iPhone path available. Check gvfs-fuse and reconnect the iPhone.')
                 else:
-                    self.status.setText('Kein Dateipfad verfügbar. Datenträger erneut auswählen. / No file path available; select the drive again.')
+                    status('Kein Dateipfad verfügbar. Datenträger erneut auswählen. / No file path available; select the drive again.')
             self.update_places()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.start_background(task)
+        return True
+
+    def disconnect_device(self, selected, *, parent=None, finished=None):
+        from .integrations import invoke
+        from .transfers_ui import reservation_path, resources
+
+        de = self.language == 'de'
+        key = selected.get('mount_id') or selected['id']
+
+        def report(message):
+            self.status.setText(message)
+            if finished:
+                finished(message)
+
+        def prepare():
+            if self.closing or self.busy or self.disconnecting_device or getattr(self, 'opening_devices', set()):
+                report('Ein Dateivorgang oder ein Einbinden läuft.' if de else 'A file operation or mount is in progress.')
+                return None
+            device = next((row for row in self.integration_locations if row['id'] == key), None)
+            if (not device or not device.get('mounted') or device.get('path') != selected.get('path') or
+                    ('volume_id' in selected and device.get('volume_id') != selected['volume_id']) or
+                    not (device.get('eject') or device.get('unmount'))):
+                report('Der ausgewählte Datenträger hat sich geändert.' if de else 'The selected drive has changed.')
+                return None
+            paths = {Path(device['path'])} if device.get('path') else set()
+            if device.get('physical_removal') and device.get('drive_id'):
+                paths.update(Path(row['path']) for row in self.integration_locations
+                             if row.get('mounted') and row.get('path') and row.get('drive_id') == device['drive_id'])
+            if paths:
+                targets = paths | set(map(reservation_path, paths))
+                try:
+                    jobs = self.engine.transfers.jobs()
+                except Exception:
+                    report('Die Übertragungen konnten nicht geprüft werden.' if de else 'Could not check the transfer queue.')
+                    return None
+                if any(root == path or root in path.parents or path in root.parents
+                       for job in jobs for path, _ in resources(job) for root in targets):
+                    report('Ein laufender oder gespeicherter Auftrag verwendet das Laufwerk.' if de else
+                           'An active or saved transfer uses this drive.')
+                    return None
+            return device, paths
+
+        plan = prepare()
+        if plan is None:
+            return False
+        if parent is not None:
+            title = 'Verbindung trennen' if de else 'Disconnect'
+            if QMessageBox.question(parent, title, selected['name']) != QMessageBox.Yes:
+                return False
+            plan = prepare()
+            if plan is None:
+                return False
+        device, paths = plan
+        self.disconnecting_device = self.busy = True
+        self.integration_revision += 1
+        action = 'eject' if device['eject'] else 'unmount'
+        request = key if os.name == 'nt' else dict(mount_id=key, volume_id=device.get('volume_id'),
+            drive_id=device.get('drive_id'), physical_removal=bool(device.get('physical_removal')),
+            paths=sorted(map(str, paths)) if paths else [''])
+        roots = paths | set(map(reservation_path, paths))
+        for pane in self.panes:
+            if roots and any(reservation_path(pane.directory).is_relative_to(path) for path in roots):
+                pane.navigate(Path.home(), activate=False)
+        self.status.setText('Datenträger wird getrennt …' if de else 'Disconnecting drive …')
+        task = Task(lambda: invoke(action, request))
+
+        def done(locations, error):
+            self.disconnecting_device = self.busy = False
+            self.integration_revision += 1
+            if not error:
+                self.integration_locations = locations
+                self.update_places()
+                dialog = getattr(self, 'connections_dialog', None)
+                if dialog is not None and dialog.isVisible():
+                    dialog.render()
+            report(str(error) if error else 'Verbindung getrennt.' if de else 'Disconnected.')
+            self.transfers.pump()
+
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.start_background(task)
+        return True
 
     def edit_online_profile(self, profile):
         if self.closing:

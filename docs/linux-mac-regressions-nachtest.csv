@@ -152,7 +152,7 @@ REG-XP-007;PROP-03 · Ordnergrösse mit Cloud-Verknüpfung;PROP-03;cross-platfor
 REG-XP-008;MEDIA-06 · Alte Download-Aktionen in der Vorschau;MEDIA-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-009;PROP-05, PROP-07 · Entf und fokussierter Bereich;PROP-05, PROP-07;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-010;PROP-06 · Scrollleisten und kompakte Fenster;PROP-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
-REG-XP-011;DEVICE-01, DEVICE-06 · Einhängen und Auswerfen;DEVICE-01, DEVICE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
+REG-XP-011;DEVICE-01, DEVICE-06 · Einhängen und Auswerfen;DEVICE-01, DEVICE-02, DEVICE-06;cross-platform-regressions.md;Nicht geprüft;;Qt-Test prüft das Auswerfen über Orte und ein blockiertes Auswerfen bei gespeichertem Auftrag auf einer Nachbarpartition.;;;linux/tests/test_ui.py::test_safe_eject_checks_saved_jobs_across_partitions_and_ignores_old_discovery;Linux-Live-Test mit USB-Gerät offen.
 REG-XP-012;PROP-06, PROP-07 · Freigabe und Testauswahl;PROP-06, PROP-07;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-013;REC-03, SAFE-06 · Zeitlimit in der Gastvorbereitung;REC-03, SAFE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-014;DEVICE-04, DEVICE-06 · NTFS-Erstellungsdatum vor 1970;DEVICE-04, DEVICE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
@@ -236,7 +236,7 @@ REG-XP-091;PROP-03 · OneDrive-Test zählt bekannte Verknüpfung als Fehler;PROP
 REG-XP-092;CLOUD-07 · Einzelner Live-Anbieter wurde vom Testtreiber abgelehnt;CLOUD-07;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-093;AUTH-06 · iCloud-Passwortfehler verliert die konkrete Meldung;AUTH-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-094;CLOUD-08 · Externer iCloud-Fotos-Ort erhält Drive-Aktionen;CLOUD-08;cross-platform-regressions.md;Nicht geprüft;;;;;;
-REG-XP-095;DEVICE-01 · Extern eingebundenes Laufwerk aus «Orte» öffnen;DEVICE-01;cross-platform-regressions.md;Nicht geprüft;;;;;;
+REG-XP-095;DEVICE-01 · Extern eingebundenes Laufwerk aus «Orte» öffnen;DEVICE-01, DEVICE-07;cross-platform-regressions.md;Nicht geprüft;;Schnellzugriff für simuliertes AFC-Gerät und Medienordner im Dateibereich geprüft.;;;linux/tests/test_ui.py::test_iphone_place_uses_desktop_mount_or_shows_next_step;Echtes iPhone am Linux-Paket offen.
 REG-XP-096;CLOUD-04, CLOUD-06 · Verbindungsende beim TLS-Aufbau verhindert Wiederholung;CLOUD-04, CLOUD-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-097;CLOUD-03, CLOUD-04 · Prüfer erkennt abgelegtes Rückgängig-Objekt nicht;CLOUD-03, CLOUD-04;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-098;PROP-01, PROP-02 · Dateityp wechselt während der Metadatenabfrage;PROP-01, PROP-02;cross-platform-regressions.md;Nicht geprüft;;;;;;

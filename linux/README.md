@@ -410,8 +410,17 @@ und noch nicht eingebundene Volumes.
 Doppelklick oder **Öffnen / Einbinden** öffnet einen eingebundenen Ort im aktiven
 Bereich. Ein noch nicht eingebundenes Volume wird zuerst eingebunden; anschließend
 kann es geöffnet werden. **Trennen / Auswerfen** verwendet die sichere Linux-
-Auswerf-Funktion, ohne erzwungenes Unmount. Während eines Dateivorgangs ist dies gesperrt.
+Auswerf-Funktion. Die Aktion steht auch im Rechtsklickmenü des Geräts unter
+**Orte**. Die App prüft laufende und gespeicherte Übertragungen auf allen
+betroffenen Partitionen. Wird eine Partition noch verwendet, bleibt der
+Datenträger eingebunden.
 Die Liste und die Schnellzugriffe werden alle fünf Sekunden aktualisiert.
+
+Ein über USB angeschlossenes iPhone erscheint unter **Orte** und
+**Verbindungen**. Entsperre das iPhone und bestätige gegebenenfalls
+**Vertrauen** auf dem Gerät. Mit GVFS/AFC, gvfs-fuse und usbmuxd öffnet
+OpenCommander die freigegebenen Ordner im Dateibereich. Bei erkanntem Gerät
+und fehlendem Zugriff zeigt die App den nächsten Einrichtungsschritt.
 
 Unter **Verbindungen** lassen sich Netzlaufwerke über IP-Adresse, Domain oder
 vollständige Adresse öffnen. Für WebDAV wähle **WebDAV (HTTPS)** und gib zum

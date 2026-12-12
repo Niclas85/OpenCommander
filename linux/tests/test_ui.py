@@ -3004,6 +3004,123 @@ def test_sidebar_mount_failure_keeps_device_and_does_not_navigate(window, app, m
     assert 'Device disconnected' in window.status.text()
 
 
+@pytest.mark.parametrize('state', ['unmounted', 'missing-path', 'trust'])
+def test_iphone_place_uses_desktop_mount_or_shows_next_step(window, app, monkeypatch, state):
+    from opencommander import integrations
+
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    mount = window.state_dir.parent / 'iPhone'
+    (mount / 'DCIM').mkdir(parents=True)
+    (mount / 'DCIM' / 'Proof.jpg').write_bytes(b'controlled media file')
+    uri = 'iphone:setup' if state == 'trust' else 'afc://fixture-phone'
+    device = dict(id=uri, name='iPhone fixture', path=None, mounted=state == 'missing-path',
+                  kind='Apple mobile device', eject=False, unmount=state == 'missing-path')
+    window.integration_locations = [device]
+    original = window.active.directory
+    mounted = dict(device, id=uri + '/', volume_id=uri, path=str(mount), mounted=True, unmount=True)
+    calls = []
+
+    def invoke(action='list', identifier=''):
+        if action == 'list':
+            return [device]
+        calls.append((action, identifier))
+        return [mounted]
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    window.update_places()
+    button = next(button for button in window.place_buttons if button.text() == device['name'])
+    assert not button.icon().isNull()
+    button.click()
+    if state == 'unmounted':
+        wait(app, lambda: window.active.directory == mount and window.active.proxy.rowCount() == 1)
+        assert window.active.proxy.index(0, 0).data() == 'DCIM'
+        assert calls == [('mount', uri)]
+        [current] = [button for button in window.place_buttons if button.text() == device['name']]
+        assert current.remove_device['id'] == mounted['id']
+        window.active.table.selectRow(0)
+        result = QSignalSpy(window.operation_finished)
+        window.actions['copy'].trigger()
+        wait(app, lambda: result.count() == 1)
+        assert result.at(0)[0] is None
+        local = window.panes[1].directory / 'DCIM' / 'Proof.jpg'
+        assert local.read_bytes() == (mount / 'DCIM' / 'Proof.jpg').read_bytes()
+    else:
+        assert window.active.directory == original and not calls
+        assert ('usbmuxd' if state == 'trust' else 'gvfs-fuse') in window.status.text()
+
+
+def test_safe_eject_checks_saved_jobs_across_partitions_and_ignores_old_discovery(window, app, monkeypatch):
+    from threading import Event
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QMenu
+    from opencommander import external_cloud, integrations
+
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    root = window.state_dir.parent
+    first, second, home = root / 'NTFS', root / 'SecondPartition', root / 'home'
+    for path in (first, second, home):
+        path.mkdir()
+    monkeypatch.setattr(Path, 'home', staticmethod(lambda: home))
+    monkeypatch.setattr(external_cloud, 'discover', lambda: [])
+    base = dict(kind='USB', mounted=True, eject=True, unmount=True, drive_id='/dev/sdc', physical_removal=True)
+    primary = dict(base, id=first.as_uri(), volume_id='ntfs-primary', name=first.name, path=str(first))
+    sibling = dict(base, id=second.as_uri(), volume_id='ntfs-sibling', name=second.name, path=str(second))
+    window.integration_locations = [primary, sibling]
+    window.panes[0].navigate(first)
+    window.panes[1].navigate(second)
+    window.update_places()
+    file = second / 'reserved.txt'
+    file.write_text('resume data')
+    job = window.engine.transfers.create([file], home, 'keep')
+    job['status'] = 'paused'
+    window.engine.transfers.save(job)
+
+    observed, release = Event(), Event()
+    commands = []
+
+    def invoke(action='list', argument=''):
+        if action == 'list':
+            observed.set()
+            assert release.wait(4)
+            return [primary, sibling]
+        commands.append((action, argument))
+        return []
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    assert not window.disconnect_device(primary)
+    assert not commands and ('Auftrag' in window.status.text() or 'saved transfer' in window.status.text())
+    window.engine.transfers.delete(job['id'])
+
+    def invoke_menu_action():
+        menu = app.activePopupWidget()
+        if isinstance(menu, QMenu):
+            action = next((row for row in menu.actions() if row.text() in ('Sicher auswerfen', 'Safely eject')), None)
+            menu.close()
+            if action:
+                action.trigger()
+
+    window.scan_integrations()
+    try:
+        assert observed.wait(3)
+        button = next(button for button in window.place_buttons if button.text() == first.name)
+        QTimer.singleShot(25, invoke_menu_action)
+        window.place_menu(button, button.rect().center())
+        wait(app, lambda: bool(commands) and not window.disconnecting_device)
+        assert commands[0][0] == 'eject'
+        if os.name == 'nt':
+            assert commands[0][1] == primary['id']
+        else:
+            assert commands[0][1]['paths'] == sorted(map(str, (first, second)))
+        assert all(pane.directory == home for pane in window.panes)
+    finally:
+        release.set()
+    wait(app, lambda: not window.integration_scanning)
+    assert not window.integration_locations and file.read_text() == 'resume data'
+    assert not any(button.text() in (first.name, second.name) for button in window.place_buttons)
+
+
 def test_external_google_drive_context_and_direct_listing(window, app, monkeypatch):
     from opencommander import online_ui
     from opencommander.filesystem import Entry

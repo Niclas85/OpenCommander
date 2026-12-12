@@ -160,12 +160,18 @@ class ConnectionsDialog(QDialog):
         self.main.pool.start(task)
 
     def refresh(self):
-        self.work(integrations.invoke, self.populate)
+        self.refresh_devices(quiet=False)
         if self.check_cancel is None:
             self.check_saved_clouds()
 
-    def refresh_devices(self):
-        self.work(integrations.invoke, self.populate, quiet=True)
+    def refresh_devices(self, quiet=True):
+        if self.main.disconnecting_device:
+            return
+        revision = self.main.integration_revision
+        def apply(locations):
+            if revision == self.main.integration_revision:
+                self.populate(locations)
+        self.work(integrations.invoke, apply, quiet=quiet)
 
     def populate(self, locations):
         if self.main.integration_locations != locations:
@@ -339,14 +345,23 @@ class ConnectionsDialog(QDialog):
                 self.connect_location(uri)
         elif selected.get('profile') and not selected.get('external'):
             self.main.open_online_profile(selected['profile'])
-        elif selected['mounted']:
-            if selected['path']:
-                self.main.connection_opened(Path(selected['path']))
-            else:
+        else:
+            if selected['mounted'] and not selected['path'] and selected.get('kind') != 'Apple mobile device':
                 self.status.setText(self.t('Lokaler GVFS-Pfad fehlt. Bitte gvfs-fuse installieren und erneut anmelden.',
                                           'No local GVFS path. Install gvfs-fuse and sign in again.'))
-        else:
-            self.work(lambda: integrations.invoke('mount', selected['id']), self.populate)
+                return
+
+            def done(message):
+                self.pending = False
+                self.progress.hide()
+                self.status.setText(message)
+                self.render()
+                self.open_queued_smb_server()
+
+            if self.main.open_device(selected, done):
+                self.pending = True
+                self.progress.show()
+                self.status.setText(self.t('Wird eingebunden …', 'Mounting …'))
 
     def network_form_changed(self):
         self.shares.clear()
@@ -428,45 +443,27 @@ class ConnectionsDialog(QDialog):
         selected = self.selected()
         if not selected or self.pending:
             return
-        if self.main.busy:
-            self.status.setText(self.t('Zuerst laufenden Dateivorgang abschließen.', 'Wait for the current file operation.'))
-            return
         if not (selected['eject'] or selected['unmount']):
             return
-        if QMessageBox.question(self, self.windowTitle(), self.t('Verbindung trennen: ', 'Disconnect: ') + selected['name']) != QMessageBox.Yes:
-            return
         if selected.get('profile'):
+            if self.main.busy:
+                self.status.setText(self.t('Zuerst laufenden Dateivorgang abschließen.', 'Wait for the current file operation.'))
+                return
+            if QMessageBox.question(self, self.windowTitle(), self.t('Verbindung trennen: ', 'Disconnect: ') + selected['name']) != QMessageBox.Yes:
+                return
             dialog = self.selected_setup(selected)
             if dialog:
                 dialog.disconnect_saved()
             return
-        # Release directory watches before asking the desktop to unmount safely.
-        if selected['path']:
-            root = Path(selected['path'])
-            for pane in self.main.panes:
-                if pane.directory == root or root in pane.directory.parents:
-                    pane.navigate(Path.home())
-        self.main.busy = True
-        def action():
-            return integrations.invoke('eject' if selected['eject'] else 'unmount',
-                                       selected.get('mount_id') or selected['id'])
-        # Busy must be cleared for both success and failure.
-        from .ui import Task
-        task = Task(action)
-        self.pending = True
-        self.progress.show()
-        self.main.tasks.add(task)
-        def done(value, error):
-            self.main.busy = False
+        def done(message):
             self.pending = False
             self.progress.hide()
-            self.main.tasks.discard(task)
-            self.status.setText(str(error) if error else '')
-            if not error:
-                self.populate(value)
+            self.status.setText(message)
             self.open_queued_smb_server()
-        task.signals.result.connect(done, Qt.QueuedConnection)
-        self.main.pool.start(task)
+        if self.main.disconnect_device(selected, parent=self, finished=done):
+            self.pending = True
+            self.progress.show()
+            self.status.setText(self.t('Verbindung wird getrennt …', 'Disconnecting …'))
 
     def accounts(self):
         try:

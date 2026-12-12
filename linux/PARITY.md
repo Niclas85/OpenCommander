@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und 22 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und 23 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -37,6 +37,7 @@ Linux-Desktop-Sitzung stehen aus.
 | Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
 | Namenskonflikte | Bei Konflikten am eingebundenen Online- oder Serverziel bietet die App wie Build 709 Ersetzen, Beide behalten, Überspringen und Abbrechen. Zielnamen werden im Hintergrund geprüft. Die Warteschlange bindet Ersetzen an das ausgewählte Ziel und prüft die Sicherung bei Rückgängig. Die Linux-Live-Abnahme für FILE-07 bleibt offen. |
+| Externe Laufwerke und iPhone | Orte und Verbindungen zeigen AFC-Volumes sowie ein über USB erkanntes iPhone mit Einrichtungshinweis. Ein freigegebener AFC-Pfad öffnet sich im Dateibereich. Sicheres Auswerfen ist auch im Orte-Menü verfügbar. Ein pausierter Auftrag auf einer anderen betroffenen Partition schützt den ganzen Datenträger. Die Linux-Hardwareabnahme für DEVICE-02 und DEVICE-07 steht aus. |
 | Ordner-Tabs und Hauptfenster | Bis zu zwölf Tabs pro Bereich mit getrenntem Verlauf und Wiederherstellung der Ordner beim App-Start. Die Namensspalte hat eine Mindestbreite. Die Orte-Scrollleiste liegt unter den Schaltflächen. Aktiver Rahmen, Baum-/Dateiüberschriften und beide Scrollausrichtungen folgen dem Hell-/Dunkelmodus. Die Linux-Paketprüfung für NAV-12 und PLACE-09 bleibt offen. |
 | Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz. Suchtreffer zeigen Name und Pfad auf getrennten Zeilen und werden im ursprünglichen Dateibereich markiert. Der Vergleich arbeitet mit den angezeigten Ordnern und berücksichtigt die aktuelle Dateigrösse. Abgebrochene Lesevorgänge liefern keine verspätete Erfolgsmeldung oder anwendbare Vorschau. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
 | Drag-and-drop | Strg und Umschalt übersteuern den eingestellten Ziehmodus. Dateiliste und Baum zeigen beim Ziehen aus anderen Anwendungen das Ziel und scrollen beim Verweilen am Rand. Ein gespeicherter Nachweis schützt lokale Quell- und Zielpfade vor einem Austausch vor Jobbeginn. Native Dateimanager und Linux-Paketabnahme für FILE-03, FILE-13 und FILE-14 sind offen. |
@@ -290,6 +291,26 @@ die Dateimetadaten mit einem Zeitlimit. Auf macOS bestanden 196 gezielte
 Tests der Linux-Sammlung und 154 der gemeinsamen Windows-Sammlung.
 Zwei POSIX-Fälle wurden dort übersprungen. Die Linux-Paketprüfung am
 echten Server und am echten Online-Ziel steht aus.
+
+Für DEVICE-02 wurden zwei Partitionen desselben Geräts simuliert. Ein
+gespeicherter Kopierauftrag auf der zweiten Partition verhinderte das
+Auswerfen. Nach Freigabe wechselten beide Dateibereiche zum Benutzerordner.
+Eine vor dem Auswerfen gestartete Geräteabfrage konnte die entfernten Orte
+danach nicht erneut anzeigen. Die Linux-Integration verwendet die vom
+Desktop gemeldeten Möglichkeiten für Auswerfen oder sicheres Abschalten.
+[GIO-Laufwerksaktionen](https://docs.gtk.org/gio/enum.DriveStartStopType.html)
+
+Für DEVICE-07 deckt der Hosthelfer-Test zwei AFC-Dienste mit gemeinsamer
+Gerätekennung und ein weiteres per USB erkanntes iPhone ab. Der Qt-Test
+öffnet den simulierten Medienordner nach der Einbindung und prüft die Bytes
+der kopierten Testdatei. Separat wurden die Hinweise für ein gesperrtes Gerät
+und einen fehlenden GVFS-Dateipfad geprüft. macOS öffnet den Medienimport
+in „Digitale Bilder“. Linux verwendet den vom Desktop bereitgestellten
+AFC-Pfad im normalen Dateibereich. Auf macOS bestanden 89 gezielte
+Linux-Quelltests und 68 Tests der gemeinsamen Windows-Sammlung. Zwei
+POSIX-Fälle wurden in der Windows-Sammlung übersprungen. Der Live-Test
+mit USB und iPhone am Linux-Paket steht aus.
+[GVFS-AFC-Implementierung](https://github.com/GNOME/gvfs/blob/master/monitor/afc/afcvolume.c)
 
 ## Frühere Referenz vom 10.10.2026
 
