@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import time
+from urllib.parse import urlsplit
 import gi
 from gi.repository import Gio, GLib
 
@@ -21,12 +22,16 @@ def locations(monitor):
         if mount.is_shadowed():
             continue
         root = mount.get_root()
+        uri = root.get_uri()
+        parsed = urlsplit(uri)
+        if parsed.scheme == 'smb' and parsed.path in ('', '/'):
+            continue  # The server browser is a container of shares, not a file location.
         drive = mount.get_drive()
         volume = mount.get_volume()
-        result.append(dict(id=root.get_uri(), volume_id=identity(volume) if volume else None, name=mount.get_name(), path=root.get_path(),
+        result.append(dict(id=uri, volume_id=identity(volume) if volume else None, name=mount.get_name(), path=root.get_path(),
                            mounted=True, eject=mount.can_eject(), unmount=mount.can_unmount(),
                            kind='USB' if drive and drive.is_removable() else
-                           'Network / Cloud' if root.get_uri().split(':')[0] != 'file' else 'Drive / Cloud'))
+                           'Network / Cloud' if parsed.scheme != 'file' else 'Drive / Cloud'))
     for volume in monitor.get_volumes():
         if not volume.get_mount() and volume.can_mount():
             result.append(dict(id=identity(volume), name=volume.get_name(), path=None,
@@ -122,6 +127,19 @@ def directory_size(path, monitor):
     return result
 
 
+def smb_shares(server):
+    stream = server.enumerate_children('standard::name,standard::type',
+                                       Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, None)
+    names = []
+    try:
+        while (info := stream.next_file(None)) is not None:
+            if info.get_file_type() == Gio.FileType.MOUNTABLE:
+                names.append(info.get_name())
+    finally:
+        stream.close(None)
+    return sorted(set(names), key=str.casefold)
+
+
 def main():
     request = json.load(sys.stdin)
     action = request['action']
@@ -187,8 +205,9 @@ def main():
         loop.quit()
 
     key = request['id']
-    if action == 'connect':
-        Gio.File.new_for_uri(key).mount_enclosing_volume(
+    if action in ('connect', 'browse-shares', 'connect-location'):
+        target = Gio.File.new_for_uri(key)
+        target.mount_enclosing_volume(
             Gio.MountMountFlags.NONE, operation, None, done, 'mount_enclosing_volume_finish')
     elif action == 'mount':
         volume = next((v for v in monitor.get_volumes() if identity(v) == key), None)
@@ -206,6 +225,10 @@ def main():
     loop.run()
     if errors:
         raise RuntimeError(errors[0])
+    if action == 'browse-shares':
+        return smb_shares(target)
+    if action == 'connect-location':
+        return dict(path=target.get_path(), mounts=locations(monitor))
     return locations(monitor)
 
 

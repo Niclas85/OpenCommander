@@ -13,6 +13,7 @@ def test_network_addresses(uri):
     (' 192.168.0.22 ', 'smb', 'smb://192.168.0.22'),
     ('nas.local/Public', 'smb', 'smb://nas.local/Public'),
     ('[2001:db8::1]/Public', 'smb', 'smb://[2001:db8::1]/Public'),
+    ('2001:db8::1', 'smb', 'smb://[2001:db8::1]'),
     ('example.org:8443/dav/', 'davs', 'davs://example.org:8443/dav/'),
     ('https://example.org/dav', 'davs', 'davs://example.org/dav'),
     ('sftp://alice@server/folder', 'smb', 'sftp://alice@server/folder'),
@@ -21,8 +22,46 @@ def test_server_address_form(address, protocol, uri):
     assert integrations.network_address(address, protocol) == uri
 
 
+def test_smb_share_address_uses_selected_server_and_escapes_name():
+    server = 'smb://DOMAIN;nikki@[2001:db8::1]:1445/'
+    assert integrations.is_smb_server(server)
+    share = integrations.smb_share_address(server, 'Öffentlich #1%')
+    assert share == 'smb://DOMAIN;nikki@[2001:db8::1]:1445/%C3%96ffentlich%20%231%25'
+    assert not integrations.is_smb_server(share)
+
+
+@pytest.mark.parametrize('name', ['', '.', '..', 'a/b', 'a\\b', 'a\nb'])
+def test_smb_rejects_invalid_share_names(name):
+    with pytest.raises(ValueError):
+        integrations.smb_share_address('smb://nas', name)
+
+
+def test_gvfs_share_enumerator_excludes_shortcuts_and_closes(monkeypatch):
+    import runpy
+    import sys
+    from pathlib import Path
+
+    mountable, shortcut, nofollow = object(), object(), object()
+    gio = SimpleNamespace(FileQueryInfoFlags=SimpleNamespace(NOFOLLOW_SYMLINKS=nofollow),
+                          FileType=SimpleNamespace(MOUNTABLE=mountable))
+    monkeypatch.setitem(sys.modules, 'gi', SimpleNamespace())
+    monkeypatch.setitem(sys.modules, 'gi.repository', SimpleNamespace(Gio=gio, GLib=None))
+    bridge = runpy.run_path(str(Path(integrations.__file__).with_name('gio_bridge.py')))
+    infos = iter(SimpleNamespace(get_file_type=lambda kind=kind: kind,
+                                 get_name=lambda name=name: name)
+                 for name, kind in [('Public', mountable), ('Other server', shortcut),
+                                    ('Public', mountable), ('Archive', mountable)])
+    closed = []
+    stream = SimpleNamespace(next_file=lambda _: next(infos, None), close=lambda _: closed.append(True))
+    def enumerate_children(attributes, flags, _):
+        assert attributes == 'standard::name,standard::type'
+        assert flags is nofollow
+        return stream
+    assert bridge['smb_shares'](SimpleNamespace(enumerate_children=enumerate_children)) == ['Archive', 'Public']
+    assert closed == [True]
+
 @pytest.mark.parametrize('uri', ['file:///etc', 'https://example.org', 'smb:///share',
-                                  'sftp://user:secret@server', 'smb://nas/a\nb'])
+                                  'sftp://user:secret@server', 'smb://nas/a\nb', 'smb://nas/Work#1'])
 def test_invalid_or_password_addresses(uri):
     with pytest.raises(ValueError):
         integrations.validate_uri(uri)

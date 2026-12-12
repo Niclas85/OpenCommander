@@ -3,6 +3,7 @@ import configparser
 from functools import partial
 from pathlib import Path
 import os
+import subprocess
 import threading
 import time
 from PySide6.QtCore import Qt, QTimer
@@ -95,10 +96,19 @@ class ConnectionsDialog(QDialog):
                                                'IP address, domain or full URL'))
         self.address.returnPressed.connect(self.connect_network)
         server_row.addWidget(self.address, 1)
+        self.shares = QComboBox()
+        self.shares.setAccessibleName(self.t('SMB-Freigabe', 'SMB share'))
+        self.shares.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.shares.setMinimumContentsLength(16)
+        self.shares.hide()
+        server_row.addWidget(self.shares)
         layout.addLayout(server_row)
-        connect = QPushButton(self.t('Netzlaufwerk verbinden', 'Connect network location'))
-        connect.clicked.connect(self.connect_network)
-        layout.addWidget(connect)
+        self.connect_button = QPushButton()
+        self.connect_button.clicked.connect(self.connect_network)
+        layout.addWidget(self.connect_button)
+        self.address.textChanged.connect(self.network_form_changed)
+        self.protocol.currentIndexChanged.connect(self.network_form_changed)
+        self.network_form_changed()
         self.status = QLabel()
         self.status.setWordWrap(True)
         self.status.setTextFormat(Qt.PlainText)
@@ -111,37 +121,43 @@ class ConnectionsDialog(QDialog):
         self.timer.timeout.connect(self.refresh_devices)
         self.timer.start(5000)
         self.render()
-        self.refresh_devices()
+        self.work(integrations.invoke, self.populate)
 
     def t(self, de, en):
         return de if self.main.language == 'de' else en
 
-    def work(self, callback, after=None):
+    def work(self, callback, after=None, *, quiet=False):
         if self.pending:
             return
         from .ui import Task
         self.pending = True
-        self.progress.show()
-        self.status.setText(self.t('Bitte warten …', 'Please wait …'))
+        if not quiet:
+            self.progress.show()
+            self.status.setText(self.t('Bitte warten …', 'Please wait …'))
         task = Task(callback)
         self.main.tasks.add(task)
         def done(value, error):
             self.main.tasks.discard(task)
             self.pending = False
             self.progress.hide()
-            self.status.setText(str(error) if error else '')
+            if not quiet:
+                if isinstance(error, subprocess.TimeoutExpired):
+                    self.status.setText(self.t('Zeitüberschreitung beim Verbindungsdienst. Bitte erneut versuchen.',
+                                               'The connection service timed out. Please try again.'))
+                else:
+                    self.status.setText(str(error) if error else '')
             if not error and after:
                 after(value)
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.pool.start(task)
 
     def refresh(self):
-        self.refresh_devices()
+        self.work(integrations.invoke, self.populate)
         if self.check_cancel is None:
             self.check_saved_clouds()
 
     def refresh_devices(self):
-        self.work(integrations.invoke, self.populate)
+        self.work(integrations.invoke, self.populate, quiet=True)
 
     def populate(self, locations):
         if self.main.integration_locations != locations:
@@ -287,13 +303,69 @@ class ConnectionsDialog(QDialog):
         else:
             self.work(lambda: integrations.invoke('mount', selected['id']), self.populate)
 
+    def network_form_changed(self):
+        self.shares.clear()
+        self.shares.hide()
+        try:
+            uri = integrations.network_address(self.address.text(), self.protocol.currentData())
+        except ValueError:
+            uri = ''
+        browse = os.name != 'nt' and uri and integrations.is_smb_server(uri)
+        self.connect_button.setText(self.t('Freigaben durchsuchen', 'Browse shares') if browse else
+                                    self.t('Netzlaufwerk verbinden', 'Connect network location'))
+
     def connect_network(self):
+        if self.pending:
+            return
         try:
             uri = integrations.network_address(self.address.text(), self.protocol.currentData())
         except ValueError as error:
             self.status.setText(str(error))
             return
-        self.work(lambda: integrations.invoke('connect', uri), self.populate)
+        if os.name != 'nt':
+            share = self.shares.currentData()
+            if integrations.is_smb_server(uri) and not share:
+                request = self.protocol.currentData(), self.address.text()
+                self.work(lambda: integrations.invoke('browse-shares', uri),
+                          lambda rows: self.show_shares(uri, request, rows))
+                return
+            self.connect_location(share or uri)
+        else:
+            self.work(lambda: integrations.invoke('connect', uri), self.populate)
+
+    def show_shares(self, server, request, names):
+        if (self.protocol.currentData(), self.address.text()) != request:
+            return
+        for name in names:
+            try:
+                uri = integrations.smb_share_address(server, name)
+            except ValueError:
+                continue
+            self.shares.addItem(name, uri)
+        if self.shares.count():
+            self.shares.show()
+            self.connect_button.setText(self.t('Freigabe verbinden', 'Connect share'))
+            self.status.setText(self.t('Freigabe auswählen und verbinden.', 'Select a share to connect.'))
+            self.shares.setFocus()
+        else:
+            self.status.setText(self.t('Keine Freigabe gefunden. Du kannst die Freigabe zusätzlich zur Serveradresse eingeben.',
+                                       'No shares found. Enter the share name with the server address if you know it.'))
+
+    def connect_location(self, uri):
+        pane = self.main.active
+        generation = pane.generation
+
+        def opened(result):
+            self.populate(result['mounts'])
+            if not result['path']:
+                self.status.setText(self.t('Kein Dateipfad für die Freigabe verfügbar. Prüfe, ob gvfs-fuse eingerichtet ist.',
+                                           'The share has no local path. Check that gvfs-fuse is installed and running.'))
+            elif pane.generation == generation:
+                self.main.connection_opened(Path(result['path']), pane)
+            else:
+                self.status.setText(self.t('Freigabe verbunden. Sie ist unter Orte verfügbar.',
+                                           'Share connected. It is available under Locations.'))
+        self.work(lambda: integrations.invoke('connect-location', uri), opened)
 
     def disconnect(self):
         selected = self.selected()

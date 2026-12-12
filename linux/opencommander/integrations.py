@@ -1,10 +1,11 @@
 """Desktop integration through the host's GIO/GVFS services."""
+from ipaddress import IPv6Address
 from pathlib import Path
-import os
 import json
+import os
 import subprocess
 import time
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from .desktop import host_environment
 
 
@@ -12,6 +13,10 @@ def network_address(value, protocol):
     """Accept a hostname, IP, or full URI in the desktop connection form."""
     value = value.strip()
     if '://' not in value:
+        try:
+            value = f'[{IPv6Address(value)}]'
+        except ValueError:
+            pass
         value = f'{protocol}://{value}'
     elif protocol == 'davs':
         scheme, address = value.split('://', 1)
@@ -22,14 +27,30 @@ def network_address(value, protocol):
 
 def validate_uri(value):
     value = value.strip()
+    if any(ord(c) < 32 for c in value):
+        raise ValueError('Ungültiges Zeichen in der Adresse / Invalid character in the address')
     parsed = urlsplit(value)
     if parsed.scheme not in ('smb', 'sftp', 'dav', 'davs', 'ftp') or not parsed.hostname:
         raise ValueError('Adresse: smb://server/freigabe, sftp://server oder davs://server/pfad')
-    if parsed.password is not None or any(ord(c) < 32 for c in value):
+    if parsed.password is not None:
         raise ValueError('Passwörter bitte ausschließlich im System-Anmeldedialog eingeben.')
+    if parsed.scheme == 'smb' and (parsed.query or parsed.fragment):
+        raise ValueError('Sonderzeichen im Freigabenamen codieren oder den Server durchsuchen. / Encode special characters in the share name or browse the server.')
     if any(c.isspace() or c == '\\' for c in parsed.hostname) or parsed.port == 0:
         raise ValueError('Ungültiger Servername oder Port / Invalid server name or port')
     return value
+
+
+def is_smb_server(uri):
+    parsed = urlsplit(uri)
+    return parsed.scheme == 'smb' and parsed.path in ('', '/') and not (parsed.query or parsed.fragment)
+
+
+def smb_share_address(server, name):
+    if (not name or name in ('.', '..') or '/' in name or '\\' in name or
+            any(ord(char) < 32 or ord(char) == 127 for char in name)):
+        raise ValueError('Invalid SMB share name')
+    return f'smb://{urlsplit(server).netloc}/{quote(name, safe="")}'
 
 
 def invoke(action='list', identifier='', cancel=None):
@@ -38,9 +59,16 @@ def invoke(action='list', identifier='', cancel=None):
         return windows_invoke(action, identifier, cancel)
     if cancel is not None:
         return invoke_cancellable(action, identifier, cancel)
+    timeout = None
+    if action in ('browse-shares', 'connect-location'):
+        validate_uri(identifier)
+        timeout = 120  # Includes the desktop's interactive credentials prompt.
+    elif action in ('list', 'scan', 'properties', 'directory-size'):
+        timeout = 15
     result = subprocess.run(['/usr/bin/python3', str(Path(__file__).with_name('gio_bridge.py'))],
                             input=json.dumps({'action': action, 'id': identifier}),
-                            text=True, capture_output=True, env=host_environment(), timeout=15 if action in ('list', 'scan', 'properties', 'directory-size') else None)
+                            text=True, encoding='utf-8', capture_output=True, env=host_environment(),
+                            timeout=timeout)
     try:
         response = json.loads(result.stdout)
     except ValueError:

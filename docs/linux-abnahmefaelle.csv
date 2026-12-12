@@ -325,6 +325,10 @@ SERVER-10;SFTP, FTP, FTPS und Netzwerkorte;P0;WebDAV über HTTPS in den Verbindu
 2. Anmelden, kleine Testdatei in beide Richtungen kopieren und Bytes vergleichen
 3. Dieselbe HTTPS-URL mit und ohne abschliessenden Schrägstrich eingeben
 4. Falsche Anmeldung sowie ungültiges Zertifikat getrennt prüfen";"Freigabe in der App geöffnet, Dateiinhalte korrekt, dieselbe Freigabe nur einmal unter Orte. Eingabe und Fehlerbehandlung bleiben bedienbar. Passwörter erscheinen weder in Adressen noch im Protokoll.";"Adressübergabe per Qt-Quelltest belegt. Linux/GVFS-Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_connections_open_mount_and_busy_eject;
+SERVER-11;SFTP, FTP, FTPS und Netzwerkorte;P1;SMB-Freigaben ab Serveradresse durchsuchen;Linux-Desktop mit GVFS und SMB-Testserver mit zwei lesbaren Freigaben.;"1. Nur IP-Adresse eingeben und Freigaben durchsuchen
+2. Freigabe mit einem Leer- oder Sonderzeichen auswählen und öffnen
+3. Einen Servernamen eingeben und erneut suchen
+4. Vollständige SMB-Freigabeadresse direkt öffnen";"Die Auswahl erscheint im Verbindungsdialog. Genau die gewählte Freigabe öffnet sich im Dateibereich und erscheint unter Orte. Der direkte Verbindungsweg bleibt verfügbar.";"Qt-Quelltest mit simulierten Desktop-Antworten. Linux/GVFS-Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_connections_browse_smb_and_open_selected_share;
 DEVICE-01;Datenträger und Dateisysteme;P0;Datenträger entdecken;"Entbehrliche USB-Testmedien und VM-Testvolumes; niemals reale Partitionen reparieren oder formatieren.";"1. USB-Testmedium anschließen
 2. Orte beobachten
 3. Öffnen";"Medium zeitnah sichtbar (Ziel ≤ 10 s bei gesunder Desktop-Erkennung); richtiger Name und Inhalt; kein manueller App-Neustart nötig.";;REG-XP-011, REG-XP-095;;Nicht ausgeführt;;;

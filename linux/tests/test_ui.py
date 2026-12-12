@@ -298,6 +298,10 @@ def test_connections_open_mount_and_busy_eject(window, app, monkeypatch, tmp_pat
     calls = []
     def invoke(action='list', identifier=''):
         calls.append((action, identifier))
+        if action == 'connect-location':
+            return dict(mounts=records, path=None)
+        if action == 'browse-shares':
+            return ['Public']
         return records
     monkeypatch.setattr(integrations, 'invoke', invoke)
     dialog = ConnectionsDialog(window)
@@ -317,17 +321,116 @@ def test_connections_open_mount_and_busy_eject(window, app, monkeypatch, tmp_pat
     dialog.address.setText('smb://nas/share')
     dialog.connect_network()
     wait(app, lambda: not dialog.pending)
-    assert ('connect', 'smb://nas/share') in calls
+    assert ('connect' if os.name == 'nt' else 'connect-location', 'smb://nas/share') in calls
     dialog.address.setText('192.168.0.22')
     dialog.address.returnPressed.emit()
     wait(app, lambda: not dialog.pending)
-    assert ('connect', 'smb://192.168.0.22') in calls
+    assert ('connect' if os.name == 'nt' else 'browse-shares', 'smb://192.168.0.22') in calls
     dialog.protocol.setCurrentIndex(dialog.protocol.findData('davs'))
     dialog.address.setText('https://example.org/dav/')
     dialog.connect_network()
     wait(app, lambda: not dialog.pending)
-    assert ('connect', 'davs://example.org/dav/') in calls
+    assert ('connect' if os.name == 'nt' else 'connect-location', 'davs://example.org/dav/') in calls
     dialog.close()
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='The GVFS share browser runs on Linux')
+def test_connections_browse_smb_and_open_selected_share(window, app, monkeypatch, tmp_path):
+    from opencommander import integrations
+    from threading import Event
+    root = tmp_path / 'Public'
+    root.mkdir()
+    (root / 'Proof.txt').write_text('SMB share fixture')
+    first_request, release = Event(), Event()
+    calls = []
+    def invoke(action='list', identifier=''):
+        calls.append((action, identifier))
+        if action == 'browse-shares':
+            if identifier == 'smb://other.local':
+                first_request.set()
+                assert release.wait(5)
+                return ['Stale share']
+            return ['Other share', 'Public #1', '../invalid']
+        if action == 'connect-location':
+            row = dict(id=identifier, name='Public #1', path=str(root), mounted=True,
+                       eject=False, unmount=True, kind='Network')
+            return dict(mounts=[row], path=str(root))
+        return []
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    window.connections()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    dialog.address.setText('other.local')
+    try:
+        dialog.connect_button.click()
+        assert first_request.wait(5)
+        dialog.address.setText('192.168.0.22')
+    finally:
+        release.set()
+    wait(app, lambda: not dialog.pending)
+    assert dialog.shares.count() == 0
+    dialog.connect_button.click()
+    wait(app, lambda: not dialog.pending and dialog.shares.count() == 2)
+    assert dialog.isVisible() and dialog.shares.isVisible()
+    assert not any(action == 'connect-location' for action, _ in calls)
+    dialog.shares.setCurrentIndex(1)
+    dialog.connect_button.click()
+    wait(app, lambda: window.active.directory == root)
+    assert ('connect-location', 'smb://192.168.0.22/Public%20%231') in calls
+    wait(app, lambda: window.active.model.rowCount() == 1)
+    assert window.active.model.data(window.active.model.index(0, 0), Qt.DisplayRole) == 'Proof.txt'
+    assert not dialog.isVisible()
+    assert any(button.text() == 'Public #1' for button in window.place_buttons)
+
+
+def test_connections_windows_retains_direct_network_path(window, app, monkeypatch):
+    from opencommander import connections_ui, integrations
+    from types import SimpleNamespace
+    monkeypatch.setattr(connections_ui, 'os', SimpleNamespace(name='nt'))
+    calls = []
+    def invoke(action='list', identifier=''):
+        calls.append((action, identifier))
+        return []
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    window.connections()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    dialog.address.setText('nas.local/Public')
+    dialog.connect_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert ('connect', 'smb://nas.local/Public') in calls
+    assert dialog.shares.isHidden()
+    dialog.close()
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='The GVFS mount result runs on Linux')
+@pytest.mark.parametrize('path_available', [True, False])
+def test_connections_webdav_mount_result(window, app, monkeypatch, tmp_path, path_available):
+    from opencommander import integrations
+    root = tmp_path / 'WebDAV'
+    root.mkdir()
+    calls = []
+    def invoke(action='list', identifier=''):
+        calls.append((action, identifier))
+        if action == 'connect-location':
+            return dict(mounts=[], path=str(root) if path_available else None)
+        return []
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    window.connections()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    previous = window.active.directory
+    dialog.protocol.setCurrentIndex(dialog.protocol.findData('davs'))
+    dialog.address.setText('https://dav.example.org/team/')
+    dialog.connect_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert calls[-1] == ('connect-location', 'davs://dav.example.org/team/')
+    assert window.active.directory == (root if path_available else previous)
+    assert dialog.isVisible() != path_available
+    if not path_available:
+        assert 'gvfs-fuse' in dialog.status.text()
+        dialog.close()
 
 
 def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tmp_path):
