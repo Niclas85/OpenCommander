@@ -192,6 +192,36 @@ def test_google_drive_folder_copy_from_the_visible_panel(window, app, monkeypatc
     assert not list(folder.iterdir())
 
 
+@pytest.mark.parametrize('label', ['rename', 'move'])
+def test_native_google_relocation_from_the_visible_panel(window, app, monkeypatch, label):
+    from PySide6.QtWidgets import QInputDialog
+    from opencommander.filesystem import Entry
+    from test_google_relocation import FakeDrive
+
+    left, right = window.panes
+    drive = FakeDrive(window.state_dir / 'drive-fixture.conf', monkeypatch)
+    profile = dict(id='drive_fixture', name='Drive fixture', kind='drive', external=True,
+                   mount_root=str(window.state_dir.parent), config_path=str(drive.config), remote_base='oc_drive:')
+    window.external_cloud_profiles = [profile]
+    selection = drive.selection()
+    left.model.replace([Entry('Plan.docx', left.directory / 'Plan.docx', False,
+                              cloud_stamp=tuple(selection['stamp']), google_native=True)])
+    left.table.selectRow(0)
+    window.activate(left)
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *a, **kw: ('Neuer Plan.docx', True))
+    result = QSignalSpy(window.operation_finished)
+    window.actions[label].trigger()
+    wait(app, lambda: result.count() == 1)
+    assert result.at(0)[0] is None and len(drive.patches) == 1
+    destination = right.directory / 'Plan.docx' if label == 'move' else left.directory / 'Neuer Plan.docx'
+    [operation] = window.engine.history
+    assert operation['records'][0]['destination'] == str(destination)
+    window.actions['undo'].trigger()
+    wait(app, lambda: result.count() == 2)
+    assert result.at(1)[0] is None and len(drive.patches) == 2
+    assert drive.document['parents'] == [{'id': 'folder_left'}] and drive.document['title'] == 'Plan'
+
+
 def test_repeating_copy_action_resumes_failed_job_instead_of_waiting_behind_itself(window, app, monkeypatch):
     import errno
     from opencommander.operations import FileEngine

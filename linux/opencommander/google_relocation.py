@@ -1,0 +1,280 @@
+"""Change native Workspace metadata and keep a recoverable Drive revision."""
+import configparser
+from datetime import datetime
+import hashlib
+import http.client
+import json
+import re
+from pathlib import Path
+import unicodedata
+from urllib.parse import urlencode
+
+from . import cloud_trash, google_documents
+from .operations import SafetyError
+from .platform_support import validate_component
+
+
+FIELDS = 'id,title,mimeType,version,etag,modifiedDate,parents(id),labels(trashed),driveId,teamDriveId'
+MIME_PREFIX = 'application/vnd.google-apps.'
+UNCONFIRMED = ('Google-Änderung noch nicht bestätigt. Status mit Rückgängig prüfen. / '
+               'Google operation not confirmed. Use Undo to check its state.')
+
+
+def object_id(value):
+    return isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,256}', value) is not None
+
+
+def name_key(name):
+    return unicodedata.normalize('NFC', name).casefold()
+
+
+def request(token, resource, query, body=None, etag=None):
+    """Send credentials only to the fixed Drive endpoint. Redirects are errors."""
+    connection = http.client.HTTPSConnection('www.googleapis.com', timeout=12)
+    headers = {'Authorization': 'Bearer ' + token, 'Accept': 'application/json'}
+    if body is not None:
+        headers.update({'Content-Type': 'application/json', 'If-Match': etag})
+    try:
+        connection.request('GET' if body is None else 'PATCH', '/drive/v2/' + resource + '?' + urlencode(query),
+                           body=None if body is None else json.dumps(body).encode(), headers=headers)
+        response = connection.getresponse()
+        if response.status in (404, 409, 412):
+            raise SafetyError(cloud_trash.CHANGED)
+        if response.status in (401, 403):
+            raise SafetyError('Google Drive verweigert den Zugriff. Anmeldung und Freigabe prüfen. / '
+                              'Google Drive denied access. Check sign-in and permissions.')
+        if response.status != 200:
+            raise SafetyError(UNCONFIRMED)
+        data = response.read(65_537)
+        value = json.loads(data)
+        if len(data) > 65_536 or not isinstance(value, dict):
+            raise SafetyError(UNCONFIRMED)
+        return value
+    except (OSError, ValueError, http.client.HTTPException):
+        raise SafetyError(UNCONFIRMED) from None
+    finally:
+        connection.close()
+
+
+class DriveSession:
+    def __init__(self, selection, engine):
+        self.engine = engine
+        path = Path(selection['config'])
+        name, _, prefix = selection['remote'].partition(':')
+        if prefix or not object_id(name):
+            raise SafetyError('Öffne das Dokument über den vollständigen Drive-Ort. / Open the document from the full Drive location.')
+        parser = configparser.ConfigParser(interpolation=None)
+        try:
+            with path.open('rb') as stream:
+                data = stream.read(1024**2 + 1)
+            if len(data) > 1024**2:
+                raise ValueError
+            parser.read_string(data.decode('utf-8'))
+            section = dict(parser[name])
+            payload = json.dumps([selection['remote'], sorted(section.items())], ensure_ascii=True).encode()
+            digest = hashlib.sha256(payload).hexdigest()
+            token = json.loads(section.pop('token'))
+            access = token['access_token']
+            if (section.get('type') != 'drive' or not re.fullmatch(r'[!-~]{1,16384}', access) or
+                    token.get('token_type', 'Bearer').lower() != 'bearer' or
+                    any(section.get(key) for key in ('auth_url', 'token_url', 'service_account_file',
+                                                    'service_account_credentials', 'impersonate')) or
+                    section.get('shared_with_me', 'false') not in ('', 'false') or
+                    section.get('use_created_date', 'false') not in ('', 'false') or
+                    section.get('use_shared_date', 'false') not in ('', 'false')):
+                raise ValueError
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, configparser.Error):
+            raise SafetyError('Google-Drive-Verbindung prüfen und gegebenenfalls erneut anmelden. / Check Google Drive sign-in.') from None
+        self.token = access
+        self.selection = dict(selection, stamp=list(selection['stamp']))
+        self.digest = digest
+        self.selection['stamp'][0] = self.digest
+        if cloud_trash.configuration_digest(path, selection['remote'], 'drive') != self.digest:
+            raise SafetyError(cloud_trash.CHANGED)
+        # Retain a scope and an account ID, never a token, in the user's history.
+        self.scope = hashlib.sha256(json.dumps(section, sort_keys=True).encode()).hexdigest()
+        about = self.fetch('about', {'fields': 'rootFolderId,user(permissionId)'})
+        user = about.get('user')
+        self.account = user.get('permissionId') if isinstance(user, dict) else None
+        self.drive = section.get('team_drive') or ''
+        root = section.get('root_folder_id')
+        self.root = (root if root and root != 'root' else None) or self.drive or about.get('rootFolderId')
+        if not object_id(self.account) or not object_id(self.root) or (self.drive and not object_id(self.drive)):
+            raise SafetyError(cloud_trash.CHANGED)
+
+    @property
+    def identity(self):
+        return [self.scope, self.account, self.root, self.drive]
+
+    def fetch(self, resource, query, body=None, etag=None):
+        self.engine.check_cancel()
+        actual = cloud_trash.configuration_digest(Path(self.selection['config']), self.selection['remote'], 'drive')
+        if actual != self.digest:
+            raise SafetyError(cloud_trash.CHANGED)
+        return request(self.token, resource, query, body, etag)
+
+    def siblings(self, relative):
+        return google_documents.list_rows(self.selection, relative, self.engine.cancel, self.engine.check_cancel)
+
+    def parent(self, relative):
+        identifier, prefix = self.root, ''
+        for part in cloud_trash.relative_path(relative).split('/') if relative else ():
+            match = matching(self.siblings(prefix), part)
+            if (not match or match['Name'] != part or match.get('IsDir') is not True or
+                    not object_id(match.get('ID'))):
+                raise SafetyError(cloud_trash.CHANGED)
+            identifier = match['ID']
+            prefix = part if not prefix else prefix + '/' + part
+        return identifier
+
+    def revision(self, identifier, *, body=None, etag=None, parent_change=None):
+        if not object_id(identifier):
+            raise SafetyError(cloud_trash.CHANGED)
+        query = {'fields': FIELDS, 'supportsAllDrives': 'true'}
+        if body is not None:
+            query['modifiedDateBehavior'] = 'noChange'
+        if parent_change:
+            query['removeParents'], query['addParents'] = parent_change
+        row = self.fetch('files/' + identifier, query, body, etag)
+        parents = row.get('parents')
+        title, mime, current = row.get('title'), row.get('mimeType'), row.get('etag')
+        modified, version = row.get('modifiedDate'), row.get('version')
+        labels = row.get('labels')
+        if (row.get('id') != identifier or not isinstance(title, str) or not isinstance(mime, str) or
+                not mime.startswith(MIME_PREFIX) or mime in (MIME_PREFIX + 'folder', MIME_PREFIX + 'shortcut') or
+                not isinstance(current, str) or not re.fullmatch(r'"[!#-~]{1,1024}"', current) or
+                not isinstance(version, str) or not re.fullmatch(r'[0-9]{1,25}', version) or
+                not isinstance(modified, str) or not isinstance(labels, dict) or labels.get('trashed') is not False or
+                (row.get('driveId') or row.get('teamDriveId') or '') != self.drive or
+                not isinstance(parents, list) or len(parents) != 1 or not isinstance(parents[0], dict) or
+                not object_id(parents[0].get('id'))):
+            raise SafetyError(cloud_trash.CHANGED)
+        cloud_trash.relative_path(title)
+        if '/' in title:
+            raise SafetyError(cloud_trash.CHANGED)
+        return dict(id=identifier, title=title, mime=mime, etag=current, version=version,
+                    modified=modified, parent=parents[0]['id'])
+
+
+def matching(rows, name):
+    key = name_key(name)
+    found = [row for row in rows if isinstance(row.get('Name'), str) and name_key(row['Name']) == key]
+    if len(found) > 1:
+        raise SafetyError(cloud_trash.CHANGED)
+    return found[0] if found else None
+
+
+def require_visible(session, relative, revision):
+    parent, _, name = cloud_trash.relative_path(relative).rpartition('/')
+    row = matching(session.siblings(parent), name)
+    if (not row or row.get('Name') != name or row.get('ID') != revision['id'] or
+            row.get('IsDir') is not False or row.get('Size') != -1 or session.parent(parent) != revision['parent']):
+        raise SafetyError(cloud_trash.CHANGED)
+    try:
+        listed = datetime.fromisoformat(row['ModTime'])
+        modified = datetime.fromisoformat(revision['modified'])
+        if listed != modified:
+            raise ValueError
+    except (KeyError, TypeError, ValueError):
+        raise SafetyError(cloud_trash.CHANGED) from None
+
+
+def relocated(before, after, title, parent):
+    return (after['id'] == before['id'] and after['title'] == title and after['parent'] == parent and
+            after['mime'] == before['mime'] and after['modified'] == before['modified'] and
+            int(after['version']) > int(before['version']) and
+            (after['etag'] != before['etag'] or (title == before['title'] and parent != before['parent'] and
+                                                int(after['version']) == int(before['version']) + 1)))
+
+
+def change(session, before, title, parent):
+    if session.revision(before['id']) != before:
+        raise SafetyError(cloud_trash.CHANGED)
+    after = session.revision(before['id'], body={'title': title} if title != before['title'] else {}, etag=before['etag'],
+                             parent_change=(before['parent'], parent) if parent != before['parent'] else None)
+    if not relocated(before, after, title, parent):
+        raise SafetyError(UNCONFIRMED)
+    return after
+
+
+def relocate(engine, selection, source, target, target_relative, label, *, keep_both=False):
+    stamp = selection['stamp']
+    google_documents.require_type(stamp, native=True)
+    google_documents.verify(selection, engine.cancel, engine.check_cancel)
+    session = DriveSession(selection, engine)
+    if session.digest != stamp[0]:
+        raise SafetyError(cloud_trash.CHANGED)
+    before = session.revision(stamp[1])
+    require_visible(session, selection['relative'], before)
+    parent_path, _, name = cloud_trash.relative_path(target_relative).rpartition('/')
+    validate_component(name)
+    suffix = source.name.removeprefix(before['title'])
+    if (not source.name.startswith(before['title']) or not re.fullmatch(r'\.[A-Za-z0-9]{1,15}', suffix) or
+            not name.endswith(suffix) or len(name) <= len(suffix)):
+        raise SafetyError('Die Endung des Google-Exports muss erhalten bleiben. / Keep the Google export extension.')
+    title = name[:-len(suffix)]
+    cloud_trash.relative_path(title)
+    parent = session.parent(parent_path)
+    siblings = session.siblings(parent_path)
+    occupied = matching(siblings, name)
+    if occupied and occupied.get('ID') != before['id']:
+        if not keep_both:
+            raise FileExistsError(str(target))
+        names = {name_key(row['Name']) for row in siblings if isinstance(row.get('Name'), str)}
+        original = title
+        for number in range(2, len(names) + 3):
+            title = f'{original} ({number})'
+            if name_key(title + suffix) not in names:
+                break
+        name = title + suffix
+        target = target.with_name(name)
+        target_relative = '/'.join(filter(None, (parent_path, name)))
+        cloud_trash.relative_path(target_relative)
+    operation = engine.begin(label)
+    proof = dict(selection=selection, identity=session.identity, before=before, target_relative=target_relative,
+                 title=title, parent=parent)
+    record = dict(source=str(source), destination=str(target), kind='move', backup=None, snapshot=None,
+                  reverted=False, drive_relocation=proof)
+    try:
+        with engine.history_lock:
+            operation['records'].append(record)
+            engine.save()
+        occupied = matching(session.siblings(parent_path), name)
+        if session.parent(parent_path) != parent or (occupied and occupied.get('ID') != before['id']):
+            raise SafetyError(cloud_trash.CHANGED)
+        proof['after'] = change(session, before, title, parent)
+        require_visible(session, target_relative, proof['after'])
+        return operation
+    finally:
+        engine.finish(operation)
+
+
+def restore(engine, operation, record):
+    proof = record['drive_relocation']
+    before = proof['before']
+    saved = proof.get('after')
+    session = DriveSession(proof['selection'], engine)
+    if session.identity != proof['identity']:
+        raise SafetyError(cloud_trash.CHANGED)
+    current = session.revision(before['id'])
+    source = proof['selection']['relative']
+    if current == before or (proof.get('undoing') and saved and relocated(saved, current, before['title'], before['parent'])):
+        require_visible(session, source, current)
+    else:
+        if saved is None:
+            if not relocated(before, current, proof['title'], proof['parent']) or int(current['version']) != int(before['version']) + 1:
+                raise SafetyError(UNCONFIRMED)
+            proof['after'] = saved = current
+        if current != saved:
+            raise SafetyError(cloud_trash.CHANGED)
+        require_visible(session, proof['target_relative'], current)
+        parent_path, _, name = source.rpartition('/')
+        occupied = matching(session.siblings(parent_path), name)
+        if session.parent(parent_path) != before['parent'] or (occupied and occupied.get('ID') != before['id']):
+            raise SafetyError(cloud_trash.CHANGED)
+        proof['undoing'] = True
+        engine.save()
+        restored = change(session, current, before['title'], before['parent'])
+        require_visible(session, source, restored)
+    operation['records'].remove(record)
+    engine.save()

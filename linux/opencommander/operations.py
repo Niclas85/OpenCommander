@@ -639,6 +639,10 @@ class FileEngine:
             raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
         for record in list(reversed(operation['records'])):
             self.check_cancel()
+            if record.get('drive_relocation'):
+                from .google_relocation import restore
+                restore(self, operation, record)
+                continue
             if record.get('rename_intent'):
                 from .rename_history import restore
                 restore(self, operation, record, rename_new, self.check_cancel)

@@ -1400,7 +1400,11 @@ class MainWindow(QMainWindow):
         native_documents = [entry for entry in entries if entry.google_native]
         from . import google_documents
         if native_documents and move:
-            self.status.setText(google_documents.MOVE_REQUIRES_ORIGINAL)
+            if len(native_documents) == len(paths):
+                self.relocate_google_documents(native_documents, [directory / item.name for item in native_documents],
+                                               'move', drop=drop)
+            else:
+                self.status.setText(google_documents.MOVE_REQUIRES_ORIGINAL)
             return
         from .transfer_store import verify_drop
         try:
@@ -1558,7 +1562,48 @@ class MainWindow(QMainWindow):
         if entry:
             name, accepted = QInputDialog.getText(self, self.tr_key('rename'), self.tr_key('name_prompt'), text=entry.name)
             if accepted and name != entry.name:
-                self.run_operation(lambda: self.engine.rename(entry.path, name))
+                if entry.google_native:
+                    from .cloud_trash import relative_path
+                    try:
+                        if '/' in relative_path(name):
+                            raise SafetyError('Ungültiger Dateiname. / Invalid filename.')
+                    except SafetyError as error:
+                        self.status.setText(str(error))
+                        return
+                    self.relocate_google_documents([entry], [entry.path.with_name(name)], 'rename')
+                else:
+                    self.run_operation(lambda: self.engine.rename(entry.path, name))
+
+    def relocate_google_documents(self, entries, targets, label, *, drop=None):
+        from . import cloud_trash, google_documents, google_relocation
+        from .external_cloud import root_for
+        from .transfer_store import verify_drop
+
+        planned = []
+        try:
+            for entry, target in zip(entries, targets):
+                profile = cloud_trash.location(self, entry.path)
+                if not profile or cloud_trash.location(self, target.parent) != profile:
+                    raise SafetyError(google_documents.MOVE_REQUIRES_ORIGINAL)
+                if entry.path != target:
+                    selection = google_documents.definition(self, entry)
+                    relative = target.relative_to(root_for(self, profile)).as_posix()
+                    planned.append((selection, entry.path, target, relative))
+        except SafetyError as error:
+            self.status.setText(str(error))
+            return
+        if not planned:
+            return
+
+        def action():
+            if drop is not None:
+                verify_drop(drop, targets[0].parent, (entry.path for entry in entries))
+            for selection, source, target, relative in planned:
+                self.engine.check_cancel()
+                google_relocation.relocate(self.engine, selection, source, target, relative, label,
+                                           keep_both=label == 'move')
+
+        self.run_operation(action)
 
     def new_folder(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
