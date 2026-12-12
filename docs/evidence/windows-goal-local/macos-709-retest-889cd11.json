@@ -1,0 +1,55 @@
+{
+  "window_commit": "889cd11",
+  "ordinary_removal": {
+    "dialog": {
+      "title": "Delete",
+      "text": "Move the selected items to OpenCommander recovery folders? Use Undo to restore them. This does not use the system Trash.\nGr\u00fc\u00dfe f\u00fcr WebDAV.txt"
+    },
+    "history_label": "trash"
+  },
+  "ordinary_undo": {
+    "reopened": true,
+    "restored": true
+  },
+  "sha256": "41d5ebfb9cdf435b6b7ebbc6bf3ed8e3595e5a0629deaf0d80a9cc49dc7366ad",
+  "control_sha256": "4808924f77c9a50eb21e03b428ebd90f68f3d14a977c8d12c05ddc67a827eafb",
+  "pcloud_scheduler": {
+    "mounted_alias_blocked_before_provider_call": true,
+    "alias_completed_after_release": true,
+    "independent_before_sha256": "1dc80e9448ea4bc7f589776fd11a71f400d68e1af1445be4fd5bdb0bb5aa854f",
+    "independent_during_sha256": "443f1c31cb173c0ec314274bc761e87c42810b7278e560758f9fceaa6b447bab",
+    "alias_sha256": "4808924f77c9a50eb21e03b428ebd90f68f3d14a977c8d12c05ddc67a827eafb",
+    "provider_mode": "controlled test adapter"
+  },
+  "package": {
+    "product_commit": "889cd11",
+    "baseline_manifest_sha256": "6597af57b619b2f886389828d6b3bbe1898aaecf51608eb1a266a788e1b90641",
+    "unpacked_manifest_sha256": "038104d2c04ffa0caa50a4ae9ed239171e67d716eec2df8516e9fcf3fed60eb3",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "f15362ac84473516a0c5743d2150a5d8b015903b3e7a1cc5b2775483840cec73",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash",
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "f15362ac84473516a0c5743d2150a5d8b015903b3e7a1cc5b2775483840cec73"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash",
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "b7965b9b5ef4f6cb715993d2c9fd9e81920806507ee596c3de2cec6de0eff89e"
+      }
+    }
+  },
+  "webdav_loopback_only": true
+}

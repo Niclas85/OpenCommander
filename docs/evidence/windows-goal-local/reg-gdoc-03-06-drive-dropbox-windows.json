@@ -1,0 +1,271 @@
+{
+  "platform": "native Windows Qt with packaged code verified against the EXE",
+  "isolated_live_fixtures": "Google Drive and Dropbox test folders only",
+  "runs": {
+    "keep": {
+      "commit": "cc42e93",
+      "exe_sha256": "5585e72120a1c41f592fb8a766b4dc87565ef3a56cb7d8593e3e3b167c4befb8",
+      "matched_modules": {
+        "ui": "86d4fffc4741eb22e1f4c6265d165d99e83a9809665ff4cac2e2074213bae9f7",
+        "operations": "bff37b60012a7a71c2dbded39d69c47e36cd8f85306599b2ece569feeefa36fc",
+        "cloud_trash": "4dea68bfc07608021f220c2e422fd31ec90703da01d0eff5b1c7fbcd02bde513",
+        "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+        "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+        "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+        "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+        "resumable_copy": "f36c26d25056dd6347b637a9f3a669cb2ea805dfa3723e9073e5de7ec571bb0f",
+        "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+        "transfers_ui": "f45fd31190455c60a4f390c73042d6f6aff5c00eea0ede8da86e0c6202774a5b"
+      },
+      "outcomes": {
+        "keep": {
+          "prepared": {
+            "id": "fbd531e19c99446795baab7d69ae79af",
+            "sha256": "29a713aa980a77994a62348e28ec9fcd0b0cc2877a1388bdb70d3785d4222d34"
+          },
+          "secured": {
+            "id": "fbd531e19c99446795baab7d69ae79af",
+            "native_backup": ".OpenCommanderDriveMove-fbd531e19c99446795baab7d69ae79af.docx",
+            "google_writes": 1
+          },
+          "completed": {
+            "id": "bffc984ed30841329d7919f8c0f847b4",
+            "history_entries": 1,
+            "google_writes": 0
+          },
+          "undo": {
+            "google_writes": 1,
+            "history": 0,
+            "operation_id": "bffc984ed30841329d7919f8c0f847b4"
+          },
+          "repeat": {
+            "google_writes": 0,
+            "history": 0,
+            "operation_id": null
+          },
+          "verified_export_sha256_and_text": true,
+          "native_google_id_and_type_and_text_restored": true,
+          "previous_dropbox_destination_id_and_bytes_restored": false
+        }
+      }
+    },
+    "replace": {
+      "commit": "cc42e93",
+      "exe_sha256": "5585e72120a1c41f592fb8a766b4dc87565ef3a56cb7d8593e3e3b167c4befb8",
+      "matched_modules": {
+        "ui": "86d4fffc4741eb22e1f4c6265d165d99e83a9809665ff4cac2e2074213bae9f7",
+        "operations": "bff37b60012a7a71c2dbded39d69c47e36cd8f85306599b2ece569feeefa36fc",
+        "cloud_trash": "4dea68bfc07608021f220c2e422fd31ec90703da01d0eff5b1c7fbcd02bde513",
+        "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+        "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+        "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+        "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+        "resumable_copy": "f36c26d25056dd6347b637a9f3a669cb2ea805dfa3723e9073e5de7ec571bb0f",
+        "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+        "transfers_ui": "f45fd31190455c60a4f390c73042d6f6aff5c00eea0ede8da86e0c6202774a5b"
+      },
+      "outcomes": {
+        "replace": {
+          "prepared": {
+            "id": "83cb205a0fc24a56879078cffbabf6b6",
+            "sha256": "78a1fd98b6e191f74f4039ae46d738da8dc97b63c81e3eabfab0f4e3c8dccf85"
+          },
+          "secured": {
+            "id": "83cb205a0fc24a56879078cffbabf6b6",
+            "native_backup": ".OpenCommanderDriveMove-83cb205a0fc24a56879078cffbabf6b6.docx",
+            "google_writes": 1
+          },
+          "completed": {
+            "id": "2f32dd1c072e4c9a89480cb2b3b0ea53",
+            "history_entries": 1,
+            "google_writes": 0
+          },
+          "undo": {
+            "google_writes": 1,
+            "history": 0,
+            "operation_id": "2f32dd1c072e4c9a89480cb2b3b0ea53"
+          },
+          "repeat": {
+            "google_writes": 0,
+            "history": 0,
+            "operation_id": null
+          },
+          "verified_export_sha256_and_text": true,
+          "native_google_id_and_type_and_text_restored": true,
+          "previous_dropbox_destination_id_and_bytes_restored": true
+        }
+      }
+    },
+    "changed-before": {
+      "commit": "889cd11",
+      "exe_sha256": "f15362ac84473516a0c5743d2150a5d8b015903b3e7a1cc5b2775483840cec73",
+      "matched_modules": {
+        "ui": "86d4fffc4741eb22e1f4c6265d165d99e83a9809665ff4cac2e2074213bae9f7",
+        "operations": "bff37b60012a7a71c2dbded39d69c47e36cd8f85306599b2ece569feeefa36fc",
+        "cloud_trash": "69a8d624b3c53fbaf3bad3d28119bd52354e6fdcea7ee863e731cc3fbeb42b40",
+        "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+        "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+        "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+        "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+        "resumable_copy": "f36c26d25056dd6347b637a9f3a669cb2ea805dfa3723e9073e5de7ec571bb0f",
+        "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+        "transfers_ui": "f45fd31190455c60a4f390c73042d6f6aff5c00eea0ede8da86e0c6202774a5b"
+      },
+      "outcomes": {
+        "changed-before": {
+          "blocked": true,
+          "root_status": null,
+          "google_writes": 0,
+          "native_edit_same_id": true,
+          "dropbox_old_id_and_bytes_unchanged": true,
+          "cancelled_without_history": true
+        }
+      }
+    },
+    "changed-after": {
+      "commit": "cc42e93",
+      "exe_sha256": "5585e72120a1c41f592fb8a766b4dc87565ef3a56cb7d8593e3e3b167c4befb8",
+      "matched_modules": {
+        "ui": "86d4fffc4741eb22e1f4c6265d165d99e83a9809665ff4cac2e2074213bae9f7",
+        "operations": "bff37b60012a7a71c2dbded39d69c47e36cd8f85306599b2ece569feeefa36fc",
+        "cloud_trash": "4dea68bfc07608021f220c2e422fd31ec90703da01d0eff5b1c7fbcd02bde513",
+        "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+        "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+        "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+        "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+        "resumable_copy": "f36c26d25056dd6347b637a9f3a669cb2ea805dfa3723e9073e5de7ec571bb0f",
+        "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+        "transfers_ui": "f45fd31190455c60a4f390c73042d6f6aff5c00eea0ede8da86e0c6202774a5b"
+      },
+      "outcomes": {
+        "changed-after": {
+          "blocked": true,
+          "root_status": "published",
+          "google_writes": 0,
+          "native_edit_same_id": true,
+          "dropbox_export_sha256_preserved": true,
+          "dropbox_old_id_and_bytes_preserved": true
+        }
+      }
+    },
+    "cancel": {
+      "commit": "889cd11",
+      "exe_sha256": "f15362ac84473516a0c5743d2150a5d8b015903b3e7a1cc5b2775483840cec73",
+      "matched_modules": {
+        "ui": "86d4fffc4741eb22e1f4c6265d165d99e83a9809665ff4cac2e2074213bae9f7",
+        "operations": "bff37b60012a7a71c2dbded39d69c47e36cd8f85306599b2ece569feeefa36fc",
+        "cloud_trash": "69a8d624b3c53fbaf3bad3d28119bd52354e6fdcea7ee863e731cc3fbeb42b40",
+        "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+        "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+        "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+        "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+        "resumable_copy": "f36c26d25056dd6347b637a9f3a669cb2ea805dfa3723e9073e5de7ec571bb0f",
+        "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+        "transfers_ui": "f45fd31190455c60a4f390c73042d6f6aff5c00eea0ede8da86e0c6202774a5b"
+      },
+      "outcomes": {
+        "cancel": {
+          "prepared": {
+            "id": "0655615fe5464306a1c21194e4ae445c",
+            "sha256": "eba24ce978f7e7710fc3993aab06eebf7063ab0b7aa2de251a8015f3f145f4cd"
+          },
+          "published": {
+            "id": "0655615fe5464306a1c21194e4ae445c",
+            "backup": true,
+            "history_label": "copy"
+          },
+          "cancel": {
+            "google_writes": 0,
+            "history": 1,
+            "operation_id": null
+          },
+          "undo": {
+            "google_writes": 0,
+            "history": 0,
+            "operation_id": "a489db397e4d4c3798972ca6acd8a467"
+          },
+          "repeat": {
+            "google_writes": 0,
+            "history": 0,
+            "operation_id": null
+          },
+          "verified_export_sha256_and_text": true,
+          "native_google_id_and_type_and_text_restored": true,
+          "previous_dropbox_destination_id_and_bytes_restored": true
+        }
+      }
+    },
+    "cancel-renamed": {
+      "commit": "889cd11",
+      "exe_sha256": "f15362ac84473516a0c5743d2150a5d8b015903b3e7a1cc5b2775483840cec73",
+      "matched_modules": {
+        "ui": "86d4fffc4741eb22e1f4c6265d165d99e83a9809665ff4cac2e2074213bae9f7",
+        "operations": "bff37b60012a7a71c2dbded39d69c47e36cd8f85306599b2ece569feeefa36fc",
+        "cloud_trash": "69a8d624b3c53fbaf3bad3d28119bd52354e6fdcea7ee863e731cc3fbeb42b40",
+        "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+        "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+        "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+        "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+        "resumable_copy": "f36c26d25056dd6347b637a9f3a669cb2ea805dfa3723e9073e5de7ec571bb0f",
+        "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+        "transfers_ui": "f45fd31190455c60a4f390c73042d6f6aff5c00eea0ede8da86e0c6202774a5b"
+      },
+      "outcomes": {
+        "cancel-renamed": {
+          "prepared": {
+            "id": "c33c06b5a6444c7d97e6e88510fbf0b1",
+            "sha256": "8350bde2b1e2af3fd457b0a6ba7a78c516131b363ceb7df2280268b4114508fc"
+          },
+          "published": {
+            "id": "c33c06b5a6444c7d97e6e88510fbf0b1",
+            "backup": true,
+            "history_label": "copy"
+          },
+          "verified_google_rename_roundtrip_same_id": true,
+          "cancel": {
+            "google_writes": 0,
+            "history": 1,
+            "operation_id": null
+          },
+          "undo": {
+            "google_writes": 0,
+            "history": 0,
+            "operation_id": "765ae8596eae4ed39251c498ef433560"
+          },
+          "repeat": {
+            "google_writes": 0,
+            "history": 0,
+            "operation_id": null
+          },
+          "verified_export_sha256_and_text": true,
+          "native_google_id_and_type_and_text_restored": true,
+          "previous_dropbox_destination_id_and_bytes_restored": true
+        }
+      }
+    }
+  },
+  "metadata_only_variant": {
+    "commit": "889cd11",
+    "google_id_unchanged": true,
+    "google_numeric_version_increased": true,
+    "exported_text_unchanged": true,
+    "result": "blocked on resume before checking the Dropbox publication",
+    "application_message": "Cloud item or connection changed. Reload the folder."
+  },
+  "package": {
+    "commit": "889cd11",
+    "files": 677,
+    "zip_sha256": "55b67e7784f189107756cc93a243a4f8ae3862123bd6b22d9c026964d6bfb42e",
+    "zip_bytes": 115245884,
+    "exe_sha256": "f15362ac84473516a0c5743d2150a5d8b015903b3e7a1cc5b2775483840cec73",
+    "manifest_sha256": "038104d2c04ffa0caa50a4ae9ed239171e67d716eec2df8516e9fcf3fed60eb3"
+  },
+  "exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  }
+}
