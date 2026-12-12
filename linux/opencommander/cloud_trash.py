@@ -254,7 +254,7 @@ def drive_native_same_profile(main, selection, directory):
     return match is not None and match[0] == selection.profile
 
 
-def _drive_move_state(main, selection, destination, cancel):
+def _drive_move_state(main, selection, destination, cancel, *, private_name=None):
     from .cloud_listing import query
 
     binary = rclone_runtime.binary()
@@ -298,7 +298,8 @@ def _drive_move_state(main, selection, destination, cancel):
 
     observed = []
     for path in (source, destination):
-        if not path.name.isprintable() or path.name.casefold().startswith('.opencommander'):
+        if (not path.name.isprintable()
+                or path.name.casefold().startswith('.opencommander') and path.name != private_name):
             raise SafetyError(_CHANGED)
         if not selection.version[1] and path.suffix.casefold() != '.docx':
             raise SafetyError('Google-Dokumente behalten die DOCX-Endung / Native Google documents keep their .docx extension')
@@ -391,7 +392,7 @@ def _rename_drive_case(main, selection, start, end, parent_id, check_cancel):
         raise OSError('Google-Namensänderung nicht bestätigt / Google rename not confirmed')
 
 
-def _native_rename(engine, main, selection, destination, proof, *, tree=None, undo=False):
+def _native_rename(engine, main, selection, destination, proof, *, tree=None, private_name=None, undo=False):
     from .operations import UndoConflict, rename_new
     from .online_ui import mount_profile
     from .platform_support import validate_component
@@ -403,8 +404,9 @@ def _native_rename(engine, main, selection, destination, proof, *, tree=None, un
     validate_component(destination.name)
     mount_profile(main, selection.profile, engine.cancel)
     def state():
+        options = {'private_name': private_name} if private_name else {}
         return [(parent, _rename_binding(value))
-                for parent, value in _drive_move_state(main, selection, destination, engine.cancel)]
+                for parent, value in _drive_move_state(main, selection, destination, engine.cancel, **options)]
 
     current = state()
     if [parent for parent, _ in current] != proof:
@@ -441,6 +443,30 @@ def _native_rename(engine, main, selection, destination, proof, *, tree=None, un
     verify_tree(end)
 
 
+def _drive_rename_record(selection, destination, observed, tree, *, protected_target=False):
+    return dict(source=str(selection.path), destination=str(destination), kind='move', backup=None,
+                snapshot=None, reverted=False, drive_native=dict(
+                    selection=selection_record(selection), parents=[parent for parent, _ in observed],
+                    tree=tree, protected_target=protected_target))
+
+
+def _apply_drive_rename_record(engine, main, record, *, undo=False):
+    proof = record['drive_native']
+    selection = selection_from_record(proof['selection'])
+    destination = Path(record['destination'])
+    if (str(selection.path) != record['source'] or selection.profile not in main.online_profiles
+            or not drive_native_same_profile(main, selection, selection.path.parent)):
+        raise SafetyError(_CHANGED)
+    private_name = None
+    if proof.get('protected_target'):
+        if (not selection.version[1] or destination.parent != selection.path.parent
+                or not re.fullmatch(r'\.OpenCommanderDriveReplace-[a-f0-9]{32}', destination.name)):
+            raise SafetyError(_CHANGED)
+        private_name = destination.name
+    _native_rename(engine, main, selection, destination, proof['parents'], tree=proof.get('tree'),
+                   private_name=private_name, undo=undo)
+
+
 def rename_native_drive(engine, main, selection, destination, *, label='rename', job_id=None):
     from .operations import UndoConflict
     from .platform_support import validate_component
@@ -457,9 +483,7 @@ def rename_native_drive(engine, main, selection, destination, *, label='rename',
         if job_id:
             operation['id'] = job_id
         operation['error'] = 'Google-Bestätigung ausstehend / Waiting for Google confirmation'
-        record = dict(source=str(selection.path), destination=str(destination), kind='move', backup=None,
-                      snapshot=None, reverted=False, drive_native=dict(selection=selection_record(selection),
-                                                        parents=[parent for parent, _ in observed], tree=tree))
+        record = _drive_rename_record(selection, destination, observed, tree)
         with engine.history_lock:
             operation['records'].append(record)
             engine.save()  # Persist the provider IDs before the mutation.
@@ -467,15 +491,14 @@ def rename_native_drive(engine, main, selection, destination, *, label='rename',
         record, = operation['records']
         if record.get('drive_native', {}).get('selection') != selection_record(selection) or record['destination'] != str(destination):
             raise SafetyError(_CHANGED)
-    proof = record['drive_native']
-    _native_rename(engine, main, selection, destination, proof['parents'], tree=proof.get('tree'))
+    _apply_drive_rename_record(engine, main, record)
     with engine.history_lock:
         operation.pop('error', None)
         engine.save()
     return operation
 
 
-def undo_native_drive_rename(engine, record):
+def _drive_history_main(engine):
     from types import SimpleNamespace
     from PySide6.QtCore import QSettings
     from .external_cloud import read_windows_profiles
@@ -483,14 +506,102 @@ def undo_native_drive_rename(engine, record):
     options = QSettings(str(engine.state_dir / 'settings.ini'), QSettings.IniFormat)
     profiles, _ = read_windows_profiles(options.value('online_profiles', '[]'),
                                         options.value('online_profile_scope_version', 0))
-    main = SimpleNamespace(state_dir=engine.state_dir, online_profiles=profiles)
-    proof = record['drive_native']
-    selection = selection_from_record(proof['selection'])
-    destination = Path(record['destination'])
-    if (str(selection.path) != record['source'] or selection.profile not in profiles
-            or not drive_native_same_profile(main, selection, selection.path.parent)):
+    return SimpleNamespace(state_dir=engine.state_dir, online_profiles=profiles)
+
+
+def undo_native_drive_rename(engine, record):
+    _apply_drive_rename_record(engine, _drive_history_main(engine), record, undo=True)
+
+
+def _plan_drive_folder_replacement(engine, main, job, selection, destination):
+    observed = _drive_move_state(main, selection, destination, engine.cancel)
+    original, displaced = (value for _, value in observed)
+    match = profile_at_path(main, destination, {'drive'})
+    if (original != selection.version or not displaced or not displaced[1] or not displaced[0]
+            or displaced[0] == original[0] or not match or match[0] != selection.profile
+            or not re.fullmatch(r'[a-f0-9]{32}', job['id'])):
+        raise SafetyError('Google-Quell- oder Zielordner geändert / Google source or target folder changed')
+    target = Selection(destination, destination.name, selection.profile, match[1], displaced, selection.identity)
+    backup = destination.with_name('.OpenCommanderDriveReplace-' + job['id'])
+    backup_state = _drive_move_state(main, target, backup, engine.cancel, private_name=backup.name)
+    if [value for _, value in backup_state] != [displaced, None]:
         raise SafetyError(_CHANGED)
-    _native_rename(engine, main, selection, destination, proof['parents'], tree=proof.get('tree'), undo=True)
+    return dict(
+        phase='planned',
+        displaced=_drive_rename_record(target, backup, backup_state,
+                                       _drive_rename_tree(main, target, destination, engine.cancel),
+                                       protected_target=True),
+        incoming=_drive_rename_record(selection, destination, observed,
+                                      _drive_rename_tree(main, selection, selection.path, engine.cancel)))
+
+
+def replace_drive_folder(engine, main, job, selection, destination):
+    """Move both provider objects in place and journal each confirmed boundary."""
+    plan = job.get('drive_replacement')
+    if plan is None:
+        plan = _plan_drive_folder_replacement(engine, main, job, selection, destination)
+        job['drive_replacement'] = plan
+        engine.transfers.save(job)
+    previous, incoming = plan['displaced'], plan['incoming']
+    if (incoming['drive_native']['selection'] != selection_record(selection)
+            or incoming['destination'] != str(destination) or previous['source'] != str(destination)
+            or Path(previous['destination']).name != '.OpenCommanderDriveReplace-' + job['id']):
+        raise SafetyError(_CHANGED)
+    if plan['phase'] == 'planned':
+        _apply_drive_rename_record(engine, main, previous)
+        plan['phase'] = 'backed_up'
+        engine.transfers.save(job)
+    if plan['phase'] != 'backed_up':
+        raise SafetyError(_CHANGED)
+    _verify_drive_replacement_backup(engine, main, previous)
+    _apply_drive_rename_record(engine, main, incoming)
+    with engine.history_lock:
+        operation = next((row for row in engine.history if row['id'] == job['id']), None)
+        if operation is None:
+            operation = engine.begin('move')
+            operation.update(id=job['id'], records=[previous, incoming])
+            engine.save()
+        elif operation['records'] != [previous, incoming]:
+            raise SafetyError(_CHANGED)
+    return operation
+
+
+def _verify_drive_replacement_backup(engine, main, record):
+    from .operations import UndoConflict
+
+    proof = record['drive_native']
+    displaced = selection_from_record(proof['selection'])
+    backup = Path(record['destination'])
+    if _drive_rename_tree(main, displaced, backup, engine.cancel) != proof['tree']:
+        raise UndoConflict('drive_backup_changed', backup,
+                           'Google-Sicherung geändert / Google recovery folder changed')
+
+
+def preflight_drive_replacement_undo(engine, operation):
+    if len(operation['records']) == 2:
+        previous, incoming = operation['records']
+        if previous.get('drive_native', {}).get('protected_target') and incoming.get('drive_native'):
+            _verify_drive_replacement_backup(engine, _drive_history_main(engine), previous)
+
+
+def discard_drive_replacement(engine, job):
+    plan = job['drive_replacement']
+    main = _drive_history_main(engine)
+    rollback = engine.fork()  # Discard still needs to run after the worker's cancel signal.
+    phase = job.get('discard_pending')
+    if phase not in ('drive-source', 'drive-backup'):
+        phase = 'drive-source' if plan['phase'] == 'backed_up' else 'drive-backup'
+        job['discard_pending'] = phase
+        engine.transfers.save(job)
+    if phase == 'drive-source':
+        _verify_drive_replacement_backup(rollback, main, plan['displaced'])
+        _apply_drive_rename_record(rollback, main, plan['incoming'], undo=True)
+        job['discard_pending'] = 'drive-backup'
+        engine.transfers.save(job)
+    _apply_drive_rename_record(rollback, main, plan['displaced'], undo=True)
+    with engine.history_lock:
+        engine.history[:] = [row for row in engine.history if row['id'] != job['id']]
+        engine.save()
 
 
 def drive_export_record(engine, selection):

@@ -1562,11 +1562,12 @@ class MainWindow(QMainWindow):
                         guard['mount'] = identity
             engine.drive_copy_validator = None
             if job.get('drive_rename'):
-                from .cloud_trash import rename_native_drive, selection_from_record
+                from .cloud_trash import rename_native_drive, replace_drive_folder, selection_from_record
                 from .resumable_copy import destination_mount_matches
                 selection = selection_from_record(job['drive_rename'])
                 if (not destination_mount_matches(job) or job['sources'] != [str(selection.path)]
-                        or not job.get('move') or job['conflict'] != 'keep'):
+                        or not job.get('move') or job['conflict'] not in ('keep', 'replace')
+                        or job['conflict'] == 'replace' and not selection.version[1]):
                     raise SafetyError('Gespeicherter Google-Auftrag wurde geändert / Saved Google transfer changed')
                 directory = Path(job['directory'])
                 if selection.version[1] and directory.is_relative_to(selection.path):
@@ -1576,14 +1577,18 @@ class MainWindow(QMainWindow):
                     if same_directory:
                         engine.transfers.delete(identifier)
                         return
-                    job['drive_rename_target'] = str(unique_path(directory, selection.name))
+                    job['drive_rename_target'] = str(directory / selection.name if job['conflict'] == 'replace'
+                                                     else unique_path(directory, selection.name))
                 destination = Path(job['drive_rename_target'])
                 if destination.parent != directory:
                     raise SafetyError('Gespeichertes Google-Ziel wurde geändert / Saved Google target changed')
                 job['operation'] = identifier
                 engine.transfers.save(job)
-                operation = rename_native_drive(engine, self, selection, destination,
-                                                label='rename' if same_directory else 'move', job_id=identifier)
+                if job['conflict'] == 'replace':
+                    operation = replace_drive_folder(engine, self, job, selection, destination)
+                else:
+                    operation = rename_native_drive(engine, self, selection, destination,
+                                                    label='rename' if same_directory else 'move', job_id=identifier)
                 engine.transfers.delete(identifier)
                 return operation
             if job.get('drive_export'):
@@ -1923,7 +1928,7 @@ class MainWindow(QMainWindow):
         if mode:
             from .cloud_trash import selection_record
             from .online_ui import mount_path
-            if drive_rename and mode != 'keep':
+            if drive_rename and mode != 'keep' and not drive_rename.version[1]:
                 self.status.setText('Für dieses Google-Objekt bitte »Beide behalten« wählen oder einen freien Zielnamen verwenden. / '
                                     'Choose Keep both or use a free destination name for this Google item.')
                 return

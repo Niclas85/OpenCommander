@@ -762,6 +762,11 @@ def discard(engine, identifier):
 
 
 def _discard(engine, job):
+    if job.get('drive_replacement'):
+        from .cloud_trash import discard_drive_replacement
+        discard_drive_replacement(engine, job)
+        engine.transfers.delete(job['id'])
+        return
     if any(root.get('staging') for root in job.get('roots') or []):
         if any(guard['path'] == job['directory'] and legacy_mapped_share(guard) for guard in job['guards']):
             raise SafetyError(unbound_smb_message(job['directory']))

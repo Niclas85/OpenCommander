@@ -61,6 +61,8 @@ def resources(job):
     targets += [Path(root['target']) for root in job.get('roots') or [] if root.get('target')]
     if job.get('drive_rename_target'):
         targets.append(Path(job['drive_rename_target']))
+    if job.get('drive_rename') and job.get('conflict') == 'replace':
+        targets.append(Path(job['directory']) / ('.OpenCommanderDriveReplace-' + job['id']))
     paths = sources + [(p, True) for p in targets]
     return paths + [(normalized(p), write) for p, write in paths]
 
