@@ -182,3 +182,48 @@ def test_verified_drive_read_rejects_changed_content_type(drive, monkeypatch):
     monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args: [native])
     with pytest.raises(SafetyError, match='Cloud item or connection changed'):
         cloud_trash.verify_read_selection(main, selection, Event())
+
+
+
+@pytest.mark.parametrize('mode', ['single', 'folder'])
+def test_drive_binary_inventory_and_staging_reject_provider_replacement(drive, monkeypatch, tmp_path, mode):
+    from hashlib import md5
+    from threading import Event
+    from opencommander import cloud_listing
+
+    main, _, _, entry, info = drive
+    cancel = Event()
+    data = b'binary data'
+    row = dict(info, Size=len(data), Hashes={'md5': md5(data, usedforsecurity=False).hexdigest()},
+               Metadata={'content-type': 'application/octet-stream'})
+    native = dict(row, Metadata={'content-type': 'application/vnd.google-apps.document'})
+    root = dict(info, ID='folder-7', Name='Folder', Path='Folder', IsDir=True, Size=-1)
+    source = entry.path if mode == 'single' else entry.path.parent / 'Folder'
+    published = tmp_path / 'payload'
+    if mode == 'folder':
+        published.mkdir()
+    staged = published if mode == 'single' else published / row['Name']
+    staged.write_bytes(data)
+    provider_row = row
+
+    def query(command, *_args, **_kwargs):
+        assert '--metadata' in command and 'MD5' in command
+        if mode == 'folder' and '--recursive' not in command:
+            return [root]
+        return [provider_row]
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    displayed = cloud_trash.version(row if mode == 'single' else root, kind='drive')
+    fingerprint, inventory = cloud_trash.drive_copy_inventory(main, source, cancel, selected_version=displayed)
+    assert cloud_trash.drive_copy_inventory(main, source, cancel)[0] == fingerprint
+    cloud_trash.verify_drive_copy_payload(published, inventory, lambda: None)
+
+    # A same-size substitute that happens after the staged copy began cannot publish.
+    staged.write_bytes(b'different!!')
+    with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+        cloud_trash.verify_drive_copy_payload(published, inventory, lambda: None)
+    provider_row = native
+    with pytest.raises(SafetyError, match='Cloud item or connection changed|explicit export'):
+        cloud_trash.drive_copy_inventory(main, source, cancel, selected_version=displayed)
+    assert staged.read_bytes() == b'different!!'

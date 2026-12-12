@@ -996,6 +996,9 @@ def transfer(engine, identifier):
                 if not destination_mount_matches(job):
                     raise SafetyError('Ziellaufwerk fehlt oder wurde ersetzt / Destination drive missing or replaced: ' +
                                       job['directory'])
+                validator = getattr(engine, 'drive_copy_validator', None)
+                if validator is not None:
+                    validator(source, stage / 'payload')
                 engine.report_transfer('publishing', source.name)
                 check_destination_identity(job)
                 root['status'] = 'publishing'

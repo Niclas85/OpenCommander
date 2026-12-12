@@ -1545,6 +1545,41 @@ class MainWindow(QMainWindow):
                         if identity is None or identity['root'] != str(root) or identity['filesystem'] != 'fuse.rclone':
                             raise SafetyError('Online-Laufwerk fehlt / Cloud mount missing')
                         guard['mount'] = identity
+            engine.drive_copy_validator = None
+            if os.name == 'nt' and not job.get('move') and any(row['kind'] == 'drive' for row in job['profiles']):
+                from .cloud_trash import drive_copy_inventory, verify_drive_copy_payload
+                from .provider_mounts import mount_namespace_path
+                saved = job.get('drive_copy_fingerprints', {})
+                selections = job.get('drive_copy_selections', {})
+                roots = job['roots']
+                pending = job['sources'] if roots is None else (
+                    root['source'] for root in roots if root['status'] in ('pending', 'copying', 'publishing'))
+                snapshots = {}
+                for source in pending:
+                    path = mount_namespace_path(source)
+                    version = selections.get(str(path))
+                    proof = drive_copy_inventory(self, path, engine.cancel, selected_version=version)
+                    if proof is None:
+                        if str(path) in saved:
+                            raise SafetyError('Google-Drive-Quelle geändert / Google Drive source changed')
+                        continue
+                    fingerprint, inventory = proof
+                    if saved.get(str(path), fingerprint) != fingerprint:
+                        raise SafetyError('Google-Drive-Quelle geändert / Google Drive source changed')
+                    saved[str(path)] = fingerprint
+                    snapshots[path] = inventory
+                job['drive_copy_fingerprints'] = saved
+
+                def verify_drive_copy(source, payload):
+                    path = mount_namespace_path(source)
+                    if path not in snapshots:
+                        return
+                    verify_drive_copy_payload(payload, snapshots[path], engine.check_cancel)
+                    latest = drive_copy_inventory(self, path, engine.cancel, selected_version=selections.get(str(path)))
+                    if latest is None or latest[0] != saved[str(path)]:
+                        raise SafetyError('Google-Drive-Quelle geändert / Google Drive source changed')
+
+                engine.drive_copy_validator = verify_drive_copy
             engine.transfers.save(job)
         except Exception as error:
             if engine.cancel.is_set():
@@ -1823,8 +1858,16 @@ class MainWindow(QMainWindow):
                         if not remote_location(root):
                             guard['mount'] = None
             try:
+                drive_selections = {}
+                if os.name == 'nt' and not move and any(profile['kind'] == 'drive' for profile in profiles):
+                    from .provider_mounts import mount_namespace_path
+                    chosen = set(paths)
+                    drive_selections = {str(mount_namespace_path(entry.path)): entry.provider_version
+                                        for entry in pane.model.entries
+                                        if entry.path in chosen and entry.provider_version}
                 job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move,
-                                                   destination_before_conflict=destination_before_conflict)
+                                                   destination_before_conflict=destination_before_conflict,
+                                                   drive_copy_selections=drive_selections)
             except Exception as error:
                 self.status.setText(str(error))
                 return

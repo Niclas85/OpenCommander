@@ -229,6 +229,109 @@ def read_selected_directory_size(main, selection, cancel):
         return result
 
 
+def drive_copy_inventory(main, path, cancel, *, selected_version=None):
+    """Read the identities and binary checksums of a managed Drive copy source."""
+    from .cloud_listing import query
+    from .provider_mounts import mount_namespace_path
+
+    path = mount_namespace_path(path)
+    matched = profile_at_path(main, path, {'drive'})
+    if not matched or matched[0].get('external'):
+        return None
+    profile, relative = matched
+    config = config_for(main, profile)
+    identity = _identity(config, profile)
+    binary = rclone_runtime.binary()
+    if not binary or not relative:
+        raise SafetyError(_CHANGED)
+    deadline = time.monotonic() + 45
+
+    def rows(folder, *, recursive=False):
+        flags = ['--recursive'] if recursive else []
+        return query([binary, '--config', str(config), 'lsjson', '--metadata',
+                      '--hash-type', 'MD5', '--contimeout', '8s', '--timeout', '20s',
+                      '--retries', '1', '--low-level-retries', *flags, '--', remote_for(profile, folder)],
+                     cancel, deadline, environment=_environment(), provider_kind='drive')
+
+    parent = PurePosixPath(relative).parent.as_posix()
+    matches = [row for row in rows('' if parent == '.' else parent)
+               if isinstance(row.get('Name'), str) and row['Name'].casefold() == path.name.casefold()]
+    if len(matches) != 1 or matches[0].get('Path') != path.name:
+        raise SafetyError(_CHANGED)
+    root = matches[0]
+    if selected_version is not None and version(root, kind='drive') != tuple(selected_version):
+        raise SafetyError(_CHANGED)
+    inventory = {}
+    names = set()
+    items = [('.', root)]
+    if root.get('IsDir') is True:
+        items.extend((row.get('Path'), row) for row in rows(relative, recursive=True))
+    for name, row in items:
+        if (not isinstance(name, str) or '\\' in name or '\x00' in name
+                or (name != '.' and any(part in ('', '.', '..') for part in name.split('/')))
+                or name.casefold() in names):
+            raise SafetyError(_CHANGED)
+        names.add(name.casefold())
+        observed = version(row, kind='drive')
+        identifier, directory, size, _, content_type = observed
+        if not identifier or type(directory) is not bool:
+            raise SafetyError(_CHANGED)
+        checksum = None
+        if not directory:
+            if (isinstance(content_type, str) and content_type.startswith('application/vnd.google-apps.')
+                    or type(size) is int and size < 0):
+                raise SafetyError('Google-Dokument muss ausdrücklich exportiert werden. «Öffnen mit …» verwenden / '
+                                  'A native Google document requires an explicit export. Use Open with: '
+                                  + str(path if name == '.' else path / name))
+            hashes = row.get('Hashes')
+            checksum = hashes.get('md5', hashes.get('MD5')) if isinstance(hashes, dict) else None
+            if (type(size) is not int or not isinstance(checksum, str)
+                    or not re.fullmatch(r'[0-9a-fA-F]{32}', checksum)):
+                raise SafetyError('Google-Drive-Datei nicht als Binärdatei bestätigt / '
+                                  'Could not verify a binary Google Drive file: '
+                                  + str(path if name == '.' else path / name))
+        inventory[name] = (observed, checksum.lower() if checksum else None)
+    if (profile_at_path(main, path, {'drive'}) != matched or _identity(config, profile) != identity):
+        raise SafetyError(_CHANGED)
+    fingerprint = sha256(json.dumps([identity, inventory], sort_keys=True, ensure_ascii=True).encode()).hexdigest()
+    return fingerprint, inventory
+
+
+def verify_drive_copy_payload(payload, inventory, check_cancel):
+    """Verify staged bytes against Drive, independent of the mounted source."""
+    from hashlib import md5
+    from .operations import is_link
+    from .platform_support import native_path
+
+    def walk(path, name):
+        check_cancel()
+        if is_link(path) or name not in inventory:
+            raise SafetyError(_CHANGED)
+        observed, checksum = inventory[name]
+        if observed[1]:
+            if not path.is_dir():
+                raise SafetyError(_CHANGED)
+            for child in path.iterdir():
+                relative = child.name if name == '.' else name + '/' + child.name
+                walk(child, relative)
+        else:
+            if not path.is_file() or path.stat().st_size != observed[2]:
+                raise SafetyError(_CHANGED)
+            digest = md5(usedforsecurity=False)
+            with path.open('rb') as stream:
+                for block in iter(lambda: stream.read(1024**2), b''):
+                    check_cancel()
+                    digest.update(block)
+            if digest.hexdigest() != checksum:
+                raise SafetyError(_CHANGED)
+        seen.add(name)
+
+    seen = set()
+    walk(native_path(payload), '.')
+    if seen != set(inventory):
+        raise SafetyError(_CHANGED)
+
+
 def move_to_trash(main, engine, selections):
     operation = engine.begin('provider_trash')
     try:
