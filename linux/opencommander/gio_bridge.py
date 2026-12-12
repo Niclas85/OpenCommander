@@ -174,6 +174,9 @@ def mounted_webdav_path(uri, rows):
 def main():
     request = json.load(sys.stdin)
     action = request['action']
+    if action == 'transfer-conflicts':
+        from transfer_store import probe_conflicts
+        return probe_conflicts(request['id']['directory'], request['id']['names'])
     if action == 'scan':
         result = []
         with os.scandir(request['id']) as stream:

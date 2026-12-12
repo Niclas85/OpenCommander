@@ -49,6 +49,62 @@ def test_drop_job_rejects_replaced_endpoint_before_first_mutation(fixture, chang
         assert not list(target.iterdir())
 
 
+@pytest.mark.parametrize('changed_at', ['before_publish', 'during_backup'])
+def test_replacement_preserves_a_destination_changed_after_approval(fixture, monkeypatch, changed_at):
+    from opencommander import operations
+    from opencommander.transfer_store import probe_conflicts
+
+    engine, source, target = fixture
+    file = source / 'Proof.txt'
+    file.write_bytes(b'new upload')
+    existing = target / file.name
+    existing.write_bytes(b'approved file')
+    proof = probe_conflicts(target, [file.name])[file.name]
+    job = engine.transfers.create([file], target, 'keep', move=True, replacements={str(file): proof})
+    original = operations.rename_new
+
+    def change_target():
+        existing.rename(source / 'Original.txt')
+        existing.write_bytes(b'unrelated data')
+
+    if changed_at == 'before_publish':
+        change_target()
+    else:
+        def switch_during_backup(origin, destination):
+            if origin == existing and destination.name == 'previous':
+                change_target()
+            original(origin, destination)
+        monkeypatch.setattr(operations, 'rename_new', switch_during_backup)
+    reopened = FileEngine(engine.state_dir)
+    with pytest.raises(SafetyError, match='Conflict destination changed'):
+        run(reopened, job)
+    saved = reopened.transfers.get(job['id'])
+    assert saved['status'] == 'blocked' and saved['roots'][0]['status'] == 'copying'
+    assert existing.read_bytes() == b'unrelated data' and file.read_bytes() == b'new upload'
+    assert (source / 'Original.txt').read_bytes() == b'approved file' and not reopened.history
+    discard(reopened, job['id'])
+    assert not reopened.transfers.jobs() and list(target.iterdir()) == [existing]
+
+
+def test_replacement_undo_validates_backup_before_touching_destination(fixture):
+    from opencommander.transfer_store import probe_conflicts
+
+    engine, source, target = fixture
+    file = source / 'Proof.txt'
+    file.write_bytes(b'replacement content')
+    existing = target / file.name
+    existing.write_bytes(b'previous content')
+    proof = probe_conflicts(target, [file.name])[file.name]
+    job = engine.transfers.create([file], target, 'keep', replacements={str(file): proof})
+    operation = run(engine, job)
+    [record] = operation['records']
+    Path(record['backup']).write_bytes(b'modified backup content')
+    with pytest.raises(SafetyError, match='replaced file changed'):
+        FileEngine(engine.state_dir).undo()
+    assert existing.read_bytes() == b'replacement content'
+    assert Path(record['backup']).read_bytes() == b'modified backup content'
+
+
 def test_rejected_publication_resumes_complete_staging_without_recopy(fixture,monkeypatch):
     import errno
     engine,source,target=fixture

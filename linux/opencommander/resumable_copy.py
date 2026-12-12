@@ -13,7 +13,7 @@ import stat
 import tempfile
 import time
 
-from .operations import (Cancelled, SafetyError, exists, selected_roots,
+from .operations import (Cancelled, ConflictChanged, SafetyError, exists, selected_roots,
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot)
 from .transfer_store import mount_identity, verify_drop
 from .platform_support import is_link, canonical_path
@@ -579,6 +579,7 @@ def transfer(engine, identifier):
             if root['status'] in ('publishing', 'renaming', 'source-moving'):
                 raise SafetyError(f'Unterbrochene Veröffentlichung prüfen / Inspect interrupted publication: {root["target"]}\n{root["staging"]}')
             read_source = source
+            replacement = job.get('replacements', {}).get(str(source))
             export_proof = None
             drive_binding = job.get('drive_files', {}).get(str(source))
             if drive_binding is not None and root['status'] in ('pending', 'copying'):
@@ -603,7 +604,8 @@ def transfer(engine, identifier):
                     engine.transfer_metrics['files_done'] += root['files']
                     store.save(job)
                     continue
-                target = unique_path(directory, source.name) if job['conflict'] == 'keep' or source == preferred else preferred
+                replace = replacement is not None or job['conflict'] == 'replace'
+                target = preferred if replace and source != preferred else unique_path(directory, source.name)
                 if job.get('legacy_staging'):
                     stage = Path(job['legacy_staging'])
                     if stage.parent != directory or not stage.name.startswith('.OpenCommanderTransfer-') or is_link(stage) or not stage.is_dir():
@@ -614,7 +616,7 @@ def transfer(engine, identifier):
                     stage = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=directory))
                 root.update(status='copying', staging=str(stage), target=str(target))
                 store.save(job)
-                if move and not retain_drive and not exists(target):
+                if move and not retain_drive and replacement is None and not exists(target):
                     root['status'] = 'renaming'
                     store.save(job)
                     try:
@@ -656,7 +658,15 @@ def transfer(engine, identifier):
                 engine.report_transfer('publishing', source.name)
                 root['status'] = 'publishing'
                 store.save(job)
-                backup = engine.publish(stage / 'payload', target, job['conflict'] == 'replace' and source != target)
+                replace = target != source and (replacement is not None or job['conflict'] == 'replace')
+                options = {'expected': replacement} if replacement is not None else {}
+                try:
+                    backup = engine.publish(stage / 'payload', target, replace, **options)
+                except (Cancelled, ConflictChanged):
+                    if replacement is not None and exists(stage / 'payload') and not exists(stage / 'previous'):
+                        root['status'] = 'copying'
+                        store.save(job)
+                    raise
                 root.update(status='published', backup=str(backup) if backup else None)
                 store.save(job)
             elif root['status'] == 'published' and not (retain_drive and drive_folder is not None):
@@ -684,8 +694,16 @@ def transfer(engine, identifier):
                 google_relocation.retain_exported_source(engine, record, pin, frozen, f'{identifier}-{index}',
                     lambda: native_destination(engine, job, index, root, operation, expected_tree))
             else:
-                if not any(record['destination'] == str(target) for record in operation['records']):
+                record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
+                if record is None:
                     engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy', root.get('backup'), cancellable=True)
+                    record = operation['records'][-1]
+                if replacement is not None and record['backup']:
+                    backup_proof = recorded_snapshot(record, Path(record['backup']), engine.check_cancel)
+                    if backup_proof is None or ('backup_snapshot' in record and record['backup_snapshot'] != backup_proof):
+                        raise SafetyError('Konfliktsicherung geändert. / Conflict backup changed.')
+                    record['backup_snapshot'] = backup_proof
+                    engine.save()
                 if move and root['status'] in ('published', 'cleanup'):
                     finish_move(engine, job, index, root, operation)
             root['status'] = 'done'

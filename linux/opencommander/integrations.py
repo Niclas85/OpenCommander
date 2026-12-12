@@ -74,7 +74,7 @@ def invoke(action='list', identifier='', cancel=None):
     if action in ('browse-shares', 'connect-location'):
         validate_uri(identifier)
         timeout = 120  # Includes the desktop's interactive credentials prompt.
-    elif action in ('list', 'scan', 'properties', 'directory-size'):
+    elif action in ('list', 'scan', 'properties', 'directory-size', 'transfer-conflicts'):
         timeout = 15
     result = subprocess.run(['/usr/bin/python3', str(Path(__file__).with_name('gio_bridge.py'))],
                             input=json.dumps({'action': action, 'id': identifier}),

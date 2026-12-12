@@ -866,6 +866,7 @@ class MainWindow(QMainWindow):
         self.busy = False
         self.operation_running = False
         self.operation_queue = []
+        self.pending_transfer_checks = set()
         self.active_transfer_id = None
         self.transfers_paused = False
         self.cancel_requested = False
@@ -1364,19 +1365,23 @@ class MainWindow(QMainWindow):
         task.signals.result.connect(lambda *_: self.tasks.discard(task), Qt.QueuedConnection)
         self.operation_pool.start(task)
 
-    def conflict_mode(self, paths, directory):
-        if remote_location(directory) or any(remote_location(p) for p in paths):
-            return 'keep'  # Resolve collisions in the worker, never stat a provider on the GUI thread.
-        if not any(exists(Path(directory) / Path(p).name) and Path(p) != Path(directory) / Path(p).name for p in paths):
-            return 'keep'
+    def transfer_conflict_choice(self, name, directory, can_replace):
         dialog = QMessageBox(self)
-        dialog.setWindowTitle(self.tr_key('copy'))
-        dialog.setText(self.tr_key('conflict'))
+        german = self.language == 'de'
+        dialog.setWindowTitle('Name bereits vorhanden' if german else 'Name already exists')
+        dialog.setTextFormat(Qt.PlainText)
+        dialog.setText(name + '\n' + str(directory))
         keep = dialog.addButton(self.tr_key('keep'), QMessageBox.AcceptRole)
-        replace = dialog.addButton(self.tr_key('replace'), QMessageBox.DestructiveRole)
-        dialog.addButton(self.tr_key('cancel'), QMessageBox.RejectRole)
+        replace = dialog.addButton(self.tr_key('replace'), QMessageBox.DestructiveRole) if can_replace else None
+        skip = dialog.addButton('Überspringen' if german else 'Skip', QMessageBox.ActionRole)
+        cancel = dialog.addButton(self.tr_key('cancel'), QMessageBox.RejectRole)
+        dialog.setDefaultButton(keep)
+        dialog.setEscapeButton(cancel)
         dialog.exec()
-        return 'keep' if dialog.clickedButton() == keep else 'replace' if dialog.clickedButton() == replace else None
+        chosen = dialog.clickedButton()
+        if chosen is None:
+            return None
+        return {keep: 'keep', replace: 'replace', skip: 'skip'}.get(chosen)
 
     def transfer(self, move=False, paths=None, directory=None, after=None, *, drop=None, source_entries=None):
         if self.closing or (self.busy and not self.operation_running):
@@ -1440,7 +1445,7 @@ class MainWindow(QMainWindow):
                 except SafetyError as error:
                     self.status.setText(str(error))
                     return
-        from .transfer_store import verify_drop
+        from .transfer_store import capture_drop, guards_for, probe_conflicts, verify_drop
         try:
             if drop is not None:
                 verify_drop(drop, directory, paths)
@@ -1472,22 +1477,49 @@ class MainWindow(QMainWindow):
         except SafetyError as error:
             self.status.setText(str(error))
             return
-        mode = self.conflict_mode(paths, directory)
-        if mode:
-            from .transfer_store import guards_for
+        online_target = remote_location(directory)
+        if online_target and drop is None:
+            try:
+                drop = capture_drop((path for path in paths if str(path) not in exports), directory)
+            except OSError as error:
+                self.status.setText(str(error))
+                return
+        guards = guards_for(tuple(path for path in paths if str(path) not in exports) + (directory,))
+
+        def schedule(conflicts):
+            if self.closing or (self.busy and not self.operation_running):
+                return
+            sources, replacements, approved_names = [], {}, set()
+            for path in paths:
+                proof = conflicts.get(path.name)
+                if proof is not None and path != directory / path.name:
+                    key = path.name.casefold()
+                    choice = self.transfer_conflict_choice(path.name, directory, key not in approved_names)
+                    if choice is None:
+                        self.status.setText('Übertragung abgebrochen.' if self.language == 'de' else 'Transfer cancelled.')
+                        return
+                    if choice == 'skip':
+                        continue
+                    if choice == 'replace':
+                        replacements[str(path)] = proof
+                        approved_names.add(key)
+                sources.append(path)
+            if not sources:
+                self.status.setText('Auswahl übersprungen.' if self.language == 'de' else 'Selection skipped.')
+                return
             from .online_ui import mount_path
             if drop is not None:
                 try:
-                    verify_drop(drop, directory, paths)
+                    verify_drop(drop, directory, sources)
                 except SafetyError as error:
                     self.status.setText(str(error))
                     return
-            endpoints = tuple(path for path in paths if str(path) not in exports) + (directory,)
-            guards = guards_for(endpoints)
+            retained_sources = set(map(str, sources))
+            retained_guards = [guard for guard in guards if guard['path'] in retained_sources or guard['path'] == str(directory)]
             profiles = []
             for profile in self.online_profiles:
                 root = mount_path(self.state_dir, profile['id'])
-                matching = [guard for guard in guards if Path(guard['path']) == root or root in Path(guard['path']).parents]
+                matching = [guard for guard in retained_guards if Path(guard['path']) == root or root in Path(guard['path']).parents]
                 if matching:
                     profiles.append(dict(id=profile['id'], kind=profile['kind'], root=str(root), remote_directory=profile.get('remote_directory', '')))
                     for guard in matching:
@@ -1495,13 +1527,46 @@ class MainWindow(QMainWindow):
                         if not remote_location(root):
                             guard['mount'] = None
             try:
-                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move, drop=drop,
-                                                   exports=exports, drive_files=drive_files, drive_folders=drive_folders,
-                                                   native_move=native_move, target_config=target_config)
+                queue_exports = {path: value for path, value in exports.items() if path in retained_sources}
+                queue_folders = {path: value for path, value in drive_folders.items() if path in retained_sources}
+                job = self.engine.transfers.create(sources, directory, 'keep', retained_guards, profiles, move=move, drop=drop,
+                    exports=queue_exports, drive_files={path: value for path, value in drive_files.items() if path in retained_sources},
+                    drive_folders=queue_folders, native_move=native_move and bool(queue_exports or queue_folders),
+                    target_config=target_config, replacements=replacements)
             except Exception as error:
                 self.status.setText(str(error))
                 return
             self.run_operation(None, after, transfer_id=job['id'])
+
+        names = [path.name for path in paths if path != directory / path.name]
+        if not online_target:
+            try:
+                conflicts = probe_conflicts(directory, names)
+            except OSError as error:
+                self.status.setText(str(error))
+                return
+            schedule(conflicts)
+            return
+        from .integrations import invoke
+        request = frozenset(paths), directory, move
+        if request in self.pending_transfer_checks:
+            return
+        self.pending_transfer_checks.add(request)
+        self.status.setText('Zielnamen werden geprüft …' if self.language == 'de' else 'Checking destination names …')
+        task = Task(lambda: invoke('transfer-conflicts', dict(directory=str(directory), names=names)))
+
+        def checked(conflicts, error):
+            try:
+                if not self.closing:
+                    if error:
+                        self.status.setText(str(error))
+                    else:
+                        schedule(conflicts)
+            finally:
+                self.pending_transfer_checks.discard(request)
+
+        task.signals.result.connect(checked, Qt.QueuedConnection)
+        self.start_background(task)
 
     def file_drop_offer(self, event):
         if self.closing or (self.busy and not self.operation_running):
@@ -1588,14 +1653,12 @@ class MainWindow(QMainWindow):
             effect = bytes(mime.data('application/x-qt-windows-mime;value="Preferred DropEffect"'))
             move = move or (len(effect) == 4 and int.from_bytes(effect, 'little') == 2)
         paths, directory = [Path(url.toLocalFile()) for url in urls], self.active.directory
-        mode = self.conflict_mode(paths, directory)
-        if mode:
-            before = [u.toString() for u in urls]
-            def finished(_):
-                current = QApplication.clipboard().mimeData()
-                if move and current and [u.toString() for u in current.urls()] == before:
-                    QApplication.clipboard().clear()
-            self.transfer(move, paths, directory, finished)
+        before = [u.toString() for u in urls]
+        def finished(_):
+            current = QApplication.clipboard().mimeData()
+            if move and current and [u.toString() for u in current.urls()] == before:
+                QApplication.clipboard().clear()
+        self.transfer(move, paths, directory, finished)
 
     def selected_one(self):
         selected = self.active.selected()

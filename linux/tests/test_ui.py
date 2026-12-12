@@ -1565,18 +1565,96 @@ def test_drop_rechecks_target_after_conflict_dialog(window, app, monkeypatch):
     target = right.directory
     original = target.with_name('previous-target')
     source = left.directory / 'Grüße.txt'
+    (target / source.name).write_text('previous destination')
 
-    def replace_target(paths, directory):
+    def replace_target(name, directory, can_replace):
+        assert name == source.name and can_replace
         assert directory == target
         target.rename(original)
         target.mkdir()
         return 'replace'
 
-    monkeypatch.setattr(window, 'conflict_mode', replace_target)
+    monkeypatch.setattr(window, 'transfer_conflict_choice', replace_target)
     window.drop_files([source], True, target)
     assert 'has changed' in window.status.text()
     assert not window.engine.transfers.jobs() and not window.engine.history
     assert source.read_text() == 'Hello from OpenCommander' and not list(target.iterdir())
+
+
+@pytest.mark.parametrize('choice', ['replace', 'keep', 'skip', 'cancel'])
+def test_online_transfer_offers_each_conflict_choice_without_blocking(window, app, monkeypatch, choice):
+    from threading import Event
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import integrations, ui
+    from opencommander.transfer_store import probe_conflicts
+
+    left, right = window.panes
+    old = right.directory / 'Grüße.txt'
+    old.write_text('original destination')
+    second = left.directory / 'Second.txt'
+    second.write_text('regular source')
+    paths = [left.directory / old.name, second]
+    started, proceed = Event(), Event()
+    probes, prompt = [], []
+    original_invoke = integrations.invoke
+
+    def invoke(action='list', identifier='', **kwargs):
+        if action != 'transfer-conflicts':
+            return original_invoke(action, identifier, **kwargs)
+        probes.append(action)
+        started.set()
+        assert proceed.wait(3)
+        return probe_conflicts(identifier['directory'], identifier['names'])
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path == right.directory)
+    done = QSignalSpy(window.operation_finished)
+    title = ('Überspringen' if window.language == 'de' else 'Skip') if choice == 'skip' else window.tr_key(choice)
+    timer = QTimer()
+    timer.setInterval(10)
+
+    def choose():
+        dialog = app.activeModalWidget()
+        if isinstance(dialog, QMessageBox):
+            prompt.append(dialog.text())
+            button = next((button for button in dialog.buttons() if button.text() == title), None)
+            if button is None:
+                dialog.reject()
+            else:
+                button.click()
+
+    timer.timeout.connect(choose)
+    timer.start()
+    try:
+        window.transfer(False, paths, right.directory)
+        assert started.wait(3) and not window.engine.transfers.jobs()
+        window.transfer(False, paths, right.directory)
+        responsive = []
+        QTimer.singleShot(0, lambda: responsive.append(True))
+        wait(app, lambda: responsive)
+        assert not prompt
+        proceed.set()
+        wait(app, lambda: bool(prompt) and not window.pending_transfer_checks)
+        assert probes == ['transfer-conflicts'] and prompt == [old.name + '\n' + str(right.directory)]
+        if choice == 'cancel':
+            assert done.count() == 0 and not window.engine.history and not (right.directory / second.name).exists()
+        else:
+            wait(app, lambda: done.count() == 1)
+            assert done.at(0)[0] is None and (right.directory / second.name).read_text() == 'regular source'
+        if choice == 'replace':
+            assert old.read_text() == 'Hello from OpenCommander'
+            window.actions['undo'].trigger()
+            wait(app, lambda: done.count() == 2)
+            assert done.at(1)[0] is None and not (right.directory / second.name).exists()
+        suffix = right.directory / 'Grüße (2).txt'
+        assert suffix.exists() == (choice == 'keep')
+        if choice == 'keep':
+            assert suffix.read_text() == 'Hello from OpenCommander'
+        assert old.read_text() == 'original destination'
+    finally:
+        proceed.set()
+        timer.stop()
 
 
 @pytest.mark.parametrize('reentry', ['copy', 'move', None])

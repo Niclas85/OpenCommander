@@ -36,6 +36,10 @@ class CleanupError(SafetyError):
     """The destination is complete and must not be rolled back."""
 
 
+class ConflictChanged(SafetyError):
+    """The approved destination changed before the replacement was published."""
+
+
 class SequentialZipOutput:
     """Write ZIP data descriptors without probing a provider's seek support.
 
@@ -453,14 +457,33 @@ class FileEngine:
             self.transfer_metrics['files_done'] += 1
             self.report_transfer('copying', source.name)
 
-    def publish(self, payload: Path, target: Path, replace=False):
+    def publish(self, payload: Path, target: Path, replace=False, *, expected=None):
         backup = None
+        approved = None
+        ignore_inode = False
+        changed = 'Konfliktdatei seit der Auswahl geändert. / Conflict destination changed after the choice.'
+        if expected is not None:
+            from .filesystem import remote_location
+            from .transfer_store import drop_identity
+
+            try:
+                if not replace or drop_identity(target, directory=False) != expected:
+                    raise ConflictChanged(changed)
+                ignore_inode = remote_location(target)
+                approved = fingerprint(target, self.check_cancel, ignore_inode=ignore_inode)
+                if drop_identity(target, directory=False) != expected:
+                    raise ConflictChanged(changed)
+            except FileNotFoundError as error:
+                raise ConflictChanged(changed) from error
         if exists(target):
             if not replace:
                 raise FileExistsError(str(target))
             backup = payload.parent / 'previous'
             rename_new(target, backup)
         try:
+            if approved is not None and (backup is None or fingerprint(
+                    backup, self.check_cancel, ignore_inode=ignore_inode, root_name=target.name) != approved):
+                raise ConflictChanged(changed)
             rename_new(payload, target)
         except Exception as error:
             if backup:
@@ -651,14 +674,16 @@ class FileEngine:
             if 'native_destination' in record:
                 from .google_relocation import verify_destination_scope
                 verify_destination_scope(record['native_destination'])
+            if record['backup'] and ('backup_snapshot' in record or 'native_backup_snapshot' in record):
+                expected_backup = record.get('backup_snapshot', record.get('native_backup_snapshot'))
+                if expected_backup is None or recorded_snapshot(record, Path(record['backup']), self.check_cancel) != expected_backup:
+                    raise SafetyError(f'Undo stopped: replaced file changed.\n{target}')
             if not record['reverted']:
                 snapshot = recorded_snapshot(record, target, self.check_cancel)
                 if record['snapshot'] is None or snapshot != record['snapshot']:
                     raise SafetyError(f'Undo stopped: file changed or cannot be verified.\n{target}')
                 if record.get('drive_source') and not record.get('drive_source_restored'):
                     from .google_relocation import restore_proof, verify_destination_scope
-                    if record['backup'] and recorded_snapshot(record, Path(record['backup']), self.check_cancel) != record.get('native_backup_snapshot'):
-                        raise SafetyError(f'Undo stopped: replaced file changed.\n{target}')
                     restore_proof(self, record['drive_source'], frozen=target)
                     record['drive_source_restored'] = True
                     self.save()
@@ -688,7 +713,8 @@ class FileEngine:
                 record['reverted'] = True
                 self.save()
             if record['backup']:
-                if 'native_backup_snapshot' in record and recorded_snapshot(record, Path(record['backup']), self.check_cancel) != record['native_backup_snapshot']:
+                if ('backup_snapshot' in record or 'native_backup_snapshot' in record) and recorded_snapshot(
+                        record, Path(record['backup']), self.check_cancel) != expected_backup:
                     raise SafetyError(f'Undo stopped: replaced file changed.\n{target}')
                 rename_new(Path(record['backup']), target)
             operation['records'].remove(record)

@@ -43,13 +43,16 @@ class TransferStore:
             db.close()
 
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False,
-               drop=None, exports=None, drive_files=None, drive_folders=None, native_move=False, target_config=None):
+               drop=None, exports=None, drive_files=None, drive_folders=None, native_move=False, target_config=None,
+               replacements=None):
         job = dict(id=uuid.uuid4().hex, created=time.time(), status='queued',
                    sources=[os.path.abspath(path) for path in paths],
                    directory=os.path.abspath(directory), conflict=conflict,
                    guards=guards or [], profiles=profiles or [], roots=None, move=bool(move))
         if drop is not None:
             job['drop'] = drop
+        if replacements:
+            job['replacements'] = replacements
         if exports:
             job['exports'] = exports
         if drive_files:
@@ -164,6 +167,21 @@ def drop_identity(path, *, directory):
     if not directory:
         proof.extend((info.st_size, info.st_mtime_ns, info.st_ctime_ns))
     return proof
+
+
+def probe_conflicts(directory, names):
+    """Read just the prospective destinations, including broken links."""
+    directory = Path(directory)
+    drop_identity(directory, directory=True)
+    conflicts = {}
+    for name in dict.fromkeys(names):
+        if Path(name).name != name or name in ('.', '..'):
+            raise ValueError('Invalid destination name')
+        try:
+            conflicts[name] = drop_identity(directory / name, directory=False)
+        except FileNotFoundError:
+            continue
+    return conflicts
 
 
 def capture_drop(paths, directory):

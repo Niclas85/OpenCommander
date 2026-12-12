@@ -44,6 +44,7 @@ done
     --add-data "$task_root/opencommander/assets:opencommander/assets" \
     --add-data "$task_root/opencommander/media_fetch.py:opencommander" \
     --add-data "$task_root/opencommander/gio_bridge.py:opencommander" \
+    --add-data "$task_root/opencommander/transfer_store.py:opencommander" \
     --add-data "$task_root/opencommander/secret_bridge.py:opencommander" \
     --copy-metadata PySide6-Addons --copy-metadata PySide6-Essentials --copy-metadata shiboken6 --copy-metadata libarchive-c \
     --add-binary "$task_cursor:." \

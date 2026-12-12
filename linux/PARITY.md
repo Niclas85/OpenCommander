@@ -36,6 +36,7 @@ Linux-Desktop-Sitzung stehen aus.
 | Google-Dokumente | Die Dateiliste unterscheidet native Google-Dokumente von gewöhnlichen Dateien. F5 und „Öffnen mit“ exportieren das gewählte Dokument anhand seiner Google-ID. Die Ordnerkopie berücksichtigt native Dokumente, gewöhnliche Dateien und leere Verzeichnisse. Eine pausierte Kopie verwendet die geprüften Exportbytes wieder. Im selben vollständigen Drive-Ort arbeiten F2, F6 und Rückgängig an nativen Dokumenten und Ordnern. Bei F6 an einen anderen Ort prüft die Warteschlange die Zielkopie und behält das native Dokument oder den ganzen Ordner zur Rücknahme in Drive. Andere Anwendungen erhalten beim Ziehen oder Kopieren einzelner Google-Dokumente und ganzer Drive-Ordner eine Exportkopie. Die Linux-Live-Abnahme von CLOUD-13 bis CLOUD-21 bleibt offen. |
 | Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
+| Namenskonflikte | Bei Konflikten am eingebundenen Online- oder Serverziel bietet die App wie Build 709 Ersetzen, Beide behalten, Überspringen und Abbrechen. Zielnamen werden im Hintergrund geprüft. Die Warteschlange bindet Ersetzen an das ausgewählte Ziel und prüft die Sicherung bei Rückgängig. Die Linux-Live-Abnahme für FILE-07 bleibt offen. |
 | Ordner-Tabs und Hauptfenster | Bis zu zwölf Tabs pro Bereich mit getrenntem Verlauf und Wiederherstellung der Ordner beim App-Start. Die Namensspalte hat eine Mindestbreite. Die Orte-Scrollleiste liegt unter den Schaltflächen. Aktiver Rahmen, Baum-/Dateiüberschriften und beide Scrollausrichtungen folgen dem Hell-/Dunkelmodus. Die Linux-Paketprüfung für NAV-12 und PLACE-09 bleibt offen. |
 | Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz. Suchtreffer zeigen Name und Pfad auf getrennten Zeilen und werden im ursprünglichen Dateibereich markiert. Der Vergleich arbeitet mit den angezeigten Ordnern und berücksichtigt die aktuelle Dateigrösse. Abgebrochene Lesevorgänge liefern keine verspätete Erfolgsmeldung oder anwendbare Vorschau. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
 | Drag-and-drop | Strg und Umschalt übersteuern den eingestellten Ziehmodus. Dateiliste und Baum zeigen beim Ziehen aus anderen Anwendungen das Ziel und scrollen beim Verweilen am Rand. Ein gespeicherter Nachweis schützt lokale Quell- und Zielpfade vor einem Austausch vor Jobbeginn. Native Dateimanager und Linux-Paketabnahme für FILE-03, FILE-13 und FILE-14 sind offen. |
@@ -278,6 +279,17 @@ Qt-Prüfung wurde der Vorgang mit F6 in ein lokales Ziel ausgelöst. Auf macOS
 bestanden 148 gezielte Tests der Linux-Sammlung und 146 der gemeinsamen
 Windows-Sammlung. Zwei POSIX-Fälle wurden dort übersprungen. Die
 Paketabnahme mit echtem Linux-Desktop und zweitem Cloud-Dienst steht aus.
+
+Für FILE-07 wurden alle vier Entscheidungen im echten Qt-Dialog mit kleinen
+Dateien und simuliertem Online-Ziel geprüft. Ein blockierter Prüfaufruf
+liess die Oberfläche bedienbar. Die Worker-Tests ersetzten die Zielidentität
+vor Veröffentlichung und unmittelbar beim Sichern. In beiden Fällen blieb
+der neuere Zielinhalt erhalten. Eine geänderte Sicherungsdatei stoppte
+„Rückgängig“ vor dem Entfernen der neuen Datei. Der Linux-Hosthelfer ermittelt
+die Dateimetadaten mit einem Zeitlimit. Auf macOS bestanden 196 gezielte
+Tests der Linux-Sammlung und 154 der gemeinsamen Windows-Sammlung.
+Zwei POSIX-Fälle wurden dort übersprungen. Die Linux-Paketprüfung am
+echten Server und am echten Online-Ziel steht aus.
 
 ## Frühere Referenz vom 10.10.2026
 
