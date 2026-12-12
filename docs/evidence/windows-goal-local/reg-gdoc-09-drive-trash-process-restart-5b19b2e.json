@@ -1,0 +1,75 @@
+{
+  "case": "REG-GDOC-09",
+  "status": "passed for Build 709 direct provider trash",
+  "actual": {
+    "commit": "5b19b2e",
+    "exe_sha256": "9607adaca0b561b75bbc4aa9f6eb046c02449258f85926d464ab47c8aafb6c64",
+    "matched_modules": {
+      "ui": "19a7499d461d0af24f74addc51f750c10e9f017b8e8cf5371b5cfb1a3ac1f225",
+      "operations": "201a2539e247efa11fb1b3908ca9bdc44a0ea73ce05968cfede6216fe306dd2f",
+      "cloud_trash": "abaa4508e4629516bbeea1c7842e07bceb36053147f26c1c5d2774d8d683557b",
+      "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+      "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+      "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+      "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+      "resumable_copy": "7800d13ce6969cfaca625a382cc521e11739ed753a81c55f37a55b091ab603a2",
+      "transfer_store": "d26578e0f2696f5a0fe0986b018de563853341c187625f277522544cb8293577",
+      "transfers_ui": "7b3e0f6308a4288736f17f75e437a20388e2f7fd82b4110f23fa3a3e32345903"
+    },
+    "exit_code": 73,
+    "history_missing_before_restart": true,
+    "same_folder_id_in_provider_trash": true,
+    "original_frozen_exe_recovered_same_receipt": true,
+    "provider_restored_all_ids_paths_types_and_contents": true,
+    "source": {
+      "operation_id": "3b283dc3d4e040638a9d3881f26d8698",
+      "acknowledged_writes": 1
+    },
+    "recover": {
+      "operation_id": "3b283dc3d4e040638a9d3881f26d8698",
+      "receipts": 1,
+      "reconciliation_reads": 1,
+      "no_provider_writes": true
+    },
+    "reopen": {
+      "operation_id": "3b283dc3d4e040638a9d3881f26d8698",
+      "receipts": 1,
+      "reconciliation_reads": 0,
+      "no_provider_writes": true
+    },
+    "no_local_payload": true,
+    "binary_sha256": "828e34c158d0087490ff6e5d8e508c06d1a20de68b28c48edcdaf25302d2907f"
+  },
+  "precursor": "reg-gdoc-09-mixed-native-drive-trash-43c3d79.json",
+  "restore": "Independent Google Drive provider untrash; this is the Build 709 restore path.",
+  "scope": "Hard exit after acknowledged provider mutation before recording history. Same Windows host, isolated test profile. The hardened startup path was also executed in the extracted EXE.",
+  "windows_cloud_and_undo": {
+    "tests": 101,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3
+  },
+  "windows_history_ui": {
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ubuntu_wsl_copy_and_cleanup": "passed",
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "archive_verification": {
+    "commit": "5b19b2e",
+    "files": 677,
+    "zip_sha256": "8c1482b41e98c4e4cc73cfe686faf8df5b4a4877edffc2b3afbcc1b7f7bd2f75",
+    "zip_bytes": 115209413,
+    "exe_sha256": "9607adaca0b561b75bbc4aa9f6eb046c02449258f85926d464ab47c8aafb6c64",
+    "manifest_sha256": "e21d349712b5caf20c2f9cf52cb66defb38bb86974509596682b6d8df8ac0d14"
+  }
+}
