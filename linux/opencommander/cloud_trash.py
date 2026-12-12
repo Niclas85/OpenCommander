@@ -769,10 +769,9 @@ def prepare_drive_export_move(main, engine, job):
     return verify_before_publish
 
 
-def finish_drive_export_move(main, engine, job, target, operation, copy_record):
+def _confirm_drive_export_receipt(main, engine, job, target, copy_record):
     export = job['drive_export']
     authorization = export['native_move']
-    source = export['source_recovery']
     digest = export['dropbox_hash']
     if copy_record is None or copy_record.get('snapshot') is None:
         raise SafetyError('Dropbox-Kopie nicht verifizierbar / Dropbox copy could not be verified')
@@ -789,8 +788,15 @@ def finish_drive_export_move(main, engine, job, target, operation, copy_record):
         copy_record['drive_export_target'] = dict(authorization=authorization, hash=digest, id=identifier,
                                                   previous=previous)
         engine.save()
+    return identifier
+
+
+def finish_drive_export_move(main, engine, job, target, operation, copy_record):
+    export = job['drive_export']
+    source = export['source_recovery']
+    identifier = _confirm_drive_export_receipt(main, engine, job, target, copy_record)
     _apply_drive_rename_record(engine, main, source)
-    _verify_move_dropbox(main, authorization, target, engine, digest, expected_id=identifier)
+    _verify_move_dropbox(main, export['native_move'], target, engine, export['dropbox_hash'], expected_id=identifier)
     with engine.history_lock:
         if source not in operation['records']:
             operation['records'].append(source)
@@ -799,12 +805,29 @@ def finish_drive_export_move(main, engine, job, target, operation, copy_record):
 
 
 def discard_drive_export_move(engine, job):
+    from .online_ui import mount_profile
+    from .resumable_copy import check_destination_identity, destination_mount_matches
+
     export = job.get('drive_export') or {}
     source = export.get('source_recovery')
-    if not source or not any(root['status'] in ('published', 'done') for root in job['roots'] or []):
+    root = next((root for root in job['roots'] or [] if root['status'] in ('published', 'done')), None)
+    if not source or root is None:
         return
     recovery_engine = engine.fork()
     main = _drive_history_main(engine)
+    authorization = export['native_move']
+    if dropbox_move_profile(main, Path(job['directory'])) != authorization:
+        raise SafetyError(_CHANGED)
+    mount_profile(main, authorization['profile'], recovery_engine.cancel)
+    if not destination_mount_matches(job):
+        raise SafetyError('Dropbox-Ziel nicht verbunden / Reconnect the Dropbox destination')
+    check_destination_identity(job)
+    target = Path(root['target'])
+    operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
+    if operation is None:
+        raise SafetyError('Dropbox-Kopierbeleg fehlt / Dropbox copy receipt is missing')
+    copy_record = next((record for record in operation['records'] if record['destination'] == str(target)), None)
+    _confirm_drive_export_receipt(main, recovery_engine, job, target, copy_record)
     proof = source['drive_native']
     selection = selection_from_record(proof['selection'])
     backup = Path(source['destination'])
@@ -815,11 +838,9 @@ def discard_drive_export_move(engine, job):
     if not (current and current[:2] == selection.version[:2] and retained is None):
         _apply_drive_rename_record(recovery_engine, main, source, undo=True)
     with engine.history_lock:
-        operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
-        if operation:
-            operation['records'][:] = [record for record in operation['records'] if not record.get('drive_native')]
-            operation['label'] = 'copy'
-            engine.save()
+        operation['records'][:] = [record for record in operation['records'] if not record.get('drive_native')]
+        operation['label'] = 'copy'
+        engine.save()
 
 
 def preflight_drive_export_undo(engine, operation):
