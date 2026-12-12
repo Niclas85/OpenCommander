@@ -2,7 +2,7 @@
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import time
@@ -34,6 +34,66 @@ def folder_argument(value):
     elif not os.path.isabs(value) and '://' in value:
         raise ValueError('Use Connections for network addresses.')
     return Path(os.path.abspath(os.path.expanduser(value)))
+
+
+def typed_location(value):
+    """Parse a folder, archive or virtual archive directory without touching the disk."""
+    from .archives import is_archive
+
+    expanded = os.path.expanduser(value)
+    if not expanded.lower().startswith('file:') and not os.path.isabs(expanded):
+        raise ValueError('An absolute path is required.')
+    path = folder_argument(expanded)
+    outer, marker, member = expanded.partition('!/')
+    if marker:
+        archive = folder_argument(outer)
+        if is_archive(archive):
+            prefix = PurePosixPath(member)
+            if prefix.is_absolute() or '..' in prefix.parts or '\\' in member:
+                raise ValueError('Invalid archive path.')
+            return path, archive, str(prefix) + '/' if prefix.parts else ''
+    return path, path if is_archive(path) else None, ''
+
+
+def check_typed_path(path, archive, cancel, *, timeout=15):
+    from .platform_support import helper_command
+
+    request = json.dumps({'path': str(path), 'archive': str(archive) if archive is not None else None})
+    command = helper_command('path_probe')
+    if cancel.is_set():
+        return 'cancelled'
+    deadline = time.monotonic() + timeout
+    process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                               text=True, encoding='utf-8', env=host_environment())
+    try:
+        while not cancel.is_set():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return 'timeout'
+            try:
+                output, _ = process.communicate(request, timeout=min(0.1, remaining))
+            except subprocess.TimeoutExpired:
+                request = None
+                continue
+            if cancel.is_set():
+                return 'cancelled'
+            try:
+                result = json.loads(output) if process.returncode == 0 else None
+            except ValueError:
+                result = None
+            return result if result in ('directory', 'archive', 'not_folder', 'missing', 'denied', 'unavailable') else 'unavailable'
+        return 'cancelled'
+    finally:
+        if process.poll() is None:
+            process.kill()
+            try:
+                process.wait(timeout=0.25)
+            except subprocess.TimeoutExpired:
+                # A disconnected filesystem can hold a killed process in the
+                # kernel. Let Popen reap it once the filesystem returns.
+                pass
+        process.stdin.close()
+        process.stdout.close()
 
 
 def socket_name(state):

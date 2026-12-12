@@ -30,6 +30,29 @@ def test_file_url_checks_authority_and_preserves_encoded_folder_name(tmp_path):
             folder_argument(uri.replace('file:///', 'file://remote/', 1))
 
 
+def test_path_probe_distinguishes_literal_folders_archive_members_and_denied_access(tmp_path, monkeypatch):
+    from opencommander.desktop import typed_location
+    from opencommander import path_probe
+
+    special = tmp_path / 'Ordner.zip!' / 'Unterordner'
+    special.mkdir(parents=True)
+    path, archive, prefix = typed_location(str(tmp_path / 'Ordner.zip') + '!/' + special.name)
+    assert path == special and archive == tmp_path / 'Ordner.zip' and prefix == 'Unterordner/'
+    assert path_probe.inspect(str(path), str(archive)) == 'directory'
+    archive.write_bytes(b'Fixture for type classification')
+    missing = special.parent / 'Fehlt'
+    assert path_probe.inspect(str(missing), str(archive)) == 'archive'
+    with pytest.raises(ValueError):
+        typed_location(str(archive) + '!/../a')
+    with pytest.raises(ValueError):
+        typed_location(archive.as_uri() + '%00')
+
+    def denied(*args):
+        raise PermissionError
+    monkeypatch.setattr(path_probe.os, 'scandir', denied)
+    assert path_probe.inspect(str(special)) == 'denied'
+
+
 @pytest.mark.parametrize('gap', ['starting', 'closing'])
 def test_existing_instance_accepts_one_folder_after_transition(tmp_path, gap):
     folder = tmp_path / 'Bücher # 10%'

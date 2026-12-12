@@ -432,7 +432,20 @@ class Pane(QFrame):
         self.path_edit = QLineEdit()
         self.path_edit.setAccessibleName(f'Path {number}')
         self.path_edit.returnPressed.connect(self.navigate_text)
+        self.path_edit.textEdited.connect(self.cancel_path_check)
         navigation.addWidget(self.path_edit, 1)
+        self.path_check = None
+        self.stop_path_check = QToolButton()
+        self.stop_path_check.setText('✕')
+        self.stop_path_check.setFocusPolicy(Qt.StrongFocus)
+        self.stop_path_check.clicked.connect(self.abort_path_check)
+        self.stop_path_check.hide()
+        navigation.addWidget(self.stop_path_check)
+        cancel_path_action = QAction(self.path_edit)
+        cancel_path_action.setShortcut(QKeySequence('Esc'))
+        cancel_path_action.setShortcutContext(Qt.WidgetShortcut)
+        cancel_path_action.triggered.connect(self.abort_path_check)
+        self.path_edit.addAction(cancel_path_action)
         layout.addLayout(navigation)
         splitter = QSplitter(Qt.Horizontal)
         self.tree_model = QFileSystemModel(self)
@@ -576,6 +589,9 @@ class Pane(QFrame):
     def location(self):
         return (self.directory, self.archive, self.prefix)
 
+    def location_text(self):
+        return str(self.archive) + '!/' + self.prefix if self.archive else str(self.directory)
+
     def show_current_tab(self):
         tab = self.tabs.current()
         self.navigation, self.nav_index = tab.navigation, tab.nav_index
@@ -585,6 +601,7 @@ class Pane(QFrame):
 
     def navigate(self, directory, archive=None, prefix='', remember=True, *, activate=True, reconnect=True,
                  select_name=None):
+        self.cancel_path_check()
         directory = Path(os.path.abspath(directory))
         previous_directory, previous_archive, previous_prefix = self.location()
         self.return_selection = select_name
@@ -612,7 +629,7 @@ class Pane(QFrame):
         tab.directory, tab.archive, tab.prefix = self.location()
         tab.nav_index = self.nav_index
         self.tabs.update_current()
-        self.path_edit.setText(str(archive) + '!/' + prefix if archive else str(directory))
+        self.path_edit.setText(self.location_text())
         self.filter.clear()
         if self.watcher.directories():
             self.watcher.removePaths(self.watcher.directories())
@@ -641,17 +658,67 @@ class Pane(QFrame):
             self.tree.scrollTo(index)
 
     def navigate_text(self):
-        value = os.path.expanduser(self.path_edit.text())
-        marker = value.find('!/')
-        if marker >= 0 and is_archive(value[:marker]):
-            archive = Path(value[:marker])
-            prefix = PurePosixPath(value[marker + 2:])
-            if prefix.is_absolute() or '..' in prefix.parts or '\\' in str(prefix):
-                self.message.setText('Ungültiger Archivpfad. / Invalid archive path.')
+        from .desktop import check_typed_path, typed_location
+
+        if self.main.closing:
+            return
+        self.cancel_path_check()
+        self.main.activate(self)
+        value = self.path_edit.text()
+        self.path_edit.setText(self.location_text())
+        try:
+            path, archive, prefix = typed_location(value)
+        except ValueError:
+            self.main.status.setText(self.main.tr_key('path_invalid'))
+            return
+
+        # A previous cloud mount may finish in the background. Its old request
+        # must no longer navigate this pane once the user has typed a new path.
+        for destinations in getattr(self.main, 'online_destinations', {}).values():
+            destinations.pop(self, None)
+        cancel = self.path_check = threading.Event()
+        self.stop_path_check.show()
+        self.main.status.setText(self.main.tr_key('path_checking'))
+        task = Task(lambda: check_typed_path(path, archive, cancel))
+
+        def checked(result, error):
+            if self.path_check is not cancel or self.main.closing:
                 return
-            self.navigate(archive.parent, archive, str(prefix) + '/' if prefix.parts else '')
-        else:
-            self.navigate(Path(value))
+            self.cancel_path_check()
+            active = self.main.active is self
+            if error is not None:
+                result = 'unavailable'
+            if result == 'directory':
+                self.navigate(path, activate=active)
+            elif result == 'archive' and archive is not None:
+                self.navigate(archive.parent, archive, prefix, activate=active)
+            elif result == 'missing':
+                directory = archive.parent if archive is not None else path
+                if self.main.saved_online_location(directory) and not remote_location(directory):
+                    self.navigate(directory, archive, prefix, activate=active)
+                elif active:
+                    self.main.status.setText(self.main.tr_key('path_missing'))
+            elif active:
+                self.main.status.setText(self.main.tr_key('path_' + result))
+
+        task.signals.result.connect(checked, Qt.QueuedConnection)
+        self.main.start_background(task)
+
+    def cancel_path_check(self, *_):
+        if self.path_check is None:
+            return
+        self.path_check.set()
+        self.path_check = None
+        self.stop_path_check.hide()
+        if self.main.active is self and self.main.status.text() == self.main.tr_key('path_checking'):
+            self.main.status.setText(self.main.tr_key('ready'))
+
+    def abort_path_check(self):
+        if self.path_check is None:
+            return
+        self.cancel_path_check()
+        if self.main.active is self:
+            self.main.status.setText(self.main.tr_key('path_cancelled'))
 
     def travel(self, delta):
         index = self.nav_index + delta
@@ -868,6 +935,8 @@ class Pane(QFrame):
             self.main.open_entry(entry)
 
     def retranslate(self):
+        self.stop_path_check.setAccessibleName(self.main.tr_key('path_cancel'))
+        self.stop_path_check.setToolTip(self.main.tr_key('path_cancel'))
         self.tree_heading.setText(self.main.tr_key('tree'))
         self.archive_tree.setAccessibleName('Archivordner' if self.main.language == 'de' else 'Archive folders')
         self.files_heading.setText(self.main.tr_key('files'))
@@ -3080,6 +3149,7 @@ class MainWindow(QMainWindow):
         self.thumbnails.cancel_remote()
         for pane in self.panes:
             pane.load_cancel.set()
+            pane.cancel_path_check()
         dialog = getattr(self, 'tools_dialog', None)
         if dialog is not None and isValid(dialog):
             dialog.cancel.set()

@@ -128,7 +128,8 @@ def main():
         project.mkdir()
         (project / 'data.bin').write_bytes(b'g' * 2 * 1024**2)
         (project / 'Grüße.txt').write_text('GUI copy fixture')
-        window.panes[0].navigate(gui_source)
+        window.panes[0].path_edit.setText(gui_source.as_uri())
+        window.panes[0].navigate_text()
         window.panes[1].navigate(gui_target)
         smoke_copy = dict(done=False, error=None, deadline=time.monotonic()+20)
         def copied(value):

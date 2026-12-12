@@ -74,7 +74,7 @@ def main():
     run(*common, '--name', 'OpenCommanderHelper', '--console', '--manifest', ROOT / 'app.manifest',
         '--exclude-module', 'PySide6', '--exclude-module', 'libarchive',
         '--hidden-import', 'opencommander.windows_bridge', '--hidden-import', 'opencommander.media_fetch',
-        '--hidden-import', 'opencommander.device_bridge',
+        '--hidden-import', 'opencommander.device_bridge', '--hidden-import', 'opencommander.path_probe',
         ROOT / 'helper.py', env=env)
     bundle = dist / 'OpenCommander'
     # Qt's Windows wheel links the unversioned OS ICU API. A foreign ICU from

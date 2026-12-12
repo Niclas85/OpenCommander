@@ -43,6 +43,7 @@ done
     --specpath "$task_work" --paths "$task_root" \
     --add-data "$task_root/opencommander/assets:opencommander/assets" \
     --add-data "$task_root/opencommander/media_fetch.py:opencommander" \
+    --add-data "$task_root/opencommander/path_probe.py:opencommander" \
     --add-data "$task_root/opencommander/gio_bridge.py:opencommander" \
     --add-data "$task_root/opencommander/transfer_store.py:opencommander" \
     --add-data "$task_root/opencommander/secret_bridge.py:opencommander" \

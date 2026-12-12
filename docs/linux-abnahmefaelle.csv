@@ -46,8 +46,9 @@ NAV-04;Navigation und Dateibereiche;P1;Zurück und Vorwärts;"Datensatz D1 lokal
 3. Einmal vorwärts
 4. Neuen Ordner besuchen";"Chronologie und Pfadanzeige stimmen; Vorwärtszweig wird nach neuer Navigation korrekt verworfen.";;;;Nicht ausgeführt;;;
 NAV-05;Navigation und Dateibereiche;P1;Pfad direkt eingeben;"Datensatz D1 lokal; zwei unterschiedliche Ordner in den beiden Bereichen.";"1. Strg+L
-2. Gültigen Unicode-Pfad einfügen
-3. Nicht vorhandenen und unlesbaren Pfad testen";"Gültiger Ordner lädt; Fehler wird erklärt; alter Inhalt erscheint nicht als Inhalt des neuen Pfads.";;REG-NAV-02;;Nicht ausgeführt;;;
+2. Gültigen Unicode-Ordner als absoluten Pfad und als file:-URL öffnen. Einen absoluten ZIP-Pfad und danach einen enthaltenen Ordner öffnen
+3. Nicht vorhandenen und unlesbaren Pfad, eine gewöhnliche Datei und einen relativen Pfad testen
+4. Einen langsamen Pfad abbrechen und bei einem weiteren langsamen Pfad vor dessen Antwort in einen neuen Tab wechseln";"Gültige Ordner und Archive öffnen im gewählten Bereich. Bei einem Fehler bleiben bestätigter Pfad, Auswahl und Verlauf erhalten. Abbruch und verspätete Antworten ändern den anschliessend gewählten Ordner nicht.";"Qt-Quelltests prüfen Unicode, ZIP, Zugriffsmeldung, Zeitlimit, Abbruch und neueren Tab. Die Helper-Probe läuft mit lokalen Testpfaden und kontrolliert verzögertem Prozess. Native Linux-Paketprüfung offen.";REG-NAV-02;;Nicht ausgeführt;;linux/tests/test_ui.py::test_typed_path_opens_unicode_folder_file_url_and_archive_in_the_same_pane + linux/tests/test_ui.py::test_rejected_typed_path_keeps_confirmed_location_selection_and_history + linux/tests/test_ui.py::test_typed_path_timeout_and_cancel_keep_the_pane_usable + linux/tests/test_ui.py::test_late_typed_path_check_cannot_replace_a_newer_tab_location;
 NAV-06;Navigation und Dateibereiche;P1;Sortieren und Filtern;"Datensatz D1 lokal; zwei unterschiedliche Ordner in den beiden Bereichen.";"1. Nach Name, Größe und Datum in beide Richtungen sortieren
 2. Filter setzen und löschen";"Sortierung nachvollziehbar; sichtbare Treffer korrekt; Filteränderung führt nicht zu Aktionen auf unsichtbar verwechselten Dateien.";;;;Nicht ausgeführt;;;
 NAV-07;Navigation und Dateibereiche;P1;Mehrfachauswahl;"Datensatz D1 lokal; zwei unterschiedliche Ordner in den beiden Bereichen.";"1. Einzeln, mit Strg, mit Umschalt und Strg+A auswählen

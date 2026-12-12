@@ -629,6 +629,144 @@ def test_keyboard_switches_file_panes_without_intercepting_text_editing(window, 
     assert not left.path_edit.hasFocus() and not right.table.hasFocus()
 
 
+def test_typed_path_opens_unicode_folder_file_url_and_archive_in_the_same_pane(window, app):
+    import zipfile
+
+    left, right = window.panes
+    original = left.directory
+    right_location = right.location()
+    folder = original / 'Piñata 日本語 #1'
+    folder.mkdir()
+    archive = folder / 'Unterlagen.zip'
+    with zipfile.ZipFile(archive, 'w') as stream:
+        stream.writestr('Notiz.txt', 'kleiner Inhalt')
+    left.table.setFocus()
+    QTest.keyClick(left.table, Qt.Key_L, Qt.ControlModifier)
+    assert left.path_edit.hasFocus()
+
+    left.path_edit.setText(folder.as_uri())
+    QTest.keyClick(left.path_edit, Qt.Key_Return)
+    wait(app, lambda: left.listed_location == (folder, None, ''))
+    assert left.path_edit.text() == str(folder) and right.location() == right_location
+    left.path_edit.setText(str(archive))
+    QTest.keyClick(left.path_edit, Qt.Key_Return)
+    wait(app, lambda: left.listed_location == (folder, archive, ''))
+    assert left.archive_tree.isVisible() and left.model.entries[0].name == 'Notiz.txt'
+    left.travel(-1)
+    wait(app, lambda: left.listed_location == (folder, None, ''))
+    left.travel(-1)
+    wait(app, lambda: left.listed_location == (original, None, ''))
+
+
+def test_rejected_typed_path_keeps_confirmed_location_selection_and_history(window, app, monkeypatch):
+    from opencommander import desktop
+
+    left = window.panes[0]
+    directory = left.directory
+    original = directory / 'Grüße.txt'
+    left.table.setFocus()
+    left.table.selectRow(0)
+    before = left.navigation[:], left.nav_index
+    for value, error in ((str(directory / 'missing'), 'missing'), (str(original), 'not_folder'),
+                         ('relative/path', 'invalid'), (directory.as_uri() + '?bad=1', 'invalid')):
+        left.path_edit.setText(value)
+        left.navigate_text()
+        wait(app, lambda: window.status.text() == window.tr_key('path_' + error))
+        assert (left.navigation, left.nav_index) == before
+        assert left.directory == directory and left.path_edit.text() == str(directory)
+        assert [entry.path for entry in left.selected()] == [original]
+        assert not left.stop_path_check.isVisible()
+
+    monkeypatch.setattr(desktop, 'check_typed_path', lambda *args: 'denied')
+    left.path_edit.setText(str(directory / 'access denied'))
+    left.navigate_text()
+    wait(app, lambda: window.status.text() == window.tr_key('path_denied'))
+    assert left.directory == directory and (left.navigation, left.nav_index) == before
+
+
+def test_typed_path_timeout_and_cancel_keep_the_pane_usable(window, app, monkeypatch):
+    import sys
+    from opencommander import desktop, platform_support
+
+    left, right = window.panes
+    before = left.location()
+    slow = left.directory / 'slow'
+    slow.mkdir()
+    probe = desktop.check_typed_path
+    monkeypatch.setattr(platform_support, 'helper_command', lambda _: [sys.executable, '-c', 'import time; time.sleep(5)'])
+    monkeypatch.setattr(desktop, 'check_typed_path', lambda *args: probe(*args, timeout=0.2))
+    left.path_edit.setText(str(slow))
+    left.navigate_text()
+    wait(app, lambda: window.status.text() == window.tr_key('path_timeout'))
+    assert left.location() == before and not left.stop_path_check.isVisible()
+
+    monkeypatch.setattr(desktop, 'check_typed_path', probe)
+    left.path_edit.setText(str(slow))
+    left.navigate_text()
+    assert left.stop_path_check.isVisible()
+    QTest.mouseClick(left.stop_path_check, Qt.LeftButton)
+    wait(app, lambda: not window.tasks)
+    assert window.status.text() == window.tr_key('path_cancelled') and left.location() == before
+
+    left.path_edit.setFocus()
+    left.path_edit.setText(str(slow))
+    QTest.keyClick(left.path_edit, Qt.Key_Return)
+    assert left.path_check is not None
+    QTest.keyClick(left.path_edit, Qt.Key_Escape)
+    wait(app, lambda: not window.tasks)
+    assert left.path_check is None and left.location() == before
+    right.table.setFocus()
+    assert window.active is right
+
+
+def test_late_typed_path_check_cannot_replace_a_newer_tab_location(window, app, monkeypatch):
+    import threading
+    from opencommander import desktop
+
+    pane = window.panes[0]
+    slow = pane.directory / 'slow'
+    chosen = pane.directory / 'chosen'
+    slow.mkdir()
+    chosen.mkdir()
+    entered, release = threading.Event(), threading.Event()
+    requests = []
+    def delayed(path, archive, cancel):
+        requests.append((path, cancel))
+        entered.set()
+        assert release.wait(5)
+        return 'directory'
+    monkeypatch.setattr(desktop, 'check_typed_path', delayed)
+    pane.path_edit.setText(str(slow))
+    try:
+        pane.navigate_text()
+        wait(app, entered.is_set)
+        pane.tabs.open()
+        pane.navigate(chosen)
+        wait(app, lambda: pane.listed_location == (chosen, None, ''))
+        assert requests[0][0] == slow and requests[0][1].is_set()
+    finally:
+        release.set()
+    wait(app, lambda: not window.tasks)
+    assert pane.directory == chosen and pane.path_edit.text() == str(chosen)
+    assert all(location[0] != slow for location in pane.navigation)
+
+
+def test_typed_path_to_an_offline_saved_location_reuses_the_connection(window, app, monkeypatch):
+    from opencommander.online_ui import mount_path
+
+    pane = window.panes[0]
+    profile = dict(id='oc_typed_drive', kind='drive', name='Test Drive')
+    window.online_profiles = [profile]
+    directory = mount_path(window.state_dir, profile['id']) / 'Testdaten'
+    requests = []
+    monkeypatch.setattr(window, 'open_online_profile', lambda profile, **request: requests.append((profile, request)))
+    pane.path_edit.setText(str(directory))
+    pane.navigate_text()
+    wait(app, lambda: bool(requests))
+    assert requests == [(profile, {'pane': pane, 'saved_path': directory})]
+    assert pane.directory == directory and not pane.model.entries
+
+
 def test_keyboard_opens_transfer_queue_and_server_address(window, app, monkeypatch):
     from opencommander import integrations
 
@@ -3481,7 +3619,7 @@ def test_archive_tree_and_files_normalize_member_paths(window, app):
         stream.writestr('./Folder//Child.txt', 'hello')
     pane.path_edit.setText(str(archive) + '!/./Folder')
     pane.navigate_text()
-    wait(app, lambda: getattr(pane, 'listed_location', None) == pane.location())
+    wait(app, lambda: pane.listed_location == (archive.parent, archive, 'Folder/'))
     entry, = pane.model.entries
     assert entry.member == 'Folder/Child.txt' and pane.prefix == 'Folder/'
     assert pane.archive_tree.currentIndex().data() == 'Folder'

@@ -30,6 +30,9 @@ with tempfile.TemporaryDirectory() as directory:
     scan = subprocess.run([str(helper), 'windows_bridge'], input=json.dumps(dict(action='scan', id=str(root))),
                           text=True, capture_output=True, timeout=20, check=True)
     assert json.loads(scan.stdout)['locations'][0]['name'] == source.name
+    probe = subprocess.run([str(helper), 'path_probe'], input=json.dumps(dict(path=str(root))),
+                           text=True, capture_output=True, timeout=20, check=True)
+    assert json.loads(probe.stdout) == 'directory'
     target = root / 'copy'
     fetch = subprocess.run([str(helper), 'media_fetch'], input=json.dumps(dict(source=str(source), target=str(target), limit=30000)),
                            text=True, capture_output=True, timeout=20, check=True)
