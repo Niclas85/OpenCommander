@@ -1,6 +1,75 @@
 """Location shortcuts only: changing these preferences never changes files."""
 import json
 import os
+import re
+from urllib.parse import quote, unquote, urlsplit
+
+from .integrations import network_address
+
+
+def smb_location(value):
+    """Return the canonical, credential-free form of an SMB shortcut."""
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = urlsplit(network_address(value, 'smb'))
+        if (parsed.scheme != 'smb' or parsed.username is not None or parsed.query or parsed.fragment or
+                re.search(r'%(?![0-9a-fA-F]{2})', parsed.path)):
+            return None
+        parts = [unquote(part, errors='strict') for part in parsed.path.split('/') if part]
+        if any(part in ('.', '..') or '/' in part or '\\' in part or
+               any(ord(char) < 32 or ord(char) == 127 for char in part) for part in parts):
+            return None
+        host = parsed.hostname
+        if ':' in host:
+            host = f'[{host}]'
+        else:
+            host = host.encode('idna').decode('ascii').lower()
+            if not re.fullmatch(r'[a-z0-9_][a-z0-9._-]*', host):
+                return None
+        authority = f'{host}:{parsed.port}' if parsed.port not in (None, 445) else host
+        return 'smb://' + authority + ''.join('/' + quote(part, safe='') for part in parts)
+    except ValueError:
+        return None
+
+
+def smb_name(uri):
+    parsed = urlsplit(uri)
+    return unquote(parsed.path.rsplit('/', 1)[-1]) or parsed.hostname
+
+
+def smb_mount(row, mounts, *, root_only=False):
+    """Find a unique mounted share. Never infer a local path for a subfolder."""
+    target = urlsplit(row['path'])
+    share, _, inner = target.path.lstrip('/').partition('/')
+    if not share or (inner and root_only):
+        return None
+    def matches(mount):
+        if not mount['mounted'] or not mount.get('path'):
+            return False
+        try:
+            source = urlsplit(mount['id'])
+            return (source.scheme == 'smb' and source.hostname == target.hostname and
+                    (source.port or 445) == (target.port or 445) and
+                    unquote(source.path.lstrip('/').split('/', 1)[0]).casefold() == unquote(share).casefold())
+        except ValueError:
+            return False
+    found = [mount for mount in mounts if matches(mount)]
+    return found[0] if len(found) == 1 else None
+
+
+def location_path(value):
+    if value.lower().startswith('smb://'):
+        return smb_location(value)
+    return os.path.normpath(value) if os.path.isabs(value) else None
+
+
+def location_identity(path):
+    if not path or not path.startswith('smb://'):
+        return path
+    parsed = urlsplit(path)
+    share, _, folder = parsed.path.lstrip('/').partition('/')
+    return parsed.netloc, unquote(share).casefold(), folder
 
 
 def load_preferences(value):
@@ -12,27 +81,30 @@ def load_preferences(value):
         return []
     result, seen = [], set()
     for row in rows:
-        if not isinstance(row, dict) or not isinstance(row.get('path'), str) or not os.path.isabs(row['path']):
+        if not isinstance(row, dict) or not isinstance(row.get('path'), str):
             continue
-        path = os.path.normpath(row['path'])
-        if path in seen:
+        path = location_path(row['path'])
+        key = location_identity(path)
+        if path is None or key in seen:
             continue
-        seen.add(path)
+        seen.add(key)
         name = row.get('name')
         result.append(dict(path=path, name=name.strip() if isinstance(name, str) and name.strip() else path,
-                           enabled=row.get('enabled') is not False, custom=row.get('custom') is True))
+                           enabled=row.get('enabled') is not False,
+                           custom=path.startswith('smb://') or row.get('custom') is True))
     return result
 
 
 def configured_locations(locations, preferences):
-    overrides = {row['path']: row for row in preferences}
+    overrides = {location_identity(row['path']): row for row in preferences}
     result, seen = [], set()
     locations = list(locations) + [(row['name'], row['path']) for row in preferences if row['custom']]
     for name, path in locations:
-        path = os.path.normpath(str(path))
-        row = overrides.get(path)
-        if path in seen or (row and not row['enabled']):
+        path = location_path(str(path))
+        key = location_identity(path)
+        row = overrides.get(key)
+        if path is None or key in seen or (row and not row['enabled']):
             continue
-        seen.add(path)
-        result.append((row['name'] if row else name, path))
+        seen.add(key)
+        result.append((row['name'], row['path']) if row else (name, path))
     return result

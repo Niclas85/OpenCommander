@@ -382,6 +382,115 @@ def test_connections_browse_smb_and_open_selected_share(window, app, monkeypatch
     assert window.active.model.data(window.active.model.index(0, 0), Qt.DisplayRole) == 'Proof.txt'
     assert not dialog.isVisible()
     assert any(button.text() == 'Public #1' for button in window.place_buttons)
+    assert [profile['path'] for profile in window.saved_smb_locations()] == ['smb://192.168.0.22/Public%20%231']
+    assert sum(button.text() == 'Public #1' for button in window.place_buttons) == 1
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Saved GVFS share integration runs on Linux')
+def test_saved_smb_location_survives_restart_and_can_be_removed(window, app, monkeypatch, tmp_path):
+    from PySide6.QtWidgets import QInputDialog
+    from opencommander import integrations
+
+    root = tmp_path / 'Public'
+    root.mkdir()
+    test_file = root / 'proof.txt'
+    test_file.write_text('folder remains readable')
+    uri = 'smb://nas.local/Public'
+    mount = dict(id='smb://NAS.local:445/public/', name='Public mount', path=str(root),
+                 mounted=True, eject=False, unmount=True, kind='Network')
+    mounted = False
+    calls = []
+
+    def invoke(action='list', identifier=''):
+        nonlocal mounted
+        calls.append((action, identifier))
+        if action == 'connect-location':
+            assert identifier == uri
+            mounted = True
+            return dict(mounts=[mount], path=str(root))
+        assert action == 'list'
+        return [mount] if mounted else []
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    window.location_settings()
+    settings = window.location_settings_dialog
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *args, **kwargs: ('NAS.local/Archive/', True))
+    settings.smb_button.click()
+    assert settings.table.currentRow() >= 0
+    assert settings.smb_edit_button.isEnabled()
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *args, **kwargs: ('NAS.local/Public/', True))
+    settings.smb_edit_button.click()
+    settings.table.item(settings.table.currentRow(), 1).setText('Public NAS')
+    assert window.saved_smb_locations() == [dict(path=uri, name='Public NAS', enabled=True, custom=True)]
+    assert not any(action != 'list' for action, _ in calls)
+    settings.close()
+    left, right = [pane.directory for pane in window.panes]
+    window.close()
+    wait(app, lambda: not window.isVisible())
+
+    reopened = MainWindow(window.state_dir, left, right)
+    reopened.show()
+    try:
+        reopened.connections()
+        dialog = reopened.connections_dialog
+        wait(app, lambda: not dialog.pending)
+        dialog.items.setCurrentRow(0)
+        assert dialog.selected()['name'] == 'Public NAS'
+        assert dialog.selected()['state'] == 'disconnected'
+        assert dialog.edit_button.isEnabled()
+        shortcut = next(button for button in reopened.place_buttons if button.place_key == uri)
+        shortcut.click()
+        wait(app, lambda: reopened.active.directory == root and not reopened.opening_network_location)
+        assert not dialog.isVisible()
+        assert [button.text() for button in reopened.place_buttons if 'Public' in button.text()] == ['Public NAS']
+        reopened.connections()
+        wait(app, lambda: not dialog.pending)
+        dialog.items.setCurrentRow(0)
+        assert dialog.selected()['state'] == 'mounted'
+        assert dialog.selected()['mount_id'] == mount['id']
+        dialog.edit_button.click()
+        settings = reopened.location_settings_dialog
+        settings.buttons[1].click()
+        assert not reopened.saved_smb_locations()
+        assert dialog.items.count() == 1 and dialog.items.item(0).data(Qt.UserRole)['id'] == mount['id']
+        assert test_file.read_text() == 'folder remains readable'
+        assert mounted and ('unmount', mount['id']) not in calls
+        settings.close()
+        dialog.items.setCurrentRow(0)
+        assert dialog.edit_button.text() in ('Ort speichern …', 'Save location …')
+        dialog.edit_button.click()
+        assert len(reopened.saved_smb_locations()) == 1
+        reopened.location_settings_dialog.close()
+        dialog.close()
+    finally:
+        reopened.close()
+        wait(app, lambda: not reopened.isVisible())
+        reopened.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Saved GVFS server browser runs on Linux')
+def test_saved_smb_server_requires_share_selection_on_each_open(window, app, monkeypatch):
+    from opencommander import integrations
+    uri = 'smb://nas.local'
+    window.remember_smb(uri)
+    commands = []
+
+    def invoke(action='list', identifier=''):
+        if action == 'list':
+            return []
+        commands.append((action, identifier))
+        assert action == 'browse-shares'
+        return ['Public', 'Archive']
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    for attempts in (1, 2):
+        shortcut = next(button for button in window.place_buttons if button.place_key == uri)
+        shortcut.click()
+        dialog = window.connections_dialog
+        wait(app, lambda: not dialog.pending and dialog.shares.count() == 2)
+        assert commands == [('browse-shares', uri)] * attempts
+        dialog.close()
 
 
 def test_connections_windows_retains_direct_network_path(window, app, monkeypatch):

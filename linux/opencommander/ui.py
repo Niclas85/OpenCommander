@@ -29,7 +29,8 @@ from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
 from .controls import ModeToggle
 from .formatting import human_duration
-from .location_preferences import load_preferences, configured_locations
+from .location_preferences import (load_preferences, configured_locations, location_identity,
+                                   smb_location, smb_name, smb_mount)
 from .pane_tabs import PaneTabs
 from .places_ui import PlaceButton, load_order, ordered_places, provider_icon
 from shiboken6 import isValid
@@ -839,6 +840,8 @@ class MainWindow(QMainWindow):
         self.engine = FileEngine(self.state_dir)
         self.settings = QSettings(str(self.state_dir / 'settings.ini'), QSettings.IniFormat)
         self.location_preferences = load_preferences(self.settings.value('locations', '[]'))
+        self.opening_network_location = False
+        self.failed_network_locations = set()
         self.place_order = load_order(self.settings.value('place_order', '[]'))
         try:
             profiles = json.loads(self.settings.value('online_profiles', '[]'))
@@ -1974,16 +1977,20 @@ class MainWindow(QMainWindow):
         self.tools_dialog = ToolsDialog(self, mode)
         self.tools_dialog.show()
 
-    def location_settings(self):
+    def location_settings(self, selected_path=None):
         if self.closing:
             return
         existing = getattr(self, 'location_settings_dialog', None)
         if existing is not None and isValid(existing) and existing.isVisible():
+            if selected_path:
+                existing.select_path(selected_path)
             existing.raise_()
             existing.activateWindow()
             return
         from .location_settings import LocationSettingsDialog
         self.location_settings_dialog = LocationSettingsDialog(self, getattr(self, 'known_locations', []))
+        if selected_path:
+            self.location_settings_dialog.select_path(selected_path)
         self.location_settings_dialog.show()
         self.location_settings_dialog.raise_()
         self.location_settings_dialog.activateWindow()
@@ -2005,6 +2012,89 @@ class MainWindow(QMainWindow):
         self.connections_dialog.raise_()
         self.connections_dialog.refresh()
 
+    def save_location_preferences(self, rows, *, source=None):
+        self.location_preferences = load_preferences(json.dumps(rows, ensure_ascii=False))
+        self.settings.setValue('locations', json.dumps(self.location_preferences, ensure_ascii=False))
+        self.settings.sync()
+        self.update_places()
+        dialog = getattr(self, 'connections_dialog', None)
+        if dialog is not None and dialog.isVisible():
+            dialog.render()
+        settings = getattr(self, 'location_settings_dialog', None)
+        if settings is not None and settings is not source and isValid(settings) and settings.isVisible():
+            settings.reload_locations(self.known_locations)
+
+    def saved_smb_locations(self):
+        if os.name == 'nt':
+            return []
+        return [row for row in self.location_preferences if row['path'].startswith('smb://')]
+
+    def remember_smb(self, uri):
+        identity = location_identity(uri)
+        if identity and all(location_identity(row['path']) != identity for row in self.location_preferences):
+            self.save_location_preferences([*self.location_preferences,
+                                            dict(path=uri, name=smb_name(uri), enabled=True, custom=True)])
+
+    def open_saved_smb(self, uri):
+        from .integrations import is_smb_server
+        if is_smb_server(uri):
+            self.connections()
+            self.connections_dialog.request_smb_server(uri)
+        else:
+            self.open_gvfs_location(uri)
+
+    def open_gvfs_location(self, uri, *, remember=False, finished=None):
+        from .integrations import invoke
+        if self.closing or self.opening_network_location:
+            return False
+        self.opening_network_location = True
+        pane = self.active
+        revision = pane.generation
+        self.status.setText('Verbinden …' if self.language == 'de' else 'Connecting …')
+        saved_uri = smb_location(uri)
+        key = location_identity(saved_uri)
+
+        def complete(result, error):
+            self.opening_network_location = False
+            if self.closing:
+                if finished:
+                    finished('')
+                return
+            path = result.get('path') if not error else None
+            if not error:
+                self.integration_locations = result['mounts']
+            if key:
+                if path:
+                    self.failed_network_locations.discard(key)
+                else:
+                    self.failed_network_locations.add(key)
+            if error:
+                message = ('Netzlaufwerk konnte nicht verbunden werden. ' if self.language == 'de' else
+                           'Could not connect the network location. ') + str(error)
+            elif not path:
+                message = ('Kein Dateipfad für die Freigabe verfügbar. Prüfe, ob gvfs-fuse eingerichtet ist.'
+                           if self.language == 'de' else
+                           'The share has no local path. Check that gvfs-fuse is installed and running.')
+            else:
+                if remember:
+                    self.remember_smb(saved_uri)
+                message = 'Netzlaufwerk verbunden.' if self.language == 'de' else 'Network location connected.'
+            self.status.setText(message)
+            dialog = getattr(self, 'connections_dialog', None)
+            if dialog is not None and dialog.isVisible():
+                dialog.render()
+            if path and self.active is pane and pane.generation == revision:
+                self.connection_opened(Path(path), pane)
+            else:
+                self.update_places()
+            if finished:
+                finished(message)
+
+        task = Task(lambda: invoke('connect-location', uri))
+        task.signals.result.connect(complete, Qt.QueuedConnection)
+        self.start_background(task)
+        return True
+
     def update_places(self):
         if getattr(self, 'place_drag_active', False):
             self.places_update_pending = True
@@ -2019,12 +2109,17 @@ class MainWindow(QMainWindow):
         downloads = Path(QStandardPaths.writableLocation(QStandardPaths.DownloadLocation))
         if downloads.is_absolute():
             locations.append((self.tr_key('downloads'), downloads))
-        locations += [(item['name'], Path(item['path'])) for item in self.integration_locations if item['path']]
+        saved_smb = self.saved_smb_locations()
+        claimed_paths = {row['path'] for saved in saved_smb
+                         if (row := smb_mount(saved, self.integration_locations, root_only=True))}
+        locations += [(item['name'], Path(item['path'])) for item in self.integration_locations
+                      if item['path'] and item['path'] not in claimed_paths]
         # Windows' helper already supplies labeled, available drives. Raw logical
         # drive letters can remain after safe USB removal and must not reappear
         # here as an empty folder button. Keep all volume probes off the GUI thread.
         mounts = [] if os.name == 'nt' else mounted_locations()
-        locations += [(path.name, path) for path in mounts + getattr(self, 'local_cloud_places', [])]
+        locations += [(path.name, path) for path in mounts + getattr(self, 'local_cloud_places', [])
+                      if str(path) not in claimed_paths]
         from .online_ui import mount_path
         from .provider_mounts import register
         if os.name == 'nt':
@@ -2047,9 +2142,20 @@ class MainWindow(QMainWindow):
         trash.clicked.connect(self.show_trash)
         rows = [dict(key='trash', button=trash)]
         self.known_locations = locations
-        locations = [(name, Path(path)) for name, path in configured_locations(locations, self.location_preferences)]
+        locations = configured_locations(locations, self.location_preferences)
         seen = set()
         for name, path in locations:
+            if path.startswith('smb://'):
+                if os.name != 'nt':
+                    button = PlaceButton(self, name, path)
+                    button.setToolTip(path)
+                    button.setObjectName('place')
+                    button.setIcon(self.style().standardIcon(QStyle.SP_DriveNetIcon))
+                    button.clicked.connect(lambda checked=False, uri=path: self.open_saved_smb(uri))
+                    button.edit_place = lambda uri=path: self.location_settings(uri)
+                    rows.append(dict(key=path, button=button))
+                continue
+            path = Path(path)
             if path in seen:
                 continue
             seen.add(path)
@@ -2376,7 +2482,7 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(100, self.close)
             event.ignore()
             return
-        if self.busy or getattr(self, 'opening_devices', set()) or (hasattr(self, 'connections_dialog') and self.connections_dialog.pending) or (hasattr(self, 'online_dialog') and self.online_dialog.pending):
+        if self.busy or self.opening_network_location or getattr(self, 'opening_devices', set()) or (hasattr(self, 'connections_dialog') and self.connections_dialog.pending) or (hasattr(self, 'online_dialog') and self.online_dialog.pending):
             self.status.setText(self.tr_key('quit_busy'))
             event.ignore()
             return

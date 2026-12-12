@@ -329,6 +329,11 @@ SERVER-11;SFTP, FTP, FTPS und Netzwerkorte;P1;SMB-Freigaben ab Serveradresse dur
 2. Freigabe mit einem Leer- oder Sonderzeichen auswählen und öffnen
 3. Einen Servernamen eingeben und erneut suchen
 4. Vollständige SMB-Freigabeadresse direkt öffnen";"Die Auswahl erscheint im Verbindungsdialog. Genau die gewählte Freigabe öffnet sich im Dateibereich und erscheint unter Orte. Der direkte Verbindungsweg bleibt verfügbar.";"Qt-Quelltest mit simulierten Desktop-Antworten. Linux/GVFS-Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_connections_browse_smb_and_open_selected_share;
+SERVER-12;SFTP, FTP, FTPS und Netzwerkorte;P1;SMB-Ort speichern und verwalten;Linux-Desktop mit GVFS, ein SMB-Testserver und eigener Testordner.;"1. Freigabe verbinden und unter Orte speichern
+2. Den Anzeigenamen sowie die Adresse eines Testorts in Einstellungen ändern
+3. Freigabe trennen und OpenCommander neu starten
+4. Verknüpfung öffnen und prüfen, ob die korrekte Freigabe ohne doppelten Ort erscheint
+5. Nur die Verknüpfung entfernen und Inhalt der Freigabe kontrollieren";"Name und Adresse bleiben nach dem Neustart verfügbar. Der gespeicherte Ort wird über die Serveradresse wieder verbunden. Beim Entfernen bleiben die Freigabe und ihre Dateien erhalten.";"Qt-Test mit simulierten Desktop-Antworten und echtem Neustart des Hauptfensters. Linux/GVFS-Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_saved_smb_location_survives_restart_and_can_be_removed;
 DEVICE-01;Datenträger und Dateisysteme;P0;Datenträger entdecken;"Entbehrliche USB-Testmedien und VM-Testvolumes; niemals reale Partitionen reparieren oder formatieren.";"1. USB-Testmedium anschließen
 2. Orte beobachten
 3. Öffnen";"Medium zeitnah sichtbar (Ziel ≤ 10 s bei gesunder Desktop-Erkennung); richtiger Name und Inhalt; kein manueller App-Neustart nötig.";;REG-XP-011, REG-XP-095;;Nicht ausgeführt;;;

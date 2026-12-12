@@ -1,9 +1,11 @@
-import json
+import os
 from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTableWidget,
     QTableWidgetItem, QPushButton, QLabel, QFileDialog, QComboBox, QCheckBox,
-    QAbstractItemView, QHeaderView)
+    QAbstractItemView, QHeaderView, QInputDialog, QMessageBox)
+
+from .location_preferences import location_identity, smb_location, smb_name
 
 
 class LocationSettingsDialog(QDialog):
@@ -12,14 +14,10 @@ class LocationSettingsDialog(QDialog):
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.setWindowModality(Qt.NonModal)
         self.main = main
-        self.rows = [dict(row) for row in main.location_preferences]
         self.de = main.language == 'de'
         self.setWindowTitle('Einstellungen / Orte' if self.de else 'Settings / Locations')
         self.resize(720, 420)
-        for name, path in locations:
-            path = str(path)
-            if not any(row['path'] == path for row in self.rows):
-                self.rows.append(dict(name=name, path=path, enabled=True, custom=False))
+        self.rows = []
         layout = QVBoxLayout(self)
         language_row = QHBoxLayout()
         self.language_label = QLabel('Sprache' if self.de else 'Language')
@@ -57,14 +55,26 @@ class LocationSettingsDialog(QDialog):
             self.buttons.append(button)
             buttons.addWidget(button)
         layout.addLayout(buttons)
+        self.smb_button = QPushButton()
+        self.smb_button.clicked.connect(self.add_smb)
+        self.smb_edit_button = QPushButton()
+        self.smb_edit_button.clicked.connect(self.edit_smb)
+        if os.name != 'nt':
+            smb_actions = QHBoxLayout()
+            smb_actions.addWidget(self.smb_button)
+            smb_actions.addWidget(self.smb_edit_button)
+            layout.addLayout(smb_actions)
+        else:
+            self.smb_button.hide()
+            self.smb_edit_button.hide()
         self.online_button = QPushButton()
         self.online_button.clicked.connect(lambda: (self.accept(), main.online_locations()))
         layout.addWidget(self.online_button)
         self.connections_button = QPushButton()
         self.connections_button.clicked.connect(lambda: (self.accept(), main.connections()))
         layout.addWidget(self.connections_button)
+        self.reload_locations(locations)
         self.retranslate()
-        self.refresh()
         self.table.itemChanged.connect(self.save)
         self.table.itemSelectionChanged.connect(self.update_remove)
         self.update_remove()
@@ -78,6 +88,8 @@ class LocationSettingsDialog(QDialog):
         self.setWindowTitle('Einstellungen / Orte' if self.de else 'Settings / Locations')
         self.language_label.setText('Sprache' if self.de else 'Language')
         self.theme_checkbox.setText('Dunkles Erscheinungsbild' if self.de else 'Dark appearance')
+        self.smb_button.setText('SMB-Ort hinzufügen …' if self.de else 'Add SMB location …')
+        self.smb_edit_button.setText('SMB-Adresse ändern …' if self.de else 'Edit SMB address …')
         self.online_button.setText('Online-Orte verwalten …' if self.de else 'Manage online locations …')
         self.connections_button.setText('Verbindungen verwalten …' if self.de else 'Manage connections …')
         self.table.setHorizontalHeaderLabels(['Sichtbar', 'Name', 'Pfad'] if self.de else ['Visible', 'Name', 'Path'])
@@ -93,6 +105,7 @@ class LocationSettingsDialog(QDialog):
     def update_remove(self):
         index = self.table.currentRow()
         removable = 0 <= index < len(self.rows) and self.rows[index]['custom']
+        self.smb_edit_button.setEnabled(removable and self.rows[index]['path'].startswith('smb://'))
         self.buttons[1].setEnabled(removable)
         self.buttons[1].setToolTip(('Selbst hinzugefügte Verknüpfung entfernen; Dateien bleiben erhalten.' if removable else
                                    'Nur selbst hinzugefügte Orte sind entfernbar. Andere Orte über „Sichtbar“ ausblenden.') if self.de else
@@ -119,10 +132,26 @@ class LocationSettingsDialog(QDialog):
         for index, row in enumerate(self.rows):
             row['enabled'] = self.table.item(index, 0).checkState() == Qt.Checked
             row['name'] = self.table.item(index, 1).text().strip() or row['path']
-        self.main.location_preferences = [dict(row) for row in self.rows]
-        self.main.settings.setValue('locations', json.dumps(self.rows, ensure_ascii=False))
-        self.main.settings.sync()
-        self.main.update_places()
+        self.main.save_location_preferences(self.rows, source=self)
+
+    def select_path(self, path):
+        index = next((index for index, row in enumerate(self.rows) if row['path'] == path), -1)
+        if index >= 0:
+            self.table.selectRow(index)
+        return index >= 0
+
+    def reload_locations(self, locations):
+        previous = self.table.currentRow()
+        selected = self.rows[previous]['path'] if 0 <= previous < len(self.rows) else None
+        self.rows = [dict(row) for row in self.main.location_preferences]
+        known = {row['path'] for row in self.rows}
+        for name, path in locations:
+            path = str(path)
+            if path not in known:
+                self.rows.append(dict(name=name, path=path, enabled=True, custom=False))
+                known.add(path)
+        self.refresh()
+        self.select_path(selected)
 
     def add_folder(self):
         path = QFileDialog.getExistingDirectory(self, 'Ordner hinzufügen' if self.de else 'Add folder')
@@ -135,3 +164,52 @@ class LocationSettingsDialog(QDialog):
         if index >= 0 and self.rows[index]['custom']:
             self.rows.pop(index)
             self.refresh(); self.save()
+
+    def add_smb(self):
+        uri = self.smb_address_dialog()
+        if uri is None:
+            return
+        existing = next((row for row in self.rows if location_identity(row['path']) == location_identity(uri)), None)
+        if existing:
+            self.select_path(existing['path'])
+            return
+        self.rows.append(dict(name=smb_name(uri), path=uri, enabled=True, custom=True))
+        self.refresh()
+        self.save()
+        self.table.selectRow(len(self.rows) - 1)
+
+    def edit_smb(self):
+        index = self.table.currentRow()
+        if not 0 <= index < len(self.rows):
+            return
+        old_path = self.rows[index]['path']
+        if not old_path.startswith('smb://'):
+            return
+        uri = self.smb_address_dialog(old_path)
+        if uri is None or uri == old_path:
+            return
+        # A background connection may have refreshed the table during the prompt.
+        selected = next((row for row in self.rows if row['path'] == old_path), None)
+        if selected is None:
+            return
+        identity = location_identity(uri)
+        if any(row is not selected and location_identity(row['path']) == identity for row in self.rows):
+            QMessageBox.warning(self, 'SMB', 'Dieser Ort ist bereits gespeichert.' if self.de else 'This location is already saved.')
+            return
+        if selected['name'] == smb_name(old_path):
+            selected['name'] = smb_name(uri)
+        selected['path'] = uri
+        self.refresh()
+        self.save()
+        self.select_path(uri)
+
+    def smb_address_dialog(self, initial=''):
+        address, accepted = QInputDialog.getText(
+            self, 'SMB', 'Server oder Freigabe (nas.local/Public)' if self.de else
+            'Server or share (nas.local/Public)', text=initial)
+        if not accepted:
+            return None
+        uri = smb_location(address)
+        if not uri:
+            QMessageBox.warning(self, 'SMB', 'Gib eine gültige SMB-Adresse ein.' if self.de else 'Enter a valid SMB address.')
+        return uri

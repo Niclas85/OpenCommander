@@ -9,11 +9,12 @@ import time
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListWidget,
                               QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar,
-                              QComboBox, QMenu)
+                              QComboBox, QMenu, QCheckBox)
 from . import cloud_listing, integrations, rclone_runtime
 from .cloud_config import CLOUD_KINDS, CloudSetupError, validate
 from .cloud_trash import environment
 from .filesystem import remote_location
+from .location_preferences import location_identity, smb_location, smb_mount
 from .online_ui import PROVIDERS, mount_path
 
 
@@ -47,6 +48,7 @@ class ConnectionsDialog(QDialog):
         self.pending = False
         self.cloud_states = {}
         self.check_cancel = None
+        self.queued_smb_server = None
         self.rendered = None
         self.setWindowTitle(self.t('Verbindungen', 'Connections'))
         self.resize(780, 480)
@@ -75,9 +77,11 @@ class ConnectionsDialog(QDialog):
         self.repair_button.clicked.connect(self.repair_selected)
         self.disconnect_button = QPushButton(self.t('Trennen / Auswerfen', 'Disconnect / Eject'))
         self.disconnect_button.clicked.connect(self.disconnect)
+        self.edit_button = QPushButton(self.t('Ort bearbeiten …', 'Edit location …'))
+        self.edit_button.clicked.connect(self.edit_selected)
         refresh_button = QPushButton(self.t('Aktualisieren', 'Refresh'))
         refresh_button.clicked.connect(self.refresh)
-        for button in (self.open_button, self.repair_button, self.disconnect_button, refresh_button):
+        for button in (self.open_button, self.repair_button, self.disconnect_button, self.edit_button, refresh_button):
             row.addWidget(button)
         self.items.currentItemChanged.connect(self.update_actions)
         layout.addLayout(row)
@@ -106,6 +110,9 @@ class ConnectionsDialog(QDialog):
         self.connect_button = QPushButton()
         self.connect_button.clicked.connect(self.connect_network)
         layout.addWidget(self.connect_button)
+        self.remember = QCheckBox(self.t('SMB-Freigabe unter Orte speichern', 'Save the SMB share in Locations'))
+        self.remember.setChecked(True)
+        layout.addWidget(self.remember)
         self.address.textChanged.connect(self.network_form_changed)
         self.protocol.currentIndexChanged.connect(self.network_form_changed)
         self.network_form_changed()
@@ -148,6 +155,7 @@ class ConnectionsDialog(QDialog):
                     self.status.setText(str(error) if error else '')
             if not error and after:
                 after(value)
+            self.open_queued_smb_server()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.pool.start(task)
 
@@ -219,6 +227,17 @@ class ConnectionsDialog(QDialog):
                                 path=str(root) if mounted else '', mounted=mounted,
                                 profile=dict(profile), external=external, eject=False,
                                 unmount=mounted and not external))
+        for saved in self.main.saved_smb_locations():
+            uri = saved['path']
+            mount = smb_mount(saved, self.main.integration_locations, root_only=True)
+            matched = mount or smb_mount(saved, self.main.integration_locations)
+            state = ('mounted' if matched else 'unavailable' if location_identity(uri) in self.main.failed_network_locations
+                     else 'disconnected')
+            if mount:
+                saved_roots.add(mount['path'])
+            managed.append(dict(name=saved['name'], id=uri, kind='SMB', path=mount['path'] if mount else '',
+                                mounted=bool(matched), eject=False, unmount=bool(mount and mount['unmount']),
+                                smb_uri=uri, mount_id=mount['id'] if mount else None, state=state))
         locations = [row for row in self.main.integration_locations if row.get('path') not in saved_roots]
         locations = managed + locations
         rendered = (locations, self.cloud_states.copy())
@@ -233,11 +252,12 @@ class ConnectionsDialog(QDialog):
         self.items.clear()
         for location in locations:
             state = self.cloud_states.get(location['id']) if location.get('profile') and not location.get('external') else None
-            state = state or ('mounted' if location['mounted'] and location['path'] else
+            state = state or location.get('state') or ('mounted' if location['mounted'] and location['path'] else
                               'unavailable' if location['mounted'] else 'disconnected')
             suffix = self.t(*states[state])
-            if location['path']:
-                suffix += ' · ' + location['path']
+            detail = location.get('smb_uri') or location['path']
+            if detail:
+                suffix += ' · ' + detail
             item = QListWidgetItem(f"{location['name']}   [{location['kind']}]\n{suffix}")
             item.setToolTip(item.text())
             item.setData(Qt.UserRole, location)
@@ -255,6 +275,26 @@ class ConnectionsDialog(QDialog):
         self.open_button.setEnabled(bool(selected))
         self.repair_button.setEnabled(bool(selected.get('profile')) and not selected.get('external'))
         self.disconnect_button.setEnabled(bool(selected.get('eject') or selected.get('unmount')))
+        smb = self.selected_smb_uri(selected)
+        self.edit_button.setEnabled(bool(smb))
+        self.edit_button.setText(self.t('Ort speichern …', 'Save location …') if smb and not selected.get('smb_uri')
+                                 else self.t('Ort bearbeiten …', 'Edit location …'))
+
+    @staticmethod
+    def selected_smb_uri(selected):
+        identifier = selected.get('id', '')
+        if selected.get('smb_uri'):
+            return selected['smb_uri']
+        if identifier.lower().startswith('smb://') and selected.get('mounted'):
+            return smb_location(identifier)
+        return None
+
+    def edit_selected(self):
+        selected = self.selected() or {}
+        if uri := self.selected_smb_uri(selected):
+            if not selected.get('smb_uri'):
+                self.main.remember_smb(uri)
+            self.main.location_settings(uri)
 
     def start_new(self, kind):
         if self.main.closing:
@@ -292,7 +332,12 @@ class ConnectionsDialog(QDialog):
         selected = self.selected()
         if not selected or self.pending:
             return
-        if selected.get('profile') and not selected.get('external'):
+        if uri := selected.get('smb_uri'):
+            if integrations.is_smb_server(uri):
+                self.main.open_saved_smb(uri)
+            else:
+                self.connect_location(uri)
+        elif selected.get('profile') and not selected.get('external'):
             self.main.open_online_profile(selected['profile'])
         elif selected['mounted']:
             if selected['path']:
@@ -311,8 +356,22 @@ class ConnectionsDialog(QDialog):
         except ValueError:
             uri = ''
         browse = os.name != 'nt' and uri and integrations.is_smb_server(uri)
+        self.remember.setVisible(os.name != 'nt' and bool(uri and smb_location(uri)))
         self.connect_button.setText(self.t('Freigaben durchsuchen', 'Browse shares') if browse else
                                     self.t('Netzlaufwerk verbinden', 'Connect network location'))
+
+    def request_smb_server(self, uri):
+        self.protocol.setCurrentIndex(self.protocol.findData('smb'))
+        self.address.setText(uri)
+        self.network_form_changed()
+        self.queued_smb_server = uri
+        self.open_queued_smb_server()
+
+    def open_queued_smb_server(self):
+        if self.queued_smb_server and not self.pending:
+            uri, self.queued_smb_server = self.queued_smb_server, None
+            if self.isVisible() and self.protocol.currentData() == 'smb' and self.address.text() == uri:
+                self.connect_network()
 
     def connect_network(self):
         if self.pending:
@@ -329,7 +388,7 @@ class ConnectionsDialog(QDialog):
                 self.work(lambda: integrations.invoke('browse-shares', uri),
                           lambda rows: self.show_shares(uri, request, rows))
                 return
-            self.connect_location(share or uri)
+            self.connect_location(share or uri, remember=self.remember.isVisible() and self.remember.isChecked())
         else:
             self.work(lambda: integrations.invoke('connect', uri), self.populate)
 
@@ -351,21 +410,19 @@ class ConnectionsDialog(QDialog):
             self.status.setText(self.t('Keine Freigabe gefunden. Du kannst die Freigabe zusätzlich zur Serveradresse eingeben.',
                                        'No shares found. Enter the share name with the server address if you know it.'))
 
-    def connect_location(self, uri):
-        pane = self.main.active
-        generation = pane.generation
-
-        def opened(result):
-            self.populate(result['mounts'])
-            if not result['path']:
-                self.status.setText(self.t('Kein Dateipfad für die Freigabe verfügbar. Prüfe, ob gvfs-fuse eingerichtet ist.',
-                                           'The share has no local path. Check that gvfs-fuse is installed and running.'))
-            elif pane.generation == generation:
-                self.main.connection_opened(Path(result['path']), pane)
-            else:
-                self.status.setText(self.t('Freigabe verbunden. Sie ist unter Orte verfügbar.',
-                                           'Share connected. It is available under Locations.'))
-        self.work(lambda: integrations.invoke('connect-location', uri), opened)
+    def connect_location(self, uri, *, remember=False):
+        def done(message):
+            self.pending = False
+            self.progress.hide()
+            self.status.setText(message)
+            self.open_queued_smb_server()
+        if self.main.open_gvfs_location(uri, remember=remember, finished=done):
+            self.pending = True
+            self.progress.show()
+            self.status.setText(self.t('Bitte warten …', 'Please wait …'))
+        else:
+            self.status.setText(self.t('Eine Verbindung wird bereits aufgebaut.',
+                                       'Another connection is already being opened.'))
 
     def disconnect(self):
         selected = self.selected()
@@ -391,7 +448,8 @@ class ConnectionsDialog(QDialog):
                     pane.navigate(Path.home())
         self.main.busy = True
         def action():
-            return integrations.invoke('eject' if selected['eject'] else 'unmount', selected['id'])
+            return integrations.invoke('eject' if selected['eject'] else 'unmount',
+                                       selected.get('mount_id') or selected['id'])
         # Busy must be cleared for both success and failure.
         from .ui import Task
         task = Task(action)
@@ -406,6 +464,7 @@ class ConnectionsDialog(QDialog):
             self.status.setText(str(error) if error else '')
             if not error:
                 self.populate(value)
+            self.open_queued_smb_server()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.pool.start(task)
 
@@ -429,5 +488,6 @@ class ConnectionsDialog(QDialog):
 
     def hideEvent(self, event):
         self.stop_checks()
+        self.queued_smb_server = None
         self.timer.stop()
         super().hideEvent(event)

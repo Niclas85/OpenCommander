@@ -1,7 +1,7 @@
 import json
 import unittest
 from pathlib import Path
-from opencommander.location_preferences import load_preferences, configured_locations
+from opencommander.location_preferences import load_preferences, configured_locations, smb_location, smb_mount
 
 
 class LocationPreferencesTests(unittest.TestCase):
@@ -22,6 +22,34 @@ class LocationPreferencesTests(unittest.TestCase):
             dict(path='/a/', name='Duplicate'), dict(path='relative', name='Unsafe')]))
         self.assertEqual(len(preferences), 1)
         self.assertEqual(load_preferences(json.dumps(preferences)), preferences)
+
+    def test_smb_shortcuts_are_canonical_and_credential_free(self):
+        rows = [
+            dict(path='smb://NAS.local:445/Public//%C3%9Cbung%2001/', name='Practice'),
+            dict(path='SMB://nas.local/public/Übung 01', name='Duplicate'),
+            dict(path='smb://user:password@nas.local/share', name='Invalid'),
+            dict(path='smb://user@nas.local/share', name='Invalid'),
+            dict(path='smb://nas.local/share/%2e%2e', name='Invalid'),
+            dict(path='smb://nas.local/share/one%2Ftwo', name='Invalid'),
+            dict(path='smb://nas.local/share/bad%', name='Invalid'),
+        ]
+        saved = load_preferences(json.dumps(rows))
+        expected = 'smb://nas.local/Public/%C3%9Cbung%2001'
+        self.assertEqual(configured_locations([], saved), [('Practice', expected)])
+        self.assertEqual(load_preferences(json.dumps(saved)), saved)
+        self.assertEqual(smb_location('2001:db8::1'), 'smb://[2001:db8::1]')
+        self.assertEqual(smb_location('NAS.local:1445'), 'smb://nas.local:1445')
+
+    def test_smb_mount_matching_requires_a_unique_share_and_never_resolves_subfolder(self):
+        saved = dict(path='smb://nas.local/Public')
+        mount = dict(id='smb://user@NAS.local:445/public/', mounted=True, path='/mnt/shared')
+        another = dict(mount, path='/mnt/elsewhere')
+        wrong_port = dict(mount, id='smb://nas.local:1445/public')
+        self.assertEqual(smb_mount(saved, [mount, wrong_port], root_only=True), mount)
+        self.assertIsNone(smb_mount(saved, [mount, another]))
+        subfolder = dict(path='smb://nas.local/Public/Subfolder')
+        self.assertIsNone(smb_mount(subfolder, [mount], root_only=True))
+        self.assertEqual(smb_mount(subfolder, [mount]), mount)
 
 
 if __name__ == '__main__':
