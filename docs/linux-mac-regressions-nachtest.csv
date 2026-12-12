@@ -61,7 +61,7 @@ REG-DROP-01;FILE-03, FILE-06;FILE-03, FILE-06;windows-regressions-from-macos.md;
 REG-DROP-02;FILE-03, ARCH-04;FILE-03, ARCH-04;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-DROP-03;FILE-03;FILE-03;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-DROP-04;FILE-03, REC-01, REC-09;FILE-03, REC-01, REC-09;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
-REG-DROP-05;FILE-03, CLOUD-03, REC-09;FILE-03, REC-09, CLOUD-03;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
+REG-DROP-05;FILE-03, CLOUD-03, REC-09;FILE-03, REC-09, CLOUD-03, CLOUD-17;windows-regressions-from-macos.md;Nicht geprüft;;Exportbytes und Rückkehr zur ursprünglichen Dateiauswahl mit simuliertem Qt-Drop geprüft.;;;linux/tests/test_ui.py::test_google_native_drag_offers_export_and_reenters_with_original;System-Dateimanager auf Linux ausstehend.
 REG-DROP-06;FILE-03, REC-08, TRASH-05, PROP-07;FILE-03, REC-08, TRASH-05, PROP-07;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-FS-01;DEVICE-06, FILE-06;FILE-06, DEVICE-06;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-FS-02;DEVICE-06, PROP-08;DEVICE-06, PROP-08;windows-regressions-from-macos.md;Nicht geprüft;;;;;;

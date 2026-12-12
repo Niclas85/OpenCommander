@@ -1135,6 +1135,86 @@ def test_archive_drag_release_discards_a_late_export(window, app, monkeypatch):
     assert not native_drags and not window.engine.history and archive.read_bytes() == proof
 
 
+@pytest.mark.parametrize('reentry', [None, 'copy', 'move'])
+def test_google_native_drag_offers_export_and_reenters_with_original(window, app, monkeypatch, reentry):
+    from PySide6.QtCore import QPoint
+    from opencommander import google_documents, online_ui, ui
+    from opencommander.filesystem import Entry
+    from test_google_relocation import FakeDrive
+
+    left, right = window.panes
+    drive = FakeDrive(online_ui.private_config(window.state_dir), monkeypatch)
+    window.online_profiles = [dict(id='oc_drive', name='Drive fixture', kind='drive')]
+    cloud_root = online_ui.mount_path(window.state_dir, 'oc_drive')
+    source = cloud_root / 'left/Plan.docx'
+    stamp = tuple(drive.selection()['stamp'])
+    left.model.replace([Entry(source.name, source, False, cloud_stamp=stamp, google_native=True)])
+    offered, exports = [], []
+    destination = right.directory / source.name
+
+    def export(selection, target, *_):
+        assert selection['config'] == str(drive.config)
+        assert selection['stamp'] == drive.selection()['stamp']
+        assert selection['relative'] == 'left/' + drive.row()['Name']
+        exports.append(target)
+        target.write_bytes(b'verified export bytes')
+        return google_documents.snapshot(target)
+
+    class Drag:
+        def __init__(self, source): pass
+        def setMimeData(self, mime): self.mime = mime
+        def setPixmap(self, pixmap): assert not pixmap.isNull()
+        def setHotSpot(self, point): pass
+        def setDragCursor(self, pixmap, action): assert not pixmap.isNull()
+        def deleteLater(self): pass
+        def exec(self, actions):
+            assert actions == Qt.CopyAction
+            offered.extend(Path(url.toLocalFile()) for url in self.mime.urls())
+            [staged] = offered
+            assert staged != source and staged.name == source.name
+            assert staged.read_bytes() == b'verified export bytes'
+            if reentry is not None:
+                # The source listing can refresh while Qt is processing the
+                # native drag. Its snapshot still refers to the provider file.
+                left.model.replace([])
+                modifiers = Qt.ShiftModifier if reentry == 'move' else Qt.NoModifier
+                event = QDropEvent(QPointF(20, 150), actions, self.mime, Qt.LeftButton, modifiers)
+                right.table.dropEvent(event)
+                assert event.isAccepted() and event.dropAction() == Qt.CopyAction
+            assert not window.engine.transfers.jobs() and not destination.exists()
+            return Qt.CopyAction
+
+    monkeypatch.setattr(google_documents, 'export', export)
+    monkeypatch.setattr(ui, 'QDrag', Drag)
+    result = QSignalSpy(window.operation_finished)
+    viewport, drag = begin_file_drag(window, app)
+    try:
+        point = window.mapToGlobal(QPoint(window.width() + 20, 200))
+        move_file_drag(viewport, point, app)
+        wait(app, lambda: drag.finished)
+        assert offered and window.native_file_drag is None, window.status.text()
+        assert drag.finished and not source.exists()
+        if reentry is None:
+            assert offered[0].is_file() and exports == offered
+            assert drive.document['title'] == 'Plan' and not window.engine.history
+            assert not destination.exists() and result.count() == 0
+        else:
+            wait(app, lambda: result.count() == 1 or (not window.busy and not offered[0].exists()))
+            assert result.count() == 1, window.status.text()
+            assert result.at(0)[0] is None
+            wait(app, lambda: not offered[0].exists())
+            assert destination.read_bytes() == b'verified export bytes'
+            assert exports[0] == offered[0] and offered[0] not in exports[1:] and exports[1:]
+            if reentry == 'move':
+                assert drive.document['title'].startswith('.OpenCommander-Recovery-')
+                window.actions['undo'].trigger()
+                wait(app, lambda: result.count() == 2)
+                assert result.at(1)[0] is None and not destination.exists()
+            assert drive.document['title'] == 'Plan'
+    finally:
+        QTest.mouseRelease(viewport, Qt.LeftButton)
+
+
 @pytest.mark.parametrize('move', [False, True])
 @pytest.mark.parametrize('target_kind', ['area', 'folder', 'tree'])
 def test_mouse_gesture_starts_drag_and_transfers(window, app, move, target_kind):

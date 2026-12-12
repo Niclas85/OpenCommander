@@ -204,12 +204,11 @@ def extract_payload(path, payload, members, *, check, report, flatten=False, exp
     check()
 
 
-def prepare_drag_export(cache, selection, check):
-    """Materialize copies for native file-URL consumers in an app-owned cache."""
+def new_export_directory(cache):
     cache = Path(cache)
     cache.mkdir(mode=0o700, exist_ok=True)
     if cache.is_symlink():
-        raise SafetyError('Archive export cache must be a local directory')
+        raise SafetyError('Drag export cache must be a local directory')
     cutoff = time.time() - DRAG_EXPORT_LIFETIME
     for directory in cache.glob('export-*'):
         try:
@@ -218,7 +217,12 @@ def prepare_drag_export(cache, selection, check):
             continue
         if stat.S_ISDIR(info.st_mode) and info.st_mtime < cutoff:
             shutil.rmtree(directory, ignore_errors=True)
-    output = Path(tempfile.mkdtemp(prefix='export-', dir=cache))
+    return Path(tempfile.mkdtemp(prefix='export-', dir=cache))
+
+
+def prepare_drag_export(cache, selection, check):
+    """Materialize copies for native file-URL consumers in an app-owned cache."""
+    output = new_export_directory(cache)
     try:
         extract_payload(selection.path, output, selection.members, check=check,
                         report=lambda *_: None, flatten=True, expected=selection.stamp)

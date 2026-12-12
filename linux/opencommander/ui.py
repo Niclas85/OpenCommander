@@ -253,7 +253,7 @@ class FileTable(QTableView):
         self.drag_modifiers = event.modifiers()
         super().mouseMoveEvent(event)
 
-    def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, archive=None):
+    def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, archive=None, source_entries=None):
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
         drag = QDrag(self)
@@ -263,7 +263,8 @@ class FileTable(QTableView):
         drag.setDragCursor(cursor, Qt.CopyAction)
         drag.setDragCursor(cursor, Qt.MoveAction)
         drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
-        state = dict(paths=tuple(paths), directory=None, move_default=move, move=False, binding=None, archive=archive)
+        state = dict(paths=tuple(paths), directory=None, move_default=move, move=False, binding=None,
+                     archive=archive, source_entries=source_entries)
         self.pane.main.native_file_drag = state
         try:
             result = drag.exec(Qt.CopyAction)
@@ -274,7 +275,9 @@ class FileTable(QTableView):
             if archive is not None:
                 self.pane.main.drop_archive(archive, state['directory'], drop=state['binding'])
             else:
-                self.pane.main.transfer(state['move'], paths, state['directory'], drop=state['binding'])
+                original = tuple(entry.path for entry in source_entries) if source_entries is not None else paths
+                self.pane.main.transfer(state['move'], original, state['directory'], drop=state['binding'],
+                                        source_entries=source_entries)
             return False
         return result == Qt.CopyAction
 
@@ -1372,7 +1375,7 @@ class MainWindow(QMainWindow):
         dialog.exec()
         return 'keep' if dialog.clickedButton() == keep else 'replace' if dialog.clickedButton() == replace else None
 
-    def transfer(self, move=False, paths=None, directory=None, after=None, *, drop=None):
+    def transfer(self, move=False, paths=None, directory=None, after=None, *, drop=None, source_entries=None):
         if self.closing or (self.busy and not self.operation_running):
             return
         pane = self.active
@@ -1387,12 +1390,15 @@ class MainWindow(QMainWindow):
                 return
             self.extract_selected(directory)
             return
-        entries = pane.selected() if paths is None else ()
+        entries = source_entries if source_entries is not None else pane.selected() if paths is None else ()
         paths = paths if paths is not None else [entry.path for entry in entries]
         if not paths:
             self.status.setText(self.tr_key('no_selection'))
             return
         paths = tuple(Path(path) for path in paths)
+        if source_entries is not None and tuple(entry.path for entry in source_entries) != paths:
+            self.status.setText('Die Ziehauswahl hat sich geändert. / The drag selection changed.')
+            return
         if not entries:
             selected_paths = set(paths)
             entries = {entry.path: entry for source_pane in self.panes for entry in source_pane.model.entries
@@ -1493,12 +1499,20 @@ class MainWindow(QMainWindow):
         move_default = native['move_default'] if native is not None else self.mode.currentData() == 'move'
         return native_offer(event, move_default, archive=native is not None and native['archive'] is not None)
 
-    def drop_files(self, paths, move, directory):
+    def drop_files(self, paths, move, directory, *, source_entries=None):
         from .transfer_store import capture_drop
         native = getattr(self, 'native_file_drag', None)
         reentry = native is not None and tuple(paths) == native['paths']
+        if reentry:
+            source_entries = native['source_entries']
+        if reentry and native['archive']:
+            bound_paths = ()
+        elif source_entries is not None:
+            bound_paths = (entry.path for entry in source_entries if not entry.google_native)
+        else:
+            bound_paths = paths
         try:
-            binding = capture_drop(() if reentry and native['archive'] else paths, directory)
+            binding = capture_drop(bound_paths, directory)
         except OSError:
             self.status.setText('Quelle oder Ziel der Ziehaktion ist nicht verfügbar. / Drag source or destination unavailable.')
             return
@@ -1507,7 +1521,7 @@ class MainWindow(QMainWindow):
             native['move'] = move
             native['binding'] = binding
             return  # A native outbound drag re-entered; commit after exec ends.
-        self.transfer(move, paths, directory, drop=binding)
+        self.transfer(move, paths, directory, drop=binding, source_entries=source_entries)
 
     def drop_archive(self, selection, directory, *, drop=None):
         from .transfer_store import capture_drop

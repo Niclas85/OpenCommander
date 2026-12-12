@@ -7,7 +7,7 @@ from PySide6.QtCore import QObject, QEvent, Qt, QTimer, QPoint, QRect, QModelInd
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QApplication, QLabel, QRubberBand
 from .drag_visuals import file_preview, object_cursor
-from .archives import DraggedArchive, DRAG_EXPORT_LIFETIME, prepare_drag_export
+from .archives import DraggedArchive, DRAG_EXPORT_LIFETIME, new_export_directory, prepare_drag_export
 from .operations import Cancelled
 
 
@@ -39,6 +39,34 @@ def native_offer(event, move_default, *, archive=False):
             return None
         paths.append(path)
     return paths, action == Qt.MoveAction
+
+
+def prepare_drive_drag(cache, entries, selections, cancel, check):
+    from . import cloud_trash, google_documents
+    from .platform_support import validate_component
+    from .operations import SafetyError
+
+    output = new_export_directory(cache)
+    paths = []
+    try:
+        for index, entry in enumerate(entries):
+            check()
+            if not entry.google_native:
+                paths.append(entry.path)
+                continue
+            if '/' in cloud_trash.relative_path(entry.name):
+                raise SafetyError(cloud_trash.CHANGED)
+            validate_component(entry.name)
+            parent = output / str(index)
+            parent.mkdir()
+            target = parent / entry.name
+            google_documents.export(selections[index], target, cancel, check)
+            paths.append(target)
+        check()
+        return output, tuple(paths)
+    except Exception:
+        shutil.rmtree(output, ignore_errors=True)
+        raise
 
 
 class NativeDropHover(QObject):
@@ -157,6 +185,7 @@ class FileDrag(QObject):
         self.paths = tuple(entry.path for entry in entries)
         self.archive = (DraggedArchive(entries[0].path, tuple(entry.member for entry in entries), entries[0].archive_stamp)
                         if entries[0].member else None)
+        self.native_drive = any(entry.google_native for entry in entries)
         self.export_cancel = threading.Event()
         self.export_pending = False
         self.prepared = None
@@ -332,7 +361,7 @@ class FileDrag(QObject):
             if self.archive:
                 self.main.drop_archive(self.archive, directory)
             else:
-                self.main.drop_files(self.paths, action == Qt.MoveAction, directory)
+                self.main.drop_files(self.paths, action == Qt.MoveAction, directory, source_entries=self.entries)
 
     def export_native(self):
         # External consumers receive file URLs as a copy offer. The source
@@ -340,22 +369,26 @@ class FileDrag(QObject):
         if transfer_action(self.modifiers, self.move_default, archive=self.archive is not None) == Qt.IgnoreAction:
             self.cleanup()
             return
-        if self.archive and self.prepared is None:
-            self.prepare_archive()
+        if (self.archive or self.native_drive) and self.prepared is None:
+            self.prepare_export()
             return
-        cache, paths = self.prepared if self.archive else (None, self.paths)
+        cache, paths = self.prepared if self.prepared is not None else (None, self.paths)
         self.prepared = None
         self.cleanup()
         external = self.table.export_drag(paths, self.previews['copy'], self.cursors['copy'].pixmap(),
-                                          self.cursors['blocked'].pixmap(), self.move_default, archive=self.archive)
+                                          self.cursors['blocked'].pixmap(), self.move_default, archive=self.archive,
+                                          source_entries=self.entries)
         if cache is not None:
             if external:
                 try:
                     utime(cache, None)
                 except OSError:
                     pass
-                self.main.status.setText('Archivdateien zum Kopieren angeboten.' if self.main.language == 'de'
-                                         else 'Archive files offered for copy.')
+                if self.native_drive:
+                    de, en = 'Google-Exporte zum Kopieren angeboten.', 'Google exports offered for copy.'
+                else:
+                    de, en = 'Archivdateien zum Kopieren angeboten.', 'Archive files offered for copy.'
+                self.main.status.setText(de if self.main.language == 'de' else en)
             self.remove_export(cache, delay=DRAG_EXPORT_LIFETIME * 1000 if external else 0)
 
     def remove_export(self, directory, delay=0):
@@ -368,19 +401,35 @@ class FileDrag(QObject):
         else:
             remove()
 
-    def prepare_archive(self):
+    def prepare_export(self):
         if self.export_pending:
             return
         from .ui import Task
-        self.export_pending = True
-        cache = self.main.state_dir / 'archive-exports'
-        self.main.status.setText('Archivdateien werden vorbereitet. Maustaste gedrückt halten …'
-                                 if self.main.language == 'de' else
-                                 'Preparing archive files. Keep holding the mouse button …')
 
         def check():
             if self.export_cancel.is_set():
                 raise Cancelled('Cancelled')
+
+        if self.archive:
+            cache = self.main.state_dir / 'archive-exports'
+            work = lambda: prepare_drag_export(cache, self.archive, check)
+            de, en = 'Archivdateien werden vorbereitet.', 'Preparing archive files.'
+        else:
+            from .google_documents import definition
+            from .operations import SafetyError
+            cache = self.main.state_dir / 'drive-drag-exports'
+            try:
+                selections = {index: definition(self.main, entry) for index, entry in enumerate(self.entries)
+                              if entry.google_native}
+            except SafetyError as error:
+                self.main.status.setText(str(error))
+                self.cancel()
+                return
+            work = lambda: prepare_drive_drag(cache, self.entries, selections, self.export_cancel, check)
+            de, en = 'Google-Exporte werden vorbereitet.', 'Preparing Google exports.'
+        self.export_pending = True
+        self.main.status.setText(de + ' Maustaste gedrückt halten …' if self.main.language == 'de' else
+                                 en + ' Keep holding the mouse button …')
 
         def done(result, error):
             self.export_pending = False
@@ -399,6 +448,6 @@ class FileDrag(QObject):
             if not self.main.rect().contains(self.main.mapFromGlobal(self.position)):
                 self.export_native()
 
-        task = Task(lambda: prepare_drag_export(cache, self.archive, check))
+        task = Task(work)
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
