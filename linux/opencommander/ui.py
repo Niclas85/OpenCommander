@@ -1569,6 +1569,8 @@ class MainWindow(QMainWindow):
                         or not job.get('move') or job['conflict'] != 'keep'):
                     raise SafetyError('Gespeicherter Google-Auftrag wurde geändert / Saved Google transfer changed')
                 directory = Path(job['directory'])
+                if selection.version[1] and directory.is_relative_to(selection.path):
+                    raise SafetyError('Ein Ordner kann nicht in sich selbst verschoben werden. / A folder cannot be moved into itself.')
                 same_directory = selection.path.parent == directory
                 if not job.get('drive_rename_target'):
                     if same_directory:
@@ -1843,9 +1845,15 @@ class MainWindow(QMainWindow):
         paths = tuple(Path(path) for path in paths)
         try:
             if os.name == 'nt' and len(paths) == 1 and conflict is None:
-                from .cloud_trash import drive_native_same_profile, native_google_document
+                from .cloud_trash import drive_native_same_profile, native_google_document, select
+                from .external_cloud import profile_at_path
                 entry = next((row for row in pane.model.entries if row.path == paths[0]), None)
-                if entry is not None and native_google_document(entry):
+                if entry is not None and move and entry.directory:
+                    location = profile_at_path(self, directory, {'drive'})
+                    source = profile_at_path(self, entry.path, {'drive'})
+                    if source and location and source[0] == location[0] and not source[0].get('external'):
+                        drive_rename = select(self, entry)
+                elif entry is not None and native_google_document(entry):
                     selection = self.cloud_read_selection(entry)
                     if move and selection:
                         if not drive_native_same_profile(self, selection, directory):
@@ -1916,8 +1924,8 @@ class MainWindow(QMainWindow):
             from .cloud_trash import selection_record
             from .online_ui import mount_path
             if drive_rename and mode != 'keep':
-                self.status.setText('Nativer Google-Verschiebeauftrag benötigt einen freien Namen. / '
-                                    'Moving a native Google document requires a free name.')
+                self.status.setText('Für dieses Google-Objekt bitte »Beide behalten« wählen oder einen freien Zielnamen verwenden. / '
+                                    'Choose Keep both or use a free destination name for this Google item.')
                 return
             export_record = stage = None
             endpoints = paths + (directory,)
