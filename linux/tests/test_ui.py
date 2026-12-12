@@ -1821,7 +1821,7 @@ def test_media_navigation_thumbnails_and_toggle(window, app):
     entry = next(e for e in pane.model.entries if e.name == '01.png')
     row = pane.model.entries.index(entry)
     pane.model.data(pane.model.index(row, 0), Qt.DecorationRole)
-    key = (str(entry.path), entry.size, entry.modified)
+    key = window.thumbnails.key(entry, pane)
     wait(app, lambda: key in window.thumbnails.cache)
     assert window.thumbnails.cache[key] is not None
     assert not isinstance(window.mode, QComboBox)
@@ -2692,6 +2692,38 @@ def test_history_details_thumbnail_and_individual_undo(window, app):
     assert image_path.exists()
     assert (right.directory / 'Grüße.txt').exists()
     assert history.list.count() == 1
+
+
+def test_history_thumbnail_only_reads_local_materialised_candidates(window, app, monkeypatch, tmp_path):
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import history_ui
+    cloud = tmp_path / 'Sync'
+    cloud.mkdir()
+    source = cloud / 'Photo.png'
+    target = tmp_path / 'lokal.png'
+    image = QImage(16, 16, QImage.Format_RGB32)
+    image.fill(QColor('green'))
+    assert image.save(str(source)) and image.save(str(target))
+    link = tmp_path / 'Link.png'
+    link.symlink_to(source)
+    window.local_cloud_places = [cloud]
+    captured = []
+    original = history_ui.thumbnail
+    def thumbnail(path, kind, cancel):
+        captured.append(path)
+        return original(path, kind, cancel)
+    monkeypatch.setattr(history_ui, 'thumbnail', thumbnail)
+    window.engine.history.extend(dict(id=identifier, label='copy', records=[dict(source=str(source), destination=str(path))])
+                                 for identifier, path in [('local', target), ('alias', link)])
+    window.reload_history()
+    window.history_dock.show()
+    panel = window.history_panel
+    wait(app, lambda: 0 in panel.cards and panel.cards[0].preview_requested)
+    assert panel.cards[0].thumbnail_label.pixmap().isNull()
+    panel.list.scrollToBottom()
+    wait(app, lambda: 1 in panel.cards and not panel.cards[1].thumbnail_label.pixmap().isNull())
+    assert panel.preview_pool is not window.thumbnails.pool
+    assert captured == [target]
 
 
 def test_history_recovery_filter_restores_only_opencommander_trash(window, app, monkeypatch):
@@ -3768,7 +3800,7 @@ def test_remote_jpg_thumbnails_and_viewer_navigation(window, app, monkeypatch):
     wait(app, lambda: pane.proxy.rowCount() == 3)
     entries = [entry for entry in pane.model.entries if entry.name == 'one.jpg']
     entry = entries[0]
-    key = (str(entry.path), entry.size, entry.modified)
+    key = window.thumbnails.key(entry, pane)
     row = pane.model.entries.index(entry)
     window.thumbnails.get(entry, pane.model, row)
     wait(app, lambda: key in window.thumbnails.cache)
@@ -3795,6 +3827,107 @@ def test_remote_jpg_thumbnails_and_viewer_navigation(window, app, monkeypatch):
     assert viewer.current_image.pixelColor(0, 0).blue() > 200
     assert viewer.download_progress.isHidden()
     viewer.close()
+
+
+def test_local_thumbnail_changes_when_replacement_preserves_size_and_mtime(window, app, tmp_path):
+    from PySide6.QtGui import QColor, QImage
+    pane = window.panes[0]
+    photo = pane.directory / 'same.bmp'
+    replacement = tmp_path / 'replacement.bmp'
+    for file, colour in ((photo, 'red'), (replacement, 'blue')):
+        image = QImage(16, 16, QImage.Format_RGB32)
+        image.fill(QColor(colour))
+        assert image.save(str(file))
+    assert photo.stat().st_size == replacement.stat().st_size
+    old_info = photo.stat()
+    os.utime(replacement, ns=(old_info.st_atime_ns, old_info.st_mtime_ns))
+    pane.refresh()
+    wait(app, lambda: any(row.path == photo for row in pane.model.entries))
+    old_entry = next(row for row in pane.model.entries if row.path == photo)
+    cache = window.thumbnails
+    old_key = cache.key(old_entry, pane)
+    wait(app, lambda: bool(cache.cache.get(old_key)))
+    replacement.replace(photo)
+    pane.refresh()
+    wait(app, lambda: any(row.path == photo and row.file_stamp != old_entry.file_stamp for row in pane.model.entries))
+    new_entry = next(row for row in pane.model.entries if row.path == photo)
+    assert (new_entry.size, new_entry.modified) == (old_entry.size, old_entry.modified)
+    new_key = cache.key(new_entry, pane)
+    assert old_key != new_key
+    wait(app, lambda: bool(cache.cache.get(new_key)))
+    icon = cache.cache[new_key].pixmap(48, 48).toImage()
+    assert icon.pixelColor(0, 0) == QColor('blue')
+
+
+def test_cloud_thumbnail_uses_the_provider_version_and_reuses_it_in_a_new_listing(window, app, monkeypatch):
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import media
+    from opencommander.filesystem import Entry
+    pane = window.panes[0]
+    pane.remote = True
+    path = pane.directory / 'same.jpg'
+    calls = []
+    def online(entry, size, cancel, report):
+        version = entry.cloud_stamp[-1]
+        calls.append(version)
+        image = QImage(16, 16, QImage.Format_RGB32)
+        image.fill(QColor(version))
+        return image
+    monkeypatch.setattr(media, 'online_image', online)
+    entries = [Entry(path.name, path, False, 128, 1700000000, cloud_stamp=('account', 'object', False, 128, 'same', {'md5': version}, version))
+               for version in ('red', 'blue')]
+    cache = window.thumbnails
+    for entry in entries:
+        pane.model.replace([entry])
+        key = cache.key(entry, pane)
+        wait(app, lambda: bool(cache.cache.get(key)))
+        icon = cache.cache[key].pixmap(48, 48).toImage()
+        assert icon.pixelColor(0, 0) == QColor(entry.cloud_stamp[-1])
+    pane.generation += 1
+    pane.model.replace([entries[1]])
+    index = pane.model.index(0, 0)
+    assert pane.model.data(index, Qt.DecorationRole).cacheKey() == cache.cache[key].cacheKey()
+    assert calls == ['red', 'blue']
+
+
+def test_thumbnail_scroll_cancels_offscreen_reads_and_prioritises_visible_rows(window, app, monkeypatch):
+    import threading
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import media
+    from opencommander.filesystem import Entry
+    pane = window.panes[0]
+    pane.remote = True
+    entries = [Entry(f'{row:02}.jpg', pane.directory / f'{row:02}.jpg', False, 128) for row in range(48)]
+    started, cancelled = [], []
+    release = threading.Event()
+    def online(entry, size, cancel, report):
+        started.append(entry.name)
+        report(4, 0)
+        while not release.wait(.01):
+            if cancel.is_set():
+                cancelled.append(entry.name)
+                raise RuntimeError('Cancelled')
+        image = QImage(16, 16, QImage.Format_RGB32)
+        image.fill(QColor('blue'))
+        return image
+    monkeypatch.setattr(media, 'online_image', online)
+    pane.model.replace(entries)
+    cache = window.thumbnails
+    try:
+        wait(app, lambda: len(started) == 2)
+        first = set(started)
+        assert len(cache.pending) == 2 and all(name < '30.jpg' for name in first)
+        wait(app, lambda: pane.thumbnail_status.isVisible())
+        assert '%' not in pane.thumbnail_status.text()
+        pane.table.scrollToBottom()
+        wait(app, lambda: set(cancelled) >= first and len(started) >= 4)
+        visible = cache.visible_keys(pane)
+        assert all(key in visible for key in cache.pending)
+        assert not any(key[0].name in first for key in cache.cache)
+        assert any(name >= '30.jpg' for name in started[2:])
+    finally:
+        release.set()
+    wait(app, lambda: not cache.pending and not pane.thumbnail_status.isVisible())
 
 
 def test_copy_progress_has_totals_and_keeps_summary(window, app):
@@ -4782,7 +4915,8 @@ def test_external_google_drive_context_and_direct_listing(window, app, monkeypat
     monkeypatch.setattr(ui, 'remote_location', lambda path: root == path or root in path.parents)
     def cloud_list(main, received, directory, cancel):
         calls.append(received)
-        return [Entry('photo.jpg', directory / 'photo.jpg', False)]
+        stamp = ('fixture-account', 'fixture-file', False, 128, 'fixture-time', {}, 'fixture-version')
+        return [Entry('photo.jpg', directory / 'photo.jpg', False, 128, cloud_stamp=stamp)]
     monkeypatch.setattr(online_ui, 'list_cloud', cloud_list)
     pane = window.panes[0]
     pane.navigate(root)

@@ -31,6 +31,35 @@ def test_video_thumbnail(tmp_path):
     assert result.width() <= 96 and result.height() <= 64
 
 
+def test_offscreen_video_thumbnail_can_stop_its_decoder(tmp_path, monkeypatch):
+    import sys
+    import threading
+    import time
+    from opencommander import media
+    original = subprocess.Popen
+    started = tmp_path / 'started'
+    code = 'import pathlib,sys,time; pathlib.Path(sys.argv[1]).touch(); time.sleep(8)'
+    def process(command, **kwargs):
+        if command[0] == 'fixture-ffmpeg':
+            return original([sys.executable, '-c', code, str(started)], **kwargs)
+        return original(command, **kwargs)
+    monkeypatch.setattr(media.shutil, 'which', lambda *args: 'fixture-ffmpeg')
+    monkeypatch.setattr(media.subprocess, 'Popen', process)
+    cancel = threading.Event()
+    images = []
+    worker = threading.Thread(target=lambda: images.append(thumbnail(tmp_path / 'movie.mp4', 'video', cancel)), daemon=True)
+    worker.start()
+    try:
+        deadline = time.monotonic() + 3
+        while not started.exists() and time.monotonic() < deadline:
+            time.sleep(.01)
+        assert started.exists()
+    finally:
+        cancel.set()
+        worker.join(2)
+    assert not worker.is_alive() and images and images[0].isNull()
+
+
 def test_online_jpeg_downloads_sequentially_and_decodes(tmp_path):
     import threading
     from opencommander.media import online_image

@@ -24,6 +24,7 @@ from .formatting import human_duration
 IMAGES = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tif', '.tiff', '.svg', '.heic', '.avif'}
 VIDEOS = {'.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v', '.mpeg', '.mpg'}
 AUDIO = {'.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac', '.opus', '.wma'}
+THUMBNAIL_LIMIT = 32 * 1024**2
 
 
 @lru_cache(maxsize=1)
@@ -103,7 +104,7 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
 
 def online_image(entry, size, cancel, report=lambda *_: None):
     """Sequential bounded download, then decode locally (no remote seeks)."""
-    limit = (32 if size.width() <= 96 else 128) * 1024**2
+    limit = THUMBNAIL_LIMIT if size.width() <= 96 else 128 * 1024**2
     if entry.size > limit:
         raise ValueError(f'Online-Bild zu groß / Online image too large (limit {limit // 1024**2} MiB)')
     with tempfile.TemporaryDirectory(prefix='opencommander-image-') as temp:
@@ -111,17 +112,33 @@ def online_image(entry, size, cancel, report=lambda *_: None):
         return read_image(target, size)
 
 
-def thumbnail(path, kind):
+def thumbnail(path, kind, cancel=None):
     if kind == 'image':
         return read_image(path, QSize(96, 64))
-    if kind == 'video' and shutil.which('ffmpeg'):
-        result = subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-threads', '1',
-                                 '-i', str(path), '-frames:v', '1', '-vf',
-                                 'scale=96:64:force_original_aspect_ratio=decrease',
-                                 '-threads', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'],
-                                capture_output=True, timeout=8, check=True, env=host_environment())
-        return QImage.fromData(result.stdout)
-    return QImage()
+    binary = shutil.which('ffmpeg') if kind == 'video' else None
+    if not binary or cancel is not None and cancel.is_set():
+        return QImage()
+    command = [binary, '-v', 'error', '-nostdin', '-threads', '1',
+               '-i', str(path), '-frames:v', '1', '-vf', 'scale=96:64:force_original_aspect_ratio=decrease',
+               '-threads', '1', '-f', 'image2pipe', '-vcodec', 'png', '-']
+    process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                               env=host_environment())
+    deadline = time.monotonic() + 8
+    try:
+        while cancel is None or not cancel.is_set():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError('Video thumbnail timed out')
+            try:
+                output, _ = process.communicate(timeout=min(0.1, remaining))
+            except subprocess.TimeoutExpired:
+                continue
+            if process.returncode:
+                raise ValueError('Video thumbnail could not be read')
+            return QImage.fromData(output)
+        return QImage()
+    finally:
+        stop_read_helper(process)
 
 
 def playback_time(milliseconds):
@@ -136,45 +153,130 @@ class ThumbnailCache:
         self.pool = QThreadPool(main)
         self.pool.setMaxThreadCount(2)
         self.cache = OrderedDict()
-        self.pending = set()
-        self.remote_jobs = {}
+        self.pending = {}
         self.failures = {}
+        self.visibility_timer = QTimer(main)
+        self.visibility_timer.setSingleShot(True)
+        self.visibility_timer.timeout.connect(self.cancel_offscreen)
+
+    @staticmethod
+    def eligible(entry, pane):
+        if (entry.directory or entry.link or entry.error or entry.member or entry.google_native or
+                not 0 <= entry.size <= THUMBNAIL_LIMIT):
+            return None
+        kind = media_kind(entry.name)
+        if kind == 'image' or kind == 'video' and not pane.remote:
+            return kind
+        return None
+
+    @staticmethod
+    def key(entry, pane):
+        if entry.cloud_stamp is not None:
+            version = ('cloud', json.dumps(entry.cloud_stamp, sort_keys=True))
+        elif entry.file_stamp is not None:
+            version = ('file', entry.file_stamp)
+        else:
+            # Shares without stable revision metadata only reuse thumbnails
+            # within the current listing, even if size and mtime match later.
+            version = ('listing', pane.number, pane.generation)
+        return entry.path, entry.size, entry.modified, version
+
+    def schedule_visibility_check(self, *_):
+        if self.pending and not self.main.closing:
+            self.visibility_timer.start(0)
+
+    def visible_keys(self, pane):
+        if not pane.table.isVisible() or not pane.loading_bar.isHidden():
+            return set()
+        table = pane.table
+        first = table.rowAt(0)
+        last = table.rowAt(table.viewport().height() - 1)
+        if first < 0:
+            return set()
+        if last < 0:
+            last = pane.proxy.rowCount() - 1
+        return {self.key(entry, pane) for row in range(first, last + 1)
+                if (entry := pane.entry_at(pane.proxy.index(row, 0))) and self.eligible(entry, pane)}
+
+    def cancel_offscreen(self):
+        if not self.pending or self.main.closing:
+            return
+        wanted = set().union(*(self.visible_keys(pane) for pane in self.main.panes))
+        self.cancel_matching(lambda key, owner: key not in wanted)
+
+    def cancel_matching(self, predicate):
+        affected = set()
+        for key, (owner, cancel, remote) in self.pending.items():
+            if predicate(key, owner):
+                cancel.set()
+                if remote:
+                    affected.add(owner)
+        for owner in affected:
+            self.update_status(owner)
+
+    def update_status(self, pane, percent=None, name=''):
+        if not any(owner is pane and remote and not cancel.is_set()
+                   for owner, cancel, remote in self.pending.values()):
+            pane.thumbnail_status.clear()
+        elif percent is not None:
+            progress = f'{percent}% · ' if percent >= 0 else ''
+            title = 'Vorschaubilder laden' if self.main.language == 'de' else 'Loading thumbnails'
+            pane.thumbnail_status.setText(f'{title}: {progress}{name}')
 
     def get(self, entry, model, row):
         if getattr(self.main, "closing", False):
             return None
-        kind = media_kind(entry.name)
-        remote = getattr(model.pane, 'remote', False)
-        if (remote and kind != 'image') or entry.directory or entry.error or entry.member or kind not in ('image', 'video'):
+        pane = model.pane
+        kind = self.eligible(entry, pane)
+        if not kind:
             return None
-        key = (str(entry.path), entry.size, entry.modified)
+        key = self.key(entry, pane)
         if key in self.cache and self.cache[key] is None and time.monotonic() >= self.failures.get(key, float('inf')):
             self.cache.pop(key)
             self.failures.pop(key, None)
         if key in self.cache:
             self.cache.move_to_end(key)
             return self.cache[key]
-        # Only visible cells request icons; never queue an entire directory.
-        if key in self.pending or len(self.pending) >= 8 or (remote and len(self.remote_jobs) >= 2):
+        # Model consumers can ask for decorations offscreen. Do not let those
+        # requests or queued work from an earlier viewport take a worker slot.
+        if (key in self.pending or len(self.pending) >= self.pool.maxThreadCount() or
+                not pane.table.isVisible() or not pane.loading_bar.isHidden()):
+            return None
+        index = pane.proxy.mapFromSource(model.index(row, 0))
+        if not index.isValid() or not pane.table.visualRect(index).intersects(pane.table.viewport().rect()):
             return None
         from .ui import Task
-        self.pending.add(key)
+        from .path_probe import preview_file_stamp
+        from .platform_support import native_path
+        remote = pane.remote
         cancel = threading.Event()
-        pane = model.pane
+        self.pending[key] = pane, cancel, remote
+
+        def work():
+            if cancel.is_set():
+                return QImage()
+            if remote:
+                return online_image(entry, QSize(96, 64), cancel, lambda count, total: task.signals.progress.emit(
+                    min(99, count * 100 // total) if total > 0 else -1, entry.name))
+            path = native_path(entry.path)
+            if entry.file_stamp is not None and preview_file_stamp(path) != list(entry.file_stamp):
+                return QImage()
+            image = thumbnail(path, kind, cancel=cancel)
+            if entry.file_stamp is not None and preview_file_stamp(path) != list(entry.file_stamp):
+                return QImage()
+            return image
+
+        task = Task(work)
         if remote:
-            self.remote_jobs[key] = (pane, cancel)
-        task = Task(lambda: online_image(entry, QSize(96, 64), cancel,
-                         lambda count, total: task.signals.progress.emit(min(99, count * 100 // total) if total else 0, entry.name))
-                    if remote else thumbnail(entry.path, kind))
-        if remote:
-            task.signals.progress.connect(lambda percent, name: pane.thumbnail_status.setText(
-                f'Vorschaubilder laden / Loading thumbnails: {percent}% · {name}') if not cancel.is_set() else None, Qt.QueuedConnection)
+            def progress(percent, name):
+                if not cancel.is_set() and entry.path.parent == pane.directory and pane.loading_bar.isHidden():
+                    self.update_status(pane, percent, name)
+            task.signals.progress.connect(progress, Qt.QueuedConnection)
         self.main.tasks.add(task)
         def done(image, error):
-            self.pending.discard(key)
-            self.remote_jobs.pop(key, None)
-            if remote and not any(owner is pane for owner, _ in self.remote_jobs.values()):
-                pane.thumbnail_status.clear()
+            self.pending.pop(key, None)
+            if remote:
+                self.update_status(pane)
             self.main.tasks.discard(task)
             if not cancel.is_set():
                 self.cache[key] = QIcon(QPixmap.fromImage(image)) if not error and not image.isNull() else None
@@ -190,12 +292,15 @@ class ThumbnailCache:
         self.pool.start(task)
         return None
 
-    def cancel_remote(self, pane=None):
-        for owner, cancel in self.remote_jobs.values():
-            if pane is None or owner is pane:
-                cancel.set()
-        if pane is not None:
-            pane.thumbnail_status.clear()
+    def cancel_for_pane(self, pane=None):
+        if not self.pending:
+            return
+        if pane is None:
+            self.cancel_matching(lambda key, owner: True)
+            return
+        also_visible = set().union(*(self.visible_keys(other) for other in self.main.panes if other is not pane))
+        self.cancel_matching(lambda key, owner: owner is pane and key not in also_visible)
+        pane.thumbnail_status.clear()
 
 
 class MediaViewer(QDialog):

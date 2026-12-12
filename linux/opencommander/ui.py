@@ -223,6 +223,10 @@ class FileTable(QTableView):
             self.setColumnWidth(column, width)
         header.sectionResized.connect(self.fit_name_column)
         self.viewport().installEventFilter(self)
+        thumbnails = self.pane.main.thumbnails
+        self.verticalScrollBar().valueChanged.connect(thumbnails.schedule_visibility_check)
+        for change in ('layoutChanged', 'rowsInserted', 'rowsRemoved', 'modelReset'):
+            getattr(self.model(), change).connect(thumbnails.schedule_visibility_check)
         self.fit_name_column()
 
     def fit_name_column(self, column=-1, *_):
@@ -233,6 +237,7 @@ class FileTable(QTableView):
     def eventFilter(self, watched, event):
         if watched is self.viewport() and event.type() == QEvent.Resize:
             self.fit_name_column()
+            self.pane.main.thumbnails.schedule_visibility_check()
         return super().eventFilter(watched, event)
 
     def focusInEvent(self, event):
@@ -254,7 +259,8 @@ class FileTable(QTableView):
         if self.pane.archive and any(not entry.member or not entry.archive_stamp or entry.path != self.pane.archive
                                      for entry in entries):
             return
-        icon = self.pane.main.thumbnails.cache.get((str(entries[0].path), entries[0].size, entries[0].modified))
+        thumbnails = self.pane.main.thumbnails
+        icon = thumbnails.cache.get(thumbnails.key(entries[0], self.pane))
         if icon is None:
             icon = self.pane.model.folder_icon if entries[0].directory else self.pane.model.file_icon
         from .file_drag import FileDrag
@@ -762,7 +768,7 @@ class Pane(QFrame):
             return
         if not automatic:
             self.cloud_retry_count = 0
-        self.main.thumbnails.cancel_remote(self)
+        self.main.thumbnails.cancel_for_pane(self)
         self.load_cancel.set()
         self.load_cancel = threading.Event()
         cancel = self.load_cancel
@@ -3215,14 +3221,17 @@ class MainWindow(QMainWindow):
         # Listing workers must finish before their signal receivers are destroyed.
         if getattr(self, 'preview_dialog', None) is not None and isValid(self.preview_dialog):
             self.preview_dialog.close()
-        self.thumbnails.cancel_remote()
+        self.thumbnails.cancel_for_pane()
+        self.history_panel.cancel_previews()
         for pane in self.panes:
             pane.load_cancel.set()
             pane.cancel_path_check()
         dialog = getattr(self, 'tools_dialog', None)
         if dialog is not None and isValid(dialog):
             dialog.cancel.set()
-        if self.tasks or self.pool.activeThreadCount() or self.operation_pool.activeThreadCount() or self.transfers.pool.activeThreadCount() or self.thumbnails.pool.activeThreadCount():
+        if (self.tasks or self.pool.activeThreadCount() or self.operation_pool.activeThreadCount() or
+                self.transfers.pool.activeThreadCount() or self.thumbnails.pool.activeThreadCount() or
+                self.history_panel.preview_pool.activeThreadCount()):
             self.status.setText('Hintergrundzugriffe werden beendet … / Finishing background requests …')
             QTimer.singleShot(100, self.close)
             event.ignore()

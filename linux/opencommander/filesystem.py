@@ -7,6 +7,7 @@ import subprocess
 import json
 import stat
 from .operations import checked_members
+from .path_probe import file_stamp
 
 
 @dataclass
@@ -22,6 +23,7 @@ class Entry:
     cloud_stamp: tuple | None = None
     archive_stamp: tuple | None = None
     google_native: bool = False
+    file_stamp: tuple | None = field(default=None, compare=False)
 
 
 def listing(directory: Path, hidden=False, cancel=None):
@@ -47,8 +49,10 @@ def listing(directory: Path, hidden=False, cancel=None):
                 info = item.stat(follow_symlinks=False)
                 if not hidden and (item.name.startswith('.') or getattr(info, 'st_file_attributes', 0) & 2):
                     continue
+                link = item.is_symlink() or (os.name == 'nt' and item.is_junction())
+                stamp = tuple(file_stamp(info)) if not link and stat.S_ISREG(info.st_mode) and info.st_ino else None
                 entries.append(Entry(item.name, Path(item.path), item.is_dir(), info.st_size,
-                                     info.st_mtime, item.is_symlink() or (os.name == 'nt' and item.is_junction())))
+                                     info.st_mtime, link, file_stamp=stamp))
             except FileNotFoundError:
                 continue  # An external writer removed this entry while listing.
             except PermissionError as error:

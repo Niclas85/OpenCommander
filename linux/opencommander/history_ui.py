@@ -1,13 +1,16 @@
 """Readable recovery history, with an explicit undo button for each operation."""
 from datetime import datetime
 from pathlib import Path
-from PySide6.QtCore import QEvent, Qt, QSize, QTimer, QUrl
+import stat
+import threading
+from PySide6.QtCore import QEvent, Qt, QSize, QThreadPool, QTimer, QUrl
 from PySide6.QtGui import QPixmap, QDesktopServices
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit,
                                QDialog, QDialogButtonBox, QListWidget, QListWidgetItem, QSizePolicy)
 from shiboken6 import isValid
-from .media import media_kind, thumbnail
-from .cloud_trash import WEBSITES
+from .media import THUMBNAIL_LIMIT, media_kind, thumbnail
+from .cloud_trash import WEBSITES, alias_roots
+from .path_probe import link_stat
 from .controls import ActionRow, size_desktop_dialog
 from .i18n import text
 
@@ -155,6 +158,7 @@ class HistoryCard(QWidget):
         buttons.addStretch()
         layout.addLayout(buttons)
         self.preview_requested = not preview
+        self.preview_cancel = None
 
     def show_info(self):
         self.info_dialog = QDialog(self.main)
@@ -172,33 +176,53 @@ class HistoryCard(QWidget):
         layout.addWidget(buttons)
         self.info_dialog.open()
 
-    def request_preview(self):
-        if self.preview_requested or self.operation['label'] == 'provider_trash':
+    def request_preview(self, panel):
+        if self.preview_requested or panel.preview_running or self.operation['label'] == 'provider_trash':
             return
         self.preview_requested = True
         record = next((r for r in self.operation['records']
                        if media_kind(r['source']) in ('image', 'video')), None)
         from .filesystem import remote_location
-        if not record or remote_location(record['destination']) or remote_location(record['source']):
+        if not record:
             return
+        kind = media_kind(record['source'])
+        cloud_roots = tuple(alias_roots(self.main))
+        cancel = self.preview_cancel = threading.Event()
         from .ui import Task
+
         def work():
-            for path in (record['destination'], record['source']):
+            for path in map(Path, (record['destination'], record['source'])):
+                if cancel.is_set():
+                    return None
+                if remote_location(path) or any(path.is_relative_to(root) for root in cloud_roots):
+                    continue
                 try:
-                    image = thumbnail(Path(path), media_kind(record['source']))
+                    info = path.lstat()
+                    if (not stat.S_ISREG(info.st_mode) or link_stat(info) or
+                            getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_OFFLINE', 0) or
+                            not 0 <= info.st_size <= THUMBNAIL_LIMIT):
+                        continue
+                    image = thumbnail(path, kind, cancel=cancel)
                     if not image.isNull():
                         return image
                 except Exception:
                     continue
             return None
         task = Task(work)
+        panel.preview_running = True
         self.main.tasks.add(task)
         def done(image, error):
+            self.preview_cancel = None
+            panel.preview_running = False
             self.main.tasks.discard(task)
-            if isValid(self.thumbnail_label) and not error and image is not None:
+            if cancel.is_set():
+                self.preview_requested = False
+            elif isValid(self.thumbnail_label) and not error and image is not None:
                 self.thumbnail_label.setPixmap(QPixmap.fromImage(image).scaled(QSize(76, 54), Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            if not self.main.closing and isValid(panel):
+                QTimer.singleShot(0, panel, panel.load_visible)
         task.signals.result.connect(done, Qt.QueuedConnection)
-        self.main.thumbnails.pool.start(task)
+        panel.preview_pool.start(task)
 
 
 class HistoryPanel(QWidget):
@@ -212,6 +236,9 @@ class HistoryPanel(QWidget):
         self.cards = {}
         self.operations = {}
         self.rebuilding = False
+        self.preview_pool = QThreadPool(self)
+        self.preview_pool.setMaxThreadCount(1)
+        self.preview_running = False
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(6, 3, 6, 4)
@@ -303,6 +330,7 @@ class HistoryPanel(QWidget):
         position = scrollbar.value() if keep_position else 0
         self.rebuilding = True
         try:
+            self.cancel_previews()
             self.cards.clear()
             self.list.clear()
             for identifier in self.operations:
@@ -324,12 +352,15 @@ class HistoryPanel(QWidget):
         return super().event(event)
 
     def eventFilter(self, watched, event):
-        if watched is self.list.viewport() and event.type() in (QEvent.Resize, QEvent.Show):
-            QTimer.singleShot(0, self, self.load_visible)
+        if watched is self.list.viewport():
+            if event.type() in (QEvent.Resize, QEvent.Show):
+                QTimer.singleShot(0, self, self.load_visible)
+            elif event.type() == QEvent.Hide:
+                self.cancel_previews()
         return super().eventFilter(watched, event)
 
     def load_visible(self, *_):
-        if self.rebuilding or not self.list.isVisible():
+        if self.main.closing or self.rebuilding or not self.list.isVisible():
             return
         viewport = self.list.viewport().rect()
         count = self.list.count()
@@ -353,10 +384,18 @@ class HistoryPanel(QWidget):
                     card = HistoryCard(self.main, operation, preview=not self.recovery.isChecked())
                     self.list.setItemWidget(item, card)
                     self.cards[row] = card
-                self.cards[row].request_preview()
+                self.cards[row].request_preview(self)
         for row in self.cards.keys() - visible:
+            cancel = self.cards[row].preview_cancel
+            if cancel is not None:
+                cancel.set()
             self.list.removeItemWidget(self.list.item(row))
             self.cards.pop(row)
+
+    def cancel_previews(self):
+        for card in self.cards.values():
+            if card.preview_cancel is not None:
+                card.preview_cancel.set()
 
     def disable_undo(self):
         for card in self.cards.values():
