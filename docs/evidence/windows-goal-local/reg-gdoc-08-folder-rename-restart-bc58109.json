@@ -1,0 +1,96 @@
+{
+  "case": "REG-GDOC-08",
+  "status": "passed",
+  "reproducible_failures": [
+    {
+      "commit": "4f87033",
+      "unexpected": "WinFsp rejected a case-only rename with WinError 183."
+    },
+    {
+      "commit": "af6aae8",
+      "unexpected": "The provider rename worked, but restart compared mutable folder metadata before validating descendants."
+    }
+  ],
+  "live_restart": {
+    "commit": "bc58109",
+    "exe_sha256": "77c10855ea48c4e47d16e188f449d92e046e4d83809f03df1aa2561c31a84af9",
+    "matched_modules": {
+      "ui": "d4db457e0024b255b0e822e60f4466bb56aa7926aeec9332f992e2f8e7c74f10",
+      "operations": "201a2539e247efa11fb1b3908ca9bdc44a0ea73ce05968cfede6216fe306dd2f",
+      "cloud_trash": "dcb5304d48df7d38ff3b26f8a4f5149f2d99d4566740827c3d78d73d4fd28976",
+      "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+      "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+      "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+      "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+      "resumable_copy": "7800d13ce6969cfaca625a382cc521e11739ed753a81c55f37a55b091ab603a2",
+      "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+      "transfers_ui": "da922ccb0fd4f8d9cfc8e5422aa414967b1760b71e190df50b954dcbf08f8f8d"
+    },
+    "case_only_rename": "Box -> bOX",
+    "native_type_text_bytes_and_all_ids_preserved": true,
+    "injected_changed_child_revision_blocked": true,
+    "crash": {
+      "id": "fe00b011a8e748ae8e7e7527d78c639e",
+      "rename_writes": 1
+    },
+    "resume": {
+      "id": "fe00b011a8e748ae8e7e7527d78c639e",
+      "rename_writes": 0
+    },
+    "undo": {
+      "writes": 1
+    },
+    "repeat": {
+      "writes": 0
+    },
+    "cloud_tests_run_in_isolated_native_Windows_processes": true
+  },
+  "live_content_edit": {
+    "commit": "bc58109",
+    "actual_native_text_changed_at_same_google_id": true,
+    "saved_rename_blocked": true,
+    "provider_not_written_again": true,
+    "cloud_contents_and_original_provider_ids_at_renamed_path_preserved": true,
+    "pending_operation": {
+      "id": "24ad6b20a2344d5b8e337fd86e7fc504",
+      "rename_writes": 0
+    }
+  },
+  "windows_exe": {
+    "product_commit": "bc58109",
+    "exe_sha256": "77c10855ea48c4e47d16e188f449d92e046e4d83809f03df1aa2561c31a84af9",
+    "actual_frozen_gui_case_only_folder_rename_and_undo_live": true,
+    "one_history_record_then_removed": true,
+    "same_native_object_id_type_and_unicode_text_after_undo": true
+  },
+  "gui_scope": "F2 and toolbar Undo in the extracted EXE; an initial Ctrl+Z run exceeded its verification timeout. Hard exit, resume and repeat undo used separate native Windows Qt processes with code matched to the EXE.",
+  "windows_native_identity": {
+    "tests": 22,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "windows_rename_history_ui": {
+    "tests": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ubuntu_wsl_copy_and_cleanup": "passed",
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "archive_verification": {
+    "commit": "bc58109",
+    "files": 677,
+    "zip_sha256": "56a4145437767b41f95f4502afce86e137805d5a1a221ae38736fc6635df84ac",
+    "zip_bytes": 115220648,
+    "exe_sha256": "77c10855ea48c4e47d16e188f449d92e046e4d83809f03df1aa2561c31a84af9",
+    "manifest_sha256": "ffac2a9c0ee03288ca49a4fe5ab2c2f9c77813657eab1532d3210018686e3e9f"
+  }
+}
