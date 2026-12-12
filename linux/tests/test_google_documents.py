@@ -79,8 +79,8 @@ def drive_folder_export(drive_export, tmp_path, monkeypatch):
     replies = {'oc_drive:Test': [folder], 'oc_drive:Test/Folder': tree, 'oc_drive:Test/Folder/Sub': docs_rows}
 
     def query(command, *args, **kwargs):
-        if command[-1] == 'oc_drive:Test/Folder':
-            assert '--recursive' in command
+        if command[-1] == 'oc_drive:Test/Folder' and '--recursive' not in command:
+            return [row for row in tree if '/' not in row['Path']]
         return replies[command[-1]]
 
     monkeypatch.setattr(docs.cloud_listing, 'query', query)
@@ -168,6 +168,52 @@ def test_drive_folder_never_publishes_an_ambiguous_or_changed_tree(drive_folder_
     assert engine.transfers.get(job['id'])['status'] == 'blocked'
     assert (source / 'File.bin').read_bytes() == binary
     assert len(calls) == (0 if change == 'duplicate_export_name' else 1)
+
+
+@pytest.mark.parametrize('change', [None, 'changed_child', 'cancel', 'limit'])
+def test_desktop_drive_folder_export_includes_native_and_empty_children(drive_folder_export, monkeypatch, change):
+    engine, job, source, output, _, replies, binary, native = drive_folder_export
+    selection = job['drive_folders'][str(source)]
+    cancel = Event()
+    exported = []
+    entry = SimpleNamespace(name=source.name, path=source, directory=True)
+    ordinary = SimpleNamespace(path=source / 'obsolete.txt')
+
+    def check():
+        if cancel.is_set():
+            raise Cancelled('Cancelled')
+
+    def export(child, target, cancellation, check):
+        docs.verify(child, cancellation, check)
+        identifier = child['stamp'][1]
+        exported.append(identifier)
+        target.write_bytes({'binary_fixture': binary, 'native_object': native}[identifier])
+        if identifier == 'native_object' and change == 'changed_child':
+            tree = replies['oc_drive:Test/Folder']
+            tree[-1] = dict(tree[-1], ModTime='2026-12-12T11:20:00Z')
+        if identifier == 'native_object' and change == 'cancel':
+            cancellation.set()
+        return {'size': target.stat().st_size}
+
+    monkeypatch.setattr(docs, 'export', export)
+    if change == 'limit':
+        monkeypatch.setattr(docs, 'DESKTOP_EXPORT_LIMIT', len(binary) - 1)
+    if change:
+        error = Cancelled if change == 'cancel' else SafetyError
+        message = {'cancel': 'Cancelled', 'limit': 'too large', 'changed_child': 'Cloud selection changed'}[change]
+        with pytest.raises(error, match=message):
+            docs.prepare_desktop_exports(output, [ordinary, entry], {1: selection}, cancel, check)
+        assert not list(output.iterdir())
+    else:
+        workspace, paths = docs.prepare_desktop_exports(output, [ordinary, entry], {1: selection}, cancel, check)
+        assert paths[0] == ordinary.path and paths[1].is_relative_to(workspace)
+        folder = paths[1]
+        assert folder.name == entry.name and folder != source
+        assert (folder / 'File.bin').read_bytes() == binary
+        assert (folder / 'Sub' / 'Notes.docx').read_bytes() == native
+        assert (folder / 'Empty').is_dir() and not (folder / 'obsolete.txt').exists()
+    assert exported == ([] if change == 'limit' else ['binary_fixture', 'native_object'])
+    assert (source / 'File.bin').read_bytes() == binary and not engine.history
 
 
 def test_drive_binary_download_disables_native_export(drive_export, tmp_path):

@@ -72,13 +72,12 @@ class DriveClipboard(QObject):
 
         self.window.start_background(Task(lambda: shutil.rmtree(directory, ignore_errors=True)))
 
-    def write(self, entries, move):
+    def write(self, entries, move, indices):
         from .ui import Task
 
         window = self.window
         try:
-            selections = {index: google_documents.definition(window, entry)
-                          for index, entry in enumerate(entries) if entry.google_native}
+            selections = google_documents.desktop_selections(window, entries, indices)
         except SafetyError as error:
             window.status.setText(str(error))
             return

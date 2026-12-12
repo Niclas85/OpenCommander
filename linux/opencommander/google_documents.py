@@ -18,7 +18,10 @@ from .platform_support import is_link, validate_component
 
 LIMIT = 10 * 1024**2
 TREE_LIMIT = 100_000
+DESKTOP_EXPORT_LIMIT = 1024**3
 EXPORT_FAILED = 'Google-Dokument konnte nicht exportiert werden. / Could not export the Google document.'
+DESKTOP_LIMIT = ('Die Google-Auswahl ist für den Desktop-Export zu gross. Kopiere sie in OpenCommander. / '
+                 'This Google selection is too large for a desktop export. Copy it in OpenCommander.')
 MOVE_REQUIRES_ORIGINAL = ('Google-Dokumente können hier als Datei kopiert werden. Verschiebe das Original in Google Drive. / '
                           'Copy Google documents as files here. Move the original in Google Drive.')
 
@@ -35,6 +38,29 @@ def definition(main, entry, *, directory=False):
     if relative.rsplit('/', 1)[-1] != entry.name:
         raise SafetyError(cloud_trash.CHANGED)
     return dict(config=str(config_for(main, profile)), remote=remote_for(profile, ''), relative=relative, stamp=list(stamp))
+
+
+def desktop_export_indices(main, entries):
+    indices = []
+    for index, entry in enumerate(entries):
+        if entry.google_native:
+            indices.append(index)
+        elif entry.directory and not entry.link and not entry.member:
+            profile = cloud_trash.location(main, entry.path)
+            if profile and profile['kind'] == 'drive':
+                indices.append(index)
+    return indices
+
+
+def desktop_selections(main, entries, indices):
+    selections = {}
+    for index in indices:
+        entry = entries[index]
+        selection = definition(main, entry, directory=entry.directory)
+        if selection is None:
+            raise SafetyError(cloud_trash.CHANGED)
+        selections[index] = selection
+    return selections
 
 
 def require_type(stamp, *, native, directory=False):
@@ -201,15 +227,26 @@ def export(selection, target, cancel, check):
 
 
 def prepare_desktop_exports(cache, entries, selections, cancel, check):
-    """Materialize native documents and preserve the order of the selection."""
+    """Offer complete Drive items as ordinary files in selection order."""
     from .archives import new_export_directory
 
     output = new_export_directory(cache)
     paths = []
+    remaining = DESKTOP_EXPORT_LIMIT
+
+    def export_file(selection, target):
+        nonlocal remaining
+        if selection['stamp'][3] > remaining or (selection['stamp'][3] == -1 and not remaining):
+            raise SafetyError(DESKTOP_LIMIT)
+        remaining -= export(selection, target, cancel, check)['size']
+        if remaining < 0:
+            raise SafetyError(DESKTOP_LIMIT)
+
     try:
         for index, entry in enumerate(entries):
             check()
-            if not entry.google_native:
+            selection = selections.get(index)
+            if selection is None:
                 paths.append(entry.path)
                 continue
             if '/' in cloud_trash.relative_path(entry.name):
@@ -218,7 +255,24 @@ def prepare_desktop_exports(cache, entries, selections, cancel, check):
             parent = output / str(index)
             parent.mkdir()
             target = parent / entry.name
-            export(selections[index], target, cancel, check)
+            if entry.directory:
+                tree = read_tree(selection, cancel, check)
+                if sum(max(stamp[3], 0) for stamp in tree['stamps'].values() if not stamp[2]) > remaining:
+                    raise SafetyError(DESKTOP_LIMIT)
+                target.mkdir()
+                for relative in sorted(tree['stamps'].keys() - {'.'}):
+                    check()
+                    stamp = tree['stamps'][relative]
+                    destination = target / relative
+                    if stamp[2]:
+                        destination.mkdir()
+                    else:
+                        child = dict(selection, relative=cloud_trash.relative_path(selection['relative'] + '/' + relative),
+                                     stamp=stamp)
+                        export_file(child, destination)
+                verify_tree(selection, tree, cancel, check)
+            else:
+                export_file(selection, target)
             paths.append(target)
         check()
         return output, tuple(paths)

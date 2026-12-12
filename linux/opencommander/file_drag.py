@@ -151,13 +151,15 @@ class NativeDropHover(QObject):
 
 class FileDrag(QObject):
     def __init__(self, table, entries, icon):
+        from .google_documents import desktop_export_indices
+
         super().__init__(table)
         self.table, self.main = table, table.pane.main
         self.entries = tuple(entries)
         self.paths = tuple(entry.path for entry in entries)
         self.archive = (DraggedArchive(entries[0].path, tuple(entry.member for entry in entries), entries[0].archive_stamp)
                         if entries[0].member else None)
-        self.native_drive = any(entry.google_native for entry in entries)
+        self.drive_exports = desktop_export_indices(self.main, self.entries)
         self.export_cancel = threading.Event()
         self.export_pending = False
         self.prepared = None
@@ -341,7 +343,7 @@ class FileDrag(QObject):
         if transfer_action(self.modifiers, self.move_default, archive=self.archive is not None) == Qt.IgnoreAction:
             self.cleanup()
             return
-        if (self.archive or self.native_drive) and self.prepared is None:
+        if (self.archive or self.drive_exports) and self.prepared is None:
             self.prepare_export()
             return
         cache, paths = self.prepared if self.prepared is not None else (None, self.paths)
@@ -356,7 +358,7 @@ class FileDrag(QObject):
                     utime(cache, None)
                 except OSError:
                     pass
-                if self.native_drive:
+                if self.drive_exports:
                     de, en = 'Google-Exporte zum Kopieren angeboten.', 'Google exports offered for copy.'
                 else:
                     de, en = 'Archivdateien zum Kopieren angeboten.', 'Archive files offered for copy.'
@@ -387,12 +389,11 @@ class FileDrag(QObject):
             work = lambda: prepare_drag_export(cache, self.archive, check)
             de, en = 'Archivdateien werden vorbereitet.', 'Preparing archive files.'
         else:
-            from .google_documents import definition, prepare_desktop_exports
+            from .google_documents import desktop_selections, prepare_desktop_exports
             from .operations import SafetyError
             cache = self.main.state_dir / 'drive-drag-exports'
             try:
-                selections = {index: definition(self.main, entry) for index, entry in enumerate(self.entries)
-                              if entry.google_native}
+                selections = desktop_selections(self.main, self.entries, self.drive_exports)
             except SafetyError as error:
                 self.main.status.setText(str(error))
                 self.cancel()

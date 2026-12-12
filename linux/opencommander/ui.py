@@ -1538,15 +1538,18 @@ class MainWindow(QMainWindow):
                                                            flatten=True, expected=selection.stamp, drop=drop))
 
     def copy_clipboard(self, move):
+        from .google_documents import desktop_export_indices
+
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
         entries = self.active.selected()
-        if any(entry.google_native for entry in entries):
-            if move and any(not entry.google_native for entry in entries):
+        indices = desktop_export_indices(self, entries)
+        if indices:
+            if move and any(entry.google_native for entry in entries) and any(not entry.google_native for entry in entries):
                 self.status.setText('Google-Dokumente und andere Dateien getrennt ausschneiden. / '
                                     'Cut Google documents and other files separately.')
                 return
-            self.drive_clipboard.write(entries, move)
+            self.drive_clipboard.write(entries, move, indices)
             return
         paths = [entry.path for entry in entries]
         if not paths:

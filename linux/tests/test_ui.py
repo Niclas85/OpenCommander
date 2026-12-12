@@ -1298,6 +1298,70 @@ def test_google_native_drag_offers_export_and_reenters_with_original(window, app
         QTest.mouseRelease(viewport, Qt.LeftButton)
 
 
+@pytest.mark.parametrize('action', ['drag', 'clipboard'])
+def test_google_drive_folder_offers_export_directory(window, app, monkeypatch, action):
+    from PySide6.QtCore import QPoint
+    from opencommander import cloud_trash, google_documents, ui
+    from opencommander.filesystem import Entry
+
+    drive, doc = select_workspace_document(window, monkeypatch)
+    left = window.panes[0]
+    source = doc.parent
+    folder = dict(Name='left', Path='left', ID='folder_left', IsDir=True, Size=-1)
+    digest = drive.selection()['stamp'][0]
+    stamp = cloud_trash.selection_stamp(digest, folder)
+    left.model.replace([Entry(source.name, source, True, cloud_stamp=stamp)])
+    left.table.selectRow(0)
+    replies = {
+        '': [folder],
+        'left': [dict(Name='Empty', Path='Empty', ID='empty_folder', IsDir=True, Size=-1), drive.row()],
+    }
+    monkeypatch.setattr(google_documents, 'list_rows', lambda _, relative, *a, **kw: replies[relative])
+
+    def export(selection, target, *_):
+        assert selection == drive.selection()
+        target.write_bytes(b'native folder contents')
+        return google_documents.snapshot(target)
+
+    offered = []
+
+    def receive(mime):
+        [url] = mime.urls()
+        path = Path(url.toLocalFile())
+        assert path != source and path.name == source.name
+        assert (path / 'Empty').is_dir()
+        assert (path / 'Plan.docx').read_bytes() == b'native folder contents'
+        offered.append(path)
+
+    class Drag:
+        def __init__(self, source): pass
+        def setMimeData(self, mime): self.mime = mime
+        def setPixmap(self, pixmap): pass
+        def setHotSpot(self, point): pass
+        def setDragCursor(self, pixmap, action): pass
+        def deleteLater(self): pass
+        def exec(self, actions):
+            assert actions == Qt.CopyAction
+            receive(self.mime)
+            return Qt.CopyAction
+
+    monkeypatch.setattr(google_documents, 'export', export)
+    if action == 'clipboard':
+        clipboard = QApplication.clipboard()
+        window.copy_clipboard(False)
+        wait(app, lambda: clipboard.mimeData() and clipboard.mimeData().hasUrls())
+        receive(clipboard.mimeData())
+    else:
+        monkeypatch.setattr(ui, 'QDrag', Drag)
+        viewport, drag = begin_file_drag(window, app)
+        try:
+            move_file_drag(viewport, window.mapToGlobal(QPoint(window.width() + 20, 200)), app)
+            wait(app, lambda: drag.finished)
+        finally:
+            QTest.mouseRelease(viewport, Qt.LeftButton)
+    assert offered and not drive.patches and not window.engine.history and not source.exists()
+
+
 @pytest.mark.parametrize('move', [False, True])
 @pytest.mark.parametrize('target_kind', ['area', 'folder', 'tree'])
 def test_mouse_gesture_starts_drag_and_transfers(window, app, move, target_kind):
