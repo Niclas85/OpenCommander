@@ -1,0 +1,108 @@
+{
+  "explorer_to_opencommander_clipboard": [
+    {
+      "fixture": "Single.txt",
+      "bytes": 29,
+      "sha256": "c0245fc6daf42b1c080436e30bd7f933fd614e60b1d3a46669802e8a3b6109d7",
+      "source_present": true
+    },
+    {
+      "fixture": "Multi-A.txt",
+      "bytes": 30,
+      "sha256": "15aaa5d3408579b6368cb66554db71d79270af09103d0d71caee39f619ef52ef",
+      "source_present": true
+    },
+    {
+      "fixture": "Multi-B.txt",
+      "bytes": 30,
+      "sha256": "bf00a4b2bf0a4dbac40883617ca102992bc9d46b421a2729e8b60287909c870d",
+      "source_present": true
+    },
+    {
+      "fixture": "ExplorerFolder/Inside.txt",
+      "bytes": 18,
+      "sha256": "fe51e1284da62e71ed5b294c345dce9a7f9c278242c6ac9e224534b0f13a2236",
+      "source_present": true
+    }
+  ],
+  "opencommander_to_explorer_clipboard": [
+    {
+      "fixture": "App-Single.txt",
+      "bytes": 34,
+      "sha256": "64014a627d86382fd5b9a3c81fea8f0af6b3092c5fbd4ef6d6bdff7c0121c08f",
+      "source_present": true
+    },
+    {
+      "fixture": "App-Multi-A.txt",
+      "bytes": 35,
+      "sha256": "5a6991d1729ddaf1aff792c67828067cf1b695680a1f186913a737d75d5b23fe",
+      "source_present": true
+    },
+    {
+      "fixture": "App-Multi-B.txt",
+      "bytes": 35,
+      "sha256": "c248a018e76ae433cf47cf2ce299b192c9e344b9225a8410ef2ddf15f86ce4fa",
+      "source_present": true
+    },
+    {
+      "fixture": "AppFolder/Inside.txt",
+      "bytes": 23,
+      "sha256": "2dcc8804bc63ad20fc406855d4a8a830b94eaf0371f19ce8be8dc0a9e19406ea",
+      "source_present": true
+    }
+  ],
+  "native_internal_drag": {
+    "folder_copy": {
+      "fixture": "AppFolder/Inside.txt",
+      "bytes": 23,
+      "sha256": "2dcc8804bc63ad20fc406855d4a8a830b94eaf0371f19ce8be8dc0a9e19406ea",
+      "source_present": true
+    },
+    "copy_onto_folder_row": {
+      "fixture": "AppFolder/App-Single.txt",
+      "bytes": 34,
+      "sha256": "64014a627d86382fd5b9a3c81fea8f0af6b3092c5fbd4ef6d6bdff7c0121c08f",
+      "source_present": true
+    },
+    "multi_move_observed_before_undo": [
+      {
+        "fixture": "App-Multi-A.txt",
+        "source_present": false,
+        "destination_present": true,
+        "sha256": "5a6991d1729ddaf1aff792c67828067cf1b695680a1f186913a737d75d5b23fe"
+      },
+      {
+        "fixture": "App-Multi-B.txt",
+        "source_present": false,
+        "destination_present": true,
+        "sha256": "c248a018e76ae433cf47cf2ce299b192c9e344b9225a8410ef2ddf15f86ce4fa"
+      }
+    ],
+    "undo_verified": [
+      {
+        "fixture": "App-Multi-A.txt",
+        "source_restored": true,
+        "destination_present": false,
+        "sha256": "5a6991d1729ddaf1aff792c67828067cf1b695680a1f186913a737d75d5b23fe"
+      },
+      {
+        "fixture": "App-Multi-B.txt",
+        "source_restored": true,
+        "destination_present": false,
+        "sha256": "c248a018e76ae433cf47cf2ce299b192c9e344b9225a8410ef2ddf15f86ce4fa"
+      }
+    ]
+  },
+  "retained_history": {
+    "entries": 3,
+    "sha256": "a45a780a7d9e7664713f90ad6915ba178e4bf6dca88e6c13852ec08b9035f995"
+  },
+  "build": "eae31f1",
+  "exe_sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e",
+  "method": "Native input in the unpacked OpenCommander.exe and Microsoft File Explorer. Three actual mouse drags within the OpenCommander window. Keyboard clipboard actions in the real app windows for cross-process verification.",
+  "cross_window_mouse_drag": "Still open in the current build. Existing tool-boundary evidence shows that the Windows computer-use drag rejects a destination outside the source window.",
+  "screenshots": {
+    "build/qa-drop-visible-eae31f1/clipboard-in-opencommander.jpg": "0ec9dc1b6316f1158ce23203a1244effebdb9f8c24f0d15709765169163c14c8",
+    "build/qa-drop-visible-eae31f1/clipboard-out-explorer.jpg": "979021cf9bf38f53b226d67086ca71bed3be64e811cb06e951b95fbe0ae5c262"
+  }
+}
