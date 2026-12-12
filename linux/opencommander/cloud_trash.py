@@ -147,6 +147,45 @@ def environment():
     return {key: value for key, value in host_environment().items() if not key.upper().startswith('RCLONE_')}
 
 
+def remote_scope(main, profile):
+    root = '' if profile.get('external') else profile.get('remote_directory', '').strip('/')
+    return dict(config=str(config_for(main, profile)), kind=profile['kind'],
+                remote=remote_for(profile, relative_path(root) if root else ''))
+
+
+def scoped_remote(scope, relative):
+    base = scope['remote']
+    return base + ('' if base.endswith(':') or not relative else '/') + relative
+
+
+def provider_command(scope):
+    binary = rclone_runtime.binary()
+    if not binary:
+        raise SafetyError('Cloud-Backend fehlt. / Cloud backend unavailable.')
+    return [binary, '--config', scope['config'], '--ask-password=false',
+            '--contimeout', '5s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
+
+
+def fresh_stamp(scope, parent, name, cancel, *, allow_missing=False):
+    command = provider_command(scope) + ['lsjson', '--no-mimetype', *listing_flags(scope['kind']),
+                                         '--', scoped_remote(scope, parent)]
+    try:
+        rows = cloud_listing.query(command, cancel, time.monotonic() + 25, environment=environment())
+    except RuntimeError:
+        if cancel.is_set():
+            raise Cancelled('Cancelled') from None
+        raise
+    key = unicodedata.normalize('NFC', name).casefold()
+    matches = [row for row in rows if isinstance(row.get('Name'), str) and
+               unicodedata.normalize('NFC', row['Name']).casefold() == key]
+    if allow_missing and not matches:
+        return None
+    stamp = selection_stamp('', matches[0]) if len(matches) == 1 and matches[0]['Name'] == name else None
+    if stamp is None:
+        raise SafetyError(CHANGED)
+    return list(stamp[1:])
+
+
 def execute(main, profile, entries, engine):
     """Revalidate the selected batch, then record only acknowledged mutations."""
     kind = profile['kind']

@@ -26,6 +26,7 @@ DRAG_MEMBER_LIMIT = 256 * 1024**2
 DRAG_EXPORT_LIFETIME = 15 * 60
 ARCHIVE_CHANGED = 'Archiv wurde geändert. Ansicht neu laden. / Archive changed. Reload the folder.'
 ARCHIVE_MEMBER_MISSING = 'Archiveintrag fehlt. Ansicht neu laden. / Archive member missing. Reload the folder.'
+ARCHIVE_EMPTY = 'Dieses Archiv ist leer. / This archive is empty.'
 ZIP_SOURCE_CHANGED = 'ZIP-Quelle wurde geändert. Wähle die Dateien erneut. / ZIP source changed. Select the files again.'
 
 
@@ -300,6 +301,8 @@ def extract_payload(path, payload, members, *, check, report, flatten=False, exp
         entries = checked_members(archive)
         layout = extraction_layout(entries, members, flatten)
         selected = [entry for entry in entries if entry.filename in layout]
+        if not selected:
+            raise SafetyError(ARCHIVE_EMPTY)
         if flatten:
             sizes = {}
             for entry in selected:

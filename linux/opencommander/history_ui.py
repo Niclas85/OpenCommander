@@ -35,6 +35,8 @@ def diagnostic_lines(operation, german):
             yield ('Rückgängig gestoppt. ' if german else 'Undo stopped. ') + undo['message']
     if operation.get('error'):
         yield ('Fehler: ' if german else 'Error: ') + operation['error']
+    for failure in operation.get('archive_failures', []):
+        yield failure
     for failure in operation.get('transfer_errors', []):
         yield ('Früherer Übertragungsfehler: ' if german else 'Earlier transfer error: ') + failure['message']
     for warning in operation.get('warnings', []):
@@ -116,6 +118,8 @@ class HistoryCard(QWidget):
         body.addLayout(head)
         partial = operation.get('error') or any(r.get('reverted') or r.get('rename_pending') for r in records)
         status = ('Teilweise abgeschlossen / Rücknahme offen' if de else 'Partial completion / undo pending') if partial else ('Gespeichert · Rücknahme wird geprüft' if de else 'Saved · undo requires verification')
+        if operation.get('archive_failures') and not records:
+            status = 'Entpacken fehlgeschlagen' if de else 'Extraction failed'
         if provider_trash:
             status = ('Teilweise im Anbieter-Papierkorb' if de else 'Partially moved to provider trash') if partial else (
                 'Im Anbieter-Papierkorb' if de else 'In provider trash')

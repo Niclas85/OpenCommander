@@ -340,7 +340,7 @@ class FileEngine:
             error = sys.exc_info()[1]
             if error is not None:
                 operation['error'] = str(error)
-            if not operation['records']:
+            if not operation['records'] and not operation.get('archive_failures'):
                 self.history.remove(operation)
             self.save()
 
@@ -355,7 +355,8 @@ class FileEngine:
 
     @property
     def can_undo(self):
-        return bool(self.history and self.history[-1].get('label') != 'provider_trash')
+        operation = next((row for row in reversed(self.history) if row['records']), None)
+        return operation is not None and operation['label'] != 'provider_trash'
 
     def check_cancel(self):
         if self.cancel.is_set():
@@ -682,9 +683,10 @@ class FileEngine:
         return operation
 
     def undo(self, operation_id=None):
-        if not self.history:
+        operation = next((row for row in reversed(self.history)
+                          if row['records'] and (operation_id is None or row['id'] == operation_id)), None)
+        if operation is None:
             return
-        operation = next(op for op in self.history if op['id'] == operation_id) if operation_id else self.history[-1]
         if operation['label'] == 'provider_trash':
             raise SafetyError('Wiederherstellung im Anbieter-Papierkorb. / Restore from the provider trash.')
         if not self.transfers.error and any(job.get('operation') == operation['id'] for job in self.transfers.jobs()):
@@ -836,8 +838,10 @@ class FileEngine:
                 output.flush()
                 os.fsync(output.fileno())
 
-    def extract_zip(self, archive_path, directory, members=None, *, flatten=False, expected=None, drop=None):
+    def extract_zip(self, archive_path, directory, members=None, *, flatten=False, expected=None, drop=None,
+                    operation=None, original=None):
         """Extract into private staging, then publish top-level entries without replacement."""
+        archive_path = Path(archive_path)
         directory = Path(directory)
         from .archives import extract_payload
         from .transfer_store import verify_drop
@@ -847,8 +851,10 @@ class FileEngine:
         destination = canonical_path(directory)
         if destination == state or state in destination.parents:
             raise SafetyError('The recovery profile cannot be a destination')
-        operation = self.begin('extract')
-        operation['inputs'] = [str(archive_path)]
+        own_operation = operation is None
+        if own_operation:
+            operation = self.begin('extract')
+            operation['inputs'] = [str(archive_path)]
         staging = None
         published = []
         complete = False
@@ -856,9 +862,16 @@ class FileEngine:
             staging = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=native_path(directory)))
             payload = staging / 'contents'
             payload.mkdir()
+            self.bytes_done = 0
+            self.transfer_metrics = dict(phase='extracting_archive', name='', bytes_done=0, bytes_total=0,
+                                         files_done=0, files_total=0)
+            self.report_transfer('extracting_archive', archive_path.name)
+
             def report(size, name):
                 self.bytes_done += size
                 self.progress(self.bytes_done, name)
+                self.report_transfer('extracting_archive', name)
+
             extract_payload(archive_path, payload, members, check=self.check_cancel, report=report,
                             flatten=flatten, expected=expected)
             for child in sorted(payload.iterdir()):
@@ -898,9 +911,16 @@ class FileEngine:
                 # Capture recovery proofs from the final, refreshed namespace,
                 # just as copy_to() cleans staging before transfer() records it.
                 for target in published:
-                    self.record(operation, target, target, 'copy')
+                    self.record(operation, original or target, target, 'copy')
+                if complete:
+                    self.transfer_metrics.update(bytes_total=self.bytes_done, files_done=len(published),
+                                                 files_total=len(published))
+                    if own_operation:
+                        self.report_transfer('complete', archive_path.name)
             finally:
-                self.finish(operation)
+                if own_operation:
+                    self.transfer_metrics = None
+                    self.finish(operation)
 
 
 def checked_members(archive):

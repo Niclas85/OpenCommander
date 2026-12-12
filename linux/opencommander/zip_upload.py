@@ -3,63 +3,29 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
-import time
 from types import SimpleNamespace
-import unicodedata
 
-from . import cloud_listing, cloud_trash, google_documents, rclone_runtime
+from . import cloud_trash, google_documents
 from .archives import plan_zip
-from .external_cloud import remote_for
-from .operations import ARCHIVE_LIMIT, ARCHIVE_MAX_BYTES, Cancelled, ConflictChanged, SafetyError, exists, selected_roots
+from .operations import ARCHIVE_LIMIT, ARCHIVE_MAX_BYTES, ConflictChanged, SafetyError, exists, selected_roots
 from .platform_support import is_link, validate_component
 from .transfer_store import drop_identity, verify_drop
 
 
-def object_stamp(scope, parent, name, cancel, *, allow_missing=False):
-    binary = rclone_runtime.binary()
-    if not binary:
-        raise SafetyError('Cloud-Backend fehlt. / Cloud backend unavailable.')
-    base = scope['remote']
-    remote = base + ('' if base.endswith(':') or not parent else '/') + parent
-    command = [binary, '--config', scope['config'], '--ask-password=false',
-               '--contimeout', '5s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1',
-               'lsjson', '--no-mimetype', *cloud_trash.listing_flags(scope['kind']), '--', remote]
-    try:
-        rows = cloud_listing.query(command, cancel, time.monotonic() + 25, environment=cloud_trash.environment())
-    except RuntimeError:
-        if cancel.is_set():
-            raise Cancelled('Cancelled') from None
-        raise
-    matches = [row for row in rows if isinstance(row.get('Name'), str) and
-               unicodedata.normalize('NFC', row['Name']).casefold() == unicodedata.normalize('NFC', name).casefold()]
-    if allow_missing and not matches:
-        return None
-    stamp = cloud_trash.selection_stamp('', matches[0]) if len(matches) == 1 and matches[0]['Name'] == name else None
-    if stamp is None:
-        raise SafetyError(cloud_trash.CHANGED)
-    # The managed profile ID binds the account. Token renewal and directory
-    # modification times do not change the identity of the destination folder.
-    return list(stamp[1:])
-
-
 def target_scope(main, profile, target, replace, cancel):
-    from .external_cloud import config_for, root_for
+    from .external_cloud import root_for
 
     folder = target.parent.relative_to(root_for(main, profile)).as_posix()
     folder = cloud_trash.relative_path(folder) if folder != '.' else ''
-    remote_root = profile.get('remote_directory', '').strip('/')
-    scope = dict(config=str(config_for(main, profile)), kind=profile['kind'], remote=remote_for(profile, ''),
-                 folder=folder)
-    if remote_root:
-        scope['remote'] = remote_for(profile, cloud_trash.relative_path(remote_root))
+    scope = dict(cloud_trash.remote_scope(main, profile), folder=folder)
     if folder:
         parent, _, name = folder.rpartition('/')
-        stamp = object_stamp(scope, parent, name, cancel)
+        stamp = cloud_trash.fresh_stamp(scope, parent, name, cancel)
         if stamp[1] is not True:
             raise SafetyError(cloud_trash.CHANGED)
         scope['folder_id'] = stamp[0]
     if replace:
-        stamp = object_stamp(scope, folder, target.name, cancel)
+        stamp = cloud_trash.fresh_stamp(scope, folder, target.name, cancel)
         if stamp[1] is not False:
             raise SafetyError(cloud_trash.CHANGED)
         scope['replacement'] = stamp
@@ -72,10 +38,10 @@ def verify_target(job, cancel, *, name=None, replacement=False):
     folder = scope['folder']
     if folder:
         parent, _, folder_name = folder.rpartition('/')
-        if object_stamp(scope, parent, folder_name, cancel)[:2] != [scope['folder_id'], True]:
+        if cloud_trash.fresh_stamp(scope, parent, folder_name, cancel)[:2] != [scope['folder_id'], True]:
             raise SafetyError(cloud_trash.CHANGED)
     if name is not None:
-        stamp = object_stamp(scope, folder, name, cancel, allow_missing=not replacement)
+        stamp = cloud_trash.fresh_stamp(scope, folder, name, cancel, allow_missing=not replacement)
         if replacement and stamp != scope['replacement']:
             raise SafetyError(cloud_trash.CHANGED)
         if not replacement and stamp is not None:

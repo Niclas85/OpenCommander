@@ -1290,8 +1290,10 @@ class MainWindow(QMainWindow):
         if not self.active or not hasattr(self.active, 'table'):
             return
         selected = self.active.selected()
-        archive = bool(self.active.archive) or (len(selected) == 1 and not selected[0].directory
-                   and is_archive(selected[0].path))
+        from .cloud_trash import location
+        archive = bool(self.active.archive) or (bool(selected) and
+            (len(selected) == 1 or location(self, self.active.directory) is not None) and
+            any(not entry.directory and is_archive(entry.path) for entry in selected))
         self.actions['extract'].setVisible(archive)
         self.actions['extract'].setEnabled(archive and not self.closing)
         writable = not self.active.archive and not self.closing
@@ -1456,6 +1458,8 @@ class MainWindow(QMainWindow):
             percent = 100 if phase == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
             phases = {'planning': ('Dateien und Größe ermitteln', 'Counting files and size'),
                       'compressing': ('ZIP erstellen', 'Creating ZIP'),
+                      'downloading_archive': ('Archiv herunterladen', 'Downloading archive'),
+                      'extracting_archive': ('Archiv entpacken', 'Extracting archive'),
                       'copying': ('Kopieren', 'Copying'), 'moving': ('Verschieben', 'Moving'),
                       'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
@@ -1467,9 +1471,10 @@ class MainWindow(QMainWindow):
                       'cancelled': ('Abgebrochen', 'Cancelled'), 'complete': ('Abgeschlossen', 'Completed')}
             label = phases[phase][0 if self.language == 'de' else 1]
             clock = human_duration(elapsed, self.language)
-            if phase == 'planning':
+            if phase in ('planning', 'extracting_archive'):
                 self.progress.setRange(0, 0)
-                details = f'{label} · {clock} · {value["name"]}'
+                amount = f' · {human_size(count)}' if phase == 'extracting_archive' else ''
+                details = f'{label}{amount} · {clock} · {value["name"]}'
             else:
                 self.progress.setRange(0, 100)
                 self.progress.setValue(percent)
@@ -2132,13 +2137,54 @@ class MainWindow(QMainWindow):
                 return
             members = [entry.member for entry in selected] if selected else ([pane.prefix] if pane.prefix else None)
         else:
-            entry = self.selected_one()
-            if not entry or not is_archive(entry.path):
+            from .cloud_trash import location
+            selected = pane.selected()
+            online = location(self, pane.directory)
+            if online is not None:
+                entries = [entry for entry in selected if not entry.directory and is_archive(entry.path)]
+                if entries:
+                    self.prepare_online_extraction(entries, online, directory)
                 return
+            if len(selected) != 1 or selected[0].directory or not is_archive(selected[0].path):
+                return
+            entry = selected[0]
             archive = entry.path
             if entry.file_stamp:
                 expected = entry.file_stamp[:2] + entry.file_stamp[3:]
         self.prepare_extraction(archive, directory, members, expected=expected)
+
+    def prepare_online_extraction(self, entries, profile, directory):
+        from .archive_download import extract
+        from .transfer_store import drop_identity
+        from .transfers_ui import reservation_path
+
+        resources = [(entry.path, False) for entry in entries] + [(directory, True)]
+
+        def check():
+            binding = dict(directory=drop_identity(directory, directory=True), sources={}, selection=True)
+            return binding, resources + [(reservation_path(path), write) for path, write in resources]
+
+        def ready(value, error):
+            if self.closing:
+                return
+            if error:
+                self.status.setText(str(error))
+                self.operation_finished.emit(error)
+                return
+            binding, reserved = value
+            engine = self.engine.fork()
+
+            def action():
+                return extract(self, profile, entries, directory, binding, engine)
+
+            action.engine = engine
+            action.reserved = reserved
+            action.label = self.tr_key('extract') + ' · ' + ', '.join(entry.name for entry in entries)
+            self.run_operation(action)
+
+        task = Task(check)
+        task.signals.result.connect(ready, Qt.QueuedConnection)
+        self.start_background(task)
 
     def prepare_extraction(self, archive, directory, members, *, expected=None, flatten=False, binding=None):
         from .archives import archive_identity

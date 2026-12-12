@@ -3036,6 +3036,151 @@ def test_extract_button_rejects_replaced_archive_from_file_listing(window, app):
     assert not list(destination.directory.iterdir()) and not window.engine.history
 
 
+@pytest.mark.parametrize('failure', [None, 'version', 'checksum', 'corrupt', 'empty', 'cancel'])
+def test_extract_online_archive_batch_verifies_each_version_and_keeps_both(window, app, monkeypatch, failure):
+    from hashlib import sha256
+    from io import BytesIO
+    from types import SimpleNamespace
+    import subprocess
+    import threading
+    import time
+    import zipfile
+    from opencommander import archive_download, cloud_trash, online_ui
+    from opencommander.filesystem import Entry
+    from opencommander.operations import Cancelled
+
+    def archive(contents):
+        buffer = BytesIO()
+        with zipfile.ZipFile(buffer, 'w') as stream:
+            for name, data in contents.items():
+                stream.writestr(name, data)
+        return buffer.getvalue()
+
+    source, destination = window.panes
+    profile = dict(id='oc_archive', name='OneDrive fixture', kind='onedrive')
+    window.online_profiles = [profile]
+    mount = online_ui.mount_path(window.state_dir, profile['id'])
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_archive]\ntype = onedrive\n')
+    remote = profile['id'] + ':'
+    digest = cloud_trash.configuration_digest(config, remote, profile['kind'])
+    contents = {'A.zip': archive({'Folder/A.txt': b'first', 'Folder/Empty/': b''}),
+                'B.zip': archive({'B.txt': b'middle'}) if failure != 'corrupt' else b'unreadable ZIP',
+                'C.zip': archive({'Folder/C.txt': b'last'}),
+                'Notes.txt': b'not part of the archive action'}
+    if failure == 'empty':
+        for name in ('A.zip', 'B.zip', 'C.zip'):
+            contents[name] = archive({})
+    rows = [dict(Name=name, Path=name, ID=f'item_{index}', IsDir=False, Size=len(data),
+                 Hashes={'sha256': sha256(data).hexdigest()}) for index, (name, data) in enumerate(contents.items())]
+
+    def query(command, *_args, **_kwargs):
+        assert command[-1] == remote
+        return rows
+
+    downloads = {}
+    downloading, killed = threading.Event(), threading.Event()
+
+    class Fetch:
+        def __init__(self, command, *, stdout, **_kwargs):
+            assert command[-5:-3] == ['cat', '--count'] and command[-2] == '--'
+            name = command[-1].removeprefix(remote)
+            downloads[name] = Path(stdout.name)
+            data = contents[name]
+            assert int(command[-3]) == len(data) + 1
+            if failure == 'checksum' and name == 'B.zip':
+                data = b'x' + data[1:]
+            self.returncode = 0
+            if failure == 'cancel' and name == 'B.zip':
+                self.returncode = None
+                data = data[:20]
+            stdout.write(data)
+            stdout.flush()
+            if failure == 'version' and name == 'B.zip':
+                rows[1]['ID'] = 'different_version'
+            if self.returncode is None:
+                downloading.set()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            if self.returncode is None:
+                time.sleep(.01)
+                raise subprocess.TimeoutExpired('fixture-rclone', timeout)
+            return self.returncode
+
+        def kill(self):
+            killed.set()
+            self.returncode = -9
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    monkeypatch.setattr(archive_download, 'subprocess',
+                        SimpleNamespace(Popen=Fetch, DEVNULL=subprocess.DEVNULL, TimeoutExpired=subprocess.TimeoutExpired))
+    source.directory = mount
+    source.model.replace([Entry(row['Name'], mount / row['Name'], False, row['Size'],
+                                cloud_stamp=cloud_trash.selection_stamp(digest, row)) for row in rows])
+    source.table.selectAll()
+    window.activate(source)
+    assert window.actions['extract'].isVisible()
+    previous = destination.directory / 'Folder'
+    previous.mkdir()
+    (previous / 'prior.txt').write_bytes(b'existing contents')
+    earlier_copy = destination.directory / 'Earlier.txt'
+    if failure == 'empty':
+        earlier_copy.write_bytes(b'copied earlier')
+        prior = window.engine.begin('copy')
+        window.engine.record(prior, earlier_copy, earlier_copy, 'copy')
+        window.engine.finish(prior)
+    finished = QSignalSpy(window.operation_finished)
+    window.actions['extract'].trigger()
+    if failure == 'cancel':
+        wait(app, downloading.is_set)
+        window.cancel_button.click()
+    wait(app, lambda: finished.count() == 1)
+    assert set(downloads) == ({'A.zip', 'B.zip'} if failure == 'cancel' else {'A.zip', 'B.zip', 'C.zip'})
+    assert all(not path.parent.exists() for path in downloads.values())
+    assert not mount.exists()  # Bytes came from the provider rather than the projected path.
+    operation = window.engine.history[-1]
+    assert operation['inputs'] == [str(mount / name) for name in ('A.zip', 'B.zip', 'C.zip')]
+    if failure == 'empty':
+        assert len(operation['archive_failures']) == 3
+        assert all('This archive is empty' in error for error in operation['archive_failures'])
+        assert not operation['records'] and window.engine.can_undo
+        window.actions['undo'].trigger()
+        wait(app, lambda: finished.count() == 2)
+        assert not earlier_copy.exists() and window.engine.history == [operation]
+        assert sorted(path.name for path in destination.directory.iterdir() if not path.name.startswith('.')) == ['Folder']
+        return
+    assert (destination.directory / 'Folder (2)' / 'A.txt').read_bytes() == b'first'
+    assert (destination.directory / 'Folder (2)' / 'Empty').is_dir()
+    tail = destination.directory / 'Folder (3)' / 'C.txt'
+    middle = destination.directory / 'B.txt'
+    if failure == 'cancel':
+        assert isinstance(finished.at(0)[0], Cancelled) and killed.is_set()
+        assert not tail.exists() and not middle.exists()
+    else:
+        assert tail.read_bytes() == b'last'
+    if failure in ('version', 'checksum', 'corrupt'):
+        assert not middle.exists()
+        error, = operation['archive_failures']
+        assert 'B.zip' in error and finished.at(0)[0] is not None
+    elif failure is None:
+        assert finished.at(0)[0] is None and middle.read_bytes() == b'middle'
+    window.actions['undo'].trigger()
+    wait(app, lambda: finished.count() == 2)
+    assert finished.at(1)[0] is None
+    assert (previous / 'prior.txt').read_bytes() == b'existing contents'
+    assert sorted(path.name for path in destination.directory.iterdir() if not path.name.startswith('.')) == ['Folder']
+
+
 def test_toolbar_extract_only_for_archive_and_no_folder_button(window, app):
     import zipfile
     from PySide6.QtWidgets import QToolButton
@@ -5547,7 +5692,7 @@ def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, 
     import threading
     import zipfile
     from PySide6.QtWidgets import QFileDialog
-    from opencommander import online_ui, resumable_copy, transfer_store, ui, zip_upload
+    from opencommander import cloud_trash, online_ui, resumable_copy, transfer_store, ui
     from opencommander.operations import FileEngine
 
     source, other = window.panes
@@ -5579,8 +5724,8 @@ def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, 
         remote_folder.append(dict(Name=target.name, Path=target.name, ID='file_id', IsDir=False, Size=len(previous_bytes)))
     remote = {profile['id'] + ':': [dict(Name=folder.name, Path=folder.name, ID='parent_id', IsDir=True, Size=-1)],
               profile['id'] + ':' + folder.name: remote_folder}
-    monkeypatch.setattr(zip_upload.rclone_runtime, 'binary', lambda: 'rclone-fixture')
-    monkeypatch.setattr(zip_upload.cloud_listing, 'query',
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query',
                         lambda command, cancel, deadline, **_kwargs: remote[command[-1]])
     monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *_args, **_kwargs: (str(target), 'ZIP'))
     monkeypatch.setattr(window, 'transfer_conflict_choice', lambda *_: 'replace')

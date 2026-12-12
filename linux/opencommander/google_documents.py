@@ -80,9 +80,9 @@ def provider_checksum(stamp):
     return None, None
 
 
-def snapshot(path, *, limit=LIMIT, minimum=1, algorithm='sha256', check=None):
+def snapshot(path, *, limit=LIMIT, minimum=1, algorithm='sha256', check=None, error=EXPORT_FAILED):
     if is_link(path) or not stat.S_ISREG(path.lstat().st_mode):
-        raise SafetyError(EXPORT_FAILED)
+        raise SafetyError(error)
     digest = hashlib.new(algorithm, usedforsecurity=(algorithm == 'sha256'))
     size = 0
     with path.open('rb') as stream:
@@ -91,10 +91,10 @@ def snapshot(path, *, limit=LIMIT, minimum=1, algorithm='sha256', check=None):
                 check()
             size += len(block)
             if size > limit:
-                raise SafetyError(EXPORT_FAILED)
+                raise SafetyError(error)
             digest.update(block)
     if size < minimum:
-        raise SafetyError(EXPORT_FAILED)
+        raise SafetyError(error)
     return {'size': size, algorithm: digest.hexdigest()}
 
 
