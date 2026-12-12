@@ -70,13 +70,17 @@ class HelpDialog(QDialog):
             button.setText(titles[anchor][0 if de else 1])
             button.setEnabled(present)
         shortcuts = [('F5 / F6', 'In den anderen Bereich kopieren / verschieben', 'Copy / move to the other pane'),
-                     ('Strg+L / Ctrl+L', 'Pfad eingeben', 'Enter a path'),
+                     ('Strg+D' if de else 'Ctrl+D', 'Auswahl im Ordner duplizieren', 'Duplicate selection in the same folder'),
+                     ('Tab', 'Aus der Dateiliste zur anderen Seite wechseln', 'Switch panes from a file list'),
+                     ('Strg+L' if de else 'Ctrl+L', 'Pfad eingeben', 'Enter a path'),
                      ('Strg+T / Strg+W' if de else 'Ctrl+T / Ctrl+W', 'Ordner-Tab öffnen / schliessen', 'Open / close a folder tab'),
                      ('Strg+Tab / Strg+Umschalt+Tab' if de else 'Ctrl+Tab / Ctrl+Shift+Tab',
                       'Zum nächsten / vorherigen Tab', 'Next / previous tab'),
                      ('Alt+↑', 'Eine Ebene höher; Herkunftsordner wird markiert', 'Go up and select the folder you came from'),
                      ('Strg+F / Ctrl+F', 'Dateien auch in Unterordnern suchen', 'Search files including subfolders'),
-                     ('Esc', 'Aktiven Dateifilter löschen (Fokus im Filterfeld)', 'Clear file filter (while the filter field is focused)'),
+                     ('Strg+K' if de else 'Ctrl+K', 'Serveradresse eingeben', 'Enter a server address'),
+                     ('Strg+Umschalt+T' if de else 'Ctrl+Shift+T', 'Übertragungen öffnen und fokussieren', 'Open and focus transfers'),
+                     ('Esc', 'Dateiauswahl oder aktiven Dateifilter leeren', 'Clear the file selection or active filter'),
                      ('Leertaste / Space', 'Ausgewählte Datei in der Vorschau öffnen', 'Preview the selected file'),
                      ('Strg+, / Ctrl+,', 'Einstellungen und Orte', 'Settings and locations')]
         rows = ''.join(f'<tr><td><b>{key}</b></td><td>{german if de else english}</td></tr>' for key, german, english in shortcuts)

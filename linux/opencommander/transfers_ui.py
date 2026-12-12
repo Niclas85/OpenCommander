@@ -5,6 +5,7 @@ from pathlib import Path
 from collections import Counter
 
 from PySide6.QtCore import Qt, QThreadPool, QTimer, Signal
+from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy)
 from .operations import Cancelled
@@ -347,6 +348,7 @@ class TransferOverview(QWidget):
         self.generic_running = False
         self.visible_cards = ()
         self.page_index = 0
+        self.keep_open = False
         self.pool = QThreadPool(self)
         self.pool.setMaxThreadCount(4)
         layout = QVBoxLayout(self)
@@ -354,6 +356,7 @@ class TransferOverview(QWidget):
         self.toggle = QToolButton()
         self.toggle.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         self.toggle.setCheckable(True)
+        self.toggle.setFocusPolicy(Qt.StrongFocus)
         self.toggle.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         header = QHBoxLayout()
         header.addWidget(self.toggle, 1)
@@ -413,6 +416,11 @@ class TransferOverview(QWidget):
         body.addWidget(self.scroll)
         layout.addWidget(self.body)
         self.toggle.toggled.connect(self.set_expanded)
+        close_view = QAction(self)
+        close_view.setShortcut(QKeySequence('Esc'))
+        close_view.setShortcutContext(Qt.WidgetWithChildrenShortcut)
+        close_view.triggered.connect(self.leave_panel)
+        self.addAction(close_view)
         self.toggle.setChecked(window.settings.value('transfer_expanded', True, type=bool))
         self.set_expanded(self.toggle.isChecked(), save=False)
         self.parallel.valueChanged.connect(self.limit_changed)
@@ -422,6 +430,8 @@ class TransferOverview(QWidget):
         self.hide()
 
     def set_expanded(self, expanded, save=True):
+        if not expanded:
+            self.keep_open = False
         self.body.setVisible(expanded)
         self.parallel_label.setVisible(expanded)
         self.parallel.setVisible(expanded)
@@ -432,6 +442,19 @@ class TransferOverview(QWidget):
             self.render()
         if save and hasattr(self.window, 'transfers'):
             self.window.resize_transfer_panel(expanded)
+
+    def focus_panel(self):
+        self.keep_open = True
+        self.show()
+        self.toggle.setChecked(True)
+        self.render()
+        self.toggle.setFocus(Qt.ShortcutFocusReason)
+
+    def leave_panel(self):
+        self.keep_open = False
+        self.toggle.setChecked(False)
+        self.render()
+        self.window.active.table.setFocus(Qt.ShortcutFocusReason)
 
     def limit_changed(self, value):
         self.window.settings.setValue('transfer_parallel', value)
@@ -668,7 +691,7 @@ class TransferOverview(QWidget):
                 self.cards.pop(identifier)
                 removed.append(card)
                 self.window.settings.remove('transfer_minimized/' + identifier)
-        self.setVisible(bool(self.cards))
+        self.setVisible(bool(self.cards) or self.keep_open)
         self.reset_view()
         for card in removed:
             card.deleteLater()
@@ -772,7 +795,7 @@ class TransferOverview(QWidget):
             w.transfer_details.hide()
             w.progress.hide()
         if hasattr(w, 'transfer_area'):
-            visible = bool(self.cards) or not w.transfer_details.isHidden()
+            visible = self.keep_open or bool(self.cards) or not w.transfer_details.isHidden()
             was_hidden = w.transfer_area.isHidden()
             w.transfer_area.setVisible(visible)
             geometry_key = (self.toggle.isChecked(), not self.pages.isHidden(),

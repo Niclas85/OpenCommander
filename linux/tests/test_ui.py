@@ -65,6 +65,29 @@ def test_toolbar_copy_and_undo(window, app):
     assert not (right.directory / 'Grüße.txt').exists()
 
 
+def test_duplicate_shortcut_copies_into_same_pane_and_undo_preserves_previous_copy(window, app):
+    left, right = window.panes
+    original = left.directory / 'Grüße.txt'
+    previous = left.directory / 'Grüße (2).txt'
+    previous.write_bytes(b'previous copy')
+    left.refresh()
+    wait(app, lambda: left.proxy.rowCount() == 2)
+    row = next(row for row in range(2) if left.entry_at(left.proxy.index(row, 0)).path == original)
+    left.table.setFocus()
+    left.table.selectRow(row)
+    result = QSignalSpy(window.operation_finished)
+    QTest.keyClick(left.table, Qt.Key_D, Qt.ControlModifier)
+    wait(app, lambda: result.count() == 1)
+    duplicate = left.directory / 'Grüße (3).txt'
+    assert result.at(0)[0] is None and duplicate.read_bytes() == original.read_bytes()
+    assert previous.read_bytes() == b'previous copy' and not list(right.directory.iterdir())
+
+    QTest.keyClick(left.table, Qt.Key_Z, Qt.ControlModifier)
+    wait(app, lambda: result.count() == 2)
+    assert result.at(1)[0] is None and not duplicate.exists()
+    assert original.exists() and previous.read_bytes() == b'previous copy'
+
+
 def test_google_native_entry_exports_in_copy_and_open_with(window, app, monkeypatch):
     from opencommander import cloud_trash, google_documents, integrations, online_ui
     from opencommander.filesystem import Entry
@@ -559,7 +582,10 @@ def test_drop_uses_selected_transfer_mode(window, app):
     assert not (left.directory / 'Grüße.txt').exists()
 
 
-def test_path_delete_is_text_editing_not_file_removal(window, app):
+@pytest.mark.parametrize('modifiers', [Qt.NoModifier, Qt.ControlModifier])
+def test_path_delete_is_text_editing_not_file_removal(window, app, modifiers):
+    from PySide6.QtWidgets import QLineEdit
+
     pane = window.panes[0]
     pane.table.selectRow(0)
     window.activate(pane)
@@ -567,11 +593,94 @@ def test_path_delete_is_text_editing_not_file_removal(window, app):
     spy = QSignalSpy(window.actions['trash'].triggered)
     pane.path_edit.setFocus()
     pane.path_edit.selectAll()
-    QTest.keyClick(pane.path_edit, Qt.Key_Delete)
+    baseline = QLineEdit(pane.path_edit.text())
+    baseline.selectAll()
+    QTest.keyClick(baseline, Qt.Key_Delete, modifiers)
+    QTest.keyClick(pane.path_edit, Qt.Key_Delete, modifiers)
     app.processEvents()
     assert spy.count() == 0
-    assert pane.path_edit.text() == ''
+    assert pane.path_edit.text() == baseline.text()
     assert (pane.directory / 'Grüße.txt').exists()
+    pane.table.setFocus()
+    QTest.keyClick(pane.table, Qt.Key_Delete, modifiers)
+    assert spy.count() == 1
+
+
+def test_keyboard_switches_file_panes_without_intercepting_text_editing(window, app):
+    left, right = window.panes
+    left.table.setFocus()
+    left.table.selectRow(0)
+    QTest.keyClick(left.table, Qt.Key_Escape)
+    assert not left.selected()
+
+    QTest.keyClick(left.table, Qt.Key_Tab)
+    assert window.active is right and right.table.hasFocus()
+    QTest.keyClick(right.table, Qt.Key_Tab)
+    assert window.active is left and left.table.hasFocus()
+
+    modifiers = Qt.ControlModifier | Qt.ShiftModifier
+    QTest.keyClick(left.table, Qt.Key_G, modifiers)
+    assert left.path_edit.hasFocus() and left.path_edit.selectedText() == str(left.directory)
+    left.path_edit.setText('folder name with space')
+    QTest.keyClick(left.path_edit, Qt.Key_A, Qt.ControlModifier)
+    QTest.keyClick(left.path_edit, Qt.Key_C, Qt.ControlModifier)
+    assert app.clipboard().text() == 'folder name with space'
+    QTest.keyClick(left.path_edit, Qt.Key_Tab)
+    assert not left.path_edit.hasFocus() and not right.table.hasFocus()
+
+
+def test_keyboard_opens_transfer_queue_and_server_address(window, app, monkeypatch):
+    from opencommander import integrations
+
+    monkeypatch.setattr(integrations, 'invoke', lambda *args: [])
+    pane = window.panes[1]
+    pane.table.setFocus()
+    assert window.transfer_area.isHidden()
+    QTest.keyClick(pane.table, Qt.Key_T, Qt.ControlModifier | Qt.ShiftModifier)
+    queue = window.transfers
+    assert queue.isVisible() and queue.empty.isVisible()
+    assert queue.toggle.hasFocus() and pane.tabs.bar.count() == 1
+    QTest.keyClick(queue.toggle, Qt.Key_Escape)
+    assert window.transfer_area.isHidden() and pane.table.hasFocus()
+
+    QTest.keyClick(pane.table, Qt.Key_K, Qt.ControlModifier)
+    dialog = window.connections_dialog
+    wait(app, dialog.address.hasFocus)
+    QTest.keyClicks(dialog.address, 'nas.example.org')
+    assert window.active is pane and dialog.address.text() == 'nas.example.org'
+    dialog.close()
+
+
+def test_keyboard_navigation_and_tab_shortcuts_target_active_pane(window, app, monkeypatch):
+    from opencommander import ui
+
+    left, right = window.panes
+    left_root = left.directory
+    folder = right.directory
+    child, downloads = folder / 'Unterordner', folder.parent / 'Downloads'
+    child.mkdir()
+    downloads.mkdir()
+    monkeypatch.setattr(ui.QStandardPaths, 'writableLocation', lambda _: str(downloads))
+    right.refresh()
+    wait(app, lambda: right.proxy.rowCount() == 1)
+    right.table.setFocus()
+    right.table.selectRow(0)
+    QTest.keyClick(right.table, Qt.Key_Down, Qt.ControlModifier)
+    assert right.directory == child and left.directory == left_root
+    QTest.keyClick(right.table, Qt.Key_Up, Qt.ControlModifier)
+    assert right.directory == folder
+
+    QTest.keyClick(right.table, Qt.Key_BracketLeft, Qt.ControlModifier)
+    assert right.directory == child
+    QTest.keyClick(right.table, Qt.Key_BracketRight, Qt.ControlModifier)
+    assert right.directory == folder
+    QTest.keyClick(right.table, Qt.Key_T, Qt.ControlModifier)
+    QTest.keyClick(right.table, Qt.Key_L, Qt.ControlModifier | Qt.AltModifier)
+    assert right.directory == downloads
+    QTest.keyClick(right.table, Qt.Key_BracketLeft, Qt.ControlModifier | Qt.ShiftModifier)
+    assert right.directory == folder
+    QTest.keyClick(right.table, Qt.Key_BracketRight, Qt.ControlModifier | Qt.ShiftModifier)
+    assert right.directory == downloads and left.directory == left_root
 
 
 def test_filter_language_and_theme(window, app):

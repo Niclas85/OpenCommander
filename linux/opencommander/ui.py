@@ -197,6 +197,7 @@ class FileTable(QTableView):
         self.drop_hover = NativeDropHover(self)
         self.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.setTabKeyNavigation(False)
         self.setDragEnabled(True)
         self.setAcceptDrops(True)
         self.setDropIndicatorShown(True)
@@ -233,6 +234,12 @@ class FileTable(QTableView):
     def focusInEvent(self, event):
         self.pane.main.activate(self.pane)
         super().focusInEvent(event)
+
+    def focusNextPrevChild(self, forward):
+        if forward and self.hasFocus():
+            self.pane.main.switch_pane(self.pane)
+            return True
+        return super().focusNextPrevChild(forward)
 
     def startDrag(self, supported):
         entries = self.pane.selected()
@@ -310,6 +317,8 @@ class FileTable(QTableView):
             self.pane.main.open_selected()
         elif event.key() == Qt.Key_Space and not event.modifiers():
             self.pane.main.preview_selected()
+        elif event.key() == Qt.Key_Escape and not event.modifiers():
+            self.clearSelection()
         else:
             super().keyPressEvent(event)
 
@@ -340,7 +349,7 @@ class FileTable(QTableView):
         self.selectionModel().setCurrentIndex(index, QItemSelectionModel.NoUpdate)
         self.pane.main.activate(self.pane)
         menu = QMenu(self)
-        for key in ('open', 'open_with', 'preview', 'copy', 'move', 'rename', 'zip', 'extract', 'trash', 'info'):
+        for key in ('open', 'open_with', 'preview', 'copy', 'move', 'duplicate', 'rename', 'zip', 'extract', 'trash', 'info'):
             menu.addAction(self.pane.main.actions[key])
         from .cloud_actions import add_cloud_actions
         add_cloud_actions(menu, self.pane)
@@ -934,12 +943,13 @@ class MainWindow(QMainWindow):
         callbacks = {
             'copy': (lambda: self.transfer(False), 'F5'), 'move': (lambda: self.transfer(True), 'F6'),
             'rename': (self.rename_selected, 'F2'), 'trash': (self.trash_selected, 'Delete'),
+            'duplicate': (self.duplicate_selected, 'Ctrl+D'),
             'zip': (self.zip_selected, ''), 'extract': (self.extract_selected, ''),
             'undo': (self.undo, 'Ctrl+Z'), 'new_folder': (self.new_folder, 'Ctrl+Shift+N'),
             'new_file': (self.new_file, 'Ctrl+Alt+N'),
             'open_with': (self.open_with_selected, ''),
             'open': (self.open_selected, 'Ctrl+O'), 'preview': (self.preview_selected, 'Ctrl+Y'),
-            'refresh': (lambda: self.refresh_all(reconnect=True), 'Ctrl+R'), 'hidden': (self.toggle_hidden, 'Ctrl+H'),
+            'refresh': (lambda: self.refresh_all(reconnect=True), 'Ctrl+R'), 'hidden': (self.toggle_hidden, ('Ctrl+H', 'Ctrl+Shift+.')),
             'folder': (self.choose_folder, 'Ctrl+Shift+O'), 'history': (self.toggle_history, ''),
             'search': (lambda: self.show_tools('search'), 'Ctrl+F'),
             'compare': (lambda: self.show_tools('compare'), 'Ctrl+Alt+C'),
@@ -950,7 +960,9 @@ class MainWindow(QMainWindow):
         self.toolbar.setToolButtonStyle(Qt.ToolButtonTextOnly)
         for key, (callback, shortcut) in callbacks.items():
             action = QAction(self)
-            if shortcut:
+            if isinstance(shortcut, tuple):
+                action.setShortcuts([QKeySequence(sequence) for sequence in shortcut])
+            elif shortcut:
                 action.setShortcut(QKeySequence(shortcut))
             action.triggered.connect(callback)
             self.actions[key] = action
@@ -1091,20 +1103,32 @@ class MainWindow(QMainWindow):
         self.history_dock.setWidget(self.history_list)
         self.addDockWidget(Qt.BottomDockWidgetArea, self.history_dock)
         self.history_dock.hide()
-        # Clipboard shortcuts belong to file lists. Text edits retain their normal shortcuts.
+        # File-list shortcuts must not intercept text editing keys.
+        self.actions['duplicate'].setShortcutContext(Qt.WidgetShortcut)
         for pane in self.panes:
+            pane.table.addAction(self.actions['duplicate'])
             for sequence, callback in [('Ctrl+C', lambda: self.copy_clipboard(False)),
                 ('Ctrl+X', lambda: self.copy_clipboard(True)), ('Ctrl+V', self.paste_clipboard),
-                ('Ctrl+A', pane.table.selectAll)]:
+                ('Ctrl+A', pane.table.selectAll), ('Ctrl+Delete', self.actions['trash'].trigger),
+                ('Ctrl+Down', self.actions['open'].trigger), ('Ctrl+Up', pane.up)]:
                 action = QAction(pane.table)
                 action.setShortcut(QKeySequence(sequence))
                 action.setShortcutContext(Qt.WidgetShortcut)
                 action.triggered.connect(callback)
                 pane.table.addAction(action)
-        for sequence, callback in [('Ctrl+L', self.focus_path), ('Alt+Up', lambda: self.active.up()),
+        for sequence, callback in [('Ctrl+L', self.focus_path), ('Ctrl+Shift+G', self.focus_path),
+             ('Ctrl+K', self.connect_to_server), ('Ctrl+Shift+T', self.transfers.focus_panel),
+             ('Alt+Up', lambda: self.active.up()),
              ('Alt+Left', lambda: self.active.travel(-1)), ('Alt+Right', lambda: self.active.travel(1)),
+             ('Ctrl+[', lambda: self.active.travel(-1)), ('Ctrl+]', lambda: self.active.travel(1)),
              ('Ctrl+T', lambda: self.active.tabs.open()), ('Ctrl+W', lambda: self.active.tabs.close_current()),
-             ('Ctrl+Shift+Tab', lambda: self.active.tabs.advance(-1)), ('Ctrl+Tab', lambda: self.active.tabs.advance(1))]:
+             ('Ctrl+Shift+Tab', lambda: self.active.tabs.advance(-1)), ('Ctrl+Tab', lambda: self.active.tabs.advance(1)),
+             ('Ctrl+Shift+[', lambda: self.active.tabs.advance(-1)), ('Ctrl+Shift+]', lambda: self.active.tabs.advance(1)),
+             ('Ctrl+Shift+C', self.open_computer_root),
+             ('Ctrl+Shift+H', lambda: self.active.navigate(Path.home())),
+             ('Ctrl+Shift+D', lambda: self.open_standard_folder(QStandardPaths.DesktopLocation)),
+             ('Ctrl+Alt+O', lambda: self.open_standard_folder(QStandardPaths.DocumentsLocation)),
+             ('Ctrl+Alt+L', lambda: self.open_standard_folder(QStandardPaths.DownloadLocation))]:
             action = QAction(self)
             action.setShortcut(QKeySequence(sequence))
             action.triggered.connect(callback)
@@ -1149,6 +1173,10 @@ class MainWindow(QMainWindow):
             p.title.setStyleSheet(f'color: {accent}; font-weight: 700; letter-spacing: 1px;')
         self.update_context_actions()
 
+    def switch_pane(self, pane):
+        other = self.panes[1] if pane is self.panes[0] else self.panes[0]
+        other.table.setFocus(Qt.TabFocusReason)
+
     def update_context_actions(self):
         if not self.active or not hasattr(self.active, 'table'):
             return
@@ -1157,6 +1185,7 @@ class MainWindow(QMainWindow):
                    and is_archive(selected[0].path))
         self.actions['extract'].setVisible(archive)
         self.actions['extract'].setEnabled(archive and not self.closing)
+        self.actions['duplicate'].setEnabled(bool(selected) and not self.active.archive and not self.closing)
 
     def start_background(self, task):
         self.tasks.add(task)
@@ -1558,6 +1587,9 @@ class MainWindow(QMainWindow):
             self.run_operation(None, after, transfer_id=job['id'])
 
         names = [path.name for path in paths if path != directory / path.name]
+        if not names:
+            schedule({})
+            return
         if not online_target:
             try:
                 conflicts = probe_conflicts(directory, names)
@@ -1943,9 +1975,22 @@ class MainWindow(QMainWindow):
         if path:
             self.active.navigate(Path(path))
 
+    def open_computer_root(self):
+        from .platform_support import root_directory
+        self.active.navigate(root_directory())
+
+    def open_standard_folder(self, location):
+        path = QStandardPaths.writableLocation(location)
+        if path:
+            self.active.navigate(Path(path))
+
     def focus_path(self):
         self.active.path_edit.setFocus()
         self.active.path_edit.selectAll()
+
+    def duplicate_selected(self):
+        if not self.active.archive:
+            self.transfer(directory=self.active.directory)
 
     def open_selected(self):
         entry = self.selected_one()
@@ -2268,6 +2313,12 @@ class MainWindow(QMainWindow):
         self.connections_dialog.show()
         self.connections_dialog.raise_()
         self.connections_dialog.refresh()
+
+    def connect_to_server(self):
+        self.connections()
+        self.connections_dialog.activateWindow()
+        self.connections_dialog.address.setFocus()
+        self.connections_dialog.address.selectAll()
 
     def save_location_preferences(self, rows, *, source=None):
         self.location_preferences = load_preferences(json.dumps(rows, ensure_ascii=False))

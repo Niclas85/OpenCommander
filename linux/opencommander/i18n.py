@@ -1,6 +1,6 @@
 TEXT = {
 'en': {
- 'mkdir':'New folder', 'copy':'Copy', 'move':'Move', 'rename':'Rename', 'trash':'Remove', 'zip':'Create ZIP',
+ 'mkdir':'New folder', 'copy':'Copy', 'duplicate':'Duplicate', 'move':'Move', 'rename':'Rename', 'trash':'Remove', 'zip':'Create ZIP',
  'extract':'Extract', 'undo':'Undo', 'history':'History', 'new_folder':'New folder', 'new_file':'New text file', 'new_file_default':'New document.txt', 'archive':'Archive',
  'open':'Open', 'preview':'Preview', 'refresh':'Refresh', 'hidden':'Hidden files',
  'dark':'Dark', 'light':'Light', 'help':'Help', 'folder':'Choose folder', 'root':'Filesystem',
@@ -27,7 +27,7 @@ TEXT = {
  'help_text': 'Two panes, each with its own folder tree and file list. Double-click to open. Ctrl-click or Shift-click selects multiple items. F5 copies to the other pane; F6 moves. Drag files between panes or from another application. The toolbar determines Copy or Move. Ctrl-C/X/V uses the desktop clipboard. ZIP contents can be browsed and extracted.\n\nCtrl-L: path · Alt-Up: parent · Alt-Left/Right: history · F2: rename · Ctrl-Shift-N: new folder · Delete: recoverable removal · Ctrl-Z: undo · Space: preview · Ctrl-H: hidden files · Ctrl-R: refresh.\n\nModified files and occupied original paths stop Undo. Removed copies are retained in hidden .OpenCommanderUndo-* folders. Removal uses .OpenCommanderTrash-* recovery folders, not the desktop Trash. History persists in your user data directory. Recovery does not replace a backup. Connections provides USB mounting/ejection, SMB/SFTP/WebDAV connections and Google Drive/OneDrive setup through Linux Online Accounts. Mounted drives, including NTFS and provider-mounted cloud folders, use Linux permissions and drivers. No driver installation or permission escalation is performed.',
 },
 'de': {
- 'mkdir':'Neuer Ordner', 'copy':'Kopieren', 'move':'Verschieben', 'rename':'Umbenennen', 'trash':'Entfernen', 'zip':'ZIP erstellen',
+ 'mkdir':'Neuer Ordner', 'copy':'Kopieren', 'duplicate':'Duplizieren', 'move':'Verschieben', 'rename':'Umbenennen', 'trash':'Entfernen', 'zip':'ZIP erstellen',
  'extract':'Entpacken', 'undo':'Rückgängig', 'history':'Historie', 'new_folder':'Neuer Ordner', 'new_file':'Neue Textdatei', 'new_file_default':'Neues Dokument.txt', 'archive':'Archiv',
  'open':'Öffnen', 'preview':'Vorschau', 'refresh':'Aktualisieren', 'hidden':'Versteckte Dateien',
  'dark':'Dunkel', 'light':'Hell', 'help':'Hilfe', 'folder':'Ordner wählen', 'root':'Dateisystem',
