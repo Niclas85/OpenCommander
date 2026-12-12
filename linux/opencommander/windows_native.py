@@ -254,6 +254,14 @@ def dispatch(action, identifier):
         return directory_size(identifier)
     if action == 'list':
         return locations()
+    if action == 'open-default':
+        try:
+            os.startfile(os.path.normpath(identifier), 'open')
+        except OSError as error:
+            if getattr(error, 'winerror', None) == 1223:  # ERROR_CANCELLED
+                return dict(launched=False, cancelled=True)
+            return dict(launched=False, reason=str(error))
+        return dict(launched=True)
     if action == 'open-with':
         import ctypes
         from ctypes import wintypes
@@ -311,7 +319,7 @@ def invoke(action='list', identifier='', cancel=None):
     from .platform_support import helper_command
     command = helper_command('windows_bridge')
     request = json.dumps(dict(action=action, id=identifier))
-    timeout = 15 if action in ('list', 'scan', 'properties', 'directory-size', 'ssh-fingerprints', 'transfer-conflicts') else None
+    timeout = 15 if action in ('list', 'scan', 'properties', 'directory-size', 'ssh-fingerprints', 'transfer-conflicts', 'open-default') else None
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           text=True, encoding='utf-8') as process:
         start, first = time.monotonic(), True

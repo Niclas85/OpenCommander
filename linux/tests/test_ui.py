@@ -2319,6 +2319,97 @@ def test_open_with_selected_application_and_cancel(window, app, monkeypatch):
     assert (pane.directory / 'Grüße.txt').exists()
 
 
+@pytest.mark.parametrize('open_anyway', [True, False])
+def test_default_open_failure_offers_the_same_file_to_native_chooser(window, app, monkeypatch, open_anyway):
+    import zipfile
+    from PySide6.QtWidgets import QDialog, QPushButton, QTextEdit
+    from opencommander import integrations
+
+    pane = window.panes[0]
+    archive = pane.directory / 'Test.zip'
+    payload = b'open with test'
+    with zipfile.ZipFile(archive, 'w') as stream:
+        stream.writestr('Datei #1.txt', payload)
+    original = archive.read_bytes()
+    pane.navigate(pane.directory, archive)
+    wait(app, lambda: getattr(pane, 'listed_location', None) == pane.location())
+    pane.table.selectRow(0)
+    calls = []
+
+    def invoke(action='list', identifier='', **kwargs):
+        if action == 'open-default':
+            calls.append((action, Path(identifier)))
+            return dict(launched=False, reason='Fixture default application failed')
+        if action == 'open-with':
+            calls.append((action, Path(identifier)))
+            assert Path(identifier).read_bytes() == payload
+            return dict(launched=open_anyway)
+        return []
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    QTest.keyClick(pane.table, Qt.Key_Return)
+    wait(app, lambda: any(child.isVisible() for child in window.findChildren(QDialog, 'openFailureDialog')))
+    dialog = window.findChild(QDialog, 'openFailureDialog')
+    details = dialog.findChild(QTextEdit).toPlainText()
+    assert 'Datei #1.txt' in details and 'Fixture default application failed' in details
+    pending_copy = calls[0][1]
+    assert pending_copy.read_bytes() == payload
+    # The chooser must keep the original context even if another pane becomes active.
+    window.activate(window.panes[1])
+    QTest.mouseClick(dialog.findChild(QPushButton, 'chooseOtherApplication'), Qt.LeftButton)
+    expected_status = 'archive_copy' if open_anyway else 'open_cancelled'
+    wait(app, lambda: window.status.text() == window.tr_key(expected_status))
+    assert calls == [('open-default', pending_copy), ('open-with', pending_copy)]
+    assert pending_copy.exists() == open_anyway
+    assert archive.read_bytes() == original and not window.engine.history
+
+
+def test_default_open_uses_qt_when_native_helper_is_missing(window, app, monkeypatch):
+    from opencommander import desktop_open, integrations
+    served = []
+    path = window.panes[0].directory / 'Grüße.txt'
+    window.panes[0].table.selectRow(0)
+
+    def invoke(action, identifier):
+        assert (action, identifier) == ('open-default', str(path))
+        raise integrations.DesktopHelperUnavailable('No helper')
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(desktop_open.QDesktopServices, 'openUrl', lambda uri: served.append(uri.toLocalFile()) or True)
+    window.open_selected()
+    wait(app, lambda: window.status.text() == window.tr_key('open_handed_off'))
+    assert served == [str(path)]
+
+
+def test_preview_folder_opens_properties(window, app, monkeypatch):
+    from opencommander import properties_ui
+    pane = window.panes[0]
+    folder = pane.directory / 'Test folder'
+    folder.mkdir()
+    pane.refresh()
+    wait(app, lambda: any(item.path == folder for item in pane.model.entries))
+    row = next(row for row in range(pane.proxy.rowCount()) if pane.entry_at(pane.proxy.index(row, 0)).path == folder)
+    pane.table.selectRow(row)
+    monkeypatch.setattr(properties_ui, 'invoke', lambda action, path: dict(name=folder.name, path=path, directory=True))
+    QTest.keyClick(pane.table, Qt.Key_Space)
+    wait(app, lambda: hasattr(window, 'properties_dialog') and str(folder) in window.properties_dialog.details.toPlainText())
+    assert pane.directory == folder.parent
+    window.properties_dialog.close()
+
+
+def test_bounded_text_preview_preserves_utf8_at_the_limit(window, tmp_path):
+    path = tmp_path / 'preview.txt'
+    limit = 2 * 1024**2
+    prefix = b'x' * (limit - 1)
+    path.write_bytes(prefix + 'ä'.encode())
+    text = window.read_text_preview(path)
+    assert text == prefix.decode() + '\n\n' + window.tr_key('preview_text_truncated')
+    path.write_bytes(prefix + b'\xc3!')
+    assert window.read_text_preview(path) == window.tr_key('preview_text_unsupported')
+    path.write_bytes(b'hello\0world')
+    assert window.read_text_preview(path) == window.tr_key('preview_text_unsupported')
+
+
 def test_preview_delete_moves_to_recoverable_trash_and_advances(window, app, monkeypatch):
     from PySide6.QtGui import QImage, QColor
     from PySide6.QtWidgets import QMessageBox

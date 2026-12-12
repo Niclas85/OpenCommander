@@ -41,6 +41,67 @@ def test_smb_rejects_invalid_share_names(name):
         integrations.smb_share_address('smb://nas', name)
 
 
+@pytest.mark.parametrize('outcome', ['success', 'no_association', 'cancelled'])
+def test_gio_default_application_returns_native_result(monkeypatch, tmp_path, outcome):
+    import runpy
+    import sys
+    from collections import deque
+
+    queue = deque()
+    path = tmp_path / 'Datei #1.txt'
+
+    class DesktopError(Exception):
+        def matches(self, _domain, code):
+            return outcome == 'cancelled'
+
+    def launch(uri, _context, _cancel, callback, user_data):
+        assert uri == path.as_uri()
+        queue.append(lambda: callback(None, outcome, user_data))
+
+    def finish(result):
+        if result != 'success':
+            raise DesktopError('Fixture native launch error')
+        return True
+
+    glib = SimpleNamespace(Error=DesktopError, MainLoop=lambda: SimpleNamespace(run=lambda: queue.popleft()(), quit=lambda: None))
+    gio = SimpleNamespace(
+        AppInfo=SimpleNamespace(launch_default_for_uri_async=launch, launch_default_for_uri_finish=finish),
+        File=SimpleNamespace(new_for_path=lambda path: SimpleNamespace(get_uri=lambda: Path(path).as_uri())),
+        IOErrorEnum=SimpleNamespace(CANCELLED=1), io_error_quark=lambda: 'fixture-domain')
+    monkeypatch.setitem(sys.modules, 'gi', SimpleNamespace())
+    monkeypatch.setitem(sys.modules, 'gi.repository', SimpleNamespace(Gio=gio, GLib=glib))
+    bridge = runpy.run_path(str(Path(integrations.__file__).with_name('gio_bridge.py')))
+    response = bridge['open_default_file'](str(path))
+    assert response['launched'] == (outcome == 'success')
+    assert response.get('cancelled', False) == (outcome == 'cancelled')
+    assert bool(response.get('reason')) == (outcome == 'no_association')
+
+
+@pytest.mark.parametrize('winerror', [None, 1155, 1223])
+def test_windows_default_open_uses_association_without_changing_it(monkeypatch, tmp_path, winerror):
+    import runpy
+    import sys
+
+    path = tmp_path / 'Datei #1.txt'
+    calls = []
+
+    def startfile(identifier, verb):
+        calls.append((Path(identifier), verb))
+        if winerror is not None:
+            error = OSError('Fixture ShellExecute failure')
+            error.winerror = winerror
+            raise error
+
+    monkeypatch.setitem(sys.modules, 'pywintypes', SimpleNamespace(error=OSError))
+    monkeypatch.setattr(os, 'startfile', startfile, raising=False)
+    namespace = runpy.run_module('opencommander.windows_native')
+    result = namespace['dispatch']('open-default', str(path))
+    assert calls == [(path, 'open')]
+    assert result['launched'] == (winerror is None)
+    assert result.get('cancelled', False) == (winerror == 1223)
+    assert bool(result.get('reason')) == (winerror == 1155)
+
+
 def test_gvfs_share_enumerator_excludes_shortcuts_and_closes(monkeypatch):
     import runpy
     import sys

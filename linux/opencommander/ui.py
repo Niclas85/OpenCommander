@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import codecs
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 import json
 import os
 import shutil
+import stat
 import tempfile
 import time
 import threading
@@ -12,7 +14,7 @@ import threading
 from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstractTableModel,
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
     QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent)
-from PySide6.QtGui import (QAction, QKeySequence, QDrag, QDesktopServices, QImageReader,
+from PySide6.QtGui import (QAction, QKeySequence, QDrag, QImageReader,
     QPixmap, QIcon, QColor, QPainter, QPen)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
@@ -2061,15 +2063,8 @@ class MainWindow(QMainWindow):
         if entry.member and entry.directory:
             self.status.setText(self.tr_key('zip_readonly'))
             return
-        from .integrations import invoke
-        def choose():
-            return invoke('open-with', str(self.materialize(entry)))
-        def done(result):
-            if not result['launched']:
-                self.status.setText('Abgebrochen' if self.language == 'de' else 'Cancelled')
-            elif entry.member:
-                self.status.setText(self.tr_key('archive_copy'))
-        self.run_readonly(choose, done)
+        from .desktop_open import request_open
+        request_open(self, entry, choose=True)
 
     def materialize(self, entry, *, cache=None, cancel=None):
         from .google_documents import definition, export
@@ -2121,12 +2116,8 @@ class MainWindow(QMainWindow):
         if not entry.google_native and media_kind(entry.name):
             self.open_media(entry)
             return
-        def opened(path):
-            if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
-                self.status.setText(self.tr_key('error') + ': ' + str(path))
-            elif entry.member:
-                self.status.setText(self.tr_key('archive_copy'))
-        self.run_readonly(lambda: self.materialize(entry), opened)
+        from .desktop_open import request_open
+        request_open(self, entry)
 
     def open_media(self, entry):
         pane = self.active
@@ -2146,7 +2137,10 @@ class MainWindow(QMainWindow):
 
     def preview_selected(self):
         entry = self.selected_one()
-        if not entry or entry.directory or self.closing:
+        if not entry or self.closing:
+            return
+        if entry.directory or (not entry.member and not entry.google_native and is_archive(entry.path)):
+            self.info()
             return
         if not entry.google_native and media_kind(entry.name):
             self.open_media(entry)
@@ -2171,16 +2165,33 @@ class MainWindow(QMainWindow):
         self.start_background(task)
         button = QPushButton(self.tr_key('open_external'))
         keep_copy = False
+        opening = False
+        closed = False
+        owns_copy = entry is not None and (entry.member or entry.google_native) and path != entry.path
+        def release_copy():
+            if owns_copy and closed and not opening and not keep_copy:
+                shutil.rmtree(path.parent, ignore_errors=True)
+        def opened(retain_copy):
+            nonlocal keep_copy, opening
+            opening = False
+            keep_copy |= retain_copy
+            if isValid(button):
+                button.setEnabled(True)
+            release_copy()
         def open_external():
-            nonlocal keep_copy
-            if QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
-                keep_copy = True
+            nonlocal opening
+            if self.closing or opening:
+                return
+            from .desktop_open import request_open
+            opening = True
+            button.setEnabled(False)
+            request_open(self, entry or Entry(path.name, path, False), path=path, parent=dialog, finished=opened)
         button.clicked.connect(open_external)
-        if entry and entry.member:
-            def release_archive_preview():
-                if not keep_copy:
-                    shutil.rmtree(path.parent, ignore_errors=True)
-            dialog.finished.connect(release_archive_preview)
+        def preview_closed():
+            nonlocal closed
+            closed = True
+            release_copy()
+        dialog.finished.connect(preview_closed)
         layout.addWidget(button)
         if entry and not entry.member:
             delete = QPushButton('In Papierkorb' if self.language == 'de' else 'Move to trash')
@@ -2193,12 +2204,27 @@ class MainWindow(QMainWindow):
         dialog.show()
 
     def read_text_preview(self, path):
+        limit = 2 * 1024**2
+        flags = os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0)
+        with os.fdopen(os.open(path, flags), 'rb') as stream:
+            before = os.fstat(stream.fileno())
+            if not stat.S_ISREG(before.st_mode):
+                return self.tr_key('preview_text_unsupported')
+            content = stream.read(limit + 1)
+            after = os.fstat(stream.fileno())
+        if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+            return self.tr_key('preview_file_changed')
+        prefix, lookahead = content[:limit], content[limit:]
+        if b'\0' in prefix:
+            return self.tr_key('preview_text_unsupported')
         try:
-            with path.open('rb') as stream:
-                content = stream.read(2 * 1024**2)
-            return content.decode('utf-8') if b'\0' not in content else self.tr_key('preview_large')
-        except (UnicodeError, OSError):
-            return self.tr_key('open_external')
+            decoder = codecs.getincrementaldecoder('utf-8-sig')()
+            text = decoder.decode(prefix, final=not lookahead)
+            if lookahead and decoder.getstate()[0]:
+                decoder.decode(lookahead, final=False)
+        except UnicodeDecodeError:
+            return self.tr_key('preview_text_unsupported')
+        return text + '\n\n' + self.tr_key('preview_text_truncated') if lookahead else text
 
     def info(self):
         entry = self.selected_one()
@@ -2251,7 +2277,6 @@ class MainWindow(QMainWindow):
         self.actions['history'].setText(self.tr_key('history') + (' −' if self.history_dock.isVisible() else ' +'))
         for key, de, en in [('search', 'Suchen', 'Search'), ('compare', 'Ordner vergleichen', 'Compare folders'), ('multi_rename', 'Mehrfach umbenennen', 'Multi-rename')]:
             self.actions[key].setText(de if self.language == 'de' else en)
-        self.actions['open_with'].setText('Öffnen mit …' if self.language == 'de' else 'Open with …')
         self.mode.set_labels(self.tr_key('copy'), self.tr_key('move'))
         self.hidden_checkbox.setText(self.tr_key('hidden'))
         self.mode.setToolTip('Gilt für Drag & Drop. F5 kopiert, F6 verschiebt unabhängig davon.' if self.language == 'de' else

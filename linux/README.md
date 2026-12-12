@@ -141,8 +141,11 @@ Ordneröffnungen durch den Desktop.
   Fenstergröße an. Nicht unterstützte Formate/Codecs zeigen eine Fehlermeldung.
 - **Rechtsklick → Öffnen mit …** öffnet die GTK-Programmauswahl für eine einzelne
   Datei. Dafür werden System-Python, PyGObject und GTK 4 benötigt (siehe unten).
-  ZIP-Dateiinhalte werden zunächst als Vorschaukopie entpackt; Änderungen durch
-  externe Programme werden nicht in das Archiv zurückgeschrieben.
+  Schlägt das Öffnen mit der Standardanwendung fehl, ist die Programmauswahl
+  auch im Fehlerdialog erreichbar. Archiveinträge werden als Kopie übergeben.
+  Das Archiv bleibt unverändert; eine nie übergebene Kopie wird beim Abbrechen aufgeräumt.
+- **Leertaste** zeigt bei einem Ordner oder Archivcontainer die Eigenschaften.
+  Bei Textdateien zeigt die Vorschau bis zu 2 MiB und kennzeichnet abgeschnittene Inhalte.
 - Umschalter für Kopieren/Verschieben beim Ziehen und Anzeige versteckter Dateien.
 - Hilfe, Einstellungen, Übertragungen und Verbindungen direkt in der Kopfzeile.
   Helles oder dunkles Design sowie Deutsch oder Englisch unter **Einstellungen / Orte**.

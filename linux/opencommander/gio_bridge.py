@@ -2,6 +2,7 @@
 
 Only mount metadata and fixed credential errors cross stdout.
 """
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -283,6 +284,42 @@ class SmbLogin:
         return 'failed'
 
 
+@contextmanager
+def quiet_application_launch():
+    # Launched programs may outlive this helper. Give them independent output
+    # descriptors so the parent can receive the JSON result as soon as we exit.
+    with open(os.devnull, 'wb') as null, os.fdopen(os.dup(1), 'wb') as out, os.fdopen(os.dup(2), 'wb') as err:
+        try:
+            os.dup2(null.fileno(), 1)
+            os.dup2(null.fileno(), 2)
+            yield
+        finally:
+            os.dup2(out.fileno(), 1)
+            os.dup2(err.fileno(), 2)
+
+
+def open_default_file(path):
+    file = Gio.File.new_for_path(path)
+    loop = GLib.MainLoop()
+    result = {'launched': False}
+
+    def opened(_source, response, *_):
+        try:
+            result['launched'] = Gio.AppInfo.launch_default_for_uri_finish(response)
+        except GLib.Error as error:
+            if error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.CANCELLED):
+                result['cancelled'] = True
+            else:
+                result['reason'] = str(error)
+        finally:
+            loop.quit()
+
+    with quiet_application_launch():
+        Gio.AppInfo.launch_default_for_uri_async(file.get_uri(), None, None, opened, None)
+        loop.run()
+    return result
+
+
 def main():
     request = json.load(sys.stdin)
     action = request['action']
@@ -293,6 +330,8 @@ def main():
     if action == 'transfer-conflicts':
         from transfer_store import probe_conflicts
         return probe_conflicts(request['id']['directory'], request['id']['names'])
+    if action == 'open-default':
+        return open_default_file(request['id'])
     if action == 'scan':
         result = []
         with os.scandir(request['id']) as stream:
@@ -344,7 +383,8 @@ def main():
             chooser_loop.quit()
         dialog.connect('response', selected)
         dialog.present()
-        chooser_loop.run()
+        with quiet_application_launch():
+            chooser_loop.run()
         if result.get('error'):
             raise RuntimeError(result['error'])
         return result

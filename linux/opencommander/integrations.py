@@ -15,6 +15,10 @@ SMB_LOGIN_ERRORS = {
 }
 
 
+class DesktopHelperUnavailable(RuntimeError):
+    pass
+
+
 def network_address(value, protocol):
     """Accept a hostname, IP, or full URI in the desktop connection form."""
     value = value.strip()
@@ -129,7 +133,7 @@ def invoke(action='list', identifier='', cancel=None, *, credentials=None):
         timeout = 120  # Includes the desktop's interactive credentials prompt.
     elif action == 'mount':
         timeout = 120  # Includes desktop authorization for an external volume.
-    elif action in ('list', 'scan', 'properties', 'directory-size', 'transfer-conflicts'):
+    elif action in ('list', 'scan', 'properties', 'directory-size', 'transfer-conflicts', 'open-default'):
         timeout = 15
     request = {'action': action, 'id': identifier}
     if credentials is not None:
@@ -141,7 +145,7 @@ def invoke(action='list', identifier='', cancel=None, *, credentials=None):
     try:
         response = json.loads(result.stdout)
     except ValueError:
-        raise RuntimeError('GVFS nicht verfügbar. Benötigt: python3-gi, gir1.2-gtk-4.0, gvfs-backends und gvfs-fuse.') from None
+        raise DesktopHelperUnavailable('GVFS nicht verfügbar. Benötigt: python3-gi, gir1.2-gtk-4.0, gvfs-backends und gvfs-fuse.') from None
     if result.returncode or response.get('error'):
         if credentials is not None:
             raise RuntimeError(SMB_LOGIN_ERRORS.get(response.get('smb_error'), SMB_LOGIN_ERRORS['failed']))
