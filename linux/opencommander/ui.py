@@ -988,7 +988,7 @@ class Pane(QFrame):
             self.navigate(entry.path)
         elif is_archive(entry.path):
             try:
-                selected_archive = self.main.cloud_archive_selection(entry)
+                selected_archive = self.main.cloud_read_selection(entry)
             except SafetyError as error:
                 self.message.setText(str(error))
                 self.main.status.setText(str(error))
@@ -1052,6 +1052,9 @@ class Pane(QFrame):
         self.clear_filter.setText('Filter löschen' if de else 'Clear filter')
         self.model.headerDataChanged.emit(Qt.Horizontal, 0, 3)
         self.selection_changed()
+
+
+TEXT_PREVIEW_LIMIT = 2 * 1024**2
 
 
 class MainWindow(QMainWindow):
@@ -1879,13 +1882,16 @@ class MainWindow(QMainWindow):
                                     prefix=prefix, conflict=mode, check_target=check_target,
                                     check_archive=check_archive, cloud_selection=cloud_selection)
 
-    def cloud_archive_selection(self, entry):
-        if os.name != 'nt':
-            return None
-        from .cloud_trash import select
+    def is_direct_cloud_file(self, entry):
+        if os.name != 'nt' or entry.member or entry.directory:
+            return False
         from .external_cloud import KINDS, profile_at_path
         matched = profile_at_path(self, entry.path, KINDS)
-        if matched and not matched[0].get('external'):
+        return bool(matched and matched[0]['kind'] in KINDS and not matched[0].get('external'))
+
+    def cloud_read_selection(self, entry):
+        if self.is_direct_cloud_file(entry):
+            from .cloud_trash import select
             return select(self, entry)
         return None
 
@@ -2156,7 +2162,7 @@ class MainWindow(QMainWindow):
                 return
             archive = entry.path
             try:
-                cloud_selection = self.cloud_archive_selection(entry)
+                cloud_selection = self.cloud_read_selection(entry)
             except SafetyError as error:
                 self.status.setText(str(error))
                 return
@@ -2273,70 +2279,80 @@ class MainWindow(QMainWindow):
         de = self.language == 'de'
         from .integrations import invoke
         owner = int(self.winId()) if os.name == 'nt' else None
-        saved_copy = None
-        cloud_selection = None
-        if owner and not entry.member and not entry.directory:
-            from .external_cloud import KINDS, profile_at_path
-            profile = profile_at_path(self, entry.path, KINDS)
-            direct_cloud = profile and profile[0]['kind'] in KINDS and not profile[0].get('external')
-            if direct_cloud:
-                from .cloud_trash import select
-                try:
-                    cloud_selection = select(self, entry)
-                except SafetyError as error:
-                    self.status.setText(str(error))
-                    return
-            if direct_cloud or (is_archive(entry.path) and profile_at_path(self, entry.path, ('ftp', 'ftps'))):
-                downloads = QStandardPaths.writableLocation(QStandardPaths.DownloadLocation)
-                default = Path(downloads or Path.home()) / entry.name
-                title = ('Dateikopie speichern' if de else 'Save file copy') if direct_cloud else (
-                    'Archivkopie speichern' if de else 'Save archive copy')
-                filename, _ = QFileDialog.getSaveFileName(
-                    self, title, str(default), options=QFileDialog.Option.DontConfirmOverwrite)
-                if not filename:
-                    self.status.setText('Abgebrochen' if de else 'Cancelled')
-                    return
-                saved_copy = Path(filename)
-                if remote_location(saved_copy.parent):
-                    self.status.setText('Lokalen Speicherort auswählen' if de else 'Choose a local destination')
-                    return
 
-        def choose():
-            if saved_copy is None:
-                path = self.materialize(entry)
+        def choose(path, *, saved=False):
+            def done(result):
+                if not result['launched']:
+                    self.status.setText('Abgebrochen' if de else 'Cancelled')
+                elif saved:
+                    self.status.setText('Lokale Kopie geöffnet' if de else 'Opened local copy')
+                elif entry.member:
+                    self.status.setText(self.tr_key('archive_copy'))
+
+            self.run_readonly(lambda: invoke('open-with', {'path': str(path), 'owner': owner}
+                                             if owner else str(path)), done)
+
+        try:
+            selection = self.cloud_read_selection(entry)
+        except SafetyError as error:
+            self.status.setText(str(error))
+            return
+        if selection is not None:
+            self.save_copy_for_opening(entry, lambda path: choose(path, saved=True), selection=selection)
+            return
+        if owner and not entry.member and not entry.directory and is_archive(entry.path):
+            from .external_cloud import profile_at_path
+            if profile_at_path(self, entry.path, ('ftp', 'ftps')):
+                self.save_copy_for_opening(entry, lambda path: choose(path, saved=True))
+                return
+        if entry.member:
+            self.run_readonly(lambda: self.materialize(entry), choose)
+        else:
+            choose(entry.path)
+
+    def save_copy_for_opening(self, entry, opened, *, selection=None):
+        de = self.language == 'de'
+        downloads = QStandardPaths.writableLocation(QStandardPaths.DownloadLocation)
+        default = Path(downloads or Path.home()) / entry.name
+        title = ('Dateikopie speichern' if de else 'Save file copy') if selection is not None else (
+            'Archivkopie speichern' if de else 'Save archive copy')
+        filename, _ = QFileDialog.getSaveFileName(
+            self, title, str(default), options=QFileDialog.Option.DontConfirmOverwrite)
+        if not filename:
+            self.status.setText('Abgebrochen' if de else 'Cancelled')
+            return
+        target = Path(filename)
+        if remote_location(target.parent):
+            self.status.setText('Lokalen Speicherort auswählen' if de else 'Choose a local destination')
+            return
+
+        def copy():
+            engine = self.engine.fork()
+            if selection is not None:
+                from .cloud_trash import verify_read_selection
+                from .transfer_store import directory_identity
+                before = directory_identity(target.parent)
+
+                def verify():
+                    verify_read_selection(self, selection, engine.cancel)
+                    if before is None or directory_identity(target.parent) != before:
+                        raise SafetyError('Lokaler Zielordner wurde geändert / Local destination folder changed')
+
+                engine.protect_state([target])
+                verify()
             else:
-                engine = self.engine.fork()
-                if cloud_selection is not None:
-                    from .cloud_trash import verify_read_selection
-                    from .transfer_store import directory_identity
-                    before = directory_identity(saved_copy.parent)
-                    def verify():
-                        verify_read_selection(self, cloud_selection, engine.cancel)
-                        if before is None or directory_identity(saved_copy.parent) != before:
-                            raise SafetyError('Lokaler Zielordner wurde geändert / Local destination folder changed')
-                    engine.protect_state([saved_copy])
-                    verify()
-                else:
-                    from .windows_mounts import ftp_mount_identity
-                    if not ftp_mount_identity(entry.path):
-                        raise SafetyError('FTP-Verbindung erneut öffnen' if de else 'Reopen the FTP connection')
-                    verify = None
-                try:
-                    engine.copy_to(entry.path, saved_copy, before_publish=verify)
-                except FileExistsError as error:
-                    raise SafetyError('Neuen Dateinamen auswählen' if de else 'Choose a new file name') from error
-                path = saved_copy
-            return invoke('open-with', {'path': str(path), 'owner': owner} if owner else str(path))
-        def done(result):
-            if not result['launched']:
-                self.status.setText('Abgebrochen' if de else 'Cancelled')
-            elif saved_copy is not None:
-                self.status.setText('Lokale Kopie geöffnet' if de else 'Opened local copy')
-            elif entry.member:
-                self.status.setText(self.tr_key('archive_copy'))
-        if saved_copy is not None:
-            self.status.setText('Lokale Kopie wird vorbereitet …' if de else 'Preparing local copy …')
-        self.run_readonly(choose, done)
+                from .windows_mounts import ftp_mount_identity
+                if not ftp_mount_identity(entry.path):
+                    raise SafetyError('FTP-Verbindung erneut öffnen' if de else 'Reopen the FTP connection')
+                verify = None
+            try:
+                engine.copy_to(entry.path, target, before_publish=verify)
+            except FileExistsError as error:
+                raise SafetyError('Neuen Dateinamen auswählen' if de else 'Choose a new file name') from error
+            return target
+
+        self.status.setText('Lokale Kopie wird vorbereitet …' if de else 'Preparing local copy …')
+        self.run_readonly(copy, opened)
 
     def materialize(self, entry, *, directory=None):
         if not entry.member:
@@ -2369,15 +2385,26 @@ class MainWindow(QMainWindow):
     def open_entry(self, entry):
         if self.closing:
             return
-        if media_kind(entry.name):
-            self.open_media(entry)
-            return
-        def opened(path):
+
+        def opened(path, *, saved=False):
             if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
                 self.status.setText(self.tr_key('error') + ': ' + str(path))
+            elif saved:
+                self.status.setText('Lokale Kopie geöffnet' if self.language == 'de' else 'Opened local copy')
             elif entry.member:
                 self.status.setText(self.tr_key('archive_copy'))
-        self.run_readonly(lambda: self.materialize(entry), opened)
+
+        try:
+            selection = self.cloud_read_selection(entry)
+        except SafetyError as error:
+            self.status.setText(str(error))
+            return
+        if selection is not None:
+            self.save_copy_for_opening(entry, lambda path: opened(path, saved=True), selection=selection)
+        elif media_kind(entry.name):
+            self.open_media(entry)
+        else:
+            self.run_readonly(lambda: self.materialize(entry), opened)
 
     def open_media(self, entry):
         pane = self.active
@@ -2402,10 +2429,12 @@ class MainWindow(QMainWindow):
             return
         if media_kind(entry.name):
             self.open_media(entry)
+        elif self.is_direct_cloud_file(entry) and entry.size > TEXT_PREVIEW_LIMIT:
+            self.show_preview(entry.path, entry, message=self.tr_key('cloud_preview_large'))
         else:
             self.run_readonly(lambda: self.materialize(entry), lambda path: self.show_preview(path, entry))
 
-    def show_preview(self, path, entry=None):
+    def show_preview(self, path, entry=None, *, message=None):
         dialog = QDialog(self)
         dialog.setAttribute(Qt.WA_DeleteOnClose)
         dialog.setWindowTitle(path.name)
@@ -2413,21 +2442,27 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(dialog)
         area = QPlainTextEdit()
         area.setReadOnly(True)
-        area.setPlainText(self.tr_key('loading'))
+        area.setPlainText(message if message is not None else self.tr_key('loading'))
         layout.addWidget(area)
-        task = Task(lambda: self.read_text_preview(path))
-        def done(content, error):
-            if not isValid(area):
-                return
-            text = str(error) if error else content
-            # Wrapping very long lines can block Qt's GUI layout. Keep their text intact.
-            if any(len(line) > 4096 for line in text.split('\n')):
-                area.setLineWrapMode(QPlainTextEdit.NoWrap)
-            area.setPlainText(text)
-        task.signals.result.connect(done)
-        self.start_background(task)
+        if message is None:
+            task = Task(lambda: self.read_text_preview(path))
+
+            def done(content, error):
+                if not isValid(area):
+                    return
+                text = str(error) if error else content
+                # Wrapping very long lines can block Qt's GUI layout. Keep their text intact.
+                if any(len(line) > 4096 for line in text.split('\n')):
+                    area.setLineWrapMode(QPlainTextEdit.NoWrap)
+                area.setPlainText(text)
+
+            task.signals.result.connect(done)
+            self.start_background(task)
         button = QPushButton(self.tr_key('open_external'))
-        button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))))
+        if entry and self.is_direct_cloud_file(entry):
+            button.clicked.connect(lambda: self.open_entry(entry))
+        else:
+            button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))))
         layout.addWidget(button)
         if entry and not entry.member:
             delete = QPushButton('In Papierkorb' if self.language == 'de' else 'Move to trash')
@@ -2448,7 +2483,7 @@ class MainWindow(QMainWindow):
     def read_text_preview(self, path):
         from codecs import getincrementaldecoder
 
-        limit = 2 * 1024**2
+        limit = TEXT_PREVIEW_LIMIT
         try:
             with path.open('rb') as stream:
                 content = stream.read(limit + 1)

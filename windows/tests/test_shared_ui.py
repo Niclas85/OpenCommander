@@ -359,3 +359,64 @@ def test_open_with_saves_verified_local_cloud_copy(window, app, monkeypatch, sce
         assert not target.exists()
     elif scenario == 'conflict':
         assert target.read_bytes() == b'Existing local file'
+
+
+
+def test_large_cloud_text_preview_and_full_default_open(window, app, monkeypatch):
+    from opencommander import cloud_trash, external_cloud
+    from opencommander.ui import TEXT_PREVIEW_LIMIT
+    from PySide6.QtGui import QDesktopServices
+    from PySide6.QtWidgets import QFileDialog, QPlainTextEdit
+
+    pane, other = window.panes
+    source = pane.directory / 'large.txt'
+    destination = other.directory / 'downloaded.txt'
+    payload = b'BEGIN' + b'x' * (TEXT_PREVIEW_LIMIT - 7) + b'END'
+    assert len(payload) == TEXT_PREVIEW_LIMIT + 1
+    source.write_bytes(payload)
+    pane.refresh()
+    wait(app, lambda: any(entry.path == source for entry in pane.model.entries))
+    window.activate(pane)
+    row = next(row for row in range(pane.proxy.rowCount())
+               if pane.entry_at(pane.proxy.index(row, 0)).path == source)
+    pane.table.selectRow(row)
+    selection = object()
+    monkeypatch.setattr(external_cloud, 'profile_at_path',
+                        lambda _window, path, *_: ({'kind': 'dropbox'}, source.name) if path == source else None)
+    monkeypatch.setattr(cloud_trash, 'select', lambda *_: selection)
+
+    verified = []
+    launched = []
+    def verify(_window, chosen, _cancel):
+        assert chosen is selection
+        verified.append(True)
+    def launch(url):
+        path = Path(url.toLocalFile())
+        assert path == destination and path.read_bytes() == payload
+        launched.append(path)
+        return True
+    preview_reads = []
+    def read_preview(path):
+        preview_reads.append(path)
+        return 'unexpected preview read'
+
+    monkeypatch.setattr(cloud_trash, 'verify_read_selection', verify)
+    monkeypatch.setattr(QDesktopServices, 'openUrl', launch)
+    monkeypatch.setattr(window, 'read_text_preview', read_preview)
+    window.actions['preview'].trigger()
+    dialog = window.preview_dialog
+    assert dialog.findChild(QPlainTextEdit).toPlainText() == window.tr_key('cloud_preview_large')
+    assert not preview_reads and not verified and not launched
+
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *_a, **_k: ('', ''))
+    window.actions['open'].trigger()
+    assert window.status.text() in ('Abgebrochen', 'Cancelled')
+    assert not destination.exists() and not verified and not launched
+
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *_a, **_k: (str(destination), ''))
+    window.actions['open'].trigger()
+    wait(app, lambda: bool(launched))
+    assert verified == [True, True] and source.read_bytes() == destination.read_bytes()
+    assert not preview_reads
+    assert not list(destination.parent.glob('.OpenCommanderTransfer-*'))
+    dialog.close()
