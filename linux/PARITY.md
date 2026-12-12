@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und vier neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und sechs neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -18,6 +18,7 @@
 | pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Eine ausdrücklich gestartete Neuanmeldung erhält einen eigenen Ort, damit alte Pfade und Aufträge an der ursprünglichen Verbindung bleiben. Der Live-Dateitest mit einem EU-Konto steht aus. |
 | Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
+| Ordner-Tabs und Hauptfenster | Bis zu zwölf Tabs pro Bereich mit getrenntem Verlauf und Wiederherstellung der Ordner beim App-Start. Die Namensspalte hat eine Mindestbreite. Die Orte-Scrollleiste liegt unter den Schaltflächen. Aktiver Rahmen, Baum-/Dateiüberschriften und beide Scrollausrichtungen folgen dem Hell-/Dunkelmodus. Die Linux-Paketprüfung für NAV-12 und PLACE-09 bleibt offen. |
 
 Prüfung auf macOS mit Qt im Offscreen-Modus: 29 gezielte Prüfungen der
 Linux-Suite bestanden. In der gemeinsamen Windows-Testsammlung bestanden 26,
@@ -55,6 +56,16 @@ bei Drive, OneDrive und Dropbox auch die angebotenen Hashes, erneut geprüft.
 Das Prüflesen und der anschliessende rclone-Aufruf sind zwei Schritte.
 Im vollständigen Qt-Lauf auf macOS traten ausschliesslich bereits am
 Ausgangscommit beobachtete Fehlfälle auf. TRASH-11 bleibt bis zum Live-Test offen.
+
+Für Tabs und Hauptfenster wurden die ältere Mac-Fensteraufnahme und die
+Tab- und Baumlogik aus Build 709 herangezogen. In der Qt-Vorschau auf macOS
+wurden das helle Fenster bei 1440 und das dunkle Fenster bei 1000 Pixeln
+gesichtet. Die Namensspalte war 230 beziehungsweise 126 Pixel breit. Beide
+Aufnahmen zeigen ausschliesslich das App-Fenster mit Testdaten.
+26 gezielte Linux-Quelltests und 25 der gemeinsamen Windows-Sammlung
+bestanden auf macOS. Ein Linux-spezifischer Fall wurde in der Windows-Sammlung
+übersprungen. Der vollständige Lauf auf macOS ergab 369 bestandene, 106 bereits
+am Ausgangscommit beobachtete Fehlfälle und 10 übersprungene Tests.
 
 ## Frühere Referenz vom 10.10.2026
 

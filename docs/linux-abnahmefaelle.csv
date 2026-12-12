@@ -60,6 +60,10 @@ NAV-10;Navigation und Dateibereiche;P1;Laden abbrechen und weiter navigieren;"Da
 NAV-11;Navigation und Dateibereiche;P1;Verbindung im Bereichstitel;"Datensatz D1 lokal; zwei unterschiedliche Ordner in den beiden Bereichen.";"1. Benannten Online-Ort öffnen
 2. In Unterordner wechseln
 3. Zum lokalen Ort wechseln";"Konto-/Ortsname und aktueller Pfad passen zum Bereich; keine rohen Profil-IDs als alleinige Orientierung; lokaler Titel wird wieder korrekt.";;;;Nicht ausgeführt;;;
+NAV-12;Navigation und Dateibereiche;P1;Ordner-Tabs in beiden Bereichen;Zwei lokale Testordner pro Bereich und ein gespeicherter Cloud-Testort.;"1. Tabs mit Plus und Strg+T öffnen, unterschiedliche Ordner und Verläufe aufbauen
+2. Mit Strg+Tab und Strg+Umschalt+Tab wechseln, mit Strg+W oder × schliessen
+3. Die App neu öffnen und aktive Tabs sowie Ordnerpfade prüfen
+4. Einen gespeicherten Cloud-Unterordner öffnen und während der Einbindung zu einem anderen Tab wechseln";"Bis zu zwölf Tabs pro Bereich, letzter Tab bleibt offen. Aktive Ordner und Tab-Auswahl kehren nach Neustart zurück. Verspätete Einbindung ersetzt den aktuellen Ordner nicht.";"Qt-Quelltests vorhanden. Linux-Paket und Cloud-Konto separat prüfen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_folder_tabs_keep_independent_history_and_restore_after_restart;
 PLACE-01;Orte, Symbole und Reihenfolge;P0;Ort direkt öffnen;"Lokale Favoriten, zwei Test-Cloudprofile und ein entfernbares Testlaufwerk; keine Produktivverbindung ändern.";1. Jeden sichtbaren Ort einmal anklicken;"Ordner öffnet sich im aktiven Bereich; keine Verbindungsoptionen statt Dateiliste. Einstellungen sind separat erreichbar.";;;;Nicht ausgeführt;;;
 PLACE-02;Orte, Symbole und Reihenfolge;P1;Dienstsymbole zuordnen;"Lokale Favoriten, zwei Test-Cloudprofile und ein entfernbares Testlaufwerk; keine Produktivverbindung ändern.";"1. OneDrive, Google Drive, Dropbox, iCloud und SFTP/FTP anzeigen
 2. Hell und dunkel vergleichen";"Passendes Symbol mit lesbarem Kontonamen; Unterscheidung auch über Beschriftung, nicht nur Farbe; keine Netzwerkabfrage für Symbole.";;;;Nicht ausgeführt;;;
@@ -79,6 +83,9 @@ PLACE-07;Orte, Symbole und Reihenfolge;P1;Datei nicht als Ort verschieben;"Lokal
 PLACE-08;Orte, Symbole und Reihenfolge;P1;Favorit bearbeiten, ausblenden, entfernen;"Lokale Favoriten, zwei Test-Cloudprofile und ein entfernbares Testlaufwerk; keine Produktivverbindung ändern.";"1. Testfavorit umbenennen
 2. Ausblenden/einblenden
 3. Verknüpfung entfernen";"Nur Anzeige/Verknüpfung verändert; Daten bleiben; Verbindungsverwaltung über Einstellungen erreichbar.";;;;Nicht ausgeführt;;;
+PLACE-09;Orte, Symbole und Reihenfolge;P1;Scrollleisten und Namensspalte bei schmalem Fenster;Mindestens 16 Testorte und mehrere Dateien mit gut unterscheidbaren Namen.;"1. Fenster bis zur Mindestbreite verkleinern, Hell und Dunkel prüfen
+2. Horizontale Ortsleiste am Schieber mit der Maus verschieben
+3. Baumtrennlinie verschieben und die Dateiliste horizontal scrollen";"Scrollleisten haben eigene Spuren. Orte bleiben anklickbar und der Plus-Knopf bleibt erreichbar. Die Namensspalte behält Platz. Dateimetadaten bleiben durch Scrollen zugänglich.";"Qt-Maus- und Geometrietests vorhanden. Native Linux-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_locations_scrollbar_has_its_own_track_and_can_be_dragged;
 FILE-01;Dateiaktionen und Konflikte;P0;Kopieren mit F5;"D1; leere lokale Ziele A/B und schreibgeschütztes Ziel R; Ausgangsmanifest mit SHA-256.";"1. Datei und Ordner auswählen
 2. F5
 3. Ziel und Abschluss prüfen";"Inhalte und Struktur identisch; Quelle unverändert; Hashes stimmen; Historie enthält richtigen Vorgang.";;REG-CLOUD-02, REG-ARCH-05, REG-QUEUE-05, REG-XP-066, REG-XP-067;;Nicht ausgeführt;;;

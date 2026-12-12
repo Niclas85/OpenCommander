@@ -107,7 +107,9 @@ Dateimanager-Kommando anderer Anwendungen oder die Verwaltung des Desktops.
 ## Funktionen
 
 - Zwei unabhängig navigierbare Bereiche mit Ordnerbaum, Pfadeingabe, Verlauf,
-  sortierbarer Dateiliste, Namensfilter und Mehrfachauswahl.
+  sortierbarer Dateiliste, Namensfilter und Mehrfachauswahl. Jeder Bereich hat
+  bis zu zwölf Ordner-Tabs. Strg+T öffnet, Strg+W schliesst und Strg+Tab wechselt
+  einen Tab. Die Ordner und die aktive Auswahl kehren beim nächsten Start zurück.
 - Kopieren, Verschieben, Umbenennen, neue Ordner und wiederherstellbares Entfernen.
 - Drag-and-drop zwischen den Bereichen, in Ordner und aus anderen Desktop-Apps.
   Der Umschalter „Kopieren / Verschieben“ bestimmt die Aktion beim Loslassen per Drag-and-drop. F5 kopiert weiterhin direkt; F6 verschiebt direkt. Nach außen
@@ -676,8 +678,8 @@ vorhandene eigene Client-Konfiguration erhalten. Externe rclone-Mounts verwenden
 weiter ihre externe Konfiguration; deren OAuth-Client muss im zugehörigen
 rclone-Profil geändert werden, nach Abschluss laufender Übertragungen.
 
-Der Ordnerbaum ist standardmäßig breiter, lange Namen können horizontal
-gescrollt werden. Die eingestellte Breite wird je Bereich gespeichert. Beim
+Der Ordnerbaum passt sich der Fensterbreite an. Lange Namen können horizontal
+gescrollt werden. Die gewählte Aufteilung wird je Bereich gespeichert. Beim
 Drag-and-drop zeigt eine Karte am Mauszeiger Dateiname, Anzahl und Modus.
 
 ### Fortsetzen nach einem Fehler (0.3.20)

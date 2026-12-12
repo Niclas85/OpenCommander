@@ -1833,14 +1833,179 @@ def test_external_google_drive_context_and_direct_listing(window, app, monkeypat
     assert submenu.actions()[0].isEnabled()
 
 
-def test_folder_tree_wider_unelided_and_width_persisted(window, app):
+def test_folder_tree_unelided_and_width_persisted(window, app):
     pane = window.panes[0]
     assert pane.tree.textElideMode() == Qt.ElideNone
     sizes = pane.tree_splitter.sizes()
-    assert sizes[0] >= 220
+    assert 0.25 <= sizes[0] / sum(sizes) <= 0.35
     pane.tree_splitter.setSizes([320, 340])
     pane.tree_splitter.splitterMoved.emit(320, 1)
     assert window.settings.value('pane1_tree_sizes') == pane.tree_splitter.sizes()
+
+
+def test_narrow_panes_keep_a_readable_name_column(window, app):
+    window.resize(1000, 630)
+    pane = window.panes[0]
+    pane.tree_splitter.setSizes([280, 220])
+    wait(app, lambda: pane.table.horizontalScrollBar().maximum() > 0)
+    assert pane.table.columnWidth(0) >= 126
+    index = pane.proxy.index(0, 0)
+    assert pane.table.visualRect(index).right() < pane.table.viewport().width()
+    assert pane.tree_heading.text() == window.tr_key('tree')
+    assert pane.files_heading.text() == window.tr_key('files')
+    assert window.hidden_checkbox.isVisible()
+    window.activate(window.panes[1])
+    assert window.panes[1].property('activePane') and not pane.property('activePane')
+
+
+@pytest.mark.parametrize('dark', [False, True])
+def test_locations_scrollbar_has_its_own_track_and_can_be_dragged(window, app, tmp_path, dark):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtWidgets import QStyle, QStyleOptionSlider
+
+    window.resize(1000, 640)
+    if window.dark != dark:
+        window.toggle_theme()
+    window.location_preferences = [
+        dict(name=f'Test location {i:02} with a descriptive title', path=str(tmp_path / str(i)),
+             enabled=True, custom=True) for i in range(16)]
+    window.update_places()
+    scroll = window.places_scroll
+    bar = scroll.horizontalScrollBar()
+    wait(app, lambda: bar.isVisible() and bar.maximum() > 0)
+    viewport_bottom = scroll.viewport().mapToGlobal(scroll.viewport().rect().bottomLeft()).y()
+    assert bar.mapToGlobal(QPoint()).y() > viewport_bottom
+    assert window.places_manage.isVisible()
+    option = QStyleOptionSlider()
+    bar.initStyleOption(option)
+    thumb = bar.style().subControlRect(QStyle.CC_ScrollBar, option, QStyle.SC_ScrollBarSlider, bar)
+    assert thumb.height() >= 10 and thumb.width() > 0
+    start = thumb.center()
+    target = QPoint(start.x() + 150, start.y())
+    QTest.mousePress(bar, Qt.LeftButton, pos=start)
+    QTest.mouseMove(bar, target)
+    QTest.mouseRelease(bar, Qt.LeftButton, pos=target)
+    assert bar.value() > 0
+
+
+def test_folder_tabs_keep_independent_history_and_restore_after_restart(window, app):
+    left, right = window.panes
+    first = left.directory
+    second, child = first / 'Testordner', first / 'Testordner' / 'Unterordner'
+    child.mkdir(parents=True)
+    other = right.directory / 'Rechts'
+    other.mkdir()
+    left.table.setFocus()
+    QTest.keyClick(left.table, Qt.Key_T, Qt.ControlModifier)
+    assert left.tabs.bar.count() == 2
+    left.navigate(second)
+    left.navigate(child)
+    left.travel(-1)
+    assert left.directory == second
+    QTest.keyClick(left.table, Qt.Key_Tab, Qt.ControlModifier)
+    assert left.directory == first and left.tabs.bar.currentIndex() == 0
+    left.travel(-1)
+    assert left.directory == first
+    QTest.keyClick(left.table, Qt.Key_Tab, Qt.ControlModifier | Qt.ShiftModifier)
+    assert left.directory == second
+    left.travel(1)
+    assert left.directory == child
+
+    right.tabs.add_button.click()
+    right.navigate(other)
+    window.close()
+    wait(app, lambda: not window.isVisible(), timeout=20)
+    reopened = MainWindow(window.state_dir)
+    reopened.show()
+    try:
+        assert [pane.tabs.bar.count() for pane in reopened.panes] == [2, 2]
+        assert [pane.directory for pane in reopened.panes] == [child, other]
+        reopened.activateWindow()
+        wait(app, reopened.isActiveWindow)
+        reopened.panes[0].table.setFocus()
+        QTest.keyClick(reopened.panes[0].table, Qt.Key_W, Qt.ControlModifier)
+        assert reopened.panes[0].directory == first
+        QTest.keyClick(reopened.panes[0].table, Qt.Key_W, Qt.ControlModifier)
+        assert reopened.panes[0].tabs.bar.count() == 1
+    finally:
+        reopened.close()
+        wait(app, lambda: not reopened.isVisible(), timeout=20)
+        reopened.deleteLater()
+
+
+def test_folder_tabs_limit_and_migrate_an_existing_profile(app, tmp_path):
+    from PySide6.QtCore import QSettings
+    from opencommander.pane_tabs import PaneTabs
+
+    settings = QSettings(str(tmp_path / 'settings.ini'), QSettings.IniFormat)
+    settings.setValue('pane1_tabs_v1', '{"active":12,"paths":"invalid"}')
+    tabs = PaneTabs(settings, 1, tmp_path)
+    assert tabs.bar.count() == 1 and tabs.current().directory == tmp_path
+    for _ in range(15):
+        tabs.open()
+    assert tabs.bar.count() == 12 and not tabs.add_button.isEnabled()
+    settings.sync()
+    reopened = PaneTabs(settings, 1, tmp_path, tmp_path / 'explicit')
+    assert reopened.bar.count() == 12 and reopened.bar.currentIndex() == 11
+    assert reopened.current().directory == tmp_path / 'explicit'
+    reopened.close_current()
+    assert reopened.bar.count() == 11 and reopened.add_button.isEnabled()
+
+
+def test_saved_cloud_tabs_coalesce_mount_and_leave_switched_tab_unchanged(window, app, monkeypatch):
+    import threading
+    from opencommander import online_ui, ui
+    from opencommander.filesystem import Entry
+
+    profile = dict(id='oc_tabfixture', name='Test online', kind='drive')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    first, second = root / 'First', root / 'Second'
+    window.online_profiles = [profile]
+    mounted, entered, release = threading.Event(), threading.Event(), threading.Event()
+    calls = []
+    def mount(*args):
+        calls.append(1)
+        entered.set()
+        assert release.wait(4)
+        mounted.set()
+        return root
+    monkeypatch.setattr(online_ui, 'mount_profile', mount)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: mounted.is_set() and path.is_relative_to(root))
+    monkeypatch.setattr(online_ui, 'list_cloud', lambda _, p, path, cancel:
+                        [Entry('fixture.txt', path / 'fixture.txt', False)])
+    left, right = window.panes
+    local = left.directory
+    left.tabs.open()
+    left.navigate(first)
+    wait(app, entered.is_set)
+    try:
+        right.navigate(second)
+        wait(app, lambda: len(window.online_destinations[profile['id']]) == 2)
+        right.refresh()
+        wait(app, lambda: window.online_destinations[profile['id']][right][0] == right.generation)
+        left.tabs.bar.setCurrentIndex(0)
+    finally:
+        release.set()
+    wait(app, lambda: right.listed_location == (second, None, '') and right.proxy.rowCount() == 1)
+    assert calls == [1] and left.directory == local and window.active is left
+
+
+def test_saved_cloud_tab_shows_auth_error_without_opening_sign_in(window, app, monkeypatch):
+    from opencommander import online_ui
+    from opencommander.cloud_config import CloudSetupError
+
+    profile = dict(id='oc_tabfixture', name='Test online', kind='drive')
+    window.online_profiles = [profile]
+    path = online_ui.mount_path(window.state_dir, profile['id']) / 'Saved'
+    def disconnected(*args):
+        raise CloudSetupError('Sign-in required')
+    monkeypatch.setattr(online_ui, 'mount_profile', disconnected)
+    monkeypatch.setattr(window, 'online_locations', lambda: pytest.fail('Tab restoration started sign-in'))
+    pane = window.panes[0]
+    pane.navigate(path)
+    wait(app, lambda: pane.retry_loading.isVisible())
+    assert pane.directory == pane.tabs.current().directory == path
+    assert pane.message.text() == 'Sign-in required' and not pane.loading_bar.isVisible()
 
 
 def test_external_drive_survives_failed_desktop_scan(window, app, monkeypatch):

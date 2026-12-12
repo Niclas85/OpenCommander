@@ -30,6 +30,7 @@ from .media import media_kind, ThumbnailCache, MediaViewer
 from .controls import ModeToggle
 from .formatting import human_duration
 from .location_preferences import load_preferences, configured_locations
+from .pane_tabs import PaneTabs
 from .places_ui import PlaceButton, load_order, ordered_places, provider_icon
 from shiboken6 import isValid
 
@@ -200,6 +201,25 @@ class FileTable(QTableView):
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.context_menu)
 
+    def configure_columns(self):
+        header = self.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.Fixed)
+        for column, width in ((1, 72), (2, 58), (3, 112)):
+            self.setColumnWidth(column, width)
+        header.sectionResized.connect(self.fit_name_column)
+        self.viewport().installEventFilter(self)
+        self.fit_name_column()
+
+    def fit_name_column(self, column=-1, *_):
+        if column != 0:
+            available = self.viewport().width() - sum(self.columnWidth(index) for index in (1, 2, 3))
+            self.setColumnWidth(0, max(126, available))
+
+    def eventFilter(self, watched, event):
+        if watched is self.viewport() and event.type() == QEvent.Resize:
+            self.fit_name_column()
+        return super().eventFilter(watched, event)
+
     def focusInEvent(self, event):
         self.pane.main.activate(self.pane)
         super().focusInEvent(event)
@@ -353,7 +373,7 @@ class FolderTree(QTreeView):
 
 
 class Pane(QFrame):
-    def __init__(self, main, number, directory):
+    def __init__(self, main, number, directory, start_directory=None):
         super().__init__()
         self.main, self.number = main, number
         self.directory, self.archive, self.prefix = Path(directory), None, ''
@@ -376,6 +396,8 @@ class Pane(QFrame):
         self.selected_label.setObjectName('muted')
         title_row.addWidget(self.selected_label)
         layout.addLayout(title_row)
+        self.tabs = PaneTabs(main.settings, number, self.directory, start_directory)
+        layout.addWidget(self.tabs)
         navigation = QHBoxLayout()
         for label, hint, callback in [('‹', 'Alt+Left', lambda: self.travel(-1)),
                                       ('›', 'Alt+Right', lambda: self.travel(1)),
@@ -401,14 +423,29 @@ class Pane(QFrame):
             self.tree.hideColumn(column)
         self.tree.clicked.connect(lambda index: self.navigate(Path(self.tree_model.filePath(index))))
         self.tree_model.directoryLoaded.connect(self.tree_directory_loaded)
-        self.tree.setMinimumWidth(150)
         self.tree.setTextElideMode(Qt.ElideNone)
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.tree.header().setStretchLastSection(False)
-        splitter.addWidget(self.tree)
-        right = QWidget()
+        tree_area = QFrame()
+        tree_area.setObjectName('paneSection')
+        tree_area.setMinimumWidth(145)
+        tree_layout = QVBoxLayout(tree_area)
+        tree_layout.setContentsMargins(2, 2, 2, 2)
+        tree_layout.setSpacing(2)
+        self.tree_heading = QLabel()
+        self.tree_heading.setObjectName('paneSectionHeading')
+        tree_layout.addWidget(self.tree_heading)
+        tree_layout.addWidget(self.tree)
+        splitter.addWidget(tree_area)
+        right = QFrame()
+        right.setObjectName('paneSection')
+        right.setMinimumWidth(220)
         right_layout = QVBoxLayout(right)
-        right_layout.setContentsMargins(0, 0, 0, 0)
+        right_layout.setContentsMargins(2, 2, 2, 2)
+        right_layout.setSpacing(4)
+        self.files_heading = QLabel()
+        self.files_heading.setObjectName('paneSectionHeading')
+        right_layout.addWidget(self.files_heading)
         self.filter = QLineEdit()
         self.filter.setClearButtonEnabled(True)
         right_layout.addWidget(self.filter)
@@ -437,9 +474,7 @@ class Pane(QFrame):
         self.filter.textChanged.connect(lambda _: self.selection_changed())
         self.table = FileTable(self)
         self.table.setModel(self.proxy)
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        for column, width in ((1, 90), (2, 70), (3, 125)):
-            self.table.setColumnWidth(column, width)
+        self.table.configure_columns()
         self.table.sortByColumn(0, Qt.AscendingOrder)
         self.table.doubleClicked.connect(lambda index: self.open_entry(self.entry_at(index)))
         self.table.selectionModel().selectionChanged.connect(self.selection_changed)
@@ -462,23 +497,25 @@ class Pane(QFrame):
         self.stop_loading.clicked.connect(self.cancel_loading)
         self.stop_loading.hide()
         self.retry_loading = QPushButton('Erneut laden / Retry')
-        self.retry_loading.clicked.connect(lambda: self.refresh())
+        self.retry_loading.clicked.connect(lambda: self.refresh(reconnect=True))
         self.retry_loading.hide()
         loading_row.addWidget(self.loading_bar)
         loading_row.addWidget(self.stop_loading)
         loading_row.addWidget(self.retry_loading)
         right_layout.addLayout(loading_row)
         splitter.addWidget(right)
+        splitter.setChildrenCollapsible(False)
+        splitter.setStretchFactor(0, 1)
         splitter.setStretchFactor(1, 1)
         self.tree_splitter = splitter
+        default_sizes = [196, 504]
         saved_sizes = main.settings.value(f'pane{number}_tree_sizes')
         if isinstance(saved_sizes, list) and len(saved_sizes) == 2:
             try:
-                splitter.setSizes([max(150, int(saved_sizes[0])), max(240, int(saved_sizes[1]))])
+                default_sizes = [max(145, int(saved_sizes[0])), max(220, int(saved_sizes[1]))]
             except (ValueError, TypeError):
-                splitter.setSizes([280, 350])
-        else:
-            splitter.setSizes([280, 350])
+                pass
+        splitter.setSizes(default_sizes)
         splitter.splitterMoved.connect(lambda *_: main.settings.setValue(f'pane{number}_tree_sizes', splitter.sizes()))
         layout.addWidget(splitter, 1)
         self.watcher = QFileSystemWatcher(self)
@@ -487,7 +524,8 @@ class Pane(QFrame):
         self.refresh_timer.setInterval(250)
         self.refresh_timer.timeout.connect(lambda: self.refresh() if not self.main.busy else None)
         self.watcher.directoryChanged.connect(lambda _: self.refresh_timer.start())
-        self.navigate(self.directory)
+        self.tabs.changed.connect(self.show_current_tab)
+        self.show_current_tab()
         QApplication.instance().installEventFilter(self)
 
     def eventFilter(self, watched, event):
@@ -511,8 +549,14 @@ class Pane(QFrame):
     def location(self):
         return (self.directory, self.archive, self.prefix)
 
-    def navigate(self, directory, archive=None, prefix='', remember=True):
-        self.main.activate(self)
+    def show_current_tab(self):
+        tab = self.tabs.current()
+        self.navigation, self.nav_index = tab.navigation, tab.nav_index
+        self.navigate(*tab.location(), remember=not self.navigation)
+        self.table.horizontalScrollBar().setValue(0)
+        self.table.verticalScrollBar().setValue(0)
+
+    def navigate(self, directory, archive=None, prefix='', remember=True, *, activate=True, reconnect=True):
         directory = Path(os.path.abspath(directory))
         previous_directory, previous_archive, previous_prefix = self.location()
         self.return_selection = None
@@ -525,12 +569,16 @@ class Pane(QFrame):
         elif not archive and not previous_archive and previous_directory != directory and previous_directory.parent == directory:
             self.return_selection = previous_directory.name
         self.directory, self.archive, self.prefix = directory, archive, prefix
-        self.main.activate(self)
+        self.main.activate(self if activate else self.main.active or self)
         if remember:
             del self.navigation[self.nav_index + 1:]
             if not self.navigation or self.navigation[-1] != self.location():
                 self.navigation.append(self.location())
             self.nav_index = len(self.navigation) - 1
+        tab = self.tabs.current()
+        tab.directory, tab.archive, tab.prefix = self.location()
+        tab.nav_index = self.nav_index
+        self.tabs.update_current()
         self.path_edit.setText(str(archive) + '!/' + prefix if archive else str(directory))
         self.filter.clear()
         if self.watcher.directories():
@@ -540,7 +588,7 @@ class Pane(QFrame):
             self.watcher.addPath(str(directory))
         self.main.settings.setValue(f'pane{self.number}', str(directory))
         self.sync_tree()
-        self.refresh()
+        self.refresh(reconnect=reconnect)
 
     def tree_directory_loaded(self, *_):
         if any(getattr(pane.table, 'file_drag', None) for pane in self.main.panes):
@@ -592,7 +640,13 @@ class Pane(QFrame):
         self.retry_loading.show()
         self.message.setText('Abgebrochen / Cancelled')
 
-    def refresh(self, automatic=False):
+    def show_connection_error(self, message):
+        self.loading_bar.hide()
+        self.stop_loading.hide()
+        self.retry_loading.show()
+        self.message.setText(message)
+
+    def refresh(self, automatic=False, *, reconnect=False):
         if getattr(self.main, "closing", False):
             return
         if not automatic:
@@ -601,6 +655,7 @@ class Pane(QFrame):
         self.load_cancel.set()
         self.load_cancel = threading.Event()
         cancel = self.load_cancel
+        previous_generation = self.generation
         self.generation += 1
         generation = self.generation
         directory, archive, prefix = self.location()
@@ -610,6 +665,22 @@ class Pane(QFrame):
         self.loading_bar.show()
         self.stop_loading.show()
         self.retry_loading.hide()
+        saved_profile = self.main.saved_online_location(directory)
+        if saved_profile:
+            self.remote = remote_location(directory)
+            if not self.remote:
+                self.model.replace([])
+                destinations = getattr(self.main, 'online_destinations', {})
+                pending = destinations.get(saved_profile['id'], {}).get(self)
+                is_reopening = pending and pending[0] == previous_generation and pending[2]
+                if reconnect or is_reopening:
+                    def remount():
+                        if not self.main.closing and generation == self.generation:
+                            self.main.open_online_profile(saved_profile, pane=self, saved_path=directory)
+                    QTimer.singleShot(0, self, remount)
+                else:
+                    self.show_connection_error(self.main.tr_key('saved_location_disconnected'))
+                return
         hidden = self.main.hidden
         profile = None
         if self.remote and not archive:
@@ -746,8 +817,11 @@ class Pane(QFrame):
             self.main.open_entry(entry)
 
     def retranslate(self):
+        self.tree_heading.setText(self.main.tr_key('tree'))
+        self.files_heading.setText(self.main.tr_key('files'))
         self.filter.setPlaceholderText(self.main.tr_key('filter'))
         de = self.main.language == 'de'
+        self.tabs.retranslate(de)
         self.filter.setAccessibleName('Dateien im aktuellen Ordner filtern' if de else 'Filter files in this folder')
         self.filter.setToolTip('Filtert nur diese Liste. Strg+F sucht auch in Unterordnern. Esc löscht den Filter.' if de else
                                'Filters this list only. Ctrl+F also searches subfolders. Esc clears the filter.')
@@ -837,7 +911,7 @@ class MainWindow(QMainWindow):
             'new_file': (self.new_file, 'Ctrl+Alt+N'),
             'open_with': (self.open_with_selected, ''),
             'open': (self.open_selected, 'Ctrl+O'), 'preview': (self.preview_selected, 'Ctrl+Y'),
-            'refresh': (self.refresh_all, 'Ctrl+R'), 'hidden': (self.toggle_hidden, 'Ctrl+H'),
+            'refresh': (lambda: self.refresh_all(reconnect=True), 'Ctrl+R'), 'hidden': (self.toggle_hidden, 'Ctrl+H'),
             'folder': (self.choose_folder, 'Ctrl+Shift+O'), 'history': (self.toggle_history, ''),
             'search': (lambda: self.show_tools('search'), 'Ctrl+F'),
             'compare': (lambda: self.show_tools('compare'), 'Ctrl+Alt+C'),
@@ -877,17 +951,37 @@ class MainWindow(QMainWindow):
         self.hidden_checkbox = QCheckBox()
         self.hidden_checkbox.setChecked(self.hidden)
         self.hidden_checkbox.clicked.connect(self.toggle_hidden)
-        self.toolbar.addWidget(self.hidden_checkbox)
-        layout.addWidget(self.toolbar)
+        toolbar_row = QHBoxLayout()
+        toolbar_row.setSpacing(6)
+        toolbar_row.addWidget(self.toolbar, 1)
+        toolbar_row.addWidget(self.hidden_checkbox)
+        layout.addLayout(toolbar_row)
+        places_strip = QFrame()
+        places_strip.setObjectName('placesStrip')
+        places_row = QHBoxLayout(places_strip)
+        places_row.setContentsMargins(7, 2, 5, 2)
+        places_row.setSpacing(5)
+        self.places_label = QLabel()
+        self.places_label.setObjectName('placesHeading')
+        places_row.addWidget(self.places_label)
         self.places = QHBoxLayout()
+        self.places.setContentsMargins(3, 3, 3, 3)
+        self.places.setSpacing(6)
         places_widget = QWidget()
         places_widget.setObjectName('places')
         places_widget.setLayout(self.places)
-        places_scroll = QScrollArea()
-        places_scroll.setWidgetResizable(True)
-        places_scroll.setWidget(places_widget)
-        places_scroll.setFixedHeight(68)
-        layout.addWidget(places_scroll)
+        self.places_scroll = QScrollArea()
+        self.places_scroll.setObjectName('placesScroll')
+        self.places_scroll.setWidgetResizable(True)
+        self.places_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.places_scroll.setWidget(places_widget)
+        self.places_scroll.setFixedHeight(58)
+        places_row.addWidget(self.places_scroll, 1)
+        self.places_manage = QPushButton('+')
+        self.places_manage.setFixedWidth(32)
+        self.places_manage.clicked.connect(self.location_settings)
+        places_row.addWidget(self.places_manage, 0, Qt.AlignVCenter)
+        layout.addWidget(places_strip)
         self.integration_locations = []
         self.integration_scanning = False
         self.integration_timer = QTimer(self)
@@ -898,8 +992,8 @@ class MainWindow(QMainWindow):
         downloads = Path(QStandardPaths.writableLocation(QStandardPaths.DownloadLocation))
         from .platform_support import root_directory
         defaults = [left or self.settings.value('pane1', str(root_directory())), right or self.settings.value('pane2', str(downloads or Path.home()))]
-        for index, path in enumerate(defaults, 1):
-            pane = Pane(self, index, Path(path))
+        for index, (path, start_directory) in enumerate(zip(defaults, (left, right)), 1):
+            pane = Pane(self, index, Path(path), start_directory)
             self.panes.append(pane)
             split.addWidget(pane)
         split.setSizes([700, 700])
@@ -980,7 +1074,9 @@ class MainWindow(QMainWindow):
                 action.triggered.connect(callback)
                 pane.table.addAction(action)
         for sequence, callback in [('Ctrl+L', self.focus_path), ('Alt+Up', lambda: self.active.up()),
-             ('Alt+Left', lambda: self.active.travel(-1)), ('Alt+Right', lambda: self.active.travel(1))]:
+             ('Alt+Left', lambda: self.active.travel(-1)), ('Alt+Right', lambda: self.active.travel(1)),
+             ('Ctrl+T', lambda: self.active.tabs.open()), ('Ctrl+W', lambda: self.active.tabs.close_current()),
+             ('Ctrl+Shift+Tab', lambda: self.active.tabs.advance(-1)), ('Ctrl+Tab', lambda: self.active.tabs.advance(1))]:
             action = QAction(self)
             action.setShortcut(QKeySequence(sequence))
             action.triggered.connect(callback)
@@ -1007,6 +1103,11 @@ class MainWindow(QMainWindow):
     def activate(self, pane):
         self.active = pane
         for p in self.panes:
+            is_active = p is pane
+            if p.property('activePane') != is_active:
+                p.setProperty('activePane', is_active)
+                p.style().unpolish(p)
+                p.style().polish(p)
             accent = ('#6caaff' if p.number == 1 else '#60c69d') if self.dark else ('#1e66c1' if p.number == 1 else '#1f8a5b')
             active = '  •  ' + self.tr_key('active') if p == pane else ''
             from .external_cloud import root_for
@@ -1742,9 +1843,9 @@ class MainWindow(QMainWindow):
         dialog.raise_()
         dialog.activateWindow()
 
-    def refresh_all(self):
+    def refresh_all(self, *, reconnect=False):
         for pane in self.panes:
-            pane.refresh()
+            pane.refresh(reconnect=reconnect)
 
     def toggle_hidden(self):
         self.hidden = not self.hidden
@@ -1762,6 +1863,10 @@ class MainWindow(QMainWindow):
 
     def retranslate(self):
         self.location_settings_button.setText('Einstellungen / Orte' if self.language == 'de' else 'Settings / Locations')
+        self.places_label.setText('Orte:' if self.language == 'de' else 'Locations:')
+        manage_places = 'Orte verwalten' if self.language == 'de' else 'Manage locations'
+        self.places_manage.setAccessibleName(manage_places)
+        self.places_manage.setToolTip(manage_places)
         self.tools_button.setText('Werkzeuge' if self.language == 'de' else 'Tools')
         self.new_menu_button.setText('Neu' if self.language == 'de' else 'New')
         for key, action in self.actions.items():
@@ -1841,7 +1946,7 @@ class MainWindow(QMainWindow):
         self.online_dialog.raise_()
 
     def connection_opened(self, path, pane=None):
-        (pane or self.active).navigate(path)
+        (pane or self.active).navigate(path, reconnect=False)
         self.update_places()
         # Both setup dialogs can be modeless siblings. Hide them only after
         # a successful connection, including when a saved place opens directly.
@@ -2077,22 +2182,44 @@ class MainWindow(QMainWindow):
             dialog.saved.setCurrentIndex(index)
             dialog.edit_saved()
 
-    def open_online_profile(self, profile):
+    def saved_online_location(self, directory):
+        from .online_ui import mount_path
+        return next((profile for profile in self.online_profiles
+                     if directory.is_relative_to(mount_path(self.state_dir, profile['id']))), None)
+
+    def open_online_profile(self, profile, *, pane=None, saved_path=None):
         if self.closing:
             return
         from .online_ui import mount_profile, mount_path
-        if not hasattr(self, 'server_secrets'):
-            self.server_secrets = {}
-        path = mount_path(self.state_dir, profile['id'])
+        pane = pane or self.active
+        identifier = profile['id']
+        self.__dict__.setdefault('server_secrets', {})
+        path = mount_path(self.state_dir, identifier)
+        relative = saved_path.relative_to(path) if saved_path is not None else Path()
+        restored = saved_path is not None
+        def opened(root, target_pane, child, from_tab):
+            if from_tab:
+                if remote_location(root):
+                    target_pane.navigate(root / child, target_pane.archive, target_pane.prefix,
+                                         remember=False, activate=False, reconnect=False)
+                else:
+                    target_pane.show_connection_error(self.tr_key('saved_location_disconnected'))
+            else:
+                self.connection_opened(root, target_pane)
         if remote_location(path):
-            self.connection_opened(path)
+            opened(path, pane, relative, restored)
             return
-        pending = getattr(self, 'opening_online', {})
-        self.opening_online = pending
-        if profile['id'] in pending:
+        pending = self.__dict__.setdefault('opening_online', {})
+        destinations = self.__dict__.setdefault('online_destinations', {})
+        request = pane.generation, relative, restored
+        if identifier in pending:
+            destinations[identifier][pane] = request
             return
         if (profile.get('server_login') and profile.get('secret_required', profile.get('auth_mode') == 'password')
-                and not profile.get('remember_secret') and profile['id'] not in self.server_secrets):
+                and not profile.get('remember_secret') and identifier not in self.server_secrets):
+            if restored:
+                pane.show_connection_error(self.tr_key('saved_location_credentials'))
+                return
             secret, accepted = QInputDialog.getText(self, profile['name'],
                 'Passwort / Passphrase' if self.language == 'de' else 'Password / Passphrase', QLineEdit.Password)
             if not accepted:
@@ -2100,21 +2227,25 @@ class MainWindow(QMainWindow):
             if not secret or any(c in secret for c in '\r\n\x00'):
                 self.status.setText('Passwort/Passphrase erforderlich / Password or passphrase required')
                 return
-            self.server_secrets[profile['id']] = secret
+            self.server_secrets[identifier] = secret
         cancel = threading.Event()
-        pending[profile['id']] = cancel
-        pane = self.active
-        generation = pane.generation
+        pending[identifier] = cancel
+        destinations[identifier] = {pane: request}
         self.status.setText(('Verbinden: ' if self.language == 'de' else 'Connecting: ') + profile['name'])
         task = Task(lambda: mount_profile(self, dict(profile), cancel))
         def done(path, error):
-            pending.pop(profile['id'], None)
+            pending.pop(identifier, None)
+            requested = [(target, child, from_tab) for target, (generation, child, from_tab) in
+                         destinations.pop(identifier).items() if target.generation == generation]
             if self.closing:
                 return
             if error:
                 self.status.setText(str(error) + ' · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit')
+                for target, _, from_tab in requested:
+                    if from_tab:
+                        target.show_connection_error(str(error))
                 from .cloud_config import CloudSetupError
-                if isinstance(error, CloudSetupError):
+                if isinstance(error, CloudSetupError) and any(not from_tab for _, _, from_tab in requested):
                     self.online_locations()
                     dialog = self.online_dialog
                     if not dialog.pending:
@@ -2125,8 +2256,8 @@ class MainWindow(QMainWindow):
                             dialog.edit_saved()
                             dialog.reconnect_saved()
             else:
-                if pane.generation == generation:
-                    self.connection_opened(path, pane)
+                for target, child, from_tab in requested:
+                    opened(path, target, child, from_tab)
                 self.status.setText(('Verbunden: ' if self.language == 'de' else 'Connected: ') + profile['name'])
                 self.update_places()
         task.signals.result.connect(done, Qt.QueuedConnection)
@@ -2159,6 +2290,18 @@ class MainWindow(QMainWindow):
             QFrame#pane {{ background: {panel}; border: 1px solid {border}; border-radius: 10px; }}
             QFrame#pane[side="1"] {{ border-top: 3px solid {blue}; }}
             QFrame#pane[side="2"] {{ border-top: 3px solid {green}; }}
+            QFrame#pane[side="1"][activePane="true"] {{ border: 2px solid {blue}; border-top: 3px solid {blue}; }}
+            QFrame#pane[side="2"][activePane="true"] {{ border: 2px solid {green}; border-top: 3px solid {green}; }}
+            QFrame#paneSection, QFrame#placesStrip {{ background: {panel}; border: 1px solid {border}; border-radius: 8px; }}
+            QScrollArea#placesScroll, QWidget#places {{ background: {panel}; }}
+            QLabel#paneSectionHeading {{ background: {inset}; color: {blue}; font-weight: 700; padding: 4px 6px; }}
+            QFrame#pane[side="2"] QLabel#paneSectionHeading {{ color: {green}; }}
+            QLabel#placesHeading {{ color: {muted}; font-weight: 700; }}
+            QTabBar#folderTabs::tab {{ padding: 5px 8px; margin-right: 4px; border: 1px solid {border}; border-radius: 4px; background: {inset}; }}
+            QTabBar#folderTabs::tab:selected {{ background: {selection}; font-weight: 650; }}
+            QToolButton#addFolderTab {{ padding: 4px 8px; }}
+            QToolButton#closeFolderTab {{ padding: 0; border: none; background: transparent; color: {muted}; font-size: 14px; }}
+            QToolButton#closeFolderTab:hover {{ color: {red}; background: {inset}; }}
             QWidget#historyCard {{ background: {inset}; border: 1px solid {border}; border-radius: 8px; }}
             QWidget#transferOverview, QWidget#transferBody, QWidget#transferItems, QScrollArea#transferScroll {{ background: {bg}; border: none; }}
             QLabel {{ background: transparent; }}
@@ -2193,13 +2336,20 @@ class MainWindow(QMainWindow):
             QCheckBox::indicator:checked {{ background: {green}; border: 2px solid {green}; image: url("{check_icon}"); }}
             QCheckBox#modeSwitch::indicator {{ width: 42px; height: 22px; border-radius: 11px; background: {blue}; }}
             QCheckBox#modeSwitch::indicator:checked {{ background: {green}; }}
-            QToolBar {{ background: transparent; border: none; spacing: 6px; }}
+            QToolBar {{ background: transparent; border: none; spacing: 3px; }}
+            QToolBar QToolButton, QToolBar QPushButton {{ padding: 7px 6px; }}
             QTreeView, QTableView, QListWidget, QTextEdit {{ background: {panel}; alternate-background-color: {inset}; border: none; selection-background-color: {selection}; selection-color: {fg}; }}
             QTreeView::item {{ height: 29px; }}
             QHeaderView::section {{ background: {inset}; color: {muted}; border: none; padding: 8px 5px; font-size: 11px; }}
             QSplitter::handle {{ background: {bg}; width: 8px; }}
-            QScrollBar:vertical {{ background: {inset}; width: 10px; }}
-            QScrollBar::handle:vertical {{ background: {border}; min-height: 24px; border-radius: 4px; }}
+            QScrollBar:vertical {{ background: {inset}; width: 13px; }}
+            QScrollBar:horizontal {{ background: {inset}; height: 13px; }}
+            QScrollBar::handle {{ background: {border}; border-radius: 5px; }}
+            QScrollBar::handle:hover, QScrollBar::handle:pressed {{ background: {muted}; }}
+            QScrollBar::handle:vertical {{ min-height: 24px; }}
+            QScrollBar::handle:horizontal {{ min-width: 24px; }}
+            QScrollBar::sub-line, QScrollBar::add-line {{ width: 0; height: 0; }}
+            QScrollBar::sub-page, QScrollBar::add-page {{ background: transparent; }}
             QProgressBar {{ background: {inset}; border: 1px solid {border}; border-radius: 4px; height: 8px; }}
             QProgressBar::chunk {{ background: #6caaff; }}
             QMenu, QComboBox QAbstractItemView {{ background: {panel}; color: {fg}; }}

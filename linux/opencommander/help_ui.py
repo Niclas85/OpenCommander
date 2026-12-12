@@ -71,6 +71,9 @@ class HelpDialog(QDialog):
             button.setEnabled(present)
         shortcuts = [('F5 / F6', 'In den anderen Bereich kopieren / verschieben', 'Copy / move to the other pane'),
                      ('Strg+L / Ctrl+L', 'Pfad eingeben', 'Enter a path'),
+                     ('Strg+T / Strg+W' if de else 'Ctrl+T / Ctrl+W', 'Ordner-Tab öffnen / schliessen', 'Open / close a folder tab'),
+                     ('Strg+Tab / Strg+Umschalt+Tab' if de else 'Ctrl+Tab / Ctrl+Shift+Tab',
+                      'Zum nächsten / vorherigen Tab', 'Next / previous tab'),
                      ('Alt+↑', 'Eine Ebene höher; Herkunftsordner wird markiert', 'Go up and select the folder you came from'),
                      ('Strg+F / Ctrl+F', 'Dateien auch in Unterordnern suchen', 'Search files including subfolders'),
                      ('Esc', 'Aktiven Dateifilter löschen (Fokus im Filterfeld)', 'Clear file filter (while the filter field is focused)'),
