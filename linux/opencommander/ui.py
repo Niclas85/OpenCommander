@@ -2417,6 +2417,10 @@ class MainWindow(QMainWindow):
             button.setObjectName('place')
             profile = next((row for row in self.online_profiles if mount_path(self.state_dir, row['id']) == path), None)
             device = next((row for row in self.integration_locations if row.get('path') == str(path)), None)
+            if device:
+                from .integrations import ntfs_mount_message
+                if mount_message := ntfs_mount_message(device, self.language):
+                    button.setToolTip(f'{path}\n{mount_message}')
             from .external_cloud import root_for
             icon_profile = profile or next((row for row in self.external_cloud_profiles if root_for(self, row) == path), None)
             if icon_profile:
@@ -2430,6 +2434,8 @@ class MainWindow(QMainWindow):
                                if device and device.get('kind') == 'Apple mobile device' else fallback)
             if profile:
                 button.clicked.connect(lambda checked=False, profile=profile: self.open_online_profile(profile))
+            elif device and 'ntfs_readonly' in device:
+                button.clicked.connect(lambda checked=False, device=device: self.open_device(device))
             else:
                 button.clicked.connect(lambda checked=False, path=path: self.active.navigate(path))
             button.edit_place = lambda profile=profile: self.edit_online_profile(profile) if profile else self.location_settings()
@@ -2516,6 +2522,9 @@ class MainWindow(QMainWindow):
         menu.exec(button.mapToGlobal(point))
 
     def open_device(self, device, finished=None):
+        from subprocess import TimeoutExpired
+        from .integrations import invoke, ntfs_mount_message
+
         if self.closing or self.disconnecting_device:
             return False
         apple = device.get('kind') == 'Apple mobile device'
@@ -2533,12 +2542,13 @@ class MainWindow(QMainWindow):
             return False
         if device.get('mounted') and device.get('path'):
             self.connection_opened(Path(device['path']))
+            if mount_message := ntfs_mount_message(device, self.language):
+                status(mount_message)
             return False
         if apple and device.get('mounted'):
             status('iPhone erkannt. Der lokale Dateipfad fehlt. Prüfe gvfs-fuse und verbinde das iPhone erneut.'
                    if de else 'iPhone detected. The local file path is missing. Check gvfs-fuse and reconnect the iPhone.')
             return False
-        from .integrations import invoke
         pending = getattr(self, 'opening_devices', set())
         self.opening_devices = pending
         if device['id'] in pending:
@@ -2553,7 +2563,11 @@ class MainWindow(QMainWindow):
             pending.discard(device['id'])
             if self.closing:
                 return
-            if error:
+            if isinstance(error, TimeoutExpired):
+                status('Zeitüberschreitung beim Einbinden. Prüfe das Laufwerk und mögliche Systemabfragen.'
+                       if de else 'Mount timed out. Check the drive and any system prompts.')
+                self.scan_integrations()
+            elif error:
                 hint = ('Entsperre das iPhone und bestätige „Vertrauen“. ' if de else
                         'Unlock the iPhone and tap Trust. ') if apple else ''
                 status(hint + str(error))
@@ -2564,7 +2578,10 @@ class MainWindow(QMainWindow):
                 if mounted:
                     if pane is self.active and pane.generation == generation:
                         self.connection_opened(Path(mounted['path']), pane)
-                    status(('Bereit: ' if de else 'Ready: ') + mounted['name'])
+                    message = ('Bereit: ' if de else 'Ready: ') + mounted['name']
+                    if mount_message := ntfs_mount_message(mounted, self.language):
+                        message += ' · ' + mount_message
+                    status(message)
                 elif apple:
                     status('Kein lokaler iPhone-Pfad verfügbar. Prüfe gvfs-fuse und verbinde das iPhone erneut.' if de else
                            'No local iPhone path available. Check gvfs-fuse and reconnect the iPhone.')

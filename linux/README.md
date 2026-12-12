@@ -526,14 +526,13 @@ Quellbereinigung wird nicht absichtlich unterbrochen. Wiederherstellung ist kein
 Dateisystem-Journal und kein Schutz gegen Stromausfall oder beliebige gleichzeitige
 Änderungen durch andere Programme. Ein Backup bleibt notwendig.
 
-Linux verwendet vorhandene Treiber und Zugriffsrechte. NTFS kann geschrieben
-werden, wenn das Laufwerk mit einem schreibfähigen Linux-Treiber (beispielsweise
-ntfs3 oder ntfs-3g) schreibbar eingebunden ist und die Benutzerrechte es erlauben.
-OpenCommander bindet ein schreibgeschütztes NTFS-Laufwerk nicht automatisch
-schreibbar um. Ein eigener kleiner Testordner auf NTFS-3G wurde für die
-Übernahme einer Kopie und Konfliktschutz geprüft (siehe TESTING.md). Die experimentelle macOS-
-NTFS-Erweiterung wird nicht portiert, installiert oder aktiviert. Quick Look und vollständige Parität
-mit allen Mac-Funktionen gehören nicht zu dieser ersten Linuxversion.
+Unter **Orte** genügt ein Klick auf das NTFS-Laufwerk. Der Linux-Desktop
+bindet es mit dem verfügbaren Treiber ein und fragt bei Bedarf nach einer
+Systemfreigabe. **Verbindungen** und der Hinweis am Ort zeigen bei erkannten
+NTFS-Volumes den Einbindungsmodus. Im Schreibmodus gelten die Rechte des
+Benutzerkontos. Meldet Linux den Schreibschutz, bleibt das Laufwerk zum Lesen
+geöffnet. Bei einem Einbindungsfehler zeigt OpenCommander die Systemmeldung
+an. [Linux-Treiberauswahl und Mount-Optionen](https://storaged.org/doc/udisks2-api/latest/mount_options.html)
 
 ## Prüfen und paketieren
 

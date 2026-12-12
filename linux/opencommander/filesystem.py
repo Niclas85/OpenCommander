@@ -76,20 +76,35 @@ def archive_listing(path: Path, prefix=''):
     return sorted(result.values(), key=lambda e: (not e.directory, e.name.casefold()))
 
 
+def linux_mounts():
+    """Read mount metadata without making filesystem calls on mounted volumes."""
+    def unescape(value):
+        return re.sub(r'\\([0-7]{3})', lambda match: chr(int(match[1], 8)), value)
+
+    for line in Path('/proc/self/mountinfo').read_text(errors='surrogateescape').splitlines():
+        before, separator, after = line.partition(' - ')
+        fields, filesystem = before.split(), after.split()
+        if not separator or len(fields) < 6 or len(filesystem) < 3:
+            continue
+        yield (unescape(fields[4]), filesystem[0], unescape(filesystem[1]),
+               'ro' in fields[5].split(',') or 'ro' in filesystem[2].split(','))
+
+
+NTFS_FUSE = ('fuse.ntfs-3g', 'fuse.lowntfs-3g')
+
+
 def mounted_locations():
     if os.name == 'nt':
         from .windows_native import drive_roots
         return drive_roots()
     result = []
     try:
-        for line in Path('/proc/self/mountinfo').read_text().splitlines():
-            fields = line.split()
-            mount = re.sub(r'\\([0-7]{3})', lambda m: chr(int(m[1], 8)), fields[4])
+        for mount, _, _, _ in linux_mounts():
             if mount.startswith(('/media/', '/mnt/', '/run/media/')):
                 path = Path(mount)
                 if path not in result:
                     result.append(path)
-    except (OSError, IndexError):
+    except OSError:
         pass
     return result
 
@@ -127,14 +142,10 @@ def remote_location(directory):
     directory = Path(os.path.abspath(directory))
     mounts = []
     try:
-        for line in Path('/proc/self/mountinfo').read_text().splitlines():
-            before, after = line.split(' - ', 1)
-            filesystem = after.split()[0]
-            if not filesystem.startswith(('fuse', 'nfs', 'cifs', 'smb', '9p')):
-                continue
-            mount = Path(re.sub(r'\\([0-7]{3})', lambda m: chr(int(m[1], 8)), before.split()[4]))
-            mounts.append(mount)
-    except (OSError, ValueError, IndexError):
+        for root, filesystem, _, _ in linux_mounts():
+            if filesystem not in ('fuseblk', *NTFS_FUSE) and filesystem.startswith(('fuse', 'nfs', 'cifs', 'smb', '9p')):
+                mounts.append(Path(root))
+    except OSError:
         pass
     for _ in range(16):
         if any(mount == directory or mount in directory.parents for mount in mounts):

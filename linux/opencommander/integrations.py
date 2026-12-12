@@ -3,6 +3,7 @@ from ipaddress import IPv6Address, ip_address
 from pathlib import Path
 import json
 import os
+import stat
 import subprocess
 import time
 from urllib.parse import quote, urlsplit
@@ -64,6 +65,46 @@ def smb_share_address(server, name):
     return f'smb://{urlsplit(server).netloc}/{quote(name, safe="")}'
 
 
+def ntfs_block_device(source):
+    """Resolve the disk format for drivers reported generically as fuseblk."""
+    if not source.startswith('/dev/'):
+        return False
+    try:
+        device = Path(source).stat()
+        if stat.S_ISBLK(device.st_mode):
+            properties = Path(f'/run/udev/data/b{os.major(device.st_rdev)}:{os.minor(device.st_rdev)}')
+            return 'E:ID_FS_TYPE=ntfs' in properties.read_text(errors='replace').splitlines()
+    except OSError:
+        pass
+    return False
+
+
+def describe_disk_mounts(locations):
+    from .filesystem import NTFS_FUSE, linux_mounts
+    try:
+        mounts = {root: (filesystem, source, readonly) for root, filesystem, source, readonly in linux_mounts()}
+    except OSError:
+        return
+    for location in locations:
+        if not (location.get('mounted') and location['id'].startswith('file:')):
+            continue
+        mount = mounts.get(location.get('path'))
+        if mount is None:
+            continue
+        filesystem, source, readonly = mount
+        if filesystem in ('ntfs', 'ntfs3', *NTFS_FUSE) or (
+                filesystem == 'fuseblk' and ntfs_block_device(source)):
+            location['ntfs_readonly'] = readonly
+
+
+def ntfs_mount_message(location, language):
+    if location.get('ntfs_readonly') is True:
+        return ('NTFS · schreibgeschützt eingebunden' if language == 'de' else 'NTFS · mounted read-only')
+    if location.get('ntfs_readonly') is False:
+        return ('NTFS · im Schreibmodus eingebunden' if language == 'de' else 'NTFS · mounted read-write')
+    return ''
+
+
 def invoke(action='list', identifier='', cancel=None):
     if os.name == 'nt':
         from .windows_native import invoke as windows_invoke
@@ -74,6 +115,8 @@ def invoke(action='list', identifier='', cancel=None):
     if action in ('browse-shares', 'connect-location'):
         validate_uri(identifier)
         timeout = 120  # Includes the desktop's interactive credentials prompt.
+    elif action == 'mount':
+        timeout = 120  # Includes desktop authorization for an external volume.
     elif action in ('list', 'scan', 'properties', 'directory-size', 'transfer-conflicts'):
         timeout = 15
     result = subprocess.run(['/usr/bin/python3', str(Path(__file__).with_name('gio_bridge.py'))],
@@ -86,7 +129,12 @@ def invoke(action='list', identifier='', cancel=None):
         raise RuntimeError('GVFS nicht verfügbar. Benötigt: python3-gi, gir1.2-gtk-4.0, gvfs-backends und gvfs-fuse.') from None
     if result.returncode or response.get('error'):
         raise RuntimeError(response.get('error', 'GVFS operation failed'))
-    return response['locations']
+    locations = response['locations']
+    if action in ('list', 'mount', 'unmount', 'eject'):
+        describe_disk_mounts(locations)
+    elif action == 'connect-location':
+        describe_disk_mounts(locations['mounts'])
+    return locations
 
 
 def open_accounts():

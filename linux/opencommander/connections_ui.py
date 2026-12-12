@@ -261,6 +261,8 @@ class ConnectionsDialog(QDialog):
             state = state or location.get('state') or ('mounted' if location['mounted'] and location['path'] else
                               'unavailable' if location['mounted'] else 'disconnected')
             suffix = self.t(*states[state])
+            if mount_message := integrations.ntfs_mount_message(location, self.main.language):
+                suffix += ' · ' + mount_message
             detail = location.get('smb_uri') or location['path']
             if detail:
                 suffix += ' · ' + detail

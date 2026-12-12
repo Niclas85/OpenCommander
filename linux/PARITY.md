@@ -50,6 +50,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
 | Namenskonflikte | Bei Konflikten am eingebundenen Online- oder Serverziel bietet die App wie Build 709 Ersetzen, Beide behalten, Überspringen und Abbrechen. Zielnamen werden im Hintergrund geprüft. Die Warteschlange bindet Ersetzen an das ausgewählte Ziel und prüft die Sicherung bei Rückgängig. Die Linux-Live-Abnahme für FILE-07 bleibt offen. |
 | Externe Laufwerke und iPhone | Orte und Verbindungen zeigen AFC-Volumes sowie ein über USB erkanntes iPhone mit Einrichtungshinweis. Ein freigegebener AFC-Pfad öffnet sich im Dateibereich. Sicheres Auswerfen ist auch im Orte-Menü verfügbar. Ein pausierter Auftrag auf einer anderen betroffenen Partition schützt den ganzen Datenträger. Die Linux-Hardwareabnahme für DEVICE-02 und DEVICE-07 steht aus. |
+| NTFS | Ein Klick unter Orte startet das Einbinden über den Linux-Desktop. Orte und Verbindungen zeigen bei erkanntem NTFS den Einbindungsmodus, auch bei NTFS-3G. Die App behandelt blockbasierte FUSE-Mounts als lokale Dateisysteme. Bei einer Zeitüberschreitung wird der Einbindezustand neu geprüft. DEVICE-04 und DEVICE-05 sind am Linux-Paket noch offen. |
 | Ordner-Tabs und Hauptfenster | Bis zu zwölf Tabs pro Bereich mit getrenntem Verlauf und Wiederherstellung der Ordner beim App-Start. Die Namensspalte hat eine Mindestbreite. Die Orte-Scrollleiste liegt unter den Schaltflächen. Aktiver Rahmen, Baum-/Dateiüberschriften und beide Scrollausrichtungen folgen dem Hell-/Dunkelmodus. Die Linux-Paketprüfung für NAV-12 und PLACE-09 bleibt offen. |
 | Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz. Suchtreffer zeigen Name und Pfad auf getrennten Zeilen und werden im ursprünglichen Dateibereich markiert. Der Vergleich arbeitet mit den angezeigten Ordnern und berücksichtigt die aktuelle Dateigrösse. Abgebrochene Lesevorgänge liefern keine verspätete Erfolgsmeldung oder anwendbare Vorschau. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
 | Drag-and-drop | Strg und Umschalt übersteuern den eingestellten Ziehmodus. Dateiliste und Baum zeigen beim Ziehen aus anderen Anwendungen das Ziel und scrollen beim Verweilen am Rand. Ein gespeicherter Nachweis schützt lokale Quell- und Zielpfade vor einem Austausch vor Jobbeginn. Native Dateimanager und Linux-Paketabnahme für FILE-03, FILE-13 und FILE-14 sind offen. |
@@ -64,6 +65,15 @@ Tests. Alle 106 Fehlfälle traten auch am Linux-Ausgangscommit auf, unter andere
 wegen der auf macOS fehlenden Linux-Funktion `renameat2`. Linux/GVFS,
 Windows-Systemintegration und das gebaute Linux-Paket brauchen die Abnahme
 auf den jeweiligen Zielsystemen.
+
+Für NTFS und externe Laufwerke bestanden neun gezielte Linux-Quelltests und
+sieben der gemeinsamen Windows-Sammlung im Qt-Offscreen-Modus auf dem Mac.
+Die Quelltests prüfen simulierte Linux-Mountdaten für NTFS im Schreib- und
+Lesemodus, Einbinden über Orte, Anzeige in Verbindungen und Zeitüberschreitung.
+Die breitere Auswahl ergab 65 bestandene Linux-Tests bei einem übersprungenen
+Fall sowie 60 bestandene Tests der gemeinsamen Windows-Sammlung bei sechs
+übersprungenen Fällen. Die macOS-Testadapter ersetzten dabei die Linux-
+Mountidentität und die exklusive Linux-Umbenennung bei Testdateien.
 
 Für pCloud wurde der Browser-Rückkanal mit der SHA-256-geprüften offiziellen
 rclone-Version 1.75.2 aufgebaut und vor dem Login abgebrochen. Die Qt-Tests

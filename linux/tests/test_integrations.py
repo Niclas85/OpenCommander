@@ -1,4 +1,7 @@
 import json
+import os
+from pathlib import Path
+import stat
 from types import SimpleNamespace
 import pytest
 from opencommander import integrations
@@ -202,6 +205,49 @@ def test_helper_failure_reported(monkeypatch):
                         SimpleNamespace(returncode=1, stdout='{"error":"Authentication cancelled"}'))
     with pytest.raises(RuntimeError, match='Authentication cancelled'):
         integrations.invoke('connect', 'smb://nas/share')
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Linux mount table and GVFS')
+def test_linux_mount_reports_ntfs_write_mode_and_keeps_rclone_remote(monkeypatch):
+    from opencommander import filesystem
+
+    table = (r'10 1 8:1 / /media/Kernel\040NTFS rw - ntfs3 /dev/test1 ro' '\n'
+             '11 1 0:30 / /media/fuse-ntfs rw - fuseblk /dev/test2 rw\n'
+             '12 1 0:31 / /media/other-fuse ro - fuseblk /dev/test3 rw\n'
+             '13 1 0:32 / /media/remote rw - fuse.rclone fixture: rw\n'
+             '14 1 8:4 / /media/legacy ro - ntfs /dev/test4 rw\n')
+    rows = [dict(id=Path(path).as_uri(), path=path, mounted=True) for path in
+            ('/media/Kernel NTFS', '/media/fuse-ntfs', '/media/other-fuse', '/media/remote', '/media/legacy')]
+    real_read = Path.read_text
+    real_stat = Path.stat
+
+    def read(path, *args, **kwargs):
+        if str(path) == '/proc/self/mountinfo':
+            return table
+        if str(path).startswith('/run/udev/data/b'):
+            return 'E:ID_FS_TYPE=ntfs\n' if path.name == 'b8:2' else 'E:ID_FS_TYPE=ext4\n'
+        return real_read(path, *args, **kwargs)
+
+    def device_stat(path, *args, **kwargs):
+        if path in (Path('/dev/test2'), Path('/dev/test3')):
+            return SimpleNamespace(st_mode=stat.S_IFBLK, st_rdev=os.makedev(8, int(path.name[-1])))
+        return real_stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'read_text', read)
+    monkeypatch.setattr(Path, 'stat', device_stat)
+    calls = []
+
+    def helper(command, **kwargs):
+        calls.append(kwargs)
+        return SimpleNamespace(returncode=0, stdout=json.dumps(dict(locations=rows)))
+
+    monkeypatch.setattr(integrations.subprocess, 'run', helper)
+    described = integrations.invoke('mount', 'fixture-ntfs')
+    assert calls[0]['timeout'] == 120
+    assert [row.get('ntfs_readonly') for row in described] == [True, False, None, None, True]
+    assert filesystem.mounted_locations() == [Path(row['path']) for row in rows]
+    assert not filesystem.remote_location(Path('/media/fuse-ntfs/a'))
+    assert filesystem.remote_location(Path('/media/remote/a'))
 
 
 def test_remote_listing_timeout_and_metadata(monkeypatch, tmp_path):

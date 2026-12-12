@@ -3069,18 +3069,20 @@ def test_onedrive_context_menu_opens_for_remote_file_and_folder(window, app, mon
     assert recorded == ['Teilen mit Link …', 'Teilen mit Link …']
 
 
-def test_sidebar_shows_unmounted_drive_mounts_and_opens_without_dialog(window, app, monkeypatch):
+@pytest.mark.parametrize('readonly', [False, True])
+def test_sidebar_shows_ntfs_write_mode_after_mount(window, app, monkeypatch, readonly):
     from opencommander import integrations
     wait(app, lambda: not window.integration_scanning)
     window.integration_timer.stop()  # Keep the fake device independent of real host scans.
     mount = window.state_dir.parent / 'USB-test'
     mount.mkdir()
     device = dict(id='fixture-volume', name='Reise USB', path=None, mounted=False, kind='Drive', eject=False, unmount=False)
-    mounted = dict(device, id=mount.as_uri(), volume_id=device['id'], path=str(mount), mounted=True)
+    mounted = dict(device, id=mount.as_uri(), volume_id=device['id'], path=str(mount), mounted=True,
+                   ntfs_readonly=readonly)
     window.integration_locations = [device]
     calls = []
-    monkeypatch.setattr(integrations, 'invoke', lambda action, identifier: calls.append((action, identifier)) or [mounted])
-    monkeypatch.setattr(window, 'connections', lambda: pytest.fail('Must open directly'))
+    monkeypatch.setattr(integrations, 'invoke',
+                        lambda action='list', identifier='': calls.append((action, identifier)) or [mounted])
     window.update_places()
     button = next(window.places.itemAt(i).widget() for i in range(window.places.count())
                   if window.places.itemAt(i).widget() and window.places.itemAt(i).widget().objectName() == 'unmountedDevice')
@@ -3089,22 +3091,39 @@ def test_sidebar_shows_unmounted_drive_mounts_and_opens_without_dialog(window, a
     wait(app, lambda: window.active.directory == mount and not window.opening_devices)
     assert calls == [('mount', 'fixture-volume')]
     assert 'Reise USB' in window.active.title.text()
+    mode = 'schreibgeschützt' if readonly else 'Schreibmodus'
+    assert mode in window.status.text()
     assert not any(window.places.itemAt(i).widget().objectName() == 'unmountedDevice'
                    for i in range(window.places.count()) if window.places.itemAt(i).widget())
+    place = next(button for button in window.place_buttons if button.text() == 'Reise USB')
+    assert mode in place.toolTip()
+    window.connections()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    assert any('Reise USB' in dialog.items.item(i).text() and mode in dialog.items.item(i).text()
+               for i in range(dialog.items.count()))
+    dialog.close()
 
 
-def test_sidebar_mount_failure_keeps_device_and_does_not_navigate(window, app, monkeypatch):
+@pytest.mark.parametrize('timeout', [False, True])
+def test_sidebar_mount_failure_keeps_device_and_does_not_navigate(window, app, monkeypatch, timeout):
+    from subprocess import TimeoutExpired
     from opencommander import integrations
     device = dict(id='fixture-volume', name='USB fixture', path=None, mounted=False, kind='Drive')
     window.integration_locations = [device]
     original = window.active.directory
+    rescans = []
+    monkeypatch.setattr(window, 'scan_integrations', lambda: rescans.append(1))
     def failed(*args):
+        if timeout:
+            raise TimeoutExpired('gio_bridge.py', 120)
         raise RuntimeError('Device disconnected')
     monkeypatch.setattr(integrations, 'invoke', failed)
     window.open_device(device)
     wait(app, lambda: not window.opening_devices)
     assert window.active.directory == original
-    assert 'Device disconnected' in window.status.text()
+    assert ('Zeitüberschreitung' if timeout else 'Device disconnected') in window.status.text()
+    assert rescans == ([1] if timeout else [])
 
 
 @pytest.mark.parametrize('state', ['unmounted', 'missing-path', 'trust'])
