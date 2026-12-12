@@ -304,3 +304,58 @@ def test_windows_folder_transfer_estimate_requires_agreeing_file_and_byte_progre
     assert 'Rest ca.' not in card.render()
     assert card.progress.value() == 100
     window.engine.transfers.delete(job['id'])
+
+
+
+@pytest.mark.parametrize('scenario', ['save', 'cancel', 'changed', 'conflict'])
+def test_open_with_saves_verified_local_cloud_copy(window, app, monkeypatch, scenario):
+    from opencommander import cloud_trash, external_cloud, integrations
+    from opencommander.operations import SafetyError
+    from PySide6.QtWidgets import QFileDialog
+
+    source_pane, target_pane = window.panes
+    source = source_pane.directory / 'Grüße.txt'
+    target = target_pane.directory / source.name
+    before = source.read_bytes()
+    if scenario == 'conflict':
+        target.write_bytes(b'Existing local file')
+    window.activate(source_pane)
+    source_pane.table.selectRow(0)
+
+    profile = {'kind': 'dropbox'}
+    selection = object()
+    monkeypatch.setattr(external_cloud, 'profile_at_path',
+                        lambda *_: (profile, source.name))
+    monkeypatch.setattr(cloud_trash, 'select', lambda *_: selection)
+    checked = []
+    opened = []
+    def verify(_main, chosen, _cancel):
+        assert chosen is selection
+        checked.append(True)
+        if scenario == 'changed' and len(checked) == 2:
+            raise SafetyError('Provider object changed')
+    def pick_app(action, identifier):
+        assert action == 'open-with' and identifier['path'] == str(target)
+        assert target.read_bytes() == before
+        opened.append(identifier)
+        return {'launched': False}
+    monkeypatch.setattr(cloud_trash, 'verify_read_selection', verify)
+    monkeypatch.setattr(integrations, 'invoke', pick_app)
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName',
+                        lambda *_args, **_kwargs: ('' if scenario == 'cancel' else str(target), ''))
+    window.actions['open_with'].trigger()
+    expected = {
+        'save': ('Abgebrochen', 'Cancelled'),
+        'cancel': ('Abgebrochen', 'Cancelled'),
+        'changed': ('Provider object changed',),
+        'conflict': ('Neuen Dateinamen auswählen', 'Choose a new file name'),
+    }
+    wait(app, lambda: window.status.text() in expected[scenario])
+    assert len(checked) == (0 if scenario == 'cancel' else 2)
+    assert source.read_bytes() == before
+    assert not list(target.parent.glob('.OpenCommanderTransfer-*'))
+    assert bool(opened) == (scenario == 'save')
+    if scenario in ('cancel', 'changed'):
+        assert not target.exists()
+    elif scenario == 'conflict':
+        assert target.read_bytes() == b'Existing local file'

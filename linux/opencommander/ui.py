@@ -2273,41 +2273,69 @@ class MainWindow(QMainWindow):
         de = self.language == 'de'
         from .integrations import invoke
         owner = int(self.winId()) if os.name == 'nt' else None
-        saved_archive = None
-        if owner and not entry.member and not entry.directory and is_archive(entry.path):
-            from .external_cloud import profile_at_path
-            if profile_at_path(self, entry.path, ('ftp', 'ftps')):
+        saved_copy = None
+        cloud_selection = None
+        if owner and not entry.member and not entry.directory:
+            from .external_cloud import KINDS, profile_at_path
+            profile = profile_at_path(self, entry.path, KINDS)
+            direct_cloud = profile and profile[0]['kind'] in KINDS and not profile[0].get('external')
+            if direct_cloud:
+                from .cloud_trash import select
+                try:
+                    cloud_selection = select(self, entry)
+                except SafetyError as error:
+                    self.status.setText(str(error))
+                    return
+            if direct_cloud or (is_archive(entry.path) and profile_at_path(self, entry.path, ('ftp', 'ftps'))):
                 downloads = QStandardPaths.writableLocation(QStandardPaths.DownloadLocation)
                 default = Path(downloads or Path.home()) / entry.name
+                title = ('Dateikopie speichern' if de else 'Save file copy') if direct_cloud else (
+                    'Archivkopie speichern' if de else 'Save archive copy')
                 filename, _ = QFileDialog.getSaveFileName(
-                    self, 'Archivkopie speichern' if de else 'Save archive copy', str(default),
-                    options=QFileDialog.Option.DontConfirmOverwrite)
+                    self, title, str(default), options=QFileDialog.Option.DontConfirmOverwrite)
                 if not filename:
                     self.status.setText('Abgebrochen' if de else 'Cancelled')
                     return
-                saved_archive = Path(filename)
-                if remote_location(saved_archive.parent):
+                saved_copy = Path(filename)
+                if remote_location(saved_copy.parent):
                     self.status.setText('Lokalen Speicherort auswählen' if de else 'Choose a local destination')
                     return
 
         def choose():
-            if saved_archive is None:
+            if saved_copy is None:
                 path = self.materialize(entry)
             else:
-                from .windows_mounts import ftp_mount_identity
-                if not ftp_mount_identity(entry.path):
-                    raise SafetyError('FTP-Verbindung erneut öffnen' if de else 'Reopen the FTP connection')
+                engine = self.engine.fork()
+                if cloud_selection is not None:
+                    from .cloud_trash import verify_read_selection
+                    from .transfer_store import directory_identity
+                    before = directory_identity(saved_copy.parent)
+                    def verify():
+                        verify_read_selection(self, cloud_selection, engine.cancel)
+                        if before is None or directory_identity(saved_copy.parent) != before:
+                            raise SafetyError('Lokaler Zielordner wurde geändert / Local destination folder changed')
+                    engine.protect_state([saved_copy])
+                    verify()
+                else:
+                    from .windows_mounts import ftp_mount_identity
+                    if not ftp_mount_identity(entry.path):
+                        raise SafetyError('FTP-Verbindung erneut öffnen' if de else 'Reopen the FTP connection')
+                    verify = None
                 try:
-                    self.engine.fork().copy_to(entry.path, saved_archive)
+                    engine.copy_to(entry.path, saved_copy, before_publish=verify)
                 except FileExistsError as error:
                     raise SafetyError('Neuen Dateinamen auswählen' if de else 'Choose a new file name') from error
-                path = saved_archive
+                path = saved_copy
             return invoke('open-with', {'path': str(path), 'owner': owner} if owner else str(path))
         def done(result):
             if not result['launched']:
                 self.status.setText('Abgebrochen' if de else 'Cancelled')
+            elif saved_copy is not None:
+                self.status.setText('Lokale Kopie geöffnet' if de else 'Opened local copy')
             elif entry.member:
                 self.status.setText(self.tr_key('archive_copy'))
+        if saved_copy is not None:
+            self.status.setText('Lokale Kopie wird vorbereitet …' if de else 'Preparing local copy …')
         self.run_readonly(choose, done)
 
     def materialize(self, entry, *, directory=None):

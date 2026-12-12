@@ -819,11 +819,13 @@ class FileEngine:
             raise
         return backup
 
-    def copy_to(self, source: Path, target: Path, replace=False):
+    def copy_to(self, source: Path, target: Path, replace=False, *, before_publish=None):
         staging = make_private_directory(native_path(target.parent), '.OpenCommanderTransfer-')
         try:
             payload = staging / 'payload'
             self.copy_file(source, payload)
+            if before_publish is not None:
+                before_publish()
             self.check_cancel()
             return self.publish(payload, target, replace)
         finally:
