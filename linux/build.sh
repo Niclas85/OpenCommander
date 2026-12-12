@@ -56,6 +56,8 @@ cp "$task_root/README.md" "$task_root/CHANGELOG.md" "$task_root/PARITY.md" "$tas
 mkdir -p "$task_bundle/docs"
 cp -R "$task_root/docs/handbuch" "$task_bundle/docs/handbuch"
 cp -R "$task_root/docs/testplan" "$task_bundle/docs/testplan"
+cp "$task_root/../docs/linux-abnahmefaelle.csv" "$task_root/../docs/linux-mac-regressions-nachtest.csv" \
+    "$task_bundle/docs/testplan/"
 cp -R "$task_root/../release/linux" "$task_bundle/docs/public-release"
 cp "$task_root/../LICENSE" "$task_bundle/LICENSE"
 cp -R "$task_root/licenses" "$task_bundle/licenses"
@@ -70,6 +72,9 @@ cp "$task_root"/opencommander/*.py "$task_bundle/source/opencommander/"
 cp -R "$task_root/opencommander/assets" "$task_bundle/source/opencommander/assets"
 cp "$task_root/launcher.py" "$task_root/requirements.txt" "$task_bundle/source/"
 QT_QPA_PLATFORM=offscreen "$task_bundle/opencommander" --smoke-test
-(task_arch=$(uname -m); cd "$task_dist"; tar -czf "$task_artifacts/OpenCommander-linux-$task_arch.tar.gz" opencommander)
+task_archive_name="OpenCommander-linux-$(uname -m).tar.gz"
+(cd "$task_dist"; tar -czf "$task_artifacts/$task_archive_name" opencommander)
+"$task_root/.venv/bin/python" "$task_root/../release/linux/check-package.py" \
+    "$task_artifacts/$task_archive_name" --acceptance-from "$task_root/../docs"
 (cd "$task_artifacts"; sha256sum OpenCommander-linux-*.tar.gz > SHA256SUMS)
 printf 'Linux application: %s\n' "$task_bundle/opencommander"

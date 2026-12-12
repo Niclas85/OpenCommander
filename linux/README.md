@@ -35,6 +35,11 @@ Im portablen Paket wird das Handbuch unter demselben relativen Pfad mitgeliefert
 
 **[Ausfüllbaren HTML-Testplan öffnen](docs/testplan/index.html)** — 158 Fälle für Linux 0.3.19, mit Soll-Ergebnissen, Variantenmatrix und CSV/JSON-Export.
 
+Für den Abgleich mit macOS Build 709 enthält das portable Paket unter
+`docs/testplan/` zusätzlich `linux-abnahmefaelle.csv` mit 182 Fällen und
+`linux-mac-regressions-nachtest.csv` mit 300 Regressionsbefunden.
+Die Paketprüfung gleicht beide Dateien mit dem Quellstand ab.
+
 ## Starten
 
 Das fertige Archiv `OpenCommander-linux-x86_64.tar.gz` entpacken und die Datei

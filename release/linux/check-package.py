@@ -12,6 +12,8 @@ parser=argparse.ArgumentParser()
 parser.add_argument('archive',type=Path)
 parser.add_argument('--require-publisher-google',action='store_true')
 parser.add_argument('--require-publisher',choices=('google','onedrive','dropbox'),action='append',default=[])
+parser.add_argument('--acceptance-from', type=Path, metavar='DOCS',
+                    help='Compare the bundled acceptance matrices with the source docs directory')
 args=parser.parse_args()
 sha=hashlib.sha256()
 with args.archive.open('rb') as stream:
@@ -57,6 +59,20 @@ with tarfile.open(args.archive,'r:gz') as archive:
             if valid and member.name=='opencommander/_internal/opencommander/assets/'+provider+'-oauth.json':
                 publisher[provider]=True
     for name in required-names:errors.append('Missing required distribution component: '+name)
+    if args.acceptance_from:
+        for filename in ('linux-abnahmefaelle.csv', 'linux-mac-regressions-nachtest.csv'):
+            name = f'opencommander/docs/testplan/{filename}'
+            candidates = [member for member in members if member.name == name]
+            if len(candidates) != 1 or not candidates[0].isfile():
+                errors.append(f'Expected one regular acceptance matrix: {name}')
+                continue
+            try:
+                expected = (args.acceptance_from / filename).read_bytes()
+            except OSError:
+                errors.append(f'Source acceptance matrix unavailable: {filename}')
+                continue
+            if candidates[0].size != len(expected) or archive.extractfile(candidates[0]).read() != expected:
+                errors.append(f'Acceptance matrix differs from source: {filename}')
     executable=archive.getmember('opencommander/opencommander') if 'opencommander/opencommander' in names else None
     if executable and not executable.mode&0o111:errors.append('Application not executable')
 if args.require_publisher_google and not publisher['google']:errors.append('Publisher Google Desktop client missing; public Google sign-in not ready')

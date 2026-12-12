@@ -24,3 +24,31 @@ def test_publisher_audit_rejects_native_secret_and_escaping_link(tmp_path):
     assert 'Escaping package link' in value['errors'] and 'Invalid publisher client' in value['errors']
     assert not value['publisher_clients']['dropbox']
     assert 'forbidden-field' not in result.stdout and 'forbidden-field' not in result.stderr
+
+
+def test_linux_package_audit_verifies_acceptance_matrices(tmp_path):
+    root = Path(__file__).resolve().parents[2]
+    docs = root / 'docs'
+    script = root / 'release/linux/check-package.py'
+    archive = tmp_path / 'fixture.tar.gz'
+    application_files = ['opencommander', 'LICENSE', 'README.md', 'THIRD-PARTY.md', 'install-local.sh']
+    filenames = ['linux-abnahmefaelle.csv', 'linux-mac-regressions-nachtest.csv']
+
+    for stale in (False, True):
+        with tarfile.open(archive, 'w:gz') as bundle:
+            for name in application_files:
+                entry = tarfile.TarInfo('opencommander/' + name)
+                entry.mode = 0o755
+                bundle.addfile(entry, io.BytesIO())
+            for name in filenames:
+                data = (docs / name).read_bytes()
+                if stale and name == filenames[0]:
+                    data = b'older plan'
+                entry = tarfile.TarInfo('opencommander/docs/testplan/' + name)
+                entry.size = len(data)
+                bundle.addfile(entry, io.BytesIO(data))
+        result = subprocess.run([sys.executable, str(script), str(archive), '--acceptance-from', str(docs)],
+                                capture_output=True, text=True, check=False)
+        expected = [f'Acceptance matrix differs from source: {filenames[0]}'] if stale else []
+        assert result.returncode == int(stale)
+        assert json.loads(result.stdout)['errors'] == expected
