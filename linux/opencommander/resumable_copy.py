@@ -767,6 +767,9 @@ def _discard(engine, job):
         discard_drive_replacement(engine, job)
         engine.transfers.delete(job['id'])
         return
+    if (job.get('drive_export') or {}).get('native_move'):
+        from .cloud_trash import discard_drive_export_move
+        discard_drive_export_move(engine, job)
     if any(root.get('staging') for root in job.get('roots') or []):
         if any(guard['path'] == job['directory'] and legacy_mapped_share(guard) for guard in job['guards']):
             raise SafetyError(unbound_smb_message(job['directory']))
@@ -1055,7 +1058,11 @@ def transfer(engine, identifier):
             if archive and next(row for row in operation['records'] if row['destination'] == str(target))['snapshot'] is None:
                 raise SafetyError('Archivziel nicht verifizierbar. Nach der Wiederverbindung fortsetzen. / '
                                   f'Archive destination cannot be verified. Reconnect and resume: {target}')
-            if move and root['status'] in ('published', 'cleanup'):
+            if (job.get('drive_export') or {}).get('native_move'):
+                from .cloud_trash import finish_drive_export_move
+                recorded = next((row for row in operation['records'] if row['destination'] == str(target)), None)
+                finish_drive_export_move(engine.drive_export_main, engine, job, target, operation, recorded)
+            elif move and root['status'] in ('published', 'cleanup'):
                 finish_move(engine, job, index, root, operation)
             root['status'] = 'done'
             store.save(job)

@@ -1592,8 +1592,17 @@ class MainWindow(QMainWindow):
                 engine.transfers.delete(identifier)
                 return operation
             if job.get('drive_export'):
-                from .cloud_trash import prepare_drive_export
+                from .cloud_trash import prepare_drive_export, prepare_drive_export_move
                 engine.drive_copy_validator = prepare_drive_export(self, engine, job)
+                if job['drive_export'].get('native_move'):
+                    verify_source = prepare_drive_export_move(self, engine, job)
+                    verify_payload = engine.drive_copy_validator
+                    if verify_payload is not None:
+                        def verify_move(source, payload):
+                            verify_payload(source, payload)
+                            verify_source()
+                        engine.drive_copy_validator = verify_move
+                    engine.drive_export_main = self
             elif os.name == 'nt' and any(row['kind'] == 'drive' for row in job['profiles']):
                 from .cloud_trash import drive_copy_inventory, verify_drive_copy_payload
                 from .provider_mounts import mount_namespace_path
@@ -1850,7 +1859,7 @@ class MainWindow(QMainWindow):
         paths = tuple(Path(path) for path in paths)
         try:
             if os.name == 'nt' and len(paths) == 1 and conflict is None:
-                from .cloud_trash import drive_native_same_profile, native_google_document, select
+                from .cloud_trash import dropbox_move_profile, drive_native_same_profile, native_google_document, select
                 from .external_cloud import profile_at_path
                 entry = next((row for row in pane.model.entries if row.path == paths[0]), None)
                 if entry is not None and move and entry.directory:
@@ -1860,11 +1869,11 @@ class MainWindow(QMainWindow):
                         drive_rename = select(self, entry)
                 elif entry is not None and native_google_document(entry):
                     selection = self.cloud_read_selection(entry)
-                    if move and selection:
-                        if not drive_native_same_profile(self, selection, directory):
-                            raise SafetyError('Google-Dokument mit F5 als DOCX exportieren oder in derselben Drive-Verbindung verschieben. / '
-                                              'Use F5 to export the Google document as DOCX or move it within the same Drive connection.')
+                    if move and selection and drive_native_same_profile(self, selection, directory):
                         drive_rename = selection
+                    elif move and selection and not dropbox_move_profile(self, directory):
+                        raise SafetyError('Google-Dokument mit F5 als DOCX exportieren oder nach Dropbox verschieben. / '
+                                          'Use F5 to export the Google document as DOCX or move it to Dropbox.')
                     else:
                         drive_export = selection
             if drive_export:
@@ -1874,7 +1883,8 @@ class MainWindow(QMainWindow):
                                  if job['directory'] == target and job.get('drive_export')
                                  and job['drive_export']['selection']['path'] == str(drive_export.path)
                                  and job['drive_export']['selection']['identity'] == drive_export.identity
-                                 and job['drive_export']['selection']['version'] == list(drive_export.version)), None)
+                                 and job['drive_export']['selection']['version'] == list(drive_export.version)
+                                 and bool(job['drive_export'].get('native_move')) == bool(move)), None)
             else:
                 existing = self.engine.transfers.matching(paths, directory, move)
                 if drive_rename and existing and not existing.get('drive_rename'):
@@ -1935,16 +1945,24 @@ class MainWindow(QMainWindow):
             export_record = stage = None
             endpoints = paths + (directory,)
             if drive_export:
-                from .cloud_trash import drive_export_record
+                from .cloud_trash import drive_export_record, dropbox_move_profile
                 de = self.language == 'de'
                 title = 'Google-Dokument als DOCX exportieren' if de else 'Export Google document as DOCX'
                 message = ('Eine DOCX-Kopie am Ziel speichern?' if de else 'Save a DOCX copy at the destination?')
+                if move:
+                    message = ('Als DOCX nach Dropbox verschieben und das native Original für Rückgängig aufbewahren?'
+                               if de else 'Move to Dropbox as DOCX and retain the native original for Undo?')
                 if QMessageBox.question(self, title, f'{message}\n{drive_export.name}',
                                         QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
                     return
                 try:
+                    destination_binding = dropbox_move_profile(self, directory) if move else None
+                    if move and destination_binding is None:
+                        raise SafetyError('Dropbox-Verbindung wurde geändert / Dropbox connection changed')
                     stage, export_record = drive_export_record(self.engine, drive_export)
-                except OSError as error:
+                    if destination_binding is not None:
+                        export_record['native_move'] = destination_binding
+                except (OSError, SafetyError) as error:
                     self.status.setText(str(error))
                     return
                 paths = (stage / drive_export.name,)
@@ -1968,7 +1986,7 @@ class MainWindow(QMainWindow):
                     drive_selections = {str(mount_namespace_path(entry.path)): entry.provider_version
                                         for entry in pane.model.entries
                                         if entry.path in chosen and entry.provider_version}
-                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move,
+                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move and not export_record,
                                                    destination_before_conflict=destination_before_conflict,
                                                    drive_copy_selections=drive_selections,
                                                    drive_export=export_record,

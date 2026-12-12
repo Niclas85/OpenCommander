@@ -459,8 +459,9 @@ def _apply_drive_rename_record(engine, main, record, *, undo=False):
         raise SafetyError(_CHANGED)
     private_name = None
     if proof.get('protected_target'):
-        if (not selection.version[1] or destination.parent != selection.path.parent
-                or not re.fullmatch(r'\.OpenCommanderDriveReplace-[a-f0-9]{32}', destination.name)):
+        pattern = (r'\.OpenCommanderDriveReplace-[a-f0-9]{32}' if selection.version[1]
+                   else r'\.OpenCommanderDriveMove-[a-f0-9]{32}\.docx')
+        if destination.parent != selection.path.parent or not re.fullmatch(pattern, destination.name):
             raise SafetyError(_CHANGED)
         private_name = destination.name
     _native_rename(engine, main, selection, destination, proof['parents'], tree=proof.get('tree'),
@@ -604,6 +605,14 @@ def discard_drive_replacement(engine, job):
         engine.save()
 
 
+def dropbox_move_profile(main, directory):
+    match = profile_at_path(main, directory, {'dropbox'})
+    if not match or match[0].get('external'):
+        return None
+    profile = match[0]
+    return dict(profile=profile, identity=_identity(config_for(main, profile), profile))
+
+
 def drive_export_record(engine, selection):
     from .operations import make_private_directory
     from .platform_support import native_path
@@ -667,6 +676,169 @@ def prepare_drive_export(main, engine, job):
 
     verify_payload(target, target)
     return verify_payload
+
+
+def drive_export_backup(source, job_id):
+    return Path(source).with_name('.OpenCommanderDriveMove-' + job_id + '.docx')
+
+
+def _dropbox_content_hash(path, check_cancel):
+    from .platform_support import native_path
+    total = sha256()
+    with native_path(path).open('rb') as stream:
+        while block := stream.read(4 * 1024 * 1024):
+            check_cancel()
+            total.update(sha256(block).digest())
+    return total.hexdigest()
+
+
+def _read_move_dropbox(main, authorization, path, engine):
+    from .cloud_listing import query
+    profile = authorization['profile']
+    matched = profile_at_path(main, path, {'dropbox'})
+    if matched is None or matched[0] != profile or profile.get('external'):
+        raise SafetyError(_CHANGED)
+    relative = matched[1]
+    config = config_for(main, profile)
+    binary = rclone_runtime.binary()
+    if not relative or not binary or _identity(config, profile) != authorization['identity']:
+        raise SafetyError(_CHANGED)
+    parent = str(PurePosixPath(relative).parent)
+    command = [binary, '--config', str(config), 'lsjson', '--hash-type', 'DropboxHash',
+               '--contimeout', '8s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1',
+               '--', remote_for(profile, '' if parent == '.' else parent)]
+    rows = query(command, engine.cancel, time.monotonic() + 25,
+                 environment=_environment(), provider_kind='dropbox')
+    matches = [row for row in rows if isinstance(row.get('Name'), str) and row['Name'].casefold() == path.name.casefold()]
+    if len(matches) != 1 or matches[0].get('Path') != path.name:
+        raise SafetyError(_CHANGED)
+    item = matches[0]
+    identifier = item.get('ID')
+    hashes = item.get('Hashes') or {}
+    value = next((value for kind, value in hashes.items() if kind.casefold() == 'dropboxhash'), None)
+    if (not identifier or item.get('IsDir') is not False or not isinstance(value, str)
+            or not re.fullmatch(r'[a-f0-9]{64}', value) or _identity(config, profile) != authorization['identity']):
+        raise SafetyError('Dropbox-Ziel nicht bestätigt / Dropbox destination could not be verified')
+    return dict(hash=value, id=identifier)
+
+
+def _verify_move_dropbox(main, authorization, path, engine, digest, *, expected_id=None):
+    item = _read_move_dropbox(main, authorization, path, engine)
+    if item['hash'] != digest or expected_id is not None and item['id'] != expected_id:
+        raise SafetyError('Dropbox-Datei wurde geändert / Dropbox file changed')
+    return item['id']
+
+
+def prepare_drive_export_move(main, engine, job):
+    from .online_ui import mount_profile
+    export = job['drive_export']
+    authorization = export['native_move']
+    if dropbox_move_profile(main, Path(job['directory'])) != authorization:
+        raise SafetyError(_CHANGED)
+    selection = selection_from_record(export['selection'])
+    backup = drive_export_backup(selection.path, job['id'])
+    prior = export.get('source_recovery')
+    roots = job['roots'] or []
+    if not roots or roots[0]['status'] in ('pending', 'copying', 'publishing'):
+        mount_profile(main, selection.profile, engine.cancel)
+        observed = _drive_move_state(main, selection, backup, engine.cancel, private_name=backup.name)
+        if [value for _, value in observed] != [selection.version, None]:
+            raise SafetyError(_CHANGED)
+        proof = _drive_rename_record(selection, backup, observed, None, protected_target=True)
+        if prior is not None and prior != proof:
+            raise SafetyError(_CHANGED)
+        export['source_recovery'] = proof
+        if not export.get('dropbox_hash'):
+            export['dropbox_hash'] = _dropbox_content_hash(Path(job['sources'][0]), engine.check_cancel)
+        if job['conflict'] == 'replace':
+            target = Path(job['directory']) / selection.name
+            old = _read_move_dropbox(main, authorization, target, engine)
+            if export.get('dropbox_before', old) != old:
+                raise SafetyError('Dropbox-Ziel wurde geändert / Dropbox destination changed')
+            export['dropbox_before'] = old
+        engine.transfers.save(job)
+    elif not prior or not export.get('dropbox_hash'):
+        raise SafetyError(_CHANGED)
+
+    def verify_before_publish():
+        verify_read_selection(main, selection, engine.cancel)
+        previous = export.get('dropbox_before')
+        if previous:
+            _verify_move_dropbox(main, authorization, Path(job['directory']) / selection.name, engine,
+                                 previous['hash'], expected_id=previous['id'])
+    return verify_before_publish
+
+
+def finish_drive_export_move(main, engine, job, target, operation, copy_record):
+    export = job['drive_export']
+    authorization = export['native_move']
+    source = export['source_recovery']
+    digest = export['dropbox_hash']
+    if copy_record is None or copy_record.get('snapshot') is None:
+        raise SafetyError('Dropbox-Kopie nicht verifizierbar / Dropbox copy could not be verified')
+    existing = copy_record.get('drive_export_target')
+    identifier = _verify_move_dropbox(main, authorization, target, engine, digest,
+                                      expected_id=existing['id'] if existing else None)
+    previous = export.get('dropbox_before')
+    if previous:
+        if not copy_record.get('backup'):
+            raise SafetyError('Ursprüngliche Dropbox-Datei fehlt / Original Dropbox file is missing')
+        _verify_move_dropbox(main, authorization, Path(copy_record['backup']), engine,
+                             previous['hash'], expected_id=previous['id'])
+    with engine.history_lock:
+        copy_record['drive_export_target'] = dict(authorization=authorization, hash=digest, id=identifier,
+                                                  previous=previous)
+        engine.save()
+    _apply_drive_rename_record(engine, main, source)
+    _verify_move_dropbox(main, authorization, target, engine, digest, expected_id=identifier)
+    with engine.history_lock:
+        if source not in operation['records']:
+            operation['records'].append(source)
+        operation['label'] = 'move'
+        engine.save()
+
+
+def discard_drive_export_move(engine, job):
+    export = job.get('drive_export') or {}
+    source = export.get('source_recovery')
+    if not source or not any(root['status'] in ('published', 'done') for root in job['roots'] or []):
+        return
+    recovery_engine = engine.fork()
+    main = _drive_history_main(engine)
+    proof = source['drive_native']
+    selection = selection_from_record(proof['selection'])
+    backup = Path(source['destination'])
+    state = _drive_move_state(main, selection, backup, recovery_engine.cancel, private_name=backup.name)
+    if [parent for parent, _ in state] != proof['parents']:
+        raise SafetyError(_CHANGED)
+    current, retained = (value for _, value in state)
+    if not (current and current[:2] == selection.version[:2] and retained is None):
+        _apply_drive_rename_record(recovery_engine, main, source, undo=True)
+    with engine.history_lock:
+        operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
+        if operation:
+            operation['records'][:] = [record for record in operation['records'] if not record.get('drive_native')]
+            operation['label'] = 'copy'
+            engine.save()
+
+
+def preflight_drive_export_undo(engine, operation):
+    from .online_ui import mount_profile
+
+    for record in operation['records']:
+        proof = record.get('drive_export_target')
+        if not proof or record.get('reverted'):
+            continue
+        main = _drive_history_main(engine)
+        binding = proof['authorization']
+        path = Path(record['destination'])
+        if dropbox_move_profile(main, path.parent) != binding:
+            raise SafetyError(_CHANGED)
+        mount_profile(main, binding['profile'], engine.cancel)
+        _verify_move_dropbox(main, binding, path, engine, proof['hash'], expected_id=proof['id'])
+        if previous := proof.get('previous'):
+            _verify_move_dropbox(main, binding, Path(record['backup']), engine,
+                                 previous['hash'], expected_id=previous['id'])
 
 
 def drive_copy_inventory(main, path, cancel, *, selected_version=None, preserve_native=False):

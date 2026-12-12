@@ -1120,8 +1120,9 @@ class FileEngine:
 
     def _undo_records(self, operation):
         if os.name == 'nt':
-            from .cloud_trash import preflight_drive_replacement_undo
+            from .cloud_trash import preflight_drive_export_undo, preflight_drive_replacement_undo
             preflight_drive_replacement_undo(self, operation)
+            preflight_drive_export_undo(self, operation)
         if os.name == 'nt' and operation['label'] == 'trash':
             share = operation.get('undo_smb_share')
             if not share and operation['records'] and all(

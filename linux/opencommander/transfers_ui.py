@@ -55,7 +55,11 @@ def resources(job):
         return prefix
     sources = [(Path(os.path.abspath(p)), bool(job.get('move'))) for p in job['sources']]
     export = job.get('drive_export')
-    if export and not export.get('sha256'):
+    if export and export.get('native_move'):
+        from .cloud_trash import drive_export_backup
+        native = Path(export['selection']['path'])
+        sources.extend(((native, True), (drive_export_backup(native, job['id']), True)))
+    elif export and not export.get('sha256'):
         sources.append((Path(export['selection']['path']), False))
     targets = [Path(job['directory']) / Path(p).name for p in job['sources']]
     targets += [Path(root['target']) for root in job.get('roots') or [] if root.get('target')]
@@ -207,7 +211,8 @@ class TransferCard(QFrame):
             'cancelling': ('Abbruch angefordert · warte auf Dateizugriff / Bereinigung', 'Cancel requested · waiting for file access / cleanup'),
             'cancelled': ('Abgebrochen', 'Cancelled'), 'blocked': ('Angehalten – Fehler · Details unten', 'Stopped – error · details below'),
             'complete': ('Abgeschlossen', 'Completed')}
-        kind = ('Verschieben' if self.job.get('move') else 'Kopieren') if de else ('Move' if self.job.get('move') else 'Copy')
+        moving = self.job.get('move') or (self.job.get('drive_export') or {}).get('native_move')
+        kind = ('Verschieben' if moving else 'Kopieren') if de else ('Move' if moving else 'Copy')
         name = ', '.join(Path(p).name for p in self.job['sources'])
         state = states[self.state][0 if de else 1]
         minimized = self.minimize.isChecked()
