@@ -281,7 +281,10 @@ Eine Anmeldung bei Benutzerkonten wird nicht ohne Benutzereingabe durchgeführt.
 **Mit Microsoft im Browser anmelden** startet OneDrive-OAuth direkt; technische
 Client-ID-/Secret-Fragen entfallen. Nach erfolgreicher Anmeldung und Laufwerkswahl
 wird der Ordner automatisch im aktiven Bereich geöffnet. **Erneut anmelden**
-aktualisiert abgelaufene Verbindungen; vorher einen aktiven Mount trennen.
+startet eine Anmeldung für denselben Dienst. Ist der bisherige Cloud-Ort
+eingebunden, zuerst **Trennen** wählen. Eine erfolgreiche Neuanmeldung
+speichert einen eigenen Ort. Alte Aufträge, Tabs und Rückgängig-Einträge
+behalten ihre Zuordnung zum bisherigen Ort.
 Nach erfolgreicher Einrichtung bleibt genau dieser gespeicherte Ort im
 Assistenten ausgewählt. **Gespeicherten Ort öffnen** öffnet ihn erneut, ohne
 eine neue Anmeldung oder eine weitere Verknüpfung anzulegen. Nach einem
@@ -652,9 +655,9 @@ Gespeicherte Orte links werden mit einem einfachen Klick direkt geöffnet.
 Noch nicht eingebundene Online-Orte verbinden sich im Hintergrund. Die Optionen
 sind über Rechtsklick auf den Ort → „Bearbeiten“ erreichbar. Dort kann der
 Anzeigename ohne neue Anmeldung gespeichert werden; Serverdaten werden geladen.
-„Erneut anmelden“ ändert die Cloud-Anmeldung. Änderungen an eingebundenen
-Server-Verbindungen erst nach „Trennen“ speichern. Nicht gespeicherte
-Server-Passwörter werden beim Öffnen separat abgefragt.
+„Erneut anmelden“ legt nach erfolgreicher Cloud-Anmeldung einen Ort an.
+Änderungen an eingebundenen Server-Verbindungen erst nach „Trennen“ speichern.
+Nicht gespeicherte Server-Passwörter werden beim Öffnen separat abgefragt.
 
 Die Kopfzeile jedes Dateibereichs zeigt bei Online-Orten den gespeicherten
 Verbindungsnamen, auch innerhalb von Unterordnern.

@@ -1029,7 +1029,6 @@ class OnlineDialog(QDialog):
                     return
             self.main.__dict__.pop('cloud_listings', None)
             self.main.online_profiles.append(self.profile)
-            # Re-authentication updates the existing shortcut, never duplicates it.
             self.main.online_profiles = list({row['id']: row for row in self.main.online_profiles}.values())
             self.main.save_online_profiles()
             self.connected_profile_id = self.profile['id']
@@ -1200,50 +1199,63 @@ class OnlineDialog(QDialog):
             self.answer.hide()
             self.status.setText('Anmeldung bearbeiten und Verbinden wählen / Edit login and connect')
             return
-        if profile['kind'] == 'pcloud':
-            # The browser may authorize a different account. Keep saved paths
-            # and their transfer/undo records bound to the original profile.
-            self.state = ''
-            self.editing_profile = None
-            self.provider.setCurrentIndex(self.provider.findData('pcloud'))
-            self.provider_changed()
-            self.name.setText(profile['name'] + (' (neue Anmeldung)' if self.de else ' (new sign-in)'))
-            self.next()
-            self.help.setText('Die Anmeldung erhält einen eigenen Ort. Der bisherige Ort bleibt für gespeicherte Vorgänge erhalten.' if self.de else
-                              'This sign-in creates a separate location. The previous location remains available for saved operations.')
-            return
-        self.profile = dict(profile)
-        self.cloud_auth = profile['kind'] in CLOUD_KINDS
+        # An explicit browser or Apple sign-in can select a different account.
+        # Keep the old remote and the jobs bound to it intact.
+        kind = profile['kind']
+        self.profile = dict(id='oc_' + uuid.uuid4().hex, kind=kind,
+                            name=profile['name'] + (' (neue Anmeldung)' if self.de else ' (new sign-in)'))
+        identifier = self.profile['id']
+        self.cloud_auth = True
         self.state = ''
-        arguments = ['config', 'update', profile['id'], '--non-interactive']
-        if profile['kind'] not in BROWSER_CLOUDS:
-            arguments += ['--all']
-        matching_provider = self.provider.currentData() == profile['kind']
-        client_id = self.google_client_id.text().strip() if profile['kind'] == 'drive' and matching_provider else ''
-        client_secret = self.google_client_secret.text() if profile['kind'] == 'drive' and matching_provider else ''
-        if profile['kind'] == 'drive':
-            from .public_oauth import select_client
-            client_id, client_secret = select_client(client_id, client_secret, self.config, profile['id'])
-        from .public_oauth import select_native
+        flags = ['--non-interactive']
+        if kind not in BROWSER_CLOUDS:
+            flags += ['--all']
+        matching_provider = self.provider.currentData() == kind
+        requested_client = self.google_client_id.text().strip() if matching_provider else ''
+        client_id, client_secret, native = '', '', None
+        from .public_oauth import select_client, select_native
         try:
-            native = select_native(profile['kind'], self.google_client_id.text().strip() if matching_provider else '', self.config, profile['id']) if profile['kind'] in ('onedrive', 'dropbox') else None
+            if kind == 'drive':
+                secret = self.google_client_secret.text() if matching_provider else ''
+                client_id, client_secret = select_client(requested_client, secret, self.config, profile['id'])
+            elif kind in ('onedrive', 'dropbox'):
+                native = select_native(kind, requested_client, self.config, profile['id'])
         except ValueError as error:
-            self.status.setText(str(error)); return
+            self.status.setText(str(error))
+            return
+        if not matching_provider:
+            self.provider.setCurrentIndex(self.provider.findData(kind))
         self.native_authenticated = False
         self.google_client_secret.clear()
         def start():
+            arguments = ['config', 'create', identifier, kind] + flags
+            rclone_runtime.ensure_cloud_backend(self.cancel)
             if client_id or client_secret:
-                save_drive_client(self.config, profile['id'], client_id, client_secret)
-            if self.cloud_auth:
-                rclone_runtime.ensure_cloud_backend(self.cancel)
-            if native:
-                native_login(self.config, profile['id'], profile['kind'], native, self.cancel,
+                save_drive_client(self.config, identifier, client_id, client_secret)
+                arguments = ['config', 'update', identifier] + flags
+            elif native:
+                native_login(self.config, identifier, kind, native, self.cancel,
                              lambda url: self.browser_requested.emit(self.cancel, url))
+                arguments = ['config', 'update', identifier] + flags
+            elif kind in ('drive', 'onedrive', 'dropbox'):
+                settings = configparser.ConfigParser(interpolation=None)
+                settings.read(self.config)
+                old = settings[profile['id']] if settings.has_section(profile['id']) else {}
+                # Inherit only the OAuth application, never an account token
+                # or the old drive/root selection.
+                if old.get('type') == kind and old.get('client_id'):
+                    section = {'type': kind, 'client_id': old['client_id']}
+                    if old.get('client_secret'):
+                        section['client_secret'] = old['client_secret']
+                    server.write_config(self.config, identifier, section)
+                    arguments = ['config', 'update', identifier] + flags
             value = command_json(self.config, arguments, self.cancel)
             if native:
                 value['_oc_native_authenticated'] = True
             return value
         self.work(start, self.question)
+        self.help.setText('Die Anmeldung erhält einen eigenen Ort. Der bisherige Ort bleibt für gespeicherte Vorgänge erhalten.' if self.de else
+                          'This sign-in creates a separate location. The previous location remains available for saved operations.')
 
     def check_hostkey(self):
         if self.pending:

@@ -2414,30 +2414,75 @@ def test_completed_cloud_login_selects_saved_place_and_next_opens_without_anothe
     dialog.close()
 
 
-def test_pcloud_browser_sign_in_again_keeps_the_original_location(window, app, monkeypatch):
-    from opencommander import online_ui
+@pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'pcloud', 'iclouddrive'])
+@pytest.mark.parametrize('completed', [False, True])
+def test_cloud_sign_in_again_keeps_the_original_location(window, app, monkeypatch, kind, completed):
+    import configparser
+    from opencommander import online_ui, public_oauth
 
-    existing = dict(id='oc_original', name='pCloud', kind='pcloud')
+    existing = dict(id='oc_original', name='Saved account', kind=kind)
     window.online_profiles = [existing]
     window.online_locations()
     dialog = window.online_dialog
-    original_config = ('[oc_original]\ntype = pcloud\nhostname = eapi.pcloud.com\n'
-                       'token = {"access_token":"synthetic-fixture"}\n')
-    dialog.config.write_text(original_config)
+    original = dict(type=kind, token='{"access_token":"old-fixture"}')
+    if kind == 'drive':
+        original.update(client_id='fixture.apps.googleusercontent.com',
+                        client_secret='client-fixture', root_folder_id='old-root')
+    elif kind == 'onedrive':
+        original.update(drive_id='old-drive', drive_type='personal', oc_oauth_flow='pkce',
+                        client_id='11111111-2222-4333-8444-555555555555')
+    online_ui.server.write_config(dialog.config, existing['id'], original)
+    monkeypatch.setattr(public_oauth, 'native_client', lambda _: None)
     monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: None)
     calls = []
 
+    def native_login(config, identifier, provider, client, cancel, browser_callback):
+        assert identifier != existing['id'] and provider == 'onedrive'
+        assert client == dict(client_id=original['client_id'], flow='pkce')
+        online_ui.server.write_config(config, identifier,
+                                      dict(type=provider, token='{"access_token":"new-fixture"}'))
+
+    monkeypatch.setattr(online_ui, 'native_login', native_login)
+
     def command(config, arguments, cancel, **kwargs):
         calls.append(arguments)
-        raise RuntimeError('Cancelled')
+        identifier = arguments[2]
+        settings = configparser.ConfigParser(interpolation=None)
+        settings.read(config)
+        if kind == 'drive':
+            assert arguments[:2] == ['config', 'update']
+            assert dict(settings[identifier]) == {key: original[key] for key in
+                                                   ('type', 'client_id', 'client_secret')}
+        elif kind == 'onedrive':
+            assert arguments[:2] == ['config', 'update']
+            assert dict(settings[identifier]) == dict(type=kind, token='{"access_token":"new-fixture"}')
+        else:
+            assert arguments[:4] == ['config', 'create', identifier, kind]
+            assert identifier not in settings
+        if not completed:
+            raise RuntimeError('Cancelled')
+        online_ui.server.write_config(config, identifier, dict(type=kind, token='{"access_token":"new-fixture"}'))
+        return {}
 
     monkeypatch.setattr(online_ui, 'command_json', command)
+    mounted, opened = [], []
+
+    def mount(main, profile, cancel):
+        mounted.append(profile)
+        return online_ui.mount_path(main.state_dir, profile['id'])
+
+    monkeypatch.setattr(online_ui, 'mount_profile', mount)
+    monkeypatch.setattr(window, 'connection_opened', lambda path, pane: opened.append(path))
     dialog.reconnect_saved()
     wait(app, lambda: not dialog.pending)
     assert dialog.profile['id'] != existing['id']
-    assert calls == [['config', 'create', dialog.profile['id'], 'pcloud', '--non-interactive']]
-    assert window.online_profiles == [existing]
-    assert dialog.config.read_text() == original_config
+    assert len(calls) == 1 and calls[0][2] == dialog.profile['id']
+    assert window.online_profiles == ([existing, dialog.profile] if completed else [existing])
+    assert mounted == ([dialog.profile] if completed else [])
+    assert opened == ([online_ui.mount_path(window.state_dir, dialog.profile['id'])] if completed else [])
+    settings = configparser.ConfigParser(interpolation=None)
+    settings.read(dialog.config)
+    assert dict(settings[existing['id']]) == original
     dialog.close()
 
 

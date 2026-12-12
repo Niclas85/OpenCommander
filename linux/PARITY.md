@@ -25,12 +25,14 @@ Linux-Paket des Paritätsbranches und die sichtbare Prüfung in einer
 Linux-Desktop-Sitzung stehen aus.
 [CI-Lauf vom 11. Dezember](https://github.com/Niclas85/OpenCommander/actions/runs/48740887461)
 
-Für die Cloud-Sitzung bestanden im Qt-Offscreen-Modus auf dem Mac 41 gezielte
-Prüfungen der Linux-Testsammlung und dieselben 41 der gemeinsamen
+Für Cloud-Sitzung und Neuanmeldung bestanden im Qt-Offscreen-Modus auf dem Mac
+51 gezielte Prüfungen der Linux-Testsammlung und dieselben 51 der gemeinsamen
 Windows-Testsammlung. Die Tests verwenden Testprofile und simulierte
 Anbieterantworten. Sie prüfen unter anderem HTTP 401, abgelehnte
 Token-Erneuerung, eine Konfigurationsänderung beim Laden und die
-Verbindungsverwaltung im wiederhergestellten Tab.
+Verbindungsverwaltung im wiederhergestellten Tab. Je zwölf erneute Prüfungen
+deckten danach auch ab, dass die öffentliche Microsoft-Client-ID beim
+Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 
 | Bereich | Stand dieses Abgleichs |
 | --- | --- |
@@ -41,7 +43,8 @@ Verbindungsverwaltung im wiederhergestellten Tab.
 | WebDAV und pCloud | GVFS verwendet eine eindeutig passende WebDAV-Einbindung auch bei abweichendem abschliessendem Schrägstrich. Auf gewöhnlichen WebDAV-Freigaben verwendet Entfernen die Wiederherstellung auf der Freigabe. Bei erkannten pCloud-WebDAV-Orten führt die App zum Online-Ort mit Anbieter-Papierkorb. Die Linux-Live-Abnahme für SERVER-10 und SERVER-13 bleibt offen. |
 | Verbindungsstatus | Gespeicherte Cloud- und Serverprofile erscheinen bei den Geräten und Freigaben. Eine Cloud-Leseprüfung unterscheidet aktive, vorübergehend nicht erreichbare und neu anzumeldende Konten. Serverprofile und native Freigaben zeigen ihren Einbindungsstatus. „Neue Verbindung“ und „Erneut anmelden“ öffnen die Einrichtung für den ausgewählten Dienst. Die Linux-Paketprüfung für AUTH-12 bleibt offen. |
 | Cloud-Verbindungen nach Neustart | Bei vorübergehend abgelehntem Zugriff kann die Dateiliste mit der gespeicherten Anmeldung erneut geladen werden. Wenn der Anbieter die Erneuerung der Anmeldung ablehnt, bietet der wiederhergestellte Tab die Verbindungsverwaltung an. Erneuert rclone das Zugriffstoken beim Laden, erstellt OpenCommander eine frische Liste mit der neuen Konfiguration, bevor Dateiaktionen freigegeben werden. Die Linux-Paketprüfung für AUTH-07 und AUTH-12 bleibt offen. |
-| pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Eine ausdrücklich gestartete Neuanmeldung erhält einen eigenen Ort, damit alte Pfade und Aufträge an der ursprünglichen Verbindung bleiben. Der Live-Dateitest mit einem EU-Konto steht aus. |
+| Neuanmeldung bei Cloud-Diensten | Eine erfolgreiche Neuanmeldung erhält einen eigenen Ort, damit alte Pfade, Aufträge und Rückgängig-Einträge an der ursprünglichen Verbindung bleiben. Qt-Quelltests prüfen den Abschluss und den Abbruch bei OneDrive, Google Drive, Dropbox, iCloud und pCloud. |
+| pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Der Live-Dateitest mit einem EU-Konto steht aus. |
 | Google-Dokumente | Die Dateiliste unterscheidet native Google-Dokumente von gewöhnlichen Dateien. F5 und „Öffnen mit“ exportieren das gewählte Dokument anhand seiner Google-ID. Die Ordnerkopie berücksichtigt native Dokumente, gewöhnliche Dateien und leere Verzeichnisse. Eine pausierte Kopie verwendet die geprüften Exportbytes wieder. Im selben vollständigen Drive-Ort arbeiten F2, F6 und Rückgängig an nativen Dokumenten und Ordnern. Bei F6 an einen anderen Ort prüft die Warteschlange die Zielkopie und behält das native Dokument oder den ganzen Ordner zur Rücknahme in Drive. Andere Anwendungen erhalten beim Ziehen oder Kopieren einzelner Google-Dokumente und ganzer Drive-Ordner eine Exportkopie. Die Linux-Live-Abnahme von CLOUD-13 bis CLOUD-21 bleibt offen. |
 | Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
