@@ -1,0 +1,188 @@
+{
+  "case": "REG-NAS-25",
+  "expected": "A saved mapped SMB job remains blocked when another share takes the same drive letter and resumes on the original share.",
+  "baseline_defect": {
+    "commit": "359bc5c",
+    "packed_exe_sha256": "c7202819159706414bf3f3e76ca652ede0bd7a8841d5f7112c492cfd0fbe3c41",
+    "temporary_letter": "Q:",
+    "identities": [
+      {
+        "root": "Q:\\",
+        "filesystem": "smb",
+        "device": "q:\\"
+      },
+      {
+        "root": "Q:\\",
+        "filesystem": "smb",
+        "device": "q:\\"
+      },
+      {
+        "root": "Q:\\",
+        "filesystem": "smb",
+        "device": "q:\\"
+      }
+    ],
+    "first_and_second_equivalent": true,
+    "original_after_reconnect_matches": true,
+    "original_mappings_restored": true,
+    "shares_read_only_probe": true
+  },
+  "corrected_identity": {
+    "commit": "d7be5d8",
+    "packed_exe_sha256": "f43b7837dd39fed038ad6ae11fe3ab0d7a515237670bded4b44601b6c9519fd0",
+    "temporary_letter": "Q:",
+    "identities": [
+      {
+        "root": "Q:\\",
+        "filesystem": "smb",
+        "device": "\\\\192.168.0.22\\test"
+      },
+      {
+        "root": "Q:\\",
+        "filesystem": "smb",
+        "device": "\\\\192.168.0.22\\public"
+      },
+      {
+        "root": "Q:\\",
+        "filesystem": "smb",
+        "device": "\\\\192.168.0.22\\test"
+      }
+    ],
+    "first_and_second_equivalent": false,
+    "original_after_reconnect_matches": true,
+    "original_mappings_restored": true,
+    "shares_read_only_probe": true
+  },
+  "native_windows_qt_retest_exact_packaged_modules": {
+    "commit": "d7be5d8",
+    "exe_sha256": "f43b7837dd39fed038ad6ae11fe3ab0d7a515237670bded4b44601b6c9519fd0",
+    "mapping": "Q:",
+    "cases": [
+      {
+        "stage_before_disconnect": true,
+        "offline_variants": [
+          {
+            "mode": "detached",
+            "job_id": "e2a242bb04bb446d8f298a4642f4595d",
+            "error": "Netzlaufwerk fehlt oder wurde ersetzt. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / Drive missing or replaced. Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-reconnect-wi4ggmjw",
+            "path_resolution_called": false,
+            "local_empty": true,
+            "bytes_preserved": 499751
+          },
+          {
+            "mode": "local-substitute",
+            "job_id": "e2a242bb04bb446d8f298a4642f4595d",
+            "error": "Netzlaufwerk fehlt oder wurde ersetzt. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / Drive missing or replaced. Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-reconnect-wi4ggmjw",
+            "path_resolution_called": false,
+            "local_empty": true,
+            "bytes_preserved": 499751
+          },
+          {
+            "mode": "different-share",
+            "job_id": "e2a242bb04bb446d8f298a4642f4595d",
+            "error": "Netzlaufwerk fehlt oder wurde ersetzt. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / Drive missing or replaced. Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-reconnect-wi4ggmjw",
+            "path_resolution_called": false,
+            "local_empty": true,
+            "bytes_preserved": 499751
+          }
+        ],
+        "same_completed_job": true,
+        "one_completion_record": true,
+        "independent_target_sha256": {
+          "main": "f26aff57b093e9ab0952552e325e6870dab54d98c53899dbef2f15cc3df5740e",
+          "ads": "b46571ed8ca58e0b725b8a529a67a6af3e4ab7dd8e42ce27c19b9cd58db71f93"
+        },
+        "only_own_smb_fixture_removed": true
+      },
+      {
+        "stage_before_disconnect": false,
+        "offline_variants": [
+          {
+            "mode": "detached",
+            "job_id": "c17fb014c3fa40d0812508823704c35c",
+            "error": "Netzlaufwerk fehlt oder wurde ersetzt. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / Drive missing or replaced. Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-reconnect-md2z573l",
+            "path_resolution_called": false,
+            "local_empty": true,
+            "bytes_preserved": 0
+          },
+          {
+            "mode": "local-substitute",
+            "job_id": "c17fb014c3fa40d0812508823704c35c",
+            "error": "Netzlaufwerk fehlt oder wurde ersetzt. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / Drive missing or replaced. Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-reconnect-md2z573l",
+            "path_resolution_called": false,
+            "local_empty": true,
+            "bytes_preserved": 0
+          },
+          {
+            "mode": "different-share",
+            "job_id": "c17fb014c3fa40d0812508823704c35c",
+            "error": "Netzlaufwerk fehlt oder wurde ersetzt. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / Drive missing or replaced. Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-reconnect-md2z573l",
+            "path_resolution_called": false,
+            "local_empty": true,
+            "bytes_preserved": 0
+          }
+        ],
+        "same_completed_job": true,
+        "one_completion_record": true,
+        "independent_target_sha256": {
+          "main": "f26aff57b093e9ab0952552e325e6870dab54d98c53899dbef2f15cc3df5740e",
+          "ads": "b46571ed8ca58e0b725b8a529a67a6af3e4ab7dd8e42ce27c19b9cd58db71f93"
+        },
+        "only_own_smb_fixture_removed": true
+      }
+    ],
+    "existing_mappings_unchanged": true
+  },
+  "package": {
+    "product_commit": "d7be5d8",
+    "baseline_manifest_sha256": "42e0866373ed753361266dd5368accdeba634672cc37fad31cd53415a6cdda04",
+    "unpacked_manifest_sha256": "6ac3cd8a4ee25506675d0ee3e0c67254c0e7d7c8d82950c0cc8ae5a3bacdae33",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "f43b7837dd39fed038ad6ae11fe3ab0d7a515237670bded4b44601b6c9519fd0",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.windows_native"
+        ],
+        "sha256": "f43b7837dd39fed038ad6ae11fe3ab0d7a515237670bded4b44601b6c9519fd0"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy",
+          "opencommander.windows_native"
+        ],
+        "sha256": "c52d81e30b77873e174d8290cd96023dc1ad8d4204cec2d1834bb26c40324579"
+      }
+    }
+  },
+  "package_manifest": "build/qa-smb-share-identity-d7be5d8/artifacts/SHA256SUMS-unpacked",
+  "native_exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused_test_counts": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "focused_junit": "build/qa-smb-share-identity-359bc5c/focused.xml",
+  "screenshots": {
+    "build/qa-smb-share-identity-d7be5d8/queued-completed.png": "8c6e23e4dbcddd4e344add959c71a537df5212ff39b7bbbefd4fdf6dae57dcaa",
+    "build/qa-smb-share-identity-d7be5d8/queued-detached.png": "0bbde02c11a696a2f08c6b34d46b54035931a95c94e5c032c9852015b7737b70",
+    "build/qa-smb-share-identity-d7be5d8/queued-different-share.png": "0bbde02c11a696a2f08c6b34d46b54035931a95c94e5c032c9852015b7737b70",
+    "build/qa-smb-share-identity-d7be5d8/queued-local-substitute.png": "3bb916c43ad1c07b871a1791d2767101089e068dbf78e78a10c293d9017cf840",
+    "build/qa-smb-share-identity-d7be5d8/staged-completed.png": "87e4f87c748cd331540eb2e97d6f7fe9a360042037951c79198a72ae492fefa1",
+    "build/qa-smb-share-identity-d7be5d8/staged-detached.png": "a067eaa22166c3ee973981ba0f5046c755418ce4204b80f64374f9b74385899e",
+    "build/qa-smb-share-identity-d7be5d8/staged-different-share.png": "785938a1fffb1b10e81db862561888deaa2e0ed010c518b5d7592070ef89d283",
+    "build/qa-smb-share-identity-d7be5d8/staged-local-substitute.png": "785938a1fffb1b10e81db862561888deaa2e0ed010c518b5d7592070ef89d283"
+  },
+  "legacy_mapped_jobs": "Older jobs lacking the SMB share path block before accessing the mapped drive. If staging already exists, deletion is blocked as well. The old checkpoint and staging are retained.",
+  "basis_for_remaining_REC_08_block": "Dedicated Windows test VM with D2 and a disconnectable target is still required."
+}
