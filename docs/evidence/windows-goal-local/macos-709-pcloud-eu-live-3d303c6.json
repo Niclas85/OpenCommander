@@ -1,0 +1,45 @@
+{
+  "commit": "3d303c6",
+  "exe_sha256": "5e9578a1e1d447026b326020cbd28cf7c7b8c4d9ba0aac81ae3f706beb16dd2d",
+  "qt_platform": "windows",
+  "matched_modules": {
+    "ui": "00ada56d92b9c19fbce585726e4750c877a53d6684d77ffe10aef9a541b9bc34",
+    "operations": "7bdf817d52a6471d85b0250652826a77923b17314971d7fc94ecb87cceb39b5c",
+    "cloud_trash": "7c07c932ef7ea561cb4408657994fcc8e81a8cc7a364b58d958694fdebbb92c0",
+    "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+    "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+    "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+    "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+    "resumable_copy": "c4a9b5ace8a1989ea0ea5b41cb9a608da7d888a12a278262613d6b8daaca4f0a",
+    "transfer_store": "e0a3cc4f0e4aacd252b9fa4369886744601713a9a0d029cfc1e218a3bc71d517",
+    "transfers_ui": "cbcb1d604d34c6db9556915a387439b2ba597db2265189027b9e0e105d71279f",
+    "windows_mounts": "a3ed9236921bde190bfbf22724f76297a1875ecaef260c03558aefc5857aec29",
+    "provider_mounts": "8f275982a63b9bd9c395556c8c0d0735609bbe77f7a57d57549d82c70143494a",
+    "filesystem": "073da47fef405a33866b6b98a69698274c2483f7c8a769ab29bcdd25fab88352"
+  },
+  "pcloud_eu": true,
+  "userinfo_result": 0,
+  "trash_list_result": 1000,
+  "confirmations": [
+    {
+      "title": "Move to trash",
+      "message": "The selected items will go to the online trash at pCloud. Restore them there.\nfile.txt"
+    },
+    {
+      "title": "Move to trash",
+      "message": "The selected items will go to the online trash at pCloud. Restore them there.\nfolder"
+    }
+  ],
+  "provider_mutations": [
+    "file",
+    "directory"
+  ],
+  "file_and_directory_absent_in_provider": true,
+  "local_pane_only_original_fixture": true,
+  "recovery_directory_absent_on_provider": true,
+  "file_shows_in_actual_provider_trash": null,
+  "provider_restore": null,
+  "control_sha256": "f605ef1d9a9efb6f6a2f6d3ba6b5d43e3a6e7e88f821becc0a2121d1633ebec9",
+  "original_configuration_unchanged": true,
+  "only_owned_fixtures_removed": true
+}
