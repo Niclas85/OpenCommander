@@ -648,10 +648,23 @@ class FileEngine:
                 restore(self, operation, record, rename_new, self.check_cancel)
                 continue
             source, target = Path(record['source']), Path(record['destination'])
+            if 'native_destination' in record:
+                from .google_relocation import verify_destination_scope
+                verify_destination_scope(record['native_destination'])
             if not record['reverted']:
                 snapshot = recorded_snapshot(record, target, self.check_cancel)
                 if record['snapshot'] is None or snapshot != record['snapshot']:
                     raise SafetyError(f'Undo stopped: file changed or cannot be verified.\n{target}')
+                if record.get('drive_source') and not record.get('drive_source_restored'):
+                    from .google_relocation import restore_proof, verify_destination_scope
+                    if record['backup'] and recorded_snapshot(record, Path(record['backup']), self.check_cancel) != record.get('native_backup_snapshot'):
+                        raise SafetyError(f'Undo stopped: replaced file changed.\n{target}')
+                    restore_proof(self, record['drive_source'], frozen=target)
+                    record['drive_source_restored'] = True
+                    self.save()
+                    verify_destination_scope(record.get('native_destination'))
+                    if recorded_snapshot(record, target, self.check_cancel) != snapshot:
+                        raise SafetyError(f'Undo stopped: file changed or cannot be verified.\n{target}')
                 if record['kind'] == 'move':
                     if exists(source):
                         raise SafetyError(f'Undo stopped: original path is occupied.\n{source}')
@@ -675,6 +688,8 @@ class FileEngine:
                 record['reverted'] = True
                 self.save()
             if record['backup']:
+                if 'native_backup_snapshot' in record and recorded_snapshot(record, Path(record['backup']), self.check_cancel) != record['native_backup_snapshot']:
+                    raise SafetyError(f'Undo stopped: replaced file changed.\n{target}')
                 rename_new(Path(record['backup']), target)
             operation['records'].remove(record)
             self.save()  # A retry never repeats an already completed record.

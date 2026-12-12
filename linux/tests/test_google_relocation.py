@@ -1,11 +1,17 @@
+import io
 import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
+from zipfile import ZipFile, ZipInfo
 
 import pytest
 
-from opencommander import cloud_trash, google_documents, google_relocation
-from opencommander.operations import FileEngine, SafetyError
+from opencommander import cloud_trash, google_documents, google_relocation, resumable_copy
+from opencommander.operations import Cancelled, FileEngine, SafetyError
 
 
 class FakeDrive:
@@ -177,3 +183,145 @@ def test_google_metadata_transport_sends_conditional_patch_to_drive_only(monkeyp
     assert address.path == '/drive/v2/files/google_native_id' and parse_qs(address.query)['addParents'] == ['to']
     assert observed['headers']['Authorization'] == 'Bearer fixture-private-header'
     assert observed['headers']['If-Match'] == '"fixture-etag"' and json.loads(observed['body']) == {}
+
+
+@pytest.fixture
+def cross_move(native_drive, tmp_path, monkeypatch):
+    drive, engine = native_drive
+    source = tmp_path / 'left' / 'Plan.docx'
+    output = tmp_path / 'destination'
+    output.mkdir()
+    target = output / source.name
+    previous = b'existing destination document'
+    target.write_bytes(previous)
+    saved_config = tmp_path / 'destination.conf'
+    saved_config.write_text('[destination]\ntype = dropbox\n')
+    binding = dict(kind='dropbox', remote='destination:', config=str(saved_config),
+                   digest=cloud_trash.configuration_digest(saved_config, 'destination:', 'dropbox'))
+    job = engine.transfers.create([source], output, 'replace', move=True, native_move=True, target_config=binding,
+                                  exports={str(source): drive.selection()})
+    exports = []
+
+    def export(selection, destination, _cancel, check):
+        check()
+        assert selection['stamp'][1] == drive.document['id']
+        content = io.BytesIO()
+        timestamp = 10 + 2 * len(exports)
+        with ZipFile(content, 'w') as output:
+            output.writestr(ZipInfo('word/document.xml', (2026, 12, 12, 0, 0, timestamp)), '<text>Fixture</text>')
+        exports.append((selection['relative'], content.getvalue()))
+        destination.write_bytes(content.getvalue())
+        return google_documents.snapshot(destination)
+
+    monkeypatch.setattr(google_documents, 'export', export)
+    return drive, engine, job, target, previous, saved_config, exports
+
+
+def test_native_cross_move_recovers_lost_reply_and_undoes_replacement(cross_move, tmp_path):
+    drive, engine, job, target, previous, _, exports = cross_move
+    drive.lose_response = True
+    with pytest.raises(SafetyError, match='Google operation not confirmed'):
+        resumable_copy.transfer(engine, job['id'])
+    assert target.read_bytes() == exports[0][1]
+    assert drive.document['title'].startswith('.OpenCommander-Recovery-') and len(drive.patches) == 1
+    assert engine.transfers.get(job['id'])['status'] == 'blocked'
+    reply = tmp_path / 'provider-revision.json'
+    reply.write_text(json.dumps(drive.document))
+    resume = '''import sys, json
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo
+from pytest import MonkeyPatch
+from test_google_relocation import FakeDrive
+from opencommander import google_documents, resumable_copy
+from opencommander.operations import FileEngine
+
+with MonkeyPatch.context() as patch:
+    drive = FakeDrive(Path(sys.argv[3]), patch)
+    drive.document = json.loads(Path(sys.argv[4]).read_text())
+    exports = []
+    def export(selection, path, cancel, check):
+        exports.append(selection['relative'])
+        with ZipFile(path, 'w') as output:
+            output.writestr(ZipInfo('word/document.xml', (2026, 12, 12, 0, 0, 58)), '<text>Fixture</text>')
+        return google_documents.snapshot(path)
+    patch.setattr(google_documents, 'export', export)
+    resumable_copy.transfer(FileEngine(sys.argv[1]), sys.argv[2])
+    assert len(exports) == 1 and not drive.patches
+'''
+    test_dir = Path(__file__).resolve().parent
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (test_dir.parent, test_dir))))
+    result = subprocess.run([sys.executable, '-c', resume, str(engine.state_dir), job['id'], str(drive.config), str(reply)],
+                            capture_output=True, text=True, env=env, timeout=10)
+    assert result.returncode == 0, result.stderr
+    reopened = FileEngine(engine.state_dir)
+    [operation] = reopened.history
+    assert len(drive.patches) == 1 and target.read_bytes() == exports[0][1]
+    assert not reopened.transfers.jobs() and operation['records'][0]['drive_source']['after']['id'] == drive.document['id']
+    reopened.undo(operation['id'])
+    assert target.read_bytes() == previous and not reopened.history
+    assert drive.document['title'] == 'Plan' and drive.document['id'] == 'google_native_id'
+    assert drive.document['mimeType'].endswith('.document') and len(drive.patches) == 2
+
+
+def test_native_cross_move_cancels_as_verified_copy_before_touching_source(cross_move, monkeypatch):
+    drive, engine, job, target, previous, _, exports = cross_move
+
+    def cancel(*_):
+        engine.cancel.set()
+        raise Cancelled('cancel before source retention')
+
+    monkeypatch.setattr(google_relocation, 'retain_exported_source', cancel)
+    with pytest.raises(Cancelled):
+        resumable_copy.transfer(engine, job['id'])
+    assert not drive.patches and drive.document['title'] == 'Plan'
+    assert target.read_bytes() == exports[0][1] and not engine.transfers.jobs()
+    reopened = FileEngine(engine.state_dir)
+    reopened.undo()
+    assert target.read_bytes() == previous and not reopened.history
+
+
+def test_native_cross_move_accepts_version_only_change_after_rechecking_export(cross_move, monkeypatch):
+    drive, engine, job, target, previous, _, exports = cross_move
+    publish = engine.publish
+
+    def advance_version(*args):
+        backup = publish(*args)
+        drive.document['version'] = '100'
+        return backup
+
+    monkeypatch.setattr(engine, 'publish', advance_version)
+    operation = resumable_copy.transfer(engine, job['id'])
+    assert operation['records'][0]['drive_source']['before']['version'] == '100'
+    assert len(drive.patches) == 1 and target.read_bytes() == exports[0][1]
+    engine.undo()
+    assert target.read_bytes() == previous and drive.document['title'] == 'Plan'
+
+
+def test_native_cross_move_refuses_a_retained_document_edited_after_lost_reply(cross_move):
+    drive, engine, job, target, _, _, exports = cross_move
+    drive.lose_response = True
+    with pytest.raises(SafetyError, match='Google operation not confirmed'):
+        resumable_copy.transfer(engine, job['id'])
+    drive.document.update(version='999', etag='"external-edit"', modifiedDate='2026-12-12T10:31:00Z')
+    reopened = FileEngine(engine.state_dir)
+    with pytest.raises(SafetyError, match='Google operation not confirmed'):
+        resumable_copy.transfer(reopened, job['id'])
+    assert len(drive.patches) == 1 and target.read_bytes() == exports[0][1]
+    assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+
+
+@pytest.mark.parametrize('change', ['destination_bytes', 'destination_scope', 'retained_revision'])
+def test_native_cross_move_undo_protects_later_changes(cross_move, change):
+    drive, engine, job, target, _, config, exports = cross_move
+    resumable_copy.transfer(engine, job['id'])
+    if change == 'destination_bytes':
+        target.write_bytes(b'newer edited destination')
+    elif change == 'destination_scope':
+        config.write_text('[destination]\ntype = dropbox\ndifferent_account = yes\n')
+    else:
+        drive.document['etag'] = '"revision-external-edit"'
+    reopened = FileEngine(engine.state_dir)
+    with pytest.raises(SafetyError):
+        reopened.undo()
+    assert len(drive.patches) == 1 and drive.document['title'].startswith('.OpenCommander-Recovery-')
+    assert target.read_bytes() == (b'newer edited destination' if change == 'destination_bytes' else exports[0][1])

@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und 16 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und 17 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -33,7 +33,7 @@ Linux-Desktop-Sitzung stehen aus.
 | WebDAV und pCloud | GVFS verwendet eine eindeutig passende WebDAV-Einbindung auch bei abweichendem abschliessendem Schrägstrich. Auf gewöhnlichen WebDAV-Freigaben verwendet Entfernen die Wiederherstellung auf der Freigabe. Bei erkannten pCloud-WebDAV-Orten führt die App zum Online-Ort mit Anbieter-Papierkorb. Die Linux-Live-Abnahme für SERVER-10 und SERVER-13 bleibt offen. |
 | Verbindungsstatus | Gespeicherte Cloud- und Serverprofile erscheinen bei den Geräten und Freigaben. Eine Cloud-Leseprüfung unterscheidet aktive, vorübergehend nicht erreichbare und neu anzumeldende Konten. Serverprofile und native Freigaben zeigen ihren Einbindungsstatus. „Neue Verbindung“ und „Erneut anmelden“ öffnen die Einrichtung für den ausgewählten Dienst. Die Linux-Paketprüfung für AUTH-12 bleibt offen. |
 | pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Eine ausdrücklich gestartete Neuanmeldung erhält einen eigenen Ort, damit alte Pfade und Aufträge an der ursprünglichen Verbindung bleiben. Der Live-Dateitest mit einem EU-Konto steht aus. |
-| Google-Dokumente | Die Dateiliste unterscheidet native Google-Dokumente von gewöhnlichen Dateien. F5 und „Öffnen mit“ exportieren das gewählte Dokument anhand seiner Google-ID. Die Ordnerkopie berücksichtigt native Dokumente, gewöhnliche Dateien und leere Verzeichnisse. Eine pausierte Kopie verwendet die geprüften Exportbytes wieder. Im selben vollständigen Drive-Ort arbeiten F2, F6 und Rückgängig am nativen Objekt. Providerübergreifende Verschiebungen nativer Dokumente und die Live-Abnahme von CLOUD-13 bis CLOUD-15 bleiben offen. |
+| Google-Dokumente | Die Dateiliste unterscheidet native Google-Dokumente von gewöhnlichen Dateien. F5 und „Öffnen mit“ exportieren das gewählte Dokument anhand seiner Google-ID. Die Ordnerkopie berücksichtigt native Dokumente, gewöhnliche Dateien und leere Verzeichnisse. Eine pausierte Kopie verwendet die geprüften Exportbytes wieder. Im selben vollständigen Drive-Ort arbeiten F2, F6 und Rückgängig am nativen Objekt. Bei F6 an einen anderen Ort prüft die Warteschlange die Exportdatei und behält das Original zur Rücknahme in Drive. Die Linux-Live-Abnahme von CLOUD-13 bis CLOUD-16 bleibt offen. |
 | Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
 | Ordner-Tabs und Hauptfenster | Bis zu zwölf Tabs pro Bereich mit getrenntem Verlauf und Wiederherstellung der Ordner beim App-Start. Die Namensspalte hat eine Mindestbreite. Die Orte-Scrollleiste liegt unter den Schaltflächen. Aktiver Rahmen, Baum-/Dateiüberschriften und beide Scrollausrichtungen folgen dem Hell-/Dunkelmodus. Die Linux-Paketprüfung für NAV-12 und PLACE-09 bleibt offen. |
@@ -212,8 +212,22 @@ Tokenwechsel, geänderte Revisionen und verlorene Antworten in beiden
 Richtungen ab. Auf macOS bestanden 97 gezielte Tests der Linux-Sammlung und
 95 der gemeinsamen Windows-Sammlung. Zwei POSIX-Fälle wurden dort übersprungen.
 Die Google-Antworten waren simuliert. Der Linux-Live-Nachtest am vollständigen
-Drive-Ort und providerübergreifende native Verschiebungen bleiben offen.
+Drive-Ort bleibt offen.
 [Drive-API für Metadatenänderungen](https://developers.google.com/workspace/drive/api/reference/rest/v2/files/patch)
+
+Bei CLOUD-16 bleiben nativer Quellbeleg, nachgewiesener Export am Ziel und
+gegebenenfalls die ersetzte Datei gemeinsam in der Historie. Der Quelltest
+beendete den Auftrag nach verlorener Google-Antwort in einem zweiten Prozess
+ohne weitere Google-Änderung. Er prüfte auch das Rückgängig mit Wiederherstellung
+der ersetzten Datei, Abbruch vor der Quellsicherung sowie Änderungen an den
+Zielbytes, der Zielkonfiguration und der gesicherten Google-Revision. Beim
+Vergleich von Office-Exporten zählen die Inhalte der Archiveinträge. Geänderte
+ZIP-Zeitstempel allein führen zu keinem Konflikt. Ein geändertes Zielprofil,
+einschliesslich geänderter Zugangsdaten, hält Fortsetzen oder Rückgängig an.
+Auf macOS bestanden 105 Tests der Linux-Sammlung und 103 der gemeinsamen
+Windows-Sammlung. Zwei POSIX-Fälle wurden dort übersprungen. Die Drive-Antworten
+waren simuliert und das Ziel lag auf dem lokalen Testvolume. Der Linux-Live-Test
+mit einem zweiten Cloud-Dienst steht aus.
 
 ## Frühere Referenz vom 10.10.2026
 

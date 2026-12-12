@@ -6,6 +6,7 @@ import http.client
 import json
 import re
 from pathlib import Path
+import tempfile
 import unicodedata
 from urllib.parse import urlencode
 
@@ -197,7 +198,7 @@ def change(session, before, title, parent):
     return after
 
 
-def relocate(engine, selection, source, target, target_relative, label, *, keep_both=False):
+def observe(engine, selection):
     stamp = selection['stamp']
     google_documents.require_type(stamp, native=True)
     google_documents.verify(selection, engine.cancel, engine.check_cancel)
@@ -206,6 +207,16 @@ def relocate(engine, selection, source, target, target_relative, label, *, keep_
         raise SafetyError(cloud_trash.CHANGED)
     before = session.revision(stamp[1])
     require_visible(session, selection['relative'], before)
+    return session, before
+
+
+def export_identity(engine, selection):
+    session, before = observe(engine, selection)
+    return dict(selection=selection, identity=session.identity, before=before)
+
+
+def relocate(engine, selection, source, target, target_relative, label, *, keep_both=False):
+    session, before = observe(engine, selection)
     parent_path, _, name = cloud_trash.relative_path(target_relative).rpartition('/')
     validate_component(name)
     suffix = source.name.removeprefix(before['title'])
@@ -249,8 +260,115 @@ def relocate(engine, selection, source, target, target_relative, label, *, keep_
         engine.finish(operation)
 
 
-def restore(engine, operation, record):
-    proof = record['drive_relocation']
+def verify_destination_scope(binding):
+    if binding is not None:
+        digest = cloud_trash.configuration_digest(Path(binding['config']), binding['remote'], binding['kind'])
+        if digest != binding['digest']:
+            raise SafetyError(cloud_trash.CHANGED)
+
+
+def same_export_metadata(left, right):
+    return all(left[key] == right[key] for key in left.keys() - {'version'})
+
+
+def identical_exports(left, right, suffix, check):
+    from zipfile import ZipFile, is_zipfile
+    from .operations import checked_members
+    if suffix.lower() not in ('.docx', '.xlsx', '.pptx', '.odt', '.ods', '.odp', '.odg') or not is_zipfile(left):
+        return google_documents.snapshot(left, check=check) == google_documents.snapshot(right, check=check)
+    if not is_zipfile(right):
+        return False
+    with ZipFile(left) as original, ZipFile(right) as observed:
+        entries = [sorted(checked_members(item), key=lambda member: member.filename) for item in (original, observed)]
+        if len(entries[0]) != len(entries[1]):
+            return False
+        for first, second in zip(*entries):
+            check()
+            if (first.filename, first.file_size) != (second.filename, second.file_size):
+                return False
+            with original.open(first) as previous, observed.open(second) as current:
+                while (block := previous.read(1024**2)):
+                    check()
+                    if block != current.read(len(block)):
+                        return False
+                if current.read(1):
+                    return False
+    return True
+
+
+def verify_frozen_export(session, revision, relative, frozen):
+    """Compare the revision's contents with the bytes that were published."""
+    require_visible(session, relative, revision)
+    parent, _, name = relative.rpartition('/')
+    row = matching(session.siblings(parent), name)
+    stamp = cloud_trash.selection_stamp(session.digest, row) if row else None
+    if stamp is None or stamp[1] != revision['id']:
+        raise SafetyError(cloud_trash.CHANGED)
+    selection = dict(session.selection, relative=relative, stamp=list(stamp))
+    with tempfile.TemporaryDirectory(prefix='verify-relocation-', dir=session.engine.state_dir) as workspace:
+        observed = Path(workspace) / 'payload'
+        engine = session.engine
+        google_documents.export(selection, observed, engine.cancel, engine.check_cancel)
+        if not identical_exports(frozen, observed, Path(name).suffix, engine.check_cancel):
+            raise SafetyError(cloud_trash.CHANGED)
+    confirmed = session.revision(revision['id'])
+    if not same_export_metadata(revision, confirmed):
+        raise SafetyError(cloud_trash.CHANGED)
+    return confirmed
+
+
+def retain_exported_source(engine, record, pin, frozen, recovery_key, verify_target):
+    current = record.get('drive_source')
+    session = DriveSession(pin['selection'], engine)
+    if session.identity != pin['identity']:
+        raise SafetyError(cloud_trash.CHANGED)
+    initial = pin['before']
+    observed = session.revision(initial['id'])
+    verified_source = False
+    if current is None:
+        relative = pin['selection']['relative']
+        parent, _, original_name = relative.rpartition('/')
+        suffix = original_name.removeprefix(initial['title'])
+        if not original_name.startswith(initial['title']) or not re.fullmatch(r'\.[A-Za-z0-9]{1,15}', suffix):
+            raise SafetyError(cloud_trash.CHANGED)
+        if not same_export_metadata(initial, observed):
+            raise SafetyError(cloud_trash.CHANGED)
+        observed = verify_frozen_export(session, observed, relative, frozen)
+        verified_source = True
+        title = '.OpenCommander-Recovery-' + recovery_key
+        name = title + suffix
+        if matching(session.siblings(parent), name):
+            raise SafetyError(cloud_trash.CHANGED)
+        current = dict(pin, before=observed, title=title, parent=observed['parent'],
+                       target_relative='/'.join(filter(None, (parent, name))))
+        with engine.history_lock:
+            record['drive_source'] = current
+            engine.save()
+    if current.get('after'):
+        if not same_export_metadata(current['after'], observed):
+            raise SafetyError(cloud_trash.CHANGED)
+    elif same_export_metadata(current['before'], observed):
+        if not verified_source:
+            observed = verify_frozen_export(session, observed, pin['selection']['relative'], frozen)
+        parent, _, name = current['target_relative'].rpartition('/')
+        if session.parent(parent) != current['parent'] or matching(session.siblings(parent), name):
+            raise SafetyError(cloud_trash.CHANGED)
+        current['before'] = observed
+        engine.save()
+        verify_target()
+        observed = change(session, observed, current['title'], current['parent'])
+        current['after'] = observed
+        engine.save()
+    elif not relocated(current['before'], observed, current['title'], current['parent']):
+        raise SafetyError(UNCONFIRMED)
+    # A lost reply is reconciled by native ID, revision metadata and export bytes.
+    confirmed = verify_frozen_export(session, observed, current['target_relative'], frozen)
+    verify_target()
+    current['after'] = confirmed
+    engine.save()
+
+
+def restore_proof(engine, proof, *, frozen=None):
     before = proof['before']
     saved = proof.get('after')
     session = DriveSession(proof['selection'], engine)
@@ -258,7 +376,9 @@ def restore(engine, operation, record):
         raise SafetyError(cloud_trash.CHANGED)
     current = session.revision(before['id'])
     source = proof['selection']['relative']
-    if current == before or (proof.get('undoing') and saved and relocated(saved, current, before['title'], before['parent'])):
+    unmoved = (frozen is not None and saved is None and
+               all(current[key] == before[key] for key in ('title', 'parent', 'mime')))
+    if current == before or unmoved or (proof.get('undoing') and saved and relocated(saved, current, before['title'], before['parent'])):
         require_visible(session, source, current)
     else:
         if saved is None:
@@ -266,7 +386,9 @@ def restore(engine, operation, record):
                 raise SafetyError(UNCONFIRMED)
             proof['after'] = saved = current
         if current != saved:
-            raise SafetyError(cloud_trash.CHANGED)
+            if frozen is None or not same_export_metadata(current, saved):
+                raise SafetyError(cloud_trash.CHANGED)
+            current = verify_frozen_export(session, current, proof['target_relative'], frozen)
         require_visible(session, proof['target_relative'], current)
         parent_path, _, name = source.rpartition('/')
         occupied = matching(session.siblings(parent_path), name)
@@ -276,5 +398,9 @@ def restore(engine, operation, record):
         engine.save()
         restored = change(session, current, before['title'], before['parent'])
         require_visible(session, source, restored)
+
+
+def restore(engine, operation, record):
+    restore_proof(engine, record['drive_relocation'])
     operation['records'].remove(record)
     engine.save()

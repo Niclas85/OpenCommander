@@ -1399,13 +1399,33 @@ class MainWindow(QMainWindow):
                        if entry.path in selected_paths}.values()
         native_documents = [entry for entry in entries if entry.google_native]
         from . import google_documents
-        if native_documents and move:
-            if len(native_documents) == len(paths):
+        native_move = bool(native_documents and move)
+        target_config = None
+        if native_move:
+            from . import cloud_trash
+            from .external_cloud import config_for, remote_for
+            if len(native_documents) != len(paths):
+                self.status.setText(google_documents.MOVE_REQUIRES_ORIGINAL)
+                return
+            target_profile = cloud_trash.location(self, directory)
+            if target_profile and all(cloud_trash.location(self, item.path) == target_profile for item in native_documents):
                 self.relocate_google_documents(native_documents, [directory / item.name for item in native_documents],
                                                'move', drop=drop)
-            else:
-                self.status.setText(google_documents.MOVE_REQUIRES_ORIGINAL)
-            return
+                return
+            if target_profile:
+                if target_profile.get('external'):
+                    self.status.setText('Zum Verschieben den in OpenCommander verbundenen Cloud-Ort öffnen. / '
+                                        'Move into an online location connected by OpenCommander.')
+                    return
+                try:
+                    config = config_for(self, target_profile)
+                    remote = remote_for(target_profile, '')
+                    kind = target_profile['kind']
+                    target_config = dict(config=str(config), remote=remote, kind=kind,
+                                         digest=cloud_trash.configuration_digest(config, remote, kind))
+                except SafetyError as error:
+                    self.status.setText(str(error))
+                    return
         from .transfer_store import verify_drop
         try:
             if drop is not None:
@@ -1424,7 +1444,7 @@ class MainWindow(QMainWindow):
             return
         try:
             exports, drive_files, drive_folders = {}, {}, {}
-            if not move:
+            if not move or native_move:
                 for entry in entries:
                     selection = google_documents.definition(self, entry, directory=entry.directory)
                     if selection is not None and entry.directory:
@@ -1458,7 +1478,8 @@ class MainWindow(QMainWindow):
                             guard['mount'] = None
             try:
                 job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move, drop=drop,
-                                                   exports=exports, drive_files=drive_files, drive_folders=drive_folders)
+                                                   exports=exports, drive_files=drive_files, drive_folders=drive_folders,
+                                                   native_move=native_move, target_config=target_config)
             except Exception as error:
                 self.status.setText(str(error))
                 return

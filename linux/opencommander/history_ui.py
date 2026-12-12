@@ -25,6 +25,15 @@ def describe(operation, german=True):
             lines.append(('Ziel: ' if german else 'Destination: ') + destination)
         if record.get('backup'):
             lines.append(('Ersetzte Datei gesichert: ' if german else 'Replaced file retained: ') + record['backup'])
+        if record.get('drive_source_restored'):
+            lines.append('Google-Original wiederhergestellt.' if german else 'Original Google document restored.')
+        elif record.get('drive_source'):
+            proof = record['drive_source']
+            if proof.get('after'):
+                title = 'Google-Original gesichert: ' if german else 'Original Google document retained: '
+            else:
+                title = 'Google-Quellsicherung prüfen: ' if german else 'Check Google source retention: '
+            lines.append(title + proof['target_relative'])
         if record.get('rename_pending'):
             lines.append('Umbenennen unterbrochen. Rückgängig prüft den Dateizustand.' if german else
                          'Rename interrupted. Undo checks the file state.')

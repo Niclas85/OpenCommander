@@ -104,8 +104,6 @@ def test_google_native_entry_exports_in_copy_and_open_with(window, app, monkeypa
 
     monkeypatch.setattr(google_documents, 'export', export)
     monkeypatch.setattr(integrations, 'invoke', invoke)
-    window.actions['move'].trigger()
-    assert 'Move the original' in window.status.text() and not window.engine.transfers.jobs()
     window.open_with_selected()
     wait(app, lambda: len(chooser) == 1)
     left.table.selectRow(0)
@@ -220,6 +218,42 @@ def test_native_google_relocation_from_the_visible_panel(window, app, monkeypatc
     wait(app, lambda: result.count() == 2)
     assert result.at(1)[0] is None and len(drive.patches) == 2
     assert drive.document['parents'] == [{'id': 'folder_left'}] and drive.document['title'] == 'Plan'
+
+
+def test_native_google_export_move_from_the_visible_panel(window, app, monkeypatch):
+    from opencommander import google_documents, history_ui
+    from opencommander.filesystem import Entry
+    from test_google_relocation import FakeDrive
+
+    left, right = window.panes
+    drive = FakeDrive(window.state_dir / 'drive-fixture.conf', monkeypatch)
+    cloud_root = window.state_dir.parent / 'drive-mount'
+    window.external_cloud_profiles = [dict(id='drive_fixture', name='Drive fixture', kind='drive', external=True,
+        mount_root=str(cloud_root), config_path=str(drive.config), remote_base='oc_drive:')]
+    source = cloud_root / 'left/Plan.docx'
+    stamp = tuple(drive.selection()['stamp'])
+    left.model.replace([Entry(source.name, source, False, cloud_stamp=stamp, google_native=True)])
+    left.table.selectRow(0)
+    window.activate(left)
+
+    def export(selection, target, *_):
+        assert selection['stamp'][1] == drive.document['id']
+        target.write_bytes(b'export payload')
+        return google_documents.snapshot(target)
+
+    monkeypatch.setattr(google_documents, 'export', export)
+    result = QSignalSpy(window.operation_finished)
+    window.actions['move'].trigger()
+    wait(app, lambda: result.count() == 1)
+    assert result.at(0)[0] is None and len(drive.patches) == 1
+    assert drive.document['title'].startswith('.OpenCommander-Recovery-')
+    target = right.directory / source.name
+    assert target.read_bytes() == b'export payload'
+    assert 'Google-Original gesichert' in history_ui.describe(window.engine.history[-1])
+    window.actions['undo'].trigger()
+    wait(app, lambda: result.count() == 2)
+    assert result.at(1)[0] is None and len(drive.patches) == 2
+    assert drive.document['title'] == 'Plan' and not target.exists()
 
 
 def test_repeating_copy_action_resumes_failed_job_instead_of_waiting_behind_itself(window, app, monkeypatch):

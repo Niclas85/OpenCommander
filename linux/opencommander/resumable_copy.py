@@ -355,6 +355,32 @@ def finish_move(engine, job, index, root, operation):
         engine.save()
 
 
+def native_destination(engine, job, index, root, operation):
+    """Keep an Undo-capable copy receipt before changing the Drive source."""
+    from .google_relocation import verify_destination_scope
+
+    binding = job.get('target_config')
+    verify_destination_scope(binding)
+    target = Path(root['target'])
+    proof = job.get('prepared_exports', {}).get(str(index))
+    if proof is None or target.lstat().st_size != proof['size'] or digest_file(engine, target) != proof['sha256']:
+        raise SafetyError('Der bestätigte Google-Export fehlt am Ziel. / Verified Google export missing at destination.')
+    record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
+    if record is None:
+        engine.record(operation, root['source'], target, 'copy', root.get('backup'), cancellable=True)
+        record = operation['records'][-1]
+    if record['snapshot'] is None or recorded_snapshot(record, target, engine.check_cancel) != record['snapshot']:
+        raise SafetyError('Ziel geändert; die Google-Quelle ist geschützt. / Destination changed; Google source protected.')
+    if record['backup']:
+        snapshot = recorded_snapshot(record, Path(record['backup']), engine.check_cancel)
+        if snapshot is None or ('native_backup_snapshot' in record and record['native_backup_snapshot'] != snapshot):
+            raise SafetyError('Sicherung der ersetzten Datei hat sich geändert. / Replaced-file backup changed.')
+        record['native_backup_snapshot'] = snapshot
+    record['native_destination'] = binding
+    engine.save()
+    return record
+
+
 def discard(engine, identifier):
     try:
         _discard(engine, identifier)
@@ -374,7 +400,7 @@ def _discard(engine, identifier):
         for guard in job['guards']:
             if guard['path'] == job['directory'] and mount_identity(guard['path']) != guard['mount']:
                 raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
-    for root in job.get('roots') or []:
+    for index, root in enumerate(job.get('roots') or []):
         if not root.get('staging') or root['status'] == 'done':
             continue
         stage = staging_for(job, root)
@@ -382,7 +408,11 @@ def _discard(engine, identifier):
             operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
             if operation is None:
                 operation = engine.begin('copy')
-            if not any(record['destination'] == root['target'] for record in operation['records']):
+            if job.get('native_move'):
+                # Cancellation stops the worker but the published export still
+                # deserves a verified Undo receipt. Its read is bounded by the export limit.
+                native_destination(engine.fork(), job, index, root, operation)
+            elif not any(record['destination'] == root['target'] for record in operation['records']):
                 # Cancellation must not spend hours hashing an already published
                 # folder. Retain its history, but never allow unverified undo.
                 with engine.history_lock:
@@ -414,11 +444,15 @@ def transfer(engine, identifier):
     engine.drive_tree = None
     try:
         engine.check_cancel()
-        from . import google_documents
+        from . import google_documents, google_relocation
         exports = job.get('exports', {})
         drive_folders = job.get('drive_folders', {})
-        if move and (exports or drive_folders):
+        native_move = job.get('native_move') is True
+        if (native_move and (not move or not exports or set(exports) != set(job['sources']))) or (
+                move and (drive_folders or (exports and not native_move))):
             raise SafetyError(google_documents.MOVE_REQUIRES_ORIGINAL)
+        if native_move:
+            google_relocation.verify_destination_scope(job.get('target_config'))
         for guard in job['guards']:
             actual_mount = mount_identity(guard['path'])
             if actual_mount != guard['mount']:
@@ -448,6 +482,11 @@ def transfer(engine, identifier):
             for index, source in enumerate(sources):
                 if str(source) in exports:
                     engine.report_transfer('planning', source.name)
+                    if native_move:
+                        pins = job.setdefault('native_source_pins', {})
+                        if str(index) not in pins:
+                            pins[str(index)] = google_relocation.export_identity(engine, exports[str(source)])
+                            store.save(job)
                     _, size = google_documents.job_source(engine, job, index, source)
                     totals[source] = (size, 1)
                 elif str(source) in drive_folders:
@@ -547,7 +586,7 @@ def transfer(engine, identifier):
                     stage = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=directory))
                 root.update(status='copying', staging=str(stage), target=str(target))
                 store.save(job)
-                if move and not exists(target):
+                if move and not native_move and not exists(target):
                     root['status'] = 'renaming'
                     store.save(job)
                     try:
@@ -605,10 +644,19 @@ def transfer(engine, identifier):
                     engine.transfer_metrics['files_done'] += root['files']
             engine.check_cancel()
             engine.report_transfer('verifying', source.name)
-            if not any(record['destination'] == str(target) for record in operation['records']):
-                engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy', root.get('backup'), cancellable=True)
-            if move and root['status'] in ('published', 'cleanup'):
-                finish_move(engine, job, index, root, operation)
+            if native_move:
+                record = native_destination(engine, job, index, root, operation)
+                pin = job.get('native_source_pins', {}).get(str(index))
+                if pin is None:
+                    raise SafetyError('Google-Quellbeleg fehlt. / Google source proof missing.')
+                engine.report_transfer('cleanup', source.name)
+                google_relocation.retain_exported_source(engine, record, pin, read_source, f'{identifier}-{index}',
+                    lambda: native_destination(engine, job, index, root, operation))
+            else:
+                if not any(record['destination'] == str(target) for record in operation['records']):
+                    engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy', root.get('backup'), cancellable=True)
+                if move and root['status'] in ('published', 'cleanup'):
+                    finish_move(engine, job, index, root, operation)
             root['status'] = 'done'
             store.save(job)
             if not root.get('backup'):
