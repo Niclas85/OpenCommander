@@ -111,17 +111,20 @@ def read_only_helper(name, data, cancel, *, timeout, heartbeat=None):
                 raise OSError('Ungültige Antwort beim Dateizugriff. / Invalid file access response.') from error
         raise Cancelled('Abgebrochen / Cancelled')
     finally:
-        if process.poll() is None:
-            process.kill()
-            try:
-                process.wait(timeout=0.25)
-            except subprocess.TimeoutExpired:
-                # A disconnected filesystem can hold a killed process in the
-                # kernel. Let Popen reap it once the filesystem returns.
-                pass
-        if process.poll() is not None:
-            process.stdin.close()
-            process.stdout.close()
+        stop_read_helper(process)
+
+
+def stop_read_helper(process):
+    if process.poll() is None:
+        process.kill()
+        try:
+            process.wait(timeout=0.25)
+        except subprocess.TimeoutExpired:
+            # A disconnected filesystem can hold a killed process in the
+            # kernel. Let Popen reap it once the filesystem returns.
+            return
+    process.stdin.close()
+    process.stdout.close()
 
 
 def socket_name(state):

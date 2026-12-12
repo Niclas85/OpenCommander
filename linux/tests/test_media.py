@@ -97,3 +97,39 @@ def test_online_media_cache_preserves_bytes_permissions_and_actual_limit(tmp_pat
     entry.size = 0
     with pytest.raises(RuntimeError, match='Could not download'):
         download_online(entry, tmp_path / 'too-large.mp4', threading.Event(), limit=1024)
+
+
+@pytest.mark.parametrize('finishes', [True, False], ids=['progress', 'stalled'])
+def test_online_media_progress_reads_bytes_before_the_helper_receipt(tmp_path, monkeypatch, finishes):
+    import sys
+    import threading
+    from opencommander import platform_support
+    from opencommander.filesystem import Entry
+    from opencommander.media import download_online
+
+    helper = tmp_path / 'slow_download.py'
+    helper.write_text('''import json, pathlib, sys, time
+request = json.load(sys.stdin)
+target = pathlib.Path(request['target'])
+target.write_bytes(b'first ')
+while not target.with_suffix('.ready').exists():
+    time.sleep(.01)
+with target.open('ab') as output:
+    output.write(b'second')
+print(json.dumps({'done': True, 'bytes': 12}))
+''', encoding='utf-8')
+    monkeypatch.setattr(platform_support, 'helper_command', lambda name: [sys.executable, str(helper)])
+    target = tmp_path / 'download.wav'
+    observed = []
+    entry = Entry('sample.wav', tmp_path / 'remote.wav', False, 12)
+    def progress(count, total):
+        observed.append((count, total))
+        if finishes and count == 6:
+            target.with_suffix('.ready').touch()
+    if finishes:
+        assert download_online(entry, target, threading.Event(), progress, idle_timeout=2) == target
+        assert observed == [(6, 12), (12, 12)] and target.read_bytes() == b'first second'
+    else:
+        with pytest.raises(TimeoutError, match='timed out'):
+            download_online(entry, target, threading.Event(), progress, idle_timeout=.5)
+        assert observed == [(6, 12)] and target.read_bytes() == b'first '

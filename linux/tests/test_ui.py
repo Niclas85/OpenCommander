@@ -1851,13 +1851,26 @@ def test_audio_opens_in_media_viewer_and_stops_on_close(window, app):
         output.setnchannels(1)
         output.setsampwidth(2)
         output.setframerate(8000)
-        output.writeframes(b'\x00\x00' * 8000)
+        output.writeframes(b'\x00\x00' * 24000)
     window.open_entry(Entry(path.name, path, False))
     viewer = window.preview_dialog
     wait(app, lambda: Path(viewer.player.source().toLocalFile()) == path)
-    assert viewer.play.isEnabled()
-    wait(app, lambda: viewer.player.duration() > 0)
+    assert viewer.play.isEnabled() and viewer.play.isVisible() and viewer.seek.isVisible()
+    wait(app, lambda: viewer.player.duration() > 0 and viewer.player.playbackState() == QMediaPlayer.PlayingState)
+    assert viewer.playback_clock.isVisible() and viewer.playback_clock.text().endswith(' / 0:03')
+    viewer.play.click()
+    wait(app, lambda: viewer.player.playbackState() == QMediaPlayer.PausedState)
+    from PySide6.QtWidgets import QAbstractSlider
+    viewer.seek.setPageStep(700)
+    viewer.seek.triggerAction(QAbstractSlider.SliderPageStepAdd)
+    wait(app, lambda: viewer.player.position() >= 700)
+    viewer.seek_to(viewer.player.duration() - 10)
+    viewer.play.click()
+    wait(app, lambda: viewer.player.mediaStatus() == QMediaPlayer.EndOfMedia)
+    viewer.play.click()
+    wait(app, lambda: viewer.player.playbackState() == QMediaPlayer.PlayingState and viewer.player.position() < 2000)
     viewer.shutdown()
+    wait(app, lambda: viewer.player.source().isEmpty())
     assert viewer.player.playbackState() == QMediaPlayer.StoppedState
     assert viewer.player.source().isEmpty()
     viewer.close()
@@ -4220,14 +4233,15 @@ def test_online_video_loading_progress_local_playback_and_cleanup(window, app, m
         assert not viewer.cancel_download.isHidden()
         assert 'MiB' in viewer.message.text()
         assert viewer.player.source().isEmpty()
-        cache = Path(viewer.media_cache.name)
+        assert viewer.media_cache is None
         release.set()
         wait(app, lambda: viewer.video.videoSink().videoFrame().isValid(), timeout=10)
         local = Path(viewer.player.source().toLocalFile())
+        cache = Path(viewer.media_cache.name)
         assert local.parent == cache and local.suffix == '.mp4' and local != source
         assert viewer.download_progress.isHidden()
         viewer.shutdown()
-        assert not cache.exists()
+        wait(app, lambda: not cache.exists())
     finally:
         release.set()
         viewer.close()
@@ -4236,18 +4250,88 @@ def test_online_video_loading_progress_local_playback_and_cleanup(window, app, m
 def test_online_video_cancel_keeps_player_empty(window, app, monkeypatch, tmp_path):
     from opencommander import media, filesystem
     monkeypatch.setattr(filesystem, 'remote_location', lambda path: True)
+    assigned = []
     def blocked(entry, target, cancel, report):
-        cancel.wait(3)
-        raise RuntimeError('Cancelled')
+        assigned.append(target)
+        assert cancel.wait(3)
+        target.write_bytes(b'result produced just after cancellation')
+        return target
     monkeypatch.setattr(media, 'download_online', blocked)
     viewer = media.MediaViewer(window, [filesystem.Entry('blocked.mp4', tmp_path / 'blocked.mp4', False)], 0)
     viewer.show()
-    cache = Path(viewer.media_cache.name)
+    wait(app, lambda: bool(assigned))
+    cache = assigned[0].parent
     viewer.cancel_download.click()
     wait(app, lambda: viewer.download_progress.isHidden())
     assert viewer.player.source().isEmpty()
     assert not cache.exists()
+    assert viewer.retry.isVisible() and 'abgebrochen' in viewer.message.text()
     viewer.close()
+
+
+def test_media_preview_retries_after_a_read_error(window, app, tmp_path):
+    from PySide6.QtGui import QColor, QImage
+    from opencommander.filesystem import Entry
+    from opencommander.media import MediaViewer
+    path = tmp_path / 'image.png'
+    path.write_bytes(b'invalid image')
+    viewer = MediaViewer(window, [Entry(path.name, path, False)], 0)
+    viewer.show()
+    wait(app, viewer.retry.isVisible)
+    image = QImage(10, 10, QImage.Format_RGB32)
+    colour = QColor('green')
+    image.fill(colour)
+    assert image.save(str(path))
+    viewer.retry.click()
+    wait(app, lambda: not viewer.current_image.isNull())
+    assert viewer.current_image.pixelColor(0, 0) == colour
+    assert viewer.retry.isHidden() and viewer.play.isHidden() and viewer.seek.isHidden() and viewer.playback_clock.isHidden()
+    viewer.close()
+
+
+@pytest.mark.parametrize('kind', ['onedrive', 'pcloud'])
+def test_preview_removal_uses_the_cloud_provider_trash(window, app, monkeypatch, kind):
+    from types import SimpleNamespace
+    from PySide6.QtGui import QColor, QImage
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import cloud_trash, filesystem, online_ui
+    from opencommander.media import MediaViewer
+    from opencommander.operations import FileEngine
+    profile = dict(kind=kind, id='oc_preview', name='Test Cloud')
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+    config.write_text(f'[oc_preview]\ntype = {kind}\n')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    root.mkdir(parents=True)
+    photo = root / 'Test.png'
+    image = QImage(16, 16, QImage.Format_RGB32)
+    image.fill(QColor('blue'))
+    assert image.save(str(photo))
+    original = photo.read_bytes()
+    row = dict(Name=photo.name, Path=photo.name, ID='test-image', Size=len(original), IsDir=False)
+    stamp = cloud_trash.selection_stamp(cloud_trash.configuration_digest(config, 'oc_preview:', kind), row)
+    entry = filesystem.Entry(photo.name, photo, False, len(original), cloud_stamp=stamp)
+    monkeypatch.setattr(filesystem, 'remote_location', lambda path: path == photo)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda *args, **kwargs: [row])
+    calls = []
+    original_run = cloud_trash.subprocess.run
+    def run(command, **kwargs):
+        if command[0] == 'fixture-rclone':
+            calls.append(command)
+            return SimpleNamespace(returncode=0)
+        return original_run(command, **kwargs)
+    monkeypatch.setattr(cloud_trash.subprocess, 'run', run)
+    monkeypatch.setattr(FileEngine, 'trash', lambda *args: pytest.fail('Unexpected local recovery operation'))
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+    viewer = MediaViewer(window, [entry], 0)
+    viewer.show()
+    assert viewer.delete_button.text() == window.tr_key('provider_trash')
+    wait(app, lambda: not viewer.current_image.isNull())
+    viewer.delete_button.click()
+    wait(app, lambda: bool(window.engine.history))
+    assert calls[0][-3:] == ['deletefile', '--', 'oc_preview:Test.png']
+    assert window.engine.history[-1]['label'] == 'provider_trash' and photo.read_bytes() == original
 
 
 def test_cloud_share_dialog_async_progress_result_and_cancel(window, app, monkeypatch):

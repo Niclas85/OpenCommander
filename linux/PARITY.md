@@ -70,6 +70,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Eigenschaften und Ordnergrösse | Auf Klick ermittelt die App die Ordnergrösse abbrechbar. Die Berechnung prüft vor und nach dem Lesen, ob der ausgewählte Ordner noch derselbe ist. Links und private Wiederherstellungsordner werden ausgelassen. Teilresultate nennen Grenze oder Lesefehler. Bei registrierten Cloud-Orten verwendet die Berechnung die Metadaten des Anbieters. Die Paketprüfung mit NAS und Cloud für PROP-03 bleibt offen. |
 | Dateien öffnen | Normale Dokumente gehen an die Standardanwendung. Linux verwendet dafür die asynchrone GIO-Übergabe aus dem Hosthelfer. Bei einer abgelehnten Übergabe bietet der Fehlerdialog die native Programmauswahl für dieselbe Datei an. Die Textvorschau begrenzt die gelesenen Bytes und erhält vollständige UTF-8-Zeichen bis zum Schnitt. Leertaste öffnet bei Ordnern und Archivcontainern die Eigenschaften. Die Linux-Paketabnahme für FILE-10 und MEDIA-10 steht aus. |
 | PDF-Vorschau | Die Leertaste öffnet lokale, archivierte und online gespeicherte PDFs im gemeinsamen Qt-Betrachter mit Seitenauswahl und Zoom. Passwortgeschützte PDFs lassen sich im Vorschaufenster entsperren. Auf Online-Pfaden zeigt die App den laufenden Download an und beendet ihn beim Schliessen. Qt-Quelltests prüfen Seiten, Zoom, Dateiübergabe, Abbruch und temporäre Kopien. Die Paketabnahme für MEDIA-10 ist offen. |
+| Medienvorschau | Audio und Video haben sichtbare Wiedergaberegler und starten nach dem Ende bei Bedarf erneut am Anfang. Der Betrachter zeigt während eines Online-Downloads bereits geschriebene Bytes, räumt verspätete Downloads auf und bietet nach Abbruch oder Ladefehler einen erneuten Versuch. Online-Entfernen ist als Anbieter-Papierkorb beschriftet. Die Linux-Paketabnahme für MEDIA-04 bis MEDIA-07 steht aus. |
 | Historie und OpenCommander-Papierkorb | Die Historie zeigt wie Build 709 vertikale Karten mit 50 Einträgen pro Seite. Der Orte-Eintrag „Papierkorb“ fokussiert die gefilterte Ansicht im Hauptfenster. Anbieter-Papierkörbe bleiben über ihren Link in der allgemeinen Historie erreichbar. Rückgängig bindet sich an die Vorgangs-ID. Bekannte Rücknahmekonflikte bleiben am Vorgang gespeichert und werden in Deutsch oder Englisch angezeigt. Die native Abnahme für TRASH-04, TRASH-06, TRASH-08 und TRASH-09 bleibt offen. |
 | Prüflisten im Paket | Der Linux-Build übernimmt die 182 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
 
@@ -135,6 +136,15 @@ Hilfsprozess. Kleine lokale Ordner und simulierte Cloud-Metadaten deckten
 symbolische Links, Wiederherstellungsordner, Teilresultate, Abbruch und den
 zwischenzeitlichen Austausch des ausgewählten Ordners ab. Die native Prüfung
 des Linux-Pakets mit NAS und Online-Konten steht aus.
+
+Für Medien, Vorschauen und angrenzende Cloud- und Pfadfälle bestanden auf
+dem Mac 63 Linux-Quelltests und 61 Tests der gemeinsamen Windows-Sammlung.
+Zwei POSIX-spezifische Fälle wurden in der Windows-Sammlung übersprungen.
+Getestet wurden eine kurze WAV, ein kleines MP4, verspätete Antworten,
+Fortschritt vor Abschluss des Hilfsprozesses und der Anbieter-Papierkorb
+mit simuliertem OneDrive und pCloud. Der erste Nachtest hing beim direkten
+Qt-Audiostopp. Nach der Umstellung auf Qt-Ereignisse bestanden Wiedergabe,
+Pause, Zeitleiste, Neustart der Wiedergabe und Schliessen in beiden Läufen.
 
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
