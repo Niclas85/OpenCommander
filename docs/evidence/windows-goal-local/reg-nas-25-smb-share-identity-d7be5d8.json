@@ -200,5 +200,12 @@
       "test_directory_removed": true
     },
     "observation": "Pressed Resume while the alternate SMB share held Q:, expanded the visible error details, restored the original share and pressed Resume on the same card. The EXE showed Completed at 100%."
+  },
+  "legacy_staging_cancellation_retest": {
+    "error": "Ursprüngliche SMB-Freigabe im alten Auftrag nicht gespeichert. Neuen Auftrag anlegen. Vorhandenen Zwischenstand manuell prüfen. / Original SMB share was not recorded in this older job. Start a new transfer and inspect any existing partial copy manually: Q:\\target",
+    "checkpoint_retained": true,
+    "source_retained": true,
+    "journal_retained": true,
+    "target_mount_probed": false
   }
 }
