@@ -1,0 +1,139 @@
+{
+  "runtime": {
+    "rclone.exe": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4",
+    "ffmpeg.exe": "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3"
+  },
+  "product_commit": "359bc5c",
+  "source_and_test_commit": "359bc5c",
+  "source_path": "suite-verified-source",
+  "archive_sha256": "c9bc755634ceafa1ba44c05eb650a6d245d5412aa2f21f3b865da5ac37cfd0b3",
+  "verified_files_hardlinked": 610,
+  "files_written_from_git_archive": 17,
+  "results": {
+    "passed": 954,
+    "skipped": 8,
+    "failure": 0,
+    "error": 0
+  },
+  "unique_test_ids": 962,
+  "partitions": 61,
+  "skipped": [
+    {
+      "test": "windows.tests.test_shared_online::test_gvfs_provider_detection_limits_rename_to_same_share",
+      "partition": 20,
+      "reason": "GVFS share namespaces are Linux-only; Windows uses UNC namespaces"
+    },
+    {
+      "test": "windows.tests.test_shared_operations::test_symlinks_are_preserved_not_traversed",
+      "partition": 22,
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "windows.tests.test_shared_operations::test_dangling_symlink_is_a_conflict",
+      "partition": 22,
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "windows.tests.test_shared_operations::test_transfer_reports_nested_file_and_byte_totals",
+      "partition": 23,
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "windows.tests.test_shared_resume::test_completed_files_in_folder_are_verified_not_recopied",
+      "partition": 26,
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "windows.tests.test_shared_resume::test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+      "partition": 27,
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "windows.tests.test_shared_server_connections::test_keyring_payload_not_in_command",
+      "partition": 30,
+      "reason": "Linux Secret Service subprocess; native Windows credentials tested separately"
+    },
+    {
+      "test": "windows.tests.test_shared_vfs_cache_recovery::test_pending_full_cache_upload_survives_runtime_upgrade",
+      "partition": 49,
+      "reason": "Windows compatibility test requires a previous rclone binary"
+    }
+  ],
+  "failures": [],
+  "errors": [],
+  "junit_sha256": {
+    "shard-01.xml": "968a57bd764602bcaf708a014ee857866bdd80e611061804662eba5ece2242e8",
+    "shard-02.xml": "48716c8b1890e782dc547527a2436b662b82492f467b1d99f0f0eccb992354a1",
+    "shard-03.xml": "301477f5afc23435b41082fd9eb956b8c007c2af35c29eff8fca988358711675",
+    "shard-04.xml": "49b7a16a31551508474d604a9dddd7d8b58dd51d851e481aada667a0e3605c9a",
+    "shard-05.xml": "4fdc580d0d854fe11a35d2fb3e896570756e2c2bb0ca46b0380d4c1af49bea8d",
+    "shard-06.xml": "4663e3c45b027850325febbe0e46eb9ce6d4a467a84333ae6140dcd64dcdcb1e",
+    "shard-07.xml": "d544a58a1406ab0ee9f0657c4784667db520c0de8ab9bee00a5288518cfcbc23",
+    "shard-08.xml": "1e3a74616f6b2c7e1a074fd723e1a37f1e1c126b33deea770299ba8e3edbcc96",
+    "shard-09.xml": "c8d65b8e875c3e6ead2a1c41be272fb0254288c0eafdd3d7a8253ccb28fba7cf",
+    "shard-10.xml": "4898f9658e11d3d521c9370cf0b61af108a69d1bfee0e02d4137acb3dbfef114",
+    "shard-11.xml": "0d024084393adfc48b6cae0f3f1d95ba843e348da6795e40c3ac9a600cc01091",
+    "shard-12.xml": "f95440edd8ded998756fa8ba8ad8bc8abfa1b0fb92276bb2da3dd3255bd1c8de",
+    "shard-13.xml": "5356b5ac6a148f6156d01963a6612e258f08fbe32bc5fa532966b172c7d6a4c1",
+    "shard-14.xml": "b18e0dbb81c71e5258f0a0b787374773a039016bbe573d111d7addb773a3db2b",
+    "shard-15.xml": "743605ae445bc3186b520d4b59670a9412b9774a85d9a3b0168211aae0609c66",
+    "shard-16.xml": "e35d407c83b7cc41c07c5aa3188be144e3126654753696db92a30c305c307e59",
+    "shard-17.xml": "1aca291b1044ae5c9acc564176b06ec8a6ba73b1aa7721f2c12a0ea2a576d52c",
+    "shard-18.xml": "12ba2767dc7c5c5d006c3fedc369aaa1fa34b4a686a227d76285ad3a24e07990",
+    "shard-19.xml": "9c5fb5dace869fd36952d3764c4f6b166e0151fbe6b63292f22c2e3202cfa452",
+    "shard-20.xml": "d1601b077ef3509926aca725aaf96a32663279b477c55bc5971a055f2fad331e",
+    "shard-21.xml": "52720c44eaadfbb144440f3abf16326d68498d0b68d32684dc164a00a6f7314c",
+    "shard-22.xml": "bd2a83d78d651f3dcc36e351704f63f47fcaa4a77f04620c2623a786b60d51ef",
+    "shard-23.xml": "8b3dae8ebe43c4d3fb555a9ecd95826b175be139f9091ff21e0b7b28409b534e",
+    "shard-24.xml": "3678f2baef44a2b29b200969f5f3d33cdbb00d2a5f972578b875722a29857a7a",
+    "shard-25.xml": "fb467fe6326e132964355ce4a40adf4a45f032f3a610757f72e0b3e6c48079d8",
+    "shard-26.xml": "604de766c93ab05c6ca720a10d976557efcbc1398b6ae52a84a6a746dccf8067",
+    "shard-27.xml": "d16b95a63fdfc60f518f055bd56b41e07528b7544ac478ca0c272de5ca71d71a",
+    "shard-28.xml": "abf17bf6480645b4302beaab10e9fa1c01597237795b55d1294ee2d3cb8d4fed",
+    "shard-29.xml": "98071748ecfa4aa8dd9348d0a8ffffc20f3de1009c8dc8f961a01a109e2afe1a",
+    "shard-30.xml": "ed895e9c1323f068b23c137c684e797f36aeeab3db7fc8001a1d0c3c5d2837ef",
+    "shard-31.xml": "aa5e3b02c620a1a87c1b642b3c09ae7d252c2175c9b954167ddc4648ce702e34",
+    "shard-32.xml": "18b00edf94f5b03e82631ac258715106a7b83182158446b5c343262fdca7b9f0",
+    "shard-33.xml": "31d5c4acc47ac756fc9309d907d64050709d663e4822ded95b1fc0b981684265",
+    "shard-34.xml": "c91dca4c9bf766f3fbd3a52bc6c199a60439504501e591ca2fd072b89bfce0a4",
+    "shard-35.xml": "cd1e897262781529830b8b94cc76a13e7911ed9deb1c818ba9aae4ef71dc5ebb",
+    "shard-36.xml": "8cc45ccdec27fac0863ce30c8dbe3420866b4f809a9a34f10930a3221968a9b8",
+    "shard-37.xml": "ab2f27e2f69ebbebe3e50fad12ffb37ea89afcdc75ed0dac495a8c9f6c92e51e",
+    "shard-38.xml": "94772ce46b4a083c1bf392ac12d229ce57edbe4d2c0d45101b513339ae2d3650",
+    "shard-39.xml": "ef2dfab7492b59e05b1f9b8dd736677c15f4ad53d7cf88004e09d4897b5024ce",
+    "shard-40.xml": "6bd46b470cd63a97fc90d473915e4f0e478d470148aa7b08639446cee28d1300",
+    "shard-41.xml": "1e23d48e17ad961f95fc2d05d525c91e25ff6d462898966afafb08809986f461",
+    "shard-42.xml": "42b234ce17889d0cfb87e886bf4fc6b1c53d581a85a0134ac22969c83d3fc7bb",
+    "shard-43.xml": "f7c843a0ce64b3c990e7ab09b32b66a23fafd2e3a13f9afad1245c786c513f60",
+    "shard-44.xml": "795148947afd531bf148c60b9315ccfb419e4744d55ae316518f32cf5a4b203c",
+    "shard-45.xml": "7d48dee6ba15e69970fe42cc098b0dddde893a80bf67c6bfac8a1a0dd3b86525",
+    "shard-46.xml": "b0ffe52229428f62a4ad8c73b1eb5ae8fd9b9adcf28f5279f352ed0111806732",
+    "shard-47.xml": "64a88e3e9518d8acee29ef80f210d7100694ac5cfde1c065d5f73624ec031879",
+    "shard-48.xml": "d178ab7a75ee964c1e822ba482ed10bf66ccde9cab0aa7d1b17ad3e71a13a429",
+    "shard-49.xml": "6f6d2ba94e39ed0a52b1689ef92fd3ad5e7f7256cddf4b5855155c813c8fe5b1",
+    "shard-50.xml": "dfead4d2076a7db79899eea56113b0ba7294bad69d39474611f17d56db79c9e1",
+    "shard-51.xml": "f988f1d6f192e2541a9bc598aaed06fa92b3aa5d6c578dfa82fb83eab9e65883",
+    "shard-52.xml": "08fc295e39f2c99756a16ec1aff11120970f920627aab1d015399d148db379d5",
+    "shard-53.xml": "9a6aba519d61f90d33d531b697d2c3c2f017574c78d254ca51b5f91034960dc8",
+    "shard-54.xml": "0bbae04e759926c20a0e765f492429598f8eb513eb802df779afcf5a4f05e442",
+    "shard-55.xml": "e47df44e91a4a8ccdabdd44337b354ab233e549e99cac9a0f3870e46e89cf1ff",
+    "shard-56.xml": "6dfa1e8b3138bd37f75a6e73c43285759dcfc62c2e2911c8190cb65058ff24c5",
+    "shard-57.xml": "6c6ca4fcbeea21ebede281072615a279288fb8ddc300df820f725f970eb75577",
+    "shard-58.xml": "2698298b927c6b81a564b133cc3cb044da1601310070a037d5e3f4983379371e",
+    "shard-59.xml": "dae9a4e84437588b2634d1dd4923fc263e056d04d708f8912b977a7d6f223122",
+    "shard-60.xml": "5d5719e67e4200dee1828a1ee1f3760ea8bc28268dd64d9960625b22a3b2a557",
+    "shard-61.xml": "e41f6bebd23c07f8ca4768a33fa64b162289f208b4654931cfd5c69a75cc0132"
+  },
+  "rclone_upgrade_recheck": {
+    "passed": 1,
+    "previous_version": "1.75.1",
+    "junit": "build/qa-smb-streams-359bc5c/rclone-upgrade-recheck.xml",
+    "sha256": "793aa8be3adcb8ff6217c53bec56774ed15ca1f07d5b4008d3bbc3bea4e30a5e",
+    "previous_sha256": "033eee51c9ad47c2de2624b6674d355274BCD6CF0027A5F85DB4437BA24AE81C"
+  },
+  "unpacked_package": {
+    "file_count": 677,
+    "exe_sha256": "c7202819159706414bf3f3e76ca652ede0bd7a8841d5f7112c492cfd0fbe3c41",
+    "manifest_sha256": "42e0866373ed753361266dd5368accdeba634672cc37fad31cd53415a6cdda04"
+  }
+}
