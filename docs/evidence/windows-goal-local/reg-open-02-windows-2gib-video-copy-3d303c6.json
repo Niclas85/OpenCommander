@@ -1,0 +1,24 @@
+{
+  "case": "REG-OPEN-02",
+  "state": "passed",
+  "video_build": "3d303c6",
+  "text_exe_live_evidence": "reg-open-02-cloud-default-open-c75847e.json",
+  "video_filesystem_retest": {
+    "bytes": 2147483649,
+    "provider": "controlled source with real sparse NTFS file",
+    "video_preview_status": "Online-Medium zu groß / Online media too large (limit 2048 MiB)",
+    "media_helper_spawned": false,
+    "sha256": "4eb0e47a6f4bf226f5e5085881e47e52d96ad9740bbfd9d6af4591bc023d85c7",
+    "markers_match": true,
+    "destination_allocated_bytes": 2147483649,
+    "picker": "controlled response after verified native filesystem copy",
+    "target_fixture": "Ordinary NTFS destination, real app copy and publication without a storage adapter.",
+    "cancelled_picker_left_local_copy": true
+  },
+  "video_preview_screenshot": {
+    "path": "build/qa-gdoc-binary-3d303c6/oversized-video-preview.png",
+    "sha256": "b54a30fc91996c4e165a9962836be526bb41f5a6ad838f48b3ef403c63b0c6ea"
+  },
+  "package_sha256": "5e9578a1e1d447026b326020cbd28cf7c7b8c4d9ba0aac81ae3f706beb16dd2d",
+  "test_scope": "The controlled provider source was a 2 GiB plus one byte sparse test file with boundary markers and an MP4 extension. The prep logic rejected preview by size, then Open with copied all bytes to an ordinary NTFS file and delivered the saved path to a controlled app picker. Playback was outside the check."
+}

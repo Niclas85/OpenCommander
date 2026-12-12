@@ -1,0 +1,135 @@
+{
+  "case": "REG-GDOC-07",
+  "state": "passed",
+  "build": "3d303c6",
+  "baseline": {
+    "build": "752c94b",
+    "evidence": "reg-gdoc-07-native-docx-windows-752c94b.json",
+    "native_copy_problem": "F5 reached ordinary byte copying before recognising the native document and then failed with Source changed while copying."
+  },
+  "verified_behaviour": "The ordinary Windows managed Drive copy records the provider IDs and types. It matches the staged binary data against the independent provider checksum before publication and rechecks the provider listing.",
+  "live_package_matched_ui": {
+    "ordinary_source_and_copy_sha256": "6b86d93043327c70009bc40fdbe903604dba8f99ba846fa594241c4f4c82ec9b",
+    "rclone_native_hidden_by_skip_gdocs": true,
+    "same_visible_name_different_provider_ids": true,
+    "rclone_visible_metadata": {
+      "Native": {
+        "Name": "test.docx",
+        "MimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "Size": -1,
+        "IsDir": false
+      },
+      "Binary": {
+        "Name": "test.docx",
+        "MimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "Size": 1087,
+        "IsDir": false
+      }
+    },
+    "native_f5_silently_exported": false,
+    "native_f5_notice": "Google-Dokument muss ausdrücklich exportiert werden. «Öffnen mit …» verwenden / A native Google document requires an explicit export. Use Open with: C:\\Users\\nikki\\AppData\\Local\\Temp\\oc-qa-gdoc-live-eghtiuv7\\state-online-mounts\\oc_8419c533636c4608b0c7f36e0b721a44\\Native\\test.docx",
+    "native_file_rejected_before_staging": true,
+    "binary_folder_sha256_matches": true,
+    "native_folder_rejected_before_staging": true,
+    "native_folder_error": "Google-Dokument muss ausdrücklich exportiert werden. «Öffnen mit …» verwenden / A native Google document requires an explicit export. Use Open with: C:\\Users\\nikki\\AppData\\Local\\Temp\\oc-qa-gdoc-live-eghtiuv7\\state-online-mounts\\oc_8419c533636c4608b0c7f36e0b721a44\\Native\\test.docx",
+    "explicit_export_dialog_title": "Export Google document as DOCX",
+    "explicit_export_text_matches": true,
+    "picker_cancel_kept_docx": true,
+    "window_screenshot_saved": true,
+    "original_object_ids_types_and_metadata_unchanged": true,
+    "existing_profile_settings_unchanged": true,
+    "product_commit": "3d303c6",
+    "exe_sha256": "5e9578a1e1d447026b326020cbd28cf7c7b8c4d9ba0aac81ae3f706beb16dd2d",
+    "matched_modules": {
+      "ui": "00ada56d92b9c19fbce585726e4750c877a53d6684d77ffe10aef9a541b9bc34",
+      "operations": "7bdf817d52a6471d85b0250652826a77923b17314971d7fc94ecb87cceb39b5c",
+      "cloud_trash": "7c07c932ef7ea561cb4408657994fcc8e81a8cc7a364b58d958694fdebbb92c0",
+      "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+      "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+      "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+      "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+      "resumable_copy": "c4a9b5ace8a1989ea0ea5b41cb9a608da7d888a12a278262613d6b8daaca4f0a",
+      "transfer_store": "e0a3cc4f0e4aacd252b9fa4369886744601713a9a0d029cfc1e218a3bc71d517"
+    },
+    "only_owned_fixtures_removed": true
+  },
+  "unpacked_exe": {
+    "ordinary_source_and_copy_sha256": "7c11e751cab81e2b7544c825286ab3f2783699f922420f4547c3e8f82807909d",
+    "rclone_native_hidden_by_skip_gdocs": true,
+    "same_visible_name_different_provider_ids": true,
+    "rclone_visible_metadata": {
+      "Native": {
+        "Name": "test.docx",
+        "MimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "Size": -1,
+        "IsDir": false
+      },
+      "Binary": {
+        "Name": "test.docx",
+        "MimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "Size": 1087,
+        "IsDir": false
+      }
+    },
+    "blocked_before_staging": true,
+    "error": "Google-Dokument muss ausdrücklich exportiert werden. «Öffnen mit …» verwenden / A native Google document requires an explicit export. Use Open with: C:\\Users\\nikki\\AppData\\Local\\Temp\\oc-qa-gdoc-exe-0cawo9ig\\state-online-mounts\\oc_8419c533636c4608b0c7f36e0b721a44\\Native\\test.docx",
+    "verified_exe_sha256": "5e9578a1e1d447026b326020cbd28cf7c7b8c4d9ba0aac81ae3f706beb16dd2d",
+    "product_commit": "3d303c6",
+    "source_ids_and_contents_unchanged": true,
+    "existing_profile_settings_unchanged": true,
+    "only_owned_fixtures_removed": true
+  },
+  "controlled_provider_changes": {
+    "cases": [
+      "File selected as binary, same provider ID changes type before publication.",
+      "Files inside a selected directory change the provider type before publication."
+    ],
+    "assertions": [
+      "No destination published or success record while changed.",
+      "Same durable job finishes after original returns.",
+      "Verified binary data restored without an extra copy or history record."
+    ]
+  },
+  "focused_tests": {
+    "passed": 99,
+    "skipped": 2,
+    "junit": "build/qa-gdoc-binary-3d303c6/focused.xml",
+    "sha256": "5a42df68af317c976daeb1f68802f0ea4a35563569e74f3d374bf9cf52e1eda8"
+  },
+  "package": {
+    "product_commit": "3d303c6",
+    "baseline_manifest_sha256": "95e78f0a9d676cf57241cf2f36888c98ba8ec98c68da42b42090a04c3a4ae9fb",
+    "unpacked_manifest_sha256": "79ef01860d3776b0674ed191841420126f9ce2e38cd728693ffcc3d8a9e882ed",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "5e9578a1e1d447026b326020cbd28cf7c7b8c4d9ba0aac81ae3f706beb16dd2d",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash"
+        ],
+        "sha256": "5e9578a1e1d447026b326020cbd28cf7c7b8c4d9ba0aac81ae3f706beb16dd2d"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash"
+        ],
+        "sha256": "7a5fbef43d5420c3e39f5b02b645299a135a88cacea84631ee076929919d247b"
+      }
+    }
+  },
+  "zip": {
+    "commit": "3d303c6",
+    "files": 677,
+    "zip_sha256": "c202a66b1580690589ebb4125edd2240077502c1162556a67e4b60add4bc067c",
+    "zip_bytes": 115175965,
+    "exe_sha256": "5e9578a1e1d447026b326020cbd28cf7c7b8c4d9ba0aac81ae3f706beb16dd2d",
+    "manifest_sha256": "79ef01860d3776b0674ed191841420126f9ce2e38cd728693ffcc3d8a9e882ed"
+  },
+  "screenshot": {
+    "path": "build/qa-gdoc-binary-3d303c6/gdoc-after-explicit-export.png",
+    "sha256": "fa834624e29a5dc6765a75188c4aff355ef84292cd3ba17acf98828e3675c8e1"
+  },
+  "visible_retest_fixture_note": "Drive fixtures were removed. Windows briefly held the local test SQLite queue open. Automatic review blocked the separate recursive cleanup command for that isolated directory. No existing app profile was involved.",
+  "outside_case": "A durable, explicitly authorised native export in the transfer queue and cross-provider move is covered by the separate REG-GDOC-01–06 cases."
+}
