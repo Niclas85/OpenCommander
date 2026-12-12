@@ -2314,8 +2314,14 @@ class MainWindow(QMainWindow):
         de = self.language == 'de'
         downloads = QStandardPaths.writableLocation(QStandardPaths.DownloadLocation)
         default = Path(downloads or Path.home()) / entry.name
-        title = ('Dateikopie speichern' if de else 'Save file copy') if selection is not None else (
-            'Archivkopie speichern' if de else 'Save archive copy')
+        if (selection is not None and len(entry.provider_version) == 5
+                and entry.provider_version[4] == 'application/vnd.google-apps.document'
+                and entry.path.suffix.casefold() == '.docx'):
+            title = 'Google-Dokument als DOCX exportieren' if de else 'Export Google document as DOCX'
+        elif selection is not None:
+            title = 'Dateikopie speichern' if de else 'Save file copy'
+        else:
+            title = 'Archivkopie speichern' if de else 'Save archive copy'
         filename, _ = QFileDialog.getSaveFileName(
             self, title, str(default), options=QFileDialog.Option.DontConfirmOverwrite)
         if not filename:

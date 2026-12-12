@@ -60,10 +60,11 @@ def provider_for(main, path):
     return None
 
 
-def version(row):
+def version(row, *, kind=None):
     """Keep backend metadata used to re-identify the displayed object."""
     metadata = row.get('Metadata')
-    revision = metadata.get('icloud-etag') if isinstance(metadata, dict) else None
+    field = 'content-type' if kind == 'drive' else 'icloud-etag'
+    revision = metadata.get(field) if isinstance(metadata, dict) else None
     return (row.get('ID'), row.get('IsDir'), row.get('Size', 0), row.get('ModTime', ''), revision)
 
 
@@ -148,7 +149,8 @@ def _parent_rows(binary, config, selection, cancel, deadline=None):
     parent = str(PurePosixPath(selection.relative).parent)
     command = [binary, '--config', str(config), 'lsjson', remote_for(selection.profile, '' if parent == '.' else parent),
                '--no-mimetype', '--contimeout', '8s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
-    if selection.profile['kind'] == 'iclouddrive':
+    kind = selection.profile['kind']
+    if kind == 'iclouddrive' or (os.name == 'nt' and kind == 'drive'):
         command.append('--metadata')
     return query(command, cancel, time.monotonic() + 26 if deadline is None else deadline, environment=_environment())
 
@@ -161,7 +163,7 @@ def _current_item(binary, config, selection, cancel, *, exact_version=True, dead
                and unicodedata.normalize('NFC', row['Name']).casefold() == expected]
     if len(matches) != 1 or matches[0].get('Path') != selection.name:
         raise SafetyError(_CHANGED)
-    observed = version(matches[0])
+    observed = version(matches[0], kind=selection.profile['kind'])
     if observed[:2] != selection.version[:2] or (exact_version and observed != selection.version):
         raise SafetyError(_CHANGED)
     return matches[0]

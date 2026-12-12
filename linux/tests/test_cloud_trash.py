@@ -163,3 +163,22 @@ def test_onedrive_trash_checks_path_from_provider_root(drive, monkeypatch, remot
     operation = cloud_trash.move_to_trash(main, engine, [(selection, entry)])
     assert calls == [graph_path]
     assert operation['records'][0]['destination'] == 'OneDrive'
+
+
+
+def test_verified_drive_read_rejects_changed_content_type(drive, monkeypatch):
+    from dataclasses import replace
+    from threading import Event
+
+    main, _, _, original, info = drive
+    binary = dict(info, Metadata={
+        'content-type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    })
+    native = dict(info, Metadata={'content-type': 'application/vnd.google-apps.document'})
+    selection = cloud_trash.select(main, replace(original, provider_version=cloud_trash.version(binary, kind='drive')))
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args: [binary])
+    cloud_trash.verify_read_selection(main, selection, Event())
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args: [native])
+    with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+        cloud_trash.verify_read_selection(main, selection, Event())

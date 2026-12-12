@@ -271,7 +271,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     command = [binary, '--config', config_path,
                'lsjson', remote, '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
                '--retries', '1', '--low-level-retries', '1']
-    if os.name == 'nt' and profile['kind'] == 'iclouddrive' and not profile.get('external'):
+    if os.name == 'nt' and profile['kind'] in ('drive', 'iclouddrive') and not profile.get('external'):
         command.append('--metadata')
     from .cloud_listing import CloudListings, CloudRows
     # One cache per window/profile session; no credentials or listings on disk.
@@ -292,7 +292,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
             modified = 0
         provider_id = row.get('ID')
         result.append(Entry(name, Path(directory) / name, row['IsDir'], max(0, row.get('Size', 0)), modified,
-                            provider_id=provider_id if isinstance(provider_id, str) else '', provider_version=provider_version(row)))
+                            provider_id=provider_id if isinstance(provider_id, str) else '', provider_version=provider_version(row, kind=profile['kind'])))
     return CloudRows(result, rows.warning, expires_at=rows.expires_at)
 
 
