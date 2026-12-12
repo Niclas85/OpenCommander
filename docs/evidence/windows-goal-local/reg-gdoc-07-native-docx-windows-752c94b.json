@@ -1,0 +1,118 @@
+{
+  "case": "REG-GDOC-07",
+  "outcome": "partial",
+  "expected": "A verified native Google document is explicitly exported when chosen and cannot substitute for a regular binary with the same visible name during a verified read.",
+  "prior_exe_matched_windows_qt_and_live_drive": {
+    "ordinary_source_and_copy_sha256": "b0113bb2761f8cf96d29815cfe1c4bbcb7b20ebe9e9b99b83ee2def2e3f70c4a",
+    "rclone_native_hidden_by_skip_gdocs": true,
+    "same_visible_name_different_provider_ids": true,
+    "rclone_visible_metadata": {
+      "Native": {
+        "Name": "test.docx",
+        "MimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "Size": -1,
+        "IsDir": false
+      },
+      "Binary": {
+        "Name": "test.docx",
+        "MimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "Size": 1087,
+        "IsDir": false
+      }
+    },
+    "native_f5_silently_exported": false,
+    "native_f5_notice": "Quelle während Kopie geändert / Source changed while copying: \\\\?\\C:\\Users\\nikki\\AppData\\Local\\Temp\\oc-qa-gdoc-live-nia27wzt\\state-online-mounts\\oc_8419c533636c4608b0c7f36e0b721a44\\Native\\test.docx",
+    "explicit_export_dialog_title": "Save file copy",
+    "explicit_export_text_matches": true,
+    "picker_cancel_kept_docx": true,
+    "window_screenshot_saved": true,
+    "original_object_ids_types_and_metadata_unchanged": true,
+    "existing_profile_settings_unchanged": true,
+    "product_commit": "c75847e",
+    "exe_sha256": "068b56f7bf4f8d884f4b2fc9f6083303048cb8e10ee529f2da476ce5503d3e45",
+    "matched_modules": {
+      "ui": "471c6a1bd312747d94f262f40a034faf77b2a3a6a9cecdaeeeebda00ee174404",
+      "operations": "7bdf817d52a6471d85b0250652826a77923b17314971d7fc94ecb87cceb39b5c",
+      "cloud_trash": "bbb36d26609fe6014f41931eb15abde30d409f62ffa5d1ed8a07a64cd71357d4",
+      "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+      "online_ui": "bfc789b1a642b0f420e17dd07ab9334f72f99d50a6c45e28ccfa484c07eb3f01",
+      "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+      "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859"
+    },
+    "only_owned_fixtures_removed": true
+  },
+  "native_exe_live_retest": {
+    "ordinary_source_and_copy_sha256": "4486a7efac99abf9af82a6978306d589382d57079a954ef2334ac7a42e303644",
+    "rclone_native_hidden_by_skip_gdocs": true,
+    "same_visible_name_different_provider_ids": true,
+    "rclone_visible_metadata": {
+      "Native": {
+        "Name": "test.docx",
+        "MimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "Size": -1,
+        "IsDir": false
+      },
+      "Binary": {
+        "Name": "test.docx",
+        "MimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "Size": 1087,
+        "IsDir": false
+      }
+    },
+    "exported_docx_sha256": "bc20388791c2df2fdeffdcb97cb00ced416e63b277c88f50c7c5b47f9728befb",
+    "exported_docx_text_matches": true,
+    "verified_exe_sha256": "f78510858cb8e2b5a44b9744d841b1f03f0e0a26a85e59d3d756d4f5041ece36",
+    "product_commit": "752c94b",
+    "source_ids_and_contents_unchanged": true,
+    "existing_profile_settings_unchanged": true,
+    "only_owned_fixtures_removed": true,
+    "actual_dialog_title": "Export Google document as DOCX",
+    "windows_one_time_app_picker_visible": true,
+    "escape_left_exported_copy": true
+  },
+  "same_id_provider_type_change_control": "The verified-read test keeps display name, ID, timestamp and size equal, changes only provider content type, and requires rejection.",
+  "focused_tests": {
+    "passed": 35,
+    "junit": "build/qa-gdoc-07-c75847e/next-focused.xml",
+    "sha256": "27ff8e708967674b2cc59993d30f81c630bf75acf79c895dee02058182506be5"
+  },
+  "package": {
+    "product_commit": "752c94b",
+    "baseline_manifest_sha256": "4591cb92b9ffbd514399365538336362eb086535ae01397b69ef1910acb8e9e2",
+    "unpacked_manifest_sha256": "53f8d0239ae38fddd0257a760ddb4f7360c71a9c7bb6262d06ca1cb1cd023063",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "f78510858cb8e2b5a44b9744d841b1f03f0e0a26a85e59d3d756d4f5041ece36",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash",
+          "opencommander.online_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "f78510858cb8e2b5a44b9744d841b1f03f0e0a26a85e59d3d756d4f5041ece36"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash",
+          "opencommander.online_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "7d91a410075cf8c5dd7c9d13d5d7df931fe9447862e63d8f87930a88a60871d3"
+      }
+    }
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "remaining": [
+    "Native F5 reported Source changed while copying without publishing a file. The ordinary transfer did not establish the document type before any content access.",
+    "The recursive verification/ordinary transfer replacement test remains open. The one-time launch in a DOCX editor was not exercised.",
+    "A new ZIP could not be written within the free-space reserve. The verified unpacked package is available."
+  ]
+}
