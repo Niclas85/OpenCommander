@@ -1,6 +1,7 @@
 """Bounded asynchronous thumbnails and an in-app image/audio/video browser."""
 from collections import OrderedDict
 from functools import lru_cache
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -16,7 +17,8 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushB
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from .controls import ActionRow, size_desktop_dialog
-from .desktop import host_environment, stop_read_helper
+from .desktop import host_environment, preview_source_stamp, stop_read_helper
+from .operations import PreviewSelectionChanged
 from .formatting import human_duration
 
 IMAGES = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tif', '.tiff', '.svg', '.heic', '.avif'}
@@ -205,6 +207,7 @@ class MediaViewer(QDialog):
         self.closed = False
         self.load_cancel = threading.Event()
         self.current_image = QImage()
+        self.file_proof = None
         self.media_cache = None
         self.cache_in_player = False
         self.retired_caches = []
@@ -313,10 +316,12 @@ class MediaViewer(QDialog):
         self.cancel_download.setEnabled(True)
         self.download_progress.setRange(0, 0)
         self.retry.hide()
-        from .cloud_trash import alias_roots, location
-        provider = entry.cloud_stamp or location(self.main, entry.path) or any(entry.path.is_relative_to(root) for root in alias_roots(self.main))
-        self.delete_button.setText(self.main.tr_key('provider_trash' if provider else 'trash'))
-        self.delete_button.setEnabled(not entry.member and not self.main.closing and not (self.main.busy and not self.main.operation_running))
+        from .cloud_trash import preview_trash_key
+        trash_key = preview_trash_key(self.main, entry)
+        self.delete_button.setText(self.main.tr_key(trash_key))
+        self.delete_button.setEnabled(False)
+        self.delete_button.setToolTip('')
+        self.file_proof = None
         self.reset_playback()
         cache = tempfile.TemporaryDirectory(prefix='opencommander-media-', ignore_cleanup_errors=True) if remote_playback or entry.member else None
         started = time.monotonic()
@@ -343,13 +348,14 @@ class MediaViewer(QDialog):
         def work():
             if cancel.is_set():
                 return None
+            proof = preview_source_stamp(entry.path, cancel, remote=remote) if not entry.member and trash_key == 'trash' else None
             if remote_image:
-                return entry.path, online_image(entry, QSize(2560, 1600), cancel, report)
+                return entry.path, online_image(entry, QSize(2560, 1600), cancel, report), proof
             if remote_playback:
                 path = download_online(entry, Path(cache.name) / ('preview' + entry.path.suffix), cancel, report)
-                return path, None
+                return path, None, proof
             path = self.main.materialize(entry, cache=Path(cache.name) if cache else None, cancel=cancel)
-            return path, read_image(path, QSize(2560, 1600)) if kind == 'image' else None
+            return path, read_image(path, QSize(2560, 1600)) if kind == 'image' else None, proof
         task = Task(work)
         def downloading(percent, label):
             if not self.closed and generation == self.generation and not cancel.is_set():
@@ -375,7 +381,11 @@ class MediaViewer(QDialog):
             if error or value is None:
                 self.retry.show()
                 return
-            path, image = value
+            path, image, self.file_proof = value
+            can_delete = not entry.member and bool(self.file_proof or entry.cloud_stamp)
+            self.delete_button.setEnabled(can_delete)
+            if not can_delete and not entry.member:
+                self.delete_button.setToolTip(self.main.tr_key('preview_remove_unverified'))
             self.media_cache = cache
             if kind == 'image':
                 self.current_image = image
@@ -399,6 +409,8 @@ class MediaViewer(QDialog):
         if entry.member:
             self.message.setText(self.main.tr_key('zip_readonly'))
             return
+        if not self.delete_button.isEnabled():
+            return
         if not self.main.confirm_removal([entry], self):
             return
         self.deleting = True
@@ -406,12 +418,20 @@ class MediaViewer(QDialog):
         self.generation += 1
         self.reset_playback()
         self.delete_button.setEnabled(False)
+        self.play.setEnabled(False)
+        self.seek.setEnabled(False)
         self.retry.hide()
         self.previous.setEnabled(False)
         self.next.setEnabled(False)
         def finished(value, error):
             self.deleting = False
             if self.closed:
+                return
+            if isinstance(error, PreviewSelectionChanged):
+                self.file_proof = None
+                self.message.setText(str(error))
+                self.previous.setEnabled(self.index > 0)
+                self.next.setEnabled(self.index + 1 < len(self.entries))
                 return
             if error:
                 self.load(warning=str(error))
@@ -422,7 +442,8 @@ class MediaViewer(QDialog):
                 return
             self.index = min(self.index, len(self.entries) - 1)
             self.load()
-        self.main.run_trash([entry], finished)
+        expected = {Path(os.path.abspath(entry.path)): self.file_proof} if self.file_proof else None
+        self.main.run_trash([entry], finished, expected=expected)
 
     def fit_image(self):
         if not self.current_image.isNull():

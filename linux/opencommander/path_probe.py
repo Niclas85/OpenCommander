@@ -1,5 +1,6 @@
-"""Read-only helper for checking typed paths and measuring folders."""
+"""Read-only helper for checking paths and reading bounded preview metadata."""
 
+import codecs
 import json
 import os
 import re
@@ -11,10 +12,50 @@ import time
 FOLDER_CHANGED = 'Ordner wurde ausgetauscht oder ist nicht mehr erreichbar. / Folder changed or is unavailable.'
 RECOVERY_DIRECTORY = re.compile(r'\.OpenCommander(?:Trash|Transfer|Move|Undo)-[a-z0-9_]{8}|'
                                 r'\.OpenCommander(?:-Recovery|Rename)-[0-9a-f]{32}')
+TEXT_LIMIT = 2 * 1024**2
 
 
 def link_stat(info):
     return stat.S_ISLNK(info.st_mode) or bool(getattr(info, 'st_reparse_tag', 0) & 0x20000000)
+
+
+def file_stamp(info):
+    return [info.st_dev, info.st_ino, stat.S_IFMT(info.st_mode), info.st_size, info.st_mtime_ns, info.st_ctime_ns]
+
+
+def preview_file_stamp(path):
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return None
+    regular = stat.S_ISREG(info.st_mode) and not link_stat(info)
+    return file_stamp(info) if info.st_ino and (regular or stat.S_ISLNK(info.st_mode)) else None
+
+
+def text_snapshot(path):
+    selected = preview_file_stamp(path)
+    flags = os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0)
+    with os.fdopen(os.open(path, flags), 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            return {'state': 'unsupported'}
+        before = file_stamp(info)
+        content = stream.read(TEXT_LIMIT + 1)
+        if before != file_stamp(os.fstat(stream.fileno())):
+            return {'state': 'changed'}
+    same_file = selected and selected == preview_file_stamp(path)
+    proof = selected if same_file and (selected == before or selected[2] == stat.S_IFLNK) else None
+    prefix, lookahead = content[:TEXT_LIMIT], content[TEXT_LIMIT:]
+    try:
+        if b'\0' not in prefix:
+            decoder = codecs.getincrementaldecoder('utf-8-sig')('strict')
+            text = decoder.decode(prefix, final=not lookahead)
+            if lookahead and decoder.getstate()[0]:
+                decoder.decode(lookahead, final=False)
+            return dict(state='text', content=text, truncated=bool(lookahead), proof=proof)
+    except UnicodeDecodeError:
+        pass
+    return dict(state='unsupported', proof=proof)
 
 
 def folder_identity(info):
@@ -144,6 +185,13 @@ if __name__ == '__main__':
         result = current_folder(path)
     elif action == 'folder-size':
         result = measure_folder(path, request.get('identity'))
+    elif action == 'file-identity':
+        result = preview_file_stamp(path)
+    elif action == 'text-preview':
+        try:
+            result = text_snapshot(path)
+        except OSError:
+            result = {'state': 'unavailable'}
     else:
         result = inspect(path, request.get('archive'))
     print(json.dumps(result))

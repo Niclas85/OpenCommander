@@ -42,6 +42,12 @@ with tempfile.TemporaryDirectory() as directory:
                             text=True, capture_output=True, timeout=10, check=True)
     report = json.loads(folder.stdout)
     assert report['complete'] and report['files'] == 1 and report['bytes'] == source.stat().st_size
+    text_source = root / 'Prüfung.txt'
+    text_source.write_text('Grüße aus OpenCommander', encoding='utf-8')
+    result = subprocess.run([str(helper), 'path_probe'], input=json.dumps(dict(path=str(text_source), action='text-preview')),
+                            text=True, capture_output=True, timeout=10, check=True)
+    preview = json.loads(result.stdout)
+    assert preview['state'] == 'text' and preview['content'] == 'Grüße aus OpenCommander' and preview['proof']
     target = root / 'copy'
     fetch = subprocess.run([str(helper), 'media_fetch'], input=json.dumps(dict(source=str(source), target=str(target), limit=30000)),
                            text=True, capture_output=True, timeout=20, check=True)

@@ -127,6 +127,19 @@ def stop_read_helper(process):
     process.stdout.close()
 
 
+def preview_source_stamp(path, cancel, *, remote):
+    from .path_probe import preview_file_stamp
+    from .platform_support import native_path
+
+    path = native_path(path)
+    if not remote:
+        return preview_file_stamp(path)
+    try:
+        return read_only_helper('path_probe', dict(action='file-identity', path=str(path)), cancel, timeout=4)
+    except OSError:
+        return None
+
+
 def socket_name(state):
     return 'opencommander-' + hashlib.sha256(os.fsencode(state.resolve())).hexdigest()[:24]
 

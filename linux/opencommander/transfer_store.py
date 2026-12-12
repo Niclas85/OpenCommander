@@ -177,14 +177,14 @@ def guards_for(paths):
 
 
 def drop_identity(path, *, directory):
-    info = path.stat() if directory else path.lstat()
-    kind = stat.S_IFMT(info.st_mode)
-    if directory and kind != stat.S_IFDIR:
-        raise NotADirectoryError(str(path))
-    proof = [info.st_dev, info.st_ino, kind]
     if not directory:
-        proof.extend((info.st_size, info.st_mtime_ns, info.st_ctime_ns))
-    return proof
+        from .path_probe import file_stamp
+        return file_stamp(path.lstat())
+    info = path.stat()
+    kind = stat.S_IFMT(info.st_mode)
+    if kind != stat.S_IFDIR:
+        raise NotADirectoryError(str(path))
+    return [info.st_dev, info.st_ino, kind]
 
 
 def probe_conflicts(directory, names):

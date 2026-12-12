@@ -83,6 +83,12 @@ def needs_provider_trash(main, entry):
     return any(path.is_relative_to(root) or resolved.is_relative_to(root) for root in roots)
 
 
+def preview_trash_key(main, entry):
+    online = (entry.cloud_stamp or location(main, entry.path) or
+              any(entry.path.is_relative_to(root) for root in alias_roots(main)))
+    return 'provider_trash' if online else 'trash'
+
+
 def relative_path(value):
     if (not value or len(value.encode('utf-8')) > 4096 or '\\' in value or
             any(ord(char) < 32 or ord(char) == 127 for char in value) or

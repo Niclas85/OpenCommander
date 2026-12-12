@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import codecs
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 import json
@@ -16,7 +15,7 @@ from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstra
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
     QSettings, QStandardPaths, QSize, QPoint, QItemSelectionModel, QEvent)
 from PySide6.QtGui import (QAction, QKeySequence, QDrag, QImageReader,
-    QPixmap, QIcon, QColor, QPainter, QPen)
+    QPixmap, QIcon, QColor, QPainter, QPen, QFontDatabase)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
     QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolButton, QMenu, QFileDialog, QSizePolicy,
@@ -25,7 +24,8 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
 from .archive_tree import ArchiveTree
 from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
-from .operations import FileEngine, SafetyError, Cancelled, UndoConflict, exists, unique_path, checked_members
+from .operations import (FileEngine, SafetyError, Cancelled, UndoConflict, PreviewSelectionChanged,
+                         exists, unique_path, checked_members)
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
@@ -1927,7 +1927,7 @@ class MainWindow(QMainWindow):
         return QMessageBox.question(parent or self, self.tr_key(title), text,
                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
 
-    def run_trash(self, items, finished=None):
+    def run_trash(self, items, finished=None, *, expected=None):
         from . import cloud_trash
         from .external_cloud import root_for
         from .transfers_ui import resources
@@ -1951,7 +1951,10 @@ class MainWindow(QMainWindow):
                 return cloud_trash.execute(self, profile, entries, engine)
             if any(cloud_trash.needs_provider_trash(self, entry) for entry in entries):
                 raise SafetyError(self.tr_key('provider_trash_use_online'))
-            return engine.trash(paths)
+            try:
+                return engine.trash(paths) if expected is None else engine.trash(paths, expected=expected)
+            except PreviewSelectionChanged:
+                raise PreviewSelectionChanged(self.tr_key('preview_remove_changed')) from None
         action.engine = engine
         reserved = [pair for path in paths for pair in resources(dict(sources=[str(path)], directory=str(path.parent), move=True))]
         if profile:
@@ -2174,6 +2177,10 @@ class MainWindow(QMainWindow):
             self.show_preview(entry, pdf=pdf)
 
     def show_preview(self, entry, *, pdf=False):
+        from .cloud_trash import preview_trash_key
+        from .desktop import preview_source_stamp, read_only_helper
+        from .platform_support import native_path
+
         if getattr(self, 'preview_dialog', None) is not None and isValid(self.preview_dialog):
             self.preview_dialog.close()
         dialog = QDialog(self)
@@ -2195,8 +2202,14 @@ class MainWindow(QMainWindow):
         else:
             area = QTextEdit()
             area.setReadOnly(True)
+            area.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
             area.setPlainText(self.tr_key('loading'))
             content_layout.addWidget(area)
+        action_status = QLabel()
+        action_status.setTextFormat(Qt.PlainText)
+        action_status.setWordWrap(True)
+        action_status.hide()
+        layout.addWidget(action_status)
         button = QPushButton(self.tr_key('open_external'))
         button.setAutoDefault(False)
         button.setEnabled(False)
@@ -2206,10 +2219,18 @@ class MainWindow(QMainWindow):
         keep_copy = False
         opening = False
         closed = False
+        pending_removal = False
+        proof = None
+        delete = None
+        trash_key = preview_trash_key(self, entry) if not entry.member else None
 
         def prepare():
             prepared = self.materialize(entry, cancel=cancel)
-            if pdf and prepared == entry.path and remote_location(prepared):
+            remote = prepared == entry.path and remote_location(prepared)
+            file_proof = None
+            if pdf and not entry.member and trash_key == 'trash':
+                file_proof = preview_source_stamp(entry.path, cancel, remote=remote)
+            if pdf and remote:
                 from .media import download_online
                 from .platform_support import validate_component
                 validate_component(entry.name)
@@ -2224,24 +2245,33 @@ class MainWindow(QMainWindow):
             try:
                 if pdf:
                     if not stat.S_ISREG(prepared.stat().st_mode):
-                        return prepared, self.tr_key('pdf_cannot_read')
-                    return prepared, None
-                return prepared, self.read_text_preview(prepared)
+                        return prepared, self.tr_key('pdf_cannot_read'), None
+                    return prepared, None, file_proof
+                result = read_only_helper('path_probe', dict(action='text-preview', path=str(native_path(prepared))),
+                                          cancel, timeout=30)
+                file_proof = result.get('proof') if prepared == entry.path and trash_key == 'trash' else None
+                return prepared, self.format_text_preview(result), file_proof
+            except TimeoutError:
+                return prepared, self.tr_key('preview_read_timeout'), None
             except OSError as error:
-                return prepared, str(error)
+                return prepared, str(error), None
 
         def release_copy():
             if path is not None and path != entry.path and closed and not opening and not keep_copy:
                 shutil.rmtree(path.parent, ignore_errors=True)
 
         def done(value, error):
-            nonlocal path, panel
+            nonlocal path, panel, proof
             if value:
-                path, content = value
+                path, content, proof = value
             if closed:
                 release_copy()
                 return
             button.setEnabled(path is not None)
+            if delete is not None:
+                delete.setEnabled(bool(proof or entry.cloud_stamp))
+                if not delete.isEnabled():
+                    delete.setToolTip(self.tr_key('preview_remove_unverified'))
             if not pdf:
                 area.setPlainText(str(error) if error else content)
                 return
@@ -2263,16 +2293,20 @@ class MainWindow(QMainWindow):
             nonlocal keep_copy, opening
             opening = False
             keep_copy |= retain_copy
-            if isValid(button):
+            if not closed and isValid(button):
                 button.setEnabled(True)
+                if delete is not None:
+                    delete.setEnabled(bool(proof or entry.cloud_stamp))
             release_copy()
         def open_external():
             nonlocal opening
-            if self.closing or opening or path is None:
+            if self.closing or opening or pending_removal or path is None:
                 return
             from .desktop_open import request_open
             opening = True
             button.setEnabled(False)
+            if delete is not None:
+                delete.setEnabled(False)
             request_open(self, entry, path=path, parent=dialog, finished=opened)
         button.clicked.connect(open_external)
         def preview_closed():
@@ -2285,14 +2319,46 @@ class MainWindow(QMainWindow):
         dialog.finished.connect(preview_closed)
         actions = ActionRow(align_right=True)
         actions.addWidget(button)
-        if not entry.member:
-            delete = QPushButton('In Papierkorb' if self.language == 'de' else 'Move to trash')
+        if trash_key is not None:
+            delete = QPushButton(self.tr_key(trash_key))
+            delete.setObjectName('documentPreviewTrash')
             delete.setAutoDefault(False)
+            delete.setEnabled(False)
+
+            def removed(value, error):
+                nonlocal pending_removal, proof
+                pending_removal = False
+                if closed or not isValid(dialog):
+                    return
+                if not error:
+                    dialog.close()
+                    return
+                if isinstance(error, PreviewSelectionChanged):
+                    proof = None
+                delete.setEnabled(bool(proof or entry.cloud_stamp))
+                button.setEnabled(path is not None)
+                action_status.setText(str(error))
+
             def remove():
-                if not self.closing and not (self.busy and not self.operation_running) and self.confirm_removal([entry], dialog):
-                    self.run_trash([entry], lambda value, error: dialog.close() if not error and isValid(dialog) else None)
+                nonlocal pending_removal
+                if self.closing or opening or pending_removal or (self.busy and not self.operation_running):
+                    return
+                if not self.confirm_removal([entry], dialog):
+                    return
+                pending_removal = True
+                delete.setEnabled(False)
+                button.setEnabled(False)
+                action_status.setText(self.tr_key('preview_remove_pending'))
+                action_status.show()
+                expected = {Path(os.path.abspath(entry.path)): proof} if proof else None
+                self.run_trash([entry], removed, expected=expected)
+
             delete.clicked.connect(remove)
             actions.addWidget(delete)
+        close = QPushButton(self.tr_key('close'))
+        close.setAutoDefault(False)
+        close.clicked.connect(dialog.close)
+        actions.addWidget(close)
         layout.addLayout(actions)
         self.preview_dialog = dialog
         dialog.show()
@@ -2300,28 +2366,15 @@ class MainWindow(QMainWindow):
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.start_background(task)
 
-    def read_text_preview(self, path):
-        limit = 2 * 1024**2
-        flags = os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0)
-        with os.fdopen(os.open(path, flags), 'rb') as stream:
-            before = os.fstat(stream.fileno())
-            if not stat.S_ISREG(before.st_mode):
-                return self.tr_key('preview_text_unsupported')
-            content = stream.read(limit + 1)
-            after = os.fstat(stream.fileno())
-        if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+    def format_text_preview(self, result):
+        if result['state'] == 'changed':
             return self.tr_key('preview_file_changed')
-        prefix, lookahead = content[:limit], content[limit:]
-        if b'\0' in prefix:
+        if result['state'] == 'unavailable':
+            return self.tr_key('preview_read_failed')
+        if result['state'] != 'text':
             return self.tr_key('preview_text_unsupported')
-        try:
-            decoder = codecs.getincrementaldecoder('utf-8-sig')()
-            text = decoder.decode(prefix, final=not lookahead)
-            if lookahead and decoder.getstate()[0]:
-                decoder.decode(lookahead, final=False)
-        except UnicodeDecodeError:
-            return self.tr_key('preview_text_unsupported')
-        return text + '\n\n' + self.tr_key('preview_text_truncated') if lookahead else text
+        suffix = '\n\n' + self.tr_key('preview_text_truncated') if result['truncated'] else ''
+        return result['content'] + suffix
 
     def info(self):
         entry = self.selected_one()

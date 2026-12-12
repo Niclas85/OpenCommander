@@ -2960,16 +2960,107 @@ def test_preview_folder_opens_properties(window, app, monkeypatch):
 
 
 def test_bounded_text_preview_preserves_utf8_at_the_limit(window, tmp_path):
+    from opencommander.path_probe import text_snapshot
     path = tmp_path / 'preview.txt'
     limit = 2 * 1024**2
     prefix = b'x' * (limit - 1)
     path.write_bytes(prefix + 'ä'.encode())
-    text = window.read_text_preview(path)
+    text = window.format_text_preview(text_snapshot(path))
     assert text == prefix.decode() + '\n\n' + window.tr_key('preview_text_truncated')
     path.write_bytes(prefix + b'\xc3!')
-    assert window.read_text_preview(path) == window.tr_key('preview_text_unsupported')
+    assert window.format_text_preview(text_snapshot(path)) == window.tr_key('preview_text_unsupported')
     path.write_bytes(b'hello\0world')
-    assert window.read_text_preview(path) == window.tr_key('preview_text_unsupported')
+    assert window.format_text_preview(text_snapshot(path)) == window.tr_key('preview_text_unsupported')
+
+
+@pytest.mark.parametrize('replaced', [False, True], ids=['remove-and-undo', 'replacement'])
+def test_text_preview_removal_validates_the_file_after_queue_wait(window, app, monkeypatch, replaced):
+    from PySide6.QtWidgets import QMessageBox, QPushButton, QLabel, QTextEdit
+    from opencommander.filesystem import Entry
+    from opencommander.operations import PreviewSelectionChanged
+    from shiboken6 import isValid
+
+    pane, target = window.panes
+    path = pane.directory / 'Prüfung.txt'
+    original = b'Original contents'
+    path.write_bytes(original)
+    job = window.engine.transfers.create([path], target.directory, 'keep')
+    blocker = window.transfers.add(job)
+    blocker.state = 'paused'
+    window.show_preview(Entry(path.name, path, False))
+    dialog = window.preview_dialog
+    view = dialog.findChild(QTextEdit)
+    remove = dialog.findChild(QPushButton, 'documentPreviewTrash')
+    wait(app, remove.isEnabled)
+    assert view.toPlainText() == original.decode()
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+    finished = QSignalSpy(window.operation_finished)
+    remove.click()
+    assert not remove.isEnabled() and window.operation_queue and path.read_bytes() == original
+    if replaced:
+        displaced = path.with_name('Original.txt')
+        path.rename(displaced)
+        path.write_bytes(b'Replacement bytes')
+    blocker.state = 'complete'
+    window.transfers.pump()
+    wait(app, lambda: finished.count() == 1)
+    if replaced:
+        assert isinstance(finished.at(0)[0], PreviewSelectionChanged)
+        assert path.read_bytes() == b'Replacement bytes' and displaced.read_bytes() == original
+        assert not window.engine.history and not list(pane.directory.glob('.OpenCommanderTrash-*'))
+        assert dialog.isVisible() and not remove.isEnabled() and view.toPlainText() == original.decode()
+        assert any(label.text() == window.tr_key('preview_remove_changed') for label in dialog.findChildren(QLabel))
+        dialog.close()
+    else:
+        assert finished.at(0)[0] is None and not path.exists()
+        assert not isValid(dialog) or not dialog.isVisible()
+        assert window.engine.history[-1]['label'] == 'trash'
+        window.actions['undo'].trigger()
+        wait(app, path.exists)
+        assert path.read_bytes() == original
+    window.engine.transfers.delete(job['id'])
+
+
+def test_closing_a_slow_text_preview_cancels_the_helper(window, app, monkeypatch, tmp_path):
+    import sys
+    from opencommander import platform_support
+    from opencommander.filesystem import Entry
+    path = tmp_path / 'slow.txt'
+    path.write_bytes(b'Test contents')
+    started = tmp_path / 'started'
+    original = platform_support.helper_command
+    def command(name):
+        if name == 'path_probe':
+            return [sys.executable, '-c', 'import json,pathlib,sys,time\n'
+                    'assert json.load(sys.stdin)["action"] == "text-preview"\n'
+                    'pathlib.Path(sys.argv[1]).touch(); time.sleep(8)', str(started)]
+        return original(name)
+    monkeypatch.setattr(platform_support, 'helper_command', command)
+    window.show_preview(Entry(path.name, path, False))
+    wait(app, started.exists)
+    window.preview_dialog.close()
+    wait(app, lambda: not window.tasks, timeout=2)
+    assert path.read_bytes() == b'Test contents'
+
+
+def test_text_preview_removes_the_selected_symlink_and_keeps_its_target(window, app, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox, QPushButton, QTextEdit
+    from opencommander.filesystem import Entry
+    directory = window.panes[0].directory
+    source, link = directory / 'target.txt', directory / 'link.txt'
+    source.write_bytes(b'Target contents')
+    link.symlink_to(source)
+    window.show_preview(Entry(link.name, link, False, link=True))
+    dialog = window.preview_dialog
+    remove = dialog.findChild(QPushButton, 'documentPreviewTrash')
+    wait(app, remove.isEnabled)
+    assert dialog.findChild(QTextEdit).toPlainText() == 'Target contents'
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+    completed = QSignalSpy(window.operation_finished)
+    remove.click()
+    wait(app, lambda: completed.count() == 1)
+    assert completed.at(0)[0] is None and not link.is_symlink()
+    assert source.read_bytes() == b'Target contents'
 
 
 def test_preview_delete_moves_to_recoverable_trash_and_advances(window, app, monkeypatch):
@@ -5662,12 +5753,13 @@ def test_media_removal_waits_for_its_own_operation(window, app, monkeypatch):
     viewer.show()
     entered, release = threading.Event(), threading.Event()
     original = FileEngine.trash
-    def removing(engine, paths):
+    def removing(engine, paths, **kwargs):
         entered.set()
         assert release.wait(5)
-        return original(engine, paths)
+        return original(engine, paths, **kwargs)
     monkeypatch.setattr(FileEngine, 'trash', removing)
     monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+    wait(app, viewer.delete_button.isEnabled)
     viewer.trash_current()
     wait(app, entered.is_set)
     try:
@@ -5699,6 +5791,7 @@ def test_cancel_queued_preview_removal_restores_viewer_controls(window, app, mon
     viewer = MediaViewer(window, [Entry(path.name, path, False, path.stat().st_size)], 0)
     viewer.show()
     monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+    wait(app, viewer.delete_button.isEnabled)
     viewer.trash_current()
     assert viewer.deleting and window.operation_queue
     window.cancel_operations()

@@ -40,6 +40,10 @@ class ConflictChanged(SafetyError):
     """The approved destination changed before the replacement was published."""
 
 
+class PreviewSelectionChanged(SafetyError):
+    """A preview's confirmed file no longer owns the selected path."""
+
+
 class UndoConflict(SafetyError):
     def __init__(self, key, path):
         from .i18n import text
@@ -642,7 +646,9 @@ class FileEngine:
         finally:
             self.finish(operation)
 
-    def trash(self, paths):
+    def trash(self, paths, *, expected=None):
+        from .path_probe import preview_file_stamp
+
         paths = selected_roots(paths)
         self.protect_state(paths)
         operation = self.begin('trash')
@@ -653,7 +659,18 @@ class FileEngine:
                     raise SafetyError('The filesystem root cannot be removed')
                 root = Path(tempfile.mkdtemp(prefix='.OpenCommanderTrash-', dir=native_path(source.parent)))
                 target = root / source.name
-                rename_new(source, target)
+                try:
+                    if expected is not None:
+                        stamp = expected.get(source)
+                        if stamp is None or preview_file_stamp(native_path(source)) != stamp:
+                            raise PreviewSelectionChanged(str(source))
+                    rename_new(source, target)
+                except (OSError, SafetyError):
+                    try:
+                        root.rmdir()
+                    except OSError:
+                        pass
+                    raise
                 self.record(operation, source, target, 'move')
         finally:
             self.finish(operation)

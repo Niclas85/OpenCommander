@@ -136,6 +136,9 @@ def main():
         project.mkdir()
         (project / 'data.bin').write_bytes(b'g' * 2 * 1024**2)
         (project / 'Grüße.txt').write_text('GUI copy fixture')
+        preview_query = dict(action='text-preview', path=str(project / 'Grüße.txt'))
+        preview = read_only_helper('path_probe', preview_query, threading.Event(), timeout=10)
+        assert preview['state'] == 'text' and preview['content'] == 'GUI copy fixture' and preview['proof']
         window.panes[0].path_edit.setText(gui_source.as_uri())
         window.panes[0].navigate_text()
         window.panes[1].navigate(gui_target)
