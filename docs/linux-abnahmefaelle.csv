@@ -259,7 +259,7 @@ AUTH-06;Cloud-Anmeldung und Profilverwaltung;P1;iCloud-Fehler und Webzugriff;"Ei
 AUTH-07;Cloud-Anmeldung und Profilverwaltung;P0;Verbindungen nach Neustart;"Eigene Testkonten; frisches Testprofil; Browser installiert; keine Geheimnisse in Protokoll/Screenshots.";"1. Alle erfolgreich eingerichteten Testkonten
 2. App schließen
 3. Wieder starten
-4. Jeden Ort öffnen";"Namen, Kontozuordnung und Anmeldedaten vorhanden; erneute Anmeldung nur bei tatsächlich ungültiger/abgelaufener Autorisierung.";;REG-CLOUD-03;;Nicht ausgeführt;;;
+4. Jeden Ort öffnen";"Namen, Kontozuordnung und Anmeldedaten vorhanden; erneute Anmeldung nur bei tatsächlich ungültiger/abgelaufener Autorisierung.";"Qt-Quelltests prüfen gespeicherte Profile, erneutes Laden bei HTTP 401 und Erneuerung des Zugriffstokens während die Dateiliste lädt. Linux-Paketabnahme offen.";REG-CLOUD-03;;Nicht ausgeführt;;linux/tests/test_cloud_listing.py::test_cloud_listing_rechecks_identity_after_token_refresh;
 AUTH-08;Cloud-Anmeldung und Profilverwaltung;P1;Name ändern und Verknüpfung entfernen;"Eigene Testkonten; frisches Testprofil; Browser installiert; keine Geheimnisse in Protokoll/Screenshots.";"1. Online-Ort umbenennen
 2. Verknüpfung entfernen
 3. Verwaltung öffnen";"Name überall konsistent; kein unnötiger Login; Entfernen der Verknüpfung löscht keine Cloud-Dateien.";;;;Nicht ausgeführt;;;
@@ -277,7 +277,7 @@ AUTH-11;Cloud-Anmeldung und Profilverwaltung;P0;pCloud-Browseranmeldung und Neus
 AUTH-12;Cloud-Anmeldung und Profilverwaltung;P1;Verbindungsstatus und erneute Anmeldung;Linux-Desktop und isolierte Testprofile mit aktiver und ungültiger Anmeldung.;"1. Verbindungen öffnen und Status prüfen
 2. Erreichbarkeit unterbrechen und manuell aktualisieren
 3. Bei einem ungültigen Testprofil Erneut anmelden wählen
-4. Neue Verbindung wählen und Cloud-Dienst starten";"Aktiv, nicht erreichbar und Anmeldung erforderlich sind unterscheidbar. Ohne Klick startet keine Anmeldung. Nur das gewählte Profil wird zur erneuten Anmeldung geöffnet.";"Status und Aktionen mit simulierten Antworten im Qt-Quelltest belegt. Linux-Paketabnahme offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_connections_cloud_states_and_direct_repair;
+4. Neue Verbindung wählen und Cloud-Dienst starten";"Aktiv, nicht erreichbar und Anmeldung erforderlich sind unterscheidbar. Ohne Klick startet keine Anmeldung. Nur das gewählte Profil wird zur erneuten Anmeldung geöffnet.";"Status und Aktionen mit simulierten Antworten im Qt-Quelltest belegt. Ein wiederhergestellter Cloud-Tab bietet bei abgelaufener Anmeldung direkt die Verbindungsverwaltung an. Linux-Paketabnahme offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_connections_cloud_states_and_direct_repair;
 CLOUD-01;Cloud-Dateien, Live-Zugriff und Freigaben;P0;Erste Liste und Warmstart;"Matrix C1 vollständig je Testdienst; dedizierter Testordner mit externer Kontrollansicht und D1.";"1. Ort erstmals öffnen
 2. Unterordner öffnen
 3. Zurück

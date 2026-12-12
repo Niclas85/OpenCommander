@@ -506,9 +506,13 @@ class Pane(QFrame):
         self.retry_loading = QPushButton('Erneut laden / Retry')
         self.retry_loading.clicked.connect(lambda: self.refresh(reconnect=True))
         self.retry_loading.hide()
+        self.repair_loading = QPushButton('Verbindung verwalten' if main.language == 'de' else 'Manage connection')
+        self.repair_loading.clicked.connect(self.manage_saved_connection)
+        self.repair_loading.hide()
         loading_row.addWidget(self.loading_bar)
         loading_row.addWidget(self.stop_loading)
         loading_row.addWidget(self.retry_loading)
+        loading_row.addWidget(self.repair_loading)
         right_layout.addLayout(loading_row)
         splitter.addWidget(right)
         splitter.setChildrenCollapsible(False)
@@ -647,12 +651,19 @@ class Pane(QFrame):
         self.loading_bar.hide()
         self.stop_loading.hide()
         self.retry_loading.show()
+        self.repair_loading.hide()
         self.message.setText('Abgebrochen / Cancelled')
 
-    def show_connection_error(self, message):
+    def manage_saved_connection(self):
+        profile = self.main.saved_online_location(self.directory)
+        if profile:
+            self.main.edit_online_profile(profile)
+
+    def show_connection_error(self, message, *, repair=False):
         self.loading_bar.hide()
         self.stop_loading.hide()
         self.retry_loading.show()
+        self.repair_loading.setVisible(repair)
         self.message.setText(message)
 
     def refresh(self, automatic=False, *, reconnect=False):
@@ -674,6 +685,7 @@ class Pane(QFrame):
         self.loading_bar.show()
         self.stop_loading.show()
         self.retry_loading.hide()
+        self.repair_loading.hide()
         saved_profile = self.main.saved_online_location(directory)
         if saved_profile:
             self.remote = remote_location(directory)
@@ -736,6 +748,7 @@ class Pane(QFrame):
             warning = getattr(entries, 'warning', '')
             retryable = bool(getattr(error, 'retryable', False) or warning)
             self.retry_loading.setVisible(bool(error or warning))
+            self.repair_loading.setVisible(bool(getattr(error, 'authentication', False) and saved_profile))
             preserved = bool(error and retryable and getattr(self, 'listed_location', None) == self.location())
             same_location = getattr(self, 'listed_location', None) == self.location()
             selected = {(str(entry.path), entry.member) for entry in self.selected()} if same_location else set()
@@ -2713,10 +2726,11 @@ class MainWindow(QMainWindow):
                 return
             if error:
                 self.status.setText(str(error) + ' · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit')
+                from .cloud_config import CloudSetupError
+                needs_repair = isinstance(error, CloudSetupError) or getattr(error, 'authentication', False)
                 for target, _, from_tab in requested:
                     if from_tab:
-                        target.show_connection_error(str(error))
-                from .cloud_config import CloudSetupError
+                        target.show_connection_error(str(error), repair=needs_repair)
                 if isinstance(error, CloudSetupError) and any(not from_tab for _, _, from_tab in requested):
                     self.online_locations()
                     dialog = self.online_dialog

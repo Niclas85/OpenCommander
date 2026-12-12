@@ -3367,22 +3367,35 @@ def test_saved_cloud_tabs_coalesce_mount_and_leave_switched_tab_unchanged(window
     assert calls == [1] and left.directory == local and window.active is left
 
 
-def test_saved_cloud_tab_shows_auth_error_without_opening_sign_in(window, app, monkeypatch):
-    from opencommander import online_ui
-    from opencommander.cloud_config import CloudSetupError
+@pytest.mark.parametrize('mounted', [False, True])
+@pytest.mark.parametrize('rejected', ['401 Unauthorized', 'invalid_grant'])
+def test_saved_cloud_tab_offers_repair_only_for_confirmed_auth_error(window, app, monkeypatch, mounted, rejected):
+    from opencommander import cloud_listing, online_ui, ui
 
-    profile = dict(id='oc_tabfixture', name='Test online', kind='drive')
+    profile = dict(id='oc_tabfixture', name='Test online', kind='onedrive')
     window.online_profiles = [profile]
     path = online_ui.mount_path(window.state_dir, profile['id']) / 'Saved'
+    error = cloud_listing.provider_error(rejected)
+
     def disconnected(*args):
-        raise CloudSetupError('Sign-in required')
+        raise error
+
     monkeypatch.setattr(online_ui, 'mount_profile', disconnected)
+    monkeypatch.setattr(online_ui, 'list_cloud', disconnected)
+    monkeypatch.setattr(ui, 'remote_location', lambda directory: mounted and directory == path)
     monkeypatch.setattr(window, 'online_locations', lambda: pytest.fail('Tab restoration started sign-in'))
+    repairs = []
+    monkeypatch.setattr(window, 'edit_online_profile', repairs.append)
     pane = window.panes[0]
     pane.navigate(path)
     wait(app, lambda: pane.retry_loading.isVisible())
     assert pane.directory == pane.tabs.current().directory == path
-    assert pane.message.text() == 'Sign-in required' and not pane.loading_bar.isVisible()
+    assert str(error) in pane.message.text() and not pane.loading_bar.isVisible()
+    assert pane.repair_loading.isVisible() is (rejected == 'invalid_grant')
+    assert not repairs
+    if pane.repair_loading.isVisible():
+        pane.repair_loading.click()
+        assert repairs == [profile]
 
 
 def test_external_drive_survives_failed_desktop_scan(window, app, monkeypatch):

@@ -1,5 +1,6 @@
 import concurrent.futures
 import json
+import os
 import threading
 import time
 from types import SimpleNamespace
@@ -28,6 +29,82 @@ def test_cloud_listing_distinguishes_google_native_documents_from_binary_files(t
     native, binary = online_ui.list_cloud(main, profile, root, threading.Event())
     assert native.google_native and native.cloud_stamp[3] == -1
     assert not binary.google_native and binary.cloud_stamp[3] == 0
+
+
+@pytest.mark.parametrize('stable', [True, False])
+def test_cloud_listing_rechecks_identity_after_token_refresh(tmp_path, monkeypatch, stable):
+    from opencommander import cloud_trash
+
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind='onedrive')
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    config = online_ui.private_config(main.state_dir)
+    original = '[oc_fixture]\ntype = onedrive\ndrive_id = fixture\n'
+    config.write_text(original + 'token = OLD_FIXTURE\n')
+    calls = []
+
+    def query(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1 or not stable:
+            config.write_text(original + f'token = NEW_FIXTURE_{len(calls)}\n')
+        name = 'old-result' if len(calls) == 1 else 'verified-result'
+        return [dict(Name=name, Path=name, ID=name, IsDir=False, Size=12)]
+
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    if stable:
+        entry, = online_ui.list_cloud(main, profile, root, threading.Event())
+        assert entry.name == 'verified-result'
+        assert entry.cloud_stamp[0] == cloud_trash.configuration_digest(config, 'oc_fixture:', 'onedrive')
+    else:
+        with pytest.raises(CloudError, match='Cloud connection changed') as error:
+            online_ui.list_cloud(main, profile, root, threading.Event())
+        assert error.value.retryable and not error.value.authentication
+    assert len(calls) == 2
+
+
+def test_saved_onedrive_listing_retries_rejected_access_token(tmp_path, monkeypatch):
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind='onedrive')
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    config = online_ui.private_config(main.state_dir)
+    session = '[oc_fixture]\ntype = onedrive\ndrive_id = fixture\ntoken = SAVED_FIXTURE\n'
+    config.write_text(session)
+    calls = []
+
+    def query(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise cloud_listing.provider_error('401 Unauthorized InvalidAuthenticationToken')
+        return [dict(Name='photo.jpg', Path='photo.jpg', ID='file-id', IsDir=False, Size=12)]
+
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    entry, = online_ui.list_cloud(main, profile, root, FastCancel())
+    assert entry.name == 'photo.jpg' and entry.cloud_stamp
+    assert len(calls) == 2 and config.read_text() == session
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Exercises the Linux FUSE mount subprocess')
+@pytest.mark.parametrize('message,authentication', [('401 Unauthorized', False), ('invalid_grant', True)])
+def test_saved_onedrive_mount_preserves_provider_failure_category(tmp_path, monkeypatch, message, authentication):
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind='onedrive')
+    config = online_ui.private_config(main.state_dir)
+    session = ('[oc_fixture]\ntype = onedrive\ndrive_id = fixture\ndrive_type = personal\n'
+               'token = {"access_token":"fixture"}\n')
+    config.write_text(session)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(online_ui.shutil, 'which', lambda name: name)
+    monkeypatch.setattr(online_ui, 'remote_location', lambda _: False)
+    monkeypatch.setattr(online_ui.subprocess, 'run', lambda *a, **kw: SimpleNamespace(
+        returncode=1, stderr=f'{message} PRIVATE_FIXTURE'.encode()))
+
+    with pytest.raises(CloudError) as error:
+        online_ui.mount_profile(main, profile, threading.Event())
+    assert error.value.authentication is authentication
+    assert error.value.retryable is not authentication
+    assert 'PRIVATE_FIXTURE' not in str(error.value) and config.read_text() == session
 
 
 @pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'iclouddrive'])
@@ -137,12 +214,14 @@ def test_cancel_during_retry_wait_does_not_restart_query(monkeypatch):
     assert len(calls) == 1
 
 
-@pytest.mark.parametrize('message,retryable', [('429 Too Many Requests', True),
-    ('403 rateLimitExceeded', True), ('503 Service Unavailable', True),
-    ('403 permission denied', False), ('401 Unauthorized', False), ('invalid_grant', False)])
-def test_provider_errors_distinguish_throttling_from_permissions_and_login(message, retryable):
+@pytest.mark.parametrize('message,retryable,authentication', [('429 Too Many Requests', True, False),
+    ('403 rateLimitExceeded', True, False), ('503 Service Unavailable', True, False),
+    ('403 permission denied', False, False), ('401 Unauthorized', True, False),
+    ('401 Unauthorized: invalid_grant', False, True), ('refresh token expired', False, True)])
+def test_provider_errors_distinguish_throttling_from_permissions_and_login(message, retryable, authentication):
     error = cloud_listing.provider_error(message + ' PRIVATE_FIXTURE')
-    assert error.retryable is retryable and 'PRIVATE_FIXTURE' not in str(error)
+    assert error.retryable is retryable and error.authentication is authentication
+    assert 'PRIVATE_FIXTURE' not in str(error)
 
 
 def test_own_google_client_is_private_preserves_other_profiles_and_invalidates_old_token(tmp_path):

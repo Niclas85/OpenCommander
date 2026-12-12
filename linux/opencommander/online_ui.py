@@ -225,14 +225,30 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
             return cloud_trash.configuration_digest(config, remote_for(profile, ''), profile['kind'])
         except cloud_trash.SafetyError:
             return None
-    digest = identity()
-    from .cloud_listing import CloudListings, CloudRows
+    from .cloud_listing import CloudError, CloudListings, CloudRows
     # One cache per window/profile session; no credentials or listings on disk.
-    main.__dict__.setdefault('cloud_listings', CloudListings())
-    key = (profile['kind'], str(config), remote, str(root), digest)
-    rows = main.cloud_listings.read(key, command, cancel, timeout, environment=cloud_trash.environment())
-    verified = digest and digest == identity()
-    recently_trashed = main.cloud_listings.trash_snapshot()
+    listings = main.__dict__.setdefault('cloud_listings', CloudListings())
+    deadline = time.monotonic() + timeout
+    digest = identity()
+    environment = cloud_trash.environment()
+    stable = False
+    for _ in range(2):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        key = (profile['kind'], str(config), remote, str(root), digest)
+        rows = listings.read(key, command, cancel, remaining, environment=environment)
+        current = identity()
+        stable = current == digest
+        if stable or current is None:
+            break
+        # rclone can renew tokens during the query. Query the current
+        # configuration again before attaching its identity to any rows.
+        digest = current
+    if not stable:
+        raise CloudError('Cloud-Verbindung hat sich beim Laden geändert. Erneut laden. / Cloud connection changed; reload.',
+                         True)
+    recently_trashed = listings.trash_snapshot()
     result = []
     for row in rows:
         name = row.get('Name')
@@ -245,7 +261,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
         except (ValueError, OverflowError, AttributeError):
             modified = 0
         path = Path(directory) / name
-        stamp = cloud_trash.selection_stamp(digest, row) if verified else None
+        stamp = cloud_trash.selection_stamp(digest, row) if digest else None
         if stamp is not None and recently_trashed.get(path) == stamp:
             continue
         native = profile['kind'] == 'drive' and not row['IsDir'] and row.get('Size') == -1
@@ -360,6 +376,12 @@ def _mount_profile(main, profile, cancel):
                              '--low-level-retries', '2', '--retries', '1',
                              '--umask', '077'], capture_output=True, timeout=25, env=env)
     if result.returncode or not remote_location(mount):
+        if result.returncode and profile['kind'] in CLOUD_KINDS:
+            from .cloud_listing import provider_error
+            stderr = getattr(result, 'stderr', b'').decode('utf-8', errors='replace')
+            error = provider_error(stderr)
+            if error.authentication or error.retryable:
+                raise error
         raise RuntimeError('Online-Ort nicht eingebunden. Anmeldung, FUSE oder SSH-Hostschlüssel prüfen. / Mount failed.')
     from .provider_mounts import register
     register(mount)
