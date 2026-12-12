@@ -130,6 +130,10 @@
     "path": "build/qa-gdoc-binary-3d303c6/gdoc-after-explicit-export.png",
     "sha256": "fa834624e29a5dc6765a75188c4aff355ef84292cd3ba17acf98828e3675c8e1"
   },
-  "visible_retest_fixture_note": "Drive fixtures were removed. Windows briefly held the local test SQLite queue open. Automatic review blocked the separate recursive cleanup command for that isolated directory. No existing app profile was involved.",
-  "outside_case": "A durable, explicitly authorised native export in the transfer queue and cross-provider move is covered by the separate REG-GDOC-01–06 cases."
+  "visible_retest_fixture_note": "Drive fixtures were removed. A local read-only evidence handle delayed removal of the temporary SQLite queue. The general recursive cleanup was declined by automatic review. The isolated 20 KiB QA queue was moved to the evidence directory without touching any existing profile.",
+  "outside_case": "A durable, explicitly authorised native export in the transfer queue and cross-provider move is covered by the separate REG-GDOC-01–06 cases.",
+  "visible_retest_preserved_qa_queue": {
+    "file": "build/qa-gdoc-binary-3d303c6/visible-blocked-queue.sqlite3",
+    "sha256": "0dda009e5a5ff61b9063cbc96ed621879e888fdfe7508d0aa87eabfa46c75332"
+  }
 }
