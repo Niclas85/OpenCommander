@@ -383,6 +383,96 @@ def test_clipboard_cut_paste_uses_active_destination(window, app):
     assert QApplication.clipboard().mimeData() is None or not QApplication.clipboard().mimeData().hasUrls()
 
 
+def select_workspace_document(window, monkeypatch):
+    from opencommander import online_ui
+    from opencommander.filesystem import Entry
+    from test_google_relocation import FakeDrive
+
+    left = window.panes[0]
+    drive = FakeDrive(online_ui.private_config(window.state_dir), monkeypatch)
+    window.online_profiles = [dict(id='oc_drive', name='Drive fixture', kind='drive')]
+    source = online_ui.mount_path(window.state_dir, 'oc_drive') / 'left/Plan.docx'
+    stamp = tuple(drive.selection()['stamp'])
+    left.model.replace([Entry(source.name, source, False, cloud_stamp=stamp, google_native=True)])
+    left.table.selectRow(0)
+    window.activate(left)
+    return drive, source
+
+
+@pytest.mark.parametrize('move', [False, True])
+def test_google_native_clipboard_exports_copy_and_moves_original_on_cut(window, app, monkeypatch, move):
+    from opencommander import google_documents
+    from opencommander.file_clipboard import DRIVE_OFFER
+
+    left, right = window.panes
+    drive, source = select_workspace_document(window, monkeypatch)
+    clipboard = QApplication.clipboard()
+    payload = b'verified workspace clipboard bytes'
+
+    def export(selection, target, cancel, check):
+        assert selection['stamp'] == drive.selection()['stamp']
+        check()
+        target.write_bytes(payload)
+        return google_documents.snapshot(target)
+
+    monkeypatch.setattr(google_documents, 'export', export)
+    window.copy_clipboard(move)
+    assert clipboard.mimeData().hasFormat(DRIVE_OFFER)
+    if move:
+        assert not clipboard.mimeData().hasUrls() and not drive.patches
+    else:
+        wait(app, lambda: clipboard.mimeData().hasUrls())
+        mime = clipboard.mimeData()
+        [url] = mime.urls()
+        offered = Path(url.toLocalFile())
+        assert offered != source and offered.name == source.name and offered.read_bytes() == payload
+        assert bytes(mime.data('x-special/gnome-copied-files')).startswith(b'copy\n')
+        assert bytes(mime.data('application/x-kde-cutselection')) == b'0'
+    left.model.replace([])
+    window.activate(right)
+    result = QSignalSpy(window.operation_finished)
+    window.paste_clipboard()
+    wait(app, lambda: result.count() == 1)
+    destination = right.directory / source.name
+    assert result.at(0)[0] is None and destination.read_bytes() == payload
+    if move:
+        assert drive.document['title'].startswith('.OpenCommander-Recovery-')
+        assert not clipboard.mimeData() or not clipboard.mimeData().hasFormat(DRIVE_OFFER)
+        window.actions['undo'].trigger()
+        wait(app, lambda: result.count() == 2)
+        assert result.at(1)[0] is None and not destination.exists()
+    assert drive.document['title'] == 'Plan' and not source.exists()
+
+
+def test_google_native_clipboard_late_result_preserves_new_clipboard(window, app, monkeypatch):
+    from threading import Event
+    from opencommander import google_documents
+
+    drive, _ = select_workspace_document(window, monkeypatch)
+    clipboard = QApplication.clipboard()
+    ready, proceed = Event(), Event()
+    prepared = []
+
+    def export(selection, target, cancel, check):
+        assert selection['stamp'] == drive.selection()['stamp']
+        target.write_bytes(b'clipboard fixture')
+        prepared.append(target)
+        ready.set()
+        assert proceed.wait(3)
+        assert cancel.is_set()
+        return google_documents.snapshot(target)
+
+    monkeypatch.setattr(google_documents, 'export', export)
+    window.copy_clipboard(False)
+    try:
+        assert ready.wait(3) and prepared[0].is_file()
+        clipboard.setText('New clipboard content')
+    finally:
+        proceed.set()
+    wait(app, lambda: not prepared[0].exists() and not window.tasks)
+    assert clipboard.text() == 'New clipboard content' and not drive.patches
+
+
 def test_drop_uses_selected_transfer_mode(window, app):
     left, right = window.panes
     window.mode.setCurrentIndex(1)
@@ -1138,17 +1228,10 @@ def test_archive_drag_release_discards_a_late_export(window, app, monkeypatch):
 @pytest.mark.parametrize('reentry', [None, 'copy', 'move'])
 def test_google_native_drag_offers_export_and_reenters_with_original(window, app, monkeypatch, reentry):
     from PySide6.QtCore import QPoint
-    from opencommander import google_documents, online_ui, ui
-    from opencommander.filesystem import Entry
-    from test_google_relocation import FakeDrive
+    from opencommander import google_documents, ui
 
     left, right = window.panes
-    drive = FakeDrive(online_ui.private_config(window.state_dir), monkeypatch)
-    window.online_profiles = [dict(id='oc_drive', name='Drive fixture', kind='drive')]
-    cloud_root = online_ui.mount_path(window.state_dir, 'oc_drive')
-    source = cloud_root / 'left/Plan.docx'
-    stamp = tuple(drive.selection()['stamp'])
-    left.model.replace([Entry(source.name, source, False, cloud_stamp=stamp, google_native=True)])
+    drive, source = select_workspace_document(window, monkeypatch)
     offered, exports = [], []
     destination = right.directory / source.name
 

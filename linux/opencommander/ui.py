@@ -32,6 +32,7 @@ from .formatting import human_duration
 from .location_preferences import (load_preferences, configured_locations, location_identity,
                                    smb_location, smb_name, smb_mount)
 from .pane_tabs import PaneTabs
+from .file_clipboard import DriveClipboard, file_mime
 from .places_ui import PlaceButton, load_order, ordered_places, provider_icon
 from shiboken6 import isValid
 
@@ -324,7 +325,8 @@ class FileTable(QTableView):
                 new.addAction(self.pane.main.actions['new_file'])
                 paste = menu.addAction('Einfügen' if self.pane.main.language == 'de' else 'Paste')
                 mime = QApplication.clipboard().mimeData()
-                paste.setEnabled(bool(mime and (mime.hasUrls() or mime.hasFormat('x-special/gnome-copied-files'))))
+                paste.setEnabled(bool(mime and (mime.hasUrls() or mime.hasFormat('x-special/gnome-copied-files')
+                                              or self.pane.main.drive_clipboard.match(mime))))
                 paste.triggered.connect(self.pane.main.paste_clipboard)
                 menu.addSeparator()
             refresh = menu.addAction(self.pane.main.tr_key('refresh'))
@@ -844,6 +846,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.state_dir = Path(state_dir)
         self.engine = FileEngine(self.state_dir)
+        self.drive_clipboard = DriveClipboard(self)
         self.settings = QSettings(str(self.state_dir / 'settings.ini'), QSettings.IniFormat)
         self.location_preferences = load_preferences(self.settings.value('locations', '[]'))
         self.opening_network_location = False
@@ -1416,7 +1419,7 @@ class MainWindow(QMainWindow):
             target_profile = cloud_trash.location(self, directory)
             if target_profile and all(cloud_trash.location(self, item.path) == target_profile for item in native_documents):
                 self.relocate_google_documents(native_documents, [directory / item.name for item in native_documents],
-                                               'move', drop=drop)
+                                               'move', drop=drop, after=after)
                 return
             if target_profile:
                 if target_profile.get('external'):
@@ -1538,30 +1541,33 @@ class MainWindow(QMainWindow):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
         entries = self.active.selected()
-        if move and any(entry.google_native for entry in entries):
-            from .google_documents import MOVE_REQUIRES_ORIGINAL
-            self.status.setText(MOVE_REQUIRES_ORIGINAL)
+        if any(entry.google_native for entry in entries):
+            if move and any(not entry.google_native for entry in entries):
+                self.status.setText('Google-Dokumente und andere Dateien getrennt ausschneiden. / '
+                                    'Cut Google documents and other files separately.')
+                return
+            self.drive_clipboard.write(entries, move)
             return
         paths = [entry.path for entry in entries]
         if not paths:
             return
-        mime = QMimeData()
-        urls = [QUrl.fromLocalFile(str(path)) for path in paths]
-        mime.setUrls(urls)
-        mime.setData('x-special/gnome-copied-files',
-                     (('cut' if move else 'copy') + '\n' + '\n'.join(url.toString(QUrl.FullyEncoded) for url in urls)).encode())
-        mime.setData('application/x-kde-cutselection', b'1' if move else b'0')
-        if os.name == 'nt':
-            mime.setData('application/x-qt-windows-mime;value="Preferred DropEffect"',
-                         (2 if move else 1).to_bytes(4, 'little'))
-        QApplication.clipboard().setMimeData(mime)
+        QApplication.clipboard().setMimeData(file_mime(paths, move))
         self.status.setText(self.tr_key('cut' if move else 'clipboard'))
 
     def paste_clipboard(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
-        mime = QApplication.clipboard().mimeData()
+        clipboard = QApplication.clipboard()
+        mime = clipboard.mimeData()
         if mime is None:
+            return
+        offer = self.drive_clipboard.match(mime)
+        if offer is not None:
+            def finished(_):
+                if offer.move and self.drive_clipboard.match(clipboard.mimeData()) is offer:
+                    clipboard.clear()
+            paths = tuple(entry.path for entry in offer.entries)
+            self.transfer(offer.move, paths, self.active.directory, finished, source_entries=offer.entries)
             return
         gnome = bytes(mime.data('x-special/gnome-copied-files'))
         urls = mime.urls()
@@ -1609,7 +1615,7 @@ class MainWindow(QMainWindow):
                 else:
                     self.run_operation(lambda: self.engine.rename(entry.path, name))
 
-    def relocate_google_documents(self, entries, targets, label, *, drop=None):
+    def relocate_google_documents(self, entries, targets, label, *, drop=None, after=None):
         from . import cloud_trash, google_documents, google_relocation
         from .external_cloud import root_for
         from .transfer_store import verify_drop
@@ -1638,7 +1644,7 @@ class MainWindow(QMainWindow):
                 google_relocation.relocate(self.engine, selection, source, target, relative, label,
                                            keep_both=label == 'move')
 
-        self.run_operation(action)
+        self.run_operation(action, after)
 
     def new_folder(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
@@ -2645,6 +2651,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.closing = True
+        self.drive_clipboard.release()
         for cancel in getattr(self, 'opening_online', {}).values():
             cancel.set()
         self.integration_timer.stop()

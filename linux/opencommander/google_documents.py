@@ -200,6 +200,33 @@ def export(selection, target, cancel, check):
         return proof
 
 
+def prepare_desktop_exports(cache, entries, selections, cancel, check):
+    """Materialize native documents and preserve the order of the selection."""
+    from .archives import new_export_directory
+
+    output = new_export_directory(cache)
+    paths = []
+    try:
+        for index, entry in enumerate(entries):
+            check()
+            if not entry.google_native:
+                paths.append(entry.path)
+                continue
+            if '/' in cloud_trash.relative_path(entry.name):
+                raise SafetyError(cloud_trash.CHANGED)
+            validate_component(entry.name)
+            parent = output / str(index)
+            parent.mkdir()
+            target = parent / entry.name
+            export(selections[index], target, cancel, check)
+            paths.append(target)
+        check()
+        return output, tuple(paths)
+    except Exception:
+        shutil.rmtree(output, ignore_errors=True)
+        raise
+
+
 def job_directory(engine, job):
     identifier = job['id']
     if not re.fullmatch(r'[a-f0-9]{32}', identifier):

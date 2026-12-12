@@ -7,7 +7,7 @@ from PySide6.QtCore import QObject, QEvent, Qt, QTimer, QPoint, QRect, QModelInd
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QApplication, QLabel, QRubberBand
 from .drag_visuals import file_preview, object_cursor
-from .archives import DraggedArchive, DRAG_EXPORT_LIFETIME, new_export_directory, prepare_drag_export
+from .archives import DraggedArchive, DRAG_EXPORT_LIFETIME, prepare_drag_export
 from .operations import Cancelled
 
 
@@ -39,34 +39,6 @@ def native_offer(event, move_default, *, archive=False):
             return None
         paths.append(path)
     return paths, action == Qt.MoveAction
-
-
-def prepare_drive_drag(cache, entries, selections, cancel, check):
-    from . import cloud_trash, google_documents
-    from .platform_support import validate_component
-    from .operations import SafetyError
-
-    output = new_export_directory(cache)
-    paths = []
-    try:
-        for index, entry in enumerate(entries):
-            check()
-            if not entry.google_native:
-                paths.append(entry.path)
-                continue
-            if '/' in cloud_trash.relative_path(entry.name):
-                raise SafetyError(cloud_trash.CHANGED)
-            validate_component(entry.name)
-            parent = output / str(index)
-            parent.mkdir()
-            target = parent / entry.name
-            google_documents.export(selections[index], target, cancel, check)
-            paths.append(target)
-        check()
-        return output, tuple(paths)
-    except Exception:
-        shutil.rmtree(output, ignore_errors=True)
-        raise
 
 
 class NativeDropHover(QObject):
@@ -415,7 +387,7 @@ class FileDrag(QObject):
             work = lambda: prepare_drag_export(cache, self.archive, check)
             de, en = 'Archivdateien werden vorbereitet.', 'Preparing archive files.'
         else:
-            from .google_documents import definition
+            from .google_documents import definition, prepare_desktop_exports
             from .operations import SafetyError
             cache = self.main.state_dir / 'drive-drag-exports'
             try:
@@ -425,7 +397,7 @@ class FileDrag(QObject):
                 self.main.status.setText(str(error))
                 self.cancel()
                 return
-            work = lambda: prepare_drive_drag(cache, self.entries, selections, self.export_cancel, check)
+            work = lambda: prepare_desktop_exports(cache, self.entries, selections, self.export_cancel, check)
             de, en = 'Google-Exporte werden vorbereitet.', 'Preparing Google exports.'
         self.export_pending = True
         self.main.status.setText(de + ' Maustaste gedrückt halten …' if self.main.language == 'de' else
