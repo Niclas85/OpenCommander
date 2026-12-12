@@ -450,3 +450,29 @@ def test_drive_case_rename_binds_parent_and_uses_conditional_metadata_update(dri
     assert [request.get_method() for request in requests] == ['GET', 'GET', 'PATCH']
     assert requests[-1].get_header('If-match') == '"revision-1"'
     assert cloud_trash.json.loads(requests[-1].data) == {'name': 'bOX'}
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows provider replacement receipt')
+def test_drive_replacement_undo_checks_backup_before_touching_incoming_folder(drive, monkeypatch):
+    main, _, _, entry, info = drive
+    original = entry.path.with_name('Box')
+    folder = Entry(original.name, original, True, provider_id=info['ID'],
+                   provider_version=cloud_trash.version(dict(info, IsDir=True), kind='drive'))
+    selected = cloud_trash.select(main, folder)
+    engine = FileEngine(main.state_dir)
+    operation = engine.begin('move')
+    hidden = original.with_name('.OpenCommanderDriveReplace-' + operation['id'])
+    parents = [('folder-identity', selected.version), ('folder-identity', None)]
+    previous = cloud_trash._drive_rename_record(
+        selected, hidden, parents, 'original-target-tree', protected_target=True)
+    incoming = cloud_trash._drive_rename_record(selected, original, parents, 'incoming-tree')
+    operation['records'][:] = [previous, incoming]
+    engine.save()
+    monkeypatch.setattr(cloud_trash, '_drive_history_main', lambda _: main)
+    monkeypatch.setattr(cloud_trash, '_drive_rename_tree', lambda *args: 'modified-target-tree')
+    monkeypatch.setattr(cloud_trash, '_apply_drive_rename_record', lambda *a, **k: pytest.fail('Undo must not write'))
+    from opencommander.operations import UndoConflict
+    with pytest.raises(UndoConflict, match='Google recovery folder changed'):
+        engine.undo(operation['id'])
+    assert operation['records'] == [previous, incoming]
+    assert operation['undo_error']['code'] == 'drive_backup_changed'

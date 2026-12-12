@@ -1,0 +1,154 @@
+{
+  "case": "CLOUD-03 mixed Google Drive folder replacement",
+  "result": "passed for same-connection folder moves",
+  "scope": "Live providers and separate native Windows Qt processes whose module code was compared with the extracted EXE. The extracted EXE passed its independent normal smoke test.",
+  "free_destination_and_keep_both": {
+    "commit": "80e4be2",
+    "exe_sha256": "e4ba22fa1dbc2dff37f429868be008aab3c43cc0b7ae3098059ff54bb9e608bd",
+    "matched_modules": {
+      "ui": "29402cc45def396df3d33e83323596895a405826047361c48f519994030d43d1",
+      "operations": "201a2539e247efa11fb1b3908ca9bdc44a0ea73ce05968cfede6216fe306dd2f",
+      "cloud_trash": "dcb5304d48df7d38ff3b26f8a4f5149f2d99d4566740827c3d78d73d4fd28976",
+      "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+      "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+      "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+      "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+      "resumable_copy": "7800d13ce6969cfaca625a382cc521e11739ed753a81c55f37a55b091ab603a2",
+      "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+      "transfers_ui": "da922ccb0fd4f8d9cfc8e5422aa414967b1760b71e190df50b954dcbf08f8f8d"
+    },
+    "cases": [
+      {
+        "keep_both": false,
+        "visible_destination": "Box",
+        "provider_ids_types_and_contents_preserved": true,
+        "independent_control_unchanged": true,
+        "local_files_unchanged": true,
+        "crash": {
+          "id": "884212b24d144b488758d050ae79c14e",
+          "writes": 1
+        },
+        "resume": {
+          "id": "884212b24d144b488758d050ae79c14e",
+          "writes": 0,
+          "receipts": 1
+        },
+        "undo": {
+          "writes": 1
+        },
+        "repeated_undo": {
+          "writes": 0
+        }
+      },
+      {
+        "keep_both": true,
+        "visible_destination": "Box (2)",
+        "provider_ids_types_and_contents_preserved": true,
+        "independent_control_unchanged": true,
+        "local_files_unchanged": true,
+        "crash": {
+          "id": "7fbecc6ad17c421aa4a3be84fa267509",
+          "writes": 1
+        },
+        "resume": {
+          "id": "7fbecc6ad17c421aa4a3be84fa267509",
+          "writes": 0,
+          "receipts": 1
+        },
+        "undo": {
+          "writes": 1
+        },
+        "repeated_undo": {
+          "writes": 0
+        }
+      }
+    ]
+  },
+  "replace_resume_cancel_undo": {
+    "commit": "972e82d",
+    "exe_sha256": "4f5186699ee36304448adc356493e53570771b3f669881c27a3be15825daf697",
+    "matched_modules": {
+      "ui": "57844cfe7674abbd12291e4c02d13a69dc10e8df19c81b11951dfddd4a066767",
+      "operations": "742a0185f8fdbc253f5cbead7fbe15a3dd0304a99d4ef217db8c23d6d0750372",
+      "cloud_trash": "3d94e192135afe58b7ebe85b7b51df6acd7124650100b470da1cae4f589d6fc0",
+      "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+      "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+      "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+      "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+      "resumable_copy": "82127e1c75cc56148098dd3423b5b64cae756c319b9b7ddfcd830dce53e18823",
+      "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+      "transfers_ui": "88ddb96954ccd526cd05285a8f8b2d68e73932b28c31ce0421086d76347cc429"
+    },
+    "resume": {
+      "resume": {
+        "id": "d82ba6334f104d239e5bfcce0f3a885b",
+        "provider_writes": 1,
+        "history_entries": 1
+      },
+      "undo": {
+        "provider_writes": 2
+      },
+      "repeated_undo": {
+        "provider_writes": 0
+      },
+      "crash": {
+        "id": "d82ba6334f104d239e5bfcce0f3a885b",
+        "writes": 1,
+        "backup": ".OpenCommanderDriveReplace-d82ba6334f104d239e5bfcce0f3a885b"
+      },
+      "original_provider_ids_native_types_and_bytes_restored": true,
+      "local_control_unchanged": true
+    },
+    "cancel": {
+      "cancel": {
+        "provider_writes": 1
+      },
+      "repeated_cancel": {
+        "provider_writes": 0
+      },
+      "crash": {
+        "id": "5909c68872434b809e19b0183097e186",
+        "writes": 1,
+        "backup": ".OpenCommanderDriveReplace-5909c68872434b809e19b0183097e186"
+      },
+      "original_provider_ids_native_types_and_bytes_restored": true,
+      "local_control_unchanged": true
+    }
+  },
+  "edited_backup": {
+    "commit": "972e82d",
+    "exe_sha256": "4f5186699ee36304448adc356493e53570771b3f669881c27a3be15825daf697",
+    "actual": {
+      "edited_backup_same_provider_id": true,
+      "edited_backup_contents_preserved": true,
+      "incoming_folder_provider_ids_and_contents_preserved": true,
+      "prevented_undo": {
+        "provider_writes": 0,
+        "confirmed_move_history_preserved": true
+      }
+    }
+  },
+  "windows_operations": {
+    "tests": 145,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5
+  },
+  "ubuntu_wsl_copy_and_cleanup": "passed",
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "archive_verification": {
+    "commit": "972e82d",
+    "files": 677,
+    "zip_sha256": "e75eaf37777c0e18722088a35bb4c2de402cd23da974cb401bd983c4286d7503",
+    "zip_bytes": 115229748,
+    "exe_sha256": "4f5186699ee36304448adc356493e53570771b3f669881c27a3be15825daf697",
+    "manifest_sha256": "6597af57b619b2f886389828d6b3bbe1898aaecf51608eb1a266a788e1b90641"
+  }
+}
