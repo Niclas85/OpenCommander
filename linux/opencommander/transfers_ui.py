@@ -54,6 +54,9 @@ def resources(job):
                     return prefix.joinpath(*parts[index+1:])
         return prefix
     sources = [(Path(os.path.abspath(p)), bool(job.get('move'))) for p in job['sources']]
+    export = job.get('drive_export')
+    if export and not export.get('sha256'):
+        sources.append((Path(export['selection']['path']), False))
     targets = [Path(job['directory']) / Path(p).name for p in job['sources']]
     targets += [Path(root['target']) for root in job.get('roots') or [] if root.get('target')]
     paths = sources + [(p, True) for p in targets]
@@ -120,7 +123,12 @@ class TransferCard(QFrame):
         self.directory_check.setTextFormat(Qt.PlainText)
         self.directory_check.setWordWrap(True)
         layout.addWidget(self.directory_check)
-        inputs = job['archive']['request']['source'] if job.get('archive') else ', '.join(job['sources'])
+        if job.get('archive'):
+            inputs = job['archive']['request']['source']
+        elif job.get('drive_export'):
+            inputs = job['drive_export']['selection']['path']
+        else:
+            inputs = ', '.join(job['sources'])
         self.route = QLabel(inputs + ' → ' + job['directory'])
         self.route.setTextFormat(Qt.PlainText)
         self.route.setWordWrap(True)

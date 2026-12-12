@@ -679,22 +679,31 @@ def finish_move(engine, job, index, root, operation):
 
 def archive_staging(engine, job, *, allow_missing=False):
     archive = job.get('archive')
-    if not archive:
-        return None
+    if archive:
+        return _prepared_staging(engine, job, archive, '.OpenCommanderArchive-', allow_missing)
+
+
+def drive_export_staging(engine, job, *, allow_missing=False):
+    export = job.get('drive_export')
+    if export:
+        return _prepared_staging(engine, job, export, '.OpenCommanderDriveExport-', allow_missing)
+
+
+def _prepared_staging(engine, job, record, prefix, allow_missing):
     parent = native_path(engine.state_dir)
-    stage = native_path(Path(archive['stage']))
-    if stage.parent != parent or not stage.name.startswith('.OpenCommanderArchive-') or is_link(stage):
-        raise SafetyError('Ungültiger Archiv-Zwischenstand / Invalid archive staging')
+    stage = native_path(Path(record['stage']))
+    if stage.parent != parent or not stage.name.startswith(prefix) or is_link(stage):
+        raise SafetyError('Ungültiger Export-Zwischenstand / Invalid prepared staging')
     if any(native_path(Path(path)).parent != stage for path in job['sources']):
-        raise SafetyError('Ungültige Archivquellen / Invalid archive sources')
+        raise SafetyError('Ungültige Exportquellen / Invalid prepared sources')
     try:
         info = stage.lstat()
     except FileNotFoundError:
         if allow_missing:
             return None
-        raise SafetyError('Archiv-Zwischenstand fehlt / Archive staging is missing') from None
-    if not stat.S_ISDIR(info.st_mode) or [info.st_dev, info.st_ino] != archive['identity']:
-        raise SafetyError('Archiv-Zwischenstand wurde geändert / Archive staging changed')
+        raise SafetyError('Export-Zwischenstand fehlt / Prepared staging is missing') from None
+    if not stat.S_ISDIR(info.st_mode) or [info.st_dev, info.st_ino] != record['identity']:
+        raise SafetyError('Export-Zwischenstand wurde geändert / Prepared staging changed')
     return stage
 
 
@@ -786,9 +795,10 @@ def _discard(engine, job):
             continue
         if exists(stage):
             shutil.rmtree(native_path(stage))
-    archive_stage = archive_staging(engine, job, allow_missing=True)
-    if archive_stage is not None:
-        shutil.rmtree(archive_stage)
+    stage = (archive_staging(engine, job, allow_missing=True)
+             or drive_export_staging(engine, job, allow_missing=True))
+    if stage is not None:
+        shutil.rmtree(stage)
     engine.transfers.delete(job['id'])
 
 
@@ -843,14 +853,13 @@ def transfer(engine, identifier):
         check_destination_identity(job)
         directory = Path(job['directory'])
         archive = job.get('archive')
-        archive_stage = None
         if archive:
             from .windows_mounts import ftp_mount_identity
             if ftp_mount_identity(directory) != archive['request']['ftp']:
                 raise SafetyError('Gespeicherte FTP-Verbindung wurde geändert / Saved FTP connection changed')
-            roots = job.get('roots')
-            archive_stage = archive_staging(engine, job,
-                                            allow_missing=bool(roots) and all(row['status'] == 'done' for row in roots))
+        allow_missing = bool(roots) and all(row['status'] == 'done' for row in roots)
+        prepared_stage = (archive_staging(engine, job, allow_missing=allow_missing)
+                          or drive_export_staging(engine, job, allow_missing=allow_missing))
         if not native_path(directory).is_dir():
             raise NotADirectoryError(str(directory))
         if canonical_path(directory) == canonical_path(engine.state_dir) or canonical_path(engine.state_dir) in canonical_path(directory).parents:
@@ -877,6 +886,8 @@ def transfer(engine, identifier):
             operation = engine.begin('extract' if archive else 'move' if move else 'copy')
             if archive:
                 operation['inputs'] = [archive['request']['source']]
+            elif job.get('drive_export'):
+                operation['inputs'] = [job['drive_export']['selection']['path']]
             job['operation'] = operation['id']
         else:
             engine.bytes_done = 0
@@ -1044,8 +1055,8 @@ def transfer(engine, identifier):
             root['status'] = 'done'
             store.save(job)
             cleanup_completed_stage(job, root)
-        if archive_stage is not None:
-            shutil.rmtree(archive_stage)
+        if prepared_stage is not None:
+            shutil.rmtree(prepared_stage)
         engine.report_transfer('complete')
         store.delete(identifier)
         return operation

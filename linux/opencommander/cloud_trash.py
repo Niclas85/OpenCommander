@@ -1,6 +1,6 @@
 """Move direct cloud entries to their provider's trash without opening the mount."""
 import configparser
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from hashlib import sha256
 import os
 import json
@@ -227,6 +227,80 @@ def read_selected_directory_size(main, selection, cancel):
                                       cancel, provider_kind=profile['kind'], deadline=deadline)
         _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline)
         return result
+
+
+def native_google_document(entry):
+    return (not entry.directory and not entry.link and not entry.member
+            and len(entry.provider_version or ()) == 5
+            and entry.provider_version[4] == 'application/vnd.google-apps.document'
+            and entry.path.suffix.casefold() == '.docx')
+
+
+def drive_export_record(engine, selection):
+    from .operations import make_private_directory
+    from .platform_support import native_path
+
+    stage = make_private_directory(engine.state_dir, '.OpenCommanderDriveExport-')
+    info = native_path(stage).lstat()
+    saved = asdict(selection)
+    saved['path'] = str(selection.path)
+    saved['version'] = list(selection.version)
+    return stage, dict(stage=str(stage), identity=[info.st_dev, info.st_ino], selection=saved)
+
+
+def prepare_drive_export(main, engine, job):
+    """Seal the exported bytes before the queue can copy them to the target."""
+    from .online_ui import mount_profile
+    from .platform_support import native_path, is_link
+    from .resumable_copy import digest_file, drive_export_staging
+    from .operations import exists
+    import stat
+    from zipfile import BadZipFile, ZipFile
+
+    record = job['drive_export']
+    if job['roots'] and all(root['status'] == 'done' for root in job['roots']):
+        return None
+    drive_export_staging(engine, job)
+    saved = record['selection']
+    target, = (Path(source) for source in job['sources'])
+    if target.name != saved['name'] or target.suffix.casefold() != '.docx':
+        raise SafetyError(_CHANGED)
+    target = native_path(target)
+    if not record.get('sha256'):
+        selection = Selection(**{**saved, 'path': Path(saved['path']), 'version': tuple(saved['version'])})
+        if selection.profile['kind'] != 'drive' or selection.version[4] != 'application/vnd.google-apps.document':
+            raise SafetyError(_CHANGED)
+        profile = next((row for row in main.online_profiles if row == selection.profile), None)
+        if profile is None:
+            raise SafetyError(_CHANGED)
+        mount_profile(main, dict(profile), engine.cancel)
+
+        def verify_source():
+            verify_read_selection(main, selection, engine.cancel)
+
+        verify_source()
+        if exists(target):
+            # A process may have exited between writing to private staging and
+            # sealing the result in the journal. Recheck the original first.
+            if is_link(target) or not stat.S_ISREG(target.lstat().st_mode):
+                raise SafetyError(_CHANGED)
+            target.unlink()
+        engine.copy_to(selection.path, target, before_publish=verify_source)
+        try:
+            with ZipFile(target) as document:
+                if not {'[Content_Types].xml', 'word/document.xml'} <= set(document.namelist()):
+                    raise BadZipFile()
+        except BadZipFile as error:
+            raise SafetyError('Ungültiger DOCX-Export / Invalid DOCX export') from error
+        record['sha256'] = digest_file(engine, target)
+        engine.transfers.save(job)
+
+    def verify_payload(source, payload):
+        if native_path(source) != target or digest_file(engine, payload) != record['sha256']:
+            raise SafetyError('Vorbereiteter DOCX-Export wurde geändert / Prepared DOCX export changed')
+
+    verify_payload(target, target)
+    return verify_payload
 
 
 def drive_copy_inventory(main, path, cancel, *, selected_version=None):

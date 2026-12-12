@@ -228,3 +228,67 @@ def test_drive_binary_inventory_and_staging_reject_provider_replacement(drive, m
     with pytest.raises(SafetyError, match='Cloud item or connection changed|explicit export'):
         cloud_trash.drive_copy_inventory(main, source, cancel, selected_version=displayed)
     assert staged.read_bytes() == b'different!!'
+
+
+def test_prepared_drive_export_survives_rename_and_can_be_undone(drive, tmp_path, monkeypatch):
+    from zipfile import ZipFile
+    from opencommander import online_ui
+    from opencommander.transfer_store import guards_for
+
+    main, _, profile, initial, info = drive
+    document = initial.path.with_name('native.docx')
+    document.parent.mkdir(parents=True)
+    with ZipFile(document, 'x') as output:
+        output.writestr('[Content_Types].xml', '<Types/>')
+        output.writestr('word/document.xml', 'Grüße, 日本語')
+    info['Metadata'] = {'content-type': 'application/vnd.google-apps.document'}
+    selected = Entry(document.name, document, False, provider_id=info['ID'],
+                     provider_version=cloud_trash.version(info, kind='drive'))
+    selection = cloud_trash.select(main, selected)
+    engine = FileEngine(main.state_dir)
+    stage, record = cloud_trash.drive_export_record(engine, selection)
+    target = tmp_path / 'target'
+    target.mkdir()
+    job = engine.transfers.create([stage / document.name], target, 'keep', guards_for([stage, target]),
+                                  drive_export=record)
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *args: None)
+    calls = []
+
+    def verify(*args):
+        calls.append(1)
+        if len(calls) == 1:
+            raise SafetyError('source changed')
+
+    monkeypatch.setattr(cloud_trash, 'verify_read_selection', verify)
+    with pytest.raises(SafetyError, match='source changed'):
+        cloud_trash.prepare_drive_export(main, engine, job)
+    assert not list(stage.iterdir()) and not list(target.iterdir())
+    assert 'sha256' not in engine.transfers.get(job['id'])['drive_export']
+
+    cloud_trash.prepare_drive_export(main, engine, job)
+    assert len(calls) == 3
+    staged = stage / document.name
+    original_bytes = staged.read_bytes()
+    renamed = document.with_name('renamed.docx')
+    document.rename(renamed)
+    engine = FileEngine(main.state_dir)
+    job = engine.transfers.get(job['id'])
+    assert job['drive_export']['sha256']
+    staged.write_bytes(b'changed private staging')
+    with pytest.raises(SafetyError, match='Prepared DOCX export changed'):
+        cloud_trash.prepare_drive_export(main, engine, job)
+    assert not list(target.iterdir())
+    staged.write_bytes(original_bytes)
+    engine.drive_copy_validator = cloud_trash.prepare_drive_export(main, engine, job)
+    assert len(calls) == 3
+    copy = target / document.name
+    engine.transfer([staged], target, job_id=job['id'])
+    assert list(target.iterdir()) == [copy]
+    assert copy.read_bytes() == original_bytes
+    assert not stage.exists()
+    assert len(engine.history) == 1
+
+    reopened = FileEngine(main.state_dir)
+    reopened.undo()
+    assert not copy.exists()
+    assert renamed.read_bytes() == original_bytes

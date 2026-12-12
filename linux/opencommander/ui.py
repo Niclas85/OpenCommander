@@ -1546,7 +1546,10 @@ class MainWindow(QMainWindow):
                             raise SafetyError('Online-Laufwerk fehlt / Cloud mount missing')
                         guard['mount'] = identity
             engine.drive_copy_validator = None
-            if os.name == 'nt' and not job.get('move') and any(row['kind'] == 'drive' for row in job['profiles']):
+            if job.get('drive_export'):
+                from .cloud_trash import prepare_drive_export
+                engine.drive_copy_validator = prepare_drive_export(self, engine, job)
+            elif os.name == 'nt' and not job.get('move') and any(row['kind'] == 'drive' for row in job['profiles']):
                 from .cloud_trash import drive_copy_inventory, verify_drive_copy_payload
                 from .provider_mounts import mount_namespace_path
                 saved = job.get('drive_copy_fingerprints', {})
@@ -1776,7 +1779,7 @@ class MainWindow(QMainWindow):
         dialog.exec()
         return 'keep' if dialog.clickedButton() == keep else 'replace' if dialog.clickedButton() == replace else None
 
-    def transfer(self, move=False, paths=None, directory=None, after=None, *, conflict=None):
+    def transfer(self, move=False, paths=None, directory=None, after=None, *, conflict=None, drive_export=None):
         if self.closing or (self.busy and not self.operation_running):
             return
         pane = self.active
@@ -1797,7 +1800,21 @@ class MainWindow(QMainWindow):
             return
         paths = tuple(Path(path) for path in paths)
         try:
-            existing = self.engine.transfers.matching(paths, directory, move)
+            if os.name == 'nt' and not move and len(paths) == 1 and conflict is None:
+                from .cloud_trash import native_google_document
+                entry = next((row for row in pane.model.entries if row.path == paths[0]), None)
+                if entry is not None and native_google_document(entry):
+                    drive_export = self.cloud_read_selection(entry)
+            if drive_export:
+                from .provider_mounts import mount_namespace_path
+                target = str(mount_namespace_path(directory))
+                existing = next((job for job in self.engine.transfers.jobs()
+                                 if job['directory'] == target and job.get('drive_export')
+                                 and job['drive_export']['selection']['path'] == str(drive_export.path)
+                                 and job['drive_export']['selection']['identity'] == drive_export.identity
+                                 and job['drive_export']['selection']['version'] == list(drive_export.version)), None)
+            else:
+                existing = self.engine.transfers.matching(paths, directory, move)
         except Exception as error:
             self.status.setText(str(error))
             return
@@ -1822,7 +1839,7 @@ class MainWindow(QMainWindow):
                     return
                 mode = self.conflict_mode(collisions, move)
                 if mode:
-                    self.transfer(move, paths, directory, after, conflict=mode)
+                    self.transfer(move, paths, directory, after, conflict=mode, drive_export=drive_export)
 
             task = Task(scan_conflicts)
             task.signals.result.connect(checked)
@@ -1845,7 +1862,23 @@ class MainWindow(QMainWindow):
         ], move)
         if mode:
             from .online_ui import mount_path
+            export_record = stage = None
             endpoints = paths + (directory,)
+            if drive_export:
+                from .cloud_trash import drive_export_record
+                de = self.language == 'de'
+                title = 'Google-Dokument als DOCX exportieren' if de else 'Export Google document as DOCX'
+                message = ('Eine DOCX-Kopie am Ziel speichern?' if de else 'Save a DOCX copy at the destination?')
+                if QMessageBox.question(self, title, f'{message}\n{drive_export.name}',
+                                        QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                    return
+                try:
+                    stage, export_record = drive_export_record(self.engine, drive_export)
+                except OSError as error:
+                    self.status.setText(str(error))
+                    return
+                paths = (stage / drive_export.name,)
+                endpoints = (stage, directory)
             guards = guards_for(endpoints)
             profiles = []
             for profile in self.online_profiles:
@@ -1867,8 +1900,11 @@ class MainWindow(QMainWindow):
                                         if entry.path in chosen and entry.provider_version}
                 job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move,
                                                    destination_before_conflict=destination_before_conflict,
-                                                   drive_copy_selections=drive_selections)
+                                                   drive_copy_selections=drive_selections,
+                                                   drive_export=export_record)
             except Exception as error:
+                if stage is not None:
+                    stage.rmdir()
                 self.status.setText(str(error))
                 return
             self.run_operation(None, after, transfer_id=job['id'])
@@ -2357,9 +2393,8 @@ class MainWindow(QMainWindow):
         de = self.language == 'de'
         downloads = QStandardPaths.writableLocation(QStandardPaths.DownloadLocation)
         default = Path(downloads or Path.home()) / entry.name
-        if (selection is not None and len(entry.provider_version) == 5
-                and entry.provider_version[4] == 'application/vnd.google-apps.document'
-                and entry.path.suffix.casefold() == '.docx'):
+        from .cloud_trash import native_google_document
+        if selection is not None and native_google_document(entry):
             title = 'Google-Dokument als DOCX exportieren' if de else 'Export Google document as DOCX'
         elif selection is not None:
             title = 'Dateikopie speichern' if de else 'Save file copy'
