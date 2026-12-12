@@ -451,6 +451,7 @@ class FileEngine:
         native_path(self.state_dir).mkdir(parents=True, exist_ok=True, mode=0o700)
         self.history_file = native_path(self.state_dir / 'history.json')
         self.history = []
+        self.pending_provider_trash = []
         self.history_lock = threading.RLock()
         self.load_error = None
         self.cancel = threading.Event()
@@ -467,9 +468,11 @@ class FileEngine:
         if self.history_file.exists():
             try:
                 data = json.loads(self.history_file.read_text())
-                if data.get('version') != 1 or not isinstance(data['history'], list):
+                pending = data.get('pending_provider_trash', [])
+                if data.get('version') != 1 or not isinstance(data['history'], list) or not isinstance(pending, list):
                     raise ValueError('Unsupported history format')
                 self.history = data['history']
+                self.pending_provider_trash = pending
             except (OSError, ValueError, KeyError) as error:
                 # Keep the original file; do not silently overwrite unreadable recovery metadata.
                 self.load_error = str(error)
@@ -498,7 +501,12 @@ class FileEngine:
         try:
             with temp.open('x', encoding='utf-8') as stream:
                 os.chmod(temp, 0o600)
-                json.dump({'version': 1, 'history': self.history}, stream, ensure_ascii=True, indent=2)
+                # Unconfirmed provider mutations are kept separately from visible receipts.
+                history = [row for row in self.history if row['label'] != 'provider_trash' or row['records']]
+                data = {'version': 1, 'history': history}
+                if self.pending_provider_trash:
+                    data['pending_provider_trash'] = self.pending_provider_trash
+                json.dump(data, stream, ensure_ascii=True, indent=2)
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temp, self.history_file)
@@ -639,11 +647,34 @@ class FileEngine:
             check()
         save_record(record)
 
-    def record_provider_trash(self, operation, source, provider):
+    def remember_provider_trash(self, operation, selection):
+        from .cloud_trash import selection_record
+
+        intent = dict(id=operation['id'], time=operation['time'], selection=selection_record(selection))
         with self.history_lock:
+            # This object was just verified at its active path. Supersede any
+            # earlier uncertain request for that same object and account.
+            self.pending_provider_trash[:] = [row for row in self.pending_provider_trash if not (
+                row['selection']['path'] == str(selection.path)
+                and row['selection']['identity'] == selection.identity
+                and row['selection']['version'][0] == selection.version[0])]
+            self.pending_provider_trash.append(intent)
+            self._save()
+        return intent
+
+    def record_provider_trash(self, operation, source, provider, *, intent=None):
+        with self.history_lock:
+            if intent is not None:
+                if intent not in self.pending_provider_trash:
+                    return False
+                self.pending_provider_trash.remove(intent)
+            if operation not in self.history:
+                self.history.append(operation)
+                self.history.sort(key=lambda row: row['time'])
             operation['records'].append({'source': str(source), 'destination': provider,
                                          'kind': 'provider_trash', 'reverted': False})
-            self.save()
+            self._save()
+            return True
 
     def latest_undoable(self):
         return next((operation for operation in reversed(self.history)

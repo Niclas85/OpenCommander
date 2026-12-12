@@ -379,3 +379,30 @@ def test_drive_trash_reconciles_only_the_same_object(drive, monkeypatch, reply, 
         assert not engine.history
     assert requests == ['active', 'write', 'trash']
     assert not entry.path.parent.exists()
+
+
+def test_drive_trash_receipt_survives_restart_without_recording_an_unproven_result(drive, monkeypatch):
+    main, _, _, entry, info = drive
+    first = FileEngine(main.state_dir)
+    operation = first.begin('provider_trash')
+    selection = cloud_trash.select(main, entry)
+    action = first.remember_provider_trash(operation, selection)
+    restored = FileEngine(main.state_dir)
+    assert not restored.history and restored.pending_provider_trash == [action]
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_trash.subprocess, 'run', lambda *args, **kwargs: pytest.fail('Recovery must not write'))
+    replies = [[dict(info, ID='other')], [info], [info]]
+
+    def read(*args, trashed=False):
+        assert trashed
+        return replies.pop(0)
+
+    monkeypatch.setattr(cloud_trash, '_parent_rows', read)
+    assert cloud_trash.reconcile_saved_drive_trash(main, restored, [action]) == 0
+    assert not restored.history and restored.pending_provider_trash == [action]
+    assert cloud_trash.reconcile_saved_drive_trash(main, restored, [action]) == 1
+    assert cloud_trash.reconcile_saved_drive_trash(main, restored, [action]) == 0
+    final = FileEngine(main.state_dir)
+    assert not final.pending_provider_trash
+    assert len(final.history) == 1 and final.history[0]['id'] == operation['id']
+    assert len(final.history[0]['records']) == 1

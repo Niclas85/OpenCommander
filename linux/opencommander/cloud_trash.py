@@ -608,6 +608,27 @@ def _send_to_trash(main, binary, config, selection, directory, cancel):
         raise SafetyError(_UNCERTAIN)
 
 
+def reconcile_saved_drive_trash(main, engine, pending):
+    """Recover only receipts for mutations the provider has already applied."""
+    binary = rclone_runtime.binary()
+    if not binary:
+        return 0
+    confirmed = 0
+    for intent in pending:
+        engine.check_cancel()
+        selection = selection_from_record(intent['selection'])
+        if profile_at_path(main, selection.path, {'drive'}) != (selection.profile, selection.relative):
+            continue
+        config = config_for(main, selection.profile)
+        if _drive_trash_confirmed(main, binary, config, selection, engine.cancel):
+            with engine.history_lock:
+                operation = next((row for row in engine.history if row['id'] == intent['id']), None)
+                if operation is None:
+                    operation = dict(id=intent['id'], time=intent['time'], label='provider_trash', records=[])
+                confirmed += engine.record_provider_trash(operation, selection.path, PROVIDERS['drive'], intent=intent)
+    return confirmed
+
+
 def move_to_trash(main, engine, selections):
     operation = engine.begin('provider_trash')
     try:
@@ -626,6 +647,7 @@ def move_to_trash(main, engine, selections):
             if _identity(config, profile) != selection.identity:
                 raise SafetyError(_CHANGED)
             engine.check_cancel()
+            intent = engine.remember_provider_trash(operation, selection) if profile['kind'] == 'drive' else None
             try:
                 if profile['kind'] == 'onedrive':
                     from .onedrive_recycle import prepare_recycle, recycle
@@ -639,7 +661,7 @@ def move_to_trash(main, engine, selections):
                     _send_to_trash(main, binary, config, selection, entry.directory, engine.cancel)
             except (subprocess.TimeoutExpired, OSError):
                 raise SafetyError(_UNCERTAIN) from None
-            engine.record_provider_trash(operation, selection.path, PROVIDERS[profile['kind']])
+            engine.record_provider_trash(operation, selection.path, PROVIDERS[profile['kind']], intent=intent)
     finally:
         engine.finish(operation)
     return operation

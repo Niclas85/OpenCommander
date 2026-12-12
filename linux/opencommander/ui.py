@@ -1423,6 +1423,21 @@ class MainWindow(QMainWindow):
             self.status.setText('\n'.join(startup_errors))
         if not self.engine.transfers.error:
             QTimer.singleShot(0, lambda: self.resume_saved_transfers(automatic=True))
+        if os.name == 'nt' and not self.engine.load_error and self.engine.pending_provider_trash:
+            pending = tuple(self.engine.pending_provider_trash)
+            QTimer.singleShot(0, lambda: self.reconcile_drive_trash(pending))
+
+    def reconcile_drive_trash(self, pending):
+        if self.closing:
+            return
+        from .cloud_trash import reconcile_saved_drive_trash
+        engine = self.engine.fork()
+        def finished(count):
+            if count:
+                self.reload_history()
+                self.cloud_listings.invalidate()
+                self.refresh_all()
+        self.run_readonly(lambda: reconcile_saved_drive_trash(self, engine, pending), finished)
 
     def tr_key(self, key):
         return text(self.language, key)
