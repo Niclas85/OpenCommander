@@ -67,7 +67,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Ziehen aus Archiven | Dateien und Ordner lassen sich aus geöffneten Archiven herauskopieren. Innerhalb der App sind Namenskonflikte und Rückgängig in die Extraktion eingebunden. Andere Anwendungen erhalten vorübergehende Datei-URLs. Die Linux-Paketprüfung für ARCH-09 bleibt offen. |
 | Archivordnerbaum | Beim Öffnen eines Archivs stehen seine Ordner im Baum des aktiven Dateibereichs. Klick, Enter, Pfadleiste und Verlauf wählen denselben Pfad. Dateiliste und Baum verwenden dieselben gelesenen Archivdaten und dieselbe Einstellung für versteckte Einträge. Beim Verlassen des Archivs erscheint der vorhandene Dateisystembaum wieder. Qt-Quelltests decken auch den Austausch eines Archivs und verspätete Ergebnisse ab. Die native Linux-Paketprüfung für ARCH-01 bleibt offen. |
 | Archiveigenschaften und Vorschau | Das Eigenschaftenfenster zeigt für ZIP, TAR-Varianten, 7z und RAR den Pfad und die bekannten Metadaten des gewählten Eintrags. Bei Ordnern zeigt es den Inhalt unter dem gewählten Pfad, auch bei impliziten Ordnern. Vorschau, Eigenschaften und F5 prüfen den Archivstand aus der Dateiliste. Schreibaktionen sind im Archiv deaktiviert. Die App räumt eigene Vorschaukopien beim Wechsel oder Schliessen auf. Die Linux-Paketabnahme für ARCH-08 und MEDIA-11 ist offen. |
-| ZIP-Erstellung und Entpacken | Der Speicherdialog schlägt einen Namen aus der Auswahl vor und erlaubt einen anderen Speicherort. Bestätigte Ersetzungen sind rückgängig zu machen. Die Eingabeliste entsteht vor dem Schreiben, auch beim Speichern im ausgewählten Ordner. Bei direktem Google Drive verwendet sie die verifizierten Originalobjekte und die Exportdateien nativer Dokumente. Beim Entpacken prüft der Auftrag das Archiv und den gebundenen Zielordner erneut. Die native Paketabnahme für ARCH-02 bis ARCH-04 bleibt offen. |
+| ZIP-Erstellung und Entpacken | Der Speicherdialog schlägt einen Namen aus der Auswahl vor und erlaubt einen anderen Speicherort. Bestätigte Ersetzungen sind rückgängig zu machen. Die Eingabeliste entsteht vor dem Schreiben, auch beim Speichern im ausgewählten Ordner. Bei direktem Google Drive verwendet sie die verifizierten Originalobjekte und die Exportdateien nativer Dokumente. Online-Ziele aus OpenCommander verwenden einen gespeicherten Upload-Auftrag mit überprüfbarer ZIP-Datei. Beim Entpacken prüft der Auftrag das Archiv und den gebundenen Zielordner erneut. Die native Paketabnahme für ARCH-02 bis ARCH-04 bleibt offen. |
 | Eigenschaften und Ordnergrösse | Auf Klick ermittelt die App die Ordnergrösse abbrechbar. Die Berechnung prüft vor und nach dem Lesen, ob der ausgewählte Ordner noch derselbe ist. Links und private Wiederherstellungsordner werden ausgelassen. Teilresultate nennen Grenze oder Lesefehler. Bei registrierten Cloud-Orten verwendet die Berechnung die Metadaten des Anbieters. Die Paketprüfung mit NAS und Cloud für PROP-03 bleibt offen. |
 | Dateien öffnen | Normale Dokumente gehen an die Standardanwendung. Linux verwendet dafür die asynchrone GIO-Übergabe aus dem Hosthelfer. Bei einer abgelehnten Übergabe bietet der Fehlerdialog die native Programmauswahl für dieselbe Datei an. Die Textvorschau begrenzt die gelesenen Bytes und erhält vollständige UTF-8-Zeichen bis zum Schnitt. Leertaste öffnet bei Ordnern und Archivcontainern die Eigenschaften. Die Linux-Paketabnahme für FILE-10 und MEDIA-10 steht aus. |
 | PDF-Vorschau | Die Leertaste öffnet lokale, archivierte und online gespeicherte PDFs im gemeinsamen Qt-Betrachter mit Seitenauswahl und Zoom. Passwortgeschützte PDFs lassen sich im Vorschaufenster entsperren. Auf Online-Pfaden zeigt die App den laufenden Download an und beendet ihn beim Schliessen. Qt-Quelltests prüfen Seiten, Zoom, Dateiübergabe, Abbruch und temporäre Kopien. Die Paketabnahme für MEDIA-10 ist offen. |
@@ -183,6 +183,17 @@ nativen Dokumenten und Binärdateien, verschachtelte und leere Ordner,
 Rückgängig nach Ersetzen und den Abbruch bei geänderter Objektidentität.
 Der Starttest der Qt-App bestand ebenfalls auf dem Mac. ARCH-03 bleibt bis
 zur Prüfung des Linux-Pakets mit einem echten Google-Konto offen.
+
+Für ZIP-Uploads in der Qt-App wurden vier Neustartfälle mit simuliertem
+OneDrive geprüft. Ein neuer Upload und ein bestätigtes Ersetzen verwendeten
+nach dem Neustart das bereits gespeicherte Archiv mit identischem SHA-256.
+Rückgängig stellte die vorige Zieldatei wieder her. Eine geänderte
+Anbieter-ID und ein nur in den Anbieter-Metadaten sichtbarer Namenskonflikt
+hielten den Auftrag an. Abbrechen entfernte die temporären Daten.
+Auf dem Mac bestanden mit Testadaptern 100 Linux-Quelltests,
+96 Tests der gemeinsamen Windows-Sammlung und 49 Tests zur Wiederaufnahme.
+Vier POSIX-spezifische Archivtests wurden in der Windows-Sammlung übersprungen.
+Die Prüfung mit echten Cloud-Konten im Linux-Paket bleibt offen.
 
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur

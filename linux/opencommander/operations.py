@@ -763,14 +763,21 @@ class FileEngine:
                 if ('backup_snapshot' in record or 'native_backup_snapshot' in record) and recorded_snapshot(
                         record, Path(record['backup']), self.check_cancel) != expected_backup:
                     raise UndoConflict('undo_backup_changed', target)
-                rename_new(Path(record['backup']), target)
+                backup = Path(record['backup'])
+                rename_new(backup, target)
+                if (backup.name == 'previous' and backup.parent.parent == target.parent and
+                        backup.parent.name.startswith('.OpenCommanderTransfer-')):
+                    try:
+                        backup.parent.rmdir()
+                    except OSError:
+                        pass  # An unrelated entry may now occupy the staging folder.
             operation['records'].remove(record)
             self.save()  # A retry never repeats an already completed record.
         self.history.remove(operation)
         self.save()
 
     def make_zip(self, paths, target, *, binding=None, conflict='fail', destination_stamp=None, original_sources=None):
-        from .archives import plan_zip, write_zip
+        from .archives import plan_zip
         from .transfer_store import drop_identity, verify_drop
 
         sources = selected_roots(paths)
@@ -789,18 +796,7 @@ class FileEngine:
         try:
             staging = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=native_path(target.parent)))
             payload = staging / 'payload'
-            self.transfer_metrics = dict(phase='copying', name='', bytes_done=0, bytes_total=total,
-                                         files_done=0, files_total=len(plan))
-            def count(size, name):
-                self.bytes_done += size
-                self.progress(self.bytes_done, name)
-                self.report_transfer('copying', name)
-            with payload.open('xb') as output, zipfile.ZipFile(
-                    SequentialZipOutput(output), 'w', zipfile.ZIP_DEFLATED) as archive:
-                for entry in plan:
-                    write_zip(archive, entry, self.check_cancel, count)
-                    self.transfer_metrics['files_done'] += 1
-                    self.report_transfer('copying', entry[1])
+            self.write_zip_payload(payload, plan, total)
             self.check_cancel()
             verify_drop(binding, target.parent)
             published = unique_path(target.parent, target.name) if conflict == 'keep' else target
@@ -816,6 +812,29 @@ class FileEngine:
                 shutil.rmtree(staging, ignore_errors=True)
             self.transfer_metrics = None
             self.finish(operation)
+
+    def write_zip_payload(self, payload, plan, total, *, sync=False):
+        from .archives import write_zip
+
+        self.bytes_done = 0
+        self.transfer_metrics = dict(phase='compressing', name='', bytes_done=0, bytes_total=total,
+                                     files_done=0, files_total=len(plan))
+        self.report_transfer('compressing')
+
+        def count(size, name):
+            self.bytes_done += size
+            self.progress(self.bytes_done, name)
+            self.report_transfer('compressing', name)
+
+        with payload.open('xb') as output:
+            with zipfile.ZipFile(SequentialZipOutput(output), 'w', zipfile.ZIP_DEFLATED) as archive:
+                for entry in plan:
+                    write_zip(archive, entry, self.check_cancel, count)
+                    self.transfer_metrics['files_done'] += 1
+                    self.report_transfer('compressing', entry[1])
+            if sync:
+                output.flush()
+                os.fsync(output.fileno())
 
     def extract_zip(self, archive_path, directory, members=None, *, flatten=False, expected=None, drop=None):
         """Extract into private staging, then publish top-level entries without replacement."""

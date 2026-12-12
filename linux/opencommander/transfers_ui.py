@@ -86,6 +86,8 @@ def reservation_path(value):
 
 def resources(job):
     sources = [(Path(os.path.abspath(p)), bool(job.get('move'))) for p in job['sources']]
+    if job.get('archive') and 'proof' not in job['archive']:
+        sources += [(Path(p), False) for p in job['archive']['inputs']]
     targets = [Path(job['directory']) / Path(p).name for p in job['sources']]
     targets += [Path(root['target']) for root in job.get('roots') or [] if root.get('target')]
     paths = sources + [(p, True) for p in targets]
@@ -149,7 +151,9 @@ class TransferCard(QFrame):
         self.open_folder.clicked.connect(lambda: manager.open_destination(job['id']))
         self.forget.clicked.connect(lambda: manager.forget_finished(job['id']))
         layout.addLayout(top)
-        self.route = QLabel(', '.join(job['sources']) + ' → ' + job['directory'])
+        route = (', '.join(job['archive']['inputs']) + ' → ' + str(Path(job['directory']) / job['archive']['name'])
+                 if job.get('archive') else ', '.join(job['sources']) + ' → ' + job['directory'])
+        self.route = QLabel(route)
         self.route.setTextFormat(Qt.PlainText)
         self.route.setWordWrap(True)
         self.route.setToolTip(self.route.text())
@@ -210,7 +214,9 @@ class TransferCard(QFrame):
             'cancelling': ('Abbruch angefordert · warte auf Dateizugriff / Bereinigung', 'Cancel requested · waiting for file access / cleanup'),
             'cancelled': ('Abgebrochen', 'Cancelled'), 'blocked': ('Angehalten – Fehler · Details unten', 'Stopped – error · details below'),
             'complete': ('Abgeschlossen', 'Completed')}
-        kind = ('Verschieben' if self.job.get('move') else 'Kopieren') if de else ('Move' if self.job.get('move') else 'Copy')
+        kind = (self.manager.window.tr_key('zip') if self.job.get('archive') else
+                ('Verschieben' if self.job.get('move') else 'Kopieren') if de else
+                ('Move' if self.job.get('move') else 'Copy'))
         name = ', '.join(Path(p).name for p in self.job['sources'])
         state = states[self.state][0 if de else 1]
         minimized = self.minimize.isChecked()
@@ -252,9 +258,11 @@ class TransferCard(QFrame):
             phase = value['phase']
             percent = 100 if self.state == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
             elapsed = self.previous_elapsed + (time.monotonic() - self.started if self.started else 0)
-            self.progress.setRange(0, 0 if phase == 'planning' and self.state == 'running' else 100)
+            self.progress.setRange(0, 0 if phase in ('planning', 'exporting') and self.state == 'running' else 100)
             self.progress.setValue(percent)
             phases = {'planning': ('Dateien und Größe ermitteln', 'Counting files and size'),
+                      'compressing': ('ZIP erstellen', 'Creating ZIP'),
+                      'exporting': ('Google-Drive-Dateien exportieren', 'Exporting Google Drive files'),
                       'resuming': ('Gespeicherten Stand prüfen · kein erneutes Kopieren', 'Checking saved progress · not copying again'),
                       'checking_partial': ('Angefangene Datei prüfen', 'Checking partial file'),
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
@@ -271,7 +279,11 @@ class TransferCard(QFrame):
             details = (f'{label} · {percent}% · {human_size(count)} / {human_size(total)} · '
                            f'{value["files_done"]} / {value["files_total"]} {"Dateien" if de else "files"}\n'
                            f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {clock(elapsed)} · {human_size(rate)}/s{eta}\n{value["name"]}')
-            if phase == 'verifying':
+            if phase == 'exporting':
+                details = f'{label} · {human_size(count)} · {value["files_done"]} {"Dateien" if de else "files"}\n{value["name"]}'
+                if minimized:
+                    self.title.setText(f'{kind} · {name} · {state} · {label}')
+            elif phase == 'verifying':
                 checked = min(total, value.get('verify_bytes_checked', 0))
                 check_percent = int(checked * 100 / total) if total else 0
                 self.progress.setValue(check_percent)

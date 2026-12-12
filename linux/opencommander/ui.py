@@ -1340,6 +1340,22 @@ class MainWindow(QMainWindow):
         if not self.closing:
             self.transfers.pause_all()
 
+    def transfer_mount_profiles(self, guards):
+        from .online_ui import mount_path
+
+        profiles = []
+        for profile in self.online_profiles:
+            root = mount_path(self.state_dir, profile['id'])
+            matching = [guard for guard in guards if Path(guard['path']).is_relative_to(root)]
+            if matching:
+                profiles.append(dict(id=profile['id'], kind=profile['kind'], root=str(root),
+                                     remote_directory=profile.get('remote_directory', '')))
+                for guard in matching:
+                    guard['profile'] = profile['id']
+                    if not remote_location(root):
+                        guard['mount'] = None
+        return profiles
+
     def run_copy_job(self, identifier, engine=None):
         engine = engine or self.engine
         job = engine.transfers.get(identifier)
@@ -1349,7 +1365,11 @@ class MainWindow(QMainWindow):
             engine.check_cancel()
             from .online_ui import mount_profile, mount_path
             from .transfer_store import mount_identity
-            for required in job['profiles']:
+            archive = job.get('archive')
+            preparing = archive is not None and 'proof' not in archive
+            profiles = job['profiles'] + (archive['profiles'] if preparing else [])
+            guards = job['guards'] + (archive['guards'] if preparing else [])
+            for required in {row['id']: row for row in profiles}.values():
                 profile = next((dict(row) for row in self.online_profiles if row['id'] == required['id']), None)
                 if profile is None or profile['kind'] != required['kind'] or profile.get('remote_directory', '') != required['remote_directory']:
                     raise SafetyError('Gespeicherte Online-Verbindung wurde geändert / Saved connection changed')
@@ -1357,7 +1377,7 @@ class MainWindow(QMainWindow):
                 if str(root) != required['root']:
                     raise SafetyError('Online-Mountpfad geändert / Cloud mount path changed')
                 mount_profile(self, profile, engine.cancel)
-                for guard in job['guards']:
+                for guard in guards:
                     if guard.get('profile') == profile['id'] and guard['mount'] is None:
                         identity = mount_identity(guard['path'])
                         if identity is None or identity['root'] != str(root) or identity['filesystem'] != 'fuse.rclone':
@@ -1435,6 +1455,7 @@ class MainWindow(QMainWindow):
             phase = value['phase']
             percent = 100 if phase == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
             phases = {'planning': ('Dateien und Größe ermitteln', 'Counting files and size'),
+                      'compressing': ('ZIP erstellen', 'Creating ZIP'),
                       'copying': ('Kopieren', 'Copying'), 'moving': ('Verschieben', 'Moving'),
                       'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
@@ -1691,7 +1712,6 @@ class MainWindow(QMainWindow):
             if not sources:
                 self.status.setText('Auswahl übersprungen.' if self.language == 'de' else 'Selection skipped.')
                 return
-            from .online_ui import mount_path
             if drop is not None:
                 try:
                     verify_drop(drop, directory, sources)
@@ -1700,16 +1720,7 @@ class MainWindow(QMainWindow):
                     return
             retained_sources = set(map(str, sources))
             retained_guards = [guard for guard in guards if guard['path'] in retained_sources or guard['path'] == str(directory)]
-            profiles = []
-            for profile in self.online_profiles:
-                root = mount_path(self.state_dir, profile['id'])
-                matching = [guard for guard in retained_guards if Path(guard['path']) == root or root in Path(guard['path']).parents]
-                if matching:
-                    profiles.append(dict(id=profile['id'], kind=profile['kind'], root=str(root), remote_directory=profile.get('remote_directory', '')))
-                    for guard in matching:
-                        guard['profile'] = profile['id']
-                        if not remote_location(root):
-                            guard['mount'] = None
+            profiles = self.transfer_mount_profiles(retained_guards)
             try:
                 queue_exports = {path: value for path, value in exports.items() if path in retained_sources}
                 queue_folders = {path: value for path, value in drive_folders.items() if path in retained_sources}
@@ -2004,13 +2015,16 @@ class MainWindow(QMainWindow):
         self.prepare_zip(entries, target)
 
     def prepare_zip(self, entries, target):
-        from . import google_documents
+        from . import cloud_trash, google_documents, zip_upload
         from .operations import ARCHIVE_LIMIT, ARCHIVE_MAX_BYTES
         from .platform_support import validate_component
-        from .transfer_store import drop_identity, verify_drop
+        from .transfer_store import drop_identity, guards_for, verify_drop
         from .transfers_ui import reservation_path
 
         paths = [Path(os.path.abspath(entry.path)) for entry in entries]
+        online = cloud_trash.location(self, target.parent)
+        if online is not None and online.get('external'):
+            online = None
 
         def check():
             validate_component(target.name)
@@ -2026,9 +2040,22 @@ class MainWindow(QMainWindow):
                 destination_stamp = drop_identity(target, directory=False)
             except FileNotFoundError:
                 destination_stamp = None
+            archive = None
+            if online is not None:
+                guard = guards_for((target.parent,))[0]
+                guard['profile'] = online['id']
+                source_guards = guards_for(binding['sources'])
+                profiles = self.transfer_mount_profiles(source_guards)
+                scope = zip_upload.target_scope(self, online, target,
+                                                bool(destination_stamp and destination_stamp[2] == stat.S_IFREG),
+                                                threading.Event())
+                archive = dict(name=target.name, inputs=list(map(str, paths)),
+                               directories=[entry.directory for entry in entries], drive=drive,
+                               binding=dict(binding, directory=None), guards=source_guards,
+                               profiles=profiles, scope=scope, target_guard=guard)
             resources = [(path, False) for path in paths] + [(target, True)]
             reserved = resources + [(reservation_path(path), write) for path, write in resources]
-            return binding, destination_stamp, reserved, drive
+            return binding, destination_stamp, reserved, drive, archive
 
         def checked(value, error):
             if self.closing:
@@ -2036,12 +2063,28 @@ class MainWindow(QMainWindow):
             if error:
                 self.status.setText(str(error))
                 return
-            binding, destination_stamp, reserved, drive = value
+            binding, destination_stamp, reserved, drive, archive = value
             conflict = 'fail'
             if destination_stamp is not None:
                 conflict = self.transfer_conflict_choice(target.name, target.parent, destination_stamp[2] == stat.S_IFREG)
                 if conflict not in ('replace', 'keep'):
                     return
+            if archive is not None:
+                try:
+                    if conflict != 'keep' and target in paths:
+                        raise SafetyError('ZIP-Ziel muss sich von der Auswahl unterscheiden. / Select a different ZIP destination.')
+                    guards = [archive.pop('target_guard')]
+                    if conflict == 'replace':
+                        archive['replace'] = destination_stamp
+                    else:
+                        archive['scope'].pop('replacement', None)
+                    job = self.engine.transfers.create([], target.parent, conflict, guards,
+                                                       self.transfer_mount_profiles(guards), archive=archive)
+                except Exception as error:
+                    self.status.setText(str(error))
+                else:
+                    self.run_operation(None, transfer_id=job['id'])
+                return
             engine = self.engine.fork()
 
             def action():

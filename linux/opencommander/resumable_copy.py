@@ -443,7 +443,9 @@ def _discard(engine, identifier):
         if root['status'] in ('published', 'renamed'):
             operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
             if operation is None:
-                operation = engine.begin('copy')
+                operation = engine.begin('zip' if 'archive' in job else 'copy')
+                if 'archive' in job:
+                    operation['inputs'] = job['archive']['inputs']
             folder = root['source'] in job.get('drive_folders', {})
             if job.get('native_move') and (folder or root['source'] in job.get('exports', {})):
                 # A published Drive export still needs a verified Undo receipt.
@@ -455,7 +457,8 @@ def _discard(engine, identifier):
                 # Cancellation must not spend hours hashing an already published
                 # folder. Retain its history, but never allow unverified undo.
                 with engine.history_lock:
-                    operation['records'].append(dict(source=root['source'], destination=root['target'],
+                    source = root['target'] if 'archive' in job else root['source']
+                    operation['records'].append(dict(source=source, destination=root['target'],
                         kind='move' if root['status'] == 'renamed' else 'copy', backup=root.get('backup'), snapshot=None, reverted=False))
                     engine.save()
         # Displaced originals and ambiguous publication are retained for recovery.
@@ -466,8 +469,9 @@ def _discard(engine, identifier):
         if exists(stage / 'previous'):
             continue
         shutil.rmtree(stage, ignore_errors=False) if exists(stage) else None
-    from .google_documents import clean_job
-    clean_job(engine, job)
+    from . import google_documents, zip_upload
+    google_documents.clean_job(engine, job)
+    zip_upload.clean(engine, job)
     engine.transfers.delete(identifier)
 
 
@@ -483,7 +487,8 @@ def transfer(engine, identifier):
     engine.drive_tree = None
     try:
         engine.check_cancel()
-        from . import google_documents, google_relocation
+        from . import google_documents, google_relocation, zip_upload
+        archive = job.get('archive')
         exports = job.get('exports', {})
         drive_folders = job.get('drive_folders', {})
         native_move = job.get('native_move') is True
@@ -503,6 +508,10 @@ def transfer(engine, identifier):
             raise NotADirectoryError(str(directory))
         if canonical_path(directory) == canonical_path(engine.state_dir) or canonical_path(engine.state_dir) in canonical_path(directory).parents:
             raise SafetyError('The recovery profile cannot be a destination')
+        if archive is not None:
+            zip_upload.verify_target(job, engine.cancel)
+            if job['roots'] is None or any(root['status'] != 'done' for root in job['roots']):
+                zip_upload.prepare(engine, job)
         if job['roots'] is None:
             sources = selected_roots(job['sources'])
             if move:
@@ -535,7 +544,9 @@ def transfer(engine, identifier):
             store.save(job)
         operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
         if operation is None:
-            operation = engine.begin('move' if move else 'copy')
+            operation = engine.begin('zip' if archive is not None else 'move' if move else 'copy')
+            if archive is not None:
+                operation['inputs'] = archive['inputs']
             job['operation'] = operation['id']
         else:
             engine.bytes_done = 0
@@ -593,7 +604,7 @@ def transfer(engine, identifier):
                 raise SafetyError(f'Unterbrochene Veröffentlichung prüfen / Inspect interrupted publication: {root["target"]}\n{root["staging"]}')
             read_source = source
             replacement = job.get('replacements', {}).get(str(source))
-            export_proof = None
+            export_proof = archive['proof'] if archive is not None else None
             drive_binding = job.get('drive_files', {}).get(str(source))
             if drive_binding is not None and root['status'] in ('pending', 'copying'):
                 google_documents.verify(drive_binding, engine.cancel, engine.check_cancel)
@@ -618,7 +629,10 @@ def transfer(engine, identifier):
                     store.save(job)
                     continue
                 replace = replacement is not None or job['conflict'] == 'replace'
-                target = preferred if replace and source != preferred else unique_path(directory, source.name)
+                exclusive_zip = archive is not None and job['conflict'] == 'fail'
+                if exclusive_zip and exists(preferred):
+                    raise ConflictChanged('ZIP-Ziel ist inzwischen vorhanden. / A file now exists at the ZIP destination.')
+                target = preferred if exclusive_zip or (replace and source != preferred) else unique_path(directory, source.name)
                 if job.get('legacy_staging'):
                     stage = Path(job['legacy_staging'])
                     if stage.parent != directory or not stage.name.startswith('.OpenCommanderTransfer-') or is_link(stage) or not stage.is_dir():
@@ -666,7 +680,9 @@ def transfer(engine, identifier):
                 if export_proof is not None:
                     copied = store.file(identifier, index, '.') or {}
                     if not copied.get('complete') or copied.get('digest') != export_proof['sha256']:
-                        raise SafetyError('Google-Export hat sich geändert. / Google export bytes changed.')
+                        message = ('Gespeichertes ZIP wurde geändert. / The saved ZIP changed.' if archive is not None else
+                                   'Google-Export hat sich geändert. / Google export bytes changed.')
+                        raise SafetyError(message)
                 if drive_binding is not None:
                     google_documents.verify(drive_binding, engine.cancel, engine.check_cancel)
                 if drive_folder is not None:
@@ -675,6 +691,14 @@ def transfer(engine, identifier):
                 verify_mounts(active_guards)
                 if drop is not None:
                     verify_drop(drop, directory, guards=guards_by_path)
+                if archive is not None:
+                    zip_upload.verify_target(job, engine.cancel, name=target.name, replacement=replacement is not None)
+                    if replacement is not None:
+                        from .transfer_store import drop_identity
+                        current = drop_identity(target, directory=False)
+                        if replacement[2:5] != current[2:5]:
+                            raise ConflictChanged('ZIP-Ziel wurde geändert. / The ZIP destination changed.')
+                        replacement = current
                 root['status'] = 'publishing'
                 store.save(job)
                 replace = target != source and (replacement is not None or job['conflict'] == 'replace')
@@ -682,7 +706,7 @@ def transfer(engine, identifier):
                 try:
                     backup = engine.publish(stage / 'payload', target, replace, **options)
                 except (Cancelled, ConflictChanged):
-                    if replacement is not None and exists(stage / 'payload') and not exists(stage / 'previous'):
+                    if (replacement is not None or archive is not None) and exists(stage / 'payload') and not exists(stage / 'previous'):
                         root['status'] = 'copying'
                         store.save(job)
                     raise
@@ -715,7 +739,8 @@ def transfer(engine, identifier):
             else:
                 record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
                 if record is None:
-                    engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy', root.get('backup'), cancellable=True)
+                    engine.record(operation, target if archive is not None else source, target,
+                                  'move' if root['status'] == 'renamed' else 'copy', root.get('backup'), cancellable=True)
                     record = operation['records'][-1]
                 if replacement is not None and record['backup']:
                     backup_proof = recorded_snapshot(record, Path(record['backup']), engine.check_cancel)
@@ -732,6 +757,7 @@ def transfer(engine, identifier):
                 shutil.rmtree(stage)
         engine.report_transfer('complete')
         google_documents.clean_job(engine, job)
+        zip_upload.clean(engine, job)
         store.delete(identifier)
         return operation
     except Cancelled:

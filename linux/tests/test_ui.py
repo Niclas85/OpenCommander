@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import Qt, QUrl, QMimeData, QPointF, QEvent
+from PySide6.QtCore import Qt, QUrl, QMimeData, QPointF, QEvent, QItemSelectionModel
 from PySide6.QtGui import QDropEvent
 from PySide6.QtTest import QTest, QSignalSpy
 from PySide6.QtWidgets import QApplication
@@ -2440,8 +2440,10 @@ def test_transfer_rechecks_target_after_conflict_dialog(window, app, monkeypatch
     if drag:
         window.drop_files([source], True, target)
     else:
+        window.activate(left)
         left.table.setFocus()
-        left.table.selectRow(0)
+        left.table.selectionModel().select(left.proxy.index(0, 0), QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+        assert [entry.path for entry in left.selected()] == [source]
         QTest.keyClick(left.table, Qt.Key_F6)
     assert 'has changed' in window.status.text()
     assert not window.engine.transfers.jobs() and not window.engine.history
@@ -2528,8 +2530,10 @@ def test_keyboard_transfer_cannot_use_a_different_source_while_queued(window, ap
     source = left.directory / 'Grüße.txt'
     original = source.read_bytes()
     window.transfers_paused = True
+    window.activate(left)
     left.table.setFocus()
-    left.table.selectRow(0)
+    left.table.selectionModel().select(left.proxy.index(0, 0), QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+    assert [entry.path for entry in left.selected()] == [source]
     QTest.keyClick(left.table, Qt.Key_F5)
     job, = window.engine.transfers.jobs()
     renamed = source.with_suffix('.retained')
@@ -5531,6 +5535,111 @@ def test_close_saves_current_and_queued_copies_then_restart_resumes(window, app)
         assert (destination / first.name).read_bytes() == first.read_bytes()
         assert (destination / second.name).read_text() == 'queued copy'
         assert not list(destination.glob('.OpenCommanderTransfer-*'))
+    finally:
+        restarted.close()
+        wait(app, lambda: not restarted.isVisible(), timeout=10)
+        restarted.deleteLater()
+
+
+@pytest.mark.parametrize('outcome', ['new', 'replace', 'changed', 'late_conflict'])
+def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, outcome):
+    from hashlib import sha256
+    import threading
+    import zipfile
+    from PySide6.QtWidgets import QFileDialog
+    from opencommander import online_ui, resumable_copy, transfer_store, ui, zip_upload
+    from opencommander.operations import FileEngine
+
+    source, other = window.panes
+    original = source.directory / 'Grüße.txt'
+    expected = original.read_bytes()
+    profile = dict(id='oc_zip', kind='onedrive', name='OneDrive test')
+    window.online_profiles = [profile]
+    window.save_online_profiles()
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    folder = root / 'Test'
+    folder.mkdir(parents=True)
+    target = folder / 'Archive.zip'
+    replace = outcome in ('replace', 'changed')
+    if replace:
+        with zipfile.ZipFile(target, 'w') as previous:
+            previous.writestr('previous.txt', 'previous archive')
+    previous_bytes = target.read_bytes() if replace else None
+
+    local_mount = transfer_store.mount_identity
+    identity = dict(root=str(root), filesystem='fuse.rclone', device=profile['id'] + ':')
+    def mount_for(path):
+        return identity if Path(path).is_relative_to(root) else local_mount(path)
+    monkeypatch.setattr(transfer_store, 'mount_identity', mount_for)
+    monkeypatch.setattr(resumable_copy, 'mount_identity', mount_for)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path).is_relative_to(root))
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: root)
+    remote_folder = []
+    if replace:
+        remote_folder.append(dict(Name=target.name, Path=target.name, ID='file_id', IsDir=False, Size=len(previous_bytes)))
+    remote = {profile['id'] + ':': [dict(Name=folder.name, Path=folder.name, ID='parent_id', IsDir=True, Size=-1)],
+              profile['id'] + ':' + folder.name: remote_folder}
+    monkeypatch.setattr(zip_upload.rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(zip_upload.cloud_listing, 'query',
+                        lambda command, cancel, deadline, **_kwargs: remote[command[-1]])
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *_args, **_kwargs: (str(target), 'ZIP'))
+    monkeypatch.setattr(window, 'transfer_conflict_choice', lambda *_: 'replace')
+
+    first_upload = threading.Event()
+    report = FileEngine.report_transfer
+    def interrupt_publication(engine, phase, name=''):
+        report(engine, phase, name)
+        if phase == 'publishing' and not first_upload.is_set():
+            first_upload.set()
+            assert engine.cancel.wait(5)
+            engine.check_cancel()
+    monkeypatch.setattr(FileEngine, 'report_transfer', interrupt_publication)
+    source.table.selectRow(0)
+    window.activate(source)
+    window.actions['zip'].trigger()
+    wait(app, first_upload.is_set)
+    window.close()
+    wait(app, lambda: not window.isVisible(), timeout=10)
+    job, = window.engine.transfers.jobs()
+    packed = Path(job['sources'][0])
+    assert job['status'] == 'paused' and packed.is_file() and job['archive']['proof']['sha256']
+    assert (target.read_bytes() if target.exists() else None) == previous_bytes
+    assert 'zip-uploads' not in window.transfers.cards[job['id']].route.text()
+    original.write_bytes(b'Edited after the archive was prepared')
+    if outcome == 'changed':
+        remote_folder[0]['ID'] = 'different_file_id'
+    elif outcome == 'late_conflict':
+        # Provider knows about a file which the mount still doesn't show.
+        remote_folder.append(dict(Name=target.name, Path=target.name, ID='new_file_id', IsDir=False, Size=16))
+
+    restarted = MainWindow(window.state_dir, source.directory, other.directory)
+    restarted.show()
+    try:
+        blocked = outcome in ('changed', 'late_conflict')
+        if blocked:
+            def stopped():
+                card = restarted.transfers.cards.get(job['id'])
+                return card is not None and card.state == 'blocked' and not restarted.busy
+            wait(app, stopped)
+            assert (target.read_bytes() if target.exists() else None) == previous_bytes
+            assert packed.exists()
+            assert restarted.engine.transfers.get(job['id'])['id'] == job['id']
+            restarted.transfers.cards[job['id']].cancel.click()
+        wait(app, lambda: not restarted.busy and not restarted.engine.transfers.jobs(), timeout=10)
+        assert not packed.exists()
+        if not blocked:
+            assert sha256(target.read_bytes()).hexdigest() == job['archive']['proof']['sha256']
+            with zipfile.ZipFile(target) as result:
+                assert result.read(original.name) == expected
+            operation = restarted.engine.history[-1]
+            assert operation['label'] == 'zip' and operation['inputs'] == [str(original)]
+            undone = QSignalSpy(restarted.operation_finished)
+            restarted.actions['undo'].trigger()
+            wait(app, lambda: undone.count() == 1)
+            assert undone.at(0)[0] is None
+        assert (target.read_bytes() if target.exists() else None) == previous_bytes
+        assert original.read_bytes() == b'Edited after the archive was prepared'
+        assert not list(folder.glob('.OpenCommanderTransfer-*'))
     finally:
         restarted.close()
         wait(app, lambda: not restarted.isVisible(), timeout=10)
