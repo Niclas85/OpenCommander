@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und 14 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und 15 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -33,7 +33,7 @@ Linux-Desktop-Sitzung stehen aus.
 | WebDAV und pCloud | GVFS verwendet eine eindeutig passende WebDAV-Einbindung auch bei abweichendem abschliessendem Schrägstrich. Auf gewöhnlichen WebDAV-Freigaben verwendet Entfernen die Wiederherstellung auf der Freigabe. Bei erkannten pCloud-WebDAV-Orten führt die App zum Online-Ort mit Anbieter-Papierkorb. Die Linux-Live-Abnahme für SERVER-10 und SERVER-13 bleibt offen. |
 | Verbindungsstatus | Gespeicherte Cloud- und Serverprofile erscheinen bei den Geräten und Freigaben. Eine Cloud-Leseprüfung unterscheidet aktive, vorübergehend nicht erreichbare und neu anzumeldende Konten. Serverprofile und native Freigaben zeigen ihren Einbindungsstatus. „Neue Verbindung“ und „Erneut anmelden“ öffnen die Einrichtung für den ausgewählten Dienst. Die Linux-Paketprüfung für AUTH-12 bleibt offen. |
 | pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Eine ausdrücklich gestartete Neuanmeldung erhält einen eigenen Ort, damit alte Pfade und Aufträge an der ursprünglichen Verbindung bleiben. Der Live-Dateitest mit einem EU-Konto steht aus. |
-| Google-Dokumente | Die Dateiliste unterscheidet native Google-Dokumente von gewöhnlichen Dateien. F5 und „Öffnen mit“ exportieren das gewählte Dokument anhand seiner Google-ID. Eine pausierte Kopie verwendet die geprüften Exportbytes wieder. Native Verschiebungen mit Wiederherstellung des Google-Originals und die Live-Abnahme von CLOUD-13 bleiben offen. |
+| Google-Dokumente | Die Dateiliste unterscheidet native Google-Dokumente von gewöhnlichen Dateien. F5 und „Öffnen mit“ exportieren das gewählte Dokument anhand seiner Google-ID. Die Ordnerkopie berücksichtigt native Dokumente, gewöhnliche Dateien und leere Verzeichnisse. Eine pausierte Kopie verwendet die geprüften Exportbytes wieder. Native Verschiebungen mit Wiederherstellung des Google-Originals und die Live-Abnahme von CLOUD-13 und CLOUD-14 bleiben offen. |
 | Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
 | Ordner-Tabs und Hauptfenster | Bis zu zwölf Tabs pro Bereich mit getrenntem Verlauf und Wiederherstellung der Ordner beim App-Start. Die Namensspalte hat eine Mindestbreite. Die Orte-Scrollleiste liegt unter den Schaltflächen. Aktiver Rahmen, Baum-/Dateiüberschriften und beide Scrollausrichtungen folgen dem Hell-/Dunkelmodus. Die Linux-Paketprüfung für NAV-12 und PLACE-09 bleibt offen. |
@@ -177,8 +177,8 @@ in einem zweiten Prozess mit unveränderten Exportbytes fortgesetzt und in
 einem frischen Historienobjekt rückgängig gemacht. Geprüft wurden auch
 Namenskonflikte, Abbruch und Änderungen am Anbieterobjekt während des Exports.
 Die Testadapter nutzten Darwin-No-replace-Rename und die APFS-Identität.
-Verschieben eines nativen Originals mit Erhalt von Typ und Google-ID sowie
-der Export aus gemischten Drive-Ordnern sind getrennte offene Fälle.
+Verschieben eines nativen Originals mit Erhalt von Typ und Google-ID bleibt
+ein getrennter offener Fall.
 [rclone-Exportverhalten](https://rclone.org/drive/#limitations-of-google-docs)
 
 REG-GDOC-07 ist im Quelltest nachgestellt. Für direkt ausgewählte gewöhnliche
@@ -191,6 +191,20 @@ Tests der Linux-Sammlung und 81 der gemeinsamen Windows-Sammlung. Drei
 POSIX-spezifische Fälle wurden in der Windows-Sammlung übersprungen. Die
 simulierten Drive-Antworten deckten einen gleichnamigen Austausch vor und
 während der Kopie ab. Der Live-Nachtest für CLOUD-13 steht noch aus.
+
+Für CLOUD-14 speichert die Warteschlange eine feste Anbieterstruktur pro
+Ordner und prüft sie vor der Veröffentlichung erneut. Der gemischte Testordner
+enthielt ein simuliertes Google-Dokument, eine gewöhnliche Datei und einen
+leeren Unterordner. Nach einem Prozessneustart lagen die zuvor geprüften
+Exportbytes und die Binärdatei mit identischem Inhalt am Ziel. Rückgängig
+entfernte die Kopie. Ein doppelter Exportname und eine vor Veröffentlichung
+geänderte Anbieter-ID blockierten den jeweiligen Testauftrag. Das neue
+SQLite-Schema 2 übernimmt vorhandene Aufträge und Datei-Checkpoints aus
+Schema 1. Für die migrierte Warteschlange ist eine Version mit Schema 2 nötig.
+Auf macOS bestanden 90 gezielte Tests der Linux-Sammlung und 87 der
+gemeinsamen Windows-Sammlung. Drei POSIX-spezifische Fälle wurden in der
+Windows-Sammlung übersprungen. Die Drive-Antworten wurden simuliert.
+Die Linux-Paketabnahme für CLOUD-14 steht aus.
 
 ## Frühere Referenz vom 10.10.2026
 

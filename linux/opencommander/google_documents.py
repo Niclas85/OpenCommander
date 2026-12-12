@@ -13,32 +13,33 @@ import unicodedata
 from . import cloud_listing, cloud_trash, rclone_runtime
 from .external_cloud import config_for, remote_for, root_for
 from .operations import SafetyError
-from .platform_support import is_link
+from .platform_support import is_link, validate_component
 
 
 LIMIT = 10 * 1024**2
+TREE_LIMIT = 100_000
 EXPORT_FAILED = 'Google-Dokument konnte nicht exportiert werden. / Could not export the Google document.'
 MOVE_REQUIRES_ORIGINAL = ('Google-Dokumente können hier als Datei kopiert werden. Verschiebe das Original in Google Drive. / '
                           'Copy Google documents as files here. Move the original in Google Drive.')
 
 
-def definition(main, entry):
+def definition(main, entry, *, directory=False):
     profile = cloud_trash.location(main, entry.path)
-    if not profile or profile['kind'] != 'drive' or entry.directory or entry.link or entry.member:
+    if not profile or profile['kind'] != 'drive' or entry.directory != directory or entry.link or entry.member:
         if entry.google_native:
             raise SafetyError(cloud_trash.CHANGED)
         return None
     stamp = entry.cloud_stamp
-    require_type(stamp, native=entry.google_native)
+    require_type(stamp, native=entry.google_native, directory=directory)
     relative = cloud_trash.relative_path(entry.path.relative_to(root_for(main, profile)).as_posix())
     if relative.rsplit('/', 1)[-1] != entry.name:
         raise SafetyError(cloud_trash.CHANGED)
     return dict(config=str(config_for(main, profile)), remote=remote_for(profile, ''), relative=relative, stamp=list(stamp))
 
 
-def require_type(stamp, *, native):
-    if (not stamp or stamp[2] is not False or type(stamp[3]) is not int or
-            not (stamp[3] == -1 if native else 0 <= stamp[3] < 2**63 - 1) or
+def require_type(stamp, *, native, directory=False):
+    if (not stamp or stamp[2] is not directory or type(stamp[3]) is not int or
+            (not directory and not (stamp[3] == -1 if native else 0 <= stamp[3] < 2**63 - 1)) or
             not re.fullmatch(r'[A-Za-z0-9_-]{1,256}', stamp[1])):
         raise SafetyError(cloud_trash.CHANGED)
 
@@ -78,29 +79,82 @@ def command(config):
             '--contimeout', '5s', '--timeout', '10s', '--retries', '1', '--low-level-retries', '1']
 
 
-def verify(selection, cancel, check):
+def list_rows(selection, relative, cancel, check, *, recursive=False):
     config = Path(selection['config'])
     remote = selection['remote']
     stamp = tuple(selection['stamp'])
-    parent, _, name = cloud_trash.relative_path(selection['relative']).rpartition('/')
-    folder = remote + parent if remote.endswith(':') else remote.rstrip('/') + ('/' + parent if parent else '')
-    name_key = unicodedata.normalize('NFC', name).casefold()
+    folder = remote + relative if remote.endswith(':') else remote.rstrip('/') + ('/' + relative if relative else '')
     check()
     digest = cloud_trash.configuration_digest(config, remote, 'drive')
     if digest != stamp[0]:
         raise SafetyError(cloud_trash.CHANGED)
+    flags = ['--recursive', '--max-depth', '101'] if recursive else []
     try:
         rows = cloud_listing.query(command(config) + ['--drive-skip-gdocs=false', 'lsjson', '--no-mimetype',
-                                   '--hash', '--', folder], cancel, time.monotonic() + 20,
+                                   '--hash'] + flags + ['--', folder], cancel,
+                                   time.monotonic() + (90 if recursive else 20),
                                    environment=cloud_trash.environment())
     except RuntimeError:
         check()  # Translate the query's cancellation to the queue's cancellation result.
         raise
+    if cloud_trash.configuration_digest(config, remote, 'drive') != digest:
+        raise SafetyError(cloud_trash.CHANGED)
+    return rows
+
+
+def verify(selection, cancel, check):
+    stamp = tuple(selection['stamp'])
+    parent, _, name = cloud_trash.relative_path(selection['relative']).rpartition('/')
+    name_key = unicodedata.normalize('NFC', name).casefold()
+    rows = list_rows(selection, parent, cancel, check)
     candidates = [row for row in rows if isinstance(row.get('Name'), str) and
                   unicodedata.normalize('NFC', row['Name']).casefold() == name_key]
     if (len(candidates) != 1 or candidates[0]['Name'] != name or
-            cloud_trash.selection_stamp(digest, candidates[0]) != stamp or
-            cloud_trash.configuration_digest(config, remote, 'drive') != digest):
+            cloud_trash.selection_stamp(stamp[0], candidates[0]) != stamp):
+        raise SafetyError(cloud_trash.CHANGED)
+
+
+def read_tree(selection, cancel, check):
+    """Return the provider's complete, unambiguous directory tree, including exports."""
+    require_type(selection['stamp'], native=False, directory=True)
+    verify(selection, cancel, check)
+    relative = cloud_trash.relative_path(selection['relative'])
+    rows = list_rows(selection, relative, cancel, check, recursive=True)
+    if len(rows) > TREE_LIMIT:
+        raise SafetyError('Google-Ordner überschreitet 100.000 Einträge. / Google folder exceeds 100,000 entries.')
+    stamps = {'.': list(selection['stamp'])}
+    names = set()
+    ids = {selection['stamp'][1]}
+    for row in rows:
+        check()
+        path = row.get('Path')
+        if not isinstance(path, str):
+            raise SafetyError(cloud_trash.CHANGED)
+        parts = cloud_trash.relative_path(path).split('/')
+        name = parts[-1]
+        key = unicodedata.normalize('NFC', path).casefold()
+        if key in names or row.get('Name') != name or len(parts) >= 100:
+            raise SafetyError(cloud_trash.CHANGED)
+        validate_component(name)
+        stamp = cloud_trash.selection_stamp(selection['stamp'][0], dict(row, Path=name))
+        require_type(stamp, native=row.get('Size') == -1, directory=row.get('IsDir'))
+        if stamp[1] in ids:
+            raise SafetyError(cloud_trash.CHANGED)
+        ids.add(stamp[1])
+        names.add(key)
+        stamps[path] = list(stamp)
+    children = {path: [] for path, stamp in stamps.items() if stamp[2]}
+    for path in sorted(stamps.keys() - {'.'}):
+        parent, _, name = path.rpartition('/')
+        if (parent or '.') not in children:
+            raise SafetyError(cloud_trash.CHANGED)
+        children[parent or '.'].append(name)
+    verify(selection, cancel, check)
+    return {'stamps': stamps, 'children': children}
+
+
+def verify_tree(selection, expected, cancel, check):
+    if read_tree(selection, cancel, check) != expected:
         raise SafetyError(cloud_trash.CHANGED)
 
 
@@ -161,20 +215,56 @@ def job_source(engine, job, index, source):
     selected = job['exports'].get(str(source))
     if selected is None:
         return source, None
+    return prepare_source(engine, job, str(index), selected)
+
+
+def tree_export_key(index, relative):
+    return hashlib.sha256(f'{index}/{relative}'.encode()).hexdigest()
+
+
+def prepare_source(engine, job, key, selection):
     directory = job_directory(engine, job)
     directory.mkdir(parents=True, mode=0o700, exist_ok=True)
-    target = directory / str(index)
+    target = directory / key
     prepared = job.setdefault('prepared_exports', {})
-    proof = prepared.get(str(index))
-    if proof is None:
-        proof = export(selected, target, engine.cancel, engine.check_cancel)
-        prepared[str(index)] = proof
+    if key not in prepared:
+        prepared[key] = proof = export(selection, target, engine.cancel, engine.check_cancel)
         engine.transfers.save(job)
-    elif not target.is_file() or snapshot(target) != proof:
-        raise SafetyError('Zwischenstand des Google-Exports geändert. / Saved Google export changed.')
+        return target, proof['size']
+    target, proof = prepared_source(engine, job, key)
     return target, proof['size']
 
 
+def prepared_source(engine, job, key):
+    proof = job.get('prepared_exports', {}).get(key)
+    target = job_directory(engine, job) / key
+    if not proof or not target.is_file() or snapshot(target, check=engine.check_cancel) != proof:
+        raise SafetyError('Zwischenstand des Google-Exports geändert. / Saved Google export changed.')
+    return target, proof
+
+
+def plan_folder(engine, job, index, selection):
+    tree = read_tree(selection, engine.cancel, engine.check_cancel)
+    saved = engine.transfers.drive_tree(job['id'], index)
+    if saved is None:
+        engine.transfers.save_drive_tree(job['id'], index, tree)
+    elif saved != tree:
+        raise SafetyError(cloud_trash.CHANGED)
+    size = files = 0
+    for relative, stamp in tree['stamps'].items():
+        if stamp[2]:
+            continue
+        files += 1
+        if stamp[3] >= 0:
+            size += stamp[3]
+        else:
+            engine.report_transfer('planning', relative)
+            child = dict(selection, relative=cloud_trash.relative_path(selection['relative'] + '/' + relative), stamp=stamp)
+            _, exported = prepare_source(engine, job, tree_export_key(index, relative), child)
+            size += exported
+    return size, files
+
+
 def clean_job(engine, job):
-    if job.get('exports'):
+    if job.get('exports') or job.get('drive_folders'):
         shutil.rmtree(job_directory(engine, job), ignore_errors=True)

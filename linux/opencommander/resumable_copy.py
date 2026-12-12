@@ -82,9 +82,28 @@ def copy_file(engine, source, target):
         # are fully verified below before anything is published or removed.
         deferred.append((source, target))
         return
-    engine.report_transfer('resuming' if credited else 'copying', source.name)
-    info = source.lstat()
+    name = source.name
+    engine.report_transfer('resuming' if credited else 'copying', name)
     binding = job.get('drive_files', {}).get(str(source))
+    planned = getattr(engine, 'drive_tree', None)
+    children = None
+    export_proof = None
+    if planned is not None:
+        from . import google_documents
+        from .cloud_trash import CHANGED
+        stamp = planned['stamps'].get(relative)
+        if stamp is None:
+            raise SafetyError(CHANGED)
+        if stamp[2]:
+            children = planned['children'][relative]
+        elif stamp[3] == -1:
+            key = google_documents.tree_export_key(index, relative)
+            source, export_proof = google_documents.prepared_source(engine, job, key)
+        else:
+            binding = {'stamp': stamp}
+    info = source.lstat()
+    if children is not None and (not stat.S_ISDIR(info.st_mode) or is_link(source)):
+        raise SafetyError(CHANGED)
     algorithm = expected = None
     if binding is not None:
         from .google_documents import provider_checksum, require_type
@@ -94,6 +113,8 @@ def copy_file(engine, source, target):
         if not stat.S_ISREG(info.st_mode) or is_link(source) or info.st_size != stamp[3]:
             raise SafetyError(CHANGED)
         algorithm, expected = provider_checksum(stamp)
+    elif export_proof is not None:
+        algorithm, expected = 'sha256', export_proof['sha256']
     current = signature(info)
     if saved and saved['source'] != current:
         raise SafetyError(f'Quelle seit Pause geändert / Source changed since pause: {source}')
@@ -103,7 +124,7 @@ def copy_file(engine, source, target):
             raise SafetyError(f'Unbekannter Zwischenstand / Unrecognized partial file: {target}')
         saved = dict(source=current, complete=False)
         if stat.S_ISDIR(info.st_mode):
-            saved['children'] = sorted(child.name for child in source.iterdir())
+            saved['children'] = children if children is not None else sorted(child.name for child in source.iterdir())
         store.checkpoint(job['id'], index, relative, saved)
     if stat.S_ISLNK(info.st_mode):
         link = os.readlink(source)
@@ -116,7 +137,8 @@ def copy_file(engine, source, target):
         else:
             os.symlink(link, target, target_is_directory=bool(getattr(info, 'st_file_attributes', 0) & 16))
     elif stat.S_ISDIR(info.st_mode):
-        if sorted(child.name for child in source.iterdir()) != saved['children']:
+        current_children = children if children is not None else sorted(child.name for child in source.iterdir())
+        if current_children != saved['children']:
             raise SafetyError(f'Quellordner geändert / Source folder changed: {source}')
         if exists(target):
             if is_link(target) or not target.is_dir() or any(child.name not in saved['children'] for child in target.iterdir()):
@@ -157,7 +179,7 @@ def copy_file(engine, source, target):
                             for digest in digests.values():
                                 digest.update(block)
                             offset += len(block)
-                            engine.report_transfer('checking_partial', source.name)
+                            engine.report_transfer('checking_partial', name)
                     # A legacy or interrupted checkpoint can contain a full file.
                     # Its prefix was compared to the source; do not open it for
                     # writing, since cloud mounts may upload on writable close.
@@ -203,7 +225,7 @@ def copy_file(engine, source, target):
                 engine.bytes_done += offset
                 engine.transfer_metrics['bytes_resumed'] += offset
                 if fd is not None:
-                    write_rest(engine, inp, fd, source, target, digests.values())
+                    write_rest(engine, inp, fd, name, target, digests.values())
                 if signature(source.lstat()) != current or target.lstat().st_size != info.st_size:
                     engine.check_cancel()
                     raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
@@ -224,10 +246,10 @@ def copy_file(engine, source, target):
             engine.transfer_metrics['resume_files_checked'] += 1
         else:
             engine.transfer_metrics['files_done'] += 1
-        engine.report_transfer('resuming' if credited else 'copying', source.name)
+        engine.report_transfer('resuming' if credited else 'copying', name)
 
 
-def write_rest(engine, inp, fd, source, target, digests):
+def write_rest(engine, inp, fd, name, target, digests):
     with os.fdopen(fd, 'wb') as out:
         try:
             while True:
@@ -240,9 +262,9 @@ def write_rest(engine, inp, fd, source, target, digests):
                 for digest in digests:
                     digest.update(block)
                 engine.bytes_done += len(block)
-                engine.progress(engine.bytes_done, source.name)
-                engine.report_transfer('copying', source.name)
-            engine.report_transfer('uploading', source.name)
+                engine.progress(engine.bytes_done, name)
+            engine.report_transfer('copying', name)
+            engine.report_transfer('uploading', name)
         finally:
             out.flush()
             if not engine.cancel.is_set() or engine.pause.is_set():
@@ -389,11 +411,13 @@ def transfer(engine, identifier):
     drop = job.get('drop')
     started = time.monotonic()
     move = job.get('move', False)
+    engine.drive_tree = None
     try:
         engine.check_cancel()
         from . import google_documents
         exports = job.get('exports', {})
-        if move and exports:
+        drive_folders = job.get('drive_folders', {})
+        if move and (exports or drive_folders):
             raise SafetyError(google_documents.MOVE_REQUIRES_ORIGINAL)
         for guard in job['guards']:
             actual_mount = mount_identity(guard['path'])
@@ -417,6 +441,7 @@ def transfer(engine, identifier):
             ordinary = [source for source in sources if str(source) not in exports]
             for source in ordinary:
                 validate_target(source, directory)
+            ordinary = [source for source in ordinary if str(source) not in drive_folders]
             totals = ({sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None
                       else engine.plan_transfer(ordinary))
             roots = []
@@ -425,6 +450,9 @@ def transfer(engine, identifier):
                     engine.report_transfer('planning', source.name)
                     _, size = google_documents.job_source(engine, job, index, source)
                     totals[source] = (size, 1)
+                elif str(source) in drive_folders:
+                    engine.report_transfer('planning', source.name)
+                    totals[source] = google_documents.plan_folder(engine, job, index, drive_folders[str(source)])
                 size, files = totals[source]
                 roots.append(dict(source=str(source), status='pending', size=size, files=files))
             job['roots'] = roots
@@ -488,6 +516,13 @@ def transfer(engine, identifier):
             drive_binding = job.get('drive_files', {}).get(str(source))
             if drive_binding is not None and root['status'] in ('pending', 'copying'):
                 google_documents.verify(drive_binding, engine.cancel, engine.check_cancel)
+            drive_folder = drive_folders.get(str(source))
+            expected_tree = store.drive_tree(identifier, index) if drive_folder is not None else None
+            if drive_folder is not None:
+                if expected_tree is None:
+                    raise SafetyError('Google-Ordnerbeleg fehlt. / Google folder proof missing.')
+                if root['status'] in ('pending', 'copying'):
+                    google_documents.verify_tree(drive_folder, expected_tree, engine.cancel, engine.check_cancel)
             if str(source) in exports:
                 export_proof = job.get('prepared_exports', {}).get(str(index))
                 if export_proof is None:
@@ -528,6 +563,7 @@ def transfer(engine, identifier):
             target = Path(root['target'])
             if target.parent != directory:
                 raise SafetyError('Invalid copy destination')
+            engine.drive_tree = expected_tree
             if root['status'] == 'copying':
                 engine.resuming_copy = (job, index, read_source)
                 engine.deferred_copy_checks = []
@@ -548,6 +584,8 @@ def transfer(engine, identifier):
                         raise SafetyError('Google-Export hat sich geändert. / Google export bytes changed.')
                 if drive_binding is not None:
                     google_documents.verify(drive_binding, engine.cancel, engine.check_cancel)
+                if drive_folder is not None:
+                    google_documents.verify_tree(drive_folder, expected_tree, engine.cancel, engine.check_cancel)
                 engine.report_transfer('publishing', source.name)
                 root['status'] = 'publishing'
                 store.save(job)
@@ -594,6 +632,7 @@ def transfer(engine, identifier):
         raise
     finally:
         engine.resuming_copy = None
+        engine.drive_tree = None
         if job['status'] in ('paused', 'blocked'):
             if engine.transfer_metrics is not None:
                 job['progress'] = dict(engine.transfer_metrics)

@@ -153,6 +153,45 @@ def test_google_drive_binary_copy_from_the_visible_panel(window, app, monkeypatc
         assert window.engine.history[-1]['records'][0]['destination'] == str(target)
 
 
+def test_google_drive_folder_copy_from_the_visible_panel(window, app, monkeypatch):
+    from opencommander import cloud_trash, google_documents
+    from opencommander.filesystem import Entry
+
+    left, right = window.panes
+    folder = left.directory / 'Projekt'
+    folder.mkdir()
+    config = window.state_dir / 'fixture-drive.conf'
+    config.write_text('[drive_fixture]\ntype = drive\n')
+    window.external_cloud_profiles = [dict(id='drive_fixture', name='Drive fixture', kind='drive', external=True,
+        mount_root=str(left.directory), config_path=str(config), remote_base='drive_fixture:')]
+    row = dict(Name=folder.name, Path=folder.name, IsDir=True, Size=-1, ID='folder_id')
+    native = dict(Name='Projektplan.docx', Path='Projektplan.docx', IsDir=False, Size=-1, ID='native_id')
+    stamp = cloud_trash.selection_stamp(cloud_trash.configuration_digest(config, 'drive_fixture:', 'drive'), row)
+    left.model.replace([Entry(folder.name, folder, True, cloud_stamp=stamp)])
+    reports = []
+
+    def query(command, *args, **kwargs):
+        reports.append(command[-1])
+        return [native] if '--recursive' in command else [row]
+
+    def export(selection, target, *args):
+        assert selection['relative'] == 'Projekt/Projektplan.docx' and selection['stamp'][1] == 'native_id'
+        target.write_bytes(b'downloaded from the selected Drive folder')
+        return google_documents.snapshot(target)
+
+    monkeypatch.setattr(google_documents.rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(google_documents.cloud_listing, 'query', query)
+    monkeypatch.setattr(google_documents, 'export', export)
+    left.table.selectRow(0)
+    window.activate(left)
+    result = QSignalSpy(window.operation_finished)
+    window.actions['copy'].trigger()
+    wait(app, lambda: result.count() == 1)
+    assert result.at(0)[0] is None and 'drive_fixture:Projekt' in reports
+    assert (right.directory / 'Projekt' / native['Name']).read_bytes() == b'downloaded from the selected Drive folder'
+    assert not list(folder.iterdir())
+
+
 def test_repeating_copy_action_resumes_failed_job_instead_of_waiting_behind_itself(window, app, monkeypatch):
     import errno
     from opencommander.operations import FileEngine

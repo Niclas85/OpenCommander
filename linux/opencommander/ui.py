@@ -1419,11 +1419,13 @@ class MainWindow(QMainWindow):
                                 'Existing transfer selected; continuing saved progress.')
             return
         try:
-            exports, drive_files = {}, {}
+            exports, drive_files, drive_folders = {}, {}, {}
             if not move:
                 for entry in entries:
-                    selection = google_documents.definition(self, entry)
-                    if selection is not None:
+                    selection = google_documents.definition(self, entry, directory=entry.directory)
+                    if selection is not None and entry.directory:
+                        drive_folders[str(entry.path)] = selection
+                    elif selection is not None:
                         (exports if entry.google_native else drive_files)[str(entry.path)] = selection
         except SafetyError as error:
             self.status.setText(str(error))
@@ -1452,7 +1454,7 @@ class MainWindow(QMainWindow):
                             guard['mount'] = None
             try:
                 job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move, drop=drop,
-                                                   exports=exports, drive_files=drive_files)
+                                                   exports=exports, drive_files=drive_files, drive_folders=drive_folders)
             except Exception as error:
                 self.status.setText(str(error))
                 return

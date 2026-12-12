@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -61,6 +62,112 @@ def binary_object(drive_export):
                   Hashes={'md5': hashlib.md5(content, usedforsecurity=False).hexdigest()})
     rows[:] = [binary]
     return dict(definition, stamp=cloud_trash.selection_stamp(definition['stamp'][0], binary)), native
+
+
+@pytest.fixture
+def drive_folder_export(drive_export, tmp_path, monkeypatch):
+    definition, docs_rows, calls, native_bytes = drive_export
+    digest = definition['stamp'][0]
+    folder = dict(Name='Folder', Path='Folder', ID='folder_root', IsDir=True, Size=-1)
+    selection = dict(definition, relative='Test/Folder', stamp=list(cloud_trash.selection_stamp(digest, folder)))
+    binary_bytes = b'ordinary binary bytes'
+    tree = [dict(Name='Sub', Path='Sub', ID='folder_sub', IsDir=True, Size=-1),
+            dict(Name='Empty', Path='Empty', ID='folder_empty', IsDir=True, Size=-1),
+            dict(Name='File.bin', Path='File.bin', ID='binary_fixture', IsDir=False, Size=len(binary_bytes),
+                 Hashes={'sha256': hashlib.sha256(binary_bytes).hexdigest()}),
+            dict(docs_rows[0], Path='Sub/Notes.docx')]
+    replies = {'oc_drive:Test': [folder], 'oc_drive:Test/Folder': tree, 'oc_drive:Test/Folder/Sub': docs_rows}
+
+    def query(command, *args, **kwargs):
+        if command[-1] == 'oc_drive:Test/Folder':
+            assert '--recursive' in command
+        return replies[command[-1]]
+
+    monkeypatch.setattr(docs.cloud_listing, 'query', query)
+    source = tmp_path / 'Folder'
+    (source / 'Sub').mkdir(parents=True)
+    (source / 'Empty').mkdir()
+    (source / 'File.bin').write_bytes(binary_bytes)
+    (source / 'obsolete.txt').write_bytes(b'not in the provider snapshot')
+    output = tmp_path / 'output'
+    output.mkdir()
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], output, 'keep', drive_folders={str(source): selection})
+    return engine, job, source, output, calls, replies, binary_bytes, native_bytes
+
+
+def test_drive_folder_resume_preserves_the_verified_mixed_tree(drive_folder_export, tmp_path, monkeypatch):
+    engine, job, source, output, calls, replies, binary, native = drive_folder_export
+    original_report = engine.report_transfer
+
+    def pause_before_publish(phase, name=''):
+        if phase == 'publishing':
+            engine.pause.set()
+            raise Cancelled('pause after preparing and copying all entries')
+        original_report(phase, name)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(engine, 'report_transfer', pause_before_publish)
+        with pytest.raises(Cancelled):
+            resumable_copy.transfer(engine, job['id'])
+    saved = engine.transfers.get(job['id'])
+    assert saved['status'] == 'paused' and not (output / 'Folder').exists()
+    tree = engine.transfers.drive_tree(job['id'], 0)
+    assert tree['children']['Sub'] == ['Notes.docx'] and tree['children']['Empty'] == []
+    assert saved['progress']['bytes_done'] == len(binary) + len(native)
+    assert saved['progress']['files_done'] == 2 and len(calls) == 1
+    fixture = tmp_path / 'drive-replies.json'
+    fixture.write_text(json.dumps(replies))
+    resume = '''import json, sys
+from pathlib import Path
+from opencommander import google_documents as docs, resumable_copy
+from opencommander.operations import FileEngine
+
+def unexpected_export(*_):
+    raise AssertionError('Resume should reuse the stored Workspace export')
+
+docs.export = unexpected_export
+docs.rclone_runtime.binary = lambda: 'rclone-fixture'
+replies = json.loads(Path(sys.argv[3]).read_text())
+docs.cloud_listing.query = lambda command, *a, **kw: replies[command[-1]]
+resumable_copy.transfer(FileEngine(sys.argv[1]), sys.argv[2])
+'''
+    env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
+    child = subprocess.run([sys.executable, '-c', resume, str(engine.state_dir), job['id'], str(fixture)],
+                           capture_output=True, text=True, env=env, timeout=10)
+    assert child.returncode == 0, child.stderr
+    result = output / 'Folder'
+    assert (result / 'File.bin').read_bytes() == binary and (result / 'Sub' / 'Notes.docx').read_bytes() == native
+    assert (result / 'Empty').is_dir() and not (result / 'obsolete.txt').exists()
+    assert not (source / 'Sub' / 'Notes.docx').exists() and (source / 'File.bin').read_bytes() == binary
+    reopened = FileEngine(engine.state_dir)
+    [operation] = reopened.history
+    assert operation['records'][0]['source'] == str(source) and not reopened.transfers.jobs()
+    assert reopened.transfers.drive_tree(job['id'], 0) is None
+    assert not docs.job_directory(reopened, job).exists()
+    reopened.undo(operation['id'])
+    assert not result.exists() and (source / 'File.bin').read_bytes() == binary
+
+
+@pytest.mark.parametrize('change', ['duplicate_export_name', 'changed_child'])
+def test_drive_folder_never_publishes_an_ambiguous_or_changed_tree(drive_folder_export, monkeypatch, change):
+    engine, job, source, output, calls, replies, binary, _ = drive_folder_export
+    tree = replies['oc_drive:Test/Folder']
+    if change == 'duplicate_export_name':
+        tree.append(dict(tree[-1], ID='ordinary_same_name', Size=10))
+    else:
+        original_copy = engine.copy_file
+        def replace_after_copy(old, new):
+            original_copy(old, new)
+            if old == source:
+                tree[-1] = dict(tree[-1], ID='changed_provider_id')
+        monkeypatch.setattr(engine, 'copy_file', replace_after_copy)
+    with pytest.raises(SafetyError, match='Cloud selection changed'):
+        resumable_copy.transfer(engine, job['id'])
+    assert not (output / 'Folder').exists() and not engine.history
+    assert engine.transfers.get(job['id'])['status'] == 'blocked'
+    assert (source / 'File.bin').read_bytes() == binary
+    assert len(calls) == (0 if change == 'duplicate_export_name' else 1)
 
 
 def test_drive_binary_download_disables_native_export(drive_export, tmp_path):
@@ -216,3 +323,18 @@ def test_cancelled_export_removes_the_job_without_publishing(drive_export, tmp_p
     assert not calls and not list(output.iterdir()) and not engine.history
     assert engine.transfers.get(job['id']) is None
     assert not docs.job_directory(engine, job).exists()
+
+
+def test_previous_queue_schema_keeps_pending_jobs_and_checkpoints(tmp_path):
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([tmp_path / 'ordinary.txt'], tmp_path, 'keep')
+    proof = {'source': [0o100600, 2, 0], 'complete': True, 'digest': 'fixture'}
+    engine.transfers.checkpoint(job['id'], 0, '.', proof)
+    with engine.transfers.connection() as db:
+        db.execute('DROP TABLE drive_trees')
+        db.execute('PRAGMA user_version=1')
+    reopened = FileEngine(engine.state_dir)
+    assert not reopened.transfers.error
+    assert reopened.transfers.get(job['id']) == job
+    assert reopened.transfers.file(job['id'], 0, '.') == proof
+    assert reopened.transfers.drive_tree(job['id'], 0) is None

@@ -21,11 +21,12 @@ class TransferStore:
             os.close(fd)
             os.chmod(self.path, 0o600)
             with self.connection() as db:
-                if db.execute('PRAGMA user_version').fetchone()[0] not in (0, 1):
+                if db.execute('PRAGMA user_version').fetchone()[0] not in (0, 1, 2):
                     raise sqlite3.DatabaseError('Unsupported copy queue format')
                 db.execute('CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
                 db.execute('CREATE TABLE IF NOT EXISTS files (job TEXT, root INTEGER, path TEXT, data TEXT NOT NULL, PRIMARY KEY(job, root, path))')
-                db.execute('PRAGMA user_version=1')
+                db.execute('CREATE TABLE IF NOT EXISTS drive_trees (job TEXT, root INTEGER, data TEXT NOT NULL, PRIMARY KEY(job, root))')
+                db.execute('PRAGMA user_version=2')
         except (OSError, sqlite3.Error) as error:
             self.error = str(error)
 
@@ -42,7 +43,7 @@ class TransferStore:
             db.close()
 
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False,
-               drop=None, exports=None, drive_files=None):
+               drop=None, exports=None, drive_files=None, drive_folders=None):
         job = dict(id=uuid.uuid4().hex, created=time.time(), status='queued',
                    sources=[os.path.abspath(path) for path in paths],
                    directory=os.path.abspath(directory), conflict=conflict,
@@ -53,6 +54,8 @@ class TransferStore:
             job['exports'] = exports
         if drive_files:
             job['drive_files'] = drive_files
+        if drive_folders:
+            job['drive_folders'] = drive_folders
         if legacy_staging is not None:
             stage = Path(os.path.abspath(legacy_staging))
             if len(job['sources']) != 1 or stage.parent != Path(job['directory']) or not stage.name.startswith('.OpenCommanderTransfer-'):
@@ -97,6 +100,15 @@ class TransferStore:
                              (identifier, root, relative)).fetchone()
             return json.loads(row[0]) if row else None
 
+    def save_drive_tree(self, identifier, root, tree):
+        with self.lock, self.connection() as db:
+            db.execute('INSERT INTO drive_trees VALUES (?, ?, ?)', (identifier, root, json.dumps(tree)))
+
+    def drive_tree(self, identifier, root):
+        with self.lock, self.connection() as db:
+            row = db.execute('SELECT data FROM drive_trees WHERE job=? AND root=?', (identifier, root)).fetchone()
+            return json.loads(row[0]) if row else None
+
     def completed_totals(self, identifier):
         """Count durable checkpoints locally, without touching mounted files."""
         import stat
@@ -113,6 +125,7 @@ class TransferStore:
 
     def delete(self, identifier):
         with self.lock, self.connection() as db:
+            db.execute('DELETE FROM drive_trees WHERE job=?', (identifier,))
             db.execute('DELETE FROM files WHERE job=?', (identifier,))
             db.execute('DELETE FROM jobs WHERE id=?', (identifier,))
 
