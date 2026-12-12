@@ -1,0 +1,68 @@
+{
+  "case": "REG-OPEN-02",
+  "outcome": "partial",
+  "build": "Windows 0.3.25rc13 x64 / c75847e",
+  "baseline": "Normal Open followed the WinFsp path directly. Text preview read the first 2 MiB rather than rejecting a larger selected direct cloud text file by its listed size.",
+  "expected": "Preview of an oversized file reports the size limit without fetching contents. Opening outside the app can save and open a full verified local copy.",
+  "actual_exe_dropbox": {
+    "sha256": "6374c2c12cfd47d9e56c967d156d5424eb1dedaaa7fbd00eb757776503cdeba2",
+    "provider": "dropbox",
+    "file_id_and_original_bytes_unchanged": true,
+    "exe_sha256": "068b56f7bf4f8d884f4b2fc9f6083303048cb8e10ee529f2da476ce5503d3e45",
+    "pid": 52884,
+    "confirmed_local_path": "local\\OC-QA-cloud-default.txt",
+    "size": 2097153,
+    "markers_verified": true,
+    "preview_message": "This online file exceeds the 2 MiB text preview limit. Open it in the default application to save a full copy.",
+    "first_save_dialog_opened_from_preview": true,
+    "cancel_left_isolated_destination_empty": true,
+    "ctrl_o_opened_native_save_dialog": true,
+    "notepad_title": "OC-QA-cloud-default.txt – Notepad",
+    "first_marker_seen_in_editor": true,
+    "only_owned_fixture_removed": true
+  },
+  "controlled_oversized_video": {
+    "source_size": 2147483649,
+    "native_qt_preview_message": "Online media too large (limit 2048 MiB)",
+    "screenshot": "build/qa-cloud-default-open-c75847e/oversized-video-preview.png",
+    "sha256": "b54a30fc91996c4e165a9962836be526bb41f5a6ad838f48b3ef403c63b0c6ea",
+    "copy_outcome": "The test disk reached its storage guard during the 2 GiB plus one byte transfer. Full copy and application selection for the video are unproved."
+  },
+  "focused": {
+    "passed": 22,
+    "junit": "build/qa-cloud-open-with-54f295f/next-open-focused.xml",
+    "sha256": "e1f0841d6439af247cc8df8dc526ae9d6768f55d711756b7ccc3658772e57196"
+  },
+  "package": {
+    "product_commit": "c75847e",
+    "baseline_manifest_sha256": "1bc021b29353d3c92310c2caa967f4b40f21c1e110767d82373ad57931093693",
+    "unpacked_manifest_sha256": "4591cb92b9ffbd514399365538336362eb086535ae01397b69ef1910acb8e9e2",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "068b56f7bf4f8d884f4b2fc9f6083303048cb8e10ee529f2da476ce5503d3e45",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.i18n",
+          "opencommander.ui"
+        ],
+        "sha256": "068b56f7bf4f8d884f4b2fc9f6083303048cb8e10ee529f2da476ce5503d3e45"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.i18n",
+          "opencommander.ui"
+        ],
+        "sha256": "4bf5bfcaed330b3ba4909d3c8023883d67be4fc87014165e4077d7b1516d54b8"
+      }
+    }
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  }
+}
