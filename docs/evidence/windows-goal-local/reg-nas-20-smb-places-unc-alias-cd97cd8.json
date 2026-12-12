@@ -1,0 +1,164 @@
+{
+  "baseline": [
+    {
+      "variant": "canonical",
+      "packaged_commit": "eae31f1",
+      "exe_sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e",
+      "live_smb_list_recovered": true,
+      "live_cloud_remained_responsive": true,
+      "local_selection_during_both_delays": true,
+      "gui_places_refresh_seconds": 0.032,
+      "affected_pane_reset": true,
+      "neighbor_untouched": true,
+      "disconnect_controlled": true,
+      "background_calls": [
+        [
+          "folder-list",
+          true
+        ],
+        [
+          "places-list",
+          true
+        ],
+        [
+          "isolated-disconnect",
+          true
+        ]
+      ],
+      "both_fixtures_removed": true
+    },
+    {
+      "variant": "extended",
+      "packaged_commit": "eae31f1",
+      "exe_sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e",
+      "live_smb_list_recovered": true,
+      "live_cloud_remained_responsive": true,
+      "local_selection_during_both_delays": true,
+      "gui_places_refresh_seconds": 0.031,
+      "affected_pane_reset": false,
+      "neighbor_untouched": true,
+      "disconnect_controlled": true,
+      "background_calls": [
+        [
+          "folder-list",
+          true
+        ],
+        [
+          "places-list",
+          true
+        ],
+        [
+          "isolated-disconnect",
+          true
+        ]
+      ],
+      "both_fixtures_removed": true
+    }
+  ],
+  "retest": [
+    {
+      "variant": "canonical",
+      "packaged_commit": "cd97cd8",
+      "exe_sha256": "9262faf26a529843b2d4dd9e7da1541e2b41a32484e7f4079aeffdf531d408d4",
+      "live_smb_list_recovered": true,
+      "live_cloud_remained_responsive": true,
+      "local_selection_during_both_delays": true,
+      "gui_places_refresh_seconds": 0.031,
+      "affected_pane_reset": true,
+      "neighbor_untouched": true,
+      "disconnect_controlled": true,
+      "background_calls": [
+        [
+          "folder-list",
+          true
+        ],
+        [
+          "places-list",
+          true
+        ],
+        [
+          "isolated-disconnect",
+          true
+        ]
+      ],
+      "both_fixtures_removed": true
+    },
+    {
+      "variant": "extended",
+      "packaged_commit": "cd97cd8",
+      "exe_sha256": "9262faf26a529843b2d4dd9e7da1541e2b41a32484e7f4079aeffdf531d408d4",
+      "live_smb_list_recovered": true,
+      "live_cloud_remained_responsive": true,
+      "local_selection_during_both_delays": true,
+      "gui_places_refresh_seconds": 0.032,
+      "affected_pane_reset": true,
+      "neighbor_untouched": true,
+      "disconnect_controlled": true,
+      "background_calls": [
+        [
+          "folder-list",
+          true
+        ],
+        [
+          "places-list",
+          true
+        ],
+        [
+          "isolated-disconnect",
+          true
+        ]
+      ],
+      "both_fixtures_removed": true
+    }
+  ],
+  "package": {
+    "product_commit": "cd97cd8",
+    "baseline_manifest_sha256": "07ad23d35474b5cb241481e1d64aefb29f169131942c0db88dce12b640795a6b",
+    "unpacked_manifest_sha256": "3c1769ffb8c27aa31917fb78e281a3f93f534a018e0e95bbbffd655626c892f0",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "9262faf26a529843b2d4dd9e7da1541e2b41a32484e7f4079aeffdf531d408d4",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.connections_ui"
+        ],
+        "sha256": "9262faf26a529843b2d4dd9e7da1541e2b41a32484e7f4079aeffdf531d408d4"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.connections_ui"
+        ],
+        "sha256": "78ee2107c20cba8ad5231881a7d23d6fb1ac4cba2ca1060c584d4328b82581f4"
+      }
+    }
+  },
+  "packaged_windows_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused_tests": {
+    "passed": 4,
+    "junit": "build/qa-smb-places-eae31f1/focused.xml",
+    "sha256": "dce3fa1f1efa8d494ad95407a04422c4959a1267d7375de34223f6c527ce6ce9"
+  },
+  "method": "Native Windows Qt code matched against the frozen EXE, and the real packaged Windows helper for SMB. Delays and disconnect result were controlled in the test. SMB and Google Drive were genuine. No host mapping removed.",
+  "screenshots": {
+    "build/qa-smb-places-eae31f1/canonical-after-isolated-disconnect.png": "d6a16f1b7e3f20590e275ccab92707f0e4f817fd7b33c44f8cf6c59e4123c1e8",
+    "build/qa-smb-places-eae31f1/canonical-drive-while-smb-blocked.png": "011e7899f7f42d674571eb312788df19999cdd8a3020535f35493d21d69db0b2",
+    "build/qa-smb-places-eae31f1/canonical-local-while-smb-and-finder-wait.png": "75ef928120d189811238a45197c9af6c8820b0a1e2174b7ecca0420bc4d43e2a",
+    "build/qa-smb-places-eae31f1/extended-after-isolated-disconnect.png": "1172e41a7e6bc8d7332dc2a37da7487bbf3ce7e364f8a45046a8272d1502681a",
+    "build/qa-smb-places-eae31f1/extended-drive-while-smb-blocked.png": "51646f1150cf861dd7f66287fc33d8f40b29b1d2af97c43e54a27e0e828341db",
+    "build/qa-smb-places-eae31f1/extended-local-while-smb-and-finder-wait.png": "a861bb14309bc25f2894b292b8fc00bf16fa7c0623853639c32774c317e97f7a",
+    "build/qa-smb-places-cd97cd8/canonical-after-isolated-disconnect.png": "b2d94cabd2d5bd3ff91a08886e0c870dcd25fed465381fcf3ea1f01ae985c055",
+    "build/qa-smb-places-cd97cd8/canonical-drive-while-smb-blocked.png": "78c29941d9c579a85a62172e1758fd25f3c6f9107a83b23024200d64e305c858",
+    "build/qa-smb-places-cd97cd8/canonical-local-while-smb-and-finder-wait.png": "2d4f3ceaf15cf78ff5577c818bc26b491f9d9b40ba378f23e58e2b86bbc40b90",
+    "build/qa-smb-places-cd97cd8/extended-after-isolated-disconnect.png": "2d95c686ca6100a92c98c515ed3fc343969b5eeb299cc69b763f38ec7b3aef80",
+    "build/qa-smb-places-cd97cd8/extended-drive-while-smb-blocked.png": "4727f2b54ccafa5b1b83ac9c21a9ffca972002fe90afde86534bd7917ce76eef",
+    "build/qa-smb-places-cd97cd8/extended-local-while-smb-and-finder-wait.png": "062159bd3d71c16937a096b88203032256f75cf9487d218d5b39667116dec0dc"
+  }
+}
