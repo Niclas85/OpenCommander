@@ -1,0 +1,121 @@
+{
+  "case": "REG-OPEN-01",
+  "outcome": "partial",
+  "before": "The context action passed the mounted cloud path directly to the app picker. It did not offer a protected local copy.",
+  "device": "Windows 11 x64, OpenCommander 0.3.25rc13",
+  "package": {
+    "product_commit": "54f295f",
+    "baseline_manifest_sha256": "6ac3cd8a4ee25506675d0ee3e0c67254c0e7d7c8d82950c0cc8ae5a3bacdae33",
+    "unpacked_manifest_sha256": "1bc021b29353d3c92310c2caa967f4b40f21c1e110767d82373ad57931093693",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "81605799b516638d3d9b53dac44fe45c059cc02828bb89d5b773d2210f82ebdc",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.ui"
+        ],
+        "sha256": "81605799b516638d3d9b53dac44fe45c059cc02828bb89d5b773d2210f82ebdc"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.operations",
+          "opencommander.ui"
+        ],
+        "sha256": "73d2517ba92ff11bd37918d9fc8576faa1e1c6f334a0df8ce6c6de6fa4cb7a19"
+      }
+    }
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "focused_tests": {
+    "passed": 12,
+    "junit": "build/qa-cloud-open-with-54f295f/focused.xml",
+    "sha256": "fefc7db35809ec812293167764ec09f75bc9755e617ba0dce2e74e8154305861"
+  },
+  "live_windows_qt_retest_with_exact_packaged_modules": {
+    "commit": "54f295f",
+    "exe_sha256": "81605799b516638d3d9b53dac44fe45c059cc02828bb89d5b773d2210f82ebdc",
+    "matched_modules": {
+      "ui": "0335f987f355ecd2d4dbf38ca513241516e9132a7200c9225935b8d623541101",
+      "operations": "7bdf817d52a6471d85b0250652826a77923b17314971d7fc94ecb87cceb39b5c",
+      "cloud_trash": "bbb36d26609fe6014f41931eb15abde30d409f62ffa5d1ed8a07a64cd71357d4",
+      "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+      "online_ui": "bfc789b1a642b0f420e17dd07ab9334f72f99d50a6c45e28ccfa484c07eb3f01",
+      "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+      "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859"
+    },
+    "providers": {
+      "dropbox": {
+        "provider_sha256_and_saved_copy_sha256": "48990a629e19517b2f98eba83c8158fe5b6d104b0d345fe69bf06d1f7af92141",
+        "provider_object_id_unchanged": true,
+        "save_cancel_created_no_file": true,
+        "picker_cancel_kept_file": true,
+        "path_passed_to_picker": "local\\saved-copy.txt",
+        "backend": "real WinFsp mount and provider API",
+        "picker": "controlled dialog responses",
+        "fixture_removed": true
+      },
+      "drive": {
+        "provider_sha256_and_saved_copy_sha256": "48990a629e19517b2f98eba83c8158fe5b6d104b0d345fe69bf06d1f7af92141",
+        "provider_object_id_unchanged": true,
+        "save_cancel_created_no_file": true,
+        "picker_cancel_kept_file": true,
+        "path_passed_to_picker": "local\\saved-copy.txt",
+        "backend": "real WinFsp mount and provider API",
+        "picker": "controlled dialog responses",
+        "fixture_removed": true
+      }
+    }
+  },
+  "unpacked_exe_visible_dropbox_test": {
+    "sha256": "48990a629e19517b2f98eba83c8158fe5b6d104b0d345fe69bf06d1f7af92141",
+    "provider": "dropbox",
+    "file_id_and_original_bytes_unchanged": true,
+    "exe_sha256": "81605799b516638d3d9b53dac44fe45c059cc02828bb89d5b773d2210f82ebdc",
+    "pid": 43768,
+    "confirmed_local_path": "local\\saved-copy.txt",
+    "observations": [
+      "Context action started Save file copy.",
+      "Saved the file to the isolated local folder.",
+      "Saw the Windows one-time app picker and the saved file in the right pane.",
+      "Selecting the one-time button closed the dialog and Windows reported success. No receiving editor window with the test document was independently observed."
+    ],
+    "temporary_fixture_removed": true
+  },
+  "local_png_picker_probe": {
+    "build": "d7be5d8",
+    "observed": "Paint and Nur einmal were visible. Tab reached OpenCommander. A Paint document was not observed.",
+    "source_fingerprint_and_default_associations_unchanged": {
+      "files": {
+        "AA-OC-QA-20261211.txt": "4fc6cacf809da51fccb898945cb0db59599fbf6d777ce1f514a39e35c692f023",
+        "BB-OC-QA-20261211.png": "d203b40e02cad0e4297c1f05b804ca8088bb75b43cf42036d02b92c6b0663bd9"
+      },
+      "user_choices": {
+        ".png": {
+          "UserChoice": "654e25f25b3b0a3385d0018c4f80d6039b79a5b347cfcd81ad14504a4f524323",
+          "UserChoiceLatest": "20e936206e3bb2c8ac194d21b926d8dd88ab59ea86295cf05ac123ed6d7feee5"
+        },
+        ".txt": {
+          "UserChoice": "3404399ebc37bf8f7aed64d8e6bdd3377a8a1b46099db4cc4793e9142d6e6289",
+          "UserChoiceLatest": "eaf631e4aab1281110583b41426ff2abc9623e585f18ef5fca78ce3a8401d7aa"
+        }
+      }
+    }
+  },
+  "screenshots": {
+    "build/qa-cloud-open-with-54f295f/drive-saved-local-copy.png": "813ee16804614549c47aa9adc34c113ba8183a38916475937ffc47293f575940",
+    "build/qa-cloud-open-with-54f295f/dropbox-saved-local-copy.png": "a339ff2a55887018f1629e783f98487f6ba124ea6d801ae513927a06e5d6fc10"
+  },
+  "remaining": [
+    "Confirm actual alternate-app document launch.",
+    "Check a cloud file above the preview limit and the native Google Docs export workflow."
+  ]
+}
