@@ -6,11 +6,12 @@ import os
 import subprocess
 import threading
 import time
+from urllib.parse import urlsplit
 from PySide6.QtCore import Qt, QEvent, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListWidget,
                               QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar,
-                              QComboBox, QMenu, QCheckBox)
+                              QComboBox, QMenu, QCheckBox, QFormLayout, QWidget)
 from . import cloud_listing, integrations, rclone_runtime
 from .cloud_config import CLOUD_KINDS, CloudSetupError, validate
 from .cloud_trash import environment
@@ -121,6 +122,27 @@ class ConnectionsDialog(QDialog):
         self.remember = QCheckBox(self.t('SMB-Freigabe unter Orte speichern', 'Save the SMB share in Locations'))
         self.remember.setChecked(True)
         layout.addWidget(self.remember)
+        self.smb_login = QCheckBox(self.t('Zugangsdaten in OpenCommander eingeben', 'Enter credentials in OpenCommander'))
+        layout.addWidget(self.smb_login)
+        self.smb_fields = QWidget()
+        login_form = QFormLayout(self.smb_fields)
+        login_form.setContentsMargins(0, 0, 0, 0)
+        self.smb_user = QLineEdit()
+        self.smb_domain = QLineEdit()
+        self.smb_password = QLineEdit()
+        self.smb_password.setEchoMode(QLineEdit.Password)
+        self.smb_store_secret = QCheckBox(self.t('Passwort im Desktop-Schlüsselbund speichern',
+                                                'Save password in the desktop keyring'))
+        login_form.addRow(self.t('Benutzername', 'Username'), self.smb_user)
+        login_form.addRow(self.t('Arbeitsgruppe oder Domäne (optional)', 'Workgroup or domain (optional)'), self.smb_domain)
+        login_form.addRow(self.t('Passwort', 'Password'), self.smb_password)
+        login_form.addRow(self.smb_store_secret)
+        layout.addWidget(self.smb_fields)
+        self.smb_endpoint = None
+        self.smb_login.toggled.connect(self.network_form_changed)
+        self.smb_user.textChanged.connect(self.smb_account_changed)
+        self.smb_domain.textChanged.connect(self.smb_account_changed)
+        self.smb_password.returnPressed.connect(self.connect_network)
         self.address.textChanged.connect(self.network_form_changed)
         self.protocol.currentIndexChanged.connect(self.network_form_changed)
         self.network_form_changed()
@@ -153,7 +175,7 @@ class ConnectionsDialog(QDialog):
         return de if self.main.language == 'de' else en
 
     def keyPressEvent(self, event):
-        if event.key() in (Qt.Key_Return, Qt.Key_Enter) and self.focusWidget() is self.address:
+        if event.key() in (Qt.Key_Return, Qt.Key_Enter) and self.focusWidget() in (self.address, self.smb_password):
             event.accept()
             return
         super().keyPressEvent(event)
@@ -428,10 +450,28 @@ class ConnectionsDialog(QDialog):
             uri = integrations.network_address(self.address.text(), self.protocol.currentData())
         except ValueError:
             uri = ''
+        address = urlsplit(uri)
+        smb = os.name != 'nt' and address.scheme == 'smb'
+        endpoint = (address.hostname, address.port or 445) if smb else None
+        if endpoint != self.smb_endpoint or not self.smb_login.isChecked():
+            self.smb_password.clear()
+            self.smb_store_secret.setChecked(False)
+        self.smb_endpoint = endpoint
+        self.smb_login.setVisible(smb)
+        self.smb_fields.setVisible(smb and self.smb_login.isChecked())
         browse = os.name != 'nt' and uri and integrations.is_smb_server(uri)
         self.remember.setVisible(os.name != 'nt' and bool(uri and smb_location(uri)))
         self.connect_button.setText(self.t('Freigaben durchsuchen', 'Browse shares') if browse else
                                     self.t('Netzlaufwerk verbinden', 'Connect network location'))
+
+    def smb_account_changed(self):
+        self.smb_password.clear()
+        self.smb_store_secret.setChecked(False)
+        self.network_form_changed()
+
+    def network_request(self):
+        return (self.protocol.currentData(), self.address.text(), self.smb_login.isChecked(),
+                self.smb_user.text().strip(), self.smb_domain.text().strip())
 
     def request_smb_server(self, uri):
         self.protocol.setCurrentIndex(self.protocol.findData('smb'))
@@ -456,17 +496,34 @@ class ConnectionsDialog(QDialog):
             return
         if os.name != 'nt':
             share = self.shares.currentData()
+            credentials = None
+            if self.smb_fields.isVisible():
+                user, domain = self.smb_user.text().strip(), self.smb_domain.text().strip()
+                try:
+                    integrations.smb_login_uri(share or uri, user, domain)
+                except ValueError as error:
+                    self.status.setText(str(error))
+                    return
+                password = self.smb_password.text()
+                if not password:
+                    self.status.setText(self.t('Gib das SMB-Passwort ein.', 'Enter the SMB password.'))
+                    self.smb_password.setFocus()
+                    return
+                credentials = dict(username=user, domain=domain, password=password,
+                                   remember=self.smb_store_secret.isChecked())
             if integrations.is_smb_server(uri) and not share:
-                request = self.protocol.currentData(), self.address.text()
-                self.work(lambda: integrations.invoke('browse-shares', uri),
+                request = self.network_request()
+                self.work(lambda: integrations.invoke('browse-shares', uri) if credentials is None else
+                          integrations.invoke('browse-shares', uri, credentials=credentials),
                           lambda rows: self.show_shares(uri, request, rows))
                 return
-            self.connect_location(share or uri, remember=self.remember.isVisible() and self.remember.isChecked())
+            self.connect_location(share or uri, remember=self.remember.isVisible() and self.remember.isChecked(),
+                                  credentials=credentials)
         else:
             self.work(lambda: integrations.invoke('connect', uri), self.populate)
 
     def show_shares(self, server, request, names):
-        if (self.protocol.currentData(), self.address.text()) != request:
+        if self.network_request() != request:
             return
         for name in names:
             try:
@@ -483,13 +540,13 @@ class ConnectionsDialog(QDialog):
             self.status.setText(self.t('Keine Freigabe gefunden. Du kannst die Freigabe zusätzlich zur Serveradresse eingeben.',
                                        'No shares found. Enter the share name with the server address if you know it.'))
 
-    def connect_location(self, uri, *, remember=False):
+    def connect_location(self, uri, *, remember=False, credentials=None):
         def done(message):
             self.pending = False
             self.progress.hide()
             self.status.setText(message)
             self.open_queued_smb_server()
-        if self.main.open_gvfs_location(uri, remember=remember, finished=done):
+        if self.main.open_gvfs_location(uri, remember=remember, finished=done, credentials=credentials):
             self.pending = True
             self.progress.show()
             self.status.setText(self.t('Bitte warten …', 'Please wait …'))
@@ -542,6 +599,7 @@ class ConnectionsDialog(QDialog):
             super().reject()
 
     def hideEvent(self, event):
+        self.smb_password.clear()
         self.stop_checks()
         self.queued_smb_server = None
         self.timer.stop()

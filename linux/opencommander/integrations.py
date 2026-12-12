@@ -5,8 +5,14 @@ import json
 import os
 import subprocess
 import time
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 from .desktop import host_environment
+
+SMB_LOGIN_ERRORS = {
+    'rejected': 'SMB-Anmeldung abgelehnt. Benutzer, Arbeitsgruppe und Passwort prüfen. / SMB sign-in rejected.',
+    'timeout': 'Der SMB-Server antwortet nicht rechtzeitig. / SMB server timed out.',
+    'failed': 'SMB-Verbindung fehlgeschlagen. Serveradresse und Freigabe prüfen. / SMB connection failed.',
+}
 
 
 def network_address(value, protocol):
@@ -64,6 +70,21 @@ def smb_share_address(server, name):
     return f'smb://{urlsplit(server).netloc}/{quote(name, safe="")}'
 
 
+def smb_login_uri(uri, username, domain=''):
+    address = urlsplit(validate_uri(uri))
+    if (address.scheme != 'smb' or not username or
+            any(ord(char) < 32 or char in ';\\' for char in username + domain)):
+        raise ValueError('SMB-Benutzer oder Arbeitsgruppe ungültig. / Invalid SMB user or workgroup.')
+    account = f'{domain};{username}' if domain else username
+    if address.username is not None and unquote(address.username) != account:
+        raise ValueError('Benutzer in Adresse und Eingabefeld unterscheiden sich. / Address and form specify different users.')
+    authority = address.netloc.rsplit('@', 1)[-1]
+    encoded = quote(username, safe='')
+    if domain:
+        encoded = quote(domain, safe='') + ';' + encoded
+    return address._replace(netloc=f'{encoded}@{authority}').geturl()
+
+
 def describe_disk_mounts(locations):
     from .filesystem import NTFS_FUSE, block_properties, linux_mounts
     try:
@@ -89,7 +110,14 @@ def ntfs_mount_message(location, language):
     return ''
 
 
-def invoke(action='list', identifier='', cancel=None):
+def invoke(action='list', identifier='', cancel=None, *, credentials=None):
+    if credentials is not None:
+        if (os.name == 'nt' or cancel is not None or action not in ('browse-shares', 'connect-location') or
+                urlsplit(validate_uri(identifier)).scheme != 'smb'):
+            raise ValueError('Direkte Anmeldung ist hier nur für Linux-SMB verfügbar. / Direct login here requires Linux SMB.')
+        if not credentials.get('password') or '\x00' in credentials['password']:
+            raise ValueError('Gib ein gültiges SMB-Passwort ein. / Enter a valid SMB password.')
+        identifier = smb_login_uri(identifier, credentials['username'], credentials.get('domain', ''))
     if os.name == 'nt':
         from .windows_native import invoke as windows_invoke
         return windows_invoke(action, identifier, cancel)
@@ -103,8 +131,11 @@ def invoke(action='list', identifier='', cancel=None):
         timeout = 120  # Includes desktop authorization for an external volume.
     elif action in ('list', 'scan', 'properties', 'directory-size', 'transfer-conflicts'):
         timeout = 15
+    request = {'action': action, 'id': identifier}
+    if credentials is not None:
+        request['smb_credentials'] = credentials
     result = subprocess.run(['/usr/bin/python3', str(Path(__file__).with_name('gio_bridge.py'))],
-                            input=json.dumps({'action': action, 'id': identifier}),
+                            input=json.dumps(request),
                             text=True, encoding='utf-8', capture_output=True, env=host_environment(),
                             timeout=timeout)
     try:
@@ -112,6 +143,8 @@ def invoke(action='list', identifier='', cancel=None):
     except ValueError:
         raise RuntimeError('GVFS nicht verfügbar. Benötigt: python3-gi, gir1.2-gtk-4.0, gvfs-backends und gvfs-fuse.') from None
     if result.returncode or response.get('error'):
+        if credentials is not None:
+            raise RuntimeError(SMB_LOGIN_ERRORS.get(response.get('smb_error'), SMB_LOGIN_ERRORS['failed']))
         raise RuntimeError(response.get('error', 'GVFS operation failed'))
     locations = response['locations']
     if action in ('list', 'mount', 'unmount', 'eject'):

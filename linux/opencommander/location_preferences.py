@@ -4,7 +4,7 @@ import os
 import re
 from urllib.parse import quote, unquote, urlsplit
 
-from .integrations import network_address
+from .integrations import network_address, smb_login_uri
 
 
 def smb_location(value):
@@ -38,17 +38,37 @@ def smb_name(uri):
     return unquote(parsed.path.rsplit('/', 1)[-1]) or parsed.hostname
 
 
+def smb_account(uri, value):
+    if not isinstance(uri, str) or not isinstance(value, dict):
+        return None
+    username, domain = value.get('username'), value.get('domain', '')
+    if not isinstance(username, str) or not isinstance(domain, str):
+        return None
+    try:
+        smb_login_uri(uri, username, domain)
+    except ValueError:
+        return None
+    return dict(username=username, domain=domain)
+
+
 def smb_mount(row, mounts, *, root_only=False):
     """Find a unique mounted share. Never infer a local path for a subfolder."""
     target = urlsplit(row['path'])
     share, _, inner = target.path.lstrip('/').partition('/')
     if not share or (inner and root_only):
         return None
+    account = row.get('smb_account')
+
     def matches(mount):
         if not mount['mounted'] or not mount.get('path'):
             return False
         try:
             source = urlsplit(mount['id'])
+            if account:
+                domain, _, user = unquote(source.username or '').rpartition(';')
+                if user != account['username'] or (
+                        account['domain'] and domain.casefold() != account['domain'].casefold()):
+                    return False
             return (source.scheme == 'smb' and source.hostname == target.hostname and
                     (source.port or 445) == (target.port or 445) and
                     unquote(source.path.lstrip('/').split('/', 1)[0]).casefold() == unquote(share).casefold())
@@ -89,9 +109,12 @@ def load_preferences(value):
             continue
         seen.add(key)
         name = row.get('name')
-        result.append(dict(path=path, name=name.strip() if isinstance(name, str) and name.strip() else path,
-                           enabled=row.get('enabled') is not False,
-                           custom=path.startswith('smb://') or row.get('custom') is True))
+        saved = dict(path=path, name=name.strip() if isinstance(name, str) and name.strip() else path,
+                     enabled=row.get('enabled') is not False,
+                     custom=path.startswith('smb://') or row.get('custom') is True)
+        if path.startswith('smb://') and (account := smb_account(path, row.get('smb_account'))):
+            saved['smb_account'] = account
+        result.append(saved)
     return result
 
 

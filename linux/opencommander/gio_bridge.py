@@ -1,6 +1,6 @@
 """Host Python helper: use the desktop's GVFS and authentication dialogs.
 
-Only public mount metadata crosses stdout; credentials stay in Gtk/GVFS.
+Only mount metadata and fixed credential errors cross stdout.
 """
 import json
 import os
@@ -249,9 +249,47 @@ def mounted_webdav_path(uri, rows):
     return next(iter(matches)) if len(matches) == 1 else None
 
 
+class SmbLoginError(RuntimeError):
+    pass
+
+
+class SmbLogin:
+    def __init__(self, credentials):
+        self.credentials = credentials
+        self.used = False
+        self.rejected = False
+        self.operation = Gio.MountOperation.new()
+        self.operation.connect('ask-password', self.ask_password)
+
+    def ask_password(self, operation, _message, _default_user, default_domain, flags):
+        if self.used or not flags & Gio.AskPasswordFlags.NEED_PASSWORD:
+            self.rejected = True
+            operation.reply(Gio.MountOperationResult.ABORTED)
+            return
+        self.used = True
+        operation.set_anonymous(False)
+        operation.set_username(self.credentials['username'])
+        operation.set_domain(self.credentials.get('domain') or default_domain or '')
+        operation.set_password(self.credentials['password'])
+        remember = self.credentials.get('remember') and flags & Gio.AskPasswordFlags.SAVING_SUPPORTED
+        operation.set_password_save(Gio.PasswordSave.PERMANENTLY if remember else Gio.PasswordSave.NEVER)
+        operation.reply(Gio.MountOperationResult.HANDLED)
+
+    def error_code(self, error):
+        if self.rejected or error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.PERMISSION_DENIED):
+            return 'rejected'
+        if error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.TIMED_OUT):
+            return 'timeout'
+        return 'failed'
+
+
 def main():
     request = json.load(sys.stdin)
     action = request['action']
+    credentials = request.get('smb_credentials')
+    if credentials is not None and (action not in ('browse-shares', 'connect-location') or
+                                    urlsplit(request['id']).scheme != 'smb'):
+        raise ValueError('Direct credentials require an SMB mount request')
     if action == 'transfer-conflicts':
         from transfer_store import probe_conflicts
         return probe_conflicts(request['id']['directory'], request['id']['names'])
@@ -280,9 +318,11 @@ def main():
         rows = locations(monitor)
         if path := mounted_webdav_path(request['id'], rows):
             return dict(path=path, mounts=rows)
-    gi.require_version('Gtk', '4.0')
-    from gi.repository import Gtk
-    Gtk.init()
+    login = SmbLogin(credentials) if credentials is not None else None
+    if not login:
+        gi.require_version('Gtk', '4.0')
+        from gi.repository import Gtk
+        Gtk.init()
     if action == 'open-with':
         file = Gio.File.new_for_path(request['id'])
         dialog = Gtk.AppChooserDialog.new(None, Gtk.DialogFlags.MODAL, file)
@@ -308,7 +348,7 @@ def main():
         if result.get('error'):
             raise RuntimeError(result['error'])
         return result
-    operation = Gtk.MountOperation.new(None)
+    operation = login.operation if login else Gtk.MountOperation.new(None)
     loop = GLib.MainLoop()
     errors = []
 
@@ -317,7 +357,7 @@ def main():
             getattr(source, finish)(result)
         except GLib.Error as error:
             if not error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.ALREADY_MOUNTED):
-                errors.append(str(error))
+                errors.append(login.error_code(error) if login else str(error))
         loop.quit()
 
     key = request['id']
@@ -338,18 +378,28 @@ def main():
         raise ValueError('Unknown action')
     loop.run()
     if errors:
+        if login:
+            raise SmbLoginError(errors[0])
         raise RuntimeError(errors[0])
+    if login and login.rejected:
+        raise SmbLoginError('rejected')
     if action == 'browse-shares':
         return smb_shares(target)
     if action == 'connect-location':
         rows = locations(monitor)
-        return dict(path=target.get_path() or mounted_webdav_path(key, rows), mounts=rows)
+        result = dict(path=target.get_path() or mounted_webdav_path(key, rows), mounts=rows)
+        if login and not login.used:
+            result['existing_smb_login'] = True
+        return result
     return locations(monitor)
 
 
 if __name__ == '__main__':
     try:
         print(json.dumps({'locations': main()}))
+    except SmbLoginError as error:
+        print(json.dumps({'smb_error': str(error)}))
+        sys.exit(1)
     except Exception as error:
         print(json.dumps({'error': str(error)}))
         sys.exit(1)

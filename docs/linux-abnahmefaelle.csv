@@ -373,9 +373,10 @@ SERVER-07;SFTP, FTP, FTPS und Netzwerkorte;P0;FTP und FTPS;"Kontrollierte Testse
 2. Warnung lesen
 3. Explizites FTPS mit gültigem Zertifikat verbinden
 4. Ungültiges Zertifikat testen";"FTP-Klartextrisiko erklärt; FTPS überprüft Zertifikat; ungültiges Zertifikat nicht still akzeptiert; keine vorgetäuschte SCP-Unterstützung.";;REG-AUTH-01, REG-REMOTE-01, REG-XP-102;;Nicht ausgeführt;;;
-SERVER-08;SFTP, FTP, FTPS und Netzwerkorte;P0;SMB/NAS auf Linux;Erreichbare SMB-Testfreigabe und eigener Testordner. Für den Unterbrechungsfall einen kontrollierbaren Zugang verwenden.;"1. Freigabe über den unterstützten Linux-Netzwerkweg eingeben und anmelden
-2. Verzeichnis auflisten und eine eigene Datei in beide Richtungen kopieren
-3. Netzunterbrechung und Wiederkehr prüfen";Pfad, Zugang und Zielinhalt sind korrekt. Bei Unterbrechung bleibt die Oberfläche bedienbar und die Quelle geschützt. WebDAV ist ausgenommen.;Mac-/Windows-Übergabeumfang: Nur die SMB/NAS-Variante des gemischten Referenzfalls bewerten.;REG-NAS-02, REG-NAS-03, REG-NAS-04, REG-NAS-11, REG-NAS-19, REG-NAS-20, REG-NAS-21, REG-NAS-28;;Nicht ausgeführt;;;
+SERVER-08;SFTP, FTP, FTPS und Netzwerkorte;P0;SMB/NAS auf Linux;Erreichbare SMB-Testfreigabe und eigenes Testkonto. Für den Unterbrechungsfall einen kontrollierbaren Zugang verwenden.;"1. Freigabe in Verbindungen eingeben und die direkte Eingabe von Zugangsdaten aktivieren
+2. Bei getrennter Freigabe falsches Passwort testen und mit korrekten Testdaten im selben Dialog verbinden
+3. Verzeichnis auflisten und eine kleine Datei in beide Richtungen kopieren. Inhalt prüfen
+4. Netzunterbrechung und Wiederkehr prüfen";"Fehlermeldung und erneuter Versuch sind erreichbar. Pfad und Dateiinhalte stimmen. Bei Netzunterbrechung bleiben Oberfläche bedienbar und Quelle geschützt.";"Qt- und GIO-Quelltests zu abgelehnter Anmeldung, Freigabeauswahl und erneutem Öffnen mit Testdaten bestanden. Linux-Live-Abnahme offen.";REG-NAS-02, REG-NAS-03, REG-NAS-04, REG-NAS-11, REG-NAS-19, REG-NAS-20, REG-NAS-21, REG-NAS-28;;Nicht ausgeführt;;linux/tests/test_ui.py::test_connections_smb_password_retry_browse_and_open_in_the_same_pane;
 SERVER-09;SFTP, FTP, FTPS und Netzwerkorte;P1;Serverprofil bearbeiten;"Kontrollierte Testserver mit bekannten Fingerabdrücken/Zertifikaten; Testkonto ohne Zugriff auf Produktionsdaten.";"1. Port/Benutzer/Startordner am Testprofil ändern
 2. Neu verbinden
 3. Anzeige prüfen";"Neue Werte wirksam, keine Vermischung alter Sitzung; Anzeigename kann ohne Geheimnisverlust geändert werden.";;;;Nicht ausgeführt;;;
@@ -390,8 +391,9 @@ SERVER-11;SFTP, FTP, FTPS und Netzwerkorte;P1;SMB-Freigaben ab Serveradresse dur
 SERVER-12;SFTP, FTP, FTPS und Netzwerkorte;P1;SMB-Ort speichern und verwalten;Linux-Desktop mit GVFS, ein SMB-Testserver und eigener Testordner.;"1. Freigabe verbinden und unter Orte speichern
 2. Den Anzeigenamen sowie die Adresse eines Testorts in Einstellungen ändern
 3. Freigabe trennen und OpenCommander neu starten
-4. Verknüpfung öffnen und prüfen, ob die korrekte Freigabe ohne doppelten Ort erscheint
-5. Nur die Verknüpfung entfernen und Inhalt der Freigabe kontrollieren";"Name und Adresse bleiben nach dem Neustart verfügbar. Der gespeicherte Ort wird über die Serveradresse wieder verbunden. Beim Entfernen bleiben die Freigabe und ihre Dateien erhalten.";"Qt-Test mit simulierten Desktop-Antworten und echtem Neustart des Hauptfensters. Linux/GVFS-Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_ui.py::test_saved_smb_location_survives_restart_and_can_be_removed;
+4. Verknüpfung öffnen und prüfen, ob die korrekte Freigabe mit dem gespeicherten Konto erscheint
+5. Mit einem anderen Konto am gleichen Server die Zuordnung prüfen
+6. Nur die Verknüpfung entfernen und Inhalt der Freigabe kontrollieren";"Name und Adresse bleiben nach dem Neustart verfügbar. Ein zugeordnetes SMB-Konto bleibt erhalten. Beim Entfernen bleiben die Freigabe und ihre Dateien erhalten.";"Qt-Quelltests mit simulierten Desktop-Antworten sowie Tests der kontogebundenen Zuordnung. Linux/GVFS-Live-Abnahme offen.";;;Nicht ausgeführt;;linux/tests/test_location_preferences.py::LocationPreferencesTests::test_saved_smb_account_pins_mount_and_credential_is_ignored;
 SERVER-13;SFTP, FTP, FTPS und Netzwerkorte;P0;WebDAV-Wiederherstellung und pCloud-Alias;Isolierter Ordner eines WebDAV-Testservers und dedizierter pCloud-EU-Testordner über WebDAV und pCloud online.;"1. Kleine Datei auf der allgemeinen Freigabe entfernen und aus der OpenCommander-Historie wiederherstellen
 2. Im pCloud-WebDAV-Ort Entfernen testen und die unveränderte Quelldatei prüfen
 3. Den Anbieter-Papierkorb über pCloud online mit einem pausierten Auftrag am WebDAV-Alias testen

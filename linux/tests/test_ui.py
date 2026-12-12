@@ -683,6 +683,63 @@ def test_keyboard_navigation_and_tab_shortcuts_target_active_pane(window, app, m
     assert right.directory == downloads and left.directory == left_root
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Linux GVFS SMB credentials')
+def test_connections_smb_password_retry_browse_and_open_in_the_same_pane(window, app, monkeypatch):
+    from opencommander import integrations
+    from PySide6.QtWidgets import QLineEdit
+
+    share = window.state_dir.parent / 'smb-fixture'
+    share.mkdir()
+    (share / 'probe.txt').write_bytes(b'fixture on SMB')
+    calls = []
+
+    def invoke(action='list', identifier='', *, credentials=None):
+        if action == 'list':
+            return []
+        calls.append((action, identifier, credentials))
+        if credentials and credentials['password'] == 'wrong fixture':
+            raise RuntimeError('SMB-Anmeldung abgelehnt.')
+        if action == 'browse-shares':
+            return ['Public', 'Other']
+        return dict(path=str(share), mounts=[])
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    selected = window.panes[1]
+    selected.table.setFocus()
+    QTest.keyClick(selected.table, Qt.Key_K, Qt.ControlModifier)
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    dialog.address.setText('nas.example.org')
+    dialog.smb_login.setChecked(True)
+    dialog.smb_user.setText('alice')
+    dialog.smb_password.setText('discard when host changes')
+    dialog.address.setText('192.168.0.22')
+    assert not dialog.smb_password.text() and dialog.smb_password.echoMode() == QLineEdit.Password
+
+    dialog.smb_domain.setText('WORKGROUP')
+    dialog.smb_store_secret.setChecked(True)
+    dialog.smb_password.setText('wrong fixture')
+    dialog.connect_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert 'Anmeldung abgelehnt' in dialog.status.text() and not dialog.shares.isVisible()
+    dialog.smb_password.setText('valid fixture')
+    dialog.connect_button.click()
+    wait(app, lambda: not dialog.pending and dialog.shares.count() == 2)
+    dialog.shares.setCurrentIndex(0)
+    dialog.connect_button.click()
+    wait(app, lambda: not dialog.pending and selected.directory == share)
+    assert calls[-1] == ('connect-location', 'smb://192.168.0.22/Public',
+                         dict(username='alice', domain='WORKGROUP', password='valid fixture', remember=True))
+    assert 'valid fixture' not in str(window.settings.value('locations'))
+    assert any(row['path'] == 'smb://192.168.0.22/Public' for row in window.location_preferences)
+    assert not dialog.smb_password.text()
+    assert (share / 'probe.txt').read_bytes() == b'fixture on SMB'
+    assert window.location_preferences[0]['smb_account'] == dict(username='alice', domain='WORKGROUP')
+    window.open_saved_smb('smb://192.168.0.22/Public')
+    wait(app, lambda: not window.opening_network_location)
+    assert calls[-1] == ('connect-location', 'smb://WORKGROUP;alice@192.168.0.22/Public', None)
+
+
 def test_connections_keyboard_filter_tracks_refresh_and_opens_the_visible_match(window, app, monkeypatch):
     from opencommander import integrations
 

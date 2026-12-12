@@ -200,6 +200,84 @@ def test_helper_uses_stdin_without_shell(monkeypatch):
     assert json.loads(arguments['input'])['id'] == 'smb://nas/share with spaces'
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Linux GVFS credential transport')
+def test_smb_authentication_passes_password_only_on_stdin(monkeypatch):
+    credentials = dict(username='test@example.org', domain='WORKGROUP', password='fictional-pass', remember=True)
+    calls = []
+
+    def helper(command, **kwargs):
+        calls.append((command, kwargs))
+        return SimpleNamespace(returncode=0, stdout='{"locations":["Public"]}')
+
+    monkeypatch.setattr(integrations.subprocess, 'run', helper)
+    assert integrations.invoke('browse-shares', 'smb://nas.local', credentials=credentials) == ['Public']
+    command, options = calls[0]
+    request = json.loads(options['input'])
+    assert request['id'] == 'smb://WORKGROUP;test%40example.org@nas.local'
+    assert request['smb_credentials'] == credentials
+    assert credentials['password'] not in str(command) and credentials['password'] not in str(options['env'])
+    with pytest.raises(ValueError):
+        integrations.invoke('connect-location', 'davs://dav.example.org/', credentials=credentials)
+    with pytest.raises(ValueError):
+        integrations.invoke('connect-location', 'smb://another@nas.local/Public', credentials=credentials)
+    assert len(calls) == 1
+    monkeypatch.setattr(integrations.subprocess, 'run', lambda *args, **kwargs:
+                        SimpleNamespace(returncode=1, stdout='{"smb_error":"rejected","error":"fictional-pass"}'))
+    with pytest.raises(RuntimeError, match='SMB sign-in rejected') as issue:
+        integrations.invoke('connect-location', 'smb://nas.local/Public', credentials=credentials)
+    assert credentials['password'] not in str(issue.value)
+
+
+def test_gvfs_smb_credentials_handle_one_challenge_and_respect_keyring_support(monkeypatch):
+    import io
+    import runpy
+    import sys
+
+    applied = {}
+    replies = []
+    operation = SimpleNamespace(**{f'set_{field}': lambda value, field=field: applied.update({field: value})
+                                   for field in ('username', 'domain', 'password', 'password_save', 'anonymous')})
+    operation.connect = lambda signal, callback: setattr(operation, signal, callback)
+    operation.reply = replies.append
+    gio = SimpleNamespace(MountOperation=SimpleNamespace(new=lambda: operation),
+                          MountOperationResult=SimpleNamespace(HANDLED='handled', ABORTED='aborted'),
+                          PasswordSave=SimpleNamespace(NEVER='never', PERMANENTLY='permanently'),
+                          AskPasswordFlags=SimpleNamespace(NEED_PASSWORD=1, SAVING_SUPPORTED=2))
+    monkeypatch.setitem(sys.modules, 'gi', SimpleNamespace())
+    monkeypatch.setitem(sys.modules, 'gi.repository', SimpleNamespace(Gio=gio, GLib=None))
+    bridge = runpy.run_path(str(Path(integrations.__file__).with_name('gio_bridge.py')))
+    credentials = dict(username='alice', password='fictional-pass', remember=True)
+    login = bridge['SmbLogin'](credentials)
+    login.ask_password(operation, 'SMB', 'default', 'WORKGROUP', 1)
+    assert applied == dict(username='alice', domain='WORKGROUP', password='fictional-pass',
+                           password_save='never', anonymous=False)
+    login.ask_password(operation, 'SMB', 'default', 'WORKGROUP', 3)
+    assert replies == ['handled', 'aborted'] and login.rejected
+    login = bridge['SmbLogin'](credentials)
+    login.ask_password(operation, 'SMB', 'default', '', 3)
+    assert applied['password_save'] == 'permanently'
+
+    pending = []
+    uri = 'smb://alice@nas.local/Public'
+
+    def mount(_flags, supplied, _cancel, done, finish):
+        assert supplied is operation
+        pending.append(lambda: (getattr(operation, 'ask-password')(operation, 'SMB', 'alice', '', 1),
+                                done(target, None, finish)))
+
+    target = SimpleNamespace(mount_enclosing_volume=mount, mount_enclosing_volume_finish=lambda _: None,
+                             get_path=lambda: '/mnt/fixture')
+    gio.VolumeMonitor = SimpleNamespace(get=lambda: None)
+    gio.File = SimpleNamespace(new_for_uri=lambda value: target if value == uri else None)
+    gio.MountMountFlags = SimpleNamespace(NONE=0)
+    bridge['main'].__globals__['GLib'] = SimpleNamespace(
+        MainLoop=lambda: SimpleNamespace(run=lambda: pending.pop(0)(), quit=lambda: None))
+    monkeypatch.setitem(bridge['main'].__globals__, 'locations', lambda _: [])
+    monkeypatch.setattr(sys, 'stdin', io.StringIO(json.dumps(
+        dict(action='connect-location', id=uri, smb_credentials=credentials))))
+    assert bridge['main']() == dict(path='/mnt/fixture', mounts=[])
+
+
 def test_helper_failure_reported(monkeypatch):
     monkeypatch.setattr(integrations.subprocess, 'run', lambda *a, **kw:
                         SimpleNamespace(returncode=1, stdout='{"error":"Authentication cancelled"}'))

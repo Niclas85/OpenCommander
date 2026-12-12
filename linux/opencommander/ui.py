@@ -30,7 +30,7 @@ from .media import media_kind, ThumbnailCache, MediaViewer
 from .controls import ModeToggle
 from .formatting import human_duration
 from .location_preferences import (load_preferences, configured_locations, location_identity,
-                                   smb_location, smb_name, smb_mount)
+                                   smb_account, smb_location, smb_name, smb_mount)
 from .pane_tabs import PaneTabs
 from .file_clipboard import DriveClipboard, file_mime
 from .places_ui import PlaceButton, load_order, ordered_places, provider_icon
@@ -2336,11 +2336,13 @@ class MainWindow(QMainWindow):
             return []
         return [row for row in self.location_preferences if row['path'].startswith('smb://')]
 
-    def remember_smb(self, uri):
+    def remember_smb(self, uri, *, account=None):
         identity = location_identity(uri)
         if identity and all(location_identity(row['path']) != identity for row in self.location_preferences):
-            self.save_location_preferences([*self.location_preferences,
-                                            dict(path=uri, name=smb_name(uri), enabled=True, custom=True)])
+            saved = dict(path=uri, name=smb_name(uri), enabled=True, custom=True)
+            if account:
+                saved['smb_account'] = account
+            self.save_location_preferences([*self.location_preferences, saved])
 
     def open_saved_smb(self, uri):
         from .integrations import is_smb_server
@@ -2350,16 +2352,21 @@ class MainWindow(QMainWindow):
         else:
             self.open_gvfs_location(uri)
 
-    def open_gvfs_location(self, uri, *, remember=False, finished=None):
-        from .integrations import invoke
+    def open_gvfs_location(self, uri, *, remember=False, finished=None, credentials=None):
+        from .integrations import invoke, smb_login_uri
         if self.closing or self.opening_network_location:
             return False
+        saved_uri = smb_location(uri)
+        key = location_identity(saved_uri)
+        mount_uri = uri
+        if key and credentials is None:
+            existing = next((row for row in self.saved_smb_locations() if location_identity(row['path']) == key), None)
+            if existing and (account := existing.get('smb_account')):
+                mount_uri = smb_login_uri(uri, **account)
         self.opening_network_location = True
         pane = self.active
         revision = pane.generation
         self.status.setText('Verbinden …' if self.language == 'de' else 'Connecting …')
-        saved_uri = smb_location(uri)
-        key = location_identity(saved_uri)
 
         def complete(result, error):
             self.opening_network_location = False
@@ -2383,9 +2390,13 @@ class MainWindow(QMainWindow):
                            if self.language == 'de' else
                            'The share has no local path. Check that gvfs-fuse is installed and running.')
             else:
-                if remember:
-                    self.remember_smb(saved_uri)
+                if remember and saved_uri:
+                    self.remember_smb(saved_uri, account=smb_account(saved_uri, credentials))
                 message = 'Netzlaufwerk verbunden.' if self.language == 'de' else 'Network location connected.'
+                if result.get('existing_smb_login'):
+                    message = ('Netzlaufwerk geöffnet. Der Desktop verwendet eine vorhandene SMB-Anmeldung.'
+                               if self.language == 'de' else
+                               'Network location opened with an existing desktop SMB login.')
             self.status.setText(message)
             dialog = getattr(self, 'connections_dialog', None)
             if dialog is not None and dialog.isVisible():
@@ -2397,7 +2408,8 @@ class MainWindow(QMainWindow):
             if finished:
                 finished(message)
 
-        task = Task(lambda: invoke('connect-location', uri))
+        task = Task(lambda: invoke('connect-location', mount_uri) if credentials is None else
+                    invoke('connect-location', uri, credentials=credentials))
         task.signals.result.connect(complete, Qt.QueuedConnection)
         self.start_background(task)
         return True

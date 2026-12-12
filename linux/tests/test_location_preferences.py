@@ -51,6 +51,17 @@ class LocationPreferencesTests(unittest.TestCase):
         self.assertIsNone(smb_mount(subfolder, [mount], root_only=True))
         self.assertEqual(smb_mount(subfolder, [mount]), mount)
 
+    def test_saved_smb_account_pins_mount_and_credential_is_ignored(self):
+        [saved] = load_preferences(json.dumps([
+            dict(path='smb://NAS.local/Public', name='Personal share',
+                 smb_account=dict(username='alice', domain='WORKGROUP', password='never persist this'))
+        ]))
+        self.assertEqual(saved['smb_account'], dict(username='alice', domain='WORKGROUP'))
+        alice = dict(id='smb://WORKGROUP;alice@nas.local/Public', mounted=True, path='/mnt/a')
+        bob = dict(id='smb://WORKGROUP;bob@nas.local/Public', mounted=True, path='/mnt/b')
+        self.assertEqual(smb_mount(saved, [alice, bob]), alice)
+        self.assertIsNone(smb_mount(saved, [bob]))
+
 
 if __name__ == '__main__':
     unittest.main()
