@@ -241,7 +241,8 @@ def test_prepared_drive_export_survives_rename_and_can_be_undone(drive, tmp_path
     with ZipFile(document, 'x') as output:
         output.writestr('[Content_Types].xml', '<Types/>')
         output.writestr('word/document.xml', 'Grüße, 日本語')
-    info['Metadata'] = {'content-type': 'application/vnd.google-apps.document'}
+    info.update(Name=document.name, Path=document.name,
+                Metadata={'content-type': 'application/vnd.google-apps.document'})
     selected = Entry(document.name, document, False, provider_id=info['ID'],
                      provider_version=cloud_trash.version(info, kind='drive'))
     selection = cloud_trash.select(main, selected)
@@ -254,13 +255,15 @@ def test_prepared_drive_export_survives_rename_and_can_be_undone(drive, tmp_path
     monkeypatch.setattr(online_ui, 'mount_profile', lambda *args: None)
     calls = []
 
-    def verify(*args):
+    def provider_rows(*args):
         calls.append(1)
         if len(calls) == 1:
-            raise SafetyError('source changed')
+            return [dict(info, ModTime='2026-12-11T09:05:00Z')]
+        return [info]
 
-    monkeypatch.setattr(cloud_trash, 'verify_read_selection', verify)
-    with pytest.raises(SafetyError, match='source changed'):
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_trash, '_parent_rows', provider_rows)
+    with pytest.raises(SafetyError, match='Cloud item or connection changed'):
         cloud_trash.prepare_drive_export(main, engine, job)
     assert not list(stage.iterdir()) and not list(target.iterdir())
     assert 'sha256' not in engine.transfers.get(job['id'])['drive_export']

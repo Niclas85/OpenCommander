@@ -1,0 +1,100 @@
+{
+  "case": "REG-GDOC-02",
+  "build": "Windows 0.3.25rc13 x64 / b32a643",
+  "scope": "Partial. The unmodified EXE performed a normal DOCX export to NTFS. The interrupted Dropbox test used native Qt and code compared to the EXE in three isolated processes on the same Windows host. A separate test VM was unavailable.",
+  "live_crash_resume_and_undo": {
+    "commit": "b32a643",
+    "exe_sha256": "be4f87e1d56394a26f7ea451fb294d247b161354f7552b562f7f9f71d7575a29",
+    "matched_modules": {
+      "ui": "2dc8d4c7ec0193b2a36b7faa3991021fb08f3a6a8b3b344ec299758175f3909c",
+      "operations": "7bdf817d52a6471d85b0250652826a77923b17314971d7fc94ecb87cceb39b5c",
+      "cloud_trash": "54f4e2b99b45a53e4c0fc0b503a91147104e809e604f9cfebe46824cc6f41291",
+      "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+      "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+      "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+      "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+      "resumable_copy": "7800d13ce6969cfaca625a382cc521e11739ed753a81c55f37a55b091ab603a2",
+      "transfer_store": "c6e2ae07367647b88d0f692ab7933c8a87593765e69e2ce40ab441ba7caf4f1c",
+      "transfers_ui": "a52dfaae6ec50e93b1a2d3f1d30009d46b37f33c6c50b3399e446950ebf23c0a"
+    },
+    "qt_platform": "windows",
+    "hard_process_exit": 73,
+    "dropbox_empty_before_resume": true,
+    "same_google_id_before_and_after_rename_and_undo": true,
+    "google_id_sha256": "e1fbfbd7445a0a7961b6677c4a84e0e0a5c13c49c0aec51f15550415b6e5c2b1",
+    "one_dropbox_copy_and_one_history_record": true,
+    "independent_export_hash_matches": true,
+    "independent_export_utf8_matches": true,
+    "dropbox_original_name_absent_after_undo": true,
+    "private_undo_backup_retained_and_verified": true,
+    "original_native_and_text_unchanged": true,
+    "crash": {
+      "id": "771fff9de5b14836afce769d455cf3e6",
+      "sha256": "2bb1eae09385ecbd7fc0748f2ff3ee0d11422902d831862167eb0e3d04306bb1",
+      "planned_name": "original.docx",
+      "prepared_text_matches": true,
+      "dialog": "Export Google document as DOCX",
+      "no_history_at_boundary": true
+    },
+    "resume": {
+      "id": "771fff9de5b14836afce769d455cf3e6",
+      "history_id": "8c82a5318a9943ee90607c8a5e1adc78",
+      "records": 1,
+      "source_reprobed": false
+    },
+    "undo": {
+      "history_id": "8c82a5318a9943ee90607c8a5e1adc78",
+      "undone": true
+    },
+    "test_environment": "Three independent Windows processes with isolated QA profile, on the same Windows host"
+  },
+  "normal_packaged_export": {
+    "product_commit": "b32a643",
+    "exe_sha256": "be4f87e1d56394a26f7ea451fb294d247b161354f7552b562f7f9f71d7575a29",
+    "live_drive_source": true,
+    "explicit_normal_export_via_windows_ui": true,
+    "docx_text_matches": true,
+    "docx_sha256": "81a4ec860b02400dbfef36528725d0c2c7cbefe25f7c5aeaa7cf7c02cf6e259f",
+    "one_history_record": true,
+    "provider_id_and_type_unchanged": true
+  },
+  "controlled_changed_revision_with_same_id_and_name_blocked_before_export": true,
+  "controlled_tampered_export_blocked_before_destination_copy": true,
+  "targeted": {
+    "shared_windows_cloud_actions_and_resume": {
+      "tests": 96,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    "cloud_trash_and_export": {
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "windows_queue_and_copy_ui": {
+      "tests": 65,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "ubuntu_wsl_ordinary_copy_and_refused_publication_cleanup": "passed",
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "package": {
+    "commit": "b32a643",
+    "files": 677,
+    "zip_sha256": "5d7ec7335b2839f072d8ab850c06d8a9832d9ab7345a7e9162ac644c647729ab",
+    "zip_bytes": 115186471,
+    "exe_sha256": "be4f87e1d56394a26f7ea451fb294d247b161354f7552b562f7f9f71d7575a29",
+    "manifest_sha256": "f597a758e508f6fa9b2cbf5921f2cb75ea4564d04110b84a827c0ebb7a94986d"
+  }
+}
