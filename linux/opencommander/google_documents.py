@@ -234,21 +234,25 @@ def export(selection, target, cancel, check):
         return proof
 
 
-def prepare_desktop_exports(cache, entries, selections, cancel, check):
-    """Offer complete Drive items as ordinary files in selection order."""
+def prepare_desktop_exports(cache, entries, selections, cancel, check, *, maximum_bytes=None,
+                            limit_error=DESKTOP_LIMIT, progress=None):
+    """Materialize complete Drive items as ordinary files in selection order."""
     from .archives import new_export_directory
 
     output = new_export_directory(cache)
     paths = []
-    remaining = DESKTOP_EXPORT_LIMIT
+    maximum_bytes = DESKTOP_EXPORT_LIMIT if maximum_bytes is None else maximum_bytes
+    remaining = maximum_bytes
 
     def export_file(selection, target):
         nonlocal remaining
         if selection['stamp'][3] > remaining or (selection['stamp'][3] == -1 and not remaining):
-            raise SafetyError(DESKTOP_LIMIT)
+            raise SafetyError(limit_error)
         remaining -= export(selection, target, cancel, check)['size']
         if remaining < 0:
-            raise SafetyError(DESKTOP_LIMIT)
+            raise SafetyError(limit_error)
+        if progress:
+            progress(maximum_bytes - remaining, target.name)
 
     try:
         for index, entry in enumerate(entries):
@@ -266,7 +270,7 @@ def prepare_desktop_exports(cache, entries, selections, cancel, check):
             if entry.directory:
                 tree = read_tree(selection, cancel, check)
                 if sum(max(stamp[3], 0) for stamp in tree['stamps'].values() if not stamp[2]) > remaining:
-                    raise SafetyError(DESKTOP_LIMIT)
+                    raise SafetyError(limit_error)
                 target.mkdir()
                 for relative in sorted(tree['stamps'].keys() - {'.'}):
                     check()

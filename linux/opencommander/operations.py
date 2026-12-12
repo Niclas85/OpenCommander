@@ -769,13 +769,14 @@ class FileEngine:
         self.history.remove(operation)
         self.save()
 
-    def make_zip(self, paths, target, *, binding=None, conflict='fail', destination_stamp=None):
+    def make_zip(self, paths, target, *, binding=None, conflict='fail', destination_stamp=None, original_sources=None):
         from .archives import plan_zip, write_zip
         from .transfer_store import drop_identity, verify_drop
 
         sources = selected_roots(paths)
+        inputs = sources if original_sources is None else original_sources
         target = Path(os.path.abspath(target))
-        if not sources or conflict != 'keep' and any(canonical_path(source) == canonical_path(target) for source in sources):
+        if not sources or conflict != 'keep' and any(canonical_path(source) == canonical_path(target) for source in inputs):
             raise SafetyError('ZIP-Ziel muss sich von den ausgewählten Dateien unterscheiden. / The ZIP must use a different path from the selected files.')
         self.protect_state([target])
         binding = binding or dict(directory=drop_identity(target.parent, directory=True), sources={}, selection=True)
@@ -783,7 +784,7 @@ class FileEngine:
         plan, total = plan_zip(sources, self.check_cancel)
         verify_drop(binding, target.parent)
         operation = self.begin('zip')
-        operation['inputs'] = [str(source) for source in sources]
+        operation['inputs'] = [str(source) for source in inputs]
         staging = None
         try:
             staging = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=native_path(target.parent)))

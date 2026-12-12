@@ -213,6 +213,105 @@ def test_google_drive_folder_copy_from_the_visible_panel(window, app, monkeypatc
     assert not list(folder.iterdir())
 
 
+@pytest.mark.parametrize('changed', [False, True], ids=['archive-and-undo', 'changed-provider-file'])
+def test_zip_exports_selected_google_objects_by_id(window, app, monkeypatch, changed):
+    from hashlib import sha256
+    import subprocess
+    from types import SimpleNamespace
+    import zipfile
+    from PySide6.QtWidgets import QFileDialog
+    from opencommander import cloud_trash, google_documents
+    from opencommander.filesystem import Entry
+
+    left, right = window.panes
+    mount = window.state_dir.parent / 'drive-fixture'
+    config = window.state_dir / 'drive.conf'
+    config.write_text('[oc_drive]\ntype = drive\n')
+    window.external_cloud_profiles = [dict(id='fixture-drive', kind='drive', name='Drive fixture', external=True,
+        mount_root=str(mount), config_path=str(config), remote_base='oc_drive:')]
+    digest = cloud_trash.configuration_digest(config, 'oc_drive:', 'drive')
+    content = {'root_doc': b'native document export', 'nested_doc': b'nested document export',
+               'root_data': b'root binary data', 'nested_data': b'nested binary data'}
+
+    def folder(name, identifier):
+        return dict(Name=name, Path=name, ID=identifier, IsDir=True, Size=-1)
+
+    def file(path, identifier, *, native=False):
+        data = content[identifier]
+        return dict(Name=Path(path).name, Path=path, ID=identifier, IsDir=False, Size=-1 if native else len(data),
+                    Hashes={} if native else {'sha256': sha256(data).hexdigest()})
+
+    root = [folder('Projekt', 'root_folder'), file('Notiz.docx', 'root_doc', native=True), file('Daten.bin', 'root_data')]
+    tree = [folder('Leer', 'empty_folder'), folder('Unterlagen', 'sub_folder'), file('Liste.bin', 'nested_data'),
+            file('Unterlagen/Plan.docx', 'nested_doc', native=True)]
+    entries = [Entry(row['Name'], mount / row['Name'], row['IsDir'], max(0, row['Size']),
+                     cloud_stamp=cloud_trash.selection_stamp(digest, row), google_native=row['Size'] == -1 and not row['IsDir'])
+               for row in root]
+
+    def query(command, cancel, deadline, *, environment):
+        parent = command[-1]
+        if parent == 'oc_drive:':
+            return root
+        if parent == 'oc_drive:Projekt':
+            return tree if '--recursive' in command else [row for row in tree if '/' not in row['Path']]
+        assert parent == 'oc_drive:Projekt/Unterlagen'
+        return [dict(tree[-1], Path=tree[-1]['Name'])]
+
+    downloads = {}
+    class Transfer:
+        def __init__(self, command, **kwargs):
+            self.returncode = 0
+            assert command[-5:-2] == ['copyid', '--', 'oc_drive:']
+            identifier = command[-2]
+            native = identifier.endswith('_doc')
+            assert ('--drive-skip-gdocs=false' if native else '--drive-skip-gdocs=true') in command
+            downloads[identifier] = Path(command[-1])
+            downloads[identifier].write_bytes(content[identifier])
+            if changed and identifier == 'nested_doc':
+                tree[-1] = dict(tree[-1], ID='replacement')
+        def __enter__(self):
+            return self
+        def __exit__(self, *_):
+            return False
+        def poll(self):
+            return self.returncode
+
+    monkeypatch.setattr(google_documents.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(google_documents.cloud_listing, 'query', query)
+    monkeypatch.setattr(google_documents, 'subprocess', SimpleNamespace(Popen=Transfer, DEVNULL=subprocess.DEVNULL))
+    target = right.directory / 'Sicherung.zip'
+    with zipfile.ZipFile(target, 'w') as old:
+        old.writestr('old.txt', 'prior archive')
+    previous = target.read_bytes()
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *args, **kwargs: (str(target), 'ZIP'))
+    monkeypatch.setattr(window, 'transfer_conflict_choice', lambda *args: 'replace')
+    left.model.replace(entries)
+    left.table.selectAll()
+    window.activate(left)
+
+    finished = QSignalSpy(window.operation_finished)
+    window.actions['zip'].trigger()
+    wait(app, lambda: finished.count() == 1)
+    assert downloads and all(not path.parents[3].exists() for path in downloads.values())
+    assert not mount.exists()
+    if changed:
+        assert 'Cloud selection changed' in str(finished.at(0)[0])
+        assert target.read_bytes() == previous and not window.engine.history
+        return
+    assert finished.at(0)[0] is None and set(downloads) == set(content)
+    with zipfile.ZipFile(target) as archive:
+        assert sorted(archive.namelist()) == ['Daten.bin', 'Notiz.docx', 'Projekt/', 'Projekt/Leer/',
+                                              'Projekt/Liste.bin', 'Projekt/Unterlagen/', 'Projekt/Unterlagen/Plan.docx']
+        assert archive.read('Daten.bin') == content['root_data'] and archive.read('Notiz.docx') == content['root_doc']
+        assert archive.read('Projekt/Liste.bin') == content['nested_data']
+        assert archive.read('Projekt/Unterlagen/Plan.docx') == content['nested_doc']
+    [operation] = window.engine.history
+    assert set(operation['inputs']) == {str(entry.path) for entry in entries}
+    window.actions['undo'].trigger()
+    wait(app, lambda: finished.count() == 2)
+    assert finished.at(1)[0] is None and target.read_bytes() == previous
+
+
 @pytest.mark.parametrize('label', ['rename', 'move'])
 def test_native_google_relocation_from_the_visible_panel(window, app, monkeypatch, label):
     from PySide6.QtWidgets import QInputDialog

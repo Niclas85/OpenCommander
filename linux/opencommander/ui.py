@@ -2004,23 +2004,31 @@ class MainWindow(QMainWindow):
         self.prepare_zip(entries, target)
 
     def prepare_zip(self, entries, target):
+        from . import google_documents
+        from .operations import ARCHIVE_LIMIT, ARCHIVE_MAX_BYTES
         from .platform_support import validate_component
-        from .transfer_store import drop_identity
+        from .transfer_store import drop_identity, verify_drop
         from .transfers_ui import reservation_path
 
         paths = [Path(os.path.abspath(entry.path)) for entry in entries]
+
         def check():
             validate_component(target.name)
             binding = dict(directory=drop_identity(target.parent, directory=True), sources={}, selection=True)
-            for path, entry in zip(paths, entries):
-                binding['sources'][str(path)] = list(entry.file_stamp) if entry.file_stamp else drop_identity(path, directory=False)
+            drive = {}
+            for index, (path, entry) in enumerate(zip(paths, entries)):
+                selection = google_documents.definition(self, entry, directory=entry.directory)
+                if selection is not None:
+                    drive[index] = selection
+                else:
+                    binding['sources'][str(path)] = list(entry.file_stamp) if entry.file_stamp else drop_identity(path, directory=False)
             try:
                 destination_stamp = drop_identity(target, directory=False)
             except FileNotFoundError:
                 destination_stamp = None
             resources = [(path, False) for path in paths] + [(target, True)]
             reserved = resources + [(reservation_path(path), write) for path, write in resources]
-            return binding, destination_stamp, reserved
+            return binding, destination_stamp, reserved, drive
 
         def checked(value, error):
             if self.closing:
@@ -2028,16 +2036,26 @@ class MainWindow(QMainWindow):
             if error:
                 self.status.setText(str(error))
                 return
-            binding, destination_stamp, reserved = value
+            binding, destination_stamp, reserved, drive = value
             conflict = 'fail'
             if destination_stamp is not None:
                 conflict = self.transfer_conflict_choice(target.name, target.parent, destination_stamp[2] == stat.S_IFREG)
                 if conflict not in ('replace', 'keep'):
                     return
             engine = self.engine.fork()
+
             def action():
-                return engine.make_zip(paths, target, binding=binding, conflict=conflict,
-                                       destination_stamp=destination_stamp if conflict == 'replace' else None)
+                options = dict(binding=binding, conflict=conflict,
+                               destination_stamp=destination_stamp if conflict == 'replace' else None)
+                if not drive:
+                    return engine.make_zip(paths, target, **options)
+                verify_drop(binding, target.parent, paths)
+                engine.progress(0, self.tr_key('zip_drive_export'))
+                with tempfile.TemporaryDirectory(prefix='opencommander-zip-inputs-') as cache:
+                    _, materialized = google_documents.prepare_desktop_exports(
+                        cache, entries, drive, engine.cancel, engine.check_cancel,
+                        maximum_bytes=ARCHIVE_MAX_BYTES, limit_error=ARCHIVE_LIMIT, progress=engine.progress)
+                    return engine.make_zip(materialized, target, original_sources=paths, **options)
             action.engine = engine
             action.reserved = reserved
             action.label = self.tr_key('zip') + ' · ' + target.name
