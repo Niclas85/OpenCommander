@@ -1,0 +1,102 @@
+{
+  "original_product_commit": "f35d7d6",
+  "issue": "Local missing and ordinary-file paths exposed raw Windows errors in the OS locale instead of the UI locale.",
+  "windows_package": {
+    "product_commit": "104f898",
+    "baseline_manifest_sha256": "6597af57b619b2f886389828d6b3bbe1898aaecf51608eb1a266a788e1b90641",
+    "unpacked_manifest_sha256": "701b9f612bb6da15a1a6492d5b95d41899e775b31045431711d621cea8c73c93",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "9a135a88235e457e0b8d74974e162ec3c65af1f88120a7e0c4f6b6b75522883e",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash",
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "9a135a88235e457e0b8d74974e162ec3c65af1f88120a7e0c4f6b6b75522883e"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash",
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfers_ui",
+          "opencommander.ui"
+        ],
+        "sha256": "98e4f06e130709ee9610c59c1ac30df71f410470ea03dc51800a19506afa01f7"
+      }
+    }
+  },
+  "automated_win_qt_with_modules_matching_exe": {
+    "commit": "104f898",
+    "exe_sha256": "9a135a88235e457e0b8d74974e162ec3c65af1f88120a7e0c4f6b6b75522883e",
+    "Qt": "windows",
+    "real_readonly_webdav": true,
+    "isolated_http_gates": true,
+    "winfsp": true,
+    "remote_file_sha256": {
+      "Input": "27ae77363960326e7683903aee584dcaf5fb81b1c22f38662b365382c958cb54",
+      "Saved": "b0203bd1753c0118cbacc856e5d556d6149b4c55083ac902d539e086f5b46302",
+      "Argument": "b79083bd887e254bd996bab1a154e1707112dab7d560c3520053d37ff5a36968"
+    },
+    "phases": {
+      "input": {
+        "interactive_while_held": true,
+        "seconds_to_filter": 1.625,
+        "late_response_ignored": true,
+        "explicit_network_retry": true,
+        "zip_folder_opened": true,
+        "en_path_messages": [
+          "This path does not point to a folder.",
+          "Folder not found. Check the path."
+        ],
+        "de_path_messages": [
+          "Dieser Pfad f\u00fchrt zu keinem Ordner.",
+          "Ordner nicht gefunden. Pr\u00fcfe den Pfad."
+        ]
+      },
+      "save": {},
+      "offline": {
+        "interactive_while_held": true,
+        "seconds_to_filter": 1.218,
+        "saved_path_unchanged": true,
+        "timeout_message": "Network / Cloud: Zeit\u00fcberschreitung / connection timed out (15 s)"
+      },
+      "reopen": {
+        "restored_saved_location": true
+      },
+      "argument": {
+        "interactive_while_held": true,
+        "seconds_to_filter": 4.891,
+        "late_response_ignored": true
+      }
+    }
+  },
+  "extracted_exe": {
+    "product_commit": "104f898",
+    "exe_sha256": "9a135a88235e457e0b8d74974e162ec3c65af1f88120a7e0c4f6b6b75522883e",
+    "gated_request": true,
+    "closed_with_timeout": true,
+    "saved_path_before_reopen": true,
+    "closed_after_reopen": true,
+    "saved_path_after_reopen": true,
+    "remote_sha256": "b0203bd1753c0118cbacc856e5d556d6149b4c55083ac902d539e086f5b46302"
+  },
+  "visual_observations_in_extracted_exe": [
+    "During the held WebDAV response, the left pane displayed its progress indicator and empty list and the right pane showed both local fixtures.",
+    "After the 15 second timeout, the left pane displayed Retry and retained its original WebDAV path.",
+    "After regular application close, release and restart with the same isolated profile, the left pane displayed server.txt while the right pane stayed local."
+  ],
+  "standalone_exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  }
+}
