@@ -208,6 +208,7 @@ def test_drive_binary_inventory_and_staging_reject_provider_replacement(drive, m
 
     def query(command, *_args, **_kwargs):
         assert '--metadata' in command and 'MD5' in command
+        assert command[command.index('--low-level-retries') + 1] == '1'
         if mode == 'folder' and '--recursive' not in command:
             return [root]
         return [provider_row]

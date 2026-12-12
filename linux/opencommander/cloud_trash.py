@@ -250,7 +250,7 @@ def drive_copy_inventory(main, path, cancel, *, selected_version=None):
         flags = ['--recursive'] if recursive else []
         return query([binary, '--config', str(config), 'lsjson', '--metadata',
                       '--hash-type', 'MD5', '--contimeout', '8s', '--timeout', '20s',
-                      '--retries', '1', '--low-level-retries', *flags, '--', remote_for(profile, folder)],
+                      '--retries', '1', '--low-level-retries', '1', *flags, '--', remote_for(profile, folder)],
                      cancel, deadline, environment=_environment(), provider_kind='drive')
 
     parent = PurePosixPath(relative).parent.as_posix()
