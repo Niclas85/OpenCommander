@@ -1,0 +1,92 @@
+{
+  "commit": "eae31f1",
+  "exe_sha256": "51dfe6c66e0accbae300155685fb9b17cdfce5ab9da88b20eb2b8549ed14d38e",
+  "matched_modules": {
+    "ui": "1b4191d985bde4e226a9cb464165613a812e31d1d100abe0c6dec309e051c2c8",
+    "filesystem": "073da47fef405a33866b6b98a69698274c2483f7c8a769ab29bcdd25fab88352",
+    "windows_native": "0b7b7d1f143788fa841897603a4bc9b34b957b8fbb7af3fe600d51076b64c1e9",
+    "transfer_store": "138fda22f4ac78aa032c34cc44eb28e1df2c6d62bb5378a51ab26b1245667ba5",
+    "resumable_copy": "165053c61e90728e52b22b3df52d394bbf13ac15961950ce6391b9d179bb9efc",
+    "operations": "678c362ea4d11ca1ad3b8c7676bb95028f4f8cfe03224cd40cbcb99695dc5d0a"
+  },
+  "cases": [
+    {
+      "route": "f5",
+      "remote_filesystem": "SMB",
+      "background_checks": [
+        [
+          "conflict-preflight",
+          true
+        ],
+        [
+          "transfer-preflight",
+          true
+        ]
+      ],
+      "local_navigation_during_preflight": true,
+      "target_pane_alternate_path_during_preflight": true,
+      "created_jobs": 1,
+      "retained_original_target": true,
+      "independent_destination_sha256": {
+        "Sample folder/test-0.txt": "241405d66e81431936baceb97e569077c0ce704fa0f02338a7c85c72375a3d34",
+        "Sample folder/test-1.txt": "1e622e73066a85918a3c7f775e6eddbb99cc552e6bd4431a10c7951bc048b5ed",
+        "Sample folder/test-2.txt": "5286507657c95b12998238562a05f0bd47427cbfd787018419ff88002d205050"
+      },
+      "source_preserved": true,
+      "undo_after_restart": true,
+      "separate_undo_process": true,
+      "undo_recovery_sha256": {
+        "Sample folder/test-0.txt": "241405d66e81431936baceb97e569077c0ce704fa0f02338a7c85c72375a3d34",
+        "Sample folder/test-1.txt": "1e622e73066a85918a3c7f775e6eddbb99cc552e6bd4431a10c7951bc048b5ed",
+        "Sample folder/test-2.txt": "5286507657c95b12998238562a05f0bd47427cbfd787018419ff88002d205050"
+      },
+      "test_subfolder_removed": true
+    },
+    {
+      "route": "clipboard",
+      "remote_filesystem": "SMB",
+      "background_checks": [
+        [
+          "conflict-preflight",
+          true
+        ],
+        [
+          "transfer-preflight",
+          true
+        ]
+      ],
+      "local_navigation_during_preflight": true,
+      "target_pane_alternate_path_during_preflight": true,
+      "created_jobs": 1,
+      "retained_original_target": true,
+      "independent_destination_sha256": {
+        "test-0.txt": "6e6b643bed10fcee759041fe85ab3f591fffb99c5f8da30f86e4ab91cda6327e",
+        "test-1.txt": "5112727803486006ff093326aaa4e0e07c6a4836ce3598bf6a3d82e2ba8f2cf3",
+        "test-2.txt": "a6d782033d66cdb9357163baa1753c55f557621936fd7581392e83c6b29a526b"
+      },
+      "source_preserved": true,
+      "undo_after_restart": true,
+      "separate_undo_process": true,
+      "undo_recovery_sha256": {
+        "test-1.txt": "5112727803486006ff093326aaa4e0e07c6a4836ce3598bf6a3d82e2ba8f2cf3",
+        "test-0.txt": "6e6b643bed10fcee759041fe85ab3f591fffb99c5f8da30f86e4ab91cda6327e",
+        "test-2.txt": "a6d782033d66cdb9357163baa1753c55f557621936fd7581392e83c6b29a526b"
+      },
+      "test_subfolder_removed": true
+    }
+  ],
+  "method": "Real Windows SMB share using isolated test subdirectories. Native Qt with six modules verified against packaged EXE. The two preflight calls were deliberately delayed in the tested process. Independent Windows subprocess re-read each destination. Undo loaded the same durable history in a separate native Qt process.",
+  "test_assumption_corrected": "The first verifier expected the entire destination directory to be empty after undo. It must instead check disappearance of the published names and hashes in the private undo recovery directories. The retained recovery data matched each source.",
+  "only_synthetic_smb_subfolders_changed": true,
+  "scope": "F5 and clipboard copy; cross-window mouse drag remains a separate open case.",
+  "screenshots": {
+    "build/qa-smb-pending-destination-eae31f1/clipboard-after-restart-undo.png": "327452484daab515a54acba5c51a7ab992653b600446307c807711abc1ddbd49",
+    "build/qa-smb-pending-destination-eae31f1/clipboard-completed.png": "17e428d180aa99ba8542bee7683ff9eeb6e4c11559a37878144c3544de3125c8",
+    "build/qa-smb-pending-destination-eae31f1/clipboard-navigation-during-preflight.png": "09c9b86b2cb5b491cd1742d5d575618c253b98e826c0e782fead902058314add",
+    "build/qa-smb-pending-destination-eae31f1/clipboard-queued-original-target.png": "107d92f8c205992175670aecf009ba03f63036873b43ecb5ee6b5a657c3b4c0f",
+    "build/qa-smb-pending-destination-eae31f1/f5-after-restart-undo.png": "75385ef3132e3b0da8b77a9aa413fdfb8b6463d8d7823a9f7f19f36a77a87cdb",
+    "build/qa-smb-pending-destination-eae31f1/f5-completed.png": "38a4338b74e980effb3e0211bdf8024da4b3cda75e8e88cbbe6b5f5b25be8699",
+    "build/qa-smb-pending-destination-eae31f1/f5-navigation-during-preflight.png": "ae3649ee1053767e9f8233d2bb07882b55bf25053e79ef5a6630efbe68d8d616",
+    "build/qa-smb-pending-destination-eae31f1/f5-queued-original-target.png": "294bf04300bd8b7f0e1b4613e4bc0d07db81155a8e7210f47026bb2acbb63362"
+  }
+}
