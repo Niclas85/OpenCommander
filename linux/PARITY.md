@@ -35,6 +35,7 @@ Linux-Desktop-Sitzung stehen aus.
 | Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
 | Ordner-Tabs und Hauptfenster | Bis zu zwölf Tabs pro Bereich mit getrenntem Verlauf und Wiederherstellung der Ordner beim App-Start. Die Namensspalte hat eine Mindestbreite. Die Orte-Scrollleiste liegt unter den Schaltflächen. Aktiver Rahmen, Baum-/Dateiüberschriften und beide Scrollausrichtungen folgen dem Hell-/Dunkelmodus. Die Linux-Paketprüfung für NAV-12 und PLACE-09 bleibt offen. |
+| Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz. Suchtreffer zeigen Name und Pfad auf getrennten Zeilen und werden im ursprünglichen Dateibereich markiert. Der Vergleich arbeitet mit den angezeigten Ordnern und berücksichtigt die aktuelle Dateigrösse. Abgebrochene Lesevorgänge liefern keine verspätete Erfolgsmeldung oder anwendbare Vorschau. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
 
 Prüfung auf macOS mit Qt im Offscreen-Modus: 29 gezielte Prüfungen der
 Linux-Suite bestanden. In der gemeinsamen Windows-Testsammlung bestanden 26,
@@ -105,6 +106,17 @@ Qt-Test öffnet dasselbe Einstellungsprofil in einer neuen Hauptfensterinstanz.
 Anschliessend prüft er Wiederverbinden, Anzeige ohne Doppelung und Entfernen
 der Verknüpfung bei weiter vorhandener Testdatei. Die GVFS-Antworten sind
 simuliert. Die Live-Abnahme bleibt offen.
+
+Für die Werkzeuge bestanden unter macOS 19 ausgewählte Linux-Quelltests und
+acht Tests der gemeinsamen Windows-Sammlung. Die Linux-Auswahl prüft
+Suchpfad und Tastaturbedienung mit echten Testdateien, einen Grössenwechsel
+zwischen Verzeichnislisting und Inhaltsvergleich sowie simulierte verspätete
+Antworten in allen drei Dialogen. Zwei Linux-Mutationstests zum Ausführen und
+Zurückrollen einer Mehrfach-Umbenennung wurden bei dieser Auswahl auf dem Mac
+ausgelassen. Die Qt-Aufnahmen zeigen den Suchdialog mit Testdaten in Hell
+und Dunkel. Korrekturen für reine Änderungen der Gross-/Kleinschreibung und
+Wiederherstellung nach einem Prozessabbruch benötigen weiteren Abgleich.
+[Mac-Suchdialog als Layoutreferenz](https://github.com/Niclas85/OpenCommander/blob/780b6e61579ac58a3834f11709d323872c071303/docs/macos-ui-reference/04-suche-dunkel-detail.png)
 
 ## Frühere Referenz vom 10.10.2026
 

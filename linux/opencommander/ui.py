@@ -557,18 +557,20 @@ class Pane(QFrame):
         self.table.horizontalScrollBar().setValue(0)
         self.table.verticalScrollBar().setValue(0)
 
-    def navigate(self, directory, archive=None, prefix='', remember=True, *, activate=True, reconnect=True):
+    def navigate(self, directory, archive=None, prefix='', remember=True, *, activate=True, reconnect=True,
+                 select_name=None):
         directory = Path(os.path.abspath(directory))
         previous_directory, previous_archive, previous_prefix = self.location()
-        self.return_selection = None
-        if archive == previous_archive and archive and previous_prefix:
-            old = PurePosixPath(previous_prefix.rstrip('/'))
-            if old.parent == PurePosixPath(prefix or '.'):
-                self.return_selection = old.name
-        elif previous_archive and not archive and directory == previous_archive.parent:
-            self.return_selection = previous_archive.name
-        elif not archive and not previous_archive and previous_directory != directory and previous_directory.parent == directory:
-            self.return_selection = previous_directory.name
+        self.return_selection = select_name
+        if select_name is None:
+            if archive == previous_archive and archive and previous_prefix:
+                old = PurePosixPath(previous_prefix.rstrip('/'))
+                if old.parent == PurePosixPath(prefix or '.'):
+                    self.return_selection = old.name
+            elif previous_archive and not archive and directory == previous_archive.parent:
+                self.return_selection = previous_archive.name
+            elif not archive and not previous_archive and previous_directory != directory and previous_directory.parent == directory:
+                self.return_selection = previous_directory.name
         self.directory, self.archive, self.prefix = directory, archive, prefix
         self.main.activate(self if activate else self.main.active or self)
         if remember:
@@ -1970,8 +1972,15 @@ class MainWindow(QMainWindow):
     def show_tools(self, mode):
         if self.closing:
             return
+        dialog = getattr(self, 'tools_dialog', None)
+        if dialog is not None and isValid(dialog) and dialog.isVisible():
+            dialog.raise_()
+            return
         if any(pane.archive for pane in (self.panes if mode == 'compare' else [self.active])):
             self.status.setText('Werkzeuge unterstützen keine ZIP-Inhalte / Tools do not support ZIP contents')
+            return
+        if mode == 'rename' and not self.active.selected():
+            self.status.setText(self.tr_key('no_selection'))
             return
         from .tools_ui import ToolsDialog
         self.tools_dialog = ToolsDialog(self, mode)
@@ -2503,8 +2512,9 @@ class MainWindow(QMainWindow):
         self.thumbnails.cancel_remote()
         for pane in self.panes:
             pane.load_cancel.set()
-        if hasattr(self, 'tools_dialog'):
-            self.tools_dialog.cancel.set()
+        dialog = getattr(self, 'tools_dialog', None)
+        if dialog is not None and isValid(dialog):
+            dialog.cancel.set()
         if self.tasks or self.pool.activeThreadCount() or self.operation_pool.activeThreadCount() or self.transfers.pool.activeThreadCount() or self.thumbnails.pool.activeThreadCount():
             self.status.setText('Hintergrundzugriffe werden beendet … / Finishing background requests …')
             QTimer.singleShot(100, self.close)

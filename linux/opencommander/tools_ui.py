@@ -2,114 +2,226 @@
 import threading
 import time
 from pathlib import Path
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLineEdit, QLabel,
-    QPushButton, QCheckBox, QTreeWidget, QTreeWidgetItem, QProgressBar, QSpinBox)
-from shiboken6 import isValid
+from PySide6.QtCore import Qt, QEvent, QSize
+from PySide6.QtGui import QFontMetrics, QPalette
+from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QLineEdit, QLabel,
+    QPushButton, QCheckBox, QTreeWidget, QTreeWidgetItem, QProgressBar, QSpinBox, QHeaderView,
+    QStyledItemDelegate, QStyleOptionViewItem, QStyle)
 from . import commander_tools as tools
+
+
+class ToolResultDelegate(QStyledItemDelegate):
+    """Draw the path on its own line, including in compact Qt themes."""
+    def sizeHint(self, option, index):
+        return QSize(0, 2 * option.fontMetrics.height() + 14)
+
+    def paint(self, painter, option, index):
+        option = QStyleOptionViewItem(option)
+        self.initStyleOption(option, index)
+        title = str(index.data(Qt.DisplayRole) or '').replace('\n', '␊')
+        detail = str(index.data(Qt.AccessibleDescriptionRole) or '').replace('\n', '␊')
+        option.text = ''
+        option.widget.style().drawControl(QStyle.CE_ItemViewItem, option, painter, option.widget)
+        rect = option.rect.adjusted(8, 6, -8, -6)
+        metrics = QFontMetrics(option.font)
+        selected = bool(option.state & QStyle.State_Selected)
+        foreground = option.palette.color(QPalette.HighlightedText if selected else QPalette.Text)
+        painter.save()
+        painter.setClipRect(rect)
+        painter.setFont(option.font)
+        painter.setPen(foreground)
+        painter.drawText(rect.left(), rect.top() + metrics.ascent(),
+                         metrics.elidedText(title, Qt.ElideRight, rect.width()))
+        if not selected:
+            foreground.setAlpha(195)
+            painter.setPen(foreground)
+        painter.drawText(rect.left(), rect.top() + metrics.height() + metrics.ascent() + 2,
+                         metrics.elidedText(detail, Qt.ElideMiddle, rect.width()))
+        painter.restore()
+
+
+def result_item(title, detail):
+    item = QTreeWidgetItem([title])
+    item.setData(0, Qt.AccessibleDescriptionRole, detail)
+    item.setToolTip(0, detail)
+    return item
 
 
 class ToolsDialog(QDialog):
     def __init__(self, main, mode):
         super().__init__(main)
         self.main, self.mode = main, mode
+        self.pane = main.active
+        self.roots = tuple(pane.directory for pane in main.panes)
+        self.hidden = main.hidden
         self.cancel = threading.Event()
         self.pending = False
         self.plan = None
-        self.paths = [entry.path for entry in main.active.selected()]
+        self.paths = [entry.path for entry in self.pane.selected()]
         self.de = main.language == 'de'
-        title = {'search': ('Dateien suchen', 'Search files'), 'compare': ('Ordner vergleichen', 'Compare folders'),
+        title = {'search': ('Dateien suchen', 'Find files'), 'compare': ('Ordner vergleichen', 'Compare folders'),
                  'rename': ('Mehrfach umbenennen', 'Multi-rename')}[mode]
         self.setWindowTitle(self.t(*title))
-        self.resize(940, 600)
+        self.setWindowModality(Qt.WindowModal)
+        self.setAttribute(Qt.WA_DeleteOnClose)
+        self.resize(940, 720)
         layout = QVBoxLayout(self)
-        self.path = QLineEdit(str(main.active.directory))
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(12)
+        heading = QLabel(self.t(*title))
+        heading.setStyleSheet('font-size: 19px; font-weight: 600;')
+        layout.addWidget(heading)
+        self.fields = []
+        fields = QGridLayout()
+        fields.setHorizontalSpacing(12)
+        fields.setVerticalSpacing(8)
+        fields.setColumnMinimumWidth(0, 160)
+        fields.setColumnStretch(1, 1)
+
+        def field(row, label, widget):
+            caption = QLabel(label)
+            caption.setBuddy(widget)
+            caption.setWordWrap(True)
+            fields.addWidget(caption, row, 0)
+            fields.addWidget(widget, row, 1)
+            self.fields.append(widget)
+
         if mode == 'search':
-            layout.addWidget(QLabel(self.t('Suchpfad', 'Search path')))
-            layout.addWidget(self.path)
-            self.query = QLineEdit()
-            self.query.setPlaceholderText(self.t('Teilname oder Muster mit * und ?', 'Part of name or pattern with * and ?'))
-            layout.addWidget(self.query)
-            self.sensitive = QCheckBox(self.t('Groß-/Kleinschreibung beachten', 'Case sensitive'))
+            self.note(layout, 'Suche im gewählten Ordner und seinen Unterordnern. Symbolischen Links wird nicht gefolgt.',
+                      'Searches the chosen folder and its subfolders. Symbolic links are skipped.')
+            self.path = QLineEdit(str(self.pane.directory))
+            self.path.setClearButtonEnabled(True)
+            self.query = QLineEdit('*')
+            self.query.setClearButtonEnabled(True)
+            field(0, self.t('Suchpfad', 'Search folder'), self.path)
+            field(1, self.t('Dateiname (* und ? möglich)', 'File name (* and ? allowed)'), self.query)
+            layout.addLayout(fields)
+            self.sensitive = QCheckBox(self.t('Groß-/Kleinschreibung beachten', 'Match case'))
+            self.fields.append(self.sensitive)
             layout.addWidget(self.sensitive)
         elif mode == 'compare':
-            layout.addWidget(QLabel('\n'.join(str(pane.directory) for pane in main.panes)))
-            layout.addWidget(QLabel(self.t('SHA-256-Inhaltsvergleich kann Cloud-Dateien herunterladen.',
-                                          'SHA-256 content comparison may download cloud files.')))
+            pair = f'{self.roots[0]}\n↔ {self.roots[1]}'
+            self.note(layout, pair, pair, selectable=True)
+            self.note(layout, 'Vergleicht Unterordner und Dateiinhalte. Cloud-Dateien werden ggf. heruntergeladen.',
+                      'Compares subfolders and file contents. Cloud files may need to download.')
         else:
+            self.note(layout, '[N] Name ohne Erweiterung · [E] Erweiterung mit Punkt · [C] Zähler\n'
+                      'Die Vorschau zeigt die neuen Namen. Vorhandene Dateien werden nicht überschrieben.',
+                      '[N] Base name · [E] Extension including dot · [C] Counter\n'
+                      'Preview the new names before applying. Existing files are protected from replacement.')
             self.pattern = QLineEdit('[N][E]')
             self.find = QLineEdit()
             self.replacement = QLineEdit()
-            for label, widget in [('Muster [N] Name · [E] Erweiterung · [C] Zähler' if self.de else
-                                   'Pattern [N] Name · [E] Extension · [C] Counter', self.pattern),
-                                  (self.t('Suchen', 'Find'), self.find), (self.t('Ersetzen', 'Replace'), self.replacement)]:
-                layout.addWidget(QLabel(label))
-                layout.addWidget(widget)
-                widget.textChanged.connect(self.invalidate)
-            row = QHBoxLayout()
             self.start = QSpinBox()
             self.start.setRange(0, 2147480000)
             self.start.setValue(1)
             self.digits = QSpinBox()
             self.digits.setRange(1, 9)
             self.digits.setValue(3)
-            for label, widget in [(self.t('Start', 'Start'), self.start), (self.t('Stellen', 'Digits'), self.digits)]:
-                row.addWidget(QLabel(label)); row.addWidget(widget)
+            field(0, self.t('Namensmuster', 'Name pattern'), self.pattern)
+            field(1, self.t('Suchen nach', 'Find'), self.find)
+            field(2, self.t('Ersetzen durch', 'Replace with'), self.replacement)
+            field(3, self.t('Zähler beginnt bei', 'Counter starts at'), self.start)
+            field(4, self.t('Zählerstellen (1–9)', 'Counter digits (1–9)'), self.digits)
+            layout.addLayout(fields)
+            for widget in (self.pattern, self.find, self.replacement):
+                widget.textChanged.connect(self.invalidate)
+            for widget in (self.start, self.digits):
                 widget.valueChanged.connect(self.invalidate)
-            layout.addLayout(row)
         self.items = QTreeWidget()
-        self.items.setHeaderLabels([self.t('Name / Pfad', 'Name / Path'), self.t('Ergebnis', 'Result')])
-        self.items.setColumnWidth(0, 620)
-        self.items.itemDoubleClicked.connect(self.open_result)
-        layout.addWidget(self.items)
+        self.items.setRootIsDecorated(False)
+        self.items.setWordWrap(True)
+        if mode == 'compare':
+            self.items.setHeaderLabels([self.t('Pfad', 'Path'), self.t('Ergebnis', 'Result')])
+            self.items.header().setStretchLastSection(False)
+            self.items.header().setSectionResizeMode(0, QHeaderView.Stretch)
+            self.items.header().setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        else:
+            self.items.setColumnCount(1)
+            self.items.setHeaderHidden(True)
+            self.items.setItemDelegate(ToolResultDelegate(self.items))
+        if mode == 'search':
+            self.items.itemDoubleClicked.connect(self.open_result)
+            self.items.installEventFilter(self)
+        row = QHBoxLayout()
+        self.run_button = QPushButton(self.t('Vorschau', 'Preview') if mode == 'rename' else self.t('Starten', 'Start'))
+        self.run_button.setDefault(True)
+        self.run_button.clicked.connect(self.run)
+        row.addWidget(self.run_button)
+        self.apply_button = QPushButton(self.t('Umbenennen anwenden', 'Apply rename'))
+        self.apply_button.setAutoDefault(False)
+        self.apply_button.setVisible(mode == 'rename')
+        self.apply_button.setEnabled(False)
+        self.apply_button.clicked.connect(self.apply)
+        row.addWidget(self.apply_button)
+        row.addStretch()
+        self.cancel_button = QPushButton(self.t('Schließen', 'Close'))
+        self.cancel_button.setAutoDefault(False)
+        self.cancel_button.clicked.connect(self.reject)
+        row.addWidget(self.cancel_button)
+        layout.addLayout(row)
         self.progress = QProgressBar()
         self.progress.setRange(0, 0)
         self.progress.hide()
         layout.addWidget(self.progress)
         self.status = QLabel()
+        self.status.setTextFormat(Qt.PlainText)
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
-        row = QHBoxLayout()
-        self.run_button = QPushButton(self.t('Vorschau', 'Preview') if mode == 'rename' else self.t('Starten', 'Start'))
-        self.run_button.clicked.connect(self.run)
-        row.addWidget(self.run_button)
-        self.apply_button = QPushButton(self.t('Umbenennen anwenden', 'Apply rename'))
-        self.apply_button.setVisible(mode == 'rename')
-        self.apply_button.setEnabled(False)
-        self.apply_button.clicked.connect(self.apply)
-        row.addWidget(self.apply_button)
-        self.cancel_button = QPushButton(self.t('Abbrechen', 'Cancel'))
-        self.cancel_button.clicked.connect(lambda: self.cancel.set())
-        self.cancel_button.setEnabled(False)
-        row.addWidget(self.cancel_button)
-        layout.addLayout(row)
+        layout.addWidget(self.items, 1)
+        if mode == 'search':
+            self.query.setFocus()
+            self.query.selectAll()
 
     def t(self, de, en):
         return de if self.de else en
+
+    def eventFilter(self, watched, event):
+        if (watched is self.items and event.type() == QEvent.KeyPress and
+                event.key() in (Qt.Key_Return, Qt.Key_Enter) and self.items.currentItem() is not None):
+            self.open_result(self.items.currentItem(), 0)
+            return True
+        return super().eventFilter(watched, event)
+
+    def note(self, layout, de, en, *, selectable=False):
+        label = QLabel(self.t(de, en))
+        label.setTextFormat(Qt.PlainText)
+        label.setWordWrap(True)
+        if selectable:
+            label.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        layout.addWidget(label)
 
     def invalidate(self, *args):
         self.plan = None
         if hasattr(self, 'apply_button'):
             self.apply_button.setEnabled(False)
+            self.items.clear()
+            self.status.clear()
+            self.status.setToolTip('')
 
     def run(self):
         if self.pending:
             return
         from .ui import Task
+        self.invalidate()
+        if self.mode == 'search' and not self.query.text():
+            self.status.setText(self.t('Bitte Suchmuster eingeben.', 'Enter a search pattern.'))
+            return
         self.cancel = threading.Event()
         self.pending = True
-        self.invalidate()
-        self.items.clear()
         self.run_button.setEnabled(False)
-        self.cancel_button.setEnabled(True)
+        for field in self.fields:
+            field.setEnabled(False)
+        self.cancel_button.setText(self.t('Abbrechen', 'Cancel'))
         self.progress.show()
-        hidden, cancel = self.main.hidden, self.cancel
+        self.status.setText(self.t('Wird verarbeitet …', 'Working …'))
+        hidden, cancel = self.hidden, self.cancel
         if self.mode == 'search':
             root = self.path.text()
             query, sensitive = self.query.text(), self.sensitive.isChecked()
             work = lambda: tools.search(tools.search_directory(root), query, hidden, sensitive, cancel, report)
         elif self.mode == 'compare':
-            left, right = [pane.directory for pane in self.main.panes]
+            left, right = self.roots
             work = lambda: tools.compare(left, right, hidden, cancel, report)
         else:
             rule = self.pattern.text(), self.find.text(), self.replacement.text(), self.start.value(), self.digits.value()
@@ -121,19 +233,29 @@ class ToolsDialog(QDialog):
             if now - last_report[0] >= 0.1:
                 last_report[0] = now
                 task.signals.progress.emit(count, name)
-        task.signals.progress.connect(lambda count, name: self.status.setText(f'{count} · {name}'))
+        def report_progress(count, name):
+            if self.pending and not cancel.is_set():
+                self.status.setText(f'{count} · {name}')
+        task.signals.progress.connect(report_progress, Qt.QueuedConnection)
+
         def done(value, error):
             self.pending = False
             self.progress.hide()
             self.run_button.setEnabled(True)
-            self.cancel_button.setEnabled(False)
+            for field in self.fields:
+                field.setEnabled(True)
+            self.cancel_button.setText(self.t('Schließen', 'Close'))
+            if cancel.is_set():
+                self.status.setText(self.t('Abgebrochen.', 'Cancelled.'))
+                return
             if error:
                 self.status.setText(str(error))
                 return
             if self.mode == 'rename':
                 self.plan = value
                 for row in value:
-                    self.items.addTopLevelItem(QTreeWidgetItem([str(row.source), row.destination.name]))
+                    item = result_item(f'{row.source.name} → {row.destination.name}', str(row.source.parent))
+                    self.items.addTopLevelItem(item)
                 # Editing while a preview runs invalidates its result.
                 current = self.pattern.text(), self.find.text(), self.replacement.text(), self.start.value(), self.digits.value()
                 self.apply_button.setEnabled(current == rule)
@@ -147,7 +269,7 @@ class ToolsDialog(QDialog):
                           'unreadable': self.t('Nicht lesbar', 'Unreadable')}
                 for result in rows:
                     if self.mode == 'search':
-                        item = QTreeWidgetItem([f'{result.name}\n{result.path}', ''])
+                        item = result_item(result.name, str(result.path))
                         item.setData(0, Qt.UserRole, str(result.path))
                     else:
                         name, state, detail = result
@@ -155,14 +277,18 @@ class ToolsDialog(QDialog):
                         item.setToolTip(1, detail)
                     self.items.addTopLevelItem(item)
                 self.status.setText(f'{len(rows)} ' + self.t('Ergebnisse', 'results') +
-                                    ('\n' + self.t('Unvollständig: ', 'Incomplete: ') + '\n'.join(warnings[:20]) if warnings else ''))
-        task.signals.result.connect(done)
+                                    (' · ' + self.t('Unvollständig', 'Incomplete') + f' ({len(warnings)})' if warnings else ''))
+                self.status.setToolTip('\n'.join(warnings[:5]))
+        task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
 
     def open_result(self, item, column):
         path = item.data(0, Qt.UserRole)
-        if path:
-            self.main.active.navigate(Path(path).parent)
+        if path and not self.pending:
+            result = Path(path)
+            self.accept()
+            self.pane.navigate(result.parent, select_name=result.name)
+            self.main.status.setText(result.name)
 
     def apply(self):
         if self.plan and not self.main.busy and self.apply_button.isEnabled():
@@ -173,7 +299,7 @@ class ToolsDialog(QDialog):
 
     def closeEvent(self, event):
         if self.pending:
-            self.cancel.set()
+            self.reject()
             event.ignore()
         else:
             super().closeEvent(event)
@@ -181,5 +307,6 @@ class ToolsDialog(QDialog):
     def reject(self):
         if self.pending:
             self.cancel.set()
+            self.status.setText(self.t('Wird abgebrochen …', 'Cancelling …'))
         else:
             super().reject()

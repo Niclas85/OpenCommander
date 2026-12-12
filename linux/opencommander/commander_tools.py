@@ -56,8 +56,12 @@ def search(root, query, hidden, sensitive, cancel, progress=lambda *args: None, 
     if '*' in query or '?' in query:
         expression = '^' + expression + '$'
     pattern = re.compile(expression, 0 if sensitive else re.IGNORECASE)
-    return [entry for _, entry in sorted(entries.items())
-            if pattern.search(unicodedata.normalize('NFC', entry.name))], warnings
+    matches = []
+    for _, entry in sorted(entries.items()):
+        check(cancel)
+        if pattern.search(unicodedata.normalize('NFC', entry.name)):
+            matches.append(entry)
+    return matches, warnings
 
 
 def identity(path):
@@ -102,7 +106,7 @@ def compare(left, right, hidden, cancel, progress=lambda *args: None):
                 elif stat.S_ISLNK(lt):
                     equal = os.readlink(l.path) == os.readlink(r.path)
                 elif stat.S_ISREG(lt):
-                    equal = l.size == r.size and digest(l.path, cancel) == digest(r.path, cancel)
+                    equal = before_l[3] == before_r[3] and digest(l.path, cancel) == digest(r.path, cancel)
                 else:
                     raise SafetyError('Nicht unterstützter Dateityp / Unsupported file type')
                 if before_l != identity(l.path) or before_r != identity(r.path):

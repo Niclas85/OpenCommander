@@ -45,6 +45,27 @@ def test_comparison_checks_content_not_just_size(tmp_path):
     assert not warnings
 
 
+def test_comparison_uses_current_size_after_directory_listing(tmp_path, monkeypatch):
+    left, right = tmp_path / 'left', tmp_path / 'right'
+    left.mkdir()
+    right.mkdir()
+    (left / 'file.txt').write_text('same contents')
+    other = right / 'file.txt'
+    other.write_text('short')
+    original = tools.scan
+
+    def scan(root, *args):
+        result = original(root, *args)
+        if root == right:
+            other.write_text('same contents')
+        return result
+
+    monkeypatch.setattr(tools, 'scan', scan)
+    rows, warnings = tools.compare(left, right, False, threading.Event())
+    assert rows == [('file.txt', 'equal', '')]
+    assert not warnings
+
+
 def test_rename_preview_execution_persistence_and_undo(tmp_path):
     a, b = tmp_path / 'A.txt', tmp_path / 'B.txt'
     a.write_text('a'); b.write_text('b')

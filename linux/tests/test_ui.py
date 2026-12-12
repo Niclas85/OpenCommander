@@ -1089,17 +1089,104 @@ def test_search_dialog_and_settings_language(window, app):
     dialog = window.tools_dialog
     assert dialog.path.text() == str(window.active.directory)
     assert not dialog.sensitive.isChecked()
+    assert dialog.query.text() == '*'
     dialog.query.setText('Grüße')
     dialog.run()
     wait(app, lambda: not dialog.pending)
     assert dialog.items.topLevelItemCount() == 1
-    assert str(window.active.directory) in dialog.items.topLevelItem(0).text(0)
+    assert str(window.active.directory) in dialog.items.topLevelItem(0).data(0, Qt.AccessibleDescriptionRole)
     dialog.close()
     from opencommander.location_settings import LocationSettingsDialog
     settings = LocationSettingsDialog(window, window.known_locations)
     settings.language_combo.setCurrentIndex(0)
     assert window.language == 'de'
     settings.close()
+
+
+def test_search_uses_edited_path_and_reveals_selected_result(window, app, tmp_path):
+    from shiboken6 import isValid
+    pane = window.active
+    other = window.panes[1]
+    root = tmp_path / 'test search'
+    child = root / 'subfolder'
+    child.mkdir(parents=True)
+    (child / 'Bericht.TXT').write_text('search fixture')
+    window.show_tools('search')
+    dialog = window.tools_dialog
+    assert dialog.windowModality() == Qt.WindowModal
+    dialog.query.clear()
+    dialog.run_button.click()
+    assert not dialog.pending and dialog.status.text() in ('Bitte Suchmuster eingeben.', 'Enter a search pattern.')
+    dialog.path.setText(str(root))
+    dialog.query.setText('bericht.*')
+    QTest.keyClick(dialog.query, Qt.Key_Return)
+    wait(app, lambda: not dialog.pending and dialog.items.topLevelItemCount() == 1)
+    item = dialog.items.topLevelItem(0)
+    assert item.toolTip(0) == str(child / 'Bericht.TXT')
+    window.activate(other)
+    dialog.items.setCurrentItem(item)
+    dialog.items.setFocus()
+    QTest.keyClick(dialog.items, Qt.Key_Return)
+    wait(app, lambda: not isValid(dialog) or not dialog.isVisible())
+    wait(app, lambda: pane.directory == child and [entry.name for entry in pane.selected()] == ['Bericht.TXT'])
+    assert window.active is pane and other.directory != child
+
+
+@pytest.mark.parametrize('mode', ['search', 'compare', 'rename'])
+def test_commander_tools_discard_late_results_after_cancel(window, app, monkeypatch, mode):
+    import threading
+    from opencommander import commander_tools
+
+    ready, release = threading.Event(), threading.Event()
+    pane = window.active
+    pane.table.selectRow(0)
+    entry = pane.selected()[0]
+    if mode == 'search':
+        operation, result = 'search', ([entry], [])
+    elif mode == 'compare':
+        operation, result = 'compare', ([('file.txt', 'equal', '')], [])
+    else:
+        operation = 'rename_plan'
+        result = [commander_tools.Rename(entry.path, entry.path.with_name('renamed.txt'), ())]
+
+    def finish_late(*args):
+        ready.set()
+        assert release.wait(5)
+        return result
+
+    monkeypatch.setattr(commander_tools, operation, finish_late)
+    window.show_tools(mode)
+    dialog = window.tools_dialog
+    try:
+        dialog.run_button.click()
+        assert ready.wait(5)
+        assert dialog.pending
+        dialog.cancel_button.click()
+        assert dialog.cancel.is_set() and dialog.isVisible()
+    finally:
+        release.set()
+    wait(app, lambda: not dialog.pending)
+    assert not dialog.items.topLevelItemCount() and not dialog.apply_button.isEnabled() and dialog.plan is None
+    assert dialog.status.text() in ('Abgebrochen.', 'Cancelled.')
+    dialog.cancel_button.click()
+
+
+def test_multi_rename_preview_displays_changes_and_invalidates_when_edited(window, app):
+    pane = window.active
+    window.show_tools('rename')
+    assert not hasattr(window, 'tools_dialog')
+    pane.table.selectRow(0)
+    window.show_tools('rename')
+    dialog = window.tools_dialog
+    dialog.pattern.setText('Kopie-[C]-[N][E]')
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending and dialog.apply_button.isEnabled())
+    assert 'Grüße.txt → Kopie-001-Grüße.txt' in dialog.items.topLevelItem(0).text(0)
+    assert (pane.directory / 'Grüße.txt').exists()
+    assert not (pane.directory / 'Kopie-001-Grüße.txt').exists()
+    dialog.digits.setValue(4)
+    assert dialog.plan is None and not dialog.apply_button.isEnabled() and not dialog.items.topLevelItemCount()
+    dialog.close()
 
 
 def test_cancelled_folder_load_ignores_stale_result(window, app, monkeypatch):
