@@ -7,8 +7,10 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from .filesystem import listing
-from .operations import SafetyError, Cancelled, exists, rename_new
+from .operations import SafetyError, Cancelled, rename_new
 from .platform_support import is_link
+from .rename_history import identity
+from . import rename_history
 
 
 def check(cancel):
@@ -62,11 +64,6 @@ def search(root, query, hidden, sensitive, cancel, progress=lambda *args: None, 
         if pattern.search(unicodedata.normalize('NFC', entry.name)):
             matches.append(entry)
     return matches, warnings
-
-
-def identity(path):
-    info = Path(path).lstat()
-    return info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
 def digest(path, cancel):
@@ -147,38 +144,34 @@ def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digit
         if key in seen:
             raise SafetyError(f'Doppeltes Ziel / Duplicate destination: {name}')
         seen.add(key)
-        if destination != path and (exists(destination) or name.casefold() == path.name.casefold()):
+        if name != path.name and not rename_history.destination_available(path, destination):
             raise SafetyError(f'Ziel belegt / Destination occupied: {name}')
         result.append(Rename(path, destination, before))
     return result
 
 
 def rename_batch(engine, plan):
-    engine.protect_state([row.source for row in plan])
+    engine.protect_state([path for row in plan for path in (row.source, row.destination)])
     for row in plan:
         engine.check_cancel()
-        if identity(row.source) != row.identity or (row.source != row.destination and exists(row.destination)):
+        if (identity(row.source) != row.identity or
+                (row.source.name != row.destination.name and not rename_history.destination_available(row.source, row.destination))):
             raise SafetyError(f'Vorschau veraltet / Preview is stale: {row.source}')
     operation = engine.begin('multi_rename')
-    completed = []
     try:
         for row in plan:
             engine.check_cancel()
-            if row.source == row.destination:
+            if row.source.name == row.destination.name:
                 continue
+            stage, record = rename_history.prepare(engine, operation, row.source, row.destination, row.identity)
             if identity(row.source) != row.identity:
                 raise SafetyError(f'Quelle geändert / Source changed: {row.source}')
-            rename_new(row.source, row.destination)
-            completed.append((row, identity(row.destination)))
-            engine.record(operation, row.source, row.destination, 'move')
+            rename_history.move_entry(row.source, row.destination, stage, rename_new, engine.check_cancel)
+            rename_history.commit(engine, record, row.destination)
     except Exception:
-        for row, moved in reversed(completed):
+        for record in reversed(list(operation['records'])):
             try:
-                if exists(row.source) or identity(row.destination) != moved:
-                    raise SafetyError('Rollback target changed')
-                rename_new(row.destination, row.source)
-                operation['records'] = [r for r in operation['records'] if r['destination'] != str(row.destination)]
-                engine.save()
+                rename_history.restore(engine, operation, record, rename_new)
             except (OSError, SafetyError):
                 # Retain the recovery record and precise destination for later undo.
                 pass

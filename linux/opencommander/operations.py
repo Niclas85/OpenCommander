@@ -99,18 +99,18 @@ def remove_tree(path: Path):
         path.unlink()
 
 
-def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False) -> str:
+def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, root_name=None) -> str:
     digest = hashlib.sha256()
 
     def field(value):
         data = str(value).encode('utf-8', 'surrogateescape')
         digest.update(str(len(data)).encode() + b':' + data)
 
-    def visit(item):
+    def visit(item, name):
         if check:
             check()
         info = item.lstat()
-        field(item.name)
+        field(name)
         values = (info.st_dev, info.st_mode, info.st_mtime_ns) if ignore_inode else (
             info.st_dev, info.st_ino, info.st_mode, info.st_mtime_ns)
         for value in values:
@@ -121,7 +121,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False) ->
             children = sorted(item.iterdir(), key=lambda p: p.name)
             field(len(children))
             for child in children:
-                visit(child)
+                visit(child, child.name)
         elif stat.S_ISREG(info.st_mode):
             content = hashlib.sha256()
             with item.open('rb') as stream:
@@ -137,7 +137,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False) ->
         current = item.lstat()
         if (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns) != (current.st_dev, current.st_ino, current.st_mode, current.st_size, current.st_mtime_ns):
             raise SafetyError(f'File changed while verifying: {item}')
-    visit(path)
+    visit(path, path.name if root_name is None else root_name)
     return digest.hexdigest()
 
 
@@ -639,6 +639,10 @@ class FileEngine:
             raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
         for record in list(reversed(operation['records'])):
             self.check_cancel()
+            if record.get('rename_intent'):
+                from .rename_history import restore
+                restore(self, operation, record, rename_new, self.check_cancel)
+                continue
             source, target = Path(record['source']), Path(record['destination'])
             if not record['reverted']:
                 snapshot = recorded_snapshot(record, target, self.check_cancel)

@@ -25,6 +25,12 @@ def describe(operation, german=True):
             lines.append(('Ziel: ' if german else 'Destination: ') + destination)
         if record.get('backup'):
             lines.append(('Ersetzte Datei gesichert: ' if german else 'Replaced file retained: ') + record['backup'])
+        if record.get('rename_pending'):
+            lines.append('Umbenennen unterbrochen. Rückgängig prüft den Dateizustand.' if german else
+                         'Rename interrupted. Undo checks the file state.')
+            if record.get('rename_stage'):
+                lines.append(('Möglicher Zwischenpfad: ' if german else 'Possible intermediate path: ') +
+                             record['rename_stage'])
         if record.get('reverted'):
             lines.append('Rücknahme teilweise ausgeführt; Wiederherstellung noch offen.' if german
                          else 'Partially undone; restoration still pending.')
@@ -58,7 +64,7 @@ class HistoryCard(QWidget):
         header.addWidget(title, 1)
         layout.addLayout(header)
         records = operation['records']
-        partial = operation.get('error') or any(r.get('reverted') for r in records)
+        partial = operation.get('error') or any(r.get('reverted') or r.get('rename_pending') for r in records)
         status = ('Teilweise abgeschlossen / Rücknahme offen' if de else 'Partial completion / undo pending') if partial else ('Gespeichert · Rücknahme wird geprüft' if de else 'Saved · undo requires verification')
         provider_trash = operation['label'] == 'provider_trash'
         if provider_trash:

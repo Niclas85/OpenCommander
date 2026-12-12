@@ -1,8 +1,30 @@
+import os
+import subprocess
+import sys
 import threading
 from pathlib import Path
 import pytest
 from opencommander import commander_tools as tools
 from opencommander.operations import FileEngine, SafetyError, Cancelled
+
+
+def darwin_exclusive_rename(source, target):
+    """Use the Darwin equivalent only when running the suite on its development host."""
+    import ctypes
+    rename = ctypes.CDLL(None, use_errno=True).renamex_np
+    rename.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    if rename(os.fsencode(source), os.fsencode(target), 0x4):  # RENAME_EXCL, SDK sys/stdio.h
+        number = ctypes.get_errno()
+        raise OSError(number, os.strerror(number), str(target))
+
+
+@pytest.fixture
+def native_rename(monkeypatch):
+    if sys.platform == 'darwin':
+        from opencommander import operations
+        monkeypatch.setattr(operations, 'rename_new', darwin_exclusive_rename)
+        monkeypatch.setattr(tools, 'rename_new', darwin_exclusive_rename)
 
 
 def test_search_unicode_case_hidden_links_and_limit(tmp_path):
@@ -66,7 +88,7 @@ def test_comparison_uses_current_size_after_directory_listing(tmp_path, monkeypa
     assert not warnings
 
 
-def test_rename_preview_execution_persistence_and_undo(tmp_path):
+def test_rename_preview_execution_persistence_and_undo(tmp_path, native_rename):
     a, b = tmp_path / 'A.txt', tmp_path / 'B.txt'
     a.write_text('a'); b.write_text('b')
     plan = tools.rename_plan([b, a], 'Foto-[C]-[N][E]', start=4, digits=2)
@@ -103,7 +125,7 @@ def test_stale_rename_preview_and_collision(tmp_path):
         tools.rename_plan([path], 'new[E]')
 
 
-def test_batch_failure_rolls_back_completed_changes(tmp_path, monkeypatch):
+def test_batch_failure_rolls_back_completed_changes(tmp_path, monkeypatch, native_rename):
     paths = [tmp_path / name for name in ('a.txt', 'b.txt')]
     for path in paths:
         path.write_text(path.name)
@@ -119,3 +141,105 @@ def test_batch_failure_rolls_back_completed_changes(tmp_path, monkeypatch):
         tools.rename_batch(engine, plan)
     assert all(path.read_text() == path.name for path in paths)
     assert not engine.history
+
+
+@pytest.mark.parametrize('directory', [False, True])
+def test_batch_case_only_rename_and_undo_preserve_exact_names(tmp_path, native_rename, directory):
+    old_name, new_name = ('Reports', 'reports') if directory else ('Report.TXT', 'report.txt')
+    original = tmp_path / old_name
+    if directory:
+        original.mkdir()
+        (original / 'Child.txt').write_text('original bytes')
+    else:
+        original.write_text('original bytes')
+    engine = FileEngine(tmp_path / 'state')
+    plan = tools.rename_plan([original], find=old_name, replacement=new_name)
+    tools.rename_batch(engine, plan)
+    renamed = tmp_path / new_name
+    assert {new_name, 'state'} == {path.name for path in tmp_path.iterdir()}
+    assert (renamed / 'Child.txt' if directory else renamed).read_text() == 'original bytes'
+    assert engine.history[-1]['records'][0]['rename_pending'] is False
+    FileEngine(engine.state_dir).undo()
+    assert {old_name, 'state'} == {path.name for path in tmp_path.iterdir()}
+    assert (original / 'Child.txt' if directory else original).read_text() == 'original bytes'
+    assert FileEngine(engine.state_dir).history == []
+
+
+def test_case_only_rename_rejects_distinct_hard_link(tmp_path):
+    original, alias = tmp_path / 'Report.txt', tmp_path / 'report.txt'
+    original.write_text('shared bytes')
+    if alias.exists():
+        pytest.skip('Test directory cannot store distinct names differing only by case')
+    os.link(original, alias)
+    with pytest.raises(SafetyError, match='occupied'):
+        tools.rename_plan([original], 'report.txt')
+    assert {'Report.txt', 'report.txt'} == {path.name for path in tmp_path.iterdir()}
+
+
+@pytest.mark.parametrize('point', ['before', 'staged', 'stage-conflict', 'renamed', 'changed', 'undo-staged'])
+def test_batch_rename_process_interruption_retains_verified_recovery(tmp_path, native_rename, point):
+    original = tmp_path / 'Report.txt'
+    original.write_text('original bytes')
+    source = Path(tools.__file__).resolve().parents[1]
+    script = """
+import os, runpy, sys
+from pathlib import Path
+from opencommander import commander_tools as tools, operations
+from opencommander.operations import FileEngine
+
+test_path, filename, point = sys.argv[1:]
+original = Path(filename)
+engine = FileEngine(original.parent / 'state')
+real_move = tools.rename_new
+if sys.platform == 'darwin':
+    real_move = runpy.run_path(test_path)['darwin_exclusive_rename']
+
+def stop(source, destination):
+    if point != 'before':
+        if point in ('staged', 'stage-conflict', 'undo-staged'):
+            destination = Path(engine.history[-1]['records'][-1]['rename_stage'])
+        real_move(source, destination)
+    os._exit(73)
+
+plan = tools.rename_plan([original], 'report.txt' if point in ('staged', 'stage-conflict', 'undo-staged') else 'Published.txt')
+if point == 'undo-staged':
+    tools.rename_new = real_move
+    tools.rename_batch(engine, plan)
+    operations.rename_new = stop
+    engine.undo()
+else:
+    tools.rename_new = stop
+    tools.rename_batch(engine, plan)
+"""
+    result = subprocess.run([sys.executable, '-c', script, str(Path(__file__).resolve()), str(original), point],
+                            env=dict(os.environ, PYTHONPATH=str(source)), capture_output=True, text=True, timeout=15)
+    assert result.returncode == 73, result.stderr
+    reopened = FileEngine(tmp_path / 'state')
+    record = reopened.history[-1]['records'][0]
+    assert record['rename_pending']
+    if point == 'stage-conflict':
+        target, stage = Path(record['destination']), Path(record['rename_stage'])
+        target.write_text('foreign destination')
+        with pytest.raises(SafetyError, match='ambiguous state'):
+            reopened.undo()
+        assert target.read_text() == 'foreign destination'
+        assert stage.read_text() == 'original bytes'
+        assert FileEngine(reopened.state_dir).history
+        return
+    if point == 'changed':
+        target = Path(record['destination'])
+        target.write_text('external edit')
+        with pytest.raises(SafetyError, match='file missing or changed'):
+            reopened.undo()
+        assert target.read_text() == 'external edit'
+        assert not original.exists() and FileEngine(reopened.state_dir).history
+        return
+    if point in ('staged', 'undo-staged'):
+        assert Path(record['rename_stage']).read_text() == 'original bytes'
+        assert not original.exists()
+    if point == 'renamed':
+        assert Path(record['destination']).read_text() == 'original bytes'
+    reopened.undo()
+    assert {'Report.txt', 'state'} == {path.name for path in tmp_path.iterdir()}
+    assert original.read_text() == 'original bytes'
+    assert not FileEngine(reopened.state_dir).history

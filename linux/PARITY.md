@@ -114,9 +114,22 @@ zwischen Verzeichnislisting und Inhaltsvergleich sowie simulierte verspätete
 Antworten in allen drei Dialogen. Zwei Linux-Mutationstests zum Ausführen und
 Zurückrollen einer Mehrfach-Umbenennung wurden bei dieser Auswahl auf dem Mac
 ausgelassen. Die Qt-Aufnahmen zeigen den Suchdialog mit Testdaten in Hell
-und Dunkel. Korrekturen für reine Änderungen der Gross-/Kleinschreibung und
-Wiederherstellung nach einem Prozessabbruch benötigen weiteren Abgleich.
+und Dunkel.
 [Mac-Suchdialog als Layoutreferenz](https://github.com/Niclas85/OpenCommander/blob/780b6e61579ac58a3834f11709d323872c071303/docs/macos-ui-reference/04-suche-dunkel-detail.png)
+
+Beim Mehrfach-Umbenennen speichert OpenCommander den Dateinachweis vor der
+Mutation und behält ihn bis zur geprüften Rücknahme. Reine Änderungen der
+Gross-/Kleinschreibung verwenden auf case-insensitiven Dateisystemen einen
+eindeutigen Zwischennamen. Die Historie zeigt unterbrochene Schritte an und
+Rückgängig prüft Laufwerk, Namen und Dateiinhalt. Der Testlauf auf macOS
+bestand in beiden Sammlungen mit je 27 Tests. Ein Hardlink-Fall mit zwei
+unterschiedlich geschriebenen Namen wurde auf dem case-insensitiven
+Testvolume übersprungen. Ein separater Qt-Lauf prüfte Vorschau, Anwenden,
+erneutes Öffnen der Historie, Rückgängig und identische Dateibytes.
+Die Mutationen verwendeten auf dem Mac den nativen No-replace-Aufruf
+`renamex_np` als Testadapter. Die Tests mit Prozessabbruch belegen keine
+Dauerhaftigkeit bei Stromausfall. Die native Linux- und Windows-Abnahme
+für diese Änderung ist offen.
 
 ## Frühere Referenz vom 10.10.2026
 
