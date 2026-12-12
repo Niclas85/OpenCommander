@@ -924,6 +924,15 @@ class Pane(QFrame):
                             break
                     self.return_selection = None
             message = str(error) if error else warning or (self.main.tr_key('empty') if not entries else '')
+            if os.name == 'nt' and error and not self.remote and archive is None:
+                code = getattr(error, 'winerror', None)
+                german = self.main.language == 'de'
+                if isinstance(error, NotADirectoryError) or code == 267:
+                    message = ('Dieser Pfad führt zu keinem Ordner.' if german else
+                               'This path does not point to a folder.')
+                elif isinstance(error, FileNotFoundError) or code in (2, 3):
+                    message = ('Ordner nicht gefunden. Prüfe den Pfad.' if german else
+                               'Folder not found. Check the path.')
             retry_status = ''
             self.selection_changed()
             if profile and retryable and self.cloud_retry_count < 3 and not cancel.is_set():
