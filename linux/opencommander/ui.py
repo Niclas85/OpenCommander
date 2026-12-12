@@ -1556,8 +1556,7 @@ class MainWindow(QMainWindow):
                 return
             self.transfers_paused = False
             self.run_operation(None, after, transfer_id=existing['id'])
-            self.transfers.toggle.setChecked(True)
-            self.transfers.scroll.ensureWidgetVisible(self.transfers.cards[existing['id']])
+            self.transfers.focus_panel(existing['id'])
             self.status.setText('Vorhandener Kopier-/Verschiebeauftrag ausgewählt; gespeicherten Stand fortsetzen.' if self.language == 'de' else
                                 'Existing transfer selected; continuing saved progress.')
             return
@@ -3050,6 +3049,7 @@ class MainWindow(QMainWindow):
             QToolButton#closeFolderTab {{ padding: 0; border: none; background: transparent; color: {muted}; font-size: 14px; }}
             QToolButton#closeFolderTab:hover {{ color: {red}; background: {inset}; }}
             QWidget#historyCard {{ background: {inset}; border: 1px solid {border}; border-radius: 8px; }}
+            QWidget#historyCard[keyboardSelected="true"] {{ border: 2px solid {blue}; }}
             QWidget#transferOverview, QWidget#transferBody, QWidget#transferItems, QScrollArea#transferScroll {{ background: {bg}; border: none; }}
             QLabel {{ background: transparent; }}
             QLabel#transferTitle {{ font-weight: 600; }}

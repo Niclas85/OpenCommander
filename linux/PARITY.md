@@ -58,6 +58,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Kopfzeile und kleine Fenster | Hilfe, Einstellungen, Übertragungen und Verbindungen sind wie im Mac-Referenzbuild direkt aus der Kopfzeile erreichbar. Die Dateibefehle folgen der Mac-Reihenfolge und den Farbgruppen. Bei wenig Platz werden Schaltflächen umgebrochen und der Fensterinhalt kann gescrollt werden. Die Server- und Werkzeugformulare haben eigene Scrollbereiche. Der Qt-Quelltest prüft 683 × 384 logische Pixel in Deutsch und Englisch mit beiden Farbschemata. Die Linux-Paketprüfung mit der tatsächlichen Desktop-Skalierung für PROP-06 steht aus. |
 | Tastaturbedienung | Tab wechselt zwischen den Dateilisten. Escape leert die Auswahl oder kehrt aus der Warteschlange zur aktiven Dateiliste zurück. Strg+K fokussiert die Serveradresse, und Strg+Umschalt+T öffnet die Warteschlange. Strg+D dupliziert im selben Ordner über die Kopierwarteschlange mit Rückgängig. Zusätzliche Befehle navigieren zu Standardordnern, im Verlauf und zwischen Tabs. Strg+Umschalt+O bleibt die bisherige Ordnerauswahl, Dokumente öffnet Strg+Alt+O. Je 22 gezielte Qt-Tests aus der Linux- und der gemeinsamen Windows-Sammlung bestanden auf dem Mac mit Testadaptern für Linux-Mountdaten und exklusive Umbenennung. Die native Linux-Paketprüfung für PROP-05 und PROP-07 ist offen. |
 | Tastatur in Verbindungen und Orte | Strg+F fokussiert den Filter. Enter wechselt zur Trefferliste. In Verbindungen öffnet Enter den gewählten Treffer und Strg+R aktualisiert die Liste bei aktivem Filter. In der Orte-Tabelle schaltet die Leertaste die Sichtbarkeit um und Entf entfernt die ausgewählte eigene Verknüpfung. Die Auswahl und der Zielordner mit Testinhalt wurden geprüft. Insgesamt bestanden je 28 ausgewählte Qt-Tests der Linux- und der gemeinsamen Windows-Sammlung auf dem Mac. Die Paketabnahme bleibt offen. |
+| Auftragskarten per Tastatur | Strg+Umschalt+T fokussiert die Warteschlange. Pfeiltasten wählen die Karte auch über Seitengrenzen, Tab erreicht die Bedienelemente. Die Einzel- und Gruppenbefehle entsprechen den Aktionen in Build 709. Aus fertigen Karten lässt sich der Zielordner öffnen oder die Karte ausblenden. Entf in der Warteschlange wirkt nur auf die Kartenansicht. Die native Prüfung für JOB-14 und PROP-07 steht aus. |
 | Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz. Suchtreffer zeigen Name und Pfad auf getrennten Zeilen und werden im ursprünglichen Dateibereich markiert. Der Vergleich arbeitet mit den angezeigten Ordnern und berücksichtigt die aktuelle Dateigrösse. Abgebrochene Lesevorgänge liefern keine verspätete Erfolgsmeldung oder anwendbare Vorschau. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
 | Drag-and-drop | Strg und Umschalt übersteuern den eingestellten Ziehmodus. Dateiliste und Baum zeigen beim Ziehen aus anderen Anwendungen das Ziel und scrollen beim Verweilen am Rand. Ein gespeicherter Nachweis schützt lokale Quell- und Zielpfade vor einem Austausch vor Jobbeginn. Native Dateimanager und Linux-Paketabnahme für FILE-03, FILE-13 und FILE-14 sind offen. |
 | Ziehen aus Archiven | Dateien und Ordner lassen sich aus geöffneten Archiven herauskopieren. Innerhalb der App sind Namenskonflikte und Rückgängig in die Extraktion eingebunden. Andere Anwendungen erhalten vorübergehende Datei-URLs. Die Linux-Paketprüfung für ARCH-09 bleibt offen. |
@@ -72,6 +73,13 @@ einschliesslich Paket-Audit und 12 Tests der gemeinsamen Windows-Sammlung auf
 dem Mac mit Qt offscreen. Der Online-Pfad nutzte eine lokale Testdatei und den
 echten Download-Helfer. Für den Abbruch erzeugte ein Testadapter eine Teilkopie.
 Schon im Ausgangsstand instabile Kontextmenü- und Öffnen-Tests bestanden separat.
+
+Für die Auftragskarten bestanden je 20 gezielte Prüfungen der Linux- und der
+gemeinsamen Windows-Sammlung auf macOS mit Qt offscreen und Testadaptern für
+Dateisystem und Mountdaten. Die Tastaturprüfung nutzt kleine lokale Dateien,
+vergleicht den Inhalt am Ziel und nimmt nach dem Ausblenden der Karten eine
+Kopie über Rückgängig zurück. Die markierte Karte bleibt auch über einen
+Seitenwechsel in einer 683 × 384 Pixel grossen Testansicht sichtbar.
 
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur

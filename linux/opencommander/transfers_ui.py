@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 from collections import Counter
 
-from PySide6.QtCore import Qt, QThreadPool, QTimer, Signal
+from PySide6.QtCore import QEvent, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy)
@@ -139,11 +139,15 @@ class TransferCard(QFrame):
         self.pause = QPushButton()
         self.resume = QPushButton()
         self.cancel = QPushButton()
-        for button in (self.pause, self.resume, self.cancel):
+        self.open_folder = QPushButton()
+        self.forget = QPushButton()
+        for button in (self.pause, self.resume, self.cancel, self.open_folder, self.forget):
             top.addWidget(button)
         self.pause.clicked.connect(lambda: manager.pause_one(job['id']))
         self.resume.clicked.connect(lambda: manager.resume_one(job['id']))
         self.cancel.clicked.connect(lambda: manager.cancel_one(job['id']))
+        self.open_folder.clicked.connect(lambda: manager.open_destination(job['id']))
+        self.forget.clicked.connect(lambda: manager.forget_finished(job['id']))
         layout.addLayout(top)
         self.route = QLabel(', '.join(job['sources']) + ' → ' + job['directory'])
         self.route.setTextFormat(Qt.PlainText)
@@ -228,12 +232,19 @@ class TransferCard(QFrame):
                               'Stops before the next data block. Pending network access and upload finalization must finish first.')
         self.resume.setText('Fortsetzen' if de else 'Resume')
         self.cancel.setText('Abbrechen' if de else 'Cancel')
-        self.pause.setVisible(self.state in ('running', 'pausing'))
-        self.pause.setEnabled(self.state == 'running' and not self.manager.window.closing)
+        can_pause = self.state in ('queued', 'waiting', 'running')
+        self.pause.setVisible(can_pause or self.state == 'pausing')
+        self.pause.setEnabled(can_pause and not self.manager.window.closing)
         self.resume.setVisible(self.state in ('paused', 'blocked'))
         self.resume.setEnabled(not self.manager.window.closing)
         self.cancel.setVisible(self.state not in ('complete', 'cancelled'))
         self.cancel.setEnabled(self.state != 'cancelling' and not self.manager.window.closing)
+        self.open_folder.setText('Ziel öffnen' if de else 'Open destination')
+        self.open_folder.setVisible(self.state == 'complete')
+        self.open_folder.setEnabled(not self.manager.window.closing)
+        self.forget.setText('Karte entfernen' if de else 'Remove card')
+        self.forget.setVisible(self.state in FINISHED_STATES)
+        self.forget.setEnabled(not self.manager.window.closing)
         value = self.metrics
         details = state
         if value:
@@ -346,7 +357,9 @@ class TransferOverview(QWidget):
         self.cards = {}
         self.active = {}
         self.generic_running = False
+        self.matching_cards = ()
         self.visible_cards = ()
+        self.keyboard_card = None
         self.page_index = 0
         self.keep_open = False
         self.pool = QThreadPool(self)
@@ -405,6 +418,8 @@ class TransferOverview(QWidget):
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.items = QWidget()
         self.items.setObjectName('transferItems')
+        self.items.setFocusPolicy(Qt.StrongFocus)
+        self.items.installEventFilter(self)
         self.rows = QVBoxLayout(self.items)
         self.rows.setContentsMargins(0, 0, 0, 0)
         self.rows.setSpacing(3)
@@ -444,21 +459,121 @@ class TransferOverview(QWidget):
         if save and hasattr(self.window, 'transfers'):
             self.window.resize_transfer_panel(expanded)
 
-    def focus_panel(self):
+    def focus_panel(self, identifier=None):
         self.keep_open = True
         self.show()
         self.toggle.setChecked(True)
+        requested = self.cards.get(identifier)
+        if requested is not None:
+            self.filters.setValue(0)
         self.render()
-        self.toggle.setFocus(Qt.ShortcutFocusReason)
-        self.window.main_scroll.ensureWidgetVisible(self.toggle, 0, 8)
+        if self.visible_cards:
+            self.items.setFocus(Qt.ShortcutFocusReason)
+            if requested is not None:
+                self.select_card(requested)
+        else:
+            self.toggle.setFocus(Qt.ShortcutFocusReason)
+        self.reveal_header()
+
+    def event(self, event):
+        # Delete elsewhere in the window removes files. A focused queue control
+        # must never send it to that window shortcut.
+        if event.type() in (QEvent.ShortcutOverride, QEvent.KeyPress) and event.key() == Qt.Key_Delete:
+            event.accept()
+            return True
+        return super().event(event)
+
+    def eventFilter(self, watched, event):
+        if watched is self.items:
+            if event.type() == QEvent.FocusIn:
+                if self.keyboard_card is None and self.visible_cards:
+                    self.select_card(self.visible_cards[0])
+                else:
+                    self.update_card_focus()
+                    self.reveal_card()
+            if event.type() == QEvent.FocusOut:
+                self.update_card_focus()
+            if event.type() in (QEvent.ShortcutOverride, QEvent.KeyPress):
+                key, modifiers = event.key(), event.modifiers() & ~Qt.KeypadModifier
+                if modifiers == Qt.NoModifier:
+                    commands = {Qt.Key_Up: lambda: self.step_card(-1), Qt.Key_Down: lambda: self.step_card(1),
+                                Qt.Key_Space: lambda: self.use_card_control('minimize'),
+                                Qt.Key_Return: lambda: self.use_card_control('minimize'),
+                                Qt.Key_Enter: lambda: self.use_card_control('minimize'),
+                                Qt.Key_P: lambda: self.use_card_control('pause'),
+                                Qt.Key_R: lambda: self.use_card_control('resume'),
+                                Qt.Key_C: lambda: self.use_card_control('cancel'),
+                                Qt.Key_O: lambda: self.use_card_control('open_folder'),
+                                Qt.Key_Delete: lambda: self.use_card_control('forget')}
+                elif modifiers == Qt.ShiftModifier:
+                    commands = {Qt.Key_P: lambda: self.click_available(self.window.pause_button),
+                                Qt.Key_R: lambda: self.click_available(self.window.resume_button)}
+                elif modifiers == (Qt.ControlModifier | Qt.ShiftModifier):
+                    commands = {Qt.Key_Delete: lambda: self.click_available(self.clear_button)}
+                else:
+                    commands = {}
+                if key in commands:
+                    event.accept()
+                    if event.type() == QEvent.KeyPress and (not event.isAutoRepeat() or key in (Qt.Key_Up, Qt.Key_Down)):
+                        commands[key]()
+                    return True
+        return super().eventFilter(watched, event)
+
+    def step_card(self, delta):
+        cards = self.matching_cards
+        if not cards:
+            return
+        if self.keyboard_card in cards:
+            index = (cards.index(self.keyboard_card) + delta) % len(cards)
+            self.select_card(cards[index])
+        else:
+            self.select_card(self.visible_cards[0 if delta > 0 else -1])
+
+    def select_card(self, card):
+        self.keyboard_card = card
+        index = self.matching_cards.index(card) // PAGE_SIZE
+        if index != self.page_index:
+            self.page_index = index
+            self.render()
+        self.update_card_focus()
+        self.reveal_card()
+        QTimer.singleShot(0, self, self.reveal_card)
+
+    def update_card_focus(self):
+        selected = self.keyboard_card if self.items.hasFocus() else None
+        self.items.setAccessibleName(selected.title.text() if selected else self.toggle.text())
+        for card in self.visible_cards:
+            active = card is selected
+            if card.property('keyboardSelected') != active:
+                card.setProperty('keyboardSelected', active)
+                card.style().unpolish(card)
+                card.style().polish(card)
+
+    def reveal_card(self):
+        if self.items.hasFocus() and self.keyboard_card in self.visible_cards:
+            self.rows.activate()
+            title = self.keyboard_card.title
+            self.scroll.ensureWidgetVisible(title, 0, 4)
+            self.window.main_scroll.ensureWidgetVisible(title, 0, 8)
+
+    def use_card_control(self, name):
+        if self.keyboard_card in self.visible_cards and not self.window.closing:
+            self.click_available(getattr(self.keyboard_card, name))
+
+    @staticmethod
+    def click_available(button):
+        if button.isVisible() and button.isEnabled():
+            button.click()
 
     def schedule_header_reveal(self, *_):
-        if self.toggle.hasFocus() and self.toggle.isChecked():
+        if (self.toggle.hasFocus() or self.items.hasFocus()) and self.toggle.isChecked():
             # The scroll area is updating its range for the new content height.
             QTimer.singleShot(0, self, self.reveal_header)
 
     def reveal_header(self):
-        if self.toggle.hasFocus() and self.toggle.isChecked():
+        if self.items.hasFocus() and self.keyboard_card in self.visible_cards:
+            self.reveal_card()
+        elif (self.toggle.hasFocus() or self.items.hasFocus()) and self.toggle.isChecked():
             self.window.main_scroll.ensureWidgetVisible(self.toggle, 0, 8)
 
     def leave_panel(self):
@@ -696,16 +811,34 @@ class TransferOverview(QWidget):
         self.sync_busy()
         self.render()
 
+    def open_destination(self, identifier):
+        card = self.cards.get(identifier)
+        if card is not None and card.state == 'complete' and not self.window.closing:
+            pane = self.window.active
+            pane.navigate(Path(card.job['directory']))
+            pane.table.setFocus(Qt.ShortcutFocusReason)
+            self.window.main_scroll.ensureWidgetVisible(pane.table, 0, 8)
+
+    def forget_finished(self, identifier):
+        card = self.cards.get(identifier)
+        if card is None or card.state not in FINISHED_STATES or identifier in self.active or self.window.closing:
+            return
+        # Finished cards are presentation only. History and recovery are owned
+        # by the file engine and untouched here.
+        self.cards.pop(identifier)
+        self.window.settings.remove('transfer_minimized/' + identifier)
+        self.render()
+        card.deleteLater()
+
     def clear_completed(self):
-        removed = []
-        for identifier, card in list(self.cards.items()):
-            if card.state in FINISHED_STATES:
-                self.cards.pop(identifier)
-                removed.append(card)
-                self.window.settings.remove('transfer_minimized/' + identifier)
+        if self.window.closing:
+            return
+        removed = [self.cards.pop(identifier) for identifier, card in list(self.cards.items())
+                   if card.state in FINISHED_STATES and identifier not in self.active]
         self.setVisible(bool(self.cards) or self.keep_open)
         self.reset_view()
         for card in removed:
+            self.window.settings.remove('transfer_minimized/' + card.job['id'])
             card.deleteLater()
 
     def reset_view(self):
@@ -726,8 +859,8 @@ class TransferOverview(QWidget):
         self.filters.setAccessibleName('Übertragungen filtern' if de else 'Filter transfers')
 
         states = TRANSFER_FILTERS[self.filters.value()][2]
-        matching = sorted((card for card in self.cards.values() if not states or card.state in states),
-                          key=lambda card: card.job['created'], reverse=True)
+        matching = self.matching_cards = sorted((card for card in self.cards.values() if not states or card.state in states),
+                                                key=lambda card: card.job['created'], reverse=True)
         page_count = max(1, (len(matching) + PAGE_SIZE - 1) // PAGE_SIZE)
         index = max(0, min(self.page_index, page_count - 1))
         if index != self.page_index:
@@ -742,6 +875,9 @@ class TransferOverview(QWidget):
                 self.rows.insertWidget(row, card)
                 card.show()
             self.visible_cards = shown
+        if self.keyboard_card not in shown:
+            self.keyboard_card = None
+        self.update_card_focus()
 
         self.empty.setText('Keine passenden Übertragungen' if de else 'No matching transfers')
         self.empty.setVisible(not shown)
@@ -778,9 +914,10 @@ class TransferOverview(QWidget):
         self.render_page(counts, de)
         w.queue_label.setToolTip('\n'.join(getattr(row[0], 'label', 'Dateivorgang / File operation') for row in w.operation_queue if row[2] is None))
         w.queue_label.setText(' · '.join(parts[1:] if active else parts) or (f'{len(w.operation_queue)} wartend' if w.operation_queue else ''))
-        w.pause_button.setVisible(bool(active) and not w.closing)
+        can_pause = any(counts[state] for state in ('queued', 'waiting', 'running'))
+        w.pause_button.setVisible(bool(active or can_pause) and not w.closing)
         w.pause_button.setText('Alle pausieren' if de else 'Pause all')
-        w.pause_button.setEnabled(any(card.state == 'running' for card in self.active.values()))
+        w.pause_button.setEnabled(can_pause)
         w.resume_button.setVisible(bool(paused or w.transfers_paused) and not w.closing)
         w.resume_button.setText('Alle fortsetzen' if de else 'Resume all')
         w.resume_button.setEnabled(True)

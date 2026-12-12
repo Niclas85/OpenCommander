@@ -5539,6 +5539,106 @@ def test_transfer_filters_and_clear_completed_remove_obsolete_pages(window, app)
     window.engine.transfers.delete(pending['id'])
 
 
+def test_transfer_keyboard_actions_follow_the_selected_card_and_preserve_files(window, app):
+    left, right = window.panes
+    original = left.directory / 'Grüße.txt'
+    paths = [original, left.directory / 'second.txt', left.directory / 'third.txt']
+    for path in paths[1:]:
+        path.write_text(path.stem)
+    queue = window.transfers
+    window.transfers_paused = True
+    window.activate(left)
+    left.table.setFocus()
+    left.table.selectRow(0)
+    for path in paths:
+        window.transfer(paths=[path], directory=right.directory)
+    first, second, third = (next(card for card in queue.cards.values() if card.job['sources'] == [str(path)])
+                            for path in paths)
+    assert first.state == second.state == third.state == 'queued'
+    QTest.keyClick(left.table, Qt.Key_T, Qt.ControlModifier | Qt.ShiftModifier)
+    wait(app, queue.items.hasFocus)
+    assert queue.keyboard_card is third and third.property('keyboardSelected')
+    QTest.keyClick(queue.items, Qt.Key_P)
+    assert third.state == 'paused' and first.state == second.state == 'queued'
+    QTest.keyClick(queue.items, Qt.Key_P, Qt.ShiftModifier)
+    assert first.state == second.state == third.state == 'paused'
+    assert len(window.engine.transfers.jobs()) == 3
+    # Delete belongs to the queue, including when a toolbar/filter button is focused.
+    QTest.keyClick(queue.items, Qt.Key_Delete)
+    queue.filters.group.button(0).setFocus()
+    QTest.keyClick(queue.filters.group.button(0), Qt.Key_Delete)
+    assert original.is_file() and not window.busy and len(window.engine.transfers.jobs()) == 3
+    queue.focus_panel()
+    QTest.keyClick(queue.items, Qt.Key_Down)
+    assert queue.keyboard_card is second and not third.property('keyboardSelected')
+    QTest.keyClick(queue.items, Qt.Key_Space)
+    assert second.details.isVisible() and not third.details.isVisible()
+    QTest.keyClick(queue.items, Qt.Key_C)
+    wait(app, lambda: second.state == 'cancelled')
+    assert (first.state, third.state) == ('paused', 'paused')
+    assert paths[1].is_file() and not (right.directory / paths[1].name).exists()
+    QTest.keyClick(queue.items, Qt.Key_Delete)
+    assert second.job['id'] not in queue.cards
+    QTest.keyClick(queue.items, Qt.Key_Down)
+    assert queue.keyboard_card is third
+    QTest.keyClick(queue.items, Qt.Key_R)
+    wait(app, lambda: third.state == 'complete')
+    assert first.state == 'paused'
+    QTest.keyClick(queue.items, Qt.Key_R, Qt.ShiftModifier)
+    wait(app, lambda: first.state == 'complete')
+    assert not window.engine.transfers.jobs() and len(window.engine.history) == 2
+    QTest.keyClick(queue.items, Qt.Key_O)
+    wait(app, lambda: left.listed_location == (right.directory, None, ''))
+    assert left.table.hasFocus()
+    QTest.keyClick(left.table, Qt.Key_T, Qt.ControlModifier | Qt.ShiftModifier)
+    QTest.keyClick(queue.items, Qt.Key_Delete, Qt.ControlModifier | Qt.ShiftModifier)
+    assert not queue.cards and len(window.engine.history) == 2
+    for path in (paths[0], paths[2]):
+        assert (right.directory / path.name).read_bytes() == path.read_bytes()
+    QTest.keyClick(queue.items, Qt.Key_Escape)
+    assert left.table.hasFocus()
+    window.actions['undo'].trigger()
+    wait(app, lambda: len(window.engine.history) == 1 and not window.busy)
+    assert not (right.directory / original.name).exists() and original.is_file()
+    assert (right.directory / paths[2].name).read_bytes() == paths[2].read_bytes()
+
+
+def test_transfer_keyboard_selection_crosses_pages_and_ignores_filtered_out_jobs(window, app):
+    from PySide6.QtCore import QPoint
+
+    queue = window.transfers
+    left, right = window.panes
+    window.resize(683, 384)
+    for index in range(51):
+        queue.add(dict(id=f'finished-{index}', created=index, sources=[str(left.directory / f'{index}.txt')],
+                       directory=str(right.directory), status='complete'))
+    paused = queue.add(dict(id='paused', created=52, sources=[str(left.directory / 'Grüße.txt')],
+                            directory=str(right.directory), status='paused'))
+    queue.focus_panel()
+    wait(app, queue.items.hasFocus)
+    assert queue.keyboard_card is paused
+    QTest.keyClick(queue.items, Qt.Key_Up)
+    assert queue.page_index == 1 and queue.keyboard_card.job['id'] == 'finished-0'
+    title = queue.keyboard_card.title
+    for viewport in (queue.scroll.viewport(), window.main_scroll.viewport()):
+        wait(app, lambda: viewport.rect().contains(title.mapTo(viewport, QPoint(1, title.height() // 2))))
+    QTest.keyClick(queue.items, Qt.Key_Up)
+    assert queue.page_index == 1 and queue.keyboard_card.job['id'] == 'finished-1'
+    QTest.keyClick(queue.items, Qt.Key_Up)
+    assert queue.page_index == 0 and queue.keyboard_card.job['id'] == 'finished-2'
+    queue.filters.setValue(2)
+    assert queue.keyboard_card is None and queue.visible_cards == (paused,)
+    QTest.keyClick(queue.items, Qt.Key_Delete)
+    assert len(queue.cards) == 52
+    QTest.keyClick(queue.items, Qt.Key_Down)
+    assert queue.keyboard_card is paused
+    queue.focus_panel('finished-0')
+    assert queue.filters.value() == 0 and queue.page_index == 1
+    assert queue.keyboard_card.job['id'] == 'finished-0'
+    QTest.keyClick(queue.items, Qt.Key_Escape)
+    assert not queue.toggle.isChecked()
+
+
 def test_transfer_parallel_buttons_update_the_scheduler_limit(window, monkeypatch):
     overview = window.transfers
 
