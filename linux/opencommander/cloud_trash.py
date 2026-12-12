@@ -34,20 +34,34 @@ def location(main, path):
     return None
 
 
+def is_pcloud_webdav(uri):
+    return (uri.scheme in ('http', 'https', 'dav', 'davs') and uri.hostname and
+            uri.hostname.removesuffix('.') in ('webdav.pcloud.com', 'ewebdav.pcloud.com'))
+
+
 def alias_roots(main, kind=None):
     from .places_ui import local_provider_kind
     for path in getattr(main, 'local_cloud_places', ()):
         provider = local_provider_kind(path)
         if kind is None or provider in (None, kind):
             yield Path(path)
+    if kind in (None, 'pcloud'):
+        for profile in getattr(main, 'online_profiles', ()):
+            if profile['kind'] != 'webdav' or not isinstance(profile.get('webdav_url'), str):
+                continue
+            try:
+                uri = urlsplit(profile['webdav_url'])
+            except ValueError:
+                continue
+            if is_pcloud_webdav(uri):
+                yield root_for(main, profile)
     for mount in getattr(main, 'integration_locations', ()):
         if not mount.get('path'):
             continue
         try:
             uri = urlsplit(mount['id'])
             provider = {'google-drive': 'drive', 'onedrive': 'onedrive'}.get(uri.scheme)
-            if (uri.scheme in ('dav', 'davs') and uri.hostname and
-                    uri.hostname.removesuffix('.') in ('webdav.pcloud.com', 'ewebdav.pcloud.com')):
+            if is_pcloud_webdav(uri):
                 provider = 'pcloud'
         except (KeyError, ValueError):
             continue

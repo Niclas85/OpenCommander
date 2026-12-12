@@ -446,3 +446,37 @@ def test_new_mount_limits_retry_wait_without_writeback(tmp_path, monkeypatch):
     assert command[command.index('--low-level-retries') + 1] == '2'
     assert command[command.index('--timeout') + 1] == '20s'
     assert command[command.index('--vfs-cache-mode') + 1] == 'off'
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Managed WebDAV is enabled on Linux')
+def test_webdav_mount_refuses_endpoint_changes_and_keeps_tls_enabled(tmp_path, monkeypatch):
+    main = SimpleNamespace(state_dir=tmp_path / 'state', server_secrets={'oc_fixture': 'webdav-token'})
+    config = online_ui.private_config(main.state_dir)
+    section, extra = online_ui.server.webdav_settings('https://nas.example.org/test/', '', 'token')
+    profile = dict(id='oc_fixture', kind='webdav', **extra)
+    calls = []
+
+    def launch(command, **kwargs):
+        calls.append((command, kwargs['env']))
+        return SimpleNamespace(returncode=0)
+
+    runtime = online_ui.rclone_runtime
+    monkeypatch.setattr(runtime, 'ensure_cloud_backend', lambda cancel: '/fixture/rclone')
+    monkeypatch.setattr(online_ui.subprocess, 'run', launch)
+    monkeypatch.setattr(online_ui.shutil, 'which', lambda name: '/fixture/' + name)
+    monkeypatch.setattr(online_ui, 'remote_location', lambda path: bool(calls))
+    from opencommander import provider_mounts
+    monkeypatch.setattr(provider_mounts, 'register', lambda path: None)
+
+    online_ui.server.write_config(config, 'oc_fixture', dict(section, url='https://unrelated.example.org/'))
+    with pytest.raises(RuntimeError, match='Saved WebDAV configuration changed'):
+        online_ui.mount_profile(main, profile, threading.Event())
+    assert not calls
+
+    online_ui.server.write_config(config, 'oc_fixture', section)
+    assert online_ui.mount_profile(main, profile, threading.Event()) == online_ui.mount_path(main.state_dir, 'oc_fixture')
+    (command, env), = calls
+    assert command[0] == '/fixture/rclone' and 'oc_fixture:' in command
+    assert all(flag in command for flag in online_ui.server.WEBDAV_TLS_FLAGS)
+    assert 'webdav-token' not in str(command) and 'webdav-token' not in config.read_text()
+    assert env['RCLONE_CONFIG_OC_FIXTURE_BEARER_TOKEN'] == 'webdav-token'

@@ -8,14 +8,22 @@ import re
 import struct
 import subprocess
 import tempfile
+from urllib.parse import urlsplit
 
 from .desktop import host_environment
 from . import rclone_runtime
 
-SERVER_KINDS = ('sftp', 'ftp', 'ftps')
+SERVER_KINDS = ('sftp', 'ftp', 'ftps', 'webdav')
+WEBDAV_TLS_FLAGS = ('--no-check-certificate=false', '--webdav-auth-redirect=false')
+
+
+class WebDAVAuthenticationError(RuntimeError):
+    authentication = True
 
 
 def settings(kind, host, port, user, mode, key='', directory=''):
+    if kind == 'webdav':
+        return webdav_settings(host, user, mode)
     host, user, directory = host.strip(), user.strip(), directory.strip()
     if kind not in SERVER_KINDS or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.:-]*', host):
         raise ValueError('Server ohne Protokoll/Pfad eingeben, z. B. nas.example.org / Enter a host name only')
@@ -67,6 +75,80 @@ def settings(kind, host, port, user, mode, key='', directory=''):
                      'remote_directory': directory, 'server_login': True}
 
 
+def webdav_settings(address, user, mode):
+    from .integrations import network_address
+
+    try:
+        url = urlsplit(network_address(address, 'davs'))
+        if url.scheme not in ('davs', 'dav') or url.username is not None:
+            raise ValueError()
+    except ValueError:
+        raise ValueError('HTTPS-Adresse ohne Zugangsdaten eingeben. / Enter an HTTPS address without credentials.') from None
+    user = user.strip()
+    valid_user = user and ':' not in user and not any(ord(char) < 32 or ord(char) == 127 for char in user)
+    if mode not in ('password', 'token') or (mode == 'password' and not valid_user):
+        raise ValueError('WebDAV benötigt Benutzer und Passwort oder ein Token. / Enter a WebDAV user and password or a token.')
+    scheme = 'https' if url.scheme == 'davs' else 'http'
+    host = url.hostname
+    authority = f'[{host}]' if ':' in host else host
+    if url.port not in (None, 443 if scheme == 'https' else 80):
+        authority += f':{url.port}'
+    endpoint = url._replace(scheme=scheme, netloc=authority, path=url.path.rstrip('/') + '/').geturl()
+    account = user if mode == 'password' else ''
+    section = dict(type='webdav', url=endpoint, user=account, vendor='other', auth_redirect='false')
+    extra = dict(server_login=True, auth_mode=mode, secret_required=True, remote_directory='',
+                 webdav_url=endpoint, webdav_user=account)
+    return section, extra
+
+
+def webdav_credentials(env, executable, identifier, mode, secret):
+    # Inherited rclone flags can disable TLS or add credentials/headers.
+    env = {key: value for key, value in env.items() if not key.upper().startswith('RCLONE_')}
+    prefix = f'RCLONE_CONFIG_{identifier.upper()}_'
+    if not secret or any(ord(char) < 32 or ord(char) == 127 for char in secret):
+        raise ValueError('Gültiges WebDAV-Passwort oder Token eingeben. / Enter a valid WebDAV password or token.')
+    if mode == 'token':
+        env[prefix + 'BEARER_TOKEN'] = secret
+    else:
+        result = subprocess.run([executable, 'obscure', '-'], input=secret + '\n',
+                                capture_output=True, text=True, env=env, timeout=10)
+        if result.returncode or not result.stdout.strip():
+            raise RuntimeError('WebDAV-Anmeldung konnte nicht vorbereitet werden. / Could not prepare WebDAV login.')
+        env[prefix + 'PASS'] = result.stdout.strip()
+    return env
+
+
+def check_webdav(executable, profile, section, secret, cancel):
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    identifier = profile['id']
+    env = webdav_credentials(host_environment(), executable, identifier, profile['auth_mode'], secret)
+    env.update({f'RCLONE_CONFIG_{identifier.upper()}_{key.upper()}': value for key, value in section.items()})
+    command = [executable, '--config', os.devnull, '--ask-password=false', *WEBDAV_TLS_FLAGS,
+               'lsjson', '--no-mimetype', '--no-modtime', '--contimeout', '5s', '--timeout', '8s',
+               '--low-level-retries', '1', '--retries', '1', '--', identifier + ':']
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    try:
+        result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.PIPE, text=True, env=env, timeout=18)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError('WebDAV antwortet nicht rechtzeitig. / WebDAV server timed out.') from None
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    if result.returncode:
+        raise webdav_error(result.stderr)
+
+
+def webdav_error(stderr):
+    error = stderr.lower()
+    if re.search(r'\b(401|403)\b', error) or 'unauthorized' in error or 'forbidden' in error:
+        return WebDAVAuthenticationError('WebDAV-Zugriff abgelehnt. Zugangsdaten und Rechte prüfen. / WebDAV access denied.')
+    if 'x509:' in error or 'certificate' in error:
+        return RuntimeError('WebDAV-Zertifikat konnte nicht geprüft werden. / Could not verify the WebDAV certificate.')
+    return RuntimeError('WebDAV-Ordner nicht erreichbar. Adresse und Freigabe prüfen. / WebDAV folder unavailable.')
+
+
 def write_config(path, identifier, section):
     if not re.fullmatch(r'oc_[A-Za-z0-9]+', identifier):
         raise ValueError('Invalid profile')
@@ -113,7 +195,10 @@ def credential_environment(main, profile):
         secret = keyring(main.state_dir, profile['id'], 'lookup')
     mode = profile.get('auth_mode')
     if secret is None and profile.get('secret_required', mode == 'password'):
-        raise RuntimeError('Anmeldung benötigt: „Erneut anmelden“ wählen / Sign in again to enter credentials')
+        error = WebDAVAuthenticationError if profile.get('kind') == 'webdav' else RuntimeError
+        raise error('Anmeldung benötigt: „Erneut anmelden“ wählen / Sign in again to enter credentials')
+    if profile.get('kind') == 'webdav':
+        return webdav_credentials(env, rclone_runtime.binary(), profile['id'], mode, secret)
     if profile.get('agent_key'):
         if os.name == 'nt':
             from cryptography.hazmat.primitives import serialization

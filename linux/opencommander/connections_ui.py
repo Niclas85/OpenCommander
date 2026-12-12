@@ -122,6 +122,9 @@ class ConnectionsDialog(QDialog):
         self.remember = QCheckBox(self.t('SMB-Freigabe unter Orte speichern', 'Save the SMB share in Locations'))
         self.remember.setChecked(True)
         layout.addWidget(self.remember)
+        self.webdav_login = QPushButton(self.t('WebDAV-Anmeldung in OpenCommander …', 'WebDAV sign-in in OpenCommander …'))
+        self.webdav_login.clicked.connect(self.open_webdav_setup)
+        layout.addWidget(self.webdav_login)
         self.smb_login = QCheckBox(self.t('Zugangsdaten in OpenCommander eingeben', 'Enter credentials in OpenCommander'))
         layout.addWidget(self.smb_login)
         self.smb_fields = QWidget()
@@ -451,6 +454,7 @@ class ConnectionsDialog(QDialog):
         except ValueError:
             uri = ''
         address = urlsplit(uri)
+        self.webdav_login.setVisible(os.name != 'nt' and address.scheme in ('dav', 'davs'))
         smb = os.name != 'nt' and address.scheme == 'smb'
         endpoint = (address.hostname, address.port or 445) if smb else None
         if endpoint != self.smb_endpoint or not self.smb_login.isChecked():
@@ -468,6 +472,17 @@ class ConnectionsDialog(QDialog):
         self.smb_password.clear()
         self.smb_store_secret.setChecked(False)
         self.network_form_changed()
+
+    def open_webdav_setup(self):
+        if self.pending or self.main.closing:
+            return
+        self.main.online_locations()
+        dialog = self.main.online_dialog
+        if not dialog.pending:
+            dialog.start_new('webdav')
+            dialog.server_form.host.setText(self.address.text().strip())
+            dialog.activateWindow()
+            dialog.server_form.user.setFocus()
 
     def network_request(self):
         return (self.protocol.currentData(), self.address.text(), self.smb_login.isChecked(),

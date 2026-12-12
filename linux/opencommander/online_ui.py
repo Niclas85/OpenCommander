@@ -16,6 +16,7 @@ import re
 import queue
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 from PySide6.QtCore import Qt, Signal, Slot, QUrl, QTimer
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
@@ -33,6 +34,8 @@ PROVIDERS = [('OneDrive online', 'onedrive'), ('Google Drive online', 'drive'),
              ('Dropbox online', 'dropbox'), ('iCloud Drive online', 'iclouddrive'),
              ('pCloud online', 'pcloud'),
              ('FTP', 'ftp'), ('FTPS (TLS)', 'ftps'), ('SSH / SFTP', 'sftp')]
+if os.name != 'nt':
+    PROVIDERS.append(('WebDAV (HTTPS)', 'webdav'))
 
 
 def automatic_auth_answer(kind, option):
@@ -344,6 +347,11 @@ def _mount_profile(main, profile, cancel):
     settings = configparser.ConfigParser(interpolation=None)
     settings.read(config)
     section = settings[profile['id']]
+    webdav = profile['kind'] == 'webdav'
+    if webdav:
+        expected, _ = server.webdav_settings(profile['webdav_url'], profile['webdav_user'], profile['auth_mode'])
+        if dict(section) != expected or profile.get('remote_directory'):
+            raise RuntimeError('Gespeichertes WebDAV-Profil wurde geändert. / Saved WebDAV configuration changed.')
     if profile['kind'] == 'ftps' and (section.get('explicit_tls') != 'true' or
                                      section.get('tls', 'false') == 'true' or
                                      section.get('no_check_certificate', 'false') == 'true'):
@@ -359,7 +367,10 @@ def _mount_profile(main, profile, cancel):
         register(mount)
         return mount
     mount.mkdir(parents=True, mode=0o700, exist_ok=True)
-    if not rclone_runtime.binary() or not (shutil.which('fusermount3') or shutil.which('fusermount')):
+    if not (shutil.which('fusermount3') or shutil.which('fusermount')):
+        raise RuntimeError('rclone und FUSE benötigt / rclone and FUSE required')
+    executable = rclone_runtime.ensure_cloud_backend(cancel) if webdav else rclone_runtime.binary()
+    if not executable:
         raise RuntimeError('rclone und FUSE benötigt / rclone and FUSE required')
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
@@ -368,7 +379,8 @@ def _mount_profile(main, profile, cancel):
     env = server.credential_environment(main, profile)
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
-    result = subprocess.run([rclone_runtime.binary(), '--config', str(config), 'mount', profile['id'] + ':' + profile.get('remote_directory', ''), str(mount),
+    security_flags = server.WEBDAV_TLS_FLAGS if webdav else ()
+    result = subprocess.run([executable, '--config', str(config), *security_flags, 'mount', profile['id'] + ':' + profile.get('remote_directory', ''), str(mount),
                              '--daemon', '--daemon-wait', '15s', '--vfs-cache-mode', 'off',
                              '--dir-cache-time', '5s', '--contimeout', '10s', '--timeout', '20s',
                              # Avoid ten internal attempts keeping a FUSE read blocked
@@ -376,6 +388,8 @@ def _mount_profile(main, profile, cancel):
                              '--low-level-retries', '2', '--retries', '1',
                              '--umask', '077'], capture_output=True, timeout=25, env=env)
     if result.returncode or not remote_location(mount):
+        if result.returncode and webdav:
+            raise server.webdav_error(result.stderr.decode('utf-8', errors='replace'))
         if result.returncode and profile['kind'] in CLOUD_KINDS:
             from .cloud_listing import provider_error
             stderr = getattr(result, 'stderr', b'').decode('utf-8', errors='replace')
@@ -571,6 +585,11 @@ class OnlineDialog(QDialog):
         if kind is not None:
             self.provider.setCurrentIndex(self.provider.findData(kind))
         self.provider_changed()
+        if self.provider.currentData() == 'webdav':
+            self.name.clear()
+            self.server_form.host.clear()
+            self.server_form.user.clear()
+            self.server_form.mode.setCurrentIndex(self.server_form.mode.findData('password'))
 
     def reload(self, select_id=None):
         current = self.saved.currentData()
@@ -724,21 +743,46 @@ class OnlineDialog(QDialog):
                 'FTP sendet Passwort und Dateien unverschlüsselt. Besser SFTP oder FTPS verwenden. Trotzdem verbinden? / FTP is unencrypted. Continue?',
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
             return
+        webdav = kind == 'webdav'
+        if webdav:
+            endpoint = urlsplit(section['url'])
+            default_name = 'WebDAV — ' + endpoint.netloc + endpoint.path.rstrip('/')
+        else:
+            default_name = section['user'] + '@' + section['host']
         profile = dict(id=self.server_form.identifier or 'oc_' + uuid.uuid4().hex,
-                       name=self.name.text().strip() or section['user'] + '@' + section['host'], kind=kind, **extra)
+                       name=self.name.text().strip() or default_name, kind=kind, **extra)
+        secret = self.server_form.secret.text()
+        existing_secret = self.server_form.existing_secret
+        if webdav:
+            identity = ('webdav_url', 'webdav_user', 'auth_mode')
+            matching = [row for row in self.main.online_profiles if row['kind'] == 'webdav' and
+                        all(profile[key] == row.get(key) for key in identity)]
+            if self.server_form.identifier:
+                if not any(row['id'] == profile['id'] for row in matching) or (extra['auth_mode'] == 'token' and secret):
+                    # A different endpoint or bearer identity must not retarget queued work.
+                    profile['id'] = 'oc_' + uuid.uuid4().hex
+                    profile['name'] += ' (neue Anmeldung)' if self.de else ' (new sign-in)'
+                    existing_secret = False
+            elif extra['auth_mode'] == 'password' and len(matching) == 1:
+                self.reload(matching[0]['id'])
+                self.status.setText('Dieser WebDAV-Zugang ist bereits gespeichert. Wähle «Öffnen» oder «Erneut anmelden».'
+                                    if self.de else 'This WebDAV connection is already saved. Choose Open or Sign in again.')
+                return
         if remote_location(mount_path(self.main.state_dir, profile['id'])):
             self.status.setText('Vor Änderungen an der Anmeldung bitte Trennen wählen / Disconnect before editing login')
             return
-        secret = self.server_form.secret.text()
-        existing_secret = self.server_form.existing_secret
         if any(c in secret for c in '\r\n\x00'):
             self.status.setText('Passwort/Passphrase darf keinen Zeilenumbruch enthalten / Credentials cannot contain newlines')
             return
         remember = self.server_form.remember.isChecked() and extra['auth_mode'] != 'agent'
         use_existing = not secret and existing_secret and self.server_form.loaded_mode == extra['auth_mode']
         if extra['secret_required'] and not secret and not use_existing:
-            self.status.setText('Passwort/Passphrase eingeben / Enter password or passphrase')
+            self.status.setText('Zugriffstoken eingeben / Enter access token' if extra['auth_mode'] == 'token' else
+                                'Passwort/Passphrase eingeben / Enter password or passphrase')
             return
+        target_pane = self.main.active
+        generation = target_pane.generation
+
         def save_and_open():
             def save():
                 if self.cancel.is_set():
@@ -746,6 +790,9 @@ class OnlineDialog(QDialog):
                 password = server.keyring(self.main.state_dir, profile['id'], 'lookup') if use_existing else secret
                 if password is None and extra['auth_mode'] != 'agent':
                     raise RuntimeError('Passwort/Passphrase erneut eingeben / Enter credentials again')
+                if webdav:
+                    executable = rclone_runtime.ensure_cloud_backend(self.cancel)
+                    server.check_webdav(executable, profile, section, password, self.cancel)
                 if remember:
                     server.keyring(self.main.state_dir, profile['id'], 'store', password)
                 elif existing_secret:
@@ -768,10 +815,13 @@ class OnlineDialog(QDialog):
                 self.server_form.existing_secret = remember
                 self.server_form.loaded_mode = profile['auth_mode']
                 self.server_form.secret.setPlaceholderText('Leer = gespeicherte Anmeldung verwenden' if remember else '')
-                pane = self.main.active
-                self.work(lambda: mount_profile(self.main, profile, self.cancel),
-                          lambda path: (self.main.connection_opened(path, pane),
-                                        self.status.setText('Verbunden: ' + profile['name'])))
+                def opened(path):
+                    if self.main.active is target_pane and target_pane.generation == generation:
+                        self.main.connection_opened(path, target_pane)
+                    else:
+                        self.main.update_places()
+                    self.status.setText('Verbunden: ' + profile['name'])
+                self.work(lambda: mount_profile(self.main, profile, self.cancel), opened)
             self.work(save, saved)
         if kind != 'sftp':
             save_and_open()
@@ -982,6 +1032,11 @@ class OnlineDialog(QDialog):
                               '4. Complete setup; after restarting, open the saved location on the left.\n'
                               'iCloud uses this assistant instead of browser sign-in. Apple may request another code after session expiry. '
                               'Each user connects their own account; credentials stay in the private local profile.')
+        elif kind == 'webdav':
+            self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
+            self.help.setText('HTTPS-Adresse und Zugangsdaten eingeben. Das Passwort oder Token kann im Schlüsselbund gespeichert werden.'
+                              if self.de else
+                              'Enter the HTTPS address and credentials. You can save the password or token in the keyring.')
         else:
             self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
             self.help.setText('Server, Benutzer und Anmeldung eingeben. SFTP ist verschlüsselt und unterstützt Passwort, SSH-Key und SSH-Agent. '

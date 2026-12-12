@@ -9,6 +9,43 @@ from opencommander import server_connections as server
 from opencommander.online_ui import private_config, ssh_fingerprints, save_hostkeys
 
 
+@pytest.mark.parametrize('url', ['http://example.org/dav', 'https://user@example.org/dav',
+                                'https://example.org/dav?token=bad', 'sftp://example.org/dav'])
+def test_managed_webdav_requires_an_authenticated_url_without_url_credentials(url):
+    with pytest.raises(ValueError, match='HTTPS'):
+        server.webdav_settings(url, 'fixture', 'password')
+
+
+def test_managed_webdav_preflight_isolated_and_does_not_echo_authentication(monkeypatch):
+    import threading
+
+    section, options = server.webdav_settings('https://NAS.example.org:443/team', 'fixture', 'password')
+    assert section == dict(type='webdav', url='https://nas.example.org/team/', auth_redirect='false',
+                           user='fixture', vendor='other')
+    profile = dict(id='oc_fixture', **options)
+    calls = []
+    monkeypatch.setenv('RCLONE_NO_CHECK_CERTIFICATE', 'true')
+    monkeypatch.setenv('RCLONE_WEBDAV_AUTH_REDIRECT', 'true')
+
+    def subprocess_run(argv, **kwargs):
+        calls.append((argv, kwargs))
+        if argv[1:] == ['obscure', '-']:
+            return SimpleNamespace(returncode=0, stdout='obscured-fixture')
+        return SimpleNamespace(returncode=1, stderr='401 Unauthorized secret-fixture')
+
+    monkeypatch.setattr(server.subprocess, 'run', subprocess_run)
+    with pytest.raises(server.WebDAVAuthenticationError, match='WebDAV access denied') as issue:
+        server.check_webdav('rclone-fixture', profile, section, 'secret-fixture', threading.Event())
+    assert 'secret-fixture' not in str(issue.value)
+    arguments, request = calls[1]
+    assert 'secret-fixture' not in str(arguments)
+    assert '--no-check-certificate=false' in arguments and '--webdav-auth-redirect=false' in arguments
+    assert 'RCLONE_NO_CHECK_CERTIFICATE' not in request['env']
+    assert 'RCLONE_WEBDAV_AUTH_REDIRECT' not in request['env']
+    assert request['env']['RCLONE_CONFIG_OC_FIXTURE_PASS'] == 'obscured-fixture'
+    assert calls[0][1]['input'] == 'secret-fixture\n'
+
+
 def test_settings_validate_and_disable_remote_shell(tmp_path):
     section, profile = server.settings('sftp', 'nas.example.org', 22, 'alice', 'password')
     assert Path(section['known_hosts_file']).parts[-2:] == ('.ssh', 'known_hosts')

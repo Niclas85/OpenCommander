@@ -2785,8 +2785,12 @@ class MainWindow(QMainWindow):
             return
         if (profile.get('server_login') and profile.get('secret_required', profile.get('auth_mode') == 'password')
                 and not profile.get('remember_secret') and identifier not in self.server_secrets):
+            token = profile.get('kind') == 'webdav' and profile.get('auth_mode') == 'token'
             if restored:
-                pane.show_connection_error(self.tr_key('saved_location_credentials'))
+                pane.show_connection_error(self.tr_key('saved_location_credentials'), repair=token)
+                return
+            if token:
+                self.edit_online_profile(profile)
                 return
             secret, accepted = QInputDialog.getText(self, profile['name'],
                 'Passwort / Passphrase' if self.language == 'de' else 'Password / Passphrase', QLineEdit.Password)
@@ -2814,7 +2818,8 @@ class MainWindow(QMainWindow):
                 for target, _, from_tab in requested:
                     if from_tab:
                         target.show_connection_error(str(error), repair=needs_repair)
-                if isinstance(error, CloudSetupError) and any(not from_tab for _, _, from_tab in requested):
+                if (isinstance(error, CloudSetupError) or (profile.get('kind') == 'webdav' and needs_repair)) and any(
+                        not from_tab for _, _, from_tab in requested):
                     self.online_locations()
                     dialog = self.online_dialog
                     if not dialog.pending:

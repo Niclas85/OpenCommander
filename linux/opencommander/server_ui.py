@@ -26,9 +26,11 @@ class ServerForm(QWidget):
         self.user = QLineEdit()
         form.addRow('Benutzer' if de else 'User', self.user)
         self.mode = QComboBox()
-        self.mode.addItem('Passwort' if de else 'Password', 'password')
-        self.mode.addItem('Private SSH-Schlüsseldatei' if de else 'Private SSH key file', 'key')
-        self.mode.addItem('SSH-Agent (bereits geladene Schlüssel)' if de else 'SSH agent (loaded keys)', 'agent')
+        self.auth_options = dict(password='Passwort' if de else 'Password',
+                                 key='Private SSH-Schlüsseldatei' if de else 'Private SSH key file',
+                                 agent='SSH-Agent (bereits geladene Schlüssel)' if de else 'SSH agent (loaded keys)',
+                                 token='Zugriffstoken' if de else 'Access token')
+        self.mode.addItem(self.auth_options['password'], 'password')
         form.addRow('Anmeldung' if de else 'Authentication', self.mode)
         self.key_row = QWidget()
         row = QHBoxLayout(self.key_row)
@@ -43,12 +45,12 @@ class ServerForm(QWidget):
         self.secret.setEchoMode(QLineEdit.Password)
         self.secret_label = 'Passwort / Key-Passphrase' if de else 'Password / key passphrase'
         form.addRow(self.secret_label, self.secret)
-        self.remember = QCheckBox('Passwort/Passphrase im Linux-Schlüsselbund speichern' if de else
-                                 'Save password/passphrase in Linux keyring')
+        self.storage_label = 'Passwort/Passphrase im Linux-Schlüsselbund speichern' if de else 'Save password/passphrase in Linux keyring'
         from .platform_support import WINDOWS
         if WINDOWS:
-            self.remember.setText('Passwort/Passphrase in Windows-Anmeldeinformationen speichern' if de else
+            self.storage_label = ('Passwort/Passphrase in Windows-Anmeldeinformationen speichern' if de else
                                   'Save password/passphrase in Windows Credential Manager')
+        self.remember = QCheckBox(self.storage_label)
         form.addRow(self.remember)
         self.directory = QLineEdit()
         self.directory.setPlaceholderText('Leer = Benutzerordner; z. B. /volume1/Daten' if de else
@@ -56,6 +58,8 @@ class ServerForm(QWidget):
         form.addRow('Startordner' if de else 'Initial folder', self.directory)
         for field in (self.host, self.port, self.user, self.mode, self.key, self.secret, self.directory):
             field.setMinimumHeight(34)
+        self.host.textChanged.connect(self.clear_webdav_credentials)
+        self.user.textChanged.connect(self.clear_webdav_credentials)
         self.mode.currentIndexChanged.connect(self.authentication_changed)
         self.authentication_changed()
 
@@ -66,12 +70,26 @@ class ServerForm(QWidget):
 
     def authentication_changed(self):
         mode = self.mode.currentData()
+        self.clear_webdav_credentials()
         self.key_row.setVisible(mode == 'key')
         self.layout().labelForField(self.key_row).setVisible(mode == 'key')
         self.secret.setEnabled(mode != 'agent')
         self.remember.setEnabled(mode != 'agent')
+        self.user.setEnabled(mode != 'token')
+        self.layout().labelForField(self.secret).setText(
+            self.auth_options['token'] if mode == 'token' else
+            self.auth_options['password'] if self.profile_kind == 'webdav' else self.secret_label)
+        self.remember.setText(
+            ('Anmeldedaten im Schlüsselbund speichern' if self.owner.de else 'Save credentials in keyring')
+            if self.profile_kind == 'webdav' else self.storage_label)
         if mode == 'agent':
             self.secret.clear()
+            self.remember.setChecked(False)
+
+    def clear_webdav_credentials(self):
+        if self.profile_kind == 'webdav':
+            self.secret.clear()
+            self.secret.setPlaceholderText('')
             self.remember.setChecked(False)
 
     def protocol_changed(self, kind):
@@ -81,17 +99,30 @@ class ServerForm(QWidget):
             self.secret.clear()
             self.secret.setPlaceholderText('')
         self.profile_kind = kind
-        self.mode.setEnabled(kind == 'sftp')
-        if kind != 'sftp':
-            self.mode.setCurrentIndex(0)
+        webdav = kind == 'webdav'
+        options = ('password', 'key', 'agent') if kind == 'sftp' else ('password', 'token') if webdav else ('password',)
+        previous = self.mode.currentData()
+        self.mode.blockSignals(True)
+        self.mode.clear()
+        for mode in options:
+            self.mode.addItem(self.auth_options[mode], mode)
+        self.mode.setCurrentIndex(max(0, self.mode.findData(previous)))
+        self.mode.blockSignals(False)
+        self.mode.setEnabled(len(options) > 1)
+        self.host.setPlaceholderText('https://nas.example.org/dav/' if webdav else 'nas.example.org')
+        self.layout().labelForField(self.host).setText('HTTPS' if webdav else 'Server')
+        for field in (self.port, self.directory):
+            field.setVisible(not webdav)
+            self.layout().labelForField(field).setVisible(not webdav)
         self.port.setValue(22 if kind == 'sftp' else 21)
+        self.authentication_changed()
 
     def load(self, profile):
         parser = configparser.ConfigParser(interpolation=None)
         parser.read(self.owner.config)
         section = parser[profile['id']]
         self.identifier = profile['id']
-        self.host.setText(section.get('host', ''))
+        self.host.setText(section.get('url', '') if profile['kind'] == 'webdav' else section.get('host', ''))
         self.port.setValue(section.getint('port', 22 if profile['kind'] == 'sftp' else 21))
         self.user.setText(section.get('user', ''))
         mode = profile.get('auth_mode', 'key' if section.get('key_file') else

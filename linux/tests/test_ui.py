@@ -1126,6 +1126,99 @@ def test_connections_webdav_mount_result(window, app, monkeypatch, tmp_path, pat
         dialog.close()
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Managed WebDAV is enabled on Linux')
+@pytest.mark.parametrize('mode', ['password', 'token'])
+def test_managed_webdav_signup_verifies_credentials_before_saving(window, app, monkeypatch, tmp_path, mode):
+    import json
+    from types import SimpleNamespace
+    from opencommander import cloud_trash, integrations, online_ui, rclone_runtime, server_connections
+
+    root = tmp_path / 'WebDAV'
+    root.mkdir()
+    (root / 'Prüfung.txt').write_bytes(b'isolated WebDAV test data')
+    calls = []
+    wrong = 'fixture-wrong'
+    correct = 'fixture-correct'
+    endpoint = 'https://ewebdav.pcloud.com/remote/'
+
+    def verify(executable, profile, section, secret, cancel):
+        assert executable == 'fixture-rclone' and not cancel.is_set()
+        assert profile['kind'] == 'webdav' and profile['auth_mode'] == mode
+        assert section['url'] == endpoint and section['user'] == ('test-user' if mode == 'password' else '')
+        calls.append(('verify', secret))
+        if secret == wrong:
+            raise server_connections.webdav_error('Unauthorized')
+
+    def keyring(state, identifier, action, secret=None):
+        assert state == window.state_dir
+        assert identifier.startswith('oc_')
+        calls.append((action, secret))
+
+    monkeypatch.setattr(integrations, 'invoke', lambda *args: [])
+    monkeypatch.setattr(rclone_runtime, 'ensure_cloud_backend', lambda cancel: 'fixture-rclone')
+    monkeypatch.setattr(server_connections, 'check_webdav', verify)
+    monkeypatch.setattr(server_connections, 'keyring', keyring)
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *args: root)
+    right = window.panes[1]
+    window.activate(right)
+    window.connections()
+    connections = window.connections_dialog
+    wait(app, lambda: not connections.pending)
+    connections.protocol.setCurrentIndex(connections.protocol.findData('davs'))
+    connections.address.setText(endpoint.rstrip('/'))
+    assert connections.webdav_login.isVisible()
+    connections.webdav_login.click()
+    dialog = window.online_dialog
+    form = dialog.server_form
+    assert dialog.provider.currentData() == 'webdav' and form.host.text() == endpoint.rstrip('/')
+    form.mode.setCurrentIndex(form.mode.findData(mode))
+    if mode == 'password':
+        form.user.setText('test-user')
+    assert form.user.isEnabled() == (mode == 'password')
+    form.secret.setText(wrong)
+    form.remember.setChecked(True)
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert 'WebDAV access denied' in dialog.status.text()
+    assert calls == [('verify', wrong)]
+    assert not window.online_profiles and not dialog.config.read_text()
+
+    form.secret.setText(correct)
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending and right.directory == root)
+    assert calls == [('verify', wrong), ('verify', correct), ('store', correct)]
+    profile, = window.online_profiles
+    assert profile['webdav_url'] == endpoint and profile['remember_secret']
+    assert all(secret not in dialog.config.read_text() + json.dumps(window.online_profiles)
+               for secret in (wrong, correct))
+    alias = online_ui.mount_path(window.state_dir, profile['id'])
+    assert alias in cloud_trash.alias_roots(window, 'pcloud')
+    entry = SimpleNamespace(path=alias / 'Prüfung.txt', cloud_stamp=None)
+    assert cloud_trash.needs_provider_trash(window, entry)
+
+    if mode == 'password':
+        dialog.start_new('webdav')
+        form.host.setText(endpoint)
+        form.user.setText('test-user')
+        dialog.next_button.click()
+        assert not dialog.pending and window.online_profiles == [profile]
+        assert dialog.saved.currentData() == profile
+    else:
+        # A session-only bearer cannot be replaced under the old profile ID.
+        profile['remember_secret'] = False
+        window.server_secrets.clear()
+        dialog.reload(profile['id'])
+        window.open_online_profile(profile)
+        assert dialog.isVisible() and form.mode.currentData() == 'token'
+        assert not dialog.pending and not form.secret.text()
+        form.secret.setText(correct)
+        dialog.next_button.click()
+        wait(app, lambda: not dialog.pending)
+        assert len(window.online_profiles) == 2
+        assert window.online_profiles[0] == profile
+        assert window.online_profiles[1]['id'] != profile['id']
+
+
 def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tmp_path):
     from opencommander import integrations
     from opencommander.connections_ui import ConnectionsDialog

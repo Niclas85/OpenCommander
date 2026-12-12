@@ -438,10 +438,12 @@ und fehlendem Zugriff zeigt die App den nächsten Einrichtungsschritt.
 
 Unter **Verbindungen** lassen sich Netzlaufwerke über IP-Adresse, Domain oder
 vollständige Adresse öffnen. Für WebDAV wähle **WebDAV (HTTPS)** und gib zum
-Beispiel `https://server/pfad/` ein. Eine eindeutig passende WebDAV-Freigabe
-wird auch bei fehlendem abschliessendem Schrägstrich wiederverwendet. GVFS
-fragt die Zugangsdaten im Systemdialog ab. Unverschlüsseltes WebDAV ist nur
-für eine lokale Testadresse auf Loopback zulässig.
+Beispiel `https://server/pfad/` ein. **WebDAV-Anmeldung in OpenCommander …**
+prüft ein Passwort oder Zugriffstoken vor dem Speichern. Auf Wunsch übernimmt
+der Linux-Schlüsselbund die Anmeldedaten. Die direkte Einbindung verwendet
+FUSE und rclone. Über **Netzlaufwerk verbinden** fragt GVFS die Zugangsdaten
+im Systemdialog ab und verwendet eine eindeutig passende Einbindung wieder.
+Unverschlüsseltes WebDAV ist nur für eine lokale Testadresse zulässig.
 
 Auf gewöhnlichen WebDAV-Freigaben legt **Entfernen** die Datei zur
 Wiederherstellung auf derselben Freigabe ab. Für pCloud verwende den Ort
