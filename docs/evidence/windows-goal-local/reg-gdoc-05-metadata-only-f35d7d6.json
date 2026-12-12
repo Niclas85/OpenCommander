@@ -1,0 +1,182 @@
+{
+  "windows_package": {
+    "commit": "f35d7d6",
+    "files": 677,
+    "zip_sha256": "01c265a0575f9be3ebab9570b764f167b94e5851bd125f49aaa91ca4c380c749",
+    "zip_bytes": 115251644,
+    "exe_sha256": "5072299ddadb9dda5888e3a1d79f56e879bc936aa93e986457e57fed87c67b39",
+    "manifest_sha256": "dfd515be4061058967ec0675391231aa61eecb227225b0b1600fdb9bc7df5a16"
+  },
+  "exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "winfsp_709_retest": {
+    "window_commit": "f35d7d6",
+    "ordinary_removal": {
+      "dialog": {
+        "title": "Delete",
+        "text": "Move the selected items to OpenCommander recovery folders? Use Undo to restore them. This does not use the system Trash.\nGr\u00fc\u00dfe f\u00fcr WebDAV.txt"
+      },
+      "history_label": "trash"
+    },
+    "ordinary_undo": {
+      "reopened": true,
+      "restored": true
+    },
+    "sha256": "41d5ebfb9cdf435b6b7ebbc6bf3ed8e3595e5a0629deaf0d80a9cc49dc7366ad",
+    "control_sha256": "4808924f77c9a50eb21e03b428ebd90f68f3d14a977c8d12c05ddc67a827eafb",
+    "pcloud_scheduler": {
+      "mounted_alias_blocked_before_provider_call": true,
+      "alias_completed_after_release": true,
+      "independent_before_sha256": "1dc80e9448ea4bc7f589776fd11a71f400d68e1af1445be4fd5bdb0bb5aa854f",
+      "independent_during_sha256": "443f1c31cb173c0ec314274bc761e87c42810b7278e560758f9fceaa6b447bab",
+      "alias_sha256": "4808924f77c9a50eb21e03b428ebd90f68f3d14a977c8d12c05ddc67a827eafb",
+      "provider_mode": "controlled test adapter"
+    },
+    "package": {
+      "product_commit": "f35d7d6",
+      "baseline_manifest_sha256": "6597af57b619b2f886389828d6b3bbe1898aaecf51608eb1a266a788e1b90641",
+      "unpacked_manifest_sha256": "dfd515be4061058967ec0675391231aa61eecb227225b0b1600fdb9bc7df5a16",
+      "file_count": 677,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "5072299ddadb9dda5888e3a1d79f56e879bc936aa93e986457e57fed87c67b39",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.cloud_trash",
+            "opencommander.operations",
+            "opencommander.resumable_copy",
+            "opencommander.transfers_ui",
+            "opencommander.ui"
+          ],
+          "sha256": "5072299ddadb9dda5888e3a1d79f56e879bc936aa93e986457e57fed87c67b39"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.cloud_trash",
+            "opencommander.operations",
+            "opencommander.resumable_copy",
+            "opencommander.transfers_ui",
+            "opencommander.ui"
+          ],
+          "sha256": "e519f80f6ecd510b7e9ec1628c2387acb08e6d44f450ab7ebcb007ca81e24df3"
+        }
+      }
+    },
+    "webdav_loopback_only": true
+  },
+  "live_cases": {
+    "replace-revision": {
+      "commit": "f35d7d6",
+      "exe_sha256": "5072299ddadb9dda5888e3a1d79f56e879bc936aa93e986457e57fed87c67b39",
+      "matched_modules": {
+        "ui": "86d4fffc4741eb22e1f4c6265d165d99e83a9809665ff4cac2e2074213bae9f7",
+        "operations": "bff37b60012a7a71c2dbded39d69c47e36cd8f85306599b2ece569feeefa36fc",
+        "cloud_trash": "bf99a3a932a1babd17ef048e9e6b5b0d35d83ea38f002970ded5055694f28635",
+        "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+        "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+        "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+        "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+        "resumable_copy": "f36c26d25056dd6347b637a9f3a669cb2ea805dfa3723e9073e5de7ec571bb0f",
+        "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+        "transfers_ui": "f45fd31190455c60a4f390c73042d6f6aff5c00eea0ede8da86e0c6202774a5b"
+      },
+      "outcomes": {
+        "replace-revision": {
+          "prepared": {
+            "id": "e5bc0167ad5149f2bae940f69c3b6eb8",
+            "sha256": "f029baaf62875c42931e299f06b4952390d23b41fc7d01334f708ac9c231c510"
+          },
+          "google_numeric_version_changed_with_original_text": true,
+          "secured": {
+            "id": "e5bc0167ad5149f2bae940f69c3b6eb8",
+            "native_backup": ".OpenCommanderDriveMove-e5bc0167ad5149f2bae940f69c3b6eb8.docx",
+            "google_writes": 1
+          },
+          "completed": {
+            "id": "d51de1f8af084119b8e1839ece0b3867",
+            "history_entries": 1,
+            "google_writes": 0
+          },
+          "undo": {
+            "google_writes": 1,
+            "history": 0,
+            "operation_id": "d51de1f8af084119b8e1839ece0b3867"
+          },
+          "repeat": {
+            "google_writes": 0,
+            "history": 0,
+            "operation_id": null
+          },
+          "verified_export_sha256_and_text": true,
+          "native_google_id_and_type_and_text_restored": true,
+          "previous_dropbox_destination_id_and_bytes_restored": true
+        }
+      }
+    },
+    "changed-before": {
+      "commit": "f35d7d6",
+      "exe_sha256": "5072299ddadb9dda5888e3a1d79f56e879bc936aa93e986457e57fed87c67b39",
+      "matched_modules": {
+        "ui": "86d4fffc4741eb22e1f4c6265d165d99e83a9809665ff4cac2e2074213bae9f7",
+        "operations": "bff37b60012a7a71c2dbded39d69c47e36cd8f85306599b2ece569feeefa36fc",
+        "cloud_trash": "bf99a3a932a1babd17ef048e9e6b5b0d35d83ea38f002970ded5055694f28635",
+        "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+        "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+        "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+        "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+        "resumable_copy": "f36c26d25056dd6347b637a9f3a669cb2ea805dfa3723e9073e5de7ec571bb0f",
+        "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+        "transfers_ui": "f45fd31190455c60a4f390c73042d6f6aff5c00eea0ede8da86e0c6202774a5b"
+      },
+      "outcomes": {
+        "changed-before": {
+          "blocked": true,
+          "root_status": null,
+          "google_writes": 0,
+          "native_edit_same_id": true,
+          "dropbox_old_id_and_bytes_unchanged": true,
+          "cancelled_without_history": true
+        }
+      }
+    },
+    "changed-after": {
+      "commit": "f35d7d6",
+      "exe_sha256": "5072299ddadb9dda5888e3a1d79f56e879bc936aa93e986457e57fed87c67b39",
+      "matched_modules": {
+        "ui": "86d4fffc4741eb22e1f4c6265d165d99e83a9809665ff4cac2e2074213bae9f7",
+        "operations": "bff37b60012a7a71c2dbded39d69c47e36cd8f85306599b2ece569feeefa36fc",
+        "cloud_trash": "bf99a3a932a1babd17ef048e9e6b5b0d35d83ea38f002970ded5055694f28635",
+        "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+        "online_ui": "18fad9fee5e6db7fdfb52932868410adf06e9e607ba6465d141b0e65a70db36f",
+        "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+        "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+        "resumable_copy": "f36c26d25056dd6347b637a9f3a669cb2ea805dfa3723e9073e5de7ec571bb0f",
+        "transfer_store": "4417e437969d787b3dc12f70d256ba25346584efb366d9f91dc2934d00a72c27",
+        "transfers_ui": "f45fd31190455c60a4f390c73042d6f6aff5c00eea0ede8da86e0c6202774a5b"
+      },
+      "outcomes": {
+        "changed-after": {
+          "blocked": true,
+          "root_status": "published",
+          "google_writes": 0,
+          "native_edit_same_id": true,
+          "dropbox_export_sha256_preserved": true,
+          "dropbox_old_id_and_bytes_preserved": true
+        }
+      }
+    }
+  },
+  "windows_pytest_passed": 94,
+  "windows_pytest_excluded": [
+    "test_completed_files_in_folder_are_verified_not_recopied",
+    "test_legacy_unknown_original_or_symlink_requires_inspection[symlink]"
+  ],
+  "why_excluded": "WinError 1314 creating a symlink before exercising the app in the previously recorded run",
+  "ubuntu_wsl": "Ordinary copy and guarded cleanup passed"
+}
