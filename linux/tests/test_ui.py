@@ -1049,8 +1049,10 @@ def test_browse_zip_and_copy_selected_member(window, app):
     wait(app, lambda: len(left.model.entries) == 1 and left.model.entries[0].name == 'note.txt')
     left.table.selectRow(0)
     window.activate(left)
+    completed = QSignalSpy(window.operation_finished)
     window.actions['copy'].trigger()
-    wait(app, lambda: not window.busy)
+    wait(app, lambda: completed.count() == 1)
+    assert completed.at(0)[0] is None
     assert (right.directory / 'folder' / 'note.txt').read_text() == 'inside archive'
 
 
@@ -2010,7 +2012,7 @@ def test_archive_drag_native_export_offers_files_and_copy_safe_reentry(window, a
     try:
         target = window.mapToGlobal(QPoint(window.width() + 20, 200))
         move_file_drag(viewport, target, app)
-        wait(app, lambda: bool(offered) and not window.busy)
+        wait(app, lambda: bool(offered) and not window.busy and not window.tasks)
         assert drag.finished and window.native_file_drag is None and archive.read_bytes() == original
         if reenter:
             assert (right.directory / 'Photos' / 'proof.txt').read_bytes() == b'folder contents'
@@ -2867,6 +2869,68 @@ def test_properties_folder_size_requires_click_and_cancels_a_slow_read(window, a
     wait(app, dialog.calculate.isEnabled)
     assert 'abgebrochen' in dialog.details.toPlainText() and '999' not in dialog.details.toPlainText()
     dialog.close()
+
+
+@pytest.mark.parametrize('choice', ['keep', 'replace'])
+def test_zip_save_dialog_uses_selected_location_and_conflict_choice(window, app, monkeypatch, choice):
+    import zipfile
+    from PySide6.QtWidgets import QFileDialog
+    from opencommander.operations import unique_path
+    source, destination = window.panes
+    original = source.directory / 'Grüße.txt'
+    target = destination.directory / 'Prüfung.zip'
+    with zipfile.ZipFile(target, 'w') as archive:
+        archive.writestr('previous.txt', 'previous archive')
+    old_bytes = target.read_bytes()
+    final = unique_path(target.parent, target.name) if choice == 'keep' else target
+    suggested, choices = [], []
+    def save(parent, title, path, filters, **kwargs):
+        suggested.append(Path(path))
+        return str(target.with_suffix('')), filters
+    def conflict(name, directory, can_replace):
+        choices.append((name, directory, can_replace))
+        return choice
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName', save)
+    monkeypatch.setattr(window, 'transfer_conflict_choice', conflict)
+    source.table.selectRow(0)
+    window.activate(source)
+    finished = QSignalSpy(window.operation_finished)
+    window.actions['zip'].trigger()
+    wait(app, lambda: finished.count() == 1)
+    assert finished.at(0)[0] is None
+    assert suggested == [source.directory / 'Grüße.zip']
+    assert choices == [(target.name, target.parent, True)]
+    with zipfile.ZipFile(final) as archive:
+        assert archive.read(original.name) == original.read_bytes()
+    if choice == 'keep':
+        assert target.read_bytes() == old_bytes
+    window.actions['undo'].trigger()
+    wait(app, lambda: finished.count() == 2)
+    assert target.read_bytes() == old_bytes
+    if choice == 'keep':
+        assert not final.exists()
+
+
+def test_extract_button_rejects_replaced_archive_from_file_listing(window, app):
+    import zipfile
+    source, destination = window.panes
+    archive = source.directory / 'selected.zip'
+    with zipfile.ZipFile(archive, 'w') as output:
+        output.writestr('original.txt', 'Original')
+    source.refresh()
+    wait(app, lambda: any(entry.path == archive for entry in source.model.entries))
+    row = next(row for row in range(source.proxy.rowCount()) if source.entry_at(source.proxy.index(row, 0)).path == archive)
+    source.table.selectRow(row)
+    window.activate(source)
+    replacement = archive.with_name('replacement.zip')
+    with zipfile.ZipFile(replacement, 'w') as output:
+        output.writestr('unexpected.txt', 'Replacement')
+    replacement.replace(archive)
+    finished = QSignalSpy(window.operation_finished)
+    window.actions['extract'].trigger()
+    wait(app, lambda: finished.count() == 1)
+    assert 'Archive changed' in str(finished.at(0)[0])
+    assert not list(destination.directory.iterdir()) and not window.engine.history
 
 
 def test_toolbar_extract_only_for_archive_and_no_folder_button(window, app):

@@ -24,6 +24,11 @@ import uuid
 import zipfile
 
 
+ARCHIVE_MAX_ENTRIES = 100_000
+ARCHIVE_MAX_BYTES = 4 * 1024**3
+ARCHIVE_LIMIT = 'Archive limit: 100,000 entries / 4 GiB unpacked'
+
+
 class SafetyError(Exception):
     pass
 
@@ -764,41 +769,51 @@ class FileEngine:
         self.history.remove(operation)
         self.save()
 
-    def make_zip(self, paths, target):
+    def make_zip(self, paths, target, *, binding=None, conflict='fail', destination_stamp=None):
+        from .archives import plan_zip, write_zip
+        from .transfer_store import drop_identity, verify_drop
+
         sources = selected_roots(paths)
-        target = Path(target)
-        for source in sources:
-            validate_target(source, target.parent)
+        target = Path(os.path.abspath(target))
+        if not sources or conflict != 'keep' and any(canonical_path(source) == canonical_path(target) for source in sources):
+            raise SafetyError('ZIP-Ziel muss sich von den ausgewählten Dateien unterscheiden. / The ZIP must use a different path from the selected files.')
+        self.protect_state([target])
+        binding = binding or dict(directory=drop_identity(target.parent, directory=True), sources={}, selection=True)
+        verify_drop(binding, target.parent, sources)
+        plan, total = plan_zip(sources, self.check_cancel)
+        verify_drop(binding, target.parent)
         operation = self.begin('zip')
         operation['inputs'] = [str(source) for source in sources]
-        staging = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=native_path(target.parent)))
+        staging = None
         try:
+            staging = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=native_path(target.parent)))
             payload = staging / 'payload'
+            self.transfer_metrics = dict(phase='copying', name='', bytes_done=0, bytes_total=total,
+                                         files_done=0, files_total=len(plan))
+            def count(size, name):
+                self.bytes_done += size
+                self.progress(self.bytes_done, name)
+                self.report_transfer('copying', name)
             with payload.open('xb') as output, zipfile.ZipFile(
                     SequentialZipOutput(output), 'w', zipfile.ZIP_DEFLATED) as archive:
-                def add(path, name):
-                    self.check_cancel()
-                    if is_link(path):
-                        raise SafetyError(f'ZIP does not follow symbolic links: {path}')
-                    if path.is_dir():
-                        archive.mkdir(name + '/')
-                        for child in sorted(path.iterdir()):
-                            add(child, name + '/' + child.name)
-                    elif path.is_file():
-                        with path.open('rb') as inp, archive.open(name, 'w', force_zip64=True) as out:
-                            for block in iter(lambda: inp.read(1024 * 1024), b''):
-                                self.check_cancel()
-                                out.write(block)
-                                self.bytes_done += len(block)
-                                self.progress(self.bytes_done, name)
-                    else:
-                        raise SafetyError(f'Unsupported ZIP input: {path}')
-                for source in sources:
-                    add(source, source.name)
-            self.publish(payload, target)
-            self.record(operation, target, target, 'copy')
+                for entry in plan:
+                    write_zip(archive, entry, self.check_cancel, count)
+                    self.transfer_metrics['files_done'] += 1
+                    self.report_transfer('copying', entry[1])
+            self.check_cancel()
+            verify_drop(binding, target.parent)
+            published = unique_path(target.parent, target.name) if conflict == 'keep' else target
+            if conflict == 'replace' and (destination_stamp is None or destination_stamp[2] != stat.S_IFREG):
+                raise ConflictChanged('ZIP-Zieldatei vor dem Ersetzen erneut auswählen. / Select the ZIP destination again before replacing it.')
+            self.report_transfer('publishing', published.name)
+            backup = self.publish(payload, published, conflict == 'replace', expected=destination_stamp)
+            self.record(operation, published, published, 'copy', backup)
+            self.report_transfer('complete', published.name)
+            return published
         finally:
-            shutil.rmtree(staging, ignore_errors=True)
+            if staging is not None and not exists(staging / 'previous'):
+                shutil.rmtree(staging, ignore_errors=True)
+            self.transfer_metrics = None
             self.finish(operation)
 
     def extract_zip(self, archive_path, directory, members=None, *, flatten=False, expected=None, drop=None):
@@ -870,8 +885,8 @@ class FileEngine:
 
 def checked_members(archive):
     entries = archive.infolist()
-    if len(entries) > 100_000 or sum(e.file_size for e in entries) > 4 * 1024**3:
-        raise SafetyError('Archive limit: 100,000 entries / 4 GiB unpacked')
+    if len(entries) > ARCHIVE_MAX_ENTRIES or sum(e.file_size for e in entries) > ARCHIVE_MAX_BYTES:
+        raise SafetyError(ARCHIVE_LIMIT)
     names = set()
     for entry in entries:
         name = entry.filename

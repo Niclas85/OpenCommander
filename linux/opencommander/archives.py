@@ -10,12 +10,15 @@ import sys
 import shutil
 import tempfile
 import time
+import unicodedata
 import zipfile
 
 if getattr(sys, 'frozen', False) and os.name != 'nt':
     os.environ['LIBARCHIVE'] = str(Path(sys._MEIPASS) / 'libarchive.so.13')
 import libarchive
-from .operations import SafetyError, checked_members
+from .operations import ARCHIVE_LIMIT, ARCHIVE_MAX_BYTES, ARCHIVE_MAX_ENTRIES, SafetyError, checked_members
+from .path_probe import file_stamp, link_stat
+from .platform_support import native_path, validate_component
 
 EXTENSIONS = ('.zip', '.7z', '.rar', '.tar', '.tgz', '.tar.gz', '.tbz', '.tbz2',
               '.tar.bz2', '.txz', '.tar.xz', '.tar.zst')
@@ -23,6 +26,86 @@ DRAG_MEMBER_LIMIT = 256 * 1024**2
 DRAG_EXPORT_LIFETIME = 15 * 60
 ARCHIVE_CHANGED = 'Archiv wurde geändert. Ansicht neu laden. / Archive changed. Reload the folder.'
 ARCHIVE_MEMBER_MISSING = 'Archiveintrag fehlt. Ansicht neu laden. / Archive member missing. Reload the folder.'
+ZIP_SOURCE_CHANGED = 'ZIP-Quelle wurde geändert. Wähle die Dateien erneut. / ZIP source changed. Select the files again.'
+
+
+def plan_zip(sources, check):
+    """Capture the input tree before creating any archive or staging directory."""
+    entries, seen = [], set()
+    pending = [(source, source.name, None) for source in reversed(sources)]
+    total = 0
+    while pending:
+        check()
+        path, name, listed = pending.pop()
+        component = path.name
+        validate_component(component)
+        normalized = unicodedata.normalize('NFC', name).casefold()
+        if not component or '\\' in component or ':' in name.split('/', 1)[0] or normalized in seen:
+            raise SafetyError(f'Unsicherer oder doppelter ZIP-Name / Unsafe or duplicate ZIP name: {name}')
+        if len(entries) >= ARCHIVE_MAX_ENTRIES:
+            raise SafetyError(ARCHIVE_LIMIT)
+        disk_path = native_path(path)
+        info = disk_path.lstat()
+        if listed is not None and file_stamp(info) != file_stamp(listed):
+            raise SafetyError(ZIP_SOURCE_CHANGED)
+        directory = stat.S_ISDIR(info.st_mode)
+        if link_stat(info) or not (directory or stat.S_ISREG(info.st_mode)):
+            raise SafetyError(f'Nicht unterstützter ZIP-Eintrag / Unsupported ZIP input: {path}')
+        entries.append((disk_path, name, info))
+        seen.add(normalized)
+        if directory:
+            children = []
+            with os.scandir(disk_path) as stream:
+                for child in stream:
+                    check()
+                    if len(children) + len(pending) + len(entries) >= ARCHIVE_MAX_ENTRIES:
+                        raise SafetyError(ARCHIVE_LIMIT)
+                    children.append((path / child.name, name + '/' + child.name, child.stat(follow_symlinks=False)))
+            if file_stamp(disk_path.lstat()) != file_stamp(info):
+                raise SafetyError(ZIP_SOURCE_CHANGED)
+            pending.extend(sorted(children, key=lambda child: child[1], reverse=True))
+        else:
+            total += info.st_size
+            if total > ARCHIVE_MAX_BYTES:
+                raise SafetyError(ARCHIVE_LIMIT)
+    return entries, total
+
+
+def write_zip(archive, entry, check, progress):
+    path, name, info = entry
+    check()
+    date = time.localtime(info.st_mtime)[:6]
+    if date[0] < 1980:
+        date = (1980, 1, 1, 0, 0, 0)
+    elif date[0] > 2107:
+        date = (2107, 12, 31, 23, 59, 58)
+    directory = stat.S_ISDIR(info.st_mode)
+    member = zipfile.ZipInfo(name + '/' if directory else name, date_time=date)
+    member.create_system = 3
+    member.external_attr = (info.st_mode & 0xffff) << 16
+    if directory:
+        member.external_attr |= 0x10
+        archive.writestr(member, b'')
+        return
+    member.file_size = info.st_size
+    member.compress_type = zipfile.ZIP_DEFLATED
+    stamp = file_stamp(info)
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0)
+    with os.fdopen(os.open(path, flags), 'rb') as source:
+        if file_stamp(os.fstat(source.fileno())) != stamp:
+            raise SafetyError(ZIP_SOURCE_CHANGED)
+        remaining = info.st_size
+        with archive.open(member, 'w', force_zip64=True) as output:
+            while remaining:
+                check()
+                chunk = source.read(min(1024 * 1024, remaining))
+                if not chunk:
+                    raise SafetyError(ZIP_SOURCE_CHANGED)
+                output.write(chunk)
+                remaining -= len(chunk)
+                progress(len(chunk), name)
+        if file_stamp(os.fstat(source.fileno())) != stamp or file_stamp(path.lstat()) != stamp:
+            raise SafetyError(ZIP_SOURCE_CHANGED)
 
 
 def is_archive(path):

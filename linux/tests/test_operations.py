@@ -326,6 +326,81 @@ def test_zip_roundtrip_and_undo(fixture):
     assert not (right / '資料').exists()
 
 
+def test_zip_inside_selected_folder_includes_only_the_input_snapshot(fixture):
+    engine, left, _ = fixture
+    folder = left / 'Projekt'
+    folder.mkdir()
+    (folder / 'leer').mkdir()
+    source = write(folder / 'Grüße.txt', 'content with Unicode €')
+    target = folder / 'Selected.zip'
+    assert engine.make_zip([folder], target) == target
+    with zipfile.ZipFile(target) as archive:
+        assert set(archive.namelist()) == {'Projekt/', 'Projekt/Grüße.txt', 'Projekt/leer/'}
+        assert archive.read('Projekt/Grüße.txt') == source.read_bytes()
+    engine.undo()
+    assert not target.exists() and source.read_text() == 'content with Unicode €'
+
+
+def test_zip_replace_binds_destination_and_restores_previous_archive(fixture):
+    from opencommander.transfer_store import drop_identity
+    engine, left, right = fixture
+    source = write(left / 'new.txt', 'new revision')
+    target = right / 'archive.zip'
+    with zipfile.ZipFile(target, 'w') as archive:
+        archive.writestr('old.txt', 'old revision')
+    previous = target.read_bytes()
+    approved = drop_identity(target, directory=False)
+    engine.make_zip([source], target, conflict='replace', destination_stamp=approved)
+    with zipfile.ZipFile(target) as archive:
+        assert archive.read('new.txt') == source.read_bytes()
+    engine.undo()
+    assert target.read_bytes() == previous and not engine.history
+
+    staging_before = set(right.glob('.OpenCommanderTransfer-*'))
+    replacement = write(right / 'replacement.zip', 'different file')
+    replacement.replace(target)
+    with pytest.raises(ops.ConflictChanged):
+        engine.make_zip([source], target, conflict='replace', destination_stamp=approved)
+    assert target.read_text() == 'different file' and not engine.history
+    assert set(right.glob('.OpenCommanderTransfer-*')) == staging_before
+
+
+def test_zip_refuses_source_replacement_after_planning(fixture, monkeypatch):
+    from opencommander import archives
+    engine, left, right = fixture
+    source = write(left / 'original.txt', 'old image')
+    target = right / 'archive.zip'
+    write_zip = archives.write_zip
+    def replace(archive, entry, check, progress):
+        original = source.stat()
+        replacement = write(left / 'replacement.txt', 'new image')
+        os.utime(replacement, ns=(original.st_atime_ns, original.st_mtime_ns))
+        replacement.replace(source)
+        write_zip(archive, entry, check, progress)
+    monkeypatch.setattr(archives, 'write_zip', replace)
+    with pytest.raises(SafetyError, match='ZIP source changed'):
+        engine.make_zip([source], target)
+    assert source.read_text() == 'new image' and not target.exists() and not engine.history
+    assert not list(right.glob('.OpenCommanderTransfer-*'))
+
+
+@pytest.mark.parametrize('reason', ['limit', 'cancel'])
+def test_zip_never_publishes_partial_output(fixture, monkeypatch, reason):
+    from opencommander import archives
+    engine, left, right = fixture
+    source = write(left / 'sample.txt', 'six123')
+    target = right / 'archive.zip'
+    if reason == 'limit':
+        monkeypatch.setattr(archives, 'ARCHIVE_MAX_BYTES', 5)
+        error = ops.SafetyError
+    else:
+        engine.progress = lambda *_: engine.cancel.set()
+        error = ops.Cancelled
+    with pytest.raises(error):
+        engine.make_zip([source], target)
+    assert source.read_text() == 'six123' and not list(right.iterdir()) and not engine.history
+
+
 @pytest.mark.parametrize('name', ['../escape', '/absolute', 'a/../../escape', 'a\\b'])
 def test_zip_slip_is_rejected(fixture, name):
     engine, left, right = fixture

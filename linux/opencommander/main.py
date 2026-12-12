@@ -139,6 +139,11 @@ def main():
         preview_query = dict(action='text-preview', path=str(project / 'Grüße.txt'))
         preview = read_only_helper('path_probe', preview_query, threading.Event(), timeout=10)
         assert preview['state'] == 'text' and preview['content'] == 'GUI copy fixture' and preview['proof']
+        zip_path = copy_engine.make_zip([project / 'Grüße.txt'], copy_root / 'test.zip')
+        with open_archive(zip_path) as archive:
+            member = checked_members(archive)[0]
+            with archive.open(member) as stream:
+                assert member.filename == 'Grüße.txt' and stream.read() == b'GUI copy fixture'
         window.panes[0].path_edit.setText(gui_source.as_uri())
         window.panes[0].navigate_text()
         window.panes[1].navigate(gui_target)
@@ -187,7 +192,7 @@ def main():
                     exit_status[0] = 1
                     print('FAIL: media preview did not load')
                 else:
-                    print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, TAR/7z, external Drive menu and persisted copy pause/resume')
+                    print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, ZIP/TAR/7z, external Drive menu and persisted copy pause/resume')
                 if args.smoke_report:
                     args.smoke_report.write_text(json.dumps(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
                         image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],

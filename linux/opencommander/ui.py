@@ -25,7 +25,7 @@ from .filesystem import listing, archive_listing, mounted_locations, cloud_locat
 from .archive_tree import ArchiveTree
 from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
 from .operations import (FileEngine, SafetyError, Cancelled, UndoConflict, PreviewSelectionChanged,
-                         exists, unique_path, checked_members)
+                         exists, checked_members)
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
@@ -1788,15 +1788,8 @@ class MainWindow(QMainWindow):
         self.transfer(move, paths, directory, drop=binding, source_entries=source_entries)
 
     def drop_archive(self, selection, directory, *, drop=None):
-        from .transfer_store import capture_drop
-        if drop is None:
-            try:
-                drop = capture_drop((), directory)
-            except OSError:
-                self.status.setText('Zielordner nicht verfügbar. / Destination folder unavailable.')
-                return
-        self.run_operation(lambda: self.engine.extract_zip(selection.path, directory, selection.members,
-                                                           flatten=True, expected=selection.stamp, drop=drop))
+        self.prepare_extraction(selection.path, directory, selection.members, expected=selection.stamp,
+                                flatten=True, binding=drop)
 
     def copy_clipboard(self, move):
         from .google_documents import desktop_export_indices
@@ -1995,14 +1988,64 @@ class MainWindow(QMainWindow):
     def zip_selected(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
-        paths = [entry.path for entry in self.active.selected()]
-        if not paths:
+        entries = self.active.selected()
+        if not entries:
+            self.status.setText(self.tr_key('no_selection'))
             return
         directory = self.active.directory
-        name, accepted = QInputDialog.getText(self, self.tr_key('zip'), self.tr_key('zip_name'), text='Archive.zip')
-        if accepted and name and Path(name).name == name and name not in ('.', '..'):
-            self.run_operation(lambda: self.engine.make_zip(paths, unique_path(directory,
-                name if name.lower().endswith('.zip') else name + '.zip')))
+        first = entries[0]
+        stem = (first.name if first.directory else Path(first.name).stem) if len(entries) == 1 else directory.name
+        preferred = directory / ((stem or 'Archive') + '.zip')
+        name, _ = QFileDialog.getSaveFileName(self, self.tr_key('zip_save'), str(preferred), 'ZIP (*.zip)',
+                                             options=QFileDialog.DontConfirmOverwrite)
+        if not name or self.closing:
+            return
+        target = Path(os.path.abspath(name if name.lower().endswith('.zip') else name + '.zip'))
+        self.prepare_zip(entries, target)
+
+    def prepare_zip(self, entries, target):
+        from .platform_support import validate_component
+        from .transfer_store import drop_identity
+        from .transfers_ui import reservation_path
+
+        paths = [Path(os.path.abspath(entry.path)) for entry in entries]
+        def check():
+            validate_component(target.name)
+            binding = dict(directory=drop_identity(target.parent, directory=True), sources={}, selection=True)
+            for path, entry in zip(paths, entries):
+                binding['sources'][str(path)] = list(entry.file_stamp) if entry.file_stamp else drop_identity(path, directory=False)
+            try:
+                destination_stamp = drop_identity(target, directory=False)
+            except FileNotFoundError:
+                destination_stamp = None
+            resources = [(path, False) for path in paths] + [(target, True)]
+            reserved = resources + [(reservation_path(path), write) for path, write in resources]
+            return binding, destination_stamp, reserved
+
+        def checked(value, error):
+            if self.closing:
+                return
+            if error:
+                self.status.setText(str(error))
+                return
+            binding, destination_stamp, reserved = value
+            conflict = 'fail'
+            if destination_stamp is not None:
+                conflict = self.transfer_conflict_choice(target.name, target.parent, destination_stamp[2] == stat.S_IFREG)
+                if conflict not in ('replace', 'keep'):
+                    return
+            engine = self.engine.fork()
+            def action():
+                return engine.make_zip(paths, target, binding=binding, conflict=conflict,
+                                       destination_stamp=destination_stamp if conflict == 'replace' else None)
+            action.engine = engine
+            action.reserved = reserved
+            action.label = self.tr_key('zip') + ' · ' + target.name
+            self.run_operation(action)
+
+        task = Task(check)
+        task.signals.result.connect(checked, Qt.QueuedConnection)
+        self.start_background(task)
 
     def extract_selected(self, directory=None):
         if self.closing or (self.busy and not self.operation_running):
@@ -2032,7 +2075,44 @@ class MainWindow(QMainWindow):
             if not entry or not is_archive(entry.path):
                 return
             archive = entry.path
-        self.run_operation(lambda: self.engine.extract_zip(archive, directory, members, expected=expected))
+            if entry.file_stamp:
+                expected = entry.file_stamp[:2] + entry.file_stamp[3:]
+        self.prepare_extraction(archive, directory, members, expected=expected)
+
+    def prepare_extraction(self, archive, directory, members, *, expected=None, flatten=False, binding=None):
+        from .archives import archive_identity
+        from .transfer_store import drop_identity
+        from .transfers_ui import reservation_path
+
+        def check():
+            stamp = archive_identity(archive)
+            if expected is not None and stamp != expected:
+                raise SafetyError(ARCHIVE_CHANGED)
+            target = binding if binding and binding.get('directory') is not None else dict(
+                directory=drop_identity(directory, directory=True), sources={}, selection=True)
+            resources = [(archive, False), (directory, True)]
+            reserved = resources + [(reservation_path(path), write) for path, write in resources]
+            return stamp, target, reserved
+
+        def checked(value, error):
+            if self.closing:
+                return
+            if error:
+                self.status.setText(str(error))
+                self.operation_finished.emit(error)
+                return
+            stamp, target, reserved = value
+            engine = self.engine.fork()
+            def action():
+                return engine.extract_zip(archive, directory, members, flatten=flatten, expected=stamp, drop=target)
+            action.engine = engine
+            action.reserved = reserved
+            action.label = self.tr_key('extract') + ' · ' + archive.name
+            self.run_operation(action)
+
+        task = Task(check)
+        task.signals.result.connect(checked, Qt.QueuedConnection)
+        self.start_background(task)
 
     def undo(self, operation_id=None):
         if self.busy:
