@@ -928,6 +928,175 @@ def test_text_preview(window, app):
     window.preview_dialog.close()
 
 
+@pytest.fixture
+def preview_pdf(tmp_path, app):
+    from PySide6.QtGui import QPainter, QPdfWriter
+
+    path = tmp_path / 'Vorschau.pdf'
+    writer = QPdfWriter(str(path))
+    writer.setResolution(72)
+    painter = QPainter(writer)
+    assert painter.isActive()
+    painter.drawText(70, 90, 'OpenCommander 123')
+    assert writer.newPage()
+    painter.drawText(70, 90, 'OpenCommander 456')
+    assert painter.end()
+    return path
+
+
+@pytest.mark.parametrize('source', ('local', 'archive', 'online'))
+def test_pdf_preview_renders_and_releases_its_copy(window, app, monkeypatch, preview_pdf, source):
+    from zipfile import ZipFile
+    from PySide6.QtCore import QSize
+    from PySide6.QtPdfWidgets import QPdfView
+    from opencommander import ui
+    from opencommander.pdf_preview import PdfPreview
+
+    pane = window.panes[0]
+    if source == 'archive':
+        original = pane.directory / 'Prüfung.zip'
+        with ZipFile(original, 'w') as archive:
+            archive.write(preview_pdf, preview_pdf.name)
+    else:
+        original = pane.directory / preview_pdf.name
+        original.write_bytes(preview_pdf.read_bytes())
+    original_bytes = original.read_bytes()
+    if source == 'online':
+        monkeypatch.setattr(ui, 'remote_location', lambda path: path == original)
+    pane.refresh()
+    wait(app, lambda: any(entry.path == original for entry in pane.model.entries))
+    if source == 'archive':
+        pane.open_entry(next(entry for entry in pane.model.entries if entry.path == original))
+        wait(app, lambda: pane.archive == original and pane.proxy.rowCount() == 1)
+    row = next(row for row in range(pane.proxy.rowCount())
+               if pane.entry_at(pane.proxy.index(row, 0)).name == preview_pdf.name)
+    window.activate(pane)
+    pane.table.setFocus()
+    pane.table.selectRow(row)
+    QTest.keyClick(pane.table, Qt.Key_Space)
+    wait(app, lambda: hasattr(window, 'preview_dialog') and window.preview_dialog.findChild(PdfPreview))
+    dialog = window.preview_dialog
+    panel = dialog.findChild(PdfPreview)
+    assert panel.document.pageCount() == 2
+    assert 'OpenCommander 123' in panel.document.getAllText(0).text()
+    assert 'OpenCommander 456' in panel.document.getAllText(1).text()
+    assert not panel.document.render(1, QSize(120, 160)).isNull()
+    wait(app, lambda: panel.following.isVisible() and panel.view.verticalScrollBar().maximum() > 0)
+    assert panel.page.text() == '1 / 2' and not panel.previous.isEnabled()
+    QTest.mouseClick(panel.following, Qt.LeftButton)
+    wait(app, lambda: panel.page.text() == '2 / 2' and not panel.following.isEnabled())
+    QTest.mouseClick(panel.previous, Qt.LeftButton)
+    wait(app, lambda: panel.page.text() == '1 / 2')
+    panel.zoom.setCurrentIndex(panel.zoom.findText('150 %'))
+    assert panel.view.zoomMode() == QPdfView.ZoomMode.Custom and panel.view.zoomFactor() == 1.5
+    panel.zoom.setCurrentIndex(1)
+    assert panel.view.zoomMode() == QPdfView.ZoomMode.FitToWidth
+    staged = panel.path
+    assert staged.read_bytes() == preview_pdf.read_bytes()
+    assert (staged == original) == (source == 'local')
+    dialog.close()
+    if source != 'local':
+        assert not staged.parent.exists()
+    assert original.read_bytes() == original_bytes
+
+
+def test_pdf_preview_corrupt_file_can_still_open_externally(window, app, monkeypatch):
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import desktop_open
+    from opencommander.pdf_preview import PdfPreview
+
+    pane = window.panes[0]
+    original = pane.directory / 'broken.pdf'
+    original.write_bytes(b'invalid PDF')
+    pane.refresh()
+    wait(app, lambda: pane.proxy.rowCount() == 2)
+    row = next(row for row in range(2) if pane.entry_at(pane.proxy.index(row, 0)).path == original)
+    window.activate(pane)
+    pane.table.selectRow(row)
+    opened = []
+    def request_open(window, entry, **options):
+        opened.append((entry.path, options['path']))
+        options['finished'](True)
+    monkeypatch.setattr(desktop_open, 'request_open', request_open)
+    window.actions['preview'].trigger()
+    dialog = window.preview_dialog
+    wait(app, lambda: dialog.findChild(PdfPreview))
+    panel = dialog.findChild(PdfPreview)
+    assert panel.message.text() == window.tr_key('pdf_cannot_read')
+    button = next(button for button in dialog.findChildren(QPushButton)
+                  if button.text() == window.tr_key('open_external'))
+    QTest.mouseClick(button, Qt.LeftButton)
+    assert opened == [(original, original)] and original.read_bytes() == b'invalid PDF'
+    dialog.close()
+
+
+def test_pdf_preview_password_retries_in_the_same_dialog(window, app, monkeypatch):
+    from PySide6.QtPdf import QPdfDocument
+    from opencommander import desktop_open
+    from opencommander.pdf_preview import PdfPreview
+
+    external = []
+    monkeypatch.setattr(desktop_open, 'request_open', lambda *args, **kwargs: external.append(True))
+    pane = window.panes[0]
+    fixture = Path(__file__).with_name('fixtures') / 'password-protected.pdf'
+    original = pane.directory / fixture.name
+    original.write_bytes(fixture.read_bytes())
+    pane.refresh()
+    wait(app, lambda: pane.proxy.rowCount() == 2)
+    row = next(row for row in range(2) if pane.entry_at(pane.proxy.index(row, 0)).path == original)
+    window.activate(pane)
+    pane.table.selectRow(row)
+    window.actions['preview'].trigger()
+    dialog = window.preview_dialog
+    wait(app, lambda: dialog.findChild(PdfPreview))
+    panel = dialog.findChild(PdfPreview)
+    assert panel.document.error() == QPdfDocument.Error.IncorrectPassword
+    assert panel.password_prompt.isVisible()
+    panel.password.setText('incorrect')
+    QTest.keyClick(panel.password, Qt.Key_Return)
+    assert panel.message.text() == window.tr_key('pdf_password_invalid')
+    assert panel.password.text() == '' and panel.password_prompt.isVisible()
+    panel.password.setText('test-only')
+    QTest.keyClick(panel.password, Qt.Key_Return)
+    assert panel.document.pageCount() == 1 and not panel.password_prompt.isVisible()
+    assert not external
+    dialog.close()
+    assert original.read_bytes() == fixture.read_bytes()
+
+
+def test_closing_online_pdf_cancels_download_and_removes_partial_copy(window, app, monkeypatch, preview_pdf):
+    import threading
+    from opencommander import media, ui
+
+    pane = window.panes[0]
+    original = pane.directory / preview_pdf.name
+    original.write_bytes(preview_pdf.read_bytes())
+    started = threading.Event()
+    cancelled = threading.Event()
+    staged = []
+    def download(entry, target, cancel):
+        target.write_bytes(b'partial copy')
+        staged.append(target)
+        started.set()
+        assert cancel.wait(5)
+        cancelled.set()
+        raise RuntimeError('Download cancelled')
+    monkeypatch.setattr(media, 'download_online', download)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path == original)
+    pane.refresh()
+    wait(app, lambda: pane.proxy.rowCount() == 2)
+    row = next(row for row in range(2) if pane.entry_at(pane.proxy.index(row, 0)).path == original)
+    window.activate(pane)
+    pane.table.selectRow(row)
+    window.actions['preview'].trigger()
+    dialog = window.preview_dialog
+    wait(app, started.is_set)
+    assert staged[0].is_file() and dialog.isVisible()
+    dialog.close()
+    wait(app, lambda: cancelled.is_set() and not staged[0].parent.exists())
+    assert original.read_bytes() == preview_pdf.read_bytes()
+
+
 def test_connections_open_mount_and_busy_eject(window, app, monkeypatch, tmp_path):
     from opencommander import integrations
     from opencommander.connections_ui import ConnectionsDialog

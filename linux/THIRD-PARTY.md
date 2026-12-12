@@ -33,6 +33,11 @@ Qt Multimedia source: https://code.qt.io/qt/qtmultimedia.git/tree/?h=v6.11.2
 FFmpeg upstream source: https://ffmpeg.org/releases/
 LGPL-2.1 and GPL-2.0 license texts are also included under `licenses/`.
 
+The desktop PDF viewer uses Qt PDF and Qt PDF Widgets from the PySide6
+Addons wheel. Qt PDF includes PDFium and its associated components.
+See [Qt PDF licensing and bundled notices](https://doc.qt.io/qt-6/qtpdf-licensing.html)
+and the [matching Qt source](https://code.qt.io/cgit/qt/qtwebengine.git/tree/src/pdf?h=v6.11.2).
+
 Online account setup may download an app-private rclone executable from the official
 HTTPS release server after SHA-256 verification. rclone is MIT-licensed; its release
 README is retained beside the executable. System rclone is not replaced.

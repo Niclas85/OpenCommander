@@ -2142,35 +2142,98 @@ class MainWindow(QMainWindow):
         if entry.directory or (not entry.member and not entry.google_native and is_archive(entry.path)):
             self.info()
             return
-        if not entry.google_native and media_kind(entry.name):
+        pdf = Path(entry.name).suffix.lower() == '.pdf'
+        if not pdf and not entry.google_native and media_kind(entry.name):
             self.open_media(entry)
         else:
-            self.run_readonly(lambda: self.materialize(entry), lambda path: self.show_preview(path, entry))
+            self.show_preview(entry, pdf=pdf)
 
-    def show_preview(self, path, entry=None):
+    def show_preview(self, entry, *, pdf=False):
+        if getattr(self, 'preview_dialog', None) is not None and isValid(self.preview_dialog):
+            self.preview_dialog.close()
         dialog = QDialog(self)
         dialog.setAttribute(Qt.WA_DeleteOnClose)
-        dialog.setWindowTitle(path.name)
+        dialog.setWindowTitle(entry.name)
         size_desktop_dialog(dialog, 850, 650)
         layout = QVBoxLayout(dialog)
-        area = QTextEdit()
-        area.setReadOnly(True)
-        area.setPlainText(self.tr_key('loading'))
-        layout.addWidget(area)
-        task = Task(lambda: self.read_text_preview(path))
-        def done(content, error):
-            if isValid(area):
-                area.setPlainText(str(error) if error else content)
-        task.signals.result.connect(done)
-        self.start_background(task)
+        content_layout = QVBoxLayout()
+        layout.addLayout(content_layout, 1)
+        if pdf:
+            status = QLabel(self.tr_key('loading'))
+            status.setAlignment(Qt.AlignCenter)
+            status.setWordWrap(True)
+            progress = QProgressBar()
+            progress.setRange(0, 0)
+            progress.setAccessibleName(self.tr_key('loading'))
+            content_layout.addWidget(status, 1)
+            content_layout.addWidget(progress)
+        else:
+            area = QTextEdit()
+            area.setReadOnly(True)
+            area.setPlainText(self.tr_key('loading'))
+            content_layout.addWidget(area)
         button = QPushButton(self.tr_key('open_external'))
+        button.setAutoDefault(False)
+        button.setEnabled(False)
+        cancel = threading.Event()
+        path = None
+        panel = None
         keep_copy = False
         opening = False
         closed = False
-        owns_copy = entry is not None and (entry.member or entry.google_native) and path != entry.path
+
+        def prepare():
+            prepared = self.materialize(entry, cancel=cancel)
+            if pdf and prepared == entry.path and remote_location(prepared):
+                from .media import download_online
+                from .platform_support import validate_component
+                validate_component(entry.name)
+                cache = self.state_dir / 'previews'
+                cache.mkdir(exist_ok=True, mode=0o700)
+                directory = Path(tempfile.mkdtemp(dir=cache))
+                try:
+                    prepared = download_online(entry, directory / entry.name, cancel)
+                except Exception:
+                    shutil.rmtree(directory, ignore_errors=True)
+                    raise
+            try:
+                if pdf:
+                    if not stat.S_ISREG(prepared.stat().st_mode):
+                        return prepared, self.tr_key('pdf_cannot_read')
+                    return prepared, None
+                return prepared, self.read_text_preview(prepared)
+            except OSError as error:
+                return prepared, str(error)
+
         def release_copy():
-            if owns_copy and closed and not opening and not keep_copy:
+            if path is not None and path != entry.path and closed and not opening and not keep_copy:
                 shutil.rmtree(path.parent, ignore_errors=True)
+
+        def done(value, error):
+            nonlocal path, panel
+            if value:
+                path, content = value
+            if closed:
+                release_copy()
+                return
+            button.setEnabled(path is not None)
+            if not pdf:
+                area.setPlainText(str(error) if error else content)
+                return
+            progress.hide()
+            if error or content:
+                status.setText(str(error) if error else content)
+                return
+            try:
+                from .pdf_preview import PdfPreview
+            except ImportError:
+                status.setText(self.tr_key('pdf_cannot_read'))
+                return
+            panel = PdfPreview(path, self.tr_key)
+            status.hide()
+            content_layout.addWidget(panel, 1)
+            panel.load()
+
         def opened(retain_copy):
             nonlocal keep_copy, opening
             opening = False
@@ -2180,28 +2243,37 @@ class MainWindow(QMainWindow):
             release_copy()
         def open_external():
             nonlocal opening
-            if self.closing or opening:
+            if self.closing or opening or path is None:
                 return
             from .desktop_open import request_open
             opening = True
             button.setEnabled(False)
-            request_open(self, entry or Entry(path.name, path, False), path=path, parent=dialog, finished=opened)
+            request_open(self, entry, path=path, parent=dialog, finished=opened)
         button.clicked.connect(open_external)
         def preview_closed():
             nonlocal closed
             closed = True
+            cancel.set()
+            if panel is not None:
+                panel.release()
             release_copy()
         dialog.finished.connect(preview_closed)
-        layout.addWidget(button)
-        if entry and not entry.member:
+        actions = ActionRow(align_right=True)
+        actions.addWidget(button)
+        if not entry.member:
             delete = QPushButton('In Papierkorb' if self.language == 'de' else 'Move to trash')
+            delete.setAutoDefault(False)
             def remove():
                 if not self.closing and not (self.busy and not self.operation_running) and self.confirm_removal([entry], dialog):
                     self.run_trash([entry], lambda value, error: dialog.close() if not error and isValid(dialog) else None)
             delete.clicked.connect(remove)
-            layout.addWidget(delete)
+            actions.addWidget(delete)
+        layout.addLayout(actions)
         self.preview_dialog = dialog
         dialog.show()
+        task = Task(prepare)
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.start_background(task)
 
     def read_text_preview(self, path):
         limit = 2 * 1024**2

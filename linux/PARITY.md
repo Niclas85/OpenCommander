@@ -64,7 +64,14 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Archivordnerbaum | Beim Öffnen eines Archivs stehen seine Ordner im Baum des aktiven Dateibereichs. Klick, Enter, Pfadleiste und Verlauf wählen denselben Pfad. Dateiliste und Baum verwenden dieselben gelesenen Archivdaten und dieselbe Einstellung für versteckte Einträge. Beim Verlassen des Archivs erscheint der vorhandene Dateisystembaum wieder. Qt-Quelltests decken auch den Austausch eines Archivs und verspätete Ergebnisse ab. Die native Linux-Paketprüfung für ARCH-01 bleibt offen. |
 | Archiveigenschaften und Vorschau | Das Eigenschaftenfenster zeigt für ZIP, TAR-Varianten, 7z und RAR den Pfad und die bekannten Metadaten des gewählten Eintrags. Bei Ordnern zeigt es den Inhalt unter dem gewählten Pfad, auch bei impliziten Ordnern. Vorschau, Eigenschaften und F5 prüfen den Archivstand aus der Dateiliste. Schreibaktionen sind im Archiv deaktiviert. Die App räumt eigene Vorschaukopien beim Wechsel oder Schliessen auf. Die Linux-Paketabnahme für ARCH-08 und MEDIA-11 ist offen. |
 | Dateien öffnen | Normale Dokumente gehen an die Standardanwendung. Linux verwendet dafür die asynchrone GIO-Übergabe aus dem Hosthelfer. Bei einer abgelehnten Übergabe bietet der Fehlerdialog die native Programmauswahl für dieselbe Datei an. Die Textvorschau begrenzt die gelesenen Bytes und erhält vollständige UTF-8-Zeichen bis zum Schnitt. Leertaste öffnet bei Ordnern und Archivcontainern die Eigenschaften. Die Linux-Paketabnahme für FILE-10 und MEDIA-10 steht aus. |
+| PDF-Vorschau | Die Leertaste öffnet lokale, archivierte und online gespeicherte PDFs im gemeinsamen Qt-Betrachter mit Seitenauswahl und Zoom. Passwortgeschützte PDFs lassen sich im Vorschaufenster entsperren. Auf Online-Pfaden zeigt die App den laufenden Download an und beendet ihn beim Schliessen. Qt-Quelltests prüfen Seiten, Zoom, Dateiübergabe, Abbruch und temporäre Kopien. Die Paketabnahme für MEDIA-10 ist offen. |
 | Prüflisten im Paket | Der Linux-Build übernimmt die 182 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
+
+Für PDF-Vorschau, Textvorschau, Archivöffnung und Hilfe bestanden 14 Linux-Quelltests
+einschliesslich Paket-Audit und 12 Tests der gemeinsamen Windows-Sammlung auf
+dem Mac mit Qt offscreen. Der Online-Pfad nutzte eine lokale Testdatei und den
+echten Download-Helfer. Für den Abbruch erzeugte ein Testadapter eine Teilkopie.
+Schon im Ausgangsstand instabile Kontextmenü- und Öffnen-Tests bestanden separat.
 
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
