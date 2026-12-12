@@ -248,8 +248,9 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
         stamp = cloud_trash.selection_stamp(digest, row) if verified else None
         if stamp is not None and recently_trashed.get(path) == stamp:
             continue
+        native = profile['kind'] == 'drive' and not row['IsDir'] and row.get('Size') == -1
         result.append(Entry(name, path, row['IsDir'], max(0, row.get('Size', 0)), modified,
-                            cloud_stamp=None if rows.warning else stamp))
+                            cloud_stamp=None if rows.warning else stamp, google_native=native))
     return CloudRows(result, rows.warning)
 
 

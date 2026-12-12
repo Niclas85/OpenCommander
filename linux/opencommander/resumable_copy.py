@@ -356,6 +356,8 @@ def _discard(engine, identifier):
         if exists(stage / 'previous'):
             continue
         shutil.rmtree(stage, ignore_errors=False) if exists(stage) else None
+    from .google_documents import clean_job
+    clean_job(engine, job)
     engine.transfers.delete(identifier)
 
 
@@ -370,6 +372,10 @@ def transfer(engine, identifier):
     move = job.get('move', False)
     try:
         engine.check_cancel()
+        from . import google_documents
+        exports = job.get('exports', {})
+        if move and exports:
+            raise SafetyError(google_documents.MOVE_REQUIRES_ORIGINAL)
         for guard in job['guards']:
             actual_mount = mount_identity(guard['path'])
             if actual_mount != guard['mount']:
@@ -389,10 +395,20 @@ def transfer(engine, identifier):
             sources = selected_roots(job['sources'])
             if move:
                 engine.protect_state(sources)
-            for source in sources:
+            ordinary = [source for source in sources if str(source) not in exports]
+            for source in ordinary:
                 validate_target(source, directory)
-            totals = {sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None else engine.plan_transfer(sources)
-            job['roots'] = [dict(source=str(source), status='pending', size=totals[source][0], files=totals[source][1]) for source in sources]
+            totals = ({sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None
+                      else engine.plan_transfer(ordinary))
+            roots = []
+            for index, source in enumerate(sources):
+                if str(source) in exports:
+                    engine.report_transfer('planning', source.name)
+                    _, size = google_documents.job_source(engine, job, index, source)
+                    totals[source] = (size, 1)
+                size, files = totals[source]
+                roots.append(dict(source=str(source), status='pending', size=size, files=files))
+            job['roots'] = roots
             store.save(job)
         operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
         if operation is None:
@@ -448,6 +464,13 @@ def transfer(engine, identifier):
                     store.save(job)
             if root['status'] in ('publishing', 'renaming', 'source-moving'):
                 raise SafetyError(f'Unterbrochene Veröffentlichung prüfen / Inspect interrupted publication: {root["target"]}\n{root["staging"]}')
+            read_source = source
+            export_proof = None
+            if str(source) in exports:
+                export_proof = job.get('prepared_exports', {}).get(str(index))
+                if export_proof is None:
+                    raise SafetyError('Google-Exportbeleg fehlt. / Google export proof missing.')
+                read_source, _ = google_documents.job_source(engine, job, index, source)
             if root['status'] == 'pending':
                 preferred = directory / source.name
                 if move and source == preferred:
@@ -484,10 +507,10 @@ def transfer(engine, identifier):
             if target.parent != directory:
                 raise SafetyError('Invalid copy destination')
             if root['status'] == 'copying':
-                engine.resuming_copy = (job, index, source)
+                engine.resuming_copy = (job, index, read_source)
                 engine.deferred_copy_checks = []
                 try:
-                    engine.copy_file(source, stage / 'payload')
+                    engine.copy_file(read_source, stage / 'payload')
                     pending_checks = engine.deferred_copy_checks
                     engine.deferred_copy_checks = None
                     for saved_source, saved_target in pending_checks:
@@ -497,6 +520,10 @@ def transfer(engine, identifier):
                     engine.deferred_copy_checks = None
                     engine.resuming_copy = None
                 engine.check_cancel()
+                if export_proof is not None:
+                    copied = store.file(identifier, index, '.') or {}
+                    if not copied.get('complete') or copied.get('digest') != export_proof['sha256']:
+                        raise SafetyError('Google-Export hat sich geändert. / Google export bytes changed.')
                 engine.report_transfer('publishing', source.name)
                 root['status'] = 'publishing'
                 store.save(job)
@@ -505,9 +532,9 @@ def transfer(engine, identifier):
                 store.save(job)
             elif root['status'] == 'published':
                 # A pause during history verification already published this root.
-                engine.resuming_copy = (job, index, source)
+                engine.resuming_copy = (job, index, read_source)
                 try:
-                    engine.copy_file(source, target)
+                    engine.copy_file(read_source, target)
                 finally:
                     engine.resuming_copy = None
             elif root['status'] in ('renamed', 'cleanup'):
@@ -525,6 +552,7 @@ def transfer(engine, identifier):
             if not root.get('backup'):
                 shutil.rmtree(stage)
         engine.report_transfer('complete')
+        google_documents.clean_job(engine, job)
         store.delete(identifier)
         return operation
     except Cancelled:

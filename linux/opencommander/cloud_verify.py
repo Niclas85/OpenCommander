@@ -73,7 +73,7 @@ def server_digest(engine, path, size, timeout=20):
         return None
     profile, relative, guard = target
     command = [binary, '--config', profile['config_path'], 'lsjson',
-               profile['remote_base'] + relative, '--stat', '--hash',
+               profile['remote_base'] + relative, '--stat', '--hash', '--drive-skip-gdocs',
                '--retries', '1', '--low-level-retries', '1', '--contimeout', '5s', '--timeout', '10s']
     engine.check_cancel()
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,

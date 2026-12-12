@@ -138,7 +138,7 @@ class EntryModel(QAbstractTableModel):
             if suffix in ('.png', '.jpg', '.jpeg', '.svg', '.mp4', '.mp3', '.webp'):
                 return QColor('#cfadff' if dark else '#753bb0')
         if role == Qt.DecorationRole and column == 0:
-            thumbnail = self.pane.main.thumbnails.get(item, self, index.row())
+            thumbnail = None if item.google_native else self.pane.main.thumbnails.get(item, self, index.row())
             if thumbnail is not None:
                 return thumbnail
             return self.link_icon if item.link else self.folder_icon if item.directory else self.archive_icon if is_archive(item.name) else self.file_icon
@@ -155,10 +155,13 @@ class EntryModel(QAbstractTableModel):
         key = (index.row(), column, self.pane.main.language)
         if key not in self.formatted:
             if column == 1:
-                value = '—' if item.directory else human_size(item.size)
+                value = '—' if item.directory or item.google_native else human_size(item.size)
             elif column == 2:
                 kind = self.pane.main.tr_key('link' if item.link else 'directory' if item.directory else 'file')
-                value = kind if item.directory or item.link else (self.pane.main.tr_key('archive') + ' · ' + Path(item.name).suffix.removeprefix('.').upper()) if is_archive(item.name) else Path(item.name).suffix.removeprefix('.').upper() or kind
+                if item.google_native:
+                    value = 'Google-Dokument' if self.pane.main.language == 'de' else 'Google document'
+                else:
+                    value = kind if item.directory or item.link else (self.pane.main.tr_key('archive') + ' · ' + Path(item.name).suffix.removeprefix('.').upper()) if is_archive(item.name) else Path(item.name).suffix.removeprefix('.').upper() or kind
             else:
                 try:
                     value = datetime.fromtimestamp(item.modified).strftime('%d.%m.%Y %H:%M') if item.modified else '—'
@@ -812,7 +815,7 @@ class Pane(QFrame):
                 self.main.open_entry(entry)
         elif entry.directory:
             self.navigate(entry.path)
-        elif is_archive(entry.path):
+        elif not entry.google_native and is_archive(entry.path):
             self.navigate(entry.path.parent, entry.path)
         else:
             self.main.open_entry(entry)
@@ -1384,11 +1387,21 @@ class MainWindow(QMainWindow):
                 return
             self.extract_selected(directory)
             return
-        paths = paths if paths is not None else [entry.path for entry in pane.selected()]
+        entries = pane.selected() if paths is None else ()
+        paths = paths if paths is not None else [entry.path for entry in entries]
         if not paths:
             self.status.setText(self.tr_key('no_selection'))
             return
         paths = tuple(Path(path) for path in paths)
+        if not entries:
+            selected_paths = set(paths)
+            entries = {entry.path: entry for source_pane in self.panes for entry in source_pane.model.entries
+                       if entry.google_native and entry.path in selected_paths}.values()
+        native_documents = [entry for entry in entries if entry.google_native]
+        from . import google_documents
+        if native_documents and move:
+            self.status.setText(google_documents.MOVE_REQUIRES_ORIGINAL)
+            return
         from .transfer_store import verify_drop
         try:
             if drop is not None:
@@ -1405,6 +1418,11 @@ class MainWindow(QMainWindow):
             self.status.setText('Vorhandener Kopier-/Verschiebeauftrag ausgewählt; gespeicherten Stand fortsetzen.' if self.language == 'de' else
                                 'Existing transfer selected; continuing saved progress.')
             return
+        try:
+            exports = {str(entry.path): google_documents.definition(self, entry) for entry in native_documents}
+        except SafetyError as error:
+            self.status.setText(str(error))
+            return
         mode = self.conflict_mode(paths, directory)
         if mode:
             from .transfer_store import guards_for
@@ -1415,7 +1433,7 @@ class MainWindow(QMainWindow):
                 except SafetyError as error:
                     self.status.setText(str(error))
                     return
-            endpoints = paths + (directory,)
+            endpoints = tuple(path for path in paths if str(path) not in exports) + (directory,)
             guards = guards_for(endpoints)
             profiles = []
             for profile in self.online_profiles:
@@ -1428,7 +1446,7 @@ class MainWindow(QMainWindow):
                         if not remote_location(root):
                             guard['mount'] = None
             try:
-                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move, drop=drop)
+                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move, drop=drop, exports=exports)
             except Exception as error:
                 self.status.setText(str(error))
                 return
@@ -1472,7 +1490,12 @@ class MainWindow(QMainWindow):
     def copy_clipboard(self, move):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
-        paths = [entry.path for entry in self.active.selected()]
+        entries = self.active.selected()
+        if move and any(entry.google_native for entry in entries):
+            from .google_documents import MOVE_REQUIRES_ORIGINAL
+            self.status.setText(MOVE_REQUIRES_ORIGINAL)
+            return
+        paths = [entry.path for entry in entries]
         if not paths:
             return
         mime = QMimeData()
@@ -1761,13 +1784,19 @@ class MainWindow(QMainWindow):
         self.run_readonly(choose, done)
 
     def materialize(self, entry):
-        if not entry.member:
+        if not entry.member and not entry.google_native:
             return entry.path
         cache = self.state_dir / 'previews'
         cache.mkdir(exist_ok=True, mode=0o700)
         directory = Path(tempfile.mkdtemp(dir=cache))
         target = directory / entry.name
         try:
+            if entry.google_native:
+                from .google_documents import definition, export
+                from .platform_support import validate_component
+                validate_component(entry.name)
+                export(definition(self, entry), target, threading.Event(), lambda: None)
+                return target
             with open_archive(entry.path) as archive:
                 checked_members(archive)
                 info = archive.getinfo(entry.member)
@@ -1790,7 +1819,7 @@ class MainWindow(QMainWindow):
     def open_entry(self, entry):
         if self.closing:
             return
-        if media_kind(entry.name):
+        if not entry.google_native and media_kind(entry.name):
             self.open_media(entry)
             return
         def opened(path):
@@ -1820,7 +1849,7 @@ class MainWindow(QMainWindow):
         entry = self.selected_one()
         if not entry or entry.directory or self.closing:
             return
-        if media_kind(entry.name):
+        if not entry.google_native and media_kind(entry.name):
             self.open_media(entry)
         else:
             self.run_readonly(lambda: self.materialize(entry), lambda path: self.show_preview(path, entry))

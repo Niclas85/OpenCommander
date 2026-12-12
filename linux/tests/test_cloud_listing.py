@@ -15,6 +15,21 @@ class FastCancel(threading.Event):
         return self.is_set()
 
 
+def test_cloud_listing_distinguishes_google_native_documents_from_binary_files(tmp_path, monkeypatch):
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    profile = dict(id='oc_fixture', kind='drive')
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    config = online_ui.private_config(main.state_dir)
+    config.write_text('[oc_fixture]\ntype = drive\n')
+    rows = [dict(Name=name, Path=name, ID=f'object_{i}', IsDir=False, Size=size)
+            for i, (name, size) in enumerate([('Native.docx', -1), ('Ordinary.docx', 0)])]
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing, 'query', lambda *a, **kw: rows)
+    native, binary = online_ui.list_cloud(main, profile, root, threading.Event())
+    assert native.google_native and native.cloud_stamp[3] == -1
+    assert not binary.google_native and binary.cloud_stamp[3] == 0
+
+
 @pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'iclouddrive'])
 def test_first_cloud_listing_recovers_after_provider_rate_limits(tmp_path, monkeypatch, kind):
     script = tmp_path / 'rclone'

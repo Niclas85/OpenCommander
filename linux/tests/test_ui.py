@@ -65,6 +65,59 @@ def test_toolbar_copy_and_undo(window, app):
     assert not (right.directory / 'Grüße.txt').exists()
 
 
+def test_google_native_entry_exports_in_copy_and_open_with(window, app, monkeypatch):
+    from opencommander import cloud_trash, google_documents, integrations, online_ui
+    from opencommander.filesystem import Entry
+
+    left, right = window.panes
+    profile = dict(id='oc_drive', name='Google Drive', kind='drive')
+    window.online_profiles = [profile]
+    mount = online_ui.mount_path(window.state_dir, profile['id'])
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_drive]\ntype = drive\n')
+    row = dict(Name='Plan.docx', Path='Plan.docx', IsDir=False, Size=-1, ID='native_object')
+    stamp = cloud_trash.selection_stamp(cloud_trash.configuration_digest(config, 'oc_drive:', 'drive'), row)
+    entry = Entry(row['Name'], mount / row['Name'], False, cloud_stamp=stamp, google_native=True)
+    # Select metadata directly. The VFS file does not exist in this fixture.
+    left.model.replace([entry])
+    window.activate(left)
+    left.table.selectRow(0)
+    assert left.proxy.index(0, 1).data() == '—'
+    assert 'Google' in left.proxy.index(0, 2).data()
+
+    attempts = []
+    def export(definition, target, cancel, check):
+        assert definition['stamp'][1] == 'native_object'
+        check()
+        attempts.append(target)
+        target.write_bytes(b'Google Workspace export')
+        return google_documents.snapshot(target)
+
+    chooser = []
+    def invoke(action='list', identifier='', **kwargs):
+        if action == 'open-with':
+            chooser.append(Path(identifier))
+            assert chooser[-1].name == entry.name
+            assert chooser[-1].read_bytes() == b'Google Workspace export'
+            return dict(launched=False)
+        return []
+
+    monkeypatch.setattr(google_documents, 'export', export)
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    window.actions['move'].trigger()
+    assert 'Move the original' in window.status.text() and not window.engine.transfers.jobs()
+    window.open_with_selected()
+    wait(app, lambda: len(chooser) == 1)
+    left.table.selectRow(0)
+    window.actions['copy'].trigger()
+    target = right.directory / entry.name
+    wait(app, lambda: not window.busy and target.exists())
+    assert target.read_bytes() == b'Google Workspace export' and len(attempts) == 2
+    [operation] = window.engine.history
+    assert operation['records'][0]['source'] == str(entry.path)
+    assert not entry.path.exists()
+
+
 def test_repeating_copy_action_resumes_failed_job_instead_of_waiting_behind_itself(window, app, monkeypatch):
     import errno
     from opencommander.operations import FileEngine

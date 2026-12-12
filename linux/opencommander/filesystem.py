@@ -20,6 +20,7 @@ class Entry:
     error: str = ''
     cloud_stamp: tuple | None = None
     archive_stamp: tuple | None = None
+    google_native: bool = False
 
 
 def listing(directory: Path, hidden=False, cancel=None):
