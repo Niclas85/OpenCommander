@@ -111,7 +111,7 @@ def test_partial_batch_keeps_confirmed_history_without_local_recovery(drive, mon
                      provider_id=second_info['ID'], provider_version=cloud_trash.version(second_info))
     selections = [(cloud_trash.select(main, entry), entry) for entry in (first, second)]
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
-    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args: [info, second_info])
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args, trashed=False: [] if trashed else [info, second_info])
     calls = []
 
     def launch(command, **kwargs):
@@ -347,3 +347,35 @@ def test_native_drive_rename_recovers_lost_reply_and_binds_undo(drive, tmp_path,
     cloud_trash._native_rename(reopened, main, selection, destination, ['folder-1', 'folder-1'], undo=True)
     cloud_trash._native_rename(reopened, main, selection, destination, ['folder-1', 'folder-1'], undo=True)
     assert calls == [(source, destination), (destination, source)]
+
+
+@pytest.mark.parametrize('reply', ['failed', 'timeout'])
+@pytest.mark.parametrize('same_id', [True, False])
+def test_drive_trash_reconciles_only_the_same_object(drive, monkeypatch, reply, same_id):
+    main, _, _, entry, info = drive
+    selection = cloud_trash.select(main, entry)
+    engine = FileEngine(main.state_dir)
+    requests = []
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+
+    def list_items(*args, trashed=False):
+        requests.append('trash' if trashed else 'active')
+        return [info if not trashed or same_id else dict(info, ID='unrelated-item')]
+
+    def write(*args, **kwargs):
+        requests.append('write')
+        if reply == 'timeout':
+            raise cloud_trash.subprocess.TimeoutExpired([], kwargs['timeout'])
+        return SimpleNamespace(returncode=1, stderr=b'interrupted reply')
+
+    monkeypatch.setattr(cloud_trash, '_parent_rows', list_items)
+    monkeypatch.setattr(cloud_trash.subprocess, 'run', write)
+    if same_id:
+        operation = cloud_trash.move_to_trash(main, engine, [(selection, entry)])
+        assert len(operation['records']) == 1 and len(engine.history) == 1
+    else:
+        with pytest.raises(SafetyError, match='did not confirm trashing'):
+            cloud_trash.move_to_trash(main, engine, [(selection, entry)])
+        assert not engine.history
+    assert requests == ['active', 'write', 'trash']
+    assert not entry.path.parent.exists()

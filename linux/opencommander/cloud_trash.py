@@ -144,7 +144,7 @@ def _environment():
     return {key: value for key, value in host_environment().items() if not key.upper().startswith('RCLONE_')}
 
 
-def _parent_rows(binary, config, selection, cancel, deadline=None):
+def _parent_rows(binary, config, selection, cancel, deadline=None, *, trashed=False):
     from .cloud_listing import query
     parent = str(PurePosixPath(selection.relative).parent)
     command = [binary, '--config', str(config), 'lsjson', remote_for(selection.profile, '' if parent == '.' else parent),
@@ -152,6 +152,8 @@ def _parent_rows(binary, config, selection, cancel, deadline=None):
     kind = selection.profile['kind']
     if kind == 'iclouddrive' or (os.name == 'nt' and kind == 'drive'):
         command.append('--metadata')
+    if trashed:
+        command.append('--drive-trashed-only')
     return query(command, cancel, time.monotonic() + 26 if deadline is None else deadline, environment=_environment())
 
 
@@ -574,6 +576,38 @@ def verify_drive_copy_payload(payload, inventory, check_cancel):
         raise SafetyError(_CHANGED)
 
 
+def _drive_trash_confirmed(main, binary, config, selection, cancel):
+    if selection.profile['kind'] != 'drive' or cancel.is_set():
+        return False
+    try:
+        if _identity(config, selection.profile) != selection.identity:
+            return False
+        rows = _parent_rows(binary, config, selection, cancel, time.monotonic() + 12, trashed=True)
+        matches = [row for row in rows if row.get('Path') == selection.name and row.get('Name') == selection.name
+                   and version(row, kind='drive')[:2] == selection.version[:2]]
+        return (not cancel.is_set() and len(matches) == 1
+                and profile_at_path(main, selection.path, KINDS) == (selection.profile, selection.relative)
+                and _identity(config, selection.profile) == selection.identity)
+    except (SafetyError, RuntimeError, OSError):
+        return False
+
+
+def _send_to_trash(main, binary, config, selection, directory, cancel):
+    command = _arguments(binary, config, selection.profile, selection.relative, directory)
+    try:
+        result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.PIPE, env=_environment(), timeout=38)
+    except (subprocess.TimeoutExpired, OSError):
+        if not _drive_trash_confirmed(main, binary, config, selection, cancel):
+            raise SafetyError(_UNCERTAIN) from None
+        return
+    if result.returncode and not _drive_trash_confirmed(main, binary, config, selection, cancel):
+        if any(code in result.stderr.lower() for code in (b'permission denied', b'403 forbidden')):
+            raise SafetyError('Anbieter verweigert den Papierkorb. Berechtigungen prüfen. / '
+                              'Provider denied the trash operation. Check permissions.')
+        raise SafetyError(_UNCERTAIN)
+
+
 def move_to_trash(main, engine, selections):
     operation = engine.begin('provider_trash')
     try:
@@ -602,14 +636,7 @@ def move_to_trash(main, engine, selections):
                         raise SafetyError(_CHANGED)
                     recycle(config, profile['id'], target, engine.cancel)
                 else:
-                    command = _arguments(binary, config, profile, relative, entry.directory)
-                    result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                            stderr=subprocess.PIPE, env=_environment(), timeout=38)
-                    if result.returncode:
-                        if any(code in result.stderr.lower() for code in (b'permission denied', b'403 forbidden')):
-                            raise SafetyError('Anbieter verweigert den Papierkorb. Berechtigungen prüfen. / '
-                                              'Provider denied the trash operation. Check permissions.')
-                        raise SafetyError(_UNCERTAIN)
+                    _send_to_trash(main, binary, config, selection, entry.directory, engine.cancel)
             except (subprocess.TimeoutExpired, OSError):
                 raise SafetyError(_UNCERTAIN) from None
             engine.record_provider_trash(operation, selection.path, PROVIDERS[profile['kind']])
