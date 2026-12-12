@@ -1,30 +1,42 @@
 """Refresh properties asynchronously; never present directory inode size as content size."""
-from datetime import datetime
-from pathlib import Path
+from datetime import datetime, timezone
 import stat
 import os
 if os.name != 'nt':
     import pwd
     import grp
-import zipfile
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextEdit, QPushButton
 from shiboken6 import isValid
+from .archives import archive_format, archive_snapshot, file_member, member_timestamp
+from .controls import size_desktop_dialog
 from .integrations import invoke
+from .operations import SafetyError, checked_members
+
+
+def archive_properties(entry):
+    data = dict(name=entry.name, path=f'{entry.path}!/{entry.member}', directory=entry.directory,
+                archive_format=archive_format(entry.path), readonly=True, write=False)
+    with archive_snapshot(entry.path, entry.archive_stamp) as (archive, _):
+        entries = checked_members(archive)
+        if entry.directory:
+            prefix = entry.member.rstrip('/') + '/'
+            contents = [item for item in entries if item.filename.startswith(prefix) and item.filename != prefix]
+            directory = next((item for item in entries if item.filename == prefix and item.is_dir()), None)
+            if not contents and directory is None:
+                raise SafetyError('Archiveintrag fehlt. Ansicht neu laden. / Archive member missing. Reload the folder.')
+            data.update(archive_bytes=sum(item.file_size for item in contents if not item.is_dir()),
+                        archive_entries=len(contents), modified=member_timestamp(directory) if directory else None)
+        else:
+            item = file_member(entries, entry.member)
+            data.update(size=item.file_size, compressed=getattr(item, 'compress_size', None),
+                        modified=member_timestamp(item))
+    return data
 
 
 def properties(entry):
     if entry.member:
-        with zipfile.ZipFile(entry.path) as archive:
-            if entry.directory:
-                members = [i for i in archive.infolist() if i.filename.startswith(entry.member)]
-                return dict(name=entry.name, path=str(entry.path) + '!/' + entry.member,
-                            type='ZIP directory', directory=True, archive_bytes=sum(i.file_size for i in members if not i.is_dir()),
-                            archive_entries=len(members))
-            info = archive.getinfo(entry.member)
-            return dict(name=entry.name, path=str(entry.path) + '!/' + entry.member,
-                        type='ZIP file', directory=False, size=info.file_size,
-                        compressed=info.compress_size, archive_modified=str(info.date_time))
+        return archive_properties(entry)
     try:
         return invoke('properties', str(entry.path))
     except (RuntimeError, FileNotFoundError):
@@ -67,12 +79,30 @@ def format_properties(data, de=True):
         if result is None or result == 0:
             return unknown
         try:
-            return datetime.fromtimestamp(result).strftime('%d.%m.%Y %H:%M:%S')
+            zone = timezone.utc if data.get('archive_format') == 'ZIP' else None
+            return datetime.fromtimestamp(result, zone).strftime('%d.%m.%Y %H:%M:%S')
         except (OverflowError, OSError, ValueError):
             return unknown
     def size(key):
         result = data.get(key)
         return unknown if result is None else f'{human_size(result)} ({result:,} Bytes)'
+    def format_rows(rows):
+        return '\n\n'.join(f'{labels[0 if de else 1]}: {text}' for labels, text in rows)
+    if archive_kind := data.get('archive_format'):
+        rows = [(('Name', 'Name'), value('name')), (('Pfad', 'Path'), value('path')),
+                (('Archivformat', 'Archive format'), archive_kind),
+                (('Typ', 'Type'), ('Ordner' if de else 'Folder') if data['directory'] else ('Datei' if de else 'File')),
+                (('Geändert', 'Modified'), date('modified')),
+                (('Schreibgeschützt', 'Read-only'), value('readonly'))]
+        if data['directory']:
+            rows += [(('Inhalt im Archiv', 'Archive contents'), size('archive_bytes')),
+                     (('Einträge', 'Entries'), value('archive_entries'))]
+        else:
+            rows.append((('Größe', 'Size'), size('size')))
+            if data.get('compressed') is not None:
+                rows.append((('Komprimiert', 'Compressed'), size('compressed')))
+        note = ('\n\nZIP-Zeitstempel enthalten keine Zeitzone.' if de else '\n\nZIP timestamps do not specify a time zone.')
+        return format_rows(rows) + (note if archive_kind == 'ZIP' else '')
     rows = [(('Name', 'Name'), value('name')), (('Pfad', 'Path'), value('path')),
             (('Adresse', 'Address'), value('uri')), (('Typ', 'Type'), value('type')),
             (('Dateiformat', 'Content type'), value('content_type')),
@@ -88,15 +118,9 @@ def format_properties(data, de=True):
         rows.append((('POSIX-Rechte (Provider-Angabe)', 'POSIX mode (provider reported)'), stat.filemode(data['mode'])))
     if data.get('link'):
         rows.append((('Linkziel', 'Link target'), data['link']))
-    if 'archive_bytes' in data:
-        rows.append((('Inhalt im ZIP', 'ZIP contents'), size('archive_bytes')))
-    if 'compressed' in data:
-        rows.append((('Komprimiert', 'Compressed'), size('compressed')))
-    if 'archive_modified' in data:
-        rows.append((('ZIP-Zeitstempel', 'ZIP timestamp'), data['archive_modified']))
     note = ('NAS-/Cloud-Rechte und Zeitstempel stammen vom jeweiligen Provider; POSIX-Rechte können synthetisch sein. Nicht gemeldete Werte werden nicht als 0 oder „Nein“ ausgegeben.' if de else
             'NAS/cloud permissions and timestamps are provider reported; POSIX modes may be synthetic. Missing values are not shown as zero or No.')
-    return '\n\n'.join(f'{labels[0 if de else 1]}: {text}' for labels, text in rows) + '\n\n' + note
+    return format_rows(rows) + '\n\n' + note
 
 
 class PropertiesDialog(QDialog):
@@ -104,7 +128,7 @@ class PropertiesDialog(QDialog):
         super().__init__(main)
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.setWindowTitle(main.tr_key('info') + ' · ' + entry.name)
-        self.resize(680, 720)
+        size_desktop_dialog(self, 680, 720)
         layout = QVBoxLayout(self)
         self.details = QTextEdit()
         self.details.setReadOnly(True)

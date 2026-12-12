@@ -2908,7 +2908,7 @@ def test_darkmode_checkbox_is_visible_and_persisted(window, app):
 
 def test_remote_jpg_thumbnails_and_viewer_navigation(window, app, monkeypatch):
     from PySide6.QtGui import QImage, QColor
-    from opencommander import filesystem
+    from opencommander import filesystem, integrations
     pane = window.panes[0]
     for name, color in [('one.jpg', 'red'), ('two.JPG', 'blue')]:
         image = QImage(100, 50, QImage.Format_RGB32)
@@ -2917,6 +2917,17 @@ def test_remote_jpg_thumbnails_and_viewer_navigation(window, app, monkeypatch):
     pane.remote = True
     real_remote = filesystem.remote_location
     monkeypatch.setattr(filesystem, 'remote_location', lambda path: pane.directory == path or pane.directory in path.parents or real_remote(path))
+    original_invoke = integrations.invoke
+    def invoke(action='list', identifier='', **kwargs):
+        if action != 'scan' or Path(identifier) != pane.directory:
+            return original_invoke(action, identifier, **kwargs)
+        records = []
+        for path in pane.directory.iterdir():
+            info = path.stat()
+            records.append(dict(name=path.name, path=str(path), directory=path.is_dir(),
+                                size=info.st_size, modified=info.st_mtime))
+        return records
+    monkeypatch.setattr(integrations, 'invoke', invoke)
     pane.refresh()
     wait(app, lambda: pane.proxy.rowCount() == 3)
     entries = [entry for entry in pane.model.entries if entry.name == 'one.jpg']
@@ -3232,19 +3243,85 @@ def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window
 @pytest.mark.parametrize('format,suffix', [('ustar','.tar'),('7zip','.7z')])
 def test_native_archive_opens_in_pane_and_materializes_member(window, app, format, suffix):
     import libarchive
-    pane=window.panes[0]
-    archive_path=pane.directory/('fixture'+suffix)
-    with libarchive.file_writer(str(archive_path),format) as writer:
-        writer.add_file_from_memory('folder/hello.txt',5,b'hello')
+    from PySide6.QtWidgets import QTextEdit
+
+    pane = window.panes[0]
+    archive_path = pane.directory / ('fixture' + suffix)
+    with libarchive.file_writer(str(archive_path), format) as writer:
+        writer.add_file_from_memory('folder/hello.txt', 5, b'hello')
     pane.refresh()
-    wait(app,lambda:any(entry.path==archive_path for entry in pane.model.entries))
-    pane.open_entry(next(entry for entry in pane.model.entries if entry.path==archive_path))
-    wait(app,lambda:pane.archive==archive_path and pane.proxy.rowCount()==1)
+    wait(app, lambda: any(entry.path == archive_path for entry in pane.model.entries))
+    pane.open_entry(next(entry for entry in pane.model.entries if entry.path == archive_path))
+    wait(app, lambda: pane.archive == archive_path and pane.proxy.rowCount() == 1)
     pane.open_entry(pane.model.entries[0])
-    wait(app,lambda:bool(pane.model.entries) and pane.model.entries[0].member=='folder/hello.txt')
-    member=pane.model.entries[0]
-    assert window.materialize(member).read_bytes()==b'hello'
+    wait(app, lambda: bool(pane.model.entries) and pane.model.entries[0].member == 'folder/hello.txt')
+    pane.table.selectRow(0)
+    window.info()
+    info = window.properties_dialog
+    wait(app, lambda: '5 Bytes' in info.details.toPlainText())
+    assert suffix[1:].upper() in info.details.toPlainText()
+    assert 'Schreibgeschützt: Ja' in info.details.toPlainText()
+    info.close()
+    window.preview_selected()
+    wait(app, lambda: getattr(window, 'preview_dialog', None) is not None)
+    dialog = window.preview_dialog
+    view = dialog.findChild(QTextEdit)
+    wait(app, lambda: view.toPlainText() == 'hello')
+    cache = window.state_dir / 'previews'
+    assert next(cache.glob('*/hello.txt')).read_bytes() == b'hello'
+    dialog.close()
+    wait(app, lambda: not list(cache.iterdir()))
     assert window.actions['extract'].isVisible()
+
+
+def test_archive_image_preview_steps_and_cleans_copies(window, app, tmp_path):
+    import zipfile
+    from PySide6.QtGui import QColor, QImage
+    from opencommander.operations import SafetyError
+
+    pane = window.panes[0]
+    container = pane.directory / 'Images.zip'
+    with zipfile.ZipFile(container, 'w') as archive:
+        for name, colour in [('01.png', 'red'), ('02.png', 'blue')]:
+            image = QImage(12, 12, QImage.Format_RGB32)
+            image.fill(QColor(colour))
+            original = tmp_path / name
+            assert image.save(str(original))
+            archive.write(original, name)
+    archive_bytes = container.read_bytes()
+    pane.refresh()
+    wait(app, lambda: any(entry.path == container for entry in pane.model.entries))
+    pane.open_entry(next(entry for entry in pane.model.entries if entry.path == container))
+    wait(app, lambda: pane.archive == container and pane.proxy.rowCount() == 2)
+    pane.table.selectRow(0)
+    first, = pane.selected()
+    assert all(not window.actions[key].isEnabled() for key in ('move', 'rename', 'trash', 'zip', 'new_folder', 'new_file'))
+    window.preview_selected()
+    viewer = window.preview_dialog
+    wait(app, lambda: not viewer.current_image.isNull())
+    assert viewer.current_image.pixelColor(0, 0) == QColor('red')
+    assert not viewer.delete_button.isEnabled()
+    initial = Path(viewer.media_cache.name)
+    assert next(initial.glob('*/01.png')).read_bytes() == (tmp_path / '01.png').read_bytes()
+    QTest.keyClick(viewer, Qt.Key_Right)
+    wait(app, lambda: viewer.index == 1 and not viewer.current_image.isNull())
+    assert viewer.current_image.pixelColor(0, 0) == QColor('blue') and not initial.exists()
+    last = Path(viewer.media_cache.name)
+    viewer.close()
+    assert not last.exists() and container.read_bytes() == archive_bytes
+
+    replacement = tmp_path / 'Replacement.zip'
+    with zipfile.ZipFile(replacement, 'w') as archive:
+        archive.write(tmp_path / '02.png', '01.png')
+    replacement.replace(container)
+    with pytest.raises(SafetyError, match='Archive changed'):
+        window.materialize(first)
+    assert not list((window.state_dir / 'previews').iterdir())
+    finished = QSignalSpy(window.operation_finished)
+    window.actions['copy'].trigger()
+    wait(app, lambda: finished.count() == 1)
+    assert 'Archive changed' in str(finished.at(0)[0])
+    assert not list(window.panes[1].directory.iterdir())
 
 
 def test_online_video_loading_progress_local_playback_and_cleanup(window, app, monkeypatch, tmp_path):

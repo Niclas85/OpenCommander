@@ -56,11 +56,16 @@ def listing(directory: Path, hidden=False, cancel=None):
     return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
 
 
+class ArchiveRows(list):
+    def __init__(self, rows, stamp):
+        super().__init__(rows)
+        self.stamp = stamp
+
+
 def archive_listing(path: Path, prefix=''):
     result = {}
-    from .archives import open_archive, archive_identity
-    stamp = archive_identity(path)
-    with open_archive(path) as archive:
+    from .archives import archive_snapshot, member_timestamp
+    with archive_snapshot(path) as (archive, stamp):
         for item in checked_members(archive):
             if not item.filename.startswith(prefix):
                 continue
@@ -69,12 +74,13 @@ def archive_listing(path: Path, prefix=''):
                 continue
             name, separator, _ = remainder.partition('/')
             directory = bool(separator) or item.is_dir()
-            result[name] = Entry(name, path, directory, item.file_size if not directory else 0,
+            if separator and name in result:
+                continue  # An explicit directory header has its own timestamp.
+            modified = (member_timestamp(item) or 0) if not separator else 0
+            result[name] = Entry(name, path, directory, item.file_size if not directory else 0, modified,
                                  member=prefix + name + ('/' if directory else ''), archive_stamp=stamp)
-    if archive_identity(path) != stamp:
-        from .operations import SafetyError
-        raise SafetyError('Archiv wurde geändert. Ansicht neu laden. / Archive changed. Reload the folder.')
-    return sorted(result.values(), key=lambda e: (not e.directory, e.name.casefold()))
+    rows = sorted(result.values(), key=lambda e: (not e.directory, e.name.casefold()))
+    return ArchiveRows(rows, stamp)
 
 
 @dataclass(frozen=True)

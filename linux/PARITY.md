@@ -61,7 +61,19 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz. Suchtreffer zeigen Name und Pfad auf getrennten Zeilen und werden im ursprünglichen Dateibereich markiert. Der Vergleich arbeitet mit den angezeigten Ordnern und berücksichtigt die aktuelle Dateigrösse. Abgebrochene Lesevorgänge liefern keine verspätete Erfolgsmeldung oder anwendbare Vorschau. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
 | Drag-and-drop | Strg und Umschalt übersteuern den eingestellten Ziehmodus. Dateiliste und Baum zeigen beim Ziehen aus anderen Anwendungen das Ziel und scrollen beim Verweilen am Rand. Ein gespeicherter Nachweis schützt lokale Quell- und Zielpfade vor einem Austausch vor Jobbeginn. Native Dateimanager und Linux-Paketabnahme für FILE-03, FILE-13 und FILE-14 sind offen. |
 | Ziehen aus Archiven | Dateien und Ordner lassen sich aus geöffneten Archiven herauskopieren. Innerhalb der App sind Namenskonflikte und Rückgängig in die Extraktion eingebunden. Andere Anwendungen erhalten vorübergehende Datei-URLs. Die Linux-Paketprüfung für ARCH-09 bleibt offen. |
+| Archiveigenschaften und Vorschau | Das Eigenschaftenfenster zeigt für ZIP, TAR-Varianten, 7z und RAR den Pfad und die bekannten Metadaten des gewählten Eintrags. Bei Ordnern zeigt es den Inhalt unter dem gewählten Pfad, auch bei impliziten Ordnern. Vorschau, Eigenschaften und F5 prüfen den Archivstand aus der Dateiliste. Schreibaktionen sind im Archiv deaktiviert. Die App räumt eigene Vorschaukopien beim Wechsel oder Schliessen auf. Die Linux-Paketabnahme für ARCH-08 und MEDIA-11 ist offen. |
 | Prüflisten im Paket | Der Linux-Build übernimmt die 182 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
+
+Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
+versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
+prüften echte Testarchive die Dateigrösse, die Ordnerinhalte, TAR-Zeitstempel
+und die ZIP-Uhrzeit ohne Zeitzonenumrechnung. In der Qt-App wurden die
+TAR-/7z-Textvorschau und der Wechsel zwischen zwei ZIP-Bildern geprüft.
+Ein ausgetauschtes Archiv wurde bei Eigenschaften, Vorschau und F5
+abgewiesen, ohne Zieldatei. Auf dem Mac bestanden 71 gezielte Tests der
+Linux-Sammlung und 64 der gemeinsamen Windows-Sammlung. Sieben Fälle wurden
+dort übersprungen. Die Dateisystem-Nachtests verwendeten eine Testanpassung
+für exklusive Umbenennung und Mountidentität auf dem Mac.
 
 Prüfung auf macOS mit Qt im Offscreen-Modus: 29 gezielte Prüfungen der
 Linux-Suite bestanden. In der gemeinsamen Windows-Testsammlung bestanden 26,

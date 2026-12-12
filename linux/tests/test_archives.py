@@ -6,11 +6,16 @@ import pytest
 from opencommander.archives import open_archive, is_archive
 from opencommander.filesystem import archive_listing
 from opencommander.operations import FileEngine, checked_members, SafetyError
+from opencommander.properties_ui import properties
 
 
-@pytest.mark.parametrize('kind,filter,suffix', [('ustar','gzip','.tgz'), ('ustar','bzip2','.tar.bz2'),
-                                             ('ustar','xz','.tar.xz'), ('ustar','zstd','.tar.zst'), ('7zip',None,'.7z')])
-def test_native_archive_browse_preview_extract_and_undo(tmp_path, kind, filter, suffix):
+@pytest.mark.parametrize('kind,filter,suffix,label', [
+    ('ustar', None, '.tar', 'TAR'), ('ustar', 'gzip', '.tgz', 'TAR.GZ'),
+    ('ustar', 'gzip', '.tar.gz', 'TAR.GZ'), ('ustar', 'bzip2', '.tar.bz2', 'TAR.BZ2'),
+    ('ustar', 'xz', '.tar.xz', 'TAR.XZ'), ('ustar', 'zstd', '.tar.zst', 'TAR.ZST'),
+    ('7zip', None, '.7z', '7Z'),
+])
+def test_native_archive_browse_preview_extract_and_undo(tmp_path, kind, filter, suffix, label):
     archive_path = tmp_path / ('fixture' + suffix)
     contents = b'archive fixture content'
     with libarchive.file_writer(str(archive_path), kind, filter) as writer:
@@ -20,6 +25,11 @@ def test_native_archive_browse_preview_extract_and_undo(tmp_path, kind, filter, 
     assert root[0].name == 'folder' and root[0].directory
     child = archive_listing(archive_path, 'folder/')[0]
     assert child.member == 'folder/hello.txt'
+    directory_info = properties(root[0])
+    file_info = properties(child)
+    assert directory_info['archive_bytes'] == len(contents) and directory_info['archive_entries'] == 1
+    assert file_info['archive_format'] == label and file_info['size'] == len(contents)
+    assert file_info['compressed'] is None and file_info['readonly']
     with open_archive(archive_path) as archive:
         checked_members(archive)
         with archive.open(archive.getinfo(child.member)) as stream:
@@ -37,6 +47,8 @@ def test_real_rar5_fixture_browse_and_extract(tmp_path):
     archive_path = Path(__file__).parent / 'fixtures/rar5-stored.rar'
     entries = archive_listing(archive_path)
     assert entries[0].name == 'helloworld.txt' and entries[0].size == 29
+    assert properties(entries[0])['archive_format'] == 'RAR'
+    assert properties(entries[0])['size'] == 29
     destination = tmp_path / 'out'; destination.mkdir()
     engine = FileEngine(tmp_path / 'state')
     engine.extract_zip(archive_path, destination)
@@ -68,12 +80,22 @@ def test_tar_rejects_unsafe_members_before_publishing(tmp_path, attack):
 
 
 def test_tar_dot_paths_and_selected_subdirectory(tmp_path):
-    archive_path=tmp_path/'fixture.tar'
-    with tarfile.open(archive_path,'w') as archive:
-        root=tarfile.TarInfo('./');root.type=tarfile.DIRTYPE;archive.addfile(root)
-        for name in ('./folder/chosen.txt','./other.txt'):
-            entry=tarfile.TarInfo(name);entry.size=1;archive.addfile(entry,io.BytesIO(b'x'))
-    assert [entry.name for entry in archive_listing(archive_path)] == ['folder','other.txt']
+    archive_path = tmp_path / 'fixture.tar'
+    with tarfile.open(archive_path, 'w') as archive:
+        for name in ('./', './folder'):
+            directory = tarfile.TarInfo(name)
+            directory.type = tarfile.DIRTYPE
+            directory.mtime = 1700000000
+            archive.addfile(directory)
+        for name in ('./folder/chosen.txt', './other.txt'):
+            entry = tarfile.TarInfo(name)
+            entry.size = 1
+            entry.mtime = 1700000010
+            archive.addfile(entry, io.BytesIO(b'x'))
+    folder, other = archive_listing(archive_path)
+    assert [folder.name, other.name] == ['folder', 'other.txt']
+    assert folder.modified == properties(folder)['modified'] == 1700000000
+    assert other.modified == properties(other)['modified'] == 1700000010
     destination=tmp_path/'out';destination.mkdir()
     FileEngine(tmp_path/'state').extract_zip(archive_path,destination,['folder/'])
     assert (destination/'folder/chosen.txt').read_bytes()==b'x'

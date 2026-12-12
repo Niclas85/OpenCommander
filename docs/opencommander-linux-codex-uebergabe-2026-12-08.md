@@ -1,20 +1,20 @@
 # OpenCommander Linux – vollständige Abnahme und Fehlerkorrektur
 
-**Auftrag für Codex auf dem Linux-Rechner.** Prüfe OpenCommander mit derselben Prüftiefe wie bei der macOS-Abnahme. Führe die 158 Prüffälle in der tatsächlichen Linux-App durch und bewerte jeden der 300 Regressionsbefunde aus der Mac-Abnahme. Behebe alle auf Linux reproduzierten Produktfehler und prüfe die Korrekturen im neu gebauten Paket. Arbeite bei fehlenden Geräten, Konten oder Freigaben mit den unabhängigen Fällen weiter.
+**Auftrag für Codex auf dem Linux-Rechner.** Prüfe OpenCommander mit derselben Prüftiefe wie bei der macOS-Abnahme. Führe die 182 Prüffälle in der tatsächlichen Linux-App durch und bewerte jeden der 300 Regressionsbefunde aus der Mac-Abnahme. Behebe alle auf Linux reproduzierten Produktfehler und prüfe die Korrekturen im neu gebauten Paket. Arbeite bei fehlenden Geräten, Konten oder Freigaben mit den unabhängigen Fällen weiter.
 
 ## Ausgangslage und Unterlagen
 
-- Repository [Niclas85/OpenCommander](https://github.com/Niclas85/OpenCommander). Referenz ist `origin/codex/linux-desktop` auf `4f8a05db4085697646bb1a543f1fc9591d18f62e`. Die Linux-App und Paketierung liegen unter `linux/`. Der Qt-Funktionskern unter `linux/opencommander/` wird mit Windows geteilt. Prüfe zuerst den tatsächlich vorhandenen Branch, die App-Version und neuere Linux-Korrekturen. Behalte lokale Änderungen bei.
-- Der [Linux-Prüf- und Korrekturbericht](opencommander-linux-pruef-und-korrekturbericht-2026-12-08.md) enthält den dokumentierten Stand, bekannte Korrekturen, priorisierte Nachtests und den vollständigen Fallindex.
-- [Linux-Abnahme-CSV](linux-abnahmefaelle.csv) enthält die 158 Fälle mit Ausgangslage, Schritten, Soll und leeren Ergebnisfeldern für diese neue Abnahme. [Linux-Referenzplan](../linux/docs/testplan/testfaelle.json) ist der unveränderte Referenzplan. Die CSV hält die vereinbarten Abweichungen für WebDAV und SAFE-06 ausdrücklich fest.
+- Das Vergleichsziel ist der reguläre macOS-Build 709 am Commit `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`. Der Linux-Ausgangspunkt ist `b70467e20fdfddc418b8e3770df5753ec56e21d7` auf `origin/codex/linux-desktop`. Prüfe den ausgecheckten Paritätsbranch, die App-Version und spätere Korrekturen vor dem Build. Die Linux-Paketierung liegt unter `linux/`. Der Qt-Kern wird mit Windows geteilt. [Repository](https://github.com/Niclas85/OpenCommander) · [Abgleichstand](../linux/PARITY.md)
+- Der historische [Linux-Prüf- und Korrekturbericht](opencommander-linux-pruef-und-korrekturbericht-2026-12-08.md) enthält frühere Korrekturen, priorisierte Nachtests und den ursprünglichen Fallindex.
+- [Linux-Abnahme-CSV](linux-abnahmefaelle.csv) enthält 158 Basisfälle und 24 ergänzte Fälle mit Schritten, Soll und vorhandenen Teilnachweisen. Verwende sie als Arbeitsliste für das endgültige Linux-Paket und trage den nativen Status pro Fall ein. [Historischer Linux-Referenzplan](../linux/docs/testplan/testfaelle.json)
 - [Linux-Regressions-CSV](linux-mac-regressions-nachtest.csv) enthält alle 300 REG-IDs und 533 Zuordnungen zu Fall-IDs. [Gemeinsames Fehlerregister](cross-platform-regressions.md) · [Historische Mac-Nachtests](windows-regressions-from-macos.md). Der zweite Dateiname stammt aus der früheren Windows-Übergabe. Verwende daraus die Mac-Beobachtungen und das fachliche Soll für die passende Linux-Funktion.
-- Der Linux-CI-Job zum Referenzstand bestand 433 automatisierte Tests und baute das x86_64-ZIP. Frühere Linux-Live- und Paketnachweise stehen in den Unterlagen des Referenzstands. Ordne sie dem jeweils geprüften Build und der Umgebung zu. [Linux-CI-Job](https://github.com/Niclas85/OpenCommander/actions/runs/40656986305/job/122710317083) · [Linux-Testprotokoll](https://github.com/Niclas85/OpenCommander/blob/4f8a05db4085697646bb1a543f1fc9591d18f62e/linux/TESTING.md)
+- Für den Linux-Ausgangspunkt `b70467e` meldet CI 433 bestandene Linux-Tests und ein x86_64-Paket. Ordne Quelltests, CI-Artefakte und sichtbare Abnahmen dem jeweils geprüften Build und der Umgebung zu. [Linux-CI-Lauf](https://github.com/Niclas85/OpenCommander/actions/runs/48740887461)
 
 ## Prüfumfang
 
 - Teste das reguläre Linux-Paket in einer Desktop-Sitzung. Notiere Distribution, Architektur, Kernel, Desktop-Umgebung, Wayland oder X11, Version und Paket-SHA-256. Prüfe, soweit verfügbar, die tatsächlichen Mausgesten und den Austausch mit Nautilus oder dem vorhandenen Dateimanager. Der sichtbare Test im installierten Paket hat Vorrang vor einem reinen Backend- oder VM-Lauf.
 - **START-03 bleibt enthalten.** Prüfe auf einem separaten Linux-Testprofil, ob die bestätigte Ordnerzuordnung für `inode/directory` tatsächlich greift, öffne einen normalen Ordner über den Desktop und stelle die ursprüngliche Zuordnung danach wieder her. Halte die Zuordnung und den beobachteten Desktop-Aufruf getrennt fest. Die Mac-Ausnahme betrifft den Finder.
-- **WebDAV ist ausgenommen.** `SERVER-08` umfasst SMB/NAS über GIO/GVFS oder den unterstützten Linux-Netzwerkweg. Prüfe echtes Anmelden, Listen, Kopieren und das Verhalten bei einer Unterbrechung.
+- **WebDAV und pCloud sind enthalten.** Prüfe zusätzlich zu SMB die direkte WebDAV-Anmeldung sowie die Desktop-Einbindung, den pCloud-EU-Zugriff und die Wiederherstellung mit isolierten Testdateien. Verwende SERVER-10, SERVER-13 und die zugehörigen Cloud-Fälle.
 - **SAFE-06** ist wie im Übergabepaket für Windows als kurzer Funktionslauf mit höchstens 500 MB in der physischen App vorgesehen. Nutze für normale Dateitests kleine, eindeutig markierte Prüfdaten. Nutze Metadaten für Vorschaugrenzen, wenn die App sie vor dem Inhaltsabruf auswertet. Führe gezielte Lastmessungen nur für die dafür vorgesehenen Fälle durch.
 - Nutze eigene Testordner und getrennte Testautorisierungen, wenn Zugangsdaten widerrufen oder gewechselt werden. Bestehende Anmeldungen können für normale Zugriffstests weiterverwendet werden. Gib keine Passwörter, Token oder privaten Dateilisten in Belege. App-Neustarts sind Teil der Abnahme. Starte den Rechner dafür nicht neu.
 
@@ -29,7 +29,7 @@
 
 ## Belege und Abschlusskriterien
 
-**158 Prüffälle.** Trage Linux-Build, Ergebnis, Ist-Beobachtung, Beleg und Fehler-ID ein. Verwende «Bestanden», «Fehlgeschlagen», «Blockiert» oder «Nicht zutreffend» mit Begründung. Aktuelle native Fälle und frühere CI-Ergebnisse separat zählen. Bei einem Teilnachweis den noch fehlenden Schritt benennen.
+**182 Prüffälle.** Trage Linux-Build, Ergebnis, Ist-Beobachtung, Beleg und Fehler-ID ein. Verwende «Bestanden», «Fehlgeschlagen», «Blockiert» oder «Nicht zutreffend» mit Begründung. Aktuelle native Fälle und frühere CI-Ergebnisse separat zählen. Bei einem Teilnachweis den noch fehlenden Schritt benennen.
 
 **300 Regressionsbefunde.** Bewerte jeden Eintrag als «Reproduziert und behoben», «Bereits behoben und nachgeprüft», «Nachgestellt, Fehler tritt nicht auf», «Nur Mac/Testablauf» oder «Blockiert». Eine Korrektur ist erst durch den dokumentierten Nachtest im neuen Build abgeschlossen. Erfasse neu gefundene Linux-Fehler zusätzlich und verknüpfe sie mit den betreffenden Fall-IDs.
 

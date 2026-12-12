@@ -283,7 +283,7 @@ class MediaViewer(QDialog):
         self.player.stop()
         self.player.setSource(QUrl())
         self.clear_media_cache()
-        cache = tempfile.TemporaryDirectory(prefix='opencommander-media-') if remote_playback else None
+        cache = tempfile.TemporaryDirectory(prefix='opencommander-media-', ignore_cleanup_errors=True) if remote_playback or entry.member else None
         self.media_cache = cache
         started = time.monotonic()
         def report(count, total):
@@ -314,8 +314,13 @@ class MediaViewer(QDialog):
                 except Exception:
                     cache.cleanup()
                     raise
-            path = self.main.materialize(entry)
-            return path, read_image(path, QSize(2560, 1600)) if kind == 'image' else None
+            try:
+                path = self.main.materialize(entry, cache=Path(cache.name) if cache else None, cancel=cancel)
+                return path, read_image(path, QSize(2560, 1600)) if kind == 'image' else None
+            except Exception:
+                if cache:
+                    cache.cleanup()
+                raise
         task = Task(work)
         def downloading(percent, label):
             if not self.closed and generation == self.generation:

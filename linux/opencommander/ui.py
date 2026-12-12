@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 import json
 import os
@@ -8,7 +8,6 @@ import shutil
 import tempfile
 import time
 import threading
-import zipfile
 
 from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstractTableModel,
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
@@ -22,12 +21,12 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
     QListWidgetItem, QStyle, QFrame, QCheckBox)
 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
-from .archives import is_archive, open_archive
+from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
 from .operations import FileEngine, SafetyError, Cancelled, exists, unique_path, checked_members
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
-from .controls import ActionRow, ModeToggle, OptionalMessage
+from .controls import ActionRow, ModeToggle, OptionalMessage, size_desktop_dialog
 from .formatting import human_duration
 from .location_preferences import (load_preferences, configured_locations, location_identity,
                                    smb_account, smb_location, smb_name, smb_mount)
@@ -165,7 +164,8 @@ class EntryModel(QAbstractTableModel):
                     value = kind if item.directory or item.link else (self.pane.main.tr_key('archive') + ' · ' + Path(item.name).suffix.removeprefix('.').upper()) if is_archive(item.name) else Path(item.name).suffix.removeprefix('.').upper() or kind
             else:
                 try:
-                    value = datetime.fromtimestamp(item.modified).strftime('%d.%m.%Y %H:%M') if item.modified else '—'
+                    zone = timezone.utc if item.member and item.path.suffix.lower() == '.zip' else None
+                    value = datetime.fromtimestamp(item.modified, zone).strftime('%d.%m.%Y %H:%M') if item.modified else '—'
                 except (ValueError, OverflowError, OSError):
                     value = '—'
             self.formatted[key] = value
@@ -394,6 +394,7 @@ class Pane(QFrame):
         super().__init__()
         self.main, self.number = main, number
         self.directory, self.archive, self.prefix = Path(directory), None, ''
+        self.archive_stamp = None
         self.navigation, self.nav_index = [], -1
         self.generation = 0
         self.load_cancel = threading.Event()
@@ -765,6 +766,7 @@ class Pane(QFrame):
             current_key = (str(current.path), current.member) if current else None
             if not preserved:
                 self.model.replace(entries or [])
+            self.archive_stamp = getattr(entries, 'stamp', None)
             if not error:
                 self.listed_location = (directory, archive, prefix)
                 for row, entry in enumerate(self.model.entries):
@@ -1205,7 +1207,11 @@ class MainWindow(QMainWindow):
                    and is_archive(selected[0].path))
         self.actions['extract'].setVisible(archive)
         self.actions['extract'].setEnabled(archive and not self.closing)
-        self.actions['duplicate'].setEnabled(bool(selected) and not self.active.archive and not self.closing)
+        writable = not self.active.archive and not self.closing
+        for key in ('move', 'rename', 'trash', 'zip', 'new_folder', 'new_file'):
+            self.actions[key].setEnabled(writable)
+        self.new_menu_button.setEnabled(writable)
+        self.actions['duplicate'].setEnabled(bool(selected) and writable)
 
     def start_background(self, task):
         self.tasks.add(task)
@@ -1904,16 +1910,22 @@ class MainWindow(QMainWindow):
             return
         directory = Path(directory or other.directory)
         members = None
+        expected = None
         archive = pane.archive
         if archive:
             selected = pane.selected()
+            expected = pane.archive_stamp
+            if (expected is None or pane.listed_location != pane.location() or
+                    any(entry.archive_stamp != expected for entry in selected)):
+                self.status.setText(ARCHIVE_CHANGED)
+                return
             members = [entry.member for entry in selected] if selected else ([pane.prefix] if pane.prefix else None)
         else:
             entry = self.selected_one()
             if not entry or not is_archive(entry.path):
                 return
             archive = entry.path
-        self.run_operation(lambda: self.engine.extract_zip(archive, directory, members))
+        self.run_operation(lambda: self.engine.extract_zip(archive, directory, members, expected=expected))
 
     def undo(self, operation_id=None):
         if self.busy:
@@ -2041,35 +2053,45 @@ class MainWindow(QMainWindow):
                 self.status.setText(self.tr_key('archive_copy'))
         self.run_readonly(choose, done)
 
-    def materialize(self, entry):
+    def materialize(self, entry, *, cache=None, cancel=None):
         from .google_documents import definition, export
         selection = definition(self, entry)
         if not entry.member and selection is None:
             return entry.path
-        cache = self.state_dir / 'previews'
-        cache.mkdir(exist_ok=True, mode=0o700)
+        cancel = cancel or threading.Event()
+        if cancel.is_set():
+            raise Cancelled('Abgebrochen / Cancelled')
+        from .platform_support import validate_component
+        validate_component(entry.name)
+        if cache is None:
+            cache = self.state_dir / 'previews'
+            cache.mkdir(exist_ok=True, mode=0o700)
         directory = Path(tempfile.mkdtemp(dir=cache))
         target = directory / entry.name
         try:
             if selection is not None:
-                from .platform_support import validate_component
-                validate_component(entry.name)
-                export(selection, target, threading.Event(), lambda: None)
+                export(selection, target, cancel, lambda: None)
                 return target
-            with open_archive(entry.path) as archive:
-                checked_members(archive)
-                info = archive.getinfo(entry.member)
-                if info.file_size > 128 * 1024**2:
-                    raise SafetyError('ZIP preview limit: 128 MiB')
+            with archive_snapshot(entry.path, entry.archive_stamp) as (archive, _):
+                info = file_member(checked_members(archive), entry.member)
+                if entry.name != PurePosixPath(info.filename).name:
+                    raise SafetyError('Archiveintrag hat sich geändert. Ansicht neu laden. / Archive member changed. Reload the folder.')
+                limit = 128 * 1024**2
+                if info.file_size > limit:
+                    raise SafetyError('Archiv-Vorschau ist auf 128 MiB begrenzt. / Archive preview limit: 128 MiB.')
                 with archive.open(info) as inp, target.open('xb') as out:
                     total = 0
                     for block in iter(lambda: inp.read(1024 * 1024), b''):
+                        if cancel.is_set():
+                            raise Cancelled('Abgebrochen / Cancelled')
                         total += len(block)
-                        if total > min(info.file_size, 128 * 1024**2):
+                        if total > min(info.file_size, limit):
                             raise SafetyError('Archive preview size limit exceeded')
                         out.write(block)
                     if total != info.file_size:
                         raise SafetyError('Archive size mismatch')
+            if cancel.is_set():
+                raise Cancelled('Abgebrochen / Cancelled')
             return target
         except Exception:
             shutil.rmtree(directory, ignore_errors=True)
@@ -2117,7 +2139,7 @@ class MainWindow(QMainWindow):
         dialog = QDialog(self)
         dialog.setAttribute(Qt.WA_DeleteOnClose)
         dialog.setWindowTitle(path.name)
-        dialog.resize(850, 650)
+        size_desktop_dialog(dialog, 850, 650)
         layout = QVBoxLayout(dialog)
         area = QTextEdit()
         area.setReadOnly(True)
@@ -2130,7 +2152,17 @@ class MainWindow(QMainWindow):
         task.signals.result.connect(done)
         self.start_background(task)
         button = QPushButton(self.tr_key('open_external'))
-        button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))))
+        keep_copy = False
+        def open_external():
+            nonlocal keep_copy
+            if QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+                keep_copy = True
+        button.clicked.connect(open_external)
+        if entry and entry.member:
+            def release_archive_preview():
+                if not keep_copy:
+                    shutil.rmtree(path.parent, ignore_errors=True)
+            dialog.finished.connect(release_archive_preview)
         layout.addWidget(button)
         if entry and not entry.member:
             delete = QPushButton('In Papierkorb' if self.language == 'de' else 'Move to trash')

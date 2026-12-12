@@ -1,6 +1,7 @@
 """Read archive formats through libarchive; extraction writes only regular files."""
 from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import io
 import os
 from pathlib import Path, PurePosixPath
@@ -20,6 +21,7 @@ EXTENSIONS = ('.zip', '.7z', '.rar', '.tar', '.tgz', '.tar.gz', '.tbz', '.tbz2',
               '.tar.bz2', '.txz', '.tar.xz', '.tar.zst')
 DRAG_MEMBER_LIMIT = 256 * 1024**2
 DRAG_EXPORT_LIFETIME = 15 * 60
+ARCHIVE_CHANGED = 'Archiv wurde geändert. Ansicht neu laden. / Archive changed. Reload the folder.'
 
 
 def is_archive(path):
@@ -29,6 +31,44 @@ def is_archive(path):
 def archive_identity(path):
     info = Path(path).stat()
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+@contextmanager
+def archive_snapshot(path, expected=None):
+    try:
+        stamp = archive_identity(path)
+        if expected is not None and stamp != expected:
+            raise SafetyError(ARCHIVE_CHANGED)
+        with open_archive(path) as archive:
+            yield archive, stamp
+        if archive_identity(path) != stamp:
+            raise SafetyError(ARCHIVE_CHANGED)
+    except FileNotFoundError:
+        raise SafetyError(ARCHIVE_CHANGED) from None
+
+
+def archive_format(path):
+    name = str(path).lower()
+    suffix = next((value for value in EXTENSIONS if name.endswith(value)), Path(name).suffix)
+    return {'.tgz': 'TAR.GZ', '.tbz': 'TAR.BZ2', '.tbz2': 'TAR.BZ2', '.txz': 'TAR.XZ'}.get(
+        suffix, suffix[1:].upper())
+
+
+def member_timestamp(member):
+    if isinstance(member, zipfile.ZipInfo):
+        try:
+            # Preserve the ZIP wall-clock fields without assuming a time zone.
+            return datetime(*member.date_time, tzinfo=timezone.utc).timestamp()
+        except ValueError:
+            return None
+    return member.modified
+
+
+def file_member(entries, name):
+    member = next((item for item in entries if item.filename == name and not item.is_dir()), None)
+    if member is None:
+        raise SafetyError('Archiveintrag fehlt. Ansicht neu laden. / Archive member missing. Reload the folder.')
+    return member
 
 
 @dataclass(frozen=True)
@@ -45,6 +85,7 @@ class Member:
     external_attr: int
     directory: bool
     flag_bits: int = 0
+    modified: float | int | None = None
     def is_dir(self):
         return self.directory
 
@@ -92,7 +133,7 @@ class NativeArchive:
                     total += size
                     if len(members) >= 100_000 or total > 4 * 1024**3:
                         raise SafetyError('Archive limit: 100,000 entries / 4 GiB unpacked')
-                    members.append(Member(name, size, mode << 16, entry.isdir))
+                    members.append(Member(name, size, mode << 16, entry.isdir, modified=entry.mtime))
             self.members = members
         return self.members
     def getinfo(self, name):
@@ -167,9 +208,7 @@ def extraction_layout(entries, members, flatten):
 def extract_payload(path, payload, members, *, check, report, flatten=False, expected=None):
     """Write a validated archive selection to an empty private directory."""
     check()
-    if expected is not None and archive_identity(path) != expected:
-        raise SafetyError('Archiv wurde geändert. Ansicht neu laden. / Archive changed. Reload the folder.')
-    with open_archive(path) as archive:
+    with archive_snapshot(path, expected) as (archive, _):
         entries = checked_members(archive)
         layout = extraction_layout(entries, members, flatten)
         selected = [entry for entry in entries if entry.filename in layout]
@@ -199,8 +238,6 @@ def extract_payload(path, payload, members, *, check, report, flatten=False, exp
                     report(len(block), entry.filename)
                 if total != entry.file_size:
                     raise SafetyError('Archive size mismatch')
-    if expected is not None and archive_identity(path) != expected:
-        raise SafetyError('Archiv wurde während des Lesens geändert. / Archive changed during extraction.')
     check()
 
 
