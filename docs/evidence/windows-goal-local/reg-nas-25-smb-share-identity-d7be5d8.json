@@ -184,5 +184,21 @@
     "build/qa-smb-share-identity-d7be5d8/staged-local-substitute.png": "785938a1fffb1b10e81db862561888deaa2e0ed010c518b5d7592070ef89d283"
   },
   "legacy_mapped_jobs": "Older jobs lacking the SMB share path block before accessing the mapped drive. If staging already exists, deletion is blocked as well. The old checkpoint and staging are retained.",
-  "basis_for_remaining_REC_08_block": "Dedicated Windows test VM with D2 and a disconnectable target is still required."
+  "basis_for_remaining_REC_08_block": "Dedicated Windows test VM with D2 and a disconnectable target is still required.",
+  "genuine_exe_visible_ui": {
+    "blocked": {
+      "id": "b3a540e90f7948558ef7ab2b2744a043",
+      "status": "blocked",
+      "error": "Netzlaufwerk fehlt oder wurde ersetzt. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / Drive missing or replaced. Reconnect the original SMB share and resume: Q:\\OpenCommander-QA-exe-872ec11acef04742b3f83a79d6945137"
+    },
+    "completed": {
+      "exe": "build/qa-smb-share-identity-d7be5d8/unpacked/OpenCommander/OpenCommander.exe",
+      "pid": 26192,
+      "same_job": "b3a540e90f7948558ef7ab2b2744a043",
+      "target_sha256": "fa54ad58aa4ac03838b05000d0b90c51d0c22f9c2d3a6a03cd86d17d77f3af61",
+      "mapped_state_restored": true,
+      "test_directory_removed": true
+    },
+    "observation": "Pressed Resume while the alternate SMB share held Q:, expanded the visible error details, restored the original share and pressed Resume on the same card. The EXE showed Completed at 100%."
+  }
 }
