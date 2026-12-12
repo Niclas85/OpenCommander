@@ -3,6 +3,31 @@ from PySide6.QtCore import Qt, QPoint
 from PySide6.QtGui import QPixmap, QPainter, QColor, QPen
 
 
+def file_preview(icon, name, mode, count, language, ratio):
+    image = QPixmap(round(300 * ratio), round(64 * ratio))
+    image.setDevicePixelRatio(ratio)
+    image.fill(Qt.transparent)
+    painter = QPainter(image)
+    painter.setRenderHint(QPainter.Antialiasing)
+    painter.setPen(QPen(QColor('#88baff'), 1))
+    painter.setBrush(QColor('#242e40'))
+    painter.drawRoundedRect(0, 0, 299, 63, 10, 10)
+    painter.drawPixmap(10, 10, icon.pixmap(42, 42))
+    painter.setPen(QColor('#e8eef9'))
+    font = painter.font()
+    font.setBold(True)
+    painter.setFont(font)
+    painter.drawText(62, 25, painter.fontMetrics().elidedText(name, Qt.ElideMiddle, 225))
+    font.setBold(False)
+    painter.setFont(font)
+    labels = {'copy': ('Kopieren', 'Copy'), 'move': ('Verschieben', 'Move'),
+              'blocked': ('Hier nicht möglich', 'Cannot drop here')}
+    label = labels[mode][0 if language == 'de' else 1]
+    painter.drawText(62, 47, f'{label} · {count}')
+    painter.end()
+    return image
+
+
 def object_cursor(icon, mode, count=1, ratio=1.0):
     ratio = max(1.0, ratio)
     image = QPixmap(round(64 * ratio), round(64 * ratio))

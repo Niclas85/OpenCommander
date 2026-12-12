@@ -871,7 +871,88 @@ def test_drag_cancel_never_creates_transfer_or_leaves_preview(window, app, cance
     assert (window.panes[0].directory / 'Grüße.txt').exists()
 
 
-def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, monkeypatch):
+@pytest.mark.parametrize(('mode', 'modifiers', 'keys', 'expected'), [
+    ('move', Qt.ControlModifier, (Qt.Key_Control,), 'copy'),
+    ('copy', Qt.ShiftModifier, (Qt.Key_Shift,), 'move'),
+    ('copy', Qt.ControlModifier | Qt.ShiftModifier, (Qt.Key_Control, Qt.Key_Shift), 'blocked'),
+])
+def test_drag_modifiers_update_preview_and_queued_action(window, app, monkeypatch, mode, modifiers, keys, expected):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QKeyEvent
+    window.mode.setCurrentIndex(int(mode == 'move'))
+    left, right = window.panes
+    queued = []
+    monkeypatch.setattr(window, 'transfer', lambda move, paths, directory, **kw: queued.append((move, paths, directory)))
+    viewport, drag = begin_file_drag(window, app)
+    pos = right.table.viewport().mapToGlobal(QPoint(20, 150))
+    move_file_drag(viewport, pos, app)
+    assert drag.preview_mode == mode
+    held = Qt.NoModifier
+    for key in keys:
+        QApplication.sendEvent(viewport, QKeyEvent(QEvent.KeyPress, key, held))
+        held |= Qt.ShiftModifier if key == Qt.Key_Shift else Qt.ControlModifier
+    assert drag.preview_mode == expected
+    assert drag.marker.isVisible() == (expected != 'blocked') and not queued
+    QTest.mouseRelease(viewport, Qt.LeftButton, modifiers, viewport.mapFromGlobal(pos))
+    assert drag.finished and QApplication.overrideCursor() is None
+    expected_calls = [(expected == 'move', (left.directory / 'Grüße.txt',), right.directory)]
+    assert queued == (expected_calls if expected != 'blocked' else [])
+
+
+@pytest.mark.parametrize(('mode', 'modifiers', 'actions', 'payload', 'move'), [
+    ('move', Qt.ControlModifier, Qt.CopyAction | Qt.MoveAction, 'file', False),
+    ('copy', Qt.ShiftModifier, Qt.CopyAction | Qt.MoveAction, 'file', True),
+    ('copy', Qt.ControlModifier | Qt.ShiftModifier, Qt.CopyAction | Qt.MoveAction | Qt.LinkAction, 'file', None),
+    ('move', Qt.ShiftModifier, Qt.MoveAction, 'file', None),
+    ('copy', Qt.NoModifier, Qt.CopyAction, 'mixed', None),
+    ('copy', Qt.NoModifier, Qt.CopyAction, 'relative', None),
+])
+def test_native_drop_negotiation_protects_sender_and_dispatches_selected_action(
+        window, app, monkeypatch, mode, modifiers, actions, payload, move):
+    left, right = window.panes
+    window.mode.setCurrentIndex(int(mode == 'move'))
+    queued = []
+    monkeypatch.setattr(window, 'transfer', lambda name, paths, directory, **kw: queued.append((name, paths, directory)))
+    path = left.directory / 'Grüße.txt'
+    mime = QMimeData()
+    if payload == 'relative':
+        mime.setUrls([QUrl('file:relative.txt')])
+    else:
+        urls = [QUrl.fromLocalFile(str(path))]
+        if payload == 'mixed':
+            urls.append(QUrl('https://example.org/file.txt'))
+        mime.setUrls(urls)
+    event = QDropEvent(QPointF(20, 150), actions, mime, Qt.LeftButton, modifiers)
+    right.table.dropEvent(event)
+    assert path.exists()
+    if move is None:
+        assert not queued and not event.isAccepted()
+    else:
+        assert queued == [(move, [path], right.directory)]
+        assert event.isAccepted() and event.dropAction() == Qt.CopyAction
+
+
+def test_drop_rechecks_target_after_conflict_dialog(window, app, monkeypatch):
+    left, right = window.panes
+    target = right.directory
+    original = target.with_name('previous-target')
+    source = left.directory / 'Grüße.txt'
+
+    def replace_target(paths, directory):
+        assert directory == target
+        target.rename(original)
+        target.mkdir()
+        return 'replace'
+
+    monkeypatch.setattr(window, 'conflict_mode', replace_target)
+    window.drop_files([source], True, target)
+    assert 'has changed' in window.status.text()
+    assert not window.engine.transfers.jobs() and not window.engine.history
+    assert source.read_text() == 'Hello from OpenCommander' and not list(target.iterdir())
+
+
+@pytest.mark.parametrize('reentry', ['copy', 'move', None])
+def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, monkeypatch, reentry):
     from opencommander import ui
     from PySide6.QtCore import QPoint
     before = len(window.engine.transfers.jobs())
@@ -886,9 +967,11 @@ def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, m
         def exec(self, action):
             captured.extend(self.mime.urls())
             assert action == Qt.CopyAction
-            event = QDropEvent(QPointF(20, 150), action, self.mime, Qt.LeftButton, Qt.NoModifier)
-            window.panes[1].table.dropEvent(event)
-            assert event.isAccepted()
+            if reentry is not None:
+                modifiers = Qt.ShiftModifier if reentry == 'move' else Qt.NoModifier
+                event = QDropEvent(QPointF(20, 150), action, self.mime, Qt.LeftButton, modifiers)
+                window.panes[1].table.dropEvent(event)
+                assert event.isAccepted() and event.dropAction() == Qt.CopyAction
             assert len(window.engine.transfers.jobs()) == before
             assert not (window.panes[1].directory / 'Grüße.txt').exists()
             return Qt.CopyAction
@@ -899,8 +982,8 @@ def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, m
     wait(app, lambda: not window.busy)
     assert captured and captured[0].toLocalFile().endswith('Grüße.txt')
     assert drag.finished and window.native_file_drag is None
-    assert (window.panes[1].directory / 'Grüße.txt').exists()
-    assert (window.panes[0].directory / 'Grüße.txt').exists()
+    assert (window.panes[1].directory / 'Grüße.txt').exists() == (reentry is not None)
+    assert (window.panes[0].directory / 'Grüße.txt').exists() == (reentry != 'move')
 
 
 def test_drag_tree_hover_expands_folder_without_copying(window, app):
@@ -908,11 +991,13 @@ def test_drag_tree_hover_expands_folder_without_copying(window, app):
     folder = right.directory / 'Destination'
     (folder / 'Child').mkdir(parents=True)
     index = right.tree_model.index(str(folder))
-    right.tree.expand(right.tree_model.index(str(right.directory)))
+    base = right.tree_model.index(str(right.directory))
+    right.tree.setRootIndex(base)
+    right.tree.expand(base)
     right.tree.collapse(index); right.tree.scrollTo(index)
     wait(app, lambda: right.tree.visualRect(index).isValid())
     viewport, drag = begin_file_drag(window, app)
-    right.tree.expand(right.tree_model.index(str(right.directory)))
+    right.tree.expand(base)
     right.tree.collapse(index); right.tree.scrollTo(index)
     app.processEvents()
     rect = right.tree.visualRect(index).intersected(right.tree.viewport().rect())
@@ -923,6 +1008,56 @@ def test_drag_tree_hover_expands_folder_without_copying(window, app):
     wait(app, lambda: right.tree.isExpanded(index))
     assert not window.engine.transfers.jobs()
     QTest.keyClick(viewport, Qt.Key_Escape)
+
+
+def test_native_tree_hover_expands_without_changing_destination_or_selection(window, app):
+    from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent
+    left, right = window.panes
+    folder = right.directory / 'Destination'
+    (folder / 'Child').mkdir(parents=True)
+    tree = right.tree
+    base = right.tree_model.index(str(right.directory))
+    tree.setRootIndex(base)
+    tree.expand(base)
+    index = right.tree_model.index(str(folder))
+    tree.collapse(index)
+    wait(app, lambda: tree.visualRect(index).isValid())
+    previous = tree.currentIndex()
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(left.directory / 'Grüße.txt'))])
+    pos = tree.visualRect(index).intersected(tree.viewport().rect()).center()
+    event = QDragEnterEvent(pos, Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+    tree.dragEnterEvent(event)
+    assert event.isAccepted() and tree.drop_hover.marker.isVisible()
+    wait(app, lambda: tree.isExpanded(index))
+    assert tree.currentIndex() == previous and right.directory == folder.parent
+    assert not window.engine.transfers.jobs()
+    tree.dragLeaveEvent(QDragLeaveEvent())
+    assert not tree.drop_hover.marker.isVisible() and not tree.drop_hover.scroll.isActive()
+
+
+def test_native_hover_scrolls_list_before_any_drop(window, app):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent
+    left, right = window.panes
+    for index in range(30):
+        (right.directory / f'Test {index:02}').mkdir()
+    right.refresh()
+    wait(app, lambda: right.proxy.rowCount() == 30)
+    table = right.table
+    scrollbar = table.verticalScrollBar()
+    assert scrollbar.maximum() > 0
+    scrollbar.setValue(0)
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(left.directory / 'Grüße.txt'))])
+    point = QPoint(15, table.viewport().height() - 5)
+    event = QDragEnterEvent(point, Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+    table.dragEnterEvent(event)
+    wait(app, lambda: scrollbar.value() > 0)
+    assert event.isAccepted() and table.drop_hover.marker.isVisible()
+    assert not window.engine.transfers.jobs() and not window.engine.history
+    table.dragLeaveEvent(QDragLeaveEvent())
+    assert not table.drop_hover.marker.isVisible()
 
 
 def test_drag_folder_into_its_child_is_rejected_before_transfer(window, app):

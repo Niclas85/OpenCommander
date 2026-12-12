@@ -186,6 +186,9 @@ class FileTable(QTableView):
         self.pane = pane
         self.file_drag = None
         self.drag_position = QPoint()
+        self.drag_modifiers = Qt.NoModifier
+        from .file_drag import NativeDropHover
+        self.drop_hover = NativeDropHover(self)
         self.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.setDragEnabled(True)
@@ -229,35 +232,17 @@ class FileTable(QTableView):
         entries = self.pane.selected()
         if self.file_drag or self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running) or not entries:
             return
-        ratio = max(1.0, self.devicePixelRatioF())
-        preview = QPixmap(round(300 * ratio), round(64 * ratio))
-        preview.setDevicePixelRatio(ratio)
-        preview.fill(Qt.transparent)
-        painter = QPainter(preview)
-        painter.setRenderHint(QPainter.Antialiasing)
-        painter.setPen(QPen(QColor('#88baff'), 1))
-        painter.setBrush(QColor('#242e40'))
-        painter.drawRoundedRect(0, 0, 299, 63, 10, 10)
+        if any(entry.error for entry in entries):
+            return
         icon = self.pane.main.thumbnails.cache.get((str(entries[0].path), entries[0].size, entries[0].modified))
         if icon is None:
             icon = self.pane.model.folder_icon if entries[0].directory else self.pane.model.file_icon
-        painter.drawPixmap(10, 10, icon.pixmap(42, 42))
-        painter.setPen(QColor('#e8eef9'))
-        font = painter.font()
-        font.setBold(True)
-        painter.setFont(font)
-        painter.drawText(62, 25, painter.fontMetrics().elidedText(entries[0].name, Qt.ElideMiddle, 225))
-        font.setBold(False)
-        painter.setFont(font)
-        mode = self.pane.main.mode.currentData() == 'move'
-        label = ('Verschieben' if mode else 'Kopieren') if self.pane.main.language == 'de' else ('Move' if mode else 'Copy')
-        painter.drawText(62, 47, f'{label} · {len(entries)}')
-        painter.end()
         from .file_drag import FileDrag
-        self.file_drag = FileDrag(self, entries, preview, icon)
+        self.file_drag = FileDrag(self, entries, icon)
 
     def mouseMoveEvent(self, event):
         self.drag_position = event.globalPosition().toPoint()
+        self.drag_modifiers = event.modifiers()
         super().mouseMoveEvent(event)
 
     def export_drag(self, paths, preview, cursor, blocked_cursor, move):
@@ -270,7 +255,7 @@ class FileTable(QTableView):
         drag.setDragCursor(cursor, Qt.CopyAction)
         drag.setDragCursor(cursor, Qt.MoveAction)
         drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
-        state = dict(paths=tuple(paths), directory=None)
+        state = dict(paths=tuple(paths), directory=None, move_default=move, move=False, binding=None)
         self.pane.main.native_file_drag = state
         try:
             result = drag.exec(Qt.CopyAction)
@@ -278,26 +263,30 @@ class FileTable(QTableView):
             self.pane.main.native_file_drag = None
             drag.deleteLater()
         if result == Qt.CopyAction and state['directory'] is not None:
-            self.pane.main.transfer(move, paths, state['directory'])
+            self.pane.main.transfer(state['move'], paths, state['directory'], drop=state['binding'])
 
     def dragEnterEvent(self, event):
-        if event.mimeData().hasUrls() and not self.pane.archive and not (self.pane.main.busy and not self.pane.main.operation_running):
-            event.acceptProposedAction()
-        else:
-            event.ignore()
+        self.drop_hover.enter(event)
 
     def dragMoveEvent(self, event):
-        self.dragEnterEvent(event)
+        self.drop_hover.move(event)
 
     def dropEvent(self, event):
-        if self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running):
-            event.ignore()
-            return
-        entry = self.pane.entry_at(self.indexAt(event.position().toPoint()))
-        directory = entry.path if entry and entry.directory else self.pane.directory
-        self.pane.main.drop_urls(event.mimeData().urls(), directory)
-        event.setDropAction(Qt.CopyAction)
-        event.accept()
+        self.drop_hover.drop(event)
+
+    def dragLeaveEvent(self, event):
+        self.drop_hover.leave(event)
+
+    def drop_target(self, point):
+        if self.pane.archive or not self.viewport().rect().contains(point):
+            return None
+        index = self.indexAt(point)
+        entry = self.pane.entry_at(index)
+        if entry and (entry.error or (entry.directory and entry.link)):
+            return None
+        if entry and entry.directory:
+            return entry.path, self.visualRect(index).intersected(self.viewport().rect())
+        return self.pane.directory, self.viewport().rect()
 
     def keyPressEvent(self, event):
         if event.key() in (Qt.Key_Return, Qt.Key_Enter):
@@ -348,29 +337,28 @@ class FolderTree(QTreeView):
         self.setAcceptDrops(True)
         self.setDragDropMode(QAbstractItemView.DropOnly)
         self.setDropIndicatorShown(True)
+        from .file_drag import NativeDropHover
+        self.drop_hover = NativeDropHover(self, tree=True)
 
     def dragEnterEvent(self, event):
-        if event.mimeData().hasUrls() and not (self.pane.main.busy and not self.pane.main.operation_running):
-            event.acceptProposedAction()
-        else:
-            event.ignore()
+        self.drop_hover.enter(event)
 
     def dragMoveEvent(self, event):
-        index = self.indexAt(event.position().toPoint())
-        if index.isValid() and self.pane.tree_model.isDir(index):
-            self.setCurrentIndex(index)
-            self.dragEnterEvent(event)
-        else:
-            event.ignore()
+        self.drop_hover.move(event)
 
     def dropEvent(self, event):
-        index = self.indexAt(event.position().toPoint())
-        if not index.isValid() or not self.pane.tree_model.isDir(index) or (self.pane.main.busy and not self.pane.main.operation_running):
-            event.ignore()
-            return
-        self.pane.main.drop_urls(event.mimeData().urls(), Path(self.pane.tree_model.filePath(index)))
-        event.setDropAction(Qt.CopyAction)
-        event.accept()
+        self.drop_hover.drop(event)
+
+    def dragLeaveEvent(self, event):
+        self.drop_hover.leave(event)
+
+    def drop_target(self, point):
+        index = self.indexAt(point)
+        model = self.pane.tree_model
+        if (not self.viewport().rect().contains(point) or not index.isValid() or
+                not model.isDir(index) or model.fileInfo(index).isSymLink()):
+            return None
+        return Path(model.filePath(index)), self.visualRect(index).intersected(self.viewport().rect())
 
 
 class Pane(QFrame):
@@ -594,7 +582,7 @@ class Pane(QFrame):
         self.refresh(reconnect=reconnect)
 
     def tree_directory_loaded(self, *_):
-        if any(getattr(pane.table, 'file_drag', None) for pane in self.main.panes):
+        if any(pane.table.file_drag or pane.tree.drop_hover.point is not None for pane in self.main.panes):
             return  # Loading a hovered folder must not scroll the tree away.
         self.sync_tree()
 
@@ -1371,7 +1359,7 @@ class MainWindow(QMainWindow):
         dialog.exec()
         return 'keep' if dialog.clickedButton() == keep else 'replace' if dialog.clickedButton() == replace else None
 
-    def transfer(self, move=False, paths=None, directory=None, after=None):
+    def transfer(self, move=False, paths=None, directory=None, after=None, *, drop=None):
         if self.closing or (self.busy and not self.operation_running):
             return
         pane = self.active
@@ -1391,7 +1379,10 @@ class MainWindow(QMainWindow):
             self.status.setText(self.tr_key('no_selection'))
             return
         paths = tuple(Path(path) for path in paths)
+        from .transfer_store import verify_drop
         try:
+            if drop is not None:
+                verify_drop(drop, directory, paths)
             existing = self.engine.transfers.matching(paths, directory, move)
         except Exception as error:
             self.status.setText(str(error))
@@ -1408,6 +1399,12 @@ class MainWindow(QMainWindow):
         if mode:
             from .transfer_store import guards_for
             from .online_ui import mount_path
+            if drop is not None:
+                try:
+                    verify_drop(drop, directory, paths)
+                except SafetyError as error:
+                    self.status.setText(str(error))
+                    return
             endpoints = paths + (directory,)
             guards = guards_for(endpoints)
             profiles = []
@@ -1421,22 +1418,34 @@ class MainWindow(QMainWindow):
                         if not remote_location(root):
                             guard['mount'] = None
             try:
-                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move)
+                job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move, drop=drop)
             except Exception as error:
                 self.status.setText(str(error))
                 return
             self.run_operation(None, after, transfer_id=job['id'])
 
-    def drop_urls(self, urls, directory):
-        paths = [Path(url.toLocalFile()) for url in urls if url.isLocalFile()]
-        if len(paths) != len(urls):
-            self.status.setText('Only local file URLs are supported.')
+    def file_drop_offer(self, event):
+        if self.closing or (self.busy and not self.operation_running):
+            return None
+        from .file_drag import native_offer
+        native = getattr(self, 'native_file_drag', None)
+        move_default = native['move_default'] if native is not None else self.mode.currentData() == 'move'
+        return native_offer(event, move_default)
+
+    def drop_files(self, paths, move, directory):
+        from .transfer_store import capture_drop
+        try:
+            binding = capture_drop(paths, directory)
+        except OSError:
+            self.status.setText('Quelle oder Ziel der Ziehaktion ist nicht verfügbar. / Drag source or destination unavailable.')
             return
         native = getattr(self, 'native_file_drag', None)
         if native is not None and tuple(paths) == native['paths']:
             native['directory'] = directory
+            native['move'] = move
+            native['binding'] = binding
             return  # A native outbound drag re-entered; commit after exec ends.
-        self.transfer(self.mode.currentData() == 'move', paths, directory)
+        self.transfer(move, paths, directory, drop=binding)
 
     def copy_clipboard(self, move):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:

@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und neun neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und elf neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -36,6 +36,7 @@ Linux-Desktop-Sitzung stehen aus.
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
 | Ordner-Tabs und Hauptfenster | Bis zu zwölf Tabs pro Bereich mit getrenntem Verlauf und Wiederherstellung der Ordner beim App-Start. Die Namensspalte hat eine Mindestbreite. Die Orte-Scrollleiste liegt unter den Schaltflächen. Aktiver Rahmen, Baum-/Dateiüberschriften und beide Scrollausrichtungen folgen dem Hell-/Dunkelmodus. Die Linux-Paketprüfung für NAV-12 und PLACE-09 bleibt offen. |
 | Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz. Suchtreffer zeigen Name und Pfad auf getrennten Zeilen und werden im ursprünglichen Dateibereich markiert. Der Vergleich arbeitet mit den angezeigten Ordnern und berücksichtigt die aktuelle Dateigrösse. Abgebrochene Lesevorgänge liefern keine verspätete Erfolgsmeldung oder anwendbare Vorschau. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
+| Drag-and-drop | Strg und Umschalt übersteuern den eingestellten Ziehmodus. Dateiliste und Baum zeigen beim Ziehen aus anderen Anwendungen das Ziel und scrollen beim Verweilen am Rand. Ein gespeicherter Nachweis schützt lokale Quell- und Zielpfade vor einem Austausch vor Jobbeginn. Native Dateimanager und Linux-Paketabnahme für FILE-03, FILE-13 und FILE-14 sind offen. |
 
 Prüfung auf macOS mit Qt im Offscreen-Modus: 29 gezielte Prüfungen der
 Linux-Suite bestanden. In der gemeinsamen Windows-Testsammlung bestanden 26,
@@ -130,6 +131,17 @@ Die Mutationen verwendeten auf dem Mac den nativen No-replace-Aufruf
 `renamex_np` als Testadapter. Die Tests mit Prozessabbruch belegen keine
 Dauerhaftigkeit bei Stromausfall. Die native Linux- und Windows-Abnahme
 für diese Änderung ist offen.
+
+Die Drag-and-drop-Auswahl umfasste auf macOS 31 Linux-Quelltests und 29 Tests
+der gemeinsamen Windows-Sammlung. Die Testadapter nutzten die lokale
+APFS-Identität und Darwin-No-replace-Rename. Echte temporäre Testdateien
+wurden über Qt-Gesten kopiert und verschoben. Native Drag-Ereignisse und
+Rückkehr nach dem Export wurden im Test simuliert. Geprüft wurden auch
+Abbruch, Baum-Hover, Scrollen sowie ausgetauschte lokale Dateien und Ordner.
+Drag-and-drop nach aussen bietet wie die Mac-Referenz Kopieren an. Eingehende
+Datei-URLs werden gegenüber der Quelle als Kopie quittiert. Bei gewünschtem
+Verschieben übernimmt OpenCommander die Quellbereinigung nach dem Transfer.
+Für Netzwerkpfade gelten weiterhin die Mount- und Providerprüfungen.
 
 ## Frühere Referenz vom 10.10.2026
 

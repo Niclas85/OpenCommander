@@ -21,6 +21,34 @@ def run(engine, job):
     return engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
 
 
+@pytest.mark.parametrize('changed', ['source', 'destination'])
+def test_drop_job_rejects_replaced_endpoint_before_first_mutation(fixture, changed):
+    from opencommander.transfer_store import capture_drop
+    engine, source, target = fixture
+    file = source / 'Proof.txt'
+    file.write_text('original data')
+    job = engine.transfers.create([file], target, 'replace', move=True, drop=capture_drop([file], target))
+    if changed == 'source':
+        file.rename(file.with_suffix('.original'))
+        file.write_text('unrelated data')
+    else:
+        target.rename(target.with_name('previous-target'))
+        target.mkdir()
+        (target / file.name).write_text('unrelated data')
+    reopened = FileEngine(engine.state_dir)
+    with pytest.raises(SafetyError, match='drag source or destination has changed'):
+        run(reopened, job)
+    assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+    assert not reopened.history and file.exists()
+    if changed == 'destination':
+        assert file.read_text() == 'original data'
+        assert (target / file.name).read_text() == 'unrelated data'
+    else:
+        assert file.with_suffix('.original').read_text() == 'original data'
+        assert file.read_text() == 'unrelated data'
+        assert not list(target.iterdir())
+
+
 def test_rejected_publication_resumes_complete_staging_without_recopy(fixture,monkeypatch):
     import errno
     engine,source,target=fixture

@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import stat
 import threading
 import time
 import uuid
@@ -40,11 +41,14 @@ class TransferStore:
         finally:
             db.close()
 
-    def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False):
+    def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False,
+               drop=None):
         job = dict(id=uuid.uuid4().hex, created=time.time(), status='queued',
                    sources=[os.path.abspath(path) for path in paths],
                    directory=os.path.abspath(directory), conflict=conflict,
                    guards=guards or [], profiles=profiles or [], roots=None, move=bool(move))
+        if drop is not None:
+            job['drop'] = drop
         if legacy_staging is not None:
             stage = Path(os.path.abspath(legacy_staging))
             if len(job['sources']) != 1 or stage.parent != Path(job['directory']) or not stage.name.startswith('.OpenCommanderTransfer-'):
@@ -129,3 +133,39 @@ def mount_identity(path):
 
 def guards_for(paths):
     return [dict(path=os.path.abspath(path), mount=mount_identity(path)) for path in paths]
+
+
+def drop_identity(path, *, directory):
+    info = path.stat() if directory else path.lstat()
+    kind = stat.S_IFMT(info.st_mode)
+    if directory and kind != stat.S_IFDIR:
+        raise NotADirectoryError(str(path))
+    proof = [info.st_dev, info.st_ino, kind]
+    if not directory:
+        proof.extend((info.st_size, info.st_mtime_ns, info.st_ctime_ns))
+    return proof
+
+
+def capture_drop(paths, directory):
+    """Bind local paths before a conflict dialog or queued wait."""
+    from .filesystem import remote_location
+    directory = Path(directory)
+    local_target = None if remote_location(directory) else drop_identity(directory, directory=True)
+    sources = {str(path): drop_identity(path, directory=False)
+               for path in map(Path, paths) if not remote_location(path)}
+    return dict(directory=local_target, sources=sources)
+
+
+def verify_drop(drop, directory, sources=()):
+    from .operations import SafetyError
+    try:
+        target = drop['directory']
+        if target is not None and drop_identity(Path(directory), directory=True) != target:
+            raise OSError('drop directory changed')
+        for path in sources:
+            proof = drop['sources'].get(str(path))
+            if proof is not None and drop_identity(Path(path), directory=False) != proof:
+                raise OSError('drop source changed')
+    except OSError as error:
+        raise SafetyError('Quelle oder Ziel der Ziehaktion hat sich geändert. Erneut ziehen. / '
+                          'The drag source or destination has changed. Drag the files again.') from error

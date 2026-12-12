@@ -15,7 +15,7 @@ import time
 
 from .operations import (Cancelled, SafetyError, exists, selected_roots,
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot)
-from .transfer_store import mount_identity
+from .transfer_store import mount_identity, verify_drop
 from .platform_support import is_link, canonical_path
 
 
@@ -365,6 +365,7 @@ def transfer(engine, identifier):
     if job is None:
         return
     operation = None
+    drop = job.get('drop')
     started = time.monotonic()
     move = job.get('move', False)
     try:
@@ -378,6 +379,8 @@ def transfer(engine, identifier):
                                       'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' + guard['path'])
                 raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
         directory = Path(job['directory'])
+        if drop is not None:
+            verify_drop(drop, directory, job['sources'] if job['roots'] is None else ())
         if not directory.is_dir():
             raise NotADirectoryError(str(directory))
         if canonical_path(directory) == canonical_path(engine.state_dir) or canonical_path(engine.state_dir) in canonical_path(directory).parents:
@@ -432,6 +435,8 @@ def transfer(engine, identifier):
             source = Path(root['source'])
             if root['status'] == 'done':
                 continue
+            if drop is not None:
+                verify_drop(drop, directory, (source,) if root['status'] == 'pending' else ())
             if root['status'] == 'publishing':
                 # A rejected no-replace rename leaves the complete payload in
                 # staging. Retry only this unambiguous, unpublished case. The

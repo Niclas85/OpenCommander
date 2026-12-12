@@ -1,19 +1,161 @@
 """In-window file dragging: preview first, transfer only on mouse release."""
 from pathlib import Path
-from PySide6.QtCore import QObject, QEvent, Qt, QTimer, QPoint, QRect, QModelIndex
+from PySide6.QtCore import QObject, QEvent, Qt, QTimer, QPoint, QRect, QModelIndex, QPersistentModelIndex
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QApplication, QLabel, QRubberBand
-from .drag_visuals import object_cursor
+from .drag_visuals import file_preview, object_cursor
+
+
+def transfer_action(modifiers, move_default):
+    copy = bool(modifiers & Qt.ControlModifier)
+    move = bool(modifiers & Qt.ShiftModifier)
+    if copy and move:
+        return Qt.IgnoreAction  # Ctrl+Shift requests a link on desktop file managers.
+    return Qt.MoveAction if move or (move_default and not copy) else Qt.CopyAction
+
+
+def native_offer(event, move_default):
+    # An asynchronous OpenCommander transfer owns any source removal. A
+    # native Move acknowledgement could make an external sender delete first.
+    if not event.possibleActions() & Qt.CopyAction:
+        return None
+    action = transfer_action(event.modifiers(), move_default)
+    urls = event.mimeData().urls()
+    if action == Qt.IgnoreAction or event.proposedAction() == Qt.LinkAction or not urls:
+        return None
+    paths = []
+    for url in urls:
+        if not url.isValid() or not url.isLocalFile():
+            return None
+        path = Path(url.toLocalFile())
+        if not path.is_absolute():
+            return None
+        paths.append(path)
+    return paths, action == Qt.MoveAction
+
+
+class NativeDropHover(QObject):
+    """Draw the native drop destination without changing the tree selection."""
+    def __init__(self, view, *, tree=False):
+        super().__init__(view)
+        self.view, self.tree = view, tree
+        self.point = None
+        self.index = QPersistentModelIndex()
+        self.marker = QRubberBand(QRubberBand.Rectangle, view.viewport())
+        self.marker.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.expand = QTimer(self)
+        self.expand.setSingleShot(True)
+        self.expand.setInterval(650)
+        self.expand.timeout.connect(self.expand_folder)
+        self.scroll = QTimer(self)
+        self.scroll.setInterval(60)
+        self.scroll.timeout.connect(self.scroll_view)
+
+    def offer(self, event):
+        pane = self.view.pane
+        if not self.tree and pane.archive:
+            return None
+        return pane.main.file_drop_offer(event)
+
+    def enter(self, event):
+        if self.offer(event) is None:
+            self.clear()
+            event.ignore()
+            return
+        self.update(event.position().toPoint())
+        event.setDropAction(Qt.CopyAction)
+        event.accept()
+
+    def move(self, event):
+        if self.offer(event) is None:
+            self.clear()
+            event.ignore()
+        elif self.update(event.position().toPoint()):
+            event.setDropAction(Qt.CopyAction)
+            event.accept()
+        else:
+            event.ignore()
+
+    def drop(self, event):
+        self.clear()
+        offer = self.offer(event)
+        target = self.view.drop_target(event.position().toPoint())
+        if offer is None or target is None:
+            event.ignore()
+            return
+        paths, move = offer
+        directory, _ = target
+        event.setDropAction(Qt.CopyAction)
+        event.accept()
+        pane = self.view.pane
+        pane.main.activate(pane)
+        pane.main.drop_files(paths, move, directory)
+
+    def leave(self, event):
+        self.clear()
+        event.accept()
+
+    def update(self, point):
+        self.point = point
+        if not self.scroll.isActive():
+            self.scroll.start()
+        target = self.view.drop_target(point)
+        if target is None:
+            self.marker.hide()
+        else:
+            self.marker.setGeometry(target[1])
+            self.marker.show()
+            self.marker.raise_()
+        if self.tree:
+            hovered = QPersistentModelIndex(self.view.indexAt(point)) if target is not None else QPersistentModelIndex()
+            if hovered != self.index:
+                self.index = hovered
+                if hovered.isValid():
+                    self.expand.start()
+                else:
+                    self.expand.stop()
+        return target is not None
+
+    def expand_folder(self):
+        if self.point is not None and self.index.isValid():
+            self.view.expand(QModelIndex(self.index))
+            self.update(self.point)
+
+    def scroll_view(self):
+        if self.point is None or not self.view.isVisible():
+            self.clear()
+            return
+        y = self.point.y()
+        amount = -1 if y < 24 else 1 if y > self.view.viewport().height() - 24 else 0
+        if amount:
+            bar = self.view.verticalScrollBar()
+            previous = bar.value()
+            bar.setValue(previous + amount * max(1, bar.singleStep()))
+            if bar.value() != previous:
+                self.update(self.point)
+
+    def clear(self):
+        self.point = None
+        self.index = QPersistentModelIndex()
+        self.scroll.stop()
+        self.expand.stop()
+        self.marker.hide()
 
 
 class FileDrag(QObject):
-    def __init__(self, table, entries, preview, icon):
+    def __init__(self, table, entries, icon):
         super().__init__(table)
         self.table, self.main = table, table.pane.main
         self.entries = tuple(entries)
         self.paths = tuple(entry.path for entry in entries)
-        self.move_files = self.main.mode.currentData() == 'move'
-        self.preview = preview
+        self.move_default = self.main.mode.currentData() == 'move'
+        self.modifiers = table.drag_modifiers
+        ratio = max(1.0, table.devicePixelRatioF())
+        self.previews = {mode: file_preview(icon, entries[0].name, mode, len(entries), self.main.language, ratio)
+                         for mode in ('copy', 'move', 'blocked')}
+        self.cursors = {mode: QCursor(object_cursor(icon, mode, len(entries), ratio), 0, 0)
+                        for mode in self.previews}
+        self.preview_mode = None
         self.target = None
         self.position = table.drag_position
         self.finished = False
@@ -23,14 +165,10 @@ class FileDrag(QObject):
         self.ghost = QLabel(self.root)
         self.ghost.setObjectName('fileDragPreview')
         self.ghost.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.ghost.setPixmap(preview)
-        self.ghost.resize(preview.deviceIndependentSize().toSize())
+        self.ghost.resize(self.previews['copy'].deviceIndependentSize().toSize())
         self.marker = QRubberBand(QRubberBand.Rectangle, self.root)
         self.marker.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.cursor = QCursor(object_cursor(icon, 'move' if self.move_files else 'copy',
-                                           len(entries), table.devicePixelRatioF()), 0, 0)
-        self.blocked_cursor = QCursor(object_cursor(icon, 'blocked', len(entries), table.devicePixelRatioF()), 0, 0)
-        QApplication.setOverrideCursor(self.cursor)
+        QApplication.setOverrideCursor(self.cursors['blocked'])
         QApplication.instance().installEventFilter(self)
         self.expand_timer = QTimer(self)
         self.expand_timer.setSingleShot(True)
@@ -52,17 +190,10 @@ class FileDrag(QObject):
                 if not viewport.isVisible() or not viewport.rect().contains(point):
                     continue
                 index = view.indexAt(point)
-                if view is pane.tree:
-                    if not index.isValid() or not pane.tree_model.isDir(index):
-                        return None
-                    directory = Path(pane.tree_model.filePath(index))
-                    rect = view.visualRect(index).intersected(viewport.rect())
-                else:
-                    if pane.archive:
-                        return None
-                    entry = pane.entry_at(index)
-                    directory = entry.path if entry and entry.directory else pane.directory
-                    rect = view.visualRect(index) if entry and entry.directory else viewport.rect()
+                target = view.drop_target(point)
+                if target is None:
+                    return None
+                directory, rect = target
                 # No remote stat/resolve on pointer movement. Entries/model are
                 # already loaded; reject self/descendant/no-op targets lexically.
                 if all(path.parent == directory for path in self.paths):
@@ -73,18 +204,25 @@ class FileDrag(QObject):
                 return pane, view, index, directory, rect
         return None
 
-    def update_position(self, position):
+    def update_position(self, position, modifiers=None):
         if self.finished:
             return
         self.position = position
-        self.target = self.target_at(position)
+        if modifiers is not None:
+            self.modifiers = modifiers
+        action = transfer_action(self.modifiers, self.move_default)
+        self.target = self.target_at(position) if action != Qt.IgnoreAction else None
+        mode = ('move' if action == Qt.MoveAction else 'copy') if self.target else 'blocked'
+        if mode != self.preview_mode:
+            self.preview_mode = mode
+            self.ghost.setPixmap(self.previews[mode])
+            QApplication.changeOverrideCursor(self.cursors[mode])
         point = self.root.mapFromGlobal(position) + QPoint(14, 14)
         point.setX(max(0, min(point.x(), self.root.width() - self.ghost.width())))
         point.setY(max(0, min(point.y(), self.root.height() - self.ghost.height())))
         self.ghost.move(point)
         self.ghost.show()
         self.ghost.raise_()
-        QApplication.changeOverrideCursor(self.cursor if self.target else self.blocked_cursor)
         if self.target:
             pane, view, index, directory, rect = self.target
             self.marker.setGeometry(QRect(view.viewport().mapTo(self.root, rect.topLeft()), rect.size()))
@@ -126,6 +264,11 @@ class FileDrag(QObject):
         if kind == QEvent.KeyPress and event.key() == Qt.Key_Escape:
             self.cancel()
             return True
+        if kind in (QEvent.KeyPress, QEvent.KeyRelease) and event.key() in (Qt.Key_Control, Qt.Key_Shift):
+            flag = Qt.ControlModifier if event.key() == Qt.Key_Control else Qt.ShiftModifier
+            modifiers = event.modifiers() | flag if kind == QEvent.KeyPress else event.modifiers() & ~flag
+            self.update_position(self.position, modifiers)
+            return True
         if kind in (QEvent.Hide, QEvent.Close, QEvent.WindowDeactivate) and watched is self.main:
             self.cancel()
             return False
@@ -133,12 +276,13 @@ class FileDrag(QObject):
             if not event.buttons() & Qt.LeftButton:
                 self.cancel()  # Lost release/focus never means an implicit drop.
             elif not self.main.rect().contains(self.main.mapFromGlobal(event.globalPosition().toPoint())):
+                self.modifiers = event.modifiers()
                 self.export_native()
             else:
-                self.update_position(event.globalPosition().toPoint())
+                self.update_position(event.globalPosition().toPoint(), event.modifiers())
             return True
         if kind == QEvent.MouseButtonRelease and event.button() == Qt.LeftButton:
-            self.release(event.globalPosition().toPoint())
+            self.release(event.globalPosition().toPoint(), event.modifiers())
             return True
         return False
 
@@ -161,15 +305,19 @@ class FileDrag(QObject):
     def cancel(self):
         self.cleanup()
 
-    def release(self, position):
-        target = self.target_at(position)
+    def release(self, position, modifiers):
+        action = transfer_action(modifiers, self.move_default)
+        target = self.target_at(position) if action != Qt.IgnoreAction else None
         self.cleanup()
         if target:
             pane, _, _, directory, _ = target
             self.main.activate(pane)
-            self.main.transfer(self.move_files, self.paths, directory)
+            self.main.drop_files(self.paths, action == Qt.MoveAction, directory)
 
     def export_native(self):
-        # Preserve the established local-URL offer to other applications.
+        # External consumers receive file URLs as a copy offer. The source
+        # stays intact even if the native consumer reads the URLs later.
         self.cleanup()
-        self.table.export_drag(self.paths, self.preview, self.cursor.pixmap(), self.blocked_cursor.pixmap(), self.move_files)
+        if transfer_action(self.modifiers, self.move_default) != Qt.IgnoreAction:
+            self.table.export_drag(self.paths, self.previews['copy'], self.cursors['copy'].pixmap(),
+                                   self.cursors['blocked'].pixmap(), self.move_default)
