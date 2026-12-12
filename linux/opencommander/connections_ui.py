@@ -6,7 +6,8 @@ import os
 import subprocess
 import threading
 import time
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QEvent, QTimer
+from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListWidget,
                               QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar,
                               QComboBox, QMenu, QCheckBox)
@@ -66,10 +67,17 @@ class ConnectionsDialog(QDialog):
         new_connection.setMenu(menu)
         header.addWidget(new_connection)
         layout.addLayout(header)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText(self.t('Verbindungen filtern …', 'Filter connections …'))
+        self.search.setAccessibleName(self.t('Verbindungen filtern', 'Filter connections'))
+        layout.addWidget(self.search)
         self.items = QListWidget()
         self.items.setSpacing(5)
         layout.addWidget(self.items)
         self.items.itemDoubleClicked.connect(lambda _: self.open_selected())
+        self.search.textChanged.connect(self.filter_connections)
+        self.search.installEventFilter(self)
+        self.items.installEventFilter(self)
         row = QHBoxLayout()
         self.open_button = QPushButton(self.t('Öffnen / Einbinden', 'Open / Mount'))
         self.open_button.clicked.connect(self.open_selected)
@@ -120,6 +128,17 @@ class ConnectionsDialog(QDialog):
         self.status.setWordWrap(True)
         self.status.setTextFormat(Qt.PlainText)
         layout.addWidget(self.status)
+        for sequence, callback in [('Ctrl+F', self.search.setFocus), ('Ctrl+K', self.focus_server_address),
+                                   ('Ctrl+R', self.refresh)]:
+            action = QAction(self)
+            action.setShortcut(QKeySequence(sequence))
+            action.triggered.connect(callback)
+            self.addAction(action)
+        leave_search = QAction(self.search)
+        leave_search.setShortcut(QKeySequence('Esc'))
+        leave_search.setShortcutContext(Qt.WidgetShortcut)
+        leave_search.triggered.connect(self.leave_search)
+        self.search.addAction(leave_search)
         self.progress = QProgressBar()
         self.progress.setRange(0, 0)
         self.progress.hide()
@@ -132,6 +151,43 @@ class ConnectionsDialog(QDialog):
 
     def t(self, de, en):
         return de if self.main.language == 'de' else en
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key_Return, Qt.Key_Enter) and self.focusWidget() is self.address:
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.KeyPress and event.key() in (Qt.Key_Return, Qt.Key_Enter):
+            if watched is self.search:
+                self.items.setFocus()
+                return True
+            if watched is self.items:
+                self.open_selected()
+                return True
+        return super().eventFilter(watched, event)
+
+    def focus_server_address(self):
+        self.address.setFocus()
+        self.address.selectAll()
+
+    def leave_search(self):
+        self.search.clear()
+        self.items.setFocus()
+
+    def filter_connections(self):
+        terms = self.search.text().casefold().split()
+        first = None
+        for index in range(self.items.count()):
+            item = self.items.item(index)
+            value = item.text().casefold()
+            item.setHidden(not all(term in value for term in terms))
+            if first is None and not item.isHidden():
+                first = item
+        if self.selected() is None:
+            self.items.setCurrentItem(first)
+        self.update_actions()
 
     def work(self, callback, after=None, *, quiet=False):
         if self.pending:
@@ -272,11 +328,11 @@ class ConnectionsDialog(QDialog):
             self.items.addItem(item)
             if previous and previous['id'] == location['id']:
                 self.items.setCurrentItem(item)
-        self.update_actions()
+        self.filter_connections()
 
     def selected(self):
         item = self.items.currentItem()
-        return item.data(Qt.UserRole) if item else None
+        return item.data(Qt.UserRole) if item and not item.isHidden() else None
 
     def update_actions(self):
         selected = self.selected() or {}

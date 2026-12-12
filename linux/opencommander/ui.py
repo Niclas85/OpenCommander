@@ -2317,8 +2317,7 @@ class MainWindow(QMainWindow):
     def connect_to_server(self):
         self.connections()
         self.connections_dialog.activateWindow()
-        self.connections_dialog.address.setFocus()
-        self.connections_dialog.address.selectAll()
+        self.connections_dialog.focus_server_address()
 
     def save_location_preferences(self, rows, *, source=None):
         self.location_preferences = load_preferences(json.dumps(rows, ensure_ascii=False))

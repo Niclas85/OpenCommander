@@ -1,9 +1,10 @@
 import os
 from pathlib import Path
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTableWidget,
     QTableWidgetItem, QPushButton, QLabel, QFileDialog, QComboBox, QCheckBox,
-    QAbstractItemView, QHeaderView, QInputDialog, QMessageBox)
+    QAbstractItemView, QHeaderView, QInputDialog, QMessageBox, QLineEdit)
 
 from .location_preferences import location_identity, smb_location, smb_name
 
@@ -35,12 +36,16 @@ class LocationSettingsDialog(QDialog):
         self.theme_checkbox.setChecked(main.dark)
         self.theme_checkbox.toggled.connect(lambda checked: main.toggle_theme() if checked != main.dark else None)
         layout.addWidget(self.theme_checkbox)
+        self.search = QLineEdit()
+        layout.addWidget(self.search)
         self.table = QTableWidget(0, 3)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
         self.table.setColumnWidth(1, 190)
+        self.search.textChanged.connect(self.filter_locations)
+        self.search.returnPressed.connect(self.table.setFocus)
         self.table.setHorizontalHeaderLabels(['Sichtbar', 'Name', 'Pfad'] if self.de else ['Visible', 'Name', 'Path'])
         layout.addWidget(self.table)
         self.help_label = QLabel()
@@ -79,6 +84,17 @@ class LocationSettingsDialog(QDialog):
             self.default_manager_button.setObjectName('DefaultManagerSettings')
             self.default_manager_button.clicked.connect(lambda: (self.accept(), show_default_manager(main)))
             layout.addWidget(self.default_manager_button)
+        for sequence, callback, widget in [('Ctrl+F', self.search.setFocus, self),
+                                            ('Ctrl+N', self.add_folder, self),
+                                            ('Esc', self.leave_search, self.search),
+                                            ('Space', self.toggle_selected_visibility, self.table),
+                                            ('Delete', self.remove, self.table)]:
+            action = QAction(widget)
+            action.setShortcut(QKeySequence(sequence))
+            if widget is not self:
+                action.setShortcutContext(Qt.WidgetShortcut)
+            action.triggered.connect(callback)
+            widget.addAction(action)
         self.reload_locations(locations)
         self.retranslate()
         self.table.itemChanged.connect(self.save)
@@ -90,10 +106,18 @@ class LocationSettingsDialog(QDialog):
         self.de = self.main.language == 'de'
         self.retranslate()
 
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key_Return, Qt.Key_Enter) and self.focusWidget() in (self.search, self.table):
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
     def retranslate(self):
         self.setWindowTitle('Einstellungen / Orte' if self.de else 'Settings / Locations')
         self.language_label.setText('Sprache' if self.de else 'Language')
         self.theme_checkbox.setText('Dunkles Erscheinungsbild' if self.de else 'Dark appearance')
+        self.search.setPlaceholderText('Orte filtern …' if self.de else 'Filter locations …')
+        self.search.setAccessibleName('Orte filtern' if self.de else 'Filter locations')
         self.smb_button.setText('SMB-Ort hinzufügen …' if self.de else 'Add SMB location …')
         self.smb_edit_button.setText('SMB-Adresse ändern …' if self.de else 'Edit SMB address …')
         self.online_button.setText('Online-Orte verwalten …' if self.de else 'Manage online locations …')
@@ -111,7 +135,7 @@ class LocationSettingsDialog(QDialog):
         self.update_remove()
 
     def update_remove(self):
-        index = self.table.currentRow()
+        index = self.selected_row()
         removable = 0 <= index < len(self.rows) and self.rows[index]['custom']
         self.smb_edit_button.setEnabled(removable and self.rows[index]['path'].startswith('smb://'))
         self.buttons[1].setEnabled(removable)
@@ -119,6 +143,33 @@ class LocationSettingsDialog(QDialog):
                                    'Nur selbst hinzugefügte Orte sind entfernbar. Andere Orte über „Sichtbar“ ausblenden.') if self.de else
                                   ('Remove this custom shortcut; files are preserved.' if removable else
                                    'Only custom locations can be removed. Hide other locations using Visible.'))
+
+    def selected_row(self):
+        index = self.table.currentRow()
+        return index if 0 <= index < len(self.rows) and not self.table.isRowHidden(index) else -1
+
+    def leave_search(self):
+        self.search.clear()
+        self.table.setFocus()
+
+    def toggle_selected_visibility(self):
+        index = self.selected_row()
+        if index >= 0:
+            item = self.table.item(index, 0)
+            item.setCheckState(Qt.Unchecked if item.checkState() == Qt.Checked else Qt.Checked)
+
+    def filter_locations(self):
+        terms = self.search.text().casefold().split()
+        first = -1
+        for index, row in enumerate(self.rows):
+            value = (row['name'] + ' ' + row['path']).casefold()
+            hidden = not all(term in value for term in terms)
+            self.table.setRowHidden(index, hidden)
+            if first < 0 and not hidden:
+                first = index
+        if self.selected_row() < 0 and first >= 0:
+            self.table.selectRow(first)
+        self.update_remove()
 
     def refresh(self):
         self.table.blockSignals(True)
@@ -134,22 +185,25 @@ class LocationSettingsDialog(QDialog):
             self.table.setItem(index, 1, QTableWidgetItem(row['name']))
             self.table.setItem(index, 2, path)
         self.table.blockSignals(False)
-        self.update_remove()
+        self.filter_locations()
 
     def save(self, *args):
         for index, row in enumerate(self.rows):
             row['enabled'] = self.table.item(index, 0).checkState() == Qt.Checked
             row['name'] = self.table.item(index, 1).text().strip() or row['path']
         self.main.save_location_preferences(self.rows, source=self)
+        self.filter_locations()
 
     def select_path(self, path):
         index = next((index for index, row in enumerate(self.rows) if row['path'] == path), -1)
         if index >= 0:
+            if self.table.isRowHidden(index):
+                self.search.clear()
             self.table.selectRow(index)
         return index >= 0
 
     def reload_locations(self, locations):
-        previous = self.table.currentRow()
+        previous = self.selected_row()
         selected = self.rows[previous]['path'] if 0 <= previous < len(self.rows) else None
         self.rows = [dict(row) for row in self.main.location_preferences]
         known = {row['path'] for row in self.rows}
@@ -168,7 +222,7 @@ class LocationSettingsDialog(QDialog):
             self.refresh(); self.save()
 
     def remove(self):
-        index = self.table.currentRow()
+        index = self.selected_row()
         if index >= 0 and self.rows[index]['custom']:
             self.rows.pop(index)
             self.refresh(); self.save()
@@ -187,7 +241,7 @@ class LocationSettingsDialog(QDialog):
         self.table.selectRow(len(self.rows) - 1)
 
     def edit_smb(self):
-        index = self.table.currentRow()
+        index = self.selected_row()
         if not 0 <= index < len(self.rows):
             return
         old_path = self.rows[index]['path']

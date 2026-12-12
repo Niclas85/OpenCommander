@@ -683,6 +683,71 @@ def test_keyboard_navigation_and_tab_shortcuts_target_active_pane(window, app, m
     assert right.directory == downloads and left.directory == left_root
 
 
+def test_connections_keyboard_filter_tracks_refresh_and_opens_the_visible_match(window, app, monkeypatch):
+    from opencommander import integrations
+
+    directory = window.state_dir.parent / 'network fixture'
+    directory.mkdir()
+    unrelated = dict(id='usb-fixture', name='Alpha USB', path=None, mounted=False,
+                     kind='Drive', eject=False, unmount=False)
+    remote = dict(id='smb://nas.example.org/Public', name='Beta Public', path=str(directory), mounted=True,
+                  kind='Network fixture', eject=False, unmount=True)
+    monkeypatch.setattr(integrations, 'invoke', lambda *args: [unrelated, remote])
+    window.active.table.setFocus()
+    QTest.keyClick(window.active.table, Qt.Key_K, Qt.ControlModifier)
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending and dialog.address.hasFocus())
+    QTest.keyClick(dialog.address, Qt.Key_F, Qt.ControlModifier)
+    assert dialog.search.hasFocus()
+    QTest.keyClicks(dialog.search, 'not present')
+    assert dialog.selected() is None and not dialog.open_button.isEnabled()
+    dialog.search.clear()
+    QTest.keyClicks(dialog.search, 'BETA fixture')
+    assert dialog.items.item(0).isHidden() and dialog.selected()['id'] == remote['id']
+
+    dialog.populate([unrelated, dict(remote, name='Beta updated Public')])
+    assert dialog.selected()['name'] == 'Beta updated Public'
+    QTest.keyClick(dialog.search, Qt.Key_Return)
+    assert dialog.items.hasFocus()
+    QTest.keyClick(dialog.items, Qt.Key_Return)
+    wait(app, lambda: window.active.directory == directory)
+
+
+def test_location_settings_keyboard_filter_and_delete_only_remove_selected_shortcut(window, app):
+    from opencommander.location_settings import LocationSettingsDialog
+
+    root = window.state_dir.parent
+    first, second = root / 'Alpha', root / 'Beta'
+    first.mkdir()
+    second.mkdir()
+    marker = second / 'contents.txt'
+    marker.write_bytes(b'file in a bookmarked folder')
+    window.location_preferences = [dict(path=str(path), name=f'{path.name} bookmark', enabled=True, custom=True)
+                                   for path in (first, second)]
+    dialog = LocationSettingsDialog(window, [])
+    dialog.show()
+    dialog.activateWindow()
+    wait(app, dialog.isActiveWindow)
+    dialog.table.setFocus()
+    QTest.keyClick(dialog.table, Qt.Key_F, Qt.ControlModifier)
+    assert dialog.search.hasFocus()
+    QTest.keyClicks(dialog.search, 'beta bookmark')
+    assert dialog.table.isRowHidden(0) and dialog.selected_row() == 1
+    QTest.keyClick(dialog.search, Qt.Key_Return)
+    assert dialog.table.hasFocus()
+    QTest.keyClick(dialog.table, Qt.Key_Space)
+    assert not window.location_preferences[1]['enabled']
+    QTest.keyClick(dialog.table, Qt.Key_Delete)
+    assert [row['path'] for row in window.location_preferences] == [str(first)]
+    assert marker.read_bytes() == b'file in a bookmarked folder'
+
+    dialog.search.setFocus()
+    QTest.keyClick(dialog.search, Qt.Key_Escape)
+    assert dialog.isVisible() and dialog.table.hasFocus() and not dialog.search.text()
+    assert not dialog.table.isRowHidden(0)
+    dialog.close()
+
+
 def test_filter_language_and_theme(window, app):
     pane = window.panes[0]
     pane.filter.setText('missing')
