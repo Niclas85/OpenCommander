@@ -1,6 +1,7 @@
 from pathlib import Path
 import os
 import stat
+from types import SimpleNamespace
 
 import pytest
 
@@ -137,6 +138,152 @@ def pause_after_block(engine, name=None):
             engine.pause.set()
             engine.cancel.set()
     engine.progress = progress
+
+
+@pytest.fixture
+def ntfs_mount(fixture, monkeypatch):
+    """Simulate Linux replacing or renumbering a mounted NTFS partition."""
+    if os.name == 'nt':
+        pytest.skip('Linux mount table and udev fixture')
+    _, _, target = fixture
+    disk = dict(uuid='4A12087CDC09B4FE', partition='part-fixture', name='sdb1', mounted=True)
+    real_read, real_stat = Path.read_text, Path.stat
+
+    def read(path, *args, **kwargs):
+        if path == Path('/proc/self/mountinfo'):
+            contents = '1 0 8:0 / / rw - ext4 /dev/fixture-root rw\n'
+            if disk['mounted']:
+                contents += f'2 1 0:50 / {target} rw - fuseblk /dev/{disk["name"]} rw\n'
+            return contents
+        if path == Path('/run/udev/data/b8:1'):
+            return f'E:ID_FS_UUID={disk["uuid"]}\nE:ID_PART_ENTRY_UUID={disk["partition"]}\n'
+        return real_read(path, *args, **kwargs)
+
+    def stat_device(path, *args, **kwargs):
+        if path == Path('/dev') / disk['name']:
+            return SimpleNamespace(st_mode=stat.S_IFBLK, st_rdev=os.makedev(8, 1))
+        return real_stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'read_text', read)
+    monkeypatch.setattr(Path, 'stat', stat_device)
+    return disk
+
+
+def test_resume_and_discard_protect_replacement_ntfs_volume(fixture, ntfs_mount):
+    engine, source, target = fixture
+    file = source / 'saved.bin'
+    file.write_bytes(b'a' * 1024**2 + b'b' * 1024**2)
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    pause_after_block(engine)
+    with pytest.raises(Cancelled):
+        run(engine, job)
+    paused = engine.transfers.get(job['id'])
+    stage_name = Path(paused['roots'][0]['staging']).name
+
+    recorded_disk = dict(ntfs_mount)
+    previous = target.rename(target.with_name('original-volume'))
+    target.mkdir()
+    existing = target / file.name
+    existing.write_bytes(b'existing file on replacement disk')
+    fake_stage = target / stage_name
+    fake_stage.mkdir()
+    (fake_stage / 'payload').write_bytes(b'unrelated contents')
+    # Both the mountpoint and the /dev/sdb1 name are reused.
+    ntfs_mount.update(uuid='FA2AA0089D162433', partition='other-partition')
+    resumed = FileEngine(engine.state_dir)
+    with pytest.raises(SafetyError, match='Drive missing or replaced'):
+        run(resumed, job)
+    with pytest.raises(SafetyError, match='Reconnect destination'):
+        discard(resumed, job['id'])
+    assert resumed.transfers.get(job['id'])['status'] == 'blocked'
+    assert existing.read_bytes() == b'existing file on replacement disk'
+    assert (fake_stage / 'payload').read_bytes() == b'unrelated contents'
+    assert (previous / stage_name / 'payload').read_bytes() == b'a' * 1024**2
+
+    replacement = target.rename(target.with_name('replacement-volume'))
+    previous.rename(target)
+    ntfs_mount.update(recorded_disk, name='sdz1')
+    run(resumed, job)
+    assert (target / file.name).read_bytes() == file.read_bytes()
+    assert list(target.iterdir()) == [target / file.name]
+    assert (replacement / file.name).read_bytes() == b'existing file on replacement disk'
+    assert not resumed.transfers.jobs()
+
+
+def test_ntfs_removed_after_copy_stops_before_publication(fixture, ntfs_mount):
+    engine, source, target = fixture
+    file = source / 'proof.txt'
+    file.write_bytes(b'publish only on the selected disk')
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    original_report = engine.report_transfer
+
+    def disconnected(phase, *args):
+        if phase == 'publishing':
+            ntfs_mount['mounted'] = False
+        return original_report(phase, *args)
+
+    engine.report_transfer = disconnected
+    with pytest.raises(SafetyError, match='Drive missing or replaced'):
+        run(engine, job)
+    saved = engine.transfers.get(job['id'])
+    assert saved['status'] == 'blocked'
+    assert saved['roots'][0]['status'] == 'copying'
+    assert not (target / file.name).exists()
+    assert (Path(saved['roots'][0]['staging']) / 'payload').read_bytes() == file.read_bytes()
+
+
+def test_ntfs_removed_during_move_keeps_source_recovery(fixture, ntfs_mount, monkeypatch):
+    import errno
+    from opencommander import resumable_copy
+
+    engine, source, target = fixture
+    file = source / 'proof.txt'
+    original_bytes = b'recoverable original'
+    file.write_bytes(original_bytes)
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]), move=True)
+    original_report = engine.report_transfer
+    original_rename = resumable_copy.rename_new
+
+    def rename(origin, destination):
+        if origin == file and destination == target / file.name:
+            raise OSError(errno.EXDEV, 'separate source and target disks')
+        return original_rename(origin, destination)
+
+    def disconnected(phase, *args):
+        if phase == 'cleanup':
+            ntfs_mount['mounted'] = False
+        return original_report(phase, *args)
+
+    monkeypatch.setattr(resumable_copy, 'rename_new', rename)
+    engine.report_transfer = disconnected
+    with pytest.raises(SafetyError, match='Drive missing or replaced'):
+        run(engine, job)
+    saved = engine.transfers.get(job['id'])
+    root = saved['roots'][0]
+    backup = Path(root['source_backup'])
+    assert saved['status'] == 'blocked' and root['status'] == 'cleanup'
+    assert backup.read_bytes() == (target / file.name).read_bytes() == original_bytes
+
+    ntfs_mount['mounted'] = True
+    resumed = FileEngine(engine.state_dir)
+    run(resumed, job)
+    assert not backup.exists()
+    resumed.undo()
+    assert file.read_bytes() == original_bytes
+    assert not (target / file.name).exists()
+
+
+def test_legacy_mount_guard_remains_readable_with_new_volume_metadata(fixture, ntfs_mount):
+    from opencommander.transfer_store import mount_identity, same_volume
+
+    _, _, target = fixture
+    current = mount_identity(target)
+    legacy = {key: current[key] for key in ('root', 'filesystem', 'device')}
+    assert 'volume' in current and same_volume(legacy, current)
+    assert not same_volume(current, legacy)
+    ntfs_mount['name'] = 'sdz1'
+    assert not same_volume(legacy, mount_identity(target))
+    assert same_volume(current, mount_identity(target))
 
 
 def test_partial_file_survives_restart_and_resumes_bytes(fixture):

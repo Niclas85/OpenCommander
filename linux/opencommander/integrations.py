@@ -3,7 +3,6 @@ from ipaddress import IPv6Address, ip_address
 from pathlib import Path
 import json
 import os
-import stat
 import subprocess
 import time
 from urllib.parse import quote, urlsplit
@@ -65,24 +64,10 @@ def smb_share_address(server, name):
     return f'smb://{urlsplit(server).netloc}/{quote(name, safe="")}'
 
 
-def ntfs_block_device(source):
-    """Resolve the disk format for drivers reported generically as fuseblk."""
-    if not source.startswith('/dev/'):
-        return False
-    try:
-        device = Path(source).stat()
-        if stat.S_ISBLK(device.st_mode):
-            properties = Path(f'/run/udev/data/b{os.major(device.st_rdev)}:{os.minor(device.st_rdev)}')
-            return 'E:ID_FS_TYPE=ntfs' in properties.read_text(errors='replace').splitlines()
-    except OSError:
-        pass
-    return False
-
-
 def describe_disk_mounts(locations):
-    from .filesystem import NTFS_FUSE, linux_mounts
+    from .filesystem import NTFS_FUSE, block_properties, linux_mounts
     try:
-        mounts = {root: (filesystem, source, readonly) for root, filesystem, source, readonly in linux_mounts()}
+        mounts = {mount.root: mount for mount in linux_mounts()}
     except OSError:
         return
     for location in locations:
@@ -91,10 +76,9 @@ def describe_disk_mounts(locations):
         mount = mounts.get(location.get('path'))
         if mount is None:
             continue
-        filesystem, source, readonly = mount
-        if filesystem in ('ntfs', 'ntfs3', *NTFS_FUSE) or (
-                filesystem == 'fuseblk' and ntfs_block_device(source)):
-            location['ntfs_readonly'] = readonly
+        if mount.filesystem in ('ntfs', 'ntfs3', *NTFS_FUSE) or (
+                mount.filesystem == 'fuseblk' and block_properties(mount.source).get('ID_FS_TYPE') == 'ntfs'):
+            location['ntfs_readonly'] = mount.readonly
 
 
 def ntfs_mount_message(location, language):

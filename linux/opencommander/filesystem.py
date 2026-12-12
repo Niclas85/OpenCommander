@@ -5,6 +5,7 @@ import re
 import zipfile
 import subprocess
 import json
+import stat
 from .operations import checked_members
 
 
@@ -76,18 +77,46 @@ def archive_listing(path: Path, prefix=''):
     return sorted(result.values(), key=lambda e: (not e.directory, e.name.casefold()))
 
 
+@dataclass(frozen=True)
+class LinuxMount:
+    root: str
+    filesystem: str
+    source: str
+    readonly: bool
+    mount_id: str
+    parent_id: str
+    subtree: str
+
+
+def unescape_mount_field(value):
+    return re.sub(r'\\([0-7]{3})', lambda match: chr(int(match[1], 8)), value)
+
+
 def linux_mounts():
     """Read mount metadata without making filesystem calls on mounted volumes."""
-    def unescape(value):
-        return re.sub(r'\\([0-7]{3})', lambda match: chr(int(match[1], 8)), value)
-
     for line in Path('/proc/self/mountinfo').read_text(errors='surrogateescape').splitlines():
         before, separator, after = line.partition(' - ')
         fields, filesystem = before.split(), after.split()
         if not separator or len(fields) < 6 or len(filesystem) < 3:
             continue
-        yield (unescape(fields[4]), filesystem[0], unescape(filesystem[1]),
-               'ro' in fields[5].split(',') or 'ro' in filesystem[2].split(','))
+        yield LinuxMount(unescape_mount_field(fields[4]), filesystem[0], filesystem[1],
+                         'ro' in fields[5].split(',') or 'ro' in filesystem[2].split(','),
+                         fields[0], fields[1], unescape_mount_field(fields[3]))
+
+
+def block_properties(source):
+    """Read udev's cached metadata without opening a block device."""
+    if not source.startswith('/dev/'):
+        return {}
+    try:
+        device = Path(unescape_mount_field(source)).stat()
+        if not stat.S_ISBLK(device.st_mode):
+            return {}
+        database = Path(f'/run/udev/data/b{os.major(device.st_rdev)}:{os.minor(device.st_rdev)}')
+        return dict(line[2:].split('=', 1) for line in database.read_text(errors='replace').splitlines()
+                    if line.startswith('E:') and '=' in line)
+    except OSError:
+        return {}
 
 
 NTFS_FUSE = ('fuse.ntfs-3g', 'fuse.lowntfs-3g')
@@ -99,9 +128,9 @@ def mounted_locations():
         return drive_roots()
     result = []
     try:
-        for mount, _, _, _ in linux_mounts():
-            if mount.startswith(('/media/', '/mnt/', '/run/media/')):
-                path = Path(mount)
+        for mount in linux_mounts():
+            if mount.root.startswith(('/media/', '/mnt/', '/run/media/')):
+                path = Path(mount.root)
                 if path not in result:
                     result.append(path)
     except OSError:
@@ -142,9 +171,9 @@ def remote_location(directory):
     directory = Path(os.path.abspath(directory))
     mounts = []
     try:
-        for root, filesystem, _, _ in linux_mounts():
-            if filesystem not in ('fuseblk', *NTFS_FUSE) and filesystem.startswith(('fuse', 'nfs', 'cifs', 'smb', '9p')):
-                mounts.append(Path(root))
+        for mount in linux_mounts():
+            if mount.filesystem not in ('fuseblk', *NTFS_FUSE) and mount.filesystem.startswith(('fuse', 'nfs', 'cifs', 'smb', '9p')):
+                mounts.append(Path(mount.root))
     except OSError:
         pass
     for _ in range(16):

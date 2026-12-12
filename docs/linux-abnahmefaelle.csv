@@ -198,12 +198,14 @@ REC-08;Neustart, Unterbrechung und Datenintegrität;P0;Quelle oder Ziel nicht ve
 2. Testlaufwerk trennen/Netz sperren
 3. Fortsetzen
 4. Wieder verbinden";"Wartender/fehlerhafter Zustand mit Grund; keine lokale Ersatzkopie in leeren Mountpunkt; nach Wiederverbindung kontrollierte Fortsetzung.";;REG-NAS-01, REG-NAS-03, REG-NAS-09, REG-CLOUD-12, REG-NAS-13, REG-NAS-14, REG-NAS-15, REG-NAS-16, REG-NAS-17, REG-NAS-18, REG-FS-03, REG-FS-04, REG-QUEUE-06, REG-DROP-06, REG-FS-05, REG-NAS-25, REG-XP-001, REG-XP-002;;Nicht ausgeführt;;;
-REC-09;Neustart, Unterbrechung und Datenintegrität;P0;Anderes Laufwerk am gleichen Pfad;"Nur isolierte Testinstanz mit D2 und eigenem Journal; Fehler/Prozessabbruch ausschließlich in Test-VM.";"1. Pause
-2. Testmedium entfernen
-3. Anderes Testmedium am gleichen Mountpfad einhängen
-4. Fortsetzen";"Identitätsprüfung verhindert Schreiben auf falsches Medium; Auftrag und Daten bleiben erhalten.";;REG-QUEUE-02, REG-DROP-04, REG-QUEUE-04, REG-FS-03, REG-FS-04, REG-DROP-05, REG-FS-05;;Nicht ausgeführt;;;
-REC-10;Neustart, Unterbrechung und Datenintegrität;P0;Verschieben: Cleanup unterbrechen;"Nur isolierte Testinstanz mit D2 und eigenem Journal; Fehler/Prozessabbruch ausschließlich in Test-VM.";"1. Dateisystemübergreifenden Move im isolierten Test nach Zielverifikation beim Quell-Aufräumen unterbrechen
-2. Neu starten";"Bereits verifiziertes Ziel bleibt; offener Cleanup nachvollziehbar; geänderte Quelle nicht blind gelöscht; keine doppelte oder verlorene Enddatei.";;REG-GDOC-06, REG-CLOUD-25, REG-CLOUD-26, REG-CLOUD-27, REG-CLOUD-28, REG-CLOUD-29, REG-QUEUE-08, REG-XP-004;;Nicht ausgeführt;;;
+REC-09;Neustart, Unterbrechung und Datenintegrität;P0;Anderes Laufwerk am gleichen Pfad;Isoliertes Testprofil und zwei entbehrliche Testmedien mit unterschiedlichen Volume-IDs.;"1. Eine kleine Kopie pausieren
+2. Testmedium entfernen und das andere Medium am gleichen Pfad einbinden
+3. Fortsetzen und Verwerfen testen
+4. Originalmedium erneut einbinden, nach Möglichkeit mit einem neuen Gerätenamen
+5. Fortsetzen und Prüfsummen vergleichen";"Ersatzmedium und sein Inhalt bleiben unangetastet. Der pausierte Auftrag lässt sich am Originalmedium fortsetzen und ergibt identische Dateiinhalte.";"Quelltest mit simulierten Linux-Mountdaten, echten Testdateien und erneut geöffnetem Journal bestanden. Linux-Paketprüfung offen.";REG-QUEUE-02, REG-DROP-04, REG-QUEUE-04, REG-FS-03, REG-FS-04, REG-DROP-05, REG-FS-05;;Nicht ausgeführt;;linux/tests/test_resumable_copy.py::test_resume_and_discard_protect_replacement_ntfs_volume;
+REC-10;Neustart, Unterbrechung und Datenintegrität;P0;Verschieben: Cleanup unterbrechen;Isoliertes Testprofil und entbehrliche Quell- und Zielmedien.;"1. Dateisystemübergreifendes Verschieben nach Zielverifikation beim Aufräumen der Quelle unterbrechen
+2. App neu starten, Originalmedium verbinden und fortsetzen
+3. Rückgängig ausführen und Dateiinhalte vergleichen";"Bis zur Fortsetzung bleibt das Quelloriginal zur Wiederherstellung erhalten. Rückgängig stellt die Quelldatei mit identischem Inhalt wieder her.";"Quelltest mit simuliertem Datenträgerverlust und echten Testdateien bestanden. Live-Abnahme offen.";REG-GDOC-06, REG-CLOUD-25, REG-CLOUD-26, REG-CLOUD-27, REG-CLOUD-28, REG-CLOUD-29, REG-QUEUE-08, REG-XP-004;;Nicht ausgeführt;;linux/tests/test_resumable_copy.py::test_ntfs_removed_during_move_keeps_source_recovery;
 REC-11;Neustart, Unterbrechung und Datenintegrität;P0;Abbruch bei offline befindlichem Ziel;"Nur isolierte Testinstanz mit D2 und eigenem Journal; Fehler/Prozessabbruch ausschließlich in Test-VM.";"1. Aktiven Job unterbrechen
 2. Testziel unerreichbar machen
 3. Abbrechen
@@ -401,8 +403,9 @@ DEVICE-02;Datenträger und Dateisysteme;P1;Mount und Auswerfen;Entbehrlicher USB
 2. Mit je einer geöffneten Partition und einem pausierten Testauftrag auf der zweiten Partition erneut versuchen
 3. Testauftrag abschliessen oder abbrechen und erneut sicher auswerfen
 4. Netzlaufwerk unter Verbindungen trennen und einen vom System gemeldeten Fehler prüfen";Desktop-Mount funktioniert. Auswerfen berücksichtigt gespeicherte Aufträge auf betroffenen Partitionen. Die aktiven Dateibereiche verlassen die betroffenen Mounts. Die Liste wird auch bei einer verspäteten Erkennung korrekt aktualisiert.;Qt-Quelltest mit simuliertem Gerät und echten kleinen Testdateien. Hardware- und Linux-Paketprüfung offen.;REG-XP-011, REG-XP-128;;Nicht ausgeführt;;linux/tests/test_ui.py::test_safe_eject_checks_saved_jobs_across_partitions_and_ignores_old_discovery;
-DEVICE-03;Datenträger und Dateisysteme;P0;Datenträger während Kopie verlieren;"Entbehrliche USB-Testmedien und VM-Testvolumes; niemals reale Partitionen reparieren oder formatieren.";"1. Kopie auf Testmedium starten
-2. Kontrollierten Disconnect simulieren";"Fehler/Unterbrechung sichtbar; kein falscher Abschluss; Quelle erhalten; kein Schreiben in leeres lokales Mountverzeichnis.";;REG-NAS-15;;Nicht ausgeführt;;;
+DEVICE-03;Datenträger und Dateisysteme;P0;Datenträger während Kopie verlieren;Entbehrliches USB-Testmedium und isoliertes Testprofil auf einem Linux-Desktop.;"1. Kleine Kopie auf das Testmedium starten
+2. Einbindung bei der Publikation im kontrollierten Test unterbrechen
+3. Meldung, Quelle und Zwischenstand prüfen";"Unterbrechung sichtbar. Der Auftrag meldet Fehler und behält die Quelle. Der Zwischenstand bleibt gespeichert, und unter dem leeren Mountpfad wird keine Zieldatei veröffentlicht.";"Quelltest mit simuliertem Aushängen vor der Publikation bestanden. Hardwareabnahme offen.";REG-NAS-15;;Nicht ausgeführt;;linux/tests/test_resumable_copy.py::test_ntfs_removed_after_copy_stops_before_publication;
 DEVICE-04;Datenträger und Dateisysteme;P0;NTFS lesen und schreiben;Gesundes entbehrliches NTFS-Testmedium und eine Linux-Desktop-Sitzung.;"1. NTFS über die Orte-Leiste einbinden
 2. Einbindungsmodus unter Orte und Verbindungen prüfen
 3. Kleine Testdatei kopieren, umbenennen, löschen und wiederherstellen. Inhalt vergleichen

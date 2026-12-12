@@ -1499,7 +1499,11 @@ class MainWindow(QMainWindow):
             except OSError as error:
                 self.status.setText(str(error))
                 return
-        guards = guards_for(tuple(path for path in paths if str(path) not in exports) + (directory,))
+        try:
+            guards = guards_for(tuple(path for path in paths if str(path) not in exports) + (directory,))
+        except OSError as error:
+            self.status.setText(str(error))
+            return
 
         def schedule(conflicts):
             if self.closing or (self.busy and not self.operation_running):

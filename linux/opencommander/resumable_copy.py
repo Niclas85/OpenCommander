@@ -15,7 +15,7 @@ import time
 
 from .operations import (Cancelled, ConflictChanged, SafetyError, exists, selected_roots,
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot)
-from .transfer_store import mount_identity, verify_drop
+from .transfer_store import mount_identity, same_volume, verify_drop
 from .platform_support import is_link, canonical_path
 
 
@@ -321,7 +321,7 @@ def remove_move_backup(engine, job, index, path, origin):
         path.unlink()
 
 
-def finish_move(engine, job, index, root, operation):
+def finish_move(engine, job, index, root, operation, guards):
     source, target = Path(root['source']), Path(root['target'])
     record = next(row for row in operation['records'] if row['destination'] == str(target))
     if root['status'] == 'published':
@@ -329,6 +329,7 @@ def finish_move(engine, job, index, root, operation):
             raise SafetyError('Ziel nicht verifizierbar; Quelle bleibt erhalten / Unverifiable target; source retained')
         verify_move_source(engine, job, index, source)
         engine.check_cancel()
+        verify_mounts(guards)
         container = Path(tempfile.mkdtemp(prefix='.OpenCommanderMove-', dir=source.parent))
         root.update(status='source-moving', source_backup=str(container / source.name))
         engine.transfers.save(job)
@@ -346,6 +347,7 @@ def finish_move(engine, job, index, root, operation):
     if recorded_snapshot(record, target, engine.check_cancel) != record['snapshot'] or record['snapshot'] is None:
         raise SafetyError('Ziel geändert; Quellkopie bleibt erhalten / Changed target; source backup retained')
     engine.report_transfer('cleanup', source.name)
+    verify_mounts(guards)
     if exists(backup):
         remove_move_backup(engine, job, index, backup, backup)
     if exists(backup.parent):
@@ -412,13 +414,27 @@ def discard(engine, identifier):
         raise
 
 
+def verify_mounts(guards):
+    for guard in guards:
+        expected = guard['mount']
+        current = mount_identity(guard['path'])
+        if same_volume(expected, current):
+            continue
+        if expected and expected.get('filesystem') == 'fuse.rclone' and (
+                not current or current.get('root') != expected['root']):
+            raise SafetyError('Online-Laufwerk nicht verbunden. Wieder verbinden und danach Fortsetzen wählen; '
+                              'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' +
+                              guard['path'])
+        raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
+
+
 def _discard(engine, identifier):
     job = engine.transfers.get(identifier)
     if job is None:
         return
     if any(root.get('staging') for root in job.get('roots') or []):
         for guard in job['guards']:
-            if guard['path'] == job['directory'] and mount_identity(guard['path']) != guard['mount']:
+            if guard['path'] == job['directory'] and not same_volume(guard['mount'], mount_identity(guard['path'])):
                 raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
     for index, root in enumerate(job.get('roots') or []):
         if not root.get('staging') or root['status'] == 'done':
@@ -478,14 +494,8 @@ def transfer(engine, identifier):
             raise SafetyError(google_documents.MOVE_REQUIRES_ORIGINAL)
         if native_move:
             google_relocation.verify_destination_scope(job.get('target_config'))
-        for guard in job['guards']:
-            actual_mount = mount_identity(guard['path'])
-            if actual_mount != guard['mount']:
-                expected_mount = guard.get('mount') or {}
-                if expected_mount.get('filesystem') == 'fuse.rclone' and (not actual_mount or actual_mount.get('root') != expected_mount.get('root')):
-                    raise SafetyError('Online-Laufwerk nicht verbunden. Wieder verbinden und danach Fortsetzen wählen; '
-                                      'der Kopierstand bleibt gespeichert. / Reconnect the online drive, then resume; saved progress is retained: ' + guard['path'])
-                raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
+        verify_mounts(job['guards'])
+        guards_by_path = {guard['path']: guard for guard in job['guards']}
         directory = Path(job['directory'])
         if drop is not None:
             verify_drop(drop, directory, job['sources'] if job['roots'] is None else ())
@@ -565,6 +575,9 @@ def transfer(engine, identifier):
             retain_drive = native_move and root['source'] in drive_roots
             if root['status'] == 'done':
                 continue
+            active_guards = [guards_by_path[path] for path in dict.fromkeys((str(source), job['directory']))
+                             if path in guards_by_path]
+            verify_mounts(active_guards)
             if drop is not None:
                 verify_drop(drop, directory, (source,) if root['status'] == 'pending' else ())
             if root['status'] == 'publishing':
@@ -617,6 +630,7 @@ def transfer(engine, identifier):
                 root.update(status='copying', staging=str(stage), target=str(target))
                 store.save(job)
                 if move and not retain_drive and replacement is None and not exists(target):
+                    verify_mounts(active_guards)
                     root['status'] = 'renaming'
                     store.save(job)
                     try:
@@ -656,6 +670,7 @@ def transfer(engine, identifier):
                 if drive_folder is not None:
                     google_documents.verify_tree(drive_folder, expected_tree, engine.cancel, engine.check_cancel)
                 engine.report_transfer('publishing', source.name)
+                verify_mounts(active_guards)
                 root['status'] = 'publishing'
                 store.save(job)
                 replace = target != source and (replacement is not None or job['conflict'] == 'replace')
@@ -705,7 +720,8 @@ def transfer(engine, identifier):
                     record['backup_snapshot'] = backup_proof
                     engine.save()
                 if move and root['status'] in ('published', 'cleanup'):
-                    finish_move(engine, job, index, root, operation)
+                    finish_move(engine, job, index, root, operation, active_guards)
+            verify_mounts(active_guards)
             root['status'] = 'done'
             store.save(job)
             if not root.get('backup'):

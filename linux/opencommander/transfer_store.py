@@ -141,17 +141,35 @@ def mount_identity(path):
     if os.name == 'nt':
         from .windows_native import mount_identity as windows_identity
         return windows_identity(path)
-    import re
-    path = Path(os.path.abspath(path))
-    result = None
-    for line in Path('/proc/self/mountinfo').read_text().splitlines():
-        before, after = line.split(' - ', 1)
-        root = Path(re.sub(r'\\([0-7]{3})', lambda match: chr(int(match[1], 8)), before.split()[4]))
-        if root == path or root in path.parents:
-            if result is None or len(root.parts) > len(Path(result['root']).parts):
-                fields = after.split()
-                result = dict(root=str(root), filesystem=fields[0], device=fields[1])
+    from .filesystem import block_properties, linux_mounts
+    path = os.path.abspath(path)
+    candidates = [mount for mount in linux_mounts()
+                  if mount.root == path or path.startswith(mount.root.rstrip('/') + '/')]
+    if not candidates:
+        return None
+    root = max((mount.root for mount in candidates), key=len)
+    stacked = [mount for mount in candidates if mount.root == root]
+    hidden = {mount.parent_id for mount in stacked if mount.mount_id != mount.parent_id}
+    visible = [mount for mount in stacked if mount.mount_id not in hidden]
+    if len(visible) != 1:
+        raise OSError('Datenträger am Pfad nicht eindeutig. / Mount at this path is ambiguous: ' + root)
+    mount = visible[0]
+    result = dict(root=root, filesystem=mount.filesystem, device=mount.source)
+    properties = block_properties(mount.source)
+    filesystem_id = properties.get('ID_FS_UUID')
+    partition_id = properties.get('ID_PART_ENTRY_UUID')
+    if filesystem_id or partition_id:
+        result['volume'] = dict(uuid=filesystem_id or '', partition=partition_id or '', subtree=mount.subtree)
     return result
+
+
+def same_volume(expected, current):
+    if not expected or not current:
+        return expected == current
+    if 'volume' in expected:
+        return all(expected[key] == current.get(key) for key in ('root', 'filesystem', 'volume'))
+    # Existing journals and Windows guards use the older mount fields.
+    return expected == {key: value for key, value in current.items() if key != 'volume'}
 
 
 def guards_for(paths):
