@@ -78,3 +78,42 @@ def test_tar_dot_paths_and_selected_subdirectory(tmp_path):
     FileEngine(tmp_path/'state').extract_zip(archive_path,destination,['folder/'])
     assert (destination/'folder/chosen.txt').read_bytes()==b'x'
     assert not (destination/'other.txt').exists()
+
+
+def test_archive_drag_export_selection_limit_and_cleanup(tmp_path, monkeypatch):
+    import zipfile
+    from opencommander import archives
+    archive_path = tmp_path / 'fixture.zip'
+    with zipfile.ZipFile(archive_path, 'w') as archive:
+        archive.writestr('nested/folder/file.txt', b'123456')
+        archive.writestr('nested/folder/extra.txt', b'234567')
+        archive.writestr('unselected.txt', 'skip')
+    before = archive_path.read_bytes()
+    stamp = archives.archive_identity(archive_path)
+    cache = tmp_path / 'cache'
+    selection = archives.DraggedArchive(archive_path, ('nested/folder/',), stamp)
+    monkeypatch.setattr(archives, 'DRAG_MEMBER_LIMIT', 10)
+    with pytest.raises(SafetyError, match='Archive drag limit'):
+        archives.prepare_drag_export(cache, selection, lambda: None)
+    assert not list(cache.iterdir()) and archive_path.read_bytes() == before
+    monkeypatch.setattr(archives, 'DRAG_MEMBER_LIMIT', 12)
+    stage, paths = archives.prepare_drag_export(cache, selection, lambda: None)
+    assert paths == (stage / 'folder',)
+    assert (paths[0] / 'file.txt').read_bytes() == b'123456'
+    assert (paths[0] / 'extra.txt').read_bytes() == b'234567'
+    assert not (stage / 'unselected.txt').exists() and archive_path.read_bytes() == before
+
+
+def test_archive_drag_rejects_duplicate_top_level_names_in_selection(tmp_path):
+    import zipfile
+    from opencommander import archives
+    path = tmp_path / 'fixture.zip'
+    with zipfile.ZipFile(path, 'w') as archive:
+        archive.writestr('first/folder/one.txt', 'one')
+        archive.writestr('second/folder/two.txt', 'two')
+    stamp = archives.archive_identity(path)
+    selection = archives.DraggedArchive(path, ('first/folder/', 'second/folder/'), stamp)
+    cache = tmp_path / 'cache'
+    with pytest.raises(SafetyError, match='duplicate name'):
+        archives.prepare_drag_export(cache, selection, lambda: None)
+    assert not list(cache.iterdir())

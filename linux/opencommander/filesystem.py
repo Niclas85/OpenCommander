@@ -19,6 +19,7 @@ class Entry:
     member: str | None = None
     error: str = ''
     cloud_stamp: tuple | None = None
+    archive_stamp: tuple | None = None
 
 
 def listing(directory: Path, hidden=False, cancel=None):
@@ -55,7 +56,8 @@ def listing(directory: Path, hidden=False, cancel=None):
 
 def archive_listing(path: Path, prefix=''):
     result = {}
-    from .archives import open_archive
+    from .archives import open_archive, archive_identity
+    stamp = archive_identity(path)
     with open_archive(path) as archive:
         for item in checked_members(archive):
             if not item.filename.startswith(prefix):
@@ -66,7 +68,10 @@ def archive_listing(path: Path, prefix=''):
             name, separator, _ = remainder.partition('/')
             directory = bool(separator) or item.is_dir()
             result[name] = Entry(name, path, directory, item.file_size if not directory else 0,
-                                 member=prefix + name + ('/' if directory else ''))
+                                 member=prefix + name + ('/' if directory else ''), archive_stamp=stamp)
+    if archive_identity(path) != stamp:
+        from .operations import SafetyError
+        raise SafetyError('Archiv wurde geändert. Ansicht neu laden. / Archive changed. Reload the folder.')
     return sorted(result.values(), key=lambda e: (not e.directory, e.name.casefold()))
 
 

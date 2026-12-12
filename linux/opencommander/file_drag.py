@@ -1,25 +1,32 @@
 """In-window file dragging: preview first, transfer only on mouse release."""
 from pathlib import Path
+from os import utime
+import shutil
+import threading
 from PySide6.QtCore import QObject, QEvent, Qt, QTimer, QPoint, QRect, QModelIndex, QPersistentModelIndex
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QApplication, QLabel, QRubberBand
 from .drag_visuals import file_preview, object_cursor
+from .archives import DraggedArchive, DRAG_EXPORT_LIFETIME, prepare_drag_export
+from .operations import Cancelled
 
 
-def transfer_action(modifiers, move_default):
+def transfer_action(modifiers, move_default, *, archive=False):
     copy = bool(modifiers & Qt.ControlModifier)
     move = bool(modifiers & Qt.ShiftModifier)
     if copy and move:
         return Qt.IgnoreAction  # Ctrl+Shift requests a link on desktop file managers.
+    if archive:
+        return Qt.CopyAction
     return Qt.MoveAction if move or (move_default and not copy) else Qt.CopyAction
 
 
-def native_offer(event, move_default):
+def native_offer(event, move_default, *, archive=False):
     # An asynchronous OpenCommander transfer owns any source removal. A
     # native Move acknowledgement could make an external sender delete first.
     if not event.possibleActions() & Qt.CopyAction:
         return None
-    action = transfer_action(event.modifiers(), move_default)
+    action = transfer_action(event.modifiers(), move_default, archive=archive)
     urls = event.mimeData().urls()
     if action == Qt.IgnoreAction or event.proposedAction() == Qt.LinkAction or not urls:
         return None
@@ -148,6 +155,11 @@ class FileDrag(QObject):
         self.table, self.main = table, table.pane.main
         self.entries = tuple(entries)
         self.paths = tuple(entry.path for entry in entries)
+        self.archive = (DraggedArchive(entries[0].path, tuple(entry.member for entry in entries), entries[0].archive_stamp)
+                        if entries[0].member else None)
+        self.export_cancel = threading.Event()
+        self.export_pending = False
+        self.prepared = None
         self.move_default = self.main.mode.currentData() == 'move'
         self.modifiers = table.drag_modifiers
         ratio = max(1.0, table.devicePixelRatioF())
@@ -196,7 +208,7 @@ class FileDrag(QObject):
                 directory, rect = target
                 # No remote stat/resolve on pointer movement. Entries/model are
                 # already loaded; reject self/descendant/no-op targets lexically.
-                if all(path.parent == directory for path in self.paths):
+                if not self.archive and all(path.parent == directory for path in self.paths):
                     return None
                 if any(entry.directory and (directory == entry.path or entry.path in directory.parents)
                        for entry in self.entries):
@@ -210,7 +222,7 @@ class FileDrag(QObject):
         self.position = position
         if modifiers is not None:
             self.modifiers = modifiers
-        action = transfer_action(self.modifiers, self.move_default)
+        action = transfer_action(self.modifiers, self.move_default, archive=self.archive is not None)
         self.target = self.target_at(position) if action != Qt.IgnoreAction else None
         mode = ('move' if action == Qt.MoveAction else 'copy') if self.target else 'blocked'
         if mode != self.preview_mode:
@@ -276,6 +288,7 @@ class FileDrag(QObject):
             if not event.buttons() & Qt.LeftButton:
                 self.cancel()  # Lost release/focus never means an implicit drop.
             elif not self.main.rect().contains(self.main.mapFromGlobal(event.globalPosition().toPoint())):
+                self.position = event.globalPosition().toPoint()
                 self.modifiers = event.modifiers()
                 self.export_native()
             else:
@@ -290,6 +303,7 @@ class FileDrag(QObject):
         if self.finished:
             return
         self.finished = True
+        self.export_cancel.set()
         QApplication.instance().removeEventFilter(self)
         self.expand_timer.stop()
         self.scroll_timer.stop()
@@ -300,24 +314,91 @@ class FileDrag(QObject):
         QApplication.restoreOverrideCursor()
         self.table.file_drag = None
         self.table.setState(self.table.State.NoState)
+        if self.prepared is not None:
+            self.remove_export(self.prepared[0])
+            self.prepared = None
         self.deleteLater()
 
     def cancel(self):
         self.cleanup()
 
     def release(self, position, modifiers):
-        action = transfer_action(modifiers, self.move_default)
+        action = transfer_action(modifiers, self.move_default, archive=self.archive is not None)
         target = self.target_at(position) if action != Qt.IgnoreAction else None
         self.cleanup()
         if target:
             pane, _, _, directory, _ = target
             self.main.activate(pane)
-            self.main.drop_files(self.paths, action == Qt.MoveAction, directory)
+            if self.archive:
+                self.main.drop_archive(self.archive, directory)
+            else:
+                self.main.drop_files(self.paths, action == Qt.MoveAction, directory)
 
     def export_native(self):
         # External consumers receive file URLs as a copy offer. The source
         # stays intact even if the native consumer reads the URLs later.
+        if transfer_action(self.modifiers, self.move_default, archive=self.archive is not None) == Qt.IgnoreAction:
+            self.cleanup()
+            return
+        if self.archive and self.prepared is None:
+            self.prepare_archive()
+            return
+        cache, paths = self.prepared if self.archive else (None, self.paths)
+        self.prepared = None
         self.cleanup()
-        if transfer_action(self.modifiers, self.move_default) != Qt.IgnoreAction:
-            self.table.export_drag(self.paths, self.previews['copy'], self.cursors['copy'].pixmap(),
-                                   self.cursors['blocked'].pixmap(), self.move_default)
+        external = self.table.export_drag(paths, self.previews['copy'], self.cursors['copy'].pixmap(),
+                                          self.cursors['blocked'].pixmap(), self.move_default, archive=self.archive)
+        if cache is not None:
+            if external:
+                try:
+                    utime(cache, None)
+                except OSError:
+                    pass
+                self.main.status.setText('Archivdateien zum Kopieren angeboten.' if self.main.language == 'de'
+                                         else 'Archive files offered for copy.')
+            self.remove_export(cache, delay=DRAG_EXPORT_LIFETIME * 1000 if external else 0)
+
+    def remove_export(self, directory, delay=0):
+        from .ui import Task
+        main = self.main
+        def remove():
+            main.start_background(Task(lambda: shutil.rmtree(directory, ignore_errors=True)))
+        if delay:
+            QTimer.singleShot(delay, main, remove)
+        else:
+            remove()
+
+    def prepare_archive(self):
+        if self.export_pending:
+            return
+        from .ui import Task
+        self.export_pending = True
+        cache = self.main.state_dir / 'archive-exports'
+        self.main.status.setText('Archivdateien werden vorbereitet. Maustaste gedrückt halten …'
+                                 if self.main.language == 'de' else
+                                 'Preparing archive files. Keep holding the mouse button …')
+
+        def check():
+            if self.export_cancel.is_set():
+                raise Cancelled('Cancelled')
+
+        def done(result, error):
+            self.export_pending = False
+            if self.finished:
+                if result is not None:
+                    self.remove_export(result[0])
+                return
+            if error:
+                self.main.status.setText(str(error))
+                self.cancel()
+                return
+            self.prepared = result
+            if not QApplication.mouseButtons() & Qt.LeftButton:
+                self.cancel()
+                return
+            if not self.main.rect().contains(self.main.mapFromGlobal(self.position)):
+                self.export_native()
+
+        task = Task(lambda: prepare_drag_export(cache, self.archive, check))
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.main.start_background(task)

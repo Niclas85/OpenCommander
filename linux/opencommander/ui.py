@@ -90,11 +90,13 @@ class EntryModel(QAbstractTableModel):
 
     def flags(self, index):
         flags = super().flags(index)
-        if self.pane.archive:
-            return flags
         if not index.isValid():
-            return flags | Qt.ItemIsDropEnabled
+            return flags if self.pane.archive else flags | Qt.ItemIsDropEnabled
         entry = self.entries[index.row()]
+        if self.pane.archive:
+            if entry.member and entry.archive_stamp and not entry.error:
+                flags |= Qt.ItemIsDragEnabled
+            return flags
         if not entry.error:
             flags |= Qt.ItemIsDragEnabled
         if entry.directory:
@@ -230,9 +232,12 @@ class FileTable(QTableView):
 
     def startDrag(self, supported):
         entries = self.pane.selected()
-        if self.file_drag or self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running) or not entries:
+        if self.file_drag or (self.pane.main.busy and not self.pane.main.operation_running) or not entries:
             return
         if any(entry.error for entry in entries):
+            return
+        if self.pane.archive and any(not entry.member or not entry.archive_stamp or entry.path != self.pane.archive
+                                     for entry in entries):
             return
         icon = self.pane.main.thumbnails.cache.get((str(entries[0].path), entries[0].size, entries[0].modified))
         if icon is None:
@@ -245,7 +250,7 @@ class FileTable(QTableView):
         self.drag_modifiers = event.modifiers()
         super().mouseMoveEvent(event)
 
-    def export_drag(self, paths, preview, cursor, blocked_cursor, move):
+    def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, archive=None):
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
         drag = QDrag(self)
@@ -255,7 +260,7 @@ class FileTable(QTableView):
         drag.setDragCursor(cursor, Qt.CopyAction)
         drag.setDragCursor(cursor, Qt.MoveAction)
         drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
-        state = dict(paths=tuple(paths), directory=None, move_default=move, move=False, binding=None)
+        state = dict(paths=tuple(paths), directory=None, move_default=move, move=False, binding=None, archive=archive)
         self.pane.main.native_file_drag = state
         try:
             result = drag.exec(Qt.CopyAction)
@@ -263,7 +268,12 @@ class FileTable(QTableView):
             self.pane.main.native_file_drag = None
             drag.deleteLater()
         if result == Qt.CopyAction and state['directory'] is not None:
-            self.pane.main.transfer(state['move'], paths, state['directory'], drop=state['binding'])
+            if archive is not None:
+                self.pane.main.drop_archive(archive, state['directory'], drop=state['binding'])
+            else:
+                self.pane.main.transfer(state['move'], paths, state['directory'], drop=state['binding'])
+            return False
+        return result == Qt.CopyAction
 
     def dragEnterEvent(self, event):
         self.drop_hover.enter(event)
@@ -1430,22 +1440,34 @@ class MainWindow(QMainWindow):
         from .file_drag import native_offer
         native = getattr(self, 'native_file_drag', None)
         move_default = native['move_default'] if native is not None else self.mode.currentData() == 'move'
-        return native_offer(event, move_default)
+        return native_offer(event, move_default, archive=native is not None and native['archive'] is not None)
 
     def drop_files(self, paths, move, directory):
         from .transfer_store import capture_drop
+        native = getattr(self, 'native_file_drag', None)
+        reentry = native is not None and tuple(paths) == native['paths']
         try:
-            binding = capture_drop(paths, directory)
+            binding = capture_drop(() if reentry and native['archive'] else paths, directory)
         except OSError:
             self.status.setText('Quelle oder Ziel der Ziehaktion ist nicht verfügbar. / Drag source or destination unavailable.')
             return
-        native = getattr(self, 'native_file_drag', None)
-        if native is not None and tuple(paths) == native['paths']:
+        if reentry:
             native['directory'] = directory
             native['move'] = move
             native['binding'] = binding
             return  # A native outbound drag re-entered; commit after exec ends.
         self.transfer(move, paths, directory, drop=binding)
+
+    def drop_archive(self, selection, directory, *, drop=None):
+        from .transfer_store import capture_drop
+        if drop is None:
+            try:
+                drop = capture_drop((), directory)
+            except OSError:
+                self.status.setText('Zielordner nicht verfügbar. / Destination folder unavailable.')
+                return
+        self.run_operation(lambda: self.engine.extract_zip(selection.path, directory, selection.members,
+                                                           flatten=True, expected=selection.stamp, drop=drop))
 
     def copy_clipboard(self, move):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:

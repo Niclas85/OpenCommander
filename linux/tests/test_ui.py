@@ -806,6 +806,144 @@ def move_file_drag(viewport, global_point, app):
     app.processEvents()
 
 
+def archive_drag_fixture(window, app):
+    import zipfile
+    left = window.panes[0]
+    archive = left.directory / 'Fixture.zip'
+    with zipfile.ZipFile(archive, 'w') as output:
+        output.writestr('Sub/Readme.txt', b'ZIP drag contents')
+        output.writestr('Sub/Photos/proof.txt', b'folder contents')
+        output.writestr('unselected.txt', b'not dragged')
+    left.navigate(archive.parent, archive, 'Sub/')
+    wait(app, lambda: left.proxy.rowCount() == 2 and all(entry.archive_stamp for entry in left.model.entries))
+    return archive
+
+
+def test_archive_drag_copies_nested_members_on_move_mode_and_can_undo(window, app):
+    from PySide6.QtCore import QPoint
+    archive = archive_drag_fixture(window, app)
+    proof = archive.read_bytes()
+    left, right = window.panes
+    output = right.directory / 'Readme.txt'
+    output.write_text('existing contents')
+    left.table.selectAll()
+    window.mode.setCurrentIndex(1)
+    viewport, drag = begin_file_drag(window, app)
+    target = right.table.viewport().mapToGlobal(QPoint(20, 150))
+    move_file_drag(viewport, target, app)
+    assert drag.preview_mode == 'copy' and drag.marker.isVisible()
+    assert not (right.directory / 'Photos').exists()
+    QTest.mouseRelease(viewport, Qt.LeftButton, Qt.ShiftModifier, viewport.mapFromGlobal(target))
+    copy = right.directory / 'Readme (2).txt'
+    wait(app, lambda: not window.busy and copy.exists())
+    assert output.read_text() == 'existing contents' and copy.read_bytes() == b'ZIP drag contents'
+    assert (right.directory / 'Photos' / 'proof.txt').read_bytes() == b'folder contents'
+    assert not (right.directory / 'Sub').exists() and archive.read_bytes() == proof
+    assert window.engine.history[-1]['label'] == 'extract'
+    window.undo()
+    wait(app, lambda: not window.busy and not copy.exists())
+    assert not (right.directory / 'Photos').exists()
+    assert output.read_text() == 'existing contents' and archive.read_bytes() == proof
+
+
+def test_archive_drag_rejects_an_archive_replaced_after_the_list_was_read(window, app):
+    import zipfile
+    from PySide6.QtCore import QPoint
+    archive = archive_drag_fixture(window, app)
+    left, right = window.panes
+    viewport, _ = begin_file_drag(window, app)
+    replacement = left.directory / 'Replacement.zip'
+    with zipfile.ZipFile(replacement, 'w') as output:
+        output.writestr('Sub/Photos/proof.txt', b'changed archive')
+    os.replace(replacement, archive)
+    target = right.table.viewport().mapToGlobal(QPoint(20, 150))
+    move_file_drag(viewport, target, app)
+    QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(target))
+    wait(app, lambda: not window.busy and 'Archive changed' in window.status.text())
+    assert not list(right.directory.iterdir()) and not window.engine.history
+
+
+@pytest.mark.parametrize('reenter', [False, True])
+def test_archive_drag_native_export_offers_files_and_copy_safe_reentry(window, app, monkeypatch, reenter):
+    from PySide6.QtCore import QPoint
+    from opencommander import ui
+    archive = archive_drag_fixture(window, app)
+    original = archive.read_bytes()
+    window.mode.setCurrentIndex(1)
+    right = window.panes[1]
+    offered = []
+
+    class Drag:
+        def __init__(self, source): pass
+        def setMimeData(self, mime): self.mime = mime
+        def setPixmap(self, pixmap): assert not pixmap.isNull()
+        def setHotSpot(self, point): pass
+        def setDragCursor(self, pixmap, action): assert not pixmap.isNull()
+        def deleteLater(self): pass
+        def exec(self, actions):
+            assert actions == Qt.CopyAction
+            offered.extend(Path(url.toLocalFile()) for url in self.mime.urls())
+            folder, = offered
+            assert folder.name == 'Photos' and (folder / 'proof.txt').read_bytes() == b'folder contents'
+            if reenter:
+                event = QDropEvent(QPointF(20, 150), actions, self.mime, Qt.LeftButton, Qt.ShiftModifier)
+                right.table.dropEvent(event)
+                assert event.isAccepted()
+                assert not (right.directory / 'Photos').exists()
+            return Qt.CopyAction
+
+    monkeypatch.setattr(ui, 'QDrag', Drag)
+    viewport, drag = begin_file_drag(window, app)
+    try:
+        target = window.mapToGlobal(QPoint(window.width() + 20, 200))
+        move_file_drag(viewport, target, app)
+        wait(app, lambda: bool(offered) and not window.busy)
+        assert drag.finished and window.native_file_drag is None and archive.read_bytes() == original
+        if reenter:
+            assert (right.directory / 'Photos' / 'proof.txt').read_bytes() == b'folder contents'
+            wait(app, lambda: not offered[0].exists())
+            assert window.engine.history[-1]['label'] == 'extract'
+        else:
+            assert offered[0].is_dir() and not list(right.directory.iterdir())
+            assert not window.engine.history
+    finally:
+        QTest.mouseRelease(viewport, Qt.LeftButton)
+
+
+def test_archive_drag_release_discards_a_late_export(window, app, monkeypatch):
+    from threading import Event
+    from PySide6.QtCore import QPoint
+    from opencommander import file_drag, ui
+    archive = archive_drag_fixture(window, app)
+    proof = archive.read_bytes()
+    export = file_drag.prepare_drag_export
+    ready, proceed = Event(), Event()
+    prepared = []
+
+    def delayed_export(*args):
+        result = export(*args)
+        prepared.append(result[0])
+        ready.set()
+        assert proceed.wait(5)
+        return result
+
+    native_drags = []
+    monkeypatch.setattr(file_drag, 'prepare_drag_export', delayed_export)
+    monkeypatch.setattr(ui, 'QDrag', lambda *_: native_drags.append(True))
+    viewport, drag = begin_file_drag(window, app)
+    target = window.mapToGlobal(QPoint(window.width() + 20, 200))
+    try:
+        move_file_drag(viewport, target, app)
+        assert ready.wait(5)
+        assert prepared[0].is_dir()
+        QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(target))
+        assert drag.finished
+    finally:
+        proceed.set()
+    wait(app, lambda: not prepared[0].exists())
+    assert not native_drags and not window.engine.history and archive.read_bytes() == proof
+
+
 @pytest.mark.parametrize('move', [False, True])
 @pytest.mark.parametrize('target_kind', ['area', 'folder', 'tree'])
 def test_mouse_gesture_starts_drag_and_transfers(window, app, move, target_kind):

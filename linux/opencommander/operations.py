@@ -714,47 +714,39 @@ class FileEngine:
             shutil.rmtree(staging, ignore_errors=True)
             self.finish(operation)
 
-    def extract_zip(self, archive_path, directory, members=None):
+    def extract_zip(self, archive_path, directory, members=None, *, flatten=False, expected=None, drop=None):
         """Extract into private staging, then publish top-level entries without replacement."""
         directory = Path(directory)
+        from .archives import extract_payload
+        from .transfer_store import verify_drop
+        if drop is not None:
+            verify_drop(drop, directory)
+        state = canonical_path(self.state_dir)
+        destination = canonical_path(directory)
+        if destination == state or state in destination.parents:
+            raise SafetyError('The recovery profile cannot be a destination')
         operation = self.begin('extract')
         operation['inputs'] = [str(archive_path)]
-        staging = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=native_path(directory)))
+        staging = None
         published = []
         complete = False
         try:
+            staging = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=native_path(directory)))
             payload = staging / 'contents'
             payload.mkdir()
-            from .archives import open_archive, member_blocks
-            with open_archive(archive_path) as archive:
-                entries = checked_members(archive)
-                if members is not None:
-                    entries = [e for e in entries if any(e.filename.rstrip('/') == m.rstrip('/')
-                        or e.filename.startswith(m.rstrip('/') + '/') for m in members)]
-                for entry, blocks in member_blocks(archive, entries):
-                    self.check_cancel()
-                    target = payload.joinpath(*PurePosixPath(entry.filename).parts)
-                    if entry.is_dir():
-                        target.mkdir(parents=True, exist_ok=True)
-                        continue
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    with target.open('xb') as out:
-                        total = 0
-                        for block in blocks:
-                            self.check_cancel()
-                            total += len(block)
-                            if total > entry.file_size:
-                                raise SafetyError('ZIP size mismatch')
-                            out.write(block)
-                            self.bytes_done += len(block)
-                            self.progress(self.bytes_done, entry.filename)
-                        if total != entry.file_size:
-                            raise SafetyError('Archive size mismatch')
-                for child in sorted(payload.iterdir()):
-                    target = unique_path(directory, child.name)
-                    rename_new(child, target)
-                    published.append(target)
-                complete = True
+            def report(size, name):
+                self.bytes_done += size
+                self.progress(self.bytes_done, name)
+            extract_payload(archive_path, payload, members, check=self.check_cancel, report=report,
+                            flatten=flatten, expected=expected)
+            for child in sorted(payload.iterdir()):
+                self.check_cancel()
+                if drop is not None:
+                    verify_drop(drop, directory)
+                target = unique_path(directory, child.name)
+                rename_new(child, target)
+                published.append(target)
+            complete = True
         finally:
             if complete:
                 # All children were moved out. Never recursively traverse their
@@ -764,7 +756,7 @@ class FileEngine:
                         empty.rmdir()
                     except OSError:
                         pass
-            else:
+            elif staging is not None:
                 shutil.rmtree(staging, ignore_errors=True)
             if os.name == 'nt' and published:
                 from .windows_mounts import settle

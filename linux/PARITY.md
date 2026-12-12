@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und elf neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und zwölf neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -37,6 +37,7 @@ Linux-Desktop-Sitzung stehen aus.
 | Ordner-Tabs und Hauptfenster | Bis zu zwölf Tabs pro Bereich mit getrenntem Verlauf und Wiederherstellung der Ordner beim App-Start. Die Namensspalte hat eine Mindestbreite. Die Orte-Scrollleiste liegt unter den Schaltflächen. Aktiver Rahmen, Baum-/Dateiüberschriften und beide Scrollausrichtungen folgen dem Hell-/Dunkelmodus. Die Linux-Paketprüfung für NAV-12 und PLACE-09 bleibt offen. |
 | Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz. Suchtreffer zeigen Name und Pfad auf getrennten Zeilen und werden im ursprünglichen Dateibereich markiert. Der Vergleich arbeitet mit den angezeigten Ordnern und berücksichtigt die aktuelle Dateigrösse. Abgebrochene Lesevorgänge liefern keine verspätete Erfolgsmeldung oder anwendbare Vorschau. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
 | Drag-and-drop | Strg und Umschalt übersteuern den eingestellten Ziehmodus. Dateiliste und Baum zeigen beim Ziehen aus anderen Anwendungen das Ziel und scrollen beim Verweilen am Rand. Ein gespeicherter Nachweis schützt lokale Quell- und Zielpfade vor einem Austausch vor Jobbeginn. Native Dateimanager und Linux-Paketabnahme für FILE-03, FILE-13 und FILE-14 sind offen. |
+| Ziehen aus Archiven | Dateien und Ordner lassen sich aus geöffneten Archiven herauskopieren. Innerhalb der App sind Namenskonflikte und Rückgängig in die Extraktion eingebunden. Andere Anwendungen erhalten vorübergehende Datei-URLs. Die Linux-Paketprüfung für ARCH-09 bleibt offen. |
 
 Prüfung auf macOS mit Qt im Offscreen-Modus: 29 gezielte Prüfungen der
 Linux-Suite bestanden. In der gemeinsamen Windows-Testsammlung bestanden 26,
@@ -142,6 +143,17 @@ Drag-and-drop nach aussen bietet wie die Mac-Referenz Kopieren an. Eingehende
 Datei-URLs werden gegenüber der Quelle als Kopie quittiert. Bei gewünschtem
 Verschieben übernimmt OpenCommander die Quellbereinigung nach dem Transfer.
 Für Netzwerkpfade gelten weiterhin die Mount- und Providerprüfungen.
+
+Für das Ziehen aus Archiven bestanden auf macOS im Qt-Offscreen-Modus 31
+Archiv- und Extraktionstests der Linux-Sammlung. In der gemeinsamen Windows-
+Sammlung bestanden 27. Vier Fälle für Backslashes in künstlichen ZIP-Einträgen
+wurden dort übersprungen. Die neuen Fälle prüfen per Qt-Geste und kleinen
+ZIP-Dateien die kopierten Inhalte, einen Namenskonflikt, Rückgängig, den Austausch
+des Archivs und die Bereinigung nach Abbruch. Die Übergabe von Datei-URLs und
+die Rückkehr in die App wurden mit simuliertem Qt-Drag geprüft. Die Mutationen
+nutzten Darwin-No-replace-Rename als Testadapter. Qt legt für externe Empfänger
+temporäre Kopien an und hält sie nach erfolgreicher Übergabe bis zu 15 Minuten
+bereit. Die sichtbare Übergabe an einen Linux-Dateimanager bleibt offen.
 
 ## Frühere Referenz vom 10.10.2026
 
