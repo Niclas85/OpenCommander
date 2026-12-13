@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
 import json
 import os
@@ -692,6 +693,24 @@ class Pane(QFrame):
         self.table.horizontalScrollBar().setValue(0)
         self.table.verticalScrollBar().setValue(0)
 
+    def leave_detached_mounts(self, contains):
+        if self.path_check is not None and contains(self.path_check_directory):
+            self.cancel_path_check()
+        active_evicted = False
+        for tab in self.tabs.tabs:
+            evicted = tab.leave_detached_mounts(contains, Path.home())
+            if tab is self.tabs.current():
+                active_evicted = evicted
+                self.nav_index = tab.nav_index
+        self.tabs.refresh_titles()
+        self.tabs.sync_controls()
+        self.tabs.persist()
+        if active_evicted:
+            self.navigate(*self.tabs.current().location(), remember=False, activate=False, reconnect=False)
+        else:
+            self.update_navigation(self.main.connection_location(self.directory))
+        return active_evicted
+
     def navigate(self, directory, archive=None, prefix='', remember=True, *, activate=True, reconnect=True,
                  select_name=None, history_index=None, view=None, prefetched=None, search_hit=None):
         self.cancel_path_check()
@@ -911,6 +930,7 @@ class Pane(QFrame):
             self.navigate(archive.parent, archive, prefix)
             return
         cancel = self.path_check = threading.Event()
+        self.path_check_directory = archive.parent if archive is not None else path
         self.stop_path_check.show()
         self.main.status.setText(self.main.tr_key('path_checking'))
         task = Task(lambda: check_typed_path(path, archive, cancel))
@@ -943,6 +963,7 @@ class Pane(QFrame):
             return
         self.path_check.set()
         self.path_check = None
+        self.path_check_directory = None
         self.stop_path_check.hide()
         if self.main.active is self and self.main.status.text() == self.main.tr_key('path_checking'):
             self.main.status.setText(self.main.tr_key('ready'))
@@ -1608,7 +1629,7 @@ class MainWindow(QMainWindow):
         self.pool.start(task)
 
     def cancel_operations(self):
-        if not self.closing:
+        if not self.closing and not self.disconnecting_device:
             self.transfers.cancel_all()
 
     def save_transfer_panel_height(self, *_):
@@ -3289,7 +3310,7 @@ class MainWindow(QMainWindow):
                 external = [row for row in external if row['mount_root'] not in saved_roots]
                 external_changed = external != self.external_cloud_profiles
                 if external_changed or locations != self.integration_locations or clouds != getattr(self, 'local_cloud_places', []):
-                    self.integration_locations = locations
+                    self.accept_device_locations(locations)
                     self.local_cloud_places = clouds
                     self.external_cloud_profiles = external
                     self.update_places()
@@ -3302,6 +3323,30 @@ class MainWindow(QMainWindow):
                                 pane.refresh()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.pool.start(task)
+
+    def accept_device_locations(self, locations):
+        from .transfers_ui import reservation_path
+
+        def stamps(rows):
+            return {(row['path'], row['id'], row.get('volume_id'), row.get('drive_id'))
+                    for row in rows if row.get('mounted') and row.get('path')}
+
+        departed = {Path(path) for path, *_ in stamps(self.integration_locations) - stamps(locations)}
+        self.integration_locations = locations
+        if not departed or self.closing:
+            return
+        roots = departed | set(map(reservation_path, departed))
+
+        @lru_cache(maxsize=None)
+        def contains(path):
+            if any(path.is_relative_to(root) for root in roots):
+                return True
+            resolved = reservation_path(path)
+            return any(resolved.is_relative_to(root) for root in roots)
+
+        for pane in self.panes:
+            if pane.leave_detached_mounts(contains) and pane is self.active and not self.disconnecting_device:
+                self.status.setText('Datenträger getrennt.' if self.language == 'de' else 'Drive disconnected.')
 
     def save_online_profiles(self):
         self.settings.setValue('online_profiles', json.dumps(self.online_profiles, ensure_ascii=False))
@@ -3427,7 +3472,7 @@ class MainWindow(QMainWindow):
 
     def open_gvfs_location(self, uri, *, remember=False, finished=None, credentials=None):
         from .integrations import invoke, smb_login_uri
-        if self.closing or self.opening_network_location:
+        if self.closing or self.opening_network_location or self.disconnecting_device:
             return False
         saved_uri = smb_location(uri)
         key = location_identity(saved_uri)
@@ -3449,7 +3494,8 @@ class MainWindow(QMainWindow):
                 return
             path = result.get('path') if not error else None
             if not error:
-                self.integration_locations = result['mounts']
+                self.integration_revision += 1
+                self.accept_device_locations(result['mounts'])
             if key:
                 if path:
                     self.failed_network_locations.discard(key)
@@ -3715,7 +3761,8 @@ class MainWindow(QMainWindow):
                         'Unlock the iPhone and tap Trust. ') if apple else ''
                 status(hint + str(error))
             else:
-                self.integration_locations = locations
+                self.integration_revision += 1
+                self.accept_device_locations(locations)
                 mounted = next((row for row in locations if row.get('mounted') and row.get('path') and
                                 (row.get('volume_id') == device['id'] or row['id'] == device['id'])), None)
                 if mounted:
@@ -3748,19 +3795,22 @@ class MainWindow(QMainWindow):
                 finished(message)
 
         def prepare():
-            if self.closing or self.busy or self.disconnecting_device or getattr(self, 'opening_devices', set()):
+            if (self.closing or self.busy or self.disconnecting_device or self.opening_network_location
+                    or getattr(self, 'opening_devices', set())):
                 report('Ein Dateivorgang oder ein Einbinden läuft.' if de else 'A file operation or mount is in progress.')
                 return None
             device = next((row for row in self.integration_locations if row['id'] == key), None)
             if (not device or not device.get('mounted') or device.get('path') != selected.get('path') or
-                    ('volume_id' in selected and device.get('volume_id') != selected['volume_id']) or
+                    any(field in selected and device.get(field) != selected[field]
+                        for field in ('volume_id', 'drive_id', 'physical_removal')) or
                     not (device.get('eject') or device.get('unmount'))):
                 report('Der ausgewählte Datenträger hat sich geändert.' if de else 'The selected drive has changed.')
                 return None
-            paths = {Path(device['path'])} if device.get('path') else set()
+            mounts = [device]
             if device.get('physical_removal') and device.get('drive_id'):
-                paths.update(Path(row['path']) for row in self.integration_locations
-                             if row.get('mounted') and row.get('path') and row.get('drive_id') == device['drive_id'])
+                mounts = [row for row in self.integration_locations if row.get('mounted') and
+                          row.get('drive_id') == device['drive_id']]
+            paths = {Path(row['path']) for row in mounts if row.get('path')}
             if paths:
                 targets = paths | set(map(reservation_path, paths))
                 try:
@@ -3773,42 +3823,54 @@ class MainWindow(QMainWindow):
                     report('Ein laufender oder gespeicherter Auftrag verwendet das Laufwerk.' if de else
                            'An active or saved transfer uses this drive.')
                     return None
-            return device, paths
+            return device, mounts
 
         plan = prepare()
         if plan is None:
             return False
         if parent is not None:
-            title = 'Verbindung trennen' if de else 'Disconnect'
+            title = ('Sicher auswerfen' if de else 'Safely eject') if plan[0].get('eject') else (
+                'Verbindung trennen' if de else 'Disconnect')
             if QMessageBox.question(parent, title, selected['name']) != QMessageBox.Yes:
                 return False
             plan = prepare()
             if plan is None:
                 return False
-        device, paths = plan
+        device, mounts = plan
         self.disconnecting_device = self.busy = True
         self.integration_revision += 1
         action = 'eject' if device['eject'] else 'unmount'
-        request = key if os.name == 'nt' else dict(mount_id=key, volume_id=device.get('volume_id'),
+        affected_ids = {row['id'] for row in mounts}
+        drive_id = device.get('drive_id') if device.get('physical_removal') else None
+        request = key if os.name == 'nt' else dict(mount_id=key,
             drive_id=device.get('drive_id'), physical_removal=bool(device.get('physical_removal')),
-            paths=sorted(map(str, paths)) if paths else [''])
-        roots = paths | set(map(reservation_path, paths))
-        for pane in self.panes:
-            if roots and any(reservation_path(pane.directory).is_relative_to(path) for path in roots):
-                pane.navigate(Path.home(), activate=False)
+            mounts=[(row['id'], row.get('volume_id'), row.get('path')) for row in mounts])
         self.status.setText('Datenträger wird getrennt …' if de else 'Disconnecting drive …')
+        self.progress.setRange(0, 0)
+        self.progress.show()
+        self.cancel_button.hide()
         task = Task(lambda: invoke(action, request))
 
         def done(locations, error):
-            self.disconnecting_device = self.busy = False
             self.integration_revision += 1
             if not error:
-                self.integration_locations = locations
+                self.accept_device_locations(locations)
                 self.update_places()
                 dialog = getattr(self, 'connections_dialog', None)
                 if dialog is not None and dialog.isVisible():
                     dialog.render()
-            report(str(error) if error else 'Verbindung getrennt.' if de else 'Disconnected.')
+            self.disconnecting_device = self.busy = False
+            self.progress.hide()
+            still_mounted = not error and any(row.get('mounted') and
+                (row['id'] in affected_ids or (drive_id and row.get('drive_id') == drive_id)) for row in locations)
+            if error:
+                report(str(error))
+            elif still_mounted:
+                report('Trennung noch nicht bestätigt.' if de else 'Disconnection has not been confirmed.')
+            else:
+                report('Verbindung getrennt.' if de else 'Disconnected.')
+            if error or still_mounted:
+                self.scan_integrations()
             self.transfers.pump()
 
         task.signals.result.connect(done, Qt.QueuedConnection)

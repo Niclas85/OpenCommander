@@ -365,7 +365,7 @@ class ConnectionsDialog(QDialog):
 
     def populate(self, locations):
         if self.main.integration_locations != locations:
-            self.main.integration_locations = locations
+            self.main.accept_device_locations(locations)
             self.main.update_places()
         self.render()
 

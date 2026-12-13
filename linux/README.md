@@ -450,7 +450,10 @@ kann es geöffnet werden. **Trennen / Auswerfen** verwendet die sichere Linux-
 Auswerf-Funktion. Die Aktion steht auch im Rechtsklickmenü des Geräts unter
 **Orte**. Die App prüft laufende und gespeicherte Übertragungen auf allen
 betroffenen Partitionen. Wird eine Partition noch verwendet, bleibt der
-Datenträger eingebunden.
+Datenträger eingebunden. Bei einer abgewiesenen Trennung bleibt der angezeigte
+Ordner samt Auswahl erhalten. Bestätigt der Desktop die Trennung, wechseln
+betroffene Tabs zum letzten verfügbaren Eintrag im Verlauf oder zum
+Benutzerordner. Pfade der getrennten Partition verschwinden aus dem Verlauf.
 Die Liste und die Schnellzugriffe werden alle fünf Sekunden aktualisiert.
 
 Ein über USB angeschlossenes iPhone erscheint unter **Orte** und

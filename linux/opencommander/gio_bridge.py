@@ -21,6 +21,14 @@ def identity(volume):
     return volume.get_uuid() or volume.get_identifier('unix-device') or (root.get_uri() if root else 'name:' + volume.get_name())
 
 
+def mounted_identity(mount):
+    root = mount.get_root()
+    uri = root.get_uri()
+    volume = mount.get_volume()
+    volume_id = uri.rstrip('/') if urlsplit(uri).scheme == 'afc' else identity(volume) if volume else None
+    return uri, volume_id, root.get_path()
+
+
 def physical_removal(drive):
     if drive:
         if drive.can_stop() and drive.get_start_stop_type() == Gio.DriveStartStopType.SHUTDOWN:
@@ -50,13 +58,11 @@ def locations(monitor):
     for mount in monitor.get_mounts():
         if mount.is_shadowed():
             continue
-        root = mount.get_root()
-        uri = root.get_uri()
+        uri, volume_id, path = mounted_identity(mount)
         parsed = urlsplit(uri)
         if parsed.scheme == 'smb' and parsed.path in ('', '/'):
             continue  # The server browser is a container of shares, not a file location.
         drive = mount.get_drive()
-        volume = mount.get_volume()
         afc = parsed.scheme == 'afc'
         if afc:
             mounted_afc.add(uri.rstrip('/'))
@@ -64,9 +70,9 @@ def locations(monitor):
         drive_id = drive.get_identifier('unix-device') if drive else None
         ejectable = mount.can_eject()
         physical = physical_removal(drive)
-        result.append(dict(id=uri, volume_id=uri.rstrip('/') if afc else identity(volume) if volume else None,
+        result.append(dict(id=uri, volume_id=volume_id,
                            drive_id=drive_id, physical_removal=bool(drive and (physical or ejectable)),
-                           name=mount.get_name(), path=root.get_path(),
+                           name=mount.get_name(), path=path,
                            mounted=True, eject=bool(physical) or ejectable, unmount=mount.can_unmount(),
                            kind='Apple mobile device' if afc else 'USB' if drive and drive.is_removable() else
                            'Network / Cloud' if parsed.scheme != 'file' else 'Drive / Cloud'))
@@ -91,27 +97,24 @@ def locations(monitor):
 
 def removal_target(monitor, request):
     """Revalidate the selected mount and every affected sibling before removal."""
-    planned = request if isinstance(request, dict) else {'mount_id': request}
+    planned = request
     mounts = monitor.get_mounts()
     mount = next((row for row in mounts if row.get_root().get_uri() == planned['mount_id'] and not row.is_shadowed()), None)
     if mount is None:
         raise RuntimeError('Datenträger oder Freigabe nicht mehr eingebunden. / Drive or share is no longer mounted.')
     drive = mount.get_drive()
     physical = planned.get('physical_removal')
-    paths = set(planned.get('paths', ()))
-    if 'volume_id' in planned:
-        uri = mount.get_root().get_uri()
-        volume = mount.get_volume()
-        volume_id = (uri.rstrip('/') if urlsplit(uri).scheme == 'afc' else identity(volume) if volume else None)
-        if volume_id != planned['volume_id'] or (mount.get_root().get_path() or '') not in paths:
-            raise RuntimeError('Der ausgewählte Datenträger wurde geändert. / The selected drive has changed.')
+    expected = set(map(tuple, planned['mounts']))
+    selected = mounted_identity(mount)
+    if selected not in expected:
+        raise RuntimeError('Der ausgewählte Datenträger wurde geändert. / The selected drive has changed.')
     if physical:
         method = physical_removal(drive)
         if not drive or drive.get_identifier('unix-device') != planned.get('drive_id') or (not method and not mount.can_eject()):
             raise RuntimeError('Das ausgewählte Gerät kann nicht mehr sicher ausgeworfen werden. / The selected device can no longer be safely ejected.')
         siblings = [volume.get_mount() for volume in drive.get_volumes()]
-        affected = {row.get_root().get_path() for row in siblings if row is not None}
-        if None in affected or not affected.issubset(paths):
+        affected = {mounted_identity(row) for row in siblings if row is not None} | {selected}
+        if any(path is None for _, _, path in affected) or affected != expected:
             raise RuntimeError('Die Laufwerksliste hat sich geändert. Aktualisiere sie vor dem Auswerfen. / Refresh the changed drive list before ejecting.')
         if method:
             return drive, method

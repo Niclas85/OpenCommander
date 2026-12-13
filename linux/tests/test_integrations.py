@@ -232,11 +232,14 @@ def test_gio_safe_eject_rechecks_physical_drive_and_sibling_mounts(monkeypatch):
     drive.get_volumes = lambda: [SimpleNamespace(get_mount=lambda m=m: m) for m in (initial, sibling)]
     monitor = SimpleNamespace(get_mounts=lambda: [initial, sibling])
     plan = dict(mount_id='file:///media/NTFS', physical_removal=True, drive_id='/dev/sdc',
-                volume_id='volume-ntfs', paths=['/media/NTFS'])
+                mounts=[['file:///media/NTFS', 'volume-ntfs', '/media/NTFS']])
     with pytest.raises(RuntimeError, match='changed drive list'):
         removal(monitor, plan)
-    plan['paths'].append('/media/Other')
+    plan['mounts'].append(['file:///media/Other', 'volume-other', '/media/Other'])
     assert removal(monitor, plan) == (drive, 'stop')
+    sibling.get_volume = lambda: SimpleNamespace(get_activation_root=lambda: None, get_uuid=lambda: 'replaced-sibling')
+    with pytest.raises(RuntimeError, match='changed drive list'):
+        removal(monitor, plan)
     initial.get_volume = lambda: SimpleNamespace(get_activation_root=lambda: None, get_uuid=lambda: 'another-device')
     with pytest.raises(RuntimeError, match='selected drive has changed'):
         removal(monitor, plan)

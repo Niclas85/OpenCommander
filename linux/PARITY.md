@@ -889,10 +889,21 @@ echten Server und am echten Online-Ziel steht aus.
 
 Für DEVICE-02 wurden zwei Partitionen desselben Geräts simuliert. Ein
 gespeicherter Kopierauftrag auf der zweiten Partition verhinderte das
-Auswerfen. Nach Freigabe wechselten beide Dateibereiche zum Benutzerordner.
-Eine vor dem Auswerfen gestartete Geräteabfrage konnte die entfernten Orte
-danach nicht erneut anzeigen. Die Linux-Integration verwendet die vom
-Desktop gemeldeten Möglichkeiten für Auswerfen oder sicheres Abschalten.
+Auswerfen. Vor dem nativen Aufruf gleicht der Linux-Helfer die Kennungen und
+Pfade aller betroffenen Partitionen erneut ab. Eine andere Partition am
+selben Pfad stoppt den Vorgang. Bei einer Systemablehnung bleiben Ordner,
+Auswahl und Verlauf erhalten. Bestätigt die Erkennung eine Trennung,
+entfernen beide Bereiche die alten Pfade auch aus inaktiven Tabs und
+wählen den vorherigen gültigen Ordner oder den Benutzerordner. Eine
+verbliebene Partition wird weiterhin angezeigt. Die App meldet in diesem
+Fall eine unbestätigte Trennung. Verspätete Geräteabfragen und neue
+Datenträger unter einem alten Pfad wurden separat geprüft. Die Linux-
+Integration verwendet die vom Desktop gemeldeten Möglichkeiten für
+Auswerfen oder sicheres Abschalten. Auf dem macOS-Testhost bestanden je
+41 Qt-Fälle mit Linux- und Windows-Einstieg, 110 Integrationstests
+(vier plattformspezifische Varianten übersprungen) und sieben
+Quelltests zu Datenträgerwechsel und Wiederaufnahme. Die sichtbare
+Hardware-Abnahme mit dem nativen Linux-Paket steht aus.
 [GIO-Laufwerksaktionen](https://docs.gtk.org/gio/enum.DriveStartStopType.html)
 
 Für DEVICE-07 deckt der Hosthelfer-Test zwei AFC-Dienste mit gemeinsamer

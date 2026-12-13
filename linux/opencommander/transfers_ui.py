@@ -1011,7 +1011,7 @@ class TransferOverview(QWidget):
         w.resume_button.setVisible(bool(paused or w.transfers_paused) and not w.closing)
         w.resume_button.setText('Alle fortsetzen' if de else 'Resume all')
         w.resume_button.setEnabled(True)
-        w.cancel_button.setVisible(w.busy or bool(paused or queued))
+        w.cancel_button.setVisible(not w.disconnecting_device and (w.busy or bool(paused or queued)))
         for card in dict.fromkeys((*self.visible_cards, *self.active.values())):
             details = card.render()
             if active == 1 and card.job['id'] in self.active and not self.generic_running:
@@ -1032,7 +1032,8 @@ class TransferOverview(QWidget):
         # summary only when the overview is collapsed (or for generic actions).
         if self.cards and not self.generic_running:
             w.transfer_details.hide()
-            w.progress.hide()
+            if not w.disconnecting_device:
+                w.progress.hide()
         if hasattr(w, 'transfer_area'):
             visible = self.keep_open or bool(self.cards) or not w.transfer_details.isHidden()
             was_hidden = w.transfer_area.isHidden()

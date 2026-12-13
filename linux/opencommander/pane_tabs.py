@@ -20,6 +20,27 @@ class FolderTab:
     def location(self):
         return self.directory, self.archive, self.prefix
 
+    def leave_detached_mounts(self, contains, home):
+        """Prune stale history while keeping the tab and its nearest safe entry."""
+        def detached(location):
+            directory, archive, _ = location
+            return contains(directory) or (archive is not None and contains(archive))
+
+        evicted = detached((self.directory, self.archive_view.origin if self.archive_view else self.archive, self.prefix))
+        back = [entry for entry in self.navigation[:max(0, self.nav_index)] if not detached(entry)]
+        forward = [entry for entry in self.navigation[self.nav_index + 1:] if not detached(entry)]
+        if not evicted:
+            current = self.navigation[self.nav_index:self.nav_index + 1] if self.nav_index >= 0 else []
+        else:
+            # A directory is a usable fallback even if an old archive's
+            # in-memory snapshot is no longer available.
+            current = [back.pop()] if back and back[-1][1] is None else [(home, None, '')]
+            self.directory, self.archive, self.prefix = current[0]
+            self.archive_view = None
+        self.navigation[:] = back + current + forward
+        self.nav_index = len(back) if current else -1
+        return evicted
+
 
 class PaneTabs(QWidget):
     changed = Signal()

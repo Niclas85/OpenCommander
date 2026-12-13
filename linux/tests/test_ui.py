@@ -2109,8 +2109,14 @@ def test_closing_online_pdf_cancels_download_and_removes_partial_copy(window, ap
 
 
 def test_connections_open_mount_and_busy_eject(window, app, monkeypatch, tmp_path):
-    from opencommander import integrations
+    from opencommander import external_cloud, integrations, ui
     from opencommander.connections_ui import ConnectionsDialog
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    window.local_cloud_places = []
+    window.external_cloud_profiles = []
+    monkeypatch.setattr(ui, 'cloud_locations', lambda: [])
+    monkeypatch.setattr(external_cloud, 'discover', lambda: [])
     mount = tmp_path / 'Google Drive'
     mount.mkdir()
     records = [dict(id='cloud://test', name='Google Drive', kind='Cloud', path=str(mount),
@@ -2736,6 +2742,8 @@ def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tm
     from PySide6.QtWidgets import QMessageBox
     mount = tmp_path / 'USB'
     mount.mkdir()
+    fixture = mount / 'Prüfung.txt'
+    fixture.write_bytes(b'mounted test data')
     record = dict(id='file:///test', name='USB', kind='USB', path=str(mount),
                   mounted=True, eject=True, unmount=True)
     def invoke(action='list', identifier=''):
@@ -2748,11 +2756,17 @@ def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tm
     wait(app, lambda: not dialog.pending)
     dialog.items.setCurrentItem(connection_rows(dialog)[record['id']])
     window.active.navigate(mount)
+    pane = window.active
+    wait(app, lambda: pane.listed_location == (mount, None, '') and pane.proxy.rowCount() == 1)
+    pane.table.selectRow(0)
+    old_history = list(pane.navigation)
     dialog.disconnect()
     wait(app, lambda: not dialog.pending)
     assert not window.busy
     assert 'Device busy' in dialog.status.text()
-    assert window.active.directory == Path.home()
+    assert pane.directory == mount and pane.navigation == old_history
+    assert [entry.path for entry in pane.selected()] == [fixture]
+    assert fixture.read_bytes() == b'mounted test data'
     dialog.close()
 
 
@@ -8387,8 +8401,13 @@ def test_safe_eject_checks_saved_jobs_across_partitions_and_ignores_old_discover
     primary = dict(base, id=first.as_uri(), volume_id='ntfs-primary', name=first.name, path=str(first))
     sibling = dict(base, id=second.as_uri(), volume_id='ntfs-sibling', name=second.name, path=str(second))
     window.integration_locations = [primary, sibling]
-    window.panes[0].navigate(first)
-    window.panes[1].navigate(second)
+    left, right = window.panes
+    fallback = left.directory, right.directory
+    left.navigate(first)
+    parked = left.tabs.current()
+    left.tabs.open()
+    left.navigate(second)
+    right.navigate(second)
     window.update_places()
     file = second / 'reserved.txt'
     file.write_text('resume data')
@@ -8431,13 +8450,99 @@ def test_safe_eject_checks_saved_jobs_across_partitions_and_ignores_old_discover
         if os.name == 'nt':
             assert commands[0][1] == primary['id']
         else:
-            assert commands[0][1]['paths'] == sorted(map(str, (first, second)))
-        assert all(pane.directory == home for pane in window.panes)
+            assert set(commands[0][1]['mounts']) == {(first.as_uri(), 'ntfs-primary', str(first)),
+                                                     (second.as_uri(), 'ntfs-sibling', str(second))}
+        assert left.directory == home and right.directory == fallback[1]
+        assert parked.directory == fallback[0] and len(left.tabs.tabs) == 2
+        assert all(item[0] not in (first, second)
+                   for pane in window.panes for tab in pane.tabs.tabs for item in tab.navigation)
     finally:
         release.set()
     wait(app, lambda: not window.integration_scanning)
     assert not window.integration_locations and file.read_text() == 'resume data'
     assert not any(button.text() in (first.name, second.name) for button in window.place_buttons)
+
+
+@pytest.mark.parametrize('replacement', (False, True))
+def test_drive_discovery_prunes_detached_history_without_navigating_an_unaffected_pane(
+        window, app, monkeypatch, replacement):
+    from opencommander import integrations
+
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    left, right = window.panes
+    origin = left.directory
+    target = origin / 'Testvolume'
+    target.mkdir()
+    fixture = target / 'Prüfung.txt'
+    fixture.write_bytes(b'old mount fixture')
+    after = origin / 'Weiter'
+    after.mkdir()
+    old = dict(id=target.as_uri(), volume_id='old-volume', name='Testvolume', kind='USB',
+               path=str(target), mounted=True, eject=True, unmount=True)
+    fresh = [dict(old, volume_id='other-volume')] if replacement else []
+    window.integration_locations = [old]
+    left.navigate(target)
+    left.navigate(after)
+    left.travel(-1)
+    wait(app, lambda: left.listed_location == (target, None, ''))
+    untouched = right.directory, list(right.navigation)
+
+    monkeypatch.setattr(integrations, 'invoke', lambda *_: fresh)
+    window.scan_integrations()
+    wait(app, lambda: not window.integration_scanning)
+    assert left.directory == origin and left.forward_button.isEnabled()
+    assert left.navigation == [(origin, None, ''), (after, None, '')]
+    assert (right.directory, right.navigation) == untouched
+    left.travel(1)
+    assert left.directory == after and fixture.read_bytes() == b'old mount fixture'
+
+
+def test_partial_eject_reports_the_remaining_partition_and_keeps_its_current_folder(window, app, monkeypatch):
+    from threading import Event
+    from opencommander import integrations
+
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    left, right = window.panes
+    initial = left.directory
+    primary, sibling = (window.state_dir.parent / name for name in ('Primary', 'Sibling'))
+    for path in (primary, sibling):
+        path.mkdir()
+    (sibling / 'Proof.txt').write_bytes(b'partition still mounted')
+
+    def record(path):
+        return dict(id=path.as_uri(), name=path.name, volume_id=path.name, path=str(path),
+                    drive_id='fixture-drive', physical_removal=True, mounted=True,
+                    kind='USB', unmount=True, eject=True)
+
+    first, remaining = record(primary), record(sibling)
+    window.integration_locations = [first, remaining]
+    left.navigate(primary)
+    right.navigate(sibling)
+    wait(app, lambda: right.proxy.rowCount() == 1)
+    right.table.selectionModel().select(right.proxy.index(0, 0),
+                                        QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+    release = Event()
+    def invoke(action='list', *_):
+        if action == 'eject':
+            assert release.wait(4)
+        return [remaining]
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    try:
+        assert window.disconnect_device(first)
+        window.transfers.render()
+        assert window.progress.isVisible() and window.progress.maximum() == 0
+        assert window.cancel_button.isHidden()
+        assert left.directory == primary and right.directory == sibling
+    finally:
+        release.set()
+    wait(app, lambda: not window.disconnecting_device and not window.integration_scanning)
+    assert window.progress.isHidden()
+    assert 'Trennung noch nicht bestätigt' in window.status.text()
+    assert left.directory == initial and right.directory == sibling
+    assert [entry.path for entry in right.selected()] == [sibling / 'Proof.txt']
+    assert (sibling / 'Proof.txt').read_bytes() == b'partition still mounted'
 
 
 def test_external_google_drive_context_and_direct_listing(window, app, monkeypatch):
