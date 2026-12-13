@@ -263,6 +263,13 @@ def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, mtime_
         return None  # A failed verification never invalidates a completed transfer.
 
 
+def server_trash_snapshot(path, check):
+    # A fresh WinFsp mount can assign different volume and inode numbers.
+    # The separate connection binding supplies the server identity.
+    return safe_snapshot(path, check, ignore_inode=True, ftp_reconnect=True,
+                         mtime_resolution_ns=REMOTE_MTIME_SECOND_NS)
+
+
 def is_windows_ntfs_backup(backup, *, directory=False):
     if os.name != 'nt':
         return False
@@ -377,6 +384,8 @@ def recorded_snapshot(record, path, check=None):
         if whole_file_times and coarse == record.get('snapshot_ftp_seconds'):
             return record['snapshot']
         return exact
+    if version == 8 and os.name == 'nt' and record.get('server_trash'):
+        return server_trash_snapshot(path, check)
     if version == 1:
         return safe_snapshot(path, check)
     raise SafetyError('Verification stopped: unsupported snapshot format.')
@@ -1025,13 +1034,13 @@ class FileEngine:
         return operation
 
     def _trash_server_item(self, operation, source, binding):
-        proof = safe_snapshot(source, self.check_cancel, ignore_inode=True)
+        proof = server_trash_snapshot(source, self.check_cancel)
         if proof is None:
             raise SafetyError('Serverdatei nicht verifizierbar / Server item could not be verified')
         folder = make_private_directory(source.parent, '.OpenCommanderTrash-')
         target = folder / source.name
         record = dict(kind='move', source=str(source), destination=str(target), backup=None, snapshot=proof,
-                      snapshot_version=2, reverted=False, server_trash=binding, server_trash_pending=True)
+                      snapshot_version=8, reverted=False, server_trash=binding, server_trash_pending=True)
         self._server_trash_paths(record)
         with self.history_lock:
             operation['records'].append(record)
@@ -1087,7 +1096,7 @@ class FileEngine:
                 original, recovery = present(source), present(target)
                 if original != recovery:
                     location = source if original else target
-                    observed = safe_snapshot(location, self.check_cancel, ignore_inode=True)
+                    observed = server_trash_snapshot(location, self.check_cancel)
                     if observed == record['snapshot'] and (original, recovery) == (present(source), present(target)):
                         self._server_trash_paths(record)
                         return 'original' if original else 'trashed'
