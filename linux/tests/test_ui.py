@@ -237,6 +237,43 @@ def test_copy_action_resumes_matching_paused_job_after_global_pause(window, app)
     assert (target.directory/file.name).read_bytes()==file.read_bytes()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows direct Dropbox transport')
+def test_saved_dropbox_copy_checks_original_selection_before_resuming(window, monkeypatch):
+    from opencommander import cloud_trash
+    from opencommander.operations import SafetyError
+
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    profile = {'id': 'oc_syntheticDropbox', 'kind': 'dropbox'}
+    selection = cloud_trash.Selection(source, source.name, profile, source.name,
+                                      ('id:original', False, source.stat().st_size, '', None), 'test-binding')
+    store = window.engine.transfers
+    job = store.create([source], right.directory, 'keep',
+                       dropbox_source_selections={str(source): cloud_trash.selection_record(selection)})
+    job.update(status='paused', manual_pause=True)
+    store.save(job)
+
+    def reject_replacement(main, saved, cancel):
+        assert main is window and saved == selection
+        raise SafetyError('Cloud item or connection changed.')
+
+    monkeypatch.setattr(cloud_trash, 'verify_read_selection', reject_replacement)
+    with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+        window.run_copy_job(job['id'])
+
+    blocked = store.get(job['id'])
+    assert blocked['status'] == 'blocked'
+    assert blocked['dropbox_source_selections'] == job['dropbox_source_selections']
+    assert not list(right.directory.iterdir())
+    assert not window.engine.history
+
+    monkeypatch.setattr(cloud_trash, 'verify_read_selection', lambda main, saved, cancel: None)
+    window.run_copy_job(job['id'])
+    assert not store.jobs()
+    assert (right.directory / source.name).read_bytes() == source.read_bytes()
+    assert len(window.engine.history) == 1
+
+
 @pytest.mark.parametrize('surface', ['title', 'selected_label', 'path_edit', 'filter', 'tree', 'header', 'margin'])
 def test_click_any_pane_surface_activates_it_without_stealing_editor_focus(window, app, surface):
     left, right = window.panes

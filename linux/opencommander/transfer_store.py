@@ -57,7 +57,8 @@ class TransferStore:
 
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None,
                legacy_totals=None, move=False, *, archive=None, destination_before_conflict=None,
-               drive_copy_selections=None, drive_export=None, drive_rename=None, drive_rename_target=None):
+               drive_copy_selections=None, dropbox_source_selections=None,
+               drive_export=None, drive_rename=None, drive_rename_target=None):
         job = dict(id=uuid.uuid4().hex, created=time.time(), status='queued',
                    sources=[str(mount_namespace_path(path)) for path in paths],
                    directory=str(mount_namespace_path(directory)), conflict=conflict,
@@ -105,6 +106,8 @@ class TransferStore:
                 job['legacy_totals'] = [size, files]
         if drive_copy_selections:
             job['drive_copy_selections'] = drive_copy_selections
+        if dropbox_source_selections:
+            job['dropbox_source_selections'] = dropbox_source_selections
         self.save(job)
         return job
 
