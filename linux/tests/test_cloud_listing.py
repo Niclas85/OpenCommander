@@ -44,12 +44,89 @@ def test_first_cloud_listing_recovers_after_provider_rate_limits(tmp_path, monke
 
         monkeypatch.setattr(cloud_listing.subprocess, 'Popen', launch_test_script)
     monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: str(script))
-    main = SimpleNamespace(state_dir=tmp_path / 'state')
     profile = dict(id='oc_fixture', kind=kind)
+    main = SimpleNamespace(state_dir=tmp_path / 'state', online_profiles=[profile])
+    online_ui.private_config(main.state_dir).write_text(f"[oc_fixture]\ntype={kind}\n", encoding='utf-8')
     root = online_ui.mount_path(main.state_dir, profile['id'])
     rows = online_ui.list_cloud(main, profile, root, FastCancel())
     assert [row.name for row in rows] == ['photo.jpg'] and not rows.warning
     assert counter.read_text() == '3'
+
+
+@pytest.mark.parametrize('stalled', ['before', 'after'])
+def test_account_check_deadline_is_shared_and_discards_unverified_rows(monkeypatch, stalled):
+    listing = CloudListings()
+    provider_reads, checks = [], []
+    started, release, finished = (threading.Event() for _ in range(3))
+    round_ = 'warmup'
+    key = ('drive', 'file')
+    timeout = .35
+
+    def identity():
+        checks.append(round_)
+        if round_ == 'blocked' and (stalled == 'before' or checks.count('blocked') == 2):
+            started.set()
+            if not release.wait(5):
+                raise AssertionError('test probe was not released')
+            finished.set()
+            return 'old-other-account'
+        return 'current-account'
+
+    def query(command, cancel, deadline):
+        provider_reads.append(round_)
+        return [{'Name': round_ + '.txt'}]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    rows = listing.read(key, [], threading.Event(), timeout=timeout, account_identity=identity)
+    assert rows == [{'Name': 'warmup.txt'}]
+    round_ = 'blocked'
+    try:
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            first = pool.submit(listing.read, key, [], threading.Event(), timeout, account_identity=identity)
+            assert started.wait(1)
+            second = pool.submit(listing.read, key, [], threading.Event(), timeout, account_identity=identity)
+            for waiting in (first, second):
+                with pytest.raises(cloud_listing.CloudAccountCheckError, match='account check timed out'):
+                    waiting.result(timeout=2)
+        assert checks.count('blocked') == (1 if stalled == 'before' else 2)
+        assert provider_reads.count('blocked') == (0 if stalled == 'before' else 1)
+        assert key not in listing.cache
+        round_ = 'retry'
+        rows = listing.read(key, [], threading.Event(), timeout=timeout, account_identity=identity)
+        assert rows == [{'Name': 'retry.txt'}] and not rows.warning
+        assert provider_reads.count('retry') == 1 and not release.is_set()
+    finally:
+        release.set()
+    assert finished.wait(1)
+    assert listing.cache[key].rows == [{'Name': 'retry.txt'}]
+
+
+@pytest.mark.parametrize('changed', [False, True])
+def test_account_check_validates_fallback_after_provider_deadline(monkeypatch, changed):
+    backend_expired = False
+    account = 'current-account'
+    listing = CloudListings()
+    key = ('dropbox', 'file')
+
+    def query(command, cancel, deadline):
+        nonlocal account
+        if backend_expired:
+            if changed:
+                account = 'different-account'
+            time.sleep(max(0, deadline - time.monotonic()) + .01)
+            raise cloud_listing.CloudRequestTimeout('Cloud request timed out', True)
+        return [{'Name': 'cached.txt'}]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    assert listing.read(key, [], threading.Event(), account_identity=lambda: account)
+    backend_expired = True
+    if changed:
+        with pytest.raises(cloud_listing.CloudAccountCheckError, match='account changed'):
+            listing.read(key, [], threading.Event(), .1, account_identity=lambda: account)
+        assert key not in listing.cache
+    else:
+        stale = listing.read(key, [], threading.Event(), .1, account_identity=lambda: account)
+        assert stale == [{'Name': 'cached.txt'}] and 'Cached listing' in stale.warning
 
 
 def test_cache_survives_quota_cooldown_and_recovers_but_never_hides_auth_error(monkeypatch):

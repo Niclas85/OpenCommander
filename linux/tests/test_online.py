@@ -333,9 +333,21 @@ def test_cloud_list_direct_metadata_and_cancellation(tmp_path, monkeypatch):
                       '{"Name":"folder","IsDir":True,"Size":-1,"ModTime":""},'
                       '{"Name":"../escape","IsDir":False,"Size":1}]))\n')
     script.chmod(0o700)
+    if os.name == 'nt':
+        import sys
+        from opencommander import cloud_listing
+        popen = cloud_listing.subprocess.Popen
+
+        def launch_fixture(command, *args, **kwargs):
+            if command[0] == str(script):
+                command = [sys.executable, *command]
+            return popen(command, *args, **kwargs)
+
+        monkeypatch.setattr(cloud_listing.subprocess, 'Popen', launch_fixture)
     monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: str(script))
-    main = SimpleNamespace(state_dir=tmp_path / 'state')
     profile = dict(id='oc_fixture', kind='onedrive')
+    main = SimpleNamespace(state_dir=tmp_path / 'state', online_profiles=[profile])
+    online_ui.private_config(main.state_dir).write_text("[oc_fixture]\ntype=onedrive\n", encoding='utf-8')
     root = online_ui.mount_path(main.state_dir, profile['id'])
     cancel = threading.Event()
     entries = online_ui.list_cloud(main, profile, root, cancel)

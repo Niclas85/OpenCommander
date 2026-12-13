@@ -267,8 +267,8 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     binary = rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')
-    config_path = str(config_for(main, profile))
-    command = [binary, '--config', config_path,
+    config_path = config_for(main, profile)
+    command = [binary, '--config', str(config_path),
                'lsjson', remote, '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
                '--retries', '1', '--low-level-retries', '1']
     if os.name == 'nt' and profile['kind'] in ('drive', 'iclouddrive') and not profile.get('external'):
@@ -276,9 +276,21 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     from .cloud_listing import CloudListings, CloudRows
     # One cache per window/profile session; no credentials or listings on disk.
     main.__dict__.setdefault('cloud_listings', CloudListings())
-    key = (profile['kind'], config_path, remote, str(root))
+    key = (profile['kind'], str(config_path), remote, str(root))
+    identity = None
+    if os.name == 'nt' and profile['kind'] in CLOUD_PROVIDERS and not profile.get('external'):
+        from .cloud_trash import _identity
+        from .external_cloud import profile_at_path
+
+        def identity():
+            location = profile_at_path(main, directory)
+            if location is None or location[0] != profile:
+                return None
+            return _identity(config_path, profile)
+
     rows = main.cloud_listings.read(key, command, cancel, timeout,
-                                    configuration=config_path if os.name == 'nt' else None)
+                                    configuration=config_path if os.name == 'nt' else None,
+                                    account_identity=identity)
     result = []
     for row in rows:
         name = row.get('Name')

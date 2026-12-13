@@ -849,6 +849,11 @@ class Pane(QFrame):
             location = profile_at_path(self.main, directory, KINDS)
             if location is not None:
                 profile = dict(location[0])
+        from .cloud_listing import LISTING_TIMEOUT
+        from .cloud_config import CLOUD_PROVIDERS
+        guarded = os.name == 'nt' and profile and profile['kind'] in CLOUD_PROVIDERS and not profile.get('external')
+        # The bound listing has separate deadlines for the two account checks and the provider read.
+        timeout = 3 * LISTING_TIMEOUT + 2 if guarded else LISTING_TIMEOUT + 2 if profile else 17
         started = time.monotonic()
         timer = QTimer(self)
         timer.setInterval(250)
@@ -858,7 +863,7 @@ class Pane(QFrame):
                 return
             elapsed = time.monotonic() - started
             self.message.setText(f'{self.main.tr_key("loading")} · {human_duration(elapsed, self.main.language)} · {"Cloud" if profile else "Netzwerk / Network"}')
-            if elapsed >= (32 if profile else 17):
+            if elapsed >= timeout:
                 self.cancel_loading()
                 self.message.setText('Verbindung antwortet nicht rechtzeitig. Erneut laden oder anderen Ordner öffnen. / Connection timed out; retry or open another folder.')
                 timer.stop()

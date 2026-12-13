@@ -33,6 +33,51 @@ class CloudRequestTimeout(CloudError):
     """The transport did not finish within the caller's deadline."""
 
 
+class CloudAccountCheckError(CloudError):
+    """A listing could not be bound to the current account."""
+
+
+def account_check_timeout():
+    return CloudAccountCheckError('Cloud-Kontoprüfung dauert zu lange. Ordner erneut laden. / '
+                                  'Cloud account check timed out. Reload the folder.', True)
+
+
+def read_account_identity(check, waiters, deadline):
+    # A tardy account probe must not hold a folder's serial queue or publish a
+    # result after another request has completed. The worker owns no cache state.
+    done = threading.Event()
+    outcome = []
+
+    def work():
+        try:
+            outcome.append((check(), None))
+        except Exception as error:
+            outcome.append((None, error))
+        finally:
+            done.set()
+
+    if waiters.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    if time.monotonic() >= deadline:
+        raise account_check_timeout()
+    threading.Thread(target=work, daemon=True).start()
+    while not waiters.is_set():
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise account_check_timeout()
+        if done.wait(min(.05, remaining)):
+            if time.monotonic() >= deadline:
+                raise account_check_timeout()
+            if waiters.is_set():
+                break
+            identity, error = outcome[0]
+            if error is not None or identity is None:
+                raise CloudAccountCheckError('Cloud-Konto konnte nicht bestätigt werden. Ordner erneut laden. / '
+                                             'Could not verify the cloud account. Reload the folder.', True) from None
+            return identity
+    raise RuntimeError('Abgebrochen / Cancelled')
+
+
 class CloudRows(list):
     def __init__(self, rows, warning='', *, expires_at=None):
         super().__init__(rows)
@@ -44,8 +89,10 @@ class _CachedListing(NamedTuple):
     expires_at: float
     rows: list
     checked_at: datetime
+    account: object = None
 
 
+LISTING_TIMEOUT = 30
 _CACHE_LIFETIME = 300
 
 
@@ -221,6 +268,9 @@ class _ListingWaiters:
         self.lock = lock
         self.serial = threading.Lock()
         self.requests = {}
+        self.account_failure = None
+        self.account_deadline = None
+        self.provider_deadline = None
 
     def _waiting(self):
         with self.lock:
@@ -265,7 +315,7 @@ class CloudListings:
             self.cache.clear()
             self.cooldowns.clear()
 
-    def read(self, key, command, cancel, timeout=30, *, configuration=None):
+    def read(self, key, command, cancel, timeout=LISTING_TIMEOUT, *, configuration=None, account_identity=None):
         deadline = time.monotonic() + timeout
         with self.lock:
             if self.retired:
@@ -280,13 +330,24 @@ class CloudListings:
             while not waiters.serial.acquire(timeout=.05):
                 if cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
-                if time.monotonic() >= deadline:
+                account_deadline = waiters.account_deadline
+                if time.monotonic() >= (account_deadline or waiters.provider_deadline or deadline):
+                    if account_deadline is not None:
+                        raise account_check_timeout()
                     raise CloudError('Cloud-Abfrage wartet zu lange. Erneut laden. / Cloud query timed out', True)
             try:
                 if cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
+                if waiters.account_failure and request_id <= waiters.account_failure[0]:
+                    raise CloudAccountCheckError(waiters.account_failure[1], True)
                 try:
-                    rows = self._read(key, command, waiters, deadline, request_id, configuration)
+                    rows = self._read(key, command, waiters, deadline, request_id, configuration, account_identity, timeout)
+                except CloudAccountCheckError as error:
+                    with self.lock:
+                        waiters.account_failure = (max(waiters.requests), str(error))
+                        self.cache.pop(key, None)
+                        self.cooldowns.pop(key, None)
+                    raise
                 except CloudError:
                     if cancel.is_set():
                         raise RuntimeError('Abgebrochen / Cancelled') from None
@@ -295,6 +356,8 @@ class CloudListings:
                     raise RuntimeError('Abgebrochen / Cancelled')
                 return rows
             finally:
+                waiters.account_deadline = None
+                waiters.provider_deadline = None
                 waiters.serial.release()
         finally:
             with self.lock:
@@ -327,7 +390,7 @@ class CloudListings:
         finally:
             gate.release()
 
-    def _read(self, key, command, waiters, deadline, request_id, configuration):
+    def _read(self, key, command, waiters, deadline, request_id, configuration, account_identity, timeout):
         now = time.monotonic()
         with self.lock:
             cached = self.cache.get(key)
@@ -336,8 +399,31 @@ class CloudListings:
         # Repeated pane requests share one query; never present old data silently.
         if cached and completed_request >= request_id and not cooldown:
             return CloudRows(cached.rows)
+        def account():
+            if account_identity is None:
+                return None
+            account_deadline = time.monotonic() + timeout
+            waiters.account_deadline = account_deadline
+            return read_account_identity(account_identity, waiters, account_deadline)
+
+        bound_account = account()
+        if cached and cached.account != bound_account:
+            with self.lock:
+                self.cache.pop(key, None)
+                self.cooldowns.pop(key, None)
+            cached = cooldown = None
         if cooldown and now < cooldown[0]:
             return self.stale(cached, cooldown[1])
+
+        def verify_account():
+            if account() != bound_account:
+                raise CloudAccountCheckError('Cloud-Konto wurde geändert. Ordner erneut laden. / '
+                                             'Cloud account changed. Reload the folder.', True)
+
+        if account_identity is not None:
+            deadline = time.monotonic() + timeout
+            waiters.provider_deadline = deadline
+            waiters.account_deadline = None
         retried_authorization = False
         provider_kind = key[0] if isinstance(key, tuple) and key else None
         for attempt in range(3):
@@ -368,6 +454,7 @@ class CloudListings:
                 with self.lock:
                     cached = self.cache.get(key)
                 if error.cooldown > 10 or (cached and time.monotonic() < cached.expires_at):
+                    verify_account()
                     with self.lock:
                         self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
                     return self.stale(cached, error)
@@ -379,11 +466,12 @@ class CloudListings:
                 if waiters.wait(min(2 ** (attempt + 1), remaining)):
                     raise RuntimeError('Abgebrochen / Cancelled')
             else:
+                verify_account()
                 with self.lock:
                     if revision != self.revision:
                         continue
                     self.cache[key] = _CachedListing(time.monotonic() + _CACHE_LIFETIME, rows,
-                                                     datetime.now().astimezone())
+                                                     datetime.now().astimezone(), bound_account)
                     self.completed_requests[key] = self.request_serial
                     self.cache.move_to_end(key)
                     self.cooldowns.pop(key, None)
