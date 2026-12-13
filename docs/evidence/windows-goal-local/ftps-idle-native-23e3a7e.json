@@ -1,0 +1,23 @@
+{
+  "commit": "23e3a7e",
+  "tested_binary_sha256": "148bf93fd8f3ad640bf78a334130c83aead4a47ef3c5233bd8245bc55ee7a6b1",
+  "baseline_exe_sha256": "9a135a88235e457e0b8d74974e162ec3c65af1f88120a7e0c4f6b6b75522883e",
+  "isolated_loopback": true,
+  "baseline_read_error_after_idle": {
+    "errno": 22,
+    "winerror": null
+  },
+  "idle_seconds": 27.047,
+  "tls_version": "TLSv1.2",
+  "upload_tls_version": "TLSv1.2",
+  "cert_sha256": "4be5ccaca450cb6443ed1a960736a9076e64e7c3f3dc3e8025b3be110331ae6f",
+  "independent_server_sha256": "577a71bc94907b9c448a6b7a5603763657474457362e249be71a23ffb3f06c7f",
+  "mounted_read_before_and_after_sha256_equal": true,
+  "full_upload_readback_sha256": "0c98a2271ecac375c4c740bcd270fa09d626250253493e77235d194488032246",
+  "mount_and_independent_server_upload_bytes_equal": true,
+  "upload_removed": true,
+  "old_and_new_ftp_pool_behaviors_compared": true,
+  "original_bytes_unchanged": true,
+  "unrelated_cert_rejected_and_mount_not_created": true,
+  "process_only_trust": true
+}
