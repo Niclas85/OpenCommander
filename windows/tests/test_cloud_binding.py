@@ -160,7 +160,8 @@ def test_window_confirms_changed_account_only_after_user_accepts(place, monkeypa
 
         monkeypatch.setattr(QMessageBox, 'question', change_while_open)
         left.retry_loading.click()
-        assert not file_names(left) and 'account changed' in window.status.text()
+        wait_for(lambda: 'account changed' in window.status.text() and not window.busy)
+        assert not file_names(left)
 
         monkeypatch.setattr(QMessageBox, 'question', lambda *_: QMessageBox.Yes)
         left.retry_loading.click()
@@ -169,3 +170,66 @@ def test_window_confirms_changed_account_only_after_user_accepts(place, monkeypa
         assert file_names(right) == ['control.txt']
     finally:
         window.close()
+
+
+def test_remounted_path_refuses_previous_cloud_transfer_and_undo(place, monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from opencommander import provider_mounts, windows_native
+    from opencommander.operations import UndoConflict, require_recorded_provider_mount
+
+    configuration, profile = place
+    state = configuration.parent.parent
+    root = online_ui.mount_path(state, profile['id'])
+    target = root / 'Existing.txt'
+    old_config = credentials('original')
+    new_config = credentials('new')
+    write_config(configuration, profile['id'], old_config)
+    original = cloud_binding.check(configuration, profile)
+    monkeypatch.setattr(provider_mounts, '_roots', {root})
+    monkeypatch.setattr(Path, 'is_mount', lambda path: path == root)
+
+    legacy = {}
+    main = SimpleNamespace(state_dir=state)
+    cloud_binding.require_profile_generation(main, profile, legacy)
+    before = windows_native.mount_identity(target)
+    assert before['device'] == str(root) and 'cloud_binding' not in before
+    require_recorded_provider_mount(target, legacy)
+    write_config(configuration, profile['id'], new_config)
+    assert windows_native.mount_identity(target) is None
+    with pytest.raises(UndoConflict):
+        require_recorded_provider_mount(target, legacy)
+
+    changed = cloud_binding.confirm(configuration, profile, cloud_binding.preview(configuration, profile))
+    after = windows_native.mount_identity(target)
+    assert changed != original and after['cloud_binding'] == changed and after != before
+    with pytest.raises(cloud_binding.CloudBindingChanged):
+        cloud_binding.require_profile_generation(main, profile, legacy)
+    with pytest.raises(UndoConflict):
+        require_recorded_provider_mount(target, legacy)
+
+    new_job = {'cloud_binding': changed}
+    cloud_binding.require_profile_generation(main, profile, new_job)
+    require_recorded_provider_mount(target, new_job)
+
+
+def test_account_confirmation_detaches_only_its_managed_mount(place, monkeypatch):
+    from opencommander import windows_mounts
+
+    configuration, profile = place
+    root = online_ui.mount_path(configuration.parent.parent, profile['id'])
+    calls = []
+    monkeypatch.setattr(windows_mounts, 'unmount', calls.append)
+    monkeypatch.setattr(windows_mounts, 'processes', lambda: [
+        (None, ['rclone.exe', '--config', str(configuration)], profile['id'] + ':', root)
+    ])
+    assert windows_mounts.detach_for_cloud_binding(root, configuration, profile)
+    assert calls == [root]
+
+    monkeypatch.setattr(windows_mounts, 'processes', lambda: [
+        (None, ['rclone.exe', '--config', str(configuration.parent / 'other.conf')], profile['id'] + ':', root)
+    ])
+    with pytest.raises(RuntimeError, match='external mount'):
+        windows_mounts.detach_for_cloud_binding(root, configuration, profile)
+    assert calls == [root]

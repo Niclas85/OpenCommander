@@ -387,11 +387,21 @@ def undo_tree_digest(path, check=None):
         return None
 
 
-def require_recorded_provider_mount(path):
+def require_recorded_provider_mount(path, record):
     from .provider_mounts import managed, provider_mount
     if not managed(path) and provider_mount(path) is None:
         raise UndoConflict('provider_mount_unavailable', path,
                            'Undo stopped: the provider mount is unavailable. Reconnect the original location.')
+    if os.name == 'nt':
+        from .cloud_binding import path_generation
+
+        try:
+            same_account = path_generation(path) == record.get('cloud_binding')
+        except (OSError, ValueError, RuntimeError):
+            same_account = False
+        if not same_account:
+            raise UndoConflict('provider_mount_unavailable', path,
+                               'Undo stopped: reconnect the original cloud account.')
 
 
 def require_recorded_webdav_mount(record, path):
@@ -416,7 +426,7 @@ def recorded_snapshot(record, path, check=None):
     if version == 9:
         return fingerprint(path, check, ignore_inode=True, ftp_reconnect=True)
     if version == 2:
-        require_recorded_provider_mount(path)
+        require_recorded_provider_mount(path, record)
         return safe_snapshot(path, check, ignore_inode=True)
     if version == 3 and os.name == 'nt':
         from .windows_native import mount_identity
@@ -640,6 +650,7 @@ class FileEngine:
         from .provider_mounts import managed, provider_mount
         provider = managed(destination) or provider_mount(destination) is not None
         exfat_mount = None
+        cloud_binding = None
         webdav = None
         ftp_identity = None
         if os.name == 'nt':
@@ -654,6 +665,8 @@ class FileEngine:
                 from .windows_devices import settle
             elif provider:
                 from .windows_mounts import ftp_mount_identity, settle, webdav_mount
+                from .cloud_binding import path_generation
+                cloud_binding = path_generation(destination)
                 webdav = webdav_mount(destination)
                 if webdav is None:
                     ftp_identity = ftp_mount_identity(destination)
@@ -754,6 +767,8 @@ class FileEngine:
                           snapshot=exact, snapshot_ftp_seconds=coarse)
         elif provider:
             record['snapshot_version'] = 2
+            if cloud_binding is not None:
+                record['cloud_binding'] = cloud_binding
         elif exfat_mount:
             record.update(snapshot_version=3, snapshot_mount=exfat_mount)
         if verify_entry and check:
@@ -1391,7 +1406,7 @@ class FileEngine:
             for record in reversed(operation['records']):
                 self.check_cancel()
                 if record.get('snapshot_version') == 2:
-                    require_recorded_provider_mount(Path(record['destination']))
+                    require_recorded_provider_mount(Path(record['destination']), record)
                 elif record.get('snapshot_version') == 4 and os.name == 'nt':
                     require_recorded_webdav_mount(record, Path(record['destination']))
             target = operation['records'][-1]['destination']

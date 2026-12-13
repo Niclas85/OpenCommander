@@ -1,5 +1,6 @@
 """Persist which provider configuration a Windows cloud place may use."""
 from contextlib import contextmanager
+import configparser
 import json
 import os
 from pathlib import Path
@@ -118,6 +119,55 @@ def renewing(configuration, identifier, before, after):
         yield
         state.pop('pending', None)
         _write(path, dict(state, current=next_))
+
+
+def mount_generation(root):
+    """Resolve a managed Windows cloud mount to its account generation."""
+    from .online_ui import private_config_path
+    from .server_connections import read_config
+
+    root = Path(root)
+    suffix = '-online-mounts'
+    if (not root.parent.name.endswith(suffix) or root.parent.name == suffix
+            or not re.fullmatch(r'oc_[A-Za-z0-9]+', root.name)):
+        return None
+    state_dir = root.parent.with_name(root.parent.name.removesuffix(suffix))
+    configuration = private_config_path(state_dir)
+    with _lock:
+        state = _read(_path(configuration, root.name))
+        if not state:
+            return None
+        try:
+            kind = read_config(configuration).get(root.name, 'type', fallback='')
+        except configparser.Error:
+            raise CloudBindingChanged() from None
+        profile = dict(id=root.name, kind=kind)
+        return profile_generation(configuration, profile)
+
+
+def path_generation(path):
+    from .provider_mounts import rclone_mount
+
+    mount = rclone_mount(path)
+    return mount_generation(mount[0]) if mount else None
+
+
+def profile_generation(configuration, profile):
+    with _lock:
+        identity = check(configuration, profile)
+        state = _read(_path(configuration, profile['id']))
+        # Existing queues and receipts recorded only the path before account
+        # replacement was supported. Keep that identity for the first account.
+        return identity if state.get('retired') else None
+
+
+def require_profile_generation(main, profile, required):
+    from .cloud_config import CLOUD_PROVIDERS
+    from .external_cloud import config_for
+
+    if os.name == 'nt' and profile['kind'] in CLOUD_PROVIDERS:
+        if profile_generation(config_for(main, profile), profile) != required.get('cloud_binding'):
+            raise CloudBindingChanged()
 
 
 def preview(configuration, profile):

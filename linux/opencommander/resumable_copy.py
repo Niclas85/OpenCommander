@@ -907,6 +907,7 @@ def completed_provider_move(engine, job):
 
 
 def mount_completed_provider_move(engine, profiles):
+    from .cloud_binding import require_profile_generation
     from .cloud_trash import _drive_history_main
     from .online_ui import mount_path, mount_profile
 
@@ -917,6 +918,7 @@ def mount_completed_provider_move(engine, profiles):
                 or profile.get('remote_directory', '') != required['remote_directory']
                 or str(mount_path(main.state_dir, profile['id'])) != required['root']):
             raise SafetyError('Gespeicherte Online-Verbindung wurde geändert / Saved connection changed')
+        require_profile_generation(main, profile, required)
         mount_profile(main, profile, engine.cancel)
     return main
 

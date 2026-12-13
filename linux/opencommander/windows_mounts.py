@@ -485,6 +485,20 @@ def mount_profile(main, profile, cancel):
         raise
 
 
+def detach_for_cloud_binding(root, configuration, profile):
+    """Retire the old provider process before a different account can use its path."""
+    expected_remote = profile['id'] + ':' + profile.get('remote_directory', '')
+    matches = [(args, remote) for _, args, remote, mounted_root in processes() if mounted_root == root]
+    if not matches and not (root.is_mount() or root.is_junction()):
+        return False
+    if (len(matches) != 1 or matches[0][1] != expected_remote
+            or mount_config(matches[0][0]) != configuration):
+        raise RuntimeError('Externe Verbindung bitte im ursprünglichen Programm trennen. / '
+                           'Disconnect the external mount in its owning application.')
+    unmount(root)
+    return True
+
+
 def unmount(root):
     import base64
     from .windows_native import keyring

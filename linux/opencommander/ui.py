@@ -1651,6 +1651,7 @@ class MainWindow(QMainWindow):
             return
         try:
             engine.check_cancel()
+            from .cloud_binding import require_profile_generation
             from .online_ui import mount_profile, mount_path
             from .resumable_copy import check_destination_identity
             from .transfer_store import mount_identity
@@ -1662,6 +1663,7 @@ class MainWindow(QMainWindow):
                 root = mount_path(self.state_dir, profile['id'])
                 if str(root) != required['root']:
                     raise SafetyError('Online-Mountpfad geändert / Cloud mount path changed')
+                require_profile_generation(self, profile, required)
                 mount_profile(self, profile, engine.cancel)
                 for guard in job['guards']:
                     if guard.get('profile') == profile['id'] and guard['mount'] is None:
@@ -2116,7 +2118,24 @@ class MainWindow(QMainWindow):
                 root = mount_path(self.state_dir, profile['id'])
                 matching = [guard for guard in guards if Path(guard['path']) == root or root in Path(guard['path']).parents]
                 if matching:
-                    profiles.append(dict(id=profile['id'], kind=profile['kind'], root=str(root), remote_directory=profile.get('remote_directory', '')))
+                    from .cloud_config import CLOUD_PROVIDERS
+
+                    requirement = dict(id=profile['id'], kind=profile['kind'], root=str(root),
+                                       remote_directory=profile.get('remote_directory', ''))
+                    if os.name == 'nt' and profile['kind'] in CLOUD_PROVIDERS:
+                        from .cloud_binding import profile_generation
+                        from .external_cloud import config_for
+
+                        try:
+                            generation = profile_generation(config_for(self, profile), profile)
+                        except (OSError, ValueError, RuntimeError) as error:
+                            if stage is not None:
+                                stage.rmdir()
+                            self.status.setText(str(error))
+                            return
+                        if generation is not None:
+                            requirement['cloud_binding'] = generation
+                    profiles.append(requirement)
                     for guard in matching:
                         guard['profile'] = profile['id']
                         if not remote_location(root):
@@ -3339,38 +3358,67 @@ class MainWindow(QMainWindow):
             dialog.saved.setCurrentIndex(index)
             dialog.edit_saved()
 
-    def confirm_cloud_binding(self, profile):
-        from .cloud_binding import confirm, preview
+    def confirm_cloud_binding(self, profile, *, on_confirm=None):
+        from .cloud_binding import CloudBindingChanged, confirm, preview
         from .external_cloud import config_for, profile_at_path
+        from .online_ui import mount_path, profile_mount_lock
+        from .windows_mounts import detach_for_cloud_binding
 
         if self.closing or self.busy or profile not in self.online_profiles:
-            return False
+            return
         de = self.language == 'de'
         config = config_for(self, profile)
         try:
             pending = preview(config, profile)
-            title = 'Kontobindung bestätigen' if de else 'Confirm account binding'
-            details = ('Wenn diese Konfiguration zum gewünschten Konto gehört, bestätige die neue Bindung. '
-                       'Frühere Übertragungen und Rückgängig-Aktionen bleiben dem bisherigen Konto zugeordnet.'
-                       if de else 'Confirm the new binding only if this configuration belongs to the account you intend to use. '
-                       'Earlier transfers and Undo remain associated with the original account.')
-            if QMessageBox.question(self, title, profile['name'] + '\n\n' + details,
-                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
-                return False
-            if self.closing or self.busy or profile not in self.online_profiles:
-                return False
-            confirm(config, profile, pending)
-        except (OSError, ValueError, RuntimeError) as error:
-            message = ('Kontobindung konnte nicht bestätigt werden. Ordner erneut laden. / '
-                       'Could not confirm the account binding. Reload the folder.')
-            self.status.setText(str(error) if getattr(error, 'reconfirm_binding', False) else message)
-            return False
+        except (OSError, ValueError, RuntimeError):
+            self.status.setText('Kontobindung konnte nicht gelesen werden. / Could not read the account binding.')
+            return
+        title = 'Kontobindung bestätigen' if de else 'Confirm account binding'
+        details = ('Wenn diese Konfiguration zum gewünschten Konto gehört, bestätige die neue Bindung. '
+                   'Frühere Übertragungen und Rückgängig-Aktionen bleiben dem bisherigen Konto zugeordnet.'
+                   if de else 'Confirm the new binding only if this configuration belongs to the account you intend to use. '
+                   'Earlier transfers and Undo remain associated with the original account.')
+        if QMessageBox.question(self, title, profile['name'] + '\n\n' + details,
+                                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+            return
+        if self.closing or self.busy or profile not in self.online_profiles:
+            return
+        views = []
         for pane in self.panes:
             location = profile_at_path(self, pane.directory)
             if location and location[0] == profile:
-                pane.refresh()
-        self.status.setText('Kontobindung bestätigt' if de else 'Account binding confirmed')
-        return True
+                views.append((pane, pane.generation, location[1]))
+        root = mount_path(self.state_dir, profile['id'])
+
+        def apply():
+            with profile_mount_lock(self, profile):
+                if preview(config, profile) != pending:
+                    raise CloudBindingChanged()
+                detached = detach_for_cloud_binding(root, config, profile)
+                confirm(config, profile, pending)
+                return detached
+
+        def done(detached, error):
+            self.busy = False
+            if self.closing:
+                return
+            if error:
+                self.status.setText(str(error))
+                return
+            self.status.setText('Kontobindung bestätigt' if de else 'Account binding confirmed')
+            if on_confirm:
+                on_confirm()
+            elif detached and views:
+                self.open_online_profile(profile, restored_views=views)
+            else:
+                for pane, generation, _ in views:
+                    if pane.generation == generation:
+                        pane.refresh()
+
+        self.busy = True
+        task = Task(apply)
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.start_background(task)
 
     def open_online_profile(self, profile, *, restored_views=()):
         if self.closing:
@@ -3413,8 +3461,8 @@ class MainWindow(QMainWindow):
                 self.status.setText(str(error) + ' · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit')
                 from .cloud_config import CloudSetupError
                 if getattr(error, 'reconfirm_binding', False):
-                    if self.confirm_cloud_binding(profile):
-                        self.open_online_profile(profile, restored_views=restored_views)
+                    self.confirm_cloud_binding(
+                        profile, on_confirm=lambda: self.open_online_profile(profile, restored_views=restored_views))
                 elif isinstance(error, CloudSetupError) and not restored_views:
                     self.online_locations()
                     dialog = self.online_dialog

@@ -453,7 +453,16 @@ def mount_identity(path):
             # Check the mount itself, never silently use its underlying C: volume.
             if not root.is_mount() and not root.is_junction():
                 return None
-            return dict(root=str(root), filesystem='fuse.rclone', device=str(root))
+            from .cloud_binding import mount_generation
+
+            try:
+                generation = mount_generation(root)
+            except (OSError, ValueError, RuntimeError):
+                return None
+            identity = dict(root=str(root), filesystem='fuse.rclone', device=str(root))
+            if generation is not None:
+                identity['cloud_binding'] = generation
+            return identity
     root = path.anchor
     if str(path).startswith('\\\\'):
         return dict(root=root, filesystem='smb', device=root.casefold())
