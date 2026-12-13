@@ -772,7 +772,7 @@ def test_media_navigation_thumbnails_and_toggle(window, app):
     entry = next(e for e in pane.model.entries if e.name == '01.png')
     row = pane.model.entries.index(entry)
     pane.model.data(pane.model.index(row, 0), Qt.DecorationRole)
-    key = (str(entry.path), entry.size, entry.modified)
+    key = window.thumbnails.key(entry)
     wait(app, lambda: key in window.thumbnails.cache)
     assert window.thumbnails.cache[key] is not None
     assert not isinstance(window.mode, QComboBox)
@@ -791,6 +791,72 @@ def test_media_navigation_thumbnails_and_toggle(window, app):
     QTest.keyClick(viewer, Qt.Key_Left)
     wait(app, lambda: viewer.index == 0 and not viewer.current_image.isNull())
     viewer.close()
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Native Windows file-version metadata')
+def test_windows_thumbnail_refreshes_when_only_file_version_changes(tmp_path, app, monkeypatch):
+    from PySide6.QtCore import QSize
+    from PySide6.QtGui import QColor, QImage
+
+    directory = tmp_path / 'Files'
+    directory.mkdir()
+    source = directory / 'Photo.bmp'
+    neighbor = directory / 'Neighbor.bmp'
+    replacement = tmp_path / 'Replacement.bmp'
+
+    def write_image(path, color):
+        image = QImage(96, 64, QImage.Format_RGB32)
+        image.fill(QColor(color))
+        assert image.save(str(path))
+
+    write_image(source, 'red')
+    write_image(neighbor, 'magenta')
+    original = source.stat()
+    monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
+    main = MainWindow(tmp_path / 'state', directory, tmp_path)
+    main.show()
+    pane = main.panes[0]
+
+    def thumbnail(path, color):
+        entry = next(entry for entry in pane.model.entries if entry.path == path)
+        index = pane.model.index(pane.model.entries.index(entry), 0)
+        pane.model.data(index, Qt.DecorationRole)
+        key = main.thumbnails.key(entry)
+        wait(app, lambda: bool(main.thumbnails.cache.get(key)))
+        icon = main.thumbnails.cache[key]
+        assert icon.pixmap(QSize(64, 44)).toImage().pixelColor(32, 21).name() == QColor(color).name()
+        return icon
+
+    def refresh():
+        previous = pane.model.entries
+        pane.refresh()
+        wait(app, lambda: pane.model.entries is not previous and pane.model.rowCount() == 2)
+
+    try:
+        wait(app, lambda: pane.model.rowCount() == 2)
+        thumbnail(source, 'red')
+        cached_neighbor = thumbnail(neighbor, 'magenta')
+
+        write_image(replacement, 'blue')
+        os.utime(replacement, ns=(original.st_atime_ns, original.st_mtime_ns))
+        replacement.replace(source)
+        replaced = source.stat()
+        assert (replaced.st_size, replaced.st_mtime_ns) == (original.st_size, original.st_mtime_ns)
+        refresh()
+        thumbnail(source, 'blue')
+
+        write_image(replacement, 'green')
+        source.write_bytes(replacement.read_bytes())
+        os.utime(source, ns=(original.st_atime_ns, original.st_mtime_ns))
+        updated = source.stat()
+        assert (updated.st_ino, updated.st_size, updated.st_mtime_ns) == (
+            replaced.st_ino, replaced.st_size, replaced.st_mtime_ns)
+        refresh()
+        thumbnail(source, 'green')
+        assert thumbnail(neighbor, 'magenta') is cached_neighbor
+    finally:
+        main.close()
+        wait(app, lambda: not main.isVisible())
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='WinFsp folder mount discovery')
@@ -825,7 +891,7 @@ def test_windows_external_mount_applies_thumbnail_limit(tmp_path, app, monkeypat
             assert pane.filter.text() == 'large'
         assert pane.remote and not pane.watcher.directories()
         entry = replace(pane.model.entries[0], size=32 * 1024**2 + 1)
-        key = (str(entry.path), entry.size, entry.modified)
+        key = main.thumbnails.key(entry)
         main.thumbnails.cache[key] = QIcon()
         assert main.thumbnails.get(entry, pane.model, 0) is None
         assert key not in main.thumbnails.pending
@@ -2459,7 +2525,7 @@ def test_remote_jpg_thumbnails_and_viewer_navigation(window, app, monkeypatch):
     wait(app, lambda: pane.proxy.rowCount() == 3)
     entries = [entry for entry in pane.model.entries if entry.name == 'one.jpg']
     entry = entries[0]
-    key = (str(entry.path), entry.size, entry.modified)
+    key = window.thumbnails.key(entry)
     row = pane.model.entries.index(entry)
     window.thumbnails.get(entry, pane.model, row)
     wait(app, lambda: key in window.thumbnails.cache)

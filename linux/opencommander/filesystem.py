@@ -20,6 +20,7 @@ class Entry:
     error: str = ''
     provider_id: str = ''
     provider_version: tuple = ()
+    thumbnail_version: tuple = ()
 
 
 def listing(directory: Path, hidden=False, cancel=None):

@@ -148,6 +148,11 @@ class ThumbnailCache:
         self.remote_jobs = {}
         self.failures = {}
 
+    @staticmethod
+    def key(entry):
+        key = (str(entry.path), entry.size, entry.modified)
+        return (*key, entry.thumbnail_version) if entry.thumbnail_version else key
+
     def get(self, entry, model, row):
         if getattr(self.main, "closing", False):
             return None
@@ -156,7 +161,7 @@ class ThumbnailCache:
         if (entry.directory or entry.error or entry.member or kind not in ('image', 'video')
                 or (remote and (kind != 'image' or entry.size > ONLINE_THUMBNAIL_LIMIT))):
             return None
-        key = (str(entry.path), entry.size, entry.modified)
+        key = self.key(entry)
         if key in self.cache and self.cache[key] is None and time.monotonic() >= self.failures.get(key, float('inf')):
             self.cache.pop(key)
             self.failures.pop(key, None)

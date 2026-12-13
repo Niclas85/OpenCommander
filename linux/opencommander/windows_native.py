@@ -281,6 +281,60 @@ def local_directory_entries(directory, hidden=False, cancel=None):
         close(handle)
 
 
+@native_errors
+def thumbnail_versions(directory, names, cancel):
+    """Read file IDs and change times in batches, without opening individual images."""
+    from ctypes import wintypes
+    import win32con
+    import win32file
+    from winerror import ERROR_NO_MORE_FILES
+    from .platform_support import native_path
+
+    class FileIdExtdDirInfo(ctypes.Structure):
+        _fields_ = [('next_offset', wintypes.DWORD), ('index', wintypes.DWORD),
+                    ('created', ctypes.c_int64), ('accessed', ctypes.c_int64),
+                    ('written', ctypes.c_int64), ('changed', ctypes.c_int64),
+                    ('size', ctypes.c_int64), ('allocation', ctypes.c_int64),
+                    ('attributes', wintypes.DWORD), ('name_bytes', wintypes.DWORD),
+                    ('ea_size', wintypes.DWORD), ('reparse_tag', wintypes.DWORD),
+                    ('file_id', ctypes.c_ubyte * 16), ('name', wintypes.WCHAR)]
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    query = kernel.GetFileInformationByHandleEx
+    query.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    query.restype = wintypes.BOOL
+    handle = win32file.CreateFile(str(native_path(directory)), 1,  # FILE_LIST_DIRECTORY
+                                  win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE,
+                                  None, win32con.OPEN_EXISTING, win32con.FILE_FLAG_BACKUP_SEMANTICS, None)
+    try:
+        volume = win32file.GetFileInformationByHandle(handle)[4]
+        remaining = set(names)
+        versions = {}
+        buffer = ctypes.create_string_buffer(64 * 1024)
+        while remaining and not cancel.is_set():
+            if not query(int(handle), 19, buffer, len(buffer)):  # FileIdExtdDirectoryInfo
+                error = ctypes.get_last_error()
+                if error == ERROR_NO_MORE_FILES:
+                    break
+                raise ctypes.WinError(error)
+            offset = 0
+            while True:
+                row = FileIdExtdDirInfo.from_buffer(buffer, offset)
+                name = ctypes.wstring_at(ctypes.addressof(row) + FileIdExtdDirInfo.name.offset,
+                                         row.name_bytes // ctypes.sizeof(wintypes.WCHAR))
+                if name in remaining:
+                    remaining.remove(name)
+                    # A reparse point identifies the link, not its visible target.
+                    if not row.reparse_tag and row.changed and any(row.file_id):
+                        versions[name] = (volume, bytes(row.file_id), row.created, row.changed)
+                if not row.next_offset:
+                    break
+                offset += row.next_offset
+        return versions
+    finally:
+        handle.Close()
+
+
 def explain_volume_write_error(path, error):
     """Distinguish a confirmed read-only volume from an ordinary ACL denial."""
     import win32api

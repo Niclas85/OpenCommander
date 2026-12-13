@@ -285,7 +285,8 @@ class FileTable(QTableView):
         painter.setPen(QPen(QColor('#88baff'), 1))
         painter.setBrush(QColor('#242e40'))
         painter.drawRoundedRect(0, 0, 299, 63, 10, 10)
-        icon = self.pane.main.thumbnails.cache.get((str(entries[0].path), entries[0].size, entries[0].modified))
+        thumbnails = self.pane.main.thumbnails
+        icon = thumbnails.cache.get(thumbnails.key(entries[0]))
         if icon is None:
             icon = self.pane.model.folder_icon if entries[0].directory else self.pane.model.file_icon
         painter.drawPixmap(10, 10, icon.pixmap(42, 42))
@@ -853,6 +854,7 @@ class Pane(QFrame):
         self.retry_loading.setText('Erneut laden / Retry')
         self.retry_loading.hide()
         hidden = self.main.hidden
+        local_thumbnails = os.name == 'nt' and not self.remote
         profile = None
         if self.remote and not archive:
             from .external_cloud import KINDS, profile_at_path
@@ -893,7 +895,21 @@ class Pane(QFrame):
                 if archive_rows is not None:
                     return archive_rows
                 return self.read_archive(archive, prefix, archive_selection, cancel)
-            return listing(directory, hidden, cancel=cancel)
+            rows = listing(directory, hidden, cancel=cancel)
+            if local_thumbnails and not cancel.is_set():
+                from .windows_native import lexical_remote_location, thumbnail_versions
+                media = {entry.name: entry for entry in rows if not entry.directory and not entry.error
+                         and media_kind(entry.name) in ('image', 'video')}
+                if media and not lexical_remote_location(directory):
+                    try:
+                        versions = thumbnail_versions(directory, media, cancel)
+                    except OSError:
+                        versions = {}
+                    # Drivers without file-version metadata still get fresh icons after F5.
+                    listing_version = ('listing', time.monotonic_ns())
+                    for name, entry in media.items():
+                        entry.thumbnail_version = versions.get(name, listing_version)
+            return rows
         task = Task(work)
         def done(entries, error):
             timer.stop()
