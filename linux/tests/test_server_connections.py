@@ -249,3 +249,22 @@ def test_webdav_credentials_require_pair_and_limit_encoded_length(user, password
         server.check_webdav_credentials(user, password)
     server.check_webdav_credentials('', '')
     server.check_webdav_credentials('qa', 'ü' * 127)
+@pytest.mark.parametrize('flag', [
+    ('--ftp-idle-timeout', '8s'),
+    ('--ftp-idle-timeout=8s',),
+])
+def test_ftp_mount_identity_ignores_pool_timeout_but_rejects_endpoint_overrides(tmp_path, monkeypatch, flag):
+    from opencommander import provider_mounts, windows_mounts
+
+    root = tmp_path / 'mount'
+    config = tmp_path / 'rclone.conf'
+    config.write_text('[oc_fixture]\ntype=ftp\nhost=localhost\nport=2121\nuser=fixture\n', encoding='utf-8')
+    args = ['rclone', '--config', str(config), 'mount', 'oc_fixture:', str(root)]
+    monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda _: (root, 'fixture'))
+    monkeypatch.setattr(windows_mounts, 'processes', lambda: [(None, args, 'oc_fixture:', root)])
+    original = windows_mounts.ftp_mount_identity(root)
+    assert original
+    args.extend(flag)
+    assert windows_mounts.ftp_mount_identity(root) == original
+    args.extend(['--ftp-host', 'alternate.example'])
+    assert windows_mounts.ftp_mount_identity(root) is None
