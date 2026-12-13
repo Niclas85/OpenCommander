@@ -1,0 +1,31 @@
+{
+  "complete_run": {
+    "product_commit": "d0869f6",
+    "tests": 1046,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 14,
+    "passed": 1030,
+    "junit_local": "build/qa-ntfs-resume-change-d0869f6/canonical-full.xml",
+    "failures_detail": [
+      {
+        "test": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+        "reason": "assert 0.6559999999590218 < 0.5\n +  where 0.6559999999590218 = max(<generator object test_parallel_transfers_have_independent_controls_and_responsive_gui.<locals>.<genexpr> at 0x00000277D30C6DC0>)"
+      },
+      {
+        "test": "test_windows_share_cancellation_warning_remains_visible[de-False]",
+        "reason": "AssertionError: Timed out waiting for desktop event"
+      }
+    ]
+  },
+  "isolated_retest": {
+    "product_commit": "e3f930b",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 5,
+    "junit_local": "build/qa-appledouble-smb-e3f930b/ui-followup.xml",
+    "failures_detail": []
+  }
+}
