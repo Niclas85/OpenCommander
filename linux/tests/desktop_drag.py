@@ -4,8 +4,8 @@ Run inside a private D-Bus session and Xvfb display. Accessibility locates
 rows in the actual windows. Filesystem checks establish the transfer result.
 """
 
-import hashlib
 import ctypes
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -58,7 +58,8 @@ def point(application, name):
                         if label == name and node.getState().contains(pyatspi.STATE_SHOWING):
                             box = node.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
                             if box.width > 0 and box.height > 0 and box.x >= 0 and box.y >= 0:
-                                return box.x + min(24, box.width // 2), box.y + box.height // 2
+                                x = box.width // 2 if application == 'thunar' else min(24, box.width // 2)
+                                return box.x + x, box.y + box.height // 2
                     except (GLib.Error, LookupError, RuntimeError, NotImplementedError):
                         continue
         return None
@@ -121,7 +122,7 @@ def drag(source, target, modifier=None):
     try:
         time.sleep(0.12)
         # Cross the platform drag threshold while still over the originating row.
-        mouse((source[0] + 14, source[1]))
+        mouse((source[0], source[1] + 14))
         time.sleep(0.2)
         print(f'Xdnd selection owner after first motion: {xdnd_owner():#x}', flush=True)
         for step in range(1, 17):
@@ -212,13 +213,13 @@ def exercise(program, output, report):
         for identifier in (commander_id, thunar_id):
             print(command('xwininfo', '-id', identifier).split('Corners:')[0], flush=True)
         command('xdotool', 'windowactivate', '--sync', thunar_id)
-        command('xdotool', 'key', 'ctrl+2')
+        command('xdotool', 'key', 'ctrl+1')
         try:
             alpha = point('thunar', 'Alpha.txt')
             target = point('opencommander', 'Target.txt')
             mouse(alpha)
             command('xdotool', 'click', '1', 'key', 'ctrl+a')
-            print(f'Thunar selection: {selection("thunar")}', flush=True)
+            until('both Thunar fixtures selected', lambda: {'Alpha.txt', 'Bravo.txt'} <= set(selection('thunar')))
             verify_transfer(report, 'Thunar → OpenCommander, two files with Ctrl', thunar, right,
                             ('Alpha.txt', 'Bravo.txt'), lambda: drag(alpha, target, 'Control_L'))
             # New filename prevents a previous successful copy from satisfying the move check.
@@ -226,12 +227,14 @@ def exercise(program, output, report):
             shift_source = point('thunar', 'Shift move.txt')
             mouse(shift_source)
             command('xdotool', 'click', '1')
-            print(f'Thunar selection: {selection("thunar")}', flush=True)
+            until('Shift fixture selected', lambda: 'Shift move.txt' in selection('thunar'))
             verify_transfer(report, 'Thunar → OpenCommander with Shift', thunar, right, ('Shift move.txt',),
                             lambda: drag(shift_source, point('opencommander', 'Target.txt'), 'Shift_L'), moved=True)
             command('xdotool', 'windowactivate', '--sync', commander_id)
+            thunar_file = point('thunar', 'Alpha.txt')
+            empty_thunar_area = thunar_file[0], thunar_file[1] + 270
             verify_transfer(report, 'OpenCommander → Thunar', left, thunar, ('Export.txt',),
-                            lambda: drag(point('opencommander', 'Export.txt'), point('thunar', 'Alpha.txt')))
+                            lambda: drag(point('opencommander', 'Export.txt'), empty_thunar_area))
             report['result'] = 'passed' if all(case['result'] == 'passed' for case in report['cases']) else 'failed'
         finally:
             capture = output / 'opencommander-window.png'
