@@ -835,7 +835,7 @@ einer neu eingegebenen Adresse. Der echte Linux-FUSE-Mount und der
 WinFsp-Mount stehen zur Paketabnahme aus.
 [rclone FTPS und TLS-Optionen](https://rclone.org/ftp/#tls-options)
 
-Beim Nachtest für ARCH-03 und ARCH-08 wurde eine unnötig lange Lebensdauer
+Beim Nachtest für ARCH-01 und ARCH-02 wurde eine unnötig lange Lebensdauer
 temporärer Cloud-Archive gefunden. Der Qt-Callback gibt seine Referenz jetzt
 nach dem Einlesen frei. Geöffnete Tabs und laufende Aktionen behalten
 ihre Kopie bis zum Abschluss. Der gezielte Nachtest prüfte die Freigabe
@@ -846,6 +846,26 @@ geänderten Archivversion, Entpacken nach App-Neustart mit geprüften
 Zieldaten, Google-Export, Ordner-Hover und der Dunkelmodus. Für Cloud und
 Dateisystem verwendete der Lauf Testadapter. Die Paketabnahme in der
 Linux-Desktop-Sitzung bleibt offen.
+
+### Breiter Quelltest auf dem Mac
+
+| Sammlung | Fälle | Bestanden | Fehlgeschlagen | Übersprungen |
+| --- | ---: | ---: | ---: | ---: |
+| Linux | 1.003 | 974 | 18 | 11 |
+| Gemeinsamer Windows-Code | 1.028 | 978 | 11 | 39 |
+
+Die beiden ersten Läufe starteten vor der Archivkorrektur im
+Qt-Offscreen-Modus. Die gemeinsame Windows-Sammlung lief auf macOS.
+Fehlende Linux-Schnittstellen und nicht an Kindprozesse vererbte Mountdaten
+führten zu Fehlern beim Test der Kopier-Wiederaufnahme und der Schreibfehler.
+Im Linux-Lauf fehlte zudem rclone im Suchpfad. Die Prüfdaten für
+Google-Export, den aufgeklappten Verzeichnisbaum, die Wiederaufnahme des
+Archiv-Uploads und den Dunkelmodus wurden an den aktuellen Ablauf angepasst.
+Weitere Tests erreichten im breiten Lauf ihr UI-Zeitlimit. Für den Nachtest
+wurden rclone und die macOS-Testadapter auch in den Kindprozessen geladen.
+Am korrigierten Stand bestanden alle 18 Linux- und alle 11 gemeinsamen
+Windows-Nachtests. Die 184 Abnahmefälle und die 300 Regressionsnachtests
+behalten ihren Status bis zur jeweiligen Prüfung am Linux-Paket.
 
 ## Frühere Referenz vom 10.10.2026
 
