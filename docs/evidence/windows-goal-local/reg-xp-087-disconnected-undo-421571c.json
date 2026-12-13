@@ -1,0 +1,69 @@
+{
+  "case": "REG-CLOUD-33 / REG-XP-087",
+  "scope": "Windows Qt with bytecode-verified product modules, real WinFsp with full rclone cache, independent writable loopback WebDAV server",
+  "product_commit": "421571c",
+  "exe_sha256": "915890dee493c982f458080e3a44e6464657ffa9184073571281f58c31be0fd6",
+  "cache_delay_seconds": 15,
+  "observed_seconds_to_completion": 18.14,
+  "bytes_sha256": "5c34f691e37751b6f44d1c66b20fe7e3dc65f70530d6c58535aa58a5e7b1613c",
+  "pending": {
+    "global": "Cloud sync unverified · waiting for upload",
+    "card": "Waiting for cloud upload · Normal-Umlaut-ä.bin",
+    "stage_bytes_match": true,
+    "server_final_path_absent": true
+  },
+  "completion": {
+    "card_title": "Cloud sync unverified · Normal-Umlaut-ä.bin",
+    "card_details": "Completed on the mounted drive. Check the file with the cloud provider.\nCopy · 100% · 256.0 KiB / 256.0 KiB · 1 / 1 files\nTotal active time 18 s · 14.1 KiB/s\n",
+    "sha256_independent_http": "5c34f691e37751b6f44d1c66b20fe7e3dc65f70530d6c58535aa58a5e7b1613c",
+    "local_ui_claim_of_provider_completion": false,
+    "job_identifier": "ab078dc890dc46d4b82d03bdce52b40c"
+  },
+  "detached_after_receipt_and_before_queue_completion": false,
+  "restarted_card_same_job": true,
+  "verified_in_two_fresh_gui_processes": true,
+  "restart_exactly_one_history_record": true,
+  "detached_after_restart": {
+    "en": "Undo stopped. The original online location is disconnected. Reconnect it.",
+    "de": "Rückgängig gestoppt. Der ursprüngliche Online-Ort ist nicht verbunden. Verbinde ihn erneut."
+  },
+  "persisted_disconnect_then_reconnected_code": "cloud_sync_unverified",
+  "undo_refused_on_external_mount": true,
+  "same_hash_and_mtime_on_replacement_refused": true,
+  "ntfs_control_copy_and_undo_passed": true,
+  "dismissed_card_stayed_hidden_after_restart": true,
+  "writeback_transfer_history_preserved": true,
+  "origin_and_local_controls_unchanged": true,
+  "build": "Windows 0.3.25rc13 x64",
+  "untested": "Live public cloud provider; this regression used a separately hosted loopback WebDAV service.",
+  "package": {
+    "commit": "421571c",
+    "files": 677,
+    "zip_sha256": "1f3984d47f09a78cd4ef372b8188d5fbb5c6ad790418d304f18d6dd08153fb22",
+    "zip_bytes": 115353122,
+    "exe_sha256": "915890dee493c982f458080e3a44e6464657ffa9184073571281f58c31be0fd6",
+    "manifest_sha256": "4bccd08b1368e539467f4ef10538b0c5da522b4ad4b577137fe7c6e3e7f349f7"
+  },
+  "frozen_exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "screenshot": {
+    "scope": "Detached history card reopened with the packaged EXE, visually checked",
+    "sha256": "d26c8ee9e478c7f20c54505cc3e0bf09c0a75565a20c818c73289fd31669a069"
+  },
+  "targeted_pytest": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "173",
+    "time": "15.448",
+    "timestamp": "2026-12-13T16:35:25.449612+01:00",
+    "hostname": "MINIPC-3D9PL"
+  }
+}
