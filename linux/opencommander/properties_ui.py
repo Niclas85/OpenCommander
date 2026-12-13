@@ -18,6 +18,17 @@ from .cloud_listing import CloudRequestTimeout
 from .integrations import invoke
 
 CLOUD_SIZE_TIMEOUT = 8
+FILE_TYPE_DE = {
+    'file': 'Datei',
+    'regular': 'Datei',
+    'directory': 'Ordner',
+    'symbolic-link': 'Symbolischer Link',
+    'special': 'Spezialdatei',
+    'shortcut': 'Verknüpfung',
+    'mountable': 'Einhängbarer Datenträger',
+    'ZIP file': 'ZIP-Datei',
+    'ZIP directory': 'ZIP-Ordner',
+}
 
 
 def directory_size(main, path, cancel, expected_identity=None):
@@ -137,8 +148,9 @@ def format_properties(data, de=True):
     def size(key):
         result = data.get(key)
         return unknown if result is None else f'{human_size(result)} ({result:,} Bytes)'
+    file_type = value('type')
     rows = [(('Name', 'Name'), value('name')), (('Pfad', 'Path'), value('path')),
-            (('Adresse', 'Address'), value('uri')), (('Typ', 'Type'), value('type')),
+            (('Adresse', 'Address'), value('uri')), (('Typ', 'Type'), FILE_TYPE_DE.get(file_type, file_type) if de else file_type),
             (('Dateiformat', 'Content type'), value('content_type')),
             (('Größe', 'Size'), ('Ordnerinhalt nicht rekursiv berechnet' if de else 'Folder contents not recursively calculated') if data.get('directory') else size('size')),
             (('Geändert', 'Modified'), date('modified')), (('Erstellt', 'Created'), date('created')),

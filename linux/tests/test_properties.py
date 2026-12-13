@@ -19,6 +19,22 @@ def test_unknown_values_not_false_or_zero_and_directory_size():
     assert '1970' not in text
 
 
+@pytest.mark.parametrize(('kind', 'german'), [
+    ('file', 'Datei'),
+    ('regular', 'Datei'),
+    ('directory', 'Ordner'),
+    ('symbolic-link', 'Symbolischer Link'),
+    ('ZIP file', 'ZIP-Datei'),
+    ('ZIP directory', 'ZIP-Ordner'),
+    ('custom provider type', 'custom provider type'),
+])
+def test_file_type_is_localized_without_replacing_custom_provider_types(kind, german):
+    metadata = {'type': kind, 'content_type': 'text/plain'}
+    assert f'Typ: {german}' in properties_ui.format_properties(metadata, de=True).splitlines()
+    assert f'Type: {kind}' in properties_ui.format_properties(metadata, de=False).splitlines()
+    assert 'Dateiformat: text/plain' in properties_ui.format_properties(metadata, de=True).splitlines()
+
+
 def test_fresh_properties_not_cached_size(monkeypatch, tmp_path):
     entry = Entry('a.txt', tmp_path / 'a.txt', False, size=1)
     calls = []
