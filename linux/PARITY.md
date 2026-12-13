@@ -247,6 +247,24 @@ geprüften Download vor der Aktion. Auf dem Mac bestanden 114 Tests der
 Linux-Sammlung und 102 Tests der gemeinsamen Windows-Sammlung. Der
 Qt-Starttest bestand. Die Live-Abnahme im Linux-Paket bleibt offen.
 
+Kopieren und Ausschneiden direkt verbundener Cloud-Dateien behalten die
+Anbieterkennung und Version aus der ursprünglichen Auswahl. Eine aktualisierte
+Ansicht kann die Auswahl aus der Zwischenablage nicht durch einen gleichnamigen
+Eintrag ersetzen. Die Dateiliste eines Online-Ordners bleibt über die Pause
+eines Auftrags hinweg gespeichert. Die Warteschlange prüft sie erneut vor dem
+Ersetzen eines Ziels und vor dem Entfernen einer kopierten Quelle. Die
+Datei-URLs in der Zwischenablage bleiben für andere Programme verfügbar.
+
+Die Qt-Quelltests mit kleinen Testdateien prüften Kopieren und Verschieben für
+alle fünf direkten Cloud-Dienste mit simulierten Anbieterantworten. Für
+Ordner wurden leere Unterordner, identische Zieldaten sowie Austausch eines
+Untereintrags während der Kopie und nach einer Pause geprüft. Die Prüfungen
+sind unter FILE-05 und CLOUD-03 erfasst. Auf macOS bestanden im
+Qt-Offscreen-Modus 250 Prüfungen der Linux-Sammlung und 248 Prüfungen der
+gemeinsamen Windows-Sammlung. Zwei POSIX-spezifische Windows-Fälle wurden
+übersprungen. Der Qt-Starttest und die Prüfung der Prüflisten im Paketarchiv
+bestanden mit Testdaten. Die Live-Abnahme am Linux-Paket bleibt offen.
+
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
 prüften echte Testarchive die Dateigrösse, die Ordnerinhalte, TAR-Zeitstempel

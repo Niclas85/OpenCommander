@@ -19,10 +19,10 @@ def profile_for(main, entry):
     return None
 
 
-def listed_version(main, profile, entry):
+def listed_version(main, profile, entry, *, directory=False):
     stamp = entry.cloud_stamp
-    if (entry.directory or entry.link or entry.member or entry.google_native or not stamp or
-            stamp[2] is not False or type(stamp[3]) is not int or stamp[3] < 0):
+    if (entry.directory != directory or entry.link or entry.member or entry.google_native or not stamp or
+            stamp[2] is not directory or type(stamp[3]) is not int or (not directory and stamp[3] < 0)):
         raise SafetyError(cloud_trash.CHANGED)
     scope = cloud_trash.remote_scope(main, profile)
     identity_remote = remote_for(profile, '')
@@ -35,10 +35,58 @@ def listed_version(main, profile, entry):
                 profile=profile['id'], external=bool(profile.get('external')))
 
 
+def transfer_versions(main, entries):
+    versions = {}
+    for entry in entries:
+        profile = cloud_trash.location(main, entry.path)
+        if profile and (profile['kind'] != 'drive' or not (entry.google_native or entry.directory)):
+            versions[str(entry.path)] = listed_version(main, profile, entry, directory=entry.directory)
+    return versions
+
+
+def check_binding(main, path, version):
+    profile = cloud_trash.location(main, path)
+    if (profile is None or profile['id'] != version['profile'] or
+            cloud_trash.remote_scope(main, profile) != version['scope']):
+        raise SafetyError(cloud_trash.CHANGED)
+
+
+def verify_version(version, cancel, *, deadline=None):
+    scope, stamp, relative = version['scope'], version['stamp'], version['relative']
+    parent, _, name = relative.rpartition('/')
+    if cloud_trash.fresh_stamp(scope, parent, name, cancel, deadline=deadline) != stamp[1:]:
+        raise SafetyError(cloud_trash.CHANGED)
+    if version['external']:
+        digest = cloud_trash.configuration_digest(Path(scope['config']), version['identity_remote'], scope['kind'])
+        if digest != stamp[0]:
+            raise SafetyError(cloud_trash.CHANGED)
+
+
+def read_transfer_tree(version, cancel, check):
+    verify_version(version, cancel)
+    rows = cloud_trash.fresh_rows(version['scope'], version['relative'], cancel, recursive=True)
+    if len(rows) > cloud_trash.TREE_LIMIT:
+        raise SafetyError('Online-Ordner überschreitet 100.000 Einträge. / Online folder exceeds 100,000 entries.')
+
+    def validate(stamp):
+        if not stamp[2] and stamp[3] < 0:
+            raise SafetyError(cloud_trash.CHANGED)
+
+    tree = cloud_trash.selection_tree(version['stamp'], rows, check, validate_stamp=validate)
+    verify_version(version, cancel)
+    return tree
+
+
+def verify_transfer(version, tree, cancel, check):
+    if tree is None:
+        verify_version(version, cancel)
+    elif read_transfer_tree(version, cancel, check) != tree:
+        raise SafetyError(cloud_trash.CHANGED)
+
+
 def download(version, target, cancel, report=lambda *_: None, *, prefix=None, timeout=900, idle_timeout=30,
              still_selected=lambda: True, error=DOWNLOAD_FAILED):
     scope, stamp, relative = version['scope'], version['stamp'], version['relative']
-    parent, _, name = relative.rpartition('/')
     deadline = time.monotonic() + timeout
 
     def check():
@@ -49,13 +97,9 @@ def download(version, target, cancel, report=lambda *_: None, *, prefix=None, ti
 
     def check_version():
         check()
-        if (not still_selected() or
-                cloud_trash.fresh_stamp(scope, parent, name, cancel, deadline=deadline) != list(stamp[1:])):
+        if not still_selected():
             raise SafetyError(cloud_trash.CHANGED)
-        if version['external']:
-            digest = cloud_trash.configuration_digest(Path(scope['config']), version['identity_remote'], scope['kind'])
-            if digest != stamp[0]:
-                raise SafetyError(cloud_trash.CHANGED)
+        verify_version(version, cancel, deadline=deadline)
         check()
 
     check_version()

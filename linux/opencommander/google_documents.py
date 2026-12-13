@@ -18,7 +18,6 @@ from .platform_support import is_link, validate_component
 
 
 LIMIT = 10 * 1024**2
-TREE_LIMIT = 100_000
 DESKTOP_EXPORT_LIMIT = 1024**3
 EXPORT_FAILED = 'Google-Dokument konnte nicht exportiert werden. / Could not export the Google document.'
 DESKTOP_LIMIT = ('Die Google-Auswahl ist für den Desktop-Export zu gross. Kopiere sie in OpenCommander. / '
@@ -147,37 +146,15 @@ def read_tree(selection, cancel, check):
     verify(selection, cancel, check)
     relative = cloud_trash.relative_path(selection['relative'])
     rows = list_rows(selection, relative, cancel, check, recursive=True)
-    if len(rows) > TREE_LIMIT:
+    if len(rows) > cloud_trash.TREE_LIMIT:
         raise SafetyError('Google-Ordner überschreitet 100.000 Einträge. / Google folder exceeds 100,000 entries.')
-    stamps = {'.': list(selection['stamp'])}
-    names = set()
-    ids = {selection['stamp'][1]}
-    for row in rows:
-        check()
-        path = row.get('Path')
-        if not isinstance(path, str):
-            raise SafetyError(cloud_trash.CHANGED)
-        parts = cloud_trash.relative_path(path).split('/')
-        name = parts[-1]
-        key = unicodedata.normalize('NFC', path).casefold()
-        if key in names or row.get('Name') != name or len(parts) >= 100:
-            raise SafetyError(cloud_trash.CHANGED)
-        validate_component(name)
-        stamp = cloud_trash.selection_stamp(selection['stamp'][0], dict(row, Path=name))
-        require_type(stamp, native=row.get('Size') == -1, directory=row.get('IsDir'))
-        if stamp[1] in ids:
-            raise SafetyError(cloud_trash.CHANGED)
-        ids.add(stamp[1])
-        names.add(key)
-        stamps[path] = list(stamp)
-    children = {path: [] for path, stamp in stamps.items() if stamp[2]}
-    for path in sorted(stamps.keys() - {'.'}):
-        parent, _, name = path.rpartition('/')
-        if (parent or '.') not in children:
-            raise SafetyError(cloud_trash.CHANGED)
-        children[parent or '.'].append(name)
+
+    def validate(stamp):
+        require_type(stamp, native=stamp[3] == -1, directory=stamp[2])
+
+    tree = cloud_trash.selection_tree(selection['stamp'], rows, check, validate_stamp=validate)
     verify(selection, cancel, check)
-    return {'stamps': stamps, 'children': children}
+    return tree
 
 
 def verify_tree(selection, expected, cancel, check):

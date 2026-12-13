@@ -84,8 +84,9 @@ def copy_file(engine, source, target):
         return
     name = source.name
     engine.report_transfer('resuming' if credited else 'copying', name)
-    binding = job.get('drive_files', {}).get(str(source))
-    planned = getattr(engine, 'drive_tree', None)
+    cloud_version = job.get('cloud_sources', {}).get(str(origin))
+    planned = getattr(engine, 'source_tree', None)
+    binding = job.get('drive_files', {}).get(str(source)) or (cloud_version if planned is None else None)
     children = None
     export_proof = None
     if planned is not None:
@@ -109,7 +110,8 @@ def copy_file(engine, source, target):
         from .google_documents import provider_checksum, require_type
         from .cloud_trash import CHANGED
         stamp = binding['stamp']
-        require_type(stamp, native=False)
+        if cloud_version is None:
+            require_type(stamp, native=False)
         if not stat.S_ISREG(info.st_mode) or is_link(source) or info.st_size != stamp[3]:
             raise SafetyError(CHANGED)
         algorithm, expected = provider_checksum(stamp)
@@ -328,6 +330,9 @@ def finish_move(engine, job, index, root, operation, guards):
         if record['snapshot'] is None:
             raise SafetyError('Ziel nicht verifizierbar; Quelle bleibt erhalten / Unverifiable target; source retained')
         verify_move_source(engine, job, index, source)
+        if version := job.get('cloud_sources', {}).get(str(source)):
+            from .cloud_read import verify_transfer
+            verify_transfer(version, engine.source_tree, engine.cancel, engine.check_cancel)
         engine.check_cancel()
         verify_mounts(guards)
         container = Path(tempfile.mkdtemp(prefix='.OpenCommanderMove-', dir=source.parent))
@@ -505,14 +510,15 @@ def transfer(engine, identifier):
     drop = job.get('drop')
     started = time.monotonic()
     move = job.get('move', False)
-    engine.drive_tree = None
+    engine.source_tree = None
     try:
         engine.check_cancel()
-        from . import cloud_trash, extract_upload, google_documents, google_relocation, zip_upload
+        from . import cloud_read, cloud_trash, extract_upload, google_documents, google_relocation, zip_upload
         archive = job.get('archive')
         extraction = job.get('extraction')
         exports = job.get('exports', {})
         drive_folders = job.get('drive_folders', {})
+        cloud_sources = job.get('cloud_sources', {})
         native_move = job.get('native_move') is True
         drive_roots = exports.keys() | drive_folders.keys()
         if ((native_move and (not move or not drive_roots or not drive_roots.issubset(job['sources']) or
@@ -544,7 +550,7 @@ def transfer(engine, identifier):
             ordinary = [source for source in sources if str(source) not in exports]
             for source in ordinary:
                 validate_target(source, directory)
-            ordinary = [source for source in ordinary if str(source) not in drive_folders]
+            ordinary = [source for source in ordinary if str(source) not in drive_folders and str(source) not in cloud_sources]
             totals = ({sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None
                       else engine.plan_transfer(ordinary))
             roots = []
@@ -563,6 +569,17 @@ def transfer(engine, identifier):
                     else:
                         _, size = google_documents.job_source(engine, job, index, source)
                         totals[source] = (size, 1)
+                elif version := cloud_sources.get(origin):
+                    engine.report_transfer('planning', source.name)
+                    if version['stamp'][2]:
+                        tree = store.drive_tree(identifier, index)
+                        if tree is None:
+                            tree = cloud_read.read_transfer_tree(version, engine.cancel, engine.check_cancel)
+                            store.save_drive_tree(identifier, index, tree)
+                        files = [stamp[3] for stamp in tree['stamps'].values() if not stamp[2]]
+                        totals[source] = (sum(files), len(files))
+                    else:
+                        totals[source] = (version['stamp'][3], 1)
                 size, files = totals[source]
                 roots.append(dict(source=str(source), status='pending', size=size, files=files))
             job['roots'] = roots
@@ -642,6 +659,15 @@ def transfer(engine, identifier):
                     raise SafetyError('Google-Ordnerbeleg fehlt. / Google folder proof missing.')
                 if root['status'] in ('pending', 'copying'):
                     google_documents.verify_tree(drive_folder, expected_tree, engine.cancel, engine.check_cancel)
+            cloud_version = cloud_sources.get(str(source))
+            source_tree = expected_tree
+            if cloud_version is not None:
+                if cloud_version['stamp'][2]:
+                    source_tree = store.drive_tree(identifier, index)
+                    if source_tree is None:
+                        raise SafetyError(cloud_trash.CHANGED)
+                if root['status'] in ('pending', 'copying'):
+                    cloud_read.verify_transfer(cloud_version, source_tree, engine.cancel, engine.check_cancel)
             if str(source) in exports:
                 export_proof = job.get('prepared_exports', {}).get(str(index))
                 if export_proof is None:
@@ -689,7 +715,7 @@ def transfer(engine, identifier):
             target = Path(root['target'])
             if target.parent != directory:
                 raise SafetyError('Invalid copy destination')
-            engine.drive_tree = expected_tree
+            engine.source_tree = source_tree
             if root['status'] == 'copying':
                 engine.resuming_copy = (job, index, read_source)
                 engine.deferred_copy_checks = []
@@ -714,6 +740,8 @@ def transfer(engine, identifier):
                     google_documents.verify(drive_binding, engine.cancel, engine.check_cancel)
                 if drive_folder is not None:
                     google_documents.verify_tree(drive_folder, expected_tree, engine.cancel, engine.check_cancel)
+                if cloud_version is not None:
+                    cloud_read.verify_transfer(cloud_version, source_tree, engine.cancel, engine.check_cancel)
                 engine.report_transfer('publishing', source.name)
                 verify_mounts(active_guards)
                 if drop is not None:
@@ -821,7 +849,7 @@ def transfer(engine, identifier):
         raise
     finally:
         engine.resuming_copy = None
-        engine.drive_tree = None
+        engine.source_tree = None
         if job['status'] in ('paused', 'blocked'):
             if engine.transfer_metrics is not None:
                 job['progress'] = dict(engine.transfer_metrics)

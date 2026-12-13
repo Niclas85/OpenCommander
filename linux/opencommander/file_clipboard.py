@@ -1,4 +1,4 @@
-"""File clipboard offers for host file managers and native Google documents."""
+"""File clipboard offers for host file managers and versioned cloud selections."""
 from dataclasses import dataclass, field
 import os
 from pathlib import Path
@@ -35,6 +35,7 @@ def file_mime(paths, move):
 class DriveOffer:
     entries: tuple
     move: bool
+    cloud_sources: dict
     token: bytes = field(default_factory=lambda: uuid4().bytes)
     cancel: Event = field(default_factory=Event)
     export_directory: Path | None = None
@@ -72,7 +73,7 @@ class DriveClipboard(QObject):
 
         self.window.start_background(Task(lambda: shutil.rmtree(directory, ignore_errors=True)))
 
-    def write(self, entries, move, indices):
+    def write(self, entries, move, indices, cloud_sources):
         from .ui import Task
 
         window = self.window
@@ -82,10 +83,13 @@ class DriveClipboard(QObject):
             window.status.setText(str(error))
             return
         self.release()
-        offer = self.offer = DriveOffer(tuple(entries), move)
-        mime = QMimeData()
+        offer = self.offer = DriveOffer(tuple(entries), move, cloud_sources)
+        mime = QMimeData() if indices else file_mime([entry.path for entry in entries], move)
         mime.setData(DRIVE_OFFER, offer.token)
         self.clipboard.setMimeData(mime)
+        if not indices:
+            window.status.setText(window.tr_key('cut' if move else 'clipboard'))
+            return
         if move:
             window.status.setText('In OpenCommander zum Verschieben ausgewählt.' if window.language == 'de' else
                                   'Ready to move within OpenCommander.')

@@ -14,6 +14,7 @@ from . import cloud_listing, rclone_runtime
 from .desktop import host_environment
 from .external_cloud import config_for, remote_for, root_for
 from .operations import Cancelled, SafetyError
+from .platform_support import validate_component
 
 
 WEBSITES = {'drive': 'https://drive.google.com/drive/trash',
@@ -24,6 +25,7 @@ WEBSITES = {'drive': 'https://drive.google.com/drive/trash',
 PROVIDER_NAMES = {'drive': 'Google Drive', 'onedrive': 'OneDrive', 'dropbox': 'Dropbox',
                   'iclouddrive': 'iCloud Drive', 'pcloud': 'pCloud'}
 CHANGED = 'Cloud-Auswahl wurde geändert. Ansicht neu laden. / Cloud selection changed; refresh the view.'
+TREE_LIMIT = 100_000
 
 
 def location(main, path):
@@ -128,6 +130,38 @@ def selection_stamp(digest, row):
     return (digest, identifier, row['IsDir'], row['Size'], row.get('ModTime') or '', row.get('Hashes') or {}, version)
 
 
+def selection_tree(root, rows, check, *, validate_stamp):
+    """Build a single-valued, complete tree from a recursive provider listing."""
+    stamps = {'.': list(root)}
+    names = set()
+    ids = {root[1]}
+    for row in rows:
+        check()
+        path = row.get('Path')
+        if not isinstance(path, str):
+            raise SafetyError(CHANGED)
+        parts = relative_path(path).split('/')
+        name = parts[-1]
+        key = unicodedata.normalize('NFC', path).casefold()
+        if key in names or row.get('Name') != name or len(parts) >= 100:
+            raise SafetyError(CHANGED)
+        validate_component(name)
+        stamp = selection_stamp(root[0], dict(row, Path=name))
+        if stamp is None or stamp[1] in ids:
+            raise SafetyError(CHANGED)
+        validate_stamp(stamp)
+        ids.add(stamp[1])
+        names.add(key)
+        stamps[path] = list(stamp)
+    children = {path: [] for path, stamp in stamps.items() if stamp[2]}
+    for path in sorted(stamps.keys() - {'.'}):
+        parent, _, name = path.rpartition('/')
+        if (parent or '.') not in children:
+            raise SafetyError(CHANGED)
+        children[parent or '.'].append(name)
+    return dict(stamps=stamps, children=children)
+
+
 def matching_selection(digest, entry, matches):
     return (len(matches) == 1 and matches[0]['Name'] == entry.name and
             selection_stamp(digest, matches[0]) == entry.cloud_stamp)
@@ -166,11 +200,12 @@ def provider_command(scope):
             '--contimeout', '5s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
 
 
-def fresh_rows(scope, parent, cancel, *, deadline=None):
+def fresh_rows(scope, parent, cancel, *, deadline=None, recursive=False):
+    flags = ['--recursive', '--max-depth', '101'] if recursive else []
     command = provider_command(scope) + ['lsjson', '--no-mimetype', *listing_flags(scope['kind']),
-                                         '--', scoped_remote(scope, parent)]
+                                         *flags, '--', scoped_remote(scope, parent)]
     try:
-        limit = time.monotonic() + 25
+        limit = time.monotonic() + (90 if recursive else 25)
         return cloud_listing.query(command, cancel, min(limit, deadline) if deadline is not None else limit,
                                    environment=environment())
     except RuntimeError:

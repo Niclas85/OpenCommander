@@ -1493,7 +1493,7 @@ class MainWindow(QMainWindow):
             return
         try:
             engine.check_cancel()
-            from . import cloud_trash
+            from . import cloud_read
             from .online_ui import mount_profile, mount_path
             from .transfer_store import mount_identity
             archive = job.get('archive')
@@ -1501,15 +1501,14 @@ class MainWindow(QMainWindow):
             preparing = archive is not None and 'proof' not in archive
             profiles = job['profiles'] + (archive['profiles'] if preparing else [])
             guards = job['guards'] + (archive['guards'] if preparing else [])
+            for path, version in job.get('cloud_sources', {}).items():
+                cloud_read.check_binding(self, path, version)
             if extraction is not None and 'artifacts' not in extraction:
                 profiles += extraction['profiles']
                 guards += extraction['guards']
                 for request in extraction['archives']:
                     if version := request.get('version'):
-                        profile = cloud_trash.location(self, request['path'])
-                        if (profile is None or profile['id'] != version['profile'] or
-                                cloud_trash.remote_scope(self, profile) != version['scope']):
-                            raise SafetyError(cloud_trash.CHANGED)
+                        cloud_read.check_binding(self, request['path'], version)
             for required in {row['id']: row for row in profiles}.values():
                 profile = next((dict(row) for row in self.online_profiles if row['id'] == required['id']), None)
                 if profile is None or profile['kind'] != required['kind'] or profile.get('remote_directory', '') != required['remote_directory']:
@@ -1721,7 +1720,8 @@ class MainWindow(QMainWindow):
             return None
         return {keep: 'keep', replace: 'replace', skip: 'skip'}.get(chosen)
 
-    def transfer(self, move=False, paths=None, directory=None, after=None, *, drop=None, source_entries=None):
+    def transfer(self, move=False, paths=None, directory=None, after=None, *, drop=None, source_entries=None,
+                 cloud_sources=None):
         if self.closing or (self.busy and not self.operation_running):
             return
         pane = self.active
@@ -1749,13 +1749,21 @@ class MainWindow(QMainWindow):
             selected_paths = set(paths)
             entries = tuple({entry.path: entry for source_pane in self.panes for entry in source_pane.model.entries
                              if entry.path in selected_paths}.values())
-        from . import google_documents
+        from . import cloud_read, cloud_trash, google_documents
+        try:
+            if cloud_sources is None:
+                cloud_sources = cloud_read.transfer_versions(self, entries)
+            else:
+                for path, version in cloud_sources.items():
+                    cloud_read.check_binding(self, path, version)
+        except SafetyError as error:
+            self.status.setText(str(error))
+            return
         drive_entries = [entries[index] for index in google_documents.desktop_export_indices(self, entries)] if move else []
         native_move = bool(drive_entries)
         target_config = None
         target_profile = None
         if move:
-            from . import cloud_trash
             target_profile = cloud_trash.location(self, directory)
             if target_profile and target_profile['kind'] == 'drive':
                 matching_drive = [item for item in drive_entries if cloud_trash.location(self, item.path) == target_profile]
@@ -1792,6 +1800,9 @@ class MainWindow(QMainWindow):
             self.status.setText(str(error))
             return
         if existing:
+            if cloud_sources and cloud_sources != existing.get('cloud_sources'):
+                self.status.setText(cloud_trash.CHANGED)
+                return
             if native_move and not existing.get('native_move'):
                 self.status.setText('Brich den alten Auftrag ab und starte die Verschiebung erneut, damit das Drive-Original '
                                     'gesichert wird. / Cancel the older job and start the move again to retain the Drive original.')
@@ -1806,6 +1817,8 @@ class MainWindow(QMainWindow):
             exports, drive_files, drive_folders = {}, {}, {}
             if not move or native_move:
                 for entry in entries:
+                    if str(entry.path) in cloud_sources:
+                        continue
                     selection = google_documents.definition(self, entry, directory=entry.directory)
                     if selection is not None and entry.directory:
                         drive_folders[str(entry.path)] = selection
@@ -1873,7 +1886,8 @@ class MainWindow(QMainWindow):
                 job = self.engine.transfers.create(sources, directory, 'keep', retained_guards, profiles, move=move, drop=drop,
                     exports=queue_exports, drive_files={path: value for path, value in drive_files.items() if path in retained_sources},
                     drive_folders=queue_folders, native_move=native_move and bool(queue_exports or queue_folders),
-                    target_config=target_config, replacements=replacements)
+                    target_config=target_config, replacements=replacements,
+                    cloud_sources={path: value for path, value in cloud_sources.items() if path in retained_sources})
             except Exception as error:
                 self.status.setText(str(error))
                 return
@@ -1949,14 +1963,20 @@ class MainWindow(QMainWindow):
                                 flatten=True, binding=drop, view=selection.view)
 
     def copy_clipboard(self, move):
+        from . import cloud_read
         from .google_documents import desktop_export_indices
 
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
         entries = self.active.selected()
         indices = desktop_export_indices(self, entries)
-        if indices:
-            self.drive_clipboard.write(entries, move, indices)
+        try:
+            cloud_sources = cloud_read.transfer_versions(self, entries)
+        except SafetyError as error:
+            self.status.setText(str(error))
+            return
+        if indices or cloud_sources:
+            self.drive_clipboard.write(entries, move, indices, cloud_sources)
             return
         paths = [entry.path for entry in entries]
         if not paths:
@@ -1977,7 +1997,8 @@ class MainWindow(QMainWindow):
                 if offer.move and self.drive_clipboard.match(clipboard.mimeData()) is offer:
                     clipboard.clear()
             paths = tuple(entry.path for entry in offer.entries)
-            self.transfer(offer.move, paths, self.active.directory, finished, source_entries=offer.entries)
+            self.transfer(offer.move, paths, self.active.directory, finished, source_entries=offer.entries,
+                          cloud_sources=offer.cloud_sources)
             return
         gnome = bytes(mime.data('x-special/gnome-copied-files'))
         urls = mime.urls()

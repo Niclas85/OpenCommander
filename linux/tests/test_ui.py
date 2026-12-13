@@ -509,6 +509,70 @@ def test_clipboard_cut_paste_uses_active_destination(window, app):
     assert QApplication.clipboard().mimeData() is None or not QApplication.clipboard().mimeData().hasUrls()
 
 
+@pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'iclouddrive', 'pcloud'])
+@pytest.mark.parametrize('move,changed', [(False, False), (False, True), (True, False), (True, True)])
+def test_cloud_clipboard_uses_original_file_selection(window, app, monkeypatch, kind, move, changed):
+    from opencommander import cloud_trash, filesystem, online_ui
+    from opencommander.file_clipboard import DRIVE_OFFER
+    from opencommander.filesystem import Entry
+
+    profile = dict(id='oc_clipboard', kind=kind, name='Fixture')
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+    config.write_text(f'[oc_clipboard]\ntype = {kind}\n')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    root.mkdir(parents=True)
+    source = root / 'Selection.txt'
+    source.write_bytes(b'first')
+    row = dict(Name=source.name, Path=source.name, ID='original', Size=5, IsDir=False)
+    digest = cloud_trash.configuration_digest(config, 'oc_clipboard:', kind)
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', lambda *_args, **_kwargs: [dict(row)])
+    # Only the provider listing is synthetic. File operations go through the
+    # regular queue and filesystem using small isolated test files.
+    monkeypatch.setattr(window, 'transfer_mount_profiles', lambda _guards: [])
+    monkeypatch.setattr(filesystem, 'remote_location', lambda path: Path(path).is_relative_to(root))
+    left, right = window.panes
+
+    def display_current_selection():
+        stamp = cloud_trash.selection_stamp(digest, row)
+        left.model.replace([Entry(source.name, source, False, 5, cloud_stamp=stamp)])
+        left.table.selectionModel().select(left.proxy.index(0, 0),
+                                          QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+
+    display_current_selection()
+    window.activate(left)
+    window.copy_clipboard(move)
+    clipboard = QApplication.clipboard()
+    assert clipboard.mimeData().hasFormat(DRIVE_OFFER)
+    assert clipboard.mimeData().urls()[0].toLocalFile() == str(source)
+    assert clipboard.mimeData().data('x-special/gnome-copied-files').startsWith(b'cut\n' if move else b'copy\n')
+    if changed:
+        row['ID'] = 'replacement'
+        source.write_bytes(b'other')
+        display_current_selection()
+    else:
+        # In-app profiles may refresh their token while the offer is active.
+        config.write_text(f'[oc_clipboard]\ntype = {kind}\ntoken = renewed\n')
+    result = QSignalSpy(window.operation_finished)
+    window.activate(right)
+    window.paste_clipboard()
+    wait(app, lambda: result.count() == 1)
+    target = right.directory / source.name
+    if changed:
+        assert str(result.at(0)[0]) == cloud_trash.CHANGED
+        assert not target.exists() and source.read_bytes() == b'other'
+        assert clipboard.mimeData().hasFormat(DRIVE_OFFER)
+    else:
+        assert result.at(0)[0] is None
+        assert target.read_bytes() == b'first'
+        if move:
+            assert not source.exists()
+            current = clipboard.mimeData()
+            assert current is None or not current.hasFormat(DRIVE_OFFER)
+        else:
+            assert source.read_bytes() == b'first'
+
+
 def select_workspace_document(window, monkeypatch):
     from opencommander import online_ui
     from opencommander.filesystem import Entry

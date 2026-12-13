@@ -44,7 +44,7 @@ class TransferStore:
 
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False,
                drop=None, exports=None, drive_files=None, drive_folders=None, native_move=False, target_config=None,
-               replacements=None, archive=None, extraction=None, identifier=None):
+               replacements=None, archive=None, extraction=None, identifier=None, cloud_sources=None):
         if identifier is not None and (extraction is None or uuid.UUID(identifier).hex != identifier):
             raise ValueError('Invalid extracted archive job identifier')
         job = dict(id=identifier or uuid.uuid4().hex, created=time.time(), status='queued',
@@ -70,6 +70,8 @@ class TransferStore:
             job['drive_files'] = drive_files
         if drive_folders:
             job['drive_folders'] = drive_folders
+        if cloud_sources:
+            job['cloud_sources'] = cloud_sources
         if native_move:
             job['native_move'] = True
             job['target_config'] = target_config
@@ -119,6 +121,7 @@ class TransferStore:
             return json.loads(row[0]) if row else None
 
     def save_drive_tree(self, identifier, root, tree):
+        # Keep the existing table format for trees obtained from any cloud provider.
         with self.lock, self.connection() as db:
             db.execute('INSERT INTO drive_trees VALUES (?, ?, ?)', (identifier, root, json.dumps(tree)))
 
