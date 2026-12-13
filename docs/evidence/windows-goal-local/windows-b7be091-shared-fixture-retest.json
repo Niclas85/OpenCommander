@@ -1,0 +1,86 @@
+{
+  "product_commit": "b7be091",
+  "application_code_changed": false,
+  "test_fixtures_corrected": [
+    "Use an isolated saved cloud profile and a matching backend section so the shared auth test reaches the provider error after checking the local account identity.",
+    "Accept the bytes-progress callback in the stable-snapshot test double, as FileEngine.record passes it before checking stable verification."
+  ],
+  "windows": {
+    "passed": 11,
+    "junit_sha256": "4152d1fae323ef2337ccc02a937cc6146bf7705482ff4d1ae53893c574023892",
+    "tests": [
+      {
+        "name": "test_all_cloud_backends_error_recovery_and_cancellation[drive]",
+        "seconds": 0.298
+      },
+      {
+        "name": "test_all_cloud_backends_error_recovery_and_cancellation[onedrive]",
+        "seconds": 0.612
+      },
+      {
+        "name": "test_all_cloud_backends_error_recovery_and_cancellation[dropbox]",
+        "seconds": 0.256
+      },
+      {
+        "name": "test_all_cloud_backends_error_recovery_and_cancellation[iclouddrive]",
+        "seconds": 0.262
+      },
+      {
+        "name": "test_loopback_pkce_checks_state_and_exchanges_code_without_secret[onedrive]",
+        "seconds": 0.045
+      },
+      {
+        "name": "test_loopback_pkce_checks_state_and_exchanges_code_without_secret[dropbox]",
+        "seconds": 0.021
+      },
+      {
+        "name": "test_loopback_rejects_ambiguous_callbacks_without_ending_sign_in[onedrive]",
+        "seconds": 0.012
+      },
+      {
+        "name": "test_loopback_rejects_ambiguous_callbacks_without_ending_sign_in[dropbox]",
+        "seconds": 0.012
+      },
+      {
+        "name": "test_cancel_closes_loopback_even_when_client_sends_incomplete_request",
+        "seconds": 0.506
+      },
+      {
+        "name": "test_browser_backend_exits_when_windows_owner_is_terminated",
+        "seconds": 0.322
+      },
+      {
+        "name": "test_managed_fuse_record_waits_for_stable_verification",
+        "seconds": 0.069
+      }
+    ]
+  },
+  "wsl_ubuntu": {
+    "passed": 5,
+    "junit_sha256": "499674af2c8233193380ea975430345faa0b8f6a5302060531ed6a5dabca7136",
+    "tests": [
+      {
+        "name": "test_all_cloud_backends_error_recovery_and_cancellation[drive]",
+        "seconds": 0.131
+      },
+      {
+        "name": "test_all_cloud_backends_error_recovery_and_cancellation[onedrive]",
+        "seconds": 0.047
+      },
+      {
+        "name": "test_all_cloud_backends_error_recovery_and_cancellation[dropbox]",
+        "seconds": 0.045
+      },
+      {
+        "name": "test_all_cloud_backends_error_recovery_and_cancellation[iclouddrive]",
+        "seconds": 0.052
+      },
+      {
+        "name": "test_managed_fuse_record_waits_for_stable_verification",
+        "seconds": 0.116
+      }
+    ]
+  },
+  "windows_test_environment": "CPython 3.12.10, Pytest 9.1.1, offscreen Qt, project source on PYTHONPATH, bundled rclone on PATH.",
+  "manual_acceptance_status_changed": false
+}

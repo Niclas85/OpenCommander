@@ -738,3 +738,7 @@ Die entpackte EXE b7be091 zeigte «In den Papierkorb legen» für die eigene Dat
 ### Native Windows-App-Auswahl im aktuellen Paket (FILE-10)
 
 Die entpackte EXE b7be091 zeigte nach «Open with» die native App-Auswahl für die Test-PNG mit Paint und «Nur einmal». Die Computersteuerung bot den sichtbaren Windows-Dialog nicht als separates Fenster an. Der Klick über das Hauptfenster schloss ihn, ohne Paint zu starten. Beide Datei-SHA-256 und die Fingerabdrücke der Windows-Standardzuordnungen für PNG und TXT stimmten vor und nach dem Versuch. Das OpenCommander-Testfenster ist geschlossen. [Testbeleg](../evidence/windows-goal-local/file-10-windows-picker-b7be091-retest.json)
+
+### Gemeinsame Prüfungen für Cloud-Fehler und stabile Verifikation
+
+Vier automatisierte Cloud-Fälle erreichten die erwartete Anbieterantwort erst mit einem registrierten Testprofil und passender isolierter Backend-Konfiguration. Der Testdoppel für die stabile Verifikation akzeptiert jetzt auch den Fortschrittsparameter. Mit der Build-Umgebung bestanden 11 gezielte Windows-Tests, darunter Browser-Rückrufe und die Prozessbindung beim Windows-Job-Objekt. Fünf gemeinsame Fälle bestanden in Ubuntu unter WSL. Der Anwendungscode bleibt auf b7be091. Diese Ergebnisse ändern die manuelle Abnahmematrix nicht. [Testbeleg](../evidence/windows-goal-local/windows-b7be091-shared-fixture-retest.json)

@@ -99,8 +99,10 @@ def test_external_list_and_share_use_same_config_and_remote_root(tmp_path, monke
 
 @pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'iclouddrive'])
 def test_all_cloud_backends_error_recovery_and_cancellation(tmp_path, monkeypatch, kind):
-    main = SimpleNamespace(state_dir=tmp_path / 'state')
     profile = dict(id='oc_fixture', kind=kind)
+    main = SimpleNamespace(state_dir=tmp_path / 'state', online_profiles=[profile])
+    config = online_ui.private_config(main.state_dir)
+    config.write_text(f"[oc_fixture]\ntype = {kind}\n", encoding='utf-8')
     script = tmp_path / 'rclone'
     script.write_text('#!/usr/bin/python3\nimport sys\nprint("couldn\'t decrypt password: PRIVATE_FIXTURE",file=sys.stderr)\nsys.exit(1)\n')
     script.chmod(0o700)
