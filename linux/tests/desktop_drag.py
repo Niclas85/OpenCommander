@@ -44,7 +44,7 @@ def nodes(node):
         return
 
 
-def point(application, name):
+def bounds(application, name):
     visible_text = set()
 
     def find():
@@ -58,8 +58,7 @@ def point(application, name):
                         if label == name and node.getState().contains(pyatspi.STATE_SHOWING):
                             box = node.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
                             if box.width > 0 and box.height > 0 and box.x >= 0 and box.y >= 0:
-                                x = box.width // 2 if application == 'thunar' else min(24, box.width // 2)
-                                return box.x + x, box.y + box.height // 2
+                                return box
                     except (GLib.Error, LookupError, RuntimeError, NotImplementedError):
                         continue
         return None
@@ -68,6 +67,11 @@ def point(application, name):
         return until(f'{name!r} in {application}', find)
     except AssertionError as error:
         raise AssertionError(f'{error}. Visible labels: {sorted(visible_text)[:80]}') from error
+
+
+def point(application, name):
+    box = bounds(application, name)
+    return box.x + min(24, box.width // 2), box.y + box.height // 2
 
 
 def window(title):
@@ -102,17 +106,30 @@ def xdnd_owner():
         x11.XCloseDisplay(display)
 
 
-def selection(application):
-    selected = set()
+def thunar_shows(prefix):
     for app in pyatspi.Registry.getDesktop(0):
-        if app and application in app.name.casefold():
+        if app and 'thunar' in app.name.casefold():
             for node in nodes(app):
                 try:
-                    if node.name and node.getState().contains(pyatspi.STATE_SELECTED):
-                        selected.add(node.name)
+                    if node.name.startswith(prefix) and node.getState().contains(pyatspi.STATE_SHOWING):
+                        return True
                 except (GLib.Error, LookupError, RuntimeError):
                     continue
-    return sorted(selected)
+    return False
+
+
+def select_thunar_icon(name, box):
+    # Thunar's icon view may omit individual icons from AT-SPI. Locate the
+    # icon using its visible selection status after a physical click.
+    for dy in range(24, min(box.height - 8, 180), 24):
+        for dx in range(26, min(box.width - 8, 225), 30):
+            hit = box.x + dx, box.y + dy
+            mouse(hit)
+            command('xdotool', 'click', '1')
+            time.sleep(0.07)
+            if thunar_shows(f'"{name}"'):
+                return hit
+    raise AssertionError(f'Could not select Thunar icon {name!r}')
 
 
 def drag(source, target, modifier=None):
@@ -215,24 +232,21 @@ def exercise(program, output, report):
         command('xdotool', 'windowactivate', '--sync', thunar_id)
         command('xdotool', 'key', 'ctrl+1')
         try:
-            alpha = point('thunar', 'Alpha.txt')
+            icon_view = bounds('thunar', 'Icon view')
+            alpha = select_thunar_icon('Alpha.txt', icon_view)
             target = point('opencommander', 'Target.txt')
-            mouse(alpha)
-            command('xdotool', 'click', '1', 'key', 'ctrl+a')
-            until('both Thunar fixtures selected', lambda: {'Alpha.txt', 'Bravo.txt'} <= set(selection('thunar')))
+            command('xdotool', 'key', 'ctrl+a')
+            until('both Thunar fixtures selected', lambda: thunar_shows('Selection: 2 files'))
             verify_transfer(report, 'Thunar → OpenCommander, two files with Ctrl', thunar, right,
                             ('Alpha.txt', 'Bravo.txt'), lambda: drag(alpha, target, 'Control_L'))
             # New filename prevents a previous successful copy from satisfying the move check.
             (thunar / 'Shift move.txt').write_bytes(b'move fixture\n')
-            shift_source = point('thunar', 'Shift move.txt')
-            mouse(shift_source)
-            command('xdotool', 'click', '1')
-            until('Shift fixture selected', lambda: 'Shift move.txt' in selection('thunar'))
+            command('xdotool', 'windowactivate', '--sync', thunar_id)
+            shift_source = select_thunar_icon('Shift move.txt', icon_view)
             verify_transfer(report, 'Thunar → OpenCommander with Shift', thunar, right, ('Shift move.txt',),
                             lambda: drag(shift_source, point('opencommander', 'Target.txt'), 'Shift_L'), moved=True)
             command('xdotool', 'windowactivate', '--sync', commander_id)
-            thunar_file = point('thunar', 'Alpha.txt')
-            empty_thunar_area = thunar_file[0], thunar_file[1] + 270
+            empty_thunar_area = icon_view.x + icon_view.width // 2, icon_view.y + icon_view.height * 3 // 4
             verify_transfer(report, 'OpenCommander → Thunar', left, thunar, ('Export.txt',),
                             lambda: drag(point('opencommander', 'Export.txt'), empty_thunar_area))
             report['result'] = 'passed' if all(case['result'] == 'passed' for case in report['cases']) else 'failed'
