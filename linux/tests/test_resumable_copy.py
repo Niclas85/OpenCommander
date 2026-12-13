@@ -1090,6 +1090,59 @@ def test_cancelled_published_cloud_folder_keeps_its_copy_intent(fixture, monkeyp
     assert record['snapshot'] == resumable_copy.recorded_snapshot(record, target)
 
 
+def test_cloud_replace_can_resume_after_cancel_stops_before_publication(fixture, monkeypatch):
+    from hashlib import sha256
+    from opencommander import cloud_trash, resumable_copy
+
+    engine, left, right = fixture
+    source, target = left / 'tree', right / 'tree'
+    stage = right / '.OpenCommanderTransfer-proof'
+    staged, backup = stage / 'payload', stage / 'previous'
+    for path in (source, staged, backup):
+        path.mkdir(parents=True)
+    content = b'new data'
+    (source / 'new').write_bytes(content)
+    (staged / 'new').write_bytes(content)
+    (backup / 'old').write_bytes(b'previous data')
+    job = engine.transfers.create([source], right, 'replace', move=True)
+    target_proof = {'identity': 'account', 'version': ['staged-id', True]}
+    old_proof = {'identity': 'account', 'version': ['previous-id', True]}
+    proof = {'target': target_proof, 'previous': old_proof}
+    job.update(roots=[dict(status='publishing', source=str(source), target=str(target),
+                           staging=str(stage), provider_publication=proof)])
+    engine.transfers.save(job)
+    engine.transfers.checkpoint(job['id'], 0, '.', {
+        'source': resumable_copy.signature(source.stat()), 'complete': True, 'children': ['new'],
+    })
+    engine.transfers.checkpoint(job['id'], 0, 'new', {
+        'source': resumable_copy.signature((source / 'new').stat()), 'complete': True,
+        'digest': sha256(content).hexdigest(),
+    })
+    receipts = {staged: target_proof, backup: old_proof}
+    monkeypatch.setattr(cloud_trash, '_drive_history_main', lambda *args: object())
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt',
+                        lambda main, path, *args, **kwargs: receipts.get(path))
+
+    with pytest.raises(SafetyError, match='Previous version backed up'):
+        discard(engine, job['id'])
+    blocked = engine.transfers.get(job['id'])
+    assert blocked['status'] == 'blocked' and not resumable_copy.has_pending_discard(blocked)
+    assert not engine.history and not target.exists()
+
+    receipts[backup] = {'identity': 'account', 'version': ['unrelated-id', True]}
+    assert not resumable_copy.resume_unfinished_cloud_replacement(engine, blocked, proof)
+    assert not target.exists()
+    receipts[backup] = old_proof
+
+    assert resumable_copy.resume_unfinished_cloud_replacement(engine, blocked, proof)
+    saved, = engine.transfers.jobs()
+    assert saved['roots'][0]['status'] == 'published'
+    assert saved['roots'][0]['backup'] == str(backup)
+    assert not staged.exists()
+    assert (target / 'new').read_bytes() == (source / 'new').read_bytes() == content
+    assert (backup / 'old').read_bytes() == b'previous data'
+
+
 def test_move_pause_during_source_cleanup_resumes_remaining_files(fixture, monkeypatch):
     import opencommander.resumable_copy as copies
     engine, source, target = fixture
