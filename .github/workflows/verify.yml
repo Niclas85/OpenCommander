@@ -121,6 +121,17 @@ jobs:
             dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
             /usr/bin/python3 linux/tests/desktop_acceptance.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
             "$EXTRACTED/opencommander/opencommander" linux/build/desktop-acceptance
+      - name: Test real modifier keys during in-app dragging
+        if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        timeout-minutes: 2
+        env:
+          EXTRACTED: ${{ steps.linux_desktop.outputs.path }}
+        run: |
+          mkdir "$EXTRACTED/modifier-config" "$EXTRACTED/modifier-data"
+          XDG_CONFIG_HOME="$EXTRACTED/modifier-config" XDG_DATA_HOME="$EXTRACTED/modifier-data" \
+            dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+            /usr/bin/python3 linux/tests/desktop_acceptance.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
+            "$EXTRACTED/opencommander/opencommander" linux/build/desktop-modifiers --drag-modes
       - name: Test native archive and image drags in the extracted app
         if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
         timeout-minutes: 5
@@ -146,6 +157,7 @@ jobs:
           path: |
             linux/build/desktop-drag/
             linux/build/desktop-acceptance/
+            linux/build/desktop-modifiers/
             linux/build/desktop-exports/
             linux/artifacts/OpenCommander-linux-x86_64.verification.json
       - name: Verify user installation and Linux folder associations
@@ -189,7 +201,7 @@ jobs:
           XDG_CONFIG_HOME="$EXTRACTED/limits-config" XDG_DATA_HOME="$EXTRACTED/limits-data" \
             dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
             /usr/bin/python3 linux/tests/desktop_acceptance.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
-            "$EXTRACTED/opencommander/opencommander" linux/build/desktop-limits "$volume"
+            "$EXTRACTED/opencommander/opencommander" linux/build/desktop-limits --volume "$volume"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
         with:
@@ -210,6 +222,7 @@ jobs:
             linux/build/pytest.xml
             linux/build/desktop-drag/
             linux/build/desktop-acceptance/
+            linux/build/desktop-modifiers/
             linux/build/desktop-exports/
             linux/build/desktop-installation/
             linux/build/desktop-limits/

@@ -1,5 +1,6 @@
 """Exercise local acceptance cases in the extracted Linux application on X11."""
 
+import argparse
 import hashlib
 import json
 import os
@@ -8,7 +9,6 @@ from datetime import datetime
 from pathlib import Path
 import sqlite3
 import subprocess
-import sys
 import tempfile
 import time
 import traceback
@@ -149,7 +149,7 @@ def local_drag_modes(observation, root, profile, output, identifier):
     observation['gestures'] = []
 
     def saved_history():
-        return json.loads(history_file.read_text(encoding='utf-8'))['history']
+        return json.loads(history_file.read_text(encoding='utf-8'))['history'] if history_file.is_file() else []
 
     def center(area):
         return area.x + min(26, area.width // 2), area.y + area.height // 2
@@ -911,7 +911,7 @@ def history_image_operation(observation, root, profile, output, main_window):
                        details_sha256=hashlib.sha256(detail_screenshot.read_bytes()).hexdigest())
 
 
-def exercise(program, output, report, volume=None):
+def exercise(program, output, report, *, volume=None, drag_modes=False):
     with tempfile.TemporaryDirectory(prefix='OpenCommander local X11 ') as tmp, ExitStack() as stack:
         root = Path(tmp)
         profile, source, destination = (root / name for name in ('profile', 'Source', 'Destination'))
@@ -949,13 +949,13 @@ def exercise(program, output, report, volume=None):
             if volume is not None:
                 record(report, 'FILE-11', lambda row: copy_failures(row, root, profile, output, identifier, volume))
                 return
+            if drag_modes:
+                record(report, 'FILE-03', lambda row: local_drag_modes(row, root, profile, output, identifier))
+                return
             record(report, 'FILE-01', lambda row:
                    hotkey_transfer(row, source, destination, profile, ('Copy folder', 'Copy regular.txt'), False, output))
             record(report, 'FILE-04/F6', lambda row:
                    hotkey_transfer(row, source, destination, profile, ('Move folder', 'Move regular.txt'), True, output))
-            record(report, 'FILE-03', lambda row: local_drag_modes(row, root, profile, output, identifier))
-            navigate_to(source)
-            navigate_to(destination, 'right')
             record(report, 'NAV-03', lambda row: parent_navigation(row, source, source / 'Nav-A'))
             record(report, 'NAV-04', lambda row: history_navigation(row, source))
             record(report, 'NAV-08', lambda row: hidden_refresh(row, source, source / '.hidden fixture.txt'))
@@ -989,8 +989,15 @@ def exercise(program, output, report, volume=None):
 
 
 def main():
-    archive, program, output = (Path(value).resolve() for value in sys.argv[1:4])
-    volume = Path(sys.argv[4]).resolve() if len(sys.argv) == 5 else None
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('archive', type=Path)
+    parser.add_argument('program', type=Path)
+    parser.add_argument('output', type=Path)
+    focused = parser.add_mutually_exclusive_group()
+    focused.add_argument('--volume', type=Path)
+    focused.add_argument('--drag-modes', action='store_true')
+    args = parser.parse_args()
+    archive, program, output = (value.resolve() for value in (args.archive, args.program, args.output))
     output.mkdir(parents=True, exist_ok=True)
     with archive.open('rb') as stream:
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -998,8 +1005,9 @@ def main():
     report = {'commit': revision['commit'], 'package_sha256': digest, 'display': 'X11 (Xvfb + Openbox)',
               'result': 'failed', 'cases': []}
     try:
-        exercise(program, output, report, volume)
-        if all(case['result'] == 'passed' for case in report['cases']):
+        exercise(program, output, report, volume=args.volume.resolve() if args.volume else None,
+                 drag_modes=args.drag_modes)
+        if report['cases'] and all(case['result'] == 'passed' for case in report['cases']):
             report['result'] = 'passed'
     except Exception as error:
         report['failure'] = str(error)
