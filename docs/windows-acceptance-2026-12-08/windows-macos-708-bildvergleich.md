@@ -32,15 +32,15 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 66 | 0 | 10 | 22 | 202 | 0 |
-| 14 Build-708-Varianten | 2 | 0 | 2 | 10 | 0 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 119 | 0 | 8 | 42 | 131 | 0 |
+| 14 Build-708-Varianten | 7 | 0 | 1 | 6 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
 - Der vorige Windows-Regressionslauf zum Layoutstand `1ff9d5b` ergab 724 bestanden, 4 fehlgeschlagen und 8 übersprungen. Das kleine Fenster erhielt eine scrollbare Werkzeugleiste und eine begrenzte Transferüberschrift. Die Tests der Ziehvorschau berücksichtigen die Begrenzung am Fensterrand. Der Videotest bestand im gezielten Nachlauf. Der anschliessende gezielte Lauf ergab 9 bestanden. [Gesamtlauf](../../build/qa-macos-708-layout-20261211/windows-regression.xml) · [Gezielter Nachlauf](../../build/windows-708-offscreen-failures-recheck.xml)
 - Für physischen Medienwechsel fehlen zwei gesunde, entbehrliche Datenträger und Bedienung am Rechner. Für den echten Widerruf einer OneDrive-Anmeldung und die erneute Freigabe fehlt ein dedizierter, separat widerrufbarer Testzugang. Für pCloud-WebDAV fehlt die separate Zugangsdatenprüfung gegen den europäischen HTTPS-Endpunkt.
 - Die Windows-Computersteuerung kann einen Zieh-Endpunkt ausserhalb des Quellfensters nicht auslösen. Für die aktuelle EXE stehen deshalb echte Explorer-Ziehgesten in beiden Richtungen aus. Die internen Gesten sind davon getrennt geprüft. [Explorer-Protokoll](windows-explorer-smb-nachtest.md)
 
-[158 Windows-Fälle](windows-acceptance-cases.csv) · [300 historische Regressionen](windows-mac-regressions-nachtest.csv)
+[158 Windows-Fälle](windows-acceptance-cases.csv) · [300 historische Regressionen](windows-mac-regressions-nachtest.csv) · [Aktuelle Build-708-Varianten](windows-build-708-varianten.csv) · [Paket- und Bildprüfung](../evidence/windows-goal-local/windows-b7be091-package-and-reference-audit.json)
 
 ## Prüfläufe mit c99c270
 

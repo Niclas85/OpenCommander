@@ -1,0 +1,38 @@
+{
+  "commit": "b7be091",
+  "files": 677,
+  "zip_sha256": "49c90f60cd4b5e4185f07f869f611dd96e5e4451bfee0f8b3a51cbb35d45b26f",
+  "zip_bytes": 115369724,
+  "exe_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
+  "manifest_sha256": "cc4e66b205cf85ae4a075d24aca2501ca95b1bf24ced63e609e6e2961bdba5a1",
+  "all_zip_entries_match_unpacked_and_manifest": true,
+  "windows_screenshot_manifests": {
+    "4f0e047": {
+      "files": 21,
+      "manifest_sha256": "b28b29bf8b9b4b4ea68324a28288e8078481edd0a0339e9f73eebc1cd14a0317"
+    },
+    "2fc0c77": {
+      "files": 23,
+      "manifest_sha256": "d8215350cc46fd3f638f87dee9a9dd3df5f04c16f610c024c69459c3da69a47f"
+    }
+  },
+  "matrix_counts": {
+    "windows_158": {
+      "Bestanden": 127,
+      "Blockiert": 31
+    },
+    "historical_300": {
+      "Bereits behoben und nachgeprüft": 85,
+      "Nachgestellt, Fehler tritt nicht auf": 34,
+      "Teilbelegt": 42,
+      "Blockiert": 8,
+      "Nicht geprüft": 131
+    },
+    "build_708_14": {
+      "Bestanden": 7,
+      "Teilbelegt": 6,
+      "Blockiert": 1
+    }
+  },
+  "coverage_note": "Paket- und Bildprüfsummen belegen die ausgelieferten Dateien. Laufzeitnachweise und tatsächlich geprüfte Programmstände stehen pro Fall in den Matrizen."
+}
