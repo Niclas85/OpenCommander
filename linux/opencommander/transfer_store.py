@@ -122,6 +122,11 @@ class TransferStore:
                              (identifier, root, relative)).fetchone()
             return json.loads(row[0]) if row else None
 
+    def file_checkpoints(self, identifier, root):
+        with self.lock, self.connection() as db:
+            return {path: json.loads(data) for path, data in db.execute(
+                'SELECT path, data FROM files WHERE job=? AND root=?', (identifier, root))}
+
     def save_drive_tree(self, identifier, root, tree):
         # Keep the existing table format for trees obtained from any cloud provider.
         with self.lock, self.connection() as db:

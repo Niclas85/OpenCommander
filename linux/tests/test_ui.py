@@ -30,6 +30,22 @@ def wait(app, predicate, timeout=None):
     raise AssertionError('Timed out waiting for desktop event')
 
 
+def published_provider_rows(directory, recursive=False):
+    from hashlib import sha256
+
+    paths = directory.rglob('*') if recursive else directory.iterdir()
+    rows = []
+    for path in paths:
+        relative = path.relative_to(directory)
+        if any(part.startswith('.OpenCommanderTransfer-') for part in relative.parts):
+            continue
+        folder = path.is_dir()
+        rows.append(dict(Name=path.name, Path=relative.as_posix(), ID='published:' + str(path),
+                         IsDir=folder, Size=-1 if folder else path.stat().st_size,
+                         Hashes={} if folder else {'SHA-256': sha256(path.read_bytes()).hexdigest()}))
+    return rows
+
+
 @pytest.fixture
 def window(tmp_path, app):
     left, right = tmp_path / 'left', tmp_path / 'right'
@@ -3072,6 +3088,7 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
                      dict(item, ID='other-id', Name='Sample (2).txt', Path='Sample (2).txt')])
 
     offline = None
+    published = False
 
     def query(command, *_args, **_kwargs):
         nonlocal offline
@@ -3081,7 +3098,7 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         if command[-1] == 'oc_transfer:':
             return [folder]
         assert command[-1] == 'oc_transfer:Folder'
-        return list(rows)
+        return published_provider_rows(destination) if published else list(rows)
 
     def invoke(action, request):
         assert action == 'transfer-conflicts'
@@ -3099,8 +3116,10 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
     paused = False
 
     def report(engine, phase, name=''):
-        nonlocal offline, paused
+        nonlocal offline, paused, published
         original_report(engine, phase, name)
+        if phase == 'verifying_provider':
+            published = True
         if phase == 'publishing':
             if scenario == 'changed_item':
                 item['ID'] = 'new-id'
@@ -6578,16 +6597,25 @@ def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, 
                 return self.returncode
 
         monkeypatch.setattr(cloud_read, 'subprocess', SimpleNamespace(Popen=Download, DEVNULL=subprocess.DEVNULL))
+    published = False
+
+    def query(command, *_args, **_kwargs):
+        if published and command[-1] == 'oc_zip:Test':
+            return published_provider_rows(folder)
+        return remote[command[-1]]
+
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone-fixture')
-    monkeypatch.setattr(cloud_trash.cloud_listing, 'query',
-                        lambda command, cancel, deadline, **_kwargs: remote[command[-1]])
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
     monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *_args, **_kwargs: (str(target), 'ZIP'))
     monkeypatch.setattr(window, 'transfer_conflict_choice', lambda *_: 'replace')
 
     first_upload = threading.Event()
     report = FileEngine.report_transfer
     def interrupt_publication(engine, phase, name=''):
+        nonlocal published
         report(engine, phase, name)
+        if phase == 'verifying_provider':
+            published = True
         if phase == 'publishing' and not first_upload.is_set():
             first_upload.set()
             assert engine.cancel.wait(5)
@@ -6701,8 +6729,16 @@ def test_extraction_to_online_destination_preserves_queue_and_undo(window, app, 
                     Hashes={'sha256': sha256(archive_bytes).hexdigest()})
     # The provider sees a conflicting folder which the mount's directory cache does not show.
     rows = {'oc_output:': [parent], 'oc_output:Output': [dict(Name='FOLDER.V1')], 'oc_input:': [archives]}
+    published = False
+
+    def query(command, *_args, **_kwargs):
+        if published and command[-1].startswith('oc_output:Output'):
+            path = command[-1].removeprefix('oc_output:Output').lstrip('/')
+            return rows.get(command[-1], []) + published_provider_rows(destination / path, '--recursive' in command)
+        return rows[command[-1]]
+
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
-    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda command, *_args, **_kwargs: rows[command[-1]])
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
     if online_source:
         config = online_ui.private_config(window.state_dir)
         config.write_text('[oc_input]\ntype = dropbox\n')
@@ -6739,7 +6775,10 @@ def test_extraction_to_online_destination_preserves_queue_and_undo(window, app, 
     cancel = case == 'cancel_after_publish'
 
     def hold(engine, phase, name=''):
+        nonlocal published
         report(engine, phase, name)
+        if phase == 'verifying_provider':
+            published = True
         if not held.is_set() and (phase, name) == (('verifying', 'A.txt') if cancel else ('publishing', 'Folder.v1')):
             held.set()
             assert engine.cancel.wait(5)

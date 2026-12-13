@@ -1,0 +1,120 @@
+"""Confirm published cloud objects independently of a filesystem mount."""
+import re
+import stat
+import subprocess
+import time
+
+from . import cloud_checksums, cloud_trash
+from .cloud_listing import provider_error
+from .operations import SafetyError
+
+
+UNCONFIRMED = ('Cloud-Zieldaten konnten nicht bestätigt werden. / '
+               'Could not verify the published cloud data.')
+TARGET_ALGORITHMS = {'drive': 'md5', 'onedrive': 'quickxor', 'dropbox': 'dropbox'}
+
+
+def target_scope(job):
+    for key in ('cloud_target', 'archive', 'extraction'):
+        if request := job.get(key):
+            return request['scope']
+    return None
+
+
+def server_sha256(engine, scope, relative):
+    flags = ['--drive-skip-gdocs=true'] if scope['kind'] == 'drive' else []
+    command = cloud_trash.provider_command(scope) + [
+        *flags, 'hashsum', 'sha256', '--download', '--max-depth', '1', '--',
+        cloud_trash.scoped_remote(scope, relative)]
+    deadline = time.monotonic() + 900
+    engine.check_cancel()
+    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True, encoding='utf-8',
+                          env=cloud_trash.environment()) as process:
+        try:
+            while True:
+                engine.check_cancel()
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(UNCONFIRMED)
+                try:
+                    output, error = process.communicate(timeout=.1)
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+            if process.returncode:
+                raise provider_error(error)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
+    match = re.fullmatch(r'([a-fA-F0-9]{64})  ([^\r\n]+)\r?\n?', output)
+    if match is None or match[2] != relative.rsplit('/', 1)[-1]:
+        raise SafetyError(UNCONFIRMED)
+    return match[1].lower()
+
+
+def published_tree(engine, scope, target, *, wait_for_visibility=False):
+    cloud_trash.verify_directory(scope, engine.cancel)
+    parent = scope['folder']
+    relative = '/'.join(filter(None, (parent, cloud_trash.relative_path(target.name))))
+    for delay in (0, .2, .6) if wait_for_visibility else (0,):
+        if delay:
+            engine.cancel.wait(delay)
+            engine.check_cancel()
+        stamp = cloud_trash.fresh_stamp(scope, parent, target.name, engine.cancel, allow_missing=True)
+        if stamp is not None:
+            break
+    else:
+        raise SafetyError(UNCONFIRMED)
+    stamp = ['', *stamp]
+    if not stamp[2]:
+        return relative, {'.': stamp}
+    rows = cloud_trash.fresh_rows(scope, relative, engine.cancel, recursive=True)
+    if len(rows) > cloud_trash.TREE_LIMIT:
+        raise SafetyError(UNCONFIRMED)
+    tree = cloud_trash.selection_tree(stamp, rows, engine.check_cancel, validate_stamp=lambda _stamp: None)
+    return relative, tree['stamps']
+
+
+def confirm_metadata(engine, scope, target, stamps):
+    if published_tree(engine, scope, target)[1] != stamps:
+        raise SafetyError(UNCONFIRMED)
+
+
+def verify(engine, job, index, target, scope):
+    checkpoints = engine.transfers.file_checkpoints(job['id'], index)
+    if not checkpoints:
+        raise SafetyError(UNCONFIRMED)
+    engine.transfer_metrics['provider_bytes_checked'] = sum(
+        root['size'] for root in job['roots'][:index] if root['status'] == 'done')
+    engine.report_transfer('verifying_provider', target.name)
+    relative, stamps = published_tree(engine, scope, target, wait_for_visibility=True)
+    if stamps.keys() != checkpoints.keys():
+        raise SafetyError(UNCONFIRMED)
+    downloaded = False
+    for path, checkpoint in checkpoints.items():
+        engine.check_cancel()
+        stamp = stamps[path]
+        mode, size, _ = checkpoint['source']
+        if not checkpoint.get('complete') or stamp[2] != stat.S_ISDIR(mode):
+            raise SafetyError(UNCONFIRMED)
+        if stamp[2]:
+            continue
+        if not stat.S_ISREG(mode) or size != stamp[3]:
+            raise SafetyError(UNCONFIRMED)
+        expected = {'sha256': checkpoint['digest'], **checkpoint.get('target_hashes', {})}
+        for algorithm, checksum in expected.items():
+            if observed := cloud_checksums.checksum_value(stamp[5], algorithm):
+                if observed != checksum:
+                    raise SafetyError(UNCONFIRMED)
+                break
+        else:
+            file = relative if path == '.' else relative + '/' + path
+            if server_sha256(engine, scope, file) != expected['sha256']:
+                raise SafetyError(UNCONFIRMED)
+            downloaded = True
+        engine.transfer_metrics['provider_bytes_checked'] += size
+        engine.report_transfer('verifying_provider', target.name if path == '.' else path)
+    if downloaded:
+        confirm_metadata(engine, scope, target, stamps)
+    return stamps

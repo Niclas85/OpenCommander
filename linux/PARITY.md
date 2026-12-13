@@ -320,6 +320,23 @@ Starttest bestand. Die Paketabnahme für CLOUD-03 steht aus.
 [Dropbox Content Hash](https://docs.dropboxapi.com/dropbox-api/docs/technical-reference/content-hash)
 [rclone-Feldnamen](https://rclone.org/commands/rclone_lsjson/)
 
+Nach dem Veröffentlichen an einem direkt verbundenen Cloud-Ziel prüft
+die Warteschlange dessen Dateinamen, Ordner und Inhalte unabhängig von
+der lokalen Einbindung. Sie vergleicht die Anbieterprüfsumme mit dem
+gespeicherten Übertragungsbeleg. Wenn der Anbieter keine passende
+Prüfsumme liefert, liest rclone das Online-Objekt für die SHA-256-Prüfung
+zurück. Das gilt für Kopien, kopierbasierte Verschiebungen und
+ZIP-/Entpack-Uploads. Bis zur Bestätigung bleiben die Quelle und eine
+vorhandene Konfliktsicherung erhalten. Beim Fortsetzen werden schon
+veröffentlichte Dateien geprüft und die Kopie bleibt am Ziel bestehen.
+Die Tests für CLOUD-12 verwenden simulierte Anbieterantworten. Der
+rclone-Aufruf wurde separat mit einer leeren und einer kleinen lokalen
+Datei geprüft. Auf macOS bestanden 377 gezielte Tests der Linux-Sammlung
+und 319 Tests der gemeinsamen Windows-Sammlung. Sieben Windows-Fälle
+wurden übersprungen. Der Qt-Starttest bestand. Die Live-Prüfungen im
+Linux-Paket und mit externem Writeback-Mount stehen aus.
+[rclone hashsum](https://rclone.org/commands/rclone_hashsum/)
+
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
 prüften echte Testarchive die Dateigrösse, die Ordnerinhalte, TAR-Zeitstempel

@@ -13,11 +13,12 @@ import stat
 import tempfile
 import time
 
-from . import cloud_checksums
+from . import cloud_checksums, cloud_readback
 from .operations import (Cancelled, ConflictChanged, SafetyError, exists, selected_roots,
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot)
 from .transfer_store import mount_identity, same_volume, verify_drop
 from .platform_support import is_link, canonical_path
+from .provider_mounts import same_mount
 
 
 def signature(info):
@@ -35,10 +36,11 @@ def open_regular(path, flags):
     return fd
 
 
-def copy_digests(algorithm):
+def copy_digests(*algorithms):
     digests = {'sha256': hashlib.sha256()}
-    if algorithm and algorithm != 'sha256':
-        digests[algorithm] = cloud_checksums.new_digest(algorithm)
+    for algorithm in algorithms:
+        if algorithm and algorithm not in digests:
+            digests[algorithm] = cloud_checksums.new_digest(algorithm)
     return digests
 
 
@@ -174,7 +176,9 @@ def copy_file(engine, source, target):
             if pending_proof is not None:
                 saved.update(provider_algorithm=algorithm, provider_digest=expected)
         else:
-            digests = copy_digests(algorithm)
+            scope = cloud_readback.target_scope(job)
+            target_algorithm = cloud_readback.TARGET_ALGORITHMS.get(scope['kind']) if scope is not None else None
+            digests = copy_digests(algorithm, target_algorithm)
             offset = 0
             with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
                 if exists(target):
@@ -229,7 +233,7 @@ def copy_file(engine, source, target):
                                              getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0), 0o600)
                             else:
                                 fd = open_regular(target, os.O_WRONLY | os.O_TRUNC)
-                            digests = copy_digests(algorithm)
+                            digests = copy_digests(algorithm, target_algorithm)
                             offset = 0
                             engine.compatibility_warnings.add(
                                 'rclone: Unvollständige Datei beim Fortsetzen neu geschrieben; fertige Dateien erhalten / '
@@ -250,6 +254,8 @@ def copy_file(engine, source, target):
                     raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
             engine.copy_metadata(source, target)
             saved['digest'] = digests['sha256'].hexdigest()
+            if target_algorithm:
+                saved['target_hashes'] = {target_algorithm: digests[target_algorithm].hexdigest()}
             if expected is not None:
                 if digests[algorithm].hexdigest() != expected:
                     raise SafetyError(CHANGED)
@@ -340,16 +346,19 @@ def remove_move_backup(engine, job, index, path, origin):
         path.unlink()
 
 
-def finish_move(engine, job, index, root, operation, guards):
+def finish_move(engine, job, index, root, operation, guards, scope=None):
     source, target = Path(root['source']), Path(root['target'])
     record = next(row for row in operation['records'] if row['destination'] == str(target))
     if root['status'] == 'published':
         if record['snapshot'] is None:
             raise SafetyError('Ziel nicht verifizierbar; Quelle bleibt erhalten / Unverifiable target; source retained')
+        receipt = cloud_readback.verify(engine, job, index, target, scope) if scope is not None else None
         verify_move_source(engine, job, index, source)
         if version := job.get('cloud_sources', {}).get(str(source)):
             from .cloud_read import verify_transfer
             verify_transfer(version, engine.source_tree, engine.cancel, engine.check_cancel)
+        if receipt is not None:
+            cloud_readback.confirm_metadata(engine, scope, target, receipt)
         engine.check_cancel()
         verify_mounts(guards)
         container = Path(tempfile.mkdtemp(prefix='.OpenCommanderMove-', dir=source.parent))
@@ -362,6 +371,8 @@ def finish_move(engine, job, index, root, operation, guards):
             record['source_backup'] = root['source_backup']
             engine.save()
         engine.transfers.save(job)
+    elif scope is not None:
+        cloud_readback.verify(engine, job, index, target, scope)
     backup = Path(root['source_backup'])
     if backup.parent.parent != source.parent or not backup.parent.name.startswith('.OpenCommanderMove-') or backup.name != source.name or is_link(backup.parent):
         raise SafetyError('Ungültiger Verschiebe-Zwischenstand / Invalid move recovery path')
@@ -537,6 +548,7 @@ def transfer(engine, identifier):
         drive_folders = job.get('drive_folders', {})
         cloud_sources = job.get('cloud_sources', {})
         cloud_target = job.get('cloud_target')
+        destination_scope = cloud_readback.target_scope(job)
         native_move = job.get('native_move') is True
         drive_roots = exports.keys() | drive_folders.keys()
         if ((native_move and (not move or not drive_roots or not drive_roots.issubset(job['sources']) or
@@ -718,7 +730,8 @@ def transfer(engine, identifier):
                     stage = Path(tempfile.mkdtemp(prefix='.OpenCommanderTransfer-', dir=directory))
                 root.update(status='copying', staging=str(stage), target=str(target))
                 store.save(job)
-                if move and not retain_drive and replacement is None and not exists(target):
+                if (move and not retain_drive and replacement is None and not exists(target) and
+                        (destination_scope is None or same_mount(source, target))):
                     verify_mounts(active_guards)
                     if drop is not None:
                         verify_drop(drop, directory, (source,), guards=guards_by_path)
@@ -832,8 +845,13 @@ def transfer(engine, identifier):
                     pin = dict(pin, folder_digest=google_documents.descendant_digest(expected_tree))
                 engine.report_transfer('cleanup', source.name)
                 frozen = target if expected_tree is not None else read_source
-                google_relocation.retain_exported_source(engine, record, pin, frozen, f'{identifier}-{index}',
-                    lambda: native_destination(engine, job, index, root, operation, expected_tree))
+
+                def verify_target():
+                    native_destination(engine, job, index, root, operation, expected_tree)
+                    if destination_scope is not None:
+                        cloud_readback.verify(engine, job, index, target, destination_scope)
+
+                google_relocation.retain_exported_source(engine, record, pin, frozen, f'{identifier}-{index}', verify_target)
             else:
                 record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
                 if record is None:
@@ -849,9 +867,9 @@ def transfer(engine, identifier):
                     record['backup_snapshot'] = backup_proof
                     engine.save()
                 if move and root['status'] in ('published', 'cleanup'):
-                    if cloud_target is not None:
-                        cloud_trash.verify_directory(cloud_target['scope'], engine.cancel)
-                    finish_move(engine, job, index, root, operation, active_guards)
+                    finish_move(engine, job, index, root, operation, active_guards, destination_scope)
+                elif destination_scope is not None and root['status'] == 'published':
+                    cloud_readback.verify(engine, job, index, target, destination_scope)
             verify_mounts(active_guards)
             root['status'] = 'done'
             store.save(job)

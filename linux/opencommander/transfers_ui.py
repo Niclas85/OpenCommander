@@ -273,6 +273,7 @@ class TransferCard(QFrame):
                       'resuming': ('Gespeicherten Stand prüfen · kein erneutes Kopieren', 'Checking saved progress · not copying again'),
                       'checking_partial': ('Angefangene Datei prüfen', 'Checking partial file'),
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
+                      'verifying_provider': ('Online-Zieldaten prüfen', 'Verifying cloud destination data'),
                       'publishing': ('Zielordner übernehmen', 'Publishing destination'),
                       'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
                       'cleanup': ('Quelle bereinigen', 'Cleaning up source')}
@@ -290,8 +291,9 @@ class TransferCard(QFrame):
                 details = f'{label} · {human_size(count)} · {value["files_done"]} {"Dateien" if de else "files"}\n{value["name"]}'
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label}')
-            elif phase == 'verifying':
-                checked = min(total, value.get('verify_bytes_checked', 0))
+            elif phase in ('verifying', 'verifying_provider'):
+                counter = 'provider_bytes_checked' if phase == 'verifying_provider' else 'verify_bytes_checked'
+                checked = min(total, value.get(counter, 0))
                 check_percent = int(checked * 100 / total) if total else 0
                 self.progress.setValue(check_percent)
                 details = f'{label} · {check_percent}% · {human_size(checked)} / {human_size(total)}\n{value["name"]}'
