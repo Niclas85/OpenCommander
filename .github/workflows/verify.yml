@@ -208,6 +208,20 @@ jobs:
         with:
           name: OpenCommander-linux-copy-failures-evidence
           path: linux/build/desktop-limits/
+      - name: Test SFTP sign-in and transfers in the extracted app
+        if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        timeout-minutes: 4
+        env:
+          EXTRACTED: ${{ steps.linux_desktop.outputs.path }}
+        run: |
+          sudo apt-get install -y --no-install-recommends fuse3 openssh-server
+          bash linux/tests/run-desktop-sftp.sh "$EXTRACTED/opencommander/opencommander" \
+            linux/artifacts/OpenCommander-linux-x86_64.tar.gz linux/build/desktop-sftp
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        with:
+          name: OpenCommander-linux-sftp-evidence
+          path: linux/build/desktop-sftp/
       - name: Run automated Linux tests
         if: ${{ !cancelled() && steps.linux_runtime.outcome == 'success' }}
         run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
