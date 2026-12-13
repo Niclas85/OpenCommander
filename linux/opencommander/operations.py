@@ -762,7 +762,9 @@ class FileEngine:
                     raise UndoConflict('undo_target_changed', target)
                 if proof := record.get('cloud_creation'):
                     from .cloud_readback import confirm_metadata
+                    from .cloud_targets import verify_empty_creation
                     confirm_metadata(self, proof['scope'], target, proof['stamps'])
+                    verify_empty_creation(target, folder=proof['stamps']['.'][2])
                 if record.get('drive_source') and not record.get('drive_source_restored'):
                     from .google_relocation import restore_proof, verify_destination_scope
                     restore_proof(self, record['drive_source'], frozen=target)

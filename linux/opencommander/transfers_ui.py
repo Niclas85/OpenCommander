@@ -157,7 +157,7 @@ class TransferCard(QFrame):
         layout.addLayout(top)
         if archive := job.get('archive'):
             route = ', '.join(archive['inputs']) + ' → ' + str(Path(job['directory']) / archive['name'])
-        elif name := job.get('new_file'):
+        elif name := job.get('new_folder') or job.get('new_file'):
             route = str(Path(job['directory']) / name)
         else:
             route = ', '.join(job.get('extraction', {}).get('inputs', job['sources'])) + ' → ' + job['directory']
@@ -223,6 +223,7 @@ class TransferCard(QFrame):
             'cancelled': ('Abgebrochen', 'Cancelled'), 'blocked': ('Angehalten – Fehler · Details unten', 'Stopped – error · details below'),
             'complete': ('Abgeschlossen', 'Completed')}
         kind = self.manager.window.tr_key('extract' if self.job.get('extraction') else 'zip' if self.job.get('archive')
+                                          else 'new_folder' if self.job.get('new_folder')
                                           else 'new_file' if self.job.get('new_file')
                                           else 'move' if self.job.get('move') else 'copy')
         sources = self.job.get('extraction', {}).get('inputs', self.job['sources'])

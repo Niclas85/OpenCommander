@@ -169,7 +169,8 @@ def copy_file(engine, source, target):
             target.mkdir()
         for name in saved['children']:
             engine.copy_file(source / name, target / name)
-        engine.copy_metadata(source, target)
+        if 'new_folder' not in job:
+            engine.copy_metadata(source, target)
     elif stat.S_ISREG(info.st_mode):
         if saved['complete']:
             # Older journals may lack proof for a provider checksum that this
@@ -474,6 +475,8 @@ def new_operation(engine, job):
     elif archive := job.get('archive'):
         operation = engine.begin('zip')
         operation['inputs'] = archive['inputs']
+    elif 'new_folder' in job:
+        operation = engine.begin('mkdir')
     elif 'new_file' in job:
         operation = engine.begin('new_file')
     else:
@@ -518,7 +521,7 @@ def _discard(engine, identifier):
                 # Cancellation must not spend hours hashing an already published
                 # folder. Retain its history, but never allow unverified undo.
                 with engine.history_lock:
-                    source = root['target'] if 'archive' in job or 'new_file' in job else root['source']
+                    source = root['target'] if 'archive' in job or cloud_targets.creation_name(job) else root['source']
                     operation['records'].append(dict(source=source, destination=root['target'],
                         kind='move' if root['status'] == 'renamed' else 'copy', backup=root.get('backup'), snapshot=None, reverted=False))
                     engine.save()
@@ -534,7 +537,7 @@ def _discard(engine, identifier):
     dropbox_exports.clean_job(engine, job)
     zip_upload.clean(engine, job)
     extract_upload.clean(engine, job)
-    cloud_targets.clean_new_file(engine, job)
+    cloud_targets.clean_creation(engine, job)
     engine.transfers.delete(identifier)
 
 
@@ -557,7 +560,8 @@ def transfer(engine, identifier):
         drive_folders = job.get('drive_folders', {})
         cloud_sources = job.get('cloud_sources', {})
         cloud_target = job.get('cloud_target')
-        new_file = 'new_file' in job
+        creation = cloud_targets.creation_name(job)
+        creation_folder = 'new_folder' in job
         destination_scope = cloud_readback.target_scope(job)
         native_move = job.get('native_move') is True
         drive_roots = exports.keys() | drive_folders.keys()
@@ -578,8 +582,8 @@ def transfer(engine, identifier):
             raise SafetyError('The recovery profile cannot be a destination')
         if cloud_target is not None:
             cloud_trash.verify_directory(cloud_target['scope'], engine.cancel)
-        if new_file:
-            cloud_targets.prepare_new_file(engine, job)
+        if creation:
+            cloud_targets.prepare_creation(engine, job)
         if archive is not None:
             zip_upload.verify_target(job, engine.cancel)
             if job['roots'] is None or any(root['status'] != 'done' for root in job['roots']):
@@ -748,7 +752,7 @@ def transfer(engine, identifier):
                 exclusive_zip = archive is not None and job['conflict'] == 'fail'
                 if exclusive_zip and exists(preferred):
                     raise ConflictChanged('ZIP-Ziel ist inzwischen vorhanden. / A file now exists at the ZIP destination.')
-                if new_file:
+                if creation:
                     target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel, exclusive=True)
                 else:
                     target = preferred if exclusive_zip or (replace and source != preferred) else unique_path(directory, source.name)
@@ -801,16 +805,18 @@ def transfer(engine, identifier):
                     engine.deferred_copy_checks = None
                     engine.resuming_copy = None
                 engine.check_cancel()
-                if new_file or export_proof is not None:
+                if creation:
+                    cloud_targets.verify_empty_creation(stage / 'payload', folder=creation_folder)
+                    checkpoints = store.file_checkpoints(identifier, index)
+                    checkpoint = checkpoints.get('.', {})
+                    if (set(checkpoints) != {'.'} or not checkpoint.get('complete') or
+                            (not creation_folder and checkpoint.get('digest') != cloud_targets.EMPTY_DIGEST)):
+                        raise SafetyError(cloud_targets.CREATION_CHANGED)
+                if export_proof is not None:
                     copied = store.file(identifier, index, '.') or {}
-                    digest = cloud_targets.EMPTY_DIGEST if new_file else export_proof['sha256']
-                    if not copied.get('complete') or copied.get('digest') != digest:
-                        if new_file:
-                            message = 'Zwischenstand der neuen Datei geändert. / New-file staging changed.'
-                        elif archive is not None:
-                            message = 'Gespeichertes ZIP wurde geändert. / The saved ZIP changed.'
-                        else:
-                            message = 'Google-Export hat sich geändert. / Google export bytes changed.'
+                    if not copied.get('complete') or copied.get('digest') != export_proof['sha256']:
+                        message = ('Gespeichertes ZIP wurde geändert. / The saved ZIP changed.' if archive is not None else
+                                   'Google-Export hat sich geändert. / Google export bytes changed.')
                         raise SafetyError(message)
                 if drive_binding is not None:
                     google_documents.verify(drive_binding, engine.cancel, engine.check_cancel)
@@ -839,7 +845,7 @@ def transfer(engine, identifier):
                 if cloud_target is not None:
                     if replacement is None:
                         target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel,
-                                                         folder=folder, exclusive=new_file)
+                                                         folder=folder, exclusive=bool(creation))
                         root['target'] = str(target)
                     else:
                         replacement = cloud_targets.replacement_stamp(cloud_target, source, target, replacement)
@@ -864,6 +870,10 @@ def transfer(engine, identifier):
                     raise
                 root.update(status='published', backup=str(backup) if backup else None)
                 store.save(job)
+            elif root['status'] == 'published' and creation:
+                # An unconfirmed creation retries only readback. In particular,
+                # copying an empty directory would recreate a missing target.
+                cloud_targets.verify_empty_creation(target, folder=creation_folder)
             elif root['status'] == 'published' and not (retain_drive and drive_folder is not None):
                 # A pause during history verification already published this root.
                 engine.resuming_copy = (job, index, read_source)
@@ -896,15 +906,16 @@ def transfer(engine, identifier):
             else:
                 record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
                 cloud_creation = None
-                if new_file:
+                if creation:
                     stamps = cloud_readback.verify(engine, job, index, target, destination_scope)
+                    cloud_targets.verify_empty_creation(target, folder=creation_folder)
                     cloud_creation = dict(scope=destination_scope, stamps=stamps)
                     if record is not None and record.get('cloud_creation') != cloud_creation:
                         raise SafetyError(cloud_readback.UNCONFIRMED)
                 if record is None:
                     origin = extraction['artifacts'][str(source)]['origin'] if extraction is not None else (
-                        target if archive is not None or new_file else source)
-                    proof = {'cloud_creation': cloud_creation} if new_file else {}
+                        target if archive is not None or creation else source)
+                    proof = {'cloud_creation': cloud_creation} if creation else {}
                     engine.record(operation, origin, target,
                                   'move' if root['status'] == 'renamed' else 'copy', root.get('backup'),
                                   cancellable=True, **proof)
@@ -917,7 +928,7 @@ def transfer(engine, identifier):
                     engine.save()
                 if move and root['status'] in ('published', 'cleanup'):
                     finish_move(engine, job, index, root, operation, active_guards, destination_scope)
-                elif destination_scope is not None and root['status'] == 'published' and not new_file:
+                elif destination_scope is not None and root['status'] == 'published' and not creation:
                     cloud_readback.verify(engine, job, index, target, destination_scope)
             verify_mounts(active_guards)
             root['status'] = 'done'
@@ -929,7 +940,7 @@ def transfer(engine, identifier):
         dropbox_exports.clean_job(engine, job)
         zip_upload.clean(engine, job)
         extract_upload.clean(engine, job)
-        cloud_targets.clean_new_file(engine, job)
+        cloud_targets.clean_creation(engine, job)
         store.delete(identifier)
         return operation
     except Cancelled:

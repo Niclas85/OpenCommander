@@ -6866,23 +6866,34 @@ def test_blank_space_context_menu_activates_pane_and_offers_folder_actions(windo
     assert window.actions['trash'] not in actions
 
 
-def test_new_text_file_menu_action_creates_file_and_supports_undo(window, app, monkeypatch):
+@pytest.mark.parametrize('folder', [False, True])
+def test_local_creation_menu_action_supports_undo(window, app, monkeypatch, folder):
     from PySide6.QtWidgets import QInputDialog
-    assert window.actions['new_file'] in window.new_menu_button.menu().actions()
-    monkeypatch.setattr(QInputDialog,'getText',lambda *a,**kw:('Notizen.txt',True))
-    done=QSignalSpy(window.operation_finished)
-    window.actions['new_file'].trigger()
-    wait(app,lambda:done.count()==1)
+    action = window.actions['new_folder' if folder else 'new_file']
+    name = 'Notizen' if folder else 'Notizen.txt'
+    assert action in window.new_menu_button.menu().actions()
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *_a, **_kw: (name, True))
+    done = QSignalSpy(window.operation_finished)
+    action.trigger()
+    wait(app, lambda: done.count() == 1)
     assert done.at(0)[0] is None
-    target=window.active.directory/'Notizen.txt'
-    assert target.read_bytes()==b''
+    target = window.active.directory / name
+    if folder:
+        assert target.is_dir() and not list(target.iterdir())
+    else:
+        assert target.read_bytes() == b''
     window.actions['undo'].trigger()
-    wait(app,lambda:done.count()==2)
+    wait(app, lambda: done.count() == 2)
+    assert done.at(1)[0] is None
     assert not target.exists()
 
 
-@pytest.mark.parametrize('scenario', ['create', 'occupied', 'late_conflict', 'resume', 'undo_replaced', 'cancel'])
-def test_new_cloud_file_requires_provider_confirmation_and_exclusive_name(window, app, monkeypatch, scenario):
+@pytest.mark.parametrize(('folder', 'scenario'), [
+    (folder, scenario)
+    for folder in (False, True)
+    for scenario in ('create', 'occupied', 'late_conflict', 'resume', 'undo_replaced', 'cancel')
+] + [(True, 'undo_child'), (True, 'resume_removed'), (True, 'local_child_before_confirmation')])
+def test_cloud_creation_requires_provider_confirmation_and_exclusive_name(window, app, monkeypatch, folder, scenario):
     from PySide6.QtWidgets import QInputDialog
     from opencommander import cloud_trash, online_ui, resumable_copy, transfer_store, ui
     from opencommander.filesystem import Entry
@@ -6894,10 +6905,20 @@ def test_new_cloud_file_requires_provider_confirmation_and_exclusive_name(window
     online_ui.private_config(window.state_dir).write_text('[oc_newfile]\ntype = onedrive\n')
     mount = online_ui.mount_path(window.state_dir, profile['id'])
     mount.mkdir(parents=True)
-    target = mount / 'Notizen.txt'
-    visible = scenario != 'resume'
+    target = mount / ('Notizen' if folder else 'Notizen.txt')
+    action = 'new_folder' if folder else 'new_file'
+    restarting = scenario in ('resume', 'resume_removed')
+    visible = not restarting
     other_id = False
-    collisions = [dict(Name='NOTIZEN.TXT', Path='NOTIZEN.TXT', ID='prior', IsDir=False, Size=5)]
+    remote_child = False
+    occupied_name = target.name.upper()
+    collisions = [dict(Name=occupied_name, Path=occupied_name, ID='prior', IsDir=False, Size=5)]
+
+    def assert_empty():
+        if folder:
+            assert target.is_dir() and not list(target.iterdir())
+        else:
+            assert target.read_bytes() == b''
 
     def rows():
         if scenario == 'occupied':
@@ -6911,6 +6932,12 @@ def test_new_cloud_file_requires_provider_confirmation_and_exclusive_name(window
         return []
 
     def query(command, *_args, **_kwargs):
+        if folder and command[-1] == 'oc_newfile:' + target.name and '--recursive' in command:
+            if remote_child:
+                return [dict(Name='Fremd.txt', Path='Fremd.txt', ID='child', IsDir=False, Size=5)]
+            if scenario == 'local_child_before_confirmation':
+                return []
+            return published_provider_rows(target, recursive=True)
         assert command[-1] == 'oc_newfile:'
         return rows()
 
@@ -6936,13 +6963,15 @@ def test_new_cloud_file_requires_provider_confirmation_and_exclusive_name(window
     def report(engine, phase, name=''):
         if phase == 'publishing' and scenario == 'late_conflict':
             target.write_bytes(b'other client')
+        if phase == 'verifying_provider' and scenario == 'local_child_before_confirmation':
+            (target / 'Fremd.txt').write_bytes(b'other client')
         publish(engine, phase, name)
 
     monkeypatch.setattr(FileEngine, 'report_transfer', report)
     window.panes[0].navigate(mount)
     window.transfers_paused = scenario == 'cancel'
     finished = QSignalSpy(window.operation_finished)
-    window.actions['new_file'].trigger()
+    window.actions[action].trigger()
     if scenario == 'cancel':
         wait(app, lambda: len(window.engine.transfers.jobs()) == 1)
         job, = window.engine.transfers.jobs()
@@ -6966,10 +6995,16 @@ def test_new_cloud_file_requires_provider_confirmation_and_exclusive_name(window
         wait(app, lambda: not window.engine.transfers.jobs())
         assert not Path(job['sources'][0]).exists() and target.read_bytes() == b'other client'
         return
+    if scenario == 'local_child_before_confirmation':
+        assert finished.at(0)[0] is not None and not window.engine.history
+        job, = window.engine.transfers.jobs()
+        assert job['status'] == 'blocked' and (target / 'Fremd.txt').read_bytes() == b'other client'
+        return
 
     active = window
-    if scenario == 'resume':
-        assert finished.at(0)[0] is not None and target.read_bytes() == b''
+    if restarting:
+        assert finished.at(0)[0] is not None
+        assert_empty()
         job, = window.engine.transfers.jobs()
         assert job['status'] == 'blocked' and not window.engine.history
         inode = target.stat().st_ino
@@ -6978,30 +7013,45 @@ def test_new_cloud_file_requires_provider_confirmation_and_exclusive_name(window
         visible = True
         active = MainWindow(window.state_dir, mount, window.panes[1].directory)
         active.show()
-        wait(app, lambda: job['id'] in active.transfers.cards)
-        resumed = QSignalSpy(active.operation_finished)
-        active.transfers.resume_one(job['id'])
-        wait(app, lambda: resumed.count() == 1)
-        if error := resumed.at(0)[0]:
-            raise error
-        assert target.stat().st_ino == inode
-        assert not Path(job['sources'][0]).exists()
     else:
         assert finished.at(0)[0] is None
 
     try:
-        assert not active.engine.transfers.jobs() and target.read_bytes() == b''
+        if restarting:
+            wait(app, lambda: job['id'] in active.transfers.cards)
+            resumed = QSignalSpy(active.operation_finished)
+            if scenario == 'resume_removed':
+                target.rmdir()
+            active.transfers.resume_one(job['id'])
+            wait(app, lambda: resumed.count() == 1)
+            if scenario == 'resume_removed':
+                assert resumed.at(0)[0] is not None and not target.exists()
+                assert active.engine.transfers.get(job['id'])['status'] == 'blocked'
+                assert not active.engine.history
+                return
+            if error := resumed.at(0)[0]:
+                raise error
+            assert target.stat().st_ino == inode
+            assert not Path(job['sources'][0]).exists()
+        assert not active.engine.transfers.jobs()
+        assert_empty()
         operation, = active.engine.history
-        assert operation['label'] == 'new_file' and operation['records'][0]['source'] == str(target)
+        assert operation['label'] == ('mkdir' if folder else 'new_file')
+        assert operation['records'][0]['source'] == str(target)
         assert operation['records'][0]['cloud_creation']['stamps']['.'][1] == 'published:' + str(target)
-        assert any(active.tr_key('new_file') in card.title.text() for card in active.transfers.cards.values())
+        assert any(active.tr_key(action) in card.title.text() for card in active.transfers.cards.values())
+        wait(app, lambda: any(entry.path == target for entry in active.panes[0].model.entries))
         undo = QSignalSpy(active.operation_finished)
         other_id = scenario == 'undo_replaced'
+        remote_child = scenario == 'undo_child'
         active.actions['undo'].trigger()
         wait(app, lambda: undo.count() == 1)
-        assert (undo.at(0)[0] is not None) == other_id
-        assert target.exists() == other_id
-        assert bool(active.engine.history) == other_id
+        blocked = other_id or remote_child
+        assert (undo.at(0)[0] is not None) == blocked
+        assert target.exists() == blocked
+        assert bool(active.engine.history) == blocked
+        if not blocked:
+            wait(app, lambda: all(entry.path != target for entry in active.panes[0].model.entries))
     finally:
         if active is not window:
             active.close()

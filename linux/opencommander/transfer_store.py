@@ -45,7 +45,7 @@ class TransferStore:
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False,
                drop=None, exports=None, drive_files=None, drive_folders=None, native_move=False, target_config=None,
                replacements=None, archive=None, extraction=None, identifier=None, cloud_sources=None,
-               cloud_target=None, external_unverified=False, new_file=None):
+               cloud_target=None, external_unverified=False, creation=None):
         if identifier is not None and (extraction is None or uuid.UUID(identifier).hex != identifier):
             raise ValueError('Invalid extracted archive job identifier')
         job = dict(id=identifier or uuid.uuid4().hex, created=time.time(), status='queued',
@@ -75,12 +75,13 @@ class TransferStore:
             job['cloud_sources'] = cloud_sources
         if cloud_target:
             job['cloud_target'] = cloud_target
-        if new_file is not None:
+        if creation is not None:
             if not cloud_target or paths or move or archive is not None or extraction is not None or conflict != 'fail':
-                raise ValueError('An online new file requires an exclusive cloud destination')
-            from .cloud_targets import new_file_source
-            job['new_file'] = new_file
-            job['sources'] = [str(new_file_source(self.path.parent, job))]
+                raise ValueError('Online creation requires an exclusive cloud destination')
+            from .cloud_targets import creation_source
+            name, folder = creation
+            job['new_folder' if folder else 'new_file'] = name
+            job['sources'] = [str(creation_source(self.path.parent, job))]
         if external_unverified:
             job['external_unverified'] = True
         if native_move:

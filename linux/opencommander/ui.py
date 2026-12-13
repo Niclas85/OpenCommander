@@ -2134,14 +2134,12 @@ class MainWindow(QMainWindow):
         self.run_operation(action, after)
 
     def new_folder(self):
-        if self.closing or (self.busy and not self.operation_running) or self.active.archive:
-            return
-        directory = self.active.directory
-        name, accepted = QInputDialog.getText(self, self.tr_key('new_folder'), self.tr_key('name_prompt'))
-        if accepted:
-            self.run_operation(lambda: self.engine.mkdir(directory, name))
+        self.create_entry(folder=True)
 
     def new_file(self):
+        self.create_entry(folder=False)
+
+    def create_entry(self, *, folder):
         from .cloud_trash import location
 
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
@@ -2149,15 +2147,17 @@ class MainWindow(QMainWindow):
         directory = self.active.directory
         profile = location(self, directory)
         profile = dict(profile) if profile is not None else None
-        name, accepted = QInputDialog.getText(self, self.tr_key('new_file'), self.tr_key('name_prompt'),
-                                             text=self.tr_key('new_file_default'))
+        title = 'new_folder' if folder else 'new_file'
+        default_name = '' if folder else self.tr_key('new_file_default')
+        name, accepted = QInputDialog.getText(self, self.tr_key(title), self.tr_key('name_prompt'), text=default_name)
         if accepted:
             if profile is not None:
-                self.queue_cloud_file(directory, profile, name)
+                self.queue_cloud_creation(directory, profile, name, folder=folder)
             else:
-                self.run_operation(lambda: self.engine.new_file(directory, name))
+                create = self.engine.mkdir if folder else self.engine.new_file
+                self.run_operation(lambda: create(directory, name))
 
-    def queue_cloud_file(self, directory, profile, name):
+    def queue_cloud_creation(self, directory, profile, name, *, folder):
         from . import cloud_targets, cloud_trash
         from .platform_support import validate_component
         from .transfer_store import guards_for
@@ -2172,7 +2172,7 @@ class MainWindow(QMainWindow):
         if not cloud_targets.supports_readback(profile):
             self.status.setText(cloud_targets.UNVERIFIED)
             return
-        request = ('new_file', directory, cloud_targets.key(name))
+        request = ('create', directory, cloud_targets.key(name))
         if request in self.pending_transfer_checks:
             return
         self.pending_transfer_checks.add(request)
@@ -2195,14 +2195,13 @@ class MainWindow(QMainWindow):
                 binding, guards, profiles = result
                 if cloud_trash.location(self, directory) != profile:
                     raise SafetyError(cloud_trash.CHANGED)
-                existing = next((job for job in self.engine.transfers.jobs()
-                                 if job.get('new_file') and job['directory'] == str(directory)
-                                 and cloud_targets.key(job['new_file']) == request[2]), None)
-                if existing is not None:
-                    self.transfers.focus_panel(existing['id'])
-                    return
+                for job in self.engine.transfers.jobs():
+                    existing_name = cloud_targets.creation_name(job)
+                    if existing_name and job['directory'] == str(directory) and cloud_targets.key(existing_name) == request[2]:
+                        self.transfers.focus_panel(job['id'])
+                        return
                 job = self.engine.transfers.create([], directory, 'fail', guards, profiles,
-                                                   cloud_target=binding, new_file=name)
+                                                   cloud_target=binding, creation=(name, folder))
             except Exception as failure:
                 self.status.setText(str(failure))
                 self.operation_finished.emit(failure)

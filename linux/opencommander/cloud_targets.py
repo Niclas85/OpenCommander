@@ -17,8 +17,9 @@ from .transfer_store import drop_identity
 UNVERIFIED = ('Die externe Einbindung lässt sich keinem eindeutigen Cloud-Konto zuordnen. '
               'Der Uploadstatus bleibt offen. / The external mount cannot be matched to a single cloud account. '
               'Upload status is unconfirmed.')
-NAME_OCCUPIED = 'Der Dateiname ist bereits belegt. / The filename is already in use.'
+NAME_OCCUPIED = 'Der Name ist bereits belegt. / The name is already in use.'
 EMPTY_DIGEST = sha256(b'').hexdigest()
+CREATION_CHANGED = 'Zwischenstand beim Anlegen geändert. / Creation staging changed.'
 
 
 def supports_readback(profile):
@@ -94,40 +95,62 @@ def free_path(binding, source, directory, cancel, *, folder=False, exclusive=Fal
     return unique_path(directory, source.name, occupied=names, folder=folder)
 
 
-def new_file_source(state, job):
-    name = job['new_file']
+def creation_name(job):
+    return job.get('new_folder') or job.get('new_file')
+
+
+def creation_source(state, job):
+    name = creation_name(job)
     validate_component(name)
     if '/' in cloud_trash.relative_path(name) or not re.fullmatch(r'[a-f0-9]{32}', job['id']):
         raise SafetyError('Ungültiger Dateiname. / Invalid filename.')
-    return Path(state).absolute() / 'new-file-uploads' / job['id'] / name
+    storage = 'new-folder-uploads' if 'new_folder' in job else 'new-file-uploads'
+    return Path(state).absolute() / storage / job['id'] / name
 
 
-def checked_new_file_source(engine, job):
-    source = new_file_source(engine.state_dir, job)
+def checked_creation_source(engine, job):
+    source = creation_source(engine.state_dir, job)
     if (job['sources'] != [str(source)] or any(is_link(path) for path in
             (source, source.parent, source.parent.parent))):
-        raise SafetyError('Zwischenstand der neuen Datei geändert. / New-file staging changed.')
+        raise SafetyError(CREATION_CHANGED)
     return source
 
 
-def prepare_new_file(engine, job):
-    source = checked_new_file_source(engine, job)
+def prepare_creation(engine, job):
+    source = checked_creation_source(engine, job)
+    folder = 'new_folder' in job
     if job['roots'] is None and not exists(source):
         source.parent.parent.mkdir(mode=0o700, exist_ok=True)
         source.parent.mkdir(mode=0o700, exist_ok=True)
-        with source.open('xb') as stream:
-            os.fsync(stream.fileno())
-    info = source.lstat()
-    if not stat.S_ISREG(info.st_mode) or info.st_size or info.st_nlink != 1:
-        raise SafetyError('Zwischenstand der neuen Datei geändert. / New-file staging changed.')
+        if folder:
+            source.mkdir()
+        else:
+            with source.open('xb') as stream:
+                os.fsync(stream.fileno())
+    verify_empty_creation(source, folder=folder)
 
 
-def clean_new_file(engine, job):
-    if 'new_file' in job:
-        source = checked_new_file_source(engine, job)
-        if source.parent.is_dir():
-            source.unlink(missing_ok=True)
-            source.parent.rmdir()
+def verify_empty_creation(path, *, folder):
+    info = path.lstat()
+    if folder:
+        valid = stat.S_ISDIR(info.st_mode) and not is_link(path) and not any(path.iterdir())
+    else:
+        valid = stat.S_ISREG(info.st_mode) and info.st_size == 0 and info.st_nlink == 1
+    if not valid:
+        raise SafetyError(CREATION_CHANGED)
+
+
+def clean_creation(engine, job):
+    if not creation_name(job):
+        return
+    source = checked_creation_source(engine, job)
+    if 'new_folder' in job:
+        if exists(source):
+            source.rmdir()
+    else:
+        source.unlink(missing_ok=True)
+    if source.parent.is_dir():
+        source.parent.rmdir()
 
 
 def verify_replacement(binding, source, target, cancel):
