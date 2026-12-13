@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt, QEvent, QThreadPool, QTimer
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
-from .resumable_copy import has_pending_discard
+from .resumable_copy import completed_provider_move, has_pending_discard
 from .formatting import human_duration
 
 COPY_RATE_IDLE_SECONDS = 5.0
@@ -295,7 +295,9 @@ class TransferCard(QFrame):
                 eta = (f' · {"Rest ca." if de else "Remaining ~"} {clock(remaining)}' if remaining is not None else
                        ' · Restzeit unbekannt' if de else ' · Remaining time unknown')
             speed = f'{human_size(rate)}/s' if rate or not measuring_rate else '—'
-            details = (f'{label} · {percent}% · {human_size(count)} / {human_size(total)} · '
+            size = ('Größe unbekannt' if de else 'Size unknown') if value.get('unknown_size') else (
+                f'{human_size(count)} / {human_size(total)}')
+            details = (f'{label} · {percent}% · {size} · '
                            f'{value["files_done"]} / {value["files_total"]} {"Dateien" if de else "files"}\n'
                            f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {clock(elapsed)} · {speed}{eta}\n{value["name"]}')
             if phase == 'planning':
@@ -646,7 +648,13 @@ class TransferOverview(QWidget):
         card.last_rate = max(0, card.metrics['bytes_done'] - card.metrics.get('bytes_resumed', 0)) / max(duration, .001) if card.metrics else 0
         card.previous_elapsed += duration
         card.started = None
-        card.state = saved['status'] if saved else 'cancelled' if isinstance(error, Cancelled) or card.state == 'cancelling' else 'complete'
+        recovered = isinstance(value, dict) and value.get('recovered_provider_move')
+        if saved:
+            card.state = saved['status']
+        elif not recovered and (isinstance(error, Cancelled) or card.state == 'cancelling'):
+            card.state = 'cancelled'
+        else:
+            card.state = 'complete'
         card.provider_sync_unverified = bool(isinstance(value, dict) and value.get('provider_sync_unverified'))
         if saved:
             card.job = saved
@@ -712,6 +720,9 @@ class TransferOverview(QWidget):
             return
         w.transfers_paused = False
         for job in w.engine.transfers.jobs():
+            if automatic and job['status'] == 'running' and completed_provider_move(w.engine, job):
+                job.update(status='paused', manual_pause=True)
+                w.engine.transfers.save(job)
             self.add(job)
             wait_for_resume = job['status'] == 'blocked' or job.get('manual_pause', False)
             if job['id'] not in self.active and (not automatic or not wait_for_resume):

@@ -664,8 +664,20 @@ def finish_move(engine, job, index, root, operation):
             raise SafetyError('Quelloriginal nicht verifizierbar / Source recovery cannot be verified')
         if record.get('preserved_source_snapshot') not in (None, proof):
             raise SafetyError('Quelloriginal geändert / Source recovery changed')
+        receipt = None
+        if (os.name == 'nt' and len(job['roots']) == 1 and root['files'] == 1
+                and not job.get('has_directories') and job['conflict'] == 'replace'
+                and record['backup'] and {row['kind'] for row in job['profiles']} == {'drive', 'dropbox'}):
+            from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+            main = _drive_history_main(engine)
+            files = {'source_backup': backup, 'destination': target, 'backup': Path(record['backup'])}
+            receipt = {key: mounted_move_file_receipt(main, path, engine.cancel) for key, path in files.items()}
+            if not all(receipt.values()):
+                raise SafetyError('Online-Verschiebung noch nicht bestätigt / Cloud move could not be verified')
         with engine.history_lock:
             record['preserved_source_snapshot'] = proof
+            if receipt is not None:
+                record['provider_move_receipt'] = receipt
             engine.save()
         return
     if exists(backup):
@@ -749,12 +761,69 @@ def has_pending_discard(job):
     return bool(pending)
 
 
+def completed_provider_move(engine, job):
+    roots = job.get('roots') or []
+    if not job.get('move') or len(roots) != 1 or roots[0]['status'] not in ('cleanup', 'done'):
+        return None
+    operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
+    if operation is None or operation['label'] != 'move' or len(operation['records']) != 1:
+        return None
+    record = operation['records'][0]
+    root = roots[0]
+    if (record['kind'] == 'move' and record.get('provider_move_receipt') and not record.get('reverted')
+            and all(record.get(key) for key in ('snapshot', 'preserved_source_snapshot', 'backup', 'source_backup'))
+            and record['destination'] == root['target'] and record['source'] == root['source']
+            and record['source_backup'] == root['source_backup'] and record['backup'] == root['backup']):
+        return operation
+    return None
+
+
+def confirm_completed_provider_move(engine, job, operation):
+    from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+    from .online_ui import mount_path, mount_profile
+
+    job['discard_pending'] = 'provider-move-receipt'
+    engine.transfers.save(job)
+    main = _drive_history_main(engine)
+    for required in job['profiles']:
+        profile = next((row for row in main.online_profiles if row['id'] == required['id']), None)
+        if (profile is None or profile['kind'] != required['kind']
+                or profile.get('remote_directory', '') != required['remote_directory']
+                or str(mount_path(main.state_dir, profile['id'])) != required['root']):
+            raise SafetyError('Gespeicherte Online-Verbindung wurde geändert / Saved connection changed')
+        mount_profile(main, profile, engine.cancel)
+    if any(mount_identity(guard['path']) != guard['mount'] for guard in job['guards']):
+        raise SafetyError('Online-Laufwerk fehlt oder wurde ersetzt / Cloud mount missing or replaced')
+    check_destination_identity(job)
+    record = operation['records'][0]
+    receipt = record['provider_move_receipt']
+    files = {key: Path(record[key]) for key in ('source_backup', 'destination', 'backup')}
+    for key, path in files.items():
+        if mounted_move_file_receipt(main, path, engine.cancel, identity=receipt[key]['identity']) != receipt[key]:
+            raise SafetyError('Online-Verschiebeobjekt wurde geändert / Completed cloud move item changed')
+    if mounted_move_file_receipt(main, Path(record['source']), engine.cancel,
+                                 identity=receipt['source_backup']['identity']) is not None:
+        raise SafetyError('Quellpfad ist wieder belegt / Original path is occupied')
+    progress = dict(job.get('progress') or {})
+    unknown_size = not progress.get('bytes_total')
+    progress.update(phase='complete', name=Path(record['source']).name,
+                    files_done=1, files_total=1, unknown_size=unknown_size,
+                    bytes_done=progress.get('bytes_total', 0), bytes_total=progress.get('bytes_total', 0))
+    with engine.history_lock:
+        operation.pop('paused', None)
+        operation.pop('error', None)
+        engine.save()
+    engine.transfers.delete(job['id'])
+    engine.metrics_report(progress)
+    return {'recovered_provider_move': True}
+
+
 def discard(engine, identifier):
     job = engine.transfers.get(identifier)
     if job is None:
         return
     try:
-        _discard(engine, job)
+        return _discard(engine, job)
     except Exception as error:
         job.update(status='blocked', error=str(error))
         engine.transfers.save(job)
@@ -762,6 +831,11 @@ def discard(engine, identifier):
 
 
 def _discard(engine, job):
+    completed = completed_provider_move(engine, job)
+    if completed is not None:
+        return confirm_completed_provider_move(engine, job, completed)
+    if job.get('discard_pending') == 'provider-move-receipt':
+        raise SafetyError('Online-Verschiebebeleg nicht mehr verfügbar / Cloud move receipt is no longer available')
     if job.get('drive_replacement'):
         from .cloud_trash import discard_drive_replacement
         discard_drive_replacement(engine, job)

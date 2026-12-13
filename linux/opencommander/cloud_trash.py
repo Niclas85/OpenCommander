@@ -144,7 +144,7 @@ def _environment():
     return {key: value for key, value in host_environment().items() if not key.upper().startswith('RCLONE_')}
 
 
-def _parent_rows(binary, config, selection, cancel, deadline=None, *, trashed=False):
+def _parent_rows(binary, config, selection, cancel, deadline=None, *, trashed=False, hash_type=None):
     from .cloud_listing import query
     parent = str(PurePosixPath(selection.relative).parent)
     command = [binary, '--config', str(config), 'lsjson', remote_for(selection.profile, '' if parent == '.' else parent),
@@ -154,6 +154,8 @@ def _parent_rows(binary, config, selection, cancel, deadline=None, *, trashed=Fa
         command.append('--metadata')
     if trashed:
         command.append('--drive-trashed-only')
+    if hash_type:
+        command.extend(('--hash-type', hash_type))
     return query(command, cancel, time.monotonic() + 26 if deadline is None else deadline, environment=_environment())
 
 
@@ -508,6 +510,40 @@ def _drive_history_main(engine):
     profiles, _ = read_windows_profiles(options.value('online_profiles', '[]'),
                                         options.value('online_profile_scope_version', 0))
     return SimpleNamespace(state_dir=engine.state_dir, online_profiles=profiles)
+
+
+def mounted_move_file_receipt(main, path, cancel, *, identity=None):
+    """Read the provider ID and version of a regular file, including recovery paths."""
+    resolved = profile_at_path(main, path, {'drive', 'dropbox'})
+    binary = rclone_runtime.binary()
+    if not resolved or resolved[0].get('external') or not binary:
+        raise SafetyError(_CHANGED)
+    profile, relative = resolved
+    config = config_for(main, profile)
+    binding = _identity(config, profile)
+    if identity is not None and binding != identity:
+        raise SafetyError(_CHANGED)
+    selection = Selection(path, path.name, profile, relative, (), binding)
+    name = unicodedata.normalize('NFC', path.name).casefold()
+    hash_type = 'md5' if profile['kind'] == 'drive' else 'dropbox'
+    rows = _parent_rows(binary, config, selection, cancel, hash_type=hash_type)
+    matches = [row for row in rows if isinstance(row.get('Name'), str)
+               and unicodedata.normalize('NFC', row['Name']).casefold() == name]
+    if _identity(config, profile) != binding:
+        raise SafetyError(_CHANGED)
+    if not matches:
+        return None
+    if len(matches) != 1 or matches[0].get('Path') != path.name:
+        raise SafetyError(_CHANGED)
+    observed = version(matches[0], kind=profile['kind'])
+    checksums = matches[0].get('Hashes') or {}
+    digest = next((value for kind, value in checksums.items()
+                   if kind.casefold() in (hash_type, hash_type + 'hash')), None)
+    width = 32 if hash_type == 'md5' else 64
+    if not observed[0] or observed[1] is not False or not isinstance(digest, str) or not re.fullmatch(
+            f'[a-f0-9]{{{width}}}', digest):
+        raise SafetyError(_CHANGED)
+    return dict(identity=binding, version=list(observed), checksum=digest)
 
 
 def undo_native_drive_rename(engine, record):
