@@ -1230,14 +1230,15 @@ class FileEngine:
         if (backup.parent.parent != source.parent or not backup.parent.name.startswith('.OpenCommanderMove-')
                 or backup.name != source.name or is_link(backup.parent)):
             raise SafetyError('Invalid source recovery path')
-        proof = record['preserved_source_snapshot']
-        if not exists(backup) and not record.get('undo_destination_recovery'):
+        backup_exists = exists(backup)
+        if not backup_exists and not record.get('undo_destination_recovery'):
             raise SafetyError('Undo stopped: source recovery is missing')
-        original = backup if exists(backup) else source
-        if not proof or (not source_receipt_verified and
-                         safe_snapshot(original, self.check_cancel, ignore_inode=True) != proof):
-            raise SafetyError('Undo stopped: source recovery changed or cannot be verified')
-        if exists(backup) and exists(source):
+        if not source_receipt_verified:
+            original = backup if backup_exists else source
+            proof = record['preserved_source_snapshot']
+            if not proof or safe_snapshot(original, self.check_cancel, ignore_inode=True) != proof:
+                raise SafetyError('Undo stopped: source recovery changed or cannot be verified')
+        if backup_exists and exists(source):
             raise SafetyError('Undo stopped: original path is occupied')
         recovery = record.get('undo_destination_recovery')
         if recovery:

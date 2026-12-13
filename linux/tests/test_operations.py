@@ -197,7 +197,6 @@ def test_cloud_download_replacement_undo_requires_original_provider_id_and_recov
     receipt = dict(identity='account', version=[original_id, False], checksum='fixture')
     record, = operation['records']
     record.update(kind='move', source_backup=str(cloud_backup),
-                  preserved_source_snapshot=ops.safe_snapshot(cloud_backup, ignore_inode=True),
                   provider_local_replace={'profile': {'id': 'test-cloud'}, 'receipt': receipt})
     engine.finish(operation)
 
@@ -224,6 +223,14 @@ def test_cloud_download_replacement_undo_requires_original_provider_id_and_recov
     monkeypatch.setattr(resumable_copy, 'mount_completed_provider_move', lambda *args: object())
     monkeypatch.setattr(provider_mounts, 'managed', lambda path: path == source)
     monkeypatch.setattr(ops, 'rename_new', rename_then_interrupt)
+
+    # Resume cleanup after publication. The provider lists the recovery object
+    # even though reading its bytes through the mount now fails.
+    root = dict(source=str(source), target=str(target), source_backup=str(cloud_backup), status='cleanup')
+    resumable_copy.finish_move(engine, {'roots': [root]}, 0, root, operation)
+    assert object_ids[cloud_backup] == original_id
+    assert target.read_text() == 'downloaded bytes'
+
     with pytest.raises(InterruptedError, match='after provider rename'):
         engine.undo(operation['id'])
     assert source.read_text() == 'downloaded bytes' and not target.exists()

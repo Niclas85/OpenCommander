@@ -675,6 +675,13 @@ def finish_move(engine, job, index, root, operation):
         # Keep the provider object, not just its bytes: recreating it during Undo
         # changes IDs (and can break provider links). The private recovery folder
         # follows the existing displaced-target retention policy.
+        if local_replace := record.get('provider_local_replace'):
+            from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+            expected = local_replace['receipt']
+            if mounted_move_file_receipt(_drive_history_main(engine), backup, engine.cancel,
+                                         identity=expected['identity']) != expected:
+                raise SafetyError('Online-Original im Sicherungsordner geändert / Cloud recovery item changed')
+            return
         from .operations import safe_snapshot
         proof = safe_snapshot(backup, engine.check_cancel, ignore_inode=True)
         if proof is None:
@@ -691,12 +698,6 @@ def finish_move(engine, job, index, root, operation):
             receipt = {key: mounted_move_file_receipt(main, path, engine.cancel) for key, path in files.items()}
             if not all(receipt.values()):
                 raise SafetyError('Online-Verschiebung noch nicht bestätigt / Cloud move could not be verified')
-        if local_replace := record.get('provider_local_replace'):
-            from .cloud_trash import _drive_history_main, mounted_move_file_receipt
-            expected = local_replace['receipt']
-            if mounted_move_file_receipt(_drive_history_main(engine), backup, engine.cancel,
-                                         identity=expected['identity']) != expected:
-                raise SafetyError('Online-Original im Sicherungsordner geändert / Cloud recovery item changed')
         with engine.history_lock:
             record['preserved_source_snapshot'] = proof
             if receipt is not None:
