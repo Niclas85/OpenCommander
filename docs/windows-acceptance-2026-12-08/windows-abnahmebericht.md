@@ -818,3 +818,7 @@ Der mit der entpackten EXE e3f930b abgeglichene Windows-Code zeigte eine echte B
 ### Automatisierter Windows-Gesamttest e3f930b
 
 1041 Tests bestanden, einer schlug fehl und 14 wurden übersprungen. Die Parallelitätsprüfung bestand. Die deutsche Warnungsvariante ohne geöffneten Verbindungsdialog erreichte erneut das Zeitlimit, nachdem der Test seine künstlich gehaltene Antwort freigegeben hatte. Die drei anderen Varianten bestanden. [JUnit-Auswertung](../evidence/windows-goal-local/windows-canonical-suite-e3f930b.json)
+
+### Zeitüberschreitung im Test zum Windows-Freigabeabbruch
+
+Die gezielt verzögerte Laufwerkserkennung reproduzierte die Zeitüberschreitung. Die Freigabeantwort war bereits verarbeitet. In der Aufgabenliste blieb nur die unabhängige Erkennung übrig. Der korrigierte Test wartet auf den Freigabeauftrag und prüft den Warnhinweis bei weiterhin laufender Hintergrundarbeit. Alle vier Varianten, die drei benachbarten Tests und die kontrolliert verzögerte Wiederholung bestanden. Die Produkt-EXE aus d9d36bc bleibt dieselbe. [Auftragsprotokoll und Ergebnis](../evidence/windows-goal-local/windows-share-cancellation-worker-isolation-a94a6da.json)

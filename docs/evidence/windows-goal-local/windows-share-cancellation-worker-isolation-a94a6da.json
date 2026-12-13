@@ -1,0 +1,93 @@
+{
+  "product_commit": "d9d36bc",
+  "test_change": "a94a6da",
+  "change_scope": "Windows UI test only",
+  "before_delayed_integration_discovery": {
+    "trace": {
+      "test": "test_windows_share_cancellation_warning_remains_visible[de-False]",
+      "tasks": [
+        {
+          "kind": "Pane.refresh.<locals>.work",
+          "queued": 0.235,
+          "worker_started": 0.25,
+          "worker_returned": 0.282,
+          "delivered": 0.407
+        },
+        {
+          "kind": "Pane.refresh.<locals>.work",
+          "queued": 0.266,
+          "worker_started": 0.266,
+          "worker_returned": 0.282,
+          "delivered": 0.407
+        },
+        {
+          "kind": "MainWindow.scan_integrations.<locals>.scan",
+          "queued": 0.329,
+          "worker_started": 0.329,
+          "worker_returned": 25.407,
+          "delivered": 25.407
+        },
+        {
+          "kind": "ShareDialog.start.<locals>.<lambda>",
+          "queued": 0.438,
+          "worker_started": 0.438,
+          "worker_returned": 0.469,
+          "delivered": 0.469
+        }
+      ]
+    },
+    "pending_after_test_body": [
+      "MainWindow.scan_integrations.<locals>.scan"
+    ],
+    "result": "1 failed in 25.74s"
+  },
+  "after_delayed_cancellable_integration_discovery": {
+    "trace": {
+      "test": "test_windows_share_cancellation_warning_remains_visible[de-False]",
+      "tasks": [
+        {
+          "kind": "Pane.refresh.<locals>.work",
+          "queued": 0.312,
+          "worker_started": 0.328,
+          "worker_returned": 0.39,
+          "delivered": 0.531
+        },
+        {
+          "kind": "Pane.refresh.<locals>.work",
+          "queued": 0.359,
+          "worker_started": 0.359,
+          "worker_returned": 0.375,
+          "delivered": 0.531
+        },
+        {
+          "kind": "MainWindow.scan_integrations.<locals>.scan",
+          "queued": 0.437,
+          "worker_started": 0.437,
+          "worker_returned": 0.703,
+          "delivered": 0.703
+        },
+        {
+          "kind": "Event.wait",
+          "queued": 0.562,
+          "worker_started": 0.562,
+          "worker_returned": 0.625,
+          "delivered": 0.625
+        },
+        {
+          "kind": "ShareDialog.start.<locals>.<lambda>",
+          "queued": 0.562,
+          "worker_started": 0.578,
+          "worker_returned": 0.609,
+          "delivered": 0.609
+        }
+      ]
+    },
+    "pending_after_test_body": [
+      "MainWindow.scan_integrations.<locals>.scan"
+    ],
+    "result": "1 passed in 0.98s"
+  },
+  "focused_windows_runs_passed": 7,
+  "focused_junit": "build/qa-smb-search-compare-d9d36bc/share-focused.xml",
+  "scope_note": "The older full-suite failure was reproduced under an injected discovery delay. The trace is for the reproduction, not instrumentation of the older full runs. In the corrected reproduction discovery was held until window shutdown so teardown could cancel it."
+}
