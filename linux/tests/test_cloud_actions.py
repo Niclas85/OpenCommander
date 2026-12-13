@@ -1,5 +1,6 @@
 from pathlib import Path
 from types import SimpleNamespace
+import json
 import threading
 import pytest
 from PySide6.QtWidgets import QApplication, QMenu
@@ -7,6 +8,48 @@ from opencommander import cloud_actions as cloud, cloud_trash
 from opencommander.filesystem import Entry
 from opencommander.online_ui import list_cloud, mount_path, private_config
 from opencommander.operations import FileEngine, SafetyError
+
+
+@pytest.mark.parametrize('status', [200, 302, 409, 412, 429, 503])
+def test_onedrive_rename_sends_only_a_conditional_name_update_to_graph(monkeypatch, status):
+    from opencommander import onedrive_batch_rename as graph
+
+    calls = []
+
+    class Response:
+        def read(self, limit):
+            assert limit == 131_073
+            assert status == 200  # Redirect and error bodies are never consumed or logged.
+            return b'{"id":"example","name":"New"}'
+
+    class Connection:
+        def __init__(self, host, timeout):
+            assert host == 'graph.microsoft.com' and timeout == 12
+
+        def request(self, method, path, *, body, headers):
+            calls.append((method, path, json.loads(body), headers))
+
+        def getresponse(self):
+            response = Response()
+            response.status = status
+            return response
+
+        def close(self):
+            calls.append('closed')
+
+    monkeypatch.setattr(graph.http.client, 'HTTPSConnection', Connection)
+    args = ('graph.microsoft.com', 'test_access', 'drives/example/items/example')
+    kwargs = dict(name='New', etag='"selected-version"')
+    if status == 200:
+        assert graph.request(*args, **kwargs) == {'id': 'example', 'name': 'New'}
+    else:
+        expected = graph.Rejected if status in (409, 412, 429) else SafetyError
+        with pytest.raises(expected) as failure:
+            graph.request(*args, **kwargs)
+        assert 'test_access' not in str(failure.value)
+    assert calls == [('PATCH', '/v1.0/drives/example/items/example', {'name': 'New'},
+                      {'Authorization': 'Bearer test_access', 'Accept': 'application/json',
+                       'Content-Type': 'application/json', 'If-Match': '"selected-version"'}), 'closed']
 
 
 def main_fixture(tmp_path, kind='drive'):

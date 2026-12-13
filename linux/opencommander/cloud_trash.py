@@ -99,7 +99,7 @@ def relative_path(value):
     return value
 
 
-def configuration_digest(config, remote, kind, *, stable_access_token=False):
+def configuration_section(config, remote, kind):
     name, separator, root = remote.partition(':')
     if not separator or not re.fullmatch(r'[A-Za-z0-9_-]+', name) or kind not in WEBSITES:
         raise SafetyError(CHANGED)
@@ -111,9 +111,13 @@ def configuration_digest(config, remote, kind, *, stable_access_token=False):
             parser.read_file(stream)
         if not parser.has_section(name) or parser[name].get('type') != kind:
             raise ValueError
-        section = dict(parser[name])
+        return dict(parser[name])
     except (OSError, ValueError, configparser.Error):
         raise SafetyError(CHANGED) from None
+
+
+def configuration_digest(config, remote, kind, *, stable_access_token=False):
+    section = configuration_section(config, remote, kind)
     if stable_access_token and 'token' in section:
         try:
             token = json.loads(section['token'])
@@ -125,6 +129,10 @@ def configuration_digest(config, remote, kind, *, stable_access_token=False):
             for key in ('access_token', 'expiry', 'expires_in', 'token_type'):
                 token.pop(key, None)
             section['token'] = json.dumps(token, sort_keys=True)
+    return section_digest(remote, section)
+
+
+def section_digest(remote, section):
     return hashlib.sha256(json.dumps([remote, sorted(section.items())], ensure_ascii=True).encode()).hexdigest()
 
 

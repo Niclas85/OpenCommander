@@ -8,10 +8,13 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, Q
     QPushButton, QCheckBox, QListView, QProgressBar, QSpinBox, QTextEdit, QStyledItemDelegate,
     QStyleOptionViewItem, QStyle, QScrollArea, QSizePolicy, QWidget)
 from . import commander_tools as tools
-from . import cloud_tools, cloud_trash, google_batch_rename
+from . import cloud_tools, cloud_trash, google_batch_rename, onedrive_batch_rename
 from .controls import ActionRow, size_desktop_dialog
 from .external_cloud import root_for
 from .operations import SafetyError
+
+
+CLOUD_RENAME = {'drive': google_batch_rename, 'onedrive': onedrive_batch_rename}
 
 
 class ToolResultDelegate(QStyledItemDelegate):
@@ -92,7 +95,8 @@ class ToolsDialog(QDialog):
         self.pending = False
         self.plan = None
         self.entries = self.pane.selected() if mode == 'rename' else []
-        self.drive_profile = google_batch_rename.drive_profile(main, self.pane.directory) if mode == 'rename' else None
+        self.rename_profile = cloud_tools.profile_for(main, self.pane.directory) if mode == 'rename' else None
+        self.rename_backend = CLOUD_RENAME.get(self.rename_profile['kind']) if self.rename_profile else None
         self.de = main.language == 'de'
         title = {'search': ('Dateien suchen', 'Find files'), 'compare': ('Ordner vergleichen', 'Compare folders'),
                  'rename': ('Mehrfach umbenennen', 'Multi-rename')}[mode]
@@ -163,7 +167,7 @@ class ToolsDialog(QDialog):
                       'Die Vorschau zeigt die neuen Namen. Vorhandene Dateien werden nicht überschrieben.',
                       '[N] Base name · [E] Extension including dot · [C] Counter\n'
                       'Preview the new names before applying. Existing files are protected from replacement.')
-            if self.drive_profile:
+            if self.rename_backend:
                 self.note(form, 'Bei Abbruch bleiben bereits ausgeführte Umbenennungen in der Historie erhalten.',
                           'After cancellation, completed renames remain in History.')
             self.pattern = QLineEdit('[N][E]')
@@ -196,7 +200,7 @@ class ToolsDialog(QDialog):
         states = {'equal': self.t('Gleich', 'Equal'), 'different': self.t('Unterschiedlich', 'Different'),
                   'left': self.t('Nur links', 'Left only'), 'right': self.t('Nur rechts', 'Right only'),
                   'unreadable': self.t('Nicht lesbar / verändert', 'Unreadable / changed')}
-        rename_path = cloud_tools.display_path(main, self.drive_profile, self.pane.directory) if self.drive_profile else None
+        rename_path = cloud_tools.display_path(main, self.rename_profile, self.pane.directory) if self.rename_backend else None
         self.results = ToolResults(self.items, mode, states, rename_path)
         self.items.setModel(self.results)
         if mode == 'search':
@@ -318,8 +322,8 @@ class ToolsDialog(QDialog):
                 work = lambda: tools.compare(left, right, hidden, cancel, report)
         else:
             rule = self.pattern.text(), self.find.text(), self.replacement.text(), self.start.value(), self.digits.value()
-            if self.drive_profile:
-                work = lambda: google_batch_rename.preview(self.main, self.drive_profile, self.entries, rule, cancel, report)
+            if self.rename_backend:
+                work = lambda: self.rename_backend.preview(self.main, self.rename_profile, self.entries, rule, cancel, report)
             else:
                 work = lambda: tools.rename_plan([entry.path for entry in self.entries], *rule)
         task = Task(work)
@@ -349,7 +353,7 @@ class ToolsDialog(QDialog):
                 return
             if self.mode == 'rename':
                 self.plan = value
-                rows = value.rows if self.drive_profile else value
+                rows = value.rows if self.rename_backend else value
                 self.results.replace(rows)
                 # Editing while a preview runs invalidates its result.
                 current = self.pattern.text(), self.find.text(), self.replacement.text(), self.start.value(), self.digits.value()
@@ -390,8 +394,8 @@ class ToolsDialog(QDialog):
         if self.plan and not self.main.busy and self.apply_button.isEnabled():
             plan = self.plan
             self.invalidate()
-            if self.drive_profile:
-                self.main.run_operation(lambda: google_batch_rename.apply(self.main, self.main.engine, plan))
+            if self.rename_backend:
+                self.main.run_operation(lambda: self.rename_backend.apply(self.main, self.main.engine, plan))
             else:
                 self.main.run_operation(lambda: tools.rename_batch(self.main.engine, plan))
             self.accept()

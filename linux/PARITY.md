@@ -547,8 +547,23 @@ Qt-Tests der Linux- und der gemeinsamen Windows-Sammlung mit simuliertem
 Google Drive. Weitere 94 Prüfungen der Werkzeuge und Drive-Aktionen bestanden
 mit dem macOS-Testadapter für exklusive Umbenennung. Je ein Test pro Sammlung
 wurde auf dem case-insensitiven Testvolume übersprungen. Die Live-Abnahme im
-Linux-Paket und direkte Anbieter-Umbenennungen ausserhalb von Google Drive
-stehen aus.
+Linux-Paket steht aus.
+
+Mehrfach-Umbenennen für OneDrive mit Microsoft Graph prüft vor Beginn alle
+ausgewählten Datei- und Ordnerrevisionen, den Zielordner, die Namen und das
+Konto. Die Namensänderung verwendet die Objekt-ID und einen bedingten
+`If-Match`-Aufruf. Danach wird der neue Name am selben Objekt abgefragt.
+Ein Konflikt während des Stapels stoppt die restlichen Änderungen. Bereits
+bestätigte Änderungen und unklare Anbieterantworten bleiben über die
+Historie prüfbar. Rückgängig schützt nachträglich geänderte Objekte und
+setzt einen unterbrochenen Rücknahmeversuch fort. Die Tests simulieren einen
+Unterordner in einer OneDrive-Bibliothek, einen Konto- oder Versionswechsel,
+Namenskonflikte, Abbruch, eine fehlende Bestätigung und die Dateiliste nach
+Umbenennen und Rückgängig. Auf dem Mac bestanden je 18 ausgewählte Qt-Tests
+der Linux- und der gemeinsamen Windows-Sammlung sowie insgesamt 144 Tests
+für Cloud-Aktionen, HTTP-Transport und Anbieterlisten. Die Live-Abnahme und
+direkte Umbenennungen bei Dropbox, iCloud und pCloud stehen aus.
+[Microsoft Graph für die bedingte Aktualisierung eines DriveItem](https://learn.microsoft.com/en-us/graph/api/driveitem-update?view=graph-rest-1.0)
 
 Die Drag-and-drop-Auswahl umfasste auf macOS 31 Linux-Quelltests und 29 Tests
 der gemeinsamen Windows-Sammlung. Die Testadapter nutzten die lokale

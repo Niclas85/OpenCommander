@@ -726,6 +726,10 @@ class FileEngine:
                 from .google_relocation import restore
                 restore(self, operation, record)
                 continue
+            if record.get('onedrive_rename'):
+                from .onedrive_batch_rename import restore
+                restore(self, operation, record)
+                continue
             if record.get('rename_intent'):
                 from .rename_history import restore
                 restore(self, operation, record, rename_new, self.check_cancel)

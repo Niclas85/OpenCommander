@@ -4685,6 +4685,147 @@ def test_google_multi_rename_from_the_dialog_without_a_mount(window, app, monkey
     assert {entry.name for entry in pane.model.entries} == {'Bericht.txt', 'Plan.docx', 'Projekt'}, pane.message.text()
 
 
+@pytest.mark.parametrize('scenario', ['success', 'stale_version', 'changed_account', 'new_collision', 'collision', 'cancelled',
+                                      'lost_reply', 'ack_then_read_failure', 'lost_undo', 'changed_before_undo'])
+def test_onedrive_multi_rename_from_dialog_and_history(window, app, monkeypatch, scenario):
+    from copy import deepcopy
+    from urllib.parse import unquote
+    from opencommander import cloud_trash, onedrive_batch_rename as graph, online_ui, ui
+    from opencommander.operations import SafetyError
+
+    pane = window.active
+    library = 'b!fixture_library'
+    folder_id = 'week_item'
+    profile = dict(id='oc_one', kind='onedrive', name='OneDrive Team', remote_directory='Team')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    directory = root / 'Week'
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+
+    def write_token(value):
+        config.write_text('[oc_one]\ntype = onedrive\ndrive_id = personal_drive\ndrive_type = personal\n'
+                          'token = {"access_token":"' + value + '"}\n')
+
+    write_token('fake_original_token')
+    account = ['personal_drive']
+    timestamp = '2026-12-12T10:20:00Z'
+    objects = {
+        'test_file': dict(id='test_file', name='Report.txt', eTag='"file_before"', cTag='"file_data"', size=4,
+                          file={}, fileSystemInfo={'lastModifiedDateTime': timestamp}),
+        'test_folder': dict(id='test_folder', name='Work', eTag='"folder_before"', size=0, folder={}),
+    }
+    patches, extra = [], []
+    for item in objects.values():
+        item['parentReference'] = dict(id=folder_id, driveId=library)
+    fixture = {'lose_reply': False}
+
+    def rows_here():
+        return [dict(Name=item['name'], Path=item['name'], ID=library + '#' + item['id'], IsDir='folder' in item,
+                     Size=-1 if 'folder' in item else item['size'], ModTime=timestamp)
+                for item in objects.values()] + extra
+
+    def list_provider(command, *_args, **_kw):
+        if command[-1] == 'oc_one:Team':
+            return [dict(Name='Week', Path='Week', ID=library + '#' + folder_id, IsDir=True, Size=-1)]
+        assert command[-1] == 'oc_one:Team/Week'
+        return rows_here()
+
+    def api(host, token, resource, *, name=None, etag=None):
+        assert host == 'graph.microsoft.com' and token in ('fake_original_token', 'fake_refreshed_token')
+        if resource.startswith('me/drive?'):
+            assert name is None
+            return {'id': account[0]}
+        prefix, _, identifier = unquote(resource.split('?', 1)[0]).rpartition('/')
+        assert prefix == f'drives/{library}/items'
+        item = objects[identifier]
+        if name is None and fixture.pop('forget_read', False):
+            raise graph.Rejected(cloud_trash.CHANGED)
+        if name is not None:
+            assert item['eTag'] == etag
+            if scenario == 'collision' and identifier == 'test_folder' and name == '002-Work':
+                extra.append(dict(Name=name, Path=name, ID=library + '#other', IsDir=True, Size=-1))
+                raise graph.Rejected(cloud_trash.CHANGED)
+            patches.append((identifier, name))
+            item.update(name=name, eTag=f'"updated_{len(patches)}"')
+            if fixture['lose_reply']:
+                fixture['lose_reply'] = False
+                raise SafetyError(graph.UNCONFIRMED)
+            if scenario == 'ack_then_read_failure' and len(patches) == 1:
+                fixture['forget_read'] = True
+            return dict(id=identifier, name=name)
+        return deepcopy(item)
+
+    monkeypatch.setattr(graph, 'request', api)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', list_provider)
+    remote = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == directory or remote(path))
+    pane.navigate(directory, reconnect=False)
+    wait(app, lambda: {entry.name for entry in pane.model.entries} == {'Report.txt', 'Work'})
+    pane.table.selectAll()
+    window.show_tools('rename')
+    dialog = window.tools_dialog
+    dialog.pattern.setText('[C]-[N][E]')
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert dialog.apply_button.isEnabled(), dialog.status.text()
+    assert dialog.results.index(0, 0).data(Qt.AccessibleTextRole) == 'Report.txt → 001-Report.txt\nOneDrive Team:/Week'
+    assert dialog.results.index(1, 0).data() == 'Work → 002-Work'
+    assert not patches and not root.exists()
+
+    if scenario == 'stale_version':
+        objects['test_folder']['eTag'] = '"folder_revised"'
+    elif scenario == 'changed_account':
+        account[0] = 'replacement_account'
+    elif scenario == 'new_collision':
+        extra.append(dict(Name='002-Work', Path='002-Work', ID=library + '#other', IsDir=True, Size=-1))
+    elif scenario == 'cancelled':
+        publish = graph.publish
+        def stop_after_first(engine, *args):
+            publish(engine, *args)
+            engine.cancel.set()
+        monkeypatch.setattr(graph, 'publish', stop_after_first)
+    elif scenario == 'lost_reply':
+        fixture['lose_reply'] = True
+    else:
+        write_token('fake_refreshed_token')
+
+    result = QSignalSpy(window.operation_finished)
+    dialog.apply_button.click()
+    wait(app, lambda: result.count() == 1 and not pane.loading_bar.isVisible())
+    assert {entry.name for entry in pane.model.entries} == {row['Name'] for row in rows_here()}
+    if scenario in ('stale_version', 'changed_account', 'new_collision'):
+        assert cloud_trash.CHANGED in str(result.at(0)[0]) and not patches and not window.engine.history
+        return
+    [operation] = window.engine.history
+    assert len(operation['records']) == len(patches)
+    assert 'fake_original_token' not in window.engine.history_file.read_text()
+    assert 'fake_refreshed_token' not in window.engine.history_file.read_text()
+    assert objects['test_file']['name'] == '001-Report.txt'
+    if scenario in ('cancelled', 'collision', 'lost_reply', 'ack_then_read_failure'):
+        assert result.at(0)[0] is not None and objects['test_folder']['name'] == 'Work'
+    else:
+        assert result.at(0)[0] is None and objects['test_folder']['name'] == '002-Work'
+
+    if scenario == 'changed_before_undo':
+        objects['test_folder']['eTag'] = '"folder_edited_after_rename"'
+        window.actions['undo'].trigger()
+        wait(app, lambda: result.count() == 2)
+        assert cloud_trash.CHANGED in str(result.at(1)[0]) and len(patches) == 2 and len(window.engine.history) == 1
+        return
+    if scenario == 'lost_undo':
+        fixture['lose_reply'] = True
+        window.actions['undo'].trigger()
+        wait(app, lambda: result.count() == 2)
+        assert graph.UNCONFIRMED in str(result.at(1)[0]) and len(window.engine.history) == 1
+    expected_signals = result.count() + 1
+    window.actions['undo'].trigger()
+    wait(app, lambda: result.count() == expected_signals and not pane.loading_bar.isVisible())
+    assert result.at(expected_signals - 1)[0] is None and not window.engine.history
+    assert {entry.name for entry in pane.model.entries} == {'Report.txt', 'Work', *[row['Name'] for row in extra]}
+    assert objects['test_file']['cTag'] == '"file_data"' and not root.exists()
+
+
 def test_search_uses_lazy_rows_and_clears_results_when_the_query_changes(window, app, monkeypatch):
     from opencommander import commander_tools
     from opencommander.filesystem import Entry
