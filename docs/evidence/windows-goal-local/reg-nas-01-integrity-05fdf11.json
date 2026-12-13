@@ -1,0 +1,124 @@
+{
+  "case": "REG-NAS-01",
+  "build": "05fdf11",
+  "engine": {
+    "case": "REG-NAS-01",
+    "package": {
+      "product_commit": "05fdf11",
+      "baseline_manifest_sha256": "a9bf48f4eb46c3c73f82fceafdf8aa92e1f6ee47fc059403f91a1135dd95182f",
+      "unpacked_manifest_sha256": "c837744d0199e9740aef7492902bec5369109715db95c6f95b555cbd9265d32c",
+      "file_count": 677,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "7ec7eba064e2bf71df2c2aa12786f4ef1e72231292b62ad830de2c62603b2c36",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.media_fetch"
+          ],
+          "sha256": "7ec7eba064e2bf71df2c2aa12786f4ef1e72231292b62ad830de2c62603b2c36"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.media_fetch"
+          ],
+          "sha256": "94221622b5dffde715760ddc054bc981abe4df75daf0325e94627b972555742e"
+        }
+      }
+    },
+    "native_smb": true,
+    "ui_automation": false,
+    "matched_modules": [
+      "ui",
+      "transfers_ui",
+      "operations",
+      "resumable_copy",
+      "transfer_store",
+      "windows_native",
+      "platform_support"
+    ],
+    "fixtures_removed": true,
+    "negative_runs": [
+      {
+        "pid": 61052,
+        "identity": "a050b2cbdb9a4594b241fa0b15b3cda4",
+        "transfer_state": "blocked",
+        "job_error": "Die erneut gelesene Quelle hat eine andere Prüfsumme. Auftrag abbrechen und neu starten. / Source checksum mismatch on readback. Cancel the transfer and start it again: \\\\?\\Z:\\OpenCommander-QA-integrity-917a11430424465bbda36aa36897b247\\source_changed\\source\\QA-document.bin",
+        "history_count": 0,
+        "job_still_persisted": true,
+        "variant": "source_changed",
+        "independent_before_and_after_sha256": [
+          "3eafeb64ced29778292881bc129079a50bfcf79d3824f8b826ea0136e6d8f1de",
+          "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+          "1ad5f682c5b3259b78f341216cdb81c3a7a705aa104bb661ad9323b0b50c9ab7"
+        ],
+        "original_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+        "unchanged_metadata_signature": true,
+        "correct_file_named": true,
+        "no_published_file": true,
+        "distinct_process_after_pause": true,
+        "recovered": {
+          "pid": 40352,
+          "identity": "a050b2cbdb9a4594b241fa0b15b3cda4",
+          "transfer_state": "complete",
+          "job_error": null,
+          "history_count": 1,
+          "job_still_persisted": false
+        },
+        "undo": {
+          "undone": true,
+          "source_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+          "history_count": 0
+        },
+        "copied_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+        "retained_undo_copies": 1
+      },
+      {
+        "pid": 60472,
+        "identity": "0744ac10d60149588ee62f54d60c7160",
+        "transfer_state": "blocked",
+        "job_error": "Zwischenstand geändert / Partial copy changed: \\\\?\\Z:\\OpenCommander-QA-integrity-917a11430424465bbda36aa36897b247\\target_changed\\destination\\.OpenCommanderTransfer-a843fe90f4304e7a86f22caa63eb9fa1\\payload",
+        "history_count": 0,
+        "job_still_persisted": true,
+        "variant": "target_changed",
+        "independent_before_and_after_sha256": [
+          "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+          "3eafeb64ced29778292881bc129079a50bfcf79d3824f8b826ea0136e6d8f1de",
+          "1ad5f682c5b3259b78f341216cdb81c3a7a705aa104bb661ad9323b0b50c9ab7"
+        ],
+        "original_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+        "unchanged_metadata_signature": true,
+        "correct_file_named": true,
+        "no_published_file": true,
+        "distinct_process_after_pause": true,
+        "publication_verification_retry": "File changed while verifying",
+        "recovered": {
+          "pid": 58392,
+          "identity": "0744ac10d60149588ee62f54d60c7160",
+          "transfer_state": "complete",
+          "job_error": null,
+          "history_count": 1,
+          "job_still_persisted": false
+        },
+        "undo": {
+          "undone": true,
+          "source_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+          "history_count": 0
+        },
+        "copied_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+        "retained_undo_copies": 1
+      }
+    ]
+  },
+  "independent_os_control": {
+    "bytes": 33554432,
+    "expected_sha256": "558695e468a94ff465e42b922fc409487621628a55be74ff91f1ea944388ebc3",
+    "mapped_drive_sha256": "558695e468a94ff465e42b922fc409487621628a55be74ff91f1ea944388ebc3",
+    "unc_read_sha256": "558695e468a94ff465e42b922fc409487621628a55be74ff91f1ea944388ebc3",
+    "separate_read_processes": true,
+    "fixtures_removed": true
+  },
+  "visible_attempt": "The code-matched native Qt test operated the Resume control. In the latest attempt the running card did not settle within 45 seconds, showing Working while the main task set was empty. This is not a UI pass.",
+  "recovered_target_note": "After the staged bytes were restored, the first attempt blocked during the published target fingerprint with File changed while verifying. Independent processes verified the target, source and marker had the expected bytes. A further restart of the same job completed and Undo succeeded.",
+  "remaining": "Separate network-session disconnect and reconnect, native Qt completion, and handling the transient final verification error without a second resume.",
+  "test_processes_closed": true
+}
