@@ -3248,7 +3248,10 @@ def test_close_saves_current_and_queued_copies_for_restart(window, app):
         restarted.deleteLater()
 
 
-def test_explicit_pause_remains_paused_across_restart(window, app, monkeypatch):
+@pytest.mark.parametrize('storage_failure', [False, True], ids=['normal-startup', 'retry-full-storage'])
+def test_explicit_pause_remains_paused_across_restart(window, app, monkeypatch, storage_failure):
+    import errno
+    import sqlite3
     import threading
     source, target = window.panes
     file = source.directory / 'paused.bin'
@@ -3276,9 +3279,35 @@ def test_explicit_pause_remains_paused_across_restart(window, app, monkeypatch):
 
     window.close()
     wait(app, lambda: not window.isVisible())
+    if storage_failure:
+        full = threading.Event()
+        full.set()
+        connect = sqlite3.connect
+        queue_path = window.engine.transfers.path
+
+        def connect_to_queue(path, *args, **kwargs):
+            if path == queue_path and full.is_set():
+                raise OSError(errno.ENOSPC, 'Test queue storage is full')
+            return connect(path, *args, **kwargs)
+
+        monkeypatch.setattr(sqlite3, 'connect', connect_to_queue)
+
     restarted = MainWindow(window.state_dir, source.directory, target.directory)
     restarted.show()
     try:
+        if storage_failure:
+            retry = restarted.transfer_retry_button
+            assert retry.isVisible()
+            assert 'Test queue storage is full' in restarted.status.text()
+            assert saved['id'] not in restarted.transfers.cards
+            retry.click()
+            assert not retry.isEnabled()
+            wait(app, retry.isEnabled)
+            assert retry.isVisible() and saved['id'] not in restarted.transfers.cards
+            assert payload.stat().st_size == partial_size
+            full.clear()
+            retry.click()
+            wait(app, lambda: not retry.isVisible())
         wait(app, lambda: saved['id'] in restarted.transfers.cards)
         card = restarted.transfers.cards[saved['id']]
         assert card.state == 'paused' and card.resume.isEnabled()

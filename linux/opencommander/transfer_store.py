@@ -18,24 +18,35 @@ class TransferStore:
         self.path = native_path(Path(state_dir) / 'transfers.sqlite3')
         self.lock = threading.RLock()
         self.error = None
-        try:
-            # Create with private permissions before SQLite opens the file.
-            fd = os.open(self.path, os.O_CREAT | os.O_RDWR, 0o600)
-            os.close(fd)
-            os.chmod(self.path, 0o600)
-            with self.connection() as db:
-                if db.execute('PRAGMA user_version').fetchone()[0] not in (0, 1):
-                    raise sqlite3.DatabaseError('Unsupported copy queue format')
-                db.execute('CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
-                db.execute('CREATE TABLE IF NOT EXISTS files (job TEXT, root INTEGER, path TEXT, data TEXT NOT NULL, PRIMARY KEY(job, root, path))')
-                db.execute('PRAGMA user_version=1')
-        except (OSError, sqlite3.Error) as error:
-            self.error = str(error)
+        self.reopen()
 
-    @contextmanager
+    def reopen(self):
+        """Retry opening the existing queue without replacing its database."""
+        with self.lock:
+            try:
+                # Create with private permissions before SQLite opens the file.
+                fd = os.open(self.path, os.O_CREAT | os.O_RDWR, 0o600)
+                os.close(fd)
+                os.chmod(self.path, 0o600)
+                with self._connection() as db:
+                    if db.execute('PRAGMA user_version').fetchone()[0] not in (0, 1):
+                        raise sqlite3.DatabaseError('Unsupported copy queue format')
+                    db.execute('CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
+                    db.execute('CREATE TABLE IF NOT EXISTS files (job TEXT, root INTEGER, path TEXT, data TEXT NOT NULL, PRIMARY KEY(job, root, path))')
+                    db.execute('PRAGMA user_version=1')
+            except (OSError, sqlite3.Error) as error:
+                self.error = str(error)
+            else:
+                self.error = None
+            return self.error
+
     def connection(self):
         if self.error:
             raise RuntimeError('Kopierwarteschlange nicht lesbar / Copy queue unreadable: ' + self.error)
+        return self._connection()
+
+    @contextmanager
+    def _connection(self):
         db = sqlite3.connect(self.path, timeout=10)
         try:
             db.execute('PRAGMA synchronous=FULL')

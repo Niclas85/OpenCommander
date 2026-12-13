@@ -1347,6 +1347,10 @@ class MainWindow(QMainWindow):
         self.resume_button.clicked.connect(self.resume_saved_transfers)
         self.resume_button.hide()
         footer.addWidget(self.resume_button)
+        self.transfer_retry_button = QPushButton()
+        self.transfer_retry_button.clicked.connect(self.retry_transfer_storage)
+        self.transfer_retry_button.hide()
+        footer.addWidget(self.transfer_retry_button)
         footer.addWidget(self.progress)
         footer.addWidget(self.cancel_button)
         layout.addLayout(footer)
@@ -1423,12 +1427,10 @@ class MainWindow(QMainWindow):
             label = 'Verlauf konnte nicht gelesen werden' if self.language == 'de' else 'History could not be read'
             startup_errors.append(f'{label} ({self.engine.load_error})')
         if self.engine.transfers.error:
-            label = ('Kopierwarteschlange konnte nicht gelesen werden' if self.language == 'de' else
-                     'Transfer queue could not be read')
-            startup_errors.append(f'{label} ({self.engine.transfers.error})')
+            startup_errors.append(self.transfer_storage_message(self.engine.transfers.error))
         if startup_errors:
-            startup_errors.append('Betroffene Daten aus einer intakten Sicherung wiederherstellen.' if self.language == 'de'
-                                  else 'Restore the affected data from a valid backup.')
+            startup_errors.append('Bei anhaltendem Fehler betroffene Daten aus einer intakten Sicherung wiederherstellen.'
+                                  if self.language == 'de' else 'If the error persists, restore the affected data from a valid backup.')
             self.status.setText('\n'.join(startup_errors))
         if not self.engine.transfers.error:
             QTimer.singleShot(0, lambda: self.resume_saved_transfers(automatic=True))
@@ -1679,6 +1681,28 @@ class MainWindow(QMainWindow):
 
     def update_queue_label(self):
         self.transfers.render()
+
+    def transfer_storage_message(self, error):
+        label = ('Kopierwarteschlange konnte nicht gelesen werden' if self.language == 'de' else
+                 'Transfer queue could not be read')
+        return f'{label} ({error})'
+
+    def retry_transfer_storage(self):
+        if self.closing or not self.engine.transfers.error or not self.transfer_retry_button.isEnabled():
+            return
+        self.transfer_retry_button.setEnabled(False)
+
+        def finished(error):
+            self.transfer_retry_button.setEnabled(True)
+            if error:
+                self.status.setText(self.transfer_storage_message(error))
+            else:
+                self.status.setText('Kopierwarteschlange wieder verfügbar' if self.language == 'de' else
+                                    'Transfer queue available again')
+                self.resume_saved_transfers(automatic=True)
+            self.transfers.render()
+
+        self.run_readonly(self.engine.transfers.reopen, finished)
 
     def run_readonly(self, callback, after):
         task = Task(callback)

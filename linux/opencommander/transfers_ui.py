@@ -743,8 +743,9 @@ class TransferOverview(QWidget):
         if self.generic_running:
             self.generic_engine.pause.clear()
             self.generic_engine.cancel.set()
-        for job in w.engine.transfers.jobs():
-            self.add(job)
+        if not w.engine.transfers.error:
+            for job in w.engine.transfers.jobs():
+                self.add(job)
         for identifier, card in self.cards.items():
             if card.state not in ('complete', 'cancelled'):
                 self.cancel_one(identifier)
@@ -829,6 +830,9 @@ class TransferOverview(QWidget):
         w.resume_button.setVisible(bool(paused or w.transfers_paused) and not w.closing)
         w.resume_button.setText('Alle fortsetzen' if de else 'Resume all')
         w.resume_button.setEnabled(True)
+        w.transfer_retry_button.setText('Speichern erneut versuchen' if de else 'Retry saving')
+        w.transfer_retry_button.setToolTip(w.engine.transfers.error or '')
+        w.transfer_retry_button.setVisible(bool(w.engine.transfers.error) and not w.closing)
         w.cancel_button.setVisible(w.busy or bool(paused or queued))
         for card in self.cards.values():
             details = card.render()
