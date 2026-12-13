@@ -24,6 +24,14 @@ def ordered_places(rows, order):
     return sorted(rows, key=lambda row: rank.get(row['key'], len(rank)))
 
 
+def merge_place_order(saved, reordered):
+    """Reorder the supplied subset, keeping unavailable places in their slots."""
+    reordered = list(dict.fromkeys(reordered))
+    keys = set(reordered)
+    remaining = iter(reordered)
+    return [next(remaining) if key in keys else key for key in saved] + list(remaining)
+
+
 def provider_icon(kind):
     # Bundled vector artwork works without a desktop icon theme or network access.
     kind = {'ftps': 'ftp', 'webdav': 'ftp', 'pcloud': 'iclouddrive'}.get(kind, kind)

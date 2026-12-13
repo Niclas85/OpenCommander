@@ -30,7 +30,7 @@ from .cloud_tree import CloudFolderModel
 from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
 from .operations import (FileEngine, SafetyError, Cancelled, ConflictChanged, UndoConflict, PreviewSelectionChanged,
                          exists, checked_members)
-from .i18n import text
+from .i18n import TEXT, interface_language, text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
 from .controls import ActionRow, LocationEdit, ModeToggle, OptionalMessage, connection_path_label, size_desktop_dialog
@@ -39,7 +39,7 @@ from .location_preferences import (load_preferences, configured_locations, locat
                                    smb_account, smb_location, smb_name, smb_mount)
 from .pane_tabs import PaneTabs
 from .file_clipboard import DriveClipboard, file_mime
-from .places_ui import PlaceButton, load_order, ordered_places, provider_icon
+from .places_ui import PlaceButton, load_order, merge_place_order, ordered_places, provider_icon
 from shiboken6 import isValid
 
 
@@ -1347,9 +1347,9 @@ class MainWindow(QMainWindow):
         except (TypeError, ValueError):
             self.online_profiles = []
         self.external_cloud_profiles = []
-        from PySide6.QtCore import QLocale
-        locale = os.environ.get('LANG', QLocale.system().name() if os.name == 'nt' else 'en')
-        self.language = str(self.settings.value('language', 'de' if locale.startswith('de') else 'en'))
+        saved_language = self.settings.value('language', '', type=str)
+        self.language_preference = saved_language if saved_language in TEXT else ''
+        self.language = interface_language(self.language_preference)
         self.dark = self.settings.value('dark', True, type=bool)
         self.hidden = self.settings.value('hidden', False, type=bool)
         self.busy = False
@@ -3412,8 +3412,10 @@ class MainWindow(QMainWindow):
         self.refresh_all()
 
     def change_language(self, language):
-        self.language = language
-        self.settings.setValue('language', self.language)
+        self.language_preference = language if language in TEXT else ''
+        self.language = interface_language(self.language_preference)
+        self.settings.setValue('language', self.language_preference)
+        self.settings.sync()
         self.retranslate()
 
     def retranslate(self):
@@ -3610,9 +3612,12 @@ class MainWindow(QMainWindow):
         dialog = getattr(self, 'connections_dialog', None)
         if dialog is not None and dialog.isVisible():
             dialog.render()
-        settings = getattr(self, 'location_settings_dialog', None)
-        if settings is not None and settings is not source and isValid(settings) and settings.isVisible():
-            settings.reload_locations(self.known_locations)
+        self.reload_location_settings(source=source)
+
+    def reload_location_settings(self, *, source=None):
+        dialog = getattr(self, 'location_settings_dialog', None)
+        if dialog is not None and dialog is not source and isValid(dialog) and dialog.isVisible():
+            dialog.reload_locations(self.known_locations)
 
     def saved_smb_locations(self):
         if os.name == 'nt':
@@ -3745,6 +3750,7 @@ class MainWindow(QMainWindow):
         trash.setIcon(self.style().standardIcon(QStyle.SP_TrashIcon))
         trash.clicked.connect(self.show_trash)
         rows = [dict(key='trash', button=trash)]
+        locations_changed = locations != getattr(self, 'known_locations', None)
         self.known_locations = locations
         locations = configured_locations(locations, self.location_preferences)
         seen = set()
@@ -3818,6 +3824,8 @@ class MainWindow(QMainWindow):
             button.customContextMenuRequested.connect(lambda point, button=button: self.place_menu(button, point))
             self.places.addWidget(button)
         self.places.addStretch()
+        if locations_changed:
+            self.reload_location_settings()
         if self.active and self.panes:
             for pane in self.panes:
                 pane.tabs.refresh_titles()
@@ -3826,6 +3834,8 @@ class MainWindow(QMainWindow):
 
     def place_key(self, path):
         from .online_ui import mount_path
+        if str(path).startswith('smb://'):
+            return str(path)
         path = Path(path)
         profile = next((row for row in self.online_profiles if mount_path(self.state_dir, row['id']) == path), None)
         if profile:
@@ -3843,17 +3853,18 @@ class MainWindow(QMainWindow):
             return
         buttons.remove(moving)
         buttons.insert(buttons.index(anchor) + (0 if before else 1), moving)
-        # Keep unavailable/hidden places in their saved slots, so reconnecting does
-        # not reset their order. Newly discovered places join at the end.
-        visible = [button.place_key for button in buttons]
-        remaining = iter(visible)
-        order = [next(remaining) if key in visible else key for key in self.place_order]
-        order.extend(remaining)
-        self.place_order = order
-        self.settings.setValue('place_order', json.dumps(order))
-        self.settings.sync()
         self.places.removeWidget(moving)
         self.places.insertWidget(buttons.index(moving), moving)
+        self.save_place_order([button.place_key for button in buttons])
+
+    def save_place_order(self, keys, *, source=None):
+        saved = self.place_order
+        if source is not None:
+            saved = merge_place_order(saved, [button.place_key for button in self.place_buttons])
+        self.place_order = merge_place_order(saved, keys)
+        self.settings.setValue('place_order', json.dumps(self.place_order))
+        self.settings.sync()
+        self.reload_location_settings(source=source)
 
     def place_menu(self, button, point):
         menu = QMenu(button)
@@ -4212,8 +4223,8 @@ class MainWindow(QMainWindow):
             QPushButton#paneBack:disabled, QPushButton#paneForward:disabled {{ color: {muted}; }}
             QPushButton#place, QPushButton#unmountedDevice {{ background: {inset}; color: {blue}; padding: 3px 8px; }}
             QCheckBox {{ spacing: 7px; padding: 4px; }}
-            QCheckBox::indicator {{ width: 18px; height: 18px; border: 1px solid {border}; border-radius: 4px; background: {inset}; }}
-            QCheckBox::indicator:checked {{ background: {green}; border: 2px solid {green}; image: url("{check_icon}"); }}
+            QCheckBox::indicator, QTableWidget#locationOrderTable::indicator {{ width: 18px; height: 18px; border: 1px solid {border}; border-radius: 4px; background: {inset}; }}
+            QCheckBox::indicator:checked, QTableWidget#locationOrderTable::indicator:checked {{ background: {green}; border: 2px solid {green}; image: url("{check_icon}"); }}
             QCheckBox#modeSwitch::indicator {{ width: 42px; height: 22px; border-radius: 11px; background: {blue}; }}
             QCheckBox#modeSwitch::indicator:checked {{ background: {green}; }}
             QTreeView, QTableView, QListView, QTextEdit {{ background: {panel}; alternate-background-color: {inset}; border: none; selection-background-color: {selection}; selection-color: {fg}; }}

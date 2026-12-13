@@ -1,12 +1,90 @@
 import os
 from pathlib import Path
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtCore import Qt, QMimeData
+from PySide6.QtGui import QAction, QDrag, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTableWidget,
     QTableWidgetItem, QPushButton, QLabel, QFileDialog, QComboBox, QCheckBox,
-    QAbstractItemView, QHeaderView, QInputDialog, QMessageBox, QLineEdit)
+    QAbstractItemView, QHeaderView, QInputDialog, QMessageBox, QLineEdit, QRubberBand)
+from shiboken6 import isValid
 
-from .location_preferences import location_identity, smb_location, smb_name
+from .controls import ActionRow, size_desktop_dialog
+from .location_preferences import location_identity, location_path, smb_location, smb_name
+from .places_ui import PLACE_MIME, ordered_places
+
+
+class LocationOrderTable(QTableWidget):
+    def __init__(self, dialog):
+        super().__init__(0, 3, dialog)
+        self.dialog = dialog
+        self.drag_path = None
+        self.setDragDropMode(QAbstractItemView.DragDrop)
+        self.setDropIndicatorShown(False)
+        self.marker = QRubberBand(QRubberBand.Line, self.viewport())
+        self.marker.setAttribute(Qt.WA_TransparentForMouseEvents)
+
+    def startDrag(self, _actions):
+        row = self.dialog.selected_row()
+        if row < 0 or self.dialog.search.text().strip():
+            return
+        self.drag_path = self.dialog.rows[row]['path']
+        mime = QMimeData()
+        mime.setData(PLACE_MIME, os.fsencode(self.drag_path))
+        drag = QDrag(self)
+        drag.setMimeData(mime)
+        rect = self.visualItemRect(self.item(row, 0)).united(self.visualItemRect(self.item(row, 2)))
+        rect = rect.intersected(self.viewport().rect())
+        if rect.isValid():
+            drag.setPixmap(self.viewport().grab(rect))
+        try:
+            drag.exec(Qt.MoveAction)
+        finally:
+            self.drag_path = None
+            if isValid(self):
+                self.marker.hide()
+
+    def accepts_order(self, event):
+        return (event.source() is self and self.drag_path is not None and not self.dialog.search.text().strip() and
+                event.mimeData().hasFormat(PLACE_MIME) and bytes(event.mimeData().data(PLACE_MIME)) == os.fsencode(self.drag_path))
+
+    def dragEnterEvent(self, event):
+        if self.accepts_order(event):
+            event.setDropAction(Qt.MoveAction)
+            event.accept()
+        else:
+            event.ignore()
+
+    def dragMoveEvent(self, event):
+        self.marker.hide()
+        if not self.accepts_order(event):
+            event.ignore()
+            return
+        super().dragMoveEvent(event)
+        point = event.position().toPoint()
+        index = self.indexAt(point)
+        if index.isValid():
+            rect = self.visualRect(index)
+            y = rect.top() if point.y() < rect.center().y() else rect.bottom()
+            self.marker.setGeometry(0, y, self.viewport().width(), 3)
+            self.marker.show()
+            self.marker.raise_()
+        event.setDropAction(Qt.MoveAction)
+        event.accept()
+
+    def dragLeaveEvent(self, event):
+        self.marker.hide()
+        super().dragLeaveEvent(event)
+
+    def dropEvent(self, event):
+        self.marker.hide()
+        point = event.position().toPoint()
+        index = self.indexAt(point)
+        if self.accepts_order(event) and index.isValid():
+            before = point.y() < self.visualRect(index).center().y()
+            if self.dialog.reorder_location(self.drag_path, index.row(), before):
+                event.setDropAction(Qt.MoveAction)
+                event.accept()
+                return
+        event.ignore()
 
 
 class LocationSettingsDialog(QDialog):
@@ -17,7 +95,7 @@ class LocationSettingsDialog(QDialog):
         self.main = main
         self.de = main.language == 'de'
         self.setWindowTitle('Einstellungen / Orte' if self.de else 'Settings / Locations')
-        self.resize(720, 420)
+        size_desktop_dialog(self, 720, 520)
         self.rows = []
         layout = QVBoxLayout(self)
         language_row = QHBoxLayout()
@@ -25,20 +103,28 @@ class LocationSettingsDialog(QDialog):
         language_row.addWidget(self.language_label)
         self.language_combo = QComboBox()
         self.language_combo.setObjectName('SettingsLanguageDropdown')
+        self.language_label.setBuddy(self.language_combo)
+        self.language_combo.addItem('', '')
         self.language_combo.addItem('Deutsch', 'de')
         self.language_combo.addItem('English', 'en')
-        self.language_combo.setCurrentIndex(0 if self.de else 1)
+        self.language_combo.setCurrentIndex(self.language_combo.findData(main.language_preference))
         self.language_combo.currentIndexChanged.connect(self.change_language)
         language_row.addWidget(self.language_combo)
         language_row.addStretch()
-        layout.addLayout(language_row)
         self.theme_checkbox = QCheckBox()
         self.theme_checkbox.setChecked(main.dark)
         self.theme_checkbox.toggled.connect(lambda checked: main.toggle_theme() if checked != main.dark else None)
-        layout.addWidget(self.theme_checkbox)
+        language_row.addWidget(self.theme_checkbox)
+        layout.addLayout(language_row)
+        self.places_heading = QLabel()
+        self.places_heading.setObjectName('placesHeading')
+        layout.addWidget(self.places_heading)
         self.search = QLineEdit()
         layout.addWidget(self.search)
-        self.table = QTableWidget(0, 3)
+        self.table = LocationOrderTable(self)
+        self.table.setObjectName('locationOrderTable')
+        self.table.verticalHeader().hide()
+        self.places_heading.setBuddy(self.table)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
@@ -47,8 +133,9 @@ class LocationSettingsDialog(QDialog):
         self.search.textChanged.connect(self.filter_locations)
         self.search.returnPressed.connect(self.table.setFocus)
         self.table.setHorizontalHeaderLabels(['Sichtbar', 'Name', 'Pfad'] if self.de else ['Visible', 'Name', 'Path'])
-        layout.addWidget(self.table)
+        layout.addWidget(self.table, 1)
         self.help_label = QLabel()
+        self.help_label.setWordWrap(True)
         layout.addWidget(self.help_label)
         buttons = QHBoxLayout()
         self.buttons = []
@@ -64,30 +151,32 @@ class LocationSettingsDialog(QDialog):
         self.smb_button.clicked.connect(self.add_smb)
         self.smb_edit_button = QPushButton()
         self.smb_edit_button.clicked.connect(self.edit_smb)
+        management_actions = ActionRow()
         if os.name != 'nt':
-            smb_actions = QHBoxLayout()
-            smb_actions.addWidget(self.smb_button)
-            smb_actions.addWidget(self.smb_edit_button)
-            layout.addLayout(smb_actions)
+            management_actions.addWidget(self.smb_button)
+            management_actions.addWidget(self.smb_edit_button)
         else:
             self.smb_button.hide()
             self.smb_edit_button.hide()
         self.online_button = QPushButton()
         self.online_button.clicked.connect(lambda: (self.accept(), main.online_locations()))
-        layout.addWidget(self.online_button)
+        management_actions.addWidget(self.online_button)
         self.connections_button = QPushButton()
         self.connections_button.clicked.connect(lambda: (self.accept(), main.connections()))
-        layout.addWidget(self.connections_button)
+        management_actions.addWidget(self.connections_button)
         if os.name != 'nt':
             from .desktop import show_default_manager
             self.default_manager_button = QPushButton()
             self.default_manager_button.setObjectName('DefaultManagerSettings')
             self.default_manager_button.clicked.connect(lambda: (self.accept(), show_default_manager(main)))
-            layout.addWidget(self.default_manager_button)
+            management_actions.addWidget(self.default_manager_button)
+        layout.addLayout(management_actions)
         for sequence, callback, widget in [('Ctrl+F', self.search.setFocus, self),
                                             ('Ctrl+N', self.add_folder, self),
                                             ('Esc', self.leave_search, self.search),
                                             ('Space', self.toggle_selected_visibility, self.table),
+                                            ('Alt+Up', lambda: self.move_selected(-1), self.table),
+                                            ('Alt+Down', lambda: self.move_selected(1), self.table),
                                             ('Delete', self.remove, self.table)]:
             action = QAction(widget)
             action.setShortcut(QKeySequence(sequence))
@@ -115,6 +204,7 @@ class LocationSettingsDialog(QDialog):
     def retranslate(self):
         self.setWindowTitle('Einstellungen / Orte' if self.de else 'Settings / Locations')
         self.language_label.setText('Sprache' if self.de else 'Language')
+        self.language_combo.setItemText(self.language_combo.findData(''), 'Systemsprache' if self.de else 'System language')
         self.theme_checkbox.setText('Dunkles Erscheinungsbild' if self.de else 'Dark appearance')
         self.search.setPlaceholderText('Orte filtern …' if self.de else 'Filter locations …')
         self.search.setAccessibleName('Orte filtern' if self.de else 'Filter locations')
@@ -125,10 +215,9 @@ class LocationSettingsDialog(QDialog):
         if hasattr(self, 'default_manager_button'):
             self.default_manager_button.setText('Standard-Dateimanager …' if self.de else 'Default file manager …')
         self.table.setHorizontalHeaderLabels(['Sichtbar', 'Name', 'Pfad'] if self.de else ['Visible', 'Name', 'Path'])
-        self.help_label.setText('Orte oben durch Ziehen oder per Rechtsklick umsortieren.\n'
-                               'Nur Verknüpfungen werden geändert; Dateien bleiben erhalten.' if self.de
-                               else 'Reorder places in the top bar by dragging or right-clicking.\n'
-                               'Only shortcuts are changed; files are preserved.')
+        self.help_label.setText('Ziehe Orte in die gewünschte Reihenfolge oder verwende Alt+↑ und Alt+↓.' if self.de else
+                               'Drag locations into order or use Alt+↑ and Alt+↓.')
+        self.update_places_heading()
         titles = ['Ordner hinzufügen…', 'Nur Verknüpfung entfernen', 'Fertig'] if self.de else ['Add folder…', 'Remove shortcut only', 'Done']
         for button, title in zip(self.buttons, titles):
             button.setText(title)
@@ -148,6 +237,32 @@ class LocationSettingsDialog(QDialog):
         index = self.table.currentRow()
         return index if 0 <= index < len(self.rows) and not self.table.isRowHidden(index) else -1
 
+    def update_places_heading(self):
+        title = 'Orte' if self.de else 'Locations'
+        self.places_heading.setText(f'{title} ({sum(row["enabled"] for row in self.rows)} / {len(self.rows)})')
+
+    def move_selected(self, offset):
+        row = self.selected_row()
+        if row >= 0:
+            self.reorder_location(self.rows[row]['path'], row + offset, before=offset < 0)
+
+    def reorder_location(self, path, target, before):
+        if self.search.text().strip() or not 0 <= target < len(self.rows):
+            return False
+        source = next((index for index, row in enumerate(self.rows) if row['path'] == path), -1)
+        if source < 0 or source == target:
+            return False
+        insertion = target + (not before) - (source < target)
+        if insertion == source:
+            return False
+        self.rows.insert(insertion, self.rows.pop(source))
+        self.main.save_place_order([self.main.place_key(row['path']) for row in self.rows], source=self)
+        self.main.update_places()
+        self.refresh()
+        self.select_path(path)
+        self.table.scrollToItem(self.table.item(insertion, 1))
+        return True
+
     def leave_search(self):
         self.search.clear()
         self.table.setFocus()
@@ -160,6 +275,7 @@ class LocationSettingsDialog(QDialog):
 
     def filter_locations(self):
         terms = self.search.text().casefold().split()
+        self.table.setDragEnabled(not terms)
         first = -1
         for index, row in enumerate(self.rows):
             value = (row['name'] + ' ' + row['path']).casefold()
@@ -176,15 +292,16 @@ class LocationSettingsDialog(QDialog):
         self.table.setRowCount(len(self.rows))
         for index, row in enumerate(self.rows):
             visible = QTableWidgetItem()
-            visible.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.ItemIsUserCheckable)
+            visible.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.ItemIsUserCheckable | Qt.ItemIsDragEnabled)
             visible.setCheckState(Qt.Checked if row['enabled'] else Qt.Unchecked)
             path = QTableWidgetItem(row['path'])
             path.setToolTip(row['path'])
-            path.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)
+            path.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.ItemIsDragEnabled)
             self.table.setItem(index, 0, visible)
             self.table.setItem(index, 1, QTableWidgetItem(row['name']))
             self.table.setItem(index, 2, path)
         self.table.blockSignals(False)
+        self.update_places_heading()
         self.filter_locations()
 
     def save(self, *args):
@@ -192,6 +309,7 @@ class LocationSettingsDialog(QDialog):
             row['enabled'] = self.table.item(index, 0).checkState() == Qt.Checked
             row['name'] = self.table.item(index, 1).text().strip() or row['path']
         self.main.save_location_preferences(self.rows, source=self)
+        self.update_places_heading()
         self.filter_locations()
 
     def select_path(self, path):
@@ -205,13 +323,19 @@ class LocationSettingsDialog(QDialog):
     def reload_locations(self, locations):
         previous = self.selected_row()
         selected = self.rows[previous]['path'] if 0 <= previous < len(self.rows) else None
-        self.rows = [dict(row) for row in self.main.location_preferences]
-        known = {row['path'] for row in self.rows}
+        missing = {location_identity(row['path']): dict(row) for row in self.main.location_preferences}
+        rows, seen = [], set()
         for name, path in locations:
-            path = str(path)
-            if path not in known:
-                self.rows.append(dict(name=name, path=path, enabled=True, custom=False))
-                known.add(path)
+            path = location_path(str(path))
+            key = location_identity(path)
+            if path is None or key in seen:
+                continue
+            row = missing.pop(key, dict(name=name, path=path, enabled=True, custom=False))
+            rows.append(row)
+            seen.add(key)
+        rows.extend(missing.values())
+        self.rows = [item['row'] for item in ordered_places(
+            [dict(key=self.main.place_key(row['path']), row=row) for row in rows], self.main.place_order)]
         self.refresh()
         self.select_path(selected)
 

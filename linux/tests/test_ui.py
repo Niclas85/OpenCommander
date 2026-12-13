@@ -1853,6 +1853,195 @@ def test_location_settings_keyboard_filter_and_delete_only_remove_selected_short
     dialog.close()
 
 
+def test_locations_settings_order_is_shared_with_toolbar_and_reopened_profile(window, app):
+    from opencommander.ui import MainWindow
+
+    root = window.state_dir.parent
+    first, hidden, last = (root / name for name in ('Alpha', 'Beta', 'Gamma'))
+    for path in (first, hidden, last):
+        path.mkdir()
+        (path / 'proof.txt').write_bytes(path.name.encode())
+    paths = [str(path) for path in (first, hidden, last)]
+    window.save_location_preferences([dict(path=str(path), name=path.name, enabled=path != hidden, custom=True)
+                                      for path in (first, hidden, last)])
+    window.place_order = ['trash', window.place_key(first), 'device:temporarily-unavailable',
+                          window.place_key(hidden), window.place_key(last)]
+    window.update_places()
+    window.location_settings()
+    dialog = window.location_settings_dialog
+    wait(app, dialog.isActiveWindow)
+
+    def rows(settings):
+        return [row['path'] for row in settings.rows if row['path'] in paths]
+
+    def buttons(main):
+        return [button.text() for button in main.place_buttons if button.text() in {'Alpha', 'Beta', 'Gamma'}]
+
+    assert rows(dialog) == paths and buttons(window) == ['Alpha', 'Gamma']
+    assert window.place_buttons[0].place_key == 'trash'
+    assert dialog.select_path(str(hidden))
+    dialog.table.setFocus()
+    QTest.keyClick(dialog.table, Qt.Key_Up, Qt.AltModifier)
+    assert rows(dialog) == [str(hidden), str(first), str(last)]
+    assert dialog.rows[dialog.selected_row()]['path'] == str(hidden) and dialog.table.hasFocus()
+    assert buttons(window) == ['Alpha', 'Gamma']
+    assert window.place_order[2] == 'device:temporarily-unavailable'
+    QTest.keyClick(dialog.table, Qt.Key_Space)
+    assert buttons(window) == ['Beta', 'Alpha', 'Gamma']
+    window.reorder_place(window.place_key(last), window.place_key(hidden))
+    assert rows(dialog) == [str(last), str(hidden), str(first)]
+    assert buttons(window) == ['Gamma', 'Beta', 'Alpha']
+    assert window.place_buttons[0].place_key == 'trash'
+    assert 'device:temporarily-unavailable' in window.place_order
+    assert all((path / 'proof.txt').read_bytes() == path.name.encode() for path in (first, hidden, last))
+    dialog.close()
+    left, right = [pane.directory for pane in window.panes]
+    window.close()
+    wait(app, lambda: not window.isVisible())
+
+    reopened = MainWindow(window.state_dir, left, right)
+    reopened.show()
+    try:
+        reopened.location_settings()
+        assert rows(reopened.location_settings_dialog) == [str(last), str(hidden), str(first)]
+        assert buttons(reopened) == ['Gamma', 'Beta', 'Alpha']
+        assert 'device:temporarily-unavailable' in reopened.place_order
+    finally:
+        reopened.location_settings_dialog.close()
+        reopened.close()
+        wait(app, lambda: not reopened.isVisible())
+        reopened.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
+def test_location_settings_drag_is_internal_and_filter_disables_reordering(window, app, monkeypatch):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent
+    from opencommander import location_settings
+
+    root = window.state_dir.parent
+    locations = [(f'{name} place', root / name) for name in ('Alpha', 'Beta', 'Gamma')]
+    window.save_location_preferences([dict(path=str(path), name=name, enabled=True, custom=True) for name, path in locations])
+    window.location_settings()
+    dialog = window.location_settings_dialog
+    table = dialog.table
+    wait(app, dialog.isActiveWindow)
+    dialog.resize(560, 384)
+    app.processEvents()
+    assert table.viewport().height() >= 3 * table.rowHeight(0)
+    first, last = (str(locations[index][1]) for index in (0, 2))
+    discovered = root / 'Mounted test drive'
+    discovered.mkdir()
+    assert dialog.select_path(last)
+
+    class Enter(QDragEnterEvent):
+        def source(self):
+            return table
+
+    class Move(QDragMoveEvent):
+        def source(self):
+            return table
+
+    class Drop(QDropEvent):
+        def source(self):
+            return table
+
+    def point_at(path):
+        row = next(i for i, entry in enumerate(dialog.rows) if entry['path'] == path)
+        item = table.item(row, 1)
+        table.scrollToItem(item)
+        return table.visualItemRect(item).topLeft() + QPoint(15, 3)
+
+    def drop_at(point, mime):
+        return Drop(QPointF(point), Qt.MoveAction, mime, Qt.LeftButton, Qt.NoModifier)
+
+    class OrderDrag:
+        def __init__(self, source):
+            assert source is table
+
+        def setMimeData(self, mime):
+            assert mime.hasFormat(location_settings.PLACE_MIME) and not mime.hasUrls()
+            self.mime = mime
+
+        def setPixmap(self, preview):
+            assert not preview.isNull()
+
+        def exec(self, action):
+            assert action == Qt.MoveAction
+            window.integration_locations.append(dict(id='settings-order-test-drive', path=str(discovered),
+                                                     kind='Drive', mounted=True, name=discovered.name))
+            window.update_places()
+            assert any(row['path'] == str(discovered) for row in dialog.rows)
+            point = point_at(first)
+            enter = Enter(point, action, self.mime, Qt.LeftButton, Qt.NoModifier)
+            table.dragEnterEvent(enter)
+            assert enter.isAccepted()
+            move = Move(point, action, self.mime, Qt.LeftButton, Qt.NoModifier)
+            table.dragMoveEvent(move)
+            assert move.isAccepted() and table.marker.isVisible()
+            drop = drop_at(point, self.mime)
+            table.dropEvent(drop)
+            assert drop.isAccepted() and not table.marker.isVisible()
+            return action
+
+    monkeypatch.setattr(location_settings, 'QDrag', OrderDrag)
+    point = point_at(last)
+    QTest.mousePress(table.viewport(), Qt.LeftButton, pos=point)
+    QTest.mouseMove(table.viewport(), point + QPoint(QApplication.startDragDistance() + 6, 3))
+    QTest.mouseRelease(table.viewport(), Qt.LeftButton, pos=point)
+    assert [row['path'] for row in dialog.rows if row['name'].endswith(' place')][0] == last
+    assert table.drag_path is None and dialog.rows[dialog.selected_row()]['path'] == last
+    assert [button.text() for button in window.place_buttons if button.text().endswith(' place')][0] == 'Gamma place'
+    assert window.place_buttons[0].place_key == 'trash'
+    assert not window.busy
+    saved = list(window.place_order)
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(first)])
+    drop = drop_at(point_at(first), mime)
+    table.dropEvent(drop)
+    assert not drop.isAccepted() and window.place_order == saved and not window.busy
+
+    dialog.search.setText('Gamma place')
+    table.setFocus()
+    assert not table.dragEnabled()
+    QTest.keyClick(table, Qt.Key_Down, Qt.AltModifier)
+    table.startDrag(Qt.MoveAction)
+    assert window.place_order == saved
+    dialog.close()
+
+
+def test_system_language_setting_follows_desktop_locale_after_restart(window, app, monkeypatch):
+    monkeypatch.delenv('LC_ALL', raising=False)
+    monkeypatch.setenv('LC_MESSAGES', 'de_CH.UTF-8')
+    monkeypatch.setenv('LANG', 'en_US.UTF-8')
+    window.change_language('en')
+    window.location_settings()
+    dialog = window.location_settings_dialog
+    assert dialog.language_combo.currentData() == 'en'
+    dialog.language_combo.setCurrentIndex(dialog.language_combo.findData(''))
+    assert window.language == 'de' and window.actions['copy'].text() == 'Kopieren'
+    assert dialog.language_combo.currentText() == 'Systemsprache' and window.settings.value('language') == ''
+    dialog.close()
+    left, right = [pane.directory for pane in window.panes]
+    window.close()
+    wait(app, lambda: not window.isVisible())
+
+    # An unsupported system locale uses the English catalog and retains the system choice.
+    monkeypatch.setenv('LC_ALL', 'fr_CH.UTF-8')
+    reopened = MainWindow(window.state_dir, left, right)
+    reopened.show()
+    try:
+        reopened.location_settings()
+        assert reopened.language == 'en' and reopened.actions['copy'].text() == 'Copy'
+        assert reopened.location_settings_dialog.language_combo.currentData() == ''
+    finally:
+        reopened.location_settings_dialog.close()
+        reopened.close()
+        wait(app, lambda: not reopened.isVisible())
+        reopened.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
 def test_filter_language_and_theme(window, app):
     pane = window.panes[0]
     pane.filter.setText('missing')
@@ -5648,7 +5837,7 @@ def test_search_dialog_and_settings_language(window, app):
     dialog.close()
     from opencommander.location_settings import LocationSettingsDialog
     settings = LocationSettingsDialog(window, window.known_locations)
-    settings.language_combo.setCurrentIndex(0)
+    settings.language_combo.setCurrentIndex(settings.language_combo.findData('de'))
     assert window.language == 'de'
     settings.close()
 
@@ -11259,10 +11448,10 @@ def test_location_settings_removal_guidance_and_theme_sync(window):
     dialog = LocationSettingsDialog(window, [('Builtin', window.panes[0].directory)])
     window.location_settings_dialog = dialog
     dialog.show()
-    dialog.table.selectRow(1)
+    dialog.select_path(str(window.panes[0].directory))
     assert not dialog.buttons[1].isEnabled()
     assert 'ausblenden' in dialog.buttons[1].toolTip()
-    dialog.table.selectRow(0)
+    dialog.select_path(str(window.state_dir))
     assert dialog.buttons[1].isEnabled()
     before = window.dark
     window.toggle_theme()

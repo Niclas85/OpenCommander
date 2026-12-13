@@ -1,3 +1,6 @@
+import os
+
+
 TEXT = {
 'en': {
  'mkdir':'New folder', 'copy':'Copy', 'duplicate':'Duplicate', 'move':'Move', 'rename':'Rename', 'trash':'Remove', 'zip':'Create ZIP',
@@ -147,6 +150,16 @@ TEXT = {
  'recovery':'Wiederherstellungsordner bleiben auf dem jeweiligen Laufwerk erhalten und belegen bis zur manuellen Entfernung Speicherplatz.',
  'help_text': 'Zwei Bereiche mit eigenem Ordnerbaum und eigener Dateiliste. Doppelklick öffnet. Strg-Klick oder Umschalt-Klick wählt mehrere Elemente. F5 kopiert in die andere Seite, F6 verschiebt. Dateien lassen sich zwischen den Seiten oder aus anderen Anwendungen hineinziehen. Die Werkzeugleiste bestimmt Kopieren oder Verschieben. Strg-C/X/V nutzt die Desktop-Zwischenablage. ZIP-Inhalte lassen sich durchsuchen und entpacken.\n\nStrg-L: Pfad · Alt-Auf: übergeordneter Ordner · Alt-Links/Rechts: Verlauf · F2: umbenennen · Strg-Umschalt-N: neuer Ordner · Entf: wiederherstellbar entfernen · Strg-Z: rückgängig · Leertaste: Vorschau · Strg-H: versteckte Dateien · Strg-R: aktualisieren.\n\nGeänderte Dateien und belegte Ursprungspfade stoppen Rückgängig. Zurückgenommene Kopien bleiben in versteckten .OpenCommanderUndo-*-Ordnern erhalten. Entfernen nutzt .OpenCommanderTrash-*-Wiederherstellungsordner, nicht den Desktop-Papierkorb. Die Historie bleibt im persönlichen Datenverzeichnis gespeichert. Wiederherstellung ersetzt kein Backup. Verbindungen bietet USB-Einbinden/Auswerfen, SMB/SFTP/WebDAV und Google Drive/OneDrive über Linux-Online-Konten. Eingebundene Laufwerke einschließlich NTFS und Cloud-Ordnern nutzen die Rechte und Treiber von Linux. Es werden keine Treiber installiert oder Rechte erhöht.',
 }}
+
+
+def interface_language(preference):
+    if preference in TEXT:
+        return preference
+    from PySide6.QtCore import QLocale
+    locale = (os.environ.get('LC_ALL') or os.environ.get('LC_MESSAGES') or os.environ.get('LANG') or
+              QLocale.system().name())
+    language = locale.replace('-', '_').split('_', 1)[0].split('.', 1)[0].lower()
+    return language if language in TEXT else 'en'
 
 
 def text(language, key):
