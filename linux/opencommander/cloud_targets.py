@@ -26,6 +26,12 @@ def supports_readback(profile):
     return bool(profile and (not profile.get('external') or profile.get('readback')))
 
 
+def matches_folder(binding, expected):
+    if expected is None:
+        return True
+    return bool(binding and (binding['profile'], binding['scope'].get('folder_id')) == tuple(expected))
+
+
 def key(name):
     return unicodedata.normalize('NFC', name).casefold()
 

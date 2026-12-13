@@ -159,8 +159,13 @@ def test_native_relocation_undo_after_restart_and_token_refresh(native_drive, tm
 def test_native_move_keeps_an_existing_binary_of_the_same_name(native_drive, tmp_path):
     drive, engine = native_drive
     drive.collision = True
-    operation = google_relocation.relocate(engine, drive.selection(), tmp_path / 'left/Plan.docx',
-                                           tmp_path / 'right/Plan.docx', 'right/Plan.docx', 'move', keep_both=True)
+    paths = tmp_path / 'left/Plan.docx', tmp_path / 'right/Plan.docx'
+    with pytest.raises(SafetyError, match='Cloud selection changed'):
+        google_relocation.relocate(engine, drive.selection(), *paths, 'right/Plan.docx', 'move',
+                                   keep_both=True, expected_parent='replaced-folder')
+    assert not drive.patches and not engine.history
+    operation = google_relocation.relocate(engine, drive.selection(), *paths, 'right/Plan.docx', 'move',
+                                           keep_both=True, expected_parent='folder_right')
     assert drive.document['title'] == 'Plan (2)'
     assert operation['records'][0]['destination'] == str(tmp_path / 'right/Plan (2).docx')
     engine.undo(operation['id'])

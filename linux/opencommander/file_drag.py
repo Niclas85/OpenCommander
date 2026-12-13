@@ -96,7 +96,9 @@ class NativeDropHover(QObject):
         event.accept()
         pane = self.view.pane
         pane.main.activate(pane)
-        pane.main.drop_files(paths, move, directory)
+        folder = self.view.cloud_folder_identity(directory) if self.tree else None
+        options = {'cloud_folder': folder} if folder is not None else {}
+        pane.main.drop_files(paths, move, directory, **options)
 
     def leave(self, event):
         self.clear()
@@ -180,7 +182,7 @@ class FileDrag(QObject):
         self.position = table.drag_position
         self.finished = False
         self.hover_tree = None
-        self.hover_index = QModelIndex()
+        self.hover_index = QPersistentModelIndex()
         self.root = self.main.centralWidget()
         self.ghost = QLabel(self.root)
         self.ghost.setObjectName('fileDragPreview')
@@ -248,8 +250,8 @@ class FileDrag(QObject):
             self.marker.setGeometry(QRect(view.viewport().mapTo(self.root, rect.topLeft()), rect.size()))
             self.marker.show()
             self.marker.raise_()
-            if view is pane.tree and (view is not self.hover_tree or index != self.hover_index):
-                self.hover_tree, self.hover_index = view, index
+            if view is pane.tree and (view is not self.hover_tree or QPersistentModelIndex(index) != self.hover_index):
+                self.hover_tree, self.hover_index = view, QPersistentModelIndex(index)
                 self.expand_timer.start()
             elif view is not pane.tree:
                 self.clear_hover()
@@ -259,11 +261,11 @@ class FileDrag(QObject):
 
     def clear_hover(self):
         self.expand_timer.stop()
-        self.hover_tree, self.hover_index = None, QModelIndex()
+        self.hover_tree, self.hover_index = None, QPersistentModelIndex()
 
     def expand_hovered(self):
         if not self.finished and self.hover_tree and self.hover_index.isValid():
-            self.hover_tree.expand(self.hover_index)
+            self.hover_tree.expand(QModelIndex(self.hover_index))
             self.update_position(self.position)
 
     def scroll_hovered(self):
@@ -335,13 +337,15 @@ class FileDrag(QObject):
         target = self.target_at(position) if action != Qt.IgnoreAction else None
         self.cleanup()
         if target:
-            pane, _, _, directory, _ = target
+            pane, view, _, directory, _ = target
             self.main.activate(pane)
+            folder = view.cloud_folder_identity(directory) if view is pane.tree else None
+            options = {'cloud_folder': folder} if folder is not None else {}
             if self.archive:
-                self.main.drop_archive(self.archive, directory)
+                self.main.drop_archive(self.archive, directory, **options)
             else:
                 self.main.drop_files(self.paths, action == Qt.MoveAction, directory, source_entries=self.entries,
-                                     cloud_sources=self.cloud_sources)
+                                     cloud_sources=self.cloud_sources, **options)
 
     def export_native(self):
         # External consumers receive file URLs as a copy offer. The source

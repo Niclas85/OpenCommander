@@ -121,6 +121,9 @@ Ordneröffnungen durch den Desktop.
   sortierbarer Dateiliste, Namensfilter und Mehrfachauswahl. Jeder Bereich hat
   bis zu zwölf Ordner-Tabs. Strg+T öffnet, Strg+W schliesst und Strg+Tab wechselt
   einen Tab. Die Ordner und die aktive Auswahl kehren beim nächsten Start zurück.
+  Bei einem verbundenen Cloud-Ort beginnt der Baum an der Verbindungswurzel.
+  Klappe einen Ordner auf, um seine Unterordner zu laden, oder ziehe direkt
+  auf den gewünschten Ordner im Baum.
 - Kopieren, Verschieben, Umbenennen, neue Ordner und wiederherstellbares Entfernen.
 - Drag-and-drop zwischen den Bereichen, in Ordner und aus anderen Desktop-Apps.
   Der Umschalter „Kopieren / Verschieben“ bestimmt die Aktion beim Loslassen per Drag-and-drop. F5 kopiert weiterhin direkt; F6 verschiebt direkt. Nach außen

@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
 from .archive_tree import ArchiveTree
+from .cloud_tree import CloudFolderModel
 from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
 from .operations import (FileEngine, SafetyError, Cancelled, ConflictChanged, UndoConflict, PreviewSelectionChanged,
                          exists, checked_members)
@@ -446,13 +447,34 @@ class FolderTree(QTreeView):
     def dragLeaveEvent(self, event):
         self.drop_hover.leave(event)
 
+    def keyPressEvent(self, event):
+        if self.model() is self.pane.cloud_tree and event.key() in (Qt.Key_Return, Qt.Key_Enter):
+            self.pane.open_tree_folder(self.currentIndex())
+            event.accept()
+        else:
+            super().keyPressEvent(event)
+
+    def cloud_folder_identity(self, directory):
+        if self.model() is self.pane.cloud_tree:
+            return self.pane.cloud_tree.folder_identity(directory)
+        return None
+
     def drop_target(self, point):
         if self.pane.archive:
             return None
         index = self.indexAt(point)
+        if not self.viewport().rect().contains(point) or not index.isValid():
+            return None
+        if self.model() is self.pane.cloud_tree:
+            if not self.pane.remote:
+                return None
+            path = self.pane.cloud_tree.path(index)
+            from .cloud_targets import supports_readback
+            if path and supports_readback(self.pane.cloud_tree.profile) and not self.cloud_folder_identity(path):
+                return None
+            return (path, self.visualRect(index).intersected(self.viewport().rect())) if path else None
         model = self.pane.tree_model
-        if (not self.viewport().rect().contains(point) or not index.isValid() or
-                not model.isDir(index) or model.fileInfo(index).isSymLink()):
+        if not model.isDir(index) or model.fileInfo(index).isSymLink():
             return None
         return Path(model.filePath(index)), self.visualRect(index).intersected(self.viewport().rect())
 
@@ -523,14 +545,14 @@ class Pane(QFrame):
         self.tree_model.setRootPath('' if os.name == 'nt' else '/')
         self.tree = FolderTree(self)
         self.tree.setMinimumSize(66, 58)
-        self.tree.setModel(self.tree_model)
-        self.tree.setRootIndex(self.tree_model.index('' if os.name == 'nt' else '/'))
-        for column in range(1, 4):
-            self.tree.hideColumn(column)
-        self.tree.clicked.connect(lambda index: self.navigate(Path(self.tree_model.filePath(index))))
+        self.cloud_tree = CloudFolderModel(self, self.tree)
+        self.use_local_tree()
+        self.tree.clicked.connect(self.open_tree_folder)
+        self.tree.activated.connect(self.open_tree_folder)
+        self.tree.expanded.connect(self.cloud_tree.load_branch)
+        self.tree.collapsed.connect(self.cloud_tree.cancel_branch)
         self.tree_model.directoryLoaded.connect(self.tree_directory_loaded)
         self.tree.setTextElideMode(Qt.ElideNone)
-        self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.tree.header().setStretchLastSection(False)
         tree_area = QFrame()
         tree_area.setObjectName('paneSection')
@@ -813,8 +835,47 @@ class Pane(QFrame):
             return  # Loading a hovered folder must not scroll the tree away.
         self.sync_tree()
 
+    def use_local_tree(self):
+        if self.tree.model() is self.tree_model:
+            return
+        self.tree.drop_hover.clear()
+        self.tree.setModel(self.tree_model)
+        self.tree.setRootIndex(self.tree_model.index('' if os.name == 'nt' else '/'))
+        self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        for column in range(1, 4):
+            self.tree.hideColumn(column)
+
+    def open_tree_folder(self, index):
+        if not index.isValid() or index.model() is not self.tree.model():
+            return
+        if self.tree.model() is self.cloud_tree:
+            path = self.cloud_tree.path(index)
+        else:
+            value = self.tree_model.filePath(index)
+            path = Path(value) if value else None
+        if path and path != self.directory:
+            self.navigate(path)
+
+    def sync_cloud_tree(self):
+        from .cloud_trash import location
+        from .external_cloud import root_for
+
+        profile = None if self.archive else location(self.main, self.directory)
+        if profile is None:
+            self.use_local_tree()
+            self.cloud_tree.leave()
+            return False
+        self.cloud_tree.open(profile, root_for(self.main, profile))
+        if self.tree.model() is not self.cloud_tree:
+            self.tree.drop_hover.clear()
+            self.tree.setModel(self.cloud_tree)
+            self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        if self.cloud_tree.path(self.tree.currentIndex()) != self.directory:
+            self.cloud_tree.reveal(self.directory)
+        return True
+
     def sync_tree(self):
-        if self.archive or self.remote or getattr(self.main, "closing", False):
+        if getattr(self.main, "closing", False) or self.sync_cloud_tree() or self.archive or self.remote:
             return
         index = self.tree_model.index(str(self.directory))
         if index.isValid():
@@ -950,6 +1011,7 @@ class Pane(QFrame):
             return
         if not automatic:
             self.cloud_retry_count = 0
+        self.sync_cloud_tree()
         self.main.thumbnails.cancel_for_pane(self)
         self.load_cancel.set()
         self.load_cancel = threading.Event()
@@ -1054,6 +1116,8 @@ class Pane(QFrame):
                     self.archive_tree.clear()
                 else:
                     self.archive_tree.reveal(archive, entries, prefix, hidden)
+            elif profile and not error and self.tree.model() is self.cloud_tree:
+                self.cloud_tree.set_folders(directory, entries if entries is not None else ())
             changed_hit = False
             if not error:
                 self.listed_location = (directory, archive, prefix)
@@ -1883,6 +1947,10 @@ class MainWindow(QMainWindow):
         target_config = None
         target_profile = cloud_trash.location(self, directory)
         verified_target = target_profile if cloud_targets.supports_readback(target_profile) else None
+        cloud_folder = (drop or {}).get('cloud_folder')
+        if cloud_folder and (not verified_target or verified_target['id'] != cloud_folder[0]):
+            self.status.setText(cloud_trash.CHANGED)
+            return
         cloud_duplicate = ('de' if self.language == 'de' else 'en') if duplicate and verified_target else None
         external_unverified = bool(target_profile and target_profile.get('external') and
                                    target_profile.get('readback') is False)
@@ -1925,6 +1993,9 @@ class MainWindow(QMainWindow):
             self.status.setText(str(error))
             return
         if existing:
+            if not cloud_targets.matches_folder(existing.get('cloud_target'), cloud_folder):
+                self.status.setText(cloud_trash.CHANGED)
+                return
             if cloud_sources and cloud_sources != existing.get('cloud_sources'):
                 self.status.setText(cloud_trash.CHANGED)
                 return
@@ -1970,6 +2041,9 @@ class MainWindow(QMainWindow):
 
         def schedule(conflicts, cloud_target=None, provider_conflicts=None):
             if self.closing or (self.busy and not self.operation_running):
+                return
+            if not cloud_targets.matches_folder(cloud_target, cloud_folder):
+                self.status.setText(cloud_trash.CHANGED)
                 return
             provider_conflicts = provider_conflicts or {}
             collisions = [(path, conflicts.get(path.name)) for path in paths
@@ -2044,7 +2118,7 @@ class MainWindow(QMainWindow):
             schedule(conflicts)
             return
         from .integrations import invoke
-        request = frozenset(paths), directory, move, bool(cloud_duplicate)
+        request = frozenset(paths), directory, move, bool(cloud_duplicate), cloud_folder
         if request in self.pending_transfer_checks:
             return
         self.pending_transfer_checks.add(request)
@@ -2078,7 +2152,7 @@ class MainWindow(QMainWindow):
         move_default = native['move_default'] if native is not None else self.mode.currentData() == 'move'
         return native_offer(event, move_default, archive=native is not None and native['archive'] is not None)
 
-    def drop_files(self, paths, move, directory, *, source_entries=None, cloud_sources=None):
+    def drop_files(self, paths, move, directory, *, source_entries=None, cloud_sources=None, cloud_folder=None):
         from .cloud_targets import supports_readback
         from .cloud_trash import location
         from .transfer_store import capture_drop
@@ -2099,6 +2173,8 @@ class MainWindow(QMainWindow):
         except OSError:
             self.status.setText('Quelle oder Ziel der Ziehaktion ist nicht verfügbar. / Drag source or destination unavailable.')
             return
+        if cloud_folder is not None:
+            binding['cloud_folder'] = cloud_folder
         if reentry:
             native['directory'] = directory
             native['move'] = move
@@ -2106,7 +2182,9 @@ class MainWindow(QMainWindow):
             return  # A native outbound drag re-entered; commit after exec ends.
         self.transfer(move, paths, directory, drop=binding, source_entries=source_entries, cloud_sources=cloud_sources)
 
-    def drop_archive(self, selection, directory, *, drop=None):
+    def drop_archive(self, selection, directory, *, drop=None, cloud_folder=None):
+        if cloud_folder is not None:
+            drop = dict(drop or dict(directory=None, sources={}), cloud_folder=cloud_folder)
         self.prepare_extraction(selection.path, directory, selection.members, expected=selection.stamp,
                                 flatten=True, binding=drop, view=selection.view)
 
@@ -2257,13 +2335,19 @@ class MainWindow(QMainWindow):
         if not planned:
             return
 
+        cloud_folder = (drop or {}).get('cloud_folder')
+
         def action():
             if drop is not None:
                 verify_drop(drop, targets[0].parent, (entry.path for entry in entries))
+            if cloud_folder:
+                profile = cloud_trash.location(self, targets[0].parent)
+                if not profile or profile['id'] != cloud_folder[0]:
+                    raise SafetyError(cloud_trash.CHANGED)
             for selection, source, target, relative in planned:
                 self.engine.check_cancel()
                 google_relocation.relocate(self.engine, selection, source, target, relative, label,
-                                           keep_both=label == 'move')
+                                           keep_both=label == 'move', expected_parent=cloud_folder[1] if cloud_folder else None)
 
         self.run_operation(action, after)
 
@@ -2617,7 +2701,8 @@ class MainWindow(QMainWindow):
 
     def prepare_extraction(self, archive, directory, members, *, expected=None, flatten=False, binding=None, view=None):
         from .archives import archive_identity
-        from .cloud_trash import location
+        from .cloud_trash import CHANGED, directory_scope, location
+        from .cloud_targets import matches_folder
         from .transfer_store import drop_identity
         from .transfers_ui import reservation_path
 
@@ -2628,6 +2713,10 @@ class MainWindow(QMainWindow):
             return stamp
 
         target_profile = location(self, directory)
+        cloud_folder = (binding or {}).get('cloud_folder')
+        if cloud_folder and (target_profile is None or target_profile['id'] != cloud_folder[0]):
+            self.status.setText(CHANGED)
+            return
         if target_profile is not None and not target_profile.get('external'):
             def requests():
                 return [dict(path=str(archive), members=members, expected=checked_stamp(), flatten=flatten)]
@@ -2653,6 +2742,13 @@ class MainWindow(QMainWindow):
             stamp, target, reserved = value
             engine = self.engine.fork()
             def action():
+                if cloud_folder:
+                    profile = location(self, directory)
+                    if not profile or profile['id'] != cloud_folder[0]:
+                        raise SafetyError(CHANGED)
+                    scope = directory_scope(self, profile, directory, engine.cancel)
+                    if not matches_folder(dict(profile=profile['id'], scope=scope), cloud_folder):
+                        raise SafetyError(CHANGED)
                 return engine.extract_zip(archive, directory, members, flatten=flatten, expected=stamp, drop=target,
                                           original=view.origin if view else None)
             action.engine = engine
@@ -2665,7 +2761,7 @@ class MainWindow(QMainWindow):
         self.start_background(task)
 
     def prepare_extraction_upload(self, requests, directory, profile, *, binding=None, view=None):
-        from . import cloud_trash, extract_upload
+        from . import cloud_targets, cloud_trash, extract_upload
         from .transfer_store import drop_identity, guards_for, verify_drop
 
         def check():
@@ -2679,6 +2775,8 @@ class MainWindow(QMainWindow):
             guards = guards_for((directory,))
             profiles = self.transfer_mount_profiles(guards)
             scope = cloud_trash.directory_scope(self, profile, directory, threading.Event())
+            if not cloud_targets.matches_folder(dict(profile=profile['id'], scope=scope), (binding or {}).get('cloud_folder')):
+                raise SafetyError(cloud_trash.CHANGED)
             if (cloud_trash.location(self, directory) != profile or not profiles or
                     drop_identity(directory, directory=True) != directory_stamp):
                 raise SafetyError(cloud_trash.CHANGED)
@@ -3512,6 +3610,7 @@ class MainWindow(QMainWindow):
         if self.active and self.panes:
             for pane in self.panes:
                 pane.tabs.refresh_titles()
+                pane.sync_cloud_tree()
             self.activate(self.active)
 
     def place_key(self, path):
@@ -3951,6 +4050,7 @@ class MainWindow(QMainWindow):
         self.history_panel.cancel_previews()
         for pane in self.panes:
             pane.load_cancel.set()
+            pane.cloud_tree.leave()
             pane.cancel_path_check()
             pane.cancel_archive_open()
         dialog = getattr(self, 'tools_dialog', None)

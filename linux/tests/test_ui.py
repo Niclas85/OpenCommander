@@ -244,10 +244,14 @@ def test_google_native_entry_exports_in_copy_and_open_with(window, app, monkeypa
         return []
 
     monkeypatch.setattr(google_documents, 'export', export)
+    monkeypatch.setattr(google_documents, 'list_rows', lambda *_args, **_kwargs: [row])
     monkeypatch.setattr(integrations, 'invoke', invoke)
     window.open_with_selected()
-    wait(app, lambda: len(chooser) == 1)
-    left.table.selectRow(0)
+    wait(app, lambda: len(chooser) == 1 and window.status.text() == window.tr_key('open_cancelled'))
+    window.activate(left)
+    left.table.selectionModel().select(left.proxy.index(0, 0),
+                                       QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+    assert left.selected() == [entry]
     window.actions['copy'].trigger()
     target = right.directory / entry.name
     wait(app, lambda: not window.busy and target.exists())
@@ -1064,7 +1068,175 @@ def test_connection_navigation_stops_at_root_and_keeps_per_tab_history(window, a
     window.update_places()
     assert left.path_edit.displayed_location(400) == 'Testkonto:/'
     assert left.tabs.bar.tabText(0) == 'Testkonto'
+    assert left.cloud_tree.index(0, 0).data() == 'Testkonto'
     assert right.location() == right_location
+
+
+@pytest.fixture
+def cloud_tree_fixture(window, app, monkeypatch):
+    from opencommander import cloud_trash, online_ui, ui
+    from opencommander.filesystem import Entry
+
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
+    profile = dict(id='oc_tree', kind='onedrive', name='OneDrive Prüfung')
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_tree]\ntype = onedrive\n')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    projects, hidden = root / 'Projekte', root / '.Archiv'
+    leaf = projects / 'München'
+    root.mkdir(parents=True)
+    def row(path, folder=True):
+        return dict(Name=path.name, Path=path.name, ID=str(path), IsDir=folder, Size=-1 if folder else 5)
+    listings = {root: [row(projects), row(hidden), row(root / 'Datei.txt', False)],
+                projects: [row(leaf)], leaf: []}
+    reads = []
+    digest = cloud_trash.configuration_digest(config, 'oc_tree:', 'onedrive')
+    def list_cloud(_main, selected, directory, _cancel):
+        assert selected == profile
+        reads.append(directory)
+        return [Entry(item['Name'], directory / item['Name'], item['IsDir'],
+                      size=max(0, item['Size']),
+                      cloud_stamp=cloud_trash.selection_stamp(digest, item)) for item in listings[directory]]
+    remote = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path).is_relative_to(root) or remote(path))
+    monkeypatch.setattr(online_ui, 'list_cloud', list_cloud)
+    monkeypatch.setattr(window, 'transfer_mount_profiles', lambda _guards: [])
+    return root, projects, leaf, hidden, listings, reads
+
+
+def test_cloud_tree_navigates_and_refreshes_provider_folders(window, app, cloud_tree_fixture):
+    root, projects, leaf, hidden, listings, reads = cloud_tree_fixture
+    left, right = window.panes
+    right_location = right.location()
+    left.navigate(root)
+    model, view = left.cloud_tree, left.tree
+    wait(app, lambda: projects in model.items)
+    assert view.model() is model and model.rowCount() == 1
+    assert model.index(0, 0).data() == 'OneDrive Prüfung'
+    assert list(model.items) == [root, projects] and reads == [root]
+    assert not projects.exists()
+
+    view.expand(model.items[projects].index())
+    wait(app, lambda: leaf in model.items)
+    assert reads.count(projects) == 1 and left.directory == root
+    index = model.items[leaf].index()
+    wait(app, lambda: view.visualRect(index).intersects(view.viewport().rect()))
+    QTest.mouseClick(view.viewport(), Qt.LeftButton, pos=view.visualRect(index).center())
+    wait(app, lambda: left.listed_location[0] == leaf)
+    assert model.path(view.currentIndex()) == leaf and right.location() == right_location
+    assert left.path_edit.displayed_location(400) == 'OneDrive Prüfung:/Projekte/München'
+
+    left.back_button.click()
+    wait(app, lambda: left.listed_location[0] == root)
+    assert model.path(view.currentIndex()) == root
+    left.forward_button.click()
+    wait(app, lambda: left.listed_location[0] == leaf)
+    assert model.path(view.currentIndex()) == leaf
+    view.setCurrentIndex(model.items[root].index())
+    view.setFocus()
+    QTest.keyClick(view, Qt.Key_Return)
+    wait(app, lambda: left.listed_location[0] == root)
+    assert not left.up_button.isEnabled()
+
+    listings[root][0]['ID'] = 'replacement-folder'
+    left.refresh()
+    wait(app, lambda: leaf not in model.items)
+    assert projects in model.items
+    window.toggle_hidden()
+    wait(app, lambda: hidden in model.items)
+    assert right.location() == right_location and view.model() is model
+
+
+def test_cloud_tree_discards_a_late_branch_after_switching_to_a_local_tab(window, app, monkeypatch, cloud_tree_fixture):
+    import threading
+    from opencommander import online_ui
+
+    root, projects, leaf, *_ = cloud_tree_fixture
+    left = window.panes[0]
+    local = left.directory
+    left.tabs.open()
+    left.navigate(root)
+    model = left.cloud_tree
+    wait(app, lambda: projects in model.items)
+    listing = online_ui.list_cloud
+    release, returned = threading.Event(), threading.Event()
+    requests = []
+    def delayed(main, profile, directory, cancel):
+        if directory == projects:
+            requests.append(cancel)
+            assert release.wait(4)
+            returned.set()
+        return listing(main, profile, directory, cancel)
+    monkeypatch.setattr(online_ui, 'list_cloud', delayed)
+    try:
+        left.tree.expand(model.items[projects].index())
+        wait(app, lambda: bool(requests))
+        left.tabs.bar.setCurrentIndex(0)
+        assert left.directory == local and left.tree.model() is left.tree_model
+        assert requests[0].is_set()
+        release.set()
+        wait(app, lambda: returned.is_set() and not window.tasks)
+        assert not model.items and leaf not in model.items
+        assert left.directory == local and left.tree.model() is left.tree_model
+    finally:
+        release.set()
+
+
+@pytest.mark.parametrize('replaced', [False, True], ids=['copies', 'target-replaced'])
+def test_cloud_tree_native_drag_expands_branch_and_copies_to_hovered_folder(window, app, monkeypatch,
+                                                                          cloud_tree_fixture, replaced):
+    from PySide6.QtGui import QDragEnterEvent
+    from opencommander import cloud_trash, integrations
+    from opencommander.transfer_store import probe_conflicts
+
+    root, projects, leaf, _, listings, _ = cloud_tree_fixture
+    leaf.mkdir(parents=True)
+    left, right = window.panes
+    left.navigate(root)
+    model, view = left.cloud_tree, left.tree
+    wait(app, lambda: projects in model.items)
+    def rows(_scope, folder, _cancel, **_kwargs):
+        directory = root / folder
+        return published_provider_rows(directory) if directory == leaf else listings[directory]
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', rows)
+    invoke = integrations.invoke
+    def test_mount(action='list', request='', **options):
+        if action == 'transfer-conflicts':
+            return probe_conflicts(request['directory'], request['names'])
+        return invoke(action, request, **options)
+    monkeypatch.setattr(integrations, 'invoke', test_mount)
+
+    source = right.directory / 'Quelle.txt'
+    payload = b'Cloud tree drop fixture'
+    source.write_bytes(payload)
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(source))])
+    at_projects = view.visualRect(model.items[projects].index()).center()
+    entered = QDragEnterEvent(at_projects, Qt.CopyAction, mime, Qt.LeftButton, Qt.ControlModifier)
+    view.dragEnterEvent(entered)
+    assert entered.isAccepted()
+    wait(app, lambda: leaf in model.items)
+    assert left.directory == root and model.path(view.currentIndex()) == root
+    assert not window.engine.transfers.jobs() and not (leaf / source.name).exists()
+
+    finished = QSignalSpy(window.operation_finished)
+    if replaced:
+        listings[projects][0]['ID'] = 'different-folder-at-the-same-path'
+    at_leaf = view.visualRect(model.items[leaf].index()).center()
+    dropped = QDropEvent(QPointF(at_leaf), Qt.CopyAction, mime, Qt.LeftButton, Qt.ControlModifier)
+    view.dropEvent(dropped)
+    assert dropped.isAccepted()
+    if replaced:
+        wait(app, lambda: not window.pending_transfer_checks and window.status.text() == cloud_trash.CHANGED)
+        assert not window.engine.transfers.jobs() and finished.count() == 0
+        assert not list(leaf.iterdir()) and source.read_bytes() == payload
+        return
+    wait(app, lambda: finished.count() == 1)
+    assert finished.at(0)[0] is None
+    assert (leaf / source.name).read_bytes() == source.read_bytes() == payload
+    assert left.directory == root and model.path(view.currentIndex()) == root
 
 
 def test_typed_path_opens_unicode_folder_file_url_and_archive_in_the_same_pane(window, app):

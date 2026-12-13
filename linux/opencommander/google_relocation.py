@@ -249,7 +249,7 @@ def destination_title(session, before, source_name, name):
     return name[:-len(suffix)], suffix
 
 
-def relocate(engine, selection, source, target, target_relative, label, *, keep_both=False):
+def relocate(engine, selection, source, target, target_relative, label, *, keep_both=False, expected_parent=None):
     session, before = observe(engine, selection)
     parent_path, _, name = cloud_trash.relative_path(target_relative).rpartition('/')
     if session.directory:
@@ -259,6 +259,8 @@ def relocate(engine, selection, source, target, target_relative, label, *, keep_
     title, suffix = destination_title(session, before, source.name, name)
     cloud_trash.relative_path(title)
     parent = session.parent(parent_path)
+    if expected_parent is not None and parent != expected_parent:
+        raise SafetyError(cloud_trash.CHANGED)
     if parent == before['id']:
         raise SafetyError('Ziel liegt im Google-Quellordner. / Destination is inside the Google source folder.')
     siblings = session.siblings(parent_path)

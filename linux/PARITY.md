@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und 31 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und 32 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -86,7 +86,22 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Miniaturen in Dateiliste und Historie | Die Dateilisten nutzen zwei Ladeplätze für sichtbare Zeilen. Ausserhalb der Ansicht werden laufende Downloads und Videodecoder abgebrochen. Cache-Treffer berücksichtigen die lokale Dateiversion oder Anbieter-Metadaten. Ohne stabile Anbieter-Version gilt der Cache für die aktuelle Ordneranzeige. Historienkarten nutzen einen eigenen Ladeplatz mit lokalen Dateikandidaten. Die Paketabnahme für MEDIA-12 bleibt offen. |
 | Textvorschau und Entfernen | Die begrenzte Textvorschau liest in einem abbrechbaren Hilfsprozess. Bei direkt verbundenen Cloud-Orten lädt sie nur den benötigten Anfang. Externes Öffnen langer Texte lädt die vollständige bestätigte Version. Entfernen aus Text-, PDF- und Medienvorschauen prüft vor dem Verschieben die Identität des bestätigten lokalen Eintrags oder die Anbieter-Metadaten. Der wartende Auftrag, ein Versionswechsel und die Wiederherstellung sind in der Vorschau beziehungsweise der Historie sichtbar. Die Paketabnahme für MEDIA-07 und MEDIA-10 steht aus. |
 | Historie und OpenCommander-Papierkorb | Die Historie zeigt wie Build 709 vertikale Karten mit 50 Einträgen pro Seite. Der Orte-Eintrag „Papierkorb“ fokussiert die gefilterte Ansicht im Hauptfenster. Anbieter-Papierkörbe bleiben über ihren Link in der allgemeinen Historie erreichbar. Rückgängig bindet sich an die Vorgangs-ID. Bekannte Rücknahmekonflikte bleiben am Vorgang gespeichert und werden in Deutsch oder Englisch angezeigt. Die native Abnahme für TRASH-04, TRASH-06, TRASH-08 und TRASH-09 bleibt offen. |
-| Prüflisten im Paket | Der Linux-Build übernimmt die 189 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
+| Prüflisten im Paket | Der Linux-Build übernimmt die 190 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
+
+Der Ordnerbaum verbundener Cloud-Orte beginnt wie in Build 709 an der
+Verbindungswurzel. Die Dateiliste liefert die Kinder des aktuellen Ordners.
+Weitere Zweige werden beim Aufklappen über denselben Anbieter geladen. Klick,
+Enter, Zurück und Vorwärts synchronisieren Baum und Dateiliste. Ein
+Tabwechsel zu einem anderen Ort bricht offene Zweigabfragen ab.
+Qt-Tests auf macOS prüften diese Abläufe, die Anzeige versteckter Ordner,
+das Aufklappen beim Ziehen, die Dateibytes am Drop-Ziel und die Ablehnung
+eines inzwischen ausgetauschten Zielordners. Die Anbieterantworten waren
+simuliert. Der Qt-Screenshot zeigt einen Online-Ordnerbaum neben einer
+lokalen Ansicht. Die native Abnahme für NAV-13 bleibt offen.
+Auf dem macOS-Testhost bestanden 61 Qt-Fälle mit dem Linux-Einstieg und
+61 mit dem gemeinsamen Windows-Einstieg. Zusätzlich bestanden 107
+Quelltests zu Drive, Cloud-Rücklesen und Paketprüfung, ein
+plattformspezifischer Test wurde übersprungen.
 
 Wie in macOS Build 709 erzeugt Strg+D bei verbundenen Online-Orten eine Kopie
 im selben Ordner mit «Kopie» oder «copy» im Namen. Für belegte Namen zählt die
