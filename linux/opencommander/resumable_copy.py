@@ -850,6 +850,45 @@ def prepare_cloud_folder_publication(engine, job, payload, target):
     return dict(target=proof, previous=previous)
 
 
+def unfinished_cloud_replacement(engine, job, main, proof):
+    from .cloud_trash import mounted_move_file_receipt
+
+    root, = job['roots']
+    target = Path(root['target'])
+    if root['status'] != 'publishing' or not proof.get('previous') or target.parent != Path(job['directory']):
+        return None
+    stage = staging_for(job, root)
+    payload, previous = stage / 'payload', stage / 'previous'
+    binding = proof['target']['identity']
+    if mounted_move_file_receipt(main, target, engine.cancel, identity=binding, directory=None) is not None:
+        return None
+    if mounted_move_file_receipt(main, previous, engine.cancel, identity=binding, directory=None) != proof['previous']:
+        return None
+    if mounted_move_file_receipt(main, payload, engine.cancel, identity=binding, directory=True) != proof['target']:
+        return None
+    return payload, target, previous
+
+
+def resume_unfinished_cloud_replacement(engine, job, proof):
+    from .cloud_trash import _drive_history_main
+
+    main = _drive_history_main(engine)
+    paths = unfinished_cloud_replacement(engine, job, main, proof)
+    if paths is None:
+        return False
+    payload, target, previous = paths
+    verifier = published_copy_verifier(engine, job['id'], 0, payload)
+    fingerprint(payload, engine.check_cancel, ignore_inode=True, ftp_reconnect=True, verify_entry=verifier)
+    verify_source(engine, job, 0, Path(job['roots'][0]['source']), allow_directory_time_drift=True)
+    check_destination_identity(job)
+    engine.check_cancel()
+    # The original target is already retained. Only publish the verified staged directory.
+    rename_new(payload, target)
+    job['roots'][0].update(status='published', backup=str(previous))
+    engine.transfers.save(job)
+    return True
+
+
 def confirm_cancelled_cloud_folder(engine, job, proof):
     from .cloud_trash import mounted_move_file_receipt
 
@@ -867,6 +906,10 @@ def confirm_cancelled_cloud_folder(engine, job, proof):
     if target.parent != Path(job['directory']) or not exists(source):
         raise SafetyError('Online-Verschiebeauftrag geändert / Cloud move changed')
     previous = stage / 'previous' if proof['previous'] else None
+    if unfinished_cloud_replacement(recovery, job, main, proof) is not None:
+        job.pop('discard_pending', None)
+        raise SafetyError('Vorgängerversion gesichert. Fortsetzen wählen, um die neue Kopie zu veröffentlichen. / '
+                          'Previous version backed up. Choose Resume to publish the new copy.')
 
     def verify_publication():
         binding = proof['target']['identity']
@@ -1106,6 +1149,8 @@ def transfer(engine, identifier):
                 continue
             if root['status'] in ('pending', 'copying', 'publishing', 'published'):
                 check_source_identity(job, source)
+            if root['status'] == 'publishing' and root.get('provider_publication'):
+                resume_unfinished_cloud_replacement(engine, job, root['provider_publication'])
             if root['status'] == 'publishing':
                 # A rejected no-replace rename leaves the complete payload in
                 # staging. Retry only this unambiguous, unpublished case. The
