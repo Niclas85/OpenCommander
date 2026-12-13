@@ -1,0 +1,87 @@
+{
+  "case": "REG-THUMB-01",
+  "baseline_commit": "f9cab0d",
+  "baseline": {
+    "exe_sha256": "3b93a7c7ece1d946620ee6401a87b491a9e6ac0a8b61aefc71ee74e7d13d9dd3",
+    "original": {
+      "size": 18486,
+      "mtime_ns": 1797172724551691700,
+      "file_id": 10414574139370624,
+      "hash": "59caeda89ef7156cc7a64c047620fbec115b0773ce2fc0e21002e1b8b7ec891d"
+    },
+    "initial_color": "#ff0000",
+    "atomic_replace": {
+      "size": 18486,
+      "mtime_ns": 1797172724551691700,
+      "file_id": 10696049116081284,
+      "hash": "f5535479d45aadb94bba878a23d04a0116a01c19f03271cf087bed7986568687"
+    },
+    "atomic_color": "#ff0000",
+    "in_place_overwrite": {
+      "size": 18486,
+      "mtime_ns": 1797172724551691700,
+      "file_id": 10696049116081284,
+      "hash": "7b3accdf115221288e9cd9c6bb6144300b8bbf4e0e6e7f7f14519cf095b47dc6"
+    },
+    "overwrite_color": "#ff0000",
+    "unchanged_neighbor_cache_key_reused": true
+  },
+  "package": {
+    "commit": "97c390d",
+    "files": 677,
+    "zip_sha256": "6239e820f136e01efef64eaedb0fc9740dc7bbf5e6efe50127b29e212d3b9ec0",
+    "zip_bytes": 115333141,
+    "exe_sha256": "3e162dce1c4e9ba51eaa66de385adfa8a8b5cdff02f67036ecf415d443f96f5c",
+    "manifest_sha256": "b2a1d6b15feeaf01798a5abf68edaf51c57b6f15c0fba7d5ac69d1a3274a32f5"
+  },
+  "after": {
+    "exe_sha256": "3e162dce1c4e9ba51eaa66de385adfa8a8b5cdff02f67036ecf415d443f96f5c",
+    "original": {
+      "size": 18486,
+      "mtime_ns": 1797172878557304200,
+      "file_id": 844424931208618,
+      "hash": "59caeda89ef7156cc7a64c047620fbec115b0773ce2fc0e21002e1b8b7ec891d"
+    },
+    "initial_color": "#ff0000",
+    "atomic_replace": {
+      "size": 18486,
+      "mtime_ns": 1797172878557304200,
+      "file_id": 2251799814761918,
+      "hash": "f5535479d45aadb94bba878a23d04a0116a01c19f03271cf087bed7986568687"
+    },
+    "atomic_color": "#0000ff",
+    "in_place_overwrite": {
+      "size": 18486,
+      "mtime_ns": 1797172878557304200,
+      "file_id": 2251799814761918,
+      "hash": "7b3accdf115221288e9cd9c6bb6144300b8bbf4e0e6e7f7f14519cf095b47dc6"
+    },
+    "overwrite_color": "#008000",
+    "unchanged_neighbor_cache_key_reused": true,
+    "late_result": {
+      "original_generation_held": true,
+      "offscreen_end_row": "#ffff00",
+      "new_generation_before_release": "#008000",
+      "new_generation_after_release": "#008000"
+    },
+    "native_qt_screenshot_sha256": "1eb657b12cffca1a7daa2720022cb2b80d65bb41ff1790c3d8c076eac80d51e2",
+    "packaged_screenshot_sha256": "bf38bd0935acd324db86ab90024b4e048b4e0bf2e49335fb9dd22ddda66aa168"
+  },
+  "method": "Native Windows Qt with four Python modules matched against the entpackaged EXE. Both equal-length replacements keep LastWriteTime. The held decode finishes after scrolling and refreshing the replacement. Independent reopening of the unpacked EXE shows the final green and magenta thumbnails.",
+  "tests_passed": [
+    "test_media_navigation_thumbnails_and_toggle",
+    "test_windows_thumbnail_refreshes_when_only_file_version_changes",
+    "test_windows_external_mount_applies_thumbnail_limit[True]",
+    "test_windows_external_mount_applies_thumbnail_limit[False]",
+    "test_thumbnail_dimensions_and_corrupt_file",
+    "test_small_preview_does_not_expand_decoded_image",
+    "test_video_thumbnail",
+    "test_online_jpeg_downloads_sequentially_and_decodes",
+    "test_online_download_reports_progress_before_helper_exit",
+    "test_online_image_cancel_interrupts_blocked_read",
+    "test_online_thumbnail_rejects_oversized_file_before_download",
+    "test_online_media_cache_preserves_bytes_permissions_and_actual_limit"
+  ],
+  "linux": "WSL Python smoke passed for ordinary local listing. The WSL system Python has neither PySide6 nor pytest.",
+  "local_screenshot": "build/qa-thumb-version/fixture-s3gf3d_d/unpacked-windows-app.png"
+}
