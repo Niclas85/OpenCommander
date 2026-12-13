@@ -182,8 +182,12 @@ def command_json(config, arguments, cancel, result=None, timeout=180, browser_ca
         env['RCLONE_CONFIG_' + arguments[2].upper() + '_CONFIG_AUTH_NO_BROWSER'] = 'true'
     browser_sent = False
     command = [executable, '--config', str(config), *arguments]
-    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, text=True, env=env) as process:
+    launch = subprocess.Popen
+    if os.name == 'nt' and browser_callback is not None:
+        from .windows_native import owned_oauth_process
+        launch = owned_oauth_process
+    with launch(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, text=True, env=env) as process:
         # Windows communicate(timeout) does not expose partial stderr. Drain both
         # pipes ourselves so the browser URL arrives while OAuth is still waiting.
         output_parts, error_parts, read_errors = [], [], []

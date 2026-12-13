@@ -1,8 +1,10 @@
 import json
 import os
 import subprocess
+import sys
 import threading
 import io
+from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
@@ -41,6 +43,41 @@ def test_password_passed_without_arguments_or_logs(tmp_path, monkeypatch):
     assert not any('private-password' in part for part in command)
     assert arguments['env']['RCLONE_RESULT'] == 'private-password'
     assert 'shell' not in arguments
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows Job Object lifetime')
+def test_browser_backend_exits_when_windows_owner_is_terminated():
+    import win32api
+    import win32con
+    import win32event
+
+    owner_program = """
+import os
+import subprocess
+import sys
+from opencommander.windows_native import owned_oauth_process
+
+backend = "import time; print('listening', flush=True); time.sleep(15)"
+with owned_oauth_process([sys.executable, '-c', backend], stdout=subprocess.PIPE, text=True) as process:
+    if process.stdout.readline().strip() == 'listening':
+        print(os.getpid(), process.pid, flush=True)
+    process.wait()
+"""
+    # The virtual-environment redirector can have a different PID from its Python owner.
+    with subprocess.Popen([sys.executable, '-c', owner_program],
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as launcher:
+        try:
+            owner_pid, backend_pid = map(int, launcher.stdout.readline().split())
+            with ExitStack() as handles:
+                owner = win32api.OpenProcess(win32con.PROCESS_TERMINATE, False, owner_pid)
+                handles.callback(owner.Close)
+                backend = win32api.OpenProcess(win32con.SYNCHRONIZE, False, backend_pid)
+                handles.callback(backend.Close)
+                win32api.TerminateProcess(owner, 1)
+                assert win32event.WaitForSingleObject(backend, 5000) == win32event.WAIT_OBJECT_0
+        finally:
+            if launcher.poll() is None:
+                launcher.kill()
 
 
 def test_ftps_and_ssh_mount_reject_insecure_configuration(tmp_path):

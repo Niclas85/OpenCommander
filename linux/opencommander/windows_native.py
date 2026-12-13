@@ -20,6 +20,59 @@ import pywintypes
 _REMOVED_MEDIA_ERRORS = frozenset((2, 3, 15, 21, 1112, 1167))
 
 
+class _JobBasicLimits(ctypes.Structure):
+    _fields_ = [('process_time', ctypes.c_int64), ('job_time', ctypes.c_int64),
+                ('flags', wintypes.DWORD), ('working_set_min', ctypes.c_size_t),
+                ('working_set_max', ctypes.c_size_t), ('active_process_limit', wintypes.DWORD),
+                ('affinity', ctypes.c_size_t), ('priority_class', wintypes.DWORD),
+                ('scheduling_class', wintypes.DWORD)]
+
+
+class _JobExtendedLimits(ctypes.Structure):
+    _fields_ = [('basic', _JobBasicLimits), ('io_counters', ctypes.c_uint64 * 6),
+                ('process_memory_limit', ctypes.c_size_t), ('job_memory_limit', ctypes.c_size_t),
+                ('peak_process_memory', ctypes.c_size_t), ('peak_job_memory', ctypes.c_size_t)]
+
+
+@contextmanager
+def owned_oauth_process(command, **options):
+    """Release the sign-in helper even when the application is terminated."""
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create_job = kernel.CreateJobObjectW
+    create_job.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+    create_job.restype = wintypes.HANDLE
+    set_job = kernel.SetInformationJobObject
+    set_job.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    set_job.restype = wintypes.BOOL
+    assign = kernel.AssignProcessToJobObject
+    assign.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    assign.restype = wintypes.BOOL
+    close = kernel.CloseHandle
+    close.argtypes = [wintypes.HANDLE]
+    close.restype = wintypes.BOOL
+    job = create_job(None, None)
+    if not job:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        limits = _JobExtendedLimits()
+        limits.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        if not set_job(job, 9, ctypes.byref(limits), ctypes.sizeof(limits)):  # JobObjectExtendedLimitInformation
+            raise ctypes.WinError(ctypes.get_last_error())
+        with subprocess.Popen(command, **options) as process:
+            try:
+                # Popen retains the original process handle, so a recycled PID cannot be attached.
+                if not assign(job, int(process._handle)):
+                    assignment_error = ctypes.get_last_error()
+                    if process.poll() is None:
+                        raise ctypes.WinError(assignment_error)
+                yield process
+            finally:
+                if process.poll() is None:
+                    process.kill()
+    finally:
+        close(job)
+
+
 class _FileInformation(ctypes.Structure):
     _fields_ = [('attributes', wintypes.DWORD), ('created', wintypes.FILETIME),
                 ('accessed', wintypes.FILETIME), ('written', wintypes.FILETIME),
