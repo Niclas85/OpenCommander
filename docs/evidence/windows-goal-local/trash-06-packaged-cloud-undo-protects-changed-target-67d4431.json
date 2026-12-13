@@ -1,0 +1,20 @@
+{
+  "build": "Windows 0.3.25rc13 x64",
+  "commit": "67d4431",
+  "exe_sha256": "e6b85cab6f5cea65609ee060787b2b71e8a7f83efc511296966d8212c9c5e85b",
+  "fixture_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+  "fixture_bytes": 1048576,
+  "durable_non_empty_undo_fingerprint": true,
+  "both_providers_match_sha256": true,
+  "no_duplicate_target": true,
+  "same_size_different_target_sha256": "eaeaa7acca0afcaee85d7abae4d8e5033652991ea19df161cc90ceec2803342c",
+  "undo_error": "destination_changed",
+  "modified_target_retained": true,
+  "dropbox_source_retained": true,
+  "test_window_closed": true,
+  "fixture_folders_cleaned": true,
+  "original_configuration_unchanged": true,
+  "case": "TRASH-06",
+  "status": "passed",
+  "scope": "Entpackte Windows-EXE. Gleich grosse Google-Drive-Testdatei von einem unabhängigen Prozess nach Abschluss geändert. Beide Anbieterinhalte nach abgewiesenem Rückgängig getrennt geprüft."
+}
