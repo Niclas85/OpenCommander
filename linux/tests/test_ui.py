@@ -3468,7 +3468,9 @@ def test_default_manager_failure_can_retry(window, app, monkeypatch, tmp_path, u
     wait(app, lambda: warnings)
     assert not window.settings.value('default_manager_prompted', False, type=bool)
     if unchanged_mapping:
-        assert 'The desktop did not apply the folder association.' in warnings[0][-1]
+        expected = ('Der Desktop hat die Zuordnung nicht übernommen.' if window.language == 'de' else
+                    'The desktop did not apply the folder association.')
+        assert warnings[0][-1] == expected
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='Linux user MIME association')

@@ -171,6 +171,23 @@ Ordneraufruf. Ein unabhängiges Profil öffnete ein eigenes Fenster mit
 seinem Ordner (START-05).
 [Ordnerübergabe im Linux-Paket](https://github.com/Niclas85/OpenCommander/actions/runs/49116039890)
 
+`cd605e0` bestand den Bildexport aus OpenCommander direkt in
+Ristretto über X11. Der Bildbetrachter zeigte den übertragenen PNG-Inhalt.
+Der Test verglich die gerenderte Bildfarbe und prüfte, dass beide Ordner
+ihre ursprünglichen Dateien unverändert behielten. Derselbe Paketlauf
+wiederholte Thunar, die Mausmodifikatoren im eigenen Fenster sowie
+alle ZIP- und TAR-Gesten erfolgreich. Die Cloud- und Servervarianten von
+FILE-13 bleiben offen.
+[Native Desktop-Prüfung](https://github.com/Niclas85/OpenCommander/actions/runs/49117079110)
+
+Für `bbc68f8` bestand FILE-11 am Linux-Paket. Fehlende Schreibrechte
+stoppten die Kopie und die App zeigte den Fehler zum betroffenen Auftrag.
+Auf einem 4-MiB-Testvolume stoppte die zweite Datei wegen Platzmangels.
+Beide Aufträge liessen sich nach dem Beheben der Ursache fortsetzen.
+Die Zieldateien hatten dieselben SHA-256-Werte wie die Quellen. Auf dem
+Testvolume behielt die bereits vollständige erste Zieldatei ihren Inode.
+[App-Prüfung mit echtem Platzmangel](https://github.com/Niclas85/OpenCommander/actions/runs/49117349023)
+
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
 Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von
@@ -241,7 +258,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Prozessabbruch nach der letzten Umbenennung | Eine lokale Kopie ohne Ersetzen lässt sich auf unterstützten Dateisystemen nach der Veröffentlichung abschliessen. Reguläre Dateien verwenden einen privaten Hardlink. Ordner verwenden Gerätenummer, Inode und Erstellungszeit. Die App verifiziert den Zielbaum und seine Dateiprüfsummen und legt genau einen Rückgängig-Eintrag an. Fehlende oder ausgetauschte Ziele und Inhaltsänderungen halten den Auftrag zur Prüfung an. Die sichtbare Paketabnahme für REC-03 steht aus. |
 | Bereits veröffentlichter Ordner nach Neustart | Ist das Ziel im Journal bereits als veröffentlicht gespeichert, prüft Fortsetzen den Ordnerbaum und die Dateiprüfsummen lesend. Auf unterstützten lokalen Dateisystemen werden auch die IDs und Metadaten mit den Kopierprüfpunkten verglichen. Ein gelöschter Ordner wird nicht neu angelegt. Ein extern geänderter Zeitstempel bleibt erhalten und der Auftrag meldet den Konflikt. Die Quelltests für REC-03 und TRASH-05 prüfen auch den unveränderten Ordner bis zum Rückgängig. Die Linux-Paketabnahme steht aus. |
 | Ordner-Tabs und Hauptfenster | Bis zu zwölf Tabs pro Bereich mit getrenntem Verlauf und Wiederherstellung der Ordner beim App-Start. Die Namensspalte hat eine Mindestbreite. Die Orte-Scrollleiste liegt unter den Schaltflächen. Aktiver Rahmen, Baum-/Dateiüberschriften und beide Scrollausrichtungen folgen dem Hell-/Dunkelmodus. Die Linux-Paketprüfung für NAV-12 und PLACE-09 bleibt offen. |
-| Dateispalten und Trennlinien | Vergleich mit dem installierten macOS-Build 709 im getrennten Profil sowie mit der bisherigen Hauptfenster-Referenz aus dem Screenshot-Branch. Qt zeigt kompakte Dateizeilen mit horizontalen Trennlinien und eine greifbare Trennung der Bereiche. In einem 900-Pixel-Fenster bleiben Name, Grösse, Typ und Datum in beiden Listen erreichbar, auch mit einer vertikalen Scrollleiste. Bei wenig Platz bleibt die Datumssortierung verfügbar und der Tooltip zeigt die volle Zeitangabe. Manuell gewählte Spaltenbreiten bleiben beim Vergrössern erhalten. Die visuelle Abnahme im Linux-Paket für NAV-06 und PROP-06 steht aus. |
+| Dateispalten und Trennlinien | Vergleich mit dem installierten macOS-Build 709 im getrennten Profil sowie mit der bisherigen Hauptfenster-Referenz aus dem Screenshot-Branch. Qt zeigt kompakte Dateizeilen mit horizontalen Trennlinien und eine greifbare Trennung der Bereiche. In einem 900-Pixel-Fenster bleiben Name, Grösse, Typ und Datum in beiden Listen erreichbar, auch mit einer vertikalen Scrollleiste. Bei wenig Platz bleibt die Datumssortierung verfügbar und der Tooltip zeigt die volle Zeitangabe. Manuell gewählte Spaltenbreiten bleiben beim Vergrössern erhalten. NAV-06 bestand im Linux-Paket. Die Prüfung manuell gewählter Spaltenbreiten bei kleiner Fenstergrösse bleibt in PROP-06 offen. |
 | Pfadeingabe | Die App prüft absolute Ordnerpfade, `file:`-URLs und Archivpfade vor der Navigation wie Build 709. Die Prüfung läuft in einem abbrechbaren Hilfsprozess und endet bei Zeitüberschreitung. Ungültige oder unlesbare Pfade ändern Ordner, Auswahl und Verlauf nicht. Eine spätere Antwort kann einen neu gewählten Tab oder Ordner nicht ersetzen. Der Paket-Smoke-Test verwendet die Pfadeingabe vor einer GUI-Kopie. Die native Abnahme für NAV-05 bleibt offen. |
 | Pfadleiste und Verlauf | Wie im Online-Bereich von macOS Build 709 zeigt die Pfadleiste den Namen der Verbindung mit dem Pfad innerhalb der Freigabe. An der Verbindungswurzel trägt auch der Tab diesen Namen. Oben endet die Navigation an deren Wurzel, auch beim Tastenkürzel. Bei langen lokalen Pfaden sind Anfang und Zielordner sichtbar. Im Eingabefokus lässt sich der vollständige Pfad auswählen, kopieren und bearbeiten. Rück- und Vorwärtsschaltflächen zeigen den Verlauf des aktiven Tabs. Nach erneutem Öffnen des aktuellen Ordners bleibt dessen Vorwärtsverlauf verfügbar. Die Qt-Tests auf macOS verwenden lokale Ordner und simulierte Verbindungen. Die Linux-Paketabnahme für NAV-03 bis NAV-05 und NAV-11 steht aus. |
 | Kopfzeile und kleine Fenster | Hilfe, Einstellungen, Übertragungen und Verbindungen sind wie im Mac-Referenzbuild direkt aus der Kopfzeile erreichbar. Die Dateibefehle folgen der Mac-Reihenfolge und den Farbgruppen. Bei wenig Platz werden Schaltflächen umgebrochen und der Fensterinhalt kann gescrollt werden. Die Server- und Werkzeugformulare haben eigene Scrollbereiche. Der Qt-Quelltest prüft 683 × 384 logische Pixel in Deutsch und Englisch mit beiden Farbschemata. Die Linux-Paketprüfung mit der tatsächlichen Desktop-Skalierung für PROP-06 steht aus. |
