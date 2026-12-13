@@ -1,0 +1,78 @@
+{
+  "baseline": {
+    "commit": "d0869f6",
+    "exe_sha256": "fdf9d63101c941dab681f57d22a5cfc35d617697792599548085f672d18a6a8c",
+    "method": "Native Windows test with production modules bytecode verified against packaged EXE",
+    "appledouble_fixture": "macOS LiveVolumeTests fixture: v2 header and one 32-byte Finder Info descriptor",
+    "native_smb_ads_supported": true,
+    "native_smb_ads_generated_visible_appledouble": false,
+    "no_extra": {
+      "copy_started": true,
+      "history_count": 1,
+      "journal_status": null,
+      "original_content_verified": true,
+      "published_content_verified": true,
+      "explicit_dot_underscore_verified": true,
+      "extra_retained": false,
+      "undo_verified": true
+    },
+    "authentic_extra": {
+      "copy_started": true,
+      "detected_error": "Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / Published target does not match the copy; completion not recorded",
+      "history_count": 0,
+      "journal_status": "blocked",
+      "original_content_verified": true,
+      "published_content_verified": true,
+      "explicit_dot_underscore_verified": true,
+      "extra_retained": true
+    },
+    "ordinary_extra": {
+      "copy_started": true,
+      "detected_error": "Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / Published target does not match the copy; completion not recorded",
+      "history_count": 0,
+      "journal_status": "blocked",
+      "original_content_verified": true,
+      "published_content_verified": true,
+      "explicit_dot_underscore_verified": true,
+      "extra_retained": true
+    },
+    "smb_fixture_removed": true
+  },
+  "packaged_retest": {
+    "commit": "e3f930b",
+    "exe_sha256": "3807d8e59e6cd70c8555cc397a5041a737a23a3a11bf4204e5260338697ab045",
+    "method": "Packaged EXE resumes isolated journal on the real SMB share; fixture paused just after folder publication",
+    "scope": "AppleDouble fixture placed before resume to represent Mac metadata. Windows ADS did not create a visible companion on this share.",
+    "paused_transfer_id": "21b4c120409646868c29c494f17c31f3",
+    "completed_history_id": "ecf9be21f56246eb83d38701b0035c27",
+    "target_sha256": {
+      "Grüße.txt": "41c68a7b65e5a236fe6598a2d9ebe918d10d6dfcf290a6de65351ec2dd483acb",
+      "._ordinary.txt": "1b832c330c4399cb3d99c95ff4691f9e1f8fce3c869f9d08b2712071bd5ba1e1"
+    },
+    "undo_removed_public_target": true,
+    "undo_preserved_appledouble_sha256": "7334cc6e5e93c258996070955b393a789c283b297eb9ec78009fd9dbdc4550d5",
+    "original_files_unchanged": true,
+    "test_window_closed": true,
+    "isolated_smb_folder_removed": true
+  },
+  "archive": {
+    "commit": "e3f930b",
+    "files": 677,
+    "zip_sha256": "b922cde56b099803a63ab05675dc9a2884b5893ba84a06cf4c82ad64156c04d4",
+    "zip_bytes": 115377440,
+    "exe_sha256": "3807d8e59e6cd70c8555cc397a5041a737a23a3a11bf4204e5260338697ab045",
+    "manifest_sha256": "59ef17ec0546affd3cfef1aa8947589aa50334a2ed3267bb42b0845a78f264e3"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "visible_completion_percent": 100,
+  "targeted_tests_passed": 13,
+  "targeted_scope": "Both fresh completion and resumed publication reject ordinary, truncated or unpaired extra files. A changed valid companion blocks Undo. Explicit source dot-underscore files are verified.",
+  "scope_note": "The SMB server accepted Windows named streams without generating AppleDouble. A format-valid companion was seeded on that server to represent an existing Mac-created metadata file; automatic companion creation by the server was not tested."
+}
