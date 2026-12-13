@@ -3366,6 +3366,9 @@ class MainWindow(QMainWindow):
         self.integration_scan_cancel.set()
         for cancel in getattr(self, 'opening_online', {}).values():
             cancel.set()
+        listings = getattr(self, 'cloud_listings', None)
+        if listings:
+            listings.retire()
         self.integration_timer.stop()
         for pane in self.panes:
             pane.refresh_timer.stop()
@@ -3383,7 +3386,9 @@ class MainWindow(QMainWindow):
             pane.load_cancel.set()
         if hasattr(self, 'tools_dialog'):
             self.tools_dialog.cancel.set()
-        if self.tasks or self.pool.activeThreadCount() or self.operation_pool.activeThreadCount() or self.transfers.pool.activeThreadCount() or self.thumbnails.pool.activeThreadCount():
+        if (self.tasks or self.pool.activeThreadCount() or self.operation_pool.activeThreadCount()
+                or self.transfers.pool.activeThreadCount() or self.thumbnails.pool.activeThreadCount()
+                or (listings and listings.renewals_pending())):
             self.status.setText('Hintergrundzugriffe werden beendet … / Finishing background requests …')
             QTimer.singleShot(100, self.close)
             event.ignore()

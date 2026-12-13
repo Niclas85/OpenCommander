@@ -129,6 +129,105 @@ def test_account_check_validates_fallback_after_provider_deadline(monkeypatch, c
         assert stale == [{'Name': 'cached.txt'}] and 'Cached listing' in stale.warning
 
 
+def test_slow_onedrive_renewal_outlives_expired_folder_reads(tmp_path, monkeypatch):
+    from opencommander import server_connections
+    from pathlib import Path
+
+    remote = 'oc_fixture'
+    config = tmp_path / 'rclone.conf'
+    expired = {'access_token': 'fixture-old', 'refresh_token': 'fixture-renewal',
+               'expiry': '2000-01-01T00:00:00Z'}
+    original = dict(type='onedrive', token=json.dumps(expired))
+    server_connections.write_config(config, remote, original)
+    ready, release = threading.Event(), threading.Event()
+    listings = CloudListings()
+    renewed = []
+    requests = []
+    key = ('onedrive', 'config', 'warm')
+    cold = ('onedrive', 'config', 'cold')
+
+    def token_identity():
+        return server_connections.read_config(config)[remote]['token']
+
+    def about(binary, conf, name, expected, worker, manager):
+        assert expected == original
+        renewed.append(name)
+        ready.set()
+        assert release.wait(4)
+        assert not worker.cancel.is_set()
+        fresh = dict(expired, access_token='fixture-new', refresh_token='fixture-rotated',
+                     expiry='2099-01-01T00:00:00Z')
+        server_connections.write_config(Path(conf), name, dict(expected, token=json.dumps(fresh)))
+
+    def query(command, cancel, deadline, **kwargs):
+        requests.append(command[0])
+        name = 'new.txt' if 'fixture-new' in token_identity() else 'old.txt'
+        return [{'Name': name}]
+
+    monkeypatch.setattr(cloud_listing, '_renew_onedrive_token', about)
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    assert listings.read(key, ['warm'], threading.Event(), account_identity=token_identity) == [{'Name': 'old.txt'}]
+    requests.clear()
+
+    def read(folder):
+        return listings.read(folder, [folder[2]], threading.Event(), timeout=.3, account_identity=token_identity,
+                             prepare=lambda cancel, deadline: listings.renew_onedrive('rclone', config, remote, cancel, deadline))
+
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            first = pool.submit(read, key)
+            assert ready.wait(1)
+            shared, new_folder = pool.submit(read, key), pool.submit(read, cold)
+            for task in (first, shared):
+                result = task.result(timeout=2)
+                assert result == [{'Name': 'old.txt'}] and 'Cached listing' in result.warning
+                assert 'still being renewed' in result.warning
+            with pytest.raises(CloudError, match='still being renewed'):
+                new_folder.result(timeout=2)
+        assert not requests and renewed == [remote]
+    finally:
+        release.set()
+    assert ready.is_set()
+    with listings.lock:
+        pending = list(listings.renewals.values())
+    for worker in pending:
+        assert worker.finished.wait(2)
+    assert read(key) == [{'Name': 'new.txt'}]
+    assert requests == ['warm'] and renewed == [remote]
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Private Windows OneDrive profile renewal')
+@pytest.mark.parametrize(('reconnected', 'valid_token'), [(True, True), (False, False)])
+def test_onedrive_renewal_preserves_reconnected_session_and_rejects_invalid_token(
+        tmp_path, monkeypatch, reconnected, valid_token):
+    from pathlib import Path
+    from opencommander import server_connections
+
+    config = tmp_path / 'rclone.conf'
+    remote = 'oc_fixture'
+    token = {'access_token': 'initial', 'refresh_token': 'fixture', 'expiry': '2000-01-01T00:00:00Z'}
+    original = {'type': 'onedrive', 'token': json.dumps(token)}
+    replacement = dict(original, token=json.dumps(dict(token, refresh_token='reconnected')))
+    server_connections.write_config(config, remote, original)
+
+    def query(command, cancel, deadline, **kwargs):
+        assert command[3] == 'about' and kwargs['result_type'] is dict
+        isolated = Path(command[2])
+        assert isolated != config and dict(server_connections.read_config(isolated)[remote]) == original
+        new_token = dict(token, access_token='new' if valid_token else '', expiry='2099-01-01T00:00:00Z')
+        server_connections.write_config(isolated, remote, dict(original, token=json.dumps(new_token)))
+        if reconnected:
+            server_connections.write_config(config, remote, replacement)
+        return {}
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    with pytest.raises(CloudError):
+        cloud_listing._renew_onedrive_token('rclone', config, remote, original,
+                                           cloud_listing._TokenRenewal(), CloudListings())
+    assert dict(server_connections.read_config(config)[remote]) == (replacement if reconnected else original)
+    assert not list(tmp_path.glob('onedrive-renew-*'))
+
+
 def test_cache_survives_quota_cooldown_and_recovers_but_never_hides_auth_error(monkeypatch):
     listing = CloudListings()
     calls = []

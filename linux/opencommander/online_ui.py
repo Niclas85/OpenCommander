@@ -288,9 +288,15 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
                 return None
             return _identity(config_path, profile)
 
-    rows = main.cloud_listings.read(key, command, cancel, timeout,
-                                    configuration=config_path if os.name == 'nt' else None,
-                                    account_identity=identity)
+    listings = main.cloud_listings
+    prepare = None
+    if identity is not None and profile['kind'] == 'onedrive':
+        def prepare(waiters, deadline):
+            return listings.renew_onedrive(binary, config_path, profile['id'], waiters, deadline)
+
+    rows = listings.read(key, command, cancel, timeout,
+                        configuration=config_path if os.name == 'nt' else None,
+                        account_identity=identity, prepare=prepare)
     result = []
     for row in rows:
         name = row.get('Name')

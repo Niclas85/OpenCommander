@@ -1,11 +1,13 @@
 """Bounded, read-only cloud queries with coalescing and an explicit stale cache."""
 from collections import OrderedDict
 from contextlib import contextmanager, nullcontext
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import json
 import os
 import re
 import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import threading
 import time
 from typing import NamedTuple
@@ -96,6 +98,67 @@ LISTING_TIMEOUT = 30
 _CACHE_LIFETIME = 300
 
 
+class _TokenRenewal:
+    def __init__(self):
+        self.cancel = threading.Event()
+        self.finished = threading.Event()
+        self.error = None
+
+
+def _onedrive_expiry(section):
+    if section.get('type') != 'onedrive' or section.get('client_credentials', 'false').lower() != 'false':
+        return None
+    try:
+        token = json.loads(section.get('token', ''))
+        if not all(isinstance(token.get(key), str) and token[key] for key in ('access_token', 'refresh_token')):
+            return None
+        expiry = datetime.fromisoformat(token['expiry'].replace('Z', '+00:00'))
+        return expiry if expiry.tzinfo is not None else None
+    except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
+        return None
+
+
+def _onedrive_refresh_needed(section):
+    expiry = _onedrive_expiry(section)
+    return expiry is not None and expiry <= datetime.now(timezone.utc) + timedelta(seconds=15)
+
+
+def _renew_onedrive_token(binary, config, remote, expected, renewal, listings):
+    from .server_connections import read_config, write_config
+
+    with TemporaryDirectory(prefix='onedrive-renew-', dir=Path(config).parent) as directory:
+        from .windows_native import protect_private_directory
+        protect_private_directory(Path(directory))
+        isolated = Path(directory) / 'rclone.conf'
+        write_config(isolated, remote, expected)
+        # Use the existing rclone client and its configured OAuth settings.
+        # About reads drive metadata and never asks Graph for directory children.
+        deadline = time.monotonic() + 75
+        command = [binary, '--config', str(isolated), 'about', '--json', '--contimeout', '10s',
+                   '--timeout', '70s', '--retries', '1', '--low-level-retries', '1', '--', remote + ':']
+        error = None
+        try:
+            environment = {key: value for key, value in host_environment().items() if not key.upper().startswith('RCLONE_')}
+            query(command, renewal.cancel, deadline, provider_kind='onedrive', result_type=dict, environment=environment)
+        except CloudError as failure:
+            error = failure
+        updated = dict(read_config(isolated)[remote])
+        expires = _onedrive_expiry(updated)
+        if updated.get('token') == expected.get('token') or expires is None or expires <= datetime.now(timezone.utc):
+            raise error or CloudError('OneDrive-Anmeldung konnte nicht erneuert werden. Ordner erneut laden. / '
+                                      'Could not renew OneDrive sign-in. Reload the folder.', True)
+        with listings.configuration_access(config, renewal.cancel, deadline):
+            # A reconnect or a concurrent token update takes precedence.
+            current = read_config(config)
+            if not current.has_section(remote) or dict(current[remote]) != expected:
+                raise CloudAccountCheckError('OneDrive-Konto wurde geändert. Ordner erneut laden. / '
+                                             'OneDrive account changed. Reload the folder.', True)
+            if renewal.cancel.is_set():
+                raise RuntimeError('Abgebrochen / Cancelled')
+            write_config(config, remote, dict(expected, token=updated['token']))
+
+
+
 _TEXT_LOG_PREFIX = re.compile(r'^\d{4}[-/]\d{2}[-/]\d{2}[ T]\S+\s+(ERROR|NOTICE|CRITICAL)\s*:\s*')
 _QUOTED_TEXT = re.compile(r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""")
 _JSON_ERROR_CODE = re.compile(r'(?<!\\)"(?:error|code|\.tag)"\s*:\s*"([a-z_]+)"', re.IGNORECASE)
@@ -171,9 +234,11 @@ def provider_error(stderr, *, provider_kind=None):
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 
 
-def query(command, cancel, deadline, *, environment=None, provider_kind=None, guard=None):
+def query(command, cancel, deadline, *, environment=None, provider_kind=None, guard=None, result_type=list):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
+    if time.monotonic() >= deadline:
+        raise CloudRequestTimeout('Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out', True)
     env = dict(host_environment() if environment is None else environment, RCLONE_USE_JSON_LOG='true')
     with (guard if guard is not None else nullcontext()), subprocess.Popen(
                           command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -194,7 +259,7 @@ def query(command, cancel, deadline, *, environment=None, provider_kind=None, gu
                 raise provider_error(error, provider_kind=provider_kind)
             try:
                 rows = json.loads(output)
-                if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+                if not isinstance(rows, result_type) or (result_type is list and not all(isinstance(row, dict) for row in rows)):
                     raise ValueError('Invalid listing')
             except (ValueError, TypeError):
                 raise CloudError('Ungültige Antwort vom Cloud-Dienst. Erneut laden. / Invalid cloud response') from None
@@ -271,6 +336,8 @@ class _ListingWaiters:
         self.account_failure = None
         self.account_deadline = None
         self.provider_deadline = None
+        self.renewing = False
+        self.renewal_timeout = None
 
     def _waiting(self):
         with self.lock:
@@ -299,6 +366,7 @@ class CloudListings:
         self.request_serial = 0
         self.completed_requests = {}
         self.retired = False
+        self.renewals = {}
 
     def retire(self):
         """Cancel this session's requests before opening a new listing session."""
@@ -307,6 +375,55 @@ class CloudListings:
             for waiters in self.waiters.values():
                 for cancel in waiters.requests.values():
                     cancel.set()
+            for renewal in self.renewals.values():
+                renewal.cancel.set()
+
+    def renewals_pending(self):
+        with self.lock:
+            return bool(self.renewals)
+
+    def renew_onedrive(self, binary, config, remote, waiters, deadline):
+        from .server_connections import read_config
+
+        key = (os.path.normcase(os.path.abspath(config)), remote)
+        with self.lock:
+            if self.retired:
+                raise RuntimeError('Abgebrochen / Cancelled')
+            renewal = self.renewals.get(key)
+            if renewal is None:
+                profiles = read_config(config)
+                if not profiles.has_section(remote) or not _onedrive_refresh_needed(profiles[remote]):
+                    return False
+                expected = dict(profiles[remote])
+                renewal = self.renewals[key] = _TokenRenewal()
+
+                def work():
+                    try:
+                        _renew_onedrive_token(binary, config, remote, expected, renewal, self)
+                    except CloudError as error:
+                        renewal.error = error
+                    except Exception:
+                        if not renewal.cancel.is_set():
+                            renewal.error = CloudError('OneDrive-Anmeldung konnte nicht erneuert werden. / '
+                                                       'Could not renew OneDrive sign-in.', True)
+                    finally:
+                        with self.lock:
+                            self.renewals.pop(key, None)
+                            renewal.finished.set()
+
+                threading.Thread(target=work, daemon=True).start()
+        while not waiters.is_set():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise CloudRequestTimeout('OneDrive-Anmeldung wird noch erneuert. Ordner erneut laden. / '
+                                          'OneDrive sign-in is still being renewed. Reload the folder.', True)
+            if renewal.finished.wait(min(.05, remaining)):
+                if waiters.is_set():
+                    break
+                if renewal.error is not None:
+                    raise renewal.error
+                return True
+        raise RuntimeError('Abgebrochen / Cancelled')
 
     def invalidate(self):
         """File mutations invalidate fallback lists and any older in-flight result."""
@@ -315,7 +432,7 @@ class CloudListings:
             self.cache.clear()
             self.cooldowns.clear()
 
-    def read(self, key, command, cancel, timeout=LISTING_TIMEOUT, *, configuration=None, account_identity=None):
+    def read(self, key, command, cancel, timeout=LISTING_TIMEOUT, *, configuration=None, account_identity=None, prepare=None):
         deadline = time.monotonic() + timeout
         with self.lock:
             if self.retired:
@@ -334,9 +451,14 @@ class CloudListings:
                     failure = waiters.account_failure
                     account_deadline = waiters.account_deadline
                     provider_deadline = waiters.provider_deadline
+                    renewing = waiters.renewing
+                    renewal_timeout = waiters.renewal_timeout
+                    fallback = self.cache.get(key) if renewal_timeout else None
+                if renewal_timeout and request_id <= renewal_timeout[0]:
+                    return self.stale(fallback, CloudRequestTimeout(renewal_timeout[1], True))
                 if failure and request_id <= failure[0]:
                     raise CloudAccountCheckError(failure[1], True)
-                if time.monotonic() >= (account_deadline or provider_deadline or deadline):
+                if not renewing and time.monotonic() >= (account_deadline or provider_deadline or deadline):
                     if account_deadline is not None:
                         raise account_check_timeout()
                     raise CloudError('Cloud-Abfrage wartet zu lange. Erneut laden. / Cloud query timed out', True)
@@ -346,7 +468,7 @@ class CloudListings:
                 if waiters.account_failure and request_id <= waiters.account_failure[0]:
                     raise CloudAccountCheckError(waiters.account_failure[1], True)
                 try:
-                    rows = self._read(key, command, waiters, deadline, request_id, configuration, account_identity, timeout)
+                    rows = self._read(key, command, waiters, deadline, request_id, configuration, account_identity, timeout, prepare)
                 except CloudAccountCheckError as error:
                     with self.lock:
                         waiters.account_failure = (max(waiters.requests), str(error))
@@ -364,6 +486,7 @@ class CloudListings:
                 with self.lock:
                     waiters.account_deadline = None
                     waiters.provider_deadline = None
+                    waiters.renewing = False
                 waiters.serial.release()
         finally:
             with self.lock:
@@ -396,7 +519,7 @@ class CloudListings:
         finally:
             gate.release()
 
-    def _read(self, key, command, waiters, deadline, request_id, configuration, account_identity, timeout):
+    def _read(self, key, command, waiters, deadline, request_id, configuration, account_identity, timeout, prepare):
         now = time.monotonic()
         with self.lock:
             cached = self.cache.get(key)
@@ -430,6 +553,30 @@ class CloudListings:
             deadline = time.monotonic() + timeout
             waiters.provider_deadline = deadline
             waiters.account_deadline = None
+        if prepare is not None:
+            with self.lock:
+                waiters.renewing = True
+            try:
+                renewed = prepare(waiters, deadline)
+            except CloudError as error:
+                if isinstance(error, CloudAccountCheckError):
+                    raise
+                with self.lock:
+                    if not error.retryable:
+                        self.cache.pop(key, None)
+                        self.cooldowns.pop(key, None)
+                    else:
+                        self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
+                        if isinstance(error, CloudRequestTimeout):
+                            waiters.renewal_timeout = (max(waiters.requests), str(error))
+                if error.retryable:
+                    return self.stale(cached, error)
+                raise
+            if renewed:
+                bound_account = account()
+            with self.lock:
+                waiters.account_deadline = None
+                waiters.renewing = False
         retried_authorization = False
         provider_kind = key[0] if isinstance(key, tuple) and key else None
         for attempt in range(3):
