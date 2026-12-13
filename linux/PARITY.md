@@ -658,6 +658,21 @@ Die Mutationen verwendeten auf dem Mac den nativen No-replace-Aufruf
 Dauerhaftigkeit bei Stromausfall. Die native Linux- und Windows-Abnahme
 für diese Änderung ist offen.
 
+Wie in Build 709 bestimmt die natürliche Namensreihenfolge den Zähler in
+der Vorschau, etwa Foto2 vor Foto10. Der Dialog bleibt beim Anwenden offen,
+zeigt den Fortschritt und meldet Ergebnis oder Fehler. Ein laufender oder
+gespeicherter Auftrag sperrt betroffene Quell- und Zielpfade. Die Vorschau
+bleibt beim abgewiesenen Start verfügbar. Unabhängige Kopien können
+weiterlaufen, auch wenn das Umbenennen abgebrochen wird. Bleibt nach einem
+Teilfehler ein Schritt in der Historie, meldet ihn der Dialog. Qt-Tests
+prüfen die Bytes vor und nach der Rücknahme, einen nach der Vorschau
+ausgetauschten Eintrag, reservierte Pfade sowie einen Abbruch mit und
+ohne verbleibenden Historienschritt. Auf dem Mac bestanden je 65
+Qt-Prüfungen mit Linux- und Windows-Einstieg sowie 96 Quelltests,
+zwei plattformspezifische Fälle wurden übersprungen. Cloud-Anfragen
+verwendeten simulierte Anbieterantworten. Die native Paketabnahme
+für TOOLS-05 bis TOOLS-08 bleibt offen.
+
 Bei direkt verbundenem Google Drive funktioniert Mehrfach-Umbenennen für
 Ordner, gewöhnliche Dateien und native Dokumente im selben Stapel. Die
 Vorschau zeigt den Cloud-Pfad und bindet jede Änderung an die Objekt-ID,

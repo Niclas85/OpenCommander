@@ -172,13 +172,33 @@ def local_rename_entry(path):
     return stat.S_ISDIR(proof[2]), proof
 
 
+def rename_order(paths):
+    from PySide6.QtCore import QCollator, QLocale, Qt
+
+    locale = QLocale.system()
+    collator = QCollator(QLocale('en_US') if locale.language() == QLocale.Language.C else locale)
+    collator.setCaseSensitivity(Qt.CaseInsensitive)
+    collator.setNumericMode(True)
+    paths = sorted(map(Path, paths), key=str)
+    if collator.compare('a2', 'a10') < 0:
+        return sorted(paths, key=lambda path: collator.sortKey(unicodedata.normalize('NFC', path.name)))
+
+    def numeric_key(path):
+        parts = re.split(r'(\d+)', unicodedata.normalize('NFC', path.name).casefold())
+        return tuple(int(part) if index % 2 else part for index, part in enumerate(parts))
+
+    return sorted(paths, key=numeric_key)
+
+
 def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digits=3, *,
-                inspect=local_rename_entry, available=rename_history.destination_available):
-    paths = sorted(map(Path, paths), key=lambda path: path.name.casefold())
+                inspect=local_rename_entry, available=rename_history.destination_available, cancel=None):
+    paths = list(paths)
     if not paths or len(paths) > 10000 or start < 0 or not 1 <= digits <= 9:
         raise SafetyError('Ungültige Auswahl / Invalid selection or counter')
     result, seen = [], set()
-    for number, path in enumerate(paths, start):
+    for number, path in enumerate(rename_order(paths), start):
+        if cancel is not None:
+            check(cancel)
         directory, before = inspect(path)
         ext = '' if directory else path.suffix
         stem = path.name[:-len(ext)] if ext else path.name

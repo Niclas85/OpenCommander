@@ -1,4 +1,5 @@
 """Asynchronous search, comparison and preview-first batch rename dialogs."""
+import sqlite3
 import threading
 import time
 from pathlib import Path
@@ -11,7 +12,7 @@ from . import commander_tools as tools
 from . import cloud_rename, cloud_tools, cloud_trash
 from .controls import ActionRow, size_desktop_dialog
 from .external_cloud import root_for
-from .operations import SafetyError
+from .operations import Cancelled, SafetyError
 
 
 class ToolResultDelegate(QStyledItemDelegate):
@@ -168,9 +169,9 @@ class ToolsDialog(QDialog):
                       'Compares subfolders and file contents. Cloud files may need to download.')
         else:
             self.note(form, '[N] Name ohne Erweiterung · [E] Erweiterung mit Punkt · [C] Zähler\n'
-                      'Die Vorschau zeigt die neuen Namen. Vorhandene Dateien werden nicht überschrieben.',
+                      'Die Vorschau nummeriert nach Dateiname, zum Beispiel Foto2 vor Foto10.',
                       '[N] Base name · [E] Extension including dot · [C] Counter\n'
-                      'Preview the new names before applying. Existing files are protected from replacement.')
+                      'The preview numbers entries in name order, for example Photo2 before Photo10.')
             if self.rename_backend:
                 self.note(form, 'Bei Abbruch bleiben bereits ausgeführte Umbenennungen in der Historie erhalten.',
                           'After cancellation, completed renames remain in History.')
@@ -303,6 +304,7 @@ class ToolsDialog(QDialog):
         for field in self.fields:
             field.setEnabled(not working)
         self.cancel_button.setText(self.t('Abbrechen', 'Cancel') if working else self.t('Schließen', 'Close'))
+        self.cancel_button.setEnabled(True)
         self.progress.setVisible(working)
 
     def run(self):
@@ -332,7 +334,7 @@ class ToolsDialog(QDialog):
             if self.rename_backend:
                 work = lambda: self.rename_backend.preview(self.main, self.rename_profile, self.entries, rule, cancel, report)
             else:
-                work = lambda: tools.rename_plan([entry.path for entry in self.entries], *rule)
+                work = lambda: tools.rename_plan([entry.path for entry in self.entries], *rule, cancel=cancel)
         task = Task(work)
         last_report = [0.0]
         def report(count, name):
@@ -430,14 +432,66 @@ class ToolsDialog(QDialog):
         self.main.start_background(task)
 
     def apply(self):
-        if self.plan and not self.main.busy and self.apply_button.isEnabled():
-            plan = self.plan
-            self.invalidate()
+        if not self.plan or self.pending or self.main.closing or not self.apply_button.isEnabled():
+            return
+        from .transfers_ui import conflicts, resources
+
+        plan = self.plan
+        rows = plan.rows if self.rename_backend else plan
+        engine = self.main.engine.fork()
+
+        def action():
             if self.rename_backend:
-                self.main.run_operation(lambda: self.rename_backend.apply(self.main, self.main.engine, plan))
+                self.rename_backend.apply(self.main, engine, plan)
             else:
-                self.main.run_operation(lambda: tools.rename_batch(self.main.engine, plan))
-            self.accept()
+                tools.rename_batch(engine, plan)
+
+        paths = [path for row in rows if row.source.name != row.destination.name for path in (row.source, row.destination)]
+        action.reserved = self.main.rename_reservations(paths, self.rename_profile if self.rename_backend else None)
+        action.engine = engine
+        occupied = self.t('Ein laufender oder gespeicherter Auftrag verwendet diese Pfade.',
+                          'An active or saved transfer uses these paths.')
+        if ((self.main.busy and not self.main.operation_running) or
+                not self.main.transfers.can_run_file_action(action)):
+            self.status.setText(occupied)
+            return
+        try:
+            saved = engine.transfers.jobs()
+        except (OSError, RuntimeError, ValueError, sqlite3.Error):
+            self.status.setText(self.t('Gespeicherte Übertragungen konnten nicht geprüft werden.',
+                                       'Could not check saved transfers.'))
+            return
+        if any(job['id'] not in self.main.transfers.cards and conflicts(action.reserved, resources(job)) for job in saved):
+            self.status.setText(occupied)
+            return
+
+        with engine.history_lock:
+            previous = {row['id'] for row in engine.history if row['label'] == 'multi_rename'}
+
+        def finished(_value, error):
+            with engine.history_lock:
+                count = sum(len(row['records']) for row in engine.history
+                            if row['label'] == 'multi_rename' and row['id'] not in previous)
+            self.set_working(False)
+            if error:
+                message = self.t('Abgebrochen.', 'Cancelled.') if isinstance(error, Cancelled) else str(error)
+                if count == 1:
+                    message += '\n' + self.t('Ein Schritt in der Historie. Dort kannst du Rückgängig versuchen.',
+                                              'One step in History. You can try to undo it there.')
+                elif count:
+                    message += '\n' + self.t(f'{count} Schritte in der Historie. Dort kannst du Rückgängig versuchen.',
+                                              f'{count} steps in History. You can try to undo them there.')
+            else:
+                message = self.t(f'{count} umbenannt. Rückgängig über die Historie.',
+                                 f'{count} renamed. Undo through History.')
+            self.status.setText(message)
+
+        action.finished = finished
+        self.invalidate()
+        self.cancel = engine.cancel
+        self.set_working(True)
+        self.status.setText(self.t('Wird umbenannt …', 'Renaming …'))
+        self.main.run_operation(action)
 
     def closeEvent(self, event):
         if self.pending:
@@ -449,6 +503,7 @@ class ToolsDialog(QDialog):
     def reject(self):
         if self.pending:
             self.cancel.set()
+            self.cancel_button.setEnabled(False)
             self.status.setText(self.t('Wird abgebrochen …', 'Cancelling …'))
         else:
             super().reject()

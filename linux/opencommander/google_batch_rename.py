@@ -91,7 +91,7 @@ def preview(main, profile, entries, rule, cancel, report):
     names = siblings(session, folder)
     rules = commander_tools.rename_plan(
         selected, *rule, inspect=lambda path: (selected[path]['stamp'][2], ()),
-        available=lambda source, target: available(names, target, selected[source]['stamp'][1]))
+        available=lambda source, target: available(names, target, selected[source]['stamp'][1]), cancel=cancel)
     result = []
     for row in rules:
         if row.source.name == row.destination.name:

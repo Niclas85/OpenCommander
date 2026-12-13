@@ -61,7 +61,7 @@ def preview_selection(main, profile, entries, rule, cancel):
         selected[entry.path] = stamp
     rules = commander_tools.rename_plan(
         selected, *rule, inspect=lambda path: (selected[path][1], ()),
-        available=lambda source, target: available(names, target.name, selected[source][0]))
+        available=lambda source, target: available(names, target.name, selected[source][0]), cancel=cancel)
     changed = [row for row in rules if row.source.name != row.destination.name]
     return scope, selected, changed, listed_remote, listed
 

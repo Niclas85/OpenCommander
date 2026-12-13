@@ -2331,8 +2331,6 @@ class MainWindow(QMainWindow):
 
     def rename_cloud_entry(self, entry, target, profile, backend):
         from . import cloud_tools, cloud_trash
-        from .external_cloud import root_for
-        from .transfers_ui import reservation_path
 
         engine = self.engine.fork()
 
@@ -2345,14 +2343,28 @@ class MainWindow(QMainWindow):
             plan = backend.preview(self, profile, [entry], rule, engine.cancel, lambda *_: None)
             backend.apply(self, engine, plan, label='rename')
 
-        paths = [entry.path, target]
-        paths.extend(root_for(self, alias) for alias in (*self.online_profiles, *self.external_cloud_profiles)
-                     if alias['kind'] == profile['kind'] and alias != profile)
-        paths.extend(cloud_trash.alias_roots(self, profile['kind']))
-        action.reserved = [(path, True) for path in dict.fromkeys(paths + [reservation_path(path) for path in paths])]
+        action.reserved = self.rename_reservations([entry.path, target], profile)
         action.engine = engine
         action.label = self.tr_key('rename') + ' · ' + entry.name
         self.run_operation(action)
+
+    def rename_reservations(self, paths, profile=None):
+        from . import cloud_trash
+        from .external_cloud import root_for
+        from .transfers_ui import reservation_path
+
+        paths = list(dict.fromkeys(paths))
+        # The rename changes a directory entry, including when that entry is
+        # a link. Resolve its parent once per folder and keep the entry name.
+        parents = {parent: reservation_path(parent) for parent in {path.parent for path in paths}}
+        locations = paths + [parents[path.parent] / path.name for path in paths]
+        if profile:
+            aliases = [root_for(self, alias) for alias in (*self.online_profiles, *self.external_cloud_profiles)
+                       if alias['kind'] == profile['kind'] and alias != profile]
+            aliases.extend(cloud_trash.alias_roots(self, profile['kind']))
+            locations.extend(aliases)
+            locations.extend(reservation_path(alias) for alias in aliases)
+        return [(path, True) for path in dict.fromkeys(locations)]
 
     def relocate_google_entries(self, entries, targets, label, *, drop=None, after=None):
         from . import cloud_trash, google_documents, google_relocation

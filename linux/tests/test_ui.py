@@ -5470,7 +5470,7 @@ def test_commander_tools_discard_late_results_after_cancel(window, app, monkeypa
         operation = 'rename_plan'
         result = [commander_tools.Rename(entry.path, entry.path.with_name('renamed.txt'), ())]
 
-    def finish_late(*args):
+    def finish_late(*args, **_options):
         ready.set()
         assert release.wait(5)
         return result
@@ -5517,6 +5517,173 @@ def test_multi_rename_preview_displays_changes_and_invalidates_when_edited(windo
     dialog.digits.setValue(4)
     assert dialog.plan is None and not dialog.apply_button.isEnabled() and not dialog.results.rowCount()
     dialog.close()
+
+
+@pytest.mark.parametrize('scenario', ['success', 'reserved_source', 'reserved_destination', 'reserved_alias',
+                                      'stale', 'cancel', 'partial'])
+def test_multi_rename_dialog_keeps_progress_conflicts_and_history_visible(window, app, monkeypatch, scenario):
+    from threading import Event
+    from opencommander import rename_history
+    from opencommander.operations import Cancelled, SafetyError
+
+    pane, other = window.panes
+    first = pane.directory / 'Foto2.txt'
+    second = pane.directory / 'Foto10.txt'
+    first.write_bytes(b'first photograph fixture')
+    second.write_bytes(b'second photograph fixture')
+    first_target, second_target = (pane.directory / name for name in ('001-Foto2.txt', '002-Foto10.txt'))
+    pane.refresh()
+    wait(app, lambda: pane.proxy.rowCount() == 3)
+    for index in range(pane.proxy.rowCount()):
+        cell = pane.proxy.index(index, 0)
+        if pane.entry_at(cell).path in (first, second):
+            pane.table.selectionModel().select(cell, QItemSelectionModel.Select | QItemSelectionModel.Rows)
+    window.show_tools('rename')
+    dialog = window.tools_dialog
+    dialog.pattern.setText('[C]-[N][E]')
+    dialog.run_button.click()
+    wait(app, dialog.apply_button.isEnabled)
+    assert [dialog.results.index(row, 0).data() for row in range(2)] == [
+        'Foto2.txt → 001-Foto2.txt', 'Foto10.txt → 002-Foto10.txt']
+    assert not first_target.exists() and not second_target.exists()
+    changes = QSignalSpy(window.operation_finished)
+
+    if scenario.startswith('reserved'):
+        source, destination = first, other.directory
+        if scenario == 'reserved_destination':
+            source, destination = other.directory / first_target.name, pane.directory
+            source.write_bytes(b'pending copy fixture')
+        elif scenario == 'reserved_alias':
+            alias = window.state_dir.parent / 'source alias'
+            alias.symlink_to(pane.directory, target_is_directory=True)
+            source = alias / first.name
+        job = window.engine.transfers.create([source], destination, 'keep')
+        job['status'] = 'paused'
+        window.engine.transfers.save(job)
+        if scenario == 'reserved_source':
+            window.transfers.add(job)
+        dialog.apply_button.click()
+        assert not dialog.pending and dialog.isVisible() and dialog.apply_button.isEnabled()
+        assert 'gespeicherter Auftrag' in dialog.status.text()
+        assert not window.busy and changes.count() == 0 and not first_target.exists()
+        assert window.engine.transfers.get(job['id'])['status'] == 'paused'
+        window.engine.transfers.delete(job['id'])
+        dialog.close()
+        return
+
+    if scenario == 'stale':
+        first.rename(first.with_suffix('.original'))
+        first.write_bytes(b'replacement source fixture')
+
+    checkpoint = Event()
+    if scenario in ('cancel', 'partial'):
+        commit = rename_history.commit
+
+        def hold(engine, *args):
+            commit(engine, *args)
+            if not checkpoint.is_set():
+                checkpoint.set()
+                assert engine.cancel.wait(6)
+
+        monkeypatch.setattr(rename_history, 'commit', hold)
+    dialog.apply_button.click()
+    assert dialog.isVisible() and dialog.pending and dialog.progress.isVisible()
+    assert not dialog.apply_button.isEnabled()
+    if scenario in ('cancel', 'partial'):
+        wait(app, checkpoint.is_set)
+        assert first_target.read_bytes() == b'first photograph fixture'
+        if scenario == 'partial':
+            first_target.write_bytes(b'independent edit after rename')
+        dialog.cancel_button.click()
+        assert dialog.isVisible() and not dialog.cancel_button.isEnabled()
+    wait(app, lambda: changes.count() == 1 and not dialog.pending)
+    assert dialog.isVisible() and dialog.progress.isHidden() and dialog.cancel_button.isEnabled()
+    assert not dialog.plan and not window.busy
+    error = changes.at(0)[0]
+    if scenario == 'stale':
+        assert isinstance(error, SafetyError) and 'Vorschau veraltet' in dialog.status.text()
+        assert not window.engine.history and first.read_bytes() == b'replacement source fixture'
+        assert first.with_suffix('.original').read_bytes() == b'first photograph fixture'
+        assert not first_target.exists()
+    elif scenario in ('cancel', 'partial'):
+        assert isinstance(error, Cancelled) and 'Abgebrochen' in dialog.status.text()
+        assert not second_target.exists() and second.read_bytes() == b'second photograph fixture'
+        if scenario == 'partial':
+            assert len(window.engine.history[0]['records']) == 1 and 'Ein Schritt in der Historie' in dialog.status.text()
+            assert first_target.read_bytes() == b'independent edit after rename'
+        else:
+            assert not window.engine.history and first.read_bytes() == b'first photograph fixture'
+            assert not first_target.exists()
+    else:
+        assert error is None and '2 umbenannt' in dialog.status.text()
+        assert first_target.read_bytes() == b'first photograph fixture'
+        assert second_target.read_bytes() == b'second photograph fixture'
+    dialog.close()
+    if scenario == 'success':
+        window.actions['undo'].trigger()
+        wait(app, lambda: changes.count() == 2 and not window.busy)
+        assert changes.at(1)[0] is None
+        assert first.read_bytes() == b'first photograph fixture' and second.read_bytes() == b'second photograph fixture'
+        assert not first_target.exists() and not second_target.exists()
+
+
+def test_cancelling_multi_rename_leaves_an_independent_copy_running(window, app, monkeypatch):
+    from threading import Event
+    from opencommander import rename_history
+    from opencommander.operations import Cancelled
+
+    pane, other = window.panes
+    original = pane.directory / 'Grüße.txt'
+    renamed = pane.directory / 'Neu-Grüße.txt'
+    copy_source = other.directory / 'copy.txt'
+    copy_source.write_bytes(b'independent copy')
+    destination = window.state_dir.parent / 'copy destination'
+    destination.mkdir()
+    copy_entered, copy_release, renamed_entered = Event(), Event(), Event()
+    original_copy = window.engine.copy_file
+    original_commit = rename_history.commit
+    copy_engine = window.engine
+
+    def hold_copy(source, target):
+        copy_entered.set()
+        assert copy_release.wait(8)
+        return original_copy(source, target)
+
+    def hold_rename(engine, *args):
+        assert engine is not copy_engine
+        original_commit(engine, *args)
+        renamed_entered.set()
+        assert engine.cancel.wait(6)
+        engine.check_cancel()
+
+    monkeypatch.setattr(copy_engine, 'copy_file', hold_copy)
+    monkeypatch.setattr(rename_history, 'commit', hold_rename)
+    changes = QSignalSpy(window.operation_finished)
+    window.transfer(paths=[copy_source], directory=destination)
+    try:
+        wait(app, copy_entered.is_set)
+        pane.table.selectionModel().select(pane.proxy.index(0, 0),
+                                           QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+        window.show_tools('rename')
+        dialog = window.tools_dialog
+        dialog.pattern.setText('Neu-[N][E]')
+        dialog.run_button.click()
+        wait(app, dialog.apply_button.isEnabled)
+        dialog.apply_button.click()
+        wait(app, renamed_entered.is_set)
+        assert renamed.read_bytes() == b'Hello from OpenCommander'
+        dialog.cancel_button.click()
+        wait(app, lambda: changes.count() == 1 and not dialog.pending)
+        assert isinstance(changes.at(0)[0], Cancelled)
+        assert not copy_engine.cancel.is_set() and len(window.transfers.active) == 1
+        assert original.read_bytes() == b'Hello from OpenCommander' and not renamed.exists()
+        dialog.close()
+    finally:
+        copy_release.set()
+    wait(app, lambda: changes.count() == 2 and not window.busy)
+    assert changes.at(1)[0] is None
+    assert (destination / copy_source.name).read_bytes() == copy_source.read_bytes()
+    assert [entry['label'] for entry in window.engine.history] == ['copy']
 
 
 def f2_rename(window, pane, app, monkeypatch, source, name, *, wait_for_result=True, suggested_name=None):
@@ -5899,7 +6066,7 @@ def test_dropbox_multi_rename_in_dialog_and_history(window, app, monkeypatch, sc
             item['rev'] = 'moved-' + str(len(requests))
         if len(requests) == 1:
             if scenario == 'case_cancelled':
-                window.engine.cancel.set()
+                window.transfers.generic_engine.cancel.set()
             elif scenario == 'case_lost_reply':
                 raise SafetyError(dropbox.UNCONFIRMED)
         return {'metadata': deepcopy(item)}
