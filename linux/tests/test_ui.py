@@ -376,6 +376,44 @@ def test_external_drag_payload_matrix(window, app, monkeypatch, kind, direction)
         assert all(path.exists() for path in paths) and not window.engine.history
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows direct online trash')
+@pytest.mark.parametrize('language,action,cancel_text', [
+    ('de', 'In den Papierkorb legen', 'Abbrechen'), ('en', 'Move to trash', 'Cancel'),
+])
+@pytest.mark.parametrize('accept', [False, True])
+def test_provider_trash_has_localized_confirmation_and_safe_default(window, app, monkeypatch,
+                                                                  language, action, cancel_text, accept):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import cloud_trash
+
+    entry = window.panes[0].model.entries[0]
+    selection = object()
+    window.language = language
+    monkeypatch.setattr(cloud_trash, 'provider_for', lambda *_: 'iclouddrive')
+    monkeypatch.setattr(cloud_trash, 'select', lambda *_: selection)
+    visible = {}
+
+    def dismiss():
+        dialog = app.activeModalWidget()
+        visible['title'] = dialog.windowTitle()
+        visible['message'] = dialog.text()
+        visible['default'] = dialog.defaultButton().text()
+        visible['escape'] = dialog.escapeButton().text()
+        visible['buttons'] = {button.text() for button in dialog.buttons()}
+        if accept:
+            next((button for button in dialog.buttons() if button.text() == action), dialog.defaultButton()).click()
+        else:
+            QTest.keyClick(dialog, Qt.Key_Escape)
+
+    QTimer.singleShot(0, dismiss)
+    result = window.confirm_removal([entry], window)
+    assert visible['title'] == action and visible['buttons'] == {action, cancel_text}
+    assert 'iCloud Drive' in visible['message'] and entry.name in visible['message']
+    assert visible['default'] == visible['escape'] == cancel_text
+    assert result == (([entry.path], [(selection, entry)]) if accept else None)
+
+
 def test_path_delete_is_text_editing_not_file_removal(window, app):
     pane = window.panes[0]
     pane.table.selectRow(0)

@@ -2422,6 +2422,13 @@ class MainWindow(QMainWindow):
             title = self.tr_key('provider_trash_confirmation')
             destinations = ', '.join(dict.fromkeys(PROVIDERS[kind] for kind in providers))
             message = self.tr_key('provider_trash_restore').format(provider=destinations) + '\n' + self.file_confirmation_names(paths)
+            dialog = QMessageBox(QMessageBox.Question, title, message, QMessageBox.NoButton, owner)
+            confirm = dialog.addButton(title, QMessageBox.AcceptRole)
+            cancel = dialog.addButton(self.tr_key('cancel'), QMessageBox.RejectRole)
+            dialog.setDefaultButton(cancel)
+            dialog.setEscapeButton(cancel)
+            dialog.exec()
+            return (paths, selections) if dialog.clickedButton() is confirm else None
         answer = QMessageBox.question(owner, title, message, QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         return (paths, selections) if answer == QMessageBox.Yes else None
 
