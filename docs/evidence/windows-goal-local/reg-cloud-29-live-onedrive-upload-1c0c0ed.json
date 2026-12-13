@@ -1,0 +1,215 @@
+{
+  "case": "REG-CLOUD-29",
+  "archive": {
+    "commit": "1c0c0ed",
+    "files": 677,
+    "zip_sha256": "13808a910cba913c0b3552cb3affff5711586151dc20e3815d121f27ecd37a06",
+    "zip_bytes": 115289065,
+    "exe_sha256": "a1f5f2c34697d7ff51f3a3d691e1e3d54b91f958bcd1e5f3366c38a724380b89",
+    "manifest_sha256": "2600319fc008da30860746ccc745617bfd9bbb6913107a1dfe515c5be612a61f"
+  },
+  "tested_live_variants": {
+    "dropbox-empty-missing": {
+      "variant": "empty-missing",
+      "direction": [
+        "dropbox",
+        "onedrive"
+      ],
+      "product": "1c0c0ed",
+      "equal_contents_different_id": false,
+      "conflict": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "error": "Veröffentlichte Online-Datei wurde geändert / Published cloud file changed",
+        "persisted_discard": true,
+        "title": "Move · qa-cloud29-Übersicht.bin · Cancellation pending · verification required",
+        "confirmed_original_operation_id": false
+      },
+      "resume": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud29-Übersicht.bin · Completed",
+        "confirmed_original_operation_id": true
+      },
+      "source_and_substitute_unchanged": true,
+      "undo_verified_by_provider_id_and_sha256": true,
+      "undo_entrypoint": "packaged FileEngine.undo"
+    },
+    "drive-empty-target": {
+      "variant": "empty-target",
+      "direction": [
+        "drive",
+        "onedrive"
+      ],
+      "product": "1c0c0ed",
+      "equal_contents_different_id": true,
+      "conflict": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "error": "Veröffentlichte Online-Datei wurde geändert / Published cloud file changed",
+        "persisted_discard": true,
+        "title": "Move · qa-cloud29-Übersicht.bin · Cancellation pending · verification required",
+        "confirmed_original_operation_id": false
+      },
+      "resume": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "confirmed_original_operation_id": true,
+        "resume_entrypoint": "packaged resumable_copy.transfer"
+      },
+      "source_and_substitute_unchanged": true,
+      "undo_verified_by_provider_id_and_sha256": true,
+      "undo_entrypoint": "packaged FileEngine.undo"
+    },
+    "dropbox-replace-target": {
+      "variant": "replace-target",
+      "direction": [
+        "dropbox",
+        "onedrive"
+      ],
+      "product": "1c0c0ed",
+      "equal_contents_different_id": true,
+      "conflict": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "error": "Veröffentlichte Online-Datei wurde geändert / Published cloud file changed",
+        "persisted_discard": true,
+        "title": "Move · qa-cloud29-Übersicht.bin · Cancellation pending · verification required",
+        "confirmed_original_operation_id": false
+      },
+      "resume": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "confirmed_original_operation_id": true,
+        "resume_entrypoint": "packaged resumable_copy.transfer"
+      },
+      "source_and_substitute_unchanged": true,
+      "undo_verified_by_provider_id_and_sha256": true,
+      "undo_entrypoint": "packaged FileEngine.undo",
+      "confirmed_copy_retained_under_recovery_name": true
+    },
+    "drive-prepublish": {
+      "variant": "prepublish",
+      "direction": [
+        "drive",
+        "onedrive"
+      ],
+      "product": "1c0c0ed",
+      "no_completed_history": true,
+      "previous_file_unchanged": true,
+      "source_unchanged": true,
+      "interrupted_before_confirmed_publication": true,
+      "cancel": {
+        "actual_exe": true,
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "persisted_discard": false,
+        "error": "Vorgängerversion gesichert. Fortsetzen wählen, um die neue Kopie zu veröffentlichen. / Previous version backed up. Choose Resume to publish the new copy."
+      }
+    },
+    "dropbox-unconfirmed": {
+      "variant": "unconfirmed",
+      "direction": [
+        "dropbox",
+        "onedrive"
+      ],
+      "product": "1c0c0ed",
+      "no_completed_history": true,
+      "previous_file_unchanged": true,
+      "source_unchanged": true,
+      "interrupted_before_confirmed_publication": true,
+      "cancel": {
+        "card": "cancelled",
+        "pending_jobs": 0,
+        "records": [],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Move · qa-cloud29-Übersicht.bin · Cancelled",
+        "confirmed_original_operation_id": false
+      },
+      "application_wrote_bytes_before_cancel": 176128,
+      "source_fixture_sha256": "372f1da782a45a27e3ab66c1da7914d5c9b1b86ca94d4b3912a7c6315175a3d4"
+    },
+    "dropbox-unconfirmed-empty": {
+      "variant": "unconfirmed-empty",
+      "direction": [
+        "dropbox",
+        "onedrive"
+      ],
+      "product": "1c0c0ed",
+      "no_completed_history": true,
+      "previous_file_unchanged": true,
+      "source_unchanged": true,
+      "interrupted_before_confirmed_publication": true,
+      "cancel": {
+        "card": "cancelled",
+        "pending_jobs": 0,
+        "records": [],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Move · qa-cloud29-Übersicht.bin · Cancelled",
+        "confirmed_original_operation_id": false
+      }
+    }
+  },
+  "screenshots": {
+    "dropbox-empty-missing": {
+      "blocked": "reg-cloud-29-live-onedrive-upload-1c0c0ed-dropbox-empty-missing-blocked.png",
+      "completed": "reg-cloud-29-live-onedrive-upload-1c0c0ed-dropbox-empty-missing-completed.png"
+    },
+    "drive-empty-target": {
+      "blocked": "reg-cloud-29-live-onedrive-upload-1c0c0ed-drive-empty-target-blocked.png"
+    },
+    "dropbox-replace-target": {
+      "blocked": "reg-cloud-29-live-onedrive-upload-1c0c0ed-dropbox-replace-target-blocked.png",
+      "completed": "reg-cloud-29-live-onedrive-upload-1c0c0ed-dropbox-replace-target-completed.png"
+    }
+  },
+  "automated_windows_tests_passed": 59,
+  "live_variants_pending": [],
+  "provider_hash_reference": "https://rclone.org/onedrive/#modification-times-and-hashes",
+  "fixture_sha256": {
+    "source": "5a1ad0e6749d553bb02d8928c35706675ece7257bd5321166404a6ffdfcf4e85",
+    "previous": "72215265d923a53fdf79bef9197f60e76254252c593d76237dc0706558278b21"
+  },
+  "method": "Each confirmed-upload case started with a real cross-provider Windows transfer and a forced stop before source removal. A separate provider session changed object visibility or identity and checked the final public paths and SHA-256. The backup-before-publication control ran directly in the unpacked Windows executable."
+}
