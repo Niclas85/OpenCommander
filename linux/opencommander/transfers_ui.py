@@ -269,7 +269,7 @@ class TransferCard(QFrame):
                       'compressing': ('ZIP erstellen', 'Creating ZIP'),
                       'downloading_archive': ('Archiv herunterladen', 'Downloading archive'),
                       'extracting_archive': ('Archiv entpacken', 'Extracting archive'),
-                      'exporting': ('Google-Drive-Dateien exportieren', 'Exporting Google Drive files'),
+                      'exporting': ('Online-Dateien vorbereiten', 'Preparing online files'),
                       'resuming': ('Gespeicherten Stand prüfen · kein erneutes Kopieren', 'Checking saved progress · not copying again'),
                       'checking_partial': ('Angefangene Datei prüfen', 'Checking partial file'),
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),

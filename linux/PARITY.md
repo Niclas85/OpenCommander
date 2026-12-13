@@ -265,6 +265,18 @@ gemeinsamen Windows-Sammlung. Zwei POSIX-spezifische Windows-Fälle wurden
 übersprungen. Der Qt-Starttest und die Prüfung der Prüflisten im Paketarchiv
 bestanden mit Testdaten. Die Live-Abnahme am Linux-Paket bleibt offen.
 
+ZIP-Erstellung prüft bei OneDrive, Dropbox, iCloud und pCloud die gewählte
+Anbieterversion und lädt die Dateien in einen temporären Arbeitsordner. Sie
+übernimmt leere Unterordner und verfügbare Änderungszeiten. Ein geänderter
+Untereintrag stoppt die Erstellung vor dem Ersetzen eines vorhandenen ZIPs.
+Für ein Online-Ziel speichert die Warteschlange das fertige Archiv. Ein
+fortgesetzter Upload verwendet dieselben geprüften Bytes auch dann, wenn
+die Quelle inzwischen fehlt. Die Quelltests unter ARCH-03 prüfen die
+Anbieterantworten mit Testdaten sowie Ersetzen und Rückgängig. Auf macOS
+bestanden 297 gezielte Prüfungen der Linux-Sammlung und 240 Prüfungen der
+gemeinsamen Windows-Sammlung, mit sechs übersprungenen Fällen. Die
+Live-Abnahme am Linux-Paket steht aus.
+
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
 prüften echte Testarchive die Dateigrösse, die Ordnerinhalte, TAR-Zeitstempel

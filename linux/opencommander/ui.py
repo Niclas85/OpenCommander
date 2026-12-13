@@ -1503,6 +1503,9 @@ class MainWindow(QMainWindow):
             guards = job['guards'] + (archive['guards'] if preparing else [])
             for path, version in job.get('cloud_sources', {}).items():
                 cloud_read.check_binding(self, path, version)
+            if preparing:
+                for path, version in archive.get('cloud_sources', {}).items():
+                    cloud_read.check_binding(self, path, version)
             if extraction is not None and 'artifacts' not in extraction:
                 profiles += extraction['profiles']
                 guards += extraction['guards']
@@ -1600,6 +1603,7 @@ class MainWindow(QMainWindow):
                       'compressing': ('ZIP erstellen', 'Creating ZIP'),
                       'downloading_archive': ('Archiv herunterladen', 'Downloading archive'),
                       'extracting_archive': ('Archiv entpacken', 'Extracting archive'),
+                      'exporting': ('Online-Dateien vorbereiten', 'Preparing online files'),
                       'copying': ('Kopieren', 'Copying'), 'moving': ('Verschieben', 'Moving'),
                       'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
@@ -1611,9 +1615,9 @@ class MainWindow(QMainWindow):
                       'cancelled': ('Abgebrochen', 'Cancelled'), 'complete': ('Abgeschlossen', 'Completed')}
             label = phases[phase][0 if self.language == 'de' else 1]
             clock = human_duration(elapsed, self.language)
-            if phase in ('planning', 'extracting_archive'):
+            if phase in ('planning', 'extracting_archive', 'exporting'):
                 self.progress.setRange(0, 0)
-                amount = f' · {human_size(count)}' if phase == 'extracting_archive' else ''
+                amount = f' · {human_size(count)}' if phase != 'planning' else ''
                 details = f'{label}{amount} · {clock} · {value["name"]}'
             else:
                 self.progress.setRange(0, 100)
@@ -2182,8 +2186,7 @@ class MainWindow(QMainWindow):
         self.prepare_zip(entries, target)
 
     def prepare_zip(self, entries, target):
-        from . import cloud_trash, google_documents, zip_upload
-        from .operations import ARCHIVE_LIMIT, ARCHIVE_MAX_BYTES
+        from . import cloud_read, cloud_trash, google_documents, zip_upload
         from .platform_support import validate_component
         from .transfer_store import drop_identity, guards_for, verify_drop
         from .transfers_ui import reservation_path
@@ -2196,11 +2199,13 @@ class MainWindow(QMainWindow):
         def check():
             validate_component(target.name)
             binding = dict(directory=drop_identity(target.parent, directory=True), sources={}, selection=True)
-            drive = {}
+            drive, cloud_sources = {}, {}
             for index, (path, entry) in enumerate(zip(paths, entries)):
                 selection = google_documents.definition(self, entry, directory=entry.directory)
                 if selection is not None:
                     drive[index] = selection
+                elif profile := cloud_trash.location(self, path):
+                    cloud_sources[str(path)] = cloud_read.listed_version(self, profile, entry, directory=entry.directory)
                 else:
                     binding['sources'][str(path)] = list(entry.file_stamp) if entry.file_stamp else drop_identity(path, directory=False)
             try:
@@ -2217,12 +2222,12 @@ class MainWindow(QMainWindow):
                                                 bool(destination_stamp and destination_stamp[2] == stat.S_IFREG),
                                                 threading.Event())
                 archive = dict(name=target.name, inputs=list(map(str, paths)),
-                               directories=[entry.directory for entry in entries], drive=drive,
+                               directories=[entry.directory for entry in entries], drive=drive, cloud_sources=cloud_sources,
                                binding=dict(binding, directory=None), guards=source_guards,
                                profiles=profiles, scope=scope, target_guard=guard)
             resources = [(path, False) for path in paths] + [(target, True)]
             reserved = resources + [(reservation_path(path), write) for path, write in resources]
-            return binding, destination_stamp, reserved, drive, archive
+            return binding, destination_stamp, reserved, drive, cloud_sources, archive
 
         def checked(value, error):
             if self.closing:
@@ -2230,7 +2235,7 @@ class MainWindow(QMainWindow):
             if error:
                 self.status.setText(str(error))
                 return
-            binding, destination_stamp, reserved, drive, archive = value
+            binding, destination_stamp, reserved, drive, cloud_sources, archive = value
             conflict = 'fail'
             if destination_stamp is not None:
                 conflict = self.transfer_conflict_choice(target.name, target.parent, destination_stamp[2] == stat.S_IFREG)
@@ -2257,14 +2262,14 @@ class MainWindow(QMainWindow):
             def action():
                 options = dict(binding=binding, conflict=conflict,
                                destination_stamp=destination_stamp if conflict == 'replace' else None)
-                if not drive:
+                if not (drive or cloud_sources):
                     return engine.make_zip(paths, target, **options)
                 verify_drop(binding, target.parent, paths)
-                engine.progress(0, self.tr_key('zip_drive_export'))
+                engine.progress(0, self.tr_key('zip_cloud_inputs'))
                 with tempfile.TemporaryDirectory(prefix='opencommander-zip-inputs-') as cache:
-                    _, materialized = google_documents.prepare_desktop_exports(
-                        cache, entries, drive, engine.cancel, engine.check_cancel,
-                        maximum_bytes=ARCHIVE_MAX_BYTES, limit_error=ARCHIVE_LIMIT, progress=engine.progress)
+                    for path, version in cloud_sources.items():
+                        cloud_read.check_binding(self, path, version)
+                    materialized = zip_upload.materialize_inputs(cache, entries, drive, cloud_sources, engine)
                     return engine.make_zip(materialized, target, original_sources=paths, **options)
             action.engine = engine
             action.reserved = reserved

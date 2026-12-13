@@ -312,6 +312,92 @@ def test_zip_exports_selected_google_objects_by_id(window, app, monkeypatch, cha
     assert finished.at(1)[0] is None and target.read_bytes() == previous
 
 
+@pytest.mark.parametrize('kind', ['onedrive', 'dropbox', 'iclouddrive', 'pcloud'])
+@pytest.mark.parametrize('changed', [False, True], ids=['archive-and-undo', 'changed-folder'])
+def test_zip_downloads_selected_cloud_tree(window, app, monkeypatch, kind, changed):
+    from datetime import datetime
+    from hashlib import sha256
+    import subprocess
+    from types import SimpleNamespace
+    import zipfile
+    from PySide6.QtWidgets import QFileDialog
+    from opencommander import cloud_read, cloud_trash, online_ui
+    from opencommander.filesystem import Entry
+
+    left, right = window.panes
+    profile = dict(id='oc_zip_source', kind=kind, name='Source fixture')
+    window.online_profiles = [profile]
+    mount = online_ui.mount_path(window.state_dir, profile['id'])
+    config = online_ui.private_config(window.state_dir)
+    config.write_text(f'[oc_zip_source]\ntype = {kind}\n')
+    digest = cloud_trash.configuration_digest(config, 'oc_zip_source:', kind)
+    contents = b'selected cloud bytes'
+    modified = '2026-12-11T12:30:08Z'
+    folder = dict(Name='Folder', Path='Folder', ID='folder-id', Size=-1, IsDir=True, ModTime=modified)
+    empty = dict(Name='!Empty', Path='!Empty', ID='empty-id', Size=-1, IsDir=True)
+    selected = dict(Name='Selected.txt', Path='Selected.txt', ID='file-id', IsDir=False, Size=len(contents), ModTime=modified,
+                    Hashes={'sha256': sha256(contents).hexdigest()})
+    downloaded = []
+
+    def query(command, *_args, **_kwargs):
+        if command[-1] == 'oc_zip_source:':
+            return [folder]
+        assert command[-1] == 'oc_zip_source:Folder'
+        if changed and downloaded and '--recursive' in command:
+            return [dict(empty, ID='replacement-folder'), selected]
+        return [empty, selected]
+
+    class Download:
+        def __init__(self, command, *, stdout, **_kwargs):
+            assert command[-5:] == ['cat', '--count', str(len(contents) + 1), '--',
+                                   'oc_zip_source:Folder/Selected.txt']
+            downloaded.append(Path(stdout.name))
+            self.returncode = 0
+            stdout.write(contents)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def poll(self):
+            return self.returncode
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    monkeypatch.setattr(cloud_read, 'subprocess', SimpleNamespace(Popen=Download, DEVNULL=subprocess.DEVNULL))
+    path = mount / folder['Name']
+    stamp = cloud_trash.selection_stamp(digest, folder)
+    left.model.replace([Entry(folder['Name'], path, True, cloud_stamp=stamp)])
+    left.table.selectAll()
+    window.activate(left)
+    target = right.directory / 'Cloud.zip'
+    with zipfile.ZipFile(target, 'w') as previous:
+        previous.writestr('Previous.txt', b'previous zip data')
+    original = target.read_bytes()
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *_args, **_kwargs: (str(target), 'ZIP'))
+    monkeypatch.setattr(window, 'transfer_conflict_choice', lambda *_: 'replace')
+    finished = QSignalSpy(window.operation_finished)
+    window.actions['zip'].trigger()
+    wait(app, lambda: finished.count() == 1)
+    assert len(downloaded) == 1 and not downloaded[0].exists() and not mount.exists()
+    if changed:
+        assert str(finished.at(0)[0]) == cloud_trash.CHANGED
+        assert target.read_bytes() == original and not window.engine.history
+        return
+    assert finished.at(0)[0] is None
+    with zipfile.ZipFile(target) as archive:
+        assert archive.read('Folder/Selected.txt') == contents
+        assert sorted(archive.namelist()) == ['Folder/', 'Folder/!Empty/', 'Folder/Selected.txt']
+        local_time = datetime.fromisoformat(modified).astimezone().timetuple()[:6]
+        assert archive.getinfo('Folder/').date_time == archive.getinfo('Folder/Selected.txt').date_time == local_time
+    assert window.engine.history[-1]['inputs'] == [str(path)]
+    window.actions['undo'].trigger()
+    wait(app, lambda: finished.count() == 2)
+    assert finished.at(1)[0] is None and target.read_bytes() == original
+
+
 @pytest.mark.parametrize('label', ['rename', 'move'])
 def test_native_google_relocation_from_the_visible_panel(window, app, monkeypatch, label):
     from PySide6.QtWidgets import QInputDialog
@@ -6122,12 +6208,16 @@ def test_close_saves_current_and_queued_copies_then_restart_resumes(window, app)
 
 
 @pytest.mark.parametrize('outcome', ['new', 'replace', 'changed', 'late_conflict'])
-def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, outcome):
+@pytest.mark.parametrize('source_kind', ['local', 'online'])
+def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, outcome, source_kind):
     from hashlib import sha256
+    import subprocess
     import threading
     import zipfile
+    from types import SimpleNamespace
     from PySide6.QtWidgets import QFileDialog
-    from opencommander import cloud_trash, online_ui, resumable_copy, transfer_store, ui
+    from opencommander import cloud_read, cloud_trash, online_ui, resumable_copy, transfer_store, ui
+    from opencommander.filesystem import Entry
     from opencommander.operations import FileEngine
 
     source, other = window.panes
@@ -6159,6 +6249,37 @@ def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, 
         remote_folder.append(dict(Name=target.name, Path=target.name, ID='file_id', IsDir=False, Size=len(previous_bytes)))
     remote = {profile['id'] + ':': [dict(Name=folder.name, Path=folder.name, ID='parent_id', IsDir=True, Size=-1)],
               profile['id'] + ':' + folder.name: remote_folder}
+    downloads = []
+    if source_kind == 'online':
+        source_profile = dict(id='oc_zip_input', kind='pcloud', name='pCloud test')
+        window.online_profiles.append(source_profile)
+        window.save_online_profiles()
+        config = online_ui.private_config(window.state_dir)
+        config.write_text('[oc_zip_input]\ntype = pcloud\n')
+        original = online_ui.mount_path(window.state_dir, source_profile['id']) / 'Original.txt'
+        row = dict(Name=original.name, Path=original.name, ID='original-id', Size=len(expected), IsDir=False)
+        remote['oc_zip_input:'] = [row]
+        digest = cloud_trash.configuration_digest(config, 'oc_zip_input:', 'pcloud')
+        source.model.replace([Entry(original.name, original, False, len(expected),
+                                    cloud_stamp=cloud_trash.selection_stamp(digest, row))])
+
+        class Download:
+            def __init__(self, command, *, stdout, **_kwargs):
+                assert command[-1] == 'oc_zip_input:Original.txt'
+                downloads.append(command[-1])
+                self.returncode = 0
+                stdout.write(expected)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+            def poll(self):
+                return self.returncode
+
+        monkeypatch.setattr(cloud_read, 'subprocess', SimpleNamespace(Popen=Download, DEVNULL=subprocess.DEVNULL))
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone-fixture')
     monkeypatch.setattr(cloud_trash.cloud_listing, 'query',
                         lambda command, cancel, deadline, **_kwargs: remote[command[-1]])
@@ -6174,7 +6295,8 @@ def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, 
             assert engine.cancel.wait(5)
             engine.check_cancel()
     monkeypatch.setattr(FileEngine, 'report_transfer', interrupt_publication)
-    source.table.selectRow(0)
+    source.table.selectionModel().select(source.proxy.index(0, 0),
+                                       QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
     window.activate(source)
     window.actions['zip'].trigger()
     wait(app, first_upload.is_set)
@@ -6185,7 +6307,11 @@ def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, 
     assert job['status'] == 'paused' and packed.is_file() and job['archive']['proof']['sha256']
     assert (target.read_bytes() if target.exists() else None) == previous_bytes
     assert 'zip-uploads' not in window.transfers.cards[job['id']].route.text()
-    original.write_bytes(b'Edited after the archive was prepared')
+    if source_kind == 'online':
+        assert job['archive']['cloud_sources'][str(original)]['stamp'][1] == 'original-id'
+        del remote['oc_zip_input:']
+    else:
+        original.write_bytes(b'Edited after the archive was prepared')
     if outcome == 'changed':
         remote_folder[0]['ID'] = 'different_file_id'
     elif outcome == 'late_conflict':
@@ -6218,7 +6344,10 @@ def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, 
             wait(app, lambda: undone.count() == 1)
             assert undone.at(0)[0] is None
         assert (target.read_bytes() if target.exists() else None) == previous_bytes
-        assert original.read_bytes() == b'Edited after the archive was prepared'
+        if source_kind == 'online':
+            assert downloads == ['oc_zip_input:Original.txt'] and not original.exists()
+        else:
+            assert original.read_bytes() == b'Edited after the archive was prepared'
         assert not list(folder.glob('.OpenCommanderTransfer-*'))
     finally:
         restarted.close()

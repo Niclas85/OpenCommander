@@ -1,13 +1,16 @@
 """Prepare and retain the verified ZIP source of a durable upload."""
+from datetime import datetime
+import os
 from pathlib import Path
 import re
 import shutil
 import tempfile
 from types import SimpleNamespace
 
-from . import cloud_trash, google_documents
+from . import cloud_read, cloud_trash, google_documents
 from .archives import plan_zip
-from .operations import ARCHIVE_LIMIT, ARCHIVE_MAX_BYTES, ConflictChanged, SafetyError, exists, selected_roots
+from .operations import (ARCHIVE_LIMIT, ARCHIVE_MAX_BYTES, ARCHIVE_MAX_ENTRIES,
+                         ConflictChanged, SafetyError, exists, selected_roots)
 from .platform_support import is_link, validate_component
 from .transfer_store import drop_identity, verify_drop
 
@@ -49,6 +52,83 @@ def cache_path(engine, job):
     return source
 
 
+def materialize_inputs(cache, entries, drive, cloud_sources, engine):
+    paths = [entry.path for entry in entries]
+    if not (drive or cloud_sources):
+        return paths
+    engine.bytes_done = 0
+    engine.transfer_metrics = dict(phase='exporting', name='', bytes_done=0, bytes_total=0,
+                                   files_done=0, files_total=0)
+    engine.report_transfer('exporting')
+
+    cloud_inputs = {}
+    size = count = 0
+    for index, entry in enumerate(entries):
+        version = cloud_sources.get(str(entry.path))
+        if version is None:
+            continue
+        engine.check_cancel()
+        tree = cloud_read.read_transfer_tree(version, engine.cancel, engine.check_cancel) if entry.directory else None
+        stamps = tree['stamps'] if tree is not None else {'.': version['stamp']}
+        size += sum(stamp[3] for stamp in stamps.values() if not stamp[2])
+        count += len(stamps)
+        if size > ARCHIVE_MAX_BYTES or count > ARCHIVE_MAX_ENTRIES:
+            raise SafetyError(ARCHIVE_LIMIT)
+        cloud_inputs[index] = (version, tree, stamps)
+
+    def progress(size, name):
+        engine.bytes_done = size
+        engine.transfer_metrics['files_done'] += 1
+        engine.report_transfer('exporting', name)
+
+    if drive:
+        _, paths = google_documents.prepare_desktop_exports(
+            cache, entries, drive, engine.cancel, engine.check_cancel,
+            maximum_bytes=ARCHIVE_MAX_BYTES - size, limit_error=ARCHIVE_LIMIT, progress=progress)
+        paths = list(paths)
+
+    for index, (version, tree, stamps) in cloud_inputs.items():
+        name = entries[index].name
+        validate_component(name)
+        parent = Path(cache) / ('cloud-' + str(index))
+        parent.mkdir()
+        target = parent / name
+        if tree is not None:
+            target.mkdir()
+        for relative, stamp in sorted(stamps.items()):
+            engine.check_cancel()
+            destination = target if relative == '.' else target / relative
+            if stamp[2]:
+                if relative != '.':
+                    destination.mkdir()
+                continue
+            remote_path = version['relative'] if relative == '.' else version['relative'] + '/' + relative
+            file_version = dict(version, relative=remote_path, stamp=stamp)
+            previous = engine.bytes_done
+            def downloaded(loaded, _total):
+                engine.bytes_done = previous + loaded
+                engine.report_transfer('exporting', destination.name)
+
+            cloud_read.download(file_version, destination, engine.cancel, downloaded)
+            progress(previous + stamp[3], destination.name)
+        if tree is not None:
+            cloud_read.verify_transfer(version, tree, engine.cancel, engine.check_cancel)
+        for relative, stamp in stamps.items():
+            engine.check_cancel()
+            modified = stamp[4]
+            if not isinstance(modified, str) or not modified:
+                continue
+            try:
+                date = datetime.fromisoformat(modified)
+            except ValueError:
+                continue
+            if date.tzinfo is not None and 1970 <= date.year <= 2107:
+                seconds = max(0, date.timestamp())
+                os.utime(target if relative == '.' else target / relative, (seconds, seconds))
+        paths[index] = target
+    return paths
+
+
 def prepare(engine, job):
     from .operations import rename_new
     from .resumable_copy import digest_file, verify_mounts
@@ -68,21 +148,7 @@ def prepare(engine, job):
                for path, directory in zip(archive['inputs'], archive['directories'], strict=True)]
     selections = {int(index): selection for index, selection in archive['drive'].items()}
     with tempfile.TemporaryDirectory(prefix='opencommander-zip-inputs-') as temporary:
-        paths = [entry.path for entry in entries]
-        if selections:
-            engine.bytes_done = 0
-            engine.transfer_metrics = dict(phase='exporting', name='', bytes_done=0, bytes_total=0,
-                                           files_done=0, files_total=0)
-            engine.report_transfer('exporting')
-
-            def progress(size, name):
-                engine.bytes_done = size
-                engine.transfer_metrics['files_done'] += 1
-                engine.report_transfer('exporting', name)
-
-            _, paths = google_documents.prepare_desktop_exports(
-                temporary, entries, selections, engine.cancel, engine.check_cancel,
-                maximum_bytes=ARCHIVE_MAX_BYTES, limit_error=ARCHIVE_LIMIT, progress=progress)
+        paths = materialize_inputs(temporary, entries, selections, archive.get('cloud_sources', {}), engine)
         plan, size = plan_zip(selected_roots(paths), engine.check_cancel)
         if exists(source.parent):
             # With no seal in SQLite, a crash here could only leave private
