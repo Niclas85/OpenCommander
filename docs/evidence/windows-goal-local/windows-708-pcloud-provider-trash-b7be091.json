@@ -1,0 +1,33 @@
+{
+  "variant": "708-TRASH-PCLOUD",
+  "build": "Windows 0.3.25rc13 x64",
+  "commit": "b7be091",
+  "exe_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
+  "region": "EU",
+  "observed_provider_receipts": [
+    "QA708-4d260f49-pcloud-folder",
+    "QA708-4d260f49-pcloud-file.txt"
+  ],
+  "synthetic_objects": [
+    "QA708-4d260f49-pcloud-file.txt",
+    "QA708-4d260f49-pcloud-folder"
+  ],
+  "provider_receipts": 2,
+  "local_download_target_unchanged": true,
+  "provider_listing_only_control": true,
+  "provider_recovery_directory_absent": true,
+  "untouched_controls_sha256": {
+    "local": "eb66bf052d8aac8e45a6ee8e0da529f3b5245c3a75a94c15a00130ec4468139e",
+    "remote": "732541c0b6d82c157c3f8e9236f0a45be6fa9b241cd2c8c650c40c2268ca90db"
+  },
+  "browser_recovery_requires_pcloud_web_sign_in": true,
+  "test_window_closed": true,
+  "test_cloud_root_removed": true,
+  "original_profile_unmodified": true,
+  "scope": "Entpackte Windows-EXE mit isoliertem Profil und eigenen Prüfdaten",
+  "ui_confirmation": "In den Papierkorb legen, pCloud, genau eigene Datei und eigener Ordner ausgewählt",
+  "independent_verification": "rclone mit eigenem Prüfprofil gegen den pCloud-EU-Endpunkt",
+  "provider_trash_view_verified": false,
+  "restore_verified": false,
+  "browser_observation": "Der Codex-Browser zeigte die pCloud-Anmeldung. Der Prüftab wurde geschlossen."
+}
