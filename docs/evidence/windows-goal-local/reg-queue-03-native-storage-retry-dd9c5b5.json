@@ -34,5 +34,14 @@
     "zip_bytes": 115265690,
     "exe_sha256": "729aac5f4914fce2d9caf78aa5a95c703a53e971603e4d05151b9df5efe8cd9a",
     "manifest_sha256": "a95db05497db445b83dc87a778d312b82a137582f11482208de6981b286aed31"
+  },
+  "linux_storage_recheck": {
+    "platform": "Ubuntu under WSL2",
+    "result": "passed",
+    "fault": "controlled ENOSPC",
+    "verified": [
+      "same paused job after reopen",
+      "empty target until explicit resume"
+    ]
   }
 }

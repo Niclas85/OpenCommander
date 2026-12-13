@@ -455,7 +455,13 @@ def test_missing_folder_is_reported_not_shown_as_empty(window, app):
     pane = window.panes[0]
     missing = pane.directory / 'missing-folder-qa'
     pane.navigate(missing)
-    wait(app, lambda: not pane.retry_loading.isHidden() and missing.name in pane.message.text())
+    wait(app, lambda: not pane.retry_loading.isHidden())
+    if os.name == 'nt':
+        assert pane.message.text() == ('Ordner nicht gefunden. Prüfe den Pfad.' if window.language == 'de'
+                                       else 'Folder not found. Check the path.')
+    else:
+        assert missing.name in pane.message.text()
+    assert Path(pane.path_edit.text()) == missing
     assert pane.proxy.rowCount() == 0
     assert pane.listed_location != pane.location()
     missing.mkdir()
