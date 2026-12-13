@@ -450,6 +450,20 @@ def test_graph_service_unavailable_code_is_retryable_without_a_status():
     assert error.retryable and 'PRIVATE_FIXTURE' not in str(error)
 
 
+@pytest.mark.parametrize('diagnostic,retryable,expected', [
+    ('proxyconnect tcp: EOF', True, 'Temporary cloud connection error'),
+    ('Get "https://example.test/item": unexpected EOF', True, 'Temporary cloud connection error'),
+    ('proxyconnect tcp: Proxy Authentication Required', False, 'Check the proxy credentials'),
+    ('proxyconnect tcp: 407', False, 'Check the proxy credentials'),
+    ('tls: failed to verify certificate: x509: certificate signed by unknown authority',
+     False, 'Could not verify the TLS certificate'),
+])
+def test_cloud_listing_separates_transport_end_from_proxy_and_certificate_errors(diagnostic, retryable, expected):
+    error = cloud_listing.provider_error(json.dumps({'level': 'error', 'msg': diagnostic}), provider_kind='onedrive')
+    assert error.retryable is retryable and expected in str(error)
+    assert not error.repair_login and not error.retry_authorization
+
+
 @pytest.mark.parametrize('diagnostic', [
     '2026/12/11 11:00:00 ERROR : Unauthorized report.txt: failed to list: connection reset by peer',
     '{"level":"error","object":"401 Unauthorized.txt","msg":"failed to list: connection reset by peer"}',

@@ -170,6 +170,8 @@ _UNAUTHORIZED_STATUS = re.compile(
 _SERVICE_UNAVAILABLE_STATUS = re.compile(
     r'^(?:503(?=$|[\s:,])|servicenotavailable$)'
     r'|\bhttp(?:\s+(?:error|status(?:\s+code)?))?\s*:?\s*503(?=$|[\s:,])', re.MULTILINE)
+_PROXY_AUTH_STATUS = re.compile(r'\bproxy authentication required\b|\bproxyconnect tcp:\s*407\b')
+_TRANSPORT_EOF = re.compile(r'(?:^|:\s+)(?:unexpected\s+)?eof\s*$', re.MULTILINE)
 _AUTH_REASON = re.compile(
     r"(?:^|:\s*)(?:invalid_grant|invalid_access_token|expired_access_token|invalidauthenticationtoken|"
     r"token expired|couldn't decrypt password|invalid credentials|invalid session)(?=$|[\s:,]|/$)"
@@ -212,6 +214,11 @@ def provider_error(stderr, *, provider_kind=None):
         return CloudError('Google-Anfragelimit der gemeinsamen Anwendung erreicht. Unter Einstellungen → Online-Orte '
                           'eine eigene Google-Client-ID verwenden und erneut anmelden. Bitte mindestens eine Minute warten. / '
                           'Google application quota exceeded; configure your own Google client ID and sign in again.', True, 60)
+    if _PROXY_AUTH_STATUS.search(value):
+        return CloudError('Proxy-Anmeldedaten prüfen und erneut laden. / Check the proxy credentials and reload.')
+    if any(term in value for term in ('x509:', 'tls: failed to verify certificate', 'certificate verify failed')):
+        return CloudError('TLS-Zertifikat konnte nicht geprüft werden. Verbindung prüfen und erneut laden. / '
+                          'Could not verify the TLS certificate. Check the connection and reload.')
     unauthorized_status = _UNAUTHORIZED_STATUS.search(value)
     if unauthorized_status or _AUTH_REASON.search(value):
         return CloudAuthenticationError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again',
@@ -226,7 +233,7 @@ def provider_error(stderr, *, provider_kind=None):
         return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
     if 'permission denied' in value or 'access denied' in value:
         return CloudError('Cloud-Zugriff verweigert. Freigabe und Berechtigungen prüfen. / Cloud access denied')
-    if _SERVICE_UNAVAILABLE_STATUS.search(value) or any(term in value for term in (
+    if _SERVICE_UNAVAILABLE_STATUS.search(value) or _TRANSPORT_EOF.search(value) or any(term in value for term in (
                                       'timeout', 'timed out', 'temporary failure', 'connection reset',
                                       'connection refused', 'network is unreachable', 'no such host',
                                       'server error', '503 service', 'bad gateway', '504 gateway', '500 internal')):
