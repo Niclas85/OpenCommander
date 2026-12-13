@@ -346,7 +346,13 @@ def copy_file(engine, source, target):
             copy_named_streams(source, target, streams, engine.check_cancel)
         engine.copy_metadata(source, target)
     elif stat.S_ISREG(info.st_mode):
+        change_time = saved.get('ntfs_source_change_time')
         if saved['complete']:
+            if change_time is not None:
+                from .windows_native import file_change_time
+                with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
+                    if file_change_time(inp.fileno()) != change_time:
+                        raise SafetyError(f'Quelle seit Pause geändert / Source changed since pause: {source}')
             if job['roots'][index].get('smb_identity_tracked') or 'smb_partial_identity' in saved:
                 verify_smb_identity(target, saved)
             verify_saved_file(engine, target, info.st_size, saved['digest'])
@@ -357,7 +363,20 @@ def copy_file(engine, source, target):
             restarted_windows_upload = False
             smb_partial = 'smb_partial_identity' in saved or is_windows_smb_partial(target)
             credited_partial = False
+            ntfs_source = os.name == 'nt' and any(
+                Path(guard['path']) == origin and (guard.get('mount') or {}).get('filesystem', '').casefold() == 'ntfs'
+                for guard in job['guards']
+            )
             with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
+                if ntfs_source or change_time is not None:
+                    from .windows_native import file_change_time
+                    opened_change_time = file_change_time(inp.fileno())
+                    if change_time is not None and opened_change_time != change_time:
+                        raise SafetyError(f'Quelle seit Pause geändert / Source changed since pause: {source}')
+                    if change_time is None:
+                        change_time = opened_change_time
+                        saved['ntfs_source_change_time'] = change_time
+                        store.checkpoint(job['id'], index, relative, saved)
                 if exists(target):
                     from .provider_mounts import portable, rclone_mount
                     device = portable(target)
@@ -453,8 +472,9 @@ def copy_file(engine, source, target):
                 if fd is not None:
                     write_rest(engine, inp, fd, source, target, digest)
                 expected_digest = digest.hexdigest()
-                if (signature(source.lstat()) != current or
-                        not written_file_has_size(engine, target, info.st_size, expected_digest, fd is not None)):
+                if (signature(source.lstat()) != current
+                        or (change_time is not None and file_change_time(inp.fileno()) != change_time)
+                        or not written_file_has_size(engine, target, info.st_size, expected_digest, fd is not None)):
                     engine.check_cancel()
                     raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
             if restarted_windows_upload:

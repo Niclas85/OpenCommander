@@ -369,7 +369,10 @@ def test_explicit_cancel_discards_partial_and_queued_jobs(fixture):
     assert not engine.transfers.jobs()
 
 
-@pytest.mark.parametrize('change', ['source', 'partial', 'mount'])
+@pytest.mark.parametrize('change', [
+    'source', 'partial', 'mount',
+    pytest.param('source-same-mtime', marks=pytest.mark.skipif(os.name != 'nt', reason='NTFS change time')),
+])
 def test_resume_stops_if_source_partial_or_mount_changed(fixture, monkeypatch, change):
     engine, source, target = fixture
     file = source / 'large.bin'
@@ -382,6 +385,14 @@ def test_resume_stops_if_source_partial_or_mount_changed(fixture, monkeypatch, c
     payload = Path(saved['roots'][0]['staging']) / 'payload'
     if change == 'source':
         file.write_bytes(b'changed')
+    elif change == 'source-same-mtime':
+        original = file.stat()
+        with file.open('r+b') as stream:
+            stream.seek(payload.stat().st_size + 10)
+            stream.write(b'x')
+        os.utime(file, ns=(original.st_atime_ns, original.st_mtime_ns))
+        assert file.stat().st_size == original.st_size
+        assert file.stat().st_mtime_ns == original.st_mtime_ns
     elif change == 'partial':
         payload.write_bytes(b'wrong data')
     else:

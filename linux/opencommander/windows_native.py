@@ -514,22 +514,35 @@ def open_regular(path, flags, *, uncached=False):
         handle.Close()
 
 
-def smb_thumbnail_stamp(fd):
-    """Read the identity and version from the open SMB file itself."""
+def _file_basic_information(handle):
     from ctypes import wintypes
-    import msvcrt
 
     class BasicInfo(ctypes.Structure):
         _fields_ = [('created', ctypes.c_int64), ('accessed', ctypes.c_int64), ('written', ctypes.c_int64),
                     ('changed', ctypes.c_int64), ('attributes', wintypes.DWORD)]
 
-    handle = msvcrt.get_osfhandle(fd)
     query = ctypes.WinDLL('kernel32', use_last_error=True).GetFileInformationByHandleEx
     query.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
     query.restype = wintypes.BOOL
     data = BasicInfo()
     if not query(handle, 0, ctypes.byref(data), ctypes.sizeof(data)):  # FileBasicInfo
         raise ctypes.WinError(ctypes.get_last_error())
+    return data
+
+
+def file_change_time(fd):
+    """Read the Windows metadata change time from the verified open file."""
+    import msvcrt
+
+    return _file_basic_information(msvcrt.get_osfhandle(fd)).changed
+
+
+def smb_thumbnail_stamp(fd):
+    """Read the identity and version from the open SMB file itself."""
+    import msvcrt
+
+    handle = msvcrt.get_osfhandle(fd)
+    data = _file_basic_information(handle)
     info = _file_information(handle)
     identity = info.index_high << 32 | info.index_low
     return identity, data.created, (info.size_high << 32) | info.size_low, data.changed, data.written
