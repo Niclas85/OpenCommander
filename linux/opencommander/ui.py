@@ -951,6 +951,10 @@ class Pane(QFrame):
             return archive_listing(archive, prefix, hidden=hidden, cancel=cancel) if archive else listing(directory, hidden, cancel=cancel)
         task = Task(work)
         def done(entries, error):
+            nonlocal view
+            # The result connection can outlive its worker. Existing entries
+            # and in-flight operations own the snapshot after listing finishes.
+            snapshot, view = view, None
             timer.stop()
             timer.deleteLater()
             if generation != self.generation:
@@ -968,9 +972,9 @@ class Pane(QFrame):
             current = self.entry_at(self.table.currentIndex()) if same_location else None
             current_key = (str(current.path), current.member) if current else None
             if not preserved:
-                if view is not None and entries:
+                if snapshot is not None and entries:
                     for entry in entries:
-                        entry.archive_view = view
+                        entry.archive_view = snapshot
                 self.model.replace(entries or [])
             self.archive_stamp = getattr(entries, 'stamp', None)
             if archive:

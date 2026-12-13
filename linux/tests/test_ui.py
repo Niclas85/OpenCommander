@@ -111,7 +111,7 @@ def test_duplicate_shortcut_copies_into_same_pane_and_undo_preserves_previous_co
 
 
 def test_google_native_entry_exports_in_copy_and_open_with(window, app, monkeypatch):
-    from opencommander import cloud_trash, google_documents, integrations, online_ui
+    from opencommander import cloud_trash, google_documents, integrations, online_ui, ui
     from opencommander.filesystem import Entry
 
     left, right = window.panes
@@ -123,9 +123,11 @@ def test_google_native_entry_exports_in_copy_and_open_with(window, app, monkeypa
     row = dict(Name='Plan.docx', Path='Plan.docx', IsDir=False, Size=-1, ID='native_object')
     stamp = cloud_trash.selection_stamp(cloud_trash.configuration_digest(config, 'oc_drive:', 'drive'), row)
     entry = Entry(row['Name'], mount / row['Name'], False, cloud_stamp=stamp, google_native=True)
-    # Select metadata directly. The VFS file does not exist in this fixture.
-    left.model.replace([entry])
-    window.activate(left)
+    remote = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == mount or remote(path))
+    monkeypatch.setattr(online_ui, 'list_cloud', lambda *_: [entry])
+    left.navigate(mount)
+    wait(app, lambda: left.model.entries == [entry])
     left.table.selectRow(0)
     assert left.proxy.index(0, 1).data() == '—'
     assert 'Google' in left.proxy.index(0, 2).data()
@@ -3666,6 +3668,7 @@ def test_drag_tree_hover_expands_folder_without_copying(window, app):
 
 
 def test_native_tree_hover_expands_without_changing_destination_or_selection(window, app):
+    from PySide6.QtCore import QPersistentModelIndex
     from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent
     left, right = window.panes
     folder = right.directory / 'Destination'
@@ -3676,8 +3679,10 @@ def test_native_tree_hover_expands_without_changing_destination_or_selection(win
     tree.expand(base)
     index = right.tree_model.index(str(folder))
     tree.collapse(index)
-    wait(app, lambda: tree.visualRect(index).isValid())
-    previous = tree.currentIndex()
+    tree.scrollTo(index)
+    wait(app, lambda: tree.visualRect(index).intersects(tree.viewport().rect()))
+    # The filesystem model may insert preceding rows while reading directories.
+    previous = QPersistentModelIndex(tree.currentIndex())
     mime = QMimeData()
     mime.setUrls([QUrl.fromLocalFile(str(left.directory / 'Grüße.txt'))])
     pos = tree.visualRect(index).intersected(tree.viewport().rect()).center()
@@ -3685,7 +3690,7 @@ def test_native_tree_hover_expands_without_changing_destination_or_selection(win
     tree.dragEnterEvent(event)
     assert event.isAccepted() and tree.drop_hover.marker.isVisible()
     wait(app, lambda: tree.isExpanded(index))
-    assert tree.currentIndex() == previous and right.directory == folder.parent
+    assert QPersistentModelIndex(tree.currentIndex()) == previous and right.directory == folder.parent
     assert not window.engine.transfers.jobs()
     tree.dragLeaveEvent(QDragLeaveEvent())
     assert not tree.drop_hover.marker.isVisible() and not tree.drop_hover.scroll.isActive()
@@ -4235,8 +4240,16 @@ def test_cloud_archive_opens_verified_snapshot_in_current_pane(window, app, monk
                         (reachable and Path(path).is_relative_to(source)) or normal_location(path))
     monkeypatch.setattr(online_ui, 'list_cloud', list_cloud)
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
-    monkeypatch.setattr(cloud_trash.cloud_listing, 'query',
-                        lambda command, *_args, **_kwargs: [row] if command[-1] == 'oc_browser:' else [])
+    def query(command, *_args, **_kwargs):
+        remote = command[-1]
+        if remote == 'oc_browser:':
+            return [row]
+        directory = destination / remote.removeprefix('oc_destination:')
+        if remote.startswith('oc_destination:') and directory.is_dir():
+            return published_provider_rows(directory, '--recursive' in command)
+        return []
+
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
     if case == 'queue':
         local_mount = transfer_store.mount_identity
         identity = dict(root=str(destination), filesystem='fuse.rclone', device='oc_destination:')
@@ -4310,6 +4323,7 @@ def test_cloud_archive_opens_verified_snapshot_in_current_pane(window, app, monk
         window.preview_selected()
         wait(app, lambda: 'original cloud bytes' in window.preview_dialog.findChild(QTextEdit).toPlainText())
         window.preview_dialog.close()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
         reachable = True
         left.travel(-1)   # Back to the root of the same opened archive.
         wait(app, lambda: left.prefix == '' and left.model.entries and left.model.entries[0].name == 'Folder')
@@ -6314,14 +6328,16 @@ def test_icloud_web_view_is_explicitly_separate_and_never_saves_authentication(w
 
 
 def test_darkmode_checkbox_is_visible_and_persisted(window, app):
-    from PySide6.QtWidgets import QCheckBox
-    checkbox = window.findChild(QCheckBox, 'darkModeCheckbox')
+    window.location_settings_button.click()
+    dialog = window.location_settings_dialog
+    checkbox = dialog.theme_checkbox
     assert checkbox.isVisible()
     previous = window.dark
     checkbox.click()
     assert window.dark is not previous
     assert checkbox.isChecked() == window.dark
     assert window.settings.value('dark', type=bool) == window.dark
+    dialog.close()
 
 
 def test_remote_jpg_thumbnails_and_viewer_navigation(window, app, monkeypatch):

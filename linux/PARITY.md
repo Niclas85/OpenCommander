@@ -835,6 +835,18 @@ einer neu eingegebenen Adresse. Der echte Linux-FUSE-Mount und der
 WinFsp-Mount stehen zur Paketabnahme aus.
 [rclone FTPS und TLS-Optionen](https://rclone.org/ftp/#tls-options)
 
+Beim Nachtest für ARCH-03 und ARCH-08 wurde eine unnötig lange Lebensdauer
+temporärer Cloud-Archive gefunden. Der Qt-Callback gibt seine Referenz jetzt
+nach dem Einlesen frei. Geöffnete Tabs und laufende Aktionen behalten
+ihre Kopie bis zum Abschluss. Der gezielte Nachtest prüfte die Freigabe
+auch mit deaktivierter Python-Garbage-Collection. Nach der Korrektur
+bestanden auf dem Mac 37 Linux-Quelltests und dieselben 37 Tests der
+gemeinsamen Windows-Sammlung. Darunter sind das Wiederöffnen einer
+geänderten Archivversion, Entpacken nach App-Neustart mit geprüften
+Zieldaten, Google-Export, Ordner-Hover und der Dunkelmodus. Für Cloud und
+Dateisystem verwendete der Lauf Testadapter. Die Paketabnahme in der
+Linux-Desktop-Sitzung bleibt offen.
+
 ## Frühere Referenz vom 10.10.2026
 
 Referenz: `codex/mac-linux-parity`, `2f96726e07ccd687e825740c71ab255bb023ca3f`,
