@@ -1,0 +1,17 @@
+{
+  "product_commit": "d9d36bc",
+  "exe_sha256": "b88fe9fb0ed56933c31e616b1ccefee4f117fd156ffb70f43f4e14efe5578bee",
+  "method": "CreateProcess launches the actual portable EXE through a disposable Windows directory junction. The process observer is restricted to the resulting PID and the canonical NTFS image identity.",
+  "window_title": "OpenCommander · Windows 0.3.25rc13",
+  "profile_created": true,
+  "alias_path_differs_from_direct_path": true,
+  "os_reported_path_equal_to_literal_alias": true,
+  "canonical_same_file": true,
+  "byte_identical_copy_rejected_by_file_identity": true,
+  "isolated_control_sha256": "03160f23b4ced9c833b1635ae587c25a03c46c02b2b530baafff883b46ee38e8",
+  "test_window_closed": true,
+  "junction_removed": true,
+  "original_package_preserved": true,
+  "isolated_fixture_removed": true,
+  "scope_note": "Windows host launch of the actual package. SAFE-06 VM setup, duration and controlled network changes remain separate."
+}
