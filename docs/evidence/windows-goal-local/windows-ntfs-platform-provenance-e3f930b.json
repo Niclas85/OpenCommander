@@ -1,0 +1,25 @@
+{
+  "windows_product_commit": "e3f930b",
+  "inspected_volume": "C:",
+  "filesystem": "NTFS",
+  "drive_type": "Fixed",
+  "active_driver": {
+    "service": "Ntfs",
+    "state": "Running",
+    "service_type": "File System Driver",
+    "path": "%SystemRoot%/System32/drivers/ntfs.sys",
+    "file_version_on_disk": "10.0.26100.9949 (WinBuild.160101.0800)",
+    "sha256_on_disk": "26c6f56cc241794e6a979ee105d805c7af07ac604053b25c5eef051489ac9600"
+  },
+  "package_manifest_entry_count": 677,
+  "ntfs_driver_or_system_driver_shipped": false,
+  "packaged_e3f930b_gui_copy_smoke": true,
+  "earlier_packaged_smb_to_native_ntfs_proof": "reg-xp-124-packaged-smb-folder-to-ntfs-d0869f6.json",
+  "independent_native_ntfs_checks": "device-04-writable-native-ntfs-201-files-20261211.json",
+  "cases": {
+    "REG-XP-024": "Native Windows driver load and write readback verified. A separate disabled-driver VM or separately mounted NTFS image was not available.",
+    "REG-XP-033": "Active Windows NTFS implementation and on-disk driver binary verified. The package contributes no competing NTFS driver. Separate mount and driver version selection comparison unavailable.",
+    "REG-XP-112": "Windows native writable NTFS path verified. FSKit-specific disabled-extension prompt has no Windows counterpart.",
+    "REG-XP-130": "No app-supplied NTFS driver or service in the Windows package. The macOS XPC service discovery and re-registration scenario does not apply."
+  }
+}
