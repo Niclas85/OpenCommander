@@ -1,0 +1,71 @@
+{
+  "case": "REG-XP-137 / AUTH-01, AUTH-09",
+  "status": "Partial acceptance; native Windows Qt scenario passed against release modules",
+  "expected": "Release port 53682 after terminating the app process. Start a second sign-in on the same port and cancel without saving an unconfirmed place.",
+  "prior_product_commit": "57b91a2",
+  "prior_result": {
+    "abrupt_end": {
+      "owned_backend_identified": true,
+      "bound_before_end": true,
+      "released_within_4s": false,
+      "seconds": 4.031,
+      "child_still_running": true,
+      "persistent_config_unchanged": true
+    },
+    "restart_and_cancel": {
+      "visible_cancel_verified": true,
+      "port_released": true,
+      "elapsed_seconds": 0.094,
+      "no_unconfirmed_profile": true,
+      "persistent_config_unchanged": true
+    }
+  },
+  "fixed_product_commit": "b7be091",
+  "fixed_result": {
+    "abrupt_end": {
+      "owned_backend_identified": true,
+      "bound_before_end": true,
+      "released_within_4s": true,
+      "seconds": 0.046,
+      "child_still_running": false,
+      "persistent_config_unchanged": true
+    },
+    "restart_and_cancel": {
+      "visible_cancel_verified": true,
+      "port_released": true,
+      "elapsed_seconds": 0.125,
+      "no_unconfirmed_profile": true,
+      "persistent_config_unchanged": true
+    }
+  },
+  "method": "Native Windows Qt launched from source and compared against code embedded in the respective unpacked Windows EXE. Actual bundled rclone; browser dispatch intercepted. Process identity was checked and the verifier released the baseline orphan.",
+  "matched_modules": [
+    "ui",
+    "online_ui",
+    "public_oauth",
+    "native_oauth",
+    "windows_native"
+  ],
+  "archive": {
+    "commit": "b7be091",
+    "files": 677,
+    "zip_sha256": "49c90f60cd4b5e4185f07f869f611dd96e5e4451bfee0f8b3a51cbb35d45b26f",
+    "zip_bytes": 115369724,
+    "exe_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
+    "manifest_sha256": "cc4e66b205cf85ae4a075d24aca2501ca95b1bf24ced63e609e6e2961bdba5a1"
+  },
+  "unpacked_exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "automated_tests": {
+    "passed": 53,
+    "skipped": 1,
+    "deselected_known_test_fixture_error": "test_managed_fuse_record_waits_for_stable_verification: mock does not accept the Windows call signature"
+  },
+  "pending": "Visible repetition in the unpacked EXE with browser dispatch. Successful Google sign-in and full provider OAuth matrix remain separate cases."
+}
