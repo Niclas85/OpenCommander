@@ -1090,6 +1090,56 @@ def test_cancelled_published_cloud_folder_keeps_its_copy_intent(fixture, monkeyp
     assert record['snapshot'] == resumable_copy.recorded_snapshot(record, target)
 
 
+def test_published_cloud_replace_checks_previous_folder_identity(fixture, monkeypatch):
+    from hashlib import sha256
+    from opencommander import cloud_trash, resumable_copy
+
+    engine, left, right = fixture
+    source, target = left / 'tree', right / 'tree'
+    stage = right / '.OpenCommanderTransfer-proof'
+    backup = stage / 'previous'
+    for path in (source, target, backup):
+        path.mkdir(parents=True)
+    content = b'published payload'
+    for path in (source, target):
+        (path / 'new').write_bytes(content)
+    previous = b'original target payload'
+    (backup / 'old').write_bytes(previous)
+    job = engine.transfers.create([source], right, 'replace', move=True)
+    target_proof = {'identity': 'account', 'version': ['target-id', True]}
+    old_proof = {'identity': 'account', 'version': ['previous-id', True]}
+    job.update(roots=[dict(status='published', source=str(source), target=str(target),
+                           staging=str(stage), provider_publication={'target': target_proof, 'previous': old_proof},
+                           size=len(content), files=1)])
+    engine.transfers.save(job)
+    engine.transfers.checkpoint(job['id'], 0, '.', {
+        'source': resumable_copy.signature(source.stat()), 'complete': True, 'children': ['new'],
+    })
+    engine.transfers.checkpoint(job['id'], 0, 'new', {
+        'source': resumable_copy.signature((source / 'new').stat()), 'complete': True,
+        'digest': sha256(content).hexdigest(),
+    })
+    receipts = {target: target_proof, backup: {'identity': 'account', 'version': ['substitute-id', True]}}
+    monkeypatch.setattr(cloud_trash, '_drive_history_main', lambda *args: object())
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt',
+                        lambda main, path, *args, **kwargs: receipts.get(path))
+
+    with pytest.raises(SafetyError, match='Published cloud folder changed'):
+        discard(engine, job['id'])
+    assert engine.transfers.get(job['id'])['discard_pending'] == 'provider-folder-publication'
+    assert not engine.history and (backup / 'old').read_bytes() == previous
+    assert (source / 'new').read_bytes() == (target / 'new').read_bytes() == content
+
+    receipts[backup] = old_proof
+    restarted = FileEngine(engine.state_dir)
+    assert resumable_copy.transfer(restarted, job['id'])['retained_copy']
+    operation, = restarted.history
+    assert operation['label'] == 'copy'
+    restarted.undo()
+    assert (target / 'old').read_bytes() == previous
+    assert (source / 'new').read_bytes() == content
+
+
 def test_cloud_replace_can_resume_after_cancel_stops_before_publication(fixture, monkeypatch):
     from hashlib import sha256
     from opencommander import cloud_trash, resumable_copy
