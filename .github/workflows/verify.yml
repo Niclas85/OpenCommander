@@ -79,6 +79,7 @@ jobs:
       - run: python -m venv linux/.venv
       - run: linux/.venv/bin/python -m pip install -r linux/requirements-dev.txt
       - name: Install checksum-verified rclone test runtime
+        id: linux_runtime
         run: linux/.venv/bin/python linux/tests/install_runtime.py >> "$GITHUB_PATH"
       - name: Build and start the extracted package on X11
         run: xvfb-run -a --server-args="-screen 0 1440x900x24" ./linux/build.sh
@@ -97,7 +98,9 @@ jobs:
           XDG_CONFIG_HOME="$extracted/config" XDG_DATA_HOME="$extracted/data" \
             dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
             /usr/bin/python3 linux/tests/desktop_drag.py "$package" "$extracted/opencommander/opencommander" linux/build/desktop-drag
-      - run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
+      - name: Run automated Linux tests
+        if: ${{ !cancelled() && steps.linux_runtime.outcome == 'success' }}
+        run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:

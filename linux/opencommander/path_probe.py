@@ -26,7 +26,10 @@ def identified_entry_stat(entry):
 
 
 def file_stamp(info):
-    return [info.st_dev, info.st_ino, stat.S_IFMT(info.st_mode), info.st_size, info.st_mtime_ns, info.st_ctime_ns]
+    # Windows lstat reports creation time as ctime, while fstat can report
+    # change time. Use the creation time for path-to-descriptor comparisons.
+    identity_time = getattr(info, 'st_birthtime_ns', info.st_ctime_ns) if os.name == 'nt' else info.st_ctime_ns
+    return [info.st_dev, info.st_ino, stat.S_IFMT(info.st_mode), info.st_size, info.st_mtime_ns, identity_time]
 
 
 def preview_file_stamp(path):
@@ -47,7 +50,8 @@ def text_snapshot(path):
             return {'state': 'unsupported'}
         before = file_stamp(info)
         content = stream.read(TEXT_LIMIT + 1)
-        if before != file_stamp(os.fstat(stream.fileno())):
+        after = os.fstat(stream.fileno())
+        if before != file_stamp(after) or after.st_ctime_ns != info.st_ctime_ns:
             return {'state': 'changed'}
     same_file = selected and selected == preview_file_stamp(path)
     proof = selected if same_file and (selected == before or selected[2] == stat.S_IFLNK) else None

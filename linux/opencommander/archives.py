@@ -93,7 +93,8 @@ def write_zip(archive, entry, check, progress):
     stamp = file_stamp(info)
     flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0)
     with os.fdopen(os.open(path, flags), 'rb') as source:
-        if file_stamp(os.fstat(source.fileno())) != stamp:
+        opened = os.fstat(source.fileno())
+        if file_stamp(opened) != stamp:
             raise SafetyError(ZIP_SOURCE_CHANGED)
         remaining = info.st_size
         with archive.open(member, 'w', force_zip64=True) as output:
@@ -105,7 +106,9 @@ def write_zip(archive, entry, check, progress):
                 output.write(chunk)
                 remaining -= len(chunk)
                 progress(len(chunk), name)
-        if file_stamp(os.fstat(source.fileno())) != stamp or file_stamp(path.lstat()) != stamp:
+        after = os.fstat(source.fileno())
+        if (file_stamp(after) != stamp or after.st_ctime_ns != opened.st_ctime_ns
+                or file_stamp(path.lstat()) != stamp):
             raise SafetyError(ZIP_SOURCE_CHANGED)
 
 

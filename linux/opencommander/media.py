@@ -52,7 +52,8 @@ def read_image(path, size, *, expected=None):
     descriptor = os.open(source, flags)
     device = QFile(str(source))
     try:
-        before = file_stamp(os.fstat(descriptor))
+        opened = os.fstat(descriptor)
+        before = file_stamp(opened)
         if before[2] != stat.S_IFREG:
             raise ValueError('Image preview requires a regular file')
         if expected is not None and tuple(before) != tuple(expected):
@@ -66,7 +67,8 @@ def read_image(path, size, *, expected=None):
         if original.isValid() and (original.width() > size.width() or original.height() > size.height()):
             reader.setScaledSize(original.scaled(size, Qt.KeepAspectRatio))
         image = reader.read()
-        if file_stamp(os.fstat(descriptor)) != before:
+        after = os.fstat(descriptor)
+        if file_stamp(after) != before or after.st_ctime_ns != opened.st_ctime_ns:
             raise MediaVersionChanged()
         if image.isNull():
             raise ValueError(reader.errorString())

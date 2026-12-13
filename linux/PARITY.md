@@ -46,6 +46,30 @@ alle 1.218 Ubuntu-Quelltests. Das Paket protokolliert den Quellcommit und den
 SHA-256-Wert `b73d4469576179517a43560637daf37aad46c51d60f16934e8e86dc34fcc8e76`.
 [Linux-Prüflauf](https://github.com/Niclas85/OpenCommander/actions/runs/49101627055/job/151040832068)
 
+Für `e37e1fb` kopierte die Paket-App zwei mit Strg gezogene Dateien aus
+Thunar in den rechten Dateibereich. Die SHA-256-Werte von Quelle und Ziel
+stimmten überein. Beim Umschalt-Versuch begann Thunar keine Ziehgeste.
+In der Gegenrichtung bestätigte Thunar die X11-Übergabe, im Ziel erschien
+aber keine Datei. OpenCommander überlässt das Freigeben der angebotenen
+Datei-URLs nun Qt, damit der Empfänger sie nach dem Loslassen abrufen kann.
+Im Paket-Nachtest für `2cbeb22` bestanden beide Kopierrichtungen. Beide
+Quellen blieben unverändert. Beim Umschalt-Ziehen bot Thunar via GTK/X11
+ausschliesslich die native Verschiebeaktion an. OpenCommander lehnt eine
+reine Verschiebeofferte ab, da die Gegenstelle sonst die Quelldatei
+entfernen kann, während die Übertragung noch läuft. FILE-13 bleibt für
+diesen Schritt sowie für Hover, Scrollen und Online-Exporte offen.
+[Thunar-Prüflauf](https://github.com/Niclas85/OpenCommander/actions/runs/49104613470/job/151050250214) · [Qt-Dokumentation zu QDrag](https://doc.qt.io/qt-6/qdrag.html)
+[Paket-Nachtest in beiden Richtungen](https://github.com/Niclas85/OpenCommander/actions/runs/49105391577/job/151052727390) · [GTK 3-Aktionswahl](https://github.com/GNOME/gtk/blob/3.24.43/gtk/gtkdnd.c#L711-L735)
+
+Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
+unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
+Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von
+Pfad und Dateideskriptor verwendet dort den Erstellungszeitpunkt, zusammen
+mit Geräte-ID, Datei-ID, Dateityp, Grösse und Schreibzeit. Beim Lesen aus
+dem geöffneten Deskriptor wird dessen `st_ctime` weiter geprüft. Das betrifft
+ZIP, Text- und Bildvorschau. Der native Windows-Nachtest läuft.
+[Windows-Folgelauf](https://github.com/Niclas85/OpenCommander/actions/runs/49105126906/job/151051877359) · [CPython-Implementierung von `lstat`](https://github.com/python/cpython/blob/v3.12.10/Modules/posixmodule.c#L2141-L2149)
+
 Der erste umfangreiche Windows-Lauf für `76966dd` meldete 1.176 bestandene,
 80 fehlgeschlagene und 81 übersprungene Tests. Die Zahl umfasst auch
 Testannahmen über Windows-Pfadschreibweisen. Die Korrektur für lokale
