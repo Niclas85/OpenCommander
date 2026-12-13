@@ -21,7 +21,7 @@ WEBSITES = {'drive': 'https://drive.google.com/drive/trash',
             'onedrive': 'https://onedrive.live.com/?qt=recyclebin',
             'dropbox': 'https://www.dropbox.com/deleted_files',
             'iclouddrive': 'https://www.icloud.com/iclouddrive/',
-            'pcloud': 'https://my.pcloud.com/'}
+            'pcloud': 'https://my.pcloud.com/#page=trash'}
 PROVIDER_NAMES = {'drive': 'Google Drive', 'onedrive': 'OneDrive', 'dropbox': 'Dropbox',
                   'iclouddrive': 'iCloud Drive', 'pcloud': 'pCloud'}
 CHANGED = 'Cloud-Auswahl wurde geändert. Ansicht neu laden. / Cloud selection changed; refresh the view.'
@@ -276,7 +276,7 @@ def verify_directory(scope, cancel):
         verify_scope_config(scope)
 
 
-def execute(main, profile, entries, engine):
+def execute(main, profile, entries, engine, *, acknowledged=None):
     """Revalidate the selected batch, then record only acknowledged mutations."""
     kind = profile['kind']
     config = config_for(main, profile)
@@ -318,10 +318,12 @@ def execute(main, profile, entries, engine):
         if not matching_selection(digest, entry, matches):
             raise SafetyError(CHANGED)
 
-    fresh = {}
-    for relative, entry in targets:
-        engine.check_cancel()
-        verify(relative, entry, fresh)
+    if len(targets) > 1:
+        # Verify the whole selection before sending its first mutation.
+        selection = {}
+        for relative, entry in targets:
+            engine.check_cancel()
+            verify(relative, entry, selection)
 
     flags = {'drive': ['--drive-use-trash=true'], 'onedrive': ['--onedrive-hard-delete=false']}.get(kind, [])
     operation = engine.begin('provider_trash')
@@ -329,7 +331,10 @@ def execute(main, profile, entries, engine):
     try:
         for relative, entry in targets:
             engine.check_cancel()
-            verify(relative, entry, fresh)
+            # A prior request can take time. Never use a preflight listing to
+            # address a destructive, path-based command after that interval.
+            verify(relative, entry, {})
+            engine.check_cancel()
             if configuration_digest(config, remote, kind) != digest:
                 raise SafetyError(CHANGED)
             if entry.directory:
@@ -346,9 +351,11 @@ def execute(main, profile, entries, engine):
             if result is None or result.returncode:
                 raise SafetyError('Cloud-Papierkorb nicht bestätigt. Ansicht und Anbieter-Papierkorb prüfen. / '
                                   'Cloud trash not confirmed; check the view and provider trash before retrying.')
-            engine.record_provider_trash(operation, entry.path, PROVIDER_NAMES[kind])
+            if acknowledged is not None:
+                acknowledged(entry.path)
             if listings := getattr(main, 'cloud_listings', None):
                 listings.note_provider_trash(entry.path, entry.cloud_stamp)
+            engine.record_provider_trash(operation, entry.path, PROVIDER_NAMES[kind])
     except (SafetyError, cloud_listing.CloudError, Cancelled) as error:
         if not operation['records']:
             raise

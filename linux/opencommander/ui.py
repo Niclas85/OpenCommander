@@ -2603,10 +2603,14 @@ class MainWindow(QMainWindow):
         self.start_background(task)
 
     def confirm_removal(self, entries, parent=None):
-        from .cloud_trash import needs_provider_trash
+        from .cloud_trash import PROVIDER_NAMES, location, needs_provider_trash
         provider = any(needs_provider_trash(self, entry) for entry in entries)
         title, prompt = ('provider_trash', 'confirm_provider_trash') if provider else ('trash', 'confirm_trash')
         text = self.tr_key(prompt)
+        if provider:
+            kinds = {(location(self, entry.path) or {}).get('kind') for entry in entries}
+            if len(kinds) == 1 and (service := PROVIDER_NAMES.get(next(iter(kinds)))):
+                text += '\n' + self.tr_key('provider_trash_restore_hint').format(provider=service)
         if len(entries) == 1:
             text += '\n' + str(entries[0].path)
         return QMessageBox.question(parent or self, self.tr_key(title), text,
@@ -2629,11 +2633,12 @@ class MainWindow(QMainWindow):
                 finished(None, error)
             return
         engine = self.engine.fork()
+        acknowledged = set()
         def action():
             if profile:
                 if any(cloud_trash.location(self, path) != profile for path in paths):
                     raise SafetyError(cloud_trash.CHANGED)
-                return cloud_trash.execute(self, profile, entries, engine)
+                return cloud_trash.execute(self, profile, entries, engine, acknowledged=acknowledged.add)
             if any(cloud_trash.needs_provider_trash(self, entry) for entry in entries):
                 raise SafetyError(self.tr_key('provider_trash_use_online'))
             try:
@@ -2651,18 +2656,23 @@ class MainWindow(QMainWindow):
             reserved += [(root, True) for root in cloud_trash.alias_roots(self, profile['kind'])]
         action.reserved = list(dict.fromkeys(reserved))
         action.label = f'{self.tr_key("provider_trash" if profile else "trash")} · {len(paths)} {self.tr_key("items")}'
-        action.finished = finished
-        def removed(operation):
+        def completed(operation, error):
             # Keep a replacement that arrived at the same path during the operation.
-            removed_paths = {record['source'] for record in operation['records']}
-            stamps = {entry.path: entry.cloud_stamp for entry in entries}
-            for pane in self.panes:
-                remaining = [entry for entry in pane.model.entries if str(entry.path) not in removed_paths or
-                             (profile and entry.cloud_stamp != stamps.get(entry.path))]
-                if len(remaining) != len(pane.model.entries):
-                    pane.model.replace(remaining)
-                    pane.selection_changed()
-        self.run_operation(action, removed)
+            removed_paths = acknowledged
+            if not profile and operation:
+                removed_paths = {Path(record['source']) for record in operation['records']}
+            if removed_paths and not self.closing:
+                stamps = {entry.path: entry.cloud_stamp for entry in entries}
+                for pane in self.panes:
+                    remaining = [entry for entry in pane.model.entries if entry.path not in removed_paths or
+                                 (profile and entry.cloud_stamp != stamps.get(entry.path))]
+                    if len(remaining) != len(pane.model.entries):
+                        pane.model.replace(remaining)
+                        pane.selection_changed()
+            if finished:
+                finished(operation, error)
+        action.finished = completed
+        self.run_operation(action)
 
     def trash_selected(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:

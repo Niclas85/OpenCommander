@@ -156,6 +156,8 @@ TEXT = {
 
 
 DESKTOP_LABELS = {
+    'provider_trash_title': ('{provider} · Online trash', '{provider} · Online-Papierkorb'),
+    'provider_trash_restore_hint': ('Restore deleted items on {provider}.', 'Gelöschte Elemente bei {provider} wiederherstellen.'),
     'media_previous': ('Previous media', 'Vorheriges Medium'),
     'media_next': ('Next media', 'Nächstes Medium'),
     'media_cancel_download': ('Cancel download', 'Laden abbrechen'),

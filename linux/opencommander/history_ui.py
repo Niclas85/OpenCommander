@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushB
                                QDialog, QDialogButtonBox, QListWidget, QListWidgetItem, QSizePolicy)
 from shiboken6 import isValid
 from .media import THUMBNAIL_LIMIT, media_kind, thumbnail
-from .cloud_trash import WEBSITES, alias_roots
+from .cloud_trash import PROVIDER_NAMES, WEBSITES, alias_roots
 from .path_probe import link_stat
 from .controls import ActionRow, connection_path_label, size_desktop_dialog
 from .formatting import local_timestamp
@@ -103,7 +103,9 @@ class HistoryCard(QWidget):
         records = operation['records']
         provider_trash = operation['label'] == 'provider_trash'
         private_trash = operation['label'] == 'trash'
-        self.title = tr('private_trash' if private_trash else operation['label'])
+        provider = PROVIDER_NAMES.get(operation.get('provider')) if provider_trash else None
+        self.title = (tr('provider_trash_title').format(provider=provider) if provider else
+                      tr('private_trash' if private_trash else operation['label']))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(10, 8, 10, 8)
         layout.setSpacing(10)
@@ -165,6 +167,7 @@ class HistoryCard(QWidget):
             address = WEBSITES.get(operation.get('provider'))
             if address:
                 browser = QPushButton(main.tr_key('restore_provider_trash'))
+                browser.setToolTip(tr('provider_trash_restore_hint').format(provider=provider))
                 browser.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(address)))
                 buttons.addWidget(browser)
         else:

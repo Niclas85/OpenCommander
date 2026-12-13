@@ -61,7 +61,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Neuanmeldung bei Cloud-Diensten | Eine erfolgreiche Neuanmeldung erhält einen eigenen Ort, damit alte Pfade, Aufträge und Rückgängig-Einträge an der ursprünglichen Verbindung bleiben. Qt-Quelltests prüfen den Abschluss und den Abbruch bei OneDrive, Google Drive, Dropbox, iCloud und pCloud. |
 | pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Der Live-Dateitest mit einem EU-Konto steht aus. |
 | Google-Dokumente | Die Dateiliste unterscheidet native Google-Dokumente von gewöhnlichen Dateien. F5 und „Öffnen mit“ exportieren das gewählte Dokument anhand seiner Google-ID. Die Ordnerkopie berücksichtigt native Dokumente, gewöhnliche Dateien und leere Verzeichnisse. Eine pausierte Kopie verwendet die geprüften Exportbytes wieder. Im selben vollständigen Drive-Ort arbeiten F2, F6 und Rückgängig an nativen Dokumenten und Ordnern. Bei F6 an einen anderen Ort prüft die Warteschlange die Zielkopie und behält das native Dokument oder den ganzen Ordner zur Rücknahme in Drive. Andere Anwendungen erhalten beim Ziehen oder Kopieren einzelner Google-Dokumente und ganzer Drive-Ordner eine Exportkopie. Die Linux-Live-Abnahme von CLOUD-13 bis CLOUD-21 bleibt offen. |
-| Cloud-Papierkorb | Die Qt-Engine verschiebt die verifizierte Auswahl der fünf verbundenen Cloud-Dienste in deren Papierkörbe. In der Historie führt ein Link zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
+| Cloud-Papierkorb | Die Qt-Engine prüft jeden Eintrag vor dem Verschieben in den Papierkorb seines Anbieters. Die Dateiliste entfernt bei einem Teilfehler die bestätigten Einträge und behält gleichnamige Ersatzdateien. Die Historie führt zur Wiederherstellung beim Anbieter. Live-Abnahme für TRASH-11 am Linux-Paket steht aus. |
 | Cloud-Freigabelinks | Bei Google Drive, OneDrive und Dropbox prüft die App nach der ausdrücklichen Bestätigung das Konto und den ausgewählten Eintrag anhand frischer Anbieter-Metadaten. Sie übernimmt HTTPS-Links des jeweiligen Dienstes. Bleibt nach dem Absenden unklar, ob die Freigabe erstellt wurde, bleibt der Hinweis im Dialog sichtbar. Die Linux-Live-Abnahme für CLOUD-08 bis CLOUD-10 bleibt offen. |
 | Übertragungen | Die Qt-Ansicht bietet die vier Schaltflächen für das gemeinsame Limit, fünf Statusfilter und 50 Karten pro Seite mit den neuesten Aufträgen zuerst. Beim Entfernen fertiger Karten verschwinden leere Seiten sofort. Die App-Abnahme für JOB-03, JOB-11 und JOB-14 am Linux-Paket steht aus. |
 | Namenskonflikte | Bei Konflikten am eingebundenen Online- oder Serverziel bietet die App wie Build 709 Ersetzen, Beide behalten, Überspringen und Abbrechen. Zielnamen werden im Hintergrund geprüft. Die Warteschlange bindet Ersetzen an das ausgewählte Ziel und prüft die Sicherung bei Rückgängig. Die Linux-Live-Abnahme für FILE-07 bleibt offen. |
@@ -666,6 +666,16 @@ bei Drive, OneDrive und Dropbox auch die angebotenen Hashes, erneut geprüft.
 Das Prüflesen und der anschliessende rclone-Aufruf sind zwei Schritte.
 Im vollständigen Qt-Lauf auf macOS traten ausschliesslich bereits am
 Ausgangscommit beobachtete Fehlfälle auf. TRASH-11 bleibt bis zum Live-Test offen.
+
+Im Nachtest für die Mehrfachauswahl bestanden 47 gezielte Linux-Quelltests
+und dieselben 47 aus der gemeinsamen Windows-Sammlung im Qt-Offscreen-Modus
+auf dem Mac. Die App liest die Metadaten jedes Eintrags unmittelbar vor
+seinem Papierkorb-Aufruf neu. Wechselt nach der ersten bestätigten Aktion
+die ID oder Version eines weiteren Eintrags, stoppt der Auftrag. Bei einem
+Teilabschluss verschwindet die bestätigte alte Version auch bei
+fehlgeschlagenem Neuladen. Ein gleichnamiger Ersatz bleibt sichtbar.
+Die Historie nennt den Anbieter und führt bei pCloud direkt zum Papierkorb.
+[pCloud-Hilfe zur Dateiwiederherstellung](https://help.pcloud.com/de/article/file-recovery-and-history)
 
 Für Tabs und Hauptfenster wurden die ältere Mac-Fensteraufnahme und die
 Tab- und Baumlogik aus Build 709 herangezogen. In der Qt-Vorschau auf macOS

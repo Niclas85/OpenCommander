@@ -379,7 +379,7 @@ def test_provider_trash_sends_files_and_whole_folders_without_recovery_copy(tmp_
     main, profile, _, entries, _, listings, calls = trash_fixture(tmp_path, monkeypatch, kind)
     engine = FileEngine(main.state_dir)
     completed = cloud_trash.execute(main, profile, entries, engine)
-    assert len(listings) == 2
+    assert len(listings) == 4
     assert calls[0][-3:] == ['deletefile', '--', 'oc_test:Ordner/Grüße.txt']
     folder = 'Prüfungen' if kind == 'iclouddrive' else 'Pru\u0308fungen'
     assert calls[1][-6:] == ['rc', '--loopback', '--', 'operations/purge', 'fs=oc_test:', 'remote=Ordner/' + folder]
@@ -425,12 +425,32 @@ def test_provider_trash_records_confirmed_items_when_second_request_fails(tmp_pa
         result = actual(command, **kwargs)
         return result if len(calls) == 1 else SimpleNamespace(returncode=1)
     monkeypatch.setattr(cloud_trash.subprocess, 'run', fail_second)
+    acknowledged = []
     with pytest.raises(SafetyError, match='1/2'):
-        cloud_trash.execute(main, profile, entries, engine)
+        cloud_trash.execute(main, profile, entries, engine, acknowledged=acknowledged.append)
     assert len(calls) == 2
+    assert acknowledged == [entries[0].path]
     [operation] = FileEngine(main.state_dir).history
     assert [row['source'] for row in operation['records']] == [str(entries[0].path)]
     assert 'not confirmed' in operation['error']
+
+
+@pytest.mark.parametrize(('field', 'value'), [('ID', 'replacement-id'), ('Hashes', {'sha1': 'changed'})])
+def test_provider_trash_rechecks_remaining_item_after_first_acknowledgement(tmp_path, monkeypatch, field, value):
+    main, profile, _, entries, rows, listings, calls = trash_fixture(tmp_path, monkeypatch, 'onedrive')
+    actual = cloud_trash.subprocess.run
+
+    def change_remaining_item(command, **kwargs):
+        result = actual(command, **kwargs)
+        rows[1][field] = value
+        return result
+
+    monkeypatch.setattr(cloud_trash.subprocess, 'run', change_remaining_item)
+    with pytest.raises(SafetyError, match='1/2.*refresh the view'):
+        cloud_trash.execute(main, profile, entries, FileEngine(main.state_dir))
+    assert len(listings) == 4 and len(calls) == 1
+    [operation] = FileEngine(main.state_dir).history
+    assert [row['source'] for row in operation['records']] == [str(entries[0].path)]
 
 
 def test_provider_trash_suppresses_stale_listing_but_keeps_replacement(tmp_path, monkeypatch):

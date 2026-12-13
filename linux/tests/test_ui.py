@@ -12170,7 +12170,7 @@ def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(wind
         cloud_trash.configuration_digest(config, 'oc_cloud:', profile['kind']), provider_row)
     monkeypatch.setattr(window.active, 'selected', lambda: [entry])
     prompts = []
-    monkeypatch.setattr(QMessageBox, 'question', lambda _, title, *args: prompts.append(title) or QMessageBox.Yes)
+    monkeypatch.setattr(QMessageBox, 'question', lambda _, title, text, *args: prompts.append((title, text)) or QMessageBox.Yes)
     monkeypatch.setattr(FileEngine, 'trash', lambda *args: pytest.fail('Unexpected local recovery operation'))
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
     monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda *args, **kwargs: [provider_row])
@@ -12196,7 +12196,9 @@ def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(wind
     blocker = window.transfers.add(job)
     done = QSignalSpy(window.operation_finished)
     window.trash_selected()
-    assert prompts == [window.tr_key('provider_trash')]
+    provider = cloud_trash.PROVIDER_NAMES[kind]
+    assert len(prompts) == 1 and prompts[0][0] == window.tr_key('provider_trash')
+    assert window.tr_key('provider_trash_restore_hint').format(provider=provider) in prompts[0][1]
     assert bool(window.operation_queue) == overlaps
     if overlaps:
         assert not mutations
@@ -12207,6 +12209,7 @@ def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(wind
     assert not window.actions['undo'].isEnabled()
     [operation] = window.engine.history
     card = history_ui.HistoryCard(window, operation)
+    assert provider in card.title
     urls = []
     monkeypatch.setattr(history_ui.QDesktopServices, 'openUrl', lambda url: urls.append(url.toString()) or True)
     next(button for button in card.findChildren(QPushButton)
@@ -12214,6 +12217,55 @@ def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(wind
     assert urls == [cloud_trash.WEBSITES[kind]]
     assert card.undo_button.isHidden()
     card.deleteLater()
+
+
+def test_partial_provider_trash_updates_visible_rows_and_keeps_replacement(window, app, monkeypatch):
+    from types import SimpleNamespace
+    from opencommander import cloud_trash, online_ui
+    from opencommander.filesystem import Entry
+
+    profile = dict(kind='onedrive', id='oc_cloud', name='Test online')
+    window.online_profiles = [profile]
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_cloud]\ntype = onedrive\n')
+    digest = cloud_trash.configuration_digest(config, 'oc_cloud:', 'onedrive')
+    rows = [dict(Name=name, Path=name, IsDir=False, Size=4, ID=identifier)
+            for name, identifier in [('first.txt', 'original'), ('second.txt', 'remaining')]]
+
+    def entry(row):
+        name = row['Name']
+        return Entry(name, root / name, False, cloud_stamp=cloud_trash.selection_stamp(digest, row))
+
+    first, second = map(entry, rows)
+    replacement = entry(dict(rows[0], ID='replacement'))
+    left, right = window.panes
+    left.model.replace([first, second])
+    right.model.replace([replacement, second])
+    # The provider may temporarily return a stale listing or fail to reload.
+    monkeypatch.setattr(window, 'refresh_all', lambda: None)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda *args, **kwargs: rows)
+    mutations = []
+    native_run = cloud_trash.subprocess.run
+
+    def run(command, **kwargs):
+        if command[0] == 'fixture-rclone':
+            mutations.append(command[-1])
+            return SimpleNamespace(returncode=int(len(mutations) > 1))
+        return native_run(command, **kwargs)
+
+    monkeypatch.setattr(cloud_trash.subprocess, 'run', run)
+    done = QSignalSpy(window.operation_finished)
+    window.run_trash([first, second])
+    wait(app, lambda: done.count() == 1)
+    assert '1/2' in str(done.at(0)[0])
+    assert '1/2' in window.status.text()
+    assert mutations == ['oc_cloud:first.txt', 'oc_cloud:second.txt']
+    assert left.model.entries == [second]
+    assert right.model.entries == [replacement, second]
+    [operation] = window.engine.history
+    assert [row['source'] for row in operation['records']] == [str(first.path)]
 
 
 @pytest.mark.parametrize('use_alias', [False, True])
