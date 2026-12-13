@@ -21,9 +21,11 @@ from desktop_drag import bounds, command, drag, mouse, place, point, start, unti
 
 
 APPLICATION = 'opencommander'
+ARCHIVED_FILE = '  Grüße %.txt'
+ARCHIVED_FOLDER = 'Photos.2026'
 MEMBERS = {
-    'Nested/Readme.txt': b'archived file to drag\n',
-    'Nested/Photos/Proof.txt': b'nested archived file\n',
+    f'Nested/{ARCHIVED_FILE}': b'archived file to drag\n',
+    f'Nested/{ARCHIVED_FOLDER}/Proof.txt': b'nested archived file\n',
     'Unselected.txt': b'do not export this member\n',
 }
 
@@ -54,24 +56,24 @@ def open_nested(identifier, archive):
     command('xdotool', 'windowactivate', '--sync', identifier)
     click(archive_row(archive.name), repeat=2)
     click(archive_row('Nested'), repeat=2)
-    archive_row('Photos')
-    archive_row('Readme.txt')
+    archive_row(ARCHIVED_FOLDER)
+    archive_row(ARCHIVED_FILE)
 
 
 def select_all_members(identifier):
     command('xdotool', 'windowactivate', '--sync', identifier)
-    click(archive_row('Photos'))
+    click(archive_row(ARCHIVED_FOLDER))
     key('ctrl+a')
     # Keep the selecting click separate from the physical press of the drag.
     time.sleep(0.55)
-    return row_point('Photos')
+    return row_point(ARCHIVED_FOLDER)
 
 
-def archive_destination(before, readme='Readme.txt'):
+def archive_destination(before, name=ARCHIVED_FILE):
     return before | {
-        readme: hashlib.sha256(MEMBERS['Nested/Readme.txt']).hexdigest(),
-        'Photos': 'directory',
-        'Photos/Proof.txt': hashlib.sha256(MEMBERS['Nested/Photos/Proof.txt']).hexdigest(),
+        name: hashlib.sha256(MEMBERS[f'Nested/{ARCHIVED_FILE}']).hexdigest(),
+        ARCHIVED_FOLDER: 'directory',
+        f'{ARCHIVED_FOLDER}/Proof.txt': hashlib.sha256(MEMBERS[f'Nested/{ARCHIVED_FOLDER}/Proof.txt']).hexdigest(),
     }
 
 
@@ -124,7 +126,7 @@ def archive_scenario(stack, env, output, report, root, identifier, profile, left
 
     archive = left / f'Members.{extension}'
     build_archive(archive, MEMBERS)
-    (right / 'Readme.txt').write_bytes(b'existing contents, keep intact\n')
+    (right / ARCHIVED_FILE).write_bytes(b'existing contents, keep intact\n')
     (right / 'Keep in destination.txt').write_bytes(b'leave this file alone\n')
     tree = right / 'Tree Destination'
     tree.mkdir()
@@ -139,7 +141,7 @@ def archive_scenario(stack, env, output, report, root, identifier, profile, left
     open_nested(identifier, archive)
 
     record(report, f'ARCH-09 {extension}: file list conflict and undo', lambda row: archive_transfer(
-        row, left, right, archive_destination(manifest(right), 'Readme (2).txt'),
+        row, left, right, archive_destination(manifest(right), f'{Path(ARCHIVED_FILE).stem} (2).txt'),
         lambda: drag(select_all_members(identifier), point(APPLICATION, 'Keep in destination.txt'), 'Shift_L'),
         undo=True))
 
@@ -156,7 +158,7 @@ def archive_scenario(stack, env, output, report, root, identifier, profile, left
 
     def changed_archive(row):
         replacement = root / ('Replacement.' + extension)
-        build_archive(replacement, {'Nested/Photos/Proof.txt': b'new container contents\n'})
+        build_archive(replacement, {f'Nested/{ARCHIVED_FOLDER}/Proof.txt': b'new container contents\n'})
         row.update(original_archive=manifest(left), target_before=manifest(right))
         expected = hashlib.sha256(replacement.read_bytes()).hexdigest()
         drag(select_all_members(identifier), point(APPLICATION, 'Keep in destination.txt'), 'Control_L',
@@ -173,7 +175,7 @@ def archive_scenario(stack, env, output, report, root, identifier, profile, left
         # Several small files make staging observable with minimal I/O.
         build_archive(collection, {f'Collection/Part {index:03d}.txt': b'cancelled archive export\n'
                                    for index in range(256)})
-        click(archive_row('Photos'))
+        click(archive_row(ARCHIVED_FOLDER))
         key('alt+Up')
         archive_row('Nested')
         key('alt+Up')

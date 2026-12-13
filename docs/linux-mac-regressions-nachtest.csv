@@ -178,12 +178,12 @@ REG-XP-033;DEVICE-04, DEVICE-06 · NTFS-Test schreibt mit einem anderen registri
 REG-XP-034;CLOUD-03 · Kopiertest beendet die App während laufender Anbieterprüfung;CLOUD-03;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-035;MEDIA-12 · Oberflächentest übersieht verfügbare Tabellenzeilen;MEDIA-12;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-036;DEVICE-06 · SMB-Nachtest erwartet einen vollständig leeren Testordner nach Rückgängig;DEVICE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
-REG-XP-037;START-01 · Paketprüfung sucht die Erweiterung am falschen Ort;START-01;cross-platform-regressions.md;Nicht geprüft;;;;;;
+REG-XP-037;START-01 · Paketprüfung sucht die Erweiterung am falschen Ort;START-01;cross-platform-regressions.md;Nachgestellt, Fehler tritt nicht auf;0.3.25rc13 · a81f155;Linux-Paketprüfung und X11-Start aus dem Archiv bestätigt. Qt-Plug-in und Hilfsbibliotheken aus dem Paket geladen.;;a81f155;https://github.com/Niclas85/OpenCommander/actions/runs/49101627055/job/151040832068;Qt-Prüfung ist die Linux-Entsprechung zur Prüfung der mitgelieferten Mac-Erweiterung.
 REG-XP-038;SAFE-06 · Desktop bereit gemeldet, Testfreigaben noch unterbrochen;SAFE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-039;SAFE-06 · Wiederverbindung prüft falsche Testskript-Version;SAFE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-040;SAFE-06 · Testlauf hängt Freigabe aus und blockiert das Wiedereinhängen mit ungültigem Zeitlimit;SAFE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-041;SAFE-06 · Startprüfer wartet auf nicht verfügbaren Anmeldestatus;SAFE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
-REG-XP-042;START-01, DEVICE-06 · Startfehler erst im isolierten Gast;START-01, DEVICE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
+REG-XP-042;START-01, DEVICE-06 · Startfehler erst im isolierten Gast;START-01, DEVICE-06;cross-platform-regressions.md;Nicht geprüft;0.3.25rc13 · a81f155;CI-Start unter X11 und Paketintegrität belegt. Einrichtung und Start im echten Desktop-Testkonto stehen aus.;;;https://github.com/Niclas85/OpenCommander/actions/runs/49101627055/job/151040832068;
 REG-XP-043;SAFE-06 · Gast und Host sehen unterschiedliche Prüfsummen eines Testskripts;SAFE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-044;SAFE-06 · Teststarter prüft gesperrten Desktop fehlerhaft;SAFE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;
 REG-XP-045;SAFE-06 · Fensterprüfer vergleicht zwei Schreibweisen desselben Programmpfads;SAFE-06;cross-platform-regressions.md;Nicht geprüft;;;;;;

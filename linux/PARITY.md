@@ -122,6 +122,20 @@ und Ziel in beiden Fällen bytegleich. FILE-13 bleibt für Fremdprogramme,
 Archiv und Online-Orte offen.
 [X11-Paketlauf für Übertragungen, Hover und Abbruch](https://github.com/Niclas85/OpenCommander/actions/runs/49110943662)
 
+Bis zum Paket `b845ea0` sind 20 von 191 Abnahmefällen mit ihrer
+geprüften Fassung in der [Linux-Abnahmeliste](../docs/linux-abnahmefaelle.csv)
+belegt. Am Paket `b845ea0` bestanden 17 lokale App-Prüfungen und je fünf
+ZIP- und TAR-Gesten. Sortieren und Filtern (NAV-06), das Entpacken bei
+Namenskonflikten mit Rückgängig (ARCH-04) und das Ziehen aus einem Archiv
+(ARCH-09) sind darunter. Beide Archivformate wurden in der zweiten
+Dateiliste, im Zielordner des Baums und in Thunar geprüft. Das Loslassen
+während der Vorbereitung räumte die Testausgabe auf. Ein zwischen Auswahl
+und Ablage ausgetauschtes Archiv änderte das Ziel nicht. Die weitere
+Ziel-App sowie die direkten Cloud- und Server-Exporte stehen für FILE-13 aus.
+Das x86_64-Archiv des geprüften Laufs hat den SHA-256-Wert
+`3ea2e395177bb66cc9c8a4275c9fdf1d7b6ad6de9f28be1d65fbbbbe04641f94`.
+[Linux-Paket und Prüfbelege](https://github.com/Niclas85/OpenCommander/actions/runs/49113856203)
+
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
 Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von
