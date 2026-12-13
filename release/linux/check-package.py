@@ -8,12 +8,64 @@ from pathlib import Path, PurePosixPath
 import sys
 import tarfile
 
+
+def audit_sources(archive, members, errors, require_manifest, expected_commit):
+    manifest_name = 'opencommander/SOURCE-REVISION.json'
+    prefix = 'opencommander/source/'
+    manifests = [member for member in members if member.name == manifest_name]
+    if not manifests and not (require_manifest or expected_commit):
+        return None
+    if len(manifests) != 1 or not manifests[0].isfile() or manifests[0].size > 1024 * 1024:
+        errors.append('Expected one regular source revision manifest')
+        return None
+    raw = archive.extractfile(manifests[0]).read()
+    try:
+        manifest = json.loads(raw)
+        commit, matches, digests = (manifest[key] for key in ('commit', 'matches_commit', 'files'))
+        if ((commit is not None and not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', commit)) or
+                type(matches) is not bool or matches and commit is None or
+                not isinstance(digests, dict) or not digests or
+                not all(isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value) for value in digests.values())):
+            raise ValueError
+    except (KeyError, TypeError, ValueError, RecursionError):
+        errors.append('Invalid source revision manifest')
+        return None
+    if expected_commit and (not matches or commit != expected_commit):
+        errors.append('Bundled sources do not match the expected Git commit')
+    sources = {}
+    for member in members:
+        if not member.name.startswith(prefix) or member.isdir():
+            continue
+        relative = member.name.removeprefix(prefix)
+        if not member.isfile() or relative in sources:
+            errors.append(f'Expected one regular bundled source: {relative}')
+            continue
+        sources[relative] = member
+    for relative in sorted(sources.keys() - digests.keys()):
+        errors.append(f'Unexpected bundled source: {relative}')
+    for relative in sorted(digests.keys() - sources.keys()):
+        errors.append(f'Missing bundled source: {relative}')
+    # Read in archive order to avoid repeatedly rewinding the gzip stream.
+    for relative, member in sources.items():
+        if relative not in digests:
+            continue
+        digest = hashlib.sha256()
+        with archive.extractfile(member) as stream:
+            while block := stream.read(1024 * 1024):
+                digest.update(block)
+        if digest.hexdigest() != digests[relative]:
+            errors.append(f'Bundled source differs from manifest: {relative}')
+    return dict(commit=commit, matches_commit=matches, files=len(digests), sha256=hashlib.sha256(raw).hexdigest())
+
+
 parser=argparse.ArgumentParser()
 parser.add_argument('archive',type=Path)
 parser.add_argument('--require-publisher-google',action='store_true')
 parser.add_argument('--require-publisher',choices=('google','onedrive','dropbox'),action='append',default=[])
 parser.add_argument('--acceptance-from', type=Path, metavar='DOCS',
                     help='Compare the bundled acceptance matrices with the source docs directory')
+parser.add_argument('--require-source-manifest', action='store_true', help='Require a checked source revision manifest')
+parser.add_argument('--expect-commit', help='Require the staged application sources to match this Git commit')
 args=parser.parse_args()
 sha=hashlib.sha256()
 with args.archive.open('rb') as stream:
@@ -75,8 +127,9 @@ with tarfile.open(args.archive,'r:gz') as archive:
                 errors.append(f'Acceptance matrix differs from source: {filename}')
     executable=archive.getmember('opencommander/opencommander') if 'opencommander/opencommander' in names else None
     if executable and not executable.mode&0o111:errors.append('Application not executable')
+    source = audit_sources(archive, members, errors, args.require_source_manifest, args.expect_commit)
 if args.require_publisher_google and not publisher['google']:errors.append('Publisher Google Desktop client missing; public Google sign-in not ready')
 for kind in args.require_publisher:
     if not publisher[kind]:errors.append('Publisher '+kind+' application missing; registration not bundled')
-print(json.dumps({'archive':args.archive.name,'sha256':sha.hexdigest(),'publisher_google_configured':publisher['google'],'publisher_clients':publisher,'errors':errors},indent=2))
+print(json.dumps({'archive':args.archive.name,'sha256':sha.hexdigest(),'publisher_google_configured':publisher['google'],'publisher_clients':publisher,'source':source,'errors':errors},indent=2))
 raise SystemExit(bool(errors))

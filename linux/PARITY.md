@@ -887,6 +887,16 @@ die entpackte Qt-App aus dem Quellcode mit macOS-Testadaptern.
 Der Download des früheren Linux-CI-Pakets für `b70467e` hatte die dort
 ausgewiesene Prüfsumme. Der neue native Linux-Build steht aus.
 
+PyInstaller und die beigefügten Python-Quellen verwenden jetzt dieselbe vorab
+erzeugte Momentaufnahme. Der CI-Build vergleicht sie mit dem vorgegebenen
+Git-Commit. Die Paketprüfung gleicht jede mitgelieferte Quelldatei mit
+`SOURCE-REVISION.json` ab. Auf dem Mac stimmten die 88 Dateien der
+Momentaufnahme mit dem Commit überein. Quelltests prüften zusätzlich eine
+lokale Änderung, eine falsche Commit-Vorgabe und abweichende Archivquellen.
+Im Mac-Test wurde die Qt-App aus den entpackten Quellen gestartet. Der
+Paketierungsschritt hielt das vorhandene Testarchiv bei abweichenden Quellen,
+veralteter Prüfliste, fehlendem Startbeleg und fehlgeschlagenem Start intakt.
+
 Auf einem vorübergehend eingebundenen case-sensitiven APFS-Testabbild
 bestanden alle 46 Commander-Werkzeugtests der beiden Sammlungen.
 Der zuvor übersprungene Hardlink-Fall erhielt zwei unterschiedliche Namen

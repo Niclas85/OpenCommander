@@ -575,7 +575,10 @@ im Bauverzeichnis, ohne Systempakete zu installieren.
 Die Paketierung erzeugt `linux/dist/opencommander/` und ein Archiv plus Prüfsumme
 unter `linux/artifacts/`. Der Starttest läuft aus einer frischen Kopie des
 entpackten Archivs. Der Prüfbericht `OpenCommander-linux-*.verification.json`
-enthält das Ergebnis und die SHA-256-Summe desselben Archivs. Mit
+enthält das Ergebnis, die SHA-256-Summe desselben Archivs und die Revision der
+Anwendungsquellen. PyInstaller und der Quellordner im Archiv verwenden dieselbe
+Momentaufnahme. `SOURCE-REVISION.json` enthält deren Datei-Prüfsummen. Bei lokalen
+Quelländerungen zeigt `matches_commit` den Wert `false`. Mit
 `OPENCOMMANDER_BUILD_ROOT` und
 `OPENCOMMANDER_DIST_ROOT` können Zwischen- und Paketverzeichnisse auf ein anderes
 Laufwerk gelegt werden. Das Bundle enthält die Python-Anwendungsquellen,

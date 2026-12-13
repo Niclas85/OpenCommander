@@ -72,6 +72,8 @@ jobs:
         run: linux/.venv/bin/python linux/tests/install_runtime.py >> "$GITHUB_PATH"
       - run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
       - run: ./linux/build.sh
+        env:
+          OPENCOMMANDER_BUILD_COMMIT: ${{ github.sha }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

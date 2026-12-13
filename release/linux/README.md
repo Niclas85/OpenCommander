@@ -91,12 +91,18 @@ keine vollständige Suite nach jeder Text- oder Formularänderung.
 
 ```sh
 python3 release/linux/check-package.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz
+# Neues Paket zu einem erwarteten Commit prüfen:
+python3 release/linux/check-package.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz --expect-commit "$(git rev-parse HEAD)"
 # Vor einer öffentlichen Version mit zentraler Google-Anmeldung:
 python3 release/linux/check-package.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz --require-publisher-google
 ```
 
 Die Prüfung extrahiert und startet keine Dateien. Sie kontrolliert Paketpfade,
 Links, notwendige Distributionsdateien und verbotene Konto-/Signierungsdateien.
+Neue Pakete enthalten `SOURCE-REVISION.json` mit SHA-256 für jede mitgelieferte
+Quelldatei. `--expect-commit` verlangt einen geprüften Quellstand mit der
+angegebenen Commit-ID. Der CI-Paketbau vergleicht seine Momentaufnahme mit den
+Git-Objekten des festgelegten Commits, bevor PyInstaller startet.
 Der Google-Schalter bestätigt nur die Anwesenheit der App-Identität; er ersetzt
 keine Google-Verifizierung und keinen echten Anmeldungstest.
 
