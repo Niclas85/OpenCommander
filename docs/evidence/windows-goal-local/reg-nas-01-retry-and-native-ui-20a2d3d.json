@@ -1,0 +1,196 @@
+{
+  "case": "REG-NAS-01",
+  "baseline_commit": "05fdf11",
+  "baseline_metadata_trace": "VERIFY_METADATA {'st_dev': [140451577, 140451577], 'st_ino': [10408239105216621060, 10408239105216621060], 'st_mode': [33206, 33206], 'st_size': [3145728, 3145728], 'st_mtime_ns': [1797175333909773200, 1797175337615004500], 'st_ctime_ns': [1797175334697356500, 1797175334697356500]}",
+  "baseline_worker_trace": [
+    "windows_native.open_regular",
+    "win32timezone.utc",
+    "win32timezone._enumerate_reg"
+  ],
+  "package": {
+    "commit": "20a2d3d",
+    "files": 677,
+    "zip_sha256": "0ea04e9529ab2a97d5912a176987f98ae165100d0f3cd3b2aadc39bdc9a4569c",
+    "zip_bytes": 115351785,
+    "exe_sha256": "a3a648da45c0d7bb0d9828a389adb441452115750253223f543f86cf8e0c366e",
+    "manifest_sha256": "170d8ef28b58b38dc71724d4cea954a728931ad296dfa3e3ac053fe282bad409"
+  },
+  "visible_windows_runs": [
+    {
+      "pid": 52024,
+      "identity": "958e7fed6da44047bb37216ebf010baa",
+      "transfer_state": "blocked",
+      "visible_caption": "Copy · QA-document.bin · Stopped – error · details below",
+      "visible_details": "Verifying and finalizing · 0% · 0 B / 3.0 MiB\nQA-document.bin\nDie erneut gelesene Quelle hat eine andere Prüfsumme. Auftrag abbrechen und neu starten. / Source checksum mismatch on readback. Cancel the transfer and start it again: \\\\?\\Z:\\OpenCommander-QA-integrity-ae14945cc7c94debac4fbbca70e22728\\source_changed\\source\\QA-document.bin",
+      "job_error": "Die erneut gelesene Quelle hat eine andere Prüfsumme. Auftrag abbrechen und neu starten. / Source checksum mismatch on readback. Cancel the transfer and start it again: \\\\?\\Z:\\OpenCommander-QA-integrity-ae14945cc7c94debac4fbbca70e22728\\source_changed\\source\\QA-document.bin",
+      "history_count": 0,
+      "job_still_persisted": true,
+      "timestamp_rechecks": 0,
+      "screenshot": {
+        "path": "build/qa-smb-verify-retry/source_changed.png",
+        "sha256": "7d7c32330c89988cc044edccb91551271660d938097b4c85277d0f3e86fa7e04"
+      },
+      "variant": "source_changed",
+      "independent_before_and_after_sha256": [
+        "3eafeb64ced29778292881bc129079a50bfcf79d3824f8b826ea0136e6d8f1de",
+        "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+        "1ad5f682c5b3259b78f341216cdb81c3a7a705aa104bb661ad9323b0b50c9ab7"
+      ],
+      "original_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+      "unchanged_metadata_signature": true,
+      "correct_file_named": true,
+      "no_published_file": true,
+      "distinct_process_after_pause": true,
+      "recovered": {
+        "pid": 58852,
+        "identity": "958e7fed6da44047bb37216ebf010baa",
+        "transfer_state": "complete",
+        "visible_caption": "Copy · QA-document.bin · Completed",
+        "visible_details": "Copy · 100% · 3.0 MiB / 3.0 MiB · 1 / 1 files\nTotal active time 22 s · 0 B/s\n\nLast error before resume: Die erneut gelesene Quelle hat eine andere Prüfsumme. Auftrag abbrechen und neu starten. / Source checksum mismatch on readback. Cancel the transfer and start it again: \\\\?\\Z:\\OpenCommander-QA-integrity-ae14945cc7c94debac4fbbca70e22728\\source_changed\\source\\QA-document.bin",
+        "job_error": null,
+        "history_count": 1,
+        "job_still_persisted": false,
+        "timestamp_rechecks": 0,
+        "screenshot": {
+          "path": "build/qa-smb-verify-retry/source_changed-recovered.png",
+          "sha256": "8a37a587481d25b80b3f9db91e51c68b2d5990d40bac1ed4d89dd2a76bd14cf9"
+        }
+      },
+      "undo": {
+        "undone": true,
+        "source_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+        "history_count": 0
+      },
+      "copied_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+      "retained_undo_copies": 1
+    },
+    {
+      "pid": 32512,
+      "identity": "8026694d355b49dfa771ef48c6dcc074",
+      "transfer_state": "blocked",
+      "visible_caption": "Copy · QA-document.bin · Stopped – error · details below",
+      "visible_details": "Checking saved progress · not copying again · Verification 100%\nAlready copied: 3.0 MiB / 3.0 MiB · 1 / 1 files\nTotal active time 8 s\npayload\nChecked: 0 / 1 saved files · 3.0 MiB / 3.0 MiB\nZwischenstand geändert / Partial copy changed: \\\\?\\Z:\\OpenCommander-QA-integrity-ae14945cc7c94debac4fbbca70e22728\\target_changed\\destination\\.OpenCommanderTransfer-4b0b4ba655ac46199f0da7a3034ced0e\\payload",
+      "job_error": "Zwischenstand geändert / Partial copy changed: \\\\?\\Z:\\OpenCommander-QA-integrity-ae14945cc7c94debac4fbbca70e22728\\target_changed\\destination\\.OpenCommanderTransfer-4b0b4ba655ac46199f0da7a3034ced0e\\payload",
+      "history_count": 0,
+      "job_still_persisted": true,
+      "timestamp_rechecks": 0,
+      "screenshot": {
+        "path": "build/qa-smb-verify-retry/target_changed.png",
+        "sha256": "7dace6186598abdeb819a2a9d17e92929da4337d234a6f1837be6af0f1212dd6"
+      },
+      "variant": "target_changed",
+      "independent_before_and_after_sha256": [
+        "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+        "3eafeb64ced29778292881bc129079a50bfcf79d3824f8b826ea0136e6d8f1de",
+        "1ad5f682c5b3259b78f341216cdb81c3a7a705aa104bb661ad9323b0b50c9ab7"
+      ],
+      "original_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+      "unchanged_metadata_signature": true,
+      "correct_file_named": true,
+      "no_published_file": true,
+      "distinct_process_after_pause": true,
+      "recovered": {
+        "pid": 64160,
+        "identity": "8026694d355b49dfa771ef48c6dcc074",
+        "transfer_state": "complete",
+        "visible_caption": "Copy · QA-document.bin · Completed",
+        "visible_details": "Copy · 100% · 3.0 MiB / 3.0 MiB · 1 / 1 files\nTotal active time 22 s · 0 B/s\n\nLast error before resume: Zwischenstand geändert / Partial copy changed: \\\\?\\Z:\\OpenCommander-QA-integrity-ae14945cc7c94debac4fbbca70e22728\\target_changed\\destination\\.OpenCommanderTransfer-4b0b4ba655ac46199f0da7a3034ced0e\\payload",
+        "job_error": null,
+        "history_count": 1,
+        "job_still_persisted": false,
+        "timestamp_rechecks": 0,
+        "screenshot": {
+          "path": "build/qa-smb-verify-retry/target_changed-recovered.png",
+          "sha256": "5fed35a17ddef5214f0752318f1c35c0174ea2c49d4c5f278ca2c20c1cc7ec4f"
+        }
+      },
+      "undo": {
+        "undone": true,
+        "source_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+        "history_count": 0
+      },
+      "copied_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+      "retained_undo_copies": 1
+    }
+  ],
+  "forced_target_write_time_change": {
+    "pid": 37632,
+    "identity": "f819ed1754ab44cd93b73f14430494c3",
+    "transfer_state": "blocked",
+    "visible_caption": "Copy · QA-document.bin · Stopped – error · details below",
+    "visible_details": "Checking saved progress · not copying again · Verification 100%\nAlready copied: 3.0 MiB / 3.0 MiB · 1 / 1 files\nTotal active time 8 s\npayload\nChecked: 0 / 1 saved files · 3.0 MiB / 3.0 MiB\nZwischenstand geändert / Partial copy changed: \\\\?\\Z:\\OpenCommander-QA-integrity-99fd242a92294472b0a9055df572f075\\target_changed\\destination\\.OpenCommanderTransfer-c5e7ae1a525e474ea011d6f090c6a1fc\\payload",
+    "job_error": "Zwischenstand geändert / Partial copy changed: \\\\?\\Z:\\OpenCommander-QA-integrity-99fd242a92294472b0a9055df572f075\\target_changed\\destination\\.OpenCommanderTransfer-c5e7ae1a525e474ea011d6f090c6a1fc\\payload",
+    "history_count": 0,
+    "job_still_persisted": true,
+    "timestamp_rechecks": 0,
+    "screenshot": {
+      "path": "build/qa-smb-verify-retry/forced-time/target_changed.png",
+      "sha256": "bf70f879a7f97b7c804d11f6e38e90bb83c20ebe6b25e968f7ef156480cd308a"
+    },
+    "variant": "target_changed",
+    "independent_before_and_after_sha256": [
+      "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+      "3eafeb64ced29778292881bc129079a50bfcf79d3824f8b826ea0136e6d8f1de",
+      "1ad5f682c5b3259b78f341216cdb81c3a7a705aa104bb661ad9323b0b50c9ab7"
+    ],
+    "original_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+    "unchanged_metadata_signature": true,
+    "correct_file_named": true,
+    "no_published_file": true,
+    "distinct_process_after_pause": true,
+    "recovered": {
+      "pid": 18096,
+      "identity": "f819ed1754ab44cd93b73f14430494c3",
+      "transfer_state": "complete",
+      "visible_caption": "Copy · QA-document.bin · Completed",
+      "visible_details": "Copy · 100% · 3.0 MiB / 3.0 MiB · 1 / 1 files\nTotal active time 23 s · 0 B/s\n\nLast error before resume: Zwischenstand geändert / Partial copy changed: \\\\?\\Z:\\OpenCommander-QA-integrity-99fd242a92294472b0a9055df572f075\\target_changed\\destination\\.OpenCommanderTransfer-c5e7ae1a525e474ea011d6f090c6a1fc\\payload",
+      "job_error": null,
+      "history_count": 1,
+      "job_still_persisted": false,
+      "timestamp_rechecks": 1,
+      "screenshot": {
+        "path": "build/qa-smb-verify-retry/forced-time/target_changed-recovered.png",
+        "sha256": "6d5331222422fd73788b061df6e0c8aabc0ff59996504ded41feedf2d248f75f"
+      }
+    },
+    "undo": {
+      "undone": true,
+      "source_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+      "history_count": 0
+    },
+    "copied_sha256": "b926607ac81ddd3f16306c0703def63208a6ae51ad9a300b33a8bb5b22b77a57",
+    "retained_undo_copies": 1
+  },
+  "method": "Native Windows Qt with source verified against seven modules of the unpacked Windows package. Controlled mutations and restart used two unique fixture subdirectories on a real SMB share. Independent SHA-256 checked mapped and UNC paths.",
+  "targeted_tests": [
+    "test_published_verification_retries_only_a_settling_write_time[timestamp]",
+    "test_published_verification_retries_only_a_settling_write_time[replace]",
+    "test_published_verification_retries_only_a_settling_write_time[bytes]",
+    "test_published_verification_retries_only_a_settling_write_time[repeated-timestamp]",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[occupied]",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[restored_changed]",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[clean_restart]",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[recovery_changed]",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[wrong_share]",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[legacy_acknowledged]",
+    "test_windows_smb_shortened_staging_preserves_verified_identity[valid-prefix]",
+    "test_windows_smb_shortened_staging_preserves_verified_identity[replacement]",
+    "test_windows_smb_shortened_staging_preserves_verified_identity[changed-byte]",
+    "test_windows_smb_checks_completed_file_identity_before_writing_next_file[True]",
+    "test_windows_smb_checks_completed_file_identity_before_writing_next_file[False]",
+    "test_windows_smb_allocation_survives_interruption[before-rename]",
+    "test_windows_smb_allocation_survives_interruption[after-rename]",
+    "test_windows_smb_allocation_survives_interruption[replacement]",
+    "test_smb_thumbnail_rejects_replacement_and_changes_around_decode[replaced]",
+    "test_smb_thumbnail_rejects_replacement_and_changes_around_decode[grew]",
+    "test_smb_thumbnail_rejects_replacement_and_changes_around_decode[during-decode]"
+  ],
+  "wide_suite": {
+    "passed": 186,
+    "failures": 1,
+    "existing_failure": "test_writeback_warning_and_transfer_id_survive_restart_after_target_detaches"
+  },
+  "linux_smoke": "Copied an isolated local file and undid the persisted operation under WSL.",
+  "test_windows_closed": true,
+  "outstanding": "No deliberate disconnect of an independent SMB session was performed."
+}
