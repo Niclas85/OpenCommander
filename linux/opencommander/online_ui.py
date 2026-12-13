@@ -14,6 +14,7 @@ import time
 import uuid
 import re
 import queue
+import sqlite3
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -399,6 +400,97 @@ def _mount_profile(main, profile, cancel):
     return mount
 
 
+def disconnect_profile(main, selected, *, parent=None, finished=None):
+    from .transfers_ui import conflicts, resources
+    from .ui import Task
+
+    identifier = selected['id']
+    root = mount_path(main.state_dir, identifier)
+
+    def report(message):
+        main.status.setText(message)
+        if finished:
+            finished(message)
+
+    def available():
+        wizard = getattr(main, 'online_dialog', None)
+        if (main.closing or main.busy or identifier in getattr(main, 'opening_online', ())
+                or (wizard is not None and wizard.pending)):
+            report(main.tr_key('connection_operation_busy'))
+            return False
+        if selected not in main.online_profiles or not remote_location(root):
+            report(main.tr_key('saved_location_disconnected'))
+            return False
+        try:
+            if any(conflicts([(root, True)], resources(job)) for job in main.engine.transfers.jobs()):
+                report(main.tr_key('connection_transfer_in_use'))
+                return False
+        except (OSError, ValueError, RuntimeError, sqlite3.Error) as error:
+            report(str(error))
+            return False
+        return True
+
+    if not available():
+        return False
+    if parent is not None:
+        if QMessageBox.question(parent, main.tr_key('connection_disconnect'), selected['name']) != QMessageBox.Yes:
+            return False
+        if not available():
+            return False
+
+    main.disconnecting_online = identifier
+    main.busy = True
+    main.cancel_button.hide()
+    main.progress.setRange(0, 0)
+    main.progress.show()
+    main.status.setText(main.tr_key('connection_disconnecting'))
+
+    def unmount():
+        if os.name == 'nt':
+            from .windows_mounts import unmount as windows_unmount
+            windows_unmount(root)
+        else:
+            from .transfer_store import mount_identity
+            mount = mount_identity(root)
+            if not (mount and mount['root'] == str(root) and mount['filesystem'] == 'fuse.rclone'
+                    and mount['device'].partition(':')[:2] == (identifier, ':')):
+                raise RuntimeError(main.tr_key('connection_changed'))
+            binary = shutil.which('fusermount3') or shutil.which('fusermount')
+            if not binary:
+                raise RuntimeError('FUSE fehlt / FUSE unavailable')
+            result = subprocess.run([binary, '-u', str(root)], capture_output=True,
+                                    timeout=15, env=host_environment())
+            if result.returncode:
+                raise RuntimeError(main.tr_key('connection_disconnect_failed'))
+        if remote_location(root):
+            raise RuntimeError(main.tr_key('connection_disconnect_failed'))
+        from .provider_mounts import unregister
+        unregister(root)
+
+    def done(_value, error):
+        main.disconnecting_online = None
+        main.busy = False
+        main.progress.hide()
+        if not error:
+            for pane in main.panes:
+                if pane.directory.is_relative_to(root):
+                    pane.remote = False
+                    pane.cancel_archive_open()
+                    pane.cloud_tree.leave()
+                    pane.refresh()
+            main.update_places()
+            dialog = getattr(main, 'connections_dialog', None)
+            if dialog is not None and dialog.isVisible():
+                dialog.check_saved_clouds()
+        report(str(error) if error else main.tr_key('connection_disconnected'))
+        main.transfers.pump()
+
+    task = Task(unmount)
+    task.signals.result.connect(done, Qt.QueuedConnection)
+    main.start_background(task)
+    return True
+
+
 class OnlineDialog(QDialog):
     browser_requested = Signal(object, str)
 
@@ -599,7 +691,7 @@ class OnlineDialog(QDialog):
         self.saved_controls.setVisible(has_profiles)
         self.save_name.setVisible(has_profiles)
 
-    def work(self, callback, after, finished=None):
+    def work(self, callback, after):
         if self.pending:
             return
         from .ui import Task
@@ -620,8 +712,6 @@ class OnlineDialog(QDialog):
         self.status.setText('Bitte warten … / Please wait …')
         task = Task(callback)
         def done(value, error):
-            if finished:
-                finished()
             self.pending = False
             self.browser_url = None
             self.browser_button.hide()
@@ -1253,10 +1343,10 @@ class OnlineDialog(QDialog):
         if not profile or self.pending:
             return
         self.connected_profile_id = None
-        if remote_location(mount_path(self.main.state_dir, profile['id'])):
-            self.status.setText('Vor erneuter Anmeldung bitte Trennen wählen. / Disconnect before signing in again.')
-            return
         if profile['kind'] in server.SERVER_KINDS:
+            if remote_location(mount_path(self.main.state_dir, profile['id'])):
+                self.status.setText('Vor erneuter Anmeldung bitte Trennen wählen. / Disconnect before signing in again.')
+                return
             self.state = ''
             self.provider.setCurrentIndex(self.provider.findData(profile['kind']))
             self.provider_changed()
@@ -1359,36 +1449,15 @@ class OnlineDialog(QDialog):
         profile = self.saved.currentData()
         if not profile or self.pending:
             return
-        if self.main.busy:
-            self.status.setText('Zuerst laufende Dateivorgänge pausieren oder abschließen. / Pause or finish file operations first.')
-            return
-        root = mount_path(self.main.state_dir, profile['id'])
-        if not remote_location(root):
-            return
-        for pane in self.main.panes:
-            if pane.directory == root or root in pane.directory.parents:
-                pane.navigate(Path.home())
-        self.main.busy = True
-        def unmount():
-            if os.name == 'nt':
-                from .windows_mounts import unmount as windows_unmount
-                return windows_unmount(root)
-            binary = shutil.which('fusermount3') or shutil.which('fusermount')
-            if not binary:
-                raise RuntimeError('FUSE fehlt / FUSE unavailable')
-            result = subprocess.run([binary, '-u', str(root)], capture_output=True,
-                                    timeout=15, env=host_environment())
-            if result.returncode:
-                raise RuntimeError('Ort noch in Benutzung; nicht getrennt / Location still in use; not disconnected')
-        # Busy belongs to the GUI scheduler; release it on the GUI thread on
-        # both success and failure, after the worker's result is delivered.
-        def disconnected(_):
-            self.main.update_places()
-            dialog = getattr(self.main, 'connections_dialog', None)
-            if dialog is not None and dialog.isVisible():
-                dialog.render()
-            self.status.setText('Getrennt / Disconnected')
-        self.work(unmount, disconnected, finished=lambda: setattr(self.main, 'busy', False))
+        def done(message):
+            self.pending = False
+            self.progress.hide()
+            self.status.setText(message)
+
+        if disconnect_profile(self.main, profile, finished=done):
+            self.pending = True
+            self.progress.show()
+            self.status.setText(self.main.tr_key('connection_disconnecting'))
 
     def reject(self):
         if self.pending:

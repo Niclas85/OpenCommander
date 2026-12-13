@@ -13,9 +13,9 @@ from .external_cloud import root_for, config_for, remote_for
 from .operations import Cancelled, SafetyError
 from . import cloud_listing, cloud_trash, rclone_runtime
 
-WEBSITES = {'drive': 'https://drive.google.com/drive/my-drive',
-            'onedrive': 'https://onedrive.live.com/', 'dropbox': 'https://www.dropbox.com/home',
-            'iclouddrive': 'https://www.icloud.com/iclouddrive/'}
+PROVIDER_HOME = {'drive': 'https://drive.google.com/drive/my-drive',
+                 'onedrive': 'https://onedrive.live.com/', 'dropbox': 'https://www.dropbox.com/home',
+                 'iclouddrive': 'https://www.icloud.com/iclouddrive/', 'pcloud': 'https://my.pcloud.com/'}
 LINK_PROVIDERS = {'drive', 'onedrive', 'dropbox'}
 LINK_HOSTS = {'drive': {'drive.google.com', 'docs.google.com'},
               'dropbox': {'dropbox.com', 'www.dropbox.com'},
@@ -33,7 +33,7 @@ def cloud_target(main, entry):
         return None
     path = Path(os.path.abspath(entry.path))
     for profile in main.online_profiles + getattr(main, 'external_cloud_profiles', []):
-        if profile['kind'] not in WEBSITES:
+        if profile['kind'] not in PROVIDER_HOME:
             continue
         root = root_for(main, profile)
         try:
@@ -242,4 +242,4 @@ def add_cloud_actions(menu, pane):
     copy = submenu.addAction('Online-Pfad kopieren' if de else 'Copy online path')
     copy.triggered.connect(lambda: QApplication.clipboard().setText('\n'.join('/' + target[1] for target in targets)))
     browser = submenu.addAction('Freigaben im Cloud-Browser verwalten …' if de else 'Manage sharing on provider website …')
-    browser.triggered.connect(lambda: QDesktopServices.openUrl(QUrl(WEBSITES[profile['kind']])))
+    browser.triggered.connect(lambda: QDesktopServices.openUrl(QUrl(PROVIDER_HOME[profile['kind']])))

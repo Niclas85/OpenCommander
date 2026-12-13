@@ -401,11 +401,7 @@ class FileTable(QTableView):
                 new = menu.addMenu('Neu' if self.pane.main.language == 'de' else 'New')
                 new.addAction(self.pane.main.actions['new_folder'])
                 new.addAction(self.pane.main.actions['new_file'])
-                paste = menu.addAction('Einfügen' if self.pane.main.language == 'de' else 'Paste')
-                mime = QApplication.clipboard().mimeData()
-                paste.setEnabled(bool(mime and (mime.hasUrls() or mime.hasFormat('x-special/gnome-copied-files')
-                                              or self.pane.main.drive_clipboard.match(mime))))
-                paste.triggered.connect(self.pane.main.paste_clipboard)
+                self.add_clipboard_actions(menu, selected=False)
                 menu.addSeparator()
             refresh = menu.addAction(self.pane.main.tr_key('refresh'))
             refresh.triggered.connect(self.pane.refresh)
@@ -418,11 +414,36 @@ class FileTable(QTableView):
         self.selectionModel().setCurrentIndex(index, QItemSelectionModel.NoUpdate)
         self.pane.main.activate(self.pane)
         menu = QMenu(self)
+        self.add_selection_actions(menu)
+        menu.exec(self.viewport().mapToGlobal(point))
+
+    def add_clipboard_actions(self, menu, *, selected):
+        if self.pane.archive:
+            return
+        main = self.pane.main
+
+        def invoke(callback):
+            main.activate(self.pane)
+            callback()
+
+        if selected:
+            copy = menu.addAction(main.tr_key('clipboard_copy_files'))
+            copy.triggered.connect(lambda: invoke(lambda: main.copy_clipboard(False)))
+            cut = menu.addAction(main.tr_key('clipboard_cut_files'))
+            cut.triggered.connect(lambda: invoke(lambda: main.copy_clipboard(True)))
+        paste = menu.addAction(main.tr_key('clipboard_paste_files'))
+        mime = QApplication.clipboard().mimeData()
+        paste.setEnabled(bool(mime and (any(url.isLocalFile() for url in mime.urls()) or
+                                       mime.hasFormat('x-special/gnome-copied-files') or
+                                       main.drive_clipboard.match(mime))))
+        paste.triggered.connect(lambda: invoke(main.paste_clipboard))
+
+    def add_selection_actions(self, menu):
         for key in ('open', 'open_with', 'preview', 'copy', 'move', 'duplicate', 'rename', 'zip', 'extract', 'trash', 'info'):
             menu.addAction(self.pane.main.actions[key])
+        self.add_clipboard_actions(menu, selected=True)
         from .cloud_actions import add_cloud_actions
         add_cloud_actions(menu, self.pane)
-        menu.exec(self.viewport().mapToGlobal(point))
 
 
 class FolderTree(QTreeView):
@@ -526,6 +547,16 @@ class Pane(QFrame):
         self.path_edit.returnPressed.connect(self.navigate_text)
         self.path_edit.textEdited.connect(self.cancel_path_check)
         navigation.addWidget(self.path_edit, 1)
+        from .connection_actions import populate
+        self.connection_actions = QToolButton()
+        self.connection_actions.setObjectName('paneConnectionActions')
+        self.connection_actions.setPopupMode(QToolButton.InstantPopup)
+        self.connection_actions.setFocusPolicy(Qt.StrongFocus)
+        self.connection_menu = QMenu(self.connection_actions)
+        self.connection_menu.aboutToShow.connect(lambda: populate(self.connection_menu, self))
+        self.connection_actions.setMenu(self.connection_menu)
+        self.connection_actions.hide()
+        navigation.addWidget(self.connection_actions)
         self.path_check = None
         self.stop_path_check = QToolButton()
         self.stop_path_check.setText('✕')
@@ -990,6 +1021,7 @@ class Pane(QFrame):
         self.back_button.setEnabled(self.nav_index > 0)
         self.forward_button.setEnabled(self.nav_index + 1 < len(self.navigation))
         self.up_button.setEnabled(self.archive is not None or self.parent_folder(connection) is not None)
+        self.connection_actions.setVisible(bool(connection and self.archive is None))
         item = self.archive_view.origin if self.archive_view else self.archive or self.directory
         label = connection_path_label(item, connection)
         if label and self.archive:
@@ -1255,6 +1287,8 @@ class Pane(QFrame):
 
     def retranslate(self):
         self.path_edit.setAccessibleName(self.main.tr_key('path_label'))
+        self.connection_actions.setText(self.main.tr_key('connection_actions'))
+        self.connection_actions.setAccessibleName(self.main.tr_key('connection_actions'))
         for button, key, shortcut in [(self.back_button, 'path_back', 'Alt+Left'),
                                       (self.forward_button, 'path_forward', 'Alt+Right'),
                                       (self.up_button, 'path_up', 'Alt+Up')]:
@@ -3986,17 +4020,18 @@ class MainWindow(QMainWindow):
         self.start_background(task)
         return True
 
-    def edit_online_profile(self, profile):
+    def edit_online_profile(self, profile, *, reconnect=False):
         if self.closing:
             return
         self.online_locations()
         dialog = self.online_dialog
         if dialog.pending:
             return
-        index = next((i for i in range(dialog.saved.count()) if dialog.saved.itemData(i)['id'] == profile['id']), -1)
-        if index >= 0:
-            dialog.saved.setCurrentIndex(index)
+        dialog.reload(select_id=profile['id'])
+        if (dialog.saved.currentData() or {}).get('id') == profile['id']:
             dialog.edit_saved()
+            if reconnect:
+                dialog.reconnect_saved()
 
     def saved_online_location(self, directory):
         from .online_ui import mount_path
@@ -4009,6 +4044,9 @@ class MainWindow(QMainWindow):
         from .online_ui import mount_profile, mount_path
         pane = pane or self.active
         identifier = profile['id']
+        if identifier == getattr(self, 'disconnecting_online', None):
+            self.status.setText(self.tr_key('connection_disconnecting'))
+            return
         self.__dict__.setdefault('server_secrets', {})
         path = mount_path(self.state_dir, identifier)
         relative = saved_path.relative_to(path) if saved_path is not None else Path()
@@ -4070,15 +4108,7 @@ class MainWindow(QMainWindow):
                         target.show_connection_error(str(error), repair=needs_repair)
                 if (isinstance(error, CloudSetupError) or (profile.get('kind') == 'webdav' and needs_repair)) and any(
                         not from_tab for _, _, from_tab in requested):
-                    self.online_locations()
-                    dialog = self.online_dialog
-                    if not dialog.pending:
-                        dialog.reload()
-                        index = next((i for i in range(dialog.saved.count()) if dialog.saved.itemData(i)['id'] == profile['id']), -1)
-                        if index >= 0:
-                            dialog.saved.setCurrentIndex(index)
-                            dialog.edit_saved()
-                            dialog.reconnect_saved()
+                    self.edit_online_profile(profile, reconnect=True)
             else:
                 for target, child, from_tab in requested:
                     opened(path, target, child, from_tab)
@@ -4122,6 +4152,7 @@ class MainWindow(QMainWindow):
             QTabBar#folderTabs::tab {{ padding: 5px 8px; margin-right: 4px; border: 1px solid {border}; border-radius: 4px; background: {inset}; }}
             QTabBar#folderTabs::tab:selected {{ background: {selection}; font-weight: 650; }}
             QToolButton#addFolderTab {{ padding: 4px 8px; }}
+            QToolButton#paneConnectionActions {{ color: {blue}; padding: 4px 6px; }}
             QToolButton#closeFolderTab {{ padding: 0; border: none; background: transparent; color: {muted}; font-size: 14px; }}
             QToolButton#closeFolderTab:hover {{ color: {red}; background: {inset}; }}
             QWidget#historyCard {{ background: {inset}; border: 1px solid {border}; border-radius: 8px; }}

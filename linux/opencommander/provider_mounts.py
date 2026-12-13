@@ -14,6 +14,12 @@ def register(path, *, portable=False):
         _portable_roots.add(root)
 
 
+def unregister(path):
+    root = Path(os.path.abspath(path))
+    _roots.discard(root)
+    _portable_roots.discard(root)
+
+
 def portable(path):
     path = Path(os.path.abspath(path))
     return next((root for root in _portable_roots & _roots if root == path or root in path.parents), None)

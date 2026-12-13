@@ -46,6 +46,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Direkte WebDAV-Anmeldung | Über „WebDAV-Anmeldung in OpenCommander“ prüft die App HTTPS-Adresse und Passwort oder Zugriffstoken vor dem Speichern. Der Eintrag erscheint unter Orte. Der Schlüsselbund kann die Anmeldung übernehmen. Eine neue Token-Anmeldung erhält einen eigenen Ort und übernimmt keine bestehenden Aufträge. GVFS-Verbindungen bleiben über „Netzlaufwerk verbinden“ erreichbar und werden bei eindeutig passender URL wiederverwendet. |
 | WebDAV und pCloud | Auf gewöhnlichen WebDAV-Freigaben verwendet Entfernen die Wiederherstellung auf der Freigabe. Bei erkannten pCloud-WebDAV-Orten führt die App zum Online-Ort mit Anbieter-Papierkorb. Das gilt für direkt eingerichtete und über GVFS verbundene pCloud-Freigaben. Die Linux-Live-Abnahme für SERVER-10 und SERVER-13 bleibt offen. |
 | Verbindungsstatus | Gespeicherte Cloud- und Serverprofile erscheinen bei den Geräten und Freigaben. Eine Cloud-Leseprüfung unterscheidet aktive, vorübergehend nicht erreichbare und neu anzumeldende Konten. Serverprofile und native Freigaben zeigen ihren Einbindungsstatus. „Neue Verbindung“ und „Erneut anmelden“ öffnen die Einrichtung für den ausgewählten Dienst. Die Linux-Paketprüfung für AUTH-12 bleibt offen. |
+| Aktionen im verbundenen Dateibereich | Der Pfad bietet wie in Build 709 ein Menü für Verbindung, Anbieter-Website, Ordner und Upload. Die Linux-Dateiauswahl hat eigene Einträge für Dateien und Ordner. Der Upload bleibt an den gewählten Tab und die geprüfte Ordner-ID gebunden. Die Befehle der Zwischenablage sind auch im Kontextmenü der Auswahl erreichbar. |
 | Cloud-Verbindungen nach Neustart | Bei vorübergehend abgelehntem Zugriff kann die Dateiliste mit der gespeicherten Anmeldung erneut geladen werden. Wenn der Anbieter die Erneuerung der Anmeldung ablehnt, bietet der wiederhergestellte Tab die Verbindungsverwaltung an. Erneuert rclone das Zugriffstoken beim Laden, erstellt OpenCommander eine frische Liste mit der neuen Konfiguration, bevor Dateiaktionen freigegeben werden. Die Linux-Paketprüfung für AUTH-07 und AUTH-12 bleibt offen. |
 | Neuanmeldung bei Cloud-Diensten | Eine erfolgreiche Neuanmeldung erhält einen eigenen Ort, damit alte Pfade, Aufträge und Rückgängig-Einträge an der ursprünglichen Verbindung bleiben. Qt-Quelltests prüfen den Abschluss und den Abbruch bei OneDrive, Google Drive, Dropbox, iCloud und pCloud. |
 | pCloud | „pCloud online“ startet die Browser-Anmeldung. rclone übernimmt die Datenregion des Kontos. Der Live-Dateitest mit einem EU-Konto steht aus. |
@@ -1128,6 +1129,26 @@ als Tupel und das SQLite-Journal nach der Migration dieselbe Grenze als
 JSON-Liste. Neue und aus älteren Aufträgen ergänzte Grenzwerte verwenden
 jetzt durchgehend die gespeicherte Listenform. Der Migrationstest prüft
 den wieder geöffneten Auftrag und seinen Kopierprüfpunkt.
+
+Für CLOUD-03, NAV-09 und AUTH-10 verbindet das Pfad-Menü die vorhandenen
+Dateiaktionen mit dem gerade sichtbaren Online- oder Serverort. Die
+Dateiauswahl kann eine Datei, mehrere Dateien oder einen ganzen Ordner
+an die vorhandene Warteschlange übergeben. Ein Wechsel des Tabs oder
+eine Änderung der Anbieter-Ordner-ID während der Auswahl bricht den
+Auftrag vor dem Schreiben ab. Befehle zum Aktualisieren, Anmelden,
+Öffnen der Anbieter-Website und Trennen bleiben beim jeweiligen Ort.
+Die ausdrückliche Cloud-Neuanmeldung kann mit der alten Einbindung
+parallel bestehen und meldet gegebenenfalls ein eigenes Profil an.
+
+Eine gespeicherte Übertragung schützt die betroffene Einbindung. Beim
+fehlgeschlagenen Trennen bleiben Tab, Auswahl und Verbindung erhalten.
+Nach bestätigtem Trennen zeigt der Tab den getrennten Ort und kann den
+gleichen Unterordner mit der vorhandenen Anmeldung erneut öffnen. Auf
+dem Mac bestanden 140 Qt-Nachtests aus der Linux- und der gemeinsamen
+Windows-Sammlung sowie 210 Quelltests mit sechs Überspringungen. Die
+Tests verwenden isolierte Profile, kleine Dateien, simulierte Mounts und
+Anbieterlisten. Die native Linux-Abnahme und Tests mit echten Konten
+stehen aus.
 
 ## Frühere Referenz vom 10.10.2026
 

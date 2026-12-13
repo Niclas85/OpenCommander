@@ -10,7 +10,7 @@ from urllib.parse import unquote, urlsplit
 from PySide6.QtCore import Qt, QEvent, QSize, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListWidget,
-                              QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar,
+                              QListWidgetItem, QPushButton, QLineEdit, QProgressBar,
                               QComboBox, QMenu, QCheckBox, QFormLayout, QWidget, QScrollArea, QSizePolicy, QStyle,
                               QStyledItemDelegate)
 from . import cloud_listing, integrations, rclone_runtime, server_connections
@@ -546,26 +546,11 @@ class ConnectionsDialog(QDialog):
                 dialog.name.clear()
                 dialog.next()
 
-    def selected_setup(self, selected):
-        if self.main.closing:
-            return None
-        self.main.online_locations()
-        dialog = self.main.online_dialog
-        if dialog.pending:
-            return None
-        dialog.reload(select_id=selected['id'])
-        if (dialog.saved.currentData() or {}).get('id') == selected['id']:
-            return dialog
-        return None
-
     def repair_selected(self):
         selected = self.selected()
         if not selected or not selected.get('profile') or selected.get('external') or self.pending:
             return
-        dialog = self.selected_setup(selected)
-        if dialog:
-            dialog.edit_saved()
-            dialog.reconnect_saved()
+        self.main.edit_online_profile(selected['profile'], reconnect=True)
 
     def open_selected(self):
         selected = self.selected()
@@ -751,22 +736,17 @@ class ConnectionsDialog(QDialog):
             return
         if not (selected['eject'] or selected['unmount']):
             return
-        if selected.get('profile'):
-            if self.main.busy:
-                self.status.setText(self.t('Zuerst laufenden Dateivorgang abschließen.', 'Wait for the current file operation.'))
-                return
-            if QMessageBox.question(self, self.windowTitle(), self.t('Verbindung trennen: ', 'Disconnect: ') + selected['name']) != QMessageBox.Yes:
-                return
-            dialog = self.selected_setup(selected)
-            if dialog:
-                dialog.disconnect_saved()
-            return
         def done(message):
             self.pending = False
             self.progress.hide()
             self.status.setText(message)
             self.open_queued_smb_server()
-        if self.main.disconnect_device(selected, parent=self, finished=done):
+        if selected.get('profile') and not selected.get('external'):
+            from .online_ui import disconnect_profile
+            started = disconnect_profile(self.main, selected['profile'], parent=self, finished=done)
+        else:
+            started = self.main.disconnect_device(selected, parent=self, finished=done)
+        if started:
             self.pending = True
             self.progress.show()
             self.status.setText(self.t('Verbindung wird getrennt …', 'Disconnecting …'))

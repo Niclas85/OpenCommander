@@ -1154,6 +1154,100 @@ def test_cloud_tree_navigates_and_refreshes_provider_folders(window, app, cloud_
     assert right.location() == right_location and view.model() is model
 
 
+@pytest.mark.parametrize('scenario', ['file', 'folder', 'folder_replaced', 'tab_changed', 'cancel'])
+def test_connection_actions_upload_to_the_verified_pane(window, app, monkeypatch, cloud_tree_fixture, scenario):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QFileDialog
+    from opencommander import cloud_trash, integrations
+    from opencommander.transfer_store import probe_conflicts
+
+    root, projects, leaf, _, listings, _ = cloud_tree_fixture
+    leaf.mkdir(parents=True)
+    left, right = window.panes
+    local = left.directory
+    left.tabs.open()
+    left.navigate(root)
+    wait(app, lambda: projects in left.cloud_tree.items)
+    left.tree.expand(left.cloud_tree.items[projects].index())
+    wait(app, lambda: leaf in left.cloud_tree.items)
+    left.navigate(leaf)
+    wait(app, lambda: left.listed_location == left.location() and left.stop_loading.isHidden())
+    assert left.connection_actions.isVisible() and right.connection_actions.isHidden()
+
+    def rows(_scope, folder, _cancel, **options):
+        directory = root / folder
+        return published_provider_rows(directory, options.get('recursive', False)) if directory.is_relative_to(leaf) else listings[directory]
+
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', rows)
+    payload = b'Cloud action upload'
+    source = right.directory / ('Projekt' if scenario == 'folder' else 'Quelle.txt')
+    if scenario == 'folder':
+        source.mkdir()
+        (source / 'Leer').mkdir()
+        (source / 'Prüfung.txt').write_bytes(payload)
+    else:
+        source.write_bytes(payload)
+
+    real_invoke = integrations.invoke
+    def test_mount(action='list', request='', **options):
+        if action == 'transfer-conflicts':
+            return probe_conflicts(request['directory'], request['names'])
+        return real_invoke(action, request, **options)
+    monkeypatch.setattr(integrations, 'invoke', test_mount)
+    selections = []
+
+    def choose(*_args):
+        selections.append(True)
+        if scenario == 'folder_replaced':
+            listings[projects][0]['ID'] = 'different-folder'
+        elif scenario == 'tab_changed':
+            left.tabs.bar.setCurrentIndex(0)
+        return ([] if scenario == 'cancel' else [str(source)], '')
+
+    monkeypatch.setattr(QFileDialog, 'getOpenFileNames', choose)
+    def choose_folder(*_args):
+        selections.append(True)
+        return str(source)
+    monkeypatch.setattr(QFileDialog, 'getExistingDirectory', choose_folder)
+    done = QSignalSpy(window.operation_finished)
+    target = leaf / source.name
+    action_name = 'connection_upload_folder' if source.is_dir() else 'connection_upload_files'
+    clicked = []
+
+    def use_menu():
+        actions = {action.objectName(): action for action in left.connection_menu.actions()}
+        action = actions.get(action_name)
+        clicked.append(bool(action and action.isEnabled()))
+        left.connection_menu.close()
+        if action:
+            action.trigger()
+
+    window.activate(right)
+    QTimer.singleShot(0, use_menu)
+    left.connection_actions.showMenu()
+    assert clicked == [True]
+    wait(app, lambda: selections and not window.tasks)
+    if scenario in ('folder', 'file'):
+        wait(app, lambda: done.count() == 1)
+        assert done.at(0)[0] is None
+        if source.is_dir():
+            assert (target / 'Prüfung.txt').read_bytes() == payload
+            assert (target / 'Leer').is_dir() and not list((target / 'Leer').iterdir())
+        else:
+            assert target.read_bytes() == source.read_bytes() == payload
+        assert window.active is left and left.directory == leaf
+        window.actions['undo'].trigger()
+        wait(app, lambda: done.count() == 2)
+        assert done.at(1)[0] is None and not target.exists()
+    else:
+        assert done.count() == 0 and not target.exists() and not window.engine.transfers.jobs()
+        if scenario == 'folder_replaced':
+            assert window.status.text() == cloud_trash.CHANGED
+        if scenario == 'tab_changed':
+            assert left.directory == local and left.connection_actions.isHidden()
+    assert source.exists()
+
+
 def test_cloud_tree_discards_a_late_branch_after_switching_to_a_local_tab(window, app, monkeypatch, cloud_tree_fixture):
     import threading
     from opencommander import online_ui
@@ -7653,6 +7747,8 @@ def test_cloud_sign_in_again_keeps_the_original_location(window, app, monkeypatc
 
     existing = dict(id='oc_original', name='Saved account', kind=kind)
     window.online_profiles = [existing]
+    previous_root = online_ui.mount_path(window.state_dir, existing['id'])
+    monkeypatch.setattr(online_ui, 'remote_location', lambda path: path == previous_root)
     window.online_locations()
     dialog = window.online_dialog
     original = dict(type=kind, token='{"access_token":"old-fixture"}')
@@ -7714,6 +7810,7 @@ def test_cloud_sign_in_again_keeps_the_original_location(window, app, monkeypatc
     settings = configparser.ConfigParser(interpolation=None)
     settings.read(dialog.config)
     assert dict(settings[existing['id']]) == original
+    assert online_ui.remote_location(previous_root)
     dialog.close()
 
 
@@ -10506,26 +10603,102 @@ def test_large_history_creates_only_visible_cards_and_releases_old_cards(window,
         window.reload_history()
 
 
-def test_failed_online_disconnect_releases_scheduler_in_gui_thread(window, app, monkeypatch):
+@pytest.mark.parametrize('result', ['success', 'busy', 'unconfirmed', 'queued', 'wrong_mount'])
+def test_online_disconnect_retains_tabs_and_work(window, app, monkeypatch, cloud_tree_fixture, result):
     from types import SimpleNamespace
     from PySide6.QtCore import QThread
-    from opencommander import online_ui
-    profile = dict(id='oc_disconnect_fixture', kind='dropbox', name='Fixture')
-    window.online_profiles = [profile]
-    dialog = online_ui.OnlineDialog(window)
-    monkeypatch.setattr(online_ui, 'remote_location', lambda _: True)
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import online_ui, transfer_store, ui, windows_mounts
+
+    root, projects, _, _, _, reads = cloud_tree_fixture
+    [profile] = window.online_profiles
+    identity = Path(online_ui.private_config(window.state_dir)).read_text()
+    left, right = window.panes
+    left.navigate(root)
+    wait(app, lambda: left.listed_location == left.location())
+    left.navigate(projects)
+    wait(app, lambda: left.listed_location == left.location() and not window.tasks)
+    left.table.selectRow(0)
+    tabs = list(left.navigation)
+    selected = left.selected()
+    reads_before_disconnect = list(reads)
+    if result == 'queued':
+        job = window.engine.transfers.create([right.directory / 'pending.txt'], projects, 'keep')
+        job['status'] = 'paused'
+        window.engine.transfers.save(job)
+    disconnects = []
+    mounted = True
+
+    def remote(path):
+        return Path(path).is_relative_to(root) and mounted
+
+    monkeypatch.setattr(online_ui, 'remote_location', remote)
+    monkeypatch.setattr(ui, 'remote_location', remote)
+    monkeypatch.setattr(transfer_store, 'mount_identity',
+                        lambda _path: dict(root=str(root), filesystem='fuse.rclone',
+                                           device='other:' if result == 'wrong_mount' else 'oc_tree:'))
     monkeypatch.setattr(online_ui.shutil, 'which', lambda _: '/fixture/fusermount3')
-    observed = []
+
+    def outcome():
+        nonlocal mounted
+        disconnects.append((QThread.currentThread(), window.busy))
+        if result == 'success':
+            mounted = False
+
     def unmount(*args, **kwargs):
-        observed.append((QThread.currentThread(), window.busy))
-        return SimpleNamespace(returncode=1)
+        assert args[0] == ['/fixture/fusermount3', '-u', str(root)]
+        outcome()
+        return SimpleNamespace(returncode=int(result == 'busy'))
+
+    def windows_unmount(path):
+        assert path == root
+        outcome()
+        if result in ('busy', 'wrong_mount'):
+            raise RuntimeError(window.tr_key('connection_disconnect_failed'))
+
     monkeypatch.setattr(online_ui.subprocess, 'run', unmount)
-    dialog.disconnect_saved()
-    wait(app, lambda: not dialog.pending)
-    assert observed[0][0] != app.thread() and observed[0][1]
+    monkeypatch.setattr(windows_mounts, 'unmount', windows_unmount)
+    if result in ('success', 'queued'):
+        monkeypatch.setattr(QMessageBox, 'question', lambda *_args: QMessageBox.Yes)
+        left.connection_menu.aboutToShow.emit()
+        action = next(item for item in left.connection_menu.actions() if item.objectName() == 'connection_disconnect')
+        action.trigger()
+        wait(app, lambda: not window.busy)
+        status = window.status.text()
+    else:
+        dialog = online_ui.OnlineDialog(window)
+        dialog.disconnect_saved()
+        wait(app, lambda: not dialog.pending)
+        status = dialog.status.text()
+        dialog.close()
+    assert left.directory == projects and left.navigation == tabs and left.connection_actions.isVisible()
+    assert window.online_profiles == [profile] and online_ui.private_config(window.state_dir).read_text() == identity
     assert not window.busy
-    assert 'nicht getrennt' in dialog.status.text()
-    dialog.close()
+    if result == 'success':
+        assert not left.remote and not left.selected()
+        assert reads == reads_before_disconnect
+        assert status == window.tr_key('connection_disconnected')
+        mounted_profiles = []
+        def reconnect(_main, saved, _cancel):
+            nonlocal mounted
+            mounted_profiles.append(saved['id'])
+            mounted = True
+            return root
+        monkeypatch.setattr(online_ui, 'mount_profile', reconnect)
+        left.connection_menu.aboutToShow.emit()
+        next(item for item in left.connection_menu.actions() if item.objectName() == 'connection_reconnect').trigger()
+        wait(app, lambda: left.remote and left.proxy.rowCount() > 0)
+        assert mounted_profiles == [profile['id']] and left.directory == projects and left.navigation == tabs
+    else:
+        assert left.remote and left.selected() == selected
+        if result == 'queued':
+            assert not disconnects and window.engine.transfers.get(job['id']) == job
+            assert status == window.tr_key('connection_transfer_in_use')
+        elif result == 'wrong_mount' and os.name != 'nt':
+            assert not disconnects and status == window.tr_key('connection_changed')
+        else:
+            assert status == window.tr_key('connection_disconnect_failed')
+    assert all(thread != app.thread() and busy for thread, busy in disconnects)
 
 
 def test_media_removal_waits_for_its_own_operation(window, app, monkeypatch):
