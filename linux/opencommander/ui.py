@@ -2093,7 +2093,15 @@ class MainWindow(QMainWindow):
         profile = cloud_tools.profile_for(self, entry.path)
         profile = dict(profile) if profile else None
         backend = cloud_rename.backend_for(profile['kind'], entry=entry) if profile else None
-        name, accepted = QInputDialog.getText(self, self.tr_key('rename'), self.tr_key('name_prompt'), text=entry.name)
+        extension = ''
+        if backend and entry.cloud_stamp:
+            from .dropbox_exports import FORMATS, is_export
+            if is_export(profile, entry.cloud_stamp) and entry.path.suffix.removeprefix('.') in FORMATS:
+                extension = entry.path.suffix
+        name, accepted = QInputDialog.getText(self, self.tr_key('rename'), self.tr_key('name_prompt'),
+                                             text=entry.name.removesuffix(extension))
+        if extension and name:
+            name += extension
         if not accepted or name == entry.name:
             return
         if backend or desktop_export_indices(self, [entry]):

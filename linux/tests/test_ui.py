@@ -4817,10 +4817,15 @@ def test_multi_rename_preview_displays_changes_and_invalidates_when_edited(windo
     dialog.close()
 
 
-def f2_rename(window, pane, app, monkeypatch, source, name, *, wait_for_result=True):
+def f2_rename(window, pane, app, monkeypatch, source, name, *, wait_for_result=True, suggested_name=None):
     from PySide6.QtWidgets import QInputDialog
 
-    monkeypatch.setattr(QInputDialog, 'getText', lambda *_a, **_kw: (name, True))
+    def get_name(*_args, **options):
+        if suggested_name is not None:
+            assert options['text'] == suggested_name
+        return name, True
+
+    monkeypatch.setattr(QInputDialog, 'getText', get_name)
     row = next(row for row in range(pane.proxy.rowCount()) if pane.entry_at(pane.proxy.index(row, 0)).name == source)
     pane.table.selectRow(row)
     pane.table.setFocus()
@@ -5602,15 +5607,18 @@ def test_icloud_batch_rename_with_versioned_items_and_history(window, app, monke
 
 @pytest.mark.parametrize('scenario', ['preview', 'zip', 'copy', 'replace', 'resume', 'changed_revision', 'move',
                                       'bad_hash', 'redirect', 'size_limit', 'changed_during_export', 'clipboard', 'drag', 'folder_copy',
-                                      'folder_zip', 'folder_move'])
+                                      'folder_zip', 'folder_move', 'rename_html', 'rename_markdown', 'rename_case',
+                                      'rename_collision', 'rename_lost_reply', 'rename_changed_content',
+                                      'rename_edit_before_undo', 'rename_batch', 'rename_delayed_listing',
+                                      'rename_title_in_export', 'rename_lost_reply_with_title'])
 def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scenario):
     from io import BytesIO
     import json
     import zipfile
     from PySide6.QtWidgets import QTextEdit
-    from opencommander import cloud_checksums, cloud_trash, dropbox_batch_rename, dropbox_exports, online_ui
+    from opencommander import cloud_checksums, cloud_trash, dropbox_batch_rename, dropbox_exports, online_ui, ui
     from opencommander.filesystem import Entry
-    from opencommander.operations import FileEngine
+    from opencommander.operations import FileEngine, SafetyError
 
     pane, destination = window.panes
     profile = dict(id='oc_paper', kind='dropbox', name='Dropbox Test')
@@ -5623,21 +5631,45 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
     if nested:
         (root / folder['Name']).mkdir(parents=True)
         monkeypatch.setattr(window, 'transfer_mount_profiles', lambda _: [])
-    selection = dict(Name='Notiz.html', Path='Notiz.html', IsDir=False, Size=-1, ID='id:paper',
+    suffix = '.md' if scenario == 'rename_markdown' else '.html'
+    selection = dict(Name='Notiz' + suffix, Path='Notiz' + suffix, IsDir=False, Size=-1, ID='id:paper',
                      ModTime='2026-12-12T12:00:00Z')
     metadata = {'.tag': 'file', 'id': selection['ID'], 'name': 'Notiz.paper',
                 'path_lower': ('/folder' if nested else '') + '/notiz.paper',
                 'is_downloadable': False, 'export_info': {'export_as': 'html', 'export_options': ['markdown']},
                 'rev': 'original', 'client_modified': selection['ModTime'], 'size': 0}
     contents = b'<p>Dropbox Paper fixture</p>'
-    checksum = cloud_checksums.new_digest('dropbox')
-    checksum.update(contents)
     requests = []
+    native_moves = []
+    stale_listing = scenario == 'rename_delayed_listing'
+
+    def display_name():
+        return metadata['name'].removesuffix('.paper') + suffix
+
+    def rendered_export():
+        if scenario in ('rename_title_in_export', 'rename_lost_reply_with_title'):
+            return b'<title>' + metadata['name'].removesuffix('.paper').encode() + b'</title>' + contents
+        return contents
 
     def request(token, route, data, namespace=None):
+        nonlocal contents
         assert token == 'fixture-access' and namespace is None
         if route == 'users/get_current_account':
             return dict(account_id='dbid:fixture', root_info={'home_namespace_id': '123'})
+        if route == 'files/move_v2':
+            assert data['from_path'] == metadata['id'] and not data['autorename'] and not data['allow_ownership_transfer']
+            name = data['to_path'].removeprefix('/')
+            assert name.endswith('.paper') and '/' not in name
+            native_moves.append(name)
+            metadata.update(name=name, path_lower='/' + name.lower(), rev='renamed-' + str(len(native_moves)))
+            response = dict(metadata=dict(metadata))
+            if len(native_moves) == 1:
+                if scenario in ('rename_lost_reply', 'rename_lost_reply_with_title'):
+                    raise SafetyError(dropbox_batch_rename.UNCONFIRMED)
+                if scenario == 'rename_changed_content':
+                    contents = b'<p>Edited by another client</p>'
+                    metadata['rev'] = 'edited'
+            return response
         assert route == 'files/get_metadata'
         if nested and data == {'path': '/Folder'}:
             return {'.tag': 'folder', 'id': folder['ID'], 'name': 'Folder', 'path_lower': '/folder'}
@@ -5650,8 +5682,11 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
         def getheader(self, name, _default):
             assert name == 'Dropbox-API-Result' and self.status == 200
             file = {key: value for key, value in metadata.items() if key != '.tag'}
-            size = 2 * 1024 ** 3 + 1 if scenario == 'size_limit' else len(contents)
-            return json.dumps(dict(file_metadata=file, export_metadata=dict(name=selection['Name'], size=size,
+            exported = rendered_export()
+            size = 2 * 1024 ** 3 + 1 if scenario == 'size_limit' else len(exported)
+            checksum = cloud_checksums.new_digest('dropbox')
+            checksum.update(exported)
+            return json.dumps(dict(file_metadata=file, export_metadata=dict(name=display_name(), size=size,
                                    export_hash='0' * 64 if scenario == 'bad_hash' else checksum.hexdigest())))
 
         def read(self, size):
@@ -5671,14 +5706,23 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
             requests.append(json.loads(headers['Dropbox-API-Arg']))
 
         def getresponse(self):
-            return Response(contents)
+            return Response(rendered_export())
 
         def close(self):
             pass
 
     def rows(command, *_args, **_kwargs):
+        nonlocal stale_listing
         if command[-1] == 'oc_paper:':
-            return [folder if nested else selection]
+            if nested:
+                return [folder]
+            if native_moves and stale_listing:
+                stale_listing = False
+                return [selection]
+            rows = [dict(selection, Name=display_name(), Path=display_name())]
+            if scenario == 'rename_collision':
+                rows.append(dict(Name='Neu [C].html', Path='Neu [C].html', ID='id:other', IsDir=False, Size=12))
+            return rows
         assert nested and command[-1] == 'oc_paper:Folder'
         return [selection]
 
@@ -5696,7 +5740,68 @@ def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scena
     pane.table.selectRow(0)
     window.activate(pane)
     output = destination.directory / source.name
-    expected = [{'path': 'id:paper', 'export_format': 'html'}]
+    expected = [{'path': 'id:paper', 'export_format': 'markdown' if suffix == '.md' else 'html'}]
+
+    if scenario.startswith('rename_'):
+        remote_location = ui.remote_location
+        monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == root or remote_location(path))
+        pane.navigate(root, reconnect=False)
+        wait(app, lambda: any(item.name == selection['Name'] for item in pane.model.entries))
+        title = 'notiz' if scenario == 'rename_case' else 'Neu [C]'
+        if scenario == 'rename_batch':
+            pane.table.selectRow(0)
+            window.show_tools('rename')
+            dialog = window.tools_dialog
+            dialog.pattern.setText('[C]-[N][E]')
+            dialog.run_button.click()
+            wait(app, lambda: not dialog.pending)
+            assert dialog.apply_button.isEnabled(), dialog.status.text()
+            title = '001-Notiz'
+            assert dialog.results.index(0, 0).data() == 'Notiz.html → 001-Notiz.html'
+            changes = QSignalSpy(window.operation_finished)
+            dialog.apply_button.click()
+            wait(app, lambda: changes.count() == 1 and not pane.loading_bar.isVisible())
+        else:
+            changes = f2_rename(window, pane, app, monkeypatch, selection['Name'], title, suggested_name='Notiz')
+        if scenario == 'rename_collision':
+            assert changes.at(0)[0] is not None and not native_moves and not window.engine.history
+            assert metadata['name'] == 'Notiz.paper'
+            return
+        assert metadata['name'] == title + '.paper' and metadata['id'] == 'id:paper' and not root.exists()
+        if scenario == 'rename_case':
+            assert len(native_moves) == 2 and native_moves[0].startswith('.OpenCommander-Rename-')
+        else:
+            assert native_moves == [title + '.paper']
+        assert all(arguments == expected[0] for arguments in requests)
+        lost_reply = scenario in ('rename_lost_reply', 'rename_lost_reply_with_title')
+        assert len(requests) >= (1 if lost_reply else 2)
+        operation, = window.engine.history
+        assert operation['label'] == ('multi_rename' if scenario == 'rename_batch' else 'rename')
+        record, = operation['records']
+        assert Path(record['destination']).name == title + suffix
+        if scenario == 'rename_changed_content' or lost_reply:
+            assert changes.at(0)[0] is not None and record['dropbox_rename']['pending'] == title + '.paper'
+            window.engine = FileEngine(window.state_dir)
+            window.reload_history()
+        else:
+            assert changes.at(0)[0] is None and any(item.name == title + suffix for item in pane.model.entries)
+            assert not stale_listing
+        if scenario == 'rename_edit_before_undo':
+            contents = b'<p>Edited after rename</p>'
+            metadata['rev'] = 'editor-after'
+        window.actions['undo'].trigger()
+        wait(app, lambda: changes.count() == 2 and not pane.loading_bar.isVisible())
+        if scenario in ('rename_changed_content', 'rename_edit_before_undo', 'rename_lost_reply_with_title'):
+            assert changes.at(1)[0] is not None and window.engine.history and len(native_moves) == 1
+            assert metadata['name'] == title + '.paper'
+            if scenario != 'rename_lost_reply_with_title':
+                assert contents.startswith(b'<p>Edited')
+        else:
+            assert changes.at(1)[0] is None and not window.engine.history
+            assert metadata['name'] == 'Notiz.paper' and contents == b'<p>Dropbox Paper fixture</p>'
+            assert any(item.name == selection['Name'] for item in pane.model.entries)
+            assert len(requests) >= 2
+        return
 
     if scenario == 'preview':
         window.preview_selected()

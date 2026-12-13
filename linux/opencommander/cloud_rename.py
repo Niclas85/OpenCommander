@@ -21,11 +21,9 @@ class Rejected(SafetyError):
 
 
 def backend_for(kind, *, entry=None):
-    if entry is not None and not entry.directory:
-        # pCloud's file endpoint can replace an occupied name, and Dropbox
-        # Paper's listed name is an export rather than the provider filename.
-        if kind == 'pcloud' or (kind == 'dropbox' and entry.cloud_stamp and entry.cloud_stamp[3] == -1):
-            return None
+    # pCloud's file endpoint can replace an occupied name.
+    if kind == 'pcloud' and entry is not None and not entry.directory:
+        return None
     from . import (dropbox_batch_rename, google_batch_rename, icloud_batch_rename,
                    onedrive_batch_rename, pcloud_batch_rename)
 
@@ -108,24 +106,26 @@ def remove_record(engine, operation, record):
             raise
 
 
-def publish_staged(engine, operation, session, row, field):
+def publish_staged(engine, operation, session, row, field, *, native_name=None, stage_suffix='', acknowledge=None):
     engine.check_cancel()
-    name = row.destination.name
-    stage = '.OpenCommander-Rename-' + uuid.uuid4().hex if cloud_targets.key(row.source.name) == cloud_targets.key(name) else None
+    name = native_name if native_name is not None else row.destination.name
+    stage = None
+    if cloud_targets.key(row.before['name']) == cloud_targets.key(name):
+        stage = '.OpenCommander-Rename-' + uuid.uuid4().hex + stage_suffix
     proof = dict(scope=session.scope, account=session.binding, parent=session.parent, original=row.before,
                  confirmed=row.before, tree=row.tree, stage=stage, destination=name)
     record = append_record(engine, operation, row, field, proof)
     try:
         if stage:
-            move_step(engine, session, proof, stage)
-        move_step(engine, session, proof, name)
+            move_step(engine, session, proof, stage, acknowledge=acknowledge)
+        move_step(engine, session, proof, name, acknowledge=acknowledge)
     except SafetyError:
         if proof['confirmed'] == row.before and 'pending' not in proof:
             remove_record(engine, operation, record)
         raise
 
 
-def move_step(engine, session, proof, name):
+def move_step(engine, session, proof, name, *, acknowledge=None):
     if session.folder_id() != proof['parent']:
         raise SafetyError(cloud_trash.CHANGED)
     current = session.item(proof['original']['id'])
@@ -142,13 +142,16 @@ def move_step(engine, session, proof, name):
         engine.save()
         raise
     session.require_location(after, name)
-    session.verify_content(after, proof['original'], proof['tree'])
+    if acknowledge is None:
+        session.verify_content(after, proof['original'], proof['tree'])
+    else:
+        proof['tree'] = acknowledge(session, after, proof)
     proof['confirmed'] = after
     del proof['pending']
     engine.save()
 
 
-def restore_staged(engine, operation, record, session, proof, unconfirmed):
+def restore_staged(engine, operation, record, session, proof, unconfirmed, *, acknowledge=None):
     before = proof['original']
     if session.binding != proof['account'] or session.parent != proof['parent']:
         raise SafetyError(cloud_trash.CHANGED)
@@ -165,6 +168,6 @@ def restore_staged(engine, operation, record, session, proof, unconfirmed):
         raise SafetyError(cloud_trash.CHANGED)
     if current['name'] != before['name']:
         if proof['stage'] and current['name'] == proof['destination']:
-            move_step(engine, session, proof, proof['stage'])
-        move_step(engine, session, proof, before['name'])
+            move_step(engine, session, proof, proof['stage'], acknowledge=acknowledge)
+        move_step(engine, session, proof, before['name'], acknowledge=acknowledge)
     remove_record(engine, operation, record)

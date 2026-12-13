@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import time
 
-from . import cloud_checksums, cloud_rename, cloud_targets, cloud_trash, commander_tools
+from . import cloud_checksums, cloud_rename, cloud_targets, cloud_trash, commander_tools, dropbox_exports
 from .cloud_rename import Rejected
 from .operations import SafetyError
 
@@ -149,6 +149,9 @@ class Session:
         if current['folder']:
             if self.tree(current) != tree:
                 raise SafetyError(cloud_trash.CHANGED)
+        elif isinstance(tree, dict):
+            if current != before and dropbox_exports.content_digest(self, current, tree['format']) != tree['digest']:
+                raise SafetyError(cloud_trash.CHANGED)
         elif any(current[key] != before[key] for key in ('size', 'modified', 'content')):
             raise SafetyError(cloud_trash.CHANGED)
 
@@ -194,7 +197,8 @@ class Row:
     destination: Path
     stamp: tuple
     before: dict
-    tree: str | None
+    tree: str | dict | None
+    native_name: str | None = None
 
 
 def verify_entry(session, snapshot, name, stamp):
@@ -222,11 +226,49 @@ def preview(main, profile, entries, rule, cancel, report):
         if component(row.destination.name).casefold() in RESERVED:
             raise SafetyError('Dieser Name ist für Dropbox reserviert. / This name is reserved by Dropbox.')
         stamp = selected[row.source]
-        before = session.item(stamp[0])
-        verify_entry(session, before, row.source.name, stamp)
-        result.append(Row(row.source, row.destination, stamp, before, session.tree(before) if before['folder'] else None))
+        if stamp[1] is False and stamp[2] == -1:
+            metadata_row = session.fetch('files/get_metadata', {'path': stamp[0]})
+            before, export_format = dropbox_exports.observe(session, metadata_row, row.source.name, (listed, *stamp))
+            extension = row.source.suffix
+            if row.destination.suffix != extension or not row.destination.name.removesuffix(extension):
+                raise SafetyError('Die Dropbox-Exportendung muss erhalten bleiben. / Keep the Dropbox export extension.')
+            provider_suffix = '.paper' if before['name'].endswith('.paper') else ''
+            native_name = component(row.destination.name.removesuffix(extension) + provider_suffix)
+            if native_name.casefold() in RESERVED:
+                raise SafetyError('Dieser Name ist für Dropbox reserviert. / This name is reserved by Dropbox.')
+            digest = dropbox_exports.content_digest(session, before, export_format)
+            result.append(Row(row.source, row.destination, stamp, before,
+                              dict(format=export_format, digest=digest), native_name))
+        else:
+            before = session.item(stamp[0])
+            verify_entry(session, before, row.source.name, stamp)
+            result.append(Row(row.source, row.destination, stamp, before, session.tree(before) if before['folder'] else None))
         report(len(result), row.source.name)
     return cloud_rename.Plan(profile['id'], scope, [*session.binding, session.parent], tuple(result))
+
+
+def confirm_export_name(engine, scope, row):
+    for delay in (0, .2, .6):
+        if delay:
+            engine.cancel.wait(delay)
+            engine.check_cancel()
+        matches = cloud_targets.listing(scope, engine.cancel).get(cloud_targets.key(row.destination.name))
+        if matches:
+            stamp = cloud_trash.selection_stamp('', matches[0]) if len(matches) == 1 else None
+            if (stamp is not None and stamp[1:4] == (row.before['id'], False, -1) and
+                    matches[0]['Name'] == row.destination.name):
+                return
+            break
+    raise SafetyError(UNCONFIRMED)
+
+
+def acknowledge_export(session, item, proof):
+    if item['id'] != proof['original']['id'] or item['folder']:
+        raise SafetyError(cloud_trash.CHANGED)
+    # Paper's exported title can change on rename. Pin the new revision and
+    # its export from the MoveV2 response before allowing a subsequent Undo.
+    export_format = proof['tree']['format']
+    return dict(format=export_format, digest=dropbox_exports.content_digest(session, item, export_format))
 
 
 def apply(main, engine, plan, *, label='multi_rename'):
@@ -245,7 +287,12 @@ def apply(main, engine, plan, *, label='multi_rename'):
     operation = engine.begin(label)
     try:
         for row in plan.rows:
-            cloud_rename.publish_staged(engine, operation, session, row, 'dropbox_rename')
+            extension = '.paper' if row.native_name and row.before['name'].endswith('.paper') else ''
+            cloud_rename.publish_staged(engine, operation, session, row, 'dropbox_rename',
+                                        native_name=row.native_name, stage_suffix=extension,
+                                        acknowledge=acknowledge_export if row.native_name is not None else None)
+            if row.native_name is not None:
+                confirm_export_name(engine, plan.scope, row)
     finally:
         engine.finish(operation)
 
@@ -255,4 +302,5 @@ def restore(engine, operation, record):
     # Refresh the existing login through the provider backend before reading its token.
     cloud_targets.listing(proof['scope'], engine.cancel)
     session = Session(proof['scope'], engine.check_cancel)
-    cloud_rename.restore_staged(engine, operation, record, session, proof, UNCONFIRMED)
+    acknowledge = acknowledge_export if isinstance(proof['tree'], dict) else None
+    cloud_rename.restore_staged(engine, operation, record, session, proof, UNCONFIRMED, acknowledge=acknowledge)

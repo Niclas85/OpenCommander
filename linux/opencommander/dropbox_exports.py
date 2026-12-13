@@ -1,4 +1,5 @@
 """Read a non-downloadable Dropbox file by ID and verify the exported bytes."""
+from contextlib import nullcontext
 from datetime import datetime
 import http.client
 import json
@@ -25,7 +26,7 @@ def is_export(scope, stamp):
     return scope['kind'] == 'dropbox' and stamp[2] is False and stamp[3] == -1
 
 
-def observe(session, row, name, stamp):
+def export_item(session, row, export_format):
     from .dropbox_batch_rename import metadata
 
     if (not isinstance(row, dict) or row.get('.tag') not in (None, 'file') or
@@ -34,12 +35,18 @@ def observe(session, row, name, stamp):
     export_info = row.get('export_info')
     if not isinstance(export_info, dict) or not isinstance(options := export_info.get('export_options') or [], list):
         raise SafetyError(FAILED)
+    if not export_format or export_format not in [export_info.get('export_as'), *options]:
+        raise SafetyError(cloud_trash.CHANGED)
     item = metadata(dict(row, **{'.tag': 'file'}))
     session.require_location(item, item['name'])
+    return item
+
+
+def observe(session, row, name, stamp):
     suffix = Path(name).suffix.removeprefix('.')
     export_format = FORMATS.get(suffix)
-    if (item['id'] != stamp[1] or item['name'].removesuffix('.paper') + '.' + suffix != name or
-            not export_format or export_format not in [export_info.get('export_as'), *options]):
+    item = export_item(session, row, export_format)
+    if item['id'] != stamp[1] or item['name'].removesuffix('.paper') + '.' + suffix != name:
         raise SafetyError(cloud_trash.CHANGED)
     if stamp[4]:
         try:
@@ -79,7 +86,7 @@ def request(session, item, export_format, target, limit, check, report, verify_m
         digest = cloud_checksums.new_digest('dropbox')
         total = 0
         report(0, size)
-        with target.open('xb') as output:
+        with (nullcontext() if target is None else target.open('xb')) as output:
             while True:
                 check()
                 block = response.read(min(256 * 1024, size - total + 1))
@@ -89,16 +96,32 @@ def request(session, item, export_format, target, limit, check, report, verify_m
                 if total > size:
                     raise SafetyError(FAILED)
                 digest.update(block)
-                output.write(block)
+                if output is not None:
+                    output.write(block)
                 report(total, size)
-            if total != size or (expected is not None and digest.hexdigest() != expected):
+            observed = digest.hexdigest()
+            if total != size or (expected is not None and observed != expected):
                 raise SafetyError(FAILED)
-            output.flush()
-            os.fsync(output.fileno())
+            if output is not None:
+                output.flush()
+                os.fsync(output.fileno())
+        return observed
     except (OSError, ValueError, KeyError, TypeError, AttributeError, http.client.HTTPException):
         raise SafetyError(FAILED) from None
     finally:
         connection.close()
+
+
+def content_digest(session, item, export_format):
+    from .cloud_read import PREVIEW_LIMIT
+
+    def verify(row):
+        if export_item(session, row, export_format) != item:
+            raise SafetyError(cloud_trash.CHANGED)
+
+    digest = request(session, item, export_format, None, PREVIEW_LIMIT, session.check, lambda *_: None, verify)
+    verify(session.fetch('files/get_metadata', {'path': item['id']}))
+    return digest
 
 
 def source(version, check):
