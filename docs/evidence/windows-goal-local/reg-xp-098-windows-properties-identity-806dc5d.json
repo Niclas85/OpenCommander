@@ -1,0 +1,90 @@
+{
+  "case": "REG-XP-098",
+  "build": "806dc5d",
+  "baseline_build": "76fb1d6",
+  "baseline_native_qt": {
+    "case": "REG-XP-098",
+    "exe_sha256": "1a1061cfc5562918c4ec9d930584c18d8de92222c97a1580f819a56f5ff30e48",
+    "modules": [
+      "ui",
+      "properties_ui",
+      "windows_native",
+      "filesystem"
+    ],
+    "qt_platform": "windows",
+    "filesystem": "NTFS",
+    "real_path_replacement_with_different_identity": true,
+    "selected_original": {
+      "type": "file",
+      "content_type": "text/plain",
+      "size": "32 B (32 Bytes)",
+      "free_space": "Not reported by filesystem"
+    },
+    "stable_file": {
+      "type": "file",
+      "content_type": "text/plain",
+      "size": "32 B (32 Bytes)"
+    },
+    "reselected_new_directory": {
+      "type": "directory",
+      "content_type": "text/plain",
+      "size": "Folder contents not recursively calculated"
+    },
+    "sha256_original": "a3676d7f5b5f5b6e14d26cc5657a8e1f1933124244ce90fe6e51224ceaa3ab38",
+    "sha256_control": "d20851566417cc5a27150c3c07fec5ff9db91630c87bec8e8a57d1736ac7d5bd",
+    "own_window_closed": true
+  },
+  "retest_native_qt": {
+    "case": "REG-XP-098",
+    "exe_sha256": "cfc8137dcad2824f5df3cd099a71f4c40e39d85351e01553519b57bb065804ca",
+    "modules": [
+      "ui",
+      "properties_ui",
+      "windows_native",
+      "filesystem"
+    ],
+    "qt_platform": "windows",
+    "filesystem": "NTFS",
+    "real_path_replacement_with_different_identity": true,
+    "selected_original": {
+      "type": "file",
+      "content_type": "text/plain",
+      "size": "32 B (32 Bytes)",
+      "modified": "14.11.2023 23:13:20",
+      "free_space": "Not reported by filesystem"
+    },
+    "stable_file": {
+      "type": "file",
+      "content_type": "text/plain",
+      "size": "60 B (60 Bytes)"
+    },
+    "reselected_new_directory": {
+      "type": "directory",
+      "content_type": "Not reported by filesystem",
+      "size": "Folder contents not recursively calculated"
+    },
+    "sha256_original": "a3676d7f5b5f5b6e14d26cc5657a8e1f1933124244ce90fe6e51224ceaa3ab38",
+    "sha256_control": "6b38dfb910a7536c249c57e2f6c84d84cc643cfb4fec3cc962720c913ffd8280",
+    "own_window_closed": true
+  },
+  "targeted_tests_passed": 15,
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "race_timing": "Real NTFS rename and mkdir during the package-matched Windows metadata function's secondary path lookup, called by the native Qt properties dialog.",
+  "unpacked_windows_app": {
+    "trigger": "Ctrl+I",
+    "name": "QA-folder.txt",
+    "type": "directory",
+    "content_type": "Not reported by filesystem",
+    "size": "Folder contents not recursively calculated",
+    "own_window_closed": true
+  },
+  "zip_sha256": "04796c181253e5a1d1e6f40d825d2177aa911c437d1f640c7c144640ca64d462",
+  "remaining": "The controlled path replacement was verified on NTFS with package-matched Qt and helper source. No equivalent SMB metadata race or timed injection in the standalone executable was used."
+}

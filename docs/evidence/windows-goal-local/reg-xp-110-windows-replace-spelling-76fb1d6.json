@@ -69,5 +69,32 @@
     "gui_copy": true,
     "windows_tls_checked": true
   },
-  "zip_sha256": "73fa7ff51b7370b9bfba2a98cc16dfb9c2064a2454a072dcd753a26fecc7d6c7"
+  "zip_sha256": "73fa7ff51b7370b9bfba2a98cc16dfb9c2064a2454a072dcd753a26fecc7d6c7",
+  "smb_followup": {
+    "mode": "Actual SMB with package-matched production modules",
+    "exe_sha256": "1a1061cfc5562918c4ec9d930584c18d8de92222c97a1580f819a56f5ff30e48",
+    "share": "Test",
+    "alias_preopened": true,
+    "smb_nfd_is_distinct": true,
+    "stored_name": "ÉTÉ-OC.TXT",
+    "before": {
+      "destination": "8d101082afa3d5eb72bef078b5fc63aff8b52c24a2f14f64b39c847e59ece5be",
+      "source": "93b3656d2bb444d497e2f0222e796273b904a7ccc919479aba9ff1d2a50c5484",
+      "control": "e708539bb9530fb9ce5737238bf8a06f1d2d868c7c942d2991e4e388081054ad",
+      "distinct_nfd": "8d101082afa3d5eb72bef078b5fc63aff8b52c24a2f14f64b39c847e59ece5be"
+    },
+    "after_replacement": {
+      "destination": "93b3656d2bb444d497e2f0222e796273b904a7ccc919479aba9ff1d2a50c5484",
+      "source": "93b3656d2bb444d497e2f0222e796273b904a7ccc919479aba9ff1d2a50c5484",
+      "control": "e708539bb9530fb9ce5737238bf8a06f1d2d868c7c942d2991e4e388081054ad",
+      "distinct_nfd": "8d101082afa3d5eb72bef078b5fc63aff8b52c24a2f14f64b39c847e59ece5be"
+    },
+    "after_undo": {
+      "destination": "8d101082afa3d5eb72bef078b5fc63aff8b52c24a2f14f64b39c847e59ece5be",
+      "source": "93b3656d2bb444d497e2f0222e796273b904a7ccc919479aba9ff1d2a50c5484",
+      "control": "e708539bb9530fb9ce5737238bf8a06f1d2d868c7c942d2991e4e388081054ad",
+      "distinct_nfd": "8d101082afa3d5eb72bef078b5fc63aff8b52c24a2f14f64b39c847e59ece5be"
+    },
+    "test_fixture_removed": true
+  }
 }
