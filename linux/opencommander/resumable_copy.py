@@ -94,14 +94,12 @@ def published_copy_verifier(engine, identifier, index, target):
 
     def verify_entry(path, mode, proof):
         saved = checkpoints.get(path.relative_to(target).as_posix())
-        if allow_companions and saved is None and path != target and stat.S_ISREG(mode) and path.name.startswith('._'):
-            sibling_name = path.name[2:]
-            if sibling_name not in ('', '.', '..'):
-                sibling = path.with_name(sibling_name).relative_to(target).as_posix()
-                if checkpoints.get(sibling, {}).get('complete') and is_appledouble(path):
-                    # The fingerprint still includes these bytes and names for Undo.
-                    companions.add(path)
-                    return
+        if allow_companions and saved is None and path != target and stat.S_ISREG(mode):
+            parent = checkpoints.get(path.parent.relative_to(target).as_posix(), {})
+            if is_appledouble_companion(path, parent.get('children', ())):
+                # The fingerprint still includes these bytes and names for Undo.
+                companions.add(path)
+                return
         if saved and saved['complete'] and stat.S_IFMT(saved['source'][0]) == stat.S_IFMT(mode):
             if stat.S_ISREG(mode):
                 expected = saved['digest']
@@ -119,10 +117,18 @@ def published_copy_verifier(engine, identifier, index, target):
     return verify_entry
 
 
-def is_appledouble(path):
-    """Identify a v2 companion by its entry table, never by its name alone."""
+def is_appledouble_companion(path, expected_names):
+    """Identify an extra v2 companion of an expected entry by its table."""
+    if not path.name.startswith('._') or path.name[2:] not in expected_names:
+        return False
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        return False
     with os.fdopen(open_regular(path, os.O_RDONLY), 'rb') as stream:
-        size = os.fstat(stream.fileno()).st_size
+        opened = os.fstat(stream.fileno())
+        if not os.path.samestat(info, opened) or opened.st_size != info.st_size:
+            return False
+        size = opened.st_size
         header = stream.read(26)
         if len(header) != 26 or header[:8] != b'\x00\x05\x16\x07\x00\x02\x00\x00':
             return False
@@ -365,7 +371,12 @@ def copy_file(engine, source, target):
         if sorted(child.name for child in source.iterdir()) != saved['children']:
             raise SafetyError(f'Quellordner geändert / Source folder changed: {source}')
         if exists(target):
-            if is_link(target) or not target.is_dir() or any(child.name not in saved['children'] for child in target.iterdir()):
+            if is_link(target) or not target.is_dir():
+                raise SafetyError(f'Zwischenordner geändert / Partial folder changed: {target}')
+            expected_names = set(saved['children'])
+            extra = [child for child in target.iterdir() if child.name not in expected_names]
+            if extra and (not is_windows_smb_partial(target) or
+                          any(not is_appledouble_companion(child, expected_names) for child in extra)):
                 raise SafetyError(f'Zwischenordner geändert / Partial folder changed: {target}')
         else:
             target.mkdir()

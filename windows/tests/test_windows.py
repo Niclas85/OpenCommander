@@ -339,9 +339,11 @@ def test_native_network_proof_rechecks_late_directory_entries(tmp_path, monkeypa
 
 
 @pytest.mark.parametrize('extra_kind', ['companion', 'changed', 'ordinary', 'truncated', 'unpaired'])
-def test_smb_publication_recognizes_only_verified_appledouble_companions(tmp_path, monkeypatch, extra_kind):
+@pytest.mark.parametrize('restart', [False, True])
+def test_smb_publication_recognizes_only_verified_appledouble_companions(tmp_path, monkeypatch, extra_kind, restart):
     import struct
     from opencommander import resumable_copy
+    from opencommander.operations import Cancelled
 
     source = tmp_path / 'source'
     source.mkdir()
@@ -357,16 +359,28 @@ def test_smb_publication_recognizes_only_verified_appledouble_companions(tmp_pat
     job = engine.transfers.create([source], destination, 'keep')
     monkeypatch.setattr(resumable_copy, 'needs_native_network_readback',
                         lambda path: resumable_copy.native_path(path) == resumable_copy.native_path(target))
-    monkeypatch.setattr(resumable_copy, 'is_windows_smb_partial', lambda path: path == target)
+    monkeypatch.setattr(resumable_copy, 'is_windows_smb_partial',
+                        lambda path: resumable_copy.native_path(path) == resumable_copy.native_path(target))
     record = engine.record
 
     def publish_with_extra(*args, **kwargs):
         extra.write_bytes(payload)
+        if restart:
+            engine.manual_pause = True
+            engine.pause.set()
+            engine.cancel.set()
+            engine.check_cancel()
         return record(*args, **kwargs)
 
     monkeypatch.setattr(engine, 'record', publish_with_extra)
+    if restart:
+        with pytest.raises(Cancelled):
+            engine.transfer([source], destination, job_id=job['id'])
+        engine = FileEngine(engine.state_dir)
+        saved = engine.transfers.get(job['id'])
+        assert saved['status'] == 'paused' and saved['roots'][0]['status'] == 'published'
     if extra_kind not in ('companion', 'changed'):
-        with pytest.raises(SafetyError, match='Published target does not match'):
+        with pytest.raises(SafetyError, match='Published target does not match|Partial folder changed'):
             engine.transfer([source], destination, job_id=job['id'])
         assert not FileEngine(engine.state_dir).history
         assert engine.transfers.get(job['id'])['status'] == 'blocked'
