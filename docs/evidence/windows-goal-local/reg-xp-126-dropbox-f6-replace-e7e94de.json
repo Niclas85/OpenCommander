@@ -1,0 +1,77 @@
+{
+  "case": "REG-XP-126",
+  "windows_build": "e7e94de",
+  "baseline_build": "6bf59e2",
+  "intermediate_build": "cb647c0 stopped in source cleanup when the redundant WinFsp content read failed before Undo was available.",
+  "baseline": {
+    "packaged_move_verified": {
+      "same_job_id": "f0f1c481cad8435d960de21aa3504c5c",
+      "target_source_sha256": "892a02898b7d2aede6d0842d77627379703eb77a2eb1b6208b859ca7af68b0c7",
+      "previous_ntfs_backup_sha256": "c4fee18fc9702be8fec5c838e034ca4acaa0be633910ba59249d1312754c491b",
+      "one_history_record": true,
+      "public_dropbox_source_absent": true,
+      "private_dropbox_original_id_preserved": true
+    },
+    "packaged_undo": "No previous target restored by 150-second deadline",
+    "native_undo_diagnostics": "Provider receipts and NTFS backup passed preflight. The redundant WinFsp content check stopped undo with source recovery changed or cannot be verified after 105.468 seconds in undo_preserved_source."
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "zip_sha256": "3f35e42a6e61983e0edbd59bae1aeeaaea7c21d6c667b8b4362568ea7882881b",
+  "exe_sha256": "a9ce840177c1841260910d71b595e0cbf01a5bef2a5069748a838e66b4520df9",
+  "provider": "Live Dropbox to NTFS",
+  "baseline_stage": "Native Windows Qt with package-matched modules, confirmed Replace on the existing NTFS name and saved the paused real move at 1 MiB.",
+  "pause": {
+    "job_id": "a962cbd9cc654c58b37276b061e97444",
+    "original_target_name": "QA-F6-126-Dropbox.bin",
+    "bytes": 1048576,
+    "replace_confirmed": true
+  },
+  "unpacked_exe_after_restart": {
+    "source_pane": "right Dropbox test location",
+    "resume_trigger": "Reselected the original test file and pressed F6.",
+    "observed_transfer_states": [
+      "Paused – saved · 50% · 1.0 MiB / 2.0 MiB",
+      "Completed · 100% · 2.0 MiB / 2.0 MiB"
+    ],
+    "same_durable_job_move": {
+      "id": "a962cbd9cc654c58b37276b061e97444",
+      "conflict": "replace",
+      "move": true
+    },
+    "move_outcome": {
+      "same_job_id": "a962cbd9cc654c58b37276b061e97444",
+      "target_source_sha256": "8f0c418322fe190169bd366b1bb3e6f30fef3ebd73e91e7316945a382528e6cd",
+      "previous_ntfs_backup_sha256": "c4fee18fc9702be8fec5c838e034ca4acaa0be633910ba59249d1312754c491b",
+      "one_history_record": true,
+      "public_dropbox_source_absent": true,
+      "private_dropbox_original_id_preserved": true
+    },
+    "undo_trigger": "Ctrl+Z in the unpacked Windows package",
+    "undo_outcome": {
+      "previous_ntfs_sha256_restored": true,
+      "original_dropbox_id_and_bytes_restored": true,
+      "history_empty": true
+    },
+    "independent_provider_content_check_after_undo": {
+      "independent_dropbox_content_hash": "552fedb8ecf6486b50590ad480481c64ab4a5950637f33ffa1f75e84f52f3548",
+      "original_source_sha256": "8f0c418322fe190169bd366b1bb3e6f30fef3ebd73e91e7316945a382528e6cd",
+      "bytes": 2097152
+    }
+  },
+  "cleanup": {
+    "native_window_closed_before_packaged_restart": true,
+    "packaged_window_closed": true,
+    "owned_provider_fixture_removed": true,
+    "original_provider_profile_unchanged": true
+  },
+  "test_harness_correction": "Permit the transient absence of the public NTFS destination while Undo moves the published file into private recovery and restores the displaced original.",
+  "related_windows_tests_passed": 14,
+  "remaining": "The separate live Cloud-to-Cloud variants, different account binding, and replacing the destination cloud folder are still outstanding."
+}
