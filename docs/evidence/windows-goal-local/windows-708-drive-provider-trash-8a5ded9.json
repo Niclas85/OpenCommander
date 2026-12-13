@@ -1,0 +1,53 @@
+{
+  "case": "708-TRASH-DRIVE",
+  "build": "8a5ded9",
+  "exe_sha256": "2705ca1fb6a01bbda909fe124a2035c291ee9f636e12731941e0b765c08023f8",
+  "cancel_preserved_all_original_ids": true,
+  "history_provider_receipts": 3,
+  "drive_trash_audit": true,
+  "app_tls_reply_bytes_during_trash": 70846,
+  "binary_fixture_bytes_per_file": 8388608,
+  "local_control_unchanged": true,
+  "no_recovery_directory_or_cache_payload_found": true,
+  "restored_by_google_drive": true,
+  "native_document_sha256": "6648c472e77d9c9aa92c47c53686a23e4aaed89954908cbf0184a72974233517",
+  "restored_sha256": {
+    "QA708-B-file.bin": "fc373551950fbfc3ea05d9172c0635ef7df6590c0f6f7d3fbca20419f8d5ff46",
+    "QA708-A-folder/child.bin": "24d8b09b42d93e0ccdbcb2566f5d6f3bd36d3c6deedecee1184d7bd8ef3e724a",
+    "QA708-Z-control.txt": "fef025834647807e0e094fbc3989cd700dee9c3bb6eb0bd6ce8169b7e2fa7247"
+  },
+  "provider_ids_and_parent_paths_preserved": true,
+  "child_history_unchanged_after_restart": true,
+  "both_windows_closed": true,
+  "isolated_tls_connections": 15,
+  "own_fixture_removed": true,
+  "original_profile_unchanged": true,
+  "target_window_observations": {
+    "toolbar": "Löschen",
+    "confirmation": "In den Papierkorb legen",
+    "provider_named": "Google Drive",
+    "selected_rows": [
+      "nonempty folder",
+      "8 MiB binary file",
+      "native Google Docs document"
+    ],
+    "control_excluded_from_confirmation": true,
+    "cancel_focused_by_default": true,
+    "escape_closed_without_mutation": true,
+    "only_control_after_refresh": true,
+    "history_title": "Online-Papierkorb",
+    "history_text": "3 Einträge · Beim Anbieter wiederherstellen",
+    "only_control_after_restart": true,
+    "refreshed_list_after_provider_restore": [
+      "folder",
+      "binary file",
+      "native document",
+      "control"
+    ]
+  },
+  "scope": "Direct saved Google Drive place in packaged Windows EXE; separate API audit; scoped TLS pass-through for the app.",
+  "download_evidence_scope": "Measured encrypted response bytes and inspected isolated destination, cache and recovery paths. Transport was not decrypted to classify individual requests.",
+  "prepared_fixture_cleanup": "An empty first fixture was removed after verifying its unique name and creation interval. The replaced minimized test instance never submitted the deletion and its owned fixture was removed.",
+  "independent_restore_operation": "Drive files.update, trashed=false, on known owned IDs only; binary SHA-256 and native text export verified afterward.",
+  "focused_tests_passed": 26
+}
