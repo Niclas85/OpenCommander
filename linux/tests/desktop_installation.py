@@ -1,0 +1,232 @@
+"""Exercise user installation and directory associations in a private Linux desktop."""
+
+import configparser
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+from contextlib import ExitStack
+from functools import partial
+
+import pyatspi
+
+from desktop_acceptance import click, control, expect_path, key, record, visible_file
+from desktop_drag import bounds, command, place, select_thunar_icon, start, until, visible_components, window
+
+
+PROMPT = r'^Default file manager$'
+COMMANDER = r'^OpenCommander · Linux '
+OC_DESKTOP_ID = 'opencommander.desktop'
+GIO_DEFAULT = ('from gi.repository import Gio; '
+               'app = Gio.AppInfo.get_default_for_type("inode/directory", False); '
+               'print(app.get_id() if app else "")')
+
+
+def host_command(*argv, env):
+    return subprocess.run(argv, check=True, text=True, capture_output=True, timeout=10, env=env).stdout.strip()
+
+
+def opencommander_window():
+    return until('OpenCommander main window', lambda: window(COMMANDER))
+
+
+def saved_setting(path, key):
+    settings = configparser.ConfigParser(interpolation=None)
+    settings.read(path, encoding='utf-8')
+    return settings.get('General', key, fallback=None)
+
+
+def press_button(name):
+    click(control(name, role=pyatspi.ROLE_PUSH_BUTTON)[1])
+
+
+def assert_no_new_prompt(identifier):
+    # The first-run question is scheduled after the main window becomes visible.
+    deadline = time.monotonic() + 1.5
+    while time.monotonic() < deadline:
+        assert window(COMMANDER) == identifier and not window(PROMPT), 'Unexpected first-start question'
+        time.sleep(0.1)
+
+
+def default_settings():
+    key('ctrl+comma')
+    until('location settings window', lambda: window(r'^Settings / Locations$'))
+    press_button('Default file manager …')
+    until('default file manager settings', lambda: window(PROMPT))
+
+
+def launch_from_appfinder(stack, env, output):
+    start(stack, ['xfce4-appfinder'], env, output / 'appfinder.log')
+    finder = until('Xfce Application Finder', lambda: window(r'^Application Finder'))
+    command('xdotool', 'windowactivate', '--sync', finder)
+    entry = until('application search field', lambda: next(
+        iter(visible_components('appfinder', role=pyatspi.ROLE_ENTRY)), None))
+    click(entry)
+    command('xdotool', 'type', '--clearmodifiers', 'OpenCommander')
+    application = bounds('appfinder', 'OpenCommander')
+    click(application, repeat=2)
+    return opencommander_window()
+
+
+def exercise(program, output, report, scenario):
+    with tempfile.TemporaryDirectory(prefix='OpenCommander associations ') as folder, ExitStack() as stack:
+        root = Path(folder)
+        config, data, cache, state, target = (root / name for name in
+                                               ('config', 'data', 'cache', 'state', 'Folder from desktop'))
+        for path in (config, data, cache, state, target):
+            path.mkdir()
+        marker = target / 'File in the correct folder.txt'
+        marker.write_bytes(b'desktop dispatch case\n')
+        marker_digest = hashlib.sha256(marker.read_bytes()).hexdigest()
+        env = dict(os.environ, XDG_CONFIG_HOME=str(config), XDG_DATA_HOME=str(data), XDG_CACHE_HOME=str(cache),
+                   XDG_STATE_HOME=str(state), XDG_CURRENT_DESKTOP='XFCE', DESKTOP_SESSION='xfce',
+                   QT_QPA_PLATFORM='xcb', QT_LINUX_ACCESSIBILITY_ALWAYS_ON='1', LANG='C.UTF-8')
+        host = partial(host_command, env=env)
+        settings = data / 'opencommander' / 'settings.ini'
+
+        def native_default():
+            return host('/usr/bin/python3', '-c', GIO_DEFAULT)
+
+        def set_native_default(identifier):
+            host('xdg-mime', 'default', identifier, 'inode/directory')
+            until(f'{identifier} is the GIO folder handler', lambda: native_default() == identifier)
+
+        app_dir = Path('/usr/share/applications')
+        thunar = next(path.name for path in app_dir.iterdir() if path.name.casefold() == 'thunar.desktop')
+        set_native_default(thunar)
+        installer = program.with_name('install-local.sh')
+        assert installer.is_file() and os.getuid() != 0
+        host(installer)
+        launcher = data / 'applications' / OC_DESKTOP_ID
+        assert launcher.is_file() and launcher.stat().st_uid == os.getuid()
+        assert native_default() == thunar
+        start(stack, ['openbox'], env, output / 'openbox.log')
+        until('Openbox', lambda: '_NET_SUPPORTING_WM_CHECK(WINDOW)' in
+              command('xprop', '-root', '_NET_SUPPORTING_WM_CHECK', check=False))
+
+        def launch(log):
+            start(stack, [program], env, output / log)
+            identifier = opencommander_window()
+            place(identifier, 10, 42, 1400, 780)
+            return identifier
+
+        def restart(identifier):
+            command('xdotool', 'windowactivate', '--sync', identifier)
+            key('alt+F4')
+            until('OpenCommander gracefully closed', lambda: not window(COMMANDER))
+            return launch('opencommander-restarted.log')
+
+        def open_target(identifier):
+            host('gio', 'open', target.as_uri())
+            expect_path(target)
+            visible_file(marker.name)
+            assert opencommander_window() == identifier
+            assert hashlib.sha256(marker.read_bytes()).hexdigest() == marker_digest
+
+        def install(row):
+            identifier = launch_from_appfinder(stack, env, output)
+            until('the first-start question after App Finder launch', lambda: window(PROMPT))
+            assert native_default() == thunar
+            row.update(launcher=launcher.name, uid=os.getuid(), folder_association_before=thunar,
+                       folder_association_after=native_default(), application_window=identifier)
+            press_button('No')
+
+        def first_start(row):
+            identifier = launch('opencommander.log')
+            until('first-run default manager consent', lambda: window(PROMPT))
+            accept = scenario == 'accept'
+            press_button('Yes' if accept else 'No')
+            expected = OC_DESKTOP_ID if accept else thunar
+            until('consent stored', lambda: saved_setting(settings, 'default_manager_prompted') == 'true')
+            assert native_default() == expected
+            if accept:
+                assert saved_setting(settings, 'previous_directory_handler') == thunar
+            identifier = restart(identifier)
+            assert_no_new_prompt(identifier)
+            if accept:
+                open_target(identifier)
+            else:
+                host('gio', 'open', target.as_uri())
+                thunar_window = until('Thunar displays the folder from the desktop',
+                                      lambda: window(re.escape(target.name)))
+                command('xdotool', 'windowactivate', '--sync', thunar_window)
+                key('ctrl+1')
+                select_thunar_icon(marker.name, bounds('thunar', 'Icon view'))
+                assert hashlib.sha256(marker.read_bytes()).hexdigest() == marker_digest
+            row.update(folder_association_before=thunar, folder_association_after=native_default(),
+                       folder=target.name, opened_with=expected, confirmed=accept, restarted=True,
+                       fixture_sha256=marker_digest)
+
+        def restore(row):
+            # START-10 starts with the existing native association and a user
+            # who previously declined the first-run question.
+            settings.parent.mkdir(mode=0o700)
+            settings.write_text('[General]\ndefault_manager_prompted=true\n', encoding='utf-8')
+            identifier = launch('opencommander.log')
+            assert_no_new_prompt(identifier)
+            default_settings()
+            control(f'The current default is {thunar}')
+            press_button('Make OpenCommander the default')
+            control('OpenCommander is the default for folders.')
+            assert native_default() == OC_DESKTOP_ID
+            press_button('Close')
+            open_target(identifier)
+            identifier = restart(identifier)
+            assert_no_new_prompt(identifier)
+            default_settings()
+            control('OpenCommander is the default for folders.')
+            press_button('Restore previous default')
+            control(f'The current default is {thunar}')
+            assert native_default() == thunar
+            press_button('Make OpenCommander the default')
+            control('OpenCommander is the default for folders.')
+            set_native_default('pcmanfm.desktop')
+            press_button('Restore previous default')
+            control('The default was changed outside OpenCommander.')
+            assert native_default() == 'pcmanfm.desktop'
+            row.update(initial=thunar, enabled=OC_DESKTOP_ID, restored=thunar, external_winner=native_default(),
+                       fixture_sha256=marker_digest)
+
+        case, check = {
+            'install': ('START-02', install), 'accept': ('START-03', first_start),
+            'decline': ('START-04', first_start), 'restore': ('START-10', restore),
+        }[scenario]
+        record(report, case, check)
+        identifier = window(COMMANDER)
+        if identifier:
+            screenshot = output / 'opencommander-window.png'
+            command('import', '-window', identifier, str(screenshot), check=False)
+            if screenshot.is_file():
+                report['app_screenshot_sha256'] = hashlib.sha256(screenshot.read_bytes()).hexdigest()
+
+
+def main():
+    archive, program, output = (Path(value).resolve() for value in sys.argv[1:4])
+    scenario = sys.argv[4]
+    output.mkdir(parents=True, exist_ok=True)
+    with archive.open('rb') as stream:
+        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+    revision = json.loads(program.with_name('SOURCE-REVISION.json').read_text(encoding='utf-8'))
+    report = {'commit': revision['commit'], 'package_sha256': digest, 'display': 'X11 (Xvfb + Openbox)',
+              'scenario': scenario, 'result': 'failed', 'cases': []}
+    try:
+        exercise(program, output, report, scenario)
+        if report['cases'] and all(case['result'] == 'passed' for case in report['cases']):
+            report['result'] = 'passed'
+    except Exception as error:
+        report['failure'] = str(error)
+        traceback.print_exc()
+    finally:
+        (output / 'desktop-installation.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n',
+                                                        encoding='utf-8')
+    return int(report['result'] != 'passed')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

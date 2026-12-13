@@ -206,10 +206,30 @@ def viewer_scenario(stack, env, output, report, root, identifier, left):
     command('convert', '-size', '104x82', 'xc:#2353cd', str(original))
     command('convert', '-size', '104x82', 'xc:#15a781', str(export))
     start(stack, ['ristretto', original], env, output / 'ristretto.log')
-    viewer = until('Ristretto window', lambda:
-                   next(iter(command('xdotool', 'search', '--onlyvisible', '--class', 'ristretto',
-                                     check=False).splitlines()), None))
-    place(viewer, 1166, 42, 430, 750)
+
+    def managed_viewer():
+        clients = command('xprop', '-root', '_NET_CLIENT_LIST')
+        managed = {int(value, 16) for value in re.findall(r'0x[0-9a-fA-F]+', clients)}
+        candidates = command('xdotool', 'search', '--onlyvisible', '--class', 'ristretto', check=False)
+        return next((value for value in candidates.splitlines() if int(value) in managed), None)
+
+    viewer = until('managed Ristretto window', managed_viewer)
+    place(identifier, 8, 42, 964, 750)
+    # GTK may impose its own window size. Move the managed client, then
+    # take the target from its actual on-screen geometry.
+    command('xdotool', 'windowsize', viewer, '580', '710')
+    command('xdotool', 'windowmove', viewer, '992', '42')
+
+    def viewer_point():
+        coordinates = command('xwininfo', '-id', viewer)
+        left = int(re.search(r'Absolute upper-left X:\s*(-?\d+)', coordinates)[1])
+        top = int(re.search(r'Absolute upper-left Y:\s*(-?\d+)', coordinates)[1])
+        width = int(re.search(r'Width:\s*(\d+)', coordinates)[1])
+        height = int(re.search(r'Height:\s*(\d+)', coordinates)[1])
+        center = (left + min(width, 1640 - left) // 2, top + height // 2)
+        return center if left >= 970 and center[0] < 1640 and 0 <= center[1] < 900 else None
+
+    target = until('Ristretto image area is beside OpenCommander', viewer_point)
 
     def rendered_pixels(colour):
         scratch = root / 'viewer-check.png'
@@ -222,7 +242,7 @@ def viewer_scenario(stack, env, output, report, root, identifier, left):
         row.update(source_before=manifest(left), viewer_folder_before=manifest(external))
         row['original_colour_pixels'] = until('Ristretto rendered the original image', lambda: rendered_pixels('2353CD'))
         command('xdotool', 'windowactivate', '--sync', identifier)
-        drag(row_point(export.name), (1368, 368), 'Control_L')
+        drag(row_point(export.name), target, 'Control_L')
         row['rendered_colour_pixels'] = until('Ristretto rendered the dropped image', lambda: rendered_pixels('15A781'))
         assert manifest(left) == row['source_before'] and manifest(external) == row['viewer_folder_before']
         row.update(source_after=manifest(left), viewer_folder_after=manifest(external))

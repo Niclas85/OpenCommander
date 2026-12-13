@@ -90,7 +90,7 @@ jobs:
       - name: Prepare isolated Linux desktop tests
         id: linux_desktop
         run: |
-          sudo apt-get install -y --no-install-recommends at-spi2-core imagemagick openbox python3-pyatspi ristretto thunar x11-utils xclip xdotool
+          sudo apt-get install -y --no-install-recommends at-spi2-core imagemagick openbox pcmanfm python3-pyatspi ristretto thunar x11-utils xclip xdotool xfce4-appfinder
           extracted=$(mktemp -d)
           tar -xzf linux/artifacts/OpenCommander-linux-x86_64.tar.gz -C "$extracted"
           printf 'path=%s\n' "$extracted" >> "$GITHUB_OUTPUT"
@@ -148,6 +148,28 @@ jobs:
             linux/build/desktop-acceptance/
             linux/build/desktop-exports/
             linux/artifacts/OpenCommander-linux-x86_64.verification.json
+      - name: Verify user installation and Linux folder associations
+        if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        timeout-minutes: 4
+        env:
+          EXTRACTED: ${{ steps.linux_desktop.outputs.path }}
+        run: |
+          set -o pipefail
+          installation_status=0
+          for scenario in install accept decline restore; do
+            report="linux/build/desktop-installation/$scenario"
+            mkdir -p "$report"
+            dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+              /usr/bin/python3 linux/tests/desktop_installation.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
+              "$EXTRACTED/opencommander/opencommander" "$report" "$scenario" \
+              2>&1 | tee "$report/test-driver.log" || installation_status=$?
+          done
+          exit "$installation_status"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        with:
+          name: OpenCommander-linux-installation-evidence
+          path: linux/build/desktop-installation/
       - name: Run automated Linux tests
         if: ${{ !cancelled() && steps.linux_runtime.outcome == 'success' }}
         run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
@@ -164,3 +186,4 @@ jobs:
             linux/build/desktop-drag/
             linux/build/desktop-acceptance/
             linux/build/desktop-exports/
+            linux/build/desktop-installation/
