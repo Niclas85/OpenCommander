@@ -460,6 +460,57 @@ def test_windows_smb_compare_refreshes_first_write_time_without_accepting_change
     assert rows[0][:2] == (target.name, 'equal' if stable_file else 'unreadable')
 
 
+@pytest.mark.parametrize('boundary', ['copy_record', 'final_history'])
+def test_locked_transfer_history_does_not_forget_the_published_copy(tmp_path, monkeypatch, boundary):
+    import json
+    import win32con
+    import win32file
+
+    source = tmp_path / 'source.txt'
+    source.write_bytes(b'published payload')
+    destination = tmp_path / 'destination'
+    destination.mkdir()
+    target = destination / source.name
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], destination, 'keep')
+    method = 'record' if boundary == 'copy_record' else 'finish'
+    original = getattr(engine, method)
+    history = engine.state_dir / 'history.json'
+    locked = None
+    identity = None
+
+    def hold_history(*args, **kwargs):
+        nonlocal locked, identity
+        if locked is None:
+            identity = target.stat().st_ino
+            locked = win32file.CreateFile(str(history), win32con.GENERIC_READ,
+                                          win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE,
+                                          None, win32con.OPEN_EXISTING, 0, None)
+        return original(*args, **kwargs)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(engine, method, hold_history)
+            for _ in range(2):
+                with pytest.raises(PermissionError):
+                    engine.transfer([source], destination, job_id=job['id'])
+                saved = engine.transfers.get(job['id'])
+                assert saved and saved['status'] == 'blocked'
+                assert target.stat().st_ino == identity and target.read_bytes() == source.read_bytes()
+                records = json.loads(history.read_text())['history']
+                assert sum(len(operation['records']) for operation in records) == (boundary == 'final_history')
+    finally:
+        if locked is not None:
+            locked.Close()
+
+    reopened = FileEngine(engine.state_dir)
+    reopened.transfer([source], destination, job_id=job['id'])
+    assert not reopened.transfers.jobs() and target.stat().st_ino == identity
+    assert len(reopened.history) == 1 and len(reopened.history[0]['records']) == 1
+    reopened.undo()
+    assert source.read_bytes() == b'published payload' and not target.exists()
+
+
 def test_local_directory_listing_preserves_windows_metadata(tmp_path):
     import _winapi
     import win32con

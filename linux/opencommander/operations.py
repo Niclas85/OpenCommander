@@ -595,9 +595,20 @@ class FileEngine:
             with self.history_lock:
                 if refresh is None:
                     operation['records'].append(record)
+                    try:
+                        self.save()
+                    except Exception:
+                        operation['records'].pop()
+                        raise
                 else:
+                    previous = refresh.copy()
                     refresh.update(record)
-                self.save()
+                    try:
+                        self.save()
+                    except Exception:
+                        refresh.clear()
+                        refresh.update(previous)
+                        raise
 
         check = self.check_cancel if cancellable else None
         if windows_streams:

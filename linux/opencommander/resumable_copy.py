@@ -1189,6 +1189,7 @@ def transfer(engine, identifier):
         raise Cancelled('Abgebrochen / Cancelled')
     job.pop('discard_pending', None)
     operation = None
+    history_finalization_attempted = False
     started = time.monotonic()
     move = job.get('move', False)
     try:
@@ -1451,8 +1452,15 @@ def transfer(engine, identifier):
             cleanup_completed_stage(job, root)
         if prepared_stage is not None:
             shutil.rmtree(prepared_stage)
-        engine.report_transfer('complete')
+        if job.get('errors'):
+            with engine.history_lock:
+                operation['transfer_errors'] = list(job['errors'])
+        # Keep the durable job until the history can be saved, including retries
+        # that only need to finalize a job whose roots have already completed.
+        history_finalization_attempted = True
+        engine.finish(operation)
         store.delete(identifier)
+        engine.report_transfer('complete')
         return operation
     except Cancelled:
         if engine.pause.is_set():
@@ -1483,7 +1491,7 @@ def transfer(engine, identifier):
             job['elapsed'] = job.get('elapsed', 0) + time.monotonic() - started
             store.save(job)
         engine.transfer_metrics = None
-        if operation is not None:
+        if operation is not None and not history_finalization_attempted:
             if job.get('errors'):
                 with engine.history_lock:
                     operation['transfer_errors'] = list(job['errors'])
