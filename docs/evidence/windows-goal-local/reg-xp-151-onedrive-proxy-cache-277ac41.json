@@ -1,0 +1,79 @@
+{
+  "case": "REG-XP-151",
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "277ac41",
+  "baseline": {
+    "case": "REG-XP-151",
+    "commit": "949c0f2",
+    "exe_sha256": "7fd191170bddc469145984cf34cca49dc2ee60b04ff42a368139f5e9bb308c64",
+    "scope": "Windows Qt with bytecode verified against the package. Live OneDrive and scoped loopback CONNECT proxy; TLS remains end to end.",
+    "outage_message": "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable",
+    "outage_rows_retained": false,
+    "refused_connections_after_first_listing": 1,
+    "original_profile_unchanged": true,
+    "remote_fixture_removed": true,
+    "observed_tunnels": 3,
+    "observed_rejected_connects": 1
+  },
+  "native_live": {
+    "case": "REG-XP-151",
+    "commit": "277ac41",
+    "exe_sha256": "4f4bf6c41083cfe084a5c503463875c1c85b1652db371824a1a1d18e41b7607d",
+    "scope": "Windows Qt with bytecode verified against the package. Live OneDrive and scoped loopback CONNECT proxy; TLS remains end to end.",
+    "outage_message": "Gespeicherte Dateiliste / Cached listing · 2026-12-13 17:30:53+01:00 · 2 s alt · Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+    "outage_rows_retained": true,
+    "refused_connections_after_first_listing": 1,
+    "cooldown_retries_without_new_connections": 3,
+    "fresh_list_updated_after_reconnect": true,
+    "same_job_resumed": true,
+    "bytes_received_before_outage": 1048576,
+    "checked_sha256": "2b07811057df887086f06a67edc6ebf911de8b6741156e7a2eb1416a4b8b1b2e",
+    "undo_removed_only_local_copy": true,
+    "proxy_auth_message": "Proxy-Anmeldedaten prüfen und erneut laden. / Check the proxy credentials and reload.",
+    "certificate_message": "TLS-Zertifikat konnte nicht geprüft werden. Verbindung prüfen und erneut laden. / Could not verify the TLS certificate. Check the connection and reload.",
+    "untrusted_test_proxy_certificate_rejected": true,
+    "test_window_closed": true,
+    "original_profile_unchanged": true,
+    "remote_fixture_removed": true,
+    "observed_tunnels": 13,
+    "observed_rejected_connects": 7
+  },
+  "frozen_exe_live": {
+    "case": "REG-XP-151",
+    "commit": "277ac41",
+    "exe_sha256": "4f4bf6c41083cfe084a5c503463875c1c85b1652db371824a1a1d18e41b7607d",
+    "scope": "Actual packaged Windows EXE and real isolated OneDrive over a CONNECT relay",
+    "visible_stale_list": true,
+    "visible_automatic_retry": true,
+    "visible_fresh_change": true,
+    "rejected_connects_during_outage": 1,
+    "initial_live_tls_tunnels": 4,
+    "independent_new_remote_sha256": "927543e76c23868d58c268ad12e8ea0db011a88f2fd6ec44ac3cd429ae87f9f0",
+    "local_control_sha256": "eb66bf052d8aac8e45a6ee8e0da529f3b5245c3a75a94c15a00130ec4468139e",
+    "window_closed": true,
+    "test_cloud_root_removed": true,
+    "original_profile_unchanged": true
+  },
+  "windows_automated": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "242",
+    "time": "22.387",
+    "timestamp": "2026-12-13T17:29:31.883711+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "archive": {
+    "commit": "277ac41",
+    "files": 677,
+    "zip_sha256": "360f13d161abc84fff145963537767affa96cfa308d0648429c8a6dedaf8cc73",
+    "zip_bytes": 115357965,
+    "exe_sha256": "4f4bf6c41083cfe084a5c503463875c1c85b1652db371824a1a1d18e41b7607d",
+    "manifest_sha256": "73803b0b42af8a6c7995559d711628fd8136d31b2d1104234636e045289f9463"
+  },
+  "native_screenshots_sha256": {
+    "onedrive-recovered.png": "53c86300f3cb7edf6f5ec1575b4d0113a4768cb1a282542464d285b8667810a0",
+    "onedrive-stale.png": "8bfde1804938d5bc6f2b89b023fa02d5803bf3cf5548f4d9fdab10ceaa880bd6"
+  }
+}
