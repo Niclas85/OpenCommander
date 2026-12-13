@@ -1,0 +1,71 @@
+{
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "d0869f6",
+  "flow": "Packaged app F5 twice over SMB to Windows NTFS, then Ctrl+Z",
+  "exe_sha256": "fdf9d63101c941dab681f57d22a5cfc35d617697792599548085f672d18a6a8c",
+  "initial_copy": {
+    "dirs": [
+      "Leerer Ordner",
+      "Unterordner"
+    ],
+    "files": {
+      ".qa-hidden": "cab541f874f85f6be0997201ac98ff8f886feedb29c4f50b923ae4a847b4a578",
+      "nur-alt.txt": "44866519ecce15be809e246a36309fd6415625f17b887544c9127d4f491dac15",
+      "Unterordner/leer.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Unterordner/Änderung.txt": "80d8f975e768eecac59d22a788bf8e811e51ca85e309ee47f1e821e3e58280f2"
+    }
+  },
+  "replacement_copy": {
+    "dirs": [
+      "Leerer Ordner",
+      "Unterordner"
+    ],
+    "files": {
+      ".qa-hidden": "cab541f874f85f6be0997201ac98ff8f886feedb29c4f50b923ae4a847b4a578",
+      "nur-neu.txt": "b1b8c6784e98fb26dff5ddd41bb132867b50314f810acdd1c05164c831a41866",
+      "Unterordner/leer.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Unterordner/Änderung.txt": "ebfa015966891a400bf353bdf8ef30444a71b1751e2808ef6c014db34d168d85"
+    }
+  },
+  "saved_history_items": 2,
+  "restored_destination": {
+    "dirs": [
+      "Leerer Ordner",
+      "Unterordner"
+    ],
+    "files": {
+      ".qa-hidden": "cab541f874f85f6be0997201ac98ff8f886feedb29c4f50b923ae4a847b4a578",
+      "nur-alt.txt": "44866519ecce15be809e246a36309fd6415625f17b887544c9127d4f491dac15",
+      "Unterordner/leer.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Unterordner/Änderung.txt": "80d8f975e768eecac59d22a788bf8e811e51ca85e309ee47f1e821e3e58280f2"
+    }
+  },
+  "unchanged_second_smb_source": {
+    "dirs": [
+      "Leerer Ordner",
+      "Unterordner"
+    ],
+    "files": {
+      ".qa-hidden": "cab541f874f85f6be0997201ac98ff8f886feedb29c4f50b923ae4a847b4a578",
+      "nur-neu.txt": "b1b8c6784e98fb26dff5ddd41bb132867b50314f810acdd1c05164c831a41866",
+      "Unterordner/leer.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Unterordner/Änderung.txt": "ebfa015966891a400bf353bdf8ef30444a71b1751e2808ef6c014db34d168d85"
+    }
+  },
+  "unchanged_control_sha256": "246f4887207e3ea0b7f22bd1501a857f09b975745613c395e52f989c14b029d3",
+  "test_window_closed": true,
+  "smb_fixture_removed": true,
+  "destination_filesystem": "NTFS, verified using Windows Get-Volume for C:",
+  "visible_queue": [
+    {
+      "result": "Abgeschlossen",
+      "progress_percent": 100,
+      "bytes": 34
+    },
+    {
+      "result": "Abgeschlossen",
+      "progress_percent": 100,
+      "bytes": 35
+    }
+  ]
+}
