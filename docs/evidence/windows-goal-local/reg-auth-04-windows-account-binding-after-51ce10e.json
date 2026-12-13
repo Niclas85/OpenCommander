@@ -1,0 +1,67 @@
+{
+  "case": "REG-AUTH-04",
+  "build": "Windows 0.3.25rc13 x64",
+  "package": {
+    "product_commit": "51ce10e",
+    "bundle_dir": "unpacked/OpenCommander",
+    "file_count": 683,
+    "exe_sha256": "df32b4b68f773f794d37b7b001b8a6b593e5d0d50b5d2c175626bd0ab1a9c040",
+    "zip_sha256": "e3e0447589732d8a15ebb650500cc9436321ca9db4d63bdd28d6994e22d81669",
+    "unpacked_manifest_sha256": "f9d9aa5ced89a59fd6196cf8c9d5369d773906dd12fb1a54a488cc53f99c44ea",
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "reference": "macOS Build 708, 95c069a",
+  "correction": "Private persistent binding, known token maintenance journal, and confirmation tied to the previewed provider configuration.",
+  "scope": "The unchanged EXE from the unpacked package with an isolated listing-only stub and a read-only local WinFsp mount.",
+  "provider_log": [
+    "A",
+    "B"
+  ],
+  "rejected_after_restart_before_provider_call": true,
+  "user_decline_left_listing_empty": true,
+  "stale_confirmation_left_binding_unchanged": true,
+  "fresh_confirmation_opened_second_list": true,
+  "old_binding_in_archive": true,
+  "config_unchanged_after_confirmation_sha256": "42b20ac2c0c284ab70f99718ba0736d41ec22af871c9fcc5139fe91d08483bab",
+  "local_control_sha256": "3532b6fd1c2f79126ff25123268123fb6e3c911458d6aafba53f3d15769471a3",
+  "test_windows_closed": true,
+  "test_mount_removed": true,
+  "screenshots": {
+    "approved-account-a": {
+      "path_local": "build/qa-account-binding-51ce10e/binding-probe/approved-account-a.jpeg",
+      "sha256": "4a128b9127de3352e635dfa51f2e643cd06149538c9496d59c18374512592062"
+    },
+    "blocked-account-b": {
+      "path_local": "build/qa-account-binding-51ce10e/binding-probe/blocked-account-b.jpeg",
+      "sha256": "94ad7720652ae558bb3251920b8517a192f9ab8c1eec1d8ee7dd226bcddbebd9"
+    },
+    "confirmation-dialog": {
+      "path_local": "build/qa-account-binding-51ce10e/binding-probe/confirmation-dialog.jpeg",
+      "sha256": "cba8fd404b49bb4d28d0eb750c10fd736e7e059f0da99336f269bb0e3fd00d0c"
+    },
+    "declined-account-b": {
+      "path_local": "build/qa-account-binding-51ce10e/binding-probe/declined-account-b.jpeg",
+      "sha256": "529fd4ee7e5613f05dfb90e91d569c32af7a3188f0baa5ccba92add769cfe388"
+    },
+    "stale-confirmation-rejected": {
+      "path_local": "build/qa-account-binding-51ce10e/binding-probe/stale-confirmation-rejected.jpeg",
+      "sha256": "1e5be0ede91765feb0e5d7c149d00d7116131ec2f10c2db263a004ab1115b550"
+    },
+    "accepted-account-b": {
+      "path_local": "build/qa-account-binding-51ce10e/binding-probe/accepted-account-b.jpeg",
+      "sha256": "9fadf2360d6bd31e3244371277177033c4e6257ebec5b9437acb49f3d14725b9"
+    }
+  },
+  "targeted_tests_local": "build/qa-compact-row-1ed1b4a/account-binding-targeted.xml",
+  "pending_acceptance": [
+    "Interrupt a real token replacement before and after file publication in the shipped app.",
+    "Try an existing transfer and Undo receipt after account replacement in the shipped app."
+  ]
+}
