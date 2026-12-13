@@ -42,7 +42,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Gespeicherte SMB-Orte | Server und Freigaben können unter Orte gespeichert, umbenannt, ausgeblendet und entfernt werden. Die App verbindet gespeicherte Adressen beim Öffnen erneut und fasst eine eindeutig zugeordnete Einbindung und ihre Verknüpfung zusammen. Die Linux-Paketprüfung für SERVER-12 bleibt offen. |
 | Direkte SMB-Anmeldung | Der Verbindungsdialog nimmt optional Benutzername, Domäne und Passwort entgegen. Nach einem abgelehnten Versuch ist die erneute Eingabe im selben Dialog möglich. Die Auswahl einer Freigabe nutzt denselben Anmeldekontext. Neue SMB-Verknüpfungen können das Konto ohne Passwort speichern. GVFS kann das Passwort bei gewählter Option im Desktop-Schlüsselbund speichern. Die Linux-Live-Abnahme für SERVER-08, SERVER-11 und SERVER-12 ist offen. |
 | Aufbau von Verbindungen | Wie Build 709 zeigt Qt getrennte Gruppen für Online-Konten, synchronisierte Ordner, Geräte, Laufwerke und Server. OneDrive und iCloud sind im neuen Profil direkt anwählbar. Das Serverformular öffnet über den Dialog oder Strg+K im selben Fenster. Die Verbindungsschaltfläche bleibt beim Scrollen verfügbar. |
-| Weitere Serverprotokolle | NFS und AFP verwenden GVFS. FTPS öffnet die vorhandene verifizierte Anmeldung mit explizitem TLS und übernimmt Server, Port, Benutzer und Startordner aus der Adresse. Die Linux-Live-Abnahme für SERVER-14 ist offen. |
+| Weitere Serverprotokolle | NFS und AFP verwenden GVFS. SFTP, FTP und FTPS übernehmen Server, Port, Benutzer und Startordner aus der Adresse in das Anmeldeformular. FTPS unterstützt eine eigene PEM-CA und prüft die Verbindung vor dem Speichern. Die Linux-Live-Abnahme für SERVER-07 und SERVER-14 ist offen. |
 | Direkte WebDAV-Anmeldung | Über „WebDAV-Anmeldung in OpenCommander“ prüft die App HTTPS-Adresse und Passwort oder Zugriffstoken vor dem Speichern. Der Eintrag erscheint unter Orte. Der Schlüsselbund kann die Anmeldung übernehmen. Eine neue Token-Anmeldung erhält einen eigenen Ort und übernimmt keine bestehenden Aufträge. GVFS-Verbindungen bleiben über „Netzlaufwerk verbinden“ erreichbar und werden bei eindeutig passender URL wiederverwendet. |
 | WebDAV und pCloud | Auf gewöhnlichen WebDAV-Freigaben verwendet Entfernen die Wiederherstellung auf der Freigabe. Bei erkannten pCloud-WebDAV-Orten führt die App zum Online-Ort mit Anbieter-Papierkorb. Das gilt für direkt eingerichtete und über GVFS verbundene pCloud-Freigaben. Die Linux-Live-Abnahme für SERVER-10 und SERVER-13 bleibt offen. |
 | Verbindungsstatus | Gespeicherte Cloud- und Serverprofile erscheinen bei den Geräten und Freigaben. Eine Cloud-Leseprüfung unterscheidet aktive, vorübergehend nicht erreichbare und neu anzumeldende Konten. Serverprofile und native Freigaben zeigen ihren Einbindungsstatus. „Neue Verbindung“ und „Erneut anmelden“ öffnen die Einrichtung für den ausgewählten Dienst. Die Linux-Paketprüfung für AUTH-12 bleibt offen. |
@@ -818,6 +818,22 @@ Windows-Sammlung sowie 130 Integrations- und Serverprüfungen bei acht
 plattformbedingten Überspringungen. Die Serverantworten in den Qt-Fällen
 waren simuliert. Die Desktop-Abnahme des Linux-Pakets bleibt offen.
 [Ubuntu-Paket für GVFS-Backends](https://packages.ubuntu.com/en/noble/libs/gvfs-backends)
+
+Für SERVER-07 prüfte der FTPS-Loopback-Test auf macOS mit rclone 1.75.2
+einen echten lokalen Server mit TLS auf Kontroll- und Datenverbindung. Die
+App-Routine konnte mit der gewählten PEM-CA das Verzeichnis lesen. Der
+anschliessende Download und Upload lieferten am Ziel dieselben Testbytes
+wie an der Quelle. SHA-256 des Uploads war
+`2581b06f0a4690c9fccca03f0fc1dad819407d0156ff40234163c63af64c43c0`.
+Systemvertrauen allein, fremde CA, abweichender Servername und falsches
+Passwort wurden abgewiesen. Der Austausch der gespeicherten CA-Datei
+blockierte die Wiederverbindung. FTPS verwendet die passenden TLS-Flags
+bei der Vorprüfung sowie beim Start von FUSE und WinFsp. Die 18 gezielten
+Qt-Tests und 176 Prüfungen für Server, Online-Zugriff und Integration liefen
+auf dem Mac. Die Qt-Tests umfassten den Erhalt des bisherigen Profils bei
+einer neu eingegebenen Adresse. Der echte Linux-FUSE-Mount und der
+WinFsp-Mount stehen zur Paketabnahme aus.
+[rclone FTPS und TLS-Optionen](https://rclone.org/ftp/#tls-options)
 
 ## Frühere Referenz vom 10.10.2026
 

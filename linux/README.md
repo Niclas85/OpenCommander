@@ -364,13 +364,20 @@ Mounts liegen neben dem Profil in `opencommander-online-mounts`, damit die
 Schutzregeln für Wiederherstellungsmetadaten keine Remote-Dateiaktionen blockieren.
 Mounts bleiben nach Schließen der App verfügbar; es wird keine Synchronisation gestartet.
 
-Für Server: **Einstellungen / Orte → Verbindungen verwalten → SFTP / FTP / FTPS – Passwort oder SSH-Key** oder
-in **Online-Orte** das Protokoll auswählen. Server ohne `sftp://` eingeben,
-Port (SFTP 22, FTP/FTPS 21), Benutzer und Anmeldeart wählen, dann **Verbinden und
-öffnen**. Ein optionaler Startordner begrenzt den eingebundenen Bereich; leer
-bedeutet Benutzerordner. Nach Neustart links den gespeicherten Namen öffnen.
+Öffne **Verbindungen → Mit Server verbinden …** und wähle SFTP, FTP oder FTPS.
+Eine vollständige Serveradresse übernimmt Port, Benutzer und Startordner ins
+Anmeldeformular. Bei einem Hostnamen gelten zunächst Port 22 für SFTP oder 21
+für FTP und FTPS. Wähle die Anmeldeart und anschliessend **Verbinden und öffnen**.
+Ein optionaler Startordner begrenzt den eingebundenen Bereich. Ein leeres Feld
+verwendet den Benutzerordner. Nach Neustart links den gespeicherten Namen öffnen.
 Ohne gespeicherte Zugangsdaten erscheint das vorausgefüllte Formular erneut.
 **Erneut anmelden** erlaubt Änderungen nach dem Trennen.
+
+Bei FTPS kannst du ein eigenes **CA-Zertifikat (PEM)** auswählen. Mit leerem
+Feld verwendet OpenCommander das Systemvertrauen. Die App prüft den
+Servernamen, das Zertifikat und die Anmeldung vor dem Speichern. Wurde die
+ausgewählte CA-Datei ausgetauscht, wähle die neue Datei in der Anmeldung.
+Eine neue FTPS-Adresse oder CA erhält eine eigene Verbindung.
 
 Server-Passwörter und Key-Passphrasen werden standardmäßig nur während der
 App-Sitzung gehalten. Optional speichert **Linux-Schlüsselbund** sie über

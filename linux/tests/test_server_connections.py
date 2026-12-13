@@ -59,6 +59,55 @@ def test_settings_validate_and_disable_remote_shell(tmp_path):
             server.settings('sftp', host, 22, 'alice', 'password')
     with pytest.raises(ValueError):
         server.settings('ftp', 'server', 21, 'alice', 'agent')
+    section, _ = server.settings('sftp', '::1', 22, 'alice', 'password')
+    assert section['host'] == '::1'
+
+
+def test_ftps_preflight_forwards_the_pinned_ca_and_refuses_environment_overrides(tmp_path, monkeypatch):
+    import threading
+
+    certificate = tmp_path / 'Test CA.pem'
+    monkeypatch.setattr(server, 'trusted_ca', lambda path: (str(certificate), 'a' * 64))
+    section, extra = server.settings('ftps', 'nas.example.org', 21, 'alice', 'password', directory='/Files',
+                                     ca_certificate=str(certificate))
+    profile = dict(id='oc_fixture', kind='ftps', **extra)
+    monkeypatch.setenv('RCLONE_NO_CHECK_CERTIFICATE', 'true')
+    monkeypatch.setenv('RCLONE_CONFIG_OC_FIXTURE_HOST', 'other.example.org')
+    calls = []
+
+    def run(argv, **request):
+        calls.append((argv, request))
+        if argv[1:] == ['obscure', '-']:
+            return SimpleNamespace(returncode=0, stdout='obscured-fixture')
+        return SimpleNamespace(returncode=1, stderr='530 Login incorrect fixture-password')
+
+    monkeypatch.setattr(server.subprocess, 'run', run)
+    with pytest.raises(RuntimeError, match='FTPS sign-in rejected') as failure:
+        server.check_ftps('rclone-fixture', profile, section, 'fixture-password', threading.Event())
+    assert 'fixture-password' not in str(failure.value)
+    [(obscure, secret), (listing, request)] = calls
+    assert obscure == ['rclone-fixture', 'obscure', '-'] and secret['input'] == 'fixture-password\n'
+    assert '--ca-cert' in listing and listing[listing.index('--ca-cert') + 1] == str(certificate)
+    assert all(flag in listing for flag in server.FTPS_TLS_FLAGS)
+    assert listing[-1] == 'oc_fixture:/Files' and 'fixture-password' not in listing
+    assert request['env']['RCLONE_CONFIG_OC_FIXTURE_HOST'] == 'nas.example.org'
+    assert request['env']['RCLONE_CONFIG_OC_FIXTURE_PASS'] == 'obscured-fixture'
+    assert 'RCLONE_NO_CHECK_CERTIFICATE' not in request['env']
+    assert set(section) == {'type', 'host', 'port', 'user', 'explicit_tls', 'tls', 'no_check_certificate'}
+
+    monkeypatch.setattr(server, 'trusted_ca', lambda path: (str(certificate), 'b' * 64))
+    with pytest.raises(RuntimeError, match='FTPS CA certificate is missing or changed'):
+        server.ftps_flags(profile, section)
+    with pytest.raises(RuntimeError, match='FTPS requires verified TLS'):
+        server.ftps_flags(profile, dict(section, **{'override.no_check_certificate': 'true'}))
+    assert len(calls) == 2
+
+
+def test_ftps_rejects_a_file_without_a_pem_certificate(tmp_path):
+    path = tmp_path / 'Not a certificate.pem'
+    path.write_text('Only test text.')
+    with pytest.raises(ValueError, match='readable PEM'):
+        server.settings('ftps', 'nas.example.org', 21, 'alice', 'password', ca_certificate=str(path))
 
 
 def test_reconfigure_removes_old_secrets_without_affecting_cloud(tmp_path):

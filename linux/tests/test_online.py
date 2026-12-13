@@ -219,12 +219,13 @@ def test_rclone_detection_respects_other_nested_mounts(tmp_path, monkeypatch):
 
 def test_rclone_rename_fallback_preserves_existing_target(tmp_path, monkeypatch):
     import errno
-    from opencommander import operations, provider_mounts
+    from opencommander import operations, provider_mounts, transfer_store
     class Rename:
         def __call__(self, *args): return -1
     monkeypatch.setattr(operations.ctypes, 'CDLL', lambda *args, **kwargs: SimpleNamespace(renameat2=Rename()))
     monkeypatch.setattr(operations.ctypes, 'get_errno', lambda: errno.EINVAL)
     monkeypatch.setattr(provider_mounts, 'same_mount', lambda *args: True)
+    monkeypatch.setattr(transfer_store, 'mount_identity', lambda path: None)
     source, target = tmp_path / 'source', tmp_path / 'target'
     source.write_text('original source'); target.write_text('original target')
     with pytest.raises(FileExistsError):
@@ -240,12 +241,13 @@ def test_rclone_rename_fallback_preserves_existing_target(tmp_path, monkeypatch)
 def test_rclone_rename_fails_closed_when_target_cannot_be_checked(tmp_path, monkeypatch):
     import errno
     from pathlib import Path
-    from opencommander import operations, provider_mounts
+    from opencommander import operations, provider_mounts, transfer_store
     class Rename:
         def __call__(self, *args): return -1
     monkeypatch.setattr(operations.ctypes, 'CDLL', lambda *args, **kwargs: SimpleNamespace(renameat2=Rename()))
     monkeypatch.setattr(operations.ctypes, 'get_errno', lambda: errno.EINVAL)
     monkeypatch.setattr(provider_mounts, 'same_mount', lambda *args: True)
+    monkeypatch.setattr(transfer_store, 'mount_identity', lambda path: None)
     source, target = tmp_path / 'source', tmp_path / 'target'
     source.write_text('source retained')
     real_stat = Path.lstat
@@ -304,17 +306,18 @@ def test_cloud_list_direct_metadata_and_cancellation(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match='Abgebrochen'):
         online_ui.list_cloud(main, profile, root, cancel)
     cancel.clear()
-    from opencommander.cloud_listing import CloudListings
+    from opencommander.cloud_listing import CloudError, CloudListings
     main.cloud_listings = CloudListings()  # Test a first load without a usable cached listing.
     script.write_text('#!/usr/bin/python3\nimport time\ntime.sleep(60)\n')
     with pytest.raises(RuntimeError, match='rechtzeitig'):
         online_ui.list_cloud(main, profile, root, cancel, timeout=.2)
-    main.cloud_listings = CloudListings()
-    script.write_text('#!/usr/bin/python3\nimport sys\nprint("401 unauthorized SECRET-TOKEN",file=sys.stderr)\nsys.exit(1)\n')
-    with pytest.raises(RuntimeError) as error:
-        online_ui.list_cloud(main, profile, root, cancel)
-    assert 'Anmeldung' in str(error.value)
-    assert 'SECRET-TOKEN' not in str(error.value)
+    for reply, auth, label in [('401 unauthorized', False, 'Erneut laden'), ('invalid_grant', True, 'Anmeldung abgelaufen')]:
+        main.cloud_listings = CloudListings()
+        script.write_text(f'#!/usr/bin/python3\nimport sys\nprint("{reply} SECRET-TOKEN",file=sys.stderr)\nsys.exit(1)\n')
+        with pytest.raises(CloudError, match=label) as error:
+            online_ui.list_cloud(main, profile, root, cancel)
+        assert error.value.authentication == auth and error.value.retryable != auth
+        assert 'SECRET-TOKEN' not in str(error.value)
 
 
 def test_remote_alias_detected_without_probing_provider(tmp_path, monkeypatch):
@@ -480,3 +483,43 @@ def test_webdav_mount_refuses_endpoint_changes_and_keeps_tls_enabled(tmp_path, m
     assert all(flag in command for flag in online_ui.server.WEBDAV_TLS_FLAGS)
     assert 'webdav-token' not in str(command) and 'webdav-token' not in config.read_text()
     assert env['RCLONE_CONFIG_OC_FIXTURE_BEARER_TOKEN'] == 'webdav-token'
+
+
+def test_ftps_mount_uses_the_pinned_ca_on_the_current_platform(tmp_path, monkeypatch):
+    from opencommander import provider_mounts, windows_mounts
+
+    main = SimpleNamespace(state_dir=tmp_path / 'state')
+    config = online_ui.private_config(main.state_dir)
+    certificate = tmp_path / 'Test CA.pem'
+    server = online_ui.server
+    monkeypatch.setattr(server, 'trusted_ca', lambda path: (str(certificate), 'a' * 64))
+    section, extra = server.settings('ftps', 'nas.example.org', 21, 'test', 'password',
+                                     ca_certificate=str(certificate))
+    profile = dict(id='oc_fixture', kind='ftps', **extra)
+    server.write_config(config, profile['id'], section)
+    calls = []
+
+    def launch(command, **_kwargs):
+        calls.append(command)
+        return SimpleNamespace(returncode=0)
+
+    def launch_windows(main, profile, cancel, *, security_flags):
+        calls.append(security_flags)
+        return online_ui.mount_path(main.state_dir, profile['id'])
+
+    monkeypatch.setattr(windows_mounts, 'mount_profile', launch_windows)
+    monkeypatch.setattr(online_ui.subprocess, 'run', launch)
+    monkeypatch.setattr(online_ui.shutil, 'which', lambda name: '/fixture/' + name)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: '/fixture/rclone')
+    monkeypatch.setattr(server, 'credential_environment', lambda *_: {})
+    monkeypatch.setattr(online_ui, 'remote_location', lambda path: bool(calls))
+    monkeypatch.setattr(provider_mounts, 'register', lambda path: None)
+    assert online_ui.mount_profile(main, profile, threading.Event()) == online_ui.mount_path(main.state_dir, profile['id'])
+    [command] = calls
+    assert all(flag in command for flag in server.FTPS_TLS_FLAGS)
+    assert command[command.index('--ca-cert') + 1] == str(certificate)
+
+    monkeypatch.setattr(server, 'trusted_ca', lambda path: (str(certificate), 'b' * 64))
+    with pytest.raises(RuntimeError, match='FTPS CA certificate is missing or changed'):
+        online_ui.mount_profile(main, profile, threading.Event())
+    assert calls == [command]

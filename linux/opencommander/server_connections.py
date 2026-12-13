@@ -1,10 +1,13 @@
 """Validated server settings; credentials stay outside the rclone config."""
 import base64
 import configparser
+import hashlib
+from ipaddress import IPv6Address
 import json
 import os
 from pathlib import Path
 import re
+import ssl
 import struct
 import subprocess
 import tempfile
@@ -14,18 +17,26 @@ from .desktop import host_environment
 from . import rclone_runtime
 
 SERVER_KINDS = ('sftp', 'ftp', 'ftps', 'webdav')
+DEFAULT_PORTS = {'sftp': 22, 'ftp': 21, 'ftps': 21}
 WEBDAV_TLS_FLAGS = ('--no-check-certificate=false', '--webdav-auth-redirect=false')
+FTPS_TLS_FLAGS = ('--ftp-explicit-tls=true', '--ftp-tls=false', '--no-check-certificate=false',
+                  '--ftp-no-check-certificate=false')
 
 
 class WebDAVAuthenticationError(RuntimeError):
     authentication = True
 
 
-def settings(kind, host, port, user, mode, key='', directory=''):
+def settings(kind, host, port, user, mode, key='', directory='', ca_certificate=''):
     if kind == 'webdav':
         return webdav_settings(host, user, mode)
     host, user, directory = host.strip(), user.strip(), directory.strip()
-    if kind not in SERVER_KINDS or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.:-]*', host):
+    address = host[1:-1] if host.startswith('[') and host.endswith(']') else host
+    try:
+        host = str(IPv6Address(address)) if ':' in address else host.encode('idna').decode('ascii')
+    except (UnicodeError, ValueError):
+        host = ''
+    if kind not in SERVER_KINDS or not (':' in host or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*', host)):
         raise ValueError('Server ohne Protokoll/Pfad eingeben, z. B. nas.example.org / Enter a host name only')
     if not 1 <= int(port) <= 65535 or not user or any(c in user + directory for c in '\r\n\x00'):
         raise ValueError('Benutzer, Port oder Startordner ungültig / Invalid user, port or folder')
@@ -70,9 +81,98 @@ def settings(kind, host, port, user, mode, key='', directory=''):
             section['key_use_agent'] = 'true'
     elif kind == 'ftps':
         section.update(explicit_tls='true', tls='false', no_check_certificate='false')
-    return section, {'auth_mode': mode, 'key_path': str(Path(key).expanduser().absolute()) if mode == 'key' else '',
-                     'agent_key': encrypted_openssh, 'secret_required': mode == 'password' or encrypted_openssh or encrypted_pem,
-                     'remote_directory': directory, 'server_login': True}
+    options = {'auth_mode': mode, 'key_path': str(Path(key).expanduser().absolute()) if mode == 'key' else '',
+               'agent_key': encrypted_openssh, 'secret_required': mode == 'password' or encrypted_openssh or encrypted_pem,
+               'remote_directory': directory, 'server_login': True}
+    if kind == 'ftps' and ca_certificate.strip():
+        path, digest = trusted_ca(ca_certificate.strip())
+        options.update(tls_ca_path=path, tls_ca_sha256=digest)
+    return section, options
+
+
+def trusted_ca(value):
+    try:
+        path = Path(value).expanduser()
+        if not path.is_absolute() or not path.is_file():
+            raise ValueError
+        path = path.resolve(strict=True)
+        with path.open('rb') as stream:
+            contents = stream.read(2 * 1024**2 + 1)
+        if len(contents) > 2 * 1024**2 or b'PRIVATE KEY-----' in contents:
+            raise ValueError
+        ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).load_verify_locations(cadata=contents.decode('ascii'))
+    except (OSError, RuntimeError, ValueError):
+        raise ValueError('Lesbare PEM-CA-Datei auswählen. / Select a readable PEM CA certificate.') from None
+    return str(path), hashlib.sha256(contents).hexdigest()
+
+
+def ftps_flags(profile, section):
+    if (section.get('type') != 'ftp' or section.get('explicit_tls') != 'true' or
+            section.get('tls', 'false') != 'false' or section.get('no_check_certificate', 'false') != 'false' or
+            any(key.startswith('override.') for key in section)):
+        raise RuntimeError('FTPS benötigt explizites TLS und gültige Zertifikate. / FTPS requires verified TLS.')
+    path, expected = profile.get('tls_ca_path'), profile.get('tls_ca_sha256')
+    if path is None and expected is None:
+        return FTPS_TLS_FLAGS
+    try:
+        actual_path, digest = trusted_ca(path)
+    except (TypeError, ValueError):
+        actual_path, digest = None, None
+    if not actual_path or actual_path != path or digest != expected:
+        raise RuntimeError('FTPS-CA-Datei fehlt oder wurde geändert. CA in der Anmeldung erneut auswählen. / '
+                           'The FTPS CA certificate is missing or changed. Select it again in the sign-in form.')
+    return (*FTPS_TLS_FLAGS, '--ca-cert', path)
+
+
+def ftps_identity(profile, section):
+    return (section.get('host', '').casefold(), section.get('port', '21'), section.get('user'),
+            profile.get('remote_directory', ''), profile.get('tls_ca_path'), profile.get('tls_ca_sha256'))
+
+
+def clean_rclone_environment(env):
+    return {key: value for key, value in env.items() if not key.upper().startswith('RCLONE_')}
+
+
+def obscure(executable, password, env):
+    result = subprocess.run([executable, 'obscure', '-'], input=password + '\n', capture_output=True,
+                            text=True, env=env, timeout=10)
+    if result.returncode or not result.stdout.strip():
+        raise RuntimeError('Anmeldung konnte nicht vorbereitet werden. / Could not prepare login.')
+    return result.stdout.strip()
+
+
+def check_ftps(executable, profile, section, password, cancel):
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    flags = ftps_flags(profile, section)
+    env = clean_rclone_environment(host_environment())
+    prefix = f"RCLONE_CONFIG_{profile['id'].upper()}_"
+    env.update({prefix + key.upper(): value for key, value in section.items()})
+    env[prefix + 'PASS'] = obscure(executable, password, env)
+    command = [executable, '--config', os.devnull, '--ask-password=false', *flags,
+               'lsjson', '--no-mimetype', '--no-modtime', '--contimeout', '5s', '--timeout', '8s',
+               '--low-level-retries', '1', '--retries', '1', '--', profile['id'] + ':' + profile['remote_directory']]
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    try:
+        result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.PIPE, text=True, env=env, timeout=18)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError('FTPS antwortet nicht rechtzeitig. / FTPS server timed out.') from None
+    if cancel.is_set():
+        raise RuntimeError('Abgebrochen / Cancelled')
+    if result.returncode:
+        raise ftps_error(result.stderr)
+
+
+def ftps_error(stderr):
+    error = stderr.lower()
+    if 'x509:' in error or 'certificate' in error or 'tls handshake' in error:
+        return RuntimeError('FTPS-Zertifikat konnte nicht geprüft werden. Servername und CA prüfen. / '
+                            'Could not verify the FTPS certificate. Check the server name and CA.')
+    if re.search(r'\b530\b', error) or 'login incorrect' in error:
+        return RuntimeError('FTPS-Anmeldung abgelehnt. Benutzer und Passwort prüfen. / FTPS sign-in rejected.')
+    return RuntimeError('FTPS-Ordner nicht erreichbar. Server, Port und Ordner prüfen. / FTPS folder unavailable.')
 
 
 def webdav_settings(address, user, mode):
@@ -103,18 +203,14 @@ def webdav_settings(address, user, mode):
 
 def webdav_credentials(env, executable, identifier, mode, secret):
     # Inherited rclone flags can disable TLS or add credentials/headers.
-    env = {key: value for key, value in env.items() if not key.upper().startswith('RCLONE_')}
+    env = clean_rclone_environment(env)
     prefix = f'RCLONE_CONFIG_{identifier.upper()}_'
     if not secret or any(ord(char) < 32 or ord(char) == 127 for char in secret):
         raise ValueError('Gültiges WebDAV-Passwort oder Token eingeben. / Enter a valid WebDAV password or token.')
     if mode == 'token':
         env[prefix + 'BEARER_TOKEN'] = secret
     else:
-        result = subprocess.run([executable, 'obscure', '-'], input=secret + '\n',
-                                capture_output=True, text=True, env=env, timeout=10)
-        if result.returncode or not result.stdout.strip():
-            raise RuntimeError('WebDAV-Anmeldung konnte nicht vorbereitet werden. / Could not prepare WebDAV login.')
-        env[prefix + 'PASS'] = result.stdout.strip()
+        env[prefix + 'PASS'] = obscure(executable, secret, env)
     return env
 
 
@@ -188,6 +284,8 @@ def keyring(state, identifier, action, secret=None):
 
 def credential_environment(main, profile):
     env = host_environment()
+    if profile.get('kind') == 'ftps':
+        env = clean_rclone_environment(env)
     if not profile.get('server_login'):
         return env
     secret = getattr(main, 'server_secrets', {}).get(profile['id'])
@@ -227,12 +325,8 @@ def credential_environment(main, profile):
         raise RuntimeError('SSH-Agent fehlt / SSH agent unavailable')
     elif secret:
         # Obscure only for rclone's wire format, not for persistent storage.
-        result = subprocess.run([rclone_runtime.binary(), 'obscure', '-'], input=secret + '\n',
-                                capture_output=True, text=True, env=env, timeout=10)
-        if result.returncode:
-            raise RuntimeError('Anmeldung konnte nicht vorbereitet werden / Could not prepare login')
         option = 'PASS' if mode == 'password' else 'KEY_FILE_PASS'
-        env['RCLONE_CONFIG_' + profile['id'].upper() + '_' + option] = result.stdout.strip()
+        env['RCLONE_CONFIG_' + profile['id'].upper() + '_' + option] = obscure(rclone_runtime.binary(), secret, env)
     return env
 
 

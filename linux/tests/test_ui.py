@@ -2088,10 +2088,86 @@ def test_connections_routes_ftps_to_explicit_tls_setup(window, app, monkeypatch)
     assert form.host.text() == 'nas.example.org' and form.port.value() == 2121
     assert form.user.text() == 'test-user' and form.directory.text() == '/Archive Folder'
     assert not form.secret.text()
+    assert form.ca_row.isVisible()
     settings, _ = form.values('ftps')
     assert settings['explicit_tls'] == 'true' and settings['no_check_certificate'] == 'false'
     assert settings['port'] == '2121' and settings['type'] == 'ftp'
     window.online_dialog.close()
+    dialog.close()
+
+
+def test_connections_routes_sftp_to_host_key_aware_setup(window, app, monkeypatch):
+    from opencommander import integrations
+
+    def invoke(action='list', *_args):
+        assert action == 'list'
+        return []
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    window.connect_to_server()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    dialog.address.setText('sftp://fixture@nas.example.org:2222/Backup%20Folder')
+    QTest.keyClick(dialog.address, Qt.Key_Return)
+    setup = window.online_dialog
+    assert setup.provider.currentData() == 'sftp'
+    form = setup.server_form
+    assert form.host.text() == 'nas.example.org' and form.port.value() == 2222
+    assert form.user.text() == 'fixture' and form.directory.text() == '/Backup Folder'
+    assert not form.ca_row.isVisible() and not form.secret.text()
+    assert {form.mode.itemData(index) for index in range(form.mode.count())} == {'password', 'key', 'agent'}
+    settings, _ = form.values('sftp')
+    assert Path(settings['known_hosts_file']).parts[-2:] == ('.ssh', 'known_hosts')
+    setup.close()
+    dialog.close()
+
+
+def test_ftps_setup_validates_before_saving_and_keeps_the_old_endpoint(window, app, monkeypatch):
+    from opencommander import online_ui, server_connections as server
+
+    initial_section, initial_options = server.settings('ftps', 'old.example.org', 21, 'fixture', 'password')
+    initial = dict(id='oc_original', kind='ftps', name='Old FTPS', remember_secret=True, **initial_options)
+    window.online_profiles = [initial]
+    window.online_locations()
+    dialog = window.online_dialog
+    server.write_config(dialog.config, initial['id'], initial_section)
+    dialog.edit_saved()
+    form = dialog.server_form
+    form.secret.setText('discard on host change')
+    form.host.setText('new.example.org')
+    assert not form.secret.text()
+    checks = []
+    certificate = window.state_dir.parent / 'Own CA.pem'
+    monkeypatch.setattr(server, 'trusted_ca', lambda path: (str(Path(path)), 'a' * 64))
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: window.active.directory)
+    monkeypatch.setattr(server, 'keyring', lambda *_: pytest.fail('The prior FTPS keyring entry must stay untouched'))
+
+    def verify(executable, profile, settings, password, cancel):
+        assert executable == 'rclone-fixture' and not cancel.is_set()
+        assert profile['id'] != initial['id'] and settings['host'] == 'new.example.org'
+        assert profile['tls_ca_path'] == str(certificate)
+        assert server.ftps_flags(profile, settings)[-2:] == ('--ca-cert', str(certificate))
+        checks.append(password)
+        if password == 'fixture-wrong':
+            raise server.ftps_error('530 Login incorrect')
+
+    monkeypatch.setattr(server, 'check_ftps', verify)
+    form.ca_certificate.setText(str(certificate))
+    dialog.next_button.click()
+    assert not checks and 'Passwort' in dialog.status.text()
+    form.secret.setText('fixture-wrong')
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert 'FTPS-Anmeldung abgelehnt' in dialog.status.text()
+    assert window.online_profiles == [initial] and dialog.config.read_text().count('[oc_') == 1
+    form.secret.setText('fixture-right')
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending and len(window.online_profiles) == 2)
+    assert checks == ['fixture-wrong', 'fixture-right'] and window.online_profiles[0] == initial
+    [updated] = [row for row in window.online_profiles if row['id'] != initial['id']]
+    assert updated['tls_ca_sha256'] == 'a' * 64 and updated['tls_ca_path'] == str(certificate)
+    assert 'fixture-right' not in dialog.config.read_text() and 'old.example.org' in dialog.config.read_text()
     dialog.close()
 
 

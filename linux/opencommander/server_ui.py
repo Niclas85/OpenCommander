@@ -41,6 +41,20 @@ class ServerForm(QWidget):
         browse.clicked.connect(self.browse)
         row.addWidget(browse)
         form.addRow('SSH-Key', self.key_row)
+        self.ca_row = QWidget()
+        ca_layout = QHBoxLayout(self.ca_row)
+        ca_layout.setContentsMargins(0, 0, 0, 0)
+        self.ca_certificate = QLineEdit()
+        self.ca_certificate.setPlaceholderText('System-Zertifikate verwenden' if de else 'Use system certificates')
+        ca_layout.addWidget(self.ca_certificate)
+        choose_ca = QPushButton('Auswählen …' if de else 'Browse …')
+        choose_ca.clicked.connect(self.browse_ca)
+        ca_layout.addWidget(choose_ca)
+        form.addRow('CA-Zertifikat (PEM)' if de else 'CA certificate (PEM)', self.ca_row)
+        self.directory = QLineEdit()
+        self.directory.setPlaceholderText('Leer = Benutzerordner; z. B. /volume1/Daten' if de else
+                                          'Empty = home directory; e.g. /data')
+        form.addRow('Startordner' if de else 'Initial folder', self.directory)
         self.secret = QLineEdit()
         self.secret.setEchoMode(QLineEdit.Password)
         self.secret_label = 'Passwort / Key-Passphrase' if de else 'Password / key passphrase'
@@ -52,14 +66,11 @@ class ServerForm(QWidget):
                                   'Save password/passphrase in Windows Credential Manager')
         self.remember = QCheckBox(self.storage_label)
         form.addRow(self.remember)
-        self.directory = QLineEdit()
-        self.directory.setPlaceholderText('Leer = Benutzerordner; z. B. /volume1/Daten' if de else
-                                          'Empty = home directory; e.g. /data')
-        form.addRow('Startordner' if de else 'Initial folder', self.directory)
-        for field in (self.host, self.port, self.user, self.mode, self.key, self.secret, self.directory):
+        for field in (self.host, self.port, self.user, self.mode, self.key, self.ca_certificate, self.secret, self.directory):
             field.setMinimumHeight(34)
-        self.host.textChanged.connect(self.clear_webdav_credentials)
-        self.user.textChanged.connect(self.clear_webdav_credentials)
+        for field in (self.host, self.user, self.ca_certificate, self.directory):
+            field.textChanged.connect(self.clear_endpoint_credentials)
+        self.port.valueChanged.connect(self.clear_endpoint_credentials)
         self.mode.currentIndexChanged.connect(self.authentication_changed)
         self.authentication_changed()
 
@@ -68,9 +79,17 @@ class ServerForm(QWidget):
         if path:
             self.key.setText(path)
 
+    def browse_ca(self):
+        title = 'Vertrauenswürdiges CA-Zertifikat auswählen' if self.owner.de else 'Select trusted CA certificate'
+        path, _ = QFileDialog.getOpenFileName(self, title, str(Path.home()), 'PEM (*.pem *.crt *.cer)')
+        if path:
+            self.ca_certificate.setText(path)
+
     def authentication_changed(self):
         mode = self.mode.currentData()
-        self.clear_webdav_credentials()
+        self.clear_endpoint_credentials()
+        self.ca_row.setVisible(self.profile_kind == 'ftps')
+        self.layout().labelForField(self.ca_row).setVisible(self.profile_kind == 'ftps')
         self.key_row.setVisible(mode == 'key')
         self.layout().labelForField(self.key_row).setVisible(mode == 'key')
         self.secret.setEnabled(mode != 'agent')
@@ -86,8 +105,8 @@ class ServerForm(QWidget):
             self.secret.clear()
             self.remember.setChecked(False)
 
-    def clear_webdav_credentials(self):
-        if self.profile_kind == 'webdav':
+    def clear_endpoint_credentials(self):
+        if self.profile_kind in ('webdav', 'ftps'):
             self.secret.clear()
             self.secret.setPlaceholderText('')
             self.remember.setChecked(False)
@@ -98,6 +117,7 @@ class ServerForm(QWidget):
             self.existing_secret = False
             self.secret.clear()
             self.secret.setPlaceholderText('')
+            self.ca_certificate.clear()
         self.profile_kind = kind
         webdav = kind == 'webdav'
         options = ('password', 'key', 'agent') if kind == 'sftp' else ('password', 'token') if webdav else ('password',)
@@ -114,8 +134,17 @@ class ServerForm(QWidget):
         for field in (self.port, self.directory):
             field.setVisible(not webdav)
             self.layout().labelForField(field).setVisible(not webdav)
-        self.port.setValue(22 if kind == 'sftp' else 21)
+        self.port.setValue(server.DEFAULT_PORTS.get(kind, 21))
         self.authentication_changed()
+
+    def reset(self):
+        self.identifier = None
+        self.existing_secret = False
+        self.loaded_mode = None
+        for field in (self.host, self.user, self.key, self.ca_certificate, self.directory, self.secret):
+            field.clear()
+        self.secret.setPlaceholderText('')
+        self.remember.setChecked(False)
 
     def load(self, profile):
         parser = configparser.ConfigParser(interpolation=None)
@@ -123,13 +152,14 @@ class ServerForm(QWidget):
         section = parser[profile['id']]
         self.identifier = profile['id']
         self.host.setText(section.get('url', '') if profile['kind'] == 'webdav' else section.get('host', ''))
-        self.port.setValue(section.getint('port', 22 if profile['kind'] == 'sftp' else 21))
+        self.port.setValue(section.getint('port', server.DEFAULT_PORTS.get(profile['kind'], 21)))
         self.user.setText(section.get('user', ''))
         mode = profile.get('auth_mode', 'key' if section.get('key_file') else
                            'agent' if section.getboolean('key_use_agent', False) else 'password')
         self.mode.setCurrentIndex(self.mode.findData(mode))
         self.loaded_mode = mode
         self.key.setText(profile.get('key_path', section.get('key_file', '')))
+        self.ca_certificate.setText(profile.get('tls_ca_path', ''))
         self.directory.setText(profile.get('remote_directory', ''))
         self.secret.clear()
         self.existing_secret = bool(profile.get('remember_secret'))
@@ -138,4 +168,4 @@ class ServerForm(QWidget):
 
     def values(self, kind):
         return server.settings(kind, self.host.text(), self.port.value(), self.user.text(),
-                               self.mode.currentData(), self.key.text(), self.directory.text())
+                               self.mode.currentData(), self.key.text(), self.directory.text(), self.ca_certificate.text())

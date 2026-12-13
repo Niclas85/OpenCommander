@@ -353,15 +353,14 @@ def _mount_profile(main, profile, cancel):
         expected, _ = server.webdav_settings(profile['webdav_url'], profile['webdav_user'], profile['auth_mode'])
         if dict(section) != expected or profile.get('remote_directory'):
             raise RuntimeError('Gespeichertes WebDAV-Profil wurde geändert. / Saved WebDAV configuration changed.')
-    if profile['kind'] == 'ftps' and (section.get('explicit_tls') != 'true' or
-                                     section.get('tls', 'false') == 'true' or
-                                     section.get('no_check_certificate', 'false') == 'true'):
-        raise RuntimeError('FTPS benötigt explizites TLS und gültige Zertifikate / FTPS requires verified TLS')
+    security_flags = server.WEBDAV_TLS_FLAGS if webdav else ()
+    if profile['kind'] == 'ftps':
+        security_flags = server.ftps_flags(profile, section)
     if profile['kind'] == 'sftp' and section.get('known_hosts_file') != str(Path.home() / '.ssh/known_hosts'):
         raise RuntimeError('SSH benötigt geprüfte Hostschlüssel / SSH requires verified host keys')
     if os.name == 'nt':
         from .windows_mounts import mount_profile as windows_mount
-        return windows_mount(main, profile, cancel)
+        return windows_mount(main, profile, cancel, security_flags=security_flags)
     mount = mount_path(main.state_dir, profile['id'])
     if remote_location(mount):
         from .provider_mounts import register
@@ -380,7 +379,6 @@ def _mount_profile(main, profile, cancel):
     env = server.credential_environment(main, profile)
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
-    security_flags = server.WEBDAV_TLS_FLAGS if webdav else ()
     result = subprocess.run([executable, '--config', str(config), *security_flags, 'mount', profile['id'] + ':' + profile.get('remote_directory', ''), str(mount),
                              '--daemon', '--daemon-wait', '15s', '--vfs-cache-mode', 'off',
                              '--dir-cache-time', '5s', '--contimeout', '10s', '--timeout', '20s',
@@ -391,6 +389,8 @@ def _mount_profile(main, profile, cancel):
     if result.returncode or not remote_location(mount):
         if result.returncode and webdav:
             raise server.webdav_error(result.stderr.decode('utf-8', errors='replace'))
+        if result.returncode and profile['kind'] == 'ftps':
+            raise server.ftps_error(result.stderr.decode('utf-8', errors='replace'))
         if result.returncode and profile['kind'] in CLOUD_KINDS:
             from .cloud_listing import provider_error
             stderr = getattr(result, 'stderr', b'').decode('utf-8', errors='replace')
@@ -576,20 +576,15 @@ class OnlineDialog(QDialog):
         self.profile = None
         self.connected_profile_id = None
         self.editing_profile = None
-        self.server_form.identifier = None
-        self.server_form.existing_secret = False
-        self.server_form.secret.clear()
-        self.server_form.secret.setPlaceholderText('')
+        self.server_form.reset()
         self.answer.clear()
         self.answer.hide()
         self.status.clear()
         if kind is not None:
             self.provider.setCurrentIndex(self.provider.findData(kind))
         self.provider_changed()
-        if self.provider.currentData() == 'webdav':
+        if self.provider.currentData() in server.SERVER_KINDS:
             self.name.clear()
-            self.server_form.host.clear()
-            self.server_form.user.clear()
             self.server_form.mode.setCurrentIndex(self.server_form.mode.findData('password'))
 
     def reload(self, select_id=None):
@@ -769,6 +764,15 @@ class OnlineDialog(QDialog):
                 self.status.setText('Dieser WebDAV-Zugang ist bereits gespeichert. Wähle «Öffnen» oder «Erneut anmelden».'
                                     if self.de else 'This WebDAV connection is already saved. Choose Open or Sign in again.')
                 return
+        elif kind == 'ftps' and self.server_form.identifier:
+            current = next((row for row in self.main.online_profiles if row['id'] == profile['id']), None)
+            parser = configparser.ConfigParser(interpolation=None)
+            parser.read(self.config)
+            if (current is None or not parser.has_section(profile['id']) or
+                    server.ftps_identity(current, parser[profile['id']]) != server.ftps_identity(profile, section)):
+                profile['id'] = 'oc_' + uuid.uuid4().hex
+                profile['name'] += ' (neue Anmeldung)' if self.de else ' (new sign-in)'
+                existing_secret = False
         if remote_location(mount_path(self.main.state_dir, profile['id'])):
             self.status.setText('Vor Änderungen an der Anmeldung bitte Trennen wählen / Disconnect before editing login')
             return
@@ -794,6 +798,9 @@ class OnlineDialog(QDialog):
                 if webdav:
                     executable = rclone_runtime.ensure_cloud_backend(self.cancel)
                     server.check_webdav(executable, profile, section, password, self.cancel)
+                elif kind == 'ftps':
+                    executable = rclone_runtime.binary() or rclone_runtime.ensure_cloud_backend(self.cancel)
+                    server.check_ftps(executable, profile, section, password, self.cancel)
                 if remember:
                     server.keyring(self.main.state_dir, profile['id'], 'store', password)
                 elif existing_secret:

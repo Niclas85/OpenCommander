@@ -82,7 +82,7 @@ def discover():
     return result
 
 
-def mount_profile(main, profile, cancel):
+def mount_profile(main, profile, cancel, *, security_flags=()):
     from . import rclone_runtime, server_connections
     from .online_ui import mount_path, private_config
     from .provider_mounts import register
@@ -118,7 +118,7 @@ def mount_profile(main, profile, cancel):
     password = secrets.token_urlsafe(32)
     env = server_connections.credential_environment(main, profile)
     env.update(RCLONE_RC_USER='OpenCommander', RCLONE_RC_PASS=password)
-    command = [binary, '--config', str(config), 'mount', remote, str(root),
+    command = [binary, '--config', str(config), *security_flags, 'mount', remote, str(root),
                '--vfs-cache-mode', 'off', '--dir-cache-time', '5s', '--contimeout', '10s', '--timeout', '20s',
                '--low-level-retries', '2', '--retries', '1', '--rc', '--rc-addr', f'127.0.0.1:{port}']
     if cancel.is_set():

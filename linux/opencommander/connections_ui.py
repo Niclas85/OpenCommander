@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListW
                               QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar,
                               QComboBox, QMenu, QCheckBox, QFormLayout, QWidget, QScrollArea, QSizePolicy, QStyle,
                               QStyledItemDelegate)
-from . import cloud_listing, integrations, rclone_runtime
+from . import cloud_listing, integrations, rclone_runtime, server_connections
 from .controls import ActionRow, size_desktop_dialog
 from .cloud_config import CLOUD_KINDS, CloudSetupError, validate
 from .cloud_trash import environment, relative_path
@@ -619,6 +619,7 @@ class ConnectionsDialog(QDialog):
         self.remember.setVisible(os.name != 'nt' and bool(uri and smb_location(uri)))
         label = (self.t('Freigaben durchsuchen', 'Browse shares') if browse else
                  self.t('FTPS-Anmeldung …', 'FTPS sign-in …') if address.scheme == 'ftps' else
+                 self.t('Serveranmeldung …', 'Server sign-in …') if address.scheme in ('sftp', 'ftp') else
                  self.t('Netzlaufwerk verbinden', 'Connect network location'))
         self.connect_button.setText(label)
 
@@ -638,19 +639,19 @@ class ConnectionsDialog(QDialog):
             dialog.activateWindow()
             dialog.server_form.user.setFocus()
 
-    def open_ftps_setup(self, uri):
+    def open_server_setup(self, uri):
         address = urlsplit(uri)
         host, user, path = address.hostname, unquote(address.username or ''), unquote(address.path)
-        if any(ord(char) < 32 or ord(char) == 127 for char in user + path):
+        if address.query or address.fragment or any(ord(char) < 32 or ord(char) == 127 for char in user + path):
             self.status.setText(self.t('Ungültiges Zeichen in der Adresse.', 'Invalid character in the address.'))
             return
         self.main.online_locations()
         dialog = self.main.online_dialog
         if not dialog.pending:
-            dialog.start_new('ftps')
+            dialog.start_new(address.scheme)
             form = dialog.server_form
             form.host.setText(host)
-            form.port.setValue(address.port or 21)
+            form.port.setValue(address.port or server_connections.DEFAULT_PORTS[address.scheme])
             form.directory.setText(path)
             form.user.setText(user)
             (form.secret if user else form.user).setFocus()
@@ -681,8 +682,8 @@ class ConnectionsDialog(QDialog):
         except ValueError as error:
             self.status.setText(str(error))
             return
-        if urlsplit(uri).scheme == 'ftps':
-            self.open_ftps_setup(uri)
+        if urlsplit(uri).scheme in server_connections.DEFAULT_PORTS:
+            self.open_server_setup(uri)
             return
         if os.name != 'nt':
             share = self.shares.currentData()
