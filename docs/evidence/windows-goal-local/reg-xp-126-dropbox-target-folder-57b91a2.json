@@ -1,0 +1,112 @@
+{
+  "case": "REG-XP-126",
+  "build": "Windows 0.3.25rc13 x64 / 57b91a2",
+  "expected": "Block a resumed copy if the direct Dropbox target folder has a different provider ID. Resume the same job after restoring the original folder.",
+  "status": "Passed for the destination-folder substitution variant",
+  "test_method": [
+    "Pause the local-to-Dropbox copy after 1 MiB in a native Qt window running verified packaged code.",
+    "Use Dropbox to rename the original folder out of the way and copy all visible objects including the private checkpoint into a distinct folder with the old name.",
+    "Verify copied names and provider hashes from Dropbox independently. Execute the persisted copy in the unpacked Windows EXE by changing its saved status from manually paused to automatically queued.",
+    "Restore the original target ID and launch the Windows EXE with the same queued job a second time. Compare the new Dropbox file hash with the hash computed from local content and verify the two previous files."
+  ],
+  "baseline": {
+    "paused": {
+      "id": "369090e0952a4d769ce4c31c83acbaca",
+      "bytes": 1048576,
+      "target": "QA126-Upload (2).bin",
+      "provider_folder_binding_saved": false
+    },
+    "replacement": {
+      "different_folder_id": true,
+      "provider_listing_includes_full_private_checkpoint": true,
+      "same_names_and_content_hashes": true
+    },
+    "replacement-launch": {
+      "pid": 31280,
+      "id": "369090e0952a4d769ce4c31c83acbaca",
+      "exe_sha256": "a9ce840177c1841260910d71b595e0cbf01a5bef2a5069748a838e66b4520df9"
+    },
+    "replacement-result": {
+      "published_into_replacement": true,
+      "blocked": false,
+      "same_job_preserved": false,
+      "folder_identity_diagnostic": false,
+      "replacement_contents_unchanged": false,
+      "history_count": 1
+    },
+    "proof": {
+      "test_windows_closed": true,
+      "owned_cloud_folders_removed": true,
+      "existing_profile_unchanged": true
+    }
+  },
+  "verified_retest": {
+    "paused": {
+      "id": "7583f247db7446edad84df601b176d54",
+      "bytes": 1048576,
+      "target": "QA126-Upload (2).bin",
+      "provider_folder_binding_saved": true
+    },
+    "replacement": {
+      "different_folder_id": true,
+      "provider_listing_includes_full_private_checkpoint": true,
+      "same_names_and_content_hashes": true
+    },
+    "replacement-launch": {
+      "pid": 7616,
+      "id": "7583f247db7446edad84df601b176d54",
+      "exe_sha256": "a3ecc51948883ae1d5371b20bba85dede7c58b681e3a10c5dc6e6fd9e563872b"
+    },
+    "replacement-result": {
+      "published_into_replacement": false,
+      "blocked": true,
+      "same_job_preserved": true,
+      "folder_identity_diagnostic": true,
+      "replacement_contents_unchanged": true,
+      "history_count": 0
+    },
+    "proof": {
+      "test_windows_closed": true,
+      "owned_cloud_folders_removed": true,
+      "existing_profile_unchanged": true
+    },
+    "restored-launch": {
+      "pid": 10804,
+      "same_id": "7583f247db7446edad84df601b176d54"
+    },
+    "restored-complete": {
+      "same_job_id": "7583f247db7446edad84df601b176d54",
+      "original_folder_id_restored": true,
+      "files_verified": true,
+      "source_sha256": "41ec5eb954acc23d0af793bd2a96334e5d9d5b46c0918749cd8158a1d918e68e",
+      "original_collision_preserved": true
+    }
+  },
+  "automated_windows_tests": {
+    "passed": 84,
+    "excluded_after_environment_error": [
+      "test_completed_files_in_folder_are_verified_not_recopied (WinError 1314 while creating a symlink)",
+      "test_legacy_unknown_original_or_symlink_requires_inspection[symlink] (WinError 1314 while creating a symlink)"
+    ]
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "package_archive": {
+    "commit": "57b91a2",
+    "files": 677,
+    "zip_sha256": "a351d4ddb7fc213013b0eecbadc2573b7c0f3a9ecdf60df515fe88f904a7ffb0",
+    "zip_bytes": 115365862,
+    "exe_sha256": "a3ecc51948883ae1d5371b20bba85dede7c58b681e3a10c5dc6e6fd9e563872b",
+    "manifest_sha256": "8323e98ec425d5372d3727eaf3cb13bf337bb1655c536cc423dc41f8afb4d60d"
+  },
+  "remaining_variants": [
+    "Different Dropbox account",
+    "Full visible Dropbox to NTFS F5 after restart"
+  ]
+}
