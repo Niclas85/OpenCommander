@@ -1,0 +1,75 @@
+{
+  "case": "708-TRASH-ONEDRIVE",
+  "build": "8a5ded9",
+  "exe_sha256": "2705ca1fb6a01bbda909fe124a2035c291ee9f636e12731941e0b765c08023f8",
+  "mixed_trash_graph_status": {
+    "QA708-Filesample.bin": 404,
+    "QA708-Folder-1": 200,
+    "QA708-Folder-2": 200,
+    "QA708-Folder-3": 200,
+    "QA708-Folder-4": 200,
+    "QA708-Folder-5": 404,
+    "QA708-Z-Control.txt": 200
+  },
+  "app_tls_bytes_mixed_trash": 76900,
+  "mixed_restore_http_status": {
+    "QA708-Filesample.bin": 200,
+    "QA708-Folder-5": 200
+  },
+  "mixed_restored_hashes": {
+    "QA708-Filesample.bin": "a5c0f1d1b373ec8d1caba2f581ad625f9dde5e08edf9aeb442f468eb0b6e38ed",
+    "QA708-Folder-5/Child.bin": "86492b86d101bc4ee1bd43c9c6cae19f60762cb99169f03467f3126e3c49078e"
+  },
+  "five_folder_trash_graph_status": {
+    "QA708-Filesample.bin": 200,
+    "QA708-Folder-1": 404,
+    "QA708-Folder-2": 404,
+    "QA708-Folder-3": 404,
+    "QA708-Folder-4": 404,
+    "QA708-Folder-5": 404,
+    "QA708-Z-Control.txt": 200
+  },
+  "app_tls_bytes_five_folder_trash": 168980,
+  "five_folder_restore_http_status": {
+    "QA708-Folder-1": 200,
+    "QA708-Folder-2": 200,
+    "QA708-Folder-3": 200,
+    "QA708-Folder-4": 200,
+    "QA708-Folder-5": 200
+  },
+  "restored_sha256": {
+    "QA708-Filesample.bin": "a5c0f1d1b373ec8d1caba2f581ad625f9dde5e08edf9aeb442f468eb0b6e38ed",
+    "QA708-Z-Control.txt": "23bd750ed77e6752f84cef2712c90c0baea7b6dffd8d0b7667b8501d0eda74e9",
+    "QA708-Folder-1/Child.bin": "bf52787a0b34cf18bb631a6324b77c6e93660a4966217267f86de61cb79c82bb",
+    "QA708-Folder-2/Child.bin": "3857b7d8325afc46a8f9ad816de8c439f5bda43b44bbd2f97099bee85cbb6488",
+    "QA708-Folder-3/Child.bin": "81a7d4649b177afba08fdbad28eaabb4d31cd93153eb00438a3d5a27cdcd44cc",
+    "QA708-Folder-4/Child.bin": "35edd2133d4ff446b16918d28272df9e897490425d5939954a2947c86e475b8b",
+    "QA708-Folder-5/Child.bin": "86492b86d101bc4ee1bd43c9c6cae19f60762cb99169f03467f3126e3c49078e"
+  },
+  "cancel_verified": true,
+  "control_unchanged": true,
+  "history_records": [
+    2,
+    5
+  ],
+  "original_ids_including_children_preserved": true,
+  "local_target_and_recovery_paths_unchanged": true,
+  "both_test_windows_closed": true,
+  "isolated_tls_connections": 33,
+  "own_provider_fixture_removed": true,
+  "original_profile_unchanged": true,
+  "packaged_app_observations": {
+    "toolbar": "Löschen",
+    "confirmation": "In den Papierkorb legen",
+    "provider_named": "OneDrive",
+    "mixed_dialog_exactly_two_test_objects": true,
+    "cancel_left_all_seven_visible": true,
+    "five_folder_dialog_summary": "5 ausgewählt with three names and (+2)",
+    "binary_file_and_control_visible_after_deleting_folders": true,
+    "same_two_files_after_restart_before_restore": true,
+    "reopened_all_seven_entries_after_explicit_refresh": true
+  },
+  "scope": "Direct saved OneDrive Personal place in packaged Windows EXE with independent Microsoft Graph audit and restore.",
+  "data_transfer_evidence_scope": "Encrypted response byte counts from the isolated application proxy, plus unchanged local destination and no recovery location or cached content payload.",
+  "focused_tests_passed": 23
+}
