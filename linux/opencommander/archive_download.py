@@ -1,5 +1,6 @@
 """Read listed online archive versions into private staging before extraction."""
 from pathlib import Path
+from dataclasses import dataclass
 import subprocess
 import tempfile
 import time
@@ -10,12 +11,34 @@ from libarchive.exception import ArchiveError
 from . import cloud_trash, google_documents
 from .external_cloud import root_for, remote_for
 from .operations import ARCHIVE_LIMIT, ARCHIVE_MAX_BYTES, Cancelled, SafetyError
+from .archives import archive_identity
 from .platform_support import validate_component
 from .transfer_store import verify_drop
 
 
 DOWNLOAD_FAILED = 'Online-Archiv konnte nicht geladen werden. / Could not download the online archive.'
 READ_ERRORS = (OSError, ValueError, RuntimeError, SafetyError, BadZipFile, ArchiveError)
+
+
+@dataclass(frozen=True)
+class OnlineArchiveView:
+    origin: Path
+    path: Path
+    stamp: tuple
+    cache: tempfile.TemporaryDirectory
+
+
+def open_view(main, profile, entry, engine):
+    validate_component(entry.name)
+    cache = tempfile.TemporaryDirectory(prefix='opencommander-archive-view-', ignore_cleanup_errors=True)
+    try:
+        path = Path(cache.name) / entry.name
+        version = listed_version(main, profile, entry)
+        download(version, path, engine, still_selected=lambda: cloud_trash.location(main, entry.path) == profile)
+        return OnlineArchiveView(entry.path, path, archive_identity(path), cache)
+    except Exception:
+        cache.cleanup()
+        raise
 
 
 def listed_version(main, profile, entry):

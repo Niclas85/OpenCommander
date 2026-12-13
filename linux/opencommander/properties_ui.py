@@ -22,7 +22,8 @@ from .platform_support import native_path
 
 
 def archive_properties(entry):
-    data = dict(name=entry.name, path=f'{entry.path}!/{entry.member}', directory=entry.directory,
+    origin = entry.archive_view.origin if entry.archive_view else entry.path
+    data = dict(name=entry.name, path=f'{origin}!/{entry.member}', directory=entry.directory,
                 archive_format=archive_format(entry.path), readonly=True, write=False)
     with archive_snapshot(entry.path, entry.archive_stamp) as (archive, _):
         entries = checked_members(archive)

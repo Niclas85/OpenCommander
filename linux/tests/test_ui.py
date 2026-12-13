@@ -1215,7 +1215,7 @@ def test_pdf_preview_renders_and_releases_its_copy(window, app, monkeypatch, pre
                if pane.entry_at(pane.proxy.index(row, 0)).name == preview_pdf.name)
     window.activate(pane)
     pane.table.setFocus()
-    pane.table.selectRow(row)
+    pane.table.selectionModel().select(pane.proxy.index(row, 0), QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
     QTest.keyClick(pane.table, Qt.Key_Space)
     wait(app, lambda: hasattr(window, 'preview_dialog') and window.preview_dialog.findChild(PdfPreview))
     dialog = window.preview_dialog
@@ -3209,6 +3209,163 @@ def test_toolbar_extract_only_for_archive_and_no_folder_button(window, app):
     pane.open_entry(pane.selected()[0])
     wait(app, lambda: pane.archive == path and pane.proxy.rowCount() == 1)
     assert extract.isVisible()
+
+
+@pytest.mark.parametrize('case', ['browse', 'queue', 'cancel', 'unreadable'])
+def test_cloud_archive_opens_verified_snapshot_in_current_pane(window, app, monkeypatch, case):
+    from hashlib import sha256
+    from io import BytesIO
+    from types import SimpleNamespace
+    import subprocess
+    import threading
+    import zipfile
+    from PySide6.QtWidgets import QTextEdit
+    from opencommander import archive_download, cloud_trash, online_ui, resumable_copy, transfer_store, ui
+    from opencommander.filesystem import Entry
+
+    def archive(text):
+        stream = BytesIO()
+        with zipfile.ZipFile(stream, 'w') as output:
+            output.writestr('Folder/Readme.txt', text)
+        return stream.getvalue()
+
+    left, right = window.panes
+    initial = left.directory
+    profile = dict(id='oc_browser', name='OneDrive test', kind='onedrive')
+    target_profile = dict(id='oc_destination', name='Dropbox test', kind='dropbox')
+    window.online_profiles = [profile, target_profile] if case == 'queue' else [profile]
+    window.save_online_profiles()
+    source = online_ui.mount_path(window.state_dir, profile['id'])
+    origin = source / 'Game.zip'
+    destination = online_ui.mount_path(window.state_dir, target_profile['id'])
+    destination.mkdir(parents=True)
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_browser]\ntype = onedrive\n[oc_destination]\ntype = dropbox\n')
+    data = b'not a ZIP file' if case == 'unreadable' else archive(b'original cloud bytes')
+    row = dict(Name=origin.name, Path=origin.name, ID='version-a', Size=len(data), IsDir=False,
+               Hashes={'sha256': sha256(data).hexdigest()})
+
+    def list_cloud(_main, selected, _directory, _cancel):
+        if selected['id'] != profile['id']:
+            return []
+        proof = cloud_trash.configuration_digest(config, 'oc_browser:', 'onedrive')
+        return [Entry(origin.name, origin, False, row['Size'], cloud_stamp=cloud_trash.selection_stamp(proof, row))]
+
+    reachable = True
+    normal_location = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path).is_relative_to(destination) or
+                        (reachable and Path(path).is_relative_to(source)) or normal_location(path))
+    monkeypatch.setattr(online_ui, 'list_cloud', list_cloud)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query',
+                        lambda command, *_args, **_kwargs: [row] if command[-1] == 'oc_browser:' else [])
+    if case == 'queue':
+        local_mount = transfer_store.mount_identity
+        identity = dict(root=str(destination), filesystem='fuse.rclone', device='oc_destination:')
+        def mount_for(path):
+            return identity if Path(path).is_relative_to(destination) else local_mount(path)
+        monkeypatch.setattr(transfer_store, 'mount_identity', mount_for)
+        monkeypatch.setattr(resumable_copy, 'mount_identity', mount_for)
+        monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: destination)
+
+    started, killed = threading.Event(), threading.Event()
+    copies = []
+
+    class Fetch:
+        def __init__(self, command, *, stdout, **_kwargs):
+            assert command[-1] == 'oc_browser:Game.zip'
+            copies.append(Path(stdout.name))
+            stdout.write(data)
+            stdout.flush()
+            self.returncode = None if case == 'cancel' else 0
+            started.set()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            if self.returncode is None:
+                time.sleep(.01)
+                raise subprocess.TimeoutExpired('rclone', timeout)
+            return self.returncode
+
+        def kill(self):
+            killed.set()
+            self.returncode = -9
+
+    monkeypatch.setattr(archive_download, 'subprocess',
+                        SimpleNamespace(Popen=Fetch, DEVNULL=subprocess.DEVNULL, TimeoutExpired=subprocess.TimeoutExpired))
+    left.navigate(source)
+    wait(app, lambda: left.model.entries and left.model.entries[0].path == origin)
+    left.open_entry(left.model.entries[0])
+    wait(app, started.is_set)
+    if case == 'cancel':
+        left.navigate(initial)
+        wait(app, lambda: killed.is_set() and not copies[0].exists())
+        assert left.directory == initial and left.archive is None
+        return
+    if case == 'unreadable':
+        wait(app, lambda: 'not a zip file' in left.message.text())
+        assert left.directory == source and left.archive is None and not copies[0].exists()
+        return
+    wait(app, lambda: left.archive == copies[0] and left.model.entries and left.model.entries[0].name == 'Folder')
+    assert left.path_edit.text() == str(origin) + '!/'
+    assert left.tabs.bar.tabToolTip(left.tabs.bar.currentIndex()) == left.path_edit.text()
+    assert not origin.exists()
+    data = archive(b'replacement bytes')
+    row.update(ID='version-b', Size=len(data), Hashes={'sha256': sha256(data).hexdigest()})
+
+    if case == 'browse':
+        left.tabs.open()
+        left.tabs.advance(-1)
+        wait(app, lambda: left.archive == copies[0] and left.model.entries and left.model.entries[0].name == 'Folder')
+        reachable = False
+        left.open_entry(left.model.entries[0])
+        wait(app, lambda: left.prefix == 'Folder/' and left.model.entries and left.model.entries[0].name == 'Readme.txt')
+        left.table.selectionModel().select(left.proxy.index(0, 0), QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+        window.preview_selected()
+        wait(app, lambda: 'original cloud bytes' in window.preview_dialog.findChild(QTextEdit).toPlainText())
+        window.preview_dialog.close()
+        reachable = True
+        left.travel(-1)   # Back to the root of the same opened archive.
+        wait(app, lambda: left.prefix == '' and left.model.entries and left.model.entries[0].name == 'Folder')
+        left.travel(-1)   # Back from the archive to the original cloud folder.
+        wait(app, lambda: left.archive is None and left.model.entries and left.model.entries[0].path == origin)
+        wait(app, lambda: not copies[0].exists())
+        left.travel(1)    # Reopen the archive from the refreshed provider listing.
+        wait(app, lambda: len(copies) == 2 and left.archive == copies[-1] and left.model.entries)
+        left.open_entry(left.model.entries[0])
+        wait(app, lambda: left.model.entries and left.model.entries[0].member == 'Folder/Readme.txt')
+        extracted = window.materialize(left.model.entries[0])
+        assert extracted.read_bytes() == b'replacement bytes'
+        return
+
+    right.navigate(destination, activate=False)
+    window.transfers_paused = True
+    window.actions['extract'].trigger()
+    wait(app, lambda: len(window.engine.transfers.jobs()) == 1)
+    job, = window.engine.transfers.jobs()
+    captured = Path(job['extraction']['archives'][0]['snapshot'])
+    assert job['extraction']['inputs'] == [str(origin)] and captured.is_file()
+    window.close()
+    wait(app, lambda: not window.isVisible(), timeout=10)
+    restarted = MainWindow(window.state_dir, initial, destination)
+    restarted.show()
+    try:
+        wait(app, lambda: not restarted.busy and not restarted.engine.transfers.jobs(), timeout=10)
+        assert (destination / 'Folder' / 'Readme.txt').read_bytes() == b'original cloud bytes'
+        assert len(copies) == 1 and not captured.exists()
+        assert restarted.engine.history[-1]['inputs'] == [str(origin)]
+    finally:
+        restarted.close()
+        wait(app, lambda: not restarted.isVisible(), timeout=10)
+        restarted.deleteLater()
 
 
 def test_open_with_selected_application_and_cancel(window, app, monkeypatch):

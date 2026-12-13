@@ -1,23 +1,44 @@
 """Prepare and seal extracted roots for the durable transfer queue."""
 from pathlib import Path
+import os
 import re
 import shutil
 import tempfile
 import unicodedata
+import uuid
 
 from . import archive_download, cloud_trash
-from .archives import extract_payload
+from .archives import ARCHIVE_CHANGED, archive_identity, extract_payload
 from .operations import Cancelled, SafetyError, exists, fingerprint, unique_path
 from .platform_support import is_link, validate_component
 
 
-def workspace(engine, job):
+def workspace(engine, job, *, input_copy=False):
     if not re.fullmatch(r'[a-f0-9]{32}', job['id']):
         raise SafetyError('Invalid archive upload path')
-    root = engine.state_dir.absolute() / 'extracted-uploads' / job['id']
+    root = engine.state_dir.absolute() / ('extracted-inputs' if input_copy else 'extracted-uploads') / job['id']
     if is_link(root) or is_link(root.parent):
         raise SafetyError('Archiv-Zwischenstand geändert. / Archive staging changed.')
     return root
+
+
+def capture_input(engine, view):
+    identifier = uuid.uuid4().hex
+    root = workspace(engine, {'id': identifier}, input_copy=True)
+    root.mkdir(parents=True, mode=0o700)
+    target = root / view.path.name
+    try:
+        if archive_identity(view.path) != view.stamp:
+            raise SafetyError(ARCHIVE_CHANGED)
+        shutil.copyfile(view.path, target)
+        if archive_identity(view.path) != view.stamp or target.stat().st_size != view.stamp[2]:
+            raise SafetyError(ARCHIVE_CHANGED)
+        with target.open('rb+') as stream:
+            os.fsync(stream.fileno())
+        return identifier, target, archive_identity(target)
+    except Exception:
+        shutil.rmtree(root)
+        raise
 
 
 def seal(engine, path):
@@ -61,6 +82,10 @@ def prepare(engine, job):
             output.mkdir(mode=0o700)
             with tempfile.TemporaryDirectory(dir=root, prefix='.download-') as cache:
                 source = path
+                if 'snapshot' in archive:
+                    source = workspace(engine, job, input_copy=True) / path.name
+                    if str(source) != archive['snapshot'] or is_link(source):
+                        raise SafetyError(ARCHIVE_CHANGED)
                 if 'version' in archive:
                     validate_component(path.name)
                     source = Path(cache) / path.name
@@ -106,6 +131,7 @@ def publication_target(engine, job, source, directory):
 
 def clean(engine, job):
     if 'extraction' in job:
-        root = workspace(engine, job)
-        if exists(root):
-            shutil.rmtree(root)
+        for input_copy in (False, True):
+            root = workspace(engine, job, input_copy=input_copy)
+            if exists(root):
+                shutil.rmtree(root)

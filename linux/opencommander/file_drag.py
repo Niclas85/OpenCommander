@@ -157,7 +157,8 @@ class FileDrag(QObject):
         self.table, self.main = table, table.pane.main
         self.entries = tuple(entries)
         self.paths = tuple(entry.path for entry in entries)
-        self.archive = (DraggedArchive(entries[0].path, tuple(entry.member for entry in entries), entries[0].archive_stamp)
+        self.archive = (DraggedArchive(entries[0].path, tuple(entry.member for entry in entries),
+                                       entries[0].archive_stamp, entries[0].archive_view)
                         if entries[0].member else None)
         self.drive_exports = desktop_export_indices(self.main, self.entries)
         self.export_cancel = threading.Event()

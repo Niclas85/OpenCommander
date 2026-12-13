@@ -10,6 +10,7 @@ import tempfile
 import time
 import threading
 import unicodedata
+import weakref
 
 from PySide6.QtCore import (Qt, Signal, QObject, QRunnable, QThreadPool, QAbstractTableModel,
     QModelIndex, QSortFilterProxyModel, QUrl, QMimeData, QTimer, QDir, QFileSystemWatcher,
@@ -405,6 +406,8 @@ class Pane(QFrame):
         super().__init__()
         self.main, self.number = main, number
         self.directory, self.archive, self.prefix = Path(directory), None, ''
+        self.archive_view = None
+        self.archive_open = None
         self.archive_stamp = None
         self.navigation, self.nav_index = [], -1
         self.generation = 0
@@ -597,7 +600,8 @@ class Pane(QFrame):
         return (self.directory, self.archive, self.prefix)
 
     def location_text(self):
-        return str(self.archive) + '!/' + self.prefix if self.archive else str(self.directory)
+        archive = self.archive_view.origin if self.archive_view else self.archive
+        return str(archive) + '!/' + self.prefix if archive else str(self.directory)
 
     def show_current_tab(self):
         tab = self.tabs.current()
@@ -607,18 +611,36 @@ class Pane(QFrame):
         self.table.verticalScrollBar().setValue(0)
 
     def navigate(self, directory, archive=None, prefix='', remember=True, *, activate=True, reconnect=True,
-                 select_name=None):
+                 select_name=None, history_index=None, view=None, prefetched=None):
         self.cancel_path_check()
+        self.cancel_archive_open()
         directory = Path(os.path.abspath(directory))
         previous_directory, previous_archive, previous_prefix = self.location()
+        previous_origin = self.archive_view.origin if self.archive_view else previous_archive
+        tab = self.tabs.current()
+        if archive:
+            if view is None and tab.archive_view and archive in (tab.archive_view.path, tab.archive_view.origin):
+                view = tab.archive_view
+            if view is None:
+                from .cloud_trash import location
+                profile = location(self.main, archive)
+                if profile is not None:
+                    self.open_cloud_archive(archive, profile, prefix=prefix, remember=remember, activate=activate,
+                                            history_index=history_index)
+                    return
+            else:
+                archive = view.path
+        self.archive_view = tab.archive_view = view
+        if history_index is not None:
+            self.nav_index = history_index
         self.return_selection = select_name
         if select_name is None:
             if archive == previous_archive and archive and previous_prefix:
                 old = PurePosixPath(previous_prefix.rstrip('/'))
                 if old.parent == PurePosixPath(prefix or '.'):
                     self.return_selection = old.name
-            elif previous_archive and not archive and directory == previous_archive.parent:
-                self.return_selection = previous_archive.name
+            elif previous_origin and not archive and directory == previous_origin.parent:
+                self.return_selection = previous_origin.name
             elif not archive and not previous_archive and previous_directory != directory and previous_directory.parent == directory:
                 self.return_selection = previous_directory.name
         self.directory, self.archive, self.prefix = directory, archive, prefix
@@ -629,10 +651,10 @@ class Pane(QFrame):
         self.main.activate(self if activate else self.main.active or self)
         if remember:
             del self.navigation[self.nav_index + 1:]
-            if not self.navigation or self.navigation[-1] != self.location():
-                self.navigation.append(self.location())
+            destination = (directory, view.origin if view else archive, prefix)
+            if not self.navigation or self.navigation[-1] != destination:
+                self.navigation.append(destination)
             self.nav_index = len(self.navigation) - 1
-        tab = self.tabs.current()
         tab.directory, tab.archive, tab.prefix = self.location()
         tab.nav_index = self.nav_index
         self.tabs.update_current()
@@ -640,12 +662,90 @@ class Pane(QFrame):
         self.filter.clear()
         if self.watcher.directories():
             self.watcher.removePaths(self.watcher.directories())
-        self.remote = remote_location(directory)
-        if not self.remote:
+        self.remote = view is None and remote_location(directory)
+        if not self.remote and view is None:
             self.watcher.addPath(str(directory))
         self.main.settings.setValue(f'pane{self.number}', str(directory))
         self.sync_tree()
-        self.refresh(reconnect=reconnect)
+        self.refresh(reconnect=reconnect, prefetched=prefetched)
+
+    def cancel_archive_open(self):
+        if self.archive_open is not None:
+            self.archive_open.set()
+            self.archive_open = None
+            self.loading_bar.setRange(0, 0)
+            self.loading_bar.hide()
+            self.stop_loading.hide()
+
+    def open_cloud_archive(self, path, profile, *, entry=None, prefix='', remember=True, activate=True,
+                           history_index=None):
+        from .archive_download import open_view
+        from .cloud_trash import CHANGED
+        from .online_ui import list_cloud
+
+        self.cancel_archive_open()
+        cancel = self.archive_open = threading.Event()
+        self.load_cancel.set()
+        self.generation += 1
+        engine = self.main.engine.fork()
+        engine.cancel = cancel
+        hidden = self.main.hidden
+        self.loading_bar.setRange(0, 0)
+        self.loading_bar.show()
+        self.stop_loading.show()
+        self.retry_loading.hide()
+        self.repair_loading.hide()
+        self.message.setText(self.main.tr_key('loading') + ' · ' + path.name)
+
+        def work():
+            selected = entry
+            if selected is None:
+                rows = list_cloud(self.main, profile, path.parent, cancel)
+                matches = [candidate for candidate in rows if candidate.name == path.name]
+                if len(matches) != 1:
+                    raise SafetyError(CHANGED)
+                selected = matches[0]
+                if selected.directory and not prefix:
+                    return None, None
+            view = open_view(self.main, profile, selected, engine)
+            try:
+                rows = archive_listing(view.path, prefix, hidden=hidden, cancel=cancel, expected=view.stamp)
+                engine.check_cancel()
+                return view, rows
+            except Exception:
+                view.cache.cleanup()
+                raise
+
+        def progress(metrics):
+            if self.archive_open is cancel and metrics['bytes_total']:
+                self.loading_bar.setRange(0, 100)
+                self.loading_bar.setValue(min(99, metrics['bytes_done'] * 100 // metrics['bytes_total']))
+
+        def ready(value, error):
+            if self.archive_open is not cancel or self.main.closing:
+                if value and value[0]:
+                    value[0].cache.cleanup()
+                return
+            self.archive_open = None
+            self.loading_bar.setRange(0, 0)
+            self.loading_bar.hide()
+            self.stop_loading.hide()
+            if error is not None:
+                self.message.setText(str(error))
+                return
+            view, rows = value
+            if view is None:
+                self.navigate(path, remember=remember, activate=activate, history_index=history_index)
+            else:
+                self.navigate(path.parent, view.path, prefix, remember=remember, activate=activate,
+                              history_index=history_index, view=view,
+                              prefetched=rows if hidden == self.main.hidden else None)
+
+        task = Task(work)
+        engine.metrics_report = task.signals.metrics.emit
+        task.signals.metrics.connect(progress, Qt.QueuedConnection)
+        task.signals.result.connect(ready, Qt.QueuedConnection)
+        self.main.start_background(task)
 
     def tree_directory_loaded(self, *_):
         if any(pane.table.file_drag or pane.tree.drop_hover.point is not None for pane in self.main.panes):
@@ -666,10 +766,12 @@ class Pane(QFrame):
 
     def navigate_text(self):
         from .desktop import check_typed_path, typed_location
+        from .cloud_trash import location
 
         if self.main.closing:
             return
         self.cancel_path_check()
+        self.cancel_archive_open()
         self.main.activate(self)
         value = self.path_edit.text()
         self.path_edit.setText(self.location_text())
@@ -683,6 +785,9 @@ class Pane(QFrame):
         # must no longer navigate this pane once the user has typed a new path.
         for destinations in getattr(self.main, 'online_destinations', {}).values():
             destinations.pop(self, None)
+        if archive is not None and location(self.main, archive):
+            self.navigate(archive.parent, archive, prefix)
+            return
         cancel = self.path_check = threading.Event()
         self.stop_path_check.show()
         self.main.status.setText(self.main.tr_key('path_checking'))
@@ -730,19 +835,19 @@ class Pane(QFrame):
     def travel(self, delta):
         index = self.nav_index + delta
         if 0 <= index < len(self.navigation):
-            self.nav_index = index
-            self.navigate(*self.navigation[index], remember=False)
+            self.navigate(*self.navigation[index], remember=False, history_index=index)
 
     def up(self):
         if self.archive and self.prefix:
             prefix = str(PurePosixPath(self.prefix.rstrip('/')).parent)
             self.navigate(self.directory, self.archive, '' if prefix == '.' else prefix + '/')
         elif self.archive:
-            self.navigate(self.archive.parent)
+            self.navigate(self.directory if self.archive_view else self.archive.parent)
         else:
             self.navigate(self.directory.parent)
 
     def cancel_loading(self):
+        self.cancel_archive_open()
         self.load_cancel.set()
         self.generation += 1
         self.loading_bar.hide()
@@ -763,8 +868,8 @@ class Pane(QFrame):
         self.repair_loading.setVisible(repair)
         self.message.setText(message)
 
-    def refresh(self, automatic=False, *, reconnect=False):
-        if getattr(self.main, "closing", False):
+    def refresh(self, automatic=False, *, reconnect=False, prefetched=None):
+        if getattr(self.main, "closing", False) or self.archive_open is not None:
             return
         if not automatic:
             self.cloud_retry_count = 0
@@ -776,6 +881,7 @@ class Pane(QFrame):
         self.generation += 1
         generation = self.generation
         directory, archive, prefix = self.location()
+        view = self.archive_view
         self.message.setText(self.main.tr_key('loading'))
         if getattr(self, 'listed_location', None) != self.location():
             self.model.replace([])
@@ -783,7 +889,7 @@ class Pane(QFrame):
         self.stop_loading.show()
         self.retry_loading.hide()
         self.repair_loading.hide()
-        saved_profile = self.main.saved_online_location(directory)
+        saved_profile = None if view else self.main.saved_online_location(directory)
         if saved_profile:
             self.remote = remote_location(directory)
             if not self.remote:
@@ -827,6 +933,10 @@ class Pane(QFrame):
         def work():
             if cancel.is_set():
                 return []
+            if prefetched is not None:
+                return prefetched
+            if view is not None:
+                return archive_listing(view.path, prefix, hidden=hidden, cancel=cancel, expected=view.stamp)
             if profile:
                 from .online_ui import list_cloud
                 from .cloud_listing import CloudRows
@@ -852,6 +962,9 @@ class Pane(QFrame):
             current = self.entry_at(self.table.currentIndex()) if same_location else None
             current_key = (str(current.path), current.member) if current else None
             if not preserved:
+                if view is not None and entries:
+                    for entry in entries:
+                        entry.archive_view = view
                 self.model.replace(entries or [])
             self.archive_stamp = getattr(entries, 'stamp', None)
             if archive:
@@ -925,6 +1038,7 @@ class Pane(QFrame):
     def open_entry(self, entry):
         if not entry:
             return
+        self.cancel_archive_open()
         self.main.activate(self)
         if entry.error:
             self.message.setText(entry.error)
@@ -937,7 +1051,12 @@ class Pane(QFrame):
         elif entry.directory:
             self.navigate(entry.path)
         elif not entry.google_native and is_archive(entry.path):
-            self.navigate(entry.path.parent, entry.path)
+            from .cloud_trash import location
+            profile = location(self.main, entry.path)
+            if profile is not None:
+                self.open_cloud_archive(entry.path, profile, entry=entry)
+            else:
+                self.navigate(entry.path.parent, entry.path)
         else:
             self.main.open_entry(entry)
 
@@ -1304,7 +1423,15 @@ class MainWindow(QMainWindow):
 
     def start_background(self, task):
         self.tasks.add(task)
-        task.signals.result.connect(lambda *_: self.tasks.discard(task))
+        reference = weakref.ref(task)
+
+        def finished(*_):
+            completed = reference()
+            if completed is not None:
+                self.tasks.discard(completed)
+                completed.work = None
+
+        task.signals.result.connect(finished, Qt.QueuedConnection)
         self.pool.start(task)
 
     def cancel_operations(self):
@@ -1816,7 +1943,7 @@ class MainWindow(QMainWindow):
 
     def drop_archive(self, selection, directory, *, drop=None):
         self.prepare_extraction(selection.path, directory, selection.members, expected=selection.stamp,
-                                flatten=True, binding=drop)
+                                flatten=True, binding=drop, view=selection.view)
 
     def copy_clipboard(self, move):
         from .google_documents import desktop_export_indices
@@ -2162,7 +2289,7 @@ class MainWindow(QMainWindow):
             archive = entry.path
             if entry.file_stamp:
                 expected = entry.file_stamp[:2] + entry.file_stamp[3:]
-        self.prepare_extraction(archive, directory, members, expected=expected)
+        self.prepare_extraction(archive, directory, members, expected=expected, view=pane.archive_view)
 
     def prepare_online_extraction(self, entries, profile, directory):
         from .archive_download import extract, listed_version
@@ -2211,7 +2338,7 @@ class MainWindow(QMainWindow):
         task.signals.result.connect(ready, Qt.QueuedConnection)
         self.start_background(task)
 
-    def prepare_extraction(self, archive, directory, members, *, expected=None, flatten=False, binding=None):
+    def prepare_extraction(self, archive, directory, members, *, expected=None, flatten=False, binding=None, view=None):
         from .archives import archive_identity
         from .cloud_trash import location
         from .transfer_store import drop_identity
@@ -2228,7 +2355,7 @@ class MainWindow(QMainWindow):
             def requests():
                 return [dict(path=str(archive), members=members, expected=checked_stamp(), flatten=flatten)]
 
-            self.prepare_extraction_upload(requests, directory, target_profile, binding=binding)
+            self.prepare_extraction_upload(requests, directory, target_profile, binding=binding, view=view)
             return
 
         def check():
@@ -2249,7 +2376,8 @@ class MainWindow(QMainWindow):
             stamp, target, reserved = value
             engine = self.engine.fork()
             def action():
-                return engine.extract_zip(archive, directory, members, flatten=flatten, expected=stamp, drop=target)
+                return engine.extract_zip(archive, directory, members, flatten=flatten, expected=stamp, drop=target,
+                                          original=view.origin if view else None)
             action.engine = engine
             action.reserved = reserved
             action.label = self.tr_key('extract') + ' · ' + archive.name
@@ -2259,8 +2387,8 @@ class MainWindow(QMainWindow):
         task.signals.result.connect(checked, Qt.QueuedConnection)
         self.start_background(task)
 
-    def prepare_extraction_upload(self, requests, directory, profile, *, binding=None):
-        from . import cloud_trash
+    def prepare_extraction_upload(self, requests, directory, profile, *, binding=None, view=None):
+        from . import cloud_trash, extract_upload
         from .transfer_store import drop_identity, guards_for, verify_drop
 
         def check():
@@ -2268,7 +2396,8 @@ class MainWindow(QMainWindow):
                 verify_drop(binding, directory)
             directory_stamp = drop_identity(directory, directory=True)
             archives = list(requests())
-            source_guards = guards_for(row['path'] for row in archives if 'version' not in row and 'error' not in row)
+            source_guards = [] if view else guards_for(
+                row['path'] for row in archives if 'version' not in row and 'error' not in row)
             source_profiles = self.transfer_mount_profiles(source_guards)
             guards = guards_for((directory,))
             profiles = self.transfer_mount_profiles(guards)
@@ -2276,18 +2405,28 @@ class MainWindow(QMainWindow):
             if (cloud_trash.location(self, directory) != profile or not profiles or
                     drop_identity(directory, directory=True) != directory_stamp):
                 raise SafetyError(cloud_trash.CHANGED)
+            identifier = None
+            if view:
+                identifier, snapshot, stamp = extract_upload.capture_input(self.engine, view)
+                archives[0].update(path=str(view.origin), snapshot=str(snapshot), expected=stamp)
             return (guards, profiles, dict(inputs=[row['path'] for row in archives], archives=archives,
-                                           guards=source_guards, profiles=source_profiles, scope=scope))
+                                           guards=source_guards, profiles=source_profiles, scope=scope), identifier)
 
         def ready(value, error):
+            identifier = value[3] if value is not None else None
             if self.closing:
+                if identifier:
+                    extract_upload.clean(self.engine, dict(id=identifier, extraction={}))
                 return
             if not error:
-                guards, profiles, extraction = value
+                guards, profiles, extraction, identifier = value
                 try:
-                    job = self.engine.transfers.create([], directory, 'keep', guards, profiles, extraction=extraction)
+                    job = self.engine.transfers.create([], directory, 'keep', guards, profiles,
+                                                       extraction=extraction, identifier=identifier)
                 except Exception as failure:
                     error = failure
+                    if identifier:
+                        extract_upload.clean(self.engine, dict(id=identifier, extraction=extraction))
                 else:
                     self.run_operation(None, transfer_id=job['id'])
             if error:
@@ -3490,6 +3629,7 @@ class MainWindow(QMainWindow):
         for pane in self.panes:
             pane.load_cancel.set()
             pane.cancel_path_check()
+            pane.cancel_archive_open()
         dialog = getattr(self, 'tools_dialog', None)
         if dialog is not None and isValid(dialog):
             dialog.cancel.set()
@@ -3501,6 +3641,14 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.transfers.timer.stop()
+        for pane in self.panes:
+            if pane.archive_view:
+                pane.model.replace([])
+                pane.archive_view = None
+            for tab in pane.tabs.tabs:
+                if tab.archive_view:
+                    tab.archive_view.cache.cleanup()
+                tab.archive_view = None
         self.settings.setValue('geometry', self.saveGeometry())
         self.settings.sync()
         event.accept()

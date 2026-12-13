@@ -24,6 +24,7 @@ class Entry:
     archive_stamp: tuple | None = None
     google_native: bool = False
     file_stamp: tuple | None = field(default=None, compare=False)
+    archive_view: object | None = field(default=None, compare=False, repr=False)
 
 
 def listing(directory: Path, hidden=False, cancel=None):
@@ -76,14 +77,14 @@ class ArchiveRows(list):
         self.folders = folders
 
 
-def archive_listing(path: Path, prefix='', *, hidden=False, cancel=None):
+def archive_listing(path: Path, prefix='', *, hidden=False, cancel=None, expected=None):
     from .archives import ARCHIVE_MEMBER_MISSING, archive_snapshot, member_path, member_timestamp
     from .operations import Cancelled, SafetyError
 
     result = {}
     folders = [ArchiveFolder(path.name, -1)]
     found = not prefix
-    with archive_snapshot(path) as (archive, stamp):
+    with archive_snapshot(path, expected) as (archive, stamp):
         for item in checked_members(archive):
             if cancel is not None and cancel.is_set():
                 raise Cancelled('Abgebrochen / Cancelled')

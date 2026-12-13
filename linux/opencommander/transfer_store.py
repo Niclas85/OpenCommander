@@ -44,8 +44,10 @@ class TransferStore:
 
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False,
                drop=None, exports=None, drive_files=None, drive_folders=None, native_move=False, target_config=None,
-               replacements=None, archive=None, extraction=None):
-        job = dict(id=uuid.uuid4().hex, created=time.time(), status='queued',
+               replacements=None, archive=None, extraction=None, identifier=None):
+        if identifier is not None and (extraction is None or uuid.UUID(identifier).hex != identifier):
+            raise ValueError('Invalid extracted archive job identifier')
+        job = dict(id=identifier or uuid.uuid4().hex, created=time.time(), status='queued',
                    sources=[os.path.abspath(path) for path in paths],
                    directory=os.path.abspath(directory), conflict=conflict,
                    guards=guards or [], profiles=profiles or [], roots=None, move=bool(move))
@@ -81,7 +83,8 @@ class TransferStore:
                 if type(size) is not int or type(files) is not int or size < 0 or files < 0:
                     raise ValueError('Invalid legacy copy totals')
                 job['legacy_totals'] = [size, files]
-        self.save(job)
+        with self.lock, self.connection() as db:
+            db.execute('INSERT INTO jobs VALUES (?, ?)', (job['id'], json.dumps(job)))
         return job
 
     def save(self, job):

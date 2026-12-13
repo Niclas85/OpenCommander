@@ -165,6 +165,7 @@ class DraggedArchive:
     path: Path
     members: tuple[str, ...]
     stamp: tuple
+    view: object | None = None
 
 
 @dataclass

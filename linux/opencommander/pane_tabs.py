@@ -15,6 +15,7 @@ class FolderTab:
     prefix: str = ''
     navigation: list = field(default_factory=list)
     nav_index: int = -1
+    archive_view: object | None = field(default=None, repr=False)
 
     def location(self):
         return self.directory, self.archive, self.prefix
@@ -80,10 +81,15 @@ class PaneTabs(QWidget):
         label = Path(tab.prefix).name if tab.archive and tab.prefix else (tab.archive or tab.directory).name
         return label or str(tab.directory)
 
+    @staticmethod
+    def tooltip(tab):
+        archive = tab.archive_view.origin if tab.archive_view else tab.archive
+        return str(archive) + '!/' + tab.prefix if archive else str(tab.directory)
+
     def sync_controls(self):
         self.add_button.setEnabled(len(self.tabs) < self.max_tabs)
         for index, tab in enumerate(self.tabs):
-            self.bar.setTabToolTip(index, str(tab.archive) + '!/' + tab.prefix if tab.archive else str(tab.directory))
+            self.bar.setTabToolTip(index, self.tooltip(tab))
             button = self.bar.tabButton(index, QTabBar.RightSide)
             if len(self.tabs) > 1:
                 if button is None:
@@ -121,7 +127,7 @@ class PaneTabs(QWidget):
         index = self.bar.currentIndex()
         tab = self.current()
         self.bar.setTabText(index, self.title(tab))
-        self.bar.setTabToolTip(index, str(tab.archive) + '!/' + tab.prefix if tab.archive else str(tab.directory))
+        self.bar.setTabToolTip(index, self.tooltip(tab))
         self.persist()
 
     def open(self):

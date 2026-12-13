@@ -65,7 +65,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz und einer Liste, die die Daten sichtbarer Zeilen bei Bedarf abruft. Die Suche akzeptiert auch `file:`-URLs. Treffer werden im ursprünglichen Dateibereich markiert. Lesefehler beim Vergleich stehen am betroffenen Eintrag und in einem aufklappbaren Hinweisfeld. Prüfsummen für Online-Dateien werden in einem abbrechbaren Hilfsprozess berechnet. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
 | Drag-and-drop | Strg und Umschalt übersteuern den eingestellten Ziehmodus. Dateiliste und Baum zeigen beim Ziehen aus anderen Anwendungen das Ziel und scrollen beim Verweilen am Rand. Ein gespeicherter Nachweis schützt lokale Quell- und Zielpfade vor einem Austausch vor Jobbeginn. Native Dateimanager und Linux-Paketabnahme für FILE-03, FILE-13 und FILE-14 sind offen. |
 | Ziehen aus Archiven | Dateien und Ordner lassen sich aus geöffneten Archiven herauskopieren. Innerhalb der App sind Namenskonflikte und Rückgängig in die Extraktion eingebunden. Andere Anwendungen erhalten vorübergehende Datei-URLs. Die Linux-Paketprüfung für ARCH-09 bleibt offen. |
-| Archivordnerbaum | Beim Öffnen eines Archivs stehen seine Ordner im Baum des aktiven Dateibereichs. Klick, Enter, Pfadleiste und Verlauf wählen denselben Pfad. Dateiliste und Baum verwenden dieselben gelesenen Archivdaten und dieselbe Einstellung für versteckte Einträge. Beim Verlassen des Archivs erscheint der vorhandene Dateisystembaum wieder. Qt-Quelltests decken auch den Austausch eines Archivs und verspätete Ergebnisse ab. Die native Linux-Paketprüfung für ARCH-01 bleibt offen. |
+| Archivordnerbaum | Beim Öffnen eines Archivs stehen seine Ordner im Baum des aktiven Dateibereichs. Klick, Enter, Pfadleiste und Verlauf wählen denselben Pfad. Dateiliste und Baum verwenden dieselben gelesenen Archivdaten und dieselbe Einstellung für versteckte Einträge. Bei einem Online-Archiv beziehen sich beide auf dieselbe verifizierte lokale Kopie. Beim Verlassen des Archivs erscheint der vorhandene Dateisystembaum wieder. Qt-Quelltests decken auch den Austausch eines Archivs und verspätete Ergebnisse ab. Die native Linux-Paketprüfung für ARCH-01 bleibt offen. |
 | Archiveigenschaften und Vorschau | Das Eigenschaftenfenster zeigt für ZIP, TAR-Varianten, 7z und RAR den Pfad und die bekannten Metadaten des gewählten Eintrags. Bei Ordnern zeigt es den Inhalt unter dem gewählten Pfad, auch bei impliziten Ordnern. Vorschau, Eigenschaften und F5 prüfen den Archivstand aus der Dateiliste. Schreibaktionen sind im Archiv deaktiviert. Die App räumt eigene Vorschaukopien beim Wechsel oder Schliessen auf. Die Linux-Paketabnahme für ARCH-08 und MEDIA-11 ist offen. |
 | ZIP-Erstellung und Entpacken | Der Speicherdialog schlägt einen Namen aus der Auswahl vor und erlaubt einen anderen Speicherort. Bestätigte Ersetzungen sind rückgängig zu machen. Die Eingabeliste entsteht vor dem Schreiben, auch beim Speichern im ausgewählten Ordner. Bei direktem Google Drive verwendet sie die verifizierten Originalobjekte und die Exportdateien nativer Dokumente. Online-Ziele aus OpenCommander verwenden gespeicherte Uploads für ZIP-Dateien und entpackte Ausgaben. Die App prüft gewählte Cloud-Archivversionen und berücksichtigt bei Namenskonflikten auch die Dateiliste des Anbieters. Die Historie zeigt Teilfehler und erlaubt die Rücknahme bereits ausgegebener Einträge. Die native Paketabnahme für ARCH-02 bis ARCH-04 bleibt offen. |
 | Eigenschaften und Ordnergrösse | Auf Klick ermittelt die App die Ordnergrösse abbrechbar. Die Berechnung prüft vor und nach dem Lesen, ob der ausgewählte Ordner noch derselbe ist. Links und private Wiederherstellungsordner werden ausgelassen. Teilresultate nennen Grenze oder Lesefehler. Bei registrierten Cloud-Orten verwendet die Berechnung die Metadaten des Anbieters. Die Paketprüfung mit NAS und Cloud für PROP-03 bleibt offen. |
@@ -221,6 +221,19 @@ mit Testadaptern 125 Tests der Linux-Sammlung, 120 Tests der gemeinsamen
 Windows-Sammlung und 49 Tests zur Wiederaufnahme. Fünf POSIX-spezifische
 Fälle wurden in der Windows-Sammlung übersprungen. Der Qt-Starttest bestand.
 Die native Paketabnahme mit echten Anbietern steht aus.
+
+Für das Öffnen von Online-Archiven bestand der Qt-Test mit einem simulierten
+OneDrive-Archiv. Nach einem Versionswechsel und einer simulierten Trennung
+zeigte die Vorschau weiterhin die ursprünglichen Bytes. Beim Schliessen der
+Archivansicht wurde ihre temporäre Kopie freigegeben. Vorwärts öffnete die
+aktuelle Anbieterversion. Die App brach einen laufenden Download beim
+Ordnerwechsel ab und behielt bei einem beschädigten Archiv die Dateiliste.
+Eine bereits eingeplante Extraktion aus dem geöffneten Archiv arbeitete
+nach dem App-Neustart mit der gesicherten Eingabe weiter.
+Auf dem Mac bestanden mit Testadaptern 144 Tests der Linux-Sammlung,
+136 Tests der gemeinsamen Windows-Sammlung und 49 Wiederaufnahmetests.
+Fünf POSIX-spezifische Fälle wurden in der Windows-Sammlung übersprungen.
+Der Qt-Starttest bestand. Die Live-Abnahme im Linux-Paket steht aus.
 
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
