@@ -11,8 +11,9 @@ from zipfile import ZipFile, ZipInfo
 
 import pytest
 
-from opencommander import cloud_trash, google_documents, google_relocation, resumable_copy
-from opencommander.operations import Cancelled, FileEngine, SafetyError
+from opencommander import cloud_checksums, cloud_trash, google_documents, google_relocation, resumable_copy
+from opencommander.operations import Cancelled, FileEngine, SafetyError, UndoConflict
+from opencommander.transfer_store import drop_identity
 
 
 class FakeDrive:
@@ -359,6 +360,42 @@ def test_native_cross_move_cancels_as_verified_copy_before_touching_source(cross
     reopened = FileEngine(engine.state_dir)
     reopened.undo()
     assert target.read_bytes() == previous and not reopened.history
+
+
+def test_native_cloud_move_undo_checks_destination_before_restoring_the_drive_original(cross_move, monkeypatch):
+    drive, engine, job, target, previous, config, exports = cross_move
+    [source] = job['sources']
+    prior = dict(Name=target.name, Path=target.name, ID='old-document', IsDir=False, Size=len(previous))
+    scope = dict(kind='dropbox', remote='destination:', config=str(config), folder='')
+    job['cloud_target'] = dict(scope=scope, replacements={source: list(cloud_trash.selection_stamp('', prior)[1:])})
+    job['replacements'] = {source: drop_identity(target, directory=False)}
+    engine.transfers.save(job)
+    observed_id = 'published-export'
+
+    def rows(_scope, parent, _cancel, **_kwargs):
+        assert parent == ''
+        payload = target.read_bytes()
+        if payload == previous:
+            return [prior]
+        digest = cloud_checksums.new_digest('dropbox')
+        digest.update(payload)
+        return [dict(prior, ID=observed_id, Size=len(payload), Hashes={'DropboxHash': digest.hexdigest()})]
+
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', rows)
+    operation = resumable_copy.transfer(engine, job['id'])
+    assert drive.document['title'].startswith('.OpenCommander-Recovery-') and len(drive.patches) == 1
+    [record] = operation['records']
+    assert record['cloud_publication']['stamps']['.'][1] == observed_id
+    observed_id = 'external-replacement'
+    restarted = FileEngine(engine.state_dir)
+    with pytest.raises(UndoConflict):
+        restarted.undo(operation['id'])
+    assert len(drive.patches) == 1 and target.read_bytes() == exports[0][1]
+    assert Path(record['backup']).read_bytes() == previous
+    observed_id = 'published-export'
+    restarted.undo(operation['id'])
+    assert drive.document['title'] == 'Plan' and len(drive.patches) == 2
+    assert target.read_bytes() == previous and not restarted.history
 
 
 def test_native_cross_move_accepts_version_only_change_after_rechecking_export(cross_move, monkeypatch):

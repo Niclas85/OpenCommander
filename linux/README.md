@@ -529,10 +529,12 @@ stehen; die Fehlermeldung nennt den Ort.
 Rückgängig vergleicht Inhalt, Metadaten und Dateidentität. Nachträgliche Änderungen
 oder belegte ursprüngliche Pfade stoppen die betroffene Rücknahme. Bereits erledigte
 Teilrücknahmen werden gespeichert und bei einem erneuten Versuch nicht wiederholt.
-Bei bestätigten Uploads prüft Rückgängig zusätzlich die gespeicherte Anbieter-ID
-und Version. Wenn die Prüfung unterbrochen wurde, kann der gespeicherte Auftrag
-die Bestätigung fortsetzen. Ist der Anbieter bei Rückgängig unerreichbar, lässt
-sich die Rücknahme später erneut versuchen.
+Bei bestätigten Cloud-Kopien und Cloud-Verschiebungen prüft Rückgängig zusätzlich
+die gespeicherte Anbieter-ID und Version. Ändert sich das bestätigte Ziel
+bereits während einer Verschiebung, bleibt die Quellsicherung erhalten. Wenn
+die Prüfung unterbrochen wurde, kann der gespeicherte Auftrag die Bestätigung
+fortsetzen. Ist der Anbieter bei Rückgängig unerreichbar, lässt sich die
+Rücknahme später erneut versuchen.
 Symbolische Links werden beim Kopieren als Links erhalten, nicht rekursiv verfolgt.
 ZIP-Pfade mit `..`, absoluten Pfaden, doppelten Namen oder symbolischen Links werden
 abgelehnt. ZIP-Entpacken ist auf 100.000 Einträge und insgesamt 4 GiB begrenzt;

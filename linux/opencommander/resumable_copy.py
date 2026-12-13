@@ -474,6 +474,7 @@ def finish_move(engine, job, index, root, operation, guards, scope=None):
             verify_transfer(version, engine.source_tree, engine.cancel, engine.check_cancel)
         if receipt is not None:
             cloud_readback.confirm_metadata(engine, scope, target, receipt)
+            cloud_readback.remember_publication(engine, record, scope, receipt)
         engine.check_cancel()
         verify_mounts(guards)
         container = Path(tempfile.mkdtemp(prefix='.OpenCommanderMove-', dir=source.parent))
@@ -486,8 +487,9 @@ def finish_move(engine, job, index, root, operation, guards, scope=None):
             record['source_backup'] = root['source_backup']
             engine.save()
         engine.transfers.save(job)
-    elif scope is not None:
-        cloud_readback.verify(engine, job, index, target, scope)
+    elif scope is not None and not record.get('cloud_publication', {}).get('stamps'):
+        receipt = cloud_readback.verify(engine, job, index, target, scope)
+        cloud_readback.remember_publication(engine, record, scope, receipt)
     backup = Path(root['source_backup'])
     if backup.parent.parent != source.parent or not backup.parent.name.startswith('.OpenCommanderMove-') or backup.name != source.name or is_link(backup.parent):
         raise SafetyError('Ungültiger Verschiebe-Zwischenstand / Invalid move recovery path')
@@ -496,6 +498,11 @@ def finish_move(engine, job, index, root, operation, guards, scope=None):
         raise SafetyError('Ziel geändert; Quellkopie bleibt erhalten / Changed target; source backup retained')
     engine.report_transfer('cleanup', source.name)
     verify_mounts(guards)
+    if scope is not None:
+        proof = record['cloud_publication']
+        if proof['scope'] != scope:
+            raise SafetyError(cloud_readback.UNCONFIRMED)
+        cloud_readback.confirm_metadata(engine, scope, target, proof['stamps'])
     if exists(backup):
         remove_move_backup(engine, job, index, backup, backup)
     if exists(backup.parent):
@@ -533,7 +540,10 @@ def native_destination(engine, job, index, root, operation, tree=None):
             raise SafetyError('Der bestätigte Google-Export fehlt am Ziel. / Verified Google export missing at destination.')
     record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
     if record is None:
-        engine.record(operation, root['source'], target, 'copy', root.get('backup'), cancellable=True)
+        scope = cloud_readback.target_scope(job)
+        publication = dict(scope=scope, stamps=None) if scope is not None else None
+        engine.record(operation, root['source'], target, 'copy', root.get('backup'), cancellable=True,
+                      cloud_publication=publication)
         record = operation['records'][-1]
     if tree is not None and not record.get('native_folder_verified'):
         verify_drive_folder_destination(engine, job, index, target, tree)
@@ -829,6 +839,10 @@ def transfer(engine, identifier):
                 if root['status'] in ('pending', 'copying'):
                     google_documents.verify_tree(drive_folder, expected_tree, engine.cancel, engine.check_cancel)
             cloud_version = cloud_sources.get(str(source))
+            direct_cloud = bool(cloud_target and cloud_version and not cloud_version['external'] and
+                                not destination_scope.get('external_config') and
+                                cloud_target.get('profile') == cloud_version.get('profile') and
+                                all(destination_scope.get(key) == value for key, value in cloud_version['scope'].items()))
             source_tree = expected_tree
             provider_exports = {}
             if cloud_version is not None:
@@ -878,14 +892,14 @@ def transfer(engine, identifier):
                 root.update(status='copying', staging=str(stage), target=str(target))
                 store.save(job)
                 if (move and not retain_drive and replacement is None and not exists(target) and
-                        (destination_scope is None or
-                         not destination_scope.get('external_config') and same_mount(source, target))):
+                        (destination_scope is None or (direct_cloud and same_mount(source, target)))):
                     verify_mounts(active_guards)
                     if drop is not None:
                         verify_drop(drop, directory, (source,), guards=guards_by_path)
                     if cloud_target is not None:
                         target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel, folder=folder)
                         root['target'] = str(target)
+                        cloud_read.verify_transfer(cloud_version, source_tree, engine.cancel, engine.check_cancel)
                     root['status'] = 'renaming'
                     store.save(job)
                     try:
@@ -1041,13 +1055,14 @@ def transfer(engine, identifier):
                 def verify_target():
                     native_destination(engine, job, index, root, operation, expected_tree)
                     if destination_scope is not None:
-                        cloud_readback.verify(engine, job, index, target, destination_scope)
+                        stamps = cloud_readback.verify(engine, job, index, target, destination_scope)
+                        cloud_readback.remember_publication(engine, record, destination_scope, stamps)
 
                 google_relocation.retain_exported_source(engine, record, pin, frozen, f'{identifier}-{index}', verify_target)
             else:
                 record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
-                confirm_cloud_copy = (destination_scope is not None and root['status'] == 'published'
-                                      and not creation and not move)
+                confirm_cloud_target = (destination_scope is not None and not creation and
+                                        (root['status'] == 'published' or (direct_cloud and root['status'] == 'renamed')))
                 cloud_creation = None
                 if creation:
                     stamps = cloud_readback.verify(engine, job, index, target, destination_scope)
@@ -1059,7 +1074,7 @@ def transfer(engine, identifier):
                     origin = extraction['artifacts'][str(source)]['origin'] if extraction is not None else (
                         target if archive is not None or creation else source)
                     proof = {'cloud_creation': cloud_creation} if creation else {}
-                    if confirm_cloud_copy:
+                    if confirm_cloud_target:
                         proof['cloud_publication'] = dict(scope=destination_scope, stamps=None)
                     if expected_snapshot is not None:
                         proof['expected_snapshot'] = expected_snapshot
@@ -1079,17 +1094,12 @@ def transfer(engine, identifier):
                     engine.save()
                 if move and root['status'] in ('published', 'cleanup'):
                     finish_move(engine, job, index, root, operation, active_guards, destination_scope)
-                elif destination_scope is not None and root['status'] == 'published' and not creation:
-                    stamps = cloud_readback.verify(engine, job, index, target, destination_scope)
-                    proof = dict(scope=destination_scope, stamps=stamps)
-                    previous = record.get('cloud_publication')
-                    if previous and (previous['scope'] != destination_scope or
-                                     previous['stamps'] is not None and previous['stamps'] != stamps):
-                        raise SafetyError(cloud_readback.UNCONFIRMED)
-                    if previous != proof:
-                        with engine.history_lock:
-                            record['cloud_publication'] = proof
-                            engine.save()
+                elif confirm_cloud_target:
+                    if root['status'] == 'renamed':
+                        stamps = cloud_readback.verify_relocated(engine, destination_scope, target, cloud_version, source_tree)
+                    else:
+                        stamps = cloud_readback.verify(engine, job, index, target, destination_scope)
+                    cloud_readback.remember_publication(engine, record, destination_scope, stamps)
             verify_mounts(active_guards)
             root['status'] = 'done'
             store.save(job)

@@ -6,7 +6,7 @@ import unicodedata
 import pytest
 
 from opencommander import cloud_checksums, cloud_readback, cloud_trash, resumable_copy
-from opencommander.operations import FileEngine, SafetyError
+from opencommander.operations import FileEngine, SafetyError, UndoConflict
 from opencommander.transfer_store import drop_identity
 
 
@@ -42,6 +42,7 @@ def test_cloud_move_keeps_source_and_backup_until_provider_confirms_publication(
     job = engine.transfers.create([source], output, 'keep', move=True, cloud_target=binding,
                                   replacements={str(source): drop_identity(target, directory=False)})
     confirmed = False
+    published_id = 'published'
     algorithm = cloud_readback.TARGET_ALGORITHMS[kind]
 
     def rows(_scope, parent, _cancel, **_kwargs):
@@ -50,7 +51,7 @@ def test_cloud_move_keeps_source_and_backup_until_provider_confirms_publication(
             return [item]
         digest = cloud_checksums.new_digest(algorithm)
         digest.update(payload if confirmed else b'corrupt bytes!')
-        return [dict(item, ID='published', Size=len(payload), Hashes={key: digest.hexdigest()})]
+        return [dict(item, ID=published_id, Size=len(payload), Hashes={key: digest.hexdigest()})]
 
     monkeypatch.setattr(cloud_trash, 'fresh_rows', rows)
     monkeypatch.setattr(cloud_readback, 'server_sha256', lambda *_: pytest.fail('Provider already supplies a checksum'))
@@ -68,11 +69,102 @@ def test_cloud_move_keeps_source_and_backup_until_provider_confirms_publication(
     monkeypatch.setattr(resumed, 'publish', lambda *_a, **_k: pytest.fail('Published bytes were uploaded again'))
     monkeypatch.setattr(resumable_copy, 'write_rest', lambda *_a: pytest.fail('Published bytes were rewritten'))
     confirmed = True
+    report = resumed.report_transfer
+    def replace_during_cleanup(phase, name=''):
+        nonlocal published_id
+        report(phase, name)
+        if phase == 'cleanup':
+            published_id = 'replacement-during-cleanup'
+    monkeypatch.setattr(resumed, 'report_transfer', replace_during_cleanup)
+    with pytest.raises(SafetyError, match='Could not verify'):
+        resumable_copy.transfer(resumed, job['id'])
+    saved = resumed.transfers.get(job['id'])
+    [root] = saved['roots']
+    assert saved['status'] == 'blocked' and root['status'] == 'cleanup'
+    retained_source = Path(root['source_backup'])
+    assert retained_source.read_bytes() == target.read_bytes() == payload
+    restarted = FileEngine(engine.state_dir)
+    with pytest.raises(SafetyError, match='Could not verify'):
+        resumable_copy.transfer(restarted, job['id'])
+    assert retained_source.read_bytes() == payload and Path(root['backup']).read_bytes() == old
+    published_id = 'published'
+    monkeypatch.setattr(resumed, 'report_transfer', report)
     operation = resumable_copy.transfer(resumed, job['id'])
     assert operation['records'][0]['kind'] == 'move'
     assert target.read_bytes() == payload and not source.exists()
-    resumed.undo(operation['id'])
+    published_id = 'replacement-with-identical-content'
+    restarted = FileEngine(engine.state_dir)
+    with pytest.raises(UndoConflict, match='file changed or cannot be verified'):
+        restarted.undo(operation['id'])
+    assert not source.exists() and target.read_bytes() == payload
+    assert Path(operation['records'][0]['backup']).read_bytes() == old
+    published_id = 'published'
+    restarted.undo(operation['id'])
     assert source.read_bytes() == payload and target.read_bytes() == old
+
+
+@pytest.mark.parametrize('change', ['none', 'during-move'])
+@pytest.mark.parametrize('folder_move', [False, True], ids=['file', 'folder'])
+def test_same_cloud_move_confirms_the_original_object_and_saves_undo_proof(tmp_path, monkeypatch, change, folder_move):
+    source = tmp_path / ('Quelle' if folder_move else 'Quelle.txt')
+    payload = b'same mount move content'
+    if folder_move:
+        source.mkdir()
+    def content_path(root):
+        return root / 'Teil.txt' if folder_move else root
+    content_path(source).write_bytes(payload)
+    directory = tmp_path / 'Destination'
+    directory.mkdir()
+    target = directory / source.name
+    profile_scope = dict(kind='onedrive', remote='fixture:')
+    scope = dict(profile_scope, folder=directory.name, folder_id='parent')
+    item = dict(Name=source.name, Path=source.name, ID='object-id', IsDir=folder_move, Size=-1 if folder_move else len(payload))
+    child = dict(Name='Teil.txt', Path='Teil.txt', ID='child-id', IsDir=False, Size=len(payload))
+    folder = dict(Name=directory.name, Path=directory.name, ID='parent', IsDir=True, Size=-1)
+    version = dict(scope=profile_scope, relative=source.name, external=False, profile='fixture',
+                   stamp=list(cloud_trash.selection_stamp('identity', item)))
+    observed = child if folder_move else item
+    observed_id = 'new-id' if change == 'during-move' else observed['ID']
+
+    def rows(_scope, parent, _cancel, **_kwargs):
+        if not parent:
+            return [folder, item] if source.exists() else [folder]
+        if folder_move and parent == source.name:
+            return [child]
+        if folder_move and parent == f'{directory.name}/{source.name}':
+            return [dict(child, ID=observed_id)]
+        assert parent == directory.name
+        return [dict(item, ID=item['ID'] if folder_move else observed_id,
+                     ModTime='2026-12-13T12:00:00Z')] if target.exists() else []
+
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', rows)
+    monkeypatch.setattr(resumable_copy, 'same_mount', lambda *_: True)
+    engine = FileEngine(tmp_path / 'state')
+    monkeypatch.setattr(engine, 'copy_file', lambda *_: pytest.fail('Expected a same-mount rename'))
+    job = engine.transfers.create([source], directory, 'keep', move=True,
+                                  cloud_sources={str(source): version}, cloud_target=dict(scope=scope, profile='fixture'))
+    if change == 'during-move':
+        with pytest.raises(SafetyError, match='Could not verify'):
+            resumable_copy.transfer(engine, job['id'])
+        [root] = engine.transfers.get(job['id'])['roots']
+        assert root['status'] == 'renamed'
+        assert content_path(target).read_bytes() == payload and not source.exists()
+        [operation] = engine.history
+        assert operation['records'][0]['cloud_publication']['stamps'] is None
+        observed_id = observed['ID']
+    operation = resumable_copy.transfer(engine, job['id'])
+    assert content_path(target).read_bytes() == payload and not source.exists()
+    [record] = operation['records']
+    assert record['cloud_publication']['stamps']['.'][1] == item['ID']
+
+    observed_id = 'replacement-after-move'
+    restarted = FileEngine(engine.state_dir)
+    with pytest.raises(UndoConflict):
+        restarted.undo(operation['id'])
+    assert content_path(target).read_bytes() == payload and not source.exists()
+    observed_id = observed['ID']
+    restarted.undo(operation['id'])
+    assert content_path(source).read_bytes() == payload and not target.exists()
 
 
 @pytest.mark.parametrize('change', ['none', 'extra', 'missing', 'changed_during_hash'])

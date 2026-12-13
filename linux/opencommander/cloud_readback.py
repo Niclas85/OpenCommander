@@ -90,6 +90,31 @@ def confirm_metadata(engine, scope, target, stamps):
         raise SafetyError(UNCONFIRMED)
 
 
+def remember_publication(engine, record, scope, stamps):
+    proof = dict(scope=scope, stamps=stamps)
+    with engine.history_lock:
+        previous = record.get('cloud_publication')
+        if previous and (previous['scope'] != scope or
+                         previous['stamps'] is not None and previous['stamps'] != stamps):
+            raise SafetyError(UNCONFIRMED)
+        if previous != proof:
+            record['cloud_publication'] = proof
+            engine.save()
+
+
+def verify_relocated(engine, scope, target, version, source_tree):
+    before = source_tree['stamps'] if source_tree is not None else {'.': version['stamp']}
+    _, stamps = published_tree(engine, scope, target)
+    if stamps.keys() != before.keys():
+        raise SafetyError(UNCONFIRMED)
+    for path, original in before.items():
+        current = stamps[path]
+        if current[1:3] != original[1:3] or (
+                not original[2] and (current[3] != original[3] or current[5] != original[5])):
+            raise SafetyError(UNCONFIRMED)
+    return stamps
+
+
 def verify_undo_target(engine, target, proof):
     if not proof.get('stamps'):
         raise UndoConflict('undo_target_changed', target)

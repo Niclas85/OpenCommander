@@ -3526,7 +3526,7 @@ def test_keyboard_transfer_cannot_use_a_different_source_while_queued(window, ap
 
 @pytest.mark.parametrize('scenario', ['replace', 'changed_item', 'changed_folder', 'provider_only',
                                       'late_collision', 'paused', 'mount_after_probe', 'retry_probe',
-                                      'undo_replaced', 'undo_abandoned'])
+                                      'undo_replaced', 'undo_move_replaced', 'undo_abandoned'])
 def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch, scenario):
     from opencommander import cloud_trash, integrations, online_ui, resumable_copy, transfer_store, ui
     from opencommander.cloud_listing import CloudError
@@ -3635,9 +3635,13 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
     monkeypatch.setattr(window, 'transfer_conflict_choice', choose)
     monkeypatch.setattr(FileEngine, 'report_transfer', report)
     result = QSignalSpy(window.operation_finished)
-    window.transfer(scenario.startswith('changed') or scenario == 'paused', [source], destination)
+    move = scenario.startswith('changed') or scenario in ('paused', 'undo_move_replaced')
+    window.transfer(move, [source], destination)
     wait(app, lambda: result.count() == 1)
-    assert source.read_bytes() == b'new data'
+    if scenario == 'undo_move_replaced':
+        assert not source.exists()
+    else:
+        assert source.read_bytes() == b'new data'
     if scenario == 'undo_abandoned':
         assert str(result.at(0)[0]) == 'Simulated provider disconnect'
         [job] = window.engine.transfers.jobs()
@@ -3690,14 +3694,14 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         elif scenario == 'late_collision':
             assert not prompts and not old.exists()
             target = destination / 'Sample (2).txt'
-        elif scenario in ('mount_after_probe', 'undo_replaced'):
+        elif scenario in ('mount_after_probe', 'undo_replaced', 'undo_move_replaced'):
             assert not prompts
             target = old
         else:
             assert prompts == [(source.name, False)] and not old.exists()
             target = destination / 'Sample (3).txt'
         assert target.read_bytes() == b'new data'
-        if scenario == 'undo_replaced':
+        if scenario in ('undo_replaced', 'undo_move_replaced'):
             # The mounted file still has the same contents and local stat data.
             # A fresh provider listing reports a different object at that name.
             replaced_after_copy = True
@@ -3707,7 +3711,7 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
             window.actions['undo'].trigger()
             wait(app, lambda: result.count() == undo_count)
             assert operation['undo_error']['key'] == 'undo_target_changed'
-            assert source.read_bytes() == target.read_bytes() == b'new data'
+            assert source.exists() == (not move) and target.read_bytes() == b'new data'
             [record] = operation['records']
             assert record['cloud_publication']['stamps']['.'][1] == 'published:' + str(target)
             replaced_after_copy = False
@@ -3716,7 +3720,7 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
             window.actions['undo'].trigger()
             wait(app, lambda: result.count() == undo_count)
             assert operation['undo_error']['message'] == 'Simulated provider disconnect'
-            assert source.read_bytes() == target.read_bytes() == b'new data'
+            assert source.exists() == (not move) and target.read_bytes() == b'new data'
         undo_count = result.count() + 1
         window.actions['undo'].trigger()
         wait(app, lambda: result.count() == undo_count)
@@ -3725,6 +3729,7 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
             assert target.read_bytes() == b'old data'
         else:
             assert not target.exists()
+        assert source.read_bytes() == b'new data'
 
 
 @pytest.mark.parametrize('resume', ['writeback', 'same_account', 'different_account', 'unknown_namespace'])

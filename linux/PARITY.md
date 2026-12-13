@@ -113,6 +113,20 @@ und die spätere erfolgreiche Rücknahme. Auf macOS bestanden 170 Linux-Quelltes
 und 195 Tests der gemeinsamen Windows-Sammlung (12 übersprungen). Die native
 Abnahme für TRASH-06 bleibt offen.
 
+Bei Cloud-Verschiebungen prüft die App den bestätigten Zielbeleg auch vor der
+Bereinigung der Quellsicherung. Bei einer direkten Verschiebung innerhalb
+derselben verbundenen Freigabe vergleicht sie die ursprünglichen Objekt-IDs am
+Ziel. Bei Ordnern gilt das auch für die enthaltenen Einträge. Rückgängig prüft
+den Beleg, bevor es Quelldaten zurückverschiebt, eine Ersetzungssicherung
+einspielt oder das native Google-Dokument zurückholt.
+Quell- und Qt-Tests auf macOS simulierten den Austausch am Ziel während der
+Bereinigung sowie vor Rückgängig. Sie prüften auch, dass der Auftrag nach
+erneutem Öffnen bei einer weiterhin anderen Objekt-ID angehalten bleibt und
+die Quell- und Ersetzungssicherung ihren Inhalt behalten. Die native
+Linux-Abnahme für REC-10 und TRASH-06 bleibt offen.
+Auf dem Mac bestanden 203 Linux-Quelltests und 228 Tests aus der gemeinsamen
+Windows-Sammlung (12 übersprungen).
+
 Für Historie, Vorschau-Entfernung und Rücknahme bestanden je 24 gezielte
 Prüfungen der Linux- und der gemeinsamen Windows-Sammlung auf macOS mit Qt
 offscreen und Dateisystemadaptern. Abgedeckt sind unter anderem die lokale

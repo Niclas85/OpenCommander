@@ -838,6 +838,10 @@ class FileEngine:
                     from .cloud_targets import verify_empty_creation
                     confirm_metadata(self, proof['scope'], target, proof['stamps'])
                     verify_empty_creation(target, folder=proof['stamps']['.'][2])
+                publication = record.get('cloud_publication')
+                if publication:
+                    from .cloud_readback import verify_undo_target
+                    verify_undo_target(self, target, publication)
                 if record.get('drive_source') and not record.get('drive_source_restored'):
                     from .google_relocation import restore_proof, verify_destination_scope
                     restore_proof(self, record['drive_source'], frozen=target)
@@ -846,6 +850,8 @@ class FileEngine:
                     verify_destination_scope(record.get('native_destination'))
                     if recorded_snapshot(record, target, self.check_cancel) != snapshot:
                         raise UndoConflict('undo_target_changed', target)
+                    if publication:
+                        verify_undo_target(self, target, publication)
                 if record['kind'] == 'move':
                     if exists(source):
                         raise UndoConflict('undo_source_occupied', source)
@@ -862,9 +868,6 @@ class FileEngine:
                             self.save()
                             raise
                 else:
-                    if proof := record.get('cloud_publication'):
-                        from .cloud_readback import verify_undo_target
-                        verify_undo_target(self, target, proof)
                     recovery = Path(tempfile.mkdtemp(prefix='.OpenCommanderUndo-', dir=native_path(target.parent))) / target.name
                     rename_new(target, recovery)
                     record['recovery'] = str(recovery)
