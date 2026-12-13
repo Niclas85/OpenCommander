@@ -74,5 +74,12 @@
   "visible_completion_percent": 100,
   "targeted_tests_passed": 13,
   "targeted_scope": "Both fresh completion and resumed publication reject ordinary, truncated or unpaired extra files. A changed valid companion blocks Undo. Explicit source dot-underscore files are verified.",
-  "scope_note": "The SMB server accepted Windows named streams without generating AppleDouble. A format-valid companion was seeded on that server to represent an existing Mac-created metadata file; automatic companion creation by the server was not tested."
+  "scope_note": "The SMB server accepted Windows named streams without generating AppleDouble. A format-valid companion was seeded on that server to represent an existing Mac-created metadata file; automatic companion creation by the server was not tested.",
+  "windows_file_and_resume_suite": {
+    "passed": 263,
+    "failed": 0,
+    "skipped": 2,
+    "skip_reason": "Windows symlink privilege unavailable",
+    "local_junit": "build/qa-appledouble-smb-e3f930b/windows-targeted.xml"
+  }
 }
