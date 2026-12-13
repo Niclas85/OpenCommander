@@ -148,7 +148,7 @@ def select_thunar_icon(name, box):
     raise AssertionError(f'Could not select Thunar icon {name!r}')
 
 
-def drag(source, target, modifier=None, *, inspect_target=None, cancel=False):
+def drag(source, target, modifier=None, *, on_threshold=None, inspect_target=None, cancel=False):
     print(f'X11 drag {source} → {target} ({modifier or "no modifier"})', flush=True)
     mouse(source)
     command('xdotool', 'mousedown', '1')
@@ -157,6 +157,8 @@ def drag(source, target, modifier=None, *, inspect_target=None, cancel=False):
         # Cross the platform drag threshold while still over the originating row.
         mouse((source[0], source[1] + 14))
         time.sleep(0.2)
+        if on_threshold is not None:
+            on_threshold()
         print(f'Xdnd selection owner after first motion: {xdnd_owner():#x}', flush=True)
         for step in range(1, 17):
             x = source[0] + (target[0] - source[0]) * step // 16

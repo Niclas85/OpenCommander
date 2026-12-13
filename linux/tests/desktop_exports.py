@@ -1,0 +1,264 @@
+"""Check actual Linux desktop drags from the packaged application's archives and file list."""
+
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import tarfile
+import tempfile
+import time
+import traceback
+from contextlib import ExitStack
+from pathlib import Path
+from zipfile import ZipFile
+
+import pyatspi
+
+from desktop_acceptance import click, key, manifest, record
+from desktop_drag import bounds, command, drag, mouse, place, point, start, until, visible_components, window, xdnd_owner
+
+
+APPLICATION = 'opencommander'
+MEMBERS = {
+    'Nested/Readme.txt': b'archived file to drag\n',
+    'Nested/Photos/Proof.txt': b'nested archived file\n',
+    'Unselected.txt': b'do not export this member\n',
+}
+
+
+def build_archive(path, members):
+    if path.suffix == '.zip':
+        with ZipFile(path, 'w') as archive:
+            for name, data in members.items():
+                archive.writestr(name, data)
+    else:
+        with tarfile.open(path, 'w') as archive:
+            for name, data in members.items():
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                archive.addfile(info, io.BytesIO(data))
+
+
+def archive_row(name):
+    return bounds(APPLICATION, name, role=pyatspi.ROLE_TABLE_CELL)
+
+
+def open_nested(identifier, archive):
+    command('xdotool', 'windowactivate', '--sync', identifier)
+    click(archive_row(archive.name), repeat=2)
+    click(archive_row('Nested'), repeat=2)
+    archive_row('Photos')
+    archive_row('Readme.txt')
+
+
+def select_all_members(identifier):
+    command('xdotool', 'windowactivate', '--sync', identifier)
+    click(archive_row('Photos'))
+    key('ctrl+a')
+    # Keep the selecting click separate from the physical press of the drag.
+    time.sleep(0.55)
+    return point(APPLICATION, 'Photos')
+
+
+def archive_destination(before, readme='Readme.txt'):
+    return before | {
+        readme: hashlib.sha256(MEMBERS['Nested/Readme.txt']).hexdigest(),
+        'Photos': 'directory',
+        'Photos/Proof.txt': hashlib.sha256(MEMBERS['Nested/Photos/Proof.txt']).hexdigest(),
+    }
+
+
+def archive_transfer(row, source, destination, expected, gesture, *, undo=False):
+    row.update(source_before=manifest(source), destination_before=manifest(destination))
+    try:
+        gesture()
+        until('exported archive contents match the selection', lambda: manifest(destination) == expected)
+        row['destination_after_drop'] = manifest(destination)
+        if undo:
+            key('ctrl+z')
+            until('undo removes only the extracted members', lambda: manifest(destination) == row['destination_before'])
+            row['destination_after_undo'] = manifest(destination)
+        assert manifest(source) == row['source_before']
+    finally:
+        row.update(source_after=manifest(source), destination_final=manifest(destination))
+
+
+def tree_target():
+    def find():
+        tables = list(visible_components(APPLICATION, role=pyatspi.ROLE_TABLE))
+        if len(tables) < 2:
+            return None
+        table = max(tables, key=lambda area: area.x)
+        return next((area for area in visible_components(APPLICATION, name='Tree Destination')
+                     if table.x - 200 <= area.x < table.x), None)
+
+    area = until('destination folder visible in the right tree', find)
+    return area.x + min(36, area.width // 2), area.y + area.height // 2
+
+
+def archive_scenario(stack, env, output, report, root, identifier, profile, left, right, extension):
+    thunar = root / 'Thunar Exports'
+    thunar.mkdir()
+    start(stack, ['thunar', thunar], env, output / 'thunar.log')
+    external = until('Thunar export destination', lambda: window(r'^Thunar Exports'))
+    place(external, 1166, 42, 430, 750)
+    command('xdotool', 'windowactivate', '--sync', external)
+    key('ctrl+1')
+    view = bounds('thunar', 'Icon view')
+    external_point = view.x + view.width // 2, view.y + view.height * 3 // 4
+
+    archive = left / f'Members.{extension}'
+    build_archive(archive, MEMBERS)
+    (right / 'Readme.txt').write_bytes(b'existing contents, keep intact\n')
+    (right / 'Keep in destination.txt').write_bytes(b'leave this file alone\n')
+    tree = right / 'Tree Destination'
+    tree.mkdir()
+    branch = right / 'Visit first'
+    branch.mkdir()
+    (branch / 'Inside.txt').write_bytes(b'tree navigation fixture\n')
+    command('xdotool', 'windowactivate', '--sync', identifier)
+    click(archive_row(branch.name), repeat=2)
+    archive_row('Inside.txt')
+    key('alt+Up')
+    archive_row('Keep in destination.txt')
+    target_tree = tree_target()
+    open_nested(identifier, archive)
+
+    record(report, f'ARCH-09 {extension}: file list conflict and undo', lambda row: archive_transfer(
+        row, left, right, archive_destination(manifest(right), 'Readme (2).txt'),
+        lambda: drag(select_all_members(identifier), point(APPLICATION, 'Keep in destination.txt'), 'Shift_L'),
+        undo=True))
+    record(report, f'ARCH-09 {extension}: tree target and undo', lambda row: archive_transfer(
+        row, left, tree, archive_destination(manifest(tree)),
+        lambda: drag(select_all_members(identifier), target_tree, 'Control_L'), undo=True))
+    record(report, f'ARCH-09 {extension}: native export to Thunar', lambda row: archive_transfer(
+        row, left, thunar, archive_destination(manifest(thunar)),
+        lambda: drag(select_all_members(identifier), external_point, 'Control_L', inspect_target=lambda:
+                     until('native archive drag selected by X11', xdnd_owner))))
+
+    def changed_archive(row):
+        replacement = root / ('Replacement.' + extension)
+        build_archive(replacement, {'Nested/Photos/Proof.txt': b'new container contents\n'})
+        row.update(original_archive=manifest(left), target_before=manifest(right))
+        expected = hashlib.sha256(replacement.read_bytes()).hexdigest()
+        drag(select_all_members(identifier), point(APPLICATION, 'Keep in destination.txt'), 'Control_L',
+             on_threshold=lambda: os.replace(replacement, archive))
+        bounds(APPLICATION, 'Archiv wurde geändert. Ansicht neu laden. / Archive changed. Reload the folder.')
+        assert manifest(right) == row['target_before']
+        assert manifest(left) == {archive.name: expected}
+        row.update(replacement_archive=manifest(left), target_after=manifest(right))
+
+    record(report, f'ARCH-09 {extension}: archive replaced during drag', changed_archive)
+
+    def release_during_preparation(row):
+        collection = left / f'Preparation.{extension}'
+        # Several small files make staging observable with minimal I/O.
+        build_archive(collection, {f'Collection/Part {index:03d}.txt': b'cancelled archive export\n'
+                                   for index in range(256)})
+        key('alt+Up')
+        key('alt+Up')
+        click(archive_row(collection.name), repeat=2)
+        source = point(APPLICATION, 'Collection')
+        cache = profile / 'archive-exports'
+        before_cache = set(cache.glob('export-*'))
+        row.update(source_before=manifest(left), destination_before=manifest(thunar))
+        mouse(source)
+        command('xdotool', 'mousedown', '1')
+        try:
+            mouse((source[0], source[1] + 14))
+            time.sleep(0.1)
+            command('xdotool', 'mousemove', str(external_point[0]), str(external_point[1]), 'mouseup', '1')
+        finally:
+            command('xdotool', 'mouseup', '1')
+        bounds(APPLICATION, 'Transfer cancelled.')
+        until('cancelled archive export staging cleaned', lambda: set(cache.glob('export-*')) == before_cache)
+        assert manifest(left) == row['source_before'] and manifest(thunar) == row['destination_before']
+        row.update(source_after=manifest(left), destination_after=manifest(thunar))
+
+    record(report, f'ARCH-09 {extension}: release during external preparation', release_during_preparation)
+
+
+def viewer_scenario(stack, env, output, report, root, identifier, left):
+    external = root / 'Viewer'
+    external.mkdir()
+    original = external / 'Viewer original.png'
+    export = left / 'Dragged image.png'
+    command('convert', '-size', '104x82', 'xc:#2353cd', str(original))
+    command('convert', '-size', '104x82', 'xc:#15a781', str(export))
+    start(stack, ['ristretto', original], env, output / 'ristretto.log')
+    viewer = until('Ristretto original fixture', lambda: window(r'Viewer original\.png.*Ristretto'))
+    place(viewer, 1166, 42, 430, 750)
+    command('xdotool', 'windowactivate', '--sync', identifier)
+
+    def open_in_viewer(row):
+        row.update(source_before=manifest(left), viewer_folder_before=manifest(external))
+        drag(point(APPLICATION, export.name), (1368, 368), 'Control_L')
+        changed = until('Ristretto opened the dropped image', lambda: window(r'Dragged image\.png.*Ristretto'))
+        scratch = root / 'viewer-check.png'
+        command('import', '-window', changed, str(scratch))
+        histogram = command('convert', str(scratch), '-depth', '8', '-format', '%c', 'histogram:info:-')
+        match = re.search(r'^\s*(\d+):[^\n]*#15A781\b', histogram, re.MULTILINE | re.IGNORECASE)
+        assert match and int(match.group(1)) >= 1000, 'The dropped image colour was not rendered'
+        assert manifest(left) == row['source_before'] and manifest(external) == row['viewer_folder_before']
+        row.update(rendered_colour_pixels=int(match.group(1)), source_after=manifest(left),
+                   viewer_folder_after=manifest(external))
+
+    record(report, 'FILE-13: OpenCommander → Ristretto', open_in_viewer)
+
+
+def exercise(program, output, report, scenario):
+    with tempfile.TemporaryDirectory(prefix='OpenCommander exports ') as folder, ExitStack() as stack:
+        root = Path(folder)
+        profile, left, right = (root / name for name in ('profile', 'Source', 'Destination'))
+        for directory in (profile, left, right):
+            directory.mkdir()
+        (profile / 'settings.ini').write_text('[General]\ndefault_manager_prompted=true\n', encoding='utf-8')
+        env = dict(os.environ, QT_QPA_PLATFORM='xcb', QT_LINUX_ACCESSIBILITY_ALWAYS_ON='1',
+                   QT_LOGGING_RULES='qt.qpa.xdnd.debug=true', LANG='C.UTF-8')
+        start(stack, ['openbox'], env, output / 'openbox.log')
+        until('Openbox', lambda: '_NET_SUPPORTING_WM_CHECK(WINDOW)' in
+              command('xprop', '-root', '_NET_SUPPORTING_WM_CHECK', check=False))
+        start(stack, [program, '--state-dir', profile, '--left', left, '--right', right],
+              env, output / 'opencommander.log')
+        identifier = until('OpenCommander window', lambda: window(r'^OpenCommander'))
+        place(identifier, 8, 42, 1140, 750)
+        try:
+            if scenario == 'viewer':
+                viewer_scenario(stack, env, output, report, root, identifier, left)
+            else:
+                archive_scenario(stack, env, output, report, root, identifier, profile, left, right, scenario)
+        finally:
+            screenshot = output / 'opencommander-window.png'
+            command('import', '-window', identifier, str(screenshot), check=False)
+            if screenshot.is_file():
+                report['app_screenshot_sha256'] = hashlib.sha256(screenshot.read_bytes()).hexdigest()
+
+
+def main():
+    archive, program, output = (Path(value).resolve() for value in sys.argv[1:4])
+    scenario = sys.argv[4]
+    if scenario not in ('zip', 'tar', 'viewer'):
+        raise ValueError(f'Unknown desktop export scenario {scenario}')
+    output.mkdir(parents=True, exist_ok=True)
+    with archive.open('rb') as stream:
+        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+    revision = json.loads(program.with_name('SOURCE-REVISION.json').read_text(encoding='utf-8'))
+    report = {'commit': revision['commit'], 'package_sha256': digest, 'display': 'X11 (Xvfb + Openbox)',
+              'scenario': scenario, 'result': 'failed', 'cases': []}
+    try:
+        exercise(program, output, report, scenario)
+        if report['cases'] and all(case['result'] == 'passed' for case in report['cases']):
+            report['result'] = 'passed'
+    except Exception as error:
+        report['failure'] = str(error)
+        traceback.print_exc()
+    finally:
+        (output / 'desktop-exports.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n',
+                                                   encoding='utf-8')
+    return int(report['result'] != 'passed')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

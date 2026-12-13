@@ -90,7 +90,7 @@ jobs:
       - name: Prepare isolated Linux desktop tests
         id: linux_desktop
         run: |
-          sudo apt-get install -y --no-install-recommends at-spi2-core imagemagick openbox python3-pyatspi thunar x11-utils xclip xdotool
+          sudo apt-get install -y --no-install-recommends at-spi2-core imagemagick openbox python3-pyatspi ristretto thunar x11-utils xclip xdotool
           extracted=$(mktemp -d)
           tar -xzf linux/artifacts/OpenCommander-linux-x86_64.tar.gz -C "$extracted"
           printf 'path=%s\n' "$extracted" >> "$GITHUB_OUTPUT"
@@ -121,6 +121,24 @@ jobs:
             dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
             /usr/bin/python3 linux/tests/desktop_acceptance.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
             "$EXTRACTED/opencommander/opencommander" linux/build/desktop-acceptance
+      - name: Test native archive and image drags in the extracted app
+        if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        timeout-minutes: 5
+        env:
+          EXTRACTED: ${{ steps.linux_desktop.outputs.path }}
+        run: |
+          set -o pipefail
+          export_status=0
+          for scenario in zip tar viewer; do
+            report="linux/build/desktop-exports/$scenario"
+            mkdir -p "$report" "$EXTRACTED/exports-$scenario-config" "$EXTRACTED/exports-$scenario-data"
+            XDG_CONFIG_HOME="$EXTRACTED/exports-$scenario-config" XDG_DATA_HOME="$EXTRACTED/exports-$scenario-data" \
+              dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+              /usr/bin/python3 linux/tests/desktop_exports.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
+              "$EXTRACTED/opencommander/opencommander" "$report" "$scenario" \
+              2>&1 | tee "$report/test-driver.log" || export_status=$?
+          done
+          exit "$export_status"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
         with:
@@ -128,6 +146,7 @@ jobs:
           path: |
             linux/build/desktop-drag/
             linux/build/desktop-acceptance/
+            linux/build/desktop-exports/
             linux/artifacts/OpenCommander-linux-x86_64.verification.json
       - name: Run automated Linux tests
         if: ${{ !cancelled() && steps.linux_runtime.outcome == 'success' }}
@@ -144,3 +163,4 @@ jobs:
             linux/build/pytest.xml
             linux/build/desktop-drag/
             linux/build/desktop-acceptance/
+            linux/build/desktop-exports/
