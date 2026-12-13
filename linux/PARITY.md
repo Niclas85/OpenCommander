@@ -783,6 +783,22 @@ Datei-URLs werden gegenüber der Quelle als Kopie quittiert. Bei gewünschtem
 Verschieben übernimmt OpenCommander die Quellbereinigung nach dem Transfer.
 Für Netzwerkpfade gelten weiterhin die Mount- und Providerprüfungen.
 
+Lokale Quellen werden schon beim Beginn der Ziehaktion an die gewählte Datei
+oder den gewählten Ordner gebunden. Die App prüft diesen Nachweis vor der
+externen Übergabe und bei der Auftragsausführung. Für einen Cloud-Drop
+übernehmen Dateiliste und Baum die Anbieter-ID des Ziels, auch beim Ablegen
+auf der leeren Dateifläche. Ein ausgetauschter Ordner wird nach einer
+Aktualisierung der Ansicht abgewiesen. Beim Export von Cloud- und
+Archivdateien zeigt die Statuszeile die Vorbereitung und die verarbeiteten
+Bytes an. Escape oder vorzeitiges Loslassen bricht ab und räumt die
+temporären Kopien auf. Die Qt-Ziehgesten wurden auf macOS mit kleinen
+Testdateien, simulierten Providerantworten und simulierter externer
+Qt-Übergabe geprüft. Insgesamt bestanden 116 gezielte Qt-Tests aus den
+Linux- und gemeinsamen Windows-Sammlungen. Die ergänzenden Prüfungen zu
+Archiven, Wiederaufnahme, Cloud-Export und Paketquellen ergaben 151
+bestandene und zwei übersprungene Tests. Die Gegenprobe am
+Linux-Dateimanager bleibt offen.
+
 Für das Ziehen aus Archiven bestanden auf macOS im Qt-Offscreen-Modus 31
 Archiv- und Extraktionstests der Linux-Sammlung. In der gemeinsamen Windows-
 Sammlung bestanden 27. Vier Fälle für Backslashes in künstlichen ZIP-Einträgen

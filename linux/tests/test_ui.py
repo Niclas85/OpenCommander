@@ -1338,6 +1338,84 @@ def test_cloud_tree_native_drag_expands_branch_and_copies_to_hovered_folder(wind
     assert left.directory == root and model.path(view.currentIndex()) == root
 
 
+@pytest.mark.parametrize('scenario', ['folder', 'background', 'provider_replaced', 'background_replaced',
+                                     'row_refreshed', 'in_window_replaced'])
+def test_cloud_file_list_drop_preserves_the_hovered_folder_identity(window, app, monkeypatch, cloud_tree_fixture, scenario):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent
+    from opencommander import cloud_trash, integrations
+    from opencommander.transfer_store import probe_conflicts
+
+    root, projects, _, _, listings, _ = cloud_tree_fixture
+    projects.mkdir()
+    left, right = window.panes
+    left.navigate(root)
+    wait(app, lambda: projects in left.cloud_tree.items)
+    background = scenario.startswith('background')
+    if background:
+        left.navigate(projects)
+        wait(app, lambda: left.listed_location == left.location())
+        point = QPoint(20, 140)
+    else:
+        point = left.table.visualRect(left.proxy.index(0, 0)).center()
+
+    def rows(_scope, folder, _cancel, **_kwargs):
+        directory = root / folder
+        return published_provider_rows(projects) if directory == projects else listings[directory]
+
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', rows)
+    invoke = integrations.invoke
+    def test_mount(action='list', request='', **options):
+        if action == 'transfer-conflicts':
+            return probe_conflicts(request['directory'], request['names'])
+        return invoke(action, request, **options)
+    monkeypatch.setattr(integrations, 'invoke', test_mount)
+
+    source = right.directory / 'Quelle.txt'
+    payload = b'Copy to the indicated cloud folder'
+    source.write_bytes(payload)
+    if scenario == 'in_window_replaced':
+        right.refresh()
+        wait(app, lambda: right.proxy.rowCount() == 1)
+        viewport, drag = begin_file_drag(window, app, pane=right)
+        point = left.table.viewport().mapToGlobal(point)
+        move_file_drag(viewport, point, app)
+        assert drag.target[3] == projects and drag.target[5] == ('oc_tree', str(projects))
+        listings[root][0]['ID'] = 'new-folder-same-name'
+        QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+        wait(app, lambda: not window.pending_transfer_checks and window.status.text() == cloud_trash.CHANGED)
+        assert drag.finished and not list(projects.iterdir()) and not window.engine.history
+        assert source.read_bytes() == payload
+        return
+
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(source))])
+    entered = QDragEnterEvent(point, Qt.CopyAction, mime, Qt.LeftButton, Qt.ControlModifier)
+    left.table.dragEnterEvent(entered)
+    assert entered.isAccepted() and left.table.drop_hover.destination == (projects, ('oc_tree', str(projects)))
+    if scenario in ('provider_replaced', 'background_replaced', 'row_refreshed'):
+        listings[root][0]['ID'] = 'new-folder-same-name'
+    if scenario == 'row_refreshed':
+        left.refresh()
+        wait(app, lambda: (target := left.table.drop_target(point)) and target[2] == ('oc_tree', 'new-folder-same-name'))
+        left.table.dragMoveEvent(QDragMoveEvent(point, Qt.CopyAction, mime, Qt.LeftButton, Qt.ControlModifier))
+
+    finished = QSignalSpy(window.operation_finished)
+    dropped = QDropEvent(QPointF(point), Qt.CopyAction, mime, Qt.LeftButton, Qt.ControlModifier)
+    left.table.dropEvent(dropped)
+    assert dropped.isAccepted() == (scenario != 'row_refreshed')
+    if scenario in ('folder', 'background'):
+        wait(app, lambda: finished.count() == 1)
+        assert finished.at(0)[0] is None and (projects / source.name).read_bytes() == payload
+        window.undo()
+        wait(app, lambda: finished.count() == 2)
+        assert finished.at(1)[0] is None and not (projects / source.name).exists()
+    else:
+        wait(app, lambda: not window.pending_transfer_checks and window.status.text() == cloud_trash.CHANGED)
+        assert not window.engine.history and not window.engine.transfers.jobs() and not list(projects.iterdir())
+    assert source.read_bytes() == payload
+
+
 def test_typed_path_opens_unicode_folder_file_url_and_archive_in_the_same_pane(window, app):
     import zipfile
 
@@ -3254,10 +3332,10 @@ def test_video_plays_in_viewer(window, app, tmp_path):
     viewer.close()
 
 
-def begin_file_drag(window, app):
+def begin_file_drag(window, app, pane=None):
     from PySide6.QtCore import QPoint
     from PySide6.QtGui import QMouseEvent
-    left = window.panes[0]
+    left = pane or window.panes[0]
     viewport = left.table.viewport()
     start = left.table.visualRect(left.proxy.index(0, 0)).center()
     QTest.mousePress(viewport, Qt.LeftButton, pos=start)
@@ -3392,8 +3470,8 @@ def test_archive_drag_release_discards_a_late_export(window, app, monkeypatch):
     ready, proceed = Event(), Event()
     prepared = []
 
-    def delayed_export(*args):
-        result = export(*args)
+    def delayed_export(*args, **kwargs):
+        result = export(*args, **kwargs)
         prepared.append(result[0])
         ready.set()
         assert proceed.wait(5)
@@ -3540,6 +3618,7 @@ def test_native_cloud_drag_offers_only_verified_files(window, app, monkeypatch, 
             downloaded.append(Path(stdout.name))
             self.returncode = None if scenario == 'cancel' else 0
             stdout.write(contents[:8] if self.returncode is None else contents)
+            stdout.flush()
             if scenario == 'changed':
                 row['ID'] = 'different-id'
             downloading.set()
@@ -3610,8 +3689,10 @@ def test_native_cloud_drag_offers_only_verified_files(window, app, monkeypatch, 
         move_file_drag(viewport, window.mapToGlobal(QPoint(window.width() + 20, 200)), app)
         if scenario == 'cancel':
             wait(app, downloading.is_set)
+            wait(app, lambda: '8 B' in window.status.text() and source.name in window.status.text())
             QTest.keyClick(viewport, Qt.Key_Escape)
             wait(app, lambda: killed.is_set() and not downloaded[0].exists())
+            assert window.status.text() == window.tr_key('transfer_cancelled')
         wait(app, lambda: drag.finished)
         assert len(downloaded) == 1 and getattr(window, 'native_file_drag', None) is None
         target = right.directory / source.name
@@ -3760,6 +3841,48 @@ def test_drag_cancel_never_creates_transfer_or_leaves_preview(window, app, cance
     assert QApplication.overrideCursor() is None
     assert len(window.engine.transfers.jobs()) == before
     assert (window.panes[0].directory / 'Grüße.txt').exists()
+
+
+@pytest.mark.parametrize('destination', ['other_pane', 'external_window'])
+@pytest.mark.parametrize('directory', [False, True], ids=['file', 'folder'])
+def test_drag_rejects_source_replaced_after_mouse_press(window, app, monkeypatch, destination, directory):
+    from PySide6.QtCore import QPoint
+    from opencommander import ui
+
+    left, right = window.panes
+    name = 'Quellordner' if directory else 'Grüße.txt'
+    source = left.directory / name
+    if directory:
+        source.mkdir()
+        (source / 'contents.txt').write_bytes(b'original contents')
+        left.refresh()
+        wait(app, lambda: left.proxy.rowCount() == 2 and left.entry_at(left.proxy.index(0, 0)).path == source)
+    viewport, drag = begin_file_drag(window, app)
+    assert drag.paths == (source,) and str(source) in drag.source_stamps
+    original = left.directory / 'Original'
+    source.rename(original)
+    content = b'other program replacement'
+    if directory:
+        source.mkdir()
+        (source / 'contents.txt').write_bytes(content)
+    else:
+        source.write_bytes(content)
+    native_calls = []
+    monkeypatch.setattr(ui, 'QDrag', lambda *_args: native_calls.append(True))
+    if destination == 'other_pane':
+        point = right.table.viewport().mapToGlobal(QPoint(20, 150))
+        move_file_drag(viewport, point, app)
+        QTest.mouseRelease(viewport, Qt.LeftButton, Qt.ShiftModifier, viewport.mapFromGlobal(point))
+    else:
+        point = window.mapToGlobal(QPoint(window.width() + 20, 220))
+        move_file_drag(viewport, point, app)
+        QTest.mouseRelease(viewport, Qt.LeftButton)
+    wait(app, lambda: drag.finished and not window.busy)
+    assert 'drag source or destination has changed' in window.status.text()
+    assert not native_calls and not window.engine.transfers.jobs() and not window.engine.history
+    assert not (right.directory / name).exists()
+    assert (source / 'contents.txt' if directory else source).read_bytes() == content
+    assert original.exists()
 
 
 @pytest.mark.parametrize(('mode', 'modifiers', 'keys', 'expected'), [

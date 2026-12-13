@@ -87,11 +87,12 @@ def materialize_inputs(cache, entries, drive, cloud_sources, cancel, check, *, m
     return paths
 
 
-def prepare_desktop_exports(cache, entries, drive, cloud_sources, cancel, check):
+def prepare_desktop_exports(cache, entries, drive, cloud_sources, cancel, check, *, report=lambda *_: None):
     output = new_export_directory(cache)
     try:
         paths = materialize_inputs(output, entries, drive, cloud_sources, cancel, check,
-                                   maximum_bytes=google_documents.DESKTOP_EXPORT_LIMIT, limit_error=DESKTOP_LIMIT)
+                                   maximum_bytes=google_documents.DESKTOP_EXPORT_LIMIT, limit_error=DESKTOP_LIMIT,
+                                   report=report)
         return output, paths
     except Exception:
         shutil.rmtree(output, ignore_errors=True)

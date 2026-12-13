@@ -330,7 +330,7 @@ class FileTable(QTableView):
         super().mouseMoveEvent(event)
 
     def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, archive=None, source_entries=None,
-                    cloud_sources=None):
+                    cloud_sources=None, source_stamps=None):
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
         drag = QDrag(self)
@@ -341,7 +341,8 @@ class FileTable(QTableView):
         drag.setDragCursor(cursor, Qt.MoveAction)
         drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
         state = dict(paths=tuple(paths), directory=None, move_default=move, move=False, binding=None,
-                     archive=archive, source_entries=source_entries, cloud_sources=cloud_sources)
+                     archive=archive, source_entries=source_entries, cloud_sources=cloud_sources,
+                     source_stamps=source_stamps)
         self.pane.main.native_file_drag = state
         try:
             result = drag.exec(Qt.CopyAction)
@@ -377,9 +378,24 @@ class FileTable(QTableView):
         entry = self.pane.entry_at(index)
         if entry and (entry.error or (entry.directory and entry.link)):
             return None
+        directory, rect = self.pane.directory, self.viewport().rect()
         if entry and entry.directory:
-            return entry.path, self.visualRect(index).intersected(self.viewport().rect())
-        return self.pane.directory, self.viewport().rect()
+            directory, rect = entry.path, self.visualRect(index).intersected(rect)
+        from .cloud_targets import supports_readback
+        from .cloud_trash import location
+
+        profile = location(self.pane.main, directory)
+        folder = None
+        if supports_readback(profile):
+            if not self.pane.remote or getattr(self.pane, 'listed_location', None) != self.pane.location():
+                return None
+            if entry and entry.directory and entry.cloud_stamp and entry.cloud_stamp[2] is True:
+                folder = (profile['id'], entry.cloud_stamp[1])
+            elif directory == self.pane.directory:
+                folder = self.pane.tree.cloud_folder_identity(directory)
+            if folder is None:
+                return None
+        return directory, rect, folder
 
     def keyPressEvent(self, event):
         if event.key() in (Qt.Key_Return, Qt.Key_Enter):
@@ -492,13 +508,14 @@ class FolderTree(QTreeView):
                 return None
             path = self.pane.cloud_tree.path(index)
             from .cloud_targets import supports_readback
-            if path and supports_readback(self.pane.cloud_tree.profile) and not self.cloud_folder_identity(path):
+            folder = self.cloud_folder_identity(path) if path else None
+            if path and supports_readback(self.pane.cloud_tree.profile) and not folder:
                 return None
-            return (path, self.visualRect(index).intersected(self.viewport().rect())) if path else None
+            return (path, self.visualRect(index).intersected(self.viewport().rect()), folder) if path else None
         model = self.pane.tree_model
         if not model.isDir(index) or model.fileInfo(index).isSymLink():
             return None
-        return Path(model.filePath(index)), self.visualRect(index).intersected(self.viewport().rect())
+        return Path(model.filePath(index)), self.visualRect(index).intersected(self.viewport().rect()), None
 
 
 class Pane(QFrame):
@@ -2226,7 +2243,8 @@ class MainWindow(QMainWindow):
         move_default = native['move_default'] if native is not None else self.mode.currentData() == 'move'
         return native_offer(event, move_default, archive=native is not None and native['archive'] is not None)
 
-    def drop_files(self, paths, move, directory, *, source_entries=None, cloud_sources=None, cloud_folder=None):
+    def drop_files(self, paths, move, directory, *, source_entries=None, cloud_sources=None, cloud_folder=None,
+                   source_stamps=None):
         from .cloud_targets import supports_readback
         from .cloud_trash import location
         from .transfer_store import capture_drop
@@ -2235,6 +2253,7 @@ class MainWindow(QMainWindow):
         if reentry:
             source_entries = native['source_entries']
             cloud_sources = native['cloud_sources']
+            source_stamps = native.get('source_stamps')
         if reentry and native['archive']:
             bound_paths = ()
         elif source_entries is not None:
@@ -2243,10 +2262,13 @@ class MainWindow(QMainWindow):
         else:
             bound_paths = paths
         try:
-            binding = capture_drop(bound_paths, directory, remote_target=supports_readback(location(self, directory)))
+            binding = capture_drop(bound_paths if source_stamps is None else (), directory,
+                                   remote_target=supports_readback(location(self, directory)))
         except OSError:
             self.status.setText('Quelle oder Ziel der Ziehaktion ist nicht verfügbar. / Drag source or destination unavailable.')
             return
+        if source_stamps is not None:
+            binding['sources'] = source_stamps
         if cloud_folder is not None:
             binding['cloud_folder'] = cloud_folder
         if reentry:

@@ -3,12 +3,13 @@ from pathlib import Path
 from os import utime
 import shutil
 import threading
+import time
 from PySide6.QtCore import QObject, QEvent, Qt, QTimer, QPoint, QRect, QModelIndex, QPersistentModelIndex
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QApplication, QLabel, QRubberBand
 from .drag_visuals import file_preview, object_cursor
 from .archives import DraggedArchive, DRAG_EXPORT_LIFETIME, prepare_drag_export
-from .operations import Cancelled
+from .operations import Cancelled, SafetyError
 
 
 def transfer_action(modifiers, move_default, *, archive=False):
@@ -41,12 +42,17 @@ def native_offer(event, move_default, *, archive=False):
     return paths, action == Qt.MoveAction
 
 
+def changed_cloud_folder(previous, current):
+    return bool(previous and previous[0] == current[0] and previous[1] != current[1])
+
+
 class NativeDropHover(QObject):
     """Draw the native drop destination without changing the tree selection."""
     def __init__(self, view, *, tree=False):
         super().__init__(view)
         self.view, self.tree = view, tree
         self.point = None
+        self.destination = None
         self.index = QPersistentModelIndex()
         self.marker = QRubberBand(QRubberBand.Rectangle, view.viewport())
         self.marker.setAttribute(Qt.WA_TransparentForMouseEvents)
@@ -84,6 +90,7 @@ class NativeDropHover(QObject):
             event.ignore()
 
     def drop(self, event):
+        previous = self.destination
         self.clear()
         offer = self.offer(event)
         target = self.view.drop_target(event.position().toPoint())
@@ -91,12 +98,16 @@ class NativeDropHover(QObject):
             event.ignore()
             return
         paths, move = offer
-        directory, _ = target
+        directory, _, folder = target
+        pane = self.view.pane
+        if changed_cloud_folder(previous, (directory, folder)):
+            from .cloud_trash import CHANGED
+            pane.main.status.setText(CHANGED)
+            event.ignore()
+            return
         event.setDropAction(Qt.CopyAction)
         event.accept()
-        pane = self.view.pane
         pane.main.activate(pane)
-        folder = self.view.cloud_folder_identity(directory) if self.tree else None
         options = {'cloud_folder': folder} if folder is not None else {}
         pane.main.drop_files(paths, move, directory, **options)
 
@@ -109,6 +120,10 @@ class NativeDropHover(QObject):
         if not self.scroll.isActive():
             self.scroll.start()
         target = self.view.drop_target(point)
+        if target is None:
+            self.destination = None
+        elif self.destination is None or self.destination[0] != target[0]:
+            self.destination = target[0], target[2]
         if target is None:
             self.marker.hide()
         else:
@@ -145,6 +160,7 @@ class NativeDropHover(QObject):
 
     def clear(self):
         self.point = None
+        self.destination = None
         self.index = QPersistentModelIndex()
         self.scroll.stop()
         self.expand.stop()
@@ -153,13 +169,24 @@ class NativeDropHover(QObject):
 
 class FileDrag(QObject):
     def __init__(self, table, entries, icon):
-        from . import cloud_read, google_documents
+        from . import cloud_read, cloud_trash, google_documents
+        from .filesystem import remote_location
+        from .transfer_store import drop_identity
 
         main = table.pane.main
         archive = (DraggedArchive(entries[0].path, tuple(entry.member for entry in entries),
                                   entries[0].archive_stamp, entries[0].archive_view)
                    if entries[0].member else None)
         cloud_sources = {} if archive else cloud_read.transfer_versions(main, entries)
+        source_stamps = {}
+        if not archive:
+            try:
+                for entry in entries:
+                    if not cloud_trash.location(main, entry.path) and not remote_location(entry.path):
+                        source_stamps[str(entry.path)] = (list(entry.file_stamp) if entry.file_stamp else
+                                                          drop_identity(entry.path, directory=False))
+            except OSError:
+                raise SafetyError('Quelle der Ziehaktion ist nicht verfügbar. / Drag source unavailable.') from None
         super().__init__(table)
         self.table, self.main = table, main
         self.entries = tuple(entries)
@@ -167,6 +194,7 @@ class FileDrag(QObject):
         self.archive = archive
         self.drive_exports = google_documents.desktop_export_indices(self.main, self.entries)
         self.cloud_sources = cloud_sources
+        self.source_stamps = source_stamps
         self.export_cancel = threading.Event()
         self.export_pending = False
         self.prepared = None
@@ -215,7 +243,7 @@ class FileDrag(QObject):
                 target = view.drop_target(point)
                 if target is None:
                     return None
-                directory, rect = target
+                directory, rect, folder = target
                 # No remote stat/resolve on pointer movement. Entries/model are
                 # already loaded; reject self/descendant/no-op targets lexically.
                 if not self.archive and all(path.parent == directory for path in self.paths):
@@ -223,7 +251,7 @@ class FileDrag(QObject):
                 if any(entry.directory and (directory == entry.path or entry.path in directory.parents)
                        for entry in self.entries):
                     return None
-                return pane, view, index, directory, rect
+                return pane, view, index, directory, rect, folder
         return None
 
     def update_position(self, position, modifiers=None):
@@ -233,7 +261,10 @@ class FileDrag(QObject):
         if modifiers is not None:
             self.modifiers = modifiers
         action = transfer_action(self.modifiers, self.move_default, archive=self.archive is not None)
-        self.target = self.target_at(position) if action != Qt.IgnoreAction else None
+        target = self.target_at(position) if action != Qt.IgnoreAction else None
+        if target and self.target and target[1] is self.target[1] and target[3] == self.target[3]:
+            target = (*target[:5], self.target[5])
+        self.target = target
         mode = ('move' if action == Qt.MoveAction else 'copy') if self.target else 'blocked'
         if mode != self.preview_mode:
             self.preview_mode = mode
@@ -246,7 +277,7 @@ class FileDrag(QObject):
         self.ghost.show()
         self.ghost.raise_()
         if self.target:
-            pane, view, index, directory, rect = self.target
+            pane, view, index, directory, rect, _ = self.target
             self.marker.setGeometry(QRect(view.viewport().mapTo(self.root, rect.topLeft()), rect.size()))
             self.marker.show()
             self.marker.raise_()
@@ -330,28 +361,43 @@ class FileDrag(QObject):
         self.deleteLater()
 
     def cancel(self):
+        if not self.finished and self.export_pending:
+            self.main.status.setText(self.main.tr_key('transfer_cancelled'))
         self.cleanup()
 
     def release(self, position, modifiers):
         action = transfer_action(modifiers, self.move_default, archive=self.archive is not None)
         target = self.target_at(position) if action != Qt.IgnoreAction else None
+        if target is None:
+            self.cancel()
+            return
+        previous = (self.target[3], self.target[5]) if self.target else None
         self.cleanup()
-        if target:
-            pane, view, _, directory, _ = target
-            self.main.activate(pane)
-            folder = view.cloud_folder_identity(directory) if view is pane.tree else None
-            options = {'cloud_folder': folder} if folder is not None else {}
-            if self.archive:
-                self.main.drop_archive(self.archive, directory, **options)
-            else:
-                self.main.drop_files(self.paths, action == Qt.MoveAction, directory, source_entries=self.entries,
-                                     cloud_sources=self.cloud_sources, **options)
+        pane, _, _, directory, _, folder = target
+        if changed_cloud_folder(previous, (directory, folder)):
+            from .cloud_trash import CHANGED
+            self.main.status.setText(CHANGED)
+            return
+        self.main.activate(pane)
+        options = {'cloud_folder': folder} if folder is not None else {}
+        if self.archive:
+            self.main.drop_archive(self.archive, directory, **options)
+        else:
+            self.main.drop_files(self.paths, action == Qt.MoveAction, directory, source_entries=self.entries,
+                                 cloud_sources=self.cloud_sources, source_stamps=self.source_stamps, **options)
 
     def export_native(self):
         # External consumers receive file URLs as a copy offer. The source
         # stays intact even if the native consumer reads the URLs later.
         if transfer_action(self.modifiers, self.move_default, archive=self.archive is not None) == Qt.IgnoreAction:
-            self.cleanup()
+            self.cancel()
+            return
+        from .transfer_store import verify_drop
+        try:
+            verify_drop(dict(directory=None, sources=self.source_stamps), self.table.pane.directory, self.paths)
+        except SafetyError as error:
+            self.main.status.setText(str(error))
+            self.cancel()
             return
         if (self.archive or self.drive_exports or self.cloud_sources) and self.prepared is None:
             self.prepare_export()
@@ -361,7 +407,8 @@ class FileDrag(QObject):
         self.cleanup()
         external = self.table.export_drag(paths, self.previews['copy'], self.cursors['copy'].pixmap(),
                                           self.cursors['blocked'].pixmap(), self.move_default, archive=self.archive,
-                                          source_entries=self.entries, cloud_sources=self.cloud_sources)
+                                          source_entries=self.entries, cloud_sources=self.cloud_sources,
+                                          source_stamps=self.source_stamps)
         if cache is not None:
             if external:
                 try:
@@ -388,7 +435,16 @@ class FileDrag(QObject):
     def prepare_export(self):
         if self.export_pending:
             return
-        from .ui import Task
+        from .ui import Task, human_size
+
+        last_update = 0
+
+        def report(total, name):
+            nonlocal last_update
+            now = time.monotonic()
+            if total and not self.export_cancel.is_set() and now - last_update >= .25:
+                last_update = now
+                task.signals.metrics.emit((total, name))
 
         def check():
             if self.export_cancel.is_set():
@@ -396,11 +452,20 @@ class FileDrag(QObject):
 
         if self.archive:
             cache = self.main.state_dir / 'archive-exports'
-            work = lambda: prepare_drag_export(cache, self.archive, check)
-            de, en = 'Archivdateien werden vorbereitet.', 'Preparing archive files.'
+
+            def work():
+                total = 0
+
+                def extracted(size, name):
+                    nonlocal total
+                    total += size
+                    report(total, name)
+
+                return prepare_drag_export(cache, self.archive, check, report=extracted)
+
+            caption = self.main.tr_key('drag_prepare_archive')
         else:
             from . import cloud_exports, cloud_read, google_documents
-            from .operations import SafetyError
             cache = self.main.state_dir / 'drive-drag-exports'
             try:
                 selections = google_documents.desktop_selections(self.main, self.entries, self.drive_exports)
@@ -413,7 +478,8 @@ class FileDrag(QObject):
                 for path, version in self.cloud_sources.items():
                     cloud_read.check_binding(self.main, path, version)
                 output, paths = cloud_exports.prepare_desktop_exports(
-                    cache, self.entries, selections, self.cloud_sources, self.export_cancel, check)
+                    cache, self.entries, selections, self.cloud_sources, self.export_cancel, check,
+                    report=lambda total, _files, name: report(total, name))
                 try:
                     for path, version in self.cloud_sources.items():
                         cloud_read.check_binding(self.main, path, version)
@@ -422,10 +488,15 @@ class FileDrag(QObject):
                     raise
                 return output, paths
 
-            de, en = 'Online-Dateien werden vorbereitet.', 'Preparing online files.'
+            caption = self.main.tr_key('drag_prepare_cloud')
         self.export_pending = True
-        self.main.status.setText(de + ' Maustaste gedrückt halten …' if self.main.language == 'de' else
-                                 en + ' Keep holding the mouse button …')
+        hint = self.main.tr_key('drag_keep_holding')
+        self.main.status.setText(f'{caption} · {hint}')
+
+        def update_progress(progress):
+            if self.export_pending and not self.finished:
+                total, name = progress
+                self.main.status.setText(f'{caption} · {human_size(total)} · {name} · {hint}')
 
         def done(result, error):
             self.export_pending = False
@@ -439,11 +510,13 @@ class FileDrag(QObject):
                 return
             self.prepared = result
             if not QApplication.mouseButtons() & Qt.LeftButton:
+                self.main.status.setText(self.main.tr_key('transfer_cancelled'))
                 self.cancel()
                 return
             if not self.main.rect().contains(self.main.mapFromGlobal(self.position)):
                 self.export_native()
 
         task = Task(work)
+        task.signals.metrics.connect(update_progress, Qt.QueuedConnection)
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.main.start_background(task)
