@@ -2,8 +2,14 @@ import Foundation
 
 final class MemoryTokens: OneDriveTokenStore {
     var value: String? = "fixture-refresh"
+    var beforeLogin: (() throws -> Void)?
+    var beforeWrite: ((String?) throws -> Void)?
+    func prepareForLogin() throws { try beforeLogin?() }
     func read(clientID: String) throws -> String? { value }
-    func write(_ token: String?, clientID: String) throws { value = token }
+    func write(_ token: String?, clientID: String) throws {
+        try beforeWrite?(token)
+        value = token
+    }
 }
 
 final class MockMicrosoft: URLProtocol {

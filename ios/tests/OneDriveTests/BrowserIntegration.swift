@@ -2,7 +2,59 @@ import Foundation
 import CFNetwork
 
 extension OneDriveTests {
+    @MainActor static func keychainRecovery(id: String, session: URLSession) async throws {
+        let unavailable = CloudProviderErrors.temporary("cloud_keychain_waiting")
+        let store = MemoryTokens()
+        store.value = nil
+        var deviceRequests = 0
+        var tokenRequests = 0
+        MockMicrosoft.handler = { request in
+            if request.url!.path.hasSuffix("/devicecode") {
+                deviceRequests += 1
+                return (200, #"{"device_code":"fixture","user_code":"STORE","verification_uri":"https://microsoft.com/devicelogin","expires_in":30,"interval":1}"#)
+            }
+            if request.url!.path.hasSuffix("/token") {
+                tokenRequests += 1
+                return tokenRequests == 1
+                    ? (200, #"{"access_token":"signed-in","refresh_token":"saved-login","expires_in":3600}"#)
+                    : (200, #"{"access_token":"renewed","refresh_token":"rotated-login","expires_in":3600}"#)
+            }
+            return (200, #"{"value":[{"id":"fixture","name":"Example.txt"}]}"#)
+        }
+        let login = OneDriveClient(clientID: id, session: session, store: store, retrySleep: { _ in })
+        store.beforeLogin = { throw unavailable }
+        do { _ = try await login.beginLogin(); fatalError("Sign-in started without credential storage") }
+        catch { check(deviceRequests == 0, "No device code requested when credential storage is unavailable") }
+        store.beforeLogin = nil
+
+        var writeAttempts = 0
+        store.beforeWrite = { _ in
+            writeAttempts += 1
+            if !writeAttempts.isMultiple(of: 3) { throw unavailable }
+        }
+        let code = try await login.beginLogin()
+        try await login.completeLogin(code)
+        check(deviceRequests == 1 && tokenRequests == 1 && writeAttempts == 3 && store.value == "saved-login",
+              "Transient Keychain failure must reuse the accepted Microsoft sign-in")
+
+        let restarted = OneDriveClient(clientID: id, session: session, store: store, retrySleep: { _ in })
+        let listing = try await restarted.browserListing(of: nil)
+        check(listing.items.map(\.id) == ["fixture"] && deviceRequests == 1 && tokenRequests == 2 &&
+              writeAttempts == 6 && store.value == "rotated-login",
+              "A cold launch must renew the saved sign-in despite a transient Keychain write failure")
+
+        let changedAccount = OneDriveClient(clientID: id, session: session, store: store,
+            retrySleep: { _ in store.value = "another-account" })
+        writeAttempts = 0
+        do { _ = try await changedAccount.children(); fatalError("A stale refresh replaced another account") }
+        catch is CancellationError { }
+        check(store.value == "another-account" && writeAttempts == 1,
+              "A Keychain retry must recheck the credential before saving a rotation")
+        print("PASS OneDrive Keychain preflight, browser completion, restart renewal and account replacement")
+    }
+
     @MainActor static func deviceCodeAndToolCases(id: String, session: URLSession) async throws {
+        try await keychainRecovery(id: id, session: session)
         let loginStore = MemoryTokens(); loginStore.value = nil
         let login = OneDriveClient(clientID: id, session: session, store: loginStore)
         var polls = 0

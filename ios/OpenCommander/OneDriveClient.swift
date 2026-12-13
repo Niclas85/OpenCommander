@@ -197,8 +197,13 @@ enum OneDriveConflictNames {
 }
 
 protocol OneDriveTokenStore {
+    func prepareForLogin() throws
     func read(clientID: String) throws -> String?
     func write(_ token: String?, clientID: String) throws
+}
+
+extension OneDriveTokenStore {
+    func prepareForLogin() throws {}
 }
 
 private class OneDriveRedirectGuard: NSObject, URLSessionTaskDelegate {
@@ -212,6 +217,40 @@ private class OneDriveRedirectGuard: NSObject, URLSessionTaskDelegate {
 }
 
 struct OneDriveKeychain: OneDriveTokenStore {
+#if targetEnvironment(macCatalyst)
+    private static let applicationIdentifier: String? = {
+        guard let task = SecTaskCreateFromSelf(nil) else { return nil }
+        for key in ["application-identifier", "com.apple.application-identifier"] {
+            if let identifier = SecTaskCopyValueForEntitlement(task, key as CFString, nil) as? String,
+               !identifier.isEmpty, !identifier.contains("*") { return identifier }
+        }
+        return nil
+    }()
+#endif
+
+    func prepareForLogin() throws {
+#if targetEnvironment(macCatalyst)
+        // A locally re-signed preview can launch without a Keychain identity.
+        // Detect that before starting a device sign-in it cannot save.
+        guard Self.applicationIdentifier != nil else { throw Self.failure(errSecMissingEntitlement) }
+#endif
+    }
+
+    private static func failure(_ status: OSStatus) -> Error {
+        if status == errSecInteractionNotAllowed || status == errSecNotAvailable {
+            return CloudProviderErrors.temporary("cloud_keychain_waiting")
+        }
+        let german = L10n.resolvedLanguage(L10n.currentLanguage) == "de"
+        if status == errSecMissingEntitlement {
+            return OneDriveFailure.message(german
+                ? "Diese OpenCommander-Version hat keinen Schlüsselbundzugriff. Öffne die offiziell installierte App unter «Programme» und verbinde OneDrive dort."
+                : "This build of OpenCommander cannot access Keychain. Open the official app in Applications and connect OneDrive there.")
+        }
+        return OneDriveFailure.message(german
+            ? "OpenCommander konnte auf die OneDrive-Anmeldung im Schlüsselbund nicht zugreifen (Fehler \(status))."
+            : "OpenCommander could not access the OneDrive sign-in in Keychain (error \(status)).")
+    }
+
     private func query(_ id: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: CommanderProfile.alternate.map { $0.namespace + ".OneDrive" } ?? "OpenCommander.OneDrive",
@@ -224,12 +263,9 @@ struct OneDriveKeychain: OneDriveTokenStore {
         var result: CFTypeRef?
         let status = SecItemCopyMatching(q as CFDictionary, &result)
         if status == errSecItemNotFound { return nil }
-        if status == errSecInteractionNotAllowed || status == errSecNotAvailable {
-            throw CloudProviderErrors.temporary("cloud_keychain_waiting")
-        }
-        guard status == errSecSuccess, let data = result as? Data,
-              let value = String(data: data, encoding: .utf8) else {
-            throw OneDriveFailure.message("OneDrive: Keychain error (\(status)).")
+        guard status == errSecSuccess else { throw Self.failure(status) }
+        guard let data = result as? Data, let value = String(data: data, encoding: .utf8), !value.isEmpty else {
+            throw Self.failure(errSecDecode)
         }
         return value
     }
@@ -238,22 +274,28 @@ struct OneDriveKeychain: OneDriveTokenStore {
         guard let token else {
             let status = SecItemDelete(q as CFDictionary)
             guard status == errSecSuccess || status == errSecItemNotFound else {
-                throw OneDriveFailure.message("OneDrive: Keychain error (\(status)).")
+                throw Self.failure(status)
             }
             return
         }
         let data = Data(token.utf8)
-        var status = SecItemUpdate(q as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        let attributes = [kSecValueData as String: data] as CFDictionary
+        var status = SecItemUpdate(q as CFDictionary, attributes)
         if status == errSecItemNotFound {
             var insertion = q
             insertion[kSecValueData as String] = data
             insertion[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+#if targetEnvironment(macCatalyst)
+            // Store new items in the signed app's private group. Reads and
+            // updates continue to find existing items in entitled groups.
+            insertion[kSecAttrAccessGroup as String] = Self.applicationIdentifier
+#endif
             status = SecItemAdd(insertion as CFDictionary, nil)
+            if status == errSecDuplicateItem {
+                status = SecItemUpdate(q as CFDictionary, attributes)
+            }
         }
-        if status == errSecInteractionNotAllowed || status == errSecNotAvailable {
-            throw CloudProviderErrors.temporary("cloud_keychain_waiting")
-        }
-        guard status == errSecSuccess else { throw OneDriveFailure.message("OneDrive: Keychain error (\(status)).") }
+        guard status == errSecSuccess else { throw Self.failure(status) }
     }
 }
 
@@ -767,6 +809,7 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
         return (data, http)
     }
     func beginLogin() async throws -> OneDriveDeviceCode {
+        try store.prepareForLogin()
         sessionGeneration = UUID(); refreshTask?.cancel(); refreshTask = nil; refreshID = nil
         let expected = sessionGeneration
         loginInProgress = true
@@ -825,7 +868,8 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
             guard sessionGeneration == expected else { throw CancellationError() }
             guard clock.now < deadline else { throw Self.invalidDeviceCode }
             if http.statusCode == 200 {
-                try accept(data, requireRefresh: true)
+                _ = try await accept(data, expected: expected, replacing: nil)
+                guard sessionGeneration == expected else { throw CancellationError() }
                 sessionGeneration = UUID(); loginInProgress = false
                 invalidateDisplayReads()
                 NotificationCenter.default.post(name: Self.listingChanged, object: clientID, userInfo: ["accountChanged": true])
@@ -838,13 +882,34 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
         }
         throw Self.invalidDeviceCode
     }
-    private func accept(_ data: Data, requireRefresh: Bool = false) throws {
+    private func accept(_ data: Data, expected: UUID, replacing previous: String?) async throws -> String {
         let token = try JSONDecoder().decode(Tokens.self, from: data)
         guard !token.access_token.isEmpty, token.expires_in > 0 else { throw OneDriveFailure.message("Invalid Microsoft token response.") }
-        if let refresh = token.refresh_token { try store.write(refresh, clientID: clientID) }
-        else if requireRefresh { throw OneDriveFailure.message("Microsoft did not grant offline access. Please reconnect.") }
-        accessToken = token.access_token
-        expiresAt = Date().addingTimeInterval(TimeInterval(token.expires_in) - 60)
+        let refresh = token.refresh_token.flatMap { $0.isEmpty ? nil : $0 }
+        guard refresh != nil || previous != nil else {
+            throw OneDriveFailure.message("Microsoft did not grant offline access. Please reconnect.")
+        }
+        let expiry = Date().addingTimeInterval(TimeInterval(token.expires_in) - 60)
+        // The device code may already have been consumed and the refresh token
+        // rotated. Retry only the local Keychain operation.
+        var retryDelays = [0.5, 1.0, 2.0, 4.0, 8.0].makeIterator()
+        while true {
+            try Task.checkCancellation()
+            guard sessionGeneration == expected else { throw CancellationError() }
+            do {
+                if let previous, try store.read(clientID: clientID) != previous {
+                    throw CancellationError()
+                }
+                if let refresh { try store.write(refresh, clientID: clientID) }
+                accessToken = token.access_token
+                expiresAt = expiry
+                return token.access_token
+            } catch let error as NSError where error.domain == "OpenCommander.Cloud" &&
+                error.localizedDescription == "cloud_keychain_waiting" {
+                guard let delay = retryDelays.next() else { throw error }
+                try await retrySleep(delay)
+            }
+        }
     }
     private func oauthFailure(_ data: Data) -> Error {
         switch (try? JSONDecoder().decode(OAuthError.self, from: data))?.error {
@@ -901,26 +966,24 @@ private final class OneDriveMeasuredDownload: @unchecked Sendable {
             "grant_type": "refresh_token", "refresh_token": refresh, "scope": scopes])
         try Task.checkCancellation()
         guard sessionGeneration == expected else { throw CancellationError() }
-        // Another client may have signed out or replaced the saved account
-        // while this HTTP request was suspended. Its generation is independent
-        // of ours: never rotate/delete its credential or use this stale bearer.
-        // Read, compare and accept are synchronous on the main actor.
-        guard try store.read(clientID: clientID) == refresh else { throw CancellationError() }
         guard http.statusCode == 200 else {
+            // Ignore a reply for a credential replaced while the request was in flight.
+            guard try store.read(clientID: clientID) == refresh else { throw CancellationError() }
             if Self.retryableHTTPStatuses.contains(http.statusCode) {
                 let delay = CloudProviderErrors.retryAfter(http.value(forHTTPHeaderField: "Retry-After")) ?? 10
                 authentication.refreshCooldown = (expected, http.statusCode, monotonicNow() + max(10, delay))
                 throw Self.temporaryHTTPFailure(http)
             }
             if (try? JSONDecoder().decode(OAuthError.self, from: data))?.error == "invalid_grant" {
-                defer { invalidateAuthorizationViews(notifySignIn: true) }
                 try store.write(nil, clientID: clientID)
+                invalidateAuthorizationViews(notifySignIn: true)
                 throw OneDriveFailure.signInRequired
             }
             throw oauthFailure(data)
         }
-        try accept(data)
-        return accessToken!
+        let bearer = try await accept(data, expected: expected, replacing: refresh)
+        guard sessionGeneration == expected else { throw CancellationError() }
+        return bearer
     }
     func disconnect() throws {
         sessionGeneration = UUID(); loginInProgress = false; refreshTask?.cancel(); refreshTask = nil; refreshID = nil

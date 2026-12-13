@@ -10,6 +10,14 @@ the Microsoft device code first. Choose **Copy code and open browser**, paste th
 code on Microsoft's page with **⌘V**, and select **Next**. Sign in and review the
 requested access. **Copy code and reopen browser** copies the current code again.
 
+On macOS, connect from the signed **OpenCommander.app** in **Applications**.
+A presentation copy without a Keychain identity cannot save the Microsoft sign-in.
+The signed app keeps the renewable credential in Keychain and renews the session
+after relaunch. If Keychain is briefly unavailable after Microsoft accepts a
+sign-in, OpenCommander retries saving the same credential in the background.
+Microsoft can still require a new sign-in if the session expires or is revoked,
+or if the organisation's sign-in policy requires it.
+
 Choose **Connections → New connection → OneDrive (rclone)** to set up a separate
 rclone-backed connection, including rclone's drive selection.
 
