@@ -1,0 +1,165 @@
+{
+  "case": "REG-XP-058 / CLOUD-01",
+  "defect": "WIN-20261214-04",
+  "package": {
+    "commit": "d5c0dc3",
+    "files": 683,
+    "zip_sha256": "ed37743f18642042e277965588a52f97e0004f38023a3a359b543027737e21db",
+    "zip_bytes": 115449287,
+    "exe_sha256": "c42b85a755d20e68d2afb623f47dbea8d9c233f46d126e4bcfb16bdf7e0cbb9d",
+    "manifest_sha256": "32b5e7ec93080bdd5cbf3fe5ee9668c7a857f505430fa2fed8f1a098622181b2"
+  },
+  "method": "Existing service accounts were copied to isolated disposable profiles. A process-only loopback network route refused TLS connections during app restart. A separate connection wrote a new file in the owned folder. A Retry in the same OpenCommander process showed the fresh listing once the network route was restored.",
+  "before": {
+    "dropbox": {
+      "build": "9bacd8a",
+      "sha256": "366cd250debd8607044439e9a2b27e7854f9cabadba48d913d2f1b28bfffceaf",
+      "provider": "dropbox",
+      "online_pid": 71904,
+      "online": {
+        "sha256": "d4081cb1c36e1a8b95fa5709750ff4721c2ebadb326dbd51fd10a4682ac98101",
+        "path": "build/qa-restart-outage/baseline-dropbox-online.png"
+      },
+      "offline_pid": 74928,
+      "offline_retry_visible": true,
+      "offline_saved_path_visible": true,
+      "offline_local_control_visible": true,
+      "offline_error": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+      "refused_connections": 12,
+      "offline": {
+        "sha256": "fd7cce4ee5a78a2f55abfc5afa36bb4a80c6afc08884dfbc1f6af5a6f7b6430b",
+        "path": "build/qa-restart-outage/baseline-dropbox-offline.png"
+      },
+      "test_window_and_mount_closed": true,
+      "unchanged_provider_hash": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+      "saved_path_preserved_after_close": true
+    },
+    "drive": {
+      "build": "9bacd8a",
+      "sha256": "366cd250debd8607044439e9a2b27e7854f9cabadba48d913d2f1b28bfffceaf",
+      "provider": "drive",
+      "online_pid": 54660,
+      "online": {
+        "sha256": "36460fca215cfd4bb5ed68de24e930252fe57ddd9c40b154b85f9d982e58fcb0",
+        "path": "build/qa-restart-outage/baseline-drive-online.png"
+      },
+      "offline_pid": 14876,
+      "offline_retry_visible": false,
+      "offline_saved_path_visible": false,
+      "offline_local_control_visible": true,
+      "offline_error": "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp prüfen. / Mount failed. Check the connection, sign-in and WinFsp. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+      "refused_connections": 2,
+      "offline": {
+        "sha256": "a812f8e563aa35e1bb785d505ad4be56878f0a68697507e56353467aa8c30752",
+        "path": "build/qa-restart-outage/baseline-drive-offline.png"
+      },
+      "test_window_and_mount_closed": true,
+      "unchanged_provider_hash": "d42463d55ee637f49a57d20f57a4b60aa650948c0d5eb906b62af384dd66546a",
+      "saved_path_preserved_after_close": false
+    }
+  },
+  "after": {
+    "dropbox": {
+      "build": "d5c0dc3",
+      "sha256": "c42b85a755d20e68d2afb623f47dbea8d9c233f46d126e4bcfb16bdf7e0cbb9d",
+      "provider": "dropbox",
+      "online_pid": 71800,
+      "online": {
+        "sha256": "864bb1d58831039d11b55da69d8367f58d7ea4beb0d2de17662090e9637fd441",
+        "path": "build/qa-restart-outage/fixed-dropbox-online.png"
+      },
+      "offline_pid": 15060,
+      "offline_retry_visible": true,
+      "offline_saved_path_visible": true,
+      "offline_local_control_visible": true,
+      "offline_error": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+      "refused_connections": 12,
+      "offline": {
+        "sha256": "0b3b6c30374a219e7f8080424b308a1ecacd67c506988421683349c5bb78922f",
+        "path": "build/qa-restart-outage/fixed-dropbox-offline.png"
+      },
+      "resumed_connections": 1,
+      "same_process_recovered": true,
+      "actual_provider_reloaded": true,
+      "new_file_appeared": true,
+      "restored": {
+        "sha256": "faf6d7494a6523ce39cd278a2b646d265e192ebf42a5537827b348a50a663111",
+        "path": "build/qa-restart-outage/fixed-dropbox-restored.png"
+      },
+      "test_window_and_mount_closed": true,
+      "unchanged_provider_hash": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+      "saved_path_preserved_after_close": true
+    },
+    "drive": {
+      "build": "d5c0dc3",
+      "sha256": "c42b85a755d20e68d2afb623f47dbea8d9c233f46d126e4bcfb16bdf7e0cbb9d",
+      "provider": "drive",
+      "online_pid": 75000,
+      "online": {
+        "sha256": "a2d7884ebfc733be414665982bb4a86079196a07db669c22a6079bcc07336c57",
+        "path": "build/qa-restart-outage/fixed-drive-online.png"
+      },
+      "offline_pid": 73428,
+      "offline_retry_visible": true,
+      "offline_saved_path_visible": true,
+      "offline_local_control_visible": true,
+      "offline_error": "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp prüfen. / Mount failed. Check the connection, sign-in and WinFsp.",
+      "refused_connections": 2,
+      "offline": {
+        "sha256": "4b090db725b7c5812b9fc53806964f358038c5f6cb1c2f610212aca07a1b8ead",
+        "path": "build/qa-restart-outage/fixed-drive-offline.png"
+      },
+      "resumed_connections": 2,
+      "same_process_recovered": true,
+      "actual_provider_reloaded": true,
+      "new_file_appeared": true,
+      "restored": {
+        "sha256": "f2010fb14b251e70efe71d3520b374ab6d9e58e9beaab45fc457ab00b3ac5398",
+        "path": "build/qa-restart-outage/fixed-drive-restored.png"
+      },
+      "test_window_and_mount_closed": true,
+      "unchanged_provider_hash": "d42463d55ee637f49a57d20f57a4b60aa650948c0d5eb906b62af384dd66546a",
+      "saved_path_preserved_after_close": true
+    },
+    "iclouddrive": {
+      "build": "d5c0dc3",
+      "sha256": "c42b85a755d20e68d2afb623f47dbea8d9c233f46d126e4bcfb16bdf7e0cbb9d",
+      "provider": "iclouddrive",
+      "online_pid": 25392,
+      "online": {
+        "sha256": "42fb058f40ca8d3b3ce227d5908a8e34b266da726112501c833b33040086fffc",
+        "path": "build/qa-restart-outage/fixed-iclouddrive-online.png"
+      },
+      "offline_pid": 33316,
+      "offline_retry_visible": true,
+      "offline_saved_path_visible": true,
+      "offline_local_control_visible": true,
+      "offline_error": "Online-Ort nicht eingebunden. Verbindung, Anmeldung und WinFsp prüfen. / Mount failed. Check the connection, sign-in and WinFsp.",
+      "refused_connections": 4,
+      "offline": {
+        "sha256": "5583fb15216199df7b03c2212613be0350b2ad7609722897bd4a72780018b68d",
+        "path": "build/qa-restart-outage/fixed-iclouddrive-offline.png"
+      },
+      "resumed_connections": 2,
+      "same_process_recovered": true,
+      "actual_provider_reloaded": true,
+      "new_file_appeared": true,
+      "restored": {
+        "sha256": "f8bf47f7be85406ad7cb8627204b0ff1f792b3013141ee82c001ef9af3ad7cba",
+        "path": "build/qa-restart-outage/fixed-iclouddrive-restored.png"
+      },
+      "test_window_and_mount_closed": true,
+      "unchanged_provider_hash": "0cc8a79b380916814b72e3160e73d1b5ddceb1c306bf968325e83f2932fdd6ed",
+      "saved_path_preserved_after_close": true
+    }
+  },
+  "fixture_cleanup": "All three private test folders, copied credential files and WinFsp test mounts were removed. The original provider settings were verified byte-identical.",
+  "targeted_windows_tests": {
+    "passed": 11
+  },
+  "targeted_linux_wsl": {
+    "passed": 8,
+    "skipped": 4,
+    "unchanged_failure": "Work area 683 × 360 vs window 721 × 360 reproduced at baseline 9bacd8a."
+  }
+}

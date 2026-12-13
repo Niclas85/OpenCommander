@@ -1,0 +1,78 @@
+{
+  "product_commit": "6c0ddef",
+  "result": {
+    "tests": 1076,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 14,
+    "passed": 1062
+  },
+  "skipped_tests": [
+    {
+      "test": "test_gvfs_provider_detection_limits_rename_to_same_share",
+      "reason": "Linux GVFS mountinfo fixture"
+    },
+    {
+      "test": "test_symlinks_are_preserved_not_traversed",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "test_dangling_symlink_is_a_conflict",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "test_transfer_reports_nested_file_and_byte_totals",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "test_completed_files_in_folder_are_verified_not_recopied",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "test_keyring_payload_not_in_command",
+      "reason": "Linux Secret Service subprocess; native Windows credentials tested separately"
+    },
+    {
+      "test": "test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "test": "test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "test": "test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "test": "test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "test": "test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "test": "test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "test": "test_pending_full_cache_upload_survives_runtime_upgrade",
+      "reason": "Windows compatibility test requires a previous rclone binary"
+    }
+  ],
+  "junit": {
+    "path": "build/qa-cloud-properties-6c0ddef/windows-canonical-6c0ddef.xml",
+    "sha256": "879873f35b224d34ae7e4d8c9dd55f3b17e4a240a3876585a934a69c302959b7"
+  },
+  "native_windows_work_area": {
+    "path": "build/qa-cloud-properties-6c0ddef/windows-native-work-area-6c0ddef.xml",
+    "sha256": "842997af40038c85026429060b64c167b67cd360214f2be865439cca2ac67780",
+    "passed": 6
+  },
+  "newer_suite_started_for": "d5c0dc3"
+}
