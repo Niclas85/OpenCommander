@@ -1,0 +1,33 @@
+{
+  "case": "REG-XP-147",
+  "build": "Windows 0.3.25rc13 x64",
+  "commit": "ddcd924",
+  "exe_sha256": "28162ea2c28970909ba7cc4b5c8ae16823c8db9683f99d8ae1f9f73b8bc735b3",
+  "expected": "Restore a pre-existing Cloud recovery receipt for an empty folder; preserve a conflicting replacement and recovery folder.",
+  "scope": "Live iCloud using app-created legacy recovery receipts. Undo in a separately launched Windows EXE.",
+  "empty_folder_restored": true,
+  "recovery_path_cleared": true,
+  "persisted_snapshot_versions": [
+    2
+  ],
+  "collision_error": "source_occupied",
+  "recovery_unchanged": true,
+  "replacement_sha256": "22f0da4e62a4b2b363be287eeb13b84dc1d7eb2ccb6e816b692222edf322f141",
+  "control_sha256": "a7fdd0f851f3c21a19ba1eca2698b230d68fa78366667abd9f293355e540421c",
+  "successful_undo_persisted": true,
+  "conflict_recovery_identity_compared": true,
+  "frozen_history_png_sha256": "1e50601196624e67e2dbe44c2d996570fa8a2b7eaad0d580cf82a9f727ff380a",
+  "temporary_cloud_root_removed": true,
+  "original_profile_unchanged": true,
+  "targeted_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "38",
+    "time": "1.264",
+    "timestamp": "2026-12-13T17:17:27.504178+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "modern_direct_delete_scope": "Apple Recently Deleted and Apple-side restore were not part of this historical recovery test."
+}
