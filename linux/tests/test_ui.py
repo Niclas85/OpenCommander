@@ -4968,17 +4968,26 @@ def test_small_window_keeps_file_rows_scrollable_with_transfers_and_history(tmp_
         app.processEvents()
         assert window.history_dock.isVisible() and window.transfers.body.isVisible()
 
+        for pane in (left, right):
+            pane.filter.setText('Compact')
+            pane.message.setText('The connection was interrupted. Reopen the original folder to continue.')
+        window.content_splitter.setSizes([0, 10000])
+        app.processEvents()
+
         file_scroll = window.content_splitter.widget(0)
         for pane in (left, right):
             table = pane.table
             first_row = table.visualRect(pane.proxy.index(0, 0))
             assert table.viewport().rect().contains(first_row.topLeft())
             assert table.viewport().height() >= first_row.height() > 0
-            center = table.viewport().mapTo(file_scroll.widget(), first_row.center())
-            file_scroll.ensureVisible(center.x(), center.y(), 0, first_row.height() // 2 + 1)
-            app.processEvents()
-            row_in_scroll = first_row.translated(table.viewport().mapTo(file_scroll.viewport(), QPoint()))
-            assert file_scroll.viewport().rect().intersected(row_in_scroll).height() == first_row.height()
+            def show_full_row():
+                center = table.viewport().mapTo(file_scroll.widget(), first_row.center())
+                file_scroll.ensureVisible(center.x(), center.y(), 0, first_row.height() // 2 + 1)
+                viewport_offset = table.viewport().mapTo(file_scroll.viewport(), QPoint())
+                visible_row = first_row.intersected(table.viewport().rect()).translated(viewport_offset)
+                return file_scroll.viewport().rect().intersected(visible_row).height() == first_row.height()
+
+            wait(app, show_full_row, timeout=2)
     finally:
         window.close()
 

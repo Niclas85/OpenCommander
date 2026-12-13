@@ -253,6 +253,13 @@ class FileTable(QTableView):
             size.setHeight(max(size.height(), row_height + controls_height))
         return size
 
+    def updateGeometries(self):
+        super().updateGeometries()
+        if os.name == 'nt':
+            # Wrapped pane messages can exhaust the layout's height budget.
+            # Keep the complete row in the table and let the outer pane scroll.
+            self.setMinimumHeight(self.minimumSizeHint().height())
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
         header = self.horizontalHeader()
