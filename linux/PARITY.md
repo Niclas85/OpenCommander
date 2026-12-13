@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und 32 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und 33 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -80,7 +80,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Archiveigenschaften und Vorschau | Das Eigenschaftenfenster zeigt für ZIP, TAR-Varianten, 7z und RAR den Pfad und die bekannten Metadaten des gewählten Eintrags. Bei Ordnern zeigt es den Inhalt unter dem gewählten Pfad, auch bei impliziten Ordnern. Vorschau, Eigenschaften und F5 prüfen den Archivstand aus der Dateiliste. Schreibaktionen sind im Archiv deaktiviert. Die App räumt eigene Vorschaukopien beim Wechsel oder Schliessen auf. Die Linux-Paketabnahme für ARCH-08 und MEDIA-11 ist offen. |
 | ZIP-Erstellung und Entpacken | Der Speicherdialog schlägt einen Namen aus der Auswahl vor und erlaubt einen anderen Speicherort. Bestätigte Ersetzungen sind rückgängig zu machen. Die Eingabeliste entsteht vor dem Schreiben, auch beim Speichern im ausgewählten Ordner. Bei direktem Google Drive verwendet sie die verifizierten Originalobjekte und die Exportdateien nativer Dokumente. Online-Ziele aus OpenCommander verwenden gespeicherte Uploads für ZIP-Dateien und entpackte Ausgaben. Die App prüft gewählte Cloud-Archivversionen und berücksichtigt bei Namenskonflikten auch die Dateiliste des Anbieters. Die Historie zeigt Teilfehler und erlaubt die Rücknahme bereits ausgegebener Einträge. Die native Paketabnahme für ARCH-02 bis ARCH-04 bleibt offen. |
 | Eigenschaften und Ordnergrösse | Auf Klick ermittelt die App die Ordnergrösse abbrechbar. Die Berechnung prüft vor und nach dem Lesen, ob der ausgewählte Ordner noch derselbe ist. Links und private Wiederherstellungsordner werden ausgelassen. Teilresultate nennen Grenze oder Lesefehler. Bei registrierten Cloud-Orten verwendet die Berechnung die Metadaten des Anbieters. Die Paketprüfung mit NAS und Cloud für PROP-03 bleibt offen. |
-| Dateien öffnen | Normale Dokumente gehen an die Standardanwendung. Linux verwendet dafür die asynchrone GIO-Übergabe aus dem Hosthelfer. Bei einer abgelehnten Übergabe bietet der Fehlerdialog die native Programmauswahl für dieselbe Datei an. Die Textvorschau begrenzt die gelesenen Bytes und erhält vollständige UTF-8-Zeichen bis zum Schnitt. Leertaste öffnet bei Ordnern und Archivcontainern die Eigenschaften. Die Linux-Paketabnahme für FILE-10 und MEDIA-10 steht aus. |
+| Dateien öffnen | Normale Dokumente gehen an die Standardanwendung. Beim externen Öffnen einer direkten Online-Datei wählt der Nutzer zuerst den lokalen Speicherort der bearbeitbaren Kopie. Linux verwendet danach die asynchrone GIO-Übergabe aus dem Hosthelfer. Bei einer abgelehnten Übergabe bietet der Fehlerdialog die native Programmauswahl für dieselbe Datei an. Die Textvorschau begrenzt die gelesenen Bytes und erhält vollständige UTF-8-Zeichen bis zum Schnitt. Leertaste öffnet bei Ordnern und Archivcontainern die Eigenschaften. Die Linux-Paketabnahme für FILE-10 und MEDIA-10 steht aus. |
 | PDF-Vorschau | Die Leertaste öffnet lokale, archivierte und online gespeicherte PDFs im gemeinsamen Qt-Betrachter mit Seitenauswahl und Zoom. Passwortgeschützte PDFs lassen sich im Vorschaufenster entsperren. Auf Online-Pfaden zeigt die App den laufenden Download an und beendet ihn beim Schliessen. Qt-Quelltests prüfen Seiten, Zoom, Dateiübergabe, Abbruch und temporäre Kopien. Die Paketabnahme für MEDIA-10 ist offen. |
 | Medienvorschau | Audio und Video haben sichtbare Wiedergaberegler und starten nach dem Ende bei Bedarf erneut am Anfang. Der Betrachter zeigt während eines Online-Downloads bereits geschriebene Bytes, räumt verspätete Downloads auf und bietet nach Abbruch oder Ladefehler einen erneuten Versuch. Bei direkt verbundenen Cloud-Orten lädt er die ausgewählte Version direkt vom Anbieter und prüft sie vor und nach dem Lesen. Online-Entfernen ist als Anbieter-Papierkorb beschriftet. Die Linux-Paketabnahme für MEDIA-04 bis MEDIA-07 steht aus. |
 | Miniaturen in Dateiliste und Historie | Die Dateilisten nutzen zwei Ladeplätze für sichtbare Zeilen. Ausserhalb der Ansicht werden laufende Downloads und Videodecoder abgebrochen. Cache-Treffer berücksichtigen die lokale Dateiversion oder Anbieter-Metadaten. Ohne stabile Anbieter-Version gilt der Cache für die aktuelle Ordneranzeige. Historienkarten nutzen einen eigenen Ladeplatz mit lokalen Dateikandidaten. Die Paketabnahme für MEDIA-12 bleibt offen. |
@@ -1106,6 +1106,28 @@ Testdaten. Die Live-Prüfung im Linux-Paket steht aus.
 [Dropbox-Export](https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/files/export),
 [Dropbox Move v2](https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/files/move-v-2),
 [rclone-Exportnamen](https://rclone.org/dropbox/#exporting-files)
+
+Für FILE-10 sowie REG-OPEN-01 und REG-OPEN-02 übernimmt die Qt-App den
+Speicherablauf von Build 709. Der lokale Zieldialog geht dem vollständigen,
+versionierten Download voraus. Eine kurze Textvorschau liefert nie den
+Inhalt der bearbeitbaren Kopie. Reguläres Öffnen, „Öffnen mit“ und
+„Mit Standardanwendung öffnen“ aus der Vorschau verwenden denselben
+Ablauf. Ein Namenskonflikt wird vorab bestätigt und vor Veröffentlichung
+erneut geprüft. Die App zeigt den Downloadfortschritt. Aus der Historie
+lässt sich die veröffentlichte Kopie zurücknehmen. Eine veränderte
+Sicherung blockiert das Rückgängigmachen. Ein Anbieterwechsel,
+ein später Namenskonflikt oder ein ausgetauschtes Ziel verhindert die
+Übergabe an die externe Anwendung. Die Qt-Nachtests verwendeten kleine
+Dateien und simulierte Desktop- und Anbieterantworten. Auf dem Mac
+bestanden 72 gezielte Qt-Tests aus beiden Desktop-Sammlungen sowie 215
+Quelltests mit 20 Überspringungen. Die native Programmauswahl und der
+Live-Nachtest bleiben offen.
+
+Beim Nachtest von START-08 lieferte die Auftragserstellung die Namensgrenze
+als Tupel und das SQLite-Journal nach der Migration dieselbe Grenze als
+JSON-Liste. Neue und aus älteren Aufträgen ergänzte Grenzwerte verwenden
+jetzt durchgehend die gespeicherte Listenform. Der Migrationstest prüft
+den wieder geöffneten Auftrag und seinen Kopierprüfpunkt.
 
 ## Frühere Referenz vom 10.10.2026
 

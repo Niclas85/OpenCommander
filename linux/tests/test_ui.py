@@ -205,6 +205,7 @@ def test_cloud_duplicate_shortcut_names_the_copy_and_undo_preserves_originals(wi
 
 
 def test_google_native_entry_exports_in_copy_and_open_with(window, app, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog
     from opencommander import cloud_trash, google_documents, integrations, online_ui, ui
     from opencommander.filesystem import Entry
 
@@ -246,8 +247,12 @@ def test_google_native_entry_exports_in_copy_and_open_with(window, app, monkeypa
     monkeypatch.setattr(google_documents, 'export', export)
     monkeypatch.setattr(google_documents, 'list_rows', lambda *_args, **_kwargs: [row])
     monkeypatch.setattr(integrations, 'invoke', invoke)
+    saved = right.directory / 'editor' / entry.name
+    saved.parent.mkdir()
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *_args, **_kwargs: (str(saved), ''))
     window.open_with_selected()
     wait(app, lambda: len(chooser) == 1 and window.status.text() == window.tr_key('open_cancelled'))
+    assert chooser == [saved] and saved.read_bytes() == b'Google Workspace export'
     window.activate(left)
     left.table.selectionModel().select(left.proxy.index(0, 0),
                                        QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
@@ -256,8 +261,8 @@ def test_google_native_entry_exports_in_copy_and_open_with(window, app, monkeypa
     target = right.directory / entry.name
     wait(app, lambda: not window.busy and target.exists())
     assert target.read_bytes() == b'Google Workspace export' and len(attempts) == 2
-    [operation] = window.engine.history
-    assert operation['records'][0]['source'] == str(entry.path)
+    assert [Path(item['records'][0]['destination']) for item in window.engine.history] == [saved, target]
+    assert all(item['records'][0]['source'] == str(entry.path) for item in window.engine.history)
     assert not entry.path.exists()
 
 
@@ -1925,16 +1930,19 @@ def test_direct_cloud_image_preview_and_thumbnail_verify_listed_bytes(window, ap
     viewer.close()
 
 
-def test_direct_cloud_text_preview_keeps_full_file_for_open(window, app, monkeypatch, verified_cloud_preview):
-    from PySide6.QtWidgets import QPushButton, QTextEdit
+@pytest.mark.parametrize('truncated', [False, True])
+def test_direct_cloud_text_preview_keeps_full_file_for_open(window, app, monkeypatch, verified_cloud_preview, truncated):
+    from PySide6.QtWidgets import QFileDialog, QPushButton, QTextEdit
     from opencommander import integrations
     from opencommander.path_probe import TEXT_LIMIT
 
     seed = b'OpenCommander Zeile\n'
     head = (seed * (TEXT_LIMIT // len(seed) + 1))[:TEXT_LIMIT - 1]
-    original = head + 'é\nOriginal am Ende'.encode()
+    original = head + 'é\nOriginal am Ende'.encode() if truncated else b'Original short document'
     fixture = verified_cloud_preview
     fixture.display('Langer Text.txt', original)
+    saved = window.panes[1].directory / 'Langer Text.txt'
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *_args, **_kwargs: (str(saved), ''))
     opened = []
     real = integrations.invoke
 
@@ -1948,16 +1956,113 @@ def test_direct_cloud_text_preview_keeps_full_file_for_open(window, app, monkeyp
     window.actions['preview'].trigger()
     dialog = window.preview_dialog
     text = dialog.findChild(QTextEdit)
-    wait(app, lambda: window.tr_key('preview_text_truncated') in text.toPlainText(), timeout=10)
-    assert 'Original am Ende' not in text.toPlainText()
+    expected = window.tr_key('preview_text_truncated') if truncated else original.decode()
+    wait(app, lambda: expected in text.toPlainText(), timeout=10)
+    if truncated:
+        assert 'Original am Ende' not in text.toPlainText()
     cached, limit = fixture.requests[0]
-    assert limit == TEXT_LIMIT + 1 and cached.stat().st_size == TEXT_LIMIT + 1
+    assert limit == min(len(original) + 1, TEXT_LIMIT + 1)
+    assert cached.stat().st_size == min(len(original), TEXT_LIMIT + 1)
     button = next(button for button in dialog.findChildren(QPushButton) if button.text() == window.tr_key('open_external'))
     button.click()
     wait(app, lambda: opened and button.isEnabled())
     assert opened == [original] and fixture.requests[-1][1] == len(original) + 1
     dialog.close()
     wait(app, lambda: not cached.exists())
+    assert saved.read_bytes() == original
+
+
+@pytest.mark.parametrize('scenario', ['new', 'cancel_picker', 'cancel_download', 'changed_source',
+                                     'late_collision', 'replace', 'keep', 'changed_replacement',
+                                     'changed_before_launch', 'changed_backup'])
+def test_cloud_external_open_publishes_only_the_approved_copy(window, app, monkeypatch, verified_cloud_preview, scenario):
+    from PySide6.QtWidgets import QFileDialog
+    from opencommander import cloud_open, cloud_read, integrations
+
+    fixture = verified_cloud_preview
+    content = b'complete document for the editor'
+    mode = {'cancel_download': 'stall', 'changed_source': 'changed'}.get(scenario, '')
+    entry = fixture.display('Bericht.txt', content, mode)
+    directory = window.panes[1].directory
+    target = directory / 'Prüfung.txt'
+    launched = []
+    launch_reports = []
+    real_invoke = integrations.invoke
+
+    def launch(action, *args, **kwargs):
+        if action == 'open-default':
+            path = Path(args[0])
+            launched.append(path)
+            launch_reports.append(path.read_bytes())
+            return dict(launched=True)
+        return real_invoke(action, *args, **kwargs)
+
+    monkeypatch.setattr(integrations, 'invoke', launch)
+    monkeypatch.setattr(QFileDialog, 'getSaveFileName',
+                        lambda *_args, **_kwargs: ('' if scenario == 'cancel_picker' else str(target), ''))
+    download = cloud_read.download
+    if scenario in ('late_collision', 'changed_replacement'):
+        def collision(*args, **kwargs):
+            result = download(*args, **kwargs)
+            target.write_bytes(b'new entry from another app')
+            return result
+        monkeypatch.setattr(cloud_read, 'download', collision)
+    if scenario == 'changed_before_launch':
+        publish = cloud_open.publish_copy
+        def replace_published(*args, **kwargs):
+            path, stamp = publish(*args, **kwargs)
+            path.write_bytes(b'new entry from another app')
+            return path, stamp
+        monkeypatch.setattr(cloud_open, 'publish_copy', replace_published)
+    if scenario in ('replace', 'keep', 'changed_replacement', 'changed_backup'):
+        target.write_bytes(b'original destination')
+        monkeypatch.setattr(window, 'transfer_conflict_choice',
+                            lambda *_args: 'keep' if scenario == 'keep' else 'replace')
+
+    changes = QSignalSpy(window.operation_finished)
+    QTest.keyClick(fixture.pane.table, Qt.Key_Return)
+    if scenario == 'cancel_picker':
+        assert window.status.text() == window.tr_key('open_cancelled')
+        assert not fixture.requests and changes.count() == 0 and not target.exists()
+        return
+    if scenario == 'cancel_download':
+        wait(app, fixture.waiting.is_set)
+        window.cancel_button.click()
+    wait(app, lambda: changes.count() == 1)
+    if scenario == 'changed_before_launch':
+        wait(app, lambda: window.status.text() == window.tr_key('cloud_open_copy_changed'))
+        assert not launched and target.read_bytes() == b'new entry from another app'
+    elif scenario in ('cancel_download', 'changed_source', 'late_collision', 'changed_replacement'):
+        assert changes.at(0)[0] is not None and not launched and not window.engine.history
+        if scenario in ('late_collision', 'changed_replacement'):
+            assert target.read_bytes() == b'new entry from another app'
+        else:
+            assert not target.exists()
+        assert fixture.killed.is_set() == (scenario == 'cancel_download')
+    else:
+        wait(app, lambda: len(launch_reports) == 1)
+        assert changes.at(0)[0] is None and launch_reports == [content]
+        [saved] = launched
+        assert saved == (directory / 'Prüfung (2).txt' if scenario == 'keep' else target)
+        assert saved.read_bytes() == content
+        [row] = window.engine.history
+        assert row['records'][0]['source'] == str(entry.path)
+        if scenario == 'changed_backup':
+            Path(row['records'][0]['backup']).write_bytes(b'changed recovery file')
+        window.actions['undo'].trigger()
+        wait(app, lambda: changes.count() == 2)
+        if scenario == 'changed_backup':
+            assert changes.at(1)[0] is not None and saved.read_bytes() == content
+            assert window.engine.history[0]['undo_error']['key'] == 'undo_backup_changed'
+        elif scenario in ('keep', 'replace'):
+            assert changes.at(1)[0] is None and not window.engine.history
+            assert target.read_bytes() == b'original destination'
+        else:
+            assert changes.at(1)[0] is None and not window.engine.history
+            assert not target.exists()
+    assert not entry.path.exists()
+    if scenario != 'changed_backup':
+        assert not list(directory.glob('.OpenCommanderTransfer-*'))
 
 
 @pytest.mark.parametrize('cancel', [False, True])

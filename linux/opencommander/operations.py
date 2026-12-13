@@ -339,7 +339,8 @@ class FileEngine:
         return operation
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *,
-               cloud_creation=None, cloud_publication=None, expected_snapshot=None, webdav_mount=None):
+               cloud_creation=None, cloud_publication=None, expected_snapshot=None, webdav_mount=None,
+               verify_backup=False):
         check = self.check_cancel if cancellable else None
         def verification_progress(size, name):
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
@@ -396,18 +397,20 @@ class FileEngine:
             from .server_connections import webdav_recovery_scope
             if webdav_recovery_scope(self.state_dir, destination) != webdav_mount:
                 snapshot = None
+        record = {'source': str(source), 'destination': str(destination),
+            'kind': kind, 'backup': str(backup) if backup else None,
+            'snapshot': snapshot, 'reverted': False}
+        if webdav_mount:
+            record.update(snapshot_version=3, webdav_mount=webdav_mount)
+        elif provider:
+            record['snapshot_version'] = 2
+        if cloud_creation is not None:
+            record['cloud_creation'] = cloud_creation
+        if cloud_publication is not None:
+            record['cloud_publication'] = cloud_publication
+        if verify_backup and backup:
+            record['backup_snapshot'] = recorded_snapshot(record, Path(backup), state=self.state_dir)
         with self.history_lock:
-            record = {'source': str(source), 'destination': str(destination),
-                'kind': kind, 'backup': str(backup) if backup else None,
-                'snapshot': snapshot, 'reverted': False}
-            if webdav_mount:
-                record.update(snapshot_version=3, webdav_mount=webdav_mount)
-            elif provider:
-                record['snapshot_version'] = 2
-            if cloud_creation is not None:
-                record['cloud_creation'] = cloud_creation
-            if cloud_publication is not None:
-                record['cloud_publication'] = cloud_publication
             operation['records'].append(record)
             self.save()
 

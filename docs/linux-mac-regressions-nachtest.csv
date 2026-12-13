@@ -122,8 +122,8 @@ REG-NTFS-01;DEVICE-04, DEVICE-06, REC-03;REC-03, DEVICE-04, DEVICE-06;windows-re
 REG-NTFS-02;DEVICE-06, PROP-02;DEVICE-06, PROP-02;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-NTFS-03;DEVICE-04, TRASH-05, PROP-08;TRASH-05, DEVICE-04, PROP-08;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-NTFS-04;DEVICE-04, TRASH-05, PROP-08;TRASH-05, DEVICE-04, PROP-08;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
-REG-OPEN-01;FILE-10, MEDIA-10;FILE-10, MEDIA-10;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
-REG-OPEN-02;FILE-10, MEDIA-09, MEDIA-10;FILE-10, MEDIA-09, MEDIA-10;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
+REG-OPEN-01;FILE-10, MEDIA-10;FILE-10, MEDIA-10;windows-regressions-from-macos.md;Nicht geprüft;;Qt-Quelltest mit dauerhaft gespeicherter Kopie trotz abgebrochener Programmauswahl sowie geprüftem Google-Export.;;;linux/tests/test_ui.py::test_google_native_entry_exports_in_copy_and_open_with;Linux-Paket mit Live-Anbieter und Desktop-Programmauswahl offen.
+REG-OPEN-02;FILE-10, MEDIA-09, MEDIA-10;FILE-10, MEDIA-09, MEDIA-10;windows-regressions-from-macos.md;Nicht geprüft;;Qt-Quelltests prüfen vollständige Kopie nach begrenzter Textvorschau und den gesonderten Download zum externen Öffnen.;;;linux/tests/test_ui.py::test_direct_cloud_text_preview_keeps_full_file_for_open;Linux-Paket mit Live-Anbieter und Desktop-Programmauswahl offen.
 REG-PREVIEW-01;MEDIA-09, MEDIA-10;MEDIA-09, MEDIA-10;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-PREVIEW-02;MEDIA-06, MEDIA-09, MEDIA-12;MEDIA-06, MEDIA-09, MEDIA-12;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-PROP-01;PROP-01, PROP-03;PROP-01, PROP-03;windows-regressions-from-macos.md;Nicht geprüft;;;;;;

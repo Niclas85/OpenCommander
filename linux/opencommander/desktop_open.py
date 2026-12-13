@@ -8,21 +8,44 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTextEdit, QVBoxLayout
 from shiboken6 import isValid
 
-from . import integrations
+from . import cloud_trash, integrations
 from .controls import size_desktop_dialog
 
 
 def request_open(window, entry, *, choose=False, path=None, parent=None, finished=None):
     if window.closing:
         return
-    from .cloud_read import profile_for
+    if not entry.member and not entry.directory and (
+            entry.cloud_stamp or entry.google_native or cloud_trash.location(window, entry.path)):
+        from .cloud_open import save_for_open
 
-    profile = profile_for(window, entry) if path is None else None
+        # The external application receives the saved copy, so the preview
+        # remains responsible for removing any temporary preview data.
+        preview_finished = (lambda _retained: finished(False)) if finished else None
+        save_for_open(window, entry, parent,
+                      lambda saved, stamp: launch_file(window, entry, choose=choose, path=saved, parent=parent,
+                                                       finished=preview_finished, expected=stamp),
+                      finished)
+        return
+    launch_file(window, entry, choose=choose, path=path, parent=parent, finished=finished)
+
+
+def launch_file(window, entry, *, choose, path, parent, finished, expected=None):
+    from .transfer_store import drop_identity
+
     uncertain_launch = False
     cancel = threading.Event()
     window.document_reads.add(cancel)
 
+    def unchanged(target):
+        try:
+            return expected is None or drop_identity(target, directory=False) == expected
+        except OSError:
+            return False
+
     def attempt(target, pick):
+        if not unchanged(target):
+            return {'saved_copy_changed': True}
         try:
             return integrations.invoke('open-with' if pick else 'open-default', str(target))
         except (integrations.DesktopHelperUnavailable, FileNotFoundError) as error:
@@ -46,6 +69,10 @@ def request_open(window, entry, *, choose=False, path=None, parent=None, finishe
     def presented(target, owned, pick, result):
         nonlocal uncertain_launch
         uncertain_launch |= result.get('uncertain', False)
+        if result.get('saved_copy_changed') or (result.get('qt_fallback') and not unchanged(target)):
+            window.status.setText(window.tr_key('cloud_open_copy_changed'))
+            complete(target, owned, False)
+            return
         launched = result.get('launched', False)
         if result.get('qt_fallback'):
             launched = QDesktopServices.openUrl(QUrl.fromLocalFile(str(target)))
@@ -81,7 +108,7 @@ def request_open(window, entry, *, choose=False, path=None, parent=None, finishe
 
     def prepare():
         try:
-            target = window.materialize(entry, cancel=cancel, profile=profile) if path is None else path
+            target = window.materialize(entry, cancel=cancel) if path is None and entry.member else path or entry.path
             if cancel.is_set():
                 from .operations import Cancelled
                 if path is None and target != entry.path:
