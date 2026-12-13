@@ -129,7 +129,7 @@ REG-PREVIEW-02;MEDIA-06, MEDIA-09, MEDIA-12;MEDIA-06, MEDIA-09, MEDIA-12;windows
 REG-PROP-01;PROP-01, PROP-03;PROP-01, PROP-03;windows-regressions-from-macos.md;Nicht geprüft;;Qt-Nachtests prüfen vordere und abschliessende Ordner-ID. Ein gleichnamiger Ersatz verhindert die Grössenanzeige.;;;linux/tests/test_ui.py::test_cloud_properties_folder_verifies_identity_before_publishing_size;Live-Nachtest im Linux-Paket steht aus.
 REG-QUEUE-01;JOB-11;JOB-11;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-QUEUE-02;FILE-06, JOB-05, REC-01, REC-09;FILE-06, JOB-05, REC-01, REC-09;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
-REG-QUEUE-03;JOB-05, REC-02, SAFE-08;JOB-05, REC-02, SAFE-08;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
+REG-QUEUE-03;JOB-05, REC-02, SAFE-08;JOB-05, REC-02, SAFE-08;windows-regressions-from-macos.md;Nicht geprüft;;REC-02 am entpackten Paket reproduziert, korrigiert und nachgetestet. Dieselbe Job-ID blieb über Neustart pausiert und danach bytegleich abgeschlossen. JOB-05 und SAFE-08 bleiben als native End-to-End-Fälle offen.;;9cc2065cb7fe1b98add92f7862348c3cb640da22;/workspace/shared/downloads/opencommander-abnahme-2026-12-13/rec-02-corrected/acceptance.json;
 REG-QUEUE-04;DEVICE-04, REC-01, REC-09;REC-01, REC-09, DEVICE-04;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-QUEUE-05;FILE-01, FILE-02, REC-01;FILE-01, FILE-02, REC-01;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-QUEUE-06;JOB-09, REC-01, REC-08;JOB-09, REC-01, REC-08;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
