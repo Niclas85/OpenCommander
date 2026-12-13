@@ -1,0 +1,45 @@
+{
+  "case": "REG-CLOUD-33 / REG-XP-087",
+  "scope": "Windows Qt with bytecode-verified product modules, real WinFsp with full rclone cache, independent writable loopback WebDAV server",
+  "product_commit": "596ffd6",
+  "exe_sha256": "d6562428df23149f048f04e310497f7fed186f5a64bab6218527848b926830a6",
+  "cache_delay_seconds": 15,
+  "observed_seconds_to_completion": 17.73,
+  "bytes_sha256": "5c34f691e37751b6f44d1c66b20fe7e3dc65f70530d6c58535aa58a5e7b1613c",
+  "pending": {
+    "global": "Cloud sync unverified \u00b7 waiting for upload",
+    "card": "Waiting for cloud upload \u00b7 Normal-Umlaut-\u00e4.bin",
+    "stage_bytes_match": true,
+    "server_final_path_absent": true
+  },
+  "completion": {
+    "card_title": "Cloud sync unverified \u00b7 Normal-Umlaut-\u00e4.bin",
+    "card_details": "Completed on the mounted drive. Check the file with the cloud provider.\nCopy \u00b7 100% \u00b7 256.0 KiB / 256.0 KiB \u00b7 1 / 1 files\nTotal active time 17 s \u00b7 14.5 KiB/s\n",
+    "sha256_independent_http": "5c34f691e37751b6f44d1c66b20fe7e3dc65f70530d6c58535aa58a5e7b1613c",
+    "local_ui_claim_of_provider_completion": false,
+    "job_identifier": "3ef679c476734879b7b40a543f236655"
+  },
+  "restarted_card_same_job": true,
+  "verified_in_two_fresh_gui_processes": true,
+  "restart_exactly_one_history_record": true,
+  "undo_refused_on_external_mount": true,
+  "same_hash_and_mtime_on_replacement_refused": true,
+  "ntfs_control_copy_and_undo_passed": true,
+  "dismissed_card_stayed_hidden_after_restart": true,
+  "writeback_transfer_history_preserved": true,
+  "origin_and_local_controls_unchanged": true,
+  "own_live_webdav_backend": true,
+  "public_cloud_used": false,
+  "zip_sha256": "d61aab11a491b592e336be2625967ca4e7dc11ce9b32654c2301907aed519503",
+  "focused_windows_tests_passed": 9,
+  "linux_wsl_ordinary_copy_and_undo_passed": true,
+  "exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "local_screenshot_directory": "build/qa-writeback-cards-596ffd6/fixture-5a81b1ce"
+}
