@@ -1,6 +1,6 @@
 # Windows-Abnahme · 8. Dezember 2026
 
-Geprüftes Paket **Windows 0.3.25rc13 x64**, Produktcommit `d9d36bc`. Die 677 ZIP-Dateien entsprechen dem SHA-256-Manifest. Die ZIP-Prüfsumme lautet `914a2d68651f8948c5190121a889587ccb5bb225295880b5ec0b5cda3babad74`. [Windows-x64-ZIP](../../build/qa-smb-search-compare-d9d36bc/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-smb-search-compare-d9d36bc/artifacts/SHA256SUMS) · [Prüflauf im korrigierten Paket](../evidence/windows-goal-local/reg-xp-084-windows-smb-search-compare-d9d36bc.json)
+Geprüftes Paket **Windows 0.3.25rc13 x64**, Produktcommit `07926c1`. Die 677 ZIP-Dateien entsprechen dem SHA-256-Manifest. Die ZIP-Prüfsumme lautet `685b619191f8c5b7901998da651f959acb8b1ff32caedf0062a4af81011ec848`. [Windows-x64-ZIP](../../build/qa-smb-folder-size-07926c1/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-smb-folder-size-07926c1/artifacts/SHA256SUMS) · [Prüflauf im korrigierten Paket](../evidence/windows-goal-local/windows-smb-appledouble-folder-size-07926c1.json)
 
 Die laufende Fallmatrix weist **127 bestandene und 31 blockierte Fälle** aus. Von 300 historischen Regressionen sind **125 bestanden, 44 teilweise belegt, 8 blockiert, 122 ungeprüft und 1 nicht zutreffend**. Im separaten Build-708-Nachtrag sind **7 bestanden, 6 teilweise belegt und 1 blockiert**. Die Matrizen nennen den pro Fall tatsächlich geprüften Build. [Fallmatrix](windows-acceptance-cases.csv) · [Mac-Regressionen](windows-mac-regressions-nachtest.csv) · [Build-708-Varianten](windows-build-708-varianten.csv)
 
@@ -830,3 +830,7 @@ Der Start von d9d36bc über eine eigene NTFS-Junction erzeugte ein reguläres Ha
 ### Linux-Gegenlauf für den gemeinsamen Code aus d9d36bc
 
 Unter Ubuntu 24.04.5 in WSL2 bestanden 125 Dateioperations-, Such-, Vergleichs- und Wiederaufnahmetests sowie acht gezielte Qt-Oberflächentests. 38 ausdrücklich Windows-spezifische Fälle wurden im Linux-Lauf übersprungen. Die Linux-Tests verwendeten den exakten Git-Stand in getrennten virtuellen Umgebungen, die nach dem Lauf entfernt wurden. [JUnit-Auswertung und Prüfsummen](../evidence/windows-goal-local/linux-shared-file-and-qt-controls-d9d36bc.json)
+
+### SMB-Ordnergrösse mit AppleDouble-Begleitdatei
+
+Der abgeglichene Paketcode d9d36bc zählte auf der echten SMB-Freigabe fünf Dateien mit 125 Byte. Die entpackte EXE 07926c1 berechnete erst auf Anforderung die Grösse. Die Eigenschaften zeigten 55 Byte, vier Nutzdateien, einen Ordner und null Zugriffsfehler. Gewöhnliche ._-Dateien wurden weiterhin gezählt. Auf lokalem NTFS blieben fünf Dateien mit 125 Byte erhalten. Die ursprünglichen SHA-256-Werte stimmten und das Testfenster sowie die eigenen Prüfverzeichnisse wurden geschlossen beziehungsweise entfernt. 16 gezielte Windows-Tests und der Paketstart bestanden. [Prüfbeleg](../evidence/windows-goal-local/windows-smb-appledouble-folder-size-07926c1.json)

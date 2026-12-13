@@ -1,0 +1,88 @@
+{
+  "baseline_product_commit": "d9d36bc",
+  "baseline": {
+    "expected_local_file_count": 5,
+    "expected_smb_payload_file_count": 4,
+    "expected_local_bytes": 125,
+    "expected_smb_payload_bytes": 55,
+    "local": {
+      "bytes": 125,
+      "files": 5,
+      "directories": 1,
+      "errors": 0,
+      "complete": true
+    },
+    "smb": {
+      "bytes": 125,
+      "files": 5,
+      "directories": 1,
+      "errors": 0,
+      "complete": true
+    },
+    "all_fixture_bytes_unchanged": true,
+    "fixtures_removed": true
+  },
+  "corrected_product_commit": "07926c1",
+  "packaged_windows_smb_and_ntfs_retest": {
+    "expected_local_file_count": 5,
+    "expected_smb_payload_file_count": 4,
+    "expected_local_bytes": 125,
+    "expected_smb_payload_bytes": 55,
+    "local": {
+      "bytes": 125,
+      "files": 5,
+      "directories": 1,
+      "errors": 0,
+      "complete": true
+    },
+    "smb": {
+      "bytes": 55,
+      "files": 4,
+      "directories": 1,
+      "errors": 0,
+      "complete": true
+    },
+    "all_fixture_bytes_unchanged": true,
+    "fixtures_removed": true
+  },
+  "visible_windows_properties": {
+    "build": "Windows 0.3.25rc13 x64",
+    "commit": "07926c1",
+    "exe_sha256": "499ada633f3cf3fea1ad1bb8fbeb415f8842af83cdae9e9fe315171dc63a980f",
+    "displayed": {
+      "bytes": 55,
+      "files": 4,
+      "directories": 1,
+      "errors": 0,
+      "complete": true,
+      "initial_calculation_deferred": true
+    },
+    "fixture_sha256": {
+      "Metadata.txt": "af2bdbe1aa9b6ec1e2ade1d694f41fc71a831d0268e9891562113d8a62add1bf",
+      "._Metadata.txt": "7334cc6e5e93c258996070955b393a789c283b297eb9ec78009fd9dbdc4550d5",
+      "Plain.txt": "a116c9ed46d6207734a43317d30fd88f52ac8634c37d904bbf4e41d865f90475",
+      "._Plain.txt": "39bae35da2f4c191a123f953d94f8321f9fb4112997b1037dcaf5b5737025aa5",
+      "._Standalone.txt": "04a7b2c4329a7207be11ab4787d07d87c5bea4295559db4e74eb08754cdf3667"
+    },
+    "test_files_preserved": true,
+    "test_window_closed": true,
+    "test_folders_removed": true
+  },
+  "targeted_tests_passed": 16,
+  "archive": {
+    "commit": "07926c1",
+    "files": 677,
+    "zip_sha256": "685b619191f8c5b7901998da651f959acb8b1ff32caedf0062a4af81011ec848",
+    "zip_bytes": 115381121,
+    "exe_sha256": "499ada633f3cf3fea1ad1bb8fbeb415f8842af83cdae9e9fe315171dc63a980f",
+    "manifest_sha256": "099460d079f330b0f27e4a4fb3d0c1ba9b5ed4aa63df74b41b4e3595c04489bf"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  }
+}
