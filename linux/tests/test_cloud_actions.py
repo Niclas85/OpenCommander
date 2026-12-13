@@ -52,6 +52,47 @@ def test_onedrive_rename_sends_only_a_conditional_name_update_to_graph(monkeypat
                        'Content-Type': 'application/json', 'If-Match': '"selected-version"'}), 'closed']
 
 
+@pytest.mark.parametrize('status', [200, 302, 409, 422, 500])
+def test_dropbox_rename_posts_ids_and_namespace_to_the_fixed_endpoint(monkeypatch, status):
+    from opencommander import dropbox_batch_rename as dropbox
+
+    calls = []
+
+    class Response:
+        def read(self, limit):
+            assert limit == 8 * 1024 ** 2 + 1 and status == 200
+            return b'{"metadata":{"id":"id:example","name":"New"}}'
+
+    class Connection:
+        def __init__(self, host, timeout):
+            assert host == 'api.dropboxapi.com' and timeout == 12
+
+        def request(self, method, path, *, body, headers):
+            calls.append((method, path, json.loads(body), headers))
+
+        def getresponse(self):
+            response = Response()
+            response.status = status
+            return response
+
+        def close(self):
+            calls.append('closed')
+
+    monkeypatch.setattr(dropbox.http.client, 'HTTPSConnection', Connection)
+    data = dict(from_path='id:example', to_path='id:parent/New', autorename=False, allow_ownership_transfer=False)
+    namespace = {'.tag': 'namespace_id', 'namespace_id': '42'}
+    if status == 200:
+        assert dropbox.request('test_access', 'files/move_v2', data, namespace)['metadata']['id'] == 'id:example'
+    else:
+        expected = dropbox.Rejected if status in (409, 422) else SafetyError
+        with pytest.raises(expected) as failure:
+            dropbox.request('test_access', 'files/move_v2', data, namespace)
+        assert 'test_access' not in str(failure.value)
+    assert calls == [('POST', '/2/files/move_v2', data,
+                      {'Authorization': 'Bearer test_access', 'Accept': 'application/json', 'Content-Type': 'application/json',
+                       'Dropbox-API-Path-Root': '{".tag":"namespace_id","namespace_id":"42"}'}), 'closed']
+
+
 def main_fixture(tmp_path, kind='drive'):
     profile = dict(id='oc_test', kind=kind, name='Test cloud')
     return SimpleNamespace(state_dir=tmp_path, online_profiles=[profile], language='de', closing=False), profile

@@ -561,9 +561,24 @@ Unterordner in einer OneDrive-Bibliothek, einen Konto- oder Versionswechsel,
 Namenskonflikte, Abbruch, eine fehlende Bestätigung und die Dateiliste nach
 Umbenennen und Rückgängig. Auf dem Mac bestanden je 18 ausgewählte Qt-Tests
 der Linux- und der gemeinsamen Windows-Sammlung sowie insgesamt 144 Tests
-für Cloud-Aktionen, HTTP-Transport und Anbieterlisten. Die Live-Abnahme und
-direkte Umbenennungen bei Dropbox, iCloud und pCloud stehen aus.
+für Cloud-Aktionen, HTTP-Transport und Anbieterlisten. Die Live-Abnahme steht
+aus.
 [Microsoft Graph für die bedingte Aktualisierung eines DriveItem](https://learn.microsoft.com/en-us/graph/api/driveitem-update?view=graph-rest-1.0)
+
+Dropbox unterstützt das Mehrfach-Umbenennen gewöhnlicher Dateien und Ordner
+direkt im Konto. OpenCommander verwendet die Objekt-ID und den geprüften
+Zielordner. Datei-Hashes und der Inhalt ausgewählter Ordner werden anhand
+von Dropbox-Metadaten geprüft. Bei einer reinen Änderung der Gross- oder
+Kleinschreibung verwendet die App einen eindeutigen Zwischennamen. Die
+Historie behält den Nachweis für Rückgängig bei Abbruch oder Antwortverlust.
+Der Qt-Quelltest lädt nach einer verlorenen Antwort die Historie von der
+Festplatte und stellt den ursprünglichen Namen wieder her. Ein noch nicht
+bestätigter Schritt bleibt zur Prüfung in der Historie. Auf dem Mac
+bestanden je 31 ausgewählte Qt-Tests der Linux- und der gemeinsamen
+Windows-Sammlung sowie insgesamt 154 Tests für Cloud-Aktionen,
+HTTP-Transport und Anbieterlisten. Die Live-Abnahme, Dropbox-Paper-Exporte
+sowie direkte Umbenennungen in iCloud und pCloud stehen aus.
+[Dropbox Move v2](https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/files/move-v-2)
 
 Die Drag-and-drop-Auswahl umfasste auf macOS 31 Linux-Quelltests und 29 Tests
 der gemeinsamen Windows-Sammlung. Die Testadapter nutzten die lokale

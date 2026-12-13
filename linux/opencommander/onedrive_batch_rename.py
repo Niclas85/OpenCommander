@@ -7,8 +7,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote, urlencode
 
-from . import cloud_targets, cloud_tools, cloud_trash, commander_tools
-from .external_cloud import remote_for, root_for
+from . import cloud_rename, cloud_targets, cloud_trash, commander_tools
 from .operations import SafetyError
 
 
@@ -141,29 +140,8 @@ class Row:
     before: dict
 
 
-@dataclass(frozen=True)
-class Plan:
-    profile_id: str
-    scope: dict
-    account: list
-    rows: tuple
-
-
 def same_id(left, right):
     return left[0].casefold() == right[0].casefold() and left[1] == right[1]
-
-
-def listed_stamp(names, name):
-    matches = names.get(cloud_targets.key(name), ())
-    stamp = cloud_trash.selection_stamp('', matches[0]) if len(matches) == 1 and matches[0]['Name'] == name else None
-    if stamp is None:
-        raise SafetyError(cloud_trash.CHANGED)
-    return stamp[1:]
-
-
-def available(names, name, identifier):
-    matches = names.get(cloud_targets.key(name), ())
-    return not matches or (len(matches) == 1 and matches[0].get('ID') == identifier)
 
 
 def verify_entry(session, snapshot, name, stamp):
@@ -181,30 +159,12 @@ def verify_entry(session, snapshot, name, stamp):
 
 
 def preview(main, profile, entries, rule, cancel, report):
-    if not entries or len(entries) > 10000 or len({entry.path.parent for entry in entries}) != 1:
-        raise SafetyError('Ungültige Auswahl / Invalid selection')
-    directory = entries[0].path.parent
-    scope = cloud_trash.directory_scope(main, profile, directory, cancel)
-    listed = cloud_trash.configuration_digest(Path(scope['config']), remote_for(profile, ''), 'onedrive')
-    names = cloud_targets.listing(scope, cancel)
+    scope, selected, rules, listed_remote, listed = cloud_rename.preview_selection(main, profile, entries, rule, cancel)
     session = Session(scope, lambda: commander_tools.check(cancel))
-    if cloud_trash.section_digest(remote_for(profile, ''), session.section()) != listed:
+    if cloud_trash.section_digest(listed_remote, session.section()) != listed:
         raise SafetyError(cloud_trash.CHANGED)
-    selected = {}
-    for entry in entries:
-        session.check()
-        stamp = listed_stamp(names, entry.name)
-        if (entry.path in selected or entry.link or entry.member or cloud_tools.profile_for(main, entry.path) != profile or
-                entry.cloud_stamp != (listed, *stamp)):
-            raise SafetyError(cloud_trash.CHANGED)
-        selected[entry.path] = stamp
-    rules = commander_tools.rename_plan(
-        selected, *rule, inspect=lambda path: (selected[path][1], ()),
-        available=lambda source, target: available(names, target.name, selected[source][0]))
     result = []
     for row in rules:
-        if row.source.name == row.destination.name:
-            continue
         validate_name(row.destination.name)
         stamp = selected[row.source]
         before = session.item(item_id(stamp[0], session.drive))
@@ -213,7 +173,7 @@ def preview(main, profile, entries, rule, cancel, report):
         report(len(result), row.source.name)
     if len({tuple(row.before['parent']) for row in result}) > 1:
         raise SafetyError(cloud_trash.CHANGED)
-    return Plan(profile['id'], scope, session.binding, tuple(result))
+    return cloud_rename.Plan(profile['id'], scope, session.binding, tuple(result))
 
 
 def validate_name(name):
@@ -230,21 +190,14 @@ def rename_result(before, after, name):
 def apply(main, engine, plan):
     if not plan.rows:
         return
-    directory = plan.rows[0].source.parent
-    profile = cloud_tools.profile_for(main, directory)
-    if not profile or profile['id'] != plan.profile_id or profile['kind'] != 'onedrive':
-        raise SafetyError(cloud_trash.CHANGED)
-    folder = directory.relative_to(root_for(main, profile)).as_posix()
-    if folder != (plan.scope['folder'] or '.') or any(plan.scope[key] != value for key, value in
-                                                    cloud_trash.remote_scope(main, profile).items()):
-        raise SafetyError(cloud_trash.CHANGED)
+    cloud_rename.verify_profile(main, plan)
     names = cloud_targets.listing(plan.scope, engine.cancel)
     session = Session(plan.scope, engine.check_cancel)
     if session.binding != plan.account:
         raise SafetyError(cloud_trash.CHANGED)
     for row in plan.rows:
-        if (listed_stamp(names, row.source.name) != row.stamp or not available(names, row.destination.name, row.stamp[0]) or
-                session.item(row.before['id']) != row.before):
+        cloud_rename.verify_selection(names, row)
+        if session.item(row.before['id']) != row.before:
             raise SafetyError(cloud_trash.CHANGED)
     operation = engine.begin('multi_rename')
     try:
@@ -260,21 +213,11 @@ def publish(engine, operation, session, row):
     engine.check_cancel()
     proof = dict(scope=session.scope, account=session.binding, listed_id=row.stamp[0], before=row.before,
                  name=row.destination.name)
-    record = dict(source=str(row.source), destination=str(row.destination), kind='move', backup=None, snapshot=None,
-                  reverted=False, onedrive_rename=proof)
-    with engine.history_lock:
-        operation['records'].append(record)
-        try:
-            engine.save()
-        except Exception:
-            operation['records'].pop()
-            raise
+    record = cloud_rename.append_record(engine, operation, row, 'onedrive_rename', proof)
     try:
         after = session.item(row.before['id'], name=row.destination.name, etag=row.before['etag'])
     except Rejected:
-        with engine.history_lock:
-            operation['records'].remove(record)
-            engine.save()
+        cloud_rename.remove_record(engine, operation, record)
         raise
     if not rename_result(row.before, after, row.destination.name):
         raise SafetyError(UNCONFIRMED)
@@ -294,23 +237,16 @@ def restore(engine, operation, record):
     current = session.item(before['id'])
     original_name = before['name']
     if current == before or (proof.get('undoing') and saved and rename_result(saved, current, original_name)):
-        if listed_stamp(names, original_name)[0] != proof['listed_id']:
+        if cloud_rename.listed_stamp(names, original_name)[0] != proof['listed_id']:
             raise SafetyError(cloud_trash.CHANGED)
     else:
         if (not rename_result(before, current, proof['name']) or (saved is not None and current != saved) or
-                listed_stamp(names, proof['name'])[0] != proof['listed_id'] or
-                not available(names, original_name, proof['listed_id'])):
+                cloud_rename.listed_stamp(names, proof['name'])[0] != proof['listed_id'] or
+                not cloud_rename.available(names, original_name, proof['listed_id'])):
             raise SafetyError(cloud_trash.CHANGED)
         proof.update(after=current, undoing=True)
         engine.save()
         restored = session.item(before['id'], name=original_name, etag=current['etag'])
         if not rename_result(current, restored, original_name):
             raise SafetyError(UNCONFIRMED)
-    with engine.history_lock:
-        index = operation['records'].index(record)
-        operation['records'].pop(index)
-        try:
-            engine.save()
-        except Exception:
-            operation['records'].insert(index, record)
-            raise
+    cloud_rename.remove_record(engine, operation, record)

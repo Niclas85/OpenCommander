@@ -4826,6 +4826,152 @@ def test_onedrive_multi_rename_from_dialog_and_history(window, app, monkeypatch,
     assert objects['test_file']['cTag'] == '"file_data"' and not root.exists()
 
 
+@pytest.mark.parametrize('scenario', ['success', 'changed_file', 'changed_descendant', 'collision', 'case_only',
+                                      'case_cancelled', 'case_lost_reply', 'undo_changed', 'unconfirmed', 'reserved_name'])
+def test_dropbox_multi_rename_in_dialog_and_history(window, app, monkeypatch, scenario):
+    from copy import deepcopy
+    from opencommander import cloud_trash, dropbox_batch_rename as dropbox, online_ui, ui
+    from opencommander.operations import FileEngine, SafetyError
+
+    pane = window.active
+    profile = dict(id='oc_dropbox', kind='dropbox', name='Dropbox Team', remote_directory='Team')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    directory = root / 'Week'
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+    override = '' if scenario == 'case_only' else 'root_namespace = 42\n'
+
+    def write_token(token):
+        config.write_text('[oc_dropbox]\ntype = dropbox\n' + override + 'token = {"access_token":"' + token + '"}\n')
+
+    write_token('fake_saved_token')
+    date = '2026-12-12T10:20:00Z'
+    folder = {'.tag': 'folder', 'id': 'id:work', 'name': 'Work', 'path_lower': '/team/week/work'}
+    document = {'.tag': 'file', 'id': 'id:report', 'name': 'Report.txt', 'path_lower': '/team/week/report.txt',
+                'size': 4, 'content_hash': 'a' * 64, 'rev': 'before', 'client_modified': date}
+    week = {'.tag': 'folder', 'id': 'id:week', 'name': 'Week', 'path_lower': '/team/week'}
+    nested = dict(document, id='id:nested', name='Note.txt', content_hash='b' * 64)
+    objects = {item['id']: item for item in (document, folder, week)}
+    requests, extra = [], []
+
+    def rows_here():
+        return [dict(Name=item['name'], Path=item['name'], ID=item['id'], IsDir=item['.tag'] == 'folder',
+                     Size=item.get('size', -1), ModTime=date, Hashes={'DropboxHash': item.get('content_hash', '')})
+                for item in (document, folder)] + extra
+
+    def list_provider(command, *_args, **_kw):
+        if command[-1] == 'oc_dropbox:Team':
+            return [dict(Name='Week', Path='Week', ID=week['id'], IsDir=True, Size=-1)]
+        assert command[-1] == 'oc_dropbox:Team/Week'
+        return rows_here()
+
+    def api(token, route, data, path_root):
+        assert token in ('fake_saved_token', 'fake_new_token')
+        if route == 'users/get_current_account':
+            assert data is None and path_root is None
+            return {'account_id': 'dbid:fixture', 'root_info': {'home_namespace_id': '99', 'root_namespace_id': '42'}}
+        assert path_root == ({'.tag': 'namespace_id', 'namespace_id': '42'} if override else None)
+        if route == 'files/get_metadata':
+            key = week['id'] if data['path'] == '/Team/Week' else data['path']
+            return deepcopy(objects[key])
+        if route == 'files/list_folder':
+            assert data == dict(path=folder['id'], recursive=True, limit=500)
+            return {'entries': [dict(week, id='id:empty', name='Empty', path_lower=folder['path_lower'] + '/empty')],
+                    'has_more': True, 'cursor': 'folder-page-2'}
+        if route == 'files/list_folder/continue':
+            assert data == {'cursor': 'folder-page-2'}
+            return {'entries': [dict(nested, path_lower=folder['path_lower'] + '/empty/note.txt')], 'has_more': False}
+        assert route == 'files/move_v2' and data['autorename'] is False and data['allow_ownership_transfer'] is False
+        item = objects[data['from_path']]
+        parent, name = data['to_path'].rsplit('/', 1)
+        assert parent == week['id'] and item['name'].casefold() != name.casefold()
+        if scenario == 'collision' and name == '002-Work':
+            extra.append(dict(Name=name, Path=name, ID='id:other', IsDir=True, Size=-1))
+            raise dropbox.Rejected(cloud_trash.CHANGED)
+        requests.append((item['id'], name))
+        if scenario == 'unconfirmed':
+            raise SafetyError(dropbox.UNCONFIRMED)
+        item.update(name=name, path_lower=week['path_lower'] + '/' + name.lower())
+        if item['.tag'] == 'file':
+            item['rev'] = 'moved-' + str(len(requests))
+        if len(requests) == 1:
+            if scenario == 'case_cancelled':
+                window.engine.cancel.set()
+            elif scenario == 'case_lost_reply':
+                raise SafetyError(dropbox.UNCONFIRMED)
+        return {'metadata': deepcopy(item)}
+
+    monkeypatch.setattr(dropbox, 'request', api)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', list_provider)
+    remote = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == directory or remote(path))
+    pane.navigate(directory, reconnect=False)
+    wait(app, lambda: {entry.name for entry in pane.model.entries} == {'Report.txt', 'Work'})
+    if scenario == 'reserved_name':
+        pane.table.selectRow(0)
+    else:
+        pane.table.selectAll()
+    window.show_tools('rename')
+    dialog = window.tools_dialog
+    case_only = scenario.startswith('case_')
+    if case_only:
+        dialog.find.setText('Report')
+        dialog.replacement.setText('report')
+    elif scenario == 'reserved_name':
+        dialog.pattern.setText('.DS_Store')
+    else:
+        dialog.pattern.setText('[C]-[N][E]')
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending)
+    if scenario == 'reserved_name':
+        assert not dialog.apply_button.isEnabled() and 'reserviert' in dialog.status.text() and not requests
+        return
+    assert dialog.apply_button.isEnabled(), dialog.status.text()
+    expected = 'report.txt' if case_only else '001-Report.txt'
+    assert dialog.results.index(0, 0).data(Qt.AccessibleTextRole) == f'Report.txt → {expected}\nDropbox Team:/Week'
+    assert not requests and not root.exists()
+    if scenario == 'changed_file':
+        document['rev'] = 'edited'
+    elif scenario == 'changed_descendant':
+        nested['content_hash'] = 'd' * 64
+    else:
+        write_token('fake_new_token')
+
+    result = QSignalSpy(window.operation_finished)
+    dialog.apply_button.click()
+    wait(app, lambda: result.count() == 1 and not pane.loading_bar.isVisible())
+    assert {entry.name for entry in pane.model.entries} == {row['Name'] for row in rows_here() if not row['Name'].startswith('.')}
+    if scenario in ('changed_file', 'changed_descendant'):
+        assert cloud_trash.CHANGED in str(result.at(0)[0]) and not requests and not window.engine.history
+        return
+    [operation] = window.engine.history
+    saved = window.engine.history_file.read_text()
+    assert all(token not in saved for token in ('fake_saved_token', 'fake_new_token'))
+    if case_only:
+        assert requests[0][1].startswith('.OpenCommander-Rename-')
+    if scenario in ('collision', 'case_cancelled', 'case_lost_reply', 'unconfirmed'):
+        assert result.at(0)[0] is not None and len(operation['records']) == 1
+    else:
+        assert result.at(0)[0] is None and document['name'] == expected
+    if scenario == 'undo_changed':
+        nested['content_hash'] = 'e' * 64
+    if scenario == 'case_lost_reply':
+        window.engine = FileEngine(window.state_dir)
+        assert window.engine.history[0]['records'][0]['dropbox_rename']['pending'] == requests[0][1]
+        window.reload_history()
+
+    window.actions['undo'].trigger()
+    wait(app, lambda: result.count() == 2 and not pane.loading_bar.isVisible())
+    if scenario in ('undo_changed', 'unconfirmed'):
+        assert result.at(1)[0] is not None and len(window.engine.history) == 1
+        assert len(requests) == (2 if scenario == 'undo_changed' else 1)
+        return
+    assert result.at(1)[0] is None and not window.engine.history
+    assert {entry.name for entry in pane.model.entries} == {'Report.txt', 'Work', *[row['Name'] for row in extra]}
+    assert document['content_hash'] == 'a' * 64 and not root.exists()
+
+
 def test_search_uses_lazy_rows_and_clears_results_when_the_query_changes(window, app, monkeypatch):
     from opencommander import commander_tools
     from opencommander.filesystem import Entry
