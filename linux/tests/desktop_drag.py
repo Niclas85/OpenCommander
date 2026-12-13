@@ -1,0 +1,207 @@
+"""Drive the extracted Linux package and Thunar with real X11 pointer events.
+
+Run inside a private D-Bus session and Xvfb display. Accessibility locates
+rows in the actual windows. Filesystem checks establish the transfer result.
+"""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+from contextlib import ExitStack
+
+import pyatspi
+
+
+def command(*args, check=True):
+    return subprocess.run(args, capture_output=True, text=True, timeout=8, check=check).stdout.strip()
+
+
+def until(description, probe, timeout=12):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if value := probe():
+            return value
+        time.sleep(0.1)
+    raise AssertionError(f'Timed out waiting for {description}')
+
+
+def nodes(node):
+    try:
+        yield node
+        for child in node:
+            if child is not None:
+                yield from nodes(child)
+    except (LookupError, RuntimeError):
+        # GTK and Qt discard old accessibility objects as file lists refresh.
+        return
+
+
+def point(application, name):
+    def find():
+        for app in pyatspi.Registry.getDesktop(0):
+            if app and application.casefold() in app.name.casefold():
+                for node in nodes(app):
+                    try:
+                        if node.name == name and node.getState().contains(pyatspi.STATE_SHOWING):
+                            box = node.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+                            if box.width > 0 and box.height > 0 and box.x >= 0 and box.y >= 0:
+                                return box.x + min(24, box.width // 2), box.y + box.height // 2
+                    except (LookupError, RuntimeError, NotImplementedError):
+                        continue
+        return None
+
+    return until(f'{name!r} in {application}', find)
+
+
+def window(title):
+    ids = command('xdotool', 'search', '--onlyvisible', '--name', title, check=False).splitlines()
+    return ids[0] if ids else None
+
+
+def place(identifier, x, y, width, height):
+    command('xdotool', 'windowsize', '--sync', identifier, str(width), str(height))
+    command('xdotool', 'windowmove', '--sync', identifier, str(x), str(y))
+
+
+def mouse(point):
+    command('xdotool', 'mousemove', str(point[0]), str(point[1]))
+
+
+def drag(source, target, modifier=None):
+    mouse(source)
+    command('xdotool', 'mousedown', '1')
+    try:
+        time.sleep(0.12)
+        for step in range(1, 17):
+            x = source[0] + (target[0] - source[0]) * step // 16
+            y = source[1] + (target[1] - source[1]) * step // 16
+            mouse((x, y))
+            if modifier and step == 2:
+                command('xdotool', 'keydown', modifier)
+            time.sleep(0.06)
+        time.sleep(0.3)
+    finally:
+        command('xdotool', 'mouseup', '1')
+        if modifier:
+            command('xdotool', 'keyup', modifier)
+
+
+def manifest(directory):
+    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in sorted(directory.iterdir()) if path.is_file()}
+
+
+def verify_transfer(report, label, source, destination, names, gesture, *, moved=False):
+    before_source, before_destination = manifest(source), manifest(destination)
+    assert all(name in before_source and name not in before_destination for name in names), label
+    expected_source = before_source.copy()
+    expected_destination = before_destination | {name: before_source[name] for name in names}
+    if moved:
+        for name in names:
+            del expected_source[name]
+    observation = {'case': label, 'source_before': before_source, 'destination_before': before_destination}
+    report['cases'].append(observation)
+    try:
+        gesture()
+        until(label, lambda: manifest(source) == expected_source and manifest(destination) == expected_destination)
+        observation['result'] = 'passed'
+    finally:
+        observation.update(source_after=manifest(source), destination_after=manifest(destination))
+
+
+def start(stack, argv, env, log_path):
+    log = stack.enter_context(log_path.open('w', encoding='utf-8'))
+    process = subprocess.Popen(argv, env=env, stdout=log, stderr=subprocess.STDOUT)
+
+    def stop():
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=3)
+
+    stack.callback(stop)
+
+
+def exercise(program, output, report):
+    with tempfile.TemporaryDirectory(prefix='OpenCommander X11 ') as tmp, ExitStack() as stack:
+        root = Path(tmp)
+        profile, config, thunar, left, right = [root / name for name in
+                                                ('profile', 'config', 'Thunar Fixtures', 'Left Fixtures', 'Right Fixtures')]
+        for folder in (profile, config, thunar, left, right):
+            folder.mkdir()
+        (profile / 'settings.ini').write_text('[General]\ndefault_manager_prompted=true\n', encoding='utf-8')
+        for folder, name, content in (
+            (thunar, 'Alpha.txt', b'first Thunar fixture\n'),
+            (thunar, 'Bravo.txt', b'second Thunar fixture\n'),
+            (left, 'Export.txt', b'OpenCommander outbound fixture\n'),
+            (right, 'Target.txt', b'existing file in the drop folder\n'),
+        ):
+            (folder / name).write_bytes(content)
+        env = dict(os.environ, XDG_CONFIG_HOME=str(config), XDG_DATA_HOME=str(root / 'data'),
+                   QT_QPA_PLATFORM='xcb', QT_LINUX_ACCESSIBILITY_ALWAYS_ON='1', LANG='C.UTF-8')
+        start(stack, ['openbox'], env, output / 'openbox.log')
+        until('Openbox', lambda: '_NET_SUPPORTING_WM_CHECK(WINDOW)' in
+              command('xprop', '-root', '_NET_SUPPORTING_WM_CHECK', check=False))
+        start(stack, [program, '--state-dir', profile, '--left', left, '--right', right],
+              env, output / 'opencommander.log')
+        start(stack, ['thunar', thunar], env, output / 'thunar.log')
+        commander_id = until('OpenCommander window', lambda: window(r'^OpenCommander'))
+        thunar_id = until('Thunar window', lambda: window(r'^Thunar Fixtures'))
+        place(commander_id, 8, 42, 1140, 750)
+        place(thunar_id, 1166, 42, 430, 750)
+        command('xdotool', 'windowactivate', '--sync', thunar_id)
+        command('xdotool', 'key', 'ctrl+2')
+        try:
+            alpha = point('thunar', 'Alpha.txt')
+            target = point('opencommander', 'Target.txt')
+            mouse(alpha)
+            command('xdotool', 'click', '1', 'key', 'ctrl+a')
+            verify_transfer(report, 'Thunar → OpenCommander, two files with Ctrl', thunar, right,
+                            ('Alpha.txt', 'Bravo.txt'), lambda: drag(alpha, target, 'Control_L'))
+            # New filename prevents a previous successful copy from satisfying the move check.
+            (thunar / 'Shift move.txt').write_bytes(b'move fixture\n')
+            shift_source = point('thunar', 'Shift move.txt')
+            mouse(shift_source)
+            command('xdotool', 'click', '1')
+            verify_transfer(report, 'Thunar → OpenCommander with Shift', thunar, right, ('Shift move.txt',),
+                            lambda: drag(shift_source, point('opencommander', 'Target.txt'), 'Shift_L'), moved=True)
+            command('xdotool', 'windowactivate', '--sync', commander_id)
+            verify_transfer(report, 'OpenCommander → Thunar', left, thunar, ('Export.txt',),
+                            lambda: drag(point('opencommander', 'Export.txt'), point('thunar', 'Alpha.txt')))
+            report['result'] = 'passed'
+        finally:
+            capture = output / 'opencommander-window.png'
+            command('import', '-window', commander_id, str(capture), check=False)
+            if capture.is_file():
+                report['app_screenshot_sha256'] = hashlib.sha256(capture.read_bytes()).hexdigest()
+
+
+def main():
+    archive, program, output = map(lambda value: Path(value).resolve(), sys.argv[1:])
+    output.mkdir(parents=True, exist_ok=True)
+    with archive.open('rb') as stream:
+        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+    revision = json.loads(program.with_name('SOURCE-REVISION.json').read_text(encoding='utf-8'))
+    report = {'commit': revision['commit'], 'package_sha256': digest, 'display': 'X11 (Xvfb + Openbox)',
+              'file_manager': command('thunar', '--version').splitlines()[0], 'result': 'failed', 'cases': []}
+    try:
+        exercise(program, output, report)
+    except Exception as error:
+        report['failure'] = str(error)
+        traceback.print_exc()
+    finally:
+        (output / 'desktop-drag.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return int(report['result'] != 'passed')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

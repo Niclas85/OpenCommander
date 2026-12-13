@@ -76,6 +76,15 @@ jobs:
           OPENCOMMANDER_BUILD_COMMIT: ${{ github.sha }}
           OPENCOMMANDER_SMOKE_QPA_PLATFORM: xcb
           QT_DEBUG_PLUGINS: '1'
+      - name: Drag files between OpenCommander and Thunar
+        run: |
+          sudo apt-get install -y --no-install-recommends at-spi2-core imagemagick openbox python3-pyatspi thunar xdotool
+          package=linux/artifacts/OpenCommander-linux-x86_64.tar.gz
+          extracted=$(mktemp -d)
+          trap 'rm -rf -- "$extracted"' EXIT
+          tar -xzf "$package" -C "$extracted"
+          dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+            /usr/bin/python3 linux/tests/desktop_drag.py "$package" "$extracted/opencommander/opencommander" linux/build/desktop-drag
       - run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
       - uses: actions/upload-artifact@v4
         if: always()
@@ -87,3 +96,4 @@ jobs:
             linux/artifacts/OpenCommander-linux-x86_64.app-window.png
             linux/artifacts/SHA256SUMS
             linux/build/pytest.xml
+            linux/build/desktop-drag/
