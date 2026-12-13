@@ -456,11 +456,11 @@ def test_drive_type_change_at_publication_blocks_and_can_resume(window, monkeypa
     member = source / 'fixture.docx' if folder else source
     data = b'ordinary binary copy fixture'
     member.write_bytes(data)
-    profile = {'id': 'oc_drive_fixture', 'kind': 'drive', 'remote_directory': '', 'name': 'Drive QA'}
+    profile = {'id': 'oc_drivefixture', 'kind': 'drive', 'remote_directory': '', 'name': 'Drive QA'}
     window.online_profiles = [profile]
     config = window.state_dir / 'online/rclone.conf'
     config.parent.mkdir(parents=True, exist_ok=True)
-    config.write_text('[oc_drive_fixture]\ntype = drive\n', encoding='utf-8')
+    config.write_text('[oc_drivefixture]\ntype = drive\n', encoding='utf-8')
     monkeypatch.setattr(online_ui, 'mount_path', lambda *_: mount)
     monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: mount)
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')

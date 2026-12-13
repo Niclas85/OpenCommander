@@ -106,12 +106,13 @@ def test_startup_identifies_damaged_recovery_metadata(app, tmp_path, language, d
 
 
 @pytest.mark.parametrize('choice', ['cancel', 'replace', 'keep'])
-def test_remote_conflict_dialog_lists_name_and_respects_choice(window, app, monkeypatch, choice):
+def test_remote_conflict_dialog_lists_name_and_respects_choice(window_without_integration_scan, app, monkeypatch, choice):
     import threading
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QMessageBox
     from opencommander import ui
 
+    window = window_without_integration_scan
     left, right = window.panes
     source = left.directory / 'Grüße.txt'
     destination = right.directory / source.name
@@ -628,9 +629,10 @@ def test_text_preview_long_line_stays_intact_without_wrapping(window, app):
     window.preview_dialog.close()
 
 
-def test_connections_open_mount_and_busy_eject(window, app, monkeypatch, tmp_path):
+def test_connections_open_mount_and_busy_eject(window_without_integration_scan, app, monkeypatch, tmp_path):
     from opencommander import integrations
     from opencommander.connections_ui import ConnectionsDialog
+    window = window_without_integration_scan
     mount = tmp_path / 'Google Drive'
     mount.mkdir()
     records = [dict(id='cloud://test', name='Google Drive', kind='Cloud', path=str(mount),
@@ -656,10 +658,14 @@ def test_connections_open_mount_and_busy_eject(window, app, monkeypatch, tmp_pat
     dialog.open_selected()
     wait(app, lambda: not dialog.pending)
     assert ('mount', 'usb-test') in calls
+    opened = []
+    monkeypatch.setattr(window, 'connection_opened', opened.append)
     dialog.address.setText('smb://nas/share')
     dialog.connect_network()
     wait(app, lambda: not dialog.pending)
     assert ('connect', 'smb://nas/share') in calls
+    if os.name == 'nt':
+        assert opened == [Path(r'\\nas\share')]
     dialog.close()
 
 
@@ -3485,19 +3491,19 @@ def test_external_drive_survives_failed_desktop_scan(window, app, monkeypatch):
 
 
 @pytest.fixture
-def cloud_listing_window(request, monkeypatch):
+def window_without_integration_scan(request, monkeypatch):
     # These tests provide their own cloud profiles and provider responses.
     monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
     return request.getfixturevalue('window')
 
 
-def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navigation(cloud_listing_window, app, monkeypatch):
+def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navigation(window_without_integration_scan, app, monkeypatch):
     from opencommander import online_ui
     from opencommander.cloud_listing import CloudError, CloudRows
     from opencommander.filesystem import Entry
     from PySide6.QtCore import QTimer
     import opencommander.ui as ui
-    window = cloud_listing_window
+    window = window_without_integration_scan
     pane = window.panes[0]
     local = pane.directory
     root = window.state_dir.parent / 'drive'
@@ -3548,11 +3554,11 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
 
 
 @pytest.mark.parametrize('detail', ['trust token expired, please reauth', 'requestPCS: missing PCS cookies'])
-def test_saved_icloud_listing_opens_repair_for_affected_profile(cloud_listing_window, app, monkeypatch, detail):
+def test_saved_icloud_listing_opens_repair_for_affected_profile(window_without_integration_scan, app, monkeypatch, detail):
     from opencommander import online_ui, ui
     from opencommander.cloud_listing import CloudRows, provider_error
     from opencommander.filesystem import Entry
-    window = cloud_listing_window
+    window = window_without_integration_scan
     saved = dict(id='oc_icloud', kind='iclouddrive', name='Saved iCloud fixture')
     other = dict(id='oc_other', kind='dropbox', name='Independent cloud fixture')
     window.online_profiles = [other, saved]
