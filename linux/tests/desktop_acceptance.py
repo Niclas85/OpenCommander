@@ -74,9 +74,9 @@ def open_folder(folder):
     expect_path(folder)
 
 
-def expect_path(directory, side='left'):
+def expect_path(directory, side='left', *, label='Current folder path'):
     def shows_path():
-        for node, _ in matching('Current folder path', side=side):
+        for node, _ in matching(label, side=side):
             try:
                 if node.queryText().getText(0, -1) == str(directory):
                     return True
@@ -86,12 +86,12 @@ def expect_path(directory, side='left'):
     until(f'{side} path {directory.name}', shows_path)
 
 
-def navigate_to(directory, side='left'):
-    click(control('Current folder path', side=side)[1])
+def navigate_to(directory, side='left', *, label='Current folder path'):
+    click(control(label, side=side)[1])
     key('ctrl+a')
     command('xdotool', 'type', '--clearmodifiers', str(directory))
     key('Return')
-    expect_path(directory, side)
+    expect_path(directory, side, label=label)
 
 
 def manifest(directory):

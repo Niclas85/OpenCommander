@@ -16,8 +16,8 @@ from functools import partial
 
 import pyatspi
 
-from desktop_acceptance import click, control, expect_path, key, record, visible_file
-from desktop_drag import bounds, command, place, select_thunar_icon, start, until, window
+from desktop_acceptance import click, control, expect_path, key, navigate_to, record, visible_file
+from desktop_drag import bounds, command, mouse, place, select_thunar_icon, start, until, visible_components, window
 
 
 PROMPT = r'^Default file manager$'
@@ -118,17 +118,18 @@ def exercise(program, output, report, scenario):
         until('Openbox', lambda: '_NET_SUPPORTING_WM_CHECK(WINDOW)' in
               command('xprop', '-root', '_NET_SUPPORTING_WM_CHECK', check=False))
 
-        def launch(log):
+        def launch(log, *, position=True):
             start(stack, [program], env, output / log)
             identifier = opencommander_window()
-            place(identifier, 10, 42, 1400, 780)
+            if position:
+                place(identifier, 10, 42, 1400, 780)
             return identifier
 
-        def restart(identifier):
+        def restart(identifier, *, position=True):
             command('xdotool', 'windowactivate', '--sync', identifier)
             key('alt+F4')
             until('OpenCommander gracefully closed', lambda: not window(COMMANDER))
-            return launch('opencommander-restarted.log')
+            return launch('opencommander-restarted.log', position=position)
 
         def dispatch_folder():
             # Native file managers can inherit the GIO subprocess streams
@@ -265,10 +266,93 @@ def exercise(program, output, report, scenario):
                        isolated_window=second, folder_paths={name: str(path) for name, path in folders.items()},
                        directory_association=native_default())
 
+        def preferences(row):
+            settings.parent.mkdir(mode=0o700)
+            settings.write_text('[General]\ndefault_manager_prompted=true\nlanguage=en\ndark=true\n', encoding='utf-8')
+            left, right, missing = (root / name for name in ('Persistent left', 'Persistent right', 'Missing local path'))
+            for folder in (left, right, missing):
+                folder.mkdir()
+            (left / 'Left persistent marker.txt').write_bytes(b'left\n')
+            (right / 'Right persistent marker.txt').write_bytes(b'right\n')
+            german_path = 'Aktueller Ordnerpfad'
+            identifier = launch('opencommander.log')
+            navigate_to(left)
+            navigate_to(right, 'right')
+            command('xdotool', 'windowsize', '--sync', identifier, '1448', '810')
+
+            def dimensions(window_id):
+                geometry = command('xdotool', 'getwindowgeometry', '--shell', window_id)
+                return tuple(int(re.search(rf'^{key}=(\d+)$', geometry, re.MULTILINE)[1])
+                             for key in ('WIDTH', 'HEIGHT'))
+
+            def left_table():
+                return min(visible_components('opencommander', role=pyatspi.ROLE_TABLE), key=lambda area: area.x)
+
+            before_splitter = left_table().x
+            for offset in (7, 8, 6, 9):
+                table = left_table()
+                x, y = table.x - offset, table.y + table.height // 2
+                mouse((x, y))
+                command('xdotool', 'mousedown', '1')
+                try:
+                    mouse((x + 68, y))
+                finally:
+                    command('xdotool', 'mouseup', '1')
+                time.sleep(0.2)
+                if left_table().x - before_splitter >= 40:
+                    break
+            wide = left_table().x
+            assert wide - before_splitter >= 40, 'The left file table must move when the tree widens'
+            original_size = dimensions(identifier)
+            assert original_size == (1448, 810)
+
+            key('ctrl+comma')
+            until('English location settings', lambda: window(r'^Settings / Locations$'))
+            theme, area = control('Dark appearance', role=pyatspi.ROLE_CHECK_BOX)
+            assert theme.getState().contains(pyatspi.STATE_CHECKED)
+            click(area)
+            click(control('English', role=pyatspi.ROLE_COMBO_BOX)[1])
+            click(control('Deutsch')[1])
+            press_button('Fertig')
+            control('Suchen')
+            assert abs(left_table().x - wide) <= 3
+
+            identifier = restart(identifier, position=False)
+            expect_path(left, label=german_path)
+            expect_path(right, 'right', label=german_path)
+            visible_file('Left persistent marker.txt')
+            visible_file('Right persistent marker.txt', 'right')
+            assert dimensions(identifier) == original_size
+            assert abs(left_table().x - wide) <= 3
+            control('Suchen')
+            key('ctrl+comma')
+            theme, _ = control('Dunkles Erscheinungsbild', role=pyatspi.ROLE_CHECK_BOX)
+            assert not theme.getState().contains(pyatspi.STATE_CHECKED)
+            press_button('Fertig')
+            assert saved_setting(settings, 'language') == 'de'
+            assert saved_setting(settings, 'dark') == 'false'
+            screenshot = output / 'restored-preferences.png'
+            command('import', '-window', identifier, str(screenshot))
+            palette = command('convert', str(screenshot), '-format', '%c', 'histogram:info:-')
+            assert '#EAF0FA' in palette.upper()
+            row.update(language='de', dark=False, window_size=original_size,
+                       tree_expansion=wide - before_splitter, restored_left_table_x=left_table().x,
+                       saved_paths=[str(left), str(right)], screenshot_sha256=hashlib.sha256(screenshot.read_bytes()).hexdigest())
+
+            navigate_to(missing, label=german_path)
+            until('the soon-missing folder is saved in the profile', lambda: saved_setting(settings, 'pane1') == str(missing))
+            missing.rmdir()
+            identifier = restart(identifier, position=False)
+            expect_path(right, 'right', label=german_path)
+            visible_file('Right persistent marker.txt', 'right')
+            navigate_to(left, label=german_path)
+            visible_file('Left persistent marker.txt')
+            row['missing_folder_recovery'] = str(left)
+
         case, check = {
             'install': ('START-02', install), 'accept': ('START-03', first_start),
             'decline': ('START-04', first_start), 'restore': ('START-10', restore),
-            'instances': ('START-05', instances),
+            'instances': ('START-05', instances), 'preferences': ('START-07', preferences),
         }[scenario]
         record(report, case, check)
         identifier = window(COMMANDER)

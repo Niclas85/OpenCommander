@@ -169,7 +169,7 @@ jobs:
         run: |
           set -o pipefail
           installation_status=0
-          for scenario in install accept decline restore instances; do
+          for scenario in install accept decline restore instances preferences; do
             report="linux/build/desktop-installation/$scenario"
             mkdir -p "$report"
             xvfb-run -a --server-args="-screen 0 1640x900x24" dbus-run-session -- \
