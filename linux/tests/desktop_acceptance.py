@@ -100,6 +100,13 @@ def manifest(directory):
             if path.is_file() or path.is_dir()}
 
 
+def saved_transfers(profile, *, finished=False):
+    database = (profile / 'transfers.sqlite3').as_uri() + '?mode=ro'
+    query = 'SELECT data FROM finished_cards' if finished else 'SELECT data FROM jobs'
+    with closing(sqlite3.connect(database, uri=True, timeout=2)) as db:
+        return [json.loads(payload) for (payload,) in db.execute(query)]
+
+
 def verify_copy_undo(directory, before, after):
     """Check the ordinary namespace and the bytes retained by Undo."""
     outputs = {name: value for name, value in after.items() if name not in before}
@@ -197,17 +204,12 @@ def copy_failures(observation, root, profile, output, identifier, volume):
     assert volume.stat().st_dev != root.stat().st_dev
     stats = os.statvfs(volume)
     assert 3 * 1024**2 < stats.f_bavail * stats.f_frsize <= 8 * 1024**2
-    database = (profile / 'transfers.sqlite3').as_uri() + '?mode=ro'
     observation['volume_bytes'] = stats.f_blocks * stats.f_frsize
 
     def active_failure(directory, error_key):
-        with closing(sqlite3.connect(database, uri=True, timeout=2)) as db:
-            for (payload,) in db.execute('SELECT data FROM jobs'):
-                job = json.loads(payload)
-                if job['directory'] == str(directory) and job['status'] == 'blocked':
-                    if any(error.get('key') == error_key for error in job.get('errors', [])):
-                        return job
-        return None
+        return next((job for job in saved_transfers(profile) if job['directory'] == str(directory)
+                     and job['status'] == 'blocked'
+                     and any(error.get('key') == error_key for error in job.get('errors', []))), None)
 
     def show_error(item, explanation, screenshot):
         click(control('Errors (1)')[1])
@@ -223,13 +225,8 @@ def copy_failures(observation, root, profile, output, identifier, volume):
 
     def resume(identifier):
         click(control('Resume', role=pyatspi.ROLE_PUSH_BUTTON)[1])
-
-        def finished():
-            with closing(sqlite3.connect(database, uri=True, timeout=2)) as db:
-                result = db.execute('SELECT data FROM finished_cards WHERE id=?', (identifier,)).fetchone()
-                return result and json.loads(result[0]).get('status') == 'complete'
-
-        until('the same saved copy completes after Resume', finished)
+        until('the same saved copy completes after Resume', lambda: any(
+            row['id'] == identifier and row['status'] == 'complete' for row in saved_transfers(profile, finished=True)))
 
     restricted_source, restricted = root / 'Permission source', root / 'Permission target'
     restricted_source.mkdir()
@@ -289,6 +286,59 @@ def copy_failures(observation, root, profile, output, identifier, volume):
     assert manifest(volume) == manifest(source) == original
     assert completed.stat().st_ino == retained_inode
     observation['enospc']['after_resume'] = manifest(volume)
+
+
+def recursive_target_guards(observation, root, profile):
+    parent = root / 'Path guard test'
+    source = parent / 'Protected folder'
+    child = source / 'Existing child'
+    child.mkdir(parents=True)
+    (source / 'Keep original.txt').write_bytes(b'protected source\n')
+    (child / 'Keep child.txt').write_bytes(b'protected descendant\n')
+    alias = root / 'Alias for the child'
+    alias.symlink_to(child, target_is_directory=True)
+    original = manifest(parent)
+    history_file = profile / 'history.json'
+    history_before = json.loads(history_file.read_text(encoding='utf-8'))['history']
+    observation.update(original=original, operations=[])
+    navigate_to(parent)
+
+    for directory, shortcut in ((child, 'F5'), (child, 'F6'), (alias, 'F5')):
+        route = {str(directory), str(directory.resolve())}
+        navigate_to(directory, 'right')
+        click(visible_file(source.name)[1])
+        key(shortcut)
+        rejected = until('copy into the source subtree was blocked', lambda: next(
+            (job for job in saved_transfers(profile) if job['status'] == 'blocked'
+             and job['directory'] in route and job['sources'] == [str(source)]), None))
+        reason, _ = control('A folder cannot be copied into itself:', contains=True)
+        assert manifest(parent) == original and alias.readlink() == child
+        explanation = reason.name
+        click(control('Errors (1)')[1])
+        card, card_area = until('blocked subtree operation visible', lambda: next(
+            (pair for pair in matching(source.name, contains=True) if 'Stopped – error' in pair[0].name), None))
+        card_text = card.name
+        cancel = until('Cancel on the blocked card', lambda: next(
+            (area for _, area in matching('Cancel', role=pyatspi.ROLE_PUSH_BUTTON)
+             if abs(area.y - card_area.y) < card_area.height), None))
+        click(cancel)
+        until('the blocked operation was cancelled', lambda: any(
+            job['id'] == rejected['id'] and job['status'] == 'cancelled'
+            for job in saved_transfers(profile, finished=True)))
+        observation['operations'].append(dict(shortcut=shortcut, target=str(directory), reason=explanation,
+                                              card=card_text, result='rejected and cancelled'))
+
+    navigate_to(parent, 'right')
+    click(visible_file(source.name)[1])
+    finished = {job['id'] for job in saved_transfers(profile, finished=True)}
+    key('F6')
+    until('same-path move settled', lambda: any(
+        job['id'] not in finished and job['status'] == 'complete'
+        and job['sources'] == [str(source)] and job['directory'] == str(parent)
+        for job in saved_transfers(profile, finished=True)))
+    assert json.loads(history_file.read_text(encoding='utf-8'))['history'] == history_before
+    assert manifest(parent) == original and alias.readlink() == child
+    observation.update(after=manifest(parent), identical_move='no files or history changed')
 
 
 def record(report, case, check):
@@ -983,6 +1033,7 @@ def exercise(program, output, report, *, volume=None, drag_modes=False):
             record(report, 'TRASH-04', lambda row: trash_selected_history_card(row, root, profile, output, identifier))
             record(report, 'TRASH-08', lambda row: history_image_operation(row, root, profile, output, identifier))
             record(report, 'ARCH-04', lambda row: archive_extraction_conflict(row, root, profile))
+            record(report, 'FILE-09', lambda row: recursive_target_guards(row, root, profile))
         finally:
             capture = output / 'opencommander-window.png'
             command('import', '-window', identifier, str(capture), check=False)
