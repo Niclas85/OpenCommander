@@ -1477,7 +1477,8 @@ class MainWindow(QMainWindow):
             self.addAction(action)
         if os.name == 'nt':
             for sequence, callback in [('Ctrl+T', lambda: self.active.new_tab()),
-                                       ('Ctrl+W', lambda: self.active.close_tab())]:
+                                       ('Ctrl+W', lambda: self.active.close_tab()),
+                                       ('Ctrl+Shift+T', self.show_transfers)]:
                 action = QAction(self)
                 action.setShortcut(QKeySequence(sequence))
                 action.triggered.connect(callback)
@@ -1582,7 +1583,10 @@ class MainWindow(QMainWindow):
 
     def show_transfers(self):
         self.transfers.toggle.setChecked(True)
-        self.transfers.toggle.setFocus(Qt.ShortcutFocusReason)
+        if os.name == 'nt':
+            self.transfers.focus_first_card()
+        else:
+            self.transfers.toggle.setFocus(Qt.ShortcutFocusReason)
 
     def activate(self, pane):
         self.active = pane
@@ -2963,6 +2967,7 @@ class MainWindow(QMainWindow):
         self.connections_button.setText('Verbindungen' if de else 'Connections')
         if os.name == 'nt':
             self.tool_transfers.setText(self.transfer_button.text())
+            self.transfer_button.setToolTip(('Übertragungen' if de else 'Transfers') + ' (Ctrl+Shift+T)')
             self.tool_connections.setText(self.connections_button.text())
         self.locations_label.setText('Orte' if de else 'Locations')
         self.update_header_layout(self.width())
@@ -3545,6 +3550,7 @@ class MainWindow(QMainWindow):
             QFrame#pane[side="2"] {{ border-top: 3px solid {green}; }}
             QWidget#historyCard {{ background: {inset}; border: 1px solid {border}; border-radius: 8px; }}
             QWidget#transferOverview, QWidget#transferBody, QWidget#transferItems, QScrollArea#transferScroll {{ background: {bg}; border: none; }}
+            {f'QWidget#transferOverview QFrame#historyCard {{ border-width: 2px; }} QWidget#transferOverview QFrame#historyCard:focus {{ border-color: {blue}; }}' if os.name == 'nt' else ''}
             QLabel {{ background: transparent; }}
             QLabel#transferTitle {{ font-weight: 600; }}
             QLabel#transferTitle[transferState="complete"] {{ color: {green}; }}

@@ -5,6 +5,7 @@ from pathlib import Path
 from collections import Counter
 
 from PySide6.QtCore import Qt, QEvent, QThreadPool, QTimer
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
@@ -88,6 +89,8 @@ class TransferCard(QFrame):
         super().__init__()
         self.manager, self.job = manager, job
         self.setObjectName('historyCard')
+        if os.name == 'nt':
+            self.setFocusPolicy(Qt.TabFocus)
         self.state = job['status'] if job['status'] != 'running' else 'paused'
         self.metrics = job.get('progress')
         self.started = None
@@ -162,6 +165,18 @@ class TransferCard(QFrame):
         self.minimize.toggled.connect(self.set_minimized)
         self.set_minimized(self.minimize.isChecked(), save=False)
         self.render()
+
+    def focusInEvent(self, event):
+        super().focusInEvent(event)
+        if os.name == 'nt':
+            self.manager.scroll.ensureWidgetVisible(self, 0, 3)
+
+    def keyPressEvent(self, event):
+        if os.name == 'nt' and event.key() in (Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter) and not event.modifiers():
+            self.minimize.click()
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def set_minimized(self, minimized, save=True):
         self.route.setVisible(not minimized)
@@ -404,6 +419,11 @@ class TransferCard(QFrame):
             details = (('Am eingebundenen Laufwerk abgeschlossen. Prüfe die Datei beim Cloud-Anbieter.' if de else
                         'Completed on the mounted drive. Check the file with the cloud provider.') + '\n' + details)
         self.details.setText(details)
+        if os.name == 'nt':
+            self.setAccessibleName(self.title.text())
+            self.minimize.setAccessibleName(
+                ('Details anzeigen' if de else 'Show details') if minimized else
+                ('Details ausblenden' if de else 'Hide details'))
         self.title.setToolTip('\n'.join(part for part in (self.route.text(), directory_text, details) if part))
         self.progress.setToolTip(details)
         return details
@@ -503,6 +523,10 @@ class TransferOverview(QWidget):
         self.scroll.setWidget(self.items)
         body.addWidget(self.scroll)
         layout.addWidget(self.body)
+        if os.name == 'nt':
+            self.close_shortcut = QShortcut(QKeySequence(Qt.Key_Escape), self)
+            self.close_shortcut.setContext(Qt.WidgetWithChildrenShortcut)
+            self.close_shortcut.activated.connect(self.collapse_and_return_focus)
         self.toggle.toggled.connect(self.set_expanded)
         self.toggle.setChecked(window.settings.value('transfer_expanded', True, type=bool))
         self.set_expanded(self.toggle.isChecked(), save=False)
@@ -522,7 +546,21 @@ class TransferOverview(QWidget):
             self.toggle.setText(self.toggle.fontMetrics().elidedText(
                 summary, Qt.ElideRight, max(20, self.toggle.width() - 34)))
 
+    def focus_first_card(self):
+        for index in range(self.rows.count() - 1):
+            card = self.rows.itemAt(index).widget()
+            if card.isVisible():
+                card.setFocus(Qt.ShortcutFocusReason)
+                return
+        self.toggle.setFocus(Qt.ShortcutFocusReason)
+
+    def collapse_and_return_focus(self):
+        self.toggle.setChecked(False)
+        self.window.active.table.setFocus(Qt.ShortcutFocusReason)
+
     def set_expanded(self, expanded, save=True):
+        if os.name == 'nt':
+            self.close_shortcut.setEnabled(expanded)
         self.body.setVisible(expanded and bool(self.cards))
         self.toggle.setArrowType(Qt.DownArrow if expanded else Qt.RightArrow)
         if save:
@@ -542,6 +580,8 @@ class TransferOverview(QWidget):
             card = TransferCard(self, job)
             self.cards[job['id']] = card
             self.rows.insertWidget(0, card)
+            if os.name == 'nt':
+                QWidget.setTabOrder(self.status_filter, card)
             if len(self.cards) > 1 and not self.window.settings.contains('transfer_expanded'):
                 self.toggle.setChecked(True)
         self.show()

@@ -290,6 +290,46 @@ def test_windows_checks_cloud_transfer_destination_on_both_sides_of_provider_acc
     assert [item.name for item in target.iterdir()] == ['marker.txt']
 
 
+def test_windows_transfer_cards_follow_visual_order_and_escape_returns_to_files(window):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    source, target = (pane.directory for pane in window.panes)
+    cards = []
+    for index, state in enumerate(('complete', 'paused', 'paused', 'paused')):
+        path = source / f'transfer-{index}.txt'
+        path.write_bytes(bytes([index]))
+        job = window.engine.transfers.create([path], target, 'keep')
+        job.update(status=state, manual_pause=True)
+        window.engine.transfers.save(job)
+        cards.append(window.transfers.add(job))
+    order = [card.job['id'] for card in cards]
+    journal = window.engine.transfers.jobs()
+    window.transfers.render()
+    window.transfers.toggle.setChecked(False)
+    window.show()
+    window.activateWindow()
+    QTest.qWait(30)
+    table = window.active.table
+    table.setFocus()
+
+    QTest.keyClick(table, Qt.Key_T, Qt.ControlModifier | Qt.ShiftModifier)
+    assert QApplication.focusWidget() is cards[-1]
+    QTest.keyClick(cards[-1], Qt.Key_Tab)
+    assert QApplication.focusWidget() is cards[-2]
+    QTest.keyClick(cards[-2], Qt.Key_Space)
+    assert [card.minimize.isChecked() for card in cards] == [True, True, False, True]
+    QTest.keyClick(cards[-2], Qt.Key_Tab, Qt.ShiftModifier)
+    assert QApplication.focusWidget() is cards[-1]
+    QTest.keyClick(cards[-1], Qt.Key_Escape)
+    assert QApplication.focusWidget() is table and not window.transfers.body.isVisible()
+    assert [job['id'] for job in window.engine.transfers.jobs()] == order
+    assert window.engine.transfers.jobs() == journal
+    assert not tuple(target.iterdir())
+    assert [(source / f'transfer-{i}.txt').read_bytes() for i in range(4)] == [bytes([i]) for i in range(4)]
+
+
 def test_windows_folder_transfer_estimate_requires_agreeing_file_and_byte_progress(window, monkeypatch):
     from types import SimpleNamespace
     from opencommander import transfers_ui

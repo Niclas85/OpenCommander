@@ -88,6 +88,11 @@ class HelpDialog(QDialog):
                      ('Esc', 'Aktiven Dateifilter löschen (Fokus im Filterfeld)', 'Clear file filter (while the filter field is focused)'),
                      ('Leertaste / Space', 'Ausgewählte Datei in der Vorschau öffnen', 'Preview the selected file'),
                      ('Strg+, / Ctrl+,', 'Einstellungen und Orte', 'Settings and locations')]
+        if sys.platform == 'win32':
+            shortcuts += [('Strg+Umschalt+T / Ctrl+Shift+T', 'Übertragungen öffnen', 'Open transfers'),
+                          ('Tab / Shift+Tab', 'Übertragungskarten anwählen', 'Move between transfer cards'),
+                          ('Leertaste / Space', 'Details der gewählten Übertragung umschalten', 'Toggle the focused transfer details'),
+                          ('Esc', 'Übertragungen einklappen (Fokus bei den Übertragungen)', 'Collapse transfers (when focused)')]
         self.shortcut_rows = [(key, german if de else english) for key, german, english in shortcuts]
         self.filter_help(self.search.text())
         self.notice.setText('' if present else ('Das Handbuch fehlt im Paket. Die Kurzhilfe oben bleibt verfügbar.' if de else
