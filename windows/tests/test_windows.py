@@ -404,9 +404,9 @@ def test_smb_publication_recognizes_only_verified_appledouble_companions(tmp_pat
     assert next(destination.glob(f'.OpenCommanderUndo-*/{source.name}/{extra.name}')).read_bytes() == payload
 
 
-def test_windows_smb_listing_distinguishes_valid_appledouble_and_ordinary_names(tmp_path, monkeypatch):
+def test_windows_smb_listing_and_size_distinguish_appledouble_and_ordinary_names(tmp_path, monkeypatch):
     import struct
-    from opencommander import filesystem, resumable_copy
+    from opencommander import filesystem, resumable_copy, windows_native
 
     companion = struct.pack('>II16xHIII', 0x00051607, 0x00020000, 1, 9, 38, 32) + bytes(32)
     files = {'Grüße.txt': b'content', '._Grüße.txt': companion, '._unpaired': companion,
@@ -415,9 +415,13 @@ def test_windows_smb_listing_distinguishes_valid_appledouble_and_ordinary_names(
     for name, data in files.items():
         (tmp_path / name).write_bytes(data)
 
+    all_bytes = sum(len(data) for data in files.values())
     assert {item.name for item in filesystem.listing(tmp_path, True)} == files.keys()
+    assert windows_native.directory_size(tmp_path)['bytes'] == all_bytes
     monkeypatch.setattr(resumable_copy, 'is_windows_smb_partial', lambda directory: directory == tmp_path)
     assert {item.name for item in filesystem.listing(tmp_path, True)} == files.keys() - {'._Grüße.txt'}
+    report = windows_native.directory_size(tmp_path)
+    assert (report['files'], report['bytes'], report['complete']) == (len(files) - 1, all_bytes - len(companion), True)
     assert (tmp_path / '._Grüße.txt').read_bytes() == companion
 
 

@@ -781,7 +781,12 @@ def locations():
 
 
 def directory_size(path, expected_identity=None, *, report_identity=False):
+    from .operations import SafetyError
+    from .platform_support import native_path
+    from .resumable_copy import is_appledouble_companion, is_windows_smb_partial
+
     root = Path(path)
+    smb = is_windows_smb_partial(root)
     changed = 'Der Ordner wurde ausgetauscht. Eigenschaften erneut öffnen. / The folder was replaced. Reopen its properties.'
     def read_identity():
         try:
@@ -826,6 +831,13 @@ def directory_size(path, expected_identity=None, *, report_identity=False):
                         result['directories'] += 1
                         queue.append(Path(entry.path))
                     else:
+                        if smb and entry.name.startswith('._'):
+                            try:
+                                if is_appledouble_companion(native_path(Path(entry.path))):
+                                    continue
+                            except (OSError, SafetyError):
+                                # Unconfirmed companions still count as files.
+                                pass
                         result['files'] += 1
                         result['bytes'] += info.st_size
         except OSError:

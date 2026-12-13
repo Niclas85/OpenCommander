@@ -117,13 +117,23 @@ def published_copy_verifier(engine, identifier, index, target):
     return verify_entry
 
 
-def is_appledouble_companion(path, expected_names):
+def is_appledouble_companion(path, expected_names=None):
     """Identify an extra v2 companion of an expected entry by its table."""
-    if not path.name.startswith('._') or path.name[2:] not in expected_names:
+    sibling_name = path.name[2:]
+    if not path.name.startswith('._') or sibling_name in ('', '.', '..'):
+        return False
+    if expected_names is not None and sibling_name not in expected_names:
         return False
     info = path.lstat()
     if not stat.S_ISREG(info.st_mode) or info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
         return False
+    if expected_names is None:
+        try:
+            sibling = path.with_name(sibling_name).lstat()
+        except FileNotFoundError:
+            return False
+        if sibling.st_dev != info.st_dev or stat.S_IFMT(sibling.st_mode) not in (stat.S_IFREG, stat.S_IFDIR, stat.S_IFLNK):
+            return False
     with os.fdopen(open_regular(path, os.O_RDONLY), 'rb') as stream:
         opened = os.fstat(stream.fileno())
         if not os.path.samestat(info, opened) or opened.st_size != info.st_size:
