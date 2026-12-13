@@ -38,6 +38,18 @@ Die Belege früherer Durchgänge stehen im Register unter `/workspace/shared/dow
 
 Die Belege dieses Durchgangs liegen unter `/workspace/shared/downloads/opencommander-sftp`. Der SFTP-Fehlerbeleg und der zugehörige Job-Log wurden aus dem Ubuntu-Job zu `cf2bee1` geladen. Der [Ubuntu-Nachtest am Korrektur-Commit](https://github.com/Niclas85/OpenCommander/actions/runs/49131519283/job/151135468053) meldet den SFTP-Schritt erfolgreich. Das erfolgreiche Artefakt verweist auf einen anderen, in der aktuellen Cloud nicht freigegebenen Blob-Host. Der P0-Nachtest zu FILE-06 ist in `FILE-06-acceptance.json` mit SHA-256 und X11-Screenshots im ZIP belegt. Paketprüfsummen und Quellstand liegen unter `package`, der Debian-Testbericht in `pytest.xml`.
 
+## FUSE-Einzelabgleich und Cloud-Start am 13. Dezember 2026
+
+Am Paketquellstand `a3b8876ff98f115511a87ae8b9654d8ff82c218b` haben diese drei Tests eine ausdrückliche FUSE-Skip-Bedingung (aus den Testquellen ermittelt):
+
+- `linux/tests/test_online.py::test_rclone_mount_transfer_trash_and_recovery`
+- `linux/tests/test_online.py::test_rclone_cache_off_partial_resume`
+- `linux/tests/test_vfs_cache_recovery.py::test_pending_full_cache_upload_survives_runtime_upgrade`
+
+Der [Ubuntu-Job](https://github.com/Niclas85/OpenCommander/actions/runs/49131519283/job/151135468053) führte pytest über das gesamte Verzeichnis linux/tests aus und meldete 1223 bestandene Tests. Das Upload-Protokoll führt linux/build/pytest.xml im [Paketartefakt](https://github.com/Niclas85/OpenCommander/actions/runs/49131519283/artifacts/16684111420) auf. Die drei XML-Einträge sind noch einzeln zu prüfen. Dafür ist kein neuer CI-Lauf erforderlich.
+
+Beim Wiederanlauf von Remote-HEAD `badc89bbc99903049753e341c7be0f09ba612885` scheiterte die Snapshot-Validierung mit `repository_snapshot_invalid`. Der spätere reguläre Workspace-Zugriff war ebenfalls nicht verfügbar. Lokaler HEAD, Paketprüfsumme und P0-Paketeffekte wurden in diesem Durchgang nicht verifiziert. Der sporadische Tastaturtimeout im Verbindungsdialog bleibt unabhängig vom korrigierten Scan-Race offen.
+
 ## Nächster Arbeitsschritt
 
 Die offenen P0-Fälle zu Warteschlange, Wiederaufnahme und geschützten Zielordnern am entpackten Paket prüfen. Dedizierte Testkonten und physische Geräte bleiben Voraussetzung für die ausdrücklich blockierten Fälle.
