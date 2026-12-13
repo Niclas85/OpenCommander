@@ -1,0 +1,53 @@
+{
+  "build": "Windows 0.3.25rc13 x64",
+  "commit": "67d4431",
+  "exe_sha256": "e6b85cab6f5cea65609ee060787b2b71e8a7f83efc511296966d8212c9c5e85b",
+  "fixture_sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+  "fixture_bytes": 8388608,
+  "transport_cut_after_tls_bytes": 1054388,
+  "refused_source_tls_connections": 20,
+  "no_final_target_when_blocked": true,
+  "same_job_preserved_through_manual_pause": true,
+  "no_final_target_when_paused": true,
+  "durable_non_empty_undo_fingerprint": true,
+  "both_providers_match_sha256": true,
+  "no_duplicate_target": true,
+  "undo_removed_target_and_preserved_source": true,
+  "test_window_closed": true,
+  "fixture_folders_cleaned": true,
+  "original_configuration_unchanged": true,
+  "case": "CLOUD-04",
+  "status": "passed",
+  "archive": {
+    "commit": "67d4431",
+    "files": 677,
+    "zip_sha256": "e5c82df4df8b1b1d3fd41f020f77baf53e399b87ea2fb1c0652ad46727928a91",
+    "zip_bytes": 115371064,
+    "exe_sha256": "e6b85cab6f5cea65609ee060787b2b71e8a7f83efc511296966d8212c9c5e85b",
+    "manifest_sha256": "80e594b573bc78534c142b0220588188a669946f025977a8f937d341ef434e32"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "verification_scope": "Native UI of unpacked EXE, independent rclone reads against both live providers, process-scoped TLS interruption",
+  "previous_failure": "b7be091",
+  "targeted_suites": {
+    "cloud-copy-undo-targeted": {
+      "passed": 1,
+      "sha256": "7ab86274087b3b8f2335feff6cc80fbf00ac6077865105c1d0580efa8091181b"
+    },
+    "ui-late-corrected": {
+      "passed": 2,
+      "sha256": "ae1df839da68b8800ed85f35c195767e6d8f9c115dce56c3c9a00224a3eb78dc"
+    },
+    "ui-timeout-linux": {
+      "passed": 1,
+      "sha256": "4cf43717987d8c18e6243e454b0995bb6a64351fddf1c74bbd30666cebf22a6d"
+    }
+  }
+}
