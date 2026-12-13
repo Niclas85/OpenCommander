@@ -1,0 +1,138 @@
+{
+  "build": "Windows 0.3.25rc13 x64 / 6c0ddef",
+  "package_sha256": "82cc19d26b8aeaeaf253a53ba0ee7e15971a06c0db8deabf5755256c6c645a3a",
+  "historical_case": "REG-XP-062",
+  "status": "passed",
+  "scope": "The English/light to German/dark change and restart were performed in the Windows EXE, with real Dropbox and Drive test files and an independent local control.",
+  "variants": [
+    {
+      "provider": "dropbox",
+      "size": 45,
+      "sha256": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+      "modified_local": "14.12.2026 00:39:23",
+      "provider_modified_utc": "2026-12-13T23:39:23Z",
+      "process_ids": [
+        73328,
+        70248,
+        70120
+      ],
+      "settings_persisted": "German, dark, left test folder, independent local right pane",
+      "files_unchanged": true,
+      "test_windows_closed": true,
+      "test_mount_and_folder_cleaned": true,
+      "observations": {
+        "en": {
+          "screenshot": "build/qa-cloud-properties-6c0ddef/dropbox-en.png",
+          "image_sha256": "2e5343ea21bbafe4fac7133703dfcf8841defb3b385762d389e859f9a7ab767a",
+          "description": "build/qa-cloud-properties-6c0ddef/dropbox-en.txt",
+          "description_sha256": "f64de1f77b6bed66f4f96efe6737ebf961636704e2467bf9f04b91030753324f"
+        },
+        "de-before": {
+          "screenshot": "build/qa-cloud-properties-6c0ddef/dropbox-de-before.png",
+          "image_sha256": "a70758f6a03b08b2b6cb2c99ed66f8db8d1942e6861a8b39b6f0ca6d853196d8",
+          "description": "build/qa-cloud-properties-6c0ddef/dropbox-de-before.txt",
+          "description_sha256": "14a2f026dccaa22c6689b857469f60166db2053b96ffe80d879306ae49ad84d9"
+        },
+        "de-after": {
+          "screenshot": "build/qa-cloud-properties-6c0ddef/dropbox-de-after.png",
+          "image_sha256": "6e60ad8a93f509bd00e8092f244ca40f3560d6bf51bd991eacab1e3d0939f8e6",
+          "description": "build/qa-cloud-properties-6c0ddef/dropbox-de-after.txt",
+          "description_sha256": "14a2f026dccaa22c6689b857469f60166db2053b96ffe80d879306ae49ad84d9"
+        }
+      }
+    },
+    {
+      "provider": "drive",
+      "size": 43,
+      "sha256": "d42463d55ee637f49a57d20f57a4b60aa650948c0d5eb906b62af384dd66546a",
+      "modified_local": "14.12.2026 00:39:31",
+      "provider_modified_utc": "2026-12-13T23:39:31.721Z",
+      "process_ids": [
+        72312,
+        9360
+      ],
+      "settings_persisted": "German, dark, left test folder, independent local right pane",
+      "files_unchanged": true,
+      "test_windows_closed": true,
+      "test_mount_and_folder_cleaned": true,
+      "observations": {
+        "en": {
+          "screenshot": "build/qa-cloud-properties-6c0ddef/drive-en.png",
+          "image_sha256": "25c81e7e0ad02e28416321d68749dd9c125c8e534e47f890cf6f869dbfdc0cbd",
+          "description": "build/qa-cloud-properties-6c0ddef/drive-en.txt",
+          "description_sha256": "f94762a095aefd9f1620316c85a91019df6619f60f5e603a34fe9067b40f6000"
+        },
+        "de-before": {
+          "screenshot": "build/qa-cloud-properties-6c0ddef/drive-de-before.png",
+          "image_sha256": "0ddff10b2c145dfbad0372eec09ccfa028e40ecd7da8427f6c092a8a5eed3210",
+          "description": "build/qa-cloud-properties-6c0ddef/drive-de-before.txt",
+          "description_sha256": "a787963a2873cdb3eef0006d09207760dfd822f5af4289b88c83c2920c1da35c"
+        },
+        "de-after": {
+          "screenshot": "build/qa-cloud-properties-6c0ddef/drive-de-after.png",
+          "image_sha256": "0ddff10b2c145dfbad0372eec09ccfa028e40ecd7da8427f6c092a8a5eed3210",
+          "description": "build/qa-cloud-properties-6c0ddef/drive-de-after.txt",
+          "description_sha256": "a787963a2873cdb3eef0006d09207760dfd822f5af4289b88c83c2920c1da35c"
+        }
+      }
+    },
+    {
+      "provider": "local",
+      "size": 35,
+      "sha256": "62787571F3C5099FCA9CA6DAC76EE9D6492DAF6A9E2B3C91C93A819CC96DF252",
+      "modified_local": "14.12.2026 00:44:11",
+      "provider_modified_utc": null,
+      "process_ids": [
+        7400,
+        67192
+      ],
+      "settings_persisted": "German, dark, left test folder, independent local right pane",
+      "files_unchanged": true,
+      "test_windows_closed": true,
+      "test_mount_and_folder_cleaned": false,
+      "observations": {
+        "en": {
+          "screenshot": "build/qa-cloud-properties-6c0ddef/local-en.png",
+          "image_sha256": "4844c87bcd2cef8650335a38c6f62fc9f7b57e97fa9011cda245502ce8d4d5c5",
+          "description": "build/qa-cloud-properties-6c0ddef/local-en.txt",
+          "description_sha256": "b4553417ab91e73e5581a6f67da129c53e4fc22aae344f65e495fa3939fb7038"
+        },
+        "de-before": {
+          "screenshot": "build/qa-cloud-properties-6c0ddef/local-de-before.png",
+          "image_sha256": "696120015c8fdf8a46464f8fc52b5a96774ea2569c2d43dacd46fd327eea94f5",
+          "description": "build/qa-cloud-properties-6c0ddef/local-de-before.txt",
+          "description_sha256": "23aab0a26045e97af448d9c9eda4c15c5390854c47839014a04c2b6c1ff7804d"
+        },
+        "de-after": {
+          "screenshot": "build/qa-cloud-properties-6c0ddef/local-de-after.png",
+          "image_sha256": "3636d16d6d112a403955a1db928457f3cf9e6f45a278b70889fa82fbcc4460e0",
+          "description": "build/qa-cloud-properties-6c0ddef/local-de-after.txt",
+          "description_sha256": "37a4e9c29fcf87e54f99aeef955f34f4742db9e04f31a220a96c4dd194171ba1"
+        }
+      }
+    }
+  ],
+  "smb_reference": "docs/evidence/windows-goal-local/reg-xp-056-057-062-properties-f209080.json",
+  "open_observation": "Dropbox and Drive properties report the local Windows account as owner through WinFsp. Provider ownership was not established here.",
+  "automated_other_checks": {
+    "prior_suite_commit": "38f8ad8",
+    "prior_full_run": {
+      "path": "build/qa-smb-properties-f209080/windows-canonical-38f8ad8.xml",
+      "sha256": "dc21e3d8ce1b682cb580d27fef5b439d9459527bce1cb76e00bfe044a9ec8646",
+      "passed": 1060,
+      "skipped": 14,
+      "failed": 1
+    },
+    "standalone_retry": {
+      "path": "build/qa-cloud-properties-6c0ddef/transfer-responsive-6c0ddef.xml",
+      "sha256": "4cc6aceee384db1f599b3cb8bd50e27fede767886558ba9c4502e6a999517197",
+      "passed": 1
+    },
+    "native_work_area": {
+      "path": "build/qa-cloud-properties-6c0ddef/windows-native-work-area-6c0ddef.xml",
+      "sha256": "842997af40038c85026429060b64c167b67cd360214f2be865439cca2ac67780",
+      "passed": 6,
+      "method": "Real Qt Windows frames, programmatically changed work area. No physical monitor change."
+    }
+  }
+}
