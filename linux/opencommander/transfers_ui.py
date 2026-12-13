@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt, QEvent, QThreadPool, QTimer
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
-from .resumable_copy import completed_provider_move, has_pending_discard
+from .resumable_copy import cloud_folder_publication, completed_provider_move, has_pending_discard
 from .formatting import human_duration
 
 COPY_RATE_IDLE_SECONDS = 5.0
@@ -649,6 +649,8 @@ class TransferOverview(QWidget):
         card.previous_elapsed += duration
         card.started = None
         recovered = isinstance(value, dict) and value.get('recovered_provider_move')
+        if recovered and value.get('retained_copy'):
+            card.job = dict(card.job, move=False)
         if saved:
             card.state = saved['status']
         elif not recovered and (isinstance(error, Cancelled) or card.state == 'cancelling'):
@@ -720,7 +722,8 @@ class TransferOverview(QWidget):
             return
         w.transfers_paused = False
         for job in w.engine.transfers.jobs():
-            if automatic and job['status'] == 'running' and completed_provider_move(w.engine, job):
+            if automatic and job['status'] == 'running' and (
+                    completed_provider_move(w.engine, job) or cloud_folder_publication(job)):
                 job.update(status='paused', manual_pause=True)
                 w.engine.transfers.save(job)
             self.add(job)

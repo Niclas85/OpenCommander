@@ -13,7 +13,7 @@ import stat
 import time
 
 from .operations import (Cancelled, SafetyError, exists, make_private_directory, selected_roots,
-                         validate_transfer_paths, unique_path, rename_new, safe_snapshot, recorded_snapshot)
+                         validate_transfer_paths, unique_path, rename_new, safe_snapshot, recorded_snapshot, fingerprint)
 from .transfer_store import directory_identity, mount_identity, source_identity
 from .platform_support import is_link, canonical_path, native_path
 
@@ -826,6 +826,79 @@ def confirm_completed_provider_move(engine, job, operation):
     return {'recovered_provider_move': True}
 
 
+def cloud_folder_publication(job):
+    roots = job.get('roots') or []
+    if len(roots) == 1 and roots[0]['status'] in ('publishing', 'published'):
+        return roots[0].get('provider_publication')
+    return None
+
+
+def prepare_cloud_folder_publication(engine, job, payload, target):
+    if (os.name != 'nt' or not job.get('move') or len(job['roots']) != 1 or not payload.is_dir()
+            or {entry['kind'] for entry in job['profiles']} != {'drive', 'dropbox'}):
+        return None
+    from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+
+    main = _drive_history_main(engine)
+    proof = mounted_move_file_receipt(main, payload, engine.cancel, directory=True)
+    if proof is None:
+        raise SafetyError('Online-Zwischenstand nicht bestätigt / Cloud staging folder could not be verified')
+    previous = None
+    if job['conflict'] == 'replace':
+        previous = mounted_move_file_receipt(main, target, engine.cancel, identity=proof['identity'], directory=None)
+    engine.check_cancel()
+    return dict(target=proof, previous=previous)
+
+
+def confirm_cancelled_cloud_folder(engine, job, proof):
+    from .cloud_trash import mounted_move_file_receipt
+
+    job['discard_pending'] = 'provider-folder-publication'
+    engine.transfers.save(job)
+    recovery = engine.fork()  # The original worker may already carry the user's cancel signal.
+    main = mount_completed_provider_move(recovery, job['profiles'])
+    if any(mount_identity(guard['path']) != guard['mount'] for guard in job['guards']):
+        raise SafetyError('Online-Laufwerk fehlt oder wurde ersetzt / Cloud mount missing or replaced')
+    check_destination_identity(job)
+    root, = job['roots']
+    stage = staging_for(job, root)
+    target = Path(root['target'])
+    source = Path(root['source'])
+    if target.parent != Path(job['directory']) or not exists(source):
+        raise SafetyError('Online-Verschiebeauftrag geändert / Cloud move changed')
+    previous = stage / 'previous' if proof['previous'] else None
+
+    def verify_publication():
+        binding = proof['target']['identity']
+        if (mounted_move_file_receipt(main, target, recovery.cancel, identity=binding, directory=True) != proof['target']
+                or (previous and mounted_move_file_receipt(main, previous, recovery.cancel,
+                                                            identity=binding, directory=None) != proof['previous'])):
+            raise SafetyError('Veröffentlichter Online-Ordner wurde geändert / Published cloud folder changed')
+
+    verify_publication()
+    verifier = published_copy_verifier(recovery, job['id'], 0, target)
+    snapshot = fingerprint(target, recovery.check_cancel, ignore_inode=True, ftp_reconnect=True, verify_entry=verifier)
+    verify_publication()
+    record = dict(source=str(source), destination=str(target), kind='copy', snapshot=snapshot,
+                  snapshot_version=9, backup=str(previous) if previous else None, reverted=False, publication=proof)
+    with engine.history_lock:
+        operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
+        if operation is None:
+            operation = dict(id=job.get('operation') or job['id'], time=job['created'])
+            engine.history.append(operation)
+            engine.history.sort(key=lambda row: row['time'])
+        operation.update(label='copy', records=[record], provider_copy_profiles=job['profiles'])
+        operation.pop('paused', None)
+        operation.pop('error', None)
+        engine.save()
+    engine.transfers.delete(job['id'])
+    progress = dict(job.get('progress') or {})
+    progress.update(phase='complete', name=target.name, files_done=root['files'], files_total=root['files'],
+                    bytes_done=root['size'], bytes_total=root['size'])
+    engine.metrics_report(progress)
+    return {'recovered_provider_move': True, 'retained_copy': True}
+
+
 def discard(engine, identifier):
     job = engine.transfers.get(identifier)
     if job is None:
@@ -842,7 +915,10 @@ def _discard(engine, job):
     completed = completed_provider_move(engine, job)
     if completed is not None:
         return confirm_completed_provider_move(engine, job, completed)
-    if job.get('discard_pending') == 'provider-move-receipt':
+    publication = cloud_folder_publication(job)
+    if publication is not None:
+        return confirm_cancelled_cloud_folder(engine, job, publication)
+    if job.get('discard_pending') in ('provider-move-receipt', 'provider-folder-publication'):
         raise SafetyError('Online-Verschiebebeleg nicht mehr verfügbar / Cloud move receipt is no longer available')
     if job.get('drive_replacement'):
         from .cloud_trash import discard_drive_replacement
@@ -913,7 +989,9 @@ def transfer(engine, identifier):
     if completed_provider_move(engine, job) is not None:
         return discard(engine, identifier)
     if has_pending_discard(job):
-        discard(engine, identifier)
+        recovered = discard(engine, identifier)
+        if recovered is not None:
+            return recovered
         raise Cancelled('Abgebrochen / Cancelled')
     job.pop('discard_pending', None)
     operation = None
@@ -1104,6 +1182,9 @@ def transfer(engine, identifier):
                     validator(source, stage / 'payload')
                 engine.report_transfer('publishing', source.name)
                 check_destination_identity(job)
+                publication = prepare_cloud_folder_publication(engine, job, stage / 'payload', target)
+                if publication is not None:
+                    root['provider_publication'] = publication
                 root['status'] = 'publishing'
                 store.save(job)
                 backup = engine.publish(stage / 'payload', target, job['conflict'] == 'replace' and source != target)
@@ -1161,7 +1242,10 @@ def transfer(engine, identifier):
             job.update(status='paused', error=None, manual_pause=engine.manual_pause)
             store.save(job)
         else:
-            discard(engine, identifier)
+            recovered = discard(engine, identifier)
+            if recovered is not None:
+                operation = None  # Recovery already committed history without an error.
+                return recovered
         raise
     except Exception as error:
         job.update(status='blocked', error=str(error))

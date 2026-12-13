@@ -353,6 +353,8 @@ def recorded_snapshot(record, path, check=None):
         except (OSError, SafetyError):
             return None
     version = record.get('snapshot_version', 1)
+    if version == 9:
+        return fingerprint(path, check, ignore_inode=True, ftp_reconnect=True)
     if version == 2:
         from .provider_mounts import managed, provider_mount
         if not managed(path) and provider_mount(path) is None:
@@ -1246,6 +1248,10 @@ class FileEngine:
         if 'provider_move_profiles' in operation:
             from .resumable_copy import mount_completed_provider_move
             move_profile = mount_completed_provider_move(self, operation['provider_move_profiles'])
+        copy_profile = None
+        if 'provider_copy_profiles' in operation:
+            from .resumable_copy import mount_completed_provider_move
+            copy_profile = mount_completed_provider_move(self, operation['provider_copy_profiles'])
         if os.name == 'nt':
             from .cloud_trash import preflight_drive_export_undo, preflight_drive_replacement_undo
             preflight_drive_replacement_undo(self, operation)
@@ -1282,6 +1288,19 @@ class FileEngine:
                     self.save()
                 continue
             backup = Path(record['backup']) if record.get('backup') else None
+            if copy_profile is not None:
+                from .cloud_trash import mounted_move_file_receipt
+                publication = record['publication']
+                current = Path(record['recovery']) if record['reverted'] else target
+                binding = publication['target']['identity']
+                if mounted_move_file_receipt(copy_profile, current, self.cancel, identity=binding,
+                                             directory=True) != publication['target']:
+                    raise UndoConflict('destination_changed', target, 'Undo stopped: the published cloud folder changed.')
+                if backup:
+                    previous = target if record['reverted'] and not exists(backup) else backup
+                    if mounted_move_file_receipt(copy_profile, previous, self.cancel, identity=binding,
+                                                 directory=None) != publication['previous']:
+                        raise UndoConflict('backup_changed', backup, 'Undo stopped: the previous cloud object changed.')
             if (os.name == 'nt' and backup and record['kind'] == 'copy'
                     and ('backup_digest' in record or is_windows_ntfs_backup(backup))):
                 self._undo_ntfs_replacement(record, target, backup)
@@ -1343,7 +1362,7 @@ class FileEngine:
                             pass  # Undo retains its recovery data even if refresh is unavailable.
                 record['reverted'] = True
                 self.save()
-            if backup and (move_profile is None or exists(backup)):
+            if backup and ((move_profile is None and copy_profile is None) or exists(backup)):
                 rename_new(backup, target)
             if move_profile is None:
                 operation['records'].remove(record)

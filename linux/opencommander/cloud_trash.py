@@ -512,8 +512,8 @@ def _drive_history_main(engine):
     return SimpleNamespace(state_dir=engine.state_dir, online_profiles=profiles)
 
 
-def mounted_move_file_receipt(main, path, cancel, *, identity=None):
-    """Read the provider ID and version of a regular file, including recovery paths."""
+def mounted_move_file_receipt(main, path, cancel, *, identity=None, directory=False):
+    """Read a file or folder proof, including paths in a recovery directory."""
     resolved = profile_at_path(main, path, {'drive', 'dropbox'})
     binary = rclone_runtime.binary()
     if not resolved or resolved[0].get('external') or not binary:
@@ -526,7 +526,7 @@ def mounted_move_file_receipt(main, path, cancel, *, identity=None):
     selection = Selection(path, path.name, profile, relative, (), binding)
     name = unicodedata.normalize('NFC', path.name).casefold()
     hash_type = 'md5' if profile['kind'] == 'drive' else 'dropbox'
-    rows = _parent_rows(binary, config, selection, cancel, hash_type=hash_type)
+    rows = _parent_rows(binary, config, selection, cancel, hash_type=None if directory is True else hash_type)
     matches = [row for row in rows if isinstance(row.get('Name'), str)
                and unicodedata.normalize('NFC', row['Name']).casefold() == name]
     if _identity(config, profile) != binding:
@@ -536,6 +536,10 @@ def mounted_move_file_receipt(main, path, cancel, *, identity=None):
     if len(matches) != 1 or matches[0].get('Path') != path.name:
         raise SafetyError(_CHANGED)
     observed = version(matches[0], kind=profile['kind'])
+    if not observed[0] or (directory is not None and observed[1] is not directory):
+        raise SafetyError(_CHANGED)
+    if observed[1] is True:
+        return dict(identity=binding, version=[observed[0], True])
     checksums = matches[0].get('Hashes') or {}
     digest = next((value for kind, value in checksums.items()
                    if kind.casefold() in (hash_type, hash_type + 'hash')), None)
