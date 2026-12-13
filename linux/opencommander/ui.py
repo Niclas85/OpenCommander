@@ -3301,6 +3301,25 @@ class MainWindow(QMainWindow):
             ('#88baff', '#79dcb9', '#cfadff', '#f1c36d', '#ff919c') if self.dark else
             ('#185bb5', '#147454', '#753bb0', '#885400', '#b42338'))
         check_icon = (Path(__file__).parent / 'assets/check.svg').as_posix()
+        history_style = ''
+        if os.name == 'nt':
+            history_style = f'''
+                QDockWidget#HistoryDock::title {{
+                    background: {panel};
+                    color: {fg};
+                    border-top: 1px solid {border};
+                    padding-left: 8px;
+                }}
+                QDockWidget#HistoryDock::close-button, QDockWidget#HistoryDock::float-button {{
+                    background: #eaf0fa;
+                    border: 1px solid #c9d6e8;
+                    border-radius: 3px;
+                }}
+                QDockWidget#HistoryDock::close-button:hover, QDockWidget#HistoryDock::float-button:hover {{
+                    background: #dceaff;
+                    border-color: #185bb5;
+                }}
+            '''
         self.setStyleSheet(f'''
             QMainWindow, QDialog, QWidget#places, QWidget#onlineBody, QScrollArea {{ background: {bg}; border: none; }}
             QWidget#scrollableDialogContent {{ background: {bg}; }}
@@ -3366,6 +3385,7 @@ class MainWindow(QMainWindow):
             QPushButton:focus, QToolButton:focus, QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color: {blue}; }}
             QCheckBox::indicator:focus {{ border-color: {blue}; }}
             QTreeView:focus, QTableView:focus, QListWidget:focus, QTextEdit:focus, QPlainTextEdit:focus {{ border: 1px solid {blue}; }}
+            {history_style}
         ''')
 
     def closeEvent(self, event):
