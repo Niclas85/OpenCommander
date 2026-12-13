@@ -49,5 +49,17 @@
       "passed": 1,
       "sha256": "4cf43717987d8c18e6243e454b0995bb6a64351fddf1c74bbd30666cebf22a6d"
     }
+  },
+  "windows_file_operations_and_resume_suite": {
+    "tests": 146,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5,
+    "passed": 141,
+    "junit_sha256": "260fb1107a6f5640c072e65448df12bca058776bddc3b38daff6e4068466babe",
+    "skipped_reasons": {
+      "Windows Developer Mode or symlink privilege required": 5
+    },
+    "included_targeted_regression": "test_published_cloud_copy_waits_for_verifiable_undo_record"
   }
 }
