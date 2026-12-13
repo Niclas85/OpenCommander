@@ -90,7 +90,7 @@ jobs:
       - name: Prepare isolated Linux desktop tests
         id: linux_desktop
         run: |
-          sudo apt-get install -y --no-install-recommends at-spi2-core imagemagick openbox pcmanfm python3-pyatspi ristretto thunar x11-utils xclip xdotool xfce4-appfinder
+          sudo apt-get install -y --no-install-recommends at-spi2-core imagemagick openbox pcmanfm python3-pyatspi ristretto thunar wmctrl x11-utils xclip xdotool xfce4-appfinder
           extracted=$(mktemp -d)
           tar -xzf linux/artifacts/OpenCommander-linux-x86_64.tar.gz -C "$extracted"
           printf 'path=%s\n' "$extracted" >> "$GITHUB_OUTPUT"

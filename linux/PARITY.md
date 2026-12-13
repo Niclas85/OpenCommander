@@ -136,6 +136,17 @@ Das x86_64-Archiv des geprüften Laufs hat den SHA-256-Wert
 `3ea2e395177bb66cc9c8a4275c9fdf1d7b6ad6de9f28be1d65fbbbbe04641f94`.
 [Linux-Paket und Prüfbelege](https://github.com/Niclas85/OpenCommander/actions/runs/49113856203)
 
+`cba9246` belegt zwei weitere Fälle. Die Zustimmung beim ersten Start
+setzte OpenCommander für `inode/directory`. Nach dem App-Neustart öffnete
+GIO den Testordner in der bestehenden Instanz (START-03). In den
+Einstellungen liess sich Thunar wiederherstellen. Eine anschliessend
+extern gesetzte Zuordnung zu PCManFM blieb erhalten und die App meldete
+die Änderung (START-10). Die Zuordnung wurde im privaten XDG-Profil des
+Ubuntu-Laufs gesetzt. Der Qt-Nachtest zu REG-XP-075 bestätigte zusätzlich
+die Fehlermeldung, wenn der Systembefehl Erfolg meldet und die effektive
+Ordnerzuordnung unverändert bleibt.
+[Installations- und App-Nachweise](https://github.com/Niclas85/OpenCommander/actions/runs/49114445070)
+
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
 Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von

@@ -17,7 +17,7 @@ from functools import partial
 import pyatspi
 
 from desktop_acceptance import click, control, expect_path, key, record, visible_file
-from desktop_drag import bounds, command, place, select_thunar_icon, start, until, visible_components, window
+from desktop_drag import bounds, command, place, select_thunar_icon, start, until, window
 
 
 PROMPT = r'^Default file manager$'
@@ -65,12 +65,11 @@ def launch_from_appfinder(stack, env, output):
     start(stack, ['xfce4-appfinder'], env, output / 'appfinder.log')
     finder = until('Xfce Application Finder', lambda: window(r'^Application Finder'))
     command('xdotool', 'windowactivate', '--sync', finder)
-    entry = until('application search field', lambda: next(
-        iter(visible_components('appfinder', role=pyatspi.ROLE_ENTRY)), None))
-    click(entry)
+    # The expanded finder focuses the search field when it opens. The
+    # package binary is outside PATH, so Enter must use the menu entry.
     command('xdotool', 'type', '--clearmodifiers', 'OpenCommander')
-    application = bounds('appfinder', 'OpenCommander')
-    click(application, repeat=2)
+    time.sleep(0.5)
+    key('Return')
     return opencommander_window()
 
 
@@ -122,8 +121,15 @@ def exercise(program, output, report, scenario):
             until('OpenCommander gracefully closed', lambda: not window(COMMANDER))
             return launch('opencommander-restarted.log')
 
+        def dispatch_folder():
+            # Native file managers can inherit the GIO subprocess streams
+            # and keep a capture pipe open after the launcher exits.
+            with (output / 'desktop-launch.log').open('ab') as log:
+                subprocess.run(['gio', 'open', target.as_uri()], stdout=log, stderr=subprocess.STDOUT,
+                               env=env, timeout=10, check=True)
+
         def open_target(identifier):
-            host('gio', 'open', target.as_uri())
+            dispatch_folder()
             expect_path(target)
             visible_file(marker.name)
             assert opencommander_window() == identifier
@@ -152,7 +158,7 @@ def exercise(program, output, report, scenario):
             if accept:
                 open_target(identifier)
             else:
-                host('gio', 'open', target.as_uri())
+                dispatch_folder()
                 thunar_window = until('Thunar displays the folder from the desktop',
                                       lambda: window(re.escape(target.name)))
                 command('xdotool', 'windowactivate', '--sync', thunar_window)

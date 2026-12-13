@@ -217,21 +217,33 @@ def viewer_scenario(stack, env, output, report, root, identifier, left):
 
     viewer = until('managed Ristretto window', managed_viewer)
     place(identifier, 8, 42, 964, 750)
-    # GTK may impose its own window size. Move the managed client, then
-    # take the target from its actual on-screen geometry.
-    command('xdotool', 'windowsize', viewer, '580', '710')
-    command('xdotool', 'windowmove', viewer, '992', '42')
+    viewer_xid = hex(int(viewer))
+    command('wmctrl', '-ir', viewer_xid, '-b', 'remove,fullscreen,maximized_vert')
+    command('wmctrl', '-ir', viewer_xid, '-b', 'remove,maximized_horz')
+    command('wmctrl', '-ir', viewer_xid, '-e', '0,995,42,580,710')
+
+    def geometry(window_id):
+        coordinates = command('xwininfo', '-id', window_id)
+        return tuple(int(re.search(rf'{label}:\s*(-?\d+)', coordinates)[1])
+                     for label in ('Absolute upper-left X', 'Absolute upper-left Y', 'Width', 'Height'))
+
+    commander_left, _, commander_width, _ = geometry(identifier)
 
     def viewer_point():
-        coordinates = command('xwininfo', '-id', viewer)
-        left = int(re.search(r'Absolute upper-left X:\s*(-?\d+)', coordinates)[1])
-        top = int(re.search(r'Absolute upper-left Y:\s*(-?\d+)', coordinates)[1])
-        width = int(re.search(r'Width:\s*(\d+)', coordinates)[1])
-        height = int(re.search(r'Height:\s*(\d+)', coordinates)[1])
-        center = (left + min(width, 1640 - left) // 2, top + height // 2)
-        return center if left >= 970 and center[0] < 1640 and 0 <= center[1] < 900 else None
+        left, top, width, height = geometry(viewer)
+        # Some window managers retain a larger GTK minimum size. The
+        # uncovered portion is an equally valid image drop target.
+        start = max(commander_left + commander_width + 20, left + 24)
+        end = min(left + width - 24, 1630)
+        y = top + height // 2
+        return (start + (end - start) // 2, y) if end - start >= 60 and 100 < y < 860 else None
 
-    target = until('Ristretto image area is beside OpenCommander', viewer_point)
+    try:
+        target = until('Ristretto image area visible beside OpenCommander', viewer_point)
+    finally:
+        report['viewer_geometry'] = geometry(viewer)
+        report['opencommander_geometry'] = geometry(identifier)
+        report['viewer_title'] = command('xdotool', 'getwindowname', viewer, check=False)
 
     def rendered_pixels(colour):
         scratch = root / 'viewer-check.png'
@@ -245,6 +257,7 @@ def viewer_scenario(stack, env, output, report, root, identifier, left):
         row['original_colour_pixels'] = until('Ristretto rendered the original image', lambda: rendered_pixels('2353CD'))
         command('xdotool', 'windowactivate', '--sync', identifier)
         drag(row_point(export.name), target, 'Control_L')
+        command('xdotool', 'windowactivate', '--sync', viewer)
         row['rendered_colour_pixels'] = until('Ristretto rendered the dropped image', lambda: rendered_pixels('15A781'))
         assert manifest(left) == row['source_before'] and manifest(external) == row['viewer_folder_before']
         row.update(source_after=manifest(left), viewer_folder_after=manifest(external))

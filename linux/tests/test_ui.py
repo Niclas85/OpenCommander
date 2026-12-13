@@ -3444,7 +3444,8 @@ def test_default_manager_prompt_once(window, app, monkeypatch, tmp_path, accept)
         assert window.settings.value(desktop.PREVIOUS_HANDLER) == 'org.gnome.Nautilus.desktop'
 
 
-def test_default_manager_failure_can_retry(window, app, monkeypatch, tmp_path):
+@pytest.mark.parametrize('unchanged_mapping', [False, True])
+def test_default_manager_failure_can_retry(window, app, monkeypatch, tmp_path, unchanged_mapping):
     from opencommander import desktop
     from PySide6.QtWidgets import QMessageBox
     from types import SimpleNamespace
@@ -3458,12 +3459,16 @@ def test_default_manager_failure_can_retry(window, app, monkeypatch, tmp_path):
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args: warnings.append(args))
     def fail(command, **kwargs):
         if command[:2] == ['xdg-mime', 'default']:
-            raise subprocess.CalledProcessError(1, 'xdg-mime')
+            if not unchanged_mapping:
+                raise subprocess.CalledProcessError(1, 'xdg-mime')
+            return SimpleNamespace(stdout='', returncode=0)
         return SimpleNamespace(stdout='org.gnome.Nautilus.desktop\n')
     monkeypatch.setattr(desktop.subprocess, 'run', fail)
     desktop.ask_default(window)
     wait(app, lambda: warnings)
     assert not window.settings.value('default_manager_prompted', False, type=bool)
+    if unchanged_mapping:
+        assert 'The desktop did not apply the folder association.' in warnings[0][-1]
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='Linux user MIME association')
