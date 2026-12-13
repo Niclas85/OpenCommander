@@ -1,0 +1,222 @@
+{
+  "build": "8a5ded9",
+  "case": "708-QUEUE",
+  "exe_sha256": "2705ca1fb6a01bbda909fe124a2035c291ee9f636e12731941e0b765c08023f8",
+  "queue_events": [
+    {
+      "elapsed_seconds": 0.0,
+      "states": {
+        "A": "queued",
+        "B": "queued",
+        "C": "queued",
+        "D": "queued",
+        "E": "queued",
+        "F": "queued",
+        "G": "paused",
+        "H": "queued"
+      }
+    },
+    {
+      "elapsed_seconds": 1.36,
+      "states": {
+        "A": "running",
+        "B": "queued",
+        "C": "queued",
+        "D": "queued",
+        "E": "queued",
+        "F": "queued",
+        "G": "paused",
+        "H": "queued"
+      }
+    },
+    {
+      "elapsed_seconds": 27.25,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued",
+        "D": "queued",
+        "E": "queued",
+        "F": "queued",
+        "G": "paused",
+        "H": "queued"
+      }
+    },
+    {
+      "elapsed_seconds": 27.77,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "running",
+        "D": "running",
+        "E": "queued",
+        "F": "queued",
+        "G": "paused",
+        "H": "queued"
+      }
+    },
+    {
+      "elapsed_seconds": 42.7,
+      "states": {
+        "A": "removed",
+        "B": "running",
+        "C": "running",
+        "D": "running",
+        "E": "queued",
+        "F": "queued",
+        "G": "paused",
+        "H": "queued"
+      }
+    },
+    {
+      "elapsed_seconds": 71.84,
+      "states": {
+        "A": "removed",
+        "B": "removed",
+        "C": "running",
+        "D": "running",
+        "E": "queued",
+        "F": "queued",
+        "G": "paused",
+        "H": "queued"
+      }
+    },
+    {
+      "elapsed_seconds": 96.36,
+      "states": {
+        "A": "removed",
+        "B": "removed",
+        "C": "removed",
+        "D": "running",
+        "E": "queued",
+        "F": "queued",
+        "G": "paused",
+        "H": "queued"
+      }
+    },
+    {
+      "elapsed_seconds": 96.66,
+      "states": {
+        "A": "removed",
+        "B": "removed",
+        "C": "removed",
+        "D": "running",
+        "E": "running",
+        "F": "queued",
+        "G": "paused",
+        "H": "queued"
+      }
+    },
+    {
+      "elapsed_seconds": 102.25,
+      "states": {
+        "A": "removed",
+        "B": "removed",
+        "C": "removed",
+        "D": "removed",
+        "E": "running",
+        "F": "removed",
+        "G": "paused",
+        "H": "queued"
+      }
+    },
+    {
+      "elapsed_seconds": 117.22,
+      "states": {
+        "A": "removed",
+        "B": "removed",
+        "C": "removed",
+        "D": "removed",
+        "E": "removed",
+        "F": "removed",
+        "G": "paused",
+        "H": "queued"
+      }
+    },
+    {
+      "elapsed_seconds": 118.44,
+      "states": {
+        "A": "removed",
+        "B": "removed",
+        "C": "removed",
+        "D": "removed",
+        "E": "removed",
+        "F": "removed",
+        "G": "running",
+        "H": "queued"
+      }
+    },
+    {
+      "elapsed_seconds": 118.58,
+      "states": {
+        "A": "removed",
+        "B": "removed",
+        "C": "removed",
+        "D": "removed",
+        "E": "removed",
+        "F": "removed",
+        "G": "removed",
+        "H": "removed"
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "states": {
+        "A": "removed",
+        "B": "removed",
+        "C": "removed",
+        "D": "removed",
+        "E": "removed",
+        "F": "removed",
+        "G": "removed",
+        "H": "removed"
+      }
+    }
+  ],
+  "files_sha256": {
+    "QA708-A.bin": "e0b27c7e2e5e21aa9372aff5be00ce79241ce2ec9101792a029ce3f6477066a2",
+    "QA708-C.bin": "3112631cf8347631c308d93a140294fa3ce69985671a25da0fc0770814cb2498",
+    "QA708-D.bin": "2108960df9908ce2bc2d8259f882f10f17bf24f8f255563c75b0c90826e9ebb6",
+    "QA708-E.bin": "aca968a494caa92fbd3cf8a6a9957cf3580dd26928c4f226a598c89d9ab39dcd"
+  },
+  "ntfs_tree_checked": 3500,
+  "ntfs_tree_manifest_sha256": "cb198e020cc08f912fa73dd54411e1281db4d55f72617c4c1a77d2c28460c6ed",
+  "overlap_both_versions_verified": true,
+  "saved_pause_both_versions_verified": true,
+  "history_count": 8,
+  "saved_limit": 2,
+  "transfer_staging_absent": true,
+  "restarted": true,
+  "both_windows_closed": true,
+  "source_sha256_unchanged": true,
+  "own_cloud_fixture_removed": true,
+  "original_profile_unchanged": true,
+  "observed_in_packaged_app": {
+    "capacity_sequence": [
+      "1/1",
+      "4/4",
+      "4/2",
+      "3/2",
+      "2/2",
+      "0/2"
+    ],
+    "at_four_running": [
+      "A (OneDrive)",
+      "B (NTFS)",
+      "C (OneDrive)",
+      "D (OneDrive)"
+    ],
+    "begun_jobs_kept_running_after_reduction": true,
+    "independent_fifth_job_started_when_only_one_predecessor_was_running": true,
+    "overlap_waited_until_long_cloud_copy_had_published": true,
+    "paused_predecessor_kept_path_reserved_with_a_free_slot": true,
+    "active_filter_excluded_saved_and_completed": true,
+    "paused_filter_showed_one_saved_job": true,
+    "completed_filter_showed_eight_jobs": true,
+    "clear_completed_removed_all_eight_cards": true,
+    "file_selection_remained_after_multiple_refreshes_and_queue_cleanup": true,
+    "restart_displayed": "0/2"
+  },
+  "prepared_jobs": "Created eight ordinary saved copy jobs using the production TransferStore. The packaged Windows EXE restored and executed them.",
+  "focused_tests_passed": 9
+}
