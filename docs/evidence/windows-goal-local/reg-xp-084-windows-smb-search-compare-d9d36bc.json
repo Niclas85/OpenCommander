@@ -141,5 +141,126 @@
   },
   "targeted_windows_pass_count": 13,
   "stat_field_4": "mtime_ns prior to first SMB open",
-  "scope": "Native Windows file-list, search and compare logic. Corrected package GUI retest and the full D1 filesystem matrix are separate."
+  "scope": "The native Windows folder listing, Search and Compare GUI ran from the packaged EXE against actual SMB. The full D1 matrix across exFAT, NTFS and SMB is separate.",
+  "packaged_production_modules_retest": {
+    "listing": [
+      "._BadHeader.txt",
+      "._NoSibling.txt",
+      "._Plain.txt",
+      "._Standalone.txt",
+      "BadHeader.txt",
+      "Metadata.txt",
+      "Plain.txt"
+    ],
+    "search": [
+      "._BadHeader.txt",
+      "._NoSibling.txt",
+      "._Plain.txt",
+      "._Standalone.txt"
+    ],
+    "compare": [
+      [
+        "._BadHeader.txt",
+        "equal",
+        ""
+      ],
+      [
+        "._NoSibling.txt",
+        "equal",
+        ""
+      ],
+      [
+        "._Plain.txt",
+        "equal",
+        ""
+      ],
+      [
+        "._Standalone.txt",
+        "equal",
+        ""
+      ],
+      [
+        "BadHeader.txt",
+        "equal",
+        ""
+      ],
+      [
+        "Metadata.txt",
+        "equal",
+        ""
+      ],
+      [
+        "Plain.txt",
+        "equal",
+        ""
+      ]
+    ],
+    "changed_stat_tuple_fields": [],
+    "test_folders_cleaned": true
+  },
+  "packaged_gui": {
+    "build": "Windows 0.3.25rc13 x64",
+    "product_commit": "d9d36bc",
+    "exe_sha256": "b88fe9fb0ed56933c31e616b1ccefee4f117fd156ffb70f43f4e14efe5578bee",
+    "fixture": "Isolated local NTFS directory and actual SMB share. Windows hidden entries enabled.",
+    "before_ntfs": {
+      "._BadHeader.txt": "e15c534812184d915e551d683fbb510069791581b4ede51675ed8f65afd68481",
+      "._NoSibling.txt": "7334cc6e5e93c258996070955b393a789c283b297eb9ec78009fd9dbdc4550d5",
+      "._Plain.txt": "7d4ee236ea28452ccf2246e375b65b47b8ba4e3525c322dcf4c00114a3407aa7",
+      "._Standalone.txt": "be6f5864dc1d105d603da0429d95d0c2aec852803763399d263a833f6842cbf1",
+      "BadHeader.txt": "f89127935c3ce524de54b39042a60a3b48d4a8b99d0f88e73863c57b58c09d7d",
+      "Metadata.txt": "e787cf25e0130a753581c0d88b91aaaee748ec33c959d559d001db8b2d6e3db7",
+      "Plain.txt": "a116c9ed46d6207734a43317d30fd88f52ac8634c37d904bbf4e41d865f90475",
+      "QA-Different.txt": "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed"
+    },
+    "before_smb": {
+      "._BadHeader.txt": "e15c534812184d915e551d683fbb510069791581b4ede51675ed8f65afd68481",
+      "._Metadata.txt": "7334cc6e5e93c258996070955b393a789c283b297eb9ec78009fd9dbdc4550d5",
+      "._NoSibling.txt": "7334cc6e5e93c258996070955b393a789c283b297eb9ec78009fd9dbdc4550d5",
+      "._Plain.txt": "7d4ee236ea28452ccf2246e375b65b47b8ba4e3525c322dcf4c00114a3407aa7",
+      "._Standalone.txt": "be6f5864dc1d105d603da0429d95d0c2aec852803763399d263a833f6842cbf1",
+      "BadHeader.txt": "f89127935c3ce524de54b39042a60a3b48d4a8b99d0f88e73863c57b58c09d7d",
+      "Metadata.txt": "e787cf25e0130a753581c0d88b91aaaee748ec33c959d559d001db8b2d6e3db7",
+      "Plain.txt": "a116c9ed46d6207734a43317d30fd88f52ac8634c37d904bbf4e41d865f90475",
+      "QA-Different.txt": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3"
+    },
+    "observed_ui": {
+      "listing_smb_visible_rows": 8,
+      "hidden_entries_enabled": true,
+      "search_smb_pattern": "*",
+      "search_result_count": 8,
+      "search_listed_full_paths": true,
+      "compare_equal": 7,
+      "compare_different": 1,
+      "compare_unreadable": 0,
+      "different_file": "QA-Different.txt",
+      "different_files_have_equal_size": true,
+      "expected_ordinary_or_unconfirmed_dot_underscore_rows": [
+        "._BadHeader.txt",
+        "._NoSibling.txt",
+        "._Plain.txt",
+        "._Standalone.txt"
+      ],
+      "valid_paired_metadata_visible": false
+    },
+    "both_test_folders_unchanged": true,
+    "test_process_exited": true,
+    "test_folders_removed": true
+  },
+  "archive": {
+    "commit": "d9d36bc",
+    "files": 677,
+    "zip_sha256": "914a2d68651f8948c5190121a889587ccb5bb225295880b5ec0b5cda3babad74",
+    "zip_bytes": 115379795,
+    "exe_sha256": "b88fe9fb0ed56933c31e616b1ccefee4f117fd156ffb70f43f4e14efe5578bee",
+    "manifest_sha256": "6e336cf790e3e48b8ad11d474b5301185a5e93da1e4ca75944210ccfa512959b"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  }
 }

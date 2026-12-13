@@ -1,0 +1,17 @@
+{
+  "product_commit": "e3f930b",
+  "tests": 1056,
+  "failures": 1,
+  "errors": 0,
+  "skipped": 14,
+  "passed": 1041,
+  "failure_detail": [
+    {
+      "name": "test_windows_share_cancellation_warning_remains_visible[de-False]",
+      "message": "AssertionError: Timed out waiting for desktop event"
+    }
+  ],
+  "junit_local": "build/qa-appledouble-smb-e3f930b/canonical-full.xml",
+  "recurrent_failure_location": "windows/tests/test_shared_ui.py:146; wait for window.tasks to empty after test releases a held response.",
+  "previously_failing_parallel_ui_test": "Passed"
+}
