@@ -3,6 +3,7 @@ import re
 import stat
 import subprocess
 import time
+import unicodedata
 
 from . import cloud_checksums, cloud_trash
 from .cloud_listing import provider_error
@@ -54,7 +55,12 @@ def read_sha256(scope, relative, check, *, error):
                 process.kill()
                 process.communicate()
     match = re.fullmatch(r'([a-fA-F0-9]{64})  ([^\r\n]+)\r?\n?', output)
-    if match is None or match[2] != relative.rsplit('/', 1)[-1]:
+    if match is None:
+        raise SafetyError(error)
+    reported, expected = match[2], relative.rsplit('/', 1)[-1]
+    if scope['kind'] == 'iclouddrive':
+        reported, expected = (unicodedata.normalize('NFC', name) for name in (reported, expected))
+    if reported != expected:
         raise SafetyError(error)
     check()
     return match[1].lower()

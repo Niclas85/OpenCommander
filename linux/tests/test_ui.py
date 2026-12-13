@@ -5103,6 +5103,168 @@ def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenar
     assert nested['parentfolderid'] == 32 and nested['hash'] == 2**63 + 7
 
 
+@pytest.mark.parametrize('scenario', ['success', 'stale_file', 'changed_descendant', 'changed_account', 'late_conflict',
+                                      'late_etag', 'read_after_ack_failed', 'case_lost_reply'])
+def test_icloud_batch_rename_with_versioned_items_and_history(window, app, monkeypatch, scenario):
+    from copy import deepcopy
+    from hashlib import sha256
+    import unicodedata
+    from opencommander import cloud_readback, cloud_trash, icloud_batch_rename as icloud, online_ui, ui
+    from opencommander.operations import FileEngine, SafetyError
+
+    pane = window.active
+    profile = dict(id='oc_icloud', kind='iclouddrive', name='iCloud Drive', remote_directory='Team')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    directory = root / 'Week'
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+
+    def write_cookie(value):
+        config.write_text('[oc_icloud]\ntype = iclouddrive\napple_id = fixture@example.invalid\n'
+                          'password = synthetic\ntrust_token = synthetic\ncookies = X-APPLE-WEBAUTH-TOKEN=' + value + '\n')
+
+    write_cookie('session_original_fixture')
+    dsid, writes, failed_read = ['9123'], [], [False]
+    date = '2026-12-12T10:20:00Z'
+    host = 'p99-drivews.icloud.com'
+    team, week = ('FOLDER::com.apple.CloudDocs::' + part for part in ('team', 'week'))
+    work, report, child = ('FOLDER::com.apple.CloudDocs::work', 'FILE::com.apple.CloudDocs::report',
+                           'FILE::com.apple.CloudDocs::note')
+
+    def row(identity, parent, name, extension=''):
+        return dict(drivewsid=identity, parentId=parent, name=name, extension=extension, type=identity.partition('::')[0],
+                    etag='first-' + identity.rsplit('::', 1)[1], dateModified=date, size=3)
+
+    items = {identity: row(identity, parent, name, ext) for identity, parent, name, ext in
+             ((team, icloud.ROOT, 'Team', ''), (week, team, 'Week', ''), (work, week, 'Work', ''),
+              (report, week, unicodedata.normalize('NFD', 'Prüfung'), 'txt'), (child, work, 'Note', 'txt'))}
+    contents = {report: b'one', child: b'two'}
+
+    def full_name(item):
+        return item['name'] + ('.' + item['extension'] if item['extension'] else '')
+
+    def provider_rows(parent):
+        rows = []
+        for item in items.values():
+            if item['parentId'] == parent:
+                name = full_name(item)
+                folder = item['type'] == 'FOLDER'
+                rows.append(dict(Name=name, Path=name, ID=item['drivewsid'] + ('#' + item['etag'] if folder else ''),
+                                 IsDir=folder, Size=0 if folder else item['size'], ModTime=date))
+        return rows
+
+    def list_provider(command, *_args, **_kw):
+        if command[-1] == 'oc_icloud:Team':
+            return provider_rows(team)
+        assert command[-1] == 'oc_icloud:Team/Week'
+        return provider_rows(week)
+
+    def api(endpoint, path, cookie, data=None):
+        assert cookie in ('X-APPLE-WEBAUTH-TOKEN=session_original_fixture', 'X-APPLE-WEBAUTH-TOKEN=session_new_fixture')
+        if path == icloud.VALIDATE:
+            assert endpoint == icloud.SETUP and data is None
+            return dict(dsInfo={'dsid': dsid[0]}, webservices={'drivews': {'url': 'https://' + host + ':443'}})
+        assert endpoint == host
+        if path == icloud.FOLDERS:
+            if failed_read[0]:
+                failed_read[0] = False
+                raise icloud.Rejected(cloud_trash.CHANGED)
+            [request] = data
+            assert request['partialData'] is False and request['includeHierarchy'] is False
+            parent = request['drivewsid']
+            return [dict(drivewsid=parent, items=[deepcopy(entry) for entry in items.values() if entry['parentId'] == parent])]
+        assert path == icloud.RENAME
+        [request] = data['items']
+        assert set(request) == {'drivewsid', 'etag', 'name'}
+        identifier, name = request['drivewsid'], request['name']
+        item = items[identifier]
+        assert item['etag'] == request['etag'] and name == unicodedata.normalize('NFC', name)
+        writes.append((identifier, name, request['etag']))
+        if identifier == work and scenario in ('late_etag', 'late_conflict'):
+            if scenario == 'late_etag':
+                item['etag'] = 'changed-at-provider'
+            return {'items': [{'status': 'ETAG_CONFLICT' if scenario == 'late_etag' else 'NAME_CONFLICT',
+                               'drivewsid': identifier, 'etag': item['etag']}]}
+        assert not any(entry['parentId'] == item['parentId'] and unicodedata.normalize('NFC', full_name(entry)).casefold() == name.casefold()
+                       for entry in items.values())
+        new_name, ext = os.path.splitext(unicodedata.normalize('NFD', name)) if item['type'] == 'FILE' else (name, '')
+        item.update(name=new_name, extension=ext.removeprefix('.'), etag='updated-' + str(len(writes)))
+        if len(writes) == 1:
+            if scenario == 'case_lost_reply':
+                raise SafetyError(icloud.UNCONFIRMED)
+            if scenario == 'read_after_ack_failed':
+                failed_read[0] = True
+        return {'items': [{'drivewsid': identifier, 'status': 'OK'}]}
+
+    def read(scope, relative, check, *, error):
+        assert scope['remote'] == 'oc_icloud:Team'
+        check()
+        by_path = {}
+        for identifier, content in contents.items():
+            item = items[identifier]
+            base = 'Week/' if item['parentId'] == week else 'Week/' + full_name(items[item['parentId']]) + '/'
+            by_path[unicodedata.normalize('NFC', base + full_name(item))] = content
+        return sha256(by_path[relative]).hexdigest()
+
+    monkeypatch.setattr(icloud, 'request', api)
+    monkeypatch.setattr(cloud_readback, 'read_sha256', read)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', list_provider)
+    remote = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == directory or remote(path))
+    pane.navigate(directory, reconnect=False)
+
+    def visible():
+        return {unicodedata.normalize('NFC', entry.name) for entry in pane.model.entries}
+
+    original = {'Prüfung.txt', 'Work'}
+    wait(app, lambda: visible() == original)
+    pane.table.selectAll()
+    window.show_tools('rename')
+    dialog = window.tools_dialog
+    if scenario == 'case_lost_reply':
+        dialog.find.setText(unicodedata.normalize('NFD', 'Prüfung'))
+        dialog.replacement.setText('prüfung')
+    else:
+        dialog.pattern.setText('[C]-[N][E]')
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert dialog.apply_button.isEnabled(), dialog.status.text()
+    assert dialog.results.index(0, 0).data(Qt.AccessibleTextRole).endswith('iCloud Drive:/Week')
+    assert not writes and not root.exists()
+    if scenario == 'stale_file':
+        items[report]['etag'] = 'new-editor-etag'
+    elif scenario == 'changed_descendant':
+        items[child]['etag'], contents[child] = 'child-edited', b'new'
+    elif scenario == 'changed_account':
+        dsid[0] = '1000'
+    else:
+        write_cookie('session_new_fixture')
+
+    result = QSignalSpy(window.operation_finished)
+    dialog.apply_button.click()
+    wait(app, lambda: result.count() == 1 and not pane.loading_bar.isVisible())
+    if scenario in ('stale_file', 'changed_descendant', 'changed_account'):
+        assert cloud_trash.CHANGED in str(result.at(0)[0]) and not writes and not window.engine.history
+        return
+    [operation] = window.engine.history
+    assert 'session_new_fixture' not in window.engine.history_file.read_text()
+    if scenario == 'success':
+        assert result.at(0)[0] is None and visible() == {'001-Prüfung.txt', '002-Work'}
+    else:
+        assert result.at(0)[0] is not None and len(operation['records']) == 1
+    if scenario in ('late_etag', 'late_conflict'):
+        assert len(writes) == 2 and full_name(items[work]) == 'Work'
+    if scenario == 'case_lost_reply':
+        assert writes[0][1].startswith('.OpenCommander-Rename-')
+        window.engine = FileEngine(window.state_dir)
+        window.reload_history()
+    window.actions['undo'].trigger()
+    wait(app, lambda: result.count() == 2 and not pane.loading_bar.isVisible())
+    assert result.at(1)[0] is None and not window.engine.history and visible() == original
+    assert contents == {report: b'one', child: b'two'} and not root.exists()
+
+
 def test_search_uses_lazy_rows_and_clears_results_when_the_query_changes(window, app, monkeypatch):
     from opencommander import commander_tools
     from opencommander.filesystem import Entry

@@ -591,10 +591,27 @@ Auf dem Mac bestanden je 38 ausgewählte Qt-Tests der Linux- und der
 gemeinsamen Windows-Sammlung sowie insgesamt 162 Tests für Cloud-Aktionen,
 HTTP-Transport und Anbieterlisten. Der direkte Datei-Endpunkt kann bei einem
 inzwischen belegten Ziel die bestehende Datei ersetzen und die beiden
-Versionsverläufe zusammenführen. Der Dialog meldet diese Einschränkung vor einer Änderung im
-Stapel. pCloud-Dateien, direktes Umbenennen in iCloud und die Live-Abnahme
-am Linux-Paket bleiben offen.
+Versionsverläufe zusammenführen. Der Dialog meldet diese Einschränkung vor
+einer Änderung im Stapel. Die Unterstützung für pCloud-Dateien und die
+Live-Abnahme am Linux-Paket bleiben offen.
 [pCloud-API für Ordner](https://docs.pcloud.com/methods/folder/renamefolder.html), [pCloud-API für Dateien](https://docs.pcloud.com/methods/file/renamefile.html)
+
+Mehrfach-Umbenennen gewöhnlicher Dateien und Ordner in iCloud Drive verwendet
+die gespeicherte iCloud-Sitzung und prüft vor dem Stapel Konto, Ordner,
+Objektversion und Inhalt. Die Umbenennung sendet die geprüfte Objekt-ID und
+den zugehörigen ETag. Bei einer unklaren Antwort bleibt der Schritt in der
+Historie. Rückgängig prüft das Objekt erneut und stellt bei unverändertem
+Inhalt seinen ursprünglichen Namen wieder her. Die Inhaltsprüfung streamt
+Dateien für SHA-256 ohne lokale Kopien und vergleicht auch Unterordner.
+Die Qt-Quelltests simulieren unter anderem Unicode-Namen, einen Kontowechsel,
+geänderte Unterordner und einen Antwortverlust während des Zwischenschritts.
+Auf dem Mac bestanden je 46 ausgewählte Qt-Tests der Linux- und der
+gemeinsamen Windows-Sammlung. Die Cloud-Prüfungen ergaben mit einem
+Darwin-Dateisystemadapter 233 bestandene und zwei übersprungene Tests.
+Der Qt-Starttest mit Kopie, Wiederaufnahme und Archivprüfung bestand mit
+dem Dateisystemadapter und simulierten Linux-Mountdaten.
+Die Live-Abnahme mit einer angemeldeten iCloud-Verbindung im Linux-Paket steht aus.
+[iCloud-Umbenennung in rclone 1.75.2](https://github.com/rclone/rclone/blob/v1.75.2/backend/iclouddrive/api/drive.go#L344), [Sitzungsprüfung in rclone 1.75.2](https://github.com/rclone/rclone/blob/v1.75.2/backend/iclouddrive/api/session.go#L794)
 
 Die Drag-and-drop-Auswahl umfasste auf macOS 31 Linux-Quelltests und 29 Tests
 der gemeinsamen Windows-Sammlung. Die Testadapter nutzten die lokale

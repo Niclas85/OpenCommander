@@ -134,6 +134,63 @@ def test_pcloud_only_routes_folder_rename_to_the_regional_provider(monkeypatch, 
                       {'Authorization': 'Bearer fixture_bearer', 'Accept': 'application/json'}), 'closed']
 
 
+@pytest.mark.parametrize('status', [200, 302, 409, 412, 429, 500])
+def test_icloud_rename_uses_one_versioned_request_without_redirects(monkeypatch, status):
+    from opencommander import icloud_batch_rename as icloud
+
+    calls = []
+
+    class Response:
+        def read(self, limit):
+            assert status == 200 and limit == 16 * 1024 ** 2 + 1
+            return b'{"items":[{"status":"OK"}]}'
+
+    class Connection:
+        def __init__(self, host, timeout):
+            assert host == 'p99-drivews.icloud.com' and timeout == 15
+
+        def request(self, method, path, *, body, headers):
+            calls.append((method, path, json.loads(body), headers))
+
+        def getresponse(self):
+            response = Response()
+            response.status = status
+            return response
+
+        def close(self):
+            calls.append('closed')
+
+    monkeypatch.setattr(icloud.http.client, 'HTTPSConnection', Connection)
+    host = icloud.session_host('https://p99-drivews.icloud.com:443/')
+    cookie = icloud.cookies('X-APPLE-WEBAUTH-TOKEN=fixture_session===; locale=test; X-APPLE-PCS-DRIVE=fixture_drive')
+    data = {'items': [dict(drivewsid='FILE::com.apple.CloudDocs::example', etag='selected-version', name='Neu & Büro')]}
+    if status == 200:
+        assert icloud.request(host, icloud.RENAME, cookie, data) == {'items': [{'status': 'OK'}]}
+    else:
+        with pytest.raises(icloud.Rejected if status in (412, 429) else SafetyError) as error:
+            icloud.request(host, icloud.RENAME, cookie, data)
+        assert 'fixture_session' not in str(error.value)
+    with pytest.raises(SafetyError):
+        icloud.request(icloud.SETUP, icloud.RENAME, cookie, data)
+    assert calls == [('POST', '/renameItems', data,
+                      {'Cookie': 'X-APPLE-WEBAUTH-TOKEN=fixture_session===; X-APPLE-PCS-DRIVE=fixture_drive',
+                       'Content-Type': 'application/json', 'Accept': 'application/json',
+                       'Origin': 'https://www.icloud.com', 'Referer': 'https://www.icloud.com/',
+                       'User-Agent': icloud.USER_AGENT}), 'closed']
+
+
+@pytest.mark.parametrize('url', [
+    'http://p99-drivews.icloud.com', 'https://p99-drivews.icloud.com.example.test',
+    'https://test@p99-drivews.icloud.com', 'https://p99-drivews.icloud.com:444',
+    'https://p99-drivews.icloud.com/internal?token=test',
+])
+def test_icloud_rejects_unexpected_session_endpoints(url):
+    from opencommander import icloud_batch_rename as icloud
+
+    with pytest.raises(SafetyError, match='iCloud session unavailable'):
+        icloud.session_host(url)
+
+
 def main_fixture(tmp_path, kind='drive'):
     profile = dict(id='oc_test', kind=kind, name='Test cloud')
     return SimpleNamespace(state_dir=tmp_path, online_profiles=[profile], language='de', closing=False), profile

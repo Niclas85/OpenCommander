@@ -1,11 +1,28 @@
 from hashlib import sha256
 from pathlib import Path
+import sys
+import unicodedata
 
 import pytest
 
 from opencommander import cloud_checksums, cloud_readback, cloud_trash, resumable_copy
 from opencommander.operations import FileEngine, SafetyError
 from opencommander.transfer_store import drop_identity
+
+
+@pytest.mark.parametrize('kind', ['iclouddrive', 'pcloud'])
+def test_cloud_hash_readback_normalizes_icloud_names_only(monkeypatch, kind):
+    filename = 'Prüfung.txt'
+    digest = sha256(b'fixture bytes').hexdigest()
+    reported = unicodedata.normalize('NFD', filename)
+    scope = dict(kind=kind, remote='fixture:', folder='')
+    monkeypatch.setattr(cloud_trash, 'provider_command',
+                        lambda _scope: [sys.executable, '-c', f'print({digest + "  " + reported!r})'])
+    if kind == 'iclouddrive':
+        assert cloud_readback.read_sha256(scope, filename, lambda: None, error='Mismatch') == digest
+    else:
+        with pytest.raises(SafetyError, match='Mismatch'):
+            cloud_readback.read_sha256(scope, filename, lambda: None, error='Mismatch')
 
 
 @pytest.mark.parametrize('kind,key', [('onedrive', 'QuickXorHash'), ('dropbox', 'DropboxHash'), ('drive', 'MD5')])
