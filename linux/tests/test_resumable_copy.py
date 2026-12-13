@@ -982,6 +982,61 @@ def test_provider_preserved_source_rejects_changed_backup(fixture, monkeypatch):
     assert not file.exists() and (target / file.name).read_bytes() == b'original'
 
 
+@pytest.mark.parametrize('case', ['known-size', 'unknown-size', 'changed-backup', 'occupied-source'])
+def test_discard_confirms_already_executed_provider_move(fixture, monkeypatch, case):
+    from opencommander import cloud_trash, online_ui, resumable_copy
+
+    engine, left, right = fixture
+    source, target = left / 'file', right / 'file'
+    source_backup = left / '.OpenCommanderMove-proof' / 'file'
+    backup = right / '.OpenCommanderTransfer-proof' / 'previous'
+    job = engine.transfers.create([source], right, 'replace', move=True)
+    operation = engine.begin('move')
+    operation['paused'] = True
+    operation['error'] = 'interrupted'
+    identity = {'source_backup': 'source-id', 'destination': 'target-id', 'backup': 'previous-id'}
+    receipt = {key: {'identity': key, 'version': [item, False], 'checksum': item}
+               for key, item in identity.items()}
+    record = dict(kind='move', source=str(source), destination=str(target), backup=str(backup),
+                  source_backup=str(source_backup), snapshot='target-snapshot',
+                  preserved_source_snapshot='source-snapshot', provider_move_receipt=receipt, reverted=False)
+    operation['records'].append(record)
+    engine.save()
+    paths = {source_backup: receipt['source_backup'], target: receipt['destination'], backup: receipt['backup']}
+    if case == 'changed-backup':
+        paths[backup] = dict(receipt['backup'], version=['replacement-id', False])
+    elif case == 'occupied-source':
+        paths[source] = receipt['source_backup']
+    job.update(status='paused', manual_pause=True, operation=operation['id'],
+               roots=[dict(status='cleanup', source=str(source), target=str(target),
+                           source_backup=str(source_backup), backup=str(backup))],
+               progress=dict(files_done=0, files_total=1, bytes_total=12 if case == 'known-size' else 0))
+    engine.transfers.save(job)
+    monkeypatch.setattr(cloud_trash, '_drive_history_main', lambda engine: object())
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt',
+                        lambda main, path, cancel, *, identity=None: paths.get(path))
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *args: pytest.fail('No profile mounts requested'))
+    metrics = []
+    engine.metrics_report = metrics.append
+    if case in ('changed-backup', 'occupied-source'):
+        with pytest.raises(SafetyError, match='item changed|Original path is occupied'):
+            resumable_copy.discard(engine, job['id'])
+        blocked = engine.transfers.get(job['id'])
+        assert blocked['status'] == 'blocked' and resumable_copy.has_pending_discard(blocked)
+        assert operation['paused'] and operation['error'] == 'interrupted' and not metrics
+        return
+
+    assert resumable_copy.discard(engine, job['id']) == {'recovered_provider_move': True}
+    assert not engine.transfers.jobs()
+    persisted, = type(engine)(engine.state_dir).history
+    assert persisted['id'] == operation['id'] and persisted['label'] == 'move' and persisted['records'] == [record]
+    assert 'paused' not in persisted and 'error' not in persisted
+    result, = metrics
+    assert result['files_done'] == result['files_total'] == 1
+    assert result['unknown_size'] == (case == 'unknown-size')
+    assert result['bytes_done'] == result['bytes_total'] == job['progress']['bytes_total']
+
+
 def test_move_pause_during_source_cleanup_resumes_remaining_files(fixture, monkeypatch):
     import opencommander.resumable_copy as copies
     engine, source, target = fixture

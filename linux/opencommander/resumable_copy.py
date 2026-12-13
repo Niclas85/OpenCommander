@@ -902,6 +902,8 @@ def transfer(engine, identifier):
     job = store.get(identifier)
     if job is None:
         return
+    if completed_provider_move(engine, job) is not None:
+        return discard(engine, identifier)
     if has_pending_discard(job):
         discard(engine, identifier)
         raise Cancelled('Abgebrochen / Cancelled')
