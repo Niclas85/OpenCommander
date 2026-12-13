@@ -135,7 +135,7 @@ REG-QUEUE-05;FILE-01, FILE-02, REC-01;FILE-01, FILE-02, REC-01;windows-regressio
 REG-QUEUE-06;JOB-09, REC-01, REC-08;JOB-09, REC-01, REC-08;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-QUEUE-07;JOB-01;JOB-01;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-QUEUE-08;JOB-01, REC-03, REC-10;JOB-01, REC-03, REC-10;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
-REG-REMOTE-01;SERVER-01, SERVER-07, TRASH-05, TRASH-06;TRASH-05, TRASH-06, SERVER-01, SERVER-07;windows-regressions-from-macos.md;Nicht geprüft;;SERVER-01 mit isoliertem OpenSSH-Server unter Ubuntu bestanden. Freie und belegte Pfade im Debian-Helfer geprüft. Die weiteren Wiederherstellungsfälle bleiben offen.;;238871e9e712b9bda41bd3f79db67e1ec11aab17;https://github.com/Niclas85/OpenCommander/actions/runs/49125557834/job/151116381224;
+REG-REMOTE-01;SERVER-01, SERVER-07, TRASH-05, TRASH-06;TRASH-05, TRASH-06, SERVER-01, SERVER-07;windows-regressions-from-macos.md;Nicht geprüft;;SERVER-01 mit isoliertem OpenSSH-Server unter Ubuntu erneut bestanden, inklusive F5 in beide Richtungen und SHA-256. Freie und belegte Pfade im Debian-Helfer geprüft. SERVER-07, TRASH-05 und TRASH-06 bleiben offen.;;238871e9e712b9bda41bd3f79db67e1ec11aab17 · a3b8876ff98f115511a87ae8b9654d8ff82c218b (Testtreiber);https://github.com/Niclas85/OpenCommander/actions/runs/49131519283/job/151135468053;
 REG-THUMB-01;MEDIA-12;MEDIA-12;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-THUMB-02;MEDIA-02, MEDIA-12;MEDIA-02, MEDIA-12;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-THUMB-03;MEDIA-09, MEDIA-12;MEDIA-09, MEDIA-12;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
