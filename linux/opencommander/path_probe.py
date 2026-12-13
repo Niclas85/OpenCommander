@@ -19,6 +19,12 @@ def link_stat(info):
     return stat.S_ISLNK(info.st_mode) or bool(getattr(info, 'st_reparse_tag', 0) & 0x20000000)
 
 
+def identified_entry_stat(entry):
+    # Windows DirEntry.stat reports zero device/inode values. Identity checks
+    # must use the same non-following lookup as their later verification.
+    return os.lstat(entry.path) if os.name == 'nt' else entry.stat(follow_symlinks=False)
+
+
 def file_stamp(info):
     return [info.st_dev, info.st_ino, stat.S_IFMT(info.st_mode), info.st_size, info.st_mtime_ns, info.st_ctime_ns]
 
@@ -122,7 +128,7 @@ def measure_folder(path, expected, *, timeout=9, maximum=100_000):
                         break
                     report.entries += 1
                     try:
-                        info = entry.stat(follow_symlinks=False)
+                        info = identified_entry_stat(entry)
                     except OSError:
                         report.errors += 1
                         continue

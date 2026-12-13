@@ -41,6 +41,19 @@ mit ihren Lizenzhinweisen auf. Der Paketstart unter X11 wird danach erneut
 geprüft.
 [Nativer Quelllauf und X11-Startfehler](https://github.com/Niclas85/OpenCommander/actions/runs/49099689869/job/151034718619) · [Qt-Laufzeitbibliotheken für Linux](https://doc.qt.io/qt-6/linux-requirements.html)
 
+Für `a81f155` bestanden der Start des entpackten x86_64-Pakets unter X11 und
+alle 1.218 Ubuntu-Quelltests. Das Paket protokolliert den Quellcommit und den
+SHA-256-Wert `b73d4469576179517a43560637daf37aad46c51d60f16934e8e86dc34fcc8e76`.
+[Linux-Prüflauf](https://github.com/Niclas85/OpenCommander/actions/runs/49101627055/job/151040832068)
+
+Der erste umfangreiche Windows-Lauf für `76966dd` meldete 1.176 bestandene,
+80 fehlgeschlagene und 81 übersprungene Tests. Die Zahl umfasst auch
+Testannahmen über Windows-Pfadschreibweisen. Die Korrektur für lokale
+Suche, ZIP und Ordnergrösse erfasst die Datei-ID beim Auflisten mit demselben
+nicht folgenden Windows-Dateizugriff wie bei der späteren Verifikation.
+Die Windows-Nachtests und die weiteren Fehlergruppen werden getrennt geprüft.
+[Windows-Prüflauf](https://github.com/Niclas85/OpenCommander/actions/runs/49098456397/job/151030829795) · [Python-Dateiidentität unter Windows](https://docs.python.org/3.12/library/os.html#os.DirEntry.stat)
+
 Die Linux-Paketierung verwendet denselben gesicherten Quellstand für
 OAuth-Vorbereitung, PyInstaller und das Quellarchiv. Zuvor ersetzte eine
 Build-Schleife diesen Pfad beim Prüfen der optionalen OAuth-Dateien. Der

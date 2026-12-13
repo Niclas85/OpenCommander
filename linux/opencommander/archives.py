@@ -17,7 +17,7 @@ if getattr(sys, 'frozen', False) and os.name != 'nt':
     os.environ['LIBARCHIVE'] = str(Path(sys._MEIPASS) / 'libarchive.so.13')
 import libarchive
 from .operations import ARCHIVE_LIMIT, ARCHIVE_MAX_BYTES, ARCHIVE_MAX_ENTRIES, SafetyError, checked_members
-from .path_probe import file_stamp, link_stat
+from .path_probe import file_stamp, identified_entry_stat, link_stat
 from .platform_support import native_path, validate_component
 
 EXTENSIONS = ('.zip', '.7z', '.rar', '.tar', '.tgz', '.tar.gz', '.tbz', '.tbz2',
@@ -61,7 +61,7 @@ def plan_zip(sources, check):
                     check()
                     if len(children) + len(pending) + len(entries) >= ARCHIVE_MAX_ENTRIES:
                         raise SafetyError(ARCHIVE_LIMIT)
-                    children.append((path / child.name, name + '/' + child.name, child.stat(follow_symlinks=False)))
+                    children.append((path / child.name, name + '/' + child.name, identified_entry_stat(child)))
             if file_stamp(disk_path.lstat()) != file_stamp(info):
                 raise SafetyError(ZIP_SOURCE_CHANGED)
             pending.extend(sorted(children, key=lambda child: child[1], reverse=True))

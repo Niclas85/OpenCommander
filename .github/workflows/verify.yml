@@ -16,6 +16,15 @@ jobs:
         with:
           python-version: '3.12'
           architecture: x64
+      - name: Check file identities and desktop URLs on Windows
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python -m venv windows/.venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & windows/.venv/Scripts/python.exe -m pip install -r windows/requirements-dev.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & windows/.venv/Scripts/python.exe -m pytest windows/tests/test_shared_commander_tools.py windows/tests/test_shared_operations.py windows/tests/test_shared_properties.py windows/tests/test_shared_ui.py -q --tb=short --junitxml=windows/build/file-identity-pytest.xml -k "search_unicode_case_hidden_links_and_limit or zip_roundtrip_and_undo or zip_inside_selected_folder or folder_size_counts_regular_entries or cloud_clipboard_uses_original_file_selection or default_open_uses_qt_when_native_helper_is_missing"
       - run: ./windows/build.ps1
       - uses: actions/upload-artifact@v4
         if: always()
@@ -25,6 +34,7 @@ jobs:
             windows/artifacts/OpenCommander-windows-x64.zip
             windows/artifacts/SHA256SUMS
             windows/build/pytest.xml
+            windows/build/file-identity-pytest.xml
 
   android:
     runs-on: ubuntu-latest

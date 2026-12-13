@@ -8,7 +8,7 @@ import subprocess
 import json
 import stat
 from .operations import SafetyError, checked_members
-from .path_probe import file_stamp, folder_identity
+from .path_probe import file_stamp, folder_identity, identified_entry_stat, link_stat
 from .platform_support import native_path
 
 
@@ -90,13 +90,14 @@ def listing(directory: Path, hidden=False, cancel=None, *, folder_proof=None):
             if not hidden and item.name.startswith('.'):
                 continue
             try:
-                info = item.stat(follow_symlinks=False)
-                if not hidden and (item.name.startswith('.') or getattr(info, 'st_file_attributes', 0) & 2):
+                info = identified_entry_stat(item)
+                if not hidden and getattr(info, 'st_file_attributes', 0) & 2:
                     continue
-                link = item.is_symlink() or (os.name == 'nt' and item.is_junction())
+                link = link_stat(info)
                 stamp = tuple(file_stamp(info)) if not link and stat.S_ISREG(info.st_mode) and info.st_ino else None
                 folder_stamp = (tuple(file_stamp(info)) if folder_proof is not None and folder_identity(info) else None)
-                entries.append(Entry(item.name, directory / item.name, item.is_dir(), info.st_size,
+                folder = item.is_dir() if link else stat.S_ISDIR(info.st_mode)
+                entries.append(Entry(item.name, directory / item.name, folder, info.st_size,
                                      info.st_mtime, link, file_stamp=stamp, folder_stamp=folder_stamp))
             except FileNotFoundError:
                 continue  # An external writer removed this entry while listing.

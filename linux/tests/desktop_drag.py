@@ -5,6 +5,7 @@ rows in the actual windows. Filesystem checks establish the transfer result.
 """
 
 import hashlib
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -82,6 +83,37 @@ def mouse(point):
     command('xdotool', 'mousemove', str(point[0]), str(point[1]))
 
 
+def xdnd_owner():
+    x11 = ctypes.CDLL('libX11.so.6')
+    x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
+    x11.XOpenDisplay.restype = ctypes.c_void_p
+    x11.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+    x11.XInternAtom.restype = ctypes.c_ulong
+    x11.XGetSelectionOwner.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+    x11.XGetSelectionOwner.restype = ctypes.c_ulong
+    x11.XCloseDisplay.argtypes = [ctypes.c_void_p]
+    display = x11.XOpenDisplay(None)
+    if display is None:
+        raise RuntimeError('X11 is unavailable')
+    try:
+        return x11.XGetSelectionOwner(display, x11.XInternAtom(display, b'XdndSelection', 0))
+    finally:
+        x11.XCloseDisplay(display)
+
+
+def selection(application):
+    selected = set()
+    for app in pyatspi.Registry.getDesktop(0):
+        if app and application in app.name.casefold():
+            for node in nodes(app):
+                try:
+                    if node.name and node.getState().contains(pyatspi.STATE_SELECTED):
+                        selected.add(node.name)
+                except (GLib.Error, LookupError, RuntimeError):
+                    continue
+    return sorted(selected)
+
+
 def drag(source, target, modifier=None):
     print(f'X11 drag {source} → {target} ({modifier or "no modifier"})', flush=True)
     mouse(source)
@@ -91,6 +123,7 @@ def drag(source, target, modifier=None):
         # Cross the platform drag threshold while still over the originating row.
         mouse((source[0] + 14, source[1]))
         time.sleep(0.2)
+        print(f'Xdnd selection owner after first motion: {xdnd_owner():#x}', flush=True)
         for step in range(1, 17):
             x = source[0] + (target[0] - source[0]) * step // 16
             y = source[1] + (target[1] - source[1]) * step // 16
@@ -99,6 +132,7 @@ def drag(source, target, modifier=None):
                 command('xdotool', 'keydown', modifier)
             time.sleep(0.06)
         time.sleep(0.3)
+        print(f'Xdnd selection owner over target: {xdnd_owner():#x}', flush=True)
     finally:
         command('xdotool', 'mouseup', '1')
         if modifier:
@@ -124,6 +158,9 @@ def verify_transfer(report, label, source, destination, names, gesture, *, moved
         gesture()
         until(label, lambda: manifest(source) == expected_source and manifest(destination) == expected_destination)
         observation['result'] = 'passed'
+    except (AssertionError, subprocess.SubprocessError) as error:
+        observation.update(result='failed', error=str(error))
+        print(f'{label} failed: {error}', flush=True)
     finally:
         observation.update(source_after=manifest(source), destination_after=manifest(destination))
 
@@ -173,7 +210,7 @@ def exercise(program, output, report):
         place(commander_id, 8, 42, 1140, 750)
         place(thunar_id, 1166, 42, 430, 750)
         for identifier in (commander_id, thunar_id):
-            print(command('xdotool', 'getwindowgeometry', identifier), flush=True)
+            print(command('xwininfo', '-id', identifier).split('Corners:')[0], flush=True)
         command('xdotool', 'windowactivate', '--sync', thunar_id)
         command('xdotool', 'key', 'ctrl+2')
         try:
@@ -181,6 +218,7 @@ def exercise(program, output, report):
             target = point('opencommander', 'Target.txt')
             mouse(alpha)
             command('xdotool', 'click', '1', 'key', 'ctrl+a')
+            print(f'Thunar selection: {selection("thunar")}', flush=True)
             verify_transfer(report, 'Thunar → OpenCommander, two files with Ctrl', thunar, right,
                             ('Alpha.txt', 'Bravo.txt'), lambda: drag(alpha, target, 'Control_L'))
             # New filename prevents a previous successful copy from satisfying the move check.
@@ -188,12 +226,13 @@ def exercise(program, output, report):
             shift_source = point('thunar', 'Shift move.txt')
             mouse(shift_source)
             command('xdotool', 'click', '1')
+            print(f'Thunar selection: {selection("thunar")}', flush=True)
             verify_transfer(report, 'Thunar → OpenCommander with Shift', thunar, right, ('Shift move.txt',),
                             lambda: drag(shift_source, point('opencommander', 'Target.txt'), 'Shift_L'), moved=True)
             command('xdotool', 'windowactivate', '--sync', commander_id)
             verify_transfer(report, 'OpenCommander → Thunar', left, thunar, ('Export.txt',),
                             lambda: drag(point('opencommander', 'Export.txt'), point('thunar', 'Alpha.txt')))
-            report['result'] = 'passed'
+            report['result'] = 'passed' if all(case['result'] == 'passed' for case in report['cases']) else 'failed'
         finally:
             capture = output / 'opencommander-window.png'
             command('import', '-window', commander_id, str(capture), check=False)

@@ -757,7 +757,7 @@ def test_cloud_clipboard_uses_original_file_selection(window, app, monkeypatch, 
     window.copy_clipboard(move)
     clipboard = QApplication.clipboard()
     assert clipboard.mimeData().hasFormat(DRIVE_OFFER)
-    assert clipboard.mimeData().urls()[0].toLocalFile() == str(source)
+    assert Path(clipboard.mimeData().urls()[0].toLocalFile()) == source
     assert clipboard.mimeData().data('x-special/gnome-copied-files').startsWith(b'cut\n' if move else b'copy\n')
     if changed:
         row['ID'] = 'replacement'
@@ -5782,10 +5782,10 @@ def test_default_open_uses_qt_when_native_helper_is_missing(window, app, monkeyp
         raise integrations.DesktopHelperUnavailable('No helper')
 
     monkeypatch.setattr(integrations, 'invoke', invoke)
-    monkeypatch.setattr(desktop_open.QDesktopServices, 'openUrl', lambda uri: served.append(uri.toLocalFile()) or True)
+    monkeypatch.setattr(desktop_open.QDesktopServices, 'openUrl', lambda uri: served.append(Path(uri.toLocalFile())) or True)
     window.open_selected()
     wait(app, lambda: window.status.text() == window.tr_key('open_handed_off'))
-    assert served == [str(path)]
+    assert served == [path]
 
 
 def test_preview_folder_opens_properties(window, app, monkeypatch):
