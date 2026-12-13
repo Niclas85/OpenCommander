@@ -1,0 +1,71 @@
+{
+  "build": "6952619",
+  "exe_sha256": "d46edeeb545ad5bc1447575894ea2a2ea257e90688647012ce208550f37cf11b",
+  "embedded_modules_matched": [
+    "ui",
+    "file_drag",
+    "operations",
+    "platform_support"
+  ],
+  "method": "Run the packaged source on the Windows Qt backend. Capture QDrag file URLs, present them as CF_HDROP to the real Windows Shell folder IDropTarget and request Copy. The control offers a native Shell item selection. No Explorer window gesture or Qt OLE adapter is exercised.",
+  "archive_sha256_before_and_after": "c6bb72298885a6975e153b16fe90df725e8273d10e7bc8da1f6d6c9ee032deb0",
+  "archive_export_unchanged": true,
+  "cases": {
+    "file": {
+      "drag_enter_effect": 1,
+      "drop_effect": 1,
+      "files": {
+        "regular.txt": "1a2ff2f2673450971d6fcb24535fc903d28587ee60753686fb5eb9da2b0473f1"
+      },
+      "expected_files": {
+        "regular.txt": "1a2ff2f2673450971d6fcb24535fc903d28587ee60753686fb5eb9da2b0473f1"
+      },
+      "expected_hashes_preserved": true,
+      "expected_names_preserved": true
+    },
+    "folder": {
+      "drag_enter_effect": 1,
+      "drop_effect": 1,
+      "files": {
+        "Folder.1/nested.txt": "2e8d443c755302da0a2952051e79e4ce17c82ae3a23d1bd163c44c7efb47a8d6"
+      },
+      "expected_files": {
+        "Folder.1/nested.txt": "2e8d443c755302da0a2952051e79e4ce17c82ae3a23d1bd163c44c7efb47a8d6"
+      },
+      "expected_hashes_preserved": true,
+      "expected_names_preserved": true
+    },
+    "multiple": {
+      "drag_enter_effect": 1,
+      "drop_effect": 1,
+      "files": {
+        "Datei-日本語.txt": "8e54c230f5e75e9632330a1694b5683882ea7822d892d9278aa1bf1e4109d2d1",
+        "Folder.1/nested.txt": "2e8d443c755302da0a2952051e79e4ce17c82ae3a23d1bd163c44c7efb47a8d6",
+        "regular.txt": "1a2ff2f2673450971d6fcb24535fc903d28587ee60753686fb5eb9da2b0473f1"
+      },
+      "expected_files": {
+        "  Datei-日本語.txt": "8e54c230f5e75e9632330a1694b5683882ea7822d892d9278aa1bf1e4109d2d1",
+        "regular.txt": "1a2ff2f2673450971d6fcb24535fc903d28587ee60753686fb5eb9da2b0473f1",
+        "Folder.1/nested.txt": "2e8d443c755302da0a2952051e79e4ce17c82ae3a23d1bd163c44c7efb47a8d6"
+      },
+      "expected_hashes_preserved": true,
+      "expected_names_preserved": false
+    },
+    "shell_selection_control": {
+      "drag_enter_effect": 1,
+      "drop_effect": 1,
+      "files": {
+        "Datei-日本語.txt": "8e54c230f5e75e9632330a1694b5683882ea7822d892d9278aa1bf1e4109d2d1",
+        "Folder.1/nested.txt": "2e8d443c755302da0a2952051e79e4ce17c82ae3a23d1bd163c44c7efb47a8d6",
+        "regular.txt": "1a2ff2f2673450971d6fcb24535fc903d28587ee60753686fb5eb9da2b0473f1"
+      },
+      "expected_files": {
+        "  Datei-日本語.txt": "8e54c230f5e75e9632330a1694b5683882ea7822d892d9278aa1bf1e4109d2d1",
+        "regular.txt": "1a2ff2f2673450971d6fcb24535fc903d28587ee60753686fb5eb9da2b0473f1",
+        "Folder.1/nested.txt": "2e8d443c755302da0a2952051e79e4ce17c82ae3a23d1bd163c44c7efb47a8d6"
+      },
+      "expected_hashes_preserved": true,
+      "expected_names_preserved": false
+    }
+  }
+}
