@@ -210,7 +210,9 @@ def copy_failures(observation, root, profile, output, identifier, volume):
         return None
 
     def show_error(item, explanation, screenshot):
-        _, title = control(f'Copy · {item} · Stopped – error', contains=True)
+        click(control('Errors (1)')[1])
+        _, title = until('blocked copy shown in the Errors list', lambda: next(
+            (pair for pair in matching(f'Copy · {item}', contains=True) if 'Stopped – error' in pair[0].name), None))
         details = until('details control of the blocked copy', lambda: next(
             (area for _, area in matching('Show details') if abs(area.y - title.y) < title.height), None))
         click(details)
@@ -272,15 +274,15 @@ def copy_failures(observation, root, profile, output, identifier, volume):
         click(visible_file(second.name)[1], modifier='Control_L')
         key('F5')
         job = until('ENOSPC recorded for the volume copy', lambda: active_failure(volume, 'history_error_space'))
-        message, screenshot = show_error(first.name, 'There is not enough free space', 'FILE-11-enospc.png')
         completed = volume / first.name
         assert hashlib.sha256(completed.read_bytes()).hexdigest() == original[first.name]
         assert not (volume / second.name).exists() and manifest(source) == original
-        assert second.name in message or second.name in job['errors'][-1]['message']
         retained_inode = completed.stat().st_ino
-        observation['enospc'] = {'job': job['id'], 'message': message, 'preview_sha256': screenshot,
-                                 'source': original, 'destination_on_error': manifest(volume),
+        observation['enospc'] = {'job': job['id'], 'source': original, 'destination_on_error': manifest(volume),
                                  'retained_inode': retained_inode}
+        message, screenshot = show_error(first.name, 'There is not enough free space', 'FILE-11-enospc.png')
+        assert second.name in message or second.name in job['errors'][-1]['message']
+        observation['enospc'].update(message=message, preview_sha256=screenshot)
     finally:
         filler.unlink()
     resume(job['id'])
