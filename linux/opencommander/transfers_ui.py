@@ -169,7 +169,12 @@ class TransferCard(QFrame):
     def focusInEvent(self, event):
         super().focusInEvent(event)
         if os.name == 'nt':
-            self.manager.scroll.ensureWidgetVisible(self, 0, 3)
+            self.reveal_focused_header()
+
+    def reveal_focused_header(self):
+        if self.hasFocus() and self.isVisible():
+            # Keep the title and controls in view even if details exceed the viewport.
+            self.manager.scroll.ensureVisible(0, self.y() + 24, 0, 24)
 
     def keyPressEvent(self, event):
         if os.name == 'nt' and event.key() in (Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter) and not event.modifiers():
@@ -188,6 +193,8 @@ class TransferCard(QFrame):
         self.render()
         if save:
             self.manager.render()
+            if os.name == 'nt' and self.hasFocus():
+                QTimer.singleShot(0, self, self.reveal_focused_header)
 
     def render(self):
         from .ui import human_size
@@ -557,6 +564,7 @@ class TransferOverview(QWidget):
     def collapse_and_return_focus(self):
         self.toggle.setChecked(False)
         self.window.active.table.setFocus(Qt.ShortcutFocusReason)
+        QTimer.singleShot(0, self, lambda: self.window.resize_transfer_panel(self.toggle.isChecked()))
 
     def set_expanded(self, expanded, save=True):
         if os.name == 'nt':
