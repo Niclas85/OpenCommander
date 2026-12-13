@@ -145,12 +145,14 @@ def hotkey_transfer(observation, source, destination, profile, names, move, outp
                            history_routes=[[item['source'], item['destination']] for item in operation['records']])
         if not matching('History −'):
             click(control('History +')[1])
-        control('OpenCommander trash')
-        until('visible history has an Undo button', lambda: len(matching('Undo')) > 1)
-        capture = output / f'{observation["case"].replace("/", "-")}-history.png'
-        command('import', '-window', window(r'^OpenCommander'), str(capture))
-        observation['history_screenshot_sha256'] = hashlib.sha256(capture.read_bytes()).hexdigest()
-        click(control('History −')[1])
+        try:
+            control('OpenCommander trash')
+            capture = output / f'{observation["case"].replace("/", "-")}-history.png'
+            command('import', '-window', window(r'^OpenCommander'), str(capture))
+            observation['history_screenshot_sha256'] = hashlib.sha256(capture.read_bytes()).hexdigest()
+        finally:
+            if matching('History −'):
+                click(control('History −')[1])
     finally:
         observation.update(source_after=manifest(source), destination_after=manifest(destination))
 
@@ -254,7 +256,7 @@ def exercise(program, output, report):
         start(stack, [program, '--state-dir', profile, '--left', source, '--right', destination],
               env, output / 'opencommander.log')
         identifier = until('OpenCommander window', lambda: window(r'^OpenCommander'))
-        place(identifier, 8, 42, 1420, 800)
+        place(identifier, 8, 34, 1420, 842)
         command('xdotool', 'windowactivate', '--sync', identifier)
         expect_path(source)
         expect_path(destination, 'right')

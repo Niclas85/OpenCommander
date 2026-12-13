@@ -74,6 +74,14 @@ Zielpfade. Ein zu strenger Textselektor des sichtbaren Verlaufs meldete
 danach einen Testfehler. Der Fensterausschnitt zeigt die beiden Karten.
 [X11-Nachweise und App-Aufnahmen](https://github.com/Niclas85/OpenCommander/actions/runs/49106422006)
 
+Im Paketlauf für `0fb0d5f` öffnete die bestehende Instanz einen Ordner
+mit Umlauten, Leerzeichen und Shell-Sonderzeichen als absoluten Pfad,
+als kodierte `file:`-URL und über `file://localhost/`. Eine URL mit
+fremdem Host wurde abgelehnt. Der geöffnete Ordner blieb erhalten
+(START-06). Der Lauf wiederholte ausserdem beide Kopierrichtungen und
+Umschalt-Ziehen zwischen OpenCommander und Thunar erfolgreich.
+[Paketlauf und Startargumente](https://github.com/Niclas85/OpenCommander/actions/runs/49106817105/job/151057258527)
+
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
 Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von
