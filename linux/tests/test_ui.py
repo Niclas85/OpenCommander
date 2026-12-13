@@ -4772,6 +4772,24 @@ def test_search_dialog_matches_folder_pattern_and_status_controls(window, app):
     assert not dialog.isVisible()
 
 
+@pytest.mark.parametrize('language, action, status', [
+    ('de', 'Prüfung fortsetzen', 'Prüfung erforderlich'),
+    ('en', 'Continue verification', 'verification required'),
+])
+def test_persisted_cloud_cancellation_offers_verification(window, language, action, status):
+    window.language = language
+    source, target = window.panes
+    job = window.engine.transfers.create([source.directory / 'fixture'], target.directory, 'keep', move=True)
+    job.update(status='blocked', discard_pending='provider-folder-publication', error='Cloud folder changed')
+    card = window.transfers.add(job)
+    card.render()
+    assert card.resume.text() == action and status in card.title.text()
+    assert card.cancel.isHidden()
+    card.job['discard_pending'] = 'mount'
+    card.render()
+    assert card.resume.text() == ('Bereinigung fortsetzen' if language == 'de' else 'Continue cleanup')
+
+
 def test_resume_all_keeps_previous_error_when_provider_binding_is_missing(window, app):
     source, target = (pane.directory for pane in window.panes)
     file = source / 'Grüße.txt'

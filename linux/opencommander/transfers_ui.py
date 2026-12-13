@@ -186,8 +186,9 @@ class TransferCard(QFrame):
         # Settled cards need no repeated text/layout work. Active elapsed time
         # only changes once per second; fresh metrics still render at 250 ms.
         discard_pending = has_pending_discard(self.job)
+        verification_pending = self.job.get('discard_pending') in ('provider-folder-publication', 'provider-move-receipt')
         render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by, self.provider_sync_unverified,
-                      discard_pending,
+                      discard_pending, verification_pending,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
                       int(run_elapsed) if self.started is not None else None, directory_wait)
         if getattr(self, '_render_key', None) == render_key:
@@ -227,7 +228,10 @@ class TransferCard(QFrame):
         if minimized and self.state == 'blocked':
             state = 'Angehalten – Fehler · Details öffnen' if de else 'Stopped – error · open details'
         if discard_pending and self.state == 'blocked':
-            state = 'Abbruch ausstehend · Bereinigung nötig' if de else 'Cancellation pending · cleanup required'
+            if verification_pending:
+                state = 'Abbruch ausstehend · Prüfung erforderlich' if de else 'Cancellation pending · verification required'
+            else:
+                state = 'Abbruch ausstehend · Bereinigung nötig' if de else 'Cancellation pending · cleanup required'
         if self.title.property('transferState') != self.state:
             self.title.setProperty('transferState', self.state)
             self.title.style().unpolish(self.title)
@@ -240,7 +244,9 @@ class TransferCard(QFrame):
         self.pause.setText('Pause')
         self.pause.setToolTip('Stoppt vor dem nächsten Datenblock. Laufender Netzwerkzugriff und Upload-Abschluss müssen noch enden.' if de else
                               'Stops before the next data block. Pending network access and upload finalization must finish first.')
-        if discard_pending:
+        if verification_pending:
+            self.resume.setText('Prüfung fortsetzen' if de else 'Continue verification')
+        elif discard_pending:
             self.resume.setText('Bereinigung fortsetzen' if de else 'Continue cleanup')
         else:
             self.resume.setText('Fortsetzen' if de else 'Resume')
