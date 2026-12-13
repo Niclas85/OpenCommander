@@ -4713,6 +4713,124 @@ def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, mo
     window.properties_dialog.close()
 
 
+@pytest.mark.parametrize('scenario', ['fresh', 'unknown', 'replacement', 'changed_type',
+                                     'incomplete_stat', 'navigated', 'closed'])
+def test_cloud_properties_reads_only_the_selected_provider_file(window, app, monkeypatch, cloud_tree_fixture, scenario):
+    import threading
+    from opencommander import cloud_listing, cloud_trash, properties_ui
+
+    root, _, _, _, listings, _ = cloud_tree_fixture
+    pane, other = window.panes
+    pane.navigate(root)
+    wait(app, lambda: pane.proxy.rowCount() == 2)
+    pane.table.selectRow(1)
+    [entry] = pane.selected()
+    assert entry.name == 'Datei.txt'
+    shown = next(row for row in listings[root] if row['Name'] == entry.name)
+    row = dict(shown, Size=12345, ModTime='2026-12-01T10:00:00Z', Metadata={'btime': '2026-11-30T08:00:00Z'},
+               MimeType='text/plain; charset=utf-8')
+    if scenario == 'unknown':
+        row.update(Size=-1, ModTime='0001-01-01T00:00:00Z', Metadata={'btime': 'not available'})
+    elif scenario == 'replacement':
+        row['ID'] = 'same-name-new-object'
+    elif scenario == 'changed_type':
+        row['IsDir'] = True
+
+    queries = []
+    release = threading.Event()
+    request_cancel = []
+    if scenario not in ('navigated', 'closed'):
+        release.set()
+
+    def lookup(command, cancel, _deadline, *, single_item=False, **_kwargs):
+        queries.append(command)
+        request_cancel.append(cancel)
+        assert '--metadata' in command
+        if not single_item:
+            assert scenario == 'incomplete_stat' and command[-1] == 'oc_tree:'
+            return [row]
+        assert '--stat' in command
+        assert command[-1] == 'oc_tree:Datei.txt'
+        assert release.wait(timeout=4)
+        return dict(row, ID='') if scenario == 'incomplete_stat' else row
+
+    native_calls = []
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing, 'query', lookup)
+    monkeypatch.setattr(properties_ui, 'invoke', lambda *_args: native_calls.append(True))
+    try:
+        window.actions['info'].trigger()
+        dialog = window.properties_dialog
+        wait(app, lambda: queries)
+        if scenario == 'closed':
+            dialog.close()
+            assert request_cancel[0].is_set()
+            return
+        if scenario == 'navigated':
+            pane.navigate(other.directory)
+            release.set()
+        wait(app, lambda: dialog.details.toPlainText() != window.tr_key('loading'))
+        details = dialog.details.toPlainText()
+        if scenario == 'navigated':
+            assert details == window.tr_key('cloud_properties_location_changed')
+        elif scenario in ('replacement', 'changed_type'):
+            assert details == cloud_trash.CHANGED
+        else:
+            assert 'OneDrive Prüfung:/Datei.txt' in details and 'text/plain' in details
+            assert str(root) not in details and 'POSIX' not in details
+            if scenario == 'unknown':
+                assert 'Größe: Nicht vom Anbieter gemeldet' in details and 'Erstellt: Nicht vom Anbieter gemeldet' in details
+                assert '0 Bytes' not in details and '0001' not in details
+            else:
+                assert '12,345 Bytes' in details and '30.11.2026' in details and '01.12.2026' in details
+        assert not native_calls and len(queries) == (2 if scenario == 'incomplete_stat' else 1)
+        assert not entry.path.exists()
+        dialog.close()
+    finally:
+        release.set()
+
+
+@pytest.mark.parametrize('replaced', [False, True])
+def test_cloud_properties_folder_verifies_identity_before_publishing_size(window, app, monkeypatch, cloud_tree_fixture, replaced):
+    from opencommander import cloud_listing, cloud_trash
+
+    root, projects, _, _, listings, _ = cloud_tree_fixture
+    pane = window.panes[0]
+    pane.navigate(root)
+    wait(app, lambda: pane.proxy.rowCount() == 2)
+    pane.table.selectRow(0)
+    calls = []
+    original = listings[root][0]
+
+    def query(command, _cancel, _deadline, **_options):
+        calls.append(command[-1])
+        if command[-1] == 'oc_tree:':
+            if '--metadata' in command:
+                return [dict(original, ModTime='2026-12-01T10:00:00Z')]
+            if replaced and len(calls) > 2:
+                return [dict(original, ID='new-folder')]
+            return [original]
+        assert command[-1] == 'oc_tree:Projekte'
+        return [dict(Name='Prüfung.txt', Path='Prüfung.txt', ID='child', Size=42, IsDir=False)]
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    window.actions['info'].trigger()
+    dialog = window.properties_dialog
+    wait(app, dialog.calculate.isEnabled)
+    assert 'OneDrive Prüfung:/' + projects.name in dialog.details.toPlainText()
+    assert calls == ['oc_tree:'] and 'Ordnerinhalt nicht rekursiv berechnet' in dialog.details.toPlainText()
+    dialog.calculate.click()
+    wait(app, lambda: dialog.scan is None)
+    assert calls == ['oc_tree:', 'oc_tree:', 'oc_tree:Projekte', 'oc_tree:']
+    details = dialog.details.toPlainText()
+    if replaced:
+        assert cloud_trash.CHANGED in details and '42 Bytes' not in details
+    else:
+        assert '42 Bytes' in details and '1 Datei · 0 Unterordner' in details
+    dialog.close()
+
+
 def test_properties_folder_size_requires_click_and_cancels_a_slow_read(window, app, monkeypatch):
     from opencommander import properties_ui
     from opencommander.filesystem import Entry

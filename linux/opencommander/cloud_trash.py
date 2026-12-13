@@ -117,7 +117,10 @@ def configuration_section(config, remote, kind):
 
 
 def configuration_digest(config, remote, kind, *, stable_access_token=False):
-    section = configuration_section(config, remote, kind)
+    return section_digest(remote, configuration_section(config, remote, kind), stable_access_token=stable_access_token)
+
+
+def section_digest(remote, section, *, stable_access_token=False):
     if stable_access_token and 'token' in section:
         try:
             token = json.loads(section['token'])
@@ -128,11 +131,7 @@ def configuration_digest(config, remote, kind, *, stable_access_token=False):
             # refresh credentials still invalidate a queued external target.
             for key in ('access_token', 'expiry', 'expires_in', 'token_type'):
                 token.pop(key, None)
-            section['token'] = json.dumps(token, sort_keys=True)
-    return section_digest(remote, section)
-
-
-def section_digest(remote, section):
+            section = dict(section, token=json.dumps(token, sort_keys=True))
     return hashlib.sha256(json.dumps([remote, sorted(section.items())], ensure_ascii=True).encode()).hexdigest()
 
 
@@ -219,10 +218,13 @@ def provider_command(scope):
             '--contimeout', '5s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
 
 
-def fresh_rows(scope, parent, cancel, *, deadline=None, recursive=False):
+def fresh_rows(scope, parent, cancel, *, deadline=None, recursive=False, properties=False):
     flags = ['--recursive', '--max-depth', '101'] if recursive else []
-    command = provider_command(scope) + ['lsjson', '--no-mimetype', *listing_flags(scope['kind']),
-                                         *flags, '--', scoped_remote(scope, parent)]
+    if properties:
+        flags += ['--metadata', '--default-time', '0001-01-01T00:00:00Z']
+    else:
+        flags += ['--no-mimetype', *listing_flags(scope['kind'])]
+    command = provider_command(scope) + ['lsjson', *flags, '--', scoped_remote(scope, parent)]
     try:
         limit = time.monotonic() + (90 if recursive else 25)
         return cloud_listing.query(command, cancel, min(limit, deadline) if deadline is not None else limit,

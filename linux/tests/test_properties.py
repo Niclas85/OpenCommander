@@ -141,7 +141,7 @@ def test_folder_size_remote_metadata_and_changed_root(tmp_path, monkeypatch):
     state = tmp_path / 'state'
     config = private_config(state)
     config.write_text('[oc_fixture]\ntype = drive\ntoken = dummy-account\n')
-    profile = dict(id='oc_fixture', kind='drive', name='Test Drive')
+    profile = dict(id='oc_fixture', kind='drive', name='Test Drive', remote_directory='Shared/Team')
     main = SimpleNamespace(state_dir=state, online_profiles=[profile])
     def row(name, identifier, size=-1, directory=False, **extra):
         return dict(Name=name, Path=name, ID=identifier, Size=size, IsDir=directory, **extra)
@@ -157,7 +157,8 @@ def test_folder_size_remote_metadata_and_changed_root(tmp_path, monkeypatch):
     }
     def query(command, cancel, deadline, *, environment):
         assert 'lsjson' in command and '--drive-skip-shortcuts' in command
-        relative = command[-1].removeprefix('oc_fixture:')
+        assert command[-1].startswith('oc_fixture:Shared/Team')
+        relative = command[-1].removeprefix('oc_fixture:Shared/Team').lstrip('/')
         calls.append(relative)
         if relative == 'Ordner/Kind':
             if replaced_during_scan:
@@ -180,3 +181,40 @@ def test_folder_size_remote_metadata_and_changed_root(tmp_path, monkeypatch):
     with pytest.raises(SafetyError, match='selection changed'):
         properties_ui.cloud_folder_size(main, profile, entry, threading.Event())
     assert calls == ['']
+
+
+@pytest.mark.parametrize('refresh_account', [True, False], ids=['changed-account', 'renewed-access-token'])
+def test_cloud_properties_preserves_only_the_bound_account(tmp_path, monkeypatch, refresh_account):
+    from types import SimpleNamespace
+    from opencommander.online_ui import mount_path, private_config
+
+    state = tmp_path / 'state'
+    config = private_config(state)
+    section = '[oc_fixture]\ntype = drive\n'
+    profile = dict(id='oc_fixture', kind='drive', name='Test Drive', remote_directory='Documents')
+    window = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    old = dict(access_token='old-fixture', refresh_token='account-a', expiry='old')
+    config.write_text(section + 'token = ' + json.dumps(old) + '\n')
+    row = dict(Name='Native.docx', Path='Native.docx', ID='google-object', Size=-1, IsDir=False)
+    digest = cloud_trash.configuration_digest(config, 'oc_fixture:', 'drive')
+    entry = Entry(row['Name'], mount_path(state, profile['id']) / row['Name'], False,
+                  google_native=True, cloud_stamp=cloud_trash.selection_stamp(digest, row))
+    selection = properties_ui.cloud_selection(window, profile, entry)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+
+    def query(command, _cancel, _deadline, *, single_item, environment):
+        assert single_item and command[-1] == 'oc_fixture:Documents/Native.docx'
+        updated = dict(old, access_token='renewed-fixture', expiry='new')
+        if refresh_account:
+            updated['refresh_token'] = 'account-b'
+        config.write_text(section + 'token = ' + json.dumps(updated) + '\n')
+        return row
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    if refresh_account:
+        with pytest.raises(SafetyError, match='selection changed'):
+            properties_ui.cloud_properties(window, profile, entry, selection, threading.Event())
+    else:
+        data = properties_ui.cloud_properties(window, profile, entry, selection, threading.Event())
+        assert data['path'] == 'Test Drive:/Native.docx'
+        assert data['size'] is None

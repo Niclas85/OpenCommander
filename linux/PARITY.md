@@ -80,7 +80,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Archivordnerbaum | Beim Öffnen eines Archivs stehen seine Ordner im Baum des aktiven Dateibereichs. Klick, Enter, Pfadleiste und Verlauf wählen denselben Pfad. Dateiliste und Baum verwenden dieselben gelesenen Archivdaten und dieselbe Einstellung für versteckte Einträge. Bei einem Online-Archiv beziehen sich beide auf dieselbe verifizierte lokale Kopie. Beim Verlassen des Archivs erscheint der vorhandene Dateisystembaum wieder. Qt-Quelltests decken auch den Austausch eines Archivs und verspätete Ergebnisse ab. Die native Linux-Paketprüfung für ARCH-01 bleibt offen. |
 | Archiveigenschaften und Vorschau | Das Eigenschaftenfenster zeigt für ZIP, TAR-Varianten, 7z und RAR den Pfad und die bekannten Metadaten des gewählten Eintrags. Bei Ordnern zeigt es den Inhalt unter dem gewählten Pfad, auch bei impliziten Ordnern. Vorschau, Eigenschaften und F5 prüfen den Archivstand aus der Dateiliste. Schreibaktionen sind im Archiv deaktiviert. Die App räumt eigene Vorschaukopien beim Wechsel oder Schliessen auf. Die Linux-Paketabnahme für ARCH-08 und MEDIA-11 ist offen. |
 | ZIP-Erstellung und Entpacken | Der Speicherdialog schlägt einen Namen aus der Auswahl vor und erlaubt einen anderen Speicherort. Bestätigte Ersetzungen sind rückgängig zu machen. Die Eingabeliste entsteht vor dem Schreiben, auch beim Speichern im ausgewählten Ordner. Bei direktem Google Drive verwendet sie die verifizierten Originalobjekte und die Exportdateien nativer Dokumente. Online-Ziele aus OpenCommander verwenden gespeicherte Uploads für ZIP-Dateien und entpackte Ausgaben. Die App prüft gewählte Cloud-Archivversionen und berücksichtigt bei Namenskonflikten auch die Dateiliste des Anbieters. Die Historie zeigt Teilfehler und erlaubt die Rücknahme bereits ausgegebener Einträge. Die native Paketabnahme für ARCH-02 bis ARCH-04 bleibt offen. |
-| Eigenschaften und Ordnergrösse | Auf Klick ermittelt die App die Ordnergrösse abbrechbar. Die Berechnung prüft vor und nach dem Lesen, ob der ausgewählte Ordner noch derselbe ist. Links und private Wiederherstellungsordner werden ausgelassen. Teilresultate nennen Grenze oder Lesefehler. Bei registrierten Cloud-Orten verwendet die Berechnung die Metadaten des Anbieters. Die Paketprüfung mit NAS und Cloud für PROP-03 bleibt offen. |
+| Eigenschaften und Ordnergrösse | Bei eindeutig zugeordneten Online-Orten stammen Pfad, Typ, Grösse und Zeitangaben vom Anbieter. Die Abfrage prüft die Objekt-ID aus der Auswahl. Auf Klick ermittelt die App die Ordnergrösse abbrechbar und prüft die Ordner-ID vor und nach dem Lesen. Links und private Wiederherstellungsordner werden ausgelassen. Teilresultate nennen Grenze oder Lesefehler. Die Paketprüfung mit NAS und Cloud für PROP-01 und PROP-03 bleibt offen. |
 | Dateien öffnen | Normale Dokumente gehen an die Standardanwendung. Beim externen Öffnen einer direkten Online-Datei wählt der Nutzer zuerst den lokalen Speicherort der bearbeitbaren Kopie. Linux verwendet danach die asynchrone GIO-Übergabe aus dem Hosthelfer. Bei einer abgelehnten Übergabe bietet der Fehlerdialog die native Programmauswahl für dieselbe Datei an. Die Textvorschau begrenzt die gelesenen Bytes und erhält vollständige UTF-8-Zeichen bis zum Schnitt. Leertaste öffnet bei Ordnern und Archivcontainern die Eigenschaften. Die Linux-Paketabnahme für FILE-10 und MEDIA-10 steht aus. |
 | PDF-Vorschau | Die Leertaste öffnet lokale, archivierte und online gespeicherte PDFs im gemeinsamen Qt-Betrachter mit Seitenauswahl und Zoom. Passwortgeschützte PDFs lassen sich im Vorschaufenster entsperren. Auf Online-Pfaden zeigt die App den laufenden Download an und beendet ihn beim Schliessen. Qt-Quelltests prüfen Seiten, Zoom, Dateiübergabe, Abbruch und temporäre Kopien. Die Paketabnahme für MEDIA-10 ist offen. |
 | Medienvorschau | Audio und Video haben sichtbare Wiedergaberegler und starten nach dem Ende bei Bedarf erneut am Anfang. Der Betrachter zeigt während eines Online-Downloads bereits geschriebene Bytes, räumt verspätete Downloads auf und bietet nach Abbruch oder Ladefehler einen erneuten Versuch. Bei direkt verbundenen Cloud-Orten lädt er die ausgewählte Version direkt vom Anbieter und prüft sie vor und nach dem Lesen. Online-Entfernen ist als Anbieter-Papierkorb beschriftet. Die Linux-Paketabnahme für MEDIA-04 bis MEDIA-07 steht aus. |
@@ -1149,6 +1149,22 @@ Windows-Sammlung sowie 210 Quelltests mit sechs Überspringungen. Die
 Tests verwenden isolierte Profile, kleine Dateien, simulierte Mounts und
 Anbieterlisten. Die native Linux-Abnahme und Tests mit echten Konten
 stehen aus.
+
+Für PROP-01 und PROP-03 fragt die Qt-App wie Build 709 die Eigenschaften
+des beim Anbieter ausgewählten Objekts ab. Gewöhnliche Dateien werden
+einzeln per `lsjson --stat` gelesen. Bei Ordnern, Dropbox-Exporten oder
+einem fehlenden Identitätsfeld prüft die App die Zeile anhand der Liste
+des übergeordneten Ordners. Nur Name, Typ und ursprüngliche Objekt-ID
+erlauben die Anzeige der aktuellen Metadaten. Unbekannte Werte werden
+entsprechend beschriftet. Ein ausgetauschtes Objekt oder eine verspätete
+Antwort nach dem Tab-Wechsel erzeugt keine Eigenschaften für einen
+anderen Eintrag. Die freiwillige Ordnerberechnung berücksichtigt auch
+den konfigurierten Startordner der Verbindung. Der lokale rclone-Test
+prüfte die Einzelobjekt-Antwort für eine kleine Unicode-Testdatei. Auf
+dem Mac bestanden 102 gezielte Qt-Tests und 214 Quelltests aus beiden
+Desktop-Sammlungen bei zwei Überspringungen. Die Abnahme mit echten
+Cloud-Konten im Linux-Paket steht aus.
+[rclone lsjson](https://rclone.org/commands/rclone_lsjson/)
 
 ## Frühere Referenz vom 10.10.2026
 

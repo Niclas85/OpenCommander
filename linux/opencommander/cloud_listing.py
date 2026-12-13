@@ -51,7 +51,7 @@ def provider_error(stderr):
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 
 
-def query(command, cancel, deadline, *, environment=None):
+def query(command, cancel, deadline, *, environment=None, single_item=False):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -71,12 +71,14 @@ def query(command, cancel, deadline, *, environment=None):
             if process.returncode:
                 raise provider_error(error)
             try:
-                rows = json.loads(output)
-                if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
-                    raise ValueError('Invalid listing')
+                result = json.loads(output)
+                valid = (isinstance(result, dict) if single_item else
+                         isinstance(result, list) and all(isinstance(row, dict) for row in result))
+                if not valid:
+                    raise ValueError('Invalid provider response')
             except (ValueError, TypeError):
                 raise CloudError('Ungültige Antwort vom Cloud-Dienst. Erneut laden. / Invalid cloud response') from None
-            return rows
+            return result
         finally:
             if process.poll() is None:
                 process.kill()

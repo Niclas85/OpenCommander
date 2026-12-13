@@ -1,5 +1,7 @@
 """Refresh properties asynchronously; never present directory inode size as content size."""
 from datetime import datetime, timezone
+from pathlib import Path
+import re
 import stat
 import os
 import threading
@@ -11,9 +13,11 @@ if os.name != 'nt':
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextEdit, QPushButton
 from shiboken6 import isValid
+from . import cloud_listing, cloud_targets, cloud_trash, dropbox_exports
 from .archives import (ARCHIVE_MEMBER_MISSING, archive_format, archive_snapshot, file_member,
                        member_path, member_timestamp)
-from .controls import size_desktop_dialog
+from .controls import connection_path_label, size_desktop_dialog
+from .external_cloud import remote_for, root_for
 from .desktop import read_only_helper
 from .integrations import invoke
 from .operations import Cancelled, SafetyError, checked_members
@@ -81,6 +85,8 @@ def properties(entry):
 def format_properties(data, de=True, folder_size=None):
     from .ui import human_size
     unknown = 'Nicht vom Dateisystem gemeldet' if de else 'Not reported by filesystem'
+    if data.get('provider'):
+        unknown = 'Nicht vom Anbieter gemeldet' if de else 'Not reported by provider'
     def value(key):
         result = data.get(key)
         if result is None or result == '':
@@ -90,7 +96,7 @@ def format_properties(data, de=True, folder_size=None):
         return str(result)
     def date(key):
         result = data.get(key)
-        if result is None or result == 0:
+        if result is None or (result == 0 and not data.get('provider')):
             return unknown
         try:
             zone = timezone.utc if data.get('archive_format') == 'ZIP' else None
@@ -102,6 +108,18 @@ def format_properties(data, de=True, folder_size=None):
         return unknown if result is None else f'{human_size(result)} ({result:,} Bytes)'
     def format_rows(rows):
         return '\n\n'.join(f'{labels[0 if de else 1]}: {text}' for labels, text in rows)
+    if data.get('provider'):
+        kind = ('Ordner' if de else 'Folder') if data['directory'] else ('Datei' if de else 'File')
+        if data.get('content_type'):
+            kind += ' · ' + data['content_type']
+        size_description = (folder_size or ('Ordnerinhalt nicht rekursiv berechnet' if de else
+                                            'Folder contents not recursively calculated')) if data['directory'] else size('size')
+        return format_rows([
+            (('Name', 'Name'), value('name')), (('Typ', 'Type'), kind), (('Pfad', 'Path'), value('path')),
+            (('Größe', 'Size'), size_description), (('Erstellt', 'Created'), date('created')),
+            (('Geändert', 'Modified'), date('modified')), (('Anbieter', 'Provider'), value('provider')),
+            (('Berechtigungen', 'Permissions'), unknown),
+        ])
     if archive_kind := data.get('archive_format'):
         rows = [(('Name', 'Name'), value('name')), (('Pfad', 'Path'), value('path')),
                 (('Archivformat', 'Archive format'), archive_kind),
@@ -141,24 +159,97 @@ def format_properties(data, de=True, folder_size=None):
     return format_rows(rows) + '\n\n' + note
 
 
-def cloud_folder_size(main, profile, entry, cancel, *, timeout=10, maximum=100_000):
-    from . import cloud_listing, cloud_trash, rclone_runtime
-    from .external_cloud import config_for, remote_for, root_for
-
-    kind = profile['kind']
-    config = config_for(main, profile)
+def cloud_selection(main, profile, entry):
+    root = root_for(main, profile)
+    scope = cloud_trash.remote_scope(main, profile)
+    config = Path(scope['config'])
     remote = remote_for(profile, '')
-    digest = cloud_trash.configuration_digest(config, remote, kind)
-    if not entry.cloud_stamp or entry.cloud_stamp[0] != digest or not entry.cloud_stamp[2]:
+    relative = cloud_trash.relative_path(entry.path.relative_to(root).as_posix())
+    section = cloud_trash.configuration_section(config, remote, profile['kind'])
+    if (entry.link or not entry.cloud_stamp or relative.rsplit('/', 1)[-1] != entry.name
+            or cloud_trash.location(main, entry.path) != profile or entry.cloud_stamp[2] is not entry.directory
+            or cloud_trash.section_digest(remote, section) != entry.cloud_stamp[0]):
         raise SafetyError(cloud_trash.CHANGED)
-    relative = cloud_trash.relative_path(entry.path.relative_to(root_for(main, profile)).as_posix())
-    binary = rclone_runtime.binary()
-    if not binary:
-        raise RuntimeError('Cloud-Backend fehlt. / Cloud backend unavailable.')
-    base = [binary, '--config', str(config), '--ask-password=false', 'lsjson', '--no-mimetype',
-            '--contimeout', '5s', '--timeout', '10s', '--retries', '1', '--low-level-retries', '1']
-    if kind == 'drive':
-        base += ['--drive-skip-shortcuts']
+    digest = cloud_trash.section_digest(remote, section, stable_access_token=True)
+    return scope, relative, digest
+
+
+def check_cloud_selection(main, profile, entry, scope, digest, cancel):
+    if cancel.is_set():
+        raise Cancelled('Abgebrochen / Cancelled')
+    if (cloud_trash.location(main, entry.path) != profile or cloud_trash.remote_scope(main, profile) != scope or
+            cloud_trash.configuration_digest(Path(scope['config']), remote_for(profile, ''), profile['kind'],
+                                             stable_access_token=True) != digest):
+        raise SafetyError(cloud_trash.CHANGED)
+
+
+def verified_cloud_item(entry, rows):
+    name = unicodedata.normalize('NFC', entry.name).casefold()
+    matches = [row for row in rows if isinstance(row.get('Name'), str) and
+               unicodedata.normalize('NFC', row['Name']).casefold() == name]
+    if len(matches) != 1:
+        raise SafetyError(cloud_trash.CHANGED)
+    item = matches[0]
+    if (item['Name'] != entry.name or item.get('Path') != entry.name or item.get('ID') != entry.cloud_stamp[1]
+            or item.get('IsDir') is not entry.directory or item.get('IsLink') is True or item.get('Deleted') is True):
+        raise SafetyError(cloud_trash.CHANGED)
+    return item
+
+
+def cloud_properties(main, profile, entry, selection, cancel):
+    scope, relative, digest = selection
+    deadline = time.monotonic() + 15
+    rows = None
+    if not entry.directory and not dropbox_exports.is_export(scope, entry.cloud_stamp):
+        command = cloud_trash.provider_command(scope) + [
+            'lsjson', '--stat', '--metadata', '--default-time', '0001-01-01T00:00:00Z',
+            '--', cloud_trash.scoped_remote(scope, relative)]
+        try:
+            item = cloud_listing.query(command, cancel, deadline, environment=cloud_trash.environment(), single_item=True)
+            if item.get('ID') and item.get('Name'):
+                rows = [item]
+        except cloud_listing.CloudError as error:
+            if error.authentication or error.retryable:
+                raise
+    if rows is None:
+        check_cloud_selection(main, profile, entry, scope, digest, cancel)
+        rows = cloud_trash.fresh_rows(scope, relative.rpartition('/')[0], cancel, deadline=deadline, properties=True)
+    item = verified_cloud_item(entry, rows)
+    if (profile['kind'] == 'drive' and not entry.directory and
+            entry.google_native != (item.get('Size') == -1)):
+        raise SafetyError(cloud_trash.CHANGED)
+    check_cloud_selection(main, profile, entry, scope, digest, cancel)
+    metadata = item.get('Metadata') or {}
+    created = metadata.get('btime') if isinstance(metadata, dict) else None
+    raw_size = item.get('Size')
+    content_type = item.get('MimeType')
+    mime = content_type.partition(';')[0].strip() if isinstance(content_type, str) else ''
+
+    def timestamp(value):
+        if not isinstance(value, str):
+            return None
+        try:
+            parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
+            return parsed.timestamp() if parsed.tzinfo is not None and parsed.year > 1 else None
+        except (ValueError, OverflowError, OSError):
+            return None
+
+    return dict(name=entry.name, directory=entry.directory,
+                path=connection_path_label(entry.path, (profile, root_for(main, profile))),
+                provider=cloud_trash.PROVIDER_NAMES[profile['kind']],
+                size=raw_size if type(raw_size) is int and 0 <= raw_size < 2**63 else None,
+                content_type=mime if len(mime) <= 255 and re.fullmatch(r'[\w!#$&^.+-]+/[\w!#$&^.+-]+', mime, re.ASCII) else None,
+                modified=timestamp(item.get('ModTime')), created=timestamp(created))
+
+
+def cloud_folder_size(main, profile, entry, cancel, *, selection=None, timeout=10, maximum=100_000):
+    scope, relative, digest = selection or cloud_selection(main, profile, entry)
+    if not entry.directory:
+        raise SafetyError(cloud_trash.CHANGED)
+    check_cloud_selection(main, profile, entry, scope, digest, cancel)
+    flags = ['--drive-skip-shortcuts'] if profile['kind'] == 'drive' else []
+    base = cloud_trash.provider_command(scope) + ['lsjson', '--no-mimetype', *flags,
+                                                 *cloud_trash.listing_flags(profile['kind'])]
     environment = cloud_trash.environment()
 
     def check():
@@ -167,18 +258,12 @@ def cloud_folder_size(main, profile, entry, cancel, *, timeout=10, maximum=100_0
 
     def query(folder, deadline):
         check()
-        return cloud_listing.query(base + cloud_trash.listing_flags(kind) + ['--', remote_for(profile, folder)],
+        return cloud_listing.query(base + ['--', cloud_trash.scoped_remote(scope, folder)],
                                    cancel, deadline, environment=environment)
 
     def verify_root(deadline):
-        name = unicodedata.normalize('NFC', entry.name).casefold()
-        rows = query(relative.rpartition('/')[0], deadline)
-        matches = [row for row in rows if isinstance(row.get('Name'), str) and
-                   unicodedata.normalize('NFC', row['Name']).casefold() == name]
-        if (not cloud_trash.matching_selection(digest, entry, matches) or
-                cloud_trash.location(main, entry.path) != profile or
-                cloud_trash.configuration_digest(config, remote, kind) != digest):
-            raise SafetyError(cloud_trash.CHANGED)
+        verified_cloud_item(entry, query(relative.rpartition('/')[0], deadline))
+        check_cloud_selection(main, profile, entry, scope, digest, cancel)
 
     deadline = time.monotonic() + timeout
     scan_deadline = deadline - min(1, timeout / 10)
@@ -245,7 +330,10 @@ def format_folder_size(report, de):
         '': ('Lesefehler oder unbekannte Dateigrössen', 'Read errors or unknown file sizes'),
     }
     size = f"{human_size(report['bytes'])} ({report['bytes']:,} Bytes)"
-    files = f"{report['files']} Dateien · {report['directories']} Unterordner" if de else f"{report['files']} files · {report['directories']} subfolders"
+    file_count, folder_count = report['files'], report['directories']
+    file_label = ('Datei' if file_count == 1 else 'Dateien') if de else ('file' if file_count == 1 else 'files')
+    folder_label = 'Unterordner' if de else ('subfolder' if folder_count == 1 else 'subfolders')
+    files = f'{file_count} {file_label} · {folder_count} {folder_label}'
     if report['complete']:
         return size + '\n' + files
     cause = status[report['limit']][0 if de else 1]
@@ -263,7 +351,7 @@ class PropertiesDialog(QDialog):
         layout = QVBoxLayout(self)
         self.details = QTextEdit()
         self.details.setReadOnly(True)
-        self.details.setPlainText('Laden …' if main.language == 'de' else 'Loading …')
+        self.details.setPlainText(main.tr_key('loading'))
         layout.addWidget(self.details)
         self.main, self.entry = main, entry
         self.de = main.language == 'de'
@@ -273,8 +361,10 @@ class PropertiesDialog(QDialog):
         self.data = None
         self.load_cancel = threading.Event()
         self.calculate = None
-        from . import cloud_trash
-        self.profile = cloud_trash.location(main, entry.path) if entry.directory and not entry.member and not entry.link else None
+        profile = cloud_trash.location(main, entry.path) if not entry.member else None
+        self.profile = dict(profile) if cloud_targets.supports_readback(profile) else None
+        self.pane = main.active if self.profile else None
+        self.origin = (self.pane.tabs.current(), self.pane.location()) if self.pane else None
         if entry.directory and not entry.member and not entry.link:
             self.calculation_title = 'Ordnergröße berechnen' if self.de else 'Calculate folder size'
             self.calculate = QPushButton(self.calculation_title)
@@ -286,8 +376,13 @@ class PropertiesDialog(QDialog):
         layout.addWidget(close)
         from .ui import Task
         def load():
+            if self.profile:
+                identity = cloud_selection(main, self.profile, entry)
+                return cloud_properties(main, self.profile, entry, identity, self.load_cancel), identity
+            if entry.cloud_stamp and profile is None and not entry.member:
+                raise SafetyError(cloud_trash.CHANGED)
             identity = None
-            if self.calculate is not None and not self.profile:
+            if self.calculate is not None:
                 try:
                     identity = self.folder_probe('folder-identity', self.load_cancel, timeout=4)
                 except (OSError, Cancelled):
@@ -299,6 +394,9 @@ class PropertiesDialog(QDialog):
         task = Task(load)
         def done(value, error):
             if self.closed or not isValid(self.details):
+                return
+            if not self.origin_is_current():
+                self.details.setPlainText(self.main.tr_key('cloud_properties_location_changed'))
                 return
             if error:
                 self.details.setPlainText(str(error))
@@ -314,10 +412,17 @@ class PropertiesDialog(QDialog):
         request = dict(action=action, path=str(native_path(self.entry.path)), identity=self.identity)
         return read_only_helper('path_probe', request, cancel, timeout=timeout)
 
+    def origin_is_current(self):
+        return self.origin is None or (self.pane.tabs.current(), self.pane.location()) == self.origin
+
     def calculate_folder_size(self):
         from .ui import Task
         if self.scan is not None:
             self.scan.set()
+            self.calculate.setEnabled(False)
+            return
+        if not self.origin_is_current():
+            self.details.setPlainText(self.main.tr_key('cloud_properties_location_changed'))
             self.calculate.setEnabled(False)
             return
         cancel = self.scan = threading.Event()
@@ -327,7 +432,7 @@ class PropertiesDialog(QDialog):
 
         def measure():
             if self.profile:
-                return cloud_folder_size(self.main, self.profile, self.entry, cancel)
+                return cloud_folder_size(self.main, self.profile, self.entry, cancel, selection=self.identity)
             result = self.folder_probe('folder-size', cancel, timeout=10)
             if result is None:
                 raise SafetyError(FOLDER_CHANGED)
@@ -339,6 +444,10 @@ class PropertiesDialog(QDialog):
             self.scan = None
             self.calculate.setText(self.calculation_title)
             self.calculate.setEnabled(True)
+            if not self.origin_is_current():
+                self.details.setPlainText(self.main.tr_key('cloud_properties_location_changed'))
+                self.calculate.setEnabled(False)
+                return
             if cancel.is_set():
                 message = 'Berechnung abgebrochen.' if self.de else 'Calculation cancelled.'
             elif isinstance(error, TimeoutError):
