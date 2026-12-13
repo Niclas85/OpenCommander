@@ -1,5 +1,11 @@
 """Shared, unambiguous duration labels for long-running operations."""
 import math
+from datetime import datetime
+
+
+def local_timestamp(value, german):
+    return '—' if value is None else datetime.fromtimestamp(value).strftime(
+        '%d.%m.%Y · %H:%M:%S' if german else '%Y-%m-%d · %H:%M:%S')
 
 
 def human_duration(seconds, language='de'):

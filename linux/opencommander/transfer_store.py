@@ -41,6 +41,7 @@ class TransferStore:
                 db.execute('CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
                 db.execute('CREATE TABLE IF NOT EXISTS files (job TEXT, root INTEGER, path TEXT, data TEXT NOT NULL, PRIMARY KEY(job, root, path))')
                 db.execute('CREATE TABLE IF NOT EXISTS drive_trees (job TEXT, root INTEGER, data TEXT NOT NULL, PRIMARY KEY(job, root))')
+                db.execute('CREATE TABLE IF NOT EXISTS finished_cards (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
                 db.execute('PRAGMA user_version=2')
         except (OSError, sqlite3.Error) as error:
             self.error = str(error)
@@ -186,9 +187,49 @@ class TransferStore:
 
     def delete(self, identifier):
         with self.lock, self.connection() as db:
-            db.execute('DELETE FROM drive_trees WHERE job=?', (identifier,))
-            db.execute('DELETE FROM files WHERE job=?', (identifier,))
-            db.execute('DELETE FROM jobs WHERE id=?', (identifier,))
+            self.delete_job(db, identifier)
+
+    @staticmethod
+    def delete_job(db, identifier):
+        db.execute('DELETE FROM drive_trees WHERE job=?', (identifier,))
+        db.execute('DELETE FROM files WHERE job=?', (identifier,))
+        return db.execute('DELETE FROM jobs WHERE id=?', (identifier,)).rowcount
+
+    def finish(self, job, status, *, progress=None, elapsed=0, notice='', unverified_publication=False):
+        # Keep only presentation data. Finished cards cannot be resumed and
+        # their removal cannot affect a checkpoint or a History record.
+        card = {key: job[key] for key in ('id', 'created', 'directory', 'move',
+                                        'external_unverified', 'cloud_duplicate', 'new_folder',
+                                        'new_file', 'last_error') if key in job}
+        sources = job['sources']
+        if archive := job.get('archive'):
+            card['archive'] = {key: archive[key] for key in ('name', 'inputs')}
+            sources = archive['inputs']
+        elif extraction := job.get('extraction'):
+            card['extraction'] = {'inputs': extraction['inputs']}
+            sources = extraction['inputs']
+        elif name := job.get('new_folder') or job.get('new_file'):
+            sources = [str(Path(job['directory']) / name)]
+        card.update(sources=sources, status=status, progress=progress or job.get('progress'),
+                    elapsed=job.get('elapsed', 0) + elapsed, notice=notice)
+        if unverified_publication:
+            card['unverified_publication'] = True
+        with self.lock, self.connection() as db:
+            if self.delete_job(db, job['id']):
+                db.execute('INSERT INTO finished_cards VALUES (?, ?)', (job['id'], json.dumps(card)))
+
+    def finished_cards(self):
+        with self.lock, self.connection() as db:
+            return [json.loads(row[0]) for row in db.execute('SELECT data FROM finished_cards')]
+
+    def finished_card(self, identifier):
+        with self.lock, self.connection() as db:
+            row = db.execute('SELECT data FROM finished_cards WHERE id=?', (identifier,)).fetchone()
+            return json.loads(row[0]) if row else None
+
+    def forget_cards(self, identifiers):
+        with self.lock, self.connection() as db:
+            db.executemany('DELETE FROM finished_cards WHERE id=?', ((identifier,) for identifier in identifiers))
 
 
 def mount_identity(path):

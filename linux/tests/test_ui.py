@@ -9113,8 +9113,8 @@ def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, 
         restarted.deleteLater()
 
 
-@pytest.mark.parametrize('case', ['local_restart', 'online_restart', 'cancel_after_publish', 'changed_folder',
-                                  'changed_payload', 'all_failed'])
+@pytest.mark.parametrize('case', ['local_restart', 'online_restart', 'cancel_after_publish',
+                                  'cancel_after_verified_publish', 'changed_folder', 'changed_payload', 'all_failed'])
 def test_extraction_to_online_destination_preserves_queue_and_undo(window, app, monkeypatch, case):
     from hashlib import sha256
     from io import BytesIO
@@ -9124,7 +9124,7 @@ def test_extraction_to_online_destination_preserves_queue_and_undo(window, app, 
     import zipfile
     from opencommander import cloud_read, cloud_trash, extract_upload, online_ui, resumable_copy, transfer_store, ui
     from opencommander.filesystem import Entry
-    from opencommander.operations import Cancelled, FileEngine
+    from opencommander.operations import Cancelled, FileEngine, UndoConflict
 
     left, right = window.panes
     destination_profile = dict(id='oc_output', kind='onedrive', name='Cloud target')
@@ -9204,14 +9204,15 @@ def test_extraction_to_online_destination_preserves_queue_and_undo(window, app, 
 
     held = threading.Event()
     report = FileEngine.report_transfer
-    cancel = case == 'cancel_after_publish'
+    cancel = case.startswith('cancel_')
+    unverified = case == 'cancel_after_publish'
 
     def hold(engine, phase, name=''):
         nonlocal published
         report(engine, phase, name)
         if phase == 'verifying_provider':
             published = True
-        if not held.is_set() and (phase, name) == (('verifying', 'A.txt') if cancel else ('publishing', 'Folder.v1')):
+        if not held.is_set() and (phase, name) == (('verifying', 'A.txt') if unverified else ('publishing', 'Folder.v1')):
             held.set()
             assert engine.cancel.wait(5)
             engine.check_cancel()
@@ -9245,7 +9246,15 @@ def test_extraction_to_online_destination_preserves_queue_and_undo(window, app, 
         assert not list(destination.glob('Folder*'))
         window.actions['undo'].trigger()
         wait(app, lambda: finished.count() == 2)
-        assert finished.at(1)[0] is None and not (destination / 'A.txt').exists()
+        card = window.transfers.cards[job['id']]
+        if unverified:
+            assert isinstance(finished.at(1)[0], UndoConflict)
+            assert card.job['unverified_publication']
+            assert 'Ziel ungeprüft' in card.title.text()
+            assert (destination / 'A.txt').read_text() == 'published first'
+        else:
+            assert finished.at(1)[0] is None and not (destination / 'A.txt').exists()
+            assert not card.job.get('unverified_publication')
         assert archive.read_bytes() == archive_bytes
         return
 
@@ -10243,6 +10252,7 @@ def test_transfer_filters_and_clear_completed_remove_obsolete_pages(window, app)
     pending = window.engine.transfers.create([source / 'Grüße.txt'], destination, 'keep')
     pending['status'] = 'paused'
     window.engine.transfers.save(pending)
+    pending = window.engine.transfers.get(pending['id'])
     overview.add(pending)
     overview.render()
     app.processEvents()
@@ -10267,13 +10277,79 @@ def test_transfer_filters_and_clear_completed_remove_obsolete_pages(window, app)
     assert len(overview.visible_cards) == 2
     overview.clear_button.click()
     assert overview.page_index == 0 and overview.pages.isHidden() and not overview.page_label.text()
-    assert overview.empty.isVisible() and overview.clear_button.isHidden()
+    assert [card.state for card in overview.visible_cards] == ['cancelled', 'cancelled']
+    assert overview.clear_button.isHidden()
+    for card in list(overview.visible_cards):
+        card.forget.click()
+    assert overview.empty.isVisible()
     assert window.engine.transfers.get(pending['id']) == pending
     assert (source / 'Grüße.txt').read_text() == 'Hello from OpenCommander'
     filters.button(0).click()
     assert len(overview.visible_cards) == 5
     assert all(card.isVisible() for card in overview.visible_cards)
     window.engine.transfers.delete(pending['id'])
+
+
+def test_finished_transfer_cards_survive_app_restart_and_removal_keeps_undo(window, app, monkeypatch):
+    import sqlite3
+    from opencommander.formatting import local_timestamp
+
+    source, target = (pane.directory for pane in window.panes)
+    original = source / 'Grüße.txt'
+    copied = target / original.name
+    cancelled = source / 'abbrechen.txt'
+    cancelled.write_bytes(b'cancelled transfer fixture')
+    state = window.state_dir
+    window.transfer(paths=[original], directory=target)
+    wait(app, lambda: copied.exists() and not window.busy)
+    complete_id, = window.transfers.cards
+    window.transfers_paused = True
+    window.transfer(paths=[cancelled], directory=target)
+    [cancel_id] = set(window.transfers.cards) - {complete_id}
+    window.transfers.cards[cancel_id].cancel.click()
+    wait(app, lambda: window.transfers.cards[cancel_id].state == 'cancelled')
+    assert not window.engine.transfers.jobs()
+    window.close()
+    wait(app, lambda: not window.isVisible())
+
+    restarted = MainWindow(state, source, target)
+    restarted.show()
+    try:
+        overview = restarted.transfers
+        wait(app, lambda: set(overview.cards) == {complete_id, cancel_id})
+        assert not restarted.busy and not restarted.engine.transfers.jobs()
+        assert [card.state for card in overview.visible_cards] == ['cancelled', 'complete']
+        card = overview.cards[complete_id]
+        card.minimize.click()
+        assert local_timestamp(card.job['created'], restarted.language == 'de') in card.details.text()
+        assert card.progress.value() == 100 and card.job['progress']['bytes_done'] == len(original.read_bytes())
+        assert copied.read_bytes() == original.read_bytes() and cancelled.read_bytes() == b'cancelled transfer fixture'
+        assert not (target / cancelled.name).exists()
+        history, = restarted.engine.history
+        assert history['records'][0]['destination'] == str(copied)
+
+        def fail(_identifiers):
+            raise sqlite3.OperationalError('test journal read only')
+
+        with monkeypatch.context() as patch:
+            patch.setattr(restarted.engine.transfers, 'forget_cards', fail)
+            overview.clear_button.click()
+            assert set(overview.cards) == {complete_id, cancel_id}
+            assert 'test journal read only' in restarted.status.text()
+        overview.clear_button.click()
+        assert set(overview.cards) == {cancel_id} and overview.pages.isHidden()
+        overview.cards[cancel_id].forget.click()
+        assert not overview.cards and not restarted.engine.transfers.finished_cards()
+        overview.restore(automatic=True)
+        assert not overview.cards and copied.read_bytes() == original.read_bytes()
+
+        restarted.undo(history['id'])
+        wait(app, lambda: not copied.exists() and not restarted.busy)
+        assert original.read_bytes() == b'Hello from OpenCommander' and cancelled.is_file()
+    finally:
+        restarted.close()
+        wait(app, lambda: not restarted.isVisible())
+        restarted.deleteLater()
 
 
 def test_transfer_keyboard_actions_follow_the_selected_card_and_preserve_files(window, app):

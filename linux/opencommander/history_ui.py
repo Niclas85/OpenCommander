@@ -1,5 +1,4 @@
 """Readable recovery history, with an explicit undo button for each operation."""
-from datetime import datetime
 from pathlib import Path
 import stat
 import threading
@@ -12,6 +11,7 @@ from .media import THUMBNAIL_LIMIT, media_kind, thumbnail
 from .cloud_trash import WEBSITES, alias_roots
 from .path_probe import link_stat
 from .controls import ActionRow, connection_path_label, size_desktop_dialog
+from .formatting import local_timestamp
 from .i18n import text
 
 
@@ -20,9 +20,7 @@ CARD_HEIGHT = 126
 
 
 def timestamp(operation, german):
-    value = operation.get('time')
-    return '—' if value is None else datetime.fromtimestamp(value).strftime(
-        '%d.%m.%Y · %H:%M:%S' if german else '%Y-%m-%d · %H:%M:%S')
+    return local_timestamp(operation.get('time'), german)
 
 
 def diagnostic_lines(operation, german):

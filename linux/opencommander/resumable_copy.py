@@ -561,9 +561,9 @@ def native_destination(engine, job, index, root, operation, tree=None):
     return record
 
 
-def discard(engine, identifier):
+def discard(engine, identifier, *, elapsed=0):
     try:
-        _discard(engine, identifier)
+        _discard(engine, identifier, elapsed)
     except Exception as error:
         job = engine.transfers.get(identifier)
         if job:
@@ -605,13 +605,14 @@ def new_operation(engine, job):
     return operation
 
 
-def _discard(engine, identifier):
+def _discard(engine, identifier, elapsed):
     from . import cloud_targets, cloud_trash, extract_upload, google_documents, zip_upload
 
     job = engine.transfers.get(identifier)
     if job is None:
         return
     extraction = job.get('extraction')
+    operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
     if any(root.get('staging') and root['status'] != 'done' for root in job.get('roots') or []):
         for guard in job['guards']:
             if guard['path'] == job['directory'] and not same_volume(guard['mount'], mount_identity(guard['path'])):
@@ -623,9 +624,10 @@ def _discard(engine, identifier):
             continue
         stage = staging_for(job, root)
         if root['status'] in ('published', 'renamed'):
-            operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
             if operation is None:
                 operation = new_operation(engine, job)
+                job['operation'] = operation['id']
+                engine.transfers.save(job)
             folder = root['source'] in job.get('drive_folders', {})
             if job.get('native_move') and (folder or root['source'] in job.get('exports', {})):
                 # A published Drive export still needs a verified Undo receipt.
@@ -656,7 +658,18 @@ def _discard(engine, identifier):
     zip_upload.clean(engine, job)
     extract_upload.clean(engine, job)
     cloud_targets.clean_creation(engine, job)
-    engine.transfers.delete(identifier)
+    unverified = bool(operation and any(record.get('snapshot') is None or
+                     (record.get('cloud_publication') and record['cloud_publication'].get('stamps') is None)
+                     for record in operation['records']))
+    engine.transfers.finish(job, 'cancelled', progress=engine.transfer_metrics, elapsed=elapsed,
+                            unverified_publication=unverified)
+
+
+def finish_history(engine, job, operation):
+    if job.get('errors'):
+        with engine.history_lock:
+            operation['transfer_errors'] = list(job['errors'])
+    engine.finish(operation)
 
 
 def transfer(engine, identifier):
@@ -1115,14 +1128,17 @@ def transfer(engine, identifier):
         zip_upload.clean(engine, job)
         extract_upload.clean(engine, job)
         cloud_targets.clean_creation(engine, job)
-        store.delete(identifier)
-        return operation
+        finish_history(engine, job, operation)
+        completed, operation = operation, None
+        notice = '\n'.join(completed.get('warnings', []) + completed.get('archive_failures', []))
+        store.finish(job, 'complete', progress=engine.transfer_metrics, elapsed=time.monotonic() - started, notice=notice)
+        return completed
     except Cancelled:
         if engine.pause.is_set():
             job.update(status='paused', error=None)
             store.save(job)
         else:
-            discard(engine, identifier)
+            discard(engine, identifier, elapsed=time.monotonic() - started)
         raise
     except Exception as error:
         failed_extraction = job.get('extraction')
@@ -1147,10 +1163,7 @@ def transfer(engine, identifier):
             store.save(job)
         engine.transfer_metrics = None
         if operation is not None:
-            if job.get('errors'):
-                with engine.history_lock:
-                    operation['transfer_errors'] = list(job['errors'])
-            engine.finish(operation)
+            finish_history(engine, job, operation)
             if job['status'] == 'paused' and operation in engine.history:
                 with engine.history_lock:
                     operation.pop('error', None)

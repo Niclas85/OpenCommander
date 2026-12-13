@@ -1,5 +1,6 @@
 """Concurrent durable transfers; controls never wait for provider I/O."""
 import os
+import sqlite3
 import time
 from pathlib import Path
 from collections import Counter
@@ -11,7 +12,8 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
 from .operations import Cancelled, MAX_COPY_SUFFIX_UNITS
 from .platform_support import component_units
 from .transfer_store import allows_alternate_name
-from .formatting import human_duration
+from .controls import connection_path_label
+from .formatting import human_duration, local_timestamp
 
 
 PAGE_SIZE = 50
@@ -134,7 +136,7 @@ class TransferCard(QFrame):
         self.previous_elapsed = job.get('elapsed', 0)
         self.error = job.get('error') or ''
         self.blocked_by = ()
-        self.reserved = resources(job)
+        self.reserved = [] if self.state in FINISHED_STATES else resources(job)
         self.task = self.engine = None
         self.pending_metrics = None
         layout = QVBoxLayout(self)
@@ -167,16 +169,9 @@ class TransferCard(QFrame):
         self.open_folder.clicked.connect(lambda: manager.open_destination(job['id']))
         self.forget.clicked.connect(lambda: manager.forget_finished(job['id']))
         layout.addLayout(top)
-        if archive := job.get('archive'):
-            route = ', '.join(archive['inputs']) + ' → ' + str(Path(job['directory']) / archive['name'])
-        elif name := job.get('new_folder') or job.get('new_file'):
-            route = str(Path(job['directory']) / name)
-        else:
-            route = ', '.join(job.get('extraction', {}).get('inputs', job['sources'])) + ' → ' + job['directory']
-        self.route = QLabel(route)
+        self.route = QLabel()
         self.route.setTextFormat(Qt.PlainText)
         self.route.setWordWrap(True)
-        self.route.setToolTip(self.route.text())
         layout.addWidget(self.route)
         self.details = QLabel()
         self.details.setTextFormat(Qt.PlainText)
@@ -198,6 +193,20 @@ class TransferCard(QFrame):
         self.minimize.toggled.connect(self.set_minimized)
         self.set_minimized(self.minimize.isChecked(), save=False)
         self.render()
+
+    def display_sources(self):
+        return self.job.get('archive', self.job.get('extraction', {})).get('inputs', self.job['sources'])
+
+    def display_route(self):
+        def label(value):
+            path = Path(value)
+            return connection_path_label(path, self.manager.window.connection_location(path)) or str(path)
+
+        directory = Path(self.job['directory'])
+        if name := self.job.get('new_folder') or self.job.get('new_file'):
+            return label(directory / name)
+        destination = directory / self.job['archive']['name'] if 'archive' in self.job else directory
+        return ', '.join(label(value) for value in self.display_sources()) + ' → ' + label(destination)
 
     def set_minimized(self, minimized, save=True):
         self.route.setVisible(not minimized)
@@ -224,6 +233,9 @@ class TransferCard(QFrame):
             return self.details.text()
         self._render_key = render_key
         de = language == 'de'
+        route = self.display_route()
+        self.route.setText(route)
+        self.route.setToolTip(route)
         self.copy_details.setText('Details kopieren' if de else 'Copy details')
         self.copy_details.setToolTip('Status und Fehler in die Zwischenablage kopieren. Enthält Quell- und Zielpfade.' if de else
                                     'Copy status and error to the clipboard. Includes source and destination paths.')
@@ -239,11 +251,13 @@ class TransferCard(QFrame):
                                           else 'new_file' if self.job.get('new_file')
                                           else 'duplicate' if self.job.get('cloud_duplicate')
                                           else 'move' if self.job.get('move') else 'copy')
-        sources = self.job.get('extraction', {}).get('inputs', self.job['sources'])
-        name = ', '.join(Path(p).name for p in sources)
+        sources = self.display_sources()
+        name = self.job.get('new_folder') or self.job.get('new_file') or ', '.join(Path(p).name for p in sources)
         state = states[self.state][0 if de else 1]
         if self.state == 'complete' and self.job.get('external_unverified'):
             state = 'Kopiert · Uploadstatus offen' if de else 'Copied · upload unconfirmed'
+        if self.state == 'cancelled' and self.job.get('unverified_publication'):
+            state += ' · Ziel ungeprüft' if de else ' · destination unverified'
         minimized = self.minimize.isChecked()
         if minimized and len(sources) > 1:
             name = Path(sources[0]).name + f' · {len(sources)} ' + ('Elemente' if de else 'items')
@@ -347,7 +361,7 @@ class TransferCard(QFrame):
                     details += ('\nDirekte Cloud-Prüfsumme bestätigt' if de else '\nDirect cloud checksum verified')
         else:
             self.progress.setRange(0, 0 if self.state == 'running' else 100)
-            self.progress.setValue(0)
+            self.progress.setValue(100 if self.state == 'complete' else 0)
         if self.state == 'pausing' and self.pause_requested_at is not None:
             waiting = human_duration(time.monotonic() - self.pause_requested_at, language)
             details += (f'\nPause wird vorbereitet · Wartezeit {waiting}\n'
@@ -360,6 +374,13 @@ class TransferCard(QFrame):
             details += '\n' + self.error
         elif self.job.get('last_error'):
             details += '\n' + ('Letzter Fehler vor Fortsetzung: ' if de else 'Last error before resume: ') + self.job['last_error']
+        if notice := self.job.get('notice'):
+            details += '\n' + notice
+        if self.job.get('unverified_publication'):
+            details += ('\nBereits veröffentlichte Einträge ohne Prüfnachweis bleiben am Ziel. '
+                        'Prüfe sie dort, bevor du sie entfernst.' if de else
+                        '\nPublished items without verification remain at the destination. '
+                        'Inspect them there before removing them.')
         if self.state == 'waiting' and self.blocked_by:
             blockers = ', '.join(self.blocked_by)
             details += ('\nWartet auf: ' if de else '\nWaiting for: ') + blockers
@@ -367,6 +388,7 @@ class TransferCard(QFrame):
                         '\nResume the earlier job or cancel it to discard its partial staging.')
             if minimized:
                 self.title.setText(f'{kind} · {name} · {state} · {blockers}')
+        details = local_timestamp(self.job['created'], de) + '\n' + details
         self.details.setText(details)
         self.title.setToolTip(self.route.text() + '\n' + details)
         self.progress.setToolTip(details)
@@ -743,6 +765,7 @@ class TransferOverview(QWidget):
         w = self.window
         identifier = card.job['id']
         saved = w.engine.transfers.get(identifier)
+        finished = w.engine.transfers.finished_card(identifier) if saved is None else None
         if card.pending_metrics and card.pending_metrics[0] is not None:
             card.metrics = card.pending_metrics[0]
         card.pending_metrics = None
@@ -756,6 +779,11 @@ class TransferOverview(QWidget):
             card.reserved = resources(saved)
             card.error = saved.get('error') or ''
             card.metrics = saved.get('progress') or card.metrics
+        elif finished:
+            card.job, card.state = finished, finished['status']
+            card.metrics = finished['progress'] or card.metrics
+            card.reserved = []
+            card.error = ''
         else:
             w.settings.remove('transfer_minimized/' + identifier)
             card.error = ''
@@ -817,6 +845,8 @@ class TransferOverview(QWidget):
         if w.closing or w.engine.transfers.error:
             return
         w.transfers_paused = False
+        for card in w.engine.transfers.finished_cards():
+            self.add(card)
         for job in w.engine.transfers.jobs():
             self.add(job)
             if job['id'] not in self.active and (not automatic or job['status'] != 'blocked'):
@@ -870,6 +900,8 @@ class TransferOverview(QWidget):
             return
         # Finished cards are presentation only. History and recovery are owned
         # by the file engine and untouched here.
+        if not self.forget_saved_cards((identifier,)):
+            return
         self.cards.pop(identifier)
         self.window.settings.remove('transfer_minimized/' + identifier)
         self.render()
@@ -878,13 +910,26 @@ class TransferOverview(QWidget):
     def clear_completed(self):
         if self.window.closing:
             return
-        removed = [self.cards.pop(identifier) for identifier, card in list(self.cards.items())
-                   if card.state in FINISHED_STATES and identifier not in self.active]
+        identifiers = [identifier for identifier, card in self.cards.items()
+                       if card.state == 'complete' and identifier not in self.active]
+        if not self.forget_saved_cards(identifiers):
+            return
+        removed = [self.cards.pop(identifier) for identifier in identifiers]
         self.setVisible(bool(self.cards) or self.keep_open)
         self.reset_view()
         for card in removed:
             self.window.settings.remove('transfer_minimized/' + card.job['id'])
             card.deleteLater()
+
+    def forget_saved_cards(self, identifiers):
+        try:
+            self.window.engine.transfers.forget_cards(identifiers)
+        except (RuntimeError, sqlite3.Error) as error:
+            status = ('Auftragskarten konnten nicht entfernt werden' if self.window.language == 'de'
+                      else 'Could not remove transfer cards')
+            self.window.status.setText(f'{status} · {error}')
+            return False
+        return True
 
     def reset_view(self):
         self.page_index = 0
@@ -955,7 +1000,7 @@ class TransferOverview(QWidget):
         self.parallel_label.setText(f'Parallel {active}/{self.parallel.value()}')
         self.parallel.setAccessibleName('Gleichzeitige Übertragungen' if de else 'Concurrent transfers')
         self.clear_button.setText('Alle abgeschlossenen entfernen' if de else 'Remove all completed')
-        self.clear_button.setVisible(bool(counts['complete'] or counts['cancelled']))
+        self.clear_button.setVisible(bool(counts['complete']))
         self.render_page(counts, de)
         w.queue_label.setToolTip('\n'.join(getattr(row[0], 'label', 'Dateivorgang / File operation') for row in w.operation_queue if row[2] is None))
         w.queue_label.setText(' · '.join(parts[1:] if active else parts) or (f'{len(w.operation_queue)} wartend' if w.operation_queue else ''))

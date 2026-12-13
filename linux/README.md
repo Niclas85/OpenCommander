@@ -221,7 +221,10 @@ ein. Die kompakte Ansicht wird für gespeicherte Aufträge nach Neustart überno
 
 Bei mehreren Aufträgen öffnet sich die Übersicht automatisch, sofern noch keine eigene
 Einstellung zum Aufklappen gespeichert wurde. **Alle abgeschlossenen entfernen**
-räumt fertige Karten aus der Ansicht. Die Statusfilter blättern ab 51 Treffern.
+räumt erfolgreich abgeschlossene Karten aus der Ansicht. Abgebrochene Karten
+lassen sich einzeln entfernen. Beide bleiben bis dahin auch nach einem
+App-Neustart sichtbar. Die Details zeigen Zeitpunkt, Quelle und Ziel. Die
+Statusfilter blättern ab 51 Treffern. Rückgängig bleibt über die Historie verfügbar.
 
 Standardmäßig laufen **zwei** unabhängige Aufträge gleichzeitig. Bei **Parallel**
 stehen die Schaltflächen eins bis vier zur Wahl. Überlappende Quell-/Zielpfade, lokale Pfad-Aliase

@@ -86,7 +86,27 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Miniaturen in Dateiliste und Historie | Die Dateilisten nutzen zwei Ladeplätze für sichtbare Zeilen. Ausserhalb der Ansicht werden laufende Downloads und Videodecoder abgebrochen. Cache-Treffer berücksichtigen die lokale Dateiversion oder Anbieter-Metadaten. Ohne stabile Anbieter-Version gilt der Cache für die aktuelle Ordneranzeige. Historienkarten nutzen einen eigenen Ladeplatz mit lokalen Dateikandidaten. Die Paketabnahme für MEDIA-12 bleibt offen. |
 | Textvorschau und Entfernen | Die begrenzte Textvorschau liest in einem abbrechbaren Hilfsprozess. Bei direkt verbundenen Cloud-Orten lädt sie nur den benötigten Anfang. Externes Öffnen langer Texte lädt die vollständige bestätigte Version. Entfernen aus Text-, PDF- und Medienvorschauen prüft vor dem Verschieben die Identität des bestätigten lokalen Eintrags oder die Anbieter-Metadaten. Der wartende Auftrag, ein Versionswechsel und die Wiederherstellung sind in der Vorschau beziehungsweise der Historie sichtbar. Die Paketabnahme für MEDIA-07 und MEDIA-10 steht aus. |
 | Historie und OpenCommander-Papierkorb | Die Historie zeigt wie Build 709 vertikale Karten mit 50 Einträgen pro Seite. Der Orte-Eintrag „Papierkorb“ fokussiert die gefilterte Ansicht im Hauptfenster. Anbieter-Papierkörbe bleiben über ihren Link in der allgemeinen Historie erreichbar. Rückgängig bindet sich an die Vorgangs-ID. Bekannte Rücknahmekonflikte bleiben am Vorgang gespeichert und werden in Deutsch oder Englisch angezeigt. Die native Abnahme für TRASH-04, TRASH-06, TRASH-08 und TRASH-09 bleibt offen. |
-| Prüflisten im Paket | Der Linux-Build übernimmt die 190 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
+| Prüflisten im Paket | Der Linux-Build übernimmt die 191 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
+
+Abgeschlossene und abgebrochene Auftragskarten erscheinen wie in Build 709
+auch nach dem App-Neustart. Die Details zeigen Erstellungszeit, den
+Übertragungsweg und den letzten bekannten Fortschritt. Verbundene
+Online-Pfade verwenden die Namen der Verbindungen. «Alle abgeschlossenen
+entfernen» entfernt erfolgreiche Karten. Abgebrochene Karten lassen sich
+einzeln entfernen. Beide Aktionen lassen Dateien und Historie verfügbar.
+Ein fehlgeschlagener Journaleintrag lässt den Auftrag wiederaufnehmbar.
+Der Quelltest injiziert einen SQLite-Schreibfehler nach der Veröffentlichung
+und prüft nach Fortsetzung genau eine Zielkopie sowie Rückgängig.
+
+Beim Abbruch zwischen Cloud-Veröffentlichung und Bestätigung meldet die
+Karte «Ziel ungeprüft». Der Qt-Test prüft, dass Rückgängig den
+unbestätigten Eintrag erhält. Ein zweiter Test bricht nach Bestätigung
+des ersten Eintrags ab. Rückgängig nimmt diesen Eintrag zurück. Beide
+Tests vergleichen die Testdatei und das unveränderte Quellarchiv. Die
+Qt-Sammlungen für Linux und Windows bestanden auf dem Mac mit je 142 Fällen.
+Die gemeinsame Quellsammlung zu Wiederaufnahme und Abbruch bestand mit
+137 Fällen, vier plattformspezifische Varianten wurden übersprungen.
+Die native Linux-Abnahme von JOB-15 und der Cloud-Abbruchfälle steht aus.
 
 Der Ordnerbaum verbundener Cloud-Orte beginnt wie in Build 709 an der
 Verbindungswurzel. Die Dateiliste liefert die Kinder des aktuellen Ordners.

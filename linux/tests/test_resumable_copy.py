@@ -22,6 +22,42 @@ def run(engine, job):
     return engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
 
 
+def test_finished_card_write_failure_leaves_recoverable_job_without_a_duplicate(fixture):
+    from sqlite3 import IntegrityError
+
+    engine, source, target = fixture
+    original = source / 'receipt.txt'
+    original.write_bytes(b'published once')
+    copied = target / original.name
+    store = engine.transfers
+    job = store.create([original], target, 'keep')
+    with store.connection() as db:
+        db.execute("""CREATE TRIGGER refuse_finished BEFORE INSERT ON finished_cards
+                      BEGIN SELECT RAISE(ABORT, 'test finished card write failure'); END""")
+    with pytest.raises(IntegrityError, match='test finished card write failure'):
+        run(engine, job)
+    assert store.finished_cards() == []
+    saved = store.get(job['id'])
+    assert saved['status'] == 'blocked' and saved['roots'][0]['status'] == 'done'
+    assert store.completed_totals(job['id']) == {0: [len(original.read_bytes()), 1]}
+    assert copied.read_bytes() == original.read_bytes()
+
+    with store.connection() as db:
+        db.execute('DROP TRIGGER refuse_finished')
+    reopened = FileEngine(engine.state_dir)
+    run(reopened, saved)
+    [card] = reopened.transfers.finished_cards()
+    assert card['status'] == 'complete' and card['id'] == job['id']
+    assert card['progress']['bytes_done'] == len(original.read_bytes())
+    assert 'roots' not in card and 'guards' not in card
+    assert not reopened.transfers.completed_totals(job['id']) and not reopened.transfers.jobs()
+    assert list(target.iterdir()) == [copied] and len(reopened.history) == 1
+    assert reopened.history[0]['records'][0]['destination'] == str(copied)
+    reopened.transfers.forget_cards([job['id']])
+    reopened.undo()
+    assert not copied.exists() and original.read_bytes() == b'published once'
+
+
 @pytest.mark.parametrize('changed', ['source', 'destination'])
 def test_drop_job_rejects_replaced_endpoint_before_first_mutation(fixture, changed):
     from opencommander.transfer_store import capture_drop
