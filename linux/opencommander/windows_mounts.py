@@ -306,7 +306,7 @@ def ftp_mount_identity(path):
     for _, args, remote, mounted_root in processes():
         if mounted_root != root:
             continue
-        if any(arg.startswith('--ftp-') for arg in args):
+        if any(arg.startswith('--ftp-') and arg.split('=', 1)[0] != '--ftp-idle-timeout' for arg in args):
             return None
         config = mount_config(args)
         section = _mount_config_section(config, remote)
