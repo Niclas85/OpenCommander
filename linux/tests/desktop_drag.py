@@ -16,6 +16,7 @@ import traceback
 from contextlib import ExitStack
 
 import pyatspi
+from gi.repository import GLib
 
 
 def command(*args, check=True):
@@ -37,26 +38,34 @@ def nodes(node):
         for child in node:
             if child is not None:
                 yield from nodes(child)
-    except (LookupError, RuntimeError):
+    except (GLib.Error, LookupError, RuntimeError):
         # GTK and Qt discard old accessibility objects as file lists refresh.
         return
 
 
 def point(application, name):
+    visible_text = set()
+
     def find():
         for app in pyatspi.Registry.getDesktop(0):
             if app and application.casefold() in app.name.casefold():
                 for node in nodes(app):
                     try:
-                        if node.name == name and node.getState().contains(pyatspi.STATE_SHOWING):
+                        label = node.name
+                        if label and node.getState().contains(pyatspi.STATE_SHOWING):
+                            visible_text.add(label)
+                        if label == name and node.getState().contains(pyatspi.STATE_SHOWING):
                             box = node.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
                             if box.width > 0 and box.height > 0 and box.x >= 0 and box.y >= 0:
                                 return box.x + min(24, box.width // 2), box.y + box.height // 2
-                    except (LookupError, RuntimeError, NotImplementedError):
+                    except (GLib.Error, LookupError, RuntimeError, NotImplementedError):
                         continue
         return None
 
-    return until(f'{name!r} in {application}', find)
+    try:
+        return until(f'{name!r} in {application}', find)
+    except AssertionError as error:
+        raise AssertionError(f'{error}. Visible labels: {sorted(visible_text)[:80]}') from error
 
 
 def window(title):
