@@ -243,6 +243,16 @@ class FileTable(QTableView):
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.context_menu)
 
+    def minimumSizeHint(self):
+        size = super().minimumSizeHint()
+        if os.name == 'nt':
+            row_height = self.verticalHeader().defaultSectionSize()
+            controls_height = (self.horizontalHeader().sizeHint().height()
+                               + self.horizontalScrollBar().sizeHint().height()
+                               + 2 * self.frameWidth())
+            size.setHeight(max(size.height(), row_height + controls_height))
+        return size
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
         header = self.horizontalHeader()
@@ -1312,6 +1322,11 @@ class MainWindow(QMainWindow):
         file_scroll = QScrollArea()
         file_scroll.setWidgetResizable(True)
         file_scroll.setWidget(split)
+        if os.name == 'nt':
+            # Leave enough room to scroll a complete file row into view when the
+            # transfer pane and the docked history are open in a short window.
+            row_height = self.panes[0].table.verticalHeader().defaultSectionSize()
+            file_scroll.setMinimumHeight(row_height + row_height // 2)
         self.content_splitter.addWidget(file_scroll)
         self.transfer_area = QWidget()
         transfer_layout = QVBoxLayout(self.transfer_area)
@@ -1544,7 +1559,10 @@ class MainWindow(QMainWindow):
         else:
             height = header
         total = self.content_splitter.height()
-        height = max(header, min(height, total // 2, total - 100))
+        file_height = 100
+        if os.name == 'nt' and not self.settings.contains('transfer_panel_height'):
+            file_height = self.content_splitter.widget(0).widget().minimumSizeHint().height()
+        height = max(header, min(height, total // 2, total - file_height))
         self.content_splitter.setSizes([total - height, height])
 
     def pause_transfers(self):

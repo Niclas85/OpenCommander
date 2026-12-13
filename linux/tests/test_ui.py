@@ -4651,6 +4651,45 @@ def test_transfers_default_to_single_rows_and_panel_height_stays_adjustable(wind
     window.transfers.clear_completed()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows compact pane sizing')
+def test_small_window_keeps_file_rows_scrollable_with_transfers_and_history(tmp_path, app, monkeypatch):
+    from PySide6.QtCore import QPoint
+
+    source_dir, destination = tmp_path / 'Left', tmp_path / 'Right'
+    source_dir.mkdir()
+    destination.mkdir()
+    monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
+    window = MainWindow(tmp_path / 'state', source_dir, destination)
+    window.show()
+    left, right = window.panes
+    try:
+        window.resize(790, 520)
+        for index in range(3):
+            source = source_dir / f'Compact-{index}.txt'
+            source.write_text(f'Compact transfer {index}')
+            window.transfer(False, [source], destination)
+            wait(app, lambda: len(window.engine.history) == index + 1 and not window.busy)
+            assert (destination / source.name).read_bytes() == source.read_bytes()
+        window.toggle_history()
+        wait(app, lambda: left.proxy.rowCount() == right.proxy.rowCount() == 3)
+        app.processEvents()
+        assert window.history_dock.isVisible() and window.transfers.body.isVisible()
+
+        file_scroll = window.content_splitter.widget(0)
+        for pane in (left, right):
+            table = pane.table
+            first_row = table.visualRect(pane.proxy.index(0, 0))
+            assert table.viewport().rect().contains(first_row.topLeft())
+            assert table.viewport().height() >= first_row.height() > 0
+            center = table.viewport().mapTo(file_scroll.widget(), first_row.center())
+            file_scroll.ensureVisible(center.x(), center.y(), 0, first_row.height() // 2 + 1)
+            app.processEvents()
+            row_in_scroll = first_row.translated(table.viewport().mapTo(file_scroll.viewport(), QPoint()))
+            assert file_scroll.viewport().rect().intersected(row_in_scroll).height() == first_row.height()
+    finally:
+        window.close()
+
+
 def test_terminal_cloud_auth_error_does_not_save_or_mount(window, app, monkeypatch):
     from opencommander import online_ui
     window.online_locations()
