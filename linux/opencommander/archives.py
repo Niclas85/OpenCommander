@@ -294,7 +294,7 @@ def extraction_layout(entries, members, flatten):
     return layout
 
 
-def extract_payload(path, payload, members, *, check, report, flatten=False, expected=None):
+def extract_payload(path, payload, members, *, check, report, flatten=False, expected=None, sync=False):
     """Write a validated archive selection to an empty private directory."""
     check()
     with archive_snapshot(path, expected) as (archive, _):
@@ -327,6 +327,9 @@ def extract_payload(path, payload, members, *, check, report, flatten=False, exp
                         raise SafetyError('Archive size mismatch')
                     stream.write(block)
                     report(len(block), entry.filename)
+                if sync:
+                    stream.flush()
+                    os.fsync(stream.fileno())
                 if total != entry.file_size:
                     raise SafetyError('Archive size mismatch')
     check()

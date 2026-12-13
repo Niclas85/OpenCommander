@@ -44,7 +44,7 @@ class TransferStore:
 
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False,
                drop=None, exports=None, drive_files=None, drive_folders=None, native_move=False, target_config=None,
-               replacements=None, archive=None):
+               replacements=None, archive=None, extraction=None):
         job = dict(id=uuid.uuid4().hex, created=time.time(), status='queued',
                    sources=[os.path.abspath(path) for path in paths],
                    directory=os.path.abspath(directory), conflict=conflict,
@@ -60,6 +60,8 @@ class TransferStore:
             job['sources'] = [source]
             if archive.get('replace') is not None:
                 job['replacements'] = {source: archive['replace']}
+        if extraction is not None:
+            job['extraction'] = extraction
         if exports:
             job['exports'] = exports
         if drive_files:

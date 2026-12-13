@@ -382,7 +382,9 @@ def test_repeating_copy_action_resumes_failed_job_instead_of_waiting_behind_itse
     import errno
     from opencommander.operations import FileEngine
     source,target=window.panes
-    source.table.selectRow(0);window.activate(source)
+    selection = QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows
+    source.table.selectionModel().select(source.proxy.index(0, 0), selection)
+    window.activate(source)
     original=FileEngine.publish
     attempted=[]
     def fail_once(engine,*args,**kwargs):
@@ -397,7 +399,9 @@ def test_repeating_copy_action_resumes_failed_job_instead_of_waiting_behind_itse
     identifier=jobs[0]['id'];payload=Path(jobs[0]['roots'][0]['staging'])/'payload'
     inode=payload.stat().st_ino
     wait(app,lambda:source.proxy.rowCount()==1)
-    source.table.selectRow(0);window.actions['copy'].trigger()
+    source.table.selectionModel().select(source.proxy.index(0, 0), selection)
+    assert source.selected()[0].path == source.directory / 'Grüße.txt'
+    window.actions['copy'].trigger()
     wait(app,lambda:done.count()==2)
     assert done.at(1)[0] is None and not window.engine.transfers.jobs()
     assert list(window.transfers.cards)==[identifier]
@@ -5785,6 +5789,180 @@ def test_online_zip_upload_recovers_after_app_restart(window, app, monkeypatch, 
         assert (target.read_bytes() if target.exists() else None) == previous_bytes
         assert original.read_bytes() == b'Edited after the archive was prepared'
         assert not list(folder.glob('.OpenCommanderTransfer-*'))
+    finally:
+        restarted.close()
+        wait(app, lambda: not restarted.isVisible(), timeout=10)
+        restarted.deleteLater()
+
+
+@pytest.mark.parametrize('case', ['local_restart', 'online_restart', 'cancel_after_publish', 'changed_folder',
+                                  'changed_payload', 'all_failed'])
+def test_extraction_to_online_destination_preserves_queue_and_undo(window, app, monkeypatch, case):
+    from hashlib import sha256
+    from io import BytesIO
+    from types import SimpleNamespace
+    import subprocess
+    import threading
+    import zipfile
+    from opencommander import archive_download, cloud_trash, extract_upload, online_ui, resumable_copy, transfer_store, ui
+    from opencommander.filesystem import Entry
+    from opencommander.operations import Cancelled, FileEngine
+
+    left, right = window.panes
+    destination_profile = dict(id='oc_output', kind='onedrive', name='Cloud target')
+    source_profile = dict(id='oc_input', kind='dropbox', name='Cloud source')
+    mount = online_ui.mount_path(window.state_dir, destination_profile['id'])
+    source_mount = online_ui.mount_path(window.state_dir, source_profile['id'])
+    online_source = case == 'online_restart'
+    window.online_profiles = [destination_profile, source_profile] if online_source else [destination_profile]
+    window.save_online_profiles()
+    destination = mount / 'Output'
+    destination.mkdir(parents=True)
+    right.directory = destination
+    archive = (source_mount if online_source else left.directory) / 'Übung.zip'
+    data = BytesIO()
+    with zipfile.ZipFile(data, 'w') as container:
+        container.writestr('A.txt', 'published first')
+        container.writestr('Folder.v1/B.txt', 'queued bytes')
+        container.writestr('Folder.v1/Empty/', '')
+    archive_bytes = data.getvalue() if case != 'all_failed' else b'not a ZIP'
+
+    local_mount = transfer_store.mount_identity
+    identity = dict(root=str(mount), filesystem='fuse.rclone', device='oc_output:')
+
+    def mount_for(path):
+        return identity if Path(path).is_relative_to(mount) else local_mount(path)
+
+    monkeypatch.setattr(transfer_store, 'mount_identity', mount_for)
+    monkeypatch.setattr(resumable_copy, 'mount_identity', mount_for)
+    existing = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path).is_relative_to(mount) or existing(path))
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: mount)
+    parent = dict(Name='Output', Path='Output', ID='folder', IsDir=True, Size=-1)
+    archives = dict(Name=archive.name, Path=archive.name, ID='source', IsDir=False, Size=len(archive_bytes),
+                    Hashes={'sha256': sha256(archive_bytes).hexdigest()})
+    # The provider sees a conflicting folder which the mount's directory cache does not show.
+    rows = {'oc_output:': [parent], 'oc_output:Output': [dict(Name='FOLDER.V1')], 'oc_input:': [archives]}
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda command, *_args, **_kwargs: rows[command[-1]])
+    if online_source:
+        config = online_ui.private_config(window.state_dir)
+        config.write_text('[oc_input]\ntype = dropbox\n')
+        digest = cloud_trash.configuration_digest(config, 'oc_input:', 'dropbox')
+        left.directory = source_mount
+        left.model.replace([Entry(archive.name, archive, False, len(archive_bytes),
+                                  cloud_stamp=cloud_trash.selection_stamp(digest, archives))])
+        downloads = []
+
+        class Fetch:
+            def __init__(self, command, *, stdout, **_kwargs):
+                downloads.append(command[-1])
+                stdout.write(archive_bytes)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def poll(self):
+                return 0
+
+            returncode = 0
+
+        monkeypatch.setattr(archive_download, 'subprocess', SimpleNamespace(Popen=Fetch, DEVNULL=subprocess.DEVNULL))
+    else:
+        archive.write_bytes(archive_bytes)
+        left.refresh()
+        wait(app, lambda: any(entry.path == archive for entry in left.model.entries))
+
+    held = threading.Event()
+    report = FileEngine.report_transfer
+    cancel = case == 'cancel_after_publish'
+
+    def hold(engine, phase, name=''):
+        report(engine, phase, name)
+        if not held.is_set() and (phase, name) == (('verifying', 'A.txt') if cancel else ('publishing', 'Folder.v1')):
+            held.set()
+            assert engine.cancel.wait(5)
+            engine.check_cancel()
+
+    monkeypatch.setattr(FileEngine, 'report_transfer', hold)
+    row = next(row for row in range(left.proxy.rowCount()) if left.entry_at(left.proxy.index(row, 0)).path == archive)
+    left.table.selectionModel().select(left.proxy.index(row, 0), QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+    window.activate(left)
+    finished = QSignalSpy(window.operation_finished)
+    window.actions['extract'].trigger()
+    if case == 'all_failed':
+        wait(app, lambda: finished.count() == 1)
+        job, = window.engine.transfers.jobs()
+        operation, = window.engine.history
+        assert job['status'] == 'blocked' and not operation['records'] and not window.engine.can_undo
+        assert len(operation['archive_failures']) == 1 and archive.name in operation['archive_failures'][0]
+        window.transfers.cards[job['id']].cancel.click()
+        wait(app, lambda: finished.count() == 2)
+        assert not window.engine.transfers.jobs() and not extract_upload.workspace(window.engine, job).exists()
+        assert window.engine.history == [operation] and not list(destination.iterdir())
+        return
+    wait(app, held.is_set)
+    job, = window.engine.transfers.jobs()
+    assert len(job['extraction']['artifacts']) == 2 and (destination / 'A.txt').read_text() == 'published first'
+    assert 'extracted-uploads' not in window.transfers.cards[job['id']].route.text()
+    private = extract_upload.workspace(window.engine, job)
+    if cancel:
+        window.transfers.cards[job['id']].cancel.click()
+        wait(app, lambda: finished.count() == 1)
+        assert isinstance(finished.at(0)[0], Cancelled) and not private.exists()
+        assert not list(destination.glob('Folder*'))
+        window.actions['undo'].trigger()
+        wait(app, lambda: finished.count() == 2)
+        assert finished.at(1)[0] is None and not (destination / 'A.txt').exists()
+        assert archive.read_bytes() == archive_bytes
+        return
+
+    if online_source:
+        # The copied outputs are sealed. Disconnecting the source must not reread it.
+        window.online_profiles = [destination_profile]
+        window.save_online_profiles()
+    window.close()
+    wait(app, lambda: not window.isVisible(), timeout=10)
+    saved = window.engine.transfers.get(job['id'])
+    assert saved['status'] == 'paused' and saved['roots'][0]['status'] == 'done'
+    if not online_source:
+        archive.write_bytes(b'changed after extraction')
+    if case == 'changed_folder':
+        parent['ID'] = 'different_folder'
+    elif case == 'changed_payload':
+        pending = next(Path(path) for path in saved['sources'] if Path(path).is_dir())
+        (pending / 'B.txt').write_bytes(b'changed private payload')
+
+    restarted = MainWindow(window.state_dir, left.directory, destination)
+    restarted.show()
+    try:
+        blocked = case in ('changed_folder', 'changed_payload')
+        if blocked:
+            wait(app, lambda: job['id'] in restarted.transfers.cards and restarted.transfers.cards[job['id']].state == 'blocked')
+            assert private.exists() and not list(destination.glob('Folder*'))
+            if case == 'changed_payload':
+                assert 'Extracted data changed' in restarted.transfers.cards[job['id']].error
+            parent['ID'] = 'folder'
+            restarted.transfers.cards[job['id']].cancel.click()
+        wait(app, lambda: not restarted.busy and not restarted.engine.transfers.jobs(), timeout=10)
+        assert not private.exists()
+        if not blocked:
+            published = destination / 'Folder.v1 (2)'
+            assert (published / 'B.txt').read_bytes() == b'queued bytes' and (published / 'Empty').is_dir()
+            assert not (destination / 'Folder.v1').exists()
+        assert not list(destination.glob('.OpenCommanderTransfer-*'))
+        operation, = restarted.engine.history
+        assert operation['label'] == 'extract' and operation['inputs'] == [str(archive)]
+        assert all(record['source'] == str(archive) and record['snapshot'] for record in operation['records'])
+        done = QSignalSpy(restarted.operation_finished)
+        restarted.actions['undo'].trigger()
+        wait(app, lambda: done.count() == 1)
+        assert done.at(0)[0] is None and not (destination / 'A.txt').exists() and not list(destination.glob('Folder*'))
+        if online_source:
+            assert downloads == ['oc_input:Übung.zip']
     finally:
         restarted.close()
         wait(app, lambda: not restarted.isVisible(), timeout=10)

@@ -90,6 +90,10 @@ def resources(job):
         sources += [(Path(p), False) for p in job['archive']['inputs']]
     targets = [Path(job['directory']) / Path(p).name for p in job['sources']]
     targets += [Path(root['target']) for root in job.get('roots') or [] if root.get('target')]
+    if extraction := job.get('extraction'):
+        if 'artifacts' not in extraction:
+            sources += [(Path(p), False) for p in extraction['inputs']]
+            targets.append(Path(job['directory']))
     paths = sources + [(p, True) for p in targets]
     return paths + [(reservation_path(p), write) for p, write in paths]
 
@@ -152,7 +156,8 @@ class TransferCard(QFrame):
         self.forget.clicked.connect(lambda: manager.forget_finished(job['id']))
         layout.addLayout(top)
         route = (', '.join(job['archive']['inputs']) + ' → ' + str(Path(job['directory']) / job['archive']['name'])
-                 if job.get('archive') else ', '.join(job['sources']) + ' → ' + job['directory'])
+                 if job.get('archive') else ', '.join(job.get('extraction', {}).get('inputs', job['sources'])) +
+                 ' → ' + job['directory'])
         self.route = QLabel(route)
         self.route.setTextFormat(Qt.PlainText)
         self.route.setWordWrap(True)
@@ -214,14 +219,14 @@ class TransferCard(QFrame):
             'cancelling': ('Abbruch angefordert · warte auf Dateizugriff / Bereinigung', 'Cancel requested · waiting for file access / cleanup'),
             'cancelled': ('Abgebrochen', 'Cancelled'), 'blocked': ('Angehalten – Fehler · Details unten', 'Stopped – error · details below'),
             'complete': ('Abgeschlossen', 'Completed')}
-        kind = (self.manager.window.tr_key('zip') if self.job.get('archive') else
-                ('Verschieben' if self.job.get('move') else 'Kopieren') if de else
-                ('Move' if self.job.get('move') else 'Copy'))
-        name = ', '.join(Path(p).name for p in self.job['sources'])
+        kind = self.manager.window.tr_key('extract' if self.job.get('extraction') else 'zip' if self.job.get('archive')
+                                          else 'move' if self.job.get('move') else 'copy')
+        sources = self.job.get('extraction', {}).get('inputs', self.job['sources'])
+        name = ', '.join(Path(p).name for p in sources)
         state = states[self.state][0 if de else 1]
         minimized = self.minimize.isChecked()
-        if minimized and len(self.job['sources']) > 1:
-            name = Path(self.job['sources'][0]).name + f' · {len(self.job["sources"])} ' + ('Elemente' if de else 'items')
+        if minimized and len(sources) > 1:
+            name = Path(sources[0]).name + f' · {len(sources)} ' + ('Elemente' if de else 'items')
         if minimized and self.state == 'blocked':
             state = 'Angehalten – Fehler · Details öffnen' if de else 'Stopped – error · open details'
         if self.title.property('transferState') != self.state:
@@ -258,10 +263,12 @@ class TransferCard(QFrame):
             phase = value['phase']
             percent = 100 if self.state == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
             elapsed = self.previous_elapsed + (time.monotonic() - self.started if self.started else 0)
-            self.progress.setRange(0, 0 if phase in ('planning', 'exporting') and self.state == 'running' else 100)
+            self.progress.setRange(0, 0 if phase in ('planning', 'exporting', 'extracting_archive') and self.state == 'running' else 100)
             self.progress.setValue(percent)
             phases = {'planning': ('Dateien und Größe ermitteln', 'Counting files and size'),
                       'compressing': ('ZIP erstellen', 'Creating ZIP'),
+                      'downloading_archive': ('Archiv herunterladen', 'Downloading archive'),
+                      'extracting_archive': ('Archiv entpacken', 'Extracting archive'),
                       'exporting': ('Google-Drive-Dateien exportieren', 'Exporting Google Drive files'),
                       'resuming': ('Gespeicherten Stand prüfen · kein erneutes Kopieren', 'Checking saved progress · not copying again'),
                       'checking_partial': ('Angefangene Datei prüfen', 'Checking partial file'),
@@ -279,7 +286,7 @@ class TransferCard(QFrame):
             details = (f'{label} · {percent}% · {human_size(count)} / {human_size(total)} · '
                            f'{value["files_done"]} / {value["files_total"]} {"Dateien" if de else "files"}\n'
                            f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {clock(elapsed)} · {human_size(rate)}/s{eta}\n{value["name"]}')
-            if phase == 'exporting':
+            if phase in ('exporting', 'extracting_archive'):
                 details = f'{label} · {human_size(count)} · {value["files_done"]} {"Dateien" if de else "files"}\n{value["name"]}'
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label}')
@@ -663,7 +670,8 @@ class TransferOverview(QWidget):
             prior = [c for c in self.cards.values() if c is not card and c.state not in ('complete', 'cancelled')
                      and (c.job['created'] < card.job['created'] or c.job['id'] in self.active)]
             blockers = [c for c in prior if conflicts(card.reserved, c.reserved)]
-            card.blocked_by = tuple(', '.join(Path(p).name for p in c.job['sources']) + ' [' + c.job['id'][:8] + ']' for c in blockers)
+            card.blocked_by = tuple(', '.join(Path(p).name for p in c.job.get('extraction', {}).get('inputs', c.job['sources']))
+                                    + ' [' + c.job['id'][:8] + ']' for c in blockers)
             if blockers:
                 card.state = 'waiting'
                 continue
@@ -728,7 +736,11 @@ class TransferOverview(QWidget):
             card.metrics = saved.get('progress') or card.metrics
         else:
             w.settings.remove('transfer_minimized/' + identifier)
-            card.error = str(error) if error and not isinstance(error, Cancelled) else '\n'.join(value.get('warnings', [])) if isinstance(value, dict) else ''
+            card.error = ''
+            if error and not isinstance(error, Cancelled):
+                card.error = str(error)
+            elif isinstance(value, dict):
+                card.error = '\n'.join(value.get('warnings', []) + value.get('archive_failures', []))
         card.engine.metrics_report = lambda _: None
         card.engine.progress = lambda *_: None
         self.active.pop(identifier, None)

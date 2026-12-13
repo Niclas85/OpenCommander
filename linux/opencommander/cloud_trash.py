@@ -166,15 +166,19 @@ def provider_command(scope):
             '--contimeout', '5s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
 
 
-def fresh_stamp(scope, parent, name, cancel, *, allow_missing=False):
+def fresh_rows(scope, parent, cancel):
     command = provider_command(scope) + ['lsjson', '--no-mimetype', *listing_flags(scope['kind']),
                                          '--', scoped_remote(scope, parent)]
     try:
-        rows = cloud_listing.query(command, cancel, time.monotonic() + 25, environment=environment())
+        return cloud_listing.query(command, cancel, time.monotonic() + 25, environment=environment())
     except RuntimeError:
         if cancel.is_set():
             raise Cancelled('Cancelled') from None
         raise
+
+
+def fresh_stamp(scope, parent, name, cancel, *, allow_missing=False):
+    rows = fresh_rows(scope, parent, cancel)
     key = unicodedata.normalize('NFC', name).casefold()
     matches = [row for row in rows if isinstance(row.get('Name'), str) and
                unicodedata.normalize('NFC', row['Name']).casefold() == key]
@@ -184,6 +188,26 @@ def fresh_stamp(scope, parent, name, cancel, *, allow_missing=False):
     if stamp is None:
         raise SafetyError(CHANGED)
     return list(stamp[1:])
+
+
+def directory_scope(main, profile, directory, cancel):
+    relative = directory.relative_to(root_for(main, profile)).as_posix()
+    folder = relative_path(relative) if relative != '.' else ''
+    scope = dict(remote_scope(main, profile), folder=folder)
+    if folder:
+        parent, _, name = folder.rpartition('/')
+        stamp = fresh_stamp(scope, parent, name, cancel)
+        if stamp[1] is not True:
+            raise SafetyError(CHANGED)
+        scope['folder_id'] = stamp[0]
+    return scope
+
+
+def verify_directory(scope, cancel):
+    if folder := scope['folder']:
+        parent, _, name = folder.rpartition('/')
+        if fresh_stamp(scope, parent, name, cancel)[:2] != [scope['folder_id'], True]:
+            raise SafetyError(CHANGED)
 
 
 def execute(main, profile, entries, engine):

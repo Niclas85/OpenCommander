@@ -15,9 +15,10 @@ from .transfer_store import verify_drop
 
 
 DOWNLOAD_FAILED = 'Online-Archiv konnte nicht geladen werden. / Could not download the online archive.'
+READ_ERRORS = (OSError, ValueError, RuntimeError, SafetyError, BadZipFile, ArchiveError)
 
 
-def download(main, profile, entry, target, engine):
+def listed_version(main, profile, entry):
     scope = cloud_trash.remote_scope(main, profile)
     config = Path(scope['config'])
     identity_remote = remote_for(profile, '')
@@ -30,17 +31,25 @@ def download(main, profile, entry, target, engine):
     if cloud_trash.configuration_digest(config, identity_remote, scope['kind']) != stamp[0]:
         raise SafetyError(cloud_trash.CHANGED)
     relative = cloud_trash.relative_path(entry.path.relative_to(root_for(main, profile)).as_posix())
-    parent, _, name = relative.rpartition('/')
-    if name != entry.name:
+    if relative.rsplit('/', 1)[-1] != entry.name:
         raise SafetyError(cloud_trash.CHANGED)
+    return dict(scope=scope, identity_remote=identity_remote, relative=relative, stamp=list(stamp),
+                profile=profile['id'], external=bool(profile.get('external')))
+
+
+def download(version, target, engine, *, still_selected=lambda: True):
+    scope, stamp, relative = version['scope'], version['stamp'], version['relative']
+    parent, _, name = relative.rpartition('/')
 
     def check_version():
         engine.check_cancel()
-        if (cloud_trash.location(main, entry.path) != profile or
+        if (not still_selected() or
                 cloud_trash.fresh_stamp(scope, parent, name, engine.cancel) != list(stamp[1:])):
             raise SafetyError(cloud_trash.CHANGED)
-        if profile.get('external') and cloud_trash.configuration_digest(config, identity_remote, scope['kind']) != stamp[0]:
-            raise SafetyError(cloud_trash.CHANGED)
+        if version['external']:
+            digest = cloud_trash.configuration_digest(Path(scope['config']), version['identity_remote'], scope['kind'])
+            if digest != stamp[0]:
+                raise SafetyError(cloud_trash.CHANGED)
 
     check_version()
     size = stamp[3]
@@ -97,11 +106,12 @@ def extract(main, profile, entries, directory, binding, engine):
                 validate_component(entry.name)
                 with tempfile.TemporaryDirectory(prefix='opencommander-online-archive-') as cache:
                     local = Path(cache) / entry.name
-                    download(main, profile, entry, local, engine)
+                    version = listed_version(main, profile, entry)
+                    download(version, local, engine, still_selected=lambda: cloud_trash.location(main, entry.path) == profile)
                     engine.extract_zip(local, directory, drop=binding, operation=operation, original=entry.path)
             except Cancelled:
                 raise
-            except (OSError, ValueError, RuntimeError, SafetyError, BadZipFile, ArchiveError) as error:
+            except READ_ERRORS as error:
                 failures.append(f'{entry.name} · {error}')
                 if len(entries) == 1:
                     raise

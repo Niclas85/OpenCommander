@@ -21,6 +21,7 @@ import tempfile
 import threading
 import time
 import uuid
+import unicodedata
 import zipfile
 
 
@@ -119,8 +120,12 @@ def remove_tree(path: Path):
         path.unlink()
 
 
-def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, root_name=None) -> str:
+def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, root_name=None,
+                content_only=False) -> str:
     digest = hashlib.sha256()
+
+    def normalized(name):
+        return unicodedata.normalize('NFC', name) if content_only else name
 
     def field(value):
         data = str(value).encode('utf-8', 'surrogateescape')
@@ -130,15 +135,18 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ro
         if check:
             check()
         info = item.lstat()
-        field(name)
-        values = (info.st_dev, info.st_mode, info.st_mtime_ns) if ignore_inode else (
-            info.st_dev, info.st_ino, info.st_mode, info.st_mtime_ns)
+        field(normalized(name))
+        if content_only:
+            values = (stat.S_IFMT(info.st_mode),)
+        else:
+            values = (info.st_dev, info.st_mode, info.st_mtime_ns) if ignore_inode else (
+                info.st_dev, info.st_ino, info.st_mode, info.st_mtime_ns)
         for value in values:
             field(value)
         if stat.S_ISLNK(info.st_mode) or (os.name == 'nt' and item.is_junction()):
             field(os.readlink(item))
         elif stat.S_ISDIR(info.st_mode):
-            children = sorted(item.iterdir(), key=lambda p: p.name)
+            children = sorted(item.iterdir(), key=lambda p: normalized(p.name))
             field(len(children))
             for child in children:
                 visit(child, child.name)
@@ -187,12 +195,12 @@ def recorded_snapshot(record, path, check=None):
     raise SafetyError('Verification stopped: unsupported snapshot format.')
 
 
-def unique_path(directory: Path, name: str) -> Path:
+def unique_path(directory: Path, name: str, *, occupied=(), folder=False) -> Path:
     candidate = directory / name
+    stem, suffix = (name, '') if folder else (Path(name).stem, Path(name).suffix)
     number = 2
-    while exists(candidate):
-        p = Path(name)
-        candidate = directory / f'{p.stem} ({number}){p.suffix}'
+    while (occupied and unicodedata.normalize('NFC', candidate.name).casefold() in occupied) or exists(candidate):
+        candidate = directory / f'{stem} ({number}){suffix}'
         number += 1
     return candidate
 

@@ -428,14 +428,32 @@ def verify_mounts(guards):
         raise SafetyError(f'Laufwerk fehlt oder wurde ersetzt / Drive missing or replaced: {guard["path"]}')
 
 
+def new_operation(engine, job):
+    if extraction := job.get('extraction'):
+        operation = engine.begin('extract')
+        operation['inputs'] = extraction['inputs']
+        operation['archive_failures'] = extraction['failures']
+    elif archive := job.get('archive'):
+        operation = engine.begin('zip')
+        operation['inputs'] = archive['inputs']
+    else:
+        operation = engine.begin('move' if job.get('move') else 'copy')
+    return operation
+
+
 def _discard(engine, identifier):
+    from . import cloud_trash, extract_upload, google_documents, zip_upload
+
     job = engine.transfers.get(identifier)
     if job is None:
         return
-    if any(root.get('staging') for root in job.get('roots') or []):
+    extraction = job.get('extraction')
+    if any(root.get('staging') and root['status'] != 'done' for root in job.get('roots') or []):
         for guard in job['guards']:
             if guard['path'] == job['directory'] and not same_volume(guard['mount'], mount_identity(guard['path'])):
                 raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
+        if extraction is not None:
+            cloud_trash.verify_directory(extraction['scope'], engine.fork().cancel)
     for index, root in enumerate(job.get('roots') or []):
         if not root.get('staging') or root['status'] == 'done':
             continue
@@ -443,9 +461,7 @@ def _discard(engine, identifier):
         if root['status'] in ('published', 'renamed'):
             operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
             if operation is None:
-                operation = engine.begin('zip' if 'archive' in job else 'copy')
-                if 'archive' in job:
-                    operation['inputs'] = job['archive']['inputs']
+                operation = new_operation(engine, job)
             folder = root['source'] in job.get('drive_folders', {})
             if job.get('native_move') and (folder or root['source'] in job.get('exports', {})):
                 # A published Drive export still needs a verified Undo receipt.
@@ -453,6 +469,11 @@ def _discard(engine, identifier):
                 if folder and tree is None:
                     raise SafetyError('Google-Ordnerbeleg fehlt. / Google folder proof missing.')
                 native_destination(engine.fork(), job, index, root, operation, tree)
+            elif extraction is not None and not any(record['destination'] == root['target'] for record in operation['records']):
+                recovery = engine.fork()
+                target = Path(root['target'])
+                extract_upload.verify_payload(recovery, job, root['source'], target)
+                recovery.record(operation, extraction['artifacts'][root['source']]['origin'], target, 'copy')
             elif not any(record['destination'] == root['target'] for record in operation['records']):
                 # Cancellation must not spend hours hashing an already published
                 # folder. Retain its history, but never allow unverified undo.
@@ -469,9 +490,9 @@ def _discard(engine, identifier):
         if exists(stage / 'previous'):
             continue
         shutil.rmtree(stage, ignore_errors=False) if exists(stage) else None
-    from . import google_documents, zip_upload
     google_documents.clean_job(engine, job)
     zip_upload.clean(engine, job)
+    extract_upload.clean(engine, job)
     engine.transfers.delete(identifier)
 
 
@@ -487,8 +508,9 @@ def transfer(engine, identifier):
     engine.drive_tree = None
     try:
         engine.check_cancel()
-        from . import google_documents, google_relocation, zip_upload
+        from . import cloud_trash, extract_upload, google_documents, google_relocation, zip_upload
         archive = job.get('archive')
+        extraction = job.get('extraction')
         exports = job.get('exports', {})
         drive_folders = job.get('drive_folders', {})
         native_move = job.get('native_move') is True
@@ -512,6 +534,9 @@ def transfer(engine, identifier):
             zip_upload.verify_target(job, engine.cancel)
             if job['roots'] is None or any(root['status'] != 'done' for root in job['roots']):
                 zip_upload.prepare(engine, job)
+        if extraction is not None:
+            cloud_trash.verify_directory(extraction['scope'], engine.cancel)
+            extract_upload.prepare(engine, job)
         if job['roots'] is None:
             sources = selected_roots(job['sources'])
             if move:
@@ -544,9 +569,7 @@ def transfer(engine, identifier):
             store.save(job)
         operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
         if operation is None:
-            operation = engine.begin('zip' if archive is not None else 'move' if move else 'copy')
-            if archive is not None:
-                operation['inputs'] = archive['inputs']
+            operation = new_operation(engine, job)
             job['operation'] = operation['id']
         else:
             engine.bytes_done = 0
@@ -554,6 +577,8 @@ def transfer(engine, identifier):
             with engine.history_lock:
                 operation.pop('paused', None)
                 operation.pop('error', None)
+                if extraction is not None:
+                    operation['archive_failures'] = extraction['failures']
         engine.transfer_metrics = dict(phase='copying', name='', bytes_done=0,
             bytes_resumed=0,
             bytes_total=sum(root['size'] for root in job['roots']),
@@ -603,6 +628,8 @@ def transfer(engine, identifier):
             if root['status'] in ('publishing', 'renaming', 'source-moving'):
                 raise SafetyError(f'Unterbrochene Veröffentlichung prüfen / Inspect interrupted publication: {root["target"]}\n{root["staging"]}')
             read_source = source
+            if extraction is not None and root['status'] in ('pending', 'copying'):
+                extract_upload.verify_payload(engine, job, source, source)
             replacement = job.get('replacements', {}).get(str(source))
             export_proof = archive['proof'] if archive is not None else None
             drive_binding = job.get('drive_files', {}).get(str(source))
@@ -699,12 +726,21 @@ def transfer(engine, identifier):
                         if replacement[2:5] != current[2:5]:
                             raise ConflictChanged('ZIP-Ziel wurde geändert. / The ZIP destination changed.')
                         replacement = current
+                if extraction is not None:
+                    extract_upload.verify_payload(engine, job, source, stage / 'payload')
+                    target = extract_upload.publication_target(engine, job, source, directory)
+                    root['target'] = str(target)
                 root['status'] = 'publishing'
                 store.save(job)
                 replace = target != source and (replacement is not None or job['conflict'] == 'replace')
                 options = {'expected': replacement} if replacement is not None else {}
                 try:
                     backup = engine.publish(stage / 'payload', target, replace, **options)
+                except FileExistsError:
+                    if extraction is not None and exists(stage / 'payload'):
+                        root['status'] = 'copying'
+                        store.save(job)
+                    raise
                 except (Cancelled, ConflictChanged):
                     if (replacement is not None or archive is not None) and exists(stage / 'payload') and not exists(stage / 'previous'):
                         root['status'] = 'copying'
@@ -739,7 +775,9 @@ def transfer(engine, identifier):
             else:
                 record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
                 if record is None:
-                    engine.record(operation, target if archive is not None else source, target,
+                    origin = extraction['artifacts'][str(source)]['origin'] if extraction is not None else (
+                        target if archive is not None else source)
+                    engine.record(operation, origin, target,
                                   'move' if root['status'] == 'renamed' else 'copy', root.get('backup'), cancellable=True)
                     record = operation['records'][-1]
                 if replacement is not None and record['backup']:
@@ -758,6 +796,7 @@ def transfer(engine, identifier):
         engine.report_transfer('complete')
         google_documents.clean_job(engine, job)
         zip_upload.clean(engine, job)
+        extract_upload.clean(engine, job)
         store.delete(identifier)
         return operation
     except Cancelled:
@@ -768,6 +807,13 @@ def transfer(engine, identifier):
             discard(engine, identifier)
         raise
     except Exception as error:
+        failed_extraction = job.get('extraction')
+        if operation is None and failed_extraction and failed_extraction.get('failures') and not job['sources']:
+            operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
+            if operation is None:
+                operation = new_operation(engine, job)
+                job['operation'] = operation['id']
+            operation['archive_failures'] = failed_extraction['failures']
         job.update(status='blocked', error=str(error))
         job['last_error'] = str(error)
         job['errors'] = (job.get('errors', []) + [dict(time=time.time(), message=str(error))])[-20:]

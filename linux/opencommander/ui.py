@@ -1365,12 +1365,23 @@ class MainWindow(QMainWindow):
             return
         try:
             engine.check_cancel()
+            from . import cloud_trash
             from .online_ui import mount_profile, mount_path
             from .transfer_store import mount_identity
             archive = job.get('archive')
+            extraction = job.get('extraction')
             preparing = archive is not None and 'proof' not in archive
             profiles = job['profiles'] + (archive['profiles'] if preparing else [])
             guards = job['guards'] + (archive['guards'] if preparing else [])
+            if extraction is not None and 'artifacts' not in extraction:
+                profiles += extraction['profiles']
+                guards += extraction['guards']
+                for request in extraction['archives']:
+                    if version := request.get('version'):
+                        profile = cloud_trash.location(self, request['path'])
+                        if (profile is None or profile['id'] != version['profile'] or
+                                cloud_trash.remote_scope(self, profile) != version['scope']):
+                            raise SafetyError(cloud_trash.CHANGED)
             for required in {row['id']: row for row in profiles}.values():
                 profile = next((dict(row) for row in self.online_profiles if row['id'] == required['id']), None)
                 if profile is None or profile['kind'] != required['kind'] or profile.get('remote_directory', '') != required['remote_directory']:
@@ -2154,10 +2165,24 @@ class MainWindow(QMainWindow):
         self.prepare_extraction(archive, directory, members, expected=expected)
 
     def prepare_online_extraction(self, entries, profile, directory):
-        from .archive_download import extract
+        from .archive_download import extract, listed_version
+        from .cloud_trash import location
         from .transfer_store import drop_identity
         from .transfers_ui import reservation_path
 
+        target_profile = location(self, directory)
+        if target_profile is not None and not target_profile.get('external'):
+            def requests():
+                for entry in entries:
+                    try:
+                        version = listed_version(self, profile, entry)
+                    except SafetyError as error:
+                        yield dict(path=str(entry.path), error=str(error))
+                    else:
+                        yield dict(path=str(entry.path), version=version)
+
+            self.prepare_extraction_upload(requests, directory, target_profile)
+            return
         resources = [(entry.path, False) for entry in entries] + [(directory, True)]
 
         def check():
@@ -2188,13 +2213,26 @@ class MainWindow(QMainWindow):
 
     def prepare_extraction(self, archive, directory, members, *, expected=None, flatten=False, binding=None):
         from .archives import archive_identity
+        from .cloud_trash import location
         from .transfer_store import drop_identity
         from .transfers_ui import reservation_path
 
-        def check():
+        def checked_stamp():
             stamp = archive_identity(archive)
             if expected is not None and stamp != expected:
                 raise SafetyError(ARCHIVE_CHANGED)
+            return stamp
+
+        target_profile = location(self, directory)
+        if target_profile is not None and not target_profile.get('external'):
+            def requests():
+                return [dict(path=str(archive), members=members, expected=checked_stamp(), flatten=flatten)]
+
+            self.prepare_extraction_upload(requests, directory, target_profile, binding=binding)
+            return
+
+        def check():
+            stamp = checked_stamp()
             target = binding if binding and binding.get('directory') is not None else dict(
                 directory=drop_identity(directory, directory=True), sources={}, selection=True)
             resources = [(archive, False), (directory, True)]
@@ -2219,6 +2257,45 @@ class MainWindow(QMainWindow):
 
         task = Task(check)
         task.signals.result.connect(checked, Qt.QueuedConnection)
+        self.start_background(task)
+
+    def prepare_extraction_upload(self, requests, directory, profile, *, binding=None):
+        from . import cloud_trash
+        from .transfer_store import drop_identity, guards_for, verify_drop
+
+        def check():
+            if binding is not None:
+                verify_drop(binding, directory)
+            directory_stamp = drop_identity(directory, directory=True)
+            archives = list(requests())
+            source_guards = guards_for(row['path'] for row in archives if 'version' not in row and 'error' not in row)
+            source_profiles = self.transfer_mount_profiles(source_guards)
+            guards = guards_for((directory,))
+            profiles = self.transfer_mount_profiles(guards)
+            scope = cloud_trash.directory_scope(self, profile, directory, threading.Event())
+            if (cloud_trash.location(self, directory) != profile or not profiles or
+                    drop_identity(directory, directory=True) != directory_stamp):
+                raise SafetyError(cloud_trash.CHANGED)
+            return (guards, profiles, dict(inputs=[row['path'] for row in archives], archives=archives,
+                                           guards=source_guards, profiles=source_profiles, scope=scope))
+
+        def ready(value, error):
+            if self.closing:
+                return
+            if not error:
+                guards, profiles, extraction = value
+                try:
+                    job = self.engine.transfers.create([], directory, 'keep', guards, profiles, extraction=extraction)
+                except Exception as failure:
+                    error = failure
+                else:
+                    self.run_operation(None, transfer_id=job['id'])
+            if error:
+                self.status.setText(str(error))
+                self.operation_finished.emit(error)
+
+        task = Task(check)
+        task.signals.result.connect(ready, Qt.QueuedConnection)
         self.start_background(task)
 
     def undo(self, operation_id=None):

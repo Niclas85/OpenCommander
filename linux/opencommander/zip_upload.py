@@ -13,19 +13,9 @@ from .transfer_store import drop_identity, verify_drop
 
 
 def target_scope(main, profile, target, replace, cancel):
-    from .external_cloud import root_for
-
-    folder = target.parent.relative_to(root_for(main, profile)).as_posix()
-    folder = cloud_trash.relative_path(folder) if folder != '.' else ''
-    scope = dict(cloud_trash.remote_scope(main, profile), folder=folder)
-    if folder:
-        parent, _, name = folder.rpartition('/')
-        stamp = cloud_trash.fresh_stamp(scope, parent, name, cancel)
-        if stamp[1] is not True:
-            raise SafetyError(cloud_trash.CHANGED)
-        scope['folder_id'] = stamp[0]
+    scope = cloud_trash.directory_scope(main, profile, target.parent, cancel)
     if replace:
-        stamp = cloud_trash.fresh_stamp(scope, folder, target.name, cancel)
+        stamp = cloud_trash.fresh_stamp(scope, scope['folder'], target.name, cancel)
         if stamp[1] is not False:
             raise SafetyError(cloud_trash.CHANGED)
         scope['replacement'] = stamp
@@ -35,13 +25,9 @@ def target_scope(main, profile, target, replace, cancel):
 def verify_target(job, cancel, *, name=None, replacement=False):
     archive = job['archive']
     scope = archive['scope']
-    folder = scope['folder']
-    if folder:
-        parent, _, folder_name = folder.rpartition('/')
-        if cloud_trash.fresh_stamp(scope, parent, folder_name, cancel)[:2] != [scope['folder_id'], True]:
-            raise SafetyError(cloud_trash.CHANGED)
+    cloud_trash.verify_directory(scope, cancel)
     if name is not None:
-        stamp = cloud_trash.fresh_stamp(scope, folder, name, cancel, allow_missing=not replacement)
+        stamp = cloud_trash.fresh_stamp(scope, scope['folder'], name, cancel, allow_missing=not replacement)
         if replacement and stamp != scope['replacement']:
             raise SafetyError(cloud_trash.CHANGED)
         if not replacement and stamp is not None:
