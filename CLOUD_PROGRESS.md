@@ -6,7 +6,7 @@ Stand 13. Dezember 2026. Arbeitsbranch `codex/linux-macos-parity`. Veröffentlic
 
 | Register | Gesamt | Bestanden oder nachgestellt ohne Fehler | Fehlgeschlagen | Offen | Blockiert |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Linux-Abnahme | 191 | 33 | 3 | 98 | 57 |
+| Linux-Abnahme | 191 | 34 | 3 | 97 | 57 |
 | Mac-Regressionsbefunde unter Linux | 300 | 3 | 0 | 172 | 125 |
 
 Die Zahlen enthalten bestätigte frühere Ergebnisse. Für jeden Fall steht der tatsächlich geprüfte Build im [Abnahmeregister](docs/linux-abnahmefaelle.csv). Die [Regressionsliste](docs/linux-mac-regressions-nachtest.csv) übernimmt eine Blockade nur, wenn alle zugeordneten Linux-Fälle blockiert sind. Teilnachweise lassen die volle Abnahme offen.
@@ -25,9 +25,11 @@ Die Zahlen enthalten bestätigte frühere Ergebnisse. Für jeden Fall steht der 
 
 - **REC-01 und JOB-05**. Automatische Fortsetzung eines beendeten Kopierauftrags mit Prüfung des gespeicherten Präfixes und zwei Aufträgen mit unabhängigen Reservierungen am finalen Paket nachgewiesen. FILE-05 hat einen lokalen Tastatur-Teilnachweis. FILE-06 besteht zusätzlich am 255-Byte-Namenslimit.
 
+- **SAFE-02**. Isolierte Installation von rclone 1.75.2 und Abbruch bei falscher Prüfsumme oder fehlerhaftem Download geprüft. Die vorhandene geprüfte Laufzeit blieb bytegleich.
+
 ## Belege und CI
 
-Die Cloud-Belege liegen in diesem Auftrag unter `/workspace/shared/downloads/opencommander-abnahme-2026-12-13`. Enthalten sind SHA256SUMS, Smoke-JSON, App-Screenshots, Desktop-Berichte und Pytest-Logs. Der [vorhandene Ubuntu-Job am Ausgangscommit](https://github.com/Niclas85/OpenCommander/actions/runs/49121247739/job/151102832809) meldet den Paketbuild, Pytest und das separate Zielvolume als erfolgreich. SFTP, Orte-Drag und Installation enthielten Fehler. Der [ergänzende Ubuntu-Job](https://github.com/Niclas85/OpenCommander/actions/runs/49124443066/job/151112891211) bestätigt Build und X11-Start. Der End-to-End-SFTP-Schritt schlug in diesem Lauf fehl und bestand im neueren Job. GitHub leitet den Artefaktabruf an `productionresultssa1.blob.core.windows.net` weiter. Der Zugriff ist derzeit in der laufenden Umgebung blockiert und wurde als eng begrenzte Ergänzung im Entwurf gespeichert.
+Die Cloud-Belege liegen in diesem Auftrag unter `/workspace/shared/downloads/opencommander-abnahme-2026-12-13`. Enthalten sind SHA256SUMS, Smoke-JSON, App-Screenshots, Desktop-Berichte und Pytest-Logs. Der [vorhandene Ubuntu-Job am Ausgangscommit](https://github.com/Niclas85/OpenCommander/actions/runs/49121247739/job/151102832809) meldet den Paketbuild, Pytest und das separate Zielvolume als erfolgreich. SFTP, Orte-Drag und Installation enthielten Fehler. Der [ergänzende Ubuntu-Job](https://github.com/Niclas85/OpenCommander/actions/runs/49124443066/job/151112891211) bestätigt Build und X11-Start. Der End-to-End-SFTP-Schritt schlug in diesem Lauf fehl und bestand im neueren Job. Der neuere Ubuntu-Job bestätigt auch das separate Zielvolume, Medien und native Archiv-Drags. Er meldet weiterhin Fehler bei Orte-Drag und Benutzerinstallation. Der abschliessende Pytest-Schritt war bei der letzten Statusabfrage noch aktiv. GitHub leitet den Artefaktabruf an `productionresultssa1.blob.core.windows.net` weiter. Der Zugriff ist derzeit in der laufenden Umgebung blockiert und wurde als eng begrenzte Ergänzung im Entwurf gespeichert.
 
 ## Nächster Arbeitsschritt
 
