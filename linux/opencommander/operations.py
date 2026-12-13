@@ -1180,6 +1180,44 @@ class FileEngine:
         record['reverted'] = True
         self.save()
 
+    def _undo_provider_local_replacement(self, record, source, target, backup):
+        from .cloud_trash import mounted_move_file_receipt
+        from .resumable_copy import mount_completed_provider_move
+        from .windows_native import locked_undo_backup
+
+        saved = record['provider_local_replace']
+        main = mount_completed_provider_move(self, [saved['profile']])
+        expected = saved['receipt']
+        cloud_backup = Path(record['source_backup'])
+        backup_proof = {'digest': record['backup_digest'], 'identity': record['backup_identity']}
+
+        def verify_cloud(*, allow_backup):
+            original = mounted_move_file_receipt(main, source, self.cancel, identity=expected['identity'])
+            retained = mounted_move_file_receipt(main, cloud_backup, self.cancel, identity=expected['identity'])
+            if original == expected and retained is None:
+                return
+            if allow_backup and original is None and retained == expected:
+                return
+            raise UndoConflict('destination_changed', source, 'Undo stopped: the original cloud object changed or is missing.')
+
+        verify_cloud(allow_backup=not record['reverted'])
+        if not exists(backup):
+            if record['reverted'] and undo_backup_proof(target, self.check_cancel) == backup_proof:
+                return  # The last local rename completed before the previous process stopped.
+            raise UndoConflict('backup_changed', backup, 'Undo stopped: the original local backup is missing.')
+        if undo_backup_proof(backup, self.check_cancel) != backup_proof:
+            raise UndoConflict('backup_changed', backup, 'Undo stopped: the original local backup changed.')
+        if not record['reverted']:
+            self.undo_preserved_source(record, source, target)
+        verify_cloud(allow_backup=False)
+        if exists(target):
+            raise UndoConflict('target_occupied', target, 'Undo stopped: the destination path is occupied.')
+        with locked_undo_backup(backup, self.check_cancel) as (observed, restore):
+            if observed != backup_proof:
+                raise UndoConflict('backup_changed', backup, 'Undo stopped: the original local backup changed.')
+            self.check_cancel()
+            restore(target)
+
     def undo(self, operation_id=None):
         if not self.history:
             return
@@ -1304,6 +1342,12 @@ class FileEngine:
                     if mounted_move_file_receipt(copy_profile, previous, self.cancel, identity=binding,
                                                  directory=None) != publication['previous']:
                         raise UndoConflict('backup_changed', backup, 'Undo stopped: the previous cloud object changed.')
+            if os.name == 'nt' and backup and record.get('provider_local_replace'):
+                self._undo_provider_local_replacement(record, source, target, backup)
+                with self.history_lock:
+                    operation['records'].remove(record)
+                    self.save()
+                continue
             if (os.name == 'nt' and backup and record['kind'] == 'copy'
                     and ('backup_digest' in record or is_windows_ntfs_backup(backup))):
                 self._undo_ntfs_replacement(record, target, backup)

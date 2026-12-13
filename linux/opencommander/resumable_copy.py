@@ -636,6 +636,22 @@ def finish_move(engine, job, index, root, operation):
             raise SafetyError('Ziel nicht verifizierbar; Quelle bleibt erhalten / Unverifiable target; source retained')
         verify_source(engine, job, index, source)
         engine.check_cancel()
+        if (os.name == 'nt' and record.get('backup_digest') and record.get('backup_identity')
+                and not job.get('has_directories') and root['files'] == 1):
+            from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+            original = next((profile for profile in job['profiles']
+                             if profile['kind'] in ('drive', 'dropbox', 'onedrive')
+                             and source.is_relative_to(Path(profile['root']))), None)
+            if original:
+                receipt = mounted_move_file_receipt(_drive_history_main(engine), source, engine.cancel)
+                if receipt is None:
+                    raise SafetyError('Online-Quelle konnte nicht bestätigt werden / Cloud source could not be verified')
+                proof = {'profile': original, 'receipt': receipt}
+                if record.get('provider_local_replace', proof) != proof:
+                    raise SafetyError('Online-Quelle geändert / Cloud source changed')
+                with engine.history_lock:
+                    record['provider_local_replace'] = proof
+                    engine.save()
         container = make_private_directory(source.parent, '.OpenCommanderMove-')
         root.update(status='source-moving', source_backup=str(container / source.name))
         engine.transfers.save(job)
@@ -674,6 +690,12 @@ def finish_move(engine, job, index, root, operation):
             receipt = {key: mounted_move_file_receipt(main, path, engine.cancel) for key, path in files.items()}
             if not all(receipt.values()):
                 raise SafetyError('Online-Verschiebung noch nicht bestätigt / Cloud move could not be verified')
+        if local_replace := record.get('provider_local_replace'):
+            from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+            expected = local_replace['receipt']
+            if mounted_move_file_receipt(_drive_history_main(engine), backup, engine.cancel,
+                                         identity=expected['identity']) != expected:
+                raise SafetyError('Online-Original im Sicherungsordner geändert / Cloud recovery item changed')
         with engine.history_lock:
             record['preserved_source_snapshot'] = proof
             if receipt is not None:

@@ -104,6 +104,77 @@ def test_keep_both(fixture):
     assert (right / 'a.txt').read_text() == 'old'
     assert (right / 'a (2).txt').read_text() == 'new'
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows NTFS replacement recovery')
+def test_cloud_download_replacement_undo_requires_original_provider_id_and_recovers_final_rename(fixture, monkeypatch):
+    from contextlib import contextmanager
+    from opencommander import cloud_trash, provider_mounts, resumable_copy, windows_native
+
+    engine, left, right = fixture
+    source = left / 'file.txt'
+    cloud_backup = left / '.OpenCommanderMove-qa' / source.name
+    cloud_backup.parent.mkdir()
+    write(cloud_backup, 'downloaded bytes')
+    target = write(right / source.name, 'downloaded bytes')
+    backup = write(right / 'old.txt', 'old local bytes')
+    operation = engine.begin('move')
+    engine.record(operation, source, target, 'copy', backup)
+    original_id = 'original-provider-file'
+    object_ids = {cloud_backup: original_id}
+    receipt = dict(identity='account', version=[original_id, False], checksum='fixture')
+    record, = operation['records']
+    record.update(kind='move', source_backup=str(cloud_backup),
+                  preserved_source_snapshot=ops.safe_snapshot(cloud_backup, ignore_inode=True),
+                  provider_local_replace={'profile': {'id': 'test-cloud'}, 'receipt': receipt})
+    engine.finish(operation)
+
+    def observe(main, path, cancel, *, identity):
+        assert identity == receipt['identity']
+        return dict(receipt, version=[object_ids[path], False]) if path in object_ids else None
+
+    rename = ops.rename_new
+    def rename_then_interrupt(old_path, new_path):
+        rename(old_path, new_path)
+        if old_path == cloud_backup:
+            object_ids[new_path] = object_ids.pop(old_path)
+            raise InterruptedError('after provider rename')
+
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt', observe)
+    monkeypatch.setattr(resumable_copy, 'mount_completed_provider_move', lambda *args: object())
+    monkeypatch.setattr(provider_mounts, 'managed', lambda path: path == source)
+    monkeypatch.setattr(ops, 'rename_new', rename_then_interrupt)
+    with pytest.raises(InterruptedError, match='after provider rename'):
+        engine.undo(operation['id'])
+    assert source.read_text() == 'downloaded bytes' and not target.exists()
+    assert backup.read_text() == 'old local bytes'
+
+    object_ids[source] = 'same-bytes-different-provider-id'
+    engine = FileEngine(engine.state_dir)
+    with pytest.raises(ops.UndoConflict, match='original cloud object changed'):
+        engine.undo(operation['id'])
+    assert not target.exists() and backup.read_text() == 'old local bytes'
+    object_ids[source] = original_id
+
+    locked_undo_backup = windows_native.locked_undo_backup
+    @contextmanager
+    def interrupt_after_final_local_rename(path, check):
+        with locked_undo_backup(path, check) as (proof, restore):
+            def interrupt(new_path):
+                restore(new_path)
+                raise InterruptedError('after local rename')
+            yield proof, interrupt
+
+    monkeypatch.setattr(windows_native, 'locked_undo_backup', interrupt_after_final_local_rename)
+    with pytest.raises(InterruptedError, match='after local rename'):
+        engine.undo(operation['id'])
+    assert target.read_text() == 'old local bytes' and not backup.exists()
+
+    engine = FileEngine(engine.state_dir)
+    engine.undo(operation['id'])
+    assert not engine.history
+    assert source.read_text() == 'downloaded bytes' and object_ids[source] == original_id
+    assert target.read_text() == 'old local bytes'
+
+
 
 def test_move_and_undo(fixture):
     engine, left, right = fixture
