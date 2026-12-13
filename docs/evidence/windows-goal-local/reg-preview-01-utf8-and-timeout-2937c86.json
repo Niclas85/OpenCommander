@@ -1,0 +1,76 @@
+{
+  "case": "REG-PREVIEW-01",
+  "baseline_commit": "97c390d",
+  "baseline": "The truncated-preview message was returned for U+1F44B split at the boundary, an invalid continuation and an incomplete four-byte character at EOF.",
+  "package": {
+    "commit": "2937c86",
+    "files": 677,
+    "zip_sha256": "0c7e72461773548fdbfd90802c7ecd5f81cb916bdea0beeba96df0701aebdb68",
+    "zip_bytes": 115336397,
+    "exe_sha256": "5848c692ccb53ac720e0a759f932a3a14061f44ca98b1d29fb7cb57ff03f2199",
+    "manifest_sha256": "2782beab543a705c0b48bf0b1604dfc02cfd8e9c980236eae05a0b37c8f1b129"
+  },
+  "nachtest": {
+    "exe_sha256": "5848c692ccb53ac720e0a759f932a3a14061f44ca98b1d29fb7cb57ff03f2199",
+    "helper_sha256": "8e95e7898a971b25b005b70db721ad449bf77297d2dcc7ae64e64cfd5da14e99",
+    "cases": {
+      ".gitignore": {
+        "rendered_characters": 9,
+        "tail": "Grüße 日本語",
+        "screenshot_sha256": "bfe4ef165a33f48f42125e8715866e8e583e52f07a9d94a0d7cf58b5d01f19eb",
+        "external_open_enabled": true
+      },
+      "Note.opencommander-unknown-format": {
+        "rendered_characters": 9,
+        "tail": "Grüße 日本語",
+        "screenshot_sha256": "bfe4ef165a33f48f42125e8715866e8e583e52f07a9d94a0d7cf58b5d01f19eb",
+        "external_open_enabled": true
+      },
+      "Valid.txt": {
+        "rendered_characters": 2097190,
+        "tail": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n\nText preview ends at the 2 MiB limit.",
+        "screenshot_sha256": "e7b1cb88e1d6a606ef089162c774bf683cf8a44f2da505ad2a467a1382802dec",
+        "external_open_enabled": true
+      },
+      "Invalid.txt": {
+        "rendered_characters": 46,
+        "tail": "No text preview for binary or non-UTF-8 files.",
+        "screenshot_sha256": "9e6275317bb1d407be3630b89bf92df3ef5b77f5af0b9af0c03e43b217e9bb72",
+        "external_open_enabled": true
+      }
+    },
+    "source_hashes_unchanged": {
+      ".gitignore": "2cb947e3a007cb7aab708e7825c43da84ebee9a266e5bd46f9bd09acadf68540",
+      "Note.opencommander-unknown-format": "2cb947e3a007cb7aab708e7825c43da84ebee9a266e5bd46f9bd09acadf68540",
+      "Valid.txt": "2aed3d7618abfa845d41958d3be641c928d87529db6b9eb6f472ec551dcf4f1b",
+      "Invalid.txt": "c8a2cb224b428164818a5a772480f01f131db50c6803dbe533affeed41e08d97"
+    },
+    "network": {
+      "healthy_smb_sha256": "2cb947e3a007cb7aab708e7825c43da84ebee9a266e5bd46f9bd09acadf68540",
+      "blocked_pipe_connected": true,
+      "timeout_seconds": 15.09,
+      "second_preview_seconds": 0.16,
+      "second_preview_unchanged": true,
+      "timeout_screenshot_sha256": "7dc53130f741c12337a946e0916baca7acc9132574e15c5eeec19b934ac2e2fa"
+    },
+    "own_windows_closed": true
+  },
+  "method": "Windows Qt dialog with four modules matched against the executable and a real packaged helper. A uniquely named test folder on the existing SMB share verified the healthy network read. A private, local Windows named pipe held the helper in a real blocked read for the timeout experiment.",
+  "remaining": "Controlled delayed response on an actual mounted SMB file in the visible packaged app.",
+  "screenshots": "build/qa-text-boundary/verify-slzf_jx2",
+  "pytest": [
+    "test_thumbnail_dimensions_and_corrupt_file",
+    "test_small_preview_does_not_expand_decoded_image",
+    "test_video_thumbnail",
+    "test_online_jpeg_downloads_sequentially_and_decodes",
+    "test_online_download_reports_progress_before_helper_exit",
+    "test_online_text_prefix_is_bounded_and_does_not_stage_a_copy",
+    "test_online_text_prefix_times_out_during_a_blocked_read",
+    "test_online_image_cancel_interrupts_blocked_read",
+    "test_online_thumbnail_rejects_oversized_file_before_download",
+    "test_online_media_cache_preserves_bytes_permissions_and_actual_limit",
+    "test_text_preview",
+    "test_text_preview_long_line_stays_intact_without_wrapping",
+    "test_text_preview_retains_prefix_at_utf8_boundary_and_explains_binary"
+  ]
+}
