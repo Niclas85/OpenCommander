@@ -842,3 +842,7 @@ Die entpackte EXE 07926c1 kopierte 36 Testdateien mit 1’049’059 Byte und vie
 ### Historieneintrag nach veröffentlichter Kopie erneut speichern (REG-XP-136)
 
 Bei einer echten Windows-Dateisperre löschte der bisherige Code den gespeicherten Auftrag beim zweiten Versuch, obwohl noch kein Historieneintrag gespeichert war. Die entpackte EXE 011efcf behielt den Auftrag bei bestehender Sperre. Nach Freigabe wurde derselbe Auftrag abgeschlossen und genau ein Historieneintrag gespeichert. Die auf der echten SMB-Freigabe veröffentlichte Datei behielt dieselbe Dateiidentität und SHA-256. Rückgängig entfernte nur die Kopie. Testfenster und Testverzeichnisse wurden bereinigt. Sechzehn gezielte Windows-Tests und der Paketstart bestanden. Für REG-XP-136 bleibt der Nachtest bei einem Cloud-Anbieter separat offen. [Vorher-Nachher-Prüfbeleg](../evidence/windows-goal-local/reg-xp-136-windows-history-lock-011efcf.json)
+
+### Vollständiger Windows-Testlauf d9d36bc
+
+1044 Tests bestanden, einer schlug fehl, 14 wurden übersprungen. Alle vier Prüfungen zum Freigabeabbruch bestanden mit der neuen Testabgrenzung. Im kleinen Fenster mit geöffneter Historie und Transferleiste blieben in einem Test 33 Pixel für eine 52 Pixel hohe Dateizeile. Der isolierte Nachlauf mit 011efcf bestand. Ursache und sichtbarer Windows-Nachtest für den Befund im Gesamtlauf bleiben offen. [JUnit-Auswertung](../evidence/windows-goal-local/windows-canonical-suite-d9d36bc.json)

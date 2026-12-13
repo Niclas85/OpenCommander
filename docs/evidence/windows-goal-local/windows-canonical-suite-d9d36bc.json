@@ -1,0 +1,26 @@
+{
+  "full_run": {
+    "product_commit": "d9d36bc",
+    "tests": 1059,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 14,
+    "passed": 1044,
+    "junit_local": "build/qa-smb-search-compare-d9d36bc/canonical-full.xml",
+    "failures_detail": [
+      "test_small_window_keeps_file_rows_scrollable_with_transfers_and_history"
+    ]
+  },
+  "isolated_ui_followup": {
+    "product_commit": "011efcf",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 5,
+    "junit_local": "build/qa-history-durable-011efcf/recheck-windows-small-layout.xml",
+    "failures_detail": []
+  },
+  "assertion": "File viewport 33 px, expected at least one 52 px file row.",
+  "share_cancellation_test_in_full_run": "All four variants passed after a94a6da."
+}
