@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from contextlib import ExitStack
+from datetime import datetime
 from pathlib import Path
 import subprocess
 import sys
@@ -454,6 +455,28 @@ def favorite_settings(observation, favorite):
                        files_after=manifest(favorite))
 
 
+def card_action(title, name, button, list_header):
+    row_name = title + ' · ' + name
+    _, header = control(list_header)
+    geometry = command('xdotool', 'getwindowgeometry', '--shell', window(r'^OpenCommander'))
+    values = dict(line.split('=', 1) for line in geometry.splitlines())
+    top = header.y + header.height
+    bottom = int(values['Y']) + int(values['HEIGHT'])
+
+    def reveal():
+        for _, row in matching(row_name):
+            # The accessible row anchors the two controls on its right.
+            offset = row.height // 3 if button == 'Info' else 2 * row.height // 3
+            y = row.y + offset
+            if top + 8 < y < bottom - 12:
+                return row.x + row.width - 42, y
+        mouse((header.x + header.width // 2, top + 52))
+        command('xdotool', 'click', '5')
+        return None
+
+    return until(f'visible {button} action for {row_name}', reveal, timeout=5)
+
+
 def trash_selected_history_card(observation, root, profile, output, main_window):
     group = root / 'Restore group'
     separate = root / 'Restore separate'
@@ -477,15 +500,11 @@ def trash_selected_history_card(observation, root, profile, output, main_window)
     remove(separate, 'Keep in trash.txt')
     click(control('Trash', role=pyatspi.ROLE_PUSH_BUTTON)[1])
     hint = 'Use Undo to restore removed files. The original drive must be connected.'
-    _, area = control(hint)
-    undo_name = 'Undo this operation: OpenCommander trash · Restore alpha.txt'
-    if not matching(undo_name):
-        mouse((area.x + area.width // 2, area.y + area.height + 54))
-        command('xdotool', 'click', '--repeat', '3', '5')
-    button = control(undo_name)[1]
+    button = card_action('OpenCommander trash', 'Restore alpha.txt', 'Undo', hint)
     capture = output / 'TRASH-04-before.png'
     command('import', '-window', main_window, str(capture))
-    click(button)
+    mouse(button)
+    command('xdotool', 'click', '1')
     until('group restored by its card', lambda: all((group / name).is_file() for name in group_before))
     assert {name: hash for name, hash in manifest(group).items() if hash != 'directory'} == group_before
     assert not (separate / 'Keep in trash.txt').exists()
@@ -502,6 +521,76 @@ def trash_selected_history_card(observation, root, profile, output, main_window)
     observation.update(group_before=group_before, group_after=manifest(group), unrelated_recovery=other_before,
                        used_card=True, full_history_reopened=True,
                        screenshot_sha256=hashlib.sha256(capture.read_bytes()).hexdigest())
+
+
+def history_image_operation(observation, root, profile, output, main_window):
+    source, destination = root / 'History source', root / 'History target'
+    source.mkdir()
+    destination.mkdir()
+    photo, text = 'History portrait.png', 'Moved later.txt'
+    command('convert', '-size', '100x80', 'xc:#c020d0', str(source / photo))
+    (source / text).write_bytes(b'newer and independent file operation\n')
+    original = manifest(source)
+    navigate_to(source)
+    navigate_to(destination, 'right')
+    for name, action in ((photo, 'F5'), (text, 'F6')):
+        click(visible_file(name)[1])
+        key(action)
+        until(f'published {name}', lambda: manifest(destination).get(name) == original[name])
+    until('newer file removed from its source', lambda: not (source / text).exists())
+
+    def photo_record():
+        data = json.loads((profile / 'history.json').read_text())['history']
+        return next((op for op in data if op['label'] == 'copy' and any(
+            r['source'] == str(source / photo) and r['destination'] == str(destination / photo)
+            for r in op['records'])), None)
+
+    operation = until('record of the older image copy', photo_record)
+    if not matching('History −'):
+        click(control('History +')[1])
+    details_button = card_action('Copy', photo, 'Info', 'OpenCommander trash')
+    screenshot = output / 'TRASH-08-history.png'
+
+    def shows_thumbnail():
+        command('import', '-window', main_window, str(screenshot))
+        colors = command('convert', str(screenshot), '-format', '%c', 'histogram:info:-')
+        return '#C020D0' in colors.upper()
+
+    until('image thumbnail rendered in the history card', shows_thumbnail)
+    mouse(details_button)
+    command('xdotool', 'click', '1')
+    info_window = until('older Copy details window', lambda: window('^Copy$'))
+    timestamp = datetime.fromtimestamp(operation['time']).strftime('%Y-%m-%d · %H:%M:%S')
+
+    def visible_details():
+        for app in pyatspi.Registry.getDesktop(0):
+            if not app or 'opencommander' not in app.name.casefold():
+                continue
+            for node in nodes(app):
+                try:
+                    if not node.getState().contains(pyatspi.STATE_SHOWING):
+                        continue
+                    contents = node.queryText().getText(0, -1)
+                    if all(value in contents for value in (timestamp, str(source / photo), str(destination / photo))):
+                        return contents
+                except (GLib.Error, LookupError, RuntimeError, NotImplementedError):
+                    continue
+        return None
+
+    details = until('timestamp and exact source and destination in history details', visible_details)
+    detail_screenshot = output / 'TRASH-08-details.png'
+    command('import', '-window', info_window, str(detail_screenshot))
+    key('Escape')
+    until('history details closed', lambda: not window('^Copy$'))
+    mouse(card_action('Copy', photo, 'Undo', 'OpenCommander trash'))
+    command('xdotool', 'click', '1')
+    until('older copy undone', lambda: not (destination / photo).exists())
+    assert manifest(source).get(photo) == original[photo]
+    assert manifest(destination).get(text) == original[text] and not (source / text).exists()
+    observation.update(history_text=details, source_before=original, source_after=manifest(source),
+                       destination_after=manifest(destination),
+                       history_sha256=hashlib.sha256(screenshot.read_bytes()).hexdigest(),
+                       details_sha256=hashlib.sha256(detail_screenshot.read_bytes()).hexdigest())
 
 
 def exercise(program, output, report):
@@ -565,6 +654,7 @@ def exercise(program, output, report):
             record(report, 'MEDIA-01', lambda row: jpeg_preview(row, root, output, identifier))
             record(report, 'PLACE-08', lambda row: favorite_settings(row, favorite))
             record(report, 'TRASH-04', lambda row: trash_selected_history_card(row, root, profile, output, identifier))
+            record(report, 'TRASH-08', lambda row: history_image_operation(row, root, profile, output, identifier))
         finally:
             capture = output / 'opencommander-window.png'
             command('import', '-window', identifier, str(capture), check=False)

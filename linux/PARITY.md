@@ -100,6 +100,19 @@ durchgeblättert (MEDIA-01). Die Prüfung erfasste die sichtbaren Bildinhalte
 im Vorschaufenster und bestätigte die Rückkehr zum Hauptfenster.
 [Papierkorb und JPG im Linux-Paket](https://github.com/Niclas85/OpenCommander/actions/runs/49108753711)
 
+Vom Paketlauf `769dec7` an wird die X11-Aktionsübersetzung nur auf
+Client-Meldungen für das Hauptfenster mit XCB angewandt. Nach dieser
+Eingrenzung bestanden auf Ubuntu alle 1.218 automatisierten Tests für
+`769dec7` und `e90fe7c`, darunter der zuvor fehlgeschlagene
+Ordnergrössen-Test.
+[Vollständige Ubuntu-Suite](https://github.com/Niclas85/OpenCommander/actions/runs/49108753711/job/151063402097)
+
+Im Paketlauf für `71c8050` wurde ein vorhandener Testfavorit im selben
+Fenster geöffnet, umbenannt, aus- und eingeblendet und entfernt. Der
+Ordner und seine Datei blieben bytegleich erhalten. Die
+Verbindungsverwaltung war über die Einstellungen erreichbar (PLACE-08).
+[Paket-Nachweis für Favoriten](https://github.com/Niclas85/OpenCommander/actions/runs/49110270811)
+
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
 Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von

@@ -235,6 +235,9 @@ def exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar
         alpha = select_thunar_icon('Alpha.txt', icon_view)
         command('xdotool', 'key', 'ctrl+a')
         until('both Thunar fixtures selected', lambda: thunar_shows('Selection: 2 files'))
+        # The click that locates the icon and the drag must be separate
+        # gestures. A fast second press is a double-click in GTK.
+        time.sleep(0.5)
         return alpha
 
     def tree_hover():

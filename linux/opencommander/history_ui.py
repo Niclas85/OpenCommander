@@ -93,6 +93,18 @@ def describe(operation, language='de', *, path_label=str):
     return '\n'.join(lines).strip()
 
 
+def operation_title(main, operation):
+    label = operation['label']
+    if label == 'provider_trash' and (provider := PROVIDER_NAMES.get(operation.get('provider'))):
+        return main.tr_key('provider_trash_title').format(provider=provider)
+    return main.tr_key('private_trash' if label == 'trash' else label)
+
+
+def first_item_hint(operation):
+    records = operation['records']
+    return ' · ' + Path(records[0]['source']).name if records else ''
+
+
 class HistoryCard(QWidget):
     def __init__(self, main, operation, *, preview=True):
         super().__init__()
@@ -102,10 +114,7 @@ class HistoryCard(QWidget):
         tr = main.tr_key
         records = operation['records']
         provider_trash = operation['label'] == 'provider_trash'
-        private_trash = operation['label'] == 'trash'
-        provider = PROVIDER_NAMES.get(operation.get('provider')) if provider_trash else None
-        self.title = (tr('provider_trash_title').format(provider=provider) if provider else
-                      tr('private_trash' if private_trash else operation['label']))
+        self.title = operation_title(main, operation)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(10, 8, 10, 8)
         layout.setSpacing(10)
@@ -154,15 +163,15 @@ class HistoryCard(QWidget):
 
         self.undo_button = QPushButton(tr('undo'))
         undo_label = tr('history_undo_title').format(title=self.title)
+        item_hint = first_item_hint(operation)
         self.undo_button.setToolTip(undo_label)
-        self.undo_button.setAccessibleName(
-            undo_label + (' · ' + Path(records[0]['source']).name if records else ''))
+        self.undo_button.setAccessibleName(undo_label + item_hint)
         self.undo_button.setEnabled(bool(records) and not main.busy and not main.closing)
         self.undo_button.clicked.connect(lambda: main.undo(operation['id']))
         buttons = QVBoxLayout()
         buttons.addStretch()
         self.info_button = QPushButton(tr('history_info'))
-        self.info_button.setAccessibleName(tr('history_details'))
+        self.info_button.setAccessibleName(tr('history_details') + item_hint)
         self.info_button.clicked.connect(self.show_info)
         buttons.addWidget(self.info_button)
         if provider_trash:
@@ -358,9 +367,10 @@ class HistoryPanel(QWidget):
             self.cancel_previews()
             self.cards.clear()
             self.list.clear()
-            for identifier in self.operations:
+            for identifier, operation in self.operations.items():
                 item = QListWidgetItem()
                 item.setData(Qt.UserRole, identifier)
+                item.setData(Qt.AccessibleTextRole, operation_title(self.main, operation) + first_item_hint(operation))
                 item.setSizeHint(QSize(1, CARD_HEIGHT))
                 self.list.addItem(item)
             self.list.doItemsLayout()
