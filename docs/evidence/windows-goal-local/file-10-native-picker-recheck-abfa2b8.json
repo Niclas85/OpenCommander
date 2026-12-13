@@ -1,0 +1,17 @@
+{
+  "case": "FILE-10",
+  "product_commit": "abfa2b8",
+  "status": "blocked",
+  "exe_sha256": "b2391c70756ac1044472407f610979b49f756ce95238dd35844ec347229bad1f",
+  "visible_native_open_with_dialog": true,
+  "paint_available": true,
+  "only_once_available": true,
+  "separately_targetable_dialog": false,
+  "paint_launch_observed": false,
+  "user_choice_hashes_unchanged": true,
+  "source_file_sha256_unchanged": {
+    "AA-OC-Datei-01.txt": "6178100ebc3809ce96292978b3141eb139a55e3fe7c757bf929f420f32056f8c",
+    "BB-OC-Paint-einmal-01.png": "984b906156a6ae47e8b1e2e6c61c40ca750e972b3cf63efcfb72ae3281384eae"
+  },
+  "isolated_test_window_closed": true
+}

@@ -1,0 +1,12 @@
+{
+  "commit": "abfa2b8",
+  "exe_sha256": "b2391c70756ac1044472407f610979b49f756ce95238dd35844ec347229bad1f",
+  "cancelled_metadata_only": true,
+  "provider_writes": 0,
+  "unexpected_pane_listing_calls": 1,
+  "unexpected_invalidation_count": 1,
+  "spurious_history_records": 1,
+  "provider_objects_unchanged": true,
+  "test_folder_removed": true,
+  "original_account_unchanged": true
+}
