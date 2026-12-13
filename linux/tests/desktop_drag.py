@@ -154,6 +154,9 @@ def drag(source, target, modifier=None):
     finally:
         command('xdotool', 'mouseup', '1')
         if modifier:
+            # The destination reads the held modifier when it consumes the
+            # XdndDrop message, after the source has handled the release.
+            time.sleep(0.2)
             command('xdotool', 'keyup', modifier)
 
 

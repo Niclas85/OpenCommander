@@ -113,6 +113,14 @@ jobs:
             dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
             /usr/bin/python3 linux/tests/desktop_acceptance.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
             "$EXTRACTED/opencommander/opencommander" linux/build/desktop-acceptance
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        with:
+          name: OpenCommander-linux-desktop-evidence
+          path: |
+            linux/build/desktop-drag/
+            linux/build/desktop-acceptance/
+            linux/artifacts/OpenCommander-linux-x86_64.verification.json
       - name: Run automated Linux tests
         if: ${{ !cancelled() && steps.linux_runtime.outcome == 'success' }}
         run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
