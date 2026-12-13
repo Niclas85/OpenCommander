@@ -227,12 +227,18 @@ def verify_cancelled_drag(report, label, source, destination, gesture):
 
 def exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar, right, hover):
     app = 'opencommander'
+    for name in ('Alpha.txt', 'Bravo.txt'):
+        if not (thunar / name).exists():
+            (thunar / name).write_bytes(b'source fixture for cancelled drag\n')
 
     def export_source():
         command('xdotool', 'windowactivate', '--sync', thunar_id)
         command('xdotool', 'key', 'Escape')
-        until('Thunar unselected its previous export', lambda: not thunar_shows('"Export.txt"'))
-        return select_thunar_icon('Export.txt', icon_view)
+        until('Thunar cleared its selection', lambda: not thunar_shows('"Alpha.txt"'))
+        alpha = select_thunar_icon('Alpha.txt', icon_view)
+        command('xdotool', 'key', 'ctrl+a')
+        until('three Thunar fixtures selected', lambda: thunar_shows('Selection: 3 files'))
+        return alpha
 
     def tree_hover():
         # Visiting a sibling brings the right pane's ancestry into view

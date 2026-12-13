@@ -92,6 +92,14 @@ Ablehnung belegter Ziele und ungültiger Namen. Der Baum-Hover erreichte
 den Zielknoten, aber die Testgeste löste noch keinen X11-Drag aus.
 [Randscrollen und Abbruch](https://github.com/Niclas85/OpenCommander/actions/runs/49107462797) · [Auswahl- und Namenstests](https://github.com/Niclas85/OpenCommander/actions/runs/49108150179)
 
+Für `e90fe7c` bestätigte der Paketlauf den lokalen Papierkorb (TRASH-01).
+Nach Abbruch blieben beide Originale erhalten. Nach Bestätigung enthielten
+die beiden Wiederherstellungspfade die Originalbytes. Rückgängig stellte
+beide Dateien wieder her. Drei JPEG-Dateien wurden in beiden Richtungen
+durchgeblättert (MEDIA-01). Die Prüfung erfasste die sichtbaren Bildinhalte
+im Vorschaufenster und bestätigte die Rückkehr zum Hauptfenster.
+[Papierkorb und JPG im Linux-Paket](https://github.com/Niclas85/OpenCommander/actions/runs/49108753711)
+
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
 Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von
