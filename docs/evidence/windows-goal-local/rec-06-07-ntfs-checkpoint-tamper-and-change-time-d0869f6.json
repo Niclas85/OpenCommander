@@ -1,0 +1,108 @@
+{
+  "build": "Windows 0.3.25rc13 x64",
+  "commit": "d0869f6",
+  "scope": "Native NTFS host with isolated disposable profiles. Paused fixtures prepared by code verified against the packaged EXE before launching it. Required VM and full D2 run remain separate.",
+  "exe_sha256": "fdf9d63101c941dab681f57d22a5cfc35d617697792599548085f672d18a6a8c",
+  "cases": {
+    "QA-REC06-Teildatei.bin": {
+      "variant": "changed-staging",
+      "state": "blocked",
+      "source_unchanged_during_resume": true,
+      "target_exists": false,
+      "source_sha256": "a57493c037eb3a8a86ff87072edde226110455cd7fdab2f87bb4df072f67ffb0",
+      "staging_unchanged": true,
+      "message": "UnvollstÃ¤ndige Datei stimmt nicht Ã¼berein / Partial data mismatch: \\\\?\\[test staging]"
+    },
+    "QA-REC07-Quelle.bin": {
+      "variant": "changed-source",
+      "state": "blocked",
+      "source_unchanged_during_resume": true,
+      "target_exists": false,
+      "source_sha256": "6f09c9d1a7604fb102992aeb0b6f4b4fdc2279e0b9c57e672ac1f67daac0c9a1",
+      "staging_unchanged": true,
+      "message": "Quelle seit Pause geÃ¤ndert / Source changed since pause: \\\\?\\QA-REC07-Quelle.bin"
+    },
+    "QA-REC07-Zeitstempel.bin": {
+      "variant": "source-tail-same-size-and-mtime",
+      "state": "blocked",
+      "source_unchanged_during_resume": true,
+      "target_exists": false,
+      "source_sha256": "30e12c3f221c96bcc8f75ba3afcdb474ba33eba5666348e82031e4ea4f356947",
+      "staging_unchanged": true,
+      "message": "Quelle seit Pause geÃ¤ndert / Source changed since pause: \\\\?\\QA-REC07-Zeitstempel.bin"
+    },
+    "QA-REC07-Altes-Journal.bin": {
+      "variant": "unchanged-legacy-checkpoint",
+      "state": "completed",
+      "source_unchanged_during_resume": true,
+      "target_exists": true,
+      "source_sha256": "a57493c037eb3a8a86ff87072edde226110455cd7fdab2f87bb4df072f67ffb0",
+      "target_sha256": "a57493c037eb3a8a86ff87072edde226110455cd7fdab2f87bb4df072f67ffb0"
+    }
+  },
+  "destination_control_sha256": "b982468a34271bb649647a1d7ee41fd4aeb84bb238f4fa7bc1e9ba13c3ad5a51",
+  "test_window_closed": true,
+  "baseline": {
+    "build": "Windows 0.3.25rc13 x64",
+    "commit": "67d4431",
+    "scope": "Native NTFS host with isolated disposable profiles. Paused fixtures prepared by code verified against the packaged EXE before launching it. Required VM and full D2 run remain separate.",
+    "exe_sha256": "e6b85cab6f5cea65609ee060787b2b71e8a7f83efc511296966d8212c9c5e85b",
+    "cases": {
+      "QA-REC06-Teildatei.bin": {
+        "variant": "changed-staging",
+        "state": "blocked",
+        "source_unchanged_during_resume": true,
+        "target_exists": false,
+        "source_sha256": "a57493c037eb3a8a86ff87072edde226110455cd7fdab2f87bb4df072f67ffb0",
+        "staging_unchanged": true,
+        "message": "UnvollstÃ¤ndige Datei stimmt nicht Ã¼berein / Partial data mismatch: \\\\?\\[test staging]"
+      },
+      "QA-REC07-Quelle.bin": {
+        "variant": "changed-source",
+        "state": "blocked",
+        "source_unchanged_during_resume": true,
+        "target_exists": false,
+        "source_sha256": "6f09c9d1a7604fb102992aeb0b6f4b4fdc2279e0b9c57e672ac1f67daac0c9a1",
+        "staging_unchanged": true,
+        "message": "Quelle seit Pause geÃ¤ndert / Source changed since pause: \\\\?\\QA-REC07-Quelle.bin"
+      },
+      "QA-REC07-Zeitstempel.bin": {
+        "variant": "source-tail-same-size-and-mtime",
+        "state": "completed",
+        "source_unchanged_during_resume": true,
+        "target_exists": true,
+        "source_sha256": "30e12c3f221c96bcc8f75ba3afcdb474ba33eba5666348e82031e4ea4f356947",
+        "target_sha256": "30e12c3f221c96bcc8f75ba3afcdb474ba33eba5666348e82031e4ea4f356947"
+      }
+    },
+    "destination_control_sha256": "b982468a34271bb649647a1d7ee41fd4aeb84bb238f4fa7bc1e9ba13c3ad5a51",
+    "test_window_closed": true
+  },
+  "archive": {
+    "commit": "d0869f6",
+    "files": 677,
+    "zip_sha256": "2653c7be84035b1bd9db4ca7455bb26d9978d93f76527c6104f654ca92f98859",
+    "zip_bytes": 115373112,
+    "exe_sha256": "fdf9d63101c941dab681f57d22a5cfc35d617697792599548085f672d18a6a8c",
+    "manifest_sha256": "3bfc22c89ec1a952984aa0e44aeb3a4a2c69365ffb04cb1ee429d45e33364a98"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "windows_operations_and_resume": {
+    "tests": 147,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5,
+    "passed": 142,
+    "sha256": "03b41944399020136c5e619491cefe86813092adf65f23cadf22486e55ce48da",
+    "skips": {
+      "Windows Developer Mode or symlink privilege required": 5
+    }
+  }
+}
