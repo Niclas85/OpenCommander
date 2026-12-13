@@ -45,6 +45,11 @@ def archive_row(name):
     return bounds(APPLICATION, name, role=pyatspi.ROLE_TABLE_CELL)
 
 
+def row_point(name):
+    area = archive_row(name)
+    return area.x + min(24, area.width // 2), area.y + area.height // 2
+
+
 def open_nested(identifier, archive):
     command('xdotool', 'windowactivate', '--sync', identifier)
     click(archive_row(archive.name), repeat=2)
@@ -59,7 +64,7 @@ def select_all_members(identifier):
     key('ctrl+a')
     # Keep the selecting click separate from the physical press of the drag.
     time.sleep(0.55)
-    return point(APPLICATION, 'Photos')
+    return row_point('Photos')
 
 
 def archive_destination(before, readme='Readme.txt'):
@@ -86,16 +91,24 @@ def archive_transfer(row, source, destination, expected, gesture, *, undo=False)
 
 
 def tree_target():
-    def find():
-        tables = list(visible_components(APPLICATION, role=pyatspi.ROLE_TABLE))
-        if len(tables) < 2:
-            return None
-        table = max(tables, key=lambda area: area.x)
-        return next((area for area in visible_components(APPLICATION, name='Tree Destination')
-                     if table.x - 200 <= area.x < table.x), None)
+    tables = until('both file tables visible', lambda:
+                   rows if len(rows := list(visible_components(APPLICATION, role=pyatspi.ROLE_TABLE))) >= 2 else None)
+    table = max(tables, key=lambda area: area.x)
 
-    area = until('destination folder visible in the right tree', find)
-    return area.x + min(36, area.width // 2), area.y + area.height // 2
+    def inside_viewport():
+        for area in visible_components(APPLICATION, name='Tree Destination'):
+            middle = area.y + area.height // 2
+            if table.x - 200 <= area.x < table.x and table.y - 45 <= middle < table.y + table.height - 26:
+                return min(area.x + min(24, area.width // 2), table.x - 12), middle
+        return None
+
+    mouse((table.x - 74, table.y + table.height // 2))
+    for _ in range(10):
+        if target := inside_viewport():
+            return target
+        command('xdotool', 'click', '5')
+        time.sleep(0.12)
+    raise AssertionError('Tree Destination did not scroll into the right tree viewport')
 
 
 def archive_scenario(stack, env, output, report, root, identifier, profile, left, right, extension):
@@ -123,16 +136,19 @@ def archive_scenario(stack, env, output, report, root, identifier, profile, left
     archive_row('Inside.txt')
     key('alt+Up')
     archive_row('Keep in destination.txt')
-    target_tree = tree_target()
     open_nested(identifier, archive)
 
     record(report, f'ARCH-09 {extension}: file list conflict and undo', lambda row: archive_transfer(
         row, left, right, archive_destination(manifest(right), 'Readme (2).txt'),
         lambda: drag(select_all_members(identifier), point(APPLICATION, 'Keep in destination.txt'), 'Shift_L'),
         undo=True))
+
+    def drag_to_tree():
+        target = tree_target()
+        drag(select_all_members(identifier), target, 'Control_L')
+
     record(report, f'ARCH-09 {extension}: tree target and undo', lambda row: archive_transfer(
-        row, left, tree, archive_destination(manifest(tree)),
-        lambda: drag(select_all_members(identifier), target_tree, 'Control_L'), undo=True))
+        row, left, tree, archive_destination(manifest(tree)), drag_to_tree, undo=True))
     record(report, f'ARCH-09 {extension}: native export to Thunar', lambda row: archive_transfer(
         row, left, thunar, archive_destination(manifest(thunar)),
         lambda: drag(select_all_members(identifier), external_point, 'Control_L', inspect_target=lambda:
@@ -146,9 +162,9 @@ def archive_scenario(stack, env, output, report, root, identifier, profile, left
         drag(select_all_members(identifier), point(APPLICATION, 'Keep in destination.txt'), 'Control_L',
              on_threshold=lambda: os.replace(replacement, archive))
         bounds(APPLICATION, 'Archiv wurde geändert. Ansicht neu laden. / Archive changed. Reload the folder.')
-        assert manifest(right) == row['target_before']
-        assert manifest(left) == {archive.name: expected}
         row.update(replacement_archive=manifest(left), target_after=manifest(right))
+        assert manifest(right) == row['target_before']
+        assert manifest(left) == row['original_archive'] | {archive.name: expected}
 
     record(report, f'ARCH-09 {extension}: archive replaced during drag', changed_archive)
 
@@ -157,10 +173,12 @@ def archive_scenario(stack, env, output, report, root, identifier, profile, left
         # Several small files make staging observable with minimal I/O.
         build_archive(collection, {f'Collection/Part {index:03d}.txt': b'cancelled archive export\n'
                                    for index in range(256)})
+        click(archive_row('Photos'))
         key('alt+Up')
+        archive_row('Nested')
         key('alt+Up')
         click(archive_row(collection.name), repeat=2)
-        source = point(APPLICATION, 'Collection')
+        source = row_point('Collection')
         cache = profile / 'archive-exports'
         before_cache = set(cache.glob('export-*'))
         row.update(source_before=manifest(left), destination_before=manifest(thunar))
@@ -188,22 +206,26 @@ def viewer_scenario(stack, env, output, report, root, identifier, left):
     command('convert', '-size', '104x82', 'xc:#2353cd', str(original))
     command('convert', '-size', '104x82', 'xc:#15a781', str(export))
     start(stack, ['ristretto', original], env, output / 'ristretto.log')
-    viewer = until('Ristretto original fixture', lambda: window(r'Viewer original\.png.*Ristretto'))
+    viewer = until('Ristretto window', lambda:
+                   next(iter(command('xdotool', 'search', '--onlyvisible', '--class', 'ristretto',
+                                     check=False).splitlines()), None))
     place(viewer, 1166, 42, 430, 750)
-    command('xdotool', 'windowactivate', '--sync', identifier)
+
+    def rendered_pixels(colour):
+        scratch = root / 'viewer-check.png'
+        command('import', '-window', viewer, str(scratch))
+        histogram = command('convert', str(scratch), '-depth', '8', '-format', '%c', 'histogram:info:-')
+        match = re.search(rf'^\s*(\d+):[^\n]*#{colour}\b', histogram, re.MULTILINE | re.IGNORECASE)
+        return int(match.group(1)) if match and int(match.group(1)) >= 1000 else None
 
     def open_in_viewer(row):
         row.update(source_before=manifest(left), viewer_folder_before=manifest(external))
-        drag(point(APPLICATION, export.name), (1368, 368), 'Control_L')
-        changed = until('Ristretto opened the dropped image', lambda: window(r'Dragged image\.png.*Ristretto'))
-        scratch = root / 'viewer-check.png'
-        command('import', '-window', changed, str(scratch))
-        histogram = command('convert', str(scratch), '-depth', '8', '-format', '%c', 'histogram:info:-')
-        match = re.search(r'^\s*(\d+):[^\n]*#15A781\b', histogram, re.MULTILINE | re.IGNORECASE)
-        assert match and int(match.group(1)) >= 1000, 'The dropped image colour was not rendered'
+        row['original_colour_pixels'] = until('Ristretto rendered the original image', lambda: rendered_pixels('2353CD'))
+        command('xdotool', 'windowactivate', '--sync', identifier)
+        drag(row_point(export.name), (1368, 368), 'Control_L')
+        row['rendered_colour_pixels'] = until('Ristretto rendered the dropped image', lambda: rendered_pixels('15A781'))
         assert manifest(left) == row['source_before'] and manifest(external) == row['viewer_folder_before']
-        row.update(rendered_colour_pixels=int(match.group(1)), source_after=manifest(left),
-                   viewer_folder_after=manifest(external))
+        row.update(source_after=manifest(left), viewer_folder_after=manifest(external))
 
     record(report, 'FILE-13: OpenCommander → Ristretto', open_in_viewer)
 
