@@ -16,7 +16,7 @@ from functools import partial
 
 import pyatspi
 
-from desktop_acceptance import click, control, expect_path, key, navigate_to, record, visible_file
+from desktop_acceptance import click, control, expect_path, key, matching, navigate_to, record, visible_file
 from desktop_drag import bounds, command, mouse, place, select_thunar_icon, start, until, visible_components, window
 
 
@@ -53,6 +53,28 @@ def saved_setting(path, key):
 
 def press_button(name):
     click(control(name, role=pyatspi.ROLE_PUSH_BUTTON)[1])
+
+
+def left_table():
+    return min(visible_components('opencommander', role=pyatspi.ROLE_TABLE), key=lambda area: area.x)
+
+
+def widen_left_tree():
+    before = left_table().x
+    for offset in (7, 8, 6, 9):
+        table = left_table()
+        x, y = table.x - offset, table.y + table.height // 2
+        mouse((x, y))
+        command('xdotool', 'mousedown', '1')
+        try:
+            mouse((x + 68, y))
+        finally:
+            command('xdotool', 'mouseup', '1')
+        time.sleep(0.2)
+        wide = left_table().x
+        if wide - before >= 40:
+            return before, wide
+    raise AssertionError('The left file table must move when the tree widens')
 
 
 def assert_no_new_prompt(identifier):
@@ -285,24 +307,7 @@ def exercise(program, output, report, scenario):
                 return tuple(int(re.search(rf'^{key}=(\d+)$', geometry, re.MULTILINE)[1])
                              for key in ('WIDTH', 'HEIGHT'))
 
-            def left_table():
-                return min(visible_components('opencommander', role=pyatspi.ROLE_TABLE), key=lambda area: area.x)
-
-            before_splitter = left_table().x
-            for offset in (7, 8, 6, 9):
-                table = left_table()
-                x, y = table.x - offset, table.y + table.height // 2
-                mouse((x, y))
-                command('xdotool', 'mousedown', '1')
-                try:
-                    mouse((x + 68, y))
-                finally:
-                    command('xdotool', 'mouseup', '1')
-                time.sleep(0.2)
-                if left_table().x - before_splitter >= 40:
-                    break
-            wide = left_table().x
-            assert wide - before_splitter >= 40, 'The left file table must move when the tree widens'
+            before_splitter, wide = widen_left_tree()
             original_size = dimensions(identifier)
             assert original_size == (1448, 810)
 
@@ -349,10 +354,66 @@ def exercise(program, output, report, scenario):
             visible_file('Left persistent marker.txt')
             row['missing_folder_recovery'] = str(left)
 
+        def tree_navigation(row):
+            settings.parent.mkdir(mode=0o700)
+            settings.write_text('[General]\ndefault_manager_prompted=true\nlanguage=en\n', encoding='utf-8')
+            base = root / 'Folder tree fixture'
+            levels = [base]
+            for index in range(1, 4):
+                name = f'Level {index} Grüße ' + 'with a long folder name ' * 5 + f'end of level {index}'
+                levels.append(levels[-1] / name)
+            leaf = levels[-1] / 'Reached the third level'
+            leaf.mkdir(parents=True)
+            identifier = launch('opencommander.log')
+            navigate_to(base)
+
+            def tree_row(name):
+                edge = left_table().x
+                return next((area for area in visible_components('opencommander', name=name)
+                             if 0 <= area.x < edge), None)
+
+            for folder, child in zip(levels[1:], (*levels[2:], leaf)):
+                assert tree_row(child.name) is None
+                area = until(f'{folder.name} in the left folder tree', lambda: tree_row(folder.name))
+                click(area)
+                expect_path(folder)
+                key('Right')
+                until(f'{child.name} revealed by expanding the folder', lambda: tree_row(child.name))
+
+            before, wide = widen_left_tree()
+
+            def scroll_bar():
+                edge = left_table().x
+                return next(((node, area) for node, area in matching('', role=pyatspi.ROLE_SCROLL_BAR, contains=True)
+                             if area.width > area.height and area.x + area.width <= edge), None)
+
+            bar, area = until('horizontal scrollbar in the left tree', scroll_bar)
+            limits = bar.queryValue()
+            value, maximum = limits.currentValue, limits.maximumValue
+            assert maximum > limits.minimumValue
+            fraction = 0.91 if value < maximum / 2 else 0.09
+            mouse((area.x + int(area.width * fraction), area.y + area.height // 2))
+            command('xdotool', 'click', '1')
+            position = until('the left tree moves horizontally', lambda:
+                             (limits.currentValue,) if limits.currentValue != value else None)[0]
+            expect_path(levels[-1])
+            capture = output / 'NAV-02-horizontally-scrolled.png'
+            command('import', '-window', identifier, str(capture))
+            row.update(expanded_levels=[path.name for path in levels[1:]],
+                       horizontal_scroll_before=value, horizontal_scroll_after=position,
+                       splitter_before=before, splitter_after=wide,
+                       scrolled_screenshot_sha256=hashlib.sha256(capture.read_bytes()).hexdigest())
+
+            identifier = restart(identifier, position=False)
+            expect_path(levels[-1])
+            until('tree splitter width restored', lambda: abs(left_table().x - wide) <= 3)
+            row['splitter_after_restart'] = left_table().x
+
         case, check = {
             'install': ('START-02', install), 'accept': ('START-03', first_start),
             'decline': ('START-04', first_start), 'restore': ('START-10', restore),
             'instances': ('START-05', instances), 'preferences': ('START-07', preferences),
+            'tree': ('NAV-02', tree_navigation),
         }[scenario]
         record(report, case, check)
         identifier = window(COMMANDER)

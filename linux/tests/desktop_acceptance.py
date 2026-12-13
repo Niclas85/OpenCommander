@@ -299,7 +299,11 @@ def recursive_target_guards(observation, root, profile, output, identifier):
     alias.symlink_to(child, target_is_directory=True)
     original = manifest(parent)
     history_file = profile / 'history.json'
-    history_before = json.loads(history_file.read_text(encoding='utf-8'))['history']
+
+    def history():
+        return json.loads(history_file.read_text(encoding='utf-8'))['history'] if history_file.is_file() else []
+
+    history_before = history()
     observation.update(original=original, operations=[])
     navigate_to(parent)
 
@@ -339,7 +343,7 @@ def recursive_target_guards(observation, root, profile, output, identifier):
         job['id'] not in finished and job['status'] == 'complete'
         and job['sources'] == [str(source)] and job['directory'] == str(parent)
         for job in saved_transfers(profile, finished=True)))
-    assert json.loads(history_file.read_text(encoding='utf-8'))['history'] == history_before
+    assert history() == history_before
     assert manifest(parent) == original and alias.readlink() == child
     observation.update(after=manifest(parent), identical_move='no files or history changed')
 
@@ -1081,7 +1085,7 @@ def history_image_operation(observation, root, profile, output, main_window):
                        details_sha256=hashlib.sha256(detail_screenshot.read_bytes()).hexdigest())
 
 
-def exercise(program, output, report, *, volume=None, drag_modes=False, places=False):
+def exercise(program, output, report, *, volume=None, drag_modes=False, places=False, path_guards=False):
     with tempfile.TemporaryDirectory(prefix='OpenCommander local X11 ') as tmp, ExitStack() as stack:
         root = Path(tmp)
         profile, source, destination = (root / name for name in ('profile', 'Source', 'Destination'))
@@ -1135,6 +1139,9 @@ def exercise(program, output, report, *, volume=None, drag_modes=False, places=F
             if places:
                 verify_places(report, source, destination, profile, favorites, output, identifier)
                 return
+            if path_guards:
+                record(report, 'FILE-09', lambda row: recursive_target_guards(row, root, profile, output, identifier))
+                return
             record(report, 'FILE-01', lambda row:
                    hotkey_transfer(row, source, destination, profile, ('Copy folder', 'Copy regular.txt'), False, output))
             record(report, 'FILE-04/F6', lambda row:
@@ -1164,7 +1171,6 @@ def exercise(program, output, report, *, volume=None, drag_modes=False, places=F
             record(report, 'TRASH-04', lambda row: trash_selected_history_card(row, root, profile, output, identifier))
             record(report, 'TRASH-08', lambda row: history_image_operation(row, root, profile, output, identifier))
             record(report, 'ARCH-04', lambda row: archive_extraction_conflict(row, root, profile))
-            record(report, 'FILE-09', lambda row: recursive_target_guards(row, root, profile, output, identifier))
         finally:
             capture = output / 'opencommander-window.png'
             command('import', '-window', identifier, str(capture), check=False)
@@ -1181,6 +1187,7 @@ def main():
     focused.add_argument('--volume', type=Path)
     focused.add_argument('--drag-modes', action='store_true')
     focused.add_argument('--places', action='store_true')
+    focused.add_argument('--path-guards', action='store_true')
     args = parser.parse_args()
     archive, program, output = (value.resolve() for value in (args.archive, args.program, args.output))
     output.mkdir(parents=True, exist_ok=True)
@@ -1191,7 +1198,7 @@ def main():
               'result': 'failed', 'cases': []}
     try:
         exercise(program, output, report, volume=args.volume.resolve() if args.volume else None,
-                 drag_modes=args.drag_modes, places=args.places)
+                 drag_modes=args.drag_modes, places=args.places, path_guards=args.path_guards)
         if report['cases'] and all(case['result'] == 'passed' for case in report['cases']):
             report['result'] = 'passed'
     except Exception as error:
