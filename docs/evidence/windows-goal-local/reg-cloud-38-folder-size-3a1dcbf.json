@@ -1,0 +1,127 @@
+{
+  "case": "REG-CLOUD-38 / PROP-03",
+  "product_commit": "3a1dcbf",
+  "exe_sha256": "98889cdceb088e02233cbdfc972ec96481af4b94fbf361fdc9a59b19f8e66017",
+  "zip_sha256": "f55d7875755e9ac21477c3b7efe595dc71219055919ab9afe659579727aae6be",
+  "testers_use_package_sources_verified_against_exe": true,
+  "module_sha256": {
+    "ui": "3da4d72ee029d6e7bf84f2a6367c343d26ac727dffc054525281d2cd61ebeca8",
+    "operations": "d6426e9adc22e0f1771e9de7641bd52ddc9ede1dffefa04ff15522ae4d40a9a6",
+    "cloud_trash": "309a73b06e7c2c17ca4504426e2cb860587117e741562277b17f1faac5b550d6",
+    "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+    "online_ui": "ad8425f24da1805c4036352af90b9b82fdeff27547f254aeb2466be3c319099d",
+    "cloud_listing": "e698111552820b58449866173a8396e524c69b6f9c4c8565bca5973329d1d47c",
+    "properties_ui": "1adfea62f12551ac605c94907eb9998128cabc7e8c82487b354bbd70d1ade427",
+    "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+    "resumable_copy": "27fad795fced84bfb0af728f32e755a779a20667d17351e9e3af75a27d6f6a82",
+    "transfer_store": "9e0b4b9b911928c0eeecc3796217e8628a129ce817cd8d8210b553430b0cc8cf",
+    "transfers_ui": "8bb43179880440cb6853b2328a2bec7e7e7a7779b10745628a54ecfd4b3fb67b"
+  },
+  "cases": [
+    {
+      "provider": "drive",
+      "run": {
+        "child": {
+          "seconds": 8.032,
+          "retry_bytes": 12,
+          "retry_before_old_reply": true,
+          "stale_response_ignored": true,
+          "verified_partial_bytes": 5
+        },
+        "metadata": {
+          "seconds": 8.0,
+          "retry_bytes": 12,
+          "retry_before_old_reply": true,
+          "stale_response_ignored": true,
+          "verified_partial_bytes": null
+        },
+        "escape": {
+          "closed": true,
+          "other_pane_usable": true,
+          "no_reopen_on_old_reply": true,
+          "reopened_bytes": 12
+        }
+      },
+      "provider_ids_and_sha256_unchanged": true,
+      "files_verified": 3,
+      "initial_dialog_did_not_count": true,
+      "production_timeout_seconds": 8
+    },
+    {
+      "provider": "dropbox",
+      "run": {
+        "child": {
+          "seconds": 8.015,
+          "retry_bytes": 12,
+          "retry_before_old_reply": true,
+          "stale_response_ignored": true,
+          "verified_partial_bytes": 5
+        },
+        "metadata": {
+          "seconds": 8.156,
+          "retry_bytes": 12,
+          "retry_before_old_reply": true,
+          "stale_response_ignored": true,
+          "verified_partial_bytes": null
+        },
+        "escape": {
+          "closed": true,
+          "other_pane_usable": true,
+          "no_reopen_on_old_reply": true,
+          "reopened_bytes": 12
+        }
+      },
+      "provider_ids_and_sha256_unchanged": true,
+      "files_verified": 3,
+      "initial_dialog_did_not_count": true,
+      "production_timeout_seconds": 8
+    },
+    {
+      "provider": "onedrive",
+      "run": {
+        "child": {
+          "seconds": 8.0,
+          "retry_bytes": 12,
+          "retry_before_old_reply": true,
+          "stale_response_ignored": true,
+          "verified_partial_bytes": 5
+        },
+        "metadata": {
+          "seconds": 8.015,
+          "retry_bytes": 12,
+          "retry_before_old_reply": true,
+          "stale_response_ignored": true,
+          "verified_partial_bytes": null
+        },
+        "escape": {
+          "closed": true,
+          "other_pane_usable": true,
+          "no_reopen_on_old_reply": true,
+          "reopened_bytes": 12
+        }
+      },
+      "provider_ids_and_sha256_unchanged": true,
+      "files_verified": 3,
+      "initial_dialog_did_not_count": true,
+      "production_timeout_seconds": 8
+    }
+  ],
+  "controlled_hold_after_live_api_response": true,
+  "targeted_windows_tests": 84,
+  "windows_qt_scaling": {
+    "drive": "default",
+    "dropbox": "default",
+    "onedrive": "150%"
+  },
+  "original_profile_configuration_unchanged": true,
+  "test_folders_removed": true,
+  "exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "wsl_size_and_progress_smoke": true
+}
