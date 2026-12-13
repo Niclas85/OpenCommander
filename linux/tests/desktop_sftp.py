@@ -91,10 +91,30 @@ def exercise(program, fixture, output, report):
             existing = {job['id'] for job in saved_transfers(profile, finished=True)}
             click(visible_file(name, side)[1])
             key('F5')
-            return until(f'{name} completes in the transfer queue', lambda: next(
-                (job['id'] for job in saved_transfers(profile, finished=True)
-                 if job['id'] not in existing and job['status'] == 'complete'
-                 and job['sources'] == [str(from_dir / name)] and job['directory'] == str(to_dir)), None), timeout=30)
+
+            def completed():
+                active = saved_transfers(profile)
+                finished = [job for job in saved_transfers(profile, finished=True) if job['id'] not in existing]
+                report['transfer_diagnostics'] = [{key: job[key] for key in ('id', 'status', 'sources', 'directory', 'error')
+                                                   if key in job} for job in active + finished]
+                for row in report['transfer_diagnostics']:
+                    if 'error' in row:
+                        row['error'] = row['error'].replace(secret, '[redacted]')
+                failed = next((row for row in report['transfer_diagnostics']
+                               if row['status'] in ('blocked', 'cancelled')), None)
+                if failed:
+                    raise AssertionError(f'SFTP transfer stopped: {failed}')
+                return next((job['id'] for job in finished if job['status'] == 'complete'
+                             and job['sources'] == [str(from_dir / name)] and job['directory'] == str(to_dir)), None)
+
+            try:
+                return until(f'{name} completes in the transfer queue', completed, timeout=30)
+            except AssertionError:
+                capture = output / 'SERVER-01-transfer-error.png'
+                command('import', '-window', identifier, str(capture))
+                report.update(local_at_error=manifest(source), remote_at_error=manifest(remote),
+                              error_screenshot_sha256=hashlib.sha256(capture.read_bytes()).hexdigest())
+                raise
 
         report['upload_job'] = copied(upload, source, mount, 'left')
         assert manifest(remote) == {**remote_before, **local_before}
