@@ -24,6 +24,7 @@ from .provider_mounts import same_mount
 
 PUBLICATION_LINK = 'publication-link'
 LOCAL_LINK_FILESYSTEMS = {'ext2', 'ext3', 'ext4', 'btrfs', 'xfs', 'f2fs', 'zfs', 'tmpfs', 'overlay'}
+LOCAL_NAME_ATTEMPTS = 4
 
 
 def signature(info):
@@ -324,6 +325,10 @@ def staging_for(job, root):
     if exists(stage) and (is_link(stage) or not stage.is_dir()):
         raise SafetyError(f'Copy staging changed: {stage}')
     return stage
+
+
+def still_staged(root, stage):
+    return exists(stage / 'payload') and not exists(stage / 'previous') and not root.get('backup')
 
 
 def has_stable_publication_inode(directory):
@@ -667,6 +672,8 @@ def transfer(engine, identifier):
         creation = cloud_targets.creation_name(job)
         creation_folder = 'new_folder' in job
         destination_scope = cloud_readback.target_scope(job)
+        allow_alternate_name = (job['conflict'] == 'keep' and archive is None and extraction is None and
+                                cloud_target is None and destination_scope is None and not job.get('external_unverified'))
         native_move = job.get('native_move') is True
         drive_roots = exports.keys() | drive_folders.keys()
         if ((native_move and (not move or not drive_roots or not drive_roots.issubset(job['sources']) or
@@ -796,14 +803,15 @@ def transfer(engine, identifier):
             verify_mounts(active_guards)
             if drop is not None:
                 verify_drop(drop, directory, (source,) if root['status'] == 'pending' else (), guards=guards_by_path)
+            replacement = job.get('replacements', {}).get(str(source))
+            keep_both = allow_alternate_name and replacement is None
             expected_snapshot = None
             if root['status'] == 'publishing':
-                # A rejected no-replace rename leaves the complete payload in
-                # staging. Retry only this unambiguous, unpublished case. The
-                # normal copy path verifies completed checkpoints without writes.
+                # On tracked local filesystems a Keep Both publication cannot
+                # have committed while its original payload is still staged.
                 stage = staging_for(job, root)
-                if (not exists(Path(root['target'])) and exists(stage / 'payload') and
-                        not exists(stage / 'previous') and not root.get('backup')):
+                local_conflict = keep_both and root.get('track_destination')
+                if still_staged(root, stage) and (local_conflict or not exists(Path(root['target']))):
                     root['status'] = 'copying'
                     store.save(job)
             if (root['status'] in ('renaming', 'source-moving') or
@@ -812,7 +820,6 @@ def transfer(engine, identifier):
             read_source = source
             if extraction is not None and root['status'] in ('pending', 'copying'):
                 extract_upload.verify_payload(engine, job, source, source)
-            replacement = job.get('replacements', {}).get(str(source))
             export_proof = archive['proof'] if archive is not None else None
             drive_binding = job.get('drive_files', {}).get(str(source))
             if drive_binding is not None and root['status'] in ('pending', 'copying'):
@@ -885,6 +892,12 @@ def transfer(engine, identifier):
                     store.save(job)
                     try:
                         rename_new(source, target)
+                    except FileExistsError:
+                        if not keep_both or not has_stable_publication_inode(directory):
+                            raise
+                        # Use the verified staged move path if a new item won
+                        # the race with the direct rename.
+                        root.update(status='copying', track_destination=True)
                     except OSError as error:
                         if error.errno not in (errno.EXDEV, errno.EOPNOTSUPP, errno.ENOSYS):
                             raise
@@ -958,28 +971,49 @@ def transfer(engine, identifier):
                     else:
                         replacement = cloud_targets.replacement_stamp(cloud_target, source, target, replacement)
                 replace = target != source and (replacement is not None or (cloud_target is None and job['conflict'] == 'replace'))
-                if (root['track_destination'] and not replace and not move and
-                        destination_scope is None and cloud_target is None and
-                        archive is None and extraction is None and not job.get('external_unverified')):
-                    root['publication_receipt'] = publication_receipt(engine, job, index, stage, target)
-                root['status'] = 'publishing'
-                store.save(job)
+                record_publication = (
+                    root['track_destination'] and not replace and not move and
+                    destination_scope is None and cloud_target is None and
+                    archive is None and extraction is None and not job.get('external_unverified')
+                )
+                retry_keep_both = keep_both and root['track_destination']
                 options = {'expected': replacement} if replacement is not None else {}
                 if cloud_target is not None and replacement is not None:
                     options['confirm_replace'] = lambda: cloud_targets.verify_replacement(
                         cloud_target, source, target, engine.cancel)
-                try:
-                    backup = engine.publish(stage / 'payload', target, replace, **options)
-                except FileExistsError:
-                    if (extraction is not None or cloud_target is not None and replacement is None) and exists(stage / 'payload'):
-                        root['status'] = 'copying'
-                        store.save(job)
-                    raise
-                except (Cancelled, ConflictChanged):
-                    if (replacement is not None or archive is not None) and exists(stage / 'payload') and not exists(stage / 'previous'):
-                        root['status'] = 'copying'
-                        store.save(job)
-                    raise
+                rejected = set()
+                for attempt in range(LOCAL_NAME_ATTEMPTS):
+                    if rejected:
+                        engine.check_cancel()
+                        verify_mounts(active_guards)
+                        if drop is not None:
+                            verify_drop(drop, directory, guards=guards_by_path)
+                        target = unique_path(directory, source.name, occupied=rejected)
+                        root['target'] = str(target)
+                    if record_publication:
+                        root['publication_receipt'] = publication_receipt(engine, job, index, stage, target)
+                    root['status'] = 'publishing'
+                    store.save(job)
+                    try:
+                        backup = engine.publish(stage / 'payload', target, replace, **options)
+                    except FileExistsError as error:
+                        if not still_staged(root, stage):
+                            raise
+                        if retry_keep_both or extraction is not None or (cloud_target is not None and replacement is None):
+                            root['status'] = 'copying'
+                            store.save(job)
+                        if not retry_keep_both:
+                            raise
+                        if attempt + 1 == LOCAL_NAME_ATTEMPTS:
+                            raise ConflictChanged(f'{cloud_targets.NAME_OCCUPIED}\n{target}') from error
+                        rejected.add(cloud_targets.key(target.name))
+                        continue
+                    except (Cancelled, ConflictChanged):
+                        if (replacement is not None or archive is not None) and still_staged(root, stage):
+                            root['status'] = 'copying'
+                            store.save(job)
+                        raise
+                    break
                 root.update(status='published', backup=str(backup) if backup else None)
                 store.save(job)
             elif root['status'] in ('publishing', 'published') and root.get('publication_receipt'):

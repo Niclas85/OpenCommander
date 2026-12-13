@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from opencommander.operations import FileEngine, Cancelled, SafetyError
+from opencommander.operations import FileEngine, Cancelled, ConflictChanged, SafetyError
 from opencommander.resumable_copy import discard
 from opencommander.transfer_store import guards_for
 
@@ -159,6 +159,107 @@ def test_rejected_publication_resumes_complete_staging_without_recopy(fixture,mo
     assert any(r['phase']=='publishing' for r in reports)
     assert max(r.get('verify_bytes_checked',0) for r in reports)==3*1024**2
     assert reports[-1]['phase']=='complete' and reports[-1]['bytes_done']==3*1024**2
+
+
+@pytest.mark.parametrize('interrupted', [False, True])
+def test_keep_both_late_conflict_preserves_staging_and_undo(fixture, monkeypatch, interrupted):
+    engine, source, target = fixture
+    file = source / 'Bericht.txt'
+    file.write_bytes(b'selected source')
+    occupied = target / file.name
+    occupied.write_bytes(b'already present')
+    late = target / 'Bericht (2).txt'
+    final = target / 'Bericht (3).txt'
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    publish = engine.publish
+    staged_inodes = []
+    expected_attempts = [late, final]
+    writes = []
+    engine.progress = lambda *args: writes.append(args)
+
+    def conflict(payload, destination, replace=False, **options):
+        assert destination == expected_attempts.pop(0) and not replace
+        staged_inodes.append(payload.stat().st_ino)
+        if destination == late:
+            late.write_bytes(b'other application')
+            if interrupted:
+                raise KeyboardInterrupt('stop before recording the conflicting target')
+        return publish(payload, destination, replace, **options)
+
+    monkeypatch.setattr(engine, 'publish', conflict)
+    if interrupted:
+        with pytest.raises(KeyboardInterrupt):
+            run(engine, job)
+        assert engine.transfers.get(job['id'])['roots'][0]['status'] == 'publishing'
+        engine = FileEngine(engine.state_dir)
+        engine.progress = lambda *args: pytest.fail('A retry must reuse the complete copy')
+    operation = run(engine, job)
+    assert expected_attempts == ([final] if interrupted else [])
+    assert len(writes) == 1
+    assert set(staged_inodes) == {final.stat().st_ino}
+    assert [record['destination'] for record in operation['records']] == [str(final)]
+    assert final.read_bytes() == file.read_bytes() == b'selected source'
+    assert not engine.transfers.jobs() and not list(target.glob('.OpenCommanderTransfer-*'))
+    engine.undo(operation['id'])
+    assert not final.exists()
+    assert {path.name: path.read_bytes() for path in target.iterdir() if path.is_file()} == {
+        occupied.name: b'already present', late.name: b'other application'}
+
+
+def test_repeated_late_conflicts_leave_copy_ready_to_resume(fixture, monkeypatch):
+    from opencommander.resumable_copy import LOCAL_NAME_ATTEMPTS
+
+    engine, source, target = fixture
+    file = source / 'Prüfung.txt'
+    file.write_bytes(b'selected source')
+    job = engine.transfers.create([file], target, 'keep')
+    publish = engine.publish
+    claims = []
+
+    def claim_before_publish(payload, destination, replace=False, **options):
+        with destination.open('xb') as contender:
+            contender.write(b'other application')
+        claims.append(destination)
+        return publish(payload, destination, replace, **options)
+
+    monkeypatch.setattr(engine, 'publish', claim_before_publish)
+    with pytest.raises(ConflictChanged, match='name is already in use'):
+        run(engine, job)
+    assert len(set(claims)) == LOCAL_NAME_ATTEMPTS and not engine.history
+    saved = engine.transfers.get(job['id'])
+    assert saved['roots'][0]['status'] == 'copying'
+    retry = FileEngine(engine.state_dir)
+    retry.progress = lambda *args: pytest.fail('The saved copy must be reused')
+    operation = run(retry, saved)
+    [record] = operation['records']
+    assert Path(record['destination']).read_bytes() == file.read_bytes() == b'selected source'
+    assert all(contender.read_bytes() == b'other application' for contender in claims)
+
+
+def test_same_volume_move_keeps_the_late_conflict_and_is_undoable(fixture, monkeypatch):
+    from opencommander import resumable_copy
+
+    engine, source, target = fixture
+    folder = source / 'Fotos'
+    folder.mkdir()
+    (folder / 'Test.txt').write_bytes(b'move this')
+    job = engine.transfers.create([folder], target, 'keep', guards_for([folder, target]), move=True)
+    existing = target / folder.name
+    rename = resumable_copy.rename_new
+
+    def claim_before_rename(origin, destination):
+        if origin == folder and destination == existing:
+            existing.mkdir()
+            (existing / 'Fremd.txt').write_bytes(b'other application')
+        return rename(origin, destination)
+
+    monkeypatch.setattr(resumable_copy, 'rename_new', claim_before_rename)
+    operation = run(engine, job)
+    moved = target / 'Fotos (2)'
+    assert not folder.exists() and (moved / 'Test.txt').read_bytes() == b'move this'
+    engine.undo(operation['id'])
+    assert not moved.exists() and (folder / 'Test.txt').read_bytes() == b'move this'
+    assert (existing / 'Fremd.txt').read_bytes() == b'other application'
 
 
 def pause_after_block(engine, name=None):

@@ -3296,6 +3296,59 @@ def test_local_transfer_resolves_distinct_conflicts_in_one_dialog(window, app, c
         assert [(right.directory / item.name).read_bytes() for item in sources[:2]] == [b'Vorhanden 0', b'Vorhanden 1']
 
 
+def test_keep_both_copy_retries_a_collision_at_the_final_rename(window, app, monkeypatch):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import operations
+
+    left, right = window.panes
+    source = left.directory / 'Grüße.txt'
+    original = right.directory / source.name
+    original.write_bytes(b'already present')
+    late = right.directory / 'Grüße (2).txt'
+    final = right.directory / 'Grüße (3).txt'
+    rename = operations.rename_new
+
+    def other_client_arrives(payload, target):
+        if target == late:
+            with late.open('xb') as contender:
+                contender.write(b'other application')
+        return rename(payload, target)
+
+    monkeypatch.setattr(operations, 'rename_new', other_client_arrives)
+    choices = []
+    timer = QTimer()
+
+    def choose_keep():
+        dialog = app.activeModalWidget()
+        if isinstance(dialog, QMessageBox):
+            name = window.tr_key('keep')
+            for button in dialog.buttons():
+                if button.text() == name:
+                    choices.append(name)
+                    button.click()
+                    return
+            dialog.reject()
+
+    timer.timeout.connect(choose_keep)
+    timer.start(10)
+    finished = QSignalSpy(window.operation_finished)
+    try:
+        left.table.setFocus()
+        left.table.selectRow(0)
+        QTest.keyClick(left.table, Qt.Key_F5)
+        wait(app, lambda: finished.count() >= 1)
+    finally:
+        timer.stop()
+    assert choices == [window.tr_key('keep')]
+    assert finished.at(0)[0] is None and final.read_bytes() == source.read_bytes()
+    assert list(window.transfers.cards.values())[0].state == 'complete'
+    window.actions['undo'].trigger()
+    wait(app, lambda: finished.count() == 2)
+    assert finished.at(1)[0] is None and not final.exists()
+    assert original.read_bytes() == b'already present' and late.read_bytes() == b'other application'
+
+
 def test_local_transfer_does_not_approve_the_same_destination_twice(window, app, monkeypatch):
     left, right = window.panes
     first = left.directory / 'Grüße.txt'
