@@ -1,0 +1,35 @@
+{
+  "case": "708-TRASH-DROPBOX",
+  "build": "b7be091",
+  "status": "Passed",
+  "exe_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
+  "synthetic_folder": "OpenCommander-QA-708-b526f0bb45-Restore",
+  "synthetic_parent": "OpenCommander-QA-708-b526f0bb45",
+  "app_actions": [
+    "Opened the direct Dropbox place in the unpacked Windows EXE.",
+    "Selected only the nonempty disposable folder and pressed Delete.",
+    "The dialog said In den Papierkorb legen and named Dropbox. Escape left the folder and controls unchanged.",
+    "The second confirmation put the folder in the Dropbox provider trash. The EXE recorded one provider trash receipt."
+  ],
+  "provider_browser": [
+    "The provider deleted-files list showed the exact test folder and original parent.",
+    "The dialog named the same folder and showed Nested and QA-child.bin. Confirmed only those items.",
+    "The selected folder disappeared from the deleted-items list. The independent provider listing verified restored paths, provider IDs and the child content hash."
+  ],
+  "independent_checks": {
+    "cancel_preserved_original_objects": true,
+    "deleted_metadata_at_original_path": true,
+    "no_local_payload": true,
+    "app_tls_reply_bytes": 23309,
+    "child_file_bytes": 3145728,
+    "dropbox_content_hash": "bb094d36d46ee19c7c0e9f5df7da38f87b70d8ad8fe5b15c3a743dbb0787e282",
+    "nested_folder_paths_ids_and_content_hash_restored": true,
+    "unselected_control_unchanged": true,
+    "app_test_window_closed": true,
+    "own_active_fixture_removed": true,
+    "shared_app_profile_unchanged": true
+  },
+  "browser_test_tab_closed": true,
+  "cleanup": "Own active test data was removed using provider soft deletion. Other deleted items and account settings were untouched.",
+  "related_file_restore": "windows-macos-708-onedrive-and-native-retests-cd994f8.json"
+}
