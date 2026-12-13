@@ -170,6 +170,31 @@ jobs:
         with:
           name: OpenCommander-linux-installation-evidence
           path: linux/build/desktop-installation/
+      - name: Test permissions and a full destination volume in the extracted app
+        if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          EXTRACTED: ${{ steps.linux_desktop.outputs.path }}
+        run: |
+          volume=$(mktemp -d "$RUNNER_TEMP/opencommander-space.XXXXXX")
+          cleanup_volume() {
+            if mountpoint -q "$volume"; then
+              sudo -n umount "$volume"
+            fi
+            rmdir "$volume"
+          }
+          trap cleanup_volume EXIT
+          sudo -n mount -t tmpfs -o "size=4m,uid=$(id -u),gid=$(id -g),mode=0700,nosuid,nodev" tmpfs "$volume"
+          mkdir "$EXTRACTED/limits-config" "$EXTRACTED/limits-data"
+          XDG_CONFIG_HOME="$EXTRACTED/limits-config" XDG_DATA_HOME="$EXTRACTED/limits-data" \
+            dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+            /usr/bin/python3 linux/tests/desktop_acceptance.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
+            "$EXTRACTED/opencommander/opencommander" linux/build/desktop-limits "$volume"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        with:
+          name: OpenCommander-linux-copy-failures-evidence
+          path: linux/build/desktop-limits/
       - name: Run automated Linux tests
         if: ${{ !cancelled() && steps.linux_runtime.outcome == 'success' }}
         run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
@@ -187,3 +212,4 @@ jobs:
             linux/build/desktop-acceptance/
             linux/build/desktop-exports/
             linux/build/desktop-installation/
+            linux/build/desktop-limits/

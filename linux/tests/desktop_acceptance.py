@@ -3,9 +3,10 @@
 import hashlib
 import json
 import os
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 from datetime import datetime
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -19,7 +20,7 @@ from gi.repository import GLib
 from desktop_drag import command, drag, mouse, nodes, place, start, until, window
 
 
-def matching(name, *, side=None, role=None):
+def matching(name, *, side=None, role=None, contains=False):
     """Read the visible OpenCommander controls, optionally in one file pane."""
     result = []
     for app in pyatspi.Registry.getDesktop(0):
@@ -27,7 +28,10 @@ def matching(name, *, side=None, role=None):
             continue
         for node in nodes(app):
             try:
-                if node.name != name or not node.getState().contains(pyatspi.STATE_SHOWING):
+                label = node.name or ''
+                if label != name and not (contains and name in label):
+                    continue
+                if not node.getState().contains(pyatspi.STATE_SHOWING):
                     continue
                 if role is not None and node.getRole() != role:
                     continue
@@ -186,6 +190,103 @@ def local_drag_modes(observation, root, profile, output, identifier):
                       entry['destination'] == str(directory / name) for entry in op['records'])
                       for op in saved_history()))
         row.update(source_after=manifest(source), destination_after=manifest(target))
+
+
+def copy_failures(observation, root, profile, output, identifier, volume):
+    assert volume.is_mount() and not list(volume.iterdir()) and os.geteuid() != 0
+    assert volume.stat().st_dev != root.stat().st_dev
+    stats = os.statvfs(volume)
+    assert 3 * 1024**2 < stats.f_bavail * stats.f_frsize <= 8 * 1024**2
+    database = (profile / 'transfers.sqlite3').as_uri() + '?mode=ro'
+    observation['volume_bytes'] = stats.f_blocks * stats.f_frsize
+
+    def active_failure(directory, error_key):
+        with closing(sqlite3.connect(database, uri=True, timeout=2)) as db:
+            for (payload,) in db.execute('SELECT data FROM jobs'):
+                job = json.loads(payload)
+                if job['directory'] == str(directory) and job['status'] == 'blocked':
+                    if any(error.get('key') == error_key for error in job.get('errors', [])):
+                        return job
+        return None
+
+    def show_error(item, explanation, screenshot):
+        _, title = control(f'Copy · {item} · Stopped – error', contains=True)
+        details = until('details control of the blocked copy', lambda: next(
+            (area for _, area in matching('Show details') if abs(area.y - title.y) < title.height), None))
+        click(details)
+        label, _ = control(explanation, contains=True)
+        capture = output / screenshot
+        command('import', '-window', identifier, str(capture))
+        return label.name, hashlib.sha256(capture.read_bytes()).hexdigest()
+
+    def resume(identifier):
+        click(control('Resume', role=pyatspi.ROLE_PUSH_BUTTON)[1])
+
+        def finished():
+            with closing(sqlite3.connect(database, uri=True, timeout=2)) as db:
+                result = db.execute('SELECT data FROM finished_cards WHERE id=?', (identifier,)).fetchone()
+                return result and json.loads(result[0]).get('status') == 'complete'
+
+        until('the same saved copy completes after Resume', finished)
+
+    restricted_source, restricted = root / 'Permission source', root / 'Permission target'
+    restricted_source.mkdir()
+    restricted.mkdir()
+    denied = restricted_source / 'Permission fixture.txt'
+    denied.write_bytes(b'source must survive a denied copy\n')
+    original = manifest(restricted_source)
+    restricted.chmod(0o500)
+    try:
+        assert not os.access(restricted, os.W_OK)
+        navigate_to(restricted, 'right')
+        navigate_to(restricted_source)
+        click(visible_file(denied.name)[1])
+        key('F5')
+        job = until('permission failure in saved job', lambda: active_failure(restricted, 'history_error_permission'))
+        message, screenshot = show_error(denied.name, 'Access denied or the drive is read-only',
+                                         'FILE-11-permission.png')
+        assert not manifest(restricted) and manifest(restricted_source) == original
+        observation['permission'] = {'job': job['id'], 'message': message, 'preview_sha256': screenshot,
+                                     'source': original, 'destination_on_error': manifest(restricted)}
+    finally:
+        restricted.chmod(0o700)
+    resume(job['id'])
+    assert manifest(restricted) == manifest(restricted_source) == original
+    observation['permission']['after_resume'] = manifest(restricted)
+
+    source = root / 'Volume source'
+    source.mkdir()
+    first, second = source / '01 Complete.txt', source / '02 More space needed.bin'
+    first.write_bytes(b'completed before the volume was full\n')
+    second.write_bytes(b'V' * (2 * 1024**2))
+    original = manifest(source)
+    filler = volume / 'Test allocation.bin'
+    with filler.open('wb') as stream:
+        os.posix_fallocate(stream.fileno(), 0, 3 * 1024**2)
+    try:
+        stats = os.statvfs(volume)
+        assert 0 < stats.f_bavail * stats.f_frsize < second.stat().st_size
+        navigate_to(volume, 'right')
+        navigate_to(source)
+        click(visible_file(first.name)[1])
+        click(visible_file(second.name)[1], modifier='Control_L')
+        key('F5')
+        job = until('ENOSPC recorded for the volume copy', lambda: active_failure(volume, 'history_error_space'))
+        message, screenshot = show_error(first.name, 'There is not enough free space', 'FILE-11-enospc.png')
+        completed = volume / first.name
+        assert hashlib.sha256(completed.read_bytes()).hexdigest() == original[first.name]
+        assert not (volume / second.name).exists() and manifest(source) == original
+        assert second.name in message or second.name in job['errors'][-1]['message']
+        retained_inode = completed.stat().st_ino
+        observation['enospc'] = {'job': job['id'], 'message': message, 'preview_sha256': screenshot,
+                                 'source': original, 'destination_on_error': manifest(volume),
+                                 'retained_inode': retained_inode}
+    finally:
+        filler.unlink()
+    resume(job['id'])
+    assert manifest(volume) == manifest(source) == original
+    assert completed.stat().st_ino == retained_inode
+    observation['enospc']['after_resume'] = manifest(volume)
 
 
 def record(report, case, check):
@@ -810,7 +911,7 @@ def history_image_operation(observation, root, profile, output, main_window):
                        details_sha256=hashlib.sha256(detail_screenshot.read_bytes()).hexdigest())
 
 
-def exercise(program, output, report):
+def exercise(program, output, report, volume=None):
     with tempfile.TemporaryDirectory(prefix='OpenCommander local X11 ') as tmp, ExitStack() as stack:
         root = Path(tmp)
         profile, source, destination = (root / name for name in ('profile', 'Source', 'Destination'))
@@ -845,6 +946,9 @@ def exercise(program, output, report):
         expect_path(source)
         expect_path(destination, 'right')
         try:
+            if volume is not None:
+                record(report, 'FILE-11', lambda row: copy_failures(row, root, profile, output, identifier, volume))
+                return
             record(report, 'FILE-01', lambda row:
                    hotkey_transfer(row, source, destination, profile, ('Copy folder', 'Copy regular.txt'), False, output))
             record(report, 'FILE-04/F6', lambda row:
@@ -885,7 +989,8 @@ def exercise(program, output, report):
 
 
 def main():
-    archive, program, output = (Path(value).resolve() for value in sys.argv[1:])
+    archive, program, output = (Path(value).resolve() for value in sys.argv[1:4])
+    volume = Path(sys.argv[4]).resolve() if len(sys.argv) == 5 else None
     output.mkdir(parents=True, exist_ok=True)
     with archive.open('rb') as stream:
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -893,7 +998,7 @@ def main():
     report = {'commit': revision['commit'], 'package_sha256': digest, 'display': 'X11 (Xvfb + Openbox)',
               'result': 'failed', 'cases': []}
     try:
-        exercise(program, output, report)
+        exercise(program, output, report, volume)
         if all(case['result'] == 'passed' for case in report['cases']):
             report['result'] = 'passed'
     except Exception as error:
