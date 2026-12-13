@@ -43,5 +43,42 @@
       "same paused job after reopen",
       "empty target until explicit resume"
     ]
+  },
+  "expanded_windows_source_tests": {
+    "tests": 367,
+    "errors": 0,
+    "failures": 4,
+    "skipped": 0,
+    "passed": 363,
+    "deselected": 2,
+    "failure_details": [
+      {
+        "name": "linux.tests.test_ui.test_missing_folder_is_reported_not_shown_as_empty",
+        "reason": "Test expected the pathname in the message instead of the Windows diagnostic"
+      },
+      {
+        "name": "linux.tests.test_operations.test_symlinks_are_preserved_not_traversed",
+        "reason": "WinError 1314 while creating test symlink"
+      },
+      {
+        "name": "linux.tests.test_operations.test_dangling_symlink_is_a_conflict",
+        "reason": "WinError 1314 while creating test symlink"
+      },
+      {
+        "name": "linux.tests.test_operations.test_transfer_reports_nested_file_and_byte_totals",
+        "reason": "WinError 1314 while creating test symlink"
+      }
+    ],
+    "deselected_reason": "Two additional tests require Windows symbolic link creation privileges",
+    "missing_folder_recheck": {
+      "commit": "aecf829",
+      "passed": true,
+      "also_passed_with_prior_product": "0160a73"
+    },
+    "combined_results_after_recheck": {
+      "passed": 364,
+      "product_failures": 0,
+      "blocked_by_symlink_privileges": 5
+    }
   }
 }
