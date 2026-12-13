@@ -188,6 +188,13 @@ Die Zieldateien hatten dieselben SHA-256-Werte wie die Quellen. Auf dem
 Testvolume behielt die bereits vollständige erste Zieldatei ihren Inode.
 [App-Prüfung mit echtem Platzmangel](https://github.com/Niclas85/OpenCommander/actions/runs/49117349023)
 
+Mit `0448b94` bestand START-07 im Linux-Paket. Die App stellte nach dem
+geordneten Neustart Deutsch, das helle Erscheinungsbild, beide Ordnerpfade,
+ein Fenster von 1448 × 810 Pixeln und die verbreiterte Baumansicht wieder
+her. Als ein zuvor gewählter Testordner beim nächsten Start fehlte, blieb
+der zweite Dateibereich nutzbar und der erste nahm einen anderen Pfad an.
+[App-Aufnahme und Neustart-Prüfung](https://github.com/Niclas85/OpenCommander/actions/runs/49117683376)
+
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
 Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von
