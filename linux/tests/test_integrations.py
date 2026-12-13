@@ -475,3 +475,31 @@ def test_inaccessible_remote_entry_remains_visible(monkeypatch, tmp_path):
     entries = filesystem.listing(tmp_path)
     assert len(entries) == 2
     assert entries[1].error == 'Permission denied'
+
+
+def test_gio_script_probes_existing_and_missing_transfer_targets(monkeypatch, tmp_path, capsys):
+    import io
+    import runpy
+    import sys
+
+    from opencommander.path_probe import file_stamp
+
+    existing = tmp_path / 'already here.txt'
+    existing.write_text('Original file', encoding='utf-8')
+    missing = tmp_path / 'new file.txt'
+    monkeypatch.setitem(sys.modules, 'gi', SimpleNamespace())
+    monkeypatch.setitem(sys.modules, 'gi.repository', SimpleNamespace(Gio=None, GLib=None))
+    bridge = Path(integrations.__file__).with_name('gio_bridge.py')
+    monkeypatch.syspath_prepend(str(bridge.parent))
+    monkeypatch.setattr(sys, 'stdin', io.StringIO(json.dumps({
+        'action': 'transfer-conflicts',
+        'id': {'directory': str(tmp_path), 'names': [missing.name, existing.name]},
+    })))
+
+    runpy.run_path(str(bridge), run_name='__main__')
+
+    assert json.loads(capsys.readouterr().out) == {
+        'locations': {existing.name: file_stamp(existing.lstat())},
+    }
+    assert existing.read_text(encoding='utf-8') == 'Original file'
+    assert not missing.exists()

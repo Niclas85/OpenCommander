@@ -272,7 +272,11 @@ def guards_for(paths):
 
 def drop_identity(path, *, directory):
     if not directory:
-        from .path_probe import file_stamp
+        if __package__:
+            from .path_probe import file_stamp
+        else:
+            # The host GIO script loads its bundled sibling helpers directly.
+            from path_probe import file_stamp
         return file_stamp(path.lstat())
     info = path.stat()
     kind = stat.S_IFMT(info.st_mode)
