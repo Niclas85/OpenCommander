@@ -7,6 +7,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QTabBar, QToolButton, QWidget
 
+from .i18n import text
 
 @dataclass(eq=False)
 class FolderTab:
@@ -63,7 +64,7 @@ class PaneTabs(QWidget):
         for tab in self.tabs:
             self.bar.addTab(self.title(tab))
         self.bar.setCurrentIndex(active)
-        self.german = False
+        self.language = 'en'
         self.add_button = QToolButton()
         self.add_button.setText('+')
         self.add_button.setObjectName('addFolderTab')
@@ -124,19 +125,19 @@ class PaneTabs(QWidget):
                     button.setFixedSize(17, 17)
                     button.clicked.connect(lambda checked=False, tab=tab: self.close_tab(self.tabs.index(tab)))
                     self.bar.setTabButton(index, QTabBar.RightSide, button)
-                title = 'Ordner-Tab schliessen' if self.german else 'Close folder tab'
+                title = text(self.language, 'tab_close')
                 button.setAccessibleName(title)
                 button.setToolTip(title)
             elif button:
                 self.bar.setTabButton(index, QTabBar.RightSide, None)
                 button.deleteLater()
 
-    def retranslate(self, german):
-        self.german = german
-        self.bar.setAccessibleName('Ordner-Tabs' if german else 'Folder tabs')
-        text = 'Neuer Ordner-Tab (Strg+T)' if german else 'New folder tab (Ctrl+T)'
-        self.add_button.setAccessibleName(text)
-        self.add_button.setToolTip(text)
+    def retranslate(self, language):
+        self.language = language
+        self.bar.setAccessibleName(text(language, 'tab_list'))
+        title = text(language, 'tab_new')
+        self.add_button.setAccessibleName(title)
+        self.add_button.setToolTip(title)
         self.sync_controls()
 
     def persist(self):

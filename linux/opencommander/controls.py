@@ -67,6 +67,8 @@ class ActionRow(QLayout):
 
     def arrange(self, rect, measure=False):
         spacing = self.spacing()
+        parent = self.parentWidget()
+        rtl = bool(parent and parent.layoutDirection() == Qt.RightToLeft)
         rows = [[]]
         used = 0
         for item in self.items:
@@ -85,12 +87,17 @@ class ActionRow(QLayout):
                 break
             height = max(entry[2] for entry in row)
             x = rect.x()
-            if self.align_right:
-                x += rect.width() - sum(entry[1] for entry in row) - spacing * (len(row) - 1)
+            span = sum(entry[1] for entry in row) + spacing * (len(row) - 1)
+            if self.align_right != rtl:
+                x += rect.width() - span
+            if rtl:
+                x += span
             if not measure:
                 for item, width, item_height in row:
+                    if rtl:
+                        x -= width
                     item.setGeometry(QRect(x, y + (height - item_height) // 2, width, item_height))
-                    x += width + spacing
+                    x += -spacing if rtl else width + spacing
             y += height + spacing
         return max(0, y - rect.y() - spacing)
 

@@ -64,8 +64,13 @@ def main():
     if args.smoke_test:
         import libarchive
         from .archives import open_archive
+        from .i18n import language_choices
         from .operations import checked_members
         from .operations import FileEngine, Cancelled
+        original_language = window.language_preference
+        window.change_language('fr')
+        smoke_localization = len(language_choices()) == 20 and window.actions['copy'].text() == 'Copier'
+        window.change_language(original_language)
         copy_root = Path(fixture.name)
         copy_source = copy_root / 'resume.bin'
         copy_source.write_bytes(b'a' * 2 * 1024**2)
@@ -188,6 +193,9 @@ def main():
                 if not smoke_copy['done'] or smoke_copy['error']:
                     exit_status[0] = 1
                     print('FAIL: GUI copy/queue completion:', smoke_copy['error'] or 'timeout')
+                elif not smoke_localization:
+                    exit_status[0] = 1
+                    print('FAIL: desktop language catalog could not be used')
                 elif window.preview_dialog.current_image.isNull() or not smoke_download[0]:
                     exit_status[0] = 1
                     print('FAIL: media preview did not load')
@@ -196,7 +204,7 @@ def main():
                 if args.smoke_report:
                     args.smoke_report.write_text(json.dumps(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
                         image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],
-                        gui_copy=smoke_copy['done'] and not smoke_copy['error'])), encoding='utf-8')
+                        gui_copy=smoke_copy['done'] and not smoke_copy['error'], localization=smoke_localization)), encoding='utf-8')
                 window.close()
         QTimer.singleShot(2000, finish)
     result = app.exec()

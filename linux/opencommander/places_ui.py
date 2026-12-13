@@ -114,9 +114,12 @@ class PlaceButton(QPushButton):
     def dragEnterEvent(self, event):
         self.dragMoveEvent(event)
 
+    def insert_before(self, position):
+        return (position.x() < self.width() / 2) != (self.layoutDirection() == Qt.RightToLeft)
+
     def dragMoveEvent(self, event):
         if self.accepts(event):
-            self.drop_before = event.position().x() < self.width() / 2
+            self.drop_before = self.insert_before(event.position())
             event.setDropAction(Qt.MoveAction)
             event.accept()
         else:
@@ -132,7 +135,7 @@ class PlaceButton(QPushButton):
     def dropEvent(self, event):
         if self.accepts(event):
             self.main.reorder_place(event.source().place_key, self.place_key,
-                                    event.position().x() < self.width() / 2)
+                                    self.insert_before(event.position()))
             event.setDropAction(Qt.MoveAction)
             event.accept()
         else:
@@ -145,5 +148,6 @@ class PlaceButton(QPushButton):
         if self.drop_before is not None:
             painter = QPainter(self)
             painter.setPen(QPen(QColor('#4389ed'), 3))
-            x = 2 if self.drop_before else self.width() - 3
+            left = self.drop_before != (self.layoutDirection() == Qt.RightToLeft)
+            x = 2 if left else self.width() - 3
             painter.drawLine(x, 4, x, self.height() - 4)

@@ -1,5 +1,11 @@
 # Unveröffentlicht – gemeinsame Cloud-Anmeldung vorbereiten
 
+Den Desktop-Sprachkatalog gegen den lokal verfügbaren macOS-Referenzcommit
+prüfen mit `python3 linux/docs/tools/build_desktop_localization.py --check`.
+Die Anwendung liest die mitgelieferte Datei aus dem Paket. Beim
+App-Starttest wird die Sprache auf Französisch gewechselt und der Text der
+Kopierschaltfläche geprüft.
+
 ## Zusammenführung mit parallelem Desktop-Stand am 28.10.2026
 
 Die Linux-Kopierkorrekturen mit dem inzwischen auf GitHub fortgeschrittenen

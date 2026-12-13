@@ -2026,13 +2026,13 @@ def test_system_language_setting_follows_desktop_locale_after_restart(window, ap
     window.close()
     wait(app, lambda: not window.isVisible())
 
-    # An unsupported system locale uses the English catalog and retains the system choice.
+    # Follow the new desktop locale and retain the system choice.
     monkeypatch.setenv('LC_ALL', 'fr_CH.UTF-8')
     reopened = MainWindow(window.state_dir, left, right)
     reopened.show()
     try:
         reopened.location_settings()
-        assert reopened.language == 'en' and reopened.actions['copy'].text() == 'Copy'
+        assert reopened.language == 'fr' and reopened.actions['copy'].text() == 'Copier'
         assert reopened.location_settings_dialog.language_combo.currentData() == ''
     finally:
         reopened.location_settings_dialog.close()
@@ -2040,6 +2040,53 @@ def test_system_language_setting_follows_desktop_locale_after_restart(window, ap
         wait(app, lambda: not reopened.isVisible())
         reopened.deleteLater()
         app.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
+def test_desktop_language_choices_retranslate_visible_settings_and_file_controls(window, app):
+    from opencommander.i18n import desktop_locales
+
+    window.location_settings()
+    settings = window.location_settings_dialog
+    catalog = desktop_locales()
+    expected_codes = {'de', 'en', 'fr', 'es', 'it', 'pt', 'nl', 'zh-Hans', 'ja', 'ko',
+                      'ar', 'hi', 'ru', 'tr', 'pl', 'id', 'vi', 'th', 'uk', 'sv'}
+    assert {settings.language_combo.itemData(index) for index in range(settings.language_combo.count())} == expected_codes | {''}
+    left, right = window.panes
+    original_paths = tuple(pane.directory for pane in window.panes)
+    for code in sorted(expected_codes - {'de', 'en'}):
+        settings.language_combo.setCurrentIndex(settings.language_combo.findData(code))
+        app.processEvents()
+        labels = catalog[code]['messages']
+        assert window.actions['copy'].text() == labels['copy']
+        assert window.actions['search'].text() == labels['search']
+        assert settings.windowTitle() == labels['location_settings']
+        assert settings.table.horizontalHeaderItem(0).text() == labels['visible']
+        assert left.files_heading.text() == labels['files'] and right.files_heading.text() == labels['files']
+        assert left.model.headerData(0, Qt.Horizontal) == labels['name']
+        assert left.tabs.add_button.toolTip() == labels['tab_new']
+        assert tuple(pane.directory for pane in window.panes) == original_paths
+        assert window.layoutDirection() == settings.layoutDirection() == (Qt.RightToLeft if code == 'ar' else Qt.LeftToRight)
+        if code == 'ar':
+            assert left.x() > right.x() and left.title.text().startswith(labels['right'])
+            assert left.back_button.text() == '›' and left.path_edit.layoutDirection() == Qt.LeftToRight
+            assert left.tree.layoutDirection() == Qt.LeftToRight and left.archive_tree.layoutDirection() == Qt.LeftToRight
+        else:
+            assert left.x() < right.x() and left.title.text().startswith(labels['left'])
+        assert window.settings.value('language') == code
+    assert catalog['fr']['messages']['copy'] == 'Copier' and catalog['zh-Hans']['messages']['copy'] == '复制'
+    settings.language_combo.setCurrentIndex(settings.language_combo.findData('de'))
+    assert window.actions['copy'].text() == 'Kopieren' and settings.windowTitle() == 'Einstellungen / Orte'
+    settings.close()
+
+
+@pytest.mark.parametrize('locale,expected', [('zh_CN.UTF-8', 'zh-Hans'), ('zh-Hant-TW', 'en'), ('pt_BR.UTF-8', 'pt'),
+                                           ('ar_EG.UTF-8', 'ar'), ('C.UTF-8', 'en')])
+def test_desktop_language_matches_locale_variant(monkeypatch, locale, expected):
+    from opencommander.i18n import interface_language
+
+    monkeypatch.setenv('LC_ALL', locale)
+    assert interface_language('') == expected
+    assert interface_language('de') == 'de'
 
 
 def test_filter_language_and_theme(window, app):
@@ -11559,6 +11606,7 @@ def test_transfers_default_to_single_rows_and_panel_height_stays_adjustable(wind
 
 
 def test_transfer_filters_and_clear_completed_remove_obsolete_pages(window, app):
+    window.change_language('de')
     overview = window.transfers
     source, destination = (pane.directory for pane in window.panes)
     status = ['complete'] * 50 + ['cancelled'] * 2 + ['paused', 'blocked', 'waiting', 'running']

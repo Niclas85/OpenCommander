@@ -30,7 +30,7 @@ from .cloud_tree import CloudFolderModel
 from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
 from .operations import (FileEngine, SafetyError, Cancelled, ConflictChanged, UndoConflict, PreviewSelectionChanged,
                          exists, checked_members)
-from .i18n import TEXT, interface_language, text
+from .i18n import interface_language, language_preference, text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
 from .controls import ActionRow, LocationEdit, ModeToggle, OptionalMessage, connection_path_label, size_desktop_dialog
@@ -414,7 +414,7 @@ class FileTable(QTableView):
             self.clearSelection()
             menu = QMenu(self)
             if not self.pane.archive:
-                new = menu.addMenu('Neu' if self.pane.main.language == 'de' else 'New')
+                new = menu.addMenu(self.pane.main.tr_key('new_menu'))
                 new.addAction(self.pane.main.actions['new_folder'])
                 new.addAction(self.pane.main.actions['new_file'])
                 self.add_clipboard_actions(menu, selected=False)
@@ -561,6 +561,7 @@ class Pane(QFrame):
             button.clicked.connect(callback)
             navigation.addWidget(button)
         self.path_edit = LocationEdit()
+        self.path_edit.setLayoutDirection(Qt.LeftToRight)
         self.path_edit.returnPressed.connect(self.navigate_text)
         self.path_edit.textEdited.connect(self.cancel_path_check)
         navigation.addWidget(self.path_edit, 1)
@@ -593,6 +594,8 @@ class Pane(QFrame):
         self.tree_model.setFilter(QDir.AllDirs | QDir.NoDotAndDotDot | (QDir.Hidden if main.hidden else QDir.Filter(0)))
         self.tree_model.setRootPath('' if os.name == 'nt' else '/')
         self.tree = FolderTree(self)
+        # The Qt tree keeps its filename indentation and horizontal scroll origin in filesystem order.
+        self.tree.setLayoutDirection(Qt.LeftToRight)
         self.tree.setMinimumSize(66, 58)
         self.cloud_tree = CloudFolderModel(self, self.tree)
         self.use_local_tree()
@@ -614,6 +617,7 @@ class Pane(QFrame):
         tree_layout.addWidget(self.tree_heading)
         tree_layout.addWidget(self.tree)
         self.archive_tree = ArchiveTree(self)
+        self.archive_tree.setLayoutDirection(Qt.LeftToRight)
         tree_layout.addWidget(self.archive_tree)
         splitter.addWidget(tree_area)
         right = QFrame()
@@ -1265,15 +1269,13 @@ class Pane(QFrame):
     def selection_changed(self, *args):
         selected = self.selected()
         filtered = bool(self.filter.text())
-        de = self.main.language == 'de'
         total, shown = self.model.rowCount(), self.proxy.rowCount()
         self.filter_hint.setVisible(filtered)
         self.clear_filter.setVisible(filtered)
-        self.filter_hint.setText((f'{shown} von {total} Einträgen · Filter aktiv' if de else
-                                  f'{shown} of {total} entries · Filter active') if shown else
-                                 ('Keine Treffer für diesen Filter.' if de else 'No matches for this filter.'))
-        self.selected_label.setText(f'{len(selected)} {self.main.tr_key("selected")}  ·  '
-            f'{self.proxy.rowCount()} {self.main.tr_key("items")}')
+        self.filter_hint.setText(self.main.tr_key('filter_count').format(shown=shown, total=total) if shown else
+                                 self.main.tr_key('filter_no_matches'))
+        selection_count = self.main.tr_key('selected_count').format(count=len(selected))
+        self.selected_label.setText(f'{selection_count}  ·  {shown} {self.main.tr_key("items")}')
         if self.main.active is self:
             self.main.update_context_actions()
 
@@ -1303,6 +1305,9 @@ class Pane(QFrame):
             self.main.open_entry(entry)
 
     def retranslate(self):
+        rtl = self.main.language == 'ar'
+        self.back_button.setText('›' if rtl else '‹')
+        self.forward_button.setText('‹' if rtl else '›')
         self.path_edit.setAccessibleName(self.main.tr_key('path_label'))
         self.connection_actions.setText(self.main.tr_key('connection_actions'))
         self.connection_actions.setAccessibleName(self.main.tr_key('connection_actions'))
@@ -1315,15 +1320,19 @@ class Pane(QFrame):
         self.stop_path_check.setAccessibleName(self.main.tr_key('path_cancel'))
         self.stop_path_check.setToolTip(self.main.tr_key('path_cancel'))
         self.tree_heading.setText(self.main.tr_key('tree'))
-        self.archive_tree.setAccessibleName('Archivordner' if self.main.language == 'de' else 'Archive folders')
+        self.archive_tree.setAccessibleName(self.main.tr_key('archive_folders'))
         self.files_heading.setText(self.main.tr_key('files'))
         self.filter.setPlaceholderText(self.main.tr_key('filter'))
         de = self.main.language == 'de'
-        self.tabs.retranslate(de)
-        self.filter.setAccessibleName('Dateien im aktuellen Ordner filtern' if de else 'Filter files in this folder')
-        self.filter.setToolTip('Filtert nur diese Liste. Strg+F sucht auch in Unterordnern. Esc löscht den Filter.' if de else
-                               'Filters this list only. Ctrl+F also searches subfolders. Esc clears the filter.')
-        self.clear_filter.setText('Filter löschen' if de else 'Clear filter')
+        self.tabs.retranslate(self.main.language)
+        if self.main.language in ('de', 'en'):
+            self.filter.setAccessibleName('Dateien im aktuellen Ordner filtern' if de else 'Filter files in this folder')
+            self.filter.setToolTip('Filtert nur diese Liste. Strg+F sucht auch in Unterordnern. Esc löscht den Filter.' if de else
+                                   'Filters this list only. Ctrl+F also searches subfolders. Esc clears the filter.')
+        else:
+            self.filter.setAccessibleName(self.main.tr_key('filter'))
+            self.filter.setToolTip(self.main.tr_key('filter'))
+        self.clear_filter.setText(self.main.tr_key('clear_filter'))
         self.model.headerDataChanged.emit(Qt.Horizontal, 0, 3)
         self.selection_changed()
 
@@ -1348,7 +1357,7 @@ class MainWindow(QMainWindow):
             self.online_profiles = []
         self.external_cloud_profiles = []
         saved_language = self.settings.value('language', '', type=str)
-        self.language_preference = saved_language if saved_language in TEXT else ''
+        self.language_preference = language_preference(saved_language)
         self.language = interface_language(self.language_preference)
         self.dark = self.settings.value('dark', True, type=bool)
         self.hidden = self.settings.value('hidden', False, type=bool)
@@ -1660,7 +1669,8 @@ class MainWindow(QMainWindow):
                            (p.directory == Path(row['path']) or Path(row['path']) in p.directory.parents)), None)
             name = connection[0]['name'] if connection else device['name'] if device else ''
             place = '  ·  ' + name if name else ''
-            p.title.setText(self.tr_key('left' if p.number == 1 else 'right') + place + active)
+            on_left = (p.number == 1) != (self.layoutDirection() == Qt.RightToLeft)
+            p.title.setText(self.tr_key('left' if on_left else 'right') + place + active)
             p.title.setStyleSheet(f'color: {accent}; font-weight: 700; letter-spacing: 1px;')
             p.update_navigation(connection)
         self.update_context_actions()
@@ -3412,35 +3422,41 @@ class MainWindow(QMainWindow):
         self.refresh_all()
 
     def change_language(self, language):
-        self.language_preference = language if language in TEXT else ''
+        previous_language = self.language
+        self.language_preference = language_preference(language)
         self.language = interface_language(self.language_preference)
         self.settings.setValue('language', self.language_preference)
         self.settings.sync()
+        if self.status.text() == text(previous_language, 'ready'):
+            self.status.setText(self.tr_key('ready'))
+        for pane in self.panes:
+            if pane.message.text() == text(previous_language, 'empty'):
+                pane.message.setText(self.tr_key('empty'))
         self.retranslate()
 
     def retranslate(self):
-        self.location_settings_button.setText('Einstellungen / Orte' if self.language == 'de' else 'Settings / Locations')
-        self.transfer_button.setText('Übertragungen' if self.language == 'de' else 'Transfers')
-        self.connections_button.setText('Verbindungen …' if self.language == 'de' else 'Connections …')
-        self.places_label.setText('Orte:' if self.language == 'de' else 'Locations:')
-        manage_places = 'Orte verwalten' if self.language == 'de' else 'Manage locations'
+        direction = Qt.RightToLeft if self.language == 'ar' else Qt.LeftToRight
+        if self.layoutDirection() != direction:
+            self.setLayoutDirection(direction)
+            file_splitter = self.content_splitter.widget(0)
+            file_splitter.setSizes(file_splitter.sizes())
+        for button, key in ((self.location_settings_button, 'location_settings'), (self.transfer_button, 'transfers'),
+                            (self.connections_button, 'connections'), (self.places_label, 'places_bar'),
+                            (self.tools_button, 'tools'), (self.new_menu_button, 'new_menu')):
+            button.setText(self.tr_key(key))
+        manage_places = self.tr_key('manage_places')
         self.places_manage.setAccessibleName(manage_places)
         self.places_manage.setToolTip(manage_places)
-        self.tools_button.setText('Werkzeuge' if self.language == 'de' else 'Tools')
-        self.new_menu_button.setText('Neu' if self.language == 'de' else 'New')
         for key, action in self.actions.items():
             action.setText(self.tr_key(key))
             action.setToolTip(self.tr_key(key) + (f' ({action.shortcut().toString()})' if not action.shortcut().isEmpty() else ''))
         self.actions['history'].setText(self.tr_key('history') + (' −' if self.history_dock.isVisible() else ' +'))
-        for key, de, en in [('search', 'Suchen', 'Search'), ('compare', 'Ordner vergleichen', 'Compare folders'), ('multi_rename', 'Mehrfach umbenennen', 'Multi-rename')]:
-            self.actions[key].setText(de if self.language == 'de' else en)
         self.mode.set_labels(self.tr_key('copy'), self.tr_key('move'))
         self.hidden_checkbox.setText(self.tr_key('hidden'))
-        self.mode.setToolTip('Gilt für Drag & Drop. F5 kopiert, F6 verschiebt unabhängig davon.' if self.language == 'de' else
-                             'Used for drag and drop. F5 always copies and F6 always moves.')
+        self.mode.setToolTip(self.tr_key('mode_tooltip'))
         self.cancel_button.setText(self.tr_key('cancel'))
-        self.pause_button.setText('Pause' if self.language == 'de' else 'Pause')
-        self.resume_button.setText('Fortsetzen' if self.language == 'de' else 'Resume')
+        self.pause_button.setText(self.tr_key('pause'))
+        self.resume_button.setText(self.tr_key('resume'))
         self.update_queue_label()
         self.history_dock.setWindowTitle(self.tr_key('history'))
         for pane in self.panes:
@@ -3745,7 +3761,7 @@ class MainWindow(QMainWindow):
         from .places_ui import external_place_name, local_provider_kind
         locations += [(external_place_name(row, self.language), Path(row['mount_root']))
                       for row in self.external_cloud_profiles]
-        trash = PlaceButton(self, 'Papierkorb' if self.language == 'de' else 'Trash', 'trash')
+        trash = PlaceButton(self, self.tr_key('place_trash'), 'trash')
         trash.setObjectName('place')
         trash.setIcon(self.style().standardIcon(QStyle.SP_TrashIcon))
         trash.clicked.connect(self.show_trash)
@@ -3869,15 +3885,15 @@ class MainWindow(QMainWindow):
     def place_menu(self, button, point):
         menu = QMenu(button)
         index = self.place_buttons.index(button)
-        for title, offset in [('Nach links' if self.language == 'de' else 'Move left', -1),
-                              ('Nach rechts' if self.language == 'de' else 'Move right', 1)]:
+        step = -1 if self.layoutDirection() == Qt.LeftToRight else 1
+        for title, offset in [(self.tr_key('place_move_left'), step), (self.tr_key('place_move_right'), -step)]:
             action = menu.addAction(title)
             action.setEnabled(0 <= index + offset < len(self.place_buttons))
             action.triggered.connect(lambda checked=False, offset=offset: self.reorder_place(
                 button.place_key, self.place_buttons[index + offset].place_key, offset < 0))
         if hasattr(button, 'edit_place'):
             menu.addSeparator()
-            menu.addAction('Bearbeiten …' if self.language == 'de' else 'Edit …', button.edit_place)
+            menu.addAction(self.tr_key('place_edit'), button.edit_place)
         if hasattr(button, 'remove_device'):
             device = button.remove_device
             eject = device.get('eject')

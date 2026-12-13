@@ -1,4 +1,7 @@
+from functools import lru_cache
+import json
 import os
+from pathlib import Path
 
 
 TEXT = {
@@ -152,18 +155,89 @@ TEXT = {
 }}
 
 
+DESKTOP_LABELS = {
+    'location_settings': ('Settings / Locations', 'Einstellungen / Orte'),
+    'transfers': ('Transfers', 'Übertragungen'),
+    'connections': ('Connections …', 'Verbindungen …'),
+    'places_bar': ('Locations:', 'Orte:'),
+    'manage_places': ('Manage locations', 'Orte verwalten'),
+    'tools': ('Tools', 'Werkzeuge'),
+    'new_menu': ('New', 'Neu'),
+    'search': ('Search', 'Suchen'),
+    'compare': ('Compare folders', 'Ordner vergleichen'),
+    'multi_rename': ('Multi-rename', 'Mehrfach umbenennen'),
+    'mode_tooltip': ('Used for drag and drop. F5 always copies and F6 always moves.',
+                     'Gilt für Drag & Drop. F5 kopiert, F6 verschiebt unabhängig davon.'),
+    'pause': ('Pause', 'Pause'),
+    'resume': ('Resume', 'Fortsetzen'),
+    'archive_folders': ('Archive folders', 'Archivordner'),
+    'clear_filter': ('Clear filter', 'Filter löschen'),
+    'filter_no_matches': ('No matches for this filter.', 'Keine Treffer für diesen Filter.'),
+    'filter_count': ('{shown} of {total} entries · Filter active', '{shown} von {total} Einträgen · Filter aktiv'),
+    'selected_count': ('{count} selected', '{count} ausgewählt'),
+    'tab_new': ('New folder tab (Ctrl+T)', 'Neuer Ordner-Tab (Strg+T)'),
+    'tab_close': ('Close folder tab', 'Ordner-Tab schliessen'),
+    'tab_list': ('Folder tabs', 'Ordner-Tabs'),
+    'settings_language': ('Language', 'Sprache'),
+    'language_system': ('System language', 'Systemsprache'),
+    'settings_dark': ('Dark appearance', 'Dunkles Erscheinungsbild'),
+    'settings_filter_places': ('Filter locations …', 'Orte filtern …'),
+    'settings_manage_online': ('Manage online locations …', 'Online-Orte verwalten …'),
+    'settings_manage_connections': ('Manage connections …', 'Verbindungen verwalten …'),
+    'settings_default_manager': ('Default file manager …', 'Standard-Dateimanager …'),
+    'settings_add_folder': ('Add folder…', 'Ordner hinzufügen…'),
+    'settings_remove_shortcut': ('Remove shortcut only', 'Nur Verknüpfung entfernen'),
+    'settings_close': ('Done', 'Fertig'),
+    'settings_add_smb': ('Add SMB location …', 'SMB-Ort hinzufügen …'),
+    'settings_edit_smb': ('Edit SMB address …', 'SMB-Adresse ändern …'),
+    'settings_reorder': ('Drag locations into order or use Alt+↑ and Alt+↓.',
+                         'Ziehe Orte in die gewünschte Reihenfolge oder verwende Alt+↑ und Alt+↓.'),
+    'visible': ('Visible', 'Sichtbar'),
+    'settings_path': ('Path', 'Pfad'),
+    'place_trash': ('Trash', 'Papierkorb'),
+    'place_move_left': ('Move left', 'Nach links'),
+    'place_move_right': ('Move right', 'Nach rechts'),
+    'place_edit': ('Edit …', 'Bearbeiten …'),
+}
+
+
+@lru_cache(maxsize=1)
+def desktop_locales():
+    try:
+        path = Path(__file__).with_name('assets') / 'desktop-localization.json'
+        return json.loads(path.read_text(encoding='utf-8'))['locales']
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def language_choices():
+    return [(code, locale['name']) for code, locale in desktop_locales().items()] or [('de', 'Deutsch'), ('en', 'English')]
+
+
+def language_preference(value):
+    return value if value in TEXT or value in desktop_locales() else ''
+
+
 def interface_language(preference):
-    if preference in TEXT:
-        return preference
+    if configured := language_preference(preference):
+        return configured
     from PySide6.QtCore import QLocale
     locale = (os.environ.get('LC_ALL') or os.environ.get('LC_MESSAGES') or os.environ.get('LANG') or
               QLocale.system().name())
-    language = locale.replace('-', '_').split('_', 1)[0].split('.', 1)[0].lower()
-    return language if language in TEXT else 'en'
+    parts = locale.split('.', 1)[0].split('@', 1)[0].replace('-', '_').lower().split('_')
+    language = parts[0]
+    if language == 'zh' and not {'hant', 'tw', 'hk', 'mo'}.intersection(parts):
+        language = 'zh-Hans'
+    return language_preference(language) or 'en'
 
 
 def text(language, key):
-    value = TEXT.get(language, TEXT['en']).get(key, TEXT['en'].get(key, key))
+    labels = desktop_locales().get(language, {}).get('messages', {})
+    pair = DESKTOP_LABELS.get(key)
+    if language in TEXT and pair is not None:
+        value = pair[1 if language == 'de' else 0]
+    else:
+        value = TEXT.get(language, {}).get(key) or labels.get(key) or TEXT['en'].get(key) or (pair[0] if pair else key)
     from .platform_support import WINDOWS
     if WINDOWS and key == 'help_text':
         value = value.replace('Linux-Online-Konten', 'Online-Orte (WinFsp benötigt)').replace('Linux Online Accounts', 'Online locations (requires WinFsp)')

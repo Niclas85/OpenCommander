@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTableWidget,
 from shiboken6 import isValid
 
 from .controls import ActionRow, size_desktop_dialog
+from .i18n import language_choices
 from .location_preferences import location_identity, location_path, smb_location, smb_name
 from .places_ui import PLACE_MIME, ordered_places
 
@@ -94,19 +95,18 @@ class LocationSettingsDialog(QDialog):
         self.setWindowModality(Qt.NonModal)
         self.main = main
         self.de = main.language == 'de'
-        self.setWindowTitle('Einstellungen / Orte' if self.de else 'Settings / Locations')
         size_desktop_dialog(self, 720, 520)
         self.rows = []
         layout = QVBoxLayout(self)
         language_row = QHBoxLayout()
-        self.language_label = QLabel('Sprache' if self.de else 'Language')
+        self.language_label = QLabel()
         language_row.addWidget(self.language_label)
         self.language_combo = QComboBox()
         self.language_combo.setObjectName('SettingsLanguageDropdown')
         self.language_label.setBuddy(self.language_combo)
         self.language_combo.addItem('', '')
-        self.language_combo.addItem('Deutsch', 'de')
-        self.language_combo.addItem('English', 'en')
+        for code, name in language_choices():
+            self.language_combo.addItem(name, code)
         self.language_combo.setCurrentIndex(self.language_combo.findData(main.language_preference))
         self.language_combo.currentIndexChanged.connect(self.change_language)
         language_row.addWidget(self.language_combo)
@@ -132,17 +132,14 @@ class LocationSettingsDialog(QDialog):
         self.table.setColumnWidth(1, 190)
         self.search.textChanged.connect(self.filter_locations)
         self.search.returnPressed.connect(self.table.setFocus)
-        self.table.setHorizontalHeaderLabels(['Sichtbar', 'Name', 'Pfad'] if self.de else ['Visible', 'Name', 'Path'])
         layout.addWidget(self.table, 1)
         self.help_label = QLabel()
         self.help_label.setWordWrap(True)
         layout.addWidget(self.help_label)
-        buttons = QHBoxLayout()
+        buttons = ActionRow()
         self.buttons = []
-        for title, callback in [('Ordner hinzufügen…' if self.de else 'Add folder…', self.add_folder),
-                                ('Nur Verknüpfung entfernen' if self.de else 'Remove shortcut only', self.remove),
-                                ('Fertig' if self.de else 'Done', self.accept)]:
-            button = QPushButton(title)
+        for callback in (self.add_folder, self.remove, self.accept):
+            button = QPushButton()
             button.clicked.connect(callback)
             self.buttons.append(button)
             buttons.addWidget(button)
@@ -202,25 +199,29 @@ class LocationSettingsDialog(QDialog):
         super().keyPressEvent(event)
 
     def retranslate(self):
-        self.setWindowTitle('Einstellungen / Orte' if self.de else 'Settings / Locations')
-        self.language_label.setText('Sprache' if self.de else 'Language')
-        self.language_combo.setItemText(self.language_combo.findData(''), 'Systemsprache' if self.de else 'System language')
-        self.theme_checkbox.setText('Dunkles Erscheinungsbild' if self.de else 'Dark appearance')
-        self.search.setPlaceholderText('Orte filtern …' if self.de else 'Filter locations …')
-        self.search.setAccessibleName('Orte filtern' if self.de else 'Filter locations')
-        self.smb_button.setText('SMB-Ort hinzufügen …' if self.de else 'Add SMB location …')
-        self.smb_edit_button.setText('SMB-Adresse ändern …' if self.de else 'Edit SMB address …')
-        self.online_button.setText('Online-Orte verwalten …' if self.de else 'Manage online locations …')
-        self.connections_button.setText('Verbindungen verwalten …' if self.de else 'Manage connections …')
+        tr = self.main.tr_key
+        self.setLayoutDirection(self.main.layoutDirection())
+        self.setWindowTitle(tr('location_settings'))
+        self.language_label.setText(tr('settings_language'))
+        self.language_combo.setItemText(self.language_combo.findData(''), tr('language_system'))
+        self.theme_checkbox.setText(tr('settings_dark'))
+        self.search.setPlaceholderText(tr('settings_filter_places'))
+        self.search.setAccessibleName(tr('settings_filter_places').rstrip(' …'))
+        if self.main.language in ('en', 'de'):
+            self.smb_button.setText(tr('settings_add_smb'))
+            self.smb_edit_button.setText(tr('settings_edit_smb'))
+        else:
+            self.smb_button.setText(f"{tr('settings_add_place').rstrip(' …')} (SMB)…")
+            self.smb_edit_button.setText(f"{tr('settings_edit_place').rstrip(' …')} (SMB)…")
+        self.online_button.setText(tr('settings_manage_online'))
+        self.connections_button.setText(tr('settings_manage_connections'))
         if hasattr(self, 'default_manager_button'):
-            self.default_manager_button.setText('Standard-Dateimanager …' if self.de else 'Default file manager …')
-        self.table.setHorizontalHeaderLabels(['Sichtbar', 'Name', 'Pfad'] if self.de else ['Visible', 'Name', 'Path'])
-        self.help_label.setText('Ziehe Orte in die gewünschte Reihenfolge oder verwende Alt+↑ und Alt+↓.' if self.de else
-                               'Drag locations into order or use Alt+↑ and Alt+↓.')
+            self.default_manager_button.setText(tr('settings_default_manager'))
+        self.table.setHorizontalHeaderLabels([tr(key) for key in ('visible', 'name', 'settings_path')])
+        self.help_label.setText(tr('settings_reorder'))
         self.update_places_heading()
-        titles = ['Ordner hinzufügen…', 'Nur Verknüpfung entfernen', 'Fertig'] if self.de else ['Add folder…', 'Remove shortcut only', 'Done']
-        for button, title in zip(self.buttons, titles):
-            button.setText(title)
+        for button, key in zip(self.buttons, ('settings_add_folder', 'settings_remove_shortcut', 'settings_close')):
+            button.setText(tr(key))
         self.update_remove()
 
     def update_remove(self):
@@ -238,7 +239,7 @@ class LocationSettingsDialog(QDialog):
         return index if 0 <= index < len(self.rows) and not self.table.isRowHidden(index) else -1
 
     def update_places_heading(self):
-        title = 'Orte' if self.de else 'Locations'
+        title = self.main.tr_key('places_bar').rstrip(' :：')
         self.places_heading.setText(f'{title} ({sum(row["enabled"] for row in self.rows)} / {len(self.rows)})')
 
     def move_selected(self, offset):
@@ -340,7 +341,8 @@ class LocationSettingsDialog(QDialog):
         self.select_path(selected)
 
     def add_folder(self):
-        path = QFileDialog.getExistingDirectory(self, 'Ordner hinzufügen' if self.de else 'Add folder')
+        title = self.main.tr_key('settings_add_folder').rstrip(' …')
+        path = QFileDialog.getExistingDirectory(self, title)
         if path and not any(row['path'] == path for row in self.rows):
             self.rows.append(dict(name=Path(path).name or path, path=path, enabled=True, custom=True))
             self.refresh(); self.save()

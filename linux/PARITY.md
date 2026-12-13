@@ -84,7 +84,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Tastaturbedienung | Tab wechselt zwischen den Dateilisten. Escape leert die Auswahl oder kehrt aus der Warteschlange zur aktiven Dateiliste zurück. Strg+K fokussiert die Serveradresse, und Strg+Umschalt+T öffnet die Warteschlange. Strg+D dupliziert im selben Ordner über die Kopierwarteschlange mit Rückgängig. Zusätzliche Befehle navigieren zu Standardordnern, im Verlauf und zwischen Tabs. Strg+Umschalt+O bleibt die bisherige Ordnerauswahl, Dokumente öffnet Strg+Alt+O. Je 22 gezielte Qt-Tests aus der Linux- und der gemeinsamen Windows-Sammlung bestanden auf dem Mac mit Testadaptern für Linux-Mountdaten und exklusive Umbenennung. Die native Linux-Paketprüfung für PROP-05 und PROP-07 ist offen. |
 | Tastatur in Verbindungen und Orte | Strg+F fokussiert den Filter. Enter wechselt zur Trefferliste. In Verbindungen öffnet Enter den gewählten Treffer und Strg+R aktualisiert die Liste bei aktivem Filter. In der Orte-Tabelle schaltet die Leertaste die Sichtbarkeit um und Entf entfernt die ausgewählte eigene Verknüpfung. Die Auswahl und der Zielordner mit Testinhalt wurden geprüft. Insgesamt bestanden je 28 ausgewählte Qt-Tests der Linux- und der gemeinsamen Windows-Sammlung auf dem Mac. Die Paketabnahme bleibt offen. |
 | Reihenfolge in den Orte-Einstellungen | Wie in Build 709 lassen sich Zeilen per Ziehen oder mit Alt+↑ und Alt+↓ verschieben. Ausgeblendete Einträge lassen sich ebenfalls anordnen. Die Tabelle und die Orte-Leiste verwenden dieselbe gespeicherte Reihenfolge. Bei aktivem Filter ist das Umsortieren gesperrt. Der Qt-Test prüft den Neustart und eine Geräteaktualisierung während des Ziehens. Die native Abnahme für PLACE-03 bis PLACE-06 bleibt offen. |
-| Sprachwahl | Deutsch, Englisch und Systemsprache stehen als Dropdown-Auswahl zur Verfügung. Die Option Systemsprache wird gespeichert und bei jedem App-Start ausgewertet. Bei anderen Systemsprachen verwendet Qt hier den englischen Katalog. Die weiteren 18 Sprachkataloge von Build 709 und die native Linux-Paketabnahme für PROP-04 sind offen. |
+| Sprachwahl | Das Dropdown enthält die 20 Sprachen aus Build 709 und die Systemsprache. Die Auswahl übersetzt Hauptfenster, Dateilisten, Ordnernavigation und die Steuerelemente der Orte-Einstellungen. Arabisch spiegelt die Hauptansicht. Die Eingabe von Dateipfaden und die Einrückung des Dateibaums behalten ihre technische Leserichtung. Spezialdialoge, Fehlertexte und Hilfe verwenden teilweise noch Englisch. Die native Linux-Paketabnahme für PROP-04 ist offen. |
 | Auftragskarten per Tastatur | Strg+Umschalt+T fokussiert die Warteschlange. Pfeiltasten wählen die Karte auch über Seitengrenzen, Tab erreicht die Bedienelemente. Die Einzel- und Gruppenbefehle entsprechen den Aktionen in Build 709. Aus fertigen Karten lässt sich der Zielordner öffnen oder die Karte ausblenden. Entf in der Warteschlange wirkt nur auf die Kartenansicht. Die native Prüfung für JOB-14 und PROP-07 steht aus. |
 | Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz und einer Liste, die die Daten sichtbarer Zeilen bei Bedarf abruft. Die Suche akzeptiert auch `file:`-URLs. Treffer werden im ursprünglichen Dateibereich markiert. Lesefehler beim Vergleich stehen am betroffenen Eintrag und in einem aufklappbaren Hinweisfeld. Prüfsummen für Online-Dateien werden in einem abbrechbaren Hilfsprozess berechnet. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
 | Drag-and-drop | Strg und Umschalt übersteuern den eingestellten Ziehmodus. Dateiliste und Baum zeigen beim Ziehen aus anderen Anwendungen das Ziel und scrollen beim Verweilen am Rand. Ein gespeicherter Nachweis schützt lokale Quell- und Zielpfade vor einem Austausch vor Jobbeginn. Native Dateimanager und Linux-Paketabnahme für FILE-03, FILE-13 und FILE-14 sind offen. |
@@ -104,11 +104,20 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 Beim Abgleich der Orte-Einstellungen bestanden auf dem Mac 216 Qt-Quelltests
 und 164 Prüfungen für Orte, Desktop-Einbindung und Server aus den Linux- und
 gemeinsamen Windows-Sammlungen. Beide Läufe übersprangen je sechs Fälle.
-Nach dem Einbau der Systemsprache bestanden 26 gezielte Qt-Nachtests.
+Nach dem Einbau der Systemsprache bestanden zunächst 26 gezielte Qt-Nachtests.
 Die Qt-Mausgeste verwendet eine simulierte native Übergabe. Die
 Dialogaufnahmen zeigen nur das App-Fenster. Hell- und Dunkelmodus wurden mit
 720 × 520 Pixeln geprüft, die kompakte Ansicht mit 560 × 384 Pixeln. Die
 sichtbare Bedienung im Linux-Paket bleibt zu prüfen.
+
+Der Desktop-Katalog übernimmt gemeinsame Texte aus dem Mac-Referenzcommit.
+Für die 18 zusätzlichen Sprachen enthält er je 112 Qt-Texte. Der
+Quelltest schaltet die Sprachen in der geöffneten App um und kontrolliert
+unter anderem Dateispalten, Werkzeugleiste, Ordner-Tabs, Reihenfolge bei
+Arabisch und die gespeicherte Auswahl. Auf dem Mac bestanden 66 gezielte
+Qt-Tests und 16 Paketprüfungen aus der Linux- und der gemeinsamen
+Windows-Sammlung. Der App-Starttest prüfte auch die tatsächlich sichtbare
+französische Kopierschaltfläche. Der Start aus dem nativen Paket bleibt offen.
 
 Abgeschlossene und abgebrochene Auftragskarten erscheinen wie in Build 709
 auch nach dem App-Neustart. Die Details zeigen Erstellungszeit, den
