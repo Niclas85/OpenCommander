@@ -155,9 +155,12 @@ class TransferCard(QFrame):
         self.open_folder.clicked.connect(lambda: manager.open_destination(job['id']))
         self.forget.clicked.connect(lambda: manager.forget_finished(job['id']))
         layout.addLayout(top)
-        route = (', '.join(job['archive']['inputs']) + ' → ' + str(Path(job['directory']) / job['archive']['name'])
-                 if job.get('archive') else ', '.join(job.get('extraction', {}).get('inputs', job['sources'])) +
-                 ' → ' + job['directory'])
+        if archive := job.get('archive'):
+            route = ', '.join(archive['inputs']) + ' → ' + str(Path(job['directory']) / archive['name'])
+        elif name := job.get('new_file'):
+            route = str(Path(job['directory']) / name)
+        else:
+            route = ', '.join(job.get('extraction', {}).get('inputs', job['sources'])) + ' → ' + job['directory']
         self.route = QLabel(route)
         self.route.setTextFormat(Qt.PlainText)
         self.route.setWordWrap(True)
@@ -220,6 +223,7 @@ class TransferCard(QFrame):
             'cancelled': ('Abgebrochen', 'Cancelled'), 'blocked': ('Angehalten – Fehler · Details unten', 'Stopped – error · details below'),
             'complete': ('Abgeschlossen', 'Completed')}
         kind = self.manager.window.tr_key('extract' if self.job.get('extraction') else 'zip' if self.job.get('archive')
+                                          else 'new_file' if self.job.get('new_file')
                                           else 'move' if self.job.get('move') else 'copy')
         sources = self.job.get('extraction', {}).get('inputs', self.job['sources'])
         name = ', '.join(Path(p).name for p in sources)

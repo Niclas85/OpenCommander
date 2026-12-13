@@ -474,13 +474,15 @@ def new_operation(engine, job):
     elif archive := job.get('archive'):
         operation = engine.begin('zip')
         operation['inputs'] = archive['inputs']
+    elif 'new_file' in job:
+        operation = engine.begin('new_file')
     else:
         operation = engine.begin('move' if job.get('move') else 'copy')
     return operation
 
 
 def _discard(engine, identifier):
-    from . import cloud_trash, extract_upload, google_documents, zip_upload
+    from . import cloud_targets, cloud_trash, extract_upload, google_documents, zip_upload
 
     job = engine.transfers.get(identifier)
     if job is None:
@@ -516,7 +518,7 @@ def _discard(engine, identifier):
                 # Cancellation must not spend hours hashing an already published
                 # folder. Retain its history, but never allow unverified undo.
                 with engine.history_lock:
-                    source = root['target'] if 'archive' in job else root['source']
+                    source = root['target'] if 'archive' in job or 'new_file' in job else root['source']
                     operation['records'].append(dict(source=source, destination=root['target'],
                         kind='move' if root['status'] == 'renamed' else 'copy', backup=root.get('backup'), snapshot=None, reverted=False))
                     engine.save()
@@ -532,6 +534,7 @@ def _discard(engine, identifier):
     dropbox_exports.clean_job(engine, job)
     zip_upload.clean(engine, job)
     extract_upload.clean(engine, job)
+    cloud_targets.clean_new_file(engine, job)
     engine.transfers.delete(identifier)
 
 
@@ -554,6 +557,7 @@ def transfer(engine, identifier):
         drive_folders = job.get('drive_folders', {})
         cloud_sources = job.get('cloud_sources', {})
         cloud_target = job.get('cloud_target')
+        new_file = 'new_file' in job
         destination_scope = cloud_readback.target_scope(job)
         native_move = job.get('native_move') is True
         drive_roots = exports.keys() | drive_folders.keys()
@@ -574,6 +578,8 @@ def transfer(engine, identifier):
             raise SafetyError('The recovery profile cannot be a destination')
         if cloud_target is not None:
             cloud_trash.verify_directory(cloud_target['scope'], engine.cancel)
+        if new_file:
+            cloud_targets.prepare_new_file(engine, job)
         if archive is not None:
             zip_upload.verify_target(job, engine.cancel)
             if job['roots'] is None or any(root['status'] != 'done' for root in job['roots']):
@@ -742,7 +748,10 @@ def transfer(engine, identifier):
                 exclusive_zip = archive is not None and job['conflict'] == 'fail'
                 if exclusive_zip and exists(preferred):
                     raise ConflictChanged('ZIP-Ziel ist inzwischen vorhanden. / A file now exists at the ZIP destination.')
-                target = preferred if exclusive_zip or (replace and source != preferred) else unique_path(directory, source.name)
+                if new_file:
+                    target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel, exclusive=True)
+                else:
+                    target = preferred if exclusive_zip or (replace and source != preferred) else unique_path(directory, source.name)
                 if job.get('legacy_staging'):
                     stage = Path(job['legacy_staging'])
                     if stage.parent != directory or not stage.name.startswith('.OpenCommanderTransfer-') or is_link(stage) or not stage.is_dir():
@@ -792,11 +801,16 @@ def transfer(engine, identifier):
                     engine.deferred_copy_checks = None
                     engine.resuming_copy = None
                 engine.check_cancel()
-                if export_proof is not None:
+                if new_file or export_proof is not None:
                     copied = store.file(identifier, index, '.') or {}
-                    if not copied.get('complete') or copied.get('digest') != export_proof['sha256']:
-                        message = ('Gespeichertes ZIP wurde geändert. / The saved ZIP changed.' if archive is not None else
-                                   'Google-Export hat sich geändert. / Google export bytes changed.')
+                    digest = cloud_targets.EMPTY_DIGEST if new_file else export_proof['sha256']
+                    if not copied.get('complete') or copied.get('digest') != digest:
+                        if new_file:
+                            message = 'Zwischenstand der neuen Datei geändert. / New-file staging changed.'
+                        elif archive is not None:
+                            message = 'Gespeichertes ZIP wurde geändert. / The saved ZIP changed.'
+                        else:
+                            message = 'Google-Export hat sich geändert. / Google export bytes changed.'
                         raise SafetyError(message)
                 if drive_binding is not None:
                     google_documents.verify(drive_binding, engine.cancel, engine.check_cancel)
@@ -824,7 +838,8 @@ def transfer(engine, identifier):
                     root['target'] = str(target)
                 if cloud_target is not None:
                     if replacement is None:
-                        target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel, folder=folder)
+                        target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel,
+                                                         folder=folder, exclusive=new_file)
                         root['target'] = str(target)
                     else:
                         replacement = cloud_targets.replacement_stamp(cloud_target, source, target, replacement)
@@ -880,11 +895,19 @@ def transfer(engine, identifier):
                 google_relocation.retain_exported_source(engine, record, pin, frozen, f'{identifier}-{index}', verify_target)
             else:
                 record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
+                cloud_creation = None
+                if new_file:
+                    stamps = cloud_readback.verify(engine, job, index, target, destination_scope)
+                    cloud_creation = dict(scope=destination_scope, stamps=stamps)
+                    if record is not None and record.get('cloud_creation') != cloud_creation:
+                        raise SafetyError(cloud_readback.UNCONFIRMED)
                 if record is None:
                     origin = extraction['artifacts'][str(source)]['origin'] if extraction is not None else (
-                        target if archive is not None else source)
+                        target if archive is not None or new_file else source)
+                    proof = {'cloud_creation': cloud_creation} if new_file else {}
                     engine.record(operation, origin, target,
-                                  'move' if root['status'] == 'renamed' else 'copy', root.get('backup'), cancellable=True)
+                                  'move' if root['status'] == 'renamed' else 'copy', root.get('backup'),
+                                  cancellable=True, **proof)
                     record = operation['records'][-1]
                 if replacement is not None and record['backup']:
                     backup_proof = recorded_snapshot(record, Path(record['backup']), engine.check_cancel)
@@ -894,7 +917,7 @@ def transfer(engine, identifier):
                     engine.save()
                 if move and root['status'] in ('published', 'cleanup'):
                     finish_move(engine, job, index, root, operation, active_guards, destination_scope)
-                elif destination_scope is not None and root['status'] == 'published':
+                elif destination_scope is not None and root['status'] == 'published' and not new_file:
                     cloud_readback.verify(engine, job, index, target, destination_scope)
             verify_mounts(active_guards)
             root['status'] = 'done'
@@ -906,6 +929,7 @@ def transfer(engine, identifier):
         dropbox_exports.clean_job(engine, job)
         zip_upload.clean(engine, job)
         extract_upload.clean(engine, job)
+        cloud_targets.clean_new_file(engine, job)
         store.delete(identifier)
         return operation
     except Cancelled:

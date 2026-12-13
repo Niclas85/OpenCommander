@@ -286,7 +286,7 @@ class FileEngine:
             self.history.append(operation)
         return operation
 
-    def record(self, operation, source, destination, kind, backup=None, cancellable=False):
+    def record(self, operation, source, destination, kind, backup=None, cancellable=False, *, cloud_creation=None):
         check = self.check_cancel if cancellable else None
         def verification_progress(size, name):
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
@@ -338,6 +338,8 @@ class FileEngine:
                 'snapshot': snapshot, 'reverted': False}
             if provider:
                 record['snapshot_version'] = 2
+            if cloud_creation is not None:
+                record['cloud_creation'] = cloud_creation
             operation['records'].append(record)
             self.save()
 
@@ -758,6 +760,9 @@ class FileEngine:
                 snapshot = recorded_snapshot(record, target, self.check_cancel)
                 if record['snapshot'] is None or snapshot != record['snapshot']:
                     raise UndoConflict('undo_target_changed', target)
+                if proof := record.get('cloud_creation'):
+                    from .cloud_readback import confirm_metadata
+                    confirm_metadata(self, proof['scope'], target, proof['stamps'])
                 if record.get('drive_source') and not record.get('drive_source_restored'):
                     from .google_relocation import restore_proof, verify_destination_scope
                     restore_proof(self, record['drive_source'], frozen=target)

@@ -1,18 +1,24 @@
 """Bind queued cloud writes to the provider folder and approved replacements."""
+from hashlib import sha256
+import os
 from pathlib import Path
+import re
 import stat
 import unicodedata
 
 from . import cloud_trash
 from .cloud_listing import CloudError
 from .external_cloud import root_for
-from .operations import ConflictChanged, SafetyError, unique_path
+from .operations import ConflictChanged, SafetyError, exists, unique_path
+from .platform_support import is_link, validate_component
 from .transfer_store import drop_identity
 
 
 UNVERIFIED = ('Die externe Einbindung lässt sich keinem eindeutigen Cloud-Konto zuordnen. '
               'Der Uploadstatus bleibt offen. / The external mount cannot be matched to a single cloud account. '
               'Upload status is unconfirmed.')
+NAME_OCCUPIED = 'Der Dateiname ist bereits belegt. / The filename is already in use.'
+EMPTY_DIGEST = sha256(b'').hexdigest()
 
 
 def supports_readback(profile):
@@ -78,9 +84,50 @@ def can_replace(local, remote):
     return local[2] == stat.S_IFDIR if remote[1] else local[2] == stat.S_IFREG and local[3] == remote[2]
 
 
-def free_path(binding, source, directory, cancel, *, folder=False):
+def free_path(binding, source, directory, cancel, *, folder=False, exclusive=False):
     names = listing(binding['scope'], cancel)
+    if exclusive:
+        target = directory / source.name
+        if key(source.name) in names or exists(target):
+            raise ConflictChanged(NAME_OCCUPIED)
+        return target
     return unique_path(directory, source.name, occupied=names, folder=folder)
+
+
+def new_file_source(state, job):
+    name = job['new_file']
+    validate_component(name)
+    if '/' in cloud_trash.relative_path(name) or not re.fullmatch(r'[a-f0-9]{32}', job['id']):
+        raise SafetyError('Ungültiger Dateiname. / Invalid filename.')
+    return Path(state).absolute() / 'new-file-uploads' / job['id'] / name
+
+
+def checked_new_file_source(engine, job):
+    source = new_file_source(engine.state_dir, job)
+    if (job['sources'] != [str(source)] or any(is_link(path) for path in
+            (source, source.parent, source.parent.parent))):
+        raise SafetyError('Zwischenstand der neuen Datei geändert. / New-file staging changed.')
+    return source
+
+
+def prepare_new_file(engine, job):
+    source = checked_new_file_source(engine, job)
+    if job['roots'] is None and not exists(source):
+        source.parent.parent.mkdir(mode=0o700, exist_ok=True)
+        source.parent.mkdir(mode=0o700, exist_ok=True)
+        with source.open('xb') as stream:
+            os.fsync(stream.fileno())
+    info = source.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_size or info.st_nlink != 1:
+        raise SafetyError('Zwischenstand der neuen Datei geändert. / New-file staging changed.')
+
+
+def clean_new_file(engine, job):
+    if 'new_file' in job:
+        source = checked_new_file_source(engine, job)
+        if source.parent.is_dir():
+            source.unlink(missing_ok=True)
+            source.parent.rmdir()
 
 
 def verify_replacement(binding, source, target, cancel):

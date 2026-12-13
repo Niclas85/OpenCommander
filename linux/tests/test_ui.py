@@ -6881,6 +6881,134 @@ def test_new_text_file_menu_action_creates_file_and_supports_undo(window, app, m
     assert not target.exists()
 
 
+@pytest.mark.parametrize('scenario', ['create', 'occupied', 'late_conflict', 'resume', 'undo_replaced', 'cancel'])
+def test_new_cloud_file_requires_provider_confirmation_and_exclusive_name(window, app, monkeypatch, scenario):
+    from PySide6.QtWidgets import QInputDialog
+    from opencommander import cloud_trash, online_ui, resumable_copy, transfer_store, ui
+    from opencommander.filesystem import Entry
+    from opencommander.operations import FileEngine
+
+    profile = dict(id='oc_newfile', name='OneDrive test', kind='onedrive')
+    window.online_profiles = [profile]
+    window.save_online_profiles()
+    online_ui.private_config(window.state_dir).write_text('[oc_newfile]\ntype = onedrive\n')
+    mount = online_ui.mount_path(window.state_dir, profile['id'])
+    mount.mkdir(parents=True)
+    target = mount / 'Notizen.txt'
+    visible = scenario != 'resume'
+    other_id = False
+    collisions = [dict(Name='NOTIZEN.TXT', Path='NOTIZEN.TXT', ID='prior', IsDir=False, Size=5)]
+
+    def rows():
+        if scenario == 'occupied':
+            return collisions
+        if visible:
+            items = published_provider_rows(mount)
+            if other_id:
+                for row in items:
+                    row['ID'] = 'replacement'
+            return items
+        return []
+
+    def query(command, *_args, **_kwargs):
+        assert command[-1] == 'oc_newfile:'
+        return rows()
+
+    def list_cloud(*_args):
+        return [Entry(row['Name'], mount / row['Name'], row['IsDir'], row['Size']) for row in rows()]
+
+    local_mount = transfer_store.mount_identity
+    identity = dict(root=str(mount), filesystem='fuse.rclone', device='oc_newfile:')
+
+    def mount_for(path):
+        return identity if Path(path).is_relative_to(mount) else local_mount(path)
+
+    monkeypatch.setattr(transfer_store, 'mount_identity', mount_for)
+    monkeypatch.setattr(resumable_copy, 'mount_identity', mount_for)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path).is_relative_to(mount))
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: mount)
+    monkeypatch.setattr(online_ui, 'list_cloud', list_cloud)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *_a, **_kw: (target.name, True))
+    publish = FileEngine.report_transfer
+
+    def report(engine, phase, name=''):
+        if phase == 'publishing' and scenario == 'late_conflict':
+            target.write_bytes(b'other client')
+        publish(engine, phase, name)
+
+    monkeypatch.setattr(FileEngine, 'report_transfer', report)
+    window.panes[0].navigate(mount)
+    window.transfers_paused = scenario == 'cancel'
+    finished = QSignalSpy(window.operation_finished)
+    window.actions['new_file'].trigger()
+    if scenario == 'cancel':
+        wait(app, lambda: len(window.engine.transfers.jobs()) == 1)
+        job, = window.engine.transfers.jobs()
+        source = Path(job['sources'][0])
+        assert not source.exists()
+        window.transfers.cancel_one(job['id'])
+        wait(app, lambda: not window.engine.transfers.jobs())
+        assert not target.exists() and not source.exists() and not window.engine.history
+        return
+
+    wait(app, lambda: finished.count() == 1)
+    if scenario == 'occupied':
+        assert 'already in use' in str(finished.at(0)[0])
+        assert not target.exists() and not window.engine.transfers.jobs()
+        return
+    if scenario == 'late_conflict':
+        assert 'already in use' in str(finished.at(0)[0])
+        job, = window.engine.transfers.jobs()
+        assert target.read_bytes() == b'other client' and not window.engine.history
+        window.transfers.cancel_one(job['id'])
+        wait(app, lambda: not window.engine.transfers.jobs())
+        assert not Path(job['sources'][0]).exists() and target.read_bytes() == b'other client'
+        return
+
+    active = window
+    if scenario == 'resume':
+        assert finished.at(0)[0] is not None and target.read_bytes() == b''
+        job, = window.engine.transfers.jobs()
+        assert job['status'] == 'blocked' and not window.engine.history
+        inode = target.stat().st_ino
+        window.close()
+        wait(app, lambda: not window.isVisible())
+        visible = True
+        active = MainWindow(window.state_dir, mount, window.panes[1].directory)
+        active.show()
+        wait(app, lambda: job['id'] in active.transfers.cards)
+        resumed = QSignalSpy(active.operation_finished)
+        active.transfers.resume_one(job['id'])
+        wait(app, lambda: resumed.count() == 1)
+        if error := resumed.at(0)[0]:
+            raise error
+        assert target.stat().st_ino == inode
+        assert not Path(job['sources'][0]).exists()
+    else:
+        assert finished.at(0)[0] is None
+
+    try:
+        assert not active.engine.transfers.jobs() and target.read_bytes() == b''
+        operation, = active.engine.history
+        assert operation['label'] == 'new_file' and operation['records'][0]['source'] == str(target)
+        assert operation['records'][0]['cloud_creation']['stamps']['.'][1] == 'published:' + str(target)
+        assert any(active.tr_key('new_file') in card.title.text() for card in active.transfers.cards.values())
+        undo = QSignalSpy(active.operation_finished)
+        other_id = scenario == 'undo_replaced'
+        active.actions['undo'].trigger()
+        wait(app, lambda: undo.count() == 1)
+        assert (undo.at(0)[0] is not None) == other_id
+        assert target.exists() == other_id
+        assert bool(active.engine.history) == other_id
+    finally:
+        if active is not window:
+            active.close()
+            wait(app, lambda: not active.isVisible())
+            active.deleteLater()
+
+
 def test_zip_has_archive_icon_type_and_opens_in_pane(window, app):
     import zipfile
     pane=window.panes[0]

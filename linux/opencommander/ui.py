@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
 from .archive_tree import ArchiveTree
 from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
-from .operations import (FileEngine, SafetyError, Cancelled, UndoConflict, PreviewSelectionChanged,
+from .operations import (FileEngine, SafetyError, Cancelled, ConflictChanged, UndoConflict, PreviewSelectionChanged,
                          exists, checked_members)
 from .i18n import text
 from . import __version__
@@ -2142,13 +2142,76 @@ class MainWindow(QMainWindow):
             self.run_operation(lambda: self.engine.mkdir(directory, name))
 
     def new_file(self):
+        from .cloud_trash import location
+
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
         directory = self.active.directory
+        profile = location(self, directory)
+        profile = dict(profile) if profile is not None else None
         name, accepted = QInputDialog.getText(self, self.tr_key('new_file'), self.tr_key('name_prompt'),
                                              text=self.tr_key('new_file_default'))
         if accepted:
-            self.run_operation(lambda: self.engine.new_file(directory, name))
+            if profile is not None:
+                self.queue_cloud_file(directory, profile, name)
+            else:
+                self.run_operation(lambda: self.engine.new_file(directory, name))
+
+    def queue_cloud_file(self, directory, profile, name):
+        from . import cloud_targets, cloud_trash
+        from .platform_support import validate_component
+        from .transfer_store import guards_for
+
+        try:
+            validate_component(name)
+            if '/' in cloud_trash.relative_path(name):
+                raise SafetyError(cloud_trash.CHANGED)
+        except SafetyError:
+            self.status.setText('Ungültiger Dateiname. / Invalid filename.')
+            return
+        if not cloud_targets.supports_readback(profile):
+            self.status.setText(cloud_targets.UNVERIFIED)
+            return
+        request = ('new_file', directory, cloud_targets.key(name))
+        if request in self.pending_transfer_checks:
+            return
+        self.pending_transfer_checks.add(request)
+        self.status.setText('Zielname wird geprüft …' if self.language == 'de' else 'Checking destination name …')
+
+        def check():
+            binding, collisions = cloud_targets.conflicts(self, profile, directory, [name], threading.Event())
+            if collisions:
+                raise ConflictChanged(cloud_targets.NAME_OCCUPIED)
+            guards = guards_for((directory,))
+            return binding, guards, self.transfer_mount_profiles(guards)
+
+        def ready(result, error):
+            self.pending_transfer_checks.discard(request)
+            if self.closing:
+                return
+            try:
+                if error:
+                    raise error
+                binding, guards, profiles = result
+                if cloud_trash.location(self, directory) != profile:
+                    raise SafetyError(cloud_trash.CHANGED)
+                existing = next((job for job in self.engine.transfers.jobs()
+                                 if job.get('new_file') and job['directory'] == str(directory)
+                                 and cloud_targets.key(job['new_file']) == request[2]), None)
+                if existing is not None:
+                    self.transfers.focus_panel(existing['id'])
+                    return
+                job = self.engine.transfers.create([], directory, 'fail', guards, profiles,
+                                                   cloud_target=binding, new_file=name)
+            except Exception as failure:
+                self.status.setText(str(failure))
+                self.operation_finished.emit(failure)
+            else:
+                self.run_operation(None, transfer_id=job['id'])
+
+        task = Task(check)
+        task.signals.result.connect(ready, Qt.QueuedConnection)
+        self.start_background(task)
 
     def confirm_removal(self, entries, parent=None):
         from .cloud_trash import needs_provider_trash
