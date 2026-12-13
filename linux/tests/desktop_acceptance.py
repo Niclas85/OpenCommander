@@ -288,7 +288,7 @@ def copy_failures(observation, root, profile, output, identifier, volume):
     observation['enospc']['after_resume'] = manifest(volume)
 
 
-def recursive_target_guards(observation, root, profile):
+def recursive_target_guards(observation, root, profile, output, identifier):
     parent = root / 'Path guard test'
     source = parent / 'Protected folder'
     child = source / 'Existing child'
@@ -303,7 +303,7 @@ def recursive_target_guards(observation, root, profile):
     observation.update(original=original, operations=[])
     navigate_to(parent)
 
-    for directory, shortcut in ((child, 'F5'), (child, 'F6'), (alias, 'F5')):
+    for index, (directory, shortcut) in enumerate(((child, 'F5'), (child, 'F6'), (alias, 'F5')), 1):
         route = {str(directory), str(directory.resolve())}
         navigate_to(directory, 'right')
         click(visible_file(source.name)[1])
@@ -311,22 +311,25 @@ def recursive_target_guards(observation, root, profile):
         rejected = until('copy into the source subtree was blocked', lambda: next(
             (job for job in saved_transfers(profile) if job['status'] == 'blocked'
              and job['directory'] in route and job['sources'] == [str(source)]), None))
-        reason, _ = control('A folder cannot be copied into itself:', contains=True)
         assert manifest(parent) == original and alias.readlink() == child
-        explanation = reason.name
         click(control('Errors (1)')[1])
         card, card_area = until('blocked subtree operation visible', lambda: next(
             (pair for pair in matching(source.name, contains=True) if 'Stopped – error' in pair[0].name), None))
         card_text = card.name
-        cancel = until('Cancel on the blocked card', lambda: next(
-            (area for _, area in matching('Cancel', role=pyatspi.ROLE_PUSH_BUTTON)
-             if abs(area.y - card_area.y) < card_area.height), None))
-        click(cancel)
+        details = until('details control on the blocked card', lambda: next(
+            (area for _, area in matching('Show details') if abs(area.y - card_area.y) < card_area.height), None))
+        click(details)
+        reason, _ = control('A folder cannot be copied into itself:', contains=True)
+        explanation = reason.name
+        capture = output / f'FILE-09-rejected-{index}.png'
+        command('import', '-window', identifier, str(capture))
+        click(control('Cancel', role=pyatspi.ROLE_PUSH_BUTTON)[1])
         until('the blocked operation was cancelled', lambda: any(
             job['id'] == rejected['id'] and job['status'] == 'cancelled'
             for job in saved_transfers(profile, finished=True)))
         observation['operations'].append(dict(shortcut=shortcut, target=str(directory), reason=explanation,
-                                              card=card_text, result='rejected and cancelled'))
+                                              card=card_text, result='rejected and cancelled',
+                                              screenshot_sha256=hashlib.sha256(capture.read_bytes()).hexdigest()))
 
     navigate_to(parent, 'right')
     click(visible_file(source.name)[1])
@@ -1033,7 +1036,7 @@ def exercise(program, output, report, *, volume=None, drag_modes=False):
             record(report, 'TRASH-04', lambda row: trash_selected_history_card(row, root, profile, output, identifier))
             record(report, 'TRASH-08', lambda row: history_image_operation(row, root, profile, output, identifier))
             record(report, 'ARCH-04', lambda row: archive_extraction_conflict(row, root, profile))
-            record(report, 'FILE-09', lambda row: recursive_target_guards(row, root, profile))
+            record(report, 'FILE-09', lambda row: recursive_target_guards(row, root, profile, output, identifier))
         finally:
             capture = output / 'opencommander-window.png'
             command('import', '-window', identifier, str(capture), check=False)
