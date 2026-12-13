@@ -1,0 +1,78 @@
+{
+  "case": "REG-PREVIEW-02",
+  "baseline_commit": "2937c86",
+  "baseline_result": "The frozen helper rejected the actual byte count despite stale listed metadata and surfaced a generic RuntimeError.",
+  "package": {
+    "commit": "68911a9",
+    "files": 677,
+    "zip_sha256": "f67c1cb8e815317d512546e6ac7c321e3e4685aeed2101aedf9b6a2ad677af05",
+    "zip_bytes": 115336959,
+    "exe_sha256": "f2d2fde39693b066edf206ca1f755afb16b83a0ef87f56a901d443ae52d34d8b",
+    "manifest_sha256": "1271abc14a7d89957c53f50a8c36b18e8489b26e5d0e38dc6a97e5ed4c434ecc"
+  },
+  "result": {
+    "exe_sha256": "f2d2fde39693b066edf206ca1f755afb16b83a0ef87f56a901d443ae52d34d8b",
+    "helper_sha256": "f7ec3ae8f07f074b589552d66c6e54f2beabb22f86200814e8dcb31473cce5a6",
+    "windows_closed": true,
+    "cases": {
+      "total-timeout": {
+        "message": "Online-Medium: Zeitüberschreitung / Online media timed out",
+        "cancel_events": 1,
+        "held_while_next_visible": true,
+        "old_cache_removed": true,
+        "next_sha256": "78c4e66f2dad0185ebf6e1208daf2cfc268dbd04c32670e93f4a2812f14aa7d8"
+      },
+      "idle-after-progress": {
+        "message": "Online-Medium: Zeitüberschreitung / Online media timed out",
+        "cancel_events": 1,
+        "held_while_next_visible": true,
+        "old_cache_removed": true,
+        "next_sha256": "78c4e66f2dad0185ebf6e1208daf2cfc268dbd04c32670e93f4a2812f14aa7d8"
+      },
+      "cancel": {
+        "message": "Download cancelled.",
+        "cancel_events": 1,
+        "held_while_next_visible": true,
+        "old_cache_removed": true,
+        "next_sha256": "78c4e66f2dad0185ebf6e1208daf2cfc268dbd04c32670e93f4a2812f14aa7d8"
+      },
+      "size-limit": {
+        "message": "Online-Medium zu groß / Online media too large (limit 1 MiB)",
+        "helper_calls": 1,
+        "partial_cache_removed": true,
+        "original_sha256": "112eeb36480315e03f08c147d8623643d1c8606826f801e490c48ef04ae2f58a"
+      },
+      "thumbnail-slot": {
+        "slots_held_during_abort": 2,
+        "delayed_thumbnail_discarded": true,
+        "replacement_started_after_release": true,
+        "preview_color": "#00ff00"
+      }
+    },
+    "control_sha256": "0cd3afd7077838c0744c75452cb809af65d28379020adfd1ecdc662d1b358e02",
+    "screenshots": {
+      "timed-out": "a14b7779a26f1a2c826a025c31c99a62e07dd81d89190d560cedaf92b2e55329",
+      "cancelled": "0fcd20b7c8a1231e780e076c00b8e6fbcb82f034fbf98952a75c55bb8d707f4c",
+      "growing-file": "c75b536e4da4e829acf64aa8ff03be7e9437931a33d046f50668fd2c12f50832"
+    }
+  },
+  "method": "Native Windows Qt with four modules matched against the unpacked EXE and helper. A controlled adapter delayed the video responses and the thumbnail exit. Shortened UI timers exercised the timeout branches. The next image and the growing file were read from an isolated folder on the real SMB share by the packaged helper.",
+  "outstanding": "The delayed response from an actual direct cloud account and a size-limit response delayed after size detection remain open. The real SMB helper exited on size detection.",
+  "linux": "The POSIX helper returned the structured too-large reason at 1 MiB in Ubuntu WSL.",
+  "pytest": [
+    "test_thumbnail_dimensions_and_corrupt_file",
+    "test_small_preview_does_not_expand_decoded_image",
+    "test_video_thumbnail",
+    "test_online_jpeg_downloads_sequentially_and_decodes",
+    "test_online_download_reports_progress_before_helper_exit",
+    "test_online_text_prefix_is_bounded_and_does_not_stage_a_copy",
+    "test_online_text_prefix_times_out_during_a_blocked_read",
+    "test_online_image_cancel_interrupts_blocked_read",
+    "test_online_thumbnail_rejects_oversized_file_before_download",
+    "test_online_media_cache_preserves_bytes_permissions_and_actual_limit",
+    "test_closing_online_playback_waits_for_worker_to_release_download",
+    "test_online_video_loading_progress_local_playback_and_cleanup",
+    "test_online_video_cancel_keeps_player_empty",
+    "test_online_preview_timeout_does_not_wait_for_stalled_io"
+  ]
+}
