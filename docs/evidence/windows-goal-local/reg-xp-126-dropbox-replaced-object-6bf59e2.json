@@ -1,0 +1,68 @@
+{
+  "case": "REG-XP-126",
+  "baseline": "806dc5d",
+  "corrected_build": "6bf59e2",
+  "exe_sha256": "c9dea297714a9b5cf54e60c45a70c031bbd98e3996a61d38054c89eee7de6cef",
+  "baseline_observation": {
+    "setup": {
+      "different_provider_id": true,
+      "same_name_size_mtime_bytes": true,
+      "before_copy_not_published": true
+    },
+    "result": {
+      "same_id": "e78dd1880331406cacfdc7b5d08919b0",
+      "published": true,
+      "completed_sha256": "892a02898b7d2aede6d0842d77627379703eb77a2eb1b6208b859ca7af68b0c7",
+      "history_count": 1,
+      "undo_removed_alternative": true,
+      "own_window_closed": true,
+      "replacement_source_unchanged": true
+    }
+  },
+  "real_dropbox_fixture": {
+    "replacement": {
+      "different_provider_id": true,
+      "same_name_size_mtime_bytes": true,
+      "before_copy_not_published": true
+    },
+    "initial_pause_bytes": 1048576
+  },
+  "unpacked_exe_startup_with_saved_job_queued": {
+    "pid": 12436,
+    "same_job_id": "182c98f12a1c4088b88f6b14c0b9ef79",
+    "checkpoint_sha256": "7b2853fa229cc972af79b891c9b8e60210984e4036f1b445253bb28804e78ddc",
+    "target_absent": true,
+    "history_count": 0,
+    "message": "Cloud item or connection changed. Reload the folder.",
+    "visible_transfer_status": "Stopped – error · open details · 25% · 1.0 MiB / 4.0 MiB"
+  },
+  "rejected_replacement": {
+    "same_id": "182c98f12a1c4088b88f6b14c0b9ef79",
+    "published": false,
+    "retained_queue_status": "blocked",
+    "checkpoint_unchanged": true,
+    "own_window_closed": true,
+    "replacement_source_unchanged": true
+  },
+  "original_restored_and_resumed_from_normal_copy_action_in_separate_native_windows_qt_process": {
+    "same_id": "182c98f12a1c4088b88f6b14c0b9ef79",
+    "published": true,
+    "completed_sha256": "892a02898b7d2aede6d0842d77627379703eb77a2eb1b6208b859ca7af68b0c7",
+    "history_count": 1,
+    "undo_removed_alternative": true,
+    "own_window_closed": true
+  },
+  "owned_provider_fixture_removed": true,
+  "original_provider_profile_unchanged": true,
+  "targeted_windows_tests_passed": 16,
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "package_zip_sha256": "c62de766d9bd64b3ac3e3d25c076aefa4bcf2404b73eba0c39ed360a7bfdab18",
+  "scope": "New direct Dropbox selections with provider metadata. The actual package resumed via its normal startup queue; the positive F5-equivalent and Undo were performed in Windows Qt using package-matched modules. Previously saved jobs without provider identities retain the existing behavior."
+}
