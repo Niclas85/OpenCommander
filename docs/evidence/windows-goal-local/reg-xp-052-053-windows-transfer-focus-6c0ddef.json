@@ -1,0 +1,185 @@
+{
+  "package": {
+    "commit": "6c0ddef",
+    "files": 683,
+    "zip_sha256": "82cc19d26b8aeaeaf253a53ba0ee7e15971a06c0db8deabf5755256c6c645a3a",
+    "zip_bytes": 115446660,
+    "exe_sha256": "cdcc28c37618a8433d4f5345d06f83cd601e4853088cfe8321197bd50755ba91",
+    "manifest_sha256": "adb7a91fe2fbed0541cf580128c744b73fb14abb5d9b30812cf15f9082ef98bb"
+  },
+  "comparison_commit": "95c069a",
+  "mac_reference": "Build 708 uses Command+Shift+T, focus moves between cards, Space toggles details, Escape closes the queue and restores file focus.",
+  "windows_behavior": "Ctrl+Shift+T opens and focuses the first card, Tab advances, Space toggles the selected card, Shift+Tab returns to first, Escape collapses the list and returns focus to the active file table.",
+  "platform_decision": "Windows keeps the compact transfer header with concurrency status in the main window.",
+  "windows_cases": [
+    "REG-XP-052",
+    "REG-XP-053"
+  ],
+  "variants": [
+    {
+      "configuration": "100%, English/light",
+      "pid": 44828,
+      "test_window_closed": true,
+      "source_sha256": {
+        "finished-control.txt": "a37a0dd3dddc2618ecc56824d9800ad390f99fc6af0febd2c3fcebf3d1c6e403",
+        "first-paused.txt": "26308012c4d71fa0e6b12c9f14e98895dc26b028741719a80c5a7591b411d1b7",
+        "second-paused.txt": "f2f02633003710bc7e8cab89b6930363a000691b3d619a52c7d761ad82c0c811",
+        "third-paused.txt": "146658e03eaaaab90e48826419976d9a43f1251c1d7a372575bf40b0bc7b3bb3"
+      },
+      "destination_sha256": {
+        "finished-control.txt": "a37a0dd3dddc2618ecc56824d9800ad390f99fc6af0febd2c3fcebf3d1c6e403"
+      },
+      "journal_ids_and_statuses_preserved": true,
+      "shots": {
+        "first-focus": {
+          "path": "build/qa-transfer-keyboard/proof-en-light-1/first-focus-native.png",
+          "sha256": "aa5354c23dfe0f1a409493953bbc332cc71475fb069f987a4781753b0e1c785f",
+          "focus_edge_y": [
+            409,
+            410,
+            452,
+            453
+          ],
+          "dimensions": [
+            884,
+            591
+          ]
+        },
+        "second-focus": {
+          "path": "build/qa-transfer-keyboard/proof-en-light-1/second-focus-native.png",
+          "sha256": "946b643e1d8c7242dfb6af15d1f36224e40e09d81a0a83e1695d13f7d8da3459",
+          "focus_edge_y": [
+            457,
+            458,
+            500,
+            501
+          ],
+          "dimensions": [
+            884,
+            591
+          ]
+        },
+        "second-expanded": {
+          "path": "build/qa-transfer-keyboard/proof-en-light-1/second-expanded-native.png",
+          "sha256": "29cac0fb236f449179a64c4535a8344f96db695090b75bb89ab21220e8eae1e4",
+          "focus_edge_y": [
+            512,
+            513
+          ],
+          "dimensions": [
+            884,
+            591
+          ]
+        },
+        "back-first": {
+          "path": "build/qa-transfer-keyboard/proof-en-light-1/back-first-native.png",
+          "sha256": "05f4b264943e14821a63eab1e071b6a1488f8ab387193157d05e7fe31890af3e",
+          "focus_edge_y": [
+            512,
+            513
+          ],
+          "dimensions": [
+            884,
+            591
+          ]
+        },
+        "collapsed": {
+          "path": "build/qa-transfer-keyboard/proof-en-light-1/collapsed-native.png",
+          "sha256": "e5f05aaad4ed40ef77ff924fe7b465fc907250c94b13f4e7865493cbc3d38572",
+          "focus_edge_y": [],
+          "dimensions": [
+            884,
+            591
+          ]
+        }
+      }
+    },
+    {
+      "configuration": "150%, German/dark",
+      "pid": 26124,
+      "test_window_closed": true,
+      "source_sha256": {
+        "finished-control.txt": "a37a0dd3dddc2618ecc56824d9800ad390f99fc6af0febd2c3fcebf3d1c6e403",
+        "first-paused.txt": "26308012c4d71fa0e6b12c9f14e98895dc26b028741719a80c5a7591b411d1b7",
+        "second-paused.txt": "f2f02633003710bc7e8cab89b6930363a000691b3d619a52c7d761ad82c0c811",
+        "third-paused.txt": "146658e03eaaaab90e48826419976d9a43f1251c1d7a372575bf40b0bc7b3bb3"
+      },
+      "destination_sha256": {
+        "finished-control.txt": "a37a0dd3dddc2618ecc56824d9800ad390f99fc6af0febd2c3fcebf3d1c6e403"
+      },
+      "journal_ids_and_statuses_preserved": true,
+      "shots": {
+        "first-focus": {
+          "path": "build/qa-transfer-keyboard/proof-de-dark-1.5/first-focus-native.png",
+          "sha256": "a381ec021a836c82a7768bf25cd5d6b1a7a716621fb61be2d9c6876611d9e2d8",
+          "focus_edge_y": [
+            576,
+            577,
+            578,
+            641,
+            642
+          ],
+          "dimensions": [
+            1365,
+            836
+          ]
+        },
+        "second-focus": {
+          "path": "build/qa-transfer-keyboard/proof-de-dark-1.5/second-focus-native.png",
+          "sha256": "552b93bc81f01b3ee154be9c8791dd4e1a28668596c4912c14c6bcc26bb801b1",
+          "focus_edge_y": [
+            648,
+            649,
+            650,
+            713,
+            714
+          ],
+          "dimensions": [
+            1365,
+            836
+          ]
+        },
+        "second-expanded": {
+          "path": "build/qa-transfer-keyboard/proof-de-dark-1.5/second-expanded-native.png",
+          "sha256": "c3190fba92ab05edd2fb3a7ee8cadcdb1cd8ba264e1991bad96d5902930682b8",
+          "focus_edge_y": [
+            716,
+            717
+          ],
+          "dimensions": [
+            1365,
+            836
+          ]
+        },
+        "back-first": {
+          "path": "build/qa-transfer-keyboard/proof-de-dark-1.5/back-first-native.png",
+          "sha256": "69c4dfb328110a0a785d5e571971e377b29c736e1fbc440813bfb34ba7c8a14c",
+          "focus_edge_y": [
+            716,
+            717
+          ],
+          "dimensions": [
+            1365,
+            836
+          ]
+        },
+        "collapsed": {
+          "path": "build/qa-transfer-keyboard/proof-de-dark-1.5/collapsed-native.png",
+          "sha256": "e682e2fdc9885de42d87cc0904b11b1a63d37032d21306b4e9de5236159ea572",
+          "focus_edge_y": [],
+          "dimensions": [
+            1365,
+            836
+          ]
+        }
+      }
+    }
+  ],
+  "targeted_windows": {
+    "passed": 2
+  },
+  "targeted_linux_wsl": {
+    "passed": 30,
+    "skipped": 1
+  }
+}
