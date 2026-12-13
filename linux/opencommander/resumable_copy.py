@@ -13,7 +13,8 @@ import stat
 import time
 
 from .operations import (Cancelled, SafetyError, exists, make_private_directory, selected_roots,
-                         validate_transfer_paths, unique_path, rename_new, safe_snapshot, recorded_snapshot, fingerprint)
+                         validate_transfer_paths, unique_path, rename_new, safe_snapshot, recorded_snapshot, fingerprint,
+                         replacement_path)
 from .transfer_store import directory_identity, mount_identity, source_identity
 from .platform_support import is_link, canonical_path, native_path
 
@@ -1280,6 +1281,9 @@ def transfer(engine, identifier):
                     validator(source, stage / 'payload')
                 engine.report_transfer('publishing', source.name)
                 check_destination_identity(job)
+                if job['conflict'] == 'replace' and source != target:
+                    target = replacement_path(target)
+                    root['target'] = str(target)
                 publication = prepare_cloud_publication(engine, job, stage / 'payload', target)
                 if publication is not None:
                     root['provider_publication'] = publication

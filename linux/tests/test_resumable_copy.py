@@ -418,6 +418,29 @@ def test_replacement_pause_keeps_original_and_undo_backup(fixture):
     assert (target / 'a').read_bytes() == b'original'
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows case-insensitive path lookup')
+@pytest.mark.parametrize('queued', [False, True])
+def test_replace_and_undo_keep_the_existing_windows_name(fixture, queued):
+    engine, source, target = fixture
+    new = source / 'Été-OC.txt'
+    previous = target / 'ÉTÉ-OC.TXT'
+    new.write_bytes(b'replacement')
+    previous.write_bytes(b'original')
+    assert (target / new.name).samefile(previous)
+
+    if queued:
+        run(engine, engine.transfers.create([new], target, 'replace'))
+    else:
+        engine.transfer([new], target, conflict='replace')
+
+    assert [path.name for path in target.iterdir() if path.is_file()] == [previous.name]
+    assert previous.read_bytes() == b'replacement'
+    FileEngine(engine.state_dir).undo()
+    assert [path.name for path in target.iterdir() if path.is_file()] == [previous.name]
+    assert previous.read_bytes() == b'original'
+    assert new.read_bytes() == b'replacement'
+
+
 def test_checkpoint_store_private_and_corruption_is_preserved(fixture):
     engine, source, target = fixture
     path = engine.transfers.path

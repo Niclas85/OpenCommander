@@ -316,6 +316,33 @@ def windows_smb_share(path):
         return None
 
 
+def replacement_path(target):
+    """Keep the directory entry's spelling when Windows resolves a name alias."""
+    if os.name != 'nt':
+        return target
+    from .provider_mounts import managed
+    from .windows_native import lexical_remote_location
+
+    if managed(target):
+        return target
+    if lexical_remote_location(target):
+        share = windows_smb_share(target)
+        if not share or share.endswith('\\davwwwroot'):
+            return target
+
+    import win32api
+    from pywintypes import error
+    from winerror import ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND
+
+    try:
+        name = Path(win32api.GetLongPathName(str(native_path(target)))).name
+    except error as exc:
+        if exc.winerror not in (ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND):
+            raise
+        return target
+    return target.with_name(name)
+
+
 def undo_backup_proof(backup, check=None):
     from .windows_native import locked_undo_backup
     try:
@@ -1005,7 +1032,7 @@ class FileEngine:
                         continue
                     target = unique_path(directory, source.name)
                 else:
-                    target = unique_path(directory, source.name) if conflict == 'keep' else preferred
+                    target = unique_path(directory, source.name) if conflict == 'keep' else replacement_path(preferred)
                 before_bytes = self.bytes_done
                 before_files = self.transfer_metrics['files_done']
                 self.report_transfer('moving' if move else 'copying', source.name)
