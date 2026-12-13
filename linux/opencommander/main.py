@@ -12,6 +12,7 @@ from .ui import MainWindow
 from . import __version__
 from .platform_support import PLATFORM_NAME, data_directory
 from .desktop import ask_default, claim_instance, folder_argument, socket_name, listen
+from .x11_drop import install_x11_drop_filter
 
 
 def main():
@@ -58,6 +59,7 @@ def main():
     window = MainWindow(state, args.left, args.right)
     server = listen(window, name)
     window.show()
+    drop_filter = install_x11_drop_filter(app, window)
     if not args.smoke_test and not args.screenshot:
         QTimer.singleShot(500, lambda: ask_default(window))
     exit_status = [0]
@@ -232,6 +234,8 @@ def main():
                 window.close()
         QTimer.singleShot(2000, finish)
     result = app.exec()
+    if drop_filter is not None:
+        app.removeNativeEventFilter(drop_filter)
     server.close()
     lock.unlock()
     if fixture:

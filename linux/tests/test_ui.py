@@ -5299,10 +5299,17 @@ def test_properties_folder_size_requires_click_and_cancels_a_slow_read(window, a
     wait(app, dialog.calculate.isEnabled)
     assert calls == ['folder-identity'] and 'Ordnerinhalt nicht rekursiv berechnet' in dialog.details.toPlainText()
     dialog.calculate.click()
-    wait(app, lambda: '6 Bytes' in dialog.details.toPlainText() and dialog.calculate.isEnabled())
+    wait(app, lambda: dialog.scan is None)
+    assert '6 Bytes' in dialog.details.toPlainText() and dialog.calculate.isEnabled()
     assert 'Ordnerinhalt nicht rekursiv berechnet' not in dialog.details.toPlainText()
     dialog.calculate.click()
-    wait(app, lambda: calls.count('folder-size') == 2)
+    assert dialog.scan is not None
+    try:
+        wait(app, lambda: calls.count('folder-size') == 2)
+    except AssertionError as error:
+        raise AssertionError(
+            f'Second folder scan did not reach the helper. Calls: {calls}. Details: {dialog.details.toPlainText()}'
+        ) from error
     dialog.calculate.click()
     wait(app, dialog.calculate.isEnabled)
     assert 'abgebrochen' in dialog.details.toPlainText() and '999' not in dialog.details.toPlainText()

@@ -2,6 +2,8 @@
 
 import ctypes
 
+from PySide6.QtCore import QAbstractNativeEventFilter
+
 
 class ClientMessage(ctypes.Structure):
     # xcb_client_message_event_t payload, in the connection's byte order.
@@ -11,8 +13,6 @@ class ClientMessage(ctypes.Structure):
 
 
 def x11_drop_atoms(application):
-    if application.platformName() != 'xcb':
-        return None
     try:
         display = int(application.nativeInterface().display())
         if not display:
@@ -26,13 +26,27 @@ def x11_drop_atoms(application):
         return None
 
 
-def negotiate_copy(message, atoms):
-    position, move, copy = atoms
-    event = ClientMessage.from_address(int(message))
-    # XCB_CLIENT_MESSAGE is 33. SendEvent sets the high bit.
-    if (event.response_type & 0x7f) == 33 and event.format == 32 and event.type == position:
-        if event.data[4] == move:
-            # The XDND target may fall back to Copy. Present that action to
-            # Qt, which otherwise refuses it on a Move-only GTK offer. Qt
-            # still checks the actual modifier, MIME data and drop location.
-            event.data[4] = copy
+class X11DropFilter(QAbstractNativeEventFilter):
+    def __init__(self, window, atoms):
+        super().__init__()
+        self.window = int(window.winId())
+        self.position, self.move, self.copy = atoms
+
+    def nativeEventFilter(self, event_type, message):
+        if event_type == b'xcb_generic_event_t' and int(message):
+            event = ClientMessage.from_address(int(message))
+            # XCB_CLIENT_MESSAGE is 33. SendEvent sets the high bit.
+            if ((event.response_type & 0x7f) == 33 and event.format == 32 and event.window == self.window
+                    and event.type == self.position and event.data[4] == self.move):
+                # XDND permits a Copy fallback. The Qt file handlers still
+                # validate the MIME data and choose the requested operation.
+                event.data[4] = self.copy
+        return False, 0
+
+
+def install_x11_drop_filter(application, window):
+    if application.platformName() != 'xcb' or not (atoms := x11_drop_atoms(application)):
+        return None
+    handler = X11DropFilter(window, atoms)
+    application.installNativeEventFilter(handler)
+    return handler

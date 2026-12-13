@@ -1346,8 +1346,6 @@ class MainWindow(QMainWindow):
 
     def __init__(self, state_dir, left=None, right=None):
         super().__init__()
-        from .x11_drop import x11_drop_atoms
-        self.x11_drop_atoms = x11_drop_atoms(QApplication.instance())
         self.state_dir = Path(state_dir)
         self.engine = FileEngine(self.state_dir)
         self.drive_clipboard = DriveClipboard(self)
@@ -2243,12 +2241,6 @@ class MainWindow(QMainWindow):
 
         task.signals.result.connect(checked, Qt.QueuedConnection)
         self.start_background(task)
-
-    def nativeEvent(self, event_type, message):
-        if self.x11_drop_atoms and event_type == b'xcb_generic_event_t':
-            from .x11_drop import negotiate_copy
-            negotiate_copy(message, self.x11_drop_atoms)
-        return super().nativeEvent(event_type, message)
 
     def file_drop_offer(self, event):
         if self.closing or (self.busy and not self.operation_running):
