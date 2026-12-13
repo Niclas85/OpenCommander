@@ -20,6 +20,19 @@ FILES_UNSUPPORTED = ('pCloud bietet für Dateien kein direktes Umbenennen mit si
                      '/ pCloud file rename has no supported no-overwrite option.')
 
 
+def is_pcloud_path(main, path):
+    from .transfers_ui import reservation_path
+
+    roots = list(cloud_trash.alias_roots(main, 'pcloud', include_unknown=False))
+    direct = cloud_trash.location(main, path)
+    if direct and direct['kind'] == 'pcloud':
+        return True
+    if not roots:
+        return False
+    resolved = reservation_path(path.parent) / path.name
+    return any(path.is_relative_to(root) or resolved.is_relative_to(root) for root in roots)
+
+
 def request(host, token, route, **parameters):
     if host not in HOSTS or route not in ROUTES:
         raise SafetyError(cloud_trash.CHANGED)

@@ -334,12 +334,7 @@ def keyring(state, identifier, action, secret=None):
     return value.get('result')
 
 
-def credential_environment(main, profile):
-    env = host_environment()
-    if profile.get('kind') == 'ftps':
-        env = clean_rclone_environment(env)
-    if not profile.get('server_login'):
-        return env
+def server_secret(main, profile):
     secret = getattr(main, 'server_secrets', {}).get(profile['id'])
     if secret is None and profile.get('remember_secret'):
         secret = keyring(main.state_dir, profile['id'], 'lookup')
@@ -347,6 +342,17 @@ def credential_environment(main, profile):
     if secret is None and profile.get('secret_required', mode == 'password'):
         error = WebDAVAuthenticationError if profile.get('kind') == 'webdav' else RuntimeError
         raise error('Anmeldung benötigt: „Erneut anmelden“ wählen / Sign in again to enter credentials')
+    return secret
+
+
+def credential_environment(main, profile):
+    env = host_environment()
+    if profile.get('kind') == 'ftps':
+        env = clean_rclone_environment(env)
+    if not profile.get('server_login'):
+        return env
+    secret = server_secret(main, profile)
+    mode = profile.get('auth_mode')
     if profile.get('kind') == 'webdav':
         return webdav_credentials(env, rclone_runtime.binary(), profile['id'], mode, secret)
     if profile.get('agent_key'):

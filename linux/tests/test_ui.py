@@ -5492,6 +5492,225 @@ def test_commander_tools_discard_late_results_after_cancel(window, app, monkeypa
     dialog.cancel_button.click()
 
 
+@pytest.mark.parametrize('view', ['online', 'external_webdav'])
+def test_pcloud_files_never_fall_back_to_an_unconditional_mount_rename(window, app, monkeypatch, view):
+    from PySide6.QtWidgets import QInputDialog
+    from opencommander import online_ui, pcloud_batch_rename
+
+    pane = window.active
+    profile = dict(id='oc_protected_pcloud', kind='pcloud', name='pCloud test')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    root.mkdir(parents=True)
+    if view == 'online':
+        window.online_profiles = [profile]
+    else:
+        window.integration_locations = [dict(id='davs://ewebdav.pcloud.com/', kind='Network / Cloud',
+                                             name='pCloud EU', path=str(root), mounted=True)]
+    source = root / 'Bericht.txt'
+    source.write_bytes(b'original pCloud file')
+    occupied = root / 'Belegt.txt'
+    occupied.write_bytes(b'other client file')
+    pane.navigate(root, reconnect=False)
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *_args, **_kwargs: pytest.fail('unsafe fallback prompt'))
+    if view == 'online':
+        from opencommander.filesystem import Entry
+        pane.model.replace([Entry(source.name, source, False)])
+    else:
+        wait(app, lambda: pane.proxy.rowCount() == 2)
+    index = next(pane.proxy.index(row, 0) for row in range(pane.proxy.rowCount())
+                 if pane.entry_at(pane.proxy.index(row, 0)).path == source)
+    pane.table.selectionModel().select(index, QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+    window.actions['rename'].trigger()
+    assert window.status.text() == pcloud_batch_rename.FILES_UNSUPPORTED
+    assert not window.busy and not window.engine.history
+    assert source.read_bytes() == b'original pCloud file' and occupied.read_bytes() == b'other client file'
+
+
+@pytest.mark.parametrize('outcome', ['success', 'batch', 'collision', 'changed', 'lost_reply', 'no_revision',
+                                     'no_move', 'undo_conflict', 'undo_saved_transfer'])
+def test_pcloud_webdav_rename_uses_conditional_move_and_undo(window, app, monkeypatch, outcome):
+    import base64
+    import http.client
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import shutil
+    import socket
+    import ssl
+    import subprocess
+    from threading import Thread
+    from urllib.parse import unquote, urlsplit
+
+    from PySide6.QtWidgets import QInputDialog
+    from opencommander import online_ui, server_connections, ui, webdav_rename
+    from opencommander.operations import FileEngine
+
+    openssl = shutil.which('openssl')
+    if not openssl:
+        pytest.skip('OpenSSL is required for the isolated TLS fixture')
+    fixture = window.state_dir.parent
+    cert, key, configuration = (fixture / name for name in ('server.pem', 'server-key.pem', 'openssl.cnf'))
+    configuration.write_text('[req]\ndistinguished_name=dn\nprompt=no\nx509_extensions=ext\n'
+                             '[dn]\nCN=ewebdav.pcloud.com\n[ext]\n'
+                             'subjectAltName=DNS:ewebdav.pcloud.com\nbasicConstraints=critical,CA:TRUE\n')
+    subprocess.run([openssl, 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
+                    '-config', str(configuration), '-keyout', str(key), '-out', str(cert)],
+                   check=True, capture_output=True, timeout=10)
+    section, metadata = server_connections.webdav_settings(
+        'https://ewebdav.pcloud.com/test/', 'fixture-user', 'password', str(cert))
+    profile = dict(metadata, id='oc_webdavrename', kind='webdav', name='pCloud WebDAV fixture')
+    window.online_profiles = [profile]
+    window.server_secrets = {profile['id']: 'fixture-only-password'}
+    server_connections.write_config(online_ui.private_config(window.state_dir), profile['id'], section)
+    mount = online_ui.mount_path(window.state_dir, profile['id'])
+    mount.mkdir(parents=True)
+    source, target = mount / 'Bericht.txt', mount / 'Neuer Bericht.txt'
+    content = b'pCloud rename proof'
+    source.write_bytes(content)
+    if outcome == 'batch':
+        (mount / 'Foto2.txt').write_bytes(b'second report proof')
+    etags = {path.name: f'"{number}"' for number, path in enumerate(mount.iterdir(), 1)}
+    moves = []
+    authorization = 'Basic ' + base64.b64encode(b'fixture-user:fixture-only-password').decode()
+
+    class Dav(BaseHTTPRequestHandler):
+        def log_message(self, *_args):
+            pass
+
+        def reply(self, status, **headers):
+            self.send_response(status)
+            for name, value in headers.items():
+                self.send_header(name.replace('_', '-'), value)
+            self.end_headers()
+
+        def leaf(self, address):
+            assert self.headers['Authorization'] == authorization
+            path = unquote(urlsplit(address).path)
+            assert path.startswith('/test/') and '/' not in path[len('/test/'):]
+            return mount / path[len('/test/'):]
+
+        def do_OPTIONS(self):
+            self.leaf(self.path)
+            self.reply(200, DAV='1', Allow='OPTIONS, HEAD' if outcome == 'no_move' else 'OPTIONS, HEAD, MOVE')
+
+        def do_HEAD(self):
+            path = self.leaf(self.path)
+            if not path.exists():
+                self.reply(404)
+            elif outcome == 'no_revision':
+                self.reply(200, Content_Length=str(path.stat().st_size))
+            else:
+                self.reply(200, Content_Length=str(path.stat().st_size), ETag=etags[path.name])
+
+        def do_MOVE(self):
+            old, new = self.leaf(self.path), self.leaf(self.headers['Destination'])
+            expect = self.headers['If-Match']
+            moves.append((old.name, new.name, self.headers['Overwrite'], expect))
+            if outcome == 'collision' and len(moves) == 1:
+                new.write_bytes(b'late arrival remains intact')
+                etags[new.name] = '"new-client-id"'
+            if outcome == 'changed' and len(moves) == 1:
+                old.write_bytes(b'new source revision')
+                etags[old.name] = '"edited-id"'
+            if self.headers['Overwrite'] != 'F':
+                self.reply(400)
+            elif new.exists() or etags[old.name] != expect:
+                self.reply(412)
+            else:
+                old.rename(new)
+                etags[new.name] = etags.pop(old.name)
+                if outcome == 'lost_reply' and len(moves) == 1:
+                    self.connection.shutdown(socket.SHUT_RDWR)
+                    return
+                self.reply(201)
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Dav)
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    tls.load_cert_chain(cert, key)
+    server.socket = tls.wrap_socket(server.socket, server_side=True)
+    worker = Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    real_connection = http.client.HTTPSConnection
+
+    class FixtureConnection(real_connection):
+        def __init__(self, host, port, **options):
+            assert (host, port) == ('ewebdav.pcloud.com', 443)
+            super().__init__(host, port, **options)
+            self._create_connection = lambda _address, timeout, *_args: socket.create_connection(server.server_address, timeout)
+
+    monkeypatch.setattr(webdav_rename, 'HTTPSConnection', FixtureConnection)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path).is_relative_to(mount))
+    prompts = []
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *_args, **_kwargs: (prompts.append(True) or target.name, True))
+    pane = window.active
+    pane.navigate(mount)
+    changes = QSignalSpy(window.operation_finished)
+    try:
+        wait(app, lambda: pane.listed_location == (mount, None, ''))
+        if outcome == 'batch':
+            pane.table.selectAll()
+            window.show_tools('rename')
+            dialog = window.tools_dialog
+            dialog.pattern.setText('Neu-[N][E]')
+            dialog.run_button.click()
+            wait(app, dialog.apply_button.isEnabled)
+            dialog.apply_button.click()
+        else:
+            pane.table.selectionModel().select(pane.proxy.index(0, 0),
+                                               QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+            window.actions['rename'].trigger()
+        if outcome == 'no_revision':
+            wait(app, lambda: window.status.text() == webdav_rename.NO_REVISION)
+            assert not prompts and not moves and source.read_bytes() == content
+            return
+        try:
+            wait(app, lambda: changes.count() == 1)
+        except AssertionError as error:
+            raise AssertionError((window.status.text(), prompts, moves)) from error
+        assert all(move[2] == 'F' and move[3].startswith('"') for move in moves)
+        if outcome == 'no_move':
+            assert str(changes.at(0)[0]) == webdav_rename.NO_MOVE
+            assert not moves and not window.engine.history and source.read_bytes() == content
+        elif outcome == 'collision':
+            assert changes.at(0)[0] is not None and not window.engine.history
+            assert source.read_bytes() == content and target.read_bytes() == b'late arrival remains intact'
+        elif outcome == 'changed':
+            assert changes.at(0)[0] is not None and not window.engine.history
+            assert source.read_bytes() == b'new source revision' and not target.exists()
+        else:
+            assert (changes.at(0)[0] is not None) == (outcome == 'lost_reply')
+            assert not source.exists()
+            assert bool(prompts) == (outcome != 'batch')
+            renamed = mount / 'Neu-Bericht.txt' if outcome == 'batch' else target
+            assert renamed.read_bytes() == content
+            assert 'fixture-only-password' not in window.engine.history_file.read_text()
+            if outcome == 'batch':
+                assert (mount / 'Neu-Foto2.txt').read_bytes() == b'second report proof'
+                dialog.close()
+            if outcome == 'lost_reply':
+                window.engine = FileEngine(window.state_dir)
+                window.reload_history()
+            if outcome == 'undo_conflict':
+                source.write_bytes(b'new unrelated original name')
+                etags[source.name] = '"unrelated-original-name"'
+            if outcome == 'undo_saved_transfer':
+                job = window.engine.transfers.create([renamed], window.panes[1].directory, 'keep')
+            window.actions['undo'].trigger()
+            wait(app, lambda: changes.count() == 2)
+            if outcome == 'undo_conflict':
+                assert changes.at(1)[0] is not None and window.engine.history and len(moves) == 1
+                assert source.read_bytes() == b'new unrelated original name' and renamed.read_bytes() == content
+            elif outcome == 'undo_saved_transfer':
+                assert changes.at(1)[0] is not None and window.engine.history and len(moves) == 1
+                assert window.engine.transfers.jobs()[0]['id'] == job['id']
+                assert not source.exists() and renamed.read_bytes() == content
+            else:
+                assert changes.at(1)[0] is None and not window.engine.history
+                assert source.read_bytes() == content and not renamed.exists()
+    finally:
+        server.shutdown()
+        server.server_close()
+        worker.join(timeout=3)
+
+
 def test_multi_rename_preview_displays_changes_and_invalidates_when_edited(window, app):
     from PySide6.QtCore import QPoint
 

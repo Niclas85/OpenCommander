@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, Q
     QPushButton, QCheckBox, QListView, QProgressBar, QSpinBox, QTextEdit, QStyledItemDelegate,
     QStyleOption, QStyleOptionViewItem, QStyle, QScrollArea, QSizePolicy, QWidget)
 from . import commander_tools as tools
-from . import cloud_rename, cloud_tools, cloud_trash
+from . import cloud_rename, cloud_tools, cloud_trash, pcloud_batch_rename, webdav_rename
 from .controls import ActionRow, size_desktop_dialog
 from .external_cloud import root_for
 from .operations import Cancelled, SafetyError
@@ -102,6 +102,10 @@ class ToolsDialog(QDialog):
         self.entries = self.pane.selected() if mode == 'rename' else []
         self.rename_profile = cloud_tools.profile_for(main, self.pane.directory) if mode == 'rename' else None
         self.rename_backend = cloud_rename.backend_for(self.rename_profile['kind']) if self.rename_profile else None
+        if self.entries and not self.rename_backend and any(not entry.directory for entry in self.entries):
+            self.rename_profile = webdav_rename.profile_for(main, self.pane.directory)
+            if self.rename_profile:
+                self.rename_backend = webdav_rename
         self.de = main.language == 'de'
         title = {'search': ('Dateien suchen', 'Find files'), 'compare': ('Ordner vergleichen', 'Compare folders'),
                  'rename': ('Mehrfach umbenennen', 'Multi-rename')}[mode]
@@ -312,6 +316,10 @@ class ToolsDialog(QDialog):
             return
         from .ui import Task
         self.invalidate()
+        if self.mode == 'rename' and not self.rename_backend and any(
+                not entry.directory and pcloud_batch_rename.is_pcloud_path(self.main, entry.path) for entry in self.entries):
+            self.status.setText(pcloud_batch_rename.FILES_UNSUPPORTED)
+            return
         if self.mode == 'search' and not self.query.text():
             self.status.setText(self.t('Bitte Suchmuster eingeben.', 'Enter a search pattern.'))
             return
@@ -469,6 +477,8 @@ class ToolsDialog(QDialog):
             previous = {row['id'] for row in engine.history if row['label'] == 'multi_rename'}
 
         def finished(_value, error):
+            if self.rename_backend is webdav_rename:
+                self.main.refresh_webdav_rename(rows[0].source.parent)
             with engine.history_lock:
                 count = sum(len(row['records']) for row in engine.history
                             if row['label'] == 'multi_rename' and row['id'] not in previous)

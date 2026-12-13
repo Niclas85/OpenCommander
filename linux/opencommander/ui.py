@@ -2292,13 +2292,20 @@ class MainWindow(QMainWindow):
         return selected[0]
 
     def rename_selected(self):
-        from . import cloud_rename, cloud_tools, cloud_trash
+        from . import cloud_rename, cloud_tools, cloud_trash, pcloud_batch_rename, webdav_rename
         from .google_documents import desktop_export_indices
 
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
         entry = self.selected_one()
         if entry is None:
+            return
+        if not entry.directory and pcloud_batch_rename.is_pcloud_path(self, entry.path):
+            webdav = webdav_rename.profile_for(self, entry.path)
+            if webdav is not None and not entry.link:
+                self.rename_webdav_file(entry, dict(webdav))
+            else:
+                self.status.setText(pcloud_batch_rename.FILES_UNSUPPORTED)
             return
         profile = cloud_tools.profile_for(self, entry.path)
         profile = dict(profile) if profile else None
@@ -2328,6 +2335,54 @@ class MainWindow(QMainWindow):
                 self.relocate_google_entries([entry], [target], 'rename')
         else:
             self.run_operation(lambda: self.engine.rename(entry.path, name))
+
+    def rename_webdav_file(self, entry, profile):
+        from . import cloud_trash, webdav_rename
+        from .platform_support import validate_component
+
+        pane = self.active
+        location = pane.location()
+        engine = self.engine.fork()
+
+        def observe():
+            session = webdav_rename.Session(self, profile, engine.check_cancel)
+            return webdav_rename.observe(session, profile, entry)
+
+        def ready(proof):
+            if self.active is not pane or pane.location() != location or pane.selected() != [entry]:
+                return
+            name, accepted = QInputDialog.getText(self, self.tr_key('rename'), self.tr_key('name_prompt'), text=entry.name)
+            if not accepted or name == entry.name:
+                return
+            try:
+                validate_component(name)
+                if '/' in cloud_trash.relative_path(name):
+                    raise ValueError
+                target = entry.path.with_name(name)
+            except (ValueError, SafetyError):
+                self.status.setText('Ungültiger Dateiname. / Invalid filename.')
+                return
+            plan = webdav_rename.Plan((webdav_rename.Row(entry.path, target, proof),))
+
+            def action():
+                return webdav_rename.apply(self, engine, plan, label='rename')
+
+            action.reserved = self.rename_reservations([entry.path, target], profile)
+            action.engine = engine
+            action.label = self.tr_key('rename') + ' · ' + entry.name
+            action.finished = lambda _value, _error: self.refresh_webdav_rename(entry.path.parent)
+            self.run_operation(action)
+
+        self.run_readonly(observe, ready)
+
+    def refresh_webdav_rename(self, directory):
+        def refresh():
+            for pane in self.panes:
+                if pane.location() == (directory, None, ''):
+                    pane.refresh(automatic=True)
+
+        # The direct MOVE bypasses rclone's five-second directory cache.
+        QTimer.singleShot(5500, self, refresh)
 
     def rename_cloud_entry(self, entry, target, profile, backend):
         from . import cloud_tools, cloud_trash
@@ -2359,9 +2414,12 @@ class MainWindow(QMainWindow):
         parents = {parent: reservation_path(parent) for parent in {path.parent for path in paths}}
         locations = paths + [parents[path.parent] / path.name for path in paths]
         if profile:
+            kind = profile['kind']
+            if kind == 'webdav':
+                kind = 'pcloud'
             aliases = [root_for(self, alias) for alias in (*self.online_profiles, *self.external_cloud_profiles)
-                       if alias['kind'] == profile['kind'] and alias != profile]
-            aliases.extend(cloud_trash.alias_roots(self, profile['kind']))
+                       if alias['kind'] == kind and alias != profile]
+            aliases.extend(cloud_trash.alias_roots(self, kind))
             locations.extend(aliases)
             locations.extend(reservation_path(alias) for alias in aliases)
         return [(path, True) for path in dict.fromkeys(locations)]
@@ -2870,7 +2928,27 @@ class MainWindow(QMainWindow):
         if isinstance(operation_id, bool):
             operation_id = None
         if self.engine.history:
-            self.run_operation(lambda: self.engine.undo(operation_id))
+            operation = self.engine.undo_target(operation_id)
+            webdav_records = [record for record in operation['records'] if 'webdav_rename' in record] if operation else []
+            if not webdav_records:
+                self.run_operation(lambda: self.engine.undo(operation_id))
+                return
+            from .webdav_rename import profile_for
+            from .transfers_ui import conflicts, resources
+
+            engine = self.engine.fork()
+            paths = [Path(record[key]) for record in webdav_records for key in ('source', 'destination')]
+
+            def action():
+                if any(conflicts(action.reserved, resources(job)) for job in engine.transfers.jobs()):
+                    raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
+                return engine.undo(operation['id'], webdav_main=self)
+
+            action.reserved = self.rename_reservations(paths, profile_for(self, paths[0]))
+            action.engine = engine
+            action.label = self.tr_key('undo') + ' · ' + paths[0].name
+            action.finished = lambda _value, _error: self.refresh_webdav_rename(paths[0].parent)
+            self.run_operation(action)
         else:
             self.status.setText(self.tr_key('no_history'))
 

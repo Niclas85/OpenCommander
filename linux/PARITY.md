@@ -58,7 +58,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Lange Namen bei «Beide behalten» | Die Warteschlange berücksichtigt beim Nummerieren die Namensgrenze des lokalen Zielvolumes. Sie kürzt den Stamm an einer Zeichengrenze und behält die Endung. Kann eine gekürzte Kopie einen anderen Auftrag betreffen, reserviert die Warteschlange den Zielordner. Bereits gespeicherte Aufträge erhalten die Grenzangabe beim Fortsetzen. Auf macOS decken Quelltests die tatsächliche Namensgrenze, Unicode-Budgets, Rückgängig und konkurrierende Aufträge ab. Die Paketprüfung auf Linux mit ext4, exFAT und NTFS steht aus. [POSIX-Pfadgrenzen](https://docs.python.org/3/library/os.html#os.pathconf), [Windows-Volumegrenzen](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationw), [Linux-exFAT](https://github.com/torvalds/linux/blob/master/fs/exfat/super.c#L51-L64) |
 | Lokale Sammelkonflikte und Auswahlbindung | Eindeutige lokale Konflikte erscheinen gemeinsam wie in Build 709. Mehrere Quellen für denselben Zieleintrag werden einzeln abgefragt. F5/F6 übernehmen eine Auswahlbindung in die Warteschlange. Ein ausgetauschter Zielordner stoppt die Veröffentlichung. Eine geänderte Gerätenummer wird nur mit übereinstimmender gespeicherter Datenträgeridentität akzeptiert. Die native Abnahme für FILE-06 und FILE-14 bleibt offen. |
 | Neue Dateien und Ordner online | Der Auftrag speichert den gewählten Namen und die Zielverbindung. Anbieter und Mount werden auf belegte Namen geprüft. Der Abschluss verlangt den Anbieterbeleg für die leere Datei oder den leeren Ordner. Nach einer Verbindungsunterbrechung lässt sich die Bestätigung fortsetzen. Ist der veröffentlichte Ordner inzwischen entfernt, bleibt der Auftrag angehalten. Rückgängig prüft die bestätigte Objekt-ID und bei Ordnern auch den Inhalt. Die Live-Abnahme für FILE-15 und FILE-16 bleibt offen. |
-| Einzelne Online-Objekte umbenennen | F2 verwendet für Google Drive, OneDrive, iCloud, gewöhnliche Dropbox-Dateien und -Ordner sowie pCloud-Ordner dieselben Anbieterprüfungen wie Mehrfach-Umbenennen. Der Auftrag wartet bei überlappenden Transfers. Die Historie speichert Umbenennung und Rücknahme anhand der Anbieter-ID. FILE-17 bleibt für die Live-Abnahme offen. |
+| Einzelne Online-Objekte umbenennen | F2 verwendet für Google Drive, OneDrive, iCloud, gewöhnliche Dropbox-Dateien und -Ordner sowie pCloud-Ordner dieselben Anbieterprüfungen wie Mehrfach-Umbenennen. Der Auftrag wartet bei überlappenden Transfers. Die Historie speichert die Anbieter-ID oder den WebDAV-Versionsbeleg. Für reguläre pCloud-Dateien steht der bedingte WebDAV-Weg zur Live-Abnahme bereit. |
 | Dropbox Paper umbenennen | F2 bearbeitet den Titel. Die Exportendung bleibt in der Dateiliste erhalten. Einzel- und Mehrfach-Umbenennen verwenden die Dropbox-ID des Originals und prüfen die Revision und den zugehörigen Export. Nach einer unklaren Anbieterantwort bleibt der Vorgang in der Historie. Die Live-Abnahme für CLOUD-23 steht aus. |
 | Externe Laufwerke und iPhone | Orte und Verbindungen zeigen AFC-Volumes sowie ein über USB erkanntes iPhone mit Einrichtungshinweis. Ein freigegebener AFC-Pfad öffnet sich im Dateibereich. Sicheres Auswerfen ist auch im Orte-Menü verfügbar. Ein pausierter Auftrag auf einer anderen betroffenen Partition schützt den ganzen Datenträger. Die Linux-Hardwareabnahme für DEVICE-02 und DEVICE-07 steht aus. |
 | NTFS | Ein Klick unter Orte startet das Einbinden über den Linux-Desktop. Orte und Verbindungen zeigen bei erkanntem NTFS den Einbindungsmodus, auch bei NTFS-3G. Die App behandelt blockbasierte FUSE-Mounts als lokale Dateisysteme. Bei einer Zeitüberschreitung wird der Einbindezustand neu geprüft. DEVICE-04 und DEVICE-05 sind am Linux-Paket noch offen. |
@@ -1072,11 +1072,26 @@ Der Name mit `[C]` blieb wörtlich erhalten. Eine wartende Umbenennung
 prüfte ausserdem eine verlorene Antwort, eine geänderte Quelle, einen
 Namenskonflikt und die Rücknahme über die Historie. Auf macOS bestanden je
 70 ausgewählte Qt-Tests der Linux- und der gemeinsamen Windows-Sammlung
-sowie 230 weitere Quelltests bei zwei Überspringungen. Die Dateiumbenennung
-über die direkte pCloud-API kann ein belegtes Ziel ersetzen. pCloud-Dateien
-verwenden deshalb den bisherigen Mount-Pfad. Die Prüfung im nativen
-Linux-Paket steht aus.
+sowie 230 weitere Quelltests bei zwei Überspringungen.
+
+Die direkte pCloud-Datei-API und der rclone-pCloud-Mount können ein belegtes
+Ziel ersetzen. F2 und Mehrfach-Umbenennen lehnen diesen Weg für Dateien ab.
+Für reguläre Dateien in einer in OpenCommander gespeicherten pCloud-WebDAV-
+Passwortverbindung prüft die App die Serverfähigkeit und die Dateiversion.
+Der MOVE verlangt mit `Overwrite: F` einen freien Zielnamen und mit
+`If-Match` die zuvor erfasste Version. Die Historie speichert den
+Versionsbeleg und bindet Rückgängig an dieselbe Verbindung. Ein lokaler
+HTTPS-Testserver deckt F2, Mehrfach-Umbenennen, späte Namenskonflikte,
+veränderte Quellversionen, fehlende Vorbedingungen, eine verlorene Antwort
+und Rückgängig mit einem belegten Namen oder gespeicherten Auftrag ab.
+Auf dem Mac bestanden 172 gezielte Qt-Tests in den Linux- und gemeinsamen
+Windows-Testsammlungen, dazu 72 Werkzeug- und Verbindungstests mit vier
+plattformbedingten Überspringungen und sechs Paket-Audit-Tests.
+Die Live-Prüfung muss belegen, dass pCloud diese Vorbedingungen erfüllt und
+die Dateiversion über MOVE beibehält. Die Prüfung im nativen Linux-Paket
+steht aus.
 [pCloud-API für Dateiumbenennung](https://docs.pcloud.com/methods/file/renamefile.html)
+· [WebDAV MOVE und Overwrite](https://www.rfc-editor.org/rfc/rfc4918#section-9.9)
 
 Beim Umbenennen für CLOUD-23 bleiben Dropbox-Original und Exportansicht
 demselben Objekt zugeordnet. Nach bestätigter Titeländerung erfasst die App

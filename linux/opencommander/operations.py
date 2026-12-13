@@ -771,9 +771,13 @@ class FileEngine:
             self.finish(operation)
         return operation
 
-    def undo(self, operation_id=None):
-        operation = next((row for row in reversed(self.history)
-                          if row['records'] and (operation_id is None or row['id'] == operation_id)), None)
+    def undo_target(self, operation_id=None):
+        with self.history_lock:
+            return next((row for row in reversed(self.history)
+                         if row['records'] and (operation_id is None or row['id'] == operation_id)), None)
+
+    def undo(self, operation_id=None, *, webdav_main=None):
+        operation = self.undo_target(operation_id)
         if operation is None:
             return
         if operation['label'] == 'provider_trash':
@@ -781,7 +785,7 @@ class FileEngine:
         if not self.transfers.error and any(job.get('operation') == operation['id'] for job in self.transfers.jobs()):
             raise SafetyError('Kopierauftrag zuerst fortsetzen oder abbrechen / Resume or cancel the copy job before undo')
         try:
-            self._undo_operation(operation)
+            self._undo_operation(operation, webdav_main=webdav_main)
         except (OSError, SafetyError) as error:
             with self.history_lock:
                 if operation in self.history:
@@ -797,7 +801,7 @@ class FileEngine:
                         error.add_note(str(persistence_error))
             raise
 
-    def _undo_operation(self, operation):
+    def _undo_operation(self, operation, *, webdav_main=None):
         for record in list(reversed(operation['records'])):
             self.check_cancel()
             if record.get('drive_relocation'):
@@ -815,6 +819,10 @@ class FileEngine:
             if record.get('pcloud_rename'):
                 from .pcloud_batch_rename import restore
                 restore(self, operation, record)
+                continue
+            if record.get('webdav_rename'):
+                from .webdav_rename import restore
+                restore(webdav_main, self, operation, record)
                 continue
             if record.get('icloud_rename'):
                 from .icloud_batch_rename import restore

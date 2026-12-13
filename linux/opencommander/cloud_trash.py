@@ -41,11 +41,11 @@ def is_pcloud_webdav(uri):
             uri.hostname.removesuffix('.') in ('webdav.pcloud.com', 'ewebdav.pcloud.com'))
 
 
-def alias_roots(main, kind=None):
+def alias_roots(main, kind=None, *, include_unknown=True):
     from .places_ui import local_provider_kind
     for path in getattr(main, 'local_cloud_places', ()):
         provider = local_provider_kind(path)
-        if kind is None or provider in (None, kind):
+        if kind is None or provider == kind or (include_unknown and provider is None):
             yield Path(path)
     if kind in (None, 'pcloud'):
         for profile in getattr(main, 'online_profiles', ()):
