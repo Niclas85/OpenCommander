@@ -318,6 +318,33 @@ def ftp_mount_identity(path):
     return None
 
 
+def server_recovery_mount(path, state_dir):
+    from .online_ui import mount_path, private_config_path
+    from .provider_mounts import rclone_mount
+
+    mounted = rclone_mount(path)
+    if not mounted:
+        return None
+    root, _ = mounted
+    if root != mount_path(state_dir, root.name):
+        return None
+    for _, args, remote, mounted_root in processes():
+        if mounted_root != root:
+            continue
+        config = mount_config(args)
+        if config != private_config_path(state_dir) or remote.partition(':')[0] != root.name:
+            return None
+        if any(arg.startswith(('--sftp-', '--ftp-')) and arg.split('=', 1)[0] != '--ftp-idle-timeout'
+               for arg in args):
+            return None
+        section = _mount_config_section(config, remote)
+        if section is None or section.get('type') not in ('sftp', 'ftp') or not section.get('host'):
+            return None
+        fingerprint = json.dumps([remote, dict(section)], sort_keys=True)
+        return {'root': str(root), 'connection': hashlib.sha256(fingerprint.encode()).hexdigest()}
+    return None
+
+
 def mount_config(args):
     default = Path(os.environ.get('APPDATA', Path.home() / 'AppData/Roaming')) / 'rclone/rclone.conf'
     return Path(option(args, '--config', str(default)))

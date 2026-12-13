@@ -2892,6 +2892,7 @@ class MainWindow(QMainWindow):
     def connection_opened(self, path, pane=None):
         (pane or self.active).navigate(path)
         self.update_places()
+        self.reconcile_server_trash(path)
         # Both setup dialogs can be modeless siblings. Hide them only after
         # a successful connection, including when a saved place opens directly.
         for name in ('online_dialog', 'connections_dialog'):
@@ -2901,6 +2902,20 @@ class MainWindow(QMainWindow):
                 if timer is not None:
                     timer.stop()
                 dialog.hide()
+
+    def reconcile_server_trash(self, root):
+        if os.name != 'nt' or not any(
+                record.get('server_trash_pending') and record['server_trash']['root'] == str(root)
+                for operation in self.engine.history for record in operation['records']):
+            return
+        engine = self.engine.fork()
+
+        def finished(count):
+            if count:
+                self.reload_history()
+                self.refresh_all()
+
+        self.run_readonly(lambda: engine.reconcile_server_trash(root), finished)
 
     def show_tools(self, mode):
         if self.closing:
@@ -3202,6 +3217,7 @@ class MainWindow(QMainWindow):
                             view.navigate(path / relative if relative else path)
                     if active is not self.active:
                         self.activate(active)
+                    self.reconcile_server_trash(path)
                 elif pane.generation == generation:
                     self.connection_opened(path, pane)
                 self.status.setText(('Verbunden: ' if self.language == 'de' else 'Connected: ') + profile['name'])

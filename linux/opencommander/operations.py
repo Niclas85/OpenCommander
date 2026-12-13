@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 from .platform_support import is_link, canonical_path, native_path
+import re
 import shutil
 import stat
 import threading
@@ -1008,6 +1009,13 @@ class FileEngine:
                 self.check_cancel()
                 if source == Path(source.anchor):
                     raise SafetyError('The filesystem root cannot be removed')
+                binding = None
+                if os.name == 'nt':
+                    from .windows_mounts import server_recovery_mount
+                    binding = server_recovery_mount(source, self.state_dir)
+                if binding:
+                    self._trash_server_item(operation, source, binding)
+                    continue
                 root = make_private_directory(native_path(source.parent), '.OpenCommanderTrash-')
                 target = root / source.name
                 rename_new(source, target)
@@ -1015,6 +1023,108 @@ class FileEngine:
         finally:
             self.finish(operation)
         return operation
+
+    def _trash_server_item(self, operation, source, binding):
+        proof = safe_snapshot(source, self.check_cancel, ignore_inode=True)
+        if proof is None:
+            raise SafetyError('Serverdatei nicht verifizierbar / Server item could not be verified')
+        folder = make_private_directory(source.parent, '.OpenCommanderTrash-')
+        target = folder / source.name
+        record = dict(kind='move', source=str(source), destination=str(target), backup=None, snapshot=proof,
+                      snapshot_version=2, reverted=False, server_trash=binding, server_trash_pending=True)
+        self._server_trash_paths(record)
+        with self.history_lock:
+            operation['records'].append(record)
+            self.save()
+        rename_error = None
+        try:
+            rename_new(source, target)
+        except OSError as error:
+            # WinFsp may return an I/O error after the server applied the rename.
+            # Recheck by reading both paths instead of issuing another rename.
+            rename_error = error
+        result = self._observe_server_trash(record)
+        if result == 'trashed':
+            self._save_server_trash_result(operation, record, result)
+            return
+        if result == 'original':
+            self._save_server_trash_result(operation, record, result)
+            if rename_error is not None:
+                raise rename_error
+            raise SafetyError('Serverdatei blieb am Originalort / Server item remains at its original path')
+        raise SafetyError('Servervorgang noch nicht bestätigt. Verbindung erneut öffnen. / '
+                          'Server operation unconfirmed. Reopen the connection to check it.')
+
+    def _server_trash_paths(self, record):
+        from .windows_mounts import server_recovery_mount
+
+        source, target = Path(record['source']), Path(record['destination'])
+        binding = record['server_trash']
+        if (target.parent.parent != source.parent or target.name != source.name
+                or not re.fullmatch(r'\.OpenCommanderTrash-[a-f0-9]{32}', target.parent.name)
+                or server_recovery_mount(source, self.state_dir) != binding
+                or server_recovery_mount(target, self.state_dir) != binding
+                or is_link(target.parent)):
+            raise SafetyError('Ursprüngliche Serververbindung nicht verfügbar / Original server connection unavailable')
+        return source, target
+
+    def _observe_server_trash(self, record):
+        from .windows_mounts import settle
+
+        def present(path):
+            try:
+                native_path(path).lstat()
+            except FileNotFoundError:
+                return False
+            return True
+
+        for retry in range(3):
+            self.check_cancel()
+            try:
+                source, target = self._server_trash_paths(record)
+                if not settle(source) or not settle(target):
+                    return None
+                original, recovery = present(source), present(target)
+                if original != recovery:
+                    location = source if original else target
+                    observed = safe_snapshot(location, self.check_cancel, ignore_inode=True)
+                    if observed == record['snapshot'] and (original, recovery) == (present(source), present(target)):
+                        self._server_trash_paths(record)
+                        return 'original' if original else 'trashed'
+            except Cancelled:
+                raise
+            except (OSError, ValueError, KeyError, TypeError, SafetyError):
+                pass
+            if retry < 2:
+                time.sleep(.12)
+        return None
+
+    def _save_server_trash_result(self, operation, record, result):
+        with self.history_lock:
+            if record in operation['records'] and record.pop('server_trash_pending', None):
+                if result == 'original':
+                    operation['records'].remove(record)
+                self.save()
+
+    def reconcile_server_trash(self, root):
+        count = 0
+        for operation in tuple(self.history):
+            for record in tuple(operation['records']):
+                if record.get('server_trash_pending') and record['server_trash']['root'] == str(root):
+                    result = self._observe_server_trash(record)
+                    if not result:
+                        continue
+                    with self.history_lock:
+                        if operation not in self.history or not record.get('server_trash_pending'):
+                            continue
+                        self._save_server_trash_result(operation, record, result)
+                        if not operation['records']:
+                            self.history.remove(operation)
+                        elif not any(row.get('server_trash_pending') for row in operation['records']):
+                            operation.pop('error', None)
+                        self.save()
+                    count += 1
+        return count
 
     def undo_preserved_source(self, record, source, target):
         """Restore a provider object using journaled same-provider renames."""
@@ -1135,6 +1245,18 @@ class FileEngine:
         for record in list(reversed(operation['records'])):
             self.check_cancel()
             source, target = Path(record['source']), Path(record['destination'])
+            if os.name == 'nt' and record.get('server_trash'):
+                self._server_trash_paths(record)
+                if record.get('server_trash_pending'):
+                    result = self._observe_server_trash(record)
+                    if not result:
+                        raise UndoConflict('destination_changed', target, 'Undo stopped: server operation is unconfirmed.')
+                    self._save_server_trash_result(operation, record, result)
+                    if result == 'original':
+                        continue
+                from .windows_mounts import settle
+                settle(source)
+                settle(target)
             if os.name == 'nt' and record.get('drive_native'):
                 from .cloud_trash import undo_native_drive_rename
                 undo_native_drive_rename(self, record)
