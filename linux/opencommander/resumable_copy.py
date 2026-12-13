@@ -621,16 +621,13 @@ def _discard(engine, identifier):
                 if folder and tree is None:
                     raise SafetyError('Google-Ordnerbeleg fehlt. / Google folder proof missing.')
                 native_destination(engine.fork(), job, index, root, operation, tree)
-            elif extraction is not None and not any(record['destination'] == root['target'] for record in operation['records']):
-                recovery = engine.fork()
-                target = Path(root['target'])
-                extract_upload.verify_payload(recovery, job, root['source'], target)
-                recovery.record(operation, extraction['artifacts'][root['source']]['origin'], target, 'copy')
             elif not any(record['destination'] == root['target'] for record in operation['records']):
                 # Cancellation must not spend hours hashing an already published
                 # folder. Retain its history, but never allow unverified undo.
                 with engine.history_lock:
                     source = root['target'] if 'archive' in job or cloud_targets.creation_name(job) else root['source']
+                    if extraction is not None:
+                        source = extraction['artifacts'][source]['origin']
                     operation['records'].append(dict(source=source, destination=root['target'],
                         kind='move' if root['status'] == 'renamed' else 'copy', backup=root.get('backup'), snapshot=None, reverted=False))
                     engine.save()
@@ -1049,6 +1046,8 @@ def transfer(engine, identifier):
                 google_relocation.retain_exported_source(engine, record, pin, frozen, f'{identifier}-{index}', verify_target)
             else:
                 record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
+                confirm_cloud_copy = (destination_scope is not None and root['status'] == 'published'
+                                      and not creation and not move)
                 cloud_creation = None
                 if creation:
                     stamps = cloud_readback.verify(engine, job, index, target, destination_scope)
@@ -1060,6 +1059,8 @@ def transfer(engine, identifier):
                     origin = extraction['artifacts'][str(source)]['origin'] if extraction is not None else (
                         target if archive is not None or creation else source)
                     proof = {'cloud_creation': cloud_creation} if creation else {}
+                    if confirm_cloud_copy:
+                        proof['cloud_publication'] = dict(scope=destination_scope, stamps=None)
                     if expected_snapshot is not None:
                         proof['expected_snapshot'] = expected_snapshot
                     engine.record(operation, origin, target,
@@ -1079,7 +1080,16 @@ def transfer(engine, identifier):
                 if move and root['status'] in ('published', 'cleanup'):
                     finish_move(engine, job, index, root, operation, active_guards, destination_scope)
                 elif destination_scope is not None and root['status'] == 'published' and not creation:
-                    cloud_readback.verify(engine, job, index, target, destination_scope)
+                    stamps = cloud_readback.verify(engine, job, index, target, destination_scope)
+                    proof = dict(scope=destination_scope, stamps=stamps)
+                    previous = record.get('cloud_publication')
+                    if previous and (previous['scope'] != destination_scope or
+                                     previous['stamps'] is not None and previous['stamps'] != stamps):
+                        raise SafetyError(cloud_readback.UNCONFIRMED)
+                    if previous != proof:
+                        with engine.history_lock:
+                            record['cloud_publication'] = proof
+                            engine.save()
             verify_mounts(active_guards)
             root['status'] = 'done'
             store.save(job)

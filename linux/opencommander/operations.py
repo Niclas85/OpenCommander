@@ -336,7 +336,7 @@ class FileEngine:
         return operation
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *,
-               cloud_creation=None, expected_snapshot=None, webdav_mount=None):
+               cloud_creation=None, cloud_publication=None, expected_snapshot=None, webdav_mount=None):
         check = self.check_cancel if cancellable else None
         def verification_progress(size, name):
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
@@ -357,9 +357,12 @@ class FileEngine:
                 except (OSError, ValueError, KeyError, TypeError):
                     # Preserve the completed data but never invent an undo proof.
                     with self.history_lock:
-                        operation['records'].append({'source': str(source), 'destination': str(destination),
-                            'kind': kind, 'backup': str(backup) if backup else None,
-                            'snapshot': None, 'snapshot_version': 2, 'reverted': False})
+                        record = {'source': str(source), 'destination': str(destination), 'kind': kind,
+                                  'backup': str(backup) if backup else None, 'snapshot': None,
+                                  'snapshot_version': 2, 'reverted': False}
+                        if cloud_publication is not None:
+                            record['cloud_publication'] = cloud_publication
+                        operation['records'].append(record)
                         self.save()
                     return
         def capture():
@@ -400,6 +403,8 @@ class FileEngine:
                 record['snapshot_version'] = 2
             if cloud_creation is not None:
                 record['cloud_creation'] = cloud_creation
+            if cloud_publication is not None:
+                record['cloud_publication'] = cloud_publication
             operation['records'].append(record)
             self.save()
 
@@ -857,6 +862,9 @@ class FileEngine:
                             self.save()
                             raise
                 else:
+                    if proof := record.get('cloud_publication'):
+                        from .cloud_readback import verify_undo_target
+                        verify_undo_target(self, target, proof)
                     recovery = Path(tempfile.mkdtemp(prefix='.OpenCommanderUndo-', dir=native_path(target.parent))) / target.name
                     rename_new(target, recovery)
                     record['recovery'] = str(recovery)

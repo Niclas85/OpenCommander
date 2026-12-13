@@ -3525,7 +3525,8 @@ def test_keyboard_transfer_cannot_use_a_different_source_while_queued(window, ap
 
 
 @pytest.mark.parametrize('scenario', ['replace', 'changed_item', 'changed_folder', 'provider_only',
-                                      'late_collision', 'paused', 'mount_after_probe', 'retry_probe'])
+                                      'late_collision', 'paused', 'mount_after_probe', 'retry_probe',
+                                      'undo_replaced', 'undo_abandoned'])
 def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch, scenario):
     from opencommander import cloud_trash, integrations, online_ui, resumable_copy, transfer_store, ui
     from opencommander.cloud_listing import CloudError
@@ -3555,6 +3556,7 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
 
     offline = None
     published = False
+    replaced_after_copy = False
 
     def query(command, *_args, **_kwargs):
         nonlocal offline
@@ -3564,7 +3566,12 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         if command[-1] == 'oc_transfer:':
             return [folder]
         assert command[-1] == 'oc_transfer:Folder'
-        return published_provider_rows(destination) if published else list(rows)
+        if published:
+            entries = published_provider_rows(destination)
+            if replaced_after_copy:
+                entries = [dict(row, ID='different-provider-object') for row in entries]
+            return entries
+        return list(rows)
 
     def invoke(action, request):
         assert action == 'transfer-conflicts'
@@ -3586,6 +3593,8 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         original_report(engine, phase, name)
         if phase == 'verifying_provider':
             published = True
+            if scenario == 'undo_abandoned' and offline is None:
+                offline = True
         if phase == 'publishing':
             if scenario == 'changed_item':
                 item['ID'] = 'new-id'
@@ -3629,6 +3638,24 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
     window.transfer(scenario.startswith('changed') or scenario == 'paused', [source], destination)
     wait(app, lambda: result.count() == 1)
     assert source.read_bytes() == b'new data'
+    if scenario == 'undo_abandoned':
+        assert str(result.at(0)[0]) == 'Simulated provider disconnect'
+        [job] = window.engine.transfers.jobs()
+        assert job['status'] == 'blocked' and job['roots'][0]['status'] == 'published'
+        window.transfers.cards[job['id']].cancel.click()
+        wait(app, lambda: not window.busy and not window.transfers.generic_running
+             and not window.engine.transfers.jobs())
+        [operation] = FileEngine(window.state_dir).history
+        window.engine.history[:] = [operation]
+        [record] = operation['records']
+        assert record['cloud_publication']['stamps'] is None
+        undo_count = result.count() + 1
+        window.actions['undo'].trigger()
+        wait(app, lambda: result.count() == undo_count)
+        assert operation['undo_error']['key'] == 'undo_target_changed'
+        assert source.read_bytes() == old.read_bytes() == b'new data'
+        assert list(destination.iterdir()) == [old]
+        return
     if scenario == 'paused':
         assert isinstance(result.at(0)[0], Cancelled)
         job, = window.engine.transfers.jobs()
@@ -3663,13 +3690,33 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
         elif scenario == 'late_collision':
             assert not prompts and not old.exists()
             target = destination / 'Sample (2).txt'
-        elif scenario == 'mount_after_probe':
+        elif scenario in ('mount_after_probe', 'undo_replaced'):
             assert not prompts
             target = old
         else:
             assert prompts == [(source.name, False)] and not old.exists()
             target = destination / 'Sample (3).txt'
         assert target.read_bytes() == b'new data'
+        if scenario == 'undo_replaced':
+            # The mounted file still has the same contents and local stat data.
+            # A fresh provider listing reports a different object at that name.
+            replaced_after_copy = True
+            [operation] = FileEngine(window.state_dir).history
+            window.engine.history[:] = [operation]
+            undo_count = result.count() + 1
+            window.actions['undo'].trigger()
+            wait(app, lambda: result.count() == undo_count)
+            assert operation['undo_error']['key'] == 'undo_target_changed'
+            assert source.read_bytes() == target.read_bytes() == b'new data'
+            [record] = operation['records']
+            assert record['cloud_publication']['stamps']['.'][1] == 'published:' + str(target)
+            replaced_after_copy = False
+            offline = True
+            undo_count += 1
+            window.actions['undo'].trigger()
+            wait(app, lambda: result.count() == undo_count)
+            assert operation['undo_error']['message'] == 'Simulated provider disconnect'
+            assert source.read_bytes() == target.read_bytes() == b'new data'
         undo_count = result.count() + 1
         window.actions['undo'].trigger()
         wait(app, lambda: result.count() == undo_count)

@@ -101,6 +101,18 @@ vergleicht den Inhalt am Ziel und nimmt nach dem Ausblenden der Karten eine
 Kopie über Rückgängig zurück. Die markierte Karte bleibt auch über einen
 Seitenwechsel in einer 683 × 384 Pixel grossen Testansicht sichtbar.
 
+Bei bestätigten Cloud-Kopien, ZIP-Uploads und Cloud-Extraktionen speichert die
+Historie die vom Anbieter gelesenen Objekt-IDs und Versionsmetadaten. Beim
+Rückgängigmachen vergleicht sie diese mit einer frischen Abfrage, zusätzlich
+zum Vergleich der lokalen Kopie und einer allfälligen Ersetzungssicherung.
+Wird die Bestätigung nach der Veröffentlichung abgebrochen, bleiben die
+Kopien und der Hinweis in der Historie erhalten. Die Qt-Prüfung verwendet
+eine simulierte Anbieterantwort und gleichbleibende Bytes und Zeitstempel im
+Mount. Sie prüft einen Austausch des Objekts, eine Verbindungsunterbrechung
+und die spätere erfolgreiche Rücknahme. Auf macOS bestanden 170 Linux-Quelltests
+und 195 Tests der gemeinsamen Windows-Sammlung (12 übersprungen). Die native
+Abnahme für TRASH-06 bleibt offen.
+
 Für Historie, Vorschau-Entfernung und Rücknahme bestanden je 24 gezielte
 Prüfungen der Linux- und der gemeinsamen Windows-Sammlung auf macOS mit Qt
 offscreen und Dateisystemadaptern. Abgedeckt sind unter anderem die lokale

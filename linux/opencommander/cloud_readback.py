@@ -6,8 +6,8 @@ import time
 import unicodedata
 
 from . import cloud_checksums, cloud_trash
-from .cloud_listing import provider_error
-from .operations import SafetyError
+from .cloud_listing import CloudError, provider_error
+from .operations import Cancelled, SafetyError, UndoConflict
 
 
 UNCONFIRMED = ('Cloud-Zieldaten konnten nicht bestätigt werden. / '
@@ -88,6 +88,19 @@ def published_tree(engine, scope, target, *, allow_missing=False):
 def confirm_metadata(engine, scope, target, stamps):
     if published_tree(engine, scope, target)[1] != stamps:
         raise SafetyError(UNCONFIRMED)
+
+
+def verify_undo_target(engine, target, proof):
+    if not proof.get('stamps'):
+        raise UndoConflict('undo_target_changed', target)
+    try:
+        confirm_metadata(engine, proof['scope'], target, proof['stamps'])
+    except Cancelled:
+        raise
+    except SafetyError:
+        raise UndoConflict('undo_target_changed', target) from None
+    except CloudError as error:
+        raise SafetyError(str(error)) from None
 
 
 def verify(engine, job, index, target, scope):
