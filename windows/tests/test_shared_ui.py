@@ -107,6 +107,7 @@ def test_windows_share_cancellation_warning_remains_visible(window, app, monkeyp
     from PySide6.QtWidgets import QMessageBox
     from opencommander import cloud_actions
     from opencommander.filesystem import Entry
+    from opencommander.ui import Task
 
     window.change_language(language)
     if online_places_open:
@@ -116,6 +117,7 @@ def test_windows_share_cancellation_warning_remains_visible(window, app, monkeyp
     entry = Entry('Own sample.txt', window.panes[0].directory / 'Own sample.txt', False)
     requested = Event()
     release = Event()
+    release_other = Event()
     requests = []
 
     def held_response(_main, _selection, cancel):
@@ -129,8 +131,21 @@ def test_windows_share_cancellation_warning_remains_visible(window, app, monkeyp
     monkeypatch.setattr(cloud_actions, 'share_selected', held_response)
     dialog = cloud_actions.ShareDialog(window, profile, entry.name, entry, selection=object())
     dialog.show()
+    # Device discovery or a pane refresh may still be running when the share response arrives.
+    other_task = Task(release_other.wait)
+    window.start_background(other_task)
+    scheduled = []
+    start_background = window.start_background
+
+    def capture_share_task(task):
+        scheduled.append(task)
+        start_background(task)
+
     try:
-        QTest.mouseClick(dialog.create, Qt.LeftButton)
+        with monkeypatch.context() as patch:
+            patch.setattr(window, 'start_background', capture_share_task)
+            QTest.mouseClick(dialog.create, Qt.LeftButton)
+        share_task, = scheduled
         wait(app, requested.is_set)
         QTest.mouseClick(dialog.close_button, Qt.LeftButton)
         assert not dialog.isVisible()
@@ -143,13 +158,16 @@ def test_windows_share_cancellation_warning_remains_visible(window, app, monkeyp
         assert not dialog.url.text() and not dialog.copy.isEnabled() and not dialog.open.isEnabled()
 
         release.set()
-        wait(app, lambda: not window.tasks)
+        wait(app, lambda: share_task not in window.tasks)
+        assert other_task in window.tasks
         assert notice.isVisible()
         assert not dialog.url.text() and not dialog.copy.isEnabled() and not dialog.open.isEnabled()
         QTest.mouseClick(notice.button(QMessageBox.Ok), Qt.LeftButton)
         assert app.activeModalWidget() is None
     finally:
         release.set()
+        release_other.set()
+        wait(app, lambda: other_task not in window.tasks)
 
 
 def test_windows_archive_drop_remains_readable_by_late_shell_copy(window, app, monkeypatch, tmp_path):
