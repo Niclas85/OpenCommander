@@ -467,6 +467,62 @@ def test_pause_during_published_history_check_keeps_destination(fixture, monkeyp
     assert not (target / 'a (2)').exists()
 
 
+@pytest.mark.parametrize('change', ['none', 'root_removed', 'child_removed', 'directory_time'])
+def test_published_copy_resumes_without_recreating_or_repairing_target(fixture, monkeypatch, change):
+    import shutil
+
+    engine, source, directory = fixture
+    folder = source / 'Photos'
+    folder.mkdir()
+    (folder / 'Empty').mkdir()
+    (folder / 'Proof.txt').write_bytes(b'only this data')
+    job = engine.transfers.create([folder], directory, 'keep', guards_for([folder, directory]))
+
+    def pause_history(*args, **kwargs):
+        engine.pause.set()
+        raise Cancelled()
+
+    monkeypatch.setattr(engine, 'record', pause_history)
+    with pytest.raises(Cancelled):
+        run(engine, job)
+    saved = engine.transfers.get(job['id'])
+    assert saved['roots'][0]['status'] == 'published'
+    target = directory / folder.name
+    child = target / 'Empty'
+    if change == 'root_removed':
+        shutil.rmtree(target)
+    elif change == 'child_removed':
+        child.rmdir()
+    elif change == 'directory_time':
+        before = child.stat()
+        os.utime(child, ns=(before.st_atime_ns, before.st_mtime_ns - 60_000_000_000))
+    def target_state():
+        return (target.exists(), child.exists(), child.stat().st_mtime_ns if child.exists() else None,
+                (target / 'Proof.txt').read_bytes() if target.exists() else None)
+
+    before = target_state()
+    resumed = FileEngine(engine.state_dir)
+
+    def fail_write(*args, **kwargs):
+        pytest.fail('Recovery must not write to an already published destination')
+
+    monkeypatch.setattr(resumed, 'copy_metadata', fail_write)
+    monkeypatch.setattr(resumed, 'publish', fail_write)
+    if change == 'none':
+        operation = run(resumed, saved)
+        assert not resumed.transfers.jobs() and len(operation['records']) == 1
+    else:
+        with pytest.raises(SafetyError, match='Published copy changed'):
+            run(resumed, saved)
+        assert resumed.transfers.get(job['id'])['status'] == 'blocked'
+        assert not resumed.history
+    assert target_state() == before
+    assert (folder / 'Proof.txt').read_bytes() == b'only this data'
+    if change == 'none':
+        resumed.undo(operation['id'])
+        assert not target.exists()
+
+
 def test_replacement_pause_keeps_original_and_undo_backup(fixture):
     engine, source, target = fixture
     file = source / 'a'

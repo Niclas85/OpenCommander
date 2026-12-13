@@ -30,6 +30,10 @@ def signature(info):
     return [info.st_mode, info.st_size, info.st_mtime_ns]
 
 
+def destination_stamp(info):
+    return [info.st_dev, info.st_ino, *signature(info)]
+
+
 def open_regular(path, flags):
     if os.name == 'nt':
         from .windows_native import open_regular as windows_open
@@ -276,6 +280,8 @@ def copy_file(engine, source, target):
     if signature(source.lstat()) != current:
         raise SafetyError(f'Quelle während Kopie geändert / Source changed while copying: {source}')
     saved['complete'] = True
+    if job['roots'][index].get('track_destination'):
+        saved['destination_stamp'] = destination_stamp(target.lstat())
     store.checkpoint(job['id'], index, relative, saved)
     if not stat.S_ISDIR(info.st_mode):
         if credited:
@@ -320,19 +326,23 @@ def staging_for(job, root):
     return stage
 
 
-def publication_receipt(engine, job, index, stage, target):
+def has_stable_publication_inode(directory):
     from .filesystem import remote_location
     from .provider_mounts import managed, portable
 
+    if managed(directory) or portable(directory) or remote_location(directory):
+        return False
+    resolved = canonical_path(directory)
+    if resolved != directory and (managed(resolved) or portable(resolved) or remote_location(resolved)):
+        return False
+    mount = mount_identity(resolved)
+    supported = {'ntfs'} if os.name == 'nt' else LOCAL_LINK_FILESYSTEMS
+    return bool(mount and mount['filesystem'].casefold() in supported)
+
+
+def publication_receipt(engine, job, index, stage, target):
     saved = engine.transfers.file(job['id'], index, '.')
     if not saved or not saved['complete'] or not saved.get('digest'):
-        return None
-    parent = canonical_path(stage.parent)
-    if any(managed(path) or portable(path) or remote_location(path) for path in (stage.parent, parent)):
-        return None
-    mount = mount_identity(parent)
-    supported = {'ntfs'} if os.name == 'nt' else LOCAL_LINK_FILESYSTEMS
-    if not mount or mount['filesystem'].casefold() not in supported:
         return None
 
     payload, anchor = stage / 'payload', stage / PUBLICATION_LINK
@@ -370,6 +380,43 @@ def verified_publication(root, stage, target):
     except FileNotFoundError:
         pass
     raise SafetyError(f'Unterbrochene Veröffentlichung prüfen / Inspect interrupted publication: {target}\n{stage}')
+
+
+def verify_published_copy(engine, job, index, target, relative=Path('.')):
+    """Check existing objects against completed checkpoints without writing to them."""
+    engine.check_cancel()
+    saved = engine.transfers.file(job['id'], index, relative.as_posix())
+    changed = f'Kopiertes Ziel geändert / Published copy changed: {target}'
+    if not saved or not saved['complete']:
+        raise SafetyError(changed)
+    try:
+        info = target.lstat()
+        kind = stat.S_IFMT(info.st_mode)
+        expected = saved.get('destination_stamp')
+        if kind != stat.S_IFMT(saved['source'][0]) or (expected and destination_stamp(info) != expected):
+            raise SafetyError(changed)
+        if stat.S_ISDIR(kind):
+            if is_link(target):
+                raise SafetyError(changed)
+            children = {child.name: child for child in target.iterdir()}
+            if set(children) != set(saved['children']):
+                raise SafetyError(changed)
+            for name in saved['children']:
+                verify_published_copy(engine, job, index, children[name], relative / name)
+        elif stat.S_ISLNK(kind):
+            if os.readlink(target) != saved.get('link'):
+                raise SafetyError(changed)
+        elif stat.S_ISREG(kind) and 'digest' in saved:
+            verify_saved_file(engine, target, saved['source'][1], saved['digest'])
+        else:
+            raise SafetyError(changed)
+        if expected and destination_stamp(target.lstat()) != expected:
+            raise SafetyError(changed)
+    except FileNotFoundError as error:
+        raise SafetyError(changed) from error
+    if not stat.S_ISDIR(kind):
+        engine.transfer_metrics['resume_files_checked'] += 1
+        engine.report_transfer('resuming', target.name)
 
 
 def verify_move_source(engine, job, index, source, origin=None):
@@ -851,6 +898,8 @@ def transfer(engine, identifier):
                 raise SafetyError('Invalid copy destination')
             engine.source_tree = source_tree
             if root['status'] == 'copying':
+                if 'track_destination' not in root:
+                    root['track_destination'] = has_stable_publication_inode(directory)
                 engine.resuming_copy = (job, index, read_source)
                 engine.deferred_copy_checks = []
                 try:
@@ -909,7 +958,8 @@ def transfer(engine, identifier):
                     else:
                         replacement = cloud_targets.replacement_stamp(cloud_target, source, target, replacement)
                 replace = target != source and (replacement is not None or (cloud_target is None and job['conflict'] == 'replace'))
-                if (not replace and not move and destination_scope is None and cloud_target is None and
+                if (root['track_destination'] and not replace and not move and
+                        destination_scope is None and cloud_target is None and
                         archive is None and extraction is None and not job.get('external_unverified')):
                     root['publication_receipt'] = publication_receipt(engine, job, index, stage, target)
                 root['status'] = 'publishing'
@@ -939,12 +989,7 @@ def transfer(engine, identifier):
                 # copying an empty directory would recreate a missing target.
                 cloud_targets.verify_empty_creation(target, folder=creation_folder)
             elif root['status'] == 'published' and not (retain_drive and drive_folder is not None):
-                # A pause during history verification already published this root.
-                engine.resuming_copy = (job, index, read_source)
-                try:
-                    engine.copy_file(read_source, target)
-                finally:
-                    engine.resuming_copy = None
+                verify_published_copy(engine, job, index, target)
             elif root['status'] in ('renamed', 'cleanup'):
                 if index not in credited_roots:
                     engine.bytes_done += root['size']
