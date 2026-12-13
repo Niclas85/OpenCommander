@@ -59,8 +59,23 @@ def test_linux_build_preserves_pinned_sources_when_embedding_oauth(
         path.chmod(0o755)
 
     script(tools / 'uname', 'case "$1" in -s) echo Linux ;; -m) echo x86_64 ;; *) exit 1 ;; esac')
-    script(tools / 'apt-get', 'test "$1 $2" = "download libxcb-cursor0"\ntouch libxcb-cursor0_fixture.deb')
-    script(tools / 'dpkg-deb', 'mkdir -p "$3/usr/share/doc/libxcb-cursor0"\ntouch "$3/usr/share/doc/libxcb-cursor0/copyright"')
+    x11_helpers = {
+        'libxcb-cursor0': 'libxcb-cursor.so.0', 'libxcb-icccm4': 'libxcb-icccm.so.4',
+        'libxcb-keysyms1': 'libxcb-keysyms.so.1', 'libxcb-xkb1': 'libxcb-xkb.so.1',
+        'libxkbcommon-x11-0': 'libxkbcommon-x11.so.0', 'libxcb-image0': 'libxcb-image.so.0',
+        'libxcb-render-util0': 'libxcb-render-util.so.0', 'libxcb-shape0': 'libxcb-shape.so.0',
+        'libxcb-util1': 'libxcb-util.so.1',
+    }
+    script(tools / 'apt-get', 'test "$1" = download\nshift\nfor package do touch "${package}_fixture.deb"; done')
+    library_cases = '\n'.join(f'{package}) library={library} ;;' for package, library in x11_helpers.items())
+    script(tools / 'dpkg-deb', f'''package=${{2##*/}}
+package=${{package%_fixture.deb}}
+case "$package" in
+{library_cases}
+*) exit 1 ;;
+esac
+mkdir -p "$3/usr/share/doc/$package" "$3/usr/lib/x86_64-linux-gnu"
+touch "$3/usr/share/doc/$package/copyright" "$3/usr/lib/x86_64-linux-gnu/$library"''')
 
     driver = tmp_path / 'build_driver.py'
     driver.write_text('''import json
@@ -81,9 +96,11 @@ elif args[:2] == ['-m', 'PyInstaller']:
     bundle = Path(args[args.index('--distpath') + 1]) / 'opencommander'
     bundle.mkdir(parents=True)
     for index, arg in enumerate(args):
-        if arg == '--add-data':
+        if arg in ('--add-data', '--add-binary'):
             path, destination = args[index + 1].rsplit(':', 1)
             source = Path(path)
+            if source == Path('/native-library-fixture'):
+                continue
             target = bundle / '_internal' / destination
             assert source.exists(), source
             if source.is_dir():
@@ -145,6 +162,10 @@ else:
     assert report['app_window_screenshot'] == dict(file=screenshot.name, sha256=hashlib.sha256(screenshot.read_bytes()).hexdigest())
     assert report['extracted_package_smoke']['qt_platform'] == qt_platform
     assert report['extracted_package_smoke']['window_exposed'] is True
+    with tarfile.open(package) as archive:
+        names = set(archive.getnames())
+    assert all(f'opencommander/_internal/{library}' in names for library in x11_helpers.values())
+    assert all(f'opencommander/licenses/{package}-copyright' in names for package in x11_helpers)
 
 
 def test_linux_source_revision_pins_staged_and_bundled_source(tmp_path):

@@ -33,6 +33,14 @@ die laufende Gerätesuche abschliesst, bevor er die Testfreigabe einträgt.
 Die fehlgeschlagene Suite stoppte in diesem Lauf die Paketierung.
 [Erster nativer CI-Lauf des Paritätsbranches](https://github.com/Niclas85/OpenCommander/actions/runs/49098456397)
 
+Für `6c6ec11` bestanden 1.218 von 1.218 Quelltests auf Ubuntu. Das erzeugte
+Archiv enthielt die 93 zum Commit passenden Quelldateien. Beim Start unter
+X11 fehlten dem Qt-Plug-in vier Hilfsbibliotheken. Das Buildskript nimmt
+diese Bibliotheken und die XCB-Helfer für Cursor und Bilder ausdrücklich
+mit ihren Lizenzhinweisen auf. Der Paketstart unter X11 wird danach erneut
+geprüft.
+[Nativer Quelllauf und X11-Startfehler](https://github.com/Niclas85/OpenCommander/actions/runs/49099689869/job/151034718619) · [Qt-Laufzeitbibliotheken für Linux](https://doc.qt.io/qt-6/linux-requirements.html)
+
 Die Linux-Paketierung verwendet denselben gesicherten Quellstand für
 OAuth-Vorbereitung, PyInstaller und das Quellarchiv. Zuvor ersetzte eine
 Build-Schleife diesen Pfad beim Prüfen der optionalen OAuth-Dateien. Der

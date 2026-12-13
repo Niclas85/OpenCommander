@@ -29,14 +29,15 @@ auf ein ungeeignetes Ablageziel hin. Vorhandene Bild-Thumbnails werden verwendet
 das Ziehen wartet nicht auf Cloud-Downloads.
 
 **[Ausführliches HTML-Anwenderhandbuch öffnen](docs/handbuch/index.html)** —
-18 Kapitel mit 20 Screenshots, lokaler Suche, Bildvergrößerung, Hell-/Dunkelmodus
-und Druckansicht. Offline nutzbar: `docs/handbuch/index.html` im Browser öffnen.
-Im portablen Paket wird das Handbuch unter demselben relativen Pfad mitgeliefert.
+18 Kapitel mit 20 Screenshots, lokaler Suche und Druckvorschau. **F1** öffnet
+das mitgelieferte deutsche Handbuch direkt in OpenCommander. Für vergrösserbare
+Bilder und einen vom App-Design unabhängigen Hell-/Dunkelmodus kannst du
+das Kapitel auch im Browser öffnen.
 
 **[Ausfüllbaren HTML-Testplan öffnen](docs/testplan/index.html)** — 158 Fälle für Linux 0.3.19, mit Soll-Ergebnissen, Variantenmatrix und CSV/JSON-Export.
 
 Für den Abgleich mit macOS Build 709 enthält das portable Paket unter
-`docs/testplan/` zusätzlich `linux-abnahmefaelle.csv` mit 182 Fällen und
+`docs/testplan/` zusätzlich `linux-abnahmefaelle.csv` mit 191 Fällen und
 `linux-mac-regressions-nachtest.csv` mit 300 Regressionsbefunden.
 Die Paketprüfung gleicht beide Dateien mit dem Quellstand ab.
 
@@ -153,7 +154,8 @@ Ordneröffnungen durch den Desktop.
   Bei Textdateien zeigt die Vorschau bis zu 2 MiB und kennzeichnet abgeschnittene Inhalte.
 - Umschalter für Kopieren/Verschieben beim Ziehen und Anzeige versteckter Dateien.
 - Hilfe, Einstellungen, Übertragungen und Verbindungen direkt in der Kopfzeile.
-  Helles oder dunkles Design sowie Deutsch oder Englisch unter **Einstellungen / Orte**.
+  Unter **Einstellungen / Orte** findest du das helle und dunkle Design, 20 Sprachen
+  für die Desktop-Oberfläche und die Option für die Systemsprache.
 - Gespeicherte Rückgängig-Historie, auch nach Neustart, mit eigenem
   Rückgängig-Button pro Vorgang.
   Die Historie zeigt Zeit, Quell-/Zielpfade, gesicherte Originale und Fehlerhinweise.
@@ -594,8 +596,9 @@ QT_QPA_PLATFORM=offscreen ./linux/run.sh --smoke-test
 ```
 
 Das Paketierungsskript setzt Ubuntu/Debian mit `apt-get` und `dpkg-deb` voraus.
-Es lädt die kleine XCB-Cursor-Bibliothek herunter und entpackt sie ausschließlich
-im Bauverzeichnis, ohne Systempakete zu installieren.
+Es lädt die X11-Hilfsbibliotheken für Qt aus dem konfigurierten Ubuntu-Repository
+und entpackt sie im privaten Bauverzeichnis. Das Paket enthält die Bibliotheken
+mit ihren Lizenzhinweisen.
 
 Die Paketierung erzeugt `linux/dist/opencommander/` und ein Archiv plus Prüfsumme
 unter `linux/artifacts/`. Der Starttest läuft aus einer frischen Kopie des

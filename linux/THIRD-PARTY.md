@@ -20,10 +20,17 @@ so the application can be run or rebuilt with alternative compatible libraries.
 PyInstaller's bundled dependency metadata/license files are retained. No NTFS
 engine or macOS extension is included in the Linux package.
 
-The Ubuntu 24.04 portable package also includes `libxcb-cursor0`, downloaded
-from the configured Ubuntu package repository during the build. Its copyright
-and permission notices are shipped as `licenses/xcb-cursor-copyright`.
-Package source: https://launchpad.net/ubuntu/+source/xcb-util-cursor
+The Ubuntu 24.04 portable package includes X11 helpers from the configured
+Ubuntu repository. Copyright and permission notices accompany each package
+under `licenses/<package>-copyright`. The Ubuntu source packages are
+[`xcb-util-cursor`](https://launchpad.net/ubuntu/+source/xcb-util-cursor),
+[`xcb-util-wm`](https://launchpad.net/ubuntu/+source/xcb-util-wm),
+[`xcb-util-keysyms`](https://launchpad.net/ubuntu/+source/xcb-util-keysyms),
+[`libxcb`](https://launchpad.net/ubuntu/+source/libxcb),
+[`libxkbcommon`](https://launchpad.net/ubuntu/+source/libxkbcommon),
+[`xcb-util-image`](https://launchpad.net/ubuntu/+source/xcb-util-image),
+[`xcb-util-renderutil`](https://launchpad.net/ubuntu/+source/xcb-util-renderutil)
+and [`xcb-util`](https://launchpad.net/ubuntu/+source/xcb-util).
 
 Qt Multimedia uses the dynamically linked FFmpeg libraries supplied by the Qt wheel.
 Video thumbnail generation optionally calls the separately installed system ffmpeg;

@@ -21,22 +21,42 @@ if [ ! -x "$task_root/.venv/bin/python" ]; then
     python3 -m venv "$task_root/.venv"
 fi
 "$task_root/.venv/bin/python" -m pip install --no-cache-dir -r "$task_source/requirements-dev.txt"
-# Qt 6's X11 platform plugin needs this small Ubuntu runtime library.
-# Download/extract it locally; never install a system package or request root.
-task_runtime="$task_work/xcb-runtime"
+# Supply Qt X11 helpers that can be absent on a minimal Linux build host.
+# Extract the distribution packages privately without installing them.
+task_x11_helpers='libxcb-cursor0:libxcb-cursor.so.0
+libxcb-icccm4:libxcb-icccm.so.4
+libxcb-keysyms1:libxcb-keysyms.so.1
+libxcb-xkb1:libxcb-xkb.so.1
+libxkbcommon-x11-0:libxkbcommon-x11.so.0
+libxcb-image0:libxcb-image.so.0
+libxcb-render-util0:libxcb-render-util.so.0
+libxcb-shape0:libxcb-shape.so.0
+libxcb-util1:libxcb-util.so.1'
+task_runtime="$task_check_dir/xcb-runtime"
 mkdir -p "$task_runtime"
-(cd "$task_runtime" && apt-get download libxcb-cursor0)
-for task_deb in "$task_runtime"/libxcb-cursor0_*.deb; do
+set --
+for task_helper in $task_x11_helpers; do
+    set -- "$@" "${task_helper%:*}"
+done
+(cd "$task_runtime" && apt-get download "$@")
+for task_deb in "$task_runtime"/*.deb; do
     dpkg-deb -x "$task_deb" "$task_runtime/root"
 done
-task_cursor=$("$task_root/.venv/bin/python" -c 'import glob,sys; print(glob.glob(sys.argv[1]+"/root/usr/lib/*/libxcb-cursor.so.0")[0])' "$task_runtime")
 task_archive=$("$task_root/.venv/bin/python" -c 'import glob; print(glob.glob("/lib/*/libarchive.so.13")[0])')
 set --
+for task_helper in $task_x11_helpers; do
+    task_library=$(find "$task_runtime/root/usr/lib" -name "${task_helper#*:}" -print -quit)
+    if [ ! -f "$task_library" ]; then
+        printf 'Missing X11 runtime library: %s\n' "${task_helper#*:}" >&2
+        exit 1
+    fi
+    set -- "$@" --add-binary "$task_library:."
+done
 if [ -n "${OPENCOMMANDER_GOOGLE_OAUTH_FILE:-}" ]; then
     task_oauth="$task_work/public-oauth/google-oauth.json"
     PYTHONPATH="$task_source" PYTHONDONTWRITEBYTECODE=1 "$task_root/.venv/bin/python" -m opencommander.public_oauth \
         "$OPENCOMMANDER_GOOGLE_OAUTH_FILE" "$task_oauth"
-    set -- --add-data "$task_oauth:opencommander/assets"
+    set -- "$@" --add-data "$task_oauth:opencommander/assets"
 fi
 for task_provider in onedrive dropbox; do
     case "$task_provider" in
@@ -60,7 +80,6 @@ PYTHONDONTWRITEBYTECODE=1 "$task_root/.venv/bin/python" -m PyInstaller --noconfi
     --add-data "$task_source/opencommander/transfer_store.py:opencommander" \
     --add-data "$task_source/opencommander/secret_bridge.py:opencommander" \
     --copy-metadata PySide6-Addons --copy-metadata PySide6-Essentials --copy-metadata shiboken6 --copy-metadata libarchive-c \
-    --add-binary "$task_cursor:." \
     --add-binary "$task_archive:." \
     "$@" \
     "$task_source/launcher.py"
@@ -74,7 +93,10 @@ cp "$task_root/../docs/linux-abnahmefaelle.csv" "$task_root/../docs/linux-mac-re
 cp -R "$task_root/../release/linux" "$task_bundle/docs/public-release"
 cp "$task_root/../LICENSE" "$task_bundle/LICENSE"
 cp -R "$task_root/licenses" "$task_bundle/licenses"
-cp "$task_runtime/root/usr/share/doc/libxcb-cursor0/copyright" "$task_bundle/licenses/xcb-cursor-copyright"
+for task_helper in $task_x11_helpers; do
+    task_package=${task_helper%:*}
+    cp "$task_runtime/root/usr/share/doc/$task_package/copyright" "$task_bundle/licenses/$task_package-copyright"
+done
 for task_package in libarchive13t64 libnettle8t64 libacl1 liblzma5 libzstd1 liblz4-1 libbz2-1.0 zlib1g libxml2 libssl3t64 libattr1; do
     if [ -f "/usr/share/doc/$task_package/copyright" ]; then
         cp "/usr/share/doc/$task_package/copyright" "$task_bundle/licenses/$task_package-copyright"
@@ -100,7 +122,8 @@ task_extracted="$task_check_dir/extracted package"
 mkdir "$task_extracted"
 tar -xzf "$task_candidate" -C "$task_extracted"
 task_qpa=${OPENCOMMANDER_SMOKE_QPA_PLATFORM:-offscreen}
-QT_QPA_PLATFORM="$task_qpa" timeout -k 5s 90s "$task_extracted/opencommander/opencommander" \
+QT_QPA_PLATFORM="$task_qpa" QT_DEBUG_PLUGINS="${QT_DEBUG_PLUGINS:-0}" \
+    timeout -k 5s 90s "$task_extracted/opencommander/opencommander" \
     --smoke-test --smoke-report "$task_check_dir/smoke.json" --screenshot "$task_check_dir/app-window.png"
 task_report_name="OpenCommander-linux-$task_machine.verification.json"
 task_screenshot_name="OpenCommander-linux-$task_machine.app-window.png"

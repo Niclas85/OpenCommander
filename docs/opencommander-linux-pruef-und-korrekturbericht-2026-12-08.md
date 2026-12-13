@@ -1,6 +1,6 @@
 # OpenCommander Linux – Prüf- und Korrekturbericht
 
-Für den aktuellen Abgleich mit macOS Build 709 gelten die [Linux-Übergabe](opencommander-linux-codex-uebergabe-2026-12-08.md) und die [182 Abnahmefälle](linux-abnahmefaelle.csv). Darin sind WebDAV und pCloud enthalten. Die folgenden Befunde beziehen sich auf den Stand vom 8. Dezember.
+Für den aktuellen Abgleich mit macOS Build 709 gelten die [Linux-Übergabe](opencommander-linux-codex-uebergabe-2026-12-08.md) und die [191 Abnahmefälle](linux-abnahmefaelle.csv). Darin sind WebDAV und pCloud enthalten. Die folgenden Befunde beziehen sich auf den Stand vom 8. Dezember.
 
 **Stand 8. Dezember 2026.** Der Linux-Job für `4f8a05d` auf `codex/linux-desktop` bestand **433 automatisierte Tests** und erzeugte `OpenCommander-linux-x86_64.zip`. Die neue manuelle Abnahme umfasst **158 Fälle**. Der Referenzplan enthält für diese Zählung 85 P0-, 72 P1- und 1 P2-Fall. Frühere Linux-Live-Prüfungen und CI-Belege sind vorhanden. Für diesen Bericht wurde die installierte Linux-App nicht erneut live geprüft. [Linux-CI-Job](https://github.com/Niclas85/OpenCommander/actions/runs/40656986305/job/122710317083)
 

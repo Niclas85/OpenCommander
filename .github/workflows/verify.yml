@@ -70,12 +70,13 @@ jobs:
       - run: linux/.venv/bin/python -m pip install -r linux/requirements-dev.txt
       - name: Install checksum-verified rclone test runtime
         run: linux/.venv/bin/python linux/tests/install_runtime.py >> "$GITHUB_PATH"
-      - run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
       - name: Build and start the extracted package on X11
         run: xvfb-run -a --server-args="-screen 0 1440x900x24" ./linux/build.sh
         env:
           OPENCOMMANDER_BUILD_COMMIT: ${{ github.sha }}
           OPENCOMMANDER_SMOKE_QPA_PLATFORM: xcb
+          QT_DEBUG_PLUGINS: '1'
+      - run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:

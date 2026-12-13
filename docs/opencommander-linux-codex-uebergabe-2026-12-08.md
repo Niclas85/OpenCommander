@@ -1,13 +1,13 @@
 # OpenCommander Linux – vollständige Abnahme und Fehlerkorrektur
 
-**Auftrag für Codex auf dem Linux-Rechner.** Prüfe OpenCommander mit derselben Prüftiefe wie bei der macOS-Abnahme. Führe die 182 Prüffälle in der tatsächlichen Linux-App durch und bewerte jeden der 300 Regressionsbefunde aus der Mac-Abnahme. Behebe alle auf Linux reproduzierten Produktfehler und prüfe die Korrekturen im neu gebauten Paket. Arbeite bei fehlenden Geräten, Konten oder Freigaben mit den unabhängigen Fällen weiter.
+**Auftrag für Codex auf dem Linux-Rechner.** Prüfe OpenCommander mit derselben Prüftiefe wie bei der macOS-Abnahme. Führe die 191 Prüffälle in der tatsächlichen Linux-App durch und bewerte jeden der 300 Regressionsbefunde aus der Mac-Abnahme. Behebe alle auf Linux reproduzierten Produktfehler und prüfe die Korrekturen im neu gebauten Paket. Arbeite bei fehlenden Geräten, Konten oder Freigaben mit den unabhängigen Fällen weiter.
 
 ## Ausgangslage und Unterlagen
 
 - Das Vergleichsziel ist der reguläre macOS-Build 709 am Commit `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`. Der Linux-Ausgangspunkt ist `b70467e20fdfddc418b8e3770df5753ec56e21d7` auf `origin/codex/linux-desktop`. Prüfe den ausgecheckten Paritätsbranch, die App-Version und spätere Korrekturen vor dem Build. Die Linux-Paketierung liegt unter `linux/`. Der Qt-Kern wird mit Windows geteilt. [Repository](https://github.com/Niclas85/OpenCommander) · [Abgleichstand](../linux/PARITY.md)
 - Der historische [Linux-Prüf- und Korrekturbericht](opencommander-linux-pruef-und-korrekturbericht-2026-12-08.md) enthält frühere Korrekturen, priorisierte Nachtests und den ursprünglichen Fallindex.
-- [Linux-Abnahme-CSV](linux-abnahmefaelle.csv) enthält 158 Basisfälle und 24 ergänzte Fälle mit Schritten, Soll und vorhandenen Teilnachweisen. Verwende sie als Arbeitsliste für das endgültige Linux-Paket und trage den nativen Status pro Fall ein. [Historischer Linux-Referenzplan](../linux/docs/testplan/testfaelle.json)
-- [Linux-Regressions-CSV](linux-mac-regressions-nachtest.csv) enthält alle 300 REG-IDs und 533 Zuordnungen zu Fall-IDs. [Gemeinsames Fehlerregister](cross-platform-regressions.md) · [Historische Mac-Nachtests](windows-regressions-from-macos.md). Der zweite Dateiname stammt aus der früheren Windows-Übergabe. Verwende daraus die Mac-Beobachtungen und das fachliche Soll für die passende Linux-Funktion.
+- [Linux-Abnahme-CSV](linux-abnahmefaelle.csv) enthält 158 Basisfälle und 33 ergänzte Fälle mit Schritten, Soll und vorhandenen Teilnachweisen. Verwende sie als Arbeitsliste für das endgültige Linux-Paket und trage den nativen Status pro Fall ein. [Historischer Linux-Referenzplan](../linux/docs/testplan/testfaelle.json)
+- [Linux-Regressions-CSV](linux-mac-regressions-nachtest.csv) enthält alle 300 REG-IDs und 551 Zuordnungen zu Fall-IDs. [Gemeinsames Fehlerregister](cross-platform-regressions.md) · [Historische Mac-Nachtests](windows-regressions-from-macos.md). Der zweite Dateiname stammt aus der früheren Windows-Übergabe. Verwende daraus die Mac-Beobachtungen und das fachliche Soll für die passende Linux-Funktion.
 - Für den Linux-Ausgangspunkt `b70467e` meldet CI 433 bestandene Linux-Tests und ein x86_64-Paket. Ordne Quelltests, CI-Artefakte und sichtbare Abnahmen dem jeweils geprüften Build und der Umgebung zu. [Linux-CI-Lauf](https://github.com/Niclas85/OpenCommander/actions/runs/48740887461)
 
 ## Prüfumfang
@@ -29,7 +29,7 @@
 
 ## Belege und Abschlusskriterien
 
-**182 Prüffälle.** Trage Linux-Build, Ergebnis, Ist-Beobachtung, Beleg und Fehler-ID ein. Verwende «Bestanden», «Fehlgeschlagen», «Blockiert» oder «Nicht zutreffend» mit Begründung. Aktuelle native Fälle und frühere CI-Ergebnisse separat zählen. Bei einem Teilnachweis den noch fehlenden Schritt benennen.
+**191 Prüffälle.** Trage Linux-Build, Ergebnis, Ist-Beobachtung, Beleg und Fehler-ID ein. Verwende «Bestanden», «Fehlgeschlagen», «Blockiert» oder «Nicht zutreffend» mit Begründung. Aktuelle native Fälle und frühere CI-Ergebnisse separat zählen. Bei einem Teilnachweis den noch fehlenden Schritt benennen.
 
 **300 Regressionsbefunde.** Bewerte jeden Eintrag als «Reproduziert und behoben», «Bereits behoben und nachgeprüft», «Nachgestellt, Fehler tritt nicht auf», «Nur Mac/Testablauf» oder «Blockiert». Eine Korrektur ist erst durch den dokumentierten Nachtest im neuen Build abgeschlossen. Erfasse neu gefundene Linux-Fehler zusätzlich und verknüpfe sie mit den betreffenden Fall-IDs.
 
