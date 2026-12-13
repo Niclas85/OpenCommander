@@ -1,0 +1,249 @@
+{
+  "case": "REG-CLOUD-28",
+  "archive": {
+    "commit": "d75b903",
+    "files": 677,
+    "zip_sha256": "303b3aeedc14c43dd9e045ec6d0cd6ee47b9706bae6cf08f5c9d935474d9b866",
+    "zip_bytes": 115288708,
+    "exe_sha256": "31c0aea18df8a8609a143820ac4a33f63b9d7a5afe2acf934681c749b19680a5",
+    "manifest_sha256": "8e8cbf071327704dc6f9976eb6c3638975860ee7ef65c18e8d985ff8edbe0316"
+  },
+  "controlled_baseline": {
+    "build": "f60c8cd",
+    "mode": "controlled filesystem fixture matching the legacy queued file record",
+    "bytecode_matched": true,
+    "queue_deleted": true,
+    "history_entries": 1,
+    "verified_snapshot": false
+  },
+  "legacy_native_exe": {
+    "product": "d75b903",
+    "build_binary_sha256": "31c0aea18df8a8609a143820ac4a33f63b9d7a5afe2acf934681c749b19680a5",
+    "actual_exe": true,
+    "original_job_saved": true,
+    "state": "blocked",
+    "source_and_target_unchanged": true,
+    "history_entries": 0,
+    "error": "Online-Verschiebebeleg nicht verfügbar. Quelle und Ziel beim Anbieter prüfen. / Cloud move receipt unavailable. Check the source and destination with the provider."
+  },
+  "live_runs": {
+    "dropbox-empty-target": {
+      "variant": "empty-target",
+      "direction": [
+        "dropbox",
+        "drive"
+      ],
+      "product": "632e58a",
+      "equal_contents_different_id": true,
+      "conflict": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "error": "Veröffentlichte Online-Datei wurde geändert / Published cloud file changed",
+        "persisted_discard": true,
+        "title": "Move · qa-cloud28-Übersicht.bin · Cancellation pending · verification required",
+        "confirmed_original_operation_id": false
+      },
+      "resume": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud28-Übersicht.bin · Completed",
+        "confirmed_original_operation_id": true
+      },
+      "source_and_substitute_unchanged": true,
+      "undo_verified_by_provider_id_and_sha256": true
+    },
+    "drive-empty-missing": {
+      "variant": "empty-missing",
+      "direction": [
+        "drive",
+        "dropbox"
+      ],
+      "product": "632e58a",
+      "equal_contents_different_id": false,
+      "conflict": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "error": "Veröffentlichte Online-Datei wurde geändert / Published cloud file changed",
+        "persisted_discard": true,
+        "title": "Move · qa-cloud28-Übersicht.bin · Cancellation pending · verification required",
+        "confirmed_original_operation_id": false
+      },
+      "resume": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud28-Übersicht.bin · Completed",
+        "confirmed_original_operation_id": true
+      },
+      "source_and_substitute_unchanged": true,
+      "undo_verified_by_provider_id_and_sha256": true,
+      "undo_entrypoint": "packaged FileEngine.undo"
+    },
+    "drive-replace-target": {
+      "variant": "replace-target",
+      "direction": [
+        "drive",
+        "dropbox"
+      ],
+      "product": "632e58a",
+      "equal_contents_different_id": true,
+      "conflict": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "persisted_discard": true,
+        "error": "Veröffentlichte Online-Datei wurde geändert / Published cloud file changed",
+        "cancel_entrypoint": "packaged resumable_copy.discard"
+      },
+      "resume": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud28-Übersicht.bin · Completed · 100% · 36 B / 36 B",
+        "confirmed_original_operation_id": true
+      },
+      "source_and_substitute_unchanged": true,
+      "undo_verified_by_provider_id_and_sha256": true,
+      "undo_entrypoint": "packaged FileEngine.undo"
+    },
+    "dropbox-replace-missing": {
+      "variant": "replace-missing",
+      "direction": [
+        "dropbox",
+        "drive"
+      ],
+      "product": "632e58a",
+      "equal_contents_different_id": false,
+      "conflict": {
+        "actual_exe": true,
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "persisted_discard": true,
+        "error": "Veröffentlichte Online-Datei wurde geändert / Published cloud file changed"
+      },
+      "resume": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Kopieren · qa-cloud28-Übersicht.bin · Abgeschlossen",
+        "confirmed_original_operation_id": true
+      },
+      "source_and_substitute_unchanged": true,
+      "undo_verified_by_provider_id_and_sha256": true
+    },
+    "drive-replace-backup": {
+      "variant": "replace-backup",
+      "direction": [
+        "drive",
+        "dropbox"
+      ],
+      "product": "632e58a",
+      "equal_contents_different_id": true,
+      "conflict": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "error": "Veröffentlichte Online-Datei wurde geändert / Published cloud file changed",
+        "persisted_discard": true,
+        "title": "Move · qa-cloud28-Übersicht.bin · Cancellation pending · verification required",
+        "confirmed_original_operation_id": false
+      },
+      "resume": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud28-Übersicht.bin · Completed",
+        "confirmed_original_operation_id": true
+      },
+      "source_and_substitute_unchanged": true,
+      "undo_verified_by_provider_id_and_sha256": true
+    }
+  },
+  "screenshots": {
+    "dropbox-empty-target": {
+      "blocked": "reg-cloud-28-live-single-file-recovery-d75b903-dropbox-empty-target-blocked.png",
+      "completed": "reg-cloud-28-live-single-file-recovery-d75b903-dropbox-empty-target-completed.png"
+    },
+    "drive-empty-missing": {
+      "blocked": "reg-cloud-28-live-single-file-recovery-d75b903-drive-empty-missing-blocked.png",
+      "completed": "reg-cloud-28-live-single-file-recovery-d75b903-drive-empty-missing-completed.png"
+    },
+    "drive-replace-target": {
+      "completed": "reg-cloud-28-live-single-file-recovery-d75b903-drive-replace-target-completed.png"
+    },
+    "dropbox-replace-missing": {
+      "completed": "reg-cloud-28-live-single-file-recovery-d75b903-dropbox-replace-missing-completed.png"
+    },
+    "drive-replace-backup": {
+      "blocked": "reg-cloud-28-live-single-file-recovery-d75b903-drive-replace-backup-blocked.png",
+      "completed": "reg-cloud-28-live-single-file-recovery-d75b903-drive-replace-backup-completed.png"
+    }
+  },
+  "automated_windows_tests_passed": 58,
+  "method": "The live tests used released package code matched against frozen modules. Missing replace target was checked directly in the unpacked 632e58a executable. The final d75b903 executable was checked with a controlled legacy interrupted job.",
+  "legacy_behavior": "An older job without a provider receipt remains safely blocked, with the original queue, source and destination retained. The application requests manual provider inspection."
+}
