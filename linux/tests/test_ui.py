@@ -5220,7 +5220,9 @@ def test_google_browser_failure_copies_only_active_sign_in_link(window, app, mon
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows WinFsp restore')
-def test_windows_restores_both_saved_cloud_views_after_mount(app, tmp_path, monkeypatch):
+@pytest.mark.parametrize('leave_second', [False, True])
+@pytest.mark.parametrize('offline', [False, True])
+def test_windows_restores_both_saved_cloud_views_after_mount(app, tmp_path, monkeypatch, offline, leave_second):
     import json
     import threading
     from PySide6.QtCore import QSettings
@@ -5238,17 +5240,24 @@ def test_windows_restores_both_saved_cloud_views_after_mount(app, tmp_path, monk
     settings.sync()
     started, allow_mount = threading.Event(), threading.Event()
     calls = []
+    listings = []
 
     def mount_profile(main, saved, cancel):
         calls.append(saved['id'])
         started.set()
         if not allow_mount.wait(5) or cancel.is_set():
             raise RuntimeError('fixture mount cancelled')
+        if offline and len(calls) == 1:
+            raise RuntimeError('Mount failed: test connection unavailable')
         provider_mounts.register(mount)
         return mount
 
+    def list_cloud(main, saved, path, cancel):
+        listings.append(path)
+        return []
+
     monkeypatch.setattr(online_ui, 'mount_profile', mount_profile)
-    monkeypatch.setattr(online_ui, 'list_cloud', lambda *args: [])
+    monkeypatch.setattr(online_ui, 'list_cloud', list_cloud)
     monkeypatch.setattr(ui, 'remote_location', provider_mounts.managed)
     monkeypatch.setattr(ui, 'listing', lambda *args, **kwargs: [])
     monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
@@ -5256,12 +5265,29 @@ def test_windows_restores_both_saved_cloud_views_after_mount(app, tmp_path, monk
     try:
         main.show()
         wait(app, started.is_set)
-        assert [pane.directory for pane in main.panes] != [mount, nested]
+        left, right = main.panes
+        assert [pane.directory for pane in main.panes] == [mount, nested]
+        assert main.settings.value('pane1') == str(mount)
+        assert main.settings.value('pane2') == str(nested)
+        assert not listings and all(not pane.model.entries for pane in main.panes)
+        if leave_second:
+            right.navigate(tmp_path)
         allow_mount.set()
-        wait(app, lambda: [pane.directory for pane in main.panes] == [mount, nested])
-        assert all(pane.remote for pane in main.panes)
-        assert main.active is main.panes[0]
-        assert calls == [profile['id']]
+        if offline:
+            wait(app, left.retry_loading.isVisible)
+            assert 'test connection unavailable' in left.message.text()
+            assert left.directory == mount and main.settings.value('pane1') == str(mount)
+            assert right.retry_loading.isVisible() is not leave_second
+            assert not listings and calls == [profile['id']]
+            left.retry_loading.click()
+        wait(app, lambda: left.online_restore is None and right.online_restore is None)
+        destinations = [mount] if leave_second else [mount, nested]
+        wait(app, lambda: set(listings) == set(destinations))
+        assert left.directory == mount and left.remote
+        assert right.directory == (tmp_path if leave_second else nested)
+        assert right.remote is not leave_second
+        assert main.active is (right if leave_second else left)
+        assert calls == [profile['id']] * (2 if offline else 1)
     finally:
         allow_mount.set()
         main.close()

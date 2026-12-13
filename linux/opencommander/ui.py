@@ -459,7 +459,7 @@ class PaneTab:
 class Pane(QFrame):
     MAX_TABS = 32
 
-    def __init__(self, main, number, directory, *, has_saved_online_view=False):
+    def __init__(self, main, number, directory, *, online_restore=None):
         super().__init__()
         self.main, self.number = main, number
         self.directory, self.archive, self.prefix = Path(directory), None, ''
@@ -637,9 +637,9 @@ class Pane(QFrame):
         self.refresh_timer.setInterval(250)
         self.refresh_timer.timeout.connect(lambda: self.refresh() if not self.main.busy else None)
         self.watcher.directoryChanged.connect(lambda _: self.refresh_timer.start())
-        self.navigate(self.directory)
+        self.navigate(self.directory, online_restore=online_restore)
         if os.name == 'nt':
-            self.restore_tabs(has_saved_online_view)
+            self.restore_tabs(online_restore is not None)
         QApplication.instance().installEventFilter(self)
 
     def eventFilter(self, watched, event):
@@ -733,9 +733,10 @@ class Pane(QFrame):
     def location(self):
         return (self.directory, self.archive, self.prefix)
 
-    def navigate(self, directory, archive=None, prefix='', remember=True, *, archive_rows=None):
+    def navigate(self, directory, archive=None, prefix='', remember=True, *, archive_rows=None, online_restore=None):
         self.main.activate(self)
         self.opening_cloud_archive = False
+        self.online_restore = online_restore
         directory = Path(os.path.abspath(directory))
         previous_directory, previous_archive, previous_prefix = self.location()
         self.return_selection = None
@@ -758,7 +759,7 @@ class Pane(QFrame):
         self.filter.clear()
         if self.watcher.directories():
             self.watcher.removePaths(self.watcher.directories())
-        self.remote = remote_location(directory)
+        self.remote = online_restore is not None or remote_location(directory)
         if hasattr(self, 'tab_sessions'):
             self.tab_bar.setEnabled(not self.remote)
             self.add_tab_button.setEnabled(not self.remote and len(self.tab_sessions) < self.MAX_TABS)
@@ -771,7 +772,21 @@ class Pane(QFrame):
             self.watcher.addPath(str(directory))
         self.main.settings.setValue(f'pane{self.number}', str(directory))
         self.sync_tree()
-        self.refresh(archive_rows=archive_rows)
+        if online_restore is not None:
+            self.show_online_restore_loading()
+        else:
+            self.refresh(archive_rows=archive_rows)
+
+    def show_online_restore_loading(self):
+        self.retry_loading.hide()
+        self.loading_bar.show()
+        self.message.setText(self.main.tr_key('loading'))
+
+    def show_online_restore_error(self, error):
+        self.loading_bar.hide()
+        self.retry_loading.setText('Erneut laden / Retry')
+        self.retry_loading.show()
+        self.message.setText(str(error))
 
     def tree_directory_loaded(self, *_):
         if any(getattr(pane.table, 'file_drag', None) for pane in self.main.panes):
@@ -845,6 +860,10 @@ class Pane(QFrame):
     def refresh(self, automatic=False, *, archive_rows=None):
         # A provider discovery refresh must not cancel a user-initiated archive check.
         if getattr(self.main, "closing", False) or self.opening_cloud_archive:
+            return
+        if self.online_restore is not None:
+            if not automatic:
+                self.main.retry_online_restore(self.online_restore[0])
             return
         if not automatic:
             self.cloud_retry_count = 0
@@ -1351,22 +1370,20 @@ class MainWindow(QMainWindow):
         if os.name == 'nt':
             from .windows_mounts import register_startup_mounts
             register_startup_mounts(defaults)
-        online_views = {}
+        online_profiles = {}
         for index, path in enumerate(defaults, 1):
             path = Path(path)
             # The provider registry is not populated at startup. Avoid asking
             # QFileSystemModel or QImageReader to probe a restored WinFsp path.
             online = profile_at_path(self, path) if os.name == 'nt' else None
-            pane = Pane(self, index, local_defaults[index - 1] if online else path, has_saved_online_view=bool(online))
+            pane = Pane(self, index, path, online_restore=online)
             self.panes.append(pane)
             split.addWidget(pane)
             if online:
-                profile, relative = online
-                views = online_views.setdefault(profile['id'], (profile, []))[1]
-                views.append((pane, pane.generation, relative))
-        for profile, views in online_views.values():
-            QTimer.singleShot(0, lambda profile=profile, views=views:
-                              self.open_online_profile(profile, restored_views=views))
+                profile, _ = online
+                online_profiles[profile['id']] = profile
+        for profile in online_profiles.values():
+            QTimer.singleShot(0, lambda profile=profile: self.retry_online_restore(profile))
         split.setSizes([700, 700])
         self.content_splitter = QSplitter(Qt.Vertical)
         self.content_splitter.setObjectName('fileTransferSplitter')
@@ -3425,6 +3442,12 @@ class MainWindow(QMainWindow):
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.start_background(task)
 
+    def retry_online_restore(self, profile):
+        views = [(pane, pane.generation, pane.online_restore[1]) for pane in self.panes
+                 if pane.online_restore is not None and pane.online_restore[0] == profile]
+        if views:
+            self.open_online_profile(profile, restored_views=views)
+
     def open_online_profile(self, profile, *, restored_views=()):
         if self.closing:
             return
@@ -3457,6 +3480,9 @@ class MainWindow(QMainWindow):
         pane = self.active
         generation = pane.generation
         self.status.setText(('Verbinden: ' if self.language == 'de' else 'Connecting: ') + profile['name'])
+        for view, saved_generation, _ in restored_views:
+            if view.online_restore is not None and view.generation == saved_generation:
+                view.show_online_restore_loading()
         task = Task(lambda: mount_profile(self, dict(profile), cancel))
         def done(path, error):
             pending.pop(profile['id'], None)
@@ -3464,6 +3490,9 @@ class MainWindow(QMainWindow):
                 return
             if error:
                 self.status.setText(str(error) + ' · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit')
+                for view, saved_generation, _ in restored_views:
+                    if view.online_restore is not None and view.generation == saved_generation:
+                        view.show_online_restore_error(error)
                 from .cloud_config import CloudSetupError
                 if getattr(error, 'reconfirm_binding', False):
                     self.confirm_cloud_binding(
