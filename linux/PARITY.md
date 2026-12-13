@@ -71,8 +71,8 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Neue Dateien und Ordner online | Der Auftrag speichert den gewählten Namen und die Zielverbindung. Anbieter und Mount werden auf belegte Namen geprüft. Der Abschluss verlangt den Anbieterbeleg für die leere Datei oder den leeren Ordner. Nach einer Verbindungsunterbrechung lässt sich die Bestätigung fortsetzen. Ist der veröffentlichte Ordner inzwischen entfernt, bleibt der Auftrag angehalten. Rückgängig prüft die bestätigte Objekt-ID und bei Ordnern auch den Inhalt. Die Live-Abnahme für FILE-15 und FILE-16 bleibt offen. |
 | Einzelne Online-Objekte umbenennen | F2 verwendet für Google Drive, OneDrive, iCloud, gewöhnliche Dropbox-Dateien und -Ordner sowie pCloud-Ordner dieselben Anbieterprüfungen wie Mehrfach-Umbenennen. Der Auftrag wartet bei überlappenden Transfers. Die Historie speichert die Anbieter-ID oder den WebDAV-Versionsbeleg. Für reguläre pCloud-Dateien steht der bedingte WebDAV-Weg zur Live-Abnahme bereit. |
 | Dropbox Paper umbenennen | F2 bearbeitet den Titel. Die Exportendung bleibt in der Dateiliste erhalten. Einzel- und Mehrfach-Umbenennen verwenden die Dropbox-ID des Originals und prüfen die Revision und den zugehörigen Export. Nach einer unklaren Anbieterantwort bleibt der Vorgang in der Historie. Die Live-Abnahme für CLOUD-23 steht aus. |
-| Externe Laufwerke und iPhone | Orte und Verbindungen zeigen AFC-Volumes sowie ein über USB erkanntes iPhone mit Einrichtungshinweis. Ein freigegebener AFC-Pfad öffnet sich im Dateibereich. Sicheres Auswerfen ist auch im Orte-Menü verfügbar. Ein pausierter Auftrag auf einer anderen betroffenen Partition schützt den ganzen Datenträger. Die Linux-Hardwareabnahme für DEVICE-02 und DEVICE-07 steht aus. |
-| NTFS | Ein Klick unter Orte startet das Einbinden über den Linux-Desktop. Orte und Verbindungen zeigen bei erkanntem NTFS den Einbindungsmodus, auch bei NTFS-3G. Die App behandelt blockbasierte FUSE-Mounts als lokale Dateisysteme. Bei einer Zeitüberschreitung wird der Einbindezustand neu geprüft. DEVICE-04 und DEVICE-05 sind am Linux-Paket noch offen. |
+| Externe Laufwerke und iPhone | Orte und Verbindungen zeigen AFC-Volumes sowie ein über USB erkanntes iPhone mit Einrichtungshinweis. Ein freigegebener AFC-Pfad öffnet sich im Dateibereich. Sicheres Auswerfen steht auch für ein ausgehängtes Volume zur Verfügung, wenn GIO das identifizierte Gerät sicher auswerfen oder abschalten kann. Ein pausierter Auftrag auf einer anderen betroffenen Partition schützt den ganzen Datenträger. Die Linux-Hardwareabnahme für DEVICE-02 und DEVICE-07 steht aus. |
+| NTFS | Ein Klick unter Orte startet das Einbinden über den Linux-Desktop. Dateibereich, Orte und Verbindungen zeigen bei erkanntem NTFS den Modus der sichtbaren Einbindung. Die App behandelt blockbasierte FUSE-Mounts als lokale Dateisysteme. Ein vom Dateisystem gemeldeter Schreibschutz erscheint in der Statuszeile, in den Auftragsdetails und nach dem Fortsetzen in der Historie. DEVICE-04 und DEVICE-05 sind am Linux-Paket noch offen. |
 | Datenträger nach Unterbrechung | Für neue Warteschlangenaufträge erfasst die App verfügbare Dateisystem- und Partitions-IDs aus den Linux-Gerätemetadaten. Das Originalmedium kann damit auch unter einem neuen Gerätenamen weiterverwendet werden. Die App kontrolliert die Einbindung vor der Veröffentlichung und vor der Quellbereinigung. Ältere Aufträge verwenden ihre gespeicherte Pfad- und Geräteprüfung. Die Hardwareabnahme für REC-09, REC-10 und DEVICE-03 ist offen. |
 | Prozessabbruch nach der letzten Umbenennung | Eine lokale Kopie ohne Ersetzen lässt sich auf unterstützten Dateisystemen nach der Veröffentlichung abschliessen. Reguläre Dateien verwenden einen privaten Hardlink. Ordner verwenden Gerätenummer, Inode und Erstellungszeit. Die App verifiziert den Zielbaum und seine Dateiprüfsummen und legt genau einen Rückgängig-Eintrag an. Fehlende oder ausgetauschte Ziele und Inhaltsänderungen halten den Auftrag zur Prüfung an. Die sichtbare Paketabnahme für REC-03 steht aus. |
 | Bereits veröffentlichter Ordner nach Neustart | Ist das Ziel im Journal bereits als veröffentlicht gespeichert, prüft Fortsetzen den Ordnerbaum und die Dateiprüfsummen lesend. Auf unterstützten lokalen Dateisystemen werden auch die IDs und Metadaten mit den Kopierprüfpunkten verglichen. Ein gelöschter Ordner wird nicht neu angelegt. Ein extern geänderter Zeitstempel bleibt erhalten und der Auftrag meldet den Konflikt. Die Quelltests für REC-03 und TRASH-05 prüfen auch den unveränderten Ordner bis zum Rückgängig. Die Linux-Paketabnahme steht aus. |
@@ -111,7 +111,7 @@ Dialogaufnahmen zeigen nur das App-Fenster. Hell- und Dunkelmodus wurden mit
 sichtbare Bedienung im Linux-Paket bleibt zu prüfen.
 
 Der Desktop-Katalog übernimmt gemeinsame Texte aus dem Mac-Referenzcommit.
-Für die 18 zusätzlichen Sprachen enthält er je 290 Qt-Texte. Der
+Für die 18 zusätzlichen Sprachen enthält er je 294 Qt-Texte. Der
 Quelltest schaltet die Sprachen in der geöffneten App um und kontrolliert
 unter anderem Dateispalten, Werkzeugleiste, Ordner-Tabs, Reihenfolge bei
 Arabisch und die gespeicherte Auswahl. Auf dem Mac bestanden 66 gezielte
@@ -1050,6 +1050,23 @@ Auswerfen oder sicheres Abschalten. Auf dem macOS-Testhost bestanden je
 Quelltests zu Datenträgerwechsel und Wiederaufnahme. Die sichtbare
 Hardware-Abnahme mit dem nativen Linux-Paket steht aus.
 [GIO-Laufwerksaktionen](https://docs.gtk.org/gio/enum.DriveStartStopType.html)
+
+Der Nachtest startet „Sicher auswerfen“ aus Verbindungen für ein bereits
+ausgehängtes USB-Volume. Ein pausierter Auftrag auf einer eingebundenen
+Geschwisterpartition hält das Gerät verfügbar. Der GIO-Quelltest prüft die
+Gerätekennung erneut und verwirft eine mehrdeutige Volume-ID, eine neue
+Einbindung und eine geänderte Liste betroffener Partitionen. Meldet der
+Desktop nach der Aktion weiterhin ein Volume desselben Geräts, bleibt die
+Trennung unbestätigt. [GIO-Volume-Zuordnung](https://docs.gtk.org/gio/method.Volume.get_drive.html)
+
+Für DEVICE-04 prüft der Mounttest, dass die sichtbar eingebundene NTFS-Schicht
+den Schreibmodus bestimmt. Bei uneindeutigen Schichten wird kein Modus
+abgeleitet. Der Qt-Quelltest simuliert Schreibschutz mit `EROFS` und prüft
+die Meldung auf Französisch, unversehrte Quelldaten, Fortsetzen und
+Rückgängig mit Bytevergleich. Auf dem Mac bestanden je 49 gezielte Tests
+aus der Linux- und der gemeinsamen Windows-Sammlung sowie 32 Prüfungen
+zur Wiederaufnahme und Paketierung. Das App-Fenster zeigte auf Französisch
+den tatsächlichen NTFS-Modus und die Auswerfaktion des ausgehängten Volumes.
 
 Für DEVICE-07 deckt der Hosthelfer-Test zwei AFC-Dienste mit gemeinsamer
 Gerätekennung und ein weiteres per USB erkanntes iPhone ab. Der Qt-Test

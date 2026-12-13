@@ -61,7 +61,7 @@ class UndoConflict(SafetyError):
 HISTORY_ERRNO_KEYS = {
     errno.ENOENT: 'history_error_missing', errno.ENOTDIR: 'history_error_missing',
     errno.EACCES: 'history_error_permission', errno.EPERM: 'history_error_permission',
-    errno.EROFS: 'history_error_permission', errno.EEXIST: 'history_error_exists',
+    errno.EROFS: 'history_error_read_only', errno.EEXIST: 'history_error_exists',
     errno.ENOSPC: 'history_error_space', errno.EBUSY: 'history_error_busy',
 }
 

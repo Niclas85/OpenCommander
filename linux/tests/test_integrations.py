@@ -245,6 +245,47 @@ def test_gio_safe_eject_rechecks_physical_drive_and_sibling_mounts(monkeypatch):
         removal(monitor, plan)
 
 
+def test_gio_ejects_an_unmounted_volume_only_through_its_verified_drive(monkeypatch):
+    import runpy
+    import sys
+
+    shutdown = object()
+    gio = SimpleNamespace(DriveStartStopType=SimpleNamespace(SHUTDOWN=shutdown))
+    monkeypatch.setitem(sys.modules, 'gi', SimpleNamespace())
+    monkeypatch.setitem(sys.modules, 'gi.repository', SimpleNamespace(Gio=gio, GLib=None))
+    bridge = runpy.run_path(str(Path(integrations.__file__).with_name('gio_bridge.py')))
+    monkeypatch.setitem(bridge['locations'].__globals__, 'usb_iphone_count', lambda: 0)
+    drive = SimpleNamespace(can_stop=lambda: True, can_eject=lambda: False, is_removable=lambda: True,
+                            get_start_stop_type=lambda: shutdown, get_identifier=lambda _: '/dev/sdc')
+    volume = SimpleNamespace(get_activation_root=lambda: None, get_uuid=lambda: 'fixture-ntfs',
+                             get_drive=lambda: drive, get_mount=lambda: None, can_mount=lambda: True,
+                             get_name=lambda: 'NTFS Test')
+    sibling_root = SimpleNamespace(get_uri=lambda: 'file:///media/Sibling', get_path=lambda: '/media/Sibling')
+    sibling = SimpleNamespace(get_root=lambda: sibling_root, get_volume=lambda: None)
+    drive.get_volumes = lambda: [volume]
+    volumes = [volume]
+    monitor = SimpleNamespace(get_mounts=lambda: [], get_volumes=lambda: volumes)
+    [shown] = bridge['locations'](monitor)
+    assert shown['id'] == 'fixture-ntfs' and shown['drive_id'] == '/dev/sdc'
+    assert shown['eject'] and shown['physical_removal'] and not shown['mounted'] and not shown['unmount']
+    plan = dict(mount_id=None, unmounted_volume_id=shown['id'], physical_removal=True,
+                drive_id=shown['drive_id'], mounts=[])
+    assert bridge['removal_target'](monitor, plan) == (drive, 'stop')
+
+    drive.get_volumes = lambda: [volume, SimpleNamespace(get_mount=lambda: sibling)]
+    with pytest.raises(RuntimeError, match='changed drive list'):
+        bridge['removal_target'](monitor, plan)
+    plan['mounts'] = [['file:///media/Sibling', None, '/media/Sibling']]
+    assert bridge['removal_target'](monitor, plan) == (drive, 'stop')
+    volumes.append(volume)
+    with pytest.raises(RuntimeError, match='selected drive has changed'):
+        bridge['removal_target'](monitor, plan)
+    volumes.pop()
+    volume.get_mount = lambda: sibling
+    with pytest.raises(RuntimeError, match='selected drive has changed'):
+        bridge['removal_target'](monitor, plan)
+
+
 @pytest.mark.parametrize('uri', ['file:///etc', 'https://example.org', 'smb:///share',
                                   'sftp://user:secret@server', 'smb://nas/a\nb', 'smb://nas/Work#1',
                                   'dav://example.org/team', 'davs://example.org/team?token=example',
@@ -369,9 +410,14 @@ def test_linux_mount_reports_ntfs_write_mode_and_keeps_rclone_remote(monkeypatch
              '11 1 0:30 / /media/fuse-ntfs rw - fuseblk /dev/test2 rw\n'
              '12 1 0:31 / /media/other-fuse ro - fuseblk /dev/test3 rw\n'
              '13 1 0:32 / /media/remote rw - fuse.rclone fixture: rw\n'
-             '14 1 8:4 / /media/legacy ro - ntfs /dev/test4 rw\n')
+             '14 1 8:4 / /media/legacy ro - ntfs /dev/test4 rw\n'
+             '16 15 8:6 / /media/stacked ro - ntfs3 /dev/test6 rw\n'
+             '15 1 8:5 / /media/stacked rw - ntfs3 /dev/test5 rw\n'
+             '17 1 8:7 / /media/ambiguous ro - ntfs3 /dev/test7 rw\n'
+             '18 1 8:8 / /media/ambiguous rw - ntfs3 /dev/test8 rw\n')
     rows = [dict(id=Path(path).as_uri(), path=path, mounted=True) for path in
-            ('/media/Kernel NTFS', '/media/fuse-ntfs', '/media/other-fuse', '/media/remote', '/media/legacy')]
+            ('/media/Kernel NTFS', '/media/fuse-ntfs', '/media/other-fuse', '/media/remote', '/media/legacy',
+             '/media/stacked', '/media/ambiguous')]
     real_read = Path.read_text
     real_stat = Path.stat
 
@@ -398,7 +444,7 @@ def test_linux_mount_reports_ntfs_write_mode_and_keeps_rclone_remote(monkeypatch
     monkeypatch.setattr(integrations.subprocess, 'run', helper)
     described = integrations.invoke('mount', 'fixture-ntfs')
     assert calls[0]['timeout'] == 120
-    assert [row.get('ntfs_readonly') for row in described] == [True, False, None, None, True]
+    assert [row.get('ntfs_readonly') for row in described] == [True, False, None, None, True, True, None]
     assert filesystem.mounted_locations() == [Path(row['path']) for row in rows]
     assert not filesystem.remote_location(Path('/media/fuse-ntfs/a'))
     assert filesystem.remote_location(Path('/media/remote/a'))

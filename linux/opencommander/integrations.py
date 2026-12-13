@@ -1,4 +1,5 @@
 """Desktop integration through the host's GIO/GVFS services."""
+from collections import defaultdict
 from ipaddress import IPv6Address, ip_address
 from pathlib import Path
 import json
@@ -94,15 +95,17 @@ def smb_login_uri(uri, username, domain=''):
 
 
 def describe_disk_mounts(locations):
-    from .filesystem import NTFS_FUSE, block_properties, linux_mounts
+    from .filesystem import NTFS_FUSE, block_properties, linux_mounts, visible_mount
+    stacks = defaultdict(list)
     try:
-        mounts = {mount.root: mount for mount in linux_mounts()}
+        for mount in linux_mounts():
+            stacks[mount.root].append(mount)
     except OSError:
         return
     for location in locations:
         if not (location.get('mounted') and location['id'].startswith('file:')):
             continue
-        mount = mounts.get(location.get('path'))
+        mount = visible_mount(stacks.get(location.get('path'), ()))
         if mount is None:
             continue
         if mount.filesystem in ('ntfs', 'ntfs3', *NTFS_FUSE) or (
@@ -111,11 +114,12 @@ def describe_disk_mounts(locations):
 
 
 def ntfs_mount_message(location, language):
-    if location.get('ntfs_readonly') is True:
-        return ('NTFS · schreibgeschützt eingebunden' if language == 'de' else 'NTFS · mounted read-only')
-    if location.get('ntfs_readonly') is False:
-        return ('NTFS · im Schreibmodus eingebunden' if language == 'de' else 'NTFS · mounted read-write')
-    return ''
+    from .i18n import text
+
+    readonly = location.get('ntfs_readonly')
+    if readonly is None:
+        return ''
+    return 'NTFS · ' + text(language, 'device_ntfs_readonly' if readonly else 'device_ntfs_writable')
 
 
 def invoke(action='list', identifier='', cancel=None, *, credentials=None):

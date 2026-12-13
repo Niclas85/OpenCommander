@@ -9,7 +9,7 @@ from PySide6.QtCore import QEvent, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy)
-from .operations import Cancelled, MAX_COPY_SUFFIX_UNITS
+from .operations import Cancelled, MAX_COPY_SUFFIX_UNITS, history_error_key
 from .platform_support import component_units
 from .transfer_store import allows_alternate_name
 from .controls import connection_path_label
@@ -232,9 +232,13 @@ class TransferCard(QFrame):
         if self.pending_metrics and self.pending_metrics[0] is not None:
             self.metrics = self.pending_metrics[0]
         language = self.manager.window.language
+        error = self.error or self.job.get('last_error')
+        errors = self.job.get('errors')
+        failure = errors[-1] if errors else {}
+        error_key = failure.get('key') if error == failure.get('message') else None
         # Settled cards need no repeated text/layout work. Active elapsed time
         # only changes once per second; fresh metrics still render at 250 ms.
-        render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by,
+        render_key = (language, self.manager.window.closing, self.state, self.error, error, error_key, self.blocked_by,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
                       int(time.monotonic() - self.started) if self.started else None)
         if getattr(self, '_render_key', None) == render_key:
@@ -353,10 +357,10 @@ class TransferCard(QFrame):
         if self.state == 'pausing' and self.pause_requested_at is not None:
             waiting = human_duration(time.monotonic() - self.pause_requested_at, language)
             details += f'\n{tr("transfer_preparing_pause")} · {tr("transfer_wait")} {waiting}\n{tr("transfer_pause_pending")}'
-        if self.error:
-            details += '\n' + self.error
-        elif self.job.get('last_error'):
-            details += f'\n{tr("transfer_previous_error").rstrip(": ")}: {self.job["last_error"]}'
+        if error:
+            summary = f'{tr(error_key)}\n{error}' if error_key else error
+            prefix = '' if self.error else tr('transfer_previous_error').rstrip(': ') + ': '
+            details += '\n' + prefix + summary
         if notice := self.job.get('notice'):
             details += '\n' + notice
         if self.job.get('unverified_publication'):
@@ -779,7 +783,8 @@ class TransferOverview(QWidget):
             w.transfer_details.setText(card.title.text() if card.minimize.isChecked() else details)
             w.transfer_details.show()
             w.progress.hide()
-        w.status.setText(card.title.text())
+        reason = history_error_key(error) if not isinstance(error, Cancelled) else None
+        w.status.setText(w.tr_key(reason) if reason else card.title.text())
         if not w.closing:
             w.reload_history()
             if hasattr(w, 'cloud_listings'):

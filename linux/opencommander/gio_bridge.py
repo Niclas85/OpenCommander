@@ -69,11 +69,11 @@ def locations(monitor):
             apple_devices.add(parsed.hostname)
         drive_id = drive.get_identifier('unix-device') if drive else None
         ejectable = mount.can_eject()
-        physical = physical_removal(drive)
+        physical = bool(drive_id and (physical_removal(drive) or ejectable))
         result.append(dict(id=uri, volume_id=volume_id,
-                           drive_id=drive_id, physical_removal=bool(drive and (physical or ejectable)),
+                           drive_id=drive_id, physical_removal=physical,
                            name=mount.get_name(), path=path,
-                           mounted=True, eject=bool(physical) or ejectable, unmount=mount.can_unmount(),
+                           mounted=True, eject=physical or (drive is None and ejectable), unmount=mount.can_unmount(),
                            kind='Apple mobile device' if afc else 'USB' if drive and drive.is_removable() else
                            'Network / Cloud' if parsed.scheme != 'file' else 'Drive / Cloud'))
     for volume in monitor.get_volumes():
@@ -85,8 +85,12 @@ def locations(monitor):
             if key in mounted_afc:
                 continue
         if not volume.get_mount() and volume.can_mount():
-            result.append(dict(id=key, name=volume.get_name(), path=None, mounted=False, eject=False, unmount=False,
-                               kind='Apple mobile device' if afc else 'Drive'))
+            drive = None if afc else volume.get_drive()
+            drive_id = drive.get_identifier('unix-device') if drive else None
+            ejectable = bool(drive_id and not key.startswith('name:') and physical_removal(drive))
+            result.append(dict(id=key, name=volume.get_name(), path=None, mounted=False, eject=ejectable,
+                               unmount=False, drive_id=drive_id, physical_removal=ejectable,
+                               kind='Apple mobile device' if afc else 'USB' if drive and drive.is_removable() else 'Drive'))
     awaiting_setup = usb_iphone_count() - len(apple_devices)
     if awaiting_setup > 0:
         name = 'iPhone' if awaiting_setup == 1 else f'iPhone ({awaiting_setup})'
@@ -98,22 +102,34 @@ def locations(monitor):
 def removal_target(monitor, request):
     """Revalidate the selected mount and every affected sibling before removal."""
     planned = request
-    mounts = monitor.get_mounts()
-    mount = next((row for row in mounts if row.get_root().get_uri() == planned['mount_id'] and not row.is_shadowed()), None)
-    if mount is None:
-        raise RuntimeError('Datenträger oder Freigabe nicht mehr eingebunden. / Drive or share is no longer mounted.')
-    drive = mount.get_drive()
-    physical = planned.get('physical_removal')
     expected = set(map(tuple, planned['mounts']))
-    selected = mounted_identity(mount)
-    if selected not in expected:
-        raise RuntimeError('Der ausgewählte Datenträger wurde geändert. / The selected drive has changed.')
-    if physical:
+    unmounted_id = planned.get('unmounted_volume_id')
+    if unmounted_id:
+        volumes = [volume for volume in monitor.get_volumes() if identity(volume) == unmounted_id]
+        if (planned.get('mount_id') is not None or not planned.get('physical_removal') or
+                unmounted_id.startswith('name:') or len(volumes) != 1 or volumes[0].get_mount() is not None):
+            raise RuntimeError('Der ausgewählte Datenträger wurde geändert. / The selected drive has changed.')
+        mount, selected = None, None
+        drive = volumes[0].get_drive()
+    else:
+        matches = [row for row in monitor.get_mounts() if row.get_root().get_uri() == planned['mount_id'] and not row.is_shadowed()]
+        if len(matches) != 1:
+            raise RuntimeError('Datenträger oder Freigabe nicht eindeutig eingebunden. / Drive or share is not uniquely mounted.')
+        mount = matches[0]
+        selected = mounted_identity(mount)
+        if selected not in expected:
+            raise RuntimeError('Der ausgewählte Datenträger wurde geändert. / The selected drive has changed.')
+        drive = mount.get_drive()
+    if planned.get('physical_removal'):
         method = physical_removal(drive)
-        if not drive or drive.get_identifier('unix-device') != planned.get('drive_id') or (not method and not mount.can_eject()):
+        drive_id = planned.get('drive_id')
+        if not drive_id or not drive or drive.get_identifier('unix-device') != drive_id or (
+                not method and (mount is None or not mount.can_eject())):
             raise RuntimeError('Das ausgewählte Gerät kann nicht mehr sicher ausgeworfen werden. / The selected device can no longer be safely ejected.')
         siblings = [volume.get_mount() for volume in drive.get_volumes()]
-        affected = {mounted_identity(row) for row in siblings if row is not None} | {selected}
+        affected = {mounted_identity(row) for row in siblings if row is not None}
+        if selected is not None:
+            affected.add(selected)
         if any(path is None for _, _, path in affected) or affected != expected:
             raise RuntimeError('Die Laufwerksliste hat sich geändert. Aktualisiere sie vor dem Auswerfen. / Refresh the changed drive list before ejecting.')
         if method:
@@ -399,7 +415,7 @@ def main():
         try:
             getattr(source, finish)(result)
         except GLib.Error as error:
-            if not error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.ALREADY_MOUNTED):
+            if action in ('eject', 'unmount') or not error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.ALREADY_MOUNTED):
                 errors.append(login.error_code(error) if login else str(error))
         loop.quit()
 

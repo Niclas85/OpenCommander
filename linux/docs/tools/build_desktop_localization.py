@@ -52,6 +52,8 @@ KEYS = {
     'connection_checking': 'connection_state_checking', 'connection_active': 'connection_state_active',
     'connection_needs_login': 'connection_state_repair', 'connection_unavailable': 'connection_state_unavailable',
     'connection_mounted': 'connection_state_mounted', 'connection_offline': 'connection_state_disconnected',
+    'device_ntfs_readonly': 'volume_read_only', 'device_ntfs_writable': 'volume_read_write',
+    'history_error_read_only': 'volume_read_only',
     'connection_setup': 'connection_state_disconnected', 'connection_webdav_invalid': 'remote_webdav_invalid',
     'connection_webdav_auth': 'remote_webdav_auth', 'connection_webdav_tls': 'remote_tls_failed',
     'connection_webdav_timeout': 'remote_webdav_timeout', 'connection_webdav_unavailable': 'server_connection_failed',
@@ -447,6 +449,14 @@ TOOL_HELP = {
            '[N] Basnamn · [E] Filändelse med punkt · [C] Räknare'),
 }
 
+SAFE_EJECT = {
+    'fr': 'Éjecter en toute sécurité', 'es': 'Expulsar de forma segura', 'it': 'Espelli in sicurezza',
+    'pt': 'Ejetar com segurança', 'nl': 'Veilig uitwerpen', 'zh-Hans': '安全弹出', 'ja': '安全に取り出す',
+    'ko': '안전하게 꺼내기', 'ar': 'إخراج بأمان', 'hi': 'सुरक्षित रूप से निकालें', 'ru': 'Безопасно извлечь',
+    'tr': 'Güvenle çıkar', 'pl': 'Wysuń bezpiecznie', 'id': 'Keluarkan dengan aman', 'vi': 'Tháo an toàn',
+    'th': 'นำออกอย่างปลอดภัย', 'uk': 'Безпечно вилучити', 'sv': 'Mata ut säkert',
+}
+
 
 def snapshot(path):
     return subprocess.check_output(['git', 'show', f'{REFERENCE}:{SOURCE}{path}'], cwd=ROOT, text=True, encoding='utf-8')
@@ -507,6 +517,7 @@ def build():
             messages.update(zip(TOOL_LABELS, TOOL_TEXT[code]))
             messages['tools_search_file_changed'] = SEARCH_FILE_CHANGED[code]
             messages['tools_help_search'], messages['tools_help_compare'], messages['tools_help_rename'] = TOOL_HELP[code]
+            messages['device_safe_eject'] = SAFE_EJECT[code]
             messages['transfer_unverified_notice'] = UNVERIFIED_NOTICE[code]
             messages['archive'] = ARCHIVE[code]
             messages['settings_path'] = messages['path_label']

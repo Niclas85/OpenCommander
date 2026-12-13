@@ -238,19 +238,16 @@ def mount_identity(path):
     if os.name == 'nt':
         from .windows_native import mount_identity as windows_identity
         return windows_identity(path)
-    from .filesystem import block_properties, linux_mounts
+    from .filesystem import block_properties, linux_mounts, visible_mount
     path = os.path.abspath(path)
     candidates = [mount for mount in linux_mounts()
                   if mount.root == path or path.startswith(mount.root.rstrip('/') + '/')]
     if not candidates:
         return None
     root = max((mount.root for mount in candidates), key=len)
-    stacked = [mount for mount in candidates if mount.root == root]
-    hidden = {mount.parent_id for mount in stacked if mount.mount_id != mount.parent_id}
-    visible = [mount for mount in stacked if mount.mount_id not in hidden]
-    if len(visible) != 1:
+    mount = visible_mount([mount for mount in candidates if mount.root == root])
+    if mount is None:
         raise OSError('Datenträger am Pfad nicht eindeutig. / Mount at this path is ambiguous: ' + root)
-    mount = visible[0]
     result = dict(root=root, filesystem=mount.filesystem, device=mount.source)
     properties = block_properties(mount.source)
     filesystem_id = properties.get('ID_FS_UUID')

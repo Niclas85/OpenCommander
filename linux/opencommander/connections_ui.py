@@ -533,10 +533,13 @@ class ConnectionsDialog(QDialog):
         self.open_button.setText(self.main.tr_key(action))
         self.repair_button.setEnabled(bool(selected.get('profile')) and not selected.get('external'))
         self.disconnect_button.setEnabled(bool(selected.get('eject') or selected.get('unmount')))
+        action = ('device_safe_eject' if selected.get('eject') else
+                  'connection_disconnect' if selected.get('unmount') else 'connection_eject')
+        self.disconnect_button.setText(self.main.tr_key(action))
         smb = self.selected_smb_uri(selected)
         self.edit_button.setEnabled(bool(smb))
         self.edit_button.setText(self.t('Ort speichern …', 'Save location …') if smb and not selected.get('smb_uri')
-                                 else self.t('Ort bearbeiten …', 'Edit location …'))
+                                 else self.main.tr_key('place_edit'))
 
     @staticmethod
     def selected_smb_uri(selected):

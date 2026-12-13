@@ -199,6 +199,13 @@ def linux_mounts():
                          fields[0], fields[1], unescape_mount_field(fields[3]))
 
 
+def visible_mount(stack):
+    """Find the visible mount at an exact path, including overmounted layers."""
+    hidden = {layer.parent_id for layer in stack if layer.mount_id != layer.parent_id}
+    visible = [layer for layer in stack if layer.mount_id not in hidden]
+    return visible[0] if len(visible) == 1 else None
+
+
 def block_properties(source):
     """Read udev's cached metadata without opening a block device."""
     if not source.startswith('/dev/'):

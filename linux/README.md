@@ -444,13 +444,13 @@ Feature-Vergleich und Prüfgrenzen: [PARITY.md](PARITY.md).
 
 **Einstellungen / Orte → Verbindungen verwalten …** zeigt eingehängte Laufwerke
 und noch nicht eingebundene Volumes.
-Doppelklick oder **Öffnen / Einbinden** öffnet einen eingebundenen Ort im aktiven
-Bereich. Ein noch nicht eingebundenes Volume wird zuerst eingebunden; anschließend
-kann es geöffnet werden. **Trennen / Auswerfen** verwendet die sichere Linux-
-Auswerf-Funktion. Die Aktion steht auch im Rechtsklickmenü des Geräts unter
-**Orte**. Die App prüft laufende und gespeicherte Übertragungen auf allen
-betroffenen Partitionen. Wird eine Partition noch verwendet, bleibt der
-Datenträger eingebunden. Bei einer abgewiesenen Trennung bleibt der angezeigte
+Doppelklick oder **Öffnen** öffnet einen eingebundenen Ort im aktiven
+Bereich. **Einbinden** öffnet ein ausgehängtes Volume nach der Einbindung.
+**Sicher auswerfen** steht in **Verbindungen** und im Rechtsklickmenü unter
+**Orte** zur Verfügung, auch bei einem ausgehängten Volume, wenn der Desktop
+das identifizierte Gerät sicher auswerfen oder abschalten kann. Die App prüft
+laufende und gespeicherte Übertragungen auf allen betroffenen Partitionen.
+Bei einer abgewiesenen Trennung bleibt der angezeigte
 Ordner samt Auswahl erhalten. Bestätigt der Desktop die Trennung, wechseln
 betroffene Tabs zum letzten verfügbaren Eintrag im Verlauf oder zum
 Benutzerordner. Pfade der getrennten Partition verschwinden aus dem Verlauf.
@@ -574,11 +574,13 @@ Dateisystem-Journal und kein Schutz gegen Stromausfall oder beliebige gleichzeit
 
 Unter **Orte** genügt ein Klick auf das NTFS-Laufwerk. Der Linux-Desktop
 bindet es mit dem verfügbaren Treiber ein und fragt bei Bedarf nach einer
-Systemfreigabe. **Verbindungen** und der Hinweis am Ort zeigen bei erkannten
-NTFS-Volumes den Einbindungsmodus. Im Schreibmodus gelten die Rechte des
-Benutzerkontos. Meldet Linux den Schreibschutz, bleibt das Laufwerk zum Lesen
-geöffnet. Bei einem Einbindungsfehler zeigt OpenCommander die Systemmeldung
-an. [Linux-Treiberauswahl und Mount-Optionen](https://storaged.org/doc/udisks2-api/latest/mount_options.html)
+Systemfreigabe. Der Einbindungsmodus erscheint im geöffneten Dateibereich,
+in **Verbindungen** und im Hinweis am Ort. Im Schreibmodus gelten die Rechte
+des Benutzerkontos. Meldet Linux den Schreibschutz, bleibt das Laufwerk
+zum Lesen geöffnet. Eine betroffene Kopie bleibt mit der konkreten
+Fehlermeldung in der Warteschlange. Prüfe die Einbindungsoptionen im
+Linux-Desktop. Nach Freigabe desselben Datenträgers kannst du den Auftrag
+mit **Fortsetzen** weiterführen. [Linux-Treiberauswahl und Mount-Optionen](https://storaged.org/doc/udisks2-api/latest/mount_options.html)
 
 ## Prüfen und paketieren
 

@@ -1658,6 +1658,8 @@ class MainWindow(QMainWindow):
         return None
 
     def activate(self, pane):
+        from .integrations import ntfs_mount_message
+
         self.active = pane
         for p in self.panes:
             is_active = p is pane
@@ -1668,12 +1670,14 @@ class MainWindow(QMainWindow):
             accent = ('#6caaff' if p.number == 1 else '#60c69d') if self.dark else ('#1e66c1' if p.number == 1 else '#1f8a5b')
             active = '  •  ' + self.tr_key('active') if p == pane else ''
             connection = self.connection_location(p.directory)
-            device = next((row for row in self.integration_locations if row.get('path') and
-                           (p.directory == Path(row['path']) or Path(row['path']) in p.directory.parents)), None)
+            device = max((row for row in self.integration_locations if row.get('path') and
+                          p.directory.is_relative_to(row['path'])), key=lambda row: len(row['path']), default=None)
             name = connection[0]['name'] if connection else device['name'] if device else ''
+            mode = ntfs_mount_message(device, self.language) if device and not connection else ''
             place = '  ·  ' + name if name else ''
             on_left = (p.number == 1) != (self.layoutDirection() == Qt.RightToLeft)
-            p.title.setText(self.tr_key('left' if on_left else 'right') + place + active)
+            p.title.setText(self.tr_key('left' if on_left else 'right') + place + active + ('  ·  ' + mode if mode else ''))
+            p.title.setToolTip(p.title.text() if mode else '')
             p.title.setStyleSheet(f'color: {accent}; font-weight: 700; letter-spacing: 1px;')
             p.update_navigation(connection)
         self.update_context_actions()
@@ -3893,9 +3897,7 @@ class MainWindow(QMainWindow):
             menu.addAction(self.tr_key('place_edit'), button.edit_place)
         if hasattr(button, 'remove_device'):
             device = button.remove_device
-            eject = device.get('eject')
-            caption = ('Sicher auswerfen' if self.language == 'de' else 'Safely eject') if eject else (
-                'Verbindung trennen' if self.language == 'de' else 'Disconnect')
+            caption = self.tr_key('device_safe_eject' if device.get('eject') else 'connection_disconnect')
             menu.addAction(caption, lambda: self.disconnect_device(device))
         menu.exec(button.mapToGlobal(point))
 
@@ -3989,7 +3991,10 @@ class MainWindow(QMainWindow):
                 report('Ein Dateivorgang oder ein Einbinden läuft.' if de else 'A file operation or mount is in progress.')
                 return None
             device = next((row for row in self.integration_locations if row['id'] == key), None)
-            if (not device or not device.get('mounted') or device.get('path') != selected.get('path') or
+            unmounted_eject = (device and not device.get('mounted') and device.get('eject') and
+                               device.get('physical_removal') and device.get('drive_id') and os.name != 'nt')
+            if (not device or not (device.get('mounted') or unmounted_eject) or
+                    device.get('mounted') != selected.get('mounted') or device.get('path') != selected.get('path') or
                     any(field in selected and device.get(field) != selected[field]
                         for field in ('volume_id', 'drive_id', 'physical_removal')) or
                     not (device.get('eject') or device.get('unmount'))):
@@ -4018,8 +4023,7 @@ class MainWindow(QMainWindow):
         if plan is None:
             return False
         if parent is not None:
-            title = ('Sicher auswerfen' if de else 'Safely eject') if plan[0].get('eject') else (
-                'Verbindung trennen' if de else 'Disconnect')
+            title = self.tr_key('device_safe_eject' if plan[0].get('eject') else 'connection_disconnect')
             if QMessageBox.question(parent, title, selected['name']) != QMessageBox.Yes:
                 return False
             plan = prepare()
@@ -4034,6 +4038,8 @@ class MainWindow(QMainWindow):
         request = key if os.name == 'nt' else dict(mount_id=key,
             drive_id=device.get('drive_id'), physical_removal=bool(device.get('physical_removal')),
             mounts=[(row['id'], row.get('volume_id'), row.get('path')) for row in mounts])
+        if not device['mounted']:
+            request.update(mount_id=None, unmounted_volume_id=key)
         self.status.setText('Datenträger wird getrennt …' if de else 'Disconnecting drive …')
         self.progress.setRange(0, 0)
         self.progress.show()
@@ -4050,15 +4056,16 @@ class MainWindow(QMainWindow):
                     dialog.render()
             self.disconnecting_device = self.busy = False
             self.progress.hide()
-            still_mounted = not error and any(row.get('mounted') and
-                (row['id'] in affected_ids or (drive_id and row.get('drive_id') == drive_id)) for row in locations)
+            still_available = not error and any(
+                (row.get('mounted') and row['id'] in affected_ids) or (drive_id and row.get('drive_id') == drive_id)
+                for row in locations)
             if error:
                 report(str(error))
-            elif still_mounted:
+            elif still_available:
                 report('Trennung noch nicht bestätigt.' if de else 'Disconnection has not been confirmed.')
             else:
                 report('Verbindung getrennt.' if de else 'Disconnected.')
-            if error or still_mounted:
+            if error or still_available:
                 self.scan_integrations()
             self.transfers.pump()
 

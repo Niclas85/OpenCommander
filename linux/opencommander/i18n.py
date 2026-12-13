@@ -156,6 +156,10 @@ TEXT = {
 
 
 DESKTOP_LABELS = {
+    'device_ntfs_readonly': ('mounted read-only', 'schreibgeschützt eingebunden'),
+    'device_ntfs_writable': ('mounted read-write', 'im Schreibmodus eingebunden'),
+    'device_safe_eject': ('Safely eject', 'Sicher auswerfen'),
+    'history_error_read_only': ('The file system is mounted read-only.', 'Das Dateisystem ist schreibgeschützt eingebunden.'),
     'tools_search_file_changed': ('The file changed since the search.', 'Die Datei hat sich seit der Suche geändert.'),
     'tools_search_folder_changed': ('The folder changed since the search.', 'Der Ordner hat sich seit der Suche geändert.'),
     'tools_title_search': ('Find files', 'Dateien suchen'),

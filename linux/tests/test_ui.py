@@ -9626,7 +9626,7 @@ def test_sidebar_shows_ntfs_write_mode_after_mount(window, app, monkeypatch, rea
     assert calls == [('mount', 'fixture-volume')]
     assert 'Reise USB' in window.active.title.text()
     mode = 'schreibgeschützt' if readonly else 'Schreibmodus'
-    assert mode in window.status.text()
+    assert mode in window.status.text() and mode in window.active.title.text()
     assert not any(window.places.itemAt(i).widget().objectName() == 'unmountedDevice'
                    for i in range(window.places.count()) if window.places.itemAt(i).widget())
     place = next(button for button in window.place_buttons if button.text() == 'Reise USB')
@@ -9636,7 +9636,48 @@ def test_sidebar_shows_ntfs_write_mode_after_mount(window, app, monkeypatch, rea
     wait(app, lambda: not dialog.pending)
     assert any('Reise USB' in dialog.items.item(i).text() and mode in dialog.items.item(i).text()
                for i in range(dialog.items.count()))
+    window.change_language('fr')
+    mount_mode = window.tr_key('device_ntfs_readonly' if readonly else 'device_ntfs_writable')
+    assert 'NTFS · ' + mount_mode in window.active.title.toolTip()
+    assert mount_mode in connection_rows(dialog)[mounted['id']].text()
     dialog.close()
+
+
+def test_read_only_transfer_shows_the_mount_error_and_resumes_after_write_access(window, app, monkeypatch):
+    import errno
+    from opencommander.operations import FileEngine
+
+    window.change_language('fr')
+    source, target = window.panes
+    item = source.directory / 'Grüße.txt'
+    initial = item.read_bytes()
+    destination = target.directory / item.name
+    copy = FileEngine.copy_file
+    writable = False
+
+    def copy_file(engine, path, output):
+        if path == item and not writable:
+            raise OSError(errno.EROFS, 'test filesystem is read-only', str(output))
+        return copy(engine, path, output)
+
+    monkeypatch.setattr(FileEngine, 'copy_file', copy_file)
+    window.transfer(paths=[item], directory=target.directory)
+    wait(app, lambda: any(card.state == 'blocked' for card in window.transfers.cards.values()))
+    [card] = window.transfers.cards.values()
+    reason = window.tr_key('history_error_read_only')
+    assert reason in card.details.text() and 'test filesystem is read-only' in card.details.text()
+    assert window.status.text() == reason
+    assert item.read_bytes() == initial and not destination.exists()
+
+    writable = True
+    card.resume.click()
+    wait(app, lambda: card.state == 'complete' and not window.busy)
+    assert item.read_bytes() == destination.read_bytes() == initial
+    assert [error['key'] for error in window.engine.history[-1]['transfer_errors']] == ['history_error_read_only']
+    undo = QSignalSpy(window.operation_finished)
+    window.undo()
+    wait(app, lambda: undo.count() == 1)
+    assert undo.at(0)[0] is None and not destination.exists() and item.read_bytes() == initial
 
 
 @pytest.mark.parametrize('timeout', [False, True])
@@ -9819,6 +9860,61 @@ def test_drive_discovery_prunes_detached_history_without_navigating_an_unaffecte
     assert (right.directory, right.navigation) == untouched
     left.travel(1)
     assert left.directory == after and fixture.read_bytes() == b'old mount fixture'
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='GIO drive removal without a mounted path')
+@pytest.mark.parametrize('remains', [False, True])
+def test_unmounted_usb_eject_checks_its_mounted_sibling_and_device_disappearance(window, app, monkeypatch, remains):
+    from PySide6.QtWidgets import QMessageBox
+    from opencommander import integrations
+
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    source = window.active.directory / 'Grüße.txt'
+    sibling = window.state_dir.parent / 'sibling'
+    sibling.mkdir()
+    proof = sibling / 'Existing.txt'
+    proof.write_bytes(b'sibling fixture')
+    flags = dict(kind='USB', drive_id='/dev/qa-usb', physical_removal=True, eject=True)
+    unmounted = dict(flags, id='unmounted-volume', name='NTFS Test', path=None, mounted=False, unmount=False)
+    mounted = dict(flags, id=sibling.as_uri(), volume_id='mounted-volume', name='Sibling',
+                   path=str(sibling), mounted=True, unmount=True)
+    devices = [unmounted, mounted]
+    commands = []
+
+    def invoke(action='list', request=None):
+        if action == 'eject':
+            commands.append(request)
+            devices[:] = [unmounted] if remains else []
+        return list(devices)
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(QMessageBox, 'question', lambda *_: QMessageBox.Yes)
+    window.integration_locations = devices.copy()
+    window.update_places()
+    place = next(button for button in window.place_buttons if button.text() == unmounted['name'])
+    assert place.remove_device == unmounted
+    window.connections()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    dialog.items.setCurrentItem(connection_rows(dialog)[unmounted['id']])
+    assert dialog.disconnect_button.isEnabled()
+
+    job = window.engine.transfers.create([source], sibling, 'keep')
+    job['status'] = 'paused'
+    window.engine.transfers.save(job)
+    dialog.disconnect_button.click()
+    assert not commands and not dialog.pending and 'gespeicherter Auftrag' in dialog.status.text()
+    window.engine.transfers.delete(job['id'])
+
+    dialog.disconnect_button.click()
+    wait(app, lambda: not window.disconnecting_device and not window.integration_scanning and not dialog.pending)
+    assert commands == [dict(mount_id=None, unmounted_volume_id=unmounted['id'], drive_id=flags['drive_id'],
+                             physical_removal=True, mounts=[(mounted['id'], mounted['volume_id'], str(sibling))])]
+    assert dialog.status.text() == ('Trennung noch nicht bestätigt.' if remains else 'Verbindung getrennt.')
+    assert (unmounted['id'] in connection_rows(dialog)) == remains
+    assert proof.read_bytes() == b'sibling fixture' and source.is_file()
+    dialog.close()
 
 
 def test_partial_eject_reports_the_remaining_partition_and_keeps_its_current_folder(window, app, monkeypatch):
