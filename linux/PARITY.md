@@ -305,6 +305,21 @@ Tests der Linux-Sammlung und 269 Tests der gemeinsamen Windows-Sammlung.
 Sechs Windows-Fälle wurden übersprungen. Qt-Starttest und Paketarchivprüfung
 bestanden. Die native Paketabnahme bleibt offen.
 
+Für vollständige Downloads und kopierte Cloud-Quellen erkennt die App
+QuickXorHash, DropboxHash sowie die SHA- und MD5-Feldnamen aus rclone.
+Die Prüfsummen werden über die Dateiblöcke berechnet. Bei einem
+abweichenden Inhalt bleiben beim Verschieben Quelle und bisheriges Ziel
+erhalten. Ältere Aufträge ergänzen den fehlenden Anbieterbeleg aus den
+bereits gespeicherten Bytes, bevor die Warteschlange sie veröffentlicht.
+Die Hash-Testwerte wurden mit rclone 1.75.2 gegengeprüft. Die Prüfung
+in der App verwendet simulierte Cloud-Antworten. Auf macOS bestanden
+369 gezielte Tests der Linux-Sammlung und 311 Tests der gemeinsamen
+Windows-Sammlung. Sieben Windows-Fälle wurden übersprungen. Der Qt-
+Starttest bestand. Die Paketabnahme für CLOUD-03 steht aus.
+[Microsoft QuickXorHash](https://learn.microsoft.com/en-us/onedrive/developer/code-snippets/quickxorhash)
+[Dropbox Content Hash](https://docs.dropboxapi.com/dropbox-api/docs/technical-reference/content-hash)
+[rclone-Feldnamen](https://rclone.org/commands/rclone_lsjson/)
+
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
 prüften echte Testarchive die Dateigrösse, die Ordnerinhalte, TAR-Zeitstempel

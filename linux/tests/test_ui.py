@@ -1395,11 +1395,10 @@ def test_pdf_preview_renders_and_releases_its_copy(window, app, monkeypatch, pre
 
 @pytest.fixture
 def verified_cloud_preview(window, app, monkeypatch):
-    from hashlib import sha256
     from types import SimpleNamespace
     import subprocess
     import threading
-    from opencommander import cloud_read, cloud_trash, online_ui, ui
+    from opencommander import cloud_checksums, cloud_read, cloud_trash, online_ui, ui
 
     pane = window.panes[0]
     profile = dict(id='oc_preview', kind='onedrive', name='OneDrive fixture')
@@ -1414,9 +1413,11 @@ def verified_cloud_preview(window, app, monkeypatch):
     waiting, killed = threading.Event(), threading.Event()
 
     def display(name, data, mode='', *, size=None):
+        digest = cloud_checksums.new_digest('quickxor')
+        digest.update(data)
         state.update(data=data, mode=mode, row=dict(Name=name, Path=name, ID='listed_object',
                                                     Size=len(data) if size is None else size,
-                                                    IsDir=False, Hashes={'sha256': sha256(data).hexdigest()}))
+                                                    IsDir=False, Hashes={'QuickXorHash': digest.hexdigest()}))
         pane.navigate(mount)
         wait(app, lambda: pane.model.entries and pane.model.entries[0].path == mount / name)
         entry = pane.model.entries[0]

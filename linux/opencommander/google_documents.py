@@ -11,7 +11,7 @@ import tempfile
 import time
 import unicodedata
 
-from . import cloud_listing, cloud_trash, rclone_runtime
+from . import cloud_checksums, cloud_listing, cloud_trash, rclone_runtime
 from .external_cloud import config_for, remote_for, root_for
 from .operations import SafetyError
 from .platform_support import is_link, validate_component
@@ -70,19 +70,10 @@ def require_type(stamp, *, native, directory=False):
         raise SafetyError(cloud_trash.CHANGED)
 
 
-def provider_checksum(stamp):
-    hashes = stamp[5]
-    for algorithm, length in (('sha256', 64), ('sha1', 40), ('md5', 32)):
-        value = hashes.get(algorithm) if isinstance(hashes, dict) else None
-        if isinstance(value, str) and re.fullmatch(r'[a-fA-F0-9]{' + str(length) + '}', value):
-            return algorithm, value.lower()
-    return None, None
-
-
 def snapshot(path, *, limit=LIMIT, minimum=1, algorithm='sha256', check=None, error=EXPORT_FAILED):
     if is_link(path) or not stat.S_ISREG(path.lstat().st_mode):
         raise SafetyError(error)
-    digest = hashlib.new(algorithm, usedforsecurity=(algorithm == 'sha256'))
+    digest = cloud_checksums.new_digest(algorithm)
     size = 0
     with path.open('rb') as stream:
         for block in iter(lambda: stream.read(min(1024**2, limit - size + 1)), b''):
@@ -198,7 +189,7 @@ def export(selection, target, cancel, check):
                 if process.poll() is None:
                     process.kill()
                     process.wait()
-        algorithm, expected = provider_checksum(stamp) if not native else (None, None)
+        algorithm, expected = cloud_checksums.provider_checksum(stamp) if not native else (None, None)
         proof = snapshot(staged, limit=limit, minimum=1 if native else limit,
                          algorithm=algorithm or 'sha256', check=check)
         if expected is not None and proof[algorithm] != expected:

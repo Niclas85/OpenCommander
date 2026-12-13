@@ -10,7 +10,7 @@ import re
 import subprocess
 import time
 
-from . import rclone_runtime
+from . import cloud_checksums, rclone_runtime
 from .desktop import host_environment
 from .cloud_listing import CloudError, provider_error
 
@@ -93,14 +93,14 @@ def server_digest(engine, path, size, timeout=20):
                 raise provider_error(error)
             try:
                 row = json.loads(output)
-                digest = row.get('Hashes', {}).get('sha256', '')
-                valid = row.get('IsDir') is False and row.get('Size') == size and re.fullmatch(r'[0-9a-fA-F]{64}', digest)
+                digest = cloud_checksums.checksum_value(row.get('Hashes'), 'sha256')
+                valid = row.get('IsDir') is False and row.get('Size') == size and digest is not None
             except (ValueError, TypeError, AttributeError):
                 return None
             # A concurrent local write makes the remote proof insufficient.
             if any(os.path.lexists(item) for item in guard):
                 return None
-            return digest.lower() if valid else None
+            return digest if valid else None
         finally:
             if process.poll() is None:
                 process.kill()

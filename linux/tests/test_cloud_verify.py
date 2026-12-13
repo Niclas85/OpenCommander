@@ -30,17 +30,18 @@ def test_pending_or_present_local_cache_never_allows_remote_proof(tmp_path, monk
     assert cloud_verify.evicted_target(path) is None
 
 
-@pytest.mark.parametrize('value', ['valid', 'missing', 'wrong_size', 'directory'])
+@pytest.mark.parametrize('value', ['valid', 'valid_rclone', 'missing', 'wrong_size', 'directory'])
 def test_server_proof_requires_exact_size_regular_file_and_sha256(tmp_path, monkeypatch, value):
     engine = FileEngine(tmp_path / 'state')
     digest = hashlib.sha256(b'fixture').hexdigest()
+    key = 'SHA-256' if value == 'valid_rclone' else 'sha256'
     row = dict(IsDir=value == 'directory', Size=8 if value == 'wrong_size' else 7,
-               Hashes={} if value == 'missing' else {'sha256':digest})
+               Hashes={} if value == 'missing' else {key: digest})
     script = tmp_path / 'rclone';script.write_text('#!/usr/bin/python3\nprint('+repr(json.dumps(row))+')\n');script.chmod(0o700)
     profile = dict(config_path=str(tmp_path / 'config'), remote_base='gdrive:')
     monkeypatch.setattr(cloud_verify, 'evicted_target', lambda path: (profile, 'saved.jpg', (tmp_path / 'missing_meta',)))
     monkeypatch.setattr(cloud_verify.rclone_runtime, 'binary', lambda: str(script))
-    assert cloud_verify.server_digest(engine, tmp_path / 'saved.jpg', 7) == (digest if value == 'valid' else None)
+    assert cloud_verify.server_digest(engine, tmp_path / 'saved.jpg', 7) == (digest if value.startswith('valid') else None)
 
 
 def test_server_proof_can_be_cancelled_before_network(tmp_path, monkeypatch):

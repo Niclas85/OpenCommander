@@ -13,6 +13,7 @@ import stat
 import tempfile
 import time
 
+from . import cloud_checksums
 from .operations import (Cancelled, ConflictChanged, SafetyError, exists, selected_roots,
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot)
 from .transfer_store import mount_identity, same_volume, verify_drop
@@ -34,28 +35,40 @@ def open_regular(path, flags):
     return fd
 
 
-def digest_file(engine, path, resuming=False):
-    digest = hashlib.sha256()
+def copy_digests(algorithm):
+    digests = {'sha256': hashlib.sha256()}
+    if algorithm and algorithm != 'sha256':
+        digests[algorithm] = cloud_checksums.new_digest(algorithm)
+    return digests
+
+
+def digest_file(engine, path, resuming=False, provider=None):
+    digests = copy_digests(provider[0] if provider else None)
     with os.fdopen(open_regular(path, os.O_RDONLY), 'rb') as stream:
         while True:
             engine.check_cancel()
             block = stream.read(1024 * 1024)
             if not block:
-                return digest.hexdigest()
-            digest.update(block)
+                break
+            for digest in digests.values():
+                digest.update(block)
             if resuming:
                 engine.transfer_metrics['resume_bytes_checked'] += len(block)
                 engine.report_transfer('resuming', path.name)
+    if provider is not None and digests[provider[0]].hexdigest() != provider[1]:
+        from .cloud_trash import CHANGED
+        raise SafetyError(CHANGED)
+    return digests['sha256'].hexdigest()
 
 
-def verify_saved_file(engine, target, size, expected):
+def verify_saved_file(engine, target, size, expected, *, provider=None):
     engine.transfer_metrics.pop('verification_source', None)
     baseline = engine.transfer_metrics['resume_bytes_checked']
     try:
-        if target.lstat().st_size != size or digest_file(engine, target, resuming=True) != expected:
+        if target.lstat().st_size != size or digest_file(engine, target, resuming=True, provider=provider) != expected:
             raise SafetyError(f'Zwischenstand geändert / Partial copy changed: {target}')
     except OSError as error:
-        if error.errno != errno.EIO:
+        if error.errno != errno.EIO or (provider is not None and provider != ('sha256', expected)):
             raise
         from .cloud_verify import server_digest
         engine.check_cancel()
@@ -107,14 +120,14 @@ def copy_file(engine, source, target):
         raise SafetyError(CHANGED)
     algorithm = expected = None
     if binding is not None:
-        from .google_documents import provider_checksum, require_type
+        from .google_documents import require_type
         from .cloud_trash import CHANGED
         stamp = binding['stamp']
         if cloud_version is None:
             require_type(stamp, native=False)
         if not stat.S_ISREG(info.st_mode) or is_link(source) or info.st_size != stamp[3]:
             raise SafetyError(CHANGED)
-        algorithm, expected = provider_checksum(stamp)
+        algorithm, expected = cloud_checksums.provider_checksum(stamp)
     elif export_proof is not None:
         algorithm, expected = 'sha256', export_proof['sha256']
     current = signature(info)
@@ -152,12 +165,16 @@ def copy_file(engine, source, target):
         engine.copy_metadata(source, target)
     elif stat.S_ISREG(info.st_mode):
         if saved['complete']:
-            if expected is not None and saved.get('provider_digest') != expected:
-                raise SafetyError(CHANGED)
-            verify_saved_file(engine, target, info.st_size, saved['digest'])
+            # Older journals may lack proof for a provider checksum that this
+            # version now recognizes. Verify the staged bytes without rewriting.
+            pending_proof = ((algorithm, expected) if expected is not None and
+                             (saved.get('provider_algorithm') != algorithm or saved.get('provider_digest') != expected)
+                             else None)
+            verify_saved_file(engine, target, info.st_size, saved['digest'], provider=pending_proof)
+            if pending_proof is not None:
+                saved.update(provider_algorithm=algorithm, provider_digest=expected)
         else:
-            algorithms = ('sha256', algorithm) if algorithm and algorithm != 'sha256' else ('sha256',)
-            digests = {name: hashlib.new(name, usedforsecurity=(name == 'sha256')) for name in algorithms}
+            digests = copy_digests(algorithm)
             offset = 0
             with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
                 if exists(target):
@@ -212,7 +229,7 @@ def copy_file(engine, source, target):
                                              getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0), 0o600)
                             else:
                                 fd = open_regular(target, os.O_WRONLY | os.O_TRUNC)
-                            digests = {name: hashlib.new(name, usedforsecurity=(name == 'sha256')) for name in algorithms}
+                            digests = copy_digests(algorithm)
                             offset = 0
                             engine.compatibility_warnings.add(
                                 'rclone: Unvollständige Datei beim Fortsetzen neu geschrieben; fertige Dateien erhalten / '
@@ -236,7 +253,7 @@ def copy_file(engine, source, target):
             if expected is not None:
                 if digests[algorithm].hexdigest() != expected:
                     raise SafetyError(CHANGED)
-                saved['provider_digest'] = expected
+                saved.update(provider_algorithm=algorithm, provider_digest=expected)
     else:
         raise SafetyError(f'Unsupported file: {source}')
     if signature(source.lstat()) != current:

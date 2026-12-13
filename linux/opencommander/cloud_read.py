@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import time
 
-from . import cloud_trash, google_documents
+from . import cloud_checksums, cloud_trash, google_documents
 from .external_cloud import remote_for, root_for
 from .operations import Cancelled, SafetyError
 
@@ -140,7 +140,7 @@ def download(version, target, cancel, report=lambda *_: None, *, prefix=None, ti
     if target.stat().st_size != size:
         raise SafetyError(cloud_trash.CHANGED)
     if full:
-        algorithm, expected = google_documents.provider_checksum(stamp)
+        algorithm, expected = cloud_checksums.provider_checksum(stamp)
         if expected is not None:
             proof = google_documents.snapshot(target, limit=size, minimum=size, algorithm=algorithm,
                                               check=check, error=error)
