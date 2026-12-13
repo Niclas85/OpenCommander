@@ -93,6 +93,47 @@ def test_dropbox_rename_posts_ids_and_namespace_to_the_fixed_endpoint(monkeypatc
                        'Dropbox-API-Path-Root': '{".tag":"namespace_id","namespace_id":"42"}'}), 'closed']
 
 
+@pytest.mark.parametrize(('status', 'result'), [(200, 0), (200, 2004), (200, 5000), (302, None)])
+def test_pcloud_only_routes_folder_rename_to_the_regional_provider(monkeypatch, status, result):
+    from opencommander import pcloud_batch_rename as pcloud
+
+    calls = []
+
+    class Response:
+        def read(self, limit):
+            assert status == 200 and limit == 16 * 1024 ** 2 + 1
+            return json.dumps(dict(result=result, metadata=dict(folderid=31))).encode()
+
+    class Connection:
+        def __init__(self, host, timeout):
+            assert host == 'eapi.pcloud.com' and timeout == 15
+
+        def request(self, method, path, *, headers):
+            calls.append((method, path, headers))
+
+        def getresponse(self):
+            response = Response()
+            response.status = status
+            return response
+
+        def close(self):
+            calls.append('closed')
+
+    monkeypatch.setattr(pcloud.http.client, 'HTTPSConnection', Connection)
+    args = ('eapi.pcloud.com', 'fixture_bearer', 'renamefolder')
+    kwargs = dict(folderid=31, tofolderid=21, toname='Neu & Büro')
+    if result == 0:
+        assert pcloud.request(*args, **kwargs)['metadata']['folderid'] == 31
+    else:
+        with pytest.raises(pcloud.Rejected if result == 2004 else SafetyError) as error:
+            pcloud.request(*args, **kwargs)
+        assert 'fixture_bearer' not in str(error.value)
+    with pytest.raises(SafetyError):
+        pcloud.request('eapi.pcloud.com', 'fixture_bearer', 'renamefile', **kwargs)
+    assert calls == [('POST', '/renamefolder?folderid=31&tofolderid=21&toname=Neu+%26+B%C3%BCro',
+                      {'Authorization': 'Bearer fixture_bearer', 'Accept': 'application/json'}), 'closed']
+
+
 def main_fixture(tmp_path, kind='drive'):
     profile = dict(id='oc_test', kind=kind, name='Test cloud')
     return SimpleNamespace(state_dir=tmp_path, online_profiles=[profile], language='de', closing=False), profile

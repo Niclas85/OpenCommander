@@ -1,10 +1,11 @@
 """Common preview and history checks for provider-backed batch renames."""
 from dataclasses import dataclass
 from pathlib import Path
+import uuid
 
 from . import cloud_targets, cloud_tools, cloud_trash, commander_tools
 from .external_cloud import remote_for, root_for
-from .operations import SafetyError
+from .operations import Cancelled, SafetyError
 
 
 @dataclass(frozen=True)
@@ -13,6 +14,10 @@ class Plan:
     scope: dict
     account: list
     rows: tuple
+
+
+class Rejected(SafetyError):
+    """The provider refused the mutation before applying it."""
 
 
 def listed_stamp(names, name):
@@ -88,3 +93,65 @@ def remove_record(engine, operation, record):
         except Exception:
             operation['records'].insert(index, record)
             raise
+
+
+def publish_staged(engine, operation, session, row, field):
+    engine.check_cancel()
+    name = row.destination.name
+    stage = '.OpenCommander-Rename-' + uuid.uuid4().hex if cloud_targets.key(row.source.name) == cloud_targets.key(name) else None
+    proof = dict(scope=session.scope, account=session.binding, parent=session.parent, original=row.before,
+                 confirmed=row.before, tree=row.tree, stage=stage, destination=name)
+    record = append_record(engine, operation, row, field, proof)
+    try:
+        if stage:
+            move_step(engine, session, proof, stage)
+        move_step(engine, session, proof, name)
+    except SafetyError:
+        if proof['confirmed'] == row.before and 'pending' not in proof:
+            remove_record(engine, operation, record)
+        raise
+
+
+def move_step(engine, session, proof, name):
+    if session.folder_id() != proof['parent']:
+        raise SafetyError(cloud_trash.CHANGED)
+    current = session.item(proof['original']['id'])
+    if current != proof['confirmed']:
+        raise SafetyError(cloud_trash.CHANGED)
+    session.verify_content(current, proof['original'], proof['tree'])
+    engine.check_cancel()
+    proof['pending'] = name
+    engine.save()
+    try:
+        after = session.move(current, name)
+    except (Rejected, Cancelled):
+        del proof['pending']
+        engine.save()
+        raise
+    session.require_location(after, name)
+    session.verify_content(after, proof['original'], proof['tree'])
+    proof['confirmed'] = after
+    del proof['pending']
+    engine.save()
+
+
+def restore_staged(engine, operation, record, session, proof, unconfirmed):
+    before = proof['original']
+    if session.binding != proof['account'] or session.parent != proof['parent']:
+        raise SafetyError(cloud_trash.CHANGED)
+    current = session.item(before['id'])
+    session.verify_content(current, before, proof['tree'])
+    if pending := proof.get('pending'):
+        if current == proof['confirmed']:
+            raise SafetyError(unconfirmed)
+        session.require_location(current, pending)
+        proof['confirmed'] = current
+        del proof['pending']
+        engine.save()
+    elif current != proof['confirmed']:
+        raise SafetyError(cloud_trash.CHANGED)
+    if current['name'] != before['name']:
+        if proof['stage'] and current['name'] == proof['destination']:
+            move_step(engine, session, proof, proof['stage'])
+        move_step(engine, session, proof, before['name'])
+    remove_record(engine, operation, record)

@@ -7,20 +7,16 @@ import json
 from pathlib import Path
 import re
 import time
-import uuid
 
 from . import cloud_checksums, cloud_rename, cloud_targets, cloud_trash, commander_tools
-from .operations import Cancelled, SafetyError
+from .cloud_rename import Rejected
+from .operations import SafetyError
 
 
 UNCONFIRMED = ('Dropbox-Umbenennung nicht bestätigt. Historie und Rückgängig prüfen. / '
                'Dropbox rename unconfirmed. Check History and Undo.')
 ROUTES = {'users/get_current_account', 'files/get_metadata', 'files/list_folder', 'files/list_folder/continue', 'files/move_v2'}
 RESERVED = {'.dropbox', '.dropbox.attr', '.ds_store', 'desktop.ini', 'thumbs.db'}
-
-
-class Rejected(SafetyError):
-    """An explicit Dropbox rejection before the requested change was applied."""
 
 
 def request(token, route, data, root=None):
@@ -147,6 +143,15 @@ class Session:
                                                      'to_path': (self.parent or '') + '/' + component(name),
                                                      'autorename': False, 'allow_ownership_transfer': False}).get('metadata'))
 
+    def verify_content(self, current, before, tree):
+        if current['id'] != before['id'] or current['folder'] != before['folder']:
+            raise SafetyError(cloud_trash.CHANGED)
+        if current['folder']:
+            if self.tree(current) != tree:
+                raise SafetyError(cloud_trash.CHANGED)
+        elif any(current[key] != before[key] for key in ('size', 'modified', 'content')):
+            raise SafetyError(cloud_trash.CHANGED)
+
     def tree(self, folder):
         prefix = folder['path'] + '/'
         route, data = 'files/list_folder', dict(path=folder['id'], recursive=True, limit=500)
@@ -224,16 +229,6 @@ def preview(main, profile, entries, rule, cancel, report):
     return cloud_rename.Plan(profile['id'], scope, [*session.binding, session.parent], tuple(result))
 
 
-def verify_content(session, current, before, tree):
-    if current['id'] != before['id'] or current['folder'] != before['folder']:
-        raise SafetyError(cloud_trash.CHANGED)
-    if current['folder']:
-        if session.tree(current) != tree:
-            raise SafetyError(cloud_trash.CHANGED)
-    elif any(current[key] != before[key] for key in ('size', 'modified', 'content')):
-        raise SafetyError(cloud_trash.CHANGED)
-
-
 def apply(main, engine, plan):
     if not plan.rows:
         return
@@ -246,76 +241,18 @@ def apply(main, engine, plan):
         cloud_rename.verify_selection(names, row)
         if session.item(row.before['id']) != row.before:
             raise SafetyError(cloud_trash.CHANGED)
-        verify_content(session, row.before, row.before, row.tree)
+        session.verify_content(row.before, row.before, row.tree)
     operation = engine.begin('multi_rename')
     try:
         for row in plan.rows:
-            publish(engine, operation, session, row)
+            cloud_rename.publish_staged(engine, operation, session, row, 'dropbox_rename')
     finally:
         engine.finish(operation)
 
 
-def publish(engine, operation, session, row):
-    engine.check_cancel()
-    name = row.destination.name
-    stage = '.OpenCommander-Rename-' + uuid.uuid4().hex if cloud_targets.key(row.source.name) == cloud_targets.key(name) else None
-    proof = dict(scope=session.scope, account=session.binding, parent=session.parent, original=row.before, confirmed=row.before,
-                 tree=row.tree, stage=stage, destination=name)
-    record = cloud_rename.append_record(engine, operation, row, 'dropbox_rename', proof)
-    try:
-        if stage:
-            move_step(engine, session, proof, stage)
-        move_step(engine, session, proof, name)
-    except SafetyError:
-        if proof['confirmed'] == row.before and 'pending' not in proof:
-            cloud_rename.remove_record(engine, operation, record)
-        raise
-
-
-def move_step(engine, session, proof, name):
-    if session.folder_id() != proof['parent']:
-        raise SafetyError(cloud_trash.CHANGED)
-    current = session.item(proof['original']['id'])
-    if current != proof['confirmed']:
-        raise SafetyError(cloud_trash.CHANGED)
-    verify_content(session, current, proof['original'], proof['tree'])
-    engine.check_cancel()
-    proof['pending'] = name
-    engine.save()
-    try:
-        after = session.move(current, name)
-    except (Rejected, Cancelled):
-        del proof['pending']
-        engine.save()
-        raise
-    session.require_location(after, name)
-    verify_content(session, after, proof['original'], proof['tree'])
-    proof['confirmed'] = after
-    del proof['pending']
-    engine.save()
-
-
 def restore(engine, operation, record):
     proof = record['dropbox_rename']
-    before = proof['original']
     # Refresh the existing login through the provider backend before reading its token.
     cloud_targets.listing(proof['scope'], engine.cancel)
     session = Session(proof['scope'], engine.check_cancel)
-    if session.binding != proof['account'] or session.parent != proof['parent']:
-        raise SafetyError(cloud_trash.CHANGED)
-    current = session.item(before['id'])
-    verify_content(session, current, before, proof['tree'])
-    if pending := proof.get('pending'):
-        if current == proof['confirmed']:
-            raise SafetyError(UNCONFIRMED)
-        session.require_location(current, pending)
-        proof['confirmed'] = current
-        del proof['pending']
-        engine.save()
-    elif current != proof['confirmed']:
-        raise SafetyError(cloud_trash.CHANGED)
-    if current['name'] != before['name']:
-        if proof['stage'] and current['name'] == proof['destination']:
-            move_step(engine, session, proof, proof['stage'])
-        move_step(engine, session, proof, before['name'])
-    cloud_rename.remove_record(engine, operation, record)
+    cloud_rename.restore_staged(engine, operation, record, session, proof, UNCONFIRMED)

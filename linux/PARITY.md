@@ -576,9 +576,25 @@ Festplatte und stellt den ursprünglichen Namen wieder her. Ein noch nicht
 bestätigter Schritt bleibt zur Prüfung in der Historie. Auf dem Mac
 bestanden je 31 ausgewählte Qt-Tests der Linux- und der gemeinsamen
 Windows-Sammlung sowie insgesamt 154 Tests für Cloud-Aktionen,
-HTTP-Transport und Anbieterlisten. Die Live-Abnahme, Dropbox-Paper-Exporte
-sowie direkte Umbenennungen in iCloud und pCloud stehen aus.
+HTTP-Transport und Anbieterlisten. Die Live-Abnahme und Dropbox-Paper-Exporte
+stehen aus.
 [Dropbox Move v2](https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/files/move-v-2)
+
+Mehrfach-Umbenennen von pCloud-Ordnern nutzt die Ordner-ID, den geprüften
+Zielordner und eine Inhaltsprüfung vor dem Anwenden und vor Rückgängig.
+Belegte Zielnamen werden vom Ordner-Endpunkt zurückgewiesen. Auch in pCloud
+bleibt ein Zwischenschritt bei reinen Gross-/Kleinschreibungsänderungen nach
+einem Antwortverlust über die gespeicherte Historie wiederherstellbar.
+Die Qt-Tests simulieren pCloud EU mit verschachtelten Ordnern, Kontowechsel,
+spätem Namenskonflikt, Antwortverlust und später geänderten Ordnerinhalten.
+Auf dem Mac bestanden je 38 ausgewählte Qt-Tests der Linux- und der
+gemeinsamen Windows-Sammlung sowie insgesamt 162 Tests für Cloud-Aktionen,
+HTTP-Transport und Anbieterlisten. Der direkte Datei-Endpunkt kann bei einem
+inzwischen belegten Ziel die bestehende Datei ersetzen und die beiden
+Versionsverläufe zusammenführen. Der Dialog meldet diese Einschränkung vor einer Änderung im
+Stapel. pCloud-Dateien, direktes Umbenennen in iCloud und die Live-Abnahme
+am Linux-Paket bleiben offen.
+[pCloud-API für Ordner](https://docs.pcloud.com/methods/folder/renamefolder.html), [pCloud-API für Dateien](https://docs.pcloud.com/methods/file/renamefile.html)
 
 Die Drag-and-drop-Auswahl umfasste auf macOS 31 Linux-Quelltests und 29 Tests
 der gemeinsamen Windows-Sammlung. Die Testadapter nutzten die lokale

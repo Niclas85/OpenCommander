@@ -4972,6 +4972,137 @@ def test_dropbox_multi_rename_in_dialog_and_history(window, app, monkeypatch, sc
     assert document['content_hash'] == 'a' * 64 and not root.exists()
 
 
+@pytest.mark.parametrize('scenario', ['success', 'collision', 'changed_descendant', 'changed_account',
+                                      'case_lost_reply', 'mixed_file_selection', 'changed_before_undo'])
+def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenario):
+    from copy import deepcopy
+    from opencommander import cloud_trash, online_ui, pcloud_batch_rename as pcloud, ui
+    from opencommander.operations import FileEngine, SafetyError
+
+    pane = window.active
+    profile = dict(id='oc_pcloud', kind='pcloud', name='pCloud EU', remote_directory='Team')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    directory = root / 'Week'
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+
+    def write_token(token):
+        config.write_text('[oc_pcloud]\ntype = pcloud\nhostname = eapi.pcloud.com\nroot_folder_id = d9\n'
+                          'token = {"access_token":"' + token + '"}\n')
+
+    write_token('fixture_original_bearer')
+    parent, account = 21, [42]
+    folders = {identifier: dict(id='d' + str(identifier), folderid=identifier, parentfolderid=above,
+                                name=name, isfolder=True)
+               for identifier, above, name in ((9, 0, 'Start'), (20, 9, 'Team'), (parent, 20, 'Week'),
+                                                (30, parent, 'Archive'), (31, parent, 'Work'), (32, 31, 'Nested'))}
+    nested = dict(id='f101', fileid=101, parentfolderid=32, name='Contents.txt', isfolder=False,
+                  size=5, hash=2**63 + 7, modified='Sat, 12 Dec 2026 10:20:00 +0000')
+    top = dict(id='f102', fileid=102, parentfolderid=parent, name='Keep.txt', isfolder=False,
+               size=4, hash=6, modified=nested['modified'])
+    moves = []
+
+    def api_folder(identifier, recursive):
+        children = [item['folderid'] for item in folders.values() if item['parentfolderid'] == identifier]
+        contents = [api_folder(child, True) if recursive else folders[child] for child in children]
+        contents.extend(item for item in (top, nested) if item['parentfolderid'] == identifier)
+        return dict(folders[identifier], contents=contents)
+
+    def display_rows(identifier):
+        return [dict(Name=row['name'], Path=row['name'], ID=row['id'], IsDir=row['isfolder'], Size=row.get('size', -1))
+                for row in api_folder(identifier, False)['contents']]
+
+    def query(command, *_args, **_kwargs):
+        if command[-1] == 'oc_pcloud:Team':
+            return display_rows(20)
+        assert command[-1] == 'oc_pcloud:Team/Week'
+        return display_rows(parent)
+
+    def api(host, token, route, **parameters):
+        assert host == 'eapi.pcloud.com' and token in ('fixture_original_bearer', 'fixture_new_bearer')
+        if route == 'userinfo':
+            return dict(result=0, userid=account[0])
+        identifier = parameters['folderid']
+        if route == 'listfolder':
+            return dict(result=0, metadata=deepcopy(api_folder(identifier, parameters.get('recursive') == 1)))
+        assert route == 'renamefolder' and parameters['tofolderid'] == parent
+        name = parameters['toname']
+        if scenario == 'collision' and name == '002-Work':
+            folders[100] = dict(id='d100', folderid=100, parentfolderid=parent, name=name, isfolder=True)
+        if any(row['name'].casefold() == name.casefold() for row in api_folder(parent, False)['contents']):
+            raise pcloud.Rejected(cloud_trash.CHANGED)
+        moves.append((identifier, name))
+        folders[identifier]['name'] = name
+        if scenario == 'case_lost_reply' and len(moves) == 1:
+            raise SafetyError(pcloud.UNCONFIRMED)
+        return dict(result=0, metadata=deepcopy(folders[identifier]))
+
+    monkeypatch.setattr(pcloud, 'request', api)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    remote = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == directory or remote(path))
+    pane.navigate(directory, reconnect=False)
+    original = {'Archive', 'Work', 'Keep.txt'}
+    wait(app, lambda: {entry.name for entry in pane.model.entries} == original)
+    for index in range(pane.proxy.rowCount()):
+        item = pane.proxy.index(index, 0)
+        entry = pane.entry_at(item)
+        if entry.directory or scenario == 'mixed_file_selection':
+            pane.table.selectionModel().select(item, QItemSelectionModel.Select | QItemSelectionModel.Rows)
+    window.show_tools('rename')
+    dialog = window.tools_dialog
+    if scenario == 'case_lost_reply':
+        dialog.find.setText('Work')
+        dialog.replacement.setText('work')
+    else:
+        dialog.pattern.setText('[C]-[N][E]')
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert not moves and not root.exists()
+    if scenario == 'mixed_file_selection':
+        assert not dialog.apply_button.isEnabled() and dialog.status.text() == pcloud.FILES_UNSUPPORTED
+        assert not window.engine.history and top['name'] == 'Keep.txt'
+        return
+    assert dialog.apply_button.isEnabled(), dialog.status.text()
+    expected = 'Work → work' if scenario == 'case_lost_reply' else 'Archive → 001-Archive'
+    assert dialog.results.index(0, 0).data(Qt.AccessibleTextRole) == expected + '\npCloud EU:/Week'
+    if scenario == 'changed_descendant':
+        nested['hash'] += 1
+    elif scenario == 'changed_account':
+        account[0] += 1
+    else:
+        write_token('fixture_new_bearer')
+    result = QSignalSpy(window.operation_finished)
+    dialog.apply_button.click()
+    wait(app, lambda: result.count() == 1 and not pane.loading_bar.isVisible())
+    assert {entry.name for entry in pane.model.entries} == {row['Name'] for row in display_rows(parent) if not row['Name'].startswith('.')}
+    if scenario in ('changed_descendant', 'changed_account'):
+        assert cloud_trash.CHANGED in str(result.at(0)[0]) and not moves and not window.engine.history
+        return
+    [operation] = window.engine.history
+    if scenario in ('collision', 'case_lost_reply'):
+        assert result.at(0)[0] is not None and len(operation['records']) == 1
+    else:
+        assert result.at(0)[0] is None and len(operation['records']) == 2
+    saved = window.engine.history_file.read_text()
+    assert all(token not in saved for token in ('fixture_original_bearer', 'fixture_new_bearer'))
+    if scenario == 'case_lost_reply':
+        assert moves[0][1].startswith('.OpenCommander-Rename-')
+        window.engine = FileEngine(window.state_dir)
+        window.reload_history()
+    if scenario == 'changed_before_undo':
+        nested['hash'] += 1
+    window.actions['undo'].trigger()
+    wait(app, lambda: result.count() == 2 and not pane.loading_bar.isVisible())
+    if scenario == 'changed_before_undo':
+        assert cloud_trash.CHANGED in str(result.at(1)[0]) and len(moves) == 2 and window.engine.history
+        return
+    assert result.at(1)[0] is None and not window.engine.history
+    assert {entry.name for entry in pane.model.entries} == original | ({'002-Work'} if scenario == 'collision' else set())
+    assert nested['parentfolderid'] == 32 and nested['hash'] == 2**63 + 7
+
+
 def test_search_uses_lazy_rows_and_clears_results_when_the_query_changes(window, app, monkeypatch):
     from opencommander import commander_tools
     from opencommander.filesystem import Entry
