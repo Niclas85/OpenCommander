@@ -618,3 +618,10 @@ Beim vorigen Lauf fiel der Fortschritt während einer zweiten Kontrollrunde von 
 Die separat gestartete Windows-EXE `ddcd924` stellte einen leeren iCloud-Ordner aus einem gespeicherten OpenCommander-Wiederherstellungseintrag am ursprünglichen Ort wieder her. Eine unabhängige Anbieterabfrage bestätigte den exakten Namen und den leeren Inhalt. Bei einem zweiten Ordner belegte eine neue Datei den ursprünglichen Pfad. Rückgängig meldete den belegten Originalort und erhielt sowohl den leeren Wiederherstellungsordner als auch die Prüfsummen der Ersatzdatei und der separaten Kontrolldatei.
 
 Die Testfenster wurden geschlossen und der isolierte Cloud-Testordner entfernt. Die 38 gezielten Windows-Tests bestanden. Der Anbieter-Papierkorb «Zuletzt gelöscht» gehört zum separaten Build-708-Fall. [Prüfbeleg](../evidence/windows-goal-local/reg-xp-147-live-icloud-empty-undo-ddcd924.json)
+
+
+### 708-TRASH-ICLOUD – Lokalisierte Bestätigung in der Windows-EXE
+
+Bei deutscher App-Sprache zeigte der Anbieter-Dialog in `ddcd924` die englischen Tasten «Yes» und «No». Die entpackte EXE `949c0f2` zeigt «In den Papierkorb legen» und «Abbrechen» und nennt iCloud Drive sowie den ausgewählten Dateinamen. «Abbrechen» ist die Standardaktion und schliesst den Dialog auch per Escape. Der Live-Abbruch liess alle Pfade und Inhalte des eigenen iCloud-Testordners sowie das lokale Ziel unverändert und erzeugte keinen Löschbeleg. Beide Testfenster wurden geschlossen und beide separaten Cloud-Testordner entfernt.
+
+Die Anbieteraktion selbst ist durch den früheren nativen Lauf belegt. Die Bestätigung des Löschens im aktuellen Paket und die Wiederherstellung unter «Zuletzt gelöscht» bleiben offen. iCloud.com verlangte eine Anmeldung. 204 gezielte Windows-Tests bestanden. [Prüfbeleg](../evidence/windows-goal-local/windows-708-icloud-trash-dialog-949c0f2.json) · [Windows-ZIP](../../build/qa-provider-trash-dialog-949c0f2/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-provider-trash-dialog-949c0f2/artifacts/SHA256SUMS)

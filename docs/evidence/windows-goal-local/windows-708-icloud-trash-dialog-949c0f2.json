@@ -1,0 +1,48 @@
+{
+  "variant": "708-TRASH-ICLOUD",
+  "build": "Windows 0.3.25rc13 x64",
+  "commit": "949c0f2",
+  "exe_sha256": "7fd191170bddc469145984cf34cca49dc2ee60b04ff42a368139f5e9bb308c64",
+  "cancel_preserved_provider_paths": true,
+  "provider_receipts": 0,
+  "local_target_unchanged": true,
+  "provider_confirmation_default_cancel": true,
+  "test_window_closed": true,
+  "test_cloud_root_removed": true,
+  "original_profile_unmodified": true,
+  "targeted_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "204",
+    "time": "28.445",
+    "timestamp": "2026-12-13T17:22:52.839819+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "visible_de": {
+    "previous_buttons": [
+      "Yes",
+      "No"
+    ],
+    "corrected_buttons": [
+      "In den Papierkorb legen",
+      "Abbrechen"
+    ],
+    "destination": "iCloud Drive",
+    "confirmation_shows_test_filename": true
+  },
+  "covered": "Provider dialog opened and cancelled in the packaged Windows EXE against a live iCloud test folder.",
+  "remaining": {
+    "new_build_live_delete": "The live confirmation was cancelled while per-action confirmation was pending.",
+    "provider_restore": "iCloud.com requested sign-in. The separate Recently Deleted recovery remains open."
+  },
+  "package": {
+    "commit": "949c0f2",
+    "files": 677,
+    "zip_sha256": "a3d1a10bbd2e9bd90921165eeefe3d697bcf5ac677ad178b6d952e588d5926bf",
+    "zip_bytes": 115357082,
+    "exe_sha256": "7fd191170bddc469145984cf34cca49dc2ee60b04ff42a368139f5e9bb308c64",
+    "manifest_sha256": "a8335238e8701d12f3d3dedddf4081365940e16816f5bcb38b0da7c95f97c9e2"
+  }
+}
