@@ -98,6 +98,36 @@ class FakeFolderDrive(FakeDrive):
         return super().list_rows(selection, relative, *args)
 
 
+class FakeBatchDrive(FakeDrive):
+    def __init__(self, config, monkeypatch):
+        super().__init__(config, monkeypatch)
+        self.objects = {'google_native_id': self.document}
+        for identifier, title, mime in [('project_folder', 'Projekt', 'application/vnd.google-apps.folder'),
+                                        ('regular_file', 'Bericht.txt', 'text/plain')]:
+            self.objects[identifier] = dict(self.document, id=identifier, title=title, mimeType=mime)
+        self.extra_rows = []
+
+    def list_rows(self, selection, relative, *args):
+        if not relative:
+            return super().list_rows(selection, relative, *args)
+        result = []
+        for item in self.objects.values():
+            if item['parents'][0]['id'] != self.folders[relative]:
+                continue
+            kind = item['mimeType']
+            native = kind == 'application/vnd.google-apps.document'
+            folder = kind == 'application/vnd.google-apps.folder'
+            title = item['title'] + ('.docx' if native else '')
+            result.append(dict(Name=title, Path=title, ID=item['id'], Size=-1 if native or folder else 4,
+                               IsDir=folder, ModTime=item['modifiedDate']))
+        return result + self.extra_rows
+
+    def request(self, token, resource, query, body=None, etag=None):
+        if resource != 'about':
+            self.document = self.objects[resource.removeprefix('files/')]
+        return super().request(token, resource, query, body, etag)
+
+
 @pytest.fixture
 def native_drive(tmp_path, monkeypatch):
     drive = FakeDrive(tmp_path / 'drive.conf', monkeypatch)

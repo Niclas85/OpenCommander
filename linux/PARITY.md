@@ -531,6 +531,25 @@ Die Mutationen verwendeten auf dem Mac den nativen No-replace-Aufruf
 Dauerhaftigkeit bei Stromausfall. Die native Linux- und Windows-Abnahme
 für diese Änderung ist offen.
 
+Bei direkt verbundenem Google Drive funktioniert Mehrfach-Umbenennen für
+Ordner, gewöhnliche Dateien und native Dokumente im selben Stapel. Die
+Vorschau zeigt den Cloud-Pfad und bindet jede Änderung an die Objekt-ID,
+die Revision und das Konto. Auch eingebundene Teilordner werden anhand ihrer
+Anbieterpfade geprüft. Änderungen an der Quelle, ein belegtes Ziel oder ein
+Kontowechsel seit der Vorschau stoppen den Stapel vor der ersten Änderung.
+Jede ausgeführte Umbenennung bleibt nach einem Abbruch in derselben Historie
+rückgängig machbar. Bei verlorener Anbieterantwort bleibt der gespeicherte
+Nachweis für die Prüfung durch Rückgängig erhalten. Die Dateiliste wird nach
+Anwenden und Rückgängig aktualisiert.
+
+Für TOOLS-05, TOOLS-07 und TOOLS-08 bestanden auf dem Mac je 13 ausgewählte
+Qt-Tests der Linux- und der gemeinsamen Windows-Sammlung mit simuliertem
+Google Drive. Weitere 94 Prüfungen der Werkzeuge und Drive-Aktionen bestanden
+mit dem macOS-Testadapter für exklusive Umbenennung. Je ein Test pro Sammlung
+wurde auf dem case-insensitiven Testvolume übersprungen. Die Live-Abnahme im
+Linux-Paket und direkte Anbieter-Umbenennungen ausserhalb von Google Drive
+stehen aus.
+
 Die Drag-and-drop-Auswahl umfasste auf macOS 31 Linux-Quelltests und 29 Tests
 der gemeinsamen Windows-Sammlung. Die Testadapter nutzten die lokale
 APFS-Identität und Darwin-No-replace-Rename. Echte temporäre Testdateien

@@ -1,5 +1,6 @@
 """Change Google Drive metadata and keep a recoverable revision."""
 import configparser
+from copy import copy
 from datetime import datetime
 import hashlib
 import http.client
@@ -87,10 +88,8 @@ class DriveSession:
         except (OSError, ValueError, TypeError, KeyError, AttributeError, configparser.Error):
             raise SafetyError('Google-Drive-Verbindung prüfen und gegebenenfalls erneut anmelden. / Check Google Drive sign-in.') from None
         self.token = access
-        self.selection = dict(selection, stamp=list(selection['stamp']))
         self.digest = digest
-        self.selection['stamp'][0] = self.digest
-        self.directory = self.selection['stamp'][2]
+        self.set_selection(selection)
         if cloud_trash.configuration_digest(path, selection['remote'], 'drive') != self.digest:
             raise SafetyError(cloud_trash.CHANGED)
         # Retain a scope and an account ID, never a token, in the user's history.
@@ -107,6 +106,18 @@ class DriveSession:
     @property
     def identity(self):
         return [self.scope, self.account, self.root, self.drive]
+
+    def set_selection(self, selection):
+        self.selection = dict(selection, stamp=[self.digest, *selection['stamp'][1:]])
+        self.directory = selection['stamp'][2] is True
+        self.native = not self.directory and selection['stamp'][3] == -1
+
+    def for_selection(self, selection):
+        if any(selection[key] != self.selection[key] for key in ('config', 'remote')):
+            raise SafetyError(cloud_trash.CHANGED)
+        session = copy(self)
+        session.set_selection(selection)
+        return session
 
     def fetch(self, resource, query, body=None, etag=None):
         self.engine.check_cancel()
@@ -142,11 +153,10 @@ class DriveSession:
         title, mime, current = row.get('title'), row.get('mimeType'), row.get('etag')
         modified, version = row.get('modifiedDate'), row.get('version')
         labels = row.get('labels')
-        expected_mime = (mime == MIME_PREFIX + 'folder' if self.directory else
-                         isinstance(mime, str) and mime.startswith(MIME_PREFIX) and
-                         mime not in (MIME_PREFIX + 'folder', MIME_PREFIX + 'shortcut'))
-        if (row.get('id') != identifier or not isinstance(title, str) or not isinstance(mime, str) or
-                not expected_mime or
+        expected_mime = isinstance(mime, str) and bool(mime) and (
+            mime == MIME_PREFIX + 'folder' if self.directory else
+            mime.startswith(MIME_PREFIX) == self.native and mime not in (MIME_PREFIX + 'folder', MIME_PREFIX + 'shortcut'))
+        if (row.get('id') != identifier or not isinstance(title, str) or not expected_mime or
                 not isinstance(current, str) or not re.fullmatch(r'"[!#-~]{1,1024}"', current) or
                 not isinstance(version, str) or not re.fullmatch(r'[0-9]{1,25}', version) or
                 not isinstance(modified, str) or not isinstance(labels, dict) or labels.get('trashed') is not False or
@@ -172,9 +182,14 @@ def matching(rows, name):
 def require_visible(session, relative, revision):
     parent, _, name = cloud_trash.relative_path(relative).rpartition('/')
     row = matching(session.siblings(parent), name)
+    require_listed_revision(session, row, name, session.parent(parent), revision)
+
+
+def require_listed_revision(session, row, name, parent, revision):
     if (not row or row.get('Name') != name or row.get('ID') != revision['id'] or
-            row.get('IsDir') is not session.directory or (not session.directory and row.get('Size') != -1) or
-            session.parent(parent) != revision['parent']):
+            row.get('IsDir') is not session.directory or
+            (not session.directory and row.get('Size') != session.selection['stamp'][3]) or
+            parent != revision['parent']):
         raise SafetyError(cloud_trash.CHANGED)
     try:
         listed = datetime.fromisoformat(row['ModTime'])
@@ -206,7 +221,7 @@ def change(session, before, title, parent):
 def observe(engine, selection):
     stamp = selection['stamp']
     directory = stamp[2] is True
-    google_documents.require_type(stamp, native=not directory, directory=directory)
+    google_documents.require_type(stamp, native=not directory and stamp[3] == -1, directory=directory)
     google_documents.verify(selection, engine.cancel, engine.check_cancel)
     session = DriveSession(selection, engine)
     if session.digest != stamp[0]:
@@ -221,23 +236,27 @@ def export_identity(engine, selection):
     return dict(selection=selection, identity=session.identity, before=before)
 
 
+def destination_title(session, before, source_name, name):
+    validate_component(name)
+    if not session.native:
+        if source_name != before['title']:
+            raise SafetyError(cloud_trash.CHANGED)
+        return name, ''
+    suffix = source_name.removeprefix(before['title'])
+    if (not source_name.startswith(before['title']) or not re.fullmatch(r'\.[A-Za-z0-9]{1,15}', suffix) or
+            not name.endswith(suffix) or len(name) <= len(suffix)):
+        raise SafetyError('Die Endung des Google-Exports muss erhalten bleiben. / Keep the Google export extension.')
+    return name[:-len(suffix)], suffix
+
+
 def relocate(engine, selection, source, target, target_relative, label, *, keep_both=False):
     session, before = observe(engine, selection)
     parent_path, _, name = cloud_trash.relative_path(target_relative).rpartition('/')
-    validate_component(name)
     if session.directory:
         origin = selection['relative']
         if parent_path == origin or parent_path.startswith(origin + '/'):
             raise SafetyError('Ziel liegt im Google-Quellordner. / Destination is inside the Google source folder.')
-        if source.name != before['title']:
-            raise SafetyError(cloud_trash.CHANGED)
-        suffix, title = '', name
-    else:
-        suffix = source.name.removeprefix(before['title'])
-        if (not source.name.startswith(before['title']) or not re.fullmatch(r'\.[A-Za-z0-9]{1,15}', suffix) or
-                not name.endswith(suffix) or len(name) <= len(suffix)):
-            raise SafetyError('Die Endung des Google-Exports muss erhalten bleiben. / Keep the Google export extension.')
-        title = name[:-len(suffix)]
+    title, suffix = destination_title(session, before, source.name, name)
     cloud_trash.relative_path(title)
     parent = session.parent(parent_path)
     if parent == before['id']:
@@ -258,22 +277,35 @@ def relocate(engine, selection, source, target, target_relative, label, *, keep_
         target_relative = '/'.join(filter(None, (parent_path, name)))
         cloud_trash.relative_path(target_relative)
     operation = engine.begin(label)
-    proof = dict(selection=selection, identity=session.identity, before=before, target_relative=target_relative,
-                 title=title, parent=parent)
-    record = dict(source=str(source), destination=str(target), kind='move', backup=None, snapshot=None,
-                  reverted=False, drive_relocation=proof)
     try:
-        with engine.history_lock:
-            operation['records'].append(record)
-            engine.save()
-        occupied = matching(session.siblings(parent_path), name)
-        if session.parent(parent_path) != parent or (occupied and occupied.get('ID') != before['id']):
-            raise SafetyError(cloud_trash.CHANGED)
-        proof['after'] = change(session, before, title, parent)
-        require_visible(session, target_relative, proof['after'])
+        publish_relocation(engine, operation, session, before, source, target, target_relative, title, parent)
         return operation
     finally:
         engine.finish(operation)
+
+
+def publish_relocation(engine, operation, session, before, source, target, target_relative, title, parent):
+    engine.check_cancel()
+    parent_path, _, name = target_relative.rpartition('/')
+    occupied = matching(session.siblings(parent_path), name)
+    if session.parent(parent_path) != parent or (occupied and occupied.get('ID') != before['id']):
+        raise SafetyError(cloud_trash.CHANGED)
+    engine.check_cancel()
+    proof = dict(selection=session.selection, identity=session.identity, before=before, target_relative=target_relative,
+                 title=title, parent=parent)
+    record = dict(source=str(source), destination=str(target), kind='move', backup=None, snapshot=None,
+                  reverted=False, drive_relocation=proof)
+    with engine.history_lock:
+        operation['records'].append(record)
+        try:
+            engine.save()
+        except Exception:
+            operation['records'].pop()
+            raise
+    proof['after'] = change(session, before, title, parent)
+    require_visible(session, target_relative, proof['after'])
+    with engine.history_lock:
+        engine.save()
 
 
 def verify_destination_scope(binding):

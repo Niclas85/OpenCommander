@@ -151,14 +151,20 @@ class Rename:
     identity: tuple
 
 
-def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digits=3):
+def local_rename_entry(path):
+    proof = identity(path)
+    return stat.S_ISDIR(proof[2]), proof
+
+
+def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digits=3, *,
+                inspect=local_rename_entry, available=rename_history.destination_available):
     paths = sorted(map(Path, paths), key=lambda path: path.name.casefold())
     if not paths or len(paths) > 10000 or start < 0 or not 1 <= digits <= 9:
         raise SafetyError('Ungültige Auswahl / Invalid selection or counter')
     result, seen = [], set()
     for number, path in enumerate(paths, start):
-        before = identity(path)
-        ext = '' if stat.S_ISDIR(before[2]) else path.suffix
+        directory, before = inspect(path)
+        ext = '' if directory else path.suffix
         stem = path.name[:-len(ext)] if ext else path.name
         values = {'N': stem, 'E': ext, 'C': str(number).zfill(digits)}
         name = re.sub(r'\[([NEC])\]', lambda match: values[match[1]], pattern)
@@ -173,7 +179,7 @@ def rename_plan(paths, pattern='[N][E]', find='', replacement='', start=1, digit
         if key in seen:
             raise SafetyError(f'Doppeltes Ziel / Duplicate destination: {name}')
         seen.add(key)
-        if name != path.name and not rename_history.destination_available(path, destination):
+        if name != path.name and not available(path, destination):
             raise SafetyError(f'Ziel belegt / Destination occupied: {name}')
         result.append(Rename(path, destination, before))
     return result

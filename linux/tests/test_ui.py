@@ -4589,6 +4589,102 @@ def test_multi_rename_preview_displays_changes_and_invalidates_when_edited(windo
     dialog.close()
 
 
+@pytest.mark.parametrize('scenario', ['success', 'scoped_external', 'stale_version', 'new_collision', 'changed_account',
+                                      'cancelled', 'lost_reply'])
+def test_google_multi_rename_from_the_dialog_without_a_mount(window, app, monkeypatch, scenario):
+    from opencommander import cloud_trash, external_cloud, google_relocation, online_ui, ui
+    from opencommander.filesystem import Entry
+    from test_google_relocation import FakeBatchDrive
+
+    wait(app, lambda: not window.integration_scanning)
+    pane = window.active
+    profile = dict(id='oc_drive', kind='drive', name='Team Drive', remote_directory='left')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    pane.directory = root
+    pane.remote = True
+    drive = FakeBatchDrive(online_ui.private_config(window.state_dir), monkeypatch)
+    if scenario == 'scoped_external':
+        profile = dict(id='external_drive', kind='drive', name='Team Drive', external=True, readback=True,
+                       mount_root=str(root), remote_base='oc_drive:left', config_path=str(drive.config))
+        monkeypatch.setattr(external_cloud, 'discover', lambda: [profile])
+        window.external_cloud_profiles = [profile]
+    else:
+        window.online_profiles = [profile]
+    remote_location = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == root or remote_location(path))
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+
+    def list_pane(command, *_args, **_kwargs):
+        assert command[-1] == 'oc_drive:left'
+        return drive.list_rows(None, 'left')
+
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', list_pane)
+    originals = {identifier: item['title'] for identifier, item in drive.objects.items()}
+    expected = dict(regular_file='001-Bericht.txt', google_native_id='002-Plan', project_folder='003-Projekt')
+    digest = cloud_trash.configuration_digest(drive.config, profile.get('remote_base', 'oc_drive:'), 'drive')
+    rows = drive.list_rows(None, 'left')
+    pane.model.replace([Entry(row['Name'], root / row['Name'], row['IsDir'], max(0, row['Size']),
+                              cloud_stamp=cloud_trash.selection_stamp(digest, row),
+                              google_native=row['Size'] == -1 and not row['IsDir']) for row in rows])
+    pane.table.selectAll()
+    window.show_tools('rename')
+    dialog = window.tools_dialog
+    dialog.pattern.setText('[C]-[N][E]')
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert dialog.apply_button.isEnabled(), dialog.status.text()
+    assert dialog.results.index(0, 0).data(Qt.AccessibleTextRole) == 'Bericht.txt → 001-Bericht.txt\nTeam Drive:/'
+    assert dialog.results.index(1, 0).data() == 'Plan.docx → 002-Plan.docx'
+    assert dialog.results.index(2, 0).data() == 'Projekt → 003-Projekt'
+    assert not root.exists() and not drive.patches
+
+    if scenario == 'stale_version':
+        drive.objects['project_folder']['version'] = '123'
+    elif scenario == 'new_collision':
+        drive.extra_rows.append(dict(Name='003-Projekt', Path='003-Projekt', ID='other', IsDir=True, Size=-1))
+    elif scenario == 'changed_account':
+        drive.account = 'fixture_replacement_account'
+    elif scenario == 'cancelled':
+        publish = google_relocation.publish_relocation
+        def cancel_after_one(engine, *args):
+            publish(engine, *args)
+            engine.cancel.set()
+        monkeypatch.setattr(google_relocation, 'publish_relocation', cancel_after_one)
+    elif scenario == 'lost_reply':
+        drive.lose_response = True
+    else:
+        drive.write_token('fixture-refreshed-token')
+
+    result = QSignalSpy(window.operation_finished)
+    dialog.apply_button.click()
+    wait(app, lambda: result.count() == 1)
+    if scenario in ('success', 'scoped_external') and (error := result.at(0)[0]) is not None:
+        raise error
+    wait(app, lambda: not pane.loading_bar.isVisible())
+    assert {entry.name for entry in pane.model.entries} == {row['Name'] for row in drive.list_rows(None, 'left')}, (
+        pane.message.text(), result.at(0)[0])
+    titles = {identifier: item['title'] for identifier, item in drive.objects.items()}
+    assert not root.exists()
+    if scenario in ('stale_version', 'new_collision', 'changed_account'):
+        assert titles == originals and not drive.patches and not window.engine.history
+        assert cloud_trash.CHANGED in str(result.at(0)[0])
+        return
+    if scenario in ('success', 'scoped_external'):
+        assert result.at(0)[0] is None and titles == expected and len(drive.patches) == 3
+    else:
+        assert result.at(0)[0] is not None
+        assert titles == dict(originals, regular_file=expected['regular_file']) and len(drive.patches) == 1
+    [operation] = window.engine.history
+    assert operation['label'] == 'multi_rename' and len(operation['records']) == len(drive.patches)
+    assert 'fixture-' not in window.engine.history_file.read_text()
+    window.actions['undo'].trigger()
+    wait(app, lambda: result.count() == 2)
+    assert result.at(1)[0] is None and not window.engine.history
+    assert {identifier: item['title'] for identifier, item in drive.objects.items()} == originals
+    wait(app, lambda: not pane.loading_bar.isVisible())
+    assert {entry.name for entry in pane.model.entries} == {'Bericht.txt', 'Plan.docx', 'Projekt'}, pane.message.text()
+
+
 def test_search_uses_lazy_rows_and_clears_results_when_the_query_changes(window, app, monkeypatch):
     from opencommander import commander_tools
     from opencommander.filesystem import Entry
