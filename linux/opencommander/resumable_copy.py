@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import shutil
 import stat
+from threading import Event
 import time
 
 from .operations import (Cancelled, SafetyError, exists, make_private_directory, selected_roots,
@@ -776,6 +777,36 @@ def check_destination_identity(job):
                           + directory)
 
 
+def check_dropbox_destination(engine, job, *, bind=False, cancel=None):
+    expected = job.get('dropbox_destination_receipt')
+    if expected is None and (not bind or os.name != 'nt' or job['roots'] is not None
+                             or not any(profile.get('kind') == 'dropbox' for profile in job['profiles'])):
+        return
+    from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+    from .external_cloud import profile_at_path
+
+    directory = Path(job['directory'])
+    main = _drive_history_main(engine)
+    location = profile_at_path(main, directory, {'dropbox'})
+    direct_subfolder = location and location[1] and not location[0].get('external')
+    if not direct_subfolder and expected is None:
+        return
+    cancel = engine.cancel if cancel is None else cancel
+    actual = None
+    if direct_subfolder:
+        try:
+            actual = mounted_move_file_receipt(main, directory, cancel, directory=True)
+        except RuntimeError:
+            if cancel.is_set():
+                engine.check_cancel()
+            raise
+    if actual is None or (expected is not None and actual != expected):
+        raise SafetyError('Dropbox-Zielordner wurde geändert. Ursprünglichen Ordner wiederherstellen und fortsetzen. / '
+                          'Dropbox destination folder changed. Restore the original folder and resume: ' + str(directory))
+    if expected is None:
+        job['dropbox_destination_receipt'] = actual
+
+
 def has_pending_discard(job):
     pending = job.get('discard_pending')
     if pending is True and 'Destination folder is missing or was replaced.' in (job.get('error') or ''):
@@ -985,11 +1016,12 @@ def confirm_cancelled_cloud_publication(engine, job, proof):
     return {'recovered_provider_move': True, 'retained_copy': True}
 
 
-def discard(engine, identifier):
+def discard(engine, identifier, *, cancel=None):
     job = engine.transfers.get(identifier)
     if job is None:
         return
     try:
+        check_dropbox_destination(engine, job, cancel=cancel)
         return _discard(engine, job)
     except Exception as error:
         job.update(status='blocked', error=str(error))
@@ -1110,6 +1142,7 @@ def transfer(engine, identifier):
                 if root['status'] in ('pending', 'copying', 'publishing', 'published'):
                     check_source_identity(job, root['source'])
         check_destination_identity(job)
+        check_dropbox_destination(engine, job, bind=True)
         directory = Path(job['directory'])
         archive = job.get('archive')
         if archive:
@@ -1282,6 +1315,7 @@ def transfer(engine, identifier):
                     validator(source, stage / 'payload')
                 engine.report_transfer('publishing', source.name)
                 check_destination_identity(job)
+                check_dropbox_destination(engine, job)
                 if job['conflict'] == 'replace' and source != target:
                     target = replacement_path(target)
                     root['target'] = str(target)
@@ -1345,7 +1379,9 @@ def transfer(engine, identifier):
             job.update(status='paused', error=None, manual_pause=engine.manual_pause)
             store.save(job)
         else:
-            recovered = discard(engine, identifier)
+            # The interrupted copy's cancellation flag must not cancel its cleanup check.
+            recovered = discard(engine, identifier, cancel=Event())
+            job['status'] = 'cancelled'
             if recovered is not None:
                 operation = None  # Recovery already committed history without an error.
                 return recovered

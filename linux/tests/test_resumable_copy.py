@@ -441,6 +441,57 @@ def test_replace_and_undo_keep_the_existing_windows_name(fixture, queued):
     assert new.read_bytes() == b'replacement'
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows direct Dropbox destination')
+@pytest.mark.parametrize('cancel_transfer', [False, True])
+def test_saved_dropbox_target_checks_directory_before_resuming_or_discarding(fixture, monkeypatch, cancel_transfer):
+    from opencommander import cloud_trash, external_cloud
+
+    engine, source, target = fixture
+    file = source / 'sample.bin'
+    file.write_bytes(b'o' * 2 * 1024**2)
+    profile = {'id': 'oc_dropboxFixture', 'kind': 'dropbox', 'root': str(target.parent), 'remote_directory': ''}
+    folder = ['id:original']
+    monkeypatch.setattr(cloud_trash, '_drive_history_main', lambda engine: object())
+    monkeypatch.setattr(external_cloud, 'profile_at_path', lambda main, path, kinds: (profile, target.name))
+
+    def receipt(main, path, cancel, *, directory):
+        assert path == target and directory
+        assert not cancel.is_set()
+        return {'identity': 'account', 'version': [folder[0], True]}
+
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt', receipt)
+    job = engine.transfers.create([file], target, 'keep', profiles=[profile])
+    pause_after_block(engine)
+    with pytest.raises(Cancelled):
+        run(engine, job)
+
+    restarted = FileEngine(engine.state_dir)
+    saved = restarted.transfers.get(job['id'])
+    assert saved['dropbox_destination_receipt']['version'] == ['id:original', True]
+    stage = Path(saved['roots'][0]['staging']) / 'payload'
+    partial = stage.read_bytes()
+    folder[0] = 'id:replacement'
+    with pytest.raises(SafetyError, match='Dropbox destination folder changed'):
+        run(restarted, saved)
+    with pytest.raises(SafetyError, match='Dropbox destination folder changed'):
+        discard(restarted, job['id'])
+    assert restarted.transfers.get(job['id'])['status'] == 'blocked'
+    assert not restarted.history and stage.read_bytes() == partial
+    assert not (target / file.name).exists()
+
+    folder[0] = 'id:original'
+    if cancel_transfer:
+        restarted.cancel.set()
+        with pytest.raises(Cancelled):
+            run(restarted, restarted.transfers.get(job['id']))
+        assert not stage.exists()
+        assert not (target / file.name).exists()
+    else:
+        run(restarted, restarted.transfers.get(job['id']))
+        assert (target / file.name).read_bytes() == file.read_bytes()
+    assert not restarted.transfers.jobs()
+
+
 def test_checkpoint_store_private_and_corruption_is_preserved(fixture):
     engine, source, target = fixture
     path = engine.transfers.path
