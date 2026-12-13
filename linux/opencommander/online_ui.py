@@ -349,11 +349,7 @@ def _mount_profile(main, profile, cancel):
     settings.read(config)
     section = settings[profile['id']]
     webdav = profile['kind'] == 'webdav'
-    if webdav:
-        expected, _ = server.webdav_settings(profile['webdav_url'], profile['webdav_user'], profile['auth_mode'])
-        if dict(section) != expected or profile.get('remote_directory'):
-            raise RuntimeError('Gespeichertes WebDAV-Profil wurde geändert. / Saved WebDAV configuration changed.')
-    security_flags = server.WEBDAV_TLS_FLAGS if webdav else ()
+    security_flags = server.webdav_flags(profile, section) if webdav else ()
     if profile['kind'] == 'ftps':
         security_flags = server.ftps_flags(profile, section)
     if profile['kind'] == 'sftp' and section.get('known_hosts_file') != str(Path.home() / '.ssh/known_hosts'):
@@ -433,9 +429,11 @@ class OnlineDialog(QDialog):
         layout.setSizeConstraint(QLayout.SetMinAndMaxSize)
         scroll.setWidget(body)
         outer.addWidget(scroll, 1)
+        self.saved_controls = QWidget()
+        saved_layout = QVBoxLayout(self.saved_controls)
+        saved_layout.setContentsMargins(0, 0, 0, 0)
         self.saved = QComboBox()
-        self.reload()
-        layout.addWidget(self.saved)
+        saved_layout.addWidget(self.saved)
         row = QHBoxLayout()
         open_button = QPushButton('Im aktiven Bereich öffnen' if self.de else 'Open in active pane')
         open_button.clicked.connect(self.open_saved)
@@ -453,17 +451,19 @@ class OnlineDialog(QDialog):
         hide_button = QPushButton('Verknüpfung entfernen' if self.de else 'Remove shortcut')
         hide_button.clicked.connect(self.remove_saved)
         row.addWidget(hide_button)
-        layout.addLayout(row)
+        saved_layout.addLayout(row)
         trust_button = QPushButton('SSH-Serverschlüssel prüfen …' if self.de else 'Check SSH host key …')
         trust_button.clicked.connect(self.check_hostkey)
         self.trust_button = trust_button
-        layout.addWidget(trust_button)
+        saved_layout.addWidget(trust_button)
+        layout.addWidget(self.saved_controls)
         self.name = QLineEdit()
         self.name.setPlaceholderText('Anzeigename / Display name')
         layout.addWidget(self.name)
-        save_name = QPushButton('Anzeigename speichern' if self.de else 'Save display name')
-        save_name.clicked.connect(self.save_display_name)
-        layout.addWidget(save_name)
+        self.save_name = QPushButton('Anzeigename speichern' if self.de else 'Save display name')
+        self.save_name.clicked.connect(self.save_display_name)
+        layout.addWidget(self.save_name)
+        self.reload()
         self.provider = QComboBox()
         for label, kind in PROVIDERS:
             self.provider.addItem(provider_icon(kind), label, kind)
@@ -595,6 +595,9 @@ class OnlineDialog(QDialog):
             self.saved.addItem(provider_icon(profile.get('kind')), profile['name'], profile)
             if profile['id'] == selected:
                 self.saved.setCurrentIndex(self.saved.count() - 1)
+        has_profiles = self.saved.count() > 0
+        self.saved_controls.setVisible(has_profiles)
+        self.save_name.setVisible(has_profiles)
 
     def work(self, callback, after, finished=None):
         if self.pending:
@@ -750,9 +753,9 @@ class OnlineDialog(QDialog):
         secret = self.server_form.secret.text()
         existing_secret = self.server_form.existing_secret
         if webdav:
-            identity = ('webdav_url', 'webdav_user', 'auth_mode')
+            identity = ('webdav_url', 'webdav_user', 'auth_mode', 'tls_ca_path', 'tls_ca_sha256')
             matching = [row for row in self.main.online_profiles if row['kind'] == 'webdav' and
-                        all(profile[key] == row.get(key) for key in identity)]
+                        all(profile.get(key) == row.get(key) for key in identity)]
             if self.server_form.identifier:
                 if not any(row['id'] == profile['id'] for row in matching) or (extra['auth_mode'] == 'token' and secret):
                     # A different endpoint or bearer identity must not retarget queued work.

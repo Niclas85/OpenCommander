@@ -2334,6 +2334,136 @@ def test_managed_webdav_signup_verifies_credentials_before_saving(window, app, m
         assert window.online_profiles[1]['id'] != profile['id']
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Managed WebDAV is enabled on Linux')
+def test_webdav_dialog_authenticates_a_loopback_https_server_with_its_ca(window, app, monkeypatch, tmp_path):
+    import configparser
+    import re
+    import shutil
+    import subprocess
+    from opencommander import integrations, online_ui, rclone_runtime, server_connections as server
+
+    rclone, openssl = shutil.which('rclone'), shutil.which('openssl')
+    if not rclone or not openssl:
+        pytest.skip('rclone and openssl are needed for the HTTPS test server')
+    root = tmp_path / 'server-files'
+    root.mkdir()
+    mirror = tmp_path / 'verified-download'
+    mirror.mkdir()
+    cert, key, setup = (tmp_path / name for name in ('server.pem', 'key.pem', 'openssl.cnf'))
+    setup.write_text('''[req]
+distinguished_name=dn
+x509_extensions=extensions
+prompt=no
+[dn]
+CN=OpenCommander test server
+[extensions]
+basicConstraints=critical,CA:true
+subjectAltName=IP:127.0.0.1
+keyUsage=critical,digitalSignature,keyCertSign,keyEncipherment
+extendedKeyUsage=serverAuth
+''')
+    subprocess.run([openssl, 'req', '-newkey', 'rsa:2048', '-nodes', '-x509', '-days', '1',
+                    '-config', str(setup), '-out', str(cert), '-keyout', str(key)],
+                   check=True, capture_output=True, timeout=10)
+    log_path = tmp_path / 'webdav.log'
+    username, password = 'fixture-user', 'loopback-fixture-password'
+    environment = server.clean_rclone_environment(server.host_environment())
+    environment.update(RCLONE_USER=username, RCLONE_PASS=password)
+    with log_path.open('wb') as log:
+        process = subprocess.Popen([rclone, '--config', os.devnull, 'serve', 'webdav', str(root),
+                                    '--addr', '127.0.0.1:0', '--cert', str(cert), '--key', str(key),
+                                    '--baseurl', '/dav/', '--log-level', 'INFO'],
+                                   env=environment, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+        try:
+            def listening():
+                output = log_path.read_text(errors='replace')
+                if process.poll() is not None:
+                    pytest.fail('Loopback WebDAV server stopped: ' + output)
+                return re.search(r'https://127\.0\.0\.1:(\d+)', output)
+
+            wait(app, listening)
+            url = f'https://127.0.0.1:{listening()[1]}/dav/'
+            payload = tmp_path / 'Prüfung.txt'
+            payload.write_bytes(b'isolated OpenCommander WebDAV check\n')
+
+            def read_back(main, profile, cancel):
+                # The OS mount boundary uses a scratch directory here. The
+                # transfer to and from the HTTPS server uses the saved profile.
+                config = online_ui.private_config(main.state_dir)
+                sections = configparser.ConfigParser(interpolation=None)
+                sections.read(config)
+                flags = server.webdav_flags(profile, sections[profile['id']])
+                assert flags[-2:] == ('--ca-cert', str(cert.resolve())) and not cancel.is_set()
+                environment = server.credential_environment(main, profile)
+                prefix = [rclone, '--config', str(config), *flags, '--retries', '1', '--low-level-retries', '1']
+                remote = profile['id'] + ':'
+                for operation, origin, destination in (
+                        ('copyto', str(payload), remote + 'Upload.txt'),
+                        ('moveto', remote + 'Upload.txt', remote + payload.name),
+                        ('copyto', remote + payload.name, str(mirror / payload.name))):
+                    subprocess.run([*prefix, operation, '--', origin, destination], env=environment,
+                                   capture_output=True, check=True, timeout=10)
+                assert not (root / 'Upload.txt').exists()
+                return mirror
+
+            monkeypatch.setattr(integrations, 'invoke', lambda *args: [])
+            monkeypatch.setattr(rclone_runtime, 'binary', lambda: rclone)
+            monkeypatch.setattr(rclone_runtime, 'ensure_cloud_backend', lambda _: rclone)
+            monkeypatch.setattr(online_ui, 'mount_profile', read_back)
+            monkeypatch.setattr(server, 'keyring', lambda *args: pytest.fail('Fixture login is session only'))
+            right = window.panes[1]
+            window.activate(right)
+            window.connections()
+            connections = window.connections_dialog
+            wait(app, lambda: not connections.pending)
+            connections.focus_server_address()
+            connections.protocol.setCurrentIndex(connections.protocol.findData('davs'))
+            connections.address.setText(url)
+            connections.webdav_login.click()
+            dialog = window.online_dialog
+            form = dialog.server_form
+            assert form.ca_row.isVisible()
+            assert dialog.saved_controls.isHidden() and dialog.save_name.isHidden()
+            form.user.setText(username)
+            form.secret.setText(password)
+            dialog.next_button.click()
+            wait(app, lambda: not dialog.pending)
+            assert 'Could not verify the WebDAV certificate' in dialog.status.text()
+            assert not window.online_profiles
+            form.ca_certificate.setText(str(cert))
+            form.host.setText(url.replace('127.0.0.1', 'localhost'))
+            form.secret.setText(password)
+            dialog.next_button.click()
+            wait(app, lambda: not dialog.pending)
+            assert 'Could not verify the WebDAV certificate' in dialog.status.text()
+            assert not window.online_profiles
+
+            form.host.setText(url)
+            form.secret.setText('incorrect-fixture-password')
+            dialog.next_button.click()
+            wait(app, lambda: not dialog.pending)
+            assert 'WebDAV access denied' in dialog.status.text()
+            assert not window.online_profiles and not dialog.config.read_text()
+
+            form.secret.setText(password)
+            dialog.next_button.click()
+            wait(app, lambda: not dialog.pending, timeout=15)
+            assert right.directory == mirror, dialog.status.text()
+            assert (mirror / payload.name).read_bytes() == (root / payload.name).read_bytes() == payload.read_bytes()
+            [profile] = window.online_profiles
+            assert not dialog.saved_controls.isHidden() and not dialog.save_name.isHidden()
+            assert profile['tls_ca_path'] == str(cert.resolve()) and not profile['remember_secret']
+            assert password not in (dialog.config.read_text() + window.settings.value('online_profiles'))
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=5)
+
+
 def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tmp_path):
     from opencommander import integrations
     from opencommander.connections_ui import ConnectionsDialog

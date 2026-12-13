@@ -373,11 +373,12 @@ verwendet den Benutzerordner. Nach Neustart links den gespeicherten Namen öffne
 Ohne gespeicherte Zugangsdaten erscheint das vorausgefüllte Formular erneut.
 **Erneut anmelden** erlaubt Änderungen nach dem Trennen.
 
-Bei FTPS kannst du ein eigenes **CA-Zertifikat (PEM)** auswählen. Mit leerem
+Bei FTPS und WebDAV über HTTPS kannst du ein eigenes **CA-Zertifikat (PEM)** auswählen. Mit leerem
 Feld verwendet OpenCommander das Systemvertrauen. Die App prüft den
 Servernamen, das Zertifikat und die Anmeldung vor dem Speichern. Wurde die
 ausgewählte CA-Datei ausgetauscht, wähle die neue Datei in der Anmeldung.
-Eine neue FTPS-Adresse oder CA erhält eine eigene Verbindung.
+Eine neue Serveradresse oder CA erhält eine eigene Verbindung.
+[TLS-Zertifikate in rclone](https://rclone.org/docs/#ca-cert-stringarray)
 
 Server-Passwörter und Key-Passphrasen werden standardmäßig nur während der
 App-Sitzung gehalten. Optional speichert **Linux-Schlüsselbund** sie über

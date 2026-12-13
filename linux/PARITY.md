@@ -502,6 +502,19 @@ Ein pausierter Auftrag auf diesem Alias hält den Online-Papierkorbvorgang
 zurück. Ein unabhängiger Auftrag bleibt parallel möglich. Die echte
 Serveranmeldung, TLS-Prüfung und Dateimutation über GVFS bleiben offen.
 
+Der direkte WebDAV-Dialog unterstützt ein optionales PEM-CA-Zertifikat je
+Verbindung. Ein Qt-Test auf macOS erreichte über rclone einen lokalen
+HTTPS-WebDAV-Server. Er prüfte Zertifikatsvertrauen, abweichenden Hostnamen
+und falsches Passwort vor dem Speichern. Mit gültiger CA und Anmeldung
+wurden eine kleine Datei hochgeladen, umbenannt und bytegenau zurückgelesen.
+Die erste Anmeldung zeigt nur die Einrichtungsfelder, bis ein Profil
+gespeichert ist. Das Passwortfeld war bei 760 × 520 px vollständig sichtbar.
+Auf macOS bestanden 141 gezielte Linux-Quelltests (2 übersprungen) und
+27 Tests der gemeinsamen Windows-Sammlung.
+Der Einhängepunkt der Qt-App war ein Testordner. Die Linux-Paketabnahme für
+FUSE und GVFS sowie der Live-Test mit pCloud EU stehen aus.
+[TLS-Zertifikate in rclone](https://rclone.org/docs/#ca-cert-stringarray)
+
 Für gespeicherte SMB-Orte liefen 55 gezielte Linux-Quelltests und 53 Tests
 der gemeinsamen Windows-Sammlung unter macOS im Qt-Offscreen-Modus. Zwei
 Linux-Hilfsdienstfälle wurden in der Windows-Sammlung übersprungen. Der neue

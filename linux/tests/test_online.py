@@ -452,10 +452,14 @@ def test_new_mount_limits_retry_wait_without_writeback(tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='Managed WebDAV is enabled on Linux')
-def test_webdav_mount_refuses_endpoint_changes_and_keeps_tls_enabled(tmp_path, monkeypatch):
+@pytest.mark.parametrize('custom_ca', [False, True])
+def test_webdav_mount_refuses_endpoint_changes_and_keeps_tls_enabled(tmp_path, monkeypatch, custom_ca):
     main = SimpleNamespace(state_dir=tmp_path / 'state', server_secrets={'oc_fixture': 'webdav-token'})
     config = online_ui.private_config(main.state_dir)
-    section, extra = online_ui.server.webdav_settings('https://nas.example.org/test/', '', 'token')
+    certificate = tmp_path / 'Own CA.pem'
+    monkeypatch.setattr(online_ui.server, 'trusted_ca', lambda path: (str(certificate), 'a' * 64))
+    section, extra = online_ui.server.webdav_settings('https://nas.example.org/test/', '', 'token',
+                                                      str(certificate) if custom_ca else '')
     profile = dict(id='oc_fixture', kind='webdav', **extra)
     calls = []
 
@@ -481,6 +485,13 @@ def test_webdav_mount_refuses_endpoint_changes_and_keeps_tls_enabled(tmp_path, m
     (command, env), = calls
     assert command[0] == '/fixture/rclone' and 'oc_fixture:' in command
     assert all(flag in command for flag in online_ui.server.WEBDAV_TLS_FLAGS)
+    assert ('--ca-cert' in command) == custom_ca
+    if custom_ca:
+        assert command[command.index('--ca-cert') + 1] == str(certificate)
+        monkeypatch.setattr(online_ui.server, 'trusted_ca', lambda path: (str(certificate), 'b' * 64))
+        with pytest.raises(RuntimeError, match='WebDAV CA certificate is missing or changed'):
+            online_ui.mount_profile(main, profile, threading.Event())
+        assert len(calls) == 1
     assert 'webdav-token' not in str(command) and 'webdav-token' not in config.read_text()
     assert env['RCLONE_CONFIG_OC_FIXTURE_BEARER_TOKEN'] == 'webdav-token'
 

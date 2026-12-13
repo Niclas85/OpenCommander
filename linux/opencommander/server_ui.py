@@ -88,8 +88,9 @@ class ServerForm(QWidget):
     def authentication_changed(self):
         mode = self.mode.currentData()
         self.clear_endpoint_credentials()
-        self.ca_row.setVisible(self.profile_kind == 'ftps')
-        self.layout().labelForField(self.ca_row).setVisible(self.profile_kind == 'ftps')
+        uses_tls = self.profile_kind in ('ftps', 'webdav')
+        self.ca_row.setVisible(uses_tls)
+        self.layout().labelForField(self.ca_row).setVisible(uses_tls)
         self.key_row.setVisible(mode == 'key')
         self.layout().labelForField(self.key_row).setVisible(mode == 'key')
         self.secret.setEnabled(mode != 'agent')

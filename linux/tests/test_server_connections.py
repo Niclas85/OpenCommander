@@ -46,6 +46,11 @@ def test_managed_webdav_preflight_isolated_and_does_not_echo_authentication(monk
     assert calls[0][1]['input'] == 'secret-fixture\n'
 
 
+def test_webdav_custom_ca_requires_https_even_on_loopback(tmp_path):
+    with pytest.raises(ValueError, match='custom WebDAV CA requires HTTPS'):
+        server.webdav_settings('http://127.0.0.1/dav', 'fixture', 'password', str(tmp_path / 'CA.pem'))
+
+
 def test_settings_validate_and_disable_remote_shell(tmp_path):
     section, profile = server.settings('sftp', 'nas.example.org', 22, 'alice', 'password')
     assert Path(section['known_hosts_file']).parts[-2:] == ('.ssh', 'known_hosts')

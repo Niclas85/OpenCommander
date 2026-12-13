@@ -29,7 +29,7 @@ class WebDAVAuthenticationError(RuntimeError):
 
 def settings(kind, host, port, user, mode, key='', directory='', ca_certificate=''):
     if kind == 'webdav':
-        return webdav_settings(host, user, mode)
+        return webdav_settings(host, user, mode, ca_certificate)
     host, user, directory = host.strip(), user.strip(), directory.strip()
     address = host[1:-1] if host.startswith('[') and host.endswith(']') else host
     try:
@@ -111,17 +111,21 @@ def ftps_flags(profile, section):
             section.get('tls', 'false') != 'false' or section.get('no_check_certificate', 'false') != 'false' or
             any(key.startswith('override.') for key in section)):
         raise RuntimeError('FTPS benötigt explizites TLS und gültige Zertifikate. / FTPS requires verified TLS.')
+    return tls_ca_flags(profile, FTPS_TLS_FLAGS, 'FTPS')
+
+
+def tls_ca_flags(profile, flags, protocol):
     path, expected = profile.get('tls_ca_path'), profile.get('tls_ca_sha256')
     if path is None and expected is None:
-        return FTPS_TLS_FLAGS
+        return flags
     try:
         actual_path, digest = trusted_ca(path)
     except (TypeError, ValueError):
         actual_path, digest = None, None
     if not actual_path or actual_path != path or digest != expected:
-        raise RuntimeError('FTPS-CA-Datei fehlt oder wurde geändert. CA in der Anmeldung erneut auswählen. / '
-                           'The FTPS CA certificate is missing or changed. Select it again in the sign-in form.')
-    return (*FTPS_TLS_FLAGS, '--ca-cert', path)
+        raise RuntimeError(f'{protocol}-CA-Datei fehlt oder wurde geändert. CA in der Anmeldung erneut auswählen. / '
+                           f'The {protocol} CA certificate is missing or changed. Select it again in the sign-in form.')
+    return (*flags, '--ca-cert', path)
 
 
 def ftps_identity(profile, section):
@@ -175,7 +179,7 @@ def ftps_error(stderr):
     return RuntimeError('FTPS-Ordner nicht erreichbar. Server, Port und Ordner prüfen. / FTPS folder unavailable.')
 
 
-def webdav_settings(address, user, mode):
+def webdav_settings(address, user, mode, ca_certificate=''):
     from .integrations import network_address
 
     try:
@@ -198,7 +202,22 @@ def webdav_settings(address, user, mode):
     section = dict(type='webdav', url=endpoint, user=account, vendor='other', auth_redirect='false')
     extra = dict(server_login=True, auth_mode=mode, secret_required=True, remote_directory='',
                  webdav_url=endpoint, webdav_user=account)
+    if ca_certificate.strip():
+        if scheme != 'https':
+            raise ValueError('WebDAV mit eigener CA benötigt HTTPS. / A custom WebDAV CA requires HTTPS.')
+        path, digest = trusted_ca(ca_certificate.strip())
+        extra.update(tls_ca_path=path, tls_ca_sha256=digest)
     return section, extra
+
+
+def webdav_flags(profile, section):
+    expected, _ = webdav_settings(profile['webdav_url'], profile['webdav_user'], profile['auth_mode'])
+    if dict(section) != expected or profile.get('remote_directory'):
+        raise RuntimeError('Gespeichertes WebDAV-Profil wurde geändert. / Saved WebDAV configuration changed.')
+    flags = tls_ca_flags(profile, WEBDAV_TLS_FLAGS, 'WebDAV')
+    if '--ca-cert' in flags and urlsplit(expected['url']).scheme != 'https':
+        raise RuntimeError('WebDAV mit eigener CA benötigt HTTPS. / A custom WebDAV CA requires HTTPS.')
+    return flags
 
 
 def webdav_credentials(env, executable, identifier, mode, secret):
@@ -217,10 +236,11 @@ def webdav_credentials(env, executable, identifier, mode, secret):
 def check_webdav(executable, profile, section, secret, cancel):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
+    flags = webdav_flags(profile, section)
     identifier = profile['id']
     env = webdav_credentials(host_environment(), executable, identifier, profile['auth_mode'], secret)
     env.update({f'RCLONE_CONFIG_{identifier.upper()}_{key.upper()}': value for key, value in section.items()})
-    command = [executable, '--config', os.devnull, '--ask-password=false', *WEBDAV_TLS_FLAGS,
+    command = [executable, '--config', os.devnull, '--ask-password=false', *flags,
                'lsjson', '--no-mimetype', '--no-modtime', '--contimeout', '5s', '--timeout', '8s',
                '--low-level-retries', '1', '--retries', '1', '--', identifier + ':']
     if cancel.is_set():
