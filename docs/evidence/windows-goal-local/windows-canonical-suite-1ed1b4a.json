@@ -1,0 +1,32 @@
+{
+  "run": {
+    "tests": 1061,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 14,
+    "passed": 1045,
+    "junit_local": "build/qa-compact-row-1ed1b4a/windows-canonical-1ed1b4a.xml",
+    "product_commit": "1ed1b4a"
+  },
+  "failures": [
+    {
+      "name": "test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navigation",
+      "before": "The short cache timer had already expired before the assertion expecting the cached row.",
+      "harness_change": "Assert that expiration is scheduled, then emit that timer signal after observing the cached row."
+    },
+    {
+      "name": "test_saved_icloud_listing_opens_repair_for_affected_profile[requestPCS: missing PCS cookies]",
+      "before": "The host integration discovery had not finished by the test deadline. No simulated provider response had been delivered.",
+      "harness_change": "Disable unrelated desktop integration discovery before constructing windows with simulated provider profiles."
+    }
+  ],
+  "fixture_fix": "b30c19a",
+  "followup": {
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 9,
+    "junit_local": "build/qa-account-binding-51ce10e/account-binding-and-suite-followup.xml"
+  }
+}
