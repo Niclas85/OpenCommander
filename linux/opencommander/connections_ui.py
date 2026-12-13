@@ -378,6 +378,8 @@ class ConnectionsDialog(QDialog):
         self.work(integrations.invoke, apply, quiet=quiet)
 
     def populate(self, locations):
+        # A background scan started before this result may still be running.
+        self.main.integration_revision += 1
         if self.main.integration_locations != locations:
             self.main.accept_device_locations(locations)
             self.main.update_places()

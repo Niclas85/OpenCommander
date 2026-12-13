@@ -1727,6 +1727,39 @@ def test_connections_smb_password_retry_browse_and_open_in_the_same_pane(window,
     assert calls[-1] == ('connect-location', 'smb://WORKGROUP;alice@192.168.0.22/Public', None)
 
 
+def test_connections_refresh_discards_older_background_mount_list(window, app, monkeypatch):
+    from threading import Event
+    from opencommander import integrations
+    from opencommander.connections_ui import ConnectionsDialog
+
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    started, release = Event(), Event()
+    mount = window.state_dir.parent / 'Mounted share'
+    mount.mkdir()
+    record = dict(id='smb://nas.example.org/Public', name='Public', path=str(mount),
+                  mounted=True, kind='Network', eject=False, unmount=True)
+
+    def invoke(*_):
+        if not started.is_set():
+            started.set()
+            assert release.wait(10)
+            return []
+        return [record]
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    window.scan_integrations()
+    try:
+        wait(app, started.is_set)
+        dialog = ConnectionsDialog(window)
+        wait(app, lambda: not dialog.pending and window.integration_locations == [record])
+        release.set()
+        wait(app, lambda: not window.integration_scanning)
+        assert window.integration_locations == [record]
+    finally:
+        release.set()
+
+
 def test_connections_keyboard_filter_tracks_refresh_and_opens_the_visible_match(window, app, monkeypatch):
     from opencommander import integrations
 
