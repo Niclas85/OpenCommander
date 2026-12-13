@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und 24 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und 25 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -75,7 +75,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Miniaturen in Dateiliste und Historie | Die Dateilisten nutzen zwei Ladeplätze für sichtbare Zeilen. Ausserhalb der Ansicht werden laufende Downloads und Videodecoder abgebrochen. Cache-Treffer berücksichtigen die lokale Dateiversion oder Anbieter-Metadaten. Ohne stabile Anbieter-Version gilt der Cache für die aktuelle Ordneranzeige. Historienkarten nutzen einen eigenen Ladeplatz mit lokalen Dateikandidaten. Die Paketabnahme für MEDIA-12 bleibt offen. |
 | Textvorschau und Entfernen | Die begrenzte Textvorschau liest in einem abbrechbaren Hilfsprozess. Bei direkt verbundenen Cloud-Orten lädt sie nur den benötigten Anfang. Externes Öffnen langer Texte lädt die vollständige bestätigte Version. Entfernen aus Text-, PDF- und Medienvorschauen prüft vor dem Verschieben die Identität des bestätigten lokalen Eintrags oder die Anbieter-Metadaten. Der wartende Auftrag, ein Versionswechsel und die Wiederherstellung sind in der Vorschau beziehungsweise der Historie sichtbar. Die Paketabnahme für MEDIA-07 und MEDIA-10 steht aus. |
 | Historie und OpenCommander-Papierkorb | Die Historie zeigt wie Build 709 vertikale Karten mit 50 Einträgen pro Seite. Der Orte-Eintrag „Papierkorb“ fokussiert die gefilterte Ansicht im Hauptfenster. Anbieter-Papierkörbe bleiben über ihren Link in der allgemeinen Historie erreichbar. Rückgängig bindet sich an die Vorgangs-ID. Bekannte Rücknahmekonflikte bleiben am Vorgang gespeichert und werden in Deutsch oder Englisch angezeigt. Die native Abnahme für TRASH-04, TRASH-06, TRASH-08 und TRASH-09 bleibt offen. |
-| Prüflisten im Paket | Der Linux-Build übernimmt die 182 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
+| Prüflisten im Paket | Der Linux-Build übernimmt die 183 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
 
 Für PDF-Vorschau, Textvorschau, Archivöffnung und Hilfe bestanden 14 Linux-Quelltests
 einschliesslich Paket-Audit und 12 Tests der gemeinsamen Windows-Sammlung auf
@@ -576,9 +576,25 @@ Festplatte und stellt den ursprünglichen Namen wieder her. Ein noch nicht
 bestätigter Schritt bleibt zur Prüfung in der Historie. Auf dem Mac
 bestanden je 31 ausgewählte Qt-Tests der Linux- und der gemeinsamen
 Windows-Sammlung sowie insgesamt 154 Tests für Cloud-Aktionen,
-HTTP-Transport und Anbieterlisten. Die Live-Abnahme und Dropbox-Paper-Exporte
-stehen aus.
+HTTP-Transport und Anbieterlisten. Die Live-Abnahme steht aus.
 [Dropbox Move v2](https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/files/move-v-2)
+
+Für CLOUD-22 nutzt Build 709 den rclone-Downloadweg. Die Qt-App exportiert
+Dropbox Paper als HTML oder Markdown entsprechend dem angezeigten Dateinamen.
+Der Export verwendet die Dropbox-ID und prüft Revision und Dateigrösse
+sowie den Inhaltshash, wenn Dropbox einen mitsendet. Vorschau, Zwischenablage,
+Drag-and-drop, ZIP und F5 erhalten die Exportdatei. F5 speichert den geprüften
+Export vor dem Kopieren, sodass derselbe Auftrag nach einer Pause weiterläuft.
+Rückgängig entfernt die Kopie und stellt eine ersetzte Zielfassung wieder her.
+Verschieben von Paper oder eines Ordners, der ein solches Dokument enthält,
+verweist auf den Kopierweg. Das Anbieter-Original bleibt erhalten. Erfasst
+werden von Dropbox im Dateibaum angebotene exportierbare Dokumente. Die
+Tests mit simuliertem Anbieter bestanden auf macOS in je 16 Fällen der
+Linux- und der gemeinsamen Windows-Sammlung. Dazu kamen 84 bestehende
+Qt-Prüfungen für Vorschau, Kopieren, Ziehen und ZIP sowie 237 bestandene
+und zwei übersprungene Cloud- und Paketprüfungen.
+Die Live-Abnahme im Linux-Paket mit Dropbox-Konto und Desktop-Dateimanager steht aus.
+[Dropbox-Export](https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/files/export), [rclone-Exportformate](https://rclone.org/dropbox/#exporting-files)
 
 Mehrfach-Umbenennen von pCloud-Ordnern nutzt die Ordner-ID, den geprüften
 Zielordner und eine Inhaltsprüfung vor dem Anwenden und vor Rückgängig.

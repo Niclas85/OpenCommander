@@ -13,7 +13,7 @@ import stat
 import tempfile
 import time
 
-from . import cloud_checksums, cloud_readback
+from . import cloud_checksums, cloud_readback, dropbox_exports
 from .operations import (Cancelled, ConflictChanged, SafetyError, exists, selected_roots,
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot)
 from .transfer_store import mount_identity, same_volume, verify_drop
@@ -112,11 +112,16 @@ def copy_file(engine, source, target):
             raise SafetyError(CHANGED)
         if stamp[2]:
             children = planned['children'][relative]
-        elif stamp[3] == -1:
+        elif stamp[3] == -1 and cloud_version is None:
             key = google_documents.tree_export_key(index, relative)
             source, export_proof = google_documents.prepared_source(engine, job, key)
         else:
             binding = {'stamp': stamp}
+    if cloud_version and binding and dropbox_exports.is_export(cloud_version['scope'], binding['stamp']):
+        source, export_proof = dropbox_exports.job_file(engine, job, index, relative)
+        if not export_proof:
+            raise SafetyError(dropbox_exports.FAILED)
+        binding = None
     info = source.lstat()
     if children is not None and (not stat.S_ISDIR(info.st_mode) or is_link(source)):
         raise SafetyError(CHANGED)
@@ -524,6 +529,7 @@ def _discard(engine, identifier):
             continue
         shutil.rmtree(stage, ignore_errors=False) if exists(stage) else None
     google_documents.clean_job(engine, job)
+    dropbox_exports.clean_job(engine, job)
     zip_upload.clean(engine, job)
     extract_upload.clean(engine, job)
     engine.transfers.delete(identifier)
@@ -581,7 +587,9 @@ def transfer(engine, identifier):
                 engine.protect_state(sources)
             ordinary = [source for source in sources if str(source) not in exports]
             for source in ordinary:
-                validate_target(source, directory)
+                version = cloud_sources.get(str(source))
+                if version is None or version['stamp'][2]:
+                    validate_target(source, directory)
             ordinary = [source for source in ordinary if str(source) not in drive_folders and str(source) not in cloud_sources]
             totals = ({sources[0]: tuple(job['legacy_totals'])} if job.get('legacy_totals') is not None
                       else engine.plan_transfer(ordinary))
@@ -603,15 +611,22 @@ def transfer(engine, identifier):
                         totals[source] = (size, 1)
                 elif version := cloud_sources.get(origin):
                     engine.report_transfer('planning', source.name)
+                    tree = None
                     if version['stamp'][2]:
                         tree = store.drive_tree(identifier, index)
                         if tree is None:
                             tree = cloud_read.read_transfer_tree(version, engine.cancel, engine.check_cancel)
                             store.save_drive_tree(identifier, index, tree)
                         files = [stamp[3] for stamp in tree['stamps'].values() if not stamp[2]]
-                        totals[source] = (sum(files), len(files))
                     else:
-                        totals[source] = (version['stamp'][3], 1)
+                        files = [version['stamp'][3]]
+                    provider_exports = cloud_read.export_versions(version, tree)
+                    if provider_exports and move:
+                        raise SafetyError(dropbox_exports.COPY_REQUIRED)
+                    size = sum(max(0, size) for size in files)
+                    for relative, export in provider_exports.items():
+                        size += dropbox_exports.prepare_job_file(engine, job, index, relative, export)
+                    totals[source] = size, len(files)
                 size, files = totals[source]
                 roots.append(dict(source=str(source), status='pending', size=size, files=files))
             job['roots'] = roots
@@ -695,6 +710,7 @@ def transfer(engine, identifier):
                     google_documents.verify_tree(drive_folder, expected_tree, engine.cancel, engine.check_cancel)
             cloud_version = cloud_sources.get(str(source))
             source_tree = expected_tree
+            provider_exports = {}
             if cloud_version is not None:
                 if cloud_version['stamp'][2]:
                     source_tree = store.drive_tree(identifier, index)
@@ -702,6 +718,11 @@ def transfer(engine, identifier):
                         raise SafetyError(cloud_trash.CHANGED)
                 if root['status'] in ('pending', 'copying'):
                     cloud_read.verify_transfer(cloud_version, source_tree, engine.cancel, engine.check_cancel)
+                    provider_exports = cloud_read.export_versions(cloud_version, source_tree)
+                    if provider_exports and move:
+                        raise SafetyError(dropbox_exports.COPY_REQUIRED)
+                    for relative, export in provider_exports.items():
+                        dropbox_exports.verify_job_file(engine, job, index, relative, export)
             if str(source) in exports:
                 export_proof = job.get('prepared_exports', {}).get(str(index))
                 if export_proof is None:
@@ -783,6 +804,8 @@ def transfer(engine, identifier):
                     google_documents.verify_tree(drive_folder, expected_tree, engine.cancel, engine.check_cancel)
                 if cloud_version is not None:
                     cloud_read.verify_transfer(cloud_version, source_tree, engine.cancel, engine.check_cancel)
+                    for relative, export in provider_exports.items():
+                        dropbox_exports.verify_job_file(engine, job, index, relative, export)
                 engine.report_transfer('publishing', source.name)
                 verify_mounts(active_guards)
                 if drop is not None:
@@ -880,6 +903,7 @@ def transfer(engine, identifier):
                 shutil.rmtree(stage)
         engine.report_transfer('complete')
         google_documents.clean_job(engine, job)
+        dropbox_exports.clean_job(engine, job)
         zip_upload.clean(engine, job)
         extract_upload.clean(engine, job)
         store.delete(identifier)

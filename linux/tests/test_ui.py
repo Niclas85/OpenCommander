@@ -5265,6 +5265,222 @@ def test_icloud_batch_rename_with_versioned_items_and_history(window, app, monke
     assert contents == {report: b'one', child: b'two'} and not root.exists()
 
 
+@pytest.mark.parametrize('scenario', ['preview', 'zip', 'copy', 'replace', 'resume', 'changed_revision', 'move',
+                                      'bad_hash', 'redirect', 'size_limit', 'changed_during_export', 'clipboard', 'drag', 'folder_copy',
+                                      'folder_zip', 'folder_move'])
+def test_dropbox_paper_export_from_the_file_list(window, app, monkeypatch, scenario):
+    from io import BytesIO
+    import json
+    import zipfile
+    from PySide6.QtWidgets import QTextEdit
+    from opencommander import cloud_checksums, cloud_trash, dropbox_batch_rename, dropbox_exports, online_ui
+    from opencommander.filesystem import Entry
+    from opencommander.operations import FileEngine
+
+    pane, destination = window.panes
+    profile = dict(id='oc_paper', kind='dropbox', name='Dropbox Test')
+    window.online_profiles = [profile]
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_paper]\ntype = dropbox\ntoken = {"access_token": "fixture-access"}\n')
+    folder = dict(Name='Folder', Path='Folder', ID='id:folder', IsDir=True, Size=-1)
+    nested = scenario.startswith('folder_')
+    if nested:
+        (root / folder['Name']).mkdir(parents=True)
+        monkeypatch.setattr(window, 'transfer_mount_profiles', lambda _: [])
+    selection = dict(Name='Notiz.html', Path='Notiz.html', IsDir=False, Size=-1, ID='id:paper',
+                     ModTime='2026-12-12T12:00:00Z')
+    metadata = {'.tag': 'file', 'id': selection['ID'], 'name': 'Notiz.paper',
+                'path_lower': ('/folder' if nested else '') + '/notiz.paper',
+                'is_downloadable': False, 'export_info': {'export_as': 'html', 'export_options': ['markdown']},
+                'rev': 'original', 'client_modified': selection['ModTime'], 'size': 0}
+    contents = b'<p>Dropbox Paper fixture</p>'
+    checksum = cloud_checksums.new_digest('dropbox')
+    checksum.update(contents)
+    requests = []
+
+    def request(token, route, data, namespace=None):
+        assert token == 'fixture-access' and namespace is None
+        if route == 'users/get_current_account':
+            return dict(account_id='dbid:fixture', root_info={'home_namespace_id': '123'})
+        assert route == 'files/get_metadata'
+        if nested and data == {'path': '/Folder'}:
+            return {'.tag': 'folder', 'id': folder['ID'], 'name': 'Folder', 'path_lower': '/folder'}
+        assert data == {'path': selection['ID']}
+        return dict(metadata)
+
+    class Response(BytesIO):
+        status = 302 if scenario == 'redirect' else 200
+
+        def getheader(self, name, _default):
+            assert name == 'Dropbox-API-Result' and self.status == 200
+            file = {key: value for key, value in metadata.items() if key != '.tag'}
+            size = 2 * 1024 ** 3 + 1 if scenario == 'size_limit' else len(contents)
+            return json.dumps(dict(file_metadata=file, export_metadata=dict(name=selection['Name'], size=size,
+                                   export_hash='0' * 64 if scenario == 'bad_hash' else checksum.hexdigest())))
+
+        def read(self, size):
+            assert scenario != 'size_limit'
+            result = super().read(size)
+            if result and scenario == 'changed_during_export':
+                metadata['rev'] = 'concurrent edit'
+            return result
+
+    class Connection:
+        def __init__(self, host, *, timeout):
+            assert host == 'content.dropboxapi.com' and timeout == 12
+
+        def request(self, method, path, *, headers):
+            assert (method, path) == ('POST', '/2/files/export')
+            assert headers['Authorization'] == 'Bearer fixture-access'
+            requests.append(json.loads(headers['Dropbox-API-Arg']))
+
+        def getresponse(self):
+            return Response(contents)
+
+        def close(self):
+            pass
+
+    def rows(command, *_args, **_kwargs):
+        if command[-1] == 'oc_paper:':
+            return [folder if nested else selection]
+        assert nested and command[-1] == 'oc_paper:Folder'
+        return [selection]
+
+    monkeypatch.setattr(dropbox_batch_rename, 'request', request)
+    monkeypatch.setattr(dropbox_exports.http.client, 'HTTPSConnection', Connection)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', rows)
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *_args: pytest.fail('Paper export does not need a mount'))
+    digest = cloud_trash.configuration_digest(config, 'oc_paper:', 'dropbox')
+    listed = folder if nested else selection
+    source = root / listed['Name']
+    original = source / selection['Name'] if nested else source
+    entry = Entry(source.name, source, nested, cloud_stamp=cloud_trash.selection_stamp(digest, listed))
+    pane.model.replace([entry])
+    pane.table.selectRow(0)
+    window.activate(pane)
+    output = destination.directory / source.name
+    expected = [{'path': 'id:paper', 'export_format': 'html'}]
+
+    if scenario == 'preview':
+        window.preview_selected()
+        field = window.preview_dialog.findChild(QTextEdit)
+        wait(app, lambda: field.toPlainText() == contents.decode())
+        assert requests == expected and not root.exists()
+        window.preview_dialog.close()
+        return
+    if scenario == 'move':
+        window.actions['move'].trigger()
+        assert 'Dropbox-Export als Kopie' in window.status.text()
+        assert not requests and not output.exists() and not window.engine.transfers.jobs()
+        return
+    if scenario == 'clipboard':
+        window.copy_clipboard(False)
+        clipboard = QApplication.clipboard()
+        wait(app, lambda: clipboard.mimeData() is not None and clipboard.mimeData().hasUrls())
+        [file] = [Path(url.toLocalFile()) for url in clipboard.mimeData().urls()]
+        assert file.name == source.name and file.read_bytes() == contents and file != source
+        assert requests == expected and not root.exists()
+        return
+    if scenario == 'drag':
+        from PySide6.QtCore import QPoint
+        from opencommander import ui
+
+        offered = []
+
+        class Drag:
+            def __init__(self, _source): pass
+            def setMimeData(self, mime): self.mime = mime
+            def setPixmap(self, _pixmap): pass
+            def setHotSpot(self, _point): pass
+            def setDragCursor(self, _pixmap, _action): pass
+            def deleteLater(self): pass
+
+            def exec(self, action):
+                assert action == Qt.CopyAction
+                [url] = self.mime.urls()
+                file = Path(url.toLocalFile())
+                assert file.name == source.name and file.read_bytes() == contents and file != source
+                offered.append(file)
+                return Qt.CopyAction
+
+        monkeypatch.setattr(ui, 'QDrag', Drag)
+        viewport, drag = begin_file_drag(window, app)
+        try:
+            move_file_drag(viewport, window.mapToGlobal(QPoint(window.width() + 20, 200)), app)
+            wait(app, lambda: drag.finished)
+            assert len(offered) == 1 and requests == expected and not root.exists()
+        finally:
+            QTest.mouseRelease(viewport, Qt.LeftButton)
+        return
+
+    changes = QSignalSpy(window.operation_finished)
+    if scenario in ('zip', 'folder_zip'):
+        output = destination.directory / 'Paper.zip'
+        window.prepare_zip([entry], output)
+    else:
+        if scenario == 'replace':
+            output.write_bytes(b'previous export')
+            monkeypatch.setattr(window, 'transfer_conflict_choice', lambda *_args: 'replace')
+        if scenario in ('resume', 'changed_revision'):
+            report = FileEngine.report_transfer
+            paused = []
+
+            def pause_at_publication(engine, phase, name=''):
+                report(engine, phase, name)
+                if phase == 'publishing' and not paused:
+                    paused.append(True)
+                    engine.pause.set()
+                    engine.cancel.set()
+                    engine.check_cancel()
+
+            monkeypatch.setattr(FileEngine, 'report_transfer', pause_at_publication)
+        window.actions['move' if scenario == 'folder_move' else 'copy'].trigger()
+    wait(app, lambda: changes.count() == 1)
+    assert not original.exists() and metadata['is_downloadable'] is False
+    if scenario == 'folder_move':
+        assert dropbox_exports.COPY_REQUIRED == str(changes.at(0)[0]) and not requests and not output.exists()
+        return
+    assert requests == expected
+    signal_index = 0
+    if scenario in ('resume', 'changed_revision'):
+        job, = window.engine.transfers.jobs()
+        assert job['status'] == 'paused' and not output.exists()
+        [proof] = job['dropbox_exports'].values()
+        assert proof['size'] == len(contents) and proof['revision'] == 'original'
+        if scenario == 'changed_revision':
+            metadata['rev'] = 'edited-with-same-display-time'
+        window.engine = FileEngine(window.state_dir)
+        window.run_operation(None, transfer_id=job['id'])
+        wait(app, lambda: changes.count() == 2)
+        signal_index += 1
+
+    if scenario in ('changed_revision', 'bad_hash', 'redirect', 'size_limit', 'changed_during_export'):
+        assert changes.at(signal_index)[0] is not None and not output.exists()
+        if scenario == 'size_limit':
+            assert str(changes.at(signal_index)[0]) == dropbox_exports.TOO_LARGE
+        assert all(not operation['records'] for operation in window.engine.history) and requests == expected
+        return
+    assert changes.at(signal_index)[0] is None and not window.engine.transfers.jobs()
+    if scenario in ('zip', 'folder_zip'):
+        member = f'{source.name}/{selection["Name"]}' if nested else source.name
+        with zipfile.ZipFile(output) as archive:
+            assert archive.read(member) == contents
+    elif nested:
+        assert (output / selection['Name']).read_bytes() == contents
+    else:
+        assert output.read_bytes() == contents
+    window.actions['undo'].trigger()
+    wait(app, lambda: changes.count() == signal_index + 2)
+    assert changes.at(signal_index + 1)[0] is None and not original.exists()
+    if scenario == 'replace':
+        assert output.read_bytes() == b'previous export'
+    else:
+        assert not output.exists()
+    assert requests == expected and metadata['rev'] == 'original'
+
+
 def test_search_uses_lazy_rows_and_clears_results_when_the_query_changes(window, app, monkeypatch):
     from opencommander import commander_tools
     from opencommander.filesystem import Entry

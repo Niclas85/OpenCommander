@@ -1768,7 +1768,7 @@ class MainWindow(QMainWindow):
             selected_paths = set(paths)
             entries = tuple({entry.path: entry for source_pane in self.panes for entry in source_pane.model.entries
                              if entry.path in selected_paths}.values())
-        from . import cloud_read, cloud_targets, cloud_trash, google_documents
+        from . import cloud_read, cloud_targets, cloud_trash, dropbox_exports, google_documents
         try:
             if cloud_sources is None:
                 cloud_sources = cloud_read.transfer_versions(self, entries)
@@ -1777,6 +1777,11 @@ class MainWindow(QMainWindow):
                     cloud_read.check_binding(self, path, version)
         except SafetyError as error:
             self.status.setText(str(error))
+            return
+        provider_exports = {path for path, version in cloud_sources.items()
+                            if dropbox_exports.is_export(version['scope'], version['stamp'])}
+        if move and provider_exports:
+            self.status.setText(dropbox_exports.COPY_REQUIRED)
             return
         drive_entries = [entries[index] for index in google_documents.desktop_export_indices(self, entries)] if move else []
         native_move = bool(drive_entries)
@@ -1861,7 +1866,8 @@ class MainWindow(QMainWindow):
                 self.status.setText(str(error))
                 return
         try:
-            guards = guards_for(tuple(path for path in paths if str(path) not in exports) + (directory,))
+            guards = guards_for(tuple(path for path in paths if str(path) not in exports and str(path) not in provider_exports) +
+                                (directory,))
         except OSError as error:
             self.status.setText(str(error))
             return

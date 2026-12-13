@@ -5,7 +5,8 @@ import stat
 import tempfile
 import unicodedata
 
-from . import cloud_checksums, cloud_listing, cloud_readback, cloud_targets, cloud_trash, commander_tools, google_documents
+from . import (cloud_checksums, cloud_listing, cloud_read, cloud_readback, cloud_targets, cloud_trash,
+               commander_tools, dropbox_exports, google_documents)
 from .external_cloud import root_for
 from .operations import SafetyError
 
@@ -138,6 +139,12 @@ def contents(entry, cancel):
         commander_tools.check(cancel)
 
     try:
+        if dropbox_exports.is_export(scope, (entry.account, *entry.stamp)):
+            version = dict(scope=scope, relative=entry.relative, stamp=[entry.account, *entry.stamp], external=False)
+            with tempfile.TemporaryDirectory(prefix='opencommander-compare-document-') as temporary:
+                target = cloud_read.download(version, Path(temporary) / 'export', cancel)
+                proof = google_documents.snapshot(target, limit=cloud_read.PREVIEW_LIMIT, minimum=0, check=check)
+            return bytes.fromhex(proof['sha256'])
         if scope['kind'] == 'drive' and entry.stamp[2] == -1:
             digest = cloud_trash.configuration_digest(Path(scope['config']), scope['remote'], scope['kind'])
             selection = dict(config=scope['config'], remote=scope['remote'], relative=entry.relative,

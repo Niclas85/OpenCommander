@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import time
 
-from . import cloud_checksums, cloud_trash, google_documents
+from . import cloud_checksums, cloud_trash, dropbox_exports, google_documents
 from .external_cloud import remote_for, root_for
 from .operations import Cancelled, SafetyError
 
@@ -21,10 +21,11 @@ def profile_for(main, entry):
 
 def listed_version(main, profile, entry, *, directory=False):
     stamp = entry.cloud_stamp
-    if (entry.directory != directory or entry.link or entry.member or entry.google_native or not stamp or
-            stamp[2] is not directory or type(stamp[3]) is not int or (not directory and stamp[3] < 0)):
-        raise SafetyError(cloud_trash.CHANGED)
     scope = cloud_trash.remote_scope(main, profile)
+    if (entry.directory != directory or entry.link or entry.member or entry.google_native or not stamp or
+            stamp[2] is not directory or type(stamp[3]) is not int or
+            (not directory and stamp[3] < 0 and not dropbox_exports.is_export(scope, stamp))):
+        raise SafetyError(cloud_trash.CHANGED)
     identity_remote = remote_for(profile, '')
     if cloud_trash.configuration_digest(Path(scope['config']), identity_remote, scope['kind']) != stamp[0]:
         raise SafetyError(cloud_trash.CHANGED)
@@ -69,7 +70,7 @@ def read_transfer_tree(version, cancel, check):
         raise SafetyError('Online-Ordner überschreitet 100.000 Einträge. / Online folder exceeds 100,000 entries.')
 
     def validate(stamp):
-        if not stamp[2] and stamp[3] < 0:
+        if not stamp[2] and stamp[3] < 0 and not dropbox_exports.is_export(version['scope'], stamp):
             raise SafetyError(cloud_trash.CHANGED)
 
     tree = cloud_trash.selection_tree(version['stamp'], rows, check, validate_stamp=validate)
@@ -84,8 +85,17 @@ def verify_transfer(version, tree, cancel, check):
         raise SafetyError(cloud_trash.CHANGED)
 
 
+def export_versions(version, tree):
+    if version['scope']['kind'] != 'dropbox':
+        return {}
+    stamps = tree['stamps'] if tree is not None else {'.': version['stamp']}
+    return {relative: dict(version, stamp=stamp, relative=version['relative'] + '/' + relative if relative != '.'
+                          else version['relative']) for relative, stamp in stamps.items()
+            if dropbox_exports.is_export(version['scope'], stamp)}
+
+
 def download(version, target, cancel, report=lambda *_: None, *, prefix=None, timeout=900, idle_timeout=30,
-             still_selected=lambda: True, error=DOWNLOAD_FAILED):
+             still_selected=lambda: True, error=DOWNLOAD_FAILED, export_limit=PREVIEW_LIMIT):
     scope, stamp, relative = version['scope'], version['stamp'], version['relative']
     deadline = time.monotonic() + timeout
 
@@ -103,6 +113,9 @@ def download(version, target, cancel, report=lambda *_: None, *, prefix=None, ti
         check()
 
     check_version()
+    if dropbox_exports.is_export(scope, stamp):
+        dropbox_exports.download(version, target, limit=export_limit, check=check, report=report, confirm=check_version)
+        return target
     size = stamp[3] if prefix is None else min(stamp[3], prefix)
     full = size == stamp[3]
     flags = ['--drive-skip-gdocs=true'] if scope['kind'] == 'drive' else []
@@ -157,4 +170,4 @@ def preview(main, profile, entry, target, cancel, report=lambda *_: None, *, lim
     if prefix is None and version['stamp'][3] > limit:
         raise SafetyError(f'Online-Vorschau zu gross / Online preview too large ({limit // 1024**2} MiB)')
     return download(version, Path(target), cancel, report, prefix=prefix, timeout=timeout, idle_timeout=idle_timeout,
-                    still_selected=lambda: cloud_trash.location(main, entry.path) == profile)
+                    still_selected=lambda: cloud_trash.location(main, entry.path) == profile, export_limit=limit)

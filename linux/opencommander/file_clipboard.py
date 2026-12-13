@@ -9,7 +9,7 @@ from uuid import uuid4
 from PySide6.QtCore import QObject, QMimeData, QTimer, Qt, QUrl
 from PySide6.QtWidgets import QApplication
 
-from . import google_documents
+from . import cloud_exports, dropbox_exports, google_documents
 from .archives import DRAG_EXPORT_LIFETIME
 from .operations import Cancelled, SafetyError
 
@@ -77,6 +77,11 @@ class DriveClipboard(QObject):
         from .ui import Task
 
         window = self.window
+        has_dropbox_export = any(dropbox_exports.is_export(version['scope'], version['stamp'])
+                                 for version in cloud_sources.values())
+        if move and has_dropbox_export:
+            window.status.setText(dropbox_exports.COPY_REQUIRED)
+            return
         try:
             selections = google_documents.desktop_selections(window, entries, indices)
         except SafetyError as error:
@@ -84,10 +89,11 @@ class DriveClipboard(QObject):
             return
         self.release()
         offer = self.offer = DriveOffer(tuple(entries), move, cloud_sources)
-        mime = QMimeData() if indices else file_mime([entry.path for entry in entries], move)
+        materialize = bool(indices or has_dropbox_export)
+        mime = QMimeData() if materialize else file_mime([entry.path for entry in entries], move)
         mime.setData(DRIVE_OFFER, offer.token)
         self.clipboard.setMimeData(mime)
-        if not indices:
+        if not materialize:
             window.status.setText(window.tr_key('cut' if move else 'clipboard'))
             return
         if move:
@@ -115,8 +121,13 @@ class DriveClipboard(QObject):
                 window.status.setText(window.tr_key('clipboard'))
 
         cache = window.state_dir / 'drive-clipboard-exports'
-        task = Task(lambda: google_documents.prepare_desktop_exports(cache, offer.entries, selections, offer.cancel, check))
+        def prepare():
+            if has_dropbox_export:
+                return cloud_exports.prepare_desktop_exports(cache, offer.entries, selections, cloud_sources, offer.cancel, check)
+            return google_documents.prepare_desktop_exports(cache, offer.entries, selections, offer.cancel, check)
+
+        task = Task(prepare)
         task.signals.result.connect(done, Qt.QueuedConnection)
-        window.status.setText('Google-Exporte für die Zwischenablage werden vorbereitet …' if window.language == 'de' else
-                              'Preparing Google exports for the clipboard …')
+        window.status.setText('Cloud-Exporte für die Zwischenablage werden vorbereitet …' if window.language == 'de' else
+                              'Preparing cloud exports for the clipboard …')
         window.start_background(task)

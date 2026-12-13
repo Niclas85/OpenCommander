@@ -26,7 +26,7 @@ def materialize_inputs(cache, entries, drive, cloud_sources, cancel, check, *, m
         check()
         tree = cloud_read.read_transfer_tree(version, cancel, check) if entry.directory else None
         stamps = tree['stamps'] if tree is not None else {'.': version['stamp']}
-        size += sum(stamp[3] for stamp in stamps.values() if not stamp[2])
+        size += sum(max(0, stamp[3]) for stamp in stamps.values() if not stamp[2])
         count += len(stamps)
         if size > maximum_bytes or count > ARCHIVE_MAX_ENTRIES:
             raise SafetyError(limit_error)
@@ -63,9 +63,12 @@ def materialize_inputs(cache, entries, drive, cloud_sources, cancel, check, *, m
                 continue
             remote_path = version['relative'] if relative == '.' else version['relative'] + '/' + relative
             file_version = dict(version, relative=remote_path, stamp=stamp)
+            if stamp[3] > maximum_bytes - completed:
+                raise SafetyError(limit_error)
             cloud_read.download(file_version, destination, cancel,
-                                lambda loaded, _total: report(completed + loaded, files_done, destination.name))
-            progress(completed + stamp[3], destination.name)
+                                lambda loaded, _total: report(completed + loaded, files_done, destination.name),
+                                export_limit=maximum_bytes - completed)
+            progress(completed + destination.stat().st_size, destination.name)
         if tree is not None:
             cloud_read.verify_transfer(version, tree, cancel, check)
         for relative, stamp in stamps.items():
