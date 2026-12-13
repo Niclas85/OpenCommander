@@ -15,10 +15,15 @@ import time
 
 from . import cloud_checksums, cloud_readback, dropbox_exports
 from .operations import (Cancelled, ConflictChanged, SafetyError, exists, selected_roots,
-                         validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot)
+                         validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot,
+                         fingerprint)
 from .transfer_store import mount_identity, same_volume, verify_drop
 from .platform_support import is_link, canonical_path
 from .provider_mounts import same_mount
+
+
+PUBLICATION_LINK = 'publication-link'
+LOCAL_LINK_FILESYSTEMS = {'ext2', 'ext3', 'ext4', 'btrfs', 'xfs', 'f2fs', 'zfs', 'tmpfs', 'overlay'}
 
 
 def signature(info):
@@ -313,6 +318,58 @@ def staging_for(job, root):
     if exists(stage) and (is_link(stage) or not stage.is_dir()):
         raise SafetyError(f'Copy staging changed: {stage}')
     return stage
+
+
+def publication_receipt(engine, job, index, stage, target):
+    from .filesystem import remote_location
+    from .provider_mounts import managed, portable
+
+    saved = engine.transfers.file(job['id'], index, '.')
+    if not saved or not saved['complete'] or not saved.get('digest'):
+        return None
+    parent = canonical_path(stage.parent)
+    if any(managed(path) or portable(path) or remote_location(path) for path in (stage.parent, parent)):
+        return None
+    mount = mount_identity(parent)
+    supported = {'ntfs'} if os.name == 'nt' else LOCAL_LINK_FILESYSTEMS
+    if not mount or mount['filesystem'].casefold() not in supported:
+        return None
+
+    payload, anchor = stage / 'payload', stage / PUBLICATION_LINK
+    info = payload.lstat()
+    if not info.st_ino or not stat.S_ISREG(info.st_mode) or is_link(payload):
+        return None
+    try:
+        os.link(payload, anchor)
+    except FileExistsError:
+        pass  # A previous no-replace publication may have failed before moving the payload.
+    except (NotImplementedError, PermissionError):
+        return None
+    except OSError as error:
+        if error.errno in (errno.EOPNOTSUPP, errno.ENOSYS, errno.EXDEV, errno.EMLINK):
+            return None
+        raise
+    linked = anchor.lstat()
+    if not stat.S_ISREG(linked.st_mode) or not os.path.samestat(info, linked):
+        raise SafetyError(f'Kopierbeleg geändert / Copy publication proof changed: {stage}')
+    # The private hard link holds the inode across process exits. The complete
+    # copy checkpoint already contains the digest, so preparation does not reread the bytes.
+    snapshot = fingerprint(payload, engine.check_cancel, root_name=target.name, root_digest=saved['digest'])
+    return dict(inode=[linked.st_dev, linked.st_ino], snapshot=snapshot)
+
+
+def verified_publication(root, stage, target):
+    receipt = root['publication_receipt']
+    try:
+        linked = (stage / PUBLICATION_LINK).lstat()
+        current = target.lstat()
+        if (not root.get('backup') and {child.name for child in stage.iterdir()} == {PUBLICATION_LINK} and
+                stat.S_ISREG(linked.st_mode) and stat.S_ISREG(current.st_mode) and
+                [linked.st_dev, linked.st_ino] == receipt['inode'] and os.path.samestat(linked, current)):
+            return receipt['snapshot']
+    except FileNotFoundError:
+        pass
+    raise SafetyError(f'Unterbrochene Veröffentlichung prüfen / Inspect interrupted publication: {target}\n{stage}')
 
 
 def verify_move_source(engine, job, index, source, origin=None):
@@ -692,6 +749,7 @@ def transfer(engine, identifier):
             verify_mounts(active_guards)
             if drop is not None:
                 verify_drop(drop, directory, (source,) if root['status'] == 'pending' else (), guards=guards_by_path)
+            expected_snapshot = None
             if root['status'] == 'publishing':
                 # A rejected no-replace rename leaves the complete payload in
                 # staging. Retry only this unambiguous, unpublished case. The
@@ -701,7 +759,8 @@ def transfer(engine, identifier):
                         not exists(stage / 'previous') and not root.get('backup')):
                     root['status'] = 'copying'
                     store.save(job)
-            if root['status'] in ('publishing', 'renaming', 'source-moving'):
+            if (root['status'] in ('renaming', 'source-moving') or
+                    root['status'] == 'publishing' and not root.get('publication_receipt')):
                 raise SafetyError(f'Unterbrochene Veröffentlichung prüfen / Inspect interrupted publication: {root["target"]}\n{root["staging"]}')
             read_source = source
             if extraction is not None and root['status'] in ('pending', 'copying'):
@@ -849,9 +908,12 @@ def transfer(engine, identifier):
                         root['target'] = str(target)
                     else:
                         replacement = cloud_targets.replacement_stamp(cloud_target, source, target, replacement)
+                replace = target != source and (replacement is not None or (cloud_target is None and job['conflict'] == 'replace'))
+                if (not replace and not move and destination_scope is None and cloud_target is None and
+                        archive is None and extraction is None and not job.get('external_unverified')):
+                    root['publication_receipt'] = publication_receipt(engine, job, index, stage, target)
                 root['status'] = 'publishing'
                 store.save(job)
-                replace = target != source and (replacement is not None or (cloud_target is None and job['conflict'] == 'replace'))
                 options = {'expected': replacement} if replacement is not None else {}
                 if cloud_target is not None and replacement is not None:
                     options['confirm_replace'] = lambda: cloud_targets.verify_replacement(
@@ -870,6 +932,8 @@ def transfer(engine, identifier):
                     raise
                 root.update(status='published', backup=str(backup) if backup else None)
                 store.save(job)
+            elif root['status'] in ('publishing', 'published') and root.get('publication_receipt'):
+                expected_snapshot = verified_publication(root, stage, target)
             elif root['status'] == 'published' and creation:
                 # An unconfirmed creation retries only readback. In particular,
                 # copying an empty directory would recreate a missing target.
@@ -916,10 +980,16 @@ def transfer(engine, identifier):
                     origin = extraction['artifacts'][str(source)]['origin'] if extraction is not None else (
                         target if archive is not None or creation else source)
                     proof = {'cloud_creation': cloud_creation} if creation else {}
+                    if expected_snapshot is not None:
+                        proof['expected_snapshot'] = expected_snapshot
                     engine.record(operation, origin, target,
                                   'move' if root['status'] == 'renamed' else 'copy', root.get('backup'),
                                   cancellable=True, **proof)
                     record = operation['records'][-1]
+                elif expected_snapshot is not None and (
+                        record['snapshot'] != expected_snapshot or
+                        fingerprint(target, engine.check_cancel) != expected_snapshot):
+                    raise SafetyError(f'Kopiertes Ziel geändert / Published copy changed: {target}')
                 if replacement is not None and record['backup']:
                     backup_proof = recorded_snapshot(record, Path(record['backup']), engine.check_cancel)
                     if backup_proof is None or ('backup_snapshot' in record and record['backup_snapshot'] != backup_proof):

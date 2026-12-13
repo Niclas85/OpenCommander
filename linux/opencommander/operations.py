@@ -121,7 +121,7 @@ def remove_tree(path: Path):
 
 
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, root_name=None,
-                content_only=False) -> str:
+                content_only=False, root_digest=None) -> str:
     digest = hashlib.sha256()
 
     def normalized(name):
@@ -151,15 +151,18 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ro
             for child in children:
                 visit(child, child.name)
         elif stat.S_ISREG(info.st_mode):
-            content = hashlib.sha256()
-            with item.open('rb') as stream:
-                for block in iter(lambda: stream.read(1024 * 1024), b''):
-                    if check:
-                        check()
-                    content.update(block)
-                    if progress:
-                        progress(len(block), item.name)
-            digest.update(content.digest())
+            if item == path and root_digest is not None:
+                digest.update(bytes.fromhex(root_digest))
+            else:
+                content = hashlib.sha256()
+                with item.open('rb') as stream:
+                    for block in iter(lambda: stream.read(1024 * 1024), b''):
+                        if check:
+                            check()
+                        content.update(block)
+                        if progress:
+                            progress(len(block), item.name)
+                digest.update(content.digest())
         else:
             raise SafetyError(f'Unsupported file: {item}')
         current = item.lstat()
@@ -286,7 +289,8 @@ class FileEngine:
             self.history.append(operation)
         return operation
 
-    def record(self, operation, source, destination, kind, backup=None, cancellable=False, *, cloud_creation=None):
+    def record(self, operation, source, destination, kind, backup=None, cancellable=False, *,
+               cloud_creation=None, expected_snapshot=None):
         check = self.check_cancel if cancellable else None
         def verification_progress(size, name):
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
@@ -321,6 +325,8 @@ class FileEngine:
                 return safe_snapshot(destination, check, progress, ignore_inode=True) if progress else safe_snapshot(destination, check, ignore_inode=True)
             return safe_snapshot(destination, check, progress) if progress else safe_snapshot(destination, check) if check else safe_snapshot(destination)
         snapshot = capture()
+        if expected_snapshot is not None and snapshot != expected_snapshot:
+            raise SafetyError(f'Kopiertes Ziel geändert / Published copy changed: {destination}')
         if provider:
             # FUSE may refresh attributes on the first read following a rename.
             # Record only a settled fingerprint, keeping undo's strict comparison.

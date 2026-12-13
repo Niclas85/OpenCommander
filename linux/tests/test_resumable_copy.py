@@ -519,11 +519,82 @@ assert len(engine.history[0]['records']) == 1
     assert (target / file.name).read_bytes() == file.read_bytes()
 
 
+@pytest.mark.parametrize('changed', [None, 'replacement', 'contents'])
+def test_local_copy_recovers_after_process_exits_between_rename_and_checkpoint(fixture, monkeypatch, changed):
+    import shutil
+    import subprocess
+    import sys
+    from opencommander import resumable_copy
+
+    engine, source, target = fixture
+    file = source / 'Prüfung.txt'
+    file.write_bytes(b'first version')
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    code = '''import os
+import sys
+from opencommander.operations import FileEngine
+engine = FileEngine(sys.argv[1])
+job = engine.transfers.get(sys.argv[2])
+publish = engine.publish
+def exit_after_rename(*args, **kwargs):
+    publish(*args, **kwargs)
+    os._exit(53)
+engine.publish = exit_after_rename
+engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
+'''
+    env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
+    result = subprocess.run([sys.executable, '-c', code, str(engine.state_dir), job['id']],
+                            capture_output=True, text=True, env=env, timeout=10)
+    assert result.returncode == 53, result.stderr
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    [root] = saved['roots']
+    stage = Path(root['staging'])
+    final = target / file.name
+    assert root['status'] == 'publishing'
+    assert final.read_bytes() == b'first version'
+    assert (stage / resumable_copy.PUBLICATION_LINK).samefile(final)
+    assert not (stage / 'payload').exists()
+    original_inode = final.stat().st_ino
+    if changed == 'replacement':
+        final.unlink()
+        shutil.copy2(stage / resumable_copy.PUBLICATION_LINK, final)
+    elif changed == 'contents':
+        original = final.stat()
+        final.write_bytes(b'other version')
+        os.utime(final, ns=(original.st_atime_ns, original.st_mtime_ns))
+    file.write_bytes(b'source edited after publication')
+
+    def reject_republish(*args, **kwargs):
+        pytest.fail('Recovery must not publish the same file again')
+
+    monkeypatch.setattr(reopened, 'publish', reject_republish)
+    if changed:
+        with pytest.raises(SafetyError, match='(Inspect interrupted publication|Published copy changed)'):
+            run(reopened, saved)
+        assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+        assert not reopened.history
+        assert stage.is_dir()
+        assert final.read_bytes() == (b'other version' if changed == 'contents' else b'first version')
+    else:
+        operation = run(reopened, saved)
+        assert len(operation['records']) == 1
+        assert final.stat().st_ino == original_inode
+        assert final.read_bytes() == b'first version'
+        assert not stage.exists() and not reopened.transfers.jobs()
+        reopened.undo(operation['id'])
+        assert not final.exists()
+    assert not (target / 'Prüfung (2).txt').exists()
+    assert file.read_bytes() == b'source edited after publication'
+
+
 def test_ambiguous_crash_during_publish_stops_without_duplicate_or_deletion(fixture, monkeypatch):
     engine, source, target = fixture
-    file = source / 'a'
+    folder = source / 'a'
+    folder.mkdir()
+    file = folder / 'proof.txt'
     file.write_bytes(b'a')
-    job = engine.transfers.create([file], target, 'keep')
+    job = engine.transfers.create([folder], target, 'keep')
     original = engine.publish
     def crash(*args, **kwargs):
         original(*args, **kwargs)
@@ -537,7 +608,7 @@ def test_ambiguous_crash_during_publish_stops_without_duplicate_or_deletion(fixt
     assert restarted.transfers.get(job['id'])['status'] == 'blocked'
     with pytest.raises(SafetyError, match='Inspect interrupted publication'):
         discard(restarted, job['id'])
-    assert (target / file.name).read_bytes() == b'a'
+    assert (target / folder.name / file.name).read_bytes() == b'a'
     assert not (target / 'a (2)').exists()
 
 
