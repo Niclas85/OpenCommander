@@ -22,6 +22,14 @@ def fetch(source, target, limit, report):
 
 if __name__ == '__main__':
     request = json.load(sys.stdin)
+    if request.get('prefix'):
+        try:
+            with open(request['source'], 'rb') as source:
+                sys.stdout.buffer.write(source.read(request['limit']))
+        except OSError:
+            sys.exit(1)
+        sys.exit(0)
+
     def report(count):
         print(json.dumps({'bytes': count}), flush=True)
     try:

@@ -1756,10 +1756,11 @@ def test_text_preview_retains_prefix_at_utf8_boundary_and_explains_binary(window
     root = window.panes[0].directory
     path = root / 'limit.txt'
     prefix = b'a' * (2 * 1024**2 - 1)
-    path.write_bytes(prefix + 'ä'.encode() + b'text beyond the limit')
-    preview = window.read_text_preview(path)
-    assert preview == prefix.decode() + '\n\n' + window.tr_key('preview_large')
-    for payload in (b'a\0z', b'a\xffz', b'a\xc3'):
+    for letter in ('ä', '日', '👋'):
+        path.write_bytes(prefix + letter.encode() + b'text beyond the limit')
+        preview = window.read_text_preview(path)
+        assert preview == prefix.decode() + '\n\n' + window.tr_key('preview_large')
+    for payload in (b'a\0z', b'a\xffz', b'a\xc3', prefix + b'\xe2A', prefix + b'\xf0\x9f'):
         path.write_bytes(payload)
         assert window.read_text_preview(path) == window.tr_key('preview_binary')
 

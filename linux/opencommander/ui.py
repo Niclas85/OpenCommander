@@ -2773,18 +2773,32 @@ class MainWindow(QMainWindow):
 
     def read_text_preview(self, path):
         from codecs import getincrementaldecoder
+        from .platform_support import native_path
 
         limit = TEXT_PREVIEW_LIMIT
         try:
-            with path.open('rb') as stream:
-                content = stream.read(limit + 1)
+            # At most three bytes can follow the cutoff in one UTF-8 character.
+            if remote_location(path):
+                from .media import read_online_prefix
+                content = read_online_prefix(path, limit + 3)
+            else:
+                with native_path(path).open('rb') as stream:
+                    content = stream.read(limit + 3)
             truncated = len(content) > limit
             prefix = content[:limit]
             if b'\0' in prefix:
                 return self.tr_key('preview_binary')
-            text = getincrementaldecoder('utf-8')().decode(prefix, final=not truncated)
+            decoder = getincrementaldecoder('utf-8')()
+            text = decoder.decode(prefix, final=not truncated)
+            pending, _ = decoder.getstate()
+            if pending:
+                lead = pending[0]
+                width = 4 if lead >= 0xF0 else 3 if lead >= 0xE0 else 2
+                decoder.decode(content[limit:limit + width - len(pending)], final=True)
         except UnicodeError:
             return self.tr_key('preview_binary')
+        except TimeoutError:
+            return self.tr_key('preview_timeout')
         except OSError:
             return self.tr_key('open_external')
         return text + ('\n\n' + self.tr_key('preview_large') if truncated else '')

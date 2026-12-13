@@ -21,6 +21,7 @@ from .formatting import human_duration
 
 ONLINE_THUMBNAIL_LIMIT = 32 * 1024**2
 ONLINE_IDLE_TIMEOUT = 30
+ONLINE_TEXT_TIMEOUT = 15
 ONLINE_TIMEOUT_MESSAGE = 'Online-Medium: Zeitüberschreitung / Online media timed out'
 
 IMAGES = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tif', '.tiff', '.svg', '.heic', '.avif'}
@@ -54,6 +55,21 @@ def read_image(path, size):
         return image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
     return image
 
+
+def read_online_prefix(path, limit):
+    """Read only the requested bytes and bound a blocked network filesystem call."""
+    from .platform_support import helper_command, native_path
+
+    request = json.dumps(dict(source=str(native_path(path)), limit=limit, prefix=True)).encode('utf-8')
+    try:
+        result = subprocess.run(helper_command('media_fetch'), input=request, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, timeout=ONLINE_TEXT_TIMEOUT, check=True,
+                                env=host_environment())
+    except subprocess.TimeoutExpired:
+        raise TimeoutError from None
+    except subprocess.CalledProcessError:
+        raise OSError from None
+    return result.stdout
 
 
 def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 1024**3, timeout=900):

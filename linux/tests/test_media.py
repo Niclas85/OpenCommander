@@ -134,6 +134,41 @@ def blocked_image_stream(tmp_path):
         pipe.Close()
 
 
+def test_online_text_prefix_is_bounded_and_does_not_stage_a_copy(tmp_path):
+    from opencommander.media import read_online_prefix
+
+    path = tmp_path / 'Grüße 日本語.data'
+    payload = 'Grüße 日本語 👋'.encode('utf-8')
+    path.write_bytes(payload)
+    assert read_online_prefix(path, 13) == payload[:13]
+    assert sorted(tmp_path.iterdir()) == [path]
+    assert path.read_bytes() == payload
+
+
+def test_online_text_prefix_times_out_during_a_blocked_read(tmp_path, monkeypatch):
+    import threading
+    from opencommander import media
+
+    monkeypatch.setattr(media, 'ONLINE_TEXT_TIMEOUT', 1)
+    errors = []
+
+    def read(source):
+        try:
+            media.read_online_prefix(source, 32)
+        except Exception as error:
+            errors.append(error)
+
+    with blocked_image_stream(tmp_path) as (source, wait_for_reader):
+        if os.name == 'nt':
+            source = Path(str(source).replace('\\\\.\\', '\\\\?\\', 1))
+        thread = threading.Thread(target=read, args=(source,), daemon=True)
+        thread.start()
+        wait_for_reader()
+        thread.join(5)
+        assert not thread.is_alive()
+        assert len(errors) == 1 and isinstance(errors[0], TimeoutError)
+
+
 def test_online_image_cancel_interrupts_blocked_read(tmp_path):
     import threading
     from opencommander.media import online_image
