@@ -208,6 +208,11 @@ def viewer_scenario(stack, env, output, report, root, identifier, left):
     export = left / 'Dragged image.png'
     command('convert', '-size', '104x82', 'xc:#2353cd', str(original))
     command('convert', '-size', '104x82', 'xc:#15a781', str(export))
+    # Ristretto opens a modal warning on the first image when the
+    # desktop thumbnailing service is missing.
+    report['thumbnailer_activation'] = command(
+        'gdbus', 'call', '--session', '--dest', 'org.freedesktop.DBus', '--object-path', '/org/freedesktop/DBus',
+        '--method', 'org.freedesktop.DBus.StartServiceByName', 'org.freedesktop.thumbnails.Thumbnailer1', '0')
     start(stack, ['ristretto', original], env, output / 'ristretto.log')
 
     def managed_viewer():

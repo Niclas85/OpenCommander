@@ -90,7 +90,7 @@ jobs:
       - name: Prepare isolated Linux desktop tests
         id: linux_desktop
         run: |
-          sudo apt-get install -y --no-install-recommends at-spi2-core imagemagick openbox pcmanfm python3-pyatspi ristretto thunar wmctrl x11-utils xclip xdotool xfce4-appfinder
+          sudo apt-get install -y --no-install-recommends at-spi2-core imagemagick openbox pcmanfm python3-pyatspi ristretto thunar tumbler wmctrl x11-utils xclip xdotool xfce4-appfinder
           extracted=$(mktemp -d)
           tar -xzf linux/artifacts/OpenCommander-linux-x86_64.tar.gz -C "$extracted"
           printf 'path=%s\n' "$extracted" >> "$GITHUB_OUTPUT"
@@ -104,7 +104,7 @@ jobs:
             report="linux/build/desktop-drag/$scenario"
             mkdir -p "$report" "$EXTRACTED/$scenario-config" "$EXTRACTED/$scenario-data"
             XDG_CONFIG_HOME="$EXTRACTED/$scenario-config" XDG_DATA_HOME="$EXTRACTED/$scenario-data" \
-              dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+              xvfb-run -a --server-args="-screen 0 1640x900x24" dbus-run-session -- \
               /usr/bin/python3 linux/tests/desktop_drag.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
               "$EXTRACTED/opencommander/opencommander" "$report" "$scenario" \
               2>&1 | tee "$report/test-driver.log" || drag_status=$?
@@ -118,7 +118,7 @@ jobs:
         run: |
           mkdir "$EXTRACTED/local-config" "$EXTRACTED/local-data"
           XDG_CONFIG_HOME="$EXTRACTED/local-config" XDG_DATA_HOME="$EXTRACTED/local-data" \
-            dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+            xvfb-run -a --server-args="-screen 0 1640x900x24" dbus-run-session -- \
             /usr/bin/python3 linux/tests/desktop_acceptance.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
             "$EXTRACTED/opencommander/opencommander" linux/build/desktop-acceptance
       - name: Test real modifier keys during in-app dragging
@@ -129,7 +129,7 @@ jobs:
         run: |
           mkdir "$EXTRACTED/modifier-config" "$EXTRACTED/modifier-data"
           XDG_CONFIG_HOME="$EXTRACTED/modifier-config" XDG_DATA_HOME="$EXTRACTED/modifier-data" \
-            dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+            xvfb-run -a --server-args="-screen 0 1640x900x24" dbus-run-session -- \
             /usr/bin/python3 linux/tests/desktop_acceptance.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
             "$EXTRACTED/opencommander/opencommander" linux/build/desktop-modifiers --drag-modes
       - name: Test native archive and image drags in the extracted app
@@ -142,9 +142,10 @@ jobs:
           export_status=0
           for scenario in zip tar viewer; do
             report="linux/build/desktop-exports/$scenario"
-            mkdir -p "$report" "$EXTRACTED/exports-$scenario-config" "$EXTRACTED/exports-$scenario-data"
+            mkdir -p "$report" "$EXTRACTED/exports-$scenario-config" "$EXTRACTED/exports-$scenario-data" "$EXTRACTED/exports-$scenario-cache"
             XDG_CONFIG_HOME="$EXTRACTED/exports-$scenario-config" XDG_DATA_HOME="$EXTRACTED/exports-$scenario-data" \
-              dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+              XDG_CACHE_HOME="$EXTRACTED/exports-$scenario-cache" \
+              xvfb-run -a --server-args="-screen 0 1640x900x24" dbus-run-session -- \
               /usr/bin/python3 linux/tests/desktop_exports.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
               "$EXTRACTED/opencommander/opencommander" "$report" "$scenario" \
               2>&1 | tee "$report/test-driver.log" || export_status=$?
@@ -171,7 +172,7 @@ jobs:
           for scenario in install accept decline restore instances; do
             report="linux/build/desktop-installation/$scenario"
             mkdir -p "$report"
-            dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+            xvfb-run -a --server-args="-screen 0 1640x900x24" dbus-run-session -- \
               /usr/bin/python3 linux/tests/desktop_installation.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
               "$EXTRACTED/opencommander/opencommander" "$report" "$scenario" \
               2>&1 | tee "$report/test-driver.log" || installation_status=$?
@@ -199,7 +200,7 @@ jobs:
           sudo -n mount -t tmpfs -o "size=4m,uid=$(id -u),gid=$(id -g),mode=0700,nosuid,nodev" tmpfs "$volume"
           mkdir "$EXTRACTED/limits-config" "$EXTRACTED/limits-data"
           XDG_CONFIG_HOME="$EXTRACTED/limits-config" XDG_DATA_HOME="$EXTRACTED/limits-data" \
-            dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+            xvfb-run -a --server-args="-screen 0 1640x900x24" dbus-run-session -- \
             /usr/bin/python3 linux/tests/desktop_acceptance.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
             "$EXTRACTED/opencommander/opencommander" linux/build/desktop-limits --volume "$volume"
       - uses: actions/upload-artifact@v4

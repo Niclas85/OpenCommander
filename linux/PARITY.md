@@ -165,6 +165,12 @@ die Markierung des tatsächlichen Zielordners. Der gesperrte Fall hatte
 keine Zielmarkierung und änderte weder Dateien noch Historie.
 [Paketlauf mit fünf App-Aufnahmen](https://github.com/Niclas85/OpenCommander/actions/runs/49115609496)
 
+`c696caa` bestand die Ordnerübergabe in der Startphase und in der
+laufenden Instanz. Beim Schliessen übernahm der nächste Prozess den
+Ordneraufruf. Ein unabhängiges Profil öffnete ein eigenes Fenster mit
+seinem Ordner (START-05).
+[Ordnerübergabe im Linux-Paket](https://github.com/Niclas85/OpenCommander/actions/runs/49116039890)
+
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
 Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von
