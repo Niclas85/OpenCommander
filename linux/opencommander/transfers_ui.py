@@ -169,12 +169,16 @@ class TransferCard(QFrame):
     def focusInEvent(self, event):
         super().focusInEvent(event)
         if os.name == 'nt':
-            self.reveal_focused_header()
+            QTimer.singleShot(0, self, self.reveal_focused_header)
 
     def reveal_focused_header(self):
         if self.hasFocus() and self.isVisible():
-            # Keep the title and controls in view even if details exceed the viewport.
-            self.manager.scroll.ensureVisible(0, self.y() + 24, 0, 24)
+            scroll = self.manager.scroll
+            scrollbar = scroll.verticalScrollBar()
+            top = self.y()
+            header_height = self.minimize.geometry().bottom() + 4
+            if top < scrollbar.value() or top + header_height > scrollbar.value() + scroll.viewport().height():
+                scrollbar.setValue(top)
 
     def keyPressEvent(self, event):
         if os.name == 'nt' and event.key() in (Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter) and not event.modifiers():
