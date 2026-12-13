@@ -60,7 +60,7 @@ class TransferStore:
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False,
                drop=None, exports=None, drive_files=None, drive_folders=None, native_move=False, target_config=None,
                replacements=None, archive=None, extraction=None, identifier=None, cloud_sources=None,
-               cloud_target=None, external_unverified=False, creation=None):
+               cloud_target=None, external_unverified=False, creation=None, cloud_duplicate=None):
         if identifier is not None and (extraction is None or uuid.UUID(identifier).hex != identifier):
             raise ValueError('Invalid extracted archive job identifier')
         job = dict(id=identifier or uuid.uuid4().hex, created=time.time(), status='queued',
@@ -90,6 +90,12 @@ class TransferStore:
             job['cloud_sources'] = cloud_sources
         if cloud_target:
             job['cloud_target'] = cloud_target
+        if cloud_duplicate is not None:
+            if (cloud_duplicate not in ('de', 'en') or not cloud_target or conflict != 'keep' or
+                    move or replacements or archive or extraction or creation or not job['sources'] or
+                    any(Path(path).parent != Path(job['directory']) for path in job['sources'])):
+                raise ValueError('Duplizieren benötigt denselben Online-Ordner. / Duplication requires the same online folder.')
+            job['cloud_duplicate'] = cloud_duplicate
         if creation is not None:
             if not cloud_target or paths or move or archive is not None or extraction is not None or conflict != 'fail':
                 raise ValueError('Online creation requires an exclusive cloud destination')
@@ -130,12 +136,13 @@ class TransferStore:
             row = db.execute('SELECT data FROM jobs WHERE id=?', (identifier,)).fetchone()
             return json.loads(row[0]) if row else None
 
-    def matching(self, paths, directory, move=False):
+    def matching(self, paths, directory, move=False, *, cloud_duplicate=False):
         """Reuse the durable job instead of queueing a copy behind itself."""
         sources = sorted(set(os.path.abspath(path) for path in paths))
         directory = os.path.abspath(directory)
         return next((job for job in self.jobs() if sorted(set(job['sources'])) == sources and
-                     job['directory'] == directory and bool(job.get('move')) == bool(move)), None)
+                     job['directory'] == directory and bool(job.get('move')) == bool(move) and
+                     bool(job.get('cloud_duplicate')) == cloud_duplicate), None)
 
     def checkpoint(self, identifier, root, relative, data):
         with self.lock, self.connection() as db:

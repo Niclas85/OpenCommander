@@ -160,10 +160,15 @@ Ordneröffnungen durch den Desktop.
 - Dateiaktionen laufen im Hintergrund und lassen sich während des Kopierens abbrechen.
 
 Tastatur: **F5** Kopieren, **F6** Verschieben, **F2** Umbenennen,
-**Strg-C/X/V** Zwischenablage, **Strg-A** alles auswählen, **Strg-Z** Rückgängig,
+**Strg-D** im selben Ordner duplizieren, **Strg-C/X/V** Zwischenablage,
+**Strg-A** alles auswählen, **Strg-Z** Rückgängig,
 **Strg-Umschalt-N** neuer Ordner, **Entf** Entfernen, **Enter/Strg-O** öffnen,
 **Leertaste/Strg-Y** Vorschau, **Strg-L** Pfad, **Alt-Auf** übergeordnet,
 **Alt-Links/Rechts** Verlauf, **Strg-H** versteckte Dateien, **Strg-R** aktualisieren.
+
+In verbundenen Cloud-Ordnern erhält ein Duplikat beispielsweise den Namen
+«Plan Kopie.docx» oder «Plan Kopie 2.docx». Die Warteschlange behält die
+beim Start gewählte Sprache für den Dateinamen auch beim Fortsetzen.
 
 ## Commander-Werkzeuge und Einstellungen
 

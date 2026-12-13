@@ -85,14 +85,14 @@ def can_replace(local, remote):
     return local[2] == stat.S_IFDIR if remote[1] else local[2] == stat.S_IFREG and local[3] == remote[2]
 
 
-def free_path(binding, source, directory, cancel, *, folder=False, exclusive=False):
+def free_path(binding, source, directory, cancel, *, folder=False, exclusive=False, copy_suffix=''):
     names = listing(binding['scope'], cancel)
     if exclusive:
         target = directory / source.name
         if key(source.name) in names or exists(target):
             raise ConflictChanged(NAME_OCCUPIED)
         return target
-    return unique_path(directory, source.name, occupied=names, folder=folder)
+    return unique_path(directory, source.name, occupied=names, folder=folder, copy_suffix=copy_suffix)
 
 
 def creation_name(job):

@@ -11,6 +11,16 @@ def size_desktop_dialog(dialog, width, height):
     dialog.resize(min(width, available.width() - 24), min(height, available.height() - 42))
 
 
+def connection_path_label(path, connection):
+    if connection is None:
+        return None
+    profile, root = connection
+    if not path.is_relative_to(root):
+        return None
+    relative = path.relative_to(root).as_posix()
+    return profile['name'] + ':/' + (relative if relative != '.' else '')
+
+
 class ActionRow(QLayout):
     """Keep full action labels and wrap them on narrow desktop windows."""
 

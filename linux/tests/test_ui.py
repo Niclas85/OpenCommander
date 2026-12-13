@@ -110,6 +110,100 @@ def test_duplicate_shortcut_copies_into_same_pane_and_undo_preserves_previous_co
     assert original.exists() and previous.read_bytes() == b'previous copy'
 
 
+@pytest.mark.parametrize('language,folder', [('de', False), ('en', True)], ids=['german-file', 'english-folder'])
+def test_cloud_duplicate_shortcut_names_the_copy_and_undo_preserves_originals(window, app, monkeypatch, language, folder):
+    from PySide6.QtWidgets import QLabel, QTextEdit
+    from opencommander import cloud_trash, integrations, online_ui, ui
+    from opencommander.filesystem import Entry
+    from opencommander.transfer_store import probe_conflicts
+
+    profile = dict(id='oc_duplicate', kind='onedrive', name='OneDrive fixture')
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_duplicate]\ntype = onedrive\n')
+    digest = cloud_trash.configuration_digest(config, 'oc_duplicate:', 'onedrive')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    root.mkdir(parents=True)
+    source = root / 'Prüfung.txt'
+    suffix = ' Kopie' if language == 'de' else ' copy'
+    stem, extension = (source.name, '') if folder else (source.stem, source.suffix)
+    existing = root / (stem + suffix + extension)
+    duplicate = root / (stem + suffix + ' 3' + extension)
+    if folder:
+        source.mkdir()
+        existing.mkdir()
+
+    def data(path):
+        return path / 'Inhalt.txt' if folder else path
+
+    data(source).write_bytes(b'original copy contents')
+    data(existing).write_bytes(b'existing different contents')
+    provider_only = (stem + suffix + ' 2' + extension).upper()
+    collision = dict(Name=provider_only, Path=provider_only, ID='provider-only', IsDir=folder,
+                     Size=-1 if folder else 1)
+
+    def rows(_scope, parent, _cancel, *, recursive=False, **_kwargs):
+        result = published_provider_rows(root / parent, recursive=recursive)
+        return result if parent else result + [collision]
+
+    def list_cloud(*_):
+        return [Entry(row['Name'], root / row['Name'], row['IsDir'],
+                      size=max(0, row['Size']),
+                      cloud_stamp=cloud_trash.selection_stamp(digest, row)) for row in published_provider_rows(root)]
+
+    monkeypatch.setattr(cloud_trash, 'fresh_rows', rows)
+    monkeypatch.setattr(online_ui, 'list_cloud', list_cloud)
+    mount_check = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path).is_relative_to(root) or mount_check(path))
+    invoke = integrations.invoke
+    def use_test_mount(action='list', request='', **options):
+        if action == 'transfer-conflicts':
+            return probe_conflicts(request['directory'], request['names'])
+        return invoke(action, request, **options)
+    monkeypatch.setattr(integrations, 'invoke', use_test_mount)
+    monkeypatch.setattr(window, 'transfer_mount_profiles', lambda _guards: [])
+    monkeypatch.setattr(window, 'transfer_conflict_choice', lambda *_: pytest.fail('Duplicate should choose a free name'))
+    window.change_language(language)
+    left, right = window.panes
+    left.navigate(root)
+    wait(app, lambda: any(entry.path == source and entry.cloud_stamp for entry in left.model.entries))
+    row = next(row for row in range(left.proxy.rowCount()) if left.entry_at(left.proxy.index(row, 0)).path == source)
+    left.table.selectRow(row)
+    left.table.setFocus()
+    result = QSignalSpy(window.operation_finished)
+    if folder:
+        window.transfers_paused = True
+    QTest.keyClick(left.table, Qt.Key_D, Qt.ControlModifier)
+    if folder:
+        wait(app, lambda: bool(window.engine.transfers.jobs()))
+        [job] = window.engine.transfers.jobs()
+        assert job['cloud_duplicate'] == 'en' and not duplicate.exists()
+        assert window.engine.transfers.matching([source], root) is None
+        window.change_language('de')
+        QTest.keyClick(left.table, Qt.Key_D, Qt.ControlModifier)
+        assert [row['id'] for row in window.engine.transfers.jobs()] == [job['id']]
+    wait(app, lambda: result.count() == 1)
+    assert result.at(0)[0] is None
+    assert data(duplicate).read_bytes() == data(source).read_bytes() == b'original copy contents'
+    assert data(existing).read_bytes() == b'existing different contents' and not list(right.directory.iterdir())
+    [operation] = window.engine.history
+    assert operation['label'] == 'duplicate' and operation['records'][0]['destination'] == str(duplicate)
+    window.history_dock.show()
+    wait(app, lambda: 0 in window.history_panel.cards)
+    card = window.history_panel.cards[0]
+    expected_path = f"{profile['name']}:/{duplicate.name}"
+    assert card.findChild(QLabel, 'historyRoute').text().endswith('→ ' + expected_path)
+    card.info_button.click()
+    details = card.info_dialog.findChild(QTextEdit).toPlainText()
+    assert expected_path in details and str(root) not in details
+    card.info_dialog.close()
+    card.undo_button.click()
+    wait(app, lambda: result.count() == 2)
+    assert result.at(1)[0] is None and not duplicate.exists()
+    assert data(source).read_bytes() == b'original copy contents'
+    assert data(existing).read_bytes() == b'existing different contents'
+
+
 def test_google_native_entry_exports_in_copy_and_open_with(window, app, monkeypatch):
     from opencommander import cloud_trash, google_documents, integrations, online_ui, ui
     from opencommander.filesystem import Entry
@@ -4100,6 +4194,8 @@ def test_history_thumbnail_only_reads_local_materialised_candidates(window, app,
     assert image.save(str(source)) and image.save(str(target))
     link = tmp_path / 'Link.png'
     link.symlink_to(source)
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
     window.local_cloud_places = [cloud]
     captured = []
     original = history_ui.thumbnail

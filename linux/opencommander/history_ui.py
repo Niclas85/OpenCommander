@@ -11,7 +11,7 @@ from shiboken6 import isValid
 from .media import THUMBNAIL_LIMIT, media_kind, thumbnail
 from .cloud_trash import WEBSITES, alias_roots
 from .path_probe import link_stat
-from .controls import ActionRow, size_desktop_dialog
+from .controls import ActionRow, connection_path_label, size_desktop_dialog
 from .i18n import text
 
 
@@ -43,22 +43,22 @@ def diagnostic_lines(operation, german):
         yield ('Hinweis: ' if german else 'Note: ') + warning
 
 
-def describe(operation, german=True):
+def describe(operation, german=True, *, path_label=str):
     lines = []
     if operation.get('inputs'):
         lines.append(('Ausgangsdateien:' if german else 'Input files:'))
-        lines.extend(operation['inputs'])
+        lines.extend(map(path_label, operation['inputs']))
         lines.append('')
     for number, record in enumerate(operation['records'], 1):
         source, destination = record['source'], record['destination']
         lines.append(f'{number}. {Path(source).name}')
         if source == destination:
-            lines.append(('Pfad: ' if german else 'Path: ') + destination)
+            lines.append(('Pfad: ' if german else 'Path: ') + path_label(destination))
         else:
-            lines.append(('Quelle: ' if german else 'Source: ') + source)
-            lines.append(('Ziel: ' if german else 'Destination: ') + destination)
+            lines.append(('Quelle: ' if german else 'Source: ') + path_label(source))
+            lines.append(('Ziel: ' if german else 'Destination: ') + path_label(destination))
         if record.get('backup'):
-            lines.append(('Ersetzte Datei gesichert: ' if german else 'Replaced file retained: ') + record['backup'])
+            lines.append(('Ersetzte Datei gesichert: ' if german else 'Replaced file retained: ') + path_label(record['backup']))
         if record.get('drive_source_restored'):
             lines.append('Google-Original wiederhergestellt.' if german else 'Original Google document restored.')
         elif record.get('drive_source'):
@@ -73,7 +73,7 @@ def describe(operation, german=True):
                          'Rename interrupted. Undo checks the file state.')
             if record.get('rename_stage'):
                 lines.append(('Möglicher Zwischenpfad: ' if german else 'Possible intermediate path: ') +
-                             record['rename_stage'])
+                             path_label(record['rename_stage']))
         if record.get('reverted'):
             lines.append('Rücknahme teilweise ausgeführt; Wiederherstellung noch offen.' if german
                          else 'Partially undone; restoration still pending.')
@@ -125,7 +125,9 @@ class HistoryCard(QWidget):
                 'Im Anbieter-Papierkorb' if de else 'In provider trash')
         state = QLabel(f'{len(records)} ' + (('Eintrag' if len(records) == 1 else 'Einträge') if de else ('entry' if len(records) == 1 else 'entries')) + ' · ' + status)
         body.addWidget(state)
-        summary = QLabel(records[0]['source'] + '\n→ ' + records[0]['destination'] if records else '')
+        summary = QLabel(self.path_label(records[0]['source']) + '\n→ ' +
+                         self.path_label(records[0]['destination']) if records else '')
+        summary.setObjectName('historyRoute')
         summary.setWordWrap(True)
         summary.setMaximumHeight(34)
         body.addWidget(summary)
@@ -164,6 +166,12 @@ class HistoryCard(QWidget):
         self.preview_requested = not preview
         self.preview_cancel = None
 
+    def path_label(self, value):
+        path = Path(value)
+        if path.is_absolute():
+            return connection_path_label(path, self.main.connection_location(path)) or value
+        return value
+
     def show_info(self):
         self.info_dialog = QDialog(self.main)
         self.info_dialog.setAttribute(Qt.WA_DeleteOnClose)
@@ -173,7 +181,7 @@ class HistoryCard(QWidget):
         details = QTextEdit()
         details.setReadOnly(True)
         de = self.main.language == 'de'
-        details.setPlainText(timestamp(self.operation, de) + '\n\n' + describe(self.operation, de))
+        details.setPlainText(timestamp(self.operation, de) + '\n\n' + describe(self.operation, de, path_label=self.path_label))
         layout.addWidget(details)
         buttons = QDialogButtonBox(QDialogButtonBox.Close)
         buttons.rejected.connect(self.info_dialog.reject)

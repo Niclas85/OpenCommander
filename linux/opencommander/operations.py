@@ -216,7 +216,7 @@ def recorded_snapshot(record, path, check=None, *, state=None):
     raise SafetyError('Verification stopped: unsupported snapshot format.')
 
 
-def unique_path(directory: Path, name: str, *, occupied=(), folder=False, component_budget=None) -> Path:
+def unique_path(directory: Path, name: str, *, occupied=(), folder=False, component_budget=None, copy_suffix='') -> Path:
     def available(candidate):
         if occupied and unicodedata.normalize('NFC', candidate.name).casefold() in occupied:
             return False
@@ -229,12 +229,15 @@ def unique_path(directory: Path, name: str, *, occupied=(), folder=False, compon
         return False
 
     original = directory / name
-    if available(original):
+    if not copy_suffix and available(original):
         return original
     stem, suffix = (name, '') if folder else (Path(name).stem, Path(name).suffix)
     limit, utf16 = component_budget or (None, False)
-    for number in range(2, sys.maxsize):
-        ending = f' ({number}){suffix}'
+    for number in range(1 if copy_suffix else 2, sys.maxsize):
+        if copy_suffix:
+            ending = copy_suffix + (f' {number}' if number > 1 else '') + suffix
+        else:
+            ending = f' ({number}){suffix}'
         prefix = stem
         if limit is not None and component_units(stem + ending, utf16=utf16) > limit:
             remaining = limit - component_units(ending, utf16=utf16)

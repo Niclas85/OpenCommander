@@ -31,7 +31,7 @@ from .operations import (FileEngine, SafetyError, Cancelled, ConflictChanged, Un
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
-from .controls import ActionRow, LocationEdit, ModeToggle, OptionalMessage, size_desktop_dialog
+from .controls import ActionRow, LocationEdit, ModeToggle, OptionalMessage, connection_path_label, size_desktop_dialog
 from .formatting import human_duration
 from .location_preferences import (load_preferences, configured_locations, location_identity,
                                    smb_account, smb_location, smb_name, smb_mount)
@@ -908,15 +908,10 @@ class Pane(QFrame):
         self.back_button.setEnabled(self.nav_index > 0)
         self.forward_button.setEnabled(self.nav_index + 1 < len(self.navigation))
         self.up_button.setEnabled(self.archive is not None or self.parent_folder(connection) is not None)
-        label = None
-        if connection:
-            profile, root = connection
-            item = self.archive_view.origin if self.archive_view else self.archive or self.directory
-            if item.is_relative_to(root):
-                relative = item.relative_to(root).as_posix()
-                label = profile['name'] + ':/' + (relative if relative != '.' else '')
-                if self.archive:
-                    label += '!/' + self.prefix
+        item = self.archive_view.origin if self.archive_view else self.archive or self.directory
+        label = connection_path_label(item, connection)
+        if label and self.archive:
+            label += '!/' + self.prefix
         self.path_edit.set_location_label(label)
 
     def up(self):
@@ -1840,7 +1835,7 @@ class MainWindow(QMainWindow):
         return {keep: 'keep', replace: 'replace', skip: 'skip'}.get(chosen)
 
     def transfer(self, move=False, paths=None, directory=None, after=None, *, drop=None, source_entries=None,
-                 cloud_sources=None):
+                 cloud_sources=None, duplicate=False):
         if self.closing or (self.busy and not self.operation_running):
             return
         pane = self.active
@@ -1887,6 +1882,8 @@ class MainWindow(QMainWindow):
         native_move = bool(drive_entries)
         target_config = None
         target_profile = cloud_trash.location(self, directory)
+        verified_target = target_profile if cloud_targets.supports_readback(target_profile) else None
+        cloud_duplicate = ('de' if self.language == 'de' else 'en') if duplicate and verified_target else None
         external_unverified = bool(target_profile and target_profile.get('external') and
                                    target_profile.get('readback') is False)
         if move and external_unverified:
@@ -1923,7 +1920,7 @@ class MainWindow(QMainWindow):
         try:
             if drop is not None:
                 verify_drop(drop, directory, paths)
-            existing = self.engine.transfers.matching(paths, directory, move)
+            existing = self.engine.transfers.matching(paths, directory, move, cloud_duplicate=cloud_duplicate is not None)
         except Exception as error:
             self.status.setText(str(error))
             return
@@ -1956,7 +1953,6 @@ class MainWindow(QMainWindow):
             self.status.setText(str(error))
             return
         mounted_target = remote_location(directory)
-        verified_target = target_profile if cloud_targets.supports_readback(target_profile) else None
         online_target = bool(verified_target or mounted_target)
         if drop is None:
             try:
@@ -2029,7 +2025,7 @@ class MainWindow(QMainWindow):
                     drive_folders=queue_folders, native_move=native_move and bool(queue_exports or queue_folders),
                     target_config=target_config, replacements=replacements,
                     cloud_sources={path: value for path, value in cloud_sources.items() if path in retained_sources},
-                    cloud_target=cloud_target, external_unverified=external_unverified)
+                    cloud_target=cloud_target, external_unverified=external_unverified, cloud_duplicate=cloud_duplicate)
             except Exception as error:
                 self.status.setText(str(error))
                 return
@@ -2048,7 +2044,7 @@ class MainWindow(QMainWindow):
             schedule(conflicts)
             return
         from .integrations import invoke
-        request = frozenset(paths), directory, move
+        request = frozenset(paths), directory, move, bool(cloud_duplicate)
         if request in self.pending_transfer_checks:
             return
         self.pending_transfer_checks.add(request)
@@ -2767,7 +2763,7 @@ class MainWindow(QMainWindow):
 
     def duplicate_selected(self):
         if not self.active.archive:
-            self.transfer(directory=self.active.directory)
+            self.transfer(directory=self.active.directory, duplicate=True)
 
     def open_selected(self):
         entry = self.selected_one()

@@ -598,6 +598,8 @@ def new_operation(engine, job):
         operation = engine.begin('mkdir')
     elif 'new_file' in job:
         operation = engine.begin('new_file')
+    elif job.get('cloud_duplicate'):
+        operation = engine.begin('duplicate')
     else:
         operation = engine.begin('move' if job.get('move') else 'copy')
     return operation
@@ -676,6 +678,7 @@ def transfer(engine, identifier):
         drive_folders = job.get('drive_folders', {})
         cloud_sources = job.get('cloud_sources', {})
         cloud_target = job.get('cloud_target')
+        copy_suffix = {'de': ' Kopie', 'en': ' copy'}.get(job.get('cloud_duplicate'), '')
         creation = cloud_targets.creation_name(job)
         creation_folder = 'new_folder' in job
         destination_scope = cloud_readback.target_scope(job)
@@ -880,7 +883,8 @@ def transfer(engine, identifier):
                     target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel, exclusive=True)
                 else:
                     target = preferred if exclusive_zip or (replace and source != preferred) else unique_path(
-                        directory, source.name, component_budget=component_budget)
+                        directory, source.name, component_budget=component_budget, copy_suffix=copy_suffix,
+                        folder=bool(copy_suffix and folder))
                 if job.get('legacy_staging'):
                     stage = Path(job['legacy_staging'])
                     if stage.parent != directory or not stage.name.startswith('.OpenCommanderTransfer-') or is_link(stage) or not stage.is_dir():
@@ -978,7 +982,7 @@ def transfer(engine, identifier):
                 if cloud_target is not None:
                     if replacement is None:
                         target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel,
-                                                         folder=folder, exclusive=bool(creation))
+                                                         folder=folder, exclusive=bool(creation), copy_suffix=copy_suffix)
                         root['target'] = str(target)
                     else:
                         replacement = cloud_targets.replacement_stamp(cloud_target, source, target, replacement)
