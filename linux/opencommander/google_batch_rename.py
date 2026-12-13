@@ -106,7 +106,7 @@ def preview(main, profile, entries, rule, cancel, report):
     return Plan(profile['id'], scope, folder, parent_id, session.identity, tuple(result))
 
 
-def apply(main, engine, plan):
+def apply(main, engine, plan, *, label='multi_rename'):
     if not plan.rows:
         return
     first = plan.rows[0]
@@ -123,7 +123,7 @@ def apply(main, engine, plan):
             raise SafetyError(cloud_trash.CHANGED)
         require_row(source, names, row.source.name, plan.parent_id, row.before)
 
-    operation = engine.begin('multi_rename')
+    operation = engine.begin(label)
     try:
         for row in plan.rows:
             source = session.for_selection(row.selection)

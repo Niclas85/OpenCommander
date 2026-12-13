@@ -8,15 +8,10 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, Q
     QPushButton, QCheckBox, QListView, QProgressBar, QSpinBox, QTextEdit, QStyledItemDelegate,
     QStyleOptionViewItem, QStyle, QScrollArea, QSizePolicy, QWidget)
 from . import commander_tools as tools
-from . import (cloud_tools, cloud_trash, dropbox_batch_rename, google_batch_rename,
-               icloud_batch_rename, onedrive_batch_rename, pcloud_batch_rename)
+from . import cloud_rename, cloud_tools, cloud_trash
 from .controls import ActionRow, size_desktop_dialog
 from .external_cloud import root_for
 from .operations import SafetyError
-
-
-CLOUD_RENAME = {'drive': google_batch_rename, 'onedrive': onedrive_batch_rename, 'dropbox': dropbox_batch_rename,
-                'pcloud': pcloud_batch_rename, 'iclouddrive': icloud_batch_rename}
 
 
 class ToolResultDelegate(QStyledItemDelegate):
@@ -98,7 +93,7 @@ class ToolsDialog(QDialog):
         self.plan = None
         self.entries = self.pane.selected() if mode == 'rename' else []
         self.rename_profile = cloud_tools.profile_for(main, self.pane.directory) if mode == 'rename' else None
-        self.rename_backend = CLOUD_RENAME.get(self.rename_profile['kind']) if self.rename_profile else None
+        self.rename_backend = cloud_rename.backend_for(self.rename_profile['kind']) if self.rename_profile else None
         self.de = main.language == 'de'
         title = {'search': ('Dateien suchen', 'Find files'), 'compare': ('Ordner vergleichen', 'Compare folders'),
                  'rename': ('Mehrfach umbenennen', 'Multi-rename')}[mode]

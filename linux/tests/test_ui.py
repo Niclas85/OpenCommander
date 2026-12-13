@@ -4817,8 +4817,22 @@ def test_multi_rename_preview_displays_changes_and_invalidates_when_edited(windo
     dialog.close()
 
 
+def f2_rename(window, pane, app, monkeypatch, source, name, *, wait_for_result=True):
+    from PySide6.QtWidgets import QInputDialog
+
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *_a, **_kw: (name, True))
+    row = next(row for row in range(pane.proxy.rowCount()) if pane.entry_at(pane.proxy.index(row, 0)).name == source)
+    pane.table.selectRow(row)
+    pane.table.setFocus()
+    result = QSignalSpy(window.operation_finished)
+    QTest.keyClick(pane.table, Qt.Key_F2)
+    if wait_for_result:
+        wait(app, lambda: result.count() == 1 and not pane.loading_bar.isVisible())
+    return result
+
+
 @pytest.mark.parametrize('scenario', ['success', 'scoped_external', 'stale_version', 'new_collision', 'changed_account',
-                                      'cancelled', 'lost_reply'])
+                                      'cancelled', 'lost_reply', 'single_file', 'single_native'])
 def test_google_multi_rename_from_the_dialog_without_a_mount(window, app, monkeypatch, scenario):
     from opencommander import cloud_trash, external_cloud, google_relocation, online_ui, ui
     from opencommander.filesystem import Entry
@@ -4854,6 +4868,22 @@ def test_google_multi_rename_from_the_dialog_without_a_mount(window, app, monkey
     pane.model.replace([Entry(row['Name'], root / row['Name'], row['IsDir'], max(0, row['Size']),
                               cloud_stamp=cloud_trash.selection_stamp(digest, row),
                               google_native=row['Size'] == -1 and not row['IsDir']) for row in rows])
+    if scenario.startswith('single_'):
+        identifier, source, suffix = ('regular_file', 'Bericht.txt', '.txt') if scenario == 'single_file' else (
+            'google_native_id', 'Plan.docx', '.docx')
+        name = 'Neu [C]' + suffix
+        result = f2_rename(window, pane, app, monkeypatch, source, name)
+        if error := result.at(0)[0]:
+            raise error
+        assert len(drive.patches) == 1 and any(item.name == name for item in pane.model.entries)
+        assert {key: item['title'] for key, item in drive.objects.items()} == dict(
+            originals, **{identifier: name if scenario == 'single_file' else 'Neu [C]'})
+        assert window.engine.history[0]['label'] == 'rename' and not root.exists()
+        window.actions['undo'].trigger()
+        wait(app, lambda: result.count() == 2 and not pane.loading_bar.isVisible())
+        assert result.at(1)[0] is None and any(item.name == source for item in pane.model.entries)
+        assert {key: item['title'] for key, item in drive.objects.items()} == originals
+        return
     pane.table.selectAll()
     window.show_tools('rename')
     dialog = window.tools_dialog
@@ -4914,7 +4944,8 @@ def test_google_multi_rename_from_the_dialog_without_a_mount(window, app, monkey
 
 
 @pytest.mark.parametrize('scenario', ['success', 'stale_version', 'changed_account', 'new_collision', 'collision', 'cancelled',
-                                      'lost_reply', 'ack_then_read_failure', 'lost_undo', 'changed_before_undo'])
+                                      'lost_reply', 'ack_then_read_failure', 'lost_undo', 'changed_before_undo',
+                                      'single', 'single_stale', 'single_collision', 'single_lost_reply', 'single_waiting'])
 def test_onedrive_multi_rename_from_dialog_and_history(window, app, monkeypatch, scenario):
     from copy import deepcopy
     from urllib.parse import unquote
@@ -4990,6 +5021,42 @@ def test_onedrive_multi_rename_from_dialog_and_history(window, app, monkeypatch,
     monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == directory or remote(path))
     pane.navigate(directory, reconnect=False)
     wait(app, lambda: {entry.name for entry in pane.model.entries} == {'Report.txt', 'Work'})
+    if scenario.startswith('single'):
+        name = 'Neu [C].txt'
+        blocker = None
+        if scenario == 'single_stale':
+            objects['test_file']['size'] = 5
+        elif scenario == 'single_collision':
+            extra.append(dict(Name=name, Path=name, ID=library + '#other', IsDir=False, Size=6))
+        elif scenario == 'single_lost_reply':
+            fixture['lose_reply'] = True
+        elif scenario == 'single_waiting':
+            blocker = window.engine.transfers.create([directory / 'Report.txt'], window.panes[1].directory, 'keep')
+            blocker['status'] = 'paused'
+            window.engine.transfers.save(blocker)
+            window.transfers.add(blocker)
+        result = f2_rename(window, pane, app, monkeypatch, 'Report.txt', name, wait_for_result=blocker is None)
+        rename_result = 0
+        if blocker is not None:
+            assert result.count() == 0 and not patches and len(window.operation_queue) == 1
+            window.transfers.cancel_one(blocker['id'])
+            wait(app, lambda: result.count() == 2 and not pane.loading_bar.isVisible())
+            assert not window.engine.transfers.jobs() and not window.operation_queue
+            rename_result = 1
+        if scenario in ('single_stale', 'single_collision'):
+            assert result.at(rename_result)[0] is not None and not patches and not window.engine.history
+            assert objects['test_file']['name'] == 'Report.txt'
+            return
+        assert (result.at(rename_result)[0] is not None) == (scenario == 'single_lost_reply')
+        assert patches == [('test_file', name)] and objects['test_folder']['name'] == 'Work'
+        assert {item.name for item in pane.model.entries} == {name, 'Work'} and not root.exists()
+        assert window.engine.history[0]['label'] == 'rename'
+        window.actions['undo'].trigger()
+        wait(app, lambda: result.count() == rename_result + 2 and not pane.loading_bar.isVisible())
+        assert result.at(rename_result + 1)[0] is None and not window.engine.history
+        assert {item.name for item in pane.model.entries} == {'Report.txt', 'Work'}
+        assert objects['test_file']['cTag'] == '"file_data"'
+        return
     pane.table.selectAll()
     window.show_tools('rename')
     dialog = window.tools_dialog
@@ -5055,7 +5122,8 @@ def test_onedrive_multi_rename_from_dialog_and_history(window, app, monkeypatch,
 
 
 @pytest.mark.parametrize('scenario', ['success', 'changed_file', 'changed_descendant', 'collision', 'case_only',
-                                      'case_cancelled', 'case_lost_reply', 'undo_changed', 'unconfirmed', 'reserved_name'])
+                                      'case_cancelled', 'case_lost_reply', 'undo_changed', 'unconfirmed', 'reserved_name',
+                                      'single'])
 def test_dropbox_multi_rename_in_dialog_and_history(window, app, monkeypatch, scenario):
     from copy import deepcopy
     from opencommander import cloud_trash, dropbox_batch_rename as dropbox, online_ui, ui
@@ -5136,6 +5204,19 @@ def test_dropbox_multi_rename_in_dialog_and_history(window, app, monkeypatch, sc
     monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path) == directory or remote(path))
     pane.navigate(directory, reconnect=False)
     wait(app, lambda: {entry.name for entry in pane.model.entries} == {'Report.txt', 'Work'})
+    if scenario == 'single':
+        result = f2_rename(window, pane, app, monkeypatch, 'Report.txt', 'report.txt')
+        if error := result.at(0)[0]:
+            raise error
+        assert len(requests) == 2 and requests[0][1].startswith('.OpenCommander-Rename-')
+        assert {item.name for item in pane.model.entries} == {'report.txt', 'Work'} and not root.exists()
+        assert window.engine.history[0]['label'] == 'rename'
+        window.actions['undo'].trigger()
+        wait(app, lambda: result.count() == 2 and not pane.loading_bar.isVisible())
+        assert result.at(1)[0] is None and not window.engine.history
+        assert {item.name for item in pane.model.entries} == {'Report.txt', 'Work'}
+        assert document['content_hash'] == 'a' * 64
+        return
     if scenario == 'reserved_name':
         pane.table.selectRow(0)
     else:
@@ -5201,7 +5282,7 @@ def test_dropbox_multi_rename_in_dialog_and_history(window, app, monkeypatch, sc
 
 
 @pytest.mark.parametrize('scenario', ['success', 'collision', 'changed_descendant', 'changed_account',
-                                      'case_lost_reply', 'mixed_file_selection', 'changed_before_undo'])
+                                      'case_lost_reply', 'mixed_file_selection', 'changed_before_undo', 'single'])
 def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenario):
     from copy import deepcopy
     from opencommander import cloud_trash, online_ui, pcloud_batch_rename as pcloud, ui
@@ -5273,6 +5354,19 @@ def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenar
     pane.navigate(directory, reconnect=False)
     original = {'Archive', 'Work', 'Keep.txt'}
     wait(app, lambda: {entry.name for entry in pane.model.entries} == original)
+    if scenario == 'single':
+        result = f2_rename(window, pane, app, monkeypatch, 'Work', 'Archiv [C]')
+        if error := result.at(0)[0]:
+            raise error
+        assert moves == [(31, 'Archiv [C]')] and not root.exists()
+        assert {item.name for item in pane.model.entries} == {'Archive', 'Archiv [C]', 'Keep.txt'}
+        assert window.engine.history[0]['label'] == 'rename'
+        window.actions['undo'].trigger()
+        wait(app, lambda: result.count() == 2 and not pane.loading_bar.isVisible())
+        assert result.at(1)[0] is None and not window.engine.history
+        assert {item.name for item in pane.model.entries} == original
+        assert nested['parentfolderid'] == 32 and nested['hash'] == 2**63 + 7
+        return
     for index in range(pane.proxy.rowCount()):
         item = pane.proxy.index(index, 0)
         entry = pane.entry_at(item)
@@ -5332,7 +5426,7 @@ def test_pcloud_folder_batch_rename_and_history(window, app, monkeypatch, scenar
 
 
 @pytest.mark.parametrize('scenario', ['success', 'stale_file', 'changed_descendant', 'changed_account', 'late_conflict',
-                                      'late_etag', 'read_after_ack_failed', 'case_lost_reply'])
+                                      'late_etag', 'read_after_ack_failed', 'case_lost_reply', 'single'])
 def test_icloud_batch_rename_with_versioned_items_and_history(window, app, monkeypatch, scenario):
     from copy import deepcopy
     from hashlib import sha256
@@ -5447,6 +5541,19 @@ def test_icloud_batch_rename_with_versioned_items_and_history(window, app, monke
 
     original = {'Prüfung.txt', 'Work'}
     wait(app, lambda: visible() == original)
+    if scenario == 'single':
+        name = 'Neu [C] – Zürich.txt'
+        result = f2_rename(window, pane, app, monkeypatch, full_name(items[report]), name)
+        if error := result.at(0)[0]:
+            raise error
+        assert [(identifier, target) for identifier, target, _ in writes] == [(report, name)]
+        assert visible() == {name, 'Work'} and not root.exists()
+        assert window.engine.history[0]['label'] == 'rename'
+        window.actions['undo'].trigger()
+        wait(app, lambda: result.count() == 2 and not pane.loading_bar.isVisible())
+        assert result.at(1)[0] is None and not window.engine.history and visible() == original
+        assert contents == {report: b'one', child: b'two'}
+        return
     pane.table.selectAll()
     window.show_tools('rename')
     dialog = window.tools_dialog

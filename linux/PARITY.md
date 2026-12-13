@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und 28 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und 29 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -56,6 +56,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Namenskonflikte | Bei Konflikten am eingebundenen Online- oder Serverziel bietet die App wie Build 709 Ersetzen, Beide behalten, Überspringen und Abbrechen. Zielnamen werden im Hintergrund geprüft. Die Warteschlange bindet Ersetzen an das ausgewählte Ziel und prüft die Sicherung bei Rückgängig. Die Linux-Live-Abnahme für FILE-07 bleibt offen. |
 | Lokale Sammelkonflikte und Auswahlbindung | Eindeutige lokale Konflikte erscheinen gemeinsam wie in Build 709. Mehrere Quellen für denselben Zieleintrag werden einzeln abgefragt. F5/F6 übernehmen eine Auswahlbindung in die Warteschlange. Ein ausgetauschter Zielordner stoppt die Veröffentlichung. Eine geänderte Gerätenummer wird nur mit übereinstimmender gespeicherter Datenträgeridentität akzeptiert. Die native Abnahme für FILE-06 und FILE-14 bleibt offen. |
 | Neue Dateien und Ordner online | Der Auftrag speichert den gewählten Namen und die Zielverbindung. Anbieter und Mount werden auf belegte Namen geprüft. Der Abschluss verlangt den Anbieterbeleg für die leere Datei oder den leeren Ordner. Nach einer Verbindungsunterbrechung lässt sich die Bestätigung fortsetzen. Ist der veröffentlichte Ordner inzwischen entfernt, bleibt der Auftrag angehalten. Rückgängig prüft die bestätigte Objekt-ID und bei Ordnern auch den Inhalt. Die Live-Abnahme für FILE-15 und FILE-16 bleibt offen. |
+| Einzelne Online-Objekte umbenennen | F2 verwendet für Google Drive, OneDrive, iCloud, gewöhnliche Dropbox-Dateien und -Ordner sowie pCloud-Ordner dieselben Anbieterprüfungen wie Mehrfach-Umbenennen. Der Auftrag wartet bei überlappenden Transfers. Die Historie speichert Umbenennung und Rücknahme anhand der Anbieter-ID. FILE-17 bleibt für die Live-Abnahme offen. |
 | Externe Laufwerke und iPhone | Orte und Verbindungen zeigen AFC-Volumes sowie ein über USB erkanntes iPhone mit Einrichtungshinweis. Ein freigegebener AFC-Pfad öffnet sich im Dateibereich. Sicheres Auswerfen ist auch im Orte-Menü verfügbar. Ein pausierter Auftrag auf einer anderen betroffenen Partition schützt den ganzen Datenträger. Die Linux-Hardwareabnahme für DEVICE-02 und DEVICE-07 steht aus. |
 | NTFS | Ein Klick unter Orte startet das Einbinden über den Linux-Desktop. Orte und Verbindungen zeigen bei erkanntem NTFS den Einbindungsmodus, auch bei NTFS-3G. Die App behandelt blockbasierte FUSE-Mounts als lokale Dateisysteme. Bei einer Zeitüberschreitung wird der Einbindezustand neu geprüft. DEVICE-04 und DEVICE-05 sind am Linux-Paket noch offen. |
 | Datenträger nach Unterbrechung | Für neue Warteschlangenaufträge erfasst die App verfügbare Dateisystem- und Partitions-IDs aus den Linux-Gerätemetadaten. Das Originalmedium kann damit auch unter einem neuen Gerätenamen weiterverwendet werden. Die App kontrolliert die Einbindung vor der Veröffentlichung und vor der Quellbereinigung. Ältere Aufträge verwenden ihre gespeicherte Pfad- und Geräteprüfung. Die Hardwareabnahme für REC-09, REC-10 und DEVICE-03 ist offen. |
@@ -78,7 +79,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Miniaturen in Dateiliste und Historie | Die Dateilisten nutzen zwei Ladeplätze für sichtbare Zeilen. Ausserhalb der Ansicht werden laufende Downloads und Videodecoder abgebrochen. Cache-Treffer berücksichtigen die lokale Dateiversion oder Anbieter-Metadaten. Ohne stabile Anbieter-Version gilt der Cache für die aktuelle Ordneranzeige. Historienkarten nutzen einen eigenen Ladeplatz mit lokalen Dateikandidaten. Die Paketabnahme für MEDIA-12 bleibt offen. |
 | Textvorschau und Entfernen | Die begrenzte Textvorschau liest in einem abbrechbaren Hilfsprozess. Bei direkt verbundenen Cloud-Orten lädt sie nur den benötigten Anfang. Externes Öffnen langer Texte lädt die vollständige bestätigte Version. Entfernen aus Text-, PDF- und Medienvorschauen prüft vor dem Verschieben die Identität des bestätigten lokalen Eintrags oder die Anbieter-Metadaten. Der wartende Auftrag, ein Versionswechsel und die Wiederherstellung sind in der Vorschau beziehungsweise der Historie sichtbar. Die Paketabnahme für MEDIA-07 und MEDIA-10 steht aus. |
 | Historie und OpenCommander-Papierkorb | Die Historie zeigt wie Build 709 vertikale Karten mit 50 Einträgen pro Seite. Der Orte-Eintrag „Papierkorb“ fokussiert die gefilterte Ansicht im Hauptfenster. Anbieter-Papierkörbe bleiben über ihren Link in der allgemeinen Historie erreichbar. Rückgängig bindet sich an die Vorgangs-ID. Bekannte Rücknahmekonflikte bleiben am Vorgang gespeichert und werden in Deutsch oder Englisch angezeigt. Die native Abnahme für TRASH-04, TRASH-06, TRASH-08 und TRASH-09 bleibt offen. |
-| Prüflisten im Paket | Der Linux-Build übernimmt die 186 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
+| Prüflisten im Paket | Der Linux-Build übernimmt die 187 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
 
 Für PDF-Vorschau, Textvorschau, Archivöffnung und Hilfe bestanden 14 Linux-Quelltests
 einschliesslich Paket-Audit und 12 Tests der gemeinsamen Windows-Sammlung auf
@@ -905,6 +906,19 @@ Ordner. Fehlte er inzwischen, blieb der Auftrag angehalten. Für Kopier-
 Wiederaufnahme, Cloud-Aktionen, Dateioperationen und Paketprüfung bestanden
 323 weitere Quelltests der beiden Sammlungen bei 22 Überspringungen.
 Die Prüfung mit echten Anbietern und Linux-Mount steht aus.
+
+FILE-17 prüft F2 mit simulierten Anbieterantworten für alle fünf Dienste.
+Der Name mit `[C]` blieb wörtlich erhalten. Eine wartende Umbenennung
+änderte OneDrive erst nach Freigabe des betroffenen Auftrags. Der Nachtest
+prüfte ausserdem eine verlorene Antwort, eine geänderte Quelle, einen
+Namenskonflikt und die Rücknahme über die Historie. Auf macOS bestanden je
+70 ausgewählte Qt-Tests der Linux- und der gemeinsamen Windows-Sammlung
+sowie 230 weitere Quelltests bei zwei Überspringungen. Die Dateiumbenennung
+über die direkte pCloud-API kann ein belegtes Ziel ersetzen. Dropbox Paper
+hat einen separaten Exportnamen. Beide Fälle verwenden den bisherigen
+Mount-Pfad und bleiben ohne die neuen Anbieterprüfungen. Die Prüfung im
+nativen Linux-Paket steht aus.
+[pCloud-API für Dateiumbenennung](https://docs.pcloud.com/methods/file/renamefile.html)
 
 ## Frühere Referenz vom 10.10.2026
 

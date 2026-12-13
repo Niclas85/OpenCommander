@@ -187,7 +187,7 @@ def rename_result(before, after, name):
             all(after[key] == before[key] for key in ('id', 'parent', 'folder', 'size', 'content')))
 
 
-def apply(main, engine, plan):
+def apply(main, engine, plan, *, label='multi_rename'):
     if not plan.rows:
         return
     cloud_rename.verify_profile(main, plan)
@@ -199,7 +199,7 @@ def apply(main, engine, plan):
         cloud_rename.verify_selection(names, row)
         if session.item(row.before['id']) != row.before:
             raise SafetyError(cloud_trash.CHANGED)
-    operation = engine.begin('multi_rename')
+    operation = engine.begin(label)
     try:
         for row in plan.rows:
             publish(engine, operation, session, row)

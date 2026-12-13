@@ -20,6 +20,19 @@ class Rejected(SafetyError):
     """The provider refused the mutation before applying it."""
 
 
+def backend_for(kind, *, entry=None):
+    if entry is not None and not entry.directory:
+        # pCloud's file endpoint can replace an occupied name, and Dropbox
+        # Paper's listed name is an export rather than the provider filename.
+        if kind == 'pcloud' or (kind == 'dropbox' and entry.cloud_stamp and entry.cloud_stamp[3] == -1):
+            return None
+    from . import (dropbox_batch_rename, google_batch_rename, icloud_batch_rename,
+                   onedrive_batch_rename, pcloud_batch_rename)
+
+    return {'drive': google_batch_rename, 'onedrive': onedrive_batch_rename, 'dropbox': dropbox_batch_rename,
+            'pcloud': pcloud_batch_rename, 'iclouddrive': icloud_batch_rename}.get(kind)
+
+
 def listed_stamp(names, name):
     matches = names.get(cloud_targets.key(name), ())
     stamp = cloud_trash.selection_stamp('', matches[0]) if len(matches) == 1 and matches[0]['Name'] == name else None

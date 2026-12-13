@@ -2082,25 +2082,59 @@ class MainWindow(QMainWindow):
         return selected[0]
 
     def rename_selected(self):
+        from . import cloud_rename, cloud_tools, cloud_trash
         from .google_documents import desktop_export_indices
 
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
         entry = self.selected_one()
-        if entry:
-            name, accepted = QInputDialog.getText(self, self.tr_key('rename'), self.tr_key('name_prompt'), text=entry.name)
-            if accepted and name != entry.name:
-                if desktop_export_indices(self, [entry]):
-                    from .cloud_trash import relative_path
-                    try:
-                        if '/' in relative_path(name):
-                            raise SafetyError('Ungültiger Dateiname. / Invalid filename.')
-                    except SafetyError as error:
-                        self.status.setText(str(error))
-                        return
-                    self.relocate_google_entries([entry], [entry.path.with_name(name)], 'rename')
-                else:
-                    self.run_operation(lambda: self.engine.rename(entry.path, name))
+        if entry is None:
+            return
+        profile = cloud_tools.profile_for(self, entry.path)
+        profile = dict(profile) if profile else None
+        backend = cloud_rename.backend_for(profile['kind'], entry=entry) if profile else None
+        name, accepted = QInputDialog.getText(self, self.tr_key('rename'), self.tr_key('name_prompt'), text=entry.name)
+        if not accepted or name == entry.name:
+            return
+        if backend or desktop_export_indices(self, [entry]):
+            try:
+                if '/' in cloud_trash.relative_path(name):
+                    raise SafetyError(cloud_trash.CHANGED)
+            except SafetyError:
+                self.status.setText('Ungültiger Dateiname. / Invalid filename.')
+                return
+            target = entry.path.with_name(name)
+            if backend:
+                self.rename_cloud_entry(entry, target, profile, backend)
+            else:
+                self.relocate_google_entries([entry], [target], 'rename')
+        else:
+            self.run_operation(lambda: self.engine.rename(entry.path, name))
+
+    def rename_cloud_entry(self, entry, target, profile, backend):
+        from . import cloud_tools, cloud_trash
+        from .external_cloud import root_for
+        from .transfers_ui import reservation_path
+
+        engine = self.engine.fork()
+
+        def action():
+            if cloud_tools.profile_for(self, entry.path) != profile:
+                raise SafetyError(cloud_trash.CHANGED)
+            # Match the whole old name as a literal so the new name may
+            # itself contain Commander pattern syntax such as "[C]".
+            rule = ('[N][E]', entry.name, target.name)
+            plan = backend.preview(self, profile, [entry], rule, engine.cancel, lambda *_: None)
+            backend.apply(self, engine, plan, label='rename')
+
+        paths = [entry.path, target]
+        paths.extend(root_for(self, alias) for alias in (*self.online_profiles, *self.external_cloud_profiles)
+                     if alias['kind'] == profile['kind'] and alias != profile)
+        paths.extend(cloud_trash.alias_roots(self, profile['kind']))
+        action.reserved = [(path, True) for path in dict.fromkeys(paths + [reservation_path(path) for path in paths])]
+        action.engine = engine
+        action.label = self.tr_key('rename') + ' · ' + entry.name
+        self.run_operation(action)
 
     def relocate_google_entries(self, entries, targets, label, *, drop=None, after=None):
         from . import cloud_trash, google_documents, google_relocation

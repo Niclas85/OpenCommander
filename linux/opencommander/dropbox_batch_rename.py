@@ -229,7 +229,7 @@ def preview(main, profile, entries, rule, cancel, report):
     return cloud_rename.Plan(profile['id'], scope, [*session.binding, session.parent], tuple(result))
 
 
-def apply(main, engine, plan):
+def apply(main, engine, plan, *, label='multi_rename'):
     if not plan.rows:
         return
     cloud_rename.verify_profile(main, plan)
@@ -242,7 +242,7 @@ def apply(main, engine, plan):
         if session.item(row.before['id']) != row.before:
             raise SafetyError(cloud_trash.CHANGED)
         session.verify_content(row.before, row.before, row.tree)
-    operation = engine.begin('multi_rename')
+    operation = engine.begin(label)
     try:
         for row in plan.rows:
             cloud_rename.publish_staged(engine, operation, session, row, 'dropbox_rename')
