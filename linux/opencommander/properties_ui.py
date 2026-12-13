@@ -18,6 +18,7 @@ from .cloud_listing import CloudRequestTimeout
 from .integrations import invoke
 
 CLOUD_SIZE_TIMEOUT = 8
+DIRECT_METADATA_PROVIDERS = {'drive', 'dropbox', 'onedrive'}
 FILE_TYPE_DE = {
     'file': 'Datei',
     'regular': 'Datei',
@@ -88,17 +89,28 @@ def properties(entry):
                     link=os.readlink(entry.path) if stat.S_ISLNK(info.st_mode) else None)
 
 
-def _direct_onedrive_entry(main, entry):
-    if os.name == 'nt' and entry.provider_id and not (entry.member or entry.link):
-        from .external_cloud import profile_at_path
-        location = profile_at_path(main, entry.path, {'onedrive'})
-        return bool(location and not location[0].get('external'))
-    return False
+def _cloud_property_profile(main, entry):
+    if os.name == 'nt' and not entry.member:
+        from .external_cloud import KINDS, profile_at_path
+        location = profile_at_path(main, entry.path, KINDS)
+        if location:
+            return location[0]
+    return None
+
+
+def _direct_metadata(entry, profile):
+    return (profile is not None and profile['kind'] in DIRECT_METADATA_PROVIDERS
+            and not profile.get('external') and entry.provider_id and not entry.link)
 
 
 def display_properties(main, entry, cancel):
-    if not _direct_onedrive_entry(main, entry):
-        return properties(entry)
+    profile = _cloud_property_profile(main, entry)
+    if not _direct_metadata(entry, profile):
+        data = properties(entry)
+        if profile is not None:
+            # A Windows owner SID on WinFsp identifies the local mount, not the cloud item.
+            data.pop('owner', None)
+        return data
     from .cloud_trash import read_selected_metadata, select
     row = read_selected_metadata(main, select(main, entry), cancel)
     try:
@@ -106,18 +118,18 @@ def display_properties(main, entry, cancel):
     except (ValueError, OverflowError, OSError, AttributeError):
         modified = None
     size = row.get('Size')
+    metadata = row.get('Metadata')
+    mime_type = metadata.get('content-type') if isinstance(metadata, dict) else None
+    if not isinstance(mime_type, str) or '/' not in mime_type or not mime_type.isprintable():
+        mime_type = mimetypes.guess_type(entry.name)[0]
     return dict(name=entry.name, path=str(entry.path), type='directory' if entry.directory else 'file',
                 directory=entry.directory, modified=modified,
                 size=size if type(size) is int and size >= 0 else None,
-                content_type=None if entry.directory else mimetypes.guess_type(entry.name)[0])
+                content_type=None if entry.directory else mime_type, provider_metadata=True)
 
 
 def _direct_cloud_directory(main, entry):
-    if os.name != 'nt' or not entry.directory or not entry.provider_id or entry.member or entry.link:
-        return False
-    from .external_cloud import profile_at_path
-    location = profile_at_path(main, entry.path, {'drive', 'dropbox', 'onedrive'})
-    return bool(location and not location[0].get('external'))
+    return entry.directory and _direct_metadata(entry, _cloud_property_profile(main, entry))
 
 
 def selected_directory_size(main, entry, cancel, expected_identity, *, deadline=None, progress=None):
@@ -129,7 +141,10 @@ def selected_directory_size(main, entry, cancel, expected_identity, *, deadline=
 
 def format_properties(data, de=True):
     from .ui import human_size
-    unknown = 'Nicht vom Dateisystem gemeldet' if de else 'Not reported by filesystem'
+    if data.get('provider_metadata'):
+        unknown = 'Nicht vom Anbieter gemeldet' if de else 'Not reported by provider'
+    else:
+        unknown = 'Nicht vom Dateisystem gemeldet' if de else 'Not reported by filesystem'
     def value(key):
         result = data.get(key)
         if result is None or result == '':

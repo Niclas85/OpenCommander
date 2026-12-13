@@ -46,22 +46,25 @@ def test_fresh_properties_not_cached_size(monkeypatch, tmp_path):
     assert calls == [('properties', str(entry.path))]
 
 
-@pytest.mark.skipif(os.name != 'nt', reason='Direct OneDrive properties on Windows')
-def test_direct_onedrive_properties_accept_fresh_metadata_and_reject_a_replacement(tmp_path, monkeypatch):
+@pytest.mark.skipif(os.name != 'nt', reason='Direct cloud properties on Windows')
+@pytest.mark.parametrize('kind', ['onedrive', 'dropbox', 'drive'])
+def test_direct_cloud_properties_accept_fresh_metadata_and_reject_a_replacement(tmp_path, monkeypatch, kind):
     from opencommander import cloud_trash, online_ui
     from opencommander.operations import SafetyError
 
-    profile = dict(id='oc_fixture', kind='onedrive')
+    profile = dict(id='oc_fixture', kind=kind)
     main = SimpleNamespace(state_dir=tmp_path, online_profiles=[profile])
     config = online_ui.private_config_path(tmp_path)
     config.parent.mkdir()
-    config.write_text('[oc_fixture]\ntype = onedrive\n', encoding='utf-8')
+    config.write_text(f'[oc_fixture]\ntype = {kind}\n', encoding='utf-8')
     previous = dict(ID='old-item', Name='example.txt', Path='example.txt', IsDir=False,
                     Size=30, ModTime='2026-12-10T09:00:00Z')
     path = online_ui.mount_path(tmp_path, profile['id']) / previous['Name']
     entry = Entry(previous['Name'], path, False, size=30, provider_id='old-item',
                   provider_version=cloud_trash.version(previous))
     updated = dict(previous, Size=99, ModTime='2026-12-11T10:00:00Z')
+    if kind == 'drive':
+        updated['Metadata'] = {'content-type': 'application/pdf'}
     responses = [[updated], [dict(updated, ID='replacement', Size=222)]]
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'test-provider')
     monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *_: responses.pop(0))
@@ -69,6 +72,8 @@ def test_direct_onedrive_properties_accept_fresh_metadata_and_reject_a_replaceme
     result = properties_ui.display_properties(main, entry, Event())
     assert result['name'] == entry.name and result['path'] == str(path)
     assert result['size'] == 99 and result['modified'] == 1796983200
+    assert result['content_type'] == ('application/pdf' if kind == 'drive' else 'text/plain')
+    assert 'Eigentümer: Nicht vom Anbieter gemeldet' in properties_ui.format_properties(result)
     with pytest.raises(SafetyError, match='Cloud item or connection changed'):
         properties_ui.display_properties(main, entry, Event())
 
@@ -104,6 +109,20 @@ def test_direct_onedrive_size_checks_selection_after_counting(tmp_path, monkeypa
     with pytest.raises(SafetyError, match='Cloud item or connection changed'):
         properties_ui.selected_directory_size(main, entry, Event(), None)
     assert len(commands) == 2 and not replies
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows cloud mount owner SID is synthetic')
+def test_cloud_mount_omits_synthetic_owner_but_local_owner_is_preserved(monkeypatch, tmp_path):
+    from opencommander import online_ui
+
+    profile = {'id': 'oc_fixture', 'kind': 'dropbox'}
+    main = SimpleNamespace(state_dir=tmp_path, online_profiles=[profile])
+    mount = online_ui.mount_path(tmp_path, profile['id'])
+    monkeypatch.setattr(properties_ui, 'properties', lambda _: dict(owner='Windows user', size=42))
+    cloud_entry = Entry('fixture.txt', mount / 'fixture.txt', False)
+    local_entry = Entry('fixture.txt', tmp_path / 'fixture.txt', False)
+    assert properties_ui.display_properties(main, cloud_entry, Event()) == {'size': 42}
+    assert properties_ui.display_properties(main, local_entry, Event()) == {'owner': 'Windows user', 'size': 42}
 
 
 def test_local_properties_without_gvfs(monkeypatch, tmp_path):
