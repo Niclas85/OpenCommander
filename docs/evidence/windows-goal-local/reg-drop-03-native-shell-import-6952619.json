@@ -1,0 +1,108 @@
+{
+  "build": "6952619",
+  "exe_sha256": "d46edeeb545ad5bc1447575894ea2a2ea257e90688647012ce208550f37cf11b",
+  "embedded_modules_matched": [
+    "ui",
+    "operations",
+    "main",
+    "platform_support"
+  ],
+  "method": "Windows Shell GetUIObjectOf creates the native Explorer-compatible IDataObject. DragEnter, DragOver and Drop run on the same-process Qt OLE target of an isolated OpenCommander window running code verified against the unpacked EXE. No mouse input, Explorer window or cross-process OLE loop is involved.",
+  "original_sha256": {
+    "  Datei A.txt": "34e886b3951c36626dfbfa2f68509cdae4af73368511747dbd0f43a0c39c781c",
+    "Datei B.txt": "d2a08a6111021ad5f9d075b9019b2f678cf94b5c24815c8c7df5e7842812521d",
+    "Grüße.txt": "4b64d5aa37c39a0d82ca21bb383c9b6c02da4a3432301fb89bd38fa3ddfb6a79",
+    "Ordner.日本/nested.txt": "11dc6559c2047c830237c52f8adb2718af770db83d1cfee2806a05f74cd02b7d"
+  },
+  "cases": {
+    "file": {
+      "enter": 1,
+      "over": 1,
+      "drop": 1,
+      "destination_sha256": {
+        "Grüße.txt": "4b64d5aa37c39a0d82ca21bb383c9b6c02da4a3432301fb89bd38fa3ddfb6a79"
+      },
+      "source_sha256": {
+        "  Datei A.txt": "34e886b3951c36626dfbfa2f68509cdae4af73368511747dbd0f43a0c39c781c",
+        "Datei B.txt": "d2a08a6111021ad5f9d075b9019b2f678cf94b5c24815c8c7df5e7842812521d",
+        "Grüße.txt": "4b64d5aa37c39a0d82ca21bb383c9b6c02da4a3432301fb89bd38fa3ddfb6a79",
+        "Ordner.日本/nested.txt": "11dc6559c2047c830237c52f8adb2718af770db83d1cfee2806a05f74cd02b7d"
+      },
+      "undo_source_sha256": {
+        "  Datei A.txt": "34e886b3951c36626dfbfa2f68509cdae4af73368511747dbd0f43a0c39c781c",
+        "Datei B.txt": "d2a08a6111021ad5f9d075b9019b2f678cf94b5c24815c8c7df5e7842812521d",
+        "Grüße.txt": "4b64d5aa37c39a0d82ca21bb383c9b6c02da4a3432301fb89bd38fa3ddfb6a79",
+        "Ordner.日本/nested.txt": "11dc6559c2047c830237c52f8adb2718af770db83d1cfee2806a05f74cd02b7d"
+      },
+      "undo_destination_empty": true
+    },
+    "folder": {
+      "enter": 1,
+      "over": 1,
+      "drop": 1,
+      "destination_sha256": {
+        "Ordner.日本/nested.txt": "11dc6559c2047c830237c52f8adb2718af770db83d1cfee2806a05f74cd02b7d"
+      },
+      "source_sha256": {
+        "  Datei A.txt": "34e886b3951c36626dfbfa2f68509cdae4af73368511747dbd0f43a0c39c781c",
+        "Datei B.txt": "d2a08a6111021ad5f9d075b9019b2f678cf94b5c24815c8c7df5e7842812521d",
+        "Grüße.txt": "4b64d5aa37c39a0d82ca21bb383c9b6c02da4a3432301fb89bd38fa3ddfb6a79",
+        "Ordner.日本/nested.txt": "11dc6559c2047c830237c52f8adb2718af770db83d1cfee2806a05f74cd02b7d"
+      },
+      "undo_source_sha256": {
+        "  Datei A.txt": "34e886b3951c36626dfbfa2f68509cdae4af73368511747dbd0f43a0c39c781c",
+        "Datei B.txt": "d2a08a6111021ad5f9d075b9019b2f678cf94b5c24815c8c7df5e7842812521d",
+        "Grüße.txt": "4b64d5aa37c39a0d82ca21bb383c9b6c02da4a3432301fb89bd38fa3ddfb6a79",
+        "Ordner.日本/nested.txt": "11dc6559c2047c830237c52f8adb2718af770db83d1cfee2806a05f74cd02b7d"
+      },
+      "undo_destination_empty": true
+    },
+    "multiple": {
+      "enter": 1,
+      "over": 1,
+      "drop": 1,
+      "destination_sha256": {
+        "  Datei A.txt": "34e886b3951c36626dfbfa2f68509cdae4af73368511747dbd0f43a0c39c781c",
+        "Datei B.txt": "d2a08a6111021ad5f9d075b9019b2f678cf94b5c24815c8c7df5e7842812521d"
+      },
+      "source_sha256": {
+        "  Datei A.txt": "34e886b3951c36626dfbfa2f68509cdae4af73368511747dbd0f43a0c39c781c",
+        "Datei B.txt": "d2a08a6111021ad5f9d075b9019b2f678cf94b5c24815c8c7df5e7842812521d",
+        "Grüße.txt": "4b64d5aa37c39a0d82ca21bb383c9b6c02da4a3432301fb89bd38fa3ddfb6a79",
+        "Ordner.日本/nested.txt": "11dc6559c2047c830237c52f8adb2718af770db83d1cfee2806a05f74cd02b7d"
+      },
+      "undo_source_sha256": {
+        "  Datei A.txt": "34e886b3951c36626dfbfa2f68509cdae4af73368511747dbd0f43a0c39c781c",
+        "Datei B.txt": "d2a08a6111021ad5f9d075b9019b2f678cf94b5c24815c8c7df5e7842812521d",
+        "Grüße.txt": "4b64d5aa37c39a0d82ca21bb383c9b6c02da4a3432301fb89bd38fa3ddfb6a79",
+        "Ordner.日本/nested.txt": "11dc6559c2047c830237c52f8adb2718af770db83d1cfee2806a05f74cd02b7d"
+      },
+      "undo_destination_empty": true
+    },
+    "move_multiple": {
+      "enter": 1,
+      "over": 1,
+      "drop": 1,
+      "destination_sha256": {
+        "  Datei A.txt": "34e886b3951c36626dfbfa2f68509cdae4af73368511747dbd0f43a0c39c781c",
+        "Datei B.txt": "d2a08a6111021ad5f9d075b9019b2f678cf94b5c24815c8c7df5e7842812521d"
+      },
+      "source_sha256": {
+        "Grüße.txt": "4b64d5aa37c39a0d82ca21bb383c9b6c02da4a3432301fb89bd38fa3ddfb6a79",
+        "Ordner.日本/nested.txt": "11dc6559c2047c830237c52f8adb2718af770db83d1cfee2806a05f74cd02b7d"
+      },
+      "undo_source_sha256": {
+        "  Datei A.txt": "34e886b3951c36626dfbfa2f68509cdae4af73368511747dbd0f43a0c39c781c",
+        "Datei B.txt": "d2a08a6111021ad5f9d075b9019b2f678cf94b5c24815c8c7df5e7842812521d",
+        "Grüße.txt": "4b64d5aa37c39a0d82ca21bb383c9b6c02da4a3432301fb89bd38fa3ddfb6a79",
+        "Ordner.日本/nested.txt": "11dc6559c2047c830237c52f8adb2718af770db83d1cfee2806a05f74cd02b7d"
+      },
+      "undo_destination_empty": true
+    },
+    "cancel": {
+      "enter": 1,
+      "over": 1,
+      "drag_leave": true
+    }
+  }
+}
