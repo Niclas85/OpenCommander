@@ -14,6 +14,8 @@ def describe_undo_conflict(details, german=True):
     messages = {
         'destination_changed': ('Rückgängig gestoppt. Die Zieldatei wurde geändert oder konnte nicht geprüft werden.',
                                 'Undo stopped. The destination changed or could not be verified.'),
+        'cloud_sync_unverified': ('Rückgängig gestoppt. Die Cloud-Synchronisierung kann nicht unabhängig geprüft werden.',
+                                  'Undo stopped. Cloud sync cannot be verified independently.'),
         'source_occupied': ('Rückgängig gestoppt. Der ursprüngliche Pfad ist belegt.',
                             'Undo stopped. The original path is occupied.'),
         'backup_changed': ('Rückgängig gestoppt. Die Sicherungsdatei wurde geändert oder konnte nicht geprüft werden.',

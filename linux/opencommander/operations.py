@@ -1244,6 +1244,9 @@ class FileEngine:
                 raise UndoConflict('source_occupied', source, 'Undo stopped: original path is occupied.') from error
 
     def _undo_records(self, operation):
+        if operation.get('provider_sync_unverified') and operation['records'] and not operation.get('provider_copy_profiles'):
+            target = operation['records'][-1]['destination']
+            raise UndoConflict('cloud_sync_unverified', target, 'Undo stopped: cloud sync cannot be verified independently.')
         move_profile = None
         if 'provider_move_profiles' in operation:
             from .resumable_copy import mount_completed_provider_move

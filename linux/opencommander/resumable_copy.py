@@ -1239,7 +1239,7 @@ def transfer(engine, identifier):
                 engine.check_cancel()
                 if os.name == 'nt' and job.get('provider_sync_unverified'):
                     from .windows_mounts import wait_for_writeback
-                    engine.report_transfer('uploading', source.name)
+                    engine.report_transfer('waiting_writeback', source.name)
                     wait_for_writeback(stage / 'payload', engine.check_cancel)
                 if not destination_mount_matches(job):
                     raise SafetyError('Ziellaufwerk fehlt oder wurde ersetzt / Destination drive missing or replaced: ' +

@@ -3289,7 +3289,8 @@ class MainWindow(QMainWindow):
             QLabel {{ background: transparent; }}
             QLabel#transferTitle {{ font-weight: 600; }}
             QLabel#transferTitle[transferState="complete"] {{ color: {green}; }}
-            QLabel#transferTitle[transferState="paused"], QLabel#transferTitle[transferState="pausing"] {{ color: {gold}; }}
+            QLabel#transferTitle[transferState="paused"], QLabel#transferTitle[transferState="pausing"],
+            QLabel#transferTitle[transferState="sync-unverified"] {{ color: {gold}; }}
             QLabel#transferTitle[transferState="blocked"] {{ color: {red}; }}
             QLabel#brand {{ color: {blue}; font-size: 25px; font-weight: 700; }}
             QLabel#badge {{ color: #6caaff; background: {inset}; padding: 5px 9px; border-radius: 4px; font-size: 10px; font-weight: 700; }}

@@ -4838,6 +4838,46 @@ def test_windows_restores_both_saved_cloud_views_after_mount(app, tmp_path, monk
         provider_mounts._roots.discard(mount)
 
 
+def test_writeback_warning_is_restored_and_can_be_dismissed_without_removing_history(window, app, monkeypatch):
+    from opencommander.operations import UndoConflict
+
+    left, right = (pane.directory for pane in window.panes)
+    source = left / 'Grüße.txt'
+    target = right / source.name
+    target.write_bytes(source.read_bytes())
+    receipt = window.engine.begin('copy')
+    window.engine.record(receipt, source, target, 'copy')
+    receipt.update(provider_sync_unverified=True, transfer_id='writeback-fixture')
+    window.engine.finish(receipt)
+    window.close()
+    wait(app, lambda: not window.isVisible())
+    monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
+
+    reopened = MainWindow(window.state_dir, left, right)
+    reopened.show()
+    try:
+        wait(app, lambda: 'writeback-fixture' in reopened.transfers.cards)
+        card = reopened.transfers.cards['writeback-fixture']
+        assert card.state == 'complete' and card.provider_sync_unverified
+        assert card.title.property('transferState') == 'sync-unverified'
+        assert card.progress.value() == 100
+        result = QSignalSpy(reopened.operation_finished)
+        reopened.actions['undo'].trigger()
+        wait(app, lambda: result.count() == 1)
+        error = result.at(0)[0]
+        assert isinstance(error, UndoConflict) and error.details['code'] == 'cloud_sync_unverified'
+        assert target.read_bytes() == source.read_bytes()
+        reopened.transfers.clear_button.click()
+        reopened.transfers.restore(automatic=True)
+        assert 'writeback-fixture' not in reopened.transfers.cards
+        assert [operation['id'] for operation in reopened.engine.history] == [receipt['id']]
+    finally:
+        reopened.close()
+        wait(app, lambda: not reopened.isVisible())
+        reopened.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
 def test_transfer_pages_disappear_after_removing_completed_cards(window, app):
     from uuid import uuid4
     source, target = window.panes

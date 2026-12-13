@@ -96,9 +96,9 @@ class TransferCard(QFrame):
         self.rate_sample_bytes = 0
         self.rate_sample_time = None
         self.error = job.get('error') or ''
-        self.provider_sync_unverified = False
+        self.provider_sync_unverified = bool(job.get('provider_sync_unverified'))
         self.blocked_by = ()
-        self.reserved = resources(job)
+        self.reserved = [] if self.state == 'complete' else resources(job)
         self.task = self.engine = None
         self.pending_metrics = None
         layout = QVBoxLayout(self)
@@ -232,8 +232,11 @@ class TransferCard(QFrame):
                 state = 'Abbruch ausstehend · Prüfung erforderlich' if de else 'Cancellation pending · verification required'
             else:
                 state = 'Abbruch ausstehend · Bereinigung nötig' if de else 'Cancellation pending · cleanup required'
-        if self.title.property('transferState') != self.state:
-            self.title.setProperty('transferState', self.state)
+        waiting_for_upload = self.state == 'running' and (self.metrics or {}).get('phase') == 'waiting_writeback'
+        sync_warning = waiting_for_upload or (self.state == 'complete' and self.provider_sync_unverified)
+        style_state = 'sync-unverified' if sync_warning else self.state
+        if self.title.property('transferState') != style_state:
+            self.title.setProperty('transferState', style_state)
             self.title.style().unpolish(self.title)
             self.title.style().polish(self.title)
         self.title.setText(f'{kind} · {name} · {state}')
@@ -273,6 +276,7 @@ class TransferCard(QFrame):
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
                       'publishing': ('Zielordner übernehmen', 'Publishing destination'),
                       'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
+                      'waiting_writeback': ('Warte auf Cloud-Upload', 'Waiting for cloud upload'),
                       'cleanup': ('Quelle bereinigen', 'Cleaning up source')}
             label = phases.get(phase, (kind, kind))[0 if de else 1]
             size = ('Größe unbekannt' if de else 'Size unknown') if value.get('unknown_size') else (
@@ -354,7 +358,7 @@ class TransferCard(QFrame):
                     details += ('\nDirekte Cloud-Prüfsumme bestätigt' if de else '\nDirect cloud checksum verified')
         else:
             self.progress.setRange(0, 0 if self.state == 'running' else 100)
-            self.progress.setValue(0)
+            self.progress.setValue(100 if self.state == 'complete' else 0)
         if self.state == 'pausing' and self.pause_requested_at is not None:
             waiting = human_duration(time.monotonic() - self.pause_requested_at, language)
             details += (f'\nPause wird vorbereitet · Wartezeit {waiting}\n'
@@ -379,6 +383,9 @@ class TransferCard(QFrame):
                         '\nResume the earlier job or cancel it to discard its partial staging.')
             if minimized:
                 self.title.setText(f'{kind} · {name} · {state} · {blockers}')
+        if waiting_for_upload:
+            status = 'Warte auf Cloud-Upload' if de else 'Waiting for cloud upload'
+            self.title.setText(f'{status} · {name}')
         if self.state == 'complete' and self.provider_sync_unverified:
             state = 'Cloud-Sync unbestätigt' if de else 'Cloud sync unverified'
             self.title.setText(f'{state} · {name}')
@@ -722,12 +729,34 @@ class TransferOverview(QWidget):
         self.window.transfers_paused = False
         self.submit(identifier, getattr(self.cards[identifier], 'after', None))
 
+    def unverified_receipts(self):
+        return {operation['transfer_id']: operation for operation in self.window.engine.history
+                if operation.get('transfer_id') and operation.get('provider_sync_unverified')
+                and operation['records'] and not any(operation.get(key) for key in ('paused', 'error', 'undone'))}
+
+    def restore_unverified_cards(self, queued_ids):
+        settings = self.window.settings
+        receipts = self.unverified_receipts()
+        dismissed = set(settings.value('dismissed_sync_cards', [], type=list))
+        for identifier, operation in receipts.items():
+            if identifier in dismissed or identifier in queued_ids or identifier in self.cards:
+                continue
+            records = operation['records']
+            self.add(dict(id=identifier, status='complete', provider_sync_unverified=True,
+                          sources=list(dict.fromkeys(row['source'] for row in records)),
+                          directory=str(Path(records[0]['destination']).parent)))
+        if dismissed - receipts.keys():
+            settings.setValue('dismissed_sync_cards', sorted(dismissed & receipts.keys()))
+
     def restore(self, automatic=False):
         w = self.window
         if w.closing or w.engine.transfers.error:
             return
         w.transfers_paused = False
-        for job in w.engine.transfers.jobs():
+        jobs = w.engine.transfers.jobs()
+        if automatic and not w.engine.load_error:
+            self.restore_unverified_cards({job['id'] for job in jobs})
+        for job in jobs:
             if automatic and job['status'] == 'running' and (
                     completed_provider_move(w.engine, job) or interrupted_cloud_publication(job)):
                 job.update(status='paused', manual_pause=True)
@@ -783,6 +812,12 @@ class TransferOverview(QWidget):
         self.render()
 
     def clear_completed(self):
+        settings = self.window.settings
+        dismissed = set(settings.value('dismissed_sync_cards', [], type=list))
+        dismissed.update(identifier for identifier, card in self.cards.items()
+                         if card.state == 'complete' and card.provider_sync_unverified)
+        if dismissed:
+            settings.setValue('dismissed_sync_cards', sorted(dismissed & self.unverified_receipts().keys()))
         for identifier, card in list(self.cards.items()):
             if card.state in ('complete', 'cancelled'):
                 self.rows.removeWidget(card)
@@ -854,14 +889,19 @@ class TransferOverview(QWidget):
         w.transfer_retry_button.setToolTip(w.engine.transfers.error or '')
         w.transfer_retry_button.setVisible(bool(w.engine.transfers.error) and not w.closing)
         w.cancel_button.setVisible(w.busy or bool(paused or queued))
+        uploading = False
         for card in self.cards.values():
             details = card.render()
+            uploading |= card.job['id'] in self.active and (card.metrics or {}).get('phase') == 'waiting_writeback'
             if active == 1 and card.job['id'] in self.active and not self.generic_running:
                 w.transfer_details.setText(card.title.text() + ('' if card.minimize.isChecked() else '\n' + details))
                 w.transfer_details.show()
                 w.progress.setRange(card.progress.minimum(), card.progress.maximum())
                 w.progress.setValue(card.progress.value())
                 w.progress.show()
+        if uploading and not self.generic_running:
+            w.status.setText('Cloud-Sync unbestätigt · warte auf Upload' if de else
+                             'Cloud sync unverified · waiting for upload')
         if active and not self.timer.isActive():
             self.timer.start()
         elif not active:
