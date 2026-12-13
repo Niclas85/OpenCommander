@@ -338,6 +338,58 @@ def test_native_network_proof_rechecks_late_directory_entries(tmp_path, monkeypa
         p.relative_to(target).as_posix() for p in target.rglob('*'))
 
 
+@pytest.mark.parametrize('extra_kind', ['companion', 'changed', 'ordinary', 'truncated', 'unpaired'])
+def test_smb_publication_recognizes_only_verified_appledouble_companions(tmp_path, monkeypatch, extra_kind):
+    import struct
+    from opencommander import resumable_copy
+
+    source = tmp_path / 'source'
+    source.mkdir()
+    (source / 'Grüße.txt').write_bytes(b'copied file')
+    (source / '._ordinary.txt').write_bytes(b'explicit file with a dot-underscore name')
+    destination = tmp_path / 'destination'
+    destination.mkdir()
+    target = destination / source.name
+    companion = struct.pack('>II16xHIII', 0x00051607, 0x00020000, 1, 9, 38, 32) + bytes(32)
+    extra = target / ('._missing.txt' if extra_kind == 'unpaired' else '._Grüße.txt')
+    payload = {'ordinary': b'new user content', 'truncated': companion[:-1]}.get(extra_kind, companion)
+    engine = FileEngine(tmp_path / 'state')
+    job = engine.transfers.create([source], destination, 'keep')
+    monkeypatch.setattr(resumable_copy, 'needs_native_network_readback',
+                        lambda path: resumable_copy.native_path(path) == resumable_copy.native_path(target))
+    monkeypatch.setattr(resumable_copy, 'is_windows_smb_partial', lambda path: path == target)
+    record = engine.record
+
+    def publish_with_extra(*args, **kwargs):
+        extra.write_bytes(payload)
+        return record(*args, **kwargs)
+
+    monkeypatch.setattr(engine, 'record', publish_with_extra)
+    if extra_kind not in ('companion', 'changed'):
+        with pytest.raises(SafetyError, match='Published target does not match'):
+            engine.transfer([source], destination, job_id=job['id'])
+        assert not FileEngine(engine.state_dir).history
+        assert engine.transfers.get(job['id'])['status'] == 'blocked'
+        assert extra.read_bytes() == payload
+        return
+
+    engine.transfer([source], destination, job_id=job['id'])
+    reopened = FileEngine(engine.state_dir)
+    assert len(reopened.history) == 1 and not reopened.transfers.jobs()
+    assert (target / '._ordinary.txt').read_bytes() == (source / '._ordinary.txt').read_bytes()
+    assert extra.read_bytes() == payload
+    if extra_kind == 'changed':
+        extra.write_bytes(payload[:-1] + b'x')
+        with pytest.raises(SafetyError):
+            reopened.undo()
+        assert extra.read_bytes() == payload[:-1] + b'x'
+        assert (target / 'Grüße.txt').read_bytes() == b'copied file'
+        return
+    reopened.undo()
+    assert not target.exists() and (source / 'Grüße.txt').read_bytes() == b'copied file'
+    assert next(destination.glob(f'.OpenCommanderUndo-*/{source.name}/{extra.name}')).read_bytes() == payload
+
+
 def test_local_directory_listing_preserves_windows_metadata(tmp_path):
     import _winapi
     import win32con

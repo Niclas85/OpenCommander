@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import shutil
 import stat
+import struct
 from threading import Event
 import time
 
@@ -87,15 +88,27 @@ def verify_read_source(engine, source, expected):
 
 def published_copy_verifier(engine, identifier, index, target):
     checkpoints = engine.transfers.checkpoints(identifier, index)
+    allow_companions = is_windows_smb_partial(target)
     target = native_path(target)
+    companions = set()
 
     def verify_entry(path, mode, proof):
         saved = checkpoints.get(path.relative_to(target).as_posix())
+        if allow_companions and saved is None and path != target and stat.S_ISREG(mode) and path.name.startswith('._'):
+            sibling_name = path.name[2:]
+            if sibling_name not in ('', '.', '..'):
+                sibling = path.with_name(sibling_name).relative_to(target).as_posix()
+                if checkpoints.get(sibling, {}).get('complete') and is_appledouble(path):
+                    # The fingerprint still includes these bytes and names for Undo.
+                    companions.add(path)
+                    return
         if saved and saved['complete'] and stat.S_IFMT(saved['source'][0]) == stat.S_IFMT(mode):
             if stat.S_ISREG(mode):
                 expected = saved['digest']
             elif stat.S_ISDIR(mode):
                 expected = saved['children']
+                if companions:
+                    proof = [name for name in proof if path / name not in companions]
             else:
                 expected = saved.get('link')
             if proof == expected:
@@ -104,6 +117,25 @@ def published_copy_verifier(engine, identifier, index, target):
                           f'Published target does not match the copy; completion not recorded: {path}')
 
     return verify_entry
+
+
+def is_appledouble(path):
+    """Identify a v2 companion by its entry table, never by its name alone."""
+    with os.fdopen(open_regular(path, os.O_RDONLY), 'rb') as stream:
+        size = os.fstat(stream.fileno()).st_size
+        header = stream.read(26)
+        if len(header) != 26 or header[:8] != b'\x00\x05\x16\x07\x00\x02\x00\x00':
+            return False
+        count = int.from_bytes(header[24:], 'big')
+        table_end = 26 + 12 * count
+        if not 1 <= count <= 64 or table_end > size:
+            return False
+        table = stream.read(12 * count)
+        if len(table) != 12 * count:
+            return False
+        entries = list(struct.iter_unpack('>III', table))
+        return (any(kind in (2, 9) for kind, _, _ in entries)
+                and all(kind > 1 and table_end <= offset <= size - length for kind, offset, length in entries))
 
 
 def verify_written_copy(engine, source, target, expected, size):
