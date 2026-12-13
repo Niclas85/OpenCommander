@@ -86,7 +86,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Reihenfolge in den Orte-Einstellungen | Wie in Build 709 lassen sich Zeilen per Ziehen oder mit Alt+↑ und Alt+↓ verschieben. Ausgeblendete Einträge lassen sich ebenfalls anordnen. Die Tabelle und die Orte-Leiste verwenden dieselbe gespeicherte Reihenfolge. Bei aktivem Filter ist das Umsortieren gesperrt. Der Qt-Test prüft den Neustart und eine Geräteaktualisierung während des Ziehens. Die native Abnahme für PLACE-03 bis PLACE-06 bleibt offen. |
 | Sprachwahl | Das Dropdown enthält die 20 Sprachen aus Build 709 und die Systemsprache. Die Auswahl übersetzt Hauptfenster, Dateilisten, Ordnernavigation, Orte-Einstellungen, Übertragungen und Historie. Arabisch spiegelt die Hauptansicht. Die Eingabe von Dateipfaden und die Einrückung des Dateibaums behalten ihre technische Leserichtung. Teile der Spezialdialoge, anbieterspezifische Meldungen und Hilfe benötigen weitere Übersetzungen. Die native Linux-Paketabnahme für PROP-04 ist offen. |
 | Auftragskarten per Tastatur | Strg+Umschalt+T fokussiert die Warteschlange. Pfeiltasten wählen die Karte auch über Seitengrenzen, Tab erreicht die Bedienelemente. Die Einzel- und Gruppenbefehle entsprechen den Aktionen in Build 709. Aus fertigen Karten lässt sich der Zielordner öffnen oder die Karte ausblenden. Entf in der Warteschlange wirkt nur auf die Kartenansicht. Die native Prüfung für JOB-14 und PROP-07 steht aus. |
-| Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz und einer Liste, die die Daten sichtbarer Zeilen bei Bedarf abruft. Die Suche akzeptiert auch `file:`-URLs. Treffer werden im ursprünglichen Dateibereich markiert. Lesefehler beim Vergleich stehen am betroffenen Eintrag und in einem aufklappbaren Hinweisfeld. Prüfsummen für Online-Dateien werden in einem abbrechbaren Hilfsprozess berechnet. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
+| Suche, Vergleich und Umbenennen | Modale Werkzeuge mit der Feldanordnung aus der Mac-Referenz, lokalisierten Bedienelementen und einer Liste, die sichtbare Zeilen bei Bedarf abruft. Die Suche akzeptiert auch `file:`-URLs. Treffer werden im ursprünglichen Dateibereich markiert. Suche und Vergleich prüfen beobachtete lokale Ordner vor der Ergebnisanzeige erneut. Ein ersetzter Ordnertreffer wird bei der späteren Auswahl erkannt. Lesefehler beim Vergleich stehen am betroffenen Eintrag und in einem aufklappbaren Hinweisfeld. Prüfsummen für Online-Dateien werden in einem abbrechbaren Hilfsprozess berechnet. Die Linux-Paketprüfung der Werkzeugfälle bleibt offen. |
 | Drag-and-drop | Strg und Umschalt übersteuern den eingestellten Ziehmodus. Dateiliste und Baum zeigen beim Ziehen aus anderen Anwendungen das Ziel und scrollen beim Verweilen am Rand. Ein gespeicherter Nachweis schützt lokale Quell- und Zielpfade vor einem Austausch vor Jobbeginn. Native Dateimanager und Linux-Paketabnahme für FILE-03, FILE-13 und FILE-14 sind offen. |
 | Ziehen aus Archiven | Dateien und Ordner lassen sich aus geöffneten Archiven herauskopieren. Innerhalb der App sind Namenskonflikte und Rückgängig in die Extraktion eingebunden. Andere Anwendungen erhalten vorübergehende Datei-URLs. Die Linux-Paketprüfung für ARCH-09 bleibt offen. |
 | Archivordnerbaum | Beim Öffnen eines Archivs stehen seine Ordner im Baum des aktiven Dateibereichs. Klick, Enter, Pfadleiste und Verlauf wählen denselben Pfad. Dateiliste und Baum verwenden dieselben gelesenen Archivdaten und dieselbe Einstellung für versteckte Einträge. Bei einem Online-Archiv beziehen sich beide auf dieselbe verifizierte lokale Kopie. Beim Verlassen des Archivs erscheint der vorhandene Dateisystembaum wieder. Qt-Quelltests decken auch den Austausch eines Archivs und verspätete Ergebnisse ab. Die native Linux-Paketprüfung für ARCH-01 bleibt offen. |
@@ -111,7 +111,7 @@ Dialogaufnahmen zeigen nur das App-Fenster. Hell- und Dunkelmodus wurden mit
 sichtbare Bedienung im Linux-Paket bleibt zu prüfen.
 
 Der Desktop-Katalog übernimmt gemeinsame Texte aus dem Mac-Referenzcommit.
-Für die 18 zusätzlichen Sprachen enthält er je 260 Qt-Texte. Der
+Für die 18 zusätzlichen Sprachen enthält er je 290 Qt-Texte. Der
 Quelltest schaltet die Sprachen in der geöffneten App um und kontrolliert
 unter anderem Dateispalten, Werkzeugleiste, Ordner-Tabs, Reihenfolge bei
 Arabisch und die gespeicherte Auswahl. Auf dem Mac bestanden 66 gezielte
@@ -142,6 +142,24 @@ Die App-Aufnahmen für Hell und Dunkel zeigen die beiden WebDAV-Aktionen bei
 Mac 36 gezielte Linux-Quelltests, 35 Tests der gemeinsamen Windows-Sammlung
 mit einem übersprungenen Fall und 19 Tests zur Abbruchbehandlung. Die native
 Linux-Desktop-Einbindung ist separat zu prüfen.
+
+Die Werkzeugdialoge übernehmen die gewählte Sprache für Feldbeschriftungen,
+Suchoptionen, Vergleichszustände und die wichtigsten Aktionen. Die
+Qt-Aufnahmen der Suche in Französisch und Arabisch zeigen das App-Fenster
+mit einem Treffer und Pfad. Arabisch ordnet Beschriftungen und Pfeil von
+rechts nach links an. Der direkte Vergleich mit den Bildern in
+`780b6e6` berücksichtigt, dass diese Aufnahmen vor Build 709 entstanden.
+Die Anordnung in Build 709 wurde zusätzlich im Controller geprüft.
+
+Ein Suchtest tauscht einen noch nicht gelesenen Unterordner gegen einen
+symbolischen Link aus. Ein weiterer Qt-Test ersetzt einen bereits gelisteten
+Ordnertreffer und prüft, dass der Ersatz nicht markiert wird. Beim reinen
+Dateisystemvergleich und beim Vergleich mit einem Cloud-Ort verwerfen die
+Tests das Ergebnis, wenn ein lokaler Ordner nach dem Einlesen ersetzt wird.
+Die kleinen Originaldateien bleiben lesbar und behalten ihren Inhalt. Auf
+dem Mac bestanden je 140 ausgewählte Tests der Linux- und der gemeinsamen
+Windows-Sammlung mit je einem übersprungenen Fall. Neun weitere Qt-Prüfungen
+deckten unter anderem kompakte Fenster, Sprache und Cloud-Suche ab.
 
 Abgeschlossene und abgebrochene Auftragskarten erscheinen wie in Build 709
 auch nach dem App-Neustart. Die Details zeigen Erstellungszeit, den

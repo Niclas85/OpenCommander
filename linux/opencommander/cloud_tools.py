@@ -119,12 +119,15 @@ def folder_hit_listing(main, hit, hidden, cancel):
 def compare(main, left, right, hidden, cancel, progress):
     profiles = [profile_for(main, directory) for directory in (left, right)]
     scans, warnings, cloud_scans = [], [], []
+    local_scans = []
     for directory, profile in zip((left, right), profiles, strict=True):
         if profile:
             entries, binding = scan(main, profile, directory, hidden, cancel, progress)
             cloud_scans.append((directory, profile, entries, binding))
         else:
+            before = commander_tools.local_folder_version(directory)
             entries, errors = commander_tools.scan(directory, hidden, cancel, progress)
+            local_scans.append((directory, before, entries))
             warnings.extend(errors)
         scans.append(entries)
 
@@ -133,6 +136,8 @@ def compare(main, left, right, hidden, cancel, progress):
     for directory, profile, previous, binding in cloud_scans:
         if scan(main, profile, directory, hidden, cancel, progress) != (previous, binding):
             raise SafetyError(cloud_trash.CHANGED)
+    for directory, before, entries in local_scans:
+        commander_tools.verify_folders(directory, before, entries, cancel)
     return rows, warnings
 
 

@@ -5954,6 +5954,44 @@ def test_search_dialog_and_settings_language(window, app):
     settings.close()
 
 
+def test_french_commander_tools_show_the_actual_results_in_french(window, app):
+    from PySide6.QtWidgets import QLabel
+
+    left, right = window.panes
+    window.change_language('fr')
+    (right.directory / 'Grüße.txt').write_bytes((left.directory / 'Grüße.txt').read_bytes())
+    window.show_tools('search')
+    search = window.tools_dialog
+    assert search.run_button.text() == 'Démarrer' and search.sensitive.text() == 'Respecter la casse'
+    assert not search.sensitive.isChecked()
+    search.query.setText('GRÜẞE.txt')
+    search.run_button.click()
+    wait(app, lambda: not search.pending and search.results.rowCount() == 1)
+    result = search.results.index(0, 0)
+    assert result.data() == 'Grüße.txt' and result.data(Qt.ToolTipRole) == str(left.directory / 'Grüße.txt')
+    assert search.status.text() == 'Résultats · 1'
+    search.close()
+
+    window.show_tools('compare')
+    compare = window.tools_dialog
+    compare.run_button.click()
+    wait(app, lambda: not compare.pending and compare.results.rowCount() == 1)
+    assert compare.results.index(0, 0).data() == 'Identique'
+    compare.close()
+
+    wait(app, lambda: left.model.rowCount() > 0)
+    left.table.selectRow(0)
+    window.show_tools('rename')
+    rename = window.tools_dialog
+    assert 'Modèle de nom' in [label.text() for label in rename.findChildren(QLabel)]
+    rename.pattern.setText('Nouveau-[N][E]')
+    rename.run_button.click()
+    wait(app, rename.apply_button.isEnabled)
+    assert rename.results.index(0, 0).data() == 'Grüße.txt → Nouveau-Grüße.txt'
+    assert not (left.directory / 'Nouveau-Grüße.txt').exists()
+    rename.close()
+
+
 @pytest.mark.parametrize('activation', ['enter', 'click', 'replaced', 'replaced_without_direntry_ids'])
 def test_search_uses_edited_path_and_reveals_selected_result(window, app, tmp_path, monkeypatch, activation):
     from shiboken6 import isValid
@@ -6011,6 +6049,35 @@ def test_search_uses_edited_path_and_reveals_selected_result(window, app, tmp_pa
         assert [entry.path for entry in pane.selected()] == [result]
         assert result.read_bytes() == b'search fixture'
     assert window.active is pane and other.directory != child
+
+
+@pytest.mark.parametrize('replaced', [False, True])
+def test_local_search_reveals_only_the_folder_seen_during_the_scan(window, app, tmp_path, replaced):
+    pane = window.active
+    root = tmp_path / 'test search'
+    folder = root / 'Berichte'
+    folder.mkdir(parents=True)
+    (folder / 'file.txt').write_bytes(b'isolated search result')
+    window.show_tools('search')
+    dialog = window.tools_dialog
+    dialog.path.setText(str(root))
+    dialog.query.setText('Berichte')
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending and dialog.results.rowCount() == 1)
+    if replaced:
+        folder.rename(root / 'old')
+        folder.mkdir()
+    item = dialog.results.index(0, 0)
+    dialog.items.setCurrentIndex(item)
+    dialog.items.setFocus()
+    QTest.keyClick(dialog.items, Qt.Key_Return)
+    wait(app, lambda: pane.listed_location == (root, None, ''))
+    if replaced:
+        assert not pane.selected()
+        assert pane.message.text() == window.tr_key('tools_search_folder_changed')
+        assert (root / 'old/file.txt').read_bytes() == b'isolated search result'
+    else:
+        assert [entry.path for entry in pane.selected()] == [folder]
 
 
 @pytest.mark.parametrize('outcome', ['open', 'replaced_before', 'replaced_during', 'cancel', 'pane_changed'])
@@ -7779,7 +7846,7 @@ def test_search_uses_lazy_rows_and_clears_results_when_the_query_changes(window,
     dialog.close()
 
 
-@pytest.mark.parametrize('scenario', ['cloud_local', 'cloud_peer', 'changed', 'replaced_empty', 'cancelled', 'unreadable'])
+@pytest.mark.parametrize('scenario', ['cloud_local', 'cloud_peer', 'changed', 'replaced_empty', 'replaced_local', 'cancelled', 'unreadable'])
 def test_direct_cloud_compare_reads_provider_contents_and_verifies_snapshot(window, app, monkeypatch, scenario):
     from hashlib import sha256
     from threading import Event
@@ -7852,6 +7919,11 @@ def test_direct_cloud_compare_reads_provider_contents_and_verifies_snapshot(wind
             pytest.fail('Provider read was not cancelled')
         if scenario == 'changed':
             different['ID'] = 'replacement'
+        if scenario == 'replaced_local':
+            previous = prior_right / 'Nested'
+            previous.rename(prior_right / 'Retained')
+            previous.mkdir()
+            (previous / 'Different.txt').write_bytes(b'xyz')
         if scenario == 'unreadable':
             raise CloudError('provider fixture unreadable')
         return sha256(b'abc').hexdigest()
@@ -7877,7 +7949,10 @@ def test_direct_cloud_compare_reads_provider_contents_and_verifies_snapshot(wind
     wait(app, lambda: not dialog.pending)
     assert not left_root.exists() and (right_root is None or not right_root.exists())
     assert hashed == ([] if scenario == 'replaced_empty' else [('oc_compare:Work', 'Nested/Different.txt')])
-    if scenario in ('changed', 'replaced_empty', 'cancelled'):
+    if scenario == 'replaced_local':
+        assert dialog.results.rowCount() == 0 and str(prior_right) in dialog.status.text()
+        assert (prior_right / 'Retained' / 'Different.txt').read_bytes() == b'xyz'
+    elif scenario in ('changed', 'replaced_empty', 'cancelled'):
         assert dialog.results.rowCount() == 0
         assert dialog.status.text() == ('Abgebrochen.' if scenario == 'cancelled' else cloud_trash.CHANGED)
     else:

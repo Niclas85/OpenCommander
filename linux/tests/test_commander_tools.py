@@ -54,6 +54,50 @@ def test_search_directory_rejects_relative():
     assert tools.search_directory('~/') == Path.home()
 
 
+def test_search_does_not_read_a_subfolder_replaced_by_a_symbolic_link(tmp_path):
+    from opencommander.filesystem import FolderListingChanged
+
+    root = tmp_path / 'source'
+    child = root / 'reports'
+    outside = tmp_path / 'elsewhere'
+    child.mkdir(parents=True)
+    outside.mkdir()
+    (outside / 'external.txt').write_bytes(b'outside the search root')
+    visited = []
+
+    def progress(_count, path):
+        visited.append(path)
+        if path == str(child):
+            child.rename(tmp_path / 'original')
+            child.symlink_to(outside, target_is_directory=True)
+
+    with pytest.raises(FolderListingChanged) as changed:
+        tools.search(root, '*.txt', False, False, threading.Event(), progress)
+    assert changed.value.path == child
+    assert visited == [str(root), str(child)]
+
+
+def test_compare_discards_results_when_an_empty_folder_was_replaced(tmp_path, monkeypatch):
+    from opencommander.filesystem import FolderListingChanged
+
+    left, right = tmp_path / 'left', tmp_path / 'right'
+    left.mkdir()
+    right.mkdir()
+    scan = tools.scan
+
+    def with_replacement(root, *args):
+        result = scan(root, *args)
+        if root == right:
+            left.rename(tmp_path / 'original')
+            left.mkdir()
+        return result
+
+    monkeypatch.setattr(tools, 'scan', with_replacement)
+    with pytest.raises(FolderListingChanged) as changed:
+        tools.compare(left, right, False, threading.Event())
+    assert changed.value.path == left
+
+
 def test_comparison_checks_content_not_just_size(tmp_path):
     left, right = tmp_path / 'a', tmp_path / 'b'
     left.mkdir(); right.mkdir()

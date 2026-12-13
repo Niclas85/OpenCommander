@@ -1161,10 +1161,13 @@ class Pane(QFrame):
             if archive:
                 return archive_listing(archive, prefix, hidden=hidden, cancel=cancel)
             rows = listing(directory, hidden, cancel=cancel)
-            if isinstance(hit, Entry) and hit.file_stamp:
+            if isinstance(hit, Entry):
                 from .commander_tools import capture_search_stamp
                 entry = next((entry for entry in rows if entry.path == hit.path), None)
-                if entry and not (entry.file_stamp or entry.directory or entry.link or entry.error):
+                if entry and hit.folder_stamp and entry.directory and not (entry.link or entry.error):
+                    from .filesystem import folder_version
+                    entry.folder_stamp = folder_version(entry.path)
+                elif entry and hit.file_stamp and not (entry.file_stamp or entry.directory or entry.link or entry.error):
                     capture_search_stamp(entry, cancel, remote=remote)
             return rows
         task = Task(work)
@@ -1224,7 +1227,8 @@ class Pane(QFrame):
                         if isinstance(hit, CloudEntry):
                             changed_hit = entry is None or not matches_hit(self.main, entry, hit)
                         else:
-                            changed_hit = entry is None or entry.path != hit.path or entry.file_stamp != hit.file_stamp
+                            changed_hit = (entry is None or entry.path != hit.path or
+                                           (entry.folder_stamp, entry.file_stamp) != (hit.folder_stamp, hit.file_stamp))
                     if matches and not changed_hit:
                         index = self.proxy.mapFromSource(self.model.index(matches[0][0], 0))
                         if index.isValid():
@@ -1239,8 +1243,7 @@ class Pane(QFrame):
                     from .cloud_trash import CHANGED
                     message = CHANGED
                 else:
-                    message = ('Die Datei hat sich seit der Suche geändert.' if self.main.language == 'de' else
-                               'The file changed since the search.')
+                    message = self.main.tr_key('tools_search_folder_changed' if hit.directory else 'tools_search_file_changed')
                 if self.main.active is self:
                     self.main.status.setText(message)
             if preserved and self.model.entries:

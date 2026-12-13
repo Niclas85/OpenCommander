@@ -58,6 +58,11 @@ KEYS = {
     'server_name': 'remote_name', 'server_ca': 'remote_tls_ca', 'server_choose_ca': 'media_select',
     'server_start_folder': 'remote_root', 'server_choose_key': 'remote_choose_key', 'server_port': 'remote_port',
     'server_saved_secret': 'remote_password',
+    'tools_title_search': 'commander_search', 'tools_title_compare': 'commander_compare',
+    'tools_title_rename': 'commander_rename', 'tools_changed_folder': 'folder_changed',
+    'tools_search_folder_changed': 'folder_changed',
+    'tools_apply': 'rename_button', 'tools_cancelled': 'history_error_cancelled',
+    'tools_cancelling': 'transfer_cancelling', 'tools_missing_query': 'cloud_setup_field_required',
     'filter_count': 'filter_active_status', 'selected_count': 'selected_suffix',
     'transfer_filter_all': 'transfer_filter_all', 'transfer_filter_active': 'transfer_filter_active',
     'transfer_filter_paused': 'transfer_filter_paused', 'transfer_filter_failed': 'transfer_filter_failed',
@@ -316,6 +321,132 @@ WEBDAV_HELP = {
     'sv': 'Använd användarnamn och lösenord eller en åtkomsttoken.',
 }
 
+TOOL_LABELS = ('tools_search_path', 'tools_name_pattern', 'tools_match_case', 'tools_start', 'tools_results',
+               'tools_incomplete', 'tools_warnings', 'tools_equal', 'tools_different', 'tools_left_only',
+               'tools_right_only', 'tools_unreadable', 'tools_rename_pattern', 'tools_find', 'tools_replace_with',
+               'tools_counter_start', 'tools_counter_digits')
+TOOL_TEXT = {
+    'fr': ('Dossier de recherche', 'Nom de fichier (* et ? autorisés)', 'Respecter la casse', 'Démarrer', 'Résultats',
+           'Incomplet', 'Avertissements', 'Identique', 'Différent', 'À gauche uniquement', 'À droite uniquement',
+           'Illisible ou modifié', 'Modèle de nom', 'Rechercher', 'Remplacer par', 'Début du compteur', 'Chiffres du compteur (1–9)'),
+    'es': ('Carpeta de búsqueda', 'Nombre de archivo (admite * y ?)', 'Distinguir mayúsculas y minúsculas', 'Iniciar', 'Resultados',
+           'Incompleto', 'Avisos', 'Igual', 'Distinto', 'Solo a la izquierda', 'Solo a la derecha',
+           'Ilegible o modificado', 'Patrón de nombre', 'Buscar', 'Reemplazar por', 'Inicio del contador', 'Dígitos del contador (1–9)'),
+    'it': ('Cartella di ricerca', 'Nome file (ammette * e ?)', 'Distingui maiuscole e minuscole', 'Avvia', 'Risultati',
+           'Incompleto', 'Avvisi', 'Identico', 'Diverso', 'Solo a sinistra', 'Solo a destra',
+           'Illeggibile o modificato', 'Schema del nome', 'Trova', 'Sostituisci con', 'Inizio contatore', 'Cifre del contatore (1–9)'),
+    'pt': ('Pasta de pesquisa', 'Nome do ficheiro (aceita * e ?)', 'Distinguir maiúsculas de minúsculas', 'Iniciar', 'Resultados',
+           'Incompleto', 'Avisos', 'Igual', 'Diferente', 'Apenas à esquerda', 'Apenas à direita',
+           'Ilegível ou alterado', 'Padrão do nome', 'Localizar', 'Substituir por', 'Início do contador', 'Dígitos do contador (1–9)'),
+    'nl': ('Zoekmap', 'Bestandsnaam (* en ? toegestaan)', 'Hoofdlettergevoelig', 'Starten', 'Resultaten',
+           'Onvolledig', 'Waarschuwingen', 'Gelijk', 'Verschillend', 'Alleen links', 'Alleen rechts',
+           'Onleesbaar of gewijzigd', 'Naampatroon', 'Zoeken naar', 'Vervangen door', 'Beginwaarde teller', 'Cijfers van teller (1–9)'),
+    'zh-Hans': ('搜索文件夹', '文件名（支持 * 和 ?）', '区分大小写', '开始', '结果',
+                '不完整', '警告', '相同', '不同', '仅左侧', '仅右侧', '无法读取或已更改', '名称模式', '查找', '替换为', '计数器起始值', '计数器位数（1–9）'),
+    'ja': ('検索フォルダー', 'ファイル名（* と ? が使用可能）', '大文字と小文字を区別する', '開始', '結果',
+           '不完全', '警告', '同じ', '異なる', '左のみ', '右のみ', '読み取れないか変更済み', '名前のパターン', '検索', '置換後', '開始番号', '番号の桁数（1–9）'),
+    'ko': ('검색 폴더', '파일 이름(* 및 ? 사용 가능)', '대소문자 구분', '시작', '결과',
+           '불완전', '경고', '같음', '다름', '왼쪽에만 있음', '오른쪽에만 있음', '읽을 수 없거나 변경됨', '이름 패턴', '찾기', '바꿀 내용', '시작 번호', '번호 자릿수(1–9)'),
+    'ar': ('مجلد البحث', 'اسم الملف (يمكن استخدام * و?)', 'مطابقة حالة الأحرف', 'ابدأ', 'نتائج',
+           'غير مكتمل', 'تحذيرات', 'متطابق', 'مختلف', 'في اليسار فقط', 'في اليمين فقط',
+           'متعذّر قراءته أو تغيّر', 'نمط الاسم', 'بحث عن', 'استبدال بـ', 'بداية العدّاد', 'خانات العدّاد (1–9)'),
+    'hi': ('खोज फ़ोल्डर', 'फ़ाइल का नाम (* और ? इस्तेमाल कर सकते हैं)', 'अक्षरों का केस मिलाएँ', 'शुरू करें', 'परिणाम',
+           'अधूरा', 'चेतावनियाँ', 'समान', 'अलग', 'केवल बाईं ओर', 'केवल दाईं ओर',
+           'पढ़ा नहीं जा सका या बदल गया', 'नाम का पैटर्न', 'ढूँढें', 'इससे बदलें', 'गिनती की शुरुआत', 'गिनती के अंक (1–9)'),
+    'ru': ('Папка поиска', 'Имя файла (допустимы * и ?)', 'Учитывать регистр', 'Начать', 'Результаты',
+           'Неполный результат', 'Предупреждения', 'Совпадают', 'Различаются', 'Только слева', 'Только справа',
+           'Не читается или изменён', 'Шаблон имени', 'Найти', 'Заменить на', 'Начальное число', 'Разрядность счётчика (1–9)'),
+    'tr': ('Arama klasörü', 'Dosya adı (* ve ? kullanılabilir)', 'Büyük/küçük harfe duyarlı', 'Başlat', 'Sonuçlar',
+           'Eksik', 'Uyarılar', 'Aynı', 'Farklı', 'Yalnızca solda', 'Yalnızca sağda',
+           'Okunamıyor veya değişmiş', 'Ad kalıbı', 'Bul', 'Şununla değiştir', 'Sayaç başlangıcı', 'Sayaç basamak sayısı (1–9)'),
+    'pl': ('Folder wyszukiwania', 'Nazwa pliku (dozwolone * i ?)', 'Uwzględniaj wielkość liter', 'Rozpocznij', 'Wyniki',
+           'Niepełne', 'Ostrzeżenia', 'Identyczne', 'Różne', 'Tylko po lewej', 'Tylko po prawej',
+           'Nieczytelny lub zmieniony', 'Wzorzec nazwy', 'Znajdź', 'Zamień na', 'Początek licznika', 'Cyfry licznika (1–9)'),
+    'id': ('Folder pencarian', 'Nama berkas (* dan ? diizinkan)', 'Cocokkan huruf besar/kecil', 'Mulai', 'Hasil',
+           'Tidak lengkap', 'Peringatan', 'Sama', 'Berbeda', 'Hanya di kiri', 'Hanya di kanan',
+           'Tak terbaca atau berubah', 'Pola nama', 'Cari', 'Ganti dengan', 'Awal penghitung', 'Digit penghitung (1–9)'),
+    'vi': ('Thư mục tìm kiếm', 'Tên tệp (hỗ trợ * và ?)', 'Phân biệt chữ hoa và chữ thường', 'Bắt đầu', 'Kết quả',
+           'Chưa đầy đủ', 'Cảnh báo', 'Giống nhau', 'Khác nhau', 'Chỉ ở bên trái', 'Chỉ ở bên phải',
+           'Không đọc được hoặc đã đổi', 'Mẫu tên', 'Tìm', 'Thay bằng', 'Số bắt đầu', 'Số chữ số của bộ đếm (1–9)'),
+    'th': ('โฟลเดอร์ค้นหา', 'ชื่อไฟล์ (ใช้ * และ ? ได้)', 'แยกตัวพิมพ์เล็กและใหญ่', 'เริ่ม', 'ผลลัพธ์',
+           'ไม่สมบูรณ์', 'คำเตือน', 'เหมือนกัน', 'ต่างกัน', 'เฉพาะด้านซ้าย', 'เฉพาะด้านขวา',
+           'อ่านไม่ได้หรือมีการเปลี่ยนแปลง', 'รูปแบบชื่อ', 'ค้นหา', 'แทนที่ด้วย', 'เลขเริ่มต้น', 'จำนวนหลักของตัวนับ (1–9)'),
+    'uk': ('Тека пошуку', 'Назва файла (можна використовувати * і ?)', 'Враховувати регістр', 'Почати', 'Результати',
+           'Неповний результат', 'Попередження', 'Однакові', 'Різні', 'Лише ліворуч', 'Лише праворуч',
+           'Не читається або змінено', 'Шаблон назви', 'Знайти', 'Замінити на', 'Початкове число', 'Розрядність лічильника (1–9)'),
+    'sv': ('Sökmapp', 'Filnamn (* och ? är tillåtna)', 'Skilj på stora och små bokstäver', 'Starta', 'Resultat',
+           'Ofullständigt', 'Varningar', 'Identiska', 'Olika', 'Bara till vänster', 'Bara till höger',
+           'Oläsbar eller ändrad', 'Namnmönster', 'Sök efter', 'Ersätt med', 'Räknarens startvärde', 'Antal siffror (1–9)'),
+}
+
+SEARCH_FILE_CHANGED = {
+    'fr': 'Le fichier a changé depuis la recherche.', 'es': 'El archivo ha cambiado desde la búsqueda.',
+    'it': 'Il file è cambiato dopo la ricerca.', 'pt': 'O ficheiro foi alterado desde a pesquisa.',
+    'nl': 'Het bestand is gewijzigd sinds de zoekopdracht.', 'zh-Hans': '文件在搜索后已更改。',
+    'ja': '検索後にファイルが変更されました。', 'ko': '검색 후 파일이 변경되었습니다.',
+    'ar': 'تغيّر الملف منذ البحث.', 'hi': 'खोज के बाद फ़ाइल बदल गई है।',
+    'ru': 'Файл изменился после поиска.', 'tr': 'Dosya aramadan sonra değişti.',
+    'pl': 'Plik zmienił się od czasu wyszukiwania.', 'id': 'Berkas telah berubah sejak pencarian.',
+    'vi': 'Tệp đã thay đổi kể từ lúc tìm kiếm.', 'th': 'ไฟล์เปลี่ยนแปลงหลังจากการค้นหา',
+    'uk': 'Файл змінився після пошуку.', 'sv': 'Filen har ändrats sedan sökningen.',
+}
+
+TOOL_HELP = {
+    'fr': ('Recherche dans le dossier choisi et ses sous-dossiers. Les liens symboliques sont ignorés.',
+           'Compare les sous-dossiers et le contenu des fichiers. Des téléchargements peuvent être nécessaires.',
+           '[N] Nom de base · [E] Extension avec le point · [C] Compteur'),
+    'es': ('Busca en la carpeta elegida y sus subcarpetas. No sigue enlaces simbólicos.',
+           'Compara las subcarpetas y el contenido de los archivos. Puede descargar archivos de la nube.',
+           '[N] Nombre base · [E] Extensión con punto · [C] Contador'),
+    'it': ('Cerca nella cartella scelta e nelle sottocartelle. Non segue i collegamenti simbolici.',
+           'Confronta sottocartelle e contenuto dei file. I file online potrebbero essere scaricati.',
+           '[N] Nome base · [E] Estensione con punto · [C] Contatore'),
+    'pt': ('Pesquisa na pasta escolhida e nas subpastas. Não segue ligações simbólicas.',
+           'Compara as subpastas e o conteúdo dos ficheiros. Pode transferir ficheiros da nuvem.',
+           '[N] Nome base · [E] Extensão com ponto · [C] Contador'),
+    'nl': ('Zoekt in de gekozen map en submappen. Volgt geen symbolische koppelingen.',
+           'Vergelijkt submappen en bestandsinhoud. Onlinebestanden moeten mogelijk worden gedownload.',
+           '[N] Basisnaam · [E] Extensie met punt · [C] Teller'),
+    'zh-Hans': ('搜索所选文件夹及其子文件夹，不跟随符号链接。',
+                '比较子文件夹和文件内容，可能需要下载云端文件。', '[N] 基本名称 · [E] 带点的扩展名 · [C] 计数器'),
+    'ja': ('選択したフォルダーとそのサブフォルダーを検索します。シンボリックリンクはたどりません。',
+           'サブフォルダーとファイル内容を比較します。クラウド上のファイルがダウンロードされることがあります。',
+           '[N] 拡張子を除く名前 · [E] ピリオドを含む拡張子 · [C] 連番'),
+    'ko': ('선택한 폴더와 하위 폴더를 검색합니다. 심볼릭 링크는 따라가지 않습니다.',
+           '하위 폴더와 파일 내용을 비교합니다. 클라우드 파일이 다운로드될 수 있습니다.',
+           '[N] 기본 이름 · [E] 점을 포함한 확장자 · [C] 일련번호'),
+    'ar': ('يبحث في المجلد المختار ومجلداته الفرعية. لا يتتبّع الروابط الرمزية.',
+           'يقارن المجلدات الفرعية ومحتوى الملفات. قد يتطلب تنزيل ملفات من السحابة.',
+           '[N] الاسم الأساسي · [E] الامتداد مع النقطة · [C] العدّاد'),
+    'hi': ('चुने गए फ़ोल्डर और उसके सबफ़ोल्डर में खोजता है। सांकेतिक लिंक का अनुसरण नहीं करता।',
+           'सबफ़ोल्डर और फ़ाइल की सामग्री की तुलना करता है। क्लाउड फ़ाइलें डाउनलोड करनी पड़ सकती हैं।',
+           '[N] मूल नाम · [E] बिंदु सहित एक्सटेंशन · [C] गिनती'),
+    'ru': ('Поиск в выбранной папке и её подпапках. Символьные ссылки не раскрываются.',
+           'Сравнивает подпапки и содержимое файлов. Облачные файлы могут быть загружены.',
+           '[N] Имя без расширения · [E] Расширение с точкой · [C] Счётчик'),
+    'tr': ('Seçili klasörde ve alt klasörlerinde arar. Sembolik bağlantıları izlemez.',
+           'Alt klasörleri ve dosya içeriklerini karşılaştırır. Bulut dosyalarının indirilmesi gerekebilir.',
+           '[N] Temel ad · [E] Noktalı uzantı · [C] Sayaç'),
+    'pl': ('Przeszukuje wybrany folder i jego podfoldery. Pomija dowiązania symboliczne.',
+           'Porównuje podfoldery i zawartość plików. Pliki w chmurze mogą wymagać pobrania.',
+           '[N] Nazwa podstawowa · [E] Rozszerzenie z kropką · [C] Licznik'),
+    'id': ('Mencari di folder terpilih dan subfoldernya. Tautan simbolik tidak diikuti.',
+           'Membandingkan subfolder dan isi berkas. Berkas di cloud mungkin perlu diunduh.',
+           '[N] Nama dasar · [E] Ekstensi dengan titik · [C] Penghitung'),
+    'vi': ('Tìm trong thư mục đã chọn và các thư mục con. Bỏ qua liên kết tượng trưng.',
+           'So sánh các thư mục con và nội dung tệp. Có thể cần tải tệp trên đám mây xuống.',
+           '[N] Tên gốc · [E] Phần mở rộng có dấu chấm · [C] Bộ đếm'),
+    'th': ('ค้นหาในโฟลเดอร์ที่เลือกและโฟลเดอร์ย่อย โดยไม่ตามลิงก์สัญลักษณ์',
+           'เปรียบเทียบโฟลเดอร์ย่อยและเนื้อหาไฟล์ อาจต้องดาวน์โหลดไฟล์จากคลาวด์',
+           '[N] ชื่อหลัก · [E] นามสกุลรวมจุด · [C] ตัวนับ'),
+    'uk': ('Пошук у вибраній теці та її підтеках. Символічні посилання пропускаються.',
+           'Порівнює підтеки й вміст файлів. Може знадобитися завантажити файли з хмари.',
+           '[N] Назва без розширення · [E] Розширення з крапкою · [C] Лічильник'),
+    'sv': ('Söker i den valda mappen och dess undermappar. Symboliska länkar följs inte.',
+           'Jämför undermappar och filinnehåll. Molnfiler kan behöva hämtas.',
+           '[N] Basnamn · [E] Filändelse med punkt · [C] Räknare'),
+}
+
 
 def snapshot(path):
     return subprocess.check_output(['git', 'show', f'{REFERENCE}:{SOURCE}{path}'], cwd=ROOT, text=True, encoding='utf-8')
@@ -353,7 +484,8 @@ def build():
     for code, name in names.items():
         source = labels(swift, code)
         messages = {key: json.loads(source[alias]) for key, alias in KEYS.items()}
-        for key in ('name', 'size', 'type', 'date_column', 'history', 'history_show', 'connection_filter', 'connection_title'):
+        for key in ('name', 'size', 'type', 'date_column', 'history', 'history_show', 'connection_filter', 'connection_title',
+                    'tools_title_search', 'tools_title_compare', 'tools_title_rename'):
             messages[key] = messages[key].rstrip(' ↕+−-…')
         for key, fields in {
             'filter_count': ('shown', 'total'), 'selected_count': ('count',),
@@ -370,6 +502,11 @@ def build():
             messages.update(zip(CONNECTION_EXTRA_KEYS, CONNECTION_EXTRA[code]))
             messages['phase_cleanup'], messages['history_rename_pending'] = RECOVERY_HINTS[code]
             messages['server_webdav_help'] = WEBDAV_HELP[code]
+            if len(TOOL_TEXT[code]) != len(TOOL_LABELS):
+                raise ValueError(f'Incomplete tool labels for {code}')
+            messages.update(zip(TOOL_LABELS, TOOL_TEXT[code]))
+            messages['tools_search_file_changed'] = SEARCH_FILE_CHANGED[code]
+            messages['tools_help_search'], messages['tools_help_compare'], messages['tools_help_rename'] = TOOL_HELP[code]
             messages['transfer_unverified_notice'] = UNVERIFIED_NOTICE[code]
             messages['archive'] = ARCHIVE[code]
             messages['settings_path'] = messages['path_label']

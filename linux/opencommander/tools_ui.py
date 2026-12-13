@@ -3,7 +3,7 @@ import sqlite3
 import threading
 import time
 from pathlib import Path
-from PySide6.QtCore import QAbstractListModel, Qt, QEvent, QSize
+from PySide6.QtCore import QAbstractListModel, Qt, QEvent, QRect, QSize
 from PySide6.QtGui import QFontMetrics, QPalette
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QLineEdit, QLabel,
     QPushButton, QCheckBox, QListView, QProgressBar, QSpinBox, QTextEdit, QStyledItemDelegate,
@@ -12,6 +12,7 @@ from . import commander_tools as tools
 from . import cloud_rename, cloud_tools, cloud_trash, pcloud_batch_rename, webdav_rename
 from .controls import ActionRow, size_desktop_dialog
 from .external_cloud import root_for
+from .filesystem import FolderListingChanged
 from .operations import Cancelled, SafetyError
 
 
@@ -28,12 +29,18 @@ class ToolResultDelegate(QStyledItemDelegate):
         option.text = ''
         option.widget.style().drawControl(QStyle.CE_ItemViewItem, option, painter, option.widget)
         rect = option.rect.adjusted(8, 6, -8, -6)
+        rtl = option.direction == Qt.RightToLeft
         if index.data(Qt.UserRole):
             indicator = QStyleOption()
             indicator.initFrom(option.widget)
-            indicator.rect = rect.adjusted(rect.width() - 12, 0, 0, 0)
-            option.widget.style().drawPrimitive(QStyle.PE_IndicatorArrowRight, indicator, painter, option.widget)
-            rect.adjust(0, 0, -18, 0)
+            trailing = rect.adjusted(rect.width() - 12, 0, 0, 0)
+            indicator.rect = QStyle.visualRect(option.direction, rect, trailing)
+            arrow = QStyle.PE_IndicatorArrowLeft if rtl else QStyle.PE_IndicatorArrowRight
+            option.widget.style().drawPrimitive(arrow, indicator, painter, option.widget)
+            if rtl:
+                rect.adjust(18, 0, 0, 0)
+            else:
+                rect.adjust(0, 0, -18, 0)
         metrics = QFontMetrics(option.font)
         selected = bool(option.state & QStyle.State_Selected)
         foreground = option.palette.color(QPalette.HighlightedText if selected else QPalette.Text)
@@ -41,12 +48,15 @@ class ToolResultDelegate(QStyledItemDelegate):
         painter.setClipRect(rect)
         painter.setFont(option.font)
         painter.setPen(foreground)
-        painter.drawText(rect.left(), rect.top() + metrics.ascent(),
-                         metrics.elidedText(title, Qt.ElideRight, rect.width()))
+        line = QRect(rect.left(), rect.top(), rect.width(), metrics.height())
+        title_alignment = Qt.AlignRight if rtl else Qt.AlignLeft
+        painter.drawText(line, title_alignment | Qt.AlignVCenter | Qt.TextSingleLine,
+                         metrics.elidedText(title, Qt.ElideLeft if rtl else Qt.ElideRight, rect.width()))
         if not selected:
             foreground.setAlpha(195)
             painter.setPen(foreground)
-        painter.drawText(rect.left(), rect.top() + metrics.height() + metrics.ascent() + 2,
+        line.translate(0, metrics.height() + 2)
+        painter.drawText(line, Qt.AlignLeft | Qt.AlignVCenter | Qt.TextSingleLine | Qt.TextForceLeftToRight,
                          metrics.elidedText(detail, Qt.ElideMiddle, rect.width()))
         painter.restore()
 
@@ -107,16 +117,17 @@ class ToolsDialog(QDialog):
             if self.rename_profile:
                 self.rename_backend = webdav_rename
         self.de = main.language == 'de'
-        title = {'search': ('Dateien suchen', 'Find files'), 'compare': ('Ordner vergleichen', 'Compare folders'),
-                 'rename': ('Mehrfach umbenennen', 'Multi-rename')}[mode]
-        self.setWindowTitle(self.t(*title))
+        tr = main.tr_key
+        title = tr('tools_title_' + mode)
+        self.setWindowTitle(title)
+        self.setLayoutDirection(main.layoutDirection())
         self.setWindowModality(Qt.WindowModal)
         self.setAttribute(Qt.WA_DeleteOnClose)
         size_desktop_dialog(self, 940, 720)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(12)
-        heading = QLabel(self.t(*title))
+        heading = QLabel(title)
         heading.setStyleSheet('font-size: 19px; font-weight: 600;')
         layout.addWidget(heading)
         self.form_scroll = QScrollArea()
@@ -145,20 +156,21 @@ class ToolsDialog(QDialog):
             self.fields.append(widget)
 
         if mode == 'search':
-            self.note(form, 'Suche im gewählten Ordner und seinen Unterordnern. Symbolischen Links wird nicht gefolgt.',
-                      'Searches the chosen folder and its subfolders. Symbolic links are skipped.')
+            self.note(form, tr('tools_help_search'))
             self.search_profile = cloud_tools.profile_for(main, self.pane.directory)
             path = str(self.pane.directory)
             if self.search_profile:
                 path = cloud_tools.display_path(main, self.search_profile, self.pane.directory)
             self.path = QLineEdit(path)
+            self.path.setLayoutDirection(Qt.LeftToRight)
+            self.path.setCursorPosition(0)
             self.path.setClearButtonEnabled(True)
             self.query = QLineEdit('*')
             self.query.setClearButtonEnabled(True)
-            field(0, self.t('Suchpfad', 'Search folder'), self.path)
-            field(1, self.t('Dateiname (* und ? möglich)', 'File name (* and ? allowed)'), self.query)
+            field(0, tr('tools_search_path'), self.path)
+            field(1, tr('tools_name_pattern'), self.query)
             form.addLayout(fields)
-            self.sensitive = QCheckBox(self.t('Groß-/Kleinschreibung beachten', 'Match case'))
+            self.sensitive = QCheckBox(tr('tools_match_case'))
             self.fields.append(self.sensitive)
             form.addWidget(self.sensitive)
             self.path.textChanged.connect(self.invalidate)
@@ -168,18 +180,15 @@ class ToolsDialog(QDialog):
             paths = [cloud_tools.display_path(main, profile, path) if (profile := cloud_tools.profile_for(main, path)) else str(path)
                      for path in self.roots]
             pair = '\n↔ '.join(paths)
-            self.note(form, pair, pair, selectable=True)
-            self.note(form, 'Vergleicht Unterordner und Dateiinhalte. Cloud-Dateien werden ggf. heruntergeladen.',
-                      'Compares subfolders and file contents. Cloud files may need to download.')
+            self.note(form, pair, selectable=True)
+            self.note(form, tr('tools_help_compare'))
         else:
-            self.note(form, '[N] Name ohne Erweiterung · [E] Erweiterung mit Punkt · [C] Zähler\n'
-                      'Die Vorschau nummeriert nach Dateiname, zum Beispiel Foto2 vor Foto10.',
-                      '[N] Base name · [E] Extension including dot · [C] Counter\n'
-                      'The preview numbers entries in name order, for example Photo2 before Photo10.')
+            self.note(form, tr('tools_help_rename'))
             if self.rename_backend:
-                self.note(form, 'Bei Abbruch bleiben bereits ausgeführte Umbenennungen in der Historie erhalten.',
-                          'After cancellation, completed renames remain in History.')
+                self.note(form, self.t('Bei Abbruch bleiben bereits ausgeführte Umbenennungen in der Historie erhalten.',
+                                       'After cancellation, completed renames remain in History.'))
             self.pattern = QLineEdit('[N][E]')
+            self.pattern.setLayoutDirection(Qt.LeftToRight)
             self.find = QLineEdit()
             self.replacement = QLineEdit()
             self.start = QSpinBox()
@@ -188,11 +197,11 @@ class ToolsDialog(QDialog):
             self.digits = QSpinBox()
             self.digits.setRange(1, 9)
             self.digits.setValue(3)
-            field(0, self.t('Namensmuster', 'Name pattern'), self.pattern)
-            field(1, self.t('Suchen nach', 'Find'), self.find)
-            field(2, self.t('Ersetzen durch', 'Replace with'), self.replacement)
-            field(3, self.t('Zähler beginnt bei', 'Counter starts at'), self.start)
-            field(4, self.t('Zählerstellen (1–9)', 'Counter digits (1–9)'), self.digits)
+            field(0, tr('tools_rename_pattern'), self.pattern)
+            field(1, tr('tools_find'), self.find)
+            field(2, tr('tools_replace_with'), self.replacement)
+            field(3, tr('tools_counter_start'), self.start)
+            field(4, tr('tools_counter_digits'), self.digits)
             form.addLayout(fields)
             for widget in (self.pattern, self.find, self.replacement):
                 widget.textChanged.connect(self.invalidate)
@@ -206,9 +215,8 @@ class ToolsDialog(QDialog):
         self.items.setVerticalScrollMode(QListView.ScrollPerPixel)
         self.items.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.items.setItemDelegate(ToolResultDelegate(self.items))
-        states = {'equal': self.t('Gleich', 'Equal'), 'different': self.t('Unterschiedlich', 'Different'),
-                  'left': self.t('Nur links', 'Left only'), 'right': self.t('Nur rechts', 'Right only'),
-                  'unreadable': self.t('Nicht lesbar / verändert', 'Unreadable / changed')}
+        states = {state: tr(key) for state, key in (('equal', 'tools_equal'), ('different', 'tools_different'),
+                  ('left', 'tools_left_only'), ('right', 'tools_right_only'), ('unreadable', 'tools_unreadable'))}
         rename_path = cloud_tools.display_path(main, self.rename_profile, self.pane.directory) if self.rename_backend else None
         self.results = ToolResults(self.items, mode, states, rename_path)
         self.items.setModel(self.results)
@@ -216,17 +224,17 @@ class ToolsDialog(QDialog):
             self.items.clicked.connect(self.open_result)
             self.items.installEventFilter(self)
         row = ActionRow()
-        self.run_button = QPushButton(self.t('Vorschau', 'Preview') if mode == 'rename' else self.t('Starten', 'Start'))
+        self.run_button = QPushButton(tr('preview' if mode == 'rename' else 'tools_start'))
         self.run_button.setDefault(True)
         self.run_button.clicked.connect(self.run)
         row.addWidget(self.run_button)
-        self.apply_button = QPushButton(self.t('Umbenennen anwenden', 'Apply rename'))
+        self.apply_button = QPushButton(tr('tools_apply'))
         self.apply_button.setAutoDefault(False)
         self.apply_button.setVisible(mode == 'rename')
         self.apply_button.setEnabled(False)
         self.apply_button.clicked.connect(self.apply)
         row.addWidget(self.apply_button)
-        self.cancel_button = QPushButton(self.t('Schließen', 'Close'))
+        self.cancel_button = QPushButton(tr('close'))
         self.cancel_button.setAutoDefault(False)
         self.cancel_button.clicked.connect(self.reject)
         row.addWidget(self.cancel_button)
@@ -240,7 +248,7 @@ class ToolsDialog(QDialog):
         self.status.setWordWrap(True)
         status_row = QHBoxLayout()
         status_row.addWidget(self.status, 1)
-        self.warning_button = QPushButton(self.t('Hinweise', 'Warnings'))
+        self.warning_button = QPushButton(tr('tools_warnings'))
         self.warning_button.setAutoDefault(False)
         self.warning_button.setCheckable(True)
         self.warning_button.hide()
@@ -268,8 +276,8 @@ class ToolsDialog(QDialog):
             return True
         return super().eventFilter(watched, event)
 
-    def note(self, layout, de, en, *, selectable=False):
-        label = QLabel(self.t(de, en))
+    def note(self, layout, caption, *, selectable=False):
+        label = QLabel(caption)
         label.setTextFormat(Qt.PlainText)
         label.setWordWrap(True)
         if selectable:
@@ -307,7 +315,7 @@ class ToolsDialog(QDialog):
         self.run_button.setEnabled(not working)
         for field in self.fields:
             field.setEnabled(not working)
-        self.cancel_button.setText(self.t('Abbrechen', 'Cancel') if working else self.t('Schließen', 'Close'))
+        self.cancel_button.setText(self.main.tr_key('cancel' if working else 'close'))
         self.cancel_button.setEnabled(True)
         self.progress.setVisible(working)
 
@@ -321,11 +329,11 @@ class ToolsDialog(QDialog):
             self.status.setText(pcloud_batch_rename.FILES_UNSUPPORTED)
             return
         if self.mode == 'search' and not self.query.text():
-            self.status.setText(self.t('Bitte Suchmuster eingeben.', 'Enter a search pattern.'))
+            self.status.setText(self.main.tr_key('tools_missing_query'))
             return
         self.cancel = threading.Event()
         self.set_working(True)
-        self.status.setText(self.t('Wird verarbeitet …', 'Working …'))
+        self.status.setText(self.main.tr_key('working'))
         hidden, cancel = self.hidden, self.cancel
         if self.mode == 'search':
             root = self.path.text()
@@ -356,9 +364,13 @@ class ToolsDialog(QDialog):
         task.signals.progress.connect(report_progress, Qt.QueuedConnection)
 
         def done(value, error):
+            tr = self.main.tr_key
             self.set_working(False)
             if cancel.is_set():
-                self.status.setText(self.t('Abgebrochen.', 'Cancelled.'))
+                self.status.setText(tr('tools_cancelled'))
+                return
+            if isinstance(error, FolderListingChanged):
+                self.status.setText(f'{tr("tools_changed_folder")} · {error.path}')
                 return
             if error:
                 self.status.setText(str(error))
@@ -380,8 +392,8 @@ class ToolsDialog(QDialog):
                     self.status.setText(self.t('Suchkriterien geändert. Starte die Suche erneut.', 'Search criteria changed. Start the search again.'))
                     return
                 self.results.replace(rows)
-                self.status.setText(f'{len(rows)} ' + self.t('Ergebnisse', 'results') +
-                                    (' · ' + self.t('Unvollständig', 'Incomplete') + f' ({len(warnings)})' if warnings else ''))
+                self.status.setText(f'{tr("tools_results")} · {len(rows)}' +
+                                    (f' · {tr("tools_incomplete")} ({len(warnings)})' if warnings else ''))
                 if warnings:
                     messages = warnings[:5]
                     if len(warnings) > len(messages):
@@ -401,7 +413,7 @@ class ToolsDialog(QDialog):
             self.open_cloud_folder(row)
             return
         result = Path(path)
-        hit = row if isinstance(row, cloud_tools.CloudEntry) or row.file_stamp else None
+        hit = row if isinstance(row, cloud_tools.CloudEntry) or row.file_stamp or row.folder_stamp else None
         self.reveal_result(result.parent, result.name, select_name=result.name, search_hit=hit)
 
     def can_reveal_result(self):
@@ -430,7 +442,7 @@ class ToolsDialog(QDialog):
         def opened(rows, error):
             self.set_working(False)
             if cancel.is_set():
-                self.status.setText(self.t('Abgebrochen.', 'Cancelled.'))
+                self.status.setText(self.main.tr_key('tools_cancelled'))
             elif error:
                 self.status.setText(str(error))
             elif self.can_reveal_result():
@@ -484,7 +496,7 @@ class ToolsDialog(QDialog):
                             if row['label'] == 'multi_rename' and row['id'] not in previous)
             self.set_working(False)
             if error:
-                message = self.t('Abgebrochen.', 'Cancelled.') if isinstance(error, Cancelled) else str(error)
+                message = self.main.tr_key('tools_cancelled') if isinstance(error, Cancelled) else str(error)
                 if count == 1:
                     message += '\n' + self.t('Ein Schritt in der Historie. Dort kannst du Rückgängig versuchen.',
                                               'One step in History. You can try to undo it there.')
@@ -514,6 +526,6 @@ class ToolsDialog(QDialog):
         if self.pending:
             self.cancel.set()
             self.cancel_button.setEnabled(False)
-            self.status.setText(self.t('Wird abgebrochen …', 'Cancelling …'))
+            self.status.setText(self.main.tr_key('tools_cancelling'))
         else:
             super().reject()

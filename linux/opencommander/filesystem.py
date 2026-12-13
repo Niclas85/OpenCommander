@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 import os
@@ -6,8 +7,9 @@ import zipfile
 import subprocess
 import json
 import stat
-from .operations import checked_members
-from .path_probe import file_stamp
+from .operations import SafetyError, checked_members
+from .path_probe import file_stamp, folder_identity
+from .platform_support import native_path
 
 
 @dataclass
@@ -25,22 +27,63 @@ class Entry:
     google_native: bool = False
     file_stamp: tuple | None = field(default=None, compare=False)
     archive_view: object | None = field(default=None, compare=False, repr=False)
+    folder_stamp: tuple | None = field(default=None, compare=False, repr=False)
 
 
-def listing(directory: Path, hidden=False, cancel=None):
+class FolderListingChanged(SafetyError):
+    def __init__(self, path):
+        super().__init__(f'Ordner wurde beim Lesen geändert / Folder changed during scan: {path}')
+        self.path = path
+
+
+def folder_version(path):
+    try:
+        info = os.lstat(native_path(path))
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    return tuple(file_stamp(info)) if folder_identity(info) else None
+
+
+@contextmanager
+def checked_scan_path(directory, expected):
+    if expected is None:
+        yield directory
+        return
+    if folder_version(directory) != expected:
+        raise FolderListingChanged(directory)
+    if os.scandir not in os.supports_fd:
+        yield directory
+    else:
+        descriptor = os.open(native_path(directory), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            if tuple(file_stamp(os.fstat(descriptor))) != expected:
+                raise FolderListingChanged(directory)
+            yield descriptor
+        finally:
+            os.close(descriptor)
+    if folder_version(directory) != expected:
+        raise FolderListingChanged(directory)
+
+
+def listing(directory: Path, hidden=False, cancel=None, *, folder_proof=None):
     if cancel is not None and cancel.is_set():
         return []
+    directory = Path(directory)
     if remote_location(directory):
         from .integrations import invoke
+        if folder_proof is not None and folder_version(directory) != folder_proof:
+            raise FolderListingChanged(directory)
         try:
             records = invoke('scan', str(directory), cancel=cancel) if cancel is not None else invoke('scan', str(directory))
         except subprocess.TimeoutExpired:
             raise OSError('Network / Cloud: Zeitüberschreitung / connection timed out (15 s)') from None
+        if folder_proof is not None and folder_version(directory) != folder_proof:
+            raise FolderListingChanged(directory)
         entries = [Entry(**dict(record, path=Path(record['path']))) for record in records
                    if hidden or not record['name'].startswith('.')]
         return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
     entries = []
-    with os.scandir(directory) as stream:
+    with checked_scan_path(directory, folder_proof) as scan_path, os.scandir(scan_path) as stream:
         for item in stream:
             if cancel is not None and cancel.is_set():
                 return []
@@ -52,12 +95,13 @@ def listing(directory: Path, hidden=False, cancel=None):
                     continue
                 link = item.is_symlink() or (os.name == 'nt' and item.is_junction())
                 stamp = tuple(file_stamp(info)) if not link and stat.S_ISREG(info.st_mode) and info.st_ino else None
-                entries.append(Entry(item.name, Path(item.path), item.is_dir(), info.st_size,
-                                     info.st_mtime, link, file_stamp=stamp))
+                folder_stamp = (tuple(file_stamp(info)) if folder_proof is not None and folder_identity(info) else None)
+                entries.append(Entry(item.name, directory / item.name, item.is_dir(), info.st_size,
+                                     info.st_mtime, link, file_stamp=stamp, folder_stamp=folder_stamp))
             except FileNotFoundError:
                 continue  # An external writer removed this entry while listing.
             except PermissionError as error:
-                entries.append(Entry(item.name, Path(item.path), False, error=str(error)))
+                entries.append(Entry(item.name, directory / item.name, False, error=str(error)))
     return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
 
 

@@ -6,7 +6,7 @@ import tempfile
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
-from .filesystem import listing, remote_location
+from .filesystem import FolderListingChanged, folder_version, listing, remote_location
 from .media_fetch import checksum
 from .operations import SafetyError, Cancelled, rename_new
 from .platform_support import is_link, native_path
@@ -28,16 +28,19 @@ def search_directory(value):
 
 
 def scan(root, hidden, cancel, progress=lambda *args: None, limit=100000):
+    check(cancel)
     root = Path(root)
-    if is_link(root) or not root.is_dir():
+    remote = remote_location(root)
+    root_proof = None if remote else folder_version(root)
+    if (remote and (is_link(root) or not root.is_dir())) or (not remote and root_proof is None):
         raise SafetyError('Kein Ordner oder symbolischer Link / Not a directory or symbolic link')
-    result, warnings, queue = {}, [], [root]
+    result, warnings, queue = {}, [], [(root, root_proof)]
     while queue:
         check(cancel)
-        directory = queue.pop()
+        directory, expected = queue.pop()
         progress(len(result), str(directory))
         try:
-            entries = listing(directory, hidden, cancel=cancel)
+            entries = listing(directory, hidden, cancel=cancel, folder_proof=expected)
         except OSError as error:
             warnings.append(f'{directory}: {error}')
             continue
@@ -49,11 +52,12 @@ def scan(root, hidden, cancel, progress=lambda *args: None, limit=100000):
             if entry.error:
                 warnings.append(f'{entry.path}: {entry.error}')
             elif entry.directory and not entry.link:
-                queue.append(entry.path)
+                queue.append((entry.path, entry.folder_stamp))
     return result, warnings
 
 
 def search(root, query, hidden, sensitive, cancel, progress=lambda *args: None, limit=100000):
+    before = local_folder_version(root)
     entries, warnings = scan(root, hidden, cancel, progress, limit)
     matches = match_entries(entries, query, sensitive, cancel)
     # Windows DirEntry.stat omits inode and device IDs. Probe only matching
@@ -62,7 +66,23 @@ def search(root, query, hidden, sensitive, cancel, progress=lambda *args: None, 
     if unstamped and not remote_location(root):
         for entry in unstamped:
             capture_search_stamp(entry, cancel, remote=False)
+    verify_folders(root, before, entries, cancel)
     return matches, warnings
+
+
+def local_folder_version(path):
+    return None if remote_location(path) else folder_version(path)
+
+
+def verify_folders(root, before, entries, cancel):
+    check(cancel)
+    if before is not None and folder_version(root) != before:
+        raise FolderListingChanged(root)
+    for entry in entries.values():
+        if entry.folder_stamp is not None:
+            check(cancel)
+            if folder_version(entry.path) != entry.folder_stamp:
+                raise FolderListingChanged(entry.path)
 
 
 def capture_search_stamp(entry, cancel, *, remote):
@@ -108,9 +128,13 @@ def digest(path, cancel):
 
 
 def compare(left, right, hidden, cancel, progress=lambda *args: None):
+    before_left, before_right = local_folder_version(left), local_folder_version(right)
     a, aw = scan(left, hidden, cancel, progress)
     b, bw = scan(right, hidden, cancel, progress)
-    return compare_rows(a, b, aw + bw, cancel, progress)
+    result = compare_rows(a, b, aw + bw, cancel, progress)
+    verify_folders(left, before_left, a, cancel)
+    verify_folders(right, before_right, b, cancel)
+    return result
 
 
 def local_version(entry):
