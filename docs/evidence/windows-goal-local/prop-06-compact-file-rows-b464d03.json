@@ -1,0 +1,716 @@
+{
+  "cases": [
+    "PROP-06",
+    "PROP-07"
+  ],
+  "method": "Run a native Windows Qt window from UI code matched against the packaged EXE. Copy three small local fixtures and compare SHA-256. Measure rows before and after scroll. Confirm Arrow Down. Separately capture the actual unpacked EXE after reopening the test profile. Windows display scale is emulated per process through QT_SCALE_FACTOR.",
+  "baseline_commit": "6952619",
+  "baseline": {
+    "exe_sha256": "d46edeeb545ad5bc1447575894ea2a2ea257e90688647012ce208550f37cf11b",
+    "language": "en",
+    "theme": "dark",
+    "stages": [
+      {
+        "stage": "start",
+        "window": [
+          1000,
+          660
+        ],
+        "device_pixel_ratio": 1.0,
+        "history_visible": false,
+        "history_size": [
+          380,
+          120
+        ],
+        "split": [
+          391,
+          35
+        ],
+        "transfer_visible": true,
+        "pane_min_hint": 277,
+        "file_scroll_min_hint": 56,
+        "inner_min_hint": 277,
+        "inner_height": 391,
+        "pane_height": 391,
+        "visible_file_rows_px": 129,
+        "full_row_px": 52,
+        "file_outer_scroll_limit": 0,
+        "table_viewport_height": 129,
+        "first_row_visible": true
+      },
+      {
+        "stage": "after-1-transfers",
+        "window": [
+          1000,
+          660
+        ],
+        "device_pixel_ratio": 1.0,
+        "history_visible": false,
+        "history_size": [
+          380,
+          120
+        ],
+        "split": [
+          299,
+          127
+        ],
+        "transfer_visible": true,
+        "pane_min_hint": 280,
+        "file_scroll_min_hint": 56,
+        "inner_min_hint": 280,
+        "inner_height": 299,
+        "pane_height": 299,
+        "visible_file_rows_px": 37,
+        "full_row_px": 52,
+        "file_outer_scroll_limit": 0,
+        "table_viewport_height": 37,
+        "first_row_visible": false
+      },
+      {
+        "stage": "after-2-transfers",
+        "window": [
+          1000,
+          660
+        ],
+        "device_pixel_ratio": 1.0,
+        "history_visible": false,
+        "history_size": [
+          380,
+          120
+        ],
+        "split": [
+          253,
+          173
+        ],
+        "transfer_visible": true,
+        "pane_min_hint": 280,
+        "file_scroll_min_hint": 56,
+        "inner_min_hint": 280,
+        "inner_height": 280,
+        "pane_height": 280,
+        "visible_file_rows_px": 18,
+        "full_row_px": 52,
+        "file_outer_scroll_limit": 27,
+        "table_viewport_height": 18,
+        "first_row_visible": false
+      },
+      {
+        "stage": "after-3-transfers",
+        "window": [
+          1000,
+          660
+        ],
+        "device_pixel_ratio": 1.0,
+        "history_visible": false,
+        "history_size": [
+          380,
+          120
+        ],
+        "split": [
+          217,
+          209
+        ],
+        "transfer_visible": true,
+        "pane_min_hint": 280,
+        "file_scroll_min_hint": 56,
+        "inner_min_hint": 280,
+        "inner_height": 280,
+        "pane_height": 280,
+        "visible_file_rows_px": 18,
+        "full_row_px": 52,
+        "file_outer_scroll_limit": 63,
+        "table_viewport_height": 18,
+        "first_row_visible": false
+      },
+      {
+        "stage": "three-transfers-and-history",
+        "window": [
+          1000,
+          660
+        ],
+        "device_pixel_ratio": 1.0,
+        "history_visible": true,
+        "history_size": [
+          1000,
+          214
+        ],
+        "split": [
+          56,
+          152
+        ],
+        "transfer_visible": true,
+        "pane_min_hint": 247,
+        "file_scroll_min_hint": 56,
+        "inner_min_hint": 247,
+        "inner_height": 247,
+        "pane_height": 247,
+        "visible_file_rows_px": 0,
+        "full_row_px": 52,
+        "file_outer_scroll_limit": 191,
+        "table_viewport_height": 18,
+        "first_row_visible": false
+      },
+      {
+        "stage": "790x520-transfers-and-history",
+        "window": [
+          790,
+          543
+        ],
+        "device_pixel_ratio": 1.0,
+        "history_visible": true,
+        "history_size": [
+          790,
+          120
+        ],
+        "split": [
+          56,
+          117
+        ],
+        "transfer_visible": true,
+        "pane_min_hint": 247,
+        "file_scroll_min_hint": 56,
+        "inner_min_hint": 247,
+        "inner_height": 247,
+        "pane_height": 247,
+        "visible_file_rows_px": 0,
+        "full_row_px": 52,
+        "file_outer_scroll_limit": 191,
+        "table_viewport_height": 18,
+        "first_row_visible": false
+      },
+      {
+        "stage": "restored-small-window",
+        "window": [
+          1000,
+          660
+        ],
+        "device_pixel_ratio": 1.0,
+        "history_visible": true,
+        "history_size": [
+          1000,
+          214
+        ],
+        "split": [
+          56,
+          152
+        ],
+        "transfer_visible": true,
+        "pane_min_hint": 247,
+        "file_scroll_min_hint": 56,
+        "inner_min_hint": 247,
+        "inner_height": 247,
+        "pane_height": 247,
+        "visible_file_rows_px": 0,
+        "full_row_px": 52,
+        "file_outer_scroll_limit": 191,
+        "table_viewport_height": 18,
+        "first_row_visible": false
+      }
+    ],
+    "packaged_screenshot": "build/qa-compact-transfers/run-1-en-dark-h5jjgggh/packaged-window.png",
+    "packaged_screenshot_sha256": "3cc5a8d5f9c81b27117eb18d22fb2c28a1a67b3606fc1cf29882786a85b89b9d"
+  },
+  "correction": {
+    "commit": "b464d03",
+    "files": 677,
+    "zip_sha256": "7f9bbdc2ee0650274a6ad15af7a64688527786b7d6d2666d87c93dda4e06da9e",
+    "zip_bytes": 115327148,
+    "exe_sha256": "5e83bae7fcc70834e6410c390068bd9fcbbfe9ca8fea1eeaa00012d352ab6489",
+    "manifest_sha256": "b8d22af011780111ea30a7e935c1407ab76963178988439f5da32cde198bc432"
+  },
+  "after": [
+    {
+      "exe_sha256": "5e83bae7fcc70834e6410c390068bd9fcbbfe9ca8fea1eeaa00012d352ab6489",
+      "language": "en",
+      "theme": "dark",
+      "stages": [
+        {
+          "stage": "start",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.0,
+          "history_visible": false,
+          "history_size": [
+            380,
+            120
+          ],
+          "split": [
+            391,
+            35
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 323,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 323,
+          "inner_height": 391,
+          "pane_height": 391,
+          "visible_file_rows_px": 129,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 0,
+          "table_viewport_height": 129,
+          "first_row_visible": true
+        },
+        {
+          "stage": "after-1-transfers",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.0,
+          "history_visible": false,
+          "history_size": [
+            380,
+            120
+          ],
+          "split": [
+            309,
+            117
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 293,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 293,
+          "inner_height": 309,
+          "pane_height": 309,
+          "visible_file_rows_px": 80,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 0,
+          "table_viewport_height": 80,
+          "first_row_visible": true
+        },
+        {
+          "stage": "after-2-transfers",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.0,
+          "history_visible": false,
+          "history_size": [
+            380,
+            120
+          ],
+          "split": [
+            301,
+            125
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 326,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 326,
+          "inner_height": 326,
+          "pane_height": 326,
+          "visible_file_rows_px": 64,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 25,
+          "table_viewport_height": 64,
+          "first_row_visible": true
+        },
+        {
+          "stage": "after-3-transfers",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.0,
+          "history_visible": false,
+          "history_size": [
+            380,
+            120
+          ],
+          "split": [
+            309,
+            117
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 293,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 293,
+          "inner_height": 309,
+          "pane_height": 309,
+          "visible_file_rows_px": 80,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 0,
+          "table_viewport_height": 80,
+          "first_row_visible": true
+        },
+        {
+          "stage": "three-transfers-and-history",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.0,
+          "history_visible": true,
+          "history_size": [
+            1000,
+            214
+          ],
+          "split": [
+            91,
+            117
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 293,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 293,
+          "inner_height": 293,
+          "pane_height": 293,
+          "visible_file_rows_px": 0,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 202,
+          "table_viewport_height": 64,
+          "first_row_visible": false
+        },
+        {
+          "stage": "790x520-transfers-and-history",
+          "window": [
+            790,
+            565
+          ],
+          "device_pixel_ratio": 1.0,
+          "history_visible": true,
+          "history_size": [
+            790,
+            120
+          ],
+          "split": [
+            78,
+            117
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 293,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 293,
+          "inner_height": 293,
+          "pane_height": 293,
+          "visible_file_rows_px": 0,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 215,
+          "table_viewport_height": 64,
+          "first_row_visible": false
+        },
+        {
+          "stage": "790x520-after-scroll",
+          "window": [
+            790,
+            565
+          ],
+          "device_pixel_ratio": 1.0,
+          "history_visible": true,
+          "history_size": [
+            790,
+            120
+          ],
+          "split": [
+            78,
+            117
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 293,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 293,
+          "inner_height": 293,
+          "pane_height": 293,
+          "visible_file_rows_px": 52,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 215,
+          "table_viewport_height": 64,
+          "first_row_visible": true,
+          "visible_first_row_px": 52
+        },
+        {
+          "stage": "restored-small-window",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.0,
+          "history_visible": true,
+          "history_size": [
+            1000,
+            214
+          ],
+          "split": [
+            91,
+            117
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 293,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 293,
+          "inner_height": 293,
+          "pane_height": 293,
+          "visible_file_rows_px": 64,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 202,
+          "table_viewport_height": 64,
+          "first_row_visible": true
+        }
+      ],
+      "packaged_screenshot": "build/qa-compact-transfers/run-1-en-dark-rplcz3b6/packaged-window.png",
+      "packaged_screenshot_sha256": "e0f01ce47cec6dfe880df75ab019d81dc753e13fa45e47ba95b6a965cff1854b",
+      "native_qt_after_scroll_sha256": "159ce5ad44a290dc0bee1cf74653ea6c0bb0f75653061aa238105e95cb1bd381",
+      "native_qt_after_scroll_evidence": "prop-06-compact-file-rows-b464d03-en-100.png"
+    },
+    {
+      "exe_sha256": "5e83bae7fcc70834e6410c390068bd9fcbbfe9ca8fea1eeaa00012d352ab6489",
+      "language": "de",
+      "theme": "light",
+      "stages": [
+        {
+          "stage": "start",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.5,
+          "history_visible": false,
+          "history_size": [
+            380,
+            120
+          ],
+          "split": [
+            388,
+            35
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 329,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 329,
+          "inner_height": 388,
+          "pane_height": 388,
+          "visible_file_rows_px": 120,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 0,
+          "table_viewport_height": 120,
+          "first_row_visible": true
+        },
+        {
+          "stage": "after-1-transfers",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.5,
+          "history_visible": false,
+          "history_size": [
+            380,
+            120
+          ],
+          "split": [
+            305,
+            118
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 332,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 332,
+          "inner_height": 332,
+          "pane_height": 332,
+          "visible_file_rows_px": 64,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 27,
+          "table_viewport_height": 64,
+          "first_row_visible": true
+        },
+        {
+          "stage": "after-2-transfers",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.5,
+          "history_visible": false,
+          "history_size": [
+            380,
+            120
+          ],
+          "split": [
+            305,
+            118
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 332,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 332,
+          "inner_height": 332,
+          "pane_height": 332,
+          "visible_file_rows_px": 64,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 27,
+          "table_viewport_height": 64,
+          "first_row_visible": true
+        },
+        {
+          "stage": "after-3-transfers",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.5,
+          "history_visible": false,
+          "history_size": [
+            380,
+            120
+          ],
+          "split": [
+            305,
+            118
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 332,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 332,
+          "inner_height": 332,
+          "pane_height": 332,
+          "visible_file_rows_px": 64,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 27,
+          "table_viewport_height": 64,
+          "first_row_visible": true
+        },
+        {
+          "stage": "three-transfers-and-history",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.5,
+          "history_visible": true,
+          "history_size": [
+            1000,
+            214
+          ],
+          "split": [
+            87,
+            118
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 298,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 298,
+          "inner_height": 298,
+          "pane_height": 298,
+          "visible_file_rows_px": 0,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 211,
+          "table_viewport_height": 64,
+          "first_row_visible": false
+        },
+        {
+          "stage": "790x520-transfers-and-history",
+          "window": [
+            790,
+            569
+          ],
+          "device_pixel_ratio": 1.5,
+          "history_visible": true,
+          "history_size": [
+            790,
+            120
+          ],
+          "split": [
+            78,
+            118
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 298,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 298,
+          "inner_height": 298,
+          "pane_height": 298,
+          "visible_file_rows_px": 0,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 220,
+          "table_viewport_height": 64,
+          "first_row_visible": false
+        },
+        {
+          "stage": "790x520-after-scroll",
+          "window": [
+            790,
+            569
+          ],
+          "device_pixel_ratio": 1.5,
+          "history_visible": true,
+          "history_size": [
+            790,
+            120
+          ],
+          "split": [
+            78,
+            118
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 298,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 298,
+          "inner_height": 298,
+          "pane_height": 298,
+          "visible_file_rows_px": 52,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 220,
+          "table_viewport_height": 64,
+          "first_row_visible": true,
+          "visible_first_row_px": 52
+        },
+        {
+          "stage": "restored-small-window",
+          "window": [
+            1000,
+            660
+          ],
+          "device_pixel_ratio": 1.5,
+          "history_visible": true,
+          "history_size": [
+            1000,
+            214
+          ],
+          "split": [
+            87,
+            118
+          ],
+          "transfer_visible": true,
+          "pane_min_hint": 298,
+          "file_scroll_min_hint": 56,
+          "inner_min_hint": 298,
+          "inner_height": 298,
+          "pane_height": 298,
+          "visible_file_rows_px": 61,
+          "full_row_px": 52,
+          "file_outer_scroll_limit": 211,
+          "table_viewport_height": 64,
+          "first_row_visible": true
+        }
+      ],
+      "packaged_screenshot": "build/qa-compact-transfers/run-1.5-de-light-szkfnlsb/packaged-window.png",
+      "packaged_screenshot_sha256": "53b64f11320705de89590d6ae4e4d02fd8d6a6f96fee4774de065eb5e3abcc89",
+      "native_qt_after_scroll_sha256": "bdb51774292d892b313711f2024346468fce752243014349469625cc02b97471",
+      "native_qt_after_scroll_evidence": "prop-06-compact-file-rows-b464d03-de-150.png"
+    }
+  ],
+  "pytest_results": [
+    {
+      "test": "test_compact_header_and_location_settings_fit_a_short_screen",
+      "seconds": "1.186",
+      "status": "passed"
+    },
+    {
+      "test": "test_transfers_default_to_single_rows_and_panel_height_stays_adjustable",
+      "seconds": "1.964",
+      "status": "passed"
+    },
+    {
+      "test": "test_small_window_keeps_file_rows_scrollable_with_transfers_and_history",
+      "seconds": "1.379",
+      "status": "passed"
+    }
+  ],
+  "limitations": [
+    "When history and transfers are open at the shortest supported height, the user must scroll the file section to see the rows. The window grows to its layout minimum if requested smaller.",
+    "The scrolled images come from the code-matched Qt harness. The separate packaged screenshots show the initial layout after restarting with a saved queue."
+  ]
+}
