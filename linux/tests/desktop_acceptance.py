@@ -79,6 +79,14 @@ def expect_path(directory, side='left'):
     until(f'{side} path {directory.name}', shows_path)
 
 
+def navigate_to(directory, side='left'):
+    click(control('Current folder path', side=side)[1])
+    key('ctrl+a')
+    command('xdotool', 'type', '--clearmodifiers', str(directory))
+    key('Return')
+    expect_path(directory, side)
+
+
 def manifest(directory):
     return {str(path.relative_to(directory)): hashlib.sha256(path.read_bytes()).hexdigest()
             if path.is_file() else 'directory' for path in sorted(directory.rglob('*'))
@@ -97,7 +105,7 @@ def record(report, case, check):
         report['cases'].append(observation)
 
 
-def hotkey_transfer(observation, source, destination, profile, names, move):
+def hotkey_transfer(observation, source, destination, profile, names, move, output):
     mode = 'move' if move else 'copy'
     toggle, area = control('Copy / Move')
     pending_mode = 'copy' if move else 'move'
@@ -133,12 +141,16 @@ def hotkey_transfer(observation, source, destination, profile, names, move):
             return None
 
         operation = until(f'{mode} saved in operation history', saved)
+        observation.update(history_operation=operation['label'], history_record_count=len(operation['records']),
+                           history_routes=[[item['source'], item['destination']] for item in operation['records']])
         if not matching('History −'):
             click(control('History +')[1])
-        control('2 entries · Saved · undo requires verification')
-        observation.update(history_operation=operation['label'], history_record_count=len(operation['records']))
-        if matching('History −'):
-            click(control('History −')[1])
+        control('OpenCommander trash')
+        until('visible history has an Undo button', lambda: len(matching('Undo')) > 1)
+        capture = output / f'{observation["case"].replace("/", "-")}-history.png'
+        command('import', '-window', window(r'^OpenCommander'), str(capture))
+        observation['history_screenshot_sha256'] = hashlib.sha256(capture.read_bytes()).hexdigest()
+        click(control('History −')[1])
     finally:
         observation.update(source_after=manifest(source), destination_after=manifest(destination))
 
@@ -199,18 +211,41 @@ def hidden_refresh(observation, source, hidden):
     observation.update(hidden_toggle=True, refresh_visible_rows=1, sha256=hashlib.sha256(new.read_bytes()).hexdigest())
 
 
+def launch_folder(observation, program, profile, env, source, destination):
+    # Always start outside the target so each request must reach the old window.
+    uri = destination.as_uri()
+    forms = {'absolute': str(destination), 'file URL': uri, 'localhost URL': uri.replace('file:///', 'file://localhost/')}
+    for name, folder in forms.items():
+        navigate_to(source)
+        result = subprocess.run([program, '--state-dir', profile, folder], env=env, text=True,
+                                capture_output=True, timeout=10)
+        assert result.returncode == 0, result.stderr
+        expect_path(destination)
+        observation.setdefault('opened', []).append(name)
+    invalid = subprocess.run([program, '--state-dir', profile, uri.replace('file:///', 'file://remote.invalid/')],
+                             env=env, text=True, capture_output=True, timeout=10)
+    assert invalid.returncode == 2 and ('folder' in invalid.stderr.lower() or 'url' in invalid.stderr.lower())
+    expect_path(destination)
+    observation['invalid_url_rejected'] = True
+    navigate_to(source)
+
+
 def exercise(program, output, report):
     with tempfile.TemporaryDirectory(prefix='OpenCommander local X11 ') as tmp, ExitStack() as stack:
         root = Path(tmp)
         profile, source, destination = (root / name for name in ('profile', 'Source', 'Destination'))
         for path in (profile, source, destination):
             path.mkdir()
+        launch_target = root / 'Grüße & test $()'
+        launch_target.mkdir()
         (profile / 'settings.ini').write_text(
             '[General]\ndefault_manager_prompted=true\nlanguage=en\nhidden=false\n', encoding='utf-8')
-        for name in ('Copy folder/empty', 'Move folder/empty', 'Nav-A/Nav-B/Nav-C', 'Nav-A/Nav-New'):
+        for name in ('Copy folder/empty', 'Move folder/empty', 'Cross mount folder/empty',
+                     'Nav-A/Nav-B/Nav-C', 'Nav-A/Nav-New'):
             (source / name).mkdir(parents=True)
         for name in ('Copy regular.txt', 'Copy folder/Grüße.txt', 'Move regular.txt',
-                     'Move folder/Grüße.txt', '.hidden fixture.txt'):
+                     'Move folder/Grüße.txt', '.hidden fixture.txt',
+                     'Cross mount file.txt', 'Cross mount folder/Grüße.txt'):
             (source / name).write_bytes(f'Fixture for {name}\n'.encode())
         env = dict(os.environ, QT_QPA_PLATFORM='xcb', QT_LINUX_ACCESSIBILITY_ALWAYS_ON='1', LANG='C.UTF-8')
         start(stack, ['openbox'], env, output / 'openbox.log')
@@ -225,12 +260,24 @@ def exercise(program, output, report):
         expect_path(destination, 'right')
         try:
             record(report, 'FILE-01', lambda row:
-                   hotkey_transfer(row, source, destination, profile, ('Copy folder', 'Copy regular.txt'), False))
+                   hotkey_transfer(row, source, destination, profile, ('Copy folder', 'Copy regular.txt'), False, output))
             record(report, 'FILE-04/F6', lambda row:
-                   hotkey_transfer(row, source, destination, profile, ('Move folder', 'Move regular.txt'), True))
+                   hotkey_transfer(row, source, destination, profile, ('Move folder', 'Move regular.txt'), True, output))
             record(report, 'NAV-03', lambda row: parent_navigation(row, source, source / 'Nav-A'))
             record(report, 'NAV-04', lambda row: history_navigation(row, source))
             record(report, 'NAV-08', lambda row: hidden_refresh(row, source, source / '.hidden fixture.txt'))
+            record(report, 'START-06', lambda row: launch_folder(row, program, profile, env, source, launch_target))
+
+            def cross_filesystem_move(row):
+                with tempfile.TemporaryDirectory(prefix='OpenCommander-target-', dir='/dev/shm') as cross:
+                    cross = Path(cross)
+                    row['source_device'], row['destination_device'] = source.stat().st_dev, cross.stat().st_dev
+                    assert row['source_device'] != row['destination_device']
+                    navigate_to(cross, 'right')
+                    hotkey_transfer(row, source, cross, profile,
+                                    ('Cross mount folder', 'Cross mount file.txt'), True, output)
+
+            record(report, 'FILE-02 cross filesystem', cross_filesystem_move)
         finally:
             capture = output / 'opencommander-window.png'
             command('import', '-window', identifier, str(capture), check=False)

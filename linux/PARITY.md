@@ -54,12 +54,25 @@ aber keine Datei. OpenCommander überlässt das Freigeben der angebotenen
 Datei-URLs nun Qt, damit der Empfänger sie nach dem Loslassen abrufen kann.
 Im Paket-Nachtest für `2cbeb22` bestanden beide Kopierrichtungen. Beide
 Quellen blieben unverändert. Beim Umschalt-Ziehen bot Thunar via GTK/X11
-ausschliesslich die native Verschiebeaktion an. OpenCommander lehnt eine
-reine Verschiebeofferte ab, da die Gegenstelle sonst die Quelldatei
-entfernen kann, während die Übertragung noch läuft. FILE-13 bleibt für
-diesen Schritt sowie für Hover, Scrollen und Online-Exporte offen.
+ausschliesslich die native Verschiebeaktion an. Seit `7831aa0` darf Qt in
+diesem Fall im Hauptfenster eine Kopierbestätigung aushandeln, wie es XDND
+vorsieht. Für den gehaltenen Umschalter führt OpenCommander anschliessend
+selbst die geprüfte Verschiebung aus. Im Linux-Paket bestanden damit beide
+Kopierrichtungen und das Verschieben zweier Dateien. FILE-13 bleibt für
+Hover, Scrollen, weitere Zielanwendungen und Online-Exporte offen.
 [Thunar-Prüflauf](https://github.com/Niclas85/OpenCommander/actions/runs/49104613470/job/151050250214) · [Qt-Dokumentation zu QDrag](https://doc.qt.io/qt-6/qdrag.html)
 [Paket-Nachtest in beiden Richtungen](https://github.com/Niclas85/OpenCommander/actions/runs/49105391577/job/151052727390) · [GTK 3-Aktionswahl](https://github.com/GNOME/gtk/blob/3.24.43/gtk/gtkdnd.c#L711-L735)
+[Paket-Nachtest für Copy und Move](https://github.com/Niclas85/OpenCommander/actions/runs/49106422006/job/151055971498) · [XDND-Spezifikation](https://www.freedesktop.org/specifications/xdnd/)
+
+Derselbe X11-Paketlauf bestätigte die sichtbare Rückkehr zum gerade
+verlassenen Ordner per Alt+↑ und Schaltfläche (NAV-03), den Verlauf samt
+verworfenem Vorwärtszweig (NAV-04) und die Aktualisierung versteckter und
+extern angelegter Dateien (NAV-08). F5 kopierte und F6 verschob Datei und
+Ordner bei entgegengesetzt eingestelltem Ziehmodus (FILE-04). Beide
+Aufträge enthielten im gespeicherten Verlauf die richtigen Quell- und
+Zielpfade. Ein zu strenger Textselektor des sichtbaren Verlaufs meldete
+danach einen Testfehler. Der Fensterausschnitt zeigt die beiden Karten.
+[X11-Nachweise und App-Aufnahmen](https://github.com/Niclas85/OpenCommander/actions/runs/49106422006)
 
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
@@ -67,8 +80,9 @@ Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von
 Pfad und Dateideskriptor verwendet dort den Erstellungszeitpunkt, zusammen
 mit Geräte-ID, Datei-ID, Dateityp, Grösse und Schreibzeit. Beim Lesen aus
 dem geöffneten Deskriptor wird dessen `st_ctime` weiter geprüft. Das betrifft
-ZIP, Text- und Bildvorschau. Der native Windows-Nachtest läuft.
+ZIP, Text- und Bildvorschau. Der gezielte native Windows-Nachtest ist grün.
 [Windows-Folgelauf](https://github.com/Niclas85/OpenCommander/actions/runs/49105126906/job/151051877359) · [CPython-Implementierung von `lstat`](https://github.com/python/cpython/blob/v3.12.10/Modules/posixmodule.c#L2141-L2149)
+[Windows-Nachtest mit der Korrektur](https://github.com/Niclas85/OpenCommander/actions/runs/49105798898/job/151054004048)
 
 Der erste umfangreiche Windows-Lauf für `76966dd` meldete 1.176 bestandene,
 80 fehlgeschlagene und 81 übersprungene Tests. Die Zahl umfasst auch
