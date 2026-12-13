@@ -1,0 +1,101 @@
+{
+  "build": "Windows 0.3.25rc13 x64",
+  "package": {
+    "product_commit": "f209080",
+    "baseline_manifest_sha256": "698f4157f822ca9835d80e96e6a1e749aa9fbd117c82f42c552d2f12783b7330",
+    "unpacked_manifest_sha256": "1e5dc8dbd69e637bdfcf2e7053b77f99bc23a53aa29e596560c66c7b1c4100b3",
+    "file_count": 683,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "1a461bb593acc5c6b2d27c7a74c60c1f7e92ee2a2b4feb6fd41832c119fb0929",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.properties_ui"
+        ],
+        "sha256": "1a461bb593acc5c6b2d27c7a74c60c1f7e92ee2a2b4feb6fd41832c119fb0929"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.properties_ui"
+        ],
+        "sha256": "38c888b8b3d575dd47d67be3543e1559704ddea62b08b9d6347a46b3d57ccc84"
+      }
+    },
+    "zip_sha256": "053de8127cd7a985719747f6fec381627902347801f94cd149573d80267d6683"
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "fixture": {
+    "bytes": 39,
+    "sha256": "d890c491cd0e57732d4231ba4dc62b76f01e1c1caf0fc2bec7eb2687c72a985f",
+    "modified_utc": "2024-02-10T16:14:13.0000000Z",
+    "modified_local": "10.02.2024 17:14:13",
+    "access_time_can_change_on_read": true
+  },
+  "profile": {
+    "initial_pid": 35952,
+    "restart_pid": 75636,
+    "corrected_pid": 75168,
+    "writable_by": [
+      "SYSTEM",
+      "current Windows user"
+    ],
+    "isolated": true,
+    "post_restart_language": "de",
+    "post_restart_theme": "dark",
+    "test_process_closed": true,
+    "smb_fixture_removed": true
+  },
+  "expectations": {
+    "REG-XP-056": {
+      "status": "bestanden",
+      "expected": "stable SMB modification time",
+      "observed": "Flushed write and fixed modification time verified by an independent UNC read, then matched in English and German properties."
+    },
+    "REG-XP-057": {
+      "status": "bestanden",
+      "expected": "private test profile and correct physical target process",
+      "observed": "ACL and verified package process separated from the original app. The restart used a new PID and restored both panes."
+    },
+    "REG-XP-062": {
+      "status": "teilbelegt",
+      "expected": "properties for the intended item, language/theme persisted, independent comparison after restart",
+      "observed": "SMB properties verified in English/light and German/dark; SMB and NTFS properties verified after restart. No live cloud variant in this run.",
+      "defect_before": "Typ: file",
+      "retest_after": "Typ: Datei"
+    }
+  },
+  "targeted_tests_passed": 18,
+  "screenshots": {
+    "ntfs-properties-de-after-restart.jpeg": {
+      "path": "build/qa-mount-binding-be72f5e/smb-properties-regression/ntfs-properties-de-after-restart.jpeg",
+      "sha256": "128db61c37a2b577f1ee3430c092eb6007bb9cc4add9b9c54b077ff90e65351e"
+    },
+    "ntfs-properties-f209080-de.jpeg": {
+      "path": "build/qa-mount-binding-be72f5e/smb-properties-regression/ntfs-properties-f209080-de.jpeg",
+      "sha256": "a4f55c54c7517918b8ae5684de547dafe941cc804770b0130fd18938649add23"
+    },
+    "smb-properties-de-after-restart.jpeg": {
+      "path": "build/qa-mount-binding-be72f5e/smb-properties-regression/smb-properties-de-after-restart.jpeg",
+      "sha256": "c5f321cc3288a7dd68472bb993a6f12d13358fb2c2561023c5a98fefafd94923"
+    },
+    "smb-properties-de-before-restart.jpeg": {
+      "path": "build/qa-mount-binding-be72f5e/smb-properties-regression/smb-properties-de-before-restart.jpeg",
+      "sha256": "55bd5577e6cbcd1fa138c46a10fa818344693f36b513ce033cd81d593c467499"
+    },
+    "smb-properties-en.jpeg": {
+      "path": "build/qa-mount-binding-be72f5e/smb-properties-regression/smb-properties-en.jpeg",
+      "sha256": "05be2b2d6d317f3d19908414977dbd7fef18ba2f7c4ae02451d4da792ea8479c"
+    },
+    "smb-properties-f209080-de.jpeg": {
+      "path": "build/qa-mount-binding-be72f5e/smb-properties-regression/smb-properties-f209080-de.jpeg",
+      "sha256": "5eb8b89e7acb709e257617ab71d494a050d7a2bd1de087487fe19e68a35bc4e9"
+    }
+  }
+}
