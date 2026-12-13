@@ -1,0 +1,90 @@
+{
+  "case": "PROP-02",
+  "bug": "WIN-20261214-03",
+  "before": "6c0ddef",
+  "after": "9bacd8a",
+  "package": {
+    "commit": "9bacd8a",
+    "files": 683,
+    "zip_sha256": "10db618bedfeeab26946aa024a130471e084c42302bc5dbbdb2eef05caffcdc2",
+    "zip_bytes": 115447669,
+    "exe_sha256": "366cd250debd8607044439e9a2b27e7854f9cabadba48d913d2f1b28bfffceaf",
+    "manifest_sha256": "4c30fa976ee126a212e0729e106968fb080b2e8c754a96aef491b68c748d70c7"
+  },
+  "expected": "Only provider-supplied properties of the selected object are used for live Dropbox and Drive. Local NTFS keeps its real owner.",
+  "baseline": "../evidence/windows-goal-local/reg-xp-062-cloud-properties-restart-6c0ddef.json",
+  "live_checks": [
+    {
+      "provider": "dropbox",
+      "same_size_and_timestamp_as_provider": true,
+      "modified_utc": "2026-12-13T23:47:41Z",
+      "bytes": 45,
+      "file_sha256": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+      "owner_display": "provider did not report",
+      "local_owner_preserved": true,
+      "captures": {
+        "en": {
+          "image": "build/qa-cloud-property-metadata-9bacd8a/live/dropbox-en.png",
+          "sha256": "e95dfd499e76b010efef86562a532f7f92099b4c2f8b59b152840f8b3ca7873a",
+          "ui_text": "build/qa-cloud-property-metadata-9bacd8a/live/dropbox-en.txt"
+        },
+        "de": {
+          "image": "build/qa-cloud-property-metadata-9bacd8a/live/dropbox-de.png",
+          "sha256": "3ec321a33e74255bb2b569ba284d77fb8d2408e1c4b68a000ca14cb5466c6c33",
+          "ui_text": "build/qa-cloud-property-metadata-9bacd8a/live/dropbox-de.txt"
+        },
+        "local_control": {
+          "image": "build/qa-cloud-property-metadata-9bacd8a/live/dropbox-local-control.png",
+          "sha256": "652256afc76465490f776bc7eb930f674c1c96851b8bc665b404d281d1283b72",
+          "ui_text": "build/qa-cloud-property-metadata-9bacd8a/live/dropbox-local-control.txt"
+        }
+      },
+      "pid": 31360,
+      "test_window_closed": true,
+      "connection_used_winfsp": true,
+      "mount_and_owned_fixture_removed": true,
+      "temporary_credentials_removed": true,
+      "initial_profile_unchanged": true
+    },
+    {
+      "provider": "drive",
+      "same_size_and_timestamp_as_provider": true,
+      "modified_utc": "2026-12-13T23:47:50.118Z",
+      "bytes": 43,
+      "file_sha256": "d42463d55ee637f49a57d20f57a4b60aa650948c0d5eb906b62af384dd66546a",
+      "owner_display": "provider did not report",
+      "local_owner_preserved": true,
+      "captures": {
+        "en": {
+          "image": "build/qa-cloud-property-metadata-9bacd8a/live/drive-en.png",
+          "sha256": "81979d5440c9f784bba4df1aac1344b8189c5f1d8b289b5596bf2a41c72c446a",
+          "ui_text": "build/qa-cloud-property-metadata-9bacd8a/live/drive-en.txt"
+        },
+        "de": {
+          "image": "build/qa-cloud-property-metadata-9bacd8a/live/drive-de.png",
+          "sha256": "3bfab90fc9371cb34c38c98aafb4ced142a80b1337511a6b77202116584286b8",
+          "ui_text": "build/qa-cloud-property-metadata-9bacd8a/live/drive-de.txt"
+        },
+        "local_control": {
+          "image": "build/qa-cloud-property-metadata-9bacd8a/live/drive-local-control.png",
+          "sha256": "1ef1925b3f51c7278e975f16b8b6843b9eb5049746555ae42a67ccdf4124e110",
+          "ui_text": "build/qa-cloud-property-metadata-9bacd8a/live/drive-local-control.txt"
+        }
+      },
+      "pid": 30316,
+      "test_window_closed": true,
+      "connection_used_winfsp": true,
+      "mount_and_owned_fixture_removed": true,
+      "temporary_credentials_removed": true,
+      "initial_profile_unchanged": true
+    }
+  ],
+  "windows_properties_tests": {
+    "passed": 21
+  },
+  "linux_wsl_properties_tests": {
+    "passed": 13,
+    "skipped": 8
+  },
+  "replacement_test": "Windows source tests verify an object with the same name and a new provider ID is rejected on Dropbox, Drive, and OneDrive."
+}
