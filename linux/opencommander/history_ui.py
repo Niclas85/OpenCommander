@@ -176,10 +176,11 @@ class HistoryCard(QWidget):
         buttons.addWidget(self.info_button)
         if provider_trash:
             self.undo_button.hide()
-            address = WEBSITES.get(operation.get('provider'))
+            kind = operation.get('provider')
+            address = WEBSITES.get(kind)
             if address:
                 browser = QPushButton(main.tr_key('restore_provider_trash'))
-                browser.setToolTip(tr('provider_trash_restore_hint').format(provider=provider))
+                browser.setToolTip(tr('provider_trash_restore_hint').format(provider=PROVIDER_NAMES.get(kind, kind)))
                 browser.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(address)))
                 buttons.addWidget(browser)
         else:
