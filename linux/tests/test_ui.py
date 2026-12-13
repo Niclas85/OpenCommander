@@ -10173,8 +10173,10 @@ def test_cloud_sync_location_cannot_fall_back_to_local_recovery(window, monkeypa
     assert window.status.text() == window.tr_key('provider_trash_use_online')
 
 
-@pytest.mark.parametrize('pcloud', [False, True])
-def test_webdav_mount_removal_uses_the_correct_recovery_policy(window, app, tmp_path, pcloud):
+@pytest.mark.parametrize('pcloud, recovery_extra', [
+    (False, False), (False, True), (True, False),
+], ids=['webdav', 'recovery-contains-another-file', 'pcloud-alias'])
+def test_webdav_mount_removal_uses_the_correct_recovery_policy(window, app, tmp_path, pcloud, recovery_extra):
     from opencommander import cloud_trash
 
     root = tmp_path / 'DAV'
@@ -10196,9 +10198,22 @@ def test_webdav_mount_removal_uses_the_correct_recovery_policy(window, app, tmp_
     [record] = operation['records']
     recovered = Path(record['destination'])
     assert recovered.parent.parent == root and recovered.read_bytes() == b'WebDAV fixture'
+    extra = recovered.with_name('Nicht entfernen.txt')
+    if recovery_extra:
+        extra.write_bytes(b'Separate server file')
+    source.write_bytes(b'New file with the original name')
+    failed_undo = QSignalSpy(window.operation_finished)
+    window.undo(operation['id'])
+    wait(app, lambda: failed_undo.count() == 1)
+    assert operation['undo_error']['key'] == 'undo_source_occupied'
+    assert source.read_bytes() == b'New file with the original name'
+    assert recovered.read_bytes() == b'WebDAV fixture'
+    source.unlink()
     window.undo(operation['id'])
     wait(app, lambda: not window.busy and source.exists())
-    assert source.read_bytes() == b'WebDAV fixture' and not recovered.exists()
+    assert source.read_bytes() == b'WebDAV fixture' and not recovered.exists() and not window.engine.history
+    if recovery_extra:
+        assert list(recovered.parent.iterdir()) == [extra] and extra.read_bytes() == b'Separate server file'
 
 
 def test_terminal_cloud_auth_error_does_not_save_or_mount(window, app, monkeypatch):

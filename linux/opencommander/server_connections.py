@@ -220,6 +220,38 @@ def webdav_flags(profile, section):
     return flags
 
 
+def webdav_recovery_scope(state, path):
+    """Bind a recovery receipt to a live OpenCommander WebDAV mount and profile."""
+    from .online_ui import mount_path
+    from .transfer_store import mount_identity
+
+    path = Path(path)
+    state = Path(state)
+    if not path.is_relative_to(mount_path(state, '')):
+        return None
+    try:
+        mount = mount_identity(path)
+        if not mount or mount['filesystem'] != 'fuse.rclone':
+            return None
+        root = Path(mount['root'])
+        identifier = root.name
+        if (not re.fullmatch(r'oc_[a-f0-9]{32}', identifier) or root != mount_path(state, identifier)
+                or mount['device'] != identifier + ':'):
+            return None
+        config = configparser.ConfigParser(interpolation=None)
+        with (state / 'online' / 'rclone.conf').open(encoding='utf-8') as stream:
+            config.read_file(stream)
+        section = dict(config[identifier])
+        mode = 'password' if section.get('user') else 'token'
+        expected, _ = webdav_settings(section['url'], section['user'], mode)
+        if section != expected:
+            return None
+    except (OSError, ValueError, KeyError, configparser.Error):
+        return None
+    identity = json.dumps([str(root), mount['device'], section], sort_keys=True).encode()
+    return hashlib.sha256(identity).hexdigest()
+
+
 def webdav_credentials(env, executable, identifier, mode, secret):
     # Inherited rclone flags can disable TLS or add credentials/headers.
     env = clean_rclone_environment(env)

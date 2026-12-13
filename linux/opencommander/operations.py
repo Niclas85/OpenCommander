@@ -121,7 +121,7 @@ def remove_tree(path: Path):
         path.unlink()
 
 
-def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, root_name=None,
+def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ignore_device=False, root_name=None,
                 content_only=False, root_digest=None) -> str:
     digest = hashlib.sha256()
 
@@ -140,8 +140,11 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ro
         if content_only:
             values = (stat.S_IFMT(info.st_mode),)
         else:
-            values = (info.st_dev, info.st_mode, info.st_mtime_ns) if ignore_inode else (
-                info.st_dev, info.st_ino, info.st_mode, info.st_mtime_ns)
+            values = (info.st_mode, info.st_mtime_ns)
+            if not ignore_inode:
+                values = (info.st_ino, *values)
+            if not ignore_device:
+                values = (info.st_dev, *values)
         for value in values:
             field(value)
         if stat.S_ISLNK(info.st_mode) or (os.name == 'nt' and item.is_junction()):
@@ -173,8 +176,10 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ro
     return digest.hexdigest()
 
 
-def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False):
+def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, ignore_device=False):
     try:
+        if ignore_device:
+            return fingerprint(path, check, progress, ignore_inode=ignore_inode, ignore_device=True)
         if progress:
             return fingerprint(path, check, progress, ignore_inode=ignore_inode)
         if ignore_inode:
@@ -186,9 +191,21 @@ def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False):
         return None  # A failed verification never invalidates a completed transfer.
 
 
-def recorded_snapshot(record, path, check=None):
+def verify_webdav_recovery_mount(record, state, path):
+    from .server_connections import webdav_recovery_scope
+
+    if not state or not record.get('webdav_mount') or webdav_recovery_scope(state, path) != record['webdav_mount']:
+        raise UndoConflict('undo_target_changed', path)
+
+
+def recorded_snapshot(record, path, check=None, *, state=None):
     """Apply the saved proof format consistently to undo and move cleanup."""
     version = record.get('snapshot_version', 1)
+    if version == 3:
+        verify_webdav_recovery_mount(record, state, path)
+        snapshot = safe_snapshot(path, check, ignore_inode=True, ignore_device=True)
+        verify_webdav_recovery_mount(record, state, path)
+        return snapshot
     if version == 2:
         from .provider_mounts import managed, provider_mount
         if not managed(path) and provider_mount(path) is None:
@@ -319,7 +336,7 @@ class FileEngine:
         return operation
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *,
-               cloud_creation=None, expected_snapshot=None):
+               cloud_creation=None, expected_snapshot=None, webdav_mount=None):
         check = self.check_cancel if cancellable else None
         def verification_progress(size, name):
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
@@ -346,6 +363,8 @@ class FileEngine:
                         self.save()
                     return
         def capture():
+            if webdav_mount:
+                return safe_snapshot(destination, check, progress, ignore_inode=True, ignore_device=True)
             if provider:
                 # Provider mounts expose ephemeral inode numbers. Directory cache
                 # refresh can assign a new inode to unchanged remote bytes.
@@ -367,11 +386,17 @@ class FileEngine:
                 snapshot = current
             else:
                 snapshot = None
+        if webdav_mount:
+            from .server_connections import webdav_recovery_scope
+            if webdav_recovery_scope(self.state_dir, destination) != webdav_mount:
+                snapshot = None
         with self.history_lock:
             record = {'source': str(source), 'destination': str(destination),
                 'kind': kind, 'backup': str(backup) if backup else None,
                 'snapshot': snapshot, 'reverted': False}
-            if provider:
+            if webdav_mount:
+                record.update(snapshot_version=3, webdav_mount=webdav_mount)
+            elif provider:
                 record['snapshot_version'] = 2
             if cloud_creation is not None:
                 record['cloud_creation'] = cloud_creation
@@ -702,6 +727,7 @@ class FileEngine:
 
     def trash(self, paths, *, expected=None):
         from .path_probe import preview_file_stamp
+        from .server_connections import webdav_recovery_scope
 
         paths = selected_roots(paths)
         self.protect_state(paths)
@@ -711,6 +737,9 @@ class FileEngine:
                 self.check_cancel()
                 if source == Path(source.anchor):
                     raise SafetyError('The filesystem root cannot be removed')
+                scope = webdav_recovery_scope(self.state_dir, source) if os.name != 'nt' else None
+                if scope and webdav_recovery_scope(self.state_dir, source.parent) != scope:
+                    raise UndoConflict('undo_target_changed', source)
                 root = Path(tempfile.mkdtemp(prefix='.OpenCommanderTrash-', dir=native_path(source.parent)))
                 target = root / source.name
                 try:
@@ -718,14 +747,18 @@ class FileEngine:
                         stamp = expected.get(source)
                         if stamp is None or preview_file_stamp(native_path(source)) != stamp:
                             raise PreviewSelectionChanged(str(source))
+                    if scope and webdav_recovery_scope(self.state_dir, target) != scope:
+                        raise UndoConflict('undo_target_changed', target)
                     rename_new(source, target)
                 except (OSError, SafetyError):
-                    try:
-                        root.rmdir()
-                    except OSError:
-                        pass
+                    # WebDAV collection deletion can race a write from another client.
+                    if not scope:
+                        try:
+                            root.rmdir()
+                        except OSError:
+                            pass
                     raise
-                self.record(operation, source, target, 'move')
+                self.record(operation, source, target, 'move', webdav_mount=scope)
         finally:
             self.finish(operation)
         return operation
@@ -792,7 +825,7 @@ class FileEngine:
                 if expected_backup is None or recorded_snapshot(record, Path(record['backup']), self.check_cancel) != expected_backup:
                     raise UndoConflict('undo_backup_changed', target)
             if not record['reverted']:
-                snapshot = recorded_snapshot(record, target, self.check_cancel)
+                snapshot = recorded_snapshot(record, target, self.check_cancel, state=self.state_dir)
                 if record['snapshot'] is None or snapshot != record['snapshot']:
                     raise UndoConflict('undo_target_changed', target)
                 if proof := record.get('cloud_creation'):
@@ -811,13 +844,18 @@ class FileEngine:
                 if record['kind'] == 'move':
                     if exists(source):
                         raise UndoConflict('undo_source_occupied', source)
-                    source.parent.mkdir(parents=True, exist_ok=True)
-                    try:
-                        self.move_to(target, source)
-                    except CleanupError:
-                        record['reverted'] = True
-                        self.save()
-                        raise
+                    if record.get('webdav_mount'):
+                        verify_webdav_recovery_mount(record, self.state_dir, source)
+                        verify_webdav_recovery_mount(record, self.state_dir, target)
+                        rename_new(target, source)
+                    else:
+                        source.parent.mkdir(parents=True, exist_ok=True)
+                        try:
+                            self.move_to(target, source)
+                        except CleanupError:
+                            record['reverted'] = True
+                            self.save()
+                            raise
                 else:
                     recovery = Path(tempfile.mkdtemp(prefix='.OpenCommanderUndo-', dir=native_path(target.parent))) / target.name
                     rename_new(target, recovery)

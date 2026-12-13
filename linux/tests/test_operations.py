@@ -185,6 +185,66 @@ def test_provider_undo_after_directory_cache_refresh(fixture, monkeypatch, chang
         assert target.read_text() == ('two' if change == 'content' else 'one')
 
 
+@pytest.mark.parametrize('change', ['remount', 'different-config', 'different-mount', 'modified-file', 'cross-device'])
+@pytest.mark.skipif(os.name == 'nt', reason='Tests a Linux rclone/FUSE recovery receipt')
+def test_webdav_trash_undo_requires_the_same_connection_and_contents(fixture, monkeypatch, change):
+    from opencommander import provider_mounts, transfer_store
+    from opencommander.online_ui import mount_path, private_config
+
+    engine, left, _ = fixture
+    identifier = 'oc_' + 'a' * 32
+    root = mount_path(engine.state_dir, identifier)
+    root.mkdir(parents=True)
+    config = private_config(engine.state_dir)
+    settings = 'type = webdav\nurl = https://nas.example.org/dav/\nuser = tester\nvendor = other\nauth_redirect = false\n'
+    config.write_text(f'[{identifier}]\n{settings}')
+    mount = dict(root=str(root), filesystem='fuse.rclone', device=identifier + ':')
+    monkeypatch.setattr(transfer_store, 'mount_identity', lambda path: dict(mount))
+    monkeypatch.setattr(provider_mounts, '_roots', {root})
+    source = write(root / 'Ablage.txt', 'one')
+    [record] = engine.trash([source])['records']
+    assert record['snapshot_version'] == 3
+    recovery = Path(record['destination'])
+    assert recovery.read_text() == 'one' and not source.exists()
+
+    real_lstat = Path.lstat
+    def remounted_stat(path, *args, **kwargs):
+        info = real_lstat(path, *args, **kwargs)
+        if path == recovery:
+            values = {name: getattr(info, name) for name in dir(info) if name.startswith('st_')}
+            values.update(st_dev=info.st_dev + 1, st_ino=info.st_ino + 1)
+            return SimpleNamespace(**values)
+        return info
+    monkeypatch.setattr(Path, 'lstat', remounted_stat)
+    if change == 'different-config':
+        config.write_text(f'[{identifier}]\n{settings}'.replace('user = tester', 'user = other'))
+    elif change == 'different-mount':
+        mount['device'] = 'oc_other:'
+    elif change == 'modified-file':
+        original = recovery.stat()
+        recovery.write_text('two')
+        os.utime(recovery, ns=(original.st_atime_ns, original.st_mtime_ns))
+
+    restarted = FileEngine(engine.state_dir)
+    if change == 'remount':
+        restarted.undo()
+        assert source.read_text() == 'one' and not recovery.exists() and not restarted.history
+    elif change == 'cross-device':
+        def detached(*_):
+            raise OSError(errno.EXDEV, 'Mount changed before restoring')
+        monkeypatch.setattr(ops, 'rename_new', detached)
+        monkeypatch.setattr(restarted, 'copy_to', lambda *_: pytest.fail('Unexpected copy-based restore'))
+        with pytest.raises(OSError, match='Mount changed before restoring'):
+            restarted.undo()
+        assert recovery.read_text() == 'one' and not source.exists()
+    else:
+        with pytest.raises(ops.UndoConflict, match='file changed or cannot be verified'):
+            restarted.undo()
+        assert recovery.read_text() == ('two' if change == 'modified-file' else 'one')
+        assert not source.exists() and restarted.history[-1]['records']
+    assert not list(left.iterdir())
+
+
 def test_legacy_provider_snapshot_keeps_original_identity_guard(fixture, monkeypatch):
     from opencommander import provider_mounts
     engine, left, right = fixture

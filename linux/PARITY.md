@@ -515,6 +515,24 @@ Der Einhängepunkt der Qt-App war ein Testordner. Die Linux-Paketabnahme für
 FUSE und GVFS sowie der Live-Test mit pCloud EU stehen aus.
 [TLS-Zertifikate in rclone](https://rclone.org/docs/#ca-cert-stringarray)
 
+Neue Wiederherstellungsbelege für direkt eingerichtete WebDAV-Verbindungen
+prüfen das gespeicherte Profil und die laufende rclone-Einbindung. Geräte- und
+Inode-Nummern können sich beim Neueinhängen ändern. Dateinamen, Dateiinhalt,
+Typ, Modus und Änderungszeit bleiben Teil des Vergleichs. Die bisherigen
+Belegformate lesen und prüfen ihre gespeicherten Daten wie zuvor.
+Der Test mit Qt und einem echten lokalen rclone-WebDAV-Server hat den Fehler
+zuerst reproduziert. Danach funktionierten Entfernen und Rückgängig in der
+Historie auch nach App-Neustart und erneutem Einhängen. macOS stellte den
+physischen Einhängepunkt bereit, ein Testadapter lieferte die Linux-Mount-ID.
+Die SHA-256-Prüfung wurde direkt im Serververzeichnis durchgeführt.
+Auf macOS bestanden 88 Linux-Quelltests und 78 gemeinsame Windows-Tests
+(10 übersprungen). Dazu gehören kontrollierte Profil-, Mount- und
+Dateiänderungen sowie ein Wechsel des Dateisystems unmittelbar vor Rückgängig.
+Die native Linux-Paketprüfung bleibt offen. WebDAV-Wiederherstellungsordner
+bleiben auf dem Server, da der Server eine Collection rekursiv entfernen kann,
+wenn ein anderer Client sie zwischen Leerprüfung und Löschen befüllt.
+[rclone-WebDAV-Implementierung](https://github.com/rclone/rclone/blob/v1.75.2/backend/webdav/webdav.go#L1103-L1148)
+
 Für gespeicherte SMB-Orte liefen 55 gezielte Linux-Quelltests und 53 Tests
 der gemeinsamen Windows-Sammlung unter macOS im Qt-Offscreen-Modus. Zwei
 Linux-Hilfsdienstfälle wurden in der Windows-Sammlung übersprungen. Der neue
