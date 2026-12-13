@@ -198,10 +198,20 @@ der zweite Dateibereich nutzbar und der erste nahm einen anderen Pfad an.
 Im Lauf für `1116a63` blockierte die App die Kopie in den eigenen
 Unterordner. Die Aufnahme zeigt die Historie aus dem vorangegangenen Fall
 über der Fehlerkarte. Der Treiber konnte den Wortlaut daher nicht abnehmen.
-Der Nachtest für FILE-09 verwendet ein eigenes Profil und prüft F5, F6,
-den Symlink-Zielpfad und das Verschieben an denselben Ort.
+Der Nachtest für FILE-09 bestand in einem eigenen Profil mit `6f110d6`.
+F5 und F6 in den Unterordner sowie F5 über den Symlink wurden mit sichtbarer
+Begründung gestoppt. Gleiche Quelle und Ziel änderten weder den Ordnerbaum
+noch die Historie. Die Dateiprüfsummen stimmen vor und nach dem Nachtest.
 [Paketlauf mit der verdeckten Fehlerkarte](https://github.com/Niclas85/OpenCommander/actions/runs/49119171691) ·
 [Isolierter Nachtest](https://github.com/Niclas85/OpenCommander/actions/runs/49120161664)
+
+Für SERVER-01 zeigte `1143850` den erwarteten SSH-Fingerabdruck in der App.
+OpenSSH bestätigte die Passwortanmeldung und die App öffnete `/data` im
+gewählten Dateibereich. Das Profil enthielt das Passwort nicht. Der
+Treiber beobachtete keinen abgeschlossenen Upload. Der Nachtest erfasst
+Status und Fehler aus der Warteschlange sowie den Dateiinhalt am Testserver.
+[SFTP-Anmeldung und erster Transferlauf](https://github.com/Niclas85/OpenCommander/actions/runs/49119496307) ·
+[SFTP-Nachtest](https://github.com/Niclas85/OpenCommander/actions/runs/49120583258)
 
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
