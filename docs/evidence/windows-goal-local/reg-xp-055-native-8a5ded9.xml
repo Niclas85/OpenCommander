@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="0" skipped="0" tests="7" time="7.098" timestamp="2026-12-13T17:49:11.872200+01:00">
+    <testcase classname="linux.tests.test_ui" name="test_compact_header_and_location_settings_fit_a_short_screen" time="0.824" />
+    <testcase classname="linux.tests.test_ui" name="test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]" time="1.134" />
+    <testcase classname="linux.tests.test_ui" name="test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]" time="0.829" />
+    <testcase classname="linux.tests.test_ui" name="test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]" time="0.956" />
+    <testcase classname="linux.tests.test_ui" name="test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]" time="0.794" />
+    <testcase classname="linux.tests.test_ui" name="test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]" time="0.758" />
+    <testcase classname="linux.tests.test_ui" name="test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]" time="0.817" />
+  </testsuite>
+</testsuites>

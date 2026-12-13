@@ -1,0 +1,131 @@
+{
+  "case": "REG-XP-055",
+  "build": "Windows 0.3.25rc13 x64 / 8a5ded9",
+  "baseline_commit": "277ac41",
+  "expected": "Normal window remains within the available work area when it shrinks, with the controls and both file panes usable.",
+  "baseline": {
+    "simulated_area": [
+      0,
+      0,
+      683,
+      360
+    ],
+    "frame_before": [
+      560,
+      225,
+      1440,
+      911
+    ],
+    "unchanged_frame_after": [
+      560,
+      225,
+      1440,
+      911
+    ]
+  },
+  "native_event_test": {
+    "resolutions_px": [
+      "1366x768",
+      "1920x1080"
+    ],
+    "scaling_percent": [
+      100,
+      150,
+      200
+    ],
+    "reserved_taskbar_px": 48,
+    "passed": 6,
+    "measured_smallest_frame": [
+      0,
+      0,
+      683,
+      360
+    ],
+    "adjacent_short_screen_case_passed": true,
+    "junit": "reg-xp-055-native-8a5ded9.xml"
+  },
+  "other_windows_tests": {
+    "passed": 192,
+    "skipped": 6,
+    "reason_for_skips": "The same six cases require the native Windows Qt plugin and passed in the separate native run."
+  },
+  "packaged_app": {
+    "archive": {
+      "commit": "8a5ded9",
+      "files": 677,
+      "zip_sha256": "5f18df337b2e962db1fd9fbd888b42062066f602f206bc07e043e5f8609272b2",
+      "zip_bytes": 115359258,
+      "exe_sha256": "2705ca1fb6a01bbda909fe124a2035c291ee9f636e12731941e0b765c08023f8",
+      "manifest_sha256": "68a2152eea3e34744ea524359e8eec28dca4e7e53d8cc2ec980db6d36fa9f88d"
+    },
+    "smoke_passed": true,
+    "observed_startup_runs": [
+      {
+        "scale": "1",
+        "physical_work_area": [
+          0,
+          0,
+          2560,
+          1392
+        ],
+        "initial_geometry": [
+          280,
+          160,
+          1850,
+          1100
+        ],
+        "saved_changed": true,
+        "exited_cleanly": true,
+        "captured_frame_px": [
+          1852,
+          1132
+        ]
+      },
+      {
+        "scale": "1.5",
+        "physical_work_area": [
+          0,
+          0,
+          2560,
+          1392
+        ],
+        "initial_geometry": [
+          280,
+          160,
+          1850,
+          1100
+        ],
+        "saved_changed": true,
+        "exited_cleanly": true,
+        "captured_frame_px": [
+          2162,
+          1352
+        ]
+      },
+      {
+        "scale": "2",
+        "physical_work_area": [
+          0,
+          0,
+          2560,
+          1392
+        ],
+        "initial_geometry": [
+          280,
+          160,
+          1850,
+          1100
+        ],
+        "saved_changed": true,
+        "exited_cleanly": true,
+        "captured_frame_px": [
+          2560,
+          1392
+        ]
+      }
+    ],
+    "panes_and_transfer_footer_visible_in_each_capture": true,
+    "all_own_windows_closed": true
+  },
+  "outstanding": "Physical monitor change and system-wide Windows scaling switch during an open session."
+}
