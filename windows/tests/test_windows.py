@@ -557,6 +557,16 @@ def test_writeback_warning_and_transfer_id_survive_restart_after_target_detaches
     assert restarted.transfers.get(job['id']) is None
     with pytest.raises(SafetyError, match='provider mount is unavailable'):
         restarted.undo(saved['id'])
+    failure = FileEngine(engine.state_dir).history[0]['undo_error']
+    assert failure == {'code': 'provider_mount_unavailable', 'path': str(target / source.name)}
+    assert 'ursprüngliche Online-Ort ist nicht verbunden' in describe(restarted.history[0])
+    assert 'original online location is disconnected' in describe(restarted.history[0], german=False)
+    assert (target / source.name).read_bytes() == source.read_bytes()
+
+    roots.add(target)
+    with pytest.raises(SafetyError, match='cloud sync cannot be verified independently'):
+        restarted.undo(saved['id'])
+    assert restarted.history[0]['undo_error']['code'] == 'cloud_sync_unverified'
     assert (target / source.name).read_bytes() == source.read_bytes()
 
 

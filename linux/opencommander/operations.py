@@ -353,6 +353,13 @@ def undo_tree_digest(path, check=None):
         return None
 
 
+def require_recorded_provider_mount(path):
+    from .provider_mounts import managed, provider_mount
+    if not managed(path) and provider_mount(path) is None:
+        raise UndoConflict('provider_mount_unavailable', path,
+                           'Undo stopped: the provider mount is unavailable. Reconnect the original location.')
+
+
 def recorded_snapshot(record, path, check=None):
     """Apply the saved proof format consistently to undo and move cleanup."""
     if os.name == 'nt' and record.get('windows_streams'):
@@ -366,9 +373,7 @@ def recorded_snapshot(record, path, check=None):
     if version == 9:
         return fingerprint(path, check, ignore_inode=True, ftp_reconnect=True)
     if version == 2:
-        from .provider_mounts import managed, provider_mount
-        if not managed(path) and provider_mount(path) is None:
-            raise SafetyError(f'Verification stopped: provider mount is unavailable.\n{path}')
+        require_recorded_provider_mount(path)
         return safe_snapshot(path, check, ignore_inode=True)
     if version == 3 and os.name == 'nt':
         from .windows_native import mount_identity
@@ -1304,6 +1309,10 @@ class FileEngine:
 
     def _undo_records(self, operation):
         if operation.get('provider_sync_unverified') and operation['records'] and not operation.get('provider_copy_profiles'):
+            for record in reversed(operation['records']):
+                self.check_cancel()
+                if record.get('snapshot_version') == 2:
+                    require_recorded_provider_mount(Path(record['destination']))
             target = operation['records'][-1]['destination']
             raise UndoConflict('cloud_sync_unverified', target, 'Undo stopped: cloud sync cannot be verified independently.')
         move_profile = None
