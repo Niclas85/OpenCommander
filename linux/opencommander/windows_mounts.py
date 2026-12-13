@@ -45,14 +45,15 @@ def option(args, key, default=''):
 
 
 def discover():
+    import psutil
     from .provider_mounts import register, _roots
-    from .external_cloud import KINDS
+    from .external_cloud import KINDS, uses_config_namespace
     result = []
     running = processes()
     alive = {root for _, _, _, root in running}
     _roots.difference_update(_known_roots - alive)
     _known_roots.intersection_update(alive)
-    for _, args, remote, root in running:
+    for process, args, remote, root in running:
         if not root.is_mount() and not root.is_junction():
             continue
         register(root)
@@ -69,9 +70,13 @@ def discover():
             parser.read(config, encoding='utf-8')
             kind = parser[remote.split(':', 1)[0]].get('type')
             if kind in KINDS:
+                try:
+                    readback = uses_config_namespace(kind, args, process.environ().keys())
+                except (psutil.Error, OSError):
+                    readback = False
                 result.append(dict(id='external_' + hashlib.sha256(str(root).encode()).hexdigest()[:16],
                                    kind=kind, name=root.name or str(root), external=True, mount_root=str(root),
-                                   config_path=str(config), remote_base=remote))
+                                   config_path=str(config), remote_base=remote, readback=readback))
         except (OSError, KeyError, configparser.Error):
             continue
     return result

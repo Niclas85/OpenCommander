@@ -337,6 +337,25 @@ wurden übersprungen. Der Qt-Starttest bestand. Die Live-Prüfungen im
 Linux-Paket und mit externem Writeback-Mount stehen aus.
 [rclone hashsum](https://rclone.org/commands/rclone_hashsum/)
 
+Für neu gestartete Kopier- und Verschiebeaufträge auf externen
+rclone-Mounts prüft OpenCommander die Kontozuordnung und bestätigt die
+Zieldaten direkt beim Anbieter. Solange eine Writeback-Einbindung die
+Daten nur im Cache zeigt, bleibt die Quelle erhalten. Die App wartet
+kurz auf ausstehende Dateien im Ziel. Bei längerer Wartezeit setzt
+„Fortsetzen“ die Prüfung des veröffentlichten Ziels fort. Eine
+Erneuerung des Zugriffstokens mit derselben Refresh-Berechtigung lässt
+den Auftrag fortsetzen. Eine geänderte Kontobindung stoppt ihn.
+
+Bei Optionen oder Umgebungsvariablen, die die Kontozuordnung der
+externen Einbindung ändern können, zeigt die Kopierkarte den offenen
+Uploadstatus. Ersetzen und Verschieben bleiben in diesem Fall gesperrt.
+Der Quelltest für CLOUD-12 simuliert eine Writeback-Einbindung mit
+späterer Anbieterbestätigung. Auf macOS bestanden 391 gezielte Tests der
+Linux-Sammlung und 330 Tests der gemeinsamen Windows-Sammlung, darunter
+zwei simulierte WinFsp-Erkennungsfälle. Zwölf Windows-Fälle wurden
+übersprungen. Der Qt-Starttest bestand. Die Live-Abnahme am Linux-Paket
+und auf einer echten WinFsp-Einbindung bleibt offen.
+
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
 prüften echte Testarchive die Dateigrösse, die Ordnerinhalte, TAR-Zeitstempel

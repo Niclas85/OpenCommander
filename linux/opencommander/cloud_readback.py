@@ -11,6 +11,8 @@ from .operations import SafetyError
 
 UNCONFIRMED = ('Cloud-Zieldaten konnten nicht bestätigt werden. / '
                'Could not verify the published cloud data.')
+WAITING = ('Online-Zieldaten fehlen beim Anbieter. Upload abwarten und fortsetzen. / '
+           'Destination data has not reached the provider. Wait for upload and resume.')
 TARGET_ALGORITHMS = {'drive': 'md5', 'onedrive': 'quickxor', 'dropbox': 'dropbox'}
 
 
@@ -53,23 +55,19 @@ def server_sha256(engine, scope, relative):
     return match[1].lower()
 
 
-def published_tree(engine, scope, target, *, wait_for_visibility=False):
+def published_tree(engine, scope, target, *, allow_missing=False):
     cloud_trash.verify_directory(scope, engine.cancel)
     parent = scope['folder']
     relative = '/'.join(filter(None, (parent, cloud_trash.relative_path(target.name))))
-    for delay in (0, .2, .6) if wait_for_visibility else (0,):
-        if delay:
-            engine.cancel.wait(delay)
-            engine.check_cancel()
-        stamp = cloud_trash.fresh_stamp(scope, parent, target.name, engine.cancel, allow_missing=True)
-        if stamp is not None:
-            break
-    else:
-        raise SafetyError(UNCONFIRMED)
+    stamp = cloud_trash.fresh_stamp(scope, parent, target.name, engine.cancel, allow_missing=allow_missing)
+    cloud_trash.verify_scope_config(scope)
+    if stamp is None:
+        return relative, {}
     stamp = ['', *stamp]
     if not stamp[2]:
         return relative, {'.': stamp}
     rows = cloud_trash.fresh_rows(scope, relative, engine.cancel, recursive=True)
+    cloud_trash.verify_scope_config(scope)
     if len(rows) > cloud_trash.TREE_LIMIT:
         raise SafetyError(UNCONFIRMED)
     tree = cloud_trash.selection_tree(stamp, rows, engine.check_cancel, validate_stamp=lambda _stamp: None)
@@ -88,9 +86,18 @@ def verify(engine, job, index, target, scope):
     engine.transfer_metrics['provider_bytes_checked'] = sum(
         root['size'] for root in job['roots'][:index] if root['status'] == 'done')
     engine.report_transfer('verifying_provider', target.name)
-    relative, stamps = published_tree(engine, scope, target, wait_for_visibility=True)
-    if stamps.keys() != checkpoints.keys():
-        raise SafetyError(UNCONFIRMED)
+    external = bool(scope.get('external_config'))
+    for delay in (0, .2, .6, 1.2, 2, 3, 4) if external else (0, .2, .6):
+        if delay:
+            engine.cancel.wait(delay)
+            engine.check_cancel()
+        relative, stamps = published_tree(engine, scope, target, allow_missing=True)
+        if stamps.keys() == checkpoints.keys():
+            break
+        if stamps.keys() - checkpoints.keys() or (stamps and not external):
+            raise SafetyError(UNCONFIRMED)
+    else:
+        raise SafetyError(WAITING if external else UNCONFIRMED)
     downloaded = False
     for path, checkpoint in checkpoints.items():
         engine.check_cancel()

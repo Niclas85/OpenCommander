@@ -224,6 +224,8 @@ class TransferCard(QFrame):
         sources = self.job.get('extraction', {}).get('inputs', self.job['sources'])
         name = ', '.join(Path(p).name for p in sources)
         state = states[self.state][0 if de else 1]
+        if self.state == 'complete' and self.job.get('external_unverified'):
+            state = 'Kopiert · Uploadstatus offen' if de else 'Copied · upload unconfirmed'
         minimized = self.minimize.isChecked()
         if minimized and len(sources) > 1:
             name = Path(sources[0]).name + f' · {len(sources)} ' + ('Elemente' if de else 'items')

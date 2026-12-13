@@ -10,9 +10,13 @@ from .operations import ConflictChanged, SafetyError, unique_path
 from .transfer_store import drop_identity
 
 
-def managed_profile(main, directory):
-    profile = cloud_trash.location(main, directory)
-    return profile if profile and not profile.get('external') else None
+UNVERIFIED = ('Die externe Einbindung lässt sich keinem eindeutigen Cloud-Konto zuordnen. '
+              'Der Uploadstatus bleibt offen. / The external mount cannot be matched to a single cloud account. '
+              'Upload status is unconfirmed.')
+
+
+def supports_readback(profile):
+    return bool(profile and (not profile.get('external') or profile.get('readback')))
 
 
 def key(name):
@@ -25,11 +29,19 @@ def listing(scope, cancel):
     for row in cloud_trash.fresh_rows(scope, scope['folder'], cancel):
         if isinstance(row.get('Name'), str):
             names.setdefault(key(row['Name']), []).append(row)
+    cloud_trash.verify_scope_config(scope)
     return names
 
 
 def conflicts(main, profile, directory, requested, cancel):
+    external_config = None
+    if profile.get('external'):
+        definition = cloud_trash.remote_scope(main, profile)
+        external_config = cloud_trash.configuration_digest(
+            Path(definition['config']), definition['remote'], definition['kind'], stable_access_token=True)
     scope = cloud_trash.directory_scope(main, profile, directory, cancel)
+    if external_config is not None:
+        scope['external_config'] = external_config
     binding = dict(profile=profile['id'], scope=scope, replacements={})
     names = listing(scope, cancel)
     result = {}
@@ -43,8 +55,13 @@ def conflicts(main, profile, directory, requested, cancel):
 
 
 def check_binding(main, directory, binding):
-    profile = managed_profile(main, directory)
-    if profile is None or profile['id'] != binding['profile']:
+    if binding['scope'].get('external_config'):
+        from .external_cloud import discover
+        profile = next((row for row in discover() if row['id'] == binding['profile'] and
+                        Path(directory).is_relative_to(root_for(main, row))), None)
+    else:
+        profile = cloud_trash.location(main, directory)
+    if not supports_readback(profile) or profile['id'] != binding['profile']:
         raise SafetyError(cloud_trash.CHANGED)
     scope = cloud_trash.remote_scope(main, profile)
     relative = Path(directory).relative_to(root_for(main, profile)).as_posix()
@@ -52,6 +69,7 @@ def check_binding(main, directory, binding):
     if (binding['scope']['folder'] != folder or
             any(binding['scope'].get(field) != value for field, value in scope.items())):
         raise SafetyError(cloud_trash.CHANGED)
+    cloud_trash.verify_scope_config(binding['scope'])
 
 
 def can_replace(local, remote):
@@ -70,6 +88,7 @@ def verify_replacement(binding, source, target, cancel):
     try:
         cloud_trash.verify_directory(scope, cancel)
         remote = cloud_trash.fresh_stamp(scope, scope['folder'], target.name, cancel)
+        cloud_trash.verify_scope_config(scope)
     except (CloudError, OSError) as error:
         # This is a read-only check. Resume may retry it with the saved payload.
         raise ConflictChanged(str(error)) from error

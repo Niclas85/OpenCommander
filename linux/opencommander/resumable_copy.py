@@ -628,6 +628,8 @@ def transfer(engine, identifier):
                 operation.pop('error', None)
                 if extraction is not None:
                     operation['archive_failures'] = extraction['failures']
+        if job.get('external_unverified'):
+            engine.compatibility_warnings.add(cloud_targets.UNVERIFIED)
         engine.transfer_metrics = dict(phase='copying', name='', bytes_done=0,
             bytes_resumed=0,
             bytes_total=sum(root['size'] for root in job['roots']),
@@ -731,7 +733,8 @@ def transfer(engine, identifier):
                 root.update(status='copying', staging=str(stage), target=str(target))
                 store.save(job)
                 if (move and not retain_drive and replacement is None and not exists(target) and
-                        (destination_scope is None or same_mount(source, target))):
+                        (destination_scope is None or
+                         not destination_scope.get('external_config') and same_mount(source, target))):
                     verify_mounts(active_guards)
                     if drop is not None:
                         verify_drop(drop, directory, (source,), guards=guards_by_path)

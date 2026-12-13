@@ -99,7 +99,7 @@ def relative_path(value):
     return value
 
 
-def configuration_digest(config, remote, kind):
+def configuration_digest(config, remote, kind, *, stable_access_token=False):
     name, separator, root = remote.partition(':')
     if not separator or not re.fullmatch(r'[A-Za-z0-9_-]+', name) or kind not in WEBSITES:
         raise SafetyError(CHANGED)
@@ -111,10 +111,21 @@ def configuration_digest(config, remote, kind):
             parser.read_file(stream)
         if not parser.has_section(name) or parser[name].get('type') != kind:
             raise ValueError
-        section = sorted(parser[name].items())
+        section = dict(parser[name])
     except (OSError, ValueError, configparser.Error):
         raise SafetyError(CHANGED) from None
-    return hashlib.sha256(json.dumps([remote, section], ensure_ascii=True).encode()).hexdigest()
+    if stable_access_token and 'token' in section:
+        try:
+            token = json.loads(section['token'])
+        except ValueError:
+            token = None
+        if isinstance(token, dict) and isinstance(token.get('refresh_token'), str) and token['refresh_token']:
+            # Access-token renewal does not change the account. Different
+            # refresh credentials still invalidate a queued external target.
+            for key in ('access_token', 'expiry', 'expires_in', 'token_type'):
+                token.pop(key, None)
+            section['token'] = json.dumps(token, sort_keys=True)
+    return hashlib.sha256(json.dumps([remote, sorted(section.items())], ensure_ascii=True).encode()).hexdigest()
 
 
 def selection_stamp(digest, row):
@@ -240,11 +251,19 @@ def directory_scope(main, profile, directory, cancel):
     return scope
 
 
+def verify_scope_config(scope):
+    if digest := scope.get('external_config'):
+        if configuration_digest(Path(scope['config']), scope['remote'], scope['kind'], stable_access_token=True) != digest:
+            raise SafetyError(CHANGED)
+
+
 def verify_directory(scope, cancel):
+    verify_scope_config(scope)
     if folder := scope['folder']:
         parent, _, name = folder.rpartition('/')
         if fresh_stamp(scope, parent, name, cancel)[:2] != [scope['folder_id'], True]:
             raise SafetyError(CHANGED)
+        verify_scope_config(scope)
 
 
 def execute(main, profile, entries, engine):

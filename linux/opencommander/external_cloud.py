@@ -4,7 +4,23 @@ import hashlib
 import os
 from pathlib import Path
 
-KINDS = {'drive', 'onedrive', 'dropbox', 'iclouddrive'}
+KINDS = {'drive', 'onedrive', 'dropbox', 'iclouddrive', 'pcloud'}
+
+
+def uses_config_namespace(kind, args, environment_keys):
+    if any(arg.startswith(f'--{kind}-') for arg in args):
+        return False
+    prefixes = ('RCLONE_CONFIG', f'RCLONE_{kind.upper()}_')
+    return not any(key.upper().startswith(prefixes) for key in environment_keys)
+
+
+def process_uses_config_namespace(process, kind, args):
+    try:
+        data = (process / 'environ').read_bytes()
+        keys = (item.partition(b'=')[0].decode('ascii', errors='replace') for item in data.split(b'\0'))
+        return uses_config_namespace(kind, args, keys)
+    except OSError:
+        return False
 
 
 def root_for(main, profile):
@@ -75,7 +91,8 @@ def discover(proc=Path('/proc'), home=None):
                 continue
             result.append(dict(id='external_' + hashlib.sha256(str(root).encode()).hexdigest()[:16],
                                kind=kind, name=root.name, external=True, mount_root=str(root),
-                               config_path=str(config), remote_base=remote))
+                               config_path=str(config), remote_base=remote,
+                               readback=process_uses_config_namespace(process, kind, args)))
         except (OSError, ValueError, IndexError, KeyError, configparser.Error, UnicodeError):
             continue
     return list({row['mount_root']: row for row in result}.values())

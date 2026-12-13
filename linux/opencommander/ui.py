@@ -1773,6 +1773,11 @@ class MainWindow(QMainWindow):
         native_move = bool(drive_entries)
         target_config = None
         target_profile = cloud_trash.location(self, directory)
+        external_unverified = bool(target_profile and target_profile.get('external') and
+                                   target_profile.get('readback') is False)
+        if move and external_unverified:
+            self.status.setText(cloud_targets.UNVERIFIED)
+            return
         if move:
             if target_profile and target_profile['kind'] == 'drive':
                 matching_drive = [item for item in drive_entries if cloud_trash.location(self, item.path) == target_profile]
@@ -1837,12 +1842,12 @@ class MainWindow(QMainWindow):
             self.status.setText(str(error))
             return
         mounted_target = remote_location(directory)
-        managed_target = target_profile if target_profile and not target_profile.get('external') else None
-        online_target = bool(managed_target or mounted_target)
+        verified_target = target_profile if cloud_targets.supports_readback(target_profile) else None
+        online_target = bool(verified_target or mounted_target)
         if drop is None:
             try:
                 checked_paths = (path for path in paths if str(path) not in exports and str(path) not in cloud_sources)
-                drop = capture_drop(checked_paths, directory, selection=True, remote_target=bool(managed_target))
+                drop = capture_drop(checked_paths, directory, selection=True, remote_target=bool(verified_target))
             except OSError as error:
                 self.status.setText(str(error))
                 return
@@ -1872,7 +1877,7 @@ class MainWindow(QMainWindow):
             replacements, approved_names, skipped = {}, set(), set()
             for (path, proof), key in zip(collisions, keys):
                 provider_proof = provider_conflicts.get(path.name)
-                can_replace = key not in approved_names and (
+                can_replace = not external_unverified and key not in approved_names and (
                     cloud_target is None or cloud_targets.can_replace(proof, provider_proof))
                 choice = group_choice or self.transfer_conflict_choice(path.name, directory, can_replace)
                 if choice is None:
@@ -1909,14 +1914,14 @@ class MainWindow(QMainWindow):
                     drive_folders=queue_folders, native_move=native_move and bool(queue_exports or queue_folders),
                     target_config=target_config, replacements=replacements,
                     cloud_sources={path: value for path, value in cloud_sources.items() if path in retained_sources},
-                    cloud_target=cloud_target)
+                    cloud_target=cloud_target, external_unverified=external_unverified)
             except Exception as error:
                 self.status.setText(str(error))
                 return
             self.run_operation(None, after, transfer_id=job['id'])
 
         names = [path.name for path in paths if path != directory / path.name]
-        if not names and not managed_target:
+        if not names and not verified_target:
             schedule({})
             return
         if not online_target:
@@ -1934,8 +1939,8 @@ class MainWindow(QMainWindow):
         self.pending_transfer_checks.add(request)
         self.status.setText('Zielnamen werden geprüft …' if self.language == 'de' else 'Checking destination names …')
         def probe():
-            binding, provider = (cloud_targets.conflicts(self, managed_target, directory, names, threading.Event())
-                                 if managed_target else (None, {}))
+            binding, provider = (cloud_targets.conflicts(self, verified_target, directory, names, threading.Event())
+                                 if verified_target else (None, {}))
             local = invoke('transfer-conflicts', dict(directory=str(directory), names=names)) if mounted_target else {}
             return local, binding, provider
 
@@ -1963,7 +1968,8 @@ class MainWindow(QMainWindow):
         return native_offer(event, move_default, archive=native is not None and native['archive'] is not None)
 
     def drop_files(self, paths, move, directory, *, source_entries=None, cloud_sources=None):
-        from .cloud_targets import managed_profile
+        from .cloud_targets import supports_readback
+        from .cloud_trash import location
         from .transfer_store import capture_drop
         native = getattr(self, 'native_file_drag', None)
         reentry = native is not None and tuple(paths) == native['paths']
@@ -1978,7 +1984,7 @@ class MainWindow(QMainWindow):
         else:
             bound_paths = paths
         try:
-            binding = capture_drop(bound_paths, directory, remote_target=managed_profile(self, directory) is not None)
+            binding = capture_drop(bound_paths, directory, remote_target=supports_readback(location(self, directory)))
         except OSError:
             self.status.setText('Quelle oder Ziel der Ziehaktion ist nicht verfügbar. / Drag source or destination unavailable.')
             return

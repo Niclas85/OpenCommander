@@ -3214,6 +3214,108 @@ def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch,
             assert not target.exists()
 
 
+@pytest.mark.parametrize('resume', ['writeback', 'same_account', 'different_account', 'unknown_namespace'])
+def test_external_writeback_move_waits_for_provider_bytes(window, app, monkeypatch, resume):
+    from hashlib import sha256
+    import json
+    import threading
+    from opencommander import cloud_targets, cloud_trash, external_cloud, integrations, resumable_copy, transfer_store, ui
+    from opencommander.operations import Cancelled
+
+    left, _ = window.panes
+    source = left.directory / 'Local.txt'
+    payload = b'small external upload'
+    source.write_bytes(payload)
+    mount = window.state_dir.parent / 'external'
+    destination = mount / 'Team'
+    destination.mkdir(parents=True)
+    target = destination / source.name
+    config = window.state_dir / 'shared-rclone.conf'
+
+    def authorize(access, account):
+        token = json.dumps(dict(access_token=access, refresh_token=account, expiry='2026-12-31'))
+        config.write_text(f'[external]\ntype = drive\ntoken = {token}\n')
+
+    authorize('first-access', 'first-account')
+    profile = dict(id='external_fixture', name='External Drive', kind='drive', external=True,
+                   readback=resume != 'unknown_namespace',
+                   mount_root=str(mount), config_path=str(config), remote_base='external:Work')
+    window.external_cloud_profiles = [profile]
+    monkeypatch.setattr(external_cloud, 'discover', lambda: [profile])
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path).is_relative_to(mount))
+    monkeypatch.setattr(integrations, 'invoke',
+                        lambda action, request: transfer_store.probe_conflicts(request['directory'], request['names']))
+    original_mount = transfer_store.mount_identity
+    mount_proof = dict(root=str(mount), filesystem='fuse.rclone', device='external:Work')
+
+    def mounted(path):
+        return mount_proof if Path(path).is_relative_to(mount) else original_mount(path)
+
+    monkeypatch.setattr(transfer_store, 'mount_identity', mounted)
+    monkeypatch.setattr(resumable_copy, 'mount_identity', mounted)
+    verifying = threading.Event()
+    synced = threading.Event()
+    requests = []
+    folder = dict(Name='Team', Path='Team', ID='folderId', IsDir=True, Size=-1)
+    item = dict(Name=target.name, Path=target.name, ID='newFileId', IsDir=False, Size=len(payload),
+                Hashes={'SHA-256': sha256(payload).hexdigest()})
+
+    def query(command, *_args, **_kwargs):
+        remote = command[-1]
+        requests.append(remote)
+        if remote == 'external:Work':
+            return [folder]
+        assert remote == 'external:Work/Team'
+        if target.is_file():
+            verifying.set()
+            if synced.is_set():
+                return [item]
+        return []
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    result = QSignalSpy(window.operation_finished)
+    window.transfer(True, [source], destination)
+    if resume == 'unknown_namespace':
+        assert window.status.text() == cloud_targets.UNVERIFIED
+        assert source.exists() and not target.exists() and not window.engine.transfers.jobs()
+        window.transfer(False, [source], destination)
+        wait(app, lambda: result.count() == 1)
+        assert result.at(0)[0] is None and not requests
+        assert source.read_bytes() == target.read_bytes() == payload
+        [card] = window.transfers.cards.values()
+        assert 'Uploadstatus offen' in card.title.text()
+        assert cloud_targets.UNVERIFIED in window.engine.history[-1]['warnings']
+        return
+    wait(app, verifying.is_set)
+    job, = window.engine.transfers.jobs()
+    assert result.count() == 0 and job['roots'][0]['status'] == 'published'
+    assert source.read_bytes() == target.read_bytes() == payload
+    assert 'first-account' not in json.dumps(job) and job['cloud_target']['scope']['external_config']
+    card = window.transfers.cards[job['id']]
+    if resume != 'writeback':
+        card.pause.click()
+        wait(app, lambda: result.count() == 1)
+        assert isinstance(result.at(0)[0], Cancelled)
+        assert window.engine.transfers.get(job['id'])['status'] == 'paused'
+        authorize('renewed-access', 'first-account' if resume == 'same_account' else 'other-account')
+        synced.set()
+        before = len(requests)
+        card.resume.click()
+        wait(app, lambda: result.count() == 2)
+        if resume == 'different_account':
+            assert str(result.at(1)[0]) == cloud_trash.CHANGED
+            assert len(requests) == before and source.read_bytes() == payload
+            assert window.engine.transfers.get(job['id'])['status'] == 'blocked'
+            return
+    else:
+        synced.set()
+        wait(app, lambda: result.count() == 1)
+    assert result.at(result.count() - 1)[0] is None
+    assert not source.exists() and target.read_bytes() == payload
+    assert not window.engine.transfers.jobs()
+
+
 @pytest.mark.parametrize('choice', ['replace', 'keep', 'skip', 'cancel'])
 def test_online_transfer_offers_each_conflict_choice_without_blocking(window, app, monkeypatch, choice):
     from threading import Event

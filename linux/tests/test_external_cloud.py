@@ -3,11 +3,11 @@ from types import SimpleNamespace
 import json
 import threading
 import pytest
-from opencommander import external_cloud, provider_mounts, online_ui, cloud_actions
+from opencommander import external_cloud, provider_mounts, online_ui, cloud_actions, cloud_trash
 from opencommander.filesystem import Entry
 
 
-@pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'iclouddrive'])
+@pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'iclouddrive', 'pcloud'])
 def test_external_mount_discovery_keeps_namespace_and_never_returns_secrets(tmp_path, monkeypatch, kind):
     proc = tmp_path / 'proc'; proc.mkdir()
     process = proc / '123'; process.mkdir()
@@ -15,15 +15,22 @@ def test_external_mount_discovery_keeps_namespace_and_never_returns_secrets(tmp_
     config = tmp_path / 'rclone.conf'
     config.write_text(f'[fixture]\ntype = {kind}\ntoken = PRIVATE_TEST_TOKEN\n')
     (process / 'cmdline').write_bytes('\0'.join(['/usr/bin/rclone', 'mount', 'fixture:subfolder', str(root), '--config', str(config)]).encode())
+    (process / 'environ').write_bytes(b'PATH=/usr/bin\0')
     monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda path: (root, '99'))
     profiles = external_cloud.discover(proc)
     assert len(profiles) == 1
     profile = profiles[0]
-    assert profile['kind'] == kind and profile['remote_base'] == 'fixture:subfolder'
+    assert profile['kind'] == kind and profile['remote_base'] == 'fixture:subfolder' and profile['readback']
     assert 'PRIVATE_TEST_TOKEN' not in json.dumps(profiles)
     main = SimpleNamespace(online_profiles=[], external_cloud_profiles=profiles)
-    assert cloud_actions.cloud_target(main, Entry('photo.jpg', root / 'folder/photo.jpg', False)) == (profile, 'folder/photo.jpg')
+    entry = Entry('photo.jpg', root / 'folder/photo.jpg', False)
+    assert cloud_trash.location(main, entry.path) == profile
+    if kind != 'pcloud':
+        assert cloud_actions.cloud_target(main, entry) == (profile, 'folder/photo.jpg')
     assert external_cloud.remote_for(profile, 'folder/photo.jpg') == 'fixture:subfolder/folder/photo.jpg'
+    (process / 'environ').write_bytes(b'RCLONE_CONFIG_FIXTURE_TOKEN=PRIVATE_TEST_OVERRIDE\0')
+    [unverified] = external_cloud.discover(proc)
+    assert not unverified['readback'] and 'PRIVATE_TEST_OVERRIDE' not in json.dumps(unverified)
     (process / 'cmdline').write_bytes('\0'.join(['/usr/bin/rclone', 'mount', 'fixture:', str(root), '--config', str(config), '--drive-shared-with-me']).encode())
     assert not external_cloud.discover(proc)
     (process / 'cmdline').write_bytes(b'bad\x00mount')
