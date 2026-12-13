@@ -1,0 +1,122 @@
+{
+  "reference": "REG-AUTH-04 / macOS Build 708",
+  "package": {
+    "commit": "be72f5e",
+    "files": 683,
+    "zip_sha256": "540193148aec9131f8bb22053a1336478150b2c5ada90d5f9d2bf39bf3437fd8",
+    "zip_bytes": 115440290,
+    "exe_sha256": "33bcb42d06dfe6c816be8a742d279fd7c36b2a104060ec6ba24314bf0eb4b8bb",
+    "manifest_sha256": "698f4157f822ca9835d80e96e6a1e749aa9fbd117c82f42c552d2f12783b7330"
+  },
+  "windows_package_smoke": true,
+  "test_scope": "Unchanged packaged GUI executable. Two synthetic accounts use actual native WinFsp/rclone mounts backed by two private read-only fixture directories. Listing response is produced by a test adapter.",
+  "old_mount_and_journal": {
+    "old_mount_pid": 70444,
+    "fixture_a_hash": "31c069aa0aeb63f8e0678686f30c1de3f7172fd9cdd03755b41c76f019afe74c",
+    "fixture_b_hash": "31c069aa0aeb63f8e0678686f30c1de3f7172fd9cdd03755b41c76f019afe74c",
+    "paused_id": "2ed6b76d961d465f89d8514d6974ee9e",
+    "undo_id": "fa2720c1b13246e0814c383af8fb32b7",
+    "recorded_snapshot": "80f2933016b4f35d5ef273804b20a3e9bc1f3fa499f36e7d56ba95fb5e7cb876",
+    "original_binding": "183c420a77956e85b1b3814f115988f98ef5c41192fe92e7f67b61d4f098e34e",
+    "first_generation": {
+      "root": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-mount-binding-be72f5e\\binding-probe\\profile-online-mounts\\oc_bindingqa",
+      "filesystem": "fuse.rclone",
+      "device": "C:\\Users\\nikki\\IdeaProjects\\OpenCommander-windows-acceptance-20261114\\build\\qa-mount-binding-be72f5e\\binding-probe\\profile-online-mounts\\oc_bindingqa"
+    }
+  },
+  "after_switch": {
+    "previous_mount_stopped": true,
+    "provider_log": [
+      "mount-B-24348",
+      "list-B",
+      "list-B",
+      "list-B"
+    ],
+    "transfer_id": "2ed6b76d961d465f89d8514d6974ee9e",
+    "transfer_status": "blocked",
+    "transfer_error": "Der gespeicherte Vorgang geh\u00f6rt zum bisherigen Cloud-Konto. / The saved operation belongs to the previous cloud account.",
+    "undo_id": "fa2720c1b13246e0814c383af8fb32b7",
+    "undo_error_code": "cloud_account_changed",
+    "undo_receipt_retained": true,
+    "fixture_sha256": {
+      "A": "31c069aa0aeb63f8e0678686f30c1de3f7172fd9cdd03755b41c76f019afe74c",
+      "B": "31c069aa0aeb63f8e0678686f30c1de3f7172fd9cdd03755b41c76f019afe74c"
+    },
+    "previous_source_retained": true,
+    "no_target_created": true,
+    "credential_file_unchanged": true,
+    "cleaned_mount": true,
+    "app_closed": true
+  },
+  "screenshots": {
+    "previous-account-transfer-status": {
+      "local_path": "build/qa-mount-binding-be72f5e/binding-probe/previous-account-transfer-status.jpeg",
+      "sha256": "4b872124630bc7f0a9007bb1cd06b3d759709e922eac2562952e7ee5763976eb"
+    },
+    "previous-account-undo-status": {
+      "local_path": "build/qa-mount-binding-be72f5e/binding-probe/previous-account-undo-status.jpeg",
+      "sha256": "3e6c88ccfa6e8216809a111418403953603eea069d78a18ffd76c7dce038f143"
+    }
+  },
+  "windows_engine_regressions": {
+    "path_local": "build/qa-account-binding-f7a52ef/mount-binding-final.xml",
+    "passed": 160,
+    "tests": 165,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5
+  },
+  "windows_mount_and_ui_regressions": {
+    "path_local": "build/qa-account-binding-f7a52ef/mount-binding-ui.xml",
+    "passed": 14,
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "windows_message_regressions": {
+    "path_local": "build/qa-mount-binding-b33b46f/mount-binding-wording.xml",
+    "passed": 12,
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux_controls": {
+    "path_local": "build/qa-mount-binding-b33b46f/linux-mount-binding-files.xml",
+    "passed": 109,
+    "tests": 147,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 38
+  },
+  "preceding_windows_suite": {
+    "product_commit": "51ce10e",
+    "test_commit": "b30c19a",
+    "result": {
+      "path_local": "build/qa-account-binding-51ce10e/windows-canonical-b30c19a.xml",
+      "passed": 1047,
+      "tests": 1066,
+      "failures": 5,
+      "errors": 0,
+      "skipped": 14
+    },
+    "failures": [
+      "test_remote_conflict_dialog_lists_name_and_respects_choice[replace]",
+      "test_remote_conflict_dialog_lists_name_and_respects_choice[keep]",
+      "test_connections_open_mount_and_busy_eject",
+      "test_drive_type_change_at_publication_blocks_and_can_resume[False]",
+      "test_drive_type_change_at_publication_blocks_and_can_resume[True]"
+    ],
+    "fixture_fix": "adb1fdc",
+    "targeted_followup": {
+      "path_local": "build/qa-mount-binding-be72f5e/canonical-affected-followup.xml",
+      "passed": 9,
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "outstanding": "Repeat the account-switch case with distinct dedicated live provider accounts and writable test data."
+}
