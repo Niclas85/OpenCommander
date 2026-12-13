@@ -458,6 +458,7 @@ class Pane(QFrame):
         self.directory, self.archive, self.prefix = Path(directory), None, ''
         self.navigation, self.nav_index = [], -1
         self.generation = 0
+        self.thumbnail_relist_attempted = set()
         self.load_cancel = threading.Event()
         self.cloud_fallback_timer = QTimer(self)
         self.cloud_fallback_timer.setSingleShot(True)
@@ -836,6 +837,7 @@ class Pane(QFrame):
             return
         if not automatic:
             self.cloud_retry_count = 0
+            self.thumbnail_relist_attempted.clear()
         self.main.thumbnails.cancel_remote(self)
         self.load_cancel.set()
         self.load_cancel = threading.Event()
@@ -912,14 +914,22 @@ class Pane(QFrame):
                         entry.thumbnail_version = versions.get(name, listing_version)
             elif windows_network and rows and not cancel.is_set():
                 from .operations import windows_smb_share
+                from .windows_native import thumbnail_versions
                 share = windows_smb_share(directory)
                 if share:
                     # A drive mapped to a subdirectory and the UNC root share the same lane.
                     share = Path(share).drive.casefold()
                     listing_version = ('smb-listing', time.monotonic_ns())
-                    for entry in rows:
+                    images = {entry.name: entry for entry in rows if not (entry.directory or entry.error)
+                              and media_kind(entry.name) == 'image'}
+                    try:
+                        versions = thumbnail_versions(directory, images, cancel, smb=True) if images else {}
+                    except OSError:
+                        versions = {}
+                    for name, entry in images.items():
                         entry.thumbnail_share = share
                         entry.thumbnail_version = listing_version
+                        entry.thumbnail_snapshot = versions.get(name, ())
             return rows
         task = Task(work)
         def done(entries, error):

@@ -8,6 +8,64 @@ class DownloadLimitExceeded(ValueError):
     pass
 
 
+class DownloadSourceChanged(ValueError):
+    pass
+
+
+def smb_open(source):
+    if not __package__:
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from opencommander.operations import SafetyError
+    from opencommander.platform_support import native_path
+    from opencommander.windows_native import open_regular
+
+    try:
+        return open_regular(native_path(source), os.O_RDONLY, uncached=True)
+    except (FileNotFoundError, SafetyError):
+        raise DownloadSourceChanged from None
+
+
+def fetch_smb_thumbnail(request, report):
+    fd = smb_open(request['source'])
+    from opencommander.windows_native import smb_thumbnail_stamp, uncached_blocks
+
+    try:
+        initial = smb_thumbnail_stamp(fd)
+        limit = request['limit']
+        if initial[2] > limit:
+            raise DownloadLimitExceeded
+        listed = request['thumbnail']
+        # Write/change timestamps may settle at first open. Start the read with
+        # the opened file's version as long as identity and length still match.
+        if initial[2] != listed['size'] or (listed['snapshot'] and list(initial[:3]) != listed['snapshot'][:3]):
+            raise DownloadSourceChanged
+        transferred = 0
+        with open(request['target'], 'xb') as out:
+            os.chmod(request['target'], 0o600)
+            for block in uncached_blocks(fd):
+                transferred += len(block)
+                if transferred > limit:
+                    raise DownloadLimitExceeded
+                out.write(block)
+                report(transferred)
+        if transferred != initial[2] or smb_thumbnail_stamp(fd) != initial:
+            raise DownloadSourceChanged
+        return transferred, initial
+    finally:
+        os.close(fd)
+
+
+def verify_smb_thumbnail(source, snapshot):
+    fd = smb_open(source)
+    from opencommander.windows_native import smb_thumbnail_stamp
+
+    try:
+        if list(smb_thumbnail_stamp(fd)) != snapshot:
+            raise DownloadSourceChanged
+    finally:
+        os.close(fd)
+
+
 def fetch(source, target, limit, report):
     transferred = 0
     with open(source, 'rb') as inp, open(target, 'xb') as out:
@@ -37,10 +95,21 @@ if __name__ == '__main__':
     def report(count):
         print(json.dumps({'bytes': count}), flush=True)
     try:
-        count = fetch(request['source'], request['target'], request['limit'], report)
-        print(json.dumps({'done': True, 'bytes': count}), flush=True)
+        if 'verify-thumbnail' in request:
+            verify_smb_thumbnail(request['source'], request['verify-thumbnail'])
+            result = {'done': True}
+        elif 'thumbnail' in request:
+            count, snapshot = fetch_smb_thumbnail(request, report)
+            result = {'done': True, 'bytes': count, 'snapshot': snapshot}
+        else:
+            count = fetch(request['source'], request['target'], request['limit'], report)
+            result = {'done': True, 'bytes': count}
+        print(json.dumps(result), flush=True)
     except DownloadLimitExceeded:
         print(json.dumps({'reason': 'too-large'}), flush=True)
+        sys.exit(1)
+    except DownloadSourceChanged:
+        print(json.dumps({'reason': 'source-changed'}), flush=True)
         sys.exit(1)
     except Exception:
         # Never echo provider errors which could contain credentials.

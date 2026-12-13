@@ -145,6 +145,56 @@ def test_online_text_prefix_is_bounded_and_does_not_stage_a_copy(tmp_path):
     assert path.read_bytes() == payload
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows SMB file verification')
+@pytest.mark.parametrize('change', ['replaced', 'grew', 'during-decode'])
+def test_smb_thumbnail_rejects_replacement_and_changes_around_decode(tmp_path, monkeypatch, change):
+    from threading import Event
+    from opencommander import media
+    from opencommander.filesystem import Entry
+    from opencommander.windows_native import open_regular, smb_thumbnail_stamp
+
+    def make_image(path, color):
+        picture = QImage(32, 32, QImage.Format_RGB32)
+        picture.fill(QColor(color))
+        assert picture.save(str(path))
+
+    source, replacement = tmp_path / 'Red.bmp', tmp_path / 'Blue.bmp'
+    make_image(source, 'red')
+    make_image(replacement, 'blue')
+    fd = open_regular(source, os.O_RDONLY, uncached=True)
+    try:
+        snapshot = smb_thumbnail_stamp(fd)
+    finally:
+        os.close(fd)
+    entry = Entry(source.name, source, False, source.stat().st_size,
+                  thumbnail_share=r'\\server\share', thumbnail_snapshot=snapshot)
+    monkeypatch.setattr(media, 'ONLINE_THUMBNAIL_LIMIT', 1024**2)
+    decoder = media.read_image
+    staged = []
+
+    def decode(path, size):
+        staged.append(path)
+        image = decoder(path, size)
+        assert image.pixelColor(0, 0).name() == '#ff0000'
+        source.write_bytes(replacement.read_bytes())
+        return image
+
+    if change == 'replaced':
+        replacement.replace(source)
+    elif change == 'grew':
+        with source.open('ab') as stream:
+            stream.truncate(1024**2 + 1)
+    monkeypatch.setattr(media, 'read_image', decode)
+    if change == 'grew':
+        with pytest.raises(ValueError, match='Online media too large'):
+            media.online_image(entry, QSize(96, 64), Event())
+    else:
+        with pytest.raises(media.OnlineSourceChanged):
+            media.online_image(entry, QSize(96, 64), Event())
+    assert len(staged) == int(change == 'during-decode')
+    assert all(not path.parent.exists() for path in staged)
+
+
 def test_online_text_prefix_times_out_during_a_blocked_read(tmp_path, monkeypatch):
     import threading
     from opencommander import media

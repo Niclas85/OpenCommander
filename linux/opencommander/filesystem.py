@@ -22,6 +22,7 @@ class Entry:
     provider_version: tuple = ()
     thumbnail_version: tuple = ()
     thumbnail_share: str = ''
+    thumbnail_snapshot: tuple = ()
 
 
 def listing(directory: Path, hidden=False, cancel=None):

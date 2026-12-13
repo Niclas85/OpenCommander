@@ -907,6 +907,8 @@ def test_windows_smb_thumbnail_keeps_one_slot_and_leaves_local_pool_free(window,
     from opencommander import media
     from opencommander.filesystem import Entry
 
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
     left, right = window.panes
     left.remote = True
     share = r'\\server\share'

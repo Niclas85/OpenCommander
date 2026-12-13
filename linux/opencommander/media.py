@@ -25,6 +25,11 @@ ONLINE_IDLE_TIMEOUT = 30
 ONLINE_TEXT_TIMEOUT = 15
 ONLINE_TIMEOUT_MESSAGE = 'Online-Medium: Zeitüberschreitung / Online media timed out'
 
+
+class OnlineSourceChanged(ValueError):
+    pass
+
+
 IMAGES = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tif', '.tiff', '.svg', '.heic', '.avif'}
 VIDEOS = {'.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v', '.mpeg', '.mpg'}
 AUDIO = {'.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac', '.opus', '.wma'}
@@ -73,14 +78,17 @@ def read_online_prefix(path, limit):
     return result.stdout
 
 
-def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 1024**3, timeout=900):
+def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 1024**3, timeout=900,
+                    smb_thumbnail=False):
     """Isolate remote reads in a cancellable process; preserve the file suffix for playback."""
     limit_message = f'Online-Medium zu groß / Online media too large (limit {limit // 1024**2} MiB)'
     if entry.size > limit:
         raise ValueError(limit_message)
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
-    request = json.dumps(dict(source=str(entry.path), target=str(target), limit=limit))
+    request = dict(source=str(entry.path), target=str(target), limit=limit)
+    if smb_thumbnail:
+        request['thumbnail'] = dict(size=entry.size, snapshot=entry.thumbnail_snapshot)
     from .platform_support import helper_command
     command = helper_command('media_fetch')
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -101,7 +109,7 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
         reader = threading.Thread(target=read_progress, daemon=True)
         reader.start()
         try:
-            process.stdin.write(request.encode())
+            process.stdin.write(json.dumps(request).encode())
             process.stdin.close()
             result = {}
             while True:
@@ -119,6 +127,8 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
                 result = json.loads(line)
                 if result.get('reason') == 'too-large':
                     raise ValueError(limit_message)
+                if result.get('reason') == 'source-changed':
+                    raise OnlineSourceChanged
                 current = result.get('bytes')
                 if current is not None and current > count:
                     activity = now
@@ -128,11 +138,27 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
                 raise RuntimeError(result.get('error', 'Online media download failed'))
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
-            return target
+            return result['snapshot'] if smb_thumbnail else target
         finally:
             if process.poll() is None:
                 process.kill()
             reader.join()
+
+
+def verify_smb_thumbnail(path, snapshot):
+    from .platform_support import helper_command
+
+    request = json.dumps({'source': str(path), 'verify-thumbnail': snapshot}).encode()
+    try:
+        result = subprocess.run(helper_command('media_fetch'), input=request, capture_output=True,
+                                env=host_environment(), timeout=ONLINE_TEXT_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise TimeoutError(ONLINE_TIMEOUT_MESSAGE) from None
+    response = json.loads(result.stdout) if result.stdout else {}
+    if response.get('reason') == 'source-changed':
+        raise OnlineSourceChanged
+    if result.returncode or not response.get('done'):
+        raise OSError('SMB-Miniatur konnte nicht geprüft werden / Could not verify SMB thumbnail')
 
 
 def online_image(entry, size, cancel, report=lambda *_: None):
@@ -141,7 +167,15 @@ def online_image(entry, size, cancel, report=lambda *_: None):
     if entry.size > limit:
         raise ValueError(f'Online-Bild zu groß / Online image too large (limit {limit // 1024**2} MiB)')
     with tempfile.TemporaryDirectory(prefix='opencommander-image-') as temp:
-        target = download_online(entry, Path(temp) / 'image', cancel, report, limit=limit, timeout=180)
+        target = Path(temp) / 'image'
+        if entry.thumbnail_share and size.width() <= 96:
+            snapshot = download_online(entry, target, cancel, report, limit=limit, timeout=180, smb_thumbnail=True)
+            image = read_image(target, size)
+            if cancel.is_set():
+                raise RuntimeError('Abgebrochen / Cancelled')
+            verify_smb_thumbnail(entry.path, snapshot)
+            return image
+        target = download_online(entry, target, cancel, report, limit=limit, timeout=180)
         return read_image(target, size)
 
 
@@ -180,7 +214,9 @@ class ThumbnailCache:
             return None
         kind = media_kind(entry.name)
         remote = getattr(model.pane, 'remote', False)
+        share = entry.thumbnail_share if remote else ''
         if (entry.directory or entry.error or entry.member or kind not in ('image', 'video')
+                or (share and entry.link)
                 or (remote and (kind != 'image' or entry.size > ONLINE_THUMBNAIL_LIMIT))):
             return None
         key = self.key(entry)
@@ -193,7 +229,6 @@ class ThumbnailCache:
         # Only visible cells request icons; never queue an entire directory.
         if key in self.pending or (os.name != 'nt' and len(self.pending) >= 8):
             return None
-        share = entry.thumbnail_share if remote else ''
         if remote:
             if len(self.remote_jobs) >= 2 or (share and any(job[2] == share for job in self.remote_jobs.values())):
                 return None
@@ -203,6 +238,7 @@ class ThumbnailCache:
         self.pending.add(key)
         cancel = threading.Event()
         pane = model.pane
+        generation = getattr(pane, 'generation', None)
         if remote:
             self.remote_jobs[key] = (pane, cancel, share)
         task = Task(lambda: online_image(entry, QSize(96, 64), cancel,
@@ -219,6 +255,11 @@ class ThumbnailCache:
                 pane.thumbnail_status.clear()
             self.main.tasks.discard(task)
             if not cancel.is_set():
+                if (isinstance(error, OnlineSourceChanged) and generation == pane.generation
+                        and entry.path not in pane.thumbnail_relist_attempted):
+                    pane.thumbnail_relist_attempted.add(entry.path)
+                    pane.refresh(automatic=True)
+                    return
                 self.cache[key] = QIcon(QPixmap.fromImage(image)) if not error and not image.isNull() else None
                 if error:
                     self.failures[key] = time.monotonic() + 30

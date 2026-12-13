@@ -282,7 +282,7 @@ def local_directory_entries(directory, hidden=False, cancel=None):
 
 
 @native_errors
-def thumbnail_versions(directory, names, cancel):
+def thumbnail_versions(directory, names, cancel, *, smb=False):
     """Read file IDs and change times in batches, without opening individual images."""
     from ctypes import wintypes
     import win32con
@@ -290,14 +290,20 @@ def thumbnail_versions(directory, names, cancel):
     from winerror import ERROR_NO_MORE_FILES
     from .platform_support import native_path
 
+    fields = [('next_offset', wintypes.DWORD), ('index', wintypes.DWORD),
+              ('created', ctypes.c_int64), ('accessed', ctypes.c_int64),
+              ('written', ctypes.c_int64), ('changed', ctypes.c_int64),
+              ('size', ctypes.c_int64), ('allocation', ctypes.c_int64),
+              ('attributes', wintypes.DWORD), ('name_bytes', wintypes.DWORD),
+              ('ea_size', wintypes.DWORD)]
+
+    class FileIdBothDirInfo(ctypes.Structure):
+        _fields_ = fields + [('short_length', ctypes.c_byte), ('short_name', wintypes.WCHAR * 12),
+                             ('file_id', ctypes.c_uint64), ('name', wintypes.WCHAR)]
+
     class FileIdExtdDirInfo(ctypes.Structure):
-        _fields_ = [('next_offset', wintypes.DWORD), ('index', wintypes.DWORD),
-                    ('created', ctypes.c_int64), ('accessed', ctypes.c_int64),
-                    ('written', ctypes.c_int64), ('changed', ctypes.c_int64),
-                    ('size', ctypes.c_int64), ('allocation', ctypes.c_int64),
-                    ('attributes', wintypes.DWORD), ('name_bytes', wintypes.DWORD),
-                    ('ea_size', wintypes.DWORD), ('reparse_tag', wintypes.DWORD),
-                    ('file_id', ctypes.c_ubyte * 16), ('name', wintypes.WCHAR)]
+        _fields_ = fields + [('reparse_tag', wintypes.DWORD), ('file_id', ctypes.c_ubyte * 16),
+                             ('name', wintypes.WCHAR)]
 
     kernel = ctypes.WinDLL('kernel32', use_last_error=True)
     query = kernel.GetFileInformationByHandleEx
@@ -308,24 +314,27 @@ def thumbnail_versions(directory, names, cancel):
                                   None, win32con.OPEN_EXISTING, win32con.FILE_FLAG_BACKUP_SEMANTICS, None)
     try:
         volume = win32file.GetFileInformationByHandle(handle)[4]
+        info_class, info_type = (10, FileIdBothDirInfo) if smb else (19, FileIdExtdDirInfo)
         remaining = set(names)
         versions = {}
         buffer = ctypes.create_string_buffer(64 * 1024)
         while remaining and not cancel.is_set():
-            if not query(int(handle), 19, buffer, len(buffer)):  # FileIdExtdDirectoryInfo
+            if not query(int(handle), info_class, buffer, len(buffer)):
                 error = ctypes.get_last_error()
                 if error == ERROR_NO_MORE_FILES:
                     break
                 raise ctypes.WinError(error)
             offset = 0
             while True:
-                row = FileIdExtdDirInfo.from_buffer(buffer, offset)
-                name = ctypes.wstring_at(ctypes.addressof(row) + FileIdExtdDirInfo.name.offset,
+                row = info_type.from_buffer(buffer, offset)
+                name = ctypes.wstring_at(ctypes.addressof(row) + info_type.name.offset,
                                          row.name_bytes // ctypes.sizeof(wintypes.WCHAR))
                 if name in remaining:
                     remaining.remove(name)
                     # A reparse point identifies the link, not its visible target.
-                    if not row.reparse_tag and row.changed and any(row.file_id):
+                    if smb and not row.attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT and row.file_id:
+                        versions[name] = (row.file_id, row.created, row.size, row.changed, row.written)
+                    elif not smb and not row.reparse_tag and row.changed and any(row.file_id):
                         versions[name] = (volume, bytes(row.file_id), row.created, row.changed)
                 if not row.next_offset:
                     break
@@ -433,52 +442,82 @@ def open_regular(path, flags, *, uncached=False):
         handle.Close()
 
 
-def uncached_digest(path, initial, check):
-    """Hash a newly opened payload without reusing cached SMB data."""
+def smb_thumbnail_stamp(fd):
+    """Read the identity and version from the open SMB file itself."""
     from ctypes import wintypes
-    from hashlib import sha256
+    import msvcrt
+    import win32file
+
+    class BasicInfo(ctypes.Structure):
+        _fields_ = [('created', ctypes.c_int64), ('accessed', ctypes.c_int64), ('written', ctypes.c_int64),
+                    ('changed', ctypes.c_int64), ('attributes', wintypes.DWORD)]
+
+    handle = msvcrt.get_osfhandle(fd)
+    query = ctypes.WinDLL('kernel32', use_last_error=True).GetFileInformationByHandleEx
+    query.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    query.restype = wintypes.BOOL
+    data = BasicInfo()
+    if not query(handle, 0, ctypes.byref(data), ctypes.sizeof(data)):  # FileBasicInfo
+        raise ctypes.WinError(ctypes.get_last_error())
+    info = win32file.GetFileInformationByHandle(handle)
+    identity = (info[8] & 0xffffffff) << 32 | (info[9] & 0xffffffff)
+    return identity, data.created, (info[5] << 32) | info[6], data.changed, data.written
+
+
+def uncached_blocks(fd, check=None):
+    """Read an unbuffered handle into a sector-aligned buffer."""
+    from ctypes import wintypes
     import mmap
     import msvcrt
     from winerror import ERROR_HANDLE_EOF
-    from .operations import SafetyError
 
     read = ctypes.WinDLL('kernel32', use_last_error=True).ReadFile
     read.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD,
                      ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
     read.restype = wintypes.BOOL
     block_size = 1024 * 1024
+    handle = msvcrt.get_osfhandle(fd)
+    with mmap.mmap(-1, block_size) as buffer:
+        address = ctypes.addressof(ctypes.c_char.from_buffer(buffer))
+        size = wintypes.DWORD()
+        while True:
+            if check:
+                check()
+            if not read(handle, address, block_size, ctypes.byref(size), None):
+                error = ctypes.get_last_error()
+                if error != ERROR_HANDLE_EOF:
+                    raise ctypes.WinError(error)
+                return
+            if size.value:
+                yield buffer[:size.value]
+            if size.value < block_size:
+                return
+
+
+def uncached_digest(path, initial, check):
+    """Hash a newly opened payload without reusing cached SMB data."""
+    from hashlib import sha256
+    from .operations import SafetyError
+
     digest = sha256()
     count = 0
     if check:
         check()
-    with mmap.mmap(-1, block_size) as buffer:
-        address = ctypes.addressof(ctypes.c_char.from_buffer(buffer))
-        fd = open_regular(path, os.O_RDONLY, uncached=True)
-        try:
-            opened = os.fstat(fd)
-            if not os.path.samestat(initial, opened) or (opened.st_size, opened.st_mtime_ns) != (
-                    initial.st_size, initial.st_mtime_ns):
-                raise SafetyError(f'File changed while opening uncached verification: {path}')
-            handle = msvcrt.get_osfhandle(fd)
-            size = wintypes.DWORD()
-            while True:
-                if check:
-                    check()
-                if not read(handle, address, block_size, ctypes.byref(size), None):
-                    error = ctypes.get_last_error()
-                    if error != ERROR_HANDLE_EOF:
-                        raise ctypes.WinError(error)
-                    break
-                count += size.value
-                digest.update(buffer[:size.value])
-                if size.value < block_size:
-                    break
-            if check:
-                check()
-            if count != initial.st_size:
-                raise SafetyError(f'File size changed during uncached verification: {path}')
-        finally:
-            os.close(fd)
+    fd = open_regular(path, os.O_RDONLY, uncached=True)
+    try:
+        opened = os.fstat(fd)
+        if not os.path.samestat(initial, opened) or (opened.st_size, opened.st_mtime_ns) != (
+                initial.st_size, initial.st_mtime_ns):
+            raise SafetyError(f'File changed while opening uncached verification: {path}')
+        for block in uncached_blocks(fd, check):
+            count += len(block)
+            digest.update(block)
+        if check:
+            check()
+        if count != initial.st_size:
+            raise SafetyError(f'File size changed during uncached verification: {path}')
+    finally:
+        os.close(fd)
     return digest.hexdigest()
 
 
