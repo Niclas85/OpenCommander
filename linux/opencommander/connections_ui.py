@@ -25,14 +25,7 @@ from .places_ui import local_provider_kind, provider_icon
 
 
 GROUP_ROLE = Qt.UserRole + 1
-GROUPS = {
-    'online': ('Online-Konten', 'Online accounts'),
-    'synced': ('Synchronisierte Ordner', 'Synced folders'),
-    'devices': ('Mobile Geräte', 'Mobile devices'),
-    'volumes': ('Laufwerke', 'Drives'),
-    'unmounted': ('Nicht eingebundene Laufwerke', 'Unmounted drives'),
-    'servers': ('Server', 'Servers'),
-}
+GROUPS = ('online', 'synced', 'devices', 'volumes', 'unmounted', 'servers')
 
 
 def connection_group(location):
@@ -96,35 +89,31 @@ class ConnectionsDialog(QDialog):
         self.check_cancel = None
         self.queued_smb_server = None
         self.rendered = None
-        self.setWindowTitle(self.t('Verbindungen', 'Connections'))
         size_desktop_dialog(self, 660, 580)
         layout = QVBoxLayout(self)
         header = ActionRow()
-        new_connection = QPushButton(self.t('Neue Verbindung', 'New connection'))
-        new_connection.setObjectName('addConnection')
-        menu = QMenu(new_connection)
+        self.new_connection = QPushButton()
+        self.new_connection.setObjectName('addConnection')
+        menu = QMenu(self.new_connection)
         for label, kind in PROVIDERS:
             menu.addAction(label, partial(self.start_new, kind))
         menu.addSeparator()
-        menu.addAction(self.t('Mit Server verbinden …', 'Connect to Server …'), self.focus_server_address)
+        self.server_action = menu.addAction('', self.focus_server_address)
         if os.name != 'nt':
             menu.addSeparator()
             menu.addAction(self.t('Linux-Online-Konten öffnen', 'Open Linux Online Accounts'), self.accounts)
-        new_connection.setMenu(menu)
-        header.addWidget(new_connection)
-        refresh_button = QPushButton(self.t('Aktualisieren', 'Refresh'))
-        refresh_button.clicked.connect(self.refresh)
-        header.addWidget(refresh_button)
-        done_button = QPushButton(self.t('Fertig', 'Done'))
-        done_button.clicked.connect(self.close)
-        header.addWidget(done_button)
+        self.new_connection.setMenu(menu)
+        header.addWidget(self.new_connection)
+        self.refresh_button = QPushButton()
+        self.refresh_button.clicked.connect(self.refresh)
+        header.addWidget(self.refresh_button)
+        self.done_button = QPushButton()
+        self.done_button.clicked.connect(self.close)
+        header.addWidget(self.done_button)
         layout.addLayout(header)
         self.search = QLineEdit()
-        self.search.setPlaceholderText(self.t('Verbindungen filtern …', 'Filter connections …'))
-        self.search.setAccessibleName(self.t('Verbindungen filtern', 'Filter connections'))
         layout.addWidget(self.search)
         self.items = QListWidget()
-        self.items.setAccessibleName(self.t('Verbindungen', 'Connections'))
         self.items.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.items.setIconSize(QSize(22, 22))
         self.items.setItemDelegate(ConnectionRows(self.items))
@@ -137,11 +126,11 @@ class ConnectionsDialog(QDialog):
         self.connection_actions = QWidget()
         row = ActionRow()
         self.connection_actions.setLayout(row)
-        self.open_button = QPushButton(self.t('Öffnen / Einbinden', 'Open / Mount'))
+        self.open_button = QPushButton()
         self.open_button.clicked.connect(self.open_selected)
-        self.repair_button = QPushButton(self.t('Erneut anmelden …', 'Sign in again …'))
+        self.repair_button = QPushButton()
         self.repair_button.clicked.connect(self.repair_selected)
-        self.disconnect_button = QPushButton(self.t('Trennen / Auswerfen', 'Disconnect / Eject'))
+        self.disconnect_button = QPushButton()
         self.disconnect_button.clicked.connect(self.disconnect)
         self.edit_button = QPushButton(self.t('Ort bearbeiten …', 'Edit location …'))
         self.edit_button.clicked.connect(self.edit_selected)
@@ -149,7 +138,7 @@ class ConnectionsDialog(QDialog):
             row.addWidget(button)
         self.items.currentItemChanged.connect(self.update_actions)
         layout.addWidget(self.connection_actions)
-        self.server_toggle = QPushButton(self.t('Mit Server verbinden …', 'Connect to Server …'))
+        self.server_toggle = QPushButton()
         self.server_toggle.setCheckable(True)
         layout.addWidget(self.server_toggle, alignment=Qt.AlignLeft)
         self.server_scroll = QScrollArea()
@@ -164,7 +153,6 @@ class ConnectionsDialog(QDialog):
         layout.addWidget(self.server_scroll, 1)
         server_row = QHBoxLayout()
         self.protocol = QComboBox()
-        self.protocol.setAccessibleName(self.t('Protokoll', 'Protocol'))
         self.protocol.addItem('SMB', 'smb')
         self.protocol.addItem('WebDAV (HTTPS)', 'davs')
         if os.name != 'nt':
@@ -175,7 +163,7 @@ class ConnectionsDialog(QDialog):
             self.protocol.addItem('AFP', 'afp')
         server_row.addWidget(self.protocol)
         self.address = QLineEdit()
-        self.address.setAccessibleName(self.t('Serveradresse', 'Server address'))
+        self.address.setLayoutDirection(Qt.LeftToRight)
         self.address.setPlaceholderText(self.t('IP-Adresse, Domain oder vollständige URL',
                                                'IP address, domain or full URL'))
         self.address.returnPressed.connect(self.connect_network)
@@ -187,16 +175,20 @@ class ConnectionsDialog(QDialog):
         self.shares.hide()
         server_row.addWidget(self.shares)
         server_layout.addLayout(server_row)
+        self.server_actions = QWidget()
+        server_actions = ActionRow(align_right=True)
+        self.server_actions.setLayout(server_actions)
+        self.system_webdav = QPushButton()
+        self.system_webdav.clicked.connect(lambda: self.connect_network(system_webdav=True))
+        server_actions.addWidget(self.system_webdav)
         self.connect_button = QPushButton()
         self.connect_button.clicked.connect(self.connect_network)
-        layout.addWidget(self.connect_button, alignment=Qt.AlignRight)
-        self.connect_button.hide()
+        server_actions.addWidget(self.connect_button)
+        layout.addWidget(self.server_actions)
+        self.server_actions.hide()
         self.remember = QCheckBox(self.t('SMB-Freigabe unter Orte speichern', 'Save the SMB share in Locations'))
         self.remember.setChecked(True)
         server_layout.addWidget(self.remember)
-        self.webdav_login = QPushButton(self.t('WebDAV-Anmeldung in OpenCommander …', 'WebDAV sign-in in OpenCommander …'))
-        self.webdav_login.clicked.connect(self.open_webdav_setup)
-        server_layout.addWidget(self.webdav_login)
         self.smb_login = QCheckBox(self.t('Zugangsdaten in OpenCommander eingeben', 'Enter credentials in OpenCommander'))
         server_layout.addWidget(self.smb_login)
         self.smb_fields = QWidget()
@@ -208,9 +200,9 @@ class ConnectionsDialog(QDialog):
         self.smb_password.setEchoMode(QLineEdit.Password)
         self.smb_store_secret = QCheckBox(self.t('Passwort im Desktop-Schlüsselbund speichern',
                                                 'Save password in the desktop keyring'))
-        login_form.addRow(self.t('Benutzername', 'Username'), self.smb_user)
+        login_form.addRow(QLabel(), self.smb_user)
         login_form.addRow(self.t('Arbeitsgruppe oder Domäne (optional)', 'Workgroup or domain (optional)'), self.smb_domain)
-        login_form.addRow(self.t('Passwort', 'Password'), self.smb_password)
+        login_form.addRow(QLabel(), self.smb_password)
         login_form.addRow(self.smb_store_secret)
         server_layout.addWidget(self.smb_fields)
         server_layout.addStretch()
@@ -246,11 +238,31 @@ class ConnectionsDialog(QDialog):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.refresh_devices)
         self.timer.start(5000)
-        self.render()
+        self.retranslate()
         self.work(integrations.invoke, self.populate)
 
     def t(self, de, en):
         return de if self.main.language == 'de' else en
+
+    def retranslate(self):
+        tr = self.main.tr_key
+        self.setLayoutDirection(self.main.layoutDirection())
+        self.setWindowTitle(tr('connection_title'))
+        for control, key in ((self.new_connection, 'connection_add'), (self.refresh_button, 'refresh'),
+                             (self.done_button, 'settings_close'), (self.server_action, 'connection_server'),
+                             (self.repair_button, 'connection_repair'), (self.disconnect_button, 'connection_eject'),
+                             (self.system_webdav, 'connection_system_webdav')):
+            control.setText(tr(key))
+        self.update_server_toggle()
+        self.search.setPlaceholderText(tr('connection_filter') + ' …')
+        self.search.setAccessibleName(tr('connection_filter'))
+        self.items.setAccessibleName(tr('connection_title'))
+        self.address.setAccessibleName(tr('connection_address'))
+        self.protocol.setAccessibleName(tr('connection_protocol'))
+        for field, key in ((self.smb_user, 'connection_user'), (self.smb_password, 'connection_password')):
+            self.smb_fields.layout().labelForField(field).setText(tr(key))
+        self.update_connect_button(self.current_server_uri())
+        self.render()
 
     def keyPressEvent(self, event):
         if (event.key() == Qt.Key_Escape and self.server_toggle.isChecked() and self.focusWidget() and
@@ -284,14 +296,16 @@ class ConnectionsDialog(QDialog):
         for widget in (self.search, self.items, self.connection_actions):
             widget.setVisible(not visible)
         self.server_scroll.setVisible(visible)
-        self.connect_button.setVisible(visible)
-        self.server_toggle.setText(self.t('Zurück zu Verbindungen', 'Back to connections') if visible else
-                                   self.t('Mit Server verbinden …', 'Connect to Server …'))
+        self.server_actions.setVisible(visible)
+        self.update_server_toggle()
         if visible:
             self.address.setFocus()
         else:
             self.smb_password.clear()
             self.smb_store_secret.setChecked(False)
+
+    def update_server_toggle(self):
+        self.server_toggle.setText(self.main.tr_key('connection_back' if self.server_toggle.isChecked() else 'connection_server'))
 
     def focus_search(self):
         self.server_toggle.setChecked(False)
@@ -311,7 +325,7 @@ class ConnectionsDialog(QDialog):
             if item.data(Qt.UserRole) is None:
                 sections.append(item)
                 continue
-            value = (item.text() + ' ' + self.t(*GROUPS[group])).casefold()
+            value = (item.text() + ' ' + self.main.tr_key('connection_group_' + group)).casefold()
             item.setHidden(not all(term in value for term in terms))
             if not item.isHidden():
                 matching_groups.add(group)
@@ -447,16 +461,16 @@ class ConnectionsDialog(QDialog):
                                       path=str(path), mounted=True, unmount=False, eject=False, state='local',
                                       sync_provider=local_provider_kind(path) or 'cloud'))
                 listed_paths.add(str(path))
-        rendered = (locations, self.cloud_states.copy())
+        rendered = (locations, self.cloud_states.copy(), self.main.language)
         if self.rendered == rendered:
             return
         self.rendered = rendered
-        states = {'checking': ('Wird geprüft …', 'Checking …'), 'active': ('Aktiv', 'Active'),
-                  'repair': ('Anmeldung erforderlich', 'Sign-in required'),
-                  'unavailable': ('Nicht erreichbar', 'Unavailable'),
-                  'local': ('Lokal verfügbar', 'Available locally'),
-                  'setup': ('Nicht verbunden · Verbinden', 'Not connected · Connect'),
-                  'mounted': ('Eingebunden', 'Mounted'), 'disconnected': ('Getrennt', 'Disconnected')}
+        tr = self.main.tr_key
+        states = {'checking': tr('connection_checking'), 'active': tr('connection_active'),
+                  'repair': tr('connection_needs_login'), 'unavailable': tr('connection_unavailable'),
+                  'local': self.t('Lokal verfügbar', 'Available locally'),
+                  'setup': f'{tr("connection_setup")} · {tr("connection_connect")}',
+                  'mounted': tr('connection_mounted'), 'disconnected': tr('connection_offline')}
         previous = self.selected()
         self.items.clear()
         grouped = {group: [] for group in GROUPS}
@@ -465,7 +479,7 @@ class ConnectionsDialog(QDialog):
         for group, rows in grouped.items():
             if not rows:
                 continue
-            section = QListWidgetItem(self.t(*GROUPS[group]))
+            section = QListWidgetItem(tr('connection_group_' + group))
             section.setFlags(Qt.NoItemFlags)
             section.setSizeHint(QSize(1, 23))
             font = section.font()
@@ -477,7 +491,7 @@ class ConnectionsDialog(QDialog):
                 state = self.cloud_states.get(location['id']) if location.get('profile') and not location.get('external') else None
                 state = state or location.get('state') or ('mounted' if location['mounted'] and location['path'] else
                                   'unavailable' if location['mounted'] else 'disconnected')
-                suffix = self.t(*states[state])
+                suffix = states[state]
                 if mount_message := integrations.ntfs_mount_message(location, self.main.language):
                     suffix += ' · ' + mount_message
                 detail = location.get('smb_uri') or location['path']
@@ -510,8 +524,13 @@ class ConnectionsDialog(QDialog):
     def update_actions(self):
         selected = self.selected() or {}
         self.open_button.setEnabled(bool(selected))
-        self.open_button.setText(self.t('Verbinden', 'Connect') if selected.get('setup_kind') else
-                                 self.t('Öffnen / Einbinden', 'Open / Mount'))
+        if selected.get('setup_kind'):
+            action = 'connection_connect'
+        elif selected and not (selected.get('mounted') or selected.get('profile') or selected.get('smb_uri')):
+            action = 'connection_mount'
+        else:
+            action = 'connection_open'
+        self.open_button.setText(self.main.tr_key(action))
         self.repair_button.setEnabled(bool(selected.get('profile')) and not selected.get('external'))
         self.disconnect_button.setEnabled(bool(selected.get('eject') or selected.get('unmount')))
         smb = self.selected_smb_uri(selected)
@@ -586,12 +605,9 @@ class ConnectionsDialog(QDialog):
     def network_form_changed(self):
         self.shares.clear()
         self.shares.hide()
-        try:
-            uri = integrations.network_address(self.address.text(), self.protocol.currentData())
-        except ValueError:
-            uri = ''
+        uri = self.current_server_uri()
         address = urlsplit(uri)
-        self.webdav_login.setVisible(os.name != 'nt' and address.scheme in ('dav', 'davs'))
+        self.system_webdav.setVisible(os.name != 'nt' and address.scheme in ('dav', 'davs'))
         smb = os.name != 'nt' and address.scheme == 'smb'
         endpoint = (address.hostname, address.port or 445) if smb else None
         if endpoint != self.smb_endpoint or not self.smb_login.isChecked():
@@ -600,11 +616,23 @@ class ConnectionsDialog(QDialog):
         self.smb_endpoint = endpoint
         self.smb_login.setVisible(smb)
         self.smb_fields.setVisible(smb and self.smb_login.isChecked())
-        browse = os.name != 'nt' and uri and integrations.is_smb_server(uri)
         self.remember.setVisible(os.name != 'nt' and bool(uri and smb_location(uri)))
-        label = (self.t('Freigaben durchsuchen', 'Browse shares') if browse else
-                 self.t('FTPS-Anmeldung …', 'FTPS sign-in …') if address.scheme == 'ftps' else
-                 self.t('Serveranmeldung …', 'Server sign-in …') if address.scheme in ('sftp', 'ftp') else
+        self.update_connect_button(uri)
+
+    def current_server_uri(self):
+        try:
+            return integrations.network_address(self.address.text(), self.protocol.currentData())
+        except ValueError:
+            return ''
+
+    def update_connect_button(self, uri):
+        scheme = urlsplit(uri).scheme or self.protocol.currentData()
+        native = os.name != 'nt'
+        label = (self.t('Freigabe verbinden', 'Connect share') if self.shares.count() else
+                 self.t('Freigaben durchsuchen', 'Browse shares') if native and uri and integrations.is_smb_server(uri) else
+                 self.main.tr_key('connection_connect') + ' …' if native and scheme in ('dav', 'davs') else
+                 self.t('FTPS-Anmeldung …', 'FTPS sign-in …') if scheme == 'ftps' else
+                 self.t('Serveranmeldung …', 'Server sign-in …') if scheme in ('sftp', 'ftp') else
                  self.t('Netzlaufwerk verbinden', 'Connect network location'))
         self.connect_button.setText(label)
 
@@ -613,14 +641,18 @@ class ConnectionsDialog(QDialog):
         self.smb_store_secret.setChecked(False)
         self.network_form_changed()
 
-    def open_webdav_setup(self):
-        if self.pending or self.main.closing:
+    def open_webdav_setup(self, uri):
+        address = urlsplit(uri)
+        if address.username is not None:
+            self.status.setText(self.main.tr_key('connection_webdav_invalid'))
+            self.address.setFocus()
             return
         self.main.online_locations()
         dialog = self.main.online_dialog
         if not dialog.pending:
             dialog.start_new('webdav')
-            dialog.server_form.host.setText(self.address.text().strip())
+            url = address._replace(scheme='https' if address.scheme == 'davs' else 'http').geturl()
+            dialog.server_form.host.setText(url)
             dialog.activateWindow()
             dialog.server_form.user.setFocus()
 
@@ -659,7 +691,7 @@ class ConnectionsDialog(QDialog):
             if self.isVisible() and self.protocol.currentData() == 'smb' and self.address.text() == uri:
                 self.connect_network()
 
-    def connect_network(self):
+    def connect_network(self, *, system_webdav=False):
         if self.pending or self.main.closing:
             return
         try:
@@ -667,7 +699,11 @@ class ConnectionsDialog(QDialog):
         except ValueError as error:
             self.status.setText(str(error))
             return
-        if urlsplit(uri).scheme in server_connections.DEFAULT_PORTS:
+        scheme = urlsplit(uri).scheme
+        if os.name != 'nt' and scheme in ('dav', 'davs') and not system_webdav:
+            self.open_webdav_setup(uri)
+            return
+        if scheme in server_connections.DEFAULT_PORTS:
             self.open_server_setup(uri)
             return
         if os.name != 'nt':
@@ -709,7 +745,7 @@ class ConnectionsDialog(QDialog):
             self.shares.addItem(name, uri)
         if self.shares.count():
             self.shares.show()
-            self.connect_button.setText(self.t('Freigabe verbinden', 'Connect share'))
+            self.update_connect_button(server)
             self.status.setText(self.t('Freigabe auswählen und verbinden.', 'Select a share to connect.'))
             self.shares.setFocus()
         else:

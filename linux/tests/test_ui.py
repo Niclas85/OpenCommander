@@ -2669,7 +2669,7 @@ def test_connections_open_mount_and_busy_eject(window, app, monkeypatch, tmp_pat
     assert ('connect' if os.name == 'nt' else 'browse-shares', 'smb://192.168.0.22') in calls
     dialog.protocol.setCurrentIndex(dialog.protocol.findData('davs'))
     dialog.address.setText('https://example.org/dav/')
-    dialog.connect_network()
+    dialog.connect_network(system_webdav=True)
     wait(app, lambda: not dialog.pending)
     assert ('connect' if os.name == 'nt' else 'connect-location', 'davs://example.org/dav/') in calls
     dialog.close()
@@ -2872,9 +2872,11 @@ def test_connections_webdav_mount_result(window, app, monkeypatch, tmp_path, pat
     dialog = window.connections_dialog
     wait(app, lambda: not dialog.pending)
     previous = window.active.directory
+    dialog.focus_server_address()
     dialog.protocol.setCurrentIndex(dialog.protocol.findData('davs'))
     dialog.address.setText('https://dav.example.org/team/')
-    dialog.connect_button.click()
+    assert dialog.system_webdav.isVisible()
+    dialog.system_webdav.click()
     wait(app, lambda: not dialog.pending)
     assert calls[-1] == ('connect-location', 'davs://dav.example.org/team/')
     assert window.active.directory == (root if path_available else previous)
@@ -3065,9 +3067,9 @@ def test_managed_webdav_signup_verifies_credentials_before_saving(window, app, m
     wait(app, lambda: not connections.pending)
     connections.focus_server_address()
     connections.protocol.setCurrentIndex(connections.protocol.findData('davs'))
-    connections.address.setText(endpoint.rstrip('/'))
-    assert connections.webdav_login.isVisible()
-    connections.webdav_login.click()
+    connections.address.setText(endpoint.removeprefix('https://').rstrip('/'))
+    assert connections.system_webdav.isVisible()
+    connections.connect_button.click()
     dialog = window.online_dialog
     form = dialog.server_form
     assert dialog.provider.currentData() == 'webdav' and form.host.text() == endpoint.rstrip('/')
@@ -3077,9 +3079,14 @@ def test_managed_webdav_signup_verifies_credentials_before_saving(window, app, m
     assert form.user.isEnabled() == (mode == 'password')
     form.secret.setText(wrong)
     form.remember.setChecked(True)
+    if mode == 'token':
+        window.change_language('fr')
+        assert dialog.next_button.text() == 'Connecter'
+        assert form.layout().labelForField(form.secret).text() == 'Jeton d’accès'
+        assert form.mode.currentData() == 'token' and form.secret.text() == wrong and form.remember.isChecked()
     dialog.next_button.click()
     wait(app, lambda: not dialog.pending)
-    assert 'WebDAV access denied' in dialog.status.text()
+    assert dialog.status.text() == window.tr_key('connection_webdav_auth')
     assert calls == [('verify', wrong)]
     assert not window.online_profiles and not dialog.config.read_text()
 
@@ -3117,6 +3124,14 @@ def test_managed_webdav_signup_verifies_credentials_before_saving(window, app, m
         assert len(window.online_profiles) == 2
         assert window.online_profiles[0] == profile
         assert window.online_profiles[1]['id'] != profile['id']
+
+    saved_profiles = window.online_profiles.copy()
+    dialog.start_new('webdav')
+    dialog.show()
+    form.secret.setText(wrong)
+    dialog.cancel_button.click()
+    assert not dialog.isVisible() and not form.secret.text()
+    assert window.online_profiles == saved_profiles
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='Managed WebDAV is enabled on Linux')
@@ -3204,7 +3219,7 @@ extendedKeyUsage=serverAuth
             connections.focus_server_address()
             connections.protocol.setCurrentIndex(connections.protocol.findData('davs'))
             connections.address.setText(url)
-            connections.webdav_login.click()
+            QTest.keyClick(connections.address, Qt.Key_Return)
             dialog = window.online_dialog
             form = dialog.server_form
             assert form.ca_row.isVisible()
@@ -3213,21 +3228,21 @@ extendedKeyUsage=serverAuth
             form.secret.setText(password)
             dialog.next_button.click()
             wait(app, lambda: not dialog.pending)
-            assert 'Could not verify the WebDAV certificate' in dialog.status.text()
+            assert dialog.status.text() == window.tr_key('connection_webdav_tls')
             assert not window.online_profiles
             form.ca_certificate.setText(str(cert))
             form.host.setText(url.replace('127.0.0.1', 'localhost'))
             form.secret.setText(password)
             dialog.next_button.click()
             wait(app, lambda: not dialog.pending)
-            assert 'Could not verify the WebDAV certificate' in dialog.status.text()
+            assert dialog.status.text() == window.tr_key('connection_webdav_tls')
             assert not window.online_profiles
 
             form.host.setText(url)
             form.secret.setText('incorrect-fixture-password')
             dialog.next_button.click()
             wait(app, lambda: not dialog.pending)
-            assert 'WebDAV access denied' in dialog.status.text()
+            assert dialog.status.text() == window.tr_key('connection_webdav_auth')
             assert not window.online_profiles and not dialog.config.read_text()
 
             form.secret.setText(password)
@@ -3336,6 +3351,15 @@ token = {"access_token":"fixture"}
     assert 'fixture' not in '\n'.join(dialog.items.item(i).text() for i in range(dialog.items.count()))
     assert not logins and not hasattr(window, 'online_dialog')
     dialog.items.setCurrentItem(connection_rows(dialog)[expired['id']])
+    dialog.search.setText('Dropbox')
+    window.change_language('fr')
+    assert dialog.search.text() == 'Dropbox'
+    assert dialog.selected()['id'] == expired['id']
+    assert dialog.findChild(QPushButton, 'addConnection').text() == 'Nouvelle connexion'
+    assert connection_rows(dialog)[healthy['id']].text().split('\n')[1] == 'Active'
+    assert dialog.repair_button.text() == 'Se reconnecter…'
+    window.change_language('ar')
+    assert dialog.layoutDirection() == Qt.RightToLeft and dialog.address.layoutDirection() == Qt.LeftToRight
     dialog.repair_button.click()
     assert logins == [expired]
     dialog.findChild(QPushButton, 'addConnection').menu().actions()[4].trigger()

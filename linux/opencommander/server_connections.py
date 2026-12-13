@@ -23,8 +23,17 @@ FTPS_TLS_FLAGS = ('--ftp-explicit-tls=true', '--ftp-tls=false', '--no-check-cert
                   '--ftp-no-check-certificate=false')
 
 
-class WebDAVAuthenticationError(RuntimeError):
+class WebDAVConnectionError(RuntimeError):
+    def __init__(self, message, key='connection_webdav_unavailable'):
+        super().__init__(message)
+        self.key = key
+
+
+class WebDAVAuthenticationError(WebDAVConnectionError):
     authentication = True
+
+    def __init__(self, message):
+        super().__init__(message, 'connection_webdav_auth')
 
 
 def settings(kind, host, port, user, mode, key='', directory='', ca_certificate=''):
@@ -281,7 +290,8 @@ def check_webdav(executable, profile, section, secret, cancel):
         result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.PIPE, text=True, env=env, timeout=18)
     except subprocess.TimeoutExpired:
-        raise RuntimeError('WebDAV antwortet nicht rechtzeitig. / WebDAV server timed out.') from None
+        raise WebDAVConnectionError('WebDAV antwortet nicht rechtzeitig. / WebDAV server timed out.',
+                                    'connection_webdav_timeout') from None
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     if result.returncode:
@@ -293,8 +303,9 @@ def webdav_error(stderr):
     if re.search(r'\b(401|403)\b', error) or 'unauthorized' in error or 'forbidden' in error:
         return WebDAVAuthenticationError('WebDAV-Zugriff abgelehnt. Zugangsdaten und Rechte prüfen. / WebDAV access denied.')
     if 'x509:' in error or 'certificate' in error:
-        return RuntimeError('WebDAV-Zertifikat konnte nicht geprüft werden. / Could not verify the WebDAV certificate.')
-    return RuntimeError('WebDAV-Ordner nicht erreichbar. Adresse und Freigabe prüfen. / WebDAV folder unavailable.')
+        return WebDAVConnectionError('WebDAV-Zertifikat konnte nicht geprüft werden. / Could not verify the WebDAV certificate.',
+                                     'connection_webdav_tls')
+    return WebDAVConnectionError('WebDAV-Ordner nicht erreichbar. Adresse und Freigabe prüfen. / WebDAV folder unavailable.')
 
 
 def write_config(path, identifier, section):

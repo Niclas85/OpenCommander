@@ -42,6 +42,22 @@ KEYS = {
     'settings_add_folder': 'choose_folder', 'settings_remove_shortcut': 'location_remove', 'settings_close': 'settings_done',
     'settings_add_place': 'location_add', 'settings_edit_place': 'location_edit', 'place_trash': 'trash',
     'place_move_left': 'location_move_left', 'place_move_right': 'location_move_right', 'place_edit': 'location_edit',
+    'connection_title': 'connections', 'connection_add': 'connections_add', 'connection_filter': 'connections_search_placeholder',
+    'connection_server': 'connect_to_server', 'connection_open': 'connections_open',
+    'connection_mount': 'mount_volume', 'connection_eject': 'eject_volume', 'connection_connect': 'connect',
+    'connection_group_online': 'cloud_online_accounts', 'connection_group_synced': 'connections_synced_folders',
+    'connection_group_servers': 'connections_servers', 'connection_protocol': 'server_setup_protocol',
+    'connection_address': 'server_setup_address', 'connection_user': 'remote_user',
+    'connection_password': 'server_setup_password', 'connection_connecting': 'server_setup_connecting',
+    'connection_checking': 'connection_state_checking', 'connection_active': 'connection_state_active',
+    'connection_needs_login': 'connection_state_repair', 'connection_unavailable': 'connection_state_unavailable',
+    'connection_mounted': 'connection_state_mounted', 'connection_offline': 'connection_state_disconnected',
+    'connection_setup': 'connection_state_disconnected', 'connection_webdav_invalid': 'remote_webdav_invalid',
+    'connection_webdav_auth': 'remote_webdav_auth', 'connection_webdav_tls': 'remote_tls_failed',
+    'connection_webdav_timeout': 'remote_webdav_timeout', 'connection_webdav_unavailable': 'server_connection_failed',
+    'server_name': 'remote_name', 'server_ca': 'remote_tls_ca', 'server_choose_ca': 'media_select',
+    'server_start_folder': 'remote_root', 'server_choose_key': 'remote_choose_key', 'server_port': 'remote_port',
+    'server_saved_secret': 'remote_password',
     'filter_count': 'filter_active_status', 'selected_count': 'selected_suffix',
     'transfer_filter_all': 'transfer_filter_all', 'transfer_filter_active': 'transfer_filter_active',
     'transfer_filter_paused': 'transfer_filter_paused', 'transfer_filter_failed': 'transfer_filter_failed',
@@ -238,6 +254,68 @@ RECOVERY_HINTS = {
     'sv': ('Slutför åtgärden på källan', 'Namnbytet avbröts. Ångra kontrollerar filernas tillstånd.'),
 }
 
+CONNECTION_EXTRA_KEYS = ('connection_group_devices', 'connection_group_volumes', 'connection_group_unmounted',
+                         'connection_system_webdav', 'connection_back', 'server_authentication', 'server_token',
+                         'server_keyring_credentials')
+CONNECTION_EXTRA = {
+    'fr': ('Appareils mobiles', 'Disques', 'Disques non montés', 'Monter avec le bureau…', 'Retour aux connexions',
+           'Authentification', 'Jeton d’accès', 'Enregistrer les identifiants dans le trousseau'),
+    'es': ('Dispositivos móviles', 'Unidades', 'Unidades sin montar', 'Montar con el escritorio…', 'Volver a las conexiones',
+           'Autenticación', 'Token de acceso', 'Guardar las credenciales en el llavero'),
+    'it': ('Dispositivi mobili', 'Unità', 'Unità non montate', 'Monta tramite il desktop…', 'Torna alle connessioni',
+           'Autenticazione', 'Token di accesso', 'Salva le credenziali nel portachiavi'),
+    'pt': ('Dispositivos móveis', 'Unidades', 'Unidades não montadas', 'Montar através do ambiente de trabalho…', 'Voltar às ligações',
+           'Autenticação', 'Token de acesso', 'Guardar credenciais no porta-chaves'),
+    'nl': ('Mobiele apparaten', 'Schijven', 'Niet-gekoppelde schijven', 'Via de desktop koppelen…', 'Terug naar verbindingen',
+           'Verificatie', 'Toegangstoken', 'Inloggegevens opslaan in de sleutelbos'),
+    'zh-Hans': ('移动设备', '驱动器', '未挂载的驱动器', '通过桌面挂载…', '返回连接列表', '身份验证', '访问令牌', '将凭据保存到密钥环'),
+    'ja': ('モバイル端末', 'ドライブ', '未マウントのドライブ', 'デスクトップ経由でマウント…', '接続一覧へ戻る',
+           '認証', 'アクセストークン', '認証情報をキーリングに保存'),
+    'ko': ('모바일 기기', '드라이브', '마운트되지 않은 드라이브', '데스크톱에서 마운트…', '연결 목록으로 돌아가기',
+           '인증', '액세스 토큰', '키링에 자격 증명 저장'),
+    'ar': ('أجهزة محمولة', 'محركات الأقراص', 'محركات أقراص غير مثبّتة', 'تثبيت عبر سطح المكتب…', 'العودة إلى الاتصالات',
+           'المصادقة', 'رمز الوصول', 'حفظ بيانات الاعتماد في حلقة المفاتيح'),
+    'hi': ('मोबाइल डिवाइस', 'ड्राइव', 'माउंट न की गई ड्राइव', 'डेस्कटॉप से माउंट करें…', 'कनेक्शन पर वापस जाएँ',
+           'प्रमाणीकरण', 'ऐक्सेस टोकन', 'क्रेडेंशियल कीरिंग में सहेजें'),
+    'ru': ('Мобильные устройства', 'Диски', 'Неподключённые диски', 'Подключить через рабочий стол…', 'К списку подключений',
+           'Аутентификация', 'Токен доступа', 'Сохранить учётные данные в связке ключей'),
+    'tr': ('Mobil aygıtlar', 'Sürücüler', 'Bağlanmamış sürücüler', 'Masaüstü üzerinden bağla…', 'Bağlantılara dön',
+           'Kimlik doğrulama', 'Erişim belirteci', 'Kimlik bilgilerini anahtarlığa kaydet'),
+    'pl': ('Urządzenia mobilne', 'Dyski', 'Niezamontowane dyski', 'Zamontuj przez środowisko graficzne…', 'Wróć do połączeń',
+           'Uwierzytelnianie', 'Token dostępu', 'Zapisz dane logowania w systemowym pęku kluczy'),
+    'id': ('Perangkat seluler', 'Drive', 'Drive belum terpasang', 'Pasang melalui desktop…', 'Kembali ke koneksi',
+           'Autentikasi', 'Token akses', 'Simpan kredensial di penyimpanan kunci'),
+    'vi': ('Thiết bị di động', 'Ổ đĩa', 'Ổ đĩa chưa gắn', 'Gắn qua môi trường desktop…', 'Quay lại danh sách kết nối',
+           'Xác thực', 'Mã truy cập', 'Lưu thông tin xác thực vào khoá hệ thống'),
+    'th': ('อุปกรณ์เคลื่อนที่', 'ไดรฟ์', 'ไดรฟ์ที่ยังไม่ได้เมานต์', 'เมานต์ผ่านเดสก์ท็อป…', 'กลับไปยังรายการการเชื่อมต่อ',
+           'การยืนยันตัวตน', 'โทเค็นการเข้าถึง', 'บันทึกข้อมูลรับรองในพวงกุญแจ'),
+    'uk': ('Мобільні пристрої', 'Диски', 'Незмонтовані диски', 'Змонтувати через стільницю…', 'До списку підключень',
+           'Автентифікація', 'Токен доступу', 'Зберегти облікові дані у сховищі ключів'),
+    'sv': ('Mobila enheter', 'Enheter', 'Omonterade enheter', 'Montera via skrivbordet…', 'Tillbaka till anslutningar',
+           'Autentisering', 'Åtkomsttoken', 'Spara autentiseringsuppgifter i nyckelringen'),
+}
+
+WEBDAV_HELP = {
+    'fr': 'Utilisez un nom d’utilisateur et un mot de passe ou un jeton d’accès.',
+    'es': 'Usa un nombre de usuario y una contraseña o un token de acceso.',
+    'it': 'Usa un nome utente e una password oppure un token di accesso.',
+    'pt': 'Utilize um nome de utilizador e uma palavra-passe, ou um token de acesso.',
+    'nl': 'Gebruik een gebruikersnaam en wachtwoord of een toegangstoken.',
+    'zh-Hans': '使用用户名和密码，或使用访问令牌。',
+    'ja': 'ユーザー名とパスワード、またはアクセストークンを使用します。',
+    'ko': '사용자 이름과 암호 또는 액세스 토큰을 사용하세요.',
+    'ar': 'استخدم اسم المستخدم وكلمة المرور أو رمز الوصول.',
+    'hi': 'उपयोगकर्ता नाम और पासवर्ड या ऐक्सेस टोकन का उपयोग करें।',
+    'ru': 'Используйте имя пользователя и пароль или токен доступа.',
+    'tr': 'Kullanıcı adı ve parola veya erişim belirteci kullanın.',
+    'pl': 'Użyj nazwy użytkownika i hasła lub tokenu dostępu.',
+    'id': 'Gunakan nama pengguna dan kata sandi atau token akses.',
+    'vi': 'Dùng tên người dùng và mật khẩu hoặc mã truy cập.',
+    'th': 'ใช้ชื่อผู้ใช้และรหัสผ่าน หรือใช้โทเค็นการเข้าถึง',
+    'uk': 'Використовуйте ім’я користувача й пароль або токен доступу.',
+    'sv': 'Använd användarnamn och lösenord eller en åtkomsttoken.',
+}
+
 
 def snapshot(path):
     return subprocess.check_output(['git', 'show', f'{REFERENCE}:{SOURCE}{path}'], cwd=ROOT, text=True, encoding='utf-8')
@@ -275,8 +353,8 @@ def build():
     for code, name in names.items():
         source = labels(swift, code)
         messages = {key: json.loads(source[alias]) for key, alias in KEYS.items()}
-        for key in ('name', 'size', 'type', 'date_column', 'history', 'history_show'):
-            messages[key] = messages[key].rstrip(' ↕+−-')
+        for key in ('name', 'size', 'type', 'date_column', 'history', 'history_show', 'connection_filter', 'connection_title'):
+            messages[key] = messages[key].rstrip(' ↕+−-…')
         for key, fields in {
             'filter_count': ('shown', 'total'), 'selected_count': ('count',),
             'transfer_page': ('page', 'pages', 'count'), 'transfer_waiting_jobs': ('jobs',),
@@ -284,11 +362,14 @@ def build():
         }.items():
             messages[key] = format_fields(messages[key], fields)
         if code in EXTRA:
-            if len(EXTRA[code]) != len(EXTRA_KEYS) or len(QUEUE_EXTRA[code]) != len(QUEUE_EXTRA_KEYS):
+            if (len(EXTRA[code]) != len(EXTRA_KEYS) or len(QUEUE_EXTRA[code]) != len(QUEUE_EXTRA_KEYS) or
+                    len(CONNECTION_EXTRA[code]) != len(CONNECTION_EXTRA_KEYS)):
                 raise ValueError(f'Incomplete Qt labels for {code}')
             messages.update(zip(EXTRA_KEYS, EXTRA[code]))
             messages.update(zip(QUEUE_EXTRA_KEYS, QUEUE_EXTRA[code]))
+            messages.update(zip(CONNECTION_EXTRA_KEYS, CONNECTION_EXTRA[code]))
             messages['phase_cleanup'], messages['history_rename_pending'] = RECOVERY_HINTS[code]
+            messages['server_webdav_help'] = WEBDAV_HELP[code]
             messages['transfer_unverified_notice'] = UNVERIFIED_NOTICE[code]
             messages['archive'] = ARCHIVE[code]
             messages['settings_path'] = messages['path_label']

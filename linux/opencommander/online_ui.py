@@ -497,7 +497,6 @@ class OnlineDialog(QDialog):
     def __init__(self, main):
         super().__init__(main)
         self.main = main
-        self.de = main.language == 'de'
         self.pending = False
         self.cancel = threading.Event()
         self.profile = None
@@ -550,7 +549,7 @@ class OnlineDialog(QDialog):
         saved_layout.addWidget(trust_button)
         layout.addWidget(self.saved_controls)
         self.name = QLineEdit()
-        self.name.setPlaceholderText('Anzeigename / Display name')
+        self.name.setPlaceholderText(main.tr_key('server_name'))
         layout.addWidget(self.name)
         self.save_name = QPushButton('Anzeigename speichern' if self.de else 'Save display name')
         self.save_name.clicked.connect(self.save_display_name)
@@ -603,12 +602,12 @@ class OnlineDialog(QDialog):
                               .replace('Linux-Schlüsselbund', 'Windows-Anmeldeinformationen')
                               .replace('Linux keyring', 'Windows Credential Manager'))
         layout.addWidget(self.note)
-        safety = QLabel('OpenCommander prüft Online-Ziele vor Änderungen. Andere Programme können dieselben Dateien gleichzeitig ändern. '
+        self.safety = QLabel('OpenCommander prüft Online-Ziele vor Änderungen. Andere Programme können dieselben Dateien gleichzeitig ändern. '
                         'Bei verbundenen Cloud-Diensten verschiebt Entfernen in den Anbieter-Papierkorb.' if self.de else
                         'OpenCommander checks online targets before changes. Other applications can change the same files concurrently. '
                         'For connected cloud providers, Remove moves items to the provider trash.')
-        safety.setWordWrap(True)
-        layout.addWidget(safety)
+        self.safety.setWordWrap(True)
+        layout.addWidget(self.safety)
         self.help = QLabel()
         self.help.setWordWrap(True)
         self.help.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
@@ -647,13 +646,13 @@ class OnlineDialog(QDialog):
         self.browser_button.clicked.connect(self.open_browser)
         self.browser_button.hide()
         layout.addWidget(self.browser_button)
-        cancel_button = QPushButton('Abbrechen / Cancel')
-        cancel_button.setObjectName('cancelOnlineLogin')
-        cancel_button.clicked.connect(lambda: self.cancel.set())
-        layout.addWidget(cancel_button)
-        restart = QPushButton('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
-        restart.clicked.connect(lambda: self.start_new())
-        layout.addWidget(restart)
+        self.cancel_button = QPushButton(main.tr_key('cancel'))
+        self.cancel_button.setObjectName('cancelOnlineLogin')
+        self.cancel_button.clicked.connect(self.reject)
+        layout.addWidget(self.cancel_button)
+        self.restart_button = QPushButton('Neue Anmeldung beginnen' if self.de else 'Start a new sign-in')
+        self.restart_button.clicked.connect(lambda: self.start_new())
+        layout.addWidget(self.restart_button)
         self.provider_changed()
 
     def start_new(self, kind=None):
@@ -678,6 +677,19 @@ class OnlineDialog(QDialog):
         if self.provider.currentData() in server.SERVER_KINDS:
             self.name.clear()
             self.server_form.mode.setCurrentIndex(self.server_form.mode.findData('password'))
+
+    @property
+    def de(self):
+        return self.main.language == 'de'
+
+    def retranslate_server_fields(self):
+        self.setLayoutDirection(self.main.layoutDirection())
+        self.name.setPlaceholderText(self.main.tr_key('server_name'))
+        self.cancel_button.setText(self.main.tr_key('cancel'))
+        self.server_form.retranslate()
+        if self.provider.currentData() == 'webdav' and not self.connected_profile_id:
+            self.next_button.setText(self.main.tr_key('connection_connect'))
+            self.help.setText(self.main.tr_key('server_webdav_help'))
 
     def reload(self, select_id=None):
         current = self.saved.currentData()
@@ -724,7 +736,8 @@ class OnlineDialog(QDialog):
             self.icloud_web_button.setEnabled(True)
             for field in (self.google_custom, self.google_client_id, self.google_client_secret, self.google_guide):
                 field.setEnabled(True)
-            self.status.setText(str(error) if error else '')
+            message = self.main.tr_key(error.key) if isinstance(error, server.WebDAVConnectionError) else str(error or '')
+            self.status.setText(message)
             expired = error and ('Authentication timed out' in str(error) or 'Sign-in timed out' in str(error))
             if error and self.profile and self.state and (self.profile['kind'] in ('iclouddrive', 'pcloud') or expired):
                 # Fatal backend sign-in failures cannot resume an advanced-option
@@ -1066,6 +1079,8 @@ class OnlineDialog(QDialog):
             return
         self.connected_profile_id = None
         kind = self.provider.currentData()
+        for control in (self.note, self.safety, self.restart_button):
+            control.setVisible(kind != 'webdav')
         self.icloud_web_button.setVisible(kind == 'iclouddrive')
         self.icloud_web_hint.setVisible(kind == 'iclouddrive')
         if getattr(self, '_client_provider', kind) != kind:
@@ -1134,10 +1149,8 @@ class OnlineDialog(QDialog):
                               'iCloud uses this assistant instead of browser sign-in. Apple may request another code after session expiry. '
                               'Each user connects their own account; credentials stay in the private local profile.')
         elif kind == 'webdav':
-            self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
-            self.help.setText('HTTPS-Adresse und Zugangsdaten eingeben. Das Passwort oder Token kann im Schlüsselbund gespeichert werden.'
-                              if self.de else
-                              'Enter the HTTPS address and credentials. You can save the password or token in the keyring.')
+            self.next_button.setText(self.main.tr_key('connection_connect'))
+            self.help.setText(self.main.tr_key('server_webdav_help'))
         else:
             self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
             self.help.setText('Server, Benutzer und Anmeldung eingeben. SFTP ist verschlüsselt und unterstützt Passwort, SSH-Key und SSH-Agent. '
@@ -1460,10 +1473,14 @@ class OnlineDialog(QDialog):
             self.status.setText(self.main.tr_key('connection_disconnecting'))
 
     def reject(self):
-        if self.pending:
-            self.cancel.set()
-        else:
+        self.cancel.set()
+        if not self.pending:
             super().reject()
+
+    def hideEvent(self, event):
+        if self.provider.currentData() in server.SERVER_KINDS:
+            self.server_form.secret.clear()
+        super().hideEvent(event)
 
     def closeEvent(self, event):
         if self.pending:

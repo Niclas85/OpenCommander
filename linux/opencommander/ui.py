@@ -3453,6 +3453,10 @@ class MainWindow(QMainWindow):
         self.activate(self.active or self.panes[0])
         self.update_places()
         self.reload_history()
+        if dialog := getattr(self, 'connections_dialog', None):
+            dialog.retranslate()
+        if dialog := getattr(self, 'online_dialog', None):
+            dialog.retranslate_server_fields()
 
     def scan_integrations(self):
         if self.integration_scanning or self.closing or self.disconnecting_device:
@@ -3534,6 +3538,7 @@ class MainWindow(QMainWindow):
         from .online_ui import OnlineDialog
         if not hasattr(self, 'online_dialog'):
             self.online_dialog = OnlineDialog(self)
+        self.online_dialog.retranslate_server_fields()
         self.online_dialog.show()
         self.online_dialog.raise_()
 

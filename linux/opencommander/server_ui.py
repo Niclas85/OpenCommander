@@ -1,7 +1,7 @@
 """Simple server form shared by new and saved connections."""
 import configparser
 from pathlib import Path
-from PySide6.QtWidgets import (QWidget, QFormLayout, QHBoxLayout, QLineEdit,
+from PySide6.QtWidgets import (QWidget, QLabel, QFormLayout, QHBoxLayout, QLineEdit,
                               QComboBox, QSpinBox, QCheckBox, QPushButton, QFileDialog)
 from . import server_connections as server
 
@@ -22,49 +22,38 @@ class ServerForm(QWidget):
         form.addRow('Server', self.host)
         self.port = QSpinBox()
         self.port.setRange(1, 65535)
-        form.addRow('Port', self.port)
+        form.addRow(QLabel(), self.port)
         self.user = QLineEdit()
-        form.addRow('Benutzer' if de else 'User', self.user)
+        form.addRow(QLabel(), self.user)
         self.mode = QComboBox()
-        self.auth_options = dict(password='Passwort' if de else 'Password',
-                                 key='Private SSH-Schlüsseldatei' if de else 'Private SSH key file',
-                                 agent='SSH-Agent (bereits geladene Schlüssel)' if de else 'SSH agent (loaded keys)',
-                                 token='Zugriffstoken' if de else 'Access token')
-        self.mode.addItem(self.auth_options['password'], 'password')
-        form.addRow('Anmeldung' if de else 'Authentication', self.mode)
+        self.mode.addItem('', 'password')
+        form.addRow(QLabel(), self.mode)
         self.key_row = QWidget()
         row = QHBoxLayout(self.key_row)
         row.setContentsMargins(0, 0, 0, 0)
         self.key = QLineEdit()
         row.addWidget(self.key)
-        browse = QPushButton('Auswählen …' if de else 'Browse …')
-        browse.clicked.connect(self.browse)
-        row.addWidget(browse)
+        self.key_browse = QPushButton()
+        self.key_browse.clicked.connect(self.browse)
+        row.addWidget(self.key_browse)
         form.addRow('SSH-Key', self.key_row)
         self.ca_row = QWidget()
         ca_layout = QHBoxLayout(self.ca_row)
         ca_layout.setContentsMargins(0, 0, 0, 0)
         self.ca_certificate = QLineEdit()
-        self.ca_certificate.setPlaceholderText('System-Zertifikate verwenden' if de else 'Use system certificates')
         ca_layout.addWidget(self.ca_certificate)
-        choose_ca = QPushButton('Auswählen …' if de else 'Browse …')
-        choose_ca.clicked.connect(self.browse_ca)
-        ca_layout.addWidget(choose_ca)
-        form.addRow('CA-Zertifikat (PEM)' if de else 'CA certificate (PEM)', self.ca_row)
+        self.choose_ca = QPushButton()
+        self.choose_ca.clicked.connect(self.browse_ca)
+        ca_layout.addWidget(self.choose_ca)
+        form.addRow(QLabel(), self.ca_row)
         self.directory = QLineEdit()
         self.directory.setPlaceholderText('Leer = Benutzerordner; z. B. /volume1/Daten' if de else
                                           'Empty = home directory; e.g. /data')
-        form.addRow('Startordner' if de else 'Initial folder', self.directory)
+        form.addRow(QLabel(), self.directory)
         self.secret = QLineEdit()
         self.secret.setEchoMode(QLineEdit.Password)
-        self.secret_label = 'Passwort / Key-Passphrase' if de else 'Password / key passphrase'
-        form.addRow(self.secret_label, self.secret)
-        self.storage_label = 'Passwort/Passphrase im Linux-Schlüsselbund speichern' if de else 'Save password/passphrase in Linux keyring'
-        from .platform_support import WINDOWS
-        if WINDOWS:
-            self.storage_label = ('Passwort/Passphrase in Windows-Anmeldeinformationen speichern' if de else
-                                  'Save password/passphrase in Windows Credential Manager')
-        self.remember = QCheckBox(self.storage_label)
+        form.addRow(QLabel(), self.secret)
+        self.remember = QCheckBox()
         form.addRow(self.remember)
         for field in (self.host, self.port, self.user, self.mode, self.key, self.ca_certificate, self.secret, self.directory):
             field.setMinimumHeight(34)
@@ -72,7 +61,25 @@ class ServerForm(QWidget):
             field.textChanged.connect(self.clear_endpoint_credentials)
         self.port.valueChanged.connect(self.clear_endpoint_credentials)
         self.mode.currentIndexChanged.connect(self.authentication_changed)
+        self.retranslate()
         self.authentication_changed()
+
+    def retranslate(self):
+        de = self.owner.de
+        tr = self.owner.main.tr_key
+        self.auth_options = dict(password=tr('connection_password'), token=tr('server_token'),
+                                 key='Private SSH-Schlüsseldatei' if de else 'Private SSH key file',
+                                 agent='SSH-Agent (bereits geladene Schlüssel)' if de else 'SSH agent (loaded keys)')
+        for field, key in ((self.user, 'connection_user'), (self.mode, 'server_authentication'),
+                           (self.ca_row, 'server_ca'), (self.port, 'server_port'), (self.directory, 'server_start_folder')):
+            self.layout().labelForField(field).setText(tr(key))
+        for index in range(self.mode.count()):
+            self.mode.setItemText(index, self.auth_options[self.mode.itemData(index)])
+        self.key_browse.setText(tr('server_choose_key'))
+        self.choose_ca.setText(tr('server_choose_ca'))
+        if self.secret.placeholderText():
+            self.secret.setPlaceholderText(tr('server_saved_secret'))
+        self.update_authentication_labels()
 
     def browse(self):
         path, _ = QFileDialog.getOpenFileName(self, 'Private SSH key', str(Path.home() / '.ssh'))
@@ -96,15 +103,28 @@ class ServerForm(QWidget):
         self.secret.setEnabled(mode != 'agent')
         self.remember.setEnabled(mode != 'agent')
         self.user.setEnabled(mode != 'token')
-        self.layout().labelForField(self.secret).setText(
-            self.auth_options['token'] if mode == 'token' else
-            self.auth_options['password'] if self.profile_kind == 'webdav' else self.secret_label)
-        self.remember.setText(
-            ('Anmeldedaten im Schlüsselbund speichern' if self.owner.de else 'Save credentials in keyring')
-            if self.profile_kind == 'webdav' else self.storage_label)
+        self.update_authentication_labels()
         if mode == 'agent':
             self.secret.clear()
             self.remember.setChecked(False)
+
+    def update_authentication_labels(self):
+        from .platform_support import WINDOWS
+        de = self.owner.de
+        mode = self.mode.currentData()
+        if self.profile_kind == 'webdav':
+            secret_label = self.auth_options['token' if mode == 'token' else 'password']
+            storage_label = self.owner.main.tr_key('server_keyring_credentials')
+        else:
+            secret_label = 'Passwort / Key-Passphrase' if de else 'Password / key passphrase'
+            if WINDOWS:
+                storage_label = ('Passwort/Passphrase in Windows-Anmeldeinformationen speichern' if de else
+                                 'Save password/passphrase in Windows Credential Manager')
+            else:
+                storage_label = ('Passwort/Passphrase im Linux-Schlüsselbund speichern' if de else
+                                 'Save password/passphrase in Linux keyring')
+        self.layout().labelForField(self.secret).setText(secret_label)
+        self.remember.setText(storage_label)
 
     def clear_endpoint_credentials(self):
         if self.profile_kind in ('webdav', 'ftps'):
@@ -164,7 +184,7 @@ class ServerForm(QWidget):
         self.directory.setText(profile.get('remote_directory', ''))
         self.secret.clear()
         self.existing_secret = bool(profile.get('remember_secret'))
-        self.secret.setPlaceholderText('Leer = gespeicherte Anmeldung verwenden' if self.existing_secret else '')
+        self.secret.setPlaceholderText(self.owner.main.tr_key('server_saved_secret') if self.existing_secret else '')
         self.remember.setChecked(self.existing_secret)
 
     def values(self, kind):

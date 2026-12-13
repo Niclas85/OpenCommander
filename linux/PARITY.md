@@ -53,9 +53,9 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Direkte SMB-Anmeldung | Der Verbindungsdialog nimmt optional Benutzername, Domäne und Passwort entgegen. Nach einem abgelehnten Versuch ist die erneute Eingabe im selben Dialog möglich. Die Auswahl einer Freigabe nutzt denselben Anmeldekontext. Neue SMB-Verknüpfungen können das Konto ohne Passwort speichern. GVFS kann das Passwort bei gewählter Option im Desktop-Schlüsselbund speichern. Die Linux-Live-Abnahme für SERVER-08, SERVER-11 und SERVER-12 ist offen. |
 | Aufbau von Verbindungen | Wie Build 709 zeigt Qt getrennte Gruppen für Online-Konten, synchronisierte Ordner, Geräte, Laufwerke und Server. OneDrive und iCloud sind im neuen Profil direkt anwählbar. Das Serverformular öffnet über den Dialog oder Strg+K im selben Fenster. Die Verbindungsschaltfläche bleibt beim Scrollen verfügbar. |
 | Weitere Serverprotokolle | NFS und AFP verwenden GVFS. SFTP, FTP und FTPS übernehmen Server, Port, Benutzer und Startordner aus der Adresse in das Anmeldeformular. FTPS unterstützt eine eigene PEM-CA und prüft die Verbindung vor dem Speichern. Die Linux-Live-Abnahme für SERVER-07 und SERVER-14 ist offen. |
-| Direkte WebDAV-Anmeldung | Über „WebDAV-Anmeldung in OpenCommander“ prüft die App HTTPS-Adresse und Passwort oder Zugriffstoken vor dem Speichern. Der Eintrag erscheint unter Orte. Der Schlüsselbund kann die Anmeldung übernehmen. Eine neue Token-Anmeldung erhält einen eigenen Ort und übernimmt keine bestehenden Aufträge. GVFS-Verbindungen bleiben über „Netzlaufwerk verbinden“ erreichbar und werden bei eindeutig passender URL wiederverwendet. |
+| Direkte WebDAV-Anmeldung | Nach Wahl von „WebDAV (HTTPS)“ übernimmt „Verbinden“ die Adresse in die direkte Anmeldung. Die App prüft Passwort oder Zugriffstoken vor dem Speichern. Der Eintrag erscheint unter Orte. Der Schlüsselbund kann die Anmeldung übernehmen. Eine neue Token-Anmeldung erhält einen eigenen Ort und übernimmt keine bestehenden Aufträge. „Über den Desktop einbinden“ steht für GVFS bereit und verwendet eindeutig passende Einbindungen wieder. |
 | WebDAV und pCloud | Auf gewöhnlichen WebDAV-Freigaben verwendet Entfernen die Wiederherstellung auf der Freigabe. Bei erkannten pCloud-WebDAV-Orten führt die App zum Online-Ort mit Anbieter-Papierkorb. Das gilt für direkt eingerichtete und über GVFS verbundene pCloud-Freigaben. Die Linux-Live-Abnahme für SERVER-10 und SERVER-13 bleibt offen. |
-| Verbindungsstatus | Gespeicherte Cloud- und Serverprofile erscheinen bei den Geräten und Freigaben. Eine Cloud-Leseprüfung unterscheidet aktive, vorübergehend nicht erreichbare und neu anzumeldende Konten. Serverprofile und native Freigaben zeigen ihren Einbindungsstatus. „Neue Verbindung“ und „Erneut anmelden“ öffnen die Einrichtung für den ausgewählten Dienst. Die Linux-Paketprüfung für AUTH-12 bleibt offen. |
+| Verbindungsstatus | Gespeicherte Cloud- und Serverprofile erscheinen bei den Geräten und Freigaben. Eine Cloud-Leseprüfung unterscheidet aktive, vorübergehend nicht erreichbare und neu anzumeldende Konten. Serverprofile und native Freigaben zeigen ihren Einbindungsstatus. Gruppen, Status und die Hauptaktionen folgen der gewählten Sprache. „Neue Verbindung“ und „Erneut anmelden“ öffnen die Einrichtung für den ausgewählten Dienst. Die Linux-Paketprüfung für AUTH-12 bleibt offen. |
 | Aktionen im verbundenen Dateibereich | Der Pfad bietet wie in Build 709 ein Menü für Verbindung, Anbieter-Website, Ordner und Upload. Die Linux-Dateiauswahl hat eigene Einträge für Dateien und Ordner. Der Upload bleibt an den gewählten Tab und die geprüfte Ordner-ID gebunden. Die Befehle der Zwischenablage sind auch im Kontextmenü der Auswahl erreichbar. |
 | Cloud-Verbindungen nach Neustart | Bei vorübergehend abgelehntem Zugriff kann die Dateiliste mit der gespeicherten Anmeldung erneut geladen werden. Wenn der Anbieter die Erneuerung der Anmeldung ablehnt, bietet der wiederhergestellte Tab die Verbindungsverwaltung an. Erneuert rclone das Zugriffstoken beim Laden, erstellt OpenCommander eine frische Liste mit der neuen Konfiguration, bevor Dateiaktionen freigegeben werden. Die Linux-Paketprüfung für AUTH-07 und AUTH-12 bleibt offen. |
 | Neuanmeldung bei Cloud-Diensten | Eine erfolgreiche Neuanmeldung erhält einen eigenen Ort, damit alte Pfade, Aufträge und Rückgängig-Einträge an der ursprünglichen Verbindung bleiben. Qt-Quelltests prüfen den Abschluss und den Abbruch bei OneDrive, Google Drive, Dropbox, iCloud und pCloud. |
@@ -111,7 +111,7 @@ Dialogaufnahmen zeigen nur das App-Fenster. Hell- und Dunkelmodus wurden mit
 sichtbare Bedienung im Linux-Paket bleibt zu prüfen.
 
 Der Desktop-Katalog übernimmt gemeinsame Texte aus dem Mac-Referenzcommit.
-Für die 18 zusätzlichen Sprachen enthält er je 216 Qt-Texte. Der
+Für die 18 zusätzlichen Sprachen enthält er je 260 Qt-Texte. Der
 Quelltest schaltet die Sprachen in der geöffneten App um und kontrolliert
 unter anderem Dateispalten, Werkzeugleiste, Ordner-Tabs, Reihenfolge bei
 Arabisch und die gespeicherte Auswahl. Auf dem Mac bestanden 66 gezielte
@@ -127,6 +127,21 @@ Wiederaufnahmetest prüft die unveränderte erste Zieldatei, die fertige zweite
 Datei und das gespeicherte Fehlerprotokoll des ersten Versuchs. Auf dem Mac
 bestanden je 84 gezielte Läufe in der Linux- und der gemeinsamen
 Windows-Sammlung sowie 77 zusätzliche Dateisystem-, Format- und Pakettests.
+
+Für den Verbindungsdialog prüft der Quelltest den Sprachwechsel bei aktivem
+Suchfilter mit erhaltener Auswahl. Arabisch spiegelt den Dialog. Die
+Adresszeile bleibt von links nach rechts lesbar. Bei der WebDAV-Anmeldung
+bleiben Eingabe, Authentifizierungsart und Schlüsselbundoption beim Wechsel
+auf Französisch erhalten. Der lokale HTTPS-Test öffnet die direkte Anmeldung
+mit Enter, unterscheidet abgelehnte Zugangsdaten und Zertifikatsfehler und
+vergleicht die Bytes nach Upload, Umbenennen und Rückdownload. Abbrechen
+schliesst den inaktiven Dialog und leert das eingegebene Passwort oder Token.
+Ein separater Test prüft Abbrechen während einer laufenden Cloud-Anmeldung.
+Die App-Aufnahmen für Hell und Dunkel zeigen die beiden WebDAV-Aktionen bei
+660 × 580 und 560 × 384 Pixeln. Nach den Dialogkorrekturen bestanden auf dem
+Mac 36 gezielte Linux-Quelltests, 35 Tests der gemeinsamen Windows-Sammlung
+mit einem übersprungenen Fall und 19 Tests zur Abbruchbehandlung. Die native
+Linux-Desktop-Einbindung ist separat zu prüfen.
 
 Abgeschlossene und abgebrochene Auftragskarten erscheinen wie in Build 709
 auch nach dem App-Neustart. Die Details zeigen Erstellungszeit, den
