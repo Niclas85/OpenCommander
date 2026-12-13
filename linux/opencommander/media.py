@@ -3,6 +3,7 @@ from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
 from queue import Empty, SimpleQueue
+import os
 import shutil
 import subprocess
 import json
@@ -162,6 +163,8 @@ class ThumbnailCache:
         self.main = main
         self.pool = QThreadPool(main)
         self.pool.setMaxThreadCount(2)
+        self.remote_pool = QThreadPool(main) if os.name == 'nt' else self.pool
+        self.remote_pool.setMaxThreadCount(2)
         self.cache = OrderedDict()
         self.pending = set()
         self.remote_jobs = {}
@@ -188,14 +191,20 @@ class ThumbnailCache:
             self.cache.move_to_end(key)
             return self.cache[key]
         # Only visible cells request icons; never queue an entire directory.
-        if key in self.pending or len(self.pending) >= 8 or (remote and len(self.remote_jobs) >= 2):
+        if key in self.pending or (os.name != 'nt' and len(self.pending) >= 8):
+            return None
+        share = entry.thumbnail_share if remote else ''
+        if remote:
+            if len(self.remote_jobs) >= 2 or (share and any(job[2] == share for job in self.remote_jobs.values())):
+                return None
+        elif len(self.pending) - len(self.remote_jobs) >= 8:
             return None
         from .ui import Task
         self.pending.add(key)
         cancel = threading.Event()
         pane = model.pane
         if remote:
-            self.remote_jobs[key] = (pane, cancel)
+            self.remote_jobs[key] = (pane, cancel, share)
         task = Task(lambda: online_image(entry, QSize(96, 64), cancel,
                          lambda count, total: task.signals.progress.emit(min(99, count * 100 // total) if total else 0, entry.name))
                     if remote else thumbnail(entry.path, kind))
@@ -206,7 +215,7 @@ class ThumbnailCache:
         def done(image, error):
             self.pending.discard(key)
             self.remote_jobs.pop(key, None)
-            if remote and not any(owner is pane for owner, _ in self.remote_jobs.values()):
+            if remote and not any(owner is pane for owner, _, _ in self.remote_jobs.values()):
                 pane.thumbnail_status.clear()
             self.main.tasks.discard(task)
             if not cancel.is_set():
@@ -220,11 +229,11 @@ class ThumbnailCache:
             for visible_pane in self.main.panes:
                 visible_pane.table.viewport().update()
         task.signals.result.connect(done, Qt.QueuedConnection)
-        self.pool.start(task)
+        (self.remote_pool if remote else self.pool).start(task)
         return None
 
     def cancel_remote(self, pane=None):
-        for owner, cancel in self.remote_jobs.values():
+        for owner, cancel, _ in self.remote_jobs.values():
             if pane is None or owner is pane:
                 cancel.set()
         if pane is not None:

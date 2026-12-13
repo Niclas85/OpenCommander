@@ -900,6 +900,66 @@ def test_windows_external_mount_applies_thumbnail_limit(tmp_path, app, monkeypat
         wait(app, lambda: not main.tasks and not main.isVisible())
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows SMB thumbnail limits')
+def test_windows_smb_thumbnail_keeps_one_slot_and_leaves_local_pool_free(window, app, monkeypatch):
+    from threading import Event
+    from PySide6.QtGui import QImage
+    from opencommander import media
+    from opencommander.filesystem import Entry
+
+    left, right = window.panes
+    left.remote = True
+    share = r'\\server\share'
+    first = Entry('First.png', left.directory / 'First.png', False, thumbnail_share=share)
+    second = Entry('Second.png', left.directory / 'Second.png', False, thumbnail_share=share)
+    online = Entry('Cloud.png', left.directory / 'Cloud.png', False)
+    local = Entry('Local.png', right.directory / 'Local.png', False)
+    first_release, cloud_release = Event(), Event()
+    cancelled = Event()
+    started = []
+
+    def load_online(entry, size, cancel, report):
+        started.append(entry.name)
+        if entry is first:
+            assert cancel.wait(10)
+            cancelled.set()
+            assert first_release.wait(10)
+        elif entry is online:
+            assert cloud_release.wait(10)
+        return QImage(24, 24, QImage.Format_RGB32)
+
+    monkeypatch.setattr(media, 'online_image', load_online)
+    monkeypatch.setattr(media, 'thumbnail', lambda path, kind: QImage(24, 24, QImage.Format_RGB32))
+    cache = window.thumbnails
+    try:
+        cache.get(first, left.model, 0)
+        wait(app, lambda: started == ['First.png'])
+        cache.get(second, left.model, 0)
+        assert cache.key(second) not in cache.pending
+        cache.get(online, left.model, 0)
+        wait(app, lambda: started == ['First.png', 'Cloud.png'])
+        cache.get(local, right.model, 0)
+        wait(app, lambda: cache.key(local) in cache.cache)
+        assert len(cache.remote_jobs) == 2
+
+        cloud_release.set()
+        wait(app, lambda: cache.key(online) in cache.cache)
+        cache.cancel_remote(left)
+        wait(app, cancelled.is_set)
+        cache.get(second, left.model, 0)
+        assert cache.key(second) not in cache.pending
+        first_release.set()
+        wait(app, lambda: not cache.remote_jobs)
+        assert cache.key(first) not in cache.cache
+        cache.get(second, left.model, 0)
+        wait(app, lambda: cache.key(second) in cache.cache)
+        assert started == ['First.png', 'Cloud.png', 'Second.png']
+    finally:
+        first_release.set()
+        cloud_release.set()
+        wait(app, lambda: not cache.remote_jobs)
+
+
 def test_audio_opens_in_media_viewer_and_stops_on_close(window, app):
     import wave
     from opencommander.filesystem import Entry

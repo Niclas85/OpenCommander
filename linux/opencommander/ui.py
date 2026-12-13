@@ -855,6 +855,7 @@ class Pane(QFrame):
         self.retry_loading.hide()
         hidden = self.main.hidden
         local_thumbnails = os.name == 'nt' and not self.remote
+        windows_network = os.name == 'nt' and self.remote
         profile = None
         if self.remote and not archive:
             from .external_cloud import KINDS, profile_at_path
@@ -909,6 +910,16 @@ class Pane(QFrame):
                     listing_version = ('listing', time.monotonic_ns())
                     for name, entry in media.items():
                         entry.thumbnail_version = versions.get(name, listing_version)
+            elif windows_network and rows and not cancel.is_set():
+                from .operations import windows_smb_share
+                share = windows_smb_share(directory)
+                if share:
+                    # A drive mapped to a subdirectory and the UNC root share the same lane.
+                    share = Path(share).drive.casefold()
+                    listing_version = ('smb-listing', time.monotonic_ns())
+                    for entry in rows:
+                        entry.thumbnail_share = share
+                        entry.thumbnail_version = listing_version
             return rows
         task = Task(work)
         def done(entries, error):
@@ -3464,6 +3475,7 @@ class MainWindow(QMainWindow):
             self.tools_dialog.cancel.set()
         if (self.tasks or self.pool.activeThreadCount() or self.operation_pool.activeThreadCount()
                 or self.transfers.pool.activeThreadCount() or self.thumbnails.pool.activeThreadCount()
+                or self.thumbnails.remote_pool.activeThreadCount()
                 or (listings and listings.renewals_pending())):
             self.status.setText('Hintergrundzugriffe werden beendet … / Finishing background requests …')
             QTimer.singleShot(100, self.close)
