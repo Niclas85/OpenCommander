@@ -1,0 +1,26 @@
+{
+  "case": "FILE-10",
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "b7be091",
+  "sha256_exe": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
+  "expected": "Paint öffnet die ausgewählte Test-PNG einmalig. Windows-Standardzuordnungen bleiben unverändert.",
+  "actual": "Rechtsklick und Open with öffneten die native Windows-App-Auswahl für PNG mit Paint und Nur einmal. Der Dialog erschien nur über dem OpenCommander-Fenster. Die Windows-Steuerung bot dafür kein separat adressierbares Fenster an. Der an OpenCommander gebundene Klick schloss den Dialog; ein Paint-Fenster oder Paint-Prozess wurde nicht beobachtet.",
+  "status": "Teilbelegt",
+  "test_window_closed": true,
+  "unchanged_files_and_associations": {
+    "files": {
+      "AA-OC-QA-20261211.txt": "4fc6cacf809da51fccb898945cb0db59599fbf6d777ce1f514a39e35c692f023",
+      "BB-OC-B7BE091-QA-PAINT-ONCE.png": "d203b40e02cad0e4297c1f05b804ca8088bb75b43cf42036d02b92c6b0663bd9"
+    },
+    "user_choices": {
+      ".png": {
+        "UserChoice": "654e25f25b3b0a3385d0018c4f80d6039b79a5b347cfcd81ad14504a4f524323",
+        "UserChoiceLatest": "20e936206e3bb2c8ac194d21b926d8dd88ab59ea86295cf05ac123ed6d7feee5"
+      },
+      ".txt": {
+        "UserChoice": "3404399ebc37bf8f7aed64d8e6bdd3377a8a1b46099db4cc4793e9142d6e6289",
+        "UserChoiceLatest": "eaf631e4aab1281110583b41426ff2abc9623e585f18ef5fca78ce3a8401d7aa"
+      }
+    }
+  }
+}
