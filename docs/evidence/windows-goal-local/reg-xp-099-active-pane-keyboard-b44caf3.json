@@ -1,0 +1,105 @@
+{
+  "case": "REG-XP-099",
+  "build": "b44caf3",
+  "baseline_build": "8a5ded9",
+  "native_windows_qt_with_package_matched_modules": [
+    "ui",
+    "tools_ui",
+    "i18n",
+    "operations"
+  ],
+  "baseline": {
+    "exe_sha256": "2705ca1fb6a01bbda909fe124a2035c291ee9f636e12731941e0b765c08023f8",
+    "platform": "windows",
+    "cases": [
+      {
+        "filesystem": "NTFS",
+        "language": "en",
+        "forward_tab_presses": 9,
+        "backward_tab_presses": 9,
+        "search_used_right_pane": true,
+        "no_selection_status": {
+          "Key_F2": "Select files or folders first.",
+          "Key_Delete": "QA prior status"
+        },
+        "expected_status": "Select files or folders first.",
+        "active_pane_dialogs_cancelled": true,
+        "source_sha256_after_both_cancellations": "7e5ce3ec7bdd42fc4c711ec9d05e5e59d50f7f3198190063478a528f8b2183c9",
+        "history_count": 0
+      },
+      {
+        "filesystem": "SMB",
+        "language": "de",
+        "forward_tab_presses": 9,
+        "backward_tab_presses": 9,
+        "search_used_right_pane": true,
+        "no_selection_status": {
+          "Key_F2": "Zuerst Dateien oder Ordner auswählen.",
+          "Key_Delete": "QA prior status"
+        },
+        "expected_status": "Zuerst Dateien oder Ordner auswählen.",
+        "active_pane_dialogs_cancelled": true,
+        "source_sha256_after_both_cancellations": "7e5ce3ec7bdd42fc4c711ec9d05e5e59d50f7f3198190063478a528f8b2183c9",
+        "history_count": 0
+      }
+    ],
+    "test_windows_closed": true,
+    "own_smb_fixture_removed": true
+  },
+  "retest": {
+    "exe_sha256": "488a47b828f85112ec495ba85138b80498c3ccd553ccbeb77bb745e64ab87ddf",
+    "platform": "windows",
+    "cases": [
+      {
+        "filesystem": "NTFS",
+        "language": "en",
+        "forward_tab_presses": 9,
+        "backward_tab_presses": 9,
+        "search_used_right_pane": true,
+        "no_selection_status": {
+          "Key_F2": "Select files or folders first.",
+          "Key_Delete": "Select files or folders first."
+        },
+        "expected_status": "Select files or folders first.",
+        "active_pane_dialogs_cancelled": true,
+        "source_sha256_after_both_cancellations": "7e5ce3ec7bdd42fc4c711ec9d05e5e59d50f7f3198190063478a528f8b2183c9",
+        "history_count": 0
+      },
+      {
+        "filesystem": "SMB",
+        "language": "de",
+        "forward_tab_presses": 9,
+        "backward_tab_presses": 9,
+        "search_used_right_pane": true,
+        "no_selection_status": {
+          "Key_F2": "Zuerst Dateien oder Ordner auswählen.",
+          "Key_Delete": "Zuerst Dateien oder Ordner auswählen."
+        },
+        "expected_status": "Zuerst Dateien oder Ordner auswählen.",
+        "active_pane_dialogs_cancelled": true,
+        "source_sha256_after_both_cancellations": "7e5ce3ec7bdd42fc4c711ec9d05e5e59d50f7f3198190063478a528f8b2183c9",
+        "history_count": 0
+      }
+    ],
+    "test_windows_closed": true,
+    "own_smb_fixture_removed": true
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "package_zip_sha256": "48abe3f0bc9d41ad9fb9c3621c666c3e4083865169b94a734a1d0c0b9edf50e8",
+  "targeted_tests_passed": 15,
+  "remaining": "Full sequence using Tab and both confirmation dialogs in the standalone EXE. These are confirmed in the native Windows Qt run with package-matched code.",
+  "unpacked_package_observation": {
+    "sha256_after": "1f6dc7320813f89a79e1da96e4b3b5c1042904455ca3ce91abe620f13fc315b1",
+    "closure": "The isolated process was stopped after computer control became unresponsive during the additional Tab sequence.",
+    "own_window_closed": true,
+    "fixture_content_unchanged": true,
+    "actual_exe_visible_delete_hint": "Zuerst Dateien oder Ordner auswählen."
+  }
+}
