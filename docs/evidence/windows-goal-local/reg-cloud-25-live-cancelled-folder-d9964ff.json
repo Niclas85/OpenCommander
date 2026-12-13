@@ -1,0 +1,248 @@
+{
+  "case": "REG-CLOUD-25",
+  "baseline": {
+    "direction": [
+      "drive",
+      "dropbox"
+    ],
+    "native_qt": true,
+    "same_frozen_code": true,
+    "product": "d5f542d",
+    "interrupted_before_queue_removal": true,
+    "crash_state": {
+      "history": [
+        [
+          "move",
+          [
+            false
+          ]
+        ]
+      ],
+      "pending_discard": false,
+      "root_state": "published"
+    },
+    "source_unchanged_before_resume": true,
+    "source_unchanged_after_resume": false,
+    "target_same_public_ids_and_hashes_after_resume": true,
+    "unicode_files_and_empty_folder_verified": true,
+    "final": {
+      "card": "complete",
+      "pending_jobs": 0,
+      "records": [
+        {
+          "label": "move",
+          "kinds": [
+            "move"
+          ],
+          "undo_proved": [
+            true
+          ]
+        }
+      ],
+      "error": "",
+      "persisted_discard": false
+    }
+  },
+  "package": {
+    "commit": "d9964ff",
+    "files": 677,
+    "zip_sha256": "30840364246f99aad1f4e9ce65283815813bc864b9f7ce062d021f92b7590896",
+    "zip_bytes": 115284114,
+    "exe_sha256": "7a077862cbadc88cf20e9809e67fb49f8db48c177c62b2839cbf122555ebe36b",
+    "manifest_sha256": "304c5c9444648a2aabc6abc7e9f9083f70fe0592c86bb0517815f1bcfb58d99e"
+  },
+  "automated_tests_passed": 50,
+  "native_tests": {
+    "drive-empty": {
+      "direction": [
+        "drive",
+        "dropbox"
+      ],
+      "native_qt": true,
+      "same_frozen_code": true,
+      "product": "d9964ff",
+      "interrupted_before_queue_removal": true,
+      "crash_state": {
+        "history": [
+          [
+            "copy",
+            [
+              true
+            ]
+          ]
+        ],
+        "pending_discard": true,
+        "root_state": "published"
+      },
+      "source_unchanged_before_resume": true,
+      "source_unchanged_after_resume": true,
+      "target_same_public_ids_and_hashes_after_resume": true,
+      "unicode_files_and_empty_folder_verified": true,
+      "replacement": false,
+      "undo_restored_only_target": true,
+      "original_source_and_replaced_target_ids_and_sha256_verified": true,
+      "final": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud25-tree · Completed · 100% · 23 B / 23 B"
+      }
+    },
+    "drive-replace": {
+      "direction": [
+        "drive",
+        "dropbox"
+      ],
+      "native_qt": true,
+      "same_frozen_code": true,
+      "product": "d9964ff",
+      "interrupted_before_queue_removal": true,
+      "crash_state": {
+        "history": [
+          [
+            "copy",
+            [
+              true
+            ]
+          ]
+        ],
+        "pending_discard": true,
+        "root_state": "published"
+      },
+      "source_unchanged_before_resume": true,
+      "source_unchanged_after_resume": true,
+      "target_same_public_ids_and_hashes_after_resume": true,
+      "unicode_files_and_empty_folder_verified": true,
+      "replacement": true,
+      "undo_restored_only_target": true,
+      "original_source_and_replaced_target_ids_and_sha256_verified": true,
+      "final": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud25-tree · Completed · 100% · 23 B / 23 B"
+      }
+    },
+    "dropbox-empty": {
+      "direction": [
+        "dropbox",
+        "drive"
+      ],
+      "native_qt": true,
+      "same_frozen_code": true,
+      "product": "d9964ff",
+      "interrupted_before_queue_removal": true,
+      "crash_state": {
+        "history": [],
+        "pending_discard": true,
+        "root_state": "published"
+      },
+      "source_unchanged_before_resume": true,
+      "source_unchanged_after_resume": true,
+      "target_same_public_ids_and_hashes_after_resume": true,
+      "unicode_files_and_empty_folder_verified": true,
+      "replacement": false,
+      "undo_restored_only_target": true,
+      "original_source_and_replaced_target_ids_and_sha256_verified": true,
+      "final": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud25-tree · Completed · 100% · 23 B / 23 B"
+      }
+    },
+    "dropbox-replace": {
+      "direction": [
+        "dropbox",
+        "drive"
+      ],
+      "native_qt": true,
+      "same_frozen_code": true,
+      "product": "d9964ff",
+      "interrupted_before_queue_removal": true,
+      "crash_state": {
+        "history": [],
+        "pending_discard": true,
+        "root_state": "published"
+      },
+      "source_unchanged_before_resume": true,
+      "source_unchanged_after_resume": true,
+      "target_same_public_ids_and_hashes_after_resume": true,
+      "unicode_files_and_empty_folder_verified": true,
+      "replacement": true,
+      "undo_restored_only_target": true,
+      "original_source_and_replaced_target_ids_and_sha256_verified": true,
+      "final": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud25-tree · Completed · 100% · 23 B / 23 B"
+      }
+    }
+  },
+  "screenshots": {
+    "drive-empty": "reg-cloud-25-live-cancelled-folder-d9964ff-drive-empty.png",
+    "drive-replace": "reg-cloud-25-live-cancelled-folder-d9964ff-drive-replace.png",
+    "dropbox-empty": "reg-cloud-25-live-cancelled-folder-d9964ff-dropbox-empty.png",
+    "dropbox-replace": "reg-cloud-25-live-cancelled-folder-d9964ff-dropbox-replace.png"
+  },
+  "fixture_sha256": {
+    "one.txt": "95dd689591f177745679bf53ea3d6d88d99fc5ac10300f5611fc38c56e078092",
+    "sub/Übersicht.txt": "42104f8eb2128ac3a993276960fe85ea07497dacdb4b3e9cc293210a6787f241",
+    "earlier.txt": "f16283ae0fd24ca7622ecbd69ecb329e2815a6e75b830c72da9ce538d6b9874b"
+  },
+  "test_adapters": {
+    "restart": "An isolated native Windows Qt process was stopped after Cancel. Provider mount and file bytes were independently checked before restarting.",
+    "benchmark_scope": "App modules were bytecode-matched to the portable package. The standalone executable independently passed smoke checks.",
+    "controlled_cases": "A changed provider ID and changed target bytes blocked completion and preserved the saved cancellation. Reopening the same job after reverting the change produced one copy history record."
+  },
+  "live_test_expectation_met": true
+}
