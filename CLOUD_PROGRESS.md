@@ -6,7 +6,7 @@ Stand 13. Dezember 2026. Arbeitsbranch `codex/linux-macos-parity`. Veröffentlic
 
 | Register | Gesamt | Bestanden oder nachgestellt ohne Fehler | Fehlgeschlagen | Offen | Blockiert |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Linux-Abnahme | 191 | 38 | 1 | 95 | 57 |
+| Linux-Abnahme | 191 | 39 | 1 | 94 | 57 |
 | Mac-Regressionsbefunde unter Linux | 300 | 3 | 0 | 172 | 125 |
 
 Die Zahlen enthalten bestätigte frühere Ergebnisse. Für jeden Fall steht der tatsächlich geprüfte Build im [Abnahmeregister](docs/linux-abnahmefaelle.csv). Die [Regressionsliste](docs/linux-mac-regressions-nachtest.csv) übernimmt eine Blockade nur, wenn alle zugeordneten Linux-Fälle blockiert sind. Teilnachweise lassen die volle Abnahme offen.
@@ -30,11 +30,13 @@ Die Zahlen enthalten bestätigte frühere Ergebnisse. Für jeden Fall steht der 
 
 - **TOOLS-03 und TOOLS-09**. Am entpackten Paket bestanden der lokale Verzeichnisvergleich inklusive Rechtefehler und verworfenem Ergebnis nach Ordneraustausch sowie die Umbenennungsgrenze mit 10.001 Dateien und die Sperre im geöffneten ZIP.
 
+- **START-08**. Ein mit Paket `9cc2065` erzeugtes Profil mit erledigter Kopie und ausdrücklich pausiertem Auftrag im Paket `a17c92b` geöffnet. History blieb bytegleich. Auftrags-ID und Pause blieben erhalten. Der zweite Prozess leitete an das einzige sichtbare Fenster weiter.
+
 ## Belege und CI
 
 Die Cloud-Belege liegen in diesem Auftrag unter `/workspace/shared/downloads/opencommander-abnahme-2026-12-13`. Die weiteren Belege dieses Durchgangs liegen unter `/workspace/shared/downloads/opencommander-fortsetzung`. Beide Verzeichnisse enthalten Hashes, App-Screenshots und maschinenlesbare Testberichte. Der [vorhandene Ubuntu-Job am Ausgangscommit](https://github.com/Niclas85/OpenCommander/actions/runs/49121247739/job/151102832809) meldet den Paketbuild, Pytest und das separate Zielvolume als erfolgreich. SFTP, Orte-Drag und Installation enthielten Fehler. Der [ergänzende Ubuntu-Job](https://github.com/Niclas85/OpenCommander/actions/runs/49124443066/job/151112891211) bestätigt Build und X11-Start. Der End-to-End-SFTP-Schritt schlug in diesem Lauf fehl und bestand im neueren Job. Der neuere Ubuntu-Job bestätigt auch das separate Zielvolume, Medien und native Archiv-Drags. Er meldet weiterhin Fehler bei Orte-Drag und Benutzerinstallation. Der abschliessende Pytest-Schritt dieses Ubuntu-Laufs ist bestanden. GitHub leitet den Artefaktabruf an `productionresultssa1.blob.core.windows.net` weiter. Der Zugriff ist derzeit in der laufenden Umgebung blockiert und wurde als eng begrenzte Ergänzung im Entwurf gespeichert.
 
-Der [aktuelle Ubuntu-Job](https://github.com/Niclas85/OpenCommander/actions/runs/49129443976/job/151128824453) prüft `cf2bee1`. Paketbau und X11-Start liegen erfolgreich vor. Der SFTP-Schritt meldet erneut einen Fehler. Der jüngere Diagnose-Download und der Job-Log werden an `productionresultssa3.blob.core.windows.net` umgeleitet. Dieser genaue Host steht im Netzwerkentwurf und ist wie der bereits vorgeschlagene Host `productionresultssa1.blob.core.windows.net` in der laufenden Umgebung noch gesperrt.
+Der [aktuelle Ubuntu-Job](https://github.com/Niclas85/OpenCommander/actions/runs/49129443976/job/151128824453) prüft `cf2bee1`. Paketbau, X11-Start, lokale Dateioperationen, Archiv-Drags, Orte-Drag, Medien, Desktop-Integration und volles Testvolume bestanden. Der SFTP-Schritt meldet erneut einen Fehler, die abschliessende Ubuntu-Pytest-Suite läuft. Der jüngere Diagnose-Download und der Job-Log werden an `productionresultssa3.blob.core.windows.net` umgeleitet. Dieser genaue Host steht im Netzwerkentwurf und ist wie der bereits vorgeschlagene Host `productionresultssa1.blob.core.windows.net` in der laufenden Umgebung noch gesperrt.
 
 ## Nächster Arbeitsschritt
 
