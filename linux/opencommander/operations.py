@@ -650,6 +650,9 @@ class FileEngine:
                 try:
                     settle(destination)
                 except (OSError, ValueError, KeyError, TypeError):
+                    if verify_entry:
+                        raise SafetyError('Zielprüfung vorübergehend nicht möglich. Fortsetzen versucht erneut. / '
+                                          f'Cannot verify the destination yet. Resume to retry: {destination}') from None
                     # A retry has already verified the published bytes against
                     # the durable copy checkpoint. Still require a stable
                     # filesystem fingerprint even if mount control is offline.
@@ -667,7 +670,7 @@ class FileEngine:
                 # A native network copy needs a successful proof against the
                 # transfer checkpoints, even if a plain undo fingerprint could be made.
                 options = dict(verify_entry=verify_entry, directory_progress=directory_progress if report_bytes else None,
-                               verification_identities={}, **report_options)
+                               verification_identities={}, ignore_inode=provider, **report_options)
                 checked_before = self.transfer_metrics.get('verify_bytes_checked', 0) if report_bytes else 0
                 try:
                     return fingerprint(destination, check, report_bytes, **options)
@@ -714,6 +717,9 @@ class FileEngine:
                 reported_tree |= current is not None
             else:
                 snapshot = None
+        if verify_entry and snapshot is None:
+            raise SafetyError('Zielprüfung noch nicht abgeschlossen. Fortsetzen versucht erneut. / '
+                              f'Destination verification did not settle. Resume to retry: {destination}')
         record = {'source': str(source), 'destination': str(destination),
             'kind': kind, 'backup': str(backup) if backup else None,
             'snapshot': snapshot, 'reverted': False}

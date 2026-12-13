@@ -1341,9 +1341,15 @@ def transfer(engine, identifier):
             engine.check_cancel()
             engine.report_transfer('verifying', source.name)
             record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
-            if record is None:
+            verify_cloud_copy = False
+            if os.name == 'nt' and not move and root['status'] == 'published':
+                from .cloud_config import CLOUD_PROVIDERS
+                verify_cloud_copy = any(profile['kind'] in CLOUD_PROVIDERS
+                                        and target.is_relative_to(Path(profile['root']))
+                                        for profile in job['profiles'])
+            if record is None or (verify_cloud_copy and record['snapshot'] is None):
                 verification = {}
-                if root['status'] == 'published' and needs_native_network_readback(target):
+                if root['status'] == 'published' and (verify_cloud_copy or needs_native_network_readback(target)):
                     verification['verify_entry'] = published_copy_verifier(engine, identifier, index, target)
                 if os.name == 'nt' and root['status'] == 'published':
                     streams = {path: saved['windows_streams'] for path, saved in store.checkpoints(identifier, index).items()
@@ -1351,7 +1357,8 @@ def transfer(engine, identifier):
                     if any(streams.values()):
                         verification['windows_streams'] = streams
                 engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy',
-                              root.get('backup'), cancellable=True, ftp_reconnect=bool(archive), **verification)
+                              root.get('backup'), cancellable=True, ftp_reconnect=bool(archive),
+                              refresh=record, **verification)
             elif (move or archive) and root['status'] == 'published' and record['snapshot'] is None:
                 # The published branch already rechecked the target against the
                 # saved copy checkpoint. Retry the proof before moving the source.

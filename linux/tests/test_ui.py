@@ -2914,6 +2914,7 @@ def test_startup_cloud_uses_direct_listing_and_can_be_cancelled(tmp_path, app, m
     import threading
     from PySide6.QtCore import QSettings
     from opencommander import online_ui, ui
+    from opencommander.cloud_listing import LISTING_TIMEOUT
     from opencommander.filesystem import Entry
     state = tmp_path / 'state'; state.mkdir()
     local = tmp_path / 'local'; local.mkdir()
@@ -2942,7 +2943,9 @@ def test_startup_cloud_uses_direct_listing_and_can_be_cancelled(tmp_path, app, m
         from PySide6.QtCore import QTimer
         original_clock = time.monotonic
         with monkeypatch.context() as patch:
-            patch.setattr(ui.time, 'monotonic', lambda: original_clock() + 60)
+            # Windows allows separate bounded account checks before and after the provider read.
+            checks = 3 if os.name == 'nt' else 1
+            patch.setattr(ui.time, 'monotonic', lambda: original_clock() + checks * LISTING_TIMEOUT + 3)
             for timer in pane.findChildren(QTimer):
                 if timer.isActive() and not timer.isSingleShot() and timer.interval() == 250:
                     timer.timeout.emit()

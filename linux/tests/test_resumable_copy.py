@@ -77,6 +77,44 @@ def test_completed_webdav_cleanup_resumes_after_staging_rename(fixture, monkeypa
     assert not list(target.iterdir())
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows provider target verification')
+def test_published_cloud_copy_waits_for_verifiable_undo_record(fixture, monkeypatch):
+    from opencommander import provider_mounts, windows_mounts
+
+    engine, source, target = fixture
+    original = source / 'test.bin'
+    original.write_bytes(b'completed cloud payload')
+    published = target / original.name
+    profile = {'id': 'oc_fixture', 'kind': 'drive', 'root': str(target)}
+    job = engine.transfers.create([original], target, 'keep', guards_for([original, target]), [profile])
+    monkeypatch.setattr(provider_mounts, 'managed', lambda path: path == published)
+    monkeypatch.setattr(windows_mounts, 'webdav_mount', lambda path: None)
+    monkeypatch.setattr(windows_mounts, 'ftp_mount_identity', lambda path: None)
+    settle_attempts = []
+
+    def settle(path):
+        assert path == published
+        settle_attempts.append(path)
+        if len(settle_attempts) == 1:
+            raise OSError('Provider control temporarily unavailable')
+
+    monkeypatch.setattr(windows_mounts, 'settle', settle)
+    with pytest.raises(SafetyError, match='Cannot verify the destination yet'):
+        run(engine, job)
+    saved = engine.transfers.get(job['id'])
+    assert saved['status'] == 'blocked' and saved['roots'][0]['status'] == 'published'
+    assert published.read_bytes() == original.read_bytes()
+    assert not any(operation['records'] for operation in engine.history)
+
+    operation = run(engine, saved)
+    assert not engine.transfers.jobs()
+    assert len(operation['records']) == 1 and operation['records'][0]['snapshot']
+    assert [p for p in target.iterdir() if p.is_file()] == [published]
+    engine.undo()
+    assert not published.exists()
+    assert original.read_bytes() == b'completed cloud payload'
+
+
 def test_staging_permission_error_blocks_transfer_without_retrying(fixture, monkeypatch):
     engine, source, target = fixture
     file = source / 'test.bin'
