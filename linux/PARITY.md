@@ -372,14 +372,19 @@ ebenfalls beim Anbieter. Er übernimmt verfügbare SHA-256-Prüfsummen,
 liest bei Bedarf die Dateiinhalte in einem abbrechbaren Prozess und
 vergleicht native Google-Dokumente anhand ihrer Exportbytes. Nach dem
 Vergleich prüft er den Anbieterbestand erneut. Bei einer Änderung der
-gelisteten IDs oder Versionen verwirft er den Befund. Lesefehler erscheinen
+Ordnerkennung, gelisteter IDs oder Versionen verwirft er den Befund, auch
+wenn der ausgetauschte Ordner leer ist. Lesefehler erscheinen
 am betroffenen Eintrag. Die Qt-Quelltests simulieren die Anbieterantworten
 für Cloud gegen lokal und Cloud gegen Cloud, einschliesslich Abbruch,
-Lesefehler und geänderter Liste. Auf dem Mac bestanden je 29 gezielte
+Lesefehler und geänderter Liste. Auf dem Mac bestanden je 30 gezielte
 Qt-Tests der Linux- und der gemeinsamen Windows-Sammlung. Weitere 45
 Prüfungen der Cloud-Übertragungen und Prüfsummen bestanden mit einem
 Testadapter für exklusive Umbenennung auf macOS. Zwei Fälle wurden
-übersprungen. Die Live-Abnahme am Linux-Paket steht aus.
+übersprungen. Ein SHA-256-Readback mit rclone v1.75.2 prüfte einen lokalen
+Dateinamen mit Umlaut und Leerzeichen. Der Qt-Starttest mit Kopieraktion,
+Warteschlange, Vorschau, Archiven und Wiederaufnahme bestand auf dem Mac
+mit Testadaptern für Linux-Mountdaten und exklusive Umbenennung. Die
+Live-Abnahme am Linux-Paket steht aus.
 
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur

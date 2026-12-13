@@ -40,7 +40,7 @@ def account_digest(scope):
 
 
 def search(main, profile, directory, query, hidden, sensitive, cancel, progress):
-    hits = scan(main, profile, directory, hidden, cancel, progress)
+    hits, _ = scan(main, profile, directory, hidden, cancel, progress)
     return commander_tools.match_entries(hits, query, sensitive, cancel), []
 
 
@@ -73,7 +73,7 @@ def scan(main, profile, directory, hidden, cancel, progress):
         hits[relative] = CloudEntry(path, display_path(main, profile, path), profile['id'], scope, account,
                                     tuple(stamp[1:]), remote_relative)
     progress(len(hits), display_path(main, profile, directory))
-    return hits
+    return hits, (account, location.get('folder_id'))
 
 
 def matches_hit(main, entry, hit):
@@ -90,10 +90,11 @@ def matches_hit(main, entry, hit):
 
 def compare(main, left, right, hidden, cancel, progress):
     profiles = [profile_for(main, directory) for directory in (left, right)]
-    scans, warnings = [], []
+    scans, warnings, cloud_scans = [], [], []
     for directory, profile in zip((left, right), profiles, strict=True):
         if profile:
-            entries = scan(main, profile, directory, hidden, cancel, progress)
+            entries, binding = scan(main, profile, directory, hidden, cancel, progress)
+            cloud_scans.append((directory, profile, entries, binding))
         else:
             entries, errors = commander_tools.scan(directory, hidden, cancel, progress)
             warnings.extend(errors)
@@ -101,8 +102,8 @@ def compare(main, left, right, hidden, cancel, progress):
 
     a, b = (normalized(entries) for entries in scans)
     rows, warnings = commander_tools.compare_rows(a, b, warnings, cancel, progress, version=version, contents=contents)
-    for directory, profile, previous in zip((left, right), profiles, scans, strict=True):
-        if profile and scan(main, profile, directory, hidden, cancel, progress) != previous:
+    for directory, profile, previous, binding in cloud_scans:
+        if scan(main, profile, directory, hidden, cancel, progress) != (previous, binding):
             raise SafetyError(cloud_trash.CHANGED)
     return rows, warnings
 
@@ -119,7 +120,8 @@ def normalized(entries):
 
 def version(entry):
     if isinstance(entry, CloudEntry):
-        return stat.S_IFDIR if entry.stamp[1] else stat.S_IFREG, entry.stamp[2], entry.stamp
+        kind = stat.S_IFDIR if entry.stamp[1] else stat.S_IFREG
+        return kind, entry.stamp[2], entry.stamp
     return commander_tools.local_version(entry)
 
 

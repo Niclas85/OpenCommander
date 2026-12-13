@@ -4618,7 +4618,7 @@ def test_search_uses_lazy_rows_and_clears_results_when_the_query_changes(window,
     dialog.close()
 
 
-@pytest.mark.parametrize('scenario', ['cloud_local', 'cloud_peer', 'changed', 'cancelled', 'unreadable'])
+@pytest.mark.parametrize('scenario', ['cloud_local', 'cloud_peer', 'changed', 'replaced_empty', 'cancelled', 'unreadable'])
 def test_direct_cloud_compare_reads_provider_contents_and_verifies_snapshot(window, app, monkeypatch, scenario):
     from hashlib import sha256
     from threading import Event
@@ -4629,7 +4629,7 @@ def test_direct_cloud_compare_reads_provider_contents_and_verifies_snapshot(wind
     kind = 'drive' if scenario == 'cloud_peer' else 'onedrive'
     profile = dict(id='oc_compare', kind=kind, name='Linke Cloud', remote_directory='Work')
     left_root = online_ui.mount_path(window.state_dir, profile['id'])
-    left.directory = left_root
+    left.directory = left_root / 'Empty' if scenario == 'replaced_empty' else left_root
     window.online_profiles = [profile]
     config = online_ui.private_config(window.state_dir)
     config.write_text(f'[oc_compare]\ntype = {kind}\n')
@@ -4664,9 +4664,16 @@ def test_direct_cloud_compare_reads_provider_contents_and_verifies_snapshot(wind
         expected['Right.txt'] = 'right'
 
     def query(command, *_args, **_kwargs):
-        assert '--recursive' in command
         remote = command[-1]
         queries.append(remote)
+        if scenario == 'replaced_empty':
+            if remote == 'oc_compare:Work/Empty':
+                assert '--recursive' in command
+                return []
+            assert remote == 'oc_compare:Work' and '--recursive' not in command
+            folder_id = 'original' if queries.count(remote) <= 2 else 'replacement'
+            return [dict(Name='Empty', Path='Empty', ID=folder_id, IsDir=True, Size=-1)]
+        assert '--recursive' in command
         if remote == 'oc_compare:Work':
             return list(tree)
         assert scenario == 'cloud_peer' and remote == 'oc_peer:'
@@ -4708,10 +4715,10 @@ def test_direct_cloud_compare_reads_provider_contents_and_verifies_snapshot(wind
         dialog.cancel_button.click()
     wait(app, lambda: not dialog.pending)
     assert not left_root.exists() and (right_root is None or not right_root.exists())
-    assert hashed == [('oc_compare:Work', 'Nested/Different.txt')]
-    if scenario in ('changed', 'cancelled'):
+    assert hashed == ([] if scenario == 'replaced_empty' else [('oc_compare:Work', 'Nested/Different.txt')])
+    if scenario in ('changed', 'replaced_empty', 'cancelled'):
         assert dialog.results.rowCount() == 0
-        assert dialog.status.text() == (cloud_trash.CHANGED if scenario == 'changed' else 'Abgebrochen.')
+        assert dialog.status.text() == ('Abgebrochen.' if scenario == 'cancelled' else cloud_trash.CHANGED)
     else:
         if scenario == 'unreadable':
             expected['Nested/Different.txt'] = 'unreadable'
