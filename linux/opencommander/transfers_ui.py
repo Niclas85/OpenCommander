@@ -269,8 +269,10 @@ class TransferCard(QFrame):
                       'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
                       'cleanup': ('Quelle bereinigen', 'Cleaning up source')}
             label = phases.get(phase, (kind, kind))[0 if de else 1]
+            size = ('Größe unbekannt' if de else 'Size unknown') if value.get('unknown_size') else (
+                f'{human_size(count)} / {human_size(total)}')
             if minimized:
-                self.title.setText(f'{kind} · {name} · {state} · {percent}% · {human_size(count)} / {human_size(total)}')
+                self.title.setText(f'{kind} · {name} · {state} · {percent}% · {size}')
             copied = max(0, count - value.get('bytes_resumed', 0))
             rate = copied / max(run_elapsed, .001) if self.started is not None else getattr(self, 'last_rate', 0) if self.state == 'complete' else 0
             measuring_rate = self.state == 'running' and phase == 'copying'
@@ -295,8 +297,6 @@ class TransferCard(QFrame):
                 eta = (f' · {"Rest ca." if de else "Remaining ~"} {clock(remaining)}' if remaining is not None else
                        ' · Restzeit unbekannt' if de else ' · Remaining time unknown')
             speed = f'{human_size(rate)}/s' if rate or not measuring_rate else '—'
-            size = ('Größe unbekannt' if de else 'Size unknown') if value.get('unknown_size') else (
-                f'{human_size(count)} / {human_size(total)}')
             details = (f'{label} · {percent}% · {size} · '
                            f'{value["files_done"]} / {value["files_total"]} {"Dateien" if de else "files"}\n'
                            f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {clock(elapsed)} · {speed}{eta}\n{value["name"]}')
