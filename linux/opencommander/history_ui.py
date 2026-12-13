@@ -96,6 +96,9 @@ class HistoryCard(QWidget):
         if describe_undo_conflict(undo_error, de):
             if undo_error['code'] == 'cancelled':
                 status = 'Rückgängig abgebrochen' if de else 'Undo cancelled'
+            elif undo_error['code'] == 'provider_mount_unavailable':
+                status = ('Rückgängig gestoppt · Online-Ort erneut verbinden' if de else
+                          'Undo stopped · Reconnect online location')
             else:
                 status = 'Rückgängig gestoppt' if de else 'Undo stopped'
         if operation['label'] == 'provider_trash':
