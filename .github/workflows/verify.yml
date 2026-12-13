@@ -87,17 +87,32 @@ jobs:
           OPENCOMMANDER_BUILD_COMMIT: ${{ github.sha }}
           OPENCOMMANDER_SMOKE_QPA_PLATFORM: xcb
           QT_DEBUG_PLUGINS: '1'
-      - name: Drag files between OpenCommander and Thunar
+      - name: Prepare isolated Linux desktop tests
+        id: linux_desktop
         run: |
           sudo apt-get install -y --no-install-recommends at-spi2-core imagemagick openbox python3-pyatspi thunar x11-utils xdotool
-          package=linux/artifacts/OpenCommander-linux-x86_64.tar.gz
           extracted=$(mktemp -d)
-          trap 'rm -rf -- "$extracted"' EXIT
-          tar -xzf "$package" -C "$extracted"
-          mkdir "$extracted/config" "$extracted/data"
-          XDG_CONFIG_HOME="$extracted/config" XDG_DATA_HOME="$extracted/data" \
+          tar -xzf linux/artifacts/OpenCommander-linux-x86_64.tar.gz -C "$extracted"
+          printf 'path=%s\n' "$extracted" >> "$GITHUB_OUTPUT"
+      - name: Drag files between OpenCommander and Thunar
+        env:
+          EXTRACTED: ${{ steps.linux_desktop.outputs.path }}
+        run: |
+          mkdir "$EXTRACTED/drag-config" "$EXTRACTED/drag-data"
+          XDG_CONFIG_HOME="$EXTRACTED/drag-config" XDG_DATA_HOME="$EXTRACTED/drag-data" \
             dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
-            /usr/bin/python3 linux/tests/desktop_drag.py "$package" "$extracted/opencommander/opencommander" linux/build/desktop-drag
+            /usr/bin/python3 linux/tests/desktop_drag.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
+            "$EXTRACTED/opencommander/opencommander" linux/build/desktop-drag
+      - name: Test local shortcuts, history and navigation in the extracted app
+        if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        env:
+          EXTRACTED: ${{ steps.linux_desktop.outputs.path }}
+        run: |
+          mkdir "$EXTRACTED/local-config" "$EXTRACTED/local-data"
+          XDG_CONFIG_HOME="$EXTRACTED/local-config" XDG_DATA_HOME="$EXTRACTED/local-data" \
+            dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
+            /usr/bin/python3 linux/tests/desktop_acceptance.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
+            "$EXTRACTED/opencommander/opencommander" linux/build/desktop-acceptance
       - name: Run automated Linux tests
         if: ${{ !cancelled() && steps.linux_runtime.outcome == 'success' }}
         run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
@@ -112,3 +127,4 @@ jobs:
             linux/artifacts/SHA256SUMS
             linux/build/pytest.xml
             linux/build/desktop-drag/
+            linux/build/desktop-acceptance/
