@@ -4807,7 +4807,7 @@ def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, m
         def setPixmap(self, pixmap): assert not pixmap.isNull()
         def setHotSpot(self, point): pass
         def setDragCursor(self, pixmap, action): assert not pixmap.isNull()
-        def deleteLater(self): pass
+        def deleteLater(self): pytest.fail('Qt owns the MIME data until the native drop finishes')
         def exec(self, action):
             captured.extend(self.mime.urls())
             assert action == Qt.CopyAction

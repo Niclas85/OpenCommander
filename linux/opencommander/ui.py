@@ -347,8 +347,9 @@ class FileTable(QTableView):
         try:
             result = drag.exec(Qt.CopyAction)
         finally:
+            # Qt releases the parented drag and its MIME data. X11 targets
+            # can still request the file URLs after exec() returns.
             self.pane.main.native_file_drag = None
-            drag.deleteLater()
         if result == Qt.CopyAction and state['directory'] is not None:
             if archive is not None:
                 self.pane.main.drop_archive(archive, state['directory'], drop=state['binding'])
