@@ -298,13 +298,17 @@ def select_filtered(observation, root):
                        destination_after=manifest(right), selection_modes=['single', 'Ctrl', 'Shift', 'Ctrl+A', 'filtered Ctrl+A'])
 
 
-def submit_name(dialog, value):
-    until(f'{dialog} dialog', lambda: window(f'^{dialog}$'))
-    # X clipboard transfer also tests real Unicode input with the runner's US keymap.
+def replace_text(value):
+    # The runner's US keymap can paste Unicode through the X clipboard.
     subprocess.run(['xclip', '-selection', 'clipboard'], input=value.encode(),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5, check=True)
     key('ctrl+a')
     key('ctrl+v')
+
+
+def submit_name(dialog, value):
+    until(f'{dialog} dialog', lambda: window(f'^{dialog}$'))
+    replace_text(value)
     key('Return')
     until(f'{dialog} dismissed', lambda: not window(f'^{dialog}$'))
 
@@ -415,6 +419,91 @@ def jpeg_preview(observation, root, output, main_window):
     observation.update(sequence=observations, files=before)
 
 
+def favorite_settings(observation, favorite):
+    original, renamed = 'Favorite original', 'Favorite renamed'
+    click(control(original, role=pyatspi.ROLE_PUSH_BUTTON)[1])
+    expect_path(favorite)
+    before = manifest(favorite)
+    key('ctrl+comma')
+    until('settings window', lambda: window(r'^Settings / Locations$'))
+    click(control(original, role=pyatspi.ROLE_TABLE_CELL)[1], repeat=2)
+    replace_text(renamed)
+    key('Return')
+    _, cell = control(renamed, role=pyatspi.ROLE_TABLE_CELL)
+    control(renamed, role=pyatspi.ROLE_PUSH_BUTTON)
+    click(cell)
+    key('space')
+    until('favorite hidden from the main window', lambda: not matching(renamed, role=pyatspi.ROLE_PUSH_BUTTON))
+    control(renamed, role=pyatspi.ROLE_TABLE_CELL)
+    key('space')
+    control(renamed, role=pyatspi.ROLE_PUSH_BUTTON)
+    click(control('Remove shortcut only')[1])
+    until('favorite removed from table and bar', lambda: not matching(renamed))
+    click(control('Manage connections …')[1])
+    until('connection settings', lambda: window(r'^Connections'))
+    key('Escape')
+    until('connection settings closed', lambda: not window(r'^Connections'))
+    key('ctrl+comma')
+    until('reopened location settings', lambda: window(r'^Settings / Locations$'))
+    assert not matching(original) and not matching(renamed)
+    click(control('Done')[1])
+    expect_path(favorite)
+    assert manifest(favorite) == before
+    observation.update(original=original, renamed=renamed, hidden=True, shown_again=True,
+                       removed_after_reopen=True, connections_opened=True, files_before=before,
+                       files_after=manifest(favorite))
+
+
+def trash_selected_history_card(observation, root, profile, output, main_window):
+    group = root / 'Restore group'
+    separate = root / 'Restore separate'
+    group.mkdir()
+    separate.mkdir()
+    for path in (group / 'Restore alpha.txt', group / 'Restore bravo.txt', separate / 'Keep in trash.txt'):
+        path.write_bytes(path.name.encode())
+    group_before, other_before = manifest(group), manifest(separate)
+
+    def remove(directory, name):
+        navigate_to(directory)
+        click(visible_file(name)[1])
+        key('ctrl+a')
+        key('Delete')
+        until('remove confirmation', lambda: window('^Remove$'))
+        click(control('Yes')[1])
+        until('files in private recovery', lambda: not any(path.is_file() for path in directory.iterdir()))
+        control('Completed')
+
+    remove(group, 'Restore alpha.txt')
+    remove(separate, 'Keep in trash.txt')
+    click(control('Trash', role=pyatspi.ROLE_PUSH_BUTTON)[1])
+    hint = 'Use Undo to restore removed files. The original drive must be connected.'
+    _, area = control(hint)
+    undo_name = 'Undo this operation: OpenCommander trash · Restore alpha.txt'
+    if not matching(undo_name):
+        mouse((area.x + area.width // 2, area.y + area.height + 54))
+        command('xdotool', 'click', '--repeat', '3', '5')
+    button = control(undo_name)[1]
+    capture = output / 'TRASH-04-before.png'
+    command('import', '-window', main_window, str(capture))
+    click(button)
+    until('group restored by its card', lambda: all((group / name).is_file() for name in group_before))
+    assert {name: hash for name, hash in manifest(group).items() if hash != 'directory'} == group_before
+    assert not (separate / 'Keep in trash.txt').exists()
+    def remaining():
+        data = json.loads((profile / 'history.json').read_text())['history']
+        entries = [entry for action in data if action['label'] == 'trash' for entry in action['records']]
+        return entries[0] if [entry['source'] for entry in entries] == [str(separate / 'Keep in trash.txt')] else None
+
+    still_removed = until('unrelated history operation remains', remaining)
+    assert hashlib.sha256(Path(still_removed['destination']).read_bytes()).hexdigest() == other_before['Keep in trash.txt']
+    click(control('Show history', role=pyatspi.ROLE_PUSH_BUTTON)[1])
+    control('OpenCommander trash')
+    assert not matching(hint)
+    observation.update(group_before=group_before, group_after=manifest(group), unrelated_recovery=other_before,
+                       used_card=True, full_history_reopened=True,
+                       screenshot_sha256=hashlib.sha256(capture.read_bytes()).hexdigest())
+
+
 def exercise(program, output, report):
     with tempfile.TemporaryDirectory(prefix='OpenCommander local X11 ') as tmp, ExitStack() as stack:
         root = Path(tmp)
@@ -423,8 +512,14 @@ def exercise(program, output, report):
             path.mkdir()
         launch_target = root / 'Grüße & test $()'
         launch_target.mkdir()
+        favorite = root / 'Favorite folder'
+        favorite.mkdir()
+        (favorite / 'Preserve.txt').write_bytes(b'favorite contents stay on disk\n')
+        locations = json.dumps([dict(name='Favorite original', path=str(favorite), enabled=True, custom=True)])
+        quoted = locations.replace('"', r'\"')
         (profile / 'settings.ini').write_text(
-            '[General]\ndefault_manager_prompted=true\nlanguage=en\nhidden=false\n', encoding='utf-8')
+            f'[General]\ndefault_manager_prompted=true\nlanguage=en\nhidden=false\nlocations="{quoted}"\n',
+            encoding='utf-8')
         for name in ('Copy folder/empty', 'Move folder/empty', 'Cross mount folder/empty',
                      'Nav-A/Nav-B/Nav-C', 'Nav-A/Nav-New'):
             (source / name).mkdir(parents=True)
@@ -468,6 +563,8 @@ def exercise(program, output, report):
             record(report, 'FILE-08', lambda row: rename_and_create(row, root))
             record(report, 'TRASH-01', lambda row: recoverable_removal(row, root, profile))
             record(report, 'MEDIA-01', lambda row: jpeg_preview(row, root, output, identifier))
+            record(report, 'PLACE-08', lambda row: favorite_settings(row, favorite))
+            record(report, 'TRASH-04', lambda row: trash_selected_history_card(row, root, profile, output, identifier))
         finally:
             capture = output / 'opencommander-window.png'
             command('import', '-window', identifier, str(capture), check=False)

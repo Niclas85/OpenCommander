@@ -227,17 +227,14 @@ def verify_cancelled_drag(report, label, source, destination, gesture):
 
 def exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar, right, hover):
     app = 'opencommander'
-    for name in ('Alpha.txt', 'Bravo.txt'):
-        if not (thunar / name).exists():
-            (thunar / name).write_bytes(b'source fixture for cancelled drag\n')
 
-    def export_source():
+    def select_source():
         command('xdotool', 'windowactivate', '--sync', thunar_id)
         command('xdotool', 'key', 'Escape')
         until('Thunar cleared its selection', lambda: not thunar_shows('"Alpha.txt"'))
         alpha = select_thunar_icon('Alpha.txt', icon_view)
         command('xdotool', 'key', 'ctrl+a')
-        until('three Thunar fixtures selected', lambda: thunar_shows('Selection: 3 files'))
+        until('both Thunar fixtures selected', lambda: thunar_shows('Selection: 2 files'))
         return alpha
 
     def tree_hover():
@@ -251,17 +248,21 @@ def exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar
         bounds(app, 'Target.txt', role=pyatspi.ROLE_TABLE_CELL)
         tables = list(visible_components(app, role=pyatspi.ROLE_TABLE))
         assert len(tables) >= 2, 'Could not locate both file tables'
-        right_table_x = max(area.x for area in tables)
+        table = max(tables, key=lambda area: area.x)
 
         def tree_row(name):
             return next((area for area in visible_components(app, name=name)
-                         if right_table_x - 200 <= area.x < right_table_x), None)
+                         if table.x - 200 <= area.x < table.x), None)
 
         folder = until('hover folder in the right tree', lambda: tree_row(hover.name))
+        if folder.y + folder.height > table.y + table.height - 42:
+            mouse((table.x - 74, table.y + table.height // 2))
+            command('xdotool', 'click', '5')
+            folder = until('hover folder away from the scroll edge', lambda: tree_row(hover.name))
         target = folder.x + min(36, folder.width // 2), folder.y + folder.height // 2
         reveal = 'Revealed by hover'
         assert tree_row(reveal) is None
-        drag(export_source(), target, 'Control_L', cancel=True, inspect_target=lambda:
+        drag(select_source(), target, 'Control_L', cancel=True, inspect_target=lambda:
              until('child revealed by holding the drag over its parent', lambda: tree_row(reveal)))
 
     verify_cancelled_drag(report, 'Thunar → tree folder hover and Escape', thunar, hover, tree_hover)
@@ -277,7 +278,7 @@ def exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar
         assert len(tables) >= 2, 'Could not locate both file tables'
         table = max(tables, key=lambda area: area.x)
         bottom = table.x + table.width // 2, table.y + table.height - 14
-        drag(export_source(), bottom, 'Control_L', cancel=True, inspect_target=lambda:
+        drag(select_source(), bottom, 'Control_L', cancel=True, inspect_target=lambda:
              bounds(app, last, role=pyatspi.ROLE_TABLE_CELL))
 
     verify_cancelled_drag(report, 'Thunar → file table edge scroll and Escape', thunar, right, autoscroll)
@@ -299,7 +300,7 @@ def start(stack, argv, env, log_path):
     stack.callback(stop)
 
 
-def exercise(program, output, report):
+def exercise(program, output, report, scenario):
     with tempfile.TemporaryDirectory(prefix='OpenCommander X11 ') as tmp, ExitStack() as stack:
         root = Path(tmp)
         profile, config, thunar, left, right = [root / name for name in
@@ -338,6 +339,10 @@ def exercise(program, output, report):
         command('xdotool', 'key', 'ctrl+1')
         try:
             icon_view = bounds('thunar', 'Icon view')
+            if scenario == 'hover':
+                exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar, right, hover)
+                report['result'] = 'passed' if all(case['result'] == 'passed' for case in report['cases']) else 'failed'
+                return
             alpha = select_thunar_icon('Alpha.txt', icon_view)
             target = point('opencommander', 'Target.txt')
             command('xdotool', 'key', 'ctrl+a')
@@ -356,19 +361,6 @@ def exercise(program, output, report):
             thunar_target = icon_view.x + icon_view.width // 2, icon_view.y + icon_view.height * 3 // 4
             verify_transfer(report, 'OpenCommander → Thunar', left, thunar, ('Export.txt',),
                             lambda: drag(point('opencommander', 'Export.txt'), thunar_target, 'Control_L'))
-            if (thunar / 'Export.txt').is_file():
-                # Start with a fresh source window. Later gestures should
-                # neither depend on Thunar's state as a prior drop recipient
-                # nor change the already checked incoming and outgoing copies.
-                command('thunar', '--quit')
-                until('first Thunar window closed', lambda: not window(r'^Thunar Fixtures'))
-                start(stack, ['thunar', thunar], env, output / 'thunar-hover.log')
-                thunar_id = until('fresh Thunar window', lambda: window(r'^Thunar Fixtures'))
-                place(thunar_id, 1166, 42, 430, 750)
-                command('xdotool', 'windowactivate', '--sync', thunar_id)
-                command('xdotool', 'key', 'ctrl+1')
-                icon_view = bounds('thunar', 'Icon view')
-                exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar, right, hover)
             report['result'] = 'passed' if all(case['result'] == 'passed' for case in report['cases']) else 'failed'
         finally:
             capture = output / 'opencommander-window.png'
@@ -378,7 +370,8 @@ def exercise(program, output, report):
 
 
 def main():
-    archive, program, output = map(lambda value: Path(value).resolve(), sys.argv[1:])
+    archive, program, output = map(lambda value: Path(value).resolve(), sys.argv[1:4])
+    scenario = sys.argv[4] if len(sys.argv) > 4 else 'transfer'
     output.mkdir(parents=True, exist_ok=True)
     with archive.open('rb') as stream:
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -386,7 +379,7 @@ def main():
     report = {'commit': revision['commit'], 'package_sha256': digest, 'display': 'X11 (Xvfb + Openbox)',
               'file_manager': command('thunar', '--version').splitlines()[0], 'result': 'failed', 'cases': []}
     try:
-        exercise(program, output, report)
+        exercise(program, output, report, scenario)
     except Exception as error:
         report['failure'] = str(error)
         traceback.print_exc()

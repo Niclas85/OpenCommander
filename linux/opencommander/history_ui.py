@@ -153,7 +153,10 @@ class HistoryCard(QWidget):
         layout.addLayout(body, 1)
 
         self.undo_button = QPushButton(tr('undo'))
-        self.undo_button.setToolTip(tr('history_undo_title').format(title=self.title))
+        undo_label = tr('history_undo_title').format(title=self.title)
+        self.undo_button.setToolTip(undo_label)
+        self.undo_button.setAccessibleName(
+            undo_label + (' · ' + Path(records[0]['source']).name if records else ''))
         self.undo_button.setEnabled(bool(records) and not main.busy and not main.closing)
         self.undo_button.clicked.connect(lambda: main.undo(operation['id']))
         buttons = QVBoxLayout()
