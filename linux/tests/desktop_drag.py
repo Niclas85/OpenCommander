@@ -83,10 +83,14 @@ def mouse(point):
 
 
 def drag(source, target, modifier=None):
+    print(f'X11 drag {source} → {target} ({modifier or "no modifier"})', flush=True)
     mouse(source)
     command('xdotool', 'mousedown', '1')
     try:
         time.sleep(0.12)
+        # Cross the platform drag threshold while still over the originating row.
+        mouse((source[0] + 14, source[1]))
+        time.sleep(0.2)
         for step in range(1, 17):
             x = source[0] + (target[0] - source[0]) * step // 16
             y = source[1] + (target[1] - source[1]) * step // 16
@@ -156,7 +160,8 @@ def exercise(program, output, report):
         ):
             (folder / name).write_bytes(content)
         env = dict(os.environ, XDG_CONFIG_HOME=str(config), XDG_DATA_HOME=str(root / 'data'),
-                   QT_QPA_PLATFORM='xcb', QT_LINUX_ACCESSIBILITY_ALWAYS_ON='1', LANG='C.UTF-8')
+                   QT_QPA_PLATFORM='xcb', QT_LINUX_ACCESSIBILITY_ALWAYS_ON='1',
+                   QT_LOGGING_RULES='qt.qpa.xdnd.debug=true', LANG='C.UTF-8')
         start(stack, ['openbox'], env, output / 'openbox.log')
         until('Openbox', lambda: '_NET_SUPPORTING_WM_CHECK(WINDOW)' in
               command('xprop', '-root', '_NET_SUPPORTING_WM_CHECK', check=False))
@@ -167,6 +172,8 @@ def exercise(program, output, report):
         thunar_id = until('Thunar window', lambda: window(r'^Thunar Fixtures'))
         place(commander_id, 8, 42, 1140, 750)
         place(thunar_id, 1166, 42, 430, 750)
+        for identifier in (commander_id, thunar_id):
+            print(command('xdotool', 'getwindowgeometry', identifier), flush=True)
         command('xdotool', 'windowactivate', '--sync', thunar_id)
         command('xdotool', 'key', 'ctrl+2')
         try:
@@ -207,6 +214,8 @@ def main():
     except Exception as error:
         report['failure'] = str(error)
         traceback.print_exc()
+        for log in sorted(output.glob('*.log')):
+            print(f'\n{log.name}\n' + log.read_text(encoding='utf-8', errors='replace')[-6000:], flush=True)
     finally:
         (output / 'desktop-drag.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return int(report['result'] != 'passed')
