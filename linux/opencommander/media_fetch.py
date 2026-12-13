@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+from hashlib import sha256
 
 
 class DownloadLimitExceeded(ValueError):
@@ -40,6 +41,7 @@ def fetch_smb_thumbnail(request, report):
         if initial[2] != listed['size'] or (listed['snapshot'] and list(initial[:3]) != listed['snapshot'][:3]):
             raise DownloadSourceChanged
         transferred = 0
+        digest = sha256()
         with open(request['target'], 'xb') as out:
             os.chmod(request['target'], 0o600)
             for block in uncached_blocks(fd):
@@ -47,20 +49,33 @@ def fetch_smb_thumbnail(request, report):
                 if transferred > limit:
                     raise DownloadLimitExceeded
                 out.write(block)
+                digest.update(block)
                 report(transferred)
         if transferred != initial[2] or smb_thumbnail_stamp(fd) != initial:
             raise DownloadSourceChanged
-        return transferred, initial
+        return transferred, {'stamp': initial, 'sha256': digest.hexdigest()}
     finally:
         os.close(fd)
 
 
 def verify_smb_thumbnail(source, snapshot):
     fd = smb_open(source)
-    from opencommander.windows_native import smb_thumbnail_stamp
+    from opencommander.windows_native import smb_thumbnail_stamp, uncached_blocks
 
     try:
-        if list(smb_thumbnail_stamp(fd)) != snapshot:
+        stamp = snapshot['stamp']
+        if list(smb_thumbnail_stamp(fd)) != stamp:
+            raise DownloadSourceChanged
+        digest = sha256()
+        count = 0
+        # Some SMB servers retain metadata across an in-place replacement.
+        # Prove that the bounded object still matches the pixels just decoded.
+        for block in uncached_blocks(fd):
+            count += len(block)
+            if count > stamp[2]:
+                raise DownloadSourceChanged
+            digest.update(block)
+        if count != stamp[2] or digest.hexdigest() != snapshot['sha256'] or list(smb_thumbnail_stamp(fd)) != stamp:
             raise DownloadSourceChanged
     finally:
         os.close(fd)

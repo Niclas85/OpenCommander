@@ -176,7 +176,9 @@ def test_smb_thumbnail_rejects_replacement_and_changes_around_decode(tmp_path, m
         staged.append(path)
         image = decoder(path, size)
         assert image.pixelColor(0, 0).name() == '#ff0000'
+        listed = source.stat()
         source.write_bytes(replacement.read_bytes())
+        os.utime(source, ns=(listed.st_atime_ns, listed.st_mtime_ns))
         return image
 
     if change == 'replaced':
