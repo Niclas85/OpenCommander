@@ -1,0 +1,120 @@
+{
+  "commit": "06df510",
+  "package_exe_sha256": "8c9ba9fb529f787eda67b388038b1c97b70dc2797db3e31aa785a770b8f390e7",
+  "method": "Native Windows Qt with four modules matched against the packaged EXE. Isolated subprocess provider replies. Real retry intervals. Seeded cache age at about 299 seconds while preserving its recorded wall-clock time.",
+  "REG-CLOUD-34": {
+    "first_warning": "Gespeicherte Dateiliste / Cached listing \u00c2\u00b7 2026-12-13 14:57:46+01:00 \u00c2\u00b7 0 s alt \u00c2\u00b7 Cloud-Verbindung vor\u00c3\u00bcbergehend unterbrochen. Erneut laden. / Temporary cloud connection error \u00c2\u00b7 Erneuter Versuch in 10 s / Retrying",
+    "rate_limit_warning": "Gespeicherte Dateiliste / Cached listing \u00c2\u00b7 2026-12-13 14:57:59+01:00 \u00c2\u00b7 1 s alt \u00c2\u00b7 Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly \u00c2\u00b7 Erneuter Versuch in 10 s / Retrying",
+    "503_recovered_with_one_automatic_request": true,
+    "429_calls_after_navigation": 0,
+    "calls": [
+      [
+        "oc_onedrive:",
+        "Old.txt",
+        239129.25
+      ],
+      [
+        "oc_onedrive:",
+        "HTTP 503: serviceNotAvailable",
+        239129.89
+      ],
+      [
+        "oc_onedrive:",
+        "New.txt",
+        239142.734
+      ],
+      [
+        "oc_onedrive:",
+        "HTTP 429: too_many_requests",
+        239143.796
+      ]
+    ]
+  },
+  "REG-CLOUD-41": {
+    "drive": {
+      "prefailure_warning": "Gespeicherte Dateiliste / Cached listing \u00c2\u00b7 2026-12-13 14:58:25+01:00 \u00c2\u00b7 298 s alt \u00c2\u00b7 Cloud-Verbindung vor\u00c3\u00bcbergehend unterbrochen. Erneut laden. / Temporary cloud connection error \u00c2\u00b7 Erneuter Versuch in 10 s / Retrying",
+      "list_while_pending_after_expiry": [],
+      "expired_status": "Cached listing expired. \u00c2\u00b7 Erneuter Versuch in 10 s / Retrying",
+      "expiry_lag_seconds": 0.031,
+      "retry_interval_seconds": [
+        2.36,
+        4.156
+      ],
+      "provider_calls": [
+        [
+          "oc_drive:",
+          "Old.txt",
+          239168.359
+        ],
+        [
+          "oc_drive:",
+          "HTTP 503: serviceNotAvailable",
+          239168.687
+        ],
+        [
+          "oc_drive:",
+          "fail-twice",
+          239179.515
+        ],
+        [
+          "oc_drive:",
+          "fail-twice",
+          239181.875
+        ],
+        [
+          "oc_drive:",
+          "fail-twice",
+          239186.031
+        ]
+      ],
+      "final_rows": [
+        "New.txt"
+      ],
+      "remaining_warning": ""
+    },
+    "dropbox": {
+      "prefailure_warning": "Gespeicherte Dateiliste / Cached listing \u00c2\u00b7 2026-12-13 14:58:43+01:00 \u00c2\u00b7 298 s alt \u00c2\u00b7 Cloud-Verbindung vor\u00c3\u00bcbergehend unterbrochen. Erneut laden. / Temporary cloud connection error \u00c2\u00b7 Erneuter Versuch in 10 s / Retrying",
+      "list_while_pending_after_expiry": [],
+      "expired_status": "Cached listing expired. \u00c2\u00b7 Erneuter Versuch in 10 s / Retrying",
+      "expiry_lag_seconds": 0.0,
+      "retry_interval_seconds": [
+        2.203,
+        4.234
+      ],
+      "provider_calls": [
+        [
+          "oc_dropbox:",
+          "Old.txt",
+          239186.281
+        ],
+        [
+          "oc_dropbox:",
+          "HTTP 503: serviceNotAvailable",
+          239186.531
+        ],
+        [
+          "oc_dropbox:",
+          "fail-twice",
+          239196.781
+        ],
+        [
+          "oc_dropbox:",
+          "fail-twice",
+          239198.984
+        ],
+        [
+          "oc_dropbox:",
+          "fail-twice",
+          239203.218
+        ]
+      ],
+      "final_rows": [
+        "New.txt"
+      ],
+      "remaining_warning": ""
+    }
+  },
+  "unchanged_right_panel": [
+    "control.txt"
+  ]
+}

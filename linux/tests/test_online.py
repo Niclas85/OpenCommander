@@ -302,6 +302,7 @@ def test_rclone_rename_fails_closed_when_target_cannot_be_checked(tmp_path, monk
         assert target.read_text() == 'target retained'
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Linux GVFS mountinfo fixture')
 def test_gvfs_provider_detection_limits_rename_to_same_share(monkeypatch):
     from pathlib import Path
     from opencommander import provider_mounts

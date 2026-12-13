@@ -1,0 +1,128 @@
+{
+  "case": "REG-CLOUD-43",
+  "commit": "06df510",
+  "zip_sha256": "63476cd83d75947a6dd04fa0a3947d029f33147df925b6fbdf749bc9fe2d2579",
+  "exe_sha256": "8c9ba9fb529f787eda67b388038b1c97b70dc2797db3e31aa785a770b8f390e7",
+  "matched_modules": {
+    "ui": "3eea67c74218b6a48c9937c0de224f247796cf9f8c81ee0c956c0b66e2336a2b",
+    "operations": "d6426e9adc22e0f1771e9de7641bd52ddc9ede1dffefa04ff15522ae4d40a9a6",
+    "cloud_trash": "309a73b06e7c2c17ca4504426e2cb860587117e741562277b17f1faac5b550d6",
+    "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+    "online_ui": "099e1ea3a27275cfa3aaf7a2f7191633f6d017ab13e50371e5bbfadcf129dc6a",
+    "cloud_listing": "1ef6e5102eceb3af263437be2564f9ab9b56121480f43bfbc5427c53fe869b0a",
+    "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+    "resumable_copy": "27fad795fced84bfb0af728f32e755a779a20667d17351e9e3af75a27d6f6a82",
+    "transfer_store": "9e0b4b9b911928c0eeecc3796217e8628a129ce817cd8d8210b553430b0cc8cf",
+    "transfers_ui": "8bb43179880440cb6853b2328a2bec7e7e7a7779b10745628a54ecfd4b3fb67b"
+  },
+  "providers": [
+    {
+      "provider": "drive",
+      "phases": {
+        "before": {
+          "elapsed_seconds": 4.406,
+          "visible_error": "Cloud-Kontopr\u00fcfung dauert zu lange. Ordner erneut laden. / Cloud account check timed out. Reload the folder. \u00b7 Erneuter Versuch in 10 s / Retrying",
+          "time_limit_panes": 2,
+          "account_probes_before_retry": 1,
+          "provider_reads_before_retry": 0,
+          "retry_provider_reads": 1,
+          "no_cache_presented": true,
+          "finished_before_old_reply": true,
+          "late_account_reply_discarded": true
+        },
+        "after": {
+          "elapsed_seconds": 5.782,
+          "visible_error": "Cloud-Kontopr\u00fcfung dauert zu lange. Ordner erneut laden. / Cloud account check timed out. Reload the folder. \u00b7 Erneuter Versuch in 10 s / Retrying",
+          "time_limit_panes": 2,
+          "account_probes_before_retry": 2,
+          "provider_reads_before_retry": 1,
+          "retry_provider_reads": 1,
+          "no_cache_presented": true,
+          "finished_before_old_reply": true,
+          "late_account_reply_discarded": true
+        }
+      },
+      "provider_file_id_unchanged": true,
+      "provider_sha256": "35676cbd62845642bf204dccb7c0b15e8886e43d8f05aa0ba48d63b17e210f70",
+      "test_timeout_seconds": 4.0
+    },
+    {
+      "provider": "dropbox",
+      "phases": {
+        "before": {
+          "elapsed_seconds": 4.031,
+          "visible_error": "Cloud-Kontopr\u00fcfung dauert zu lange. Ordner erneut laden. / Cloud account check timed out. Reload the folder. \u00b7 Erneuter Versuch in 10 s / Retrying",
+          "time_limit_panes": 2,
+          "account_probes_before_retry": 1,
+          "provider_reads_before_retry": 0,
+          "retry_provider_reads": 1,
+          "no_cache_presented": true,
+          "finished_before_old_reply": true,
+          "late_account_reply_discarded": true
+        },
+        "after": {
+          "elapsed_seconds": 4.875,
+          "visible_error": "Cloud-Kontopr\u00fcfung dauert zu lange. Ordner erneut laden. / Cloud account check timed out. Reload the folder. \u00b7 Erneuter Versuch in 10 s / Retrying",
+          "time_limit_panes": 2,
+          "account_probes_before_retry": 2,
+          "provider_reads_before_retry": 1,
+          "retry_provider_reads": 1,
+          "no_cache_presented": true,
+          "finished_before_old_reply": true,
+          "late_account_reply_discarded": true
+        }
+      },
+      "provider_file_id_unchanged": true,
+      "provider_sha256": "35676cbd62845642bf204dccb7c0b15e8886e43d8f05aa0ba48d63b17e210f70",
+      "test_timeout_seconds": 4.0
+    },
+    {
+      "provider": "onedrive",
+      "phases": {
+        "before": {
+          "elapsed_seconds": 4.0,
+          "visible_error": "Cloud-Kontopr\u00fcfung dauert zu lange. Ordner erneut laden. / Cloud account check timed out. Reload the folder. \u00b7 Erneuter Versuch in 10 s / Retrying",
+          "time_limit_panes": 2,
+          "account_probes_before_retry": 1,
+          "provider_reads_before_retry": 0,
+          "retry_provider_reads": 1,
+          "no_cache_presented": true,
+          "finished_before_old_reply": true,
+          "late_account_reply_discarded": true
+        },
+        "after": {
+          "elapsed_seconds": 5.391,
+          "visible_error": "Cloud-Kontopr\u00fcfung dauert zu lange. Ordner erneut laden. / Cloud account check timed out. Reload the folder. \u00b7 Erneuter Versuch in 10 s / Retrying",
+          "time_limit_panes": 2,
+          "account_probes_before_retry": 2,
+          "provider_reads_before_retry": 1,
+          "retry_provider_reads": 1,
+          "no_cache_presented": true,
+          "finished_before_old_reply": true,
+          "late_account_reply_discarded": true
+        }
+      },
+      "provider_file_id_unchanged": true,
+      "provider_sha256": "35676cbd62845642bf204dccb7c0b15e8886e43d8f05aa0ba48d63b17e210f70",
+      "test_timeout_seconds": 4.0
+    }
+  ],
+  "window_standard_deadline_per_phase_seconds": 30,
+  "test_deadline_per_phase_seconds": 4,
+  "account_probes_held_through_deadline": true,
+  "live_provider_reads": true,
+  "windows_targeted_tests_passed": 72,
+  "windows_cloud_core_passed": 124,
+  "windows_cloud_core_skipped": 7,
+  "wsl_compatible_listing_and_linux_gvfs_fixture_passed": true,
+  "original_profile_configuration_unchanged": true,
+  "own_test_folders_removed": true,
+  "exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  }
+}
