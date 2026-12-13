@@ -1,0 +1,170 @@
+import json
+import threading
+
+import pytest
+
+from opencommander import cloud_binding, cloud_listing, cloud_trash, online_ui
+from opencommander.server_connections import read_config, write_config
+
+
+@pytest.fixture
+def place(tmp_path):
+    configuration = tmp_path / 'online' / 'rclone.conf'
+    configuration.parent.mkdir()
+    profile = dict(id='oc_fixture', kind='onedrive', name='Fixture', remote_directory='')
+    return configuration, profile
+
+
+def credentials(name):
+    return dict(type='onedrive', drive_type='personal', drive_id='isolated-drive',
+                token=json.dumps(dict(access_token=f'access-{name}', refresh_token=f'refresh-{name}')))
+
+
+@pytest.mark.parametrize('published', [False, True])
+def test_recovers_both_sides_of_an_interrupted_token_write(place, published):
+    configuration, profile = place
+    before, after = credentials('before'), credentials('renewed')
+    write_config(configuration, profile['id'], before)
+    original = cloud_binding.check(configuration, profile)
+
+    class Interrupted(Exception):
+        pass
+
+    with pytest.raises(Interrupted):
+        with cloud_binding.renewing(configuration, profile['id'], before, after):
+            if published:
+                write_config(configuration, profile['id'], after)
+            raise Interrupted()
+
+    assert cloud_binding.check(configuration, profile) == original
+    metadata, _ = cloud_binding.preview(configuration, profile)
+    assert 'pending' not in metadata and metadata['identity'] == original
+    assert dict(read_config(configuration)[profile['id']]) == (after if published else before)
+
+
+def test_unknown_account_requires_fresh_confirmation_and_retires_previous_binding(place):
+    configuration, profile = place
+    write_config(configuration, profile['id'], credentials('original'))
+    original = cloud_trash._identity(configuration, profile)
+    write_config(configuration, profile['id'], credentials('new'))
+    with pytest.raises(cloud_binding.CloudBindingChanged):
+        cloud_trash._identity(configuration, profile)
+
+    preview = cloud_binding.preview(configuration, profile)
+    assert preview == cloud_binding.preview(configuration, profile)
+    assert preview[0]['identity'] == original and not preview[0].get('retired')
+    write_config(configuration, profile['id'], credentials('different'))
+    with pytest.raises(cloud_binding.CloudBindingChanged):
+        cloud_binding.confirm(configuration, profile, preview)
+    with pytest.raises(cloud_binding.CloudBindingChanged):
+        cloud_trash._identity(configuration, profile)
+
+    untouched = configuration.read_bytes()
+    changed = cloud_binding.confirm(configuration, profile, cloud_binding.preview(configuration, profile))
+    assert configuration.read_bytes() == untouched
+    assert changed != original and cloud_trash._identity(configuration, profile) == changed
+    assert cloud_binding.preview(configuration, profile)[0]['retired'][0]['identity'] == original
+    with pytest.raises(cloud_binding.CloudBindingChanged):
+        cloud_trash._identity(configuration, profile, snapshot=credentials('original'))
+
+
+def test_list_blocks_unknown_account_before_provider_request(place, monkeypatch):
+    from types import SimpleNamespace
+
+    configuration, profile = place
+    profile['kind'] = 'drive'
+    fixture = SimpleNamespace(state_dir=configuration.parent.parent, online_profiles=[profile])
+    folder = online_ui.mount_path(fixture.state_dir, profile['id'])
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture')
+    calls = []
+
+    def query(command, *_):
+        calls.append(command)
+        return [dict(Name='file.txt', IsDir=False, Size=1)]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    write_config(configuration, profile['id'], dict(credentials('old'), type='drive'))
+    assert [entry.name for entry in online_ui.list_cloud(fixture, profile, folder, threading.Event())] == ['file.txt']
+    write_config(configuration, profile['id'], dict(credentials('new'), type='drive'))
+    restarted = SimpleNamespace(state_dir=fixture.state_dir, online_profiles=fixture.online_profiles)
+    with pytest.raises(cloud_binding.CloudBindingChanged):
+        online_ui.list_cloud(restarted, profile, folder, threading.Event())
+    assert len(calls) == 1
+
+
+def test_window_confirms_changed_account_only_after_user_accepts(place, monkeypatch):
+    from time import monotonic
+
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from opencommander import ui
+
+    configuration, profile = place
+    profile['kind'] = 'drive'
+    local = configuration.parent.parent / 'local'
+    local.mkdir()
+    (local / 'control.txt').write_text('local control', encoding='utf-8')
+    state = configuration.parent.parent
+    cloud = online_ui.mount_path(state, profile['id'])
+    old = dict(credentials('old'), type='drive')
+    new = dict(credentials('new'), type='drive')
+    newer = dict(credentials('newer'), type='drive')
+
+    def wait_for(condition):
+        end = monotonic() + 10
+        while monotonic() < end:
+            app.processEvents()
+            if condition():
+                return
+            QTest.qWait(20)
+        raise AssertionError(left.message.text())
+
+    def query(*_):
+        token = json.loads(read_config(configuration)[profile['id']]['token'])
+        return [dict(Name=token['access_token'] + '.txt', IsDir=False, Size=1)]
+
+    def file_names(pane):
+        return [entry.name for entry in pane.model.entries]
+
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(ui.MainWindow, 'scan_integrations', lambda self: None)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path == cloud)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    write_config(configuration, profile['id'], old)
+    window = ui.MainWindow(state, local, local)
+    window.language = 'en'
+    window.online_profiles = [profile]
+    left, right = window.panes
+    window.show()
+    try:
+        left.navigate(cloud)
+        wait_for(lambda: file_names(left) == ['access-old.txt'] and file_names(right) == ['control.txt'])
+        write_config(configuration, profile['id'], new)
+        left.refresh()
+        wait_for(lambda: left.retry_loading.text() == 'Confirm account binding …')
+        assert not file_names(left)
+
+        def dismiss(*args):
+            assert args[-1] == QMessageBox.No
+            return QMessageBox.No
+
+        monkeypatch.setattr(QMessageBox, 'question', dismiss)
+        left.retry_loading.click()
+        assert not file_names(left)
+
+        def change_while_open(*_):
+            write_config(configuration, profile['id'], newer)
+            return QMessageBox.Yes
+
+        monkeypatch.setattr(QMessageBox, 'question', change_while_open)
+        left.retry_loading.click()
+        assert not file_names(left) and 'account changed' in window.status.text()
+
+        monkeypatch.setattr(QMessageBox, 'question', lambda *_: QMessageBox.Yes)
+        left.retry_loading.click()
+        wait_for(lambda: file_names(left) == ['access-newer.txt'])
+        assert file_names(right) == ['control.txt']
+    finally:
+        window.close()

@@ -73,6 +73,8 @@ def read_account_identity(check, waiters, deadline):
             if waiters.is_set():
                 break
             identity, error = outcome[0]
+            if isinstance(error, CloudAccountCheckError):
+                raise error
             if error is not None or identity is None:
                 raise CloudAccountCheckError('Cloud-Konto konnte nicht bestätigt werden. Ordner erneut laden. / '
                                              'Could not verify the cloud account. Reload the folder.', True) from None
@@ -155,7 +157,14 @@ def _renew_onedrive_token(binary, config, remote, expected, renewal, listings):
                                              'OneDrive account changed. Reload the folder.', True)
             if renewal.cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
-            write_config(config, remote, dict(expected, token=updated['token']))
+            replaced = dict(expected, token=updated['token'])
+            if os.name == 'nt':
+                from .cloud_binding import renewing
+
+                with renewing(config, remote, expected, replaced):
+                    write_config(config, remote, replaced)
+            else:
+                write_config(config, remote, replaced)
 
 
 
@@ -533,8 +542,6 @@ class CloudListings:
             cooldown = self.cooldowns.get(key)
             completed_request = self.completed_requests.get(key, 0)
         # Repeated pane requests share one query; never present old data silently.
-        if cached and completed_request >= request_id and not cooldown:
-            return CloudRows(cached.rows)
         def account():
             if account_identity is None:
                 return None
@@ -548,6 +555,8 @@ class CloudListings:
                 self.cache.pop(key, None)
                 self.cooldowns.pop(key, None)
             cached = cooldown = None
+        if cached and completed_request >= request_id and not cooldown:
+            return CloudRows(cached.rows)
         if cooldown and now < cooldown[0]:
             return self.stale(cached, cooldown[1])
 

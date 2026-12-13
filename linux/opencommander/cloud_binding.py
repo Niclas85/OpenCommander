@@ -1,0 +1,145 @@
+"""Persist which provider configuration a Windows cloud place may use."""
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
+from threading import RLock
+from secrets import token_hex
+
+from .cloud_listing import CloudAccountCheckError
+
+
+_lock = RLock()
+
+
+class CloudBindingChanged(CloudAccountCheckError):
+    reconfirm_binding = True
+
+    def __init__(self):
+        super().__init__('Cloud-Konto geändert. Kontobindung erneut bestätigen. / '
+                         'Cloud account changed. Confirm the account binding again.')
+
+
+def _path(configuration, identifier):
+    if not re.fullmatch(r'oc_[A-Za-z0-9]+', identifier):
+        raise ValueError('Invalid cloud profile identifier')
+    return Path(configuration).with_name(f'{identifier}.binding.json')
+
+
+def _read(path):
+    try:
+        state = json.loads(path.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        return {}
+    digest = re.compile(r'[0-9a-f]{64}')
+    if (not isinstance(state, dict) or state.get('version') != 1
+            or any(not isinstance(state.get(key), str) or not digest.fullmatch(state[key])
+                   for key in ('identity', 'current'))
+            or ('pending' in state and (not isinstance(state['pending'], str) or not digest.fullmatch(state['pending'])))
+            or not isinstance(state.get('retired', []), list)):
+        raise ValueError('Invalid cloud account binding')
+    return state
+
+
+def _write(path, state):
+    temporary = None
+    try:
+        with NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, prefix='.binding-',
+                                delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump({**state, 'version': 1}, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def fingerprint(section):
+    # Sign-in cookies are renewable session state. iCloud's configured Apple ID
+    # is the stable account selector and stays part of the fingerprint.
+    from .cloud_trash import _section_identity
+    if section.get('type') == 'iclouddrive':
+        section = {key: value for key, value in section.items() if key not in ('cookies', 'trust_token', 'password')}
+    return _section_identity(section)
+
+
+def _configured_fingerprint(configuration, profile):
+    from .cloud_trash import _read_section
+    return fingerprint(_read_section(configuration, profile))
+
+
+def check(configuration, profile, *, snapshot=None):
+    """Record a place on first use and reject later independent changes."""
+    from .cloud_trash import _read_section, _section_identity
+
+    path = _path(configuration, profile['id'])
+    with _lock:
+        section = _read_section(configuration, profile)
+        observed = fingerprint(section)
+        if snapshot is not None and observed != fingerprint(snapshot):
+            raise CloudBindingChanged()
+        state = _read(path)
+        if not state:
+            # Adopt a legacy place using the identity already saved in its jobs.
+            identity = _section_identity(section)
+            _write(path, dict(current=observed, identity=identity))
+            return identity
+        if observed not in (state['current'], state.get('pending')):
+            raise CloudBindingChanged()
+        if 'pending' in state:
+            # Either side of a known token write is recoverable after a crash.
+            state['current'] = observed
+            del state['pending']
+            _write(path, state)
+        return state['identity']
+
+
+@contextmanager
+def renewing(configuration, identifier, before, after):
+    """Persist both known fingerprints before replacing the private token file."""
+    path = _path(configuration, identifier)
+    with _lock:
+        state = _read(path)
+        previous, next_ = fingerprint(before), fingerprint(after)
+        if state and previous not in (state['current'], state.get('pending')):
+            raise CloudBindingChanged()
+        if previous == next_:
+            yield
+            return
+        if not state:
+            from .cloud_trash import _section_identity
+
+            state = dict(identity=_section_identity(before))
+        _write(path, dict(state, current=previous, pending=next_))
+        yield
+        state.pop('pending', None)
+        _write(path, dict(state, current=next_))
+
+
+def preview(configuration, profile):
+    path = _path(configuration, profile['id'])
+    with _lock:
+        return _read(path), _configured_fingerprint(configuration, profile)
+
+
+def confirm(configuration, profile, expected):
+    """Approve exactly the state displayed by the preview."""
+    path = _path(configuration, profile['id'])
+    with _lock:
+        state, observed = preview(configuration, profile)
+        if (state, observed) != expected:
+            raise CloudBindingChanged()
+        if not state:
+            return check(configuration, profile)
+        if observed not in (state['current'], state.get('pending')):
+            retired = state.setdefault('retired', [])
+            retired.append(dict(identity=state['identity'], fingerprint=state['current']))
+            state['identity'] = token_hex(32)
+        state['current'] = observed
+        state.pop('pending', None)
+        _write(path, state)
+        return state['identity']

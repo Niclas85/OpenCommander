@@ -97,8 +97,12 @@ def _section_identity(section):
         raise SafetyError(_CHANGED) from None
 
 
-def _identity(config, profile):
-    return _section_identity(_read_section(config, profile))
+def _identity(config, profile, *, snapshot=None):
+    if os.name == 'nt' and Path(config).parent.name == 'online' and not profile.get('external'):
+        from .cloud_binding import check
+
+        return check(config, profile, snapshot=snapshot)
+    return _section_identity(_read_section(config, profile) if snapshot is None else snapshot)
 
 
 def has_provider_identity(entry):
@@ -202,8 +206,9 @@ def verify_read_selection(main, selection, cancel):
 def read_verified_profile(main, selection, cancel):
     """Read credentials from the same profile verified against the displayed item."""
     _read_selected_item(main, selection, cancel, exact_version=False)
-    section = _read_section(config_for(main, selection.profile), selection.profile)
-    if _section_identity(section) != selection.identity:
+    config = config_for(main, selection.profile)
+    section = _read_section(config, selection.profile)
+    if _identity(config, selection.profile, snapshot=section) != selection.identity:
         raise SafetyError(_CHANGED)
     return section
 
@@ -374,7 +379,7 @@ def _rename_drive_case(main, selection, start, end, parent_id, check_cancel, on_
     config = config_for(main, profile)
     section = _read_section(config, profile)
     identifier = selection.version[0]
-    if (_section_identity(section) != selection.identity or not isinstance(identifier, str)
+    if (_identity(config, profile, snapshot=section) != selection.identity or not isinstance(identifier, str)
             or not re.fullmatch(r'[A-Za-z0-9_-]+', identifier)):
         raise SafetyError(_CHANGED)
     token = json.loads(section.get('token', '{}')).get('access_token')

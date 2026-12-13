@@ -611,6 +611,7 @@ class Pane(QFrame):
         self.stop_loading.hide()
         self.retry_loading = QPushButton('Erneut laden / Retry')
         self.repair_profile = None
+        self.reconfirm_profile = None
         self.retry_loading.clicked.connect(self.retry_or_repair)
         self.retry_loading.hide()
         loading_row.addWidget(self.loading_bar)
@@ -815,13 +816,16 @@ class Pane(QFrame):
             self.navigate(self.directory.parent)
 
     def retry_or_repair(self):
-        if self.repair_profile is not None:
+        if self.reconfirm_profile is not None:
+            self.main.confirm_cloud_binding(self.reconfirm_profile)
+        elif self.repair_profile is not None:
             self.main.edit_online_profile(self.repair_profile)
         else:
             self.refresh()
 
     def cancel_loading(self):
         self.repair_profile = None
+        self.reconfirm_profile = None
         self.retry_loading.setText('Erneut laden / Retry')
         self.opening_cloud_archive = False
         self.load_cancel.set()
@@ -860,6 +864,7 @@ class Pane(QFrame):
         self.loading_bar.show()
         self.stop_loading.show()
         self.repair_profile = None
+        self.reconfirm_profile = None
         self.retry_loading.setText('Erneut laden / Retry')
         self.retry_loading.hide()
         hidden = self.main.hidden
@@ -949,7 +954,10 @@ class Pane(QFrame):
             self.stop_loading.hide()
             warning = getattr(entries, 'warning', '')
             retryable = bool(getattr(error, 'retryable', False) or warning)
-            if profile and not profile.get('external') and getattr(error, 'repair_login', False):
+            if profile and getattr(error, 'reconfirm_binding', False):
+                self.reconfirm_profile = profile
+                self.retry_loading.setText('Kontobindung bestätigen …' if self.main.language == 'de' else 'Confirm account binding …')
+            elif profile and not profile.get('external') and getattr(error, 'repair_login', False):
                 self.repair_profile = profile
                 self.retry_loading.setText('Verbindung reparieren …' if self.main.language == 'de' else 'Repair connection …')
             self.retry_loading.setVisible(bool(error or warning))
@@ -3331,6 +3339,38 @@ class MainWindow(QMainWindow):
             dialog.saved.setCurrentIndex(index)
             dialog.edit_saved()
 
+    def confirm_cloud_binding(self, profile):
+        from .cloud_binding import confirm, preview
+        from .external_cloud import config_for, profile_at_path
+
+        if self.closing or self.busy or profile not in self.online_profiles:
+            return False
+        de = self.language == 'de'
+        config = config_for(self, profile)
+        try:
+            pending = preview(config, profile)
+            title = 'Kontobindung bestätigen' if de else 'Confirm account binding'
+            details = ('Wenn diese Konfiguration zum gewünschten Konto gehört, bestätige die neue Bindung. '
+                       'Frühere Übertragungen und Rückgängig-Aktionen bleiben dem bisherigen Konto zugeordnet.'
+                       if de else 'Confirm the new binding only if this configuration belongs to the account you intend to use. '
+                       'Earlier transfers and Undo remain associated with the original account.')
+            if QMessageBox.question(self, title, profile['name'] + '\n\n' + details,
+                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                return False
+            if self.closing or self.busy or profile not in self.online_profiles:
+                return False
+            confirm(config, profile, pending)
+        except (OSError, ValueError, RuntimeError) as error:
+            message = ('Kontobindung konnte nicht bestätigt werden. Ordner erneut laden. / '
+                       'Could not confirm the account binding. Reload the folder.')
+            self.status.setText(str(error) if getattr(error, 'reconfirm_binding', False) else message)
+            return False
+        for pane in self.panes:
+            location = profile_at_path(self, pane.directory)
+            if location and location[0] == profile:
+                pane.refresh()
+        return True
+
     def open_online_profile(self, profile, *, restored_views=()):
         if self.closing:
             return
@@ -3371,7 +3411,10 @@ class MainWindow(QMainWindow):
             if error:
                 self.status.setText(str(error) + ' · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit')
                 from .cloud_config import CloudSetupError
-                if isinstance(error, CloudSetupError) and not restored_views:
+                if getattr(error, 'reconfirm_binding', False):
+                    if self.confirm_cloud_binding(profile):
+                        self.open_online_profile(profile, restored_views=restored_views)
+                elif isinstance(error, CloudSetupError) and not restored_views:
                     self.online_locations()
                     dialog = self.online_dialog
                     if not dialog.pending:

@@ -390,6 +390,10 @@ def _mount_profile(main, profile, cancel):
     if profile['kind'] in CLOUD_PROVIDERS:
         from .cloud_config import validate
         validate(config, profile['id'])
+        if os.name == 'nt':
+            from .cloud_binding import check
+
+            check(config, profile)
     settings = server.read_config(config)
     section = settings[profile['id']]
     if profile['kind'] == 'webdav':
