@@ -1,0 +1,62 @@
+{
+  "case": "REG-CLOUD-45",
+  "product_commit": "abfa2b8",
+  "zip_sha256": "2ddb1ea97037ec170aeb3917707f0df2d7ad41da8f82cea19a7dfe14b5c5c1d0",
+  "fixture_transport": "Actual packaged rclone, independent mock OAuth and Microsoft Graph HTTP responses",
+  "standard": {
+    "case": "REG-CLOUD-45",
+    "product_commit": "abfa2b8",
+    "exe_sha256": "b2391c70756ac1044472407f610979b49f756ce95238dd35844ec347229bad1f",
+    "bundled_rclone_http": true,
+    "provider": "controlled loopback Microsoft Graph and OAuth",
+    "token_requests": 1,
+    "warm_panes": 2,
+    "warm_wait_seconds": 30.125,
+    "warm_labels": [
+      "Gespeicherte Dateiliste / Cached listing \u00b7 2026-12-13 15:08:58+01:00 \u00b7 30 s alt \u00b7 OneDrive-Anmeldung wird noch erneuert. Ordner erneut laden. / OneDrive sign-in is still being renewed. Reload the folder. \u00b7 Erneuter Versuch in 10 s / Retrying",
+      "Gespeicherte Dateiliste / Cached listing \u00b7 2026-12-13 15:08:58+01:00 \u00b7 30 s alt \u00b7 OneDrive-Anmeldung wird noch erneuert. Ordner erneut laden. / OneDrive sign-in is still being renewed. Reload the folder. \u00b7 Erneuter Versuch in 10 s / Retrying"
+    ],
+    "cold_wait_seconds": null,
+    "cold_label": null,
+    "children_before_release": 0,
+    "children_after_release_before_retry": 0,
+    "children_after_renewed_retry": 1,
+    "renewed_session_persisted": true,
+    "local_pane_remained_usable": true,
+    "test_deadline_seconds": 30.0
+  },
+  "shortened": {
+    "case": "REG-CLOUD-45",
+    "product_commit": "abfa2b8",
+    "exe_sha256": "b2391c70756ac1044472407f610979b49f756ce95238dd35844ec347229bad1f",
+    "bundled_rclone_http": true,
+    "provider": "controlled loopback Microsoft Graph and OAuth",
+    "token_requests": 1,
+    "warm_panes": 2,
+    "warm_wait_seconds": 2.11,
+    "warm_labels": [
+      "Gespeicherte Dateiliste / Cached listing \u00b7 2026-12-13 15:10:03+01:00 \u00b7 2 s alt \u00b7 OneDrive-Anmeldung wird noch erneuert. Ordner erneut laden. / OneDrive sign-in is still being renewed. Reload the folder. \u00b7 Erneuter Versuch in 10 s / Retrying",
+      "Gespeicherte Dateiliste / Cached listing \u00b7 2026-12-13 15:10:03+01:00 \u00b7 2 s alt \u00b7 OneDrive-Anmeldung wird noch erneuert. Ordner erneut laden. / OneDrive sign-in is still being renewed. Reload the folder. \u00b7 Erneuter Versuch in 10 s / Retrying"
+    ],
+    "cold_wait_seconds": 2.328,
+    "cold_label": "OneDrive-Anmeldung wird noch erneuert. Ordner erneut laden. / OneDrive sign-in is still being renewed. Reload the folder. \u00b7 Erneuter Versuch in 10 s / Retrying",
+    "children_before_release": 0,
+    "children_after_release_before_retry": 0,
+    "children_after_renewed_retry": 1,
+    "renewed_session_persisted": true,
+    "local_pane_remained_usable": true,
+    "test_deadline_seconds": 2.0
+  },
+  "windows_tests_passed": 156,
+  "windows_tests_skipped": 7,
+  "wsl_transport_smoke_passed": true,
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "physical_user_cloud_accounts_used": false
+}
