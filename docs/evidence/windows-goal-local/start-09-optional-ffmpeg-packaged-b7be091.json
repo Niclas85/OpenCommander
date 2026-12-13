@@ -1,0 +1,29 @@
+{
+  "case": "START-09",
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "b7be091",
+  "package_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
+  "video_sha256": "2feab57c47b89daf3f394733931051ece5ecfb61218e3c90099c77ffaa5c09c8",
+  "actual_app_without_ffmpeg": {
+    "thumbnail": "generic file icon",
+    "playback_fixture_time_seconds": [
+      0.667,
+      7.083
+    ],
+    "control_png_preview": true,
+    "file_list_usable_after_preview": true
+  },
+  "actual_app_with_ffmpeg": {
+    "thumbnail": "color test pattern visible in the file list"
+  },
+  "native_model_tooltip_without_ffmpeg": "Videominiaturen benötigen die ffmpeg-Programmdatei. Die Wiedergabe ist in der Vorschau verfügbar.",
+  "native_model_tooltip_with_ffmpeg": "file path only",
+  "matched_packaged_modules": [
+    "ui",
+    "media",
+    "i18n"
+  ],
+  "status": "Teilbelegt",
+  "system_service_variant": "Not tested. The isolated component test changed only the child process PATH. No independent Windows VM is available.",
+  "both_test_windows_closed": true
+}

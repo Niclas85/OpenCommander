@@ -742,3 +742,7 @@ Die entpackte EXE b7be091 zeigte nach «Open with» die native App-Auswahl für 
 ### Gemeinsame Prüfungen für Cloud-Fehler und stabile Verifikation
 
 Vier automatisierte Cloud-Fälle erreichten die erwartete Anbieterantwort erst mit einem registrierten Testprofil und passender isolierter Backend-Konfiguration. Der Testdoppel für die stabile Verifikation akzeptiert jetzt auch den Fortschrittsparameter. Mit der Build-Umgebung bestanden 11 gezielte Windows-Tests, darunter Browser-Rückrufe und die Prozessbindung beim Windows-Job-Objekt. Fünf gemeinsame Fälle bestanden in Ubuntu unter WSL. Der Anwendungscode bleibt auf b7be091. Diese Ergebnisse ändern die manuelle Abnahmematrix nicht. [Testbeleg](../evidence/windows-goal-local/windows-b7be091-shared-fixture-retest.json)
+
+### Optionale Videominiaturen im Windows-Paket (START-09)
+
+Die entpackte EXE b7be091 zeigte ohne externes ffmpeg das Dateisymbol für MP4. Die interne Vorschau spielte das Testvideo, wechselte zur PNG-Kontrolle und gab danach die Dateiliste frei. Mit ffmpeg zeigte dieselbe Datei eine Videominiatur. Das native Qt-Modell aus abgeglichenem Paketcode liefert ohne ffmpeg den deutschen Hinweis auf die weiterhin verfügbare Wiedergabe. Der Test änderte nur den Suchpfad der beiden Instanzen. Beide Testfenster wurden geschlossen. Der Ausfall eines Windows-Systemdienstes bleibt ohne getrennte Test-VM offen. [Testbeleg](../evidence/windows-goal-local/start-09-optional-ffmpeg-packaged-b7be091.json)
