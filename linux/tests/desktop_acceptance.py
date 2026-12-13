@@ -7,7 +7,9 @@ import os
 from contextlib import ExitStack, closing
 from datetime import datetime
 from pathlib import Path
+import re
 import sqlite3
+import stat
 import subprocess
 import tempfile
 import time
@@ -20,13 +22,22 @@ from gi.repository import GLib
 from desktop_drag import command, drag, mouse, nodes, place, start, until, window, xdnd_owner
 
 
-def matching(name, *, side=None, role=None, contains=False):
+def matching(name, *, side=None, role=None, contains=False, dialog=None):
     """Read the visible OpenCommander controls, optionally in one file pane."""
     result = []
     for app in pyatspi.Registry.getDesktop(0):
         if not app or 'opencommander' not in app.name.casefold():
             continue
-        for node in nodes(app):
+        def dialog_roots():
+            for node in nodes(app):
+                try:
+                    if node.getRole() in (pyatspi.ROLE_DIALOG, pyatspi.ROLE_FRAME) and node.name == dialog:
+                        yield node
+                except (GLib.Error, LookupError, RuntimeError):
+                    continue
+
+        roots = (app,) if dialog is None else dialog_roots()
+        for node in (node for root in roots for node in nodes(root)):
             try:
                 label = node.name or ''
                 if label != name and not (contains and name in label):
@@ -792,6 +803,149 @@ def jpeg_preview(observation, root, output, main_window):
     observation.update(sequence=observations, files=before)
 
 
+def verify_media_cases(report, root, output, identifier, scratch):
+    def open_viewer(name):
+        click(visible_file(name)[1])
+        key('space')
+        return media_window(name)
+
+    def media_window(name):
+        return until(f'media window for {name}', lambda: window(f'^{re.escape(name)}$'))
+
+    def dismiss(name):
+        if window(f'^{re.escape(name)}$'):
+            key('Escape')
+        until('focus returns to OpenCommander', lambda: command('xdotool', 'getactivewindow') == identifier)
+
+    def rendered(viewer, label, channel):
+        capture = output / f'{label}.png'
+
+        def color_matches():
+            command('import', '-window', viewer, str(capture))
+            rgb = [float(value) for value in command(
+                'convert', str(capture), '-format', '%[fx:p{w/2,h/2}.r] %[fx:p{w/2,h/2}.g] %[fx:p{w/2,h/2}.b]',
+                'info:').split()]
+            return rgb[channel] > 0.8 and all(component < 0.24 for index, component in enumerate(rgb) if index != channel)
+
+        until(f'expected image renders in {label}', color_matches)
+        return hashlib.sha256(capture.read_bytes()).hexdigest()
+
+    def formats(row):
+        folder = root / 'Formats'
+        folder.mkdir()
+        images = [('Red.png', '#f02020'), ('Green.webp', '#20f020'), ('Blue.gif', '#2020f0')]
+        for name, color in images:
+            command('convert', '-size', '144x96', f'xc:{color}', str(folder / name))
+        (folder / 'Truncated.png').write_bytes(b'\x89PNG\r\n\x1a\n\0\0')
+        (folder / 'Renamed text.png').write_bytes(b'text file with an image extension\n')
+        pipe = folder / 'Live pipe.png'
+        os.mkfifo(pipe, 0o600)
+        pipe_inode = pipe.lstat().st_ino
+        row['files_before'] = manifest(folder)
+        navigate_to(folder)
+        row['formats'] = {}
+        for channel, (name, _) in enumerate(images):
+            viewer = open_viewer(name)
+            try:
+                row['formats'][name] = rendered(viewer, f'MEDIA-03-format-{channel}', channel)
+            finally:
+                dismiss(name)
+        row['rejected'] = {}
+        for index, (name, expected) in enumerate((
+            ('Truncated.png', ('Unable to read image data', 'Unsupported image format', 'Invalid')),
+            ('Renamed text.png', ('Unsupported image format', 'Unable to read image data')),
+            (pipe.name, ('Image preview requires a regular file',)),
+        )):
+            viewer = open_viewer(name)
+            try:
+                error = until(f'visible preview error for {name}', lambda: next(
+                    (node.name for phrase in expected for node, _ in matching(phrase, contains=True, dialog=name)), None))
+                assert not control('Remove', role=pyatspi.ROLE_PUSH_BUTTON, dialog=name)[0].getState().contains(
+                    pyatspi.STATE_ENABLED)
+                capture = output / f'MEDIA-03-rejected-{index}.png'
+                command('import', '-window', viewer, str(capture))
+                row['rejected'][name] = dict(message=error, sha256=hashlib.sha256(capture.read_bytes()).hexdigest())
+            finally:
+                dismiss(name)
+        assert row['files_before'] == manifest(folder)
+        assert stat.S_ISFIFO(pipe.lstat().st_mode) and pipe.lstat().st_ino == pipe_inode
+
+    def single_image(row):
+        folder = root / 'One picture'
+        folder.mkdir()
+        name = 'Only image.png'
+        item = folder / name
+        command('convert', '-size', '144x96', 'xc:#f02020', str(item))
+        original = hashlib.sha256(item.read_bytes()).hexdigest()
+        navigate_to(folder)
+        viewer = open_viewer(name)
+        row['single_image_sha256'] = rendered(viewer, 'MEDIA-08-single', 0)
+        for caption, sequence in (('Previous media', 'Left'), ('Next media', 'Right')):
+            assert not control(caption, role=pyatspi.ROLE_PUSH_BUTTON, dialog=name)[0].getState().contains(
+                pyatspi.STATE_ENABLED)
+            key(sequence)
+            assert media_window(name) == viewer
+        click(control('Remove', role=pyatspi.ROLE_PUSH_BUTTON, dialog=name)[1])
+        until('image remove confirmation', lambda: window('^Remove$'))
+        click(control('Yes', role=pyatspi.ROLE_PUSH_BUTTON)[1])
+        until('preview closes after removing the last image', lambda: not window(f'^{re.escape(name)}$'))
+        expect_path(folder)
+        until('removed image disappears from the file list', lambda: not item.exists() and not matching(name, side='left'))
+        control('This folder is empty.', contains=True)
+        empty = output / 'MEDIA-08-empty.png'
+        command('import', '-window', identifier, str(empty))
+        key('ctrl+z')
+        until('Undo restores the same image', lambda: item.is_file() and hashlib.sha256(item.read_bytes()).hexdigest() == original)
+        visible_file(name)
+        row.update(image_sha256=original, empty_sha256=hashlib.sha256(empty.read_bytes()).hexdigest(),
+                   restored_sha256=hashlib.sha256(item.read_bytes()).hexdigest())
+
+    def archive_images(row):
+        folder = root / 'Archived media'
+        folder.mkdir()
+        container = folder / 'Pictures.zip'
+        colors = [('01 Red.png', '#f02020', 0), ('02 Blue.png', '#2020f0', 2)]
+        originals = {}
+        with ZipFile(container, 'w') as archive:
+            for name, color, _ in colors:
+                asset = root / name
+                command('convert', '-size', '144x96', f'xc:{color}', str(asset))
+                archive.write(asset, name)
+                originals[name] = hashlib.sha256(asset.read_bytes()).hexdigest()
+        digest = hashlib.sha256(container.read_bytes()).hexdigest()
+        navigate_to(folder)
+        click(visible_file(container.name)[1], repeat=2)
+        visible_file(colors[0][0])
+        row['frames'] = []
+        viewer = open_viewer(colors[0][0])
+        caches = set()
+        active_title = colors[0][0]
+        try:
+            for index, (name, _, channel) in enumerate(colors):
+                if index:
+                    key('Right')
+                    active_title = name
+                    viewer = media_window(name)
+                pixels = rendered(viewer, f'MEDIA-11-frame-{index + 1}', channel)
+                assert not control('Remove', role=pyatspi.ROLE_PUSH_BUTTON, dialog=name)[0].getState().contains(
+                    pyatspi.STATE_ENABLED)
+                cache, = scratch.glob('opencommander-media-*')
+                temp_file, = cache.rglob(name)
+                assert hashlib.sha256(temp_file.read_bytes()).hexdigest() == originals[name]
+                assert cache not in caches and all(not removed.exists() for removed in caches)
+                caches.add(cache)
+                row['frames'].append(dict(name=name, screenshot_sha256=pixels, content_sha256=originals[name]))
+        finally:
+            dismiss(active_title)
+        until('archive preview leaves no temporary media copies', lambda: not any(scratch.glob('opencommander-media-*')))
+        assert hashlib.sha256(container.read_bytes()).hexdigest() == digest
+        row['archive_sha256'] = digest
+
+    record(report, 'MEDIA-03', formats)
+    record(report, 'MEDIA-08', single_image)
+    record(report, 'MEDIA-11', archive_images)
+
+
 def favorite_settings(observation, favorite):
     original, renamed = 'Favorite original', 'Favorite renamed'
     click(control(original, role=pyatspi.ROLE_PUSH_BUTTON)[1])
@@ -831,6 +985,7 @@ def verify_places(report, source, destination, profile, favorites, output, ident
     names = tuple(favorites)
     first, second, third, hidden = names
     evidence_files = dict(source=source, destination=destination, **favorites)
+    dialog_title = 'Settings / Locations'
 
     def files():
         return {name: manifest(path) for name, path in evidence_files.items()}
@@ -842,18 +997,26 @@ def verify_places(report, source, destination, profile, favorites, output, ident
 
     def table_order():
         locations = [(area.y, name) for name in names
-                     for _, area in matching(name, role=pyatspi.ROLE_TABLE_CELL)]
+                     for _, area in matching(name, role=pyatspi.ROLE_TABLE_CELL, dialog=dialog_title)]
         return tuple(name for _, name in sorted(locations))
 
     def place_button(name):
         return control(name, role=pyatspi.ROLE_PUSH_BUTTON)[1]
 
     def place_row(name):
-        return control(name, role=pyatspi.ROLE_TABLE_CELL)[1]
+        return control(name, role=pyatspi.ROLE_TABLE_CELL, dialog=dialog_title)[1]
 
-    def snapshot(window_id, name):
+    def snapshot(window_id, name, *, native_drag=False):
         target = output / f'{name}.png'
-        command('import', '-window', window_id, str(target))
+        if native_drag:
+            # Include the Qt drag window over the app. XGetImage of the
+            # covered client alone can contain black pixels in that region.
+            details = command('xwininfo', '-id', window_id)
+            x, y, width, height = (int(re.search(rf'^\s*{label}:\s*(\d+)', details, re.MULTILINE)[1])
+                                   for label in ('Absolute upper-left X', 'Absolute upper-left Y', 'Width', 'Height'))
+            command('import', '-window', 'root', '-crop', f'{width}x{height}+{x}+{y}', '+repage', str(target))
+        else:
+            command('import', '-window', window_id, str(target))
         return hashlib.sha256(target.read_bytes()).hexdigest()
 
     def start_point(area):
@@ -864,6 +1027,10 @@ def verify_places(report, source, destination, profile, favorites, output, ident
 
     def require_drag():
         until('an actual Xdnd selection', xdnd_owner, timeout=3)
+
+    def preview_pixel_count(image):
+        histogram = command('convert', str(image), '-format', '%c', 'histogram:info:-')
+        return sum(int(line.split(':', 1)[0]) for line in histogram.splitlines() if '#242E40' in line.upper())
 
     def ensure_no_file_mutation(original, history, active, finished):
         expect_path(source)
@@ -886,15 +1053,25 @@ def verify_places(report, source, destination, profile, favorites, output, ident
             order = toolbar_order()
             assert order == (first, second, third)
             screenshots = {}
-            for caption, origin, toward, cancel in (
-                ('file-refused', visible_file('Copy regular.txt')[1], second, False),
-                ('place-cancelled', place_button(first), third, True),
-            ):
-                drag(start_point(origin), target_point(place_button(toward), before=False),
-                     on_threshold=require_drag, cancel=cancel,
-                     inspect_target=lambda: screenshots.update({caption: snapshot(identifier, f'PLACE-07-{caption}')}))
-                until('the drag ended', lambda: not xdnd_owner())
-                assert toolbar_order() == order
+            file_row = visible_file('Copy regular.txt')[1]
+            click(file_row)
+            snapshot(identifier, 'PLACE-07-before')
+            before = preview_pixel_count(output / 'PLACE-07-before.png')
+
+            def file_preview():
+                # Internal file drags use an in-window preview and never claim Xdnd.
+                screenshots['file-refused'] = snapshot(identifier, 'PLACE-07-file-refused')
+                count = preview_pixel_count(output / 'PLACE-07-file-refused.png')
+                assert count > before + 500, 'The in-window file drag preview did not appear'
+
+            drag(start_point(file_row), target_point(place_button(second), before=False), inspect_target=file_preview)
+            assert toolbar_order() == order
+            drag(start_point(place_button(first)), target_point(place_button(third), before=False),
+                 on_threshold=require_drag, cancel=True,
+                 inspect_target=lambda: screenshots.update(
+                     {'place-cancelled': snapshot(identifier, 'PLACE-07-place-cancelled', native_drag=True)}))
+            until('the shortcut drag ended', lambda: not xdnd_owner())
+            assert toolbar_order() == order
             observation.update(order_before=order, order_after=toolbar_order(),
                                files_before=original, files_after=files(), screenshots=screenshots)
 
@@ -911,16 +1088,18 @@ def verify_places(report, source, destination, profile, favorites, output, ident
             ):
                 drag(start_point(place_button(third)), target_point(place_button(anchor), before),
                      on_threshold=require_drag,
-                     inspect_target=lambda: screenshots.update({caption: snapshot(identifier, f'PLACE-03-{caption}')}))
+                     inspect_target=lambda: screenshots.update(
+                         {caption: snapshot(identifier, f'PLACE-03-{caption}', native_drag=True)}))
                 until(f'shortcut moves {caption}', lambda: toolbar_order() == expected)
             key('ctrl+comma')
             settings = until('settings window', lambda: window(r'^Settings / Locations$'))
             try:
-                assert table_order() == (*order, hidden)
+                expected_before = (*order, hidden)
+                until('the settings table exposes the shortcut rows in order', lambda: table_order() == expected_before)
                 destination_row = place_row(first)
                 drag(start_point(place_row(hidden)), (destination_row.x + 24, destination_row.y + 5),
                      on_threshold=require_drag, inspect_target=lambda: screenshots.update(
-                         hidden_row=snapshot(settings, 'PLACE-03-hidden-row')))
+                         hidden_row=snapshot(settings, 'PLACE-03-hidden-row', native_drag=True)))
                 ordered = (hidden, *order)
                 until('the hidden place moved before the visible places', lambda: table_order() == ordered)
                 assert toolbar_order() == order
@@ -1085,7 +1264,7 @@ def history_image_operation(observation, root, profile, output, main_window):
                        details_sha256=hashlib.sha256(detail_screenshot.read_bytes()).hexdigest())
 
 
-def exercise(program, output, report, *, volume=None, drag_modes=False, places=False, path_guards=False):
+def exercise(program, output, report, *, volume=None, drag_modes=False, places=False, path_guards=False, media=False):
     with tempfile.TemporaryDirectory(prefix='OpenCommander local X11 ') as tmp, ExitStack() as stack:
         root = Path(tmp)
         profile, source, destination = (root / name for name in ('profile', 'Source', 'Destination'))
@@ -1119,6 +1298,10 @@ def exercise(program, output, report, *, volume=None, drag_modes=False, places=F
                      'Cross mount file.txt', 'Cross mount folder/Grüße.txt'):
             (source / name).write_bytes(f'Fixture for {name}\n'.encode())
         env = dict(os.environ, QT_QPA_PLATFORM='xcb', QT_LINUX_ACCESSIBILITY_ALWAYS_ON='1', LANG='C.UTF-8')
+        scratch = root / 'App temporary files'
+        if media:
+            scratch.mkdir()
+            env['TMPDIR'] = str(scratch)
         start(stack, ['openbox'], env, output / 'openbox.log')
         until('Openbox', lambda: '_NET_SUPPORTING_WM_CHECK(WINDOW)' in
               command('xprop', '-root', '_NET_SUPPORTING_WM_CHECK', check=False))
@@ -1141,6 +1324,9 @@ def exercise(program, output, report, *, volume=None, drag_modes=False, places=F
                 return
             if path_guards:
                 record(report, 'FILE-09', lambda row: recursive_target_guards(row, root, profile, output, identifier))
+                return
+            if media:
+                verify_media_cases(report, root, output, identifier, scratch)
                 return
             record(report, 'FILE-01', lambda row:
                    hotkey_transfer(row, source, destination, profile, ('Copy folder', 'Copy regular.txt'), False, output))
@@ -1188,6 +1374,7 @@ def main():
     focused.add_argument('--drag-modes', action='store_true')
     focused.add_argument('--places', action='store_true')
     focused.add_argument('--path-guards', action='store_true')
+    focused.add_argument('--media', action='store_true')
     args = parser.parse_args()
     archive, program, output = (value.resolve() for value in (args.archive, args.program, args.output))
     output.mkdir(parents=True, exist_ok=True)
@@ -1198,7 +1385,7 @@ def main():
               'result': 'failed', 'cases': []}
     try:
         exercise(program, output, report, volume=args.volume.resolve() if args.volume else None,
-                 drag_modes=args.drag_modes, places=args.places, path_guards=args.path_guards)
+                 drag_modes=args.drag_modes, places=args.places, path_guards=args.path_guards, media=args.media)
         if report['cases'] and all(case['result'] == 'passed' for case in report['cases']):
             report['result'] = 'passed'
     except Exception as error:
