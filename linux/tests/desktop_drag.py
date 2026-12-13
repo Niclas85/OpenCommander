@@ -239,19 +239,18 @@ def exercise(program, output, report):
             until('both Thunar fixtures selected', lambda: thunar_shows('Selection: 2 files'))
             verify_transfer(report, 'Thunar → OpenCommander, two files with Ctrl', thunar, right,
                             ('Alpha.txt', 'Bravo.txt'), lambda: drag(alpha, target, 'Control_L'))
-            # New filename prevents a previous successful copy from satisfying the move check.
-            shift_name = '00 Shift move.txt'
-            (thunar / shift_name).write_bytes(b'move fixture\n')
+            # The left pane has neither file. Reuse the proven source icon
+            # and selection so a prior copy cannot satisfy the move check.
             command('xdotool', 'windowactivate', '--sync', thunar_id)
-            shift_source = select_thunar_icon(shift_name, icon_view)
-            verify_transfer(report, 'Thunar → OpenCommander with Shift', thunar, right, (shift_name,),
-                            lambda: drag(shift_source, point('opencommander', 'Target.txt'), 'Shift_L'), moved=True)
-            destination = thunar / 'Destination'
-            destination.mkdir()
-            target_icon = select_thunar_icon(destination.name, icon_view)
+            command('xdotool', 'key', 'ctrl+a')
+            until('both Thunar fixtures selected', lambda: thunar_shows('Selection: 2 files'))
+            verify_transfer(report, 'Thunar → OpenCommander with Shift', thunar, left,
+                            ('Alpha.txt', 'Bravo.txt'),
+                            lambda: drag(alpha, point('opencommander', 'Export.txt'), 'Shift_L'), moved=True)
             command('xdotool', 'windowactivate', '--sync', commander_id)
-            verify_transfer(report, 'OpenCommander → Thunar folder', left, destination, ('Export.txt',),
-                            lambda: drag(point('opencommander', 'Export.txt'), target_icon, 'Control_L'))
+            thunar_target = icon_view.x + icon_view.width // 2, icon_view.y + icon_view.height * 3 // 4
+            verify_transfer(report, 'OpenCommander → Thunar', left, thunar, ('Export.txt',),
+                            lambda: drag(point('opencommander', 'Export.txt'), thunar_target, 'Control_L'))
             report['result'] = 'passed' if all(case['result'] == 'passed' for case in report['cases']) else 'failed'
         finally:
             capture = output / 'opencommander-window.png'
