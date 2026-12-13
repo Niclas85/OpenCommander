@@ -167,7 +167,8 @@ def require_profile_generation(main, profile, required):
 
     if os.name == 'nt' and profile['kind'] in CLOUD_PROVIDERS:
         if profile_generation(config_for(main, profile), profile) != required.get('cloud_binding'):
-            raise CloudBindingChanged()
+            raise CloudAccountCheckError('Der gespeicherte Vorgang gehört zum bisherigen Cloud-Konto. / '
+                                         'The saved operation belongs to the previous cloud account.')
 
 
 def preview(configuration, profile):

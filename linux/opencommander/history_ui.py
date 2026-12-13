@@ -18,6 +18,8 @@ def describe_undo_conflict(details, german=True):
                                   'Undo stopped. Cloud sync cannot be verified independently.'),
         'provider_mount_unavailable': ('Rückgängig gestoppt. Der ursprüngliche Online-Ort ist nicht verbunden. Verbinde ihn erneut.',
                                        'Undo stopped. The original online location is disconnected. Reconnect it.'),
+        'cloud_account_changed': ('Rückgängig gestoppt. Der Vorgang gehört zum bisherigen Cloud-Konto.',
+                                  'Undo stopped. This operation belongs to the previous cloud account.'),
         'source_occupied': ('Rückgängig gestoppt. Der ursprüngliche Pfad ist belegt.',
                             'Undo stopped. The original path is occupied.'),
         'backup_changed': ('Rückgängig gestoppt. Die Sicherungsdatei wurde geändert oder konnte nicht geprüft werden.',

@@ -204,10 +204,14 @@ def test_remounted_path_refuses_previous_cloud_transfer_and_undo(place, monkeypa
     changed = cloud_binding.confirm(configuration, profile, cloud_binding.preview(configuration, profile))
     after = windows_native.mount_identity(target)
     assert changed != original and after['cloud_binding'] == changed and after != before
-    with pytest.raises(cloud_binding.CloudBindingChanged):
+    with pytest.raises(cloud_listing.CloudAccountCheckError, match='previous cloud account'):
         cloud_binding.require_profile_generation(main, profile, legacy)
-    with pytest.raises(UndoConflict):
+    with pytest.raises(UndoConflict) as failure:
         require_recorded_provider_mount(target, legacy)
+    assert failure.value.details['code'] == 'cloud_account_changed'
+    from opencommander.history_ui import describe_undo_conflict
+    assert 'previous cloud account' in describe_undo_conflict(failure.value.details, german=False)
+    assert 'bisherigen Cloud-Konto' in describe_undo_conflict(failure.value.details, german=True)
 
     new_job = {'cloud_binding': changed}
     cloud_binding.require_profile_generation(main, profile, new_job)

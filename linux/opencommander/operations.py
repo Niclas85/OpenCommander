@@ -393,15 +393,18 @@ def require_recorded_provider_mount(path, record):
         raise UndoConflict('provider_mount_unavailable', path,
                            'Undo stopped: the provider mount is unavailable. Reconnect the original location.')
     if os.name == 'nt':
-        from .cloud_binding import path_generation
+        from .cloud_binding import CloudBindingChanged, path_generation
 
         try:
             same_account = path_generation(path) == record.get('cloud_binding')
-        except (OSError, ValueError, RuntimeError):
+        except CloudBindingChanged:
             same_account = False
-        if not same_account:
+        except (OSError, ValueError, RuntimeError) as error:
             raise UndoConflict('provider_mount_unavailable', path,
-                               'Undo stopped: reconnect the original cloud account.')
+                               'Undo stopped: the provider mount could not be verified.') from error
+        if not same_account:
+            raise UndoConflict('cloud_account_changed', path,
+                               'Undo stopped: this operation belongs to the previous cloud account.')
 
 
 def require_recorded_webdav_mount(record, path):
