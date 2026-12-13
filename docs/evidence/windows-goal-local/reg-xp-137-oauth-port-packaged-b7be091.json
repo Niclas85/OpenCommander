@@ -1,0 +1,50 @@
+{
+  "abrupt-exit": {
+    "exe_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
+    "owned_backend_pid": 69952,
+    "port_before": 53682,
+    "callback_address": "127.0.0.1",
+    "app_pid": 29084,
+    "backend_exited": true,
+    "seconds_until_backend_exit": 0.055,
+    "listener_clear": true,
+    "committed_profile_unchanged": true
+  },
+  "restarted": {
+    "app_pid": 13156,
+    "port": 53682,
+    "callback_address": "127.0.0.1",
+    "new_backend_pid": 57576,
+    "previous_backend": 69952,
+    "same_port_different_backend": true
+  },
+  "cancelled": {
+    "visible_status": "Abgebrochen / Cancelled",
+    "listener_clear": true,
+    "backend_exited": true,
+    "no_saved_online_profile": true,
+    "prior_crash_fixture_drafts": 1,
+    "test_window_closed_normally": true
+  },
+  "case": "REG-XP-137 / AUTH-01, AUTH-09",
+  "status": "Passed for the callback-port regression",
+  "build": "Windows 0.3.25rc13 x64 / b7be091",
+  "method": "Used the unpacked release EXE and live Windows UI with the bundled OpenCommander Google OAuth client and a fresh OpenCommander state directory. The verifier tracked the Windows TCP listener and its rclone process parent.",
+  "browser_test_tab": {
+    "observed_host": "accounts.google.com",
+    "route": "/v3/signin/accountchooser",
+    "loopback_redirect_port": 53682,
+    "closed_after_test": true,
+    "consent_granted": false
+  },
+  "prior_native_test": "reg-xp-137-oauth-port-lifetime-b7be091.json",
+  "residual_fixture_draft": "One draft from the intentional crash remained in the isolated test directory. The verifier was blocked by policy from deleting its staged rclone configuration. This draft was never a saved online place.",
+  "archive": {
+    "commit": "b7be091",
+    "files": 677,
+    "zip_sha256": "49c90f60cd4b5e4185f07f869f611dd96e5e4451bfee0f8b3a51cbb35d45b26f",
+    "zip_bytes": 115369724,
+    "exe_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
+    "manifest_sha256": "cc4e66b205cf85ae4a075d24aca2501ca95b1bf24ced63e609e6e2961bdba5a1"
+  }
+}
