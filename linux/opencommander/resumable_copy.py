@@ -778,20 +778,27 @@ def completed_provider_move(engine, job):
     return None
 
 
-def confirm_completed_provider_move(engine, job, operation):
-    from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+def mount_completed_provider_move(engine, profiles):
+    from .cloud_trash import _drive_history_main
     from .online_ui import mount_path, mount_profile
 
-    job['discard_pending'] = 'provider-move-receipt'
-    engine.transfers.save(job)
     main = _drive_history_main(engine)
-    for required in job['profiles']:
+    for required in profiles:
         profile = next((row for row in main.online_profiles if row['id'] == required['id']), None)
         if (profile is None or profile['kind'] != required['kind']
                 or profile.get('remote_directory', '') != required['remote_directory']
                 or str(mount_path(main.state_dir, profile['id'])) != required['root']):
             raise SafetyError('Gespeicherte Online-Verbindung wurde geändert / Saved connection changed')
         mount_profile(main, profile, engine.cancel)
+    return main
+
+
+def confirm_completed_provider_move(engine, job, operation):
+    from .cloud_trash import mounted_move_file_receipt
+
+    job['discard_pending'] = 'provider-move-receipt'
+    engine.transfers.save(job)
+    main = mount_completed_provider_move(engine, job['profiles'])
     if any(mount_identity(guard['path']) != guard['mount'] for guard in job['guards']):
         raise SafetyError('Online-Laufwerk fehlt oder wurde ersetzt / Cloud mount missing or replaced')
     check_destination_identity(job)
@@ -812,6 +819,7 @@ def confirm_completed_provider_move(engine, job, operation):
     with engine.history_lock:
         operation.pop('paused', None)
         operation.pop('error', None)
+        operation['provider_move_profiles'] = job['profiles']
         engine.save()
     engine.transfers.delete(job['id'])
     engine.metrics_report(progress)

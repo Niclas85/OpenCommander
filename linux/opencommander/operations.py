@@ -688,7 +688,7 @@ class FileEngine:
 
     def latest_undoable(self):
         return next((operation for operation in reversed(self.history)
-                     if operation['label'] != 'provider_trash'), None)
+                     if operation['label'] != 'provider_trash' and not operation.get('undone')), None)
 
     def finish(self, operation):
         with self.history_lock:
@@ -1182,7 +1182,7 @@ class FileEngine:
         if not self.history:
             return
         operation = next(op for op in self.history if op['id'] == operation_id) if operation_id else self.latest_undoable()
-        if operation is None:
+        if operation is None or operation.get('undone'):
             return
         if operation['label'] == 'provider_trash':
             raise SafetyError('Beim Anbieter wiederherstellen / Restore using the provider trash')
@@ -1196,7 +1196,11 @@ class FileEngine:
                 self._save()
             raise
         with self.history_lock:
-            self.history.remove(operation)
+            if 'provider_move_profiles' in operation:
+                operation['undone'] = True
+                operation.pop('undo_error', None)
+            else:
+                self.history.remove(operation)
             self._save()
 
     def _undo_smb_trash(self, operation, share):
@@ -1238,6 +1242,10 @@ class FileEngine:
                 raise UndoConflict('source_occupied', source, 'Undo stopped: original path is occupied.') from error
 
     def _undo_records(self, operation):
+        move_profile = None
+        if 'provider_move_profiles' in operation:
+            from .resumable_copy import mount_completed_provider_move
+            move_profile = mount_completed_provider_move(self, operation['provider_move_profiles'])
         if os.name == 'nt':
             from .cloud_trash import preflight_drive_export_undo, preflight_drive_replacement_undo
             preflight_drive_replacement_undo(self, operation)
@@ -1293,6 +1301,13 @@ class FileEngine:
                 operation['records'].remove(record)
                 self.save()
                 continue
+            if move_profile is not None:
+                from .cloud_trash import mounted_move_file_receipt
+                receipt = record['provider_move_receipt']['backup']
+                previous = backup if exists(backup) else target if record['reverted'] else None
+                if (previous is None or mounted_move_file_receipt(
+                        move_profile, previous, self.cancel, identity=receipt['identity']) != receipt):
+                    raise UndoConflict('backup_changed', backup, 'Undo stopped: the previous cloud object changed.')
             if not record['reverted'] and record.get('preserved_source_snapshot'):
                 self.undo_preserved_source(record, source, target)
             if not record['reverted']:
@@ -1328,10 +1343,11 @@ class FileEngine:
                             pass  # Undo retains its recovery data even if refresh is unavailable.
                 record['reverted'] = True
                 self.save()
-            if record['backup']:
-                rename_new(Path(record['backup']), target)
-            operation['records'].remove(record)
-            self.save()  # A retry never repeats an already completed record.
+            if backup and (move_profile is None or exists(backup)):
+                rename_new(backup, target)
+            if move_profile is None:
+                operation['records'].remove(record)
+                self.save()  # A retry never repeats an already completed record.
 
     @staticmethod
     def _same_ntfs_replacement(source, target, backup, record):
