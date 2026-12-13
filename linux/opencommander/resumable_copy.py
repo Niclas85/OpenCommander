@@ -826,6 +826,17 @@ def confirm_completed_provider_move(engine, job, operation):
     return {'recovered_provider_move': True}
 
 
+def direct_cross_cloud_move(job):
+    return (os.name == 'nt' and job.get('move') and not job.get('drive_export')
+            and not job.get('drive_replacement') and not job.get('drive_rename')
+            and {entry['kind'] for entry in job.get('profiles', ())} == {'drive', 'dropbox'})
+
+
+def interrupted_cloud_publication(job):
+    roots = job.get('roots') or []
+    return direct_cross_cloud_move(job) and len(roots) == 1 and roots[0]['status'] in ('publishing', 'published')
+
+
 def cloud_publication(job):
     roots = job.get('roots') or []
     if len(roots) == 1 and roots[0]['status'] in ('publishing', 'published'):
@@ -834,8 +845,7 @@ def cloud_publication(job):
 
 
 def prepare_cloud_publication(engine, job, payload, target):
-    if (os.name != 'nt' or not job.get('move') or len(job['roots']) != 1
-            or {entry['kind'] for entry in job['profiles']} != {'drive', 'dropbox'}):
+    if not direct_cross_cloud_move(job) or len(job['roots']) != 1:
         return None
     mode = native_path(payload).lstat().st_mode
     if is_link(payload) or not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
@@ -969,8 +979,11 @@ def _discard(engine, job):
     publication = cloud_publication(job)
     if publication is not None:
         return confirm_cancelled_cloud_publication(engine, job, publication)
+    if interrupted_cloud_publication(job):
+        job['discard_pending'] = 'provider-folder-publication'
     if job.get('discard_pending') in ('provider-move-receipt', 'provider-folder-publication'):
-        raise SafetyError('Online-Verschiebebeleg nicht mehr verfügbar / Cloud move receipt is no longer available')
+        raise SafetyError('Online-Verschiebebeleg nicht verfügbar. Quelle und Ziel beim Anbieter prüfen. / '
+                          'Cloud move receipt unavailable. Check the source and destination with the provider.')
     if job.get('drive_replacement'):
         from .cloud_trash import discard_drive_replacement
         discard_drive_replacement(engine, job)

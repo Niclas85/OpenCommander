@@ -1140,6 +1140,28 @@ def test_published_cloud_replace_checks_previous_folder_identity(fixture, monkey
     assert (source / 'new').read_bytes() == content
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows direct cloud queue')
+def test_legacy_published_cloud_move_keeps_ambiguous_job_on_cancel(fixture):
+    engine, left, right = fixture
+    source, target = left / 'test.bin', right / 'test.bin'
+    source.write_bytes(b'source')
+    target.write_bytes(b'published')
+    job = engine.transfers.create([source], right, 'keep', move=True,
+                                  profiles=[{'kind': 'drive'}, {'kind': 'dropbox'}])
+    stage = right / '.OpenCommanderTransfer-legacy'
+    stage.mkdir()
+    job['roots'] = [dict(status='published', source=str(source), target=str(target), staging=str(stage))]
+    engine.transfers.save(job)
+
+    with pytest.raises(SafetyError, match='Cloud move receipt unavailable'):
+        discard(engine, job['id'])
+    saved, = engine.transfers.jobs()
+    assert saved['id'] == job['id'] and saved['discard_pending'] == 'provider-folder-publication'
+    assert saved['status'] == 'blocked'
+    assert not engine.history and stage.is_dir()
+    assert source.read_bytes() == b'source' and target.read_bytes() == b'published'
+
+
 @pytest.mark.parametrize('interference', ['missing-file', 'substituted-file', 'changed-backup'])
 def test_cancelled_published_cloud_file_requires_original_receipts(fixture, monkeypatch, interference):
     from hashlib import sha256
