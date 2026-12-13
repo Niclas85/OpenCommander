@@ -1393,6 +1393,84 @@ def test_repeated_enter_during_folder_size_does_not_close_properties(window, app
             dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows direct online properties')
+@pytest.mark.parametrize('stalled', ['metadata', 'child'])
+def test_cloud_folder_size_deadline_allows_retry_before_old_response(window, app, monkeypatch, stalled):
+    from threading import Event
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import cloud_listing, cloud_trash, online_ui, properties_ui
+    from opencommander.filesystem import Entry
+
+    window.change_language('en')
+    profile = dict(id='oc_fixture', name='QA', kind='dropbox', remote_directory='')
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_fixture]\ntype=dropbox\n', encoding='utf-8')
+    path = online_ui.mount_path(window.state_dir, profile['id']) / 'Counted'
+    folder = dict(Name=path.name, Path=path.name, ID='provider-folder', IsDir=True)
+    entry = Entry(path.name, path, True, provider_id=folder['ID'],
+                  provider_version=cloud_trash.version(folder))
+    waiting, release, old_cancelled = Event(), Event(), Event()
+    calls = []
+
+    def delayed_reply(cancel):
+        if not waiting.is_set():
+            waiting.set()
+            assert release.wait(12)
+            if cancel.is_set():
+                old_cancelled.set()
+
+    def parent_rows(*args, guard):
+        with guard:
+            rows = [folder]
+        if stalled == 'metadata':
+            delayed_reply(args[3])
+        return rows
+
+    def query(command, cancel, deadline, *, guard, **kwargs):
+        remote = command[-1]
+        with guard:
+            calls.append(remote)
+        if remote.endswith('/Child'):
+            if stalled == 'child':
+                delayed_reply(cancel)
+            return [dict(Name='child.txt', IsDir=False, Size=7)]
+        return [dict(Name='direct.txt', IsDir=False, Size=5), dict(Name='Child', IsDir=True)]
+
+    monkeypatch.setattr(cloud_trash, '_parent_rows', parent_rows)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    monkeypatch.setattr(properties_ui, 'CLOUD_SIZE_TIMEOUT', .4)
+    monkeypatch.setattr(properties_ui, 'display_properties',
+                        lambda *_: dict(name=path.name, path=str(path), directory=True))
+    dialog = properties_ui.PropertiesDialog(window, entry)
+    dialog.show()
+    try:
+        button = next(widget for widget in dialog.findChildren(QPushButton)
+                      if widget.text() == 'Calculate folder size')
+        assert not calls and not waiting.is_set()
+        button.click()
+        wait(app, waiting.is_set)
+        wait(app, button.isEnabled)
+        text = dialog.details.toPlainText()
+        if stalled == 'metadata':
+            assert 'Size unknown' in text and '(0 Bytes)' not in text and not calls
+        else:
+            assert 'Partial result (time limit reached, try again)' in text
+            assert '(5 Bytes)' in text and '1 files, 1 folders' in text
+        button.click()
+        wait(app, lambda: button.isEnabled() and 'Complete: 12 B (12 Bytes)' in dialog.details.toPlainText())
+        assert not release.is_set()
+        confirmed = dialog.details.toPlainText()
+        release.set()
+        wait(app, old_cancelled.is_set)
+        wait(app, lambda: not window.tasks)
+        assert dialog.details.toPlainText() == confirmed
+    finally:
+        release.set()
+        dialog.close()
+
+
 def test_toolbar_archive_extract_rejects_replaced_target(window, app, monkeypatch):
     from zipfile import ZipFile
     from opencommander import archives

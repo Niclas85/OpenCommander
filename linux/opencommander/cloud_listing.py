@@ -1,6 +1,6 @@
 """Bounded, read-only cloud queries with coalescing and an explicit stale cache."""
 from collections import OrderedDict
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime
 import json
 import os
@@ -27,6 +27,10 @@ class CloudError(RuntimeError):
 
 class CloudAuthenticationError(CloudError):
     """The provider rejected the authorization for a file listing."""
+
+
+class CloudRequestTimeout(CloudError):
+    """The transport did not finish within the caller's deadline."""
 
 
 class CloudRows(list):
@@ -120,11 +124,12 @@ def provider_error(stderr, *, provider_kind=None):
     return CloudError('Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable')
 
 
-def query(command, cancel, deadline, *, environment=None, provider_kind=None):
+def query(command, cancel, deadline, *, environment=None, provider_kind=None, guard=None):
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     env = dict(host_environment() if environment is None else environment, RCLONE_USE_JSON_LOG='true')
-    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+    with (guard if guard is not None else nullcontext()), subprocess.Popen(
+                          command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, encoding='utf-8',
                           env=env) as process:
         try:
@@ -132,7 +137,7 @@ def query(command, cancel, deadline, *, environment=None, provider_kind=None):
                 if cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
                 if time.monotonic() >= deadline:
-                    raise CloudError('Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out', True)
+                    raise CloudRequestTimeout('Cloud antwortet nicht rechtzeitig. Erneut laden oder Verbindung prüfen. / Cloud request timed out', True)
                 try:
                     output, error = process.communicate(timeout=min(.1, max(.001, deadline - time.monotonic())))
                     break
@@ -153,7 +158,8 @@ def query(command, cancel, deadline, *, environment=None, provider_kind=None):
                 process.communicate()
 
 
-def cloud_directory_size(binary, config_path, remote, cancel, *, provider_kind, deadline=None):
+def cloud_directory_size(binary, config_path, remote, cancel, *, provider_kind, deadline=None,
+                         read_folder=None, progress=None):
     """Count provider descendants without touching the mounted filesystem."""
     deadline = time.monotonic() + 10 if deadline is None else deadline
     prefix = [binary, '--config', str(config_path), 'lsjson']
@@ -162,15 +168,21 @@ def cloud_directory_size(binary, config_path, remote, cancel, *, provider_kind, 
     prefix += ['--no-mimetype',
               '--contimeout', '5s', '--timeout', '10s', '--retries', '1', '--low-level-retries', '1', '--']
     result = dict(bytes=0, files=0, directories=0, errors=0, complete=True)
+    read = query if read_folder is None else read_folder
     pending = [remote]
     scanned = 0
     while pending:
-        if time.monotonic() >= deadline or scanned >= 100000:
-            result['complete'] = False
-            return result
+        if time.monotonic() >= deadline:
+            return dict(result, complete=False, timed_out=True)
+        if scanned >= 100000:
+            return dict(result, complete=False)
         folder = pending.pop()
         try:
-            rows = query([*prefix, folder], cancel, deadline)
+            rows = read([*prefix, folder], cancel, deadline)
+        except CloudRequestTimeout:
+            if folder == remote:
+                raise
+            return dict(result, complete=False, timed_out=True)
         except CloudError:
             if folder == remote:
                 raise
@@ -179,9 +191,10 @@ def cloud_directory_size(binary, config_path, remote, cancel, *, provider_kind, 
         for row in rows:
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
-            if time.monotonic() >= deadline or scanned >= 100000:
-                result['complete'] = False
-                return result
+            if time.monotonic() >= deadline:
+                return dict(result, complete=False, timed_out=True)
+            if scanned >= 100000:
+                return dict(result, complete=False)
             scanned += 1
             name, directory, size = row.get('Name'), row.get('IsDir'), row.get('Size')
             if (not isinstance(name, str) or name in ('', '.', '..') or any(char in name for char in '/\\\x00')
@@ -195,6 +208,8 @@ def cloud_directory_size(binary, config_path, remote, cancel, *, provider_kind, 
             else:
                 result['files'] += 1
                 result['bytes'] += size
+        if progress is not None:
+            progress(dict(result))
     result['complete'] = not result['errors']
     return result
 

@@ -74,12 +74,12 @@ def test_direct_onedrive_size_checks_selection_after_counting(tmp_path, monkeypa
     replies = [[folder], [folder], [folder], [dict(folder, ID='replacement')]]
     commands = []
 
-    def count_query(command, cancel, deadline):
+    def count_query(command, cancel, deadline, **kwargs):
         commands.append(command)
         return [dict(Name='first', IsDir=False, Size=187), dict(Name='second', IsDir=False, Size=368)]
 
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'test-provider')
-    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *_: replies.pop(0))
+    monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *_, **__: replies.pop(0))
     monkeypatch.setattr(cloud_listing, 'query', count_query)
     result = properties_ui.selected_directory_size(main, entry, Event(), None)
     assert result == dict(bytes=555, files=2, directories=0, errors=0, complete=True)

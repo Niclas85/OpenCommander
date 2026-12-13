@@ -10,10 +10,14 @@ if os.name != 'nt':
     import grp
 import zipfile
 from threading import Event
-from PySide6.QtCore import Qt
+from time import monotonic
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextEdit, QPushButton
 from shiboken6 import isValid
+from .cloud_listing import CloudRequestTimeout
 from .integrations import invoke
+
+CLOUD_SIZE_TIMEOUT = 8
 
 
 def directory_size(main, path, cancel, expected_identity=None):
@@ -97,10 +101,18 @@ def display_properties(main, entry, cancel):
                 content_type=None if entry.directory else mimetypes.guess_type(entry.name)[0])
 
 
-def selected_directory_size(main, entry, cancel, expected_identity):
-    if _direct_onedrive_entry(main, entry):
+def _direct_cloud_directory(main, entry):
+    if os.name != 'nt' or not entry.directory or not entry.provider_id or entry.member or entry.link:
+        return False
+    from .external_cloud import profile_at_path
+    location = profile_at_path(main, entry.path, {'drive', 'dropbox', 'onedrive'})
+    return bool(location and not location[0].get('external'))
+
+
+def selected_directory_size(main, entry, cancel, expected_identity, *, deadline=None, progress=None):
+    if deadline is not None or _direct_cloud_directory(main, entry):
         from .cloud_trash import read_selected_directory_size, select
-        return read_selected_directory_size(main, select(main, entry), cancel)
+        return read_selected_directory_size(main, select(main, entry), cancel, deadline=deadline, progress=progress)
     return directory_size(main, entry.path, cancel, expected_identity)
 
 
@@ -182,8 +194,20 @@ class PropertiesDialog(QDialog):
             calculate = QPushButton('Ordnergröße berechnen' if main.language == 'de' else 'Calculate folder size')
             calculate.setDefault(True)
             layout.addWidget(calculate)
-            cancel = Event()
-            self.finished.connect(cancel.set)
+            cloud_directory = _direct_cloud_directory(main, entry)
+            timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.setTimerType(Qt.PreciseTimer)
+            attempt = None
+
+            def stop_size():
+                nonlocal attempt
+                if attempt is not None:
+                    attempt['cancel'].set()
+                    attempt = None
+                timer.stop()
+
+            self.finished.connect(stop_size)
 
             def counted(value, error):
                 nonlocal size_text, pending_count
@@ -195,7 +219,7 @@ class PropertiesDialog(QDialog):
                     return
                 calculate.setEnabled(True)
                 de = main.language == 'de'
-                if isinstance(error, TimeoutExpired):
+                if isinstance(error, (TimeoutExpired, CloudRequestTimeout)):
                     size_text = ('Zeitüberschreitung bei der Ordnergrößenberechnung. Größe unbekannt. Verbindung prüfen und erneut versuchen.'
                                  if de else 'Folder size calculation timed out. Size unknown. Check the connection and try again.')
                 elif error:
@@ -205,14 +229,32 @@ class PropertiesDialog(QDialog):
                                  'The folder identity no longer matches. Reopen its properties.')
                 else:
                     from .ui import human_size
-                    status = ('Vollständig' if de else 'Complete') if value['complete'] else ('Unvollständig (Grenze oder Zugriffsfehler)' if de else 'Incomplete (limit or access error)')
+                    if value.get('timed_out'):
+                        status = ('Teilresultat (Zeitgrenze erreicht, erneut versuchen)' if de else
+                                  'Partial result (time limit reached, try again)')
+                    elif value['complete']:
+                        status = 'Vollständig' if de else 'Complete'
+                    else:
+                        status = 'Unvollständig (Grenze oder Zugriffsfehler)' if de else 'Incomplete (limit or access error)'
                     size_text = (f"{status}: {human_size(value['bytes'])} ({value['bytes']} Bytes)\n"
                                  f"{value['files']} {'Dateien' if de else 'files'}, {value['directories']} {'Ordner' if de else 'folders'}, "
                                  f"{value['errors']} {'Zugriffsfehler' if de else 'access errors'}")
                 update_details(show_size=True)
 
+            def timed_out():
+                if attempt is None:
+                    return
+                snapshot = attempt['progress']
+                stop_size()
+                if snapshot is None:
+                    counted(None, CloudRequestTimeout('Folder size calculation timed out'))
+                else:
+                    counted(dict(snapshot, complete=False, timed_out=True), None)
+
+            timer.timeout.connect(timed_out)
+
             def calculate_size():
-                nonlocal size_text
+                nonlocal size_text, attempt
                 from .ui import Task
                 # Keep a repeated Enter from reaching Close when Calculate becomes disabled.
                 if calculate.hasFocus():
@@ -221,8 +263,27 @@ class PropertiesDialog(QDialog):
                 size_text = 'Ordnergröße wird berechnet …' if main.language == 'de' else 'Calculating folder size …'
                 update_details(show_size=True)
                 expected = opened_identity
-                task = Task(lambda: selected_directory_size(main, entry, cancel, expected))
-                task.signals.result.connect(counted, Qt.QueuedConnection)
+                current = attempt = {'cancel': Event(), 'progress': None}
+
+                def take_snapshot(value):
+                    current['progress'] = value
+
+                def measure():
+                    if cloud_directory:
+                        return selected_directory_size(main, entry, current['cancel'], expected,
+                                                       deadline=deadline, progress=take_snapshot)
+                    return selected_directory_size(main, entry, current['cancel'], expected)
+
+                def finished(value, error):
+                    if attempt is current:
+                        stop_size()
+                        counted(value, error)
+
+                deadline = monotonic() + CLOUD_SIZE_TIMEOUT
+                if cloud_directory:
+                    timer.start(round(CLOUD_SIZE_TIMEOUT * 1000))
+                task = Task(measure)
+                task.signals.result.connect(finished, Qt.QueuedConnection)
                 main.start_background(task)
             calculate.clicked.connect(calculate_size)
         close = QPushButton('Schließen' if main.language == 'de' else 'Close')
@@ -232,7 +293,7 @@ class PropertiesDialog(QDialog):
         task = Task(lambda: display_properties(main, entry, metadata_cancel))
         def done(value, error):
             nonlocal metadata_text, metadata_pending, opened_identity, pending_count
-            if isValid(self.details):
+            if not metadata_cancel.is_set() and isValid(self.details):
                 metadata_pending = False
                 opened_identity = value.get('folder_identity') if value else None
                 metadata_text = str(error) if error else format_properties(value, main.language == 'de')

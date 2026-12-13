@@ -144,7 +144,7 @@ def _environment():
     return {key: value for key, value in host_environment().items() if not key.upper().startswith('RCLONE_')}
 
 
-def _parent_rows(binary, config, selection, cancel, deadline=None, *, trashed=False, hash_type=None):
+def _parent_rows(binary, config, selection, cancel, deadline=None, *, trashed=False, hash_type=None, guard=None):
     from .cloud_listing import query
     parent = str(PurePosixPath(selection.relative).parent)
     command = [binary, '--config', str(config), 'lsjson', remote_for(selection.profile, '' if parent == '.' else parent),
@@ -158,13 +158,15 @@ def _parent_rows(binary, config, selection, cancel, deadline=None, *, trashed=Fa
         command.extend(('--hash-type', hash_type))
         if kind == 'onedrive' and hash_type == 'quickxor':
             command.extend(('--onedrive-hash-type', 'quickxor'))
-    return query(command, cancel, time.monotonic() + 26 if deadline is None else deadline, environment=_environment())
+    kwargs = {'guard': guard} if guard is not None else {}
+    return query(command, cancel, time.monotonic() + 26 if deadline is None else deadline, environment=_environment(), **kwargs)
 
 
-def _current_item(binary, config, selection, cancel, *, exact_version=True, deadline=None):
+def _current_item(binary, config, selection, cancel, *, exact_version=True, deadline=None, guard=None):
     expected = unicodedata.normalize('NFC', selection.name).casefold()
     # Keep the same name and object ID even when the caller only needs current metadata.
-    rows = _parent_rows(binary, config, selection, cancel, deadline)
+    kwargs = {'guard': guard} if guard is not None else {}
+    rows = _parent_rows(binary, config, selection, cancel, deadline, **kwargs)
     matches = [row for row in rows if isinstance(row.get('Name'), str)
                and unicodedata.normalize('NFC', row['Name']).casefold() == expected]
     if len(matches) != 1 or matches[0].get('Path') != selection.name:
@@ -175,7 +177,7 @@ def _current_item(binary, config, selection, cancel, *, exact_version=True, dead
     return matches[0]
 
 
-def _read_selected_item(main, selection, cancel, *, exact_version=True, deadline=None):
+def _read_selected_item(main, selection, cancel, *, exact_version=True, deadline=None, guard=None):
     profile = selection.profile
     if profile_at_path(main, selection.path, KINDS) != (profile, selection.relative):
         raise SafetyError(_CHANGED)
@@ -185,7 +187,7 @@ def _read_selected_item(main, selection, cancel, *, exact_version=True, deadline
     binary = rclone_runtime.binary()
     if not binary:
         raise SafetyError('Cloud-Backend nicht verfügbar / Cloud backend unavailable')
-    row = _current_item(binary, config, selection, cancel, exact_version=exact_version, deadline=deadline)
+    row = _current_item(binary, config, selection, cancel, exact_version=exact_version, deadline=deadline, guard=guard)
     if (profile_at_path(main, selection.path, KINDS) != (profile, selection.relative)
             or _identity(config, profile) != selection.identity):
         raise SafetyError(_CHANGED)
@@ -216,23 +218,40 @@ def read_selected_metadata(main, selection, cancel):
         return _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline)
 
 
-def read_selected_directory_size(main, selection, cancel):
-    """Check the selected directory before and after the recursive count."""
-    from .cloud_listing import CloudListings, cloud_directory_size
+def read_selected_directory_size(main, selection, cancel, *, deadline=None, progress=None):
+    """Check the selected directory before and after a count against the provider."""
+    from .cloud_listing import CloudListings, cloud_directory_size, query
     profile = selection.profile
     config = config_for(main, profile)
     binary = rclone_runtime.binary()
     if not binary:
         raise SafetyError('Cloud-Backend nicht verfügbar / Cloud backend unavailable')
-    deadline = time.monotonic() + 15
+    deadline = time.monotonic() + 8 if deadline is None else deadline
     if not hasattr(main, 'cloud_listings'):
         main.__dict__.setdefault('cloud_listings', CloudListings())
-    with main.cloud_listings.configuration_access(config, cancel, deadline):
-        _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline)
-        result = cloud_directory_size(binary, config, remote_for(profile, selection.relative),
-                                      cancel, provider_kind=profile['kind'], deadline=deadline)
-        _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline)
-        return result
+
+    def access():
+        return main.cloud_listings.configuration_access(config, cancel, deadline)
+
+    def read_folder(command, cancel, deadline):
+        return query(command, cancel, deadline, environment=_environment(), provider_kind=profile['kind'], guard=access())
+
+    def check_progress(value):
+        if (profile_at_path(main, selection.path, KINDS) != (profile, selection.relative)
+                or _identity(config, profile) != selection.identity):
+            raise SafetyError(_CHANGED)
+        if progress is not None:
+            progress(value)
+
+    _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline, guard=access())
+    result = cloud_directory_size(binary, config, remote_for(profile, selection.relative),
+                                  cancel, provider_kind=profile['kind'], deadline=deadline,
+                                  read_folder=read_folder, progress=check_progress)
+    if result.get('timed_out'):
+        check_progress(result)
+    else:
+        _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline, guard=access())
+    return result
 
 
 def native_google_document(entry):
