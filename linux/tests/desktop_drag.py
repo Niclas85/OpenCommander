@@ -357,6 +357,17 @@ def exercise(program, output, report):
             verify_transfer(report, 'OpenCommander → Thunar', left, thunar, ('Export.txt',),
                             lambda: drag(point('opencommander', 'Export.txt'), thunar_target, 'Control_L'))
             if (thunar / 'Export.txt').is_file():
+                # Start with a fresh source window. Later gestures should
+                # neither depend on Thunar's state as a prior drop recipient
+                # nor change the already checked incoming and outgoing copies.
+                command('thunar', '--quit')
+                until('first Thunar window closed', lambda: not window(r'^Thunar Fixtures'))
+                start(stack, ['thunar', thunar], env, output / 'thunar-hover.log')
+                thunar_id = until('fresh Thunar window', lambda: window(r'^Thunar Fixtures'))
+                place(thunar_id, 1166, 42, 430, 750)
+                command('xdotool', 'windowactivate', '--sync', thunar_id)
+                command('xdotool', 'key', 'ctrl+1')
+                icon_view = bounds('thunar', 'Icon view')
                 exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar, right, hover)
             report['result'] = 'passed' if all(case['result'] == 'passed' for case in report['cases']) else 'failed'
         finally:

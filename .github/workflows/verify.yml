@@ -98,11 +98,14 @@ jobs:
         env:
           EXTRACTED: ${{ steps.linux_desktop.outputs.path }}
         run: |
+          set -o pipefail
           mkdir "$EXTRACTED/drag-config" "$EXTRACTED/drag-data"
+          mkdir -p linux/build/desktop-drag
           XDG_CONFIG_HOME="$EXTRACTED/drag-config" XDG_DATA_HOME="$EXTRACTED/drag-data" \
             dbus-run-session -- xvfb-run -a --server-args="-screen 0 1640x900x24" \
             /usr/bin/python3 linux/tests/desktop_drag.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
-            "$EXTRACTED/opencommander/opencommander" linux/build/desktop-drag
+            "$EXTRACTED/opencommander/opencommander" linux/build/desktop-drag \
+            2>&1 | tee linux/build/desktop-drag/test-driver.log
       - name: Test local shortcuts, history and navigation in the extracted app
         if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
         env:
