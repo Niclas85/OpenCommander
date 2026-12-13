@@ -97,5 +97,9 @@
       "path": "build/qa-mount-binding-be72f5e/smb-properties-regression/smb-properties-f209080-de.jpeg",
       "sha256": "5eb8b89e7acb709e257617ab71d494a050d7a2bd1de087487fe19e68a35bc4e9"
     }
+  },
+  "linux_wsl_properties": {
+    "passed": 13,
+    "skipped": 5
   }
 }
