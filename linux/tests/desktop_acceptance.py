@@ -521,25 +521,41 @@ def jpeg_preview(observation, root, output, main_window):
         command('convert', '-size', '420x300', f'xc:{color}', str(folder / name))
     before = manifest(folder)
     navigate_to(folder)
+
+    def image_rows():
+        return tuple(visible_file(name)[1].y for name, _, _ in entries)
+
+    positions = image_rows()
+    for _ in range(2):
+        if positions == tuple(sorted(positions)):
+            break
+        click(control('Name', side='left')[1])
+        previous = positions
+        positions = until('image order changes', lambda: order if (order := image_rows()) != previous else None)
+        time.sleep(0.5)
+    assert positions == tuple(sorted(positions))
+    observations = []
     click(visible_file(entries[0][0])[1])
     key('space')
-    observations = []
-    for index, (name, _, channel) in enumerate([*entries, entries[1], entries[0]]):
-        if index:
-            key('Right' if index < len(entries) else 'Left')
-        identifier = until(f'media preview for {name}', lambda: window(f'^{name}$'))
-        capture = output / f'MEDIA-01-frame-{index + 1}.png'
+    try:
+        for index, (name, _, channel) in enumerate([*entries, entries[1], entries[0]]):
+            if index:
+                key('Right' if index < len(entries) else 'Left')
+            identifier = until(f'media preview for {name}', lambda: window(f'^{name}$'))
+            capture = output / f'MEDIA-01-frame-{index + 1}.png'
 
-        def captured_image():
-            command('import', '-window', identifier, str(capture))
-            values = [float(value) for value in command(
-                'convert', str(capture), '-format',
-                '%[fx:p{w/2,h/2}.r] %[fx:p{w/2,h/2}.g] %[fx:p{w/2,h/2}.b]', 'info:').split()]
-            return values[channel] > 0.8 and all(value < 0.25 for i, value in enumerate(values) if i != channel)
+            def captured_image():
+                command('import', '-window', identifier, str(capture))
+                values = [float(value) for value in command(
+                    'convert', str(capture), '-format',
+                    '%[fx:p{w/2,h/2}.r] %[fx:p{w/2,h/2}.g] %[fx:p{w/2,h/2}.b]', 'info:').split()]
+                return values[channel] > 0.8 and all(value < 0.25 for i, value in enumerate(values) if i != channel)
 
-        until(f'visible rendered image {name}', captured_image)
-        observations.append({'file': name, 'screenshot_sha256': hashlib.sha256(capture.read_bytes()).hexdigest()})
-    key('Escape')
+            until(f'visible rendered image {name}', captured_image)
+            observations.append({'file': name, 'screenshot_sha256': hashlib.sha256(capture.read_bytes()).hexdigest()})
+    finally:
+        if command('xdotool', 'getactivewindow') != main_window:
+            key('Escape')
     until('focus returned to OpenCommander', lambda: command('xdotool', 'getactivewindow') == main_window)
     expect_path(folder)
     assert manifest(folder) == before
