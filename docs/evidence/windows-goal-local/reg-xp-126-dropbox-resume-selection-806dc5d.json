@@ -1,0 +1,46 @@
+{
+  "case": "REG-XP-126",
+  "build": "806dc5d",
+  "exe_sha256": "cfc8137dcad2824f5df3cd099a71f4c40e39d85351e01553519b57bb065804ca",
+  "provider": "live Dropbox",
+  "direction": "Dropbox to NTFS",
+  "copy_conflict": "Keep both",
+  "pause": {
+    "job_id": "99385d8221bd4dbeab1b0ff604445e53",
+    "operation": "f0ef890767304cdebe11b33f57570713",
+    "kept_alternative": "QA-F5-126-Dropbox (2).bin",
+    "written_before_pause": 1048576,
+    "native_conflict_keep_offered": true,
+    "different_source_path_destination_or_mode_not_matched": true
+  },
+  "outcome_after_native_process_restart": {
+    "new_process_pid": 70580,
+    "same_id": "99385d8221bd4dbeab1b0ff604445e53",
+    "same_saved_path": "QA-F5-126-Dropbox (2).bin",
+    "running_ids": [
+      "99385d8221bd4dbeab1b0ff604445e53"
+    ],
+    "no_conflict_prompt_repeated": true,
+    "completed_sha256": "892a02898b7d2aede6d0842d77627379703eb77a2eb1b6208b859ca7af68b0c7",
+    "history_count": 1,
+    "undo_removed_alternative": true,
+    "own_window_closed": true,
+    "provider_id_unchanged": true,
+    "existing_ntfs_file_sha256_unchanged": "c4fee18fc9702be8fec5c838e034ca4acaa0be633910ba59249d1312754c491b"
+  },
+  "restart_method": "A separate native Windows Qt process loaded the isolated profile and used the normal Copy action for the reselected source.",
+  "source_sha256_independently_confirmed": "892a02898b7d2aede6d0842d77627379703eb77a2eb1b6208b859ca7af68b0c7",
+  "all_owned_dropbox_fixtures_removed": true,
+  "original_provider_configuration_unchanged": true,
+  "native_and_packaged_test_windows_closed": true,
+  "targeted_tests_passed": 5,
+  "unpacked_exe_observation": {
+    "reopened_saved_copy_card": "Paused – saved · 25% · 1.0 MiB / 4.0 MiB",
+    "same_dropbox_fixture_reselected": true,
+    "f5_first_trial_produced_the_expected_alternative_and_one_history_record": true,
+    "first_trial_ended_by_test_script_after_comparing_history_id_with_job_operation_id": true,
+    "exact_running_job_id_and_undo_in_unpacked_exe_verified": false,
+    "second_trial": "A separate foreground window interrupted the UI session before a verified F5. The isolated package process was stopped."
+  },
+  "remaining": "Visible end-to-end F5 and undo in the unpacked EXE with durable job ID verification, Live Move, Cloud-to-Cloud, other account binding, and replacement of the cloud object or upload folder with byte-identical content."
+}
