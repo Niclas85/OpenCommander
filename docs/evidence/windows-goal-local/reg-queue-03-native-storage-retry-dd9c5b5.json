@@ -1,0 +1,38 @@
+{
+  "product_commit": "dd9c5b5",
+  "exe_sha256": "729aac5f4914fce2d9caf78aa5a95c703a53e971603e4d05151b9df5efe8cd9a",
+  "qt_platform": "windows",
+  "native_fault": "Win32 LockFileEx exclusive lock on first 4096 queue-database bytes",
+  "queue_sha256_unchanged_while_locked": "c7a7d463be22afb506a9597b8b3770d2b82843b8c3eea14381a80054e2abeaf2",
+  "same_job_identification": true,
+  "still_manually_paused_after_retry": true,
+  "no_destination_or_history_before_resume": true,
+  "bytes": 2097152,
+  "sha256_source": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938",
+  "sha256_destination": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938",
+  "history_entries": 1,
+  "pending_jobs": 0,
+  "observed_visible_states": [
+    "Transfer queue could not be read (disk I/O error). Retry saving is visible.",
+    "Retrying under lock again shows the disk I/O error with the retry action available.",
+    "After unlocking and clicking Retry saving: Transfer queue available again; Copy · qa-queue.bin · Paused — saved.",
+    "After clicking Resume: Copy · qa-queue.bin · Completed · 100% · 2.0 MiB / 2.0 MiB."
+  ],
+  "automated_qt_tests": {
+    "tests": 11,
+    "failures": 0,
+    "controlled_startup_error": "Injected ENOSPC at the queue open boundary with an actual 1 MiB partial checkpoint"
+  },
+  "open_variants": [
+    "Native volume exhaustion on a separate Windows profile volume",
+    "Recovery of a paused online transfer under that volume exhaustion"
+  ],
+  "archive_verification": {
+    "commit": "dd9c5b5",
+    "files": 677,
+    "zip_sha256": "30203e5f65882862d1349063d005d2b52a3ca1a5d0dea88cd538f0b28462f84f",
+    "zip_bytes": 115265690,
+    "exe_sha256": "729aac5f4914fce2d9caf78aa5a95c703a53e971603e4d05151b9df5efe8cd9a",
+    "manifest_sha256": "a95db05497db445b83dc87a778d312b82a137582f11482208de6981b286aed31"
+  }
+}
