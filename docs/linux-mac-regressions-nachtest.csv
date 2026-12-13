@@ -114,7 +114,7 @@ REG-NAS-25;REC-08;REC-08;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-NAS-26;FILE-12, JOB-01, SAFE-06;FILE-12, JOB-01, SAFE-06;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-NAS-27;JOB-01, SAFE-06;JOB-01, SAFE-06;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-NAS-28;SERVER-08, SAFE-06;SERVER-08, SAFE-06;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
-REG-NAV-01;NAV-02, NAV-10;NAV-02, NAV-10;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
+REG-NAV-01;NAV-02, NAV-10;NAV-02, NAV-10;windows-regressions-from-macos.md;Nicht geprüft;;NAV-02 für lange Namen, drei Ebenen, horizontales Scrollen und gespeicherte Splitterbreite am Debian-Paket bestanden. NAV-10 bleibt offen.;;;/workspace/shared/downloads/opencommander-fortsetzung/nav02-repeat/desktop-installation.json;
 REG-NAV-02;NAV-05, NAV-10;NAV-05, NAV-10;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-NAV-03;START-06, START-07, NAV-10;START-06, START-07, NAV-10;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-NAV-04;START-05, NAV-10;START-05, NAV-10;windows-regressions-from-macos.md;Nicht geprüft;;;;;;

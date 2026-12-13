@@ -1028,9 +1028,17 @@ def verify_places(report, source, destination, profile, favorites, output, ident
     def require_drag():
         until('an actual Xdnd selection', xdnd_owner, timeout=3)
 
-    def preview_pixel_count(image):
-        histogram = command('convert', str(image), '-format', '%c', 'histogram:info:-')
-        return sum(int(line.split(':', 1)[0]) for line in histogram.splitlines() if '#242E40' in line.upper())
+    def preview_difference(first_image, second_image, region):
+        info = command('xwininfo', '-id', identifier)
+        x, y = (int(re.search(rf'Absolute upper-left {axis}:\s*(\d+)', info)[1]) for axis in ('X', 'Y'))
+        left, top, width, height = region
+        crop = f'{width}x{height}+{left - x}+{top - y}'
+        def pixels(name):
+            return subprocess.check_output(['convert', str(output / f'{name}.png'), '-crop', crop,
+                                            '+repage', '-alpha', 'off', '-depth', '8', 'rgb:-'], timeout=8)
+        before, after = pixels(first_image), pixels(second_image)
+        assert len(before) == len(after) == width * height * 3
+        return sum(before[i:i+3] != after[i:i+3] for i in range(0, len(before), 3))
 
     def ensure_no_file_mutation(original, history, active, finished):
         expect_path(source)
@@ -1056,21 +1064,33 @@ def verify_places(report, source, destination, profile, favorites, output, ident
             file_row = visible_file('Copy regular.txt')[1]
             click(file_row)
             snapshot(identifier, 'PLACE-07-before')
-            before = preview_pixel_count(output / 'PLACE-07-before.png')
+            file_target = target_point(place_button(second), before=False)
 
             def file_preview():
                 # Internal file drags use an in-window preview and never claim Xdnd.
                 screenshots['file-refused'] = snapshot(identifier, 'PLACE-07-file-refused')
-                count = preview_pixel_count(output / 'PLACE-07-file-refused.png')
-                assert count > before + 500, 'The in-window file drag preview did not appear'
+                assert not xdnd_owner()
+                x, y = file_target
+                changed = preview_difference('PLACE-07-before', 'PLACE-07-file-refused', (x + 14, y + 14, 300, 64))
+                assert changed > 1500, 'The in-window file drag preview did not appear'
+                observation['file_preview_changed_pixels'] = changed
 
-            drag(start_point(file_row), target_point(place_button(second), before=False), inspect_target=file_preview)
+            drag(start_point(file_row), file_target, inspect_target=file_preview)
             assert toolbar_order() == order
-            drag(start_point(place_button(first)), target_point(place_button(third), before=False),
+            place_target = target_point(place_button(third), before=False)
+            def record_escape():
+                screenshots['after-escape'] = snapshot(identifier, 'PLACE-07-after-escape', native_drag=True)
+                x, y = place_target
+                changed = preview_difference('PLACE-07-place-cancelled', 'PLACE-07-after-escape',
+                                             (x - 38, y - 25, 120, 54))
+                assert changed > 1500, 'Escape did not remove the native drag preview before mouse release'
+                observation['escape_changed_pixels'] = changed
+
+            drag(start_point(place_button(first)), place_target,
                  on_threshold=require_drag, cancel=True,
                  inspect_target=lambda: screenshots.update(
-                     {'place-cancelled': snapshot(identifier, 'PLACE-07-place-cancelled', native_drag=True)}))
-            until('the shortcut drag ended', lambda: not xdnd_owner())
+                     {'place-cancelled': snapshot(identifier, 'PLACE-07-place-cancelled', native_drag=True)}),
+                 inspect_cancel=record_escape)
             assert toolbar_order() == order
             observation.update(order_before=order, order_after=toolbar_order(),
                                files_before=original, files_after=files(), screenshots=screenshots)

@@ -148,7 +148,7 @@ def select_thunar_icon(name, box):
     raise AssertionError(f'Could not select Thunar icon {name!r}')
 
 
-def drag(source, target, modifier=None, *, on_threshold=None, inspect_target=None, cancel=False):
+def drag(source, target, modifier=None, *, on_threshold=None, inspect_target=None, cancel=False, inspect_cancel=None):
     modifiers = (modifier,) if isinstance(modifier, str) else (modifier or ())
     print(f'X11 drag {source} → {target} ({"+".join(modifiers) or "no modifier"})', flush=True)
     mouse(source)
@@ -179,7 +179,11 @@ def drag(source, target, modifier=None, *, on_threshold=None, inspect_target=Non
                 command('xdotool', 'keyup', name)
             command('xdotool', 'key', 'Escape')
             time.sleep(0.15)
-        command('xdotool', 'mouseup', '1')
+        try:
+            if cancel and inspect_cancel is not None:
+                inspect_cancel()
+        finally:
+            command('xdotool', 'mouseup', '1')
         if modifiers and not cancel:
             # The destination reads the held modifier when it consumes the
             # XdndDrop message, after the source has handled the release.
@@ -254,20 +258,21 @@ def exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar
         bounds(app, 'Sibling file.txt', role=pyatspi.ROLE_TABLE_CELL)
         command('xdotool', 'key', 'alt+Up')
         bounds(app, 'Target.txt', role=pyatspi.ROLE_TABLE_CELL)
-        tables = list(visible_components(app, role=pyatspi.ROLE_TABLE))
-        assert len(tables) >= 2, 'Could not locate both file tables'
-        table = max(tables, key=lambda area: area.x)
+        trees = list(visible_components(app, role=pyatspi.ROLE_TREE))
+        assert len(trees) >= 2, 'Could not locate both folder trees'
+        tree = max(trees, key=lambda area: area.x)
 
         def tree_row(name):
             return next((area for area in visible_components(app, name=name)
-                         if table.x - 200 <= area.x < table.x), None)
+                         if tree.x <= area.x < tree.x + tree.width - 20), None)
 
         folder = until('hover folder in the right tree', lambda: tree_row(hover.name))
-        if folder.y + folder.height > table.y + table.height - 42:
-            mouse((table.x - 74, table.y + table.height // 2))
+        if folder.y + folder.height > tree.y + tree.height - 42:
+            mouse((tree.x + tree.width // 2, tree.y + tree.height // 2))
             command('xdotool', 'click', '5')
             folder = until('hover folder away from the scroll edge', lambda: tree_row(hover.name))
-        target = folder.x + min(36, folder.width // 2), folder.y + folder.height // 2
+        target = (min(folder.x + min(12, folder.width // 2), tree.x + tree.width - 20),
+                  folder.y + folder.height // 2)
         reveal = 'Revealed by hover'
         assert tree_row(reveal) is None
         drag(select_source(), target, 'Control_L', cancel=True, inspect_target=lambda:

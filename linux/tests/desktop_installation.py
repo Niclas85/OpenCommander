@@ -357,50 +357,75 @@ def exercise(program, output, report, scenario):
         def tree_navigation(row):
             settings.parent.mkdir(mode=0o700)
             settings.write_text('[General]\ndefault_manager_prompted=true\nlanguage=en\n', encoding='utf-8')
-            base = root / 'Folder tree fixture'
+            tree_fixture = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='oc-tree-', dir='/tmp')))
+            base = tree_fixture / 'Folder tree fixture'
             levels = [base]
             for index in range(1, 4):
                 name = f'Level {index} Grüße ' + 'with a long folder name ' * 5 + f'end of level {index}'
                 levels.append(levels[-1] / name)
             leaf = levels[-1] / 'Reached the third level'
             leaf.mkdir(parents=True)
+            # Leave enough rows below the fixture to scroll its disclosure
+            # control clear of the bottom of the viewport.
+            for number in range(12):
+                (base.parent / f'Viewport filler {number:02d}').mkdir()
             identifier = launch('opencommander.log')
+            before, wide = widen_left_tree()
             navigate_to(base)
+            tree = min(visible_components('opencommander', role=pyatspi.ROLE_TREE), key=lambda area: area.x)
 
             def tree_row(name):
-                edge = left_table().x
                 return next((area for area in visible_components('opencommander', name=name)
-                             if 0 <= area.x < edge), None)
+                             if tree.x <= area.x < tree.x + tree.width and area.y >= tree.y), None)
+
+            # The path field selects the folder without opening its tree branch.
+            mouse((tree.x + tree.width // 2, tree.y + tree.height // 2))
+            for _ in range(24):
+                base_row = tree_row(base.name)
+                if base_row and tree.y <= base_row.y and base_row.y + base_row.height < tree.y + tree.height - 30:
+                    break
+                command('xdotool', 'click', '5')
+                time.sleep(0.08)
+            else:
+                raise AssertionError('The fixture folder did not scroll into the visible tree')
+            mouse((base_row.x + 12, base_row.y + base_row.height // 2))
+            command('xdotool', 'click', '1')
+            expect_path(base)
+            key('Right')
 
             for folder, child in zip(levels[1:], (*levels[2:], leaf)):
                 assert tree_row(child.name) is None
-                area = until(f'{folder.name} in the left folder tree', lambda: tree_row(folder.name))
-                click(area)
+                until(f'{folder.name} in the left folder tree', lambda: tree_row(folder.name))
+                key('Down')
+                key('Return')
                 expect_path(folder)
                 key('Right')
                 until(f'{child.name} revealed by expanding the folder', lambda: tree_row(child.name))
 
-            before, wide = widen_left_tree()
-
-            def scroll_bar():
-                edge = left_table().x
-                return next(((node, area) for node, area in matching('', role=pyatspi.ROLE_SCROLL_BAR, contains=True)
-                             if area.width > area.height and area.x + area.width <= edge), None)
-
-            bar, area = until('horizontal scrollbar in the left tree', scroll_bar)
-            limits = bar.queryValue()
-            value, maximum = limits.currentValue, limits.maximumValue
-            assert maximum > limits.minimumValue
-            fraction = 0.91 if value < maximum / 2 else 0.09
-            mouse((area.x + int(area.width * fraction), area.y + area.height // 2))
-            command('xdotool', 'click', '1')
-            position = until('the left tree moves horizontally', lambda:
-                             (limits.currentValue,) if limits.currentValue != value else None)[0]
-            expect_path(levels[-1])
+            # Qt draws this scrollbar even when it omits the widget from AT-SPI.
+            geometry = command('xwininfo', '-id', identifier)
+            x, y = (int(re.search(rf'Absolute upper-left {axis}:\s*(\d+)', geometry)[1])
+                    for axis in ('X', 'Y'))
+            bar_y = tree.y + tree.height - 7
+            crop = f'{tree.width - 18}x1+{tree.x - x}+{bar_y - y}'
             capture = output / 'NAV-02-horizontally-scrolled.png'
-            command('import', '-window', identifier, str(capture))
+            initial = output / 'NAV-02-before-scroll.png'
+
+            def thumb(path):
+                command('import', '-window', identifier, str(path))
+                rgb = subprocess.check_output(['convert', str(path), '-crop', crop, '+repage',
+                                               '-depth', '8', 'rgb:-'], timeout=8)
+                pixels = [index // 3 for index in range(0, len(rgb), 3) if rgb[index:index+3] == bytes.fromhex('40516b')]
+                return (pixels[0], pixels[-1]) if len(pixels) >= 10 else None
+
+            original = until('visible horizontal scrollbar thumb', lambda: thumb(initial))
+            mouse((tree.x + tree.width // 2, tree.y + tree.height // 2))
+            command('xdotool', 'click', '--repeat', '3', '7')
+            position = until('horizontal scrollbar thumb moves',
+                             lambda: moved if (moved := thumb(capture)) and moved[0] > original[0] else None)
+            expect_path(levels[-1])
             row.update(expanded_levels=[path.name for path in levels[1:]],
-                       horizontal_scroll_before=value, horizontal_scroll_after=position,
+                       scroll_thumb_before=original, scroll_thumb_after=position,
                        splitter_before=before, splitter_after=wide,
                        scrolled_screenshot_sha256=hashlib.sha256(capture.read_bytes()).hexdigest())
 

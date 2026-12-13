@@ -94,18 +94,19 @@ def archive_transfer(row, source, destination, expected, gesture, *, undo=False)
 
 
 def tree_target():
-    tables = until('both file tables visible', lambda:
-                   rows if len(rows := list(visible_components(APPLICATION, role=pyatspi.ROLE_TABLE))) >= 2 else None)
-    table = max(tables, key=lambda area: area.x)
+    trees = until('both folder trees visible', lambda:
+                  rows if len(rows := list(visible_components(APPLICATION, role=pyatspi.ROLE_TREE))) >= 2 else None)
+    tree = max(trees, key=lambda area: area.x)
 
     def inside_viewport():
         for area in visible_components(APPLICATION, name='Tree Destination'):
             middle = area.y + area.height // 2
-            if table.x - 200 <= area.x < table.x and table.y - 45 <= middle < table.y + table.height - 26:
-                return min(area.x + min(24, area.width // 2), table.x - 12), middle
+            if (tree.x <= area.x < tree.x + tree.width - 20 and
+                    tree.y <= middle < tree.y + tree.height - 20):
+                return min(area.x + min(12, area.width // 2), tree.x + tree.width - 20), middle
         return None
 
-    mouse((table.x - 74, table.y + table.height // 2))
+    mouse((tree.x + tree.width // 2, tree.y + tree.height // 2))
     for _ in range(10):
         if target := inside_viewport():
             return target
@@ -147,8 +148,10 @@ def archive_scenario(stack, env, output, report, root, identifier, profile, left
         undo=True))
 
     def drag_to_tree():
+        source_point = select_all_members(identifier)
         target = tree_target()
-        drag(select_all_members(identifier), target, 'Control_L')
+        drag(source_point, target, 'Control_L', inspect_target=lambda:
+             command('import', '-window', identifier, str(output / 'tree-target-drag.png')))
 
     record(report, f'ARCH-09 {extension}: tree target and undo', lambda row: archive_transfer(
         row, left, tree, archive_destination(manifest(tree)), drag_to_tree, undo=True))
