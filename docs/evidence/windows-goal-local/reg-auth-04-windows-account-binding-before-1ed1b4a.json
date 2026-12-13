@@ -1,0 +1,44 @@
+{
+  "case": "REG-AUTH-04",
+  "mac_reference": "95c069a / Build 708, confirmed account-binding prompt for a changed configuration",
+  "windows_build": "0.3.25rc13 x64",
+  "product_commit": "1ed1b4a",
+  "exe_sha256": "263c56a056a8fe75d893895f0e2feb47d98e29cbfb00c598c4400a3f8c4424ee",
+  "provider_fixture_sha256": "ae6c84c690fe15b3e98e81aa883cd75fa549d180f43b99d2ea6382f965661b99",
+  "test_setup": "Unchanged packaged OpenCommander.exe in an isolated copy. Substituted listing-only provider executable reads one synthetic configuration. A read-only test WinFsp mount exposes an empty local folder so normal provider navigation is enabled. All listing data is synthetic and the fixture performs no network access.",
+  "before_restart": {
+    "pid": 61264,
+    "listed": "OnlyAccountA.txt",
+    "screenshot": {
+      "path_local": "build/qa-compact-row-1ed1b4a/binding-probe/account-a.jpeg",
+      "sha256": "7f1633f96aba180ab73b7409fc97761a4a22399c99570f3da75f5c83e32dff64"
+    }
+  },
+  "after_restart": {
+    "pid": 21900,
+    "listed": "OnlyAccountB.txt",
+    "screenshot": {
+      "path_local": "build/qa-compact-row-1ed1b4a/binding-probe/account-b.jpeg",
+      "sha256": "83fc09065e7e7bcc5f672cd6cfdd0371156d280955f4ddcb01bada43105d8458"
+    },
+    "explicit_account_confirmation_seen": false
+  },
+  "provider_calls": [
+    "A",
+    "A",
+    "B"
+  ],
+  "confirmed_difference": "The application admitted a different refresh credential to the same saved cloud location in a fresh process and displayed Account B without an explicit new binding.",
+  "b_config_after_test_sha256": "42b20ac2c0c284ab70f99718ba0736d41ec22af871c9fcc5139fe91d08483bab",
+  "local_control_sha256": "3532b6fd1c2f79126ff25123268123fb6e3c911458d6aafba53f3d15769471a3",
+  "writes_to_provider": 0,
+  "test_processes_closed": true,
+  "test_mount_removed": true,
+  "remaining_variants": [
+    "Restart before token publication",
+    "Restart after token publication",
+    "Confirm changed account",
+    "Reject stale confirmation",
+    "Preserve previous transfers and Undo under their original account"
+  ]
+}
