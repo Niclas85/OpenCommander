@@ -1,6 +1,9 @@
+from html import escape
+
 from PySide6.QtCore import QRect, Signal, QSize, Qt
-from PySide6.QtGui import QPainter, QColor
-from PySide6.QtWidgets import QWidget, QHBoxLayout, QLayout, QLabel, QCheckBox
+from PySide6.QtGui import QPainter, QColor, QPalette
+from PySide6.QtWidgets import (QWidget, QHBoxLayout, QLayout, QLabel, QCheckBox, QLineEdit,
+                               QStyle, QStyleOptionFrame, QStylePainter)
 
 
 def size_desktop_dialog(dialog, width, height):
@@ -95,6 +98,48 @@ class OptionalMessage(QLabel):
 
     def clear(self):
         self.setText('')
+
+
+class LocationEdit(QLineEdit):
+    def __init__(self):
+        super().__init__()
+        self.confirmed_path = ''
+        self.location_label = ''
+
+    def set_path(self, path):
+        self.confirmed_path = path
+        self.setText(path)
+
+    def set_location_label(self, label):
+        label = label or self.confirmed_path
+        if label == self.location_label:
+            return
+        self.location_label = label
+        self.setToolTip(f'<p>{escape(label)}</p>')
+        self.setAccessibleDescription(label)
+        self.update()
+
+    def displayed_location(self, width):
+        text = self.location_label if self.text() == self.confirmed_path else self.text()
+        return self.fontMetrics().elidedText(text, Qt.ElideMiddle, max(0, width))
+
+    def paintEvent(self, event):
+        if self.hasFocus():
+            super().paintEvent(event)
+            return
+        frame = QStyleOptionFrame()
+        self.initStyleOption(frame)
+        contents = self.style().subElementRect(QStyle.SE_LineEditContents, frame, self)
+        margins = self.textMargins()
+        contents.adjust(margins.left() + 3, margins.top(), -margins.right() - 3, -margins.bottom())
+        text = self.displayed_location(contents.width())
+        if text == self.text():
+            super().paintEvent(event)
+            return
+        painter = QStylePainter(self)
+        painter.drawPrimitive(QStyle.PE_PanelLineEdit, frame)
+        painter.setPen(frame.palette.color(QPalette.Text))
+        painter.drawText(contents, Qt.AlignLeft | Qt.AlignVCenter, text)
 
 
 class Switch(QCheckBox):

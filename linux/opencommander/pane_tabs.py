@@ -25,9 +25,10 @@ class PaneTabs(QWidget):
     changed = Signal()
     max_tabs = 12
 
-    def __init__(self, settings, pane, fallback, start_directory=None):
+    def __init__(self, settings, pane, fallback, start_directory=None, *, root_label=None):
         super().__init__()
         self.settings = settings
+        self.root_label = root_label
         self.key = f'pane{pane}_tabs_v1'
         self.tabs, active = self.restore(fallback)
         if start_directory is not None:
@@ -76,8 +77,11 @@ class PaneTabs(QWidget):
     def current(self):
         return self.tabs[self.bar.currentIndex()]
 
-    @staticmethod
-    def title(tab):
+    def title(self, tab):
+        if not tab.archive and self.root_label:
+            label = self.root_label(tab.directory)
+            if label:
+                return label
         label = Path(tab.prefix).name if tab.archive and tab.prefix else (tab.archive or tab.directory).name
         return label or str(tab.directory)
 
@@ -129,6 +133,12 @@ class PaneTabs(QWidget):
         self.bar.setTabText(index, self.title(tab))
         self.bar.setTabToolTip(index, self.tooltip(tab))
         self.persist()
+
+    def refresh_titles(self):
+        for index, tab in enumerate(self.tabs):
+            title = self.title(tab)
+            if self.bar.tabText(index) != title:
+                self.bar.setTabText(index, title)
 
     def open(self):
         if len(self.tabs) >= self.max_tabs:

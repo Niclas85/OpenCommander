@@ -906,6 +906,73 @@ def test_keyboard_switches_file_panes_without_intercepting_text_editing(window, 
     assert not left.path_edit.hasFocus() and not right.table.hasFocus()
 
 
+def test_long_location_elides_in_the_middle_without_changing_the_editable_path(window, app):
+    pane = window.panes[0]
+    folder = pane.directory / ('Unterlagen-' * 12) / 'Ziel'
+    folder.mkdir(parents=True)
+    pane.navigate(folder)
+    pane.table.setFocus()
+    app.processEvents()
+    field = pane.path_edit
+    rendered = field.displayed_location(165)
+    assert rendered.startswith(str(folder.anchor)) and '…' in rendered and rendered.endswith(os.sep + 'Ziel')
+    assert field.text() == str(folder)
+    assert not field.grab().isNull()
+    window.focus_path()
+    assert field.hasFocus() and field.selectedText() == str(folder)
+
+
+@pytest.mark.parametrize('external', [False, True])
+def test_connection_navigation_stops_at_root_and_keeps_per_tab_history(window, app, monkeypatch, external):
+    from opencommander import online_ui, ui
+
+    left, right = window.panes
+    right_location = right.location()
+    wait(app, lambda: not window.integration_scanning)
+    window.integration_timer.stop()
+    profile = dict(id='oc_test', kind='onedrive', name='OneDrive Prüfung')
+    root = window.state_dir.parent / 'external-drive' if external else online_ui.mount_path(window.state_dir, profile['id'])
+    folder = root / 'Bücher'
+    folder.mkdir(parents=True)
+    if external:
+        window.external_cloud_profiles = [dict(profile, external=True, mount_root=str(root))]
+    else:
+        window.online_profiles = [profile]
+    real_remote = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path).is_relative_to(root) or real_remote(path))
+    monkeypatch.setattr(online_ui, 'list_cloud', lambda *args: [])
+
+    assert not left.back_button.isEnabled() and not left.forward_button.isEnabled()
+    left.navigate(root)
+    assert left.path_edit.displayed_location(400) == 'OneDrive Prüfung:/'
+    assert left.tabs.bar.tabText(0) == 'OneDrive Prüfung'
+    assert left.back_button.isEnabled() and not left.up_button.isEnabled()
+    left.table.setFocus()
+    QTest.keyClick(left.table, Qt.Key_Up, Qt.AltModifier)
+    assert left.directory == root
+    left.navigate(folder)
+    assert left.path_edit.displayed_location(400) == 'OneDrive Prüfung:/Bücher'
+    assert left.tabs.bar.tabText(0) == 'Bücher'
+    left.up_button.click()
+    assert left.directory == root
+    left.back_button.click()
+    assert left.directory == folder and left.forward_button.isEnabled()
+    left.navigate(folder)  # Refreshing/reopening the current folder preserves Forward.
+    assert left.forward_button.isEnabled()
+    left.tabs.open()
+    assert left.directory == folder and not left.back_button.isEnabled() and not left.forward_button.isEnabled()
+    left.tabs.bar.setCurrentIndex(0)
+    assert left.forward_button.isEnabled()
+    left.forward_button.click()
+    assert left.directory == root and not left.up_button.isEnabled()
+    profiles = window.external_cloud_profiles if external else window.online_profiles
+    profiles[0]['name'] = 'Testkonto'
+    window.update_places()
+    assert left.path_edit.displayed_location(400) == 'Testkonto:/'
+    assert left.tabs.bar.tabText(0) == 'Testkonto'
+    assert right.location() == right_location
+
+
 def test_typed_path_opens_unicode_folder_file_url_and_archive_in_the_same_pane(window, app):
     import zipfile
 

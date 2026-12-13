@@ -31,7 +31,7 @@ from .operations import (FileEngine, SafetyError, Cancelled, ConflictChanged, Un
 from .i18n import text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
-from .controls import ActionRow, ModeToggle, OptionalMessage, size_desktop_dialog
+from .controls import ActionRow, LocationEdit, ModeToggle, OptionalMessage, size_desktop_dialog
 from .formatting import human_duration
 from .location_preferences import (load_preferences, configured_locations, location_identity,
                                    smb_account, smb_location, smb_name, smb_mount)
@@ -484,19 +484,22 @@ class Pane(QFrame):
         self.selected_label.setObjectName('muted')
         title_row.addWidget(self.selected_label)
         layout.addLayout(title_row)
-        self.tabs = PaneTabs(main.settings, number, self.directory, start_directory)
+        self.tabs = PaneTabs(main.settings, number, self.directory, start_directory,
+                             root_label=main.connection_root_label)
         layout.addWidget(self.tabs)
         navigation = QHBoxLayout()
-        for label, hint, callback in [('‹', 'Alt+Left', lambda: self.travel(-1)),
-                                      ('›', 'Alt+Right', lambda: self.travel(1)),
-                                      ('↑', 'Alt+Up', self.up)]:
-            button = QPushButton(label)
-            button.setFixedWidth(32)
-            button.setToolTip(hint)
+        self.back_button = QPushButton('‹')
+        self.forward_button = QPushButton('›')
+        self.up_button = QPushButton('↑')
+        self.back_button.setObjectName('paneBack')
+        self.forward_button.setObjectName('paneForward')
+        for button, callback in [(self.back_button, lambda: self.travel(-1)),
+                                 (self.forward_button, lambda: self.travel(1)),
+                                 (self.up_button, self.up)]:
+            button.setFixedSize(32, 32)
             button.clicked.connect(callback)
             navigation.addWidget(button)
-        self.path_edit = QLineEdit()
-        self.path_edit.setAccessibleName(f'Path {number}')
+        self.path_edit = LocationEdit()
         self.path_edit.returnPressed.connect(self.navigate_text)
         self.path_edit.textEdited.connect(self.cancel_path_check)
         navigation.addWidget(self.path_edit, 1)
@@ -706,17 +709,17 @@ class Pane(QFrame):
             self.archive_tree.prepare(archive)
         self.tree.setVisible(archive is None)
         self.archive_tree.setVisible(archive is not None)
-        self.main.activate(self if activate else self.main.active or self)
         if remember:
-            del self.navigation[self.nav_index + 1:]
             destination = (directory, view.origin if view else archive, prefix)
-            if not self.navigation or self.navigation[-1] != destination:
+            if self.nav_index < 0 or self.navigation[self.nav_index] != destination:
+                del self.navigation[self.nav_index + 1:]
                 self.navigation.append(destination)
-            self.nav_index = len(self.navigation) - 1
+                self.nav_index = len(self.navigation) - 1
         tab.directory, tab.archive, tab.prefix = self.location()
         tab.nav_index = self.nav_index
         self.tabs.update_current()
-        self.path_edit.setText(self.location_text())
+        self.path_edit.set_path(self.location_text())
+        self.main.activate(self if activate else self.main.active or self)
         self.filter.clear()
         if self.watcher.directories():
             self.watcher.removePaths(self.watcher.directories())
@@ -895,14 +898,35 @@ class Pane(QFrame):
         if 0 <= index < len(self.navigation):
             self.navigate(*self.navigation[index], remember=False, history_index=index)
 
+    def parent_folder(self, connection):
+        parent = self.directory.parent
+        if parent == self.directory or (connection and self.directory == connection[1]):
+            return None
+        return parent
+
+    def update_navigation(self, connection):
+        self.back_button.setEnabled(self.nav_index > 0)
+        self.forward_button.setEnabled(self.nav_index + 1 < len(self.navigation))
+        self.up_button.setEnabled(self.archive is not None or self.parent_folder(connection) is not None)
+        label = None
+        if connection:
+            profile, root = connection
+            item = self.archive_view.origin if self.archive_view else self.archive or self.directory
+            if item.is_relative_to(root):
+                relative = item.relative_to(root).as_posix()
+                label = profile['name'] + ':/' + (relative if relative != '.' else '')
+                if self.archive:
+                    label += '!/' + self.prefix
+        self.path_edit.set_location_label(label)
+
     def up(self):
         if self.archive and self.prefix:
             prefix = str(PurePosixPath(self.prefix.rstrip('/')).parent)
             self.navigate(self.directory, self.archive, '' if prefix == '.' else prefix + '/')
         elif self.archive:
             self.navigate(self.directory if self.archive_view else self.archive.parent)
-        else:
-            self.navigate(self.directory.parent)
+        elif parent := self.parent_folder(self.main.connection_location(self.directory)):
+            self.navigate(parent)
 
     def cancel_loading(self):
         self.cancel_archive_open()
@@ -1131,6 +1155,13 @@ class Pane(QFrame):
             self.main.open_entry(entry)
 
     def retranslate(self):
+        self.path_edit.setAccessibleName(self.main.tr_key('path_label'))
+        for button, key, shortcut in [(self.back_button, 'path_back', 'Alt+Left'),
+                                      (self.forward_button, 'path_forward', 'Alt+Right'),
+                                      (self.up_button, 'path_up', 'Alt+Up')]:
+            label = self.main.tr_key(key)
+            button.setAccessibleName(label)
+            button.setToolTip(f'{label} ({QKeySequence(shortcut).toString(QKeySequence.NativeText)})')
         self.stop_path_check.setAccessibleName(self.main.tr_key('path_cancel'))
         self.stop_path_check.setToolTip(self.main.tr_key('path_cancel'))
         self.tree_heading.setText(self.main.tr_key('tree'))
@@ -1452,6 +1483,18 @@ class MainWindow(QMainWindow):
     def tr_key(self, key):
         return text(self.language, key)
 
+    def connection_location(self, directory):
+        from .external_cloud import root_for
+        roots = ((profile, root_for(self, profile)) for profile in (*self.online_profiles, *self.external_cloud_profiles))
+        return max(((profile, root) for profile, root in roots if directory.is_relative_to(root)),
+                   key=lambda connection: len(connection[1].parts), default=None)
+
+    def connection_root_label(self, directory):
+        connection = self.connection_location(directory)
+        if connection and directory == connection[1]:
+            return connection[0]['name']
+        return None
+
     def activate(self, pane):
         self.active = pane
         for p in self.panes:
@@ -1462,15 +1505,14 @@ class MainWindow(QMainWindow):
                 p.style().polish(p)
             accent = ('#6caaff' if p.number == 1 else '#60c69d') if self.dark else ('#1e66c1' if p.number == 1 else '#1f8a5b')
             active = '  •  ' + self.tr_key('active') if p == pane else ''
-            from .external_cloud import root_for
-            profile = next((row for row in self.online_profiles + self.external_cloud_profiles if p.directory == root_for(self, row) or
-                            root_for(self, row) in p.directory.parents), None)
+            connection = self.connection_location(p.directory)
             device = next((row for row in self.integration_locations if row.get('path') and
                            (p.directory == Path(row['path']) or Path(row['path']) in p.directory.parents)), None)
-            name = profile['name'] if profile else device['name'] if device else ''
+            name = connection[0]['name'] if connection else device['name'] if device else ''
             place = '  ·  ' + name if name else ''
             p.title.setText(self.tr_key('left' if p.number == 1 else 'right') + place + active)
             p.title.setStyleSheet(f'color: {accent}; font-weight: 700; letter-spacing: 1px;')
+            p.update_navigation(connection)
         self.update_context_actions()
 
     def switch_pane(self, pane):
@@ -3472,6 +3514,8 @@ class MainWindow(QMainWindow):
             self.places.addWidget(button)
         self.places.addStretch()
         if self.active and self.panes:
+            for pane in self.panes:
+                pane.tabs.refresh_titles()
             self.activate(self.active)
 
     def place_key(self, path):
@@ -3843,6 +3887,10 @@ class MainWindow(QMainWindow):
             QToolButton[actionKind="history"] {{ background: {inset}; }}
             QWidget#actionToolbar QToolButton:hover, QWidget#actionToolbar QPushButton:hover {{ background: {selection}; }}
             QWidget#actionToolbar QToolButton:disabled, QWidget#actionToolbar QPushButton:disabled {{ color: {muted}; border-color: {border}; }}
+            QPushButton#paneBack, QPushButton#paneForward {{ color: {blue}; background: transparent; border-color: transparent; font-size: 20px; padding: 0; }}
+            QPushButton#paneBack:hover:enabled, QPushButton#paneForward:hover:enabled {{ background: {selection}; }}
+            QPushButton#paneBack:focus, QPushButton#paneForward:focus {{ border-color: {blue}; }}
+            QPushButton#paneBack:disabled, QPushButton#paneForward:disabled {{ color: {muted}; }}
             QPushButton#place, QPushButton#unmountedDevice {{ background: {inset}; color: {blue}; padding: 3px 8px; }}
             QCheckBox {{ spacing: 7px; padding: 4px; }}
             QCheckBox::indicator {{ width: 18px; height: 18px; border: 1px solid {border}; border-radius: 4px; background: {inset}; }}
