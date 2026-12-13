@@ -1,0 +1,73 @@
+{
+  "case": "REG-XP-110",
+  "build": "76fb1d6",
+  "baseline_ntfs_package_matched": {
+    "baseline": "b44caf3",
+    "platform": "Windows NTFS",
+    "package_matched_modules": [
+      "operations",
+      "resumable_copy"
+    ],
+    "expected_name": "ÉTÉ-OC.TXT",
+    "names_after_replace": [
+      "Été-OC.txt"
+    ],
+    "names_after_undo": [
+      "Été-OC.txt"
+    ],
+    "undo_restored_bytes": true
+  },
+  "ntfs_unpacked_package": {
+    "copy": {
+      "pid": 8052,
+      "operation": "fe4307eb1796406eb9ce8e34a2c1a77c",
+      "job": "3eece7d2a5b04869b6d435a2e594af0b",
+      "target_spelling": "ÉTÉ-OC.TXT",
+      "source_sha256": "9ca148a832a61a3da32bc085ea434c2bf4091b59217f708268c0ff9836b550ef",
+      "target_sha256": "9ca148a832a61a3da32bc085ea434c2bf4091b59217f708268c0ff9836b550ef",
+      "control_sha256": "15cf08f4e5ba13c73f771af7997dd1acb017bbc4e372c318decc2e4cdfb45258"
+    },
+    "restart": {
+      "previous_pid": 8052,
+      "new_pid": 7736
+    },
+    "undo": {
+      "original_name": "ÉTÉ-OC.TXT",
+      "original_sha256": "1be5d7c9a404aadeb3cd4bac08e483bd36301090502ff5f99ca99238be350e87",
+      "restored_sha256": "1be5d7c9a404aadeb3cd4bac08e483bd36301090502ff5f99ca99238be350e87",
+      "source_preserved_sha256": "9ca148a832a61a3da32bc085ea434c2bf4091b59217f708268c0ff9836b550ef",
+      "control_preserved_sha256": "15cf08f4e5ba13c73f771af7997dd1acb017bbc4e372c318decc2e4cdfb45258"
+    },
+    "verified": {
+      "exe_sha256": "1a1061cfc5562918c4ec9d930584c18d8de92222c97a1580f819a56f5ff30e48",
+      "both_windows_closed": true,
+      "replaced": true,
+      "restored_from_history_in_new_process": true
+    },
+    "copy_setup": "A normal saved copy job with Replace selected was placed in an isolated profile before launch.",
+    "undo_action": "Ctrl+Z was sent to the second package process."
+  },
+  "smb_preflight": {
+    "server": "existing NAS test share",
+    "case_variant_refers_to_same_entry": true,
+    "unicode_nfd_refers_to_different_name": true,
+    "windows_spelling_lookup_returned_existing_case": true,
+    "initial_native_qt_copy_attempt": "The target list did not become ready within 50 seconds, so no F5 action was sent."
+  },
+  "targeted_windows_tests_passed": 16,
+  "broader_windows_suite": {
+    "passed": 138,
+    "blocked_by_local_symlink_privilege": 5,
+    "windows_error": 1314
+  },
+  "linux_replacement_and_undo_control": "Passed on a case-sensitive WSL2 filesystem with a separate differently capitalized neighbor.",
+  "packaged_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "zip_sha256": "73fa7ff51b7370b9bfba2a98cc16dfb9c2064a2454a072dcd753a26fecc7d6c7"
+}
