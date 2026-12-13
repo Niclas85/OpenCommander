@@ -1,0 +1,31 @@
+{
+  "case": "REG-CLOUD-31",
+  "related_acceptance_case": "AUTH-04",
+  "product_commit": "f075b51",
+  "package": "Windows 0.3.25rc13 x64",
+  "exe_sha256": "9e3cd39323eb45788592140730d5e553ade9ec55c7baac0481d26aaff0f89fda",
+  "zip_sha256": "554395504824876f1f37e1f29db2cc43ad176b576dc2ac1e9231c945bdcdddb9",
+  "scope": "Windows Qt, package-matched UI and online dialog, controlled rclone and mount replies, independent frozen EXE launch and GUI copy",
+  "variants": [
+    {
+      "selection": "technical first, unique personal later",
+      "recommended": true,
+      "explicit_confirmation": true
+    },
+    {
+      "selection": "two technical libraries",
+      "initial_selection": null,
+      "submit_without_choice": 0
+    },
+    {
+      "selection": "two equally named personal libraries",
+      "initial_selection": null,
+      "submit_without_choice": 0
+    }
+  ],
+  "all_three_reopened_same_id_and_listed_test_file_in_new_main_window": true,
+  "tests_passed": 17,
+  "frozen_exe_smoke_passed": true,
+  "prior_live_positive_reference": "../windows-acceptance-20261118-servers/onedrive-drive-choice-live.json",
+  "fresh_live_registration_in_final_package": false
+}

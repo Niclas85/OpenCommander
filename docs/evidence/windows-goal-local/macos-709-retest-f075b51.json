@@ -1,0 +1,63 @@
+{
+  "window_commit": "f075b51",
+  "ordinary_removal": {
+    "dialog": {
+      "title": "Delete",
+      "text": "Move the selected items to OpenCommander recovery folders? Use Undo to restore them. This does not use the system Trash.\nGr\u00fc\u00dfe f\u00fcr WebDAV.txt"
+    },
+    "history_label": "trash"
+  },
+  "ordinary_undo": {
+    "reopened": true,
+    "restored": true
+  },
+  "sha256": "41d5ebfb9cdf435b6b7ebbc6bf3ed8e3595e5a0629deaf0d80a9cc49dc7366ad",
+  "control_sha256": "4808924f77c9a50eb21e03b428ebd90f68f3d14a977c8d12c05ddc67a827eafb",
+  "pcloud_scheduler": {
+    "mounted_alias_blocked_before_provider_call": true,
+    "alias_completed_after_release": true,
+    "independent_before_sha256": "1dc80e9448ea4bc7f589776fd11a71f400d68e1af1445be4fd5bdb0bb5aa854f",
+    "independent_during_sha256": "443f1c31cb173c0ec314274bc761e87c42810b7278e560758f9fceaa6b447bab",
+    "alias_sha256": "4808924f77c9a50eb21e03b428ebd90f68f3d14a977c8d12c05ddc67a827eafb",
+    "provider_mode": "controlled test adapter"
+  },
+  "package": {
+    "product_commit": "f075b51",
+    "baseline_manifest_sha256": "6597af57b619b2f886389828d6b3bbe1898aaecf51608eb1a266a788e1b90641",
+    "unpacked_manifest_sha256": "685e03e07011939264680b34938b4c0ae9dec4b8090417abcaeade0018585c72",
+    "file_count": 677,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "9e3cd39323eb45788592140730d5e553ade9ec55c7baac0481d26aaff0f89fda",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash",
+          "opencommander.history_ui",
+          "opencommander.online_ui",
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store",
+          "opencommander.transfers_ui",
+          "opencommander.ui",
+          "opencommander.windows_mounts"
+        ],
+        "sha256": "9e3cd39323eb45788592140730d5e553ade9ec55c7baac0481d26aaff0f89fda"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.cloud_trash",
+          "opencommander.history_ui",
+          "opencommander.online_ui",
+          "opencommander.operations",
+          "opencommander.resumable_copy",
+          "opencommander.transfer_store",
+          "opencommander.transfers_ui",
+          "opencommander.ui",
+          "opencommander.windows_mounts"
+        ],
+        "sha256": "aedb66be1b4dc567b90d8fc3e678c79bea51688bf87c3337d8ffbd62e05e405c"
+      }
+    }
+  },
+  "webdav_loopback_only": true
+}

@@ -1,0 +1,32 @@
+{
+  "case": "AUTH-03",
+  "platform": "windows",
+  "exe_sha256": "9e3cd39323eb45788592140730d5e553ade9ec55c7baac0481d26aaff0f89fda",
+  "provider_results": {
+    "dropbox": {
+      "cancel": true,
+      "superseded_browser_notification_ignored": true,
+      "denial": true,
+      "timeout": true,
+      "restart": true
+    },
+    "drive": {
+      "cancel": true,
+      "superseded_browser_notification_ignored": true,
+      "denial": true,
+      "timeout": true,
+      "restart": true
+    },
+    "onedrive": {
+      "cancel": true,
+      "superseded_browser_notification_ignored": true,
+      "denial": true,
+      "timeout": true,
+      "restart": true
+    }
+  },
+  "against_actual_native_rclone_loopback": true,
+  "provider_denial_was_simulated": true,
+  "timeout_override_seconds": 8,
+  "no_tokens_or_callback_values_written": true
+}
