@@ -794,3 +794,19 @@ Der Gesamtlauf ergab 1030 bestanden, 2 fehlgeschlagen und 14 übersprungen. «Er
 ### Aktiver NTFS-Treiber unter Windows
 
 Windows meldete für C: den laufenden Microsoft-Dateisystemtreiber Ntfs. Die vorhandene Datei Ntfs.sys ist mit Version und SHA-256 dokumentiert. Das Paket e3f930b bringt keinen eigenen NTFS-Treiber mit. Die GUI-Kopie im Paket und der unabhängige Schreib- und Rücklesetest auf NTFS sind belegt. Ein separater Mount unter geändertem Treiberstatus blieb für REG-XP-024 und REG-XP-033 offen. REG-XP-130 betrifft den macOS-Hilfsdienst. [Treiber- und Paketbeleg](../evidence/windows-goal-local/windows-ntfs-platform-provenance-e3f930b.json)
+
+### Voraussetzungen der 31 offenen Abnahmefälle
+
+Die folgende Übersicht erfasst je Fall die noch fehlende Prüfung. Bereits bestandene Teilprüfungen und ihr Build bleiben in der Fallmatrix verlinkt.
+
+| Voraussetzung | Fälle | Noch zu prüfen |
+| --- | --- | --- |
+| Separates Windows-Testkonto | START-02, START-03, START-07, START-08 | Startmenüinstallation und Zuordnungen im Testkonto prüfen. Für START-03 ist die Ordnerzuordnung auf dem separaten Testsystem ausdrücklich zu bestätigen und abschliessend wiederherzustellen. Profilmigration und gespeicherte Fensterdaten sind im Testprofil des aktuellen Kontos belegt. |
+| Windows-Test-VM mit kontrollierbaren Datenträgern und Netzverbindungen | START-09, REC-03, REC-06, REC-07, REC-08, REC-10, REC-11, DEVICE-05, SAFE-06 | Ein entbehrliches Gastprofil mit D2-Journal, abschaltbaren Zielen sowie einem nicht einhängbaren Testvolume. Erzwungenes Prozessende, Dienstabschaltung und Netzwechsel sind in der Checkliste auf den Gast begrenzt. |
+| Gesunde Testmedien und physische Bedienung | PLACE-05, PLACE-06, REC-09, DEVICE-01, DEVICE-02, DEVICE-03, DEVICE-06 | Für den Wechsel zwei geeignete entbehrliche Medien am gleichen Laufwerksbuchstaben verwenden. Für DEVICE-01 wird zusätzlich ein iPhone benötigt. Windows meldet für das angeschlossene exFAT-Laufwerk E: weiterhin «Full Repair Needed». Es wurde bei der Bestandsaufnahme nur abgefragt. |
+| Dateisystemrechte | FILE-09, DEVICE-04 | Eine Testumgebung mit Recht zum Erstellen nativer Verzeichnissymlinks und zum schreibgeschützten Einbinden des vorbereiteten NTFS-Abbilds. NTFS-Junctions und Schreiben auf nativem NTFS sind separat belegt. |
+| Bedienung des nativen App-Auswahldialogs | FILE-10 | Die einmalige Auswahl von Paint und den tatsächlichen Start mit der eigenen PNG-Datei bestätigen. Der Dialog zeigt den Eintrag und «Nur einmal», die bisherige Desktop-Steuerung konnte den Dialog jedoch nicht separat bedienen. |
+| Anbieterzugänge und Berechtigungen | AUTH-01, AUTH-04, AUTH-05, AUTH-06, AUTH-09, CLOUD-05, CLOUD-09 | Frische Browserfreigaben für die drei OAuth-Dienste, ein Microsoft-Konto mit mehreren Drives, ein entbehrlicher Apple-Testzugang, eine zweite registrierte Google-Desktop-OAuth-Anwendung, widerrufbare Testtokens sowie ein Konto mit einer Richtlinie gegen öffentliche Links. |
+| Cloud-Speicher für den Grenzwerttest | MEDIA-09 | Je ein geeignetes Testkonto oder bereits bereitgestelltes eigenes Video über 2 GiB bei Dropbox, pCloud und iCloud Drive. Bei Dropbox fehlt dafür freier Speicher, bei iCloud liegt keine Quota-Angabe vor. |
+
+Die Build-708-Zusatzfälle bleiben separat erfasst. Dazu gehören pCloud-WebDAV Europa, direkter Anbieter-Papierkorb mit Wiederherstellung bei iCloud und pCloud, systemweite Windows-Skalierung und echte Explorer-Ziehgesten. [Fallmatrix](windows-acceptance-cases.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
