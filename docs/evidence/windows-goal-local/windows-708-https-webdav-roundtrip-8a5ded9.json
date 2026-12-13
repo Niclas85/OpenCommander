@@ -1,0 +1,25 @@
+{
+  "case": "708-WEBDAV-LOCAL",
+  "build": "8a5ded9",
+  "exe_sha256": "2705ca1fb6a01bbda909fe124a2035c291ee9f636e12731941e0b765c08023f8",
+  "packaged_backend_errors": [
+    "WebDAV-TLS-Zertifikat konnte nicht geprüft werden. / Could not verify the WebDAV TLS certificate.",
+    "WebDAV-Anmeldung abgelehnt. Benutzer, Passwort und Freigabe prüfen. / WebDAV sign-in rejected. Check your username, password and share permissions."
+  ],
+  "valid_webdav_profile_connected": true,
+  "credential_transport": "Scoped authenticated WinFsp mount prepared through the package-matched production helper. No WebDAV password persisted.",
+  "upload_sha256": "91accf2e23c39147a077fc09b64aa6af5a8bb8eca05aa4f29176f7cd0388997d",
+  "download_sha256": "9168d6a7419df0c4871e5132f367d66b9a4584cd4ebdb52f3acad14ca664f62a",
+  "credential_not_in_saved_profile_history_or_mount_argv": true,
+  "production_mount_control_disconnected_and_kept_saved_profile": true,
+  "test_window_closed": true,
+  "own_server_stopped": true,
+  "system_trust_store_unchanged": true,
+  "observed_test_window": {
+    "transfer_summary": "Transfers · 2 completed",
+    "upload": "QA708-Upload-Grüße-日本語.txt · Completed · 100% · 57 B / 57 B",
+    "download": "QA708-Download-Äpfel-東京.txt · Completed · 100% · 55 B / 55 B"
+  },
+  "targeted_windows_tests_passed": 14,
+  "scope": "The unpacked Windows EXE loaded saved copy jobs through the normal transfer store. The negative cases and mount disconnect used matched production helpers. The complete interactive WebDAV login in this EXE remains pending. Loopback evidence does not cover pCloud EU."
+}
