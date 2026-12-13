@@ -150,12 +150,20 @@ Ordnerzuordnung unverändert bleibt.
 Im Paket `3f24629` startete der im Benutzerprofil installierte
 Xfce-Menüeintrag OpenCommander ohne Root (START-02). Beim Ablehnen der
 Erststartfrage blieb Thunar auch nach dem App-Neustart die Zuordnung.
-Der Desktop-Aufruf öffnete dort den Testordner samt Prüffile (START-04).
+Der Desktop-Aufruf öffnete dort den Testordner mit der Testdatei (START-04).
 Der separate Archivlauf mit `171899b` erhielt führende Leerzeichen,
 Unicode, ein Prozentzeichen und den Punkt im Ordnernamen bei der Ablage
 aus ZIP wie TAR im App-Ordner und in Thunar (REG-DROP-02).
 [Installation und Ablehnung](https://github.com/Niclas85/OpenCommander/actions/runs/49115365289) ·
 [Archiv-Namensbelege](https://github.com/Niclas85/OpenCommander/actions/runs/49114946240)
+
+Im Paket `b85c00b` bestanden fünf Mausgesten für FILE-03. Der Schalter
+steuerte Kopieren und Verschieben. Strg erzwang die Kopie und Umschalt
+verschob einen Ordner mit einer Unicode-Datei. Strg und Umschalt zusammen
+sperrten die Ablage. Die App-Aufnahmen zeigen die jeweilige Vorschau und
+die Markierung des tatsächlichen Zielordners. Der gesperrte Fall hatte
+keine Zielmarkierung und änderte weder Dateien noch Historie.
+[Paketlauf mit fünf App-Aufnahmen](https://github.com/Niclas85/OpenCommander/actions/runs/49115609496)
 
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
