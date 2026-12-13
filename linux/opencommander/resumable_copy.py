@@ -16,7 +16,7 @@ import time
 from . import cloud_checksums, cloud_readback, dropbox_exports
 from .operations import (Cancelled, ConflictChanged, SafetyError, exists, selected_roots,
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot,
-                         fingerprint)
+                         fingerprint, history_error_key)
 from .transfer_store import allows_alternate_name, mount_identity, prepare_component_budget, same_volume, verify_drop
 from .platform_support import canonical_path, is_link, publication_identity
 from .provider_mounts import same_mount
@@ -856,6 +856,7 @@ def transfer(engine, identifier):
             with engine.history_lock:
                 operation.pop('paused', None)
                 operation.pop('error', None)
+                operation.pop('error_key', None)
                 if extraction is not None:
                     operation['archive_failures'] = extraction['failures']
         if job.get('external_unverified'):
@@ -1254,7 +1255,10 @@ def transfer(engine, identifier):
             operation['archive_failures'] = failed_extraction['failures']
         job.update(status='blocked', error=str(error))
         job['last_error'] = str(error)
-        job['errors'] = (job.get('errors', []) + [dict(time=time.time(), message=str(error))])[-20:]
+        failure = dict(time=time.time(), message=str(error))
+        if key := history_error_key(error):
+            failure['key'] = key
+        job['errors'] = (job.get('errors', []) + [failure])[-20:]
         store.save(job)
         raise
     finally:
@@ -1271,5 +1275,6 @@ def transfer(engine, identifier):
             if job['status'] == 'paused' and operation in engine.history:
                 with engine.history_lock:
                     operation.pop('error', None)
+                    operation.pop('error_key', None)
                     operation['paused'] = True
                     engine.save()

@@ -43,6 +43,52 @@ KEYS = {
     'settings_add_place': 'location_add', 'settings_edit_place': 'location_edit', 'place_trash': 'trash',
     'place_move_left': 'location_move_left', 'place_move_right': 'location_move_right', 'place_edit': 'location_edit',
     'filter_count': 'filter_active_status', 'selected_count': 'selected_suffix',
+    'transfer_filter_all': 'transfer_filter_all', 'transfer_filter_active': 'transfer_filter_active',
+    'transfer_filter_paused': 'transfer_filter_paused', 'transfer_filter_failed': 'transfer_filter_failed',
+    'transfer_filter_completed': 'transfer_filter_completed', 'transfer_filter_access': 'transfer_queue',
+    'transfer_empty': 'transfer_empty', 'transfer_newer': 'transfer_newer', 'transfer_older': 'transfer_older',
+    'transfer_page': 'transfer_page_status', 'transfer_parallel': 'transfer_parallel', 'transfer_clear_complete': 'transfer_remove_completed',
+    'transfer_pause_all': 'transfer_pause_all', 'transfer_resume_all': 'transfer_resume_all',
+    'transfer_summary_active': 'transfer_filter_active', 'transfer_summary_queued': 'transfer_queued',
+    'transfer_summary_paused': 'transfer_filter_paused', 'transfer_summary_failed': 'transfer_filter_failed',
+    'transfer_summary_completed': 'transfer_filter_completed',
+    'transfer_copy_details': 'transfer_copy_details', 'transfer_details_paths': 'transfer_details_paths',
+    'transfer_details_copied': 'transfer_copied_feedback',
+    'transfer_state_queued': 'transfer_queued', 'transfer_state_waiting': 'transfer_waiting_paths',
+    'transfer_state_running': 'transfer_running', 'transfer_state_pausing': 'transfer_pausing',
+    'transfer_state_paused': 'transfer_paused', 'transfer_state_cancelling': 'transfer_cancelling',
+    'transfer_state_cancelled': 'history_error_cancelled', 'transfer_state_blocked': 'transfer_failed',
+    'transfer_state_blocked_compact': 'transfer_failed',
+    'transfer_state_unconfirmed': 'transfer_sync_unconfirmed',
+    'transfer_details': 'transfer_details', 'transfer_minimize': 'transfer_compact',
+    'transfer_show_details': 'transfer_details', 'transfer_show_compact': 'transfer_compact',
+    'transfer_pause_help': 'transfer_control_pending_help',
+    'transfer_open_destination': 'transfer_open_destination', 'transfer_forget': 'transfer_forget',
+    'phase_planning': 'transfer_phase_planning', 'phase_compressing': 'zip', 'phase_archive_download': 'remote_download_phase',
+    'phase_archive_extract': 'extract_archive', 'phase_resuming': 'transfer_phase_verifying',
+    'phase_copying': 'transfer_running', 'phase_moving': 'transfer_moving',
+    'phase_check_partial': 'transfer_phase_checkingPartial', 'phase_verifying': 'transfer_phase_verifying_data',
+    'phase_verify_provider': 'remote_verify_phase', 'phase_publish': 'transfer_phase_publishing',
+    'phase_upload': 'remote_upload_phase',
+    'transfer_remaining': 'transfer_remaining', 'transfer_files': 'transfer_files', 'transfer_active_time': 'transfer_active_time',
+    'transfer_time': 'transfer_active_time', 'transfer_parallel_access': 'transfer_parallel',
+    'transfer_verification': 'transfer_check_progress', 'transfer_already_copied': 'transfer_already_copied',
+    'transfer_checked': 'transfer_checked', 'transfer_saved_files': 'transfer_files',
+    'transfer_previous_error': 'transfer_previous_error', 'transfer_pause_pending': 'transfer_control_pending_help',
+    'transfer_preparing_pause': 'transfer_pausing', 'history_archive_failed': 'transfer_failed',
+    'transfer_wait': 'transfer_control_wait', 'transfer_waiting_jobs': 'transfer_waiting_for_jobs',
+    'transfer_resolve_blockers': 'transfer_resolve_paused_blockers',
+    'private_trash': 'private_trash_title', 'history_info': 'transfer_details', 'history_details': 'history_details',
+    'history_undo_title': 'undo_progress', 'history_first': 'history_first', 'history_newer': 'history_newer',
+    'history_older': 'history_older', 'history_last': 'history_last', 'history_empty': 'history_empty',
+    'history_show': 'history_open',
+    'history_error_label': 'transfer_filter_failed', 'history_undo_stopped': 'history_error_generic',
+    'history_error_missing': 'history_error_missing', 'history_error_permission': 'history_error_permission',
+    'history_error_exists': 'history_error_exists', 'history_error_space': 'history_error_space',
+    'history_error_busy': 'history_error_busy', 'history_error_cancelled': 'history_error_cancelled',
+    'history_undo_unavailable': 'history_undo_unavailable', 'history_trash_empty': 'directory_empty',
+    'undo_backup_changed': 'undo_changed', 'undo_source_occupied': 'history_error_exists',
+    'undo_interrupted': 'history_error_cancelled',
 }
 
 # These short labels are specific to the shared Qt view.
@@ -74,6 +120,124 @@ ARCHIVE = {
     'id': 'Arsip', 'vi': 'Tệp lưu trữ', 'th': 'ไฟล์บีบอัด', 'uk': 'Архів', 'sv': 'Arkiv',
 }
 
+QUEUE_EXTRA_KEYS = ('transfer_destination_unverified', 'transfer_provider_verified', 'phase_export',
+                    'history_saved', 'history_partial', 'history_provider_trash', 'history_partial_trash',
+                    'history_source', 'history_destination', 'history_backup', 'history_recovery_hint')
+QUEUE_EXTRA = {
+    'fr': ('Destination non vérifiée', 'Somme de contrôle en ligne vérifiée', 'Préparation des fichiers en ligne',
+           'Enregistré · annulation à vérifier', 'Partiellement terminé · annulation en attente', 'Dans la corbeille du service',
+           'Partiellement placé dans la corbeille du service', 'Source', 'Destination', 'Version précédente conservée',
+           'Utilisez Annuler pour restaurer les fichiers supprimés. Le lecteur d’origine doit être connecté.'),
+    'es': ('Destino sin verificar', 'Suma de comprobación en línea verificada', 'Preparando archivos en línea',
+           'Guardado · la reversión requiere verificación', 'Completado en parte · reversión pendiente', 'En la papelera del proveedor',
+           'Movido en parte a la papelera del proveedor', 'Origen', 'Destino', 'Versión anterior conservada',
+           'Usa Deshacer para restaurar los archivos eliminados. La unidad original debe estar conectada.'),
+    'it': ('Destinazione non verificata', 'Checksum online verificato', 'Preparazione dei file online',
+           'Salvato · annullamento da verificare', 'Completato in parte · annullamento in sospeso', 'Nel cestino del servizio',
+           'Spostato in parte nel cestino del servizio', 'Origine', 'Destinazione', 'Versione precedente conservata',
+           'Usa Annulla per ripristinare i file rimossi. L’unità originale deve essere collegata.'),
+    'pt': ('Destino não verificado', 'Soma de verificação online confirmada', 'A preparar ficheiros online',
+           'Guardado · anulação a verificar', 'Concluído em parte · anulação pendente', 'No lixo do fornecedor',
+           'Movido em parte para o lixo do fornecedor', 'Origem', 'Destino', 'Versão anterior guardada',
+           'Use Anular para restaurar os ficheiros removidos. A unidade original tem de estar ligada.'),
+    'nl': ('Bestemming niet geverifieerd', 'Onlinecontrolesom geverifieerd', 'Onlinebestanden voorbereiden',
+           'Opgeslagen · ongedaan maken vereist controle', 'Deels voltooid · herstel in afwachting', 'In prullenbak van aanbieder',
+           'Deels verplaatst naar de prullenbak van de aanbieder', 'Bron', 'Bestemming', 'Vorige versie bewaard',
+           'Gebruik Ongedaan maken om verwijderde bestanden te herstellen. Het oorspronkelijke station moet verbonden zijn.'),
+    'zh-Hans': ('目标尚未验证', '已验证云端校验和', '正在准备在线文件', '已保存 · 撤销前需要验证', '部分完成 · 等待撤销',
+                '已放入服务提供商的回收站', '部分项目已放入服务提供商的回收站', '来源', '目标', '已保留上一版本',
+                '使用撤销恢复已移除的文件。请连接原始驱动器。'),
+    'ja': ('宛先は未検証', 'クラウドのチェックサムを検証済み', 'オンラインファイルを準備中', '保存済み · 取り消し前に検証が必要',
+           '一部完了 · 取り消し待ち', 'サービスのゴミ箱に移動済み', '一部をサービスのゴミ箱に移動済み',
+           'コピー元', '宛先', '以前のバージョンを保持', '削除したファイルは「取り消す」で復元できます。元のドライブを接続してください。'),
+    'ko': ('대상이 확인되지 않음', '클라우드 체크섬 확인 완료', '온라인 파일 준비 중', '저장됨 · 실행 취소 전 확인 필요',
+           '일부 완료 · 실행 취소 대기 중', '서비스 휴지통에 있음', '일부 항목이 서비스 휴지통으로 이동됨',
+           '원본', '대상', '이전 버전 보관됨', '실행 취소를 사용하여 삭제한 파일을 복원하세요. 원래 드라이브가 연결되어 있어야 합니다.'),
+    'ar': ('الوجهة غير متحقَّق منها', 'تم التحقق من المجموع الاختباري السحابي', 'جارٍ تحضير الملفات عبر الإنترنت',
+           'تم الحفظ · يلزم التحقق قبل التراجع', 'اكتمل جزئيًا · التراجع معلق', 'في سلة مهملات المزوّد',
+           'نُقل جزء من العناصر إلى سلة مهملات المزوّد', 'المصدر', 'الوجهة', 'تم الاحتفاظ بالنسخة السابقة',
+           'استخدم التراجع لاستعادة الملفات المحذوفة. يجب توصيل محرك الأقراص الأصلي.'),
+    'hi': ('गंतव्य सत्यापित नहीं है', 'क्लाउड चेकसम सत्यापित है', 'ऑनलाइन फ़ाइलें तैयार हो रही हैं',
+           'सहेजा गया · पूर्ववत करने से पहले सत्यापन आवश्यक है', 'आंशिक रूप से पूरा · पूर्ववत करना लंबित है',
+           'सेवा प्रदाता के ट्रैश में', 'कुछ आइटम सेवा प्रदाता के ट्रैश में हैं', 'स्रोत', 'गंतव्य', 'पिछला संस्करण सुरक्षित है',
+           'हटाई गई फ़ाइलें लौटाने के लिए पूर्ववत करें। मूल ड्राइव कनेक्ट होनी चाहिए।'),
+    'ru': ('Место назначения не проверено', 'Контрольная сумма в облаке проверена', 'Подготовка онлайн-файлов',
+           'Сохранено · для отмены нужна проверка', 'Выполнено частично · отмена ожидает', 'В корзине сервиса',
+           'Часть объектов перемещена в корзину сервиса', 'Источник', 'Место назначения', 'Предыдущая версия сохранена',
+           'Отмените действие, чтобы восстановить удалённые файлы. Исходный диск должен быть подключён.'),
+    'tr': ('Hedef doğrulanmadı', 'Bulut sağlama toplamı doğrulandı', 'Çevrimiçi dosyalar hazırlanıyor',
+           'Kaydedildi · geri almak için doğrulama gerekli', 'Kısmen tamamlandı · geri alma bekliyor', 'Sağlayıcının çöp kutusunda',
+           'Öğelerin bir kısmı sağlayıcının çöp kutusuna taşındı', 'Kaynak', 'Hedef', 'Önceki sürüm saklandı',
+           'Kaldırılan dosyaları Geri Al ile kurtarın. Orijinal sürücü bağlı olmalıdır.'),
+    'pl': ('Miejsce docelowe niezweryfikowane', 'Suma kontrolna w chmurze zweryfikowana', 'Przygotowywanie plików online',
+           'Zapisano · cofnięcie wymaga sprawdzenia', 'Częściowo ukończono · cofnięcie oczekuje', 'W koszu dostawcy',
+           'Część elementów przeniesiono do kosza dostawcy', 'Źródło', 'Miejsce docelowe', 'Zachowano poprzednią wersję',
+           'Użyj funkcji Cofnij, aby przywrócić usunięte pliki. Oryginalny dysk musi być podłączony.'),
+    'id': ('Tujuan belum diverifikasi', 'Checksum cloud telah diverifikasi', 'Menyiapkan file online',
+           'Tersimpan · pembatalan tindakan perlu verifikasi', 'Selesai sebagian · pengurungan tertunda', 'Di tempat sampah penyedia',
+           'Sebagian dipindahkan ke tempat sampah penyedia', 'Sumber', 'Tujuan', 'Versi sebelumnya dipertahankan',
+           'Gunakan Urungkan untuk memulihkan file yang dihapus. Drive asal harus terhubung.'),
+    'vi': ('Chưa xác minh đích', 'Đã xác minh tổng kiểm tra đám mây', 'Đang chuẩn bị tệp trực tuyến',
+           'Đã lưu · cần xác minh trước khi hoàn tác', 'Hoàn thành một phần · đang chờ hoàn tác', 'Trong thùng rác của nhà cung cấp',
+           'Một phần đã được chuyển vào thùng rác của nhà cung cấp', 'Nguồn', 'Đích', 'Đã giữ phiên bản trước',
+           'Dùng Hoàn tác để khôi phục tệp đã xoá. Ổ đĩa ban đầu phải được kết nối.'),
+    'th': ('ยังไม่ได้ตรวจสอบปลายทาง', 'ตรวจสอบผลรวมตรวจสอบบนคลาวด์แล้ว', 'กำลังเตรียมไฟล์ออนไลน์',
+           'บันทึกแล้ว · ต้องตรวจสอบก่อนเลิกทำ', 'เสร็จบางส่วน · รอเลิกทำ', 'อยู่ในถังขยะของผู้ให้บริการ',
+           'ย้ายบางรายการไปยังถังขยะของผู้ให้บริการแล้ว', 'ต้นทาง', 'ปลายทาง', 'เก็บเวอร์ชันก่อนหน้าไว้แล้ว',
+           'ใช้เลิกทำเพื่อกู้คืนไฟล์ที่นำออก ต้องเชื่อมต่อไดรฟ์เดิม'),
+    'uk': ('Місце призначення не перевірено', 'Контрольну суму у хмарі перевірено', 'Підготовка онлайн-файлів',
+           'Збережено · для скасування потрібна перевірка', 'Виконано частково · скасування очікує', 'У кошику сервісу',
+           'Частину об’єктів переміщено до кошика сервісу', 'Джерело', 'Місце призначення', 'Попередню версію збережено',
+           'Скасуйте дію, щоб відновити вилучені файли. Початковий диск має бути під’єднано.'),
+    'sv': ('Målet har inte verifierats', 'Molnets kontrollsumma har verifierats', 'Förbereder onlinefiler',
+           'Sparad · ångring kräver verifiering', 'Delvis klar · ångring väntar', 'I leverantörens papperskorg',
+           'Delvis flyttad till leverantörens papperskorg', 'Källa', 'Mål', 'Tidigare version sparad',
+           'Använd Ångra för att återställa borttagna filer. Den ursprungliga enheten måste vara ansluten.'),
+}
+
+UNVERIFIED_NOTICE = {
+    'fr': 'Les copies non vérifiées restent à destination. Contrôlez-les avant de les supprimer.',
+    'es': 'Las copias sin verificar permanecen en el destino. Compruébalas antes de eliminarlas.',
+    'it': 'Le copie non verificate restano a destinazione. Controllale prima di rimuoverle.',
+    'pt': 'As cópias não verificadas ficam no destino. Verifique-as antes de as remover.',
+    'nl': 'Niet-geverifieerde kopieën blijven op de bestemming staan. Controleer ze voordat u ze verwijdert.',
+    'zh-Hans': '未经验证的副本会保留在目标位置。请先检查，再决定是否移除。',
+    'ja': '未検証のコピーは宛先に残ります。削除する前に確認してください。',
+    'ko': '확인되지 않은 사본은 대상 위치에 남습니다. 제거하기 전에 확인하세요.',
+    'ar': 'تبقى النسخ غير المتحقق منها في الوجهة. افحصها قبل إزالتها.',
+    'hi': 'असत्यापित प्रतियाँ गंतव्य पर रहती हैं। उन्हें हटाने से पहले जाँचें।',
+    'ru': 'Непроверенные копии остаются в месте назначения. Проверьте их перед удалением.',
+    'tr': 'Doğrulanmamış kopyalar hedefte kalır. Silmeden önce bunları kontrol edin.',
+    'pl': 'Niezweryfikowane kopie pozostają w miejscu docelowym. Sprawdź je przed usunięciem.',
+    'id': 'Salinan yang belum diverifikasi tetap di tujuan. Periksa sebelum menghapusnya.',
+    'vi': 'Các bản sao chưa xác minh vẫn ở đích. Hãy kiểm tra chúng trước khi xoá.',
+    'th': 'สำเนาที่ยังไม่ได้ตรวจสอบจะยังอยู่ที่ปลายทาง โปรดตรวจสอบก่อนนำออก',
+    'uk': 'Неперевірені копії залишаються в місці призначення. Перевірте їх перед видаленням.',
+    'sv': 'Overifierade kopior ligger kvar på målet. Kontrollera dem innan du tar bort dem.',
+}
+
+
+RECOVERY_HINTS = {
+    'fr': ('Finalisation à la source', 'Renommage interrompu. Annuler vérifie l’état des fichiers.'),
+    'es': ('Finalizando en el origen', 'Cambio de nombre interrumpido. Deshacer comprueba el estado de los archivos.'),
+    'it': ('Finalizzazione all’origine', 'Rinomina interrotta. Annulla verifica lo stato dei file.'),
+    'pt': ('A finalizar na origem', 'Mudança de nome interrompida. Anular verifica o estado dos ficheiros.'),
+    'nl': ('Bezig met afronden op de bron', 'Naam wijzigen onderbroken. Ongedaan maken controleert de staat van de bestanden.'),
+    'zh-Hans': ('正在完成源位置的处理', '重命名已中断。撤销前将检查文件状态。'),
+    'ja': ('コピー元で最終処理中', '名前の変更が中断されました。取り消す前にファイルの状態を確認します。'),
+    'ko': ('원본 위치에서 마무리 중', '이름 변경이 중단되었습니다. 실행 취소 전에 파일 상태를 확인합니다.'),
+    'ar': ('جارٍ الإنهاء في الموقع المصدر', 'توقفت إعادة التسمية. يتحقق التراجع من حالة الملفات.'),
+    'hi': ('स्रोत पर अंतिम कार्रवाई जारी है', 'नाम बदलना रुक गया। पूर्ववत करते समय फ़ाइलों की स्थिति जाँची जाएगी।'),
+    'ru': ('Завершение на исходном диске', 'Переименование прервано. Перед отменой будет проверено состояние файлов.'),
+    'tr': ('Kaynakta son işlemler yapılıyor', 'Yeniden adlandırma kesildi. Geri alma dosyaların durumunu denetler.'),
+    'pl': ('Kończenie operacji w źródle', 'Zmiana nazwy została przerwana. Cofnięcie sprawdza stan plików.'),
+    'id': ('Menyelesaikan proses di sumber', 'Penggantian nama terhenti. Urungkan akan memeriksa keadaan berkas.'),
+    'vi': ('Đang hoàn tất tại nguồn', 'Đổi tên bị gián đoạn. Thao tác hoàn tác sẽ kiểm tra trạng thái tệp.'),
+    'th': ('กำลังดำเนินการขั้นสุดท้ายที่ต้นทาง', 'การเปลี่ยนชื่อถูกขัดจังหวะ ระบบจะตรวจสอบสถานะไฟล์ก่อนเลิกทำ'),
+    'uk': ('Завершення у вихідному розташуванні', 'Перейменування перервано. Перед скасуванням буде перевірено стан файлів.'),
+    'sv': ('Slutför åtgärden på källan', 'Namnbytet avbröts. Ångra kontrollerar filernas tillstånd.'),
+}
+
 
 def snapshot(path):
     return subprocess.check_output(['git', 'show', f'{REFERENCE}:{SOURCE}{path}'], cwd=ROOT, text=True, encoding='utf-8')
@@ -87,7 +251,7 @@ def labels(swift, code):
     return {key: json.dumps(value, ensure_ascii=False) for key, value in json.loads(snapshot(f'Localization-{code}.json')).items()}
 
 
-def format_counts(value, fields):
+def format_fields(value, fields):
     seen = []
 
     def substitute(match):
@@ -95,7 +259,7 @@ def format_counts(value, fields):
         seen.append(position)
         return '{' + fields[position] + '}'
 
-    result = re.sub(r'%(?:(\d+)\$)?d', substitute, value)
+    result = re.sub(r'%(?:(\d+)\$)?[d@]', substitute, value)
     if sorted(seen) != list(range(len(fields))):
         raise ValueError(f'Unexpected count format: {value}')
     return result
@@ -111,14 +275,21 @@ def build():
     for code, name in names.items():
         source = labels(swift, code)
         messages = {key: json.loads(source[alias]) for key, alias in KEYS.items()}
-        for key in ('name', 'size', 'type', 'date_column', 'history'):
+        for key in ('name', 'size', 'type', 'date_column', 'history', 'history_show'):
             messages[key] = messages[key].rstrip(' ↕+−-')
-        messages['filter_count'] = format_counts(messages['filter_count'], ('shown', 'total'))
-        messages['selected_count'] = format_counts(messages['selected_count'], ('count',))
+        for key, fields in {
+            'filter_count': ('shown', 'total'), 'selected_count': ('count',),
+            'transfer_page': ('page', 'pages', 'count'), 'transfer_waiting_jobs': ('jobs',),
+            'history_undo_title': ('title',),
+        }.items():
+            messages[key] = format_fields(messages[key], fields)
         if code in EXTRA:
-            if len(EXTRA[code]) != len(EXTRA_KEYS):
+            if len(EXTRA[code]) != len(EXTRA_KEYS) or len(QUEUE_EXTRA[code]) != len(QUEUE_EXTRA_KEYS):
                 raise ValueError(f'Incomplete Qt labels for {code}')
             messages.update(zip(EXTRA_KEYS, EXTRA[code]))
+            messages.update(zip(QUEUE_EXTRA_KEYS, QUEUE_EXTRA[code]))
+            messages['phase_cleanup'], messages['history_rename_pending'] = RECOVERY_HINTS[code]
+            messages['transfer_unverified_notice'] = UNVERIFIED_NOTICE[code]
             messages['archive'] = ARCHIVE[code]
             messages['settings_path'] = messages['path_label']
         if any(not value.strip() or re.search(r'%(?:\d+\$)?[ds@]', value) for value in messages.values()):

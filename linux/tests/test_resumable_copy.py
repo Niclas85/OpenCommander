@@ -22,6 +22,37 @@ def run(engine, job):
     return engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
 
 
+def test_durable_transfer_retains_typed_failure_after_successful_resume(fixture, monkeypatch):
+    import errno
+
+    engine, source, target = fixture
+    first, second = source / 'first.txt', source / 'second.txt'
+    for path in (first, second):
+        path.write_text(path.name)
+    job = engine.transfers.create([first, second], target, 'keep')
+    original_copy = engine.copy_file
+
+    def copy(path, destination):
+        if path == second:
+            raise OSError(errno.ENOSPC, 'fixture no space', str(destination))
+        return original_copy(path, destination)
+
+    monkeypatch.setattr(engine, 'copy_file', copy)
+    with pytest.raises(OSError, match='fixture no space'):
+        run(engine, job)
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    failure, = saved['errors']
+    assert failure['key'] == 'history_error_space' and 'fixture no space' in failure['message']
+    assert saved['status'] == 'blocked' and not (target / second.name).exists()
+    first_id = (target / first.name).stat().st_ino
+    result = run(reopened, saved)
+    assert result['transfer_errors'] == [failure]
+    assert len(result['records']) == 2 and not reopened.transfers.jobs()
+    assert (target / first.name).stat().st_ino == first_id
+    assert (target / second.name).read_bytes() == second.read_bytes()
+
+
 def test_finished_card_write_failure_leaves_recoverable_job_without_a_duplicate(fixture):
     from sqlite3 import IntegrityError
 

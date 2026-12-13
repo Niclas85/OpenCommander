@@ -5032,6 +5032,12 @@ def test_history_persists_undo_conflict_and_displays_it_in_the_current_language(
     assert 'ursprüngliche Pfad ist belegt' in history.cards[0].findChild(QLabel, 'historyWarning').text()
     assert window.tr_key('undo_source_occupied') in window.status.text()
 
+    window.change_language('fr')
+    wait(app, lambda: 0 in history.cards)
+    french = history.cards[0]
+    assert french.operation['id'] == identifier and french.undo_button.text() == 'Annuler'
+    assert 'existe déjà à destination' in french.findChild(QLabel, 'historyWarning').text()
+
     window.change_language('en')
     wait(app, lambda: 0 in history.cards)
     card = history.cards[0]
@@ -5048,6 +5054,41 @@ def test_history_persists_undo_conflict_and_displays_it_in_the_current_language(
     assert result.at(1)[0] is None and not window.engine.history
     assert source.read_bytes() == payload and not target.exists()
     assert unrelated.read_bytes() == b'Neue unabhaengige Datei'
+
+
+def test_history_localizes_a_saved_filesystem_failure_and_keeps_technical_details(window, app, monkeypatch):
+    import errno
+    from PySide6.QtWidgets import QLabel, QTextEdit
+    from opencommander.operations import FileEngine
+
+    left, right = window.panes
+    first, second = left.directory / 'Grüße.txt', left.directory / 'Too-large.txt'
+    second.write_bytes(b'small test file')
+    original_copy = window.engine.copy_to
+
+    def copy(source, destination, replace):
+        if source == second:
+            raise OSError(errno.ENOSPC, 'fixture diagnostic', str(destination))
+        return original_copy(source, destination, replace)
+
+    monkeypatch.setattr(window.engine, 'copy_to', copy)
+    window.change_language('fr')
+    window.history_dock.show()
+    result = QSignalSpy(window.operation_finished)
+    window.run_operation(lambda: window.engine.transfer([first, second], right.directory))
+    wait(app, lambda: result.count() == 1 and 0 in window.history_panel.cards)
+    saved, = FileEngine(window.state_dir).history
+    assert saved['error_key'] == 'history_error_space' and 'fixture diagnostic' in saved['error']
+    card = window.history_panel.cards[0]
+    summary = card.findChild(QLabel, 'historyWarning').text()
+    assert 'L’espace libre' in summary and summary == window.status.text()
+    card.info_button.click()
+    details = card.info_dialog.findChild(QTextEdit).toPlainText()
+    assert 'fixture diagnostic' in details and summary in details
+    assert 'Destination: ' + str(right.directory / first.name) in details
+    assert (right.directory / first.name).read_bytes() == first.read_bytes()
+    assert not (right.directory / second.name).exists() and second.read_bytes() == b'small test file'
+    card.info_dialog.close()
 
 
 def test_context_properties_uses_clicked_file_and_fresh_metadata(window, app, monkeypatch):
@@ -11627,6 +11668,12 @@ def test_transfer_filters_and_clear_completed_remove_obsolete_pages(window, app)
     overview.older_page.click()
     assert overview.newer_page.isEnabled() and not overview.older_page.isEnabled()
     assert overview.page_label.text().startswith('Seite 2/2')
+    window.change_language('fr')
+    assert overview.page_index == 1 and overview.page_label.text() == 'Page 2 / 2 · 57 tâches'
+    assert overview.filters.group.button(4).text() == 'Terminés (52)'
+    assert overview.clear_button.text() == 'Retirer toutes les cartes terminées'
+    assert overview.cards[pending['id']].render().splitlines()[1] == 'En pause — reprise manuelle'
+    window.change_language('de')
     overview.newer_page.click()
     assert overview.page_label.text().startswith('Seite 1/2')
 

@@ -19,12 +19,20 @@ from .formatting import human_duration, local_timestamp
 PAGE_SIZE = 50
 FINISHED_STATES = ('complete', 'cancelled')
 TRANSFER_FILTERS = (
-    ('Alle', 'All', ()),
-    ('Aktiv', 'Active', ('queued', 'waiting', 'running', 'pausing', 'cancelling')),
-    ('Pausiert', 'Paused', ('paused',)),
-    ('Fehler', 'Errors', ('blocked',)),
-    ('Fertig', 'Finished', FINISHED_STATES),
+    ('transfer_filter_all', ()),
+    ('transfer_filter_active', ('queued', 'waiting', 'running', 'pausing', 'cancelling')),
+    ('transfer_filter_paused', ('paused',)),
+    ('transfer_filter_failed', ('blocked',)),
+    ('transfer_filter_completed', FINISHED_STATES),
 )
+TRANSFER_PHASES = {
+    'planning': 'phase_planning', 'compressing': 'phase_compressing', 'downloading_archive': 'phase_archive_download',
+    'extracting_archive': 'phase_archive_extract', 'exporting': 'phase_export', 'resuming': 'phase_resuming',
+    'checking_partial': 'phase_check_partial', 'verifying': 'phase_verifying', 'verifying_provider': 'phase_verify_provider',
+    'publishing': 'phase_publish', 'uploading': 'phase_upload', 'cleanup': 'phase_cleanup',
+    'copying': 'phase_copying', 'moving': 'phase_moving', 'paused': 'transfer_state_paused',
+    'cancelled': 'transfer_state_cancelled', 'complete': 'done',
+}
 
 
 class TransferSegments(QWidget):
@@ -232,51 +240,41 @@ class TransferCard(QFrame):
         if getattr(self, '_render_key', None) == render_key:
             return self.details.text()
         self._render_key = render_key
-        de = language == 'de'
+        tr = self.manager.window.tr_key
         route = self.display_route()
         self.route.setText(route)
         self.route.setToolTip(route)
-        self.copy_details.setText('Details kopieren' if de else 'Copy details')
-        self.copy_details.setToolTip('Status und Fehler in die Zwischenablage kopieren. Enthält Quell- und Zielpfade.' if de else
-                                    'Copy status and error to the clipboard. Includes source and destination paths.')
-        states = {
-            'queued': ('Wartend', 'Queued'), 'waiting': ('Wartet auf freien Quell-/Zielpfad', 'Waiting for source/destination'),
-            'running': ('Läuft', 'Running'), 'pausing': ('Pause angefordert · warte auf Dateizugriff', 'Pause requested · waiting for file access'),
-            'paused': ('Pausiert – gespeichert', 'Paused – saved'),
-            'cancelling': ('Abbruch angefordert · warte auf Dateizugriff / Bereinigung', 'Cancel requested · waiting for file access / cleanup'),
-            'cancelled': ('Abgebrochen', 'Cancelled'), 'blocked': ('Angehalten – Fehler · Details unten', 'Stopped – error · details below'),
-            'complete': ('Abgeschlossen', 'Completed')}
-        kind = self.manager.window.tr_key('extract' if self.job.get('extraction') else 'zip' if self.job.get('archive')
-                                          else 'new_folder' if self.job.get('new_folder')
-                                          else 'new_file' if self.job.get('new_file')
-                                          else 'duplicate' if self.job.get('cloud_duplicate')
-                                          else 'move' if self.job.get('move') else 'copy')
+        self.copy_details.setText(tr('transfer_copy_details'))
+        self.copy_details.setToolTip(tr('transfer_details_paths'))
+        kind = tr('extract' if self.job.get('extraction') else 'zip' if self.job.get('archive')
+                  else 'new_folder' if self.job.get('new_folder')
+                  else 'new_file' if self.job.get('new_file')
+                  else 'duplicate' if self.job.get('cloud_duplicate')
+                  else 'move' if self.job.get('move') else 'copy')
         sources = self.display_sources()
         name = self.job.get('new_folder') or self.job.get('new_file') or ', '.join(Path(p).name for p in sources)
-        state = states[self.state][0 if de else 1]
+        state = tr('done' if self.state == 'complete' else f'transfer_state_{self.state}')
         if self.state == 'complete' and self.job.get('external_unverified'):
-            state = 'Kopiert · Uploadstatus offen' if de else 'Copied · upload unconfirmed'
+            state = tr('transfer_state_unconfirmed')
         if self.state == 'cancelled' and self.job.get('unverified_publication'):
-            state += ' · Ziel ungeprüft' if de else ' · destination unverified'
+            state += ' · ' + tr('transfer_destination_unverified')
         minimized = self.minimize.isChecked()
         if minimized and len(sources) > 1:
-            name = Path(sources[0]).name + f' · {len(sources)} ' + ('Elemente' if de else 'items')
+            name = f'{Path(sources[0]).name} · {len(sources)} {tr("items")}'
         if minimized and self.state == 'blocked':
-            state = 'Angehalten – Fehler · Details öffnen' if de else 'Stopped – error · open details'
+            state = tr('transfer_state_blocked_compact')
         if self.title.property('transferState') != self.state:
             self.title.setProperty('transferState', self.state)
             self.title.style().unpolish(self.title)
             self.title.style().polish(self.title)
         self.title.setText(f'{kind} · {name} · {state}')
-        self.minimize.setText(('Details' if minimized else 'Minimieren') if de else ('Details' if minimized else 'Minimize'))
-        self.minimize.setToolTip(('Details anzeigen' if minimized else 'Kompakt anzeigen – Auftrag läuft weiter') if de else
-                                ('Show details' if minimized else 'Show compact view – transfer keeps running'))
+        self.minimize.setText(tr('transfer_details' if minimized else 'transfer_minimize'))
+        self.minimize.setToolTip(tr('transfer_show_details' if minimized else 'transfer_show_compact'))
         self.minimize.setAccessibleName(self.minimize.toolTip())
-        self.pause.setText('Pause')
-        self.pause.setToolTip('Stoppt vor dem nächsten Datenblock. Laufender Netzwerkzugriff und Upload-Abschluss müssen noch enden.' if de else
-                              'Stops before the next data block. Pending network access and upload finalization must finish first.')
-        self.resume.setText('Fortsetzen' if de else 'Resume')
-        self.cancel.setText('Abbrechen' if de else 'Cancel')
+        self.pause.setText(tr('pause'))
+        self.pause.setToolTip(tr('transfer_pause_help'))
+        self.resume.setText(tr('resume'))
+        self.cancel.setText(tr('cancel'))
         can_pause = self.state in ('queued', 'waiting', 'running')
         self.pause.setVisible(can_pause or self.state == 'pausing')
         self.pause.setEnabled(can_pause and not self.manager.window.closing)
@@ -284,10 +282,10 @@ class TransferCard(QFrame):
         self.resume.setEnabled(not self.manager.window.closing)
         self.cancel.setVisible(self.state not in ('complete', 'cancelled'))
         self.cancel.setEnabled(self.state != 'cancelling' and not self.manager.window.closing)
-        self.open_folder.setText('Ziel öffnen' if de else 'Open destination')
+        self.open_folder.setText(tr('transfer_open_destination'))
         self.open_folder.setVisible(self.state == 'complete')
         self.open_folder.setEnabled(not self.manager.window.closing)
-        self.forget.setText('Karte entfernen' if de else 'Remove card')
+        self.forget.setText(tr('transfer_forget'))
         self.forget.setVisible(self.state in FINISHED_STATES)
         self.forget.setEnabled(not self.manager.window.closing)
         value = self.metrics
@@ -299,30 +297,20 @@ class TransferCard(QFrame):
             elapsed = self.previous_elapsed + (time.monotonic() - self.started if self.started else 0)
             self.progress.setRange(0, 0 if phase in ('planning', 'exporting', 'extracting_archive') and self.state == 'running' else 100)
             self.progress.setValue(percent)
-            phases = {'planning': ('Dateien und Größe ermitteln', 'Counting files and size'),
-                      'compressing': ('ZIP erstellen', 'Creating ZIP'),
-                      'downloading_archive': ('Archiv herunterladen', 'Downloading archive'),
-                      'extracting_archive': ('Archiv entpacken', 'Extracting archive'),
-                      'exporting': ('Online-Dateien vorbereiten', 'Preparing online files'),
-                      'resuming': ('Gespeicherten Stand prüfen · kein erneutes Kopieren', 'Checking saved progress · not copying again'),
-                      'checking_partial': ('Angefangene Datei prüfen', 'Checking partial file'),
-                      'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
-                      'verifying_provider': ('Online-Zieldaten prüfen', 'Verifying cloud destination data'),
-                      'publishing': ('Zielordner übernehmen', 'Publishing destination'),
-                      'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
-                      'cleanup': ('Quelle bereinigen', 'Cleaning up source')}
-            label = phases.get(phase, (kind, kind))[0 if de else 1]
+            label = tr(TRANSFER_PHASES[phase]) if phase in TRANSFER_PHASES else kind
             if minimized:
                 self.title.setText(f'{kind} · {name} · {state} · {percent}% · {human_size(count)} / {human_size(total)}')
             rate = max(0, count - value.get('bytes_resumed', 0)) / max(time.monotonic() - self.started, .001) if self.started else getattr(self, 'last_rate', 0) if self.state == 'complete' else 0
             remaining = max(0, total-count) / rate if rate and total > count and self.state == 'running' and phase == 'copying' else None
             clock = lambda seconds: human_duration(seconds, language)
-            eta = f' · {"Rest ca." if de else "Remaining ~"} {clock(remaining)}' if remaining is not None else ''
+            eta = f' · {tr("transfer_remaining")} {clock(remaining)}' if remaining is not None else ''
+            files = tr('transfer_files')
+            active_time = tr('transfer_active_time')
             details = (f'{label} · {percent}% · {human_size(count)} / {human_size(total)} · '
-                           f'{value["files_done"]} / {value["files_total"]} {"Dateien" if de else "files"}\n'
-                           f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {clock(elapsed)} · {human_size(rate)}/s{eta}\n{value["name"]}')
+                       f'{value["files_done"]} / {value["files_total"]} {files}\n'
+                       f'{active_time} {clock(elapsed)} · {human_size(rate)}/s{eta}\n{value["name"]}')
             if phase in ('exporting', 'extracting_archive'):
-                details = f'{label} · {human_size(count)} · {value["files_done"]} {"Dateien" if de else "files"}\n{value["name"]}'
+                details = f'{label} · {human_size(count)} · {value["files_done"]} {files}\n{value["name"]}'
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label}')
             elif phase in ('verifying', 'verifying_provider'):
@@ -344,51 +332,42 @@ class TransferCard(QFrame):
                 check_percent = min(100, int(checked * 100 / check_total)) if check_total else min(100, int(
                     value.get('resume_files_checked', 0) * 100 / value['resume_files_total']))
                 self.progress.setValue(check_percent)
-                checking = 'Prüfung' if de else 'Verification'
-                copied = 'Bereits kopiert' if de else 'Already copied'
+                checking = tr('transfer_verification')
+                copied = tr('transfer_already_copied')
                 details = (f'{label} · {checking} {check_percent}%\n'
                            f'{copied}: {human_size(count)} / {human_size(total)} · '
-                           f'{value["files_done"]} / {value["files_total"]} {"Dateien" if de else "files"}\n'
-                           f'{"Zeit insgesamt (aktiv)" if de else "Total active time"} {clock(elapsed)}\n{value["name"]}')
+                           f'{value["files_done"]} / {value["files_total"]} {files}\n'
+                           f'{active_time} {clock(elapsed)}\n{value["name"]}')
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {checking} {check_percent}% · {human_size(count)} {copied.lower()}')
-                details += (f'\n{"Geprüft" if de else "Checked"}: '
+                details += (f'\n{tr("transfer_checked")}: '
                             f'{value.get("resume_files_checked", 0)} / {value["resume_files_total"]} '
-                            f'{"gespeicherte Dateien" if de else "saved files"} · '
+                            f'{tr("transfer_saved_files")} · '
                             f'{human_size(value.get("resume_bytes_checked", 0))} / '
                             f'{human_size(value.get("resume_bytes_total", 0))}')
                 if value.get('verification_source') == 'provider':
-                    details += ('\nDirekte Cloud-Prüfsumme bestätigt' if de else '\nDirect cloud checksum verified')
+                    details += '\n' + tr('transfer_provider_verified')
         else:
             self.progress.setRange(0, 0 if self.state == 'running' else 100)
             self.progress.setValue(100 if self.state == 'complete' else 0)
         if self.state == 'pausing' and self.pause_requested_at is not None:
             waiting = human_duration(time.monotonic() - self.pause_requested_at, language)
-            details += (f'\nPause wird vorbereitet · Wartezeit {waiting}\n'
-                        'Es werden keine weiteren Datenblöcke gestartet. Der laufende Dateizugriff bzw. Upload-Abschluss muss enden. '
-                        'Erst „Pausiert – gespeichert“ bestätigt den gesicherten Stand. Andere Bereiche bleiben bedienbar.' if de else
-                        f'\nPreparing pause · Waiting {waiting}\n'
-                        'No further data blocks will start. Pending file access or upload finalization must finish. '
-                        'Only “Paused – saved” confirms the saved state. Other areas remain available.')
+            details += f'\n{tr("transfer_preparing_pause")} · {tr("transfer_wait")} {waiting}\n{tr("transfer_pause_pending")}'
         if self.error:
             details += '\n' + self.error
         elif self.job.get('last_error'):
-            details += '\n' + ('Letzter Fehler vor Fortsetzung: ' if de else 'Last error before resume: ') + self.job['last_error']
+            details += f'\n{tr("transfer_previous_error").rstrip(": ")}: {self.job["last_error"]}'
         if notice := self.job.get('notice'):
             details += '\n' + notice
         if self.job.get('unverified_publication'):
-            details += ('\nBereits veröffentlichte Einträge ohne Prüfnachweis bleiben am Ziel. '
-                        'Prüfe sie dort, bevor du sie entfernst.' if de else
-                        '\nPublished items without verification remain at the destination. '
-                        'Inspect them there before removing them.')
+            details += '\n' + tr('transfer_unverified_notice')
         if self.state == 'waiting' and self.blocked_by:
             blockers = ', '.join(self.blocked_by)
-            details += ('\nWartet auf: ' if de else '\nWaiting for: ') + blockers
-            details += ('\nDiesen früheren Auftrag fortsetzen oder seinen Zwischenstand mit Abbrechen entfernen.' if de else
-                        '\nResume the earlier job or cancel it to discard its partial staging.')
+            details += '\n' + tr('transfer_waiting_jobs').format(jobs=blockers)
+            details += '\n' + tr('transfer_resolve_blockers')
             if minimized:
                 self.title.setText(f'{kind} · {name} · {state} · {blockers}')
-        details = local_timestamp(self.job['created'], de) + '\n' + details
+        details = local_timestamp(self.job['created'], language) + '\n' + details
         self.details.setText(details)
         self.title.setToolTip(self.route.text() + '\n' + details)
         self.progress.setToolTip(details)
@@ -400,8 +379,7 @@ class TransferCard(QFrame):
         from .platform_support import PLATFORM_NAME
         QApplication.clipboard().setText(f'OpenCommander {PLATFORM_NAME} {__version__}\n'
             f'ID: {self.job["id"]}\n{self.title.text()}\n{self.route.text()}\n{details}')
-        self.manager.window.status.setText('Details kopiert (mit Dateipfaden).' if self.manager.window.language == 'de' else
-                                           'Details copied (including file paths).')
+        self.manager.window.status.setText(self.manager.window.tr_key('transfer_details_copied'))
 
 
 class TransferOverview(QWidget):
@@ -449,7 +427,7 @@ class TransferOverview(QWidget):
         layout.addLayout(header)
 
         filter_row = QHBoxLayout()
-        self.filters = TransferSegments(enumerate(row[1] for row in TRANSFER_FILTERS))
+        self.filters = TransferSegments(enumerate(window.tr_key(key) for key, _states in TRANSFER_FILTERS))
         self.filters.setValue(0)
         self.filters.valueChanged.connect(self.reset_view)
         filter_row.addWidget(self.filters)
@@ -941,14 +919,15 @@ class TransferOverview(QWidget):
         self.scroll.verticalScrollBar().setValue(0)
         self.render()
 
-    def render_page(self, counts, de):
-        for index, (german, english, states) in enumerate(TRANSFER_FILTERS):
+    def render_page(self, counts):
+        tr = self.window.tr_key
+        for index, (key, states) in enumerate(TRANSFER_FILTERS):
             count = sum(counts[state] for state in states) if states else len(self.cards)
-            label = german if de else english
+            label = tr(key)
             self.filters.group.button(index).setText(f'{label} ({count})' if count else label)
-        self.filters.setAccessibleName('Übertragungen filtern' if de else 'Filter transfers')
+        self.filters.setAccessibleName(tr('transfer_filter_access'))
 
-        states = TRANSFER_FILTERS[self.filters.value()][2]
+        states = TRANSFER_FILTERS[self.filters.value()][1]
         matching = self.matching_cards = sorted((card for card in self.cards.values() if not states or card.state in states),
                                                 key=lambda card: card.job['created'], reverse=True)
         page_count = max(1, (len(matching) + PAGE_SIZE - 1) // PAGE_SIZE)
@@ -969,47 +948,48 @@ class TransferOverview(QWidget):
             self.keyboard_card = None
         self.update_card_focus()
 
-        self.empty.setText('Keine passenden Übertragungen' if de else 'No matching transfers')
+        self.empty.setText(tr('transfer_empty'))
         self.empty.setVisible(not shown)
-        self.newer_page.setText('Neuere' if de else 'Newer')
-        self.older_page.setText('Ältere' if de else 'Older')
+        self.newer_page.setText(tr('transfer_newer'))
+        self.older_page.setText(tr('transfer_older'))
         self.newer_page.setEnabled(index > 0)
         self.older_page.setEnabled(index + 1 < page_count)
-        self.page_label.setText(
-            (f'Seite {index + 1}/{page_count} · {len(matching)} Übertragungen' if de else
-             f'Page {index + 1}/{page_count} · {len(matching)} transfers') if page_count > 1 else '')
+        self.page_label.setText(tr('transfer_page').format(page=index + 1, pages=page_count, count=len(matching))
+                                if page_count > 1 else '')
         self.pages.setVisible(page_count > 1)
 
     def render(self):
         w = self.window
-        de = w.language == 'de'
+        tr = w.tr_key
         counts = Counter(card.state for card in self.cards.values())
         active = len(self.active)
         queued = len(w.operation_queue)
         paused = counts['paused'] + counts['blocked']
         parts = []
         if active:
-            parts.append(f'{active} {"aktiv" if de else "active"}')
+            parts.append(f'{active} {tr("transfer_summary_active")}')
         if queued:
-            parts.append(f'{queued} {"wartend" if de else "queued"}')
+            parts.append(f'{queued} {tr("transfer_summary_queued")}')
         if paused:
-            parts.append(f'{paused} {"gespeichert" if de else "saved"}')
+            parts.append(f'{paused} {tr("transfer_summary_paused")}')
         if counts['blocked']:
-            parts.append(f'{counts["blocked"]} {"Fehler" if de else "errors"}')
-        self.toggle.setText(('Übertragungen' if de else 'Transfers') + ' · ' + (' · '.join(parts) or f'{counts["complete"]} {"abgeschlossen" if de else "completed"}'))
-        self.parallel_label.setText(f'Parallel {active}/{self.parallel.value()}')
-        self.parallel.setAccessibleName('Gleichzeitige Übertragungen' if de else 'Concurrent transfers')
-        self.clear_button.setText('Alle abgeschlossenen entfernen' if de else 'Remove all completed')
+            parts.append(f'{counts["blocked"]} {tr("transfer_summary_failed")}')
+        summary = ' · '.join(parts) or f'{counts["complete"]} {tr("transfer_summary_completed")}'
+        self.toggle.setText(f'{tr("transfers")} · {summary}')
+        parallel = tr('transfer_parallel').rstrip(' :：')
+        self.parallel_label.setText(f'{parallel} {active}/{self.parallel.value()}')
+        self.parallel.setAccessibleName(tr('transfer_parallel_access').rstrip(' :：'))
+        self.clear_button.setText(tr('transfer_clear_complete'))
         self.clear_button.setVisible(bool(counts['complete']))
-        self.render_page(counts, de)
+        self.render_page(counts)
         w.queue_label.setToolTip('\n'.join(getattr(row[0], 'label', 'Dateivorgang / File operation') for row in w.operation_queue if row[2] is None))
-        w.queue_label.setText(' · '.join(parts[1:] if active else parts) or (f'{len(w.operation_queue)} wartend' if w.operation_queue else ''))
+        w.queue_label.setText(' · '.join(parts[1:] if active else parts))
         can_pause = any(counts[state] for state in ('queued', 'waiting', 'running'))
         w.pause_button.setVisible(bool(active or can_pause) and not w.closing)
-        w.pause_button.setText('Alle pausieren' if de else 'Pause all')
+        w.pause_button.setText(tr('transfer_pause_all'))
         w.pause_button.setEnabled(can_pause)
         w.resume_button.setVisible(bool(paused or w.transfers_paused) and not w.closing)
-        w.resume_button.setText('Alle fortsetzen' if de else 'Resume all')
+        w.resume_button.setText(tr('transfer_resume_all'))
         w.resume_button.setEnabled(True)
         w.cancel_button.setVisible(not w.disconnecting_device and (w.busy or bool(paused or queued)))
         for card in dict.fromkeys((*self.visible_cards, *self.active.values())):

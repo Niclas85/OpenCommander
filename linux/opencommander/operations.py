@@ -58,6 +58,22 @@ class UndoConflict(SafetyError):
         super().__init__(text('en', key) + '\n' + self.path)
 
 
+HISTORY_ERRNO_KEYS = {
+    errno.ENOENT: 'history_error_missing', errno.ENOTDIR: 'history_error_missing',
+    errno.EACCES: 'history_error_permission', errno.EPERM: 'history_error_permission',
+    errno.EROFS: 'history_error_permission', errno.EEXIST: 'history_error_exists',
+    errno.ENOSPC: 'history_error_space', errno.EBUSY: 'history_error_busy',
+}
+
+
+def history_error_key(error):
+    if isinstance(error, Cancelled):
+        return 'history_error_cancelled'
+    if isinstance(error, OSError):
+        return HISTORY_ERRNO_KEYS.get(error.errno)
+    return None
+
+
 class SequentialZipOutput:
     """Write ZIP data descriptors without probing a provider's seek support.
 
@@ -435,6 +451,10 @@ class FileEngine:
             error = sys.exc_info()[1]
             if error is not None:
                 operation['error'] = str(error)
+                if key := history_error_key(error):
+                    operation['error_key'] = key
+                else:
+                    operation.pop('error_key', None)
             if not operation['records'] and not operation.get('archive_failures'):
                 self.history.remove(operation)
             self.save()
@@ -814,6 +834,8 @@ class FileEngine:
                         detail.update(key=error.key, path=error.path)
                     elif isinstance(error, Cancelled):
                         detail['key'] = 'undo_interrupted'
+                    elif key := history_error_key(error):
+                        detail['key'] = key
                     operation['undo_error'] = detail
                     try:
                         self._save()

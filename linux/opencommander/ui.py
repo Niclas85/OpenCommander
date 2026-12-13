@@ -29,7 +29,7 @@ from .archive_tree import ArchiveTree
 from .cloud_tree import CloudFolderModel
 from .archives import ARCHIVE_CHANGED, archive_snapshot, file_member, is_archive
 from .operations import (FileEngine, SafetyError, Cancelled, ConflictChanged, UndoConflict, PreviewSelectionChanged,
-                         exists, checked_members)
+                         exists, checked_members, history_error_key)
 from .i18n import interface_language, language_preference, text
 from . import __version__
 from .media import media_kind, ThumbnailCache, MediaViewer
@@ -1835,6 +1835,8 @@ class MainWindow(QMainWindow):
         self.start_background(task)
 
     def run_operation(self, callback, after=None, transfer_id=None):
+        from .transfers_ui import TRANSFER_PHASES
+
         if self.closing:
             return
         if transfer_id:
@@ -1874,21 +1876,7 @@ class MainWindow(QMainWindow):
             total, count = value['bytes_total'], value['bytes_done']
             phase = value['phase']
             percent = 100 if phase == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
-            phases = {'planning': ('Dateien und Größe ermitteln', 'Counting files and size'),
-                      'compressing': ('ZIP erstellen', 'Creating ZIP'),
-                      'downloading_archive': ('Archiv herunterladen', 'Downloading archive'),
-                      'extracting_archive': ('Archiv entpacken', 'Extracting archive'),
-                      'exporting': ('Online-Dateien vorbereiten', 'Preparing online files'),
-                      'copying': ('Kopieren', 'Copying'), 'moving': ('Verschieben', 'Moving'),
-                      'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
-                      'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
-                      'publishing': ('Zielordner übernehmen', 'Publishing destination'),
-                      'resuming': ('Gespeicherten Stand prüfen · kein erneutes Kopieren', 'Checking saved progress · not copying again'),
-                      'checking_partial': ('Angefangene Datei prüfen', 'Checking partial file'),
-                      'cleanup': ('Quelle bereinigen', 'Cleaning up source'),
-                      'paused': ('Pausiert – gespeichert', 'Paused – saved'),
-                      'cancelled': ('Abgebrochen', 'Cancelled'), 'complete': ('Abgeschlossen', 'Completed')}
-            label = phases[phase][0 if self.language == 'de' else 1]
+            label = self.tr_key(TRANSFER_PHASES.get(phase, 'working'))
             clock = human_duration(elapsed, self.language)
             if phase in ('planning', 'extracting_archive', 'exporting'):
                 self.progress.setRange(0, 0)
@@ -1899,9 +1887,9 @@ class MainWindow(QMainWindow):
                 self.progress.setValue(percent)
                 rate = max(0, count - value.get('bytes_resumed', 0)) / max(elapsed, 0.001)
                 remaining = (total - count) / rate if rate and total > count else None
-                eta = (' · Rest ca. ' if self.language == 'de' else ' · Remaining ~') + human_duration(remaining, self.language) if remaining is not None else ''
-                files = 'Dateien' if self.language == 'de' else 'files'
-                duration = 'Zeit' if self.language == 'de' else 'Time'
+                eta = f' · {self.tr_key("transfer_remaining")} {human_duration(remaining, self.language)}' if remaining is not None else ''
+                files = self.tr_key('transfer_files')
+                duration = self.tr_key('transfer_time')
                 details = (f'{label} · {percent}% · {human_size(count)} / {human_size(total)} · '
                            f'{value["files_done"]} / {value["files_total"]} {files} · {duration} {clock} · {human_size(rate)}/s{eta}\n'
                            f'{value["name"]}')
@@ -1958,8 +1946,9 @@ class MainWindow(QMainWindow):
             if isinstance(error, UndoConflict):
                 self.status.setText(self.tr_key(error.key) + ' ' + error.path)
             elif isinstance(error, Cancelled):
-                self.status.setText('Pausiert – Zwischenstand gespeichert / Paused – progress saved' if engine.pause.is_set() else
-                                    'Abgebrochen / Cancelled')
+                self.status.setText(self.tr_key('transfer_state_paused' if engine.pause.is_set() else 'transfer_state_cancelled'))
+            elif key := history_error_key(error):
+                self.status.setText(self.tr_key(key))
             else:
                 self.status.setText(str(error) if error else self.tr_key('done'))
             if not error and after and not self.closing:

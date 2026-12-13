@@ -3,9 +3,21 @@ import math
 from datetime import datetime
 
 
-def local_timestamp(value, german):
-    return '—' if value is None else datetime.fromtimestamp(value).strftime(
-        '%d.%m.%Y · %H:%M:%S' if german else '%Y-%m-%d · %H:%M:%S')
+DAY_UNITS = {'de': ('Tag', 'Tage'), 'en': ('day', 'days')}
+
+
+def local_timestamp(value, language):
+    if value is None:
+        return '—'
+    local = datetime.fromtimestamp(value)
+    if language in (True, 'de'):
+        return local.strftime('%d.%m.%Y · %H:%M:%S')
+    if language in (False, 'en'):
+        return local.strftime('%Y-%m-%d · %H:%M:%S')
+    from PySide6.QtCore import QDate, QLocale
+    locale = QLocale(language.replace('-', '_'))
+    day = locale.toString(QDate(local.year, local.month, local.day), QLocale.ShortFormat)
+    return f'{day} · {local:%H:%M:%S}'
 
 
 def human_duration(seconds, language='de'):
@@ -17,8 +29,8 @@ def human_duration(seconds, language='de'):
     minutes, seconds = divmod(seconds, 60)
     parts = []
     if days:
-        parts.append(f'{days} ' + ('Tag' if days == 1 else 'Tage') if language == 'de'
-                     else f'{days} ' + ('day' if days == 1 else 'days'))
+        unit = DAY_UNITS.get(language, ('d', 'd'))[days != 1]
+        parts.append(f'{days} {unit}')
     if hours or days:
         parts.append(f'{hours} h')
     if minutes or hours or days:

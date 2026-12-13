@@ -19,44 +19,58 @@ PAGE_SIZE = 50
 CARD_HEIGHT = 126
 
 
-def timestamp(operation, german):
-    return local_timestamp(operation.get('time'), german)
+def timestamp(operation, language):
+    return local_timestamp(operation.get('time'), language)
 
 
-def diagnostic_lines(operation, german):
+def diagnostic_lines(operation, language):
+    german = language == 'de'
     undo = operation.get('undo_error')
     if undo:
         if undo.get('key'):
-            label = text('de' if german else 'en', undo['key'])
-            yield label + ('\n' + undo['path'] if undo.get('path') else '')
+            label = text(language, undo['key'])
+            detail = undo.get('path') or (undo['message'] if undo['key'].startswith('history_error_') else '')
+            yield label + ('\n' + detail if detail else '')
         else:
-            yield ('Rückgängig gestoppt. ' if german else 'Undo stopped. ') + undo['message']
+            yield text(language, 'history_undo_stopped') + ' ' + undo['message']
+    error = text(language, 'history_error_label')
     if operation.get('error'):
-        yield ('Fehler: ' if german else 'Error: ') + operation['error']
+        key = operation.get('error_key')
+        yield f'{text(language, key)}\n{operation["error"]}' if key else f'{error}: {operation["error"]}'
     for failure in operation.get('archive_failures', []):
         yield failure
     for failure in operation.get('transfer_errors', []):
-        yield ('Früherer Übertragungsfehler: ' if german else 'Earlier transfer error: ') + failure['message']
+        previous = ('Früherer Übertragungsfehler' if german else 'Earlier transfer error' if language == 'en'
+                    else text(language, 'transfer_previous_error').rstrip(': '))
+        key = failure.get('key')
+        yield f'{previous}: {text(language, key)}\n{failure["message"]}' if key else f'{previous}: {failure["message"]}'
     for warning in operation.get('warnings', []):
         yield ('Hinweis: ' if german else 'Note: ') + warning
 
 
-def describe(operation, german=True, *, path_label=str):
+def describe(operation, language='de', *, path_label=str):
+    if isinstance(language, bool):
+        language = 'de' if language else 'en'
+    german = language == 'de'
+    def label(key):
+        return text(language, key)
+
     lines = []
     if operation.get('inputs'):
-        lines.append(('Ausgangsdateien:' if german else 'Input files:'))
+        inputs = 'Ausgangsdateien' if german else 'Input files' if language == 'en' else label('history_source')
+        lines.append(inputs + ':')
         lines.extend(map(path_label, operation['inputs']))
         lines.append('')
     for number, record in enumerate(operation['records'], 1):
         source, destination = record['source'], record['destination']
         lines.append(f'{number}. {Path(source).name}')
         if source == destination:
-            lines.append(('Pfad: ' if german else 'Path: ') + path_label(destination))
+            lines.append(label('settings_path') + ': ' + path_label(destination))
         else:
-            lines.append(('Quelle: ' if german else 'Source: ') + path_label(source))
-            lines.append(('Ziel: ' if german else 'Destination: ') + path_label(destination))
+            lines.append(label('history_source') + ': ' + path_label(source))
+            lines.append(label('history_destination') + ': ' + path_label(destination))
         if record.get('backup'):
-            lines.append(('Ersetzte Datei gesichert: ' if german else 'Replaced file retained: ') + path_label(record['backup']))
+            lines.append(label('history_backup') + ': ' + path_label(record['backup']))
         if record.get('drive_source_restored'):
             lines.append('Google-Original wiederhergestellt.' if german else 'Original Google document restored.')
         elif record.get('drive_source'):
@@ -67,8 +81,7 @@ def describe(operation, german=True, *, path_label=str):
                 title = 'Google-Quellsicherung prüfen: ' if german else 'Check Google source retention: '
             lines.append(title + proof['target_relative'])
         if record.get('rename_pending'):
-            lines.append('Umbenennen unterbrochen. Rückgängig prüft den Dateizustand.' if german else
-                         'Rename interrupted. Undo checks the file state.')
+            lines.append(label('history_rename_pending'))
             if record.get('rename_stage'):
                 lines.append(('Möglicher Zwischenpfad: ' if german else 'Possible intermediate path: ') +
                              path_label(record['rename_stage']))
@@ -76,7 +89,7 @@ def describe(operation, german=True, *, path_label=str):
             lines.append('Rücknahme teilweise ausgeführt; Wiederherstellung noch offen.' if german
                          else 'Partially undone; restoration still pending.')
         lines.append('')
-    lines.extend(diagnostic_lines(operation, german))
+    lines.extend(diagnostic_lines(operation, language))
     return '\n'.join(lines).strip()
 
 
@@ -86,15 +99,11 @@ class HistoryCard(QWidget):
         self.setObjectName("historyCard")
         self.setAttribute(Qt.WA_StyledBackground)
         self.main, self.operation = main, operation
-        de = main.language == 'de'
+        tr = main.tr_key
         records = operation['records']
         provider_trash = operation['label'] == 'provider_trash'
         private_trash = operation['label'] == 'trash'
-        self.title = main.tr_key(operation['label'])
-        if private_trash:
-            self.title = 'OpenCommander-Papierkorb' if de else 'OpenCommander trash'
-        elif operation['label'] == 'multi_rename':
-            self.title = 'Mehrfach umbenennen' if de else 'Multi-rename'
+        self.title = tr('private_trash' if private_trash else operation['label'])
         layout = QHBoxLayout(self)
         layout.setContentsMargins(10, 8, 10, 8)
         layout.setSpacing(10)
@@ -108,20 +117,21 @@ class HistoryCard(QWidget):
         body.setSpacing(2)
         heading = QLabel(self.title)
         heading.setObjectName('historyHeading')
-        when = QLabel(timestamp(operation, de))
+        when = QLabel(timestamp(operation, main.language))
         when.setObjectName('historyTime')
         head = QHBoxLayout()
         head.addWidget(heading, 1)
         head.addWidget(when)
         body.addLayout(head)
         partial = operation.get('error') or any(r.get('reverted') or r.get('rename_pending') for r in records)
-        status = ('Teilweise abgeschlossen / Rücknahme offen' if de else 'Partial completion / undo pending') if partial else ('Gespeichert · Rücknahme wird geprüft' if de else 'Saved · undo requires verification')
+        status = tr('history_partial' if partial else 'history_saved')
         if operation.get('archive_failures') and not records:
-            status = 'Entpacken fehlgeschlagen' if de else 'Extraction failed'
+            status = tr('history_archive_failed')
         if provider_trash:
-            status = ('Teilweise im Anbieter-Papierkorb' if de else 'Partially moved to provider trash') if partial else (
-                'Im Anbieter-Papierkorb' if de else 'In provider trash')
-        state = QLabel(f'{len(records)} ' + (('Eintrag' if len(records) == 1 else 'Einträge') if de else ('entry' if len(records) == 1 else 'entries')) + ' · ' + status)
+            status = tr('history_partial_trash' if partial else 'history_provider_trash')
+        entries = {'de': ('Eintrag', 'Einträge'), 'en': ('entry', 'entries')}.get(main.language)
+        entry_label = entries[len(records) != 1] if entries else tr('items')
+        state = QLabel(f'{len(records)} {entry_label} · {status}')
         body.addWidget(state)
         summary = QLabel(self.path_label(records[0]['source']) + '\n→ ' +
                          self.path_label(records[0]['destination']) if records else '')
@@ -129,7 +139,7 @@ class HistoryCard(QWidget):
         summary.setWordWrap(True)
         summary.setMaximumHeight(34)
         body.addWidget(summary)
-        notice = next(diagnostic_lines(operation, de), '')
+        notice = next(diagnostic_lines(operation, main.language), '')
         warning = QLabel(notice.partition('\n')[0])
         warning.setObjectName('historyWarning')
         warning.setVisible(bool(warning.text()))
@@ -140,14 +150,14 @@ class HistoryCard(QWidget):
             label.setToolTip(label.text())
         layout.addLayout(body, 1)
 
-        self.undo_button = QPushButton(main.tr_key('undo'))
-        self.undo_button.setToolTip(('Diesen Vorgang rückgängig machen: ' if de else 'Undo this operation: ') + self.title)
+        self.undo_button = QPushButton(tr('undo'))
+        self.undo_button.setToolTip(tr('history_undo_title').format(title=self.title))
         self.undo_button.setEnabled(bool(records) and not main.busy and not main.closing)
         self.undo_button.clicked.connect(lambda: main.undo(operation['id']))
         buttons = QVBoxLayout()
         buttons.addStretch()
-        self.info_button = QPushButton('Info')
-        self.info_button.setAccessibleName('Details zum Vorgang' if de else 'Operation details')
+        self.info_button = QPushButton(tr('history_info'))
+        self.info_button.setAccessibleName(tr('history_details'))
         self.info_button.clicked.connect(self.show_info)
         buttons.addWidget(self.info_button)
         if provider_trash:
@@ -173,15 +183,18 @@ class HistoryCard(QWidget):
     def show_info(self):
         self.info_dialog = QDialog(self.main)
         self.info_dialog.setAttribute(Qt.WA_DeleteOnClose)
+        self.info_dialog.setLayoutDirection(self.main.layoutDirection())
         self.info_dialog.setWindowTitle(self.title)
         size_desktop_dialog(self.info_dialog, 760, 450)
         layout = QVBoxLayout(self.info_dialog)
         details = QTextEdit()
         details.setReadOnly(True)
-        de = self.main.language == 'de'
-        details.setPlainText(timestamp(self.operation, de) + '\n\n' + describe(self.operation, de, path_label=self.path_label))
+        language = self.main.language
+        details.setPlainText(timestamp(self.operation, language) + '\n\n' +
+                             describe(self.operation, language, path_label=self.path_label))
         layout.addWidget(details)
         buttons = QDialogButtonBox(QDialogButtonBox.Close)
+        buttons.button(QDialogButtonBox.Close).setText(self.main.tr_key('close'))
         buttons.rejected.connect(self.info_dialog.reject)
         layout.addWidget(buttons)
         self.info_dialog.open()
@@ -312,23 +325,19 @@ class HistoryPanel(QWidget):
             self.operations = {op['id']: dict(op, records=[record.copy() for record in op['records']])
                                for op in matching[start:start + PAGE_SIZE]}
 
-        de = self.main.language == 'de'
-        self.recovery.setText(self.main.tr_key('history') if recovery_only else
-                              ('OpenCommander-Papierkorb' if de else 'OpenCommander trash'))
-        self.recovery.setAccessibleName('Zur Historie wechseln' if recovery_only and de else
-                                        'Show history' if recovery_only else self.recovery.text())
-        self.hint.setText('Stelle entfernte Dateien mit „Rückgängig“ wieder her. Das ursprüngliche Laufwerk muss verbunden sein.' if de else
-                          'Use Undo to restore removed files. The original drive must be connected.')
+        tr = self.main.tr_key
+        self.recovery.setText(tr('history' if recovery_only else 'private_trash'))
+        self.recovery.setAccessibleName(tr('history_show') if recovery_only else self.recovery.text())
+        self.hint.setText(tr('history_recovery_hint'))
         self.hint.setVisible(recovery_only)
-        self.empty.setText(('Keine Dateien im OpenCommander-Papierkorb' if recovery_only else 'Keine Vorgänge in der Historie') if de else
-                           ('OpenCommander trash is empty' if recovery_only else 'No operations in history'))
+        self.empty.setText(tr('history_trash_empty' if recovery_only else 'history_empty'))
         self.empty.setVisible(not total)
         self.list.setVisible(bool(total))
         self.list.setAccessibleName(self.hint.text() if recovery_only else self.main.tr_key('history'))
-        self.first.setText('Erste' if de else 'First')
-        self.newer.setText('Neuere' if de else 'Newer')
-        self.older.setText('Ältere' if de else 'Older')
-        self.last.setText('Letzte' if de else 'Last')
+        self.first.setText(tr('history_first'))
+        self.newer.setText(tr('history_newer'))
+        self.older.setText(tr('history_older'))
+        self.last.setText(tr('history_last'))
         self.first.setEnabled(self.page > 0)
         self.newer.setEnabled(self.page > 0)
         self.older.setEnabled(self.page < self.last_page)
