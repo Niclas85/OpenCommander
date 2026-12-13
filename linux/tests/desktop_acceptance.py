@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import traceback
+from zipfile import ZipFile
 
 import pyatspi
 from gi.repository import GLib
@@ -389,6 +390,47 @@ def recoverable_removal(observation, root, profile):
     observation.update(before=before, after_cancel=before, recovery_bytes=backups, after_undo=manifest(folder))
 
 
+def archive_extraction_conflict(observation, root, profile):
+    source, destination = root / 'Archive source', root / 'Archive destination'
+    source.mkdir()
+    destination.mkdir()
+    archive = source / 'Conflict fixture.zip'
+    payload = b'bytes inside the archive\n'
+    with ZipFile(archive, 'w') as bundle:
+        bundle.writestr('Conflict.txt', payload)
+    (destination / 'Conflict.txt').write_bytes(b'original destination bytes\n')
+    (destination / 'Unrelated.txt').write_bytes(b'an unrelated destination file\n')
+    source_before, destination_before = manifest(source), manifest(destination)
+    observation.update(source_before=source_before, destination_before=destination_before)
+
+    navigate_to(destination, 'right')
+    navigate_to(source)
+    click(visible_file(archive.name)[1], repeat=2)
+    visible_file('Conflict.txt')
+    key('F5')
+    output_name = 'Conflict (2).txt'
+    extracted = destination_before | {output_name: hashlib.sha256(payload).hexdigest()}
+    until('extraction keeps both files', lambda: manifest(destination) == extracted)
+    visible_file(output_name, 'right')
+
+    def extraction_record():
+        history = profile / 'history.json'
+        if history.is_file():
+            return next((item for item in json.loads(history.read_text(encoding='utf-8'))['history']
+                         if item['label'] == 'extract' and [
+                             record['destination'] for record in item['records']
+                         ] == [str(destination / output_name)]), None)
+        return None
+
+    operation = until('extraction recorded in history', extraction_record)
+    observation.update(destination_after_extraction=manifest(destination), history_operation=operation['label'])
+    key('ctrl+z')
+    until('undo removes only the extracted file', lambda: manifest(destination) == destination_before)
+    until('file list refreshes after undo', lambda: not matching(output_name, side='right'))
+    assert manifest(source) == source_before
+    observation.update(source_after=manifest(source), destination_after_undo=manifest(destination))
+
+
 def jpeg_preview(observation, root, output, main_window):
     folder = root / 'Preview images'
     folder.mkdir()
@@ -662,6 +704,7 @@ def exercise(program, output, report):
             record(report, 'PLACE-08', lambda row: favorite_settings(row, favorite))
             record(report, 'TRASH-04', lambda row: trash_selected_history_card(row, root, profile, output, identifier))
             record(report, 'TRASH-08', lambda row: history_image_operation(row, root, profile, output, identifier))
+            record(report, 'ARCH-04', lambda row: archive_extraction_conflict(row, root, profile))
         finally:
             capture = output / 'opencommander-window.png'
             command('import', '-window', identifier, str(capture), check=False)
