@@ -49,3 +49,7 @@ Die entpackte EXE `d0869f6` zeigte bei F5 den Konflikt. Nach «Ersetzen» enthie
 ### Ordner von SMB auf NTFS ersetzen und wiederherstellen (REG-XP-124)
 
 Die entpackte EXE `d0869f6` zeigte nach zwei F5-Aufträgen jeweils «Abgeschlossen» und 100 Prozent. Beide Aufträge wurden in der Historie gespeichert. Die zweite Fassung enthielt eine geänderte und eine neue Datei. Die nur in der ersten Fassung vorhandene Datei verschwand beim Ersetzen. Strg+Z stellte die erste Fassung einschliesslich leerer Datei und leerem Unterordner wieder her. Die geänderte SMB-Quelle und die unabhängige NTFS-Kontrolle blieben erhalten. Die Namen und SHA-256-Werte stimmten. Das Testfenster wurde geschlossen und der eigene SMB-Testordner entfernt. [Prüfbeleg](../evidence/windows-goal-local/reg-xp-124-packaged-smb-folder-to-ntfs-d0869f6.json)
+
+### SMB-Ordnerkopie nach App-Neustart rückgängig machen (REG-XP-036)
+
+Die entpackte EXE `d0869f6` kopierte den Unicode-Testordner per F5 auf die echte SMB-Freigabe und zeigte 100 Prozent. Ein separater Leseprozess bestätigte alle Namen, Unterordner und SHA-256-Werte über dieselbe Windows-SMB-Sitzung. Nach regulärem Neustart entfernte «Rückgängig» den öffentlichen Zielordner. Ein privater OpenCommander-Arbeitsordner blieb bis zur Bereinigung bestehen. Quelle und SMB-Kontrolldatei blieben unverändert. Beide App-Instanzen wurden geschlossen und der eigene Testordner entfernt. [Prüfbeleg](../evidence/windows-goal-local/reg-xp-036-packaged-smb-undo-after-restart-d0869f6.json)

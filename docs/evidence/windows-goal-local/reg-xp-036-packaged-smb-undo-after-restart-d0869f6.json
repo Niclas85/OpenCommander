@@ -1,0 +1,53 @@
+{
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "d0869f6",
+  "exe_sha256": "fdf9d63101c941dab681f57d22a5cfc35d617697792599548085f672d18a6a8c",
+  "readback": "Separate read-only Python process through Windows SMB client, existing session",
+  "original_tree": {
+    "dirs": [
+      "Leerer Unterordner",
+      "Unterordner"
+    ],
+    "files": {
+      ".eigener-Punktname": "5095675499b6332aca8b66d585735939f02fa95decf40d3368ca09b8d5e4fccb",
+      "Unterordner/leer.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Unterordner/Änderung.txt": "76895df9d017e121ef4352a3b1e0ea6e303d651f4578b786566b12f4a8f4cbc2"
+    }
+  },
+  "copied_tree_read_independently": {
+    "dirs": [
+      "Leerer Unterordner",
+      "Unterordner"
+    ],
+    "files": {
+      ".eigener-Punktname": "5095675499b6332aca8b66d585735939f02fa95decf40d3368ca09b8d5e4fccb",
+      "Unterordner/leer.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Unterordner/Änderung.txt": "76895df9d017e121ef4352a3b1e0ea6e303d651f4578b786566b12f4a8f4cbc2"
+    }
+  },
+  "public_smb_target_removed": true,
+  "unchanged_source": {
+    "dirs": [
+      "Leerer Unterordner",
+      "Unterordner"
+    ],
+    "files": {
+      ".eigener-Punktname": "5095675499b6332aca8b66d585735939f02fa95decf40d3368ca09b8d5e4fccb",
+      "Unterordner/leer.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Unterordner/Änderung.txt": "76895df9d017e121ef4352a3b1e0ea6e303d651f4578b786566b12f4a8f4cbc2"
+    }
+  },
+  "unchanged_smb_control_sha256": "cd8936137ac841ab5113ab768e3c16ba233cf0be163d9f5e84368e26b480651d",
+  "all_test_windows_closed": true,
+  "isolated_smb_folder_removed": true,
+  "private_workspace_after_undo": {
+    "count": 1,
+    "prefix": ".OpenCommanderUndo-"
+  },
+  "visible_queue": {
+    "result": "Abgeschlossen",
+    "progress_percent": 100,
+    "bytes": 50
+  },
+  "restriction": "The independent read only opens files for reading and uses the same Windows SMB session. No second read-only mount was created."
+}
