@@ -1,0 +1,98 @@
+{
+  "cases": [
+    "REG-THUMB-03",
+    "REG-THUMB-04",
+    "REG-THUMB-05"
+  ],
+  "baseline_commit": "94f7def",
+  "before": {
+    "exe_sha256": "3a6535b3e2ba2eee9d0bae6aa97a54c1fbd64b9916ef9980656a27293d01145d",
+    "helper_sha256": "2012d00fe288e41184c3fb43118b6b323b7a8017762fe08fb206605909554a3f",
+    "checks": {
+      "replacement_used_without_relisting": true
+    },
+    "windows_closed": true
+  },
+  "intermediate_commit": "0745c51",
+  "intermediate": "The real SMB post-decode test still returned old pixels after overwriting the same file and restoring LastWriteTime. The metadata-only check did not detect that write.",
+  "package": {
+    "commit": "05fdf11",
+    "files": 677,
+    "zip_sha256": "5f5f38b837fc2789ebea43755fad10c63f21fe11bc51b4cddcf61b6b1c4b8ed5",
+    "zip_bytes": 115349267,
+    "exe_sha256": "7ec7eba064e2bf71df2c2aa12786f4ef1e72231292b62ad830de2c62603b2c36",
+    "manifest_sha256": "c837744d0199e9740aef7492902bec5369109715db95c6f95b555cbd9265d32c"
+  },
+  "after": {
+    "exe_sha256": "7ec7eba064e2bf71df2c2aa12786f4ef1e72231292b62ad830de2c62603b2c36",
+    "helper_sha256": "94221622b5dffde715760ddc054bc981abe4df75daf0325e94627b972555742e",
+    "checks": {
+      "replacement": {
+        "automatic_relist": true,
+        "old_cache_empty": true,
+        "original_sha256": "41400874aeb65d5fc6dd09e412f93a9ad3d9094bb274389ee6ac20f0832cc195",
+        "replacement_sha256": "9f5390c1756aa4c6b470d8bf1aaac32c473e43eb80180a18f558dbeea43add8a"
+      },
+      "timestamp-only-change": {
+        "rendered_without_manual_reload": true,
+        "checksum": "9f5390c1756aa4c6b470d8bf1aaac32c473e43eb80180a18f558dbeea43add8a"
+      },
+      "changed-during-decode": {
+        "rejected": true,
+        "staging_removed": true,
+        "current_sha256": "d7c1af12e2b19399cd85d457fe98a0f2f268b5a95e5c66da0a6007a02c46b733"
+      },
+      "growth": {
+        "rejected_before_decode": true,
+        "original_sha256": "41400874aeb65d5fc6dd09e412f93a9ad3d9094bb274389ee6ac20f0832cc195",
+        "enlarged_bytes": 33554433
+      },
+      "navigation-during-relist": {
+        "kept_new_location": true,
+        "stale_pixels_discarded": true
+      },
+      "same-list-scroll": {
+        "content_reads": 1,
+        "thumbnail": "#ff00ff"
+      }
+    },
+    "native_qt_screenshot_sha256": "504a68c4b44451503c73a78a5fa9fc1a6329e538ea343615b4e5a3ae773cdebd",
+    "packaged_screenshot_fixture_colors": [
+      "#0099ff"
+    ],
+    "packaged_screenshot_sha256": "60ad0dfc0fe9f4b9eee32c08d5021b1408ebe0b26f818c7082192d5bb501d88c",
+    "windows_closed": true
+  },
+  "method": "Native Windows Qt with modules matched against the unpacked EXE and helper. Real SMB test folder via mapped and UNC aliases. Source writes occur at controlled listing and decoder times. New helper uses FILE_FLAG_NO_BUFFERING and verifies both the identity and content of the bounded read.",
+  "remaining": "Native symbolic-link replacement on the share is untested. The capture of the unpacked executable occurred before all scheduled thumbnails finished; the scrolled case is shown by the code-matched Qt screenshot.",
+  "screenshots": "build/qa-smb-thumbnail-version/after-iwhgr5tb",
+  "linux": "WSL Python compiled the five modules and the generic helper copied the expected bytes.",
+  "targeted_tests": [
+    "test_thumbnail_dimensions_and_corrupt_file",
+    "test_small_preview_does_not_expand_decoded_image",
+    "test_video_thumbnail",
+    "test_online_jpeg_downloads_sequentially_and_decodes",
+    "test_online_download_reports_progress_before_helper_exit",
+    "test_online_text_prefix_is_bounded_and_does_not_stage_a_copy",
+    "test_smb_thumbnail_rejects_replacement_and_changes_around_decode[replaced]",
+    "test_smb_thumbnail_rejects_replacement_and_changes_around_decode[grew]",
+    "test_smb_thumbnail_rejects_replacement_and_changes_around_decode[during-decode]",
+    "test_online_text_prefix_times_out_during_a_blocked_read",
+    "test_online_image_cancel_interrupts_blocked_read",
+    "test_online_thumbnail_rejects_oversized_file_before_download",
+    "test_online_media_cache_preserves_bytes_permissions_and_actual_limit",
+    "test_media_navigation_thumbnails_and_toggle",
+    "test_windows_thumbnail_refreshes_when_only_file_version_changes",
+    "test_windows_external_mount_applies_thumbnail_limit[True]",
+    "test_windows_external_mount_applies_thumbnail_limit[False]",
+    "test_windows_smb_thumbnail_keeps_one_slot_and_leaves_local_pool_free",
+    "test_history_details_thumbnail_and_individual_undo",
+    "test_remote_jpg_thumbnails_and_viewer_navigation",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[occupied]",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[restored_changed]",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[clean_restart]",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[recovery_changed]",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[wrong_share]",
+    "test_windows_smb_trash_undo_checks_all_records_before_writing[legacy_acknowledged]"
+  ]
+}
