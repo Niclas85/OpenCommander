@@ -236,6 +236,40 @@ def test_repeated_late_conflicts_leave_copy_ready_to_resume(fixture, monkeypatch
     assert all(contender.read_bytes() == b'other application' for contender in claims)
 
 
+@pytest.mark.parametrize('legacy', [False, True])
+def test_keep_both_at_component_limit_preserves_extension_and_originals(fixture, monkeypatch, legacy):
+    from opencommander import platform_support
+    from opencommander.platform_support import native_path
+
+    engine, source, target = fixture
+    limit = 255
+    if os.name == 'nt':
+        # Keep the fixture below the interpreter's MAX_PATH setting. The
+        # packaged app declares longPathAware separately.
+        limit = 64
+        monkeypatch.setattr(platform_support, 'local_component_budget', lambda *_: (limit, True))
+    name = 'a' * (limit - len('.txt')) + '.txt'
+    file = source / name
+    existing = target / name
+    native_path(file).write_bytes(b'source content')
+    native_path(existing).write_bytes(b'original destination')
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    if legacy:
+        job.pop('component_budget')
+        engine.transfers.save(job)
+        engine = FileEngine(engine.state_dir)
+
+    operation = run(engine, job)
+    [record] = operation['records']
+    copy = Path(record['destination'])
+    assert copy.name == 'a' * (limit - len(' (2).txt')) + ' (2).txt'
+    assert native_path(copy).read_bytes() == native_path(file).read_bytes() == b'source content'
+    assert native_path(existing).read_bytes() == b'original destination'
+    engine.undo(operation['id'])
+    assert not native_path(copy).exists()
+    assert native_path(existing).read_bytes() == b'original destination'
+
+
 def test_same_volume_move_keeps_the_late_conflict_and_is_undoable(fixture, monkeypatch):
     from opencommander import resumable_copy
 

@@ -8,7 +8,9 @@ from PySide6.QtCore import QEvent, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy)
-from .operations import Cancelled
+from .operations import Cancelled, MAX_COPY_SUFFIX_UNITS
+from .platform_support import component_units
+from .transfer_store import allows_alternate_name
 from .formatting import human_duration
 
 
@@ -90,6 +92,14 @@ def resources(job):
         sources += [(Path(p), False) for p in job['archive']['inputs']]
     targets = [Path(job['directory']) / Path(p).name for p in job['sources']]
     targets += [Path(root['target']) for root in job.get('roots') or [] if root.get('target')]
+    if budget := job.get('component_budget'):
+        limit, utf16 = budget
+        if any(component_units(Path(source).name, utf16=utf16) + MAX_COPY_SUFFIX_UNITS > limit for source in job['sources']):
+            # Shortening can move the sibling outside its usual name family.
+            targets.append(Path(job['directory']))
+    elif 'component_budget' not in job and allows_alternate_name(job):
+        # Older jobs learn their limit in the worker after mount verification.
+        targets.append(Path(job['directory']))
     if extraction := job.get('extraction'):
         if 'artifacts' not in extraction:
             sources += [(Path(p), False) for p in extraction['inputs']]

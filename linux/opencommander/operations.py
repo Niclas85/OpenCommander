@@ -14,7 +14,7 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
-from .platform_support import is_link, canonical_path, native_path
+from .platform_support import is_link, canonical_path, native_path, component_units
 import shutil
 import stat
 import tempfile
@@ -28,6 +28,7 @@ import zipfile
 ARCHIVE_MAX_ENTRIES = 100_000
 ARCHIVE_MAX_BYTES = 4 * 1024**3
 ARCHIVE_LIMIT = 'Archive limit: 100,000 entries / 4 GiB unpacked'
+MAX_COPY_SUFFIX_UNITS = len(f' ({sys.maxsize})')
 
 
 class SafetyError(Exception):
@@ -198,14 +199,42 @@ def recorded_snapshot(record, path, check=None):
     raise SafetyError('Verification stopped: unsupported snapshot format.')
 
 
-def unique_path(directory: Path, name: str, *, occupied=(), folder=False) -> Path:
-    candidate = directory / name
+def unique_path(directory: Path, name: str, *, occupied=(), folder=False, component_budget=None) -> Path:
+    def available(candidate):
+        if occupied and unicodedata.normalize('NFC', candidate.name).casefold() in occupied:
+            return False
+        try:
+            native_path(candidate).lstat()
+        except FileNotFoundError as error:
+            if getattr(error, 'winerror', None) == 206:
+                raise
+            return True
+        return False
+
+    original = directory / name
+    if available(original):
+        return original
     stem, suffix = (name, '') if folder else (Path(name).stem, Path(name).suffix)
-    number = 2
-    while (occupied and unicodedata.normalize('NFC', candidate.name).casefold() in occupied) or exists(candidate):
-        candidate = directory / f'{stem} ({number}){suffix}'
-        number += 1
-    return candidate
+    limit, utf16 = component_budget or (None, False)
+    for number in range(2, sys.maxsize):
+        ending = f' ({number}){suffix}'
+        prefix = stem
+        if limit is not None and component_units(stem + ending, utf16=utf16) > limit:
+            remaining = limit - component_units(ending, utf16=utf16)
+            count = 0
+            for character in stem:
+                units = component_units(character, utf16=utf16)
+                if units > remaining:
+                    break
+                remaining -= units
+                count += 1
+            if not count:
+                raise OSError(errno.ENAMETOOLONG, os.strerror(errno.ENAMETOOLONG), str(original))
+            prefix = stem[:count]
+        candidate = directory / (prefix + ending)
+        if available(candidate):
+            return candidate
+    raise FileExistsError(errno.EEXIST, os.strerror(errno.EEXIST), str(original))
 
 
 def selected_roots(paths):

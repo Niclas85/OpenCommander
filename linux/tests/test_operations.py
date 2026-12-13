@@ -71,6 +71,28 @@ def test_copy_unicode_and_persistent_undo(fixture):
     assert not restarted.history
 
 
+@pytest.mark.parametrize(('budget', 'expected'), [((19, True), 5), ((19, False), 2)])
+def test_keep_both_suffix_preserves_unicode_and_extension(tmp_path, budget, expected):
+    stem = '🗂' * 6
+    name = stem + '.GIF'
+    existing = tmp_path / name
+    existing.write_bytes(b'original')
+    candidate = ops.unique_path(tmp_path, name, component_budget=budget)
+    assert candidate.name == '🗂' * expected + ' (2).GIF'
+    candidate.write_bytes(b'other copy')
+    assert ops.unique_path(tmp_path, name, component_budget=budget).name == '🗂' * expected + ' (3).GIF'
+    assert existing.read_bytes() == b'original' and candidate.read_bytes() == b'other copy'
+
+
+@pytest.mark.parametrize('filesystem', ['exfat', 'ntfs3'])
+def test_linux_unicode_volumes_use_the_utf16_component_budget(tmp_path, monkeypatch, filesystem):
+    from opencommander import filesystem as mounts, platform_support
+
+    monkeypatch.setattr(platform_support, 'WINDOWS', False)
+    monkeypatch.setattr(mounts, 'remote_location', lambda *_: False)
+    assert platform_support.local_component_budget(tmp_path, {'filesystem': filesystem}) == (255, True)
+
+
 def test_replacement_undo_restores_exact_old_inode(fixture):
     engine, left, right = fixture
     source = write(left / 'a', 'new')

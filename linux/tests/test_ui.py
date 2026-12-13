@@ -9127,6 +9127,19 @@ def test_parallel_reserves_keep_both_filename_family(tmp_path):
     assert not conflicts(resources(a), resources(b))
 
 
+def test_parallel_reserves_target_when_keep_both_can_shorten_name(tmp_path):
+    from opencommander.transfers_ui import conflicts, resources
+
+    target = tmp_path / 'target'
+    originals = tmp_path / 'source'
+    long_name = 'a' * 251 + '.txt'
+    copy = dict(sources=[str(originals / long_name)], directory=str(target), component_budget=(255, False))
+    rename = dict(sources=[str(originals / ('a' * 247 + ' (2).txt'))], directory=str(target), component_budget=(255, False))
+    assert conflicts(resources(copy), resources(rename))
+    rename['directory'] = str(tmp_path / 'elsewhere')
+    assert not conflicts(resources(copy), resources(rename))
+
+
 def test_refresh_preserves_selection_while_copy_changes_directory(window, app):
     pane = window.panes[0]
     selected = pane.directory / 'Grüße.txt'

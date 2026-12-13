@@ -43,6 +43,16 @@ def remote_location(path):
     return lexical_remote_location(canonical_path(path))
 
 
+@native_errors
+def component_limit(directory):
+    import win32api
+    import win32file
+    from .platform_support import native_path
+
+    root = win32file.GetVolumePathName(str(native_path(directory)))
+    return win32api.GetVolumeInformation(root)[2]
+
+
 def mount_identity(path):
     import win32api
     import win32file

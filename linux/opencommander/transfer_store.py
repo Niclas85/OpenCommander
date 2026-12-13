@@ -10,6 +10,21 @@ import uuid
 from contextlib import contextmanager
 
 
+def allows_alternate_name(job):
+    return job.get('conflict') == 'keep' and not any(
+        job.get(key) for key in ('archive', 'extraction', 'cloud_target', 'external_unverified'))
+
+
+def prepare_component_budget(job):
+    if 'component_budget' not in job and allows_alternate_name(job):
+        from .platform_support import local_component_budget
+
+        directory = job['directory']
+        mount = next((guard['mount'] for guard in job['guards'] if guard['path'] == directory), None)
+        job['component_budget'] = local_component_budget(Path(directory), mount or {})
+    return job.get('component_budget')
+
+
 class TransferStore:
     def __init__(self, state_dir):
         self.path = Path(state_dir) / 'transfers.sqlite3'
@@ -84,6 +99,7 @@ class TransferStore:
             job['sources'] = [str(creation_source(self.path.parent, job))]
         if external_unverified:
             job['external_unverified'] = True
+        prepare_component_budget(job)
         if native_move:
             job['native_move'] = True
             job['target_config'] = target_config

@@ -17,7 +17,7 @@ from . import cloud_checksums, cloud_readback, dropbox_exports
 from .operations import (Cancelled, ConflictChanged, SafetyError, exists, selected_roots,
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot,
                          fingerprint)
-from .transfer_store import mount_identity, same_volume, verify_drop
+from .transfer_store import allows_alternate_name, mount_identity, prepare_component_budget, same_volume, verify_drop
 from .platform_support import is_link, canonical_path
 from .provider_mounts import same_mount
 
@@ -672,8 +672,7 @@ def transfer(engine, identifier):
         creation = cloud_targets.creation_name(job)
         creation_folder = 'new_folder' in job
         destination_scope = cloud_readback.target_scope(job)
-        allow_alternate_name = (job['conflict'] == 'keep' and archive is None and extraction is None and
-                                cloud_target is None and destination_scope is None and not job.get('external_unverified'))
+        allow_alternate_name = allows_alternate_name(job)
         native_move = job.get('native_move') is True
         drive_roots = exports.keys() | drive_folders.keys()
         if ((native_move and (not move or not drive_roots or not drive_roots.issubset(job['sources']) or
@@ -683,6 +682,7 @@ def transfer(engine, identifier):
         if native_move:
             google_relocation.verify_destination_scope(job.get('target_config'))
         verify_mounts(job['guards'])
+        component_budget = prepare_component_budget(job)
         guards_by_path = {guard['path']: guard for guard in job['guards']}
         directory = Path(job['directory'])
         if drop is not None:
@@ -868,7 +868,8 @@ def transfer(engine, identifier):
                 if creation:
                     target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel, exclusive=True)
                 else:
-                    target = preferred if exclusive_zip or (replace and source != preferred) else unique_path(directory, source.name)
+                    target = preferred if exclusive_zip or (replace and source != preferred) else unique_path(
+                        directory, source.name, component_budget=component_budget)
                 if job.get('legacy_staging'):
                     stage = Path(job['legacy_staging'])
                     if stage.parent != directory or not stage.name.startswith('.OpenCommanderTransfer-') or is_link(stage) or not stage.is_dir():
@@ -988,7 +989,7 @@ def transfer(engine, identifier):
                         verify_mounts(active_guards)
                         if drop is not None:
                             verify_drop(drop, directory, guards=guards_by_path)
-                        target = unique_path(directory, source.name, occupied=rejected)
+                        target = unique_path(directory, source.name, occupied=rejected, component_budget=component_budget)
                         root['target'] = str(target)
                     if record_publication:
                         root['publication_receipt'] = publication_receipt(engine, job, index, stage, target)

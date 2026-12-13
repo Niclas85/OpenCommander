@@ -82,6 +82,36 @@ def native_path(path):
     return Path('\\\\?\\' + value)
 
 
+def component_units(name, *, utf16=False):
+    if utf16:
+        return len(name.encode('utf-16-le', errors='surrogatepass')) // 2
+    return len(os.fsencode(name))
+
+
+def local_component_budget(directory, mount):
+    from .filesystem import NTFS_FUSE, block_properties, remote_location
+    from .provider_mounts import managed, portable
+
+    if managed(directory) or portable(directory) or remote_location(directory):
+        return None
+    try:
+        if WINDOWS:
+            from .windows_native import component_limit
+            limit = component_limit(directory)
+            utf16 = True
+        else:
+            filesystem = mount.get('filesystem')
+            if filesystem == 'fuseblk' and mount.get('device'):
+                filesystem = block_properties(mount['device']).get('ID_FS_TYPE')
+            # Linux FAT and exFAT can report an expanded byte capacity via
+            # pathconf. Their on-disk components are limited in UTF-16 units.
+            utf16 = filesystem in ('exfat', 'vfat', 'ntfs', 'ntfs3', *NTFS_FUSE)
+            limit = 255 if utf16 else os.pathconf(directory, 'PC_NAME_MAX')
+    except (OSError, ValueError):
+        return None
+    return (limit, utf16) if limit > 0 else None
+
+
 def validate_component(name):
     if WINDOWS:
         from pathlib import PureWindowsPath
