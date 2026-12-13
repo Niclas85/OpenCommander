@@ -1,0 +1,43 @@
+{
+  "product_commit": "d9d36bc",
+  "environment": "Ubuntu 24.04.5 LTS, WSL2, Python 3.12.3, Qt offscreen",
+  "archive_source_sha256": "28b780aee80bceb99e453ba114471eda835246d10f6a2c7f39f015b5a88173b9",
+  "file_operation_search_compare_resume": {
+    "tests": 163,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 38,
+    "passed": 125,
+    "junit_local": "build/qa-smb-search-compare-d9d36bc/linux-shared-files-d9d36bc-qt.xml",
+    "junit_sha256": "278e406b9711739e5c447c68e170926f9de58b06346e0739853bb6da5f7aabce",
+    "skip_reasons": {
+      "Windows published network verification": 4,
+      "Windows NTFS replacement recovery": 1,
+      "Windows atomic SMB trash undo": 6,
+      "Windows WebClient staging behavior": 3,
+      "Windows provider target verification": 1,
+      "Windows read-only directory attribute": 2,
+      "Windows WinFsp copy checkpoints": 5,
+      "NTFS change time": 1,
+      "Windows case-insensitive path lookup": 2,
+      "Windows direct Dropbox destination": 2,
+      "Windows SMB partial identity": 3,
+      "Windows SMB checkpoint ownership": 2,
+      "Windows SMB atomic file allocation": 3,
+      "Windows direct cloud queue": 1,
+      "Windows rclone staging behavior": 2
+    }
+  },
+  "qt_search_conflict_and_resume": {
+    "tests": 8,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 8,
+    "junit_local": "build/qa-smb-search-compare-d9d36bc/linux-shared-ui-d9d36bc.xml",
+    "junit_sha256": "b3dcbd3835949dfd19c995c3e384fe9cb3dc946cec20b9c881344299811d7c4a",
+    "skip_reasons": {}
+  },
+  "dependencies": "Fresh Linux virtual environments using the repository-pinned application requirements and pytest 9.1.1.",
+  "test_environments_removed": true
+}

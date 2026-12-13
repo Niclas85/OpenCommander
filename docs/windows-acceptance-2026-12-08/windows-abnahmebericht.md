@@ -826,3 +826,7 @@ Die gezielt verzögerte Laufwerkserkennung reproduzierte die Zeitüberschreitung
 ### Gepackte Windows-EXE über Verzeichnisalias gestartet (REG-XP-045)
 
 Der Start von d9d36bc über eine eigene NTFS-Junction erzeugte ein reguläres Hauptfenster und ein isoliertes Profil. Windows meldete den Alias als Prozesspfad. Der kanonische Pfad, die Dateiidentität und die SHA-256-Prüfsumme bestätigten die passende EXE. Eine absichtlich angelegte bytegleiche Kopie wurde anhand ihrer Dateiidentität ausgeschlossen. Das Testfenster wurde geschlossen und der Alias entfernt. Der SAFE-06-Dauerlauf im separaten Gast steht aus. [Prüfbeleg](../evidence/windows-goal-local/reg-xp-045-windows-exe-alias-d9d36bc.json)
+
+### Linux-Gegenlauf für den gemeinsamen Code aus d9d36bc
+
+Unter Ubuntu 24.04.5 in WSL2 bestanden 125 Dateioperations-, Such-, Vergleichs- und Wiederaufnahmetests sowie acht gezielte Qt-Oberflächentests. 38 ausdrücklich Windows-spezifische Fälle wurden im Linux-Lauf übersprungen. Die Linux-Tests verwendeten den exakten Git-Stand in getrennten virtuellen Umgebungen, die nach dem Lauf entfernt wurden. [JUnit-Auswertung und Prüfsummen](../evidence/windows-goal-local/linux-shared-file-and-qt-controls-d9d36bc.json)
