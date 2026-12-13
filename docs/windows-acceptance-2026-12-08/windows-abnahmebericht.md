@@ -892,3 +892,7 @@ Die deutsche Oberfläche zeigte zunächst «Typ: file». In f209080 erschien «T
 ### D1 von der SMB-Freigabe auf NTFS
 
 Die entpackte EXE f209080 kopierte das D1-Testverzeichnis von SMB auf NTFS. Ein separater Prozess bestätigte 36 SHA-256-Prüfsummen, vier Unterordner und 1’049’059 Byte. Auch das Windows-Attribut der versteckten Datei blieb erhalten. «Beide behalten» erzeugte eine zweite Fassung, «Ersetzen» übernahm die geänderte Fassung, und Rückgängig machte die drei Vorgänge in umgekehrter Reihenfolge rückgängig. Quelle und Kontrollobjekte blieben unverändert. Das Testfenster wurde geschlossen und beide Testordner wurden entfernt. Der SanDisk-Stick meldete «Full Repair Needed». Der exFAT-Schreibtest bleibt offen. [Prüfprotokoll und Screenshot](../evidence/windows-goal-local/windows-d1-smb-to-ntfs-f209080.json)
+
+### Automatisierter Windows-Gesamtlauf adb1fdc
+
+Von 1’068 Tests bestanden 1’053. 14 wurden übersprungen und ein Test schlug fehl. Der Test zum Austausch eines Ziels nach Providerkontakt benutzte zuvor eine ungültige Profilkennung und keine gespeicherte Dropbox-Konfiguration. Commit 38f8ad8 korrigiert die Testdaten. Beide Varianten bestanden danach im gezielten Nachtest. Der neue Gesamtlauf wurde gestartet. [Gesamtlauf und gezielter Nachtest](../evidence/windows-goal-local/windows-automated-suite-adb1fdc.json)

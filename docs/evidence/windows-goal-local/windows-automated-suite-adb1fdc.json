@@ -1,0 +1,95 @@
+{
+  "original_source_commit": "adb1fdc",
+  "full_run": {
+    "path": "build/qa-mount-binding-be72f5e/windows-canonical-adb1fdc.xml",
+    "sha256": "d6a558d25330fea20f194e88e0f35ccf460f5e5f571067b21f9ad304f630bafa",
+    "totals": {
+      "tests": 1068,
+      "errors": 0,
+      "failures": 1,
+      "skipped": 14,
+      "passed": 1053
+    },
+    "failed": [
+      {
+        "test": "test_windows_checks_cloud_transfer_destination_on_both_sides_of_provider_access[False]",
+        "reason": "ValueError: Invalid cloud profile identifier"
+      }
+    ],
+    "skipped": [
+      {
+        "test": "test_gvfs_provider_detection_limits_rename_to_same_share",
+        "reason": "Linux GVFS mountinfo fixture"
+      },
+      {
+        "test": "test_symlinks_are_preserved_not_traversed",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "test_dangling_symlink_is_a_conflict",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "test_transfer_reports_nested_file_and_byte_totals",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "test_completed_files_in_folder_are_verified_not_recopied",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "test": "test_keyring_payload_not_in_command",
+        "reason": "Linux Secret Service subprocess; native Windows credentials tested separately"
+      },
+      {
+        "test": "test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "test": "test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "test": "test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "test": "test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "test": "test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "test": "test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "test": "test_pending_full_cache_upload_survives_runtime_upgrade",
+        "reason": "Windows compatibility test requires a previous rclone binary"
+      }
+    ]
+  },
+  "targeted_source_commit": "38f8ad8",
+  "targeted_retest": {
+    "path": "build/qa-smb-properties-f209080/cloud-destination-fixture-retest.xml",
+    "sha256": "c15958aced184c037537a6ef8a16d56f9d937dd062ffa39e7184b7b2467896c0",
+    "totals": {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 2
+    },
+    "failed": [],
+    "skipped": []
+  },
+  "cause": "One destination replacement test supplied a fake profile ID outside the production format, without saved Dropbox configuration. The fixture now uses a valid ID, name and synthetic configuration.",
+  "product_change": false,
+  "scope": "Windows Python/Qt automated test suite. The separately recorded D1 test used the packaged EXE."
+}
