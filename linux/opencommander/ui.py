@@ -20,7 +20,8 @@ from PySide6.QtGui import (QAction, QKeySequence, QDrag, QImageReader,
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QSplitter, QTreeView, QTableView, QFileSystemModel,
     QAbstractItemView, QHeaderView, QComboBox, QProgressBar, QToolButton, QMenu, QFileDialog, QSizePolicy,
-    QInputDialog, QMessageBox, QDialog, QTextEdit, QScrollArea, QDockWidget, QStyle, QFrame, QCheckBox)
+    QInputDialog, QMessageBox, QDialog, QTextEdit, QScrollArea, QDockWidget, QStyle, QFrame, QCheckBox,
+    QStyledItemDelegate)
 
 from .filesystem import listing, archive_listing, mounted_locations, cloud_locations, remote_location, Entry
 from .archive_tree import ArchiveTree
@@ -115,7 +116,7 @@ class EntryModel(QAbstractTableModel):
 
     def headerData(self, section, orientation, role=Qt.DisplayRole):
         if orientation == Qt.Horizontal and role == Qt.DisplayRole:
-            return self.pane.main.tr_key(('name', 'size', 'type', 'modified')[section])
+            return self.pane.main.tr_key(('name', 'size', 'type', 'date_column')[section])
 
     def data(self, index, role=Qt.DisplayRole):
         if not index.isValid():
@@ -149,7 +150,10 @@ class EntryModel(QAbstractTableModel):
         if role == Qt.TextAlignmentRole and column == 1:
             return int(Qt.AlignRight | Qt.AlignVCenter)
         if role == Qt.ToolTipRole:
-            return str(item.path) + (f'!/{item.member}' if item.member else '') + ('\n' + item.error if item.error else '')
+            path = str(item.path) + (f'!/{item.member}' if item.member else '')
+            if item.error:
+                return path + '\n' + item.error
+            return f'{self.data(index, Qt.DisplayRole)}\n{path}' if column in (2, 3) else path
         if role != Qt.DisplayRole:
             return None
         if item.error:
@@ -190,10 +194,41 @@ class EntryProxy(QSortFilterProxyModel):
         return super().lessThan(left, right)
 
 
+class FileRowDelegate(QStyledItemDelegate):
+    def initStyleOption(self, option, index):
+        super().initStyleOption(option, index)
+        column = index.column()
+        if column not in (2, 3):
+            return
+        width = max(0, option.rect.width() - 8)
+        if option.fontMetrics.horizontalAdvance(option.text) <= width:
+            return
+        if column == 3:
+            date = option.text.partition(' ')[0]
+            if len(date) == 10 and option.fontMetrics.horizontalAdvance(date) > width:
+                date = date[:-4] + date[-2:]
+            option.text = date
+        elif index.data(Qt.UserRole) == '0':
+            option.text = 'DIR'
+
+    def paint(self, painter, option, index):
+        super().paint(painter, option, index)
+        painter.save()
+        painter.setPen(QColor('#40516b' if self.parent().pane.main.dark else '#c9d6e8'))
+        painter.drawLine(option.rect.bottomLeft(), option.rect.bottomRight())
+        painter.restore()
+
+
 class FileTable(QTableView):
+    MIN_NAME_WIDTH = 126
+    DETAIL_WIDTHS = ((44, 72), (38, 58), (66, 112))
+
     def __init__(self, pane):
         super().__init__(pane)
         self.pane = pane
+        self.setObjectName('paneFiles')
+        self.manual_widths = {}
+        self.fitting_columns = False
         self.file_drag = None
         self.drag_position = QPoint()
         self.drag_modifiers = Qt.NoModifier
@@ -206,38 +241,55 @@ class FileTable(QTableView):
         self.setAcceptDrops(True)
         self.setDropIndicatorShown(True)
         self.setDragDropMode(QAbstractItemView.DragDrop)
-        self.setAlternatingRowColors(True)
         self.setShowGrid(False)
         self.setWordWrap(False)
         self.setSortingEnabled(True)
         self.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.verticalHeader().hide()
-        self.verticalHeader().setDefaultSectionSize(41)
-        self.setIconSize(QSize(64, 34))
+        self.verticalHeader().setDefaultSectionSize(34)
+        self.setIconSize(QSize(58, 28))
+        self.setItemDelegate(FileRowDelegate(self))
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.context_menu)
 
     def configure_columns(self):
         header = self.horizontalHeader()
         header.setSectionResizeMode(0, QHeaderView.Fixed)
-        for column, width in ((1, 72), (2, 58), (3, 112)):
-            self.setColumnWidth(column, width)
-        header.sectionResized.connect(self.fit_name_column)
+        header.sectionResized.connect(self.remember_detail_width)
         self.viewport().installEventFilter(self)
         thumbnails = self.pane.main.thumbnails
         self.verticalScrollBar().valueChanged.connect(thumbnails.schedule_visibility_check)
         for change in ('layoutChanged', 'rowsInserted', 'rowsRemoved', 'modelReset'):
             getattr(self.model(), change).connect(thumbnails.schedule_visibility_check)
-        self.fit_name_column()
+        self.fit_columns()
 
-    def fit_name_column(self, column=-1, *_):
-        if column != 0:
-            available = self.viewport().width() - sum(self.columnWidth(index) for index in (1, 2, 3))
-            self.setColumnWidth(0, max(126, available))
+    def remember_detail_width(self, column, _old_width, width):
+        if column and not self.fitting_columns:
+            self.manual_widths[column] = width
+            self.fit_columns()
+
+    def fit_columns(self):
+        if self.fitting_columns:
+            return
+        width = self.viewport().width()
+        bounds = list(self.DETAIL_WIDTHS)
+        for column, detail_width in self.manual_widths.items():
+            bounds[column - 1] = (detail_width, detail_width)
+        room = max(0, width - self.MIN_NAME_WIDTH - sum(low for low, _ in bounds))
+        flexibility = sum(high - low for low, high in bounds)
+        ratio = min(1, room / flexibility) if flexibility else 0
+        details = [low + int((high - low) * ratio) for low, high in bounds]
+        self.fitting_columns = True
+        try:
+            for column, detail_width in enumerate(details, start=1):
+                self.setColumnWidth(column, detail_width)
+            self.setColumnWidth(0, max(self.MIN_NAME_WIDTH, width - sum(details)))
+        finally:
+            self.fitting_columns = False
 
     def eventFilter(self, watched, event):
         if watched is self.viewport() and event.type() == QEvent.Resize:
-            self.fit_name_column()
+            self.fit_columns()
             self.pane.main.thumbnails.schedule_visibility_check()
         return super().eventFilter(watched, event)
 
@@ -462,6 +514,7 @@ class Pane(QFrame):
         self.path_edit.addAction(cancel_path_action)
         layout.addLayout(navigation)
         splitter = QSplitter(Qt.Horizontal)
+        splitter.setHandleWidth(6)
         self.tree_model = QFileSystemModel(self)
         self.tree_model.setFilter(QDir.AllDirs | QDir.NoDotAndDotDot | (QDir.Hidden if main.hidden else QDir.Filter(0)))
         self.tree_model.setRootPath('' if os.name == 'nt' else '/')
@@ -1280,6 +1333,7 @@ class MainWindow(QMainWindow):
         self.integration_timer.start(5000)
         QTimer.singleShot(0, self.scan_integrations)
         split = QSplitter(Qt.Horizontal)
+        split.setHandleWidth(7)
         downloads = Path(QStandardPaths.writableLocation(QStandardPaths.DownloadLocation))
         from .platform_support import root_directory
         defaults = [left or self.settings.value('pane1', str(root_directory())), right or self.settings.value('pane2', str(downloads or Path.home()))]
@@ -3798,6 +3852,7 @@ class MainWindow(QMainWindow):
             QTreeView, QTableView, QListView, QTextEdit {{ background: {panel}; alternate-background-color: {inset}; border: none; selection-background-color: {selection}; selection-color: {fg}; }}
             QTreeView::item {{ height: 29px; }}
             QHeaderView::section {{ background: {inset}; color: {muted}; border: none; padding: 8px 5px; font-size: 11px; }}
+            QTableView#paneFiles QHeaderView::section {{ background: {panel}; color: {blue}; padding: 5px 4px; }}
             QSplitter::handle {{ background: {bg}; width: 8px; }}
             QScrollBar:vertical {{ background: {inset}; width: 13px; }}
             QScrollBar:horizontal {{ background: {inset}; height: 13px; }}

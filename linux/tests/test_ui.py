@@ -7928,6 +7928,47 @@ def test_narrow_panes_keep_a_readable_name_column(window, app):
 
 
 @pytest.mark.parametrize('dark', [False, True])
+def test_default_file_columns_fit_both_panes_and_keep_full_date_on_hover(window, app, dark):
+    from PySide6.QtCore import QPoint, QRect
+    from PySide6.QtWidgets import QStyleOptionViewItem
+
+    if window.dark != dark:
+        window.toggle_theme()
+    window.resize(900, 570)
+    left = window.panes[0]
+    for number in range(15):
+        (left.directory / f'Prüfung-{number}.txt').write_text('Kleine Testdatei')
+    left.refresh()
+    wait(app, lambda: left.proxy.rowCount() == 16 and left.table.verticalScrollBar().isVisible())
+    for pane in window.panes:
+        table = pane.table
+        assert table.columnWidth(0) >= 126
+        assert table.horizontalScrollBar().maximum() == 0
+        assert table.horizontalHeader().sectionViewportPosition(3) + table.columnWidth(3) <= table.viewport().width()
+        assert table.horizontalHeader().model().headerData(3, Qt.Horizontal) == window.tr_key('date_column')
+
+    table = left.table
+    header = table.horizontalHeader()
+    QTest.mouseClick(header.viewport(), Qt.LeftButton, pos=QPoint(
+        header.sectionViewportPosition(3) + table.columnWidth(3) // 2, header.height() // 2))
+    assert header.sortIndicatorSection() == 3
+    index = table.model().index(0, 3)
+    full_date = index.data()
+    date = full_date.split(' ')[0]
+    option = QStyleOptionViewItem()
+    option.initFrom(table)
+    option.rect = QRect(0, 0, 54, table.rowHeight(0))
+    table.itemDelegateForIndex(index).initStyleOption(option, index)
+    assert option.text == date[:-4] + date[-2:]
+    assert index.data(Qt.ToolTipRole).splitlines()[0] == full_date
+    table.setColumnWidth(3, 147)
+    window.resize(1280, 720)
+    wait(app, lambda: table.viewport().width() > 380)
+    assert table.columnWidth(3) == 147
+    assert table.horizontalScrollBar().maximum() == 0
+
+
+@pytest.mark.parametrize('dark', [False, True])
 def test_locations_scrollbar_has_its_own_track_and_can_be_dragged(window, app, tmp_path, dark):
     from PySide6.QtCore import QPoint
     from PySide6.QtWidgets import QStyle, QStyleOptionSlider
