@@ -1,5 +1,9 @@
 #!/bin/sh
 set -eu
+if [ "$(uname -s)" != Linux ]; then
+    printf '%s\n' 'Build the Linux package on Linux with apt-get and dpkg-deb.' >&2
+    exit 1
+fi
 task_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 task_work=${OPENCOMMANDER_BUILD_ROOT:-"$task_root/build"}
 task_dist=${OPENCOMMANDER_DIST_ROOT:-"$task_root/dist"}
@@ -9,6 +13,7 @@ if [ ! -x "$task_root/.venv/bin/python" ]; then
 fi
 "$task_root/.venv/bin/python" -m pip install --no-cache-dir -r "$task_root/requirements-dev.txt"
 mkdir -p "$task_work" "$task_dist" "$task_artifacts"
+task_artifacts=$(CDPATH= cd -- "$task_artifacts" && pwd)
 # Qt 6's X11 platform plugin needs this small Ubuntu runtime library.
 # Download/extract it locally; never install a system package or request root.
 task_runtime="$task_work/xcb-runtime"
@@ -72,10 +77,42 @@ mkdir -p "$task_bundle/source/opencommander"
 cp "$task_root"/opencommander/*.py "$task_bundle/source/opencommander/"
 cp -R "$task_root/opencommander/assets" "$task_bundle/source/opencommander/assets"
 cp "$task_root/launcher.py" "$task_root/requirements.txt" "$task_bundle/source/"
-QT_QPA_PLATFORM=offscreen "$task_bundle/opencommander" --smoke-test
-task_archive_name="OpenCommander-linux-$(uname -m).tar.gz"
-(cd "$task_dist"; tar -czf "$task_artifacts/$task_archive_name" opencommander)
-"$task_root/.venv/bin/python" "$task_root/../release/linux/check-package.py" \
-    "$task_artifacts/$task_archive_name" --acceptance-from "$task_root/../docs"
+task_machine=$(uname -m)
+task_archive_name="OpenCommander-linux-$task_machine.tar.gz"
+task_check_dir=$(mktemp -d "$task_artifacts/.package-check.XXXXXX")
+trap 'rm -rf -- "$task_check_dir"' 0
+trap 'exit 1' HUP INT TERM
+task_candidate="$task_check_dir/$task_archive_name"
+(cd "$task_dist"; tar -czf "$task_candidate" opencommander)
+if ! "$task_root/.venv/bin/python" "$task_root/../release/linux/check-package.py" \
+    "$task_candidate" --acceptance-from "$task_root/../docs" > "$task_check_dir/audit.json"; then
+    cat "$task_check_dir/audit.json" >&2
+    exit 1
+fi
+cat "$task_check_dir/audit.json"
+
+# Test the same archive that users will extract, with no dependency on its
+# original dist location. Failed candidates never replace an existing package.
+mkdir "$task_check_dir/extracted"
+tar -xzf "$task_candidate" -C "$task_check_dir/extracted"
+QT_QPA_PLATFORM=offscreen timeout -k 5s 90s "$task_check_dir/extracted/opencommander/opencommander" \
+    --smoke-test --smoke-report "$task_check_dir/smoke.json"
+task_report_name="OpenCommander-linux-$task_machine.verification.json"
+"$task_root/.venv/bin/python" - "$task_check_dir" "$task_report_name" "$task_machine" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+directory = Path(sys.argv[1])
+audit = json.loads((directory / 'audit.json').read_text(encoding='utf-8'))
+smoke = json.loads((directory / 'smoke.json').read_text(encoding='utf-8'))
+if smoke.get('platform') != 'Linux' or any(smoke.get(key) is not True
+                                           for key in ('ok', 'image', 'download', 'gui_copy')):
+    raise SystemExit('Extracted package did not confirm the Linux smoke checks.')
+report = {**audit, 'architecture': sys.argv[3], 'extracted_package_smoke': smoke}
+(directory / sys.argv[2]).write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+PY
+mv -f "$task_candidate" "$task_artifacts/$task_archive_name"
+mv -f "$task_check_dir/$task_report_name" "$task_artifacts/$task_report_name"
 (cd "$task_artifacts"; sha256sum OpenCommander-linux-*.tar.gz > SHA256SUMS)
 printf 'Linux application: %s\n' "$task_bundle/opencommander"

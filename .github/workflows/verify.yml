@@ -78,5 +78,6 @@ jobs:
           name: OpenCommander-linux-x86_64
           path: |
             linux/artifacts/OpenCommander-linux-x86_64.tar.gz
+            linux/artifacts/OpenCommander-linux-x86_64.verification.json
             linux/artifacts/SHA256SUMS
             linux/build/pytest.xml

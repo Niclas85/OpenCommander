@@ -867,6 +867,24 @@ Am korrigierten Stand bestanden alle 18 Linux- und alle 11 gemeinsamen
 Windows-Nachtests. Die 184 Abnahmefälle und die 300 Regressionsnachtests
 behalten ihren Status bis zur jeweiligen Prüfung am Linux-Paket.
 
+### Paketprüfung und Gross-/Kleinschreibung
+
+Der Linux-Build prüft den Start jetzt aus dem frisch entpackten Archiv. Der
+Prüfbericht ordnet den Starttest der SHA-256-Summe dieses Archivs zu.
+Ein fehlgeschlagener Start, ein fehlendes Starttestergebnis und eine veraltete
+Abnahmeliste liessen in der macOS-Prüfumgebung jeweils das bisherige Archiv,
+seine Prüfsumme und den Prüfbericht intakt. Der positive Test verwendete
+die entpackte Qt-App aus dem Quellcode mit macOS-Testadaptern.
+Der Download des früheren Linux-CI-Pakets für `b70467e` hatte die dort
+ausgewiesene Prüfsumme. Der neue native Linux-Build steht aus.
+
+Auf einem vorübergehend eingebundenen case-sensitiven APFS-Testabbild
+bestanden alle 46 Commander-Werkzeugtests der beiden Sammlungen.
+Der zuvor übersprungene Hardlink-Fall erhielt zwei unterschiedliche Namen
+mit gleicher Datei-ID und wies den Konflikt beim Umbenennen zurück.
+Die Tests liefen mit macOS-Dateisystemoperationen. Die Prüfung im
+Linux-Paket für TOOLS-06 und TOOLS-08 steht aus.
+
 ## Frühere Referenz vom 10.10.2026
 
 Referenz: `codex/mac-linux-parity`, `2f96726e07ccd687e825740c71ab255bb023ca3f`,

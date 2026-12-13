@@ -573,7 +573,10 @@ Es lädt die kleine XCB-Cursor-Bibliothek herunter und entpackt sie ausschließl
 im Bauverzeichnis, ohne Systempakete zu installieren.
 
 Die Paketierung erzeugt `linux/dist/opencommander/` und ein Archiv plus Prüfsumme
-unter `linux/artifacts/`. Mit `OPENCOMMANDER_BUILD_ROOT` und
+unter `linux/artifacts/`. Der Starttest läuft aus einer frischen Kopie des
+entpackten Archivs. Der Prüfbericht `OpenCommander-linux-*.verification.json`
+enthält das Ergebnis und die SHA-256-Summe desselben Archivs. Mit
+`OPENCOMMANDER_BUILD_ROOT` und
 `OPENCOMMANDER_DIST_ROOT` können Zwischen- und Paketverzeichnisse auf ein anderes
 Laufwerk gelegt werden. Das Bundle enthält die Python-Anwendungsquellen,
 Abhängigkeitsversionen und Lizenzhinweise; siehe `THIRD-PARTY.md`.
@@ -587,7 +590,8 @@ bei Änderungen durch andere Programme von der Vorbereitung abweichen. Gleichzei
 und Prüfung bleiben unter 100 Prozent, bis der ganze Vorgang erfolgreich abgeschlossen
 ist; die Restzeit schätzt nur den verbleibenden Datentransfer. Bei Umbenennungen auf
 demselben Laufwerk zählen die angezeigten Bytes die logisch verschobenen Daten.
-Die Darkmode-Checkbox steht im Kopfbereich und speichert ihre Auswahl.
+Den Dunkelmodus stellst du unter **Einstellungen / Orte** ein. Die Auswahl
+bleibt beim nächsten Start erhalten.
 
 ### NAS/GVFS-Kompatibilität (0.3.15)
 
