@@ -1,0 +1,71 @@
+{
+  "case": "REG-AUTH-04",
+  "package": {
+    "product_commit": "f7a52ef",
+    "bundle_dir": "unpacked/OpenCommander",
+    "file_count": 683,
+    "exe_sha256": "8c51b1d15a1fb9167313037b72c5220acb8891e1f355d7b551c3146d376d5e93",
+    "zip_sha256": "63cc116e5f7ebf040c34e8165a4117fbd01946190dc4c1735bd7c8c95164b61f",
+    "unpacked_manifest_sha256": "7fd7fb65d1b8b911850f1c671131e8c30ee8b738eaddbf7477b5619a10ea8639",
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  },
+  "fixture": "A synthetic renewal worker ran the real binding journal code and exited with code 43 during each phase. Separate unchanged EXE processes opened the same isolated profile with a listing-only stub and a read-only local WinFsp mount.",
+  "provider_reads": [
+    "A",
+    "B",
+    "A"
+  ],
+  "original_identity_retained_on_both_restarts": true,
+  "old_and_published_known_tokens_recovered": true,
+  "pending_marker_cleared_on_both_restarts": true,
+  "confirmations_required_for_known_tokens": false,
+  "previous_binding_archived_only_after_explicit_reconfirmation": true,
+  "confirmation_status": "Account binding confirmed",
+  "windows_closed": true,
+  "synthetic_mount_removed": true,
+  "screenshots": {
+    "restart-before-token-publication": {
+      "file": "OnlyAccountA.txt",
+      "path_local": "build/qa-account-binding-f7a52ef/binding-probe/restart-before-token-publication.jpeg",
+      "sha256": "4724c36c481425be591babd358bcbd21e0edd9b219b1480f5bfd894622eda76d"
+    },
+    "restart-after-token-publication": {
+      "file": "OnlyAccountB.txt",
+      "path_local": "build/qa-account-binding-f7a52ef/binding-probe/restart-after-token-publication.jpeg",
+      "sha256": "309c06b709e2b4a26466ebb2bff332fdc338f10d9c769c1e4217b9c047db70e1"
+    },
+    "confirmed-final-package": {
+      "file": "OnlyAccountA.txt",
+      "path_local": "build/qa-account-binding-f7a52ef/binding-probe/confirmed-final-package.jpeg",
+      "sha256": "2f6bbcf8c587301fee7c14dc88ae39e80bbf54ecffdd3c5e966c7ec2677cd614"
+    }
+  },
+  "linux": {
+    "platform": "Ubuntu 24.04 WSL2",
+    "cloud": {
+      "tests": 102,
+      "skipped": 2,
+      "junit_local": "build/qa-account-binding-f7a52ef/linux-cloud-controls.xml",
+      "junit_sha256": "267c8624290ecaa24705f76da7909c6cf7cc4852dc98542a2f37da845fc0d8bc"
+    },
+    "qt": {
+      "tests": 6,
+      "skipped": 0,
+      "junit_local": "build/qa-account-binding-f7a52ef/linux-qt-controls.xml",
+      "junit_sha256": "e18d4914108ce8afa4c0f6770f8fe3d4137322f03bd3e4dee68074bcef499f9f"
+    },
+    "other_environment": "The separate default Ubuntu distribution could not import the libarchive binding for UI tests."
+  },
+  "not_verified": [
+    "Resume a previously queued provider transfer after changing accounts.",
+    "Undo a prior-account transfer after changing accounts.",
+    "Replace an existing live provider WinFsp mount when the confirmed account changes."
+  ]
+}
