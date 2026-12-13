@@ -1,0 +1,135 @@
+{
+  "cases": [
+    "REG-THUMB-02",
+    "REG-THUMB-05",
+    "REG-THUMB-06"
+  ],
+  "baseline_commit": "68911a9",
+  "before": {
+    "exe_sha256": "f2d2fde39693b066edf206ca1f755afb16b83a0ef87f56a901d443ae52d34d8b",
+    "helper_sha256": "f7ec3ae8f07f074b589552d66c6e54f2beabb22f86200814e8dcb31473cce5a6",
+    "scheduler_before_release": {
+      "remote_count": 2,
+      "second_smb_started": true,
+      "local_color": null
+    },
+    "reopened_color": "#0000ff",
+    "unchanged_file_id_size_mtime": true,
+    "source_hashes": {
+      "before": "78b6e73823cd63c99494945212997caaaadcea5b61a850d7ef29a9fff2099098",
+      "after": "eff8eb3f6423f150f23b68c88f2a650e68f263564d9b811d83a45a367cbf4a85",
+      "neighbor": "c171f7c0e05efe93fd4104612ecc49ef021518f4ad1dc635d54ca5f403e35c85",
+      "alternate_smb": "79c6550b187594ab8b7a6cd28189990fc9a94de50d8d29e00504c9ce7c035a7f",
+      "local": "9d34dd957c8ef4267be7e1b797a75347e09a6c839419d8fb20335cd6b287b870",
+      "simulated_cloud": "17aab9e9dadc3d9a8622a5efa31b658a8d9b2d5b6861bb61c27060566632c0f1"
+    },
+    "scheduled_reads": [
+      [
+        "scheduler",
+        "First.png"
+      ],
+      [
+        "scheduler",
+        "Second.png"
+      ],
+      [
+        "refresh",
+        "First.png"
+      ],
+      [
+        "refresh",
+        "Sibling.png"
+      ]
+    ],
+    "repaint_reused_current_listing": true,
+    "screenshot_sha256": "5564618f81501ba6d0eec6a71925f12b3ed46eead1ce0874cd0b983017d3677d",
+    "test_windows_closed": true
+  },
+  "after": {
+    "exe_sha256": "3a6535b3e2ba2eee9d0bae6aa97a54c1fbd64b9916ef9980656a27293d01145d",
+    "helper_sha256": "2012d00fe288e41184c3fb43118b6b323b7a8017762fe08fb206605909554a3f",
+    "scheduler_before_release": {
+      "remote_count": 2,
+      "second_smb_started": false,
+      "local_color": "#003300"
+    },
+    "reopened_color": "#ff00ff",
+    "unchanged_file_id_size_mtime": true,
+    "source_hashes": {
+      "before": "78b6e73823cd63c99494945212997caaaadcea5b61a850d7ef29a9fff2099098",
+      "after": "eff8eb3f6423f150f23b68c88f2a650e68f263564d9b811d83a45a367cbf4a85",
+      "neighbor": "c171f7c0e05efe93fd4104612ecc49ef021518f4ad1dc635d54ca5f403e35c85",
+      "alternate_smb": "79c6550b187594ab8b7a6cd28189990fc9a94de50d8d29e00504c9ce7c035a7f",
+      "local": "9d34dd957c8ef4267be7e1b797a75347e09a6c839419d8fb20335cd6b287b870",
+      "simulated_cloud": "17aab9e9dadc3d9a8622a5efa31b658a8d9b2d5b6861bb61c27060566632c0f1"
+    },
+    "scheduled_reads": [
+      [
+        "scheduler",
+        "First.png"
+      ],
+      [
+        "scheduler",
+        "Cloud-fixture.png"
+      ],
+      [
+        "scheduler",
+        "Second.png"
+      ],
+      [
+        "refresh",
+        "First.png"
+      ],
+      [
+        "refresh",
+        "First.png"
+      ],
+      [
+        "refresh",
+        "Sibling.png"
+      ]
+    ],
+    "repaint_reused_current_listing": true,
+    "screenshot_sha256": "0398a2fe5f0bcf7d9dec7b4f1ce265d454c9e7c2163f22d8f2e7902b405705ad",
+    "test_windows_closed": true
+  },
+  "package": {
+    "commit": "94f7def",
+    "files": 677,
+    "zip_sha256": "2b9200500c5cccb7f21c74c203281b4763c44a1600ce8ddae0b48644edcf7748",
+    "zip_bytes": 115338672,
+    "exe_sha256": "3a6535b3e2ba2eee9d0bae6aa97a54c1fbd64b9916ef9980656a27293d01145d",
+    "manifest_sha256": "d59ab922a84e912983e2c35f703869a9b55dc7672e555ee4fc17bccb72c518ff"
+  },
+  "method": "Windows Qt with four modules matched against the unpacked EXE and helper. Real SMB fixture opened through mapped and UNC paths. Delayed adapter, local file substituting for a direct online provider, real packaged helper for disk and SMB I/O.",
+  "packaged_exe_screenshot": {
+    "path": "build/qa-smb-thumbnails/exe-qr9_gbrs/after.png",
+    "sha256": "b70a663b0b35f8434c8370c21fa4e4ba49eebe384bcbac83864c8d164f09c723",
+    "colors": [
+      "#ff00ff",
+      "#ffff00"
+    ],
+    "exited": true
+  },
+  "pending": "Live direct cloud competition; full scrolled fixture and local video comparison; driver-level uncached SMB read against held metadata.",
+  "pytest": [
+    "test_thumbnail_dimensions_and_corrupt_file",
+    "test_small_preview_does_not_expand_decoded_image",
+    "test_video_thumbnail",
+    "test_online_jpeg_downloads_sequentially_and_decodes",
+    "test_online_download_reports_progress_before_helper_exit",
+    "test_online_text_prefix_is_bounded_and_does_not_stage_a_copy",
+    "test_online_text_prefix_times_out_during_a_blocked_read",
+    "test_online_image_cancel_interrupts_blocked_read",
+    "test_online_thumbnail_rejects_oversized_file_before_download",
+    "test_online_media_cache_preserves_bytes_permissions_and_actual_limit",
+    "test_media_navigation_thumbnails_and_toggle",
+    "test_windows_thumbnail_refreshes_when_only_file_version_changes",
+    "test_windows_external_mount_applies_thumbnail_limit[True]",
+    "test_windows_external_mount_applies_thumbnail_limit[False]",
+    "test_windows_smb_thumbnail_keeps_one_slot_and_leaves_local_pool_free",
+    "test_history_details_thumbnail_and_individual_undo",
+    "test_remote_jpg_thumbnails_and_viewer_navigation",
+    "test_online_preview_timeout_does_not_wait_for_stalled_io"
+  ]
+}
