@@ -105,8 +105,8 @@ def test_local_properties_without_gvfs(monkeypatch, tmp_path):
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Native Windows properties')
-@pytest.mark.parametrize('replace', [True, False])
-def test_windows_properties_preserve_original_after_path_changes(tmp_path, monkeypatch, replace):
+@pytest.mark.parametrize('replacement', ['file', 'directory', None])
+def test_windows_properties_preserve_original_after_path_changes(tmp_path, monkeypatch, replacement):
     import shutil
     from opencommander.windows_native import properties
 
@@ -120,19 +120,26 @@ def test_windows_properties_preserve_original_after_path_changes(tmp_path, monke
     def change_path(probe_path):
         assert probe_path == path
         path.rename(moved)
-        if replace:
+        if replacement == 'file':
             path.write_bytes(b'replacement content with a different size')
+        elif replacement == 'directory':
+            path.mkdir()
         return disk_usage(probe_path)
 
     with monkeypatch.context() as patch:
         patch.setattr(shutil, 'disk_usage', change_path)
         result = properties(path)
-    for key in ('size', 'created', 'modified', 'type'):
+    for key in ('size', 'created', 'modified', 'type', 'content_type'):
         assert result[key] == original[key]
     assert result.get('owner') is None
     assert 'filesystem_size' not in result and 'filesystem_free' not in result
-    if replace:
+    if replacement == 'file':
         path.unlink()
+    elif replacement == 'directory':
+        folder = properties(path)
+        assert folder['directory'] and folder['type'] == 'directory'
+        assert folder['content_type'] is None
+        path.rmdir()
     moved.rename(path)
     restored = properties(path)
     assert restored['size'] == original['size']

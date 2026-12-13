@@ -617,10 +617,11 @@ def properties(path):
     import win32security
     path = Path(path)
     info = path.lstat()
+    directory = stat.S_ISDIR(info.st_mode)
     result = dict(name=path.name, path=str(path), uri=path.absolute().as_uri(), size=info.st_size,
-                  directory=stat.S_ISDIR(info.st_mode), type='directory' if stat.S_ISDIR(info.st_mode) else 'file',
+                  directory=directory, type='directory' if directory else 'file',
                   created=info.st_birthtime, modified=info.st_mtime, accessed=info.st_atime,
-                  content_type=mimetypes.guess_type(path.name)[0])
+                  content_type=None if directory else mimetypes.guess_type(path.name)[0])
     if not info.st_ino:
         return result
 
