@@ -1,0 +1,156 @@
+# Neue Windows-Befunde vom 8. Dezember 2026
+
+| ID | Betroffene Fälle | Ausgangsbefund | Korrektur und Beleg | Status |
+| --- | --- | --- | --- | --- |
+| WIN-20261208-01 | SAFE-09 | In der Hilfe des vorher installierten Builds fehlte der Verweis auf haenggi.vip. | In `53514eae` ergänzt. Der Qt-Test überprüft die geöffnete HTTPS-Adresse und die Erreichbarkeit der Aktion bei fehlendem Offline-Handbuch. [Gezielter Testlauf](../evidence/windows-acceptance-20261208/final-targeted-ui.xml) | Automatisiert bestätigt. Sichtbarer Browseraufruf aus der finalen EXE steht aus. |
+| WIN-20261208-02 | AUTH-06, REG-XP-154, REG-XP-156 | Die Apple-Sitzungsdiagnosen mit HTTP 421 führten beim Listen und beim Anmelden zur allgemeinen Fehlermeldung. Vier gezielte Windows-Prüfvarianten reproduzierten den Befund. | In `79d5b36` wird zur erneuten Anmeldung mit Gerätebestätigung aufgefordert. Ein beliebiger HTTP 421 bleibt allgemein. Bei einer ungültigen Sitzung wird die gespeicherte Dateiliste verworfen. [Vorher](../evidence/windows-acceptance-20261208/recent-mac-before.xml) · [Nachher](../evidence/windows-acceptance-20261208/final-core.xml) | Automatisiert bestätigt. Live-Dialog und Apple-Gegenproben stehen aus. |
+| WIN-20261208-03 | AUTH-09, REG-XP-157 | Nach einem fehlgeschlagenen Start des Standardbrowsers fehlte der kopierbare Anmeldelink. | In `79d5b36` kopiert der Assistent den Link des aktuellen Versuchs auf Wunsch und blendet die Aktion bei Abbruch aus. [Vorher](../evidence/windows-acceptance-20261208/recent-mac-before.xml) · [Nachher](../evidence/windows-acceptance-20261208/final-targeted-ui.xml) | Automatisiert bestätigt. Separater echter Browser und Anmeldeabschluss stehen aus. |
+| WIN-20261208-04 | START-01, SAFE-08, Paketierung | Der gepackte Qt-Selbsttest meldet erfolgreiche Prüfschritte. Der reguläre Build bricht trotzdem ab, weil der Testprozess nach 60 Sekunden noch läuft. | `79d5b36` beendet die Diagnose-Ereignisschleife, sobald das Fenster geordnet geschlossen ist. Der 60-Sekunden-Abbruch trat im regulären Build erneut auf. Das Paket wurde aus dem eingefrorenen und geprüften Artefakt mit identischer ZIP-Struktur erstellt. [Regulärer Build](../evidence/windows-acceptance-20261208/final-build.log) · [Paketverifikation](../evidence/windows-acceptance-20261208/final-package-verification.json) | Offen. Die Ursache des Paketierungs-Zeitlimits ist unbestätigt. |
+
+Die drei korrigierten Produktbefunde zählen als automatisierte Nachprüfung. Der vierte Befund betrifft den Diagnose- und Paketierungsablauf. Eine abgeschlossene sichtbare Produktabnahme setzt die jeweils genannten Nachtests voraus.
+
+### Nachprüfung vom 10. Dezember
+
+WIN-20261208-04 trat beim regulären Neubau, im nativen Selbsttest und im Offscreen-Selbsttest nicht wieder auf. Der reguläre Build und der native Test des neu entpackten ZIP endeten mit Exitcode 0. Die Ursache der früheren Zeitlimits bleibt unbelegt. [Paketbeleg](../evidence/windows-acceptance-20261210/stock-extracted-identity.json)
+
+### WIN-20261210-01 · Vorschau blockiert bei langer Einzelzeile
+
+In MEDIA-10 blieb die alte EXE bei einer 2’097’316-Byte-Textdatei in «Loading…» hängen und meldete «Responding = false». Commit `f3bf05f` nutzt für lange Zeilen die horizontale Darstellung mit QPlainTextEdit. Die neue EXE zeigte dieselbe Datei mit dem sichtbaren 2-MiB-Hinweis und liess sich normal über Esc schliessen. Die UTF-8- und Binärgegenproben bestanden ebenfalls. Je drei gezielte Tests bestanden unter Windows und Linux. [Fehlerbeleg](../evidence/windows-goal-local/media-10-frozen-before.json) · [Paket-Nachtest](../evidence/windows-goal-local/media-10-frozen-after.json)
+
+### WIN-20261210-02 · Beschriftungen im Suchdialog kaum lesbar
+
+Im gepackten Windows-Dunkelmodus standen «Search path» und «Case sensitive» in heller Schrift auf dem hellen Standardhintergrund des scrollbaren Dialoginhalts. Zwei Tests reproduzierten unter Windows den Standardhintergrund in beiden Themen. Commit `99bf215` wendet die Hintergrundfarbe des aktiven Themas auch auf den scrollbaren Inhalt an. Beide Farbtests und vier weitere gezielte GUI-Tests bestanden. [Vorher](../evidence/windows-goal-local/tools-theme-before.xml) · [Nachher](../evidence/windows-goal-local/tools-theme-after.xml)
+
+Der reguläre Paketbau und der Selbsttest der gepackten App bestanden. In der neu entpackten EXE waren beide Beschriftungen auf dem dunklen Hintergrund lesbar. Teilnamensuche, Platzhalter, Gross-/Kleinschreibung, abweichender Suchpfad, versteckte Datei und Sprung zum markierten Treffer sind für TOOLS-01 bestätigt. [Paketprüfung](../evidence/windows-goal-local/tools-theme-package.json) · [Sichtbarer Suchtest](../evidence/windows-goal-local/tools-01-search-ui.json)
+
+### WIN-20261210-03 · Sichtbare Blockade beim Filtern der D2-Liste
+
+Die entpackte EXE aus `99bf215` zeigte 20’001 Wurzeleinträge auf NTFS. Absteigendes Sortieren und der Sprung ans Listenende waren sichtbar. Nach Eingaben im Filter meldete Windows bei mehreren getrennten Stichproben «Responding = false». Der Prozess erholte sich und zeigte für den letzten eingegebenen Filter `1` 13’439 Treffer. Ein separater Messlauf mit den ausgelieferten Qt-Quellen zeigte höchstens 481 ms zwischen Ereignissen. Das erklärt die sichtbare Blockade nicht. In der instrumentierten Windows-Variante traten auf dem GUI-Thread Aufrufe der Tabellendaten und eine COM-Ausnahme auf. Der Anteil der Computersteuerung an der Blockade und die genaue Ursache sind offen. SAFE-04 bleibt offen. [Sichtbarer Befund](../evidence/windows-goal-local/safe-04-d2-native-observation.json) · [Interne Messung](../evidence/windows-goal-local/safe-04-d2-timing.json)
+
+Im sichtbaren Qt-Testfenster mit Paketquellen wurde die Folge absteigend sortieren, erste Datei markieren, per Strg+Ende ans Listenende springen und `19999` eintippen zweimal wiederholt. Beide Läufe zeigten genau einen Treffer. Die längste einzelne Eingabe dauerte 714 ms. Qt meldete in beiden Durchläufen die Barrierefreiheit als aktiv. Der Test verwendete programmatische Qt-Tastenereignisse ohne externe Bildschirmabfragen. Er grenzt die sichtbare Blockade ein. [Kontrollmessung](../evidence/windows-goal-local/safe-04-d2-control-sequence.json)
+
+### WIN-20261210-04 · Kopie startete nach normalem Schliessen automatisch
+
+REC-01 verlangt für Windows die explizite Wiederaufnahme nach dem Neustart. Die alte Version speicherte bei normalem Schliessen eine automatisch fortsetzbare Pause. Die Windows-Korrektur in `40d7849` speichert den Status so, dass der neu gestartete Prozess auf «Fortsetzen» wartet. Die Windows-Regression prüft aktive und eingeplante Aufträge gemeinsam. Im neu entpackten Paket wartete der D2-Auftrag nach 497 geprüften Dateien mit derselben ID und denselben Stichprobenwerten auf die Schaltfläche. [Regression vorher](../evidence/windows-goal-local/rec-01-before.xml) · [Regression nachher](../evidence/windows-goal-local/rec-01-after.xml) · [Paketprüfung](../evidence/windows-goal-local/rec-01-package.json)
+
+Nach «Fortsetzen» zeigte der Auftrag bis zum Ende der Prüfung 99 Prozent, danach 100 Prozent. Der unabhängige Zielvergleich bestätigte alle 20’004 SHA-256-Werte, 106 Ordner inkl. Wurzel und 7’520’021’232 Bytes. Alle 17 geprüften Stichproben behielten NTFS-Datei-ID und Änderungszeit. Die Warteschlange war danach leer. Die Historie enthielt genau einen Abschlussdatensatz für den D2-Ordner. Die App meldete beim lokalen NTFS-Kopieren zusätzlich «NAS/Online: Dateiattribute nur teilweise übernommen». Der Lauf bestätigt Pfade und Dateiinhalte. Der Attributhinweis ist unter WIN-20261210-05 erfasst. [Vollständiger App- und Prüfsummenbeleg](../evidence/windows-goal-local/rec-01-d2-windows-pass.json)
+
+### WIN-20261210-05 · Unzutreffender Attributhinweis bei lokalen NTFS-Kopien
+
+Python 3.12 meldete bei der bisherigen Attributübernahme unter Windows die fehlende Unterstützung für `chmod(..., follow_symlinks=False)`. Commit `9689366` setzt «Versteckt» und «Schreibgeschützt» über einen Windows-Dateihandle. Die Zeitstempel werden separat übernommen. Die beiden gezielten Fehlerreproduktionen für direkte Kopie und Warteschlange schlugen vorher fehl. Nach der Korrektur bestanden acht Windows-Regressionstests. Der reguläre Paketbau bestand ebenfalls. Im neu entpackten Paket bestanden zudem drei Kopier- und Verschiebevorgänge über die echte SMB-Freigabe. [Vorher](../evidence/windows-goal-local/windows-metadata-before.xml) · [Nachher](../evidence/windows-goal-local/windows-metadata-after.xml) · [Paket und SMB-Lauf](../evidence/windows-explorer-smb-followup/smb-9689366.json)
+
+Die sichtbare F5-Kopie desselben NTFS-Prüfordners mit beiden Windows-Paketen bestätigte den Unterschied. Vorher fehlte der Schreibschutz bei einer Datei und die Warnung war in den Transferdetails sichtbar. Nachher waren alle fünf Zielobjekte mit den erwarteten Attributen und Änderungszeiten vorhanden. Alle drei SHA-256-Werte stimmten. Die Warnung erschien in den Transferdetails nicht mehr. [Vergleich beider EXE-Dateien](../evidence/windows-goal-local/ntfs-metadata-installed-before-after.json)
+
+### WIN-20261210-06 · pCloud-Ansicht blockiert nach Neustart
+
+Beim zweiten Start von `7cc4f3e` mit einer wiederhergestellten pCloud-Ansicht war das Fenster in allen Stichproben bis 21,2 Sekunden nicht ansprechbar. Die Diagnose zeigte einen lokalen Bildleser auf dem noch nicht registrierten WinFsp-Pfad. `3b5c8e1` stellt beide Ansichten nach erfolgreichem Hintergrund-Mount wieder her. Im korrigierten Paket war die Oberfläche ab der ersten Stichprobe nach 2,2 Sekunden ansprechbar und die gespeicherte pCloud-Dateiliste erschien ohne erneute Anmeldung. [App- und Zeitbeleg](../evidence/windows-goal-local/parity-8b7b631-native.json) · [Regressionstest](../evidence/windows-goal-local/parity-8b7b631-cloud-restore-windows.xml)
+
+### WIN-20261210-07 · OneDrive-Vorabprüfung im Windows-Paket scheitert beim TLS-Start
+
+Das eingefrorene Minimalprogramm aus der zuerst verwendeten Python-Umgebung scheiterte beim Erzeugen des TLS-Kontexts mit `FileNotFoundError 2`. Mit der offiziellen Windows-Distribution von CPython 3.12.10 erreichte es Graph. Der reguläre Neubau mit dieser Umgebung und der neuen TLS-Paketprüfung aus `84c4ea3` bestand. Im entpackten Paket bestätigte die App den Papierkorbvorgang für eine synthetische OneDrive-Datei. Eine unabhängige Abfrage fand die Datei im aktiven Laufwerk nicht mehr. [Paketprüfung](../evidence/windows-goal-local/onedrive-recycle-final-package.json) · [Live-Nachweis](../evidence/windows-goal-local/onedrive-recycle-final-live.json)
+
+### WIN-20261210-08 · Startmeldung benennt beschädigte Wiederherstellungsdaten nicht
+
+Bei einer beschädigten Kopierwarteschlange zeigte Windows nur den SQLite-Fehler. Bei einer beschädigten Historie erschien nur der JSON-Parserfehler. Commit `b947691` benennt die betroffene Dateiart und weist auf die Wiederherstellung aus einer intakten Sicherung hin. Drei gezielte Startvarianten reproduzierten die frühere Meldung und bestanden nach der Korrektur. Die neue EXE wurde aus dem regulär gebauten ZIP entpackt und mit beiden beschädigten Profilkopien sowie einer intakten Sicherungskopie gestartet. Die Testdaten blieben unverändert. [Regression vorher](../evidence/windows-goal-local/rec-12-diagnostic-before.xml) · [Regression nachher](../evidence/windows-goal-local/rec-12-diagnostic-after.xml) · [Nativer Nachtest](../evidence/windows-goal-local/rec-12-native-corrupt-journals-b947691.json)
+
+### WIN-20261210-09 · Öffnen mit weist den Windows-Programmverweis von Paint ab
+
+Der bisherige Dialog in `b947691` konnte den Programmverweis einer installierten Windows-App nicht öffnen. `a458eb5` stellt die native Windows-App-Auswahl wieder her. `c66626b` ordnet ihr das aufrufende OpenCommander-Fenster zu, damit sie sichtbar über der App erscheint. Im entpackten Paket bot Windows Paint für das tatsächlich angeklickte PNG an. Fünf gezielte Windows-Regressionen bestätigten den Aufruf, die Pfadübergabe, den Abbruch und die Fehlerbehandlung. Der sichtbare Start von Paint nach der Bestätigung steht aus. [Regressionen](../evidence/windows-goal-local/file-10-owned-picker-regressions.xml) · [Nativer Teilbeleg](../evidence/windows-goal-local/file-10-native-picker-partial-c66626b.json)
+
+### WIN-20261211-01 · Statusleiste meldet Fortsetzen eines wartenden Auftrags
+
+Beim erneuten Start eines Auftrags hinter einer Pfadsperre meldete die Karte korrekt Warten, während die Statusleiste Fortsetzen anzeigte. Jetzt zeigt die Statusleiste den aktuellen Kartentext. Im Windows-Test-ZIP `c9fce4c9313c` nannten beide Anzeigen dieselbe Pfadsperre. [Nativer Nachtest](../evidence/windows-goal-local/job-05-native-corrected-reservation-status.json) · [Vorher](../evidence/windows-goal-local/job-05-status-before.xml) · [Nachher](../evidence/windows-goal-local/job-05-status-after.xml)
+
+### WIN-20261211-02 · Aktive Kopie zeigt bei Stillstand weiter eine Restzeit
+
+Nach mehreren Sekunden ohne neue Bytes berechnete die Karte eine Restzeit aus dem bisherigen Durchschnitt. Seit der Korrektur zeigt die Karte nach fünf Sekunden ohne neue Bytes die Restzeit als unbekannt an. Beim nächsten Fortschritt wird sie neu geschätzt. [Repro vor der Korrektur](../evidence/windows-goal-local/job-02-stalled-eta-before.xml) · [Regression nach der Korrektur](../evidence/windows-goal-local/job-02-stalled-eta-after.xml)
+
+### WIN-20261211-03 · WebDAV-Kopie bei externem VFS-Schreibcache bleibt im Zwischenordner
+
+Im Vergleichslauf mit einem externen WinFsp-Mount und rclone `--vfs-cache-mode writes --vfs-write-back 0s` war die nummerierte Kopie in der App sichtbar. Die App meldete «Cloud sync unverified». Der direkte WebDAV-Abruf fand am endgültigen Pfad keine Kopie. Auf dem Server lag der vollständige Inhalt im Zwischenordner, und rclone meldete einen nicht leeren Zwischenordner. Der Befund für extern gepufferte WebDAV-Mounts ist offen. Mit dem standardmässigen Mount ohne Schreibcache bestätigte der Server beide Kopien unter ihrem endgültigen Namen. [Serverantworten, Prüfsummen und Bildschirmaufnahmen](../evidence/windows-goal-local/file-07-native-webdav-conflict-and-server-sha256.json)
+
+#### Nachtest für Verschieben mit F6
+
+Im bisherigen Paket entfernte F6 bei diesem externen Mount die lokale synthetische Quelle. Die App zeigte «Cloud sync unverified». Das Serverprotokoll belegt, dass der Upload in den Zwischenordner begonnen hatte, bevor rclone die Datei im Cache an den endgültigen Pfad umbenannte. Der Upload endete unter dem alten Zwischenpfad, und der Server führte keinen endgültigen Dateinamen. Die Korrektur schützt in diesem Fall die Quelle. Ein gestarteter Auftrag bleibt mit konkreter Meldung im Journal. Nach erneutem Einbinden ohne Schreibcache konnte derselbe Auftrag fortgesetzt werden. Eine direkte Serverabfrage bestätigte den endgültigen Namen und dieselbe SHA-256-Prüfsumme, die beiden vorhandenen Serverdateien blieben erhalten. Der Nachtest des korrigierten Quellcodes lief mit WinFsp unter Windows. Das eingefrorene Windows-Paket mit dieser Korrektur und die Ursache beim gepufferten Kopieren bleiben offen. [Windows-Engine, Serverabrufe und Ablaufprotokoll](../evidence/windows-goal-local/webdav-vfs-move-source-retention.json) · [Sieben Regressionstests](../evidence/windows-goal-local/webdav-vfs-move-source-retention.xml)
+
+#### Nachtest im regulären Windows-Paket
+
+Das ZIP `f23bf839780e` enthält die Schutzkorrektur. Der native F6-Auftrag blieb bei aktivem externem Schreibcache mit unveränderter Quelle und unverändertem Serverbestand stehen. Ein Neustart und erneutes Einbinden ohne Schreibcache ermöglichten die Fortsetzung aus demselben Journal. Der Server bestätigte den endgültigen Dateinamen und die SHA-256-Prüfsumme. Die Veröffentlichung bei gepuffertem Kopieren bleibt offen. [Paketprüfung, Serverabgleich und Bildschirmaufnahmen](../evidence/windows-goal-local/webdav-vfs-move-packaged-retest.json)
+
+### WIN-20261211-04 · Rückgängig verweigert die unveränderte WebDAV-Zieldatei
+
+Nach erfolgreichem Verschieben und direktem WebDAV-Abgleich meldete Rückgängig eine geänderte oder nicht verifizierbare Zieldatei. Der direkte Serverabruf und der WinFsp-Pfad lieferten weiterhin dieselbe SHA-256-Prüfsumme. Die App hatte im Verlauf einen anderen Dateifingerabdruck gespeichert und liess sowohl den Serverinhalt als auch den Verlauf unangetastet. Die genaue Ursache des abweichenden Dateifingerabdrucks ist offen. [Paketprüfung, Serverabgleich und Bildschirmaufnahmen](../evidence/windows-goal-local/webdav-vfs-move-packaged-retest.json)
+
+#### Korrektur und Nachtest unter Windows
+
+WinFsp lieferte zunächst einen zwischengespeicherten Zeitstempel mit Nachkommastellen. Nach der WebDAV-Aktualisierung meldete derselbe Mount dieselbe Sekunde ohne Nachkommastellen. Neue Nachweise für erkannte WebDAV-Mounts vergleichen den Zeitstempel mit Sekundengenauigkeit und prüfen weiterhin Dateiinhalte sowie Mount. Im regulären Windows-Paket stellte Rückgängig die Quelldatei nach einem App-Neustart mit identischer SHA-256-Prüfsumme wieder her. Die neue Zieldatei war anschliessend direkt auf dem Server nicht mehr vorhanden, die zwei vorhandenen Dateien blieben unverändert. Bereits gespeicherte Nachweise behalten ihr bisheriges Format. [Zeitstempelvergleich vor und nach der Korrektur](../evidence/windows-goal-local/webdav-undo-precision-windows-source.json) · [Paket, direkte Serverabfragen und Bildschirmaufnahmen](../evidence/windows-goal-local/webdav-undo-precision-packaged-retest.json)
+
+### Nachtest zu WIN-20261211-03 · Gepufferte WebDAV-Kopien werden nach Upload veröffentlicht
+
+Die Warteschlange prüft bei einem erkannten rclone-Schreibcache vor dem Umbenennen, ob alle Staging-Dateien vom Cache als hochgeladen gemeldet sind. Ist der Upload-Status nicht feststellbar, bleibt der Auftrag samt Staging zur erneuten Prüfung gespeichert. Im Windows-ZIP `0e612ef0345b` zeigt das rclone-Protokoll bei vier Sekunden Schreibverzögerung für alle vier Dateien zuerst den vollständigen Upload und danach die Umbenennung. Direkte Serverabrufe bestätigten die nummerierte Kopie, den Ordner mit Unterordner, die leere Datei und alle SHA-256-Werte. Die Kontrollobjekte blieben unverändert. Der Synchronisationsstatus externer Mounts bleibt in der App als unbestätigt gekennzeichnet. [Paketbeleg, rclone-Protokoll und direkte Serverabfragen](../evidence/windows-goal-local/webdav-writeback-publication-packaged-retest.json)
+
+### WIN-20261211-05 · Fortsetzen einer geprüften WinFsp-Teildatei blockiert
+
+Der alte Build meldete bei einem WebDAV-Mount ohne VFS-Cache «Zwischenstand geändert». Nach Schliessen des Handles und Aktualisierung des WinFsp-Verzeichniscaches änderte sich die Mount-Datei-ID bei gleichem Inhalt, gleicher Grösse und gleicher Zeitmarke. Windows prüft und entfernt den verifizierten Zwischenstand jetzt mit offenem Prüfhandle und erzeugt nur die unvollständige Datei neu. Das korrigierte Paket setzte den ursprünglichen Auftrag fort. Die fertige Datei behielt ihre Server-ID samt SHA-256. [Paketbeleg](../evidence/windows-goal-local/rec-05-packaged-retest.json)
+
+### WIN-20261211-06 · rclone.conf behält alte NTFS-Leseberechtigung
+
+Ein Testprofil mit einem expliziten Leserecht für «Jeder» behielt dieses Recht in der Dateizugriffsliste, obwohl der Ordner geschützt war. Der Windows-Start und die Online-Konfiguration schützen jetzt Ordner und Datei über geöffnete Handles. Das reguläre Paket migrierte die Berechtigungen, erhielt den Inhalt und liess die Zugriffsrechte eines unabhängigen Unterordners unverändert. [Paketmigration](../evidence/windows-goal-local/safe-01-package-acl-migration.json)
+
+### WIN-20261211-07 · Späte Metadaten überschreiben die Ordnergrösse
+
+Ein kontrolliert verzögerter Eigenschaftenabruf überschrieb ein bereits angezeigtes Grössenresultat. Der Dialog hält beide Ergebnisse jetzt getrennt vor und zeigt den neuen Grössenstatus direkt an. Zwei Regressionen bestätigen, dass Berechnungsergebnis und Timeout bei der späteren Aktualisierung sichtbar bleiben. [Regressionen](../evidence/windows-goal-local/prop-03-windows-properties-regressions.xml)
+
+### WIN-20261211-08 · Eigenschaftendialog ragt bei hoher Skalierung aus der Arbeitsfläche
+
+Bei 1366 × 768 Pixeln und 200 % war der Dialog vor der Korrektur 720 logische Pixel hoch, die Arbeitsfläche nur 384. Der Dialog verwendet jetzt die vorhandene qt-basierte Begrenzung auf seine Bildschirmarbeitsfläche. Rahmen und Schliessen-Schaltfläche lagen in allen getesteten Kombinationen innerhalb der Arbeitsfläche. [Bildschirmmatrix](../evidence/windows-goal-local/prop-01-02-03-windows-properties-matrix.json)
+
+### WIN-20261211-09 · Kopfzeile und Dialoge überschreiten kleine Windows-Arbeitsflächen
+
+Bei 1366×768 und 200 % begrenzten die Mindestgrössen die Anpassung des Hauptfensters. Für schmale Fenster nutzt die Kopfzeile bei ausreichender Höhe zwei Zeilen. Auf kurzen Arbeitsflächen bleiben die Bedienfelder in einer Zeile erreichbar. Die Einstellungen umbrechen Hinweise und verwenden kürzere Beschriftungen bei wenig Platz. Hilfe und Vorschauen passen sich beim Öffnen der verfügbaren Fläche an. [Nachtest in sechs Konfigurationen](../evidence/windows-goal-local/prop-04-05-06-07-windows-keyboard-and-layout.json)
+
+### WIN-20261211-10 · Cloud-Speicherlimit ohne passenden Handlungshinweis
+
+HTTP 507 zeigte vorher einen allgemeinen Cloud-Fehler. Storage-Quota-Texte konnten als Anfragelimit erscheinen. Die Klassifizierung fordert bei vollem Speicher jetzt zum Freigeben von Platz auf und reicht keine Rohmeldung durch. Ein echter 507 des isolierten WebDAV-Adapters bestätigte den Hinweis in beiden Designs. [Testmatrix](../evidence/windows-goal-local/prop-08-windows-error-theme-matrix.json)
+
+### WIN-20261211-11 · Ordnervergleich am WinFsp-Wurzelpfad blockiert oder meldet unveränderte Datei als nicht lesbar
+
+Windows meldet einen WinFsp-Verzeichnismount als Junction. OpenCommander prüft jetzt laufenden rclone-Mount und Dateisystem, bevor der Vergleich ihn als Wurzel akzeptiert. Beim Inhaltsvergleich bleiben die Handles während der Pfad- und Identitätsprüfung offen. Ein erneuter Vergleich nach dem Abbruch meldete identische und abweichende Dateien korrekt. [WinFsp-Nachtest](../evidence/windows-goal-local/tools-04-native-windows-cloud-compare-cancel.json)
+
+### WIN-20261211-12 · Lokale Windows-Ordner mit 20.001 Einträgen werden langsam eingelesen
+
+Die lokale Dateisuche fragt unter Windows keine DOS-Kurznamen mehr an. Der unabhängige Abgleich bestätigte identische Metadaten und reduzierte die Auflistung von rund 5,1 s auf 95–126 ms. Der Zeitgrenzwert für den gesamten nativen Desktop-Ablauf bleibt in SAFE-04 offen. [Messwerte](../evidence/windows-goal-local/safe-04-native-windows-directory-enumeration.json)
+
+### WIN-20261211-13 · Vorschau meldet Timeout erst nach Ende des Windows-Lesezugriffs
+
+Bei 39 Sekunden stand weiterhin der Ladehinweis in der Vorschau. Der Worker wartete auf das Ende des blockierten Helpers. Die Vorschau setzt nun ihr eigenes 30-Sekunden-Leerlauflimit, räumt beim Abbruch die Bedienelemente auf und ignoriert späte Ergebnisse. Der Hintergrundprozess bleibt für die Bereinigung verantwortlich. [Belege](../evidence/windows-goal-local/cloud-06-07-and-media-09-windows-idle-and-concurrent-listing.json)
+
+### WIN-20261211-14 · Gemeinsame Cloud-Liste scheitert beim Öffnen der Backend-Konfiguration
+
+Parallele Dateibereiche konkurrierten vor dem Zusammenführen ihrer Abfragen beim schreibenden Öffnen derselben rclone-Konfiguration. Windows zeigte WinError 32. Die Listenabfrage ermittelt jetzt den Pfad ohne Dateizugriff. Die Vorbereitung und ACL-Prüfung bleiben beim Start und Verbindungsaufbau. [Belege](../evidence/windows-goal-local/cloud-06-07-and-media-09-windows-idle-and-concurrent-listing.json)
+
+### WIN-20261211-15 · Externer WinFsp-Mount beim Start als lokal eingestuft
+
+Ein Fenster, das direkt auf einem externen WinFsp-Verzeichnis startete, konnte die lokale Bilddekodierung aufrufen, bevor die Hintergrundsuche das Laufwerk registriert hatte. Windows registriert passende aktive Mounts bei der Wiederherstellung der Dateibereiche. Erkennt die laufende Suche einen neuen Mount, entfernt der Dateibereich den lokalen Dateiwächter und lädt die Online-Liste. Die Grössenprüfung greift auch bei vorhandenen Miniaturen im Cache. [Testbelege](../evidence/windows-goal-local/media-09-external-winfsp-startup.json)
+
+### WIN-20261211-16 · Tief verschachtelter Ordner bleibt seitlich ausserhalb des sichtbaren Bereichs
+
+Bei schmalem Ordnerbaum konnte Qt vertikal zur richtigen Zeile springen, während die Einrückung den gesamten Namen rechts aus dem Fenster schob. Die Ansicht richtet beim Scrollen die horizontale Position am tatsächlichen Namensrechteck aus. Der nachgestellte Ziehvorgang klappte danach den richtigen Ordner auf. [Testbelege](../evidence/windows-goal-local/nav-02-deep-tree-hover-20261211.json)
+
+### WIN-20261211-17 · TAR-Sonderdatei wird als ZIP-Eintrag bezeichnet
+
+FIFO, Zeichen- und Blockgeräte werden beim Entpacken eines TAR vor der Ausgabe abgewiesen. Die gemeinsame Fehlermeldung nennt dabei ZIP. Die Abweichung betrifft den Text. [Testbeleg](../evidence/windows-goal-local/arch-06-native-windows-size-and-special-types-20261211.json)
+
+WIN-20261211-17 ist korrigiert und im nativen Wiederholungslauf bestätigt. [Testbelege](../evidence/windows-goal-local/arch-06-native-windows-archive-message-fixed-20261211.json)
+
+### WIN-20261211-18 · Zwei Windows-Pfade konnten auf denselben Quellordner zeigen
+
+Der Hauptpfad und eine NTFS-Junction zu ihm können denselben Zielordner bezeichnen. Der Validator prüft hierfür aufgelöste Elternpfade vor der Planung und vor der Wiederaufnahme. Bei einer Überschneidung bleiben Quelle und Ziel unverändert und der Auftrag zeigt den Grund. [Testbelege](../evidence/windows-goal-local/file-09-windows-alias-containment-native-20261211.json)
+
+### WIN-20261211-19 · Kopierbefehl startet in leerem Cloud-Ziel nicht
+
+WinFsp kann ERROR_FILE_NOT_FOUND liefern, wenn der Ordner existiert und keine Einträge enthält. OpenCommander zeigte dies bisher als fehlendes Ziel. Der Windows-Helfer prüft jetzt den Ordner, bevor er den Sonderfall als leere Liste behandelt. Fehlende Ziele bleiben Fehler. [Testbelege](../evidence/windows-goal-local/cloud-03-empty-target-f5-fix-and-d1-progress-20261211.json)
+
+### WIN-20261213-01 · Cloud-Kopie abgeschlossen, Rückgängig ohne Prüfnachweis
+
+Beim echten Dropbox-zu-Google-Drive-Transfer aus der EXE b7be091 stimmten beide Anbieterdateien, doch die Historie enthielt keinen Prüfnachweis für das veröffentlichte Ziel. «Rückgängig» blieb gesperrt. Der spätere getrennte WinFsp-Lesetest lieferte zwei gleiche Fingerabdrücke. Commit `67d4431` hält Kopien an direkte Cloud-Ziele bis zum gegen das Journal geprüften Fingerabdruck offen. Bei einem vorübergehenden Fehler prüft «Fortsetzen» das bestehende Ziel, bevor die App den Abschluss speichert. Die gezielte Windows-Regression bestand. Der vollständige Live-Nachtest in der korrigierten EXE läuft. [Fehlerbeleg](../evidence/windows-goal-local/dropbox-drive-packaged-undo-failure-b7be091.json)
