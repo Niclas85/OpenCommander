@@ -1,0 +1,144 @@
+{
+  "case": "REG-CLOUD-26",
+  "package": {
+    "commit": "d9964ff",
+    "files": 677,
+    "zip_sha256": "30840364246f99aad1f4e9ce65283815813bc864b9f7ce062d021f92b7590896",
+    "zip_bytes": 115284114,
+    "exe_sha256": "7a077862cbadc88cf20e9809e67fb49f8db48c177c62b2839cbf122555ebe36b",
+    "manifest_sha256": "304c5c9444648a2aabc6abc7e9f9083f70fe0592c86bb0517815f1bcfb58d99e"
+  },
+  "tested_directions": {
+    "drive": {
+      "direction": [
+        "drive",
+        "dropbox"
+      ],
+      "native_qt": true,
+      "same_frozen_code": true,
+      "product": "d9964ff",
+      "interrupted_before_queue_removal": true,
+      "crash_state": {
+        "history": [],
+        "pending_discard": false,
+        "root_state": "published"
+      },
+      "source_unchanged_before_resume": true,
+      "source_unchanged_after_resume": true,
+      "target_same_public_ids_and_hashes_after_resume": true,
+      "unicode_files_and_empty_folder_verified": true,
+      "equal_bytes_distinct_folder_ids": true,
+      "conflict": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "error": "Veröffentlichter Online-Ordner wurde geändert / Published cloud folder changed",
+        "persisted_discard": true,
+        "title": "Move · qa-cloud26-tree · Cancellation pending · cleanup required"
+      },
+      "source_and_substitute_unchanged_while_blocked": true,
+      "substitute_preserved_after_undo": true,
+      "undo_restored_only_target": true,
+      "original_source_and_replaced_target_ids_and_sha256_verified": true,
+      "final": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud26-tree · Completed",
+        "confirmed_original_operation_id": true
+      }
+    },
+    "dropbox": {
+      "direction": [
+        "dropbox",
+        "drive"
+      ],
+      "native_qt": true,
+      "same_frozen_code": true,
+      "product": "d9964ff",
+      "interrupted_before_queue_removal": true,
+      "crash_state": {
+        "history": [],
+        "pending_discard": false,
+        "root_state": "published"
+      },
+      "source_unchanged_before_resume": true,
+      "source_unchanged_after_resume": true,
+      "target_same_public_ids_and_hashes_after_resume": true,
+      "unicode_files_and_empty_folder_verified": true,
+      "equal_bytes_distinct_folder_ids": true,
+      "conflict": {
+        "automatic_restart": true,
+        "actual_exe": true,
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "persisted_discard": true,
+        "error": "Veröffentlichter Online-Ordner wurde geändert / Published cloud folder changed"
+      },
+      "source_and_substitute_unchanged_while_blocked": true,
+      "substitute_preserved_after_undo": true,
+      "undo_restored_only_target": true,
+      "original_source_and_replaced_target_ids_and_sha256_verified": true,
+      "final": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud26-tree · Completed",
+        "confirmed_original_operation_id": true
+      }
+    }
+  },
+  "screenshots": [
+    "reg-cloud-26-live-replaced-target-d9964ff-drive-blocked.png",
+    "reg-cloud-26-live-replaced-target-d9964ff-drive-completed.png",
+    "reg-cloud-26-live-replaced-target-d9964ff-dropbox-completed.png",
+    "reg-cloud-26-live-replaced-target-d9964ff-verification-status-de.png"
+  ],
+  "verification_ui": {
+    "package": {
+      "commit": "e714670",
+      "files": 677,
+      "zip_sha256": "892ed697be6d66ef7bc2e0764f21c8d609e8dec938e8a4440e247761677eb4d9",
+      "zip_bytes": 115284572,
+      "exe_sha256": "1ed18a1136e203dad46af49da9518405b747babf938022e35f33500956ea24f3",
+      "manifest_sha256": "2de021436d9b7ce2d702decf13cc297abb09348e0b36ae93d46d746f53036bf4"
+    },
+    "native_exe_fixture": "Persisted blocked cloud-verification job",
+    "title_observed": "Abbruch ausstehend · Prüfung erforderlich",
+    "action_observed": "Prüfung fortsetzen",
+    "stored_job_unchanged_after_close": true,
+    "automated_tests_passed": 10,
+    "tested_languages": [
+      "de",
+      "en"
+    ]
+  },
+  "test_procedure": "In each direction, forced the first process to exit after publication and before any Cancel request or durable history entry. The replacement folder was created from identical bytes, with separate provider IDs. Verified contents independently of the Windows app after each step.",
+  "native_exe_scope": "The Dropbox-to-Drive cancellation was triggered and its blocking status observed in the unpacked Windows executable. The remaining stages used native Qt with the packaged code bytecode-verified.",
+  "cleanup": "Only the two isolated QA provider directories were modified. The original account configuration was unchanged."
+}
