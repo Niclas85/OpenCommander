@@ -1,0 +1,89 @@
+{
+  "case": "REG-REMOTE-01",
+  "baseline_product_commit": "23e3a7e",
+  "baseline": {
+    "exe_sha256": "148bf93fd8f3ad640bf78a334130c83aead4a47ef3c5233bd8245bc55ee7a6b1",
+    "packaged_modules_matched": true,
+    "server_rename_then_socket_dropped": true,
+    "backing_source_moved_once": true,
+    "retained_payload_sha256": "203355ea4f373832a98e8f4e931a424c31c0949b3ce60423b784a64a75e42d00",
+    "failure_returned": {
+      "windows_error": 1117,
+      "errno": 22,
+      "type": "OSError"
+    },
+    "history_entries": 0
+  },
+  "package": {
+    "commit": "0160a73",
+    "files": 677,
+    "zip_sha256": "126be1ac9f891415ca80988ada5cb6cbdc93abdd84924327ab837c61b0802c37",
+    "zip_bytes": 115263333,
+    "exe_sha256": "a000f32e2cd0f3ca72620975248b820eca02095793e2e90a4644237afbdd458a",
+    "manifest_sha256": "da1f60ca360ae73d4b9573920a612c04cc3eb4460c9aa726af7923479ac3492d"
+  },
+  "sftp_immediate_reconnect": {
+    "exe_sha256": "a000f32e2cd0f3ca72620975248b820eca02095793e2e90a4644237afbdd458a",
+    "packaged_modules_matched": true,
+    "server_rename_then_socket_dropped": true,
+    "backing_source_moved_once": true,
+    "retained_payload_sha256": "203355ea4f373832a98e8f4e931a424c31c0949b3ce60423b784a64a75e42d00",
+    "failure_returned": null,
+    "history_entries": 1,
+    "restored_after_process_restart": true,
+    "occupied_source_collision_retained_both": true,
+    "history_empty_after_undo": true,
+    "exactly_one_server_restore": true
+  },
+  "sftp_delayed_reconnect": {
+    "exe_sha256": "a000f32e2cd0f3ca72620975248b820eca02095793e2e90a4644237afbdd458a",
+    "packaged_modules_matched": true,
+    "server_rename_then_socket_dropped": true,
+    "backing_source_moved_once": true,
+    "retained_payload_sha256": "203355ea4f373832a98e8f4e931a424c31c0949b3ce60423b784a64a75e42d00",
+    "failure_returned": {
+      "windows_error": null,
+      "errno": null,
+      "type": "SafetyError"
+    },
+    "history_entries": 1,
+    "journal_survived_unavailable_server": true,
+    "package_matched_windows_qt_reopened_mount_and_reconciled_original_history_id": true,
+    "restored_after_process_restart": true,
+    "occupied_source_collision_retained_both": true,
+    "history_empty_after_undo": true,
+    "exactly_one_server_restore": true
+  },
+  "ftp_and_ftps": {
+    "exe_sha256": "a000f32e2cd0f3ca72620975248b820eca02095793e2e90a4644237afbdd458a",
+    "cases": {
+      "ftp": {
+        "drop_occurred_after_server_rename": true,
+        "one_history_entry": true,
+        "undo_after_new_process": true,
+        "occupied_path_preserved_both": true,
+        "measured_sha256": "3ffe9ddf0d4419592afcda16bf5c235d760783965189b2a7844a27cf0a0bb8b1",
+        "tls_version": null
+      },
+      "ftps": {
+        "drop_occurred_after_server_rename": true,
+        "one_history_entry": true,
+        "undo_after_new_process": true,
+        "occupied_path_preserved_both": true,
+        "measured_sha256": "3ffe9ddf0d4419592afcda16bf5c235d760783965189b2a7844a27cf0a0bb8b1",
+        "tls_version": "TLSv1.3"
+      }
+    }
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "windows_targeted_tests": 74,
+  "linux_wsl_copy_and_cleanup_passed": true,
+  "isolated_sftp_host_key": "Native Windows Qt process with EXE-matched modules and a dedicated SSH home"
+}
