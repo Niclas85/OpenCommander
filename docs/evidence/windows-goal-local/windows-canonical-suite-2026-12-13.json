@@ -29,5 +29,15 @@
   },
   "junit_sha256": "9cc03ccaff80d9f57c403de2285e3de3dc32e6898d273fa34d62f5a3adf155cb",
   "isolated_conflict_cases": "cancel, replace, keep: jeweils bestanden. Die beiden Zeitüberschreitungen im Gesamtlauf bleiben separat offen.",
-  "current_ntfs_targeted_suite": "142 bestanden, 0 fehlgeschlagen, 5 wegen fehlender Symlink-Rechte übersprungen."
+  "current_ntfs_targeted_suite": "142 bestanden, 0 fehlgeschlagen, 5 wegen fehlender Symlink-Rechte übersprungen.",
+  "d0869f6_window_conflict_followup": {
+    "passed": 8,
+    "failed": 0,
+    "includes": [
+      "cancel",
+      "replace",
+      "keep"
+    ],
+    "junit_sha256": "5089970bff506cf729e36d6ea2f841c73dc377693510cb1aa6e29e1e57fc4b68"
+  }
 }
