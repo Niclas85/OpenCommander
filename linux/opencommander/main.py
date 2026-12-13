@@ -202,7 +202,9 @@ def main():
                 else:
                     print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, ZIP/TAR/7z, external Drive menu and persisted copy pause/resume')
                 if args.smoke_report:
+                    handle = window.windowHandle()
                     args.smoke_report.write_text(json.dumps(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
+                        qt_platform=app.platformName(), window_exposed=handle is not None and handle.isExposed(),
                         image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],
                         gui_copy=smoke_copy['done'] and not smoke_copy['error'], localization=smoke_localization)), encoding='utf-8')
                 window.close()

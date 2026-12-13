@@ -94,14 +94,17 @@ if ! "$task_root/.venv/bin/python" "$task_root/../release/linux/check-package.py
 fi
 cat "$task_check_dir/audit.json"
 
-# Test the same archive that users will extract, with no dependency on its
-# original dist location. Failed candidates never replace an existing package.
+# Test the archive that users will extract. Keep an app-only screenshot
+# whose digest can be checked against the report for this exact package.
 mkdir "$task_check_dir/extracted"
 tar -xzf "$task_candidate" -C "$task_check_dir/extracted"
-QT_QPA_PLATFORM=offscreen timeout -k 5s 90s "$task_check_dir/extracted/opencommander/opencommander" \
-    --smoke-test --smoke-report "$task_check_dir/smoke.json"
+task_qpa=${OPENCOMMANDER_SMOKE_QPA_PLATFORM:-offscreen}
+QT_QPA_PLATFORM="$task_qpa" timeout -k 5s 90s "$task_check_dir/extracted/opencommander/opencommander" \
+    --smoke-test --smoke-report "$task_check_dir/smoke.json" --screenshot "$task_check_dir/app-window.png"
 task_report_name="OpenCommander-linux-$task_machine.verification.json"
-"$task_root/.venv/bin/python" - "$task_check_dir" "$task_report_name" "$task_machine" <<'PY'
+task_screenshot_name="OpenCommander-linux-$task_machine.app-window.png"
+"$task_root/.venv/bin/python" - "$task_check_dir" "$task_report_name" "$task_machine" "$task_qpa" "$task_screenshot_name" <<'PY'
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -109,13 +112,19 @@ import sys
 directory = Path(sys.argv[1])
 audit = json.loads((directory / 'audit.json').read_text(encoding='utf-8'))
 smoke = json.loads((directory / 'smoke.json').read_text(encoding='utf-8'))
-if smoke.get('platform') != 'Linux' or any(smoke.get(key) is not True
-                                           for key in ('ok', 'image', 'download', 'gui_copy')):
+checks = ('ok', 'image', 'download', 'gui_copy', 'localization', 'window_exposed')
+if (smoke.get('platform') != 'Linux' or smoke.get('qt_platform') != sys.argv[4]
+        or any(smoke.get(key) is not True for key in checks)):
     raise SystemExit('Extracted package did not confirm the Linux smoke checks.')
-report = {**audit, 'architecture': sys.argv[3], 'extracted_package_smoke': smoke}
+screenshot = (directory / 'app-window.png').read_bytes()
+if not screenshot.startswith(b'\x89PNG\r\n\x1a\n'):
+    raise SystemExit('Extracted package did not produce a PNG of its app window.')
+report = {**audit, 'architecture': sys.argv[3], 'extracted_package_smoke': smoke,
+          'app_window_screenshot': {'file': sys.argv[5], 'sha256': hashlib.sha256(screenshot).hexdigest()}}
 (directory / sys.argv[2]).write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
 PY
 mv -f "$task_candidate" "$task_artifacts/$task_archive_name"
 mv -f "$task_check_dir/$task_report_name" "$task_artifacts/$task_report_name"
+mv -f "$task_check_dir/app-window.png" "$task_artifacts/$task_screenshot_name"
 (cd "$task_artifacts"; sha256sum OpenCommander-linux-*.tar.gz > SHA256SUMS)
 printf 'Linux application: %s\n' "$task_bundle/opencommander"

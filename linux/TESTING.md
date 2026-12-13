@@ -6,6 +6,14 @@ Die Anwendung liest die mitgelieferte Datei aus dem Paket. Beim
 App-Starttest wird die Sprache auf Französisch gewechselt und der Text der
 Kopierschaltfläche geprüft.
 
+Der Linux-CI-Build startet das entpackte Archiv unter X11 in einer
+virtuellen Anzeige. Der Prüfbericht erfasst das tatsächlich verwendete
+Qt-Plug-in und bestätigt, dass das Fenster angezeigt wurde. Er enthält die
+SHA-256-Prüfsummen des Pakets und der Aufnahme des App-Fensters. Die Aufnahme
+enthält ausschliesslich OpenCommander mit kleinen lokalen Testdateien.
+Die Abnahme mit Dateimanager, echter Hardware und persönlichen
+Cloud-Testkonten erfolgt weiterhin in einer Linux-Desktop-Sitzung.
+
 ## Zusammenführung mit parallelem Desktop-Stand am 28.10.2026
 
 Die Linux-Kopierkorrekturen mit dem inzwischen auf GitHub fortgeschrittenen

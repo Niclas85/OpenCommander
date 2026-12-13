@@ -13,8 +13,17 @@ import pytest
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='Linux build uses a POSIX shell and tools')
-@pytest.mark.parametrize('clients', [(), ('google',), ('onedrive',), ('dropbox',), ('google', 'onedrive', 'dropbox')])
-def test_linux_build_preserves_pinned_sources_when_embedding_oauth(tmp_path, clients):
+@pytest.mark.parametrize(('clients', 'qt_platform', 'actual_platform', 'exposed'), [
+    ((), 'offscreen', 'offscreen', True),
+    (('google',), 'offscreen', 'offscreen', True),
+    (('onedrive',), 'offscreen', 'offscreen', True),
+    (('dropbox',), 'offscreen', 'offscreen', True),
+    (('google', 'onedrive', 'dropbox'), 'xcb', 'xcb', True),
+    ((), 'xcb', 'offscreen', True),
+    ((), 'xcb', 'xcb', False),
+])
+def test_linux_build_preserves_pinned_sources_when_embedding_oauth(
+        tmp_path, clients, qt_platform, actual_platform, exposed):
     project = Path(__file__).resolve().parents[2]
     checkout = tmp_path / 'build checkout'
     linux = checkout / 'linux'
@@ -54,7 +63,8 @@ def test_linux_build_preserves_pinned_sources_when_embedding_oauth(tmp_path, cli
     script(tools / 'dpkg-deb', 'mkdir -p "$3/usr/share/doc/libxcb-cursor0"\ntouch "$3/usr/share/doc/libxcb-cursor0/copyright"')
 
     driver = tmp_path / 'build_driver.py'
-    driver.write_text('''import os
+    driver.write_text('''import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -82,8 +92,13 @@ elif args[:2] == ['-m', 'PyInstaller']:
                 target.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, target / source.name)
     launcher = bundle / 'opencommander'
-    report = '{"platform":"Linux","ok":true,"image":true,"download":true,"gui_copy":true}'
-    launcher.write_text(f'#!/usr/bin/env python3\\nimport sys\\nfrom pathlib import Path\\nPath(sys.argv[3]).write_text({report!r})\\n')
+    report = dict(platform='Linux', ok=True, image=True, download=True, gui_copy=True, localization=True,
+                  qt_platform=os.environ['OC_FIXTURE_QPA'], window_exposed=os.environ['OC_FIXTURE_EXPOSED'] == '1')
+    png = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082')
+    launcher.write_text(f'#!/usr/bin/env python3\\nimport os, sys\\nfrom pathlib import Path\\n'
+                        f'assert os.environ["QT_QPA_PLATFORM"] == {os.environ["OPENCOMMANDER_SMOKE_QPA_PLATFORM"]!r}\\n'
+                        f'Path(sys.argv[sys.argv.index("--smoke-report") + 1]).write_text({json.dumps(report)!r})\\n'
+                        f'Path(sys.argv[sys.argv.index("--screenshot") + 1]).write_bytes({png!r})\\n')
     launcher.chmod(0o755)
 else:
     os.execv(sys.executable, [sys.executable, *args])
@@ -94,7 +109,8 @@ else:
 
     env = {k: v for k, v in os.environ.items() if not k.startswith('OPENCOMMANDER_')}
     # Keep macOS tar from adding AppleDouble entries that Linux tar would not create.
-    env.update(PATH=os.pathsep.join((str(tools), env['PATH'])), OPENCOMMANDER_BUILD_COMMIT=commit, COPYFILE_DISABLE='1')
+    env.update(PATH=os.pathsep.join((str(tools), env['PATH'])), OPENCOMMANDER_BUILD_COMMIT=commit, COPYFILE_DISABLE='1',
+               OPENCOMMANDER_SMOKE_QPA_PLATFORM=qt_platform, OC_FIXTURE_QPA=actual_platform, OC_FIXTURE_EXPOSED=str(int(exposed)))
     fixtures = {
         'google': {'installed': {'client_id': 'fixture.apps.googleusercontent.com', 'client_secret': 'test-value'}},
         'onedrive': {'client_id': '12345678-1234-1234-1234-123456789abc', 'flow': 'pkce'},
@@ -104,15 +120,30 @@ else:
         path = tmp_path / f'{provider} input.json'
         path.write_text(json.dumps(fixtures[provider]))
         env[f'OPENCOMMANDER_{provider.upper()}_OAUTH_FILE'] = str(path)
-    result = subprocess.run(['sh', str(linux / 'build.sh')], env=env, cwd=checkout, capture_output=True, text=True, timeout=30)
-    assert result.returncode == 0, (result.stdout, result.stderr)
     artifacts = linux / 'artifacts'
     package = artifacts / 'OpenCommander-linux-x86_64.tar.gz'
-    report = json.loads((artifacts / 'OpenCommander-linux-x86_64.verification.json').read_text())
+    verification = artifacts / 'OpenCommander-linux-x86_64.verification.json'
+    screenshot = artifacts / 'OpenCommander-linux-x86_64.app-window.png'
+    checksums = artifacts / 'SHA256SUMS'
+    if qt_platform != actual_platform or not exposed:
+        artifacts.mkdir()
+        for path in (package, verification, screenshot, checksums):
+            path.write_bytes(b'previous validated artifact')
+    result = subprocess.run(['sh', str(linux / 'build.sh')], env=env, cwd=checkout, capture_output=True, text=True, timeout=30)
+    if qt_platform != actual_platform or not exposed:
+        assert result.returncode and 'did not confirm the Linux smoke checks' in result.stderr
+        assert all(path.read_bytes() == b'previous validated artifact'
+                   for path in (package, verification, screenshot, checksums))
+        return
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    report = json.loads(verification.read_text())
     assert report['source']['matches_commit'] and report['source']['commit'] == commit and not report['errors']
     assert {provider for provider, configured in report['publisher_clients'].items() if configured} == set(clients)
     digest = hashlib.sha256(package.read_bytes()).hexdigest()
-    assert report['sha256'] == digest == (artifacts / 'SHA256SUMS').read_text().split()[0]
+    assert report['sha256'] == digest == checksums.read_text().split()[0]
+    assert report['app_window_screenshot'] == dict(file=screenshot.name, sha256=hashlib.sha256(screenshot.read_bytes()).hexdigest())
+    assert report['extracted_package_smoke']['qt_platform'] == qt_platform
+    assert report['extracted_package_smoke']['window_exposed'] is True
 
 
 def test_linux_source_revision_pins_staged_and_bundled_source(tmp_path):

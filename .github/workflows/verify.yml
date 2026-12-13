@@ -65,15 +65,17 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install Qt and archive runtime libraries
-        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxcb-cursor0 libarchive13t64 ffmpeg xvfb xauth
       - run: python -m venv linux/.venv
       - run: linux/.venv/bin/python -m pip install -r linux/requirements-dev.txt
       - name: Install checksum-verified rclone test runtime
         run: linux/.venv/bin/python linux/tests/install_runtime.py >> "$GITHUB_PATH"
       - run: QT_QPA_PLATFORM=offscreen linux/.venv/bin/python -m pytest linux/tests -q --junitxml=linux/build/pytest.xml
-      - run: ./linux/build.sh
+      - name: Build and start the extracted package on X11
+        run: xvfb-run -a --server-args="-screen 0 1440x900x24" ./linux/build.sh
         env:
           OPENCOMMANDER_BUILD_COMMIT: ${{ github.sha }}
+          OPENCOMMANDER_SMOKE_QPA_PLATFORM: xcb
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -81,5 +83,6 @@ jobs:
           path: |
             linux/artifacts/OpenCommander-linux-x86_64.tar.gz
             linux/artifacts/OpenCommander-linux-x86_64.verification.json
+            linux/artifacts/OpenCommander-linux-x86_64.app-window.png
             linux/artifacts/SHA256SUMS
             linux/build/pytest.xml
