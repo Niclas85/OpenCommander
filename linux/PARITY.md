@@ -25,6 +25,16 @@ Linux-Paket des Paritätsbranches und die sichtbare Prüfung in einer
 Linux-Desktop-Sitzung stehen aus.
 [CI-Lauf vom 11. Dezember](https://github.com/Niclas85/OpenCommander/actions/runs/48740887461)
 
+Die Linux-Paketierung verwendet denselben gesicherten Quellstand für
+OAuth-Vorbereitung, PyInstaller und das Quellarchiv. Zuvor ersetzte eine
+Build-Schleife diesen Pfad beim Prüfen der optionalen OAuth-Dateien. Der
+Fehler trat in fünf Testvarianten mit und ohne bereitgestellte OAuth-Dateien
+auf. Nach der Korrektur bestanden 32 Prüfungen aus der Linux- und der
+gemeinsamen Windows-Quellsammlung auf dem Mac. Die Paketierungsfälle
+prüften das Archiv, den Commit, die enthaltenen Dateien und SHA-256.
+PyInstaller und der Programmstart verwendeten Testadapter. Der native
+Build und der Start des entpackten Linux-Pakets bleiben offen.
+
 Für Cloud-Sitzung und Neuanmeldung bestanden im Qt-Offscreen-Modus auf dem Mac
 51 gezielte Prüfungen der Linux-Testsammlung und dieselben 51 der gemeinsamen
 Windows-Testsammlung. Die Tests verwenden Testprofile und simulierte

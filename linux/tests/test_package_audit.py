@@ -1,9 +1,118 @@
+import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import shlex
+import shutil
 import subprocess
 import sys
 import tarfile
+
+import pytest
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Linux build uses a POSIX shell and tools')
+@pytest.mark.parametrize('clients', [(), ('google',), ('onedrive',), ('dropbox',), ('google', 'onedrive', 'dropbox')])
+def test_linux_build_preserves_pinned_sources_when_embedding_oauth(tmp_path, clients):
+    project = Path(__file__).resolve().parents[2]
+    checkout = tmp_path / 'build checkout'
+    linux = checkout / 'linux'
+    sources = linux / 'opencommander'
+    (sources / 'assets').mkdir(parents=True)
+    # A source asset must be visible to the freezer and identical in the source archive.
+    (sources / 'assets' / 'locale-test.json').write_text('{"label":"Ordner"}')
+    for name in ('launcher.py', 'requirements.txt', 'requirements-dev.txt', 'README.md', 'CHANGELOG.md',
+                 'PARITY.md', 'TESTING.md', 'THIRD-PARTY.md', 'install-local.sh'):
+        (linux / name).touch()
+    for name in ('__init__.py', 'media_fetch.py', 'path_probe.py', 'gio_bridge.py', 'transfer_store.py', 'secret_bridge.py'):
+        (sources / name).touch()
+    shutil.copyfile(project / 'linux/opencommander/public_oauth.py', sources / 'public_oauth.py')
+    shutil.copyfile(project / 'linux/build.sh', linux / 'build.sh')
+    for folder in ('linux/licenses', 'linux/docs/handbuch', 'linux/docs/testplan', 'docs', 'release/linux'):
+        (checkout / folder).mkdir(parents=True, exist_ok=True)
+    for name in ('LICENSE', 'release/linux/stage-source.py', 'release/linux/check-package.py',
+                 'docs/linux-abnahmefaelle.csv', 'docs/linux-mac-regressions-nachtest.csv'):
+        shutil.copyfile(project / name, checkout / name)
+
+    git = ['git', '-C', str(checkout)]
+    subprocess.run([*git, 'init', '-q'], check=True)
+    subprocess.run([*git, 'add', '.'], check=True)
+    subprocess.run([*git, '-c', 'user.name=Package Test', '-c', 'user.email=package-test@example.invalid',
+                    '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Build fixture'], check=True)
+    commit = subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip()
+
+    tools = tmp_path / 'bin'
+    tools.mkdir()
+
+    def script(path, body):
+        path.write_text('#!/bin/sh\nset -eu\n' + body + '\n')
+        path.chmod(0o755)
+
+    script(tools / 'uname', 'case "$1" in -s) echo Linux ;; -m) echo x86_64 ;; *) exit 1 ;; esac')
+    script(tools / 'apt-get', 'test "$1 $2" = "download libxcb-cursor0"\ntouch libxcb-cursor0_fixture.deb')
+    script(tools / 'dpkg-deb', 'mkdir -p "$3/usr/share/doc/libxcb-cursor0"\ntouch "$3/usr/share/doc/libxcb-cursor0/copyright"')
+
+    driver = tmp_path / 'build_driver.py'
+    driver.write_text('''import os
+from pathlib import Path
+import shutil
+import sys
+
+args = sys.argv[1:]
+if args[:2] == ['-m', 'pip']:
+    assert Path(args[-1]).is_file()
+elif args[:1] == ['-c']:
+    print('/native-library-fixture')
+elif args[:2] == ['-m', 'PyInstaller']:
+    staged = Path(args[args.index('--paths') + 1])
+    assert Path(args[-1]) == staged / 'launcher.py' and Path(args[-1]).is_file(), args[-1]
+    assert (staged / 'opencommander/assets/locale-test.json').is_file()
+    bundle = Path(args[args.index('--distpath') + 1]) / 'opencommander'
+    bundle.mkdir(parents=True)
+    for index, arg in enumerate(args):
+        if arg == '--add-data':
+            path, destination = args[index + 1].rsplit(':', 1)
+            source = Path(path)
+            target = bundle / '_internal' / destination
+            assert source.exists(), source
+            if source.is_dir():
+                shutil.copytree(source, target, dirs_exist_ok=True)
+            else:
+                target.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, target / source.name)
+    launcher = bundle / 'opencommander'
+    report = '{"platform":"Linux","ok":true,"image":true,"download":true,"gui_copy":true}'
+    launcher.write_text(f'#!/usr/bin/env python3\\nimport sys\\nfrom pathlib import Path\\nPath(sys.argv[3]).write_text({report!r})\\n')
+    launcher.chmod(0o755)
+else:
+    os.execv(sys.executable, [sys.executable, *args])
+''')
+    interpreter = linux / '.venv/bin/python'
+    interpreter.parent.mkdir(parents=True)
+    script(interpreter, f'exec {shlex.quote(sys.executable)} {shlex.quote(str(driver))} "$@"')
+
+    env = {k: v for k, v in os.environ.items() if not k.startswith('OPENCOMMANDER_')}
+    # Keep macOS tar from adding AppleDouble entries that Linux tar would not create.
+    env.update(PATH=os.pathsep.join((str(tools), env['PATH'])), OPENCOMMANDER_BUILD_COMMIT=commit, COPYFILE_DISABLE='1')
+    fixtures = {
+        'google': {'installed': {'client_id': 'fixture.apps.googleusercontent.com', 'client_secret': 'test-value'}},
+        'onedrive': {'client_id': '12345678-1234-1234-1234-123456789abc', 'flow': 'pkce'},
+        'dropbox': {'client_id': 'fixtureappkey123', 'flow': 'pkce'},
+    }
+    for provider in clients:
+        path = tmp_path / f'{provider} input.json'
+        path.write_text(json.dumps(fixtures[provider]))
+        env[f'OPENCOMMANDER_{provider.upper()}_OAUTH_FILE'] = str(path)
+    result = subprocess.run(['sh', str(linux / 'build.sh')], env=env, cwd=checkout, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    artifacts = linux / 'artifacts'
+    package = artifacts / 'OpenCommander-linux-x86_64.tar.gz'
+    report = json.loads((artifacts / 'OpenCommander-linux-x86_64.verification.json').read_text())
+    assert report['source']['matches_commit'] and report['source']['commit'] == commit and not report['errors']
+    assert {provider for provider, configured in report['publisher_clients'].items() if configured} == set(clients)
+    digest = hashlib.sha256(package.read_bytes()).hexdigest()
+    assert report['sha256'] == digest == (artifacts / 'SHA256SUMS').read_text().split()[0]
 
 
 def test_linux_source_revision_pins_staged_and_bundled_source(tmp_path):

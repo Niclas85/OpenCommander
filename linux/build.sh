@@ -40,13 +40,13 @@ if [ -n "${OPENCOMMANDER_GOOGLE_OAUTH_FILE:-}" ]; then
 fi
 for task_provider in onedrive dropbox; do
     case "$task_provider" in
-        onedrive) task_source=${OPENCOMMANDER_ONEDRIVE_OAUTH_FILE:-} ;;
-        dropbox) task_source=${OPENCOMMANDER_DROPBOX_OAUTH_FILE:-} ;;
+        onedrive) task_oauth_source=${OPENCOMMANDER_ONEDRIVE_OAUTH_FILE:-} ;;
+        dropbox) task_oauth_source=${OPENCOMMANDER_DROPBOX_OAUTH_FILE:-} ;;
     esac
-    if [ -n "$task_source" ]; then
+    if [ -n "$task_oauth_source" ]; then
         task_oauth="$task_work/public-oauth/$task_provider-oauth.json"
         PYTHONPATH="$task_source" PYTHONDONTWRITEBYTECODE=1 "$task_root/.venv/bin/python" -m opencommander.public_oauth \
-            "$task_provider" "$task_source" "$task_oauth"
+            "$task_provider" "$task_oauth_source" "$task_oauth"
         set -- "$@" --add-data "$task_oauth:opencommander/assets"
     fi
 done
