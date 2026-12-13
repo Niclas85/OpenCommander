@@ -265,14 +265,18 @@ class FileTable(QTableView):
         if icon is None:
             icon = self.pane.model.folder_icon if entries[0].directory else self.pane.model.file_icon
         from .file_drag import FileDrag
-        self.file_drag = FileDrag(self, entries, icon)
+        try:
+            self.file_drag = FileDrag(self, entries, icon)
+        except SafetyError as error:
+            self.pane.main.status.setText(str(error))
 
     def mouseMoveEvent(self, event):
         self.drag_position = event.globalPosition().toPoint()
         self.drag_modifiers = event.modifiers()
         super().mouseMoveEvent(event)
 
-    def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, archive=None, source_entries=None):
+    def export_drag(self, paths, preview, cursor, blocked_cursor, move, *, archive=None, source_entries=None,
+                    cloud_sources=None):
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(str(path)) for path in paths])
         drag = QDrag(self)
@@ -283,7 +287,7 @@ class FileTable(QTableView):
         drag.setDragCursor(cursor, Qt.MoveAction)
         drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
         state = dict(paths=tuple(paths), directory=None, move_default=move, move=False, binding=None,
-                     archive=archive, source_entries=source_entries)
+                     archive=archive, source_entries=source_entries, cloud_sources=cloud_sources)
         self.pane.main.native_file_drag = state
         try:
             result = drag.exec(Qt.CopyAction)
@@ -296,7 +300,7 @@ class FileTable(QTableView):
             else:
                 original = tuple(entry.path for entry in source_entries) if source_entries is not None else paths
                 self.pane.main.transfer(state['move'], original, state['directory'], drop=state['binding'],
-                                        source_entries=source_entries)
+                                        source_entries=source_entries, cloud_sources=cloud_sources)
             return False
         return result == Qt.CopyAction
 
@@ -1938,16 +1942,18 @@ class MainWindow(QMainWindow):
         move_default = native['move_default'] if native is not None else self.mode.currentData() == 'move'
         return native_offer(event, move_default, archive=native is not None and native['archive'] is not None)
 
-    def drop_files(self, paths, move, directory, *, source_entries=None):
+    def drop_files(self, paths, move, directory, *, source_entries=None, cloud_sources=None):
         from .transfer_store import capture_drop
         native = getattr(self, 'native_file_drag', None)
         reentry = native is not None and tuple(paths) == native['paths']
         if reentry:
             source_entries = native['source_entries']
+            cloud_sources = native['cloud_sources']
         if reentry and native['archive']:
             bound_paths = ()
         elif source_entries is not None:
-            bound_paths = (entry.path for entry in source_entries if not entry.google_native)
+            bound_paths = (entry.path for entry in source_entries
+                           if not entry.google_native and str(entry.path) not in (cloud_sources or {}))
         else:
             bound_paths = paths
         try:
@@ -1960,7 +1966,7 @@ class MainWindow(QMainWindow):
             native['move'] = move
             native['binding'] = binding
             return  # A native outbound drag re-entered; commit after exec ends.
-        self.transfer(move, paths, directory, drop=binding, source_entries=source_entries)
+        self.transfer(move, paths, directory, drop=binding, source_entries=source_entries, cloud_sources=cloud_sources)
 
     def drop_archive(self, selection, directory, *, drop=None):
         self.prepare_extraction(selection.path, directory, selection.members, expected=selection.stamp,

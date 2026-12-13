@@ -277,6 +277,20 @@ bestanden 297 gezielte Prüfungen der Linux-Sammlung und 240 Prüfungen der
 gemeinsamen Windows-Sammlung, mit sechs übersprungenen Fällen. Die
 Live-Abnahme am Linux-Paket steht aus.
 
+Das Ziehen aus direkten Cloud-Orten an andere Anwendungen bietet geprüfte
+Kopien mit ihren ursprünglichen Namen an. Dateien und ganze Ordner werden
+in einem temporären Arbeitsordner vorbereitet. Abbruch oder eine Änderung
+der gewählten Version verhindert die Übergabe. Wird die Ziehaktion innerhalb
+von OpenCommander beendet, verwendet die Warteschlange die ursprüngliche
+Cloud-Auswahl und prüft sie erneut. Beim Wechsel zu einer fremden Anwendung
+bleibt die Maustaste während der Vorbereitung gedrückt. Die Qt-Übergabe
+braucht die fertigen lokalen Datei-URLs, während die Mac-Version
+Finder-Dateiversprechen verwendet. FILE-13 enthält die sichtbare
+Nachprüfung am nativen Dateimanager. Die Qt-Quelltests simulieren die
+Anbieterantworten und den nativen Empfänger. Auf macOS bestanden 304 Tests
+der Linux-Sammlung und 247 Tests der gemeinsamen Windows-Sammlung. Sechs
+Fälle wurden dort übersprungen. Der Qt-Starttest bestand ebenfalls.
+
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
 prüften echte Testarchive die Dateigrösse, die Ordnerinhalte, TAR-Zeitstempel

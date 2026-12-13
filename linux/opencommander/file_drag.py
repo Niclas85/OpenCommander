@@ -151,16 +151,20 @@ class NativeDropHover(QObject):
 
 class FileDrag(QObject):
     def __init__(self, table, entries, icon):
-        from .google_documents import desktop_export_indices
+        from . import cloud_read, google_documents
 
+        main = table.pane.main
+        archive = (DraggedArchive(entries[0].path, tuple(entry.member for entry in entries),
+                                  entries[0].archive_stamp, entries[0].archive_view)
+                   if entries[0].member else None)
+        cloud_sources = {} if archive else cloud_read.transfer_versions(main, entries)
         super().__init__(table)
-        self.table, self.main = table, table.pane.main
+        self.table, self.main = table, main
         self.entries = tuple(entries)
         self.paths = tuple(entry.path for entry in entries)
-        self.archive = (DraggedArchive(entries[0].path, tuple(entry.member for entry in entries),
-                                       entries[0].archive_stamp, entries[0].archive_view)
-                        if entries[0].member else None)
-        self.drive_exports = desktop_export_indices(self.main, self.entries)
+        self.archive = archive
+        self.drive_exports = google_documents.desktop_export_indices(self.main, self.entries)
+        self.cloud_sources = cloud_sources
         self.export_cancel = threading.Event()
         self.export_pending = False
         self.prepared = None
@@ -336,7 +340,8 @@ class FileDrag(QObject):
             if self.archive:
                 self.main.drop_archive(self.archive, directory)
             else:
-                self.main.drop_files(self.paths, action == Qt.MoveAction, directory, source_entries=self.entries)
+                self.main.drop_files(self.paths, action == Qt.MoveAction, directory, source_entries=self.entries,
+                                     cloud_sources=self.cloud_sources)
 
     def export_native(self):
         # External consumers receive file URLs as a copy offer. The source
@@ -344,7 +349,7 @@ class FileDrag(QObject):
         if transfer_action(self.modifiers, self.move_default, archive=self.archive is not None) == Qt.IgnoreAction:
             self.cleanup()
             return
-        if (self.archive or self.drive_exports) and self.prepared is None:
+        if (self.archive or self.drive_exports or self.cloud_sources) and self.prepared is None:
             self.prepare_export()
             return
         cache, paths = self.prepared if self.prepared is not None else (None, self.paths)
@@ -352,15 +357,15 @@ class FileDrag(QObject):
         self.cleanup()
         external = self.table.export_drag(paths, self.previews['copy'], self.cursors['copy'].pixmap(),
                                           self.cursors['blocked'].pixmap(), self.move_default, archive=self.archive,
-                                          source_entries=self.entries)
+                                          source_entries=self.entries, cloud_sources=self.cloud_sources)
         if cache is not None:
             if external:
                 try:
                     utime(cache, None)
                 except OSError:
                     pass
-                if self.drive_exports:
-                    de, en = 'Google-Exporte zum Kopieren angeboten.', 'Google exports offered for copy.'
+                if self.drive_exports or self.cloud_sources:
+                    de, en = 'Online-Dateien zum Kopieren angeboten.', 'Online files offered for copy.'
                 else:
                     de, en = 'Archivdateien zum Kopieren angeboten.', 'Archive files offered for copy.'
                 self.main.status.setText(de if self.main.language == 'de' else en)
@@ -390,17 +395,30 @@ class FileDrag(QObject):
             work = lambda: prepare_drag_export(cache, self.archive, check)
             de, en = 'Archivdateien werden vorbereitet.', 'Preparing archive files.'
         else:
-            from .google_documents import desktop_selections, prepare_desktop_exports
+            from . import cloud_exports, cloud_read, google_documents
             from .operations import SafetyError
             cache = self.main.state_dir / 'drive-drag-exports'
             try:
-                selections = desktop_selections(self.main, self.entries, self.drive_exports)
+                selections = google_documents.desktop_selections(self.main, self.entries, self.drive_exports)
             except SafetyError as error:
                 self.main.status.setText(str(error))
                 self.cancel()
                 return
-            work = lambda: prepare_desktop_exports(cache, self.entries, selections, self.export_cancel, check)
-            de, en = 'Google-Exporte werden vorbereitet.', 'Preparing Google exports.'
+
+            def work():
+                for path, version in self.cloud_sources.items():
+                    cloud_read.check_binding(self.main, path, version)
+                output, paths = cloud_exports.prepare_desktop_exports(
+                    cache, self.entries, selections, self.cloud_sources, self.export_cancel, check)
+                try:
+                    for path, version in self.cloud_sources.items():
+                        cloud_read.check_binding(self.main, path, version)
+                except SafetyError:
+                    shutil.rmtree(output, ignore_errors=True)
+                    raise
+                return output, paths
+
+            de, en = 'Online-Dateien werden vorbereitet.', 'Preparing online files.'
         self.export_pending = True
         self.main.status.setText(de + ' Maustaste gedrückt halten …' if self.main.language == 'de' else
                                  en + ' Keep holding the mouse button …')

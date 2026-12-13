@@ -2580,6 +2580,150 @@ def test_google_native_drag_offers_export_and_reenters_with_original(window, app
         QTest.mouseRelease(viewport, Qt.LeftButton)
 
 
+@pytest.mark.parametrize('kind,scenario', [('drive', 'file'), ('onedrive', 'file'), ('dropbox', 'folder'),
+                                         ('pcloud', 'move-back'), ('iclouddrive', 'changed'),
+                                         ('onedrive', 'changed-after-export'), ('onedrive', 'cancel')])
+def test_native_cloud_drag_offers_only_verified_files(window, app, monkeypatch, kind, scenario):
+    from hashlib import sha256
+    import subprocess
+    import threading
+    from types import SimpleNamespace
+    from PySide6.QtCore import QPoint
+    from opencommander import cloud_read, cloud_trash, filesystem, online_ui, ui
+    from opencommander.filesystem import Entry
+
+    left, right = window.panes
+    profile = dict(id='oc_drag', kind=kind, name='Cloud drag fixture')
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+    config.write_text(f'[oc_drag]\ntype = {kind}\n')
+    mount = online_ui.mount_path(window.state_dir, profile['id'])
+    folder = scenario == 'folder'
+    source = mount / ('Cloud Folder' if folder else 'Cloud File.txt')
+    contents = b'verified drag bytes'
+    row = dict(Name=source.name, Path=source.name, ID='object-id',
+               Size=-1 if folder else len(contents), IsDir=folder)
+    digest = cloud_trash.configuration_digest(config, 'oc_drag:', kind)
+    leaf = dict(Name='File.txt', Path='File.txt', ID='file-id', Size=len(contents), IsDir=False,
+                Hashes={'sha256': sha256(contents).hexdigest()})
+    empty = dict(Name='Empty', Path='Empty', ID='empty-id', Size=-1, IsDir=True)
+    if scenario in ('move-back', 'changed-after-export'):
+        mount.mkdir(parents=True)
+        source.write_bytes(contents)
+    if folder:
+        remote_file = f'oc_drag:{source.name}/File.txt'
+    else:
+        remote_file = f'oc_drag:{source.name}'
+
+    def query(command, *_args, **_kwargs):
+        if command[-1] == 'oc_drag:':
+            return [row]
+        assert folder and command[-1] == f'oc_drag:{source.name}'
+        return [leaf, empty]
+
+    downloaded, offered = [], []
+    downloading = threading.Event()
+    killed = threading.Event()
+
+    class Download:
+        def __init__(self, command, *, stdout, **_kwargs):
+            assert command[-1] == remote_file
+            downloaded.append(Path(stdout.name))
+            self.returncode = None if scenario == 'cancel' else 0
+            stdout.write(contents[:8] if self.returncode is None else contents)
+            if scenario == 'changed':
+                row['ID'] = 'different-id'
+            downloading.set()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            if self.returncode is None:
+                time.sleep(.01)
+                raise subprocess.TimeoutExpired('fixture-rclone', timeout)
+            return self.returncode
+
+        def kill(self):
+            self.returncode = -9
+            killed.set()
+
+    class Drag:
+        def __init__(self, _source): pass
+        def setMimeData(self, mime): self.mime = mime
+        def setPixmap(self, _pixmap): pass
+        def setHotSpot(self, _point): pass
+        def setDragCursor(self, _pixmap, _action): pass
+        def deleteLater(self): pass
+
+        def exec(self, action):
+            assert action == Qt.CopyAction
+            [url] = self.mime.urls()
+            staged = Path(url.toLocalFile())
+            assert staged != source and staged.name == source.name
+            offered.append(staged)
+            if folder:
+                assert (staged / leaf['Name']).read_bytes() == contents and (staged / empty['Name']).is_dir()
+            else:
+                assert staged.read_bytes() == contents
+            if scenario in ('move-back', 'changed-after-export'):
+                if scenario == 'changed-after-export':
+                    row['ID'] = 'new-id'
+                    source.write_bytes(b'new contents')
+                    left.model.replace([Entry(source.name, source, False, 12,
+                                              cloud_stamp=cloud_trash.selection_stamp(digest, row))])
+                event = QDropEvent(QPointF(20, 150), action, self.mime, Qt.LeftButton, Qt.ShiftModifier)
+                right.table.dropEvent(event)
+                assert event.isAccepted() and event.dropAction() == Qt.CopyAction
+                assert not window.engine.transfers.jobs()
+            return Qt.CopyAction
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    monkeypatch.setattr(cloud_read, 'subprocess', SimpleNamespace(Popen=Download, DEVNULL=subprocess.DEVNULL,
+                                                               TimeoutExpired=subprocess.TimeoutExpired))
+    monkeypatch.setattr(filesystem, 'remote_location', lambda path: Path(path).is_relative_to(mount))
+    monkeypatch.setattr(window, 'transfer_mount_profiles', lambda _guards: [])
+    monkeypatch.setattr(ui, 'QDrag', Drag)
+    left.model.replace([Entry(source.name, source, folder, max(0, row['Size']),
+                              cloud_stamp=cloud_trash.selection_stamp(digest, row))])
+    if scenario in ('file', 'folder'):
+        window.mode.setCurrentIndex(1)
+    result = QSignalSpy(window.operation_finished)
+    viewport, drag = begin_file_drag(window, app)
+    try:
+        move_file_drag(viewport, window.mapToGlobal(QPoint(window.width() + 20, 200)), app)
+        if scenario == 'cancel':
+            wait(app, downloading.is_set)
+            QTest.keyClick(viewport, Qt.Key_Escape)
+            wait(app, lambda: killed.is_set() and not downloaded[0].exists())
+        wait(app, lambda: drag.finished)
+        assert len(downloaded) == 1 and getattr(window, 'native_file_drag', None) is None
+        target = right.directory / source.name
+        if scenario in ('changed', 'cancel'):
+            assert not offered and not target.exists() and result.count() == 0
+            assert not downloaded[0].exists()
+            if scenario == 'changed':
+                assert window.status.text() == cloud_trash.CHANGED
+        elif scenario in ('move-back', 'changed-after-export'):
+            wait(app, lambda: result.count() == 1 and not offered[0].exists())
+            if scenario == 'move-back':
+                assert result.at(0)[0] is None and target.read_bytes() == contents and not source.exists()
+            else:
+                assert str(result.at(0)[0]) == cloud_trash.CHANGED
+                assert not target.exists() and source.read_bytes() == b'new contents'
+        else:
+            assert offered[0].exists() and not mount.exists() and not target.exists() and not window.engine.history
+    finally:
+        QTest.mouseRelease(viewport, Qt.LeftButton)
+
+
 @pytest.mark.parametrize('action', ['drag', 'clipboard'])
 def test_google_drive_folder_offers_export_directory(window, app, monkeypatch, action):
     from PySide6.QtCore import QPoint
