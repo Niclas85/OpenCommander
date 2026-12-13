@@ -746,17 +746,10 @@ assert len(engine.history[0]['records']) == 1
     assert (target / file.name).read_bytes() == file.read_bytes()
 
 
-@pytest.mark.parametrize('changed', [None, 'replacement', 'contents'])
-def test_local_copy_recovers_after_process_exits_between_rename_and_checkpoint(fixture, monkeypatch, changed):
-    import shutil
+def interrupt_after_publication(engine, job):
     import subprocess
     import sys
-    from opencommander import resumable_copy
 
-    engine, source, target = fixture
-    file = source / 'Prüfung.txt'
-    file.write_bytes(b'first version')
-    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
     code = '''import os
 import sys
 from opencommander.operations import FileEngine
@@ -773,6 +766,18 @@ engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['i
     result = subprocess.run([sys.executable, '-c', code, str(engine.state_dir), job['id']],
                             capture_output=True, text=True, env=env, timeout=10)
     assert result.returncode == 53, result.stderr
+
+
+@pytest.mark.parametrize('changed', [None, 'replacement', 'contents'])
+def test_local_copy_recovers_after_process_exits_between_rename_and_checkpoint(fixture, monkeypatch, changed):
+    import shutil
+    from opencommander import resumable_copy
+
+    engine, source, target = fixture
+    file = source / 'Prüfung.txt'
+    file.write_bytes(b'first version')
+    job = engine.transfers.create([file], target, 'keep', guards_for([file, target]))
+    interrupt_after_publication(engine, job)
     reopened = FileEngine(engine.state_dir)
     saved = reopened.transfers.get(job['id'])
     [root] = saved['roots']
@@ -815,7 +820,87 @@ engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['i
     assert file.read_bytes() == b'source edited after publication'
 
 
+@pytest.mark.parametrize('changed', [None, 'empty', 'replacement', 'contents', 'missing',
+                                     'new_creation_time', 'undo_new_creation_time'])
+def test_folder_copy_recovers_after_process_exits_between_rename_and_checkpoint(fixture, monkeypatch, changed):
+    import shutil
+    from opencommander import operations, resumable_copy
+
+    engine, source, target = fixture
+    if resumable_copy.directory_publication_identity(target) is None:
+        pytest.skip('This filesystem does not report directory creation time')
+    folder = source / 'Prüfung'
+    folder.mkdir()
+    file = folder / 'Unterordner' / 'Proof.txt'
+    if changed != 'empty':
+        file.parent.mkdir()
+        file.write_bytes(b'first version')
+    job = engine.transfers.create([folder], target, 'keep', guards_for([folder, target]))
+    interrupt_after_publication(engine, job)
+    reopened = FileEngine(engine.state_dir)
+    saved = reopened.transfers.get(job['id'])
+    [root] = saved['roots']
+    stage = Path(root['staging'])
+    final = target / folder.name
+    copied = final / file.relative_to(folder)
+    assert root['status'] == 'publishing' and list(stage.iterdir()) == []
+    original = root['publication_receipt']['directory']
+    assert resumable_copy.directory_publication_identity(final) == original
+    if changed == 'replacement':
+        final.rename(final.with_name('original-copy'))
+        shutil.copytree(final.with_name('original-copy'), final)
+    elif changed == 'contents':
+        stamp = copied.stat()
+        copied.write_bytes(b'other version')
+        os.utime(copied, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    elif changed == 'missing':
+        final.rename(final.with_name('original-copy'))
+    elif changed == 'new_creation_time':
+        # Simulate the same device and recycled inode with a later creation time.
+        monkeypatch.setattr(resumable_copy, 'directory_publication_identity', lambda _path: [*original[:2], original[2] + 1])
+    if file.exists():
+        file.write_bytes(b'source edited')
+
+    def reject_republish(*_args, **_kwargs):
+        pytest.fail('Recovery must not create or publish another folder')
+
+    monkeypatch.setattr(reopened, 'publish', reject_republish)
+    if changed in (None, 'empty', 'undo_new_creation_time'):
+        operation = run(reopened, saved)
+        assert len(reopened.history) == len(operation['records']) == 1
+        assert operation['records'][0]['directory_identity'] == original
+        assert not stage.exists() and not reopened.transfers.jobs()
+        if changed == 'empty':
+            assert list(final.iterdir()) == []
+        else:
+            assert copied.read_bytes() == b'first version'
+        if changed == 'undo_new_creation_time':
+            monkeypatch.setattr(operations, 'directory_publication_identity', lambda _path: [*original[:2], original[2] + 1])
+            with pytest.raises(operations.UndoConflict) as conflict:
+                reopened.undo(operation['id'])
+            assert conflict.value.key == 'undo_target_changed'
+            assert copied.read_bytes() == b'first version'
+        else:
+            reopened.undo(operation['id'])
+            assert not final.exists()
+    else:
+        with pytest.raises(SafetyError, match='(Inspect interrupted publication|Published copy changed)'):
+            run(reopened, saved)
+        assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+        assert not reopened.history and stage.is_dir()
+        if changed == 'missing':
+            assert not final.exists()
+        else:
+            assert copied.read_bytes() == (b'other version' if changed == 'contents' else b'first version')
+    assert folder.exists() and not (target / 'Prüfung (2)').exists()
+    if changed != 'empty':
+        assert file.read_bytes() == b'source edited'
+
+
 def test_ambiguous_crash_during_publish_stops_without_duplicate_or_deletion(fixture, monkeypatch):
+    from opencommander import resumable_copy
+
+    monkeypatch.setattr(resumable_copy, 'directory_publication_identity', lambda _path: None)
     engine, source, target = fixture
     folder = source / 'a'
     folder.mkdir()

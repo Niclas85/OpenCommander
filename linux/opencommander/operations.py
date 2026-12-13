@@ -14,7 +14,7 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
-from .platform_support import is_link, canonical_path, native_path, component_units
+from .platform_support import canonical_path, component_units, directory_publication_identity, is_link, native_path
 import shutil
 import stat
 import tempfile
@@ -122,7 +122,7 @@ def remove_tree(path: Path):
 
 
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ignore_device=False, root_name=None,
-                content_only=False, root_digest=None) -> str:
+                content_only=False, file_digests=None) -> str:
     digest = hashlib.sha256()
 
     def normalized(name):
@@ -155,8 +155,11 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, ig
             for child in children:
                 visit(child, child.name)
         elif stat.S_ISREG(info.st_mode):
-            if item == path and root_digest is not None:
-                digest.update(bytes.fromhex(root_digest))
+            if file_digests is not None:
+                saved = file_digests.get(item.relative_to(path).as_posix())
+                if saved is None:
+                    raise SafetyError(f'Kopierbeleg fehlt / Copy publication proof missing: {item}')
+                digest.update(bytes.fromhex(saved))
             else:
                 content = hashlib.sha256()
                 with item.open('rb') as stream:
@@ -212,7 +215,11 @@ def recorded_snapshot(record, path, check=None, *, state=None):
             raise SafetyError(f'Verification stopped: provider mount is unavailable.\n{path}')
         return safe_snapshot(path, check, ignore_inode=True)
     if version == 1:
-        return safe_snapshot(path, check)
+        snapshot = safe_snapshot(path, check)
+        directory = record.get('directory_identity')
+        if directory is not None and path == Path(record['destination']) and directory_publication_identity(path) != directory:
+            return None
+        return snapshot
     raise SafetyError('Verification stopped: unsupported snapshot format.')
 
 
@@ -340,7 +347,7 @@ class FileEngine:
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *,
                cloud_creation=None, cloud_publication=None, expected_snapshot=None, webdav_mount=None,
-               verify_backup=False):
+               verify_backup=False, expected_directory=None):
         check = self.check_cancel if cancellable else None
         def verification_progress(size, name):
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
@@ -380,7 +387,8 @@ class FileEngine:
                 return safe_snapshot(destination, check, progress, ignore_inode=True) if progress else safe_snapshot(destination, check, ignore_inode=True)
             return safe_snapshot(destination, check, progress) if progress else safe_snapshot(destination, check) if check else safe_snapshot(destination)
         snapshot = capture()
-        if expected_snapshot is not None and snapshot != expected_snapshot:
+        if ((expected_snapshot is not None and snapshot != expected_snapshot) or
+                (expected_directory is not None and directory_publication_identity(destination) != expected_directory)):
             raise SafetyError(f'Kopiertes Ziel geändert / Published copy changed: {destination}')
         if provider:
             # FUSE may refresh attributes on the first read following a rename.
@@ -408,6 +416,8 @@ class FileEngine:
             record['cloud_creation'] = cloud_creation
         if cloud_publication is not None:
             record['cloud_publication'] = cloud_publication
+        if expected_directory is not None:
+            record['directory_identity'] = expected_directory
         if verify_backup and backup:
             record['backup_snapshot'] = recorded_snapshot(record, Path(backup), state=self.state_dir)
         with self.history_lock:

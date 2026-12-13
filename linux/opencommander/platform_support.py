@@ -1,6 +1,7 @@
 """Small platform boundary shared by both desktop builds."""
 import os
 from pathlib import Path
+import stat
 import sys
 
 WINDOWS = sys.platform == 'win32'
@@ -68,6 +69,42 @@ def initialize():
 
 def is_link(path):
     return path.is_symlink() or (WINDOWS and path.is_junction())
+
+
+def directory_publication_identity(path):
+    """Identify a local directory across rename, including inode reuse."""
+    if sys.platform == 'linux':
+        import ctypes
+        import struct
+
+        statx = getattr(ctypes.CDLL(None), 'statx', None)
+        if statx is None:
+            return None
+        mask = 0x901  # STATX_TYPE | STATX_INO | STATX_BTIME
+        data = (ctypes.c_uint64 * 32)()  # Aligned 256-byte Linux statx structure.
+        if statx(-100, os.fsencode(path), 0x100, mask, ctypes.byref(data)) != 0:  # AT_FDCWD, AT_SYMLINK_NOFOLLOW
+            return None
+        if struct.unpack_from('=I', data)[0] & mask != mask:
+            return None
+        mode, inode = struct.unpack_from('=H2xQ', data, 28)
+        seconds, nanoseconds = struct.unpack_from('=qI', data, 80)  # stx_btime
+        major, minor = struct.unpack_from('=II', data, 136)  # stx_dev_major/minor
+        device = os.makedev(major, minor)
+        created = seconds * 1_000_000_000 + nanoseconds
+    else:
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            return None
+        if is_link(path):
+            return None
+        device, inode, mode = info.st_dev, info.st_ino, info.st_mode
+        created = getattr(info, 'st_birthtime_ns', None)
+        if created is None and hasattr(info, 'st_birthtime'):
+            created = round(info.st_birthtime * 1_000_000_000)
+    if stat.S_ISDIR(mode) and inode and created:
+        return [device, inode, created]
+    return None
 
 
 def native_path(path):

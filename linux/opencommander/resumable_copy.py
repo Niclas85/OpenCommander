@@ -18,7 +18,7 @@ from .operations import (Cancelled, ConflictChanged, SafetyError, exists, select
                          validate_target, unique_path, rename_new, safe_snapshot, recorded_snapshot,
                          fingerprint)
 from .transfer_store import allows_alternate_name, mount_identity, prepare_component_budget, same_volume, verify_drop
-from .platform_support import is_link, canonical_path
+from .platform_support import canonical_path, directory_publication_identity, is_link
 from .provider_mounts import same_mount
 
 
@@ -347,12 +347,22 @@ def has_stable_publication_inode(directory):
 
 def publication_receipt(engine, job, index, stage, target):
     saved = engine.transfers.file(job['id'], index, '.')
-    if not saved or not saved['complete'] or not saved.get('digest'):
+    if not saved or not saved['complete']:
         return None
 
     payload, anchor = stage / 'payload', stage / PUBLICATION_LINK
     info = payload.lstat()
-    if not info.st_ino or not stat.S_ISREG(info.st_mode) or is_link(payload):
+    if not info.st_ino or is_link(payload):
+        return None
+    if stat.S_ISDIR(info.st_mode):
+        identity = directory_publication_identity(payload)
+        if identity is None or identity[:2] != [info.st_dev, info.st_ino]:
+            return None
+        checkpoints = engine.transfers.file_checkpoints(job['id'], index)
+        digests = {path: row['digest'] for path, row in checkpoints.items() if row.get('complete') and 'digest' in row}
+        snapshot = fingerprint(payload, engine.check_cancel, root_name=target.name, file_digests=digests)
+        return dict(directory=identity, snapshot=snapshot)
+    if not stat.S_ISREG(info.st_mode) or not saved.get('digest'):
         return None
     try:
         os.link(payload, anchor)
@@ -369,21 +379,28 @@ def publication_receipt(engine, job, index, stage, target):
         raise SafetyError(f'Kopierbeleg geändert / Copy publication proof changed: {stage}')
     # The private hard link holds the inode across process exits. The complete
     # copy checkpoint already contains the digest, so preparation does not reread the bytes.
-    snapshot = fingerprint(payload, engine.check_cancel, root_name=target.name, root_digest=saved['digest'])
+    snapshot = fingerprint(payload, engine.check_cancel, root_name=target.name, file_digests={'.': saved['digest']})
     return dict(inode=[linked.st_dev, linked.st_ino], snapshot=snapshot)
 
 
 def verified_publication(root, stage, target):
     receipt = root['publication_receipt']
     try:
-        linked = (stage / PUBLICATION_LINK).lstat()
-        current = target.lstat()
-        if (not root.get('backup') and {child.name for child in stage.iterdir()} == {PUBLICATION_LINK} and
-                stat.S_ISREG(linked.st_mode) and stat.S_ISREG(current.st_mode) and
-                [linked.st_dev, linked.st_ino] == receipt['inode'] and os.path.samestat(linked, current)):
-            return receipt['snapshot']
+        entries = {child.name for child in stage.iterdir()}
+        if not root.get('backup'):
+            if 'directory' in receipt:
+                if not entries and directory_publication_identity(target) == receipt['directory']:
+                    return receipt['snapshot']
+            elif entries == {PUBLICATION_LINK}:
+                linked = (stage / PUBLICATION_LINK).lstat()
+                current = target.lstat()
+                if (stat.S_ISREG(linked.st_mode) and stat.S_ISREG(current.st_mode) and
+                        [linked.st_dev, linked.st_ino] == receipt['inode'] and os.path.samestat(linked, current)):
+                    return receipt['snapshot']
     except FileNotFoundError:
         pass
+    if 'directory' in receipt and root['status'] == 'published':
+        raise SafetyError(f'Kopiertes Ziel geändert / Published copy changed: {target}')
     raise SafetyError(f'Unterbrochene Veröffentlichung prüfen / Inspect interrupted publication: {target}\n{stage}')
 
 
@@ -1045,6 +1062,8 @@ def transfer(engine, identifier):
                     break
                 root.update(status='published', backup=str(backup) if backup else None)
                 store.save(job)
+                if 'directory' in (root.get('publication_receipt') or {}):
+                    expected_snapshot = verified_publication(root, stage, target)
             elif root['status'] in ('publishing', 'published') and root.get('publication_receipt'):
                 expected_snapshot = verified_publication(root, stage, target)
             elif root['status'] == 'published' and creation:
@@ -1087,6 +1106,7 @@ def transfer(engine, identifier):
                     cloud_creation = dict(scope=destination_scope, stamps=stamps)
                     if record is not None and record.get('cloud_creation') != cloud_creation:
                         raise SafetyError(cloud_readback.UNCONFIRMED)
+                expected_directory = (root.get('publication_receipt') or {}).get('directory')
                 if record is None:
                     origin = extraction['artifacts'][str(source)]['origin'] if extraction is not None else (
                         target if archive is not None or creation else source)
@@ -1095,13 +1115,16 @@ def transfer(engine, identifier):
                         proof['cloud_publication'] = dict(scope=destination_scope, stamps=None)
                     if expected_snapshot is not None:
                         proof['expected_snapshot'] = expected_snapshot
+                    if expected_directory is not None:
+                        proof['expected_directory'] = expected_directory
                     engine.record(operation, origin, target,
                                   'move' if root['status'] == 'renamed' else 'copy', root.get('backup'),
                                   cancellable=True, **proof)
                     record = operation['records'][-1]
                 elif expected_snapshot is not None and (
                         record['snapshot'] != expected_snapshot or
-                        fingerprint(target, engine.check_cancel) != expected_snapshot):
+                        record.get('directory_identity') != expected_directory or
+                        recorded_snapshot(record, target, engine.check_cancel) != expected_snapshot):
                     raise SafetyError(f'Kopiertes Ziel geändert / Published copy changed: {target}')
                 if replacement is not None and record['backup']:
                     backup_proof = recorded_snapshot(record, Path(record['backup']), engine.check_cancel)

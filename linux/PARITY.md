@@ -64,7 +64,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Externe Laufwerke und iPhone | Orte und Verbindungen zeigen AFC-Volumes sowie ein über USB erkanntes iPhone mit Einrichtungshinweis. Ein freigegebener AFC-Pfad öffnet sich im Dateibereich. Sicheres Auswerfen ist auch im Orte-Menü verfügbar. Ein pausierter Auftrag auf einer anderen betroffenen Partition schützt den ganzen Datenträger. Die Linux-Hardwareabnahme für DEVICE-02 und DEVICE-07 steht aus. |
 | NTFS | Ein Klick unter Orte startet das Einbinden über den Linux-Desktop. Orte und Verbindungen zeigen bei erkanntem NTFS den Einbindungsmodus, auch bei NTFS-3G. Die App behandelt blockbasierte FUSE-Mounts als lokale Dateisysteme. Bei einer Zeitüberschreitung wird der Einbindezustand neu geprüft. DEVICE-04 und DEVICE-05 sind am Linux-Paket noch offen. |
 | Datenträger nach Unterbrechung | Für neue Warteschlangenaufträge erfasst die App verfügbare Dateisystem- und Partitions-IDs aus den Linux-Gerätemetadaten. Das Originalmedium kann damit auch unter einem neuen Gerätenamen weiterverwendet werden. Die App kontrolliert die Einbindung vor der Veröffentlichung und vor der Quellbereinigung. Ältere Aufträge verwenden ihre gespeicherte Pfad- und Geräteprüfung. Die Hardwareabnahme für REC-09, REC-10 und DEVICE-03 ist offen. |
-| Prozessabbruch nach der letzten Umbenennung | Eine lokale Kopie einer regulären Datei ohne Ersetzen lässt sich auf unterstützten Dateisystemen anhand eines privaten Hardlinks und der gespeicherten Prüfsumme abschliessen. Die App verwendet die bereits geschriebene Datei und legt genau einen Rückgängig-Eintrag an. Ein ausgetauschtes Ziel mit identischen Bytes, eine Inhaltsänderung bei unveränderter Zeit und eine nicht eindeutig zuordenbare Ordnerkopie bleiben zur Prüfung offen. Linux- und gemeinsame Windows-Quelltests auf macOS mit Dateisystemadapter bestätigen das Verhalten. Die sichtbare Paketabnahme für REC-03 steht aus. |
+| Prozessabbruch nach der letzten Umbenennung | Eine lokale Kopie ohne Ersetzen lässt sich auf unterstützten Dateisystemen nach der Veröffentlichung abschliessen. Reguläre Dateien verwenden einen privaten Hardlink. Ordner verwenden Gerätenummer, Inode und Erstellungszeit. Die App verifiziert den Zielbaum und seine Dateiprüfsummen und legt genau einen Rückgängig-Eintrag an. Fehlende oder ausgetauschte Ziele und Inhaltsänderungen halten den Auftrag zur Prüfung an. Die sichtbare Paketabnahme für REC-03 steht aus. |
 | Bereits veröffentlichter Ordner nach Neustart | Ist das Ziel im Journal bereits als veröffentlicht gespeichert, prüft Fortsetzen den Ordnerbaum und die Dateiprüfsummen lesend. Auf unterstützten lokalen Dateisystemen werden auch die IDs und Metadaten mit den Kopierprüfpunkten verglichen. Ein gelöschter Ordner wird nicht neu angelegt. Ein extern geänderter Zeitstempel bleibt erhalten und der Auftrag meldet den Konflikt. Die Quelltests für REC-03 und TRASH-05 prüfen auch den unveränderten Ordner bis zum Rückgängig. Die Linux-Paketabnahme steht aus. |
 | Ordner-Tabs und Hauptfenster | Bis zu zwölf Tabs pro Bereich mit getrenntem Verlauf und Wiederherstellung der Ordner beim App-Start. Die Namensspalte hat eine Mindestbreite. Die Orte-Scrollleiste liegt unter den Schaltflächen. Aktiver Rahmen, Baum-/Dateiüberschriften und beide Scrollausrichtungen folgen dem Hell-/Dunkelmodus. Die Linux-Paketprüfung für NAV-12 und PLACE-09 bleibt offen. |
 | Dateispalten und Trennlinien | Vergleich mit dem installierten macOS-Build 709 im getrennten Profil sowie mit der bisherigen Hauptfenster-Referenz aus dem Screenshot-Branch. Qt zeigt kompakte Dateizeilen mit horizontalen Trennlinien und eine greifbare Trennung der Bereiche. In einem 900-Pixel-Fenster bleiben Name, Grösse, Typ und Datum in beiden Listen erreichbar, auch mit einer vertikalen Scrollleiste. Bei wenig Platz bleibt die Datumssortierung verfügbar und der Tooltip zeigt die volle Zeitangabe. Manuell gewählte Spaltenbreiten bleiben beim Vergrössern erhalten. Die visuelle Abnahme im Linux-Paket für NAV-06 und PROP-06 steht aus. |
@@ -98,6 +98,21 @@ einzeln entfernen. Beide Aktionen lassen Dateien und Historie verfügbar.
 Ein fehlgeschlagener Journaleintrag lässt den Auftrag wiederaufnehmbar.
 Der Quelltest injiziert einen SQLite-Schreibfehler nach der Veröffentlichung
 und prüft nach Fortsetzung genau eine Zielkopie sowie Rückgängig.
+
+Für REC-03 speichern Ordnerkopien auf unterstützten lokalen Dateisystemen
+vor der letzten Umbenennung einen Beleg aus der Verzeichnisidentität und
+den bereits berechneten Prüfsummen der Dateien. Ein neuer Prozess kann damit
+auch einen leeren Ordner abschliessen und die fertige Kopie rückgängig machen.
+Die App erkennt ein fehlendes oder ersetztes Ziel und einen anderen Inhalt
+bei gleicher Grösse und gleichem Änderungszeitpunkt. Fehlt eine stabile
+Erstellungszeit, zeigt die App den unterbrochenen Auftrag zur Prüfung an.
+Die Tests beenden ausschliesslich einen isolierten Kopierprozess. Auf dem Mac
+nutzen sie echte APFS-Testordner und einen Adapter für Linux-Mountdaten und
+exklusive Umbenennung. Die Linux- und gemeinsamen Windows-Sammlungen
+ergaben 247 bestandene Datei- und Wiederaufnahmetests bei 22 Überspringungen
+sowie 134 bestandene Qt-Tests für Warteschlange, Drag-and-drop und Historie.
+Die Abnahme der Linux-Variante von `statx` und der
+sichtbaren Wiederaufnahme im Linux-Paket bleibt offen. [Linux statx(2)](https://man7.org/linux/man-pages/man2/statx.2.html)
 
 Beim Abbruch zwischen Cloud-Veröffentlichung und Bestätigung meldet die
 Karte «Ziel ungeprüft». Der Qt-Test prüft, dass Rückgängig den
