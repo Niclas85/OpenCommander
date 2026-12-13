@@ -16,7 +16,7 @@ from zipfile import ZipFile
 import pyatspi
 from gi.repository import GLib
 
-from desktop_drag import command, mouse, nodes, place, start, until, window
+from desktop_drag import command, drag, mouse, nodes, place, start, until, window
 
 
 def matching(name, *, side=None, role=None):
@@ -116,6 +116,76 @@ def verify_copy_undo(directory, before, after):
         return restored if ordinary == before and restored == outputs else None
 
     return until('undo restores the original directory and retains only the extracted entries', recovery_manifest)
+
+
+def local_drag_modes(observation, root, profile, output, identifier):
+    source, target = root / 'Drag sources', root / 'Drag targets'
+    source.mkdir()
+    target.mkdir()
+    destinations = [target / 'Target A', target / 'Target B']
+    for directory in destinations:
+        directory.mkdir()
+    cases = (
+        ('01 Toggle copy.txt', 'copy', (), 'copy', destinations[0]),
+        ('02 Toggle move.txt', 'move', (), 'move', destinations[1]),
+        ('03 Ctrl copy.txt', 'move', ('Control_L',), 'copy', destinations[0]),
+        ('04 Shift move', 'copy', ('Shift_L',), 'move', destinations[1]),
+        ('05 Blocked.txt', 'copy', ('Control_L', 'Shift_L'), 'blocked', destinations[0]),
+    )
+    for name, _, _, _, _ in cases:
+        item = source / name
+        if name.endswith('.txt'):
+            item.write_bytes(name.encode())
+        else:
+            item.mkdir()
+            (item / 'Grüße.txt').write_bytes(b'nested drag fixture\n')
+    navigate_to(source)
+    navigate_to(target, 'right')
+    history_file = profile / 'history.json'
+    observation['gestures'] = []
+
+    def saved_history():
+        return json.loads(history_file.read_text(encoding='utf-8'))['history']
+
+    def center(area):
+        return area.x + min(26, area.width // 2), area.y + area.height // 2
+
+    for index, (name, selected_mode, modifiers, action, directory) in enumerate(cases, 1):
+        toggle, area = control('Copy / Move')
+        if toggle.getState().contains(pyatspi.STATE_CHECKED) != (selected_mode == 'move'):
+            click(area)
+        until(f'drag toggle shows {selected_mode}', lambda:
+              control('Copy / Move')[0].getState().contains(pyatspi.STATE_CHECKED) == (selected_mode == 'move'))
+        original, existing = manifest(source), manifest(target)
+        history_before = saved_history()
+        entries = {key: value for key, value in original.items() if key.split('/')[0] == name}
+        assert entries
+        row = {'name': name, 'mode': selected_mode, 'modifiers': modifiers, 'action': action,
+               'source_before': original, 'destination_before': existing}
+        observation['gestures'].append(row)
+
+        def inspect_preview():
+            assert manifest(source) == original and manifest(target) == existing
+            assert saved_history() == history_before
+            screenshot = output / f'FILE-03-{index}-{action}.png'
+            command('import', '-window', identifier, str(screenshot))
+            row['preview_sha256'] = hashlib.sha256(screenshot.read_bytes()).hexdigest()
+
+        drag(center(visible_file(name)[1]), center(visible_file(directory.name, 'right')[1]), modifiers,
+             inspect_target=inspect_preview)
+        if action == 'blocked':
+            time.sleep(0.6)
+            assert manifest(source) == original and manifest(target) == existing and saved_history() == history_before
+        else:
+            expected = existing | {f'{directory.name}/{key}': value for key, value in entries.items()}
+            remaining = {key: value for key, value in original.items() if key not in entries} if action == 'move' else original
+            until(f'{action} publishes only the chosen entries', lambda:
+                  manifest(source) == remaining and manifest(target) == expected)
+            until(f'{action} entry saved in history', lambda:
+                  any(op['label'] == action and any(entry['source'] == str(source / name) and
+                      entry['destination'] == str(directory / name) for entry in op['records'])
+                      for op in saved_history()))
+        row.update(source_after=manifest(source), destination_after=manifest(target))
 
 
 def record(report, case, check):
@@ -779,6 +849,9 @@ def exercise(program, output, report):
                    hotkey_transfer(row, source, destination, profile, ('Copy folder', 'Copy regular.txt'), False, output))
             record(report, 'FILE-04/F6', lambda row:
                    hotkey_transfer(row, source, destination, profile, ('Move folder', 'Move regular.txt'), True, output))
+            record(report, 'FILE-03', lambda row: local_drag_modes(row, root, profile, output, identifier))
+            navigate_to(source)
+            navigate_to(destination, 'right')
             record(report, 'NAV-03', lambda row: parent_navigation(row, source, source / 'Nav-A'))
             record(report, 'NAV-04', lambda row: history_navigation(row, source))
             record(report, 'NAV-08', lambda row: hidden_refresh(row, source, source / '.hidden fixture.txt'))

@@ -149,7 +149,8 @@ def select_thunar_icon(name, box):
 
 
 def drag(source, target, modifier=None, *, on_threshold=None, inspect_target=None, cancel=False):
-    print(f'X11 drag {source} → {target} ({modifier or "no modifier"})', flush=True)
+    modifiers = (modifier,) if isinstance(modifier, str) else (modifier or ())
+    print(f'X11 drag {source} → {target} ({"+".join(modifiers) or "no modifier"})', flush=True)
     mouse(source)
     command('xdotool', 'mousedown', '1')
     try:
@@ -164,8 +165,9 @@ def drag(source, target, modifier=None, *, on_threshold=None, inspect_target=Non
             x = source[0] + (target[0] - source[0]) * step // 16
             y = source[1] + (target[1] - source[1]) * step // 16
             mouse((x, y))
-            if modifier and step == 2:
-                command('xdotool', 'keydown', modifier)
+            if step == 2:
+                for name in modifiers:
+                    command('xdotool', 'keydown', name)
             time.sleep(0.06)
         time.sleep(0.3)
         print(f'Xdnd selection owner over target: {xdnd_owner():#x}', flush=True)
@@ -173,16 +175,17 @@ def drag(source, target, modifier=None, *, on_threshold=None, inspect_target=Non
             inspect_target()
     finally:
         if cancel:
-            if modifier:
-                command('xdotool', 'keyup', modifier)
+            for name in reversed(modifiers):
+                command('xdotool', 'keyup', name)
             command('xdotool', 'key', 'Escape')
             time.sleep(0.15)
         command('xdotool', 'mouseup', '1')
-        if modifier and not cancel:
+        if modifiers and not cancel:
             # The destination reads the held modifier when it consumes the
             # XdndDrop message, after the source has handled the release.
             time.sleep(0.2)
-            command('xdotool', 'keyup', modifier)
+            for name in reversed(modifiers):
+                command('xdotool', 'keyup', name)
 
 
 def manifest(directory):
