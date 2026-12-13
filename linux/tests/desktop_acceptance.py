@@ -17,7 +17,7 @@ from zipfile import ZipFile
 import pyatspi
 from gi.repository import GLib
 
-from desktop_drag import command, drag, mouse, nodes, place, start, until, window
+from desktop_drag import command, drag, mouse, nodes, place, start, until, window, xdnd_owner
 
 
 def matching(name, *, side=None, role=None, contains=False):
@@ -823,6 +823,121 @@ def favorite_settings(observation, favorite):
                        files_after=manifest(favorite))
 
 
+def verify_places(report, source, destination, profile, favorites, output, identifier):
+    names = tuple(favorites)
+    first, second, third, hidden = names
+    evidence_files = dict(source=source, destination=destination, **favorites)
+
+    def files():
+        return {name: manifest(path) for name, path in evidence_files.items()}
+
+    def toolbar_order():
+        locations = [(area.x, name) for name in names
+                     for _, area in matching(name, role=pyatspi.ROLE_PUSH_BUTTON)]
+        return tuple(name for _, name in sorted(locations))
+
+    def table_order():
+        locations = [(area.y, name) for name in names
+                     for _, area in matching(name, role=pyatspi.ROLE_TABLE_CELL)]
+        return tuple(name for _, name in sorted(locations))
+
+    def place_button(name):
+        return control(name, role=pyatspi.ROLE_PUSH_BUTTON)[1]
+
+    def place_row(name):
+        return control(name, role=pyatspi.ROLE_TABLE_CELL)[1]
+
+    def snapshot(window_id, name):
+        target = output / f'{name}.png'
+        command('import', '-window', window_id, str(target))
+        return hashlib.sha256(target.read_bytes()).hexdigest()
+
+    def start_point(area):
+        return (area.x + min(25, area.width // 2), area.y + 6)
+
+    def target_point(area, before):
+        return (area.x + (6 if before else area.width - 6), area.y + area.height // 2)
+
+    def require_drag():
+        until('an actual Xdnd selection', xdnd_owner, timeout=3)
+
+    def ensure_no_file_mutation(original, history, active, finished):
+        expect_path(source)
+        expect_path(destination, 'right')
+        assert files() == original
+        assert saved_transfers(profile) == active and saved_transfers(profile, finished=True) == finished
+        journal = profile / 'history.json'
+        assert (journal.read_bytes() if journal.is_file() else None) == history
+
+    def run_unchanged(operation):
+        original = files()
+        journal = profile / 'history.json'
+        history = journal.read_bytes() if journal.is_file() else None
+        active, finished = saved_transfers(profile), saved_transfers(profile, finished=True)
+        operation(original)
+        ensure_no_file_mutation(original, history, active, finished)
+
+    def reject_file_and_cancel(observation):
+        def verify(original):
+            order = toolbar_order()
+            assert order == (first, second, third)
+            screenshots = {}
+            for caption, origin, toward, cancel in (
+                ('file-refused', visible_file('Copy regular.txt')[1], second, False),
+                ('place-cancelled', place_button(first), third, True),
+            ):
+                drag(start_point(origin), target_point(place_button(toward), before=False),
+                     on_threshold=require_drag, cancel=cancel,
+                     inspect_target=lambda: screenshots.update({caption: snapshot(identifier, f'PLACE-07-{caption}')}))
+                until('the drag ended', lambda: not xdnd_owner())
+                assert toolbar_order() == order
+            observation.update(order_before=order, order_after=toolbar_order(),
+                               files_before=original, files_after=files(), screenshots=screenshots)
+
+        run_unchanged(verify)
+
+    def reorder_using_drag(observation):
+        def verify(original):
+            order = toolbar_order()
+            assert order == (first, second, third)
+            screenshots = {}
+            for caption, anchor, before, expected in (
+                ('left', first, True, (third, first, second)),
+                ('right', second, False, order),
+            ):
+                drag(start_point(place_button(third)), target_point(place_button(anchor), before),
+                     on_threshold=require_drag,
+                     inspect_target=lambda: screenshots.update({caption: snapshot(identifier, f'PLACE-03-{caption}')}))
+                until(f'shortcut moves {caption}', lambda: toolbar_order() == expected)
+            key('ctrl+comma')
+            settings = until('settings window', lambda: window(r'^Settings / Locations$'))
+            try:
+                assert table_order() == (*order, hidden)
+                destination_row = place_row(first)
+                drag(start_point(place_row(hidden)), (destination_row.x + 24, destination_row.y + 5),
+                     on_threshold=require_drag, inspect_target=lambda: screenshots.update(
+                         hidden_row=snapshot(settings, 'PLACE-03-hidden-row')))
+                ordered = (hidden, *order)
+                until('the hidden place moved before the visible places', lambda: table_order() == ordered)
+                assert toolbar_order() == order
+                click(place_row(hidden))
+                key('space')
+                until('the revealed place appears in both lists first', lambda:
+                      table_order() == toolbar_order() == ordered)
+                screenshots['settings_order'] = snapshot(settings, 'PLACE-03-settings-order')
+            finally:
+                click(control('Done')[1])
+                until('settings closed', lambda: not window(r'^Settings / Locations$'))
+            screenshots['toolbar_order'] = snapshot(identifier, 'PLACE-03-toolbar-order')
+            observation.update(order_before=order, order_after=toolbar_order(), settings_order=ordered,
+                               files_before=original, files_after=files(), screenshots=screenshots)
+
+        run_unchanged(verify)
+
+    record(report, 'PLACE-07', reject_file_and_cancel)
+    record(report, 'PLACE-03', reorder_using_drag)
+
+
 def card_action(title, name, button, list_header):
     row_name = title + ' · ' + name
     _, header = control(list_header)
@@ -966,7 +1081,7 @@ def history_image_operation(observation, root, profile, output, main_window):
                        details_sha256=hashlib.sha256(detail_screenshot.read_bytes()).hexdigest())
 
 
-def exercise(program, output, report, *, volume=None, drag_modes=False):
+def exercise(program, output, report, *, volume=None, drag_modes=False, places=False):
     with tempfile.TemporaryDirectory(prefix='OpenCommander local X11 ') as tmp, ExitStack() as stack:
         root = Path(tmp)
         profile, source, destination = (root / name for name in ('profile', 'Source', 'Destination'))
@@ -977,10 +1092,20 @@ def exercise(program, output, report, *, volume=None, drag_modes=False):
         favorite = root / 'Favorite folder'
         favorite.mkdir()
         (favorite / 'Preserve.txt').write_bytes(b'favorite contents stay on disk\n')
-        locations = json.dumps([dict(name='Favorite original', path=str(favorite), enabled=True, custom=True)])
-        quoted = locations.replace('"', r'\"')
+        favorites = {}
+        if places:
+            favorites = {name: root / name for name in ('Place A', 'Place B', 'Place C', 'Place hidden')}
+            for name, path in favorites.items():
+                path.mkdir()
+                (path / 'Keep.txt').write_bytes(name.encode())
+        locations = [dict(name='Favorite original', path=str(favorite), enabled=True, custom=True)] + [
+            dict(name=name, path=str(path), enabled=name != 'Place hidden', custom=True)
+            for name, path in favorites.items()]
+        quoted = json.dumps(locations).replace('"', r'\"')
+        order = json.dumps(['path:' + str(path) for path in favorites.values()]).replace('"', r'\"')
         (profile / 'settings.ini').write_text(
-            f'[General]\ndefault_manager_prompted=true\nlanguage=en\nhidden=false\nlocations="{quoted}"\n',
+            f'[General]\ndefault_manager_prompted=true\nlanguage=en\nhidden=false\n'
+            f'locations="{quoted}"\nplace_order="{order}"\n',
             encoding='utf-8')
         for name in ('Copy folder/empty', 'Move folder/empty', 'Cross mount folder/empty',
                      'Nav-A/Nav-B/Nav-C', 'Nav-A/Nav-New'):
@@ -1006,6 +1131,9 @@ def exercise(program, output, report, *, volume=None, drag_modes=False):
                 return
             if drag_modes:
                 record(report, 'FILE-03', lambda row: local_drag_modes(row, root, profile, output, identifier))
+                return
+            if places:
+                verify_places(report, source, destination, profile, favorites, output, identifier)
                 return
             record(report, 'FILE-01', lambda row:
                    hotkey_transfer(row, source, destination, profile, ('Copy folder', 'Copy regular.txt'), False, output))
@@ -1052,6 +1180,7 @@ def main():
     focused = parser.add_mutually_exclusive_group()
     focused.add_argument('--volume', type=Path)
     focused.add_argument('--drag-modes', action='store_true')
+    focused.add_argument('--places', action='store_true')
     args = parser.parse_args()
     archive, program, output = (value.resolve() for value in (args.archive, args.program, args.output))
     output.mkdir(parents=True, exist_ok=True)
@@ -1062,7 +1191,7 @@ def main():
               'result': 'failed', 'cases': []}
     try:
         exercise(program, output, report, volume=args.volume.resolve() if args.volume else None,
-                 drag_modes=args.drag_modes)
+                 drag_modes=args.drag_modes, places=args.places)
         if report['cases'] and all(case['result'] == 'passed' for case in report['cases']):
             report['result'] = 'passed'
     except Exception as error:

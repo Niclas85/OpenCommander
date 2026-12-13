@@ -151,6 +151,17 @@ jobs:
               2>&1 | tee "$report/test-driver.log" || export_status=$?
           done
           exit "$export_status"
+      - name: Test dragging location shortcuts in the extracted app
+        if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        timeout-minutes: 2
+        env:
+          EXTRACTED: ${{ steps.linux_desktop.outputs.path }}
+        run: |
+          mkdir "$EXTRACTED/places-config" "$EXTRACTED/places-data"
+          XDG_CONFIG_HOME="$EXTRACTED/places-config" XDG_DATA_HOME="$EXTRACTED/places-data" \
+            xvfb-run -a --server-args="-screen 0 1640x900x24" dbus-run-session -- \
+            /usr/bin/python3 linux/tests/desktop_acceptance.py linux/artifacts/OpenCommander-linux-x86_64.tar.gz \
+            "$EXTRACTED/opencommander/opencommander" linux/build/desktop-places --places
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
         with:
@@ -160,6 +171,7 @@ jobs:
             linux/build/desktop-acceptance/
             linux/build/desktop-modifiers/
             linux/build/desktop-exports/
+            linux/build/desktop-places/
             linux/artifacts/OpenCommander-linux-x86_64.verification.json
       - name: Verify user installation and Linux folder associations
         if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
