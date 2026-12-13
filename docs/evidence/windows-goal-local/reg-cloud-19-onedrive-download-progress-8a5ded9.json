@@ -1,0 +1,168 @@
+{
+  "case": "REG-CLOUD-19",
+  "build": "Windows 0.3.25rc13 x64 / 8a5ded9",
+  "expected": "Show received bytes and fixed total for a live OneDrive file and folder before files are counted as copied. A cancelled job publishes no file and cannot overwrite a later transfer.",
+  "transport": "Genuine OneDrive over a loopback CONNECT relay scoped to each test process. TLS remained between rclone and the provider.",
+  "actual_packaged_app": {
+    "case": "REG-CLOUD-19",
+    "commit": "8a5ded9",
+    "mode": "frozen",
+    "exe_sha256": "2705ca1fb6a01bbda909fe124a2035c291ee9f636e12731941e0b765c08023f8",
+    "jobs": [],
+    "complete_files_sha256": {
+      "QA19-single.bin": "5ca90d3224ff098ff74180b42e1eeb83cc3c3f4b25eef391a5ceb37e4171d43e",
+      "QA19-folder/1-first.bin": "ab962e5b976e1382cad081102964d20762a6fa891d95a9e2a75d2714e9fbdf4c",
+      "QA19-folder/2-second.bin": "34854ce14b627816e55780f227aeda431a992cb8120a0ed088bdfa9442b872ba",
+      "QA19-after.bin": "34228653d9338ffc8edb9468491b3c29d2fa363b1d41d3116ebdc24899b488d8"
+    },
+    "cancelled_file_absent": true,
+    "local_control_unchanged": true,
+    "all_provider_source_hashes_unchanged": true,
+    "scoped_tls_connections": 12,
+    "windows_closed": true,
+    "test_cloud_root_removed": true,
+    "original_profile_unchanged": true
+  },
+  "observations": {
+    "single": [
+      "25% at 2.0 / 8.0 MiB",
+      "37% at 3.0 / 8.0 MiB with 0 / 1 files",
+      "62% at 5.0 / 8.0 MiB with 0 / 1 files",
+      "Completed at 100%, 8.0 / 8.0 MiB and 1 / 1 files"
+    ],
+    "folder": [
+      "1.0, 2.0 and 3.0 / 10.0 MiB at 0 / 2 files",
+      "4.0 / 10.0 MiB at 1 / 2 files",
+      "Completed at 100%, 10.0 / 10.0 MiB and 2 / 2 files"
+    ],
+    "cancel": [
+      "Cancel requested at 28%, 2.0 / 7.0 MiB",
+      "Cancelled remained at 28% during and after the next job"
+    ],
+    "follow_up": [
+      "Started at 0 B / 2.0 MiB",
+      "Completed at 100%, 2.0 / 2.0 MiB and 1 / 1 files"
+    ],
+    "queue_final": "3 completed, parallel 0/2"
+  },
+  "native_qt_verified_against_packaged_code": {
+    "case": "REG-CLOUD-19",
+    "commit": "8a5ded9",
+    "mode": "native",
+    "exe_sha256": "2705ca1fb6a01bbda909fe124a2035c291ee9f636e12731941e0b765c08023f8",
+    "jobs": [
+      {
+        "name": "QA19-single.bin",
+        "bytes_total": 8388608,
+        "files_total": 1,
+        "milestones": [
+          {
+            "bytes": 1048576,
+            "files": 0,
+            "name": "QA19-single.bin",
+            "shown_details": "Copy · 12% · 1.0 MiB / 8.0 MiB · 0 / 1 files\nTotal active time 8 s · 127.5 KiB/s · Remaining ~ 56 s\nQA19-single.bin",
+            "percent": 12,
+            "transport_bytes": 1774245
+          },
+          {
+            "bytes": 2097152,
+            "files": 0,
+            "name": "QA19-single.bin",
+            "shown_details": "Copy · 25% · 2.0 MiB / 8.0 MiB · 0 / 1 files\nTotal active time 12 s · 163.4 KiB/s · Remaining ~ 37 s\nQA19-single.bin",
+            "percent": 25,
+            "transport_bytes": 2795571
+          }
+        ],
+        "final_state": "complete",
+        "matched_sha256": {
+          "QA19-single.bin": "5ca90d3224ff098ff74180b42e1eeb83cc3c3f4b25eef391a5ceb37e4171d43e"
+        }
+      },
+      {
+        "name": "QA19-folder",
+        "bytes_total": 10485760,
+        "files_total": 2,
+        "milestones": [
+          {
+            "bytes": 1048576,
+            "files": 0,
+            "name": "1-first.bin",
+            "shown_details": "Copy · 0% · 1.0 MiB / 10.0 MiB · 0 / 2 files\nTotal active time 7 s · 145.3 KiB/s · Remaining time unknown\n1-first.bin",
+            "percent": 0,
+            "transport_bytes": 1824493
+          },
+          {
+            "bytes": 2097152,
+            "files": 0,
+            "name": "1-first.bin",
+            "shown_details": "Copy · 0% · 2.0 MiB / 10.0 MiB · 0 / 2 files\nTotal active time 10 s · 204.1 KiB/s · Remaining time unknown\n1-first.bin",
+            "percent": 0,
+            "transport_bytes": 2845220
+          }
+        ],
+        "final_state": "complete",
+        "matched_sha256": {
+          "QA19-folder/1-first.bin": "ab962e5b976e1382cad081102964d20762a6fa891d95a9e2a75d2714e9fbdf4c",
+          "QA19-folder/2-second.bin": "34854ce14b627816e55780f227aeda431a992cb8120a0ed088bdfa9442b872ba"
+        }
+      },
+      {
+        "name": "QA19-cancel.bin",
+        "bytes_total": 7340032,
+        "files_total": 1,
+        "milestones": [
+          {
+            "bytes": 1048576,
+            "files": 0,
+            "name": "QA19-cancel.bin",
+            "shown_details": "Copy · 14% · 1.0 MiB / 7.0 MiB · 0 / 1 files\nTotal active time 5 s · 177.1 KiB/s · Remaining ~ 34 s\nQA19-cancel.bin",
+            "percent": 14,
+            "transport_bytes": 1788803
+          },
+          {
+            "bytes": 2097152,
+            "files": 0,
+            "name": "QA19-cancel.bin",
+            "shown_details": "Copy · 28% · 2.0 MiB / 7.0 MiB · 0 / 1 files\nTotal active time 9 s · 220.7 KiB/s · Remaining ~ 23 s\nQA19-cancel.bin",
+            "percent": 28,
+            "transport_bytes": 2809554
+          }
+        ],
+        "final_state": "cancelled"
+      },
+      {
+        "name": "QA19-after.bin",
+        "bytes_total": 2097152,
+        "files_total": 1,
+        "milestones": [],
+        "final_state": "complete",
+        "matched_sha256": {
+          "QA19-after.bin": "34228653d9338ffc8edb9468491b3c29d2fa363b1d41d3116ebdc24899b488d8"
+        }
+      }
+    ],
+    "no_late_progress_after_cancel": true,
+    "history_count": 3,
+    "local_control_unchanged": true,
+    "all_provider_source_hashes_unchanged": true,
+    "scoped_tls_connections": 9,
+    "windows_closed": true,
+    "test_cloud_root_removed": true,
+    "original_profile_unchanged": true
+  },
+  "native_screenshot_hashes": [
+    {
+      "name": "QA19-cancel.bin.png",
+      "sha256": "29493c8336d88f15561eaf6bd50fdccd60e44e3d3da558598199cbb8498c5fa2"
+    },
+    {
+      "name": "QA19-folder.png",
+      "sha256": "df6669820c2a0d04fc42c8cfe3627c02bb92ab4a5276d131e8b8bec1ec511f11"
+    },
+    {
+      "name": "QA19-single.bin.png",
+      "sha256": "2a87b3b418da7a74de28e90b473dd170800b9efb6e8b89c9ab2633c9dce3b003"
+    }
+  ],
+  "focused_windows_tests_passed": 10
+}
