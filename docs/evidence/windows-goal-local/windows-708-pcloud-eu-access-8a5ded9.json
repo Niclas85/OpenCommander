@@ -1,0 +1,34 @@
+{
+  "host": "eapi.pcloud.com",
+  "userinfo_bearer": {
+    "result": 0
+  },
+  "trash_bearer": {
+    "result": 1000
+  },
+  "userinfo_oauth_form": {
+    "result": 0
+  },
+  "trash_oauth_form": {
+    "result": 1000
+  },
+  "original_configuration_unchanged": true,
+  "webdav_endpoint": {
+    "host": "ewebdav.pcloud.com",
+    "https_certificate_validated": true,
+    "unauthenticated_propfind_status": 401,
+    "authentication_scheme": "Basic",
+    "authenticated_transfer_tested": false
+  },
+  "cases": [
+    "708-TRASH-PCLOUD",
+    "708-WEBDAV-EU"
+  ],
+  "reference_windows_package": "8a5ded9",
+  "probe_scope": "Independent read-only provider requests on Windows. No account data, credential values or trash content recorded. No authenticated WebDAV operations or restore attempted.",
+  "references": [
+    "https://docs.pcloud.com/methods/oauth_2.0/",
+    "https://docs.pcloud.com/methods/trash/trash_list.html",
+    "https://help.pcloud.com/article/webdav"
+  ]
+}
