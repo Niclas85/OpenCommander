@@ -810,3 +810,7 @@ Die folgende Übersicht erfasst je Fall die noch fehlende Prüfung. Bereits best
 | Cloud-Speicher für den Grenzwerttest | MEDIA-09 | Je ein geeignetes Testkonto oder bereits bereitgestelltes eigenes Video über 2 GiB bei Dropbox, pCloud und iCloud Drive. Bei Dropbox fehlt dafür freier Speicher, bei iCloud liegt keine Quota-Angabe vor. |
 
 Die Build-708-Zusatzfälle bleiben separat erfasst. Dazu gehören pCloud-WebDAV Europa, direkter Anbieter-Papierkorb mit Wiederherstellung bei iCloud und pCloud, systemweite Windows-Skalierung und echte Explorer-Ziehgesten. [Fallmatrix](windows-acceptance-cases.csv) · [Build-708-Nachtrag](windows-build-708-varianten.csv)
+
+### AppleDouble in SMB-Dateiliste, Suche und Vergleich (REG-XP-084)
+
+Der mit der entpackten EXE e3f930b abgeglichene Windows-Code zeigte eine echte Begleitdatei als zusätzlichen Eintrag. Fünf unveränderte SMB-Dateien meldete der Vergleich nach dem ersten Öffnen als geändert. Die beobachtete Abweichung betraf die Änderungszeit aus der ersten SMB-Abfrage. Der native Nachtest mit d9d36bc zeigte sieben gleiche Nutzdateien. Ein beschädigter Header, eine formatgültige Datei ohne Geschwisterdatei und zwei gewöhnliche ._-Dateien blieben sichtbar. Die echte Begleitdatei blieb auf der Freigabe erhalten. Gezielte Tests bestätigten, dass spätere Änderungen weiterhin gemeldet werden. Der Sichttest in der korrigierten EXE und die vollständige D1-Dateisystemmatrix stehen aus. [Vorher und nachher](../evidence/windows-goal-local/reg-xp-084-windows-smb-search-compare-d9d36bc.json)

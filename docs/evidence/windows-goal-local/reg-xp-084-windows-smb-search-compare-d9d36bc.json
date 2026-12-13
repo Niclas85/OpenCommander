@@ -1,0 +1,145 @@
+{
+  "reference_commit": "95c069a",
+  "baseline_product_commit": "e3f930b",
+  "baseline_compiled_modules_verified_against_exe": true,
+  "corrected_product_commit": "d9d36bc",
+  "fixture": "NTFS and actual SMB folders. Finder Info AppleDouble, malformed header, valid unpaired file, ordinary sibling and ordinary standalone file.",
+  "baseline": {
+    "listing": [
+      "._BadHeader.txt",
+      "._Metadata.txt",
+      "._NoSibling.txt",
+      "._Plain.txt",
+      "._Standalone.txt",
+      "BadHeader.txt",
+      "Metadata.txt",
+      "Plain.txt"
+    ],
+    "search": [
+      "._BadHeader.txt",
+      "._Metadata.txt",
+      "._NoSibling.txt",
+      "._Plain.txt",
+      "._Standalone.txt"
+    ],
+    "compare": [
+      [
+        "._BadHeader.txt",
+        "unreadable",
+        "Datei während Vergleich geändert / File changed during comparison"
+      ],
+      [
+        "._Metadata.txt",
+        "right",
+        ""
+      ],
+      [
+        "._NoSibling.txt",
+        "unreadable",
+        "Datei während Vergleich geändert / File changed during comparison"
+      ],
+      [
+        "._Plain.txt",
+        "unreadable",
+        "Datei während Vergleich geändert / File changed during comparison"
+      ],
+      [
+        "._Standalone.txt",
+        "unreadable",
+        "Datei während Vergleich geändert / File changed during comparison"
+      ],
+      [
+        "BadHeader.txt",
+        "unreadable",
+        "Datei während Vergleich geändert / File changed during comparison"
+      ],
+      [
+        "Metadata.txt",
+        "equal",
+        ""
+      ],
+      [
+        "Plain.txt",
+        "equal",
+        ""
+      ]
+    ],
+    "changed_stat_tuple_fields": [
+      [
+        4
+      ],
+      [
+        4
+      ],
+      [
+        4
+      ],
+      [
+        4
+      ],
+      [
+        4
+      ]
+    ],
+    "test_folders_cleaned": true
+  },
+  "working_tree_retest": {
+    "listing": [
+      "._BadHeader.txt",
+      "._NoSibling.txt",
+      "._Plain.txt",
+      "._Standalone.txt",
+      "BadHeader.txt",
+      "Metadata.txt",
+      "Plain.txt"
+    ],
+    "search": [
+      "._BadHeader.txt",
+      "._NoSibling.txt",
+      "._Plain.txt",
+      "._Standalone.txt"
+    ],
+    "compare": [
+      [
+        "._BadHeader.txt",
+        "equal",
+        ""
+      ],
+      [
+        "._NoSibling.txt",
+        "equal",
+        ""
+      ],
+      [
+        "._Plain.txt",
+        "equal",
+        ""
+      ],
+      [
+        "._Standalone.txt",
+        "equal",
+        ""
+      ],
+      [
+        "BadHeader.txt",
+        "equal",
+        ""
+      ],
+      [
+        "Metadata.txt",
+        "equal",
+        ""
+      ],
+      [
+        "Plain.txt",
+        "equal",
+        ""
+      ]
+    ],
+    "changed_stat_tuple_fields": [],
+    "test_folders_cleaned": true
+  },
+  "targeted_windows_pass_count": 13,
+  "stat_field_4": "mtime_ns prior to first SMB open",
+  "scope": "Native Windows file-list, search and compare logic. Corrected package GUI retest and the full D1 filesystem matrix are separate."
+}
