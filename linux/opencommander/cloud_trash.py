@@ -365,7 +365,7 @@ def _drive_rename_tree(main, selection, path, cancel):
     return inventory[0]
 
 
-def _rename_drive_case(main, selection, start, end, parent_id, check_cancel):
+def _rename_drive_case(main, selection, start, end, parent_id, check_cancel, on_write=None):
     """WinFsp treats the two names as aliases. Change the Google object by ID."""
     from urllib.error import HTTPError, URLError
     from urllib.request import Request, urlopen
@@ -394,6 +394,8 @@ def _rename_drive_case(main, selection, start, end, parent_id, check_cancel):
                 headers['If-Match'] = etag
         try:
             request = Request(url, headers=headers, data=data, method='PATCH' if data is not None else 'GET')
+            if data is not None and on_write is not None:
+                on_write()
             with urlopen(request, timeout=15) as response:
                 return json.load(response), response.headers.get('ETag')
         except HTTPError as error:
@@ -415,7 +417,7 @@ def _rename_drive_case(main, selection, start, end, parent_id, check_cancel):
         raise OSError('Google-Namensänderung nicht bestätigt / Google rename not confirmed')
 
 
-def _native_rename(engine, main, selection, destination, proof, *, tree=None, private_name=None, undo=False):
+def _native_rename(engine, main, selection, destination, proof, *, tree=None, private_name=None, undo=False, on_write=None):
     from .operations import UndoConflict, rename_new
     from .online_ui import mount_profile
     from .platform_support import validate_component
@@ -446,15 +448,19 @@ def _native_rename(engine, main, selection, destination, proof, *, tree=None, pr
 
     if current == completed:
         verify_tree(end)
-        return  # The provider already applied the requested change.
+        if on_write is not None:
+            on_write()  # The provider already applied an earlier attempt.
+        return
     if versions != expected:
         raise conflict()
     verify_tree(start)
     engine.check_cancel()
     try:
         if start == end and start.name != end.name:
-            _rename_drive_case(main, selection, start, end, proof[1 if undo else 0], engine.check_cancel)
+            _rename_drive_case(main, selection, start, end, proof[1 if undo else 0], engine.check_cancel, on_write)
         else:
+            if on_write is not None:
+                on_write()
             rename_new(start, end)
     except OSError:
         # A network error can arrive after Google has accepted the update.
@@ -473,7 +479,7 @@ def _drive_rename_record(selection, destination, observed, tree, *, protected_ta
                     tree=tree, protected_target=protected_target))
 
 
-def _apply_drive_rename_record(engine, main, record, *, undo=False):
+def _apply_drive_rename_record(engine, main, record, *, undo=False, on_write=None):
     proof = record['drive_native']
     selection = selection_from_record(proof['selection'])
     destination = Path(record['destination'])
@@ -488,16 +494,17 @@ def _apply_drive_rename_record(engine, main, record, *, undo=False):
             raise SafetyError(_CHANGED)
         private_name = destination.name
     _native_rename(engine, main, selection, destination, proof['parents'], tree=proof.get('tree'),
-                   private_name=private_name, undo=undo)
+                   private_name=private_name, undo=undo, on_write=on_write)
 
 
-def rename_native_drive(engine, main, selection, destination, *, label='rename', job_id=None):
+def rename_native_drive(engine, main, selection, destination, *, label='rename', job_id=None, on_write=None):
     from .operations import UndoConflict
     from .platform_support import validate_component
 
     validate_component(destination.name)
     operation = next((row for row in engine.history if row['id'] == job_id), None) if job_id else None
-    if operation is None:
+    created = operation is None
+    if created:
         observed = _drive_move_state(main, selection, destination, engine.cancel)
         if [value for _, value in observed] != [selection.version, None]:
             raise UndoConflict('drive_document_changed', destination,
@@ -515,7 +522,22 @@ def rename_native_drive(engine, main, selection, destination, *, label='rename',
         record, = operation['records']
         if record.get('drive_native', {}).get('selection') != selection_record(selection) or record['destination'] != str(destination):
             raise SafetyError(_CHANGED)
-    _apply_drive_rename_record(engine, main, record)
+    issued = False
+
+    def notify_write():
+        nonlocal issued
+        issued = True
+        if on_write is not None:
+            on_write()
+
+    try:
+        _apply_drive_rename_record(engine, main, record, on_write=notify_write)
+    except Exception:
+        if created and not issued and job_id is None:
+            with engine.history_lock:
+                engine.history.remove(operation)
+                engine.save()
+        raise
     with engine.history_lock:
         operation.pop('error', None)
         engine.save()

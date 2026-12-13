@@ -332,6 +332,36 @@ def test_prepared_drive_export_survives_rename_and_can_be_undone(drive, tmp_path
     assert renamed.read_bytes() == original_bytes
 
 
+@pytest.mark.parametrize('issued', [False, True])
+def test_native_drive_rename_keeps_history_only_if_write_might_have_run(drive, monkeypatch, issued):
+    from opencommander.operations import Cancelled
+
+    main, _, _, original, info = drive
+    source = original.path.with_name('document.docx')
+    info.update(Name=source.name, Path=source.name,
+                Metadata={'content-type': 'application/vnd.google-apps.document'})
+    entry = Entry(source.name, source, False, provider_id=info['ID'],
+                  provider_version=cloud_trash.version(info, kind='drive'))
+    selection = cloud_trash.select(main, entry)
+    engine = FileEngine(main.state_dir)
+    monkeypatch.setattr(cloud_trash, '_drive_move_state',
+                        lambda *args: [('folder-1', selection.version), ('folder-1', None)])
+    notified = []
+
+    def interrupted(engine, main, record, *, on_write):
+        assert record['drive_native'] and len(engine.history) == 1
+        if issued:
+            on_write()
+        raise Cancelled('interrupted')
+
+    monkeypatch.setattr(cloud_trash, '_apply_drive_rename_record', interrupted)
+    with pytest.raises(Cancelled):
+        cloud_trash.rename_native_drive(engine, main, selection, source.with_name('renamed.docx'),
+                                        on_write=lambda: notified.append(True))
+    assert len(notified) == issued
+    assert len(FileEngine(main.state_dir).history) == issued
+
+
 def test_native_drive_rename_recovers_lost_reply_and_binds_undo(drive, tmp_path, monkeypatch):
     from opencommander import online_ui, operations
     from opencommander.operations import UndoConflict

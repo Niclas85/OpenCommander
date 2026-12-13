@@ -1841,9 +1841,10 @@ class MainWindow(QMainWindow):
             self.update_context_actions()
             if not self.closing:
                 self.reload_history()
-                if hasattr(self, 'cloud_listings'):
-                    self.cloud_listings.invalidate()
-                self.refresh_all()
+                if getattr(callback, 'refresh_after_operation', True):
+                    if hasattr(self, 'cloud_listings'):
+                        self.cloud_listings.invalidate()
+                    self.refresh_all()
             self.status.setText(('Pausiert – Zwischenstand gespeichert / Paused – progress saved' if engine.pause.is_set() else
                                  'Abgebrochen / Cancelled') if isinstance(error, Cancelled) else error_text if error else self.tr_key('done'))
             if not error and after and not self.closing:
@@ -2236,7 +2237,14 @@ class MainWindow(QMainWindow):
                     self.status.setText(str(error))
                     return
                 if selection and native_google_document(entry):
-                    self.run_operation(lambda: rename_native_drive(self.engine, self, selection, destination))
+                    def provider_write():
+                        rename_document.refresh_after_operation = True
+
+                    def rename_document():
+                        return rename_native_drive(self.engine, self, selection, destination, on_write=provider_write)
+
+                    rename_document.refresh_after_operation = False
+                    self.run_operation(rename_document)
                 else:
                     self.run_operation(lambda: self.engine.rename(entry.path, name))
 
