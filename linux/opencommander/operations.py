@@ -138,7 +138,8 @@ REMOTE_MTIME_SECOND_NS = 1_000_000_000
 
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
                 directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False,
-                verify_entry=None, include_root_name=True, directory_progress=None, verification_identities=None):
+                verify_entry=None, include_root_name=True, directory_progress=None, verification_identities=None,
+                file_verified=None):
     digest = hashlib.sha256()
     coarse_digest = hashlib.sha256() if ftp_times else None
     whole_file_times = True
@@ -236,6 +237,8 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
                     raise SafetyError('Zieldatei wurde während der Abschlussprüfung geändert / '
                                       f'Published file changed during final verification: {item}')
                 check_metadata(item, info)
+        if file_verified and children is None:
+            file_verified(item.name)
 
     visit(native_path(path), is_root=True)
     # A server can preserve the directory mtime when another writer adds a
@@ -253,8 +256,12 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
 
 
 def safe_snapshot(path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
-                  directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False):
+                  directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False, file_verified=None):
     try:
+        if file_verified:
+            return fingerprint(path, check, progress, ignore_inode=ignore_inode, mtime_resolution_ns=mtime_resolution_ns,
+                               directory_mtime_resolution_ns=directory_mtime_resolution_ns, ftp_times=ftp_times,
+                               ftp_reconnect=ftp_reconnect, file_verified=file_verified)
         if directory_mtime_resolution_ns is not None or ftp_times or ftp_reconnect:
             return fingerprint(path, check, progress, ignore_inode=ignore_inode,
                                mtime_resolution_ns=mtime_resolution_ns, ftp_reconnect=ftp_reconnect,
@@ -572,6 +579,15 @@ class FileEngine:
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
             self.report_transfer('verifying', name)
         progress = verification_progress if cancellable and self.transfer_metrics is not None else None
+        verification_options = {}
+        if progress and self.transfer_metrics.get('provider_directory'):
+            def verify_file(name):
+                self.transfer_metrics['verify_files_checked'] += 1
+                self.report_transfer('verifying', name)
+
+            verification_options['file_verified'] = verify_file
+            verification_start = {key: self.transfer_metrics.get(key, 0)
+                                  for key in ('verify_bytes_checked', 'verify_files_checked')}
 
         def directory_progress(directory):
             # An in-flight filesystem call belongs to the live view only.
@@ -616,11 +632,13 @@ class FileEngine:
                             'snapshot': None, 'snapshot_version': 2, 'reverted': False})
                         return
         def capture():
+            if verification_options:
+                self.transfer_metrics.update(verification_start)
             if verify_entry:
                 # A native network copy needs a successful proof against the
                 # transfer checkpoints, even if a plain undo fingerprint could be made.
                 options = dict(verify_entry=verify_entry, directory_progress=directory_progress if progress else None,
-                               verification_identities={})
+                               verification_identities={}, **verification_options)
                 checked_before = self.transfer_metrics.get('verify_bytes_checked', 0) if progress else 0
                 try:
                     return fingerprint(destination, check, progress, **options)
@@ -631,25 +649,27 @@ class FileEngine:
                     # Recheck all bytes, retaining the identities already seen.
                     if progress:
                         self.transfer_metrics['verify_bytes_checked'] = checked_before
+                        if verification_options:
+                            self.transfer_metrics.update(verification_start)
                     return fingerprint(destination, check, progress, **options)
             if webdav is not None:
                 # The mount can show a cached, subsecond timestamp until a WebDAV refresh.
                 # The consistency check during each read still compares the exact attributes.
                 return safe_snapshot(destination, check, progress, ignore_inode=True,
-                                     mtime_resolution_ns=REMOTE_MTIME_SECOND_NS)
+                                     mtime_resolution_ns=REMOTE_MTIME_SECOND_NS, **verification_options)
             if ftp_identity is not None:
                 # WinFsp can change the volume number on remount, and FTP can report
                 # a cached directory timestamp after rename. The configured endpoint,
                 # tree contents, modes and file timestamps still identify the transfer.
                 return safe_snapshot(destination, check, progress, ignore_inode=True,
                                      directory_mtime_resolution_ns=REMOTE_MTIME_SECOND_NS,
-                                     ftp_times=True, ftp_reconnect=ftp_reconnect)
+                                     ftp_times=True, ftp_reconnect=ftp_reconnect, **verification_options)
             if provider or exfat_mount:
                 # Provider refresh and exFAT directory-entry moves can change inode
                 # numbers without changing data. The read still checks file identity
                 # while computing the content fingerprint.
-                return safe_snapshot(destination, check, progress, ignore_inode=True) if progress else safe_snapshot(destination, check, ignore_inode=True)
-            return safe_snapshot(destination, check, progress) if progress else safe_snapshot(destination, check) if check else safe_snapshot(destination)
+                return safe_snapshot(destination, check, progress, ignore_inode=True, **verification_options)
+            return safe_snapshot(destination, check, progress, **verification_options)
         snapshot = capture()
         if provider:
             # FUSE may refresh attributes on the first read following a rename.

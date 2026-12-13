@@ -2926,6 +2926,28 @@ def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window
     window.transfers.clear_completed()
 
 
+def test_provider_folder_progress_uses_the_smaller_of_files_and_bytes(window):
+    source, target = window.panes
+    job = window.engine.transfers.create([source.directory / 'Grüße.txt'], target.directory, 'keep')
+    card = window.transfers.add(job)
+    card.state = 'running'
+    card.metrics = dict(phase='copying', name='folder', provider_directory=True,
+                        bytes_done=1048861, bytes_total=1049411, files_done=14, files_total=37)
+    assert '37%' in card.render()
+    assert card.progress.value() == 37
+
+    card.metrics = dict(card.metrics, phase='verifying', bytes_done=1049411, files_done=37,
+                        verify_bytes_checked=1048861, verify_files_checked=14)
+    assert '14 / 37 Dateien geprüft' in card.render()
+    assert card.progress.value() == 37
+    card.metrics = dict(card.metrics, verify_bytes_checked=1049411, verify_files_checked=37)
+    assert '99%' in card.render()
+    card.state = 'complete'
+    card.metrics = dict(card.metrics, phase='complete')
+    assert '100%' in card.render()
+    window.engine.transfers.delete(job['id'])
+
+
 @pytest.mark.parametrize('format,suffix', [('ustar','.tar'),('7zip','.7z')])
 def test_native_archive_opens_in_pane_and_materializes_member(window, app, format, suffix):
     import libarchive

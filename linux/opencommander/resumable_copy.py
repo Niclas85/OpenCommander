@@ -1155,11 +1155,17 @@ def transfer(engine, identifier):
         if job.get('provider_sync_unverified'):
             with engine.history_lock:
                 operation.update(provider_sync_unverified=True, transfer_id=identifier)
+        from .provider_mounts import managed, provider_mount
+
+        has_directories = job.get('has_directories', any(root['files'] > 1 for root in job['roots']))
+        provider_directory = has_directories and any(
+            managed(path) or provider_mount(path) is not None for path in (directory, *sources))
         engine.transfer_metrics = dict(phase='copying', name='', bytes_done=0,
             bytes_resumed=0, files_resumed=0,
-            has_directories=job.get('has_directories', any(root['files'] > 1 for root in job['roots'])),
+            has_directories=has_directories, provider_directory=provider_directory,
             bytes_total=sum(root['size'] for root in job['roots']),
             files_total=sum(root['files'] for root in job['roots']), files_done=0,
+            verify_bytes_checked=0, verify_files_checked=0,
             resume_files_total=0, resume_files_checked=0,
             resume_bytes_total=0, resume_bytes_checked=0)
         completed = store.completed_totals(identifier)
@@ -1168,6 +1174,9 @@ def transfer(engine, identifier):
             if root['status'] in ('done', 'renamed', 'cleanup'):
                 size, files = root['size'], root['files']
                 credited_roots.add(index)
+                if root['status'] == 'done' and provider_directory:
+                    engine.transfer_metrics['verify_bytes_checked'] += size
+                    engine.transfer_metrics['verify_files_checked'] += files
             elif root['status'] in ('copying', 'publishing', 'published'):
                 size, files = completed.get(index, (0, 0))
                 engine.transfer_metrics['resume_files_total'] += files

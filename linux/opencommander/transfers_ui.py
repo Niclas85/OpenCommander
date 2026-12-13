@@ -266,6 +266,9 @@ class TransferCard(QFrame):
             count, total = value['bytes_done'], value['bytes_total']
             phase = value['phase']
             percent = 100 if self.state == 'complete' else min(99, int(count * 100 / total)) if total else min(99, int(value['files_done'] * 100 / value['files_total'])) if value['files_total'] else 0
+            by_files = value.get('provider_directory') and value['files_total'] and self.state != 'complete'
+            if by_files:
+                percent = min(percent, value['files_done'] * 100 // value['files_total'])
             elapsed = self.previous_elapsed + run_elapsed
             self.progress.setRange(0, 0 if phase == 'planning' and self.state == 'running' else 100)
             self.progress.setValue(percent)
@@ -322,8 +325,14 @@ class TransferCard(QFrame):
             elif phase == 'verifying':
                 checked = min(total, value.get('verify_bytes_checked', 0))
                 check_percent = min(100 if self.state == 'complete' else 99, int(checked * 100 / total)) if total else 0
+                files_text = ''
+                if by_files:
+                    checked_files = min(value['files_total'], value.get('verify_files_checked', 0))
+                    file_percent = min(99, checked_files * 100 // value['files_total'])
+                    check_percent = min(check_percent, file_percent) if total else file_percent
+                    files_text = f' · {checked_files} / {value["files_total"]} {"Dateien geprüft" if de else "files verified"}'
                 self.progress.setValue(check_percent)
-                details = f'{label} · {check_percent}% · {human_size(checked)} / {human_size(total)}\n{value["name"]}'
+                details = f'{label} · {check_percent}% · {human_size(checked)} / {human_size(total)}{files_text}\n{value["name"]}'
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label} {check_percent}%')
             elif phase == 'checking_partial' and value.get('partial_bytes_total'):
@@ -340,6 +349,9 @@ class TransferCard(QFrame):
                 check_total = value.get('resume_bytes_total', 0)
                 check_percent = min(100, int(checked * 100 / check_total)) if check_total else min(100, int(
                     value.get('resume_files_checked', 0) * 100 / value['resume_files_total']))
+                if by_files:
+                    check_percent = min(check_percent, 99,
+                                        value.get('resume_files_checked', 0) * 100 // value['resume_files_total'])
                 self.progress.setValue(check_percent)
                 checking = 'Prüfung' if de else 'Verification'
                 copied = 'Bereits kopiert' if de else 'Already copied'
