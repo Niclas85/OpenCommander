@@ -1,0 +1,95 @@
+{
+  "baseline": {
+    "product_base": "07926c1",
+    "packaged_code": true,
+    "sequence": [
+      {
+        "stage": "first attempt with the Windows history file locked",
+        "error_type": "PermissionError",
+        "journal_status": "blocked",
+        "journal_root_status": "published",
+        "journal_same_id": true,
+        "persisted_record_count": 0,
+        "in_memory_record_count": 1,
+        "target_sha256": "7d285b3fc844b45c8bf76064dfb6a13c82d872391e971d2346112eff8cc1276e"
+      },
+      {
+        "stage": "second attempt without unlocking the history file",
+        "error_type": "PermissionError",
+        "journal_status": null,
+        "journal_root_status": null,
+        "journal_same_id": null,
+        "persisted_record_count": 0,
+        "in_memory_record_count": 1,
+        "target_sha256": "7d285b3fc844b45c8bf76064dfb6a13c82d872391e971d2346112eff8cc1276e"
+      }
+    ]
+  },
+  "corrected_packaged_modules": {
+    "product_base": "011efcf",
+    "packaged_code": true,
+    "sequence": [
+      {
+        "stage": "first attempt with the Windows history file locked",
+        "error_type": "PermissionError",
+        "journal_status": "blocked",
+        "journal_root_status": "published",
+        "journal_same_id": true,
+        "persisted_record_count": 0,
+        "in_memory_record_count": 0,
+        "target_sha256": "7d285b3fc844b45c8bf76064dfb6a13c82d872391e971d2346112eff8cc1276e"
+      },
+      {
+        "stage": "second attempt without unlocking the history file",
+        "error_type": "PermissionError",
+        "journal_status": "blocked",
+        "journal_root_status": "published",
+        "journal_same_id": true,
+        "persisted_record_count": 0,
+        "in_memory_record_count": 0,
+        "target_sha256": "7d285b3fc844b45c8bf76064dfb6a13c82d872391e971d2346112eff8cc1276e"
+      },
+      {
+        "stage": "resume from a new engine after unlocking",
+        "error_type": null,
+        "journal_status": null,
+        "journal_root_status": null,
+        "journal_same_id": null,
+        "persisted_record_count": 1,
+        "in_memory_record_count": 0,
+        "target_sha256": "7d285b3fc844b45c8bf76064dfb6a13c82d872391e971d2346112eff8cc1276e"
+      }
+    ]
+  },
+  "windows_app_retest": {
+    "product_commit": "011efcf",
+    "exe_sha256": "265959314cc6c81b579036a94c99389cabfe57f83dacfb670d7d2b4ecb4860eb",
+    "fault": "Windows sharing denies atomic replacement of history.json after publishing to real SMB",
+    "same_published_job_preserved_when_locked": true,
+    "final_history_records": 1,
+    "unchanged_smb_file_identity": true,
+    "sha256": "798f9132950c533ed9346c3519ae7ae944cd4030c78cffff7f4407c855e0abfc",
+    "undo_confirmed_and_source_preserved": true,
+    "test_window_closed": true,
+    "test_folders_removed": true
+  },
+  "archive": {
+    "commit": "011efcf",
+    "files": 677,
+    "zip_sha256": "55b5f924b2e7f1b2c379c21ea8e3b64fbcb7fb053d850566810e545f9389335d",
+    "zip_bytes": 115381898,
+    "exe_sha256": "265959314cc6c81b579036a94c99389cabfe57f83dacfb670d7d2b4ecb4860eb",
+    "manifest_sha256": "ff39c781691470f2274929ec5a75866bc4ff3fafffefd5eb6f685fc2764b38d0"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests_passed": 16,
+  "scope": "Verified with a real Windows sharing violation and an actual SMB target. No public cloud provider or ENOSPC simulation was used for this native test.",
+  "startup_observation": "If the history file is already locked at launch, Windows profile protection refuses to open. The successful retry test starts the isolated app before reapplying the lock."
+}
