@@ -1,0 +1,68 @@
+{
+  "provider-visible": {
+    "fixture_listed": true
+  },
+  "paused": {
+    "job_id": "f6775e58b5ca4d039a55ce395ddbd1e2",
+    "operation": "5a0dbd088f0e4917a03e1b14838a6c97",
+    "kept_alternative": "QA-F5-126-Dropbox (2).bin",
+    "written_before_pause": 1048576,
+    "native_keep_both_offered": true,
+    "different_source_path_destination_or_mode_not_matched": true
+  },
+  "launch": {
+    "pid": 35956,
+    "cloud_location": "QA Dropbox F5",
+    "source": "QA-F5-126-Dropbox.bin",
+    "id": "f6775e58b5ca4d039a55ce395ddbd1e2",
+    "exe_sha256": "a3ecc51948883ae1d5371b20bba85dede7c58b681e3a10c5dc6e6fd9e563872b"
+  },
+  "job-paused": {
+    "id": "f6775e58b5ca4d039a55ce395ddbd1e2",
+    "conflict": "keep",
+    "move": false
+  },
+  "job-running": {
+    "id": "f6775e58b5ca4d039a55ce395ddbd1e2",
+    "conflict": "keep",
+    "move": false
+  },
+  "copied": {
+    "same_job_id": "f6775e58b5ca4d039a55ce395ddbd1e2",
+    "target_sha256": "8f0c418322fe190169bd366b1bb3e6f30fef3ebd73e91e7316945a382528e6cd",
+    "original_ntfs_sha256": "c4fee18fc9702be8fec5c838e034ca4acaa0be633910ba59249d1312754c491b",
+    "alternate_name": "QA-F5-126-Dropbox (2).bin",
+    "one_history_record": true,
+    "dropbox_id_and_hash_preserved": true
+  },
+  "undone": {
+    "alternate_copy_removed": true,
+    "original_ntfs_bytes_preserved": true,
+    "original_dropbox_id_and_bytes_preserved": true,
+    "history_empty": true
+  },
+  "proof": {
+    "native_window_closed_before_packaged_restart": true,
+    "packaged_window_closed": true,
+    "owned_provider_fixture_removed": true,
+    "original_provider_profile_unchanged": true
+  },
+  "case": "REG-XP-126 / CLOUD-04 — visible F5 from Dropbox to NTFS after restart",
+  "build": "Windows 0.3.25rc13 x64 / 57b91a2",
+  "status": "Passed",
+  "expected": "F5 from the same Dropbox selection resumes the saved copy with Keep both; Ctrl+Z removes only the copied file.",
+  "method": [
+    "Create a dedicated Dropbox fixture and NTFS collision. Trigger Copy and Keep both in the native Windows Qt window with code verified against the EXE. A controlled progress hook pauses the copy after 1 MiB.",
+    "Close the Qt window and launch the unpacked EXE with the same isolated state. Its right pane reopens the saved Dropbox location and the transfer is displayed as 50% paused. Select the right-hand file and send F5 to the actual Windows window.",
+    "Check the same persisted job ID while running, completion and one history entry. Send Ctrl+Z with the completed EXE focused. Check independently via the Dropbox provider and local SHA-256."
+  ],
+  "visible_observations": [
+    "RIGHT · QA Dropbox F5",
+    "Copy · QA-F5-126-Dropbox.bin · Paused – saved · 50% · 1.0 MiB / 2.0 MiB",
+    "RIGHT · QA Dropbox F5 • ACTIVE, one selected",
+    "Copy · QA-F5-126-Dropbox.bin · Completed · 100% · 2.0 MiB / 2.0 MiB",
+    "QA-F5-126-Dropbox (2).bin",
+    "Undo disabled after Ctrl+Z and empty history verified independently"
+  ],
+  "remaining_variant": "A second isolated Dropbox account is required to test an account switch."
+}
