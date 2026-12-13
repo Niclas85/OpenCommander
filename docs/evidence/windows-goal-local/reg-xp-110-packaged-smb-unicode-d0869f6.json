@@ -1,0 +1,39 @@
+{
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "d0869f6",
+  "share": "Existing Windows SMB session, isolated test folder",
+  "source_name": "ÉtÉ-OC.txt",
+  "stored_destination_name": "ÉTÉ-OC.TXT",
+  "distinct_nfd_name": "ÉTÉ-OC.TXT",
+  "exe_sha256": "fdf9d63101c941dab681f57d22a5cfc35d617697792599548085f672d18a6a8c",
+  "nas_case_alias_and_distinct_nfd": true,
+  "before": {
+    "source": "8be4907b669ec5ed6f3574239aac8a2529a8323638c6691cff21fc9bba27641a",
+    "destination": "0de9b095acad844937f2b6137467700ea06f5d3dd2f48f4269d7201faa663edb",
+    "separate_nfd": "cfacdd565a218f52f86bdc400903704dad94918378d148421f50a00daf1f3ea2",
+    "control": "2b47f96eae83296adb7a29041a75e7ce7f46639f3e96b3708474e3a84c6b5da6"
+  },
+  "after_f5_replace": {
+    "source": "8be4907b669ec5ed6f3574239aac8a2529a8323638c6691cff21fc9bba27641a",
+    "destination": "8be4907b669ec5ed6f3574239aac8a2529a8323638c6691cff21fc9bba27641a",
+    "separate_nfd": "cfacdd565a218f52f86bdc400903704dad94918378d148421f50a00daf1f3ea2",
+    "control": "2b47f96eae83296adb7a29041a75e7ce7f46639f3e96b3708474e3a84c6b5da6"
+  },
+  "closed_before_restart": true,
+  "after_undo": {
+    "source": "8be4907b669ec5ed6f3574239aac8a2529a8323638c6691cff21fc9bba27641a",
+    "destination": "0de9b095acad844937f2b6137467700ea06f5d3dd2f48f4269d7201faa663edb",
+    "separate_nfd": "cfacdd565a218f52f86bdc400903704dad94918378d148421f50a00daf1f3ea2",
+    "control": "2b47f96eae83296adb7a29041a75e7ce7f46639f3e96b3708474e3a84c6b5da6"
+  },
+  "all_started_test_windows_closed": true,
+  "isolated_smb_folder_removed": true,
+  "steps": [
+    "Open the isolated SMB folder in packaged OpenCommander.",
+    "Select the local Unicode file, press F5 and choose Ersetzen in the conflict dialog.",
+    "Verify the new bytes under exactly the original SMB name and preserve all neighbouring entries.",
+    "Close the package normally and restart it with the same QA profile.",
+    "Use Ctrl+Z from the new process and verify all original names and hashes."
+  ],
+  "platform_difference": "This SMB server exposes NFC and NFD as separate objects through Windows. A case variant of the NFC name was confirmed by samefile and read before copying. The separate NFD neighbour was checked independently."
+}
