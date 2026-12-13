@@ -3673,12 +3673,15 @@ def test_explicit_pause_remains_paused_across_restart(window, app, monkeypatch, 
         if storage_failure:
             retry = restarted.transfer_retry_button
             assert retry.isVisible()
-            assert 'Test queue storage is full' in restarted.status.text()
+            message = restarted.transfer_storage_message()
+            assert message in restarted.status.text() and retry.toolTip() == message
+            assert 'Test queue storage is full' not in restarted.status.text()
             assert saved['id'] not in restarted.transfers.cards
             retry.click()
             assert not retry.isEnabled()
             wait(app, retry.isEnabled)
             assert retry.isVisible() and saved['id'] not in restarted.transfers.cards
+            assert restarted.status.text() == message
             assert payload.stat().st_size == partial_size
             full.clear()
             retry.click()

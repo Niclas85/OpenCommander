@@ -886,7 +886,9 @@ class TransferOverview(QWidget):
         w.resume_button.setText('Alle fortsetzen' if de else 'Resume all')
         w.resume_button.setEnabled(True)
         w.transfer_retry_button.setText('Speichern erneut versuchen' if de else 'Retry saving')
-        w.transfer_retry_button.setToolTip(w.engine.transfers.error or '')
+        storage_message = w.transfer_storage_message() if w.engine.transfers.error else ''
+        w.transfer_retry_button.setToolTip(storage_message)
+        w.transfer_retry_button.setAccessibleDescription(storage_message)
         w.transfer_retry_button.setVisible(bool(w.engine.transfers.error) and not w.closing)
         w.cancel_button.setVisible(w.busy or bool(paused or queued))
         uploading = False
