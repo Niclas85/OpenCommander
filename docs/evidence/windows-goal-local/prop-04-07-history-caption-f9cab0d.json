@@ -1,0 +1,141 @@
+{
+  "cases": [
+    "PROP-04",
+    "PROP-06",
+    "PROP-07"
+  ],
+  "baseline_commit": "b464d03",
+  "corrected_package": {
+    "commit": "f9cab0d",
+    "files": 677,
+    "zip_sha256": "e1256527974d28c7997a5900a4387db5776efa68b12be1dc5881d00a22e31964",
+    "zip_bytes": 115327823,
+    "exe_sha256": "3b93a7c7ece1d946620ee6401a87b491a9e6ac0a8b61aefc71ee74e7d13d9dd3",
+    "manifest_sha256": "62356175dc16421ec45b96678e1ebfc0147217ea89efe34b7ce82941a4bd6b50"
+  },
+  "variants": [
+    {
+      "exe_sha256": "5e83bae7fcc70834e6410c390068bd9fcbbfe9ca8fea1eeaa00012d352ab6489",
+      "language": "en",
+      "theme": "dark",
+      "scale_factor": 1.0,
+      "fixture_sha256": "c7ed506a66728f1b93855e68feeedcf9dfcd03181a6f0cfca51b48105299fff0",
+      "caption_colors": [
+        [
+          "#dddddd",
+          2954
+        ],
+        [
+          "#cccccc",
+          414
+        ],
+        [
+          "#d7d7d7",
+          400
+        ],
+        [
+          "#f3f3f3",
+          400
+        ],
+        [
+          "#dde0eb",
+          38
+        ]
+      ],
+      "clicked_float_and_close_buttons": true,
+      "floating_ctrl_z": true,
+      "reattached": true,
+      "execution": "Native Windows Qt using code matched to the packaged modules, plus the actual unpacked EXE restart screenshot.",
+      "captures": {
+        "docked.png": "435a41f8151d77583f3e34a34d602ae891d8228adda22f4bc30ce603ad70957b",
+        "floating.png": "27469a5a8c756d216cf8c1bb1b378b3c672ac5446e8c93857fa8be626dbcb859",
+        "unpacked-exe.png": "8f0d8fe170c3b5123f8bc009072b364852237035532efe3e08c7954bb62e2287"
+      },
+      "local_capture_directory": "build/qa-history-caption/en-dark-95om8luo"
+    },
+    {
+      "exe_sha256": "3b93a7c7ece1d946620ee6401a87b491a9e6ac0a8b61aefc71ee74e7d13d9dd3",
+      "language": "en",
+      "theme": "dark",
+      "scale_factor": 1.0,
+      "fixture_sha256": "c7ed506a66728f1b93855e68feeedcf9dfcd03181a6f0cfca51b48105299fff0",
+      "caption_colors": [
+        [
+          "#242e40",
+          3970
+        ],
+        [
+          "#40516b",
+          200
+        ],
+        [
+          "#2453a3",
+          38
+        ],
+        [
+          "#6d2e40",
+          23
+        ],
+        [
+          "#4b2e40",
+          18
+        ]
+      ],
+      "clicked_float_and_close_buttons": true,
+      "floating_ctrl_z": true,
+      "reattached": true,
+      "execution": "Native Windows Qt using code matched to the packaged modules, plus the actual unpacked EXE restart screenshot.",
+      "captures": {
+        "docked.png": "25a9b67f6e9bbb98aec828567efc94fb8cf111d29b1cbe3544597d7c94786830",
+        "floating.png": "c56b42aa85376766fb565789eaee6b4f5b79cf1c3ca12d0d92d08a58a2e72990",
+        "unpacked-exe.png": "22ec7b055b916a7cf57d2e6ea59a428517d6196d3a52a6398a26306fb34a29bd"
+      },
+      "local_capture_directory": "build/qa-history-caption/en-dark-v_o1mg63"
+    },
+    {
+      "exe_sha256": "3b93a7c7ece1d946620ee6401a87b491a9e6ac0a8b61aefc71ee74e7d13d9dd3",
+      "language": "de",
+      "theme": "light",
+      "scale_factor": 1.5,
+      "fixture_sha256": "c7ed506a66728f1b93855e68feeedcf9dfcd03181a6f0cfca51b48105299fff0",
+      "caption_colors": [
+        [
+          "#ffffff",
+          5750
+        ],
+        [
+          "#c9d6e8",
+          200
+        ],
+        [
+          "#e4ebf4",
+          200
+        ],
+        [
+          "#202c43",
+          84
+        ],
+        [
+          "#985543",
+          42
+        ]
+      ],
+      "clicked_float_and_close_buttons": true,
+      "floating_ctrl_z": true,
+      "reattached": true,
+      "execution": "Native Windows Qt using code matched to the packaged modules, plus the actual unpacked EXE restart screenshot.",
+      "captures": {
+        "docked.png": "9fa01b61f82d16efb5f807a0b3cfb4c09b27a640acf95516c0a7ace89441b1e2",
+        "floating.png": "c169240fda1fd72208f6135bacaa9972958ecc458f42df9ba659336b7f6c732a",
+        "unpacked-exe.png": "6f9a5d706e14027e8ee75aac896f3ce2172cb8a1e46d7eb49c4eee427553f359"
+      },
+      "local_capture_directory": "build/qa-history-caption/de-light-u793wp3b"
+    }
+  ],
+  "targeted_tests": [
+    "test_floating_history_can_undo_and_dock_again",
+    "test_compact_header_and_location_settings_fit_a_short_screen",
+    "test_small_window_keeps_file_rows_scrollable_with_transfers_and_history"
+  ],
+  "mac_reference": "The supplied Mac images do not show a docked history caption. Apply the existing Windows app colors for readability. Detached history retains a native system frame."
+}
