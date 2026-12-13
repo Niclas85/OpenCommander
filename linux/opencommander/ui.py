@@ -3369,6 +3369,7 @@ class MainWindow(QMainWindow):
             location = profile_at_path(self, pane.directory)
             if location and location[0] == profile:
                 pane.refresh()
+        self.status.setText('Kontobindung bestätigt' if de else 'Account binding confirmed')
         return True
 
     def open_online_profile(self, profile, *, restored_views=()):

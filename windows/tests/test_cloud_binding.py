@@ -165,6 +165,7 @@ def test_window_confirms_changed_account_only_after_user_accepts(place, monkeypa
         monkeypatch.setattr(QMessageBox, 'question', lambda *_: QMessageBox.Yes)
         left.retry_loading.click()
         wait_for(lambda: file_names(left) == ['access-newer.txt'])
+        assert window.status.text() == 'Account binding confirmed'
         assert file_names(right) == ['control.txt']
     finally:
         window.close()
