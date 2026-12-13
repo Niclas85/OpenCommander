@@ -356,6 +356,31 @@ zwei simulierte WinFsp-Erkennungsfälle. Zwölf Windows-Fälle wurden
 übersprungen. Der Qt-Starttest bestand. Die Live-Abnahme am Linux-Paket
 und auf einer echten WinFsp-Einbindung bleibt offen.
 
+Die Suche in direkt verbundenen Cloud-Orten liest den Ordnerbaum beim
+Anbieter. Sie lässt sich auch ausführen, wenn der Ablagepfad gerade
+nicht eingebunden ist. Der editierbare Suchpfad und die Treffer zeigen
+den Namen der Verbindung und den Cloud-Pfad. Lokale Pfade und
+file:-URLs bleiben ebenfalls verwendbar. Beim Öffnen eines Treffers
+wechselt der ursprüngliche Dateibereich in den Elternordner und markiert
+den Eintrag erst nach Prüfung der Anbieterkennung und Version.
+
+Für TOOLS-01 und TOOLS-02 decken die Qt-Quelltests die Cloud-Suche in
+einem geänderten Unterordner, native Google-Dokumente, versteckte
+Unterordner, Abbruch, Treffergrenze und einen ausgetauschten Treffer
+ab. Der Ordnervergleich für TOOLS-04 liest direkt verbundene Cloud-Orte
+ebenfalls beim Anbieter. Er übernimmt verfügbare SHA-256-Prüfsummen,
+liest bei Bedarf die Dateiinhalte in einem abbrechbaren Prozess und
+vergleicht native Google-Dokumente anhand ihrer Exportbytes. Nach dem
+Vergleich prüft er den Anbieterbestand erneut. Bei einer Änderung der
+gelisteten IDs oder Versionen verwirft er den Befund. Lesefehler erscheinen
+am betroffenen Eintrag. Die Qt-Quelltests simulieren die Anbieterantworten
+für Cloud gegen lokal und Cloud gegen Cloud, einschliesslich Abbruch,
+Lesefehler und geänderter Liste. Auf dem Mac bestanden je 29 gezielte
+Qt-Tests der Linux- und der gemeinsamen Windows-Sammlung. Weitere 45
+Prüfungen der Cloud-Übertragungen und Prüfsummen bestanden mit einem
+Testadapter für exklusive Umbenennung auf macOS. Zwei Fälle wurden
+übersprungen. Die Live-Abnahme am Linux-Paket steht aus.
+
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
 prüften echte Testarchive die Dateigrösse, die Ordnerinhalte, TAR-Zeitstempel

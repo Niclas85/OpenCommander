@@ -45,7 +45,7 @@ def scan(root, hidden, cancel, progress=lambda *args: None, limit=100000):
             check(cancel)
             if len(result) >= limit:
                 raise SafetyError(f'Limit: {limit} Einträge / entries')
-            result[str(entry.path.relative_to(root))] = entry
+            result[entry.path.relative_to(root).as_posix()] = entry
             if entry.error:
                 warnings.append(f'{entry.path}: {entry.error}')
             elif entry.directory and not entry.link:
@@ -55,6 +55,10 @@ def scan(root, hidden, cancel, progress=lambda *args: None, limit=100000):
 
 def search(root, query, hidden, sensitive, cancel, progress=lambda *args: None, limit=100000):
     entries, warnings = scan(root, hidden, cancel, progress, limit)
+    return match_entries(entries, query, sensitive, cancel), warnings
+
+
+def match_entries(entries, query, sensitive, cancel):
     query = unicodedata.normalize('NFC', query)
     expression = re.escape(query).replace(r'\*', '.*').replace(r'\?', '.')
     if '*' in query or '?' in query:
@@ -65,7 +69,7 @@ def search(root, query, hidden, sensitive, cancel, progress=lambda *args: None, 
         check(cancel)
         if pattern.search(unicodedata.normalize('NFC', entry.name)):
             matches.append(entry)
-    return matches, warnings
+    return matches
 
 
 def digest(path, cancel):
@@ -90,7 +94,20 @@ def digest(path, cancel):
 def compare(left, right, hidden, cancel, progress=lambda *args: None):
     a, aw = scan(left, hidden, cancel, progress)
     b, bw = scan(right, hidden, cancel, progress)
-    rows, warnings = [], aw + bw
+    return compare_rows(a, b, aw + bw, cancel, progress)
+
+
+def local_version(entry):
+    proof = identity(entry.path)
+    return stat.S_IFMT(proof[2]), proof[3], proof
+
+
+def local_content(entry, cancel):
+    return digest(entry.path, cancel)
+
+
+def compare_rows(a, b, warnings, cancel, progress, *, version=local_version, contents=local_content):
+    rows = []
     for number, name in enumerate(sorted(a.keys() | b.keys())):
         check(cancel)
         progress(number, name)
@@ -101,10 +118,12 @@ def compare(left, right, hidden, cancel, progress=lambda *args: None):
         else:
             l, r = a[name], b[name]
             try:
-                if l.error or r.error:
-                    raise SafetyError(l.error or r.error)
-                before_l, before_r = identity(l.path), identity(r.path)
-                lt, rt = stat.S_IFMT(before_l[2]), stat.S_IFMT(before_r[2])
+                error = getattr(l, 'error', '') or getattr(r, 'error', '')
+                if error:
+                    raise SafetyError(error)
+                before_l, before_r = version(l), version(r)
+                lt, size_l, _ = before_l
+                rt, size_r, _ = before_r
                 if lt != rt:
                     equal = False
                 elif stat.S_ISDIR(lt):
@@ -112,10 +131,10 @@ def compare(left, right, hidden, cancel, progress=lambda *args: None):
                 elif stat.S_ISLNK(lt):
                     equal = os.readlink(l.path) == os.readlink(r.path)
                 elif stat.S_ISREG(lt):
-                    equal = before_l[3] == before_r[3] and digest(l.path, cancel) == digest(r.path, cancel)
+                    equal = (size_l == size_r or min(size_l, size_r) < 0) and contents(l, cancel) == contents(r, cancel)
                 else:
                     raise SafetyError('Nicht unterstützter Dateityp / Unsupported file type')
-                if before_l != identity(l.path) or before_r != identity(r.path):
+                if before_l != version(l) or before_r != version(r):
                     raise SafetyError('Datei während Vergleich geändert / File changed during comparison')
                 rows.append((name, 'equal' if equal else 'different', ''))
             except (OSError, SafetyError) as error:

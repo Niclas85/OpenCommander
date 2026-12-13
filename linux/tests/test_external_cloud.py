@@ -61,6 +61,26 @@ def test_external_list_and_share_use_same_config_and_remote_root(tmp_path, monke
     assert not (main.state_dir / 'online/rclone.conf').exists()
 
 
+def test_external_pcloud_listing_validates_the_real_config_section(tmp_path, monkeypatch):
+    config = tmp_path / 'external.conf'
+    root = tmp_path / 'pcloud'
+    profile = dict(id='external_fixture', external=True, name='pCloud',
+                   kind='pcloud', mount_root=str(root), config_path=str(config), remote_base='fixture:Work')
+    config.write_text('[fixture]\ntype = pcloud\nhostname = eapi.pcloud.com\ntoken = {"access_token":"test"}\n')
+    main = SimpleNamespace(state_dir=tmp_path / 'state', online_profiles=[], external_cloud_profiles=[profile])
+
+    def query(command, *_args, **_kwargs):
+        assert command[-1] == 'fixture:Work/Reports'
+        assert command[command.index('--config') + 1] == str(config)
+        return [dict(Name='File.txt', Path='File.txt', ID='id', IsDir=False, Size=5)]
+
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    [item] = online_ui.list_cloud(main, profile, root / 'Reports', threading.Event())
+    assert item.path == root / 'Reports' / 'File.txt'
+    assert item.cloud_stamp[1] == 'id'
+
+
 @pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'iclouddrive'])
 def test_all_cloud_backends_error_recovery_and_cancellation(tmp_path, monkeypatch, kind):
     main = SimpleNamespace(state_dir=tmp_path / 'state')

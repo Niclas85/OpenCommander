@@ -4430,6 +4430,99 @@ def test_search_uses_edited_path_and_reveals_selected_result(window, app, tmp_pa
     assert window.active is pane and other.directory != child
 
 
+@pytest.mark.parametrize('kind,outcome', [('onedrive', 'open'), ('drive', 'open'), ('onedrive', 'replaced'),
+                                        ('onedrive', 'cancel'), ('onedrive', 'limit')])
+def test_direct_cloud_search_uses_provider_tree_and_reveals_the_selected_version(window, app, monkeypatch, kind, outcome):
+    import threading
+    from shiboken6 import isValid
+    from opencommander import cloud_trash, online_ui, ui
+
+    pane, other = window.panes
+    profile = dict(id='oc_search', kind=kind, name='Online Test', remote_directory='Company/Shared')
+    window.online_profiles = [profile]
+    online_ui.private_config(window.state_dir).write_text(f'[oc_search]\ntype = {kind}\n')
+    mount = online_ui.mount_path(window.state_dir, profile['id'])
+    pane.directory = mount / 'Home'
+    base = 'oc_search:Company/Shared'
+    calls = []
+    started = threading.Event()
+    team = dict(Name='Team', Path='Team', ID='team', IsDir=True, Size=-1)
+    nested = dict(Name='Nested', Path='Nested', ID='nested', IsDir=True, Size=-1)
+    hidden = dict(Name='.Hidden', Path='.Hidden', ID='hidden', IsDir=True, Size=-1)
+    name = 'Bericht.DOCX' if kind == 'drive' else 'Bericht.TXT'
+    item = dict(Name=name, Path=f'Nested/{name}', ID='original', IsDir=False, Size=-1 if kind == 'drive' else 14)
+    hidden_result = dict(item, ID='hidden-result', Path=f'.Hidden/{name}')
+    distractor = dict(item, Name='Other.txt', Path='Other.txt', ID='other', Size=8)
+
+    def query(command, cancel, *_args, **_kwargs):
+        path = command[-1]
+        calls.append((path, '--recursive' in command))
+        if path == base:
+            return [team]
+        if path == base + '/Team':
+            assert '--recursive' in command
+            started.set()
+            if outcome == 'cancel':
+                assert cancel.wait(4)
+            return [nested, hidden, item, hidden_result, distractor]
+        assert path == base + '/Team/Nested'
+        return [dict(item, Path=name)]
+
+    def mounted(_main, selected, _cancel):
+        assert selected == profile
+        (mount / 'Team' / 'Nested').mkdir(parents=True)
+        return mount
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    if outcome == 'limit':
+        monkeypatch.setattr(cloud_trash, 'TREE_LIMIT', 1)
+    monkeypatch.setattr(online_ui, 'mount_profile', mounted)
+    previous_remote = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location',
+                        lambda path: Path(path).is_relative_to(mount) and mount.exists() or previous_remote(path))
+    window.activate(pane)
+    window.show_tools('search')
+    dialog = window.tools_dialog
+    assert dialog.path.text() == 'Online Test:/Home'
+    dialog.path.setText((mount / 'Team').as_uri() if kind == 'drive' else 'Online Test:/Team')
+    dialog.query.setText('bericht.*')
+    assert not dialog.sensitive.isChecked()
+    dialog.run_button.click()
+    wait(app, started.is_set)
+    if outcome == 'cancel':
+        dialog.cancel_button.click()
+        wait(app, lambda: not dialog.pending)
+        assert dialog.results.rowCount() == 0 and not mount.exists()
+        assert dialog.status.text() == 'Abgebrochen.'
+        dialog.close()
+        return
+    wait(app, lambda: not dialog.pending)
+    if outcome == 'limit':
+        assert not mount.exists() and dialog.results.rowCount() == 0
+        assert 'Limit: 1' in dialog.status.text()
+        dialog.close()
+        return
+    assert not mount.exists() and dialog.results.rowCount() == 1
+    index = dialog.results.index(0, 0)
+    assert index.data(Qt.ToolTipRole) == f'Online Test:/Team/Nested/{name}'
+    if outcome == 'replaced':
+        item['ID'] = 'replacement'
+    window.activate(other)
+    dialog.items.setCurrentIndex(index)
+    QTest.keyClick(dialog.items, Qt.Key_Return)
+    wait(app, lambda: not isValid(dialog) or not dialog.isVisible())
+    wait(app, lambda: pane.directory == mount / 'Team' / 'Nested' and pane.model.rowCount() == 1)
+    assert window.active is pane and other.directory != pane.directory
+    assert calls.count((base + '/Team', True)) == 1 and (base + '/Team/Nested', False) in calls
+    if outcome == 'replaced':
+        assert not pane.selected()
+        assert pane.message.text() == cloud_trash.CHANGED
+    else:
+        [selection] = pane.selected()
+        assert selection.name == name and selection.google_native == (kind == 'drive')
+
+
 @pytest.mark.parametrize('mode', ['search', 'compare', 'rename'])
 def test_commander_tools_discard_late_results_after_cancel(window, app, monkeypatch, mode):
     import threading
@@ -4522,6 +4615,113 @@ def test_search_uses_lazy_rows_and_clears_results_when_the_query_changes(window,
     assert last.data(Qt.AccessibleTextRole).splitlines()[-1] == str(entries[-1].path)
     dialog.query.setText('anders')
     assert dialog.results.rowCount() == 0 and not dialog.items.currentIndex().isValid()
+    dialog.close()
+
+
+@pytest.mark.parametrize('scenario', ['cloud_local', 'cloud_peer', 'changed', 'cancelled', 'unreadable'])
+def test_direct_cloud_compare_reads_provider_contents_and_verifies_snapshot(window, app, monkeypatch, scenario):
+    from hashlib import sha256
+    from threading import Event
+    from opencommander import cloud_readback, cloud_trash, google_documents, online_ui
+    from opencommander.cloud_listing import CloudError
+
+    left, right = window.panes
+    kind = 'drive' if scenario == 'cloud_peer' else 'onedrive'
+    profile = dict(id='oc_compare', kind=kind, name='Linke Cloud', remote_directory='Work')
+    left_root = online_ui.mount_path(window.state_dir, profile['id'])
+    left.directory = left_root
+    window.online_profiles = [profile]
+    config = online_ui.private_config(window.state_dir)
+    config.write_text(f'[oc_compare]\ntype = {kind}\n')
+    nested = dict(Name='Nested', Path='Nested', ID='directory', IsDir=True, Size=-1)
+    same = dict(Name='Equal.txt', Path='Nested/Equal.txt', ID='same', IsDir=False, Size=3,
+                Hashes={'SHA-256': sha256(b'one').hexdigest()})
+    different = dict(Name='Different.txt', Path='Nested/Different.txt', ID='different', IsDir=False, Size=3)
+    left_only = dict(Name='Left.txt', Path='Left.txt', ID='left', IsDir=False, Size=3)
+    tree = [nested, same, different, left_only]
+    expected = {'Left.txt': 'left', 'Nested/Equal.txt': 'equal', 'Nested/Different.txt': 'different'}
+    prior_right = right.directory
+    hashed, exports, queries = [], [], []
+    read_started = Event()
+    right_root = None
+    if scenario == 'cloud_peer':
+        peer = dict(id='oc_peer', kind='dropbox', name='Rechte Cloud')
+        right_root = online_ui.mount_path(window.state_dir, peer['id'])
+        right.directory = right_root
+        window.online_profiles.append(peer)
+        with config.open('a') as stream:
+            stream.write('[oc_peer]\ntype = dropbox\n')
+        native = dict(Name='Plan.docx', Path='Nested/Plan.docx', ID='native', IsDir=False, Size=-1)
+        tree.append(native)
+        peer_tree = [nested, same, dict(different, Hashes={'SHA-256': sha256(b'xyz').hexdigest()}),
+                     dict(native, ID='regular', Size=3, Hashes={'SHA-256': sha256(b'doc').hexdigest()})]
+        expected['Nested/Plan.docx'] = 'equal'
+    else:
+        (prior_right / 'Nested').mkdir()
+        (prior_right / 'Nested' / 'Equal.txt').write_bytes(b'one')
+        (prior_right / 'Nested' / 'Different.txt').write_bytes(b'xyz')
+        (prior_right / 'Right.txt').write_bytes(b'two')
+        expected['Right.txt'] = 'right'
+
+    def query(command, *_args, **_kwargs):
+        assert '--recursive' in command
+        remote = command[-1]
+        queries.append(remote)
+        if remote == 'oc_compare:Work':
+            return list(tree)
+        assert scenario == 'cloud_peer' and remote == 'oc_peer:'
+        return list(peer_tree)
+
+    def hash_remote(scope, relative, check, *, error):
+        hashed.append((scope['remote'], relative))
+        assert (scope['remote'], relative) == ('oc_compare:Work', 'Nested/Different.txt')
+        read_started.set()
+        if scenario == 'cancelled':
+            deadline = time.monotonic() + 4
+            while time.monotonic() < deadline:
+                check()
+                time.sleep(.01)
+            pytest.fail('Provider read was not cancelled')
+        if scenario == 'changed':
+            different['ID'] = 'replacement'
+        if scenario == 'unreadable':
+            raise CloudError('provider fixture unreadable')
+        return sha256(b'abc').hexdigest()
+
+    def export(selection, target, cancel, check):
+        assert selection['remote'] == 'oc_compare:Work' and selection['relative'] == 'Nested/Plan.docx'
+        assert selection['stamp'][1] == 'native'
+        exports.append(target)
+        target.write_bytes(b'doc')
+        return google_documents.snapshot(target)
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    monkeypatch.setattr(cloud_readback, 'read_sha256', hash_remote)
+    monkeypatch.setattr(google_documents, 'export', export)
+    window.activate(left)
+    window.show_tools('compare')
+    dialog = window.tools_dialog
+    dialog.run_button.click()
+    if scenario == 'cancelled':
+        wait(app, read_started.is_set)
+        dialog.cancel_button.click()
+    wait(app, lambda: not dialog.pending)
+    assert not left_root.exists() and (right_root is None or not right_root.exists())
+    assert hashed == [('oc_compare:Work', 'Nested/Different.txt')]
+    if scenario in ('changed', 'cancelled'):
+        assert dialog.results.rowCount() == 0
+        assert dialog.status.text() == (cloud_trash.CHANGED if scenario == 'changed' else 'Abgebrochen.')
+    else:
+        if scenario == 'unreadable':
+            expected['Nested/Different.txt'] = 'unreadable'
+        assert {name: state for name, state, _ in dialog.results.rows} == expected
+        if scenario == 'unreadable':
+            assert 'provider fixture unreadable' in dialog.warnings.toPlainText()
+        assert queries.count('oc_compare:Work') == 2
+        if scenario == 'cloud_peer':
+            assert queries.count('oc_peer:') == 2
+            assert len(exports) == 1 and not exports[0].exists()
     dialog.close()
 
 

@@ -1,0 +1,149 @@
+"""Search and compare direct cloud locations using provider data."""
+from dataclasses import dataclass
+from pathlib import Path
+import stat
+import tempfile
+import unicodedata
+
+from . import cloud_checksums, cloud_listing, cloud_readback, cloud_targets, cloud_trash, commander_tools, google_documents
+from .external_cloud import root_for
+from .operations import SafetyError
+
+
+@dataclass(frozen=True)
+class CloudEntry:
+    path: Path
+    display_path: str
+    profile_id: str
+    scope: dict
+    account: str
+    stamp: tuple
+    relative: str
+
+    @property
+    def name(self):
+        return self.path.name
+
+
+def profile_for(main, path):
+    profile = cloud_trash.location(main, path)
+    return profile if cloud_targets.supports_readback(profile) else None
+
+
+def display_path(main, profile, path):
+    relative = Path(path).relative_to(root_for(main, profile)).as_posix()
+    return profile['name'] + ':/' + ('' if relative == '.' else relative)
+
+
+def account_digest(scope):
+    return cloud_trash.configuration_digest(Path(scope['config']), scope['remote'], scope['kind'], stable_access_token=True)
+
+
+def search(main, profile, directory, query, hidden, sensitive, cancel, progress):
+    hits = scan(main, profile, directory, hidden, cancel, progress)
+    return commander_tools.match_entries(hits, query, sensitive, cancel), []
+
+
+def scan(main, profile, directory, hidden, cancel, progress):
+    commander_tools.check(cancel)
+    scope = cloud_trash.remote_scope(main, profile)
+    account = account_digest(scope)
+    location = cloud_trash.directory_scope(main, profile, directory, cancel)
+    folder = location['folder']
+    progress(0, display_path(main, profile, directory))
+    rows = cloud_trash.fresh_rows(scope, folder, cancel, recursive=True)
+    commander_tools.check(cancel)
+    if len(rows) > cloud_trash.TREE_LIMIT:
+        raise SafetyError(f'Limit: {cloud_trash.TREE_LIMIT:,} Einträge / entries')
+    # A root without a provider ID still needs a parent node for tree validation.
+    root = ['', location.get('folder_id'), True, -1, '', {}, '']
+    tree = cloud_trash.selection_tree(root, rows, lambda: commander_tools.check(cancel), validate_stamp=lambda _: None)
+    cloud_trash.verify_directory(location, cancel)
+    current = profile_for(main, directory)
+    if (current is None or current['id'] != profile['id'] or cloud_trash.remote_scope(main, current) != scope or
+            account_digest(scope) != account):
+        raise SafetyError(cloud_trash.CHANGED)
+    hits = {}
+    for relative, stamp in tree['stamps'].items():
+        commander_tools.check(cancel)
+        if relative == '.' or (not hidden and any(part.startswith('.') for part in relative.split('/'))):
+            continue
+        path = directory / relative
+        remote_relative = '/'.join(filter(None, (folder, relative)))
+        hits[relative] = CloudEntry(path, display_path(main, profile, path), profile['id'], scope, account,
+                                    tuple(stamp[1:]), remote_relative)
+    progress(len(hits), display_path(main, profile, directory))
+    return hits
+
+
+def matches_hit(main, entry, hit):
+    profile = profile_for(main, entry.path)
+    if (profile is None or profile['id'] != hit.profile_id or entry.path != hit.path or
+            not entry.cloud_stamp or entry.cloud_stamp[1:] != hit.stamp):
+        return False
+    try:
+        scope = cloud_trash.remote_scope(main, profile)
+        return scope == hit.scope and account_digest(scope) == hit.account
+    except SafetyError:
+        return False
+
+
+def compare(main, left, right, hidden, cancel, progress):
+    profiles = [profile_for(main, directory) for directory in (left, right)]
+    scans, warnings = [], []
+    for directory, profile in zip((left, right), profiles, strict=True):
+        if profile:
+            entries = scan(main, profile, directory, hidden, cancel, progress)
+        else:
+            entries, errors = commander_tools.scan(directory, hidden, cancel, progress)
+            warnings.extend(errors)
+        scans.append(entries)
+
+    a, b = (normalized(entries) for entries in scans)
+    rows, warnings = commander_tools.compare_rows(a, b, warnings, cancel, progress, version=version, contents=contents)
+    for directory, profile, previous in zip((left, right), profiles, scans, strict=True):
+        if profile and scan(main, profile, directory, hidden, cancel, progress) != previous:
+            raise SafetyError(cloud_trash.CHANGED)
+    return rows, warnings
+
+
+def normalized(entries):
+    paths = {}
+    for path, entry in entries.items():
+        key = unicodedata.normalize('NFC', path)
+        if key in paths:
+            raise SafetyError(f'Mehrdeutiger Pfad / Ambiguous path: {path}')
+        paths[key] = entry
+    return paths
+
+
+def version(entry):
+    if isinstance(entry, CloudEntry):
+        return stat.S_IFDIR if entry.stamp[1] else stat.S_IFREG, entry.stamp[2], entry.stamp
+    return commander_tools.local_version(entry)
+
+
+def contents(entry, cancel):
+    if not isinstance(entry, CloudEntry):
+        return commander_tools.local_content(entry, cancel)
+    if digest := cloud_checksums.checksum_value(entry.stamp[4], 'sha256'):
+        return bytes.fromhex(digest)
+    scope = entry.scope
+    if account_digest(scope) != entry.account:
+        raise SafetyError(cloud_trash.CHANGED)
+
+    def check():
+        commander_tools.check(cancel)
+
+    try:
+        if scope['kind'] == 'drive' and entry.stamp[2] == -1:
+            digest = cloud_trash.configuration_digest(Path(scope['config']), scope['remote'], scope['kind'])
+            selection = dict(config=scope['config'], remote=scope['remote'], relative=entry.relative,
+                             stamp=[digest, *entry.stamp])
+            with tempfile.TemporaryDirectory(prefix='opencommander-compare-document-') as temporary:
+                proof = google_documents.export(selection, Path(temporary) / 'export', cancel, check)
+            return bytes.fromhex(proof['sha256'])
+        return bytes.fromhex(cloud_readback.read_sha256(scope, entry.relative, check,
+                                                       error='Cloud-Datei nicht lesbar / Could not read cloud file'))
+    except cloud_listing.CloudError as error:
+        raise SafetyError(str(error)) from error

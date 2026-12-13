@@ -8,7 +8,10 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, Q
     QPushButton, QCheckBox, QListView, QProgressBar, QSpinBox, QTextEdit, QStyledItemDelegate,
     QStyleOptionViewItem, QStyle, QScrollArea, QSizePolicy, QWidget)
 from . import commander_tools as tools
+from . import cloud_tools, cloud_trash
 from .controls import ActionRow, size_desktop_dialog
+from .external_cloud import root_for
+from .operations import SafetyError
 
 
 class ToolResultDelegate(QStyledItemDelegate):
@@ -61,7 +64,8 @@ class ToolResults(QAbstractListModel):
             return None
         row = self.rows[index.row()]
         if self.mode == 'search':
-            title, detail = row.name, str(row.path)
+            title = row.name
+            detail = row.display_path if isinstance(row, cloud_tools.CloudEntry) else str(row.path)
         elif self.mode == 'compare':
             name, state, error = row
             title, detail = self.states[state], name + (' · ' + error if error else '')
@@ -71,8 +75,8 @@ class ToolResults(QAbstractListModel):
             return title
         if role == Qt.AccessibleTextRole:
             return title + '\n' + detail
-        if role == Qt.UserRole and self.mode != 'search':
-            return None
+        if role == Qt.UserRole:
+            return str(row.path) if self.mode == 'search' else None
         return detail
 
 
@@ -128,7 +132,11 @@ class ToolsDialog(QDialog):
         if mode == 'search':
             self.note(form, 'Suche im gewählten Ordner und seinen Unterordnern. Symbolischen Links wird nicht gefolgt.',
                       'Searches the chosen folder and its subfolders. Symbolic links are skipped.')
-            self.path = QLineEdit(str(self.pane.directory))
+            self.search_profile = cloud_tools.profile_for(main, self.pane.directory)
+            path = str(self.pane.directory)
+            if self.search_profile:
+                path = cloud_tools.display_path(main, self.search_profile, self.pane.directory)
+            self.path = QLineEdit(path)
             self.path.setClearButtonEnabled(True)
             self.query = QLineEdit('*')
             self.query.setClearButtonEnabled(True)
@@ -142,7 +150,9 @@ class ToolsDialog(QDialog):
             self.query.textChanged.connect(self.invalidate)
             self.sensitive.toggled.connect(self.invalidate)
         elif mode == 'compare':
-            pair = f'{self.roots[0]}\n↔ {self.roots[1]}'
+            paths = [cloud_tools.display_path(main, profile, path) if (profile := cloud_tools.profile_for(main, path)) else str(path)
+                     for path in self.roots]
+            pair = '\n↔ '.join(paths)
             self.note(form, pair, pair, selectable=True)
             self.note(form, 'Vergleicht Unterordner und Dateiinhalte. Cloud-Dateien werden ggf. heruntergeladen.',
                       'Compares subfolders and file contents. Cloud files may need to download.')
@@ -257,6 +267,22 @@ class ToolsDialog(QDialog):
             self.warning_button.hide()
             self.warnings.clear()
 
+    def search(self, value, query, hidden, sensitive, cancel, report):
+        prefix = self.search_profile['name'] + ':/' if self.search_profile else ''
+        if prefix and value.startswith(prefix):
+            relative = value[len(prefix):].rstrip('/')
+            root = root_for(self.main, self.search_profile)
+            directory = root / cloud_trash.relative_path(relative) if relative else root
+            profile = cloud_tools.profile_for(self.main, directory)
+            if profile is None or profile['id'] != self.search_profile['id']:
+                raise SafetyError(cloud_trash.CHANGED)
+        else:
+            directory = tools.search_directory(value)
+            profile = cloud_tools.profile_for(self.main, directory)
+        if profile is not None:
+            return cloud_tools.search(self.main, profile, directory, query, hidden, sensitive, cancel, report)
+        return tools.search(directory, query, hidden, sensitive, cancel, report)
+
     def run(self):
         if self.pending:
             return
@@ -277,10 +303,13 @@ class ToolsDialog(QDialog):
         if self.mode == 'search':
             root = self.path.text()
             query, sensitive = self.query.text(), self.sensitive.isChecked()
-            work = lambda: tools.search(tools.search_directory(root), query, hidden, sensitive, cancel, report)
+            work = lambda: self.search(root, query, hidden, sensitive, cancel, report)
         elif self.mode == 'compare':
             left, right = self.roots
-            work = lambda: tools.compare(left, right, hidden, cancel, report)
+            if cloud_tools.profile_for(self.main, left) or cloud_tools.profile_for(self.main, right):
+                work = lambda: cloud_tools.compare(self.main, left, right, hidden, cancel, report)
+            else:
+                work = lambda: tools.compare(left, right, hidden, cancel, report)
         else:
             rule = self.pattern.text(), self.find.text(), self.replacement.text(), self.start.value(), self.digits.value()
             work = lambda: tools.rename_plan(self.paths, *rule)
@@ -340,8 +369,10 @@ class ToolsDialog(QDialog):
         path = index.data(Qt.UserRole)
         if path and not self.pending:
             result = Path(path)
+            row = self.results.rows[index.row()]
+            hit = row if isinstance(row, cloud_tools.CloudEntry) else None
             self.accept()
-            self.pane.navigate(result.parent, select_name=result.name)
+            self.pane.navigate(result.parent, select_name=result.name, search_hit=hit)
             self.main.status.setText(result.name)
 
     def apply(self):

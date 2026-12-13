@@ -615,7 +615,7 @@ class Pane(QFrame):
         self.table.verticalScrollBar().setValue(0)
 
     def navigate(self, directory, archive=None, prefix='', remember=True, *, activate=True, reconnect=True,
-                 select_name=None, history_index=None, view=None, prefetched=None):
+                 select_name=None, history_index=None, view=None, prefetched=None, search_hit=None):
         self.cancel_path_check()
         self.cancel_archive_open()
         directory = Path(os.path.abspath(directory))
@@ -638,6 +638,7 @@ class Pane(QFrame):
         if history_index is not None:
             self.nav_index = history_index
         self.return_selection = select_name
+        self.return_search_hit = search_hit
         if select_name is None:
             if archive == previous_archive and archive and previous_prefix:
                 old = PurePosixPath(previous_prefix.rstrip('/'))
@@ -961,7 +962,8 @@ class Pane(QFrame):
             self.retry_loading.setVisible(bool(error or warning))
             self.repair_loading.setVisible(bool(getattr(error, 'authentication', False) and saved_profile))
             preserved = bool(error and retryable and getattr(self, 'listed_location', None) == self.location())
-            same_location = getattr(self, 'listed_location', None) == self.location()
+            hit = getattr(self, 'return_search_hit', None)
+            same_location = not hit and getattr(self, 'listed_location', None) == self.location()
             selected = {(str(entry.path), entry.member) for entry in self.selected()} if same_location else set()
             current = self.entry_at(self.table.currentIndex()) if same_location else None
             current_key = (str(current.path), current.member) if current else None
@@ -976,6 +978,7 @@ class Pane(QFrame):
                     self.archive_tree.clear()
                 else:
                     self.archive_tree.reveal(archive, entries, prefix, hidden)
+            changed_hit = False
             if not error:
                 self.listed_location = (directory, archive, prefix)
                 for row, entry in enumerate(self.model.entries):
@@ -990,17 +993,23 @@ class Pane(QFrame):
                     if key == current_key:
                         self.table.selectionModel().setCurrentIndex(index, QItemSelectionModel.NoUpdate)
                 name = getattr(self, 'return_selection', None)
-                if name:
-                    for row, entry in enumerate(self.model.entries):
-                        if entry.name == name:
-                            index = self.proxy.mapFromSource(self.model.index(row, 0))
-                            if index.isValid():
-                                self.table.selectRow(index.row())
-                                self.table.setCurrentIndex(index)
-                                self.table.scrollTo(index)
-                            break
+                if name and not (hit and warning):
+                    matches = [(row, entry) for row, entry in enumerate(self.model.entries) if entry.name == name]
+                    if hit:
+                        from .cloud_tools import matches_hit
+                        changed_hit = len(matches) != 1 or not matches_hit(self.main, matches[0][1], hit)
+                    if matches and not changed_hit:
+                        index = self.proxy.mapFromSource(self.model.index(matches[0][0], 0))
+                        if index.isValid():
+                            self.table.selectRow(index.row())
+                            self.table.setCurrentIndex(index)
+                            self.table.scrollTo(index)
                     self.return_selection = None
+                    self.return_search_hit = None
             message = str(error) if error else warning or (self.main.tr_key('empty') if not entries else '')
+            if changed_hit:
+                from .cloud_trash import CHANGED
+                message = CHANGED
             if preserved and self.model.entries:
                 message = 'Zuletzt geladene Dateiliste / Last loaded listing · ' + message
             self.message.setText(message)
@@ -3530,7 +3539,9 @@ class MainWindow(QMainWindow):
             if from_tab:
                 if remote_location(root):
                     target_pane.navigate(root / child, target_pane.archive, target_pane.prefix,
-                                         remember=False, activate=False, reconnect=False)
+                                         remember=False, activate=False, reconnect=False,
+                                         select_name=getattr(target_pane, 'return_selection', None),
+                                         search_hit=getattr(target_pane, 'return_search_hit', None))
                 else:
                     target_pane.show_connection_error(self.tr_key('saved_location_disconnected'))
             else:

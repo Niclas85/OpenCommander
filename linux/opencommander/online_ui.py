@@ -213,10 +213,11 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     from . import cloud_trash
     root = root_for(main, profile)
     relative = Path(directory).relative_to(root).as_posix()
-    remote = remote_for(profile, '' if relative == '.' else relative)
+    scope = cloud_trash.remote_scope(main, profile)
+    remote = cloud_trash.scoped_remote(scope, '' if relative == '.' else relative)
     config = config_for(main, profile)
     if profile['kind'] == 'pcloud':
-        validate(config, profile['id'], expected_kind='pcloud')
+        validate(config, scope['remote'].partition(':')[0], expected_kind='pcloud')
     binary = rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')

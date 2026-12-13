@@ -24,34 +24,39 @@ def target_scope(job):
 
 
 def server_sha256(engine, scope, relative):
+    return read_sha256(scope, relative, engine.check_cancel, error=UNCONFIRMED)
+
+
+def read_sha256(scope, relative, check, *, error):
     flags = ['--drive-skip-gdocs=true'] if scope['kind'] == 'drive' else []
     command = cloud_trash.provider_command(scope) + [
         *flags, 'hashsum', 'sha256', '--download', '--max-depth', '1', '--',
         cloud_trash.scoped_remote(scope, relative)]
     deadline = time.monotonic() + 900
-    engine.check_cancel()
+    check()
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, text=True, encoding='utf-8',
                           env=cloud_trash.environment()) as process:
         try:
             while True:
-                engine.check_cancel()
+                check()
                 if time.monotonic() >= deadline:
-                    raise TimeoutError(UNCONFIRMED)
+                    raise TimeoutError(error)
                 try:
-                    output, error = process.communicate(timeout=.1)
+                    output, stderr = process.communicate(timeout=.1)
                     break
                 except subprocess.TimeoutExpired:
                     continue
             if process.returncode:
-                raise provider_error(error)
+                raise provider_error(stderr)
         finally:
             if process.poll() is None:
                 process.kill()
                 process.communicate()
     match = re.fullmatch(r'([a-fA-F0-9]{64})  ([^\r\n]+)\r?\n?', output)
     if match is None or match[2] != relative.rsplit('/', 1)[-1]:
-        raise SafetyError(UNCONFIRMED)
+        raise SafetyError(error)
+    check()
     return match[1].lower()
 
 
