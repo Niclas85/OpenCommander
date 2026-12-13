@@ -82,6 +82,16 @@ fremdem Host wurde abgelehnt. Der geöffnete Ordner blieb erhalten
 Umschalt-Ziehen zwischen OpenCommander und Thunar erfolgreich.
 [Paketlauf und Startargumente](https://github.com/Niclas85/OpenCommander/actions/runs/49106817105/job/151057258527)
 
+Im Paket `c9742d5` scrollte die Dateiliste während eines Thunar-Drags
+automatisch bis zu einem zuvor unsichtbaren Eintrag. Nach Escape blieben
+Quell- und Zielmanifest identisch. Für `cf66a6a` bestanden die unabhängigen
+Dateibereiche samt gegenseitigem Kopieren (NAV-01), Einzel- und
+Mehrfachauswahl mit gefilterter Übertragung (NAV-07) und Unicode-Namen bei
+Umbenennen und Neuanlage (FILE-08). Derselbe Namenslauf bestätigte die
+Ablehnung belegter Ziele und ungültiger Namen. Der Baum-Hover erreichte
+den Zielknoten, aber die Testgeste löste noch keinen X11-Drag aus.
+[Randscrollen und Abbruch](https://github.com/Niclas85/OpenCommander/actions/runs/49107462797) · [Auswahl- und Namenstests](https://github.com/Niclas85/OpenCommander/actions/runs/49108150179)
+
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
 Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von

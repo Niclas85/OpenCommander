@@ -171,10 +171,12 @@ def drag(source, target, modifier=None, *, inspect_target=None, cancel=False):
             inspect_target()
     finally:
         if cancel:
+            if modifier:
+                command('xdotool', 'keyup', modifier)
             command('xdotool', 'key', 'Escape')
             time.sleep(0.15)
         command('xdotool', 'mouseup', '1')
-        if modifier:
+        if modifier and not cancel:
             # The destination reads the held modifier when it consumes the
             # XdndDrop message, after the source has handled the release.
             time.sleep(0.2)
@@ -228,6 +230,8 @@ def exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar
 
     def export_source():
         command('xdotool', 'windowactivate', '--sync', thunar_id)
+        command('xdotool', 'key', 'Escape')
+        until('Thunar unselected its previous export', lambda: not thunar_shows('"Export.txt"'))
         return select_thunar_icon('Export.txt', icon_view)
 
     def tree_hover():

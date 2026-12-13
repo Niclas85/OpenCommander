@@ -342,6 +342,79 @@ def rename_and_create(observation, root):
     observation.update(before=before, after=manifest(folder), rejected=errors)
 
 
+def recoverable_removal(observation, root, profile):
+    folder = root / 'Recoverable trash'
+    folder.mkdir()
+    names = ('Keep during cancel.txt', 'Also restore.txt')
+    for name in names:
+        (folder / name).write_bytes(name.encode())
+    before = manifest(folder)
+    navigate_to(folder)
+    click(visible_file(names[0])[1])
+    key('ctrl+a')
+    for choice in ('No', 'Yes'):
+        key('Delete')
+        until('remove confirmation', lambda: window('^Remove$'))
+        click(control(choice)[1])
+        until('remove confirmation dismissed', lambda: not window('^Remove$'))
+        if choice == 'No':
+            assert manifest(folder) == before
+    until('original file names absent', lambda: all(not (folder / name).exists() for name in names))
+
+    def published_trash():
+        history = profile / 'history.json'
+        if history.is_file():
+            return next((item for item in json.loads(history.read_text())['history']
+                         if item['label'] == 'trash' and len(item['records']) == len(names)), None)
+        return None
+
+    operation = until('two trash records in history', published_trash)
+    backups = {}
+    for entry in operation['records']:
+        source, target = Path(entry['source']), Path(entry['destination'])
+        assert source.parent == target.parent.parent == folder
+        assert target.parent.name.startswith('.OpenCommanderTrash-')
+        backups[source.name] = hashlib.sha256(target.read_bytes()).hexdigest()
+    assert backups == before
+    key('ctrl+z')
+    until('original file bytes restored', lambda: all((folder / name).is_file()
+          and hashlib.sha256((folder / name).read_bytes()).hexdigest() == before[name] for name in names))
+    observation.update(before=before, after_cancel=before, recovery_bytes=backups, after_undo=manifest(folder))
+
+
+def jpeg_preview(observation, root, output, main_window):
+    folder = root / 'Preview images'
+    folder.mkdir()
+    entries = [('01 Red.jpg', '#f02020', 0), ('02 Green.jpeg', '#20f020', 1), ('03 Blue.jpg', '#2020f0', 2)]
+    for name, color, _ in entries:
+        command('convert', '-size', '420x300', f'xc:{color}', str(folder / name))
+    before = manifest(folder)
+    navigate_to(folder)
+    click(visible_file(entries[0][0])[1])
+    key('space')
+    observations = []
+    for index, (name, _, channel) in enumerate([*entries, entries[1], entries[0]]):
+        if index:
+            key('Right' if index < len(entries) else 'Left')
+        identifier = until(f'media preview for {name}', lambda: window(f'^{name}$'))
+        capture = output / f'MEDIA-01-frame-{index + 1}.png'
+
+        def captured_image():
+            command('import', '-window', identifier, str(capture))
+            values = [float(value) for value in command(
+                'convert', str(capture), '-format',
+                '%[fx:p{w/2,h/2}.r] %[fx:p{w/2,h/2}.g] %[fx:p{w/2,h/2}.b]', 'info:').split()]
+            return values[channel] > 0.8 and all(value < 0.25 for i, value in enumerate(values) if i != channel)
+
+        until(f'visible rendered image {name}', captured_image)
+        observations.append({'file': name, 'screenshot_sha256': hashlib.sha256(capture.read_bytes()).hexdigest()})
+    key('Escape')
+    until('focus returned to OpenCommander', lambda: command('xdotool', 'getactivewindow') == main_window)
+    expect_path(folder)
+    assert manifest(folder) == before
+    observation.update(sequence=observations, files=before)
+
+
 def exercise(program, output, report):
     with tempfile.TemporaryDirectory(prefix='OpenCommander local X11 ') as tmp, ExitStack() as stack:
         root = Path(tmp)
@@ -393,6 +466,8 @@ def exercise(program, output, report):
             record(report, 'NAV-01', lambda row: independent_panes(row, root))
             record(report, 'NAV-07', lambda row: select_filtered(row, root))
             record(report, 'FILE-08', lambda row: rename_and_create(row, root))
+            record(report, 'TRASH-01', lambda row: recoverable_removal(row, root, profile))
+            record(report, 'MEDIA-01', lambda row: jpeg_preview(row, root, output, identifier))
         finally:
             capture = output / 'opencommander-window.png'
             command('import', '-window', identifier, str(capture), check=False)
