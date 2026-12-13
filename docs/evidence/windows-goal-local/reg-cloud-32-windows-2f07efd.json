@@ -1,0 +1,55 @@
+{
+  "case": "REG-CLOUD-32",
+  "platform": "windows",
+  "exe_sha256": "421306ca8ab304bc38a94f677d1eef40c88a303d666e224fbe9b57fc49a49d64",
+  "provider_results": {
+    "dropbox": {
+      "cancel": true,
+      "superseded_browser_notification_ignored": true,
+      "denial": true,
+      "timeout": true,
+      "restart": true
+    },
+    "drive": {
+      "cancel": true,
+      "superseded_browser_notification_ignored": true,
+      "denial": true,
+      "timeout": true,
+      "restart": true
+    },
+    "onedrive": {
+      "cancel": true,
+      "superseded_browser_notification_ignored": true,
+      "denial": true,
+      "timeout": true,
+      "restart": true
+    }
+  },
+  "against_actual_native_rclone_loopback": true,
+  "provider_denial_was_simulated": true,
+  "timeout_override_seconds": 8,
+  "no_tokens_or_callback_values_written": true,
+  "commit": "2f07efd",
+  "tests_passed": 53,
+  "controlled_successful_retry_cases": [
+    "test_windows_cloud_login_retries_without_saving_the_old_attempt[denied-onedrive]",
+    "test_windows_cloud_login_retries_without_saving_the_old_attempt[denied-drive]",
+    "test_windows_cloud_login_retries_without_saving_the_old_attempt[denied-dropbox]",
+    "test_windows_cloud_login_retries_without_saving_the_old_attempt[expired-onedrive]",
+    "test_windows_cloud_login_retries_without_saving_the_old_attempt[expired-drive]",
+    "test_windows_cloud_login_retries_without_saving_the_old_attempt[expired-dropbox]",
+    "test_windows_cloud_login_retries_without_saving_the_old_attempt[closed-onedrive]",
+    "test_windows_cloud_login_retries_without_saving_the_old_attempt[closed-drive]",
+    "test_windows_cloud_login_retries_without_saving_the_old_attempt[closed-dropbox]"
+  ],
+  "zip_sha256": "04fe0f2805f2a72b216aa73aaaba7155ddc060dae5dd4d81ec517804bf32be89",
+  "standalone_exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "wsl_browser_error_classification_passed": true
+}
