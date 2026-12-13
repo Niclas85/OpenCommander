@@ -212,6 +212,14 @@ def test_cloud_download_replacement_undo_requires_original_provider_id_and_recov
             object_ids[new_path] = object_ids.pop(old_path)
             raise InterruptedError('after provider rename')
 
+    snapshot = ops.safe_snapshot
+
+    def without_readable_cloud_mount(path, *args, **kwargs):
+        if path in (cloud_backup, source):
+            return None
+        return snapshot(path, *args, **kwargs)
+
+    monkeypatch.setattr(ops, 'safe_snapshot', without_readable_cloud_mount)
     monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt', observe)
     monkeypatch.setattr(resumable_copy, 'mount_completed_provider_move', lambda *args: object())
     monkeypatch.setattr(provider_mounts, 'managed', lambda path: path == source)

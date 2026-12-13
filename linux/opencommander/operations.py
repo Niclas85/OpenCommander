@@ -1221,7 +1221,7 @@ class FileEngine:
                     count += 1
         return count
 
-    def undo_preserved_source(self, record, source, target):
+    def undo_preserved_source(self, record, source, target, *, source_receipt_verified=False):
         """Restore a provider object using journaled same-provider renames."""
         from .provider_mounts import managed, provider_mount
         if not managed(source) and provider_mount(source) is None:
@@ -1234,7 +1234,8 @@ class FileEngine:
         if not exists(backup) and not record.get('undo_destination_recovery'):
             raise SafetyError('Undo stopped: source recovery is missing')
         original = backup if exists(backup) else source
-        if not proof or safe_snapshot(original, self.check_cancel, ignore_inode=True) != proof:
+        if not proof or (not source_receipt_verified and
+                         safe_snapshot(original, self.check_cancel, ignore_inode=True) != proof):
             raise SafetyError('Undo stopped: source recovery changed or cannot be verified')
         if exists(backup) and exists(source):
             raise SafetyError('Undo stopped: original path is occupied')
@@ -1292,7 +1293,9 @@ class FileEngine:
         if undo_backup_proof(backup, self.check_cancel) != backup_proof:
             raise UndoConflict('backup_changed', backup, 'Undo stopped: the original local backup changed.')
         if not record['reverted']:
-            self.undo_preserved_source(record, source, target)
+            # The provider receipt already authenticates the recovery object's
+            # identity and bytes. A WinFsp content read can fail after rename.
+            self.undo_preserved_source(record, source, target, source_receipt_verified=True)
         verify_cloud(allow_backup=False)
         if exists(target):
             raise UndoConflict('target_occupied', target, 'Undo stopped: the destination path is occupied.')
