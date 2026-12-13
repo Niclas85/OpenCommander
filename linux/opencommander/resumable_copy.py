@@ -827,9 +827,10 @@ def confirm_completed_provider_move(engine, job, operation):
 
 
 def direct_cross_cloud_move(job):
+    kinds = {entry['kind'] for entry in job.get('profiles', ())}
     return (os.name == 'nt' and job.get('move') and not job.get('drive_export')
             and not job.get('drive_replacement') and not job.get('drive_rename')
-            and {entry['kind'] for entry in job.get('profiles', ())} == {'drive', 'dropbox'})
+            and len(kinds) == 2 and kinds <= {'drive', 'dropbox', 'onedrive'})
 
 
 def interrupted_cloud_publication(job):

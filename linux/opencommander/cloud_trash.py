@@ -156,6 +156,8 @@ def _parent_rows(binary, config, selection, cancel, deadline=None, *, trashed=Fa
         command.append('--drive-trashed-only')
     if hash_type:
         command.extend(('--hash-type', hash_type))
+        if kind == 'onedrive' and hash_type == 'quickxor':
+            command.extend(('--onedrive-hash-type', 'quickxor'))
     return query(command, cancel, time.monotonic() + 26 if deadline is None else deadline, environment=_environment())
 
 
@@ -514,7 +516,7 @@ def _drive_history_main(engine):
 
 def mounted_move_file_receipt(main, path, cancel, *, identity=None, directory=False):
     """Read a file or folder proof, including paths in a recovery directory."""
-    resolved = profile_at_path(main, path, {'drive', 'dropbox'})
+    resolved = profile_at_path(main, path, {'drive', 'dropbox', 'onedrive'})
     binary = rclone_runtime.binary()
     if not resolved or resolved[0].get('external') or not binary:
         raise SafetyError(_CHANGED)
@@ -525,7 +527,8 @@ def mounted_move_file_receipt(main, path, cancel, *, identity=None, directory=Fa
         raise SafetyError(_CHANGED)
     selection = Selection(path, path.name, profile, relative, (), binding)
     name = unicodedata.normalize('NFC', path.name).casefold()
-    hash_type = 'md5' if profile['kind'] == 'drive' else 'dropbox'
+    hash_type, width = {'drive': ('md5', 32), 'dropbox': ('dropbox', 64),
+                        'onedrive': ('quickxor', 40)}[profile['kind']]
     rows = _parent_rows(binary, config, selection, cancel, hash_type=None if directory is True else hash_type)
     matches = [row for row in rows if isinstance(row.get('Name'), str)
                and unicodedata.normalize('NFC', row['Name']).casefold() == name]
@@ -543,8 +546,7 @@ def mounted_move_file_receipt(main, path, cancel, *, identity=None, directory=Fa
     checksums = matches[0].get('Hashes') or {}
     digest = next((value for kind, value in checksums.items()
                    if kind.casefold() in (hash_type, hash_type + 'hash')), None)
-    width = 32 if hash_type == 'md5' else 64
-    if not observed[0] or observed[1] is not False or not isinstance(digest, str) or not re.fullmatch(
+    if observed[1] is not False or not isinstance(digest, str) or not re.fullmatch(
             f'[a-f0-9]{{{width}}}', digest):
         raise SafetyError(_CHANGED)
     return dict(identity=binding, version=list(observed), checksum=digest)
