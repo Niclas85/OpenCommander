@@ -1037,6 +1037,59 @@ def test_discard_confirms_already_executed_provider_move(fixture, monkeypatch, c
     assert result['bytes_done'] == result['bytes_total'] == job['progress']['bytes_total']
 
 
+@pytest.mark.parametrize('interference', ['none', 'object-replaced', 'content-changed'])
+def test_cancelled_published_cloud_folder_keeps_its_copy_intent(fixture, monkeypatch, interference):
+    from hashlib import sha256
+    from opencommander import cloud_trash, resumable_copy
+
+    engine, left, right = fixture
+    source, target = left / 'tree', right / 'tree'
+    source.mkdir()
+    target.mkdir()
+    payload = b'a confirmed file'
+    (source / 'proof').write_bytes(payload)
+    (target / 'proof').write_bytes(payload)
+    job = engine.transfers.create([source], right, 'keep', move=True)
+    transfer = engine.begin('move')
+    expected = {'identity': 'account', 'version': ['original-folder-id', True]}
+    actual = dict(expected)
+    job.update(operation=transfer['id'], roots=[dict(
+        status='published', source=str(source), target=str(target), size=len(payload), files=1,
+        staging=str(right / '.OpenCommanderTransfer-proof'), provider_publication={'target': expected, 'previous': None})])
+    engine.transfers.save(job)
+    engine.transfers.checkpoint(job['id'], 0, '.', {'complete': True, 'source': [stat.S_IFDIR, 0, 0], 'children': ['proof']})
+    engine.transfers.checkpoint(job['id'], 0, 'proof', {'complete': True, 'source': [stat.S_IFREG, len(payload), 0],
+                                                        'digest': sha256(payload).hexdigest()})
+    monkeypatch.setattr(resumable_copy, 'mount_completed_provider_move', lambda *args: object())
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt', lambda *args, **kwargs: actual)
+
+    if interference == 'object-replaced':
+        actual['version'] = ['different-folder-id', True]
+    elif interference == 'content-changed':
+        (target / 'proof').write_bytes(b'changed')
+
+    if interference != 'none':
+        with pytest.raises(SafetyError, match='Published cloud folder changed|Published target does not match'):
+            discard(engine, job['id'])
+        saved = type(engine)(engine.state_dir).transfers.get(job['id'])
+        assert saved['status'] == 'blocked' and saved['discard_pending'] == 'provider-folder-publication'
+        assert (source / 'proof').read_bytes() == payload
+        assert not type(engine)(engine.state_dir).history
+        actual.update(expected)
+        (target / 'proof').write_bytes(payload)
+        engine = type(engine)(engine.state_dir)
+        result = resumable_copy.transfer(engine, job['id'])
+    else:
+        result = discard(engine, job['id'])
+
+    assert result['retained_copy'] and not engine.transfers.jobs()
+    operation, = type(engine)(engine.state_dir).history
+    record, = operation['records']
+    assert operation['id'] == transfer['id'] and operation['label'] == record['kind'] == 'copy'
+    assert (source / 'proof').read_bytes() == (target / 'proof').read_bytes() == payload
+    assert record['snapshot'] == resumable_copy.recorded_snapshot(record, target)
+
+
 def test_move_pause_during_source_cleanup_resumes_remaining_files(fixture, monkeypatch):
     import opencommander.resumable_copy as copies
     engine, source, target = fixture
