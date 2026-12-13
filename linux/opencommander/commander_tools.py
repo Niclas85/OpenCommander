@@ -98,9 +98,18 @@ def compare_file_contents(left, right, before_left, before_right, cancel):
         os.fdopen(open_regular(native_path(left), os.O_RDONLY), 'rb') as left_stream,
         os.fdopen(open_regular(native_path(right), os.O_RDONLY), 'rb') as right_stream,
     ):
-        files = ((left, left_stream, before_left), (right, right_stream, before_right))
+        files = [(left, left_stream, before_left), (right, right_stream, before_right)]
         opened = [stat_identity(os.fstat(stream.fileno())) for _, stream, _ in files]
-        for (_, _, expected), handle in zip(files, opened):
+        for index, ((path, stream, expected), handle) in enumerate(zip(files, opened)):
+            if os.name == 'nt' and handle[:4] == expected[:4] and handle[4] != expected[4]:
+                from .resumable_copy import is_windows_smb_partial
+                if is_windows_smb_partial(path):
+                    # Opening an SMB file can replace a provisional directory write time.
+                    refreshed = identity(path)
+                    verify_identity(refreshed[5:], expected[5:])
+                    verify_identity(handle[:5], refreshed[:5])
+                    files[index] = path, stream, refreshed
+                    continue
             # Windows fstat and lstat may report different ctime values for the
             # same NTFS file. Compare ctime within each API's own snapshots.
             verify_identity(handle[:5], expected[:5])

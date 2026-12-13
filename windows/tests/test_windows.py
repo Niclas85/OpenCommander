@@ -404,6 +404,58 @@ def test_smb_publication_recognizes_only_verified_appledouble_companions(tmp_pat
     assert next(destination.glob(f'.OpenCommanderUndo-*/{source.name}/{extra.name}')).read_bytes() == payload
 
 
+def test_windows_smb_listing_distinguishes_valid_appledouble_and_ordinary_names(tmp_path, monkeypatch):
+    import struct
+    from opencommander import filesystem, resumable_copy
+
+    companion = struct.pack('>II16xHIII', 0x00051607, 0x00020000, 1, 9, 38, 32) + bytes(32)
+    files = {'Grüße.txt': b'content', '._Grüße.txt': companion, '._unpaired': companion,
+             'plain': b'plain', '._plain': b'ordinary content', 'other': b'content',
+             '._other': companion[:-1]}
+    for name, data in files.items():
+        (tmp_path / name).write_bytes(data)
+
+    assert {item.name for item in filesystem.listing(tmp_path, True)} == files.keys()
+    monkeypatch.setattr(resumable_copy, 'is_windows_smb_partial', lambda directory: directory == tmp_path)
+    assert {item.name for item in filesystem.listing(tmp_path, True)} == files.keys() - {'._Grüße.txt'}
+    assert (tmp_path / '._Grüße.txt').read_bytes() == companion
+
+
+@pytest.mark.parametrize('stable_file', [True, False])
+def test_windows_smb_compare_refreshes_first_write_time_without_accepting_changes(tmp_path, monkeypatch,
+                                                                                 stable_file):
+    from threading import Event
+    from opencommander import commander_tools, resumable_copy
+
+    left = tmp_path / 'left'
+    right = tmp_path / 'right'
+    left.mkdir()
+    right.mkdir()
+    target = right / 'file.txt'
+    for directory in (left, right):
+        (directory / target.name).write_bytes(b'same contents')
+    actual_identity = commander_tools.identity
+    seen = 0
+
+    def identity_with_provisional_time(path):
+        nonlocal seen
+        identity = actual_identity(path)
+        if path != target:
+            return identity
+        seen += 1
+        if seen == 1:
+            return (*identity[:4], identity[4] - 1_000_000_000, identity[5])
+        if seen > 2 and not stable_file:
+            return (*identity[:4], identity[4] + 1_000_000_000, identity[5])
+        return identity
+
+    monkeypatch.setattr(commander_tools, 'identity', identity_with_provisional_time)
+    monkeypatch.setattr(resumable_copy, 'is_windows_smb_partial', lambda path: path == target)
+    rows, warnings = commander_tools.compare(left, right, False, Event())
+    assert not warnings and len(rows) == 1 and seen >= 3
+    assert rows[0][:2] == (target.name, 'equal' if stable_file else 'unreadable')
+
+
 def test_local_directory_listing_preserves_windows_metadata(tmp_path):
     import _winapi
     import win32con

@@ -36,10 +36,15 @@ def listing(directory: Path, hidden=False, cancel=None):
             raise OSError('Network / Cloud: Zeitüberschreitung / connection timed out (15 s)') from None
         entries = [Entry(**dict(record, path=Path(record['path']))) for record in records
                    if hidden or not record['name'].startswith('.')]
+        if os.name == 'nt' and hidden and any(entry.name.startswith('._') for entry in entries):
+            entries = without_smb_companions(directory, entries, cancel)
         return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
     if os.name == 'nt':
         from .windows_native import local_directory_entries
-        return sorted(local_directory_entries(directory, hidden, cancel), key=lambda e: (not e.directory, e.name.casefold()))
+        entries = local_directory_entries(directory, hidden, cancel)
+        if hidden and any(entry.name.startswith('._') for entry in entries):
+            entries = without_smb_companions(directory, entries, cancel)
+        return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
     entries = []
     with os.scandir(directory) as stream:
         for item in stream:
@@ -56,6 +61,29 @@ def listing(directory: Path, hidden=False, cancel=None):
             except PermissionError as error:
                 entries.append(Entry(item.name, Path(item.path), False, error=str(error)))
     return sorted(entries, key=lambda e: (not e.directory, e.name.casefold()))
+
+
+def without_smb_companions(directory, entries, cancel):
+    from .operations import SafetyError
+    from .platform_support import native_path
+    from .resumable_copy import is_appledouble_companion, is_windows_smb_partial
+
+    if not is_windows_smb_partial(directory):
+        return entries
+    names = {entry.name for entry in entries}
+    visible = []
+    for entry in entries:
+        if cancel is not None and cancel.is_set():
+            return []
+        if not (entry.directory or entry.link or entry.error):
+            try:
+                if is_appledouble_companion(native_path(entry.path), names):
+                    continue
+            except (OSError, SafetyError):
+                # Keep an unconfirmed companion accessible in the listing.
+                pass
+        visible.append(entry)
+    return visible
 
 
 def archive_listing(path: Path, prefix=''):
