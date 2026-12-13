@@ -92,10 +92,11 @@ elif args[:2] == ['-m', 'PyInstaller']:
                 target.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, target / source.name)
     launcher = bundle / 'opencommander'
-    report = dict(platform='Linux', ok=True, image=True, download=True, gui_copy=True, localization=True,
+    report = dict(platform='Linux', ok=True, image=True, download=True, gui_copy=True, localization=True, offline_handbook=True,
                   qt_platform=os.environ['OC_FIXTURE_QPA'], window_exposed=os.environ['OC_FIXTURE_EXPOSED'] == '1')
     png = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082')
     launcher.write_text(f'#!/usr/bin/env python3\\nimport os, sys\\nfrom pathlib import Path\\n'
+                        f'assert Path(__file__).parents[1].name == "extracted package"\\n'
                         f'assert os.environ["QT_QPA_PLATFORM"] == {os.environ["OPENCOMMANDER_SMOKE_QPA_PLATFORM"]!r}\\n'
                         f'Path(sys.argv[sys.argv.index("--smoke-report") + 1]).write_text({json.dumps(report)!r})\\n'
                         f'Path(sys.argv[sys.argv.index("--screenshot") + 1]).write_bytes({png!r})\\n')

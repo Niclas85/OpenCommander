@@ -67,10 +67,28 @@ def main():
         from .i18n import language_choices
         from .operations import checked_members
         from .operations import FileEngine, Cancelled
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QTextDocument
+        from PySide6.QtPrintSupport import QPrinter
         original_language = window.language_preference
         window.change_language('fr')
         smoke_localization = len(language_choices()) == 20 and window.actions['copy'].text() == 'Copier'
         window.change_language(original_language)
+        window.help()
+        help_dialog = window.help_dialog
+        help_dialog.open_chapter('cloud')
+        help_dialog.query.setText('OneDrive')
+        handbook = help_dialog.handbook
+        handbook_image = handbook.path and handbook.document().resource(
+            QTextDocument.ImageResource, QUrl.fromLocalFile(str(handbook.path.parent / 'assets/opencommander.png')))
+        printed_handbook = Path(fixture.name) / 'handbook.pdf'
+        printer = QPrinter()
+        printer.setOutputFormat(QPrinter.PdfFormat)
+        printer.setOutputFileName(str(printed_handbook))
+        handbook.document().print_(printer)
+        smoke_handbook = bool(handbook_image and help_dialog.matches and
+                              printed_handbook.is_file() and printed_handbook.read_bytes().startswith(b'%PDF-'))
+        help_dialog.close()
         copy_root = Path(fixture.name)
         copy_source = copy_root / 'resume.bin'
         copy_source.write_bytes(b'a' * 2 * 1024**2)
@@ -196,15 +214,19 @@ def main():
                 elif not smoke_localization:
                     exit_status[0] = 1
                     print('FAIL: desktop language catalog could not be used')
+                elif not smoke_handbook:
+                    exit_status[0] = 1
+                    print('FAIL: packaged offline handbook and images could not be searched')
                 elif window.preview_dialog.current_image.isNull() or not smoke_download[0]:
                     exit_status[0] = 1
                     print('FAIL: media preview did not load')
                 else:
-                    print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, ZIP/TAR/7z, external Drive menu and persisted copy pause/resume')
+                    print('PASS: ' + PLATFORM_NAME + ' desktop, GUI Copy action/queue/100% completion, JPEG viewer, online-image download, ZIP/TAR/7z, external Drive menu, persisted copy pause/resume and offline handbook')
                 if args.smoke_report:
                     handle = window.windowHandle()
                     args.smoke_report.write_text(json.dumps(dict(ok=exit_status[0] == 0, platform=PLATFORM_NAME,
                         qt_platform=app.platformName(), window_exposed=handle is not None and handle.isExposed(),
+                        offline_handbook=smoke_handbook,
                         image=not window.preview_dialog.current_image.isNull(), download=smoke_download[0],
                         gui_copy=smoke_copy['done'] and not smoke_copy['error'], localization=smoke_localization)), encoding='utf-8')
                 window.close()

@@ -25,6 +25,14 @@ Linux-Paket des Paritätsbranches und die sichtbare Prüfung in einer
 Linux-Desktop-Sitzung stehen aus.
 [CI-Lauf vom 11. Dezember](https://github.com/Niclas85/OpenCommander/actions/runs/48740887461)
 
+Der erste Linux-CI-Lauf des Paritätsbranches für `76966dd` führte 1.217
+automatisierte Tests auf Ubuntu aus. 1.216 bestanden. Im Test zum Umbenennen
+einer über WebDAV verbundenen pCloud-Datei lief die Wartezeit für die
+simulierte Dateiliste ab. Der Nachtest stabilisiert das Testgerät, indem er
+die laufende Gerätesuche abschliesst, bevor er die Testfreigabe einträgt.
+Die fehlgeschlagene Suite stoppte in diesem Lauf die Paketierung.
+[Erster nativer CI-Lauf des Paritätsbranches](https://github.com/Niclas85/OpenCommander/actions/runs/49098456397)
+
 Die Linux-Paketierung verwendet denselben gesicherten Quellstand für
 OAuth-Vorbereitung, PyInstaller und das Quellarchiv. Zuvor ersetzte eine
 Build-Schleife diesen Pfad beim Prüfen der optionalen OAuth-Dateien. Der
@@ -46,7 +54,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 
 | Bereich | Stand dieses Abgleichs |
 | --- | --- |
-| Hilfe | Der gemeinsame Qt-Hilfedialog öffnet das Online-Handbuch und haenggi.vip auch dann, wenn das lokale Handbuch fehlt. |
+| Hilfe | Der gemeinsame Qt-Hilfedialog zeigt das Offline-Handbuch im App-Fenster. Kapitel, Suche mit Trefferwechsel und Druckvorschau stehen während der Dateiarbeit zur Verfügung. Das Offline-Handbuch ist auf Deutsch. Online-Hilfe und haenggi.vip sind auch bei fehlendem Handbuch erreichbar. |
 | Ordner aus dem Desktop öffnen | Der Linux-Starter registriert den Ordner-Dateityp im Benutzerkonto. Die App übernimmt lokale Ordner-URLs in der vorhandenen Instanz und wartet bei Start- und Schliessübergängen auf eine erreichbare Instanz. Die Einstellungen zeigen die aktuelle Zuordnung und können den vorherigen Ordnerstandard wiederherstellen. Die Linux-Paketabnahme für START-02 bis START-06 und START-10 bleibt offen. |
 | Serveradresse | Der Qt-Dialog nimmt eine IP-Adresse, Domain oder URI entgegen. Bei einer reinen SMB-Serveradresse zeigt die App die gefundenen Freigaben im selben Dialog. Vollständige Adressen wie SMB-Freigaben und HTTPS-WebDAV öffnen nach dem Einbinden direkt im Dateibereich. Die Linux-Abnahme für die Freigabensuche, Anmeldung und Dateioperationen (SERVER-08, SERVER-10 und SERVER-11) steht aus. |
 | Gespeicherte SMB-Orte | Server und Freigaben können unter Orte gespeichert, umbenannt, ausgeblendet und entfernt werden. Die App verbindet gespeicherte Adressen beim Öffnen erneut und fasst eine eindeutig zugeordnete Einbindung und ihre Verknüpfung zusammen. Die Linux-Paketprüfung für SERVER-12 bleibt offen. |

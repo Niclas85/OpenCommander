@@ -6335,6 +6335,8 @@ def test_pcloud_files_never_fall_back_to_an_unconditional_mount_rename(window, a
     if view == 'online':
         window.online_profiles = [profile]
     else:
+        window.integration_timer.stop()
+        wait(app, lambda: not window.integration_scanning)
         window.integration_locations = [dict(id='davs://ewebdav.pcloud.com/', kind='Network / Cloud',
                                              name='pCloud EU', path=str(root), mounted=True)]
     source = root / 'Bericht.txt'
@@ -11708,15 +11710,66 @@ def test_help_is_nonmodal_reused_and_links_to_offline_chapter(window, app, monke
     assert dialog.isVisible() and not dialog.isModal()
     window.help()
     assert window.help_dialog is dialog
+    dialog.handbook.verticalScrollBar().setValue(0)
     dialog.buttons['uebertragungen'].click()
+    assert not opened
+    assert dialog.handbook.verticalScrollBar().value() > 0
+    dialog.offline_browser.click()
     assert opened[-1].isLocalFile()
     assert opened[-1].fragment() == 'uebertragungen'
     assert Path(opened[-1].toLocalFile()).is_file()
     monkeypatch.setattr(help_ui, 'handbook_path', lambda: window.state_dir / 'missing.html')
     dialog.retranslate()
     assert not dialog.buttons['anfang'].isEnabled()
+    assert not dialog.query.isEnabled() and not dialog.print_button.isEnabled()
     assert 'fehlt' in dialog.notice.text() if window.language == 'de' else 'missing' in dialog.notice.text()
     assert 'F5 / F6' in dialog.shortcuts.toPlainText()
+    dialog.close()
+
+
+def test_offline_handbook_search_navigates_matches_and_prints_preview(window, app, monkeypatch, tmp_path):
+    from PySide6.QtPdf import QPdfDocument
+    from PySide6.QtPrintSupport import QPrintPreviewDialog, QPrinter
+    from opencommander import help_ui
+
+    monkeypatch.setattr(help_ui.QDesktopServices, 'openUrl', lambda url: pytest.fail(f'Unexpected browser {url}'))
+    window.change_language('de')
+    window.help()
+    dialog = window.help_dialog
+    wait(app, dialog.isActiveWindow)
+    dialog.focus_search()
+    assert dialog.query.hasFocus()
+    dialog.query.setText('OneDrive')
+    count = len(dialog.matches)
+    assert count > 2 and dialog.search_status.text() == f'1 / {count}'
+    first = dialog.handbook.textCursor().selectionStart()
+    dialog.next.click()
+    assert dialog.handbook.textCursor().selectionStart() > first
+    assert dialog.search_status.text() == f'2 / {count}'
+    dialog.previous.click()
+    assert dialog.handbook.textCursor().selectionStart() == first
+    dialog.previous.click()
+    assert dialog.search_status.text() == f'{count} / {count}'
+    dialog.query.setText('no matching test text 900002')
+    assert not dialog.next.isEnabled() and dialog.search_status.text() == 'Keine Treffer'
+    window.change_language('en')
+    assert dialog.search_status.text() == 'No matches'
+    assert dialog.query.placeholderText() == 'Search handbook…'
+
+    output = tmp_path / 'handbook-preview.pdf'
+    def preview(dialog):
+        printer = dialog.printer()
+        printer.setOutputFormat(QPrinter.PdfFormat)
+        printer.setOutputFileName(str(output))
+        dialog.paintRequested.emit(printer)
+        return 0
+
+    monkeypatch.setattr(QPrintPreviewDialog, 'exec', preview)
+    dialog.print_button.click()
+    document = QPdfDocument(dialog)
+    document.load(str(output))
+    assert document.status() == QPdfDocument.Status.Ready and document.pageCount() > 5
+    document.close()
     dialog.close()
 
 

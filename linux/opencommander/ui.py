@@ -3474,6 +3474,8 @@ class MainWindow(QMainWindow):
         self.reload_history()
         if dialog := getattr(self, 'connections_dialog', None):
             dialog.retranslate()
+        if (help_dialog := getattr(self, 'help_dialog', None)) and isValid(help_dialog):
+            help_dialog.retranslate()
         if dialog := getattr(self, 'online_dialog', None):
             dialog.retranslate_server_fields()
 
@@ -4214,6 +4216,7 @@ class MainWindow(QMainWindow):
             QLabel#paneSectionHeading {{ background: {inset}; color: {blue}; font-weight: 700; padding: 4px 6px; }}
             QFrame#pane[side="2"] QLabel#paneSectionHeading {{ color: {green}; }}
             QLabel#placesHeading {{ color: {muted}; font-weight: 700; }}
+            QTextBrowser#offlineHandbook {{ background: {panel}; border: 1px solid {border}; border-radius: 6px; padding: 8px; }}
             QTabBar#folderTabs::tab {{ padding: 5px 8px; margin-right: 4px; border: 1px solid {border}; border-radius: 4px; background: {inset}; }}
             QTabBar#folderTabs::tab:selected {{ background: {selection}; font-weight: 650; }}
             QToolButton#addFolderTab {{ padding: 4px 8px; }}

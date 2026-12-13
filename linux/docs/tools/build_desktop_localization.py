@@ -13,6 +13,7 @@ SOURCE = 'ios/OpenCommander/'
 
 # Use the reference only where the text describes the same action on both hosts.
 KEYS = {
+    'help_handbook_title': 'help_title', 'help_online_open': 'help_online_open', 'more_apps': 'more_apps',
     'mkdir': 'new_folder', 'copy': 'copy', 'duplicate': 'duplicate', 'move': 'move', 'rename': 'rename_button',
     'trash': 'transfer_delete_title', 'zip': 'zip', 'extract': 'extract_archive', 'undo': 'undo', 'history': 'history_open',
     'new_folder': 'new_folder', 'new_file': 'new_file', 'new_file_default': 'new_file_default',

@@ -96,10 +96,11 @@ cat "$task_check_dir/audit.json"
 
 # Test the archive that users will extract. Keep an app-only screenshot
 # whose digest can be checked against the report for this exact package.
-mkdir "$task_check_dir/extracted"
-tar -xzf "$task_candidate" -C "$task_check_dir/extracted"
+task_extracted="$task_check_dir/extracted package"
+mkdir "$task_extracted"
+tar -xzf "$task_candidate" -C "$task_extracted"
 task_qpa=${OPENCOMMANDER_SMOKE_QPA_PLATFORM:-offscreen}
-QT_QPA_PLATFORM="$task_qpa" timeout -k 5s 90s "$task_check_dir/extracted/opencommander/opencommander" \
+QT_QPA_PLATFORM="$task_qpa" timeout -k 5s 90s "$task_extracted/opencommander/opencommander" \
     --smoke-test --smoke-report "$task_check_dir/smoke.json" --screenshot "$task_check_dir/app-window.png"
 task_report_name="OpenCommander-linux-$task_machine.verification.json"
 task_screenshot_name="OpenCommander-linux-$task_machine.app-window.png"
@@ -112,7 +113,7 @@ import sys
 directory = Path(sys.argv[1])
 audit = json.loads((directory / 'audit.json').read_text(encoding='utf-8'))
 smoke = json.loads((directory / 'smoke.json').read_text(encoding='utf-8'))
-checks = ('ok', 'image', 'download', 'gui_copy', 'localization', 'window_exposed')
+checks = ('ok', 'image', 'download', 'gui_copy', 'localization', 'window_exposed', 'offline_handbook')
 if (smoke.get('platform') != 'Linux' or smoke.get('qt_platform') != sys.argv[4]
         or any(smoke.get(key) is not True for key in checks)):
     raise SystemExit('Extracted package did not confirm the Linux smoke checks.')

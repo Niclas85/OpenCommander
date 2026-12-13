@@ -4,6 +4,9 @@
     "de": {
       "name": "Deutsch",
       "messages": {
+        "help_handbook_title": "So verwendest du OpenCommander",
+        "help_online_open": "Online-Hilfe öffnen ↗",
+        "more_apps": "Weitere Apps auf haenggi.vip ↗",
         "mkdir": "Neuer Ordner",
         "copy": "Kopieren",
         "duplicate": "Duplizieren",
@@ -258,6 +261,9 @@
     "en": {
       "name": "English",
       "messages": {
+        "help_handbook_title": "How to use OpenCommander",
+        "help_online_open": "Open online help ↗",
+        "more_apps": "More apps at haenggi.vip ↗",
         "mkdir": "New Folder",
         "copy": "Copy",
         "duplicate": "Duplicate",
@@ -512,6 +518,9 @@
     "fr": {
       "name": "Français",
       "messages": {
+        "help_handbook_title": "Utiliser OpenCommander",
+        "help_online_open": "Ouvrir l’aide en ligne ↗",
+        "more_apps": "Autres applications sur haenggi.vip ↗",
         "mkdir": "Nouveau dossier",
         "copy": "Copier",
         "duplicate": "Dupliquer",
@@ -827,6 +836,9 @@
     "es": {
       "name": "Español",
       "messages": {
+        "help_handbook_title": "Cómo usar OpenCommander",
+        "help_online_open": "Abrir la ayuda en línea ↗",
+        "more_apps": "Más aplicaciones en haenggi.vip ↗",
         "mkdir": "Nueva carpeta",
         "copy": "Copiar",
         "duplicate": "Duplicar",
@@ -1142,6 +1154,9 @@
     "it": {
       "name": "Italiano",
       "messages": {
+        "help_handbook_title": "Come usare OpenCommander",
+        "help_online_open": "Apri la guida online ↗",
+        "more_apps": "Altre app su haenggi.vip ↗",
         "mkdir": "Nuova cartella",
         "copy": "Copia",
         "duplicate": "Duplica",
@@ -1457,6 +1472,9 @@
     "pt": {
       "name": "Português",
       "messages": {
+        "help_handbook_title": "Como usar o OpenCommander",
+        "help_online_open": "Abrir a ajuda online ↗",
+        "more_apps": "Mais aplicações em haenggi.vip ↗",
         "mkdir": "Nova pasta",
         "copy": "Copiar",
         "duplicate": "Duplicar",
@@ -1772,6 +1790,9 @@
     "nl": {
       "name": "Nederlands",
       "messages": {
+        "help_handbook_title": "OpenCommander gebruiken",
+        "help_online_open": "Online help openen ↗",
+        "more_apps": "Meer apps op haenggi.vip ↗",
         "mkdir": "Nieuwe map",
         "copy": "Kopiëren",
         "duplicate": "Dupliceer",
@@ -2087,6 +2108,9 @@
     "zh-Hans": {
       "name": "简体中文",
       "messages": {
+        "help_handbook_title": "如何使用 OpenCommander",
+        "help_online_open": "打开在线帮助 ↗",
+        "more_apps": "haenggi.vip 上的更多应用 ↗",
         "mkdir": "新建文件夹",
         "copy": "复制",
         "duplicate": "复制",
@@ -2402,6 +2426,9 @@
     "ja": {
       "name": "日本語",
       "messages": {
+        "help_handbook_title": "OpenCommander の使い方",
+        "help_online_open": "オンラインヘルプを開く ↗",
+        "more_apps": "haenggi.vip のその他のアプリ ↗",
         "mkdir": "新規フォルダ",
         "copy": "コピー",
         "duplicate": "複製",
@@ -2717,6 +2744,9 @@
     "ko": {
       "name": "한국어",
       "messages": {
+        "help_handbook_title": "OpenCommander 사용 방법",
+        "help_online_open": "온라인 도움말 열기 ↗",
+        "more_apps": "haenggi.vip의 더 많은 앱 ↗",
         "mkdir": "새 폴더",
         "copy": "복사",
         "duplicate": "복제",
@@ -3032,6 +3062,9 @@
     "ar": {
       "name": "العربية",
       "messages": {
+        "help_handbook_title": "كيفية استخدام OpenCommander",
+        "help_online_open": "فتح المساعدة عبر الإنترنت ↗",
+        "more_apps": "المزيد من التطبيقات على haenggi.vip ↗",
         "mkdir": "مجلد جديد",
         "copy": "نسخ",
         "duplicate": "تكرار",
@@ -3347,6 +3380,9 @@
     "hi": {
       "name": "हिन्दी",
       "messages": {
+        "help_handbook_title": "OpenCommander का उपयोग कैसे करें",
+        "help_online_open": "ऑनलाइन सहायता खोलें ↗",
+        "more_apps": "haenggi.vip पर और ऐप्स ↗",
         "mkdir": "नया फ़ोल्डर",
         "copy": "कॉपी करें",
         "duplicate": "प्रतिलिपि बनाएं",
@@ -3662,6 +3698,9 @@
     "ru": {
       "name": "Русский",
       "messages": {
+        "help_handbook_title": "Как пользоваться OpenCommander",
+        "help_online_open": "Открыть онлайн-справку ↗",
+        "more_apps": "Другие приложения на haenggi.vip ↗",
         "mkdir": "Новая папка",
         "copy": "Копировать",
         "duplicate": "Создать копию",
@@ -3977,6 +4016,9 @@
     "tr": {
       "name": "Türkçe",
       "messages": {
+        "help_handbook_title": "OpenCommander nasıl kullanılır",
+        "help_online_open": "Çevrimiçi yardımı aç ↗",
+        "more_apps": "haenggi.vip üzerinde daha fazla uygulama ↗",
         "mkdir": "Yeni Klasör",
         "copy": "Kopyala",
         "duplicate": "Çoğalt",
@@ -4292,6 +4334,9 @@
     "pl": {
       "name": "Polski",
       "messages": {
+        "help_handbook_title": "Jak używać OpenCommander",
+        "help_online_open": "Otwórz pomoc online ↗",
+        "more_apps": "Więcej aplikacji na haenggi.vip ↗",
         "mkdir": "Nowy folder",
         "copy": "Kopiuj",
         "duplicate": "Duplikuj",
@@ -4607,6 +4652,9 @@
     "id": {
       "name": "Bahasa Indonesia",
       "messages": {
+        "help_handbook_title": "Cara menggunakan OpenCommander",
+        "help_online_open": "Buka bantuan online ↗",
+        "more_apps": "Aplikasi lainnya di haenggi.vip ↗",
         "mkdir": "Folder Baru",
         "copy": "Salin",
         "duplicate": "Duplikat",
@@ -4922,6 +4970,9 @@
     "vi": {
       "name": "Tiếng Việt",
       "messages": {
+        "help_handbook_title": "Cách sử dụng OpenCommander",
+        "help_online_open": "Mở trợ giúp trực tuyến ↗",
+        "more_apps": "Thêm ứng dụng tại haenggi.vip ↗",
         "mkdir": "Thư mục mới",
         "copy": "Sao chép",
         "duplicate": "Nhân bản",
@@ -5237,6 +5288,9 @@
     "th": {
       "name": "ไทย",
       "messages": {
+        "help_handbook_title": "วิธีใช้ OpenCommander",
+        "help_online_open": "เปิดความช่วยเหลือออนไลน์ ↗",
+        "more_apps": "แอปเพิ่มเติมที่ haenggi.vip ↗",
         "mkdir": "โฟลเดอร์ใหม่",
         "copy": "คัดลอก",
         "duplicate": "ทำสำเนา",
@@ -5552,6 +5606,9 @@
     "uk": {
       "name": "Українська",
       "messages": {
+        "help_handbook_title": "Як користуватися OpenCommander",
+        "help_online_open": "Відкрити онлайн-довідку ↗",
+        "more_apps": "Інші застосунки на haenggi.vip ↗",
         "mkdir": "Нова тека",
         "copy": "Копіювати",
         "duplicate": "Створити копію",
@@ -5867,6 +5924,9 @@
     "sv": {
       "name": "Svenska",
       "messages": {
+        "help_handbook_title": "Så använder du OpenCommander",
+        "help_online_open": "Öppna onlinehjälpen ↗",
+        "more_apps": "Fler appar på haenggi.vip ↗",
         "mkdir": "Ny mapp",
         "copy": "Kopiera",
         "duplicate": "Duplicera",

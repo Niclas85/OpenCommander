@@ -156,6 +156,16 @@ TEXT = {
 
 
 DESKTOP_LABELS = {
+    'help_handbook_title': ('Help and handbook', 'Hilfe und Handbuch'),
+    'help_search_handbook': ('Search handbook…', 'Im Handbuch suchen…'),
+    'help_previous_match': ('Previous match', 'Vorheriger Treffer'),
+    'help_next_match': ('Next match', 'Nächster Treffer'),
+    'help_no_matches': ('No matches', 'Keine Treffer'),
+    'help_print': ('Print…', 'Drucken…'),
+    'help_print_preview': ('Print handbook', 'Handbuch drucken'),
+    'help_open_browser': ('Open in browser', 'Im Browser öffnen'),
+    'help_online_open': ('Open online help', 'Online-Hilfe öffnen'),
+    'more_apps': ('More apps', 'Weitere Apps'),
     'provider_trash_title': ('{provider} · Online trash', '{provider} · Online-Papierkorb'),
     'provider_trash_restore_hint': ('Restore deleted items on {provider}.', 'Gelöschte Elemente bei {provider} wiederherstellen.'),
     'media_previous': ('Previous media', 'Vorheriges Medium'),

@@ -1,10 +1,12 @@
 """Non-modal quick help and offline handbook entry points."""
 from pathlib import Path
+import re
 import sys
 
 from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QTextBrowser
+from PySide6.QtGui import QDesktopServices, QKeySequence, QShortcut, QTextCursor
+from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QLineEdit,
+                               QStackedWidget, QTextBrowser)
 
 
 ONLINE_HELP_URL = 'https://opencommander.top/docs/#handbuch'
@@ -16,26 +18,104 @@ def handbook_path():
     return root / 'docs' / 'handbuch' / 'index.html'
 
 
+class HandbookView(QTextBrowser):
+    def __init__(self):
+        super().__init__()
+        self.path = None
+        self.setOpenLinks(False)
+        self.anchorClicked.connect(self.follow_anchor)
+        self.setLayoutDirection(Qt.LeftToRight)
+
+    def load(self, path):
+        self.clear()
+        self.path = None
+        try:
+            html = path.read_text(encoding='utf-8')
+        except (OSError, UnicodeError):
+            return False
+        _, marker, body = html.partition('<main id="inhalt">')
+        if not marker or '</main>' not in body:
+            return False
+        body = body.split('</main>', 1)[0]
+        # The browser edition uses responsive CSS. Keep inline images inside the native view.
+        body = re.sub(r'(<img\b[^>]*?) width="(\d+)" height="(\d+)"', self.fit_image, body)
+        self.path = path
+        self.document().setBaseUrl(QUrl.fromLocalFile(str(path)))
+        self.setHtml(body)
+        return True
+
+    @staticmethod
+    def fit_image(match):
+        prefix, width, height = match.groups()
+        width, height = int(width), int(height)
+        if width > 520:
+            height = round(height * 520 / width)
+            width = 520
+        return f'{prefix} width="{width}" height="{height}"'
+
+    def loadResource(self, kind, address):
+        if self.path and address.isLocalFile():
+            asset = Path(address.toLocalFile()).resolve()
+            if asset.is_relative_to(self.path.parent.resolve() / 'assets'):
+                return super().loadResource(kind, address)
+        return None
+
+    def follow_anchor(self, address):
+        if address.hasFragment() and not address.host() and not address.path() and not address.scheme():
+            self.scrollToAnchor(address.fragment())
+
+
 class HelpDialog(QDialog):
     def __init__(self, main):
         super().__init__(main)
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.setWindowModality(Qt.NonModal)
         self.main = main
-        self.resize(720, 560)
+        self.chapter = 'anfang'
+        self.resize(820, 650)
         layout = QVBoxLayout(self)
         self.intro = QLabel()
         self.intro.setWordWrap(True)
         layout.addWidget(self.intro)
+        chapters = QHBoxLayout()
         self.buttons = {}
         for anchor in ('anfang', 'tastatur', 'cloud', 'uebertragungen', 'probleme'):
             button = QPushButton()
             button.clicked.connect(lambda checked=False, anchor=anchor: self.open_chapter(anchor))
             self.buttons[anchor] = button
-            layout.addWidget(button)
+            chapters.addWidget(button)
+        layout.addLayout(chapters)
+        self.pages = QStackedWidget()
+        self.handbook = HandbookView()
+        self.handbook.setObjectName('offlineHandbook')
+        self.pages.addWidget(self.handbook)
         self.shortcuts = QTextBrowser()
         self.shortcuts.setOpenExternalLinks(False)
-        layout.addWidget(self.shortcuts, 1)
+        self.pages.addWidget(self.shortcuts)
+        layout.addWidget(self.pages, 1)
+        search = QHBoxLayout()
+        self.query = QLineEdit()
+        self.query.setClearButtonEnabled(True)
+        self.query.setObjectName('handbookQuery')
+        self.query.textChanged.connect(self.find_matches)
+        self.query.returnPressed.connect(lambda: self.step_match(1))
+        search.addWidget(self.query, 1)
+        self.search_status = QLabel()
+        search.addWidget(self.search_status)
+        self.previous = QPushButton('↑')
+        self.previous.clicked.connect(lambda: self.step_match(-1))
+        search.addWidget(self.previous)
+        self.next = QPushButton('↓')
+        self.next.clicked.connect(lambda: self.step_match(1))
+        search.addWidget(self.next)
+        self.print_button = QPushButton()
+        self.print_button.clicked.connect(self.print_handbook)
+        search.addWidget(self.print_button)
+        layout.addLayout(search)
+        self.matches = []
+        self.match_index = -1
+        self.find_shortcut = QShortcut(QKeySequence.Find, self)
+        self.find_shortcut.activated.connect(self.focus_search)
         self.notice = QLabel()
         self.notice.setWordWrap(True)
         self.notice.setTextFormat(Qt.PlainText)
@@ -48,6 +128,9 @@ class HelpDialog(QDialog):
         self.more_apps = QPushButton()
         self.more_apps.clicked.connect(lambda: self.open_website(MORE_APPS_URL))
         row.addWidget(self.more_apps)
+        self.offline_browser = QPushButton()
+        self.offline_browser.clicked.connect(self.open_in_browser)
+        row.addWidget(self.offline_browser)
         row.addStretch()
         self.close_button = QPushButton()
         self.close_button.clicked.connect(self.close)
@@ -57,15 +140,22 @@ class HelpDialog(QDialog):
 
     def retranslate(self):
         de = self.main.language == 'de'
-        self.setWindowTitle('Hilfe und Handbuch' if de else 'Help and handbook')
-        self.intro.setText('Die Hilfe kann geöffnet bleiben, während du mit Dateien arbeitest. Das Handbuch öffnet sich offline im Browser.' if de else
-                           'Keep this help open while working with files. The German handbook opens offline in your browser.')
-        titles = {'anfang': ('Anwenderhandbuch öffnen', 'Open user handbook (German)'),
-                  'tastatur': ('Tastenkürzel und Bedienung', 'Keyboard shortcuts and controls'),
-                  'cloud': ('Cloud-Dienste verbinden', 'Connect cloud services'),
-                  'uebertragungen': ('Kopieren, Pause und Fortsetzen', 'Copy, pause and resume'),
+        tr = self.main.tr_key
+        self.setWindowTitle(tr('help_handbook_title'))
+        self.intro.setText('Das Handbuch ist offline in OpenCommander verfügbar.' if de else
+                           'The German handbook is available offline in OpenCommander.')
+        titles = {'anfang': ('Start', 'Start'),
+                  'tastatur': ('Tastenkürzel', 'Shortcuts'),
+                  'cloud': ('Cloud-Dienste', 'Cloud services'),
+                  'uebertragungen': ('Übertragungen', 'Transfers'),
                   'probleme': ('Probleme lösen', 'Troubleshooting')}
-        present = handbook_path().is_file()
+        path = handbook_path()
+        present = self.handbook.path == path and path.is_file()
+        if not present:
+            present = self.handbook.load(path)
+            self.query.clear()
+            self.find_matches()
+        self.pages.setCurrentWidget(self.handbook if present else self.shortcuts)
         for anchor, button in self.buttons.items():
             button.setText(titles[anchor][0 if de else 1])
             button.setEnabled(present)
@@ -90,9 +180,67 @@ class HelpDialog(QDialog):
         self.shortcuts.setHtml('<table cellpadding="7">' + rows + '</table>')
         self.notice.setText('' if present else ('Das Handbuch fehlt im Paket. Die Kurzhilfe oben bleibt verfügbar.' if de else
                                                'The handbook is missing from this package. Quick help remains available above.'))
-        self.online_help.setText('Online-Hilfe öffnen' if de else 'Open online help')
-        self.more_apps.setText('Weitere Apps' if de else 'More apps')
-        self.close_button.setText('Schließen' if de else 'Close')
+        self.query.setPlaceholderText(tr('help_search_handbook'))
+        self.query.setAccessibleName(self.query.placeholderText())
+        self.previous.setToolTip(tr('help_previous_match'))
+        self.previous.setAccessibleName(self.previous.toolTip())
+        self.next.setToolTip(tr('help_next_match'))
+        self.next.setAccessibleName(self.next.toolTip())
+        self.print_button.setText(tr('help_print'))
+        self.offline_browser.setText(tr('help_open_browser'))
+        self.online_help.setText(tr('help_online_open'))
+        self.more_apps.setText(tr('more_apps'))
+        self.close_button.setText(tr('close'))
+        self.update_handbook_controls()
+
+    def update_handbook_controls(self):
+        active = self.handbook.path is not None
+        self.query.setEnabled(active)
+        self.previous.setEnabled(active and bool(self.matches))
+        self.next.setEnabled(active and bool(self.matches))
+        self.print_button.setEnabled(active)
+        self.offline_browser.setEnabled(active)
+        if not active or not self.query.text().strip():
+            self.search_status.clear()
+        elif self.matches:
+            self.search_status.setText(f'{self.match_index + 1} / {len(self.matches)}')
+        else:
+            self.search_status.setText(self.main.tr_key('help_no_matches'))
+
+    def focus_search(self):
+        if self.handbook.path is not None:
+            self.query.setFocus()
+            self.query.selectAll()
+
+    def find_matches(self):
+        self.matches = []
+        needle = self.query.text().strip()
+        if needle:
+            document = self.handbook.document()
+            cursor = document.find(needle)
+            while not cursor.isNull():
+                self.matches.append(cursor)
+                cursor = document.find(needle, cursor)
+        self.match_index = -1
+        if self.matches:
+            self.step_match(1)
+        else:
+            self.handbook.setTextCursor(QTextCursor(self.handbook.document()))
+            self.update_handbook_controls()
+
+    def step_match(self, offset):
+        if self.matches:
+            self.match_index = (self.match_index + offset) % len(self.matches)
+            self.handbook.setTextCursor(self.matches[self.match_index])
+            self.update_handbook_controls()
+
+    def print_handbook(self):
+        from PySide6.QtPrintSupport import QPrinter, QPrintPreviewDialog
+        printer = QPrinter(QPrinter.HighResolution)
+        preview = QPrintPreviewDialog(printer, self)
+        preview.setWindowTitle(self.main.tr_key('help_print_preview'))
+        preview.paintRequested.connect(self.handbook.document().print_)
+        preview.exec()
 
     def open_website(self, address):
         if not QDesktopServices.openUrl(QUrl(address)):
@@ -100,10 +248,13 @@ class HelpDialog(QDialog):
                                  'Could not open the browser. ') + address)
 
     def open_chapter(self, anchor):
-        if anchor not in self.buttons:
+        if anchor not in self.buttons or self.handbook.path is None:
             return
-        url = QUrl.fromLocalFile(str(handbook_path()))
-        url.setFragment(anchor)
-        if not handbook_path().is_file() or not QDesktopServices.openUrl(url):
-            self.notice.setText(('Handbuch konnte nicht geöffnet werden. Datei: ' if self.main.language == 'de' else
-                                 'Could not open handbook. File: ') + str(handbook_path()))
+        self.chapter = anchor
+        self.handbook.scrollToAnchor(anchor)
+
+    def open_in_browser(self):
+        if self.handbook.path is not None:
+            url = QUrl.fromLocalFile(str(self.handbook.path))
+            url.setFragment(self.chapter)
+            self.open_website(url.toString())

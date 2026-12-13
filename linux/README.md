@@ -601,7 +601,10 @@ Die Paketierung erzeugt `linux/dist/opencommander/` und ein Archiv plus Prüfsum
 unter `linux/artifacts/`. Der Starttest läuft aus einer frischen Kopie des
 entpackten Archivs. Der Prüfbericht `OpenCommander-linux-*.verification.json`
 enthält das Ergebnis, die SHA-256-Summe desselben Archivs und die Revision der
-Anwendungsquellen. PyInstaller und der Quellordner im Archiv verwenden dieselbe
+Anwendungsquellen. Mit `OPENCOMMANDER_SMOKE_QPA_PLATFORM=xcb` kann der Starttest
+unter X11 ausgeführt werden. Das Prüfprotokoll nennt das tatsächlich geladene
+Qt-Plug-in und die Prüfsumme der separaten Aufnahme des App-Fensters.
+PyInstaller und der Quellordner im Archiv verwenden dieselbe
 Momentaufnahme. `SOURCE-REVISION.json` enthält deren Datei-Prüfsummen. Bei lokalen
 Quelländerungen zeigt `matches_commit` den Wert `false`. Mit
 `OPENCOMMANDER_BUILD_ROOT` und
