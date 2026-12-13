@@ -1400,6 +1400,42 @@ def test_compact_header_and_location_settings_fit_a_short_screen(tmp_path, app, 
         wait(app, lambda: not window.isVisible() and not window.tasks)
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows work-area change handling')
+@pytest.mark.parametrize('resolution', [(1366, 768), (1920, 1080)])
+@pytest.mark.parametrize('scale', [1, 1.5, 2])
+def test_windows_main_window_refits_when_work_area_shrinks(tmp_path, app, monkeypatch, resolution, scale):
+    from PySide6.QtCore import QRect
+    from PySide6.QtGui import QScreen
+
+    if app.platformName() != 'windows':
+        pytest.skip('Requires Qt with native Windows window frames')
+
+    width, height = resolution
+    smaller_area = QRect(0, 0, int(width / scale), int((height - 48) / scale))
+    large_area = QRect(0, 0, 2100, 1300)
+    monkeypatch.setattr(QScreen, 'availableGeometry', lambda _: large_area)
+    (tmp_path / 'test.txt').touch()
+    window = MainWindow(tmp_path / 'state', tmp_path, tmp_path)
+    try:
+        window.show()
+        wait(app, lambda: window.panes[0].proxy.rowCount() >= 1)
+        window.move(250, 160)
+        window.resize(1850, 1100)
+        app.processEvents()
+        assert not smaller_area.contains(window.frameGeometry())
+
+        monkeypatch.setattr(QScreen, 'availableGeometry', lambda _: smaller_area)
+        window.screen().availableGeometryChanged.emit(smaller_area)
+        wait(app, lambda: smaller_area.contains(window.frameGeometry()), timeout=3)
+
+        assert smaller_area.contains(window.location_settings_button.mapToGlobal(
+            window.location_settings_button.rect().center()))
+        assert all(pane.table.viewport().height() > 60 for pane in window.panes)
+    finally:
+        window.close()
+        wait(app, lambda: not window.isVisible() and not window.tasks)
+
+
 @pytest.mark.parametrize('size_error', [False, True])
 def test_directory_size_survives_late_properties_result(window, app, monkeypatch, size_error):
     from threading import Event

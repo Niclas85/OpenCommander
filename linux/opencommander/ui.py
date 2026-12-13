@@ -1123,6 +1123,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self, state_dir, left=None, right=None):
         super().__init__()
+        self.work_area_connection = None
         self.state_dir = Path(state_dir)
         self.engine = FileEngine(self.state_dir)
         self.settings = QSettings(str(self.state_dir / 'settings.ini'), QSettings.IniFormat)
@@ -1512,6 +1513,28 @@ class MainWindow(QMainWindow):
 
     def showEvent(self, event):
         super().showEvent(event)
+        if os.name == 'nt' and self.work_area_connection is None:
+            self.windowHandle().screenChanged.connect(self.watch_work_area)
+            self.watch_work_area(self.screen())
+        else:
+            self.fit_window_to_screen()
+
+    def watch_work_area(self, screen):
+        if self.work_area_connection is not None:
+            QObject.disconnect(self.work_area_connection)
+            self.work_area_connection = None
+        if screen is not None:
+            self.work_area_connection = screen.availableGeometryChanged.connect(self.work_area_changed)
+            self.work_area_changed()
+
+    def work_area_changed(self):
+        self.fit_window_to_screen()
+        # Windows applies the new layout's native minimum size on the event loop.
+        QTimer.singleShot(0, self, self.fit_window_to_screen)
+
+    def fit_window_to_screen(self):
+        if not self.isVisible() or self.isMinimized():
+            return
         self.update_header_layout(min(self.width(), self.screen().availableGeometry().width()))
         self.centralWidget().layout().activate()
         self.layout().activate()
