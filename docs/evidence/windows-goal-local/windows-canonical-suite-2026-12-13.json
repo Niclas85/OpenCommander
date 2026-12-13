@@ -1,0 +1,33 @@
+{
+  "scope": "Automatisierter Windows-Gesamtnachlauf. Der Prozess startete vor der NTFS-Korrektur d0869f6 und sammelte den neuen NTFS-Regressionsfall noch nicht.",
+  "environment": "offscreen Qt, Projektquellpfad, rclone aus dem Paket",
+  "results": {
+    "tests": 1044,
+    "errors": 0,
+    "failures": 2,
+    "skipped": 14,
+    "passed": 1028
+  },
+  "failed_cases": [
+    {
+      "class": "windows.tests.test_shared_ui",
+      "case": "test_remote_conflict_dialog_lists_name_and_respects_choice[replace]",
+      "message": "AssertionError: Timed out waiting for desktop event"
+    },
+    {
+      "class": "windows.tests.test_shared_ui",
+      "case": "test_remote_conflict_dialog_lists_name_and_respects_choice[keep]",
+      "message": "AssertionError: Timed out waiting for desktop event"
+    }
+  ],
+  "skipped_reasons": {
+    "Linux GVFS mountinfo fixture": 1,
+    "Windows Developer Mode or symlink privilege required": 5,
+    "Linux Secret Service subprocess; native Windows credentials tested separately": 1,
+    "Requires Qt with native Windows window frames": 6,
+    "Windows compatibility test requires a previous rclone binary": 1
+  },
+  "junit_sha256": "9cc03ccaff80d9f57c403de2285e3de3dc32e6898d273fa34d62f5a3adf155cb",
+  "isolated_conflict_cases": "cancel, replace, keep: jeweils bestanden. Die beiden Zeitüberschreitungen im Gesamtlauf bleiben separat offen.",
+  "current_ntfs_targeted_suite": "142 bestanden, 0 fehlgeschlagen, 5 wegen fehlender Symlink-Rechte übersprungen."
+}
