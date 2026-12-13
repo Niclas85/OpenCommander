@@ -1,0 +1,52 @@
+{
+  "case": "FILE-06 / SMB-Zusatzprüfung",
+  "build": "Windows 0.3.25rc13 x64",
+  "commit": "d0869f6",
+  "status": "passed",
+  "initial": {
+    "build": "Windows 0.3.25rc13 x64",
+    "commit": "d0869f6",
+    "smb": "Existing Windows session, isolated folder on Test",
+    "files": {
+      "cancel": {
+        "original_sha256": "6f72bc3ad724d98f5e6ef5e956fdaa715bac1ded024d600b182b9b0cebffb17c",
+        "previous_sha256": "338117e345bef6000949cad14334eef2621a7333b145a82f06a76ef52015b2b8"
+      },
+      "replace": {
+        "original_sha256": "9a743e21fd776ba334467ff4b7be7f14ff88e4a1c09dc7b96656346503ac4e2b",
+        "previous_sha256": "ff69a1946467749d982a2ebdcda8818da3a84f670868eccc72e796cc59b00d4c"
+      },
+      "keep": {
+        "original_sha256": "ae96e75e1fab1f3a770374356167592a4bcb45cb7a6c2151d39280b89eed5a6a",
+        "previous_sha256": "65c2f7cb89b9d0721eee02caf8012f365aa34bd199e41e1c773da5133e706330"
+      }
+    },
+    "exe_sha256": "fdf9d63101c941dab681f57d22a5cfc35d617697792599548085f672d18a6a8c",
+    "cancel_preserved_both": true,
+    "replace_moved_source_and_retained_recovery": true,
+    "keep_preserved_existing_and_moved_alternative": true,
+    "keep_alternative_name": "QA-03-Behalten (2).txt",
+    "keep_undo_restored_source": true,
+    "test_window_closed": true,
+    "test_smb_folder_removed": true
+  },
+  "replace_undo_repeat": {
+    "build": "Windows 0.3.25rc13 x64",
+    "commit": "d0869f6",
+    "smb": "Existing Windows session, isolated folder on Test",
+    "files": {
+      "replace": {
+        "original_sha256": "9a743e21fd776ba334467ff4b7be7f14ff88e4a1c09dc7b96656346503ac4e2b",
+        "previous_sha256": "ff69a1946467749d982a2ebdcda8818da3a84f670868eccc72e796cc59b00d4c"
+      }
+    },
+    "exe_sha256": "fdf9d63101c941dab681f57d22a5cfc35d617697792599548085f672d18a6a8c",
+    "replace_moved_source_and_retained_recovery": true,
+    "replace_undo_restored_both": true,
+    "control_sha256": "48d4de55acd4d65943328025b02ac0bb017ac7f67a5eb341c825af7c11dcc01d",
+    "test_window_closed": true,
+    "test_smb_folder_removed": true
+  },
+  "observation": "Zwei Läufe in der entpackten EXE mit F6 und den echten Dialogschaltflächen. Ein unabhängiger Abruf erhielt beim ersten Rückgängig von Ersetzen kurzzeitig PermissionError. Der separate Nachtest bestätigte beide wiederhergestellten Dateien.",
+  "relation_to_full_suite": "Nativ erfolgreich. Die Ursache der zwei Zeitüberschreitungen im automatisierten Gesamtlauf ist offen."
+}
