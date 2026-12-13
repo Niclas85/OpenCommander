@@ -1,0 +1,81 @@
+{
+  "case": "REG-XP-126",
+  "windows_build": "e7e94de",
+  "exe_sha256": "a9ce840177c1841260910d71b595e0cbf01a5bef2a5069748a838e66b4520df9",
+  "provider_path": "Dropbox to Google Drive",
+  "copy_keep_both": {
+    "native_setup": {
+      "id": "71733b3325d445f1853292f9e0eee74d",
+      "chosen_mode": "keep",
+      "move": false,
+      "bytes": 1048576,
+      "saved_target": "QA126-Cross-cloud (2).bin",
+      "native_pause_and_dialog": true
+    },
+    "packaged_resume_key": "F5",
+    "same_job_running_in_packaged_exe": {
+      "id": "71733b3325d445f1853292f9e0eee74d",
+      "conflict": "keep",
+      "move": false
+    },
+    "provider_transfer_verification": {
+      "same_id": "71733b3325d445f1853292f9e0eee74d",
+      "chosen_mode": "keep",
+      "saved_target": "QA126-Cross-cloud (2).bin",
+      "matching_source_sha256": "32e62a4d21d6de768f15573ef2f597b38b89f5b734e401aa5e6072ad3abefe58",
+      "source_dropbox_hash": "5c25b158d870052881acfd86c32f423f78021693f5de54539861831a2719cbeb",
+      "matching_drive_md5": "15b6c0c33df9ae63d7046026475f566c",
+      "provider_ids_checked": true,
+      "history_count": 1
+    },
+    "packaged_undo_key": "Ctrl+Z",
+    "provider_undo_verification": {
+      "source_and_previous_target_ids_and_content_restored": true
+    },
+    "cleanup": {
+      "packaged_test_window_closed": true,
+      "only_own_cloud_fixtures_removed": true,
+      "existing_cloud_profile_unchanged": true
+    }
+  },
+  "move_replace": {
+    "native_setup": {
+      "id": "9841a4ce7c0246f9af431c3e9842395d",
+      "chosen_mode": "replace",
+      "move": true,
+      "bytes": 1048576,
+      "saved_target": "QA126-Cross-cloud.bin",
+      "native_pause_and_dialog": true
+    },
+    "packaged_resume_key": "F6",
+    "same_job_running_in_packaged_exe": {
+      "id": "9841a4ce7c0246f9af431c3e9842395d",
+      "conflict": "replace",
+      "move": true
+    },
+    "provider_transfer_verification": {
+      "same_id": "9841a4ce7c0246f9af431c3e9842395d",
+      "chosen_mode": "replace",
+      "saved_target": "QA126-Cross-cloud.bin",
+      "matching_source_sha256": "32e62a4d21d6de768f15573ef2f597b38b89f5b734e401aa5e6072ad3abefe58",
+      "source_dropbox_hash": "5c25b158d870052881acfd86c32f423f78021693f5de54539861831a2719cbeb",
+      "matching_drive_md5": "15b6c0c33df9ae63d7046026475f566c",
+      "provider_ids_checked": true,
+      "history_count": 1
+    },
+    "packaged_undo_key": "Ctrl+Z",
+    "provider_undo_verification": {
+      "source_and_previous_target_ids_and_content_restored": true
+    },
+    "cleanup": {
+      "packaged_test_window_closed": true,
+      "only_own_cloud_fixtures_removed": true,
+      "existing_cloud_profile_unchanged": true
+    }
+  },
+  "first_move_attempt": "The EXE exited before any F6 input. The successful retry opened a local left pane explicitly and reopened the saved Dropbox location in that pane.",
+  "test_payload_bytes": 2097152,
+  "provider_verification": "Read provider object IDs and service-specific content hashes independently. Expected Dropbox content hash and Google Drive MD5 were computed from the same 2 MiB local payload, which also has the recorded SHA-256.",
+  "tests_passed": 19,
+  "remaining": "The complete visible F5 workflow from Dropbox to NTFS, a different account and a byte-identical destination directory replacement are separate checks."
+}
