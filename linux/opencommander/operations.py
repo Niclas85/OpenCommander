@@ -1294,8 +1294,8 @@ class FileEngine:
                 current = Path(record['recovery']) if record['reverted'] else target
                 binding = publication['target']['identity']
                 if mounted_move_file_receipt(copy_profile, current, self.cancel, identity=binding,
-                                             directory=True) != publication['target']:
-                    raise UndoConflict('destination_changed', target, 'Undo stopped: the published cloud folder changed.')
+                                             directory=None) != publication['target']:
+                    raise UndoConflict('destination_changed', target, 'Undo stopped: the published cloud item changed.')
                 if backup:
                     previous = target if record['reverted'] and not exists(backup) else backup
                     if mounted_move_file_receipt(copy_profile, previous, self.cancel, identity=binding,

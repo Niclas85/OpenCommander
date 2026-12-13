@@ -826,23 +826,26 @@ def confirm_completed_provider_move(engine, job, operation):
     return {'recovered_provider_move': True}
 
 
-def cloud_folder_publication(job):
+def cloud_publication(job):
     roots = job.get('roots') or []
     if len(roots) == 1 and roots[0]['status'] in ('publishing', 'published'):
         return roots[0].get('provider_publication')
     return None
 
 
-def prepare_cloud_folder_publication(engine, job, payload, target):
-    if (os.name != 'nt' or not job.get('move') or len(job['roots']) != 1 or not payload.is_dir()
+def prepare_cloud_publication(engine, job, payload, target):
+    if (os.name != 'nt' or not job.get('move') or len(job['roots']) != 1
             or {entry['kind'] for entry in job['profiles']} != {'drive', 'dropbox'}):
+        return None
+    mode = native_path(payload).lstat().st_mode
+    if is_link(payload) or not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
         return None
     from .cloud_trash import _drive_history_main, mounted_move_file_receipt
 
     main = _drive_history_main(engine)
-    proof = mounted_move_file_receipt(main, payload, engine.cancel, directory=True)
+    proof = mounted_move_file_receipt(main, payload, engine.cancel, directory=stat.S_ISDIR(mode))
     if proof is None:
-        raise SafetyError('Online-Zwischenstand nicht bestätigt / Cloud staging folder could not be verified')
+        raise SafetyError('Online-Zwischenstand nicht bestätigt / Cloud staging item could not be verified')
     previous = None
     if job['conflict'] == 'replace':
         previous = mounted_move_file_receipt(main, target, engine.cancel, identity=proof['identity'], directory=None)
@@ -864,7 +867,8 @@ def unfinished_cloud_replacement(engine, job, main, proof):
         return None
     if mounted_move_file_receipt(main, previous, engine.cancel, identity=binding, directory=None) != proof['previous']:
         return None
-    if mounted_move_file_receipt(main, payload, engine.cancel, identity=binding, directory=True) != proof['target']:
+    if mounted_move_file_receipt(main, payload, engine.cancel, identity=binding,
+                                 directory=proof['target']['version'][1]) != proof['target']:
         return None
     return payload, target, previous
 
@@ -882,16 +886,17 @@ def resume_unfinished_cloud_replacement(engine, job, proof):
     verify_source(engine, job, 0, Path(job['roots'][0]['source']), allow_directory_time_drift=True)
     check_destination_identity(job)
     engine.check_cancel()
-    # The original target is already retained. Only publish the verified staged directory.
+    # The original target is already retained. Only publish the verified staged item.
     rename_new(payload, target)
     job['roots'][0].update(status='published', backup=str(previous))
     engine.transfers.save(job)
     return True
 
 
-def confirm_cancelled_cloud_folder(engine, job, proof):
+def confirm_cancelled_cloud_publication(engine, job, proof):
     from .cloud_trash import mounted_move_file_receipt
 
+    # Keep the existing persisted marker so interrupted folder jobs survive an upgrade.
     job['discard_pending'] = 'provider-folder-publication'
     engine.transfers.save(job)
     recovery = engine.fork()  # The original worker may already carry the user's cancel signal.
@@ -913,10 +918,13 @@ def confirm_cancelled_cloud_folder(engine, job, proof):
 
     def verify_publication():
         binding = proof['target']['identity']
-        if (mounted_move_file_receipt(main, target, recovery.cancel, identity=binding, directory=True) != proof['target']
+        directory = proof['target']['version'][1]
+        current = mounted_move_file_receipt(main, target, recovery.cancel, identity=binding, directory=None)
+        if (current != proof['target']
                 or (previous and mounted_move_file_receipt(main, previous, recovery.cancel,
                                                             identity=binding, directory=None) != proof['previous'])):
-            raise SafetyError('Veröffentlichter Online-Ordner wurde geändert / Published cloud folder changed')
+            raise SafetyError('Veröffentlichter Online-Ordner wurde geändert / Published cloud folder changed' if directory else
+                              'Veröffentlichte Online-Datei wurde geändert / Published cloud file changed')
 
     verify_publication()
     verifier = published_copy_verifier(recovery, job['id'], 0, target)
@@ -958,9 +966,9 @@ def _discard(engine, job):
     completed = completed_provider_move(engine, job)
     if completed is not None:
         return confirm_completed_provider_move(engine, job, completed)
-    publication = cloud_folder_publication(job)
+    publication = cloud_publication(job)
     if publication is not None:
-        return confirm_cancelled_cloud_folder(engine, job, publication)
+        return confirm_cancelled_cloud_publication(engine, job, publication)
     if job.get('discard_pending') in ('provider-move-receipt', 'provider-folder-publication'):
         raise SafetyError('Online-Verschiebebeleg nicht mehr verfügbar / Cloud move receipt is no longer available')
     if job.get('drive_replacement'):
@@ -1227,7 +1235,7 @@ def transfer(engine, identifier):
                     validator(source, stage / 'payload')
                 engine.report_transfer('publishing', source.name)
                 check_destination_identity(job)
-                publication = prepare_cloud_folder_publication(engine, job, stage / 'payload', target)
+                publication = prepare_cloud_publication(engine, job, stage / 'payload', target)
                 if publication is not None:
                     root['provider_publication'] = publication
                 root['status'] = 'publishing'
