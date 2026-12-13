@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 119 | 0 | 8 | 42 | 131 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 123 | 0 | 8 | 41 | 128 | 0 |
 | 14 Build-708-Varianten | 7 | 0 | 1 | 6 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -40,7 +40,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte
 - Für physischen Medienwechsel fehlen zwei gesunde, entbehrliche Datenträger und Bedienung am Rechner. Für den echten Widerruf einer OneDrive-Anmeldung und die erneute Freigabe fehlt ein dedizierter, separat widerrufbarer Testzugang. Für pCloud-WebDAV fehlt die separate Zugangsdatenprüfung gegen den europäischen HTTPS-Endpunkt.
 - Die Windows-Computersteuerung kann einen Zieh-Endpunkt ausserhalb des Quellfensters nicht auslösen. Für die aktuelle EXE stehen deshalb echte Explorer-Ziehgesten in beiden Richtungen aus. Die internen Gesten sind davon getrennt geprüft. [Explorer-Protokoll](windows-explorer-smb-nachtest.md)
 
-[158 Windows-Fälle](windows-acceptance-cases.csv) · [300 historische Regressionen](windows-mac-regressions-nachtest.csv) · [Aktuelle Build-708-Varianten](windows-build-708-varianten.csv) · [Paket- und Bildprüfung](../evidence/windows-goal-local/windows-b7be091-package-and-reference-audit.json)
+[158 Windows-Fälle](windows-acceptance-cases.csv) · [300 historische Regressionen](windows-mac-regressions-nachtest.csv) · [Aktuelle Build-708-Varianten](windows-build-708-varianten.csv) · [Paket- und Bildprüfung](../evidence/windows-goal-local/windows-e3f930b-package-and-reference-audit.json)
 
 ## Prüfläufe mit c99c270
 
@@ -68,7 +68,7 @@ Die aktuellen Nachtests dokumentieren Entf im Pfadfeld und in der Dateiliste, R�
 
 Alle 19 Ansichten wurden mit der entpackten EXE nach der Korrektur erneut aufgenommen. Bei 150 Prozent wurde der Qt-Prozess skaliert. [Windows-Bildübersicht](../../build/qa-macos-708-drive-size-utf8-20261211/windows-screenshots/captures.json)
 
-SHA-256 des aktuellen ZIP `2a113f8e4faf0369a5932588726fb2d67fadae533b9c3d5dcb60ee352df9fa79`. [Windows-x64-ZIP](../../build/qa-macos-708-onedrive-20261211/windows/artifacts/OpenCommander-windows-x64.zip)
+SHA-256 des ZIP für diesen Nachtest `2a113f8e4faf0369a5932588726fb2d67fadae533b9c3d5dcb60ee352df9fa79`. [Windows-x64-ZIP](../../build/qa-macos-708-onedrive-20261211/windows/artifacts/OpenCommander-windows-x64.zip)
 
 Ein Live-Nachtest an der vorhandenen SMB-Freigabe belegt Kopieren, Verschieben und Rückgängig mit Datei und verschachteltem Ordner in beide Richtungen. Beim Fortsetzen wurde eine unveränderte Quellsicherung bereinigt. Eine veränderte Quellsicherung blieb erhalten und der Auftrag wurde blockiert. [SMB-Beleg](../evidence/windows-goal-local/windows-macos-708-onedrive-and-native-retests-cd994f8.json)
 

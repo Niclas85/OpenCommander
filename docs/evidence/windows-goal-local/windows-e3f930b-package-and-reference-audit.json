@@ -1,0 +1,115 @@
+{
+  "product_commit": "e3f930b",
+  "mac_image_reference_commit": "780b6e61579ac58a3834f11709d323872c071303",
+  "mac_images": {
+    "01-hauptfenster-hell-build542.png": {
+      "size_pixels": [
+        1798,
+        1198
+      ],
+      "sha256": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636"
+    },
+    "02-suche-im-hellen-fenster.png": {
+      "size_pixels": [
+        950,
+        534
+      ],
+      "sha256": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12"
+    },
+    "03-suche-im-dunklen-fenster.png": {
+      "size_pixels": [
+        950,
+        534
+      ],
+      "sha256": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02"
+    },
+    "04-suche-dunkel-detail.png": {
+      "size_pixels": [
+        712,
+        200
+      ],
+      "sha256": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032"
+    },
+    "05-icloud-verbindungsdialog-build656.png": {
+      "size_pixels": [
+        2732,
+        1580
+      ],
+      "sha256": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+    }
+  },
+  "windows_image_sets": {
+    "4f0e047": {
+      "manifest": "build/qa-smb-proof-package-4f0e047/windows-screenshots/captures.json",
+      "files": 21,
+      "manifest_sha256": "b28b29bf8b9b4b4ea68324a28288e8078481edd0a0339e9f73eebc1cd14a0317",
+      "scales": [
+        "1",
+        "1.5",
+        "2"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    "2fc0c77": {
+      "manifest": "build/qa-icloud-setup-2fc0c77/windows-screenshots/captures.json",
+      "files": 23,
+      "manifest_sha256": "d8215350cc46fd3f638f87dee9a9dd3df5f04c16f610c024c69459c3da69a47f",
+      "scales": [
+        "1",
+        "1.5",
+        "2"
+      ],
+      "languages": [
+        "de",
+        "en"
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    "2ee3560": {
+      "manifest": "build/qa-icloud-parity-package-2ee3560/windows-screenshots/captures.json",
+      "files": 4,
+      "manifest_sha256": "de62ae381bc1fca8578dcf296fc14bd7a8dabb5f94217c68f42ee99990c00bc4",
+      "scales": [],
+      "languages": [],
+      "themes": []
+    }
+  },
+  "matrix_counts": {
+    "windows_158": {
+      "Bestanden": 127,
+      "Blockiert": 31
+    },
+    "historical_300": {
+      "Bereits behoben und nachgeprüft": 87,
+      "Nachgestellt, Fehler tritt nicht auf": 36,
+      "Teilbelegt": 41,
+      "Blockiert": 8,
+      "Nicht geprüft": 128
+    },
+    "build_708_14": {
+      "Bestanden": 7,
+      "Teilbelegt": 6,
+      "Blockiert": 1
+    }
+  },
+  "first_comparison_table_local_png_links": 11,
+  "archive": {
+    "commit": "e3f930b",
+    "files": 677,
+    "zip_sha256": "b922cde56b099803a63ab05675dc9a2884b5893ba84a06cf4c82ad64156c04d4",
+    "zip_bytes": 115377440,
+    "exe_sha256": "3807d8e59e6cd70c8555cc397a5041a737a23a3a11bf4204e5260338697ab045",
+    "manifest_sha256": "59ef17ec0546affd3cfef1aa8947589aa50334a2ed3267bb42b0845a78f264e3"
+  },
+  "scope": "The screenshots retain their original Windows builds. The latest package was compared by checksum, not used to recapture the screenshots. System DPI changes and physical Explorer drops are tracked separately."
+}
