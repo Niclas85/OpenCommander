@@ -4,6 +4,10 @@ import os
 import sys
 
 
+class DownloadLimitExceeded(ValueError):
+    pass
+
+
 def fetch(source, target, limit, report):
     transferred = 0
     with open(source, 'rb') as inp, open(target, 'xb') as out:
@@ -14,7 +18,7 @@ def fetch(source, target, limit, report):
                 break
             transferred += len(block)
             if transferred > limit:
-                raise ValueError('Online media exceeds preview download limit')
+                raise DownloadLimitExceeded
             out.write(block)
             report(transferred)
     return transferred
@@ -35,6 +39,9 @@ if __name__ == '__main__':
     try:
         count = fetch(request['source'], request['target'], request['limit'], report)
         print(json.dumps({'done': True, 'bytes': count}), flush=True)
+    except DownloadLimitExceeded:
+        print(json.dumps({'reason': 'too-large'}), flush=True)
+        sys.exit(1)
     except Exception:
         # Never echo provider errors which could contain credentials.
         print(json.dumps({'error': 'Online-Medium konnte nicht geladen werden. Verbindung, Leserechte und Dateigröße prüfen. / Could not download online media.'}), flush=True)

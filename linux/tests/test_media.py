@@ -241,5 +241,8 @@ def test_online_media_cache_preserves_bytes_permissions_and_actual_limit(tmp_pat
         assert progress[-1] == (entry.size, entry.size)
         # A provider's advertised size must not bypass the actual byte bound.
         entry.size = 0
-        with pytest.raises(RuntimeError, match='Could not download'):
-            download_online(entry, target.with_name('too-large.mp4'), threading.Event(), limit=1024)
+        partial = target.with_name('too-large.mp4')
+        with pytest.raises(ValueError, match=r'Online media too large \(limit 1 MiB\)'):
+            download_online(entry, partial, threading.Event(), limit=1024**2)
+        assert partial.stat().st_size == 1024**2
+        assert source.read_bytes() == target.read_bytes()

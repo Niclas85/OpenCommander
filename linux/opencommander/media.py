@@ -74,8 +74,9 @@ def read_online_prefix(path, limit):
 
 def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 1024**3, timeout=900):
     """Isolate remote reads in a cancellable process; preserve the file suffix for playback."""
+    limit_message = f'Online-Medium zu groß / Online media too large (limit {limit // 1024**2} MiB)'
     if entry.size > limit:
-        raise ValueError(f'Online-Medium zu groß / Online media too large (limit {limit // 1024**2} MiB)')
+        raise ValueError(limit_message)
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     request = json.dumps(dict(source=str(entry.path), target=str(target), limit=limit))
@@ -115,6 +116,8 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
                 if line is None:
                     break
                 result = json.loads(line)
+                if result.get('reason') == 'too-large':
+                    raise ValueError(limit_message)
                 current = result.get('bytes')
                 if current is not None and current > count:
                     activity = now
