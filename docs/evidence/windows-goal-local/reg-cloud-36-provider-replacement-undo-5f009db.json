@@ -1,0 +1,145 @@
+{
+  "case": "REG-CLOUD-36",
+  "windows_version": "0.3.25rc13 x64",
+  "commit": "5f009db",
+  "exact_package_ui_and_transfer_modules": true,
+  "exe_sha256": "544245ba8e23c89eaa74bc66aebd0e91fd5f96438a8633056c4f9a0930792398",
+  "zip_sha256": "0d53db015e266385562f4fd40dc9bcfee72e04ed4074e5cd5deab7bb7c93f916",
+  "matched_modules": {
+    "ui": "3da4d72ee029d6e7bf84f2a6367c343d26ac727dffc054525281d2cd61ebeca8",
+    "operations": "d6426e9adc22e0f1771e9de7641bd52ddc9ede1dffefa04ff15522ae4d40a9a6",
+    "cloud_trash": "5fc57cb7b75631f5ed74055d6967990d923f48c5b121d3d27c19b130e8ce17f7",
+    "external_cloud": "052c46434441ec5d17ab50a5cf26a9ba48b0aa82826a635da5fb0813a2ad4697",
+    "online_ui": "ad8425f24da1805c4036352af90b9b82fdeff27547f254aeb2466be3c319099d",
+    "cloud_listing": "81f53c6dfa9a36cdb6dc20e884705227ef5c60b762e0ea0b7931cc83ba7b7bfe",
+    "server_connections": "004fda7fa4b1d2344d7d2c5c5f7929dfe60aa42aad10c93806a803c73f768859",
+    "resumable_copy": "27fad795fced84bfb0af728f32e755a779a20667d17351e9e3af75a27d6f6a82",
+    "transfer_store": "9e0b4b9b911928c0eeecc3796217e8628a129ce817cd8d8210b553430b0cc8cf",
+    "transfers_ui": "8bb43179880440cb6853b2328a2bec7e7e7a7779b10745628a54ecfd4b3fb67b"
+  },
+  "independent_provider_checks": "Live configured test accounts and disposable folders, separate rclone client",
+  "source_identity_compared": true,
+  "real_isolated_process_exits_per_provider": 2,
+  "existing_profile_config_unchanged": true,
+  "temporary_provider_folders_removed": true,
+  "portable_exe_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_tests_passed": 35,
+  "wsl_local_replace_move_and_restart_undo_passed": true,
+  "cases": [
+    {
+      "provider": "drive",
+      "phases": {
+        "start": {
+          "operation": "1aa4b735650442c7a8034c0a548f7c81",
+          "id_digest": "c79328a4ea8a41cc4726465a0adfbc56f205f673347a6fe063119e1d3a1fd6da"
+        },
+        "crash_after_provider_restore": {
+          "provider_renames": 1,
+          "receipt_persisted": true
+        },
+        "missing": {
+          "blocked": true,
+          "provider_renames": 0,
+          "history_retained": true
+        },
+        "foreign": {
+          "blocked": true,
+          "provider_renames": 0,
+          "history_retained": true
+        },
+        "crash_after_local_restore": {
+          "final_local_rename": true,
+          "provider_renames": 0
+        },
+        "resume": {
+          "restored": true,
+          "provider_renames": 0,
+          "local_sha": "4c23000a8085b2821afd15fce62b52be02b67ccd27c23c820fe216d8716e3213"
+        }
+      },
+      "recovered_original_provider_id": true,
+      "source_sha256": "37d5df38c23310461edd446ba80bfd42e25bfdf255e22025e14d0d7bd552b9b8",
+      "old_local_sha256": "4c23000a8085b2821afd15fce62b52be02b67ccd27c23c820fe216d8716e3213",
+      "controls_unchanged": true
+    },
+    {
+      "provider": "dropbox",
+      "phases": {
+        "start": {
+          "operation": "469f7ea5a9884c7eabc01dcdab318079",
+          "id_digest": "86407fbd24466743d6003b74f0313059cb1b79aec0437b08d8f563d99840d4f5"
+        },
+        "crash_after_provider_restore": {
+          "provider_renames": 1,
+          "receipt_persisted": true
+        },
+        "missing": {
+          "blocked": true,
+          "provider_renames": 0,
+          "history_retained": true
+        },
+        "foreign": {
+          "blocked": true,
+          "provider_renames": 0,
+          "history_retained": true
+        },
+        "crash_after_local_restore": {
+          "final_local_rename": true,
+          "provider_renames": 0
+        },
+        "resume": {
+          "restored": true,
+          "provider_renames": 0,
+          "local_sha": "4c23000a8085b2821afd15fce62b52be02b67ccd27c23c820fe216d8716e3213"
+        }
+      },
+      "recovered_original_provider_id": true,
+      "source_sha256": "37d5df38c23310461edd446ba80bfd42e25bfdf255e22025e14d0d7bd552b9b8",
+      "old_local_sha256": "4c23000a8085b2821afd15fce62b52be02b67ccd27c23c820fe216d8716e3213",
+      "controls_unchanged": true
+    },
+    {
+      "provider": "onedrive",
+      "phases": {
+        "start": {
+          "operation": "b6cff335721446fb8f621bc4539aff3e",
+          "id_digest": "85ded68ef746f26a6ea2c41ba12bd21e3bd3041eb664a597ee4eac28bc1b5327"
+        },
+        "crash_after_provider_restore": {
+          "provider_renames": 1,
+          "receipt_persisted": true
+        },
+        "missing": {
+          "blocked": true,
+          "provider_renames": 0,
+          "history_retained": true
+        },
+        "foreign": {
+          "blocked": true,
+          "provider_renames": 0,
+          "history_retained": true
+        },
+        "crash_after_local_restore": {
+          "final_local_rename": true,
+          "provider_renames": 0
+        },
+        "resume": {
+          "restored": true,
+          "provider_renames": 0,
+          "local_sha": "4c23000a8085b2821afd15fce62b52be02b67ccd27c23c820fe216d8716e3213"
+        }
+      },
+      "recovered_original_provider_id": true,
+      "source_sha256": "37d5df38c23310461edd446ba80bfd42e25bfdf255e22025e14d0d7bd552b9b8",
+      "old_local_sha256": "4c23000a8085b2821afd15fce62b52be02b67ccd27c23c820fe216d8716e3213",
+      "controls_unchanged": true
+    }
+  ]
+}
