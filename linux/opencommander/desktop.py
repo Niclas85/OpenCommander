@@ -5,9 +5,10 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import sys
 import time
 
-from PySide6.QtCore import QLockFile, QSettings, Qt, QUrl
+from PySide6.QtCore import QLockFile, QSettings, QStandardPaths, Qt, QUrl
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton, QVBoxLayout
 from .platform_support import host_environment
@@ -141,7 +142,16 @@ def preview_source_stamp(path, cancel, *, remote):
 
 
 def socket_name(state):
-    return 'opencommander-' + hashlib.sha256(os.fsencode(state.resolve())).hexdigest()[:24]
+    name = 'opencommander-' + hashlib.sha256(os.fsencode(state.resolve())).hexdigest()[:24]
+    if sys.platform != 'linux':
+        return name
+    # Relative Qt socket names use TMPDIR, which may be too deep for AF_UNIX.
+    if os.environ.get('XDG_RUNTIME_DIR'):
+        runtime = QStandardPaths.writableLocation(QStandardPaths.RuntimeLocation)
+        path = os.path.join(runtime, name)
+        if os.path.isabs(path) and len(os.fsencode(path)) < 108:
+            return path
+    return f'/tmp/{os.getuid()}-{name}'
 
 
 def forward(name, folder):

@@ -137,6 +137,10 @@ result = desktop.claim_instance(lock, desktop.socket_name(base), desktop.folder_
 assert result == 'forwarded', result
 """
     env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
+    if sys.platform == 'linux':
+        long_tmp = tmp_path / ('temporary-' + 'x' * 105)
+        long_tmp.mkdir()
+        env['TMPDIR'] = str(long_tmp)
     with subprocess.Popen([sys.executable, '-c', parent_code, str(tmp_path), gap], env=env) as primary:
         try:
             deadline = time.monotonic() + 5
