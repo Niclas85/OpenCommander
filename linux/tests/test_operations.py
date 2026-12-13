@@ -84,6 +84,51 @@ def test_copy_unicode_and_persistent_undo(fixture):
     assert not restarted.history
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows published network verification')
+@pytest.mark.parametrize('change', ['timestamp', 'replace', 'bytes', 'repeated-timestamp'])
+def test_published_verification_retries_only_a_settling_write_time(fixture, monkeypatch, change):
+    import hashlib
+
+    engine, left, right = fixture
+    source = write(left / 'Photo.txt', 'original')
+    target = write(right / source.name, 'original')
+    expected = hashlib.sha256(source.read_bytes()).hexdigest()
+    operation = engine.begin('copy')
+    real_fingerprint = ops.fingerprint
+    calls = []
+    verified = []
+
+    def fingerprint(*args, **kwargs):
+        calls.append(None)
+        if len(calls) == 2:
+            if change == 'replace':
+                replacement = write(right / 'Replacement.txt', 'original')
+                replacement.replace(target)
+            elif change == 'bytes':
+                target.write_bytes(b'changed!')
+        return real_fingerprint(*args, **kwargs)
+
+    def check_content(path, mode, checksum):
+        assert stat.S_ISREG(mode)
+        if checksum != expected:
+            raise SafetyError('Published bytes differ from the checkpoint')
+        verified.append(checksum)
+        if len(verified) == 1 or change == 'repeated-timestamp':
+            before = target.stat()
+            os.utime(target, ns=(before.st_atime_ns, before.st_mtime_ns + 2 * 10**9))
+
+    monkeypatch.setattr(ops, 'fingerprint', fingerprint)
+    if change == 'timestamp':
+        engine.record(operation, source, target, 'copy', verify_entry=check_content)
+        assert len(verified) == 2 and len(operation['records']) == 1
+        assert operation['records'][0]['snapshot'] == real_fingerprint(target)
+    else:
+        with pytest.raises(SafetyError):
+            engine.record(operation, source, target, 'copy', verify_entry=check_content)
+        assert not operation['records']
+    assert len(calls) == 2
+
+
 def test_replacement_undo_restores_exact_old_inode(fixture):
     engine, left, right = fixture
     source = write(left / 'a', 'new')

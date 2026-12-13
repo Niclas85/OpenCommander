@@ -10,6 +10,7 @@ import sys
 import time
 from threading import Thread
 import ctypes
+from ctypes import wintypes
 import functools
 import pywintypes
 
@@ -17,6 +18,26 @@ import pywintypes
 # Missing drive/path, not-ready, no-media, and device-disconnected results.
 # Access denied and sharing violations never prove successful safe removal.
 _REMOVED_MEDIA_ERRORS = frozenset((2, 3, 15, 21, 1112, 1167))
+
+
+class _FileInformation(ctypes.Structure):
+    _fields_ = [('attributes', wintypes.DWORD), ('created', wintypes.FILETIME),
+                ('accessed', wintypes.FILETIME), ('written', wintypes.FILETIME),
+                ('volume', wintypes.DWORD), ('size_high', wintypes.DWORD),
+                ('size_low', wintypes.DWORD), ('links', wintypes.DWORD),
+                ('index_high', wintypes.DWORD), ('index_low', wintypes.DWORD)]
+
+
+def _file_information(handle):
+    # Keep FILETIME raw. PyWin32's datetime conversion can enumerate the
+    # time-zone registry on the first file open in a Qt worker.
+    query = ctypes.WinDLL('kernel32', use_last_error=True).GetFileInformationByHandle
+    query.argtypes = [wintypes.HANDLE, ctypes.POINTER(_FileInformation)]
+    query.restype = wintypes.BOOL
+    info = _FileInformation()
+    if not query(int(handle), ctypes.byref(info)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return info
 
 
 def native_errors(callback):
@@ -313,7 +334,7 @@ def thumbnail_versions(directory, names, cancel, *, smb=False):
                                   win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE,
                                   None, win32con.OPEN_EXISTING, win32con.FILE_FLAG_BACKUP_SEMANTICS, None)
     try:
-        volume = win32file.GetFileInformationByHandle(handle)[4]
+        volume = _file_information(handle).volume
         info_class, info_type = (10, FileIdBothDirInfo) if smb else (19, FileIdExtdDirInfo)
         remaining = set(names)
         versions = {}
@@ -411,11 +432,9 @@ def open_regular(path, flags, *, uncached=False):
                                  win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE,
                                  None, win32con.OPEN_EXISTING, attributes, None)
     try:
-        info = win32file.GetFileInformationByHandle(handle)
+        info = _file_information(handle)
         name_surrogate = False
-        if info[0] & win32con.FILE_ATTRIBUTE_REPARSE_POINT:
-            import ctypes
-            from ctypes import wintypes
+        if info.attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT:
             class AttributeTag(ctypes.Structure):
                 _fields_ = [('attributes', wintypes.DWORD), ('tag', wintypes.DWORD)]
             data = AttributeTag()
@@ -426,7 +445,7 @@ def open_regular(path, flags, *, uncached=False):
             if not query(int(handle), 9, ctypes.byref(data), ctypes.sizeof(data)):
                 raise ctypes.WinError(ctypes.get_last_error())
             name_surrogate = bool(data.tag & 0x20000000)
-        if info[0] & win32con.FILE_ATTRIBUTE_DIRECTORY or name_surrogate:
+        if info.attributes & win32con.FILE_ATTRIBUTE_DIRECTORY or name_surrogate:
             raise SafetyError('Keine reguläre Datei / Not a regular file: ' + str(path))
         fd = msvcrt.open_osfhandle(handle.Detach(), flags & (os.O_RDONLY | os.O_WRONLY | os.O_RDWR | os.O_APPEND) | os.O_BINARY)
         try:
@@ -446,7 +465,6 @@ def smb_thumbnail_stamp(fd):
     """Read the identity and version from the open SMB file itself."""
     from ctypes import wintypes
     import msvcrt
-    import win32file
 
     class BasicInfo(ctypes.Structure):
         _fields_ = [('created', ctypes.c_int64), ('accessed', ctypes.c_int64), ('written', ctypes.c_int64),
@@ -459,9 +477,9 @@ def smb_thumbnail_stamp(fd):
     data = BasicInfo()
     if not query(handle, 0, ctypes.byref(data), ctypes.sizeof(data)):  # FileBasicInfo
         raise ctypes.WinError(ctypes.get_last_error())
-    info = win32file.GetFileInformationByHandle(handle)
-    identity = (info[8] & 0xffffffff) << 32 | (info[9] & 0xffffffff)
-    return identity, data.created, (info[5] << 32) | info[6], data.changed, data.written
+    info = _file_information(handle)
+    identity = info.index_high << 32 | info.index_low
+    return identity, data.created, (info.size_high << 32) | info.size_low, data.changed, data.written
 
 
 def uncached_blocks(fd, check=None):
@@ -497,7 +515,7 @@ def uncached_blocks(fd, check=None):
 def uncached_digest(path, initial, check):
     """Hash a newly opened payload without reusing cached SMB data."""
     from hashlib import sha256
-    from .operations import SafetyError
+    from .operations import SafetyError, VerificationTimeChanged
 
     digest = sha256()
     count = 0
@@ -506,9 +524,10 @@ def uncached_digest(path, initial, check):
     fd = open_regular(path, os.O_RDONLY, uncached=True)
     try:
         opened = os.fstat(fd)
-        if not os.path.samestat(initial, opened) or (opened.st_size, opened.st_mtime_ns) != (
-                initial.st_size, initial.st_mtime_ns):
+        if not os.path.samestat(initial, opened) or opened.st_size != initial.st_size:
             raise SafetyError(f'File changed while opening uncached verification: {path}')
+        if opened.st_mtime_ns != initial.st_mtime_ns:
+            raise VerificationTimeChanged(f'File changed while opening uncached verification: {path}')
         for block in uncached_blocks(fd, check):
             count += len(block)
             digest.update(block)
@@ -545,10 +564,10 @@ def locked_undo_backup(path, check=None):
         cleanup.callback(handle.Close)
         @native_errors
         def backup_proof():
-            info = win32file.GetFileInformationByHandle(handle)
-            if info[0] & (win32con.FILE_ATTRIBUTE_DIRECTORY | win32con.FILE_ATTRIBUTE_REPARSE_POINT):
+            info = _file_information(handle)
+            if info.attributes & (win32con.FILE_ATTRIBUTE_DIRECTORY | win32con.FILE_ATTRIBUTE_REPARSE_POINT):
                 raise OSError('Undo backup is no longer a regular file')
-            volume_serial, file_index_high, file_index_low = info[4], info[8], info[9]
+            volume_serial, file_index_high, file_index_low = info.volume, info.index_high, info.index_low
             digest = sha256()
             while True:
                 if check:
@@ -959,7 +978,7 @@ def remove_readonly_empty_directory(path):
     flags = win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00200000  # FILE_FLAG_OPEN_REPARSE_POINT
     handle = win32file.CreateFile(str(path), access, share, None, win32con.OPEN_EXISTING, flags, None)
     try:
-        attributes = win32file.GetFileInformationByHandle(handle)[0]
+        attributes = _file_information(handle).attributes
         required = win32con.FILE_ATTRIBUTE_DIRECTORY | win32con.FILE_ATTRIBUTE_READONLY
         if attributes & required != required or attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT:
             raise ctypes.WinError(5)
@@ -1010,7 +1029,7 @@ def set_copy_attributes(path, source_attributes):
     flags = win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00200000  # FILE_FLAG_OPEN_REPARSE_POINT
     handle = win32file.CreateFile(str(path), access, share, None, win32con.OPEN_EXISTING, flags, None)
     try:
-        attributes = win32file.GetFileInformationByHandle(handle)[0]
+        attributes = _file_information(handle).attributes
         if attributes & win32con.FILE_ATTRIBUTE_REPARSE_POINT:
             return
         copied = win32con.FILE_ATTRIBUTE_HIDDEN | win32con.FILE_ATTRIBUTE_READONLY
@@ -1077,7 +1096,7 @@ def _protect_existing_metadata(path, acl):
             return False
         raise
     try:
-        if win32file.GetFileInformationByHandle(handle)[0] & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        if _file_information(handle).attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
             raise OSError('Profile metadata must be stored on a local path without redirects')
         win32security.SetSecurityInfo(handle, win32security.SE_FILE_OBJECT, flags, None, None, acl, None)
     finally:

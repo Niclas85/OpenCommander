@@ -50,6 +50,10 @@ class SafetyError(Exception):
     pass
 
 
+class VerificationTimeChanged(SafetyError):
+    """The same object reported a different write timestamp during verification."""
+
+
 class UndoConflict(SafetyError):
     def __init__(self, code, path, message):
         self.details = {'code': code, 'path': str(path)}
@@ -134,7 +138,7 @@ REMOTE_MTIME_SECOND_NS = 1_000_000_000
 
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
                 directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False,
-                verify_entry=None, include_root_name=True, directory_progress=None):
+                verify_entry=None, include_root_name=True, directory_progress=None, verification_identities=None):
     digest = hashlib.sha256()
     coarse_digest = hashlib.sha256() if ftp_times else None
     whole_file_times = True
@@ -166,15 +170,21 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
 
     def check_metadata(item, initial):
         current = item.lstat()
-        if not os.path.samestat(initial, current) or (initial.st_mode, initial.st_size, initial.st_mtime_ns) != (
-                current.st_mode, current.st_size, current.st_mtime_ns):
+        if not os.path.samestat(initial, current) or (initial.st_mode, initial.st_size) != (
+                current.st_mode, current.st_size):
             raise SafetyError(f'File changed while verifying: {item}')
+        if initial.st_mtime_ns != current.st_mtime_ns:
+            raise VerificationTimeChanged(f'File changed while verifying: {item}')
 
     def visit(item, is_root=False):
         nonlocal whole_file_times
         if check:
             check()
         info = item.lstat()
+        if verification_identities is not None:
+            identity = info.st_dev, info.st_ino, info.st_mode, info.st_size, getattr(info, 'st_birthtime_ns', None)
+            if verification_identities.setdefault(item, identity) != identity:
+                raise SafetyError(f'File changed while verifying: {item}')
         if include_root_name or not is_root:
             field(item.name)
         resolution = (directory_mtime_resolution_ns if stat.S_ISDIR(info.st_mode) and directory_mtime_resolution_ns
@@ -598,8 +608,19 @@ class FileEngine:
             if verify_entry:
                 # A native network copy needs a successful proof against the
                 # transfer checkpoints, even if a plain undo fingerprint could be made.
-                return fingerprint(destination, check, progress, verify_entry=verify_entry,
-                                   directory_progress=directory_progress if progress else None)
+                options = dict(verify_entry=verify_entry, directory_progress=directory_progress if progress else None,
+                               verification_identities={})
+                checked_before = self.transfer_metrics.get('verify_bytes_checked', 0) if progress else 0
+                try:
+                    return fingerprint(destination, check, progress, **options)
+                except VerificationTimeChanged:
+                    if os.name != 'nt':
+                        raise
+                    # SMB can refresh a stale write time after the first read.
+                    # Recheck all bytes, retaining the identities already seen.
+                    if progress:
+                        self.transfer_metrics['verify_bytes_checked'] = checked_before
+                    return fingerprint(destination, check, progress, **options)
             if webdav is not None:
                 # The mount can show a cached, subsecond timestamp until a WebDAV refresh.
                 # The consistency check during each read still compares the exact attributes.
