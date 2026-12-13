@@ -6,7 +6,7 @@ from PySide6.QtCore import QAbstractListModel, Qt, QEvent, QSize
 from PySide6.QtGui import QFontMetrics, QPalette
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout, QLineEdit, QLabel,
     QPushButton, QCheckBox, QListView, QProgressBar, QSpinBox, QTextEdit, QStyledItemDelegate,
-    QStyleOptionViewItem, QStyle, QScrollArea, QSizePolicy, QWidget)
+    QStyleOption, QStyleOptionViewItem, QStyle, QScrollArea, QSizePolicy, QWidget)
 from . import commander_tools as tools
 from . import cloud_rename, cloud_tools, cloud_trash
 from .controls import ActionRow, size_desktop_dialog
@@ -27,6 +27,12 @@ class ToolResultDelegate(QStyledItemDelegate):
         option.text = ''
         option.widget.style().drawControl(QStyle.CE_ItemViewItem, option, painter, option.widget)
         rect = option.rect.adjusted(8, 6, -8, -6)
+        if index.data(Qt.UserRole):
+            indicator = QStyleOption()
+            indicator.initFrom(option.widget)
+            indicator.rect = rect.adjusted(rect.width() - 12, 0, 0, 0)
+            option.widget.style().drawPrimitive(QStyle.PE_IndicatorArrowRight, indicator, painter, option.widget)
+            rect.adjust(0, 0, -18, 0)
         metrics = QFontMetrics(option.font)
         selected = bool(option.state & QStyle.State_Selected)
         foreground = option.palette.color(QPalette.HighlightedText if selected else QPalette.Text)
@@ -86,6 +92,7 @@ class ToolsDialog(QDialog):
         super().__init__(main)
         self.main, self.mode = main, mode
         self.pane = main.active
+        self.result_origin = self.pane.tabs.current(), self.pane.location()
         self.roots = tuple(pane.directory for pane in main.panes)
         self.hidden = main.hidden
         self.cancel = threading.Event()
@@ -201,7 +208,7 @@ class ToolsDialog(QDialog):
         self.results = ToolResults(self.items, mode, states, rename_path)
         self.items.setModel(self.results)
         if mode == 'search':
-            self.items.doubleClicked.connect(self.open_result)
+            self.items.clicked.connect(self.open_result)
             self.items.installEventFilter(self)
         row = ActionRow()
         self.run_button = QPushButton(self.t('Vorschau', 'Preview') if mode == 'rename' else self.t('Starten', 'Start'))
@@ -290,6 +297,14 @@ class ToolsDialog(QDialog):
             return cloud_tools.search(self.main, profile, directory, query, hidden, sensitive, cancel, report)
         return tools.search(directory, query, hidden, sensitive, cancel, report)
 
+    def set_working(self, working):
+        self.pending = working
+        self.run_button.setEnabled(not working)
+        for field in self.fields:
+            field.setEnabled(not working)
+        self.cancel_button.setText(self.t('Abbrechen', 'Cancel') if working else self.t('Schließen', 'Close'))
+        self.progress.setVisible(working)
+
     def run(self):
         if self.pending:
             return
@@ -299,12 +314,7 @@ class ToolsDialog(QDialog):
             self.status.setText(self.t('Bitte Suchmuster eingeben.', 'Enter a search pattern.'))
             return
         self.cancel = threading.Event()
-        self.pending = True
-        self.run_button.setEnabled(False)
-        for field in self.fields:
-            field.setEnabled(False)
-        self.cancel_button.setText(self.t('Abbrechen', 'Cancel'))
-        self.progress.show()
+        self.set_working(True)
         self.status.setText(self.t('Wird verarbeitet …', 'Working …'))
         hidden, cancel = self.hidden, self.cancel
         if self.mode == 'search':
@@ -336,12 +346,7 @@ class ToolsDialog(QDialog):
         task.signals.progress.connect(report_progress, Qt.QueuedConnection)
 
         def done(value, error):
-            self.pending = False
-            self.progress.hide()
-            self.run_button.setEnabled(True)
-            for field in self.fields:
-                field.setEnabled(True)
-            self.cancel_button.setText(self.t('Schließen', 'Close'))
+            self.set_working(False)
             if cancel.is_set():
                 self.status.setText(self.t('Abgebrochen.', 'Cancelled.'))
                 return
@@ -379,13 +384,50 @@ class ToolsDialog(QDialog):
 
     def open_result(self, index):
         path = index.data(Qt.UserRole)
-        if path and not self.pending:
-            result = Path(path)
-            row = self.results.rows[index.row()]
-            hit = row if isinstance(row, cloud_tools.CloudEntry) else None
-            self.accept()
-            self.pane.navigate(result.parent, select_name=result.name, search_hit=hit)
-            self.main.status.setText(result.name)
+        if not path or self.pending or not self.can_reveal_result():
+            return
+        row = self.results.rows[index.row()]
+        if isinstance(row, cloud_tools.CloudEntry) and row.stamp[1]:
+            self.open_cloud_folder(row)
+            return
+        result = Path(path)
+        hit = row if isinstance(row, cloud_tools.CloudEntry) or row.file_stamp else None
+        self.reveal_result(result.parent, result.name, select_name=result.name, search_hit=hit)
+
+    def can_reveal_result(self):
+        if self.main.closing:
+            return False
+        if self.result_origin != (self.pane.tabs.current(), self.pane.location()):
+            self.status.setText(self.t('Der Dateibereich hat sich geändert. Öffne die Suche erneut.',
+                                       'The file pane changed. Reopen the search.'))
+            return False
+        return True
+
+    def reveal_result(self, directory, name, **options):
+        self.accept()
+        self.pane.navigate(directory, **options)
+        self.pane.table.setFocus(Qt.ShortcutFocusReason)
+        self.main.status.setText(name)
+
+    def open_cloud_folder(self, row):
+        from .ui import Task
+
+        cancel = self.cancel = threading.Event()
+        self.set_working(True)
+        self.status.setText(self.t('Online-Ordner wird geprüft …', 'Checking online folder …'))
+        task = Task(lambda: cloud_tools.folder_hit_listing(self.main, row, self.hidden, cancel))
+
+        def opened(rows, error):
+            self.set_working(False)
+            if cancel.is_set():
+                self.status.setText(self.t('Abgebrochen.', 'Cancelled.'))
+            elif error:
+                self.status.setText(str(error))
+            elif self.can_reveal_result():
+                self.reveal_result(row.path, row.name, reconnect=False, prefetched=rows)
+
+        task.signals.result.connect(opened, Qt.QueuedConnection)
+        self.main.start_background(task)
 
     def apply(self):
         if self.plan and not self.main.busy and self.apply_button.isEnabled():

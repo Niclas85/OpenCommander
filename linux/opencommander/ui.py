@@ -1042,6 +1042,7 @@ class Pane(QFrame):
         generation = self.generation
         directory, archive, prefix = self.location()
         view = self.archive_view
+        hit = self.return_search_hit
         self.message.setText(self.main.tr_key('loading'))
         if getattr(self, 'listed_location', None) != self.location():
             self.model.replace([])
@@ -1090,6 +1091,7 @@ class Pane(QFrame):
         if self.remote:
             timer.timeout.connect(waiting)
             timer.start()
+        remote = self.remote
         def work():
             if cancel.is_set():
                 return []
@@ -1103,7 +1105,15 @@ class Pane(QFrame):
                 rows = list_cloud(self.main, profile, directory, cancel)
                 return CloudRows([entry for entry in rows if hidden or not entry.name.startswith('.')],
                                  getattr(rows, 'warning', ''))
-            return archive_listing(archive, prefix, hidden=hidden, cancel=cancel) if archive else listing(directory, hidden, cancel=cancel)
+            if archive:
+                return archive_listing(archive, prefix, hidden=hidden, cancel=cancel)
+            rows = listing(directory, hidden, cancel=cancel)
+            if isinstance(hit, Entry) and hit.file_stamp:
+                from .commander_tools import capture_search_stamp
+                entry = next((entry for entry in rows if entry.path == hit.path), None)
+                if entry and not (entry.file_stamp or entry.directory or entry.link or entry.error):
+                    capture_search_stamp(entry, cancel, remote=remote)
+            return rows
         task = Task(work)
         def done(entries, error):
             nonlocal view
@@ -1121,7 +1131,6 @@ class Pane(QFrame):
             self.retry_loading.setVisible(bool(error or warning))
             self.repair_loading.setVisible(bool(getattr(error, 'authentication', False) and saved_profile))
             preserved = bool(error and retryable and getattr(self, 'listed_location', None) == self.location())
-            hit = getattr(self, 'return_search_hit', None)
             same_location = not hit and getattr(self, 'listed_location', None) == self.location()
             selected = {(str(entry.path), entry.member) for entry in self.selected()} if same_location else set()
             current = self.entry_at(self.table.currentIndex()) if same_location else None
@@ -1157,20 +1166,30 @@ class Pane(QFrame):
                 if name and not (hit and warning):
                     matches = [(row, entry) for row, entry in enumerate(self.model.entries) if entry.name == name]
                     if hit:
-                        from .cloud_tools import matches_hit
-                        changed_hit = len(matches) != 1 or not matches_hit(self.main, matches[0][1], hit)
+                        from .cloud_tools import CloudEntry, matches_hit
+                        entry = matches[0][1] if len(matches) == 1 else None
+                        if isinstance(hit, CloudEntry):
+                            changed_hit = entry is None or not matches_hit(self.main, entry, hit)
+                        else:
+                            changed_hit = entry is None or entry.path != hit.path or entry.file_stamp != hit.file_stamp
                     if matches and not changed_hit:
                         index = self.proxy.mapFromSource(self.model.index(matches[0][0], 0))
                         if index.isValid():
-                            self.table.selectRow(index.row())
-                            self.table.setCurrentIndex(index)
+                            self.table.selectionModel().setCurrentIndex(
+                                index, QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
                             self.table.scrollTo(index)
                     self.return_selection = None
                     self.return_search_hit = None
             message = str(error) if error else warning or (self.main.tr_key('empty') if not entries else '')
             if changed_hit:
-                from .cloud_trash import CHANGED
-                message = CHANGED
+                if isinstance(hit, CloudEntry):
+                    from .cloud_trash import CHANGED
+                    message = CHANGED
+                else:
+                    message = ('Die Datei hat sich seit der Suche geändert.' if self.main.language == 'de' else
+                               'The file changed since the search.')
+                if self.main.active is self:
+                    self.main.status.setText(message)
             if preserved and self.model.entries:
                 message = 'Zuletzt geladene Dateiliste / Last loaded listing · ' + message
             self.message.setText(message)

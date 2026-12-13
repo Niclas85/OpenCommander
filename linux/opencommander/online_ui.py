@@ -206,7 +206,7 @@ def mount_path(state, identifier):
     return state.parent / (state.name + '-online-mounts') / identifier
 
 
-def list_cloud(main, profile, directory, cancel, timeout=30):
+def list_cloud(main, profile, directory, cancel, timeout=30, *, folder_id=None):
     """Read provider metadata directly; a stale FUSE daemon cannot stall listing."""
     from .filesystem import Entry
     from .external_cloud import root_for, config_for, remote_for
@@ -240,7 +240,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             break
-        key = (profile['kind'], str(config), remote, str(root), digest)
+        key = (profile['kind'], str(config), remote, str(root), digest, folder_id)
         rows = listings.read(key, command, cancel, remaining, environment=environment)
         current = identity()
         stable = current == digest

@@ -55,7 +55,23 @@ def scan(root, hidden, cancel, progress=lambda *args: None, limit=100000):
 
 def search(root, query, hidden, sensitive, cancel, progress=lambda *args: None, limit=100000):
     entries, warnings = scan(root, hidden, cancel, progress, limit)
-    return match_entries(entries, query, sensitive, cancel), warnings
+    matches = match_entries(entries, query, sensitive, cancel)
+    # Windows DirEntry.stat omits inode and device IDs. Probe only matching
+    # local files rather than adding a stat call for every displayed entry.
+    unstamped = [entry for entry in matches if not (entry.file_stamp or entry.directory or entry.link or entry.error)]
+    if unstamped and not remote_location(root):
+        for entry in unstamped:
+            capture_search_stamp(entry, cancel, remote=False)
+    return matches, warnings
+
+
+def capture_search_stamp(entry, cancel, *, remote):
+    from .desktop import preview_source_stamp
+
+    check(cancel)
+    proof = preview_source_stamp(entry.path, cancel, remote=remote)
+    if proof and proof[2] == stat.S_IFREG:
+        entry.file_stamp = tuple(proof)
 
 
 def match_entries(entries, query, sensitive, cancel):

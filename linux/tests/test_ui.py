@@ -5213,14 +5213,28 @@ def test_search_dialog_and_settings_language(window, app):
     settings.close()
 
 
-def test_search_uses_edited_path_and_reveals_selected_result(window, app, tmp_path):
+@pytest.mark.parametrize('activation', ['enter', 'click', 'replaced', 'replaced_without_direntry_ids'])
+def test_search_uses_edited_path_and_reveals_selected_result(window, app, tmp_path, monkeypatch, activation):
     from shiboken6 import isValid
+    from opencommander import commander_tools, ui
     pane = window.active
     other = window.panes[1]
     root = tmp_path / 'test search'
     child = root / 'subfolder'
     child.mkdir(parents=True)
-    (child / 'Bericht.TXT').write_text('search fixture')
+    result = child / 'Bericht.TXT'
+    result.write_bytes(b'search fixture')
+    if activation == 'replaced_without_direntry_ids':
+        listing = ui.listing
+
+        def without_scandir_identity(*args, **options):
+            rows = listing(*args, **options)
+            for entry in rows:
+                entry.file_stamp = None
+            return rows
+
+        monkeypatch.setattr(commander_tools, 'listing', without_scandir_identity)
+        monkeypatch.setattr(ui, 'listing', without_scandir_identity)
     window.show_tools('search')
     dialog = window.tools_dialog
     assert dialog.windowModality() == Qt.WindowModal
@@ -5232,14 +5246,118 @@ def test_search_uses_edited_path_and_reveals_selected_result(window, app, tmp_pa
     QTest.keyClick(dialog.query, Qt.Key_Return)
     wait(app, lambda: not dialog.pending and dialog.results.rowCount() == 1)
     item = dialog.results.index(0, 0)
-    assert item.data(Qt.ToolTipRole) == str(child / 'Bericht.TXT')
+    assert item.data(Qt.ToolTipRole) == str(result)
+    replaced = activation.startswith('replaced')
+    if replaced:
+        result.rename(child / 'previous.txt')
+        result.write_bytes(b'replacement fixture')
     window.activate(other)
-    dialog.items.setCurrentIndex(item)
-    dialog.items.setFocus()
-    QTest.keyClick(dialog.items, Qt.Key_Return)
+    if activation == 'enter':
+        dialog.items.setCurrentIndex(item)
+        dialog.items.setFocus()
+        QTest.keyClick(dialog.items, Qt.Key_Return)
+    else:
+        wait(app, lambda: not dialog.items.visualRect(item).isEmpty())
+        QTest.mouseClick(dialog.items.viewport(), Qt.LeftButton, pos=dialog.items.visualRect(item).center())
     wait(app, lambda: not isValid(dialog) or not dialog.isVisible())
-    wait(app, lambda: pane.directory == child and [entry.name for entry in pane.selected()] == ['Bericht.TXT'])
+    wait(app, lambda: pane.listed_location == (child, None, ''))
+    if replaced:
+        assert not pane.selected() and 'seit der Suche geändert' in pane.message.text()
+        assert pane.message.text() == window.status.text()
+        assert (child / 'previous.txt').read_bytes() == b'search fixture'
+        assert result.read_bytes() == b'replacement fixture'
+    else:
+        assert [entry.path for entry in pane.selected()] == [result]
+        assert result.read_bytes() == b'search fixture'
     assert window.active is pane and other.directory != child
+
+
+@pytest.mark.parametrize('outcome', ['open', 'replaced_before', 'replaced_during', 'cancel', 'pane_changed'])
+def test_cloud_search_folder_opens_only_the_verified_result(window, app, monkeypatch, outcome):
+    from threading import Event
+    from shiboken6 import isValid
+    from opencommander import cloud_tools, cloud_trash, online_ui, ui
+
+    pane, other = window.panes
+    previous_location = pane.directory
+    profile = dict(id='oc_folder_search', name='OneDrive Prüfung', kind='onedrive')
+    window.online_profiles = [profile]
+    online_ui.private_config(window.state_dir).write_text('[oc_folder_search]\ntype = onedrive\n')
+    root = online_ui.mount_path(window.state_dir, profile['id'])
+    target = root / 'Prüfordner'
+    folder = dict(Name=target.name, Path=target.name, ID='found-folder', IsDir=True, Size=-1)
+    proof = dict(Name='Nachweis.txt', Path='Nachweis.txt', ID='child-file', IsDir=False, Size=17)
+    hidden = dict(proof, Name='.Geheim', Path='.Geheim', ID='hidden-child')
+    calls = []
+    mounted = []
+    listing_started = Event()
+
+    def connected(path):
+        return bool(mounted) and Path(path).is_relative_to(root)
+
+    monkeypatch.setattr(cloud_tools, 'remote_location', connected)
+    monkeypatch.setattr(ui, 'remote_location', connected)
+
+    def mount(_main, selected, _cancel):
+        assert selected == profile
+        mounted.append(root)
+        return root
+
+    def query(command, cancel, *_args, **_options):
+        remote = command[-1]
+        calls.append(remote)
+        if remote == 'oc_folder_search:':
+            if '--recursive' in command:
+                return [folder, dict(proof, Path=f'{target.name}/Nachweis.txt')]
+            return [folder]
+        assert remote == f'oc_folder_search:{target.name}' and '--recursive' not in command
+        listing_started.set()
+        if outcome == 'replaced_during':
+            folder['ID'] = 'swapped-during-listing'
+        if outcome == 'cancel':
+            assert cancel.wait(4)
+        return [proof, hidden]
+
+    monkeypatch.setattr(online_ui, 'mount_profile', mount)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    window.show_tools('search')
+    dialog = window.tools_dialog
+    dialog.path.setText(root.as_uri())
+    dialog.query.setText(target.name)
+    dialog.run_button.click()
+    wait(app, lambda: not dialog.pending and dialog.results.rowCount() == 1)
+    item = dialog.results.index(0, 0)
+    assert item.data(Qt.ToolTipRole) == f"OneDrive Prüfung:/{target.name}"
+    assert not mounted
+    if outcome == 'replaced_before':
+        folder['ID'] = 'swapped-before-listing'
+    elif outcome == 'pane_changed':
+        pane.navigate(previous_location.parent)
+        previous_location = pane.directory
+    wait(app, lambda: not dialog.items.visualRect(item).isEmpty())
+    QTest.mouseClick(dialog.items.viewport(), Qt.LeftButton, pos=dialog.items.visualRect(item).center())
+    if outcome == 'cancel':
+        wait(app, listing_started.is_set)
+        dialog.cancel_button.click()
+    if outcome == 'open':
+        wait(app, lambda: not isValid(dialog) or not dialog.isVisible())
+        wait(app, lambda: pane.listed_location == (target, None, ''))
+        assert pane.directory == target and [item.name for item in pane.model.entries] == ['Nachweis.txt']
+        assert window.active is pane and other.directory != target
+        assert mounted == [root] and calls.count(f'oc_folder_search:{target.name}') == 1
+    else:
+        wait(app, lambda: not dialog.pending)
+        assert dialog.isVisible() and dialog.results.rowCount() == 1
+        assert pane.directory == previous_location
+        if outcome == 'cancel':
+            assert dialog.status.text() == 'Abgebrochen.'
+        elif outcome == 'pane_changed':
+            assert 'Dateibereich hat sich geändert' in dialog.status.text() and not mounted
+        else:
+            assert dialog.status.text() == cloud_trash.CHANGED
+            assert bool(mounted) == (outcome == 'replaced_during')
+        dialog.close()
 
 
 @pytest.mark.parametrize('kind,outcome', [('onedrive', 'open'), ('drive', 'open'), ('onedrive', 'replaced'),

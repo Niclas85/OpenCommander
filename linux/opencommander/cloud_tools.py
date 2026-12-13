@@ -8,6 +8,7 @@ import unicodedata
 from . import (cloud_checksums, cloud_listing, cloud_read, cloud_readback, cloud_targets, cloud_trash,
                commander_tools, dropbox_exports, google_documents)
 from .external_cloud import root_for
+from .filesystem import remote_location
 from .operations import SafetyError
 
 
@@ -87,6 +88,32 @@ def matches_hit(main, entry, hit):
         return scope == hit.scope and account_digest(scope) == hit.account
     except SafetyError:
         return False
+
+
+def folder_hit_listing(main, hit, hidden, cancel):
+    from .online_ui import list_cloud, mount_profile
+
+    directory = hit.path
+    parent, _, name = hit.relative.rpartition('/')
+
+    def verify():
+        commander_tools.check(cancel)
+        profile = profile_for(main, directory)
+        if (profile is None or profile['id'] != hit.profile_id or
+                cloud_trash.remote_scope(main, profile) != hit.scope or account_digest(hit.scope) != hit.account or
+                tuple(cloud_trash.fresh_stamp(hit.scope, parent, name, cancel)) != hit.stamp or
+                account_digest(hit.scope) != hit.account):
+            raise SafetyError(cloud_trash.CHANGED)
+        return profile
+
+    profile = verify()
+    root = root_for(main, profile)
+    if not profile.get('external') and not remote_location(root):
+        mount_profile(main, profile, cancel)
+    rows = list_cloud(main, profile, directory, cancel, folder_id=hit.stamp[0])
+    verify()
+    return cloud_listing.CloudRows([entry for entry in rows if hidden or not entry.name.startswith('.')],
+                                   getattr(rows, 'warning', ''))
 
 
 def compare(main, left, right, hidden, cancel, progress):

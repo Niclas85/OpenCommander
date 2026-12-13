@@ -444,9 +444,21 @@ Die Suche in direkt verbundenen Cloud-Orten liest den Ordnerbaum beim
 Anbieter. Sie lässt sich auch ausführen, wenn der Ablagepfad gerade
 nicht eingebunden ist. Der editierbare Suchpfad und die Treffer zeigen
 den Namen der Verbindung und den Cloud-Pfad. Lokale Pfade und
-file:-URLs bleiben ebenfalls verwendbar. Beim Öffnen eines Treffers
-wechselt der ursprüngliche Dateibereich in den Elternordner und markiert
-den Eintrag erst nach Prüfung der Anbieterkennung und Version.
+file:-URLs bleiben ebenfalls verwendbar. Ein Klick oder Enter öffnet einen
+Treffer im ursprünglichen Dateibereich. Bei Dateien öffnet der Elternordner.
+Die App prüft vor dem Markieren die Anbieterkennung und Version oder die
+verfügbare lokale Dateiidentität. Ein direkt verbundener Online-Ordner
+öffnet sich wie in Build 709 unmittelbar. Die App prüft die Identität
+des Ordners vor und nach dem Laden. Bei Austausch, Abbruch oder Wechsel
+des ursprünglichen Tabs bleibt der Dateibereich erhalten.
+
+Die Qt-Tests für Linux und Windows bestanden mit je 63 ausgewählten
+Fällen auf dem Mac. Sie umfassen einen Klick, Enter, den Wechsel des
+ursprünglichen Dateibereichs und den Austausch vor oder während des
+Ladens. Ein zusätzlicher Test ersetzt eine lokale Datei bei fehlenden
+Datei-IDs aus `DirEntry.stat`, wie sie unter Windows auftreten.
+74 Quelltests bestanden, ein plattformspezifischer Fall wurde übersprungen.
+[Python-Referenz für DirEntry.stat](https://docs.python.org/3/library/os.html#os.DirEntry.stat)
 
 Für TOOLS-01 und TOOLS-02 decken die Qt-Quelltests die Cloud-Suche in
 einem geänderten Unterordner, native Google-Dokumente, versteckte
