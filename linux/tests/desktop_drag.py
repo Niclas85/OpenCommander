@@ -44,7 +44,22 @@ def nodes(node):
         return
 
 
-def bounds(application, name):
+def visible_components(application, *, name=None, role=None):
+    for app in pyatspi.Registry.getDesktop(0):
+        if not app or application.casefold() not in app.name.casefold():
+            continue
+        for node in nodes(app):
+            try:
+                if (name is None or node.name == name) and (role is None or node.getRole() == role):
+                    if node.getState().contains(pyatspi.STATE_SHOWING):
+                        area = node.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
+                        if area.width > 0 and area.height > 0 and area.x >= 0 and area.y >= 0:
+                            yield area
+            except (GLib.Error, LookupError, RuntimeError, NotImplementedError):
+                continue
+
+
+def bounds(application, name, *, role=None):
     visible_text = set()
 
     def find():
@@ -55,7 +70,8 @@ def bounds(application, name):
                         label = node.name
                         if label and node.getState().contains(pyatspi.STATE_SHOWING):
                             visible_text.add(label)
-                        if label == name and node.getState().contains(pyatspi.STATE_SHOWING):
+                        if (label == name and node.getState().contains(pyatspi.STATE_SHOWING)
+                                and (role is None or node.getRole() == role)):
                             box = node.queryComponent().getExtents(pyatspi.DESKTOP_COORDS)
                             if box.width > 0 and box.height > 0 and box.x >= 0 and box.y >= 0:
                                 return box
@@ -132,7 +148,7 @@ def select_thunar_icon(name, box):
     raise AssertionError(f'Could not select Thunar icon {name!r}')
 
 
-def drag(source, target, modifier=None):
+def drag(source, target, modifier=None, *, inspect_target=None, cancel=False):
     print(f'X11 drag {source} → {target} ({modifier or "no modifier"})', flush=True)
     mouse(source)
     command('xdotool', 'mousedown', '1')
@@ -151,7 +167,12 @@ def drag(source, target, modifier=None):
             time.sleep(0.06)
         time.sleep(0.3)
         print(f'Xdnd selection owner over target: {xdnd_owner():#x}', flush=True)
+        if inspect_target is not None:
+            inspect_target()
     finally:
+        if cancel:
+            command('xdotool', 'key', 'Escape')
+            time.sleep(0.15)
         command('xdotool', 'mouseup', '1')
         if modifier:
             # The destination reads the held modifier when it consumes the
@@ -186,6 +207,54 @@ def verify_transfer(report, label, source, destination, names, gesture, *, moved
         observation.update(source_after=manifest(source), destination_after=manifest(destination))
 
 
+def verify_cancelled_drag(report, label, source, destination, gesture):
+    before_source, before_destination = manifest(source), manifest(destination)
+    observation = {'case': label, 'source_before': before_source, 'destination_before': before_destination}
+    report['cases'].append(observation)
+    try:
+        gesture()
+        time.sleep(0.4)
+        assert manifest(source) == before_source and manifest(destination) == before_destination
+        observation['result'] = 'passed'
+    except (AssertionError, subprocess.SubprocessError) as error:
+        observation.update(result='failed', error=str(error))
+        print(f'{label} failed: {error}', flush=True)
+    finally:
+        observation.update(source_after=manifest(source), destination_after=manifest(destination))
+
+
+def exercise_hover_and_scroll(report, thunar_id, icon_view, thunar, right, hover):
+    app = 'opencommander'
+    command('xdotool', 'windowactivate', '--sync', thunar_id)
+    source = select_thunar_icon('Export.txt', icon_view)
+
+    def tree_hover():
+        folder = bounds(app, hover.name, role=pyatspi.ROLE_TREE_ITEM)
+        target = folder.x + min(50, folder.width // 2), folder.y + folder.height // 2
+        reveal = 'Revealed by hover'
+        assert not list(visible_components(app, name=reveal, role=pyatspi.ROLE_TREE_ITEM))
+        drag(source, target, 'Control_L', cancel=True, inspect_target=lambda:
+             bounds(app, reveal, role=pyatspi.ROLE_TREE_ITEM))
+
+    verify_cancelled_drag(report, 'Thunar → tree folder hover and Escape', thunar, hover, tree_hover)
+
+    for index in range(36):
+        (right / f'Scroll {index:02d}.txt').write_bytes(b'edge scroll test\n')
+
+    def autoscroll():
+        bounds(app, 'Scroll 00.txt', role=pyatspi.ROLE_TABLE_CELL)
+        last = 'Scroll 30.txt'
+        assert not list(visible_components(app, name=last, role=pyatspi.ROLE_TABLE_CELL))
+        tables = list(visible_components(app, role=pyatspi.ROLE_TABLE))
+        assert len(tables) >= 2, 'Could not locate both file tables'
+        table = max(tables, key=lambda area: area.x)
+        bottom = table.x + table.width // 2, table.y + table.height - 14
+        drag(source, bottom, 'Control_L', cancel=True, inspect_target=lambda:
+             bounds(app, last, role=pyatspi.ROLE_TABLE_CELL))
+
+    verify_cancelled_drag(report, 'Thunar → file table edge scroll and Escape', thunar, right, autoscroll)
+
+
 def start(stack, argv, env, log_path):
     log = stack.enter_context(log_path.open('w', encoding='utf-8'))
     process = subprocess.Popen(argv, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -209,6 +278,8 @@ def exercise(program, output, report):
                                                 ('profile', 'config', 'Thunar Fixtures', 'Left Fixtures', 'Right Fixtures')]
         for folder in (profile, config, thunar, left, right):
             folder.mkdir()
+        hover = right / 'Hover here'
+        (hover / 'Revealed by hover').mkdir(parents=True)
         (profile / 'settings.ini').write_text('[General]\ndefault_manager_prompted=true\n', encoding='utf-8')
         for folder, name, content in (
             (thunar, 'Alpha.txt', b'first Thunar fixture\n'),
@@ -254,6 +325,8 @@ def exercise(program, output, report):
             thunar_target = icon_view.x + icon_view.width // 2, icon_view.y + icon_view.height * 3 // 4
             verify_transfer(report, 'OpenCommander → Thunar', left, thunar, ('Export.txt',),
                             lambda: drag(point('opencommander', 'Export.txt'), thunar_target, 'Control_L'))
+            if (thunar / 'Export.txt').is_file():
+                exercise_hover_and_scroll(report, thunar_id, icon_view, thunar, right, hover)
             report['result'] = 'passed' if all(case['result'] == 'passed' for case in report['cases']) else 'failed'
         finally:
             capture = output / 'opencommander-window.png'
