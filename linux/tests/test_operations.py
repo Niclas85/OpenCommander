@@ -25,6 +25,35 @@ def write(path, value='fixture content'):
     return path
 
 
+def test_provider_folder_settles_without_restarting_verification_progress(fixture, monkeypatch):
+    from opencommander import provider_mounts
+
+    engine, left, right = fixture
+    destination = right / 'folder'
+    destination.mkdir()
+    (destination / 'large').write_bytes(b'x' * 128)
+    (destination / 'small').write_bytes(b'y')
+    monkeypatch.setattr(provider_mounts, 'managed', lambda path: path == destination)
+    original = ops.fingerprint
+    reads = []
+
+    def count_reads(path, *args, **kwargs):
+        reads.append(path)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(ops, 'fingerprint', count_reads)
+    engine.transfer_metrics = {'provider_directory': True, 'verify_files_checked': 0}
+    checked = []
+    engine.metrics_report = lambda metrics: checked.append(metrics['verify_files_checked'])
+    operation = engine.begin('copy')
+    engine.record(operation, left / destination.name, destination, 'copy', cancellable=True)
+
+    assert reads == [destination, destination]
+    assert checked == [0, 1, 1, 2]
+    assert engine.transfer_metrics['verify_bytes_checked'] == 129
+    assert operation['records'][0]['snapshot']
+
+
 @pytest.mark.parametrize('conflict',[False,True])
 def test_ntfs_unsupported_no_replace_uses_guarded_rename_without_overwrite(fixture,monkeypatch,conflict):
     from opencommander import transfer_store
