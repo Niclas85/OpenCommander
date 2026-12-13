@@ -114,6 +114,20 @@ sowie 134 bestandene Qt-Tests für Warteschlange, Drag-and-drop und Historie.
 Die Abnahme der Linux-Variante von `statx` und der
 sichtbaren Wiederaufnahme im Linux-Paket bleibt offen. [Linux statx(2)](https://man7.org/linux/man-pages/man2/statx.2.html)
 
+Beim bestätigten lokalen Ersetzen speichert der Auftrag vor der ersten
+Umbenennung die Prüfnachweise für die neue Kopie und die bisherige Version.
+Fortsetzen funktioniert vor der Sicherung, zwischen Sicherung und
+Veröffentlichung sowie nach der Veröffentlichung. Rückgängig
+prüft beide Versionen. Explizites Abbrechen vor der Veröffentlichung stellt
+eine bereits gesicherte bisherige Version wieder her. Nach Veröffentlichung
+bleiben die Kopie und ihre Sicherung für Rückgängig erhalten. Bei einem
+abgebrochenen Verschieben bleibt in diesem Fall auch die Quelle erhalten.
+Ein belegter Zielpfad oder geänderte Bytes halten den Auftrag an. Die
+Linux- und gemeinsamen Windows-Quelltests verwenden auf dem Mac isolierte
+Kopierprozesse und kleine Dateien. Es bestanden 275 Datei- und
+Wiederaufnahmetests bei 22 Überspringungen, 99 Cloud- und Archivtests sowie
+234 Qt-Tests. Der Live-Nachtest im Linux-Paket bleibt offen.
+
 Beim Abbruch zwischen Cloud-Veröffentlichung und Bestätigung meldet die
 Karte «Ziel ungeprüft». Der Qt-Test prüft, dass Rückgängig den
 unbestätigten Eintrag erhält. Ein zweiter Test bricht nach Bestätigung

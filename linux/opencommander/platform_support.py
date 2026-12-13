@@ -71,8 +71,8 @@ def is_link(path):
     return path.is_symlink() or (WINDOWS and path.is_junction())
 
 
-def directory_publication_identity(path):
-    """Identify a local directory across rename, including inode reuse."""
+def publication_identity(path):
+    """Identify a local file or directory across rename, including inode reuse."""
     if sys.platform == 'linux':
         import ctypes
         import struct
@@ -102,7 +102,7 @@ def directory_publication_identity(path):
         created = getattr(info, 'st_birthtime_ns', None)
         if created is None and hasattr(info, 'st_birthtime'):
             created = round(info.st_birthtime * 1_000_000_000)
-    if stat.S_ISDIR(mode) and inode and created:
+    if (stat.S_ISDIR(mode) or stat.S_ISREG(mode)) and inode and created:
         return [device, inode, created]
     return None
 

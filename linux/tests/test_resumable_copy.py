@@ -746,24 +746,42 @@ assert len(engine.history[0]['records']) == 1
     assert (target / file.name).read_bytes() == file.read_bytes()
 
 
-def interrupt_after_publication(engine, job):
+def interrupt_after_publication(engine, job, phase='new'):
     import subprocess
     import sys
 
     code = '''import os
 import sys
 from opencommander.operations import FileEngine
+from opencommander import operations
 engine = FileEngine(sys.argv[1])
 job = engine.transfers.get(sys.argv[2])
+phase = sys.argv[3]
 publish = engine.publish
+rename = operations.rename_new
+save = engine.transfers.save
 def exit_after_rename(*args, **kwargs):
     publish(*args, **kwargs)
     os._exit(53)
-engine.publish = exit_after_rename
+def exit_after_backup(source, destination):
+    rename(source, destination)
+    if destination.name == 'previous':
+        os._exit(53)
+def exit_after_approval(job):
+    save(job)
+    for root in job.get('roots', []):
+        if root['status'] == 'publishing' and (root.get('publication_receipt') or {}).get('previous'):
+            os._exit(53)
+if phase == 'approved':
+    engine.transfers.save = exit_after_approval
+elif phase == 'previous':
+    operations.rename_new = exit_after_backup
+else:
+    engine.publish = exit_after_rename
 engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
 '''
     env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
-    result = subprocess.run([sys.executable, '-c', code, str(engine.state_dir), job['id']],
+    result = subprocess.run([sys.executable, '-c', code, str(engine.state_dir), job['id'], phase],
                             capture_output=True, text=True, env=env, timeout=10)
     assert result.returncode == 53, result.stderr
 
@@ -827,7 +845,7 @@ def test_folder_copy_recovers_after_process_exits_between_rename_and_checkpoint(
     from opencommander import operations, resumable_copy
 
     engine, source, target = fixture
-    if resumable_copy.directory_publication_identity(target) is None:
+    if resumable_copy.publication_identity(target) is None:
         pytest.skip('This filesystem does not report directory creation time')
     folder = source / 'Prüfung'
     folder.mkdir()
@@ -844,8 +862,8 @@ def test_folder_copy_recovers_after_process_exits_between_rename_and_checkpoint(
     final = target / folder.name
     copied = final / file.relative_to(folder)
     assert root['status'] == 'publishing' and list(stage.iterdir()) == []
-    original = root['publication_receipt']['directory']
-    assert resumable_copy.directory_publication_identity(final) == original
+    original = root['publication_receipt']['identity']
+    assert resumable_copy.publication_identity(final) == original
     if changed == 'replacement':
         final.rename(final.with_name('original-copy'))
         shutil.copytree(final.with_name('original-copy'), final)
@@ -857,7 +875,7 @@ def test_folder_copy_recovers_after_process_exits_between_rename_and_checkpoint(
         final.rename(final.with_name('original-copy'))
     elif changed == 'new_creation_time':
         # Simulate the same device and recycled inode with a later creation time.
-        monkeypatch.setattr(resumable_copy, 'directory_publication_identity', lambda _path: [*original[:2], original[2] + 1])
+        monkeypatch.setattr(resumable_copy, 'publication_identity', lambda _path: [*original[:2], original[2] + 1])
     if file.exists():
         file.write_bytes(b'source edited')
 
@@ -868,14 +886,14 @@ def test_folder_copy_recovers_after_process_exits_between_rename_and_checkpoint(
     if changed in (None, 'empty', 'undo_new_creation_time'):
         operation = run(reopened, saved)
         assert len(reopened.history) == len(operation['records']) == 1
-        assert operation['records'][0]['directory_identity'] == original
+        assert operation['records'][0]['publication_identity'] == original
         assert not stage.exists() and not reopened.transfers.jobs()
         if changed == 'empty':
             assert list(final.iterdir()) == []
         else:
             assert copied.read_bytes() == b'first version'
         if changed == 'undo_new_creation_time':
-            monkeypatch.setattr(operations, 'directory_publication_identity', lambda _path: [*original[:2], original[2] + 1])
+            monkeypatch.setattr(operations, 'publication_identity', lambda _path: [*original[:2], original[2] + 1])
             with pytest.raises(operations.UndoConflict) as conflict:
                 reopened.undo(operation['id'])
             assert conflict.value.key == 'undo_target_changed'
@@ -897,10 +915,107 @@ def test_folder_copy_recovers_after_process_exits_between_rename_and_checkpoint(
         assert file.read_bytes() == b'source edited'
 
 
+@pytest.mark.parametrize('phase, folder, move, changed', [
+    ('approved', False, False, None),
+    ('previous', False, False, None),
+    ('new', False, False, None),
+    ('previous', True, False, None),
+    ('new', True, True, None),
+    ('approved', False, False, 'original'),
+    ('previous', False, False, 'backup'),
+    ('previous', True, False, 'staged'),
+    ('previous', False, True, 'occupied'),
+    ('new', False, True, 'new'),
+    ('approved', False, False, 'cancel'),
+    ('previous', False, True, 'cancel'),
+    ('new', True, True, 'cancel'),
+    ('previous', False, True, 'cancel_occupied'),
+])
+def test_resume_confirmed_local_replacement(fixture, phase, folder, move, changed):
+    from opencommander import resumable_copy
+    from opencommander.transfer_store import probe_conflicts
+
+    engine, source, target = fixture
+    if resumable_copy.publication_identity(target) is None:
+        pytest.skip('This filesystem does not report creation time')
+    origin, destination = source / 'Prüfung', target / 'Prüfung'
+
+    def content(path):
+        return path / 'Notiz.txt' if folder else path
+
+    for path, data in ((origin, b'new bytes'), (destination, b'old bytes')):
+        if folder:
+            path.mkdir()
+        content(path).write_bytes(data)
+    job = engine.transfers.create([origin], target, 'keep', guards_for([origin, target]),
+                                  move=move, replacements={str(origin): probe_conflicts(target, [origin.name])[origin.name]})
+    interrupt_after_publication(engine, job, phase)
+    restarted = FileEngine(engine.state_dir)
+    saved = restarted.transfers.get(job['id'])
+    [root] = saved['roots']
+    stage = Path(root['staging'])
+    previous, staged = stage / 'previous', stage / 'payload'
+    assert root['status'] == 'publishing' and root['publication_receipt']['previous']
+    assert previous.exists() == (phase != 'approved')
+    assert staged.exists() == (phase != 'new')
+    assert destination.exists() == (phase != 'previous')
+    if changed == 'cancel':
+        discard(restarted, job['id'])
+        assert not restarted.transfers.jobs()
+        assert content(origin).read_bytes() == b'new bytes'
+        if phase == 'new':
+            [operation] = restarted.history
+            assert operation['records'][0]['kind'] == 'copy'
+            assert content(previous).read_bytes() == b'old bytes'
+            assert content(destination).read_bytes() == b'new bytes'
+            restarted.undo(operation['id'])
+        else:
+            assert not restarted.history
+        assert content(destination).read_bytes() == b'old bytes'
+        assert not stage.exists()
+        return
+    if changed in ('occupied', 'cancel_occupied'):
+        content(destination).write_bytes(b'3rd bytes')
+    elif changed:
+        changed_file = content({'original': destination, 'backup': previous, 'staged': staged, 'new': destination}[changed])
+        stamp = changed_file.stat()
+        changed_file.write_bytes(b'3rd bytes')
+        os.utime(changed_file, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+
+    if changed:
+        with pytest.raises(SafetyError, match='(Inspect interrupted replacement|Published copy changed)'):
+            if changed == 'cancel_occupied':
+                discard(restarted, job['id'])
+            else:
+                run(restarted, saved)
+        assert restarted.transfers.get(job['id'])['status'] == 'blocked'
+        assert not restarted.history and stage.is_dir()
+        assert content(origin).read_bytes() == b'new bytes'
+        if changed != 'original':
+            assert content(previous).read_bytes() == (b'3rd bytes' if changed == 'backup' else b'old bytes')
+        if changed in ('occupied', 'cancel_occupied', 'new', 'original'):
+            assert content(destination).read_bytes() == b'3rd bytes'
+        else:
+            assert not destination.exists()
+    else:
+        operation = run(restarted, saved)
+        [record] = operation['records']
+        assert len(restarted.history) == 1 and not restarted.transfers.jobs()
+        assert record['backup_snapshot'] == root['publication_receipt']['previous']
+        assert content(previous).read_bytes() == b'old bytes'
+        assert content(destination).read_bytes() == b'new bytes'
+        assert origin.exists() == (not move)
+        restarted.undo(operation['id'])
+        assert content(origin).read_bytes() == b'new bytes'
+        assert content(destination).read_bytes() == b'old bytes'
+        assert not stage.exists()
+    assert not (target / 'Prüfung (2)').exists()
+
+
 def test_ambiguous_crash_during_publish_stops_without_duplicate_or_deletion(fixture, monkeypatch):
     from opencommander import resumable_copy
 
-    monkeypatch.setattr(resumable_copy, 'directory_publication_identity', lambda _path: None)
+    monkeypatch.setattr(resumable_copy, 'publication_identity', lambda _path: None)
     engine, source, target = fixture
     folder = source / 'a'
     folder.mkdir()

@@ -14,7 +14,7 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
-from .platform_support import canonical_path, component_units, directory_publication_identity, is_link, native_path
+from .platform_support import canonical_path, component_units, is_link, native_path, publication_identity
 import shutil
 import stat
 import tempfile
@@ -216,8 +216,8 @@ def recorded_snapshot(record, path, check=None, *, state=None):
         return safe_snapshot(path, check, ignore_inode=True)
     if version == 1:
         snapshot = safe_snapshot(path, check)
-        directory = record.get('directory_identity')
-        if directory is not None and path == Path(record['destination']) and directory_publication_identity(path) != directory:
+        identity = record.get('publication_identity') or record.get('directory_identity')
+        if identity is not None and path == Path(record['destination']) and publication_identity(path) != identity:
             return None
         return snapshot
     raise SafetyError('Verification stopped: unsupported snapshot format.')
@@ -347,7 +347,7 @@ class FileEngine:
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *,
                cloud_creation=None, cloud_publication=None, expected_snapshot=None, webdav_mount=None,
-               verify_backup=False, expected_directory=None):
+               verify_backup=False, expected_identity=None, expected_backup=None):
         check = self.check_cancel if cancellable else None
         def verification_progress(size, name):
             self.transfer_metrics['verify_bytes_checked'] = self.transfer_metrics.get('verify_bytes_checked', 0) + size
@@ -388,7 +388,7 @@ class FileEngine:
             return safe_snapshot(destination, check, progress) if progress else safe_snapshot(destination, check) if check else safe_snapshot(destination)
         snapshot = capture()
         if ((expected_snapshot is not None and snapshot != expected_snapshot) or
-                (expected_directory is not None and directory_publication_identity(destination) != expected_directory)):
+                (expected_identity is not None and publication_identity(destination) != expected_identity)):
             raise SafetyError(f'Kopiertes Ziel geändert / Published copy changed: {destination}')
         if provider:
             # FUSE may refresh attributes on the first read following a rename.
@@ -416,10 +416,14 @@ class FileEngine:
             record['cloud_creation'] = cloud_creation
         if cloud_publication is not None:
             record['cloud_publication'] = cloud_publication
-        if expected_directory is not None:
-            record['directory_identity'] = expected_directory
-        if verify_backup and backup:
-            record['backup_snapshot'] = recorded_snapshot(record, Path(backup), state=self.state_dir)
+        if expected_identity is not None:
+            record['publication_identity'] = expected_identity
+        if expected_backup is not None or (verify_backup and backup):
+            backup_check = check if expected_backup is not None else None
+            backup_snapshot = recorded_snapshot(record, Path(backup), backup_check, state=self.state_dir) if backup else None
+            if expected_backup is not None and backup_snapshot != expected_backup:
+                raise SafetyError('Konfliktsicherung geändert. / Conflict backup changed.')
+            record['backup_snapshot'] = backup_snapshot
         with self.history_lock:
             operation['records'].append(record)
             self.save()
@@ -565,7 +569,7 @@ class FileEngine:
             self.transfer_metrics['files_done'] += 1
             self.report_transfer('copying', source.name)
 
-    def publish(self, payload: Path, target: Path, replace=False, *, expected=None, confirm_replace=None):
+    def publish(self, payload: Path, target: Path, replace=False, *, expected=None, confirm_replace=None, remember_replace=None):
         backup = None
         approved = None
         ignore_inode = False
@@ -578,9 +582,12 @@ class FileEngine:
                 if not replace or drop_identity(target, directory=False) != expected:
                     raise ConflictChanged(changed)
                 ignore_inode = remote_location(target)
-                approved = fingerprint(target, self.check_cancel, ignore_inode=ignore_inode)
+                approved = fingerprint(target, self.check_cancel, ignore_inode=ignore_inode, root_name='previous')
                 if confirm_replace is not None:
                     confirm_replace()
+                    self.check_cancel()
+                if remember_replace is not None:
+                    remember_replace(approved)
                     self.check_cancel()
                 if drop_identity(target, directory=False) != expected:
                     raise ConflictChanged(changed)
@@ -593,7 +600,7 @@ class FileEngine:
             rename_new(target, backup)
         try:
             if approved is not None and (backup is None or fingerprint(
-                    backup, self.check_cancel, ignore_inode=ignore_inode, root_name=target.name) != approved):
+                    backup, self.check_cancel, ignore_inode=ignore_inode) != approved):
                 raise ConflictChanged(changed)
             rename_new(payload, target)
         except Exception as error:
