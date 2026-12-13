@@ -1,0 +1,58 @@
+{
+  "case": "REG-XP-144",
+  "product_commit": "dd24190",
+  "build": "Windows 0.3.25rc13 x64",
+  "expected": "Provide recovery instructions for inaccessible transfer storage and preserve the paused job.",
+  "native_fault": "Win32 LockFileEx exclusive lock on the first 4096 bytes of the private SQLite queue",
+  "frozen_exe": "Prior and corrected compact screenshots inspected, both languages verified for the corrected package",
+  "recover_and_resume": "Windows Qt with bytecode compared to the rebuilt package",
+  "runs": {
+    "en": {
+      "visible_message": "Transfer queue could not be read.\nCheck free disk space, profile access and your transfers before retrying.",
+      "raw_diagnostic_before_fix": "disk I/O error",
+      "screenshots": {
+        "previous": "6c32665b8ffb8620a37c4aa331733f8983f9cddd461e51941b3be75c0e81b52f",
+        "fixed": "342b245ccb604a7e0d7d897f7320cc94a36b441915fab12639960f89ef97d7c0"
+      },
+      "queue_hash_unchanged": true,
+      "same_job_remained_paused": true,
+      "only_resumed_on_request": true,
+      "matching_sha256": "2312394bd99545d9de131c24efb781e765ac1aec243f2ed9347597a793a415e9",
+      "history_entries": 1
+    },
+    "de": {
+      "visible_message": "Kopierwarteschlange konnte nicht gelesen werden.\nPrüfe den freien Speicherplatz, den Zugriff auf das Profil und die Übertragungen vor dem nächsten Versuch.",
+      "raw_diagnostic_before_fix": "disk I/O error",
+      "screenshots": {
+        "fixed": "cc8bb0f415a1d18937b8d23d8af55abdd8fba1aa94cddd3d0516bc0227c15e9c"
+      },
+      "queue_hash_unchanged": true,
+      "same_job_remained_paused": true,
+      "only_resumed_on_request": true,
+      "matching_sha256": "2312394bd99545d9de131c24efb781e765ac1aec243f2ed9347597a793a415e9",
+      "history_entries": 1
+    }
+  },
+  "package": {
+    "commit": "dd24190",
+    "files": 677,
+    "zip_sha256": "221547d35db103221c1a661c6524017b2a923ca52fdb922e9f2ffe6d5f04c9aa",
+    "zip_bytes": 115353539,
+    "exe_sha256": "76d7f49656d09c6f9d73f5b14783f0d1c8902df14b353a91f2b134c370d1e960",
+    "manifest_sha256": "3e078053965a9d102a262b2633138986f437f26691c8662460f874b90e2e6982"
+  },
+  "targeted_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "173",
+    "time": "25.094",
+    "timestamp": "2026-12-13T16:38:49.380596+01:00",
+    "hostname": "MINIPC-3D9PL"
+  },
+  "open": [
+    "Persistent error entry for an individual online job while saving checkpoints fails",
+    "An exhausted separate filesystem with a paused online transfer"
+  ]
+}
