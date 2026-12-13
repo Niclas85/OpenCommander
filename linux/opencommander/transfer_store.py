@@ -21,7 +21,8 @@ def prepare_component_budget(job):
 
         directory = job['directory']
         mount = next((guard['mount'] for guard in job['guards'] if guard['path'] == directory), None)
-        job['component_budget'] = local_component_budget(Path(directory), mount or {})
+        budget = local_component_budget(Path(directory), mount or {})
+        job['component_budget'] = list(budget) if budget is not None else None
     return job.get('component_budget')
 
 
