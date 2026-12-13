@@ -1,0 +1,244 @@
+{
+  "case": "REG-CLOUD-27",
+  "baseline": {
+    "variant": "prepublish",
+    "direction": [
+      "drive",
+      "dropbox"
+    ],
+    "product": "e714670",
+    "blocked": {
+      "card": "blocked",
+      "pending_jobs": 1,
+      "records": [],
+      "error": "Veröffentlichter Online-Ordner wurde geändert / Published cloud folder changed",
+      "persisted_discard": true,
+      "title": "Move · qa-cloud27-tree · Cancellation pending · verification required",
+      "confirmed_original_operation_id": false
+    },
+    "after_explicit_resume": {
+      "card": "blocked",
+      "pending_jobs": 1,
+      "records": [],
+      "error": "Veröffentlichter Online-Ordner wurde geändert / Published cloud folder changed",
+      "persisted_discard": true,
+      "title": "Move · qa-cloud27-tree · Cancellation pending · verification required",
+      "confirmed_original_operation_id": false
+    },
+    "reason": "Baseline cannot continue the verified staging state"
+  },
+  "package": {
+    "commit": "f60c8cd",
+    "files": 677,
+    "zip_sha256": "76868e1dd9d5ffed96e18204501e93bf9d7e8ba58d11b58d17cb0edb8c7096a7",
+    "zip_bytes": 115287245,
+    "exe_sha256": "e44f27ddce85f83a0b42c4131334252c09b91915e3c339bb089713bc95ee7bc1",
+    "manifest_sha256": "17b691dd2a4d20c9bad9eb34940d526261cb238a5b1feecca65152a603a632e8"
+  },
+  "live_runs": {
+    "drive-prepublish": {
+      "variant": "prepublish",
+      "direction": [
+        "drive",
+        "dropbox"
+      ],
+      "product": "f60c8cd",
+      "source_and_replacement_kept_during_check": true,
+      "checked_published_and_backup_ids": true,
+      "distinct_id_equal_bytes": false,
+      "after_crash": {
+        "history": [],
+        "pending_discard": false,
+        "root_state": "publishing"
+      },
+      "blocked": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "error": "Vorgängerversion gesichert. Fortsetzen wählen, um die neue Kopie zu veröffentlichen. / Previous version backed up. Choose Resume to publish the new copy.",
+        "persisted_discard": false,
+        "title": "Move · qa-cloud27-tree · Stopped – error · open details",
+        "confirmed_original_operation_id": false
+      },
+      "explicit_retry": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "move",
+            "kinds": [
+              "move"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Move · qa-cloud27-tree · Completed",
+        "confirmed_original_operation_id": false
+      },
+      "undo_restored_provider_ids_and_sha256": true,
+      "empty_recovery_directories_after_undo": 1
+    },
+    "drive-backup": {
+      "variant": "backup",
+      "direction": [
+        "drive",
+        "dropbox"
+      ],
+      "product": "f60c8cd",
+      "source_and_replacement_kept_during_check": true,
+      "checked_published_and_backup_ids": true,
+      "distinct_id_equal_bytes": true,
+      "after_crash": {
+        "history": [],
+        "pending_discard": false,
+        "root_state": "published"
+      },
+      "blocked": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "error": "Veröffentlichter Online-Ordner wurde geändert / Published cloud folder changed",
+        "persisted_discard": true,
+        "title": "Move · qa-cloud27-tree · Cancellation pending · verification required",
+        "confirmed_original_operation_id": false
+      },
+      "explicit_retry": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud27-tree · Completed",
+        "confirmed_original_operation_id": true
+      },
+      "undo_restored_provider_ids_and_sha256": true,
+      "empty_recovery_directories_after_undo": 0
+    },
+    "dropbox-target": {
+      "variant": "target",
+      "direction": [
+        "dropbox",
+        "drive"
+      ],
+      "product": "f60c8cd",
+      "source_and_replacement_kept_during_check": true,
+      "checked_published_and_backup_ids": true,
+      "distinct_id_equal_bytes": true,
+      "after_crash": {
+        "history": [],
+        "pending_discard": false,
+        "root_state": "published"
+      },
+      "blocked": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "error": "Veröffentlichter Online-Ordner wurde geändert / Published cloud folder changed",
+        "persisted_discard": true,
+        "title": "Move · qa-cloud27-tree · Cancellation pending · verification required",
+        "confirmed_original_operation_id": false
+      },
+      "explicit_retry": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud27-tree · Completed",
+        "confirmed_original_operation_id": true
+      },
+      "undo_restored_provider_ids_and_sha256": true
+    },
+    "dropbox-missing": {
+      "variant": "missing",
+      "direction": [
+        "dropbox",
+        "drive"
+      ],
+      "product": "f60c8cd",
+      "source_and_replacement_kept_during_check": true,
+      "checked_published_and_backup_ids": true,
+      "distinct_id_equal_bytes": false,
+      "after_crash": {
+        "history": [],
+        "pending_discard": false,
+        "root_state": "published"
+      },
+      "blocked": {
+        "card": "blocked",
+        "pending_jobs": 1,
+        "records": [],
+        "error": "Veröffentlichter Online-Ordner wurde geändert / Published cloud folder changed",
+        "persisted_discard": true,
+        "title": "Move · qa-cloud27-tree · Cancellation pending · verification required",
+        "confirmed_original_operation_id": false
+      },
+      "explicit_retry": {
+        "card": "complete",
+        "pending_jobs": 0,
+        "records": [
+          {
+            "label": "copy",
+            "kinds": [
+              "copy"
+            ],
+            "undo_proved": [
+              true
+            ]
+          }
+        ],
+        "error": "",
+        "persisted_discard": false,
+        "title": "Copy · qa-cloud27-tree · Completed",
+        "confirmed_original_operation_id": true
+      },
+      "undo_restored_provider_ids_and_sha256": true
+    }
+  },
+  "screenshots": {
+    "drive-prepublish": {
+      "blocked": "reg-cloud-27-interrupted-cloud-replace-f60c8cd-drive-prepublish-blocked.png",
+      "completed": "reg-cloud-27-interrupted-cloud-replace-f60c8cd-drive-prepublish-completed.png"
+    },
+    "drive-backup": {
+      "blocked": "reg-cloud-27-interrupted-cloud-replace-f60c8cd-drive-backup-blocked.png",
+      "completed": "reg-cloud-27-interrupted-cloud-replace-f60c8cd-drive-backup-completed.png"
+    },
+    "dropbox-target": {
+      "blocked": "reg-cloud-27-interrupted-cloud-replace-f60c8cd-dropbox-target-blocked.png",
+      "completed": "reg-cloud-27-interrupted-cloud-replace-f60c8cd-dropbox-target-completed.png"
+    },
+    "dropbox-missing": {
+      "blocked": "reg-cloud-27-interrupted-cloud-replace-f60c8cd-dropbox-missing-blocked.png",
+      "completed": "reg-cloud-27-interrupted-cloud-replace-f60c8cd-dropbox-missing-completed.png"
+    }
+  },
+  "verification": "Native Windows Qt from the packaged code, independently verified provider IDs, SHA-256 and folder members. The unpacked executable separately passed Windows startup, TLS and GUI copy smoke checks.",
+  "expected": "Stale object or missing published target retains cancellation verification. An exact staged folder with an exact previous version and no public destination remains eligible for explicit Move continuation.",
+  "automated_tests_passed": 54,
+  "live_variants_pending": []
+}
