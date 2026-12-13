@@ -1096,15 +1096,23 @@ final class DesktopBridge: NSObject, DesktopBridgeProtocol, @unchecked Sendable 
 #if DEBUG
                 traceStage = "backend-command"
 #endif
-                let data = try self.cloudRunner.run(binary, arguments, id: requestID,
-                    timeout: downloading || ["upload", "copy", "rename"].contains(operation) ? 900 : 60)
+                func runCommand() throws -> Data {
+                    try self.cloudRunner.run(binary, arguments, id: requestID,
+                        timeout: downloading || ["upload", "copy", "rename"].contains(operation) ? 900 : 60)
+                }
+                let data: Data
+                if let lease, operation == "list" || operation == "stat" {
+                    data = try lease.retryRejectedRead(check: { try self.cloudRunner.check(requestID) }, read: runCommand)
+                } else {
+                    data = try runCommand()
+                }
 #if DEBUG
                 traceStage = "configuration-commit"
 #endif
                 try lease?.commit()
                 DispatchQueue.main.async { completion(data, nil) }
             } catch {
-                var failure = error
+                var failure = CloudProviderErrors.savedSessionRecovery(error, renewable: lease?.hasRenewableOAuthCredential == true)
                 // A failed request may still have legitimately rotated its
                 // refresh token. Preserve that rotation only with the same pin.
                 do { try lease?.commit() } catch { failure = error }

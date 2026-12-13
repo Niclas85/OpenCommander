@@ -88,6 +88,67 @@ do {
 do { let lease = try CloudConfigurationLease(profile, root: pins); require(lease.identity == anchor, "own token rotation changes account pin") }
 print("PASS private child snapshot, legitimate token rotation and persistent stable account identity")
 
+let renewableSource = directory.appendingPathComponent("renewable.conf")
+let renewable = CloudConnection(name: "Saved Google connection", kind: "drive", remote: "test",
+                                configPath: renewableSource.path)
+func renewableConfiguration(access: String, refresh: String?, expiry: String) throws -> Data {
+    var token = ["access_token": access, "expiry": expiry]
+    token["refresh_token"] = refresh
+    let json = String(decoding: try JSONSerialization.data(withJSONObject: token, options: [.sortedKeys]), as: UTF8.self)
+    return Data("[test]\r\ntype = drive\r\ntoken = \(json)\r\n[other]\r\ntype = drive\r\ntoken = {\"access_token\":\"SYNTHETIC_OTHER\"}\r\n".utf8)
+}
+let seeded = try renewableConfiguration(access: "stale-access", refresh: "saved-grant", expiry: "2099-01-01T00:00:00Z")
+let rotatedConfiguration = try renewableConfiguration(access: "new-access", refresh: "new-grant", expiry: "2099-01-02T00:00:00Z")
+try seeded.write(to: renewableSource)
+require(chmod(renewableSource.path, 0o600) == 0, "renewable config permissions")
+let rejectedAccess = CloudProviderErrors.savedSessionFailure(Data("googleapi: Error 401: Invalid Credentials".utf8))
+let rejectedRefresh = CloudProviderErrors.savedSessionFailure(Data(#"oauth2: "invalid_grant" "Token has been expired or revoked.""#.utf8))
+var renewableAnchor = ""
+do {
+    let lease = try CloudConfigurationLease(renewable, root: pins)
+    renewableAnchor = lease.identity
+    let snapshot = URL(fileURLWithPath: lease.profile.configPath)
+    var attempts = 0
+    let listed = try lease.retryRejectedRead(check: {}) {
+        attempts += 1
+        if attempts == 1 { throw rejectedAccess }
+        let bytes = try Data(contentsOf: snapshot)
+        let sections = try CloudConfigurationValidator.selectedSection(bytes, profile: renewable)
+        let token = sections["token"] ?? ""
+        require(token.contains("1970-01-02") && token.contains("saved-grant"), "retry must expire only the saved access token")
+        require(try Data(contentsOf: renewableSource) == seeded, "artificial expiry escaped the snapshot")
+        try rotatedConfiguration.write(to: snapshot)
+        return ["test file"]
+    }
+    require(attempts == 2 && listed == ["test file"], "read must retry once after access token rejection")
+    try lease.commit()
+}
+do {
+    let lease = try CloudConfigurationLease(renewable, root: pins)
+    let persisted = try Data(contentsOf: renewableSource)
+    require(lease.identity == renewableAnchor && persisted == rotatedConfiguration,
+            "a new lease must find the rotated credential under the same binding")
+    let snapshot = URL(fileURLWithPath: lease.profile.configPath)
+    var attempts = 0
+    do {
+        let _: [String] = try lease.retryRejectedRead(check: {}) {
+            attempts += 1
+            throw attempts == 1 ? rejectedAccess : rejectedRefresh
+        }
+        fatalError("revoked access was accepted")
+    } catch {
+        require(!CloudProviderErrors.rejectedAccessToken(error), "refresh rejection must request real reauthentication")
+    }
+    let restored = try Data(contentsOf: snapshot)
+    require(attempts == 2 && restored == rotatedConfiguration, "failed renewal must remove the artificial expiry")
+    try lease.commit()
+    let accessOnly = try renewableConfiguration(access: "new-short-lived", refresh: nil, expiry: "2099-01-03T00:00:00Z")
+    try accessOnly.write(to: snapshot)
+    rejects { try lease.commit() }
+    require(try Data(contentsOf: renewableSource) == rotatedConfiguration, "access-only response must not erase the saved credential")
+}
+print("PASS stale access renewal, restart uses the rotated credential, and revoked or dropped refresh cannot overwrite the saved grant")
+
 let parallelProfiles = try (0..<4).map { index in
     let config = directory.appendingPathComponent("parallel-\(index).conf")
     try configuration("SYNTHETIC_PARALLEL_\(index)").write(to: config)

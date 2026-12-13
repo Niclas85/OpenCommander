@@ -1986,6 +1986,33 @@ enum CloudProviderErrors {
         options: [.anchorsMatchLines])
 
     static let sharingMayRemainKey = "OpenCommanderSharingMayRemain"
+    private static let accessTokenRejectedKey = "OpenCommanderAccessTokenRejected"
+    private static let refreshTokenRejection = try! NSRegularExpression(
+        pattern: #"(?:^|:[ \t]+|"(?:error|error_summary|\.tag)"[ \t]*:[ \t]*)"?(?:invalid_grant|invalid_refresh_token|expired_refresh_token)(?=$|[/\s"',}])"#,
+        options: [.anchorsMatchLines])
+
+    // An authorization error from a file request can concern only the short-lived
+    // access token. The refresh endpoint has to reject the grant to demand a login.
+    static func savedSessionFailure(_ data: Data) -> NSError {
+        let text = String(decoding: data.prefix(16 * 1024), as: UTF8.self).lowercased()
+        let failure = CloudConnection.failure("cloud_session_expired")
+        guard refreshTokenRejection.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) == nil else {
+            return failure
+        }
+        var info = failure.userInfo
+        info[accessTokenRejectedKey] = true
+        return NSError(domain: failure.domain, code: failure.code, userInfo: info)
+    }
+
+    static func rejectedAccessToken(_ error: Error) -> Bool {
+        (error as NSError).userInfo[accessTokenRejectedKey] as? Bool == true
+    }
+
+    static func savedSessionRecovery(_ error: Error, renewable: Bool) -> Error {
+        guard renewable, rejectedAccessToken(error) else { return error }
+        return temporary("cloud_temporarily_unavailable")
+    }
+
     private static let httpStatus = try! NSRegularExpression(
         pattern: #"\b(?:http(?:/[0-9.]+)?(?:\s+status(?:\s+code)?)?|(?:status|error)(?:[ _-]?code)?)["':=\s]+(401|429|500|502|503|504)\b"#)
     private static let appleSessionRefusal = try! NSRegularExpression(
@@ -2089,6 +2116,7 @@ enum CloudProviderErrors {
         }
         if statuses.contains("401") || dropboxAuthorization.firstMatch(in: text, range: diagnosticRange) != nil ||
             unauthorizedDiagnostic.firstMatch(in: text, range: diagnosticRange) != nil ||
+            refreshTokenRejection.firstMatch(in: text, range: diagnosticRange) != nil ||
             ["invalid_grant", "token expired", "invalid credentials", "invalid session", "couldn't decrypt password"].contains(where: text.contains) {
             return CloudConnection.failure("cloud_login_incomplete")
         }

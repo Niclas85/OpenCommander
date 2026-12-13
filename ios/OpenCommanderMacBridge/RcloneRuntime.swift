@@ -145,7 +145,7 @@ final class RcloneProcessRunner {
             let data = errorOutput.data
             let classified = CloudProviderErrors.classify(data)
             let failure = classified.localizedDescription == "cloud_login_incomplete"
-                ? CloudConnection.failure("cloud_session_expired")
+                ? CloudProviderErrors.savedSessionFailure(data)
                 : classified
 #if DEBUG
             if CommanderRuntimeHooks.isMacUITestHost,

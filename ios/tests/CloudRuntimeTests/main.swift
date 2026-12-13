@@ -904,6 +904,21 @@ for (setupKind, expected) in authorizationContexts {
     }
 }
 print("PASS a rejected saved session directs users to sign in again without changing setup validation")
+
+for (diagnostic, isAccessOnly) in [
+    ("googleapi: Error 401: Invalid Credentials", true),
+    ("Failed to lsjson: invalid_access_token/...", true),
+    (#"oauth2: cannot fetch token: 400 Bad Request Response: {"error":"invalid_grant"}"#, false),
+    ("oauth2: invalid_grant", false),
+] {
+    let failure = CloudProviderErrors.savedSessionFailure(Data(diagnostic.utf8))
+    require(CloudProviderErrors.rejectedAccessToken(failure) == isAccessOnly, "wrong credential recovery classification")
+    require((CloudProviderErrors.cooldown(CloudProviderErrors.savedSessionRecovery(failure, renewable: true)) != nil) == isAccessOnly,
+            "a saved renewable login must survive an access-only error")
+    require(CloudProviderErrors.cooldown(CloudProviderErrors.savedSessionRecovery(failure, renewable: false)) == nil,
+            "a legacy non-renewable session must still offer sign-in")
+}
+print("PASS runtime distinguishes a rejected access token from explicit revocation of a saved login")
 let unauthorizedFilename = "ERROR : Unauthorized report.txt: Failed to copy: couldn't copy from /own/Unauthorized report.txt: errno -1"
 let pathFailure = CloudProviderErrors.classify(Data(unauthorizedFilename.utf8))
 require(pathFailure.localizedDescription == "cloud_request_failed", "an Unauthorized filename was mistaken for an account error")

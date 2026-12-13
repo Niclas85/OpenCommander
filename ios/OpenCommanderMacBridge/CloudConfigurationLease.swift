@@ -274,6 +274,61 @@ final class CloudConfigurationLease {
         guard before == after, let text = current[original.remote]?["token"], let data = text.data(using: .utf8) else { throw CloudConnection.failure("cloud_invalid") }
         return CloudStorageAccessTokenPolicy.needsRefresh(data, at: now)
     }
+    var hasRenewableOAuthCredential: Bool {
+        guard ["drive", "dropbox", "onedrive"].contains(original.kind) else { return false }
+        return Self.hasRefreshToken(sections[original.remote]?["token"])
+    }
+
+    private static func hasRefreshToken(_ value: String?) -> Bool {
+        guard let value, let token = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any],
+              let refresh = token["refresh_token"] as? String else { return false }
+        return !refresh.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Retry a read once with an expired access token in the private snapshot.
+    /// rclone refreshes it using the saved grant before contacting the file API.
+    func retryRejectedRead<T>(check: () throws -> Void, read: () throws -> T) throws -> T {
+        do { return try read() }
+        catch {
+            guard hasRenewableOAuthCredential, CloudProviderErrors.rejectedAccessToken(error) else { throw error }
+            try check()
+            try checkSource()
+            let snapshot = URL(fileURLWithPath: profile.configPath)
+            let before = try Self.read(snapshot.path, limit: 1024 * 1024)
+            let section = try CloudConfigurationValidator.selectedSection(before, profile: original)
+            // If rclone already changed the token in this request, keep that
+            // result and let the next request start with the new credential.
+            guard let token = section["token"], token == sections[original.remote]?["token"],
+                  let text = String(data: before, encoding: .utf8),
+                  var fields = try JSONSerialization.jsonObject(with: Data(token.utf8)) as? [String: Any] else { throw error }
+            fields["expiry"] = "1970-01-02T00:00:00Z"
+            let expired = String(decoding: try JSONSerialization.data(withJSONObject: fields), as: UTF8.self)
+            var inRemote = false
+            var tokenLine: Range<String.Index>?
+            text.enumerateSubstrings(in: text.startIndex..<text.endIndex, options: .byLines) { line, range, _, stop in
+                let line = line?.trimmingCharacters(in: .whitespaces) ?? ""
+                if line.hasPrefix("["), line.hasSuffix("]") {
+                    inRemote = line.dropFirst().dropLast().trimmingCharacters(in: .whitespaces) == self.original.remote
+                } else if inRemote, let separator = line.firstIndex(of: "="),
+                          line[..<separator].trimmingCharacters(in: .whitespaces) == "token" {
+                    tokenLine = range
+                    stop = true
+                }
+            }
+            guard let tokenLine else { throw error }
+            var forced = text
+            forced.replaceSubrange(tokenLine, with: "token = " + expired)
+            let forcedBytes = Data(forced.utf8)
+            try Self.atomic(forcedBytes, at: snapshot)
+            let result = Result { try read() }
+            // The artificial expiry must never be published as a real rotation.
+            if try Self.read(snapshot.path, limit: 1024 * 1024) == forcedBytes {
+                try Self.atomic(before, at: snapshot)
+            }
+            return try result.get()
+        }
+    }
+
     /// Token stays inside the native bridge. Only a credential-free provider
     /// root is returned; this never refreshes or writes an OAuth credential.
     func googleStorageRoot(get: (String, String, [URLQueryItem]) throws -> Data,
@@ -482,11 +537,15 @@ final class CloudConfigurationLease {
         try checkSource()
         let updated = try Self.read(profile.configPath, limit: 1024 * 1024)
         try CloudConfigurationValidator.validate(updated, profile: original)
-        var before = sections, after = try Self.parse(updated)
+        let updatedSections = try Self.parse(updated)
+        if hasRenewableOAuthCredential, !Self.hasRefreshToken(updatedSections[original.remote]?["token"]) {
+            throw CloudProviderErrors.temporary("cloud_temporarily_unavailable")
+        }
+        var before = sections, after = updatedSections
         let mutable: Set<String> = original.kind == "iclouddrive" ? ["cookies", "trust_token"] : ["token"]
         for key in mutable { before[original.remote]?.removeValue(forKey: key); after[original.remote]?.removeValue(forKey: key) }
         guard before == after else { throw CloudConnection.failure("cloud_config_changed") }
-        let digest = try Self.selectedDigest(Self.parse(updated)[original.remote] ?? [:])
+        let digest = try Self.selectedDigest(updatedSections[original.remote] ?? [:])
         if digest == pin.digest { return } // Ignore harmless formatting changes.
         pin.pending = digest
         try Self.atomic(try JSONEncoder().encode(pin), at: pinURL)
