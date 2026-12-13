@@ -58,8 +58,8 @@ def click(area, *, repeat=1, modifier=None):
             command('xdotool', 'keyup', modifier)
 
 
-def visible_file(name):
-    return control(name, side='left', role=pyatspi.ROLE_TABLE_CELL)
+def visible_file(name, side='left'):
+    return control(name, side=side, role=pyatspi.ROLE_TABLE_CELL)
 
 
 def open_folder(folder):
@@ -232,6 +232,116 @@ def launch_folder(observation, program, profile, env, source, destination):
     navigate_to(source)
 
 
+def independent_panes(observation, root):
+    left, right = root / 'Left choice', root / 'Right choice'
+    left.mkdir()
+    right.mkdir()
+    (left / 'Left only.txt').write_bytes(b'from the left pane\n')
+    (right / 'Right only.txt').write_bytes(b'from the right pane\n')
+    original_left, original_right = manifest(left), manifest(right)
+    navigate_to(left)
+    navigate_to(right, 'right')
+    expect_path(left)
+    click(visible_file('Right only.txt', 'right')[1])
+    control('RIGHT  •  ACTIVE', side='right')
+    key('F5')
+    until('right selection copied to the left', lambda: manifest(left) == original_left | original_right)
+    assert manifest(right) == original_right
+    click(visible_file('Left only.txt')[1])
+    control('LEFT  •  ACTIVE', side='left')
+    key('F5')
+    until('left selection copied to the right', lambda: manifest(right) == original_left | original_right)
+    expect_path(left)
+    expect_path(right, 'right')
+    observation.update(left_before=original_left, right_before=original_right,
+                       left_after=manifest(left), right_after=manifest(right))
+
+
+def select_filtered(observation, root):
+    left, right = root / 'Selection', root / 'Filtered target'
+    left.mkdir()
+    right.mkdir()
+    names = ['A-pick.txt', 'B-other.txt', 'C-pick.txt', 'D-other.txt']
+    for name in names:
+        (left / name).write_bytes(name.encode())
+    navigate_to(left)
+    navigate_to(right, 'right')
+
+    def selected(expected):
+        def verify():
+            picked = {name for name in names if any(node.getState().contains(pyatspi.STATE_SELECTED)
+                      for node, _ in matching(name, side='left', role=pyatspi.ROLE_TABLE_CELL))}
+            return picked == set(expected)
+        until(f'selection {expected}', verify)
+
+    click(visible_file(names[0])[1])
+    selected(names[:1])
+    click(visible_file(names[2])[1], modifier='Control_L')
+    selected(names[::2])
+    click(visible_file(names[0])[1])
+    click(visible_file(names[2])[1], modifier='Shift_L')
+    selected(names[:3])
+    key('ctrl+a')
+    selected(names)
+    click(control('Filter files in this folder', side='left')[1])
+    command('xdotool', 'type', '--clearmodifiers', 'pick')
+    until('filter excludes other files', lambda: not matching(names[1], side='left', role=pyatspi.ROLE_TABLE_CELL))
+    click(visible_file(names[0])[1])
+    key('ctrl+a')
+    selected(names[::2])
+    before = manifest(left)
+    expected = {name: before[name] for name in names[::2]}
+    key('F5')
+    until('only intended files were copied', lambda: manifest(right) == expected)
+    assert manifest(left) == before
+    observation.update(source_before=before, source_after=manifest(left), destination_before={},
+                       destination_after=manifest(right), selection_modes=['single', 'Ctrl', 'Shift', 'Ctrl+A', 'filtered Ctrl+A'])
+
+
+def submit_name(dialog, value):
+    until(f'{dialog} dialog', lambda: window(f'^{dialog}$'))
+    # X clipboard transfer also tests real Unicode input with the runner's US keymap.
+    subprocess.run(['xclip', '-selection', 'clipboard'], input=value.encode(),
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5, check=True)
+    key('ctrl+a')
+    key('ctrl+v')
+    key('Return')
+    until(f'{dialog} dismissed', lambda: not window(f'^{dialog}$'))
+
+
+def rename_and_create(observation, root):
+    folder = root / 'File operations'
+    folder.mkdir()
+    name, renamed, conflict = 'Before.txt', 'Grüße 日本語.txt', 'Occupied.txt'
+    (folder / name).write_bytes(b'file to rename\n')
+    (folder / conflict).write_bytes(b'do not replace\n')
+    before = manifest(folder)
+    navigate_to(folder)
+    click(visible_file(name)[1])
+    key('F2')
+    submit_name('Rename', renamed)
+    expected = {renamed: before[name], conflict: before[conflict]}
+    until('Unicode rename on disk', lambda: manifest(folder) == expected)
+    visible_file(renamed)
+    errors = []
+    for invalid, message in (
+        (conflict, 'An item already exists at the destination. Existing data will not be replaced.'),
+        ('../escape.txt', 'Invalid name'),
+    ):
+        click(visible_file(renamed)[1])
+        key('F2')
+        submit_name('Rename', invalid)
+        control(message)
+        assert manifest(folder) == expected and not (root / 'escape.txt').exists()
+        errors.append(message)
+    key('ctrl+shift+n')
+    submit_name('New folder', 'Neuer Ordner É')
+    expected['Neuer Ordner É'] = 'directory'
+    until('new folder on disk', lambda: manifest(folder) == expected)
+    visible_file('Neuer Ordner É')
+    observation.update(before=before, after=manifest(folder), rejected=errors)
+
+
 def exercise(program, output, report):
     with tempfile.TemporaryDirectory(prefix='OpenCommander local X11 ') as tmp, ExitStack() as stack:
         root = Path(tmp)
@@ -280,6 +390,9 @@ def exercise(program, output, report):
                                     ('Cross mount folder', 'Cross mount file.txt'), True, output)
 
             record(report, 'FILE-02 cross filesystem', cross_filesystem_move)
+            record(report, 'NAV-01', lambda row: independent_panes(row, root))
+            record(report, 'NAV-07', lambda row: select_filtered(row, root))
+            record(report, 'FILE-08', lambda row: rename_and_create(row, root))
         finally:
             capture = output / 'opencommander-window.png'
             command('import', '-window', identifier, str(capture), check=False)

@@ -223,18 +223,36 @@ def verify_cancelled_drag(report, label, source, destination, gesture):
         observation.update(source_after=manifest(source), destination_after=manifest(destination))
 
 
-def exercise_hover_and_scroll(report, thunar_id, icon_view, thunar, right, hover):
+def exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar, right, hover):
     app = 'opencommander'
-    command('xdotool', 'windowactivate', '--sync', thunar_id)
-    source = select_thunar_icon('Export.txt', icon_view)
+
+    def export_source():
+        command('xdotool', 'windowactivate', '--sync', thunar_id)
+        return select_thunar_icon('Export.txt', icon_view)
 
     def tree_hover():
-        folder = bounds(app, hover.name, role=pyatspi.ROLE_TREE_ITEM)
-        target = folder.x + min(50, folder.width // 2), folder.y + folder.height // 2
+        # Visiting a sibling brings the right pane's ancestry into view
+        # without expanding the folder the drag is supposed to reveal.
+        command('xdotool', 'windowactivate', '--sync', commander_id)
+        mouse(point(app, 'Start hover'))
+        command('xdotool', 'click', '--repeat', '2', '1')
+        bounds(app, 'Sibling file.txt', role=pyatspi.ROLE_TABLE_CELL)
+        command('xdotool', 'key', 'alt+Up')
+        bounds(app, 'Target.txt', role=pyatspi.ROLE_TABLE_CELL)
+        tables = list(visible_components(app, role=pyatspi.ROLE_TABLE))
+        assert len(tables) >= 2, 'Could not locate both file tables'
+        right_table_x = max(area.x for area in tables)
+
+        def tree_row(name):
+            return next((area for area in visible_components(app, name=name)
+                         if right_table_x - 200 <= area.x < right_table_x), None)
+
+        folder = until('hover folder in the right tree', lambda: tree_row(hover.name))
+        target = folder.x + min(36, folder.width // 2), folder.y + folder.height // 2
         reveal = 'Revealed by hover'
-        assert not list(visible_components(app, name=reveal, role=pyatspi.ROLE_TREE_ITEM))
-        drag(source, target, 'Control_L', cancel=True, inspect_target=lambda:
-             bounds(app, reveal, role=pyatspi.ROLE_TREE_ITEM))
+        assert tree_row(reveal) is None
+        drag(export_source(), target, 'Control_L', cancel=True, inspect_target=lambda:
+             until('child revealed by holding the drag over its parent', lambda: tree_row(reveal)))
 
     verify_cancelled_drag(report, 'Thunar → tree folder hover and Escape', thunar, hover, tree_hover)
 
@@ -249,7 +267,7 @@ def exercise_hover_and_scroll(report, thunar_id, icon_view, thunar, right, hover
         assert len(tables) >= 2, 'Could not locate both file tables'
         table = max(tables, key=lambda area: area.x)
         bottom = table.x + table.width // 2, table.y + table.height - 14
-        drag(source, bottom, 'Control_L', cancel=True, inspect_target=lambda:
+        drag(export_source(), bottom, 'Control_L', cancel=True, inspect_target=lambda:
              bounds(app, last, role=pyatspi.ROLE_TABLE_CELL))
 
     verify_cancelled_drag(report, 'Thunar → file table edge scroll and Escape', thunar, right, autoscroll)
@@ -280,6 +298,9 @@ def exercise(program, output, report):
             folder.mkdir()
         hover = right / 'Hover here'
         (hover / 'Revealed by hover').mkdir(parents=True)
+        sibling = right / 'Start hover'
+        sibling.mkdir()
+        (sibling / 'Sibling file.txt').write_bytes(b'known sibling\n')
         (profile / 'settings.ini').write_text('[General]\ndefault_manager_prompted=true\n', encoding='utf-8')
         for folder, name, content in (
             (thunar, 'Alpha.txt', b'first Thunar fixture\n'),
@@ -326,7 +347,7 @@ def exercise(program, output, report):
             verify_transfer(report, 'OpenCommander → Thunar', left, thunar, ('Export.txt',),
                             lambda: drag(point('opencommander', 'Export.txt'), thunar_target, 'Control_L'))
             if (thunar / 'Export.txt').is_file():
-                exercise_hover_and_scroll(report, thunar_id, icon_view, thunar, right, hover)
+                exercise_hover_and_scroll(report, commander_id, thunar_id, icon_view, thunar, right, hover)
             report['result'] = 'passed' if all(case['result'] == 'passed' for case in report['cases']) else 'failed'
         finally:
             capture = output / 'opencommander-window.png'
