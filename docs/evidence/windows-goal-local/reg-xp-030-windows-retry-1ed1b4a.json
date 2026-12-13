@@ -1,0 +1,90 @@
+{
+  "commit": "1ed1b4a",
+  "exe_sha256": "263c56a056a8fe75d893895f0e2feb47d98e29cbfb00c598c4400a3f8c4424ee",
+  "environment": "Native Windows Qt. Product modules matched compiled code in the packaged EXE. Isolated fake provider subprocess per request.",
+  "timing": "Retry spacing from the parent Windows monotonic clock; each child also read the same system clock.",
+  "tests": [
+    {
+      "service": "drive",
+      "http_status": 503,
+      "warning": "Cloud-Verbindung vor\u00fcbergehend unterbrochen. Erneut laden. / Temporary cloud connection error \u00b7 Erneuter Versuch in 10 s / Retrying",
+      "cold_entries": 0,
+      "provider_error_processes": 3,
+      "retry_intervals_parent_seconds": [
+        2.203,
+        4.266
+      ],
+      "provider_child_pids": [
+        69896,
+        40988,
+        59620,
+        72664
+      ],
+      "child_ticks_relative_to_parent": [
+        0.156,
+        0.172,
+        0.156,
+        0.156
+      ],
+      "inactive_seconds": 32.109,
+      "inactive_requests": 0,
+      "reopened_requests": 1,
+      "reopened_files": [
+        "Recovered.txt"
+      ],
+      "unaffected_local_pane": true,
+      "screenshots": [
+        {
+          "path_local": "build/qa-compact-row-1ed1b4a/reg-xp-030-drive-cold-error.png",
+          "sha256": "2ca123342ccfb172aa4266aaea13d626f813fb9858a117d4cf7d61896b71c25d"
+        },
+        {
+          "path_local": "build/qa-compact-row-1ed1b4a/reg-xp-030-drive-reopened.png",
+          "sha256": "0a823e551c042643d8adac679157c5b414034c97584fd1a5275d50f9098c731a"
+        }
+      ],
+      "closed_test_window": true
+    },
+    {
+      "service": "iclouddrive",
+      "http_status": 429,
+      "warning": "Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly \u00b7 Erneuter Versuch in 10 s / Retrying",
+      "cold_entries": 0,
+      "provider_error_processes": 3,
+      "retry_intervals_parent_seconds": [
+        2.782,
+        4.515
+      ],
+      "provider_child_pids": [
+        32412,
+        71656,
+        74364,
+        74500
+      ],
+      "child_ticks_relative_to_parent": [
+        0.141,
+        0.187,
+        0.157,
+        0.14
+      ],
+      "inactive_seconds": 33.688,
+      "inactive_requests": 0,
+      "reopened_requests": 1,
+      "reopened_files": [
+        "Recovered.txt"
+      ],
+      "unaffected_local_pane": true,
+      "screenshots": [
+        {
+          "path_local": "build/qa-compact-row-1ed1b4a/reg-xp-030-iclouddrive-cold-error.png",
+          "sha256": "32d1e4f300bcedd17647bb649bf207d937f1810914b93194e2c3fecd217da284"
+        },
+        {
+          "path_local": "build/qa-compact-row-1ed1b4a/reg-xp-030-iclouddrive-reopened.png",
+          "sha256": "f9306f89ef066b6c753ea19d800acd73852f1c32c21dc386ad8c2a77bf032f87"
+        }
+      ],
+      "closed_test_window": true
+    }
+  ]
+}
