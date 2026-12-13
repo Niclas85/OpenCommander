@@ -1,0 +1,146 @@
+{
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "1ed1b4a",
+  "before": {
+    "product_commit": "011efcf",
+    "backend": "Windows Qt desktop backend",
+    "scale_percent": 100,
+    "variant": "English dark and German light, active filename filter and wrapped status text, expanded transfers and docked history",
+    "requested_window_sizes": [
+      [
+        560,
+        400
+      ],
+      [
+        690,
+        450
+      ],
+      [
+        790,
+        520
+      ],
+      [
+        1000,
+        660
+      ],
+      [
+        1100,
+        700
+      ]
+    ],
+    "measurements": 48,
+    "failed": 48,
+    "row_height_px": [
+      52
+    ],
+    "min_file_viewport_px": 25,
+    "min_visible_row_after_scroll_px": 25,
+    "raw_local": "build/qa-history-durable-011efcf/compact-real-wrapped-1.json"
+  },
+  "after": {
+    "backend": "Windows Qt desktop backend",
+    "scale_percent": 100,
+    "variant": "English dark and German light, active filename filter and wrapped status text, expanded transfers and docked history",
+    "requested_window_sizes": [
+      [
+        560,
+        400
+      ],
+      [
+        690,
+        450
+      ],
+      [
+        790,
+        520
+      ],
+      [
+        1000,
+        660
+      ],
+      [
+        1100,
+        700
+      ]
+    ],
+    "measurements": 48,
+    "failed": 0,
+    "row_height_px": [
+      52
+    ],
+    "min_file_viewport_px": 64,
+    "min_visible_row_after_scroll_px": 52,
+    "raw_local": "build/qa-history-durable-011efcf/compact-fixed-wrapped-1.json"
+  },
+  "targeted_tests": [
+    {
+      "junit_local": "build/qa-history-durable-011efcf/compact-row-final-1.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "scale_percent": 100
+    },
+    {
+      "junit_local": "build/qa-history-durable-011efcf/compact-row-final-1.5.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "scale_percent": 150
+    },
+    {
+      "junit_local": "build/qa-history-durable-011efcf/compact-row-final-2.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "scale_percent": 200
+    }
+  ],
+  "preceding_ui_module_run": {
+    "source_before_fix": true,
+    "junit_local": "build/qa-history-durable-011efcf/ui-module-recheck.xml",
+    "tests": 281,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 6
+  },
+  "actual_packaged_windows_app": [
+    {
+      "path_local": "build/qa-compact-row-1ed1b4a/interactive-en-dark-100.jpeg",
+      "sha256": "1b5ec1cac15ea25bf642d98c25e137a6ebedf232a10ad05e54eac1794832b9b1",
+      "language": "en",
+      "scale_percent": 100,
+      "theme": "dark",
+      "observed": "Both file lists reached by scrolling while the transfer queue and docked history stayed open. Clicking Test-0.txt then pressing Down selected Test-1.txt.",
+      "test_app_closed": true
+    },
+    {
+      "path_local": "build/qa-compact-row-1ed1b4a/interactive-de-light-150.jpeg",
+      "sha256": "95a828152ca20cee50124673ebafe18c728f2ffcec4df3ee665d964721080ec0",
+      "language": "de",
+      "scale_percent": 150,
+      "theme": "light",
+      "observed": "Both file lists reached by scrolling while the transfer queue and docked history stayed open. Clicking Test-0.txt then pressing Down selected Test-1.txt.",
+      "test_app_closed": true
+    }
+  ],
+  "package": {
+    "commit": "1ed1b4a",
+    "files": 677,
+    "zip_sha256": "3dd64250732d871e466947a5486e69775b77b7b9a6bf923c07bcccea23a2157a",
+    "zip_bytes": 115382254,
+    "exe_sha256": "263c56a056a8fe75d893895f0e2feb47d98e29cbfb00c598c4400a3f8c4424ee",
+    "manifest_sha256": "578ebf24bd09b19d8610a0075bb36bb2dabc285b6a9b7ab4805895a5a684458d",
+    "file_local": "build/qa-compact-row-1ed1b4a/artifacts/OpenCommander-windows-x64.zip",
+    "smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    }
+  }
+}

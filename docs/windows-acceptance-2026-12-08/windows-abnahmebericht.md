@@ -1,6 +1,6 @@
 # Windows-Abnahme · 8. Dezember 2026
 
-Geprüftes Paket **Windows 0.3.25rc13 x64**, Produktcommit `011efcf`. Die 677 ZIP-Dateien entsprechen dem SHA-256-Manifest. Die ZIP-Prüfsumme lautet `55b5f924b2e7f1b2c379c21ea8e3b64fbcb7fb053d850566810e545f9389335d`. [Windows-x64-ZIP](../../build/qa-history-durable-011efcf/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-history-durable-011efcf/artifacts/SHA256SUMS) · [Prüflauf im korrigierten Paket](../evidence/windows-goal-local/reg-xp-136-windows-history-lock-011efcf.json)
+Geprüftes Paket **Windows 0.3.25rc13 x64**, Produktcommit `1ed1b4a`. Die 677 ZIP-Dateien entsprechen dem SHA-256-Manifest. Die ZIP-Prüfsumme lautet `3dd64250732d871e466947a5486e69775b77b7b9a6bf923c07bcccea23a2157a`. [Windows-x64-ZIP](../../build/qa-compact-row-1ed1b4a/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-compact-row-1ed1b4a/artifacts/SHA256SUMS) · [Prüflauf im korrigierten Paket](../evidence/windows-goal-local/prop-06-windows-compact-wrapped-text-1ed1b4a.json)
 
 Die laufende Fallmatrix weist **127 bestandene und 31 blockierte Fälle** aus. Von 300 historischen Regressionen sind **125 bestanden, 45 teilweise belegt, 8 blockiert, 121 ungeprüft und 1 nicht zutreffend**. Im separaten Build-708-Nachtrag sind **7 bestanden, 6 teilweise belegt und 1 blockiert**. Die Matrizen nennen den pro Fall tatsächlich geprüften Build. [Fallmatrix](windows-acceptance-cases.csv) · [Mac-Regressionen](windows-mac-regressions-nachtest.csv) · [Build-708-Varianten](windows-build-708-varianten.csv)
 
@@ -846,3 +846,9 @@ Bei einer echten Windows-Dateisperre löschte der bisherige Code den gespeichert
 ### Vollständiger Windows-Testlauf d9d36bc
 
 1044 Tests bestanden, einer schlug fehl, 14 wurden übersprungen. Alle vier Prüfungen zum Freigabeabbruch bestanden mit der neuen Testabgrenzung. Im kleinen Fenster mit geöffneter Historie und Transferleiste blieben in einem Test 33 Pixel für eine 52 Pixel hohe Dateizeile. Der isolierte Nachlauf mit 011efcf bestand. Ursache und sichtbarer Windows-Nachtest für den Befund im Gesamtlauf bleiben offen. [JUnit-Auswertung](../evidence/windows-goal-local/windows-canonical-suite-d9d36bc.json)
+
+### PROP-06 und PROP-07 – Nachtest mit Filter und umgebrochenen Meldungen
+
+Beim erneuten Test mit dem nativen Windows-Qt-Backend und aktivem Filter blieben unter 011efcf in beiden Dateilisten mindestens 25 von 52 Pixeln sichtbar. In allen 48 Messungen wurde eine vollständige Zeile abgeschnitten. 1ed1b4a setzt die von Qt berechnete Mindesthöhe verbindlich für die Dateiliste. Im Gegenlauf waren nach dem Scrollen alle 48 Zeilen vollständig sichtbar. Sechs gezielte Tests für Zeilenhöhe und Abdocken der Historie bestanden bei 100, 150 und 200 Prozent.
+
+Im entpackten Windows-Paket blieben Dateiliste, Transferübersicht und Historie gemeinsam nutzbar. Scrollen, Auswahl und Pfeiltaste wurden bei Englisch/Dunkel mit 100 Prozent sowie Deutsch/Hell mit 150 Prozent geprüft. Beide Fenster wurden nach dem Test geschlossen. Die Skalierung wurde für den jeweiligen Testprozess eingestellt. Der Windows-Paket-Schnelltest bestand. [Messwerte und Prüfsummen](../evidence/windows-goal-local/prop-06-windows-compact-wrapped-text-1ed1b4a.json) · [Englisch/Dunkel bei 100 %](../../build/qa-compact-row-1ed1b4a/interactive-en-dark-100.jpeg) · [Deutsch/Hell bei 150 %](../../build/qa-compact-row-1ed1b4a/interactive-de-light-150.jpeg)
