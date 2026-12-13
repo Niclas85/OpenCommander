@@ -3484,14 +3484,20 @@ def test_external_drive_survives_failed_desktop_scan(window, app, monkeypatch):
     assert window.external_cloud_profiles == [profile]
 
 
-def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navigation(window, app, monkeypatch):
+@pytest.fixture
+def cloud_listing_window(request, monkeypatch):
+    # These tests provide their own cloud profiles and provider responses.
+    monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
+    return request.getfixturevalue('window')
+
+
+def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navigation(cloud_listing_window, app, monkeypatch):
     from opencommander import online_ui
     from opencommander.cloud_listing import CloudError, CloudRows
     from opencommander.filesystem import Entry
     from PySide6.QtCore import QTimer
     import opencommander.ui as ui
-    wait(app, lambda: not window.integration_scanning)
-    window.integration_timer.stop()
+    window = cloud_listing_window
     pane = window.panes[0]
     local = pane.directory
     root = window.state_dir.parent / 'drive'
@@ -3504,7 +3510,7 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
     def cloud_list(*args):
         reply = replies.pop(0)
         if reply == 'cached':
-            return CloudRows(rows, 'Gespeicherte Dateiliste · 5 s alt', expires_at=time.monotonic() + 1.3)
+            return CloudRows(rows, 'Gespeicherte Dateiliste · 5 s alt', expires_at=time.monotonic() + 300)
         if isinstance(reply, Exception):
             raise reply
         return reply
@@ -3523,7 +3529,10 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
     wait(app, lambda: not pane.loading_bar.isVisible())
     assert pane.proxy.rowCount() == 1 and 'Gespeicherte Dateiliste · 5 s alt' in pane.message.text()
     assert pane.retry_loading.isVisible() and scheduled[-1][0] == 10000
-    wait(app, lambda: pane.proxy.rowCount() == 0)
+    assert pane.cloud_fallback_timer.isActive()
+    pane.cloud_fallback_timer.stop()
+    pane.cloud_fallback_timer.timeout.emit()
+    assert pane.proxy.rowCount() == 0
     expired = pane.message.text()
     assert pane.retry_loading.isVisible() and '10 s' in expired
     assert 'expired' in expired or 'abgelaufen' in expired
@@ -3539,12 +3548,11 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
 
 
 @pytest.mark.parametrize('detail', ['trust token expired, please reauth', 'requestPCS: missing PCS cookies'])
-def test_saved_icloud_listing_opens_repair_for_affected_profile(window, app, monkeypatch, detail):
+def test_saved_icloud_listing_opens_repair_for_affected_profile(cloud_listing_window, app, monkeypatch, detail):
     from opencommander import online_ui, ui
     from opencommander.cloud_listing import CloudRows, provider_error
     from opencommander.filesystem import Entry
-    wait(app, lambda: not window.integration_scanning)
-    window.integration_timer.stop()
+    window = cloud_listing_window
     saved = dict(id='oc_icloud', kind='iclouddrive', name='Saved iCloud fixture')
     other = dict(id='oc_other', kind='dropbox', name='Independent cloud fixture')
     window.online_profiles = [other, saved]
