@@ -1808,7 +1808,7 @@ def test_onedrive_button_starts_browser_flow_without_expert_questions(window, ap
         if arguments[1] == 'create':
             return {'State': 'oauth-start', 'Option': {'Name': 'config_is_local', 'DefaultStr': 'false'}}
         return {'State': 'drive-choice', 'Option': {'Name': 'config_driveid', 'Help': 'Select drive',
-                'DefaultStr': 'drive1', 'Examples': [{'Value': 'drive1', 'Help': 'Personal drive'}]}}
+                'DefaultStr': 'drive1', 'Examples': [{'Value': 'drive1', 'Help': 'OneDrive (personal)'}]}}
     monkeypatch.setattr(online_ui, 'command_json', command)
     window.online_locations()
     dialog = window.online_dialog
@@ -2007,6 +2007,89 @@ def test_onedrive_selection_labels_keep_actual_ids(window):
     assert not dialog.answer.isEditable()
     assert dialog.answer.count() == 2
     dialog.close()
+
+
+@pytest.mark.parametrize(('labels', 'recommended'), [
+    (['OneDrive (business)', 'OneDrive (personal)'], True),
+    (['OneDrive (business)', 'OCMetadataArchive (personal)'], False),
+    (['OneDrive (personal)', 'OneDrive (personal)'], False),
+])
+def test_onedrive_drive_choice_persists_only_after_confirmation(window, app, monkeypatch, labels, recommended):
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import online_ui, server_connections as server
+
+    window.online_locations()
+    dialog = window.online_dialog
+    profile = dict(id='oc_fixture', name='Drive Choice Fixture', kind='onedrive')
+    dialog.profile = profile
+    dialog.cloud_auth = True
+    if os.name == 'nt':
+        assert dialog.begin_login()
+    option = {'Name': 'config_driveid', 'DefaultStr': 'first',
+              'Examples': [{'Value': key, 'Help': name} for key, name in zip(('first', 'second'), labels)]}
+    sent = []
+    mounted = []
+    target = window.panes[1].directory
+    (target / 'selected-drive.txt').write_text('fixture', encoding='utf-8')
+
+    def command(config, args, cancel, *, result, **kwargs):
+        sent.append(result)
+        server.write_config(config, profile['id'], {
+            'type': 'onedrive', 'drive_id': result, 'drive_type': 'personal',
+            'token': '{"access_token":"fixture"}',
+        })
+        return {'State': ''}
+
+    def probe(binary, config, selected, cancel):
+        assert server.read_config(config)[selected['id']]['drive_id'] == 'second'
+
+    def mount(main, selected, cancel):
+        mounted.append(server.read_config(dialog.config)[selected['id']]['drive_id'])
+        return target
+
+    monkeypatch.setattr(online_ui, 'command_json', command)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'fixture')
+    monkeypatch.setattr(online_ui, 'probe_cloud_profile', probe)
+    monkeypatch.setattr(online_ui, 'mount_profile', mount)
+    dialog.question({'State': 'drive-choice', 'Option': option})
+    if recommended:
+        assert dialog.answer.currentIndex() == 0
+        assert dialog.answer.currentData() == 'second'
+    else:
+        assert dialog.answer.currentIndex() == -1
+        assert dialog.answer.itemText(0) != dialog.answer.itemText(1)
+        dialog.next_button.click()
+        assert not sent and not dialog.pending
+        assert 'OneDrive' in dialog.status.text()
+        dialog.answer.setCurrentIndex(1)
+    assert not sent and not window.online_profiles
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending and window.active.directory == target)
+    assert sent == ['second']
+    assert mounted == ['second']
+    assert server.read_config(dialog.config)[profile['id']]['drive_id'] == 'second'
+    dialog.close()
+
+    left = window.panes[0].directory
+    window.close()
+    wait(app, lambda: not window.isVisible())
+    monkeypatch.setattr(MainWindow, 'scan_integrations', lambda self: None)
+    restarted = MainWindow(window.state_dir, left, target)
+    restarted.show()
+    try:
+        button = next(button for button in restarted.findChildren(QPushButton, 'place')
+                      if button.text() == profile['name'])
+        button.click()
+        wait(app, lambda: len(mounted) == 2
+             and getattr(restarted.active, 'listed_location', None) == (target, None, ''))
+        assert restarted.active.proxy.rowCount() == 1
+        assert restarted.active.proxy.index(0, 0).data() == 'selected-drive.txt'
+        assert mounted == ['second', 'second'] and sent == ['second']
+    finally:
+        restarted.close()
+        wait(app, lambda: not restarted.isVisible())
+        restarted.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
 def test_browser_signal_runs_on_gui_and_ignores_cancelled_flow(window, monkeypatch):

@@ -942,6 +942,10 @@ class OnlineDialog(QDialog):
     def continue_auth(self, answer, *, state=None):
         if self.pending:
             return
+        if self.profile['kind'] == 'onedrive' and self.auth_option_name == 'config_driveid' and not answer.strip():
+            self.status.setText('Wähle ein OneDrive-Laufwerk.' if self.de else 'Choose a OneDrive drive.')
+            self.answer.setFocus()
+            return
         if self.profile['kind'] == 'iclouddrive':
             field = self.auth_option_name
             if field in ('apple_id', 'config_2fa', 'config_2fa_sms', 'config_2fa_phone'):
@@ -1347,23 +1351,31 @@ class OnlineDialog(QDialog):
         self.answer.clear()
         is_drive = self.profile['kind'] == 'onedrive' and option.get('Name') == 'config_driveid'
         examples = option.get('Examples', [])
-        if is_drive:
-            examples = sorted(examples, key=lambda row: not row.get('Help', '').casefold().startswith('onedrive ('))
+        personal_drives = ([row for row in examples if row.get('Help', '').strip().casefold() == 'onedrive (personal)']
+                           if is_drive else [])
+        recommended = len(personal_drives) == 1
+        if recommended:
+            examples = personal_drives + [row for row in examples if row not in personal_drives]
         is_icloud_phone = self.profile['kind'] == 'iclouddrive' and self.auth_option_name == 'config_2fa_phone'
         self.answer.setEditable(not ((is_drive or is_icloud_phone) and examples))
-        for example in examples:
+        for i, example in enumerate(examples):
             name = example.get('Help', '')
-            label = (('OneDrive – persönliche Dateien' if self.de else 'OneDrive – personal files')
-                     if is_drive and name.casefold() == 'onedrive (personal)' else name)
-            self.answer.addItem((label or str(example['Value'])) if is_drive else str(example['Value']) + ' · ' + name,
+            if example in personal_drives:
+                name = 'OneDrive – persönliche Dateien' if self.de else 'OneDrive – personal files'
+                if recommended:
+                    name += ' (empfohlen)' if self.de else ' (recommended)'
+                else:
+                    name += ' · ' + str(example['Value'])
+            self.answer.addItem((name or str(example['Value'])) if is_drive else str(example['Value']) + ' · ' + name,
                                 str(example['Value']))
             if is_drive:
-                self.answer.setItemData(self.answer.count() - 1, str(example['Value']), Qt.ToolTipRole)
-        if is_drive:
-            self.help.setText('Wähle „OneDrive – persönliche Dateien“ für deine normalen Dateien. Andere Einträge sind zusätzliche oder interne Bereiche. '
-                              'Mit „Verbinden und öffnen“ wird die Verbindung gespeichert.' if self.de else
-                              'Select “OneDrive – personal files” for your ordinary files. Other entries are additional or internal areas. '
-                              '“Connect and open” saves the connection.')
+                self.answer.setItemData(i, str(example['Value']), Qt.ToolTipRole)
+        if is_drive and examples:
+            self.help.setText(
+                ('Das empfohlene Laufwerk ist vorausgewählt. Mit „Verbinden und öffnen“ bestätigst du die Auswahl.' if self.de else
+                 'The recommended drive is selected. Choose “Connect and open” to confirm it.') if recommended else
+                ('Wähle das gewünschte Laufwerk und bestätige mit „Verbinden und öffnen“.' if self.de else
+                 'Choose the drive you want, then select “Connect and open”.'))
         elif self.profile['kind'] == 'onedrive' and option.get('Name') == 'config_type':
             self.help.setText('Für normale Dateien „OneDrive Personal or Business“ wählen. SharePoint-Suche benötigt eine gesonderte Firmenfreigabe; bei gesperrter Firmenanmeldung den Administrator kontaktieren.' if self.de else
                               'Choose “OneDrive Personal or Business” for ordinary files. SharePoint search requires separate company permissions; contact your administrator if company sign-in is blocked.')
@@ -1374,7 +1386,9 @@ class OnlineDialog(QDialog):
         if self.answer_is_password:
             default = ''
         index = self.answer.findData(default)
-        if index >= 0:
+        if is_drive and examples:
+            self.answer.setCurrentIndex(0 if recommended else -1)
+        elif index >= 0:
             self.answer.setCurrentIndex(index)
         else:
             self.answer.setEditText(default)
@@ -1382,10 +1396,6 @@ class OnlineDialog(QDialog):
         if self.answer.lineEdit():
             self.answer.lineEdit().setEchoMode(QLineEdit.Password if secret else QLineEdit.Normal)
             self.answer.lineEdit().setPlaceholderText(('Leer lassen: gespeichertes Passwort behalten' if self.de else 'Leave empty to keep the saved password') if self.password_default else '')
-        if is_drive and examples:
-            preferred = next((i for i, row in enumerate(examples) if row.get('Help', '').casefold().startswith('onedrive (')), None)
-            if preferred is not None:
-                self.answer.setCurrentIndex(preferred)
         self.next_button.setText(('Verbinden und öffnen' if self.de else 'Connect and open') if is_drive else ('Weiter' if self.de else 'Next'))
         if self.profile['kind'] == 'drive' and self.auth_option_name == 'config_shared_client_id':
             self.help.setText('Vor dem Öffnen des Browsers den Anmeldeweg wählen. Google stellt die gemeinsame rclone-Anwendung im Jahr 2026 ein. '
