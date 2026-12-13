@@ -2459,11 +2459,13 @@ class MainWindow(QMainWindow):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
             return
         entries = self.active.selected()
-        if entries:
-            confirmed = self.confirm_removal(entries, self)
-            if confirmed:
-                paths, selections = confirmed
-                self.run_trash(paths, selections=selections)
+        if not entries:
+            self.status.setText(self.tr_key('no_selection'))
+            return
+        confirmed = self.confirm_removal(entries, self)
+        if confirmed:
+            paths, selections = confirmed
+            self.run_trash(paths, selections=selections)
 
     def zip_selected(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:

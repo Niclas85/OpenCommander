@@ -260,6 +260,31 @@ def test_click_any_pane_surface_activates_it_without_stealing_editor_focus(windo
         assert right.table.hasFocus()
 
 
+@pytest.mark.parametrize('action', ['rename', 'trash'])
+def test_file_action_uses_the_active_pane_selection(window, app, monkeypatch, action):
+    from PySide6.QtWidgets import QInputDialog, QMessageBox
+
+    def unexpected_dialog(*args, **kwargs):
+        pytest.fail('Opened a dialog for a file selected in the inactive pane')
+
+    monkeypatch.setattr(QInputDialog, 'getText', unexpected_dialog)
+    monkeypatch.setattr(QMessageBox, 'question', unexpected_dialog)
+    left, right = window.panes
+    left.table.selectRow(0)
+    selected = left.selected()
+    assert len(selected) == 1
+    original = selected[0].path.read_bytes()
+    window.activate(right)
+    assert right.selected() == []
+    window.status.setText('Previous action')
+
+    window.actions[action].trigger()
+
+    assert window.status.text() == window.tr_key('no_selection')
+    assert selected[0].path.read_bytes() == original
+    assert not window.engine.history
+
+
 def test_title_click_routes_clipboard_paste_to_clicked_pane(window, app):
     left, right = window.panes
     left.table.selectRow(0)
