@@ -1131,7 +1131,9 @@ def test_cloud_tree_navigates_and_refreshes_provider_folders(window, app, cloud_
     QTest.mouseClick(view.viewport(), Qt.LeftButton, pos=view.visualRect(index).center())
     wait(app, lambda: left.listed_location[0] == leaf)
     assert model.path(view.currentIndex()) == leaf and right.location() == right_location
-    assert left.path_edit.displayed_location(400) == 'OneDrive Prüfung:/Projekte/München'
+    online_path = 'OneDrive Prüfung:/Projekte/München'
+    width = left.path_edit.fontMetrics().horizontalAdvance(online_path) + 1
+    assert left.path_edit.displayed_location(width) == online_path
 
     left.back_button.click()
     wait(app, lambda: left.listed_location[0] == root)
@@ -12370,7 +12372,8 @@ def test_webdav_mount_removal_uses_the_correct_recovery_policy(window, app, tmp_
     [operation] = window.engine.history
     [record] = operation['records']
     recovered = Path(record['destination'])
-    assert recovered.parent.parent == root and recovered.read_bytes() == b'WebDAV fixture'
+    assert recovered.parent.parent.samefile(root)
+    assert recovered.read_bytes() == b'WebDAV fixture'
     extra = recovered.with_name('Nicht entfernen.txt')
     if recovery_extra:
         extra.write_bytes(b'Separate server file')

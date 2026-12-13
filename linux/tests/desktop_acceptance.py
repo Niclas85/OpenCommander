@@ -96,6 +96,7 @@ def manifest(directory):
 
 def record(report, case, check):
     observation = {'case': case, 'result': 'failed'}
+    print(f'Starting {case}', flush=True)
     try:
         check(observation)
         observation['result'] = 'passed'
@@ -104,6 +105,7 @@ def record(report, case, check):
         traceback.print_exc()
     finally:
         report['cases'].append(observation)
+        print(f'{case}: {observation["result"]}', flush=True)
 
 
 def hotkey_transfer(observation, source, destination, profile, names, move, output):
@@ -515,12 +517,20 @@ def trash_selected_history_card(observation, root, profile, output, main_window)
 
     still_removed = until('unrelated history operation remains', remaining)
     assert hashlib.sha256(Path(still_removed['destination']).read_bytes()).hexdigest() == other_before['Keep in trash.txt']
-    click(control('Show history', role=pyatspi.ROLE_PUSH_BUTTON)[1])
-    control('OpenCommander trash')
-    assert not matching(hint)
     observation.update(group_before=group_before, group_after=manifest(group), unrelated_recovery=other_before,
-                       used_card=True, full_history_reopened=True,
-                       screenshot_sha256=hashlib.sha256(capture.read_bytes()).hexdigest())
+                       used_card=True, screenshot_sha256=hashlib.sha256(capture.read_bytes()).hexdigest())
+    show_full_history()
+    assert not matching(hint)
+    observation['full_history_reopened'] = True
+
+
+def show_full_history():
+    if not matching('History −'):
+        click(control('History +')[1])
+    toggle = matching('Show history')
+    if toggle:
+        click(toggle[0][1])
+    control('OpenCommander trash')
 
 
 def history_image_operation(observation, root, profile, output, main_window):
@@ -546,8 +556,7 @@ def history_image_operation(observation, root, profile, output, main_window):
             for r in op['records'])), None)
 
     operation = until('record of the older image copy', photo_record)
-    if not matching('History −'):
-        click(control('History +')[1])
+    show_full_history()
     details_button = card_action('Copy', photo, 'Info', 'OpenCommander trash')
     screenshot = output / 'TRASH-08-history.png'
 
@@ -563,10 +572,8 @@ def history_image_operation(observation, root, profile, output, main_window):
     timestamp = datetime.fromtimestamp(operation['time']).strftime('%Y-%m-%d · %H:%M:%S')
 
     def visible_details():
-        for app in pyatspi.Registry.getDesktop(0):
-            if not app or 'opencommander' not in app.name.casefold():
-                continue
-            for node in nodes(app):
+        for dialog, _ in matching('Copy', role=pyatspi.ROLE_DIALOG):
+            for node in nodes(dialog):
                 try:
                     if not node.getState().contains(pyatspi.STATE_SHOWING):
                         continue

@@ -24,7 +24,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & windows/.venv/Scripts/python.exe -m pip install -r windows/requirements-dev.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & windows/.venv/Scripts/python.exe -m pytest windows/tests/test_shared_commander_tools.py windows/tests/test_shared_operations.py windows/tests/test_shared_properties.py windows/tests/test_shared_ui.py -q --tb=short --junitxml=windows/build/file-identity-pytest.xml -k "search_unicode_case_hidden_links_and_limit or zip_roundtrip_and_undo or zip_inside_selected_folder or folder_size_counts_regular_entries or cloud_clipboard_uses_original_file_selection or default_open_uses_qt_when_native_helper_is_missing or native_export_reentry or native_cloud_drag or native_drag_offers or mouse_gesture_starts_drag or history_details_thumbnail_and_individual_undo or history_recovery_filter_restores_only_opencommander_trash"
+          & windows/.venv/Scripts/python.exe -m pytest windows/tests/test_shared_commander_tools.py windows/tests/test_shared_operations.py windows/tests/test_shared_properties.py windows/tests/test_shared_ui.py -q --tb=short --junitxml=windows/build/file-identity-pytest.xml -k "search_unicode_case_hidden_links_and_limit or zip_roundtrip_and_undo or zip_inside_selected_folder or folder_size_counts_regular_entries or cloud_clipboard_uses_original_file_selection or default_open_uses_qt_when_native_helper_is_missing or native_export_reentry or native_cloud_drag or native_drag_offers or mouse_gesture_starts_drag or history_details_thumbnail_and_individual_undo or history_recovery_filter_restores_only_opencommander_trash or cloud_tree_navigates_and_refreshes_provider_folders or webdav_mount_removal_uses_the_correct_recovery_policy"
       - run: ./windows/build.ps1
       - uses: actions/upload-artifact@v4
         if: always()
@@ -112,6 +112,7 @@ jobs:
           exit "$drag_status"
       - name: Test local shortcuts, history and navigation in the extracted app
         if: ${{ !cancelled() && steps.linux_desktop.outcome == 'success' }}
+        timeout-minutes: 4
         env:
           EXTRACTED: ${{ steps.linux_desktop.outputs.path }}
         run: |

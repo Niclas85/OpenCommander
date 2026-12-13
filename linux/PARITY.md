@@ -113,6 +113,15 @@ Ordner und seine Datei blieben bytegleich erhalten. Die
 Verbindungsverwaltung war über die Einstellungen erreichbar (PLACE-08).
 [Paket-Nachweis für Favoriten](https://github.com/Niclas85/OpenCommander/actions/runs/49110270811)
 
+Für `3ce7726` gingen Dateien per echtem X11-Drag in beide Richtungen
+zwischen OpenCommander und Thunar. Die Umschalt-Geste verschob beide
+Dateien mit übereinstimmenden Prüfsummen. In einem
+separaten Lauf öffnete die Baumansicht einen vorher zugeklappten Ordner
+beim Darüberziehen. Die Dateiliste scrollte am Rand; Escape liess Quelle
+und Ziel in beiden Fällen bytegleich. FILE-13 bleibt für Fremdprogramme,
+Archiv und Online-Orte offen.
+[X11-Paketlauf für Übertragungen, Hover und Abbruch](https://github.com/Niclas85/OpenCommander/actions/runs/49110943662)
+
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
 Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von
