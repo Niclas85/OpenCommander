@@ -1243,6 +1243,201 @@ def test_pdf_preview_renders_and_releases_its_copy(window, app, monkeypatch, pre
     assert original.read_bytes() == original_bytes
 
 
+@pytest.fixture
+def verified_cloud_preview(window, app, monkeypatch):
+    from hashlib import sha256
+    from types import SimpleNamespace
+    import subprocess
+    import threading
+    from opencommander import cloud_read, cloud_trash, online_ui, ui
+
+    pane = window.panes[0]
+    profile = dict(id='oc_preview', kind='onedrive', name='OneDrive fixture')
+    window.online_profiles = [profile]
+    mount = online_ui.mount_path(window.state_dir, profile['id'])
+    config = online_ui.private_config(window.state_dir)
+    config.write_text('[oc_preview]\ntype = onedrive\n')
+    original_remote = ui.remote_location
+    monkeypatch.setattr(ui, 'remote_location', lambda path: Path(path).is_relative_to(mount) or original_remote(path))
+    state = dict(data=b'', mode='', row={})
+    requests = []
+    waiting, killed = threading.Event(), threading.Event()
+
+    def display(name, data, mode='', *, size=None):
+        state.update(data=data, mode=mode, row=dict(Name=name, Path=name, ID='listed_object',
+                                                    Size=len(data) if size is None else size,
+                                                    IsDir=False, Hashes={'sha256': sha256(data).hexdigest()}))
+        pane.navigate(mount)
+        wait(app, lambda: pane.model.entries and pane.model.entries[0].path == mount / name)
+        entry = pane.model.entries[0]
+        pane.table.selectionModel().select(pane.proxy.index(0, 0), QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+        assert not entry.path.exists()
+        return entry
+
+    class Fetch:
+        def __init__(self, command, *, stdout, **_kwargs):
+            assert command[-5:-3] == ['cat', '--count'] and command[-2:] == ['--', 'oc_preview:' + state['row']['Name']]
+            limit = int(command[-3])
+            requests.append((Path(stdout.name), limit))
+            data = state['data'][:limit]
+            if state['mode'] == 'checksum':
+                data = bytes([data[0] ^ 1]) + data[1:]
+            self.returncode = None if state['mode'] == 'stall' else 0
+            stdout.write(data if self.returncode is not None else data[:32])
+            stdout.flush()
+            if state['mode'] == 'changed':
+                state['row']['ID'] = 'new_object'
+            waiting.set()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            if self.returncode is None:
+                time.sleep(.01)
+                raise subprocess.TimeoutExpired('fixture-rclone', timeout)
+            return self.returncode
+
+        def kill(self):
+            killed.set()
+            self.returncode = -9
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda *_args, **_kwargs: [state['row']])
+    monkeypatch.setattr(cloud_read, 'subprocess', SimpleNamespace(
+        Popen=Fetch, DEVNULL=subprocess.DEVNULL, TimeoutExpired=subprocess.TimeoutExpired))
+    return SimpleNamespace(display=display, requests=requests, waiting=waiting, killed=killed, pane=pane)
+
+
+@pytest.mark.parametrize('mode', ['', 'changed', 'checksum', 'detached'])
+def test_direct_cloud_image_preview_and_thumbnail_verify_listed_bytes(window, app, monkeypatch, verified_cloud_preview, mode):
+    from PySide6.QtCore import QBuffer, QByteArray, QIODevice
+    from PySide6.QtGui import QColor, QImage
+
+    data = QByteArray()
+    buffer = QBuffer(data)
+    assert buffer.open(QIODevice.WriteOnly)
+    expected = QColor('#963f18')
+    original = QImage(16, 8, QImage.Format_RGB32)
+    original.fill(expected)
+    assert original.save(buffer, 'PNG')
+    buffer.close()
+    fixture = verified_cloud_preview
+    if mode:
+        monkeypatch.setattr(window.thumbnails, 'eligible', lambda *_: None)
+    entry = fixture.display('Photo.png', bytes(data), mode)
+    if mode == 'detached':
+        window.online_profiles = []
+    if not mode:
+        def rendered_thumbnail():
+            icon = window.thumbnails.get(entry, fixture.pane.model, 0)
+            return icon is not None and icon.pixmap(16, 8).toImage().pixelColor(0, 0) == expected
+        wait(app, rendered_thumbnail)
+    window.actions['preview'].trigger()
+    wait(app, lambda: hasattr(window, 'preview_dialog') and
+         (not window.preview_dialog.current_image.isNull() or window.preview_dialog.retry.isVisible()))
+    viewer = window.preview_dialog
+    if mode:
+        assert viewer.current_image.isNull() and 'Cloud selection changed' in viewer.message.text()
+        assert len(fixture.requests) == (0 if mode == 'detached' else 1)
+    else:
+        assert viewer.current_image.pixelColor(0, 0) == expected and len(fixture.requests) >= 2
+    assert all(not path.exists() and limit == len(data) + 1 for path, limit in fixture.requests)
+    viewer.close()
+
+
+def test_direct_cloud_text_preview_keeps_full_file_for_open(window, app, monkeypatch, verified_cloud_preview):
+    from PySide6.QtWidgets import QPushButton, QTextEdit
+    from opencommander import integrations
+    from opencommander.path_probe import TEXT_LIMIT
+
+    seed = b'OpenCommander Zeile\n'
+    head = (seed * (TEXT_LIMIT // len(seed) + 1))[:TEXT_LIMIT - 1]
+    original = head + 'é\nOriginal am Ende'.encode()
+    fixture = verified_cloud_preview
+    fixture.display('Langer Text.txt', original)
+    opened = []
+    real = integrations.invoke
+
+    def launch(action, path, *args, **kwargs):
+        if action == 'open-default':
+            opened.append(Path(path).read_bytes())
+            return dict(launched=True)
+        return real(action, path, *args, **kwargs)
+
+    monkeypatch.setattr(integrations, 'invoke', launch)
+    window.actions['preview'].trigger()
+    dialog = window.preview_dialog
+    text = dialog.findChild(QTextEdit)
+    wait(app, lambda: window.tr_key('preview_text_truncated') in text.toPlainText(), timeout=10)
+    assert 'Original am Ende' not in text.toPlainText()
+    cached, limit = fixture.requests[0]
+    assert limit == TEXT_LIMIT + 1 and cached.stat().st_size == TEXT_LIMIT + 1
+    button = next(button for button in dialog.findChildren(QPushButton) if button.text() == window.tr_key('open_external'))
+    button.click()
+    wait(app, lambda: opened and button.isEnabled())
+    assert opened == [original] and fixture.requests[-1][1] == len(original) + 1
+    dialog.close()
+    wait(app, lambda: not cached.exists())
+
+
+@pytest.mark.parametrize('cancel', [False, True])
+def test_direct_cloud_pdf_download_is_verified_and_can_be_closed(window, app, monkeypatch, verified_cloud_preview,
+                                                              preview_pdf, cancel):
+    from opencommander.pdf_preview import PdfPreview
+
+    fixture = verified_cloud_preview
+    data = preview_pdf.read_bytes()
+    monkeypatch.setattr(window.thumbnails, 'eligible', lambda *_: None)
+    fixture.display('Prüfung.pdf', data, 'stall' if cancel else '')
+    window.actions['preview'].trigger()
+    wait(app, fixture.waiting.is_set)
+    dialog = window.preview_dialog
+    path, limit = fixture.requests[0]
+    if not cancel:
+        wait(app, lambda: dialog.findChild(PdfPreview) is not None)
+        assert dialog.findChild(PdfPreview).document.pageCount() == 2 and path.read_bytes() == data
+    dialog.close()
+    wait(app, lambda: not path.exists())
+    assert fixture.killed.is_set() == cancel and limit == len(data) + 1
+
+
+def test_direct_cloud_playback_loads_a_verified_local_file(window, app, verified_cloud_preview):
+    from io import BytesIO
+    import wave
+
+    buffer = BytesIO()
+    with wave.open(buffer, 'wb') as wav:
+        wav.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+        wav.writeframes(b'\0' * 1600)
+    fixture = verified_cloud_preview
+    data = buffer.getvalue()
+    entry = fixture.display('Tone.wav', data)
+    window.actions['preview'].trigger()
+    wait(app, lambda: hasattr(window, 'preview_dialog') and window.preview_dialog.player.source().isLocalFile())
+    viewer = window.preview_dialog
+    target = Path(viewer.player.source().toLocalFile())
+    assert target != entry.path and target.read_bytes() == data
+    assert fixture.requests == [(target, len(data) + 1)] and viewer.play.isEnabled()
+    viewer.close()
+    wait(app, lambda: not target.exists())
+
+
+def test_direct_cloud_preview_rejects_size_before_downloading(window, app, verified_cloud_preview):
+    fixture = verified_cloud_preview
+    fixture.display('Large.png', b'no large test data', size=128 * 1024**2 + 1)
+    window.actions['preview'].trigger()
+    wait(app, lambda: hasattr(window, 'preview_dialog') and window.preview_dialog.retry.isVisible())
+    assert 'too large' in window.preview_dialog.message.text() and not fixture.requests
+    window.preview_dialog.close()
+
+
 def test_pdf_preview_corrupt_file_can_still_open_externally(window, app, monkeypatch):
     from PySide6.QtWidgets import QPushButton
     from opencommander import desktop_open
@@ -3049,7 +3244,7 @@ def test_extract_online_archive_batch_verifies_each_version_and_keeps_both(windo
     import threading
     import time
     import zipfile
-    from opencommander import archive_download, cloud_trash, online_ui
+    from opencommander import cloud_read, cloud_trash, online_ui
     from opencommander.filesystem import Entry
     from opencommander.operations import Cancelled
 
@@ -3126,7 +3321,7 @@ def test_extract_online_archive_batch_verifies_each_version_and_keeps_both(windo
 
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
     monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
-    monkeypatch.setattr(archive_download, 'subprocess',
+    monkeypatch.setattr(cloud_read, 'subprocess',
                         SimpleNamespace(Popen=Fetch, DEVNULL=subprocess.DEVNULL, TimeoutExpired=subprocess.TimeoutExpired))
     source.directory = mount
     source.model.replace([Entry(row['Name'], mount / row['Name'], False, row['Size'],
@@ -3220,7 +3415,7 @@ def test_cloud_archive_opens_verified_snapshot_in_current_pane(window, app, monk
     import threading
     import zipfile
     from PySide6.QtWidgets import QTextEdit
-    from opencommander import archive_download, cloud_trash, online_ui, resumable_copy, transfer_store, ui
+    from opencommander import cloud_read, cloud_trash, online_ui, resumable_copy, transfer_store, ui
     from opencommander.filesystem import Entry
 
     def archive(text):
@@ -3299,7 +3494,7 @@ def test_cloud_archive_opens_verified_snapshot_in_current_pane(window, app, monk
             killed.set()
             self.returncode = -9
 
-    monkeypatch.setattr(archive_download, 'subprocess',
+    monkeypatch.setattr(cloud_read, 'subprocess',
                         SimpleNamespace(Popen=Fetch, DEVNULL=subprocess.DEVNULL, TimeoutExpired=subprocess.TimeoutExpired))
     left.navigate(source)
     wait(app, lambda: left.model.entries and left.model.entries[0].path == origin)
@@ -4334,13 +4529,15 @@ def test_local_thumbnail_changes_when_replacement_preserves_size_and_mtime(windo
 
 def test_cloud_thumbnail_uses_the_provider_version_and_reuses_it_in_a_new_listing(window, app, monkeypatch):
     from PySide6.QtGui import QColor, QImage
-    from opencommander import media
+    from opencommander import cloud_read, media
     from opencommander.filesystem import Entry
     pane = window.panes[0]
     pane.remote = True
+    monkeypatch.setattr(cloud_read, 'profile_for', lambda *_: dict(id='thumb_test', kind='dropbox'))
     path = pane.directory / 'same.jpg'
     calls = []
-    def online(entry, size, cancel, report):
+    def online(entry, size, cancel, report, *, reader):
+        assert reader is not None
         version = entry.cloud_stamp[-1]
         calls.append(version)
         image = QImage(16, 16, QImage.Format_RGB32)
@@ -4353,7 +4550,7 @@ def test_cloud_thumbnail_uses_the_provider_version_and_reuses_it_in_a_new_listin
     for entry in entries:
         pane.model.replace([entry])
         key = cache.key(entry, pane)
-        wait(app, lambda: bool(cache.cache.get(key)))
+        wait(app, lambda: cache.get(entry, pane.model, 0) is not None)
         icon = cache.cache[key].pixmap(48, 48).toImage()
         assert icon.pixelColor(0, 0) == QColor(entry.cloud_stamp[-1])
     pane.generation += 1
@@ -4988,10 +5185,11 @@ def test_media_preview_retries_after_a_read_error(window, app, tmp_path):
 
 @pytest.mark.parametrize('kind', ['onedrive', 'pcloud'])
 def test_preview_removal_uses_the_cloud_provider_trash(window, app, monkeypatch, kind):
+    import subprocess
     from types import SimpleNamespace
     from PySide6.QtGui import QColor, QImage
     from PySide6.QtWidgets import QMessageBox
-    from opencommander import cloud_trash, filesystem, online_ui
+    from opencommander import cloud_read, cloud_trash, filesystem, online_ui
     from opencommander.media import MediaViewer
     from opencommander.operations import FileEngine
     profile = dict(kind=kind, id='oc_preview', name='Test Cloud')
@@ -5011,6 +5209,18 @@ def test_preview_removal_uses_the_cloud_provider_trash(window, app, monkeypatch,
     monkeypatch.setattr(filesystem, 'remote_location', lambda path: path == photo)
     monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'fixture-rclone')
     monkeypatch.setattr(cloud_trash.cloud_listing, 'query', lambda *args, **kwargs: [row])
+    class Fetch:
+        def __init__(self, command, *, stdout, **kwargs):
+            assert command[-1] == 'oc_preview:Test.png'
+            stdout.write(original)
+            self.returncode = 0
+        def __enter__(self):
+            return self
+        def __exit__(self, *_):
+            return False
+        def poll(self):
+            return self.returncode
+    monkeypatch.setattr(cloud_read, 'subprocess', SimpleNamespace(Popen=Fetch, DEVNULL=subprocess.DEVNULL))
     calls = []
     original_run = cloud_trash.subprocess.run
     def run(command, **kwargs):
@@ -5961,7 +6171,7 @@ def test_extraction_to_online_destination_preserves_queue_and_undo(window, app, 
     import subprocess
     import threading
     import zipfile
-    from opencommander import archive_download, cloud_trash, extract_upload, online_ui, resumable_copy, transfer_store, ui
+    from opencommander import cloud_read, cloud_trash, extract_upload, online_ui, resumable_copy, transfer_store, ui
     from opencommander.filesystem import Entry
     from opencommander.operations import Cancelled, FileEngine
 
@@ -6027,7 +6237,7 @@ def test_extraction_to_online_destination_preserves_queue_and_undo(window, app, 
 
             returncode = 0
 
-        monkeypatch.setattr(archive_download, 'subprocess', SimpleNamespace(Popen=Fetch, DEVNULL=subprocess.DEVNULL))
+        monkeypatch.setattr(cloud_read, 'subprocess', SimpleNamespace(Popen=Fetch, DEVNULL=subprocess.DEVNULL))
     else:
         archive.write_bytes(archive_bytes)
         left.refresh()
@@ -7258,7 +7468,8 @@ def test_provider_trash_action_checks_transfer_paths_and_offers_web_restore(wind
     monkeypatch.setattr(cloud_trash.subprocess, 'run', run)
     alias = window.state_dir.parent / 'DAV'
     if kind == 'pcloud':
-        window.integration_locations = [dict(id='davs://ewebdav.pcloud.com./', path=str(alias))]
+        window.integration_locations = [dict(id='davs://ewebdav.pcloud.com./', name='pCloud WebDAV',
+                                             kind='Network / Cloud', mounted=True, path=str(alias))]
     if placement == 'webdav-alias':
         source = alias / 'child.txt'
     else:

@@ -166,19 +166,21 @@ def provider_command(scope):
             '--contimeout', '5s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
 
 
-def fresh_rows(scope, parent, cancel):
+def fresh_rows(scope, parent, cancel, *, deadline=None):
     command = provider_command(scope) + ['lsjson', '--no-mimetype', *listing_flags(scope['kind']),
                                          '--', scoped_remote(scope, parent)]
     try:
-        return cloud_listing.query(command, cancel, time.monotonic() + 25, environment=environment())
+        limit = time.monotonic() + 25
+        return cloud_listing.query(command, cancel, min(limit, deadline) if deadline is not None else limit,
+                                   environment=environment())
     except RuntimeError:
         if cancel.is_set():
             raise Cancelled('Cancelled') from None
         raise
 
 
-def fresh_stamp(scope, parent, name, cancel, *, allow_missing=False):
-    rows = fresh_rows(scope, parent, cancel)
+def fresh_stamp(scope, parent, name, cancel, *, allow_missing=False, deadline=None):
+    rows = fresh_rows(scope, parent, cancel, deadline=deadline)
     key = unicodedata.normalize('NFC', name).casefold()
     matches = [row for row in rows if isinstance(row.get('Name'), str) and
                unicodedata.normalize('NFC', row['Name']).casefold() == key]

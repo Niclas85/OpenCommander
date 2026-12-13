@@ -1,6 +1,6 @@
 """Bounded asynchronous thumbnails and an in-app image/audio/video browser."""
 from collections import OrderedDict
-from functools import lru_cache
+from functools import lru_cache, partial
 import os
 from pathlib import Path
 import shutil
@@ -102,13 +102,18 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
         stop_read_helper(process)
 
 
-def online_image(entry, size, cancel, report=lambda *_: None):
+def online_image(entry, size, cancel, report=lambda *_: None, *, reader=None):
     """Sequential bounded download, then decode locally (no remote seeks)."""
     limit = THUMBNAIL_LIMIT if size.width() <= 96 else 128 * 1024**2
     if entry.size > limit:
         raise ValueError(f'Online-Bild zu groß / Online image too large (limit {limit // 1024**2} MiB)')
     with tempfile.TemporaryDirectory(prefix='opencommander-image-') as temp:
-        target = download_online(entry, Path(temp) / 'image', cancel, report, limit=limit, timeout=180)
+        if reader is not None:
+            miniature = size.width() <= 96
+            target = reader(entry, Path(temp) / 'image', cancel, report, limit=limit,
+                            timeout=30 if miniature else 180, idle_timeout=10 if miniature else 30)
+        else:
+            target = download_online(entry, Path(temp) / 'image', cancel, report, limit=limit, timeout=180)
         return read_image(target, size)
 
 
@@ -246,18 +251,27 @@ class ThumbnailCache:
         if not index.isValid() or not pane.table.visualRect(index).intersects(pane.table.viewport().rect()):
             return None
         from .ui import Task
+        from . import cloud_read
         from .path_probe import preview_file_stamp
         from .platform_support import native_path
-        remote = pane.remote
+        profile = cloud_read.profile_for(self.main, entry)
+        remote = pane.remote or profile is not None
         cancel = threading.Event()
         self.pending[key] = pane, cancel, remote
 
         def work():
             if cancel.is_set():
                 return QImage()
+            if entry.cloud_stamp and profile is None:
+                return QImage()
             if remote:
-                return online_image(entry, QSize(96, 64), cancel, lambda count, total: task.signals.progress.emit(
-                    min(99, count * 100 // total) if total > 0 else -1, entry.name))
+                def report(count, total):
+                    task.signals.progress.emit(min(99, count * 100 // total) if total > 0 else -1, entry.name)
+
+                if profile is not None:
+                    return online_image(entry, QSize(96, 64), cancel, report,
+                                        reader=partial(cloud_read.preview, self.main, profile))
+                return online_image(entry, QSize(96, 64), cancel, report)
             path = native_path(entry.path)
             if entry.file_stamp is not None and preview_file_stamp(path) != list(entry.file_stamp):
                 return QImage()
@@ -404,6 +418,8 @@ class MediaViewer(QDialog):
             self.load()
 
     def load(self, *, warning=''):
+        from . import cloud_read, cloud_trash
+        from .operations import SafetyError
         from .ui import Task
         self.load_cancel.set()
         self.load_cancel = threading.Event()
@@ -413,7 +429,9 @@ class MediaViewer(QDialog):
         entry = self.entries[self.index]
         kind = media_kind(entry.name)
         from .filesystem import remote_location
-        remote = not entry.member and remote_location(entry.path)
+        profile = cloud_read.profile_for(self.main, entry)
+        reader = partial(cloud_read.preview, self.main, profile) if profile is not None else None
+        remote = not entry.member and (profile is not None or remote_location(entry.path))
         remote_image = kind == 'image' and remote
         remote_playback = kind in ('video', 'audio') and remote
         self.download_progress.setVisible(remote)
@@ -453,11 +471,17 @@ class MediaViewer(QDialog):
         def work():
             if cancel.is_set():
                 return None
+            if entry.cloud_stamp and profile is None:
+                raise SafetyError(cloud_trash.CHANGED)
             proof = preview_source_stamp(entry.path, cancel, remote=remote) if not entry.member and trash_key == 'trash' else None
             if remote_image:
-                return entry.path, online_image(entry, QSize(2560, 1600), cancel, report), proof
+                if reader is not None:
+                    image = online_image(entry, QSize(2560, 1600), cancel, report, reader=reader)
+                else:
+                    image = online_image(entry, QSize(2560, 1600), cancel, report)
+                return entry.path, image, proof
             if remote_playback:
-                path = download_online(entry, Path(cache.name) / ('preview' + entry.path.suffix), cancel, report)
+                path = (reader or download_online)(entry, Path(cache.name) / ('preview' + entry.path.suffix), cancel, report)
                 return path, None, proof
             path = self.main.materialize(entry, cache=Path(cache.name) if cache else None, cancel=cancel)
             return path, read_image(path, QSize(2560, 1600)) if kind == 'image' else None, proof

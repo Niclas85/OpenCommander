@@ -1114,6 +1114,7 @@ class MainWindow(QMainWindow):
         self.active = None
         self.panes = []
         self.tasks = set()
+        self.document_reads = set()
         self.pool = QThreadPool(self)
         self.pool.setMaxThreadCount(4)
         self.operation_pool = QThreadPool(self)
@@ -1544,11 +1545,13 @@ class MainWindow(QMainWindow):
     def update_queue_label(self):
         self.transfers.render()
 
-    def run_readonly(self, callback, after):
+    def run_readonly(self, callback, after, *, failed=None):
         task = Task(callback)
         def done(value, error):
             if error:
                 self.status.setText(str(error))
+                if failed:
+                    failed(error)
             elif not self.closing:
                 after(value)
         task.signals.result.connect(done, Qt.QueuedConnection)
@@ -2503,14 +2506,22 @@ class MainWindow(QMainWindow):
         from .desktop_open import request_open
         request_open(self, entry, choose=True)
 
-    def materialize(self, entry, *, cache=None, cancel=None):
+    def materialize(self, entry, *, cache=None, cancel=None, prefix=None, report=lambda *_: None, profile=None):
+        from . import cloud_read, cloud_trash
         from .google_documents import definition, export
-        selection = definition(self, entry)
-        if not entry.member and selection is None:
+        profile = profile or cloud_read.profile_for(self, entry)
+        selection = definition(self, entry) if profile is None else None
+        if not entry.member and selection is None and profile is None:
+            if entry.cloud_stamp:
+                raise SafetyError(cloud_trash.CHANGED)
             return entry.path
         cancel = cancel or threading.Event()
-        if cancel.is_set():
-            raise Cancelled('Abgebrochen / Cancelled')
+
+        def check():
+            if cancel.is_set():
+                raise Cancelled('Abgebrochen / Cancelled')
+
+        check()
         from .platform_support import validate_component
         validate_component(entry.name)
         if cache is None:
@@ -2519,8 +2530,11 @@ class MainWindow(QMainWindow):
         directory = Path(tempfile.mkdtemp(dir=cache))
         target = directory / entry.name
         try:
+            if profile is not None:
+                return cloud_read.preview(self, profile, entry, target, cancel, report, prefix=prefix,
+                                          timeout=30 if prefix is not None else 900)
             if selection is not None:
-                export(selection, target, cancel, lambda: None)
+                export(selection, target, cancel, check)
                 return target
             with archive_snapshot(entry.path, entry.archive_stamp) as (archive, _):
                 info = file_member(checked_members(archive), entry.member)
@@ -2586,8 +2600,10 @@ class MainWindow(QMainWindow):
             self.show_preview(entry, pdf=pdf)
 
     def show_preview(self, entry, *, pdf=False):
+        from . import cloud_read
         from .cloud_trash import preview_trash_key
         from .desktop import preview_source_stamp, read_only_helper
+        from .path_probe import TEXT_LIMIT
         from .platform_support import native_path
 
         if getattr(self, 'preview_dialog', None) is not None and isValid(self.preview_dialog):
@@ -2599,6 +2615,9 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(dialog)
         content_layout = QVBoxLayout()
         layout.addLayout(content_layout, 1)
+        profile = cloud_read.profile_for(self, entry)
+        text_partial = bool(profile is not None and not pdf and entry.cloud_stamp and entry.cloud_stamp[3] > TEXT_LIMIT + 1)
+        progress = None
         if pdf:
             status = QLabel(self.tr_key('loading'))
             status.setAlignment(Qt.AlignCenter)
@@ -2614,6 +2633,11 @@ class MainWindow(QMainWindow):
             area.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
             area.setPlainText(self.tr_key('loading'))
             content_layout.addWidget(area)
+            if profile is not None:
+                progress = QProgressBar()
+                progress.setRange(0, 0)
+                progress.setAccessibleName(self.tr_key('loading'))
+                content_layout.addWidget(progress)
         action_status = QLabel()
         action_status.setTextFormat(Qt.PlainText)
         action_status.setWordWrap(True)
@@ -2633,8 +2657,13 @@ class MainWindow(QMainWindow):
         delete = None
         trash_key = preview_trash_key(self, entry) if not entry.member else None
 
+        def report(count, total):
+            task.signals.progress.emit(min(99, count * 100 // total) if total else -1,
+                                       f'{human_size(count)} / {human_size(total)}')
+
         def prepare():
-            prepared = self.materialize(entry, cancel=cancel)
+            prepared = self.materialize(entry, cancel=cancel, prefix=TEXT_LIMIT + 1 if profile is not None and not pdf else None,
+                                        report=report, profile=profile)
             remote = prepared == entry.path and remote_location(prepared)
             file_proof = None
             if pdf and not entry.member and trash_key == 'trash':
@@ -2676,15 +2705,16 @@ class MainWindow(QMainWindow):
             if closed:
                 release_copy()
                 return
+            if progress is not None:
+                progress.hide()
             button.setEnabled(path is not None)
             if delete is not None:
-                delete.setEnabled(bool(proof or entry.cloud_stamp))
+                delete.setEnabled(not error and bool(proof or entry.cloud_stamp))
                 if not delete.isEnabled():
                     delete.setToolTip(self.tr_key('preview_remove_unverified'))
             if not pdf:
                 area.setPlainText(str(error) if error else content)
                 return
-            progress.hide()
             if error or content:
                 status.setText(str(error) if error else content)
                 return
@@ -2701,7 +2731,7 @@ class MainWindow(QMainWindow):
         def opened(retain_copy):
             nonlocal keep_copy, opening
             opening = False
-            keep_copy |= retain_copy
+            keep_copy |= retain_copy and not text_partial
             if not closed and isValid(button):
                 button.setEnabled(True)
                 if delete is not None:
@@ -2716,7 +2746,7 @@ class MainWindow(QMainWindow):
             button.setEnabled(False)
             if delete is not None:
                 delete.setEnabled(False)
-            request_open(self, entry, path=path, parent=dialog, finished=opened)
+            request_open(self, entry, path=None if text_partial else path, parent=dialog, finished=opened)
         button.clicked.connect(open_external)
         def preview_closed():
             nonlocal closed
@@ -2772,6 +2802,14 @@ class MainWindow(QMainWindow):
         self.preview_dialog = dialog
         dialog.show()
         task = Task(prepare)
+        if progress is not None and profile is not None:
+            def downloading(percent, label):
+                if not closed:
+                    progress.setRange(0, 100 if percent >= 0 else 0)
+                    progress.setValue(max(0, percent))
+                    progress.setFormat(label)
+
+            task.signals.progress.connect(downloading, Qt.QueuedConnection)
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.start_background(task)
 
@@ -3611,6 +3649,8 @@ class MainWindow(QMainWindow):
             return
         self.closing = True
         self.drive_clipboard.release()
+        for cancel in tuple(self.document_reads):
+            cancel.set()
         for cancel in getattr(self, 'opening_online', {}).values():
             cancel.set()
         self.integration_timer.stop()

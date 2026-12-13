@@ -1,6 +1,7 @@
 """Launch a selected document or offer the native application chooser."""
 import shutil
 import subprocess
+import threading
 
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
@@ -14,7 +15,12 @@ from .controls import size_desktop_dialog
 def request_open(window, entry, *, choose=False, path=None, parent=None, finished=None):
     if window.closing:
         return
+    from .cloud_read import profile_for
+
+    profile = profile_for(window, entry) if path is None else None
     uncertain_launch = False
+    cancel = threading.Event()
+    window.document_reads.add(cancel)
 
     def attempt(target, pick):
         try:
@@ -74,14 +80,26 @@ def request_open(window, entry, *, choose=False, path=None, parent=None, finishe
         dialog.open()
 
     def prepare():
-        target = window.materialize(entry) if path is None else path
-        return target, attempt(target, choose)
+        try:
+            target = window.materialize(entry, cancel=cancel, profile=profile) if path is None else path
+            if cancel.is_set():
+                from .operations import Cancelled
+                if path is None and target != entry.path:
+                    shutil.rmtree(target.parent, ignore_errors=True)
+                raise Cancelled('Cancelled')
+            result = attempt(target, choose)
+            if window.closing and path is None and target != entry.path and not (
+                    result.get('launched') or result.get('uncertain')):
+                shutil.rmtree(target.parent, ignore_errors=True)
+            return target, result
+        finally:
+            window.document_reads.discard(cancel)
 
     def prepared(value):
         target, result = value
         presented(target, path is None and target != entry.path, choose, result)
 
-    window.run_readonly(prepare, prepared)
+    window.run_readonly(prepare, prepared, failed=(lambda _error: finished(False)) if finished else None)
 
 
 def failure_dialog(window, parent, name, reason):
