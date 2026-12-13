@@ -2,7 +2,7 @@
   "case": "708-WEBDAV-LOCAL",
   "build": "b7be091",
   "portable_exe_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
-  "test_status": "Dialog retest passed; transfer or disconnect pending in the same release",
+  "test_status": "Passed for local HTTPS WebDAV",
   "method": "Unpacked Windows release EXE controlled by native Windows UI Automation on an isolated Windows desktop. HTTPS loopback uses its own temporary CA, certificate, standard Basic auth and WinFsp mount. Trust is passed only to the relevant subprocess. No global trust-store or credentials change.",
   "dialog_run": {
     "case": "708-WEBDAV-LOCAL",
@@ -20,16 +20,40 @@
     "own_server_stopped": true,
     "system_trust_store_unchanged": true
   },
-  "same_release_roundtrip": {
+  "previous_release_roundtrip": "windows-708-https-webdav-roundtrip-8a5ded9.json",
+  "external_provider_status": "The independent pCloud EU WebDAV live test requires an authenticated EU test account.",
+  "roundtrip_controller_result": {
+    "driver-error-untrusted": "online dialog: Element not visible: Manage online locations*, ControlType.Button. Exception calling \"FindAll\" with \"2\" argument(s): \"Unrecognized error.\""
+  },
+  "earlier_alternate_desktop_roundtrip_attempt": {
     "case": "708-WEBDAV-LOCAL",
     "build": "b7be091",
     "exe_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
     "own_server_stopped": true,
     "system_trust_store_unchanged": true
   },
-  "previous_release_roundtrip": "windows-708-https-webdav-roundtrip-8a5ded9.json",
-  "external_provider_status": "The independent pCloud EU WebDAV live test requires an authenticated EU test account.",
-  "roundtrip_controller_result": {
-    "driver-error-untrusted": "online dialog: Element not visible: Manage online locations*, ControlType.Button. Exception calling \"FindAll\" with \"2\" argument(s): \"Unrecognized error.\""
+  "same_release_roundtrip": {
+    "method": "A fresh test profile and authenticated WinFsp mount used the production helper. The two saved jobs were created by the verifier. The unpacked EXE executed both jobs normally. The visible Disconnect button in the actual app unmounted the test path; the verifier independently confirmed the saved profile remained.",
+    "observed_transfer_cards": [
+      "Copy · QA708-Download-Äpfel-東京.txt · Completed · 100% · 55 B / 55 B",
+      "Copy · QA708-Upload-Grüße-日本語.txt · Completed · 100% · 57 B / 57 B"
+    ],
+    "observed_profile": "QA HTTPS WebDAV",
+    "case": "708-WEBDAV-LOCAL",
+    "build": "b7be091",
+    "exe_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
+    "packaged_backend_errors": [
+      "WebDAV-TLS-Zertifikat konnte nicht geprüft werden. / Could not verify the WebDAV TLS certificate.",
+      "WebDAV-Anmeldung abgelehnt. Benutzer, Passwort und Freigabe prüfen. / WebDAV sign-in rejected. Check your username, password and share permissions."
+    ],
+    "valid_webdav_profile_connected": true,
+    "credential_transport": "Scoped authenticated WinFsp mount prepared through the package-matched production helper. No WebDAV password persisted.",
+    "upload_sha256": "91accf2e23c39147a077fc09b64aa6af5a8bb8eca05aa4f29176f7cd0388997d",
+    "download_sha256": "9168d6a7419df0c4871e5132f367d66b9a4584cd4ebdb52f3acad14ca664f62a",
+    "credential_not_in_saved_profile_history_or_mount_argv": true,
+    "visible_disconnect_removed_mount_and_retained_profile": true,
+    "test_window_closed": true,
+    "own_server_stopped": true,
+    "system_trust_store_unchanged": true
   }
 }
