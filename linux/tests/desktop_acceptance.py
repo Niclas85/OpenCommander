@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import traceback
 from zipfile import ZipFile
 
@@ -93,6 +94,28 @@ def manifest(directory):
     return {str(path.relative_to(directory)): hashlib.sha256(path.read_bytes()).hexdigest()
             if path.is_file() else 'directory' for path in sorted(directory.rglob('*'))
             if path.is_file() or path.is_dir()}
+
+
+def verify_copy_undo(directory, before, after):
+    """Check the ordinary namespace and the bytes retained by Undo."""
+    outputs = {name: value for name, value in after.items() if name not in before}
+    assert outputs, 'No newly published outputs to undo'
+
+    def recovery_manifest():
+        restored = {}
+        ordinary = {}
+        for name, value in manifest(directory).items():
+            owner, _, relative = name.partition('/')
+            if owner.startswith('.OpenCommanderUndo-') and owner not in before:
+                if relative:
+                    if relative in restored:
+                        raise AssertionError(f'Duplicate recovery entry {relative}')
+                    restored[relative] = value
+            else:
+                ordinary[name] = value
+        return restored if ordinary == before and restored == outputs else None
+
+    return until('undo restores the original directory and retains only the extracted entries', recovery_manifest)
 
 
 def record(report, case, check):
@@ -261,6 +284,63 @@ def independent_panes(observation, root):
                        left_after=manifest(left), right_after=manifest(right))
 
 
+def sort_and_filter(observation, root):
+    source, destination = root / 'Sort files', root / 'Sorted copy target'
+    source.mkdir()
+    destination.mkdir()
+    names = ('Alpha-keep.txt', 'Bravo-other.txt', 'Charlie-keep.txt')
+    for name, size, day in zip(names, (32, 8, 16), (1, 2, 0)):
+        path = source / name
+        path.write_bytes(b'x' * size)
+        timestamp = 1_750_000_000 + day * 86400
+        os.utime(path, (timestamp, timestamp))
+    navigate_to(destination, 'right')
+    navigate_to(source)
+    source_before = manifest(source)
+
+    def order():
+        rows = [(area.y, name) for name in names for _, area in
+                matching(name, side='left', role=pyatspi.ROLE_TABLE_CELL)]
+        return tuple(name for _, name in sorted(rows))
+
+    previous = until('all sortable fixtures visible', lambda: order() if len(order()) == len(names) else None)
+    observed = {}
+    for column, ascending in zip(('Name', 'Size', 'Date'),
+                                 (names, (names[1], names[2], names[0]), (names[2], names[0], names[1]))):
+        head = control(column, side='left')[1]
+        expected = (ascending, ascending[::-1])
+        click(head)
+
+        def sorted_by_column():
+            displayed = order()
+            return displayed if displayed in expected and displayed != previous else None
+
+        first = until(f'{column} sort changed the file order', sorted_by_column)
+        time.sleep(0.5)
+        click(head)
+        second = first[::-1]
+        until(f'{column} ordered in the opposite direction', lambda: order() == second)
+        observed[column] = [first, second]
+        previous = second
+
+    click(visible_file(names[1])[1])
+    click(control('Filter files in this folder', side='left')[1])
+    command('xdotool', 'type', '--clearmodifiers', 'KEEP')
+    until('case-insensitive filter shows only matching entries', lambda: set(order()) == {names[0], names[2]})
+    key('F5')
+    control('Select files or folders first.')
+    assert not manifest(destination)
+    click(visible_file(names[2])[1])
+    key('F5')
+    copied = {names[2]: source_before[names[2]]}
+    until('copy transferred only the selected visible file', lambda: manifest(destination) == copied)
+    click(control('Clear filter', side='left')[1])
+    until('all files and the selected sort are restored', lambda: order() == previous)
+    assert manifest(source) == source_before
+    observation.update(order=observed, source_before=source_before, source_after=manifest(source),
+                       destination_before={}, destination_after=manifest(destination))
+
+
 def select_filtered(observation, root):
     left, right = root / 'Selection', root / 'Filtered target'
     left.mkdir()
@@ -424,8 +504,10 @@ def archive_extraction_conflict(observation, root, profile):
 
     operation = until('extraction recorded in history', extraction_record)
     observation.update(destination_after_extraction=manifest(destination), history_operation=operation['label'])
+    until('Undo ready', lambda: any(node.getState().contains(pyatspi.STATE_SENSITIVE)
+                                   for node, _ in matching('Undo', role=pyatspi.ROLE_PUSH_BUTTON)))
     key('ctrl+z')
-    until('undo removes only the extracted file', lambda: manifest(destination) == destination_before)
+    observation['undo_recovery'] = verify_copy_undo(destination, destination_before, extracted)
     until('file list refreshes after undo', lambda: not matching(output_name, side='right'))
     assert manifest(source) == source_before
     observation.update(source_after=manifest(source), destination_after_undo=manifest(destination))
@@ -697,6 +779,7 @@ def exercise(program, output, report):
 
             record(report, 'FILE-02 cross filesystem', cross_filesystem_move)
             record(report, 'NAV-01', lambda row: independent_panes(row, root))
+            record(report, 'NAV-06', lambda row: sort_and_filter(row, root))
             record(report, 'NAV-07', lambda row: select_filtered(row, root))
             record(report, 'FILE-08', lambda row: rename_and_create(row, root))
             record(report, 'TRASH-01', lambda row: recoverable_removal(row, root, profile))

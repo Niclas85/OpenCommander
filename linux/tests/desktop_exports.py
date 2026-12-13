@@ -16,7 +16,7 @@ from zipfile import ZipFile
 
 import pyatspi
 
-from desktop_acceptance import click, key, manifest, record
+from desktop_acceptance import click, key, manifest, record, verify_copy_undo
 from desktop_drag import bounds, command, drag, mouse, place, point, start, until, visible_components, window, xdnd_owner
 
 
@@ -78,7 +78,7 @@ def archive_transfer(row, source, destination, expected, gesture, *, undo=False)
         row['destination_after_drop'] = manifest(destination)
         if undo:
             key('ctrl+z')
-            until('undo removes only the extracted members', lambda: manifest(destination) == row['destination_before'])
+            row['undo_recovery'] = verify_copy_undo(destination, row['destination_before'], expected)
             row['destination_after_undo'] = manifest(destination)
         assert manifest(source) == row['source_before']
     finally:
