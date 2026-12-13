@@ -420,6 +420,10 @@ def mount_profile(main, profile, cancel):
     command = [binary, '--config', str(config), 'mount', remote, str(root),
                '--vfs-cache-mode', 'off', '--dir-cache-time', '5s', '--contimeout', '10s', '--timeout', '20s',
                '--low-level-retries', '2', '--retries', '1', '--rc', '--rc-addr', f'127.0.0.1:{port}']
+    if profile['kind'] in ('ftp', 'ftps'):
+        # Drop idle control connections before their 20-second I/O deadline.
+        # Otherwise rclone may keep returning a timed-out connection from its pool.
+        command += ['--ftp-idle-timeout', '8s']
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
     keyring(root, 'mount-control', 'store', json.dumps(dict(port=port, password=password)))
