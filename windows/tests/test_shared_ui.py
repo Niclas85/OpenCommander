@@ -252,9 +252,13 @@ def test_windows_checks_cloud_transfer_destination_on_both_sides_of_provider_acc
                                                                                  changed_before_provider):
     from opencommander import online_ui
     from opencommander.operations import SafetyError
+    from opencommander.server_connections import write_config
     from opencommander.transfer_store import guards_for
 
-    profile = dict(id='qa-drop', kind='dropbox')
+    profile = dict(id='oc_qadrop', kind='dropbox', name='Dropbox test place')
+    configuration = online_ui.private_config_path(window.state_dir)
+    configuration.parent.mkdir(parents=True, exist_ok=True)
+    write_config(configuration, profile['id'], dict(type='dropbox', token='{"access_token":"fixture"}'))
     root = online_ui.mount_path(window.state_dir, profile['id'])
     root.mkdir(parents=True, exist_ok=True)
     source = root / 'data.txt'
