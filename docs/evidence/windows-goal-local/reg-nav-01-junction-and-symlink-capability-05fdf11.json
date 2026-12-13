@@ -1,0 +1,46 @@
+{
+  "case": "REG-NAV-01",
+  "build": "05fdf11",
+  "result": {
+    "exe_sha256": "7ec7eba064e2bf71df2c2aa12786f4ef1e72231292b62ad830de2c62603b2c36",
+    "helper_sha256": "94221622b5dffde715760ddc054bc981abe4df75daf0325e94627b972555742e",
+    "link_kind": "NTFS junction",
+    "source_sha256": {
+      "Grüße-日本語.txt": "f7319e09c71e1ae1db6f6a3b574058e46e878250d357288837ad9884e331d945",
+      "WindowsHidden.txt": "d2b3a39429cf783e9b0c839a12d299519ba9525a16c5673bad826daf7efffa2d",
+      "Kind.txt": "3107494ae9730caed3e5afb91b8c8c268d6c0e95c4604b66886a793e066ecc4c"
+    },
+    "hidden_by_default": true,
+    "filter_and_show_hidden": true,
+    "up_back_forward_preserve_alias": true,
+    "dangling_error": "Folder not found. Check the path.",
+    "other_smb_pane_unchanged": true,
+    "packaged_capture_sha256": "912ad1636bd1aaccfc680a71535bcc892903a47833fa574ca7644e823de588df",
+    "test_windows_closed": true,
+    "fixture_targets_preserved": true
+  },
+  "native_symlink_probe": {
+    "ntfs": {
+      "Link.txt": {
+        "created": false,
+        "winerror": 1314
+      },
+      "FolderLink": {
+        "created": false,
+        "winerror": 1314
+      }
+    },
+    "smb": {
+      "Link.txt": {
+        "created": false,
+        "winerror": 5
+      },
+      "FolderLink": {
+        "created": false,
+        "winerror": 5
+      }
+    }
+  },
+  "method": "Native Windows Qt with the relevant modules verified against the EXE. NTFS directory junctions were tested beside a real SMB listing. The unpacked EXE was also started directly with the alias.",
+  "packaged_screenshot": "build/qa-navigation-links/junction-n06ol506/unpacked-alias.png"
+}
