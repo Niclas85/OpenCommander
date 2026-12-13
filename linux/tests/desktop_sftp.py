@@ -10,19 +10,29 @@ import subprocess
 import tempfile
 import traceback
 
-import pyatspi
-
-from desktop_acceptance import click, control, expect_path, key, manifest, matching, saved_transfers, visible_file
-from desktop_drag import command, place, start, until, window
+def transfer_diagnostics(jobs, secret):
+    rows = [{key: job[key] for key in ('id', 'status', 'sources', 'directory', 'error') if key in job}
+            for job in jobs]
+    for row in rows:
+        error = row.get('error')
+        if isinstance(error, str):
+            row['error'] = error.replace(secret, '[redacted]')
+    return rows
 
 
 def disconnect_mounts(root):
+    from desktop_drag import command
+
     for mount in (root / 'profile-online-mounts').glob('oc_*'):
         if mount.is_mount():
             command('fusermount3', '-u', str(mount))
 
 
 def exercise(program, fixture, output, report):
+    import pyatspi
+    from desktop_acceptance import click, control, expect_path, key, manifest, matching, saved_transfers, visible_file
+    from desktop_drag import command, place, start, until, window
+
     assert os.geteuid() != 0
     remote = fixture / 'sftp-root/data'
     port = int((fixture / 'port').read_text())
@@ -95,11 +105,7 @@ def exercise(program, fixture, output, report):
             def completed():
                 active = saved_transfers(profile)
                 finished = [job for job in saved_transfers(profile, finished=True) if job['id'] not in existing]
-                report['transfer_diagnostics'] = [{key: job[key] for key in ('id', 'status', 'sources', 'directory', 'error')
-                                                   if key in job} for job in active + finished]
-                for row in report['transfer_diagnostics']:
-                    if 'error' in row:
-                        row['error'] = row['error'].replace(secret, '[redacted]')
+                report['transfer_diagnostics'] = transfer_diagnostics(active + finished, secret)
                 failed = next((row for row in report['transfer_diagnostics']
                                if row['status'] in ('blocked', 'cancelled')), None)
                 if failed:
