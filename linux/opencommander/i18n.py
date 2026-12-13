@@ -156,6 +156,21 @@ TEXT = {
 
 
 DESKTOP_LABELS = {
+    'media_previous': ('Previous media', 'Vorheriges Medium'),
+    'media_next': ('Next media', 'Nächstes Medium'),
+    'media_cancel_download': ('Cancel download', 'Laden abbrechen'),
+    'media_retry': ('Retry', 'Erneut versuchen'),
+    'media_position': ('Playback position', 'Wiedergabeposition'),
+    'media_volume': ('Volume', 'Lautstärke'),
+    'media_mute': ('Mute', 'Stummschalten'),
+    'media_unmute': ('Unmute', 'Ton einschalten'),
+    'media_play': ('Play', 'Abspielen'),
+    'media_prepare_playback': ('Playback starts after the download.', 'Wiedergabe startet nach dem Laden.'),
+    'media_downloading': ('Downloading media', 'Medium herunterladen'),
+    'media_download_cancelled': ('Download cancelled.', 'Laden abgebrochen.'),
+    'media_cancelling_download': ('Cancelling download …', 'Laden wird abgebrochen …'),
+    'preview_file_changed': ('The file changed while loading. Open the preview again.',
+                             'Die Datei wurde beim Laden geändert. Öffne die Vorschau erneut.'),
     'device_ntfs_readonly': ('mounted read-only', 'schreibgeschützt eingebunden'),
     'device_ntfs_writable': ('mounted read-write', 'im Schreibmodus eingebunden'),
     'device_safe_eject': ('Safely eject', 'Sicher auswerfen'),

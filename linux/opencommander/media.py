@@ -6,25 +6,32 @@ from pathlib import Path
 import shutil
 import subprocess
 import json
+import stat
 import tempfile
 import threading
 import time
 
-from PySide6.QtCore import Qt, QSize, QUrl, QThreadPool, QMetaObject, QTimer, Q_ARG
-from PySide6.QtGui import QImageReader, QImage, QPixmap, QIcon, QShortcut, QKeySequence
+from PySide6.QtCore import QEvent, QFile, QFileDevice, QIODevice, Qt, QSize, QUrl, QThreadPool, QMetaObject, QTimer, Q_ARG
+from PySide6.QtGui import QImageReader, QImage, QPixmap, QIcon, QPalette, QPainter, QShortcut, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-                              QStackedWidget, QSlider, QProgressBar)
+                              QStackedWidget, QSlider, QProgressBar, QStyle)
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from .controls import ActionRow, size_desktop_dialog
 from .desktop import host_environment, preview_source_stamp, stop_read_helper
 from .operations import PreviewSelectionChanged
 from .formatting import human_duration
+from .path_probe import file_stamp
+from .platform_support import native_path
 
 IMAGES = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tif', '.tiff', '.svg', '.heic', '.avif'}
 VIDEOS = {'.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v', '.mpeg', '.mpg'}
 AUDIO = {'.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac', '.opus', '.wma'}
 THUMBNAIL_LIMIT = 32 * 1024**2
+
+
+class MediaVersionChanged(RuntimeError):
+    pass
 
 
 @lru_cache(maxsize=1)
@@ -39,17 +46,36 @@ def media_kind(path):
     return 'video' if suffix in VIDEOS else 'audio' if suffix in AUDIO else None
 
 
-def read_image(path, size):
-    reader = QImageReader(str(path))
-    reader.setAllocationLimit(64)
-    reader.setAutoTransform(True)
-    original = reader.size()
-    if original.isValid() and (original.width() > size.width() or original.height() > size.height()):
-        reader.setScaledSize(original.scaled(size, Qt.KeepAspectRatio))
-    image = reader.read()
-    if image.isNull():
-        raise ValueError(reader.errorString())
-    return image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+def read_image(path, size, *, expected=None):
+    source = native_path(path)
+    flags = os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0)
+    descriptor = os.open(source, flags)
+    device = QFile(str(source))
+    try:
+        before = file_stamp(os.fstat(descriptor))
+        if before[2] != stat.S_IFREG:
+            raise ValueError('Image preview requires a regular file')
+        if expected is not None and tuple(before) != tuple(expected):
+            raise MediaVersionChanged()
+        if not device.open(descriptor, QIODevice.ReadOnly, QFileDevice.DontCloseHandle):
+            raise OSError(device.errorString())
+        reader = QImageReader(device)
+        reader.setAllocationLimit(64)
+        reader.setAutoTransform(True)
+        original = reader.size()
+        if original.isValid() and (original.width() > size.width() or original.height() > size.height()):
+            reader.setScaledSize(original.scaled(size, Qt.KeepAspectRatio))
+        image = reader.read()
+        if file_stamp(os.fstat(descriptor)) != before:
+            raise MediaVersionChanged()
+        if image.isNull():
+            raise ValueError(reader.errorString())
+        if image.width() > size.width() or image.height() > size.height():
+            return image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        return image
+    finally:
+        device.close()
+        os.close(descriptor)
 
 
 
@@ -59,7 +85,7 @@ def download_online(entry, target, cancel, report=lambda *_: None, *, limit=2 * 
         raise ValueError(f'Online-Medium zu groß / Online media too large (limit {limit // 1024**2} MiB)')
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
-    from .platform_support import helper_command, native_path
+    from .platform_support import helper_command
     target = Path(target)
     request = json.dumps(dict(source=str(native_path(entry.path)), target=str(target), limit=limit)).encode()
     command = helper_command('media_fetch')
@@ -253,7 +279,6 @@ class ThumbnailCache:
         from .ui import Task
         from . import cloud_read
         from .path_probe import preview_file_stamp
-        from .platform_support import native_path
         profile = cloud_read.profile_for(self.main, entry)
         remote = pane.remote or profile is not None
         cancel = threading.Event()
@@ -322,6 +347,7 @@ class MediaViewer(QDialog):
         super().__init__(main)
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.main, self.entries, self.index = main, entries, index
+        self.setLayoutDirection(main.layoutDirection())
         self.generation = 0
         self.closed = False
         self.load_cancel = threading.Event()
@@ -338,12 +364,12 @@ class MediaViewer(QDialog):
         layout.addWidget(self.caption)
         navigation = ActionRow()
         self.previous = QPushButton('←')
-        self.previous.setAccessibleName('Vorheriges Medium' if main.language == 'de' else 'Previous media')
+        self.previous.setAccessibleName(main.tr_key('media_previous'))
         self.next = QPushButton('→')
-        self.next.setAccessibleName('Nächstes Medium' if main.language == 'de' else 'Next media')
+        self.next.setAccessibleName(main.tr_key('media_next'))
         self.delete_button = QPushButton()
         self.delete_button.setObjectName('previewTrash')
-        close_button = QPushButton('Schließen' if main.language == 'de' else 'Close')
+        close_button = QPushButton(main.tr_key('close'))
         self.previous.clicked.connect(lambda: self.step(-1))
         self.next.clicked.connect(lambda: self.step(1))
         self.delete_button.clicked.connect(self.trash_current)
@@ -370,19 +396,18 @@ class MediaViewer(QDialog):
         self.download_progress.setRange(0, 0)
         self.download_progress.hide()
         layout.addWidget(self.download_progress)
-        self.cancel_download = QPushButton('Laden abbrechen' if main.language == 'de' else 'Cancel download')
+        self.cancel_download = QPushButton(main.tr_key('media_cancel_download'))
         self.cancel_download.setAutoDefault(False)
         self.cancel_download.hide()
         self.cancel_download.clicked.connect(self.load_cancelled)
         layout.addWidget(self.cancel_download)
-        self.retry = QPushButton('Erneut versuchen' if main.language == 'de' else 'Retry')
+        self.retry = QPushButton(main.tr_key('media_retry'))
         self.retry.setAutoDefault(False)
         self.retry.hide()
         self.retry.clicked.connect(lambda: self.load())
         layout.addWidget(self.retry)
         self.player = QMediaPlayer(self)
         self.audio = QAudioOutput(self)
-        self.audio.setVolume(0.6)
         self.player.setAudioOutput(self.audio)
         self.player.setVideoOutput(self.video)
         self.player.sourceChanged.connect(self.release_playback_caches)
@@ -394,7 +419,9 @@ class MediaViewer(QDialog):
         self.play.clicked.connect(self.toggle_play)
         self.update_playback_button(QMediaPlayer.StoppedState)
         self.seek = QSlider(Qt.Horizontal)
-        self.seek.setAccessibleName('Wiedergabeposition' if main.language == 'de' else 'Playback position')
+        self.seek.setAccessibleName(main.tr_key('media_position'))
+        self.seek.setSingleStep(1000)
+        self.seek.setLayoutDirection(Qt.LeftToRight)
         self.seek.actionTriggered.connect(lambda _: self.seek_to(self.seek.sliderPosition()))
         self.playback_clock = QLabel()
         self.player.durationChanged.connect(self.update_playback_range)
@@ -402,12 +429,67 @@ class MediaViewer(QDialog):
         controls.addWidget(self.play)
         controls.addWidget(self.seek, 1)
         controls.addWidget(self.playback_clock)
+        self.mute = QPushButton()
+        self.mute.setAutoDefault(False)
+        self.mute.setCheckable(True)
+        self.volume = QSlider(Qt.Horizontal)
+        self.volume.setRange(0, 100)
+        self.volume.setSingleStep(5)
+        self.volume.setFixedWidth(85)
+        self.volume.setLayoutDirection(Qt.LeftToRight)
+        self.volume.setAccessibleName(main.tr_key('media_volume'))
+        self.volume.setToolTip(self.volume.accessibleName())
+        self.volume.setValue(main.settings.value('preview_volume', 60, type=int))
+        self.mute.setChecked(main.settings.value('preview_muted', False, type=bool))
+        self.audio.setVolume(self.volume.value() / 100)
+        self.audio.setMuted(self.mute.isChecked())
+        self.update_mute_label(self.mute.isChecked())
+        self.mute.toggled.connect(self.mute_audio)
+        self.volume.valueChanged.connect(self.set_volume)
+        for control in (self.seek, self.volume, self.mute):
+            control.installEventFilter(self)
+        controls.addWidget(self.mute)
+        controls.addWidget(self.volume)
         layout.addLayout(controls)
         for key, callback in [('Left', lambda: self.step(-1)), ('Right', lambda: self.step(1)), ('Space', self.toggle_play), ('Delete', self.trash_current)]:
             shortcut = QShortcut(QKeySequence(key), self)
             shortcut.setContext(Qt.WindowShortcut)
             shortcut.activated.connect(callback)
         self.load()
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.ShortcutOverride and (
+                (watched in (self.seek, self.volume) and event.key() in (Qt.Key_Left, Qt.Key_Right)) or
+                (watched is self.mute and event.key() == Qt.Key_Space)):
+            event.accept()
+            return True
+        return super().eventFilter(watched, event)
+
+    def set_volume(self, percent):
+        self.main.settings.setValue('preview_volume', percent)
+        QMetaObject.invokeMethod(self.audio, 'setVolume', Qt.QueuedConnection, Q_ARG('float', percent / 100))
+
+    def mute_audio(self, muted):
+        self.main.settings.setValue('preview_muted', muted)
+        self.update_mute_label(muted)
+        QMetaObject.invokeMethod(self.audio, 'setMuted', Qt.QueuedConnection, Q_ARG(bool, muted))
+
+    def update_mute_label(self, muted):
+        icon = QStyle.SP_MediaVolumeMuted if muted else QStyle.SP_MediaVolume
+        picture = self.style().standardIcon(icon).pixmap(self.mute.iconSize())
+        if not picture.isNull():
+            with QPainter(picture) as painter:
+                painter.setCompositionMode(QPainter.CompositionMode_SourceIn)
+                painter.fillRect(picture.rect(), self.mute.palette().color(QPalette.ButtonText))
+        self.mute.setIcon(QIcon(picture))
+        label = self.main.tr_key('media_unmute' if muted else 'media_mute')
+        self.mute.setAccessibleName(label)
+        self.mute.setToolTip(label)
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.PaletteChange and hasattr(self, 'mute'):
+            self.update_mute_label(self.mute.isChecked())
 
     def step(self, delta):
         if self.deleting:
@@ -456,16 +538,15 @@ class MediaViewer(QDialog):
         self.current_image = QImage()
         self.image_label.clear()
         self.stack.setCurrentWidget(self.image_label)
-        self.message.setText(('Online-Medium wird zwischengespeichert. Wiedergabe startet nach dem Laden …' if self.main.language == 'de' else 'Caching online media. Playback starts after download …') if remote_playback else ('Laden …' if self.main.language == 'de' else 'Loading …'))
+        self.message.setText(self.main.tr_key('media_prepare_playback' if remote_playback else 'loading'))
         self.setWindowTitle(entry.name)
         self.caption.setText(f'{self.index + 1} / {len(self.entries)}  ·  {entry.name}')
         self.previous.setEnabled(self.index > 0)
         self.next.setEnabled(self.index + 1 < len(self.entries))
         self.play.setEnabled(False)
         self.seek.setEnabled(False)
-        self.play.setVisible(kind in ('video', 'audio'))
-        self.seek.setVisible(kind in ('video', 'audio'))
-        self.playback_clock.setVisible(kind in ('video', 'audio'))
+        for control in (self.play, self.seek, self.playback_clock, self.mute, self.volume):
+            control.setVisible(kind in ('video', 'audio'))
         self.playback_clock.setText('0:00 / 0:00')
         self.seek.setRange(0, 0)
         def work():
@@ -473,7 +554,11 @@ class MediaViewer(QDialog):
                 return None
             if entry.cloud_stamp and profile is None:
                 raise SafetyError(cloud_trash.CHANGED)
-            proof = preview_source_stamp(entry.path, cancel, remote=remote) if not entry.member and trash_key == 'trash' else None
+            listed_local = not remote and not entry.member and entry.file_stamp is not None
+            check_proof = not entry.member and (trash_key == 'trash' or listed_local)
+            proof = preview_source_stamp(entry.path, cancel, remote=remote) if check_proof else None
+            if listed_local and tuple(proof or ()) != entry.file_stamp:
+                raise MediaVersionChanged()
             if remote_image:
                 if reader is not None:
                     image = online_image(entry, QSize(2560, 1600), cancel, report, reader=reader)
@@ -484,14 +569,25 @@ class MediaViewer(QDialog):
                 path = (reader or download_online)(entry, Path(cache.name) / ('preview' + entry.path.suffix), cancel, report)
                 return path, None, proof
             path = self.main.materialize(entry, cache=Path(cache.name) if cache else None, cancel=cancel)
-            return path, read_image(path, QSize(2560, 1600)) if kind == 'image' else None, proof
+            try:
+                if kind == 'image':
+                    expected = proof if proof and proof[2] == stat.S_IFREG else None
+                    image = read_image(path, QSize(2560, 1600), expected=expected)
+                else:
+                    if not stat.S_ISREG(os.stat(native_path(path)).st_mode):
+                        raise ValueError('Media playback requires a regular file')
+                    image = None
+            finally:
+                if proof is not None and preview_source_stamp(entry.path, cancel, remote=False) != proof:
+                    raise MediaVersionChanged() from None
+            return path, image, proof if trash_key == 'trash' else None
         task = Task(work)
         def downloading(percent, label):
             if not self.closed and generation == self.generation and not cancel.is_set():
                 self.download_progress.setRange(0, 100 if percent >= 0 else 0)
                 if percent >= 0:
                     self.download_progress.setValue(percent)
-                self.message.setText(('Medium herunterladen: ' if self.main.language == 'de' else 'Downloading media: ') + label)
+                self.message.setText(f'{self.main.tr_key("media_downloading")} · {label}')
         task.signals.progress.connect(downloading, Qt.QueuedConnection)
         self.main.tasks.add(task)
         def done(value, error):
@@ -503,8 +599,11 @@ class MediaViewer(QDialog):
             self.download_progress.hide()
             self.cancel_download.hide()
             if cancel.is_set():
-                self.message.setText('Laden abgebrochen.' if self.main.language == 'de' else 'Download cancelled.')
+                self.message.setText(self.main.tr_key('media_download_cancelled'))
                 self.retry.show()
+                return
+            if isinstance(error, MediaVersionChanged):
+                self.message.setText(self.main.tr_key('preview_file_changed'))
                 return
             self.message.setText(str(error) if error else warning)
             if error or value is None:
@@ -604,7 +703,7 @@ class MediaViewer(QDialog):
     def update_playback_button(self, state):
         playing = state == QMediaPlayer.PlayingState
         self.play.setText('Ⅱ' if playing else '▶')
-        name = 'Pause' if playing else 'Abspielen' if self.main.language == 'de' else 'Play'
+        name = self.main.tr_key('pause' if playing else 'media_play')
         self.play.setAccessibleName(name)
         self.play.setToolTip(name)
 
@@ -627,7 +726,7 @@ class MediaViewer(QDialog):
     def load_cancelled(self):
         self.load_cancel.set()
         self.cancel_download.setEnabled(False)
-        self.message.setText('Laden wird abgebrochen …' if self.main.language == 'de' else 'Cancelling download …')
+        self.message.setText(self.main.tr_key('media_cancelling_download'))
 
     def reset_playback(self):
         self.set_playback_source(QUrl())

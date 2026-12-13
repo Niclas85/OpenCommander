@@ -95,7 +95,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Eigenschaften und Ordnergrösse | Bei eindeutig zugeordneten Online-Orten stammen Pfad, Typ, Grösse und Zeitangaben vom Anbieter. Die Abfrage prüft die Objekt-ID aus der Auswahl. Auf Klick ermittelt die App die Ordnergrösse abbrechbar und prüft die Ordner-ID vor und nach dem Lesen. Links und private Wiederherstellungsordner werden ausgelassen. Teilresultate nennen Grenze oder Lesefehler. Die Paketprüfung mit NAS und Cloud für PROP-01 und PROP-03 bleibt offen. |
 | Dateien öffnen | Normale Dokumente gehen an die Standardanwendung. Beim externen Öffnen einer direkten Online-Datei wählt der Nutzer zuerst den lokalen Speicherort der bearbeitbaren Kopie. Linux verwendet danach die asynchrone GIO-Übergabe aus dem Hosthelfer. Bei einer abgelehnten Übergabe bietet der Fehlerdialog die native Programmauswahl für dieselbe Datei an. Die Textvorschau begrenzt die gelesenen Bytes und erhält vollständige UTF-8-Zeichen bis zum Schnitt. Leertaste öffnet bei Ordnern und Archivcontainern die Eigenschaften. Die Linux-Paketabnahme für FILE-10 und MEDIA-10 steht aus. |
 | PDF-Vorschau | Die Leertaste öffnet lokale, archivierte und online gespeicherte PDFs im gemeinsamen Qt-Betrachter mit Seitenauswahl und Zoom. Passwortgeschützte PDFs lassen sich im Vorschaufenster entsperren. Auf Online-Pfaden zeigt die App den laufenden Download an und beendet ihn beim Schliessen. Qt-Quelltests prüfen Seiten, Zoom, Dateiübergabe, Abbruch und temporäre Kopien. Die Paketabnahme für MEDIA-10 ist offen. |
-| Medienvorschau | Audio und Video haben sichtbare Wiedergaberegler und starten nach dem Ende bei Bedarf erneut am Anfang. Der Betrachter zeigt während eines Online-Downloads bereits geschriebene Bytes, räumt verspätete Downloads auf und bietet nach Abbruch oder Ladefehler einen erneuten Versuch. Bei direkt verbundenen Cloud-Orten lädt er die ausgewählte Version direkt vom Anbieter und prüft sie vor und nach dem Lesen. Online-Entfernen ist als Anbieter-Papierkorb beschriftet. Die Linux-Paketabnahme für MEDIA-04 bis MEDIA-07 steht aus. |
+| Medienvorschau | Audio und Video haben Wiedergabe-, Zeit- und Lautstärkeregler. Die App übernimmt Lautstärke und Stummschaltung beim nächsten Öffnen. Die Pfeiltasten auf einem Regler ändern dessen Wert, ausserhalb der Regler wechseln sie das Medium. Der Betrachter zeigt bereits geladene Bytes und räumt verspätete Downloads auf. Lokal gebundene Bildvorschauen prüfen den tatsächlich geöffneten Dateideskriptor und erkennen einen zwischenzeitlichen Austausch. Direkt verbundene Cloud-Orte prüfen die Anbieterversion. Online-Entfernen ist als Anbieter-Papierkorb beschriftet. Die Linux-Paketabnahme für MEDIA-04 bis MEDIA-07 steht aus. |
 | Miniaturen in Dateiliste und Historie | Die Dateilisten nutzen zwei Ladeplätze für sichtbare Zeilen. Ausserhalb der Ansicht werden laufende Downloads und Videodecoder abgebrochen. Cache-Treffer berücksichtigen die lokale Dateiversion oder Anbieter-Metadaten. Ohne stabile Anbieter-Version gilt der Cache für die aktuelle Ordneranzeige. Historienkarten nutzen einen eigenen Ladeplatz mit lokalen Dateikandidaten. Die Paketabnahme für MEDIA-12 bleibt offen. |
 | Textvorschau und Entfernen | Die begrenzte Textvorschau liest in einem abbrechbaren Hilfsprozess. Bei direkt verbundenen Cloud-Orten lädt sie nur den benötigten Anfang. Externes Öffnen langer Texte lädt die vollständige bestätigte Version. Entfernen aus Text-, PDF- und Medienvorschauen prüft vor dem Verschieben die Identität des bestätigten lokalen Eintrags oder die Anbieter-Metadaten. Der wartende Auftrag, ein Versionswechsel und die Wiederherstellung sind in der Vorschau beziehungsweise der Historie sichtbar. Die Paketabnahme für MEDIA-07 und MEDIA-10 steht aus. |
 | Historie und OpenCommander-Papierkorb | Die Historie zeigt wie Build 709 vertikale Karten mit 50 Einträgen pro Seite. Der Orte-Eintrag „Papierkorb“ fokussiert die gefilterte Ansicht im Hauptfenster. Anbieter-Papierkörbe bleiben über ihren Link in der allgemeinen Historie erreichbar. Rückgängig bindet sich an die Vorgangs-ID. Bekannte Rücknahmekonflikte und neu erfasste Dateisystemfehler erscheinen in der gewählten Sprache. Die native Abnahme für TRASH-04, TRASH-06, TRASH-08 und TRASH-09 bleibt offen. |
@@ -111,7 +111,7 @@ Dialogaufnahmen zeigen nur das App-Fenster. Hell- und Dunkelmodus wurden mit
 sichtbare Bedienung im Linux-Paket bleibt zu prüfen.
 
 Der Desktop-Katalog übernimmt gemeinsame Texte aus dem Mac-Referenzcommit.
-Für die 18 zusätzlichen Sprachen enthält er je 294 Qt-Texte. Der
+Für die 18 zusätzlichen Sprachen enthält er je 308 Qt-Texte. Der
 Quelltest schaltet die Sprachen in der geöffneten App um und kontrolliert
 unter anderem Dateispalten, Werkzeugleiste, Ordner-Tabs, Reihenfolge bei
 Arabisch und die gespeicherte Auswahl. Auf dem Mac bestanden 66 gezielte
@@ -334,6 +334,21 @@ Fortschritt vor Abschluss des Hilfsprozesses und der Anbieter-Papierkorb
 mit simuliertem OneDrive und pCloud. Der erste Nachtest hing beim direkten
 Qt-Audiostopp. Nach der Umstellung auf Qt-Ereignisse bestanden Wiedergabe,
 Pause, Zeitleiste, Neustart der Wiedergabe und Schliessen in beiden Läufen.
+
+Im Nachtest bedient die Tastatur am Lautstärkeregler den Ton der Vorschau.
+Das erneute Öffnen übernimmt Lautstärke und Stummschaltung. Ein lokales
+Bild wird durch eine kleine andersfarbige Datei ersetzt, einmal vor dem
+Öffnen und einmal während des Ladens. Die App zeigt in beiden Fällen die
+Versionsmeldung und sperrt Entfernen. Eine benannte Pipe mit Bildendung
+wird beim Prüfen des Dateideskriptors abgelehnt. Die Mediennavigation
+überspringt native Google-Dokumente mit Bildendung. Die simulierte
+PDF-Vorschau auf einem Netzlaufwerk zeigt 12 von 60 Bytes und räumt beim
+Schliessen die Teilkopie auf. Die App-Lautstärke steuert den eigenen
+Audiokanal. Die kompakte Qt-Aufnahme in Französisch zeigt die Regler bei
+560 × 384 Pixeln mit sichtbarem Stummschalt-Symbol im Dunkelmodus. Auf dem
+Mac bestanden 62 Linux-Quelltests und 60 Tests der gemeinsamen
+Windows-Sammlung mit zwei übersprungenen Fällen. Die native Paketprüfung
+steht aus. [Qt-Audioausgabe](https://doc.qt.io/qt-6/qaudiooutput.html)
 
 Für Vorschau, Entfernen, Historie und verwandte Dateioperationen bestanden
 auf dem Mac 116 Linux-Quelltests und 105 Tests der gemeinsamen

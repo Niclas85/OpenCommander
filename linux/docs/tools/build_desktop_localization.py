@@ -65,6 +65,10 @@ KEYS = {
     'tools_search_folder_changed': 'folder_changed',
     'tools_apply': 'rename_button', 'tools_cancelled': 'history_error_cancelled',
     'tools_cancelling': 'transfer_cancelling', 'tools_missing_query': 'cloud_setup_field_required',
+    'media_previous': 'media_previous', 'media_next': 'media_next', 'media_cancel_download': 'cancel',
+    'media_retry': 'directory_retry', 'media_downloading': 'remote_download_phase',
+    'media_download_cancelled': 'history_error_cancelled', 'media_cancelling_download': 'transfer_cancelling',
+    'media_prepare_playback': 'remote_download_phase',
     'filter_count': 'filter_active_status', 'selected_count': 'selected_suffix',
     'transfer_filter_all': 'transfer_filter_all', 'transfer_filter_active': 'transfer_filter_active',
     'transfer_filter_paused': 'transfer_filter_paused', 'transfer_filter_failed': 'transfer_filter_failed',
@@ -457,6 +461,28 @@ SAFE_EJECT = {
     'th': 'นำออกอย่างปลอดภัย', 'uk': 'Безпечно вилучити', 'sv': 'Mata ut säkert',
 }
 
+PLAYBACK_LABELS = ('media_play', 'media_position', 'media_volume', 'media_mute', 'media_unmute', 'preview_file_changed')
+PLAYBACK_TEXT = {
+    'fr': ('Lire', 'Position de lecture', 'Volume', 'Couper le son', 'Rétablir le son', 'Le fichier a changé pendant le chargement. Rouvrez l’aperçu.'),
+    'es': ('Reproducir', 'Posición de reproducción', 'Volumen', 'Silenciar', 'Activar sonido', 'El archivo cambió durante la carga. Vuelve a abrir la vista previa.'),
+    'it': ('Riproduci', 'Posizione di riproduzione', 'Volume', 'Disattiva audio', 'Riattiva audio', 'Il file è cambiato durante il caricamento. Riapri l’anteprima.'),
+    'pt': ('Reproduzir', 'Posição de reprodução', 'Volume', 'Silenciar', 'Ativar som', 'O ficheiro foi alterado durante o carregamento. Volte a abrir a pré-visualização.'),
+    'nl': ('Afspelen', 'Afspeelpositie', 'Volume', 'Dempen', 'Dempen opheffen', 'Het bestand is gewijzigd tijdens het laden. Open het voorbeeld opnieuw.'),
+    'zh-Hans': ('播放', '播放位置', '音量', '静音', '取消静音', '文件在加载时已更改，请重新打开预览。'),
+    'ja': ('再生', '再生位置', '音量', '消音', '消音を解除', '読み込み中にファイルが変更されました。プレビューを開き直してください。'),
+    'ko': ('재생', '재생 위치', '음량', '음소거', '음소거 해제', '불러오는 동안 파일이 변경되었습니다. 미리 보기를 다시 여세요.'),
+    'ar': ('تشغيل', 'موضع التشغيل', 'مستوى الصوت', 'كتم الصوت', 'إلغاء كتم الصوت', 'تغيّر الملف أثناء التحميل. أعد فتح المعاينة.'),
+    'hi': ('चलाएँ', 'चलने की स्थिति', 'आवाज़', 'म्यूट करें', 'म्यूट हटाएँ', 'लोड करते समय फ़ाइल बदल गई। पूर्वावलोकन फिर से खोलें।'),
+    'ru': ('Воспроизвести', 'Позиция воспроизведения', 'Громкость', 'Выключить звук', 'Включить звук', 'Файл изменился во время загрузки. Откройте просмотр заново.'),
+    'tr': ('Oynat', 'Oynatma konumu', 'Ses düzeyi', 'Sesi kapat', 'Sesi aç', 'Dosya yükleme sırasında değişti. Önizlemeyi yeniden açın.'),
+    'pl': ('Odtwórz', 'Pozycja odtwarzania', 'Głośność', 'Wycisz', 'Włącz dźwięk', 'Plik zmienił się podczas wczytywania. Otwórz podgląd ponownie.'),
+    'id': ('Putar', 'Posisi pemutaran', 'Volume', 'Bisukan', 'Aktifkan suara', 'Berkas berubah saat dimuat. Buka kembali pratinjau.'),
+    'vi': ('Phát', 'Vị trí phát', 'Âm lượng', 'Tắt tiếng', 'Bật tiếng', 'Tệp đã thay đổi trong khi tải. Hãy mở lại bản xem trước.'),
+    'th': ('เล่น', 'ตำแหน่งการเล่น', 'ระดับเสียง', 'ปิดเสียง', 'เปิดเสียง', 'ไฟล์เปลี่ยนแปลงระหว่างโหลด โปรดเปิดตัวอย่างใหม่'),
+    'uk': ('Відтворити', 'Позиція відтворення', 'Гучність', 'Вимкнути звук', 'Увімкнути звук', 'Файл змінився під час завантаження. Відкрийте попередній перегляд знову.'),
+    'sv': ('Spela upp', 'Uppspelningsposition', 'Volym', 'Stäng av ljudet', 'Slå på ljudet', 'Filen ändrades under inläsningen. Öppna förhandsvisningen igen.'),
+}
+
 
 def snapshot(path):
     return subprocess.check_output(['git', 'show', f'{REFERENCE}:{SOURCE}{path}'], cwd=ROOT, text=True, encoding='utf-8')
@@ -518,6 +544,9 @@ def build():
             messages['tools_search_file_changed'] = SEARCH_FILE_CHANGED[code]
             messages['tools_help_search'], messages['tools_help_compare'], messages['tools_help_rename'] = TOOL_HELP[code]
             messages['device_safe_eject'] = SAFE_EJECT[code]
+            if len(PLAYBACK_TEXT[code]) != len(PLAYBACK_LABELS):
+                raise ValueError(f'Incomplete media labels for {code}')
+            messages.update(zip(PLAYBACK_LABELS, PLAYBACK_TEXT[code]))
             messages['transfer_unverified_notice'] = UNVERIFIED_NOTICE[code]
             messages['archive'] = ARCHIVE[code]
             messages['settings_path'] = messages['path_label']

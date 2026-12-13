@@ -138,8 +138,10 @@ Ordneröffnungen durch den Desktop.
 - Bilder, Videos und Audio öffnen per Doppelklick, Enter oder Vorschau im integrierten
   Medienbetrachter. **Links/Rechts** wechselt zwischen Medien in der sichtbaren Sortier-
   und Filterreihenfolge des Ordners (auch innerhalb eines geöffneten ZIPs).
-  **Leertaste** startet/pausiert Audio und Video. Wiedergabeknopf und Zeitleiste
-  erscheinen nur bei Videos; Bilder zeigen ausschließlich die Navigation.
+  Auf einem Regler ändern die Pfeiltasten stattdessen dessen Wert. **Leertaste**
+  startet oder pausiert Audio und Video. Dabei stehen Zeitleiste, Lautstärke
+  und Stummschaltung zur Verfügung. Die App merkt sich die Lautstärke für die
+  nächste Vorschau.
   **Escape** schließt den Betrachter und beendet die Wiedergabe. Bilder passen sich der
   Fenstergröße an. Nicht unterstützte Formate/Codecs zeigen eine Fehlermeldung.
 - **Rechtsklick → Öffnen mit …** öffnet die GTK-Programmauswahl für eine einzelne

@@ -2598,9 +2598,10 @@ def test_closing_online_pdf_cancels_download_and_removes_partial_copy(window, ap
     started = threading.Event()
     cancelled = threading.Event()
     staged = []
-    def download(entry, target, cancel):
+    def download(entry, target, cancel, report):
         target.write_bytes(b'partial copy')
         staged.append(target)
+        report(12, 60)
         started.set()
         assert cancel.wait(5)
         cancelled.set()
@@ -2615,6 +2616,10 @@ def test_closing_online_pdf_cancels_download_and_removes_partial_copy(window, ap
     window.actions['preview'].trigger()
     dialog = window.preview_dialog
     wait(app, started.is_set)
+    from PySide6.QtWidgets import QProgressBar
+    progress = dialog.findChild(QProgressBar)
+    wait(app, lambda: progress.value() == 20)
+    assert progress.format() == '12 B / 60 B'
     assert staged[0].is_file() and dialog.isVisible()
     dialog.close()
     wait(app, lambda: cancelled.is_set() and not staged[0].parent.exists())
@@ -3506,6 +3511,7 @@ def test_default_manager_settings_restore_previous_without_overwriting_external_
 
 
 def test_media_navigation_thumbnails_and_toggle(window, app):
+    from opencommander.filesystem import Entry
     from PySide6.QtGui import QImage, QColor
     from PySide6.QtWidgets import QComboBox
     pane = window.panes[0]
@@ -3525,10 +3531,13 @@ def test_media_navigation_thumbnails_and_toggle(window, app):
     QTest.mouseClick(window.mode.switch, Qt.LeftButton)
     assert window.mode.currentData() == 'move'
     window.activate(pane)
+    native = Entry('015.png', pane.directory / '015.png', False, google_native=True)
+    pane.model.replace([*pane.model.entries, native])
     window.open_entry(entry)
     viewer = window.preview_dialog
     wait(app, lambda: not viewer.current_image.isNull())
     assert viewer.current_image.pixelColor(0, 0).red() == 255
+    assert len(viewer.entries) == 2 and viewer.mute.isHidden() and viewer.volume.isHidden()
     viewer.activateWindow()
     viewer.setFocus()
     QTest.keyClick(viewer, Qt.Key_Right)
@@ -3555,6 +3564,16 @@ def test_audio_opens_in_media_viewer_and_stops_on_close(window, app):
     assert viewer.play.isEnabled() and viewer.play.isVisible() and viewer.seek.isVisible()
     wait(app, lambda: viewer.player.duration() > 0 and viewer.player.playbackState() == QMediaPlayer.PlayingState)
     assert viewer.playback_clock.isVisible() and viewer.playback_clock.text().endswith(' / 0:03')
+    assert viewer.mute.isVisible() and viewer.volume.isVisible()
+    viewer.volume.setFocus()
+    QTest.keyClick(viewer.volume, Qt.Key_Left)
+    wait(app, lambda: abs(viewer.audio.volume() - 0.55) < 0.01)
+    assert viewer.index == 0 and window.settings.value('preview_volume', type=int) == 55
+    viewer.mute.setFocus()
+    QTest.keyClick(viewer.mute, Qt.Key_Space)
+    wait(app, viewer.audio.isMuted)
+    assert viewer.player.playbackState() == QMediaPlayer.PlayingState
+    assert window.settings.value('preview_muted', type=bool)
     viewer.play.click()
     wait(app, lambda: viewer.player.playbackState() == QMediaPlayer.PausedState)
     from PySide6.QtWidgets import QAbstractSlider
@@ -3571,6 +3590,10 @@ def test_audio_opens_in_media_viewer_and_stops_on_close(window, app):
     assert viewer.player.playbackState() == QMediaPlayer.StoppedState
     assert viewer.player.source().isEmpty()
     viewer.close()
+    window.open_entry(Entry(path.name, path, False))
+    reopened = window.preview_dialog
+    assert reopened.volume.value() == 55 and reopened.audio.isMuted()
+    reopened.close()
 
 
 def test_video_plays_in_viewer(window, app, tmp_path):
@@ -9375,6 +9398,41 @@ def test_media_preview_retries_after_a_read_error(window, app, tmp_path):
     wait(app, lambda: not viewer.current_image.isNull())
     assert viewer.current_image.pixelColor(0, 0) == colour
     assert viewer.retry.isHidden() and viewer.play.isHidden() and viewer.seek.isHidden() and viewer.playback_clock.isHidden()
+    viewer.close()
+
+
+@pytest.mark.parametrize('when', ['before_open', 'during_decode'])
+def test_media_preview_rejects_a_replaced_listed_image(window, app, monkeypatch, when):
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import media
+
+    pane = window.active
+    path = pane.directory / 'original.png'
+    replacement = window.state_dir.parent / 'replacement.png'
+    for target, color in ((path, 'red'), (replacement, 'blue')):
+        image = QImage(20, 20, QImage.Format_RGB32)
+        image.fill(QColor(color))
+        assert image.save(str(target))
+    replacement_bytes = replacement.read_bytes()
+    pane.refresh()
+    wait(app, lambda: any(entry.path == path for entry in pane.model.entries))
+    entry = next(row for row in pane.model.entries if row.path == path)
+    if when == 'before_open':
+        replacement.replace(path)
+    else:
+        read = media.read_image
+
+        def read_and_replace(selected, size, **options):
+            result = read(selected, size, **options)
+            replacement.replace(path)
+            return result
+
+        monkeypatch.setattr(media, 'read_image', read_and_replace)
+    window.open_entry(entry)
+    viewer = window.preview_dialog
+    wait(app, lambda: viewer.message.text() == window.tr_key('preview_file_changed'))
+    assert viewer.current_image.isNull() and not viewer.delete_button.isEnabled()
+    assert viewer.retry.isHidden() and path.read_bytes() == replacement_bytes
     viewer.close()
 
 

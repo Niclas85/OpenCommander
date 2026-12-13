@@ -3137,7 +3137,7 @@ class MainWindow(QMainWindow):
     def open_media(self, entry):
         pane = self.active
         entries = [pane.entry_at(pane.proxy.index(row, 0)) for row in range(pane.proxy.rowCount())]
-        entries = [item for item in entries if not item.directory and media_kind(item.name)]
+        entries = [item for item in entries if not item.directory and not item.google_native and media_kind(item.name)]
         if entry not in entries:
             entries = [entry]
         if getattr(self, 'preview_dialog', None) is not None and isValid(self.preview_dialog):
@@ -3222,8 +3222,10 @@ class MainWindow(QMainWindow):
         trash_key = preview_trash_key(self, entry) if not entry.member else None
 
         def report(count, total):
-            task.signals.progress.emit(min(99, count * 100 // total) if total else -1,
-                                       f'{human_size(count)} / {human_size(total)}')
+            label = human_size(count)
+            if total > 0:
+                label += f' / {human_size(total)}'
+            task.signals.progress.emit(min(99, count * 100 // total) if total > 0 else -1, label)
 
         def prepare():
             prepared = self.materialize(entry, cancel=cancel, prefix=TEXT_LIMIT + 1 if profile is not None and not pdf else None,
@@ -3240,7 +3242,7 @@ class MainWindow(QMainWindow):
                 cache.mkdir(exist_ok=True, mode=0o700)
                 directory = Path(tempfile.mkdtemp(dir=cache))
                 try:
-                    prepared = download_online(entry, directory / entry.name, cancel)
+                    prepared = download_online(entry, directory / entry.name, cancel, report)
                 except Exception:
                     shutil.rmtree(directory, ignore_errors=True)
                     raise
@@ -3366,7 +3368,7 @@ class MainWindow(QMainWindow):
         self.preview_dialog = dialog
         dialog.show()
         task = Task(prepare)
-        if progress is not None and profile is not None:
+        if progress is not None:
             def downloading(percent, label):
                 if not closed:
                     progress.setRange(0, 100 if percent >= 0 else 0)

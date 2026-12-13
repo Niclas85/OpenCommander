@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 import pytest
@@ -19,6 +20,14 @@ def test_thumbnail_dimensions_and_corrupt_file(tmp_path):
     path.write_bytes(b'bad image')
     with pytest.raises(ValueError):
         read_image(path, QSize(96, 64))
+
+
+@pytest.mark.skipif(not hasattr(os, 'mkfifo'), reason='requires a POSIX named pipe')
+def test_image_decoder_rejects_a_named_pipe(tmp_path):
+    pipe = tmp_path / 'not-an-image.png'
+    os.mkfifo(pipe)
+    with pytest.raises(ValueError, match='requires a regular file'):
+        read_image(pipe, QSize(96, 64))
 
 
 @pytest.mark.skipif(not shutil.which('ffmpeg'), reason='ffmpeg is optional for video thumbnails')
