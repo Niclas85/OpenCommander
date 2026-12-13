@@ -360,6 +360,15 @@ def require_recorded_provider_mount(path):
                            'Undo stopped: the provider mount is unavailable. Reconnect the original location.')
 
 
+def require_recorded_webdav_mount(record, path):
+    from .windows_mounts import webdav_mount
+
+    expected = record.get('snapshot_mount')
+    if not expected or webdav_mount(path) != Path(expected):
+        raise UndoConflict('provider_mount_unavailable', path,
+                           'Undo stopped: the original WebDAV provider mount is unavailable. Reconnect the original location.')
+
+
 def recorded_snapshot(record, path, check=None):
     """Apply the saved proof format consistently to undo and move cleanup."""
     if os.name == 'nt' and record.get('windows_streams'):
@@ -382,10 +391,7 @@ def recorded_snapshot(record, path, check=None):
             raise SafetyError(f'Undo stopped: the original exFAT volume is unavailable.\n{path}')
         return safe_snapshot(path, check, ignore_inode=True)
     if version == 4 and os.name == 'nt':
-        from .windows_mounts import webdav_mount
-        expected = record.get('snapshot_mount')
-        if not expected or webdav_mount(path) != Path(expected):
-            raise SafetyError(f'Undo stopped: the original WebDAV mount is unavailable.\n{path}')
+        require_recorded_webdav_mount(record, path)
         return safe_snapshot(path, check, ignore_inode=True, mtime_resolution_ns=REMOTE_MTIME_SECOND_NS)
     if version in (5, 6, 7) and os.name == 'nt':
         from .windows_mounts import ftp_mount_identity
@@ -1313,6 +1319,8 @@ class FileEngine:
                 self.check_cancel()
                 if record.get('snapshot_version') == 2:
                     require_recorded_provider_mount(Path(record['destination']))
+                elif record.get('snapshot_version') == 4 and os.name == 'nt':
+                    require_recorded_webdav_mount(record, Path(record['destination']))
             target = operation['records'][-1]['destination']
             raise UndoConflict('cloud_sync_unverified', target, 'Undo stopped: cloud sync cannot be verified independently.')
         move_profile = None

@@ -526,7 +526,8 @@ def test_webdav_undo_accepts_timestamp_precision_change_only(tmp_path, monkeypat
         assert restarted.history[0]['id'] == operation['id']
 
 
-def test_writeback_warning_and_transfer_id_survive_restart_after_target_detaches(tmp_path, monkeypatch):
+@pytest.mark.parametrize('webdav', [False, True])
+def test_writeback_warning_and_transfer_id_survive_restart_after_target_detaches(tmp_path, monkeypatch, webdav):
     from opencommander import provider_mounts
     from opencommander.history_ui import describe
     from opencommander.transfer_store import guards_for
@@ -538,6 +539,9 @@ def test_writeback_warning_and_transfer_id_survive_restart_after_target_detaches
     engine = FileEngine(tmp_path / 'state')
     roots = {target}
     monkeypatch.setattr(provider_mounts, '_roots', roots)
+    if webdav:
+        monkeypatch.setattr(windows_mounts, 'webdav_mount',
+                            lambda path: target if target in roots and (path == target or target in path.parents) else None)
     monkeypatch.setattr(windows_mounts, 'writeback_cache_enabled', lambda path: path in roots)
     monkeypatch.setattr(windows_mounts, 'settle', lambda _: None)
     job = engine.transfers.create([source], target, 'keep', guards_for([source, target]))
@@ -552,6 +556,7 @@ def test_writeback_warning_and_transfer_id_survive_restart_after_target_detaches
     saved, = restarted.history
     assert completed['id'] == saved['id']
     assert saved['transfer_id'] == job['id'] and saved['provider_sync_unverified'] is True
+    assert saved['records'][0]['snapshot_version'] == (4 if webdav else 2)
     assert 'Cloud-Sync unbestätigt' in describe(saved)
     assert 'Cloud sync unverified' in describe(saved, german=False)
     assert restarted.transfers.get(job['id']) is None
