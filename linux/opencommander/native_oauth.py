@@ -10,6 +10,7 @@ import threading
 import time
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
+from .cloud_config import BROWSER_DENIED, BROWSER_TIMEOUT
 from .public_oauth import normalized_native
 
 REDIRECT_URI = 'http://localhost:53682/'
@@ -126,7 +127,7 @@ def authorize(kind, client, cancel, browser_callback, timeout=600):
             if errors:
                 if codes or len(errors) != 1 or not errors[0].strip():
                     self.reply(400, 'Invalid sign-in response'); return
-                outcome['error'] = True
+                outcome['error'] = errors[0] == 'access_denied'
                 self.reply(200, 'Anmeldung abgebrochen. Zurueck zu OpenCommander. / Sign-in cancelled.'); return
             if len(codes) != 1 or not codes[0].strip() or len(codes[0]) > 8192:
                 self.reply(400, 'Missing sign-in code'); return
@@ -147,12 +148,14 @@ def authorize(kind, client, cancel, browser_callback, timeout=600):
             if cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
             if time.monotonic() >= deadline:
-                raise RuntimeError('Anmeldung abgelaufen. Erneut anmelden. / Sign-in timed out.')
+                raise RuntimeError(BROWSER_TIMEOUT)
             server.handle_request()
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
-    if outcome.get('error'):
-        raise RuntimeError('Anmeldung nicht erlaubt oder abgebrochen. / Sign-in denied or cancelled.')
+    if 'error' in outcome:
+        raise RuntimeError(BROWSER_DENIED if outcome['error'] else
+                           'Browser-Anmeldung fehlgeschlagen. „Neue Anmeldung beginnen“ wählen. '
+                           '/ Browser sign-in failed. Start a new sign-in.')
     token = exchange_cancellable(kind, {'client_id': client['client_id'], 'grant_type': 'authorization_code',
                                        'redirect_uri': REDIRECT_URI, 'code': outcome['code'], 'code_verifier': verifier}, cancel)
     if cancel.is_set():

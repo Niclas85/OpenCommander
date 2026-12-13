@@ -44,8 +44,29 @@ def icloud_web_approval_message():
             'und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.')
 
 
+BROWSER_DENIED = ('Browser-Anmeldung abgelehnt. „Neue Anmeldung beginnen“ wählen und den Zugriff im Browser bestätigen. '
+                  '/ Browser sign-in denied. Start a new sign-in and grant access in the browser.')
+BROWSER_TIMEOUT = ('Browser-Anmeldung abgelaufen. „Neue Anmeldung beginnen“ wählen und den neuen Browser-Tab verwenden. '
+                   '/ Browser sign-in timed out. Start a new sign-in and use the new browser tab.')
+
+
+def browser_login_error(error):
+    text = str(error).strip().casefold()
+    # rclone appends the OAuth error code before the optional free-form description.
+    if text == 'access_denied' or re.search(
+            r'(?m)^description: no code returned by remote server: access_denied(?=:|$)', text):
+        return BROWSER_DENIED
+    if text == 'context deadline exceeded' or text.endswith(': context deadline exceeded'):
+        return BROWSER_TIMEOUT
+    return None
+
+
 def login_error(kind, error):
     """Translate known failures without echoing provider replies or credentials."""
+    if kind in BROWSER_PROVIDERS:
+        message = browser_login_error(error)
+        if message:
+            return message
     if kind == 'drive':
         text = str(error).lower()
         if 'shared' in text and any(word in text for word in ('retired', 'quota', 'ratelimit', 'rate limit')):

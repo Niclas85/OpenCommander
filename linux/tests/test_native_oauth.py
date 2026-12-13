@@ -119,7 +119,7 @@ def test_loopback_rejects_ambiguous_callbacks_without_ending_sign_in(kind, monke
         workers.append(thread)
 
     workers = []
-    with pytest.raises(RuntimeError, match='Sign-in denied or cancelled'):
+    with pytest.raises(RuntimeError, match='Browser sign-in denied'):
         native_oauth.authorize(kind, identity(kind), cancel, callback, timeout=5)
     workers[0].join(3)
     assert [status for status, _ in replies] == [400] * 10 + [200]

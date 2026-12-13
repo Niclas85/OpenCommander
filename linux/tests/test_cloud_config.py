@@ -7,6 +7,20 @@ import pytest
 from opencommander import cloud_config, online_ui, rclone_runtime
 
 
+@pytest.mark.parametrize(('error', 'expected'), [
+    ('access_denied', cloud_config.BROWSER_DENIED),
+    ('Error: Auth Error\nCode: ""\nDescription: No code returned by remote server: access_denied: private reply',
+     cloud_config.BROWSER_DENIED),
+    ('Error: Auth Error\nDescription: No code returned by remote server: server_error: access_denied in private reply',
+     'Online configuration failed.'),
+    ('oauth authentication: context deadline exceeded', cloud_config.BROWSER_TIMEOUT),
+])
+def test_rclone_browser_failure_explains_category_without_echoing_details(error, expected):
+    message = cloud_config.login_error('dropbox', error)
+    assert expected in message
+    assert 'private reply' not in message
+
+
 @pytest.mark.parametrize('error,expected', [
     ('403 shared client_id is retired; quota rateLimitExceeded', 'Herausgeber'),
     ('401 invalid_grant', 'Erneut anmelden'),

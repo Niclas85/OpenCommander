@@ -1983,6 +1983,85 @@ def test_cancel_button_stops_current_online_login_worker(window, app, monkeypatc
     dialog.close()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows uses the private sign-in transaction')
+@pytest.mark.parametrize('kind', ['onedrive', 'drive', 'dropbox'])
+@pytest.mark.parametrize('first_result', ['denied', 'expired', 'closed'])
+def test_windows_cloud_login_retries_without_saving_the_old_attempt(window, app, monkeypatch, kind, first_result):
+    from threading import Event
+    from opencommander import online_ui, public_oauth, server_connections
+
+    target = window.panes[1].directory
+    (target / 'new-login.txt').write_bytes(b'new session file')
+    entered, release = Event(), Event()
+    attempts, probes, mounts = [], [], []
+    private_detail = 'synthetic-provider-private-detail'
+
+    def command(config, args, cancel):
+        identifier = args[2]
+        attempts.append(identifier)
+        if len(attempts) == 1:
+            if first_result == 'denied':
+                return {'Error': 'Error: Auth Error\nDescription: No code returned by remote server: access_denied: ' + private_detail}
+            if first_result == 'expired':
+                return {'Error': 'oauth authentication: context deadline exceeded'}
+            entered.set()
+            assert release.wait(3)
+        section = {'type': kind, 'token': '{"access_token":"fixture"}'}
+        if kind == 'onedrive':
+            section.update(drive_id='fixture', drive_type='personal')
+        server_connections.write_config(config, identifier, section)
+        return {'State': ''}
+
+    def probe(binary, config, profile, cancel):
+        probes.append(profile['id'])
+        assert server_connections.read_config(config).has_section(profile['id'])
+
+    def mount(main, profile, cancel):
+        mounts.append(profile['id'])
+        return target
+
+    monkeypatch.setattr(public_oauth, 'select_native', lambda *args: None)
+    monkeypatch.setattr(public_oauth, 'select_client', lambda *args: ('', ''))
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'fixture')
+    monkeypatch.setattr(online_ui, 'command_json', command)
+    monkeypatch.setattr(online_ui, 'probe_cloud_profile', probe)
+    monkeypatch.setattr(online_ui, 'mount_profile', mount)
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData(kind))
+    dialog.next_button.click()
+    if first_result == 'closed':
+        try:
+            wait(app, entered.is_set)
+            dialog.close()
+            assert not dialog.isVisible()
+        finally:
+            release.set()
+    wait(app, lambda: not dialog.pending)
+    if first_result == 'closed':
+        assert not dialog.isVisible()
+    else:
+        assert ('sign-in denied' if first_result == 'denied' else 'sign-in timed out') in dialog.status.text()
+    assert private_detail not in dialog.status.text()
+    assert not window.online_profiles and not probes and not mounts
+    assert dialog.login_directory is None
+    assert not server_connections.read_config(dialog.config).sections()
+
+    if not dialog.isVisible():
+        window.online_locations()
+    dialog.next_button.click()
+    wait(app, lambda: not dialog.pending
+         and getattr(window.active, 'listed_location', None) == (target, None, ''))
+    previous, current = attempts
+    assert previous != current
+    assert [profile['id'] for profile in window.online_profiles] == [current]
+    assert server_connections.read_config(dialog.config).sections() == [current]
+    assert probes == mounts == [current]
+    assert window.active.proxy.rowCount() == 1
+    assert window.active.proxy.index(0, 0).data() == 'new-login.txt'
+    dialog.close()
+
+
 @pytest.mark.parametrize('kind,brand', [('onedrive', 'Microsoft'), ('drive', 'Google'), ('dropbox', 'Dropbox')])
 def test_all_oauth_providers_explain_browser_and_saved_connection(window, kind, brand):
     window.online_locations()

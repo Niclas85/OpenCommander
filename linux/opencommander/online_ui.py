@@ -1281,9 +1281,15 @@ class OnlineDialog(QDialog):
         if value.get('_oc_native_authenticated'):
             self.native_authenticated = True
         if value.get('Error') and (not value.get('State') or not value.get('Option')):
-            from .cloud_config import login_error
-            self.status.setText(login_error('iclouddrive', value['Error']) if self.profile['kind'] == 'iclouddrive' else
-                                'Anmeldung nicht abgeschlossen. „Neue Anmeldung beginnen“ wählen und den neuen Browser-Tab verwenden. / Start a new sign-in and use the new browser tab.')
+            from .cloud_config import browser_login_error, login_error
+            kind = self.profile['kind']
+            if kind == 'iclouddrive':
+                message = login_error(kind, value['Error'])
+            else:
+                message = browser_login_error(value['Error']) if kind in BROWSER_PROVIDERS else None
+                message = message or ('Anmeldung nicht abgeschlossen. „Neue Anmeldung beginnen“ wählen und den neuen Browser-Tab verwenden. '
+                                      '/ Start a new sign-in and use the new browser tab.')
+            self.status.setText(message)
             if self.profile['kind'] in CLOUD_PROVIDERS:
                 self.discard_login()
                 self.clear_auth_step()
@@ -1666,7 +1672,11 @@ class OnlineDialog(QDialog):
     def closeEvent(self, event):
         if self.pending:
             self.cancel_online_login()
-            event.ignore()
+            if self.login_directory:
+                super().reject()
+                event.accept()
+            else:
+                event.ignore()
         else:
             if self.login_directory:
                 self.reset_login()
