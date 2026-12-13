@@ -3041,6 +3041,159 @@ def test_keyboard_transfer_cannot_use_a_different_source_while_queued(window, ap
     assert window.engine.transfers.get(job['id'])['status'] == 'blocked'
 
 
+@pytest.mark.parametrize('scenario', ['replace', 'changed_item', 'changed_folder', 'provider_only',
+                                      'late_collision', 'paused', 'mount_after_probe', 'retry_probe'])
+def test_managed_cloud_conflicts_use_provider_identity(window, app, monkeypatch, scenario):
+    from opencommander import cloud_trash, integrations, online_ui, resumable_copy, transfer_store, ui
+    from opencommander.cloud_listing import CloudError
+    from opencommander.operations import Cancelled, FileEngine
+    from opencommander.transfer_store import probe_conflicts
+
+    left, _ = window.panes
+    source = left.directory / 'Sample.txt'
+    source.write_bytes(b'new data')
+    profile = dict(id='oc_transfer', kind='onedrive', name='Fixture')
+    window.online_profiles = [profile]
+    online_ui.private_config(window.state_dir).write_text('[oc_transfer]\ntype = onedrive\n')
+    mount = online_ui.mount_path(window.state_dir, profile['id'])
+    destination = mount / 'Folder'
+    if scenario != 'mount_after_probe':
+        destination.mkdir(parents=True)
+    old = destination / source.name
+    folder = dict(Name=destination.name, Path=destination.name, ID='parent-id', IsDir=True, Size=-1)
+    item = dict(Name=source.name, Path=source.name, ID='old-id', IsDir=False, Size=8)
+    rows = []
+    if scenario in ('replace', 'changed_item', 'changed_folder', 'paused', 'retry_probe'):
+        old.write_bytes(b'old data')
+        rows.append(item)
+    elif scenario == 'provider_only':
+        rows.extend([dict(item, Name='SAMPLE.TXT', Path='SAMPLE.TXT'),
+                     dict(item, ID='other-id', Name='Sample (2).txt', Path='Sample (2).txt')])
+
+    offline = None
+
+    def query(command, *_args, **_kwargs):
+        nonlocal offline
+        if offline:
+            offline = False
+            raise CloudError('Simulated provider disconnect', True)
+        if command[-1] == 'oc_transfer:':
+            return [folder]
+        assert command[-1] == 'oc_transfer:Folder'
+        return list(rows)
+
+    def invoke(action, request):
+        assert action == 'transfer-conflicts'
+        assert scenario != 'mount_after_probe'
+        return probe_conflicts(request['directory'], request['names'])
+
+    prompts = []
+
+    def choose(name, directory, allow_replace):
+        assert directory == destination
+        prompts.append((name, allow_replace))
+        return 'replace' if allow_replace else 'keep'
+
+    original_report = FileEngine.report_transfer
+    paused = False
+
+    def report(engine, phase, name=''):
+        nonlocal offline, paused
+        original_report(engine, phase, name)
+        if phase == 'publishing':
+            if scenario == 'changed_item':
+                item['ID'] = 'new-id'
+            elif scenario == 'changed_folder':
+                folder['ID'] = 'new-folder-id'
+            elif scenario == 'late_collision':
+                rows[:] = [item]
+            elif scenario == 'paused' and not paused:
+                paused = True
+                engine.pause.set()
+                engine.cancel.set()
+                engine.check_cancel()
+            elif scenario == 'retry_probe' and offline is None:
+                offline = True
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone-fixture')
+    monkeypatch.setattr(cloud_trash.cloud_listing, 'query', query)
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: mount.exists() and Path(path).is_relative_to(mount))
+    if scenario == 'mount_after_probe':
+        mount_stamp = dict(root=str(mount), filesystem='fuse.rclone', device='oc_transfer:')
+        original_identity = transfer_store.mount_identity
+
+        def mount_identity(path):
+            return mount_stamp if mount.exists() and Path(path).is_relative_to(mount) else original_identity(path)
+
+        def mount_profile(_main, selected, _cancel):
+            assert selected['id'] == profile['id']
+            assert not mount.exists()
+            destination.mkdir(parents=True)
+            return mount
+
+        monkeypatch.setattr(transfer_store, 'mount_identity', mount_identity)
+        monkeypatch.setattr(resumable_copy, 'mount_identity', mount_identity)
+        monkeypatch.setattr(online_ui, 'mount_profile', mount_profile)
+    else:
+        monkeypatch.setattr(window, 'transfer_mount_profiles', lambda _guards: [])
+    monkeypatch.setattr(window, 'transfer_conflict_choice', choose)
+    monkeypatch.setattr(FileEngine, 'report_transfer', report)
+    result = QSignalSpy(window.operation_finished)
+    window.transfer(scenario.startswith('changed') or scenario == 'paused', [source], destination)
+    wait(app, lambda: result.count() == 1)
+    assert source.read_bytes() == b'new data'
+    if scenario == 'paused':
+        assert isinstance(result.at(0)[0], Cancelled)
+        job, = window.engine.transfers.jobs()
+        assert job['status'] == 'paused' and old.read_bytes() == b'old data'
+        assert (Path(job['roots'][0]['staging']) / 'payload').read_bytes() == b'new data'
+        item['ID'] = 'new-id'
+        window.transfers.cards[job['id']].resume.click()
+        wait(app, lambda: result.count() == 2)
+    elif scenario == 'retry_probe':
+        assert str(result.at(0)[0]) == 'Simulated provider disconnect'
+        job, = window.engine.transfers.jobs()
+        assert job['status'] == 'blocked' and job['roots'][0]['status'] == 'copying'
+        assert old.read_bytes() == b'old data'
+        assert (Path(job['roots'][0]['staging']) / 'payload').read_bytes() == b'new data'
+        window.transfers.cards[job['id']].resume.click()
+        wait(app, lambda: result.count() == 2)
+    if scenario.startswith('changed') or scenario == 'paused':
+        assert str(result.at(result.count() - 1)[0]) == cloud_trash.CHANGED
+        assert old.read_bytes() == b'old data'
+        assert source.read_bytes() == b'new data'
+        assert prompts == [(source.name, True)]
+        job, = window.engine.transfers.jobs()
+        assert job['status'] == 'blocked'
+        binding = job['cloud_target']
+        assert binding['scope']['folder_id'] == 'parent-id'
+        assert binding['replacements'][str(source)][0] == 'old-id'
+    else:
+        assert result.at(result.count() - 1)[0] is None
+        if scenario in ('replace', 'retry_probe'):
+            assert prompts == [(source.name, True)]
+            target = old
+        elif scenario == 'late_collision':
+            assert not prompts and not old.exists()
+            target = destination / 'Sample (2).txt'
+        elif scenario == 'mount_after_probe':
+            assert not prompts
+            target = old
+        else:
+            assert prompts == [(source.name, False)] and not old.exists()
+            target = destination / 'Sample (3).txt'
+        assert target.read_bytes() == b'new data'
+        undo_count = result.count() + 1
+        window.actions['undo'].trigger()
+        wait(app, lambda: result.count() == undo_count)
+        assert result.at(undo_count - 1)[0] is None
+        if scenario in ('replace', 'retry_probe'):
+            assert target.read_bytes() == b'old data'
+        else:
+            assert not target.exists()
+
+
 @pytest.mark.parametrize('choice', ['replace', 'keep', 'skip', 'cancel'])
 def test_online_transfer_offers_each_conflict_choice_without_blocking(window, app, monkeypatch, choice):
     from threading import Event

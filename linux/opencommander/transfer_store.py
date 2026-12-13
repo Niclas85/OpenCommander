@@ -44,7 +44,7 @@ class TransferStore:
 
     def create(self, paths, directory, conflict, guards=None, profiles=None, legacy_staging=None, legacy_totals=None, move=False,
                drop=None, exports=None, drive_files=None, drive_folders=None, native_move=False, target_config=None,
-               replacements=None, archive=None, extraction=None, identifier=None, cloud_sources=None):
+               replacements=None, archive=None, extraction=None, identifier=None, cloud_sources=None, cloud_target=None):
         if identifier is not None and (extraction is None or uuid.UUID(identifier).hex != identifier):
             raise ValueError('Invalid extracted archive job identifier')
         job = dict(id=identifier or uuid.uuid4().hex, created=time.time(), status='queued',
@@ -72,6 +72,8 @@ class TransferStore:
             job['drive_folders'] = drive_folders
         if cloud_sources:
             job['cloud_sources'] = cloud_sources
+        if cloud_target:
+            job['cloud_target'] = cloud_target
         if native_move:
             job['native_move'] = True
             job['target_config'] = target_config
@@ -217,11 +219,11 @@ def probe_conflicts(directory, names):
     return conflicts
 
 
-def capture_drop(paths, directory, *, selection=False):
+def capture_drop(paths, directory, *, selection=False, remote_target=False):
     """Bind local paths before a conflict dialog or queued wait."""
     from .filesystem import remote_location
     directory = Path(directory)
-    local_target = None if remote_location(directory) else drop_identity(directory, directory=True)
+    local_target = None if remote_target or remote_location(directory) else drop_identity(directory, directory=True)
     sources = {str(path): drop_identity(path, directory=False)
                for path in map(Path, paths) if not remote_location(path)}
     binding = dict(directory=local_target, sources=sources)

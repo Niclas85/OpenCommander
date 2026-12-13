@@ -482,7 +482,7 @@ class FileEngine:
             self.transfer_metrics['files_done'] += 1
             self.report_transfer('copying', source.name)
 
-    def publish(self, payload: Path, target: Path, replace=False, *, expected=None):
+    def publish(self, payload: Path, target: Path, replace=False, *, expected=None, confirm_replace=None):
         backup = None
         approved = None
         ignore_inode = False
@@ -496,6 +496,9 @@ class FileEngine:
                     raise ConflictChanged(changed)
                 ignore_inode = remote_location(target)
                 approved = fingerprint(target, self.check_cancel, ignore_inode=ignore_inode)
+                if confirm_replace is not None:
+                    confirm_replace()
+                    self.check_cancel()
                 if drop_identity(target, directory=False) != expected:
                     raise ConflictChanged(changed)
             except FileNotFoundError as error:

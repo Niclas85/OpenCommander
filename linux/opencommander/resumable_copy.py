@@ -513,12 +513,13 @@ def transfer(engine, identifier):
     engine.source_tree = None
     try:
         engine.check_cancel()
-        from . import cloud_read, cloud_trash, extract_upload, google_documents, google_relocation, zip_upload
+        from . import cloud_read, cloud_targets, cloud_trash, extract_upload, google_documents, google_relocation, zip_upload
         archive = job.get('archive')
         extraction = job.get('extraction')
         exports = job.get('exports', {})
         drive_folders = job.get('drive_folders', {})
         cloud_sources = job.get('cloud_sources', {})
+        cloud_target = job.get('cloud_target')
         native_move = job.get('native_move') is True
         drive_roots = exports.keys() | drive_folders.keys()
         if ((native_move and (not move or not drive_roots or not drive_roots.issubset(job['sources']) or
@@ -536,6 +537,8 @@ def transfer(engine, identifier):
             raise NotADirectoryError(str(directory))
         if canonical_path(directory) == canonical_path(engine.state_dir) or canonical_path(engine.state_dir) in canonical_path(directory).parents:
             raise SafetyError('The recovery profile cannot be a destination')
+        if cloud_target is not None:
+            cloud_trash.verify_directory(cloud_target['scope'], engine.cancel)
         if archive is not None:
             zip_upload.verify_target(job, engine.cancel)
             if job['roots'] is None or any(root['status'] != 'done' for root in job['roots']):
@@ -673,6 +676,8 @@ def transfer(engine, identifier):
                 if export_proof is None:
                     raise SafetyError('Google-Exportbeleg fehlt. / Google export proof missing.')
                 read_source, _ = google_documents.job_source(engine, job, index, source)
+            if cloud_target is not None:
+                folder = drive_folder is not None or (cloud_version['stamp'][2] if cloud_version else source.is_dir())
             if root['status'] == 'pending':
                 preferred = directory / source.name
                 if move and source == preferred:
@@ -681,7 +686,7 @@ def transfer(engine, identifier):
                     engine.transfer_metrics['files_done'] += root['files']
                     store.save(job)
                     continue
-                replace = replacement is not None or job['conflict'] == 'replace'
+                replace = replacement is not None or (cloud_target is None and job['conflict'] == 'replace')
                 exclusive_zip = archive is not None and job['conflict'] == 'fail'
                 if exclusive_zip and exists(preferred):
                     raise ConflictChanged('ZIP-Ziel ist inzwischen vorhanden. / A file now exists at the ZIP destination.')
@@ -700,6 +705,9 @@ def transfer(engine, identifier):
                     verify_mounts(active_guards)
                     if drop is not None:
                         verify_drop(drop, directory, (source,), guards=guards_by_path)
+                    if cloud_target is not None:
+                        target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel, folder=folder)
+                        root['target'] = str(target)
                     root['status'] = 'renaming'
                     store.save(job)
                     try:
@@ -758,14 +766,23 @@ def transfer(engine, identifier):
                     extract_upload.verify_payload(engine, job, source, stage / 'payload')
                     target = extract_upload.publication_target(engine, job, source, directory)
                     root['target'] = str(target)
+                if cloud_target is not None:
+                    if replacement is None:
+                        target = cloud_targets.free_path(cloud_target, source, directory, engine.cancel, folder=folder)
+                        root['target'] = str(target)
+                    else:
+                        replacement = cloud_targets.replacement_stamp(cloud_target, source, target, replacement)
                 root['status'] = 'publishing'
                 store.save(job)
-                replace = target != source and (replacement is not None or job['conflict'] == 'replace')
+                replace = target != source and (replacement is not None or (cloud_target is None and job['conflict'] == 'replace'))
                 options = {'expected': replacement} if replacement is not None else {}
+                if cloud_target is not None and replacement is not None:
+                    options['confirm_replace'] = lambda: cloud_targets.verify_replacement(
+                        cloud_target, source, target, engine.cancel)
                 try:
                     backup = engine.publish(stage / 'payload', target, replace, **options)
                 except FileExistsError:
-                    if extraction is not None and exists(stage / 'payload'):
+                    if (extraction is not None or cloud_target is not None and replacement is None) and exists(stage / 'payload'):
                         root['status'] = 'copying'
                         store.save(job)
                     raise
@@ -815,6 +832,8 @@ def transfer(engine, identifier):
                     record['backup_snapshot'] = backup_proof
                     engine.save()
                 if move and root['status'] in ('published', 'cleanup'):
+                    if cloud_target is not None:
+                        cloud_trash.verify_directory(cloud_target['scope'], engine.cancel)
                     finish_move(engine, job, index, root, operation, active_guards)
             verify_mounts(active_guards)
             root['status'] = 'done'

@@ -291,6 +291,20 @@ Anbieterantworten und den nativen Empfänger. Auf macOS bestanden 304 Tests
 der Linux-Sammlung und 247 Tests der gemeinsamen Windows-Sammlung. Sechs
 Fälle wurden dort übersprungen. Der Qt-Starttest bestand ebenfalls.
 
+Für Kopieren und Verschieben in direkt verbundene Cloud-Orte speichert die
+Warteschlange die Kennung des Zielordners und die ausgewählte Version einer
+zu ersetzenden Datei. Kurz vor der Veröffentlichung prüft sie beide
+erneut. Bei „Beide behalten“ berücksichtigt sie die Anbieternamen und
+die Namen der Einbindung. Solange ein vorhandener Eintrag nur beim
+Anbieter sichtbar ist, ist „Ersetzen“ für diesen Eintrag gesperrt. Ein
+vorübergehender Lesefehler bei der Freigabe der Ersetzung erlaubt einen
+erneuten Versuch mit dem gespeicherten Zwischenstand. Die Quelltests
+unter FILE-07 prüfen Wechsel der Zielkennung, Pause, Fortsetzen und
+Rückgängig mit simulierten Cloud-Antworten. Auf macOS bestanden 326 gezielte
+Tests der Linux-Sammlung und 269 Tests der gemeinsamen Windows-Sammlung.
+Sechs Windows-Fälle wurden übersprungen. Qt-Starttest und Paketarchivprüfung
+bestanden. Die native Paketabnahme bleibt offen.
+
 Beim Öffnen der Eigenschaften innerhalb eines TAR-, 7z- oder RAR-Archivs
 versuchte der Dialog zuvor, den Container als ZIP zu lesen. Nach der Korrektur
 prüften echte Testarchive die Dateigrösse, die Ordnerinhalte, TAR-Zeitstempel
