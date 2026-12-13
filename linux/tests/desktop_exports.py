@@ -5,6 +5,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -239,26 +240,44 @@ def viewer_scenario(stack, env, output, report, root, identifier, left):
         return (start + (end - start) // 2, y) if end - start >= 60 and 100 < y < 860 else None
 
     try:
-        target = until('Ristretto image area visible beside OpenCommander', viewer_point)
+        until('Ristretto image area visible beside OpenCommander', viewer_point)
     finally:
         report['viewer_geometry'] = geometry(viewer)
         report['opencommander_geometry'] = geometry(identifier)
         report['viewer_title'] = command('xdotool', 'getwindowname', viewer, check=False)
 
-    def rendered_pixels(colour):
+    def rendered_image(colour, window_id):
         scratch = root / 'viewer-check.png'
-        command('import', '-window', viewer, str(scratch))
-        histogram = command('convert', str(scratch), '-depth', '8', '-format', '%c', 'histogram:info:-')
-        match = re.search(rf'^\s*(\d+):[^\n]*#{colour}\b', histogram, re.MULTILINE | re.IGNORECASE)
-        return int(match.group(1)) if match and int(match.group(1)) >= 1000 else None
+        command('import', '-window', window_id, str(scratch))
+        width = int(command('identify', '-format', '%w', str(scratch)))
+        rgb = subprocess.run(['convert', scratch, '-alpha', 'off', '-depth', '8', 'rgb:-'],
+                             check=True, capture_output=True, timeout=8).stdout
+        probe = bytes.fromhex(colour)
+        pixels = [offset // 3 for offset in range(0, len(rgb), 3) if rgb[offset:offset + 3] == probe]
+        if len(pixels) < 1000:
+            return None
+        xs, ys = zip(*((index % width, index // width) for index in pixels))
+        return len(pixels), ((min(xs) + max(xs)) // 2, (min(ys) + max(ys)) // 2)
 
     def open_in_viewer(row):
         row.update(source_before=manifest(left), viewer_folder_before=manifest(external))
-        row['original_colour_pixels'] = until('Ristretto rendered the original image', lambda: rendered_pixels('2353CD'))
+        count, image_center = until('Ristretto rendered the original image', lambda: rendered_image('2353CD', viewer))
+        row['original_colour_pixels'] = count
+        x, y, _, _ = geometry(viewer)
+        target = x + image_center[0], y + image_center[1]
+        assert commander_left + commander_width <= target[0] < 1640 and 0 <= target[1] < 900
+        row['image_target'] = target
         command('xdotool', 'windowactivate', '--sync', identifier)
-        drag(row_point(export.name), target, 'Control_L')
-        command('xdotool', 'windowactivate', '--sync', viewer)
-        row['rendered_colour_pixels'] = until('Ristretto rendered the dropped image', lambda: rendered_pixels('15A781'))
+        drag(row_point(export.name), target)
+
+        def dropped_image():
+            opened = window(r'^Dragged image\.png')
+            return rendered_image('15A781', opened) if opened else None
+
+        try:
+            row['rendered_colour_pixels'], _ = until('Ristretto rendered the dropped image', dropped_image)
+        finally:
+            row['desktop_windows_after_drop'] = command('wmctrl', '-lpG', check=False)
         assert manifest(left) == row['source_before'] and manifest(external) == row['viewer_folder_before']
         row.update(source_after=manifest(left), viewer_folder_after=manifest(external))
 

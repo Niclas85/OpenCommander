@@ -147,6 +147,16 @@ die Fehlermeldung, wenn der Systembefehl Erfolg meldet und die effektive
 Ordnerzuordnung unverändert bleibt.
 [Installations- und App-Nachweise](https://github.com/Niclas85/OpenCommander/actions/runs/49114445070)
 
+Im Paket `3f24629` startete der im Benutzerprofil installierte
+Xfce-Menüeintrag OpenCommander ohne Root (START-02). Beim Ablehnen der
+Erststartfrage blieb Thunar auch nach dem App-Neustart die Zuordnung.
+Der Desktop-Aufruf öffnete dort den Testordner samt Prüffile (START-04).
+Der separate Archivlauf mit `171899b` erhielt führende Leerzeichen,
+Unicode, ein Prozentzeichen und den Punkt im Ordnernamen bei der Ablage
+aus ZIP wie TAR im App-Ordner und in Thunar (REG-DROP-02).
+[Installation und Ablehnung](https://github.com/Niclas85/OpenCommander/actions/runs/49115365289) ·
+[Archiv-Namensbelege](https://github.com/Niclas85/OpenCommander/actions/runs/49114946240)
+
 Der Windows-ZIP-Rundlauf scheiterte im Folgelauf erneut am Zeitstempel der
 unveränderten Quelle. CPython kann unter Windows je nach Abfrage den
 Erstellungs- oder Änderungszeitpunkt als `st_ctime` liefern. Der Abgleich von

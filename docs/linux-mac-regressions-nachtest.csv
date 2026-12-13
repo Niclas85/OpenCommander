@@ -58,7 +58,7 @@ REG-CLOUD-44;CLOUD-07;CLOUD-07;windows-regressions-from-macos.md;Nicht geprüft;
 REG-CLOUD-45;CLOUD-01, CLOUD-06, CLOUD-07;CLOUD-01, CLOUD-06, CLOUD-07;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-CLOUD-46;CLOUD-07;CLOUD-07;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-DROP-01;FILE-03, FILE-06;FILE-03, FILE-06;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
-REG-DROP-02;FILE-03, ARCH-04;FILE-03, ARCH-04;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
+REG-DROP-02;FILE-03, ARCH-04;FILE-03, ARCH-04;windows-regressions-from-macos.md;Nachgestellt, Fehler tritt nicht auf;0.3.25rc13 · 171899b · X11;ZIP und TAR jeweils in einen Ordner des App-Baums und nach Thunar gezogen. Datei mit zwei führenden Leerzeichen, Unicode und Prozentzeichen sowie Ordner mit Punkt nach der Ablage exakt gleich benannt. Struktur, Quelldateien und Zielbytes per SHA-256 geprüft.;;;https://github.com/Niclas85/OpenCommander/actions/runs/49114946240;Namensprüfung für Linux. Das Windows-Dateinamensrecht ist im Windows-Nachtest zu prüfen.
 REG-DROP-03;FILE-03;FILE-03;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-DROP-04;FILE-03, REC-01, REC-09;FILE-03, REC-01, REC-09;windows-regressions-from-macos.md;Nicht geprüft;;;;;;
 REG-DROP-05;FILE-03, CLOUD-03, REC-09;FILE-03, REC-09, CLOUD-03, CLOUD-17, CLOUD-19;windows-regressions-from-macos.md;Nicht geprüft;;Exportbytes, gemischte Ordner und Rückkehr zur ursprünglichen Dateiauswahl mit simuliertem Qt-Drop geprüft.;;;linux/tests/test_ui.py;System-Dateimanager auf Linux ausstehend.

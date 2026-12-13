@@ -36,6 +36,15 @@ def opencommander_window():
     return until('OpenCommander main window', lambda: window(COMMANDER))
 
 
+def application_windows():
+    return set(command('xdotool', 'search', '--onlyvisible', '--name', COMMANDER, check=False).splitlines())
+
+
+def window_process(identifier):
+    line = command('xprop', '-id', identifier, '_NET_WM_PID', check=False)
+    return line.partition(' = ')[2] or None
+
+
 def saved_setting(path, key):
     settings = configparser.ConfigParser(interpolation=None)
     settings.read(path, encoding='utf-8')
@@ -199,9 +208,67 @@ def exercise(program, output, report, scenario):
             row.update(initial=thunar, enabled=OC_DESKTOP_ID, restored=thunar, external_winner=native_default(),
                        fixture_sha256=marker_digest)
 
+        def instances(row):
+            isolated = root / 'Independent profile'
+            isolated.mkdir()
+            settings.parent.mkdir(mode=0o700)
+            dismissed = '[General]\ndefault_manager_prompted=true\n'
+            settings.write_text(dismissed, encoding='utf-8')
+            (isolated / 'settings.ini').write_text(dismissed, encoding='utf-8')
+            folders = {}
+            for name in ('During startup', 'Existing instance', 'During quit', 'Different profile'):
+                path = root / name
+                path.mkdir()
+                (path / (name + '.txt')).write_bytes(name.encode())
+                folders[name] = path
+
+            def check_folder(name):
+                expect_path(folders[name])
+                visible_file(name + '.txt')
+
+            start(stack, [program], env, output / 'opencommander.log')
+            # Wait until this profile is claimed, while the initial process
+            # can still be starting its actual managed window.
+            until('original session claims the profile', lambda: settings.with_name('session.lock').is_file())
+            during_start = not application_windows()
+            start(stack, [program, folders['During startup']], env, output / 'handoff-start.log')
+            identifier = opencommander_window()
+            place(identifier, 10, 42, 1400, 780)
+            check_folder('During startup')
+            assert application_windows() == {identifier}
+            first_pid = window_process(identifier)
+            assert first_pid
+
+            host(program, folders['Existing instance'])
+            check_folder('Existing instance')
+            assert application_windows() == {identifier}
+
+            command('xdotool', 'windowactivate', '--sync', identifier)
+            key('alt+F4')
+            start(stack, [program, folders['During quit']], env, output / 'handoff-close.log')
+            replacement = until('next session opens after orderly quit', lambda:
+                                next((value for value in application_windows()
+                                      if window_process(value) not in (None, first_pid)), None))
+            place(replacement, 10, 42, 1400, 780)
+            check_folder('During quit')
+            assert application_windows() == {replacement}
+
+            start(stack, [program, '--state-dir', isolated, folders['Different profile']],
+                  env, output / 'independent-profile.log')
+            second = until('independent profile window', lambda:
+                           next(iter(application_windows() - {replacement}), None))
+            place(second, 10, 42, 1400, 780)
+            check_folder('Different profile')
+            assert application_windows() == {replacement, second}
+            row.update(start_request_before_window=during_start, initial_pid=first_pid,
+                       replacement_pid=window_process(replacement),
+                       isolated_window=second, folder_paths={name: str(path) for name, path in folders.items()},
+                       directory_association=native_default())
+
         case, check = {
             'install': ('START-02', install), 'accept': ('START-03', first_start),
             'decline': ('START-04', first_start), 'restore': ('START-10', restore),
+            'instances': ('START-05', instances),
         }[scenario]
         record(report, case, check)
         identifier = window(COMMANDER)
