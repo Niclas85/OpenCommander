@@ -30,6 +30,12 @@ def wait(app, predicate, timeout=None):
     raise AssertionError('Timed out waiting for desktop event')
 
 
+def connection_rows(dialog, *, include_setup=False):
+    return {item.data(Qt.UserRole)['id']: item for index in range(dialog.items.count())
+            if (item := dialog.items.item(index)).data(Qt.UserRole) is not None and
+            (include_setup or not item.data(Qt.UserRole).get('setup_kind'))}
+
+
 def published_provider_rows(directory, recursive=False):
     from hashlib import sha256
 
@@ -1090,6 +1096,8 @@ def test_compact_main_window_keeps_toolbar_and_transfer_controls_reachable(windo
     wait(app, lambda: dialog.isVisible() and not dialog.pending)
     assert window.active is pane
     dialog.resize(620, 330)
+    assert not dialog.server_scroll.isVisible()
+    dialog.server_toggle.click()
     dialog.address.setText('nas.example.org/Public')
     if os.name != 'nt':
         dialog.smb_login.setChecked(True)
@@ -1233,6 +1241,69 @@ def test_connections_keyboard_filter_tracks_refresh_and_opens_the_visible_match(
     assert dialog.items.hasFocus()
     QTest.keyClick(dialog.items, Qt.Key_Return)
     wait(app, lambda: window.active.directory == directory)
+
+
+@pytest.mark.parametrize('language,dark', [('de', False), ('en', True)])
+def test_connections_group_cloud_folders_devices_and_servers(window, app, monkeypatch, language, dark):
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import connections_ui, integrations, online_ui, ui
+
+    window.change_language(language)
+    if window.dark != dark:
+        window.toggle_theme()
+    synced = window.state_dir.parent / 'Dropbox'
+    synced.mkdir()
+    wait(app, lambda: not window.integration_scanning)
+    monkeypatch.setattr(ui, 'cloud_locations', lambda: [synced])
+    window.local_cloud_places = [synced]
+    drive = dict(id='oc_group_drive', kind='drive', name='Project Drive')
+    window.online_profiles = [drive]
+    records = [
+        dict(id='smb://nas.example.org/Public', name='Public', kind='Network', path='/fixture/share', mounted=True),
+        dict(id='usb-unmounted', name='Spare USB', kind='USB', path=None, mounted=False),
+        dict(id='afc://fixture/', name='iPhone', kind='Apple mobile device', path=None, mounted=False),
+        dict(id='file:///fixture/drive', name='Media', kind='Drive', path='/fixture/drive', mounted=True),
+        dict(id='dropbox://fixture/', name='Dropbox local', kind='Cloud', path=str(synced), mounted=True),
+    ]
+    for row in records:
+        row.update(eject=False, unmount=False)
+    opened = []
+    monkeypatch.setattr(integrations, 'invoke', lambda *_: records)
+    monkeypatch.setattr(connections_ui, 'check_cloud', lambda *_: 'active')
+    monkeypatch.setattr(online_ui.OnlineDialog, 'next', lambda dialog: opened.append(dialog.provider.currentData()))
+    window.connections()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending and dialog.cloud_states.get(drive['id']) == 'active')
+    assert not dialog.server_scroll.isVisible()
+    rows = connection_rows(dialog, include_setup=True)
+    sections = {item.data(connections_ui.GROUP_ROLE): item for index in range(dialog.items.count())
+                if (item := dialog.items.item(index)).data(Qt.UserRole) is None}
+    assert list(sections) == ['online', 'synced', 'devices', 'volumes', 'unmounted', 'servers']
+    assert all(not (item.flags() & Qt.ItemIsSelectable) for item in sections.values())
+    assert set(rows) == {drive['id'], 'setup:onedrive', 'setup:iclouddrive', *(row['id'] for row in records)}
+    assert sum(item.data(Qt.UserRole)['path'] == str(synced) for item in rows.values()) == 1
+
+    dialog.search.setText('icloud')
+    assert [key for key, item in sections.items() if not item.isHidden()] == ['online']
+    assert dialog.selected()['id'] == 'setup:iclouddrive'
+    dialog.open_button.click()
+    assert opened == ['iclouddrive']
+    window.online_dialog.close()
+
+    dialog.search.clear()
+    dialog.items.setCurrentItem(rows[drive['id']])
+    dialog.items.setFocus()
+    QTest.keyClick(dialog.items, Qt.Key_Down)
+    assert dialog.selected()['id'] == 'dropbox://fixture/'
+
+    add = dialog.findChild(QPushButton, 'addConnection')
+    server = next(action for action in add.menu().actions() if action.text() in
+                  ('Mit Server verbinden …', 'Connect to Server …'))
+    server.trigger()
+    assert dialog.server_scroll.isVisible() and dialog.address.hasFocus()
+    QTest.keyClick(dialog.address, Qt.Key_Escape)
+    assert dialog.isVisible() and not dialog.server_scroll.isVisible()
+    dialog.close()
 
 
 def test_location_settings_keyboard_filter_and_delete_only_remove_selected_shortcut(window, app):
@@ -1722,15 +1793,15 @@ def test_connections_open_mount_and_busy_eject(window, app, monkeypatch, tmp_pat
     monkeypatch.setattr(integrations, 'invoke', invoke)
     dialog = ConnectionsDialog(window)
     wait(app, lambda: not dialog.pending)
-    assert dialog.items.count() == 2
-    dialog.items.setCurrentRow(0)
+    assert set(connection_rows(dialog)) == {'cloud://test', 'usb-test'}
+    dialog.items.setCurrentItem(connection_rows(dialog)['cloud://test'])
     dialog.open_selected()
     assert window.active.directory == mount
     window.busy = True
     dialog.disconnect()
     assert not any(action == 'unmount' for action, _ in calls)
     window.busy = False
-    dialog.items.setCurrentRow(1)
+    dialog.items.setCurrentItem(connection_rows(dialog)['usb-test'])
     dialog.open_selected()
     wait(app, lambda: not dialog.pending)
     assert ('mount', 'usb-test') in calls
@@ -1777,6 +1848,7 @@ def test_connections_browse_smb_and_open_selected_share(window, app, monkeypatch
     window.connections()
     dialog = window.connections_dialog
     wait(app, lambda: not dialog.pending)
+    dialog.focus_server_address()
     dialog.address.setText('other.local')
     try:
         dialog.connect_button.click()
@@ -1850,7 +1922,7 @@ def test_saved_smb_location_survives_restart_and_can_be_removed(window, app, mon
         reopened.connections()
         dialog = reopened.connections_dialog
         wait(app, lambda: not dialog.pending)
-        dialog.items.setCurrentRow(0)
+        dialog.items.setCurrentItem(connection_rows(dialog)[uri])
         assert dialog.selected()['name'] == 'Public NAS'
         assert dialog.selected()['state'] == 'disconnected'
         assert dialog.edit_button.isEnabled()
@@ -1861,18 +1933,18 @@ def test_saved_smb_location_survives_restart_and_can_be_removed(window, app, mon
         assert [button.text() for button in reopened.place_buttons if 'Public' in button.text()] == ['Public NAS']
         reopened.connections()
         wait(app, lambda: not dialog.pending)
-        dialog.items.setCurrentRow(0)
+        dialog.items.setCurrentItem(connection_rows(dialog)[uri])
         assert dialog.selected()['state'] == 'mounted'
         assert dialog.selected()['mount_id'] == mount['id']
         dialog.edit_button.click()
         settings = reopened.location_settings_dialog
         settings.buttons[1].click()
         assert not reopened.saved_smb_locations()
-        assert dialog.items.count() == 1 and dialog.items.item(0).data(Qt.UserRole)['id'] == mount['id']
+        assert {identifier for identifier in connection_rows(dialog) if identifier.lower().startswith('smb:')} == {mount['id']}
         assert test_file.read_text() == 'folder remains readable'
         assert mounted and ('unmount', mount['id']) not in calls
         settings.close()
-        dialog.items.setCurrentRow(0)
+        dialog.items.setCurrentItem(connection_rows(dialog)[mount['id']])
         assert dialog.edit_button.text() in ('Ort speichern …', 'Save location …')
         dialog.edit_button.click()
         assert len(reopened.saved_smb_locations()) == 1
@@ -1958,6 +2030,71 @@ def test_connections_webdav_mount_result(window, app, monkeypatch, tmp_path, pat
         dialog.close()
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='Linux GIO server mounts')
+@pytest.mark.parametrize('protocol,address,path_available', [('nfs', 'nas.local/Exports', True),
+                                                            ('afp', 'nas.local/Archive', True),
+                                                            ('nfs', 'nas.local/Exports', False)])
+def test_connections_mounts_nfs_and_afp_in_the_active_pane(window, app, monkeypatch, protocol, address, path_available):
+    from opencommander import integrations
+
+    pane, target = window.panes
+    old = pane.directory
+    test_file = target.directory / 'Test.txt'
+    test_file.write_bytes(b'Test bytes from the server')
+    calls = []
+
+    def invoke(action='list', identifier=''):
+        if action == 'list':
+            return []
+        calls.append((action, identifier))
+        return dict(path=str(target.directory) if path_available else None, mounts=[])
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    window.activate(pane)
+    window.connect_to_server()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    dialog.protocol.setCurrentIndex(dialog.protocol.findData(protocol))
+    dialog.address.setText(address)
+    QTest.keyClick(dialog.address, Qt.Key_Return)
+    wait(app, lambda: not dialog.pending)
+    assert calls == [('connect-location', f'{protocol}://{address}')]
+    assert pane.directory == (target.directory if path_available else old)
+    assert test_file.read_bytes() == b'Test bytes from the server'
+    if not path_available:
+        assert 'gvfs-fuse' in dialog.status.text() and dialog.isVisible()
+        dialog.close()
+
+
+def test_connections_routes_ftps_to_explicit_tls_setup(window, app, monkeypatch):
+    from opencommander import integrations, server_connections
+
+    def invoke(action='list', *_args):
+        assert action == 'list', 'FTPS must use the validated TLS setup'
+        return []
+
+    monkeypatch.setattr(integrations, 'invoke', invoke)
+    window.connect_to_server()
+    dialog = window.connections_dialog
+    wait(app, lambda: not dialog.pending)
+    if os.name != 'nt':
+        dialog.protocol.setCurrentIndex(dialog.protocol.findData('ftps'))
+        dialog.address.setText('ftp://nas.example.org/Archive')
+        QTest.keyClick(dialog.address, Qt.Key_Return)
+        assert 'ftps://' in dialog.status.text() and not hasattr(window, 'online_dialog')
+    dialog.address.setText('ftps://test-user@nas.example.org:2121/Archive%20Folder')
+    QTest.keyClick(dialog.address, Qt.Key_Return)
+    form = window.online_dialog.server_form
+    assert form.host.text() == 'nas.example.org' and form.port.value() == 2121
+    assert form.user.text() == 'test-user' and form.directory.text() == '/Archive Folder'
+    assert not form.secret.text()
+    settings, _ = form.values('ftps')
+    assert settings['explicit_tls'] == 'true' and settings['no_check_certificate'] == 'false'
+    assert settings['port'] == '2121' and settings['type'] == 'ftp'
+    window.online_dialog.close()
+    dialog.close()
+
+
 @pytest.mark.skipif(os.name == 'nt', reason='Managed WebDAV is enabled on Linux')
 @pytest.mark.parametrize('mode', ['password', 'token'])
 def test_managed_webdav_signup_verifies_credentials_before_saving(window, app, monkeypatch, tmp_path, mode):
@@ -1996,6 +2133,7 @@ def test_managed_webdav_signup_verifies_credentials_before_saving(window, app, m
     window.connections()
     connections = window.connections_dialog
     wait(app, lambda: not connections.pending)
+    connections.focus_server_address()
     connections.protocol.setCurrentIndex(connections.protocol.findData('davs'))
     connections.address.setText(endpoint.rstrip('/'))
     assert connections.webdav_login.isVisible()
@@ -2067,7 +2205,7 @@ def test_connections_disconnect_failure_clears_busy(window, app, monkeypatch, tm
     monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
     dialog = ConnectionsDialog(window)
     wait(app, lambda: not dialog.pending)
-    dialog.items.setCurrentRow(0)
+    dialog.items.setCurrentItem(connection_rows(dialog)[record['id']])
     window.active.navigate(mount)
     dialog.disconnect()
     wait(app, lambda: not dialog.pending)
@@ -2081,7 +2219,7 @@ def test_connections_cloud_states_and_direct_repair(window, app, monkeypatch):
     from opencommander import cloud_listing, integrations, online_ui, rclone_runtime
     from PySide6.QtWidgets import QPushButton
 
-    healthy = dict(id='oc_healthy', kind='onedrive', name='Healthy OneDrive')
+    healthy = dict(id='oc_healthy', kind='onedrive', name='Healthy OneDrive', remote_directory='Work')
     expired = dict(id='oc_expired', kind='dropbox', name='Expired Dropbox')
     missing = dict(id='oc_missing', kind='drive', name='Missing Google login')
     offline = dict(id='oc_offline', kind='pcloud', name='Offline pCloud')
@@ -2123,13 +2261,13 @@ token = {"access_token":"fixture"}
     window.connections()
     dialog = window.connections_dialog
     wait(app, lambda: not dialog.pending and dialog.check_cancel is None)
-    assert sorted(calls) == ['oc_expired:', 'oc_healthy:', 'oc_offline:']
+    assert sorted(calls) == ['oc_expired:', 'oc_healthy:Work', 'oc_offline:']
     assert dialog.cloud_states == {healthy['id']: 'active', expired['id']: 'repair',
                                   missing['id']: 'repair', offline['id']: 'unavailable'}
     assert all(dialog.cloud_states[row['id']] != 'checking' for row in window.online_profiles)
     assert 'fixture' not in '\n'.join(dialog.items.item(i).text() for i in range(dialog.items.count()))
     assert not logins and not hasattr(window, 'online_dialog')
-    dialog.items.setCurrentRow(1)
+    dialog.items.setCurrentItem(connection_rows(dialog)[expired['id']])
     dialog.repair_button.click()
     assert logins == [expired]
     dialog.findChild(QPushButton, 'addConnection').menu().actions()[4].trigger()

@@ -22,9 +22,21 @@ def test_network_addresses(uri):
     ('http://127.0.0.1:8080/dav', 'davs', 'dav://127.0.0.1:8080/dav'),
     ('http://[::1]:8080/dav', 'davs', 'dav://[::1]:8080/dav'),
     ('sftp://alice@server/folder', 'smb', 'sftp://alice@server/folder'),
+    ('nas.local/Exports', 'nfs', 'nfs://nas.local/Exports'),
+    ('afp://nas.local/Volume', 'smb', 'afp://nas.local/Volume'),
+    ('nas.local:2121/Archive', 'ftps', 'ftps://nas.local:2121/Archive'),
 ])
 def test_server_address_form(address, protocol, uri):
     assert integrations.network_address(address, protocol) == uri
+
+
+@pytest.mark.parametrize('address,protocol', [
+    ('ftp://nas.local/Archive', 'ftps'), ('nfs://nas.local/Export?key=value', 'nfs'),
+    ('afp://user:password@nas.local/Volume', 'afp'),
+])
+def test_additional_protocols_reject_ambiguous_or_credential_bearing_addresses(address, protocol):
+    with pytest.raises(ValueError):
+        integrations.network_address(address, protocol)
 
 
 def test_smb_share_address_uses_selected_server_and_escapes_name():

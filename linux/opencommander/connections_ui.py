@@ -6,26 +6,60 @@ import os
 import subprocess
 import threading
 import time
-from urllib.parse import urlsplit
-from PySide6.QtCore import Qt, QEvent, QTimer
+from urllib.parse import unquote, urlsplit
+from PySide6.QtCore import Qt, QEvent, QSize, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QListWidget,
                               QListWidgetItem, QPushButton, QLineEdit, QMessageBox, QProgressBar,
-                              QComboBox, QMenu, QCheckBox, QFormLayout, QWidget, QScrollArea, QSizePolicy)
+                              QComboBox, QMenu, QCheckBox, QFormLayout, QWidget, QScrollArea, QSizePolicy, QStyle,
+                              QStyledItemDelegate)
 from . import cloud_listing, integrations, rclone_runtime
 from .controls import ActionRow, size_desktop_dialog
 from .cloud_config import CLOUD_KINDS, CloudSetupError, validate
-from .cloud_trash import environment
+from .cloud_trash import environment, relative_path
 from .filesystem import remote_location
 from .location_preferences import location_identity, smb_location, smb_mount
 from .online_ui import PROVIDERS, mount_path
-from .places_ui import provider_icon
+from .operations import SafetyError
+from .places_ui import local_provider_kind, provider_icon
+
+
+GROUP_ROLE = Qt.UserRole + 1
+GROUPS = {
+    'online': ('Online-Konten', 'Online accounts'),
+    'synced': ('Synchronisierte Ordner', 'Synced folders'),
+    'devices': ('Mobile Geräte', 'Mobile devices'),
+    'volumes': ('Laufwerke', 'Drives'),
+    'unmounted': ('Nicht eingebundene Laufwerke', 'Unmounted drives'),
+    'servers': ('Server', 'Servers'),
+}
+
+
+def connection_group(location):
+    profile = location.get('profile') or {}
+    identifier = location['id'].lower()
+    kind = location['kind'].casefold()
+    if location.get('setup_kind'):
+        return 'online'
+    if profile:
+        return 'online' if profile['kind'] in CLOUD_KINDS else 'servers'
+    if (kind in ('apple mobile device', 'mtp') or identifier.startswith(('afc:', 'mtp:', 'iphone:', 'gphoto2:'))):
+        return 'devices'
+    if (location.get('smb_uri') or identifier.startswith(('smb:', 'sftp:', 'ftp:', 'ftps:', 'dav:', 'davs:', 'nfs:', 'afp:'))
+            or kind == 'smb'):
+        return 'servers'
+    if (location.get('sync_provider') or identifier.startswith(('google-drive:', 'onedrive:', 'dropbox:', 'icloud:', 'pcloud:'))
+            or kind in ('cloud', 'network / cloud')):
+        return 'synced'
+    return 'volumes' if location['mounted'] else 'unmounted'
 
 
 def check_cloud(config, profile, cancel):
     try:
         validate(config, profile['id'], expected_kind=profile['kind'])
-    except CloudSetupError:
+        root = profile.get('remote_directory', '').strip('/')
+        remote = profile['id'] + ':' + (relative_path(root) if root else '')
+    except (CloudSetupError, SafetyError):
         return 'repair'
     except (OSError, configparser.Error, UnicodeError):
         # Config parser errors can contain credential text.
@@ -35,7 +69,7 @@ def check_cloud(config, profile, cancel):
         return 'unavailable'
     command = [binary, '--config', str(config), '--ask-password=false', 'lsjson',
                '--no-mimetype', '--no-modtime', '--contimeout', '4s', '--timeout', '6s',
-               '--retries', '1', '--low-level-retries', '1', '--', profile['id'] + ':']
+               '--retries', '1', '--low-level-retries', '1', '--', remote]
     try:
         cloud_listing.query(command, cancel, time.monotonic() + 8, environment=environment())
     except cloud_listing.CloudError as error:
@@ -43,6 +77,14 @@ def check_cloud(config, profile, cancel):
     except (OSError, RuntimeError):
         return 'unavailable'
     return 'active'
+
+
+class ConnectionRows(QStyledItemDelegate):
+    def initStyleOption(self, option, index):
+        super().initStyleOption(option, index)
+        if index.data(Qt.UserRole) is None:
+            # A section is skipped by keyboard navigation and stays readable.
+            option.state |= QStyle.State_Enabled
 
 
 class ConnectionsDialog(QDialog):
@@ -55,33 +97,46 @@ class ConnectionsDialog(QDialog):
         self.queued_smb_server = None
         self.rendered = None
         self.setWindowTitle(self.t('Verbindungen', 'Connections'))
-        size_desktop_dialog(self, 780, 480)
+        size_desktop_dialog(self, 660, 580)
         layout = QVBoxLayout(self)
-        header = QHBoxLayout()
-        header.addWidget(QLabel(self.t('USB, Laufwerke, Netzwerk und Cloud', 'USB, drives, network and cloud')), 1)
+        header = ActionRow()
         new_connection = QPushButton(self.t('Neue Verbindung', 'New connection'))
         new_connection.setObjectName('addConnection')
         menu = QMenu(new_connection)
         for label, kind in PROVIDERS:
             menu.addAction(label, partial(self.start_new, kind))
+        menu.addSeparator()
+        menu.addAction(self.t('Mit Server verbinden …', 'Connect to Server …'), self.focus_server_address)
         if os.name != 'nt':
             menu.addSeparator()
             menu.addAction(self.t('Linux-Online-Konten öffnen', 'Open Linux Online Accounts'), self.accounts)
         new_connection.setMenu(menu)
         header.addWidget(new_connection)
+        refresh_button = QPushButton(self.t('Aktualisieren', 'Refresh'))
+        refresh_button.clicked.connect(self.refresh)
+        header.addWidget(refresh_button)
+        done_button = QPushButton(self.t('Fertig', 'Done'))
+        done_button.clicked.connect(self.close)
+        header.addWidget(done_button)
         layout.addLayout(header)
         self.search = QLineEdit()
         self.search.setPlaceholderText(self.t('Verbindungen filtern …', 'Filter connections …'))
         self.search.setAccessibleName(self.t('Verbindungen filtern', 'Filter connections'))
         layout.addWidget(self.search)
         self.items = QListWidget()
+        self.items.setAccessibleName(self.t('Verbindungen', 'Connections'))
+        self.items.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.items.setIconSize(QSize(22, 22))
+        self.items.setItemDelegate(ConnectionRows(self.items))
         self.items.setSpacing(5)
         layout.addWidget(self.items, 1)
         self.items.itemDoubleClicked.connect(lambda _: self.open_selected())
         self.search.textChanged.connect(self.filter_connections)
         self.search.installEventFilter(self)
         self.items.installEventFilter(self)
+        self.connection_actions = QWidget()
         row = ActionRow()
+        self.connection_actions.setLayout(row)
         self.open_button = QPushButton(self.t('Öffnen / Einbinden', 'Open / Mount'))
         self.open_button.clicked.connect(self.open_selected)
         self.repair_button = QPushButton(self.t('Erneut anmelden …', 'Sign in again …'))
@@ -90,12 +145,13 @@ class ConnectionsDialog(QDialog):
         self.disconnect_button.clicked.connect(self.disconnect)
         self.edit_button = QPushButton(self.t('Ort bearbeiten …', 'Edit location …'))
         self.edit_button.clicked.connect(self.edit_selected)
-        refresh_button = QPushButton(self.t('Aktualisieren', 'Refresh'))
-        refresh_button.clicked.connect(self.refresh)
-        for button in (self.open_button, self.repair_button, self.disconnect_button, self.edit_button, refresh_button):
+        for button in (self.open_button, self.repair_button, self.disconnect_button, self.edit_button):
             row.addWidget(button)
         self.items.currentItemChanged.connect(self.update_actions)
-        layout.addLayout(row)
+        layout.addWidget(self.connection_actions)
+        self.server_toggle = QPushButton(self.t('Mit Server verbinden …', 'Connect to Server …'))
+        self.server_toggle.setCheckable(True)
+        layout.addWidget(self.server_toggle, alignment=Qt.AlignLeft)
         self.server_scroll = QScrollArea()
         self.server_scroll.setWidgetResizable(True)
         self.server_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -105,7 +161,7 @@ class ConnectionsDialog(QDialog):
         server_layout = QVBoxLayout(server_form)
         server_layout.setContentsMargins(0, 0, 0, 0)
         self.server_scroll.setWidget(server_form)
-        layout.addWidget(self.server_scroll)
+        layout.addWidget(self.server_scroll, 1)
         server_row = QHBoxLayout()
         self.protocol = QComboBox()
         self.protocol.setAccessibleName(self.t('Protokoll', 'Protocol'))
@@ -114,6 +170,9 @@ class ConnectionsDialog(QDialog):
         if os.name != 'nt':
             self.protocol.addItem('SFTP', 'sftp')
             self.protocol.addItem('FTP', 'ftp')
+            self.protocol.addItem('FTPS (TLS)', 'ftps')
+            self.protocol.addItem('NFS', 'nfs')
+            self.protocol.addItem('AFP', 'afp')
         server_row.addWidget(self.protocol)
         self.address = QLineEdit()
         self.address.setAccessibleName(self.t('Serveradresse', 'Server address'))
@@ -130,7 +189,8 @@ class ConnectionsDialog(QDialog):
         server_layout.addLayout(server_row)
         self.connect_button = QPushButton()
         self.connect_button.clicked.connect(self.connect_network)
-        server_layout.addWidget(self.connect_button)
+        layout.addWidget(self.connect_button, alignment=Qt.AlignRight)
+        self.connect_button.hide()
         self.remember = QCheckBox(self.t('SMB-Freigabe unter Orte speichern', 'Save the SMB share in Locations'))
         self.remember.setChecked(True)
         server_layout.addWidget(self.remember)
@@ -162,11 +222,13 @@ class ConnectionsDialog(QDialog):
         self.address.textChanged.connect(self.network_form_changed)
         self.protocol.currentIndexChanged.connect(self.network_form_changed)
         self.network_form_changed()
+        self.server_scroll.hide()
+        self.server_toggle.toggled.connect(self.set_server_form_visible)
         self.status = QLabel()
         self.status.setWordWrap(True)
         self.status.setTextFormat(Qt.PlainText)
         layout.addWidget(self.status)
-        for sequence, callback in [('Ctrl+F', self.search.setFocus), ('Ctrl+K', self.focus_server_address),
+        for sequence, callback in [('Ctrl+F', self.focus_search), ('Ctrl+K', self.focus_server_address),
                                    ('Ctrl+R', self.refresh)]:
             action = QAction(self)
             action.setShortcut(QKeySequence(sequence))
@@ -191,6 +253,12 @@ class ConnectionsDialog(QDialog):
         return de if self.main.language == 'de' else en
 
     def keyPressEvent(self, event):
+        if (event.key() == Qt.Key_Escape and self.server_toggle.isChecked() and self.focusWidget() and
+                self.server_scroll.isAncestorOf(self.focusWidget())):
+            self.server_toggle.setChecked(False)
+            self.server_toggle.setFocus()
+            event.accept()
+            return
         if event.key() in (Qt.Key_Return, Qt.Key_Enter) and self.focusWidget() in (self.address, self.smb_password):
             event.accept()
             return
@@ -207,9 +275,27 @@ class ConnectionsDialog(QDialog):
         return super().eventFilter(watched, event)
 
     def focus_server_address(self):
+        self.server_toggle.setChecked(True)
         self.address.setFocus()
         self.address.selectAll()
         self.server_scroll.ensureWidgetVisible(self.address, 0, 4)
+
+    def set_server_form_visible(self, visible):
+        for widget in (self.search, self.items, self.connection_actions):
+            widget.setVisible(not visible)
+        self.server_scroll.setVisible(visible)
+        self.connect_button.setVisible(visible)
+        self.server_toggle.setText(self.t('Zurück zu Verbindungen', 'Back to connections') if visible else
+                                   self.t('Mit Server verbinden …', 'Connect to Server …'))
+        if visible:
+            self.address.setFocus()
+        else:
+            self.smb_password.clear()
+            self.smb_store_secret.setChecked(False)
+
+    def focus_search(self):
+        self.server_toggle.setChecked(False)
+        self.search.setFocus()
 
     def leave_search(self):
         self.search.clear()
@@ -218,12 +304,21 @@ class ConnectionsDialog(QDialog):
     def filter_connections(self):
         terms = self.search.text().casefold().split()
         first = None
+        sections, matching_groups = [], set()
         for index in range(self.items.count()):
             item = self.items.item(index)
-            value = item.text().casefold()
+            group = item.data(GROUP_ROLE)
+            if item.data(Qt.UserRole) is None:
+                sections.append(item)
+                continue
+            value = (item.text() + ' ' + self.t(*GROUPS[group])).casefold()
             item.setHidden(not all(term in value for term in terms))
-            if first is None and not item.isHidden():
-                first = item
+            if not item.isHidden():
+                matching_groups.add(group)
+                if first is None:
+                    first = item
+        for section in sections:
+            section.setHidden(section.data(GROUP_ROLE) not in matching_groups)
         if self.selected() is None:
             self.items.setCurrentItem(first)
         self.update_actions()
@@ -341,6 +436,17 @@ class ConnectionsDialog(QDialog):
                                 smb_uri=uri, mount_id=mount['id'] if mount else None, state=state))
         locations = [row for row in self.main.integration_locations if row.get('path') not in saved_roots]
         locations = managed + locations
+        saved_kinds = {profile['kind'] for profile in self.main.online_profiles}
+        locations = [dict(id='setup:' + kind, name=names[kind], kind=names[kind], path='', mounted=False,
+                          eject=False, unmount=False, setup_kind=kind, state='setup')
+                     for kind in ('onedrive', 'iclouddrive') if kind not in saved_kinds] + locations
+        listed_paths = native_paths | saved_roots
+        for path in getattr(self.main, 'local_cloud_places', ()):
+            if str(path) not in listed_paths:
+                locations.append(dict(id=path.as_uri(), name=path.name, kind=self.t('Cloud-Ordner', 'Cloud folder'),
+                                      path=str(path), mounted=True, unmount=False, eject=False, state='local',
+                                      sync_provider=local_provider_kind(path) or 'cloud'))
+                listed_paths.add(str(path))
         rendered = (locations, self.cloud_states.copy())
         if self.rendered == rendered:
             return
@@ -348,29 +454,53 @@ class ConnectionsDialog(QDialog):
         states = {'checking': ('Wird geprüft …', 'Checking …'), 'active': ('Aktiv', 'Active'),
                   'repair': ('Anmeldung erforderlich', 'Sign-in required'),
                   'unavailable': ('Nicht erreichbar', 'Unavailable'),
+                  'local': ('Lokal verfügbar', 'Available locally'),
+                  'setup': ('Nicht verbunden · Verbinden', 'Not connected · Connect'),
                   'mounted': ('Eingebunden', 'Mounted'), 'disconnected': ('Getrennt', 'Disconnected')}
         previous = self.selected()
         self.items.clear()
+        grouped = {group: [] for group in GROUPS}
         for location in locations:
-            state = self.cloud_states.get(location['id']) if location.get('profile') and not location.get('external') else None
-            state = state or location.get('state') or ('mounted' if location['mounted'] and location['path'] else
-                              'unavailable' if location['mounted'] else 'disconnected')
-            suffix = self.t(*states[state])
-            if mount_message := integrations.ntfs_mount_message(location, self.main.language):
-                suffix += ' · ' + mount_message
-            detail = location.get('smb_uri') or location['path']
-            if detail:
-                suffix += ' · ' + detail
-            name = location['name']
-            kind = location['kind']
-            title = f'{name}   [{kind}]' if kind and name.casefold() != kind.casefold() else name
-            profile = location.get('profile') or {}
-            item = QListWidgetItem(provider_icon(profile.get('kind')), title + '\n' + suffix)
-            item.setToolTip(item.text())
-            item.setData(Qt.UserRole, location)
-            self.items.addItem(item)
-            if previous and previous['id'] == location['id']:
-                self.items.setCurrentItem(item)
+            grouped[connection_group(location)].append(location)
+        for group, rows in grouped.items():
+            if not rows:
+                continue
+            section = QListWidgetItem(self.t(*GROUPS[group]))
+            section.setFlags(Qt.NoItemFlags)
+            section.setSizeHint(QSize(1, 23))
+            font = section.font()
+            font.setBold(True)
+            section.setFont(font)
+            section.setData(GROUP_ROLE, group)
+            self.items.addItem(section)
+            for location in rows:
+                state = self.cloud_states.get(location['id']) if location.get('profile') and not location.get('external') else None
+                state = state or location.get('state') or ('mounted' if location['mounted'] and location['path'] else
+                                  'unavailable' if location['mounted'] else 'disconnected')
+                suffix = self.t(*states[state])
+                if mount_message := integrations.ntfs_mount_message(location, self.main.language):
+                    suffix += ' · ' + mount_message
+                detail = location.get('smb_uri') or location['path']
+                if detail:
+                    suffix += ' · ' + detail
+                name, kind = location['name'], location['kind']
+                title = f'{name}   [{kind}]' if kind and name.casefold() != kind.casefold() else name
+                profile = location.get('profile') or {}
+                provider = profile.get('kind') or location.get('sync_provider') or location.get('setup_kind')
+                if not provider and group == 'synced':
+                    provider = local_provider_kind(name)
+                icon = provider_icon(provider)
+                if icon.isNull():
+                    standard = {'servers': QStyle.SP_DriveNetIcon, 'devices': QStyle.SP_ComputerIcon,
+                                'synced': QStyle.SP_DirIcon}.get(group, QStyle.SP_DriveHDIcon)
+                    icon = self.style().standardIcon(standard)
+                item = QListWidgetItem(icon, title + '\n' + suffix)
+                item.setToolTip(item.text())
+                item.setData(Qt.UserRole, location)
+                item.setData(GROUP_ROLE, group)
+                self.items.addItem(item)
+                if previous and previous['id'] == location['id']:
+                    self.items.setCurrentItem(item)
         self.filter_connections()
 
     def selected(self):
@@ -380,6 +510,8 @@ class ConnectionsDialog(QDialog):
     def update_actions(self):
         selected = self.selected() or {}
         self.open_button.setEnabled(bool(selected))
+        self.open_button.setText(self.t('Verbinden', 'Connect') if selected.get('setup_kind') else
+                                 self.t('Öffnen / Einbinden', 'Open / Mount'))
         self.repair_button.setEnabled(bool(selected.get('profile')) and not selected.get('external'))
         self.disconnect_button.setEnabled(bool(selected.get('eject') or selected.get('unmount')))
         smb = self.selected_smb_uri(selected)
@@ -439,7 +571,9 @@ class ConnectionsDialog(QDialog):
         selected = self.selected()
         if not selected or self.pending:
             return
-        if uri := selected.get('smb_uri'):
+        if kind := selected.get('setup_kind'):
+            self.start_new(kind)
+        elif uri := selected.get('smb_uri'):
             if integrations.is_smb_server(uri):
                 self.main.open_saved_smb(uri)
             else:
@@ -483,8 +617,10 @@ class ConnectionsDialog(QDialog):
         self.smb_fields.setVisible(smb and self.smb_login.isChecked())
         browse = os.name != 'nt' and uri and integrations.is_smb_server(uri)
         self.remember.setVisible(os.name != 'nt' and bool(uri and smb_location(uri)))
-        self.connect_button.setText(self.t('Freigaben durchsuchen', 'Browse shares') if browse else
-                                    self.t('Netzlaufwerk verbinden', 'Connect network location'))
+        label = (self.t('Freigaben durchsuchen', 'Browse shares') if browse else
+                 self.t('FTPS-Anmeldung …', 'FTPS sign-in …') if address.scheme == 'ftps' else
+                 self.t('Netzlaufwerk verbinden', 'Connect network location'))
+        self.connect_button.setText(label)
 
     def smb_account_changed(self):
         self.smb_password.clear()
@@ -502,11 +638,29 @@ class ConnectionsDialog(QDialog):
             dialog.activateWindow()
             dialog.server_form.user.setFocus()
 
+    def open_ftps_setup(self, uri):
+        address = urlsplit(uri)
+        host, user, path = address.hostname, unquote(address.username or ''), unquote(address.path)
+        if any(ord(char) < 32 or ord(char) == 127 for char in user + path):
+            self.status.setText(self.t('Ungültiges Zeichen in der Adresse.', 'Invalid character in the address.'))
+            return
+        self.main.online_locations()
+        dialog = self.main.online_dialog
+        if not dialog.pending:
+            dialog.start_new('ftps')
+            form = dialog.server_form
+            form.host.setText(host)
+            form.port.setValue(address.port or 21)
+            form.directory.setText(path)
+            form.user.setText(user)
+            (form.secret if user else form.user).setFocus()
+
     def network_request(self):
         return (self.protocol.currentData(), self.address.text(), self.smb_login.isChecked(),
                 self.smb_user.text().strip(), self.smb_domain.text().strip())
 
     def request_smb_server(self, uri):
+        self.focus_server_address()
         self.protocol.setCurrentIndex(self.protocol.findData('smb'))
         self.address.setText(uri)
         self.network_form_changed()
@@ -520,12 +674,15 @@ class ConnectionsDialog(QDialog):
                 self.connect_network()
 
     def connect_network(self):
-        if self.pending:
+        if self.pending or self.main.closing:
             return
         try:
             uri = integrations.network_address(self.address.text(), self.protocol.currentData())
         except ValueError as error:
             self.status.setText(str(error))
+            return
+        if urlsplit(uri).scheme == 'ftps':
+            self.open_ftps_setup(uri)
             return
         if os.name != 'nt':
             share = self.shares.currentData()
@@ -632,6 +789,7 @@ class ConnectionsDialog(QDialog):
             super().reject()
 
     def hideEvent(self, event):
+        self.server_toggle.setChecked(False)
         self.smb_password.clear()
         self.stop_checks()
         self.queued_smb_server = None

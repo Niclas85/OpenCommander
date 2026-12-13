@@ -32,6 +32,8 @@ def network_address(value, protocol):
         scheme, address = value.split('://', 1)
         if scheme.lower() in ('http', 'https'):
             value = ('davs://' if scheme.lower() == 'https' else 'dav://') + address
+    elif protocol == 'ftps' and urlsplit(value).scheme != 'ftps':
+        raise ValueError('Für FTPS eine Serveradresse oder ftps:// verwenden. / Enter a server name or an ftps:// URL.')
     return validate_uri(value)
 
 
@@ -40,14 +42,16 @@ def validate_uri(value):
     if any(ord(c) < 32 for c in value):
         raise ValueError('Ungültiges Zeichen in der Adresse / Invalid character in the address')
     parsed = urlsplit(value)
-    if parsed.scheme not in ('smb', 'sftp', 'dav', 'davs', 'ftp') or not parsed.hostname:
-        raise ValueError('Adresse: smb://server/freigabe, sftp://server oder davs://server/pfad')
+    if parsed.scheme not in ('smb', 'sftp', 'dav', 'davs', 'ftp', 'ftps', 'nfs', 'afp') or not parsed.hostname:
+        raise ValueError('Gib eine Serveradresse mit einem unterstützten Protokoll ein. / Enter a supported server address.')
     if parsed.password is not None:
-        raise ValueError('Passwörter bitte ausschließlich im System-Anmeldedialog eingeben.')
+        raise ValueError('Passwort im Anmeldedialog eingeben. / Enter the password in the sign-in dialog.')
     if parsed.scheme == 'smb' and (parsed.query or parsed.fragment):
         raise ValueError('Sonderzeichen im Freigabenamen codieren oder den Server durchsuchen. / Encode special characters in the share name or browse the server.')
     if parsed.scheme in ('dav', 'davs') and (parsed.query or parsed.fragment):
         raise ValueError('WebDAV-Adresse ohne Abfrage oder Fragment eingeben. / Enter a WebDAV address without a query or fragment.')
+    if parsed.scheme in ('ftps', 'nfs', 'afp') and (parsed.query or parsed.fragment):
+        raise ValueError('Serveradresse ohne Abfrage oder Fragment eingeben. / Enter a server address without a query or fragment.')
     if any(c.isspace() or c == '\\' for c in parsed.hostname) or parsed.port == 0:
         raise ValueError('Ungültiger Servername oder Port / Invalid server name or port')
     if parsed.scheme == 'dav' and not loopback(parsed.hostname):

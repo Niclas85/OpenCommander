@@ -3011,7 +3011,7 @@ class MainWindow(QMainWindow):
         self.update_places()
         dialog = getattr(self, 'connections_dialog', None)
         if dialog is not None and dialog.isVisible():
-            dialog.render()
+            dialog.check_saved_clouds()
 
     def online_locations(self):
         if self.closing:

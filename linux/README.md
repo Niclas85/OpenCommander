@@ -440,8 +440,15 @@ Ein über USB angeschlossenes iPhone erscheint unter **Orte** und
 OpenCommander die freigegebenen Ordner im Dateibereich. Bei erkanntem Gerät
 und fehlendem Zugriff zeigt die App den nächsten Einrichtungsschritt.
 
-Unter **Verbindungen** lassen sich Netzlaufwerke über IP-Adresse, Domain oder
-vollständige Adresse öffnen. Für WebDAV wähle **WebDAV (HTTPS)** und gib zum
+**Verbindungen** gruppiert Online-Konten, synchronisierte Ordner, Geräte und
+Server. Unter **Online-Konten** kannst du OneDrive und iCloud direkt einrichten.
+Der Verbindungsstatus beschreibt den eingerichteten Startordner des Kontos.
+
+Öffne **Mit Server verbinden …** oder drücke **Strg+K** und gib eine IP-Adresse,
+Domain oder vollständige Adresse ein. **Escape** kehrt aus dem Adressformular
+zur Verbindungsliste zurück. NFS und AFP verwenden die GVFS-Unterstützung
+deines Linux-Desktops. Bei **FTPS (TLS)** öffnet sich die Anmeldung für
+explizites TLS mit Zertifikatsprüfung. Für WebDAV wähle **WebDAV (HTTPS)** und gib zum
 Beispiel `https://server/pfad/` ein. **WebDAV-Anmeldung in OpenCommander …**
 prüft ein Passwort oder Zugriffstoken vor dem Speichern. Auf Wunsch übernimmt
 der Linux-Schlüsselbund die Anmeldedaten. Die direkte Einbindung verwendet

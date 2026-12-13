@@ -6,7 +6,7 @@
   `0842dfc56d75f5acac60c99a8aecfd84a7b0affa`.
 - Linux-Ausgangspunkt von `origin/codex/linux-desktop`:
   `b70467e20fdfddc418b8e3770df5753ec56e21d7`.
-- Prüflisten: [158 Basisfälle und 25 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
+- Prüflisten: [158 Basisfälle und 26 neue Abnahmefälle](../docs/linux-abnahmefaelle.csv) und
   [300 Regressionsbefunde](../docs/linux-mac-regressions-nachtest.csv).
   Die App-Screenshots unter `docs/macos-ui-reference` auf
   `origin/codex/windows-macos-ui-reference` stammen von früheren Builds.
@@ -41,6 +41,8 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Serveradresse | Der Qt-Dialog nimmt eine IP-Adresse, Domain oder URI entgegen. Bei einer reinen SMB-Serveradresse zeigt die App die gefundenen Freigaben im selben Dialog. Vollständige Adressen wie SMB-Freigaben und HTTPS-WebDAV öffnen nach dem Einbinden direkt im Dateibereich. Die Linux-Abnahme für die Freigabensuche, Anmeldung und Dateioperationen (SERVER-08, SERVER-10 und SERVER-11) steht aus. |
 | Gespeicherte SMB-Orte | Server und Freigaben können unter Orte gespeichert, umbenannt, ausgeblendet und entfernt werden. Die App verbindet gespeicherte Adressen beim Öffnen erneut und fasst eine eindeutig zugeordnete Einbindung und ihre Verknüpfung zusammen. Die Linux-Paketprüfung für SERVER-12 bleibt offen. |
 | Direkte SMB-Anmeldung | Der Verbindungsdialog nimmt optional Benutzername, Domäne und Passwort entgegen. Nach einem abgelehnten Versuch ist die erneute Eingabe im selben Dialog möglich. Die Auswahl einer Freigabe nutzt denselben Anmeldekontext. Neue SMB-Verknüpfungen können das Konto ohne Passwort speichern. GVFS kann das Passwort bei gewählter Option im Desktop-Schlüsselbund speichern. Die Linux-Live-Abnahme für SERVER-08, SERVER-11 und SERVER-12 ist offen. |
+| Aufbau von Verbindungen | Wie Build 709 zeigt Qt getrennte Gruppen für Online-Konten, synchronisierte Ordner, Geräte, Laufwerke und Server. OneDrive und iCloud sind im neuen Profil direkt anwählbar. Das Serverformular öffnet über den Dialog oder Strg+K im selben Fenster. Die Verbindungsschaltfläche bleibt beim Scrollen verfügbar. |
+| Weitere Serverprotokolle | NFS und AFP verwenden GVFS. FTPS öffnet die vorhandene verifizierte Anmeldung mit explizitem TLS und übernimmt Server, Port, Benutzer und Startordner aus der Adresse. Die Linux-Live-Abnahme für SERVER-14 ist offen. |
 | Direkte WebDAV-Anmeldung | Über „WebDAV-Anmeldung in OpenCommander“ prüft die App HTTPS-Adresse und Passwort oder Zugriffstoken vor dem Speichern. Der Eintrag erscheint unter Orte. Der Schlüsselbund kann die Anmeldung übernehmen. Eine neue Token-Anmeldung erhält einen eigenen Ort und übernimmt keine bestehenden Aufträge. GVFS-Verbindungen bleiben über „Netzlaufwerk verbinden“ erreichbar und werden bei eindeutig passender URL wiederverwendet. |
 | WebDAV und pCloud | Auf gewöhnlichen WebDAV-Freigaben verwendet Entfernen die Wiederherstellung auf der Freigabe. Bei erkannten pCloud-WebDAV-Orten führt die App zum Online-Ort mit Anbieter-Papierkorb. Das gilt für direkt eingerichtete und über GVFS verbundene pCloud-Freigaben. Die Linux-Live-Abnahme für SERVER-10 und SERVER-13 bleibt offen. |
 | Verbindungsstatus | Gespeicherte Cloud- und Serverprofile erscheinen bei den Geräten und Freigaben. Eine Cloud-Leseprüfung unterscheidet aktive, vorübergehend nicht erreichbare und neu anzumeldende Konten. Serverprofile und native Freigaben zeigen ihren Einbindungsstatus. „Neue Verbindung“ und „Erneut anmelden“ öffnen die Einrichtung für den ausgewählten Dienst. Die Linux-Paketprüfung für AUTH-12 bleibt offen. |
@@ -75,7 +77,7 @@ Kontowechsel übernommen wird und das ursprüngliche Profil erhalten bleibt.
 | Miniaturen in Dateiliste und Historie | Die Dateilisten nutzen zwei Ladeplätze für sichtbare Zeilen. Ausserhalb der Ansicht werden laufende Downloads und Videodecoder abgebrochen. Cache-Treffer berücksichtigen die lokale Dateiversion oder Anbieter-Metadaten. Ohne stabile Anbieter-Version gilt der Cache für die aktuelle Ordneranzeige. Historienkarten nutzen einen eigenen Ladeplatz mit lokalen Dateikandidaten. Die Paketabnahme für MEDIA-12 bleibt offen. |
 | Textvorschau und Entfernen | Die begrenzte Textvorschau liest in einem abbrechbaren Hilfsprozess. Bei direkt verbundenen Cloud-Orten lädt sie nur den benötigten Anfang. Externes Öffnen langer Texte lädt die vollständige bestätigte Version. Entfernen aus Text-, PDF- und Medienvorschauen prüft vor dem Verschieben die Identität des bestätigten lokalen Eintrags oder die Anbieter-Metadaten. Der wartende Auftrag, ein Versionswechsel und die Wiederherstellung sind in der Vorschau beziehungsweise der Historie sichtbar. Die Paketabnahme für MEDIA-07 und MEDIA-10 steht aus. |
 | Historie und OpenCommander-Papierkorb | Die Historie zeigt wie Build 709 vertikale Karten mit 50 Einträgen pro Seite. Der Orte-Eintrag „Papierkorb“ fokussiert die gefilterte Ansicht im Hauptfenster. Anbieter-Papierkörbe bleiben über ihren Link in der allgemeinen Historie erreichbar. Rückgängig bindet sich an die Vorgangs-ID. Bekannte Rücknahmekonflikte bleiben am Vorgang gespeichert und werden in Deutsch oder Englisch angezeigt. Die native Abnahme für TRASH-04, TRASH-06, TRASH-08 und TRASH-09 bleibt offen. |
-| Prüflisten im Paket | Der Linux-Build übernimmt die 183 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
+| Prüflisten im Paket | Der Linux-Build übernimmt die 184 Abnahmefälle und 300 Regressionsbefunde aus dem Checkout. Die Archivprüfung vergleicht den Inhalt beider CSV-Dateien mit den Quellen. Tests akzeptierten übereinstimmende Archivdateien und wiesen eine veraltete Fassung zurück. |
 
 Für PDF-Vorschau, Textvorschau, Archivöffnung und Hilfe bestanden 14 Linux-Quelltests
 einschliesslich Paket-Audit und 12 Tests der gemeinsamen Windows-Sammlung auf
@@ -803,6 +805,19 @@ Linux-Dateimanager stehen aus. Auf macOS bestanden 36 gezielte Linux-Quelltests
 und 33 Tests der gemeinsamen Windows-Sammlung. Drei Linux-spezifische
 Startdialogfälle wurden dort übersprungen.
 [Freedesktop-Spezifikation der Standardanwendung](https://specifications.freedesktop.org/mime-apps/latest/default.html)
+
+Für AUTH-12, PROP-06, PROP-07 und SERVER-14 wurde die installierte macOS-App
+in einem isolierten Profil mit Build 709 geöffnet. Der Bildabgleich umfasste
+das Hauptfenster und den Dialog Verbindungen. Die Qt-Aufnahmen mit Testdaten
+zeigen den Verbindungsdialog in Hell und Dunkel sowie das Serverformular bei
+620 × 330 logischen Pixeln. Die Abschnittstitel passen sich dem Farbschema an.
+Beim Scrollen des Serverformulars bleibt «Netzlaufwerk verbinden» sichtbar.
+Der Kontostatus prüft den tatsächlich konfigurierten Startordner.
+Auf macOS bestanden je 27 gezielte Qt-Fälle der Linux- und der gemeinsamen
+Windows-Sammlung sowie 130 Integrations- und Serverprüfungen bei acht
+plattformbedingten Überspringungen. Die Serverantworten in den Qt-Fällen
+waren simuliert. Die Desktop-Abnahme des Linux-Pakets bleibt offen.
+[Ubuntu-Paket für GVFS-Backends](https://packages.ubuntu.com/en/noble/libs/gvfs-backends)
 
 ## Frühere Referenz vom 10.10.2026
 
