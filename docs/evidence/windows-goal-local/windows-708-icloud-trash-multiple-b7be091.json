@@ -1,0 +1,104 @@
+{
+  "case": "708-TRASH-ICLOUD",
+  "build": "b7be091",
+  "case_status": "Partially verified",
+  "previous_attempt": {
+    "result": "At the initial observation deadline the packaged app had one receipt for the two selected test entries. This observation did not establish a product defect.",
+    "test_profile_unchanged": true,
+    "test_fixture_removed": true
+  },
+  "native_diagnostic_run": {
+    "variant": "708-TRASH-ICLOUD",
+    "build": "Windows 0.3.25rc13 x64",
+    "commit": "b7be091",
+    "exe_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
+    "native_dialog_status": "Abgeschlossen",
+    "scoped_traces": [
+      {
+        "phase": "recheck",
+        "item": "QA708-43d3fd9a-folder",
+        "matched_rows": 1,
+        "changed_fields": [],
+        "profile_keys_changed": []
+      },
+      {
+        "phase": "mutation",
+        "item": "QA708-43d3fd9a-folder",
+        "directory": true,
+        "profile_keys_changed": []
+      },
+      {
+        "phase": "recheck",
+        "item": "QA708-43d3fd9a-file.txt",
+        "matched_rows": 1,
+        "changed_fields": [],
+        "profile_keys_changed": []
+      },
+      {
+        "phase": "mutation",
+        "item": "QA708-43d3fd9a-file.txt",
+        "directory": false,
+        "profile_keys_changed": []
+      }
+    ],
+    "native_receipts": [
+      "QA708-43d3fd9a-folder",
+      "QA708-43d3fd9a-file.txt"
+    ],
+    "provider_after_dialog": [
+      "control.txt"
+    ],
+    "test_window_closed": true,
+    "synthetic_objects": [
+      "QA708-43d3fd9a-file.txt",
+      "QA708-43d3fd9a-folder"
+    ],
+    "provider_receipts": 2,
+    "local_download_target_unchanged": true,
+    "provider_listing_only_control": true,
+    "provider_recovery_directory_absent": true,
+    "untouched_controls_sha256": {
+      "local": "eb66bf052d8aac8e45a6ee8e0da529f3b5245c3a75a94c15a00130ec4468139e",
+      "remote": "0896c8dcd17c292c8050b072cc9e401af47c21edd16f114040619d7520199339"
+    },
+    "browser_recovery_requires_apple_sign_in": true,
+    "test_cloud_root_removed": true,
+    "original_profile_unmodified": true
+  },
+  "packaged_retest": {
+    "variant": "708-TRASH-ICLOUD",
+    "build": "Windows 0.3.25rc13 x64",
+    "commit": "b7be091",
+    "exe_sha256": "6b60bb7a3cce56c27498efe66a008c5e822e5515e73051290d684bda8f6b5dd9",
+    "observed_provider_receipts": [
+      "QA708-23f0c50d-folder",
+      "QA708-23f0c50d-file.txt"
+    ],
+    "synthetic_objects": [
+      "QA708-23f0c50d-file.txt",
+      "QA708-23f0c50d-folder"
+    ],
+    "provider_receipts": 2,
+    "local_download_target_unchanged": true,
+    "provider_listing_only_control": true,
+    "provider_recovery_directory_absent": true,
+    "untouched_controls_sha256": {
+      "local": "eb66bf052d8aac8e45a6ee8e0da529f3b5245c3a75a94c15a00130ec4468139e",
+      "remote": "0896c8dcd17c292c8050b072cc9e401af47c21edd16f114040619d7520199339"
+    },
+    "browser_recovery_requires_apple_sign_in": true,
+    "test_window_closed": true,
+    "test_cloud_root_removed": true,
+    "original_profile_unmodified": true
+  },
+  "packaged_test_status": "Passed for two direct iCloud provider trash actions",
+  "provider_website": {
+    "route": "https://www.icloud.com/iclouddrive/",
+    "sessions_checked": [
+      "Edge",
+      "Codex in-app browser"
+    ],
+    "observed": "Apple Account sign-in prompt blocked access to Recently Deleted.",
+    "restore_verified": false
+  }
+}
