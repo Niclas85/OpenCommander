@@ -74,6 +74,33 @@ def test_mounted_pcloud_aliases_require_provider_trash(tmp_path, monkeypatch):
     assert not windows_mounts.pcloud_webdav_url('https://ewebdav.pcloud.com.other.test/')
 
 
+def test_onedrive_publication_receipt_binds_the_item_and_quickxorhash(drive, monkeypatch):
+    from threading import Event
+    from opencommander import cloud_listing
+
+    main, config, profile, entry, info = drive
+    profile['kind'] = 'onedrive'
+    config.write_text('[oc_fixture]\ntype = onedrive\n', encoding='utf-8')
+    row = dict(info, Hashes={'QuickXorHash': 'a' * 40})
+    commands = []
+    def query(command, *args, **kwargs):
+        commands.append(command)
+        return [dict(row)]
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    receipt = cloud_trash.mounted_move_file_receipt(main, entry.path, Event())
+    assert receipt['version'][:2] == ['item-7', False]
+    assert receipt['checksum'] == 'a' * 40
+    command, = commands
+    assert command[3:5] == ['lsjson', 'oc_fixture:qa']
+    assert command[-4:] == ['--hash-type', 'quickxor', '--onedrive-hash-type', 'quickxor']
+    row['ID'] = 'other-item'
+    assert cloud_trash.mounted_move_file_receipt(main, entry.path, Event()) != receipt
+    row['Hashes'] = {'SHA1': 'a' * 40}
+    with pytest.raises(SafetyError, match='Cloud item or connection changed'):
+        cloud_trash.mounted_move_file_receipt(main, entry.path, Event())
+
+
 def test_stale_or_ambiguous_selection_never_launches_delete(drive, monkeypatch):
     main, _, _, entry, info = drive
     selection = cloud_trash.select(main, entry)
