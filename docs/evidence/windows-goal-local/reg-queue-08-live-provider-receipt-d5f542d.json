@@ -1,0 +1,179 @@
+{
+  "case": "REG-QUEUE-08",
+  "baseline": {
+    "build": "dd9c5b5",
+    "exe_sha256": "729aac5f4914fce2d9caf78aa5a95c703a53e971603e4d05151b9df5efe8cd9a",
+    "same_frozen_module_code": true,
+    "windows_qt": true,
+    "directions": [
+      {
+        "direction": [
+          "dropbox",
+          "drive"
+        ],
+        "exit_code": 72,
+        "published_and_original_objects_verified": true,
+        "after_cancel_same_ids_and_hashes": true,
+        "source_bytes": 88000,
+        "source_sha256": "cc19fc1a094e26960fda33fdd65d4815691ac8b9018d6371144d299ee35850ac",
+        "previous_target_sha256": "084c09db58b085a3426b972972cbf1a38cb56412afb6d751e1c7cda42a70c827",
+        "after_cancel": {
+          "state": "blocked",
+          "metrics": {
+            "name": "queue-08-proof.bin",
+            "phase": "copying",
+            "files_done": 0,
+            "files_total": 1,
+            "bytes_done": 0,
+            "bytes_total": 0,
+            "files_resumed": 0,
+            "bytes_resumed": 0
+          },
+          "queue": 1,
+          "diagnostic": "Verschobene Daten sind am Ziel; Quellbereinigung bleibt gespeichert. Fortsetzen zum Abschließen. / Move cleanup saved; resume to finish",
+          "history": 1,
+          "same_history_operation": true,
+          "title": "Move · queue-08-proof.bin · Stopped – error · open details · 0% · 0 B / 0 B"
+        }
+      },
+      {
+        "direction": [
+          "drive",
+          "dropbox"
+        ],
+        "exit_code": 72,
+        "published_and_original_objects_verified": true,
+        "after_cancel_same_ids_and_hashes": true,
+        "source_bytes": 88000,
+        "source_sha256": "cc19fc1a094e26960fda33fdd65d4815691ac8b9018d6371144d299ee35850ac",
+        "previous_target_sha256": "084c09db58b085a3426b972972cbf1a38cb56412afb6d751e1c7cda42a70c827",
+        "after_cancel": {
+          "state": "blocked",
+          "metrics": {
+            "name": "queue-08-proof.bin",
+            "phase": "copying",
+            "files_done": 0,
+            "files_total": 1,
+            "bytes_done": 0,
+            "bytes_total": 0,
+            "files_resumed": 0,
+            "bytes_resumed": 0
+          },
+          "queue": 1,
+          "diagnostic": "Verschobene Daten sind am Ziel; Quellbereinigung bleibt gespeichert. Fortsetzen zum Abschließen. / Move cleanup saved; resume to finish",
+          "history": 1,
+          "same_history_operation": true,
+          "title": "Move · queue-08-proof.bin · Stopped – error · open details · 0% · 0 B / 0 B"
+        }
+      }
+    ]
+  },
+  "archive": {
+    "commit": "d5f542d",
+    "files": 677,
+    "zip_sha256": "2b18e341092496ac068dafe026935ba54eb22b4a7162711a53648dd6badd3e7f",
+    "zip_bytes": 115276799,
+    "exe_sha256": "2c3180e1f18e36fbf0c7f7e103a5fb08db40c8ea2a013e235ee5bbde0793c743",
+    "manifest_sha256": "94ba40a509bfc72a72609277e695fd9e80a0b49526f8a076f4f73da9459c3628"
+  },
+  "native_qt_from_rebuilt_package": true,
+  "frozen_source_verified": true,
+  "test_passed": 49,
+  "fault": "Isolated test process stopped after the source recovery and destination publication were both durable, before marking the queued move done.",
+  "persisted_queue_fixture": "Old saved progress 0/1 and no known byte total. The fixed product paused the interrupted job at startup.",
+  "live_directions": [
+    {
+      "direction": [
+        "dropbox",
+        "drive"
+      ],
+      "exit_code": 72,
+      "published_and_original_objects_verified": true,
+      "after_cancel_same_ids_and_hashes": true,
+      "source_bytes": 88000,
+      "source_sha256": "cc19fc1a094e26960fda33fdd65d4815691ac8b9018d6371144d299ee35850ac",
+      "previous_target_sha256": "084c09db58b085a3426b972972cbf1a38cb56412afb6d751e1c7cda42a70c827",
+      "after_cancel": {
+        "state": "complete",
+        "metrics": {
+          "name": "queue-08-proof.bin",
+          "phase": "complete",
+          "files_done": 1,
+          "files_total": 1,
+          "bytes_done": 0,
+          "bytes_total": 0,
+          "files_resumed": 0,
+          "bytes_resumed": 0,
+          "unknown_size": true
+        },
+        "queue": 0,
+        "diagnostic": "",
+        "history": 1,
+        "same_history_operation": true,
+        "title": "Move · queue-08-proof.bin · Completed · 100% · Size unknown",
+        "details": "Move · 100% · Size unknown · 1 / 1 files\nTotal active time 5 s · 0 B/s\nqueue-08-proof.bin",
+        "cancellation_backend_queries": [
+          "lsjson",
+          "lsjson",
+          "lsjson",
+          "lsjson"
+        ]
+      },
+      "undo_restored_both_provider_ids_and_sha256_after_restart": true
+    },
+    {
+      "direction": [
+        "drive",
+        "dropbox"
+      ],
+      "exit_code": 72,
+      "published_and_original_objects_verified": true,
+      "after_cancel_same_ids_and_hashes": true,
+      "source_bytes": 88000,
+      "source_sha256": "cc19fc1a094e26960fda33fdd65d4815691ac8b9018d6371144d299ee35850ac",
+      "previous_target_sha256": "084c09db58b085a3426b972972cbf1a38cb56412afb6d751e1c7cda42a70c827",
+      "after_cancel": {
+        "state": "complete",
+        "metrics": {
+          "name": "queue-08-proof.bin",
+          "phase": "complete",
+          "files_done": 1,
+          "files_total": 1,
+          "bytes_done": 0,
+          "bytes_total": 0,
+          "files_resumed": 0,
+          "bytes_resumed": 0,
+          "unknown_size": true
+        },
+        "queue": 0,
+        "diagnostic": "",
+        "history": 1,
+        "same_history_operation": true,
+        "title": "Move · queue-08-proof.bin · Completed · 100% · Size unknown",
+        "details": "Move · 100% · Size unknown · 1 / 1 files\nTotal active time 5 s · 0 B/s\nqueue-08-proof.bin",
+        "cancellation_backend_queries": [
+          "lsjson",
+          "lsjson",
+          "lsjson",
+          "lsjson"
+        ]
+      },
+      "undo_restored_both_provider_ids_and_sha256_after_restart": true
+    }
+  ],
+  "screenshots": [
+    "reg-queue-08-live-provider-receipt-d5f542d-dropbox.png",
+    "reg-queue-08-live-provider-receipt-d5f542d-drive.png"
+  ],
+  "earlier_unpacked_exe": {
+    "build": "1e69cdc",
+    "direction": [
+      "dropbox",
+      "drive"
+    ],
+    "observed_details": "Completed, 100%, Size unknown, 1 / 1 files",
+    "native_cancellation_used_same_history_id": true,
+    "note": "The earlier Windows build still removed the history entry on Undo. The final live Qt test verified the retained Undone entry after reopening the final package profile."
+  },
+  "cleanup": "Original IDs and checksums verified again after Undo and a new process. Owned test folders removed. Original QA connection configuration unchanged."
+}
