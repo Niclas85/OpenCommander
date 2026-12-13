@@ -330,8 +330,13 @@ class CloudListings:
             while not waiters.serial.acquire(timeout=.05):
                 if cancel.is_set():
                     raise RuntimeError('Abgebrochen / Cancelled')
-                account_deadline = waiters.account_deadline
-                if time.monotonic() >= (account_deadline or waiters.provider_deadline or deadline):
+                with self.lock:
+                    failure = waiters.account_failure
+                    account_deadline = waiters.account_deadline
+                    provider_deadline = waiters.provider_deadline
+                if failure and request_id <= failure[0]:
+                    raise CloudAccountCheckError(failure[1], True)
+                if time.monotonic() >= (account_deadline or provider_deadline or deadline):
                     if account_deadline is not None:
                         raise account_check_timeout()
                     raise CloudError('Cloud-Abfrage wartet zu lange. Erneut laden. / Cloud query timed out', True)
@@ -356,8 +361,9 @@ class CloudListings:
                     raise RuntimeError('Abgebrochen / Cancelled')
                 return rows
             finally:
-                waiters.account_deadline = None
-                waiters.provider_deadline = None
+                with self.lock:
+                    waiters.account_deadline = None
+                    waiters.provider_deadline = None
                 waiters.serial.release()
         finally:
             with self.lock:
