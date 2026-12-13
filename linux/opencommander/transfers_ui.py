@@ -647,6 +647,11 @@ class TransferOverview(QWidget):
         job = self.window.engine.transfers.get(identifier)
         if not job or identifier in self.active:
             return
+        settings = self.window.settings
+        pause_key = 'transfer_manual_pause/' + identifier
+        if settings.contains(pause_key):
+            settings.remove(pause_key)
+            settings.sync()
         card = self.add(job)
         card.job = job
         if job.get('error'):
@@ -748,6 +753,8 @@ class TransferOverview(QWidget):
         identifier = card.job['id']
         saved = w.engine.transfers.get(identifier)
         finished = w.engine.transfers.finished_card(identifier) if saved is None else None
+        if saved is None:
+            w.settings.remove('transfer_manual_pause/' + identifier)
         if card.pending_metrics and card.pending_metrics[0] is not None:
             card.metrics = card.pending_metrics[0]
         card.pending_metrics = None
@@ -799,6 +806,11 @@ class TransferOverview(QWidget):
 
     def pause_one(self, identifier):
         card = self.cards[identifier]
+        if not self.window.closing and card.state in ('running', 'queued', 'waiting'):
+            # User pauses survive restart. Shutdown pauses only checkpoint the copy.
+            settings = self.window.settings
+            settings.setValue('transfer_manual_pause/' + identifier, True)
+            settings.sync()
         if identifier in self.active and card.state == 'running':
             card.state = 'pausing'
             card.pause_requested_at = time.monotonic()
@@ -832,8 +844,11 @@ class TransferOverview(QWidget):
             self.add(card)
         for job in w.engine.transfers.jobs():
             self.add(job)
-            if job['id'] not in self.active and (not automatic or job['status'] != 'blocked'):
-                self.submit(job['id'])
+            identifier = job['id']
+            if automatic and (job['status'] == 'blocked' or
+                              w.settings.value('transfer_manual_pause/' + identifier, False, type=bool)):
+                continue
+            self.submit(identifier)
         self.pump()
 
     def cancel_one(self, identifier):

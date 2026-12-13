@@ -10950,6 +10950,39 @@ def test_unavailable_restored_copy_remains_saved_for_retry(window, app):
     assert not window.engine.transfers.jobs()
 
 
+def test_restart_keeps_user_paused_job_and_resumes_shutdown_checkpoint(window, app):
+    source, target = (pane.directory for pane in window.panes)
+    paused = source / 'Grüße.txt'
+    checkpoint = source / 'checkpoint.txt'
+    checkpoint.write_text('Resume automatically', encoding='utf-8')
+    store = window.engine.transfers
+    manual = store.create([paused], target, 'keep')
+    shutdown = store.create([checkpoint], target, 'keep')
+    for job in (manual, shutdown):
+        window.transfers.add(job)
+    window.transfers.pause_one(manual['id'])
+    window.closing = True
+    window.transfers.pause_one(shutdown['id'])
+    window.close()
+    wait(app, lambda: not window.isVisible())
+
+    restarted = MainWindow(window.state_dir, source, target)
+    restarted.show()
+    try:
+        wait(app, lambda: restarted.engine.transfers.finished_card(shutdown['id']))
+        assert restarted.engine.transfers.get(manual['id'])['status'] == 'paused'
+        assert not (target / paused.name).exists()
+        assert (target / checkpoint.name).read_bytes() == checkpoint.read_bytes()
+        restarted.transfers.cards[manual['id']].resume.click()
+        wait(app, lambda: restarted.engine.transfers.finished_card(manual['id']))
+        assert (target / paused.name).read_bytes() == paused.read_bytes()
+        assert not restarted.settings.contains('transfer_manual_pause/' + manual['id'])
+    finally:
+        restarted.close()
+        wait(app, lambda: not restarted.isVisible())
+        restarted.deleteLater()
+
+
 def test_parallel_transfers_have_independent_controls_and_responsive_gui(window, app, monkeypatch):
     import threading
     from opencommander.operations import FileEngine
