@@ -1,0 +1,502 @@
+{
+  "baseline": {
+    "case": "REG-CLOUD-24",
+    "provider": "dropbox",
+    "package": {
+      "commit": "439574e",
+      "files": 683,
+      "zip_sha256": "79fff6e7193e3925e9a18b739f14cc072b82e731875c3d406116d17d69a1b275",
+      "zip_bytes": 115540963,
+      "exe_sha256": "1d48a325d6e6e89230c929b304263a46c82db1659d67fbc80a94af19aa485839",
+      "manifest_sha256": "a0df99d3908e9d81836c1196de6cbbf34b568b1fcbac86367c6000e1cf9c6701"
+    },
+    "mode": "counter",
+    "adapter": {
+      "product_commit": "439574e-counter-baseline-adapter",
+      "baseline_manifest_sha256": "a0df99d3908e9d81836c1196de6cbbf34b568b1fcbac86367c6000e1cf9c6701",
+      "unpacked_manifest_sha256": "04c6afbb3c41316d2874038745cbf80f2deeb724d6605396987b14ef614cd9d6",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "62e5537586558f236e8a494baa75647862fab5a69f946553b2a07178d19ef86b",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "62e5537586558f236e8a494baa75647862fab5a69f946553b2a07178d19ef86b"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "aebb0a714cbb136dc5b734d84f4ce39ad0b0c0d683cd4b99eec1f385093793b4"
+        }
+      }
+    },
+    "source_fixture_sha256": {
+      "QA-counter-A.txt": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5",
+      "QA-counter-B.txt": "e9a92a2ed0d53732ac13b031a27b071814231c8633c9f41844ccba884d482b16"
+    },
+    "fixture_bytes": {
+      "QA-counter-A.txt": 5,
+      "QA-counter-B.txt": 7
+    },
+    "cut_after_second_file_checkpoint": {
+      "id": "67a72f47973d43b8b3b70acb47fd9b22",
+      "job_progress": null,
+      "worker_metrics": {
+        "phase": "uploading",
+        "name": "QA-counter-B.txt",
+        "bytes_done": 12,
+        "bytes_resumed": 0,
+        "files_resumed": 0,
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "files_done": 1,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 0,
+        "resume_files_checked": 0,
+        "resume_bytes_total": 0,
+        "resume_bytes_checked": 0
+      },
+      "files": {
+        "QA-counter-A.txt": {
+          "ntfs_file_id": 3659174699981276,
+          "sha256": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5"
+        },
+        "QA-counter-B.txt": {
+          "ntfs_file_id": 3096224746559965,
+          "sha256": "e9a92a2ed0d53732ac13b031a27b071814231c8633c9f41844ccba884d482b16"
+        }
+      }
+    },
+    "first_restart": {
+      "status": "running",
+      "progress": null,
+      "manual_resume_visible": false
+    },
+    "cut_before_publication": {
+      "id": "67a72f47973d43b8b3b70acb47fd9b22",
+      "job_progress": null,
+      "worker_metrics": {
+        "phase": "resuming",
+        "name": "QA-counter-B.txt",
+        "bytes_done": 12,
+        "bytes_resumed": 12,
+        "files_resumed": 2,
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "files_done": 2,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 2,
+        "resume_files_checked": 2,
+        "resume_bytes_total": 12,
+        "resume_bytes_checked": 12
+      },
+      "mount_read_events": {
+        "QA-counter-A.txt": 0,
+        "QA-counter-B.txt": 0
+      }
+    },
+    "second_restart": {
+      "status": "running",
+      "progress": null,
+      "manual_resume_visible": false
+    },
+    "final_local_sha256": {
+      "QA-counter-A.txt": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5",
+      "QA-counter-B.txt": "e9a92a2ed0d53732ac13b031a27b071814231c8633c9f41844ccba884d482b16"
+    },
+    "one_copy_history_record": true,
+    "mount_read_events_after_second_restart": {
+      "QA-counter-A.txt": 0,
+      "QA-counter-B.txt": 0
+    },
+    "undo_removed_only_our_local_copy_and_provider_unchanged": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "provider_fixture_fingerprints": {
+      "QA-counter-A.txt": {
+        "size": 5,
+        "object_id_sha256": "13ecc686994fef13f33cbac82d4927bf3b87924b52c743ab64fa1827c7371fa9"
+      },
+      "QA-counter-B.txt": {
+        "size": 7,
+        "object_id_sha256": "f6f204f8909af523b316b5e43415122499b81672dfb9161fc44685e7ec27428b"
+      }
+    },
+    "provider_metadata_unchanged_after_undo": true
+  },
+  "retention_and_publication_ntfs": {
+    "case": "REG-CLOUD-24",
+    "provider": "dropbox",
+    "package": {
+      "commit": "dc5ebdd",
+      "files": 683,
+      "zip_sha256": "01f07b90dcc4318afa8393dc8925917dd7eeb69d019e7be8a5374e68da2714e9",
+      "zip_bytes": 115543061,
+      "exe_sha256": "46c728d84c13c2f8851efacc6a9d8e28d02366a11e7285b93af9fe3f4a7d135a",
+      "manifest_sha256": "9574eb42c2a82fb65a17270b2e5b38248f438f0cf3ec0defe7cd2fb13e0ee28a"
+    },
+    "mode": "counter",
+    "adapter": {
+      "product_commit": "dc5ebdd-counter-adapter",
+      "baseline_manifest_sha256": "9574eb42c2a82fb65a17270b2e5b38248f438f0cf3ec0defe7cd2fb13e0ee28a",
+      "unpacked_manifest_sha256": "8d4c46ecb13e1d0f3de175e6cf8bf002b4825d1af3acf7716e0272589b216a3a",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "f5df0ddc1336aaabefc06a49f5c3004c32789080c7d7229f1c6049dfc6dfad2e",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "f5df0ddc1336aaabefc06a49f5c3004c32789080c7d7229f1c6049dfc6dfad2e"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "28fc66f139ac723c87087bb80a63e5c1b3fa94f5666bf4e8a4a261c5a4c9b430"
+        }
+      }
+    },
+    "source_fixture_sha256": {
+      "QA-counter-A.txt": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5",
+      "QA-counter-B.txt": "e9a92a2ed0d53732ac13b031a27b071814231c8633c9f41844ccba884d482b16"
+    },
+    "fixture_bytes": {
+      "QA-counter-A.txt": 5,
+      "QA-counter-B.txt": 7
+    },
+    "cut_after_second_file_checkpoint": {
+      "id": "ef9458fa1a0d4061a5ea57d314f44ba6",
+      "confirmed_progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "bytes_done": 5,
+        "files_done": 1
+      },
+      "worker_metrics": {
+        "phase": "uploading",
+        "name": "QA-counter-B.txt",
+        "bytes_done": 12,
+        "bytes_resumed": 0,
+        "files_resumed": 0,
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "files_done": 1,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 0,
+        "resume_files_checked": 0,
+        "resume_bytes_total": 0,
+        "resume_bytes_checked": 0
+      },
+      "files": {
+        "QA-counter-A.txt": {
+          "ntfs_file_id": 3940649676693327,
+          "sha256": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5"
+        },
+        "QA-counter-B.txt": {
+          "ntfs_file_id": 1688849863006108,
+          "sha256": "e9a92a2ed0d53732ac13b031a27b071814231c8633c9f41844ccba884d482b16"
+        }
+      }
+    },
+    "first_restart": {
+      "status": "paused",
+      "progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "bytes_done": 5,
+        "files_done": 1
+      },
+      "manual_resume_visible": true
+    },
+    "cut_before_publication": {
+      "id": "ef9458fa1a0d4061a5ea57d314f44ba6",
+      "confirmed_progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "bytes_done": 12,
+        "files_done": 2
+      },
+      "worker_metrics": {
+        "phase": "resuming",
+        "name": "QA-counter-B.txt",
+        "bytes_done": 12,
+        "bytes_resumed": 12,
+        "files_resumed": 2,
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "files_done": 2,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 2,
+        "resume_files_checked": 2,
+        "resume_bytes_total": 12,
+        "resume_bytes_checked": 12
+      },
+      "mount_read_events": {
+        "QA-counter-A.txt": 0,
+        "QA-counter-B.txt": 0
+      }
+    },
+    "second_restart": {
+      "status": "paused",
+      "progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "bytes_done": 12,
+        "files_done": 2
+      },
+      "manual_resume_visible": true
+    },
+    "final_local_sha256": {
+      "QA-counter-A.txt": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5",
+      "QA-counter-B.txt": "e9a92a2ed0d53732ac13b031a27b071814231c8633c9f41844ccba884d482b16"
+    },
+    "one_copy_history_record": true,
+    "mount_read_events_after_second_restart": {
+      "QA-counter-A.txt": 0,
+      "QA-counter-B.txt": 0
+    },
+    "undo_removed_only_our_local_copy_and_provider_unchanged": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "provider_fixture_fingerprints": {
+      "QA-counter-A.txt": {
+        "size": 5,
+        "object_id_sha256": "69add33525da73f5169f01887439bf00603c0372fc2d2ca85a256267927e2aa5"
+      },
+      "QA-counter-B.txt": {
+        "size": 7,
+        "object_id_sha256": "3b539f65c9c1efc3d57dc0f67229129e778261831ea0c15c4ce6f4a477879989"
+      }
+    },
+    "provider_metadata_unchanged_after_undo": true
+  },
+  "retention_and_publication_smb": {
+    "case": "REG-CLOUD-24",
+    "provider": "dropbox",
+    "package": {
+      "commit": "dc5ebdd",
+      "files": 683,
+      "zip_sha256": "01f07b90dcc4318afa8393dc8925917dd7eeb69d019e7be8a5374e68da2714e9",
+      "zip_bytes": 115543061,
+      "exe_sha256": "46c728d84c13c2f8851efacc6a9d8e28d02366a11e7285b93af9fe3f4a7d135a",
+      "manifest_sha256": "9574eb42c2a82fb65a17270b2e5b38248f438f0cf3ec0defe7cd2fb13e0ee28a"
+    },
+    "mode": "counter",
+    "adapter": {
+      "product_commit": "dc5ebdd-counter-adapter",
+      "baseline_manifest_sha256": "9574eb42c2a82fb65a17270b2e5b38248f438f0cf3ec0defe7cd2fb13e0ee28a",
+      "unpacked_manifest_sha256": "8d4c46ecb13e1d0f3de175e6cf8bf002b4825d1af3acf7716e0272589b216a3a",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "f5df0ddc1336aaabefc06a49f5c3004c32789080c7d7229f1c6049dfc6dfad2e",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "f5df0ddc1336aaabefc06a49f5c3004c32789080c7d7229f1c6049dfc6dfad2e"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "28fc66f139ac723c87087bb80a63e5c1b3fa94f5666bf4e8a4a261c5a4c9b430"
+        }
+      }
+    },
+    "source_fixture_sha256": {
+      "QA-counter-A.txt": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5",
+      "QA-counter-B.txt": "e9a92a2ed0d53732ac13b031a27b071814231c8633c9f41844ccba884d482b16"
+    },
+    "fixture_bytes": {
+      "QA-counter-A.txt": 5,
+      "QA-counter-B.txt": 7
+    },
+    "destination_type": "Authenticated Windows SMB, isolated owned directory",
+    "cut_after_second_file_checkpoint": {
+      "id": "baa59309abe0434a87295cd53c2a350f",
+      "confirmed_progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "bytes_done": 5,
+        "files_done": 1
+      },
+      "worker_metrics": {
+        "phase": "readback",
+        "name": "QA-counter-B.txt",
+        "bytes_done": 12,
+        "bytes_resumed": 0,
+        "files_resumed": 0,
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "files_done": 1,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 0,
+        "resume_files_checked": 0,
+        "resume_bytes_total": 0,
+        "resume_bytes_checked": 0,
+        "readback_bytes_checked": 7,
+        "readback_bytes_total": 7
+      },
+      "files": {
+        "QA-counter-A.txt": {
+          "ntfs_file_id": 16266890425477839928,
+          "sha256": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5"
+        },
+        "QA-counter-B.txt": {
+          "ntfs_file_id": 12988505559638614612,
+          "sha256": "e9a92a2ed0d53732ac13b031a27b071814231c8633c9f41844ccba884d482b16"
+        }
+      }
+    },
+    "first_restart": {
+      "status": "paused",
+      "progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "bytes_done": 5,
+        "files_done": 1
+      },
+      "manual_resume_visible": true
+    },
+    "visible_first_counter": true,
+    "cut_before_publication": {
+      "id": "baa59309abe0434a87295cd53c2a350f",
+      "confirmed_progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "bytes_done": 12,
+        "files_done": 2
+      },
+      "worker_metrics": {
+        "phase": "resuming",
+        "name": "QA-counter-B.txt",
+        "bytes_done": 12,
+        "bytes_resumed": 12,
+        "files_resumed": 2,
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "files_done": 2,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 2,
+        "resume_files_checked": 2,
+        "resume_bytes_total": 12,
+        "resume_bytes_checked": 12
+      },
+      "mount_read_events": {
+        "QA-counter-A.txt": 0,
+        "QA-counter-B.txt": 0
+      }
+    },
+    "second_restart": {
+      "status": "paused",
+      "progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 12,
+        "files_total": 2,
+        "bytes_done": 12,
+        "files_done": 2
+      },
+      "manual_resume_visible": true
+    },
+    "visible_second_counter": true,
+    "independent_smb_sha256": {
+      "QA-counter-A.txt": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5",
+      "QA-counter-B.txt": "e9a92a2ed0d53732ac13b031a27b071814231c8633c9f41844ccba884d482b16"
+    },
+    "smb_readback": "robocopy /J",
+    "final_local_sha256": {
+      "QA-counter-A.txt": "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5",
+      "QA-counter-B.txt": "e9a92a2ed0d53732ac13b031a27b071814231c8633c9f41844ccba884d482b16"
+    },
+    "one_copy_history_record": true,
+    "mount_read_events_after_second_restart": {
+      "QA-counter-A.txt": 0,
+      "QA-counter-B.txt": 0
+    },
+    "undo_removed_only_our_local_copy_and_provider_unchanged": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "smb_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "owned_undo_payload_sha256_verified_before_removal": true,
+    "provider_fixture_fingerprints": {
+      "QA-counter-A.txt": {
+        "size": 5,
+        "object_id_sha256": "97ee2d7378551cdfccd2103ab8d7d2dc3d8a035ef33c5ee32729d7d1a938f7b4"
+      },
+      "QA-counter-B.txt": {
+        "size": 7,
+        "object_id_sha256": "e9d13bd0ab4391bd4ff405ca6b520b1f3488f1a1a22a64c4f334c11fc13637f6"
+      }
+    },
+    "provider_metadata_unchanged_after_undo": true
+  },
+  "smb_open_phase": null,
+  "procedure": "Two controlled termination points instrumented in the packaged app. Observer, restart at the second checkpoint, publication and Undo use the unmodified Windows package. Counts are read before the final target exists and before successful history is recorded.",
+  "windows_component_suite": {
+    "passed": 96,
+    "blocked_fixture_setups": 2,
+    "reason": "WinError 1314 creating symlinks on baseline and fixed build"
+  },
+  "linux_component_suite": {
+    "passed": 64,
+    "platform_skipped": 34
+  }
+}
