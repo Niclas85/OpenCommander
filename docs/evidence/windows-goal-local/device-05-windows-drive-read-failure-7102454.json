@@ -1,0 +1,198 @@
+{
+  "case": "DEVICE-05",
+  "status": "Teilbelegt",
+  "commit": "7102454",
+  "package_zip_sha256": "09ed443624f81b0237ea74eeaec8224a5ab41caee0b6064e7121089befb19153",
+  "os_mount_rejection": {
+    "message": "Die Datei oder das Verzeichnis ist beschädigt und nicht lesbar. ",
+    "error_id": "HRESULT 0x80070570,Mount-DiskImage",
+    "image_bytes": 4194304,
+    "sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+    "locations_unchanged": true,
+    "image_unchanged": true,
+    "left_attached": false
+  },
+  "baseline": {
+    "case": "DEVICE-05",
+    "product_commit": "d05a59e",
+    "release_exe_sha256": "67399310a42e7fe05aec56b2de4dbc9b843bfee14305b1f67a6a25c57ab73d0f",
+    "native_app_unmodified": true,
+    "scope": "Physical Windows; disposable WinFsp drive with isolated loopback WebDAV backend",
+    "sequence": [
+      {
+        "phase": "drive_before_outage",
+        "mounted_letter": "R:",
+        "independent_sha256": "dd1aa7e2e8ec558cf61390a98b3293b99c823ca3815fd2356aeafa5adaf7a7e8"
+      },
+      {
+        "phase": "Windows_visible_read_error",
+        "fault_code": 1117,
+        "logical_drive_still_present": true,
+        "backend_offline": true
+      },
+      {
+        "phase": "first_open_reports_failure",
+        "message": "[WinError 1117] Die Anforderung konnte wegen eines E/A-Gerätefehlers nicht ausgeführt werden: 'R:\\\\'",
+        "elapsed": 3.71,
+        "no_false_listing": true
+      },
+      {
+        "phase": "sibling_refresh_while_offline",
+        "separate_pane_responded": true,
+        "control_sha256_unchanged": true,
+        "extra_connection_errors_over_6_seconds": 6
+      },
+      {
+        "phase": "recovered_without_repair",
+        "same_mount_process": true,
+        "expected_remote_sha256": "dd1aa7e2e8ec558cf61390a98b3293b99c823ca3815fd2356aeafa5adaf7a7e8",
+        "sibling_unchanged": true
+      }
+    ],
+    "status": "verified",
+    "window_closed": true,
+    "own_drive_removed": true,
+    "only_owned_mount_changed": true
+  },
+  "compact_before_layout_fix": {
+    "language": "de",
+    "case": "DEVICE-05",
+    "product_commit": "working tree on c8a2584",
+    "release_exe_sha256": "ed2243cf1a302e4d0d38bd05890dee7855005bc436c07a484569f6245c1a76a1",
+    "native_app_unmodified": true,
+    "scope": "Physical Windows; disposable WinFsp drive with isolated loopback WebDAV backend",
+    "sequence": [
+      {
+        "phase": "drive_before_outage",
+        "mounted_letter": "R:",
+        "independent_sha256": "dd1aa7e2e8ec558cf61390a98b3293b99c823ca3815fd2356aeafa5adaf7a7e8"
+      },
+      {
+        "phase": "Windows_visible_read_error",
+        "fault_code": 1117,
+        "logical_drive_still_present": true,
+        "backend_offline": true
+      },
+      {
+        "phase": "first_open_reports_failure",
+        "message": "Laufwerk nicht lesbar. Prüfe die Verbindung und lade erneut.",
+        "elapsed": 3.52,
+        "no_false_listing": true
+      },
+      {
+        "phase": "sibling_refresh_while_offline",
+        "separate_pane_responded": true,
+        "control_sha256_unchanged": true,
+        "idle_seconds": 12,
+        "automatic_failed_listings": 0
+      }
+    ],
+    "status": "test_error",
+    "stage": "recover mount and open expected contents",
+    "error": "TimeoutError('Retry loads right data after recovering backend')",
+    "window_closed": true,
+    "own_drive_removed": true,
+    "only_owned_mount_changed": true
+  },
+  "windows_package_retests": {
+    "en": {
+      "language": "en",
+      "case": "DEVICE-05",
+      "product_commit": "7102454",
+      "release_exe_sha256": "3dfe5b9ebb35f840fa09dd01dd182ce35d4b6ee38896ee9de634f0083f495551",
+      "native_app_unmodified": true,
+      "scope": "Physical Windows; disposable WinFsp drive with isolated loopback WebDAV backend",
+      "sequence": [
+        {
+          "phase": "drive_before_outage",
+          "mounted_letter": "R:",
+          "independent_sha256": "dd1aa7e2e8ec558cf61390a98b3293b99c823ca3815fd2356aeafa5adaf7a7e8"
+        },
+        {
+          "phase": "Windows_visible_read_error",
+          "fault_code": 1117,
+          "logical_drive_still_present": true,
+          "backend_offline": true
+        },
+        {
+          "phase": "first_open_reports_failure",
+          "message": "Cannot read the drive. Check its connection, then retry.",
+          "elapsed": 3.41,
+          "no_false_listing": true
+        },
+        {
+          "phase": "sibling_refresh_while_offline",
+          "separate_pane_responded": true,
+          "control_sha256_unchanged": true,
+          "idle_seconds": 12,
+          "automatic_failed_listings": 0
+        },
+        {
+          "phase": "retried_via_screen_hit_test",
+          "actual_button_under_pointer": true
+        },
+        {
+          "phase": "recovered_without_repair",
+          "same_mount_process": true,
+          "expected_remote_sha256": "dd1aa7e2e8ec558cf61390a98b3293b99c823ca3815fd2356aeafa5adaf7a7e8",
+          "sibling_unchanged": true
+        }
+      ],
+      "status": "verified",
+      "window_closed": true,
+      "own_drive_removed": true,
+      "only_owned_mount_changed": true,
+      "qt_scale_factor": 1
+    },
+    "de": {
+      "language": "de",
+      "case": "DEVICE-05",
+      "product_commit": "7102454",
+      "release_exe_sha256": "3dfe5b9ebb35f840fa09dd01dd182ce35d4b6ee38896ee9de634f0083f495551",
+      "native_app_unmodified": true,
+      "scope": "Physical Windows; disposable WinFsp drive with isolated loopback WebDAV backend",
+      "sequence": [
+        {
+          "phase": "drive_before_outage",
+          "mounted_letter": "R:",
+          "independent_sha256": "dd1aa7e2e8ec558cf61390a98b3293b99c823ca3815fd2356aeafa5adaf7a7e8"
+        },
+        {
+          "phase": "Windows_visible_read_error",
+          "fault_code": 1117,
+          "logical_drive_still_present": true,
+          "backend_offline": true
+        },
+        {
+          "phase": "first_open_reports_failure",
+          "message": "Laufwerk nicht lesbar. Prüfe die Verbindung und lade erneut.",
+          "elapsed": 3.63,
+          "no_false_listing": true
+        },
+        {
+          "phase": "sibling_refresh_while_offline",
+          "separate_pane_responded": true,
+          "control_sha256_unchanged": true,
+          "idle_seconds": 12,
+          "automatic_failed_listings": 0
+        },
+        {
+          "phase": "retried_via_screen_hit_test",
+          "actual_button_under_pointer": true
+        },
+        {
+          "phase": "recovered_without_repair",
+          "same_mount_process": true,
+          "expected_remote_sha256": "dd1aa7e2e8ec558cf61390a98b3293b99c823ca3815fd2356aeafa5adaf7a7e8",
+          "sibling_unchanged": true
+        }
+      ],
+      "status": "verified",
+      "window_closed": true,
+      "own_drive_removed": true,
+      "only_owned_mount_changed": true,
+      "qt_scale_factor": 1.5
+    }
+  },
+  "remaining": "Open the deliberately unmountable volume in the dedicated Windows test VM. The raw local test image received no drive letter."
+}

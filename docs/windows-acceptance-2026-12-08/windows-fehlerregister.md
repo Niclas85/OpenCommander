@@ -222,3 +222,7 @@ c7ec9cd zeigte externe Fotos-Mounts als Drive und fragte einen gespeicherten Fot
 ### REG-XP-091 · OneDrive-Ordnergrösse folgt Verknüpfungen auf fremde Laufwerke
 
 3018102 zählte eine fremde Datei mit und versuchte, einen fremden Ordner aufzulisten. f84ba17 prüft die von rclone gelieferten OneDrive-Identitäten. Eindeutig fremde Links bleiben ausserhalb der rekursiven Berechnung. Ein Eintrag ohne nutzbare ID zählt als Zugriffsfehler. [Vorher- und Nachtest](../evidence/windows-goal-local/reg-xp-091-windows-onedrive-folder-size-f84ba17.json)
+
+### WIN-20261214-12 · Windows-Lesefehler und verdeckte Ladeaktion bei 150 %
+
+Der Ausgangsbuild zeigte den rohen Win32-Lesefehler. Im ersten kompakten Paketnachtest verdeckte die Übertragungsleiste die Ladeaktion. Build 7102454 zeigt die verständliche Meldung und positioniert die Ladeaktion über der Dateiliste. Der Paketnachtest bestätigte den Klick und die Wiederherstellung auf Deutsch und Englisch. [Vor- und Nachtest](../evidence/windows-goal-local/device-05-windows-drive-read-failure-7102454.json)

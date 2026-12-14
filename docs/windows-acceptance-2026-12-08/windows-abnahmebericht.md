@@ -2,7 +2,7 @@
 
 ## Offene Grundfälle und fehlende Nachweise
 
-Die Windows-Grundliste enthält 158 Fälle. 128 sind bestanden, 29 teilbelegt und einer blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 30 offenen Grundfälle jeweils einmal zu.
+Die Windows-Grundliste enthält 158 Fälle. 128 sind bestanden und 30 teilbelegt. Kein Grundfall ist vollständig blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 30 offenen Grundfälle jeweils einmal zu.
 
 | Anzahl | Fehlender Nachweis | Fälle |
 | --- | --- | --- |
@@ -13,9 +13,11 @@ Die Windows-Grundliste enthält 158 Fälle. 128 sind bestanden, 29 teilbelegt un
 | 1 | Live-Videogrenze über 2 GiB bei Dropbox und iCloud Drive | MEDIA-09 |
 | 1 | Absichtlich nicht einhängbares Volume in einer Windows-Test-VM | DEVICE-05 |
 
-Windows erkennt den SanDisk als exFAT-Volume E: mit «Warning» und «Full Repair Needed». Die Statusabfrage war lesend. Die zwölf Fälle für Testkonto oder VM enthalten bereits Teilbelege. Der Grundfall DEVICE-05 ist vollständig blockiert. [Windows-Grundliste](windows-acceptance-cases.csv) · [Build-708-Zusatzfälle](windows-build-708-varianten.csv)
+Windows erkennt den SanDisk als exFAT-Volume E: mit «Warning» und «Full Repair Needed». Die Statusabfrage war lesend. DEVICE-05 enthält jetzt einen nativen Teilbeleg für den Lesefehler. Die Variante mit nicht einhängbarem Volume im Windows-Testgast bleibt offen. [Windows-Grundliste](windows-acceptance-cases.csv) · [Build-708-Zusatzfälle](windows-build-708-varianten.csv)
 
-Das aktuell geprüfte Windows-Paket 0.3.25rc13 x64 aus d05a59e bewahrt bei verketteten Windows-Verschiebungen nach vorheriger Identitätsprüfung das Originalobjekt für Rückgängig auf. [Windows-Paket](../../build/qa-xp131-native-smb-chain-6717cf7/fixed-package/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-xp131-native-smb-chain-6717cf7/fixed-package/artifacts/SHA256SUMS) · [Nachtest](../evidence/windows-goal-local/reg-xp-131-windows-ntfs-smb-chained-undo-d05a59e.json)
+Das aktuell geprüfte Windows-Paket 0.3.25rc13 x64 aus 7102454 zeigt Windows-Lesefehler verständlich an und hält «Erneut laden» im kompakten Fenster erreichbar. [Windows-Paket](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v3/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v3/artifacts/SHA256SUMS) · [Nachtest](../evidence/windows-goal-local/device-05-windows-drive-read-failure-7102454.json)
+
+Das zuvor geprüfte Windows-Paket 0.3.25rc13 x64 aus d05a59e bewahrt bei verketteten Windows-Verschiebungen nach vorheriger Identitätsprüfung das Originalobjekt für Rückgängig auf. [Windows-Paket](../../build/qa-xp131-native-smb-chain-6717cf7/fixed-package/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-xp131-native-smb-chain-6717cf7/fixed-package/artifacts/SHA256SUMS) · [Nachtest](../evidence/windows-goal-local/reg-xp-131-windows-ntfs-smb-chained-undo-d05a59e.json)
 
 Das zuvor geprüfte Windows-Paket 0.3.25rc13 x64 aus 6717cf7 verwirft einen ausdrücklich abgewiesenen Google-Drive-Papierkorbvorgang, sobald derselbe Eintrag unverändert in der aktiven Liste bestätigt ist. [Windows-Paket](../../build/qa-708-drive-trash-denial-6117f01/fixed-package/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-708-drive-trash-denial-6117f01/fixed-package/artifacts/SHA256SUMS) · [Nachtest](../evidence/windows-goal-local/windows-708-drive-trash-denial-history-6717cf7.json)
 
@@ -57,7 +59,7 @@ Das vorherige Paket aus c140df9 enthält die Korrektur für das kleine Historien
 
 Das frühere Windows-Paket aus 09edd4f bestand den Start- und Kopiertest und den praktischen Dropbox-Nachtest. Der Windows-Gesamtlauf von da7b6ae ergab mit dem gezielten Nachlauf 1’115 bestandene und 14 übersprungene Tests. [Früheres Windows-Paket](../../build/qa-dropbox-folder-09edd4f/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-dropbox-folder-09edd4f/artifacts/SHA256SUMS) · [Gesamtlauf da7b6ae](../evidence/windows-goal-local/windows-automated-suite-da7b6ae.json)
 
-In der laufenden Fallmatrix sind **128 Fälle bestanden, 29 teilweise belegt und 1 vollständig blockiert**. Von 300 historischen Regressionen sind **202 bestanden, 52 teilweise belegt, 7 blockiert, 38 ungeprüft und 1 nicht zutreffend**. Im separaten Build-708-Nachtrag sind **8 bestanden, 5 teilweise belegt und 1 blockiert**. Die Matrizen nennen den pro Fall tatsächlich geprüften Build. [Fallmatrix](windows-acceptance-cases.csv) · [Mac-Regressionen](windows-mac-regressions-nachtest.csv) · [Build-708-Varianten](windows-build-708-varianten.csv)
+In der laufenden Fallmatrix sind **128 Fälle bestanden, 30 teilweise belegt und 0 vollständig blockiert**. Von 300 historischen Regressionen sind **202 bestanden, 54 teilweise belegt, 7 blockiert, 36 ungeprüft und 1 nicht zutreffend**. Im separaten Build-708-Nachtrag sind **8 bestanden, 5 teilweise belegt und 1 blockiert**. Die Matrizen nennen den pro Fall tatsächlich geprüften Build. [Fallmatrix](windows-acceptance-cases.csv) · [Mac-Regressionen](windows-mac-regressions-nachtest.csv) · [Build-708-Varianten](windows-build-708-varianten.csv)
 
 REG-CLOUD-29 wurde mit 1c0c0ed in 6 Live-Varianten geprüft. OneDrive-Zieldatei mit Anbieter-ID und Prüfsumme geprüft. Fehlende und bytegleiche fremde Dateien hielten die Abbruchprüfung offen. Nach Rückkehr der ursprünglichen ID blieb die Quelle erhalten, und die Historie erfasste genau eine Kopie. Rückgängig stellte das ursprüngliche Ziel per Anbieter-ID und SHA-256 wieder her. Die Exe erhielt die gesicherte Vorgängerversion vor Veröffentlichung. Unbestätigte Uploads erzeugten keinen Kopiereintrag. Die bestätigte Kopie blieb nach Rückgängig beim Anbieter unter ihrem Wiederherstellungsnamen erhalten.  Der Paketstart und 59 gezielte Windows-Tests bestanden. Alle 677 Dateien entsprechen dem ZIP-Manifest. [Testprotokoll und Screenshots](../evidence/windows-goal-local/reg-cloud-29-live-onedrive-upload-1c0c0ed.json) · [Windows-x64-ZIP](../../build/qa-onedrive-cancel-1c0c0ed/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-onedrive-cancel-1c0c0ed/artifacts/SHA256SUMS)
 
@@ -125,7 +127,7 @@ Die vollständige Windows-Abnahme ist offen. Der ursprüngliche Lauf am 8. Dezem
 - Der native Selbsttest des entpackten Programms bestätigte JPEG-Vorschau, Medienabruf und echte GUI-Kopieraktion. Im Test wurden für die 2-MiB- und Unicode-Datei dieselben Bytes im Ziel bestätigt. Die Auftragskarte erreichte 100 % und die Warteschlange war leer. Der Diagnoseprozess war nach 145 Sekunden noch nicht beendet. [Nativer Selbsttest](../evidence/windows-acceptance-20261208/final-native-smoke.json)
 - Der native Qt-Renderbeleg zeigt beide erwarteten Dateibereiche. Das Screenshot-Kommando schrieb die Bilddatei und lief beim anschliessenden Prozessabschluss ins Zeitlimit. Echte Explorer-Bedienung bleibt offen. [Renderbeleg](../evidence/windows-acceptance-20261208/final-native-render.png)
 
-## Manuelle Windows-Fälle
+## Manuelle Windows-Fälle im ursprünglichen Prüfstand vom 8. Dezember
 
 | Priorität | Bestanden | Fehlgeschlagen | Blockiert | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: |
@@ -134,7 +136,7 @@ Die vollständige Windows-Abnahme ist offen. Der ursprüngliche Lauf am 8. Dezem
 | P2 | 0 | 0 | 1 | 0 |
 | Gesamt | 4 | 0 | 154 | 0 |
 
-Die 158 Fälle behalten ihre ursprünglichen Prüfschritte. «Teilbelegt» bedeutet, dass ein Teil des Falls im aktuellen Prüflauf oder in einem früheren Windows-Build belegt ist und der notwendige Nachtest fehlt. Die früher als blockiert gezählten Zeilen enthielten auch solche Teilnachweise. Ausschliesslich DEVICE-05 bleibt vollständig blockiert. Dafür fehlt eine Windows-Test-VM mit einem gezielt nicht einhängbaren Volume. Der ältere WPD-Test eines nicht mehr angeschlossenen Geräts deckt diesen Fehlerfall nicht ab. [Windows-Fallmatrix](windows-acceptance-cases.csv)
+Die 158 Fälle behalten ihre ursprünglichen Prüfschritte. «Teilbelegt» bedeutet, dass ein Teil des Falls im aktuellen Prüflauf oder in einem früheren Windows-Build belegt ist und der notwendige Nachtest fehlt. Die früher als blockiert gezählten Zeilen enthielten auch solche Teilnachweise. Für den verbliebenen Nachtest von DEVICE-05 fehlt eine Windows-Test-VM mit einem gezielt nicht einhängbaren Volume. Der ältere WPD-Test eines nicht mehr angeschlossenen Geräts deckt diesen Fehlerfall nicht ab. [Windows-Fallmatrix](windows-acceptance-cases.csv)
 
 ## Mac-Regressionen und Fehler
 
@@ -1511,12 +1513,12 @@ Beide Karten zeigten in d87ce49 fälschlich 0 Prozent. In 54ea857 blieben 34 und
 
 ### Offene Fälle im Windows-Abnahmelauf
 
-Die Hauptmatrix umfasst 128 bestandene, 29 teilbelegte und einen vollständig blockierten Fall. Die historischen Regressionen und der Build-708-Nachtrag werden getrennt gezählt. Bei den Teilnachweisen bleibt mindestens eine vorgeschriebene Variante offen.
+Die Hauptmatrix umfasst 128 bestandene und 30 teilbelegte Fälle. Die historischen Regressionen und der Build-708-Nachtrag werden getrennt gezählt. Bei den Teilnachweisen bleibt mindestens eine vorgeschriebene Variante offen.
 
 | Anzahl | Fälle | Fehlender Nachweis |
 | ---: | --- | --- |
 | 5 | START-02, START-03, START-07, START-08, START-09 | Aktuelle Installation, native Zuordnungen und Versionswechsel in einem getrennten Windows-Konto sowie fehlende Systemkomponenten in einer Windows-Test-VM |
-| 8 | PLACE-05 bis PLACE-06, DEVICE-01 bis DEVICE-06 | Gesunde USB-Testmedien, physischer Wechsel, iPhone, schreibgeschütztes Abbild und gezielter Mountfehler. DEVICE-05 ist vollständig blockiert. |
+| 8 | PLACE-05 bis PLACE-06, DEVICE-01 bis DEVICE-06 | Gesunde USB-Testmedien, physischer Wechsel, iPhone, schreibgeschütztes Abbild und gezielter Mountfehler. Für DEVICE-05 fehlt der VM-Nachtest. |
 | 7 | REC-03, REC-06 bis REC-11 | D2-Fehlerläufe in der getrennten Windows-Test-VM. Für REC-09 fehlt ausserdem der physische Medienwechsel am gleichen Laufwerksbuchstaben. |
 | 7 | AUTH-01, AUTH-04 bis AUTH-06, AUTH-09, CLOUD-05, CLOUD-09 | Frische Anbieterfreigaben und Widerruf mit Testkonten, iCloud-2FA und Webfreigabe, Microsoft-Konto mit mehreren Drives, zweiter Google-OAuth-Client und Live-Kontorichtlinie für Freigabelinks |
 | 3 | FILE-09, MEDIA-09, SAFE-06 | Nativer NTFS-Verzeichnissymlink, reale Videos über 2 GiB bei Dropbox und iCloud, Netzwechsel über vier SMB-Ziele im Testgast |
@@ -1652,3 +1654,7 @@ In der entpackten Windows-EXE 6717cf7 verschoben zwei F6-Aktionen dieselbe eigen
 ### NTFS-SMB-Rundweg per Drag-and-drop (REG-XP-131, DEVICE-04)
 
 Im selben nativen Windows-Hauptfenster verschob eine Ziehgeste die eigene Unicode-Datei von links nach rechts auf SMB. Nach einem Ordnerwechsel im linken Bereich zog der Test sie von rechts nach links auf NTFS zurück. Der Verschiebemodus war bei beiden Gesten aktiv. Nach App-Neustarts folgten zwei Klicks auf «Rückgängig». Die erste Wiederherstellung behielt die ursprüngliche Windows-Datei-ID auf SMB, die zweite stellte den ursprünglichen NTFS-Namen mit identischer SHA-256 wieder her. Die unabhängigen Dateien an beiden Ablagepunkten und die Kontroll-Datei blieben unverändert. Ein eigener negativer Ziehrundweg ersetzte die zurückgekehrte Datei durch ein unabhängig angelegtes bytegleiches Objekt mit einer anderen Datei-ID. OpenCommander stoppte das zweite Rückgängig und erhielt beide Objekte. Die SMB-Testordner wurden entfernt und die App-Fenster geschlossen. Die Abnahme mit einem zweiten physischen NTFS-Datenträger bleibt offen. [Drag-and-drop-Nachweis mit Prüfsummen](../evidence/windows-goal-local/reg-xp-131-windows-drag-move-undo-d05a59e.json)
+
+### Fehler beim Lesen eines Windows-Laufwerks (DEVICE-05)
+
+Windows wies das eigene schreibgeschützte 4-MiB-Testabbild mit HRESULT 0x80070570 zurück und vergab keinen Laufwerksbuchstaben. Für den App-Test blieb ein eigenes WinFsp-Laufwerk registriert, während sein lokaler WebDAV-Dienst gestoppt wurde. Windows meldete beim Lesen Fehler 1117. Build d05a59e zeigte hierfür den rohen Windows-Fehlertext. Build 7102454 zeigte eine verständliche deutsch- und englischsprachige Meldung. Die andere Dateiliste blieb bedienbar. Nach zwölf Sekunden war kein automatischer Wiederholungsversuch erfolgt. Ein realer Mausklick auf «Erneut laden» stellte die Liste nach Start des Testdienstes wieder her. Das galt auch im kompakten Fenster bei Qt-Skalierung 150 %. Die SHA-256 der Testdatei blieb gleich. Eigene Fenster und Testlaufwerke wurden geschlossen. Die Variante im Windows-Testgast bleibt offen. [Prüfbeleg](../evidence/windows-goal-local/device-05-windows-drive-read-failure-7102454.json) · [Deutsch bei 150 %](../evidence/windows-goal-local/device-05-windows-drive-read-failure-7102454-de-150.png) · [Englisch](../evidence/windows-goal-local/device-05-windows-drive-read-failure-7102454-en.png)
