@@ -1,0 +1,14 @@
+{
+  "commit": "d5c0dc3",
+  "results": {
+    "passed": 1067,
+    "skipped": 14,
+    "failed": 1
+  },
+  "failure": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+  "observed_gui_tick_gap_seconds": 1.594,
+  "threshold_seconds": 0.5,
+  "junit_path": "build/qa-cloud-outage-d5c0dc3/windows-canonical-d5c0dc3.xml",
+  "junit_sha256": "17e3147a86f6ccd962bea0d3393ee7e90fb6fb7b2980e8749482591b5fed87e0",
+  "state": "Timing regression reproduced in a second full run; cause not yet established."
+}
