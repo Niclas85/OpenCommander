@@ -1,0 +1,234 @@
+{
+  "case": "REG-XP-134",
+  "product_commit": "41dbf7d",
+  "package_zip_sha256": "d3e8463eee89f3ce04397c5c3433b55baaff431ad78483b6b62b4ba01aa14d13",
+  "incremental_package": {
+    "verified_files": 749,
+    "updated_frozen_modules": [
+      "opencommander.resumable_copy",
+      "opencommander.operations",
+      "opencommander.windows_native"
+    ],
+    "executables_verified": [
+      "OpenCommander.exe",
+      "OpenCommanderHelper.exe"
+    ]
+  },
+  "focused_windows_tests_passed": 22,
+  "additional_windows_tests_passed": 275,
+  "tests_unavailable_without_symlink_rights": 3,
+  "test_fixture_correction_commit": "e9e6ddb",
+  "previous_successful_resume_and_undo": "reg-xp-134-windows-onedrive-upload-resume-d87ce49.json",
+  "session_expiry_method": "End only the isolated test upload session at the provider to obtain its real missing-session HTTP 404 response.",
+  "runs": {
+    "ended_session_before_fix": {
+      "case": "REG-XP-134",
+      "exe_sha256": "4632e8add2d6761996870ea99a58220cbd2739038f9578b94f5898c725ff9a66",
+      "sha256": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+      "size": 18874375,
+      "phases": {
+        "provider_placeholder_visible_before_session_end": true,
+        "placeholder_visible_bytes": 0,
+        "server_status_after_ending_test_session": 404,
+        "same_job_and_encrypted_session_preserved": true,
+        "no_final_destination_or_history": true,
+        "local_source_and_provider_control_preserved": true,
+        "visible_error": "OneDrive-Uploadsitzung fehlt oder ist abgelaufen. Ziel prüfen und Auftrag abbrechen. / The OneDrive upload session is missing or expired. Inspect the destination and cancel the job.",
+        "test_window_closed": true,
+        "owned_fixture_removed": true,
+        "original_saved_config_unchanged": true
+      },
+      "scenarios": "expired"
+    },
+    "lost_final_reply_before_fix": {
+      "case": "REG-XP-134",
+      "exe_sha256": "4632e8add2d6761996870ea99a58220cbd2739038f9578b94f5898c725ff9a66",
+      "sha256": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+      "size": 18874375,
+      "phases": {
+        "provider_staging_sha256_after_lost_final_response": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+        "ended_session_status": 404,
+        "same_job_and_encrypted_session_preserved": true,
+        "no_final_destination_or_history": true,
+        "local_source_and_provider_control_preserved": true,
+        "visible_error": "OneDrive hat den Abschluss nicht bestätigt. Zieldatei prüfen. / OneDrive did not confirm completion. Inspect the destination.",
+        "test_window_closed": true,
+        "owned_fixture_removed": true,
+        "original_saved_config_unchanged": true
+      },
+      "scenarios": "lost-final"
+    },
+    "visible_expiry_before_fix": [
+      {
+        "Name": "Kopieren · 0% · 0 B / 18.0 MiB · 0 / 1 Dateien\nZeit insgesamt (aktiv) 28 s · 0 B/s\nQA resumable upload.bin\nOneDrive-Uploadsitzung fehlt oder ist abgelaufen. Ziel prüfen und Auftrag abbrechen. / The OneDrive upload session is missing or expired. Inspect the destination and cancel the job.",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Enabled": true,
+        "Value": null,
+        "X": 746,
+        "Y": 710,
+        "Left": 64,
+        "Top": 682,
+        "Width": 1364,
+        "Height": 56
+      }
+    ],
+    "visible_lost_final_reply_before_fix": [
+      {
+        "Name": "Kopieren · 0% · 0 B / 18.0 MiB · 0 / 1 Dateien\nZeit insgesamt (aktiv) 37 s · 0 B/s\nQA resumable upload.bin\nOneDrive hat den Abschluss nicht bestätigt. Zieldatei prüfen. / OneDrive did not confirm completion. Inspect the destination.",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Enabled": true,
+        "Value": null,
+        "X": 746,
+        "Y": 710,
+        "Left": 64,
+        "Top": 682,
+        "Width": 1364,
+        "Height": 56
+      }
+    ],
+    "ended_session_after_fix": {
+      "case": "REG-XP-134",
+      "exe_sha256": "ed10ae8bc3260503f2afabc5366ba88c668565a290e70a1ec61195b312c03474",
+      "sha256": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+      "size": 18874375,
+      "phases": {
+        "provider_placeholder_visible_before_session_end": true,
+        "placeholder_visible_bytes": 0,
+        "server_status_after_ending_test_session": 404,
+        "same_job_and_encrypted_session_preserved": true,
+        "no_final_destination_or_history": true,
+        "local_source_and_provider_control_preserved": true,
+        "visible_error": "OneDrive-Uploadsitzung fehlt oder ist abgelaufen. Ziel prüfen und Auftrag abbrechen. / The OneDrive upload session is missing or expired. Inspect the destination and cancel the job.",
+        "confirmed_bytes": 6553600,
+        "visible_progress": "Kopieren · 34% · 6.2 MiB / 18.0 MiB · 0 / 1 Dateien",
+        "test_window_closed": true,
+        "owned_fixture_removed": true,
+        "original_saved_config_unchanged": true
+      },
+      "scenarios": "expired"
+    },
+    "lost_final_reply_after_fix": {
+      "case": "REG-XP-134",
+      "exe_sha256": "ed10ae8bc3260503f2afabc5366ba88c668565a290e70a1ec61195b312c03474",
+      "sha256": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+      "size": 18874375,
+      "phases": {
+        "provider_staging_sha256_after_lost_final_response": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+        "ended_session_status": 404,
+        "same_job_and_encrypted_session_preserved": true,
+        "no_final_destination_or_history": true,
+        "local_source_and_provider_control_preserved": true,
+        "visible_error": "OneDrive hat den Abschluss nicht bestätigt. Zieldatei prüfen. / OneDrive did not confirm completion. Inspect the destination.",
+        "confirmed_bytes": 16384000,
+        "visible_progress": "Kopieren · 86% · 15.6 MiB / 18.0 MiB · 0 / 1 Dateien",
+        "test_window_closed": true,
+        "owned_fixture_removed": true,
+        "original_saved_config_unchanged": true
+      },
+      "scenarios": "lost-final"
+    },
+    "resume_retry_d87ce49": {
+      "case": "REG-XP-134",
+      "exe_sha256": "4632e8add2d6761996870ea99a58220cbd2739038f9578b94f5898c725ff9a66",
+      "sha256": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+      "size": 18874375,
+      "phases": {
+        "provider_saw_incomplete_placeholder": true,
+        "placeholder_visible_bytes": 0,
+        "server_confirmed_prefix": 6553600,
+        "encrypted_upload_session_persisted_without_visible_destination": true,
+        "same_job_restored_before_resume": true,
+        "test_window_closed": true,
+        "owned_fixture_removed": true,
+        "original_saved_config_unchanged": false
+      },
+      "scenarios": "resume-and-undo",
+      "failure_phase": "validate committed provider ID, native copy receipt, and independent bytes",
+      "failure_type": "TimeoutError",
+      "failure": "Native app completed one confirmed OneDrive transfer",
+      "last_job_statuses": [
+        "blocked"
+      ],
+      "last_job_errors": [
+        "Stelle die ursprüngliche Cloud-Verbindung wieder her und wähle «Fortsetzen». / Reconnect the original cloud account, then choose Resume."
+      ]
+    },
+    "package_smoke": {
+      "ok": true,
+      "platform": "Windows",
+      "image": true,
+      "download": true,
+      "gui_copy": true,
+      "windows_tls_checked": true
+    },
+    "resume_retry_54ea857": {
+      "case": "REG-XP-134",
+      "exe_sha256": "ed10ae8bc3260503f2afabc5366ba88c668565a290e70a1ec61195b312c03474",
+      "sha256": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+      "size": 18874375,
+      "phases": {
+        "provider_saw_incomplete_placeholder": true,
+        "placeholder_visible_bytes": 0,
+        "server_confirmed_prefix": 6553600,
+        "encrypted_upload_session_persisted_without_visible_destination": true,
+        "same_job_restored_before_resume": true,
+        "account_change_diagnostics": {
+          "test_mount": {
+            "refresh_credential_changed": false,
+            "expiry_changed": false,
+            "remote_settings_changed": false,
+            "binding_matches_token": true
+          },
+          "test_audit": {
+            "refresh_credential_changed": false,
+            "expiry_changed": false,
+            "remote_settings_changed": false,
+            "binding_matches_token": true
+          },
+          "shared_qa_seed": {
+            "refresh_credential_changed": false,
+            "expiry_changed": false,
+            "remote_settings_changed": false,
+            "binding_matches_token": true
+          }
+        },
+        "test_window_closed": true,
+        "owned_fixture_removed": true,
+        "original_saved_config_unchanged": true
+      },
+      "scenarios": "resume-and-undo",
+      "failure_phase": "validate committed provider ID, native copy receipt, and independent bytes",
+      "failure_type": "TimeoutError",
+      "failure": "Native app completed one confirmed OneDrive transfer",
+      "last_job_statuses": [
+        "blocked"
+      ],
+      "last_job_errors": [
+        "File changed while verifying: \\\\?\\[QA profile]\\app-online-mounts\\oc_uploadtest\\QA resumable upload.bin"
+      ]
+    },
+    "resume_retry_41dbf7d": {
+      "case": "REG-XP-134",
+      "exe_sha256": "875ca9ac56e71d35b60ac6c97c2570feef794f560fd46881a370910b55a38e05",
+      "sha256": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+      "size": 18874375,
+      "phases": {
+        "provider_saw_incomplete_placeholder": true,
+        "placeholder_visible_bytes": 0,
+        "server_confirmed_prefix": 6553600,
+        "encrypted_upload_session_persisted_without_visible_destination": true,
+        "same_job_restored_before_resume": true,
+        "one_copy_receipt_matching_provider_id_and_sha256": true,
+        "native_undo_removed_only_confirmed_provider_id": true,
+        "local_source_and_unrelated_provider_fixture_preserved": true,
+        "test_window_closed": true,
+        "owned_fixture_removed": true,
+        "original_saved_config_unchanged": true
+      },
+      "scenarios": "resume-and-undo"
+    }
+  },
+  "status": "Bestanden"
+}
