@@ -1,0 +1,140 @@
+{
+  "case": "SAFE-06",
+  "regression": "REG-XP-015",
+  "commit": "7102454",
+  "native_app_unmodified": true,
+  "exe_sha256": "3dfe5b9ebb35f840fa09dd01dd182ce35d4b6ee38896ee9de634f0083f495551",
+  "mib": 144,
+  "milestones": [
+    {
+      "event": "four_headless_exports_verified_before_app_start",
+      "elapsed_s": 4.35,
+      "create_no_window": true,
+      "standard_input_redirected": true,
+      "standard_outputs_redirected": true,
+      "exports": [
+        {
+          "export": "QA-Lane-0.bin",
+          "port": 50546,
+          "server_pid": 88844,
+          "mount_pid": 94272,
+          "http_head_ok": true,
+          "winfsp_visible": true
+        },
+        {
+          "export": "QA-Lane-1.bin",
+          "port": 56902,
+          "server_pid": 28724,
+          "mount_pid": 70620,
+          "http_head_ok": true,
+          "winfsp_visible": true
+        },
+        {
+          "export": "QA-Lane-2.bin",
+          "port": 56910,
+          "server_pid": 93908,
+          "mount_pid": 14244,
+          "http_head_ok": true,
+          "winfsp_visible": true
+        },
+        {
+          "export": "QA-Lane-3.bin",
+          "port": 56916,
+          "server_pid": 31320,
+          "mount_pid": 92724,
+          "http_head_ok": true,
+          "winfsp_visible": true
+        }
+      ]
+    },
+    {
+      "event": "four_running",
+      "elapsed_s": 16.35,
+      "statuses": {
+        "QA-Lane-0.bin": "running",
+        "QA-Lane-1.bin": "running",
+        "QA-Lane-2.bin": "running",
+        "QA-Lane-3.bin": "running"
+      }
+    },
+    {
+      "event": "one_paused_one_server_down",
+      "elapsed_s": 19.42,
+      "pause_job": "QA-Lane-3.bin",
+      "offline_job": "QA-Lane-0.bin",
+      "percent_before": {
+        "QA-Lane-0.bin": 16,
+        "QA-Lane-1.bin": 16,
+        "QA-Lane-2.bin": 13,
+        "QA-Lane-3.bin": 5
+      }
+    },
+    {
+      "event": "independent_progress",
+      "elapsed_s": 20.33,
+      "progress_percent": {
+        "QA-Lane-0.bin": 19,
+        "QA-Lane-1.bin": 19,
+        "QA-Lane-2.bin": 16,
+        "QA-Lane-3.bin": 5
+      }
+    },
+    {
+      "event": "offline_explained",
+      "elapsed_s": 21.21,
+      "state": "blocked",
+      "visible": [
+        "Copy · QA-Lane-0.bin · Stopped – error · open details · 19% · 7.0 MiB / 36.0 MiB",
+        "Resume",
+        "Pause",
+        "Pause",
+        "Copy · QA-Lane-3.bin · Paused – saved · 5% · 2.0 MiB / 36.0 MiB",
+        "Resume",
+        "Pause all",
+        "Resume all"
+      ]
+    },
+    {
+      "event": "owned_listener_replaced",
+      "elapsed_s": 21.82,
+      "previous_pid": 88844,
+      "current_pid": 86788,
+      "port": 50546,
+      "http_head_ok": true,
+      "same_mount_pid": 94272
+    },
+    {
+      "event": "same_jobs_resumed",
+      "elapsed_s": 25.53,
+      "manual_resume": true,
+      "reconnect_resume_all": true
+    },
+    {
+      "event": "four_verified",
+      "elapsed_s": 83.2,
+      "sha256": {
+        "QA-Lane-0.bin": "a07d9275bd72decaebe93f0645ec636f5b24638534b05360f46dfe14b026f053",
+        "QA-Lane-1.bin": "23a99fb6f96145f4f9264b9ca0d93b5d6d2a8d9773a77d41042b4167ffa4f03f",
+        "QA-Lane-2.bin": "087e5f07dc18ff646b34e432f166f6df1e25dcdd0ef5c2a1f890354a3b62aed6",
+        "QA-Lane-3.bin": "e2dc340766334966c9aea8416aae1f9151bfc2b62d7ef3efa43779acc8ac0442"
+      },
+      "control_unchanged": true,
+      "copy_receipts": 4
+    },
+    {
+      "event": "cleanup",
+      "elapsed_s": 83.49
+    }
+  ],
+  "status": "passed",
+  "own_app_closed": true,
+  "own_servers_and_mounts_closed": true,
+  "package_zip_sha256": "09ed443624f81b0237ea74eeaec8224a5ab41caee0b6064e7121089befb19153",
+  "scope": "Extracted Windows app with four isolated WebDAV/WinFsp test exports; no guest VM",
+  "native_symlink_capability_check": {
+    "native_winerror": 1314,
+    "wsl_create_exit": 0,
+    "wsl_tag": "0xa000001d",
+    "wsl_windows_read_error": null
+  }
+}
