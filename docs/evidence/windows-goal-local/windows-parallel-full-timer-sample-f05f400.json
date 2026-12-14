@@ -1,0 +1,90 @@
+{
+  "source_commit": "f05f400",
+  "phase": "parallel-transfer test in instrumented Windows full suite",
+  "assertion_limit_ms": 500,
+  "largest_checked_gap_ms": 250.0,
+  "assertion_checkpoint_found": true,
+  "case_passed": true,
+  "overlapping_steps": [
+    {
+      "phase": "wait for both transfers to start",
+      "seconds": 0.266
+    },
+    {
+      "phase": "toggle transfer details and pause first job",
+      "seconds": 0.031
+    },
+    {
+      "phase": "open Settings / Locations",
+      "seconds": 0.015
+    },
+    {
+      "phase": "close Settings / Locations",
+      "seconds": 0.0
+    },
+    {
+      "phase": "navigate to the other directory",
+      "seconds": 0.032
+    },
+    {
+      "phase": "wait for GUI heartbeats",
+      "seconds": 0.125
+    }
+  ],
+  "sample_count": 19,
+  "sampled_top_frames": [
+    {
+      "frame": "test_ui.py:wait:30",
+      "observations": 14
+    },
+    {
+      "frame": "trace_gui.py:finish_case:41",
+      "observations": 3
+    },
+    {
+      "frame": "location_settings.py:__init__:49",
+      "observations": 1
+    },
+    {
+      "frame": "pathlib.py:stat:840",
+      "observations": 1
+    }
+  ],
+  "measured_sampler_gaps_over_35_ms": 0,
+  "source_trace": "build/qa-parallel-timer-f05f400/full/samples.jsonl",
+  "source_trace_sha256": "c4e0361de86bee0feb9f77caad0234c44e46d39e21eb895d88fca7e0a50f75d6",
+  "full_suite": {
+    "product_commit": "c07a5b7",
+    "tests": 1110,
+    "passed": 1096,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 14,
+    "junit_seconds": 1015.388,
+    "junit": "build/qa-parallel-timer-f05f400/full/windows-full.xml",
+    "junit_sha256": "bb527617ee911f7231822787f0e2e43efe21b78ea5acea218d3f5ad49400b635",
+    "skip_reasons": [
+      {
+        "reason": "Linux GVFS mountinfo fixture",
+        "count": 1
+      },
+      {
+        "reason": "Linux Secret Service subprocess; native Windows credentials tested separately",
+        "count": 1
+      },
+      {
+        "reason": "Requires Qt with native Windows window frames",
+        "count": 6
+      },
+      {
+        "reason": "Windows compatibility test requires a previous rclone binary",
+        "count": 1
+      },
+      {
+        "reason": "Windows Developer Mode or symlink privilege required",
+        "count": 5
+      }
+    ],
+    "visible_acceptance_tests_ran_in_parallel": false
+  }
+}
