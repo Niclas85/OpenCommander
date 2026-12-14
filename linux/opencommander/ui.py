@@ -910,7 +910,7 @@ class Pane(QFrame):
             location = profile_at_path(self.main, directory, KINDS)
             if location is not None:
                 profile = dict(location[0])
-        from .cloud_listing import LISTING_TIMEOUT
+        from .cloud_listing import CloudAuthenticationError, LISTING_TIMEOUT
         from .cloud_config import CLOUD_PROVIDERS
         guarded = os.name == 'nt' and profile and profile['kind'] in CLOUD_PROVIDERS and not profile.get('external')
         # The bound listing has separate deadlines for the two account checks and the provider read.
@@ -995,6 +995,9 @@ class Pane(QFrame):
             elif profile and not profile.get('external') and getattr(error, 'repair_login', False):
                 self.repair_profile = profile
                 self.retry_loading.setText('Verbindung reparieren …' if self.main.language == 'de' else 'Repair connection …')
+                self.main.update_online_listing_status(profile, sign_in_required=True)
+            elif profile and not error and not warning:
+                self.main.update_online_listing_status(profile, sign_in_required=False)
             self.retry_loading.setVisible(bool(error or warning))
             same_location = getattr(self, 'listed_location', None) == self.location()
             selected = {(str(entry.path), entry.member) for entry in self.selected()} if same_location else set()
@@ -1026,6 +1029,8 @@ class Pane(QFrame):
                             break
                     self.return_selection = None
             message = str(error) if error else warning or (self.main.tr_key('empty') if not entries else '')
+            if isinstance(error, CloudAuthenticationError):
+                message = self.main.tr_key('online_authentication_error')
             if os.name == 'nt' and error and not self.remote and archive is None:
                 code = getattr(error, 'winerror', None)
                 german = self.main.language == 'de'
@@ -1436,6 +1441,7 @@ class MainWindow(QMainWindow):
         self.transfer_area.hide()
         layout.addWidget(self.content_splitter, 1)
         self.status = QLabel()
+        self.status_online_id = None
         self.status.setObjectName('muted')
         self.status.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         self.status.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -3203,6 +3209,22 @@ class MainWindow(QMainWindow):
         fit_to_work_area(self.online_dialog)
         self.online_dialog.raise_()
 
+    def show_online_connected(self, profile):
+        self.status_online_id = profile['id']
+        self.status.setText(self.tr_key('online_connected').format(name=profile['name']))
+
+    def update_online_listing_status(self, profile, *, sign_in_required):
+        if profile['id'] != self.status_online_id:
+            return
+        connected, required = 'online_connected', 'online_sign_in_required'
+        before, after = (connected, required) if sign_in_required else (required, connected)
+        name = profile['name']
+        if self.status.text() not in (text(language, before).format(name=name) for language in ('de', 'en')):
+            return
+        if not sign_in_required and any(p.repair_profile and p.repair_profile['id'] == profile['id'] for p in self.panes):
+            return
+        self.status.setText(self.tr_key(after).format(name=name))
+
     def connection_opened(self, path, pane=None):
         (pane or self.active).navigate(path)
         self.update_places()
@@ -3687,7 +3709,7 @@ class MainWindow(QMainWindow):
                     self.reconcile_server_trash(path)
                 elif pane.generation == generation:
                     self.connection_opened(path, pane)
-                self.status.setText(('Verbunden: ' if self.language == 'de' else 'Connected: ') + profile['name'])
+                self.show_online_connected(profile)
                 self.update_places()
         task.signals.result.connect(done, Qt.QueuedConnection)
         self.start_background(task)

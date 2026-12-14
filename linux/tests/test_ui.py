@@ -3783,6 +3783,63 @@ def test_saved_icloud_listing_opens_repair_for_affected_profile(window_without_i
     assert window.online_profiles == [other, saved]
 
 
+@pytest.mark.parametrize(('language', 'required', 'connected', 'notice'), [
+    ('de', 'Erneut anmelden bei Testablage', 'Verbunden: Testablage', 'Unter Einstellungen → Online-Orte'),
+    ('en', 'Sign in again to Testablage', 'Connected: Testablage', 'Settings → Online locations'),
+])
+def test_online_footer_reflects_listing_authentication(window_without_integration_scan, app, monkeypatch,
+                                                     language, required, connected, notice):
+    from opencommander import online_ui, ui
+    from opencommander.cloud_listing import CloudRows, provider_error
+    from opencommander.filesystem import Entry
+
+    window = window_without_integration_scan
+    window.change_language(language)
+    profile = dict(id='oc_fixture', kind='dropbox', name='Testablage')
+    other = dict(id='oc_other', kind='dropbox', name=profile['name'])
+    window.online_profiles = [profile, other]
+    mount = online_ui.mount_path(window.state_dir, profile['id'])
+    mount.mkdir(parents=True)
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path == mount)
+
+    def list_fixture(*args):
+        if expired:
+            raise provider_error('invalid_access_token')
+        return CloudRows([Entry('file.txt', mount / 'file.txt', False)])
+
+    expired = False
+    monkeypatch.setattr(online_ui, 'list_cloud', list_fixture)
+    window.show_online_connected(other)
+    for pane in window.panes:
+        pane.navigate(mount)
+    wait(app, lambda: all(pane.proxy.rowCount() == 1 for pane in window.panes))
+    expired = True
+    window.refresh_all()
+    wait(app, lambda: all(pane.repair_profile for pane in window.panes))
+    assert window.status.text() == connected  # Same display name, different place.
+
+    window.show_online_connected(profile)
+    window.refresh_all()
+    wait(app, lambda: all(pane.repair_profile for pane in window.panes))
+    assert all(notice in pane.message.text() and ' / ' not in pane.message.text() for pane in window.panes)
+    assert window.status.text() == required
+
+    expired = False
+    left = window.panes[0]
+    left.refresh()
+    wait(app, lambda: left.proxy.rowCount() == 1)
+    assert window.status.text() == required  # The other pane still has the authentication error.
+    window.refresh_all()
+    wait(app, lambda: all(pane.proxy.rowCount() == 1 for pane in window.panes))
+    assert window.status.text() == connected
+
+    expired = True
+    window.status.setText('File operation in progress')
+    window.refresh_all()
+    wait(app, lambda: all(pane.repair_profile for pane in window.panes))
+    assert window.status.text() == 'File operation in progress'
+
+
 def test_google_oauth_fields_are_provider_specific_and_stay_out_of_profile_settings(window, app, monkeypatch):
     from opencommander import online_ui, public_oauth
     from PySide6.QtWidgets import QLineEdit
