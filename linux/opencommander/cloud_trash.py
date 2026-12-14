@@ -211,6 +211,52 @@ def verify_read_selection(main, selection, cancel):
     _read_selected_item(main, selection, cancel)
 
 
+def dropbox_folder_fingerprint(main, selection, cancel):
+    """Bind a mounted Dropbox folder copy to its provider objects and file hashes."""
+    from .cloud_listing import query
+
+    if selection.profile['kind'] != 'dropbox' or selection.version[1] is not True:
+        raise SafetyError(_CHANGED)
+    deadline = time.monotonic() + 45
+    _read_selected_item(main, selection, cancel, deadline=deadline)
+    profile = selection.profile
+    config = config_for(main, profile)
+    binary = rclone_runtime.binary()
+    if not binary:
+        raise SafetyError(_CHANGED)
+    command = [binary, '--config', str(config), 'lsjson', '--recursive', '--hash-type', 'dropbox',
+               '--contimeout', '8s', '--timeout', '20s', '--retries', '1', '--low-level-retries', '1',
+               '--', remote_for(profile, selection.relative)]
+    rows = query(command, cancel, deadline, environment=_environment(), provider_kind='dropbox')
+    inventory = {}
+    names = set()
+    for row in rows:
+        path = row.get('Path')
+        identifier, is_directory, size, modified, _ = version(row, kind='dropbox')
+        if (not isinstance(path, str) or '\\' in path or '\x00' in path
+                or any(part in ('', '.', '..') for part in path.split('/'))
+                or not isinstance(identifier, str) or not identifier or type(is_directory) is not bool):
+            raise SafetyError(_CHANGED)
+        normalized = unicodedata.normalize('NFC', path).casefold()
+        if normalized in names:
+            raise SafetyError(_CHANGED)
+        names.add(normalized)
+        if is_directory:
+            inventory[path] = (identifier, True)
+            continue
+        hashes = row.get('Hashes')
+        if not isinstance(hashes, dict):
+            raise SafetyError(_CHANGED)
+        checksum = next((value for kind, value in hashes.items()
+                         if kind.casefold() in ('dropbox', 'dropboxhash')), None)
+        if (type(size) is not int or size < 0 or not isinstance(checksum, str)
+                or not re.fullmatch(r'[a-f0-9]{64}', checksum)):
+            raise SafetyError(_CHANGED)
+        inventory[path] = (identifier, False, size, modified, checksum)
+    _read_selected_item(main, selection, cancel, deadline=deadline)
+    return sha256(json.dumps([selection.identity, selection.version, inventory], sort_keys=True).encode()).hexdigest()
+
+
 def read_verified_profile(main, selection, cancel):
     """Read credentials from the same profile verified against the displayed item."""
     _read_selected_item(main, selection, cancel, exact_version=False)

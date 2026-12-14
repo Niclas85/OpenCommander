@@ -212,6 +212,34 @@ def test_verified_drive_read_rejects_changed_content_type(drive, monkeypatch):
 
 
 
+def test_dropbox_folder_fingerprint_distinguishes_a_byte_identical_replacement(drive, monkeypatch):
+    from threading import Event
+    from opencommander import cloud_listing
+
+    main, config, profile, entry, _ = drive
+    profile['kind'] = 'dropbox'
+    config.write_text('[oc_fixture]\ntype = dropbox\n', encoding='utf-8')
+    folder = entry.path.with_name('folder')
+    version = ('id:folder', True, -1, '2000-01-01T00:00:00Z', None)
+    selection = cloud_trash.Selection(folder, 'folder', profile, 'folder', version, 'account')
+    rows = [dict(Path='sub', ID='id:sub', IsDir=True),
+            dict(Path='sub/file.txt', ID='id:first', IsDir=False, Size=5,
+                 ModTime='2026-12-11T09:00:00Z', Hashes={'DropboxHash': 'a' * 64})]
+
+    def query(command, cancel, deadline, **kwargs):
+        assert '--recursive' in command and command[-1] == 'oc_fixture:qa/folder'
+        return rows
+
+    monkeypatch.setattr(cloud_trash, '_read_selected_item', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    original = cloud_trash.dropbox_folder_fingerprint(main, selection, Event())
+    rows.reverse()
+    assert cloud_trash.dropbox_folder_fingerprint(main, selection, Event()) == original
+    rows[0]['ID'] = 'id:replacement'
+    assert cloud_trash.dropbox_folder_fingerprint(main, selection, Event()) != original
+
+
 @pytest.mark.parametrize('mode', ['single', 'folder'])
 def test_drive_binary_inventory_and_staging_reject_provider_replacement(drive, monkeypatch, tmp_path, mode):
     from hashlib import md5

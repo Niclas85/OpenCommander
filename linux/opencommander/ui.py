@@ -1720,15 +1720,28 @@ class MainWindow(QMainWindow):
                         if identity is None or identity['root'] != str(root) or identity['filesystem'] != 'fuse.rclone':
                             raise SafetyError('Online-Laufwerk fehlt / Cloud mount missing')
                         guard['mount'] = identity
+            dropbox_folders = {}
             if dropbox_sources := job.get('dropbox_source_selections'):
-                from .cloud_trash import selection_from_record, verify_read_selection
+                from .cloud_trash import dropbox_folder_fingerprint, selection_from_record, verify_read_selection
 
+                saved = job.get('dropbox_folder_fingerprints', {})
                 roots = job['roots']
                 pending = job['sources'] if roots is None else (
                     row['source'] for row in roots if row['status'] in ('pending', 'copying', 'publishing'))
                 for path in pending:
-                    if path in dropbox_sources:
-                        verify_read_selection(self, selection_from_record(dropbox_sources[path]), engine.cancel)
+                    if path not in dropbox_sources:
+                        continue
+                    selection = selection_from_record(dropbox_sources[path])
+                    if not job.get('move') and selection.version[1] is True:
+                        fingerprint = dropbox_folder_fingerprint(self, selection, engine.cancel)
+                        if saved.get(path, fingerprint) != fingerprint:
+                            raise SafetyError('Dropbox-Quellordner geändert / Dropbox source folder changed')
+                        saved[path] = fingerprint
+                        dropbox_folders[path] = (selection, fingerprint)
+                    else:
+                        verify_read_selection(self, selection, engine.cancel)
+                if dropbox_folders:
+                    job['dropbox_folder_fingerprints'] = saved
             engine.drive_copy_validator = None
             engine.drive_destination_inventory = None
             if os.name == 'nt' and not job.get('move'):
@@ -1828,6 +1841,18 @@ class MainWindow(QMainWindow):
                         raise SafetyError('Google-Drive-Quelle geändert / Google Drive source changed')
 
                 engine.drive_copy_validator = verify_drive_copy
+            if dropbox_folders:
+                verify_existing = engine.drive_copy_validator
+
+                def verify_copy_sources(source, payload):
+                    if verify_existing is not None:
+                        verify_existing(source, payload)
+                    if bound := dropbox_folders.get(str(source)):
+                        selection, saved_fingerprint = bound
+                        if dropbox_folder_fingerprint(self, selection, engine.cancel) != saved_fingerprint:
+                            raise SafetyError('Dropbox-Quellordner geändert / Dropbox source folder changed')
+
+                engine.drive_copy_validator = verify_copy_sources
             engine.transfers.save(job)
         except Exception as error:
             if engine.cancel.is_set():
