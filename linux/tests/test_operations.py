@@ -25,6 +25,37 @@ def write(path, value='fixture content'):
     return path
 
 
+@pytest.mark.parametrize('replace_backup', [False, True])
+def test_chained_move_undo_requires_and_restores_the_original_source(fixture, monkeypatch, replace_backup):
+    engine, left, right = fixture
+    source = write(left / 'fixture.txt')
+    identity = ops.safe_snapshot(source)
+    previous = engine.begin('move')
+    previous['records'].append(dict(kind='move', destination=str(source), snapshot=identity))
+    current = engine.begin('move')
+    monkeypatch.setattr(ops, 'windows_move_source_location', lambda path: {'share': 'fixture'})
+    proof = engine.chained_move_source_proof(current, source)
+    assert proof['snapshot'] == identity
+
+    folder = left / '.OpenCommanderMove-fixture'
+    folder.mkdir()
+    backup = folder / source.name
+    source.rename(backup)
+    if replace_backup:
+        backup.rename(folder / 'original')
+        write(backup)
+    target = write(right / source.name)
+    record = dict(source_backup=str(backup), snapshot=ops.safe_snapshot(target), chained_move_source=proof)
+    if replace_backup:
+        with pytest.raises(ops.UndoConflict, match='source recovery changed'):
+            engine.undo_preserved_source(record, source, target)
+        assert not source.exists() and target.exists() and backup.exists()
+    else:
+        engine.undo_preserved_source(record, source, target)
+        assert ops.safe_snapshot(source) == identity and not target.exists()
+        assert not backup.exists()
+
+
 def test_provider_folder_settles_without_restarting_verification_progress(fixture, monkeypatch):
     from opencommander import provider_mounts
 

@@ -360,6 +360,18 @@ def windows_smb_share(path):
         return None
 
 
+def windows_move_source_location(path):
+    share = windows_smb_share(path)
+    if share:
+        return {'share': share}
+    from .windows_native import mount_identity
+
+    volume = mount_identity(path)
+    if volume and volume['filesystem'].casefold() == 'ntfs':
+        return {'volume': volume}
+    return None
+
+
 def replacement_path(target):
     """Keep the directory entry's spelling when Windows resolves a name alias."""
     if os.name != 'nt':
@@ -1356,10 +1368,35 @@ class FileEngine:
                     count += 1
         return count
 
+    def chained_move_source_proof(self, operation, source):
+        """Bind the exact object at the public destination of an earlier move."""
+        with self.history_lock:
+            previous = next((dict(row) for entry in reversed(self.history) if entry is not operation
+                             and not entry.get('undone') for row in reversed(entry['records'])
+                             if not row.get('reverted') and row['destination'] == str(source)), None)
+        if not previous or previous['kind'] != 'move' or previous.get('snapshot_version', 1) != 1:
+            return None
+        location = windows_move_source_location(source)
+        if not location or not previous.get('snapshot') or recorded_snapshot(previous, source, self.check_cancel) != previous['snapshot']:
+            return None
+        proof = dict(location=location, snapshot=previous['snapshot'])
+        if previous.get('windows_streams'):
+            proof['windows_streams'] = previous['windows_streams']
+        return proof
+
+    def verify_chained_move_source(self, proof, path):
+        if (windows_move_source_location(path) != proof['location']
+                or recorded_snapshot(proof, path, self.check_cancel) != proof['snapshot']):
+            raise UndoConflict('backup_changed', path, 'Undo stopped: source recovery changed or cannot be verified.')
+
     def undo_preserved_source(self, record, source, target, *, source_receipt_verified=False):
         """Restore a provider object using journaled same-provider renames."""
         from .provider_mounts import managed, provider_mount
-        if not managed(source) and provider_mount(source) is None:
+        chained = record.get('chained_move_source')
+        if chained:
+            if windows_move_source_location(source.parent) != chained['location']:
+                raise UndoConflict('backup_changed', source, 'Undo stopped: the original source volume is unavailable.')
+        elif not managed(source) and provider_mount(source) is None:
             raise SafetyError('Source provider is unavailable')
         backup = Path(record['source_backup'])
         if (backup.parent.parent != source.parent or not backup.parent.name.startswith('.OpenCommanderMove-')
@@ -1375,7 +1412,10 @@ class FileEngine:
             raise SafetyError('Undo stopped: source recovery is missing')
         if not source_receipt_verified:
             original = backup if backup_exists else source
-            if receipt:
+            if chained:
+                self.verify_chained_move_source(chained, original)
+                matches = True
+            elif receipt:
                 from .cloud_trash import _drive_history_main, mounted_move_file_receipt
 
                 matches = mounted_move_file_receipt(_drive_history_main(self), original, self.cancel,
@@ -1409,6 +1449,8 @@ class FileEngine:
             rename_new(target, recovery)
         if exists(backup):
             rename_new(backup, source)
+        if chained:
+            self.verify_chained_move_source(chained, source)
         record['recovery'] = str(recovery)
         record['reverted'] = True
         self.save()
@@ -1635,7 +1677,8 @@ class FileEngine:
                 operation['records'].remove(record)
                 self.save()
                 continue
-            preserved_source = record.get('preserved_source_snapshot') or record.get('provider_source_receipt')
+            preserved_source = (record.get('preserved_source_snapshot') or record.get('provider_source_receipt')
+                                or record.get('chained_move_source'))
             if (os.name == 'nt' and backup and record['kind'] == 'move'
                     and not preserved_source
                     and (record.get('undo_move') or self._same_ntfs_replacement(source, target, backup, record))):

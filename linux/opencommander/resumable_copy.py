@@ -1392,6 +1392,10 @@ def finish_move(engine, job, index, root, operation):
             if source_receipt is None:
                 raise SafetyError('Dropbox-Quelle nicht bestätigt / Dropbox source could not be verified')
         verify_source(engine, job, index, source)
+        if os.name == 'nt':
+            chained = engine.chained_move_source_proof(operation, source)
+            if chained:
+                root['chained_move_source'] = chained
         engine.check_cancel()
         if dropbox_file:
             # Bind the provider object on both sides of the byte check before renaming it.
@@ -1432,6 +1436,12 @@ def finish_move(engine, job, index, root, operation):
     if recorded_snapshot(record, target, engine.check_cancel) != record['snapshot'] or record['snapshot'] is None:
         raise SafetyError('Ziel geändert; Quellkopie bleibt erhalten / Changed target; source backup retained')
     engine.report_transfer('cleanup', source.name)
+    if chained := root.get('chained_move_source'):
+        engine.verify_chained_move_source(chained, backup)
+        with engine.history_lock:
+            record['chained_move_source'] = chained
+            engine.save()
+        return
     from .provider_mounts import managed, provider_mount, portable
     if (managed(source) or provider_mount(source) is not None) and not portable(source):
         # Keep the provider object, not just its bytes: recreating it during Undo
