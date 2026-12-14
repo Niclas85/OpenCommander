@@ -1,0 +1,72 @@
+{
+  "case": "REG-XP-155",
+  "source_commit": "ca27e95",
+  "package_zip_sha256": "de6c6b028322c1af8247c9d4ca0cdf2610f400704957021c3f8011998688e3c8",
+  "package_file_count": 749,
+  "native_injected_error_tests": {
+    "case": "REG-XP-155",
+    "exe_sha256": "d0c0978ce3dd88f547774db26faf566c4214f7acfb1eeee78458b1dbe15a9c5a",
+    "matching_frozen_modules": true,
+    "transport": "Injected staged write failure and authenticated loopback rclone accounting response",
+    "variants": {
+      "quota-de": {
+        "message": "Kopieren · 0% · 0 B / 27 B · 0 / 1 Dateien\nZeit insgesamt (aktiv) 0 s · 0 B/s\nQA Clip.mp4\nCloud-Speicher voll. Speicherplatz freigeben und erneut versuchen.",
+        "native_package_status": true,
+        "source_unchanged": true,
+        "no_published_target": true,
+        "no_history": true,
+        "provider_details_redacted": true,
+        "window_closed": true
+      },
+      "quota-en": {
+        "message": "Copy · 0% · 0 B / 27 B · 0 / 1 files\nTotal active time 0 s · 0 B/s\nQA Clip.mp4\nCloud storage is full. Free some space and try again.",
+        "native_package_status": true,
+        "source_unchanged": true,
+        "no_published_target": true,
+        "no_history": true,
+        "provider_details_redacted": true,
+        "window_closed": true
+      },
+      "plain-413": {
+        "message": "Kopieren · 0% · 0 B / 27 B · 0 / 1 Dateien\nZeit insgesamt (aktiv) 0 s · 0 B/s\nQA Clip.mp4\n[WinError 1117] Die Anforderung konnte wegen eines E/A-Gerätefehlers nicht ausgeführt werden.",
+        "native_package_status": true,
+        "source_unchanged": true,
+        "no_published_target": true,
+        "no_history": true,
+        "provider_details_redacted": true,
+        "window_closed": true
+      },
+      "rate-limit": {
+        "message": "Copy · 0% · 0 B / 27 B · 0 / 1 files\nTotal active time 0 s · 0 B/s\nQA Clip.mp4\nProvider rate limit; retry shortly",
+        "native_package_status": true,
+        "source_unchanged": true,
+        "no_published_target": true,
+        "no_history": true,
+        "provider_details_redacted": true,
+        "window_closed": true
+      }
+    }
+  },
+  "live_accounting_shape_check": {
+    "case": "REG-XP-155",
+    "detail": "Successful live WinFsp iCloud write to verify the rclone record shape. Quota is covered by the controlled native executable test.",
+    "exact_relative_staged_name_observed": true,
+    "unchecked_upload_receipt": true,
+    "started_and_completed_times_present": true,
+    "independent_provider_sha256": "ee845a0cef77d2ab88d0f0e1160d106f4a34aafd7d207b8bdcc5796d3d8ea7a6",
+    "verified_payload_bytes": 37888,
+    "successful_transfer_has_no_error": true,
+    "mount_closed": true,
+    "owned_folder_removed": true,
+    "original_profile_unchanged": true
+  },
+  "screenshots_sha256": {
+    "reg-xp-155-windows-icloud-upload-quota-ca27e95-quota-de.png": "d26be9043448e476c86b5a55d516838f5b3a9d2a2823bd2655f526ca3f4dbb6a",
+    "reg-xp-155-windows-icloud-upload-quota-ca27e95-quota-en.png": "3b1f513f42d45e46814c9a04fe14980ba3d252eb9cf17361c3422d56fe225cec",
+    "reg-xp-155-windows-icloud-upload-quota-ca27e95-rate-limit.png": "d05bb9b4d53275c6458952fe516ef3a434ea7fcdbc958bcd119c1ee8c2319959"
+  },
+  "windows_focused_tests_passed": 98,
+  "linux_resumable_tests_passed": 68,
+  "linux_platform_skips": 48,
+  "scope": "Apple quota rejection was injected as in the macOS regression test. A successful write checked the live transport metadata. The separate iCloud video-size acceptance remains open."
+}
