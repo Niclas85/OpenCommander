@@ -33,6 +33,7 @@ class TransferStore:
                         raise sqlite3.DatabaseError('Unsupported copy queue format')
                     db.execute('CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
                     db.execute('CREATE TABLE IF NOT EXISTS files (job TEXT, root INTEGER, path TEXT, data TEXT NOT NULL, PRIMARY KEY(job, root, path))')
+                    db.execute('CREATE TABLE IF NOT EXISTS waiting_smb_trash (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
                     db.execute('PRAGMA user_version=1')
             except (OSError, sqlite3.Error) as error:
                 self.error = str(error)
@@ -115,6 +116,43 @@ class TransferStore:
         with self.lock, self.connection() as db:
             db.execute('INSERT OR REPLACE INTO jobs VALUES (?, ?)', (job['id'], json.dumps(job)))
 
+    def save_waiting_smb_trash(self, paths):
+        from .operations import SafetyError
+
+        targets = guards_for(paths)
+        for target in targets:
+            if (target.get('mount') or {}).get('filesystem') != 'smb':
+                raise SafetyError('Ursprüngliche SMB-Freigabe nicht verfügbar / Original SMB share unavailable')
+            target['identity'] = source_identity(target['path'], track_changes=True)
+        request = dict(id=uuid.uuid4().hex, targets=targets)
+        with self.lock, self.connection() as db:
+            db.execute('INSERT INTO waiting_smb_trash VALUES (?, ?)', (request['id'], json.dumps(request)))
+        return request
+
+    def waiting_smb_trash(self):
+        with self.lock, self.connection() as db:
+            return [json.loads(data) for data, in db.execute('SELECT data FROM waiting_smb_trash ORDER BY rowid')]
+
+    def take_waiting_smb_trash(self, identifier):
+        with self.lock, self.connection() as db:
+            return db.execute('DELETE FROM waiting_smb_trash WHERE id=?', (identifier,)).rowcount == 1
+
+    def claim_waiting_smb_trash(self, request):
+        from .operations import Cancelled, SafetyError
+
+        if not self.take_waiting_smb_trash(request['id']):
+            raise Cancelled('Abgebrochen / Cancelled')
+        for target in request['targets']:
+            path = target['path']
+            if mount_identity(path) != target['mount']:
+                raise SafetyError('Ursprüngliche SMB-Freigabe nicht verfügbar / Original SMB share unavailable')
+            try:
+                identity = source_identity(path, track_changes=True)
+            except OSError:
+                identity = None
+            if identity != target['identity']:
+                raise SafetyError('Ausgewähltes SMB-Element wurde geändert / Selected SMB item changed: ' + path)
+
     def jobs(self):
         with self.lock, self.connection() as db:
             return sorted((json.loads(row[0]) for row in db.execute('SELECT data FROM jobs')), key=lambda row: row['created'])
@@ -195,9 +233,12 @@ def directory_identity(path):
     return [info.st_dev, info.st_ino, info.st_birthtime_ns]
 
 
-def source_identity(path):
+def source_identity(path, *, track_changes=False):
     info = native_path(path).lstat()
-    return [info.st_dev, info.st_ino, info.st_birthtime_ns, stat.S_IFMT(info.st_mode)]
+    identity = [info.st_dev, info.st_ino, info.st_birthtime_ns, stat.S_IFMT(info.st_mode)]
+    if track_changes:
+        identity.extend((info.st_size, info.st_mtime_ns))
+    return identity
 
 
 def guards_for(paths):

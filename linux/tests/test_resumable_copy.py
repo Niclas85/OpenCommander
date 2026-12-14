@@ -22,6 +22,43 @@ def run(engine, job):
     return engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows SMB file identities')
+@pytest.mark.parametrize('change', ['unchanged', 'replacement-file', 'different-share'])
+def test_waiting_smb_trash_is_restored_and_claimed_once(fixture, monkeypatch, change):
+    from opencommander import transfer_store
+
+    engine, left, _ = fixture
+    path = left / 'Auswahl.txt'
+    path.write_bytes(b'first')
+    mount = dict(root='Y:\\', filesystem='smb', device='original-share')
+    monkeypatch.setattr(transfer_store, 'mount_identity', lambda path: mount)
+    request = engine.transfers.save_waiting_smb_trash([path])
+
+    reopened = FileEngine(engine.state_dir)
+    restored, = reopened.transfers.waiting_smb_trash()
+    assert restored == request
+    if change == 'replacement-file':
+        old = path.stat()
+        replacement = left / 'Ersatz.txt'
+        replacement.write_bytes(b'other')
+        os.utime(replacement, ns=(old.st_atime_ns, old.st_mtime_ns))
+        replacement.replace(path)
+        with pytest.raises(SafetyError, match='Selected SMB item changed'):
+            reopened.transfers.claim_waiting_smb_trash(restored)
+        assert path.read_bytes() == b'other'
+    elif change == 'different-share':
+        mount = dict(mount, device='different-share')
+        with pytest.raises(SafetyError, match='Original SMB share unavailable'):
+            reopened.transfers.claim_waiting_smb_trash(restored)
+        assert path.read_bytes() == b'first'
+    else:
+        reopened.transfers.claim_waiting_smb_trash(restored)
+        assert path.read_bytes() == b'first'
+    assert not reopened.transfers.waiting_smb_trash()
+    with pytest.raises(Cancelled):
+        reopened.transfers.claim_waiting_smb_trash(restored)
+
+
 @pytest.mark.parametrize('has_directories,expected_files', [(False, 0), (True, 1)])
 def test_staged_download_counts_a_file_only_after_publication_if_it_is_the_single_selection(
         has_directories, expected_files):

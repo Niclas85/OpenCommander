@@ -1225,6 +1225,7 @@ class MainWindow(QMainWindow):
         self.busy = False
         self.operation_running = False
         self.operation_queue = []
+        self.smb_trash_preparations = set()
         self.active_transfer_id = None
         self.transfers_paused = False
         self.cancel_requested = False
@@ -1681,6 +1682,8 @@ class MainWindow(QMainWindow):
 
     def cancel_operations(self):
         if not self.closing:
+            for pending in self.smb_trash_preparations:
+                pending.set()
             self.transfers.cancel_all()
 
     def save_transfer_panel_height(self, *_):
@@ -1900,6 +1903,11 @@ class MainWindow(QMainWindow):
 
     def resume_saved_transfers(self, automatic=False):
         self.transfers.restore(automatic)
+        if automatic and os.name == 'nt' and not (self.closing or self.engine.transfers.error or self.engine.load_error):
+            queued = {getattr(callback, 'smb_trash_id', None) for callback, _, _ in self.operation_queue}
+            for request in self.engine.transfers.waiting_smb_trash():
+                if request['id'] not in queued:
+                    self.run_trash([item['path'] for item in request['targets']], waiting_smb=request)
 
     def update_queue_label(self):
         self.transfers.render()
@@ -1947,7 +1955,7 @@ class MainWindow(QMainWindow):
         reserved_action = hasattr(callback, 'reserved')
         allowed = self.transfers.can_run_file_action(callback) if reserved_action else not self.busy
         if (self.busy and not self.operation_running) or not allowed:
-            if self.operation_running or (reserved_action and not self.busy):
+            if self.operation_running or (reserved_action and not self.busy) or getattr(callback, 'smb_trash_id', None):
                 self.operation_queue.append((callback, after, None))
                 self.update_queue_label()
                 self.status.setText(getattr(callback, 'label', 'Dateivorgang / File operation') + ' · Wartet auf laufenden Vorgang / Waiting for current operation')
@@ -2554,13 +2562,31 @@ class MainWindow(QMainWindow):
         if accepted:
             self.run_operation(lambda: self.engine.new_file(directory, name))
 
-    def run_trash(self, paths, finished=None, *, selections=None):
+    def prepare_waiting_smb_trash(self, paths):
+        store = self.engine.transfers
+        cancelled = threading.Event()
+        self.smb_trash_preparations.add(cancelled)
+        task = Task(lambda: None if cancelled.is_set() else store.save_waiting_smb_trash(paths))
+
+        def prepared(request, error):
+            self.smb_trash_preparations.discard(cancelled)
+            if cancelled.is_set() and request:
+                store.take_waiting_smb_trash(request['id'])
+            elif not self.closing and error:
+                self.status.setText(str(error))
+            elif not self.closing and request:
+                self.run_trash(paths, waiting_smb=request)
+
+        task.signals.result.connect(prepared, Qt.QueuedConnection)
+        self.start_background(task)
+
+    def run_trash(self, paths, finished=None, *, selections=None, waiting_smb=None):
         from .transfers_ui import resources
         from .cloud_trash import move_to_trash, provider_for, unavailable_message
         paths = [Path(path) for path in paths]
-        if not paths:
+        if self.closing or not paths:
             return
-        if os.name == 'nt' and selections is None and any(provider_for(self, path) for path in paths):
+        if os.name == 'nt' and waiting_smb is None and selections is None and any(provider_for(self, path) for path in paths):
             self.status.setText(unavailable_message())
             return
         pcloud_trash = os.name == 'nt' and selections and any(selection.profile['kind'] == 'pcloud' for selection, _ in selections)
@@ -2575,6 +2601,8 @@ class MainWindow(QMainWindow):
         def action():
             if selections is not None:
                 return move_to_trash(self, engine, selections)
+            if waiting_smb is not None:
+                engine.transfers.claim_waiting_smb_trash(waiting_smb)
             if os.name == 'nt' and any(provider_for(self, path) for path in paths):
                 raise SafetyError(unavailable_message())
             return engine.trash(paths)
@@ -2587,6 +2615,17 @@ class MainWindow(QMainWindow):
             action.transfer_predecessors = frozenset(self.transfers.cards)
         action.label = ('Entfernen' if self.language == 'de' else 'Remove') + f' · {len(paths)} ' + ('Elemente' if self.language == 'de' else 'items')
         action.finished = finished
+        if waiting_smb is not None:
+            action.smb_trash_id = waiting_smb['id']
+            action.finished = lambda _, __: engine.transfers.take_waiting_smb_trash(action.smb_trash_id)
+        elif (os.name == 'nt' and selections is None and finished is None
+              and not (self.busy and not self.operation_running)
+              and not self.transfers.can_run_file_action(action)):
+            from .operations import windows_smb_share
+
+            if all(windows_smb_share(path) for path in paths):
+                self.prepare_waiting_smb_trash(paths)
+                return
         def removed(operation):
             # Only hide entries acknowledged by a completed recovery operation.
             removed_paths = {record['source'] for record in operation['records']}
