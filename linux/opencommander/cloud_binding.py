@@ -54,6 +54,11 @@ def _read(path):
             or ('pending' in state and (not isinstance(state['pending'], str) or not digest.fullmatch(state['pending'])))
             or not isinstance(state.get('retired', []), list)):
         raise ValueError('Invalid cloud account binding')
+    for binding in state.get('retired', []):
+        if not isinstance(binding, dict) or any(
+                not isinstance(binding.get(key), str) or not digest.fullmatch(binding[key])
+                for key in ('identity', 'fingerprint')):
+            raise ValueError('Invalid previous cloud account binding')
     return state
 
 
@@ -169,9 +174,10 @@ def profile_generation(configuration, profile):
     with _lock:
         identity = check(configuration, profile)
         state = _read(_path(configuration, profile['id']))
-        # Existing queues and receipts recorded only the path before account
-        # replacement was supported. Keep that identity for the first account.
-        return identity if state.get('retired') else None
+        # Existing queues and receipts recorded only the path for the first
+        # account. They remain valid when that exact binding is reactivated.
+        retired = state.get('retired', [])
+        return identity if retired and identity != retired[0]['identity'] else None
 
 
 def require_profile_generation(main, profile, required, *, for_transfer=False):
@@ -208,8 +214,11 @@ def confirm(configuration, profile, expected):
             return check(configuration, profile)
         if observed not in (state['current'], state.get('pending')):
             retired = state.setdefault('retired', [])
-            retired.append(dict(identity=state['identity'], fingerprint=state['current']))
-            state['identity'] = token_hex(32)
+            known = next((row['identity'] for row in retired if row['fingerprint'] == observed), None)
+            previous = dict(identity=state['identity'], fingerprint=state['current'])
+            if previous not in retired:
+                retired.append(previous)
+            state['identity'] = known or token_hex(32)
         state['current'] = observed
         state.pop('pending', None)
         _write(path, state)

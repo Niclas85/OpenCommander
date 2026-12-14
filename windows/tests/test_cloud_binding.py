@@ -264,6 +264,26 @@ def test_remounted_path_refuses_previous_cloud_transfer_and_undo(place, monkeypa
     cloud_binding.require_profile_generation(main, profile, new_job)
     require_recorded_provider_mount(target, new_job)
 
+    # Returning to the proven original credentials restores the legacy
+    # generation without allowing either account to undo the other's work.
+    write_config(configuration, profile['id'], old_config)
+    with pytest.raises(cloud_binding.CloudBindingChanged):
+        cloud_binding.require_profile_generation(main, profile, legacy)
+    assert cloud_binding.confirm(configuration, profile, cloud_binding.preview(configuration, profile)) == original
+    assert windows_native.mount_identity(target) == before
+    cloud_binding.require_profile_generation(main, profile, legacy, for_transfer=True)
+    require_recorded_provider_mount(target, legacy)
+    with pytest.raises(cloud_listing.CloudAccountCheckError, match='Reconnect the original cloud account'):
+        cloud_binding.require_profile_generation(main, profile, new_job, for_transfer=True)
+    with pytest.raises(UndoConflict) as other_failure:
+        require_recorded_provider_mount(target, new_job)
+    assert other_failure.value.details['code'] == 'cloud_account_changed'
+
+    write_config(configuration, profile['id'], new_config)
+    assert cloud_binding.confirm(configuration, profile, cloud_binding.preview(configuration, profile)) == changed
+    cloud_binding.require_profile_generation(main, profile, new_job, for_transfer=True)
+    assert len(cloud_binding.preview(configuration, profile)[0]['retired']) == 2
+
 
 def test_account_confirmation_detaches_only_its_managed_mount(place, monkeypatch):
     from opencommander import windows_mounts
