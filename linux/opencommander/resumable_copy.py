@@ -1699,6 +1699,9 @@ def direct_cross_cloud_move(job):
 
 
 def onedrive_upload_target(engine, job, target):
+    from .provider_mounts import mount_namespace_path
+
+    target = mount_namespace_path(target)
     if (os.name != 'nt' or job['conflict'] != 'keep' or job.get('move') or job.get('has_directories')
             or not any(row['kind'] == 'onedrive' and target.is_relative_to(Path(row['root']))
                        for row in job['profiles'])):

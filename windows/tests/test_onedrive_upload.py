@@ -100,3 +100,21 @@ def test_undo_does_not_delete_a_different_provider_item_with_the_same_version_an
     monkeypatch.setattr('opencommander.onedrive_recycle.recycle', lambda *_: pytest.fail('Unowned item selected'))
     with pytest.raises(UndoConflict, match='published OneDrive item changed'):
         upload.undo_copy(engine, record, Path('payload'))
+
+
+def test_upload_context_accepts_the_native_windows_io_path(tmp_path, monkeypatch):
+    from opencommander.platform_support import native_path
+    from opencommander.resumable_copy import onedrive_upload_target
+
+    root = tmp_path / 'mount'
+    target = root / 'folder' / 'payload'
+    profile = {'id': 'oc_fixture', 'kind': 'onedrive'}
+    job = {'conflict': 'keep', 'profiles': [dict(profile, root=str(root))]}
+    config = tmp_path / 'profile.conf'
+    monkeypatch.setattr('opencommander.cloud_trash._drive_history_main', lambda _: object())
+    monkeypatch.setattr('opencommander.external_cloud.profile_at_path',
+                        lambda main, path, kinds: (profile, 'folder/payload') if path == target else None)
+    monkeypatch.setattr('opencommander.external_cloud.config_for', lambda *_: config)
+    monkeypatch.setattr('opencommander.cloud_trash._read_section', lambda *_: {})
+    assert onedrive_upload_target(None, job, native_path(target)) == (
+        config, 'oc_fixture', 'folder/payload')
