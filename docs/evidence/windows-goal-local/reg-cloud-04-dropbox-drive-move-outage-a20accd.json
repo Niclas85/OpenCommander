@@ -1,0 +1,47 @@
+{
+  "case": "REG-CLOUD-04",
+  "product": "a20accd",
+  "exe_sha256": "6d14094acf1d6254857cc0dfa1d2fd04b35ef0d840be638fe0e0d7bf228002f5",
+  "source_sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+  "previous_target_sha256": "3e46764a5d240a4df038eb4af939645a5f79600eec03e85e266c29cb76a763f8",
+  "original_provider_id_sha256": [
+    "c20d5b07e37ca408de88b0740d4558693ebfcdfacc3bc5bdc9edd21ae022bc38",
+    "aa789613e615647bfe74957c992b5e05f4f44d65ce195c8a83783b8b55dc6f84"
+  ],
+  "conflict_cancel_preserved_both_originals": true,
+  "interrupted_job_id": "a76ac935db3b4edca7f56297e2127910",
+  "interrupted_status": "blocked",
+  "tls_bytes_when_cut": 1075138,
+  "refused_source_connections": 18,
+  "originals_and_empty_history_during_outage": true,
+  "exactly_one_move_receipt": true,
+  "target_matches_source": true,
+  "public_source_removed": true,
+  "no_duplicate_job": true,
+  "new_target_provider_id_sha256": "6513d86d7b282d570d97dcdafa110923d8e8ae07152db73cd52d95adc879395e",
+  "undo_restored_both_original_ids_hashes_and_rows": true,
+  "windows_closed": true,
+  "fixtures_cleaned": true,
+  "original_configuration_unchanged": true,
+  "build": "Windows 0.3.25rc13 x64",
+  "packaged_files": 683,
+  "zip_sha256": "25f91b59a90b308c479c4ef5edbfb47969a881e4f54e88073cc90af3a5cae417",
+  "observed_result": "Verschieben mit Ersetzen nach TLS-Ausfall fortgesetzt und beide Originale wiederhergestellt.",
+  "status": "Bestanden für den Live-Ausfall und Rückgängig",
+  "windows_unit": {
+    "tests_passed": 19,
+    "fixed_regression_fails_in_e1d9951": true,
+    "regression_commit": "c59158b"
+  },
+  "linux_unit": {
+    "tests_passed": 61,
+    "skipped": 27
+  },
+  "local_screenshots": {
+    "conflict_cancel": "../../../build/qa-cross-move-outage-v2-a20accd/conflict-Abbrechen.png",
+    "replace": "../../../build/qa-cross-move-outage-v2-a20accd/conflict-Ersetzen.png",
+    "interrupted": "../../../build/qa-cross-move-outage-v2-a20accd/transfer-interrupted.png",
+    "completed": "../../../build/qa-cross-move-outage-v2-a20accd/transfer-complete.png",
+    "undo_restored": "../../../build/qa-cross-move-outage-v2-a20accd/undo-restored.png"
+  }
+}
