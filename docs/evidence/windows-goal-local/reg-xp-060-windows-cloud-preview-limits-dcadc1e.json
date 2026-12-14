@@ -1,0 +1,60 @@
+{
+  "case": "REG-XP-060",
+  "status": "passed",
+  "windows_build": "0.3.25rc13 x64",
+  "package_evidence": {
+    "commit": "dcadc1e",
+    "files": 683,
+    "zip_sha256": "d611b8c34cdb5e26cc4982ff0956d2134f82de3cc9e36711100fb6a0855a4046",
+    "zip_bytes": 115491844,
+    "exe_sha256": "ebcdac570c7ef48264cd6349b9ab2ab93b0e18136076c2fcbaadd967314a31ef",
+    "manifest_sha256": "6e6c21ca9bfb8d5886ce34429f121ad5e5af1c155bbc77c37dd44e25835c5389"
+  },
+  "variants": {
+    "dropbox-png": {
+      "case": "REG-XP-060",
+      "provider": "dropbox",
+      "mode": "png",
+      "commit": "dcadc1e",
+      "exe_sha256": "ebcdac570c7ef48264cd6349b9ab2ab93b0e18136076c2fcbaadd967314a31ef",
+      "real_provider_fixture_bytes": 134217729,
+      "provider_content_hash": "451538f6929619c324d43ca33cf188f87233e42058641329cb935f6215f76623",
+      "visible_limit": "Online-Bild zu groß / Online image too large (limit 128 MiB)",
+      "control_preview_rendered": true,
+      "provider_sizes_ids_and_hashes_unchanged": true,
+      "mount_read_events": {
+        "A-Grosses-Pruefbild.png": 0,
+        "B-Kontrollbild.png": 34
+      },
+      "oversized_object_had_no_content_read": true,
+      "windows_closed": true,
+      "provider_fixture_removed": true,
+      "original_config_unchanged": true,
+      "limit_screenshot": "reg-xp-060-dropbox-png-limit-dcadc1e.png",
+      "control_screenshot": "reg-xp-060-dropbox-png-control-dcadc1e.png"
+    },
+    "drive-video": {
+      "case": "REG-XP-060",
+      "provider": "drive",
+      "mode": "video",
+      "commit": "dcadc1e",
+      "exe_sha256": "ebcdac570c7ef48264cd6349b9ab2ab93b0e18136076c2fcbaadd967314a31ef",
+      "real_provider_fixture_bytes": 2147483649,
+      "provider_content_hash": "d0d8192cdf2c98659db43dbfb7a4426d",
+      "visible_limit": "Online-Medium zu groß / Online media too large (limit 2048 MiB)",
+      "control_preview_rendered": true,
+      "provider_sizes_ids_and_hashes_unchanged": true,
+      "mount_read_events": {
+        "A-Grosses-Pruefvideo.mp4": 0,
+        "B-Kontrollbild.png": 28
+      },
+      "oversized_object_had_no_content_read": true,
+      "windows_closed": true,
+      "provider_fixture_removed": true,
+      "original_config_unchanged": true,
+      "limit_screenshot": "reg-xp-060-drive-video-limit-dcadc1e.png",
+      "control_screenshot": "reg-xp-060-drive-video-control-dcadc1e.png"
+    }
+  },
+  "read_measurement": "Real WinFsp/rclone mount debug events, with a positive small-file control in the same packaging and app process."
+}
