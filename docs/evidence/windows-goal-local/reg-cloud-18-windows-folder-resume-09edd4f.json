@@ -1,0 +1,464 @@
+{
+  "case": "REG-CLOUD-18",
+  "product_commit": "09edd4f",
+  "windows_package": {
+    "commit": "09edd4f",
+    "files": 683,
+    "zip_sha256": "005b55c8d87b71e7f9b9056d0c23217f69f27f2db2e8d08d01262dd25ed8e21a",
+    "zip_bytes": 115515412,
+    "exe_sha256": "02ddb53b5fe8d165eb1eec1da835d517e10632bfd5d70b0d80c46583c023e7fa",
+    "manifest_sha256": "83eca50d7031c2e55ac6fd12b611e0e7a0802f95848f502343782e4196e7494a"
+  },
+  "windows_package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "source_tests": {
+    "windows_identity": {
+      "passed": 17,
+      "skipped": 0,
+      "junit": "build/qa-cloud-folder-restart-71e4689/dropbox-identity-windows.xml",
+      "sha256": "112f7c41e470465fff07614b7f61baebd18be8019096321b75f4310418727f52"
+    },
+    "linux_identity": {
+      "passed": 7,
+      "skipped": 0,
+      "junit": "build/qa-cloud-folder-restart-71e4689/dropbox-identity-linux.xml",
+      "sha256": "23d01db07b6607c22703cea05c271a26c1faf179090caa3e5c5e4748af85b440"
+    },
+    "windows_resume": {
+      "passed": 96,
+      "skipped": 2,
+      "junit": "build/qa-dropbox-folder-09edd4f/windows-resume.xml",
+      "sha256": "dbff106f30d70adf290fa7a69cc39c18f4c263bf764df9fc3cb5140b9a7bfead"
+    }
+  },
+  "windows_positive_drive": {
+    "case": "REG-CLOUD-18",
+    "provider": "drive",
+    "commit": "71e4689",
+    "exe_sha256": "804f01763b53bf7d897849d5a0da22ccee778790d0e59ef6df3143c59b7b391a",
+    "source_fixture_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "fixture_bytes": {
+      "01-Erste-Grüße.bin": 2336,
+      "02-Zweite-日本語.bin": 12582912
+    },
+    "job_id": "506c24e25fd94384b4068cc0f0b06514",
+    "second_file_bytes_when_close_requested": 1048576,
+    "first_verified_before_close": {
+      "ntfs_file_id": 3940649675016005,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "same_job_paused_on_close": true,
+    "no_cloud_file_content_reads_before_resume": true,
+    "final_local_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "resume_mount_read_events": {
+      "01-Erste-Grüße.bin": 0,
+      "02-Zweite-日本語.bin": 56
+    },
+    "first_verified_after_publish": {
+      "ntfs_file_id": 3940649675016005,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "exactly_one_history_record": true,
+    "only_second_file_read_on_resume": true,
+    "undo_removed_only_our_local_copy_and_provider_unchanged": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "screenshots": [
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native/drive-copying-second.png",
+        "sha256": "4ed002605af4fb3885b2d9592adaa279285a653b6cc20ad501aa20edbe5be631"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native/drive-finished.png",
+        "sha256": "46f26d2aa7d0c1fe551c4e4aa3f69112efca4eb92572836cedbb1bcdf4d45177"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native/drive-paused-after-reopen.png",
+        "sha256": "e15b96d4a43a31c9e85c98d2916222ab6008c34b141974574fea481083c69b2b"
+      }
+    ]
+  },
+  "windows_positive_dropbox_before_fix": {
+    "case": "REG-CLOUD-18",
+    "provider": "dropbox",
+    "commit": "71e4689",
+    "exe_sha256": "804f01763b53bf7d897849d5a0da22ccee778790d0e59ef6df3143c59b7b391a",
+    "source_fixture_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "fixture_bytes": {
+      "01-Erste-Grüße.bin": 2336,
+      "02-Zweite-日本語.bin": 12582912
+    },
+    "job_id": "9280864c96da46a8b0d9878964d3003e",
+    "second_file_bytes_when_close_requested": 1048576,
+    "first_verified_before_close": {
+      "ntfs_file_id": 7318349397205134,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "same_job_paused_on_close": true,
+    "no_cloud_file_content_reads_before_resume": true,
+    "final_local_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "resume_mount_read_events": {
+      "01-Erste-Grüße.bin": 0,
+      "02-Zweite-日本語.bin": 56
+    },
+    "first_verified_after_publish": {
+      "ntfs_file_id": 7318349397205134,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "exactly_one_history_record": true,
+    "only_second_file_read_on_resume": true,
+    "undo_removed_only_our_local_copy_and_provider_unchanged": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "screenshots": [
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native/dropbox-copying-second.png",
+        "sha256": "38fdcdce60b7c3f534871e97caa96f9ed32cbac6d975f997408e3a6d7f309e75"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native/dropbox-finished.png",
+        "sha256": "c3a90beea9ef441f6a80b36aabd5c99e71e83f82a5a25b1f918f9c8d6b708ced"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native/dropbox-paused-after-reopen.png",
+        "sha256": "06eb22310b2f1d466645984243bd5042c676724fbfe60b4823d1626709748ab2"
+      }
+    ]
+  },
+  "windows_drive_replacement_control": {
+    "case": "REG-CLOUD-18",
+    "provider": "drive",
+    "commit": "71e4689",
+    "exe_sha256": "804f01763b53bf7d897849d5a0da22ccee778790d0e59ef6df3143c59b7b391a",
+    "source_fixture_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "scenario": "byte-identical same-time provider object replacement",
+    "fixture_bytes": {
+      "01-Erste-Grüße.bin": 2336,
+      "02-Zweite-日本語.bin": 12582912
+    },
+    "job_id": "fb70ebd3801342c2a078fdc87d71e8da",
+    "second_file_bytes_when_close_requested": 1048576,
+    "first_verified_before_close": {
+      "ntfs_file_id": 7318349397206420,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "same_job_paused_on_close": true,
+    "remote_replacement_same_bytes_size_and_modified_time": true,
+    "remote_replacement_has_distinct_object_id": true,
+    "no_cloud_file_content_reads_before_resume": true,
+    "outcome": "blocked",
+    "queue_error": "Google-Drive-Quelle geändert / Google Drive source changed",
+    "resume_mount_read_events": {
+      "01-Erste-Grüße.bin": 0,
+      "02-Zweite-日本語.bin": 0
+    },
+    "destination_published": false,
+    "original_stage_preserved_when_blocked": true,
+    "test_windows_closed": true,
+    "original_provider_object_restored": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "screenshots": [
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native-replaced/drive-copying-second.png",
+        "sha256": "00ad02fe9894381a1be160701e5c85cda71a535c1d8bee4a08eee19c9bb7a640"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native-replaced/drive-paused-after-reopen.png",
+        "sha256": "3dfdb3f2b98b939872be5e061c95fd302aee81177d1f1e136e6a92d664e9696f"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native-replaced/drive-replacement-result.png",
+        "sha256": "24d9bb4c512fe6661182e53697decbe8ae8892cd734db39d969d5f5d6644d9db"
+      }
+    ]
+  },
+  "windows_dropbox_replacement_reproduction": {
+    "case": "REG-CLOUD-18",
+    "provider": "dropbox",
+    "commit": "71e4689",
+    "exe_sha256": "804f01763b53bf7d897849d5a0da22ccee778790d0e59ef6df3143c59b7b391a",
+    "source_fixture_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "scenario": "byte-identical same-time provider object replacement",
+    "fixture_bytes": {
+      "01-Erste-Grüße.bin": 2336,
+      "02-Zweite-日本語.bin": 12582912
+    },
+    "job_id": "0c9e31a1bc734ed0a1c411c5dfb66c17",
+    "second_file_bytes_when_close_requested": 1048576,
+    "first_verified_before_close": {
+      "ntfs_file_id": 5066549583520469,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "same_job_paused_on_close": true,
+    "remote_replacement_same_bytes_size_and_modified_time": true,
+    "remote_replacement_has_distinct_object_id": true,
+    "no_cloud_file_content_reads_before_resume": true,
+    "outcome": "completed",
+    "queue_error": null,
+    "resume_mount_read_events": {
+      "01-Erste-Grüße.bin": 0,
+      "02-Zweite-日本語.bin": 56
+    },
+    "destination_published": true,
+    "original_stage_preserved_when_blocked": false,
+    "failed_phase": "resume and verify provider reads, local contents and file identity",
+    "error": "Changed provider object was accepted on resume",
+    "test_windows_closed": true,
+    "original_provider_object_restored": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "screenshots": [
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native-replaced/dropbox-copying-second.png",
+        "sha256": "8021b039da297a2dc589d7868a413b3974daddcaff42b5061e4fb9fa017aafbd"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native-replaced/dropbox-paused-after-reopen.png",
+        "sha256": "8a2bbc99b9451d3048b28366eada06c210089178ed2591207665711647b74ab3"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-71e4689/native-replaced/dropbox-replacement-result.png",
+        "sha256": "f316840a50bf8c34bc60b758bf22e930f4219897b837cb1429d87871c574d6cf"
+      }
+    ]
+  },
+  "windows_dropbox_replacement_retest": {
+    "case": "REG-CLOUD-18",
+    "provider": "dropbox",
+    "commit": "09edd4f",
+    "exe_sha256": "02ddb53b5fe8d165eb1eec1da835d517e10632bfd5d70b0d80c46583c023e7fa",
+    "source_fixture_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "scenario": "byte-identical same-time provider object replacement",
+    "fixture_bytes": {
+      "01-Erste-Grüße.bin": 2336,
+      "02-Zweite-日本語.bin": 12582912
+    },
+    "provider_folder_fingerprint_saved": true,
+    "job_id": "369ec1a3c0a74214af4a2ee37b3ff679",
+    "second_file_bytes_when_close_requested": 1048576,
+    "first_verified_before_close": {
+      "ntfs_file_id": 5910974513653131,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "same_job_paused_on_close": true,
+    "remote_replacement_same_bytes_size_and_modified_time": true,
+    "remote_replacement_has_distinct_object_id": true,
+    "no_cloud_file_content_reads_before_resume": true,
+    "outcome": "blocked",
+    "queue_error": "Dropbox-Quellordner geändert / Dropbox source folder changed",
+    "resume_mount_read_events": {
+      "01-Erste-Grüße.bin": 0,
+      "02-Zweite-日本語.bin": 0
+    },
+    "destination_published": false,
+    "original_stage_preserved_when_blocked": true,
+    "test_windows_closed": true,
+    "original_provider_object_restored": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "screenshots": [
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native-replaced/dropbox-copying-second.png",
+        "sha256": "a86b6d234d7943e516290cd962b335991799fee8251945da612545b0107ba183"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native-replaced/dropbox-paused-after-reopen.png",
+        "sha256": "23bba59d39d11b97d089e23f9abb21e9d54f5c20fff6fb9bf12054d620557a31"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native-replaced/dropbox-replacement-result.png",
+        "sha256": "4ba715cedc9be3ff17d4fc2599b68e97641c6e6e407195bad96a15c599b50ad2"
+      }
+    ]
+  },
+  "windows_dropbox_staging_change_retest": {
+    "case": "REG-CLOUD-18",
+    "provider": "dropbox",
+    "commit": "09edd4f",
+    "exe_sha256": "02ddb53b5fe8d165eb1eec1da835d517e10632bfd5d70b0d80c46583c023e7fa",
+    "source_fixture_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "scenario": "same-size changed confirmed NTFS staged file",
+    "fixture_bytes": {
+      "01-Erste-Grüße.bin": 2336,
+      "02-Zweite-日本語.bin": 12582912
+    },
+    "provider_folder_fingerprint_saved": true,
+    "job_id": "9024f2ffb1b743cd88cca195402232ad",
+    "second_file_bytes_when_close_requested": 1048576,
+    "first_verified_before_close": {
+      "ntfs_file_id": 3659174699970922,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "same_job_paused_on_close": true,
+    "edited_staging_sha256": "84a168bbe4bec425364aacf76e73029e6390bed155eca74f99de18f851932a8f",
+    "no_cloud_file_content_reads_before_resume": true,
+    "same_job_blocked": true,
+    "blocking_message": "Zwischenstand geändert / Partial copy changed",
+    "published_target_absent": true,
+    "no_success_history": true,
+    "modified_stage_was_preserved": true,
+    "control_and_provider_unchanged": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "screenshots": [
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native-edited-staging/dropbox-changed-staging-blocked.png",
+        "sha256": "b023aef174727ef09baa1e1bfacaa25ea015b8c8254df7cefbebf18299852523"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native-edited-staging/dropbox-copying-second.png",
+        "sha256": "fd9029cf48d9dd3bb592f789448416fcf6686af6fe644ba4fdb450893ce5468c"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native-edited-staging/dropbox-paused-after-reopen.png",
+        "sha256": "ec89d00f91c2213af6741cdc65a18fd79241f8e8a920219b4505172adc1939da"
+      }
+    ]
+  },
+  "windows_dropbox_unchanged_retest": {
+    "case": "REG-CLOUD-18",
+    "provider": "dropbox",
+    "commit": "09edd4f",
+    "exe_sha256": "02ddb53b5fe8d165eb1eec1da835d517e10632bfd5d70b0d80c46583c023e7fa",
+    "source_fixture_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "fixture_bytes": {
+      "01-Erste-Grüße.bin": 2336,
+      "02-Zweite-日本語.bin": 12582912
+    },
+    "provider_folder_fingerprint_saved": true,
+    "job_id": "9211a16bcd9c4508a35a347acb0c87ef",
+    "second_file_bytes_when_close_requested": 1048576,
+    "first_verified_before_close": {
+      "ntfs_file_id": 8725724280756654,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "same_job_paused_on_close": true,
+    "no_cloud_file_content_reads_before_resume": true,
+    "final_local_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "resume_mount_read_events": {
+      "01-Erste-Grüße.bin": 0,
+      "02-Zweite-日本語.bin": 56
+    },
+    "first_verified_after_publish": {
+      "ntfs_file_id": 8725724280756654,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "exactly_one_history_record": true,
+    "only_second_file_read_on_resume": true,
+    "undo_removed_only_our_local_copy_and_provider_unchanged": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "screenshots": [
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native/dropbox-copying-second.png",
+        "sha256": "b807b85727217dc4aba2f4b8d44be2fdb28900708e3436ffdf7ee5dd588a937a"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native/dropbox-finished.png",
+        "sha256": "8b33c65813fc98299e45f76d31f0ae1bf8daa47d4fa3de72c0ea8535a0ff0792"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native/dropbox-paused-after-reopen.png",
+        "sha256": "d149260eba5ad0af12156cb9774705ef788f198db593a48a660e01524de1b46d"
+      }
+    ]
+  },
+  "windows_dropbox_upgrade_retest": {
+    "case": "REG-CLOUD-18",
+    "provider": "dropbox",
+    "commit": "09edd4f",
+    "exe_sha256": "02ddb53b5fe8d165eb1eec1da835d517e10632bfd5d70b0d80c46583c023e7fa",
+    "source_fixture_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "older_build": "71e4689",
+    "older_exe_sha256": "804f01763b53bf7d897849d5a0da22ccee778790d0e59ef6df3143c59b7b391a",
+    "fixture_bytes": {
+      "01-Erste-Grüße.bin": 2336,
+      "02-Zweite-日本語.bin": 12582912
+    },
+    "older_job_created_before_folder_fingerprint": true,
+    "job_id": "c5e5fd5de5c043af99139c806e318f07",
+    "second_file_bytes_when_close_requested": 1048576,
+    "first_verified_before_close": {
+      "ntfs_file_id": 5066549583524428,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "same_job_paused_on_close": true,
+    "no_cloud_file_content_reads_before_resume": true,
+    "final_local_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "resume_mount_read_events": {
+      "01-Erste-Grüße.bin": 0,
+      "02-Zweite-日本語.bin": 56
+    },
+    "first_verified_after_publish": {
+      "ntfs_file_id": 5066549583524428,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "exactly_one_history_record": true,
+    "only_second_file_read_on_resume": true,
+    "undo_removed_only_our_local_copy_and_provider_unchanged": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "screenshots": [
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native-upgrade/dropbox-copying-second.png",
+        "sha256": "b02405ede9203fe9886055f405a49051b0f3fbc974c2daa4e39db63d0fdc5755"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native-upgrade/dropbox-finished.png",
+        "sha256": "c961fb117d2661179b8fae4ebcebba9cbb0942e59e745612a202cdb8b233f187"
+      },
+      {
+        "path": "build/qa-cloud-folder-restart-09edd4f/native-upgrade/dropbox-paused-after-reopen.png",
+        "sha256": "43ffef217c4a512bc93ea4dc17009bb60b4bda29be6742385802023fd74a948e"
+      }
+    ]
+  }
+}
