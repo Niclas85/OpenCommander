@@ -572,6 +572,69 @@ def settle(path):
     return True
 
 
+def icloud_upload_diagnostic(target, profile, started):
+    """Read the recent rclone result for this exact private upload, in memory only."""
+    import base64
+    from datetime import datetime
+    from http.client import HTTPConnection, HTTPException
+    import psutil
+    import pywintypes
+    from .cloud_listing import icloud_upload_error
+    from .provider_mounts import mount_namespace_path
+    from .windows_native import keyring
+
+    path = mount_namespace_path(target)
+    root = mount_namespace_path(Path(profile['root']))
+    if not path.is_relative_to(root):
+        return None
+    try:
+        mount = mounted_process(path)
+        if mount is None or mount[3] != root or mount[2].partition(':')[0] != profile['id']:
+            return None
+        control = keyring(root, 'mount-control', 'lookup')
+        if control is None:
+            return None
+        credentials = json.loads(control)
+        port = credentials['port']
+        if (type(port) is not int or not 1 <= port <= 65535
+                or option(mount[1], '--rc-addr') != f'127.0.0.1:{port}'):
+            return None
+        auth = base64.b64encode(('OpenCommander:' + credentials['password']).encode()).decode()
+        connection = HTTPConnection('127.0.0.1', port, timeout=2)
+        try:
+            connection.request('POST', '/core/transferred', b'{}',
+                               {'Content-Type': 'application/json', 'Authorization': 'Basic ' + auth})
+            with connection.getresponse() as response:
+                if response.status != 200:
+                    return None
+                data = response.read(1024 * 1024 + 1)
+        finally:
+            connection.close()
+        if len(data) > 1024 * 1024:
+            return None
+        readings = json.loads(data)
+        transfers = readings.get('transferred') if isinstance(readings, dict) else None
+        if not isinstance(transfers, list):
+            return None
+        name = path.relative_to(root).as_posix()
+        relevant = []
+        for row in transfers:
+            if not isinstance(row, dict) or row.get('name') != name or row.get('checked') is not False:
+                continue
+            start = datetime.fromisoformat(row['started_at'])
+            end = datetime.fromisoformat(row['completed_at'])
+            if start.tzinfo is not None and end.tzinfo is not None and start.timestamp() >= started and end >= start:
+                relevant.append((end, row.get('error')))
+        if relevant:
+            _, message = max(relevant, key=lambda result: result[0])
+            if isinstance(message, str):
+                return icloud_upload_error(message)
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, RuntimeError, HTTPException,
+            psutil.Error, pywintypes.error):
+        pass  # Preserve the original copy error when the provider result cannot be verified.
+    return None
+
+
 def evicted_target(path):
     from .provider_mounts import mount_namespace_path, rclone_mount
     path = mount_namespace_path(path)

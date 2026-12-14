@@ -918,6 +918,32 @@ def upload_dropbox_staging(engine, job, index, relative, source, target, info, s
 
 
 def copy_file(engine, source, target):
+    job, index, _ = engine.resuming_copy
+    profile = None
+    if os.name == 'nt':
+        stage = job['roots'][index].get('staging') if job.get('roots') else None
+        if stage and native_path(target).is_relative_to(native_path(Path(stage))):
+            destination = native_path(Path(job['directory']))
+            profile = next((row for row in job.get('profiles', ()) if row['kind'] == 'iclouddrive'
+                            and destination.is_relative_to(native_path(Path(row['root'])))), None)
+    if profile is None:
+        return _copy_file(engine, source, target)
+
+    started = time.time()
+    try:
+        return _copy_file(engine, source, target)
+    except (Cancelled, TransferStorageFull):
+        raise
+    except (OSError, SafetyError) as error:
+        if not engine.cancel.is_set() and not isinstance(error, SourceChangedSincePause):
+            from .windows_mounts import icloud_upload_diagnostic
+            diagnostic = icloud_upload_diagnostic(target, profile, started)
+            if diagnostic is not None:
+                raise diagnostic from None
+        raise
+
+
+def _copy_file(engine, source, target):
     store = engine.transfers
     job, index, origin = engine.resuming_copy
     source, target = native_path(source), native_path(target)

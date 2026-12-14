@@ -186,6 +186,33 @@ _AUTH_REASON = re.compile(
     r"(?:^|:\s*)(?:invalid_grant|invalid_access_token|expired_access_token|invalidauthenticationtoken|"
     r"token expired|couldn't decrypt password|invalid credentials|invalid session)(?=$|[\s:,]|/$)"
     r"|(?:^|:\s*)unauthorized(?=$|[:,]|\s*$)", re.MULTILINE)
+_ICLOUD_UPLOAD_STATUS = re.compile(r'(?:^|:\s+)HTTP error (413|429)\b')
+_CLOUD_STORAGE_FULL = ('Cloud-Speicher voll. Speicherplatz freigeben und erneut versuchen. / '
+                       'Cloud storage is full. Free some space and try again.')
+_CLOUD_RATE_LIMIT = ('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / '
+                     'Provider rate limit; retry shortly')
+
+
+def icloud_upload_error(diagnostic):
+    """Interpret an iCloud upload rejection without returning its response body."""
+    status = _ICLOUD_UPLOAD_STATUS.search(diagnostic)
+    if not status:
+        return None
+    if status[1] == '429':
+        return CloudError(_CLOUD_RATE_LIMIT, True)
+    _, separator, body = diagnostic[status.end():].partition('returned body:')
+    if not separator:
+        return None
+    try:
+        payload, _ = json.JSONDecoder().raw_decode(body.lstrip())
+        if isinstance(payload, str):
+            payload = json.loads(payload)
+    except (ValueError, RecursionError):
+        return None
+    if isinstance(payload, dict) and any(payload.get(key) == 'QUOTA_EXCEEDED'
+                                         for key in ('error_code', 'serverErrorCode')):
+        return CloudError(_CLOUD_STORAGE_FULL)
+    return None
 
 
 def provider_messages(stderr):
@@ -239,11 +266,10 @@ def provider_error(stderr, *, provider_kind=None):
                               bool(unauthorized_status) or any(term in value for term in
                                   ('token expired', 'expired_access_token', 'invalidauthenticationtoken'))))
     if any(term in value for term in ('insufficient storage', 'storage quota exceeded', 'storagequotaexceeded', 'insufficient_space')):
-        return CloudError('Cloud-Speicher voll. Speicherplatz freigeben und erneut versuchen. / '
-                          'Cloud storage is full. Free some space and try again.')
+        return CloudError(_CLOUD_STORAGE_FULL)
     if any(term in value for term in ('ratelimitexceeded', 'rate_limit_exceeded', 'userratelimitexceeded',
                                       'quota exceeded', '429', 'too many requests')):
-        return CloudError('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / Provider rate limit; retry shortly', True)
+        return CloudError(_CLOUD_RATE_LIMIT, True)
     if 'permission denied' in value or 'access denied' in value:
         return CloudError('Cloud-Zugriff verweigert. Freigabe und Berechtigungen prüfen. / Cloud access denied')
     if _SERVICE_UNAVAILABLE_STATUS.search(value) or _TRANSPORT_EOF.search(value) or any(term in value for term in (
