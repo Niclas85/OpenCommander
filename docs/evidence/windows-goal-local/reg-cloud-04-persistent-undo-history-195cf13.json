@@ -1,0 +1,119 @@
+{
+  "case": "REG-CLOUD-04",
+  "product_commit": "195cf13",
+  "build": "Windows 0.3.25rc13 x64",
+  "windows_zip": {
+    "commit": "195cf13",
+    "files": 683,
+    "zip_sha256": "3dda409dde1dff3ab4305fe3baeb40b5677ae7517c7cac1caaae43e1e0c935f0",
+    "zip_bytes": 115488737,
+    "exe_sha256": "4f7a18ba8e8688ff4212d8bd36fc92ea70eb923c2091d52453aac5bbcdca7db1",
+    "manifest_sha256": "c1c71ca49e1df04d2e185659c77ad78aa5b23108d7551da47d014740bba3ab23"
+  },
+  "windows_shared_resume": {
+    "passed": 88,
+    "skipped": 2,
+    "junit_sha256": "61d19d3773a78e6a9b1ade5af8b358dc286a999443ed9e931702650c9f1c61ca"
+  },
+  "linux_resumable_copy": {
+    "passed": 62,
+    "skipped": 28
+  },
+  "replace_after_reopen": {
+    "case": "REG-CLOUD-04",
+    "conflict_choice": "replace",
+    "product": "195cf13",
+    "exe_sha256": "4f7a18ba8e8688ff4212d8bd36fc92ea70eb923c2091d52453aac5bbcdca7db1",
+    "source_sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+    "previous_target_sha256": "3e46764a5d240a4df038eb4af939645a5f79600eec03e85e266c29cb76a763f8",
+    "original_provider_id_sha256": [
+      "a74d6ca74a9391e37d5c0e394594f0ef2ab4d7ca7983929e8280dbb561fd847c",
+      "3826199ca27cd20e4824fb134ff3d5b864c0b085261d3517474d3fa68ce7faf4"
+    ],
+    "conflict_cancel_preserved_both_originals": true,
+    "interrupted_job_id": "f6f082afd30e4abfa191ce98a4bfb745",
+    "interrupted_status": "paused",
+    "tls_bytes_before_pause": 1075980,
+    "manual_pause": true,
+    "originals_and_empty_history_during_pause": true,
+    "exactly_one_move_receipt": true,
+    "target_matches_source": true,
+    "public_source_removed": true,
+    "no_duplicate_job": true,
+    "new_target_provider_id_sha256": "440338b191ab2eb39b7f7c581a327c2d4350c1bb980b45507737321fab656b45",
+    "completed_card_removed_with_history_preserved": true,
+    "undo_used_history_card_action": true,
+    "undo_restored_both_original_ids_hashes_and_rows": true,
+    "history_receipt_id": "1fc013f20f064eb5be22460179b29d2c",
+    "history_marked_undone": true,
+    "closed_before_reopening": true,
+    "same_undone_history_after_reopen": true,
+    "windows_closed": true,
+    "fixtures_cleaned": true,
+    "original_configuration_unchanged": true
+  },
+  "replace_visible_status_after_reopen": "Rückgängig gemacht",
+  "keep_both_after_undo": {
+    "case": "REG-CLOUD-04",
+    "conflict_choice": "keep",
+    "product": "195cf13",
+    "exe_sha256": "4f7a18ba8e8688ff4212d8bd36fc92ea70eb923c2091d52453aac5bbcdca7db1",
+    "source_sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+    "previous_target_sha256": "3e46764a5d240a4df038eb4af939645a5f79600eec03e85e266c29cb76a763f8",
+    "original_provider_id_sha256": [
+      "ca5272bcdce9802e29a0168373a1e0a166ef351ced9e1f1a262b65d398d99e30",
+      "384b0b9b2af3e512a859dfb507cbac64b0cadfe2298cb8e92565910c0251aafd"
+    ],
+    "conflict_cancel_preserved_both_originals": true,
+    "interrupted_job_id": "a8b760ef96b9440187598049e1877e10",
+    "interrupted_status": "paused",
+    "tls_bytes_before_pause": 1079820,
+    "manual_pause": true,
+    "originals_and_empty_history_during_pause": true,
+    "previous_target_kept": true,
+    "exactly_one_move_receipt": true,
+    "target_matches_source": true,
+    "public_source_removed": true,
+    "no_duplicate_job": true,
+    "new_target_provider_id_sha256": "ee0e557131b3a2236d3e4751a1b02737c304426a84f36d1a54a2bd6a46b83b0a",
+    "completed_card_removed_with_history_preserved": true,
+    "undo_used_history_card_action": true,
+    "undo_restored_both_original_ids_hashes_and_rows": true,
+    "history_receipt_id": "c646bfb83b334b918beccc3688fe8643",
+    "history_marked_undone": true,
+    "closed_before_reopening": true,
+    "failed_phase": "Check the same history entry is marked undone and survives reopening",
+    "windows_closed": true,
+    "fixtures_cleaned": true,
+    "original_configuration_unchanged": true
+  },
+  "keep_both_visible_status_after_undo": "Rückgängig gemacht",
+  "keep_both_repeat_source_recovery_error": {
+    "case": "REG-CLOUD-04",
+    "conflict_choice": "keep",
+    "product": "195cf13",
+    "exe_sha256": "4f7a18ba8e8688ff4212d8bd36fc92ea70eb923c2091d52453aac5bbcdca7db1",
+    "source_sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+    "previous_target_sha256": "3e46764a5d240a4df038eb4af939645a5f79600eec03e85e266c29cb76a763f8",
+    "original_provider_id_sha256": [
+      "f380148945e9754c562ff2088aebff5e63580755e3bf5f46dddfd2475590065b",
+      "13cadc14fb8da51d4804e86b17a8d2b996a7f13067742080d48be7b305e967f8"
+    ],
+    "conflict_cancel_preserved_both_originals": true,
+    "interrupted_job_id": "9269070eb5a54489999ec3b40310c3d3",
+    "interrupted_status": "paused",
+    "tls_bytes_before_pause": 1070604,
+    "manual_pause": true,
+    "originals_and_empty_history_during_pause": true,
+    "confirmed_resume_error": "Quelloriginal nicht verifizierbar / Source recovery cannot be verified",
+    "failed_phase": "Continue the same saved manually paused move",
+    "windows_closed": true,
+    "fixtures_cleaned": true,
+    "original_configuration_unchanged": true
+  },
+  "status": "Undo receipt persistence verified after reopening with Replace; Keep Both completed once and hit intermittent source verification after a later pause.",
+  "local_screenshots": {
+    "replace_after_reopen": "../../../build/qa-cross-history-195cf13/replace/history-after-reopen.png",
+    "keep_both_after_undo": "../../../build/qa-cross-history-195cf13/keep/undo-restored.png"
+  }
+}
