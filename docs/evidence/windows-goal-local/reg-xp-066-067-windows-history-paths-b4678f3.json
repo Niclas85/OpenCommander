@@ -1,0 +1,117 @@
+{
+  "cases": [
+    "REG-XP-066",
+    "REG-XP-067"
+  ],
+  "result": "passed",
+  "product_commit": "b4678f3",
+  "initial_package_test": {
+    "source_sha256": {
+      "Left/Left-source Ä.txt": "8e2b949d63ede0ffc78e48d37c6f15b73ceb19be644a7b4495b84c544569aceb",
+      "Right/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92"
+    },
+    "verified_after_both_copies_sha256": {
+      "Left/Left-source Ä.txt": "8e2b949d63ede0ffc78e48d37c6f15b73ceb19be644a7b4495b84c544569aceb",
+      "Right/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92",
+      "Left/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92",
+      "Right/Left-source Ä.txt": "8e2b949d63ede0ffc78e48d37c6f15b73ceb19be644a7b4495b84c544569aceb"
+    },
+    "verified_after_first_undo_sha256": {
+      "Left/Left-source Ä.txt": "8e2b949d63ede0ffc78e48d37c6f15b73ceb19be644a7b4495b84c544569aceb",
+      "Right/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92",
+      "Left/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92"
+    },
+    "verified_after_second_undo_sha256": {
+      "Left/Left-source Ä.txt": "8e2b949d63ede0ffc78e48d37c6f15b73ceb19be644a7b4495b84c544569aceb",
+      "Right/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92"
+    },
+    "older_destination": "Right/Left-source Ä.txt",
+    "newer_destination": "Left/Right-source Ö.txt",
+    "real_package_windows_closed": true,
+    "test_filesystem": "NTFS",
+    "exe_sha256": "fc43d04dec13937fe3d02b19a47f145fb7248ff2863353f389be64c111a0eb09"
+  },
+  "fixed_package_test": {
+    "source_sha256": {
+      "Left/Left-source Ä.txt": "8e2b949d63ede0ffc78e48d37c6f15b73ceb19be644a7b4495b84c544569aceb",
+      "Right/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92"
+    },
+    "verified_after_both_copies_sha256": {
+      "Left/Left-source Ä.txt": "8e2b949d63ede0ffc78e48d37c6f15b73ceb19be644a7b4495b84c544569aceb",
+      "Right/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92",
+      "Left/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92",
+      "Right/Left-source Ä.txt": "8e2b949d63ede0ffc78e48d37c6f15b73ceb19be644a7b4495b84c544569aceb"
+    },
+    "verified_after_first_undo_sha256": {
+      "Left/Left-source Ä.txt": "8e2b949d63ede0ffc78e48d37c6f15b73ceb19be644a7b4495b84c544569aceb",
+      "Right/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92",
+      "Left/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92"
+    },
+    "verified_after_second_undo_sha256": {
+      "Left/Left-source Ä.txt": "8e2b949d63ede0ffc78e48d37c6f15b73ceb19be644a7b4495b84c544569aceb",
+      "Right/Right-source Ö.txt": "c1715834c923b6b9063c322411b9fefa2f2cd3e79a0978ce16f85295cec70e92"
+    },
+    "older_destination": "Right/Left-source Ä.txt",
+    "newer_destination": "Left/Right-source Ö.txt",
+    "real_package_windows_closed": true,
+    "test_filesystem": "NTFS",
+    "exe_sha256": "ac1ee62aad298f4293f70e47a7a0d1ecb0517dda82915b675ff7459a7daab1eb",
+    "case_observation": "The full path remains in Info. At 1170×840 both source and destination filenames were visible on separate lines, with abbreviated directory prefixes."
+  },
+  "package": {
+    "commit": "b4678f3",
+    "files": 683,
+    "zip_sha256": "32debac6c15dfd0f8abc633ba41fb833fd2d8c31c00cf6f675977d698460a3a4",
+    "zip_bytes": 115453045,
+    "exe_sha256": "ac1ee62aad298f4293f70e47a7a0d1ecb0517dda82915b675ff7459a7daab1eb",
+    "manifest_sha256": "f5338d9dd1af663ddf2b6f98d4d29463309ec5407cf8982f39768b6ca99f25e8"
+  },
+  "windows_targeted": {
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 12,
+    "skip_reasons": [],
+    "path": "build/qa-xp066-067-ed3c109/history-fixed-focused.xml",
+    "sha256": "378b3b1c3958422b5ff440a406d8d0f11bbaf2a39babfc2f8a2c516934b7eee8"
+  },
+  "linux_targeted": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 9,
+    "skip_reasons": [
+      "Windows compact pane sizing"
+    ],
+    "path": "build/qa-history-paths-b4678f3/linux-history-guard.xml",
+    "sha256": "34d7fcd362ddfa0b1f358e6ac1c19654b1cffc4ccd27eddfb14a9df1da887024"
+  },
+  "screenshots": {
+    "before": {
+      "path": "build/qa-xp066-067-ed3c109/history-expanded.png",
+      "sha256": "b9b22db2b3726bc0e1e435833b4cb35003b9f8c1095688929f3589930bd69fb3"
+    },
+    "after": {
+      "path": "build/qa-xp066-067-b4678f3/fixed-history-expanded.png",
+      "sha256": "c2382db0b740f35d78c12d430bbfb37eda2f4faacd13e2bb8d876e3974c770ec"
+    },
+    "target_one": {
+      "path": "build/qa-xp066-067-ed3c109/older-card-info.png",
+      "sha256": "2eb18155b283076b9f3666414b2c1c955cac121eea87c10f3e2b93476d6994a9"
+    },
+    "target_two": {
+      "path": "build/qa-xp066-067-b4678f3/fixed-newest-info.png",
+      "sha256": "1cb95de3002e948cad7550637d1f50679908f5cbce76ec0e0a2b1606e2e6825d"
+    },
+    "after_first_undo": {
+      "path": "build/qa-xp066-067-b4678f3/fixed-after-older.png",
+      "sha256": "3f8d24da50405d4922a0bdb40f63471249fe8d4ea36cb59640dc3b59cfc3e0d5"
+    },
+    "after_second_undo": {
+      "path": "build/qa-xp066-067-b4678f3/fixed-after-newest.png",
+      "sha256": "06c429cdca6c7e2d879402ed2d135e7962dd08d3cc6166a37957db55d411d2bf"
+    }
+  }
+}

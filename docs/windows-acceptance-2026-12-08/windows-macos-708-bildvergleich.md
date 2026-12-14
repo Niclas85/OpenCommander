@@ -27,18 +27,18 @@ Qt wurde bei 100, 150 und 200 % geprüft. Bei 200 % im kleinen Fenster lassen si
 
 ## Abnahme und offene Varianten
 
-Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 127 bestandene und 31 blockierte Fälle aus den jeweils angegebenen Windows-Paketen. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
+Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 128 bestandene und 30 blockierte Fälle aus den jeweils angegebenen Windows-Paketen. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
 
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 158 Windows-Abnahmefälle | 127 | 0 | 31 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 125 | 0 | 8 | 45 | 121 | 1 |
-| 14 Build-708-Varianten | 7 | 0 | 1 | 6 | 0 | 0 |
+| 158 Windows-Abnahmefälle | 128 | 0 | 30 | 0 | 0 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 135 | 0 | 8 | 45 | 111 | 1 |
+| 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
 - Der vorige Windows-Regressionslauf zum Layoutstand `1ff9d5b` ergab 724 bestanden, 4 fehlgeschlagen und 8 übersprungen. Das kleine Fenster erhielt eine scrollbare Werkzeugleiste und eine begrenzte Transferüberschrift. Die Tests der Ziehvorschau berücksichtigen die Begrenzung am Fensterrand. Der Videotest bestand im gezielten Nachlauf. Der anschliessende gezielte Lauf ergab 9 bestanden. [Gesamtlauf](../../build/qa-macos-708-layout-20261211/windows-regression.xml) · [Gezielter Nachlauf](../../build/windows-708-offscreen-failures-recheck.xml)
 - Für physischen Medienwechsel fehlen zwei gesunde, entbehrliche Datenträger und Bedienung am Rechner. Für den echten Widerruf einer OneDrive-Anmeldung und die erneute Freigabe fehlt ein dedizierter, separat widerrufbarer Testzugang. Für pCloud-WebDAV fehlt die separate Zugangsdatenprüfung gegen den europäischen HTTPS-Endpunkt.
-- Die Windows-Computersteuerung kann einen Zieh-Endpunkt ausserhalb des Quellfensters nicht auslösen. Für die aktuelle EXE stehen deshalb echte Explorer-Ziehgesten in beiden Richtungen aus. Die internen Gesten sind davon getrennt geprüft. [Explorer-Protokoll](windows-explorer-smb-nachtest.md)
+- Echte Explorer-Ziehgesten für Datei, Ordner und Mehrfachauswahl bestanden auf NTFS in beide Richtungen. ZIP und Dropbox wurden zusätzlich in Richtung Explorer geprüft. [Explorer-Nachweis](../evidence/windows-goal-local/reg-drop-03-windows-explorer-native-79b5754.json)
 
 [158 Windows-Fälle](windows-acceptance-cases.csv) · [300 historische Regressionen](windows-mac-regressions-nachtest.csv) · [Aktuelle Build-708-Varianten](windows-build-708-varianten.csv) · [Paket- und Bildprüfung](../evidence/windows-goal-local/windows-e3f930b-package-and-reference-audit.json)
 
@@ -738,3 +738,8 @@ Beim Abbruch der ersten Dateiprüfung wurden eine neue Anmeldung und eine erneut
 REG-XP-116 bestand nach der Korrektur in `67077a4`. Das frühere Windows-Paket bot den gespeicherten Eintrag ohne Wurzel als öffnungsfähigen Ort an und leitete die Adresse des Konto-Stammordners ab. Der korrigierte Build hält den Datensatz von nutzbaren Verbindungen und von der Erkennung externer Orte getrennt. Der native Test speicherte im selben Profil eine neue Cloud-Verbindung. Der beschädigte Datensatz und die bestehenden Konfigurationseinträge blieben erhalten. Doppelte Kennungen und unlesbare Daten wurden abgewiesen.
 
 Die entpackte EXE zeigte nur den intakten gespeicherten Ort. Sein Anzeigename liess sich ändern und war auch nach einem echten App-Neustart sichtbar. Die unabhängige Kontrolle der Windows-Einstellungen fand beide ursprünglichen Datensätze, einschliesslich des intakten Eintrags mit neuem Namen. Frühere Windows-Profile ohne Formatversion führen eine fehlende Ordnerangabe weiterhin als historische Auswahl des Konto-Stammordners. Beim Speichern erhalten diese Verbindungen eine ausdrückliche Ordnerangabe. [Prüfprotokoll](../evidence/windows-goal-local/reg-xp-116-cloud-registry-67077a4.json) · [EXE nach dem Neustart](../../build/qa-cloud-registry-67077a4/desktop-test/intact-after-restart-in-exe.png) · [Kontrolliert hinzugefügte Verbindung](../../build/qa-cloud-registry-67077a4/native/67077a4/intact-and-new-after-reopen.png)
+
+
+## Historienkarte mit langen Windows-Pfaden
+
+Im entpackten Paket b4678f3 zeigt die Karte Quelle und Ziel auf getrennten Zeilen und erhält die sichtbaren Dateinamen. Windows «Info» zeigt die vollständigen Pfade. Zwei anhand der Zielpfade ausgewählte Rücknahmen bestanden nach separaten App-Neustarts. [Bildvergleich der Windows-Karten und Testdetails](../evidence/windows-goal-local/reg-xp-066-067-windows-history-paths-b4678f3.json)
