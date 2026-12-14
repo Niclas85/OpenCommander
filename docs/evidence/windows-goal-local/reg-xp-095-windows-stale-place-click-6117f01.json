@@ -1,0 +1,111 @@
+{
+  "case": "REG-XP-095",
+  "linked_case": "DEVICE-01",
+  "issue": "WIN-20261214-10",
+  "zip_sha256": "c14f7e6dc723671bce7c0454328bc9f90d27daaf15638fa1a94b914af8a1338a",
+  "test_images_detached": true,
+  "baseline": {
+    "case": "REG-XP-095",
+    "product_commit": "3179729",
+    "exe_sha256": "52e4574494bc4805e46825568d7de9e26878520ff9c46737f26a1ab5229f9609",
+    "native_app_unmodified": true,
+    "language": "en",
+    "volume_type": "Windows virtual DVD",
+    "sequence": [
+      {
+        "phase": "click_on_stale_original_place",
+        "windows": {
+          "primary": "D:",
+          "replacement": "D:",
+          "primary_serial": "1BB493DC",
+          "replacement_serial": "11B162CA",
+          "switch_seconds": 0.13
+        },
+        "original_place_visible_before_click": true,
+        "replacement_opened": true,
+        "change_rejected_in_ui": false,
+        "seen_message": null
+      },
+      {
+        "phase": "user_selected_replacement",
+        "replacement_opened": true,
+        "initial_image_and_replacement_image_unchanged": true,
+        "control_unchanged": true
+      }
+    ],
+    "status": "verified",
+    "own_window_closed": true
+  },
+  "fixed_english": {
+    "case": "REG-XP-095",
+    "product_commit": "6117f01",
+    "exe_sha256": "258561529c6e7bd66b7356f2a855a7f44768f8c18f72a813a18cc709384bbbc4",
+    "native_app_unmodified": true,
+    "language": "en",
+    "volume_type": "Windows virtual DVD",
+    "sequence": [
+      {
+        "phase": "click_on_stale_original_place",
+        "windows": {
+          "primary": "D:",
+          "replacement": "D:",
+          "primary_serial": "1BB493DC",
+          "replacement_serial": "11B162CA",
+          "switch_seconds": 0.13
+        },
+        "original_place_visible_before_click": true,
+        "replacement_opened": false,
+        "change_rejected_in_ui": true
+      },
+      {
+        "phase": "user_selected_replacement",
+        "replacement_opened": true,
+        "initial_image_and_replacement_image_unchanged": true,
+        "control_unchanged": true
+      }
+    ],
+    "status": "verified",
+    "own_window_closed": true
+  },
+  "fixed_german": {
+    "case": "REG-XP-095",
+    "product_commit": "6117f01",
+    "exe_sha256": "258561529c6e7bd66b7356f2a855a7f44768f8c18f72a813a18cc709384bbbc4",
+    "native_app_unmodified": true,
+    "language": "de",
+    "volume_type": "Windows virtual DVD",
+    "sequence": [
+      {
+        "phase": "click_on_stale_original_place",
+        "windows": {
+          "primary": "D:",
+          "replacement": "D:",
+          "primary_serial": "1BB493DC",
+          "replacement_serial": "11B162CA",
+          "switch_seconds": 0.13
+        },
+        "original_place_visible_before_click": true,
+        "replacement_opened": false,
+        "change_rejected_in_ui": true,
+        "seen_message": "Datenträger hat sich geändert. Datenträger erneut auswählen."
+      },
+      {
+        "phase": "user_selected_replacement",
+        "replacement_opened": true,
+        "initial_image_and_replacement_image_unchanged": true,
+        "control_unchanged": true
+      }
+    ],
+    "status": "verified",
+    "own_window_closed": true
+  },
+  "german_qt_scale_factor": 1.5,
+  "windows_qt": {
+    "skipped": 0,
+    "passed": 18
+  },
+  "linux_qt": {
+    "windows_only_skipped": 7,
+    "passed": 4
+  }
+}
