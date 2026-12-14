@@ -1540,6 +1540,11 @@ def cloud_download_to_local_volume(job):
     return mount.get('filesystem', '').casefold() in ('ntfs', 'refs', 'exfat', 'fat', 'fat32')
 
 
+def interrupted_local_cloud_move(job):
+    return (job.get('move') and cloud_download_to_local_volume(job)
+            and any(root['status'] in ('published', 'source-moving', 'cleanup') for root in job['roots']))
+
+
 def pause_for_missing_cloud_destination(job, error):
     if not isinstance(error, CloudDownloadDestinationMissing):
         return False
@@ -1935,6 +1940,60 @@ def confirm_published_download(engine, job, index, root, stage, cancel, *, smb):
     return operation
 
 
+def recover_local_cloud_move(engine, job, root, operation, record, cancel):
+    from .cloud_trash import mounted_move_file_receipt
+    from .operations import undo_backup_proof
+
+    saved = record.get('provider_local_replace') or job['local_move_recovery']
+    source, target, cloud_backup = (Path(root[key]) for key in ('source', 'target', 'source_backup'))
+    stage = staging_for(job, root)
+    if (target.parent != Path(job['directory']) or str(target) != record['destination']
+            or str(source) != record['source'] or record.get('backup') != str(stage / 'previous')
+            or record['backup'] != root.get('backup') or cloud_backup.parent.parent != source.parent
+            or not cloud_backup.parent.name.startswith('.OpenCommanderMove-') or cloud_backup.name != source.name
+            or record.get('source_backup') not in (None, str(cloud_backup))):
+        raise SafetyError('Ungültiger Verschiebe-Zwischenstand / Invalid move recovery path')
+    recovery = engine.fork()
+    recovery.cancel = engine.cancel if cancel is None else cancel
+    if not destination_mount_matches(job):
+        raise SafetyError('Ziellaufwerk fehlt oder wurde ersetzt / Destination drive missing or replaced')
+    check_destination_identity(job)
+    if recorded_snapshot(record, target, recovery.check_cancel) != record['snapshot']:
+        raise SafetyError('Veröffentlichte Datei hat sich geändert / Published copy changed: ' + str(target))
+    backup = Path(record['backup'])
+    if undo_backup_proof(backup, recovery.check_cancel) != {
+            'digest': record['backup_digest'], 'identity': record['backup_identity']}:
+        raise SafetyError('Lokale Sicherung hat sich geändert / Local replacement backup changed: ' + str(backup))
+    main = mount_completed_provider_move(recovery, [saved['profile']])
+    expected = saved['receipt']
+    original = mounted_move_file_receipt(main, source, recovery.cancel, identity=expected['identity'])
+    retained = mounted_move_file_receipt(main, cloud_backup, recovery.cancel, identity=expected['identity'])
+    still_a_copy = original == expected and retained is None
+    moved = original is None and retained == expected
+    if not (still_a_copy or moved):
+        raise SafetyError('Cloud-Original nicht eindeutig zugeordnet / Cannot verify the original cloud file')
+    recovery.check_cancel()
+    if still_a_copy and 'local_move_recovery' not in job:
+        # Keep the provider proof if history is saved before the queue entry is removed.
+        job['local_move_recovery'] = saved
+        engine.transfers.save(job)
+    with engine.history_lock:
+        if still_a_copy:
+            operation['label'] = record['kind'] = 'copy'
+            record.pop('provider_local_replace', None)
+            record.pop('source_backup', None)
+        else:
+            record.update(kind='move', source_backup=str(cloud_backup))
+        operation.pop('paused', None)
+        operation.pop('error', None)
+        engine.save()
+    engine.transfers.delete(job['id'])
+    total = root['size']
+    engine.metrics_report(dict(phase='complete', name='', bytes_done=total, bytes_total=total,
+                               files_done=1, files_total=1, has_directories=False, provider_directory=False))
+    return {'recovered_provider_move': True, 'retained_copy': still_a_copy}
+
+
 def discard(engine, identifier, *, cancel=None):
     job = engine.transfers.get(identifier)
     if job is None:
@@ -1951,7 +2010,8 @@ def discard(engine, identifier, *, cancel=None):
         smb_download = published and cloud_download_to_mapped_smb(job)
         local_download = (published and cloud_download_to_local_volume(job)
                           and (not job.get('move') or len(roots) == 1))
-        if smb_download or local_download:
+        local_move = len(roots) == 1 and interrupted_local_cloud_move(job)
+        if smb_download or local_download or local_move:
             job['discard_pending'] = 'smb-cloud-publication' if smb_download else 'local-cloud-publication'
             engine.transfers.save(job)
             with engine.history_lock:
@@ -1976,6 +2036,16 @@ def discard(engine, identifier, *, cancel=None):
 
 
 def _discard(engine, job, *, cancel=None):
+    roots = job.get('roots') or ()
+    if (len(roots) == 1 and roots[0]['status'] in ('source-moving', 'cleanup')
+            and interrupted_local_cloud_move(job)):
+        operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
+        if (operation and (operation['label'] == 'move' or job.get('local_move_recovery'))
+                and len(operation['records']) == 1):
+            record, = operation['records']
+            if ((record.get('provider_local_replace') or job.get('local_move_recovery'))
+                    and all(record.get(key) for key in ('snapshot', 'backup_digest', 'backup_identity'))):
+                return recover_local_cloud_move(engine, job, roots[0], operation, record, cancel)
     completed = completed_provider_move(engine, job)
     if completed is not None:
         return confirm_completed_provider_move(engine, job, completed)

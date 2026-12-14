@@ -572,6 +572,76 @@ def test_cancel_published_windows_cloud_download(fixture, case):
     assert source.read_bytes() == content
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows cloud move to a local volume')
+@pytest.mark.parametrize('case', ['source-present', 'source-recovered', 'changed-source', 'interrupted-finalization'])
+def test_cancel_windows_cloud_move_with_source_recovery_intent(fixture, monkeypatch, case):
+    from opencommander import cloud_trash, resumable_copy
+
+    engine, left, right = fixture
+    source, target = left / 'file.txt', right / 'file.txt'
+    stage = right / '.OpenCommanderTransfer-test'
+    stage.mkdir()
+    backup = stage / 'previous'
+    cloud_backup = left / '.OpenCommanderMove-test' / source.name
+    content, previous = b'published bytes', b'previous bytes'
+    source.write_bytes(content)
+    target.write_bytes(content)
+    backup.write_bytes(previous)
+    profile = dict(kind='dropbox', root=str(left))
+    operation = engine.begin('move')
+    engine.record(operation, source, target, 'copy', backup)
+    record, = operation['records']
+    receipt = {'identity': 'test-account', 'version': ['original-id'], 'checksum': 'source-digest'}
+    record['provider_local_replace'] = dict(profile=profile, receipt=receipt)
+    engine.save()
+    job = engine.transfers.create([source], right, 'replace', guards_for([source, right]),
+                                  profiles=[profile], move=True)
+    job.update(status='running', operation=operation['id'],
+               roots=[dict(status='source-moving', source=str(source), target=str(target),
+                           staging=str(stage), backup=str(backup), size=len(content), files=1,
+                           source_backup=str(cloud_backup))])
+    engine.transfers.save(job)
+    assert resumable_copy.interrupted_local_cloud_move(job)
+
+    recovered = case == 'source-recovered'
+    if recovered:
+        cloud_backup.parent.mkdir()
+        source.rename(cloud_backup)
+        actual = {cloud_backup: receipt}
+    elif case == 'changed-source':
+        actual = {source: dict(receipt, version=['different-id'])}
+    else:
+        actual = {source: receipt}
+    monkeypatch.setattr(resumable_copy, 'mount_completed_provider_move', lambda engine, profiles: object())
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt',
+                        lambda main, path, cancel, *, identity: actual.get(path))
+
+    reopened = FileEngine(engine.state_dir)
+    if case == 'changed-source':
+        with pytest.raises(SafetyError, match='Cannot verify the original cloud file'):
+            discard(reopened, job['id'])
+        assert reopened.transfers.get(job['id'])['status'] == 'blocked'
+        assert reopened.history[0]['paused']
+        assert target.read_bytes() == content and backup.read_bytes() == previous
+        return
+    if case == 'interrupted-finalization':
+        with monkeypatch.context() as first_attempt:
+            def unavailable(identifier):
+                raise OSError('Interrupted after writing the copy receipt')
+            first_attempt.setattr(reopened.transfers, 'delete', unavailable)
+            with pytest.raises(OSError, match='after writing the copy receipt'):
+                discard(reopened, job['id'])
+        reopened = FileEngine(engine.state_dir)
+    assert discard(reopened, job['id']) == {'recovered_provider_move': True, 'retained_copy': not recovered}
+    assert not reopened.transfers.jobs()
+    response, = FileEngine(engine.state_dir).history
+    row, = response['records']
+    assert response['label'] == row['kind'] == ('move' if recovered else 'copy')
+    assert not response.get('paused') and row.get('source_backup') == (str(cloud_backup) if recovered else None)
+    assert ('provider_local_replace' in row) == recovered
+    assert target.read_bytes() == content and backup.read_bytes() == previous
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows case-insensitive path lookup')
 @pytest.mark.parametrize('queued', [False, True])
 def test_replace_and_undo_keep_the_existing_windows_name(fixture, queued):
