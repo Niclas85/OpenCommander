@@ -189,6 +189,9 @@ _AUTH_REASON = re.compile(
 _ICLOUD_UPLOAD_STATUS = re.compile(r'(?:^|:\s+)HTTP error (413|429)\b')
 _CLOUD_STORAGE_FULL = ('Cloud-Speicher voll. Speicherplatz freigeben und erneut versuchen. / '
                        'Cloud storage is full. Free some space and try again.')
+_CLOUD_ACCESS_DENIED = ('Cloud-Zugriff verweigert. Freigabe und Berechtigungen prüfen. / '
+                        'Cloud access denied')
+_UPLOAD_HTTP_STATUS = re.compile(r'\b(?:http(?:\s+error)?|status\s+code)\s*:?\s*(403|507)(?=$|[\s:,])')
 _CLOUD_RATE_LIMIT = ('Cloud-Dienst begrenzt gerade die Anfragen. Bitte kurz warten und erneut laden. / '
                      'Provider rate limit; retry shortly')
 
@@ -240,6 +243,18 @@ def provider_messages(stderr):
     return '\n'.join(messages).lower()
 
 
+def upload_rejection(stderr):
+    value = provider_messages(stderr)
+    status = _UPLOAD_HTTP_STATUS.search(value)
+    if status:
+        return CloudError(_CLOUD_STORAGE_FULL if status[1] == '507' else _CLOUD_ACCESS_DENIED)
+    if any(marker in value for marker in ('insufficient storage', 'insufficient_space', 'storage quota exceeded')):
+        return CloudError(_CLOUD_STORAGE_FULL)
+    if 'access denied' in value or 'permission denied' in value:
+        return CloudError(_CLOUD_ACCESS_DENIED)
+    return None
+
+
 def provider_error(stderr, *, provider_kind=None):
     # Only classify stderr: never display provider output or credential fragments.
     value = provider_messages(stderr)
@@ -271,7 +286,7 @@ def provider_error(stderr, *, provider_kind=None):
                                       'quota exceeded', '429', 'too many requests')):
         return CloudError(_CLOUD_RATE_LIMIT, True)
     if 'permission denied' in value or 'access denied' in value:
-        return CloudError('Cloud-Zugriff verweigert. Freigabe und Berechtigungen prüfen. / Cloud access denied')
+        return CloudError(_CLOUD_ACCESS_DENIED)
     if _SERVICE_UNAVAILABLE_STATUS.search(value) or _TRANSPORT_EOF.search(value) or any(term in value for term in (
                                       'timeout', 'timed out', 'temporary failure', 'connection reset',
                                       'connection refused', 'network is unreachable', 'no such host',

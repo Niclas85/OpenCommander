@@ -591,6 +591,7 @@ def send_dropbox_upload(engine, inp, source, modified, size, remote, config):
     from secrets import token_urlsafe
     import subprocess
     from threading import Thread
+    from .cloud_listing import upload_rejection
     from .cloud_trash import _environment
     from .rclone_runtime import binary
 
@@ -634,7 +635,7 @@ def send_dropbox_upload(engine, inp, source, modified, size, remote, config):
         environment = _environment()
         bypass = environment.get('NO_PROXY', environment.pop('no_proxy', ''))
         environment['NO_PROXY'] = ','.join(filter(None, (bypass, '127.0.0.1')))
-        command = [backend, '--config', str(config), 'copyurl', '--no-clobber',
+        command = [backend, '--config', str(config), 'copyurl', '--no-clobber', '--use-json-log', '--quiet',
                    '--contimeout', '10s', '--timeout', '20s', '--retries', '1', '--low-level-retries', '1',
                    '--', url, remote]
         worker = Thread(target=server.serve_forever, kwargs={'poll_interval': .1}, daemon=True)
@@ -642,14 +643,17 @@ def send_dropbox_upload(engine, inp, source, modified, size, remote, config):
         previous = engine.bytes_done
         try:
             with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                  stderr=subprocess.DEVNULL, env=environment) as process:
+                                  stderr=subprocess.PIPE, env=environment) as process:
                 try:
-                    while process.poll() is None:
+                    while True:
                         engine.check_cancel()
-                        engine.bytes_done = previous + sent
-                        engine.progress(engine.bytes_done, source.name)
-                        engine.report_transfer('uploading' if sent == size else 'copying', source.name)
-                        engine.cancel.wait(.1)
+                        try:
+                            _, diagnostic = process.communicate(timeout=.1)
+                            break
+                        except subprocess.TimeoutExpired:
+                            engine.bytes_done = previous + sent
+                            engine.progress(engine.bytes_done, source.name)
+                            engine.report_transfer('uploading' if sent == size else 'copying', source.name)
                 finally:
                     if process.poll() is None:
                         process.kill()
@@ -659,6 +663,8 @@ def send_dropbox_upload(engine, inp, source, modified, size, remote, config):
             server.shutdown()
             worker.join()
         engine.bytes_done = previous + sent
+        if process.returncode:
+            return upload_rejection(diagnostic.decode('utf-8', errors='replace'))
 
 
 def retain_interrupted_dropbox_upload(engine, job, index, relative, target, saved, get_receipt, original, size):
@@ -894,14 +900,16 @@ def upload_dropbox_staging(engine, job, index, relative, source, target, info, s
             with snapshot.open('w', encoding='utf-8') as stream:
                 settings.write(stream)
             engine.check_cancel()
-            send_dropbox_upload(engine, inp, source, modified, info.st_size,
-                                remote_for(profile, remote_path), snapshot)
+            rejection = send_dropbox_upload(engine, inp, source, modified, info.st_size,
+                                            remote_for(profile, remote_path), snapshot)
         receipt = get_receipt(target)
         if (signature(source.lstat()) != signature(info) or source_identity(source) != identity
                 or (check_change_time and file_change_time(inp.fileno()) != changed)):
             raise SourceChangedSincePause(source)
     if onedrive_cache:
         onedrive_cache[1]()
+    if receipt is None and rejection is not None:
+        raise rejection
     if receipt is None or receipt['checksum'] != expected['checksum'] or receipt['version'][2] != info.st_size:
         raise SafetyError(mismatch)
     reported_time = receipt['version'][3]

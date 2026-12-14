@@ -723,7 +723,8 @@ def test_replace_and_undo_keep_the_existing_windows_name(fixture, queued):
 
 
 @pytest.mark.parametrize('payload', [b'', b'Dropbox contents'])
-def test_dropbox_upload_passes_original_time_to_rclone(fixture, monkeypatch, tmp_path, payload):
+@pytest.mark.parametrize('failure', [None, 'HTTP error 507: Insufficient Storage', 'HTTP error 403: Forbidden'])
+def test_dropbox_upload_passes_original_time_to_rclone(fixture, monkeypatch, tmp_path, payload, failure):
     from io import BytesIO
     import subprocess
     import sys
@@ -744,13 +745,20 @@ def test_dropbox_upload_passes_original_time_to_rclone(fixture, monkeypatch, tmp
             'import pathlib, sys, urllib.request; '
             'response = urllib.request.urlopen(sys.argv[1]); '
             'assert response.headers["Last-Modified"] == "Thu, 08 Oct 2026 11:12:13 GMT"; '
-            'pathlib.Path(sys.argv[2]).write_bytes(response.read())'
+            'pathlib.Path(sys.argv[2]).write_bytes(response.read()); '
+            'assert sys.argv[3] == "success" or sys.stderr.write(sys.argv[3] + ": private payload"); '
+            'raise SystemExit(sys.argv[3] != "success")'
         )
-        return real_popen([sys.executable, '-c', child, url, str(expected)], **kwargs)
+        return real_popen([sys.executable, '-c', child, url, str(expected), failure or 'success'], **kwargs)
 
     monkeypatch.setattr(subprocess, 'Popen', consume)
-    send_dropbox_upload(engine, BytesIO(payload), source / 'sample.bin', 1791457933,
-                        len(payload), 'dropbox:private/payload', tmp_path / 'test.conf')
+    result = send_dropbox_upload(engine, BytesIO(payload), source / 'sample.bin', 1791457933,
+                                 len(payload), 'dropbox:private/payload', tmp_path / 'test.conf')
+    if failure:
+        assert ('Cloud storage is full' if '507' in failure else 'Cloud access denied') in str(result)
+        assert 'private payload' not in str(result)
+    else:
+        assert result is None
     assert expected.read_bytes() == payload
     assert engine.bytes_done == len(payload)
 

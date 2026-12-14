@@ -2825,8 +2825,14 @@ class MainWindow(QMainWindow):
         position = self.history_list.horizontalScrollBar().value()
         self.history_list.clear()
         self.history_cards.clear()
-        self.history_operations = {operation['id']: operation for operation in self.engine.history}
-        for operation in reversed(self.engine.history):
+        operations = list(self.engine.history)
+        if os.name == 'nt' and not self.engine.transfers.error:
+            from .history_ui import failed_upload_history
+
+            operations.extend(failed_upload_history(self.engine.transfers.jobs()))
+            operations.sort(key=lambda operation: operation['time'])
+        self.history_operations = {operation['id']: operation for operation in operations}
+        for operation in reversed(operations):
             item = QListWidgetItem()
             item.setData(Qt.UserRole, operation['id'])
             item.setSizeHint(QSize(350, 220))

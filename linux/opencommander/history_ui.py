@@ -39,6 +39,22 @@ def describe_undo_conflict(details, german=True):
     return text[0 if german else 1] + ('\n' + path if isinstance(path, str) else '')
 
 
+def failed_upload_history(jobs):
+    from .cloud_listing import _CLOUD_ACCESS_DENIED, _CLOUD_STORAGE_FULL
+
+    for job in jobs:
+        failure = job.get('last_error')
+        if job['status'] != 'blocked' or failure not in (_CLOUD_STORAGE_FULL, _CLOUD_ACCESS_DENIED):
+            continue
+        records = [
+            {'source': root['source'], 'destination': root['target'], 'kind': 'copy'}
+            for root in job.get('roots') or () if root['status'] == 'copying'
+        ]
+        if records:
+            yield {'id': 'upload-failed-' + job['id'], 'label': 'move' if job['move'] else 'copy',
+                   'time': job['created'], 'records': records, 'error': failure, 'upload_failed': True}
+
+
 def describe(operation, german=True):
     lines = []
     if operation.get('inputs'):
@@ -62,7 +78,8 @@ def describe(operation, german=True):
                          else 'Partially undone; restoration still pending.')
         lines.append('')
     if operation.get('error'):
-        lines.append(('Fehler: ' if german else 'Error: ') + operation['error'])
+        lines.append(('Fehler: ' if german else 'Error: ') +
+                     describe_transfer_failure(operation['error'], german=german))
     if undo_error := describe_undo_conflict(operation.get('undo_error'), german):
         lines.append(undo_error)
     if operation.get('provider_sync_unverified'):
@@ -117,6 +134,8 @@ class HistoryCard(QWidget):
             status = main.tr_key('undo_unavailable')
         if operation.get('retained_copy'):
             status = 'Kopie aufbewahrt' if de else 'Copy retained'
+        if operation.get('upload_failed'):
+            status = 'Upload gestoppt' if de else 'Upload stopped'
         if operation.get('paused'):
             status = 'Pausiert · Abschlussprüfung ausstehend' if de else 'Paused · final verification pending'
         if operation.get('undone'):
@@ -124,6 +143,10 @@ class HistoryCard(QWidget):
         state = QLabel(f'{len(records)} ' + (('Eintrag' if len(records) == 1 else 'Einträge') if de else ('entry' if len(records) == 1 else 'entries')) + ' · ' + status)
         state.setWordWrap(True)
         layout.addWidget(state)
+        if operation.get('upload_failed'):
+            message = QLabel(describe_transfer_failure(operation['error'], german=de))
+            message.setWordWrap(True)
+            layout.addWidget(message)
         self.details = QTextEdit()
         self.details.setReadOnly(True)
         self.details.setPlainText(describe(operation, de))
@@ -155,7 +178,7 @@ class HistoryCard(QWidget):
         self.undo_button = QPushButton(main.tr_key('undo'))
         self.undo_button.setToolTip(('Diesen Vorgang rückgängig machen: ' if de else 'Undo this operation: ') + main.tr_key(operation['label']))
         undoable = operation['label'] != 'provider_trash' and not any(
-            operation.get(key) for key in ('undone', 'undo_unavailable', 'paused', 'retained_copy'))
+            operation.get(key) for key in ('undone', 'undo_unavailable', 'paused', 'retained_copy', 'upload_failed'))
         self.undo_button.setEnabled(not main.busy and undoable)
         self.undo_button.setVisible(undoable)
         self.undo_button.clicked.connect(lambda: main.undo(operation['id']))

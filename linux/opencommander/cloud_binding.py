@@ -33,8 +33,8 @@ class CloudBindingChanged(CloudAccountCheckError):
 def describe_transfer_failure(message, *, german):
     if message in (_BINDING_CHANGED, _PREVIOUS_ACCOUNT, ' / '.join(_TRANSFER_ACCOUNT_CHANGED)):
         return _TRANSFER_ACCOUNT_CHANGED[0 if german else 1]
-    from .cloud_listing import _CLOUD_RATE_LIMIT, _CLOUD_STORAGE_FULL
-    if message in (_CLOUD_STORAGE_FULL, _CLOUD_RATE_LIMIT):
+    from .cloud_listing import _CLOUD_ACCESS_DENIED, _CLOUD_RATE_LIMIT, _CLOUD_STORAGE_FULL
+    if message in (_CLOUD_STORAGE_FULL, _CLOUD_ACCESS_DENIED, _CLOUD_RATE_LIMIT):
         return message.split(' / ', 1)[0 if german else 1]
     return message
 
