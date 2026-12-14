@@ -1,0 +1,256 @@
+{
+  "case": "REG-XP-123",
+  "source_commit": "ceedf2e",
+  "package_zip_sha256": "507b4622867875ebffc5d4ff612413555709b10ca308cb8524eae3d25d1ca468",
+  "package_file_count": 749,
+  "comparison_seconds": {
+    "baseline_commit": "546339d",
+    "baseline_all_checkpoints": 71.469,
+    "baseline_history": 290.938,
+    "baseline_after_all_checkpoints": 219.469,
+    "final_all_files_confirmed": 60.656,
+    "final_history": 94.469,
+    "final_after_all_files_confirmed": 33.813,
+    "elapsed_reduction_percent": 67.5
+  },
+  "intermediate_build": {
+    "commit": "dda22e7",
+    "first_attempt": "Published. Blocked while comparing full Graph metadata between inventory reads.",
+    "retry": "A single click on Continue yielded one history entry and all 32 provider SHA-256 values.",
+    "history_elapsed_including_retry": 230.797,
+    "cleaned": true
+  },
+  "final_run": {
+    "case": "REG-XP-123",
+    "mode": "finish",
+    "exe_sha256": "7b91ba24b52acaa1041f570b17a3e493956b96807c6ca2c991940d2c9c45ac13",
+    "phases": {
+      "seconds_to_first_confirmed_checkpoint": 5.047,
+      "seconds_to_completed_history": 94.469,
+      "confirmed_checkpoints_over_time": [
+        [
+          0.531,
+          0
+        ],
+        [
+          5.047,
+          1
+        ],
+        [
+          7.297,
+          2
+        ],
+        [
+          9.547,
+          3
+        ],
+        [
+          11.047,
+          4
+        ],
+        [
+          14.063,
+          5
+        ],
+        [
+          15.563,
+          6
+        ],
+        [
+          17.813,
+          7
+        ],
+        [
+          19.313,
+          8
+        ],
+        [
+          20.828,
+          9
+        ],
+        [
+          22.328,
+          10
+        ],
+        [
+          23.828,
+          11
+        ],
+        [
+          26.078,
+          12
+        ],
+        [
+          27.578,
+          13
+        ],
+        [
+          29.094,
+          14
+        ],
+        [
+          31.344,
+          15
+        ],
+        [
+          32.094,
+          16
+        ],
+        [
+          33.594,
+          17
+        ],
+        [
+          35.094,
+          18
+        ],
+        [
+          37.359,
+          19
+        ],
+        [
+          38.859,
+          20
+        ],
+        [
+          40.359,
+          21
+        ],
+        [
+          42.609,
+          22
+        ],
+        [
+          44.125,
+          23
+        ],
+        [
+          44.875,
+          24
+        ],
+        [
+          47.875,
+          25
+        ],
+        [
+          49.375,
+          26
+        ],
+        [
+          50.875,
+          27
+        ],
+        [
+          53.891,
+          28
+        ],
+        [
+          54.641,
+          29
+        ],
+        [
+          56.891,
+          30
+        ],
+        [
+          58.391,
+          31
+        ],
+        [
+          60.656,
+          32
+        ]
+      ],
+      "one_visible_history_receipt": true,
+      "verified_provider_files": 32,
+      "verified_provider_bytes": 17536,
+      "all_provider_sha256_match": true,
+      "thumbnail_rows_rendered": [
+        "QA Gallery 01.png",
+        "QA Gallery 02.png",
+        "QA Gallery 03.png",
+        "QA Gallery 04.png",
+        "QA Gallery 05.png",
+        "QA Gallery 06.png",
+        "QA Gallery 07.png",
+        "QA Gallery 08.png",
+        "QA Gallery 09.png",
+        "QA Gallery 10.png",
+        "QA Gallery 11.png",
+        "QA Gallery 12.png",
+        "QA Gallery 13.png",
+        "QA Gallery 14.png",
+        "QA Gallery 15.png",
+        "QA Gallery 16.png",
+        "QA Gallery 17.png",
+        "QA Gallery 18.png",
+        "QA Gallery 19.png",
+        "QA Gallery 20.png",
+        "QA Gallery 21.png",
+        "QA Gallery 22.png",
+        "QA Gallery 23.png",
+        "QA Gallery 24.png",
+        "QA Gallery 25.png",
+        "QA Gallery 26.png",
+        "QA Gallery 27.png",
+        "QA Gallery 28.png",
+        "QA Gallery 29.png",
+        "QA Gallery 30.png",
+        "QA Gallery 31.png",
+        "QA Gallery 32.png"
+      ],
+      "parent_has_no_stale_image_rows": true,
+      "reopened_gallery": true,
+      "native_undo_verified_recovery_sha256": true,
+      "provider_control_and_source_unchanged": true,
+      "test_window_closed": true,
+      "owned_mount_closed": true,
+      "owned_cloud_objects_removed": true,
+      "saved_cloud_profile_unchanged": true,
+      "mount_named_io_events": 3648,
+      "published_thumbnail_screenshots": {
+        "reg-xp-123-windows-onedrive-gallery-ceedf2e-viewport-top.png": "089df04a34b01516c533fc57d59d64a54906c86f3255dd28a5760547cd9850c2",
+        "reg-xp-123-windows-onedrive-gallery-ceedf2e-viewport-bottom.png": "b08ae96b849ca28c8cec25d2360649dc59a67c835048d2674a24727e0f021b4b",
+        "reg-xp-123-windows-onedrive-gallery-ceedf2e-viewport-reopened.png": "8ad88e5dba8bab03c517a778c665df07b05ed375a40ae9ec3eafb747a325812b"
+      }
+    },
+    "fixture_bytes": 17536,
+    "fixture_files": 32,
+    "current_phase": "Undo the verified gallery through the normal Windows shortcut"
+  },
+  "cancel_run": {
+    "case": "REG-XP-123",
+    "mode": "cancel",
+    "exe_sha256": "7b91ba24b52acaa1041f570b17a3e493956b96807c6ca2c991940d2c9c45ac13",
+    "phases": {
+      "partial_provider_files_before_cancel": 3,
+      "partial_provider_bytes_before_cancel": 1644,
+      "confirmed_checkpoint_count_before_cancel": 3,
+      "seconds_until_paused": 23.578,
+      "cancellation_left_no_published_folder_or_private_stage": true,
+      "provider_control_and_source_unchanged": true,
+      "test_window_closed": true,
+      "owned_mount_closed": true,
+      "owned_cloud_objects_removed": true,
+      "saved_cloud_profile_unchanged": true,
+      "mount_named_io_events": 87
+    },
+    "fixture_bytes": 17536,
+    "fixture_files": 32,
+    "current_phase": "Cancel the paused upload and confirm staging and final name are absent"
+  },
+  "automated_checks": {
+    "windows_onedrive": 32,
+    "windows_native_publication_and_io": 26,
+    "expanded_windows_run": {
+      "source_commit": "dda22e7",
+      "passed": 146,
+      "fixture_blocked": 2,
+      "reason": "Creating a symlink returned Windows error 1314 with both the baseline and candidate."
+    },
+    "linux_resumable_copy": {
+      "passed": 68,
+      "platform_skips": 48
+    }
+  }
+}
