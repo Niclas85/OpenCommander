@@ -3285,10 +3285,17 @@ class MainWindow(QMainWindow):
                     if os.name == 'nt':
                         from .provider_mounts import mount_namespace_path
 
-                        available = {row['path'] for row in locations if row.get('mounted') and row.get('path')}
-                        removed = {mount_namespace_path(row['path']) for row in self.integration_locations
-                                   if row.get('mounted') and row.get('path') and row['path'] not in available
-                                   and row.get('kind') in ('USB', 'DVD')}
+                        available = {row['path']: row for row in locations if row.get('mounted') and row.get('path')}
+                        removed = set()
+                        for previous in self.integration_locations:
+                            path = previous.get('path')
+                            if not path or not previous.get('mounted') or previous.get('kind') not in ('USB', 'DVD'):
+                                continue
+                            current = available.get(path)
+                            if (current is None or current.get('kind') != previous['kind']
+                                    or any(key in previous and key in current and previous[key] != current[key]
+                                           for key in ('volume_id', 'media_serial'))):
+                                removed.add(mount_namespace_path(path))
                     self.integration_locations = locations
                     self.local_cloud_places = clouds
                     self.external_cloud_profiles = external

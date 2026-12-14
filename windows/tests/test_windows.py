@@ -1000,14 +1000,15 @@ def test_safe_eject_does_not_treat_access_denied_as_success_or_force_removal(mon
     assert calls == ['Eject']
 
 
-def test_drive_list_omits_empty_safely_ejected_usb_media(monkeypatch):
+@pytest.mark.parametrize('kind', [2, 5])
+def test_drive_list_omits_empty_removable_media(monkeypatch, kind):
     import pywintypes
     import win32api
     import win32file
     from opencommander import windows_devices
     root = Path('D:\\')
     monkeypatch.setattr(windows_native, 'drive_roots', lambda: [root])
-    monkeypatch.setattr(win32file, 'GetDriveType', lambda value: 2)
+    monkeypatch.setattr(win32file, 'GetDriveType', lambda value: kind)
     def no_media(value):
         raise pywintypes.error(21, 'GetVolumeInformation', 'no media')
     monkeypatch.setattr(win32api, 'GetVolumeInformation', no_media)
@@ -1041,7 +1042,7 @@ def test_removable_place_keeps_saved_position_under_a_different_letter(window, m
     monkeypatch.setattr(windows_native, 'drive_roots', lambda: list(inventory))
     monkeypatch.setattr(win32file, 'GetDriveType', lambda root: 2)
     monkeypatch.setattr(win32file, 'GetVolumeNameForVolumeMountPoint', lambda root: inventory[Path(root)])
-    monkeypatch.setattr(win32api, 'GetVolumeInformation', lambda root: ('Fixture',))
+    monkeypatch.setattr(win32api, 'GetVolumeInformation', lambda root: ('Fixture', 1, 255, 0, 'exFAT'))
     monkeypatch.setattr(windows_devices, 'locations', lambda: [])
 
     def places(devices):

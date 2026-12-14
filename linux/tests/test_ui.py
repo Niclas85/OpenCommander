@@ -3764,11 +3764,14 @@ def test_external_drive_survives_failed_desktop_scan(window, app, monkeypatch):
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows removable-volume discovery')
-@pytest.mark.parametrize('kind, language, message', [
-    ('USB', 'de', 'Datenträger entfernt.'),
-    ('DVD', 'en', 'Drive removed.'),
+@pytest.mark.parametrize('kind, language, message, replacement', [
+    ('USB', 'de', 'Datenträger entfernt.', None),
+    ('DVD', 'en', 'Drive removed.', None),
+    ('USB', 'en', 'Drive removed.', {'volume_id': 'new-volume'}),
+    ('DVD', 'de', 'Datenträger entfernt.', {'media_serial': 200}),
 ])
-def test_removed_windows_volume_restores_only_the_affected_pane(window, app, monkeypatch, tmp_path, kind, language, message):
+def test_removed_windows_volume_restores_only_the_affected_pane(window, app, monkeypatch, tmp_path, kind, language,
+                                                              message, replacement):
     from opencommander import external_cloud, integrations
 
     window.integration_timer.stop()
@@ -3782,16 +3785,18 @@ def test_removed_windows_volume_restores_only_the_affected_pane(window, app, mon
     sibling.mkdir()
     left.navigate(volume)
     right.navigate(sibling)
-    window.integration_locations = [
-        dict(id=str(volume), path=str(volume), name='QA test drive', mounted=True, kind=kind),
-    ]
-    monkeypatch.setattr(integrations, 'invoke', lambda **kwargs: [])
+    location = dict(id=str(volume), path=str(volume), name='QA test drive', mounted=True, kind=kind, media_serial=100)
+    if kind == 'USB':
+        location['volume_id'] = 'original-volume'
+    window.integration_locations = [location]
+    inventory = [dict(location, **replacement)] if replacement else []
+    monkeypatch.setattr(integrations, 'invoke', lambda **kwargs: inventory)
     monkeypatch.setattr(external_cloud, 'discover', lambda: [])
 
     window.scan_integrations()
     wait(app, lambda: not window.integration_scanning)
 
-    assert not window.integration_locations
+    assert window.integration_locations == inventory
     assert left.directory == previous
     assert right.directory == sibling
     assert window.active is right

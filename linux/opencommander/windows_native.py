@@ -741,18 +741,23 @@ def locations():
     for root in drive_roots():
         kind = win32file.GetDriveType(str(root))
         name = str(root)
+        serial = None
         # Network enumeration must not wait for disconnected servers.
         if kind in (2, 3, 5):
             try:
-                label = win32api.GetVolumeInformation(str(root))[0]
+                volume = win32api.GetVolumeInformation(str(root))
+                label = volume[0]
+                serial = volume[1]
                 if label:
                     name = f'{label} ({root.drive})'
             except (OSError, pywintypes.error) as error:
-                if kind == 2 and getattr(error, 'winerror', None) in _REMOVED_MEDIA_ERRORS:
-                    continue  # Safe-ejected USB controllers can retain an empty drive letter.
+                if kind in (2, 5) and getattr(error, 'winerror', None) in _REMOVED_MEDIA_ERRORS:
+                    continue  # The device may retain a drive letter after the medium is removed.
         row = dict(id=str(root), path=str(root), name=name, mounted=True,
                    eject=kind in (2, 5), unmount=kind == 4,
                    kind={2: 'USB', 4: 'Network', 5: 'DVD'}.get(kind, 'Drive'))
+        if kind in (2, 5) and serial is not None:
+            row['media_serial'] = serial
         if kind == 2:
             try:
                 row['volume_id'] = win32file.GetVolumeNameForVolumeMountPoint(str(root)).casefold()
