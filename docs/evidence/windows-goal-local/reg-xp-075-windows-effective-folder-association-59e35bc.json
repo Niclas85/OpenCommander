@@ -1,0 +1,40 @@
+{
+  "case": "REG-XP-075",
+  "product_commit": "59e35bc",
+  "release_exe_sha256": "d8cfb8d37389f2077e2b5b82db8ae97b0531c47343ee6e04e58dd4011fb2defa",
+  "adapter_exe_sha256": "e9617c991bb997e3a1540805d06932a50b63b1ca38aa747255246e72d9259b52",
+  "scenarios": {
+    "mismatch": {
+      "message": "Windows did not confirm OpenCommander as the default for folders. Check the folder association and try again.",
+      "previous_verb_restored": true,
+      "needs_retry": true,
+      "native_query_still_points_to_explorer": true,
+      "test_classes_removed": true,
+      "test_windows_closed": true
+    },
+    "match": {
+      "message": "Windows confirmed OpenCommander as the default for folders.",
+      "effective_command_received_directory_argument": true,
+      "fixture_visible": true,
+      "actual_folder_path_matched": true,
+      "previous_verb_kept_for_uninstall": true,
+      "test_classes_removed": true,
+      "test_windows_closed": true
+    }
+  },
+  "original_package_decline_kept_user_association": true,
+  "original_package_test_window_closed": true,
+  "original_user_associations_unchanged": true,
+  "zip_sha256": "aa5b45e913e97e2439c84cd9460b191857c68b2b7e4ce09ac931f103d369071a",
+  "test_scope": "Native shell lookup and ShellExecuteEx through private test classes. The ordinary Directory association was observed only. The unmodified app opt-out was also tested.",
+  "component_tests": {
+    "Windows passed": 5,
+    "Ubuntu passed": 3,
+    "Ubuntu skipped": 2
+  },
+  "screenshots": {
+    "mismatch-warning": "reg-xp-075-windows-effective-folder-association-59e35bc-mismatch-warning.png",
+    "match-status": "reg-xp-075-windows-effective-folder-association-59e35bc-match-status.png",
+    "shell-delivery": "reg-xp-075-windows-effective-folder-association-59e35bc-shell-delivery.png"
+  }
+}
