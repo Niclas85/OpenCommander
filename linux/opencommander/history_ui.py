@@ -115,6 +115,8 @@ class HistoryCard(QWidget):
             status += ' · Cloud-Sync unbestätigt' if de else ' · Cloud sync unverified'
         if operation.get('undo_unavailable'):
             status = main.tr_key('undo_unavailable')
+        if operation.get('retained_copy'):
+            status = 'Kopie aufbewahrt' if de else 'Copy retained'
         if operation.get('paused'):
             status = 'Pausiert · Abschlussprüfung ausstehend' if de else 'Paused · final verification pending'
         if operation.get('undone'):
@@ -153,7 +155,7 @@ class HistoryCard(QWidget):
         self.undo_button = QPushButton(main.tr_key('undo'))
         self.undo_button.setToolTip(('Diesen Vorgang rückgängig machen: ' if de else 'Undo this operation: ') + main.tr_key(operation['label']))
         undoable = operation['label'] != 'provider_trash' and not any(
-            operation.get(key) for key in ('undone', 'undo_unavailable', 'paused'))
+            operation.get(key) for key in ('undone', 'undo_unavailable', 'paused', 'retained_copy'))
         self.undo_button.setEnabled(not main.busy and undoable)
         self.undo_button.setVisible(undoable)
         self.undo_button.clicked.connect(lambda: main.undo(operation['id']))

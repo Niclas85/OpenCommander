@@ -887,7 +887,8 @@ class FileEngine:
 
     def latest_undoable(self):
         latest = next((operation for operation in reversed(self.history)
-                       if operation['label'] != 'provider_trash' and not operation.get('undone')), None)
+                       if operation['label'] != 'provider_trash' and not operation.get('undone')
+                       and not operation.get('retained_copy')), None)
         if latest is not None and not latest.get('undo_unavailable'):
             return latest
 
@@ -1450,7 +1451,7 @@ class FileEngine:
         if not self.history:
             return
         operation = next(op for op in self.history if op['id'] == operation_id) if operation_id else self.latest_undoable()
-        if operation is None or operation.get('undone') or operation.get('undo_unavailable'):
+        if operation is None or any(operation.get(key) for key in ('undone', 'undo_unavailable', 'retained_copy')):
             return
         if operation['label'] == 'provider_trash':
             raise SafetyError('Beim Anbieter wiederherstellen / Restore using the provider trash')
@@ -1464,15 +1465,38 @@ class FileEngine:
                 self._save()
             raise
         with self.history_lock:
-            saved_routes = operation.pop('undo_history_records', None)
-            if saved_routes is not None or 'provider_move_profiles' in operation:
-                if saved_routes is not None:
-                    operation['records'] = saved_routes
-                operation['undone'] = True
-                operation.pop('undo_error', None)
-            else:
+            saved_routes = operation.get('undo_history_records')
+            provider_move = 'provider_move_profiles' in operation
+            if saved_routes is None and not provider_move:
                 self.history.remove(operation)
-            self._save()
+                self._save()
+                return
+
+            retained = []
+            if provider_move:
+                retained = [
+                    {'source': record['source'], 'destination': record['recovery'], 'kind': 'copy'}
+                    for record in operation['records']
+                    if record.get('provider_move_receipt') and record.get('reverted') and record.get('recovery')
+                ]
+            previous = operation.copy()
+            operation.pop('undo_history_records', None)
+            if saved_routes is not None:
+                operation['records'] = saved_routes
+            operation['undone'] = True
+            operation.pop('undo_error', None)
+            if retained:
+                self.history.append({'id': uuid.uuid4().hex, 'label': 'copy', 'time': time.time(),
+                                     'records': retained, 'retained_copy': True})
+            try:
+                self._save()
+            except Exception:
+                # Keep the completed recovery checkpoint for a retry of the single history update.
+                if retained:
+                    self.history.pop()
+                operation.clear()
+                operation.update(previous)
+                raise
 
     def _undo_smb_trash(self, operation, share):
         from .provider_mounts import mount_namespace_path

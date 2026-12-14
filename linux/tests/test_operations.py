@@ -265,6 +265,50 @@ def test_cloud_download_replacement_undo_requires_original_provider_id_and_recov
 
 
 
+def test_undo_retains_cloud_copy_in_history_once_without_blocking_older_undo(fixture, monkeypatch):
+    engine, left, right = fixture
+    older = engine.begin('copy')
+    engine.record(older, left / 'previous', write(right / 'previous'), 'copy')
+    engine.finish(older)
+
+    move = engine.begin('move')
+    source, target = left / 'file', right / 'file'
+    recovery = right / '.OpenCommanderUndo-test' / 'file'
+    routes = [dict(source=str(source), destination=str(target), kind='move')]
+    move['provider_move_profiles'] = [{'kind': 'dropbox'}, {'kind': 'drive'}]
+    move['undo_history_records'] = routes
+    move['records'] = [dict(routes[0], provider_move_receipt={'backup': {}}, reverted=True, recovery=str(recovery))]
+    engine.finish(move)
+
+    # Start with a persisted checkpoint after the provider renames, before the history commit.
+    reopened = FileEngine(engine.state_dir)
+    monkeypatch.setattr(reopened, '_undo_records', lambda operation: None)
+    save = reopened._save
+
+    def save_failed():
+        raise OSError('history write failed')
+
+    monkeypatch.setattr(reopened, '_save', save_failed)
+    with pytest.raises(OSError, match='history write failed'):
+        reopened.undo(move['id'])
+    assert len(reopened.history) == 2
+    assert not reopened.history[-1].get('undone')
+    assert reopened.history[-1]['records'][0]['recovery'] == str(recovery)
+
+    monkeypatch.setattr(reopened, '_save', save)
+    reopened.undo(move['id'])
+    result = FileEngine(engine.state_dir)
+    _, completed, retained = result.history
+    assert completed['undone'] and completed['records'] == routes
+    assert retained['label'] == 'copy' and retained['retained_copy']
+    assert retained['records'] == [dict(source=str(source), destination=str(recovery), kind='copy')]
+    assert result.latest_undoable()['id'] == older['id']
+
+    result.undo(move['id'])
+    result.undo(retained['id'])
+    assert FileEngine(engine.state_dir).history == result.history
+
+
 def test_move_and_undo(fixture):
     engine, left, right = fixture
     source = write(left / 'a')
