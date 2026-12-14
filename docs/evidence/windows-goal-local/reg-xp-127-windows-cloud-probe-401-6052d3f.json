@@ -1,0 +1,136 @@
+{
+  "case": "REG-XP-127",
+  "platform": "Windows 0.3.25rc13 x64",
+  "commit": "6052d3f52d5efff4f82e73e924afc4d67cdf377a",
+  "status": "passed",
+  "expected": "After a rejected probe for a renewable profile, attempt one token renewal in a separate draft, perform a second metadata check, and show applicable sign-in action if it is rejected again.",
+  "baseline": "All six provider/response combinations stopped at the first HTTP 401.",
+  "native_package": {
+    "exe_sha256": "1e02f3c77b8d25136e7f77658f5b3fe660418489a3eac7e7e218b7e7cfce4a19",
+    "scope": "Unmodified Windows EXE, native private configuration import, real rclone and a local synthetic OneDrive endpoint",
+    "passed": true,
+    "wire_events": [
+      {
+        "action": "read",
+        "path": "/v2.0/drives/qa-drive/root",
+        "renewed": false
+      },
+      {
+        "action": "renew",
+        "synthetic_request_ok": true
+      },
+      {
+        "action": "read",
+        "path": "/v2.0/drives/qa-drive/root",
+        "renewed": true
+      }
+    ],
+    "copy_of_source_untouched": true,
+    "rejected_profile_saved": false,
+    "error": "Cloud-Anmeldung abgelaufen oder ungÃ¼ltig. Unter Einstellungen â†’ Online-Orte erneut anmelden. / Sign in again",
+    "windows_closed": true
+  },
+  "package": {
+    "commit": "6052d3f",
+    "files": 683,
+    "zip_sha256": "b7a8924178fbaacfa7b8b71a2b449bc3b30c9cc26cdc21d7bff6e1942453104b",
+    "zip_bytes": 115479709,
+    "exe_sha256": "1e02f3c77b8d25136e7f77658f5b3fe660418489a3eac7e7e218b7e7cfce4a19",
+    "manifest_sha256": "14088bd3f33510fabbe338039c5b1e8d44138be49efedac8b4c67fbd037a39f8"
+  },
+  "one_drive_backend_countercheck": [
+    {
+      "reject_renewed": true,
+      "events": [
+        {
+          "action": "read",
+          "path": "/v2.0/drives/qa-drive/root",
+          "renewed": false
+        },
+        {
+          "action": "renew",
+          "synthetic_request_ok": true
+        },
+        {
+          "action": "read",
+          "path": "/v2.0/drives/qa-drive/root",
+          "renewed": true
+        }
+      ],
+      "sanitized_error": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again",
+      "draft_retained_if_rejected": true
+    },
+    {
+      "reject_renewed": false,
+      "events": [
+        {
+          "action": "read",
+          "path": "/v2.0/drives/qa-drive/root",
+          "renewed": false
+        },
+        {
+          "action": "renew",
+          "synthetic_request_ok": true
+        },
+        {
+          "action": "read",
+          "path": "/v2.0/drives/qa-drive/root",
+          "renewed": true
+        },
+        {
+          "action": "read",
+          "path": "/v2.0/drives/qa-drive/items/qa-root/children",
+          "renewed": true
+        }
+      ],
+      "sanitized_error": null,
+      "draft_retained_if_rejected": false
+    }
+  ],
+  "windows_ui_fixtures": "Google Drive, Dropbox and OneDrive each tested with two rejections and with successful renewal. The preserved connection list and the other saved configuration were checked. A rejected draft published no file listing and did not alter the saved profile. The Google-specific re-authentication message and the action for the affected profile were confirmed.",
+  "targeted": {
+    "windows_before": {
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "skipped": 0,
+      "path": "../../../build/qa-cloud-storage-401/before.xml",
+      "sha256": "953c28d673e37d8356676e7746f2d5d607212d1b7c892e8d0ffb4b8836bc1c73"
+    },
+    "windows_after": {
+      "tests": 119,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "path": "../../../build/qa-cloud-storage-401/after.xml",
+      "sha256": "61520e06ee05c98b025b7677faa18892a9670defb179388249b5ff4a8681e752"
+    },
+    "linux_after": {
+      "tests": 106,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 8,
+      "path": "../../../build/qa-cloud-storage-401/linux-after.xml",
+      "sha256": "fcf94317f80b2351cc2dfbfe2c42589d97411a806f076350735eefd7785b3264"
+    }
+  },
+  "native_evidence": [
+    {
+      "path": "../../../build/qa-cloud-storage-401/native-rejected.png",
+      "sha256": "50b82e8ce598f52eaa36eab1bc13074b3d7a560ca317387df1a1c0a9c07c2f83"
+    },
+    {
+      "path": "../../../build/qa-cloud-storage-401/native-rejected.json",
+      "sha256": "fa3083554d92354a310bc95d34cbe187210a17886e1fa7b13954204192d7350a"
+    },
+    {
+      "path": "../../../build/qa-cloud-storage-401/native-exe-proof.json",
+      "sha256": "fda8075aa141d9c77f712317e7d9b2faa566403e2d2284b05b5472004543874e"
+    },
+    {
+      "path": "../../../build/qa-cloud-storage-401/rclone-wire-proof.json",
+      "sha256": "213cfb1d81bd0628851579a8ecffc2f4c4e1f2a7d7489aacbaaa609d7571cca5"
+    }
+  ],
+  "remaining": "The OneDrive transport replay used a local Graph-style endpoint. Dropbox and Google Drive were tested through controlled responses. Live revocation of dedicated accounts belongs to CLOUD-05 and remains open."
+}
