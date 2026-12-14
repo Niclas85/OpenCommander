@@ -1241,6 +1241,7 @@ def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, m
     from opencommander import ui
     from PySide6.QtCore import QPoint
     before = len(window.engine.transfers.jobs())
+    previous_status = window.status.text()
     captured = []
     class Drag:
         def __init__(self, source): pass
@@ -1252,6 +1253,10 @@ def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, m
         def exec(self, action):
             captured.extend(self.mime.urls())
             assert action == Qt.CopyAction
+            if os.name == 'nt':
+                assert window.status.text() == window.tr_key('windows_drag_handoff')
+            else:
+                assert window.status.text() == previous_status
             event = QDropEvent(QPointF(20, 150), action, self.mime, Qt.LeftButton, Qt.NoModifier)
             window.panes[1].table.dropEvent(event)
             assert event.isAccepted()
@@ -1265,6 +1270,7 @@ def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, m
     wait(app, lambda: not window.busy)
     assert captured and captured[0].toLocalFile().endswith('Grüße.txt')
     assert drag.finished and window.native_file_drag is None
+    assert window.status.text() != window.tr_key('windows_drag_handoff')
     assert (window.panes[1].directory / 'Grüße.txt').exists()
     assert (window.panes[0].directory / 'Grüße.txt').exists()
 

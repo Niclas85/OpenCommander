@@ -327,11 +327,19 @@ class FileTable(QTableView):
         drag.setDragCursor(cursor, Qt.MoveAction)
         drag.setDragCursor(blocked_cursor, Qt.IgnoreAction)
         state = dict(paths=tuple(paths), directory=None)
-        self.pane.main.native_file_drag = state
+        main = self.pane.main
+        main.native_file_drag = state
+        handoff_message = main.tr_key('windows_drag_handoff') if os.name == 'nt' else None
+        previous_status = main.status.text()
+        if handoff_message:
+            main.status.setText(handoff_message)
+            main.status.repaint()
         try:
             result = drag.exec(Qt.CopyAction)
         finally:
-            self.pane.main.native_file_drag = None
+            main.native_file_drag = None
+            if handoff_message and main.status.text() == handoff_message:
+                main.status.setText(previous_status)
             drag.deleteLater()
         if result == Qt.CopyAction and state['directory'] is not None:
             if reenter:
