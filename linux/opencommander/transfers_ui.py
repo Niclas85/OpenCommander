@@ -830,10 +830,12 @@ class TransferOverview(QWidget):
             self.restore_unverified_cards({job['id'] for job in jobs})
         for job in jobs:
             if automatic and job['status'] == 'running':
-                progress = interrupted_onedrive_progress(w.engine.transfers, job)
+                progress = (job.get('windows_download_progress')
+                            or interrupted_onedrive_progress(w.engine.transfers, job))
                 if progress is not None:
                     job['progress'] = progress
-                if (progress is not None or interrupted_cloud_mkdir(w.engine.transfers, job)
+                if (progress is not None or 'windows_download_progress' in job
+                        or interrupted_cloud_mkdir(w.engine.transfers, job)
                         or interrupted_dropbox_staging(w.engine.transfers, job)
                         or completed_provider_move(w.engine, job) or interrupted_cloud_publication(job)):
                     job.update(status='paused', manual_pause=True)

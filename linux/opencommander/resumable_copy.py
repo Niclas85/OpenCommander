@@ -330,6 +330,21 @@ def verify_saved_file(engine, target, size, expected):
         engine.report_transfer('resuming', target.name)
 
 
+def save_download_progress(engine, job):
+    """Persist confirmed output separately from staging files still to be rechecked."""
+    metrics = engine.transfer_metrics
+    previous = job['windows_download_progress']
+    progress = dict(phase='copying', name='', has_directories=True, provider_directory=True,
+                    bytes_total=metrics['bytes_total'], files_total=metrics['files_total'])
+    for unit in ('bytes', 'files'):
+        done = unit + '_done'
+        verified = metrics[done] - metrics[f'resume_{unit}_total'] + metrics[f'resume_{unit}_checked']
+        progress[done] = max(previous.get(done, 0), verified)
+    if progress != previous:
+        job['windows_download_progress'] = progress
+        engine.transfers.save(job)
+
+
 def interrupted_onedrive_progress(store, job):
     """Report durable target checkpoints without opening the cloud or target."""
     roots = job.get('roots')
@@ -1108,6 +1123,8 @@ def copy_file(engine, source, target):
         else:
             engine.transfer_metrics['files_done'] += 1
         engine.report_transfer('resuming' if credited else 'copying', source.name)
+        if 'windows_download_progress' in job:
+            save_download_progress(engine, job)
 
 
 def sync_copied_file(engine, descriptor, target):
@@ -1913,6 +1930,10 @@ def transfer(engine, identifier):
         has_directories = job.get('has_directories', any(root['files'] > 1 for root in job['roots']))
         provider_directory = has_directories and any(
             managed(path) or provider_mount(path) is not None for path in (directory, *sources))
+        if (os.name == 'nt' and has_directories and not move and not job.get('provider_sync_unverified')
+                and (job.get('drive_copy_selections') or job.get('dropbox_source_selections'))
+                and not (managed(directory) or provider_mount(directory) is not None)):
+            job.setdefault('windows_download_progress', {})
         engine.transfer_metrics = dict(phase='copying', name='', bytes_done=0,
             bytes_resumed=0, files_resumed=0,
             has_directories=has_directories, provider_directory=provider_directory,
