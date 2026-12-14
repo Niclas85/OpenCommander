@@ -147,3 +147,28 @@ def test_all_cloud_backends_error_recovery_and_cancellation(tmp_path, monkeypatc
     cancel = threading.Event(); cancel.set()
     with pytest.raises(RuntimeError, match='Cancelled'):
         online_ui.list_cloud(main, profile, root, cancel)
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows WinFsp process association')
+def test_windows_external_mount_requires_an_unambiguous_process(tmp_path, monkeypatch):
+    from opencommander import windows_mounts
+
+    root = tmp_path / 'Active Mount'
+    config = tmp_path / 'rclone.conf'
+    config.write_text('[cloud]\ntype = onedrive\n[other]\ntype = local\n', encoding='utf-8')
+    second = str(root.with_name('active mount'))
+    cloud = (None, ['rclone.exe', '--config', str(config), 'mount', 'cloud:', str(root)], 'cloud:', root)
+    other = (None, ['rclone.exe', '--config', str(config), 'mount', 'other:', second], 'other:', Path(second))
+    running = [cloud, other]
+    monkeypatch.setattr(windows_mounts, 'processes', lambda: running[:])
+    monkeypatch.setattr(windows_mounts, '_known_roots', set())
+    monkeypatch.setattr(windows_mounts, '_pcloud_webdav_roots', frozenset())
+    monkeypatch.setattr(provider_mounts, '_roots', set())
+    monkeypatch.setattr(Path, 'is_junction', lambda path: path == root)
+
+    assert external_cloud.discover() == []
+    assert root in provider_mounts._roots
+    running[:] = [cloud]
+    profiles = external_cloud.discover()
+    assert len(profiles) == 1
+    assert profiles[0]['kind'] == 'onedrive'
+    assert profiles[0]['mount_root'] == str(root)

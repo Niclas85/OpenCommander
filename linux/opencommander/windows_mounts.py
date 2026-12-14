@@ -1,4 +1,5 @@
 """WinFsp/rclone mounts with authenticated graceful shutdown and discovery."""
+from collections import Counter
 import configparser
 import hashlib
 import json
@@ -389,10 +390,14 @@ def discover():
     result = []
     pcloud_webdav = set()
     running = processes()
-    alive = {root for _, _, _, root in running}
-    _roots.difference_update(_known_roots - alive)
-    _known_roots.intersection_update(alive)
+    claims = Counter(root for _, _, _, root in running)
+    _roots.difference_update(_known_roots - claims.keys())
+    _known_roots.intersection_update(claims)
     for _, args, remote, root in register_live_mounts(running):
+        # A second rclone can claim this path while its mount is still starting.
+        # Keep the filesystem registered, but require one owner for provider actions.
+        if claims[root] != 1:
+            continue
         if any(arg.split('=')[0] in {'--drive-root-folder-id', '--drive-shared-with-me', '--drive-team-drive',
                                     '--onedrive-drive-id', '--onedrive-root-folder-id'} for arg in args):
             continue
