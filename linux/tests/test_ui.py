@@ -5935,13 +5935,17 @@ def test_independent_windows_folder_tabs_restore_after_restart(window, app):
 
     left, right = window.panes
     root = left.directory
-    first, second = root / 'First', root / 'Second'
+    first, second = root / 'R&D 日本', root / 'Ops && QA 100%'
     first.mkdir()
     second.mkdir()
     left.navigate(first)
+    assert left.tab_bar.tabText(0) == 'R&&D 日本'
+    assert left.tab_bar.tabToolTip(0) == str(first)
     left.add_tab_button.click()
     assert (left.tab_bar.count(), left.tab_bar.currentIndex()) == (2, 1)
     left.navigate(second)
+    assert left.tab_bar.tabText(1) == 'Ops &&&& QA 100%'
+    assert left.tab_bar.tabToolTip(1) == str(second)
     left.tab_bar.setCurrentIndex(0)
     assert left.directory == first
     left.travel(-1)
@@ -5958,11 +5962,21 @@ def test_independent_windows_folder_tabs_restore_after_restart(window, app):
         pane = restored.panes[0]
         assert (pane.tab_bar.count(), pane.tab_bar.currentIndex()) == (2, 1)
         assert pane.directory == second
+        assert [pane.tab_bar.tabText(i) for i in range(2)] == ['R&&D 日本', 'Ops &&&& QA 100%']
         pane.close_tab(0)
         assert pane.tab_bar.count() == 1 and pane.directory == second
         assert restored.panes[1].directory == right.directory
     finally:
         restored.close()
+
+
+def test_place_button_preserves_ampersands_in_its_label(window):
+    from opencommander.places_ui import PlaceButton
+
+    button = PlaceButton(window, 'R&D && QA', 'fixture')
+    assert button.text() == 'R&&D &&&& QA'
+    assert button.accessibleName() == 'R&D && QA'
+    assert button.shortcut().isEmpty()
 
 
 def test_search_dialog_matches_folder_pattern_and_status_controls(window, app):

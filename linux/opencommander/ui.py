@@ -710,7 +710,7 @@ class Pane(QFrame):
 
     def tab_title(self, location):
         directory, archive, _ = location
-        return (archive or directory).name or str(directory)
+        return ((archive or directory).name or str(directory)).replace('&', '&&')
 
     def save_tabs(self):
         data = {'directories': [str(tab.location[0]) for tab in self.tab_sessions], 'selected': self.tab_index}

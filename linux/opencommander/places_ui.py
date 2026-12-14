@@ -52,7 +52,8 @@ def external_place_name(profile, language):
 
 class PlaceButton(QPushButton):
     def __init__(self, main, title, key):
-        super().__init__(title, main)
+        super().__init__(title.replace('&', '&&'), main)
+        self.setAccessibleName(title)
         self.main = main
         self.place_key = key
         self.press_position = None
