@@ -203,9 +203,11 @@ class TransferCard(QFrame):
         # Settled cards need no repeated text/layout work. Active elapsed time
         # only changes once per second; fresh metrics still render at 250 ms.
         discard_pending = has_pending_discard(self.job)
-        verification_pending = self.job.get('discard_pending') in ('provider-folder-publication', 'provider-move-receipt')
+        verification_pending = self.job.get('discard_pending') in (
+            'provider-folder-publication', 'provider-move-receipt', 'smb-cloud-publication')
+        waiting_for_destination = self.state == 'paused' and self.job.get('waiting_for_smb_destination')
         render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by, self.provider_sync_unverified,
-                      discard_pending, verification_pending,
+                      discard_pending, verification_pending, waiting_for_destination,
                       self.minimize.isChecked(), self.metrics, self.previous_elapsed,
                       int(run_elapsed) if self.started is not None else None, directory_wait)
         if getattr(self, '_render_key', None) == render_key:
@@ -249,6 +251,12 @@ class TransferCard(QFrame):
                 state = 'Abbruch ausstehend · Prüfung erforderlich' if de else 'Cancellation pending · verification required'
             else:
                 state = 'Abbruch ausstehend · Bereinigung nötig' if de else 'Cancellation pending · cleanup required'
+        if waiting_for_destination:
+            if discard_pending:
+                state = ('Abbruchprüfung ausstehend · Ziellaufwerk erneut verbinden' if de else
+                         'Cancellation verification pending · reconnect destination drive')
+            else:
+                state = 'Pausiert · Ziellaufwerk erneut verbinden' if de else 'Paused · reconnect destination drive'
         waiting_for_upload = self.state == 'running' and (self.metrics or {}).get('phase') == 'waiting_writeback'
         sync_warning = waiting_for_upload or (self.state == 'complete' and self.provider_sync_unverified)
         style_state = 'sync-unverified' if sync_warning else self.state
@@ -733,7 +741,7 @@ class TransferOverview(QWidget):
         card.last_rate = max(0, card.metrics['bytes_done'] - card.metrics.get('bytes_resumed', 0)) / max(duration, .001) if card.metrics else 0
         card.previous_elapsed += duration
         card.started = None
-        recovered = isinstance(value, dict) and value.get('recovered_provider_move')
+        recovered = isinstance(value, dict) and (value.get('recovered_provider_move') or value.get('retained_copy'))
         if recovered and value.get('retained_copy'):
             card.job = dict(card.job, move=False)
         if saved:

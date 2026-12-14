@@ -121,7 +121,8 @@ def restore_smb_spelling(payload, names, check):
         rename_new(item, item.with_name(spelling))
 
 
-def published_copy_verifier(engine, identifier, index, target, *, original_names=None, smb_streams=None):
+def published_copy_verifier(engine, identifier, index, target, *, original_names=None, smb_streams=None,
+                            check_smb_identity=False):
     checkpoints = engine.transfers.checkpoints(identifier, index)
     smb = is_windows_smb_partial(target)
     normalized = {}
@@ -158,6 +159,8 @@ def published_copy_verifier(engine, identifier, index, target, *, original_names
             else:
                 matches = proof == saved.get('link')
             if matches:
+                if check_smb_identity and stat.S_ISREG(mode):
+                    verify_smb_identity(path, saved)
                 if smb_streams is not None and 'windows_streams' in saved:
                     from .windows_native import verify_named_streams
                     streams = saved['windows_streams']
@@ -1502,7 +1505,35 @@ def unbound_smb_message(path):
             'Start a new transfer and inspect any existing partial copy manually: ' + str(path))
 
 
+class CloudDownloadDestinationMissing(SafetyError):
+    def __init__(self, path):
+        super().__init__('Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / '
+                         f'Reconnect the original SMB share and resume: {path}')
+
+
+def cloud_download_to_mapped_smb(job):
+    if os.name != 'nt' or job.get('move') or job.get('archive') or not job.get('roots'):
+        return False
+    from .cloud_config import CLOUD_PROVIDERS
+
+    destination = next((guard for guard in job['guards'] if guard['path'] == job['directory']), {})
+    mount = destination.get('mount') or {}
+    if mount.get('filesystem') != 'smb' or len(mount.get('root', '')) != 3 or legacy_mapped_share(destination):
+        return False
+    return any(profile['kind'] in CLOUD_PROVIDERS and any(Path(source).is_relative_to(Path(profile['root']))
+               for source in job['sources']) for profile in job['profiles'])
+
+
+def pause_for_missing_cloud_destination(job, error):
+    if not isinstance(error, CloudDownloadDestinationMissing):
+        return False
+    job.update(status='paused', manual_pause=True, waiting_for_smb_destination=True, error=str(error))
+    return True
+
+
 def check_destination_identity(job):
+    if cloud_download_to_mapped_smb(job) and mount_identity(job['directory']) is None:
+        raise CloudDownloadDestinationMissing(job['directory'])
     expected = job.get('destination_identity')
     if expected is None:
         return  # Older jobs only have the mount and staging checks they recorded.
@@ -1855,6 +1886,35 @@ def discard_cloud_staging(engine, job, stage, cancel):
         raise SafetyError('Cloud-Bereinigung noch nicht bestätigt / Cloud cleanup has not been confirmed')
 
 
+def confirm_published_smb_copy(engine, job, index, root, cancel):
+    """Verify the already published data before retaining it after cancellation."""
+    recovery = engine.fork()
+    recovery.cancel = engine.cancel if cancel is None else cancel
+    target = Path(root['target'])
+    if target.parent != Path(job['directory']):
+        raise SafetyError('Invalid copy destination')
+    operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
+    if operation is None:
+        operation_id = job.get('operation') or job['id']
+        operation = dict(id=operation_id, label='copy', time=job['created'], records=[], paused=True)
+        job['operation'] = operation_id
+        engine.transfers.save(job)
+        with engine.history_lock:
+            engine.history.append(operation)
+            engine.history.sort(key=lambda row: row['time'])
+    record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
+    if record and record['snapshot']:
+        if recorded_snapshot(record, target, recovery.check_cancel) != record['snapshot']:
+            raise SafetyError('Veröffentlichte Datei hat sich geändert / Published copy changed: ' + str(target))
+    else:
+        checkpoints = engine.transfers.checkpoints(job['id'], index)
+        streams = {} if any(saved.get('windows_streams') for saved in checkpoints.values()) else None
+        verify = published_copy_verifier(recovery, job['id'], index, target, smb_streams=streams, check_smb_identity=True)
+        recovery.record(operation, Path(root['source']), target, 'copy', root.get('backup'), cancellable=True,
+                        refresh=record, verify_entry=verify, windows_streams=streams)
+    return operation
+
+
 def discard(engine, identifier, *, cancel=None):
     job = engine.transfers.get(identifier)
     if job is None:
@@ -1866,6 +1926,14 @@ def discard(engine, identifier, *, cancel=None):
     cloud_staging = (cloud_copy_directory(job, directory) and rclone_mount(directory) is not None
                      and any(root.get('staging') and root['status'] == 'copying' for root in job.get('roots') or ()))
     try:
+        if cloud_download_to_mapped_smb(job) and any(root['status'] == 'published' for root in job['roots']):
+            job['discard_pending'] = 'smb-cloud-publication'
+            engine.transfers.save(job)
+            with engine.history_lock:
+                operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
+                if operation is not None and not operation.get('paused'):
+                    operation['paused'] = True
+                    engine.save()
         check_dropbox_destination(engine, job, cancel=cancel)
         if cloud_staging:
             job.setdefault('discard_pending', 'cloud-staging')
@@ -1875,7 +1943,9 @@ def discard(engine, identifier, *, cancel=None):
         if cloud_staging and isinstance(error, CloudError) and error.retryable:
             # An unavailable provider is different from a proven replacement folder.
             job.setdefault('discard_pending', 'cloud-staging')
-        job.update(status='blocked', error=str(error))
+        if not pause_for_missing_cloud_destination(job, error):
+            job.pop('waiting_for_smb_destination', None)
+            job.update(status='blocked', error=str(error))
         engine.transfers.save(job)
         raise
 
@@ -1904,14 +1974,19 @@ def _discard(engine, job, *, cancel=None):
         if any(guard['path'] == job['directory'] and legacy_mapped_share(guard) for guard in job['guards']):
             raise SafetyError(unbound_smb_message(job['directory']))
         if not destination_mount_matches(job):
+            if cloud_download_to_mapped_smb(job) and mount_identity(job['directory']) is None:
+                raise CloudDownloadDestinationMissing(job['directory'])
             job.setdefault('discard_pending', 'mount')
             raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
         check_destination_identity(job)
-    for root in job.get('roots') or []:
+    retained = None
+    for index, root in enumerate(job.get('roots') or []):
         if not root.get('staging') or root['status'] == 'done':
             continue
         stage = staging_for(job, root)
-        if root['status'] in ('published', 'renamed'):
+        if job.get('discard_pending') == 'smb-cloud-publication' and root['status'] == 'published':
+            retained = confirm_published_smb_copy(engine, job, index, root, cancel)
+        elif root['status'] in ('published', 'renamed'):
             operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
             if operation is None:
                 operation = engine.begin('copy')
@@ -1940,7 +2015,14 @@ def _discard(engine, job, *, cancel=None):
     if stage is not None:
         shutil.rmtree(stage)
     cleanup_onedrive_cache(engine, job)
+    if retained is not None:
+        with engine.history_lock:
+            retained.pop('paused', None)
+            retained.pop('error', None)
+            engine.save()
     engine.transfers.delete(job['id'])
+    if retained is not None:
+        return {'retained_copy': True}
 
 
 def check_source_identity(job, source):
@@ -1969,6 +2051,7 @@ def transfer(engine, identifier):
             return recovered
         raise Cancelled('Abgebrochen / Cancelled')
     job.pop('discard_pending', None)
+    job.pop('waiting_for_smb_destination', None)
     operation = None
     history_finalization_attempted = False
     keep_saved_progress = False
@@ -2043,6 +2126,9 @@ def transfer(engine, identifier):
             with engine.history_lock:
                 operation.pop('paused', None)
                 operation.pop('error', None)
+        if cloud_download_to_mapped_smb(job):
+            with engine.history_lock:
+                operation['paused'] = True
         if job.get('provider_sync_unverified'):
             with engine.history_lock:
                 operation.update(provider_sync_unverified=True, transfer_id=identifier)
@@ -2312,6 +2398,8 @@ def transfer(engine, identifier):
                             + str(directory / name))
         # Keep the durable job until the history can be saved, including retries
         # that only need to finalize a job whose roots have already completed.
+        with engine.history_lock:
+            operation.pop('paused', None)
         history_finalization_attempted = True
         engine.finish(operation)
         cleanup_onedrive_cache(engine, job)
@@ -2335,7 +2423,8 @@ def transfer(engine, identifier):
         # previous checkpoint is still the amount stored on the destination.
         keep_saved_progress = (isinstance(error, SourceChangedSincePause)
                                and engine.bytes_done == initially_credited_bytes)
-        job.update(status='blocked', error=str(error))
+        if not pause_for_missing_cloud_destination(job, error):
+            job.update(status='blocked', error=str(error))
         job.pop('smb_identity_missing_path', None)
         if isinstance(error, MissingSmbIdentity):
             job['smb_identity_missing_path'] = error.path

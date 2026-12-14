@@ -1888,7 +1888,11 @@ class MainWindow(QMainWindow):
                     failures.append(dict(time=None, message=previous))
             if not failures or failures[-1]['message'] != message:
                 failures.append(dict(time=time.time(), message=message))
-            job.update(status='blocked', error=message, errors=failures[-20:])
+            from .resumable_copy import pause_for_missing_cloud_destination
+            if not pause_for_missing_cloud_destination(job, error):
+                job.pop('waiting_for_smb_destination', None)
+                job.update(status='blocked', error=message)
+            job['errors'] = failures[-20:]
             engine.transfers.save(job)
             raise
         directory = Path(job['directory'])
