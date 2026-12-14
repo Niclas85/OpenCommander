@@ -3282,10 +3282,19 @@ class MainWindow(QMainWindow):
                     clouds = list(clouds)
                 if (external_changed or locations != self.integration_locations
                         or clouds != getattr(self, 'local_cloud_places', []) or cloud_providers_changed):
+                    if os.name == 'nt':
+                        from .provider_mounts import mount_namespace_path
+
+                        available = {row['path'] for row in locations if row.get('mounted') and row.get('path')}
+                        removed = {mount_namespace_path(row['path']) for row in self.integration_locations
+                                   if row.get('mounted') and row.get('path') and row['path'] not in available
+                                   and row.get('kind') in ('USB', 'DVD')}
                     self.integration_locations = locations
                     self.local_cloud_places = clouds
                     self.external_cloud_profiles = external
                     self.update_places()
+                    if os.name == 'nt' and removed and self.leave_removed_paths(removed):
+                        self.status.setText('Datenträger entfernt.' if self.language == 'de' else 'Drive removed.')
                 if os.name == 'nt':
                     from .provider_mounts import managed
                 for pane in self.panes:
@@ -3372,6 +3381,34 @@ class MainWindow(QMainWindow):
                     timer.stop()
                 dialog.hide()
 
+    def leave_removed_paths(self, roots):
+        from .provider_mounts import mount_namespace_path
+
+        def removed(path):
+            path = mount_namespace_path(path)
+            return any(path.is_relative_to(root) for root in roots)
+
+        active = self.active
+        affected = False
+        for pane in self.panes:
+            if not removed(pane.directory):
+                continue
+            previous = Path.home()
+            for path, archive, _ in reversed(pane.navigation[:pane.nav_index + 1]):
+                if archive or removed(path) or remote_location(path):
+                    continue
+                try:
+                    if path.is_dir():
+                        previous = path
+                        break
+                except OSError:
+                    continue
+            pane.navigate(previous)
+            affected = True
+        if affected:
+            self.activate(active)
+        return affected
+
     def disconnect_network_place(self, location, dialog=None):
         from .integrations import invoke
         from .provider_mounts import mount_namespace_path
@@ -3415,22 +3452,7 @@ class MainWindow(QMainWindow):
                 status.setText(str(error))
                 return
 
-            active = self.active
-            for pane in self.panes:
-                if not mount_namespace_path(pane.directory).is_relative_to(root):
-                    continue
-                previous = Path.home()
-                for path, archive, _ in reversed(pane.navigation[:pane.nav_index + 1]):
-                    if archive or mount_namespace_path(path).is_relative_to(root) or remote_location(path):
-                        continue
-                    try:
-                        if path.is_dir():
-                            previous = path
-                            break
-                    except OSError:
-                        continue
-                pane.navigate(previous)
-            self.activate(active)
+            self.leave_removed_paths({root})
             if dialog:
                 dialog.populate(locations)
             else:

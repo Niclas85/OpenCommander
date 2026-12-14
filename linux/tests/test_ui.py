@@ -3763,6 +3763,41 @@ def test_external_drive_survives_failed_desktop_scan(window, app, monkeypatch):
     assert window.external_cloud_profiles == [profile]
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows removable-volume discovery')
+@pytest.mark.parametrize('kind, language, message', [
+    ('USB', 'de', 'Datenträger entfernt.'),
+    ('DVD', 'en', 'Drive removed.'),
+])
+def test_removed_windows_volume_restores_only_the_affected_pane(window, app, monkeypatch, tmp_path, kind, language, message):
+    from opencommander import external_cloud, integrations
+
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
+    window.language = language
+    left, right = window.panes
+    previous = left.directory
+    volume = tmp_path / 'drive'
+    volume.mkdir()
+    sibling = tmp_path / 'drive-neighbor'
+    sibling.mkdir()
+    left.navigate(volume)
+    right.navigate(sibling)
+    window.integration_locations = [
+        dict(id=str(volume), path=str(volume), name='QA test drive', mounted=True, kind=kind),
+    ]
+    monkeypatch.setattr(integrations, 'invoke', lambda **kwargs: [])
+    monkeypatch.setattr(external_cloud, 'discover', lambda: [])
+
+    window.scan_integrations()
+    wait(app, lambda: not window.integration_scanning)
+
+    assert not window.integration_locations
+    assert left.directory == previous
+    assert right.directory == sibling
+    assert window.active is right
+    assert window.status.text() == message
+
+
 @pytest.fixture
 def window_without_integration_scan(request, monkeypatch):
     # These tests provide their own cloud profiles and provider responses.
