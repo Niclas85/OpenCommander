@@ -118,3 +118,47 @@ def test_upload_context_accepts_the_native_windows_io_path(tmp_path, monkeypatch
     monkeypatch.setattr('opencommander.cloud_trash._read_section', lambda *_: {})
     assert onedrive_upload_target(None, job, native_path(target)) == (
         config, 'oc_fixture', 'folder/payload')
+
+
+@pytest.mark.parametrize('reconciled', [None, 6])
+def test_saved_upload_progress_survives_provider_error(tmp_path, monkeypatch, reconciled):
+    from hashlib import sha256
+    from opencommander import resumable_copy
+
+    source = tmp_path / 'fixture'
+    source.write_bytes(b'test-data')
+    profile = {'id': 'oc_fixture', 'kind': 'onedrive'}
+    job = {'id': 'test-job', 'profiles': [profile], 'roots': [{'staging': str(tmp_path)}]}
+    saved = {'onedrive_transfer': {'digest': sha256(source.read_bytes()).hexdigest(),
+                                  'change_time': 123, 'session': {'offset': 3}}}
+    observed = []
+    engine = SimpleNamespace(bytes_done=10, check_cancel=lambda: None, transfer_metrics={'bytes_resumed': 0},
+                             transfers=SimpleNamespace(checkpoint=lambda *_: None))
+    engine.report_transfer = lambda *_: observed.append(engine.bytes_done)
+    monkeypatch.setattr(resumable_copy, 'onedrive_upload_target',
+                        lambda *_: (tmp_path / 'private.conf', profile['id'], 'folder/payload'))
+    monkeypatch.setattr(resumable_copy, 'check_source_identity', lambda *_: None)
+    monkeypatch.setattr('opencommander.cloud_trash._drive_history_main', lambda _: object())
+    monkeypatch.setattr('opencommander.cloud_binding.require_profile_generation', lambda *args, **kwargs: None)
+    monkeypatch.setattr('opencommander.external_cloud.profile_at_path', lambda *_: (profile, 'folder/payload'))
+    monkeypatch.setattr('opencommander.windows_native.file_change_time', lambda _: 123)
+
+    def provider_error():
+        raise SafetyError('Fixture provider rejected request')
+
+    def upload_folder(*_):
+        if reconciled is None:
+            provider_error()
+        return DESTINATION
+
+    def interrupted_upload(*arguments):
+        arguments[-1](reconciled)
+        provider_error()
+
+    monkeypatch.setattr(upload, 'folder_for', upload_folder)
+    monkeypatch.setattr(upload, 'run_upload', interrupted_upload)
+    with pytest.raises(SafetyError, match='Fixture provider rejected request'):
+        resumable_copy.upload_onedrive_file(engine, job, 0, source, tmp_path / 'payload',
+                                          resumable_copy.signature(source.stat()), saved)
+    assert observed == ([13] if reconciled is None else [13, 16])
+    assert engine.transfer_metrics['bytes_resumed'] == (reconciled or 3)

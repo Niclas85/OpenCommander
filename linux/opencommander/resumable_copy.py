@@ -1763,6 +1763,16 @@ def upload_onedrive_file(engine, job, index, source, target, current, saved):
             require_profile_generation(main, match[0], requirement, for_transfer=True)
 
         check()
+        base = engine.bytes_done
+        confirmed = transfer['session'].get('offset', 0) if transfer is not None else 0
+        if type(confirmed) is not int or not 0 <= confirmed <= current[1]:
+            raise SafetyError('Gespeicherter OneDrive-Fortschritt ungültig / Saved OneDrive progress is invalid')
+        if confirmed:
+            engine.bytes_done = base + confirmed
+            engine.transfer_metrics['bytes_resumed'] += confirmed
+            # Show the saved checkpoint even when a provider request fails
+            # before the upload session can be queried.
+            engine.report_transfer('copying', source.name)
         destination = folder_for(config, profile_id, relative)
         digest = hashlib.sha256()
         while True:
@@ -1778,14 +1788,13 @@ def upload_onedrive_file(engine, job, index, source, target, current, saved):
             save()
         elif transfer['digest'] != expected or transfer['change_time'] != changed:
             raise SourceChangedSincePause(source)
-        base = engine.bytes_done
         first = True
 
         def progress(offset):
             nonlocal first
             engine.bytes_done = base + offset
             if first:
-                engine.transfer_metrics['bytes_resumed'] += offset
+                engine.transfer_metrics['bytes_resumed'] += offset - confirmed
                 first = False
             engine.report_transfer('copying', source.name)
 
