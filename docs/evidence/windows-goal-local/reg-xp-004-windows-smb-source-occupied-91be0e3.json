@@ -1,0 +1,78 @@
+{
+  "case": "REG-XP-004 / REC-10",
+  "status": "passed for NTFS to physical SMB; formal test-VM variants remain open",
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "91be0e3",
+  "exe_sha256": "e26a7f3d3014930249e1f73dff8f9508b8d39bc88b4fdf005d44dcaf912f303d",
+  "method": "A disposable Windows worker using modules bytecode-verified against the portable EXE exited after saving the published NTFS-to-SMB move state and before source cleanup. Startup, explicit Resume, recovery, and toolbar Undo then ran in the unmodified portable EXE in an isolated profile on the Windows host.",
+  "verified_worker_modules": [
+    "operations",
+    "resumable_copy",
+    "transfer_store",
+    "windows_native",
+    "transfers_ui"
+  ],
+  "worker_exit_code": 84,
+  "job_id": "a793739e8c69462f916a622cb903f4ee",
+  "saved_publication_phase": "published",
+  "source_original_sha256": "eef8206b18f714f508c8b956fcd95c9b029b28751a49f5bff013a086a13d707f",
+  "replacement_sha256": "13c17466b07d7f435d905d6c8029d84c688901af219374e1850e4bd5d46f2f1a",
+  "blocked_explicit": {
+    "job_status": "blocked",
+    "attempts_including_startup": 2,
+    "published_target_sha256": "eef8206b18f714f508c8b956fcd95c9b029b28751a49f5bff013a086a13d707f",
+    "held_original_sha256": "eef8206b18f714f508c8b956fcd95c9b029b28751a49f5bff013a086a13d707f",
+    "occupying_replacement_sha256": "13c17466b07d7f435d905d6c8029d84c688901af219374e1850e4bd5d46f2f1a",
+    "error": "Source file or folder was replaced. Restore the original and resume"
+  },
+  "resume": {
+    "same_job_finished": true,
+    "published_target_sha256": "eef8206b18f714f508c8b956fcd95c9b029b28751a49f5bff013a086a13d707f",
+    "replacement_preserved_sha256": "13c17466b07d7f435d905d6c8029d84c688901af219374e1850e4bd5d46f2f1a",
+    "move_history_count": 1,
+    "history_id": "02bbd1de4d2945288e0a8f2f636cf3f6",
+    "original_restored_to_source_before_resume": true
+  },
+  "undo": {
+    "restored_original_sha256": "eef8206b18f714f508c8b956fcd95c9b029b28751a49f5bff013a086a13d707f",
+    "replacement_sha256": "13c17466b07d7f435d905d6c8029d84c688901af219374e1850e4bd5d46f2f1a",
+    "target_removed": true,
+    "completed_move_removed_from_history": true
+  },
+  "windows_ui_automation": {
+    "blocked": [
+      "Move · Move-check · Stopped – error · open details",
+      "Resume",
+      "Resume all",
+      "Transfers · 1 saved · 1 errors"
+    ],
+    "resumed": [
+      "Move · Move-check · Completed · 100% · 293.9 KiB / 293.9 KiB",
+      "Transfers · 1 completed",
+      "Undo"
+    ],
+    "undo-attempt": [
+      "Move · Move-check · Completed · 100% · 293.9 KiB / 293.9 KiB",
+      "Undo"
+    ]
+  },
+  "local_screenshots": {
+    "blocked": {
+      "path": "../../../build/qa-xp004-91be0e3/blocked.png",
+      "sha256": "3996a2b3acd193ef7aa600ca383a7cdf181a3d27752c79a5435dc0c475997945"
+    },
+    "resumed": {
+      "path": "../../../build/qa-xp004-91be0e3/resumed.png",
+      "sha256": "958c1dce7d9cfcf023c75ad12cee91c4d534adda032f8aac17ead4f794cbb059"
+    },
+    "undo-attempt": {
+      "path": "../../../build/qa-xp004-91be0e3/undo-attempt.png",
+      "sha256": "3c1301fbb3244973223fa999aa8d0e655a7a0d50c155b96482bddd22db6dea30"
+    }
+  },
+  "cleanup": {
+    "isolated_package_window_closed": true,
+    "empty_smb_fixture_removed": true
+  },
+  "remaining": "Checklist REC-10 additionally requires the controlled Windows guest and other interrupted phases. Physical NTFS to real SMB on this host covers this case pathway; the worker, rather than the installed GUI, was stopped at publication."
+}
