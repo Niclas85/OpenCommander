@@ -1,0 +1,81 @@
+{
+  "case": "SAFE-06",
+  "commit": "45740f0",
+  "native_app_unmodified": true,
+  "exe_sha256": "db8aaa71096a135307d24207834cfe2b1a029e3499ab094c196022a0e4bd41e0",
+  "mib": 144,
+  "milestones": [
+    {
+      "event": "four_running",
+      "elapsed_s": 12.04,
+      "statuses": {
+        "QA-Lane-0.bin": "running",
+        "QA-Lane-1.bin": "running",
+        "QA-Lane-2.bin": "running",
+        "QA-Lane-3.bin": "running"
+      }
+    },
+    {
+      "event": "one_paused_one_server_down",
+      "elapsed_s": 15.82,
+      "pause_job": "QA-Lane-3.bin",
+      "offline_job": "QA-Lane-0.bin",
+      "percent_before": {
+        "QA-Lane-0.bin": 19,
+        "QA-Lane-1.bin": 19,
+        "QA-Lane-2.bin": 13,
+        "QA-Lane-3.bin": 8
+      }
+    },
+    {
+      "event": "independent_progress",
+      "elapsed_s": 16.86,
+      "progress_percent": {
+        "QA-Lane-0.bin": 22,
+        "QA-Lane-1.bin": 22,
+        "QA-Lane-2.bin": 19,
+        "QA-Lane-3.bin": 8
+      }
+    },
+    {
+      "event": "offline_explained",
+      "elapsed_s": 18.31,
+      "state": "blocked",
+      "visible": [
+        "Copy \u00b7 QA-Lane-0.bin \u00b7 Stopped \u2013 error \u00b7 open details \u00b7 22% \u00b7 8.0 MiB / 36.0 MiB",
+        "Resume",
+        "Pause",
+        "Pause",
+        "Copy \u00b7 QA-Lane-3.bin \u00b7 Paused \u2013 saved \u00b7 8% \u00b7 3.0 MiB / 36.0 MiB",
+        "Resume",
+        "Pause all",
+        "Resume all"
+      ]
+    },
+    {
+      "event": "same_jobs_resumed",
+      "elapsed_s": 21.56,
+      "manual_resume": true,
+      "reconnect_resume_all": true
+    },
+    {
+      "event": "four_verified",
+      "elapsed_s": 67.29,
+      "sha256": {
+        "QA-Lane-0.bin": "a07d9275bd72decaebe93f0645ec636f5b24638534b05360f46dfe14b026f053",
+        "QA-Lane-1.bin": "23a99fb6f96145f4f9264b9ca0d93b5d6d2a8d9773a77d41042b4167ffa4f03f",
+        "QA-Lane-2.bin": "087e5f07dc18ff646b34e432f166f6df1e25dcdd0ef5c2a1f890354a3b62aed6",
+        "QA-Lane-3.bin": "e2dc340766334966c9aea8416aae1f9151bfc2b62d7ef3efa43779acc8ac0442"
+      },
+      "control_unchanged": true,
+      "copy_receipts": 4
+    },
+    {
+      "event": "cleanup",
+      "elapsed_s": 67.54
+    }
+  ],
+  "status": "passed",
+  "own_app_closed": true,
+  "own_servers_and_mounts_closed": true
+}
