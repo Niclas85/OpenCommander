@@ -1,0 +1,217 @@
+{
+  "cases": [
+    "REG-CLOUD-18",
+    "REG-CLOUD-21"
+  ],
+  "product_commit": "a9eaf8f",
+  "build": "Windows 0.3.25rc13 x64",
+  "package": {
+    "commit": "a9eaf8f",
+    "files": 683,
+    "zip_sha256": "f6b991ed1bada93cd6ffa4de14b7bc9a232d6ec5c830ab15a88b100eabfb6dad",
+    "zip_bytes": 115468300,
+    "exe_sha256": "eee31030fbe63f9832c4a46eba344b91769cefe4a05cab347bf882c87170dee5",
+    "manifest_sha256": "a1b790d34d7e1e571c7f65cd5f6a9c903a3e80b1665d1902112406ece0c7087d"
+  },
+  "scope": "Live OneDrive and native Windows NTFS with a Unicode hidden file, a large file, and an empty subfolder.",
+  "orderly_close": {
+    "product_commit": "d570d8f",
+    "interruption": {
+      "id": "327e8444bdd74ec99c463d40412c9dd6",
+      "bytes_observed": 520192,
+      "expected_size": 37748736,
+      "provider_process": {
+        "pid": 74592,
+        "file": "02-QA-large.bin"
+      },
+      "first_sha": "47594d8395c8cdfc8b08a5fb8c50c49ad6c01c540326fb6e3f91f945a331b716",
+      "first_ino": 5348024560198226,
+      "roots": "copying",
+      "first_complete": true,
+      "second_complete": false
+    },
+    "persisted": {
+      "id": "327e8444bdd74ec99c463d40412c9dd6",
+      "status": "paused",
+      "progress": {
+        "phase": "downloading_onedrive",
+        "name": "02-QA-large.bin",
+        "bytes_done": 65536,
+        "bytes_resumed": 0,
+        "files_resumed": 0,
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 37814272,
+        "files_total": 2,
+        "files_done": 1,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 0,
+        "resume_files_checked": 0,
+        "resume_bytes_total": 0,
+        "resume_bytes_checked": 0
+      },
+      "no_cache_partial": true,
+      "no_history": true,
+      "first_sha": "47594d8395c8cdfc8b08a5fb8c50c49ad6c01c540326fb6e3f91f945a331b716",
+      "first_ino": 5348024560198226,
+      "roots": "copying",
+      "first_complete": true,
+      "second_complete": false
+    },
+    "resumed": {
+      "id": "327e8444bdd74ec99c463d40412c9dd6",
+      "history": "51c74e8d8c2949ae9779e7b5979e1a22",
+      "remote_cats": [
+        "02-QA-large.bin"
+      ],
+      "sha256": {
+        ".QA-Erste-ü.bin": "47594d8395c8cdfc8b08a5fb8c50c49ad6c01c540326fb6e3f91f945a331b716",
+        "02-QA-large.bin": "53d2106e9a2fe7b73bebed281045bb768b8865a4f1dc85871d043301b43723b5"
+      },
+      "first_stage_fingerprint": {
+        "inode": 5348024560198226,
+        "sha": "47594d8395c8cdfc8b08a5fb8c50c49ad6c01c540326fb6e3f91f945a331b716"
+      },
+      "empty_folder": true
+    },
+    "undo": {
+      "target_removed": true,
+      "history_empty": true,
+      "marker_preserved": true
+    }
+  },
+  "abrupt_folder": {
+    "method": "The isolated Windows worker and its owned rclone child were stopped during the second download. The worker modules matched the d570d8f EXE. The original recovery journal then opened in the corrected a9eaf8f EXE.",
+    "interruption": {
+      "id": "3e34d0d6b6bb475ab2a57b90d4f083c6",
+      "first_ino": 8725724280727428,
+      "first_sha": "47594d8395c8cdfc8b08a5fb8c50c49ad6c01c540326fb6e3f91f945a331b716",
+      "bytes_observed": 1044480,
+      "expected_size": 37748736,
+      "download_child": 62256,
+      "worker_pid": 74168,
+      "worker_exit": 84,
+      "first_complete": true,
+      "second_complete": false
+    },
+    "manual_preflight": {
+      "id": "3e34d0d6b6bb475ab2a57b90d4f083c6",
+      "status": "paused",
+      "confirmed_bytes": 65536,
+      "confirmed_files": 1,
+      "total_files": 2,
+      "active_content_fetchers": [],
+      "success_history": false
+    },
+    "resumed": {
+      "id": "3e34d0d6b6bb475ab2a57b90d4f083c6",
+      "history": "c36bd781ce254c5ab1cbd0a56b940212",
+      "remote_cats": [
+        "02-QA-large.bin"
+      ],
+      "sha256": {
+        ".QA-Erste-ü.bin": "47594d8395c8cdfc8b08a5fb8c50c49ad6c01c540326fb6e3f91f945a331b716",
+        "02-QA-large.bin": "53d2106e9a2fe7b73bebed281045bb768b8865a4f1dc85871d043301b43723b5"
+      },
+      "first_stage_fingerprint": {
+        "inode": 8725724280727428,
+        "sha": "47594d8395c8cdfc8b08a5fb8c50c49ad6c01c540326fb6e3f91f945a331b716"
+      },
+      "empty_folder": true
+    },
+    "undo": {
+      "target_removed": true,
+      "history_empty": true,
+      "marker_preserved": true
+    }
+  },
+  "abrupt_single": {
+    "interruption": {
+      "id": "cb3138c6e4c74e458fa53a65e22e142e",
+      "bytes": 37748736,
+      "sha256": "53d2106e9a2fe7b73bebed281045bb768b8865a4f1dc85871d043301b43723b5",
+      "target_exists": false,
+      "phase": "publishing",
+      "worker_exit": 85
+    },
+    "paused": {
+      "id": "cb3138c6e4c74e458fa53a65e22e142e",
+      "confirmed_bytes": 37748736,
+      "files_done": 0,
+      "files_total": 1,
+      "history_empty": true
+    },
+    "resumed": {
+      "target_sha256": "53d2106e9a2fe7b73bebed281045bb768b8865a4f1dc85871d043301b43723b5",
+      "history_id": "4b8d03715b654e29b13fa8a7b599cd91"
+    },
+    "undo": {
+      "target_removed": true,
+      "history_empty": true
+    }
+  },
+  "suites": {
+    "targeted_windows": {
+      "passed": 101,
+      "failed": 0,
+      "skipped": 2
+    },
+    "targeted_linux": {
+      "passed": 32,
+      "failed": 0,
+      "skipped": 9
+    },
+    "prior_full_windows": {
+      "passed": 1080,
+      "failed": 0,
+      "skipped": 14
+    },
+    "instrumented_shared_ui": {
+      "passed": 304,
+      "failed": 0,
+      "skipped": 6
+    }
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "screenshots": {
+    "close-reopened": {
+      "path": "../../../build/qa-onedrive-transport-d570d8f/close-reopened.png",
+      "sha256": "394f4f4693f6f51a78a7b7810e129976f8ba5ab96aac37ebdb39079c3ce5c44e"
+    },
+    "close-completed": {
+      "path": "../../../build/qa-onedrive-transport-d570d8f/close-completed.png",
+      "sha256": "58892eb74161e89043880ea85144931699ee2df1d489fa7806084cd06cfa7e7f"
+    },
+    "interrupt-reopened": {
+      "path": "../../../build/qa-onedrive-transport-d570d8f/interrupt-reopened.png",
+      "sha256": "db7be4ad9b3a8f67ea3a7bbd5f5f4ce8391ae52db518bb7c2a019eb14f3ef30a"
+    },
+    "interrupt-completed": {
+      "path": "../../../build/qa-onedrive-transport-d570d8f/interrupt-completed.png",
+      "sha256": "5fab8f95aa67dfc964ef91a1b757c9a5472929146ebe6c260dbc400dfc55bd2e"
+    },
+    "single-paused": {
+      "path": "../../../build/qa-onedrive-transport-d570d8f/single-paused.png",
+      "sha256": "81719572bc35515903e929c9c214bdc97ef493e82cc11f82e0b568b6c2ba11de"
+    },
+    "single-completed": {
+      "path": "../../../build/qa-onedrive-transport-d570d8f/single-completed.png",
+      "sha256": "5fec018b58e48e412e76cfdd52f4aeb59dfaec0fbe0824211fdb084d13d44123"
+    }
+  },
+  "cleanup": {
+    "provider_source_checked_sha": true,
+    "provider_fixture_removed": true,
+    "original_config_unchanged": true,
+    "qa_windows_closed": true
+  },
+  "remaining": "The forced process stop used an isolated Windows worker, not a separate Windows guest. Older job formats and the additional Google Drive/Dropbox variants of REG-CLOUD-18 still require their own practical evidence."
+}
