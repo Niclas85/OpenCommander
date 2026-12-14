@@ -30,12 +30,12 @@ Qt wurde bei 100, 150 und 200 % geprüft. Bei 200 % im kleinen Fenster lassen si
 
 ## Abnahme und offene Varianten
 
-Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 128 bestandene und 30 blockierte Fälle aus den jeweils angegebenen Windows-Paketen. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
+Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-Pakete. 128 Fälle sind bestanden, 29 teilweise belegt und 1 vollständig blockiert. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
 
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 158 Windows-Abnahmefälle | 128 | 0 | 30 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 169 | 0 | 8 | 47 | 75 | 1 |
+| 158 Windows-Abnahmefälle | 128 | 0 | 1 | 29 | 0 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 178 | 0 | 8 | 49 | 64 | 1 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
