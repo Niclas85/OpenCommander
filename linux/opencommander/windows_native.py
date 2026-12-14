@@ -587,7 +587,7 @@ def uncached_blocks(fd, check=None):
                 return
 
 
-def uncached_digest(path, initial, check):
+def uncached_digest(path, initial, check, *, provider_identity=False):
     """Hash a newly opened payload without reusing cached SMB data."""
     from hashlib import sha256
     from .operations import SafetyError, VerificationTimeChanged
@@ -599,9 +599,10 @@ def uncached_digest(path, initial, check):
     fd = open_regular(path, os.O_RDONLY, uncached=True)
     try:
         opened = os.fstat(fd)
-        if not os.path.samestat(initial, opened) or opened.st_size != initial.st_size:
+        same_file = (initial.st_dev == opened.st_dev if provider_identity else os.path.samestat(initial, opened))
+        if not same_file or opened.st_size != initial.st_size:
             raise SafetyError(f'File changed while opening uncached verification: {path}')
-        if opened.st_mtime_ns != initial.st_mtime_ns:
+        if not provider_identity and opened.st_mtime_ns != initial.st_mtime_ns:
             raise VerificationTimeChanged(f'File changed while opening uncached verification: {path}')
         for block in uncached_blocks(fd, check):
             count += len(block)

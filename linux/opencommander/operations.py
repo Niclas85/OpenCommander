@@ -139,7 +139,7 @@ REMOTE_MTIME_SECOND_NS = 1_000_000_000
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
                 directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False,
                 verify_entry=None, include_root_name=True, directory_progress=None, verification_identities=None,
-                file_verified=None, provider_checksums=None):
+                file_verified=None, provider_checksums=None, onedrive_version=None):
     digest = hashlib.sha256()
     provider_paths = set(provider_checksums) if provider_checksums is not None else None
     coarse_digest = hashlib.sha256() if ftp_times else None
@@ -171,6 +171,10 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
             coarse_digest.update(data if coarse_value is None else encode(coarse_value))
 
     def metadata_identity(info, *, across_reads=False):
+        if onedrive_version is not None and stat.S_ISREG(info.st_mode):
+            # The caller brackets the checksum read with the same Graph version.
+            # WinFsp can synthesize a new inode and write time after a rename.
+            return info.st_dev, info.st_mode, info.st_size
         if provider_checksums is not None and stat.S_ISDIR(info.st_mode):
             # WinFsp may replace a directory's synthetic inode or stat size
             # while reading its children. The paired Drive inventories prove
@@ -183,7 +187,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         current = item.lstat()
         if metadata_identity(initial) != metadata_identity(current):
             raise SafetyError(f'File changed while verifying: {item}')
-        if initial.st_mtime_ns != current.st_mtime_ns:
+        if onedrive_version is None and initial.st_mtime_ns != current.st_mtime_ns:
             raise VerificationTimeChanged(f'File changed while verifying: {item}')
 
     def visit(item, is_root=False):
@@ -209,7 +213,10 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         if not ignore_inode:
             field(info.st_ino)
         field(info.st_mode)
-        if not (ftp_reconnect and stat.S_ISDIR(info.st_mode)):
+        if onedrive_version is not None:
+            for value in onedrive_version:
+                field(value)
+        elif not (ftp_reconnect and stat.S_ISDIR(info.st_mode)):
             field(mtime, mtime - mtime % REMOTE_MTIME_SECOND_NS)
         if ftp_times and stat.S_ISREG(info.st_mode):
             whole_file_times &= info.st_mtime_ns % REMOTE_MTIME_SECOND_NS == 0
@@ -250,7 +257,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
             verify_entry(item, info.st_mode, content_proof)
             if os.name == 'nt' and stat.S_ISREG(info.st_mode) and provider_paths is None:
                 from .windows_native import uncached_digest
-                fresh_proof = uncached_digest(item, info, check)
+                fresh_proof = uncached_digest(item, info, check, provider_identity=onedrive_version is not None)
                 if fresh_proof != content_proof:
                     raise SafetyError('Zieldatei wurde während der Abschlussprüfung geändert / '
                                       f'Published file changed during final verification: {item}')
@@ -721,6 +728,8 @@ class FileEngine:
                                verification_identities={}, ignore_inode=provider, **report_options)
                 if provider_checksums is not None:
                     options['provider_checksums'] = provider_checksums
+                if onedrive_copy is not None:
+                    options['onedrive_version'] = onedrive_copy['version']
                 checked_before = self.transfer_metrics.get('verify_bytes_checked', 0) if report_bytes else 0
                 try:
                     return fingerprint(destination, check, report_bytes, **options)

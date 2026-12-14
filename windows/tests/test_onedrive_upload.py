@@ -162,3 +162,50 @@ def test_saved_upload_progress_survives_provider_error(tmp_path, monkeypatch, re
                                           resumable_copy.signature(source.stat()), saved)
     assert observed == ([13] if reconciled is None else [13, 16])
     assert engine.transfer_metrics['bytes_resumed'] == (reconciled or 3)
+
+@pytest.mark.parametrize('fresh_contents', [b'test-data', b'tampered!'])
+def test_onedrive_version_checks_bytes_without_requiring_win_fsp_inode(tmp_path, monkeypatch, fresh_contents):
+    import hashlib
+    import os
+    from opencommander import operations, windows_native
+
+    target = tmp_path / 'upload'
+    content = b'test-data'
+    target.write_bytes(content)
+    original = target.lstat()
+    version = ['Drive42', 'Item17', '"etag"', '"ctag"', len(content)]
+    native_target = operations.native_path(target)
+    real_lstat = Path.lstat
+    calls = 0
+
+    def refreshed_stat(path, *args, **kwargs):
+        nonlocal calls
+        if path != native_target:
+            return real_lstat(path, *args, **kwargs)
+        calls += 1
+        return SimpleNamespace(st_mode=original.st_mode, st_size=original.st_size,
+                               st_dev=original.st_dev, st_ino=original.st_ino + calls,
+                               st_mtime_ns=original.st_mtime_ns + calls)
+
+    def fresh_digest(path, initial, check, *, provider_identity=False):
+        assert path == native_target
+        assert provider_identity
+        return hashlib.sha256(fresh_contents).hexdigest()
+
+    def verify_entry(path, mode, checksum):
+        assert path == native_target and checksum == hashlib.sha256(content).hexdigest()
+
+    monkeypatch.setattr(type(target), 'lstat', refreshed_stat)
+    monkeypatch.setattr(windows_native, 'uncached_digest', fresh_digest)
+    options = dict(ignore_inode=True, verify_entry=verify_entry, verification_identities={})
+    with pytest.raises(SafetyError, match='File changed while verifying'):
+        operations.fingerprint(target, **options)
+    options['verification_identities'].clear()
+    if fresh_contents == content:
+        first = operations.fingerprint(target, onedrive_version=version, **options)
+        assert first == operations.fingerprint(target, onedrive_version=version, **options)
+        assert first != operations.fingerprint(target, onedrive_version=[version[0], 'OtherID', *version[2:]], **options)
+    else:
+        assert os.name == 'nt'
+        with pytest.raises(SafetyError, match='Published file changed during final verification'):
+            operations.fingerprint(target, onedrive_version=version, **options)
