@@ -328,7 +328,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
             if isinstance(content_hash, str) and content_hash:
                 entry.thumbnail_version = (entry.provider_id, content_hash.casefold())
         result.append(entry)
-    return CloudRows(result, rows.warning, expires_at=rows.expires_at)
+    return CloudRows(result, rows.warning, expires_at=rows.expires_at, retry_at=rows.retry_at)
 
 
 def ssh_fingerprints(host, port):

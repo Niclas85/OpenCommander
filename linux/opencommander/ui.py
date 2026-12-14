@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from math import ceil
 from pathlib import Path, PurePosixPath
 import json
 import os
@@ -927,7 +928,8 @@ class Pane(QFrame):
                 from .cloud_listing import CloudRows
                 rows = list_cloud(self.main, profile, directory, cancel)
                 return CloudRows([entry for entry in rows if hidden or not entry.name.startswith('.')],
-                                 getattr(rows, 'warning', ''), expires_at=getattr(rows, 'expires_at', None))
+                                 getattr(rows, 'warning', ''), expires_at=getattr(rows, 'expires_at', None),
+                                 retry_at=getattr(rows, 'retry_at', None))
             if archive:
                 if archive_rows is not None:
                     return archive_rows
@@ -1026,12 +1028,24 @@ class Pane(QFrame):
             self.selection_changed()
             if profile and retryable and self.cloud_retry_count < 3 and not cancel.is_set():
                 self.cloud_retry_count += 1
-                delay = self.cloud_retry_count * 10
-                retry_status = f' · Erneuter Versuch in {delay} s / Retrying'
+                retry_at = getattr(entries, 'retry_at', None)
+                delay = self.cloud_retry_count * 10 if retry_at is None else max(0, retry_at - time.monotonic())
+                retry_status = f' · Erneuter Versuch in {ceil(delay)} s / Retrying'
+
                 def retry():
                     if generation == self.generation and not cancel.is_set() and not self.main.closing:
                         self.refresh(automatic=True)
-                QTimer.singleShot(delay * 1000, self, retry)
+
+                if retry_at is None:
+                    QTimer.singleShot(delay * 1000, self, retry)
+                else:
+                    # A coarse Qt timer can fire before the provider allows a new request.
+                    retry_timer = QTimer(self)
+                    retry_timer.setSingleShot(True)
+                    retry_timer.setTimerType(Qt.PreciseTimer)
+                    retry_timer.timeout.connect(retry)
+                    retry_timer.timeout.connect(retry_timer.deleteLater)
+                    retry_timer.start(ceil(delay * 1000))
             self.message.setText(message + retry_status)
             expires_at = getattr(entries, 'expires_at', None)
             if expires_at is not None:

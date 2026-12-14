@@ -3569,6 +3569,59 @@ def test_cloud_list_retains_files_on_transient_error_and_stops_retry_after_navig
     assert pane.directory == local and not pane.loading_bar.isVisible()
 
 
+def test_onedrive_place_reopen_uses_existing_listing_retry_deadline(window_without_integration_scan, app, monkeypatch):
+    from types import SimpleNamespace
+    from opencommander import cloud_listing, online_ui, ui
+
+    window = window_without_integration_scan
+    left, right = window.panes
+    root = window.state_dir.parent / 'onedrive'
+    profile = dict(id='qa_onedrive', kind='onedrive', name='QA OneDrive', external=True,
+                   mount_root=str(root), config_path=str(root.parent / 'qa.conf'), remote_base='qa_onedrive:')
+    window.external_cloud_profiles = [profile]
+    monkeypatch.setattr(ui, 'remote_location', lambda path: path == root)
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture-rclone')
+    clock = [100.0]
+    monkeypatch.setattr(cloud_listing, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+    monkeypatch.setattr(ui, 'time', SimpleNamespace(monotonic=lambda: clock[0], time=time.time,
+                                                  monotonic_ns=time.monotonic_ns))
+
+    calls = []
+    def query(command, *_):
+        calls.append((command[4], clock[0]))
+        if len(calls) == 2:
+            raise cloud_listing.CloudError('Temporary provider error', retryable=True, cooldown=10)
+        name = 'Old.txt' if len(calls) == 1 else 'New.txt'
+        return [{'Name': name, 'IsDir': False, 'ID': name}]
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    window.update_places()
+    button = next(button for button in window.place_buttons if button.toolTip().splitlines()[0] == str(root))
+    window.activate(left)
+    left.navigate(root)
+    wait(app, lambda: [row.name for row in left.model.entries] == ['Old.txt'])
+    clock[0] = 101.0
+    left.refresh()
+    wait(app, lambda: 'Temporary provider error' in left.message.text())
+    assert '10 s' in left.message.text()
+    snapshot = next(iter(window.cloud_listings.cache.values()))
+
+    clock[0] = 108.0
+    window.activate(right)
+    button.click()
+    wait(app, lambda: 'Temporary provider error' in right.message.text())
+    assert [row.name for row in right.model.entries] == ['Old.txt']
+    assert snapshot.checked_at.isoformat(sep=' ', timespec='seconds') in right.message.text()
+    assert calls == [('qa_onedrive:', 100.0), ('qa_onedrive:', 101.0)]
+    assert '3 s / Retrying' in right.message.text()
+
+    clock[0] = 111.0
+    right.refresh()
+    wait(app, lambda: [row.name for row in right.model.entries] == ['New.txt'])
+    assert 'Cached listing' not in right.message.text()
+    assert calls == [('qa_onedrive:', 100.0), ('qa_onedrive:', 101.0), ('qa_onedrive:', 111.0)]
+
+
 @pytest.mark.parametrize('detail', ['trust token expired, please reauth', 'requestPCS: missing PCS cookies'])
 def test_saved_icloud_listing_opens_repair_for_affected_profile(window_without_integration_scan, app, monkeypatch, detail):
     from opencommander import online_ui, ui

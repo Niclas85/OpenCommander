@@ -83,10 +83,11 @@ def read_account_identity(check, waiters, deadline):
 
 
 class CloudRows(list):
-    def __init__(self, rows, warning='', *, expires_at=None):
+    def __init__(self, rows, warning='', *, expires_at=None, retry_at=None):
         super().__init__(rows)
         self.warning = warning
         self.expires_at = expires_at
+        self.retry_at = retry_at
 
 
 class _CachedListing(NamedTuple):
@@ -470,8 +471,10 @@ class CloudListings:
                     renewing = waiters.renewing
                     renewal_timeout = waiters.renewal_timeout
                     fallback = self.cache.get(key) if renewal_timeout else None
+                    cooldown = self.cooldowns.get(key) if renewal_timeout else None
                 if renewal_timeout and request_id <= renewal_timeout[0]:
-                    return self.stale(fallback, CloudRequestTimeout(renewal_timeout[1], True))
+                    return self.stale(fallback, CloudRequestTimeout(renewal_timeout[1], True),
+                                      cooldown[0] if cooldown else None)
                 if failure and request_id <= failure[0]:
                     raise CloudAccountCheckError(failure[1], True)
                 if not renewing and time.monotonic() >= (account_deadline or provider_deadline or deadline):
@@ -558,7 +561,7 @@ class CloudListings:
         if cached and completed_request >= request_id and not cooldown:
             return CloudRows(cached.rows)
         if cooldown and now < cooldown[0]:
-            return self.stale(cached, cooldown[1])
+            return self.stale(cached, cooldown[1], cooldown[0])
 
         def verify_account():
             if account() != bound_account:
@@ -575,6 +578,7 @@ class CloudListings:
             try:
                 renewed = prepare(waiters, deadline)
             except CloudError as error:
+                retry_at = time.monotonic() + error.cooldown
                 if isinstance(error, CloudAccountCheckError):
                     raise
                 with self.lock:
@@ -582,11 +586,11 @@ class CloudListings:
                         self.cache.pop(key, None)
                         self.cooldowns.pop(key, None)
                     else:
-                        self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
+                        self.cooldowns[key] = (retry_at, error)
                         if isinstance(error, CloudRequestTimeout):
                             waiters.renewal_timeout = (max(waiters.requests), str(error))
                 if error.retryable:
-                    return self.stale(cached, error)
+                    return self.stale(cached, error, retry_at)
                 raise
             if renewed:
                 bound_account = account()
@@ -624,9 +628,10 @@ class CloudListings:
                     cached = self.cache.get(key)
                 if error.cooldown > 10 or (cached and time.monotonic() < cached.expires_at):
                     verify_account()
+                    retry_at = time.monotonic() + error.cooldown
                     with self.lock:
-                        self.cooldowns[key] = (time.monotonic() + error.cooldown, error)
-                    return self.stale(cached, error)
+                        self.cooldowns[key] = (retry_at, error)
+                    return self.stale(cached, error, retry_at)
                 remaining = deadline - time.monotonic()
                 if attempt == 2 or remaining <= 2 ** (attempt + 1):
                     with self.lock:
@@ -651,11 +656,11 @@ class CloudListings:
                 return CloudRows(rows)
         raise CloudError('Dateiliste während Dateiänderungen erneut laden / Reload listing after file changes', True)
 
-    def stale(self, cached, error):
+    def stale(self, cached, error, retry_at=None):
         now = time.monotonic()
         if cached and now < cached.expires_at:
             age = int(_CACHE_LIFETIME - (cached.expires_at - now))
             checked = cached.checked_at.isoformat(sep=' ', timespec='seconds')
             warning = f'Gespeicherte Dateiliste / Cached listing · {checked} · {age} s alt · {error}'
-            return CloudRows(cached.rows, warning, expires_at=cached.expires_at)
+            return CloudRows(cached.rows, warning, expires_at=cached.expires_at, retry_at=retry_at)
         raise error
