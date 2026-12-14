@@ -1602,6 +1602,7 @@ class OnlineDialog(QDialog):
             self.answer.setEditable(False)
             self.answer.addItem('Eigene Google-Anwendung einrichten' if self.de else 'Set up my own Google application', 'false')
             self.answer.addItem('Browser-Anmeldung mit gemeinsamer Anwendung versuchen' if self.de else 'Try browser sign-in with the shared application', 'true')
+            self.answer.setCurrentIndex(self.answer.findData('true'))
             self.next_button.setText('Ausgewählten Anmeldeweg starten' if self.de else 'Start selected sign-in method')
         if self.profile['kind'] == 'iclouddrive':
             buttons = {'apple_id': ('Weiter zum Passwort', 'Continue to password'),

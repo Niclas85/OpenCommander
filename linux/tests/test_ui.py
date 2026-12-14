@@ -5579,6 +5579,18 @@ def test_google_initial_listing_retries_project_quota_once(window, app, monkeypa
     assert len(commands) == 1
 
 
+def test_google_shared_client_question_preselects_browser_sign_in(window):
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    dialog.profile = {'kind': 'drive'}
+    dialog.cloud_auth = True
+    dialog.question({'State': 'shared', 'Option': {'Name': 'config_shared_client_id', 'DefaultStr': 'false'}})
+    assert dialog.answer.currentData() == 'true'
+    assert dialog.answer.findData('false') >= 0
+    assert dialog.google_client_id.isHidden()
+
+
 def test_publisher_google_client_removes_console_setup_from_user_flow(window,app,monkeypatch):
     from opencommander import public_oauth,online_ui
     import secrets
