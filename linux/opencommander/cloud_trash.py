@@ -48,12 +48,20 @@ def provider_for(main, path):
         from .platform_support import canonical_path
         from .windows_mounts import named_pcloud_mounts, pcloud_webdav_path
         path = canonical_path(path)
+        alias = profile_at_path(main, path, KINDS)
+        if alias:
+            return alias[0]['kind']
         if pcloud_webdav_path(main, path) or any(path.is_relative_to(canonical_path(root))
                                                  for root in named_pcloud_mounts(main)):
             return 'pcloud'
-        alias = profile_at_path(main, path, {'pcloud'})
-        if alias:
-            return 'pcloud'
+        from .filesystem import cloud_provider_candidates
+
+        roots = getattr(main, 'local_cloud_providers', None)
+        if roots is None:
+            roots = cloud_provider_candidates()
+        for root, kind in roots.items():
+            if kind and path.is_relative_to(canonical_path(root)):
+                return kind
     for root in getattr(main, 'local_cloud_places', ()):
         if path.is_relative_to(root):
             return local_provider_kind(root)

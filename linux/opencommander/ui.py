@@ -3030,7 +3030,7 @@ class MainWindow(QMainWindow):
                 locations = None  # A broken GVFS service must not hide rclone cloud actions.
             if self.integration_scan_cancel.is_set():
                 raise RuntimeError('Abgebrochen / Cancelled')
-            return locations, cloud_locations(), external
+            return locations, cloud_locations(with_providers=os.name == 'nt'), external
         task = Task(scan)
         self.tasks.add(task)
         def done(value, error):
@@ -3049,7 +3049,13 @@ class MainWindow(QMainWindow):
                     saved_roots = {str(mount_path(self.state_dir, row['id'])) for row in self.online_profiles}
                     external = [row for row in external if row['mount_root'] not in saved_roots]
                 external_changed = external != self.external_cloud_profiles
-                if external_changed or locations != self.integration_locations or clouds != getattr(self, 'local_cloud_places', []):
+                cloud_providers_changed = False
+                if os.name == 'nt':
+                    cloud_providers_changed = clouds != getattr(self, 'local_cloud_providers', None)
+                    self.local_cloud_providers = clouds
+                    clouds = list(clouds)
+                if (external_changed or locations != self.integration_locations
+                        or clouds != getattr(self, 'local_cloud_places', []) or cloud_providers_changed):
                     self.integration_locations = locations
                     self.local_cloud_places = clouds
                     self.external_cloud_profiles = external
@@ -3244,10 +3250,12 @@ class MainWindow(QMainWindow):
             profile = next((row for row in self.online_profiles if mount_path(self.state_dir, row['id']) == path), None)
             from .external_cloud import root_for
             icon_profile = profile or next((row for row in self.external_cloud_profiles if root_for(self, row) == path), None)
+            sync_kind = (getattr(self, 'local_cloud_providers', {}).get(path) or local_provider_kind(path)
+                         if path in getattr(self, 'local_cloud_places', ()) else None)
             if icon_profile:
                 button.setIcon(provider_icon(icon_profile.get('kind')))
-            elif path in getattr(self, 'local_cloud_places', []) and local_provider_kind(path):
-                button.setIcon(provider_icon(local_provider_kind(path)))
+            elif sync_kind:
+                button.setIcon(provider_icon(sync_kind))
             else:
                 device = next((row for row in self.integration_locations if row.get('path') == str(path)), None)
                 standard = QStyle.SP_DriveHDIcon if device else QStyle.SP_DirHomeIcon if path == Path.home() else QStyle.SP_DirIcon

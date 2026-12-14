@@ -2,6 +2,49 @@
 from test_ui import *
 
 
+@pytest.mark.parametrize('provider', ['dropbox', 'onedrive'])
+@pytest.mark.parametrize('after_scan', [False, True])
+def test_windows_custom_sync_location_and_junction_cannot_use_local_trash(window, tmp_path, monkeypatch,
+                                                                        provider, after_scan):
+    import _winapi
+    import json
+    from opencommander import cloud_trash, filesystem
+    from opencommander.filesystem import Entry
+    from PySide6.QtWidgets import QMessageBox
+
+    sync = tmp_path / 'Company Sync Area'
+    sync.mkdir()
+    filename = sync / 'guard.txt'
+    filename.write_bytes(b'guarded content')
+    alias = tmp_path / 'sync shortcut'
+    _winapi.CreateJunction(str(sync), str(alias))
+    app_data = tmp_path / 'appdata'
+    monkeypatch.setenv('LOCALAPPDATA', str(app_data))
+    if provider == 'onedrive':
+        monkeypatch.setenv('OneDrive', str(sync))
+    else:
+        dropbox = app_data / 'Dropbox'
+        dropbox.mkdir(parents=True)
+        (dropbox / 'info.json').write_text(json.dumps({'personal': {'path': str(sync)}}), encoding='utf-8')
+    if after_scan:
+        roots = filesystem.cloud_locations(with_providers=True)
+        assert roots[sync] == provider
+        monkeypatch.setattr(window, 'local_cloud_providers', roots, raising=False)
+    else:
+        monkeypatch.delattr(window, 'local_cloud_providers', raising=False)
+    warnings = []
+    monkeypatch.setattr(QMessageBox, 'information', lambda owner, title, message: warnings.append(message))
+    monkeypatch.setattr(QMessageBox, 'question', lambda *_: pytest.fail('Local trash confirmation appeared'))
+    try:
+        for path in (filename, alias / filename.name):
+            assert cloud_trash.provider_for(window, path) == provider
+            assert window.confirm_removal([Entry(path.name, path, False)], window) is None
+        assert len(warnings) == 2 and all('provider website' in text for text in warnings)
+        assert filename.read_bytes() == b'guarded content' and not window.engine.history
+    finally:
+        alias.rmdir()
+
+
 def test_windows_history_window_survives_restart_and_stays_docked_after_reattach(window, app, tmp_path, monkeypatch):
     from opencommander.ui import MainWindow
 

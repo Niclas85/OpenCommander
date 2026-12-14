@@ -121,30 +121,32 @@ def mounted_locations():
     return result
 
 
-def cloud_locations(home=None):
+def cloud_provider_candidates(home=None):
+    """Return known sync roots with the provider from their discovery source."""
     home = Path(home or Path.home())
-    candidates = [home / name for name in ('Dropbox', 'OneDrive', 'Google Drive', 'Nextcloud',
-                                            'iCloud', 'iCloud Drive', 'iCloudDrive')]
+    candidates = {home / name: kind for name, kind in (
+        ('Dropbox', 'dropbox'), ('OneDrive', 'onedrive'), ('Google Drive', 'drive'), ('Nextcloud', None),
+        ('iCloud', 'iclouddrive'), ('iCloud Drive', 'iclouddrive'), ('iCloudDrive', 'iclouddrive'))}
+    dropbox_settings = [home / '.dropbox/info.json']
     if os.name == 'nt':
-        candidates.append(home / 'pCloud Drive')
-        candidates.extend(Path(os.environ[key]) for key in ('OneDrive', 'OneDriveConsumer', 'OneDriveCommercial')
-                          if os.environ.get(key))
+        candidates[home / 'pCloud Drive'] = 'pcloud'
+        candidates.update({Path(os.environ[key]): 'onedrive'
+                           for key in ('OneDrive', 'OneDriveConsumer', 'OneDriveCommercial') if os.environ.get(key)})
+        dropbox_settings.insert(0, Path(os.environ.get('LOCALAPPDATA', home / 'AppData/Local')) / 'Dropbox/info.json')
+    for settings in dropbox_settings:
         try:
-            info = json.loads((Path(os.environ.get('LOCALAPPDATA', home / 'AppData/Local')) / 'Dropbox/info.json').read_text(encoding='utf-8'))
-            candidates.extend(Path(account['path']) for account in info.values()
-                              if isinstance(account, dict) and isinstance(account.get('path'), str))
+            info = json.loads(settings.read_text(encoding='utf-8'))
+            candidates.update({Path(account['path']): 'dropbox' for account in info.values()
+                               if isinstance(account, dict) and isinstance(account.get('path'), str)})
         except (OSError, ValueError, AttributeError):
             pass
-    # Dropbox's public installation metadata may point outside the home folder.
-    try:
-        info = json.loads((home / '.dropbox/info.json').read_text())
-        for account in info.values():
-            if isinstance(account, dict) and isinstance(account.get('path'), str):
-                candidates.append(Path(account['path']))
-    except (OSError, ValueError, AttributeError):
-        pass
-    return list(dict.fromkeys(p for p in candidates if p.is_absolute() and (remote_location(p) or p.is_dir())))
+    return {path: kind for path, kind in candidates.items() if path.is_absolute()}
 
+
+def cloud_locations(home=None, *, with_providers=False):
+    locations = {path: kind for path, kind in cloud_provider_candidates(home).items()
+                 if remote_location(path) or path.is_dir()}
+    return locations if with_providers else list(locations)
 
 
 def remote_location(directory):
