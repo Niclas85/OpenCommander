@@ -1,0 +1,184 @@
+{
+  "case": "REG-CLOUD-13",
+  "windows_build": "0.3.25rc13 x64 / 9b6e42b",
+  "variants": {
+    "new": {
+      "case": "REG-CLOUD-13",
+      "provider": "Dropbox",
+      "variant": "new",
+      "package": {
+        "commit": "9b6e42b",
+        "files": 683,
+        "zip_sha256": "7db94d3d7943a18795a3476b2df796edb3d15a495445aeabff4e774899b7a2d7",
+        "zip_bytes": 115588337,
+        "exe_sha256": "42b3b2ff67865e20873dc9d920a4413f629eb4fc077fbf8287fd1606686c226c",
+        "manifest_sha256": "c20ccd077b4709ba7509faf8707d38ce1356a666b37e1975200d8bb7960ab7e5"
+      },
+      "test_adapter": {
+        "product_commit": "9b6e42b-SMB-partial-download-adapter",
+        "baseline_manifest_sha256": "c20ccd077b4709ba7509faf8707d38ce1356a666b37e1975200d8bb7960ab7e5",
+        "unpacked_manifest_sha256": "99fe9d463b94ae6cbf3ae175a4e7b230a7354fa9d6db35dd2a9f77d22beb5c24",
+        "file_count": 683,
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "af2ef00de056695f35617ab5398ff796ae80b51af692bf4b0b1103f1b69c80ec",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "af2ef00de056695f35617ab5398ff796ae80b51af692bf4b0b1103f1b69c80ec"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "97c977d772d6214818e17ef99b25f9a6b0ae5c5b36a96394eb7ffe15241cae60"
+          }
+        }
+      },
+      "flushed_partial_bytes": 1048576,
+      "staging_prefix_sha256": "a0c2b37805e036bcc49e31b1b3a0d7d05618009f4fa4ee8f91cc9efc9e1ae000",
+      "target_sha256_before_publication": null,
+      "visible_partial_target": false,
+      "restart_queue_status": [
+        "paused"
+      ],
+      "cancelled_private_stage": true,
+      "successful_history_rows": 0,
+      "final_target_sha256": null,
+      "control_sha256": "e1d89c16557e8a8632501ac4122dddee60af6d8003f1e03e42e34f84a442084d",
+      "cloud_object_unchanged": true,
+      "cloud_source_sha256": {
+        "QA-Case-Single.bin": "11f285c9ebe7ceed0bfcce5d8333e7f485870b2dc0a7c08c43f1fdf1dd220414"
+      },
+      "test_windows_closed": true,
+      "dropbox_test_fixture_removed": true,
+      "smb_test_fixture_removed": true,
+      "existing_cloud_configuration_unchanged": true,
+      "qa_drive_mapping_removed": true
+    },
+    "replace": {
+      "case": "REG-CLOUD-13",
+      "provider": "Dropbox",
+      "variant": "replace",
+      "package": {
+        "commit": "9b6e42b",
+        "files": 683,
+        "zip_sha256": "7db94d3d7943a18795a3476b2df796edb3d15a495445aeabff4e774899b7a2d7",
+        "zip_bytes": 115588337,
+        "exe_sha256": "42b3b2ff67865e20873dc9d920a4413f629eb4fc077fbf8287fd1606686c226c",
+        "manifest_sha256": "c20ccd077b4709ba7509faf8707d38ce1356a666b37e1975200d8bb7960ab7e5"
+      },
+      "test_adapter": {
+        "product_commit": "9b6e42b-SMB-partial-download-adapter",
+        "baseline_manifest_sha256": "c20ccd077b4709ba7509faf8707d38ce1356a666b37e1975200d8bb7960ab7e5",
+        "unpacked_manifest_sha256": "99fe9d463b94ae6cbf3ae175a4e7b230a7354fa9d6db35dd2a9f77d22beb5c24",
+        "file_count": 683,
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "af2ef00de056695f35617ab5398ff796ae80b51af692bf4b0b1103f1b69c80ec",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "af2ef00de056695f35617ab5398ff796ae80b51af692bf4b0b1103f1b69c80ec"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "97c977d772d6214818e17ef99b25f9a6b0ae5c5b36a96394eb7ffe15241cae60"
+          }
+        }
+      },
+      "flushed_partial_bytes": 1048576,
+      "staging_prefix_sha256": "a0c2b37805e036bcc49e31b1b3a0d7d05618009f4fa4ee8f91cc9efc9e1ae000",
+      "target_sha256_before_publication": "efc8ff365183e01f201476661838719e2ffed736389d47d3acc0b9afbf85782c",
+      "visible_partial_target": false,
+      "restart_queue_status": [
+        "paused"
+      ],
+      "visible_target_rows_after_cancel": [
+        "QA-Case-Single.bin",
+        "QA-Control.txt"
+      ],
+      "cancelled_private_stage": true,
+      "successful_history_rows": 0,
+      "final_target_sha256": "efc8ff365183e01f201476661838719e2ffed736389d47d3acc0b9afbf85782c",
+      "control_sha256": "e1d89c16557e8a8632501ac4122dddee60af6d8003f1e03e42e34f84a442084d",
+      "cloud_object_unchanged": true,
+      "cloud_source_sha256": {
+        "QA-Case-Single.bin": "11f285c9ebe7ceed0bfcce5d8333e7f485870b2dc0a7c08c43f1fdf1dd220414"
+      },
+      "test_windows_closed": true,
+      "dropbox_test_fixture_removed": true,
+      "smb_test_fixture_removed": true,
+      "existing_cloud_configuration_unchanged": true,
+      "qa_drive_mapping_removed": true
+    },
+    "independent-target": {
+      "case": "REG-CLOUD-13",
+      "provider": "Dropbox",
+      "variant": "independent-target",
+      "package": {
+        "commit": "9b6e42b",
+        "files": 683,
+        "zip_sha256": "7db94d3d7943a18795a3476b2df796edb3d15a495445aeabff4e774899b7a2d7",
+        "zip_bytes": 115588337,
+        "exe_sha256": "42b3b2ff67865e20873dc9d920a4413f629eb4fc077fbf8287fd1606686c226c",
+        "manifest_sha256": "c20ccd077b4709ba7509faf8707d38ce1356a666b37e1975200d8bb7960ab7e5"
+      },
+      "test_adapter": {
+        "product_commit": "9b6e42b-SMB-partial-download-adapter",
+        "baseline_manifest_sha256": "c20ccd077b4709ba7509faf8707d38ce1356a666b37e1975200d8bb7960ab7e5",
+        "unpacked_manifest_sha256": "99fe9d463b94ae6cbf3ae175a4e7b230a7354fa9d6db35dd2a9f77d22beb5c24",
+        "file_count": 683,
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "af2ef00de056695f35617ab5398ff796ae80b51af692bf4b0b1103f1b69c80ec",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "af2ef00de056695f35617ab5398ff796ae80b51af692bf4b0b1103f1b69c80ec"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "97c977d772d6214818e17ef99b25f9a6b0ae5c5b36a96394eb7ffe15241cae60"
+          }
+        }
+      },
+      "flushed_partial_bytes": 1048576,
+      "staging_prefix_sha256": "a0c2b37805e036bcc49e31b1b3a0d7d05618009f4fa4ee8f91cc9efc9e1ae000",
+      "target_sha256_before_publication": null,
+      "visible_partial_target": false,
+      "restart_queue_status": [
+        "paused"
+      ],
+      "visible_target_rows_after_cancel": [
+        "QA-Case-Single.bin",
+        "QA-Control.txt"
+      ],
+      "cancelled_private_stage": true,
+      "successful_history_rows": 0,
+      "final_target_sha256": "1449692316defa8d6a7c84d4f137e60fb486fde6328ba3bc2e280091150ef611",
+      "control_sha256": "e1d89c16557e8a8632501ac4122dddee60af6d8003f1e03e42e34f84a442084d",
+      "cloud_object_unchanged": true,
+      "cloud_source_sha256": {
+        "QA-Case-Single.bin": "11f285c9ebe7ceed0bfcce5d8333e7f485870b2dc0a7c08c43f1fdf1dd220414"
+      },
+      "test_windows_closed": true,
+      "dropbox_test_fixture_removed": true,
+      "smb_test_fixture_removed": true,
+      "existing_cloud_configuration_unchanged": true,
+      "qa_drive_mapping_removed": true
+    }
+  },
+  "method": "Live Dropbox on the Windows host and a dedicated mapped SMB test folder. The fault adapter flushed only the first stage block. The unmodified packaged app handled restart and Cancel. Independent reads from the SMB server used Robocopy /J over UNC.",
+  "platform_observation": "Windows stages the payload privately and publishes it through a same-share rename. An interruption within this write phase does not create a partial output under the final name.",
+  "cleanup_after_first_test_harness_attempt": {
+    "owned_smb_stage_verified_and_removed": true
+  }
+}
