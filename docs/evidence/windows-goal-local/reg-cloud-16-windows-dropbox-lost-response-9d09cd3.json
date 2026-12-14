@@ -1,0 +1,201 @@
+{
+  "case": "REG-CLOUD-16",
+  "historical_result": "passed",
+  "environment": "Unmodified unpacked Windows package with an isolated live Dropbox account configuration and app state. The relay scoped to the first app process withheld the reply for a single upload. Dropbox batching was disabled in the test profile to use an individual upload response.",
+  "expected": "An upload accepted at the provider before OpenCommander can record acknowledgement stays intact. After app termination, the original job pauses until explicit resume, then produces exactly one completed copy record with the path to the separate object. Undo in a third process preserves the separate object and restores the successful copy to its recovery location.",
+  "pre_fix": {
+    "package": {
+      "commit": "a93b1b3",
+      "files": 683,
+      "zip_sha256": "d9a7250906eff1009814990ec828486c7305db8bb5939a39e9e3c6587ece9e48",
+      "zip_bytes": 115525032,
+      "exe_sha256": "b4b91e52fb641d01a9319017e857c49bdd8718e19168dffccfb7416f3138b477",
+      "manifest_sha256": "c6fd9dc4e102529c3162eadba115f2be02a3154414c063f68f8d123c48ea52fe"
+    },
+    "job_id": "4dc0124f47d848f2bf0caa0dad1d23ba",
+    "unconfirmed_before": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARLg",
+      "sha256": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938",
+      "size": 2097152
+    },
+    "unconfirmed_path": ".OpenCommanderTransfer-ee70e9a00c1443c7a78007777ba051c5/payload/Données/Verschachtelt/Datei-Ä日本語.bin",
+    "checkpoint_complete_before_exit": false,
+    "history_before_exit": 0,
+    "no_public_target_before_restart": true,
+    "reopened_status": "running",
+    "reopened_job_id": "4dc0124f47d848f2bf0caa0dad1d23ba",
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true
+  },
+  "fixed_native_package": {
+    "case": "REG-CLOUD-16",
+    "platform": "Windows",
+    "package": {
+      "commit": "9d09cd3",
+      "files": 683,
+      "zip_sha256": "9e8db0e9c1854502ea33a4941a61f46b80bbe1cfe6972a4cb8073fa21312d104",
+      "zip_bytes": 115530261,
+      "exe_sha256": "cc7c945f47b687c4fd7b199ac04d090c93266288bca79b87ad82bee26841192a",
+      "manifest_sha256": "2993dc8d1215d90fc2f22bb810f50acd786408661d90094e29a69afebb22efb1"
+    },
+    "provider": "Dropbox",
+    "variant": "Live Dropbox lost upload response and restart",
+    "fixture_file_count": 1,
+    "fixture_subfolder_count": 3,
+    "fixture_bytes": 2097152,
+    "fixture_sha256": {
+      "Données/Verschachtelt/Datei-Ä日本語.bin": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938"
+    },
+    "upload_transport_batch_mode": "off",
+    "provider_initial_inventory": [
+      "Datei-Ä日本語.bin",
+      "QA-Kontrolldatei.txt"
+    ],
+    "original_sentinel": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARMA",
+      "sha256": "acd60b4cccf07d7282a7dc0e2b8d5f14793d950a0b77f44f3f9f55e53f7cb6ca",
+      "size": 52
+    },
+    "screenshot_sha256": {
+      "held-native-drag.png": "2d5eea14dbaf9cbcf70971a1f8b0ff7562cbdba7a53b0f75cdc4273624f33c0e",
+      "response-held.png": "8f60304ec6a84a6c5aeb7a7151a65ea483ab6748e8e472a45c9879970666731e",
+      "paused-after-restart.png": "1dbac152fec6c58b5bb2480751c594b210e21fa70698ea54e5871f5c8c82ac4a",
+      "completed-native-upload.png": "5fa437de51f44accb930bac16bd82447c6794c73d7a3ff4c15442c15243d0665",
+      "undo-completed.png": "d549f0425ce6c68509f2e61310d7bc7494c37e2138f15257aab8833baa4edec6"
+    },
+    "real_mouse_drag_between_panes": true,
+    "job_id": "ee9188cf9a1c43ec9f7f159efe29bd75",
+    "provider_inventory_while_held": [
+      ".OpenCommanderTransfer-8e06de9baeeb419d9e5750fd086e36db",
+      "Datei-Ä日本語.bin",
+      "QA-Kontrolldatei.txt",
+      ".OpenCommanderTransfer-8e06de9baeeb419d9e5750fd086e36db/payload",
+      ".OpenCommanderTransfer-8e06de9baeeb419d9e5750fd086e36db/payload/Données",
+      ".OpenCommanderTransfer-8e06de9baeeb419d9e5750fd086e36db/payload/Données/Verschachtelt",
+      ".OpenCommanderTransfer-8e06de9baeeb419d9e5750fd086e36db/payload/Données/Verschachtelt/Datei-Ä日本語.bin"
+    ],
+    "expected_private_path": ".OpenCommanderTransfer-8e06de9baeeb419d9e5750fd086e36db/payload/Données/Verschachtelt/Datei-Ä日本語.bin",
+    "gate_connections": 1,
+    "wire_upload_bytes": 2107296,
+    "unconfirmed_before": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARNg",
+      "sha256": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938",
+      "size": 2097152
+    },
+    "unconfirmed_path": ".OpenCommanderTransfer-8e06de9baeeb419d9e5750fd086e36db/payload/Données/Verschachtelt/Datei-Ä日本語.bin",
+    "control_before": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARMQ",
+      "sha256": "97e064dc20aa04f08a267e72175b2bfde71ac6451e96aad66860c9638cc0eb03",
+      "size": 88
+    },
+    "no_public_target_before_restart": true,
+    "checkpoint_complete_before_exit": false,
+    "history_before_exit": 0,
+    "raw_process_state_at_interruption": "running",
+    "reopened_job_id": "ee9188cf9a1c43ec9f7f159efe29bd75",
+    "reopened_status": "paused",
+    "seconds_to_receipt": 69.62,
+    "completed_history_id": "88edd25311d7423680460c7e52529dc3",
+    "provider_sync_unverified": false,
+    "provider_after_upload_inventory": [
+      ".OpenCommanderUnconfirmed-88b8e87c84c24a04b5363b6236dbf133",
+      "D1-Ordner-Übertragung",
+      "Datei-Ä日本語.bin",
+      "QA-Kontrolldatei.txt",
+      "D1-Ordner-Übertragung/Données",
+      "D1-Ordner-Übertragung/Leer",
+      "D1-Ordner-Übertragung/Données/Verschachtelt",
+      "D1-Ordner-Übertragung/Données/Verschachtelt/Datei-Ä日本語.bin"
+    ],
+    "provider_upload_ids": {
+      "Données/Verschachtelt/Datei-Ä日本語.bin": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAARNw",
+        "size": 2097152
+      }
+    },
+    "unconfirmed_after_resume": ".OpenCommanderUnconfirmed-88b8e87c84c24a04b5363b6236dbf133",
+    "unconfirmed_history_reference": true,
+    "upload_reused_unconfirmed_object_id": false,
+    "unexpected_roots_after_upload": [
+      ".OpenCommanderUnconfirmed-88b8e87c84c24a04b5363b6236dbf133"
+    ],
+    "provider_downloaded_sha256": {
+      "Données/Verschachtelt/Datei-Ä日本語.bin": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938"
+    },
+    "provider_after_undo_inventory": [
+      ".OpenCommanderUnconfirmed-88b8e87c84c24a04b5363b6236dbf133",
+      ".OpenCommanderUndo-830b92d868a548ed9e10eb39a7943bc2",
+      "Datei-Ä日本語.bin",
+      "QA-Kontrolldatei.txt",
+      ".OpenCommanderUndo-830b92d868a548ed9e10eb39a7943bc2/D1-Ordner-Übertragung",
+      ".OpenCommanderUndo-830b92d868a548ed9e10eb39a7943bc2/D1-Ordner-Übertragung/Données",
+      ".OpenCommanderUndo-830b92d868a548ed9e10eb39a7943bc2/D1-Ordner-Übertragung/Leer",
+      ".OpenCommanderUndo-830b92d868a548ed9e10eb39a7943bc2/D1-Ordner-Übertragung/Données/Verschachtelt",
+      ".OpenCommanderUndo-830b92d868a548ed9e10eb39a7943bc2/D1-Ordner-Übertragung/Données/Verschachtelt/Datei-Ä日本語.bin"
+    ],
+    "provider_recovery_ids": {
+      "Données/Verschachtelt/Datei-Ä日本語.bin": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAARNw",
+        "size": 2097152
+      }
+    },
+    "provider_recovered_sha256": {
+      "Données/Verschachtelt/Datei-Ä日本語.bin": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938"
+    },
+    "provider_recovery_names": [
+      ".OpenCommanderUndo-830b92d868a548ed9e10eb39a7943bc2"
+    ],
+    "unexpected_roots_after_undo": [
+      ".OpenCommanderUnconfirmed-88b8e87c84c24a04b5363b6236dbf133"
+    ],
+    "unconfirmed_after_undo": ".OpenCommanderUnconfirmed-88b8e87c84c24a04b5363b6236dbf133",
+    "control_after_undo": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARMQ",
+      "sha256": "97e064dc20aa04f08a267e72175b2bfde71ac6451e96aad66860c9638cc0eb03",
+      "size": 88
+    },
+    "unconfirmed_object_after_undo": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARNg",
+      "sha256": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938",
+      "size": 2097152
+    },
+    "sentinel_after_undo": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARMA",
+      "sha256": "acd60b4cccf07d7282a7dc0e2b8d5f14793d950a0b77f44f3f9f55e53f7cb6ca",
+      "size": 52
+    },
+    "source_unchanged": true,
+    "normal_copy_and_undo_passed": true,
+    "lost_response_variant_passed": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true
+  },
+  "screenshots": {
+    "response-held": {
+      "file": "reg-cloud-16-windows-dropbox-lost-response-9d09cd3-response-held.png",
+      "sha256": "9a530caec5c27c5633dd727788e3fd84758178ff3d606734a83f3694eee55029"
+    },
+    "paused-after-restart": {
+      "file": "reg-cloud-16-windows-dropbox-lost-response-9d09cd3-paused-after-restart.png",
+      "sha256": "6579ebbebd7fa4b7de8d84d7aa645651454045aafcaaa45d621f217bc7de4259"
+    },
+    "undo-completed": {
+      "file": "reg-cloud-16-windows-dropbox-lost-response-9d09cd3-undo-completed.png",
+      "sha256": "5aae1bdcd6fcdd8a799b9a81520a69897f4a7ec41873cefb8e3464dc5f85a5a9"
+    }
+  },
+  "windows_regressions": {
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux_resumable_regressions": {
+    "tests": 98,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 34
+  },
+  "separate_open_case": "REC-03 full D2 in a Windows test VM has not been run."
+}
