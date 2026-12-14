@@ -843,6 +843,35 @@ def test_profile_acl_migrates_metadata_without_touching_existing_subtrees(tmp_pa
     assert config.read_bytes() == original_config
 
 
+
+def test_mapped_network_location_disconnect_is_not_forced(monkeypatch):
+    import pywintypes
+    import win32wnet
+    from winerror import ERROR_OPEN_FILES
+    from opencommander import windows_native
+
+    request = dict(id='R:\\', remote=r'\\fixture\share')
+    calls = []
+    monkeypatch.setattr(win32wnet, 'WNetGetConnection', lambda drive: r'\\fixture\other')
+
+    def detach(identifier, flags, force):
+        calls.append((identifier, flags, force))
+        if len(calls) == 1:
+            raise pywintypes.error(ERROR_OPEN_FILES, 'WNetCancelConnection2', '')
+
+    monkeypatch.setattr(win32wnet, 'WNetCancelConnection2', detach)
+    with pytest.raises(RuntimeError, match='different share'):
+        windows_native.disconnect_network_location(request)
+    assert not calls
+
+    monkeypatch.setattr(win32wnet, 'WNetGetConnection', lambda drive: r'\\fixture\share')
+    with pytest.raises(RuntimeError, match='Files on the share are still open'):
+        windows_native.disconnect_network_location(request)
+    assert calls == [('R:', 0, False)]
+    windows_native.disconnect_network_location(request)
+    assert calls == [('R:', 0, False)] * 2
+
+
 @pytest.mark.parametrize('sequence', [(5, 21), (32, 1167), (None, 15)])
 def test_safe_eject_waits_for_native_removal_status(monkeypatch, sequence):
     import pywintypes

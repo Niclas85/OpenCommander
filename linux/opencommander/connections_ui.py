@@ -187,6 +187,9 @@ class ConnectionsDialog(QDialog):
         selected = self.selected()
         if not selected or self.pending:
             return
+        if os.name == 'nt' and selected.get('kind') == 'Network' and selected.get('unmount'):
+            self.main.disconnect_network_place(selected, self)
+            return
         if self.main.busy:
             self.status.setText(self.t('Zuerst laufenden Dateivorgang abschließen.', 'Wait for the current file operation.'))
             return

@@ -3133,6 +3133,75 @@ class MainWindow(QMainWindow):
                     timer.stop()
                 dialog.hide()
 
+    def disconnect_network_place(self, location, dialog=None):
+        from .integrations import invoke
+        from .provider_mounts import mount_namespace_path
+
+        de = self.language == 'de'
+        status = dialog.status if dialog else self.status
+        if self.closing or self.busy or (dialog and dialog.pending):
+            status.setText('Zuerst laufenden Dateivorgang abschließen.' if de else 'Wait for the current file operation.')
+            return
+        if not location['path'] or QMessageBox.question(
+                dialog or self, 'Netzlaufwerk trennen' if de else 'Disconnect network location',
+                ('Verbindung trennen: ' if de else 'Disconnect: ') + location['name']) != QMessageBox.Yes:
+            return
+
+        root = mount_namespace_path(location['path'])
+        released = {}
+        for pane in self.panes:
+            if mount_namespace_path(pane.directory).is_relative_to(root):
+                watched = pane.watcher.directories()
+                if watched:
+                    pane.watcher.removePaths(watched)
+                    released[pane] = (pane.directory, watched)
+
+        self.busy = True
+        if dialog:
+            dialog.pending = True
+            dialog.progress.show()
+        status.setText('Verbindung wird getrennt …' if de else 'Disconnecting network location …')
+        request = dict(id=location['id'], remote=location.get('remote') or location['path'])
+        task = Task(lambda: invoke('disconnect-network', request))
+
+        def done(locations, error):
+            self.busy = False
+            if dialog:
+                dialog.pending = False
+                dialog.progress.hide()
+            if error:
+                for pane, (directory, paths) in released.items():
+                    if pane.directory == directory and not pane.remote:
+                        pane.watcher.addPaths(paths)
+                status.setText(str(error))
+                return
+
+            active = self.active
+            for pane in self.panes:
+                if not mount_namespace_path(pane.directory).is_relative_to(root):
+                    continue
+                previous = Path.home()
+                for path, archive, _ in reversed(pane.navigation[:pane.nav_index + 1]):
+                    if archive or mount_namespace_path(path).is_relative_to(root) or remote_location(path):
+                        continue
+                    try:
+                        if path.is_dir():
+                            previous = path
+                            break
+                    except OSError:
+                        continue
+                pane.navigate(previous)
+            self.activate(active)
+            if dialog:
+                dialog.populate(locations)
+            else:
+                self.integration_locations = locations
+                self.update_places()
+            status.setText('Netzlaufwerk getrennt.' if de else 'Network location disconnected.')
+
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.start_background(task)
+
     def reconcile_server_trash(self, root):
         if os.name != 'nt' or not any(
                 record.get('server_trash_pending') and record['server_trash']['root'] == str(root)
@@ -3255,12 +3324,14 @@ class MainWindow(QMainWindow):
             icon_profile = profile or next((row for row in self.external_cloud_profiles if root_for(self, row) == path), None)
             sync_kind = (getattr(self, 'local_cloud_providers', {}).get(path) or local_provider_kind(path)
                          if path in getattr(self, 'local_cloud_places', ()) else None)
+            device = next((row for row in self.integration_locations if row.get('path') == str(path)), None)
+            if os.name == 'nt' and device and device.get('kind') == 'Network' and device.get('unmount'):
+                button.disconnect_place = lambda device=dict(device): self.disconnect_network_place(device)
             if icon_profile:
                 button.setIcon(provider_icon(icon_profile.get('kind')))
             elif sync_kind:
                 button.setIcon(provider_icon(sync_kind))
             else:
-                device = next((row for row in self.integration_locations if row.get('path') == str(path)), None)
                 standard = QStyle.SP_DriveHDIcon if device else QStyle.SP_DirHomeIcon if path == Path.home() else QStyle.SP_DirIcon
                 button.setIcon(self.style().standardIcon(standard))
             if profile:
@@ -3340,6 +3411,9 @@ class MainWindow(QMainWindow):
         if hasattr(button, 'edit_place'):
             menu.addSeparator()
             menu.addAction('Bearbeiten …' if self.language == 'de' else 'Edit …', button.edit_place)
+        if hasattr(button, 'disconnect_place'):
+            menu.addAction('Netzlaufwerk trennen' if self.language == 'de' else 'Disconnect network location',
+                           button.disconnect_place)
         menu.exec(button.mapToGlobal(point))
 
     def open_device(self, device):

@@ -706,8 +706,10 @@ def test_connections_disconnect_resets_extended_unc_pane_but_not_sibling(window,
     detached = []
 
     def invoke(action='list', identifier='', cancel=None):
-        if action == 'unmount':
+        if action == 'disconnect-network':
             detached.append(identifier)
+            if len(detached) == 1:
+                raise RuntimeError('Files on the share are still open. Close them and try again.')
             return []
         return [record]
 
@@ -719,14 +721,20 @@ def test_connections_disconnect_resets_extended_unc_pane_but_not_sibling(window,
     left, right = window.panes
     left.directory = Path(r'\\?\UNC\fixture\share\Folder\Nested')
     right.directory = Path(r'\\?\UNC\fixture\share\Folder-neighbor')
+    previous = left.navigation[0][0]
     calls = []
     monkeypatch.setattr(left, 'navigate', lambda path: calls.append(('left', path)))
     monkeypatch.setattr(right, 'navigate', lambda path: calls.append(('right', path)))
     dialog.items.setCurrentRow(0)
     dialog.disconnect()
     wait(app, lambda: not dialog.pending)
-    assert calls == [('left', Path.home())]
-    assert detached == ['qa-share']
+    assert not calls and 'still open' in dialog.status.text()
+    assert not window.busy
+    dialog.disconnect()
+    wait(app, lambda: not dialog.pending)
+    assert calls == [('left', previous)]
+    assert detached == [dict(id='qa-share', remote=record['path'])] * 2
+    assert not window.busy and not window.integration_locations
     dialog.close()
 
 

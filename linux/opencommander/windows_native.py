@@ -3,7 +3,7 @@ import json
 import hashlib
 from contextlib import contextmanager, ExitStack
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import stat
 import subprocess
 import sys
@@ -871,7 +871,32 @@ def network_path(uri):
     raise ValueError('SFTP / FTP / FTPS: bitte über Online-Orte verbinden / Connect using Online locations')
 
 
+def disconnect_network_location(mapping):
+    import win32wnet
+    from winerror import ERROR_BUSY, ERROR_DEVICE_IN_USE, ERROR_OPEN_FILES, ERROR_SHARING_VIOLATION
+
+    identifier = mapping['id']
+    remote = PureWindowsPath(mapping['remote'])
+    path = PureWindowsPath(identifier)
+    if len(path.drive) == 2 and path.drive.endswith(':'):
+        identifier = path.drive
+        if PureWindowsPath(win32wnet.WNetGetConnection(identifier)) != remote:
+            raise RuntimeError('Das Netzlaufwerk ist inzwischen anders verbunden. / The mapped drive now points to a different share.')
+    elif path != remote or not path.drive.startswith('\\\\'):
+        raise ValueError('Invalid network location')
+    try:
+        win32wnet.WNetCancelConnection2(identifier, 0, False)
+    except pywintypes.error as error:
+        if error.winerror in (ERROR_BUSY, ERROR_DEVICE_IN_USE, ERROR_OPEN_FILES, ERROR_SHARING_VIOLATION):
+            raise RuntimeError('Dateien auf der Freigabe sind noch geöffnet. Schließen und erneut versuchen. / '
+                               'Files on the share are still open. Close them and try again.') from None
+        raise
+
+
 def dispatch(action, identifier):
+    if action == 'disconnect-network':
+        disconnect_network_location(identifier)
+        return locations()
     if action == 'ssh-fingerprints':
         from .windows_ssh import scan
         return scan(identifier['host'], identifier['port'])
@@ -991,7 +1016,7 @@ def invoke(action='list', identifier='', cancel=None):
     from .platform_support import helper_command
     command = helper_command('windows_bridge')
     request = json.dumps(dict(action=action, id=identifier))
-    timeout = 15 if action in ('list', 'scan', 'properties', 'directory-size', 'ssh-fingerprints') else None
+    timeout = 15 if action in ('list', 'scan', 'properties', 'directory-size', 'ssh-fingerprints', 'disconnect-network') else None
     with ExitStack() as cleanup:
         process = cleanup.enter_context(subprocess.Popen(
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
