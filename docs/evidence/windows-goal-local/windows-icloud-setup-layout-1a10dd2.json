@@ -1,0 +1,52 @@
+{
+  "exe_sha256": "b9c8c401aac4388a7187fa8e811c1cb15ca0dcf2165b2a51591e78b14d3ce665",
+  "scenarios": [
+    {
+      "language": "de",
+      "qt_scale_factor": "1.5",
+      "visible_button_order": [
+        "Abbrechen",
+        "Mit Apple-ID verbinden",
+        "Vorhandene private Konfiguration verwenden …",
+        "iCloud.com ansehen (keine App-Verbindung)"
+      ],
+      "apple_id_prompt_visible": true,
+      "import_cancelled": true,
+      "sign_in_cancelled": true,
+      "new_account_config_saved": false,
+      "own_window_closed": true
+    },
+    {
+      "language": "en",
+      "qt_scale_factor": "1",
+      "visible_button_order": [
+        "Cancel",
+        "Connect with Apple ID",
+        "Use an existing private configuration …",
+        "View iCloud.com (does not connect the app)"
+      ],
+      "apple_id_prompt_visible": true,
+      "import_cancelled": true,
+      "sign_in_cancelled": true,
+      "new_account_config_saved": false,
+      "own_window_closed": true
+    }
+  ],
+  "captures": [
+    {
+      "name": "before-de-light-150.png",
+      "sha256": "6418a4129bf927a28a316fe7ad7bca4525499ac6646bc444d8cc88bd69cfc1f1"
+    },
+    {
+      "name": "after-de-light-150.png",
+      "sha256": "0a62e128ff7d6a7fe3d018bfc7bc95bc592c92747fa629ad917b78bef6be2fb4"
+    },
+    {
+      "name": "after-en-dark-100.png",
+      "sha256": "bc1cc72eabba32295275a4f1f6e4a66bb87b1eff2aef67d28a3e47e5c7cca023"
+    }
+  ],
+  "commit": "1a10dd2",
+  "zip_sha256": "ae66e31a03479bcddf65443b2fb638944fc6614ad12f8bac9a75977a09ef2dca",
+  "authorization_scope": "Fresh isolated profiles, no credentials entered, no provider approval performed."
+}
