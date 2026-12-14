@@ -291,6 +291,7 @@ class TransferCard(QFrame):
             phases = {'planning': ('Dateien und Größe ermitteln', 'Counting files and size'),
                       'resuming': ('Gespeicherten Stand prüfen · kein erneutes Kopieren', 'Checking saved progress · not copying again'),
                       'checking_partial': ('Angefangene Datei prüfen', 'Checking partial file'),
+                      'downloading_onedrive': ('OneDrive-Download', 'Downloading from OneDrive'),
                       'readback': ('Kopierdaten erneut lesen', 'Reading back copied data'),
                       'verifying': ('Prüfen und abschließen', 'Verifying and finalizing'),
                       'publishing': ('Zielordner übernehmen', 'Publishing destination'),
@@ -334,6 +335,9 @@ class TransferCard(QFrame):
                     self.title.setText(f'{kind} · {name} · {state} · {label}')
                 unknown = 'Gesamtgröße und Dateianzahl noch unbekannt' if de else 'Total size and file count still unknown'
                 details = f'{label} · {clock(elapsed)}\n{unknown}\n{value["name"]}'
+            elif phase == 'downloading_onedrive':
+                details += (f'\n{"Heruntergeladen" if de else "Downloaded"}: '
+                            f'{human_size(value.get("download_bytes", 0))} / {human_size(value.get("download_total", 0))}')
             elif phase == 'readback':
                 checked = min(value['readback_bytes_checked'], value['readback_bytes_total'])
                 check_total = value['readback_bytes_total']

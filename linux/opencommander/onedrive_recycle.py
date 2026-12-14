@@ -85,6 +85,34 @@ def _session(config, profile_id):
     return drive, token
 
 
+def file_version(config, profile_id, relative, cancel):
+    """Read the provider's version of a regular file in its owning drive."""
+    from .operations import Cancelled
+
+    if cancel.is_set():
+        raise Cancelled()
+    parts = relative.split('/')
+    if not all(part and part not in ('.', '..') and '\\' not in part and part.isprintable() for part in parts):
+        raise RuntimeError(_UNVERIFIED)
+    drive, token = _session(config, profile_id)
+    base = '/drives/' + quote(drive, safe='')
+    route = base + '/root:/' + '/'.join(quote(part, safe='') for part in parts)
+    fields = '?$select=id,name,eTag,cTag,size,parentReference,remoteItem,file,deleted'
+    item = _request(route + fields, token)
+    parent = item.get('parentReference')
+    identifier, etag, ctag, size = (item.get(key) for key in ('id', 'eTag', 'cTag', 'size'))
+    if (item.get('name') != parts[-1] or not isinstance(item.get('file'), dict)
+            or any(key in item for key in ('remoteItem', 'deleted'))
+            or not isinstance(parent, dict) or parent.get('driveId') != drive
+            or not isinstance(identifier, str) or not re.fullmatch(r'[A-Za-z0-9._!~-]+', identifier)
+            or not all(isinstance(tag, str) and re.fullmatch(r'"[ !#-~]+"', tag) for tag in (etag, ctag))
+            or type(size) is not int or size < 0):
+        raise RuntimeError(_UNVERIFIED)
+    if cancel.is_set():
+        raise Cancelled()
+    return [drive, identifier, etag, ctag, size]
+
+
 def prepare_recycle(config, profile_id, relative, entry, cancel):
     from .operations import Cancelled
 

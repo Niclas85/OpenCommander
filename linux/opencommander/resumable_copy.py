@@ -7,6 +7,7 @@ stops for inspection rather than guessing which file belongs to this job.
 import hashlib
 import errno
 import os
+import re
 from pathlib import Path
 import shutil
 import stat
@@ -328,6 +329,137 @@ def verify_saved_file(engine, target, size, expected):
         engine.report_transfer('resuming', target.name)
 
 
+def onedrive_cache_path(engine, job, *, create=False):
+    if not re.fullmatch(r'[a-f0-9]{32}', job['id']):
+        raise SafetyError('Invalid OneDrive download cache identifier')
+    stage = native_path(engine.state_dir / ('.OpenCommanderDownload-' + job['id']))
+    if is_link(stage) or (exists(stage) and not stage.is_dir()):
+        raise SafetyError('OneDrive-Download-Zwischenstand geändert / OneDrive download cache changed')
+    if create and not exists(stage):
+        stage.mkdir(mode=0o700)
+    return stage
+
+
+def cleanup_onedrive_cache(engine, job):
+    if not job.get('onedrive_cache'):
+        return
+    stage = onedrive_cache_path(engine, job)
+    if not exists(stage):
+        return
+    files = list(stage.iterdir())
+    if any(is_link(path) or not path.is_file() or not re.fullmatch(r'[a-f0-9]{64}\.bin', path.name)
+           for path in files):
+        raise SafetyError('OneDrive-Download-Zwischenstand geändert / OneDrive download cache changed')
+    for path in files:
+        path.unlink()
+    stage.rmdir()
+
+
+def fetch_onedrive_cache(engine, binary, config, remote, path, size, name):
+    import subprocess
+    from .cloud_trash import _environment
+
+    command = [binary, '--config', str(config), 'cat', remote, '--count', str(size + 1),
+               '--contimeout', '10s', '--timeout', '20s', '--retries', '1', '--low-level-retries', '1']
+    try:
+        with path.open('xb') as stream, subprocess.Popen(
+                command, stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.DEVNULL,
+                env=_environment(), creationflags=subprocess.CREATE_NO_WINDOW) as process:
+            try:
+                while process.poll() is None:
+                    engine.check_cancel()
+                    engine.transfer_metrics.update(download_bytes=path.stat().st_size, download_total=size)
+                    engine.report_transfer('downloading_onedrive', name)
+                    engine.cancel.wait(.1)
+                engine.check_cancel()
+                if process.returncode or path.stat().st_size != size:
+                    raise SafetyError('OneDrive-Download nicht bestätigt / OneDrive download could not be verified')
+                os.fsync(stream.fileno())
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+    finally:
+        engine.transfer_metrics.pop('download_bytes', None)
+        engine.transfer_metrics.pop('download_total', None)
+
+
+def onedrive_copy_input(engine, job, index, relative, source, saved):
+    if (os.name != 'nt' or job.get('move') or saved['source'][1] <= 1024 * 1024
+            or not any(profile['kind'] == 'onedrive' for profile in job['profiles'])):
+        return None
+    from . import rclone_runtime
+    from .cloud_trash import _drive_history_main
+    from .external_cloud import config_for, profile_at_path, remote_for
+    from .onedrive_recycle import file_version
+    from .provider_mounts import managed
+
+    if managed(job['directory']):
+        return None
+    destination = next((guard.get('mount') for guard in job['guards']
+                        if guard['path'] == job['directory']), None)
+    if not destination or destination['filesystem'].casefold() not in ('ntfs', 'smb'):
+        return None
+    main = _drive_history_main(engine)
+    mount = profile_at_path(main, source, {'onedrive'})
+    binary = rclone_runtime.binary()
+    previous = saved.get('onedrive_download')
+    if mount is None or mount[0].get('external') or not binary:
+        if previous is not None:
+            raise SourceChangedSincePause(source)
+        return None
+    profile, provider_relative = mount
+    config = config_for(main, profile)
+    remote = remote_for(profile, provider_relative)
+    path_in_drive = remote.partition(':')[2]
+    size = saved['source'][1]
+
+    def check_version(expected=None):
+        version = file_version(config, profile['id'], path_in_drive, engine.cancel)
+        if version[-1] != size or (expected is not None and version != expected):
+            raise SourceChangedSincePause(source)
+        return version
+
+    try:
+        version = check_version(previous['version'] if previous else None)
+    except RuntimeError:
+        if previous is not None:
+            raise
+        # Existing connections without a readable Graph version still use
+        # the byte-by-byte resume check on the mounted stream.
+        return None
+    if saved['complete']:
+        return None
+    stage = onedrive_cache_path(engine, job)
+    filename = hashlib.sha256(f'{index}/{relative}'.encode('utf-8')).hexdigest() + '.bin'
+    cache = stage / filename
+    if is_link(cache) or (exists(cache) and not cache.is_file()):
+        raise SafetyError('OneDrive-Download-Zwischenstand geändert / OneDrive download cache changed')
+    if previous and exists(cache):
+        if cache.stat().st_size != size or digest_file(engine, cache) != previous['sha256']:
+            raise SafetyError('OneDrive-Download-Zwischenstand geändert / OneDrive download cache changed')
+    else:
+        if shutil.disk_usage(native_path(engine.state_dir)).free < size:
+            return None
+        if not job.get('onedrive_cache'):
+            job['onedrive_cache'] = True
+            engine.transfers.save(job)
+        onedrive_cache_path(engine, job, create=True)
+        if exists(cache):
+            # An interrupted attempt without a saved digest did not produce
+            # a usable cache. Its deterministic path is private to this job.
+            cache.unlink()
+        try:
+            fetch_onedrive_cache(engine, binary, config, remote, cache, size, source.name)
+            check_version(version)
+            saved['onedrive_download'] = dict(version=version, sha256=digest_file(engine, cache))
+            engine.transfers.checkpoint(job['id'], index, relative, saved)
+        except BaseException:
+            cache.unlink(missing_ok=True)
+            raise
+    return cache, lambda: check_version(version)
+
+
 def copy_file(engine, source, target):
     store = engine.transfers
     job, index, origin = engine.resuming_copy
@@ -371,6 +503,8 @@ def copy_file(engine, source, target):
             saved['windows_streams'] = streams
             store.checkpoint(job['id'], index, relative, saved)
         streams = saved['windows_streams']
+    onedrive_cache = (onedrive_copy_input(engine, job, index, relative, source, saved)
+                      if stat.S_ISREG(info.st_mode) and not (windows_data and streams) else None)
     if stat.S_ISLNK(info.st_mode):
         link = os.readlink(source)
         if saved.get('link', link) != link:
@@ -425,7 +559,8 @@ def copy_file(engine, source, target):
                 Path(guard['path']) == origin and (guard.get('mount') or {}).get('filesystem', '').casefold() == 'ntfs'
                 for guard in job['guards']
             )
-            with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
+            read_path = onedrive_cache[0] if onedrive_cache else source
+            with os.fdopen(open_regular(read_path, os.O_RDONLY), 'rb') as inp:
                 if ntfs_source or change_time is not None:
                     from .windows_native import file_change_time
                     opened_change_time = file_change_time(inp.fileno())
@@ -541,6 +676,10 @@ def copy_file(engine, source, target):
                 if digest_file(engine, target) != expected_digest:
                     raise SafetyError(f'Der neu geschriebene Cloud-Zwischenstand stimmt nicht überein / '
                                       f'Restarted cloud staging does not match: {target}')
+            if onedrive_cache:
+                if expected_digest != saved['onedrive_download']['sha256']:
+                    raise SafetyError('OneDrive-Download-Zwischenstand geändert / OneDrive download cache changed')
+                onedrive_cache[1]()
             verify_written_copy(engine, source, target, expected_digest, info.st_size)
             if windows_data:
                 copy_named_streams(source, target, streams, engine.check_cancel)
@@ -557,6 +696,8 @@ def copy_file(engine, source, target):
     saved['source'] = current
     saved['complete'] = True
     store.checkpoint(job['id'], index, relative, saved)
+    if onedrive_cache:
+        onedrive_cache[0].unlink(missing_ok=True)
     if not stat.S_ISDIR(info.st_mode):
         if credited:
             engine.transfer_metrics['resume_files_checked'] += 1
@@ -1166,6 +1307,7 @@ def _discard(engine, job):
              or drive_export_staging(engine, job, allow_missing=True))
     if stage is not None:
         shutil.rmtree(stage)
+    cleanup_onedrive_cache(engine, job)
     engine.transfers.delete(job['id'])
 
 
@@ -1468,6 +1610,7 @@ def transfer(engine, identifier):
         # that only need to finalize a job whose roots have already completed.
         history_finalization_attempted = True
         engine.finish(operation)
+        cleanup_onedrive_cache(engine, job)
         store.delete(identifier)
         engine.report_transfer('complete')
         return operation
