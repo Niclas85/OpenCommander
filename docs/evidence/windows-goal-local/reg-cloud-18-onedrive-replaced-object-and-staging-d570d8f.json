@@ -1,0 +1,109 @@
+{
+  "case": "REG-CLOUD-18",
+  "status": "partially verified",
+  "product_commit": "d570d8f",
+  "build": "Windows 0.3.25rc13 x64",
+  "exe_sha256": "d1f9c10e6a12e57dce00ead70c27fac56d78a90a0bf94484810c0d09f19766ad",
+  "method": "Live OneDrive with a private fixture and NTFS target. Two isolated pause checkpoints created by the Windows worker with modules verified against the packaged EXE. Resume and Cancel exercised in separately started unmodified packaged EXEs with Windows input.",
+  "same_bytes_different_provider_object": {
+    "replacement": {
+      "original": {
+        "id_hash": "73fbe12bada496db31eb901ee221b2e1d086aab9dabd69e852daaacfebbd15dd",
+        "size": 12582912,
+        "mtime": "2026-12-14T02:39:52Z",
+        "sha": "92bbd30ff636f4e5ce9587fbdf888736ae2f69e77ee4de3c66f7d499c430fe59"
+      },
+      "replacement": {
+        "id_hash": "f6e7143a56d8f6974e0802aabce64097ade2cb6935ff0e3a50c09182f110b8d0",
+        "size": 12582912,
+        "mtime": "2026-12-14T02:39:52Z",
+        "sha": "92bbd30ff636f4e5ce9587fbdf888736ae2f69e77ee4de3c66f7d499c430fe59"
+      }
+    },
+    "rejected": {
+      "job": "30e1f703153d4e25ab67dbdb4e79cbcd",
+      "error": "Source changed since pause",
+      "status": "blocked",
+      "published": false,
+      "bytes_done": 1114112,
+      "files_done": 1,
+      "cache_sha": "92bbd30ff636f4e5ce9587fbdf888736ae2f69e77ee4de3c66f7d499c430fe59",
+      "partial_sha": "65e97e20e391c8e350c976c1f7db38b029f60a228615f59a0333824c1653d9d3"
+    },
+    "cancelled": {
+      "removed_private_cache": true,
+      "removed_job": true,
+      "provider_objects_unchanged": true
+    },
+    "restored": {
+      "original_identity_restored": true,
+      "replacement_retained": true
+    }
+  },
+  "changed_confirmed_local_file": {
+    "alteration": {
+      "job": "32e7c3cd1b834ce1a63a176f4956685b",
+      "small_sha_changed": "57f757d7496225319396f32ab96feff49e56e6a428ae63f5a3a99fc68face7a2",
+      "original_sha": "a9b1e41a7b729dfe8afb85d86e07f56ea2100614cdc76fb86120bc43e754bfd0",
+      "size": 65536
+    },
+    "rejected": {
+      "job": "32e7c3cd1b834ce1a63a176f4956685b",
+      "status": "blocked",
+      "error": "Partial copy changed",
+      "altered_confirmed_file_preserved": true,
+      "second_file_correct": true,
+      "published": false
+    }
+  },
+  "windows_ui_automation": {
+    "paused-uia": [
+      "Copy · QA-Two · Paused – saved · 8% · 1.1 MiB / 12.1 MiB",
+      "Copy · QA-Two · Paused – saved · 8% · 1.1 MiB / 12.1 MiB",
+      "Resume"
+    ],
+    "reopen-blocked": [
+      "Copy · QA-Two · Stopped – error · details below",
+      "Copy · QA-Two · Stopped – error · details below",
+      "Resume",
+      "Cancel",
+      "Copy · 8% · 1.1 MiB / 12.1 MiB · 1 / 2 files\nTotal active time 12 s · 0 B/s\n02-large.bin\nQuelle seit Pause geändert / Source changed since pause: \\\\?\\C:\\Users\\nikki\\AppData\\Local\\Temp\\oc-qa-cloud-23-idx2rfws\\ntfs-test\\profile-online-mounts\\oc_24676fd3704e43dba43405243949a6f2\\QA-Two\\02-large.bin",
+      "Cancel"
+    ],
+    "local-paused-uia": [
+      "Copy · QA-Two · Paused – saved · 8% · 1.1 MiB / 12.1 MiB",
+      "Copy · QA-Two · Paused – saved · 8% · 1.1 MiB / 12.1 MiB",
+      "Resume"
+    ],
+    "local-blocked-uia": [
+      "Copy · QA-Two · Stopped – error · open details · Verification 0% · 12.1 MiB already copied",
+      "Copy · QA-Two · Stopped – error · open details · Verification 0% · 12.1 MiB already copied",
+      "Resume",
+      "Cancel",
+      "Copy · QA-Two · Stopped – error · open details · Verification 0% · 12.1 MiB already copied",
+      "Cancel"
+    ]
+  },
+  "local_screenshots": {
+    "paused": {
+      "path": "../../../build/qa-onedrive-spool-identity/paused.png",
+      "sha256": "678a1d68c083f9b221b43f9813cca7f36d5fcb06e4cdc679dee7cb4ee187cbc7"
+    },
+    "blocked": {
+      "path": "../../../build/qa-onedrive-spool-identity/blocked.png",
+      "sha256": "6db3c26839cd66d0073a0a4b8bd9fdf72b8047bbb008ed7daa2b408429dd57cb"
+    },
+    "local-blocked": {
+      "path": "../../../build/qa-onedrive-spool-identity/local-blocked.png",
+      "sha256": "7e79f3de4cb05b31c47de6bc9484448452a633c422958b04d7993f67f9350bff"
+    }
+  },
+  "cleanup": {
+    "provider_source_checked_sha": true,
+    "provider_fixture_removed": true,
+    "smb_fixture_removed": true,
+    "original_config_unchanged": true,
+    "all_isolated_windows_closed": true
+  },
+  "remaining": "These checkpoints interrupt the target write after the verified provider download. A forced interruption of the second provider download itself, the broader provider and legacy-job variants, Unicode and hidden-file/empty-folder fixture, and the complete REC-03 guest case remain open."
+}
