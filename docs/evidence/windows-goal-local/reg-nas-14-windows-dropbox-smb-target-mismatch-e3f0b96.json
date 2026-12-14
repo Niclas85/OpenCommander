@@ -1,0 +1,95 @@
+{
+  "case": "REG-NAS-14",
+  "package": {
+    "commit": "e3f0b96",
+    "files": 683,
+    "zip_sha256": "849b1269ea0cf48a42150252d9bacc74693acd9f4757cc9639ba9fc923505d0c",
+    "zip_bytes": 115572953,
+    "exe_sha256": "1172603bd3d122f31d8b892712c2a9f45edf9fa8d589e7d0cb8f908219cbabcd",
+    "manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942"
+  },
+  "test_adapter": {
+    "product_commit": "e3f0b96-dropbox-smb-mismatch-adapter",
+    "baseline_manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942",
+    "unpacked_manifest_sha256": "73d8c17e3f75128673e440c281bf100d57b68543925436fa80451e365db5f8d8",
+    "file_count": 683,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "3591f4e31439134f0f8175358c6242e415f1de096de53a0d69a9f6f1cbc5aa08",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy"
+        ],
+        "sha256": "3591f4e31439134f0f8175358c6242e415f1de096de53a0d69a9f6f1cbc5aa08"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.resumable_copy"
+        ],
+        "sha256": "ba4079a6e55364855b7c81cbe245516054bb4faaf02f25791b29bddc629614b4"
+      }
+    }
+  },
+  "expected_sha256": {
+    "Nested/Grüße.bin": "ebc0c668b7fe1c80fccff2b08a4b31505b57d64272a7aaef78059fcd1d7b3ced",
+    "Second.bin": "abe52c8054781718e4a88cb1ec1a02f9cacddbbca8cf8d2cb3d5db70f9f0b141"
+  },
+  "damaged_sha256": "4a9abd9d612ad001173b9c7a11df2ac5197a461321ef9b34ae476e031588db5c",
+  "smb_readback": "Independent Windows robocopy /J unbuffered read",
+  "test_mutation": "Separate Windows process and file handle on the same authenticated SMB endpoint",
+  "first": {
+    "displayed_relative_path": "Nested/Grüße.bin",
+    "reported_queue_error": "Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / Published target does not match the copy; completion not recorded",
+    "same_id": true,
+    "no_history": true,
+    "verified_smb_sha256": {
+      "Nested/Grüße.bin": "4a9abd9d612ad001173b9c7a11df2ac5197a461321ef9b34ae476e031588db5c",
+      "Second.bin": "abe52c8054781718e4a88cb1ec1a02f9cacddbbca8cf8d2cb3d5db70f9f0b141"
+    }
+  },
+  "persisted_before_retry": {
+    "displayed_relative_path": "Nested/Grüße.bin",
+    "reported_queue_error": "Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / Published target does not match the copy; completion not recorded"
+  },
+  "second": {
+    "displayed_relative_path": "Nested/Grüße.bin",
+    "reported_queue_error": "Zwischenstand geändert / Partial copy changed",
+    "same_id": true,
+    "no_history": true,
+    "verified_smb_sha256": {
+      "Nested/Grüße.bin": "4a9abd9d612ad001173b9c7a11df2ac5197a461321ef9b34ae476e031588db5c",
+      "Second.bin": "abe52c8054781718e4a88cb1ec1a02f9cacddbbca8cf8d2cb3d5db70f9f0b141"
+    }
+  },
+  "provider_before_and_after_resume": {
+    "Second.bin": {
+      "id_sha256": "62824c092588bb1111f69c9891d7b22636549b37a7073606146d0463f375e4a7",
+      "sha256": "abe52c8054781718e4a88cb1ec1a02f9cacddbbca8cf8d2cb3d5db70f9f0b141"
+    },
+    "Nested/Grüße.bin": {
+      "id_sha256": "09ad0eb27b64ad6ad70769f74eccab700d960cfcd6a79afd13814fac5e353c67",
+      "sha256": "ebc0c668b7fe1c80fccff2b08a4b31505b57d64272a7aaef78059fcd1d7b3ced"
+    }
+  },
+  "initial_provider_read_events": {
+    "Nested/Grüße.bin": 17,
+    "Second.bin": 17
+  },
+  "provider_read_events_after_repair": {
+    "Nested/Grüße.bin": 0,
+    "Second.bin": 0
+  },
+  "untouched_smb_file_stamp_unchanged": true,
+  "repaired_smb_sha256": {
+    "Nested/Grüße.bin": "ebc0c668b7fe1c80fccff2b08a4b31505b57d64272a7aaef78059fcd1d7b3ced",
+    "Second.bin": "abe52c8054781718e4a88cb1ec1a02f9cacddbbca8cf8d2cb3d5db70f9f0b141"
+  },
+  "exactly_one_copy_receipt": true,
+  "undo_removed_test_copy_and_preserved_control_and_cloud_source": true,
+  "independent_undo_target_absent": true,
+  "distinct_processes": 3,
+  "test_windows_closed": true,
+  "dropbox_test_fixture_removed": true,
+  "smb_test_fixture_removed": true,
+  "existing_cloud_configuration_unchanged": true
+}
