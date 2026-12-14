@@ -5242,6 +5242,28 @@ def test_transfer_details_copy_includes_saved_error_and_route(window):
     window.transfers.clear_completed()
 
 
+@pytest.mark.parametrize('language, stopped, uploading', [
+    ('de', 'Angehalten', 'Schreiben abschließen / Upload'),
+    ('en', 'Stopped', 'Finishing writes / upload'),
+])
+def test_blocked_upload_details_use_current_state_and_keep_last_progress(window, language, stopped, uploading):
+    window.change_language(language)
+    job = window.engine.transfers.create([window.panes[0].directory / 'Grüße.txt'],
+                                        window.panes[1].directory, 'keep')
+    card = window.transfers.add(job)
+    card.metrics = dict(phase='uploading', name='Grüße.txt', bytes_done=1024, bytes_total=1024,
+                        files_done=0, files_total=1)
+    card.state = 'running'
+    assert card.render().startswith(uploading)
+    card.state = 'blocked'
+    card.error = 'Provider rejected the upload'
+    details = card.render()
+    assert details.startswith(stopped) and uploading not in details
+    assert '0 / 1' in details and 'Provider rejected the upload' in details
+    assert card.progress.value() == 99 and card.resume.isEnabled()
+    window.engine.transfers.delete(job['id'])
+
+
 def test_location_settings_removal_guidance_and_theme_sync(window):
     from opencommander.location_settings import LocationSettingsDialog
     window.change_language('de')

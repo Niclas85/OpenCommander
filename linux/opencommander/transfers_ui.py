@@ -310,7 +310,8 @@ class TransferCard(QFrame):
                       'uploading': ('Schreiben abschließen / Upload', 'Finishing writes / upload'),
                       'waiting_writeback': ('Warte auf Cloud-Upload', 'Waiting for cloud upload'),
                       'cleanup': ('Quelle bereinigen', 'Cleaning up source')}
-            label = phases.get(phase, (kind, kind))[0 if de else 1]
+            phase_label = phases.get(phase, (kind, kind))[0 if de else 1]
+            label = state if self.state == 'blocked' else phase_label
             size = ('Größe unbekannt' if de else 'Size unknown') if value.get('unknown_size') else (
                 f'{human_size(count)} / {human_size(total)}')
             if minimized:
@@ -353,7 +354,7 @@ class TransferCard(QFrame):
             elif phase == 'readback':
                 checked = min(value['readback_bytes_checked'], value['readback_bytes_total'])
                 check_total = value['readback_bytes_total']
-                details += f'\n{label}: {human_size(checked)} / {human_size(check_total)}'
+                details += f'\n{phase_label}: {human_size(checked)} / {human_size(check_total)}'
             elif phase == 'verifying':
                 checked = min(total, value.get('verify_bytes_checked', 0))
                 check_percent = min(100 if self.state == 'complete' else 99, int(checked * 100 / total)) if total else 0
