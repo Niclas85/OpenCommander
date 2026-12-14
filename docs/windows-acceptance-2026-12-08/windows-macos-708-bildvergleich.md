@@ -35,7 +35,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 128 bestandene und 30 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 30 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 158 | 0 | 8 | 49 | 84 | 1 |
+| 300 historische Mac-Regressionen unter Windows | 159 | 0 | 8 | 48 | 84 | 1 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -766,3 +766,7 @@ Windows cd4b97f unterscheidet bei direkten OneDrive-Verbindungen zwischen der be
 ### Tastaturfokus und Aktionen im aktiven Bereich (REG-XP-099)
 
 Die entpackte EXE cd4b97f bestand die vollständige native Tastaturfolge auf NTFS in Englisch und auf SMB in Deutsch. Neun Tab-Schritte wechselten vom markierten linken Eintrag zur leeren rechten Dateiliste. Strg+F zeigte deren Ordnerpfad. F2 und Entf meldeten die fehlende Auswahl. Neun Umschalt-Tab-Schritte führten zurück. Dort öffneten F2 und Entf die Dialoge für die markierte Testdatei. Beide wurden mit Escape geschlossen. SHA-256 und leere Historie blieben unverändert, alle Testfenster wurden geschlossen. Beim ersten Anlauf erwartete das Prüfskript den falschen englischen Titel des Löschdialogs. Nach Korrektur wurde die vollständige Folge für beide Dateisysteme wiederholt. [Prüfbeleg](../evidence/windows-goal-local/reg-xp-099-windows-packaged-keyboard-focus-cd4b97f.json) · [Suchpfad auf NTFS](../../build/qa-focus-099-cd4b97f-retry/ntfs/search-right-pane.png) · [Leere Auswahl auf SMB](../../build/qa-focus-099-cd4b97f-retry/smb/empty-right-selection.png)
+
+### Dropbox-Kopie, App-Neustart und Änderungsdatum (REG-XP-034)
+
+Im entpackten Windows-Paket da7b6ae blieb das Quell-Änderungsdatum 2026-10-08 11:12:13 UTC beim F5-Upload zu Dropbox und bei der F5-Rückkopie erhalten. Die App speicherte beim Schliessen nach der Veröffentlichung den Auftrag und setzte ihn nach dem Neustart fort. Die unabhängige Anbieterabfrage bestätigte dieselbe Datei-ID und genau eine Kopie. Die lokale Rückkopie hatte den ursprünglichen SHA-256-Wert. Alle Testfenster wurden geschlossen und die Testdateien entfernt. [Prüfbeleg](../evidence/windows-goal-local/reg-xp-034-windows-dropbox-copy-restart-da7b6ae.json) · [Fortsetzen](../../build/qa-dropbox-mtime-da7b6ae-live/native/resume-same-upload.png) · [Rückkopie](../../build/qa-dropbox-mtime-da7b6ae-live/native/roundtrip-complete.png)

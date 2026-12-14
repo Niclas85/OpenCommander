@@ -1,0 +1,48 @@
+{
+  "case": "REG-XP-034",
+  "provider": "dropbox",
+  "commit": "da7b6ae",
+  "exe_sha256": "333e7c9bcdb290be20e89f3dc1dd1b3959a64a891b951ea1c29be720375e2a02",
+  "source_bytes": 98091,
+  "source_sha256": "5180b57da256337f43a9d8e3a181180bc4b2e004c73302e375abb9071de1bcb2",
+  "visible_saving_progress": true,
+  "post_publication_gate": true,
+  "close_saved_progress": true,
+  "paused_same_durable_job": "f21950f7bf4e4a6e92a4d610c5d1a05d",
+  "first_process_exited": true,
+  "finished_history_absent_when_closed": true,
+  "provider_id_sha256": "5052edfb79a20a03f5e87815bfc700331184e51136c8a46c34fd573afbb4354b",
+  "provider_name": "Grüße 40% fertig.bin",
+  "provider_size": 98091,
+  "provider_modified": "2026-10-08T11:12:13Z",
+  "source_modified": "2026-10-08T11:12:13+00:00",
+  "provider_preserved_source_modified": true,
+  "provider_hash_types": [
+    "dropbox"
+  ],
+  "same_cloud_object_after_resume": true,
+  "exactly_one_successful_upload_record": true,
+  "return_copy_modified": "2026-10-08T11:12:13+00:00",
+  "return_copy_preserved_provider_modified": true,
+  "return_copy_sha256": "5180b57da256337f43a9d8e3a181180bc4b2e004c73302e375abb9071de1bcb2",
+  "source_and_control_unchanged": true,
+  "exactly_two_copy_receipts": true,
+  "provider_has_no_duplicate_copy": true,
+  "windows_closed": true,
+  "provider_fixtures_removed": true,
+  "source_config_unchanged": true,
+  "version": "0.3.25rc13 x64",
+  "zip_sha256": "81f253d6b5dcd153a2b5e718276f79cdb2bc02b67b622aa1a0c88b49f73acfea",
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "source_tests": {
+    "targeted_windows_copy_and_recovery": "102 passed, 2 skipped",
+    "windows_upload_original_mtime_empty_and_nonempty": "2 passed"
+  }
+}
