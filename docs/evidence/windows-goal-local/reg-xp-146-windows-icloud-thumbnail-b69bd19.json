@@ -1,0 +1,49 @@
+{
+  "case": "REG-XP-146",
+  "product_commit": "b69bd19",
+  "windows": "Windows 11 Pro 25H2 x64",
+  "baseline_product_commit": "5a175c1",
+  "corrected_zip_sha256": "c9eea432cc683d3159fe32a659c4bdfdbd1a390ebd95839b3221b264200dcac9",
+  "focused_windows_tests_passed": 92,
+  "fallback_test": "No cache key shared across fresh listings without a proven ETag and no reuse of a stale warning result.",
+  "cache_probe": "Encrypted downstream traffic counted on a scoped passthrough of the Windows test process. Provider fixture setup and content verification used a separate connection.",
+  "visible_thumbnail_row_evidence": {
+    "first": "reg-xp-146-first-b69bd19.png",
+    "same": "reg-xp-146-same-b69bd19.png",
+    "replaced": "reg-xp-146-replaced-b69bd19.png"
+  },
+  "baseline": {
+    "exe_sha256": "9aba260789f13d51b882c32804f83455bc01779341a164331b781439bb49ce54",
+    "case": "REG-XP-146",
+    "scenarios": {
+      "initial_thumbnail_pixels": 648,
+      "unchanged_encrypted_response_bytes": 14591,
+      "unchanged_reused_icon_without_full_download": true,
+      "replacement_source_size_and_mtime_equal": true,
+      "replacement_provider_revision_changed": true,
+      "replacement_sha256": "44b76a4638f020fa234c96868a0a123722473f90e8e07992e1468f973871b897",
+      "old_thumbnail_after_external_replacement": true
+    },
+    "bytes_per_image": 884790,
+    "test_window_closed": true,
+    "owned_test_folder_removed": true,
+    "original_configuration_unchanged": true
+  },
+  "corrected": {
+    "exe_sha256": "4b5f41104f3422f16c0fb01bc6ae167e2b60806ab400366f7dcbf8720973a449",
+    "case": "REG-XP-146",
+    "scenarios": {
+      "initial_thumbnail_pixels": 648,
+      "unchanged_encrypted_response_bytes": 14626,
+      "unchanged_reused_icon_without_full_download": true,
+      "replacement_source_size_and_mtime_equal": true,
+      "replacement_provider_revision_changed": true,
+      "replacement_sha256": "44b76a4638f020fa234c96868a0a123722473f90e8e07992e1468f973871b897",
+      "new_thumbnail_pixels": 648
+    },
+    "bytes_per_image": 884790,
+    "test_window_closed": true,
+    "owned_test_folder_removed": true,
+    "original_configuration_unchanged": true
+  }
+}
