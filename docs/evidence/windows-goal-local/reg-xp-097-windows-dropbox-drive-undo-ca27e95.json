@@ -1,0 +1,53 @@
+{
+  "case": "REG-XP-097",
+  "source_commit": "ca27e95",
+  "release_exe_sha256": "d0c0978ce3dd88f547774db26faf566c4214f7acfb1eeee78458b1dbe15a9c5a",
+  "test_adapter_sha256": "d78e71f33284b6c2cd628144309e945942c2b9910722b55ce3f8ccf2e2288a0a",
+  "test_adapter": "Pauses only before finish_move for the owned test file. Restart and Undo use the unmodified Windows executable.",
+  "phase": "Undo the move and locate the retained provider copy by its identity",
+  "originals": {
+    "dropbox": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAASZQ",
+      "sha256": "e8466db50face73b1327a7a8288e06c36b68ff923d35953ccf672a033d19efa0",
+      "bytes": 26624
+    },
+    "drive": {
+      "id": "1CsJTonh4_1uR-YRvxFF01NSWe535Dqk2",
+      "sha256": "6e34e2ca53cecaac4ea14cb9f3ba490c14e6d55f99bf84bffc32452054c39f53",
+      "bytes": 40
+    }
+  },
+  "boundary": {
+    "saved_job": "ce71b5e9eabb4902bd7b3fb450106020",
+    "saved_operation": "768c513e35cd4e268c2fa1028035ac84",
+    "published": {
+      "id": "1RrJFjo0LCV657CHBq4MKW-kgkZhcP84o",
+      "sha256": "e8466db50face73b1327a7a8288e06c36b68ff923d35953ccf672a033d19efa0",
+      "bytes": 26624
+    },
+    "source_provider_original_intact": true,
+    "verified_before_stopping_test_process": true,
+    "test_process_stopped": true
+  },
+  "resume": {
+    "exact_same_job_and_receipt": true,
+    "published_id_unchanged": true,
+    "public_source_removed": true
+  },
+  "undo": {
+    "both_original_provider_objects_restored": true,
+    "retained_copy": {
+      "id": "1RrJFjo0LCV657CHBq4MKW-kgkZhcP84o",
+      "sha256": "e8466db50face73b1327a7a8288e06c36b68ff923d35953ccf672a033d19efa0",
+      "bytes": 26624
+    },
+    "retained_relative_provider_path": ".OpenCommanderUndo-0898c9389a2647aeae86567e78d37122/QA XP097.bin",
+    "undone_history_entry": "768c513e35cd4e268c2fa1028035ac84",
+    "separate_copy_history_entry": false,
+    "controls_unchanged": true
+  },
+  "test_windows_closed": true,
+  "mounts_closed": true,
+  "two_owned_provider_fixtures_removed": true,
+  "original_account_configuration_unchanged": true
+}
