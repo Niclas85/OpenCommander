@@ -32,7 +32,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 128 bestandene und 30 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 30 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 135 | 0 | 8 | 45 | 111 | 1 |
+| 300 historische Mac-Regressionen unter Windows | 136 | 0 | 8 | 45 | 110 | 1 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -743,3 +743,7 @@ Die entpackte EXE zeigte nur den intakten gespeicherten Ort. Sein Anzeigename li
 ## Historienkarte mit langen Windows-Pfaden
 
 Im entpackten Paket b4678f3 zeigt die Karte Quelle und Ziel auf getrennten Zeilen und erhält die sichtbaren Dateinamen. Windows «Info» zeigt die vollständigen Pfade. Zwei anhand der Zielpfade ausgewählte Rücknahmen bestanden nach separaten App-Neustarts. [Bildvergleich der Windows-Karten und Testdetails](../evidence/windows-goal-local/reg-xp-066-067-windows-history-paths-b4678f3.json)
+
+## Übertragungsliste im kleinen Fenster
+
+Die entpackte EXE b4678f3 zeigte die 18 eigenen Übertragungskarten in zwei Fenstergrössen, auf Deutsch und Englisch und mit beiden Farbschemata. Die älteste und neueste Karte waren durch normales Scrollen erreichbar. Die Windows-Anzeigeskalierung wurde für den Test nicht verändert. [Messungen und Screenshots](../evidence/windows-goal-local/reg-xp-051-windows-scoped-transfer-accessibility-b4678f3.json)

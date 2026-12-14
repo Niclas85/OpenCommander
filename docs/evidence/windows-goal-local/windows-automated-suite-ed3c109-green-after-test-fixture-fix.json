@@ -1,0 +1,81 @@
+{
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "ed3c109",
+  "test_fix_commit": "433daa4",
+  "full_windows_suite": {
+    "tests": 1087,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 14,
+    "passed": 1073,
+    "duration_seconds": 968.776,
+    "junit": {
+      "path": "build/qa-responsive-ed3c109/windows-canonical-test-fixtures-fixed.xml",
+      "sha256": "6422390b96dca5e5c1fa337d671cd668324630ec629211e045a1c9ddced4715c"
+    },
+    "skips": [
+      {
+        "name": "test_gvfs_provider_detection_limits_rename_to_same_share",
+        "reason": "Linux GVFS mountinfo fixture"
+      },
+      {
+        "name": "test_symlinks_are_preserved_not_traversed",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "name": "test_dangling_symlink_is_a_conflict",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "name": "test_transfer_reports_nested_file_and_byte_totals",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "name": "test_completed_files_in_folder_are_verified_not_recopied",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "name": "test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+        "reason": "Windows Developer Mode or symlink privilege required"
+      },
+      {
+        "name": "test_keyring_payload_not_in_command",
+        "reason": "Linux Secret Service subprocess; native Windows credentials tested separately"
+      },
+      {
+        "name": "test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "name": "test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "name": "test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "name": "test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "name": "test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "name": "test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+        "reason": "Requires Qt with native Windows window frames"
+      },
+      {
+        "name": "test_pending_full_cache_upload_survives_runtime_upgrade",
+        "reason": "Windows compatibility test requires a previous rclone binary"
+      }
+    ]
+  },
+  "full_log": {
+    "path": "build/qa-responsive-ed3c109/windows-canonical-test-fixtures-fixed.log",
+    "sha256": "72ad53157321b1a2783fc0fa5822a747e5ebc444819fdb86582b643ec5e74a05"
+  },
+  "next_product_commit": "b4678f3",
+  "next_suite_running_at_record": true
+}

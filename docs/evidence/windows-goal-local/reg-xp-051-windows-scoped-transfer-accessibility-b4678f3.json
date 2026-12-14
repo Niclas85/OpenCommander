@@ -1,0 +1,287 @@
+{
+  "case": "REG-XP-051",
+  "result": "passed",
+  "product_commit": "b4678f3",
+  "windows_system_dpi": 96,
+  "scope": "Actual Windows package with per-process Qt scaling and native mouse wheel. Windows system DPI was unchanged.",
+  "cases": [
+    {
+      "language": "en",
+      "theme": "light",
+      "qt_scale": 1.0,
+      "exe_sha256": "ac1ee62aad298f4293f70e47a7a0d1ecb0517dda82915b675ff7459a7daab1eb",
+      "windows_closed": true,
+      "paused_job_count": 17,
+      "paused_jobs_retained": true,
+      "completed_transfer_sha256": "a9fdbdbcb61e1a0f8e606217303df3d1e72c3855a4c10a0e26c49a6bf7782c4d",
+      "no_extra_destination_files": true,
+      "original_hashes": {
+        "00-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-00.txt": "14e0e71196a5ef43dd09f777765d9cb7323eda5dbc467143c5bdee2b5eda53d5",
+        "01-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-01.txt": "aa716f89ae77c1bc99acd8c5f8f2c8a184877200e62c2fceee61b175408adb4c",
+        "02-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-02.txt": "002df51974a63d60360564f59ff9b707e83fd5d5f2280a88d2b79ef1e63b2180",
+        "03-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-03.txt": "a690f48fc413fcb3c922c9072771bbc2c5ba3115c9a22b540f7f8b0f14b2b06b",
+        "04-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-04.txt": "d7222384e540d2430f2fd7ae6a2d5c48c19cbd55ded71495e949a8dccd03e67b",
+        "05-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-05.txt": "2802bbad50ec3449ad22e7f564cfaebf7b61b1debf02463255a1b1ec607be20e",
+        "06-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-06.txt": "4a8a49f4aba4fd349b1e05114807530b44efaaf46948fbcfa3e98c40867c7d46",
+        "07-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-07.txt": "7c98a0764fc5d6d69dd5ee8fc619acde3ea9ad13cab44af5550c56cf1a337f86",
+        "08-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-08.txt": "4942e7521f80cf16d49287981aee276cb4d6a0f45308e38898a4021bf2bdd519",
+        "09-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-09.txt": "0cec08d31d53d817afbd9d4304f7fa77668df7116f01792d8811260438ed9891",
+        "10-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-10.txt": "49daf0ab7d7a9fdc9311ecf73205667aa1f426cbf7421f733307f17d454ed27f",
+        "11-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-11.txt": "649389fcff3d01258460e3508c82785269c9914df4b4d980f003ab3fc344b5d3",
+        "12-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-12.txt": "c2b13ffae6f5c3b1c0823fceb798d864959b6965b897c33cf80f85dcb2824a30",
+        "13-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-13.txt": "9c4c85c1053282c629ddfdd379013407c0e966f085c413b384888fa4f49be4ab",
+        "14-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-14.txt": "dd4295d4827f9c2ea6f5d7f93e3a4dd98a8d168a6de27d505e141c878017562f",
+        "15-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-15.txt": "4cc98196b6e8da1e57eee10ec1958da489c492104c505a6c8896db41a835d508",
+        "16-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-16.txt": "776a28e3d8d07d596df7630751c333099aeeb163e684ea9d5d83bcb98f1fd1a3",
+        "17-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-17.txt": "a9fdbdbcb61e1a0f8e606217303df3d1e72c3855a4c10a0e26c49a6bf7782c4d"
+      },
+      "layouts": [
+        {
+          "logical_size": [
+            900,
+            600
+          ],
+          "checks": [
+            {
+              "stage": "top",
+              "visible_card_count": 3,
+              "newest_completed_visible": true,
+              "oldest_paused_visible": false,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/en100-900x600-top.json",
+                "sha256": "622ee252240266e638c1d2f3a5523d524d8083de1e3a04aa3e363b384e482dfd"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/en100-900x600-top.png",
+                "sha256": "3759e60d9d0dc6d31e7a2e3952c024f0ebb1a1d8fc763e437bd85222333322c6"
+              }
+            },
+            {
+              "stage": "bottom",
+              "visible_card_count": 3,
+              "newest_completed_visible": false,
+              "oldest_paused_visible": true,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/en100-900x600-bottom.json",
+                "sha256": "fe9598c24ca8957edf4bb0605a2708ee7c5d520e700351d463ff62d73aaa8328"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/en100-900x600-bottom.png",
+                "sha256": "e9e2ff26c30fee334b5d916c5ec9015599fad9b51ebd79b0e7eabf6221c14d99"
+              }
+            },
+            {
+              "stage": "return",
+              "visible_card_count": 3,
+              "newest_completed_visible": true,
+              "oldest_paused_visible": false,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/en100-900x600-return.json",
+                "sha256": "622ee252240266e638c1d2f3a5523d524d8083de1e3a04aa3e363b384e482dfd"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/en100-900x600-return.png",
+                "sha256": "3759e60d9d0dc6d31e7a2e3952c024f0ebb1a1d8fc763e437bd85222333322c6"
+              }
+            }
+          ]
+        },
+        {
+          "logical_size": [
+            1200,
+            720
+          ],
+          "checks": [
+            {
+              "stage": "top",
+              "visible_card_count": 3,
+              "newest_completed_visible": true,
+              "oldest_paused_visible": false,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/en100-1200x720-top.json",
+                "sha256": "e14e6c060a8ff73ea6021182b502967f9f3a6e35fd728b25685ff7515a0800f9"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/en100-1200x720-top.png",
+                "sha256": "3c6e0f3941a1ec7c127182e847395c638151f0f1906b828ec104b6d58240b053"
+              }
+            },
+            {
+              "stage": "bottom",
+              "visible_card_count": 3,
+              "newest_completed_visible": false,
+              "oldest_paused_visible": true,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/en100-1200x720-bottom.json",
+                "sha256": "52c9dd7b60d3ea838e3fd387045ed81e29119e36282e67392c7e8a962f514097"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/en100-1200x720-bottom.png",
+                "sha256": "ba7570abdf67fa5ffd6f5a5593306cd8e78bc6b3b863cde1fdb6289a69c9afc6"
+              }
+            },
+            {
+              "stage": "return",
+              "visible_card_count": 3,
+              "newest_completed_visible": true,
+              "oldest_paused_visible": false,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/en100-1200x720-return.json",
+                "sha256": "e14e6c060a8ff73ea6021182b502967f9f3a6e35fd728b25685ff7515a0800f9"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/en100-1200x720-return.png",
+                "sha256": "3c6e0f3941a1ec7c127182e847395c638151f0f1906b828ec104b6d58240b053"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "de",
+      "theme": "dark",
+      "qt_scale": 1.5,
+      "exe_sha256": "ac1ee62aad298f4293f70e47a7a0d1ecb0517dda82915b675ff7459a7daab1eb",
+      "windows_closed": true,
+      "paused_job_count": 17,
+      "paused_jobs_retained": true,
+      "completed_transfer_sha256": "a9fdbdbcb61e1a0f8e606217303df3d1e72c3855a4c10a0e26c49a6bf7782c4d",
+      "no_extra_destination_files": true,
+      "original_hashes": {
+        "00-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-00.txt": "14e0e71196a5ef43dd09f777765d9cb7323eda5dbc467143c5bdee2b5eda53d5",
+        "01-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-01.txt": "aa716f89ae77c1bc99acd8c5f8f2c8a184877200e62c2fceee61b175408adb4c",
+        "02-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-02.txt": "002df51974a63d60360564f59ff9b707e83fd5d5f2280a88d2b79ef1e63b2180",
+        "03-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-03.txt": "a690f48fc413fcb3c922c9072771bbc2c5ba3115c9a22b540f7f8b0f14b2b06b",
+        "04-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-04.txt": "d7222384e540d2430f2fd7ae6a2d5c48c19cbd55ded71495e949a8dccd03e67b",
+        "05-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-05.txt": "2802bbad50ec3449ad22e7f564cfaebf7b61b1debf02463255a1b1ec607be20e",
+        "06-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-06.txt": "4a8a49f4aba4fd349b1e05114807530b44efaaf46948fbcfa3e98c40867c7d46",
+        "07-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-07.txt": "7c98a0764fc5d6d69dd5ee8fc619acde3ea9ad13cab44af5550c56cf1a337f86",
+        "08-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-08.txt": "4942e7521f80cf16d49287981aee276cb4d6a0f45308e38898a4021bf2bdd519",
+        "09-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-09.txt": "0cec08d31d53d817afbd9d4304f7fa77668df7116f01792d8811260438ed9891",
+        "10-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-10.txt": "49daf0ab7d7a9fdc9311ecf73205667aa1f426cbf7421f733307f17d454ed27f",
+        "11-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-11.txt": "649389fcff3d01258460e3508c82785269c9914df4b4d980f003ab3fc344b5d3",
+        "12-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-12.txt": "c2b13ffae6f5c3b1c0823fceb798d864959b6965b897c33cf80f85dcb2824a30",
+        "13-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-13.txt": "9c4c85c1053282c629ddfdd379013407c0e966f085c413b384888fa4f49be4ab",
+        "14-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-14.txt": "dd4295d4827f9c2ea6f5d7f93e3a4dd98a8d168a6de27d505e141c878017562f",
+        "15-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-15.txt": "4cc98196b6e8da1e57eee10ec1958da489c492104c505a6c8896db41a835d508",
+        "16-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-16.txt": "776a28e3d8d07d596df7630751c333099aeeb163e684ea9d5d83bcb98f1fd1a3",
+        "17-QA-Übertragung-ÄÖÜ-日本語-zażółć-Datei-mit-langem-Namen-17.txt": "a9fdbdbcb61e1a0f8e606217303df3d1e72c3855a4c10a0e26c49a6bf7782c4d"
+      },
+      "layouts": [
+        {
+          "logical_size": [
+            900,
+            600
+          ],
+          "checks": [
+            {
+              "stage": "top",
+              "visible_card_count": 2,
+              "newest_completed_visible": true,
+              "oldest_paused_visible": false,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/de150-900x600-top.json",
+                "sha256": "d097d805b9ad4f0af9d61b19463bed2fff547c2c31854172f1e8fdd53125c023"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/de150-900x600-top.png",
+                "sha256": "8dd53fbc3856ab8d72d253024414fd865111c727db6617e1120b69363d6a7eef"
+              }
+            },
+            {
+              "stage": "bottom",
+              "visible_card_count": 2,
+              "newest_completed_visible": false,
+              "oldest_paused_visible": true,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/de150-900x600-bottom.json",
+                "sha256": "fb5272628589c9d980964a3b66538f5720673cb4f3e75cb9d2c08e52ff6aef49"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/de150-900x600-bottom.png",
+                "sha256": "29b04bac0adc41ee196b5dc1930c5ea93467e87bce2667f416c73f9c7ca540fd"
+              }
+            },
+            {
+              "stage": "return",
+              "visible_card_count": 2,
+              "newest_completed_visible": true,
+              "oldest_paused_visible": false,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/de150-900x600-return.json",
+                "sha256": "d097d805b9ad4f0af9d61b19463bed2fff547c2c31854172f1e8fdd53125c023"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/de150-900x600-return.png",
+                "sha256": "8dd53fbc3856ab8d72d253024414fd865111c727db6617e1120b69363d6a7eef"
+              }
+            }
+          ]
+        },
+        {
+          "logical_size": [
+            1200,
+            720
+          ],
+          "checks": [
+            {
+              "stage": "top",
+              "visible_card_count": 2,
+              "newest_completed_visible": true,
+              "oldest_paused_visible": false,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/de150-1200x720-top.json",
+                "sha256": "8c5323c60b228b4bc4f84b4dcb48116e94a7e67b8896217b379c3a0096aff911"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/de150-1200x720-top.png",
+                "sha256": "f0518f15af4b75c648f39763caf54826ead66443a50fe375fd008fa4172ab5cf"
+              }
+            },
+            {
+              "stage": "bottom",
+              "visible_card_count": 2,
+              "newest_completed_visible": false,
+              "oldest_paused_visible": true,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/de150-1200x720-bottom.json",
+                "sha256": "d76293fe9bb24af9e6953f4ad41db8831f6692419e54fa148ec672b54039eb2d"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/de150-1200x720-bottom.png",
+                "sha256": "f566c979b0d0b4e8a1eb209d2300d63508d7c093b08886954746a9a5859c0959"
+              }
+            },
+            {
+              "stage": "return",
+              "visible_card_count": 2,
+              "newest_completed_visible": true,
+              "oldest_paused_visible": false,
+              "not_offscreen_reported_but_outside_viewport_count": 15,
+              "snapshot": {
+                "path": "build/qa-xp051-b4678f3/de150-1200x720-return.json",
+                "sha256": "8c5323c60b228b4bc4f84b4dcb48116e94a7e67b8896217b379c3a0096aff911"
+              },
+              "screenshot": {
+                "path": "build/qa-xp051-b4678f3/de150-1200x720-return.png",
+                "sha256": "f0518f15af4b75c648f39763caf54826ead66443a50fe375fd008fa4172ab5cf"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

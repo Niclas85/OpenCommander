@@ -1,0 +1,17 @@
+{
+  "product_commit": "b4678f3",
+  "native_window_workarea": {
+    "passed": 6,
+    "junit": "build/qa-history-paths-b4678f3/windows-native-workarea.xml",
+    "sha256": "c02349e306132dccf341be63877083f2875f74328ee2ae754a60c69258588d3c",
+    "scope": "Native Windows Qt window with two simulated work areas and three logical scales.",
+    "app_windows_closed": true
+  },
+  "rclone_cache_upgrade": {
+    "passed": 1,
+    "junit": "build/qa-history-paths-b4678f3/windows-previous-rclone.xml",
+    "sha256": "adfd7b94a86483ab0be1b924d75efdcaf97f32ae2b4803d42d86dccbc189fab2",
+    "previous_runtime_version": "1.74.3",
+    "scope": "Real, isolated WinFsp mount and local alias backend."
+  }
+}
