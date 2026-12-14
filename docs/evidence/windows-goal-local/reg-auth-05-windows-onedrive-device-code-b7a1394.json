@@ -1,0 +1,121 @@
+{
+  "case": "REG-AUTH-05",
+  "package": {
+    "commit": "b7a1394",
+    "files": 683,
+    "zip_sha256": "5af514ee75aa732f3f3e3f45db566b1c0e0e353f5ec03a5536bc655308bcd255",
+    "zip_bytes": 115562961,
+    "exe_sha256": "9002e5707125fce2950b7616849fa6c402aeca9d5738e708f197d6c12fb64553",
+    "manifest_sha256": "b78cb27ea2608c71ea3fac05ab9e9ac828906d806b450d4136b2cbd90b957867"
+  },
+  "test_adapter": {
+    "product_commit": "b7a1394-device-adapter",
+    "baseline_manifest_sha256": "b78cb27ea2608c71ea3fac05ab9e9ac828906d806b450d4136b2cbd90b957867",
+    "unpacked_manifest_sha256": "e509a40cf6a5d8dc39433095a2f8d6943e0308aa11b093bacc91e46b60ae0b46",
+    "file_count": 683,
+    "bundle_dir": "unpacked\\OpenCommander",
+    "exe_sha256": "43035e9886a826406e24d972638d648bae6bb00304c66b2d6d0f4ef36372ccdf",
+    "frozen_differences": {
+      "OpenCommander.exe": {
+        "changed_modules": [
+          "opencommander.native_oauth"
+        ],
+        "sha256": "43035e9886a826406e24d972638d648bae6bb00304c66b2d6d0f4ef36372ccdf"
+      },
+      "helpers/OpenCommanderHelper.exe": {
+        "changed_modules": [
+          "opencommander.native_oauth"
+        ],
+        "sha256": "4e9339587bc6d057e0506c4732fa553ff207a67ab53c354c7e6edb00929be7d5"
+      }
+    }
+  },
+  "simulated_oauth_provider": true,
+  "existing_account_live_graph_list": true,
+  "cases": {
+    "authorization_declined": {
+      "message": "Die Microsoft-Anmeldung wurde abgelehnt. Starte eine neue Anmeldung.",
+      "existing_profile_and_token_unchanged": true,
+      "no_new_login_saved": true,
+      "no_provider_details_in_ui": true,
+      "temporary_login_removed": true
+    },
+    "expired_token": {
+      "message": "Der Microsoft-Anmeldecode ist ungültig oder abgelaufen. Starte die Anmeldung erneut.",
+      "existing_profile_and_token_unchanged": true,
+      "no_new_login_saved": true,
+      "no_provider_details_in_ui": true,
+      "temporary_login_removed": true
+    },
+    "bad_verification_code": {
+      "message": "Der Microsoft-Anmeldecode ist ungültig oder abgelaufen. Starte die Anmeldung erneut.",
+      "existing_profile_and_token_unchanged": true,
+      "no_new_login_saved": true,
+      "no_provider_details_in_ui": true,
+      "temporary_login_removed": true
+    },
+    "invalid_client": {
+      "message": "Die Microsoft-App-Registrierung ist ungültig oder erlaubt keine öffentlichen Clientflows. Prüfe die Client-ID und die Registrierung.",
+      "existing_profile_and_token_unchanged": true,
+      "no_new_login_saved": true,
+      "no_provider_details_in_ui": true,
+      "temporary_login_removed": true
+    },
+    "external_unknown": {
+      "message": "Die Microsoft-Anmeldung konnte nicht abgeschlossen werden. Starte eine neue Anmeldung.",
+      "existing_profile_and_token_unchanged": true,
+      "no_new_login_saved": true,
+      "no_provider_details_in_ui": true,
+      "temporary_login_removed": true
+    },
+    "late": {
+      "message": "Abgebrochen / Cancelled",
+      "existing_profile_and_token_unchanged": true,
+      "no_new_login_saved": true,
+      "no_provider_details_in_ui": true,
+      "temporary_login_removed": true,
+      "late_token_discarded": true
+    }
+  },
+  "user_configuration_unchanged": true,
+  "release_form": {
+    "exe_sha256": "9002e5707125fce2950b7616849fa6c402aeca9d5738e708f197d6c12fb64553",
+    "optional_device_code_and_browser_default": true,
+    "registration_required_without_packaged_client": true,
+    "started_actual_live_authorization": false,
+    "temporarily_saved_login": false,
+    "test_window_closed": true
+  },
+  "windows_component_passes": 26,
+  "linux_component_passes": 26,
+  "screenshots": [
+    {
+      "label": "Abgelehnte Anmeldung",
+      "file": "reg-auth-05-windows-onedrive-device-code-b7a1394-authorization_declined.png",
+      "sha256": "fca5815d129968afa1ef657419ef52284fa9e7af31e3c883c83350ef2ca48fce"
+    },
+    {
+      "label": "Abgelaufener Code",
+      "file": "reg-auth-05-windows-onedrive-device-code-b7a1394-expired_token.png",
+      "sha256": "9b141d42a4295492c51cb6b1a844b4a572af16c7c9ac2e132caded67b05b69a9"
+    },
+    {
+      "label": "Ungültige Registrierung",
+      "file": "reg-auth-05-windows-onedrive-device-code-b7a1394-invalid_client.png",
+      "sha256": "8cd03c69d03150973787bbfcf662ff79497847e6ea0e0ad3b8f96f52e1ec81a6"
+    },
+    {
+      "label": "Allgemeiner Fehler",
+      "file": "reg-auth-05-windows-onedrive-device-code-b7a1394-external_unknown.png",
+      "sha256": "887357c56c3cd9d1fd85cd3e6340aa4781b325d740195097cde258f3386579ac"
+    },
+    {
+      "label": "Abgebrochener Versuch",
+      "file": "reg-auth-05-windows-onedrive-device-code-b7a1394-late.png",
+      "sha256": "bf265cb1998f14fd248eeb8c2e91269ebf535c5ea184e2f19f9759a3e20b4b4f"
+    }
+  ],
+  "mac_reference": "0842dfc, native OneDrive device code",
+  "provider_spec": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code",
+  "live_new_device_code_consent": false
+}

@@ -178,3 +178,7 @@ Die entpackte Windows-EXE c07a5b7 lieferte bei einer nativen Ziehgeste mit HTTPS
 ### REG-NAS-28 · Wiederaufnahme lehnt kanonisch gleichwertigen SMB-Dateinamen ab
 
 Nach Behebung eines Zielbytefehlers hielt dc5ebdd den Auftrag wegen der abweichenden Unicode-Normalform von «Grüße.bin» an. d652aed ordnet auf der SMB-Freigabe eindeutige kanonisch gleichwertige Namen denselben Kopierbelegen zu. Die Inhaltsprüfung und die Prüfung überzähliger Dateien bleiben aktiv. Rückgängig setzt die belegte Originalschreibweise innerhalb seiner privaten Kopie wieder ein. [Fehler- und Nachtestbeleg](../evidence/windows-goal-local/reg-nas-28-windows-smb-unicode-move-d652aed.json)
+
+### REG-AUTH-05 · Microsoft-Gerätecode und lokalisierte Anmeldefehler
+
+Die Windows-Basis bot nur die Browser-Anmeldung mit automatischer Rückleitung an. b7a1394 ergänzt den in der Mac-Referenz verwendeten Gerätecode als zweite Option. Der gerätespezifische Assistent übersetzt nur bekannte Microsoft-Fehlercodes. Andere Antworten erhalten einen allgemeinen Hinweis, ohne Anbietertext zu übernehmen. Ein Abbruch verwirft auch verspätet gelieferte Antworten. [Windows-Nachtest](../evidence/windows-goal-local/reg-auth-05-windows-onedrive-device-code-b7a1394.json)

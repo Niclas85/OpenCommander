@@ -248,3 +248,32 @@ def test_microsoft_device_cancel_ignores_late_token(monkeypatch, microsoft_devic
         finish.set()
         helper.join(timeout=5)
     assert cancel.is_set()
+
+def test_microsoft_device_native_login_saves_only_successful_token(monkeypatch, tmp_path, microsoft_device_reply):
+    previous = token()
+    replacement = dict(token(), expires_in=3600)
+    config = online_ui.private_config(tmp_path)
+    client = identity('onedrive')
+    online_ui.server.write_config(config, 'oc_test', {
+        'type': 'onedrive', 'token': json.dumps(previous),
+        'client_id': client['client_id'], 'oc_oauth_flow': 'device_code',
+    })
+    replies = iter([microsoft_device_reply, {'error': 'authorization_declined'},
+                    microsoft_device_reply, {'error': 'authorization_pending'}, replacement])
+    monkeypatch.setattr(native_oauth, 'device_reply', lambda *_: next(replies))
+    codes = []
+
+    def authenticate():
+        online_ui.native_login(config, 'oc_test', 'onedrive', client, threading.Event(),
+                               lambda _: pytest.fail('Unexpected PKCE callback'),
+                               device_callback=lambda *values: codes.append(values))
+
+    with pytest.raises(RuntimeError, match='sign-in was denied'):
+        authenticate()
+    assert json.loads(online_ui.server.read_config(config)['oc_test']['token']) == previous
+    authenticate()
+    saved = online_ui.server.read_config(config)['oc_test']
+    assert saved['oc_oauth_flow'] == 'device_code'
+    assert json.loads(saved['token'])['refresh_token'] == replacement['refresh_token']
+    assert public_oauth.select_native('onedrive', config=config, remote='oc_test') == client
+    assert len(codes) == 2
