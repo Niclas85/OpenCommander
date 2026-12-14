@@ -188,6 +188,76 @@ def test_cloud_draft_is_verified_before_replacing_saved_credentials(window, app,
     assert final[opened[0]]['token'] == '{"access_token":"draft"}'
     assert not any(staging.exists() for _, staging in signins)
 
+@pytest.mark.parametrize('kind', ['drive', 'dropbox', 'onedrive'])
+@pytest.mark.parametrize('accepted_after_renewal', [False, True])
+def test_connection_check_renews_once_after_unauthorized(window, app, monkeypatch, kind, accepted_after_renewal):
+    config = online_ui.private_config(window.state_dir)
+    saved = dict(id='oc_saved', name='Existing test connection', kind=kind)
+    control = dict(id='oc_control', name='Independent test connection', kind='dropbox')
+    original_token = '{"access_token":"saved"}'
+    control_token = '{"access_token":"other-account"}'
+    server_connections.write_config(config, saved['id'], dict(type=kind, token=original_token))
+    server_connections.write_config(config, control['id'], dict(type=control['kind'], token=control_token))
+    window.online_profiles = [saved, control]
+    window.save_online_profiles()
+    before = config.read_bytes()
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData(kind))
+    dialog.profile = saved
+    dialog.cloud_auth = True
+    assert dialog.begin_login(reconnecting=True)
+    dialog.login_ready = True
+    first_config = dialog.login_config
+    draft = {'access_token': 'rejected', 'refresh_token': 'qa-refresh', 'expiry': '2099-01-01T00:00:00Z'}
+    server_connections.write_config(first_config, saved['id'], dict(type=kind, token=json.dumps(draft)))
+    paths, renewed, opened = [], [], []
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'controlled')
+    monkeypatch.setattr(online_ui, 'mount_profile',
+                        lambda main, profile, cancel: opened.append(profile['id']) or main.active.directory)
+
+    def response(command, cancel, deadline, *, provider_kind):
+        path = Path(command[command.index('--config') + 1])
+        assert provider_kind == kind and command[-1] == saved['id'] + ':'
+        assert config.read_bytes() == before and window.online_profiles == [saved, control]
+        assert not cancel.is_set()
+        assert_private_file(path)
+        paths.append(path)
+        data = server_connections.read_config(path)
+        token = json.loads(data[saved['id']]['token'])
+        if len(paths) == 1:
+            assert path == first_config and token == draft
+        else:
+            assert len(paths) == 2 and path != first_config
+            assert token['refresh_token'] == draft['refresh_token']
+            assert token['expiry'] != draft['expiry'] and token['expiry'] < '2000'
+            renewed.append(path)
+            token = dict(token, access_token='refreshed', expiry=draft['expiry'])
+            server_connections.write_config(path, saved['id'], dict(data[saved['id']], token=json.dumps(token)))
+            if accepted_after_renewal:
+                return []
+        raise cloud_listing.provider_error('HTTP 401 Unauthorized: PRIVATE_PROVIDER_DIAGNOSTIC',
+                                           provider_kind=provider_kind)
+
+    monkeypatch.setattr(cloud_listing, 'query', response)
+    dialog.verify_login()
+    wait(app, lambda: not dialog.pending)
+    assert len(paths) == 2 and len(renewed) == 1
+    assert not any(path.exists() for path in paths)
+    assert server_connections.read_config(config)[control['id']]['token'] == control_token
+    if accepted_after_renewal:
+        assert opened == [saved['id']]
+        assert json.loads(server_connections.read_config(config)[saved['id']]['token'])['access_token'] == 'refreshed'
+    else:
+        assert not opened and config.read_bytes() == before
+        assert 'PRIVATE_PROVIDER_DIAGNOSTIC' not in dialog.status.text()
+        assert dialog.next_button.text() == 'Neue Anmeldung beginnen'
+        if kind == 'drive':
+            assert 'Google-Anmeldung' in dialog.status.text()
+        assert dialog.saved_controls.isEnabled() and dialog.saved.findData(control) >= 0
+    dialog.close()
+
+
 def test_saved_connections_preserve_unreadable_scope_while_adding_an_account(window, app, monkeypatch):
     from opencommander import external_cloud, integrations
     from opencommander.external_cloud import profile_at_path

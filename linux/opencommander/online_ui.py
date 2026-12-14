@@ -75,12 +75,48 @@ def private_config(state):
 
 
 def probe_cloud_profile(binary, config, profile, cancel):
-    from .cloud_listing import query
+    from .cloud_listing import CloudAuthenticationError, query
     from .external_cloud import remote_for
 
-    query([binary, '--config', str(config), '--ask-password=false', 'lsjson', '--no-mimetype',
-           '--contimeout', '5s', '--timeout', '10s', '--retries', '1', '--low-level-retries', '1',
-           '--', remote_for(profile, '')], cancel, time.monotonic() + 30, provider_kind=profile['kind'])
+    kind, identifier = profile['kind'], profile['id']
+    deadline = time.monotonic() + 30
+
+    def read(configuration):
+        query([binary, '--config', str(configuration), '--ask-password=false', 'lsjson', '--no-mimetype',
+               '--contimeout', '5s', '--timeout', '10s', '--retries', '1', '--low-level-retries', '1',
+               '--', remote_for(profile, '')], cancel, deadline, provider_kind=kind)
+
+    try:
+        read(config)
+    except CloudAuthenticationError as error:
+        if not error.retry_authorization or kind not in ('drive', 'dropbox', 'onedrive'):
+            raise
+        section = dict(server.read_config(config)[identifier])
+        if section.get('client_credentials', 'false').lower() != 'false':
+            raise
+        try:
+            token = json.loads(section.get('token', ''))
+        except ValueError:
+            token = None
+        if not isinstance(token, dict) or not isinstance(token.get('refresh_token'), str) or not token['refresh_token']:
+            raise
+        if cancel.is_set():
+            raise RuntimeError('Abgebrochen / Cancelled')
+
+        # Let rclone use the provider's existing OAuth configuration. Force a
+        # renewal only in a disposable copy so a rejected probe cannot alter
+        # the draft or any saved connection.
+        with tempfile.TemporaryDirectory(prefix='cloud-probe-', dir=config.parent) as directory:
+            retry = Path(directory) / 'rclone.conf'
+            if os.name == 'nt':
+                from .windows_native import protect_private_directory
+                protect_private_directory(retry.parent)
+            token['expiry'] = '1970-01-01T00:00:00Z'
+            server.write_config(retry, identifier, dict(section, token=json.dumps(token)))
+            read(retry)
+            if cancel.is_set():
+                raise RuntimeError('Abgebrochen / Cancelled')
+            server.write_config(config, identifier, dict(server.read_config(retry)[identifier]))
 
 
 def verify_imported_cloud_profile(config, profile, source, remote, cancel):
@@ -1496,7 +1532,11 @@ class OnlineDialog(QDialog):
                 self.provider.setEnabled(False)
                 self.import_button.setEnabled(False)
             if isinstance(error, CloudError):
-                german, _, english = str(error).partition(' / ')
+                diagnostic = str(error)
+                if profile['kind'] == 'drive' and isinstance(error, CloudAuthenticationError):
+                    from .cloud_config import login_error
+                    diagnostic = login_error('drive', '401')
+                german, _, english = diagnostic.partition(' / ')
                 message = german if self.de else (english or german)
             else:
                 message = 'Dateiliste konnte nicht geprüft werden.' if self.de else 'Could not verify the file list.'
