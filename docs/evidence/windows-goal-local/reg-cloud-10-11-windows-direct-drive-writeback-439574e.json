@@ -1,0 +1,164 @@
+{
+  "cases": [
+    "REG-CLOUD-10",
+    "REG-CLOUD-11"
+  ],
+  "status": {
+    "REG-CLOUD-10": "passed",
+    "REG-CLOUD-11": "passed"
+  },
+  "scope": "Unmodified packaged Windows app, live direct Google Drive source and private external Dropbox rclone WinFsp full-cache target. Separate ordinary local and authenticated NAS Test share controls.",
+  "writeback": {
+    "case": "REG-CLOUD-10 / REG-CLOUD-11",
+    "package": {
+      "commit": "439574e",
+      "files": 683,
+      "zip_sha256": "79fff6e7193e3925e9a18b739f14cc072b82e731875c3d406116d17d69a1b275",
+      "zip_bytes": 115540963,
+      "exe_sha256": "1d48a325d6e6e89230c929b304263a46c82db1659d67fbc80a94af19aa485839",
+      "manifest_sha256": "a0df99d3908e9d81836c1196de6cbbf34b568b1fcbac86367c6000e1cf9c6701"
+    },
+    "source_provider": "Google Drive",
+    "writeback_provider": "Dropbox",
+    "writeback_setting_seconds": 25,
+    "cached_before_provider_commit_sha256": "12c09b130b6691ce20acb298a64b630dbf79322a4b2caba08dcb4cc2b91c8775",
+    "provider_paths_while_cache_dirty": [
+      ".OpenCommanderTransfer-80095189ef624058b0c5fbd8bac06b87",
+      "QA-Nebenobjekt.txt"
+    ],
+    "cached_at_seconds": 6.41,
+    "completed_history_while_cache_dirty": false,
+    "provider_destination": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARkw",
+      "size": 45,
+      "sha256": "12c09b130b6691ce20acb298a64b630dbf79322a4b2caba08dcb4cc2b91c8775",
+      "mtime": "2026-12-14T12:34:51Z"
+    },
+    "history_id": "e11e552b4a424151a87eb194795d1906",
+    "transfer_id": "bb0fb07256104059b23a8649a859f14e",
+    "publish_and_independent_readback_seconds": 40.48,
+    "warning_and_original_entry_survived_restart": true,
+    "unsafe_undo_blocked": true,
+    "move_refusal": {
+      "method": "durable_job",
+      "message": "Das Ziel verwendet einen rclone-Schreibcache. Die Serverkopie kann nicht bestätigt werden. Quelldaten bleiben erhalten. Ziel ohne Schreibcache verbinden und erneut versuchen. / The destination uses an rclone write-back cache. The server copy cannot be verified. Source data retained. Reconnect without write-back caching and "
+    },
+    "move_blocked": true,
+    "cloud_move_source_unchanged": true,
+    "no_move_target": true,
+    "failed_phase": "download from the same direct cloud source into a normal local folder as a control",
+    "error": "",
+    "test_window_closed": true,
+    "external_test_process_closed": true,
+    "source_test_mount_closed": true,
+    "target_fixtures_removed": true,
+    "source_fixtures_removed": true,
+    "account_config_unchanged": true
+  },
+  "ordinary_local": {
+    "case": "REG-CLOUD-10",
+    "package": {
+      "commit": "439574e",
+      "files": 683,
+      "zip_sha256": "79fff6e7193e3925e9a18b739f14cc072b82e731875c3d406116d17d69a1b275",
+      "zip_bytes": 115540963,
+      "exe_sha256": "1d48a325d6e6e89230c929b304263a46c82db1659d67fbc80a94af19aa485839",
+      "manifest_sha256": "a0df99d3908e9d81836c1196de6cbbf34b568b1fcbac86367c6000e1cf9c6701"
+    },
+    "source_provider": "Google Drive",
+    "destination": "Ordinary local NTFS folder",
+    "source_before": {
+      "id": "1FWjDSLBdKTrTnIKct4cqyagDQfxi5bjm",
+      "size": 45,
+      "sha256": "12c09b130b6691ce20acb298a64b630dbf79322a4b2caba08dcb4cc2b91c8775",
+      "mtime": "2026-12-14T12:38:56.026Z"
+    },
+    "local_sha256": "12c09b130b6691ce20acb298a64b630dbf79322a4b2caba08dcb4cc2b91c8775",
+    "copy_history_id": "bb47e109456740819282ec37c2c6a489",
+    "local_control_has_no_external_warning": true,
+    "local_control_undo_passed": true,
+    "unchanged_local_sentinel": true,
+    "unchanged_direct_cloud_source": true,
+    "test_window_closed": true,
+    "local_fixtures_removed": true,
+    "external_test_process_closed": true,
+    "source_test_mount_closed": true,
+    "source_fixtures_removed": true,
+    "account_config_unchanged": true
+  },
+  "smb": {
+    "case": "REG-CLOUD-10",
+    "package": {
+      "commit": "439574e",
+      "files": 683,
+      "zip_sha256": "79fff6e7193e3925e9a18b739f14cc072b82e731875c3d406116d17d69a1b275",
+      "zip_bytes": 115540963,
+      "exe_sha256": "1d48a325d6e6e89230c929b304263a46c82db1659d67fbc80a94af19aa485839",
+      "manifest_sha256": "a0df99d3908e9d81836c1196de6cbbf34b568b1fcbac86367c6000e1cf9c6701"
+    },
+    "source_provider": "Google Drive",
+    "destination": "Windows SMB Test share",
+    "independent_after_replace_sha256": "12c09b130b6691ce20acb298a64b630dbf79322a4b2caba08dcb4cc2b91c8775",
+    "independent_control_after_replace_sha256": "e24ae9a9c057813cfd818213a0666c0bb24a4ae0eb31daeebad49786b701ffb1",
+    "source_before": {
+      "id": "1qDcNHzhpDzGLpWN7gYY_TE58PlVK-WIM",
+      "size": 45,
+      "sha256": "12c09b130b6691ce20acb298a64b630dbf79322a4b2caba08dcb4cc2b91c8775",
+      "mtime": "2026-12-14T12:39:43.597Z"
+    },
+    "previous_sha256": "a917773d4deb0b39755f81df3990f3599e618b057fef1409cd16b5613a006dc6",
+    "replaced_sha256": "12c09b130b6691ce20acb298a64b630dbf79322a4b2caba08dcb4cc2b91c8775",
+    "copy_history_id": "7cd91add2cd44104bebf2bdc01b1009b",
+    "peer_transport": "Windows robocopy /J unbuffered read",
+    "undo_restored_previous_sha256": "a917773d4deb0b39755f81df3990f3599e618b057fef1409cd16b5613a006dc6",
+    "confirmed_smb_replace_undo": true,
+    "unchanged_smb_sentinel": true,
+    "unchanged_direct_cloud_source": true,
+    "test_window_closed": true,
+    "smb_fixtures_removed": true,
+    "external_test_process_closed": true,
+    "source_test_mount_closed": true,
+    "source_fixtures_removed": true,
+    "account_config_unchanged": true
+  },
+  "screenshots": {
+    "writeback-pending": {
+      "file": "reg-cloud-10-11-windows-direct-drive-writeback-439574e-writeback-pending.png",
+      "sha256": "f0fd9ef679cd1a061f33d1a48dbdea099b432143b8a03521a8b4bc7f2beae20a",
+      "original_sha256": "0c12357e1f81fb27002a7e1a7604e48d58e3f5a678a3ff8ffb9c1c30c72d1504"
+    },
+    "writeback-completed-warning": {
+      "file": "reg-cloud-10-11-windows-direct-drive-writeback-439574e-writeback-completed-warning.png",
+      "sha256": "bbe70268d9bba3850c89e66a25f1763760551dfa02a61faf0bdb5fe11ccb3df4",
+      "original_sha256": "4830303530ad3519a5b3facf9c6f93cbf2bdfd086737c1ca4e1e76ae7b8fd926"
+    },
+    "move-retained-cloud-source": {
+      "file": "reg-cloud-10-11-windows-direct-drive-writeback-439574e-move-retained-cloud-source.png",
+      "sha256": "8540534eb2b3d0ed369073852a0b0cdddb06d43f44d207a8ceee92df0222823a",
+      "original_sha256": "ad7c79f2f8f7d6855c880230a1c314e55c406eec48b8ba5f25f9f37d34459efa"
+    },
+    "local-copy-completed": {
+      "file": "reg-cloud-10-11-windows-direct-drive-writeback-439574e-local-copy-completed.png",
+      "sha256": "e7e076d4cc4908fe4ae69949239ea1c28a040f6194338c4b943fca2b89ab1f97",
+      "original_sha256": "06a72b47dc2cf17d8d67705380ef942ff6d94d13987621461006945ddfb8193c"
+    },
+    "smb-replace-completed": {
+      "file": "reg-cloud-10-11-windows-direct-drive-writeback-439574e-smb-replace-completed.png",
+      "sha256": "d88af20136e3785f39d52916fc76103f641dc044274cd711ab8ed283e58aa9cd",
+      "original_sha256": "1962ad97e6b79b4e6bf1c199fee5a80a3811f43fc4a6dc165d48907122ec0079"
+    },
+    "smb-replace-undo": {
+      "file": "reg-cloud-10-11-windows-direct-drive-writeback-439574e-smb-replace-undo.png",
+      "sha256": "f1d2d920b5bcbbb57937a83a82a1fb37029efc1ca14ce43e6cb33a34c0ce42b9",
+      "original_sha256": "1dd5a70207c126d3dc9b0531bb1174386c263afdd8342a201f5c1360b250aaa6"
+    }
+  },
+  "first_smb_attempt": {
+    "harness_issue": "Both file panes contained the same name, and the initial selection was in the wrong pane. The retest selects the matching file in the left pane by its Windows position.",
+    "independent_cleanup": {
+      "verified_owned_objects_removed": 3,
+      "qa_account_config_unchanged": true
+    }
+  },
+  "writeback_control_attempt": "The local counterexample in the first run found two history entries and made an invalid ordering assumption. The isolated local control uses a new state directory and exactly one expected receipt."
+}
