@@ -1,0 +1,166 @@
+{
+  "variant": "708-TRASH-GUARDS",
+  "provider": "Google Drive",
+  "product_commit": "6717cf7",
+  "release_zip_sha256": "47d787daae735bbf357223d64575bc1eb6093e76057c010d21607cba480afa9c",
+  "fault_scope": "Test-only adapter returned a simulated 403 before the selected mutation. The provider files, independent later trash action, restart reconciliation and restoration were real. The uncertain-response retest forwarded the real mutation and withheld its response and first trash lookup.",
+  "baseline_denial": {
+    "case": "708-TRASH-GUARDS",
+    "product_commit": "6117f01",
+    "release_exe_sha256": "258561529c6e7bd66b7356f2a855a7f44768f8c18f72a813a18cc709384bbbc4",
+    "provider": "Google Drive",
+    "native_app_unmodified": true,
+    "test_only_rclone_transport_fault_adapter": true,
+    "winfsp_mount_io": {
+      "before": {
+        "bytes": 0,
+        "transfers": 0,
+        "content_records": 0
+      },
+      "before_close": {
+        "bytes": 0,
+        "transfers": 0,
+        "content_records": 0
+      },
+      "after_restart": {
+        "bytes": 0,
+        "transfers": 0,
+        "content_records": 0
+      }
+    },
+    "visible_error": "Anbieter verweigert den Papierkorb. Berechtigungen prüfen. / Provider denied the trash operation. Check permissions.",
+    "denial": {
+      "one_confirmed_receipt": true,
+      "denied_file_still_visible_with_expected_bytes": true,
+      "third_file_preserved": true,
+      "denied_mutation_kept_as_pending": true
+    },
+    "first_app_window_closed": true,
+    "independent_provider_action": {
+      "denied_file_trashed_independently_while_app_closed": true,
+      "same_original_provider_id": true,
+      "incorrect_receipt_after_restart": true,
+      "confirmed_history_receipts": 2,
+      "no_mutation_repeated_by_app": true,
+      "no_mount_content_io": true
+    },
+    "provider_restore": {
+      "restored_ids_and_contents_verified": true,
+      "sha256": {
+        "QA-01-Acknowledged.bin": "570d2251c9e755105f56152ba47779c44bad78ed79cf4f7887987d096cef9f77",
+        "QA-02-Reply-Lost.bin": "c2f903d0a6e84cc4caae720b280f9d0ab98dfd0ea757bf2e9b769219e8a4bb84",
+        "QA-03-Must-Remain.bin": "49f1e41ba675326d96ca3685629f9fa8f59499e49138e8160942ed8e91255c69"
+      }
+    },
+    "test_window_closed": true,
+    "own_remote_folder_removed": true,
+    "original_profile_unchanged": true
+  },
+  "fixed_denial": {
+    "case": "708-TRASH-GUARDS",
+    "product_commit": "6717cf7",
+    "release_exe_sha256": "4a1bc3973a74565778e953d516fe56a0af1cf00a42aaee5a27b1eda6c98645a1",
+    "provider": "Google Drive",
+    "native_app_unmodified": true,
+    "test_only_rclone_transport_fault_adapter": true,
+    "winfsp_mount_io": {
+      "before": {
+        "bytes": 0,
+        "transfers": 0,
+        "content_records": 0
+      },
+      "before_close": {
+        "bytes": 0,
+        "transfers": 0,
+        "content_records": 0
+      },
+      "after_restart": {
+        "bytes": 0,
+        "transfers": 0,
+        "content_records": 0
+      }
+    },
+    "visible_error": "Anbieter verweigert den Papierkorb. Berechtigungen prüfen. / Provider denied the trash operation. Check permissions.",
+    "denial": {
+      "one_confirmed_receipt": true,
+      "denied_file_still_visible_with_expected_bytes": true,
+      "third_file_preserved": true,
+      "denied_mutation_kept_as_pending": false
+    },
+    "first_app_window_closed": true,
+    "independent_provider_action": {
+      "denied_file_trashed_independently_while_app_closed": true,
+      "same_original_provider_id": true,
+      "incorrect_receipt_after_restart": false,
+      "confirmed_history_receipts": 1,
+      "no_mutation_repeated_by_app": true,
+      "no_mount_content_io": true
+    },
+    "provider_restore": {
+      "restored_ids_and_contents_verified": true,
+      "sha256": {
+        "QA-01-Acknowledged.bin": "c4c1378fa39efb02c802473aad45111d852ea0155977c542a4b879bcd52bbb0e",
+        "QA-02-Reply-Lost.bin": "b11a00841ee07782ec5654c6e743d4da22a9fb17a50b5bf13aaba9ec0d583cce",
+        "QA-03-Must-Remain.bin": "2b80c836a1c7266081b2f8bbcb29abb04a8852418fc182ccfd7db8cf256925b7"
+      }
+    },
+    "test_window_closed": true,
+    "own_remote_folder_removed": true,
+    "original_profile_unchanged": true
+  },
+  "fixed_uncertain": {
+    "case": "708-TRASH-GUARDS",
+    "product_commit": "6717cf7",
+    "release_exe_sha256": "4a1bc3973a74565778e953d516fe56a0af1cf00a42aaee5a27b1eda6c98645a1",
+    "provider": "Google Drive",
+    "native_app_unmodified": true,
+    "test_only_rclone_transport_fault_adapter": true,
+    "winfsp_mount_io": {
+      "before": {
+        "bytes": 0,
+        "transfers": 0,
+        "content_records": 0
+      },
+      "before_close": {
+        "bytes": 0,
+        "transfers": 0,
+        "content_records": 0
+      },
+      "after_restart": {
+        "bytes": 0,
+        "transfers": 0,
+        "content_records": 0
+      }
+    },
+    "visible_error": "Anbieter hat den Papierkorb nicht bestätigt. Dateiliste und Anbieter-Papierkorb vor einem neuen Versuch prüfen. / The provider did not confirm trashing. Check the file list and provider trash before retrying.",
+    "partial_operation": {
+      "one_visible_receipt": true,
+      "one_pending_mutation": true,
+      "two_expected_ids_in_real_provider_trash": true,
+      "third_file_preserved": true
+    },
+    "first_app_window_closed": true,
+    "reconciliation": {
+      "same_operation": true,
+      "exactly_two_receipts": true,
+      "pending_cleared": true,
+      "mutation_not_repeated": true,
+      "no_mount_content_io": true,
+      "no_local_copy": true
+    },
+    "provider_restore": {
+      "restored_ids_and_contents_verified": true,
+      "sha256": {
+        "QA-01-Acknowledged.bin": "7f1456db44490c8df64cc7bdd72c5522856bec20667c8c7f75ce404d9cd74d4c",
+        "QA-02-Reply-Lost.bin": "590678e0f5425074f37da60dbbd7d32355e99a29fb834c51b47d07f24890c639",
+        "QA-03-Must-Remain.bin": "c1b28d72a6dcf7fcb7796cdffff9a992f0cdd514281dd3844f167f4e05eae1ce"
+      }
+    },
+    "test_window_closed": true,
+    "own_remote_folder_removed": true,
+    "original_profile_unchanged": true
+  },
+  "windows_tests_passed": 36,
+  "linux_tests_passed": 34,
+  "linux_tests_skipped": 2
+}
