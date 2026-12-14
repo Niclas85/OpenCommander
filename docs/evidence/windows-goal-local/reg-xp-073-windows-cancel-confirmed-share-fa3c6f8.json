@@ -1,0 +1,212 @@
+{
+  "drive": {
+    "case": "REG-XP-073",
+    "provider": "drive",
+    "package": {
+      "commit": "fa3c6f8",
+      "release_exe_sha256": "76eb0c0b21ce60c68686a2f310e7d73666a2ff93db3e318601be83cc37ad48e4",
+      "adapter_exe_sha256": "644fbdcf6359e9bcbcd295988cbd21176d0793a63b72c1a8291750eadb13581a",
+      "zip_sha256": "cd3bb8314ca4b3a32381ab9dc8397aaf0eccc812d53670fbed50fb75dc458150",
+      "adapter_scope": "Hold the real provider result for the private fixture after share succeeds"
+    },
+    "stages": {
+      "baseline": {
+        "rights": {
+          "OpenCommander-QA-sharing-cf0a21b8e4294c93832c00b21192ba9c": {
+            "permission_count": 1,
+            "public_count": 0,
+            "rights_sha256": "defc43983ecbbd427d41dfa72ccc1a245c3dc669893c206e07e47f9e326de2ee"
+          },
+          "QA Private Control.txt": {
+            "permission_count": 1,
+            "public_count": 0,
+            "rights_sha256": "defc43983ecbbd427d41dfa72ccc1a245c3dc669893c206e07e47f9e326de2ee"
+          },
+          "QA Share Alpha.txt": {
+            "permission_count": 1,
+            "public_count": 0,
+            "rights_sha256": "defc43983ecbbd427d41dfa72ccc1a245c3dc669893c206e07e47f9e326de2ee"
+          }
+        },
+        "files": {
+          "QA Share Alpha.txt": {
+            "object_id_sha256": "409e4f00fef0eef438351245a9660782cd7924da75cee0c0b6b13517d75b9437",
+            "sha256": "550a0e2df63f2edd1b15a70d8259de7ac909af068320f9af8ee0de3b06d56dc1",
+            "size": 29
+          },
+          "QA Private Control.txt": {
+            "object_id_sha256": "b45f88f0d8864cbe28b80a8c82644aff32a3eac0a02fe86666bbc545fea16ed2",
+            "sha256": "5af40e129e7e134c5cba9ba5ab6214e91c8cd4fe79319de80f9124112a8f9d1f",
+            "size": 40
+          }
+        }
+      },
+      "native_ui": {
+        "cancelled_dialog_left_no_public_permission": true,
+        "exact_own_object_public_read_only": true,
+        "control_not_shared_during_active_share": true,
+        "cancelled_after_independently_confirmed_permission": true,
+        "warning_mentions_active_provider_link_and_revocation": true,
+        "no_link_or_clipboard_result_after_cancel": true,
+        "signed_out_preview": {
+          "confirmed_fixture_title": true,
+          "shows_or_offers_access_gate": true,
+          "separate_signed_out_profile": true
+        },
+        "anonymous_file_sha256": "550a0e2df63f2edd1b15a70d8259de7ac909af068320f9af8ee0de3b06d56dc1",
+        "native_public_link_revoked_by_provider": true,
+        "revoked_browser_denial": {
+          "confirmed_fixture_title": false,
+          "shows_or_offers_access_gate": true,
+          "separate_signed_out_profile": true
+        },
+        "post_revoke_status": 200
+      },
+      "provider_after": {
+        "rights": {
+          "OpenCommander-QA-sharing-cf0a21b8e4294c93832c00b21192ba9c": {
+            "permission_count": 1,
+            "public_count": 0,
+            "rights_sha256": "defc43983ecbbd427d41dfa72ccc1a245c3dc669893c206e07e47f9e326de2ee"
+          },
+          "QA Private Control.txt": {
+            "permission_count": 1,
+            "public_count": 0,
+            "rights_sha256": "defc43983ecbbd427d41dfa72ccc1a245c3dc669893c206e07e47f9e326de2ee"
+          },
+          "QA Share Alpha.txt": {
+            "permission_count": 1,
+            "public_count": 0,
+            "rights_sha256": "defc43983ecbbd427d41dfa72ccc1a245c3dc669893c206e07e47f9e326de2ee"
+          }
+        },
+        "files": {
+          "QA Share Alpha.txt": {
+            "object_id_sha256": "409e4f00fef0eef438351245a9660782cd7924da75cee0c0b6b13517d75b9437",
+            "sha256": "550a0e2df63f2edd1b15a70d8259de7ac909af068320f9af8ee0de3b06d56dc1",
+            "size": 29
+          },
+          "QA Private Control.txt": {
+            "object_id_sha256": "b45f88f0d8864cbe28b80a8c82644aff32a3eac0a02fe86666bbc545fea16ed2",
+            "sha256": "5af40e129e7e134c5cba9ba5ab6214e91c8cd4fe79319de80f9124112a8f9d1f",
+            "size": 40
+          }
+        },
+        "same_objects": true
+      },
+      "cleanup_verified_no_public_access": true,
+      "test_process_closed": true,
+      "known_parent_checked_after_removal": true,
+      "original_profile_unchanged": true,
+      "temporary_profile_removed_after_shutdown": true
+    },
+    "live_provider": true,
+    "warning_capture": "reg-xp-073-windows-cancel-confirmed-share-fa3c6f8-drive.png",
+    "warning_capture_sha256": "2f2b3c24ca810865349173a875b2f175382e0e2d0814f940fb49fb0b3c7d56c3"
+  },
+  "dropbox": {
+    "case": "REG-XP-073",
+    "provider": "dropbox",
+    "package": {
+      "commit": "fa3c6f8",
+      "release_exe_sha256": "76eb0c0b21ce60c68686a2f310e7d73666a2ff93db3e318601be83cc37ad48e4",
+      "adapter_exe_sha256": "644fbdcf6359e9bcbcd295988cbd21176d0793a63b72c1a8291750eadb13581a",
+      "zip_sha256": "cd3bb8314ca4b3a32381ab9dc8397aaf0eccc812d53670fbed50fb75dc458150",
+      "adapter_scope": "Hold the real provider result for the private fixture after share succeeds"
+    },
+    "stages": {
+      "baseline": {
+        "rights": {
+          "OpenCommander-QA-sharing-66f335323b3246c89128548884ae8632": {
+            "permission_count": 0,
+            "public_count": 0,
+            "direct_and_inherited_links_checked": true
+          },
+          "QA Private Control.txt": {
+            "permission_count": 0,
+            "public_count": 0,
+            "direct_and_inherited_links_checked": true
+          },
+          "QA Share Alpha.txt": {
+            "permission_count": 0,
+            "public_count": 0,
+            "direct_and_inherited_links_checked": true
+          }
+        },
+        "files": {
+          "QA Share Alpha.txt": {
+            "object_id_sha256": "0d9885a7323d49b43cf3fa495a2a4275fd34dac67f140e93bc855bb41c4d4cea",
+            "sha256": "ce0aec1e774d271ff91be541871b643b627ee9b4cca7ec25aeb9a66ff4604788",
+            "size": 31
+          },
+          "QA Private Control.txt": {
+            "object_id_sha256": "9d9d8905fd47be02710cafd2267288a485706d2b590b2d971bdee7a354aae8c3",
+            "sha256": "dcce5954b02b4bffc58e0857ce90d18339ecaaf9a635fc17166bc3dc58aebeb8",
+            "size": 42
+          }
+        }
+      },
+      "native_ui": {
+        "cancelled_dialog_left_no_public_permission": true,
+        "exact_own_object_public_read_only": true,
+        "control_not_shared_during_active_share": true,
+        "cancelled_after_independently_confirmed_permission": true,
+        "warning_mentions_active_provider_link_and_revocation": true,
+        "no_link_or_clipboard_result_after_cancel": true,
+        "signed_out_preview": {
+          "confirmed_fixture_title": true,
+          "shows_or_offers_access_gate": true,
+          "separate_signed_out_profile": true
+        },
+        "anonymous_file_sha256": "ce0aec1e774d271ff91be541871b643b627ee9b4cca7ec25aeb9a66ff4604788",
+        "native_public_link_revoked_by_provider": true,
+        "revoked_browser_denial": {
+          "confirmed_fixture_title": false,
+          "shows_or_offers_access_gate": true,
+          "separate_signed_out_profile": true
+        },
+        "post_revoke_status": 200
+      },
+      "provider_after": {
+        "rights": {
+          "OpenCommander-QA-sharing-66f335323b3246c89128548884ae8632": {
+            "permission_count": 0,
+            "public_count": 0,
+            "direct_and_inherited_links_checked": true
+          },
+          "QA Private Control.txt": {
+            "permission_count": 0,
+            "public_count": 0,
+            "direct_and_inherited_links_checked": true
+          },
+          "QA Share Alpha.txt": {
+            "permission_count": 0,
+            "public_count": 0,
+            "direct_and_inherited_links_checked": true
+          }
+        },
+        "files": {
+          "QA Share Alpha.txt": {
+            "object_id_sha256": "0d9885a7323d49b43cf3fa495a2a4275fd34dac67f140e93bc855bb41c4d4cea",
+            "sha256": "ce0aec1e774d271ff91be541871b643b627ee9b4cca7ec25aeb9a66ff4604788",
+            "size": 31
+          },
+          "QA Private Control.txt": {
+            "object_id_sha256": "9d9d8905fd47be02710cafd2267288a485706d2b590b2d971bdee7a354aae8c3",
+            "sha256": "dcce5954b02b4bffc58e0857ce90d18339ecaaf9a635fc17166bc3dc58aebeb8",
+            "size": 42
+          }
+        },
+        "same_objects": true
+      },
+      "cleanup_verified_no_public_access": true,
+      "test_process_closed": true,
+      "known_parent_checked_after_removal": true,
+      "original_profile_unchanged": true,
+      "temporary_profile_removed_after_shutdown": true
+    },
+    "live_provider": true,
+    "warning_capture": "reg-xp-073-windows-cancel-confirmed-share-fa3c6f8-dropbox.png",
+    "warning_capture_sha256": "2f2b3c24ca810865349173a875b2f175382e0e2d0814f940fb49fb0b3c7d56c3"
+  }
+}
