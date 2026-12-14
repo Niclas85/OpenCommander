@@ -623,7 +623,8 @@ class FileEngine:
         return operation
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *, refresh=None,
-               ftp_reconnect=False, verify_entry=None, windows_streams=None, provider_inventory=None):
+               ftp_reconnect=False, verify_entry=None, windows_streams=None, provider_inventory=None,
+               smb_original_names=None):
         def save_record(record):
             with self.history_lock:
                 if refresh is None:
@@ -783,6 +784,8 @@ class FileEngine:
             'snapshot': snapshot, 'reverted': False}
         if windows_streams:
             record['windows_streams'] = windows_streams
+        if smb_original_names:
+            record['smb_original_names'] = smb_original_names
         if backup and kind == 'copy' and is_windows_ntfs_backup(backup):
             proof = undo_backup_proof(backup, check)
             record['backup_digest'] = proof['digest'] if proof else None
@@ -1014,11 +1017,13 @@ class FileEngine:
             raise
         return backup
 
-    def copy_to(self, source: Path, target: Path, replace=False, *, before_publish=None):
+    def copy_to(self, source: Path, target: Path, replace=False, *, before_publish=None, prepare_payload=None):
         staging = make_private_directory(native_path(target.parent), '.OpenCommanderTransfer-')
         try:
             payload = staging / 'payload'
             self.copy_file(source, payload)
+            if prepare_payload is not None:
+                prepare_payload(payload)
             if before_publish is not None:
                 before_publish()
             self.check_cancel()
@@ -1028,23 +1033,23 @@ class FileEngine:
             if not exists(staging / 'previous'):
                 shutil.rmtree(staging, ignore_errors=True)
 
-    def move_to(self, source, target, replace=False):
+    def move_to(self, source, target, replace=False, *, prepare_payload=None):
         if os.name == 'nt':
             from .windows_mounts import ensure_move_destination
             ensure_move_destination(target.parent)
-        if exists(target):
-            if not replace:
-                raise FileExistsError(str(target))
-            # A replacement copy must finish before touching either original.
-            backup = self.copy_to(source, target, True)
-        else:
+        present = exists(target)
+        if present and not replace:
+            raise FileExistsError(str(target))
+        if not present and prepare_payload is None:
             try:
                 rename_new(source, target)
                 return None
             except OSError as error:
                 if error.errno != errno.EXDEV:
                     raise
-            backup = self.copy_to(source, target)
+        options = {} if prepare_payload is None else {'prepare_payload': prepare_payload}
+        # A replacement copy must finish before touching either original.
+        backup = self.copy_to(source, target, True, **options) if present else self.copy_to(source, target, **options)
         if os.name == 'nt':
             ensure_move_destination(target.parent)
         try:
@@ -1581,7 +1586,15 @@ class FileEngine:
                     else:
                         native_path(source.parent).mkdir(parents=True, exist_ok=True)
                         try:
-                            self.move_to(target, source)
+                            if original_names := record.get('smb_original_names'):
+                                from .resumable_copy import restore_smb_spelling
+
+                                def prepare_payload(payload):
+                                    restore_smb_spelling(payload, original_names, self.check_cancel)
+
+                                self.move_to(target, source, prepare_payload=prepare_payload)
+                            else:
+                                self.move_to(target, source)
                         except CleanupError:
                             record['reverted'] = True
                             self.save()

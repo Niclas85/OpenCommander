@@ -14,6 +14,7 @@ import stat
 import struct
 from threading import Event
 import time
+from unicodedata import normalize
 import uuid
 
 from .operations import (Cancelled, SafetyError, exists, make_private_directory, selected_roots,
@@ -93,30 +94,77 @@ def verify_read_source(engine, source, expected):
                               f'Source checksum mismatch on readback. Cancel the transfer and start it again: {source}')
 
 
-def published_copy_verifier(engine, identifier, index, target):
+def smb_matching_names(expected, actual):
+    """Match canonical spellings only when every directory entry stays unambiguous."""
+    if len(expected) == len(actual) and set(expected) == set(actual):
+        return {name: name for name in expected}
+    by_spelling = {normalize('NFC', name): name for name in actual}
+    canonical = {normalize('NFC', name): name for name in expected}
+    if len(by_spelling) != len(actual) or len(canonical) != len(expected) or by_spelling.keys() != canonical.keys():
+        return None
+    return {name: by_spelling[key] for key, name in canonical.items()}
+
+
+def restore_smb_spelling(payload, names, check):
+    """Restore recorded original names in the private Undo copy before publication."""
+    for relative, spelling in sorted(names.items(), key=lambda pair: len(Path(pair[0]).parts), reverse=True):
+        check()
+        path = Path(relative)
+        name = Path(spelling)
+        if (path.anchor or not path.parts or '..' in path.parts or any(':' in part for part in path.parts)
+                or name.parts != (spelling,) or spelling in ('.', '..') or ':' in spelling
+                or normalize('NFC', path.name) != normalize('NFC', spelling)):
+            raise SafetyError('Ungültiger Name in der SMB-Wiederherstellung / Invalid SMB recovery name')
+        item = payload / path
+        if any(is_link(parent) for parent in item.parents if parent.is_relative_to(payload)):
+            raise SafetyError(f'Übergeordneter Pfad ist eine Verknüpfung / Parent path is a link: {item}')
+        rename_new(item, item.with_name(spelling))
+
+
+def published_copy_verifier(engine, identifier, index, target, *, original_names=None, smb_streams=None):
     checkpoints = engine.transfers.checkpoints(identifier, index)
-    allow_companions = is_windows_smb_partial(target)
+    smb = is_windows_smb_partial(target)
+    normalized = {}
+    if smb:
+        for relative in checkpoints:
+            key = normalize('NFC', relative)
+            normalized[key] = relative if key not in normalized else None
     target = native_path(target)
     companions = set()
 
+    def spelling(relative):
+        return relative if relative in checkpoints else normalized.get(normalize('NFC', relative))
+
     def verify_entry(path, mode, proof):
-        saved = checkpoints.get(path.relative_to(target).as_posix())
-        if allow_companions and saved is None and path != target and stat.S_ISREG(mode):
-            parent = checkpoints.get(path.parent.relative_to(target).as_posix(), {})
-            if is_appledouble_companion(path, parent.get('children', ())):
-                # The fingerprint still includes these bytes and names for Undo.
-                companions.add(path)
-                return
+        relative = path.relative_to(target).as_posix()
+        original = spelling(relative)
+        saved = checkpoints.get(original)
+        if smb and saved is None and path != target and stat.S_ISREG(mode):
+            parent = checkpoints.get(spelling(path.parent.relative_to(target).as_posix()), {})
+            children = parent.get('children', ())
+            sibling = path.name[2:]
+            if any(normalize('NFC', name) == normalize('NFC', sibling) for name in children):
+                if is_appledouble_companion(path, (sibling,)):
+                    # Include the companion in the strict fingerprint used for Undo.
+                    companions.add(path)
+                    return
         if saved and saved['complete'] and stat.S_IFMT(saved['source'][0]) == stat.S_IFMT(mode):
             if stat.S_ISREG(mode):
-                expected = saved['digest']
+                matches = proof == saved['digest']
             elif stat.S_ISDIR(mode):
+                proof = [name for name in proof if path / name not in companions]
                 expected = saved['children']
-                if companions:
-                    proof = [name for name in proof if path / name not in companions]
+                matches = proof == expected or (smb and smb_matching_names(expected, proof) is not None)
             else:
-                expected = saved.get('link')
-            if proof == expected:
+                matches = proof == saved.get('link')
+            if matches:
+                if smb_streams is not None and 'windows_streams' in saved:
+                    from .windows_native import verify_named_streams
+                    streams = saved['windows_streams']
+                    verify_named_streams(path, streams, engine.check_cancel)
+                    smb_streams[relative] = streams
+                if original_names is not None and path.name != Path(original).name and relative != '.':
+                    original_names[relative] = Path(original).name
                 return
         raise SafetyError('Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / '
                           f'Published target does not match the copy; completion not recorded: {path}')
@@ -935,18 +983,28 @@ def copy_file(engine, source, target):
                 if not exists(target):
                     raise SafetyError('Cloud-Zwischenordner noch nicht sichtbar. Erneut fortsetzen. / '
                                       'Cloud staging folder is not yet visible. Resume to retry.')
+        children = saved['children']
+        target_names = {name: name for name in children}
         if exists(target):
             if is_link(target) or not target.is_dir():
                 raise SafetyError(f'Zwischenordner geändert / Partial folder changed: {target}')
-            expected_names = set(saved['children'])
-            extra = [child for child in target.iterdir() if child.name not in expected_names]
-            if extra and (not is_windows_smb_partial(target) or
-                          any(not is_appledouble_companion(child, expected_names) for child in extra)):
-                raise SafetyError(f'Zwischenordner geändert / Partial folder changed: {target}')
+            entries = list(target.iterdir())
+            extra = [child for child in entries if child.name not in target_names]
+            if extra:
+                smb = is_windows_smb_partial(target)
+                if smb and job['roots'][index]['status'] == 'published':
+                    candidates = [child.name for child in entries if child.name in target_names or
+                                  not is_appledouble_companion(child, children)]
+                    equivalents = smb_matching_names(children, candidates)
+                    if equivalents is not None:
+                        target_names = equivalents
+                        extra = []
+                if extra and (not smb or any(not is_appledouble_companion(child, children) for child in extra)):
+                    raise SafetyError(f'Zwischenordner geändert / Partial folder changed: {target}')
         else:
             target.mkdir()
-        for name in saved['children']:
-            engine.copy_file(source / name, target / name)
+        for name in children:
+            engine.copy_file(source / name, target / target_names[name])
         if recheck_source_tree:
             for name in saved['children']:
                 verify_source(engine, job, index, source / name, origin, allow_directory_time_drift=True)
@@ -2095,16 +2153,22 @@ def transfer(engine, identifier):
                                         for profile in job['profiles'])
             if record is None or (verify_cloud_copy and record['snapshot'] is None):
                 verification = {}
-                if root['status'] == 'published' and (verify_cloud_copy or needs_native_network_readback(target)):
-                    verification['verify_entry'] = published_copy_verifier(engine, identifier, index, target)
-                    drive_inventory = getattr(engine, 'drive_destination_inventory', None)
-                    if verify_cloud_copy and drive_inventory is not None and native_path(target).is_dir():
-                        verification['provider_inventory'] = lambda: drive_inventory(target)
-                if os.name == 'nt' and root['status'] == 'published':
+                if root['status'] == 'published':
+                    smb = is_windows_smb_partial(target)
                     streams = {path: saved['windows_streams'] for path, saved in store.checkpoints(identifier, index).items()
-                               if 'windows_streams' in saved}
+                               if 'windows_streams' in saved} if os.name == 'nt' else {}
+                    names = {} if smb and move else None
+                    smb_streams = {} if smb and any(streams.values()) else None
+                    if names is not None:
+                        verification['smb_original_names'] = names
                     if any(streams.values()):
-                        verification['windows_streams'] = streams
+                        verification['windows_streams'] = smb_streams if smb else streams
+                    if verify_cloud_copy or needs_native_network_readback(target):
+                        verification['verify_entry'] = published_copy_verifier(
+                            engine, identifier, index, target, original_names=names, smb_streams=smb_streams)
+                        drive_inventory = getattr(engine, 'drive_destination_inventory', None)
+                        if verify_cloud_copy and drive_inventory is not None and native_path(target).is_dir():
+                            verification['provider_inventory'] = lambda: drive_inventory(target)
                 engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy',
                               root.get('backup'), cancellable=True, ftp_reconnect=bool(archive),
                               refresh=record, **verification)
