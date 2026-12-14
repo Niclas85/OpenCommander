@@ -1,0 +1,55 @@
+{
+  "case": "REG-XP-099",
+  "status": "passed",
+  "versions": {
+    "commit": "cd4b97f",
+    "files": 683,
+    "zip_sha256": "fca715ab486b71db53d15783825e1bcf399a90e5ae13e52734cbac5f8cd57a72",
+    "zip_bytes": 115493762,
+    "exe_sha256": "dc34e769133380d0a7aedc4a4998b0e037d2fdb8b285867e8c1bcf9e8aa89d4f",
+    "manifest_sha256": "10ebea390068c52a6526a6a5e0832673250cdd4ede4d069569867669185fbaab"
+  },
+  "variants": {
+    "ntfs": {
+      "case": "REG-XP-099",
+      "product_commit": "cd4b97f",
+      "exe_sha256": "dc34e769133380d0a7aedc4a4998b0e037d2fdb8b285867e8c1bcf9e8aa89d4f",
+      "filesystem": "ntfs",
+      "language": "en",
+      "forward_tab_presses": 9,
+      "search_used_right_pane": true,
+      "both_shortcuts_refused_inactive_selection": true,
+      "backward_tab_presses": 9,
+      "left_file_dialogs_cancelled": true,
+      "sha256_unchanged": "dc2afebabc82f8f4a14612ace8bedc2865b056c8839915cbb566420c8df3dc6c",
+      "history_empty": true,
+      "windows_closed": true,
+      "own_files_removed": true,
+      "screenshots": [
+        "build/qa-focus-099-cd4b97f-retry/ntfs/empty-right-selection.png",
+        "build/qa-focus-099-cd4b97f-retry/ntfs/search-right-pane.png"
+      ]
+    },
+    "smb": {
+      "case": "REG-XP-099",
+      "product_commit": "cd4b97f",
+      "exe_sha256": "dc34e769133380d0a7aedc4a4998b0e037d2fdb8b285867e8c1bcf9e8aa89d4f",
+      "filesystem": "smb",
+      "language": "de",
+      "forward_tab_presses": 9,
+      "search_used_right_pane": true,
+      "both_shortcuts_refused_inactive_selection": true,
+      "backward_tab_presses": 9,
+      "left_file_dialogs_cancelled": true,
+      "sha256_unchanged": "181caf6565bb39675ba4461ba9824ec33f602acdc1c037bd40d718083108072d",
+      "history_empty": true,
+      "windows_closed": true,
+      "own_files_removed": true,
+      "screenshots": [
+        "build/qa-focus-099-cd4b97f-retry/smb/empty-right-selection.png",
+        "build/qa-focus-099-cd4b97f-retry/smb/search-right-pane.png"
+      ]
+    }
+  },
+  "harness_retry": "The first pass expected an incorrect English title for the Windows Delete confirmation. The owned dialog and process were closed and both platform variants were rerun with the correct title."
+}
