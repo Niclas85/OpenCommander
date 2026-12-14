@@ -374,6 +374,35 @@ def test_drop_uses_selected_transfer_mode(window, app):
     assert not (left.directory / 'Grüße.txt').exists()
 
 
+@pytest.mark.parametrize('view_name', ['table', 'tree'])
+@pytest.mark.parametrize('address', ['https://example.test/file.txt', 'file:relative.txt', None])
+def test_reject_unsupported_drag_without_acknowledging_transfer(window, app, monkeypatch, view_name, address):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QDragEnterEvent
+
+    left, right = window.panes
+    target = getattr(right, view_name)
+    if view_name == 'tree':
+        index = right.tree_model.index(str(right.directory))
+        assert index.isValid()
+        monkeypatch.setattr(target, 'indexAt', lambda point: index)
+    source = left.directory / 'Grüße.txt'
+    mime = QMimeData()
+    if address is None:
+        mime.setText('plain text')
+        event = QDragEnterEvent(QPoint(10, 10), Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+        target.dragEnterEvent(event)
+    else:
+        mime.setUrls([QUrl.fromLocalFile(str(source)), QUrl(address)])
+        event = QDropEvent(QPointF(20, 250), Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+        target.dropEvent(event)
+    assert not event.isAccepted()
+    assert 'kann nicht abgelegt' in window.status.text() or 'cannot be dropped' in window.status.text()
+    assert source.is_file()
+    assert not (right.directory / source.name).exists()
+    assert not window.engine.transfers.jobs()
+
+
 @pytest.mark.parametrize('kind', ['file', 'folder', 'multiple'])
 @pytest.mark.parametrize('direction', ['import', 'export'])
 def test_external_drag_payload_matrix(window, app, monkeypatch, kind, direction):

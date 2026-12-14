@@ -342,10 +342,13 @@ class FileTable(QTableView):
         return result == Qt.CopyAction
 
     def dragEnterEvent(self, event):
-        if event.mimeData().hasUrls() and not self.pane.archive and not (self.pane.main.busy and not self.pane.main.operation_running):
-            event.acceptProposedAction()
-        else:
+        if self.pane.archive or (self.pane.main.busy and not self.pane.main.operation_running):
             event.ignore()
+        elif not event.mimeData().hasUrls():
+            self.pane.main.report_unsupported_drop()
+            event.ignore()
+        else:
+            event.acceptProposedAction()
 
     def dragMoveEvent(self, event):
         self.dragEnterEvent(event)
@@ -356,7 +359,9 @@ class FileTable(QTableView):
             return
         entry = self.pane.entry_at(self.indexAt(event.position().toPoint()))
         directory = entry.path if entry and entry.directory else self.pane.directory
-        self.pane.main.drop_urls(event.mimeData().urls(), directory)
+        if not self.pane.main.drop_urls(event.mimeData().urls(), directory):
+            event.ignore()
+            return
         event.setDropAction(Qt.CopyAction)
         event.accept()
 
@@ -427,10 +432,13 @@ class FolderTree(QTreeView):
                 horizontal.setValue(horizontal.value() + offset)
 
     def dragEnterEvent(self, event):
-        if event.mimeData().hasUrls() and not (self.pane.main.busy and not self.pane.main.operation_running):
-            event.acceptProposedAction()
-        else:
+        if self.pane.main.busy and not self.pane.main.operation_running:
             event.ignore()
+        elif not event.mimeData().hasUrls():
+            self.pane.main.report_unsupported_drop()
+            event.ignore()
+        else:
+            event.acceptProposedAction()
 
     def dragMoveEvent(self, event):
         index = self.indexAt(event.position().toPoint())
@@ -445,7 +453,10 @@ class FolderTree(QTreeView):
         if not index.isValid() or not self.pane.tree_model.isDir(index) or (self.pane.main.busy and not self.pane.main.operation_running):
             event.ignore()
             return
-        self.pane.main.drop_urls(event.mimeData().urls(), Path(self.pane.tree_model.filePath(index)))
+        directory = Path(self.pane.tree_model.filePath(index))
+        if not self.pane.main.drop_urls(event.mimeData().urls(), directory):
+            event.ignore()
+            return
         event.setDropAction(Qt.CopyAction)
         event.accept()
 
@@ -2342,16 +2353,22 @@ class MainWindow(QMainWindow):
 
         self.run_operation(extract, ready)
 
+    def report_unsupported_drop(self):
+        self.status.setText('Dieses Element kann nicht abgelegt werden. Ziehe Dateien oder Ordner aus einem Dateimanager.'
+                            if self.language == 'de' else
+                            'This item cannot be dropped. Drag files or folders from a file manager.')
+
     def drop_urls(self, urls, directory):
-        paths = [Path(url.toLocalFile()) for url in urls if url.isLocalFile()]
-        if len(paths) != len(urls):
-            self.status.setText('Only local file URLs are supported.')
-            return
+        paths = [Path(url.toLocalFile()) for url in urls]
+        if not urls or any(not url.isLocalFile() or not path.is_absolute() for url, path in zip(urls, paths)):
+            self.report_unsupported_drop()
+            return False
         native = getattr(self, 'native_file_drag', None)
         if native is not None and tuple(paths) == native['paths']:
             native['directory'] = directory
-            return  # A native outbound drag re-entered; commit after exec ends.
-        self.transfer(self.mode.currentData() == 'move', paths, directory)
+        else:
+            self.transfer(self.mode.currentData() == 'move', paths, directory)
+        return True
 
     def copy_clipboard(self, move):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:
