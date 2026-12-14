@@ -617,6 +617,8 @@ class Pane(QFrame):
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.message.setObjectName('muted')
+        if os.name == 'nt':
+            self.message.hide()
         right_layout.addWidget(self.message)
         self.thumbnail_status = QLabel()
         self.thumbnail_status.setObjectName('muted')
@@ -805,16 +807,21 @@ class Pane(QFrame):
         else:
             self.refresh(archive_rows=archive_rows)
 
+    def show_listing_message(self, message):
+        self.message.setText(message)
+        if os.name == 'nt':
+            self.message.setVisible(bool(message))
+
     def show_online_restore_loading(self):
         self.retry_loading.hide()
         self.loading_bar.show()
-        self.message.setText(self.main.tr_key('loading'))
+        self.show_listing_message(self.main.tr_key('loading'))
 
     def show_online_restore_error(self, error):
         self.loading_bar.hide()
         self.retry_loading.setText('Erneut laden / Retry')
         self.retry_loading.show()
-        self.message.setText(str(error))
+        self.show_listing_message(str(error))
 
     def tree_directory_loaded(self, *_):
         if any(getattr(pane.table, 'file_drag', None) for pane in self.main.panes):
@@ -876,14 +883,14 @@ class Pane(QFrame):
         self.loading_bar.hide()
         self.stop_loading.hide()
         self.retry_loading.show()
-        self.message.setText('Abgebrochen / Cancelled')
+        self.show_listing_message('Abgebrochen / Cancelled')
 
     def expire_cloud_fallback(self):
         self.listed_location = None
         self.model.replace([])
         self.selection_changed()
         if self.message.text() == self.cloud_fallback_message:
-            self.message.setText(self.cloud_fallback_expired_message)
+            self.show_listing_message(self.cloud_fallback_expired_message)
 
     def refresh(self, automatic=False, *, archive_rows=None):
         # A provider discovery refresh must not cancel a user-initiated archive check.
@@ -905,7 +912,7 @@ class Pane(QFrame):
         directory, archive, prefix = self.location()
         archive_selection = self.cloud_archive_selections.get(archive)
         self.message.setToolTip('')
-        self.message.setText(self.main.tr_key('loading'))
+        self.show_listing_message(self.main.tr_key('loading'))
         if getattr(self, 'listed_location', None) != self.location():
             self.cloud_fallback_timer.stop()
             self.model.replace([])
@@ -937,10 +944,10 @@ class Pane(QFrame):
                 timer.stop()
                 return
             elapsed = time.monotonic() - started
-            self.message.setText(f'{self.main.tr_key("loading")} · {human_duration(elapsed, self.main.language)} · {"Cloud" if profile else "Netzwerk / Network"}')
+            self.show_listing_message(f'{self.main.tr_key("loading")} · {human_duration(elapsed, self.main.language)} · {"Cloud" if profile else "Netzwerk / Network"}')
             if elapsed >= timeout:
                 self.cancel_loading()
-                self.message.setText('Verbindung antwortet nicht rechtzeitig. Erneut laden oder anderen Ordner öffnen. / Connection timed out; retry or open another folder.')
+                self.show_listing_message('Verbindung antwortet nicht rechtzeitig. Erneut laden oder anderen Ordner öffnen. / Connection timed out; retry or open another folder.')
                 timer.stop()
         if self.remote:
             timer.timeout.connect(waiting)
@@ -1085,7 +1092,7 @@ class Pane(QFrame):
                     retry_timer.timeout.connect(retry)
                     retry_timer.timeout.connect(retry_timer.deleteLater)
                     retry_timer.start(ceil(delay * 1000))
-            self.message.setText(message + retry_status)
+            self.show_listing_message(message + retry_status)
             expires_at = getattr(entries, 'expires_at', None)
             if expires_at is not None:
                 self.cloud_fallback_message = self.message.text()
@@ -1128,7 +1135,7 @@ class Pane(QFrame):
             return
         self.main.activate(self)
         if entry.error:
-            self.message.setText(entry.error)
+            self.show_listing_message(entry.error)
             return
         if entry.member:
             if entry.directory:
@@ -1141,7 +1148,7 @@ class Pane(QFrame):
             try:
                 selected_archive = self.main.cloud_read_selection(entry)
             except SafetyError as error:
-                self.message.setText(str(error))
+                self.show_listing_message(str(error))
                 self.main.status.setText(str(error))
                 return
             if selected_archive is None:
@@ -1167,7 +1174,7 @@ class Pane(QFrame):
         self.generation += 1
         generation = self.generation
         cancel = self.load_cancel
-        self.message.setText(self.main.tr_key('loading'))
+        self.show_listing_message(self.main.tr_key('loading'))
         self.loading_bar.show()
         self.stop_loading.show()
         task = Task(lambda: self.read_archive(path, '', selection, cancel))
@@ -1179,7 +1186,7 @@ class Pane(QFrame):
             self.loading_bar.hide()
             self.stop_loading.hide()
             if error:
-                self.message.setText(str(error))
+                self.show_listing_message(str(error))
                 self.main.status.setText(str(error))
                 return
             self.cloud_archive_selections[path] = selection

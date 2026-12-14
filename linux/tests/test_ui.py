@@ -625,6 +625,7 @@ def test_windows_drive_read_error_shows_localized_message_and_keeps_retry(window
     monkeypatch.setattr(ui, 'listing', listing)
     left.refresh()
     wait(app, lambda: left.message.text() == message)
+    assert not left.message.isHidden()
     assert f'WinError {code}' in left.message.toolTip()
     assert left.proxy.rowCount() == 0 and not left.retry_loading.isHidden()
     (right.directory / 'other-pane.txt').write_text('still available')
@@ -634,7 +635,7 @@ def test_windows_drive_read_error_shows_localized_message_and_keeps_retry(window
     failed = False
     left.retry_loading.click()
     wait(app, lambda: left.retry_loading.isHidden() and left.proxy.rowCount() == 1)
-    assert not left.message.toolTip()
+    assert not left.message.toolTip() and left.message.isHidden()
 
 
 def test_operation_failure_unlocks_actions(window, app):
