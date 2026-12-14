@@ -3058,9 +3058,16 @@ def test_transfer_verification_shows_its_own_progress_instead_of_stuck_99(window
     card.state='running'
     card.metrics=dict(phase='verifying',name='Grüße.txt',bytes_done=1024,bytes_total=1024,
                       files_done=1,files_total=1,verify_bytes_checked=512)
-    card.render()
+    details = card.render()
+    assert 'Kopiert: 1.0 KiB / 1.0 KiB' in details
+    assert 'Geprüft: 512 B / 1.0 KiB' in details
     assert card.progress.value()==50 and '50%' in card.title.text()
     assert '99%' not in card.title.text() and 'Prüfen' in card.title.text()
+    window.language = 'en'
+    details = card.render()
+    assert 'Copied: 1.0 KiB / 1.0 KiB' in details
+    assert 'Checked: 512 B / 1.0 KiB' in details
+    window.language = 'de'
     card.metrics=dict(card.metrics,verify_bytes_checked=1024);card.render()
     assert card.progress.value()==99
     card.metrics=dict(card.metrics,phase='publishing');card.render()

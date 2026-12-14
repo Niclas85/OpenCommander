@@ -348,7 +348,12 @@ class TransferCard(QFrame):
                     check_percent = min(check_percent, file_percent) if total else file_percent
                     files_text = f' · {checked_files} / {value["files_total"]} {"Dateien geprüft" if de else "files verified"}'
                 self.progress.setValue(check_percent)
-                details = f'{label} · {check_percent}% · {human_size(checked)} / {human_size(total)}{files_text}\n{value["name"]}'
+                copied_label = 'Kopiert' if de else 'Copied'
+                checked_label = 'Geprüft' if de else 'Checked'
+                details = (f'{label} · {check_percent}%\n'
+                           f'{copied_label}: {size}\n'
+                           f'{checked_label}: {human_size(checked)} / {human_size(total)}{files_text}\n'
+                           f'{value["name"]}')
                 if minimized:
                     self.title.setText(f'{kind} · {name} · {state} · {label} {check_percent}%')
             elif phase == 'checking_partial' and value.get('partial_bytes_total'):
