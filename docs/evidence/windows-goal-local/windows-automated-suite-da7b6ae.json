@@ -1,0 +1,114 @@
+{
+  "product_commit": "da7b6ae",
+  "windows_package": {
+    "version": "0.3.25rc13 x64",
+    "files": 683,
+    "exe_sha256": "333e7c9bcdb290be20e89f3dc1dd1b3959a64a891b951ea1c29be720375e2a02",
+    "zip_sha256": "81f253d6b5dcd153a2b5e718276f79cdb2bc02b67b622aa1a0c88b49f73acfea"
+  },
+  "windows_suite": {
+    "counts": {
+      "tests": 1129,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 21,
+      "passed": 1107
+    },
+    "duration_seconds": 825.316,
+    "incidents": [
+      {
+        "case": "windows.tests.test_portable_devices::test_winfsp_device_mount_uses_shared_file_engine_and_persistent_undo",
+        "reason": "AssertionError: assert False\n +  where False = is_file()\n +    where is_file = WindowsPath('C:/Users/nikki/.codex/worktrees/dropbox-recovery-receipt/OpenCommander/windows/build/runtime/rclone.exe').is_file"
+      }
+    ],
+    "junit": "build/qa-dropbox-mtime-da7b6ae/windows-suite.xml"
+  },
+  "linux_suite": {
+    "counts": {
+      "tests": 815,
+      "failures": 5,
+      "errors": 0,
+      "skipped": 120,
+      "passed": 690
+    },
+    "duration_seconds": 164.123,
+    "incidents": [
+      {
+        "case": "linux.tests.test_cloud_config::test_icloud_cannot_complete_before_device_verification",
+        "reason": "TypeError: expected str, bytes or os.PathLike object, not NoneType"
+      },
+      {
+        "case": "linux.tests.test_server_connections::test_ftp_mount_identity_ignores_pool_timeout_but_rejects_endpoint_overrides[flag0]",
+        "reason": "ModuleNotFoundError: No module named 'pywintypes'"
+      },
+      {
+        "case": "linux.tests.test_server_connections::test_ftp_mount_identity_ignores_pool_timeout_but_rejects_endpoint_overrides[flag1]",
+        "reason": "ModuleNotFoundError: No module named 'pywintypes'"
+      },
+      {
+        "case": "linux.tests.test_ui::test_compact_header_and_location_settings_fit_a_short_screen",
+        "reason": "AssertionError: PySide6.QtCore.QRect(0, 0, 721, 360)\nassert False\n +  where False = <built-in method contains of PySide6.QtCore.QRect object at 0x790a4f3576c0>(PySide6.QtCore.QRect(0, 0, 721, 360))\n +    where <built-in method contains of PySide6.QtCore.QRect object at 0x790a4f3576c0> = PySide6.QtCore.QRect(0, 0, 683, 360).contains\n +    and   PySide6.QtCore.QRect(0, 0, 721, 360) = <built-in method frameGeometry of MainWindow object at 0x790a4da3aa00>()\n +      where <built-in method frameGeometry of MainWindow object at 0x790a4da3aa00> = <opencommander.ui.MainWindow(0x37411bd0) at 0x790a4da3aa00>.frameGeometry"
+      },
+      {
+        "case": "linux.tests.test_ui::test_icloud_password_field_does_not_reuse_plaintext_default",
+        "reason": "TypeError: expected str, bytes or os.PathLike object, not NoneType"
+      }
+    ],
+    "junit": "build/qa-dropbox-mtime-da7b6ae/linux-suite.xml"
+  },
+  "linux_baseline": {
+    "commit": "1fda648",
+    "counts": {
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 0
+    },
+    "duration_seconds": 4.47,
+    "incidents": [
+      {
+        "case": "linux.tests.test_cloud_config::test_icloud_cannot_complete_before_device_verification",
+        "reason": "TypeError: expected str, bytes or os.PathLike object, not NoneType"
+      },
+      {
+        "case": "linux.tests.test_server_connections::test_ftp_mount_identity_ignores_pool_timeout_but_rejects_endpoint_overrides[flag0]",
+        "reason": "ModuleNotFoundError: No module named 'pywintypes'"
+      },
+      {
+        "case": "linux.tests.test_server_connections::test_ftp_mount_identity_ignores_pool_timeout_but_rejects_endpoint_overrides[flag1]",
+        "reason": "ModuleNotFoundError: No module named 'pywintypes'"
+      },
+      {
+        "case": "linux.tests.test_ui::test_compact_header_and_location_settings_fit_a_short_screen",
+        "reason": "AssertionError: PySide6.QtCore.QRect(0, 0, 721, 360)\nassert False\n +  where False = <built-in method contains of PySide6.QtCore.QRect object at 0x729e560a96c0>(PySide6.QtCore.QRect(0, 0, 721, 360))\n +    where <built-in method contains of PySide6.QtCore.QRect object at 0x729e560a96c0> = PySide6.QtCore.QRect(0, 0, 683, 360).contains\n +    and   PySide6.QtCore.QRect(0, 0, 721, 360) = <built-in method frameGeometry of MainWindow object at 0x729e560a8b80>()\n +      where <built-in method frameGeometry of MainWindow object at 0x729e560a8b80> = <opencommander.ui.MainWindow(0x4260cc0) at 0x729e560a8b80>.frameGeometry"
+      },
+      {
+        "case": "linux.tests.test_ui::test_icloud_password_field_does_not_reuse_plaintext_default",
+        "reason": "TypeError: expected str, bytes or os.PathLike object, not NoneType"
+      }
+    ],
+    "junit": "build/qa-dropbox-mtime-da7b6ae/linux-baseline.xml"
+  },
+  "qt_platform": "offscreen",
+  "windows_failure_retest": {
+    "counts": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 8
+    },
+    "duration_seconds": 26.426,
+    "incidents": [],
+    "junit": "build/qa-dropbox-mtime-da7b6ae/windows-retest.xml"
+  },
+  "windows_combined": {
+    "tests": 1129,
+    "passed": 1115,
+    "skipped": 14,
+    "failures": 0,
+    "errors": 0
+  },
+  "windows_retry_reason": "The temporary worktree initially lacked the bundled rclone runtime. One case failed and seven were skipped for this setup reason. All eight passed in the main worktree with the bundled binary on PATH."
+}

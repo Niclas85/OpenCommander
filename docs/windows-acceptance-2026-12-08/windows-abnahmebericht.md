@@ -1,6 +1,6 @@
 # Windows-Abnahme · 8. Dezember 2026
 
-Das aktuelle Windows-Paket 0.3.25rc13 x64 mit Produktcode da7b6ae bestand den Start- und Kopiertest sowie den praktischen Dropbox-Nachtest. Der vollständige Windows-Quelltest für cd4b97f ergab 1’113 bestandene und 14 übersprungene Tests ohne Fehlschlag. [Windows-Paket](../../build/qa-dropbox-mtime-da7b6ae/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-dropbox-mtime-da7b6ae/artifacts/SHA256SUMS) · [Gesamttest cd4b97f](../evidence/windows-goal-local/windows-automated-suite-cd4b97f.json)
+Das aktuelle Windows-Paket 0.3.25rc13 x64 mit Produktcode da7b6ae bestand den Start- und Kopiertest sowie den praktischen Dropbox-Nachtest. Der Windows-Quelltest und der ergänzende Lauf mit der gebündelten rclone-Laufzeit ergeben zusammen 1’115 bestandene und 14 übersprungene Fälle. [Windows-Paket](../../build/qa-dropbox-mtime-da7b6ae/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-dropbox-mtime-da7b6ae/artifacts/SHA256SUMS) · [JUnit-Auswertung](../evidence/windows-goal-local/windows-automated-suite-da7b6ae.json)
 
 Die laufende Fallmatrix weist **128 bestandene und 30 blockierte Fälle** aus. Von 300 historischen Regressionen sind **161 bestanden, 46 teilweise belegt, 8 blockiert, 84 ungeprüft und 1 nicht zutreffend**. Im separaten Build-708-Nachtrag sind **8 bestanden, 5 teilweise belegt und 1 blockiert**. Die Matrizen nennen den pro Fall tatsächlich geprüften Build. [Fallmatrix](windows-acceptance-cases.csv) · [Mac-Regressionen](windows-mac-regressions-nachtest.csv) · [Build-708-Varianten](windows-build-708-varianten.csv)
 
@@ -1205,3 +1205,7 @@ Im entpackten Windows-Paket da7b6ae blieb das Quell-Änderungsdatum 2026-10-08 1
 ### Ergänzte Zuordnung der Explorer-Belege (REG-DROP-05 und REG-DROP-06)
 
 Die bereits bestandenen Mausprüfungen sind jetzt beiden Regressionsfällen zugeordnet. Der getrennte Dropbox-Export lief in e1d9951 mit einer Datei, einem Ordner und einer Mehrfachauswahl. Der ZIP-Export in 79b5754 prüfte dieselben Auswahlen und einen Abbruch. Beide Läufe benutzten ein eigenes Explorer-Fenster. Die ZIP- und Anbieterdateien blieben unverändert. Die früheren internen Tests zu Zielwechsel, Rückgängig und Wiederaufnahme stehen weiterhin mit ihrem eigenen Build in der Matrix. [Interne Drops](../evidence/windows-goal-local/reg-drop-05-06-native-cloud-drop-e4491ac.json) · [Dropbox zu Explorer](../evidence/windows-goal-local/reg-drop-03-dropbox-native-repeat-e1d9951.json) · [ZIP zu Explorer](../evidence/windows-goal-local/reg-drop-03-zip-to-explorer-native-79b5754.json)
+
+### Windows- und Linux-Quellprüfung da7b6ae
+
+Im ersten Windows-Gesamtlauf fehlte im temporären Checkout die gebündelte rclone-Laufzeit. Dabei schlug der WinFsp-Gerätetest fehl und sieben weitere rclone-Tests wurden übersprungen. Alle acht Fälle bestanden im Nachlauf mit der gebündelten EXE. Unter Linux bestanden 690 Tests, 120 wurden übersprungen und fünf schlugen fehl. Dieselben fünf Fehler traten auch im Vergleichslauf mit dem vorherigen Stand 1fda648 auf. [JUnit-Auswertung](../evidence/windows-goal-local/windows-automated-suite-da7b6ae.json)
