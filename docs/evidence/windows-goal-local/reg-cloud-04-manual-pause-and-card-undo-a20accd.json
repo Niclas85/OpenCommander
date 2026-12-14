@@ -1,0 +1,91 @@
+{
+  "case": "REG-CLOUD-04",
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "a20accd",
+  "actual_packaged_exe": true,
+  "scope": "True manual pause, resume, clear the card and click Undo on the history receipt.",
+  "cases": {
+    "keep": {
+      "case": "REG-CLOUD-04",
+      "conflict_choice": "keep",
+      "product": "a20accd",
+      "exe_sha256": "6d14094acf1d6254857cc0dfa1d2fd04b35ef0d840be638fe0e0d7bf228002f5",
+      "source_sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+      "previous_target_sha256": "3e46764a5d240a4df038eb4af939645a5f79600eec03e85e266c29cb76a763f8",
+      "original_provider_id_sha256": [
+        "a4b4af97afdaa001f5a736fee9211ac1a181662a59137c08bb347a79abde6ae5",
+        "34109f294cee3e14a6b173f277b0092c56556d0ea034fe1b15454cac0dc31378"
+      ],
+      "conflict_cancel_preserved_both_originals": true,
+      "interrupted_job_id": "bb5603b5b1bf487aba7526cfb23d66b2",
+      "interrupted_status": "paused",
+      "tls_bytes_before_pause": 1063049,
+      "manual_pause": true,
+      "originals_and_empty_history_during_pause": true,
+      "previous_target_kept": true,
+      "exactly_one_move_receipt": true,
+      "target_matches_source": true,
+      "public_source_removed": true,
+      "no_duplicate_job": true,
+      "new_target_provider_id_sha256": "e3225a3465577187001a51b1d5f108c9e8040b147c1e8d7e076d01bb24541b0e",
+      "completed_card_removed_with_history_preserved": true,
+      "undo_used_history_card_action": true,
+      "undo_restored_both_original_ids_hashes_and_rows": true,
+      "windows_closed": true,
+      "fixtures_cleaned": true,
+      "original_configuration_unchanged": true,
+      "native_history_button": {
+        "X": 325,
+        "Y": 864,
+        "Name": "Visible Undo in the history card",
+        "pixel_differences": 0
+      },
+      "local_screenshots": {
+        "pause": "../../../build/qa-cross-history-a20accd/keep-retest/transfer-paused.png",
+        "history_card": "../../../build/qa-cross-history-a20accd/keep-retest/history-card-before-undo.png",
+        "after_undo": "../../../build/qa-cross-history-a20accd/keep-retest/undo-restored.png"
+      }
+    },
+    "replace": {
+      "case": "REG-CLOUD-04",
+      "conflict_choice": "replace",
+      "product": "a20accd",
+      "exe_sha256": "6d14094acf1d6254857cc0dfa1d2fd04b35ef0d840be638fe0e0d7bf228002f5",
+      "source_sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+      "previous_target_sha256": "3e46764a5d240a4df038eb4af939645a5f79600eec03e85e266c29cb76a763f8",
+      "original_provider_id_sha256": [
+        "d9aa74fb90049cc2e7f0d34cb8760a13e7c350037017b1d8efc69a0874aaf506",
+        "b810eeb272fca44d2e7cc88224f1e79b3deb91737643ae719f0af82c549ee3cc"
+      ],
+      "conflict_cancel_preserved_both_originals": true,
+      "interrupted_job_id": "87033f1d741048a393726c9176f939ce",
+      "interrupted_status": "paused",
+      "tls_bytes_before_pause": 1070922,
+      "manual_pause": true,
+      "originals_and_empty_history_during_pause": true,
+      "exactly_one_move_receipt": true,
+      "target_matches_source": true,
+      "public_source_removed": true,
+      "no_duplicate_job": true,
+      "new_target_provider_id_sha256": "b147d46df47d9b82cf2700e4a344ab51dcd03103379c0f1fe68e00bd04bd8fdb",
+      "completed_card_removed_with_history_preserved": true,
+      "undo_used_history_card_action": true,
+      "undo_restored_both_original_ids_hashes_and_rows": true,
+      "windows_closed": true,
+      "fixtures_cleaned": true,
+      "original_configuration_unchanged": true,
+      "native_history_button": {
+        "X": 325,
+        "Y": 864,
+        "Name": "Visible Undo in the history card",
+        "pixel_differences": 0
+      },
+      "local_screenshots": {
+        "pause": "../../../build/qa-cross-history-a20accd/replace/transfer-paused.png",
+        "history_card": "../../../build/qa-cross-history-a20accd/replace/history-card-before-undo.png",
+        "after_undo": "../../../build/qa-cross-history-a20accd/replace/undo-restored.png"
+      }
+    }
+  },
+  "history_deviation_after_successful_undo": "The history panel no longer showed the successfully undone cross-cloud move after source and target had been restored."
+}
