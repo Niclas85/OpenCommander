@@ -186,3 +186,7 @@ Die Windows-Basis bot nur die Browser-Anmeldung mit automatischer Rückleitung a
 ### REG-CLOUD-07 · OneDrive-Namenskonflikt erscheint als unterbrochene Veröffentlichung
 
 Bei einer gleichnamigen fremden OneDrive-Datei zeigte b7a1394 zunächst nur den Zielpfad und nach dem App-Neustart eine unterbrochene Veröffentlichung. e3f0b96 prüft das Ziel vor dem ersten Datenschreiben und fordert die Veröffentlichung der eigenen Anbieterdaten ohne Ersetzen des vorhandenen Namens an. Ein HTTP-409 belässt die fremde Datei und die Zwischendatei an ihrem jeweiligen Ort. Der Auftrag bleibt zur Fortsetzung gespeichert. [Fehler- und Nachtestbeleg](../evidence/windows-goal-local/reg-cloud-07-windows-onedrive-equal-name-race-e3f0b96.json)
+
+### REG-CLOUD-21 · Unterbrochene Dropbox-Einzeldatei setzt sich ohne gespeicherten Fortschritt fort
+
+e3f0b96 setzte eine vollständig geprüfte Dropbox-Einzeldatei beim Neustart automatisch fort. ed50e11 speichert die bestätigten Bytes und hält den Auftrag bis zum Fortsetzen pausiert. Die pausierte Karte zeigt vor dem Fortsetzen 0 von 1 Dateien. Der Nachtest bestätigte ausserdem, dass Bytes der unbestätigten zweiten Datei bei einem Ordnerdownload nach dem Prozessabbruch aus der Fortschrittsanzeige verschwinden. [Windows-Nachtest](../evidence/windows-goal-local/reg-cloud-21-windows-dropbox-process-interruption-ed50e11.json)

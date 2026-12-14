@@ -1,6 +1,6 @@
 # Windows-Abnahme · 8. Dezember 2026
 
-Das aktuelle geprüfte Paket 0.3.25rc13 x64 aus e3f0b96 schützt neu veröffentlichte OneDrive-Uploads vor gleichnamigen Dateien. [Windows-Paket](../../build/qa-onedrive-equal-name-race-e3f0b96/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-onedrive-equal-name-race-e3f0b96/artifacts/SHA256SUMS) · [Aktueller Nachtest](../evidence/windows-goal-local/reg-cloud-07-windows-onedrive-equal-name-race-e3f0b96.json)
+Das aktuelle geprüfte Paket 0.3.25rc13 x64 aus ed50e11 zeigt nach einem Prozessabbruch auch bei Dropbox-Einzeldateien den bestätigten Kopierstand und wartet auf «Fortsetzen». [Windows-Paket](../../build/qa-dropbox-download-abrupt-ed50e11/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-dropbox-download-abrupt-ed50e11/artifacts/SHA256SUMS) · [Aktueller Nachtest](../evidence/windows-goal-local/reg-cloud-21-windows-dropbox-process-interruption-ed50e11.json)
 
 Das vorherige Paket aus c140df9 enthält die Korrektur für das kleine Historien-Dock. [Vorheriges Windows-Paket](../../build/qa-compact-history-c140df9/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-compact-history-c140df9/artifacts/SHA256SUMS) · [Historien-Nachtest](../evidence/windows-goal-local/compact-history-windows-keyboard-c140df9.json)
 
@@ -1363,3 +1363,13 @@ OpenCommander lud einen privaten Dropbox-Ordner mit zwei Dateien auf die SMB-Tes
 Nach der Reparatur dieses Bytes schloss derselbe Auftrag ab. Für die bestätigte zweite Datei blieb das WinFsp-Leseprotokoll leer. Ihre SMB-Datei-ID, Grösse, Änderungszeit und native Änderungsmarke blieben unverändert. Separate ungepufferte SMB-Lesezugriffe bestätigten beide Zielprüfsummen. «Rückgängig» in einem weiteren Prozess entfernte nur die Zielkopie. Die Dropbox-Dateien behielten ihre IDs und Prüfsummen, die unabhängige SMB-Kontrolldatei blieb erhalten. Alle Prüffenster und eigenen Testordner wurden geschlossen beziehungsweise entfernt.
 
 [Prüfbeleg](../evidence/windows-goal-local/reg-nas-14-windows-dropbox-smb-target-mismatch-e3f0b96.json)
+
+## Fortschritt eines Dropbox-Downloads nach Prozessabbruch (ed50e11)
+
+In e3f0b96 setzte OpenCommander eine vollständig geprüfte Dropbox-Einzeldatei beim App-Start ohne gespeicherten Fortschritt automatisch fort. Mit ed50e11 bleibt derselbe Auftrag pausiert und zeigt 32 von 32 KiB, 0 von 1 Dateien und 99 Prozent. Das endgültige Ziel und ein Erfolgsbeleg fehlten bis zur bestätigten Veröffentlichung. «Fortsetzen» verwendete die vorhandene Datei ohne weiteren Dropbox-Inhaltsabruf.
+
+Beim Ordnerdownload wurde der isolierte Prozess während der zweiten Datei beendet. Vorher zeigte der Auftrag zusätzlich ein MiB der noch ungeprüften Datei. Nach dem App-Neustart standen 32 KiB und 1 von 2 Dateien in der Warteschlange. Der Dropbox-Mount meldete vor «Fortsetzen» keinen weiteren Inhaltslesezugriff auf die beiden Prüffiles. Bei der Wiederaufnahme wurde nur die zweite Datei gelesen. Nach Fertigstellung stimmten in beiden Varianten die SHA-256-Werte und «Rückgängig» erhielt die Dropbox-Quelle sowie die lokale Kontrolldatei. Alle Testfenster wurden geschlossen. Der separate D2-Lauf mit Prozessabbruch in einer Windows-VM bleibt offen.
+
+100 Windows-Komponententests und 68 Ubuntu-Tests bestanden. Zwei Windows-Fälle scheiterten bereits beim Anlegen nativer Symlinks mit WinError 1314. Unter Ubuntu wurden 34 plattformspezifische Fälle übersprungen.
+
+[Prüfbeleg](../evidence/windows-goal-local/reg-cloud-21-windows-dropbox-process-interruption-ed50e11.json) · [Pausierte Einzeldatei](../evidence/windows-goal-local/reg-cloud-21-windows-dropbox-process-interruption-ed50e11-single-paused.png) · [Pausierter Ordnerdownload](../evidence/windows-goal-local/reg-cloud-21-windows-dropbox-process-interruption-ed50e11-folder-paused.png)

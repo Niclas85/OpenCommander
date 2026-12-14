@@ -1,0 +1,376 @@
+{
+  "baseline_single": {
+    "case": "REG-CLOUD-21",
+    "provider": "Dropbox",
+    "variant": "single",
+    "package": {
+      "commit": "e3f0b96",
+      "files": 683,
+      "zip_sha256": "849b1269ea0cf48a42150252d9bacc74693acd9f4757cc9639ba9fc923505d0c",
+      "zip_bytes": 115572953,
+      "exe_sha256": "1172603bd3d122f31d8b892712c2a9f45edf9fa8d589e7d0cb8f908219cbabcd",
+      "manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942"
+    },
+    "test_adapter": {
+      "product_commit": "e3f0b96-dropbox-abrupt-adapter",
+      "baseline_manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942",
+      "unpacked_manifest_sha256": "cdeaac7da2e4ec05fc16f9ba2336f83c2cb68eec592a0042fd2b1f8fc06741df",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "71e6c42ec4d0a8b171ad45f7ab96e94cd88f6b1944bdffa68d8542ef66acefd3",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "71e6c42ec4d0a8b171ad45f7ab96e94cd88f6b1944bdffa68d8542ef66acefd3"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "c0847b7c5d22da283c1de6ab80f362aad120ebdeb7d83bc79a1b8de8fe901123"
+        }
+      }
+    },
+    "source_sha256": {
+      "QA-Abbruch-Single.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602"
+    },
+    "source_sizes": {
+      "QA-Abbruch-Single.bin": 32768
+    },
+    "before_termination_metrics": {
+      "phase": "copying",
+      "name": "QA-Abbruch-Single.bin",
+      "bytes_done": 32768,
+      "bytes_resumed": 0,
+      "files_resumed": 0,
+      "has_directories": false,
+      "provider_directory": false,
+      "bytes_total": 32768,
+      "files_total": 1,
+      "files_done": 1,
+      "verify_bytes_checked": 0,
+      "verify_files_checked": 0,
+      "resume_files_total": 0,
+      "resume_files_checked": 0,
+      "resume_bytes_total": 0,
+      "resume_bytes_checked": 0
+    },
+    "initial_provider_reads": {
+      "QA-Abbruch-Single.bin": 17
+    },
+    "restart": {
+      "behavior": "automatic",
+      "progress": null,
+      "content_reads_before_resume": {
+        "QA-Abbruch-Single.bin": 0
+      }
+    },
+    "exact_local_sha256": {
+      "QA-Abbruch-Single.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602"
+    },
+    "provider_content_reads_after_resume": {
+      "QA-Abbruch-Single.bin": 0
+    },
+    "exactly_one_copy_receipt": true,
+    "undo_preserved_provider_and_control": true,
+    "test_windows_closed": true,
+    "test_dropbox_fixture_removed": true,
+    "original_account_unchanged": true
+  },
+  "baseline_folder": {
+    "case": "REG-CLOUD-21",
+    "provider": "Dropbox",
+    "variant": "folder",
+    "package": {
+      "commit": "e3f0b96",
+      "files": 683,
+      "zip_sha256": "849b1269ea0cf48a42150252d9bacc74693acd9f4757cc9639ba9fc923505d0c",
+      "zip_bytes": 115572953,
+      "exe_sha256": "1172603bd3d122f31d8b892712c2a9f45edf9fa8d589e7d0cb8f908219cbabcd",
+      "manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942"
+    },
+    "test_adapter": {
+      "product_commit": "e3f0b96-dropbox-abrupt-adapter",
+      "baseline_manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942",
+      "unpacked_manifest_sha256": "cdeaac7da2e4ec05fc16f9ba2336f83c2cb68eec592a0042fd2b1f8fc06741df",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "71e6c42ec4d0a8b171ad45f7ab96e94cd88f6b1944bdffa68d8542ef66acefd3",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "71e6c42ec4d0a8b171ad45f7ab96e94cd88f6b1944bdffa68d8542ef66acefd3"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "c0847b7c5d22da283c1de6ab80f362aad120ebdeb7d83bc79a1b8de8fe901123"
+        }
+      }
+    },
+    "source_sha256": {
+      "QA-Abbruch-A.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602",
+      "QA-Abbruch-B.bin": "275ee0d8589de8a6a5964db720ada782d524dd7291f9d67f06e556124e346e92"
+    },
+    "source_sizes": {
+      "QA-Abbruch-A.bin": 32768,
+      "QA-Abbruch-B.bin": 2097152
+    },
+    "before_termination_metrics": {
+      "phase": "copying",
+      "name": "QA-Abbruch-B.bin",
+      "bytes_done": 1081344,
+      "bytes_resumed": 0,
+      "files_resumed": 0,
+      "has_directories": true,
+      "provider_directory": true,
+      "bytes_total": 2129920,
+      "files_total": 2,
+      "files_done": 1,
+      "verify_bytes_checked": 0,
+      "verify_files_checked": 0,
+      "resume_files_total": 0,
+      "resume_files_checked": 0,
+      "resume_bytes_total": 0,
+      "resume_bytes_checked": 0
+    },
+    "initial_provider_reads": {
+      "QA-Abbruch-A.bin": 17,
+      "QA-Abbruch-B.bin": 16
+    },
+    "restart": {
+      "behavior": "paused",
+      "progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 2129920,
+        "files_total": 2,
+        "bytes_done": 32768,
+        "files_done": 1
+      },
+      "content_reads_before_resume": {
+        "QA-Abbruch-A.bin": 0,
+        "QA-Abbruch-B.bin": 0
+      }
+    },
+    "visible_counter": "Kopieren · 1% · 32.0 KiB / 2.0 MiB · 1 / 2 Dateien",
+    "exact_local_sha256": {
+      "QA-Abbruch-A.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602",
+      "QA-Abbruch-B.bin": "275ee0d8589de8a6a5964db720ada782d524dd7291f9d67f06e556124e346e92"
+    },
+    "provider_content_reads_after_resume": {
+      "QA-Abbruch-A.bin": 0,
+      "QA-Abbruch-B.bin": 24
+    },
+    "exactly_one_copy_receipt": true,
+    "undo_preserved_provider_and_control": true,
+    "test_windows_closed": true,
+    "test_dropbox_fixture_removed": true,
+    "original_account_unchanged": true
+  },
+  "fixed_single": {
+    "case": "REG-CLOUD-21",
+    "provider": "Dropbox",
+    "variant": "single",
+    "package": {
+      "commit": "ed50e11",
+      "files": 683,
+      "zip_sha256": "42b5d896a989c816f0e0421ff1b69f98fa5e68d1f19460e786380a7c86bf390f",
+      "zip_bytes": 115573100,
+      "exe_sha256": "a7189f9554121f1c7da0c2d955dcb718bdac8a44b9de91929d8f61cb0724d083",
+      "manifest_sha256": "8b51045f793838b8d4d863531806adddfbc8f4a8203d240c0a4cc13dba36af7b"
+    },
+    "test_adapter": {
+      "product_commit": "ed50e11-dropbox-abrupt-adapter",
+      "baseline_manifest_sha256": "8b51045f793838b8d4d863531806adddfbc8f4a8203d240c0a4cc13dba36af7b",
+      "unpacked_manifest_sha256": "a3d90809d7c9caeb0148be84377f11ee4288d026e5fa578abc24956f72dda1fb",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "bddc9e529282a21cd7a1bbaaf0301d930c01b3e6aeb15d423b8e68b5a814b1a5",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "bddc9e529282a21cd7a1bbaaf0301d930c01b3e6aeb15d423b8e68b5a814b1a5"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "1ac51756314886cb2344cc9d15376ff938db068f934782fca03038eb97d9403f"
+        }
+      }
+    },
+    "source_sha256": {
+      "QA-Abbruch-Single.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602"
+    },
+    "source_sizes": {
+      "QA-Abbruch-Single.bin": 32768
+    },
+    "before_termination_metrics": {
+      "phase": "copying",
+      "name": "QA-Abbruch-Single.bin",
+      "bytes_done": 32768,
+      "bytes_resumed": 0,
+      "files_resumed": 0,
+      "has_directories": false,
+      "provider_directory": false,
+      "bytes_total": 32768,
+      "files_total": 1,
+      "files_done": 1,
+      "verify_bytes_checked": 0,
+      "verify_files_checked": 0,
+      "resume_files_total": 0,
+      "resume_files_checked": 0,
+      "resume_bytes_total": 0,
+      "resume_bytes_checked": 0
+    },
+    "initial_provider_reads": {
+      "QA-Abbruch-Single.bin": 17
+    },
+    "restart": {
+      "behavior": "paused",
+      "progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": false,
+        "provider_directory": false,
+        "bytes_total": 32768,
+        "files_total": 1,
+        "bytes_done": 32768,
+        "files_done": 0
+      },
+      "content_reads_before_resume": {
+        "QA-Abbruch-Single.bin": 0
+      }
+    },
+    "visible_counter": "Kopieren · 99% · 32.0 KiB / 32.0 KiB · 0 / 1 Dateien",
+    "exact_local_sha256": {
+      "QA-Abbruch-Single.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602"
+    },
+    "provider_content_reads_after_resume": {
+      "QA-Abbruch-Single.bin": 0
+    },
+    "exactly_one_copy_receipt": true,
+    "undo_preserved_provider_and_control": true,
+    "test_windows_closed": true,
+    "test_dropbox_fixture_removed": true,
+    "original_account_unchanged": true,
+    "visible_counter_screenshot_sha256": "582c265035e2cbeeaba4867b06356becfad97e1376f0c24ea2607bde9c3d36a1"
+  },
+  "fixed_folder": {
+    "case": "REG-CLOUD-21",
+    "provider": "Dropbox",
+    "variant": "folder",
+    "package": {
+      "commit": "ed50e11",
+      "files": 683,
+      "zip_sha256": "42b5d896a989c816f0e0421ff1b69f98fa5e68d1f19460e786380a7c86bf390f",
+      "zip_bytes": 115573100,
+      "exe_sha256": "a7189f9554121f1c7da0c2d955dcb718bdac8a44b9de91929d8f61cb0724d083",
+      "manifest_sha256": "8b51045f793838b8d4d863531806adddfbc8f4a8203d240c0a4cc13dba36af7b"
+    },
+    "test_adapter": {
+      "product_commit": "ed50e11-dropbox-abrupt-adapter",
+      "baseline_manifest_sha256": "8b51045f793838b8d4d863531806adddfbc8f4a8203d240c0a4cc13dba36af7b",
+      "unpacked_manifest_sha256": "a3d90809d7c9caeb0148be84377f11ee4288d026e5fa578abc24956f72dda1fb",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "bddc9e529282a21cd7a1bbaaf0301d930c01b3e6aeb15d423b8e68b5a814b1a5",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "bddc9e529282a21cd7a1bbaaf0301d930c01b3e6aeb15d423b8e68b5a814b1a5"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "1ac51756314886cb2344cc9d15376ff938db068f934782fca03038eb97d9403f"
+        }
+      }
+    },
+    "source_sha256": {
+      "QA-Abbruch-A.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602",
+      "QA-Abbruch-B.bin": "275ee0d8589de8a6a5964db720ada782d524dd7291f9d67f06e556124e346e92"
+    },
+    "source_sizes": {
+      "QA-Abbruch-A.bin": 32768,
+      "QA-Abbruch-B.bin": 2097152
+    },
+    "before_termination_metrics": {
+      "phase": "copying",
+      "name": "QA-Abbruch-B.bin",
+      "bytes_done": 1081344,
+      "bytes_resumed": 0,
+      "files_resumed": 0,
+      "has_directories": true,
+      "provider_directory": true,
+      "bytes_total": 2129920,
+      "files_total": 2,
+      "files_done": 1,
+      "verify_bytes_checked": 0,
+      "verify_files_checked": 0,
+      "resume_files_total": 0,
+      "resume_files_checked": 0,
+      "resume_bytes_total": 0,
+      "resume_bytes_checked": 0
+    },
+    "initial_provider_reads": {
+      "QA-Abbruch-A.bin": 17,
+      "QA-Abbruch-B.bin": 16
+    },
+    "restart": {
+      "behavior": "paused",
+      "progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": true,
+        "provider_directory": true,
+        "bytes_total": 2129920,
+        "files_total": 2,
+        "bytes_done": 32768,
+        "files_done": 1
+      },
+      "content_reads_before_resume": {
+        "QA-Abbruch-A.bin": 0,
+        "QA-Abbruch-B.bin": 0
+      }
+    },
+    "visible_counter": "Kopieren · 1% · 32.0 KiB / 2.0 MiB · 1 / 2 Dateien",
+    "exact_local_sha256": {
+      "QA-Abbruch-A.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602",
+      "QA-Abbruch-B.bin": "275ee0d8589de8a6a5964db720ada782d524dd7291f9d67f06e556124e346e92"
+    },
+    "provider_content_reads_after_resume": {
+      "QA-Abbruch-A.bin": 0,
+      "QA-Abbruch-B.bin": 24
+    },
+    "exactly_one_copy_receipt": true,
+    "undo_preserved_provider_and_control": true,
+    "test_windows_closed": true,
+    "test_dropbox_fixture_removed": true,
+    "original_account_unchanged": true,
+    "visible_counter_screenshot_sha256": "15d472ade5c4237f7962ad644b5560af9bbb6a55a860400cb17f3acadbde45f1"
+  },
+  "windows_components": {
+    "passed": 100,
+    "fixture_setup_failures": 2,
+    "error": "WinError 1314 at native symlink creation"
+  },
+  "ubuntu_components": {
+    "passed": 68,
+    "skipped": 34
+  },
+  "note": "Hard termination of the isolated Windows process. FUSE logging scoped to this Dropbox mount shows file-content reads, and target SHA-256 checks confirm verified content independently. Normal application for resume and Undo."
+}
