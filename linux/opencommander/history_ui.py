@@ -92,8 +92,10 @@ class HistoryCard(QWidget):
                        datetime.fromtimestamp(operation['time']).strftime('%d.%m.%Y · %H:%M:%S'))
         title.setWordWrap(True)
         header.addWidget(title, 1)
-        layout.addLayout(header)
         records = operation['records']
+        if operation['label'] == 'provider_trash':
+            self.add_provider_recovery(header, records, de)
+        layout.addLayout(header)
         partial = operation.get('error') or any(r.get('reverted') for r in records)
         status = ('Teilweise abgeschlossen / Rücknahme offen' if de else 'Partial completion / undo pending') if partial else ('Gespeichert · Rücknahme wird geprüft' if de else 'Saved · undo requires verification')
         undo_error = operation.get('undo_error')
@@ -153,8 +155,6 @@ class HistoryCard(QWidget):
         self.info_button.clicked.connect(self.show_info)
         buttons.addWidget(self.info_button)
         buttons.addWidget(self.undo_button)
-        if operation['label'] == 'provider_trash':
-            self.add_provider_recovery(buttons, records, de)
         layout.addLayout(buttons)
         self.preview_requested = False
         self.main, self.operation = main, operation
