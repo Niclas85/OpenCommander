@@ -1,0 +1,78 @@
+{
+  "case": "REG-XP-082",
+  "product_commit": "5a175c1",
+  "windows": "Windows 11 Pro 25H2 x64",
+  "package_kind": "Portable app rebuilt with PyInstaller and patched separate iCloud helper",
+  "package": {
+    "exe_sha256": "9aba260789f13d51b882c32804f83455bc01779341a164331b781439bb49ce54",
+    "zip_sha256": "c5d66a3700c439d4ba6796602c179182ce2fede02f8bf9500b50a797e6ba4888",
+    "icloud_helper_sha256": "950346ef2a40c5307313aaf8201515af386273037751359252f7edfcb1a05335"
+  },
+  "frozen_app_modules_compared_bytecode_to_commit": 7,
+  "focused_windows_tests_passed": 114,
+  "same_version_resume_and_undo": {
+    "case": "REG-XP-082",
+    "package": {
+      "exe_sha256": "9aba260789f13d51b882c32804f83455bc01779341a164331b781439bb49ce54",
+      "zip_sha256": "c5d66a3700c439d4ba6796602c179182ce2fede02f8bf9500b50a797e6ba4888",
+      "icloud_helper_sha256": "950346ef2a40c5307313aaf8201515af386273037751359252f7edfcb1a05335"
+    },
+    "source_provider": "iclouddrive",
+    "bytes": 8388608,
+    "sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+    "phases": {
+      "provider_source_uploaded_and_verified": true,
+      "source_etag_in_packaged_rclone": false,
+      "saved_icloud_source_fingerprint_before_resuming": true,
+      "file_list_had_icloud_etag": true,
+      "after_cut": {
+        "ciphertext_bytes": 2101185,
+        "refused_tls": 5,
+        "same_local_control": true,
+        "target_not_published": true,
+        "copy_waiting_in_durable_queue": true
+      },
+      "local_control_selected_during_outage": true,
+      "same_job_waited_after_app_restart": true,
+      "exact_target_sha256_source_id_and_one_history_receipt": true,
+      "undo_removed_copy_and_preserved_source": true,
+      "source_sha256_after_undo": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+      "test_window_closed": true,
+      "fixture_removed_from_known_provider_parent": true,
+      "original_config_preserved": true
+    },
+    "test_order_id": "3b3f6826a54245269e8f4a52f76edd03"
+  },
+  "same_size_new_provider_object_refused": {
+    "case": "REG-XP-082",
+    "package": {
+      "exe_sha256": "9aba260789f13d51b882c32804f83455bc01779341a164331b781439bb49ce54",
+      "zip_sha256": "c5d66a3700c439d4ba6796602c179182ce2fede02f8bf9500b50a797e6ba4888",
+      "icloud_helper_sha256": "950346ef2a40c5307313aaf8201515af386273037751359252f7edfcb1a05335"
+    },
+    "source_provider": "iclouddrive",
+    "bytes": 8388608,
+    "sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+    "phases": {
+      "provider_source_uploaded_and_verified": true,
+      "source_etag_in_packaged_rclone": false,
+      "saved_icloud_source_fingerprint_before_resuming": true,
+      "file_list_had_icloud_etag": true,
+      "after_cut": {
+        "ciphertext_bytes": 2111629,
+        "refused_tls": 5,
+        "same_local_control": true,
+        "target_not_published": true,
+        "copy_waiting_in_durable_queue": true
+      },
+      "local_control_selected_during_outage": true,
+      "same_job_waited_after_app_restart": true,
+      "same_size_replacement_blocked_no_publication": true,
+      "replacement_sha256": "3475eeb8e92fae764d14f282a08f76dbd2dc4eaa36e80614f3e6e87c64ec06d7",
+      "test_window_closed": true,
+      "fixture_removed_from_known_provider_parent": true,
+      "original_config_preserved": true
+    },
+    "test_order_id": "d2eec63f58284b05bd42048ca138a39b"
+  }
+}
