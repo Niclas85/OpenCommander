@@ -1,0 +1,72 @@
+{
+  "case": "REG-XP-059",
+  "status": "passed",
+  "expected": "Show the timeout and reload the same online image after the test transport recovers.",
+  "windows_build": "0.3.25rc13 x64",
+  "package": "build/qa-media-preview-retry-dcadc1e/artifacts/OpenCommander-windows-x64.zip",
+  "archive": {
+    "commit": "dcadc1e",
+    "files": 683,
+    "zip_sha256": "d611b8c34cdb5e26cc4982ff0956d2134f82de3cc9e36711100fb6a0855a4046",
+    "zip_bytes": 115491844,
+    "exe_sha256": "ebcdac570c7ef48264cd6349b9ab2ab93b0e18136076c2fcbaadd967314a31ef",
+    "manifest_sha256": "6e6c21ca9bfb8d5886ce34429f121ad5e5af1c155bbc77c37dd44e25835c5389"
+  },
+  "providers": {
+    "dropbox": {
+      "case": "REG-XP-059",
+      "provider": "dropbox",
+      "product_commit": "dcadc1e",
+      "actual_packaged_exe": true,
+      "exe_sha256": "ebcdac570c7ef48264cd6349b9ab2ab93b0e18136076c2fcbaadd967314a31ef",
+      "source_bytes": 3146971,
+      "source_sha256": "a0ffb5acefa47de499161fc0703a2087d04d79fdfd6856de71c3f960740e7264",
+      "partial_preview_bytes": 1048576,
+      "held_provider_connections": 1,
+      "timeout_seconds": 30.125,
+      "visible_timeout": "Online-Medium: Zeitüberschreitung",
+      "clicked_same_viewer_retry": true,
+      "matching_rgb_pixels": 9,
+      "expected_rgb": [
+        91,
+        67,
+        170
+      ],
+      "partial_and_retry_staging_removed": true,
+      "original_provider_object_unchanged": true,
+      "windows_closed": true,
+      "provider_fixture_removed": true,
+      "original_config_unchanged": true,
+      "timeout_screenshot": "reg-xp-059-dropbox-timeout-dcadc1e.png",
+      "rendered_screenshot": "reg-xp-059-dropbox-rendered-dcadc1e.png"
+    },
+    "drive": {
+      "case": "REG-XP-059",
+      "provider": "drive",
+      "product_commit": "dcadc1e",
+      "actual_packaged_exe": true,
+      "exe_sha256": "ebcdac570c7ef48264cd6349b9ab2ab93b0e18136076c2fcbaadd967314a31ef",
+      "source_bytes": 3146971,
+      "source_sha256": "a0ffb5acefa47de499161fc0703a2087d04d79fdfd6856de71c3f960740e7264",
+      "partial_preview_bytes": 1048576,
+      "held_provider_connections": 1,
+      "timeout_seconds": 30.016,
+      "visible_timeout": "Online-Medium: Zeitüberschreitung",
+      "clicked_same_viewer_retry": true,
+      "matching_rgb_pixels": 9,
+      "expected_rgb": [
+        91,
+        67,
+        170
+      ],
+      "partial_and_retry_staging_removed": true,
+      "original_provider_object_unchanged": true,
+      "windows_closed": true,
+      "provider_fixture_removed": true,
+      "original_config_unchanged": true,
+      "timeout_screenshot": "reg-xp-059-drive-timeout-dcadc1e.png",
+      "rendered_screenshot": "reg-xp-059-drive-rendered-dcadc1e.png"
+    }
+  },
+  "initial_attempts": "The two earlier attempts stopped in the harness before opening the preview due to a variable shadowing its keyboard helper. Both fixtures and windows were cleaned up."
+}

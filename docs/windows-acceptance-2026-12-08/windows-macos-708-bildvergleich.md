@@ -35,7 +35,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 128 bestandene und 30 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 30 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 152 | 0 | 8 | 51 | 88 | 1 |
+| 300 historische Mac-Regressionen unter Windows | 153 | 0 | 8 | 50 | 88 | 1 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -750,3 +750,7 @@ Im entpackten Paket b4678f3 zeigt die Karte Quelle und Ziel auf getrennten Zeile
 ## Übertragungsliste im kleinen Fenster
 
 Die entpackte EXE b4678f3 zeigte die 18 eigenen Übertragungskarten in zwei Fenstergrössen, auf Deutsch und Englisch und mit beiden Farbschemata. Die älteste und neueste Karte waren durch normales Scrollen erreichbar. Die Windows-Anzeigeskalierung wurde für den Test nicht verändert. [Messungen und Screenshots](../evidence/windows-goal-local/reg-xp-051-windows-scoped-transfer-accessibility-b4678f3.json)
+
+### Online-Bildvorschau erneut laden (REG-XP-059)
+
+Die Windows-App zeigt wie macOS Build 708 nach einem unterbrochenen Vorschau-Download «Erneut laden». Im entpackten Build dcadc1e hielt der isolierte TLS-Transport nach 1 MiB den echten Anbieterabruf zurück. Die Meldung erschien bei Dropbox nach 30,125 s und bei Google Drive nach 30,016 s. Nach Freigabe des Transports lud derselbe Vorschau-Dialog dasselbe PNG. In beiden Fenstern stimmten neun sichtbare Pixel mit der Testfarbe überein. Anbieter-ID und SHA-256 der Originaldatei blieben unverändert, die temporären Vorschau-Dateien verschwanden und die Testfenster wurden geschlossen. Die ersten beiden Anläufe endeten wegen eines Fehlers im Prüfskript vor dem Öffnen der Vorschau. Beide Prüfungen wurden nach der Korrektur vollständig wiederholt. [Prüfbeleg](../evidence/windows-goal-local/reg-xp-059-windows-cloud-image-retry-dcadc1e.json) · [Dropbox-Zeitüberschreitung](../evidence/windows-goal-local/reg-xp-059-dropbox-timeout-dcadc1e.png) · [Dropbox-Bild](../evidence/windows-goal-local/reg-xp-059-dropbox-rendered-dcadc1e.png) · [Google-Drive-Zeitüberschreitung](../evidence/windows-goal-local/reg-xp-059-drive-timeout-dcadc1e.png) · [Google-Drive-Bild](../evidence/windows-goal-local/reg-xp-059-drive-rendered-dcadc1e.png) · [Windows-Prüfpaket](../../build/qa-media-preview-retry-dcadc1e/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-media-preview-retry-dcadc1e/artifacts/SHA256SUMS)

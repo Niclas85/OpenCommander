@@ -1,0 +1,14 @@
+{
+  "status": "interrupted_after_hang",
+  "product_commit": "ebcd4ae",
+  "source_tree_head": "9c2e372",
+  "last_reported_percent": 57,
+  "source_test": "test_audio_opens_in_media_viewer_and_stops_on_close",
+  "blocked_gui_call": "QMediaPlayer.stop()",
+  "blocked_stack": "opencommander/media.py:538 MediaViewer.shutdown -> linux/tests/test_ui.py:1123",
+  "diagnosis_tool": "py-spy 0.4.4",
+  "diagnostic_path": "build/qa-dropbox-receipt-ebcd4ae/windows-suite/stack-74384.txt",
+  "junit_written": false,
+  "interrupted_with_ctrl_c": true,
+  "scope": "The main thread was blocked in the offscreen source suite. This trace does not establish the same hang in a packaged Windows app."
+}
