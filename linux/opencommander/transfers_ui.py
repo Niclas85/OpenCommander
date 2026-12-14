@@ -12,6 +12,7 @@ from .operations import Cancelled
 from .resumable_copy import (completed_provider_move, has_pending_discard, interrupted_cloud_mkdir,
                              interrupted_cloud_publication, interrupted_dropbox_staging, interrupted_local_cloud_move,
                              interrupted_onedrive_progress)
+from .transfer_store import TransferStorageFull
 from .controls import ElidedLabel
 from .formatting import human_duration
 
@@ -283,9 +284,10 @@ class TransferCard(QFrame):
         self.pause.setVisible(self.state in ('running', 'pausing'))
         self.pause.setEnabled(self.state == 'running' and not self.manager.window.closing)
         self.resume.setVisible(self.state in ('paused', 'blocked'))
-        self.resume.setEnabled(not self.manager.window.closing)
+        storage_blocked = self.job['id'] in self.manager.storage_blocked
+        self.resume.setEnabled(not self.manager.window.closing and not storage_blocked)
         self.cancel.setVisible(not discard_pending and self.state not in ('complete', 'cancelled'))
-        self.cancel.setEnabled(self.state != 'cancelling' and not self.manager.window.closing)
+        self.cancel.setEnabled(self.state != 'cancelling' and not self.manager.window.closing and not storage_blocked)
         value = self.metrics
         details = state
         if value:
@@ -476,6 +478,7 @@ class TransferOverview(QWidget):
             window.settings.setValue('transfer_compact_layout_v1', True)
         self.cards = {}
         self.active = {}
+        self.storage_blocked = set()
         self.generic_running = False
         self.parallel_file_action = None
         self.page_index = 0
@@ -654,7 +657,8 @@ class TransferOverview(QWidget):
 
     def pump(self):
         w = self.window
-        if w.closing or (self.generic_running and self.parallel_file_action is None) or (w.busy and not w.operation_running):
+        if (w.closing or self.storage_blocked or (self.generic_running and self.parallel_file_action is None)
+                or (w.busy and not w.operation_running)):
             self.sync_busy()
             self.render()
             return
@@ -760,6 +764,10 @@ class TransferOverview(QWidget):
         else:
             w.settings.remove('transfer_minimized/' + identifier)
             card.error = str(error) if error and not isinstance(error, Cancelled) else '\n'.join(value.get('warnings', [])) if isinstance(value, dict) else ''
+        if isinstance(error, TransferStorageFull) and saved:
+            self.storage_blocked.add(identifier)
+            card.state = 'paused'
+            card.error = w.transfer_storage_message()
         card.engine.metrics_report = lambda _: None
         card.engine.progress = lambda *_: None
         self.active.pop(identifier, None)
@@ -805,7 +813,7 @@ class TransferOverview(QWidget):
         self.render()
 
     def resume_one(self, identifier):
-        if self.window.closing or identifier in self.active:
+        if self.window.closing or self.storage_blocked or identifier in self.active:
             return
         self.window.transfers_paused = False
         self.submit(identifier, getattr(self.cards[identifier], 'after', None))
@@ -831,7 +839,7 @@ class TransferOverview(QWidget):
 
     def restore(self, automatic=False):
         w = self.window
-        if w.closing or w.engine.transfers.error:
+        if w.closing or w.engine.transfers.error or self.storage_blocked:
             return
         w.transfers_paused = False
         jobs = w.engine.transfers.jobs()
@@ -843,7 +851,11 @@ class TransferOverview(QWidget):
                             or interrupted_onedrive_progress(w.engine.transfers, job))
                 if progress is not None:
                     job['progress'] = progress
-                if (progress is not None or 'windows_download_progress' in job
+                cloud_completion = (os.name == 'nt' and bool(job.get('profiles') or any(
+                    (guard.get('mount') or {}).get('filesystem') == 'fuse.rclone'
+                    for guard in job.get('guards', ()))) and any(
+                    root['status'] in ('published', 'done') for root in (job.get('roots') or ())))
+                if (progress is not None or cloud_completion or 'windows_download_progress' in job
                         or interrupted_cloud_mkdir(w.engine.transfers, job)
                         or interrupted_dropbox_staging(w.engine.transfers, job)
                         or interrupted_local_cloud_move(job)
@@ -857,7 +869,7 @@ class TransferOverview(QWidget):
         self.pump()
 
     def cancel_one(self, identifier):
-        if self.window.closing:
+        if self.window.closing or identifier in self.storage_blocked:
             return
         card = self.cards[identifier]
         if identifier in self.active:
@@ -980,13 +992,15 @@ class TransferOverview(QWidget):
         w.pause_button.setEnabled(any(card.state == 'running' for card in self.active.values()))
         w.resume_button.setVisible(bool(paused or w.transfers_paused) and not w.closing)
         w.resume_button.setText('Alle fortsetzen' if de else 'Resume all')
-        w.resume_button.setEnabled(True)
+        w.resume_button.setEnabled(not self.storage_blocked)
         w.transfer_retry_button.setText('Speichern erneut versuchen' if de else 'Retry saving')
-        storage_message = w.transfer_storage_message() if w.engine.transfers.error else ''
+        retry_storage = bool(w.engine.transfers.error or self.storage_blocked)
+        storage_message = w.transfer_storage_message() if retry_storage else ''
         w.transfer_retry_button.setToolTip(storage_message)
         w.transfer_retry_button.setAccessibleDescription(storage_message)
-        w.transfer_retry_button.setVisible(bool(w.engine.transfers.error) and not w.closing)
+        w.transfer_retry_button.setVisible(retry_storage and not w.closing)
         w.cancel_button.setVisible(w.busy or bool(paused or queued))
+        w.cancel_button.setEnabled(not self.storage_blocked)
         uploading = False
         for card in self.cards.values():
             details = card.render()

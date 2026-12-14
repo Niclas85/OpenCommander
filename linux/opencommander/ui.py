@@ -1919,6 +1919,10 @@ class MainWindow(QMainWindow):
         self.transfers.render()
 
     def transfer_storage_message(self):
+        if self.transfers.storage_blocked:
+            return ('Nicht genug Speicherplatz im Profil. Speicher freigeben und Speichern erneut versuchen.'
+                    if self.language == 'de' else
+                    'The profile is out of space. Free space and retry saving.')
         if self.language == 'de':
             return ('Kopierwarteschlange konnte nicht gelesen werden.\n'
                     'Prüfe den freien Speicherplatz, den Zugriff auf das Profil und die Übertragungen vor dem nächsten Versuch.')
@@ -1926,7 +1930,37 @@ class MainWindow(QMainWindow):
                 'Check free disk space, profile access and your transfers before retrying.')
 
     def retry_transfer_storage(self):
-        if self.closing or not self.engine.transfers.error or not self.transfer_retry_button.isEnabled():
+        if self.closing or not self.transfer_retry_button.isEnabled():
+            return
+        waiting = set(self.transfers.storage_blocked)
+        if waiting:
+            from sqlite3 import Error as SQLiteError
+
+            self.transfer_retry_button.setEnabled(False)
+
+            def retry():
+                try:
+                    return self.engine.transfers.pause_after_storage_failure(waiting)
+                except (OSError, SQLiteError, RuntimeError):
+                    return None
+
+            def saved(jobs):
+                self.transfer_retry_button.setEnabled(True)
+                if jobs is None:
+                    self.status.setText(self.transfer_storage_message())
+                    return
+                self.transfers.storage_blocked.difference_update(waiting)
+                for job in jobs:
+                    card = self.transfers.add(job)
+                    card.job = job
+                    card.state, card.error = 'paused', ''
+                self.status.setText('Gespeichert. Zum Weiterarbeiten Fortsetzen wählen.' if self.language == 'de'
+                                    else 'Saved. Choose Resume to continue.')
+                self.transfers.render()
+
+            self.run_readonly(retry, saved)
+            return
+        if not self.engine.transfers.error:
             return
         self.transfer_retry_button.setEnabled(False)
 

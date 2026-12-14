@@ -5905,3 +5905,63 @@ def test_native_readback_counts_target_and_source_without_resetting(window, monk
     card.metrics = dict(card.metrics, phase='verifying', verify_bytes_checked=0)
     assert 'Prüfen und abschließen' in card.render() and 'Kopierdaten erneut lesen' not in card.render()
     engine.transfers.delete(job['id'])
+
+def test_full_receipt_storage_requires_saving_then_explicit_resume(window, app, monkeypatch):
+    import errno
+    from pathlib import Path
+    from opencommander import operations
+    from opencommander.transfer_store import TransferStorageFull
+
+    source_pane, target_pane = window.panes
+    source = source_pane.directory / 'storage-receipt.bin'
+    target = target_pane.directory / source.name
+    contents = b'Complete published transfer'
+    source.write_bytes(contents)
+    engine = window.engine
+    original_replace = operations.os.replace
+    original_pause = engine.transfers.pause_after_storage_failure
+    storage_full = True
+    attempts = []
+
+    def replace_history(src, dst, *args, **kwargs):
+        if storage_full and Path(dst) == operations.native_path(engine.history_file) and target.exists():
+            raise OSError(errno.ENOSPC, 'Synthetic full profile')
+        return original_replace(src, dst, *args, **kwargs)
+
+    def save_paused(identifiers):
+        attempts.append(set(identifiers))
+        if storage_full:
+            raise TransferStorageFull(errno.ENOSPC, 'Synthetic full journal')
+        return original_pause(identifiers)
+
+    monkeypatch.setattr(operations.os, 'replace', replace_history)
+    monkeypatch.setattr(engine.transfers, 'pause_after_storage_failure', save_paused)
+    window.transfer(paths=[source], directory=target.parent)
+    wait(app, lambda: not window.busy and window.transfer_retry_button.isVisible())
+    pending, = engine.transfers.jobs()
+    identifier = pending['id']
+    card = window.transfers.cards[identifier]
+    assert card.state == 'paused' and not card.resume.isEnabled()
+    assert identifier in window.transfers.storage_blocked
+    assert target.read_bytes() == contents
+    assert not any(h['records'] for h in engine.history)
+    target_identity = target.stat().st_ino
+    window.transfers.resume_one(identifier)
+    assert not window.busy
+    window.transfer_retry_button.click()
+    wait(app, window.transfer_retry_button.isEnabled)
+    assert window.transfer_retry_button.isVisible()
+    assert attempts == [{identifier}]
+
+    storage_full = False
+    window.transfer_retry_button.click()
+    wait(app, lambda: not window.transfer_retry_button.isVisible())
+    paused, = engine.transfers.jobs()
+    assert paused['id'] == identifier and paused['status'] == 'paused' and paused['manual_pause']
+    assert not window.busy and not any(h['records'] for h in engine.history)
+    assert card.resume.isEnabled()
+
+    card.resume.click()
+    wait(app, lambda: not window.busy and not engine.transfers.jobs())
+    assert len([r for h in engine.history for r in h['records']]) == 1
+    assert target.stat().st_ino == target_identity and target.read_bytes() == source.read_bytes() == contents

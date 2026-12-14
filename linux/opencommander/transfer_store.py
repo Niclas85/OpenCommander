@@ -1,4 +1,5 @@
 """Private, durable copy queue and per-file checkpoints (no credentials)."""
+import errno
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,16 @@ from contextlib import contextmanager
 
 from .platform_support import native_path
 from .provider_mounts import mount_namespace_path
+
+
+class TransferStorageFull(OSError):
+    """The profile could not persist a transfer checkpoint or receipt."""
+
+
+def is_full_storage(error):
+    return (getattr(error, 'errno', None) == errno.ENOSPC
+            or getattr(error, 'winerror', None) in (39, 112)
+            or getattr(error, 'sqlite_errorcode', None) == sqlite3.SQLITE_FULL)
 
 
 class TransferStore:
@@ -51,8 +62,13 @@ class TransferStore:
         db = sqlite3.connect(self.path, timeout=10)
         try:
             db.execute('PRAGMA synchronous=FULL')
-            with db:
-                yield db
+            try:
+                with db:
+                    yield db
+            except sqlite3.Error as error:
+                if is_full_storage(error):
+                    raise TransferStorageFull(errno.ENOSPC, 'Transfer queue storage is full') from error
+                raise
         finally:
             db.close()
 
@@ -117,6 +133,20 @@ class TransferStore:
     def save(self, job):
         with self.lock, self.connection() as db:
             db.execute('INSERT OR REPLACE INTO jobs VALUES (?, ?)', (job['id'], json.dumps(job)))
+
+    def pause_after_storage_failure(self, identifiers):
+        """Persist the last durable version for explicit, manual resumption."""
+        paused = []
+        with self.lock, self.connection() as db:
+            for identifier in identifiers:
+                row = db.execute('SELECT data FROM jobs WHERE id=?', (identifier,)).fetchone()
+                if row is None:
+                    continue
+                job = json.loads(row[0])
+                job.update(status='paused', error=None, manual_pause=True)
+                db.execute('UPDATE jobs SET data=? WHERE id=?', (json.dumps(job), identifier))
+                paused.append(job)
+        return paused
 
     def save_waiting_smb_trash(self, paths):
         from .operations import SafetyError

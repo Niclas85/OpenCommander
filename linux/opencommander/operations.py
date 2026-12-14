@@ -617,6 +617,12 @@ class FileEngine:
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temp, self.history_file)
+        except OSError as error:
+            from .transfer_store import TransferStorageFull, is_full_storage
+
+            if is_full_storage(error):
+                raise TransferStorageFull(errno.ENOSPC, 'Transfer history storage is full') from error
+            raise
         finally:
             temp.unlink(missing_ok=True)
 

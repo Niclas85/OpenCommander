@@ -20,7 +20,7 @@ import uuid
 from .operations import (Cancelled, SafetyError, exists, make_private_directory, selected_roots,
                          validate_transfer_paths, unique_path, rename_new, safe_snapshot, recorded_snapshot, fingerprint,
                          replacement_path)
-from .transfer_store import directory_identity, mount_identity, source_identity
+from .transfer_store import TransferStorageFull, directory_identity, mount_identity, source_identity
 from .platform_support import is_link, canonical_path, native_path
 
 
@@ -2320,6 +2320,7 @@ def transfer(engine, identifier):
     job.pop('waiting_for_smb_destination', None)
     operation = None
     history_finalization_attempted = False
+    storage_failed = False
     keep_saved_progress = False
     started = time.monotonic()
     move = job.get('move', False)
@@ -2690,6 +2691,10 @@ def transfer(engine, identifier):
                 operation = None  # Recovery already committed history without an error.
                 return recovered
         raise
+    except TransferStorageFull:
+        # Leave the last committed queue version and any publication intact.
+        storage_failed = True
+        raise
     except Exception as error:
         # If source validation stops before the retry makes progress, the
         # previous checkpoint is still the amount stored on the destination.
@@ -2706,13 +2711,13 @@ def transfer(engine, identifier):
         raise
     finally:
         engine.resuming_copy = None
-        if job['status'] in ('paused', 'blocked'):
+        if not storage_failed and job['status'] in ('paused', 'blocked'):
             if engine.transfer_metrics is not None and not keep_saved_progress:
                 job['progress'] = dict(engine.transfer_metrics)
             job['elapsed'] = job.get('elapsed', 0) + time.monotonic() - started
             store.save(job)
         engine.transfer_metrics = None
-        if operation is not None and not history_finalization_attempted:
+        if operation is not None and not history_finalization_attempted and not storage_failed:
             if job.get('errors'):
                 with engine.history_lock:
                     operation['transfer_errors'] = list(job['errors'])
