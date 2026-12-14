@@ -530,6 +530,13 @@ class TransferOverview(QWidget):
         self.rows = QVBoxLayout(self.items)
         self.rows.setContentsMargins(0, 0, 0, 0)
         self.rows.setSpacing(3)
+        if os.name == 'nt':
+            self.empty_filter_message = QLabel()
+            self.empty_filter_message.setObjectName('muted')
+            self.empty_filter_message.setContentsMargins(8, 4, 8, 4)
+            self.empty_filter_message.setWordWrap(True)
+            self.empty_filter_message.hide()
+            self.rows.addWidget(self.empty_filter_message)
         self.rows.addStretch()
         self.scroll.setWidget(self.items)
         body.addWidget(self.scroll)
@@ -558,8 +565,7 @@ class TransferOverview(QWidget):
                 summary, Qt.ElideRight, max(20, self.toggle.width() - 34)))
 
     def focus_first_card(self):
-        for index in range(self.rows.count() - 1):
-            card = self.rows.itemAt(index).widget()
+        for card in reversed(self.cards.values()):
             if card.isVisible():
                 card.setFocus(Qt.ShortcutFocusReason)
                 return
@@ -888,6 +894,9 @@ class TransferOverview(QWidget):
                 card.deleteLater()
                 self.cards.pop(identifier)
                 self.window.settings.remove('transfer_minimized/' + identifier)
+        if os.name == 'nt':
+            self.page_index = 0
+            self.scroll.verticalScrollBar().setValue(0)
         self.render()
 
     def render(self):
@@ -924,6 +933,10 @@ class TransferOverview(QWidget):
             self.status_filter.setItemText(index, f'{german if de else english} · {amount}')
         chosen = TRANSFER_FILTERS[self.status_filter.currentIndex()][2]
         cards = [card for card in reversed(self.cards.values()) if not chosen or card.state in chosen]
+        if os.name == 'nt':
+            self.empty_filter_message.setText('Keine Übertragungen mit diesem Status.' if de else
+                                              'No transfers with this status.')
+            self.empty_filter_message.setVisible(bool(self.cards) and not cards)
         pages = max(1, (len(cards) + TRANSFER_PAGE_SIZE - 1) // TRANSFER_PAGE_SIZE)
         self.page_index = max(0, min(self.page_index, pages - 1))
         start = self.page_index * TRANSFER_PAGE_SIZE

@@ -5337,6 +5337,35 @@ def test_writeback_warning_is_restored_and_can_be_dismissed_without_removing_his
         app.sendPostedEvents(None, QEvent.DeferredDelete)
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows transfer filter and paging controls')
+def test_windows_clear_completed_restarts_paging_and_explains_empty_filters(window):
+    from uuid import uuid4
+
+    source, target = window.panes
+    overview = window.transfers
+    for index in range(103):
+        status = 'paused' if index < 52 else 'complete'
+        overview.add(dict(id=uuid4().hex, status=status, sources=[str(source.directory / f'item-{index}.txt')],
+                          directory=str(target.directory), created=index))
+    overview.toggle.setChecked(True)
+    overview.render()
+    overview.next_page.click()
+    overview.next_page.click()
+    assert overview.page_label.text() == '3/3'
+    overview.clear_button.click()
+    assert overview.page_label.text() == '1/2'
+    assert sum(card.isVisible() for card in overview.cards.values()) == 50
+    assert len(overview.cards) == 52 and all(card.state == 'paused' for card in overview.cards.values())
+
+    overview.status_filter.setCurrentIndex(overview.status_filter.count() - 1)
+    assert overview.empty_filter_message.isVisible()
+    assert not overview.next_page.isVisible() and not overview.previous_page.isVisible()
+    assert not any(card.isVisible() for card in overview.cards.values())
+    overview.status_filter.setCurrentIndex(0)
+    assert not overview.empty_filter_message.isVisible()
+    assert overview.page_label.text() == '1/2'
+
+
 def test_transfer_pages_disappear_after_removing_completed_cards(window, app):
     from uuid import uuid4
     source, target = window.panes
