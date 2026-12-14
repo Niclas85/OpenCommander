@@ -1,0 +1,143 @@
+{
+  "status": "reproduced, correction not verified",
+  "case": "REG-DROP-02 / REG-DROP-03",
+  "package": {
+    "product_commit": "da7b6ae",
+    "exe_sha256": "333e7c9bcdb290be20e89f3dc1dd1b3959a64a891b951ea1c29be720375e2a02"
+  },
+  "packaged_clean_target": {
+    "case": "REG-DROP-02",
+    "source_archive_sha256": "0a3bbdb1fdf28ea52177d24d9b99afa354c40b2372635554c6c6d59d4a04651a",
+    "member_sha256": {
+      "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+      "Ordner.mit.Punkt/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c",
+      "Ordinary.txt": "1f3f78d918c2d3bbac01d18014b702414a3c26c2ad363c5d7a03ab8fd9d7e0a2",
+      "ZIP Not selected.txt": "b4c69521e26b26b7689983931a5c886da138557e37a4beba42b7e5419c6f16a4"
+    },
+    "scenario": "clean-copy",
+    "close_attempts": [
+      {
+        "when": "after clean ordinary export and verified checksum",
+        "window_closed": true,
+        "seconds": 0.609,
+        "response": "closed"
+      }
+    ],
+    "explorer_conflict_verified": false,
+    "copy_source_and_target_sha256": {},
+    "exact_explorer_copy": true,
+    "test_windows_closed": true,
+    "screenshots": [
+      {
+        "path": "build/qa-zip-close-da7b6ae/visible-e3bf997f/drop-on-existing-file.png",
+        "sha256": "0eec55403efb317d34150d3166aefaeb138a6f46e2ea62ec6f39fac373ee76ad"
+      }
+    ]
+  },
+  "packaged_existing_same_name": {
+    "case": "REG-DROP-02",
+    "product_commit": "da7b6ae",
+    "exe_sha256": "333e7c9bcdb290be20e89f3dc1dd1b3959a64a891b951ea1c29be720375e2a02",
+    "source_archive_sha256": "4fd69e3a139b498737dedfdae6dd31b9253cd376614efff971f5b8d24f07cbf7",
+    "member_sha256": {
+      "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+      "Ordner.mit.Punkt/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c",
+      "Ordinary.txt": "1f3f78d918c2d3bbac01d18014b702414a3c26c2ad363c5d7a03ab8fd9d7e0a2",
+      "ZIP Not selected.txt": "b4c69521e26b26b7689983931a5c886da138557e37a4beba42b7e5419c6f16a4"
+    },
+    "scenario": "close-after-collision",
+    "close_attempts": [
+      {
+        "when": "after mouse release over already present file",
+        "window_closed": false,
+        "seconds": 3.015,
+        "response": "responded"
+      },
+      {
+        "when": "cleanup",
+        "window_closed": false,
+        "seconds": 5.015,
+        "response": "responded"
+      }
+    ],
+    "explorer_conflict_verified": false,
+    "copy_source_and_target_sha256": {},
+    "target_unchanged": true,
+    "source_archive_unchanged": true,
+    "status_before_cleanup": [
+      "When dragging:",
+      "Ready"
+    ],
+    "isolated_app_process_terminated": true,
+    "test_windows_closed": true,
+    "screenshots": [
+      {
+        "path": "build/qa-zip-close-da7b6ae/visible-12cb3d1c/drop-on-existing-file.png",
+        "sha256": "f9e28e787750d7379e9227c9b6518c434fdf6751866ad071ca73c4b7de7d4df0"
+      }
+    ]
+  },
+  "existing_target_sha256": "df1305b1a928ecb258c597c9b442ab87d3e5a7a0d6e3be9713d9c538ed6d961f",
+  "windows_explorer_to_explorer_empty_control": {
+    "same_file_name": "Ordinary.txt",
+    "source_before": "a20b9278f9222d55f1f931ddc9c1cb9b89b91a05367e9b97e5af5d2ae8cb78bd",
+    "target_before": null,
+    "native_conflict_observed": false,
+    "source_after": "a20b9278f9222d55f1f931ddc9c1cb9b89b91a05367e9b97e5af5d2ae8cb78bd",
+    "target_after": "a20b9278f9222d55f1f931ddc9c1cb9b89b91a05367e9b97e5af5d2ae8cb78bd",
+    "test_windows_closed": true,
+    "screenshots": [
+      {
+        "path": "build/qa-zip-close-da7b6ae/explorer-control-425b3e6fe8/before-release.png",
+        "sha256": "6e0a733db6d4663d0b8695e86a38a555448fb9401d02fcdd77a56881183df336"
+      }
+    ]
+  },
+  "windows_explorer_to_explorer_collision_control": {
+    "same_file_name": "Ordinary.txt",
+    "source_before": "a20b9278f9222d55f1f931ddc9c1cb9b89b91a05367e9b97e5af5d2ae8cb78bd",
+    "target_before": "602ec4995970717907be9cac7d42398062d212a490fb85efb8f0807c2431245e",
+    "native_conflict_observed": false,
+    "source_after": "a20b9278f9222d55f1f931ddc9c1cb9b89b91a05367e9b97e5af5d2ae8cb78bd",
+    "target_after": "602ec4995970717907be9cac7d42398062d212a490fb85efb8f0807c2431245e",
+    "test_windows_closed": true,
+    "screenshots": [
+      {
+        "path": "build/qa-zip-close-da7b6ae/explorer-control-ecb7e20528/before-release.png",
+        "sha256": "d97208e7daefc7eb4646b3e5631bb7ea0c8277c03fee7e96aeed6046f3a9c331"
+      }
+    ]
+  },
+  "diagnosis": {
+    "source": "Instrumented Windows Qt run using the package source and matching runtime",
+    "trace": {
+      "path": "build/qa-zip-close-da7b6ae/visible-c1cd1f42/python-trace.log",
+      "sha256": "554f5aed22058ecc8c40ea7831aeb9705e5678019ce03b9d42129f3f498fd0ba"
+    },
+    "trace_excerpt": [
+      "export_drag start",
+      "qt.qpa.mime QWindowsOleDropSource::QueryContinueDrag fEscapePressed= 0 grfKeyState= 8 buttons QFlags<Qt::MouseButton>(NoButton) returns 0x 40100"
+    ],
+    "qt_returned_from_native_drag": false,
+    "application_close_handler_entered": false
+  },
+  "candidate_probes": [
+    {
+      "kind": "Cancel native QDrag when a Windows close message reaches the widget",
+      "result": "The close message did not reach the widget while the Drop call waited."
+    },
+    {
+      "kind": "DoDragDrop with an asynchronous-capable Shell data object on the UI thread",
+      "result": "Closing still blocked."
+    },
+    {
+      "kind": "Independent STA with input queue attached",
+      "result": "A clean copy and responsive close were observed on the source runtime. The pending Shell operation can outlive the main window."
+    },
+    {
+      "kind": "Isolated Shell helper with input queue attached and detached after mouse release",
+      "result": "The attached helper could outlive the closed windows on collision. Detaching at mouse release did not reliably copy to an empty target. The remaining own probe processes were ended after both windows closed."
+    }
+  ],
+  "shipped_correction": false
+}
