@@ -1,4 +1,4 @@
-"""Conditional OneDrive recycle operations for app-managed Windows connections."""
+"""Conditional OneDrive Graph operations for app-managed Windows connections."""
 import configparser
 from dataclasses import dataclass
 from datetime import datetime
@@ -20,15 +20,23 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def _request(route, token, *, etag=None):
-    method = 'DELETE' if etag else 'GET'
+class OneDriveNameConflict(FileExistsError):
+    """The provider declined to publish because the name is occupied."""
+
+
+def _request(route, token, *, etag=None, patch=None, missing_ok=False):
+    method = 'PATCH' if patch is not None else 'DELETE' if etag else 'GET'
     headers = {'Authorization': 'Bearer ' + token, 'Cache-Control': 'no-cache'}
     if etag:
         headers['If-Match'] = etag
-    request = Request(_GRAPH + route, headers=headers, method=method)
+    data = None
+    if patch is not None:
+        headers['Content-Type'] = 'application/json'
+        data = json.dumps(patch).encode()
+    request = Request(_GRAPH + route, data=data, headers=headers, method=method)
     try:
         with build_opener(_NoRedirect).open(request, timeout=10) as response:
-            if etag:
+            if method == 'DELETE':
                 if response.status != 204:
                     raise RuntimeError('OneDrive-Papierkorb nicht bestätigt. / OneDrive did not confirm recycling.')
                 return
@@ -40,13 +48,17 @@ def _request(route, token, *, etag=None):
     except HTTPError as error:
         with error:
             status = error.code
+        if status == 404 and missing_ok:
+            return None
+        if status == 409 and patch is not None:
+            raise OneDriveNameConflict() from None
         if status in (404, 412):
             raise RuntimeError(_CHANGED) from None
         if status in (401, 403):
             raise RuntimeError('OneDrive-Anmeldung oder Berechtigung prüfen. / Check OneDrive sign-in and permissions.') from None
         raise RuntimeError(f'OneDrive-Anfrage fehlgeschlagen (HTTP {status}). / OneDrive request failed.') from None
     except (URLError, OSError) as error:
-        if etag:
+        if method == 'DELETE':
             raise RuntimeError('Ergebnis unklar. OneDrive-Papierkorb und Dateiliste prüfen. / Check the OneDrive recycle bin and file list.') from None
         reason = error.reason if isinstance(error, URLError) else error
         if isinstance(reason, ssl.SSLCertVerificationError):
@@ -85,7 +97,49 @@ def _session(config, profile_id):
     return drive, token
 
 
-def file_version(config, profile_id, relative, cancel):
+def _item_route(drive, relative):
+    root = '/drives/' + quote(drive, safe='') + '/root'
+    if not relative:
+        return root
+    parts = relative.split('/')
+    if not all(part and part not in ('.', '..') and '\\' not in part and part.isprintable() for part in parts):
+        raise RuntimeError(_UNVERIFIED)
+    return root + ':/' + '/'.join(quote(part, safe='') for part in parts)
+
+
+def publish_target_info(config, profile_id, relative):
+    """Get a file or folder straight from Graph, independently of the WinFsp cache."""
+    drive, token = _session(config, profile_id)
+    fields = '?$select=id,name,size,folder,parentReference,remoteItem'
+    return _request(_item_route(drive, relative) + fields, token, missing_ok=True)
+
+
+def publish_file(config, profile_id, version, parent_path, name, cancel):
+    """Publish the known staging object with Microsoft's no-replace policy."""
+    from .operations import Cancelled
+
+    drive, token = _session(config, profile_id)
+    owner, identifier, etag, _, _, times = version
+    if owner != drive or '/' in name or '\\' in name or not name or not name.isprintable():
+        raise RuntimeError(_UNVERIFIED)
+    folder = _request(_item_route(drive, parent_path) + '?$select=id,folder,parentReference,remoteItem', token)
+    parent_id = folder.get('id')
+    if (not isinstance(folder.get('folder'), dict) or 'remoteItem' in folder
+            or not isinstance(parent_id, str) or not re.fullmatch(r'[A-Za-z0-9._!~-]+', parent_id)
+            or (parent_path and (folder.get('parentReference') or {}).get('driveId') != drive)):
+        raise RuntimeError(_UNVERIFIED)
+    if cancel.is_set():
+        raise Cancelled()
+    path = '/drives/' + quote(drive, safe='') + '/items/' + quote(identifier, safe='')
+    fields = {'name': name, 'parentReference': {'id': parent_id, 'driveId': drive}}
+    if times:
+        fields['fileSystemInfo'] = times
+    result = _request(path + '?@microsoft.graph.conflictBehavior=fail', token, etag=etag, patch=fields)
+    if result.get('id') != identifier or result.get('name') != name:
+        raise RuntimeError(_UNVERIFIED)
+
+
+def file_version(config, profile_id, relative, cancel, *, include_times=False):
     """Read the provider's version of a regular file in its owning drive."""
     from .operations import Cancelled
 
@@ -98,6 +152,8 @@ def file_version(config, profile_id, relative, cancel):
     base = '/drives/' + quote(drive, safe='')
     route = base + '/root:/' + '/'.join(quote(part, safe='') for part in parts)
     fields = '?$select=id,name,eTag,cTag,size,parentReference,remoteItem,file,deleted'
+    if include_times:
+        fields += ',fileSystemInfo'
     item = _request(route + fields, token)
     parent = item.get('parentReference')
     identifier, etag, ctag, size = (item.get(key) for key in ('id', 'eTag', 'cTag', 'size'))
@@ -110,7 +166,14 @@ def file_version(config, profile_id, relative, cancel):
         raise RuntimeError(_UNVERIFIED)
     if cancel.is_set():
         raise Cancelled()
-    return [drive, identifier, etag, ctag, size]
+    result = [drive, identifier, etag, ctag, size]
+    if include_times:
+        values = item.get('fileSystemInfo') or {}
+        if not isinstance(values, dict):
+            raise RuntimeError(_UNVERIFIED)
+        result.append({key: values[key] for key in ('createdDateTime', 'lastModifiedDateTime')
+                       if isinstance(values.get(key), str)})
+    return result
 
 
 def prepare_recycle(config, profile_id, relative, entry, cancel):

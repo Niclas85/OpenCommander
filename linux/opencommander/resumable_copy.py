@@ -1627,6 +1627,65 @@ def direct_cross_cloud_move(job):
             and len(kinds) == 2 and kinds <= {'drive', 'dropbox', 'onedrive'})
 
 
+def onedrive_upload_target(engine, job, target):
+    if (os.name != 'nt' or job['conflict'] != 'keep' or job.get('move') or job.get('has_directories')
+            or not any(row['kind'] == 'onedrive' and target.is_relative_to(Path(row['root']))
+                       for row in job['profiles'])):
+        return None
+    from .cloud_trash import _drive_history_main
+    from .external_cloud import config_for, profile_at_path, remote_for
+
+    main = _drive_history_main(engine)
+    match = profile_at_path(main, target, {'onedrive'})
+    if match is None or match[0].get('external'):
+        return None
+    profile, relative = match
+    from .cloud_trash import _read_section
+
+    config = config_for(main, profile)
+    section = _read_section(config, profile)
+    if section.get('region', 'global') != 'global' or section.get('root_folder_id') or section.get('tenant_url'):
+        return None
+    return config, profile['id'], remote_for(profile, relative).partition(':')[2]
+
+
+def onedrive_name_conflict(target):
+    return SafetyError('OneDrive-Namenskonflikt: Am Ziel ist bereits eine Datei oder ein Ordner mit diesem Namen vorhanden. '
+                       f'Das vorhandene Element bleibt erhalten / A OneDrive item with this name already exists: {target}')
+
+
+def check_onedrive_upload_target(context, target, *, expected=None):
+    from .onedrive_recycle import publish_target_info
+
+    item = publish_target_info(*context)
+    if item is None:
+        return False
+    if (expected is not None and item.get('id') == expected[1] and item.get('name') == target.name
+            and item.get('size') == expected[4] and 'folder' not in item and 'remoteItem' not in item):
+        return True
+    raise onedrive_name_conflict(target)
+
+
+def recover_onedrive_publication(engine, job, root, stage, target, upload):
+    from .onedrive_recycle import file_version
+
+    receipt = root['onedrive_publication']
+    if upload is None:
+        raise SafetyError('OneDrive-Veröffentlichung konnte nicht geprüft werden / Could not verify OneDrive publication')
+    if check_onedrive_upload_target(upload, target, expected=receipt):
+        from .windows_mounts import settle
+
+        settle(target)
+        settle(stage / 'payload')
+        root['status'] = 'published'
+    else:
+        staging = onedrive_upload_target(engine, job, stage / 'payload')
+        if staging is None or file_version(*staging, engine.cancel, include_times=True) != receipt:
+            raise SafetyError('OneDrive-Zwischendatei konnte nicht bestätigt werden / Could not verify the OneDrive staging file')
+        root['status'] = 'copying'
+    engine.transfers.save(job)
+
+
 def interrupted_cloud_publication(job):
     roots = job.get('roots') or []
     return direct_cross_cloud_move(job) and len(roots) == 1 and roots[0]['status'] in ('publishing', 'published')
@@ -2037,6 +2096,12 @@ def transfer(engine, identifier):
                 check_source_identity(job, source)
             if root['status'] == 'publishing' and root.get('provider_publication'):
                 resume_unfinished_cloud_replacement(engine, job, root['provider_publication'])
+            if root['status'] == 'publishing' and root.get('onedrive_publication'):
+                target = Path(root['target'])
+                if target.parent != directory:
+                    raise SafetyError('Invalid copy destination')
+                recover_onedrive_publication(engine, job, root, staging_for(job, root), target,
+                                             onedrive_upload_target(engine, job, target))
             if root['status'] == 'publishing':
                 # A rejected no-replace rename leaves the complete payload in
                 # staging. Retry only this unambiguous, unpublished case. The
@@ -2091,7 +2156,10 @@ def transfer(engine, identifier):
             target = Path(root['target'])
             if target.parent != directory:
                 raise SafetyError('Invalid copy destination')
+            onedrive_upload = onedrive_upload_target(engine, job, target) if root['status'] == 'copying' else None
             if root['status'] == 'copying':
+                if onedrive_upload is not None:
+                    check_onedrive_upload_target(onedrive_upload, target)
                 if root.get('smb_identity_tracked') or is_windows_smb_partial(stage):
                     preflight_completed_smb_files(engine, job, index, root, stage)
                 engine.resuming_copy = (job, index, source)
@@ -2126,9 +2194,33 @@ def transfer(engine, identifier):
                 publication = prepare_cloud_publication(engine, job, stage / 'payload', target)
                 if publication is not None:
                     root['provider_publication'] = publication
-                root['status'] = 'publishing'
-                store.save(job)
-                backup = engine.publish(stage / 'payload', target, job['conflict'] == 'replace' and source != target)
+                if onedrive_upload is not None and native_path(stage / 'payload').is_file() and not is_link(native_path(stage / 'payload')):
+                    from .onedrive_recycle import OneDriveNameConflict, file_version, publish_file
+                    from .windows_mounts import settle
+
+                    staging = onedrive_upload_target(engine, job, stage / 'payload')
+                    if staging is None:
+                        raise SafetyError('OneDrive-Zwischendatei konnte nicht bestätigt werden / Could not verify the OneDrive staging file')
+                    receipt = file_version(*staging, engine.cancel, include_times=True)
+                    root.update(status='publishing', onedrive_publication=receipt)
+                    store.save(job)
+                    try:
+                        parent = onedrive_upload[2].rpartition('/')[0]
+                        publish_file(*onedrive_upload[:2], receipt, parent, target.name, engine.cancel)
+                    except OneDriveNameConflict:
+                        root['status'] = 'copying'
+                        root.pop('onedrive_publication', None)
+                        store.save(job)
+                        raise onedrive_name_conflict(target) from None
+                    if not check_onedrive_upload_target(onedrive_upload, target, expected=receipt):
+                        raise SafetyError('OneDrive-Veröffentlichung noch nicht bestätigt / OneDrive publication not confirmed yet')
+                    settle(target)
+                    settle(stage / 'payload')
+                    backup = None
+                else:
+                    root['status'] = 'publishing'
+                    store.save(job)
+                    backup = engine.publish(stage / 'payload', target, job['conflict'] == 'replace' and source != target)
                 root.update(status='published', backup=str(backup) if backup else None)
                 store.save(job)
             elif root['status'] == 'published':
