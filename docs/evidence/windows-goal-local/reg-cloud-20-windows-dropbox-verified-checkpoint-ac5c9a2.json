@@ -1,7 +1,7 @@
 {
   "case": "REG-CLOUD-20",
   "windows_build": "0.3.25rc13 x64 / ac5c9a2",
-  "verified_variants": {
+  "variants": {
     "original": {
       "case": "REG-CLOUD-20",
       "provider": "Dropbox",
@@ -178,13 +178,99 @@
       "test_dropbox_fixture_removed": true,
       "original_account_unchanged": true,
       "before_resume_screenshot": "reg-cloud-20-windows-dropbox-verified-checkpoint-ac5c9a2-tampered-bytes.png"
+    },
+    "tampered-binding": {
+      "case": "REG-CLOUD-20",
+      "provider": "Dropbox",
+      "variant": "tampered-binding",
+      "package": {
+        "commit": "ac5c9a2",
+        "files": 683,
+        "zip_sha256": "0660372e5cc141d7abfacbd72b03b2878599a3333ae3224bfb22509e5c48bad0",
+        "zip_bytes": 115581534,
+        "exe_sha256": "ec2ef897bcf6c485f21b93ae062dcdbc7cecb3c8e7ffb36af5b5a10b8d11f6e5",
+        "manifest_sha256": "1067488fbed3c6d56cf72e65b963c6c8e95185110103123c9c26c50eb99018a5"
+      },
+      "test_adapter": {
+        "product_commit": "ac5c9a2-Dropbox-verified-download-adapter",
+        "baseline_manifest_sha256": "1067488fbed3c6d56cf72e65b963c6c8e95185110103123c9c26c50eb99018a5",
+        "unpacked_manifest_sha256": "50bccdc6541c328f9a402e76347bca3e1a77881c400b8a43074a2bf0b8963d64",
+        "file_count": 683,
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "4a58f5e9deceba43493e398562fe2c9ef2312ecd3ab76efc526ef28d21c5fb0b",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "4a58f5e9deceba43493e398562fe2c9ef2312ecd3ab76efc526ef28d21c5fb0b"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "a4fa12e7f6952b07d2e63ac8df7c3f336e296c4505f3c0e8ec50cf1515e38fe9"
+          }
+        }
+      },
+      "source_sha256": {
+        "QA-Abbruch-Single.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602"
+      },
+      "source_sizes": {
+        "QA-Abbruch-Single.bin": 32768
+      },
+      "before_termination_metrics": {
+        "phase": "copying",
+        "name": "QA-Abbruch-Single.bin",
+        "bytes_done": 32768,
+        "bytes_resumed": 0,
+        "files_resumed": 0,
+        "has_directories": false,
+        "provider_directory": false,
+        "bytes_total": 32768,
+        "files_total": 1,
+        "files_done": 1,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 0,
+        "resume_files_checked": 0,
+        "resume_bytes_total": 0,
+        "resume_bytes_checked": 0
+      },
+      "initial_provider_reads": {
+        "QA-Abbruch-Single.bin": 17
+      },
+      "changed_plan_only": true,
+      "original_plan_used_implicit_initial_account_binding": true,
+      "restart": {
+        "behavior": "paused",
+        "progress": {
+          "phase": "copying",
+          "name": "",
+          "has_directories": false,
+          "provider_directory": false,
+          "bytes_total": 32768,
+          "files_total": 1,
+          "bytes_done": 32768,
+          "files_done": 0
+        },
+        "content_reads_before_resume": {
+          "QA-Abbruch-Single.bin": 0
+        }
+      },
+      "visible_counter": "Kopieren · 99% · 32.0 KiB / 32.0 KiB · 0 / 1 Dateien",
+      "problem": "Stelle die ursprüngliche Cloud-Verbindung wieder her und wähle «Fortsetzen». / Reconnect the original cloud account, then choose Resume.",
+      "unpublished_unchanged_target": true,
+      "original_source_and_control_intact": true,
+      "test_windows_closed": true,
+      "test_dropbox_fixture_removed": true,
+      "original_account_unchanged": true,
+      "before_resume_screenshot": "reg-cloud-20-windows-dropbox-verified-checkpoint-ac5c9a2-tampered-binding.png"
     }
   },
-  "pending_variant": {
-    "test": "tampered-binding",
-    "test_harness_stage": "stop only the dedicated Windows process while progress is visible",
-    "diagnostic": "At the intended Dropbox download boundary",
-    "test_windows_closed": true
-  },
-  "method": "Hit the saved-content checkpoint through a test-only fault adapter. Restart, queued Resume and Undo ran with the unmodified Windows EXE against an isolated Dropbox folder and a native local destination."
+  "method": "Live Dropbox file and dedicated local Windows folder. Fault adapter interrupted only the isolated app after the content checkpoint. The unchanged packaged executable handled restart, user actions and Undo.",
+  "cleanup_after_interrupted_test_harness_attempt": {
+    "owned_dropbox_fixture_removed": true,
+    "mounted": false
+  }
 }
