@@ -1,0 +1,90 @@
+{
+  "case": "REG-XP-070",
+  "baseline_commit": "fa3c6f8",
+  "fixed_commit": "e6ad95b",
+  "zip_sha256": "55c63e1ac28440ff8e27614ff5f44b295f001fe422e380b39962e06aeeac0ee0",
+  "transport_scope": "Real Dropbox account, native F5 and actual account-bound staging path; only the upload process response was replaced. The controlled process read and verified the real source stream and accepted no remote writes.",
+  "history_scope": "Actual blocked job displayed by the unmodified Windows package after restart. Screenshots manually checked.",
+  "component_tests": {
+    "Windows passed": 197,
+    "Windows excluded symlink capability": 2,
+    "Windows history UI passed": 5,
+    "Ubuntu passed": 148,
+    "Ubuntu skipped": 51
+  },
+  "variants": {
+    "baseline-507": {
+      "case": "REG-XP-070",
+      "code": 507,
+      "language": "en",
+      "dark": false,
+      "package_exe_sha256": "76eb0c0b21ce60c68686a2f310e7d73666a2ff93db3e318601be83cc37ad48e4",
+      "adapter_exe_sha256": "800cc03325d65c23a6259051e95da180d2e8b235299e067fb5e3c0372d900c0c",
+      "diagnostic_from_queue": "Dropbox-Zwischenstand nicht bestätigt. Erneut fortsetzen. / Dropbox staging not confirmed. Resume to retry.",
+      "exact_source_and_target": true,
+      "observed_error": "Copy · 0% · 0 B / 1.0 KiB · 0 / 1 files\nTotal active time 4 s · 0 B/s\nQA XP070.txt\nDropbox-Zwischenstand nicht bestätigt. Erneut fortsetzen. / Dropbox staging not confirmed. Resume to retry.",
+      "provider_detail_hidden": true,
+      "source_sha256": "0635856f1b65c6d8be030c7cc8133290a37efb3b796d7c36b892ba6268103f54",
+      "no_final_target": true,
+      "no_success_history": true,
+      "undo_disabled": true,
+      "control_unchanged": true,
+      "restorable_blocked_job": true,
+      "test_window_closed": true,
+      "own_remote_folder_removed": true,
+      "screenshots": {
+        "baseline-507": "reg-xp-070-windows-dropbox-upload-errors-e6ad95b-baseline-507.png"
+      }
+    },
+    "fixed-507": {
+      "case": "REG-XP-070",
+      "code": 507,
+      "language": "en",
+      "dark": false,
+      "package_exe_sha256": "c1ed5c9ad556070ffb2bff936cece9784d2cf31e01fcdff231d1d1d0c9b30501",
+      "adapter_exe_sha256": "6b8006334319eb252cae7fb7102afce97e6e273a2674770c8206a90a093a6c61",
+      "diagnostic_from_queue": "Cloud-Speicher voll. Speicherplatz freigeben und erneut versuchen. / Cloud storage is full. Free some space and try again.",
+      "unmodified_package_history_reopened": true,
+      "exact_source_and_target": true,
+      "observed_error": "Finishing writes / upload · 99% · 1.0 KiB / 1.0 KiB · 0 / 1 files\nTotal active time 4 s · 0 B/s\nQA XP070.txt\nCloud storage is full. Free some space and try again.",
+      "provider_detail_hidden": true,
+      "source_sha256": "0635856f1b65c6d8be030c7cc8133290a37efb3b796d7c36b892ba6268103f54",
+      "no_final_target": true,
+      "no_success_history": true,
+      "undo_disabled": true,
+      "control_unchanged": true,
+      "restorable_blocked_job": true,
+      "test_window_closed": true,
+      "own_remote_folder_removed": true,
+      "screenshots": {
+        "fixed-507": "reg-xp-070-windows-dropbox-upload-errors-e6ad95b-fixed-507.png",
+        "fixed-507-history": "reg-xp-070-windows-dropbox-upload-errors-e6ad95b-fixed-507-history.png"
+      }
+    },
+    "fixed-403": {
+      "case": "REG-XP-070",
+      "code": 403,
+      "language": "de",
+      "dark": true,
+      "package_exe_sha256": "c1ed5c9ad556070ffb2bff936cece9784d2cf31e01fcdff231d1d1d0c9b30501",
+      "adapter_exe_sha256": "6b8006334319eb252cae7fb7102afce97e6e273a2674770c8206a90a093a6c61",
+      "diagnostic_from_queue": "Cloud-Zugriff verweigert. Freigabe und Berechtigungen prüfen. / Cloud access denied",
+      "unmodified_package_history_reopened": true,
+      "exact_source_and_target": true,
+      "observed_error": "Kopieren · 0% · 0 B / 1.0 KiB · 0 / 1 Dateien\nZeit insgesamt (aktiv) 4 s · 0 B/s\nQA XP070.txt\nCloud-Zugriff verweigert. Freigabe und Berechtigungen prüfen.",
+      "provider_detail_hidden": true,
+      "source_sha256": "0635856f1b65c6d8be030c7cc8133290a37efb3b796d7c36b892ba6268103f54",
+      "no_final_target": true,
+      "no_success_history": true,
+      "undo_disabled": true,
+      "control_unchanged": true,
+      "restorable_blocked_job": true,
+      "test_window_closed": true,
+      "own_remote_folder_removed": true,
+      "screenshots": {
+        "fixed-403": "reg-xp-070-windows-dropbox-upload-errors-e6ad95b-fixed-403.png",
+        "fixed-403-history": "reg-xp-070-windows-dropbox-upload-errors-e6ad95b-fixed-403-history.png"
+      }
+    }
+  }
+}
