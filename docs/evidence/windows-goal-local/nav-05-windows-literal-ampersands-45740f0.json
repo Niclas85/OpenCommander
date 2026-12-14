@@ -1,0 +1,81 @@
+{
+  "case": "NAV-05",
+  "baseline": "59e35bc",
+  "package_commit": "45740f0",
+  "package_sha256": "c4d52f415aac90eb3cd257d43e80026badf4eb212bfb6b7dfd32fa8107ff7abd",
+  "old": {
+    "mode": "baseline",
+    "exe_sha256": "d8cfb8d37389f2077e2b5b82db8ae97b0531c47343ee6e04e58dd4011fb2defa",
+    "variants": {
+      "before": {
+        "locale": "en",
+        "qt_scale_factor": "1",
+        "dark": true,
+        "initial_tab_titles": [
+          "Hold  Check",
+          "RD 日本"
+        ],
+        "bookmark_labels": [
+          "RD Bookmark"
+        ],
+        "test_windows_closed": true
+      }
+    }
+  },
+  "new": {
+    "mode": "fixed",
+    "exe_sha256": "db8aaa71096a135307d24207834cfe2b1a029e3499ab094c196022a0e4bd41e0",
+    "variants": {
+      "english-100": {
+        "locale": "en",
+        "qt_scale_factor": "1",
+        "dark": true,
+        "initial_tab_titles": [
+          "Hold & Check",
+          "R&D 日本"
+        ],
+        "bookmark_labels": [
+          "R&D Bookmark"
+        ],
+        "ampersands_preserved": true,
+        "shortcut_created_tab": true,
+        "independent_right_pane": true,
+        "restored_actual_paths": true,
+        "child_file_visible": true,
+        "place_label_preserved": true,
+        "test_windows_closed": true
+      },
+      "german-150": {
+        "locale": "de",
+        "qt_scale_factor": "1.5",
+        "dark": false,
+        "initial_tab_titles": [
+          "Hold & Check",
+          "R&D 日本"
+        ],
+        "bookmark_labels": [
+          "R&D Bookmark"
+        ],
+        "ampersands_preserved": true,
+        "shortcut_created_tab": true,
+        "independent_right_pane": true,
+        "restored_actual_paths": true,
+        "child_file_visible": true,
+        "place_label_preserved": true,
+        "test_windows_closed": true
+      }
+    }
+  },
+  "screenshots": {
+    "before-opened": "nav-05-windows-literal-ampersands-45740f0-before-opened.png",
+    "english-100-restarted": "nav-05-windows-literal-ampersands-45740f0-english-100-restarted.png",
+    "german-150-restarted": "nav-05-windows-literal-ampersands-45740f0-german-150-restarted.png"
+  },
+  "scope": "Unmodified packaged Windows app. QT_SCALE_FACTOR 1 or 1.5 applied to the individual test process.",
+  "component_tests": {
+    "Windows passed": 7,
+    "Ubuntu passed": 5,
+    "Ubuntu Windows-specific skips": 1,
+    "Ubuntu baseline failure": "Offscreen compact-window check reports 721 px at 683 px in both afee61b and the changed tree."
+  }
+}
