@@ -3928,6 +3928,42 @@ def test_unavailable_restored_copy_remains_saved_for_retry(window, app):
     assert not window.engine.transfers.jobs()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows OneDrive target cache')
+@pytest.mark.parametrize('files,expected_done', [(2, 1), (1, 0)])
+def test_interrupted_onedrive_job_waits_for_resume_and_shows_confirmed_files(window, app, monkeypatch,
+                                                                           files, expected_done):
+    import stat
+
+    left, right = (pane.directory for pane in window.panes)
+    original = left / 'Grüße.txt'
+    size = 1024 * 1024
+    store = window.engine.transfers
+    job = store.create([original], right, 'keep')
+    job.update(status='running', onedrive_cache=True, has_directories=files > 1,
+               roots=[dict(source=str(original), status='copying', size=files * size, files=files)],
+               progress=dict(phase='downloading_onedrive', name=original.name,
+                             bytes_done=size, bytes_total=size * files,
+                             files_done=files, files_total=files, download_bytes=500000))
+    store.save(job)
+    store.checkpoint(job['id'], 0, 'first' if files > 1 else '.',
+                     dict(complete=True, source=[stat.S_IFREG, size, 0]))
+    if files > 1:
+        store.checkpoint(job['id'], 0, 'second', dict(complete=False, source=[stat.S_IFREG, size, 0]))
+    calls = []
+    monkeypatch.setattr(window, 'run_copy_job', lambda *args: calls.append(args))
+    window.transfers.restore(automatic=True)
+    app.processEvents()
+    saved = store.get(job['id'])
+    assert saved['status'] == 'paused' and saved['manual_pause']
+    assert saved['progress']['bytes_done'] == size
+    assert saved['progress']['files_done'] == expected_done
+    assert 'download_bytes' not in saved['progress']
+    card = window.transfers.cards[job['id']]
+    assert card.state == 'paused' and card.progress.value() < 100
+    assert not calls and not window.engine.history
+    store.delete(job['id'])
+
+
 def test_parallel_transfers_have_independent_controls_and_responsive_gui(window, app, monkeypatch):
     import threading
     from opencommander.operations import FileEngine

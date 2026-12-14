@@ -9,7 +9,8 @@ from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
-from .resumable_copy import completed_provider_move, has_pending_discard, interrupted_cloud_publication
+from .resumable_copy import (completed_provider_move, has_pending_discard, interrupted_cloud_publication,
+                             interrupted_onedrive_progress)
 from .controls import ElidedLabel
 from .formatting import human_duration
 
@@ -826,10 +827,13 @@ class TransferOverview(QWidget):
         if automatic and not w.engine.load_error:
             self.restore_unverified_cards({job['id'] for job in jobs})
         for job in jobs:
-            if automatic and job['status'] == 'running' and (
-                    completed_provider_move(w.engine, job) or interrupted_cloud_publication(job)):
-                job.update(status='paused', manual_pause=True)
-                w.engine.transfers.save(job)
+            if automatic and job['status'] == 'running':
+                progress = interrupted_onedrive_progress(w.engine.transfers, job)
+                if progress is not None:
+                    job['progress'] = progress
+                if progress is not None or completed_provider_move(w.engine, job) or interrupted_cloud_publication(job):
+                    job.update(status='paused', manual_pause=True)
+                    w.engine.transfers.save(job)
             self.add(job)
             wait_for_resume = job['status'] == 'blocked' or job.get('manual_pause', False)
             if job['id'] not in self.active and (not automatic or not wait_for_resume):

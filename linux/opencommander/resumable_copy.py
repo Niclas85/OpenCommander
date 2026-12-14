@@ -329,6 +329,27 @@ def verify_saved_file(engine, target, size, expected):
         engine.report_transfer('resuming', target.name)
 
 
+def interrupted_onedrive_progress(store, job):
+    """Report durable target checkpoints without opening the cloud or target."""
+    roots = job.get('roots')
+    if os.name != 'nt' or not job.get('onedrive_cache') or not roots:
+        return None
+    written = store.completed_totals(job['id'])
+    written_bytes = written_files = total_bytes = total_files = 0
+    for index, root in enumerate(roots):
+        total_bytes += root['size']
+        total_files += root['files']
+        size, count = written.get(index, (0, 0))
+        written_bytes += size
+        written_files += count
+    if total_files == 1 and any(root['status'] != 'done' for root in roots):
+        written_files = 0
+    has_directories = job.get('has_directories', False)
+    return dict(phase='copying', name='', bytes_done=written_bytes, bytes_total=total_bytes,
+                files_done=written_files, files_total=total_files,
+                has_directories=has_directories, provider_directory=has_directories)
+
+
 def onedrive_cache_path(engine, job, *, create=False):
     if not re.fullmatch(r'[a-f0-9]{32}', job['id']):
         raise SafetyError('Invalid OneDrive download cache identifier')
