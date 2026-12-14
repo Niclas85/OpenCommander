@@ -111,6 +111,8 @@ class HistoryCard(QWidget):
             status = ('Teilweise abgeschlossen' if de else 'Partially completed') if partial else ('Beim Anbieter wiederherstellen' if de else 'Restore using the provider trash')
         if operation.get('provider_sync_unverified'):
             status += ' · Cloud-Sync unbestätigt' if de else ' · Cloud sync unverified'
+        if operation.get('undo_unavailable'):
+            status = main.tr_key('undo_unavailable')
         if operation.get('undone'):
             status = 'Rückgängig gemacht' if de else 'Undone'
         state = QLabel(f'{len(records)} ' + (('Eintrag' if len(records) == 1 else 'Einträge') if de else ('entry' if len(records) == 1 else 'entries')) + ' · ' + status)
@@ -146,7 +148,7 @@ class HistoryCard(QWidget):
             layout.addWidget(summary)
         self.undo_button = QPushButton(main.tr_key('undo'))
         self.undo_button.setToolTip(('Diesen Vorgang rückgängig machen: ' if de else 'Undo this operation: ') + main.tr_key(operation['label']))
-        undoable = operation['label'] != 'provider_trash' and not operation.get('undone')
+        undoable = operation['label'] != 'provider_trash' and not (operation.get('undone') or operation.get('undo_unavailable'))
         self.undo_button.setEnabled(not main.busy and undoable)
         self.undo_button.setVisible(undoable)
         self.undo_button.clicked.connect(lambda: main.undo(operation['id']))

@@ -2489,7 +2489,16 @@ class MainWindow(QMainWindow):
         directory = self.active.directory
         name, accepted = QInputDialog.getText(self, self.tr_key('new_folder'), self.tr_key('name_prompt'))
         if accepted:
-            self.run_operation(lambda: self.engine.mkdir(directory, name))
+            from .external_cloud import profile_at_path
+            match = profile_at_path(self, directory, {'onedrive'}) if os.name == 'nt' else None
+            direct_onedrive = match is not None and not match[0].get('external')
+
+            def report_created(operation):
+                if operation and operation.get('undo_unavailable'):
+                    self.status.setText(self.tr_key('folder_created_without_undo').format(name=name))
+
+            self.run_operation(lambda: self.engine.mkdir(directory, name, direct_onedrive=direct_onedrive),
+                               after=report_created)
 
     def new_file(self):
         if self.closing or (self.busy and not self.operation_running) or self.active.archive:

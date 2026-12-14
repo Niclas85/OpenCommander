@@ -2,6 +2,67 @@
 from test_ui import *
 
 
+@pytest.mark.parametrize(('language', 'failure', 'message'), [
+    ('de', 'metadata', 'Ordner «QA OneDrive» wurde erstellt. Rückgängig ist nicht verfügbar.'),
+    ('en', 'account', 'Folder “QA OneDrive” was created. Undo is unavailable.'),
+])
+def test_onedrive_created_folder_without_undo_proof(window, app, monkeypatch, language, failure, message):
+    from PySide6.QtWidgets import QInputDialog
+    from opencommander import external_cloud, operations
+    from opencommander.cloud_listing import CloudAccountCheckError
+
+    window.language = language
+    directory = window.panes[0].directory
+    window.activate(window.panes[0])
+    window.engine.mkdir(directory, 'Earlier operation')
+    target = directory / 'QA OneDrive'
+    match = external_cloud.profile_at_path
+
+    def profile_at_path(owner, path, kinds=None):
+        if owner is window and path == directory and kinds == {'onedrive'}:
+            return {'kind': 'onedrive'}, ''
+        return match(owner, path, kinds)
+
+    monkeypatch.setattr(external_cloud, 'profile_at_path', profile_at_path)
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *args: (target.name, True))
+    if failure == 'metadata':
+        snapshot = operations.safe_snapshot
+        monkeypatch.setattr(operations, 'safe_snapshot',
+                            lambda path, *args, **kwargs: None if Path(path).name == target.name else snapshot(path, *args, **kwargs))
+    else:
+        record = window.engine.record
+
+        def record_with_changed_binding(operation, source, destination, *args):
+            if destination.name == target.name:
+                raise CloudAccountCheckError('Cannot verify the provider account')
+            return record(operation, source, destination, *args)
+
+        monkeypatch.setattr(window.engine, 'record', record_with_changed_binding)
+
+    window.history_dock.show()
+    signals = QSignalSpy(window.operation_finished)
+    window.new_folder()
+    wait(app, lambda: signals.count() == 1)
+    assert signals.at(0)[0] is None
+    assert target.is_dir() and list(target.iterdir()) == []
+    assert window.status.text() == message
+    assert len(window.engine.history) == 2
+    operation = window.engine.history[-1]
+    assert operation['undo_unavailable'] and not operation.get('error') and len(operation['records']) == 1
+    assert operation['records'][0]['snapshot'] is None
+    wait(app, lambda: 0 in window.history_cards)
+    assert window.history_list.item(0).data(Qt.UserRole) == operation['id']
+    assert window.history_cards[0].undo_button.isHidden()
+    assert not window.actions['undo'].isEnabled()
+
+    window.engine.undo(operation['id'])
+    assert target.is_dir() and (directory / 'Earlier operation').is_dir()
+    window.new_folder()
+    wait(app, lambda: signals.count() == 2)
+    assert isinstance(signals.at(1)[0], FileExistsError)
+    assert target.is_dir() and len(window.engine.history) == 2
+
+
 @pytest.mark.parametrize('provider', ['dropbox', 'onedrive'])
 @pytest.mark.parametrize('after_scan', [False, True])
 def test_windows_custom_sync_location_and_junction_cannot_use_local_trash(window, tmp_path, monkeypatch,

@@ -831,8 +831,10 @@ class FileEngine:
             return True
 
     def latest_undoable(self):
-        return next((operation for operation in reversed(self.history)
-                     if operation['label'] != 'provider_trash' and not operation.get('undone')), None)
+        latest = next((operation for operation in reversed(self.history)
+                       if operation['label'] != 'provider_trash' and not operation.get('undone')), None)
+        if latest is not None and not latest.get('undo_unavailable'):
+            return latest
 
     def finish(self, operation):
         with self.history_lock:
@@ -1124,7 +1126,7 @@ class FileEngine:
         finally:
             self.finish(operation)
 
-    def mkdir(self, directory, name):
+    def mkdir(self, directory, name, *, direct_onedrive=False):
         from .platform_support import validate_component
         validate_component(name)
         if not name or name in ('.', '..') or '/' in name or '\0' in name:
@@ -1134,7 +1136,18 @@ class FileEngine:
         try:
             with writing_path(target):
                 target.mkdir()
-            self.record(operation, target, target, 'copy')
+            from .cloud_listing import CloudAccountCheckError
+            try:
+                self.record(operation, target, target, 'copy')
+            except CloudAccountCheckError:
+                if not direct_onedrive:
+                    raise
+                # The mount already confirmed creation. A changed account cannot supply an undo proof.
+                operation['records'].append(dict(source=str(target), destination=str(target), kind='copy',
+                                                 snapshot=None, backup=None, reverted=False))
+            if direct_onedrive and operation['records'][0]['snapshot'] is None:
+                operation['undo_unavailable'] = True
+            return operation if direct_onedrive else None
         finally:
             self.finish(operation)
 
@@ -1380,7 +1393,7 @@ class FileEngine:
         if not self.history:
             return
         operation = next(op for op in self.history if op['id'] == operation_id) if operation_id else self.latest_undoable()
-        if operation is None or operation.get('undone'):
+        if operation is None or operation.get('undone') or operation.get('undo_unavailable'):
             return
         if operation['label'] == 'provider_trash':
             raise SafetyError('Beim Anbieter wiederherstellen / Restore using the provider trash')
