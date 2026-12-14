@@ -202,3 +202,7 @@ ac5c9a2 schloss den Abbruch nach Dateiveröffentlichung ohne geprüften Rückgä
 ### REG-CLOUD-09 · Unterbrochenes Verschieben setzt die Quellensicherung ungefragt fort
 
 86e6502 startete bereits veröffentlichte Dropbox-Verschiebungen beim Öffnen der App wieder. 9b6e42b lässt die Aufträge pausiert und prüft beim Abbruch, wo das ursprüngliche Dropbox-Objekt liegt. Die Historie erfasst den verifizierten Zustand als Kopie oder Verschiebung. [Nachtest mit Anbieter-ID und SHA-256](../evidence/windows-goal-local/reg-cloud-09-windows-dropbox-local-cancel.json)
+
+### REG-NAS-02 · Wartende SMB-Löschung geht beim App-Neustart verloren
+
+9b6e42b schloss die unabhängige SMB-Löschung ab, verlor beim App-Neustart jedoch die wartende Löschung der Kopierquelle. 74a967a speichert die bestätigte Anforderung bis zum Start und prüft dann Freigabe und Identität der SMB-Objekte. [Windows-Nachtest](../evidence/windows-goal-local/reg-nas-02-windows-smb-delete-queue-74a967a.json)

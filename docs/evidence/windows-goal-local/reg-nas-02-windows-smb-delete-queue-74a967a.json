@@ -1,0 +1,162 @@
+{
+  "case": "REG-NAS-02",
+  "windows_build": "0.3.25rc13 x64 / 74a967a",
+  "baseline": {
+    "case": "REG-NAS-02",
+    "package": {
+      "commit": "9b6e42b",
+      "files": 683,
+      "zip_sha256": "7db94d3d7943a18795a3476b2df796edb3d15a495445aeabff4e774899b7a2d7",
+      "zip_bytes": 115588337,
+      "exe_sha256": "42b3b2ff67865e20873dc9d920a4413f629eb4fc077fbf8287fd1606686c226c",
+      "manifest_sha256": "c20ccd077b4709ba7509faf8707d38ce1356a666b37e1975200d8bb7960ab7e5"
+    },
+    "test_adapter_manifest": "99fe9d463b94ae6cbf3ae175a4e7b230a7354fa9d6db35dd2a9f77d22beb5c24",
+    "expected_sha256": {
+      "01-Überlappend": {
+        "QA-Case-Single.bin": "c53f04938d4d5e874924551501a915d9eb4d5c88cc8111d966086c411d5b5adc",
+        "Grüße.txt": "0c9f3a5ce25730fac5dd78b386e24ecf9fa400bbe3b6b0920f6bc84c2e9483e9"
+      },
+      "02-Unabhängig": {
+        "Frühling-ä.txt": "cd9576ad71f10d70679367494e31db1b0ace756df1ce2f1aa04b47aaf4cc0d45"
+      }
+    },
+    "paused_copy_sha256": {
+      "QA-Case-Single.bin": "c53f04938d4d5e874924551501a915d9eb4d5c88cc8111d966086c411d5b5adc",
+      "Grüße.txt": "0c9f3a5ce25730fac5dd78b386e24ecf9fa400bbe3b6b0920f6bc84c2e9483e9"
+    },
+    "copy_source_was_manually_paused": true,
+    "waiting_label": "Entfernen · 1 Elemente · Wartet auf laufenden Vorgang / Waiting for current operation",
+    "independent_delete_completed": true,
+    "copy_still_paused": true,
+    "blocked_delete_survived_restart": false,
+    "recovery_files_sha256": {
+      "02-Unabhängig": {
+        "Frühling-ä.txt": "cd9576ad71f10d70679367494e31db1b0ace756df1ce2f1aa04b47aaf4cc0d45"
+      },
+      "01-Überlappend": {
+        "QA-Case-Single.bin": "c53f04938d4d5e874924551501a915d9eb4d5c88cc8111d966086c411d5b5adc",
+        "Grüße.txt": "0c9f3a5ce25730fac5dd78b386e24ecf9fa400bbe3b6b0920f6bc84c2e9483e9"
+      }
+    },
+    "independent_undo_sha256": {
+      "01-Überlappend": {
+        "QA-Case-Single.bin": "c53f04938d4d5e874924551501a915d9eb4d5c88cc8111d966086c411d5b5adc",
+        "Grüße.txt": "0c9f3a5ce25730fac5dd78b386e24ecf9fa400bbe3b6b0920f6bc84c2e9483e9"
+      },
+      "02-Unabhängig": {
+        "Frühling-ä.txt": "cd9576ad71f10d70679367494e31db1b0ace756df1ce2f1aa04b47aaf4cc0d45"
+      }
+    },
+    "control_sha256": "f5a1507c7d217f1bdf78b8d0c1047c4195ad95549b4a9f2c8c739c027e81fe4d",
+    "test_windows_closed": true,
+    "qa_drive_mapping_removed": true,
+    "smb_test_fixture_removed": true
+  },
+  "corrected": {
+    "case": "REG-NAS-02",
+    "package": {
+      "commit": "74a967a",
+      "files": 683,
+      "zip_sha256": "ffc2886fb6113742da348ab139e9f40f7bcab2a5c00fb6723ef61c061b9f05b8",
+      "zip_bytes": 115596031,
+      "exe_sha256": "70c666b6bb659fa4729c94a2dafc7d8f664243d700cb4156e4bab74abd4a63ac",
+      "manifest_sha256": "a660cc982ab0245b9cb226685569d72d1474b59d5ce5545304f8be01f09cb4b5"
+    },
+    "test_adapter_manifest": "99fe9d463b94ae6cbf3ae175a4e7b230a7354fa9d6db35dd2a9f77d22beb5c24",
+    "expected_sha256": {
+      "01-Überlappend": {
+        "QA-Case-Single.bin": "c53f04938d4d5e874924551501a915d9eb4d5c88cc8111d966086c411d5b5adc",
+        "Grüße.txt": "0c9f3a5ce25730fac5dd78b386e24ecf9fa400bbe3b6b0920f6bc84c2e9483e9"
+      },
+      "02-Unabhängig": {
+        "Frühling-ä.txt": "cd9576ad71f10d70679367494e31db1b0ace756df1ce2f1aa04b47aaf4cc0d45"
+      }
+    },
+    "paused_copy_sha256": {
+      "QA-Case-Single.bin": "c53f04938d4d5e874924551501a915d9eb4d5c88cc8111d966086c411d5b5adc",
+      "Grüße.txt": "0c9f3a5ce25730fac5dd78b386e24ecf9fa400bbe3b6b0920f6bc84c2e9483e9"
+    },
+    "copy_source_was_manually_paused": true,
+    "waiting_label": "Entfernen · 1 Elemente · Wartet auf laufenden Vorgang / Waiting for current operation",
+    "independent_delete_completed": true,
+    "copy_still_paused": true,
+    "blocked_delete_survived_restart": true,
+    "recovery_files_sha256": {
+      "02-Unabhängig": {
+        "Frühling-ä.txt": "cd9576ad71f10d70679367494e31db1b0ace756df1ce2f1aa04b47aaf4cc0d45"
+      },
+      "01-Überlappend": {
+        "QA-Case-Single.bin": "c53f04938d4d5e874924551501a915d9eb4d5c88cc8111d966086c411d5b5adc",
+        "Grüße.txt": "0c9f3a5ce25730fac5dd78b386e24ecf9fa400bbe3b6b0920f6bc84c2e9483e9"
+      }
+    },
+    "independent_undo_sha256": {
+      "01-Überlappend": {
+        "QA-Case-Single.bin": "c53f04938d4d5e874924551501a915d9eb4d5c88cc8111d966086c411d5b5adc",
+        "Grüße.txt": "0c9f3a5ce25730fac5dd78b386e24ecf9fa400bbe3b6b0920f6bc84c2e9483e9"
+      },
+      "02-Unabhängig": {
+        "Frühling-ä.txt": "cd9576ad71f10d70679367494e31db1b0ace756df1ce2f1aa04b47aaf4cc0d45"
+      }
+    },
+    "control_sha256": "f5a1507c7d217f1bdf78b8d0c1047c4195ad95549b4a9f2c8c739c027e81fe4d",
+    "occupied_original_preserved": true,
+    "changed_recovery_with_same_mtime_preserved": true,
+    "undo_after_resolving_conflicts": true,
+    "test_windows_closed": true,
+    "qa_drive_mapping_removed": true,
+    "smb_test_fixture_removed": true
+  },
+  "replaced_source_after_restart": {
+    "case": "REG-NAS-02",
+    "package": {
+      "commit": "74a967a",
+      "files": 683,
+      "zip_sha256": "ffc2886fb6113742da348ab139e9f40f7bcab2a5c00fb6723ef61c061b9f05b8",
+      "zip_bytes": 115596031,
+      "exe_sha256": "70c666b6bb659fa4729c94a2dafc7d8f664243d700cb4156e4bab74abd4a63ac",
+      "manifest_sha256": "a660cc982ab0245b9cb226685569d72d1474b59d5ce5545304f8be01f09cb4b5"
+    },
+    "test_adapter_manifest": "99fe9d463b94ae6cbf3ae175a4e7b230a7354fa9d6db35dd2a9f77d22beb5c24",
+    "expected_sha256": {
+      "01-Überlappend": {
+        "QA-Case-Single.bin": "c53f04938d4d5e874924551501a915d9eb4d5c88cc8111d966086c411d5b5adc",
+        "Grüße.txt": "0c9f3a5ce25730fac5dd78b386e24ecf9fa400bbe3b6b0920f6bc84c2e9483e9"
+      },
+      "02-Unabhängig": {
+        "Frühling-ä.txt": "cd9576ad71f10d70679367494e31db1b0ace756df1ce2f1aa04b47aaf4cc0d45"
+      }
+    },
+    "paused_copy_sha256": {
+      "QA-Case-Single.bin": "c53f04938d4d5e874924551501a915d9eb4d5c88cc8111d966086c411d5b5adc",
+      "Grüße.txt": "0c9f3a5ce25730fac5dd78b386e24ecf9fa400bbe3b6b0920f6bc84c2e9483e9"
+    },
+    "copy_source_was_manually_paused": true,
+    "waiting_capture": "reg-nas-02-windows-smb-delete-queue-74a967a-waiting.png",
+    "waiting_label": "Entfernen · 1 Elemente · Wartet auf laufenden Vorgang / Waiting for current operation",
+    "independent_delete_completed": true,
+    "copy_still_paused": true,
+    "replacement_probe": true,
+    "stale_request_rejected": "Ausgewähltes SMB-Element wurde geändert / Selected SMB item changed: Y:\\OpenCommander-QA-NASQueue-2e119874565f44d6a0\\01-Überlappend",
+    "unrelated_replacement_preserved": true,
+    "independent_undo_preserved_original_hashes": true,
+    "control_sha256": "f5a1507c7d217f1bdf78b8d0c1047c4195ad95549b4a9f2c8c739c027e81fe4d",
+    "test_windows_closed": true,
+    "qa_drive_mapping_removed": true,
+    "smb_test_fixture_removed": true
+  },
+  "verification": "Native Windows SMB mapping for the isolated NAS fixture, actual application pause, delete, close, reopen and undo. All readback hashes used a separate UNC connection through Robocopy /J. Only the initial controlled copy pause used an instrumented previous executable.",
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "passed": 110,
+    "deselected_symlink_cases": 3
+  }
+}
