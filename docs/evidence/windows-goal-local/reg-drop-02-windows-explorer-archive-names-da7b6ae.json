@@ -1,0 +1,75 @@
+{
+  "case": "REG-DROP-02",
+  "product_commit": "da7b6ae",
+  "exe_sha256": "333e7c9bcdb290be20e89f3dc1dd1b3959a64a891b951ea1c29be720375e2a02",
+  "source_archive_sha256": "8f186f1f0b78c428fa19017a9a3c83aa31a56da358a073ed67bc366be47b8e2b",
+  "member_sha256": {
+    "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+    "Ordner.mit.Punkt/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c",
+    "Ordinary.txt": "1f3f78d918c2d3bbac01d18014b702414a3c26c2ad363c5d7a03ab8fd9d7e0a2",
+    "ZIP Not selected.txt": "b4c69521e26b26b7689983931a5c886da138557e37a4beba42b7e5419c6f16a4"
+  },
+  "explorer_file_name_and_sha256": {
+    "Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8"
+  },
+  "explorer_preserves_leading_spaces": false,
+  "explorer_file_tree_names_and_sha256": {
+    "Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+    "Ordner.mit.Punkt/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c"
+  },
+  "native_drag_staged_original_names": [
+    [
+      "  Datei-日本語.txt"
+    ],
+    [
+      "Ordner.mit.Punkt/Nested.txt"
+    ]
+  ],
+  "local_file_names_and_sha256": {
+    "  Datei-日本語.txt": "5e99a2f7ef6f987f8656628a1679b1be859fb40e386c52beb8941bdbcd33b3e8",
+    "Ordner.mit.Punkt/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c"
+  },
+  "direct_windows_shell_control_name_and_sha256": {
+    "Datei-日本語.txt": "513d6c7072d47eed7336adf6229e0a9816278f2fd44ab6d43b19cdcd4a62e8c5"
+  },
+  "direct_windows_shell_control_source_name": "  Datei-日本語.txt",
+  "test_windows_closed": true,
+  "unchanged_source_archive_verified": true,
+  "screenshots": [
+    {
+      "local_path": "build/qa-zip-names-native-da7b6ae/visible-0696d23a/native-explorer-file.png",
+      "sha256": "98f13db8dc454cf4169fd21911cd783d92d994017de7d6491b05e9af55e37b34"
+    },
+    {
+      "local_path": "build/qa-zip-names-native-da7b6ae/visible-0696d23a/native-explorer-folder.png",
+      "sha256": "fe05e172a1ce575f46bdd53dc9d6006a5b091dcc8616c90d04afdd106c5694ba"
+    },
+    {
+      "local_path": "build/qa-zip-names-native-da7b6ae/visible-0696d23a/native-local-transfer.png",
+      "sha256": "ca43c18810d7072e934bf936916e0a98ad91cff598f6bef6d3b58fa33f00d36e"
+    }
+  ],
+  "empty_folder_preserved_in_both_targets": true,
+  "test_type": "Native desktop mouse gesture through the actual unpacked OpenCommander EXE and a real Explorer window. The independently enumerated native Shell item selection is the name-normalization control.",
+  "reserved_device_name": {
+    "invalid_device_name_message": [
+      "Ungültiger Windows-Dateiname / Invalid Windows filename: CON.txt"
+    ],
+    "unchanged_source_archive_verified": true,
+    "no_test_destination_files_created": true,
+    "test_windows_closed": true,
+    "screenshots": [
+      {
+        "local_path": "build/qa-zip-names-native-da7b6ae/visible-33e8de50/invalid-device-name.png",
+        "sha256": "a30296adcedd2033aca2a49925058efb983015efaf2ba1e5e68d4fdb68ecd3af"
+      }
+    ]
+  },
+  "shutdown_observation": {
+    "foreground_windows_closed_for_name_and_reserved_path_cases": true,
+    "previous_repeated_export_test_instance_required_termination": true,
+    "previous_repeated_export_offered_the_previously_copied_file_again": true,
+    "background_cause_confirmed": false,
+    "own_test_profile_only": true
+  }
+}
