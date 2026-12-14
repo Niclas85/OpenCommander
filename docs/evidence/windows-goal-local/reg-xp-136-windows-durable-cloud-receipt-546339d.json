@@ -1,0 +1,113 @@
+{
+  "case": "REG-XP-136",
+  "product_commit": "546339d",
+  "windows_release": "0.3.25rc13 x64",
+  "package_zip_sha256": "a7be8915c9419d664f78b19080eb8e8e2928b8fac765d4539415ff3d58776554",
+  "fixture": "A fixture published an isolated Dropbox file and verified its contents. The release FileEngine then recorded the real mounted object. The adapter retained the verified receipt in its ordinary durable journal and directed only the history write to a separate 16 MiB filesystem with zero free bytes. Recovery used the actual Windows package on two independent starts with the original NTFS profile.",
+  "initial_cold_start_at_zero_bytes": {
+    "case": "REG-XP-136",
+    "variant": "cold",
+    "exe_sha256": "c53eec4061bf31b8795653f0c6cb874ca5dc0a135835db0640cae4f099189892",
+    "provider": "Dropbox",
+    "source_sha256": "ca9e16f7d05edece2c40b3a35b3f0b697cf95731532becd265159042add52b96",
+    "source_bytes": 2097231,
+    "phases": {
+      "real_volume_full_after_receipt_saved": true,
+      "history_write_failed_after_verified_receipt": true,
+      "original_receipt_sha256": "efb281ed7fd870a4b87a9d1921fd458a935eac65f1cbf14b640ddb2679c1928f",
+      "mount_disconnected_before_history_retry": true,
+      "test_app_closed": true,
+      "owned_cloud_mount_closed": true
+    },
+    "current_phase": "Open packaged Windows app with full storage and disconnected Dropbox mount",
+    "transfer_id": "daa950ef05a94353a5bf16ea9d85810a",
+    "failed_at": "Open packaged Windows app with full storage and disconnected Dropbox mount",
+    "failure_type": "TimeoutError",
+    "failure": "Cold start with isolated profile"
+  },
+  "smb_cold_start_near_full": {
+    "case": "REG-XP-136",
+    "variant": "cold",
+    "exe_sha256": "c53eec4061bf31b8795653f0c6cb874ca5dc0a135835db0640cae4f099189892",
+    "provider": "Dropbox",
+    "source_sha256": "ca9e16f7d05edece2c40b3a35b3f0b697cf95731532becd265159042add52b96",
+    "source_bytes": 2097231,
+    "phases": {
+      "real_volume_full_after_receipt_saved": true,
+      "history_write_failed_after_verified_receipt": true,
+      "original_receipt_sha256": "c23744a6a074224770e03dfba07e8773b085fd084e074019d7f01081b0db4268",
+      "mount_disconnected_before_history_retry": true,
+      "cold_start_session_lock_cannot_be_created_at_exactly_zero_bytes": true,
+      "cold_start_free_bytes": 98304,
+      "test_app_closed": true,
+      "owned_cloud_mount_closed": true,
+      "own_cloud_fixture_removed": true,
+      "existing_cloud_login_unchanged": true
+    },
+    "test_folder_marker_hash": "d65ebc14647e26789d085d6e5bf27106c43e87884912819e747c7fcc40dd9184",
+    "current_phase": "Open packaged Windows app with 96 KiB for startup and no Dropbox mount",
+    "transfer_id": "fd0c0a86f9a74ce5a1cb5e477caa4ba8",
+    "failed_at": "Open packaged Windows app with 96 KiB for startup and no Dropbox mount",
+    "failure_type": "TimeoutError",
+    "failure": "Cold start with isolated profile"
+  },
+  "cold_package": {
+    "case": "REG-XP-136",
+    "variant": "cold",
+    "exe_sha256": "c53eec4061bf31b8795653f0c6cb874ca5dc0a135835db0640cae4f099189892",
+    "provider": "Dropbox",
+    "source_sha256": "ca9e16f7d05edece2c40b3a35b3f0b697cf95731532becd265159042add52b96",
+    "source_bytes": 2097231,
+    "phases": {
+      "real_volume_full_after_receipt_saved": true,
+      "journal_remained_on_ntfs_during_history_failure": true,
+      "isolated_full_history_file_byte_identical": true,
+      "history_write_failed_after_verified_receipt": true,
+      "original_receipt_sha256": "a95e5640e448daf87dd6e3eec74e79083d05fc56a914071d71518d5068357854",
+      "mount_disconnected_before_history_retry": true,
+      "native_profile_and_receipt_preserved_while_history_volume_remained_full": true,
+      "cold_app_kept_history_and_receipt_unchanged_until_explicit_retry": true,
+      "two_quick_retry_clicks": true,
+      "same_job_and_operation_with_one_final_history_record": true,
+      "provider_identity_metadata_contents_and_controls_unchanged": true,
+      "second_restart_history_byte_identical": true,
+      "both_packaged_processes_closed": true,
+      "test_app_closed": true,
+      "owned_cloud_mount_closed": true,
+      "own_cloud_fixture_removed": true,
+      "existing_cloud_login_unchanged": true
+    },
+    "test_folder_marker_hash": "25cba58f96bc68b85d03aa9d0882b69d71cda65d298a3eae316ad33dc0cdbd5f",
+    "current_phase": "Completion checks done",
+    "transfer_id": "47714c84e6324b79a2db7c9580c597c0"
+  },
+  "component_suite": {
+    "windows-tests.xml": {
+      "passed": 10,
+      "skipped": 0
+    },
+    "linux-tests.xml": {
+      "passed": 8,
+      "skipped": 0
+    },
+    "windows-operations.xml": {
+      "passed": 275,
+      "skipped": 0
+    },
+    "linux-operations.xml": {
+      "passed": 48,
+      "skipped": 11
+    }
+  },
+  "packaged_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "earlier_history_sharing_lock_test": "reg-xp-136-windows-history-lock-011efcf.json",
+  "separate_process_failure_before_durable_receipt": "reg-xp-135-windows-dropbox-full-profile-retry-d4cdf7a.json",
+  "status": "Nachgestellt, Fehler tritt nicht auf"
+}
