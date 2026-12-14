@@ -1,0 +1,120 @@
+{
+  "case": "REG-XP-134",
+  "product_commit": "d87ce49",
+  "package_zip_sha256": "a0cc0ca655c46f7e136e863aa529be9edcd2e858d56d3965d01d9920c84f133c",
+  "focused_windows_tests_passed": 190,
+  "focused_windows_tests_skipped": 5,
+  "runs": {
+    "graph_fragments": {
+      "case": "REG-XP-134",
+      "bytes": 18874375,
+      "scope": "Live OneDrive with Windows native DPAPI and two processes",
+      "pause": {
+        "transitions": [
+          {
+            "verb": "PUT",
+            "range": "bytes 0-3276799/18874375",
+            "status": 202,
+            "server_ranges": [
+              "3276800-18874374"
+            ]
+          },
+          {
+            "verb": "PUT",
+            "range": "bytes 3276800-6553599/18874375",
+            "status": 202,
+            "server_ranges": [
+              "6553600-18874374"
+            ]
+          }
+        ],
+        "item_confirmed": false,
+        "pid": 90560
+      },
+      "resume": {
+        "transitions": [
+          {
+            "verb": "GET",
+            "range": null,
+            "status": 200,
+            "server_ranges": [
+              "6553600-18874374"
+            ]
+          },
+          {
+            "verb": "PUT",
+            "range": "bytes 6553600-9830399/18874375",
+            "status": 202,
+            "server_ranges": [
+              "9830400-18874374"
+            ]
+          },
+          {
+            "verb": "PUT",
+            "range": "bytes 9830400-13107199/18874375",
+            "status": 202,
+            "server_ranges": [
+              "13107200-18874374"
+            ]
+          },
+          {
+            "verb": "PUT",
+            "range": "bytes 13107200-16383999/18874375",
+            "status": 202,
+            "server_ranges": [
+              "16384000-18874374"
+            ]
+          },
+          {
+            "verb": "PUT",
+            "range": "bytes 16384000-18874374/18874375",
+            "status": 201,
+            "server_ranges": null
+          }
+        ],
+        "item_confirmed": true,
+        "pid": 93348
+      },
+      "download_sha256": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+      "owned_fixture_removed": true,
+      "original_profile_unchanged": true
+    },
+    "packaged_resume": {
+      "case": "REG-XP-134",
+      "exe_sha256": "4632e8add2d6761996870ea99a58220cbd2739038f9578b94f5898c725ff9a66",
+      "sha256": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+      "size": 18874375,
+      "phases": {
+        "server_confirmed_prefix": 6553600,
+        "encrypted_upload_session_persisted_without_visible_destination": true,
+        "same_job_restored_before_resume": true,
+        "one_copy_receipt_matching_provider_id_and_sha256": true,
+        "native_undo_removed_only_confirmed_provider_id": true,
+        "local_source_and_unrelated_provider_fixture_preserved": true,
+        "test_window_closed": true,
+        "owned_fixture_removed": true,
+        "original_saved_config_unchanged": true
+      },
+      "scenarios": "resume-and-undo"
+    },
+    "packaged_replacement": {
+      "case": "REG-XP-134",
+      "exe_sha256": "4632e8add2d6761996870ea99a58220cbd2739038f9578b94f5898c725ff9a66",
+      "sha256": "3134ddbe8294909043001210b104a4ce487640cee1c0f3102d42fc539913d043",
+      "size": 18874375,
+      "phases": {
+        "one_copy_receipt_matching_provider_id_and_sha256": true,
+        "foreign_identical_file_and_original_provider_object_preserved": true,
+        "local_source_and_unrelated_provider_fixture_preserved": true,
+        "test_window_closed": true,
+        "owned_fixture_removed": true,
+        "original_saved_config_unchanged": true
+      },
+      "scenarios": "foreign-replacement"
+    }
+  },
+  "remaining": [
+    "Drive-level tests with expired upload URL and missing final reply were covered by controlled callback tests.",
+    "The live Windows package still needs end-to-end coverage for those two variants and any observable partial provider placeholder."
+  ]
+}
