@@ -1,0 +1,577 @@
+{
+  "baseline": {
+    "case": "REG-XP-093",
+    "package": {
+      "commit": "419a01c",
+      "files": 683,
+      "zip_sha256": "411b5bbd7b7655c743343f0f1f4ff1a914723ac757188468a57bc2efa68deb0c",
+      "zip_bytes": 115598415,
+      "exe_sha256": "d6779dfb7e5a1583a2c491383a94ad67391dbf4e00d90a8b33b28805905ed5dc",
+      "manifest_sha256": "be0534fae7b500e67afa63ae1fb400069325857675e50cae66f0ad31ca96a9ef"
+    },
+    "apple_network_requests": false,
+    "results": {
+      "password": {
+        "visible_message": "Eingabe nicht akzeptiert / Input not accepted",
+        "visible_fields": [
+          {
+            "name": "Reguläres Apple-Passwort",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Reguläres Apple-Passwort",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "fixture_steps": [
+          "apple",
+          "password",
+          "start"
+        ],
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "code": {
+        "visible_message": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "visible_fields": [
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Bestätigungscode senden",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "expiry": {
+        "visible_message": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "visible_fields": [
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Bestätigungscode senden",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "web": {
+        "visible_message": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "visible_fields": [
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Bestätigungscode senden",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "429": {
+        "visible_message": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "visible_fields": [
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Bestätigungscode senden",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "503": {
+        "visible_message": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "visible_fields": [
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Bestätigungscode senden",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      }
+    }
+  },
+  "after_de": {
+    "case": "REG-XP-093",
+    "package": {
+      "commit": "3018102",
+      "files": 683,
+      "zip_sha256": "aabbaec3c728291ace73fd90d8b439b7747dff9665e186ee2f98f46286e0d18d",
+      "zip_bytes": 115601203,
+      "exe_sha256": "7c2a5e762f43946f7e8f33301f6f44d1b7ab2e0fe3138db674016014acfc9ae0",
+      "manifest_sha256": "2ecbb25a3f07d5a5fa0e0704a57eec0f9fb30041a5b46dd618f50ce025a4592a"
+    },
+    "apple_network_requests": false,
+    "results": {
+      "password": {
+        "visible_message": "Apple hat die Anmeldung abgelehnt. Apple-ID und reguläres Apple-Passwort prüfen. „Neue Anmeldung beginnen“ wählen. / Apple rejected sign-in. Check your Apple ID and regular password, then start a new sign-in.",
+        "visible_fields": [
+          {
+            "name": "Mit Apple-ID verbinden",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": false,
+        "fixture_steps": [
+          "apple",
+          "password",
+          "start"
+        ],
+        "fresh_attempt_after_failure": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "code": {
+        "visible_message": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "visible_fields": [
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Bestätigungscode senden",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "initial_code_button_enabled": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "expiry": {
+        "visible_message": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+        "visible_fields": [
+          {
+            "name": "Mit Apple-ID verbinden",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": false,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "fresh_attempt_after_failure": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "web": {
+        "visible_message": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+        "visible_fields": [
+          {
+            "name": "Mit Apple-ID verbinden",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": false,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "fresh_attempt_after_failure": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "429": {
+        "visible_message": "iCloud hat das Abfragelimit erreicht. Kurz warten und erneut versuchen. / iCloud rate limit reached. Wait briefly, then try again.",
+        "visible_fields": [
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Bestätigungscode senden",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "initial_code_button_enabled": false,
+        "code_button_enabled_after_wait": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "503": {
+        "visible_message": "iCloud ist vorübergehend nicht erreichbar. Netzwerk prüfen und erneut versuchen. / iCloud is temporarily unavailable. Check the network and try again.",
+        "visible_fields": [
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple-Bestätigungscode",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Bestätigungscode senden",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Neue Anmeldung beginnen",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "initial_code_button_enabled": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      }
+    }
+  },
+  "after_en": {
+    "case": "REG-XP-093",
+    "package": {
+      "commit": "3018102",
+      "files": 683,
+      "zip_sha256": "aabbaec3c728291ace73fd90d8b439b7747dff9665e186ee2f98f46286e0d18d",
+      "zip_bytes": 115601203,
+      "exe_sha256": "7c2a5e762f43946f7e8f33301f6f44d1b7ab2e0fe3138db674016014acfc9ae0",
+      "manifest_sha256": "2ecbb25a3f07d5a5fa0e0704a57eec0f9fb30041a5b46dd618f50ce025a4592a"
+    },
+    "apple_network_requests": false,
+    "locale": "en",
+    "results": {
+      "password": {
+        "visible_message": "Apple hat die Anmeldung abgelehnt. Apple-ID und reguläres Apple-Passwort prüfen. „Neue Anmeldung beginnen“ wählen. / Apple rejected sign-in. Check your Apple ID and regular password, then start a new sign-in.",
+        "visible_fields": [
+          {
+            "name": "Connect with Apple ID",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Start a new sign-in",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": false,
+        "window_capture": "3018102-en-password.png",
+        "fixture_steps": [
+          "apple",
+          "password",
+          "start"
+        ],
+        "fresh_attempt_after_failure": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "code": {
+        "visible_message": "Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. / Verification code rejected. Enter the latest code or request a new SMS code.",
+        "visible_fields": [
+          {
+            "name": "Apple verification code",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple verification code",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Submit verification code",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Start a new sign-in",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "window_capture": "3018102-en-code.png",
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "initial_code_button_enabled": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "expiry": {
+        "visible_message": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification.",
+        "visible_fields": [
+          {
+            "name": "Connect with Apple ID",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Start a new sign-in",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": false,
+        "window_capture": "3018102-en-expiry.png",
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "fresh_attempt_after_failure": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "web": {
+        "visible_message": "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.",
+        "visible_fields": [
+          {
+            "name": "Connect with Apple ID",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Start a new sign-in",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": false,
+        "window_capture": "3018102-en-web.png",
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "fresh_attempt_after_failure": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "429": {
+        "visible_message": "iCloud hat das Abfragelimit erreicht. Kurz warten und erneut versuchen. / iCloud rate limit reached. Wait briefly, then try again.",
+        "visible_fields": [
+          {
+            "name": "Apple verification code",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple verification code",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Submit verification code",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Start a new sign-in",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "window_capture": "3018102-en-429.png",
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "initial_code_button_enabled": false,
+        "code_button_enabled_after_wait": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      },
+      "503": {
+        "visible_message": "iCloud ist vorübergehend nicht erreichbar. Netzwerk prüfen und erneut versuchen. / iCloud is temporarily unavailable. Check the network and try again.",
+        "visible_fields": [
+          {
+            "name": "Apple verification code",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Apple verification code",
+            "type": "ControlType.ComboBox"
+          },
+          {
+            "name": "Submit verification code",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Start a new sign-in",
+            "type": "ControlType.Button"
+          }
+        ],
+        "staged_login_remains": true,
+        "window_capture": "3018102-en-503.png",
+        "fixture_steps": [
+          "2fa",
+          "apple",
+          "password",
+          "start"
+        ],
+        "initial_code_button_enabled": true,
+        "cancel_cleared_staging_no_saved_profile": true,
+        "test_window_closed": true,
+        "temporary_profile_removed": true
+      }
+    }
+  },
+  "capture": {
+    "file": "reg-xp-093-windows-icloud-password-en-3018102.png",
+    "sha256": "5dd1fdfe6351cb6733f944e21cd81e7d74d61efac84ab8207c029475746b501f"
+  },
+  "windows_source_tests": {
+    "shared_cloud_tests_passed": 148,
+    "saved_icloud_qt_tests_passed": 2
+  },
+  "linux_source_control": "seven sign-in diagnostics, two listing checks, and online_ui module syntax verified on Ubuntu"
+}

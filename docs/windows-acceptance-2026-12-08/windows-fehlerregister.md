@@ -214,3 +214,7 @@ ac5c9a2 schloss den Abbruch nach Dateiveröffentlichung ohne geprüften Rückgä
 ### REG-XP-083 und REG-XP-094 · Fotos-Konfigurationen erscheinen als iCloud Drive
 
 c7ec9cd zeigte externe Fotos-Mounts als Drive und fragte einen gespeicherten Fotos-Ort bei direkter Pfadnavigation ab. 419a01c prüft den ausgewählten Dienst und verhindert im Fotos-Ort Drive-Aktionen und Anbieterabfragen. [Direkter Nachtest](../evidence/windows-goal-local/reg-xp-083-windows-direct-icloud-service-419a01c.json) · [Externer Nachtest](../evidence/windows-goal-local/reg-xp-094-windows-external-icloud-service-419a01c.json)
+
+### REG-XP-093 · Der iCloud-Assistent hält einen fehlgeschlagenen Anmeldeversuch offen
+
+419a01c behandelte Antwortdaten mit nächstem Feld als wiederholbare Eingabe, obwohl Passwort, Gerätevertrauen oder Webzugriff bereits abgewiesen waren. Der neue Build trennt diese Fälle von einem tatsächlich abgelehnten Code oder einem vorübergehenden Anbieterfehler und setzt das Abfragelimit am Codefeld um. [Nachtest auf Deutsch und Englisch](../evidence/windows-goal-local/reg-xp-093-windows-native-icloud-wizard-3018102.json)
