@@ -309,6 +309,59 @@ def test_undo_retains_cloud_copy_in_history_once_without_blocking_older_undo(fix
     assert FileEngine(engine.state_dir).history == result.history
 
 
+@pytest.mark.parametrize('before_final_save', [True, False])
+def test_regular_cloud_move_keeps_recovered_copy_after_consuming_undo_record(fixture, monkeypatch, before_final_save):
+    from opencommander import cloud_trash, provider_mounts, resumable_copy
+
+    engine, left, right = fixture
+    source = left / 'file'
+    source_backup = left / '.OpenCommanderMove-test' / source.name
+    source_backup.parent.mkdir()
+    write(source_backup, 'new bytes')
+    target = write(right / source.name, 'new bytes')
+    backup = write(right / 'previous', 'old bytes')
+    receipt = {'identity': 'test-target-account'}
+    monkeypatch.setattr(provider_mounts, 'managed', lambda path: path == source)
+    monkeypatch.setattr(cloud_trash, '_drive_history_main', lambda engine: object())
+
+    def previous_version(main, path, cancel, *, identity):
+        return receipt if path.read_text() == 'old bytes' and identity == receipt['identity'] else None
+
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt', previous_version)
+    move = engine.begin('move')
+    engine.record(move, source, target, 'move', backup)
+    move['records'][0].update(
+        source_backup=str(source_backup), provider_move_receipt={'backup': receipt},
+        preserved_source_snapshot=ops.safe_snapshot(source_backup, ignore_inode=True),
+    )
+    resumable_copy.remember_cloud_history_routes(move)
+    engine.finish(move)
+    save = engine._save
+
+    def fail_final_write():
+        if move.get('undone') or (before_final_save and not move['records']):
+            raise OSError('history write failed')
+        save()
+
+    monkeypatch.setattr(engine, '_save', fail_final_write)
+    with pytest.raises(OSError, match='history write failed'):
+        engine.undo(move['id'])
+    assert source.read_text() == 'new bytes' and target.read_text() == 'old bytes'
+    reopened = FileEngine(engine.state_dir)
+    completed, = reopened.history
+    if before_final_save:
+        assert len(completed['records']) == 1 and completed['records'][0]['reverted']
+        assert 'undo_retained_copies' not in completed
+    else:
+        assert not completed['records'] and len(completed['undo_retained_copies']) == 1
+    reopened.undo(move['id'])
+    archived, retained = FileEngine(engine.state_dir).history
+    assert archived['undone'] and retained['retained_copy']
+    restored, = retained['records']
+    assert Path(restored['destination']).read_text() == 'new bytes'
+    assert 'undo_retained_copies' not in archived
+
+
 def test_move_and_undo(fixture):
     engine, left, right = fixture
     source = write(left / 'a')

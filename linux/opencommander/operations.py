@@ -1472,14 +1472,15 @@ class FileEngine:
                 self._save()
                 return
 
-            retained = []
+            retained = list(operation.get('undo_retained_copies', ()))
             if provider_move:
-                retained = [
+                retained.extend(
                     {'source': record['source'], 'destination': record['recovery'], 'kind': 'copy'}
                     for record in operation['records']
                     if record.get('provider_move_receipt') and record.get('reverted') and record.get('recovery')
-                ]
+                )
             previous = operation.copy()
+            operation.pop('undo_retained_copies', None)
             operation.pop('undo_history_records', None)
             if saved_routes is not None:
                 operation['records'] = saved_routes
@@ -1636,12 +1637,15 @@ class FileEngine:
                 operation['records'].remove(record)
                 self.save()
                 continue
-            if move_profile is not None:
-                from .cloud_trash import mounted_move_file_receipt
-                receipt = record['provider_move_receipt']['backup']
+            move_receipt = record.get('provider_move_receipt')
+            if move_receipt:
+                from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+
+                main = move_profile if move_profile is not None else _drive_history_main(self)
+                receipt = move_receipt['backup']
                 previous = backup if exists(backup) else target if record['reverted'] else None
                 if (previous is None or mounted_move_file_receipt(
-                        move_profile, previous, self.cancel, identity=receipt['identity']) != receipt):
+                        main, previous, self.cancel, identity=receipt['identity']) != receipt):
                     raise UndoConflict('backup_changed', backup, 'Undo stopped: the previous cloud object changed.')
             if not record['reverted'] and preserved_source:
                 self.undo_preserved_source(record, source, target)
@@ -1686,11 +1690,25 @@ class FileEngine:
                             pass  # Undo retains its recovery data even if refresh is unavailable.
                 record['reverted'] = True
                 self.save()
-            if backup and ((move_profile is None and copy_profile is None) or exists(backup)):
+            if backup and ((not move_receipt and copy_profile is None) or exists(backup)):
                 rename_new(backup, target)
             if move_profile is None:
-                operation['records'].remove(record)
-                self.save()  # A retry never repeats an already completed record.
+                with self.history_lock:
+                    completed = operation['records'].index(record)
+                    operation['records'].pop(completed)
+                    previous = operation.get('undo_retained_copies', [])
+                    if move_receipt and record.get('recovery'):
+                        route = {'source': record['source'], 'destination': record['recovery'], 'kind': 'copy'}
+                        operation['undo_retained_copies'] = [*previous, route]
+                    try:
+                        self._save()  # A retry never repeats an already completed record.
+                    except Exception:
+                        operation['records'].insert(completed, record)
+                        if not previous:
+                            operation.pop('undo_retained_copies', None)
+                        else:
+                            operation['undo_retained_copies'] = previous
+                        raise
 
     @staticmethod
     def _same_ntfs_replacement(source, target, backup, record):
