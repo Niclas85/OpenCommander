@@ -1,0 +1,157 @@
+{
+  "case": "REG-CLOUD-01 / FILE-07, CLOUD-03",
+  "status": "passed",
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "91be0e3",
+  "exe_sha256": "e26a7f3d3014930249e1f73dff8f9508b8d39bc88b4fdf005d44dcaf912f303d",
+  "method": "The unmodified unpacked EXE copied one local NTFS file through the existing OneDrive connection in an isolated Windows profile. The fixture started with a different OneDrive file bearing the same name. Each dialog action and Undo used native Windows mouse/keyboard input. Uncached rclone list and cat used a separate config for server-side verification.",
+  "expected": {
+    "cancel": "preserve original, no history",
+    "keep": "preserve original and add distinct name with one copy entry",
+    "replace": "publish new bytes and retain previous provider object for Undo",
+    "undo": "restore original bytes and provider identity, remove copy from visible listing"
+  },
+  "original_sha256": "d3f5bcf1e8da356c780363fc25026e437779f0873f96e629b6044856b9edb4b4",
+  "local_source_sha256": "292f3b71922727ec86d6ea41de747485f28f36d9f8b3d502464f25e5f3bfe484",
+  "results": {
+    "baseline": {
+      "visible_files": {
+        "QA-OneDrive-Collision.txt": {
+          "sha256": "d3f5bcf1e8da356c780363fc25026e437779f0873f96e629b6044856b9edb4b4",
+          "object_id_hash": "6da608aefd447f12f17309a32c1b92cb0e59d808d1ff4f4cb739d42016019e93"
+        }
+      },
+      "provider_recovery_objects": {},
+      "history_labels": []
+    },
+    "cancel": {
+      "visible_files": {
+        "QA-OneDrive-Collision.txt": {
+          "sha256": "d3f5bcf1e8da356c780363fc25026e437779f0873f96e629b6044856b9edb4b4",
+          "object_id_hash": "6da608aefd447f12f17309a32c1b92cb0e59d808d1ff4f4cb739d42016019e93"
+        }
+      },
+      "provider_recovery_objects": {},
+      "history_labels": []
+    },
+    "keep": {
+      "visible_files": {
+        "QA-OneDrive-Collision (2).txt": {
+          "sha256": "292f3b71922727ec86d6ea41de747485f28f36d9f8b3d502464f25e5f3bfe484",
+          "object_id_hash": "146ff23fbd0ad2946dea342899958f87afeec4a557d1a665acc025dc9afd1ceb"
+        },
+        "QA-OneDrive-Collision.txt": {
+          "sha256": "d3f5bcf1e8da356c780363fc25026e437779f0873f96e629b6044856b9edb4b4",
+          "object_id_hash": "6da608aefd447f12f17309a32c1b92cb0e59d808d1ff4f4cb739d42016019e93"
+        }
+      },
+      "provider_recovery_objects": {},
+      "history_labels": [
+        "copy"
+      ]
+    },
+    "undo-keep": {
+      "visible_files": {
+        "QA-OneDrive-Collision.txt": {
+          "sha256": "d3f5bcf1e8da356c780363fc25026e437779f0873f96e629b6044856b9edb4b4",
+          "object_id_hash": "6da608aefd447f12f17309a32c1b92cb0e59d808d1ff4f4cb739d42016019e93"
+        }
+      },
+      "provider_recovery_objects": {
+        ".OpenCommanderUndo-62f06ce91b8f46eb81450421dc6ddaf2/QA-OneDrive-Collision (2).txt": {
+          "sha256": "292f3b71922727ec86d6ea41de747485f28f36d9f8b3d502464f25e5f3bfe484",
+          "object_id_hash": "146ff23fbd0ad2946dea342899958f87afeec4a557d1a665acc025dc9afd1ceb"
+        }
+      },
+      "history_labels": []
+    },
+    "replaced": {
+      "visible_files": {
+        "QA-OneDrive-Collision.txt": {
+          "sha256": "292f3b71922727ec86d6ea41de747485f28f36d9f8b3d502464f25e5f3bfe484",
+          "object_id_hash": "f78163acfdb1d9ab82da08fda3af0289e11d2df094913cdb7c7727629428a40c"
+        }
+      },
+      "provider_recovery_objects": {
+        ".OpenCommanderTransfer-bca36cdebb454b8ab2956d8f0782be37/previous": {
+          "sha256": "d3f5bcf1e8da356c780363fc25026e437779f0873f96e629b6044856b9edb4b4",
+          "object_id_hash": "6da608aefd447f12f17309a32c1b92cb0e59d808d1ff4f4cb739d42016019e93"
+        },
+        ".OpenCommanderUndo-62f06ce91b8f46eb81450421dc6ddaf2/QA-OneDrive-Collision (2).txt": {
+          "sha256": "292f3b71922727ec86d6ea41de747485f28f36d9f8b3d502464f25e5f3bfe484",
+          "object_id_hash": "146ff23fbd0ad2946dea342899958f87afeec4a557d1a665acc025dc9afd1ceb"
+        }
+      },
+      "history_labels": [
+        "copy"
+      ]
+    },
+    "undo-replace": {
+      "visible_files": {
+        "QA-OneDrive-Collision.txt": {
+          "sha256": "d3f5bcf1e8da356c780363fc25026e437779f0873f96e629b6044856b9edb4b4",
+          "object_id_hash": "6da608aefd447f12f17309a32c1b92cb0e59d808d1ff4f4cb739d42016019e93"
+        }
+      },
+      "provider_recovery_objects": {
+        ".OpenCommanderUndo-def5d536c27e4dec9a2d0cdb0924bc6c/QA-OneDrive-Collision.txt": {
+          "sha256": "292f3b71922727ec86d6ea41de747485f28f36d9f8b3d502464f25e5f3bfe484",
+          "object_id_hash": "f78163acfdb1d9ab82da08fda3af0289e11d2df094913cdb7c7727629428a40c"
+        },
+        ".OpenCommanderUndo-62f06ce91b8f46eb81450421dc6ddaf2/QA-OneDrive-Collision (2).txt": {
+          "sha256": "292f3b71922727ec86d6ea41de747485f28f36d9f8b3d502464f25e5f3bfe484",
+          "object_id_hash": "146ff23fbd0ad2946dea342899958f87afeec4a557d1a665acc025dc9afd1ceb"
+        }
+      },
+      "history_labels": []
+    }
+  },
+  "ui_automation": {
+    "conflict": [
+      "Cancel",
+      "Keep both",
+      "Replace",
+      "Some names already exist in the destination. Keep both or replace?"
+    ],
+    "keep": [
+      "Copy · QA-OneDrive-Collision.txt · Running · 99% · 47 B / 47 B",
+      "Undo"
+    ],
+    "replace-after": [
+      "Copy · QA-OneDrive-Collision.txt · Completed · 100% · 47 B / 47 B",
+      "Transfers · 2 completed",
+      "Undo"
+    ],
+    "undo-replace": [
+      "Copy · QA-OneDrive-Collision.txt · Completed · 100% · 47 B / 47 B",
+      "Undo"
+    ]
+  },
+  "local_screenshots": {
+    "conflict": {
+      "path": "../../../build/qa-onedrive-conflict-91be0e3/conflict.png",
+      "sha256": "bfbb3f8ea2836fa4c81d92a50bb98f56bf59c1ed5d6774da342d7a8fa08e96f9"
+    },
+    "keep-complete": {
+      "path": "../../../build/qa-onedrive-conflict-91be0e3/keep-complete.png",
+      "sha256": "9941816fcccf82b9b5168040a7b9eb27fa12a4986052243cf87a74eafc04c61d"
+    },
+    "replace-dialog": {
+      "path": "../../../build/qa-onedrive-conflict-91be0e3/replace-dialog.png",
+      "sha256": "673f39abedbe9e303b824106b8d6c9fbb28c7c07d5c8f136f8cbf0865055df66"
+    },
+    "replace-state": {
+      "path": "../../../build/qa-onedrive-conflict-91be0e3/replace-state.png",
+      "sha256": "268ce3bc6dbf3ff44b151dbe9deb36f209da08fa39cb52f9a892930aba60314a"
+    },
+    "undo-replace": {
+      "path": "../../../build/qa-onedrive-conflict-91be0e3/undo-replace.png",
+      "sha256": "465acac62b2e003c9a87f802a410bbdf63e87c4b70ad40d69e7758c654ebb05c"
+    }
+  },
+  "cleanup": {
+    "provider_fixture_removed": true,
+    "original_config_unchanged": true,
+    "isolated_exe_exited": true
+  }
+}
