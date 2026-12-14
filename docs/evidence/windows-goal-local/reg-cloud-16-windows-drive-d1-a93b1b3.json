@@ -1,0 +1,635 @@
+{
+  "case": "REG-CLOUD-16",
+  "historical_status": "partial",
+  "expectation": "Drag a local folder to Drive and undo from the durable history after restart. Independently verify names, sizes, SHA-256, sentinel and the absence of stale work directories.",
+  "baseline": {
+    "package": {
+      "commit": "0336deb",
+      "files": 683,
+      "zip_sha256": "f026ee56b515856cc693b878284d2c8c1821b75a7516def1e61c5f5ffa3b5c3b",
+      "zip_bytes": 115524601,
+      "exe_sha256": "26dc7f420b8909615f35abdd7f64ec364a5ba57216cc940f1329cefb50bb3b79",
+      "manifest_sha256": "09bcfc784ee5e380d206352b830cb35d9caca3d6d7341b8a29a9287836c82c2a"
+    },
+    "failed_phase": "observe the original transfer through completion",
+    "error": "File changed while verifying: D1-Ordner-Übertragung/Données/Verschachtelt",
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "screenshot": "reg-cloud-16-windows-drive-d1-a93b1b3-0336deb-failure.png"
+  },
+  "native_retest": {
+    "case": "REG-CLOUD-16",
+    "platform": "Windows",
+    "package": {
+      "commit": "a93b1b3",
+      "files": 683,
+      "zip_sha256": "d9a7250906eff1009814990ec828486c7305db8bb5939a39e9e3c6587ece9e48",
+      "zip_bytes": 115525032,
+      "exe_sha256": "b4b91e52fb641d01a9319017e857c49bdd8718e19168dffccfb7416f3138b477",
+      "manifest_sha256": "c6fd9dc4e102529c3162eadba115f2be02a3154414c063f68f8d123c48ea52fe"
+    },
+    "provider": "Google Drive",
+    "variant": "D1 37 files and 4 subfolders",
+    "fixture_file_count": 37,
+    "fixture_subfolder_count": 4,
+    "fixture_bytes": 208746,
+    "fixture_sha256": {
+      "01-Datei-Ä日本語.bin": "51827151d4294af6174721105bf43ec08c6740c8798d9fe47f7d1e49b58802ac",
+      "Données/02-Datei-Ä日本語.bin": "e17d0fee3c318037b934a99b4be856daf97194a79a77747242f3b5999f67c2f3",
+      "Données/Verschachtelt/03-Datei-Ä日本語.bin": "32d1ee6c52407845178fd536e319b7dd97f8a5914a59d008e2d0a59b12d9b488",
+      "日本語/04-Datei-Ä日本語.bin": "087b5b8556b6c8204821eda4f173511d127af5745d989803594f2ae71d1f0ef5",
+      "05-Datei-Ä日本語.bin": "398f77714bd8bc70c183dd1e13304125764bc59de07844d8a9e75dcc3e98b336",
+      "Données/06-Datei-Ä日本語.bin": "d9e0bcec07dbc10ce5212af9e5a3cb74b3f6a8cf1db6c6591b48ed11b91e686a",
+      "Données/Verschachtelt/07-Datei-Ä日本語.bin": "8d5e0c332f03e251d2205a19a1e262e3b510ea90d65a53d8bf9a378af417cf17",
+      "日本語/08-Datei-Ä日本語.bin": "f452eed12afc7edff00ba2693bccc3cba278686ddd6bd98dbe1c8497aa554c7f",
+      "09-Datei-Ä日本語.bin": "e580f0a1b015ce19272175e7ad0c075cb98551b887d3c970eec3ff41816309b0",
+      "Données/10-Datei-Ä日本語.bin": "e4d659b2f87a6e0b5ce67f797071ba2443a033beb0a37ac8571861000996b68b",
+      "Données/Verschachtelt/11-Datei-Ä日本語.bin": "649498e27307f4312335050e5d3aba800db4e58e98848873463aca04dc706232",
+      "日本語/12-Datei-Ä日本語.bin": "eaf171022b150bdf323234861943ff8fb3aa21f9a0beba12c796bc3f90ca3f83",
+      "13-Datei-Ä日本語.bin": "4f102c021295ff2b6eb8ee12c25e49bf53a236d466eddc101a37530c6b628579",
+      "Données/14-Datei-Ä日本語.bin": "1237d7e0e6a649a0dddecbe75555e5fb938affe186e55778d0608e1a7c37958f",
+      "Données/Verschachtelt/15-Datei-Ä日本語.bin": "7e452c80a27cd4cda55379d19ca74de4f4c086f4c7cf2ef79d4ce306ae07bad7",
+      "日本語/16-Datei-Ä日本語.bin": "2b2d5c7792cc9d45729ebcdb876f213a1da41fa72f3a6345149794af31ff1f73",
+      "17-Datei-Ä日本語.bin": "88f7341efca7e8e77fdb97ea8cf3da937ec20d0026e114f3620095e6671ec4b0",
+      "Données/18-Datei-Ä日本語.bin": "2404ddcb5877f02d8ca08c88c2f5c9274f5b6fabf979cf0267fc81a7747cc15b",
+      "Données/Verschachtelt/19-Datei-Ä日本語.bin": "f22f54dc3f85fd2a539730bc6223f99ad269a94bd4ca0e3e7aa1a7d62f156df0",
+      "日本語/20-Datei-Ä日本語.bin": "f8bf2af1a18dfb113500657e43b1c59cc136b7964ca379aa6cf45e7f4ebe11e2",
+      "21-Datei-Ä日本語.bin": "65078a977ba7778805971cda40cc9ebebb609e83e51e3b5f648b62bf343c1e36",
+      "Données/22-Datei-Ä日本語.bin": "a360d53bb1e9b3aa662159cbe88010a83537dab2ba56b802d40b5c51e4c9cea6",
+      "Données/Verschachtelt/23-Datei-Ä日本語.bin": "f5fb053d45f5bb5a66f72b77a46b25f04fb0e00f1ce758314d018c426d3cc4a9",
+      "日本語/24-Datei-Ä日本語.bin": "d05c89411fd7daab2f0c7baf18ac43710ad60bd20438f330276ccc0a7e818786",
+      "25-Datei-Ä日本語.bin": "b9afa78f23a3bcfe725eb185c75057cb2241dcbb28a983e46f4f3b400af3e1e9",
+      "Données/26-Datei-Ä日本語.bin": "925d94616849e9eb99109824c9895d0913d3cad7ed34168c08a8830426518724",
+      "Données/Verschachtelt/27-Datei-Ä日本語.bin": "989f0ba8e9bf3e02220603d1b270ced1e3b9383c3951138244a845980be7fa32",
+      "日本語/28-Datei-Ä日本語.bin": "5e4c5e22181d17f4f3fba6a98dbbbf6431850bd28630b577416ccaa3c7d458b5",
+      "29-Datei-Ä日本語.bin": "ff1253a45f903c90c8dc37efe7f6b723a9ac0a16b2e135f57a08f5dab398a5e0",
+      "Données/30-Datei-Ä日本語.bin": "3abd261721e8fbd232f31ac2276d634a72d3c80c93391b8af7329a0fab12cfb2",
+      "Données/Verschachtelt/31-Datei-Ä日本語.bin": "98fcd7fb7cf22714cd691b27034ebc406b37bc65e38098a358d70ac678eb25cc",
+      "日本語/32-Datei-Ä日本語.bin": "05dc0717118ab5b6ce57b7508a191d42cba212a617d81b313a3a5449e6a9773d",
+      "33-Datei-Ä日本語.bin": "d3bfa81f33f7b9d211024d0a589326249463e0f43c8a27ac7c98f3d1a39451f2",
+      "Données/34-Datei-Ä日本語.bin": "5c6aaa9773438a7f4fa415c598d6f17e9b00e1d358bf0ac9ae0ec05b4c9ec5d5",
+      "Données/Verschachtelt/35-Datei-Ä日本語.bin": "1e1a9c0f2e99f8aa3f8e3495263d1ee71f45e78e90300f10846a9858675d6341",
+      "日本語/36-Datei-Ä日本語.bin": "a87b38f63d436a35a227fb4a370099534805bd7ea46718c04d41f6d55679f8ef",
+      "37-Datei-Ä日本語.bin": "49143ce92bc71cbddc608036745071051177fbe35820a65df4a170bf24270259"
+    },
+    "provider_initial_inventory": [
+      "QA-Kontrolldatei.txt"
+    ],
+    "original_sentinel": {
+      "id": "1h1nzNy9ARb1iYUpYG1bFhX0G95hn4RaB",
+      "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+      "size": 57
+    },
+    "screenshot_sha256": {
+      "held-native-drag.png": "237caaab5513514e5c32952fc283556f94e66b6d40bf19a715e2f86ca38da248",
+      "completed-native-upload.png": "0e94221040670e9c90083db03d8c79e510c3439e381d018b9dbfec9928d38529",
+      "undo-completed.png": "8e1957184074f52fe0658f0cebf89d01c7ef9dac0c6a94176796a43941fe1aa2"
+    },
+    "real_mouse_drag_between_panes": true,
+    "job_id": "cafdb934cb5a48ae949f7f5401079a6c",
+    "seconds_to_receipt": 258.27,
+    "completed_history_id": "2ddb342589614c2eb24631c677662539",
+    "provider_sync_unverified": false,
+    "provider_after_upload_inventory": [
+      "D1-Ordner-Übertragung",
+      "QA-Kontrolldatei.txt",
+      "D1-Ordner-Übertragung/日本語",
+      "D1-Ordner-Übertragung/Leer",
+      "D1-Ordner-Übertragung/Données",
+      "D1-Ordner-Übertragung/37-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/33-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/29-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/25-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/21-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/17-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/13-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/09-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/05-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/01-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/日本語/36-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/日本語/32-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/日本語/28-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/日本語/24-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/日本語/20-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/日本語/16-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/日本語/12-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/日本語/08-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/日本語/04-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/Verschachtelt",
+      "D1-Ordner-Übertragung/Données/34-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/30-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/26-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/22-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/18-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/14-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/10-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/06-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/02-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/Verschachtelt/35-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/Verschachtelt/31-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/Verschachtelt/27-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/Verschachtelt/23-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/Verschachtelt/19-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/Verschachtelt/15-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/Verschachtelt/11-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/Verschachtelt/07-Datei-Ä日本語.bin",
+      "D1-Ordner-Übertragung/Données/Verschachtelt/03-Datei-Ä日本語.bin"
+    ],
+    "provider_upload_ids": {
+      "01-Datei-Ä日本語.bin": {
+        "id": "1c6xMH5hf4YGdisZ4GRSgRvAd5e5lHpZa",
+        "size": 296
+      },
+      "Données/02-Datei-Ä日本語.bin": {
+        "id": "1RnUbKg6LxV2RlX-7uvuaJExYtcVMtmvW",
+        "size": 592
+      },
+      "Données/Verschachtelt/03-Datei-Ä日本語.bin": {
+        "id": "1g06qt08bQdNYa5zwHUPnPcryYglJysX-",
+        "size": 888
+      },
+      "日本語/04-Datei-Ä日本語.bin": {
+        "id": "1efeoAzlKVZ5w_3vsPBNig5pXpluo4TXe",
+        "size": 1184
+      },
+      "05-Datei-Ä日本語.bin": {
+        "id": "1V3ncrAy3Ki0pZQOMGx4xlsxfRcW27h9x",
+        "size": 1480
+      },
+      "Données/06-Datei-Ä日本語.bin": {
+        "id": "1riBG_DVa-K7Q2Haf7b4OZL5Yp2637P1r",
+        "size": 1776
+      },
+      "Données/Verschachtelt/07-Datei-Ä日本語.bin": {
+        "id": "1l0e_Ta3yDCrebeE2nJK-f5IEDECn-2Te",
+        "size": 2072
+      },
+      "日本語/08-Datei-Ä日本語.bin": {
+        "id": "10pAdiAw7K2ONkckoXdpIiJBbu7OJxB12",
+        "size": 2368
+      },
+      "09-Datei-Ä日本語.bin": {
+        "id": "1ONapoqBe6obRIrTATGxNkLQBdaxG44bE",
+        "size": 2664
+      },
+      "Données/10-Datei-Ä日本語.bin": {
+        "id": "1fSHMHooxp8jyC1_A2oiIU1b-2Ydl19XX",
+        "size": 2970
+      },
+      "Données/Verschachtelt/11-Datei-Ä日本語.bin": {
+        "id": "1-1eBivRx905a5G6MYHe1GrTxrFzqz9Wa",
+        "size": 3267
+      },
+      "日本語/12-Datei-Ä日本語.bin": {
+        "id": "1GUFVxUUF_hFDZBfShKlU4wu8hbaJXL0T",
+        "size": 3564
+      },
+      "13-Datei-Ä日本語.bin": {
+        "id": "1RhICaEriHTXSvM6erHl4sFQ7WCvqPmI7",
+        "size": 3861
+      },
+      "Données/14-Datei-Ä日本語.bin": {
+        "id": "1YnQpjw6HlLQOn07g1QmWE3EQVcxgXt2L",
+        "size": 4158
+      },
+      "Données/Verschachtelt/15-Datei-Ä日本語.bin": {
+        "id": "1UVkjjeVAAwtMyq3cTE7HMGOBfb2Wkt6S",
+        "size": 4455
+      },
+      "日本語/16-Datei-Ä日本語.bin": {
+        "id": "11HlifVr7jcFxOXIopuy5Gdn-K0d1BkOU",
+        "size": 4752
+      },
+      "17-Datei-Ä日本語.bin": {
+        "id": "1J7sosW13va10JLrV0ZUKNyqcHsjzvqWU",
+        "size": 5049
+      },
+      "Données/18-Datei-Ä日本語.bin": {
+        "id": "1hrpQtLqLw5cKFZgiJaJAP4OR1-qMfM9_",
+        "size": 5346
+      },
+      "Données/Verschachtelt/19-Datei-Ä日本語.bin": {
+        "id": "1yDA29ezLlHeMYhsvToeTrvJHUyRyr9kB",
+        "size": 5643
+      },
+      "日本語/20-Datei-Ä日本語.bin": {
+        "id": "1W2oxWz8ElztCHgZDc6vCnB_g1cnlEibP",
+        "size": 5940
+      },
+      "21-Datei-Ä日本語.bin": {
+        "id": "1RnDDIfiMoFSWxgS4nO1Ie2uOfPbG9s_T",
+        "size": 6237
+      },
+      "Données/22-Datei-Ä日本語.bin": {
+        "id": "1uDM7dGIEMoXxzXfELInzPgxRQ1g9Wzq_",
+        "size": 6534
+      },
+      "Données/Verschachtelt/23-Datei-Ä日本語.bin": {
+        "id": "1W5niQxRtk122pZTVgjo5pa_j2HfwKVEs",
+        "size": 6831
+      },
+      "日本語/24-Datei-Ä日本語.bin": {
+        "id": "1VrGp-IBqPMx8n6Y1ba6FAbz47hCMugeG",
+        "size": 7128
+      },
+      "25-Datei-Ä日本語.bin": {
+        "id": "1uTDCR7Rr9S-LOhrs7Z_cD9z2fiOYlpHm",
+        "size": 7425
+      },
+      "Données/26-Datei-Ä日本語.bin": {
+        "id": "1PzKF3aNPyWO0bRX0vZoqLCKpDRyx5zmt",
+        "size": 7722
+      },
+      "Données/Verschachtelt/27-Datei-Ä日本語.bin": {
+        "id": "1tvzOFZauxFJILyT1ZFkc8oMvyfhTYQdI",
+        "size": 8019
+      },
+      "日本語/28-Datei-Ä日本語.bin": {
+        "id": "1136BDSHRAGGib3ykaeqGDGlUCotHxzE8",
+        "size": 8316
+      },
+      "29-Datei-Ä日本語.bin": {
+        "id": "1NMtohLkbnvdJXUcSoFbjXtF8e1N_qGJM",
+        "size": 8613
+      },
+      "Données/30-Datei-Ä日本語.bin": {
+        "id": "1H5kVXlcmBNtXFGe7v-Uqm0vGnNZ6oa_S",
+        "size": 8910
+      },
+      "Données/Verschachtelt/31-Datei-Ä日本語.bin": {
+        "id": "1QUmIfXGtppxyP-54iaFFxGP0GIK_eb8i",
+        "size": 9207
+      },
+      "日本語/32-Datei-Ä日本語.bin": {
+        "id": "1tan8uTq_TR48cn8N4S1lHf5cAK1SDfSk",
+        "size": 9504
+      },
+      "33-Datei-Ä日本語.bin": {
+        "id": "19jUY_wF8JU1vFNcB7gHISBe3_UvFRsho",
+        "size": 9801
+      },
+      "Données/34-Datei-Ä日本語.bin": {
+        "id": "1ykZOI6VDPusrwoW3iwEWhIiTZSdVBM7R",
+        "size": 10098
+      },
+      "Données/Verschachtelt/35-Datei-Ä日本語.bin": {
+        "id": "1qJENydq17rdManQc7zeAVuw2cCddscg8",
+        "size": 10395
+      },
+      "日本語/36-Datei-Ä日本語.bin": {
+        "id": "1wP5lsC-U01QWdEQIlSSb3KXzMFRNQ7LV",
+        "size": 10692
+      },
+      "37-Datei-Ä日本語.bin": {
+        "id": "1iAX0DxdJXKk7zJZBuavChTamon8dbLrg",
+        "size": 10989
+      }
+    },
+    "unexpected_roots_after_upload": [],
+    "provider_downloaded_sha256": {
+      "01-Datei-Ä日本語.bin": "51827151d4294af6174721105bf43ec08c6740c8798d9fe47f7d1e49b58802ac",
+      "05-Datei-Ä日本語.bin": "398f77714bd8bc70c183dd1e13304125764bc59de07844d8a9e75dcc3e98b336",
+      "09-Datei-Ä日本語.bin": "e580f0a1b015ce19272175e7ad0c075cb98551b887d3c970eec3ff41816309b0",
+      "13-Datei-Ä日本語.bin": "4f102c021295ff2b6eb8ee12c25e49bf53a236d466eddc101a37530c6b628579",
+      "17-Datei-Ä日本語.bin": "88f7341efca7e8e77fdb97ea8cf3da937ec20d0026e114f3620095e6671ec4b0",
+      "21-Datei-Ä日本語.bin": "65078a977ba7778805971cda40cc9ebebb609e83e51e3b5f648b62bf343c1e36",
+      "25-Datei-Ä日本語.bin": "b9afa78f23a3bcfe725eb185c75057cb2241dcbb28a983e46f4f3b400af3e1e9",
+      "29-Datei-Ä日本語.bin": "ff1253a45f903c90c8dc37efe7f6b723a9ac0a16b2e135f57a08f5dab398a5e0",
+      "33-Datei-Ä日本語.bin": "d3bfa81f33f7b9d211024d0a589326249463e0f43c8a27ac7c98f3d1a39451f2",
+      "37-Datei-Ä日本語.bin": "49143ce92bc71cbddc608036745071051177fbe35820a65df4a170bf24270259",
+      "Données/02-Datei-Ä日本語.bin": "e17d0fee3c318037b934a99b4be856daf97194a79a77747242f3b5999f67c2f3",
+      "Données/06-Datei-Ä日本語.bin": "d9e0bcec07dbc10ce5212af9e5a3cb74b3f6a8cf1db6c6591b48ed11b91e686a",
+      "Données/10-Datei-Ä日本語.bin": "e4d659b2f87a6e0b5ce67f797071ba2443a033beb0a37ac8571861000996b68b",
+      "Données/14-Datei-Ä日本語.bin": "1237d7e0e6a649a0dddecbe75555e5fb938affe186e55778d0608e1a7c37958f",
+      "Données/18-Datei-Ä日本語.bin": "2404ddcb5877f02d8ca08c88c2f5c9274f5b6fabf979cf0267fc81a7747cc15b",
+      "Données/22-Datei-Ä日本語.bin": "a360d53bb1e9b3aa662159cbe88010a83537dab2ba56b802d40b5c51e4c9cea6",
+      "Données/26-Datei-Ä日本語.bin": "925d94616849e9eb99109824c9895d0913d3cad7ed34168c08a8830426518724",
+      "Données/30-Datei-Ä日本語.bin": "3abd261721e8fbd232f31ac2276d634a72d3c80c93391b8af7329a0fab12cfb2",
+      "Données/34-Datei-Ä日本語.bin": "5c6aaa9773438a7f4fa415c598d6f17e9b00e1d358bf0ac9ae0ec05b4c9ec5d5",
+      "日本語/04-Datei-Ä日本語.bin": "087b5b8556b6c8204821eda4f173511d127af5745d989803594f2ae71d1f0ef5",
+      "日本語/08-Datei-Ä日本語.bin": "f452eed12afc7edff00ba2693bccc3cba278686ddd6bd98dbe1c8497aa554c7f",
+      "日本語/12-Datei-Ä日本語.bin": "eaf171022b150bdf323234861943ff8fb3aa21f9a0beba12c796bc3f90ca3f83",
+      "日本語/16-Datei-Ä日本語.bin": "2b2d5c7792cc9d45729ebcdb876f213a1da41fa72f3a6345149794af31ff1f73",
+      "日本語/20-Datei-Ä日本語.bin": "f8bf2af1a18dfb113500657e43b1c59cc136b7964ca379aa6cf45e7f4ebe11e2",
+      "日本語/24-Datei-Ä日本語.bin": "d05c89411fd7daab2f0c7baf18ac43710ad60bd20438f330276ccc0a7e818786",
+      "日本語/28-Datei-Ä日本語.bin": "5e4c5e22181d17f4f3fba6a98dbbbf6431850bd28630b577416ccaa3c7d458b5",
+      "日本語/32-Datei-Ä日本語.bin": "05dc0717118ab5b6ce57b7508a191d42cba212a617d81b313a3a5449e6a9773d",
+      "日本語/36-Datei-Ä日本語.bin": "a87b38f63d436a35a227fb4a370099534805bd7ea46718c04d41f6d55679f8ef",
+      "Données/Verschachtelt/03-Datei-Ä日本語.bin": "32d1ee6c52407845178fd536e319b7dd97f8a5914a59d008e2d0a59b12d9b488",
+      "Données/Verschachtelt/07-Datei-Ä日本語.bin": "8d5e0c332f03e251d2205a19a1e262e3b510ea90d65a53d8bf9a378af417cf17",
+      "Données/Verschachtelt/11-Datei-Ä日本語.bin": "649498e27307f4312335050e5d3aba800db4e58e98848873463aca04dc706232",
+      "Données/Verschachtelt/15-Datei-Ä日本語.bin": "7e452c80a27cd4cda55379d19ca74de4f4c086f4c7cf2ef79d4ce306ae07bad7",
+      "Données/Verschachtelt/19-Datei-Ä日本語.bin": "f22f54dc3f85fd2a539730bc6223f99ad269a94bd4ca0e3e7aa1a7d62f156df0",
+      "Données/Verschachtelt/23-Datei-Ä日本語.bin": "f5fb053d45f5bb5a66f72b77a46b25f04fb0e00f1ce758314d018c426d3cc4a9",
+      "Données/Verschachtelt/27-Datei-Ä日本語.bin": "989f0ba8e9bf3e02220603d1b270ced1e3b9383c3951138244a845980be7fa32",
+      "Données/Verschachtelt/31-Datei-Ä日本語.bin": "98fcd7fb7cf22714cd691b27034ebc406b37bc65e38098a358d70ac678eb25cc",
+      "Données/Verschachtelt/35-Datei-Ä日本語.bin": "1e1a9c0f2e99f8aa3f8e3495263d1ee71f45e78e90300f10846a9858675d6341"
+    },
+    "provider_after_undo_inventory": [
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22",
+      "QA-Kontrolldatei.txt",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/日本語",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Leer",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/37-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/33-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/29-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/25-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/21-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/17-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/13-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/09-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/05-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/01-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/Verschachtelt",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/34-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/30-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/26-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/22-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/18-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/14-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/10-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/06-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/02-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/日本語/36-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/日本語/32-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/日本語/28-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/日本語/24-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/日本語/20-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/日本語/16-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/日本語/12-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/日本語/08-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/日本語/04-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/Verschachtelt/35-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/Verschachtelt/31-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/Verschachtelt/27-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/Verschachtelt/23-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/Verschachtelt/19-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/Verschachtelt/15-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/Verschachtelt/11-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/Verschachtelt/07-Datei-Ä日本語.bin",
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22/D1-Ordner-Übertragung/Données/Verschachtelt/03-Datei-Ä日本語.bin"
+    ],
+    "provider_recovery_ids": {
+      "01-Datei-Ä日本語.bin": {
+        "id": "1c6xMH5hf4YGdisZ4GRSgRvAd5e5lHpZa",
+        "size": 296
+      },
+      "Données/02-Datei-Ä日本語.bin": {
+        "id": "1RnUbKg6LxV2RlX-7uvuaJExYtcVMtmvW",
+        "size": 592
+      },
+      "Données/Verschachtelt/03-Datei-Ä日本語.bin": {
+        "id": "1g06qt08bQdNYa5zwHUPnPcryYglJysX-",
+        "size": 888
+      },
+      "日本語/04-Datei-Ä日本語.bin": {
+        "id": "1efeoAzlKVZ5w_3vsPBNig5pXpluo4TXe",
+        "size": 1184
+      },
+      "05-Datei-Ä日本語.bin": {
+        "id": "1V3ncrAy3Ki0pZQOMGx4xlsxfRcW27h9x",
+        "size": 1480
+      },
+      "Données/06-Datei-Ä日本語.bin": {
+        "id": "1riBG_DVa-K7Q2Haf7b4OZL5Yp2637P1r",
+        "size": 1776
+      },
+      "Données/Verschachtelt/07-Datei-Ä日本語.bin": {
+        "id": "1l0e_Ta3yDCrebeE2nJK-f5IEDECn-2Te",
+        "size": 2072
+      },
+      "日本語/08-Datei-Ä日本語.bin": {
+        "id": "10pAdiAw7K2ONkckoXdpIiJBbu7OJxB12",
+        "size": 2368
+      },
+      "09-Datei-Ä日本語.bin": {
+        "id": "1ONapoqBe6obRIrTATGxNkLQBdaxG44bE",
+        "size": 2664
+      },
+      "Données/10-Datei-Ä日本語.bin": {
+        "id": "1fSHMHooxp8jyC1_A2oiIU1b-2Ydl19XX",
+        "size": 2970
+      },
+      "Données/Verschachtelt/11-Datei-Ä日本語.bin": {
+        "id": "1-1eBivRx905a5G6MYHe1GrTxrFzqz9Wa",
+        "size": 3267
+      },
+      "日本語/12-Datei-Ä日本語.bin": {
+        "id": "1GUFVxUUF_hFDZBfShKlU4wu8hbaJXL0T",
+        "size": 3564
+      },
+      "13-Datei-Ä日本語.bin": {
+        "id": "1RhICaEriHTXSvM6erHl4sFQ7WCvqPmI7",
+        "size": 3861
+      },
+      "Données/14-Datei-Ä日本語.bin": {
+        "id": "1YnQpjw6HlLQOn07g1QmWE3EQVcxgXt2L",
+        "size": 4158
+      },
+      "Données/Verschachtelt/15-Datei-Ä日本語.bin": {
+        "id": "1UVkjjeVAAwtMyq3cTE7HMGOBfb2Wkt6S",
+        "size": 4455
+      },
+      "日本語/16-Datei-Ä日本語.bin": {
+        "id": "11HlifVr7jcFxOXIopuy5Gdn-K0d1BkOU",
+        "size": 4752
+      },
+      "17-Datei-Ä日本語.bin": {
+        "id": "1J7sosW13va10JLrV0ZUKNyqcHsjzvqWU",
+        "size": 5049
+      },
+      "Données/18-Datei-Ä日本語.bin": {
+        "id": "1hrpQtLqLw5cKFZgiJaJAP4OR1-qMfM9_",
+        "size": 5346
+      },
+      "Données/Verschachtelt/19-Datei-Ä日本語.bin": {
+        "id": "1yDA29ezLlHeMYhsvToeTrvJHUyRyr9kB",
+        "size": 5643
+      },
+      "日本語/20-Datei-Ä日本語.bin": {
+        "id": "1W2oxWz8ElztCHgZDc6vCnB_g1cnlEibP",
+        "size": 5940
+      },
+      "21-Datei-Ä日本語.bin": {
+        "id": "1RnDDIfiMoFSWxgS4nO1Ie2uOfPbG9s_T",
+        "size": 6237
+      },
+      "Données/22-Datei-Ä日本語.bin": {
+        "id": "1uDM7dGIEMoXxzXfELInzPgxRQ1g9Wzq_",
+        "size": 6534
+      },
+      "Données/Verschachtelt/23-Datei-Ä日本語.bin": {
+        "id": "1W5niQxRtk122pZTVgjo5pa_j2HfwKVEs",
+        "size": 6831
+      },
+      "日本語/24-Datei-Ä日本語.bin": {
+        "id": "1VrGp-IBqPMx8n6Y1ba6FAbz47hCMugeG",
+        "size": 7128
+      },
+      "25-Datei-Ä日本語.bin": {
+        "id": "1uTDCR7Rr9S-LOhrs7Z_cD9z2fiOYlpHm",
+        "size": 7425
+      },
+      "Données/26-Datei-Ä日本語.bin": {
+        "id": "1PzKF3aNPyWO0bRX0vZoqLCKpDRyx5zmt",
+        "size": 7722
+      },
+      "Données/Verschachtelt/27-Datei-Ä日本語.bin": {
+        "id": "1tvzOFZauxFJILyT1ZFkc8oMvyfhTYQdI",
+        "size": 8019
+      },
+      "日本語/28-Datei-Ä日本語.bin": {
+        "id": "1136BDSHRAGGib3ykaeqGDGlUCotHxzE8",
+        "size": 8316
+      },
+      "29-Datei-Ä日本語.bin": {
+        "id": "1NMtohLkbnvdJXUcSoFbjXtF8e1N_qGJM",
+        "size": 8613
+      },
+      "Données/30-Datei-Ä日本語.bin": {
+        "id": "1H5kVXlcmBNtXFGe7v-Uqm0vGnNZ6oa_S",
+        "size": 8910
+      },
+      "Données/Verschachtelt/31-Datei-Ä日本語.bin": {
+        "id": "1QUmIfXGtppxyP-54iaFFxGP0GIK_eb8i",
+        "size": 9207
+      },
+      "日本語/32-Datei-Ä日本語.bin": {
+        "id": "1tan8uTq_TR48cn8N4S1lHf5cAK1SDfSk",
+        "size": 9504
+      },
+      "33-Datei-Ä日本語.bin": {
+        "id": "19jUY_wF8JU1vFNcB7gHISBe3_UvFRsho",
+        "size": 9801
+      },
+      "Données/34-Datei-Ä日本語.bin": {
+        "id": "1ykZOI6VDPusrwoW3iwEWhIiTZSdVBM7R",
+        "size": 10098
+      },
+      "Données/Verschachtelt/35-Datei-Ä日本語.bin": {
+        "id": "1qJENydq17rdManQc7zeAVuw2cCddscg8",
+        "size": 10395
+      },
+      "日本語/36-Datei-Ä日本語.bin": {
+        "id": "1wP5lsC-U01QWdEQIlSSb3KXzMFRNQ7LV",
+        "size": 10692
+      },
+      "37-Datei-Ä日本語.bin": {
+        "id": "1iAX0DxdJXKk7zJZBuavChTamon8dbLrg",
+        "size": 10989
+      }
+    },
+    "provider_recovered_sha256": {
+      "01-Datei-Ä日本語.bin": "51827151d4294af6174721105bf43ec08c6740c8798d9fe47f7d1e49b58802ac",
+      "05-Datei-Ä日本語.bin": "398f77714bd8bc70c183dd1e13304125764bc59de07844d8a9e75dcc3e98b336",
+      "09-Datei-Ä日本語.bin": "e580f0a1b015ce19272175e7ad0c075cb98551b887d3c970eec3ff41816309b0",
+      "13-Datei-Ä日本語.bin": "4f102c021295ff2b6eb8ee12c25e49bf53a236d466eddc101a37530c6b628579",
+      "17-Datei-Ä日本語.bin": "88f7341efca7e8e77fdb97ea8cf3da937ec20d0026e114f3620095e6671ec4b0",
+      "21-Datei-Ä日本語.bin": "65078a977ba7778805971cda40cc9ebebb609e83e51e3b5f648b62bf343c1e36",
+      "25-Datei-Ä日本語.bin": "b9afa78f23a3bcfe725eb185c75057cb2241dcbb28a983e46f4f3b400af3e1e9",
+      "29-Datei-Ä日本語.bin": "ff1253a45f903c90c8dc37efe7f6b723a9ac0a16b2e135f57a08f5dab398a5e0",
+      "33-Datei-Ä日本語.bin": "d3bfa81f33f7b9d211024d0a589326249463e0f43c8a27ac7c98f3d1a39451f2",
+      "37-Datei-Ä日本語.bin": "49143ce92bc71cbddc608036745071051177fbe35820a65df4a170bf24270259",
+      "Données/02-Datei-Ä日本語.bin": "e17d0fee3c318037b934a99b4be856daf97194a79a77747242f3b5999f67c2f3",
+      "Données/06-Datei-Ä日本語.bin": "d9e0bcec07dbc10ce5212af9e5a3cb74b3f6a8cf1db6c6591b48ed11b91e686a",
+      "Données/10-Datei-Ä日本語.bin": "e4d659b2f87a6e0b5ce67f797071ba2443a033beb0a37ac8571861000996b68b",
+      "Données/14-Datei-Ä日本語.bin": "1237d7e0e6a649a0dddecbe75555e5fb938affe186e55778d0608e1a7c37958f",
+      "Données/18-Datei-Ä日本語.bin": "2404ddcb5877f02d8ca08c88c2f5c9274f5b6fabf979cf0267fc81a7747cc15b",
+      "Données/22-Datei-Ä日本語.bin": "a360d53bb1e9b3aa662159cbe88010a83537dab2ba56b802d40b5c51e4c9cea6",
+      "Données/26-Datei-Ä日本語.bin": "925d94616849e9eb99109824c9895d0913d3cad7ed34168c08a8830426518724",
+      "Données/30-Datei-Ä日本語.bin": "3abd261721e8fbd232f31ac2276d634a72d3c80c93391b8af7329a0fab12cfb2",
+      "Données/34-Datei-Ä日本語.bin": "5c6aaa9773438a7f4fa415c598d6f17e9b00e1d358bf0ac9ae0ec05b4c9ec5d5",
+      "日本語/04-Datei-Ä日本語.bin": "087b5b8556b6c8204821eda4f173511d127af5745d989803594f2ae71d1f0ef5",
+      "日本語/08-Datei-Ä日本語.bin": "f452eed12afc7edff00ba2693bccc3cba278686ddd6bd98dbe1c8497aa554c7f",
+      "日本語/12-Datei-Ä日本語.bin": "eaf171022b150bdf323234861943ff8fb3aa21f9a0beba12c796bc3f90ca3f83",
+      "日本語/16-Datei-Ä日本語.bin": "2b2d5c7792cc9d45729ebcdb876f213a1da41fa72f3a6345149794af31ff1f73",
+      "日本語/20-Datei-Ä日本語.bin": "f8bf2af1a18dfb113500657e43b1c59cc136b7964ca379aa6cf45e7f4ebe11e2",
+      "日本語/24-Datei-Ä日本語.bin": "d05c89411fd7daab2f0c7baf18ac43710ad60bd20438f330276ccc0a7e818786",
+      "日本語/28-Datei-Ä日本語.bin": "5e4c5e22181d17f4f3fba6a98dbbbf6431850bd28630b577416ccaa3c7d458b5",
+      "日本語/32-Datei-Ä日本語.bin": "05dc0717118ab5b6ce57b7508a191d42cba212a617d81b313a3a5449e6a9773d",
+      "日本語/36-Datei-Ä日本語.bin": "a87b38f63d436a35a227fb4a370099534805bd7ea46718c04d41f6d55679f8ef",
+      "Données/Verschachtelt/03-Datei-Ä日本語.bin": "32d1ee6c52407845178fd536e319b7dd97f8a5914a59d008e2d0a59b12d9b488",
+      "Données/Verschachtelt/07-Datei-Ä日本語.bin": "8d5e0c332f03e251d2205a19a1e262e3b510ea90d65a53d8bf9a378af417cf17",
+      "Données/Verschachtelt/11-Datei-Ä日本語.bin": "649498e27307f4312335050e5d3aba800db4e58e98848873463aca04dc706232",
+      "Données/Verschachtelt/15-Datei-Ä日本語.bin": "7e452c80a27cd4cda55379d19ca74de4f4c086f4c7cf2ef79d4ce306ae07bad7",
+      "Données/Verschachtelt/19-Datei-Ä日本語.bin": "f22f54dc3f85fd2a539730bc6223f99ad269a94bd4ca0e3e7aa1a7d62f156df0",
+      "Données/Verschachtelt/23-Datei-Ä日本語.bin": "f5fb053d45f5bb5a66f72b77a46b25f04fb0e00f1ce758314d018c426d3cc4a9",
+      "Données/Verschachtelt/27-Datei-Ä日本語.bin": "989f0ba8e9bf3e02220603d1b270ced1e3b9383c3951138244a845980be7fa32",
+      "Données/Verschachtelt/31-Datei-Ä日本語.bin": "98fcd7fb7cf22714cd691b27034ebc406b37bc65e38098a358d70ac678eb25cc",
+      "Données/Verschachtelt/35-Datei-Ä日本語.bin": "1e1a9c0f2e99f8aa3f8e3495263d1ee71f45e78e90300f10846a9858675d6341"
+    },
+    "provider_recovery_names": [
+      ".OpenCommanderUndo-c6855222f5964fbe9f23d00f5a537a22"
+    ],
+    "unexpected_roots_after_undo": [],
+    "sentinel_after_undo": {
+      "id": "1h1nzNy9ARb1iYUpYG1bFhX0G95hn4RaB",
+      "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+      "size": 57
+    },
+    "source_unchanged": true,
+    "normal_run_passed": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true
+  },
+  "upload_and_recovery_file_ids_equal": true,
+  "screenshots": {
+    "held-native-drag": "reg-cloud-16-windows-drive-d1-a93b1b3-held-native-drag.png",
+    "completed-native-upload": "reg-cloud-16-windows-drive-d1-a93b1b3-completed-native-upload.png",
+    "undo-completed": "reg-cloud-16-windows-drive-d1-a93b1b3-undo-completed.png"
+  },
+  "published_screenshot_sha256": {
+    "held-native-drag": "224a1d1f80c89ea38ec9f861e98d8769cdef4bb606a5dbbd00ad198d075f2756",
+    "completed-native-upload": "9be145e66032214619c6670b0aac469123bd156973d0c87f24905258c26d7e8e",
+    "undo-completed": "db16e94a7f29616e268e8060c91e9415ee402c0871d845c4cb6f74a6087a116f",
+    "baseline_failure": "09268acd929f263bc886a9797d509e09b60fb4a8689232de476efb2981c37e4b"
+  },
+  "windows_targeted_regressions": {
+    "tests": 53,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0
+  },
+  "linux_targeted_regressions": {
+    "tests": 39,
+    "failures": 0,
+    "skipped": 3,
+    "errors": 0
+  },
+  "windows_resumable_copy": {
+    "tests": 98,
+    "failures": 2,
+    "skipped": 0,
+    "errors": 0
+  },
+  "windows_resumable_copy_fixture_failures": "Both failing fixtures require Windows symlink creation. Windows returned WinError 1314 before the assertions.",
+  "linux_resumable_copy": {
+    "tests": 98,
+    "failures": 0,
+    "skipped": 34,
+    "errors": 0
+  },
+  "remaining_variant": "Exact Dropbox accepted upload with lost response before the app records success, later resume and Undo preserving the independent unconfirmed item and sentinel.",
+  "visible_listing_retest": {
+    "package_commit": "a93b1b3",
+    "files": 4,
+    "criterion": "After Undo the source folder remains in the left pane and the right pane shows only the sentinel among the matched rows.",
+    "left_visible_matched_rows": [
+      "D1-Ordner-Übertragung"
+    ],
+    "right_visible_matched_rows": [
+      "QA-Kontrolldatei.txt"
+    ],
+    "target_refreshed": true,
+    "original_screenshot_sha256": "33089663a5f994996d5505291f796de5f9b0ec158c6abd2d471783bef36d34a4",
+    "automation_note": "The initial poll matched both panes. The independent observation divided the existing accessibility results by the tested window centre.",
+    "published_screenshot_sha256": "3e2de7d0cb69f6c6f1eae0dd1013421f10ce465fa683cce8fced5726aaf580bb",
+    "screenshot": "reg-cloud-16-windows-drive-d1-a93b1b3-after-list-refresh.png",
+    "harness_timed_out": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true
+  }
+}
