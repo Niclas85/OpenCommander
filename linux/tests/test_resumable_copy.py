@@ -401,8 +401,16 @@ def test_resume_stops_if_source_partial_or_mount_changed(fixture, monkeypatch, c
     resumed = FileEngine(engine.state_dir)
     with pytest.raises(SafetyError):
         run(resumed, saved)
-    assert resumed.transfers.get(job['id'])['status'] == 'blocked'
+    blocked = FileEngine(engine.state_dir).transfers.get(job['id'])
+    assert blocked['status'] == 'blocked'
     assert payload.exists() and not (target / file.name).exists()
+    if change in ('source', 'source-same-mtime'):
+        assert 'Source changed since pause' in blocked['error']
+        assert saved['progress']['bytes_done'] == 1024**2
+        assert blocked['progress'] == saved['progress']
+        assert payload.read_bytes() == b'a' * 1024**2
+    elif change == 'partial':
+        assert blocked['progress']['bytes_done'] == 0
 
 
 def test_pause_between_roots_preserves_one_history_and_no_duplicates(fixture):

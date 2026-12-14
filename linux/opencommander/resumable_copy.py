@@ -21,6 +21,11 @@ from .transfer_store import directory_identity, mount_identity, source_identity
 from .platform_support import is_link, canonical_path, native_path
 
 
+class SourceChangedSincePause(SafetyError):
+    def __init__(self, source):
+        super().__init__(f'Quelle seit Pause geändert / Source changed since pause: {source}')
+
+
 def signature(info):
     return [info.st_mode, info.st_size, info.st_mtime_ns]
 
@@ -346,7 +351,7 @@ def copy_file(engine, source, target):
         # reconnect. A copy may resume by verifying its children and their bytes.
         recheck_source_tree = not job.get('move') and provider_directory_time_drift(source, current, saved['source'])
         if not recheck_source_tree:
-            raise SafetyError(f'Quelle seit Pause geändert / Source changed since pause: {source}')
+            raise SourceChangedSincePause(source)
     if not saved:
         if exists(target) and not job.get('legacy_staging'):
             # A process may have died after mkdir/create but before its checkpoint.
@@ -405,7 +410,7 @@ def copy_file(engine, source, target):
                 from .windows_native import file_change_time
                 with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as inp:
                     if file_change_time(inp.fileno()) != change_time:
-                        raise SafetyError(f'Quelle seit Pause geändert / Source changed since pause: {source}')
+                        raise SourceChangedSincePause(source)
             if job['roots'][index].get('smb_identity_tracked') or 'smb_partial_identity' in saved:
                 verify_smb_identity(target, saved)
             verify_saved_file(engine, target, info.st_size, saved['digest'])
@@ -425,7 +430,7 @@ def copy_file(engine, source, target):
                     from .windows_native import file_change_time
                     opened_change_time = file_change_time(inp.fileno())
                     if change_time is not None and opened_change_time != change_time:
-                        raise SafetyError(f'Quelle seit Pause geändert / Source changed since pause: {source}')
+                        raise SourceChangedSincePause(source)
                     if change_time is None:
                         change_time = opened_change_time
                         saved['ntfs_source_change_time'] = change_time
@@ -1192,6 +1197,7 @@ def transfer(engine, identifier):
     job.pop('discard_pending', None)
     operation = None
     history_finalization_attempted = False
+    keep_saved_progress = False
     started = time.monotonic()
     move = job.get('move', False)
     try:
@@ -1296,7 +1302,8 @@ def transfer(engine, identifier):
                 size = files = 0
             engine.bytes_done += size
             engine.transfer_metrics['files_done'] += files
-        engine.transfer_metrics['bytes_resumed'] = engine.bytes_done
+        initially_credited_bytes = engine.bytes_done
+        engine.transfer_metrics['bytes_resumed'] = initially_credited_bytes
         engine.transfer_metrics['files_resumed'] = engine.transfer_metrics['files_done']
         if job.get('error'):
             job['last_error'] = job['error']
@@ -1477,6 +1484,10 @@ def transfer(engine, identifier):
                 return recovered
         raise
     except Exception as error:
+        # If source validation stops before the retry makes progress, the
+        # previous checkpoint is still the amount stored on the destination.
+        keep_saved_progress = (isinstance(error, SourceChangedSincePause)
+                               and engine.bytes_done == initially_credited_bytes)
         job.update(status='blocked', error=str(error))
         job.pop('smb_identity_missing_path', None)
         if isinstance(error, MissingSmbIdentity):
@@ -1488,7 +1499,7 @@ def transfer(engine, identifier):
     finally:
         engine.resuming_copy = None
         if job['status'] in ('paused', 'blocked'):
-            if engine.transfer_metrics is not None:
+            if engine.transfer_metrics is not None and not keep_saved_progress:
                 job['progress'] = dict(engine.transfer_metrics)
             job['elapsed'] = job.get('elapsed', 0) + time.monotonic() - started
             store.save(job)
