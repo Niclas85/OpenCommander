@@ -45,6 +45,38 @@ def test_windows_custom_sync_location_and_junction_cannot_use_local_trash(window
         alias.rmdir()
 
 
+def test_windows_history_keeps_long_source_and_destination_on_separate_lines(window, app):
+    from opencommander.controls import ElidedLabel
+
+    window.language = 'en'
+    left, right = (pane.directory for pane in window.panes)
+    source_dir = left / ('source-folder-' * 6)
+    destination_dir = right / ('destination-folder-' * 6)
+    source_dir.mkdir()
+    destination_dir.mkdir()
+    source = source_dir / 'Gruesse aus Windows.txt'
+    source.write_bytes(b'history path test')
+    window.engine.transfer([source], destination_dir)
+    window.resize(900, 600)
+    window.history_dock.show()
+    wait(app, lambda: bool(window.history_cards))
+
+    card, = window.history_cards.values()
+    shown = card.findChildren(ElidedLabel)
+    assert len(shown) == 2
+    wait(app, lambda: all(label.contentsRect().width() > 0 for label in shown))
+    expected = [str(source), str(destination_dir / source.name)]
+    assert [label.text() for label in shown] == expected
+    assert [label.toolTip() for label in shown] == expected
+    assert [label.accessibleName() for label in shown] == [f'Source: {expected[0]}', f'Destination: {expected[1]}']
+    assert shown[0].geometry().bottom() < shown[1].geometry().top()
+    for label in shown:
+        assert not label.wordWrap()
+        width = label.contentsRect().width()
+        visible = label.fontMetrics().elidedText(label.text(), label.elide_mode, width)
+        assert visible.endswith(source.suffix) and visible.startswith("\u2026")
+
+
 def test_windows_history_window_survives_restart_and_stays_docked_after_reattach(window, app, tmp_path, monkeypatch):
     from opencommander.ui import MainWindow
 

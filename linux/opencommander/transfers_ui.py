@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
 from .resumable_copy import completed_provider_move, has_pending_discard, interrupted_cloud_publication
+from .controls import ElidedLabel
 from .formatting import human_duration
 
 COPY_RATE_IDLE_SECONDS = 5.0
@@ -21,17 +22,6 @@ TRANSFER_FILTERS = (
     ('Fehler', 'Failed', ('blocked',)),
     ('Abgeschlossen', 'Completed', ('complete', 'cancelled')),
 )
-
-
-class TransferTitle(QLabel):
-    """Keep full accessible text while painting a single elided line."""
-    def paintEvent(self, event):
-        from PySide6.QtGui import QPainter
-        painter = QPainter(self)
-        painter.setFont(self.font())
-        painter.setPen(self.palette().color(self.foregroundRole()))
-        text = self.fontMetrics().elidedText(self.text(), Qt.ElideMiddle, self.contentsRect().width())
-        painter.drawText(self.contentsRect(), Qt.AlignLeft | Qt.AlignVCenter, text)
 
 
 def resources(job):
@@ -108,7 +98,7 @@ class TransferCard(QFrame):
         layout.setContentsMargins(8, 3, 8, 3)
         layout.setSpacing(4)
         top = QHBoxLayout()
-        self.title = TransferTitle()
+        self.title = ElidedLabel()
         self.title.setObjectName('transferTitle')
         self.title.setTextFormat(Qt.PlainText)
         self.title.setWordWrap(False)

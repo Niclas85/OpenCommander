@@ -1,10 +1,12 @@
 """Readable recovery history, with an explicit undo button for each operation."""
 from datetime import datetime
+import os
 from pathlib import Path
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit, QDialog
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton, QTextEdit, QDialog, QSizePolicy
 from shiboken6 import isValid
+from .controls import ElidedLabel
 from .media import media_kind, thumbnail
 
 
@@ -118,12 +120,28 @@ class HistoryCard(QWidget):
         self.details.setMinimumHeight(90)
         self.details.setMaximumHeight(160)
         self.details.hide()
-        summary = QLabel('\n'.join((('Quelle: ' if de else 'Source: ') + records[0]['source'],
-                                  ('Ziel: ' if de else 'Destination: ') + records[0]['destination'])) if records else '')
-        summary.setWordWrap(True)
-        summary.setMaximumHeight(58)
-        summary.setToolTip(describe(operation, de))
-        layout.addWidget(summary)
+        labels = ('Quelle:', 'Ziel:') if de else ('Source:', 'Destination:')
+        paths = (records[0]['source'], records[0]['destination']) if records else ()
+        route = tuple(zip(labels, paths))
+        if os.name == 'nt' and route:
+            path_layout = QGridLayout()
+            path_layout.setVerticalSpacing(2)
+            path_layout.setColumnStretch(1, 1)
+            for index, (prefix, path) in enumerate(route):
+                line = ElidedLabel(path)
+                line.elide_mode = Qt.ElideLeft
+                line.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+                line.setAccessibleName(f'{prefix} {path}')
+                line.setToolTip(path)
+                path_layout.addWidget(QLabel(prefix), index, 0)
+                path_layout.addWidget(line, index, 1)
+            layout.addLayout(path_layout)
+        else:
+            summary = QLabel('\n'.join(f'{prefix} {path}' for prefix, path in route))
+            summary.setWordWrap(True)
+            summary.setMaximumHeight(58)
+            summary.setToolTip(self.details.toPlainText())
+            layout.addWidget(summary)
         self.undo_button = QPushButton(main.tr_key('undo'))
         self.undo_button.setToolTip(('Diesen Vorgang rückgängig machen: ' if de else 'Undo this operation: ') + main.tr_key(operation['label']))
         undoable = operation['label'] != 'provider_trash' and not operation.get('undone')

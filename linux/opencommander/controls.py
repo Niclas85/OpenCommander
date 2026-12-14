@@ -30,6 +30,18 @@ def scrollable_dialog_layout(dialog):
     return layout
 
 
+class ElidedLabel(QLabel):
+    """Keep full accessible text while painting a single elided line."""
+    elide_mode = Qt.ElideMiddle
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setFont(self.font())
+        painter.setPen(self.palette().color(self.foregroundRole()))
+        text = self.fontMetrics().elidedText(self.text(), self.elide_mode, self.contentsRect().width())
+        painter.drawText(self.contentsRect(), Qt.AlignLeft | Qt.AlignVCenter, text)
+
+
 class Switch(QCheckBox):
     def sizeHint(self):
         return QSize(52, 28)
