@@ -601,6 +601,42 @@ def test_missing_folder_is_reported_not_shown_as_empty(window, app):
     assert [entry.name for entry in pane.model.entries] == ['recovered.txt']
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows drive errors')
+@pytest.mark.parametrize('code, language, message', [
+    (1117, 'de', 'Laufwerk nicht lesbar. Prüfe die Verbindung und lade erneut.'),
+    (1117, 'en', 'Cannot read the drive. Check its connection, then retry.'),
+    (1005, 'en', 'Windows does not recognize this drive’s file system.'),
+    (1005, 'de', 'Windows erkennt das Dateisystem dieses Laufwerks nicht.'),
+])
+def test_windows_drive_read_error_shows_localized_message_and_keeps_retry(window, app, monkeypatch, code,
+                                                                         language, message):
+    from opencommander import ui
+
+    left, right = window.panes
+    window.language = language
+    original = ui.listing
+    failed = True
+
+    def listing(directory, *args, **kwargs):
+        if failed and directory == left.directory:
+            raise OSError(0, 'fixture system message', str(directory), code)
+        return original(directory, *args, **kwargs)
+
+    monkeypatch.setattr(ui, 'listing', listing)
+    left.refresh()
+    wait(app, lambda: left.message.text() == message)
+    assert f'WinError {code}' in left.message.toolTip()
+    assert left.proxy.rowCount() == 0 and not left.retry_loading.isHidden()
+    (right.directory / 'other-pane.txt').write_text('still available')
+    right.refresh()
+    wait(app, lambda: any(entry.name == 'other-pane.txt' for entry in right.model.entries))
+
+    failed = False
+    left.retry_loading.click()
+    wait(app, lambda: left.retry_loading.isHidden() and left.proxy.rowCount() == 1)
+    assert not left.message.toolTip()
+
+
 def test_operation_failure_unlocks_actions(window, app):
     def failure():
         raise PermissionError('fixture read-only destination')

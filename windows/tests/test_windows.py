@@ -1754,6 +1754,29 @@ def test_bridge_scan_distinguishes_empty_and_missing_windows_directories(tmp_pat
         assert error.value.winerror == winerror
 
 
+def test_bridge_preserves_winerror_for_a_failed_scan(tmp_path, monkeypatch):
+    import sys
+    from opencommander import platform_support
+
+    bridge = tmp_path / 'scan-error.py'
+    bridge.write_text(
+        "from opencommander import windows_bridge, windows_native\n"
+        "def fail(action, identifier):\n"
+        "    assert action == 'scan'\n"
+        "    raise OSError(0, 'fixture drive read failed', identifier, 1117)\n"
+        "windows_native.dispatch = fail\n"
+        "raise SystemExit(windows_bridge.main())\n",
+        encoding='utf-8',
+    )
+    source = str(Path(windows_native.__file__).resolve().parents[1])
+    monkeypatch.setenv('PYTHONPATH', os.pathsep.join((source, os.environ.get('PYTHONPATH', ''))))
+    monkeypatch.setattr(platform_support, 'helper_command', lambda name: [sys.executable, str(bridge)])
+
+    with pytest.raises(RuntimeError, match='fixture drive read failed') as error:
+        windows_native.invoke('scan', str(tmp_path))
+    assert error.value.winerror == 1117
+
+
 def test_bridge_cancellation_does_not_wait_for_scan(tmp_path):
     cancel = threading.Event(); cancel.set()
     with pytest.raises(RuntimeError, match='Cancelled'):

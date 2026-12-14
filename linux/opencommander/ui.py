@@ -612,7 +612,8 @@ class Pane(QFrame):
         self.table.sortByColumn(0, Qt.AscendingOrder)
         self.table.doubleClicked.connect(lambda index: self.open_entry(self.entry_at(index)))
         self.table.selectionModel().selectionChanged.connect(self.selection_changed)
-        right_layout.addWidget(self.table)
+        if os.name != 'nt':
+            right_layout.addWidget(self.table)
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.message.setObjectName('muted')
@@ -621,7 +622,8 @@ class Pane(QFrame):
         self.thumbnail_status.setObjectName('muted')
         self.thumbnail_status.setWordWrap(True)
         self.thumbnail_status.setTextFormat(Qt.PlainText)
-        right_layout.addWidget(self.thumbnail_status)
+        if os.name != 'nt':
+            right_layout.addWidget(self.thumbnail_status)
         loading_row = QHBoxLayout()
         self.loading_bar = QProgressBar()
         self.loading_bar.setRange(0, 0)
@@ -639,6 +641,9 @@ class Pane(QFrame):
         loading_row.addWidget(self.stop_loading)
         loading_row.addWidget(self.retry_loading)
         right_layout.addLayout(loading_row)
+        if os.name == 'nt':
+            right_layout.addWidget(self.table, 1)
+            right_layout.addWidget(self.thumbnail_status)
         splitter.addWidget(right)
         splitter.setStretchFactor(1, 1)
         self.tree_splitter = splitter
@@ -899,6 +904,7 @@ class Pane(QFrame):
         generation = self.generation
         directory, archive, prefix = self.location()
         archive_selection = self.cloud_archive_selections.get(archive)
+        self.message.setToolTip('')
         self.message.setText(self.main.tr_key('loading'))
         if getattr(self, 'listed_location', None) != self.location():
             self.cloud_fallback_timer.stop()
@@ -1039,15 +1045,24 @@ class Pane(QFrame):
             message = str(error) if error else warning or (self.main.tr_key('empty') if not entries else '')
             if isinstance(error, CloudAuthenticationError):
                 message = self.main.tr_key('online_authentication_error')
-            if os.name == 'nt' and error and not self.remote and archive is None:
+            if os.name == 'nt' and error and not profile and archive is None:
                 code = getattr(error, 'winerror', None)
                 german = self.main.language == 'de'
-                if isinstance(error, NotADirectoryError) or code == 267:
-                    message = ('Dieser Pfad führt zu keinem Ordner.' if german else
-                               'This path does not point to a folder.')
-                elif isinstance(error, FileNotFoundError) or code in (2, 3):
-                    message = ('Ordner nicht gefunden. Prüfe den Pfad.' if german else
-                               'Folder not found. Check the path.')
+                if code == 1005:
+                    message = ('Windows erkennt das Dateisystem dieses Laufwerks nicht.' if german else
+                               'Windows does not recognize this drive’s file system.')
+                    self.message.setToolTip(str(error))
+                elif code in (21, 1112, 1117, 1167):
+                    message = ('Laufwerk nicht lesbar. Prüfe die Verbindung und lade erneut.' if german else
+                               'Cannot read the drive. Check its connection, then retry.')
+                    self.message.setToolTip(str(error))
+                elif not self.remote:
+                    if isinstance(error, NotADirectoryError) or code == 267:
+                        message = ('Dieser Pfad führt zu keinem Ordner.' if german else
+                                   'This path does not point to a folder.')
+                    elif isinstance(error, FileNotFoundError) or code in (2, 3):
+                        message = ('Ordner nicht gefunden. Prüfe den Pfad.' if german else
+                                   'Folder not found. Check the path.')
             retry_status = ''
             self.selection_changed()
             if profile and retryable and self.cloud_retry_count < 3 and not cancel.is_set():

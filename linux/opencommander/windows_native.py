@@ -1066,7 +1066,10 @@ def invoke(action='list', identifier='', cancel=None):
                     first = False
             value = json.loads(output)
             if process.returncode or 'error' in value:
-                raise RuntimeError(value.get('error', errors))
+                error = RuntimeError(value.get('error', errors))
+                if action == 'scan' and isinstance(code := value.get('winerror'), int):
+                    error.winerror = code
+                raise error
             return value['locations']
         finally:
             if not completed:
