@@ -1838,7 +1838,8 @@ def test_ftp_archive_open_with_uses_the_selected_local_copy(window, app, monkeyp
     archive_row = next(row for row in range(pane.proxy.rowCount())
                        if pane.entry_at(pane.proxy.index(row, 0)).path == archive)
     pane.table.selectRow(archive_row)
-    monkeypatch.setattr(external_cloud, 'profile_at_path', lambda *_: ({'kind': 'ftp'}, archive.name))
+    profile = {'kind': 'ftp', 'name': 'Test FTP'}
+    monkeypatch.setattr(external_cloud, 'profile_at_path', lambda *_: (profile, archive.name))
     monkeypatch.setattr(windows_mounts, 'ftp_mount_identity', lambda _: None if choice == 'disconnected' else 'fixture')
     saved = []
     invoked = []

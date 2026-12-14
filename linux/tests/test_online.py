@@ -55,6 +55,7 @@ def test_browser_backend_exits_when_windows_owner_is_terminated():
 import os
 import subprocess
 import sys
+sys.path.insert(0, sys.argv[1])
 from opencommander.windows_native import owned_oauth_process
 
 backend = "import time; print('listening', flush=True); time.sleep(15)"
@@ -64,10 +65,13 @@ with owned_oauth_process([sys.executable, '-c', backend], stdout=subprocess.PIPE
     process.wait()
 """
     # The virtual-environment redirector can have a different PID from its Python owner.
-    with subprocess.Popen([sys.executable, '-c', owner_program],
+    source_root = Path(online_ui.__file__).resolve().parents[1]
+    with subprocess.Popen([sys.executable, '-c', owner_program, str(source_root)],
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as launcher:
         try:
-            owner_pid, backend_pid = map(int, launcher.stdout.readline().split())
+            ready = launcher.stdout.readline()
+            assert ready, launcher.communicate(timeout=5)[1]
+            owner_pid, backend_pid = map(int, ready.split())
             with ExitStack() as handles:
                 owner = win32api.OpenProcess(win32con.PROCESS_TERMINATE, False, owner_pid)
                 handles.callback(owner.Close)

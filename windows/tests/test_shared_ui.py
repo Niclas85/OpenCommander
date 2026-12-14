@@ -427,7 +427,7 @@ def test_open_with_saves_verified_local_cloud_copy(window, app, monkeypatch, sce
     window.activate(source_pane)
     source_pane.table.selectRow(0)
 
-    profile = {'kind': 'dropbox'}
+    profile = {'kind': 'dropbox', 'name': 'Test Dropbox'}
     selection = object()
     monkeypatch.setattr(external_cloud, 'profile_at_path',
                         lambda *_: (profile, source.name))
