@@ -1,0 +1,81 @@
+{
+  "case": "REG-XP-097",
+  "source_commit": "fa3c6f8",
+  "stopped_test_build": "ca27e95",
+  "release_exe_sha256": "76eb0c0b21ce60c68686a2f310e7d73666a2ff93db3e318601be83cc37ad48e4",
+  "test_adapter_sha256": "d78e71f33284b6c2cd628144309e945942c2b9910722b55ce3f8ccf2e2288a0a",
+  "test_adapter": "Pauses only before finish_move for the owned test file. Restart and Undo use the unmodified Windows executable.",
+  "phase": "Verify the separate history row after reopening the unmodified Windows package",
+  "originals": {
+    "dropbox": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAAScQ",
+      "sha256": "e8466db50face73b1327a7a8288e06c36b68ff923d35953ccf672a033d19efa0",
+      "bytes": 26624
+    },
+    "drive": {
+      "id": "1LIQUoSAKrIteGX7kvGZv-PP2C7CGzpYy",
+      "sha256": "6e34e2ca53cecaac4ea14cb9f3ba490c14e6d55f99bf84bffc32452054c39f53",
+      "bytes": 40
+    }
+  },
+  "boundary": {
+    "saved_job": "bf8fc307218a4227ab89c85894e66dfa",
+    "saved_operation": "211c905948294ebea86ea6e819ceca02",
+    "published": {
+      "id": "1j2yZFDWN7rjlHvrkFz-WNUS3wDScPy1D",
+      "sha256": "e8466db50face73b1327a7a8288e06c36b68ff923d35953ccf672a033d19efa0",
+      "bytes": 26624
+    },
+    "source_provider_original_intact": true,
+    "verified_before_stopping_test_process": true,
+    "test_process_stopped": true
+  },
+  "resume": {
+    "exact_same_job_and_receipt": true,
+    "published_id_unchanged": true,
+    "public_source_removed": true
+  },
+  "undo": {
+    "both_original_provider_objects_restored": true,
+    "retained_copy": {
+      "id": "1j2yZFDWN7rjlHvrkFz-WNUS3wDScPy1D",
+      "sha256": "e8466db50face73b1327a7a8288e06c36b68ff923d35953ccf672a033d19efa0",
+      "bytes": 26624
+    },
+    "retained_relative_provider_path": ".OpenCommanderUndo-28675f6501d24224941f3bf197feab7d/QA XP097.bin",
+    "undone_history_entry": "211c905948294ebea86ea6e819ceca02",
+    "separate_copy_history_entry": true,
+    "controls_unchanged": true
+  },
+  "persistent_history": {
+    "saved_copy_and_undone_move": true,
+    "duplicate_entries": 0,
+    "native_screenshot": "native-reopened-history.png"
+  },
+  "test_windows_closed": true,
+  "mounts_closed": true,
+  "two_owned_provider_fixtures_removed": true,
+  "original_account_configuration_unchanged": true,
+  "release_zip_sha256": "cd3bb8314ca4b3a32381ab9dc8397aaf0eccc812d53670fbed50fb75dc458150",
+  "component_tests": {
+    "Windows operations and resumable copy": {
+      "passed": 173,
+      "blocked_during_setup": 5,
+      "reason": "WinError 1314 while creating native symlinks, confirmed on the previous build"
+    },
+    "Windows history UI offscreen": {
+      "passed": 5
+    },
+    "Ubuntu operations and resumable copy": {
+      "passed": 119,
+      "skipped": 59
+    }
+  },
+  "screenshots": {
+    "native-reopened-history": "reg-xp-097-windows-dropbox-drive-undo-fa3c6f8-native-reopened-history.png",
+    "english-replay": "reg-xp-097-windows-dropbox-drive-undo-fa3c6f8-english-replay.png",
+    "english-replay-scope": "Same released EXE and record schema, synthetic local replay for English labels",
+    "native-reopened-history-scope": "Native Windows History after restarting with the original live-run journal",
+    "verification": "Visually inspected; both cards and the retained destination are displayed"
+  }
+}
