@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="3.641" timestamp="2026-12-15T00:22:54.497579+01:00" hostname="MINIPC-3D9PL"><testcase classname="linux.tests.test_ui" name="test_compact_history_reveals_focused_control_and_opens_selected_details" time="0.578" /><testcase classname="linux.tests.test_ui" name="test_compact_header_and_location_settings_fit_a_short_screen" time="0.348"><failure message="AssertionError: PySide6.QtCore.QRect(0, 0, 721, 360)&#10;assert False&#10; +  where False = &lt;built-in method contains of PySide6.QtCore.QRect object at 0x7e54ac515e80&gt;(PySide6.QtCore.QRect(0, 0, 721, 360))&#10; +    where &lt;built-in method contains of PySide6.QtCore.QRect object at 0x7e54ac515e80&gt; = PySide6.QtCore.QRect(0, 0, 683, 360).contains&#10; +    and   PySide6.QtCore.QRect(0, 0, 721, 360) = &lt;built-in method frameGeometry of MainWindow object at 0x7e54ac513b00&gt;()&#10; +      where &lt;built-in method frameGeometry of MainWindow object at 0x7e54ac513b00&gt; = &lt;opencommander.ui.MainWindow(0x4767930) at 0x7e54ac513b00&gt;.frameGeometry">tmp_path = PosixPath('/tmp/pytest-of-nikki/pytest-121/test_compact_header_and_locati0')
+app = &lt;PySide6.QtWidgets.QApplication(0x454aaa0) at 0x7e54ac521c80&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7e54af5ca780&gt;
+
+    def test_compact_header_and_location_settings_fit_a_short_screen(tmp_path, app, monkeypatch):
+        from PySide6.QtCore import QRect
+        from PySide6.QtGui import QScreen
+
+        work_area = QRect(0, 0, 683, 360)
+        monkeypatch.setattr(QScreen, 'availableGeometry', lambda screen: work_area)
+        window = MainWindow(tmp_path / 'state', tmp_path, tmp_path)
+        try:
+            window.show()
+            app.processEvents()
+&gt;           assert work_area.contains(window.frameGeometry()), window.frameGeometry()
+E           AssertionError: PySide6.QtCore.QRect(0, 0, 721, 360)
+E           assert False
+E            +  where False = &lt;built-in method contains of PySide6.QtCore.QRect object at 0x7e54ac515e80&gt;(PySide6.QtCore.QRect(0, 0, 721, 360))
+E            +    where &lt;built-in method contains of PySide6.QtCore.QRect object at 0x7e54ac515e80&gt; = PySide6.QtCore.QRect(0, 0, 683, 360).contains
+E            +    and   PySide6.QtCore.QRect(0, 0, 721, 360) = &lt;built-in method frameGeometry of MainWindow object at 0x7e54ac513b00&gt;()
+E            +      where &lt;built-in method frameGeometry of MainWindow object at 0x7e54ac513b00&gt; = &lt;opencommander.ui.MainWindow(0x4767930) at 0x7e54ac513b00&gt;.frameGeometry
+
+linux/tests/test_ui.py:1648: AssertionError</failure></testcase><testcase classname="linux.tests.test_ui" name="test_folder_tree_wider_unelided_and_width_persisted" time="0.373" /></testsuite></testsuites>

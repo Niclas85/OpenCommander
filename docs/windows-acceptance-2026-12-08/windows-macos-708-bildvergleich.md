@@ -869,3 +869,11 @@ Die leere Windows-Meldungszeile oberhalb der Dateiliste aus 7102454 ist bei erfo
 | Übertragungen | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/transfers-de-dark-1.5.png) |
 | Historie | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/history-en-light-1.png) |
 | Hilfe | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/help-de-dark-1.png) |
+
+## Ordnerbaum, Dateispalten und Trennleisten in Windows 3e581f2
+
+Im nativen Vergleich bei 100 Prozent rückte der Beginn der Dateiliste relativ zur Überschrift des Ordnerbaums von 274 auf 187 Bildpunkte. Die Datumsspalte war im Standardfenster danach links und rechts sichtbar. Bei dem kleinen Fenster unter 150 Prozent bleiben die Spalten abhängig von der verfügbaren Breite. Der Windows-Trenner ist sichtbar, färbt sich beim Überfahren und lässt sich mit der Maus greifen. Beide individuell eingestellten Breiten waren nach Neustart bei 100 und 150 Prozent identisch. Der Nachtest erfolgte in einem getrennten App-Profil im vorhandenen Windows-Konto. START-07 bleibt für das separate Windows-Benutzerkonto offen. [Prüfbeleg](../evidence/windows-goal-local/windows-macos-tree-width-3e581f2.json)
+
+Sieben gezielte Windows-Prüfungen bestanden. Unter WSL waren vor und nach der Änderung zwei Prüfungen erfolgreich. Der bereits vorhandene Offscreen-Test für ein 683 × 360 Pixel grosses Linux-Fenster ergab in beiden Revisionen 721 × 360 Pixel. [Windows-Tests](../evidence/windows-goal-local/windows-macos-tree-width-3e581f2-windows.xml) · [Linux vorher](../evidence/windows-goal-local/windows-macos-tree-width-3e581f2-linux_before.xml) · [Linux nachher](../evidence/windows-goal-local/windows-macos-tree-width-3e581f2-linux.xml)
+
+[Hell bei 100 %](../../build/qa-windows-tree-width-v5/windows-screenshots/main-en-light-1.png) · [Dunkel bei 150 %](../../build/qa-windows-tree-width-v5/windows-screenshots/main-de-dark-1.5.png) · [Kleines Fenster bei 150 %](../../build/qa-windows-tree-width-v5/windows-screenshots/main-en-light-1.5-small.png) · [Prüfsummen der Aufnahmen](../../build/qa-windows-tree-width-v5/windows-screenshots/captures.json)

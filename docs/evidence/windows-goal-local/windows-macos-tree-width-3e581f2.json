@@ -1,0 +1,169 @@
+{
+  "case": "START-07",
+  "native_package": true,
+  "runs": [
+    {
+      "scale": "1",
+      "package": "v4",
+      "exe_sha256": "9672009bfd0f1ea683ae741939507aec4927b0524d3b9f0202c93e9ea2f578cb",
+      "initial_tree_heading_span_px": [
+        274,
+        274
+      ],
+      "visible_secondary_column_headers": [
+        "Size",
+        "Size"
+      ],
+      "own_window_closed": true
+    },
+    {
+      "scale": "1",
+      "package": "v6",
+      "exe_sha256": "3ac4839eb1d05400390805dec9b05f0bc3cd6f8cc55d3a7803e1f763c2d56a5b",
+      "initial_tree_heading_span_px": [
+        187,
+        187
+      ],
+      "visible_secondary_column_headers": [
+        "Size",
+        "Modified",
+        "Size",
+        "Modified"
+      ],
+      "dragged_tree_heading_span_px": [
+        128,
+        242
+      ],
+      "saved_tree_sizes": [
+        "121, 557",
+        "235, 442"
+      ],
+      "restored_tree_heading_span_px": [
+        128,
+        242
+      ],
+      "per_pane_widths_restored": true,
+      "own_window_closed": true
+    },
+    {
+      "scale": "1.5",
+      "package": "v4",
+      "exe_sha256": "9672009bfd0f1ea683ae741939507aec4927b0524d3b9f0202c93e9ea2f578cb",
+      "initial_tree_heading_span_px": [
+        411,
+        411
+      ],
+      "visible_secondary_column_headers": [],
+      "own_window_closed": true
+    },
+    {
+      "scale": "1.5",
+      "package": "v6",
+      "exe_sha256": "3ac4839eb1d05400390805dec9b05f0bc3cd6f8cc55d3a7803e1f763c2d56a5b",
+      "initial_tree_heading_span_px": [
+        281,
+        281
+      ],
+      "visible_secondary_column_headers": [],
+      "dragged_tree_heading_span_px": [
+        192,
+        362
+      ],
+      "saved_tree_sizes": [
+        "121, 318",
+        "234, 204"
+      ],
+      "restored_tree_heading_span_px": [
+        192,
+        362
+      ],
+      "per_pane_widths_restored": true,
+      "own_window_closed": true
+    }
+  ],
+  "product_commit": "3e581f2",
+  "package_zip_sha256": "70d0561a3fe211ebff428148f771e5fa4830d458923040466bcae21c13884102",
+  "screenshot_manifest": {
+    "commit": "3e581f2",
+    "exact_executable_sha256": "3ac4839eb1d05400390805dec9b05f0bc3cd6f8cc55d3a7803e1f763c2d56a5b",
+    "views": {
+      "main-en-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "303cbdd3a2fef23946dcc145d1ae0e1885778bac2902a0b76421641e51b2b27c"
+      },
+      "main-de-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "faa72187b73d9a61d708179e35dc1f14cfe3aded1927322a862971eeff6480fb"
+      },
+      "main-en-light-1.5-small": {
+        "viewport_pixels": [
+          1197,
+          780
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "35b32b5422cf038cfe8f86c3595d588c54a88226960b15d50e6a97040ead9f0e"
+      },
+      "main-de-dark-1-small": {
+        "viewport_pixels": [
+          925,
+          520
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "2d81f4782dcecdf55207bc5d34079a815d1e44671d940141dc24d4ec6779964e"
+      }
+    }
+  },
+  "targeted_tests": {
+    "windows": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "7",
+      "time": "24.321",
+      "timestamp": "2026-12-15T00:22:54.719620+01:00",
+      "hostname": "MINIPC-3D9PL"
+    },
+    "linux": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "1",
+      "skipped": "0",
+      "tests": "3",
+      "time": "3.641",
+      "timestamp": "2026-12-15T00:22:54.497579+01:00",
+      "hostname": "MINIPC-3D9PL"
+    },
+    "linux_before": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "1",
+      "skipped": "0",
+      "tests": "3",
+      "time": "9.639",
+      "timestamp": "2026-12-15T00:19:29.671260+01:00",
+      "hostname": "MINIPC-3D9PL"
+    }
+  },
+  "untreated_baseline_linux_test": "test_compact_header_and_location_settings_fit_a_short_screen, offscreen rectangle exceeds 683 px in both revisions"
+}
