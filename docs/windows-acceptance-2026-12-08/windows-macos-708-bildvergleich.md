@@ -35,7 +35,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 128 bestandene und 30 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 30 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 165 | 0 | 8 | 46 | 80 | 1 |
+| 300 historische Mac-Regressionen unter Windows | 165 | 0 | 8 | 47 | 79 | 1 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -824,3 +824,9 @@ Der Testadapter hielt die Rückmeldung unmittelbar nach der Ordnererstellung an.
 Für den Nachtest erzeugte 9d09cd3 einen alten Windows-Auftrag und unterbrach den Testprozess nach der Dropbox-Bestätigung für einen Unterordner. Zu diesem Zeitpunkt war die erste Datei mit SHA-256 und Anbieter-ID bestätigt. Die zweite Datei fehlte. 273bfd4 stoppte den erneut geöffneten Auftrag am veränderten Zwischenordner. c6804ec wartete auf «Fortsetzen» und erledigte den ursprünglichen Auftrag. Der unterbrochene Ordner blieb mit seiner Kontrolldatei separat erhalten. Die Beobachtung der gestarteten Upload-Prozesse erfasste nur die zweite Datei. Unabhängige Dropbox-Abrufe prüften die IDs, Revisionen und Inhalte. Beim Verschieben des übergeordneten Ordners protokollierte Dropbox zusätzliche Revisionen bei gleichbleibenden Anbieter-IDs und unverändertem Dateiinhalt. «Rückgängig» in einem weiteren App-Prozess erhielt die unabhängige Kontrolldatei und beide fertig kopierten Dateien. Die Testfenster wurden geschlossen. Der vollständige D2-Test in der separaten Windows-Test-VM bleibt offen.
 
 [Prüfbeleg](../evidence/windows-goal-local/reg-cloud-17-windows-legacy-dropbox-c6804ec.json) · [Dropbox-API für Dateirevisionen](https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/files/list-revisions)
+
+## Dropbox-Ordnerdownload mit Neustart (c6804ec)
+
+Die entpackte Windows-App lud einen Dropbox-Ordner mit einer Unicode-Datei, einer leeren Datei und einem leeren Unterordner herunter. Ein zweiter Lauf schloss die App regulär, nachdem 1 MiB der zweiten Datei im Arbeitsordner lag. Der Neustart stellte denselben Auftrag pausiert wieder her. Vor «Fortsetzen» wurden keine Dateiinhalte vom Anbieter gelesen. Die lokale Datei-ID der bereits bestätigten leeren Datei blieb erhalten. Beide Läufe lieferten einen Kopiereintrag und identische SHA-256-Werte. «Rückgängig» in einem neuen App-Prozess entfernte nur die lokale Kopie. Dropbox-IDs, Anbieterinhalte und die unabhängige lokale Kontrolldatei blieben unverändert. Der gezielte Prozessabbruch nach dem lokalen Kopierbeleg bleibt für die separate Windows-Test-VM offen.
+
+[Prüfbeleg](../evidence/windows-goal-local/reg-cloud-08-windows-dropbox-folder-c6804ec.json) · [Normaler Download](../evidence/windows-goal-local/reg-cloud-08-windows-dropbox-folder-c6804ec-regular-finished.png) · [Pausierter Auftrag nach Neustart](../evidence/windows-goal-local/reg-cloud-08-windows-dropbox-folder-c6804ec-resume-paused-after-reopen.png)

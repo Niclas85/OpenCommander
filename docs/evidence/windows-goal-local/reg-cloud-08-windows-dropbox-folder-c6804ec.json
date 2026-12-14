@@ -1,0 +1,241 @@
+{
+  "case": "REG-CLOUD-08",
+  "status": "partial",
+  "expected": "Download a Dropbox tree with a Unicode text file, an empty file and an empty nested directory. Keep one copy receipt, and Undo only the local copy.",
+  "native_tests": {
+    "regular": {
+      "case": "REG-CLOUD-08",
+      "provider": "dropbox",
+      "package": {
+        "commit": "c6804ec",
+        "files": 683,
+        "zip_sha256": "d1b4fd6b621a0e33b5b85d12e8de8c6be4ed1563b8aa69be773235347896396e",
+        "zip_bytes": 115537886,
+        "exe_sha256": "237ba5387105ce66419c6b2dfbf4460a3bf9a4e1faacc87bcf86d2af1a9f2fb3",
+        "manifest_sha256": "432aa02a707ffdaf68f3a5db8fd7a72dafada997337f0ad0f7f500633c15a9e8"
+      },
+      "mode": "regular",
+      "source_fixture_sha256": {
+        "Empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "Unterordner/Grüße.txt": "6a4c0dcd3910f6c3b1bb6c7a2dfc42ffa3a3c4ff5623483d375870ef523443ca"
+      },
+      "fixture_bytes": {
+        "Empty.txt": 0,
+        "Unterordner/Grüße.txt": 42
+      },
+      "final_local_sha256": {
+        "Empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "Unterordner/Grüße.txt": "6a4c0dcd3910f6c3b1bb6c7a2dfc42ffa3a3c4ff5623483d375870ef523443ca"
+      },
+      "local_sizes": {
+        "Empty.txt": 0,
+        "Unterordner/Grüße.txt": 42
+      },
+      "mount_read_events": {
+        "Empty.txt": 5,
+        "Unterordner/Grüße.txt": 17
+      },
+      "first_verified_after_publish": {
+        "ntfs_file_id": 1688849863007784,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exactly_one_history_record": true,
+      "provider_before": {
+        "Empty.txt": [
+          0,
+          "id:J1oNGf9ZC-8AAAAAAAARaA",
+          "2026-12-14T12:04:58Z",
+          {
+            "dropbox": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "Unterordner": [
+          -1,
+          "id:J1oNGf9ZC-8AAAAAAAARZw",
+          "2000-01-01T00:00:00Z",
+          {}
+        ],
+        "Unterordner/Grüße.txt": [
+          42,
+          "id:J1oNGf9ZC-8AAAAAAAARaQ",
+          "2026-12-14T12:04:58Z",
+          {
+            "dropbox": "1ca01cce68ae52efab21a296ee82d35d16bd8ac8e49134165d16d92f76203e7c"
+          }
+        ],
+        "Unterordner/Leer": [
+          -1,
+          "id:J1oNGf9ZC-8AAAAAAAARZQ",
+          "2000-01-01T00:00:00Z",
+          {}
+        ]
+      },
+      "empty_subfolder_preserved": true,
+      "undo_removed_only_our_local_copy_and_provider_unchanged": true,
+      "provider_after_undo": {
+        "Empty.txt": [
+          0,
+          "id:J1oNGf9ZC-8AAAAAAAARaA",
+          "2026-12-14T12:04:58Z",
+          {
+            "dropbox": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "Unterordner": [
+          -1,
+          "id:J1oNGf9ZC-8AAAAAAAARZw",
+          "2000-01-01T00:00:00Z",
+          {}
+        ],
+        "Unterordner/Grüße.txt": [
+          42,
+          "id:J1oNGf9ZC-8AAAAAAAARaQ",
+          "2026-12-14T12:04:58Z",
+          {
+            "dropbox": "1ca01cce68ae52efab21a296ee82d35d16bd8ac8e49134165d16d92f76203e7c"
+          }
+        ],
+        "Unterordner/Leer": [
+          -1,
+          "id:J1oNGf9ZC-8AAAAAAAARZQ",
+          "2000-01-01T00:00:00Z",
+          {}
+        ]
+      },
+      "test_windows_closed": true,
+      "provider_fixtures_removed": true,
+      "original_config_unchanged": true
+    },
+    "resume": {
+      "case": "REG-CLOUD-08",
+      "provider": "dropbox",
+      "package": {
+        "commit": "c6804ec",
+        "files": 683,
+        "zip_sha256": "d1b4fd6b621a0e33b5b85d12e8de8c6be4ed1563b8aa69be773235347896396e",
+        "zip_bytes": 115537886,
+        "exe_sha256": "237ba5387105ce66419c6b2dfbf4460a3bf9a4e1faacc87bcf86d2af1a9f2fb3",
+        "manifest_sha256": "432aa02a707ffdaf68f3a5db8fd7a72dafada997337f0ad0f7f500633c15a9e8"
+      },
+      "mode": "resume",
+      "source_fixture_sha256": {
+        "Empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "Unterordner/Grüße.txt": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938"
+      },
+      "fixture_bytes": {
+        "Empty.txt": 0,
+        "Unterordner/Grüße.txt": 2097152
+      },
+      "provider_folder_fingerprint_saved": true,
+      "job_id": "82febc934a4f4a5ba14f9aa707f99811",
+      "second_file_bytes_when_close_requested": 1048576,
+      "first_verified_before_close": {
+        "ntfs_file_id": 1970324839718484,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "same_job_paused_on_close": true,
+      "no_cloud_file_content_reads_before_resume": true,
+      "final_local_sha256": {
+        "Empty.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "Unterordner/Grüße.txt": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938"
+      },
+      "local_sizes": {
+        "Empty.txt": 0,
+        "Unterordner/Grüße.txt": 2097152
+      },
+      "mount_read_events": {
+        "Empty.txt": 0,
+        "Unterordner/Grüße.txt": 24
+      },
+      "first_verified_after_publish": {
+        "ntfs_file_id": 1970324839718484,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exactly_one_history_record": true,
+      "provider_before": {
+        "Empty.txt": [
+          0,
+          "id:J1oNGf9ZC-8AAAAAAAARbg",
+          "2026-12-14T12:06:18Z",
+          {
+            "dropbox": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "Unterordner": [
+          -1,
+          "id:J1oNGf9ZC-8AAAAAAAARbQ",
+          "2000-01-01T00:00:00Z",
+          {}
+        ],
+        "Unterordner/Grüße.txt": [
+          2097152,
+          "id:J1oNGf9ZC-8AAAAAAAARbw",
+          "2026-12-14T12:06:18Z",
+          {
+            "dropbox": "6f512a0ffaf6358eb62fe0e81a782397ac4b2a73e140ccc86004f184ec6a344d"
+          }
+        ],
+        "Unterordner/Leer": [
+          -1,
+          "id:J1oNGf9ZC-8AAAAAAAARaw",
+          "2000-01-01T00:00:00Z",
+          {}
+        ]
+      },
+      "empty_subfolder_preserved": true,
+      "only_second_file_read_on_resume": true,
+      "undo_removed_only_our_local_copy_and_provider_unchanged": true,
+      "provider_after_undo": {
+        "Empty.txt": [
+          0,
+          "id:J1oNGf9ZC-8AAAAAAAARbg",
+          "2026-12-14T12:06:18Z",
+          {
+            "dropbox": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "Unterordner": [
+          -1,
+          "id:J1oNGf9ZC-8AAAAAAAARbQ",
+          "2000-01-01T00:00:00Z",
+          {}
+        ],
+        "Unterordner/Grüße.txt": [
+          2097152,
+          "id:J1oNGf9ZC-8AAAAAAAARbw",
+          "2026-12-14T12:06:18Z",
+          {
+            "dropbox": "6f512a0ffaf6358eb62fe0e81a782397ac4b2a73e140ccc86004f184ec6a344d"
+          }
+        ],
+        "Unterordner/Leer": [
+          -1,
+          "id:J1oNGf9ZC-8AAAAAAAARaw",
+          "2000-01-01T00:00:00Z",
+          {}
+        ]
+      },
+      "test_windows_closed": true,
+      "provider_fixtures_removed": true,
+      "original_config_unchanged": true
+    }
+  },
+  "screenshots": {
+    "regular-finished": {
+      "file": "reg-cloud-08-windows-dropbox-folder-c6804ec-regular-finished.png",
+      "sha256": "c7842689b45c871cce8a5fe72994216b627e86c2ee922002ba8a5f066e62af26",
+      "original_sha256": "f97ce88ba6e8b178fe80a8c569437568a03209ad8122a26f1f0fae700f237dd1"
+    },
+    "resume-paused-after-reopen": {
+      "file": "reg-cloud-08-windows-dropbox-folder-c6804ec-resume-paused-after-reopen.png",
+      "sha256": "224f143b44bbd87125df84965147a5aae6be89931af96729c0d9facf94ea631f",
+      "original_sha256": "e977744f2c27fe75ea2ba253b81cea365df4ee7bc5f269f2ab7a3448578c06f4"
+    },
+    "resume-finished": {
+      "file": "reg-cloud-08-windows-dropbox-folder-c6804ec-resume-finished.png",
+      "sha256": "c4499fba58be7efa0b0327408127cb03699925749c6f23084e2e3f9b88d29eb0",
+      "original_sha256": "4e07060ad64c065edb266931a6993c21085dc89ef16156bae35ccd49ed590d68"
+    }
+  },
+  "remaining": "The checklist requires a separate Windows test VM, a targeted termination after the local copy receipt and before finalization, and an adapter for that exact timing. This run instead verifies the regular process and graceful close while the second file is still in flight."
+}
