@@ -1,0 +1,96 @@
+{
+  "saved_history_sha256": "af2567fefb51477a814cf17fd2a37da31c84ceb3dcc1849d42edc8be5ba06462",
+  "windows_frozen_views": {
+    "v9-en-1": {
+      "png": "build/qa-device05-windows-raw-image-d05a59e/history-v10-captures/v9-en-1.png",
+      "png_sha256": "dc97e1df400eb03684545c185c529706d08b93b74adb4ccc387e6da0414f1103",
+      "png_size": [
+        807,
+        520
+      ],
+      "exe_sha256": "d1b75675a87e2a001e367a4d78e427491f9296abdac201f59d2075e5af9293bd",
+      "language": "en",
+      "scale": "1",
+      "dark": false,
+      "visible_reason": false,
+      "status": "Vorheriger Fehler reproduziert"
+    },
+    "v10-en-1": {
+      "png": "build/qa-device05-windows-raw-image-d05a59e/history-v10-captures/v10-en-1.png",
+      "png_sha256": "499689531ffea713cbb7ef26fb1c467a0bbeb9b6199b610496d3533d5218990d",
+      "png_size": [
+        807,
+        520
+      ],
+      "exe_sha256": "70147fd9701c83ea96dfbbc01865b04cf8cb809fdf1d95e5602890356bdb81dc",
+      "language": "en",
+      "scale": "1",
+      "dark": false,
+      "visible_reason": true,
+      "status": "Bestanden"
+    },
+    "v9-de-1.5": {
+      "png": "build/qa-device05-windows-raw-image-d05a59e/history-v10-captures/v9-de-1.5.png",
+      "png_sha256": "9723124db240d5d020582933b1c7592e25c2f97e2d5256ab299f83f5dd383ce3",
+      "png_size": [
+        1365,
+        780
+      ],
+      "exe_sha256": "d1b75675a87e2a001e367a4d78e427491f9296abdac201f59d2075e5af9293bd",
+      "language": "de",
+      "scale": "1.5",
+      "dark": true,
+      "visible_reason": false,
+      "status": "Vorheriger Fehler reproduziert"
+    },
+    "v10-de-1.5": {
+      "png": "build/qa-device05-windows-raw-image-d05a59e/history-v10-captures/v10-de-1.5.png",
+      "png_sha256": "9556de91ebc27b5c02da2ccbff91eb3254889e19b56b51423684498eabe5768a",
+      "png_size": [
+        1365,
+        780
+      ],
+      "exe_sha256": "70147fd9701c83ea96dfbbc01865b04cf8cb809fdf1d95e5602890356bdb81dc",
+      "language": "de",
+      "scale": "1.5",
+      "dark": true,
+      "visible_reason": true,
+      "status": "Bestanden"
+    }
+  },
+  "product_commit": "2e54c82",
+  "baseline_commit": "7ddfc34",
+  "version": "Windows 0.3.25rc13 x64",
+  "cases": [
+    "REG-HISTORY-01",
+    "TRASH-08",
+    "PROP-08"
+  ],
+  "goal": "Die kompakte Windows-Historie zeigt die gespeicherte Ursache für gestopptes Rückgängig.",
+  "saved_conflict": "destination_changed",
+  "test_windows_closed": true,
+  "package": {
+    "kind": "portable directory",
+    "verified_files": 749,
+    "path": "build/qa-device05-windows-raw-image-d05a59e/fixed-package-v10/unpacked/OpenCommander",
+    "archive": "local disk ran out of space; incomplete ZIP removed"
+  },
+  "component_tests": {
+    "windows": {
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "log": "build/qa-device05-windows-raw-image-d05a59e/history-v10-windows.xml",
+      "sha256": "6e7d52d6e985f7fe952f1165ca288044e9a84c8a37ed5cfb3e19d2ff42a22325"
+    },
+    "linux": {
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 2,
+      "log": "build/qa-device05-windows-raw-image-d05a59e/history-v10-linux.xml",
+      "sha256": "744705db12442dc99454c8c0b3cf15de7ad84f5a76bc3d2ba11b7df9de7f25c9"
+    }
+  }
+}

@@ -28,6 +28,8 @@ Im aktuellen Windows-Hauptfenster richtet sich die Datumsspalte nach der Breite 
 
 Qt wurde bei 100, 150 und 200 % geprüft. Bei 200 % im kleinen Fenster lassen sich Werkzeugleiste und Orte horizontal scrollen. [Kleines Windows-Fenster bei 200 %](../../build/qa-smb-proof-package-4f0e047/windows-screenshots/main-en-dark-2-small.png)
 
+Der aktuell geprüfte entpackte Windows-Build 0.3.25rc13 x64 aus 2e54c82 zeigt den gespeicherten Rückgängig-Konflikt direkt auf der kompakten Historienkarte. Die vorherige EXE zeigte bei derselben Historie nur den Stoppstatus. Der Grund ist bei 100 Prozent auf Englisch/Hell und bei 150 Prozent auf Deutsch/Dunkel vollständig lesbar. Alle 749 Dateien der portablen Fassung wurden geprüft. Eine ZIP-Datei konnte auf C: wegen fehlenden Speicherplatzes nicht fertiggestellt werden. [Entpackte Windows-EXE](../../build/qa-device05-windows-raw-image-d05a59e/fixed-package-v10/unpacked/OpenCommander/OpenCommander.exe) · [Prüfprotokoll mit SHA-256](../evidence/windows-goal-local/windows-history-compact-conflict-2e54c82.json) · [Deutsch/Dunkel, 150 Prozent](../../build/qa-device05-windows-raw-image-d05a59e/history-v10-captures/v10-de-1.5.png) · [Englisch/Hell, 100 Prozent](../../build/qa-device05-windows-raw-image-d05a59e/history-v10-captures/v10-en-1.png)
+
 ## Abnahme und offene Varianten
 
 Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-Pakete. 128 Fälle sind bestanden und 30 teilweise belegt. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
