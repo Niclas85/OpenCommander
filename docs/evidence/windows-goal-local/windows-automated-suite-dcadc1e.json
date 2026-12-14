@@ -1,0 +1,68 @@
+{
+  "product_commit": "dcadc1e",
+  "suite": "windows/tests",
+  "test_scope": "Windows source suite, offscreen",
+  "results": {
+    "windows-full": {
+      "tests": 1125,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 14,
+      "passed": 1110
+    },
+    "removal-ten": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 10
+    },
+    "removal-held-baseline": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 0
+    },
+    "removal-held-fixed": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 1
+    },
+    "removal-held-linux": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 1
+    },
+    "linux-preview": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 4
+    }
+  },
+  "failure": {
+    "test": "test_independent_removal_runs_during_copy_and_preserves_worker_state",
+    "stage": "copying",
+    "copy_bytes": 0,
+    "diagnosis": "The fixture's release event timed out after five seconds before any real copy I/O.",
+    "journal_state": "blocked",
+    "reproduced_journal_elapsed_seconds": 5.48399999999674,
+    "controlled_qt_inspection_delay_seconds": 5.3,
+    "correction_scope": "Test fixture only. The test always releases the copy from finally, including setup failures."
+  },
+  "audio_close_and_parallel_gui_heartbeat": "Both passed in the completed suite.",
+  "junit": {
+    "windows-full": "build/qa-media-preview-retry-dcadc1e/windows-suite/windows-full.xml",
+    "removal-ten": "build/qa-media-preview-retry-dcadc1e/windows-suite/removal-ten.xml",
+    "removal-held-baseline": "build/qa-media-preview-retry-dcadc1e/windows-suite/removal-held-baseline.xml",
+    "removal-held-fixed": "build/qa-media-preview-retry-dcadc1e/windows-suite/removal-held-fixed.xml",
+    "removal-held-linux": "build/qa-media-preview-retry-dcadc1e/windows-suite/removal-held-linux.xml",
+    "linux-preview": "build/qa-media-preview-retry-dcadc1e/windows-suite/linux-preview.xml"
+  }
+}

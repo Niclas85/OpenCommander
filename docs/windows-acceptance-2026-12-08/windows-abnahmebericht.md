@@ -1157,3 +1157,7 @@ Die Windows-App zeigt wie macOS Build 708 nach einem unterbrochenen Vorschau-Dow
 ### Unterbrochener Windows-Gesamtlauf ebcd4ae
 
 Der Lauf wurde nach einem Stillstand abgebrochen. Die Stackprobe zeigte den Hauptthread im Aufruf QMediaPlayer.stop() beim Schliessen der Audiovorschau im Offscreen-Test. Der letzte sichtbare Fortschritt war 57 Prozent. Es liegt kein finaler JUnit-Bericht vor. [Diagnose](../evidence/windows-goal-local/windows-automated-suite-ebcd4ae-interrupted.json)
+
+### Automatisierter Windows-Gesamtlauf dcadc1e
+
+1’110 Tests bestanden, 14 wurden übersprungen und ein Test schlug fehl. Die Audiovorschau liess sich im erneuten Lauf schliessen. Der Qt-Parallelitätstest blieb unter der 500-ms-Grenze. Bei der Prüfung einer unabhängigen Löschaktion während einer Kopie zeigte das Transferjournal, dass die künstliche Fünf-Sekunden-Frist der Test-Kopiersperre vor dem ersten Byte ablief. Zehn isolierte Wiederholungen ohne Verzögerung bestanden. Eine gezielte Verzögerung von 5,3 Sekunden reproduzierte den Fehler mit der alten Testsperre. Die korrigierte Testsperre wird beim Verlassen des Prüfblocks freigegeben. Derselbe verzögerte Nachtest bestand unter Windows und Linux. Das geprüfte Produktpaket war von dieser Testkorrektur unberührt. Vier gezielte Linux-Tests zur Vorschau bestanden ebenfalls. [Auswertung und JUnit-Pfade](../evidence/windows-goal-local/windows-automated-suite-dcadc1e.json)

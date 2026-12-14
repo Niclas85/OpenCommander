@@ -4619,13 +4619,14 @@ def test_independent_removal_runs_during_copy_and_preserves_worker_state(window,
     def copying(engine, src, dst):
         if src == file:
             entered.set()
-            assert release.wait(5)
+            # Keep the real copy paused until the test has checked the concurrent removal.
+            release.wait()
         return original(engine, src, dst)
     monkeypatch.setattr(FileEngine, 'copy_file', copying)
     window.cloud_listings = CloudListings()
-    window.transfer(paths=[file], directory=target.directory)
-    wait(app, entered.is_set)
     try:
+        window.transfer(paths=[file], directory=target.directory)
+        wait(app, entered.is_set)
         window.run_trash([removed])
         wait(app, lambda: not window.transfers.generic_running)
         assert not removed.exists()
