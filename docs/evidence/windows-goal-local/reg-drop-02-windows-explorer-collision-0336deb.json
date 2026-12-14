@@ -1,0 +1,725 @@
+{
+  "cases": [
+    "REG-DROP-02",
+    "REG-DROP-03",
+    "FILE-03",
+    "ARCH-04"
+  ],
+  "status": "partial, Explorer conflict actions and subsequent closure passed",
+  "build": "Windows 0.3.25rc13 x64",
+  "package": {
+    "commit": "0336deb",
+    "files": 683,
+    "zip_sha256": "f026ee56b515856cc693b878284d2c8c1821b75a7516def1e61c5f5ffa3b5c3b",
+    "zip_bytes": 115524601,
+    "exe_sha256": "26dc7f420b8909615f35abdd7f64ec364a5ba57216cc940f1329cefb50bb3b79",
+    "manifest_sha256": "09bcfc784ee5e380d206352b830cb35d9caca3d6d7341b8a29a9287836c82c2a"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "baseline": {
+    "clean": {
+      "case": "REG-DROP-02",
+      "product_commit": "c140df9",
+      "exe_sha256": "7fd023e6abb18aaaa66359223a7cbc81f198f2b9812b401ee3101502672ce3b5",
+      "scenario": "clean-check",
+      "existing_shell_queue_before": [
+        "12 unterbrochene Aktionen"
+      ],
+      "archive_sha256": "2bf2d18f144e82193d61026af1f55157384ffa0401be010d89d0be3821feb100",
+      "existing_target_sha256": "fc012e71c4dc1bea7b899f2a2cd550a7861a57061c52c85502899f8dd9fb9481",
+      "archived_test_member_sha256": "4546261987c257c8351787760d4301db887cec3cadcb7d88d81e45ca41a22661",
+      "operations": [],
+      "target_content_sha256": "4546261987c257c8351787760d4301db887cec3cadcb7d88d81e45ca41a22661",
+      "close_after_resolution": {
+        "reason": "normal close after the Explorer decision",
+        "closed": true,
+        "seconds": 1.99
+      },
+      "passed": true,
+      "test_windows_closed": true,
+      "source_archive_unchanged": true,
+      "existing_shell_queue_after": [
+        "12 unterbrochene Aktionen"
+      ],
+      "screenshots": {
+        "drop-clean.png": "8329bfebe26938eee23b690a997c6cc0a0996e6c75a3896fe73e743c98f98e3c"
+      }
+    },
+    "choices": {
+      "case": "REG-DROP-02",
+      "product_commit": "c140df9",
+      "exe_sha256": "7fd023e6abb18aaaa66359223a7cbc81f198f2b9812b401ee3101502672ce3b5",
+      "scenario": "skip-replace",
+      "existing_shell_queue_before": [
+        "12 unterbrochene Aktionen"
+      ],
+      "archive_sha256": "115eec4a991e63247550644ce13094ab068f1a16428e9425ae79b4f8db3cf0fa",
+      "existing_target_sha256": "a20d44b1d221a54b13b63cbea78ab69bcd033a7f66f0a45e52a2ff4e830ba74a",
+      "archived_test_member_sha256": "4546261987c257c8351787760d4301db887cec3cadcb7d88d81e45ca41a22661",
+      "operations": [
+        {
+          "choice": "skip",
+          "scoped_group": "Ein Element wird von export-9aafd2b2def943c08a43adbb704158a1 nach Explorer-ZIP-QA-23484d4d kopiert – Unterbrochen - 0% abgeschlossen",
+          "target_before_choice_sha256": "a20d44b1d221a54b13b63cbea78ab69bcd033a7f66f0a45e52a2ff4e830ba74a",
+          "action": {
+            "action": "invoked",
+            "button": "Diese Datei überspringen",
+            "label": "Ein Element wird von export-9aafd2b2def943c08a43adbb704158a1 nach Explorer-ZIP-QA-23484d4d kopiert – Unterbrochen - 0% abgeschlossen"
+          },
+          "original_or_replacement_sha256": "a20d44b1d221a54b13b63cbea78ab69bcd033a7f66f0a45e52a2ff4e830ba74a"
+        },
+        {
+          "choice": "replace",
+          "scoped_group": "Ein Element wird von export-b2d9dce4951d42128482f9c5634bfac7 nach Explorer-ZIP-QA-23484d4d kopiert – Unterbrochen - 0% abgeschlossen",
+          "target_before_choice_sha256": "a20d44b1d221a54b13b63cbea78ab69bcd033a7f66f0a45e52a2ff4e830ba74a",
+          "action": {
+            "label": "Ein Element wird von export-b2d9dce4951d42128482f9c5634bfac7 nach Explorer-ZIP-QA-23484d4d kopiert – Unterbrochen - 0% abgeschlossen",
+            "action": "invoked",
+            "button": "Datei im Ziel ersetzen"
+          },
+          "original_or_replacement_sha256": "4546261987c257c8351787760d4301db887cec3cadcb7d88d81e45ca41a22661"
+        }
+      ],
+      "scoped_shell_observations": [
+        {
+          "class": "OperationStatusWindow",
+          "title": "13 unterbrochene Aktionen",
+          "body": [
+            {
+              "name": "3 Elemente werden [previous operation] – Unterbrochen - 60% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "4 Elemente werden [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Ein Element wird von export-b2d9dce4951d42128482f9c5634bfac7 nach Explorer-ZIP-QA-23484d4d kopiert – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Explorer-ZIP-QA-23484d4d",
+              "type": "ControlType.Hyperlink",
+              "visible": true
+            },
+            {
+              "name": "Im Ziel ist bereits eine Datei mit dem Namen \"ZIP-Kollision-23484d4d.txt\" vorhanden.",
+              "type": "ControlType.Text",
+              "visible": true
+            }
+          ]
+        }
+      ],
+      "close_after_resolution": {
+        "reason": "normal close after the Explorer decision",
+        "closed": true,
+        "seconds": 0.17
+      },
+      "passed": true,
+      "test_windows_closed": true,
+      "source_archive_unchanged": true,
+      "existing_shell_queue_after": [
+        "12 unterbrochene Aktionen"
+      ],
+      "screenshots": {
+        "drop-replace.png": "bc265443ca51785767c1cf716e81fc9f2df8070d04c9f524255748f8f4a9156f",
+        "drop-skip.png": "bcebc33d77a0d758368792e105f3af4640344c143edb74e2ed63109d9f0049d2"
+      }
+    },
+    "close_pending": {
+      "case": "REG-DROP-02",
+      "product_commit": "c140df9",
+      "exe_sha256": "7fd023e6abb18aaaa66359223a7cbc81f198f2b9812b401ee3101502672ce3b5",
+      "scenario": "close-pending",
+      "existing_shell_queue_before": [
+        "12 unterbrochene Aktionen"
+      ],
+      "archive_sha256": "cb3960194b61822fb6d4fe269f22df0bfd699d3cf016804828cd9d4894fe1432",
+      "existing_target_sha256": "a64fc1023673caa83d7d8cd0f3bd48d98e9b60392c67e5af386adb33f7007e88",
+      "archived_test_member_sha256": "4546261987c257c8351787760d4301db887cec3cadcb7d88d81e45ca41a22661",
+      "operations": [
+        {
+          "choice": "skip",
+          "scoped_group": "Ein Element wird von export-a7d3be8a0ac641498007e6d512dee3cf nach Explorer-ZIP-QA-2ceb30ad kopiert – Unterbrochen - 0% abgeschlossen",
+          "target_before_choice_sha256": "a64fc1023673caa83d7d8cd0f3bd48d98e9b60392c67e5af386adb33f7007e88",
+          "close_while_waiting_for_explorer": {
+            "reason": "close while the scoped Explorer conflict is pending",
+            "closed": false,
+            "seconds": 4.16
+          },
+          "action": {
+            "label": "Ein Element wird von export-a7d3be8a0ac641498007e6d512dee3cf nach Explorer-ZIP-QA-2ceb30ad kopiert – Unterbrochen - 0% abgeschlossen",
+            "action": "invoked",
+            "button": "Diese Datei überspringen"
+          },
+          "original_or_replacement_sha256": "a64fc1023673caa83d7d8cd0f3bd48d98e9b60392c67e5af386adb33f7007e88"
+        }
+      ],
+      "scoped_shell_observations": [
+        {
+          "class": "OperationStatusWindow",
+          "title": "13 unterbrochene Aktionen",
+          "body": [
+            {
+              "name": "3 Elemente werden [previous operation] – Unterbrochen - 60% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "4 Elemente werden [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Ein Element wird von export-a7d3be8a0ac641498007e6d512dee3cf nach Explorer-ZIP-QA-2ceb30ad kopiert – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Explorer-ZIP-QA-2ceb30ad",
+              "type": "ControlType.Hyperlink",
+              "visible": true
+            },
+            {
+              "name": "Im Ziel ist bereits eine Datei mit dem Namen \"ZIP-Kollision-2ceb30ad.txt\" vorhanden.",
+              "type": "ControlType.Text",
+              "visible": true
+            }
+          ]
+        }
+      ],
+      "close_after_resolution": {
+        "closed": true
+      },
+      "passed": true,
+      "test_windows_closed": true,
+      "source_archive_unchanged": true,
+      "existing_shell_queue_after": [
+        "12 unterbrochene Aktionen"
+      ],
+      "screenshots": {
+        "drop-skip.png": "4135b0e37c9354887b80e0309175131275ae5af5c3fccb518668eeddc9505805"
+      }
+    }
+  },
+  "native_retests": {
+    "choices_en": {
+      "case": "REG-DROP-02",
+      "product_commit": "0336deb",
+      "exe_sha256": "26dc7f420b8909615f35abdd7f64ec364a5ba57216cc940f1329cefb50bb3b79",
+      "scenario": "skip-replace",
+      "existing_shell_queue_before": [
+        "12 unterbrochene Aktionen"
+      ],
+      "archive_sha256": "e6f37a0381c2f93c4497fd3a7b96fdbf702bb428ff04810d401cd633b55a7bd5",
+      "existing_target_sha256": "553a4eaecce0f0adc352c7589f65afe0d8559dc57f0e163266aa629ee29cb68e",
+      "archived_test_member_sha256": "4546261987c257c8351787760d4301db887cec3cadcb7d88d81e45ca41a22661",
+      "operations": [
+        {
+          "choice": "skip",
+          "scoped_group": "Ein Element wird von export-8f0c91283b3d4240b3348bb53554de77 nach Explorer-ZIP-QA-3574cbfc kopiert – Unterbrochen - 0% abgeschlossen",
+          "target_before_choice_sha256": "553a4eaecce0f0adc352c7589f65afe0d8559dc57f0e163266aa629ee29cb68e",
+          "handoff_hint_while_waiting": "Windows drop in progress. Resolve any name conflict in File Explorer.",
+          "action": {
+            "label": "Ein Element wird von export-8f0c91283b3d4240b3348bb53554de77 nach Explorer-ZIP-QA-3574cbfc kopiert – Unterbrochen - 0% abgeschlossen",
+            "action": "invoked",
+            "button": "Diese Datei überspringen"
+          },
+          "original_or_replacement_sha256": "553a4eaecce0f0adc352c7589f65afe0d8559dc57f0e163266aa629ee29cb68e",
+          "handoff_hint_cleared": true
+        },
+        {
+          "choice": "replace",
+          "scoped_group": "Ein Element wird von export-5af1511f1b904b419ab08cd762286c05 nach Explorer-ZIP-QA-3574cbfc kopiert – Unterbrochen - 0% abgeschlossen",
+          "target_before_choice_sha256": "553a4eaecce0f0adc352c7589f65afe0d8559dc57f0e163266aa629ee29cb68e",
+          "handoff_hint_while_waiting": "Windows drop in progress. Resolve any name conflict in File Explorer.",
+          "action": {
+            "action": "invoked",
+            "label": "Ein Element wird von export-5af1511f1b904b419ab08cd762286c05 nach Explorer-ZIP-QA-3574cbfc kopiert – Unterbrochen - 0% abgeschlossen",
+            "button": "Datei im Ziel ersetzen"
+          },
+          "original_or_replacement_sha256": "4546261987c257c8351787760d4301db887cec3cadcb7d88d81e45ca41a22661",
+          "handoff_hint_cleared": true
+        }
+      ],
+      "scoped_shell_observations": [
+        {
+          "class": "OperationStatusWindow",
+          "title": "13 unterbrochene Aktionen",
+          "body": [
+            {
+              "name": "3 Elemente werden [previous operation] – Unterbrochen - 60% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "4 Elemente werden [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Ein Element wird von export-5af1511f1b904b419ab08cd762286c05 nach Explorer-ZIP-QA-3574cbfc kopiert – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Explorer-ZIP-QA-3574cbfc",
+              "type": "ControlType.Hyperlink",
+              "visible": true
+            },
+            {
+              "name": "Im Ziel ist bereits eine Datei mit dem Namen \"ZIP-Kollision-3574cbfc.txt\" vorhanden.",
+              "type": "ControlType.Text",
+              "visible": true
+            }
+          ]
+        }
+      ],
+      "close_after_resolution": {
+        "reason": "normal close after the Explorer decision",
+        "closed": true,
+        "seconds": 0.19
+      },
+      "passed": true,
+      "test_windows_closed": true,
+      "source_archive_unchanged": true,
+      "existing_shell_queue_after": [
+        "12 unterbrochene Aktionen"
+      ],
+      "screenshots": {
+        "drop-replace.png": "afeed573cd969fb910b5fa70af75ff96be9f87e89341a3c4ab32d3e6ba1ca0e3",
+        "drop-skip.png": "a25a1457a9e227b1c0d713b6301fc957121e6b83635598b2c4fedd7da5793281",
+        "handoff-replace.png": "a7d749a87eb11fe8c186d91f9c3f089eafc1c93789a0e00630f594a7e2d73d5c",
+        "handoff-skip.png": "a7d749a87eb11fe8c186d91f9c3f089eafc1c93789a0e00630f594a7e2d73d5c"
+      }
+    },
+    "close_en": {
+      "case": "REG-DROP-02",
+      "product_commit": "0336deb",
+      "exe_sha256": "26dc7f420b8909615f35abdd7f64ec364a5ba57216cc940f1329cefb50bb3b79",
+      "scenario": "close-pending",
+      "existing_shell_queue_before": [
+        "12 unterbrochene Aktionen"
+      ],
+      "archive_sha256": "da765c297ca130924f985cb5ff98e6913349e7d74e94e9d1e4235b49a285d763",
+      "existing_target_sha256": "3b1a94093ffc0cb0d955cf153a37c58b9aaba538142d017b48503d1579958616",
+      "archived_test_member_sha256": "4546261987c257c8351787760d4301db887cec3cadcb7d88d81e45ca41a22661",
+      "operations": [
+        {
+          "choice": "skip",
+          "scoped_group": "Ein Element wird von export-421aa48123714ea691b52aea7f25a2fd nach Explorer-ZIP-QA-4431c45f kopiert – Unterbrochen - 0% abgeschlossen",
+          "target_before_choice_sha256": "3b1a94093ffc0cb0d955cf153a37c58b9aaba538142d017b48503d1579958616",
+          "handoff_hint_while_waiting": "Windows drop in progress. Resolve any name conflict in File Explorer.",
+          "close_while_waiting_for_explorer": {
+            "reason": "close while the scoped Explorer conflict is pending",
+            "closed": false,
+            "seconds": 4.16
+          },
+          "action": {
+            "button": "Diese Datei überspringen",
+            "action": "invoked",
+            "label": "Ein Element wird von export-421aa48123714ea691b52aea7f25a2fd nach Explorer-ZIP-QA-4431c45f kopiert – Unterbrochen - 0% abgeschlossen"
+          },
+          "original_or_replacement_sha256": "3b1a94093ffc0cb0d955cf153a37c58b9aaba538142d017b48503d1579958616"
+        }
+      ],
+      "scoped_shell_observations": [
+        {
+          "class": "OperationStatusWindow",
+          "title": "13 unterbrochene Aktionen",
+          "body": [
+            {
+              "name": "3 Elemente werden [previous operation] – Unterbrochen - 60% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "4 Elemente werden [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Ein Element wird von export-421aa48123714ea691b52aea7f25a2fd nach Explorer-ZIP-QA-4431c45f kopiert – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Explorer-ZIP-QA-4431c45f",
+              "type": "ControlType.Hyperlink",
+              "visible": true
+            },
+            {
+              "name": "Im Ziel ist bereits eine Datei mit dem Namen \"ZIP-Kollision-4431c45f.txt\" vorhanden.",
+              "type": "ControlType.Text",
+              "visible": true
+            }
+          ]
+        }
+      ],
+      "close_after_resolution": {
+        "reason": "normal close after the Explorer decision",
+        "closed": true,
+        "seconds": 0.19
+      },
+      "passed": true,
+      "test_windows_closed": true,
+      "source_archive_unchanged": true,
+      "existing_shell_queue_after": [
+        "12 unterbrochene Aktionen"
+      ],
+      "screenshots": {
+        "drop-skip.png": "e7ae67e400a92a1e27f560144e145644031f95cc174d7e9fad4e31b8a8667a70",
+        "handoff-skip.png": "023645bbc623938d1f47272ef63157092b03cfd7825b2be47089467fd5bf99c8"
+      }
+    },
+    "close_de": {
+      "case": "REG-DROP-02",
+      "product_commit": "0336deb",
+      "exe_sha256": "26dc7f420b8909615f35abdd7f64ec364a5ba57216cc940f1329cefb50bb3b79",
+      "scenario": "close-pending",
+      "existing_shell_queue_before": [
+        "12 unterbrochene Aktionen"
+      ],
+      "archive_sha256": "0cccb99e44587cf1d87f7232147b9ed9b97092f8de784ed25ece818129f94c3f",
+      "existing_target_sha256": "20e1b27851bf927cbf2a0e3d6c5cbdf0e9473966204963dcdb32b44c159df88b",
+      "archived_test_member_sha256": "4546261987c257c8351787760d4301db887cec3cadcb7d88d81e45ca41a22661",
+      "operations": [
+        {
+          "choice": "skip",
+          "scoped_group": "Ein Element wird von export-48af186be3194f6fae859624b3e21aca nach Explorer-ZIP-QA-0eebab91 kopiert – Unterbrochen - 0% abgeschlossen",
+          "target_before_choice_sha256": "20e1b27851bf927cbf2a0e3d6c5cbdf0e9473966204963dcdb32b44c159df88b",
+          "handoff_hint_while_waiting": "Windows-Übergabe läuft. Wähle bei einem Namenskonflikt im Explorer eine Aktion.",
+          "close_while_waiting_for_explorer": {
+            "reason": "close while the scoped Explorer conflict is pending",
+            "closed": false,
+            "seconds": 4.14
+          },
+          "action": {
+            "button": "Diese Datei überspringen",
+            "action": "invoked",
+            "label": "Ein Element wird von export-48af186be3194f6fae859624b3e21aca nach Explorer-ZIP-QA-0eebab91 kopiert – Unterbrochen - 0% abgeschlossen"
+          },
+          "original_or_replacement_sha256": "20e1b27851bf927cbf2a0e3d6c5cbdf0e9473966204963dcdb32b44c159df88b"
+        }
+      ],
+      "language": "de",
+      "scoped_shell_observations": [
+        {
+          "class": "OperationStatusWindow",
+          "title": "13 unterbrochene Aktionen",
+          "body": [
+            {
+              "name": "3 Elemente werden [previous operation] – Unterbrochen - 60% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "4 Elemente werden [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": false
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Ein Element wird [previous operation] – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            },
+            {
+              "name": "Ein Element wird von export-48af186be3194f6fae859624b3e21aca nach Explorer-ZIP-QA-0eebab91 kopiert – Unterbrochen - 0% abgeschlossen",
+              "type": "ControlType.Group",
+              "visible": true
+            }
+          ]
+        }
+      ],
+      "close_after_resolution": {
+        "reason": "normal close after the Explorer decision",
+        "closed": true,
+        "seconds": 0.19
+      },
+      "passed": true,
+      "test_windows_closed": true,
+      "source_archive_unchanged": true,
+      "existing_shell_queue_after": [
+        "12 unterbrochene Aktionen"
+      ],
+      "screenshots": {
+        "drop-skip.png": "a6bce11fdccc60c2e6226f1b6349fec10b92264c22b5f8f3977f42194f76d71d",
+        "handoff-skip.png": "0c10693797b8ba449c6b1ef814d23add64594474d3e53d150a632a047c62e776"
+      }
+    }
+  },
+  "targeted_tests": {
+    "windows": {
+      "passed": 126,
+      "skipped": 0,
+      "junit": "build/qa-zip-collision-c140df9/windows-zip-tests.xml",
+      "junit_sha256": "c65646fe3e66b704a74b0afb120b709d4d4d3a8c20fe3d323b9f2dfeda9f73c0"
+    },
+    "linux": {
+      "passed": 47,
+      "skipped": 14,
+      "junit": "build/qa-zip-collision-c140df9/linux-zip-tests.xml",
+      "junit_sha256": "98f3f89d912221a12cdd3f65140a60f7cf8837cf1098b0c7adf59e5604fbeba5"
+    }
+  },
+  "scope": "The same Explorer progress window aggregated multiple existing operations. Only the current test row with a distinctive source export path, destination and filename was accepted. Prior jobs remained pending.",
+  "remaining": [
+    "OpenCommander still waits while Explorer awaits a decision. The older close observation is narrowed to that interval.",
+    "Explorer trims leading spaces in valid ZIP member names. Local OpenCommander extraction retains them."
+  ]
+}
