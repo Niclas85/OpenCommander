@@ -1,0 +1,45 @@
+{
+  "scope": "Native Windows Qt, actual frozen media-fetch helper and WinFsp mount over a read-only isolated WebDAV HTTP server. Only synthetic generated media.",
+  "exe_sha256": "937f7becdf6835c279fd3e3bccc8b0141e03fbc91b84466011aaf8f9dc4f1051",
+  "cases": {
+    "MEDIA-12": {
+      "pictures": 18,
+      "first_and_scrolled_icons_match_files": true,
+      "new_folder_icon_matches_file": true,
+      "warm_cache_reused": true,
+      "remote_worker_limit": 2,
+      "cache_limit": 256
+    },
+    "MEDIA-02": {
+      "provider": "loopback-webdav",
+      "real_thumbnail_and_preview": true,
+      "matching_image": true
+    },
+    "MEDIA-06": {
+      "real_slow_jpg": true,
+      "fast_switch_correct_latest_color": true,
+      "stale_downloads_cancelled": true,
+      "preview_cache_removed_after_close": true
+    },
+    "MEDIA-04": {
+      "provider": "loopback-webdav",
+      "visible_download_progress": true,
+      "percent_observed": true,
+      "decoded_video_frame": true,
+      "space_pause": true,
+      "timeline_seek": true,
+      "playback_stopped_on_close": true
+    },
+    "MEDIA-09": {
+      "entry_metadata_limit_bytes": [
+        33554432,
+        134217728,
+        2147483648
+      ],
+      "throttled_real_download_shortened_test_timeout_seconds": 8.38,
+      "helper_stopped": true,
+      "unpublished_partial_bytes": 0
+    }
+  },
+  "fixture_processes_and_cache_removed": true
+}

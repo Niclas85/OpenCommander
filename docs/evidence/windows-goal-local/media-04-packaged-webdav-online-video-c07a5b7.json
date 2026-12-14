@@ -1,0 +1,12 @@
+{
+  "build": "c07a5b7",
+  "exe_sha256": "937f7becdf6835c279fd3e3bccc8b0141e03fbc91b84466011aaf8f9dc4f1051",
+  "preview_sha256": "abcb31bfdce4c52f5fc933e6e816fde60d99b2d2deba8f0f34ed1ad80be05268",
+  "download_percentage_label": "Downloading media: 66% \u00b7 1.0 / 1.5 MiB \u00b7 2 s \u00b7 0.5 MiB/s",
+  "blue_frame_rendered": true,
+  "read_only_webdav": true,
+  "cache_removed_after_close": true,
+  "source_sha256_unchanged": true,
+  "app_closed_normally": true,
+  "test_drive_removed": true
+}

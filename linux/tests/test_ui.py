@@ -3186,6 +3186,13 @@ def test_online_video_loading_progress_local_playback_and_cleanup(window, app, m
         return original(entry, target, cancel, report)
     monkeypatch.setattr(media, 'download_online', delayed)
     viewer = media.MediaViewer(window, [entry], 0)
+    first_frame = threading.Event()
+
+    def record_frame(frame):
+        if frame.isValid():
+            first_frame.set()
+
+    viewer.video.videoSink().videoFrameChanged.connect(record_frame)
     viewer.show()
     try:
         wait(app, lambda: viewer.download_progress.value() >= 49)
@@ -3196,7 +3203,13 @@ def test_online_video_loading_progress_local_playback_and_cleanup(window, app, m
         cache = downloads[0].parent
         assert cache.is_dir()
         release.set()
-        wait(app, lambda: viewer.video.videoSink().videoFrame().isValid(), timeout=10)
+        try:
+            wait(app, first_frame.is_set, timeout=10)
+        except AssertionError as error:
+            pytest.fail(f'{error}: no decoded video frame; '
+                        f'media status={viewer.player.mediaStatus().name}, '
+                        f'player error={viewer.player.errorString()!r}, '
+                        f'preview message={viewer.message.text()!r}')
         local = Path(viewer.player.source().toLocalFile())
         assert local.parent == cache and local.suffix == '.mp4' and local != source
         assert viewer.download_progress.isHidden()
