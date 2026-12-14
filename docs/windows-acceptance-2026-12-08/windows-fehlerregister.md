@@ -190,3 +190,7 @@ Bei einer gleichnamigen fremden OneDrive-Datei zeigte b7a1394 zunächst nur den 
 ### REG-CLOUD-21 · Unterbrochene Dropbox-Einzeldatei setzt sich ohne gespeicherten Fortschritt fort
 
 e3f0b96 setzte eine vollständig geprüfte Dropbox-Einzeldatei beim Neustart automatisch fort. ed50e11 speichert die bestätigten Bytes und hält den Auftrag bis zum Fortsetzen pausiert. Die pausierte Karte zeigt vor dem Fortsetzen 0 von 1 Dateien. Der Nachtest bestätigte ausserdem, dass Bytes der unbestätigten zweiten Datei bei einem Ordnerdownload nach dem Prozessabbruch aus der Fortschrittsanzeige verschwinden. [Windows-Nachtest](../evidence/windows-goal-local/reg-cloud-21-windows-dropbox-process-interruption-ed50e11.json)
+
+### REG-CLOUD-12 · Fehlender Wiederverbindungshinweis und ungeprüfter Abbruch bei SMB-Download
+
+ed50e11 markierte einen Dropbox-Download beim fehlenden SMB-Ziel als Fehler. Beim Abbruch nach Veröffentlichung fehlte ein geprüfter Rückgängig-Beleg für die Einzeldatei. c1dc220 pausiert den Auftrag mit einem Wiederverbindungshinweis und prüft die bereits veröffentlichte Kopie gegen den gespeicherten Beleg. ac5c9a2 übernimmt die bestätigte Dateizahl in den Abschlussstatus. [Fehler- und Windows-Nachtestbeleg](../evidence/windows-goal-local/reg-cloud-12-windows-dropbox-smb-detach-ac5c9a2.json)
