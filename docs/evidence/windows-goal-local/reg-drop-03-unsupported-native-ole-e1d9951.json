@@ -1,0 +1,75 @@
+{
+  "case": "REG-DROP-03",
+  "package": {
+    "commit": "e1d9951",
+    "files": 683,
+    "zip_sha256": "b60bc9fac825c0e3984e5be4570fa3b0ebe1a1f8f6d1ce36d04a38cc55ce996f",
+    "zip_bytes": 115487590,
+    "exe_sha256": "ba581fbf9e4ce42ebbb4dc1a80840d5c99a983e7f9e554693ec83bb70bce05fa",
+    "manifest_sha256": "7a2faa12d68f58b1af6f81de5cee3a48ffe78be57c3058bfbcb4ffedcdde8ae9"
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "native_ole": [
+    {
+      "commit": "c07a5b7",
+      "exe_sha256": "937f7becdf6835c279fd3e3bccc8b0141e03fbc91b84466011aaf8f9dc4f1051",
+      "cases": [
+        {
+          "mode": "plain-text",
+          "effect": "IgnoreAction",
+          "message": null
+        },
+        {
+          "mode": "web-url",
+          "effect": "CopyAction",
+          "message": "Only local file URLs are supported."
+        }
+      ],
+      "windows_closed": true,
+      "untouched_source_and_empty_target": true
+    },
+    {
+      "commit": "e1d9951",
+      "exe_sha256": "ba581fbf9e4ce42ebbb4dc1a80840d5c99a983e7f9e554693ec83bb70bce05fa",
+      "cases": [
+        {
+          "mode": "plain-text",
+          "effect": "IgnoreAction",
+          "message": "Dieses Element kann nicht abgelegt werden. Ziehe Dateien oder Ordner aus einem Dateimanager."
+        },
+        {
+          "mode": "web-url",
+          "effect": "IgnoreAction",
+          "message": "Dieses Element kann nicht abgelegt werden. Ziehe Dateien oder Ordner aus einem Dateimanager."
+        }
+      ],
+      "windows_closed": true,
+      "untouched_source_and_empty_target": true
+    }
+  ],
+  "targeted": [
+    {
+      "os": "Windows",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "junit": "build/qa-unsupported-native-drop/windows-targeted.xml",
+      "junit_sha256": "897aed05fe865d39b5a20fab9d0e3213872a690b60c310369aa7678613a37ccb"
+    },
+    {
+      "os": "Linux",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "junit": "build/qa-unsupported-native-drop/linux-targeted.xml",
+      "junit_sha256": "7b26439f687a50c5a76be074724a3593e8531f0a4328ee8e7b40755b6f5d152e"
+    }
+  ]
+}

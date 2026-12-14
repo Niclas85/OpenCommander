@@ -1,0 +1,142 @@
+{
+  "case": "REG-DROP-03",
+  "scope": "Three independent native mouse gestures from the same unpacked Windows process to a real Explorer window in each build, with separate provider read-back and a normal close.",
+  "runs": [
+    {
+      "build": "c07a5b7",
+      "exe_sha256": "937f7becdf6835c279fd3e3bccc8b0141e03fbc91b84466011aaf8f9dc4f1051",
+      "gestures": [
+        {
+          "name": "single",
+          "sha256": {
+            "QA-Cloud-Eigenschaften.txt": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166"
+          },
+          "window_pid": 4304,
+          "native_window_reply": {
+            "replied": true,
+            "elapsed_ms": 0.0
+          }
+        },
+        {
+          "name": "folder",
+          "sha256": {
+            "QA-Cloud-Eigenschaften.txt": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+            "Cloud Folder/Nested.txt": "7d0b13ae2c1bc267396b3d3b9e440ee694ff4098fbdbdf61f859e2dbb412b76a"
+          },
+          "window_pid": 4304,
+          "native_window_reply": {
+            "replied": true,
+            "elapsed_ms": 0.0
+          }
+        },
+        {
+          "name": "multi",
+          "sha256": {
+            "QA-Cloud-Eigenschaften.txt": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+            "Cloud Folder/Nested.txt": "7d0b13ae2c1bc267396b3d3b9e440ee694ff4098fbdbdf61f859e2dbb412b76a",
+            "Cloud Multi A.txt": "d62f69c4fdea599bcb9df284e3540ae0aa615272e64d4576ffe6116c714c3585",
+            "Cloud Multi B.txt": "91c968cead6f09edd701d6046a81d4f4ea5ef31514feba589e5c3b5e98c6659c"
+          },
+          "window_pid": 4304,
+          "native_window_reply": {
+            "replied": true,
+            "elapsed_ms": 0.0
+          }
+        }
+      ],
+      "provider_files_unchanged": true,
+      "close_start_reply": {
+        "replied": true,
+        "elapsed_ms": 94.0
+      },
+      "close_window_seconds": 0.156,
+      "close_process_seconds": 0.297,
+      "exit_code": 0,
+      "same_app_process_for_all_gestures": true,
+      "test_windows_closed": true,
+      "fixture_cleaned": true,
+      "native_screenshots": [
+        {
+          "path": "build/qa-dropbox-native-repeat-v2-c07a5b7/live/out-folder.png",
+          "sha256": "d19e49aea447a55967d9d51b4d297ab4f1fa45eb7bcead092cbad0f43193f4aa"
+        },
+        {
+          "path": "build/qa-dropbox-native-repeat-v2-c07a5b7/live/out-multi.png",
+          "sha256": "501aa56eaea1043638b7c618c4f4b8fd783a39be648c79fc3604dfad229f0d09"
+        },
+        {
+          "path": "build/qa-dropbox-native-repeat-v2-c07a5b7/live/out-single.png",
+          "sha256": "dddbabaf71b2bd5c81c7b1ba4e170b14fa3b382fe3764cf31c609b6c685d0c01"
+        }
+      ]
+    },
+    {
+      "build": "e1d9951",
+      "exe_sha256": "ba581fbf9e4ce42ebbb4dc1a80840d5c99a983e7f9e554693ec83bb70bce05fa",
+      "gestures": [
+        {
+          "name": "single",
+          "sha256": {
+            "QA-Cloud-Eigenschaften.txt": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166"
+          },
+          "window_pid": 75024,
+          "native_window_reply": {
+            "replied": true,
+            "elapsed_ms": 0.0
+          }
+        },
+        {
+          "name": "folder",
+          "sha256": {
+            "QA-Cloud-Eigenschaften.txt": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+            "Cloud Folder/Nested.txt": "7d0b13ae2c1bc267396b3d3b9e440ee694ff4098fbdbdf61f859e2dbb412b76a"
+          },
+          "window_pid": 75024,
+          "native_window_reply": {
+            "replied": true,
+            "elapsed_ms": 0.0
+          }
+        },
+        {
+          "name": "multi",
+          "sha256": {
+            "QA-Cloud-Eigenschaften.txt": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+            "Cloud Folder/Nested.txt": "7d0b13ae2c1bc267396b3d3b9e440ee694ff4098fbdbdf61f859e2dbb412b76a",
+            "Cloud Multi A.txt": "d62f69c4fdea599bcb9df284e3540ae0aa615272e64d4576ffe6116c714c3585",
+            "Cloud Multi B.txt": "91c968cead6f09edd701d6046a81d4f4ea5ef31514feba589e5c3b5e98c6659c"
+          },
+          "window_pid": 75024,
+          "native_window_reply": {
+            "replied": true,
+            "elapsed_ms": 0.0
+          }
+        }
+      ],
+      "provider_files_unchanged": true,
+      "close_start_reply": {
+        "replied": true,
+        "elapsed_ms": 0.0
+      },
+      "close_window_seconds": 0.157,
+      "close_process_seconds": 0.157,
+      "exit_code": 0,
+      "same_app_process_for_all_gestures": true,
+      "test_windows_closed": true,
+      "fixture_cleaned": true,
+      "native_screenshots": [
+        {
+          "path": "build/qa-dropbox-native-repeat-e1d9951/live/out-folder.png",
+          "sha256": "e7448717fd00b886d0ffa219b674d458406990d74a0226f5b8f92d735f38b0bb"
+        },
+        {
+          "path": "build/qa-dropbox-native-repeat-e1d9951/live/out-multi.png",
+          "sha256": "da4ac4366fce9f9cb3b5036eb9842751b0e791cd60ec57c730bca50e96ea2634"
+        },
+        {
+          "path": "build/qa-dropbox-native-repeat-e1d9951/live/out-single.png",
+          "sha256": "36f7630ead4a740a41db608e7833219ccc3fb9a8dd6658b6840697dd3722b436"
+        }
+      ]
+    }
+  ]
+}
