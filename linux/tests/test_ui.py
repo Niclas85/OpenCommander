@@ -5527,6 +5527,58 @@ def test_resume_card_shows_verification_progress_separately_from_copied_bytes(wi
     assert 'Prüfung 25%' in card.title.text()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows verifies an authenticated draft before saving')
+@pytest.mark.parametrize('outcome', ['save', 'cancel', 'manual'])
+def test_google_initial_listing_retries_project_quota_once(window, app, monkeypatch, outcome):
+    from opencommander import cloud_listing, online_ui, public_oauth, server_connections
+
+    commands, probes = [], []
+    target = window.panes[1].directory
+
+    def sign_in(config, args, cancel):
+        identifier = args[2]
+        commands.append(identifier)
+        server_connections.write_config(config, identifier, {'type': 'drive', 'token': '{"access_token":"test"}'})
+        return {'State': ''}
+
+    def probe(binary, config, profile, cancel):
+        probes.append(config)
+        assert config.exists() and not window.online_profiles
+        if len(probes) == 1 or (outcome == 'manual' and len(probes) == 2):
+            error = cloud_listing.provider_error('HTTP 403: defaultPerMinutePerProject', provider_kind='drive')
+            error.cooldown = .5
+            raise error
+
+    monkeypatch.setattr(public_oauth, 'select_client', lambda *args: ('', ''))
+    monkeypatch.setattr(online_ui.rclone_runtime, 'ensure_cloud_backend', lambda _: 'fixture')
+    monkeypatch.setattr(online_ui, 'command_json', sign_in)
+    monkeypatch.setattr(online_ui, 'probe_cloud_profile', probe)
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *args: target)
+    window.online_locations()
+    dialog = window.online_dialog
+    dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
+    dialog.next_button.click()
+    wait(app, lambda: dialog.pending and 'einmal erneut' in dialog.status.text())
+    assert not dialog.next_button.isEnabled()
+    assert len(probes) == 1 and not window.online_profiles
+
+    if outcome == 'cancel':
+        dialog.cancel_online_login()
+        wait(app, lambda: not dialog.pending)
+        assert len(probes) == 1 and not window.online_profiles and not dialog.login_directory
+    else:
+        wait(app, lambda: not dialog.pending and len(probes) >= 2)
+        if outcome == 'manual':
+            assert len(probes) == 2 and not window.online_profiles and dialog.login_ready
+            assert dialog.next_button.isEnabled()
+            dialog.next_button.click()
+            wait(app, lambda: not dialog.pending and bool(window.online_profiles))
+        assert [profile['id'] for profile in window.online_profiles] == commands
+        assert len(probes) == (3 if outcome == 'manual' else 2)
+        assert len(set(probes)) == 1
+    assert len(commands) == 1
+
+
 def test_publisher_google_client_removes_console_setup_from_user_flow(window,app,monkeypatch):
     from opencommander import public_oauth,online_ui
     import secrets

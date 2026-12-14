@@ -518,6 +518,7 @@ def _mount_profile(main, profile, cancel):
 class OnlineDialog(QDialog):
     browser_requested = Signal(object, str)
     device_code_requested = Signal(object, str, str)
+    login_check_notice = Signal(object, str)
 
     def __init__(self, main):
         super().__init__(main)
@@ -536,6 +537,7 @@ class OnlineDialog(QDialog):
         self.browser_url = None
         self.browser_requested.connect(self.browser_ready)
         self.device_code_requested.connect(self.device_code_ready)
+        self.login_check_notice.connect(self.show_login_check_notice)
         self.device_user_code = None
         self.config = private_config(main.state_dir)
         self.login_directory = None
@@ -1490,7 +1492,7 @@ class OnlineDialog(QDialog):
             if os.name == 'nt' and self.cloud_auth and self.login_directory:
                 self.login_ready = True
                 self.clear_auth_step()
-                self.verify_login()
+                self.verify_login(retry_project_quota=True)
             else:
                 self.save_authenticated_profile()
             return
@@ -1610,8 +1612,13 @@ class OnlineDialog(QDialog):
             if self.auth_option_name in buttons:
                 self.next_button.setText(buttons[self.auth_option_name][0 if self.de else 1])
 
-    def verify_login(self):
-        from .cloud_listing import CloudError, CloudAuthenticationError
+    @Slot(object, str)
+    def show_login_check_notice(self, cancel, text):
+        if self.pending and self.cancel is cancel and not cancel.is_set():
+            self.status.setText(text)
+
+    def verify_login(self, *, retry_project_quota=False):
+        from .cloud_listing import CloudAuthenticationError, CloudError, GoogleProjectQuotaError
 
         profile, config = dict(self.profile), self.login_config
         self.saved_controls.setEnabled(False)
@@ -1622,8 +1629,23 @@ class OnlineDialog(QDialog):
                           'The file list is checked before OpenCommander saves the connection.')
 
         def check():
-            binary = rclone_runtime.ensure_cloud_backend(self.cancel)
-            probe_cloud_profile(binary, config, profile, self.cancel)
+            cancel = self.cancel
+            binary = rclone_runtime.ensure_cloud_backend(cancel)
+            try:
+                probe_cloud_profile(binary, config, profile, cancel)
+            except GoogleProjectQuotaError as error:
+                if not retry_project_quota or profile['kind'] != 'drive' or not 0 < error.cooldown <= 60:
+                    raise
+                delay = error.cooldown
+                self.login_check_notice.emit(cancel, (
+                    f'Google-Anfragelimit erreicht. Die Dateiliste wird nach {delay} Sekunden einmal erneut geprüft.'
+                    if self.de else
+                    f'Google request limit reached. Retrying the file list once after {delay} seconds.'))
+                if cancel.wait(delay):
+                    return
+                self.login_check_notice.emit(cancel, 'Dateiliste wird erneut geprüft …' if self.de else
+                                             'Checking the file list again …')
+                probe_cloud_profile(binary, config, profile, cancel)
 
         def failed(error):
             if self.cancel.is_set():

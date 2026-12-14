@@ -31,6 +31,10 @@ class CloudAuthenticationError(CloudError):
     """The provider rejected the authorization for a file listing."""
 
 
+class GoogleProjectQuotaError(CloudError):
+    """The shared Google application reached its project quota."""
+
+
 class CloudRequestTimeout(CloudError):
     """The transport did not finish within the caller's deadline."""
 
@@ -266,7 +270,7 @@ def provider_error(stderr, *, provider_kind=None):
         return CloudError('OneDrive hat Einträge aus einem anderen oder nicht bestätigten Ordner geliefert. '
                           'Ordner erneut laden. / OneDrive returned entries from another or unverified folder. Reload the folder.')
     if 'defaultperminuteperproject' in value:
-        return CloudError('Google-Anfragelimit der gemeinsamen Anwendung erreicht. Unter Einstellungen → Online-Orte '
+        return GoogleProjectQuotaError('Google-Anfragelimit der gemeinsamen Anwendung erreicht. Unter Einstellungen → Online-Orte '
                           'eine eigene Google-Client-ID verwenden und erneut anmelden. Bitte mindestens eine Minute warten. / '
                           'Google application quota exceeded; configure your own Google client ID and sign in again.', True, 60)
     if _PROXY_AUTH_STATUS.search(value):
