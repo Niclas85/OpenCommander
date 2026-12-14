@@ -1,0 +1,65 @@
+{
+  "case": "REG-XP-108",
+  "baseline_commit": "35e7089",
+  "fixed_commit": "56a6a03",
+  "windows_zip_sha256": "7e8ec2517cc1fa9c024e14cb9c67cba9ef54f4a142ad66368c8db5f9aa108463",
+  "scope": "Frozen Windows binaries. One isolated adapter supplied the sign-in draft, real application parsing of synthetic Google quota responses, and a local fixture list. No new real Google login or credential change.",
+  "shared_registration_browser_choice_preselected": true,
+  "baseline": {
+    "case": "REG-XP-108",
+    "mode": "baseline",
+    "exe_sha256": "f7f63fefe0e6576448e1165a353e777495faab24ea49ab26c4cca3ab6a0516fe",
+    "release_exe_sha256": "6d812de8f68d34d458aa1fd357e255ac5a3dd2c9ecf75a780a4505ed3fdfcdd5",
+    "scenarios": {
+      "baseline": {
+        "message": "Connection check: Google application quota exceeded; configure your own Google client ID and sign in again.",
+        "probes": 1,
+        "saved_profiles": 0
+      }
+    },
+    "isolated_google_browser_choice_reused_without_second_signin": true,
+    "unrelated_configuration_unchanged": true,
+    "test_windows_closed": true
+  },
+  "fixed": {
+    "case": "REG-XP-108",
+    "mode": "fixed",
+    "exe_sha256": "9ac90c92015c90e1339b13dc3c8fa21f5e0d20413c7682bdbea4ada1a7883cc7",
+    "release_exe_sha256": "42d5cfb18adf4b4887d138d3acad9b5144913624a6b86421908b645470f15e49",
+    "scenarios": {
+      "success": {
+        "wait_message": "Google request limit reached. Retrying the file list once after 60 seconds.",
+        "probes": 2,
+        "delay_seconds": 60.28200000000652,
+        "same_draft": true,
+        "visible_file": true,
+        "saved_profiles": 1
+      },
+      "manual": {
+        "automatic_probes": 2,
+        "explicit_third_probe": true,
+        "same_draft": true,
+        "saved_profiles": 1
+      },
+      "cancel": {
+        "probes_after_wait_window": 1,
+        "saved_profiles": 0,
+        "draft_discarded": true
+      }
+    },
+    "isolated_google_browser_choice_reused_without_second_signin": true,
+    "unrelated_configuration_unchanged": true,
+    "test_windows_closed": true
+  },
+  "screenshots": {
+    "baseline-rejected": "reg-xp-108-windows-google-quota-retry-56a6a03-baseline-rejected.png",
+    "success-wait": "reg-xp-108-windows-google-quota-retry-56a6a03-success-wait.png",
+    "cancel-cancelled": "reg-xp-108-windows-google-quota-retry-56a6a03-cancel-cancelled.png",
+    "manual-manual": "reg-xp-108-windows-google-quota-retry-56a6a03-manual-manual.png"
+  },
+  "focused_tests": {
+    "Windows passed": 14,
+    "Ubuntu passed": 11,
+    "Ubuntu skipped": 3
+  }
+}
