@@ -506,6 +506,7 @@ def test_cloud_auth_requires_provider_diagnostic_evidence(diagnostic, auth_faile
     error = cloud_listing.provider_error(diagnostic)
     assert ('Sign in again' in str(error)) is auth_failed
     assert error.retry_authorization is may_renew
+    assert error.repair_login is auth_failed
     assert not error.retryable
     assert 'report.txt' not in str(error)
 
@@ -525,6 +526,42 @@ def test_provider_token_rejection_prompts_for_sign_in(provider_code):
     assert not error.retryable
     assert 'Sign in again' in str(error)
     assert 'PRIVATE_FIXTURE' not in str(error)
+
+
+def test_queued_panes_share_final_authentication_error_and_next_refresh_retries(monkeypatch):
+    listings = CloudListings()
+    key = ('dropbox', 'config', 'folder')
+    started, response = threading.Event(), threading.Event()
+    calls = []
+
+    def query(command, cancel, deadline):
+        calls.append(command)
+        if len(calls) != 2:
+            return [{'Name': 'current.txt'}]
+        started.set()
+        assert response.wait(5)
+        raise cloud_listing.provider_error('invalid_access_token')
+
+    monkeypatch.setattr(cloud_listing, 'query', query)
+    assert listings.read(key, [], threading.Event())
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(listings.read, key, [], threading.Event())
+        try:
+            assert started.wait(2)
+            second = pool.submit(listings.read, key, [], threading.Event())
+            until = time.monotonic() + 2
+            while listings.request_serial < 3 and time.monotonic() < until:
+                time.sleep(.01)
+            assert listings.request_serial == 3
+        finally:
+            response.set()
+        for future in (first, second):
+            with pytest.raises(cloud_listing.CloudAuthenticationError, match='Sign in again') as error:
+                future.result(timeout=4)
+            assert error.value.repair_login
+    assert len(calls) == 2 and key not in listings.cache
+    assert listings.read(key, [], threading.Event()) == [{'Name': 'current.txt'}]
+    assert len(calls) == 3
 
 
 def test_own_google_client_is_private_preserves_other_profiles_and_invalidates_old_token(tmp_path):

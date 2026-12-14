@@ -232,7 +232,7 @@ def provider_error(stderr, *, provider_kind=None):
     unauthorized_status = _UNAUTHORIZED_STATUS.search(value)
     if unauthorized_status or _AUTH_REASON.search(value):
         return CloudAuthenticationError('Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again',
-                          retry_authorization='invalid_grant' not in value and (
+                          repair_login=True, retry_authorization='invalid_grant' not in value and (
                               bool(unauthorized_status) or any(term in value for term in
                                   ('token expired', 'expired_access_token', 'invalidauthenticationtoken'))))
     if any(term in value for term in ('insufficient storage', 'storage quota exceeded', 'storagequotaexceeded', 'insufficient_space')):
@@ -351,6 +351,7 @@ class _ListingWaiters:
         self.serial = threading.Lock()
         self.requests = {}
         self.account_failure = None
+        self.authorization_failure = None
         self.account_deadline = None
         self.provider_deadline = None
         self.renewing = False
@@ -486,8 +487,20 @@ class CloudListings:
                     raise RuntimeError('Abgebrochen / Cancelled')
                 if waiters.account_failure and request_id <= waiters.account_failure[0]:
                     raise CloudAccountCheckError(waiters.account_failure[1], True)
+                failure = waiters.authorization_failure
+                if failure and request_id <= failure[0]:
+                    _, message, repair_login = failure
+                    raise CloudAuthenticationError(message, repair_login=repair_login)
                 try:
                     rows = self._read(key, command, waiters, deadline, request_id, configuration, account_identity, timeout, prepare)
+                except CloudAuthenticationError as error:
+                    if cancel.is_set():
+                        raise RuntimeError('Abgebrochen / Cancelled') from None
+                    # Share a final rejection with already queued readers of this folder.
+                    # A reload following repair always makes a fresh provider request.
+                    with self.lock:
+                        waiters.authorization_failure = (max(waiters.requests), str(error), error.repair_login)
+                    raise
                 except CloudAccountCheckError as error:
                     with self.lock:
                         waiters.account_failure = (max(waiters.requests), str(error))
