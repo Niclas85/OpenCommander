@@ -1,0 +1,130 @@
+{
+  "case": "REG-XP-125",
+  "status": "passed",
+  "platform": "Windows 0.3.25rc13 x64",
+  "product_commit": "9fd5283d61b62c6acccc7b193106e8e1b0cf4856",
+  "package": {
+    "commit": "9fd5283",
+    "files": 683,
+    "zip_sha256": "13c071925ff6e213fa1c48b8238b60dccadf84da97cce421558e98b138a73317",
+    "zip_bytes": 115483887,
+    "exe_sha256": "8b5037758cdc3eab6518aebabfec607cb7e0b9b514bc96de6c60347178128672",
+    "manifest_sha256": "2bcb87516572827dec8bb0ba040d8d11b462a768b9c4b9fe2549220adf66abdc"
+  },
+  "expected": "On a normal Google Drive folder upload, read each final payload only once, compare the SHA-256 with the transfer checkpoint and verify the provider’s IDs and content metadata before and after that read. Preserve resume and Undo.",
+  "controlled_windows_final_read_comparison": {
+    "baseline": {
+      "commit": "6052d3f",
+      "exe_sha256": "1e02f3c77b8d25136e7f77658f5b3fe660418489a3eac7e7e218b7e7cfce4a19",
+      "scope": "Production Windows packaged Python code, controlled provider metadata and local files",
+      "payload_bytes": 57,
+      "payload_sha256": "d742a9f9c33bbadee066bfaeae0632fab5893947eb6ca51b00b99d615d7e1d69",
+      "payload_read_sequence": [
+        "payload stream",
+        "uncached payload stream",
+        "payload stream",
+        "uncached payload stream"
+      ],
+      "provider_inventory_calls": 0,
+      "receipt_fingerprint": "bbd2e22f65f99c2057c0d0ea54dbd3bb59e763dd35e0afc20ea4ed5969e15702"
+    },
+    "corrected": {
+      "commit": "9fd5283",
+      "exe_sha256": "8b5037758cdc3eab6518aebabfec607cb7e0b9b514bc96de6c60347178128672",
+      "scope": "Production Windows packaged Python code, controlled provider metadata and local files",
+      "payload_bytes": 57,
+      "payload_sha256": "d742a9f9c33bbadee066bfaeae0632fab5893947eb6ca51b00b99d615d7e1d69",
+      "payload_read_sequence": [
+        "payload stream"
+      ],
+      "provider_inventory_calls": 2,
+      "receipt_fingerprint": "8f3b903aebda11e6353a0fcb19836b56c38dc18b8475246b13dae9b858c3b87e"
+    }
+  },
+  "live_packaged_app": {
+    "commit": "9fd5283",
+    "exe_sha256": "8b5037758cdc3eab6518aebabfec607cb7e0b9b514bc96de6c60347178128672",
+    "package_use": "Unmodified native Windows executable with a scoped relay and real Google Drive",
+    "source_sha256": {
+      "A-Grüße.txt": "c93f047dab81a07abeb0e24bb2ade57c2642168fb39c8e7287b33982625723f9",
+      "Z-Daten.bin": "db50e0a27700fc4b9d74536995ae0faad7ca888a9ba190fe0168f6988eb09492"
+    },
+    "source_sizes": {
+      "A-Grüße.txt": 56,
+      "Z-Daten.bin": 4194304
+    },
+    "job_id_retained": "19747154d1c14c13911233949d15641d",
+    "first_file_confirmed_before_pause": true,
+    "unpublished_while_paused": true,
+    "resume_to_completed_seconds": 20.03,
+    "passed": true,
+    "sha256_matches": 2,
+    "empty_folder_verified": true,
+    "undo_verified": true,
+    "valid_final_receipt": true,
+    "total_wall_seconds": 48.33,
+    "windows_closed": true,
+    "owned_fixture_removed": true,
+    "original_config_unchanged": true
+  },
+  "negative_controls": "Wrong remote content checksum, byte-identical replacement with a different provider ID, and an additional provider entry block the final receipt. Native SMB still tests the separate uncached read and late folder-membership change.",
+  "notes": [
+    "The controlled content-read counts are open operations in final verification, not wire download counts or a live speed comparison.",
+    "The first rehearsal opened the same SQLite queue without closing the read-only QA inspection handle between runs. Closing it in the harness let the unchanged Windows build reopen the profile and resume normally.",
+    "The first rehearsal removed the provider fixture and credential copies. The automated cleanup policy rejected removing the remaining test-only SQLite journal from that rehearsal."
+  ],
+  "targeted_suites": {
+    "windows": {
+      "tests": 334,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5,
+      "file": "../../../build/qa-drive-final-read/windows-all.xml",
+      "sha256": "19a6abdcfde0d1f2b0e888e8b6ddcf088f786839c5b19829d79109f03a77385a"
+    },
+    "linux": {
+      "tests": 147,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 38,
+      "file": "../../../build/qa-drive-final-read/linux-all.xml",
+      "sha256": "3e18542abf79c6109a97ef1a44c85818af15ac72f0c135736d9be4fd8a2b0fa6"
+    }
+  },
+  "screenshots": [
+    {
+      "file": "../../../build/qa-drive-final-read/native-paused.png",
+      "sha256": "75c2ad90f8e8625ed70152f3222399b72f6be7b34ac57e9dbdd6005e8b0c6252"
+    },
+    {
+      "file": "../../../build/qa-drive-final-read/native-complete.png",
+      "sha256": "4d1f0875e2cbf2fe3f4adf818e93724251f508eaa8cdbe0abe2633c91c0a8020"
+    }
+  ],
+  "local_accessibility_and_transport": [
+    {
+      "file": "../../../build/qa-drive-final-read/native-paused.json",
+      "sha256": "1748c355e8b24fba63d9f48b00c23673824d29957a1eaabb1162c42d58ec3736"
+    },
+    {
+      "file": "../../../build/qa-drive-final-read/native-reopened.json",
+      "sha256": "a183f49b07b4336907da464ebc9e3e22fa1603dfb35ac1bc2b06f41c9ba08abb"
+    },
+    {
+      "file": "../../../build/qa-drive-final-read/native-complete.json",
+      "sha256": "4aaa696fdabc32f4e864b1a6a22e5dc730ea64f54eb1970f22bf6b5e46909af5"
+    },
+    {
+      "file": "../../../build/qa-drive-final-read/native-drive-proof.json",
+      "sha256": "187e94a9cbe36775a422eb1f440d93151433f225a91fc3c64325c6dcc220e172"
+    },
+    {
+      "file": "../../../build/qa-drive-final-read/read-count-6052d3f.json",
+      "sha256": "0d43ffb14a69aaef56d70fcbecc4368427792f1f158644185047cc73a20f0026"
+    },
+    {
+      "file": "../../../build/qa-drive-final-read/read-count-9fd5283.json",
+      "sha256": "ad79426910352a72f8f56dea0cd3d9c1abac8f8cb39ea59150254de4b6000ad8"
+    }
+  ]
+}
