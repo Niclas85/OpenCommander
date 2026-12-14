@@ -1,0 +1,38 @@
+{
+  "case": "REG-XP-115",
+  "source_commit": "47e1ffa",
+  "package_zip_sha256": "b834d52b6e822142f5747290a80d765d16480542b892b92c89f126176ae81f2a",
+  "package_file_count": 749,
+  "unmodified_package_device_option": {
+    "exe_sha256": "a333b146d1024280c4a580fd24f6178696c2201285f5ede17309fbf12ac374da",
+    "optional_device_code_and_browser_default": true,
+    "registration_required_without_packaged_client": true,
+    "started_actual_live_authorization": false,
+    "temporarily_saved_login": false,
+    "test_window_closed": true
+  },
+  "native_qt_retry_fixture": {
+    "de": {
+      "status_includes_sample_code": true,
+      "retry_label": "Code erneut kopieren und Browser öffnen",
+      "supports_copy_link": true
+    },
+    "en": {
+      "status_includes_sample_code": true,
+      "retry_label": "Copy code and reopen browser",
+      "supports_copy_link": true
+    }
+  },
+  "fixture_details": "UI module matches the packaged bytecode. The sample code, clipboard sink and browser result are injected for this test. No Microsoft authorization was issued.",
+  "checks": {
+    "baseline_retry_assertions_failed": 2,
+    "package_matched_windows_ui_passed": 8,
+    "windows_oauth_controls_passed": 62,
+    "ubuntu_ui_passed": 8
+  },
+  "open_variant": "No public Microsoft registration for OpenCommander with an enabled device-code grant was available. Code acceptance, personal consent and the resulting OneDrive file list were not verified.",
+  "screenshots_sha256": {
+    "reg-xp-115-windows-device-code-retry-47e1ffa-de.png": "fc394173b48b3fb037a2d852d5efe04a09955cf7fa0623cc1470d2f3b303ecd7",
+    "reg-xp-115-windows-device-code-retry-47e1ffa-en.png": "2fc5e149edab1878eb141b1656b98fab1382acc1b478ed0de52aa9c665beb0c3"
+  }
+}
