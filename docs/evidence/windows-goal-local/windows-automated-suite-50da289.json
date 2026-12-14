@@ -1,0 +1,54 @@
+{
+  "source_commit": "50da289",
+  "product_commit": "c07a5b7",
+  "tests": 1110,
+  "passed": 1095,
+  "skipped": 14,
+  "failures": 1,
+  "errors": 0,
+  "seconds": 929.7,
+  "junit": "build/qa-online-video-frame-c07a5b7/windows-canonical-50da289.xml",
+  "junit_sha256": "58fc74a94aec8c5d97d951582562c2169ba59110e1a44fa415fbf6a25522c9d8",
+  "skips": [
+    {
+      "reason": "Linux GVFS mountinfo fixture",
+      "count": 1
+    },
+    {
+      "reason": "Linux Secret Service subprocess; native Windows credentials tested separately",
+      "count": 1
+    },
+    {
+      "reason": "Requires Qt with native Windows window frames",
+      "count": 6
+    },
+    {
+      "reason": "Windows compatibility test requires a previous rclone binary",
+      "count": 1
+    },
+    {
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "count": 5
+    }
+  ],
+  "execution_note": "Native drag-and-drop tests were also run on this Windows host during parts of the automated suite. Causality for the heartbeat delay was not established.",
+  "failed_test": {
+    "name": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+    "message": "AssertionError: GUI heartbeat gap 0.875s; overlapping steps: [('wait for both transfers to start', 0.4220000000204891), ('toggle transfer details and pause first job', 0.030999999959021807), ('open Settings / Locations', 0.01600000000325963), ('close Settings / Locations', 0.0), ('navigate to the other directory', 0.031000000017229468), ('wait for GUI heartbeats', 1.7820000000065193)]\nassert 0.875 < 0.5",
+    "heartbeat_gap_seconds": 0.875,
+    "limit_seconds": 0.5
+  },
+  "video_test": {
+    "name": "test_online_video_loading_progress_local_playback_and_cleanup",
+    "passed": true,
+    "seconds": 1.236
+  },
+  "instrumented_isolated_rerun": {
+    "passed": 20,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 46.562,
+    "junit": "build/qa-online-video-frame-c07a5b7/parallel-profile/isolated.xml",
+    "junit_sha256": "83ad9b4bad199acb7f0af25a91d553f7f9307a3a97def4b70418691c272d1e2a"
+  }
+}

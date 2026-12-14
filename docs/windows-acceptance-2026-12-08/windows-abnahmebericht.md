@@ -1096,7 +1096,11 @@ Die separat gestartete Windows-EXE c07a5b7 zeigte beim Abruf vom gedrosselten, s
 
 ### Automatisierter Windows-Gesamtlauf cd2109d
 
-Von 1’110 Tests bestanden 1’096, darunter die Online-Videovorschau und die Reaktion der Oberfläche bei parallelen Übertragungen. Kein Test schlug fehl. 14 wurden übersprungen. Sechs benötigen native Windows-Fensterrahmen, fünf die Berechtigung zum Erstellen von Symlinks, einer eine frühere rclone-Binärdatei und zwei Linux-spezifische Dienste. Der Gesamtlauf für den neueren Stand 50da289 mit der Korrektur des Videotests läuft separat. [JUnit-Auswertung](../evidence/windows-goal-local/windows-automated-suite-cd2109d.json) · [JUnit-Rohdaten](../../build/qa-provider-recovery-cd2109d/windows-canonical-cd2109d.xml)
+Von 1’110 Tests bestanden 1’096, darunter die Online-Videovorschau und die Reaktion der Oberfläche bei parallelen Übertragungen. Kein Test schlug fehl. 14 wurden übersprungen. Sechs benötigen native Windows-Fensterrahmen, fünf die Berechtigung zum Erstellen von Symlinks, einer eine frühere rclone-Binärdatei und zwei Linux-spezifische Dienste. [JUnit-Auswertung](../evidence/windows-goal-local/windows-automated-suite-cd2109d.json) · [JUnit-Rohdaten](../../build/qa-provider-recovery-cd2109d/windows-canonical-cd2109d.xml)
+
+### Automatisierter Windows-Gesamtlauf 50da289
+
+1’095 Tests bestanden, einer schlug fehl und 14 wurden übersprungen. Die Online-Videovorschau bestand mit der neuen Prüfung des ersten gültigen Bildsignals. Der Test für parallele Übertragungen mass erneut eine Pause im Qt-Timer. Sie betrug 875 ms bei einem unveränderten Grenzwert von 500 ms. Zeitweise liefen die nativen Drag-and-drop-Tests auf demselben Rechner. Zwanzig instrumentierte Wiederholungen des Parallelitätstests bestanden anschliessend ohne gleichzeitig laufende native Prüffenster. Die Ursache des Timerabstands ist offen. [JUnit-Auswertung](../evidence/windows-goal-local/windows-automated-suite-50da289.json) · [JUnit-Rohdaten](../../build/qa-online-video-frame-c07a5b7/windows-canonical-50da289.xml) · [Isolierter Nachlauf](../../build/qa-online-video-frame-c07a5b7/parallel-profile/isolated.xml)
 
 ### Ziehgesten mit einer zweiten Windows-App (REG-DROP-03)
 
