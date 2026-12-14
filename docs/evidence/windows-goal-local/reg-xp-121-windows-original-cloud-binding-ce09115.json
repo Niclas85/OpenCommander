@@ -1,0 +1,174 @@
+{
+  "case": "REG-XP-121",
+  "build": "Windows 0.3.25rc13 x64",
+  "status": "passed",
+  "expected": "An existing paused upload or download stays blocked under an alternate cloud binding. Its card and previous history error explain how to resume with the original binding. Undo shows its own account warning.",
+  "before": {
+    "case": "REG-XP-121",
+    "provider": "dropbox",
+    "commit": "09a2173",
+    "exe_sha256": "bbbbd5930c3dc7bc6e3036e7c2a43f9c3a1c331753ad3f6ab95c69f0212e5c29",
+    "source_fixture_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "8b54debaa89f78212f6afb00c7ebb2780f3604c4caa8c97c395576a50d5d6a6a"
+    },
+    "fixture_bytes": {
+      "01-Erste-Grüße.bin": 2336,
+      "02-Zweite-日本語.bin": 12582912
+    },
+    "provider_folder_fingerprint_saved": true,
+    "job_id": "3723f8f6986444e892daab0fade03280",
+    "second_file_bytes_when_close_requested": 1048576,
+    "first_verified_before_close": {
+      "ntfs_file_id": 4785074606812307,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "same_job_paused_on_close": true,
+    "no_cloud_file_content_reads_before_resume": true,
+    "blocked_job_error": "Der gespeicherte Vorgang gehört zum bisherigen Cloud-Konto. / The saved operation belongs to the previous cloud account.",
+    "blocked_card": [
+      "Kopieren · 8% · 1.0 MiB / 12.0 MiB · 1 / 2 Dateien\nZeit insgesamt (aktiv) 4 s · 0 B/s\n02-Zweite-日本語.bin\nDer gespeicherte Vorgang gehört zum bisherigen Cloud-Konto. / The saved operation belongs to the previous cloud account."
+    ],
+    "blocked_job_error_has_reconnect_instruction": false,
+    "screenshot_sha256": {
+      "blocked-card.png": "3a84c1648214b5a1d53b61084591b200c2df096ca4a403c90d7d0285169982aa"
+    },
+    "rejected_without_further_file_reads_or_publication": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true
+  },
+  "download_retest": {
+    "case": "REG-XP-121",
+    "provider": "dropbox",
+    "commit": "ce09115",
+    "exe_sha256": "fddb2a59a8ffa20014cc1c389942387910f41dae77ae34f091c8c20b14dc6512",
+    "source_fixture_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "e338caefa380bafe02a98dac6b2865a8c4783d80f5d813906abd01c250463d70"
+    },
+    "fixture_bytes": {
+      "01-Erste-Grüße.bin": 2336,
+      "02-Zweite-日本語.bin": 6291456
+    },
+    "provider_folder_fingerprint_saved": true,
+    "job_id": "e701402e478f459faf3ccc8d6ffafd1a",
+    "second_file_bytes_when_close_requested": 1048576,
+    "first_verified_before_close": {
+      "ntfs_file_id": 7318349397211168,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "same_job_paused_on_close": true,
+    "no_cloud_file_content_reads_before_resume": true,
+    "blocked_job_error": "Stelle die ursprüngliche Cloud-Verbindung wieder her und wähle «Fortsetzen». / Reconnect the original cloud account, then choose Resume.",
+    "blocked_card": [
+      "Kopieren · 16% · 1.0 MiB / 6.0 MiB · 1 / 2 Dateien\nZeit insgesamt (aktiv) 5 s · 0 B/s\n02-Zweite-日本語.bin\nStelle die ursprüngliche Cloud-Verbindung wieder her und wähle «Fortsetzen»."
+    ],
+    "blocked_job_error_has_reconnect_instruction": true,
+    "screenshot_sha256": {
+      "blocked-card.png": "44cfd7d00ea75e920cca84be24f3e7e15d608ce7843d333c4cb9a118584ee52c",
+      "finished.png": "a7120b329ea0bc082606a9a8ed1a93acc99b952f038c9c81f4c3d43ad363f0ef",
+      "history-visible-controls.png": "605e5f07ea8053d7d8f432e0e2f119c802d0724d3ea790310101978e74d93e6e",
+      "history-error.png": "9e7505920a2af8cdbbbe58a98fa0db2e194a398868b26eac6264694c211d2a80"
+    },
+    "rejected_without_further_file_reads_or_publication": true,
+    "reactivated_via_normal_binding_confirmation": true,
+    "final_local_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "e338caefa380bafe02a98dac6b2865a8c4783d80f5d813906abd01c250463d70"
+    },
+    "resume_mount_read_events": {
+      "01-Erste-Grüße.bin": 0,
+      "02-Zweite-日本語.bin": 37
+    },
+    "first_verified_after_publish": {
+      "ntfs_file_id": 7318349397211168,
+      "sha256": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420"
+    },
+    "exactly_one_history_record": true,
+    "only_second_file_read_on_resume": true,
+    "earlier_error_saved_in_history": [
+      "Stelle die ursprüngliche Cloud-Verbindung wieder her und wähle «Fortsetzen». / Reconnect the original cloud account, then choose Resume."
+    ],
+    "earlier_error_visible_in_history": true,
+    "undo_removed_only_our_local_copy_and_provider_unchanged": true,
+    "failed_phase": "create a second genuine Dropbox history operation for the Undo comparison",
+    "error": "'ID'",
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true
+  },
+  "separate_undo_retest": {
+    "case": "REG-XP-121 Undo comparison",
+    "provider": "dropbox",
+    "commit": "ce09115",
+    "exe_sha256": "fddb2a59a8ffa20014cc1c389942387910f41dae77ae34f091c8c20b14dc6512",
+    "source_fixture_sha256": {
+      "01-Erste-Grüße.bin": "ea65abf6cf41c0710401b076ed5f93f02e58200a473a1d3a706c48071f918420",
+      "02-Zweite-日本語.bin": "e338caefa380bafe02a98dac6b2865a8c4783d80f5d813906abd01c250463d70"
+    },
+    "fixture_bytes": {
+      "01-Erste-Grüße.bin": 2336,
+      "02-Zweite-日本語.bin": 6291456
+    },
+    "test_windows_closed": true,
+    "provider_object_before": {
+      "Path": "qaundobinding",
+      "Name": "qaundobinding",
+      "Size": -1,
+      "MimeType": "inode/directory",
+      "ModTime": "2000-01-01T00:00:00Z",
+      "IsDir": true,
+      "ID": "id:J1oNGf9ZC-8AAAAAAAARFw"
+    },
+    "undo_conflict": "cloud_account_changed",
+    "provider_object_unchanged_when_denied": true,
+    "undo_warning": [
+      "Rückgängig gestoppt. Der Vorgang gehört zum bisherigen Cloud-Konto.\n\\\\?\\C:\\Users\\nikki\\AppData\\Local\\Temp\\oc-qa-folder-restart-n5870e3r\\profile-online-mounts\\oc_0b2f892a09ad40c0b9ce78a37027f139\\qaundobinding"
+    ],
+    "screenshot_sha256": {
+      "undo-warning.png": "2a342a0edcfc3843d99223464988cbc2f9ecb6ed78ad8a76a356a2fc9f016843",
+      "undo-complete.png": "65a37c4a759b2acd356abd1a0b8edcf6b76a94b7c02bc89082e53c92319fa6df"
+    },
+    "reactivated_via_normal_binding_confirmation": true,
+    "provider_recovery_observed": true,
+    "undo_with_original_binding": true,
+    "passed": true,
+    "removed_only_own_provider_undo_recovery": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true
+  },
+  "package": {
+    "commit": "ce09115",
+    "files": 683,
+    "zip_sha256": "9c3485ff3c1e71a57f8569e9f8716b6870d7f738d1911bf3bd6f2dd8b0386cc3",
+    "zip_bytes": 115521776,
+    "exe_sha256": "fddb2a59a8ffa20014cc1c389942387910f41dae77ae34f091c8c20b14dc6512",
+    "manifest_sha256": "bc4c0b11ef66274831dfae80eb362bd8f946de799b75507360709b3e3b2583e5"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_tests": {
+    "windows": {
+      "passed": 131,
+      "skipped": 1,
+      "junit": "build/qa-dropbox-binding-09a2173/windows-restore-regression.xml",
+      "sha256": "ee9503dab1d36f65f5493643480bc5095b66832d4566efe5b72f6f2ac3ba7629"
+    },
+    "linux": {
+      "passed": 114,
+      "skipped": 9,
+      "junit": "build/qa-dropbox-binding-09a2173/linux-restore-regression.xml",
+      "sha256": "0022b5b977fe45dfee5b9a5788298ee1afae1151e39ec884a511e6b6b70fc873"
+    }
+  },
+  "test_scope": "Live Dropbox source, native local NTFS destination, actual WinFsp, real Windows EXE and separately configured synthetic alternate binding. Original credential material was restored and confirmed with the shipped binding logic, without resetting the stored binding database.",
+  "open": "CLOUD-05 still requires actual revocation and new browser authorization for a separate account. A new credential with a distinct fingerprint has not been shown to reactivate an old job.",
+  "native_run_notes": "The combined run passed download, visible history and local Undo. Its additional Dropbox Undo setup stopped because the provider stat response omitted the directory ID. The separate comparison used a directory listing that returned the ID and independently passed both denied and allowed Undo. The visible History Info button was reached with the mouse after enlarging the dock because it was absent from the native accessibility snapshot."
+}
