@@ -42,5 +42,47 @@
     },
     "initial_cleanup": "The first close request arrived during Undo. A second close request succeeded after Undo finished. The test mounts were disconnected and both cloud fixtures were removed after checking the originals.",
     "local_cleanup_review": "Automatic approval review rejected recursive deletion of the remaining isolated local folder. Neither duplicated rclone configuration remained."
+  },
+  "manual_keep_both_retest": {
+    "case": "REG-CLOUD-04",
+    "conflict_choice": "keep",
+    "product": "ebcd4ae",
+    "exe_sha256": "baaad14b586194fa34c937ec81adcdd50121a777b05e48f86a0728dd1f7be481",
+    "source_sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+    "previous_target_sha256": "3e46764a5d240a4df038eb4af939645a5f79600eec03e85e266c29cb76a763f8",
+    "original_provider_id_sha256": [
+      "04f83ac4ebac11dfee425308f35019576d6138274fd10971279559a769e901b2",
+      "a349cd426aedb5bd6f1e7201efb2a23e9f55b86e0d071383e326df21d726a14f"
+    ],
+    "conflict_cancel_preserved_both_originals": true,
+    "interrupted_job_id": "e06effd0b3c14cbf99b7d29626c5bc42",
+    "interrupted_status": "paused",
+    "tls_bytes_before_pause": 1063050,
+    "manual_pause": true,
+    "originals_and_empty_history_during_pause": true,
+    "dropbox_original_id_and_checksum_bound_in_history": true,
+    "source_dropbox_content_hash": "4c833f46fdaee9f5022ee03154edbd32606ddb329f9f55546bc33eea1a30ffe5",
+    "previous_target_kept": true,
+    "exactly_one_move_receipt": true,
+    "target_matches_source": true,
+    "public_source_removed": true,
+    "no_duplicate_job": true,
+    "new_target_provider_id_sha256": "9ad7996f1d98b41e211a84389a32feb88ed5f1697bc1c8396956b7d571aba41a",
+    "completed_card_removed_with_history_preserved": true,
+    "undo_used_history_card_action": true,
+    "undo_restored_both_original_ids_hashes_and_rows": true,
+    "history_receipt_id": "b0c00e2eccf04e4d8882331be6760944",
+    "history_marked_undone": true,
+    "closed_before_reopening": true,
+    "same_undone_history_after_reopen": true,
+    "windows_closed": true,
+    "fixtures_cleaned": true,
+    "original_configuration_unchanged": true
+  },
+  "manual_keep_both_visible_status_after_reopen": "Rückgängig gemacht",
+  "manual_keep_both_screenshots": {
+    "history_after_reopen": "../../../build/qa-dropbox-live-ebcd4ae/keep-retest/history-after-reopen.png",
+    "undo": "../../../build/qa-dropbox-live-ebcd4ae/keep-retest/undo-restored.png",
+    "manual_pause": "../../../build/qa-dropbox-live-ebcd4ae/keep-retest/transfer-paused.png"
   }
 }
