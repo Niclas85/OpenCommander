@@ -206,3 +206,7 @@ ac5c9a2 schloss den Abbruch nach Dateiveröffentlichung ohne geprüften Rückgä
 ### REG-NAS-02 · Wartende SMB-Löschung geht beim App-Neustart verloren
 
 9b6e42b schloss die unabhängige SMB-Löschung ab, verlor beim App-Neustart jedoch die wartende Löschung der Kopierquelle. 74a967a speichert die bestätigte Anforderung bis zum Start und prüft dann Freigabe und Identität der SMB-Objekte. [Windows-Nachtest](../evidence/windows-goal-local/reg-nas-02-windows-smb-delete-queue-74a967a.json)
+
+### REG-NAS-15 · Getrenntes SMB-Laufwerk zeigt nur einen Deskriptorfehler
+
+74a967a zeigte nach der Unterbrechung einer SMB-Kopie «Angehalten – Fehler» und «Bad file descriptor». c7ec9cd erkennt die fehlende ursprüngliche Abbildung bei einem Schreibfehler und beim Pausieren. Nach der Wiederverbindung zeigt ein erneuter manueller Halt den gewöhnlichen Pausenstatus. [Windows-Nachtest](../evidence/windows-goal-local/reg-nas-15-windows-smb-reconnect-pause-c7ec9cd.json)
