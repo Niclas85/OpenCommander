@@ -18,7 +18,13 @@
   "completed_card": {
     "before": "TransferCard and Clear Completed button exposed to UI Automation",
     "after": "Only the status summary remained. The completed TransferCard and its clear button were absent.",
-    "remaining": "Verify the remaining history entry and use it to undo in the same run."
+    "remaining": "The history card Undo button was below the viewport in this test. The run ended before using it.",
+    "verified_same_run": true,
+    "original_history_id_retained": true,
+    "successful_move_entries": 1,
+    "job_id": "083bba72e3384eb1a534c732689bec2d",
+    "history_card_visible_after_clear": true,
+    "local_screenshot": "../../../build/qa-cross-move-choices-a20accd/replace-retest/failure.png"
   },
   "test_windows_closed": true,
   "test_fixtures_cleaned": true,
