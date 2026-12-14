@@ -1,6 +1,6 @@
 # Windows-Abnahme · 8. Dezember 2026
 
-Geprüftes Paket **Windows 0.3.25rc13 x64**, Produktcommit 79b5754. Alle 683 ZIP-Dateien wurden gegen das Manifest geprüft. Die ZIP-Prüfsumme lautet a52e3fcd267d6b0ed1ae084263e1596ca3063943f772884847d098e45f5dc0f1. [Windows-x64-ZIP](../../build/qa-trash-sync-79b5754/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-trash-sync-79b5754/artifacts/SHA256SUMS) · [Windows-Paketnachtest](../evidence/windows-goal-local/windows-708-trash-mounted-sync-79b5754.json)
+Geprüftes Paket **Windows 0.3.25rc13 x64**, Produktcommit ed3c109. Alle 683 ZIP-Dateien wurden gegen das Manifest geprüft. Die ZIP-Prüfsumme lautet bcc09176f0c85bd4837384a42983e0faf5ef0f8d44fb53900f9ca15f841e9538. [Windows-x64-ZIP](../../build/qa-responsive-ed3c109/artifacts/OpenCommander-windows-x64.zip) · [ZIP-Prüfsumme](../../build/qa-responsive-ed3c109/artifacts/SHA256SUMS) · [Windows-Paketnachtest](../evidence/windows-goal-local/windows-pane-focus-event-filter-ed3c109.json)
 
 Die laufende Fallmatrix weist **127 bestandene und 31 blockierte Fälle** aus. Von 300 historischen Regressionen sind **132 bestanden, 46 teilweise belegt, 8 blockiert, 113 ungeprüft und 1 nicht zutreffend**. Im separaten Build-708-Nachtrag sind **8 bestanden, 5 teilweise belegt und 1 blockiert**. Die Matrizen nennen den pro Fall tatsächlich geprüften Build. [Fallmatrix](windows-acceptance-cases.csv) · [Mac-Regressionen](windows-mac-regressions-nachtest.csv) · [Build-708-Varianten](windows-build-708-varianten.csv)
 
@@ -942,3 +942,9 @@ Die entpackte EXE 79b5754 exportierte per Maus aus einem geöffneten ZIP je eine
 ### Automatisierter Windows-Gesamtlauf 79b5754
 
 Der instrumentierte Lauf ergab 1’072 bestandene, 14 übersprungene und einen fehlgeschlagenen Test. Der Timerabstand für parallele Aufträge betrug 688 ms bei einem Grenzwert von 500 ms. Sechs ergänzende Einzeltests bestanden. Die Ursache des wiederholten Grenzwertverstosses im Gesamtlauf ist offen. [JUnit-Nachweis und Messprotokoll](../evidence/windows-goal-local/windows-automated-suite-79b5754.json)
+
+### Fokusfilter und Schliessen nach Dropbox-Ziehgesten
+
+ed3c109 prüft die Zugehörigkeit eines Widgets zum Dateibereich nur bei Fokus und Mausklicks. Im Mikrobenchmark mit je 240’000 Timer-Ereignissen fiel der Median von 221,09 auf 107,15 ms. 15 gezielte Windows-Tests bestanden. In der entpackten EXE wechselte der aktive Bereich beim Klick auf die rechte und anschliessend auf die linke Kopfzeile. Der Paketstart prüfte zusätzlich eine echte GUI-Kopie, den Bildabruf und Windows-TLS. Der Gesamtnachlauf wurde gestartet.
+
+Im erneuten Test mit 79b5754 kopierte die App eine Datei und einen Ordner von Dropbox in den Explorer und schloss danach regulär. Beide Ziel-Prüfsummen stimmen. Beim dritten Versuch erschien die Mehrfachauswahl in diesem Durchlauf nicht im Explorer. Der ursprüngliche Schliessfehler liess sich im Nachtest nicht wiederholen. Unter ed3c109 meldete Windows UI Automation nach dem Fokuswechsel beim Auflisten der Steuerelemente einen Fehler. Die Ziehprüfung wurde in diesem Durchlauf deshalb nicht ausgeführt. Beide Testfenster wurden jeweils geschlossen und beide privaten Dropbox-Testordner entfernt. [Prüfbeleg](../evidence/windows-goal-local/windows-pane-focus-event-filter-ed3c109.json)

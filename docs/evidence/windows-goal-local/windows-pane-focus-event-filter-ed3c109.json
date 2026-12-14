@@ -1,0 +1,90 @@
+{
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "ed3c109",
+  "archive_verification": {
+    "commit": "ed3c109",
+    "files": 683,
+    "zip_sha256": "bcc09176f0c85bd4837384a42983e0faf5ef0f8d44fb53900f9ca15f841e9538",
+    "zip_bytes": 115451411,
+    "exe_sha256": "fc43d04dec13937fe3d02b19a47f145fb7248ff2863353f389be64c111a0eb09",
+    "manifest_sha256": "0ebc11d0f24ac569fb48823fddbb24e2da2b6b3c22127802706917eaa50a0277"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows_tests": {
+    "passed": 15,
+    "path": "build/qa-responsive-79b5754/focus-and-drag-after-optimized-filter.xml",
+    "sha256": "a5507fe6e536cf0ea92a0000db21bc226f53ea236eaefc3a8be02975e4c75dfb"
+  },
+  "filter_microbenchmark": {
+    "events_per_measurement": 240000,
+    "non_input_event": "Timer",
+    "elapsed_ms": {
+      "before": [
+        209.21,
+        217.64,
+        224.54,
+        245.67,
+        235.45,
+        220.21,
+        216.56,
+        221.97
+      ],
+      "after": [
+        114.58,
+        124.8,
+        101.37,
+        92.82,
+        96.51,
+        99.83,
+        113.31,
+        112.93
+      ]
+    },
+    "median_ms": {
+      "before": 221.09,
+      "after": 107.15
+    }
+  },
+  "native_window": {
+    "exe": "fc43d04dec13937fe3d02b19a47f145fb7248ff2863353f389be64c111a0eb09",
+    "container_focus_after_click": [
+      "right",
+      "left"
+    ],
+    "test_windows_closed": true,
+    "cloud_fixture_cleaned": true,
+    "cloud_limit": "After successful focus checks, Windows UI Automation returned an unrecognized FindAll error before further drag gestures were started."
+  },
+  "dropbox_close_followup_79b5754": {
+    "verified_explorer_files": {
+      "QA-Cloud-Eigenschaften.txt": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+      "Cloud Folder/Nested.txt": "7d0b13ae2c1bc267396b3d3b9e440ee694ff4098fbdbdf61f859e2dbb412b76a"
+    },
+    "provider_files_unchanged": true,
+    "multi_selection_attempt_copied_both": false,
+    "test_windows_closed_normally": true,
+    "cloud_fixture_cleaned": true,
+    "screenshots": [
+      {
+        "path": "build/qa-cloud-close-79b5754/live/out-out-folder.png",
+        "sha256": "246b999b5f519c81983ed2f92935bfb1fccb0556f97af837eb40940912bd0c4f"
+      },
+      {
+        "path": "build/qa-cloud-close-79b5754/live/out-out-multi.png",
+        "sha256": "141e62d40803c52fa237a9b8cc2532c00ec3040e6adf293c92adfb8bc6193a0d"
+      },
+      {
+        "path": "build/qa-cloud-close-79b5754/live/out-out-single.png",
+        "sha256": "b475132a50e7464d5c2de5de86c8d86145ae1279d8258f8a66d95c461ef229a6"
+      }
+    ]
+  },
+  "limitation": "The synthetic event timings measure the filter only. The prior full-suite responsiveness failure and the one-off Dropbox close refusal have not been attributed to a root cause."
+}
