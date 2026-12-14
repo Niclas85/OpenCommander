@@ -1,0 +1,35 @@
+{
+  "case": "REG-XP-082",
+  "package": {
+    "commit": "f84ba17",
+    "files": 683,
+    "zip_sha256": "4b35177a8e3ae6586501608bcd862101c2dd742f614e03945b4c8aab56ddc6b1",
+    "zip_bytes": 115602067,
+    "exe_sha256": "5c7f8f47521004d5833e85949d63aece372608211b22f40df3f936b220bc32cd",
+    "manifest_sha256": "3c593fe45a70719f8c76cae6207170f375fa9c9eea3d262bcff230ab4c8cb0eb"
+  },
+  "source_provider": "iclouddrive",
+  "bytes": 8388608,
+  "sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+  "phases": {
+    "provider_source_uploaded_and_verified": true,
+    "source_etag_in_packaged_rclone": false,
+    "after_cut": {
+      "ciphertext_bytes": 2102458,
+      "refused_tls": 5,
+      "same_local_control": true,
+      "target_not_published": true,
+      "copy_waiting_in_durable_queue": true
+    },
+    "local_control_selected_during_outage": true,
+    "same_job_waited_after_app_restart": true,
+    "exact_target_sha256_source_id_and_one_history_receipt": true,
+    "undo_removed_copy_and_preserved_source": true,
+    "source_sha256_after_undo": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+    "test_window_closed": true,
+    "fixture_removed_from_known_provider_parent": true,
+    "original_config_preserved": true
+  },
+  "test_order_id": "8b5517bbad8f45ee9c2fecf2b7d2c176",
+  "remaining_identity_scope": "Bundled rclone did not return the iCloud ETag. Independent source ID and payload were checked for one account; account alias, parent identity, and separate share cases remain unverified."
+}
