@@ -1,0 +1,45 @@
+{
+  "product_commit": "cd2109d",
+  "tests": 1110,
+  "passed": 1096,
+  "skipped": 14,
+  "failures": 0,
+  "errors": 0,
+  "seconds": 1090.591,
+  "junit": "build/qa-provider-recovery-cd2109d/windows-canonical-cd2109d.xml",
+  "junit_sha256": "32a11fce90117abbcfdd4a026df46cdcf60ff9443e5be0b5df286653562212e1",
+  "skips": [
+    {
+      "reason": "Linux GVFS mountinfo fixture",
+      "count": 1
+    },
+    {
+      "reason": "Linux Secret Service subprocess; native Windows credentials tested separately",
+      "count": 1
+    },
+    {
+      "reason": "Requires Qt with native Windows window frames",
+      "count": 6
+    },
+    {
+      "reason": "Windows compatibility test requires a previous rclone binary",
+      "count": 1
+    },
+    {
+      "reason": "Windows Developer Mode or symlink privilege required",
+      "count": 5
+    }
+  ],
+  "individual_results": [
+    {
+      "name": "test_online_video_loading_progress_local_playback_and_cleanup",
+      "passed": true,
+      "seconds": 2.934
+    },
+    {
+      "name": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+      "passed": true,
+      "seconds": 2.197
+    }
+  ]
+}
