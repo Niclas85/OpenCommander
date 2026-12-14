@@ -1,0 +1,98 @@
+{
+  "case": "REG-XP-095",
+  "linked_case": "DEVICE-01",
+  "issue": "WIN-20261214-08",
+  "zip_sha256": "889c4b92fc1e48c90e9635123071e73c4f690111839fd46da895b1b61b6a7992",
+  "windows_qa_image_detached": true,
+  "baseline": {
+    "case": "REG-XP-095",
+    "product_commit": "45740f0",
+    "exe_sha256": "db8aaa71096a135307d24207834cfe2b1a029e3499ab094c196022a0e4bd41e0",
+    "native_app_unmodified": true,
+    "volume_type": "Windows virtual DVD, Windows mounted the private ISO externally",
+    "sequence": [
+      {
+        "phase": "externally_mounted_volume_opened",
+        "letter": "D:",
+        "exact_root": true,
+        "marker_sha256": "814596132c5dd328608f1cde957b8a35827df47def451d582162cc9fef3ac07c",
+        "visible_in_native_window": true
+      },
+      {
+        "phase": "external_dismount",
+        "removed_place": true,
+        "stale_file_row_before_refresh": true,
+        "no_stale_row_after_refresh": true,
+        "independent_pane_unchanged": true,
+        "image_sha256": "613fac35183df440db923b7dd6b24cbb241292d5dfaf334e90f41b2444a5aecf"
+      }
+    ],
+    "status": "passed",
+    "own_window_closed": true
+  },
+  "native_windows_english": {
+    "case": "REG-XP-095",
+    "product_commit": "440e16b",
+    "exe_sha256": "13c89cf85b33526b8fed9f94aabfab187fd06d9c6367bb5a83ca7328bab90e12",
+    "native_app_unmodified": true,
+    "volume_type": "Windows virtual DVD, Windows mounted the private ISO externally",
+    "sequence": [
+      {
+        "phase": "externally_mounted_volume_opened",
+        "letter": "D:",
+        "exact_root": true,
+        "marker_sha256": "814596132c5dd328608f1cde957b8a35827df47def451d582162cc9fef3ac07c",
+        "visible_in_native_window": true
+      },
+      {
+        "phase": "external_dismount",
+        "removed_place": true,
+        "returned_to_previous_folder": true,
+        "no_stale_row_without_refresh": true,
+        "drive_removed_message_visible": true,
+        "independent_pane_unchanged": true,
+        "image_sha256": "613fac35183df440db923b7dd6b24cbb241292d5dfaf334e90f41b2444a5aecf"
+      }
+    ],
+    "status": "passed",
+    "own_window_closed": true
+  },
+  "native_windows_german": {
+    "case": "REG-XP-095",
+    "product_commit": "440e16b",
+    "exe_sha256": "13c89cf85b33526b8fed9f94aabfab187fd06d9c6367bb5a83ca7328bab90e12",
+    "native_app_unmodified": true,
+    "language": "de",
+    "dark": true,
+    "qt_scale_factor": "1.5",
+    "volume_type": "Windows virtual DVD, Windows mounted the private ISO externally",
+    "sequence": [
+      {
+        "phase": "externally_mounted_volume_opened",
+        "letter": "D:",
+        "exact_root": true,
+        "marker_sha256": "814596132c5dd328608f1cde957b8a35827df47def451d582162cc9fef3ac07c",
+        "visible_in_native_window": true
+      },
+      {
+        "phase": "external_dismount",
+        "removed_place": true,
+        "returned_to_previous_folder": true,
+        "no_stale_row_without_refresh": true,
+        "drive_removed_message_visible": true,
+        "independent_pane_unchanged": true,
+        "image_sha256": "613fac35183df440db923b7dd6b24cbb241292d5dfaf334e90f41b2444a5aecf"
+      }
+    ],
+    "status": "passed",
+    "own_window_closed": true
+  },
+  "windows_qt": {
+    "passed": 6,
+    "skipped": 0
+  },
+  "linux_qt": {
+    "passed": 4,
+    "skipped_windows_only": 2
+  }
+}
