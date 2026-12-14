@@ -1,0 +1,84 @@
+{
+  "case": "REG-XP-120",
+  "status": "passed",
+  "windows_build": "0.3.25rc13 x64",
+  "package_evidence": {
+    "commit": "cd4b97f",
+    "files": 683,
+    "zip_sha256": "fca715ab486b71db53d15783825e1bcf399a90e5ae13e52734cbac5f8cd57a72",
+    "zip_bytes": 115493762,
+    "exe_sha256": "dc34e769133380d0a7aedc4a4998b0e037d2fdb8b285867e8c1bcf9e8aa89d4f",
+    "manifest_sha256": "10ebea390068c52a6526a6a5e0832673250cdd4ede4d069569867669185fbaab"
+  },
+  "provider": "OneDrive Personal",
+  "variants": {
+    "regular": {
+      "case": "REG-XP-120",
+      "provider": "onedrive",
+      "mode": "regular",
+      "commit": "cd4b97f",
+      "exe_sha256": "dc34e769133380d0a7aedc4a4998b0e037d2fdb8b285867e8c1bcf9e8aa89d4f",
+      "seeded_from_live_fixture_access": true,
+      "visible_result_text": "Abgeschlossen",
+      "single_confirmed_provider_folder": true,
+      "empty_provider_folder": true,
+      "visible_completion": true,
+      "one_undoable_history_record": true,
+      "used_native_undo_shortcut": true,
+      "provider_folder_recovery_retained_id": true,
+      "original_provider_control_unchanged": true,
+      "windows_closed": true,
+      "provider_fixture_removed": true,
+      "original_config_unchanged": true
+    },
+    "rc-unavailable": {
+      "case": "REG-XP-120",
+      "provider": "onedrive",
+      "mode": "rc-unavailable",
+      "commit": "cd4b97f",
+      "exe_sha256": "dc34e769133380d0a7aedc4a4998b0e037d2fdb8b285867e8c1bcf9e8aa89d4f",
+      "seeded_from_live_fixture_access": true,
+      "visible_result_text": "Ordner «qaordnere63e33882» wurde erstellt. Rückgängig ist nicht verfügbar.",
+      "single_confirmed_provider_folder": true,
+      "empty_provider_folder": true,
+      "verified_local_mount_control_503_count": 1,
+      "safe_undo_unavailable": true,
+      "failure_message_not_reported": true,
+      "folder_preserved": true,
+      "original_provider_control_unchanged": true,
+      "windows_closed": true,
+      "provider_fixture_removed": true,
+      "original_config_unchanged": true,
+      "visible_status_screenshot": "reg-xp-120-onedrive-confirmed-unverified-cd4b97f.png"
+    }
+  },
+  "controlled_tests": {
+    "controlled-baseline": {
+      "failures": 2,
+      "passed": 0,
+      "junit": "build/qa-onedrive-mkdir-dcadc1e/controlled-baseline.xml"
+    },
+    "controlled-fixed": {
+      "failures": 0,
+      "passed": 4,
+      "junit": "build/qa-onedrive-mkdir-dcadc1e/controlled-fixed.xml"
+    },
+    "linux-new-folder": {
+      "failures": 0,
+      "passed": 2,
+      "junit": "build/qa-onedrive-mkdir-dcadc1e/linux-new-folder.xml"
+    }
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "initial_harness_issues": [
+    "The independent provider fixture client renewed a copied OAuth session before the native fixture was opened. The early attempts reused the older copy, causing the app to stop on account-binding mismatch. Later attempts seed the isolated mount with the session from the verified fixture access.",
+    "Windows UI Automation did not expose the text and buttons inside the partially visible native history cards at the initial dock height. The final run used the visible status and screenshot, the durable history contents, and the app's Ctrl+Z action for the successful undo."
+  ]
+}
