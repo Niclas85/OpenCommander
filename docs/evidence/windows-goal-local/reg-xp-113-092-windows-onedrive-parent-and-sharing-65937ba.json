@@ -1,0 +1,78 @@
+{
+  "product_commit": "65937ba",
+  "baseline_product_commit": "b69bd19",
+  "platform": "Windows 11 Pro 25H2 x64",
+  "package_zip_sha256": "08bd18d21e4fb6fd3bcd1a43a081254ecea65d8fbbf0910ac1e0e32d3b4c3e99",
+  "focused_windows_tests_passed": 102,
+  "frozen_modules_matched_commit": 3,
+  "runs": {
+    "baseline": {
+      "case": "REG-XP-113",
+      "mode": "baseline",
+      "scenarios": {
+        "baseline_showed_foreign_parent": true,
+        "first_and_second_page_requests": [
+          1,
+          1
+        ],
+        "test_profile_and_local_control_unchanged": true,
+        "foreign_window_and_mount_closed": true
+      },
+      "exe_sha256": "4b5f41104f3422f16c0fb01bc6ae167e2b60806ab400366f7dcbf8720973a449"
+    },
+    "corrected": {
+      "case": "REG-XP-113",
+      "mode": "corrected",
+      "scenarios": {
+        "native_window_rejected_foreign_page_and_did_not_publish_first_page": true,
+        "first_and_second_page_requests": [
+          2,
+          2
+        ],
+        "test_profile_and_local_control_unchanged": true,
+        "provider_path_and_explicit_root_id_rejected_second_page": true,
+        "foreign_window_and_mount_closed": true,
+        "same_root_reader_survived_first_pane_cancel": true,
+        "number_of_valid_graph_children_requests": 1,
+        "held_window_and_mount_closed": true
+      },
+      "exe_sha256": "1549314759feb378c11d412672d2fec79f882f16db1d4d34075e4f53e657419f"
+    },
+    "live-helper": {
+      "backend_sha256": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810",
+      "provider": "OneDrive",
+      "patched_and_stock_listings_match": true,
+      "provider_content_sha256": "b035c07ba937e392afd1f59308707810504f988a762086673e3b5f73fe1d2c46",
+      "owned_fixture_removed": true,
+      "original_saved_configuration_unchanged": true
+    },
+    "live-panes": {
+      "backend_sha256": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810",
+      "provider": "OneDrive",
+      "case": "REG-XP-092",
+      "exe_sha256": "1549314759feb378c11d412672d2fec79f882f16db1d4d34075e4f53e657419f",
+      "one_live_listing_process_with_both_panes_pending": true,
+      "both_panes_show_same_verified_file": true,
+      "independent_download_sha256": "b035c07ba937e392afd1f59308707810504f988a762086673e3b5f73fe1d2c46",
+      "test_profile_configuration_unchanged": true,
+      "test_window_closed": true,
+      "owned_fixture_removed": true,
+      "original_saved_configuration_unchanged": true
+    },
+    "live-proof": {
+      "helper_sha256": "8b71244cad2cf791dc5725ee989625e4cbc548e5a249fb045ebaa7258efb2810",
+      "provider": "iCloud Drive",
+      "alias_and_case_resolve_same_account_object_parent_and_revision": true,
+      "exact_item_id_and_etag_match_stat": true,
+      "tree_matches_owned_file": true,
+      "malformed_path_rejected": true,
+      "replacement_revision_changed": true,
+      "replacement_retained_provider_item_id": false,
+      "download_sha256": "48c6c172e05fedfb959d3d8dbdbc6fb6be6dfcb611ee55ed06bc9304e04a3b7d",
+      "owned_fixture_removed": true,
+      "original_qa_config_unchanged": true,
+      "passed": true
+    }
+  },
+  "reg_xp_089_open": "The app uses one path route for the saved root. The late discovery of an already running separately addressed explicit-ID request and account replacement are not covered."
+}
