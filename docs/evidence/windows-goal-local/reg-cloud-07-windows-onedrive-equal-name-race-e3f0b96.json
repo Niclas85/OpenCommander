@@ -1,0 +1,294 @@
+{
+  "unpatched": {
+    "case": "REG-CLOUD-07",
+    "variant": "before-write",
+    "package": {
+      "commit": "b7a1394",
+      "files": 683,
+      "zip_sha256": "5af514ee75aa732f3f3e3f45db566b1c0e0e353f5ec03a5536bc655308bcd255",
+      "zip_bytes": 115562961,
+      "exe_sha256": "9002e5707125fce2950b7616849fa6c402aeca9d5738e708f197d6c12fb64553",
+      "manifest_sha256": "b78cb27ea2608c71ea3fac05ab9e9ac828906d806b450d4136b2cbd90b957867"
+    },
+    "test_adapter": {
+      "product_commit": "b7a1394-equal-name-race-adapter",
+      "baseline_manifest_sha256": "b78cb27ea2608c71ea3fac05ab9e9ac828906d806b450d4136b2cbd90b957867",
+      "unpacked_manifest_sha256": "1c4fe9174fc505978b85beb67a3129b809057aaebded9198311ed338bdc3c379",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "167291bd82e11f2fb66abb4917d2e99bab1c1c5694b1adb2918c2aadc258eb63",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "167291bd82e11f2fb66abb4917d2e99bab1c1c5694b1adb2918c2aadc258eb63"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "f2bf5b847128e4771c593027bd48aa1427ca4bdb3ac563d15170e7c407aee95e"
+        }
+      }
+    },
+    "checkpoints_before_foreign_creation": 0,
+    "first": {
+      "root_status": "publishing",
+      "reason": "Native file-exists response displayed only the target path",
+      "target_named": true,
+      "error_count": 1,
+      "same_job": true,
+      "no_successful_history": true,
+      "visible_file_checkpoints": 1
+    },
+    "retry": {
+      "root_status": "publishing",
+      "reason": "Unterbrochene Veröffentlichung prüfen / Inspect interrupted publication",
+      "target_named": true,
+      "error_count": 2,
+      "same_job": true,
+      "no_successful_history": true,
+      "visible_file_checkpoints": 1
+    },
+    "foreign_provider_object": {
+      "id_hash": "6cd400c40822ae4e489d4fcd51038f7406d6643777db6f96d59cd05d1eca043f",
+      "size": 58,
+      "sha256": "712eaf309caa442d380a1722aae8c0d2ef0404827f36aeb515c615d69907dd73"
+    },
+    "provider_object_unchanged_and_no_undo": true,
+    "local_source_unchanged": true,
+    "processes_used": 2,
+    "test_windows_closed": true,
+    "only_test_provider_files_removed": true,
+    "preserved_reference_configuration": true
+  },
+  "before_first_payload_write": {
+    "case": "REG-CLOUD-07",
+    "variant": "before-write",
+    "package": {
+      "commit": "e3f0b96",
+      "files": 683,
+      "zip_sha256": "849b1269ea0cf48a42150252d9bacc74693acd9f4757cc9639ba9fc923505d0c",
+      "zip_bytes": 115572953,
+      "exe_sha256": "1172603bd3d122f31d8b892712c2a9f45edf9fa8d589e7d0cb8f908219cbabcd",
+      "manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942"
+    },
+    "test_adapter": {
+      "product_commit": "e3f0b96-oneDrive-conflict-gate",
+      "baseline_manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942",
+      "unpacked_manifest_sha256": "2d1d92b5cd61d5d7b18d8a6eedc9818cdc3526763f3f0e2ba88553c83dad377c",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "fe0f42e6787cc7f457ba5e287087d360673fa4ff69c74ad5bf3f4eb2ff3fbbed",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.onedrive_recycle",
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "fe0f42e6787cc7f457ba5e287087d360673fa4ff69c74ad5bf3f4eb2ff3fbbed"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.onedrive_recycle",
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "0347e9b85e0ccd8aac70b42e98c255bd1230a04de254eb7a8e303291c4c8231a"
+        }
+      }
+    },
+    "checkpoints_before_foreign_creation": 0,
+    "first": {
+      "root_status": "copying",
+      "reason": "OneDrive-Namenskonflikt",
+      "target_named": true,
+      "error_count": 1,
+      "same_job": true,
+      "no_successful_history": true,
+      "visible_file_checkpoints": 0
+    },
+    "retry": {
+      "root_status": "copying",
+      "reason": "OneDrive-Namenskonflikt",
+      "target_named": true,
+      "error_count": 2,
+      "same_job": true,
+      "no_successful_history": true,
+      "visible_file_checkpoints": 0
+    },
+    "foreign_provider_object": {
+      "id_hash": "fd72fd0fc20d1b20d726b01ed18c8e499f2d0b866bf50d5db0417a42f98f13e5",
+      "size": 58,
+      "sha256": "712eaf309caa442d380a1722aae8c0d2ef0404827f36aeb515c615d69907dd73"
+    },
+    "provider_object_unchanged_and_no_undo": true,
+    "local_source_unchanged": true,
+    "processes_used": 2,
+    "test_windows_closed": true,
+    "only_test_provider_files_removed": true,
+    "preserved_reference_configuration": true
+  },
+  "live_graph_409": {
+    "case": "REG-CLOUD-07",
+    "variant": "graph-409",
+    "package": {
+      "commit": "e3f0b96",
+      "files": 683,
+      "zip_sha256": "849b1269ea0cf48a42150252d9bacc74693acd9f4757cc9639ba9fc923505d0c",
+      "zip_bytes": 115572953,
+      "exe_sha256": "1172603bd3d122f31d8b892712c2a9f45edf9fa8d589e7d0cb8f908219cbabcd",
+      "manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942"
+    },
+    "test_adapter": {
+      "product_commit": "e3f0b96-oneDrive-conflict-gate",
+      "baseline_manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942",
+      "unpacked_manifest_sha256": "2d1d92b5cd61d5d7b18d8a6eedc9818cdc3526763f3f0e2ba88553c83dad377c",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "fe0f42e6787cc7f457ba5e287087d360673fa4ff69c74ad5bf3f4eb2ff3fbbed",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.onedrive_recycle",
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "fe0f42e6787cc7f457ba5e287087d360673fa4ff69c74ad5bf3f4eb2ff3fbbed"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.onedrive_recycle",
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "0347e9b85e0ccd8aac70b42e98c255bd1230a04de254eb7a8e303291c4c8231a"
+        }
+      }
+    },
+    "checkpoints_before_foreign_creation": 1,
+    "first": {
+      "root_status": "copying",
+      "reason": "OneDrive-Namenskonflikt",
+      "target_named": true,
+      "error_count": 1,
+      "same_job": true,
+      "no_successful_history": true,
+      "visible_file_checkpoints": 1
+    },
+    "live_graph_status": 409,
+    "retry": {
+      "root_status": "copying",
+      "reason": "OneDrive-Namenskonflikt",
+      "target_named": true,
+      "error_count": 2,
+      "same_job": true,
+      "no_successful_history": true,
+      "visible_file_checkpoints": 1
+    },
+    "foreign_provider_object": {
+      "id_hash": "d69871666b00a5d7a189c12f7b55274d255634ea184070251be5a5828ffaf263",
+      "size": 58,
+      "sha256": "712eaf309caa442d380a1722aae8c0d2ef0404827f36aeb515c615d69907dd73"
+    },
+    "provider_object_unchanged_and_no_undo": true,
+    "local_source_unchanged": true,
+    "processes_used": 2,
+    "test_windows_closed": true,
+    "only_test_provider_files_removed": true,
+    "preserved_reference_configuration": true
+  },
+  "normal_upload_and_undo": {
+    "case": "REG-CLOUD-07",
+    "variant": "positive-control",
+    "package": {
+      "commit": "e3f0b96",
+      "files": 683,
+      "zip_sha256": "849b1269ea0cf48a42150252d9bacc74693acd9f4757cc9639ba9fc923505d0c",
+      "zip_bytes": 115572953,
+      "exe_sha256": "1172603bd3d122f31d8b892712c2a9f45edf9fa8d589e7d0cb8f908219cbabcd",
+      "manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942"
+    },
+    "test_adapter": {
+      "product_commit": "e3f0b96-oneDrive-conflict-gate",
+      "baseline_manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942",
+      "unpacked_manifest_sha256": "2d1d92b5cd61d5d7b18d8a6eedc9818cdc3526763f3f0e2ba88553c83dad377c",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "fe0f42e6787cc7f457ba5e287087d360673fa4ff69c74ad5bf3f4eb2ff3fbbed",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.onedrive_recycle",
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "fe0f42e6787cc7f457ba5e287087d360673fa4ff69c74ad5bf3f4eb2ff3fbbed"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.onedrive_recycle",
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "0347e9b85e0ccd8aac70b42e98c255bd1230a04de254eb7a8e303291c4c8231a"
+        }
+      }
+    },
+    "checkpoints_before_foreign_creation": 1,
+    "positive_upload_same_provider_id_and_sha256": true,
+    "positive_undo_preserved_source_and_control": true,
+    "processes_used": 2,
+    "test_windows_closed": true,
+    "only_test_provider_files_removed": true,
+    "preserved_reference_configuration": true
+  },
+  "interrupted_response": {
+    "case": "REG-CLOUD-07",
+    "variant": "lost-reply",
+    "package": {
+      "commit": "e3f0b96",
+      "files": 683,
+      "zip_sha256": "849b1269ea0cf48a42150252d9bacc74693acd9f4757cc9639ba9fc923505d0c",
+      "zip_bytes": 115572953,
+      "exe_sha256": "1172603bd3d122f31d8b892712c2a9f45edf9fa8d589e7d0cb8f908219cbabcd",
+      "manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942"
+    },
+    "test_adapter": {
+      "product_commit": "e3f0b96-oneDrive-lost-reply-adapter",
+      "baseline_manifest_sha256": "965bd8c205cd0514a59b7005d6e349cb89d230f32a70f43a3660fc4622c00942",
+      "unpacked_manifest_sha256": "502352338a31ce1a0512c4ee7e422b92616e7f592ee23244d94ae58fd6b2c9ca",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "31aa9f344f14a7a0121717e4da6ab269cd179eaac61bbb0f25479d39dd94015f",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.onedrive_recycle",
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "31aa9f344f14a7a0121717e4da6ab269cd179eaac61bbb0f25479d39dd94015f"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.onedrive_recycle",
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "12c8e83a5c6030d4f21817234a2e75d64bf76fd4b8c54549981d699f77143330"
+        }
+      }
+    },
+    "checkpoints_before_foreign_creation": 1,
+    "terminated_owned_app_after_confirmed_graph_reply": true,
+    "recovered_existing_provider_item_without_new_upload": true,
+    "positive_upload_same_provider_id_and_sha256": true,
+    "positive_undo_preserved_source_and_control": true,
+    "processes_used": 3,
+    "test_windows_closed": true,
+    "only_test_provider_files_removed": true,
+    "preserved_reference_configuration": true
+  },
+  "component_tests": {
+    "windows_passed": 22,
+    "ubuntu_passed": 95,
+    "ubuntu_platform_skipped": 36
+  },
+  "scope": "A fresh regular-file copy into a direct OneDrive connection using the standard global Graph drive. Keep-existing mode.",
+  "request_spec": "https://learn.microsoft.com/en-us/graph/api/driveitem-move?view=graph-rest-1.0"
+}

@@ -182,3 +182,7 @@ Nach Behebung eines Zielbytefehlers hielt dc5ebdd den Auftrag wegen der abweiche
 ### REG-AUTH-05 · Microsoft-Gerätecode und lokalisierte Anmeldefehler
 
 Die Windows-Basis bot nur die Browser-Anmeldung mit automatischer Rückleitung an. b7a1394 ergänzt den in der Mac-Referenz verwendeten Gerätecode als zweite Option. Der gerätespezifische Assistent übersetzt nur bekannte Microsoft-Fehlercodes. Andere Antworten erhalten einen allgemeinen Hinweis, ohne Anbietertext zu übernehmen. Ein Abbruch verwirft auch verspätet gelieferte Antworten. [Windows-Nachtest](../evidence/windows-goal-local/reg-auth-05-windows-onedrive-device-code-b7a1394.json)
+
+### REG-CLOUD-07 · OneDrive-Namenskonflikt erscheint als unterbrochene Veröffentlichung
+
+Bei einer gleichnamigen fremden OneDrive-Datei zeigte b7a1394 zunächst nur den Zielpfad und nach dem App-Neustart eine unterbrochene Veröffentlichung. e3f0b96 prüft das Ziel vor dem ersten Datenschreiben und fordert die Veröffentlichung der eigenen Anbieterdaten ohne Ersetzen des vorhandenen Namens an. Ein HTTP-409 belässt die fremde Datei und die Zwischendatei an ihrem jeweiligen Ort. Der Auftrag bleibt zur Fortsetzung gespeichert. [Fehler- und Nachtestbeleg](../evidence/windows-goal-local/reg-cloud-07-windows-onedrive-equal-name-race-e3f0b96.json)

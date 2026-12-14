@@ -136,3 +136,54 @@ def test_network_error_redacts_address_and_provider_details(monkeypatch):
         onedrive_recycle._request('/fixture', 'fixture-token')
     assert 'private proxy address' not in str(result.value)
     assert 'fixture-token' not in str(result.value)
+
+def test_publish_uses_conditional_graph_patch_and_original_staging_etag(monkeypatch, item):
+    config, entry, _ = item
+    calls = []
+
+    def request(route, token, **kwargs):
+        calls.append((route, kwargs))
+        if 'patch' not in kwargs:
+            return {'id': 'parent43', 'folder': {}, 'parentReference': {'driveId': 'Drive42'}}
+        return {'id': 'item42', 'name': entry.name}
+
+    monkeypatch.setattr(onedrive_recycle, '_request', request)
+    times = {'lastModifiedDateTime': '2026-12-10T09:10:11Z'}
+    original = ['Drive42', 'item42', '"version-1"', '"content-1"', 7, times]
+    onedrive_recycle.publish_file(config, 'oc_fixture', original, 'nested', entry.name, Event())
+    assert calls == [
+        ('/drives/Drive42/root:/nested?$select=id,folder,parentReference,remoteItem', {}),
+        ('/drives/Drive42/items/item42?@microsoft.graph.conflictBehavior=fail',
+         {'etag': '"version-1"', 'patch': {'name': entry.name, 'parentReference': {'id': 'parent43', 'driveId': 'Drive42'},
+                                        'fileSystemInfo': times}}),
+    ]
+
+
+def test_publish_graph_conflict_is_not_treated_as_completion(monkeypatch):
+    calls = []
+
+    class Opener:
+        def open(self, request, timeout):
+            calls.append((request.method, request.get_header('If-match'), request.full_url))
+            raise HTTPError(request.full_url, 409, 'provider-private conflict detail', {}, BytesIO())
+
+    monkeypatch.setattr(onedrive_recycle, 'build_opener', lambda *_: Opener())
+    route = '/drives/Drive42/items/item42?@microsoft.graph.conflictBehavior=fail'
+    with pytest.raises(onedrive_recycle.OneDriveNameConflict) as error:
+        onedrive_recycle._request(route, 'fixture', etag='"version-1"', patch={'name': 'Equal.txt'})
+    assert 'provider-private conflict detail' not in str(error.value)
+    assert calls == [('PATCH', '"version-1"', 'https://graph.microsoft.com/v1.0' + route)]
+
+
+def test_equal_size_foreign_onedrive_id_is_never_a_publication_receipt(monkeypatch):
+    from opencommander import resumable_copy
+    from opencommander.operations import SafetyError
+
+    target = Path('Equal.txt')
+    original = ['Drive42', 'item42', '"version-1"', '"content-1"', 7, {}]
+    current = {'id': 'foreign', 'name': target.name, 'size': 7}
+    monkeypatch.setattr(onedrive_recycle, 'publish_target_info', lambda *_: current)
+    with pytest.raises(SafetyError, match='OneDrive-Namenskonflikt'):
+        resumable_copy.check_onedrive_upload_target((None, None, None), target, expected=original)
+    current['id'] = 'item42'
+    assert resumable_copy.check_onedrive_upload_target((None, None, None), target, expected=original)
