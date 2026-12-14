@@ -734,37 +734,52 @@ def properties(path):
     return result
 
 
-def locations():
+def drive_location(root):
     import win32api
     import win32file
-    result = []
-    for root in drive_roots():
-        kind = win32file.GetDriveType(str(root))
-        name = str(root)
-        serial = None
-        # Network enumeration must not wait for disconnected servers.
-        if kind in (2, 3, 5):
-            try:
-                volume = win32api.GetVolumeInformation(str(root))
-                label = volume[0]
-                serial = volume[1]
-                if label:
-                    name = f'{label} ({root.drive})'
-            except (OSError, pywintypes.error) as error:
-                if kind in (2, 5) and getattr(error, 'winerror', None) in _REMOVED_MEDIA_ERRORS:
-                    continue  # The device may retain a drive letter after the medium is removed.
-        row = dict(id=str(root), path=str(root), name=name, mounted=True,
-                   eject=kind in (2, 5), unmount=kind == 4,
-                   kind={2: 'USB', 4: 'Network', 5: 'DVD'}.get(kind, 'Drive'))
-        if kind in (2, 5) and serial is not None:
-            row['media_serial'] = serial
-        if kind == 2:
-            try:
-                row['volume_id'] = win32file.GetVolumeNameForVolumeMountPoint(str(root)).casefold()
-            except (OSError, pywintypes.error):
-                pass  # An unavailable volume ID leaves the drive-letter fallback usable.
-        result.append(row)
+
+    kind = win32file.GetDriveType(str(root))
+    if kind in (0, 1):
+        return None
+    name = str(root)
+    serial = None
+    # Network enumeration must not wait for disconnected servers.
+    if kind in (2, 3, 5):
+        try:
+            volume = win32api.GetVolumeInformation(str(root))
+            label = volume[0]
+            serial = volume[1]
+            if label:
+                name = f'{label} ({root.drive})'
+        except (OSError, pywintypes.error) as error:
+            if kind in (2, 5) and getattr(error, 'winerror', None) in _REMOVED_MEDIA_ERRORS:
+                return None  # The drive letter can survive the removal of its medium.
+    row = dict(id=str(root), path=str(root), name=name, mounted=True,
+               eject=kind in (2, 5), unmount=kind == 4,
+               kind={2: 'USB', 4: 'Network', 5: 'DVD'}.get(kind, 'Drive'))
+    if kind in (2, 5) and serial is not None:
+        row['media_serial'] = serial
+    if kind == 2:
+        try:
+            row['volume_id'] = win32file.GetVolumeNameForVolumeMountPoint(str(root)).casefold()
+        except (OSError, pywintypes.error):
+            pass  # The filesystem serial can still identify this medium.
+    return row
+
+
+def same_removable_media(previous, current, *, require_identity=False):
+    if not current or current.get('kind') != previous['kind']:
+        return False
+    keys = [key for key in ('volume_id', 'media_serial') if key in previous]
+    if require_identity:
+        return bool(keys) and all(key in current and previous[key] == current[key] for key in keys)
+    return all(key not in current or previous[key] == current[key] for key in keys)
+
+
+def locations():
     import win32wnet
+
+    result = [row for root in drive_roots() if (row := drive_location(root)) is not None]
     mapped = {row['id'].rstrip('\\').casefold(): row for row in result if row['unmount']}
     try:
         enumeration = win32wnet.WNetOpenEnum(1, 1, 0, None)  # RESOURCE_CONNECTED, disk
@@ -949,6 +964,11 @@ def dispatch(action, identifier):
         return directory_size(identifier)
     if action == 'list':
         return locations()
+    if action == 'drive-location':
+        root = Path(identifier)
+        if len(root.drive) != 2 or not root.drive[0].isalpha() or root.drive[1] != ':' or root.anchor != str(root):
+            raise ValueError('A Windows drive root is required')
+        return drive_location(root)
     if action == 'open-with':
         import ctypes
         from ctypes import wintypes
@@ -1024,7 +1044,8 @@ def invoke(action='list', identifier='', cancel=None):
     from .platform_support import helper_command
     command = helper_command('windows_bridge')
     request = json.dumps(dict(action=action, id=identifier))
-    timeout = 15 if action in ('list', 'scan', 'properties', 'directory-size', 'ssh-fingerprints', 'disconnect-network') else None
+    timeout = 15 if action in ('list', 'scan', 'properties', 'directory-size', 'ssh-fingerprints',
+                               'disconnect-network', 'drive-location') else None
     with ExitStack() as cleanup:
         process = cleanup.enter_context(subprocess.Popen(
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,

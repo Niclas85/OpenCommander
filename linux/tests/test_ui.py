@@ -3803,6 +3803,38 @@ def test_removed_windows_volume_restores_only_the_affected_pane(window, app, mon
     assert window.status.text() == message
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows removable-volume discovery')
+@pytest.mark.parametrize('current_serial', [17, 19, None])
+def test_windows_removable_place_checks_media_before_opening(window, app, monkeypatch, tmp_path, current_serial):
+    from opencommander import integrations
+
+    window.integration_timer.stop()
+    wait(app, lambda: not window.integration_scanning)
+    window.language = 'en'
+    left, right = window.panes
+    original = left.directory
+    mount = tmp_path / 'disc'
+    mount.mkdir()
+    place = dict(id=str(mount), path=str(mount), name='QA disc', mounted=True, kind='DVD', media_serial=17)
+    window.integration_locations = [place]
+    monkeypatch.setattr(window, 'scan_integrations', lambda: None)
+    requests = []
+
+    def lookup(action, path):
+        requests.append((action, path))
+        return dict(place, media_serial=current_serial) if current_serial is not None else None
+
+    monkeypatch.setattr(integrations, 'invoke', lookup)
+    window.activate(left)
+    window.update_places()
+    next(button for button in window.place_buttons if button.text() == place['name']).click()
+    wait(app, lambda: left.directory == mount or window.status.text() == 'Drive changed. Select the drive again.')
+
+    assert requests == [('drive-location', str(mount))]
+    assert left.directory == (mount if current_serial == 17 else original)
+    assert right.directory == tmp_path / 'right'
+
+
 @pytest.fixture
 def window_without_integration_scan(request, monkeypatch):
     # These tests provide their own cloud profiles and provider responses.

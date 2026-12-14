@@ -3284,6 +3284,7 @@ class MainWindow(QMainWindow):
                         or clouds != getattr(self, 'local_cloud_places', []) or cloud_providers_changed):
                     if os.name == 'nt':
                         from .provider_mounts import mount_namespace_path
+                        from .windows_native import same_removable_media
 
                         available = {row['path']: row for row in locations if row.get('mounted') and row.get('path')}
                         removed = set()
@@ -3292,9 +3293,7 @@ class MainWindow(QMainWindow):
                             if not path or not previous.get('mounted') or previous.get('kind') not in ('USB', 'DVD'):
                                 continue
                             current = available.get(path)
-                            if (current is None or current.get('kind') != previous['kind']
-                                    or any(key in previous and key in current and previous[key] != current[key]
-                                           for key in ('volume_id', 'media_serial'))):
+                            if not same_removable_media(previous, current):
                                 removed.add(mount_namespace_path(path))
                     self.integration_locations = locations
                     self.local_cloud_places = clouds
@@ -3604,6 +3603,8 @@ class MainWindow(QMainWindow):
                 button.setIcon(self.style().standardIcon(standard))
             if profile:
                 button.clicked.connect(lambda checked=False, profile=profile: self.open_online_profile(profile))
+            elif os.name == 'nt' and device and device.get('kind') in ('USB', 'DVD'):
+                button.clicked.connect(lambda checked=False, device=dict(device): self.open_removable_place(device))
             else:
                 button.clicked.connect(lambda checked=False, path=path: self.active.navigate(path))
             button.edit_place = lambda profile=profile: self.edit_online_profile(profile) if profile else self.location_settings()
@@ -3683,6 +3684,34 @@ class MainWindow(QMainWindow):
             menu.addAction('Netzlaufwerk trennen' if self.language == 'de' else 'Disconnect network location',
                            button.disconnect_place)
         menu.exec(button.mapToGlobal(point))
+
+    def open_removable_place(self, device):
+        from .integrations import invoke
+        from .windows_native import same_removable_media
+
+        pane = self.active
+        generation = pane.generation
+        request = object()
+        pane.removable_open_request = request
+        task = Task(lambda: invoke('drive-location', device['path']))
+
+        def done(current, error):
+            if self.closing or pane.removable_open_request is not request:
+                return
+            if error or not same_removable_media(device, current, require_identity=True):
+                self.status.setText('Datenträger hat sich geändert. Datenträger erneut auswählen.'
+                                    if self.language == 'de' else 'Drive changed. Select the drive again.')
+                self.scan_integrations()
+                return
+            if pane.generation != generation:
+                return
+            active = self.active
+            pane.navigate(Path(current['path']))
+            if active is not pane:
+                self.activate(active)
+
+        task.signals.result.connect(done, Qt.QueuedConnection)
+        self.start_background(task)
 
     def open_device(self, device):
         if self.closing:
