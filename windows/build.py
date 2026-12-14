@@ -36,15 +36,15 @@ def main():
     if icloud_runtime is None and (build / 'icloud-runtime').exists():
         icloud_runtime = build / 'icloud-runtime'
     if icloud_runtime is not None:
-        icloud_helper = icloud_runtime.resolve() / 'OpenCommanderICloudRclone.exe'
-        icloud_notices = icloud_helper.parent / 'OpenCommanderICloudRclone-Licenses'
+        icloud_helper = icloud_runtime.resolve() / 'OpenCommanderCloudRclone.exe'
+        icloud_notices = icloud_helper.parent / 'OpenCommanderCloudRclone-Licenses'
         if (not icloud_helper.is_file() or not all((icloud_notices / name).is_file()
                 for name in ('rclone.txt', 'Go-LICENSE.txt', 'Go-PATENTS.txt'))
                 or not (icloud_notices / 'modules').is_dir()):
             raise SystemExit('The iCloud helper executable and license notices are required together.')
         version = subprocess.run([str(icloud_helper), 'version'], check=True, text=True,
                                  capture_output=True, timeout=10).stdout.splitlines()
-        if not version or version[0] != 'rclone v1.75.2-opencommander.2':
+        if not version or version[0] != 'rclone v1.75.2-opencommander.3':
             raise SystemExit('The iCloud helper does not match the supported version.')
     build.mkdir(exist_ok=True)
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONUTF8='1', PYTHONPATH=str(SOURCE))
@@ -125,7 +125,8 @@ def main():
     shutil.copytree(ROOT / 'handbook', bundle / 'source/windows/handbook', dirs_exist_ok=True)
     shutil.copy2(SOURCE / 'requirements.txt', bundle / 'source/linux/requirements.txt')
     for name in ('launcher.py', 'helper.py', 'requirements.txt', 'requirements-dev.txt',
-                 'build.py', 'build_icloud_runtime.py', 'build.ps1', 'app.manifest'):
+                 'build.py', 'build_icloud_runtime.py', 'rclone-onedrive-list-parent-v1.75.2.patch',
+                 'build.ps1', 'app.manifest'):
         shutil.copy2(ROOT / name, bundle / 'source/windows' / name)
     (bundle / 'source/ios').mkdir(parents=True, exist_ok=True)
     shutil.copy2(REPO / 'ios/rclone-icloud-file-revision-v1.75.2.patch', bundle / 'source/ios')

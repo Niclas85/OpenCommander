@@ -24,6 +24,14 @@ def test_provider_json_uses_utf8_independent_of_system_encoding():
     assert cloud_listing.query(command, threading.Event(), time.monotonic() + 5) == rows
 
 
+def test_unverified_onedrive_parent_rejects_listing_without_exposing_provider_output():
+    diagnostic = 'Failed to lsjson: OpenCommander: OneDrive listing item has an unverified parent'
+    error = cloud_listing.provider_error(diagnostic + ' TEST_PRIVATE_FIXTURE')
+    assert not error.retryable
+    assert 'unverified folder' in str(error)
+    assert 'TEST_PRIVATE_FIXTURE' not in str(error)
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows bundled iCloud runtime')
 def test_icloud_thumbnail_cache_requires_server_revision(tmp_path, monkeypatch):
     from opencommander.media import ThumbnailCache

@@ -325,6 +325,8 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     if profile['kind'] == 'iclouddrive' and not profile.get('external'):
         binary = rclone_runtime.icloud_binary()
     icloud_versioned = binary is not None
+    if profile['kind'] == 'onedrive' and not profile.get('external'):
+        binary = rclone_runtime.verified_listing_binary()
     binary = binary or rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')
@@ -358,7 +360,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     prepare = None
     if identity is not None and profile['kind'] == 'onedrive':
         def prepare(waiters, deadline):
-            return listings.renew_onedrive(binary, config_path, profile['id'], waiters, deadline)
+            return listings.renew_onedrive(rclone_runtime.binary() or binary, config_path, profile['id'], waiters, deadline)
 
     rows = listings.read(key, command, cancel, timeout,
                         configuration=config_path if os.name == 'nt' else None,

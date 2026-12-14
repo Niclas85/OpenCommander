@@ -32,7 +32,11 @@ def _bundled_windows_tool(name):
 
 
 def icloud_binary():
-    return _bundled_windows_tool('OpenCommanderICloudRclone.exe')
+    return verified_listing_binary() or _bundled_windows_tool('OpenCommanderICloudRclone.exe')
+
+
+def verified_listing_binary():
+    return _bundled_windows_tool('OpenCommanderCloudRclone.exe')
 
 
 def binary():

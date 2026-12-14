@@ -1,4 +1,4 @@
-"""Build the pinned macOS iCloud helper for a Windows x64 bundle."""
+"""Build the iCloud and OneDrive helper for a Windows x64 bundle."""
 import argparse
 from hashlib import file_digest
 import os
@@ -9,13 +9,16 @@ import tarfile
 from tempfile import TemporaryDirectory
 
 SOURCE_SHA256 = '68afd7f68c84bd978966feae2116339aa7bf454b39c573910c462e87c3774d5a'
-VERSION = 'v1.75.2-opencommander.2'
-PATCH = Path(__file__).resolve().parents[1] / 'ios/rclone-icloud-file-revision-v1.75.2.patch'
+VERSION = 'v1.75.2-opencommander.3'
+REPO = Path(__file__).resolve().parents[1]
+PATCHES = (REPO / 'ios/rclone-icloud-file-revision-v1.75.2.patch',
+           REPO / 'windows/rclone-onedrive-list-parent-v1.75.2.patch')
 MAIN = '''package main
 
 import (
     _ "github.com/rclone/rclone/backend/iclouddrive"
     _ "github.com/rclone/rclone/backend/local"
+    _ "github.com/rclone/rclone/backend/onedrive"
     "github.com/rclone/rclone/cmd"
     _ "github.com/rclone/rclone/cmd/backend"
     _ "github.com/rclone/rclone/cmd/config"
@@ -58,23 +61,24 @@ def main():
         with tarfile.open(args.source_archive, 'r:gz') as archive:
             archive.extractall(staging, filter='data')
         source = staging / 'rclone-1.75.2'
-        patch = staging / 'icloud.patch'
-        patch.write_bytes(PATCH.read_bytes().replace(b'\r\n', b'\n'))
         git_env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(staging))
-        subprocess.run(['git', 'apply', '--check', patch], cwd=source, env=git_env, check=True)
-        subprocess.run(['git', 'apply', patch], cwd=source, env=git_env, check=True)
+        for original in PATCHES:
+            patch = staging / original.name
+            patch.write_bytes(original.read_bytes().replace(b'\r\n', b'\n'))
+            subprocess.run(['git', 'apply', '--check', patch], cwd=source, env=git_env, check=True)
+            subprocess.run(['git', 'apply', patch], cwd=source, env=git_env, check=True)
         entry = source / 'opencommander_main.go'
         entry.write_text(MAIN, encoding='utf-8', newline='\n')
         result = staging / 'runtime'
         result.mkdir()
-        binary = result / 'OpenCommanderICloudRclone.exe'
+        binary = result / 'OpenCommanderCloudRclone.exe'
         subprocess.run([go, 'build', '-mod=readonly', '-trimpath', '-buildvcs=false',
                         '-ldflags', f'-s -w -X github.com/rclone/rclone/fs.Version={VERSION}',
                         '-o', binary, entry.name], cwd=source, env=env, check=True)
         observed = subprocess.check_output([binary, 'version'], text=True).splitlines()
         if not observed or observed[0] != 'rclone ' + VERSION:
             raise SystemExit('Built iCloud helper did not report its expected version.')
-        licenses = result / 'OpenCommanderICloudRclone-Licenses'
+        licenses = result / 'OpenCommanderCloudRclone-Licenses'
         licenses.mkdir()
         goroot = Path(subprocess.check_output([go, 'env', 'GOROOT'], env=env, text=True).strip())
         shutil.copyfile(source / 'COPYING', licenses / 'rclone.txt')

@@ -220,6 +220,9 @@ def provider_error(stderr, *, provider_kind=None):
         return CloudError(icloud_session_message(), repair_login=True)
     if provider_kind == 'iclouddrive' and icloud_web_approval_required(value):
         return CloudError(icloud_web_approval_message(), repair_login=True)
+    if 'onedrive listing item has an unverified parent' in value:
+        return CloudError('OneDrive hat Einträge aus einem anderen oder nicht bestätigten Ordner geliefert. '
+                          'Ordner erneut laden. / OneDrive returned entries from another or unverified folder. Reload the folder.')
     if 'defaultperminuteperproject' in value:
         return CloudError('Google-Anfragelimit der gemeinsamen Anwendung erreicht. Unter Einstellungen → Online-Orte '
                           'eine eigene Google-Client-ID verwenden und erneut anmelden. Bitte mindestens eine Minute warten. / '

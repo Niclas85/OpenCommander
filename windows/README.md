@@ -134,10 +134,10 @@ Der Build führt die Windows-Tests und einen Quellcode-Smoke-Test aus, erstellt
 GUI und Helfer mit PyInstaller und prüft dann das fertige Paket. Das ZIP und
 seine SHA-256-Prüfsumme liegen unter `windows/artifacts/`.
 
-Für iCloud-Kopien mit Prüfung der Anbieterkennung und Dateiversion zuerst den
-separaten iCloud-Helfer bauen. Benötigt werden Go 1.27.4 für Windows x64 und das
-rclone-Quellarchiv v1.75.2. Der Befehl prüft die Quellprüfsumme, wendet den
-Mac-Patch an und sammelt die Lizenzhinweise.
+Für iCloud-Dateiversionen und die Prüfung der OneDrive-Ordnerzuordnung zuerst den
+separaten Cloud-Helfer bauen. Benötigt werden Go 1.27.4 für Windows x64 und das
+rclone-Quellarchiv v1.75.2. Der Befehl prüft die Quellprüfsumme, wendet die
+beiden Provider-Patches an und sammelt die Lizenzhinweise.
 
 ```powershell
 New-Item -ItemType Directory -Force windows/build | Out-Null
