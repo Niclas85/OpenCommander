@@ -1,0 +1,75 @@
+{
+  "build": "Windows 0.3.25rc13 x64",
+  "commit": "c07a5b7909e6642490326d301725a82efc44b24e",
+  "status": "Provider action and history navigation verified. Restore from the live provider trash remains open.",
+  "package": {
+    "commit": "c07a5b7",
+    "files": 683,
+    "zip_sha256": "dbb84ac02a85136ba063f1c5176f17dea345b411928134eaecf89f22d336b7eb",
+    "zip_bytes": 115486932,
+    "exe_sha256": "937f7becdf6835c279fd3e3bccc8b0141e03fbc91b84466011aaf8f9dc4f1051",
+    "manifest_sha256": "daf011c7a4edfa142be8adc80373e557c6e54abf954c1abde294c1edb35180d6"
+  },
+  "native_pcloud_eu": {
+    "variant": "708-TRASH-PCLOUD",
+    "build": "Windows 0.3.25rc13 x64",
+    "commit": "c07a5b7",
+    "exe_sha256": "937f7becdf6835c279fd3e3bccc8b0141e03fbc91b84466011aaf8f9dc4f1051",
+    "region": "EU",
+    "cancel_preserved_both_items": true,
+    "observed_provider_receipts": [
+      "QA708-2ae63cf2-pcloud-file.txt",
+      "QA708-2ae63cf2-pcloud-folder"
+    ],
+    "synthetic_objects": [
+      "QA708-2ae63cf2-pcloud-file.txt",
+      "QA708-2ae63cf2-pcloud-folder"
+    ],
+    "provider_receipts": 2,
+    "local_download_target_unchanged": true,
+    "provider_listing_only_control": true,
+    "provider_recovery_directory_absent": true,
+    "untouched_controls_sha256": {
+      "local": "eb66bf052d8aac8e45a6ee8e0da529f3b5245c3a75a94c15a00130ec4468139e",
+      "remote": "732541c0b6d82c157c3f8e9236f0a45be6fa9b241cd2c8c650c40c2268ca90db"
+    },
+    "browser_recovery_requires_pcloud_web_sign_in": true,
+    "native_history_screenshot": "native-history-current.png",
+    "test_window_closed": true,
+    "test_cloud_root_removed": true,
+    "original_profile_unmodified": true
+  },
+  "independent_pcloud_check": "The two fixture items disappeared from the provider listing and the nonselected control file remained byte-identical. No local download, local recovery directory or mounted recovery path was observed.",
+  "browser_observation": "The official pCloud Trash URL in the Codex browser redirected to the pCloud sign-in screen. The test tab was closed. There was no authenticated provider Trash view.",
+  "history_navigation": "The native screenshot shows the recovery button for the completed pCloud receipts at the default history dock height. Tests dispatched the exact pCloud Trash URL and checked the menu for mixed receipts in German and English. An unrecognized historical provider does not create an action. These links do not perform a restore.",
+  "layout_correction": "The first Windows package placed the new control below the default dock viewport. The final package moves it into the card header.",
+  "provider_pcloud_documentation": "https://help.pcloud.com/de/article/file-recovery-and-history",
+  "targeted": {
+    "windows": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "file": "../../../build/qa-trash-recovery-link/windows-c07a5b7.xml",
+      "sha256": "e4afdb2a4380c1b94fcd67921628d9d4b1a16374fe30ad159730d416aeafb489"
+    },
+    "linux": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4,
+      "file": "../../../build/qa-trash-recovery-link/linux-c07a5b7.xml",
+      "sha256": "a9ea57aa7cc725bcb5fccb3ab5b834511074bf0a14e52031575bde2430422fcf"
+    }
+  },
+  "native_screenshots": [
+    {
+      "file": "../../../build/qa-trash-recovery-link/confirm-apply.png",
+      "sha256": "d4b40cb00a44f4755fbb3eccc1f1768d9a6bd0cff7bfd91acc595a58a1dce562"
+    },
+    {
+      "file": "../../../build/qa-trash-recovery-link/native-history-current.png",
+      "sha256": "51c701b6d59afec67464a289e5c087283943bb857227ebe703fd2556c1640fb8"
+    }
+  ]
+}
