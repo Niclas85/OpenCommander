@@ -1,0 +1,68 @@
+{
+  "case": "REG-XP-145",
+  "source_commit": "ca27e95",
+  "exe_sha256": "d0c0978ce3dd88f547774db26faf566c4214f7acfb1eeee78458b1dbe15a9c5a",
+  "zip_sha256": "de6c6b028322c1af8247c9d4ca0cdf2610f400704957021c3f8011998688e3c8",
+  "writeback_and_conflict_native": {
+    "case": "REG-XP-145",
+    "source_commit": "ca27e95",
+    "exe_sha256": "d0c0978ce3dd88f547774db26faf566c4214f7acfb1eeee78458b1dbe15a9c5a",
+    "external_mount": "iCloud Drive via WinFsp full cache",
+    "configured_writeback_seconds": 20,
+    "last_phase": "Repeat with the isolated provider mounted read-only",
+    "while_cache_dirty": {
+      "cached_sha256": "d78967d1512e1e995ef72595a977d5de991b4115fdcd84bdc0827aef072facc1",
+      "no_final_provider_name": true,
+      "no_completed_history": true
+    },
+    "published_and_independently_verified": {
+      "id": "FILE::com.apple.CloudDocs::1F819182-F794-4662-8296-1668AB8D832B",
+      "sha256": "d78967d1512e1e995ef72595a977d5de991b4115fdcd84bdc0827aef072facc1",
+      "size": 31440
+    },
+    "history_retained_unverified_flag": true,
+    "existing_destination_preserved": {
+      "original": {
+        "id": "FILE::com.apple.CloudDocs::46FD7704-1F3D-4ECA-9EFC-AB484B5FA1C0",
+        "sha256": "51365ce62e79f98147faa8c34e41c4092f29e317123379e4503b85f22a5b1ef1",
+        "size": 57
+      },
+      "new_copy": {
+        "id": "FILE::com.apple.CloudDocs::D96A8542-1631-4170-9240-0C11AC4C882C",
+        "sha256": "d78967d1512e1e995ef72595a977d5de991b4115fdcd84bdc0827aef072facc1",
+        "size": 31440
+      }
+    },
+    "undo_after_restart_refused_without_modifying_provider": true,
+    "failure_type": "TimeoutError",
+    "failure": "read-only-source",
+    "windows_closed": true,
+    "mount_closed": true,
+    "owned_provider_folder_removed": true,
+    "original_profile_unchanged": true
+  },
+  "standalone_readonly_native": {
+    "case": "REG-XP-145",
+    "source_commit": "ca27e95",
+    "exe_sha256": "d0c0978ce3dd88f547774db26faf566c4214f7acfb1eeee78458b1dbe15a9c5a",
+    "external_mount": "iCloud Drive via WinFsp full cache",
+    "configured_writeback_seconds": 20,
+    "last_phase": "Open the isolated iCloud fixture in read-only WinFsp mode",
+    "read_only_blocked_before_publication": true,
+    "read_only_had_saved_error": true,
+    "windows_error_codes": [
+      "WinError 19"
+    ],
+    "windows_closed": true,
+    "mount_closed": true,
+    "owned_provider_folder_removed": true,
+    "original_profile_unchanged": true
+  },
+  "screenshots_sha256": {
+    "reg-xp-145-windows-icloud-external-writeback-ca27e95-pending.png": "346c47db83a8a09fbdc15eee9eecc0d49a723bca849b01ef119d9c88f5177406",
+    "reg-xp-145-windows-icloud-external-writeback-ca27e95-sync-unverified.png": "686bcc2bd5a1cfc0c88154887dc2fac4f66d5d239ca5e5fcca9fed677d8a9269"
+  },
+  "windows_writeback_and_external_mount_tests_passed": 14,
+  "runtime_upgrade_fixture": "Skipped. The old rclone runtime was not supplied to this independent version-switch test.",
+  "initial_readonly_observation": "The row for the read-only variant was out of view in the initial restarted app. A fresh single-file fixture provided the native read-only counterexample."
+}
