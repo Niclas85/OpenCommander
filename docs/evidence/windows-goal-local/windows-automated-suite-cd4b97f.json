@@ -1,0 +1,28 @@
+{
+  "product_commit": "cd4b97f",
+  "source_tree_head": "56cbf7a",
+  "windows_version": "0.3.25rc13 x64",
+  "suite": "windows/tests",
+  "suite_mode": "Qt offscreen",
+  "duration_seconds": 888.916,
+  "counts": {
+    "tests": 1127,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 14,
+    "passed": 1113
+  },
+  "new_onedrive_regression_variants": [
+    "test_onedrive_created_folder_without_undo_proof[de-metadata-Ordner \\xabQA OneDrive\\xbb wurde erstellt. R\\xfcckg\\xe4ngig ist nicht verf\\xfcgbar.]",
+    "test_onedrive_created_folder_without_undo_proof[en-account-Folder \\u201cQA OneDrive\\u201d was created. Undo is unavailable.]"
+  ],
+  "package": {
+    "commit": "cd4b97f",
+    "files": 683,
+    "zip_sha256": "fca715ab486b71db53d15783825e1bcf399a90e5ae13e52734cbac5f8cd57a72",
+    "zip_bytes": 115493762,
+    "exe_sha256": "dc34e769133380d0a7aedc4a4998b0e037d2fdb8b285867e8c1bcf9e8aa89d4f",
+    "manifest_sha256": "10ebea390068c52a6526a6a5e0832673250cdd4ede4d069569867669185fbaab"
+  },
+  "junit": "build/qa-onedrive-mkdir-cd4b97f/windows-suite/windows-full.xml"
+}
