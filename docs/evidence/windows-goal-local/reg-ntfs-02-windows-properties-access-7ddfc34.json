@@ -1,0 +1,84 @@
+{
+  "exe_sha256": "d1b75675a87e2a001e367a4d78e427491f9296abdac201f59d2075e5af9293bd",
+  "observed_helpers": {
+    "OC-QA writable.txt": {
+      "sha256": "f97932273f866b715241834dab05f6198bceb801bfafd46e156981f03d72194d",
+      "independent_can_open_for_write": true,
+      "v7": {
+        "filesystem": null,
+        "readonly": null,
+        "read": null,
+        "write": null
+      },
+      "v9": {
+        "filesystem": "NTFS",
+        "readonly": false,
+        "read": true,
+        "write": true
+      }
+    },
+    "OC-QA attribute.txt": {
+      "sha256": "886a5a8f7908edffcbd323e1b6db5e2e98cbc4e901d5591da077b98b78a0cf39",
+      "independent_can_open_for_write": false,
+      "v7": {
+        "filesystem": null,
+        "readonly": null,
+        "read": null,
+        "write": null
+      },
+      "v9": {
+        "filesystem": "NTFS",
+        "readonly": false,
+        "read": true,
+        "write": false
+      }
+    },
+    "OC-QA ACL.txt": {
+      "sha256": "2447580ac2b11045fe83e67884b33aaff40b40fbf673c8447a65c3c43048883e",
+      "independent_can_open_for_write": false,
+      "v7": {
+        "filesystem": null,
+        "readonly": null,
+        "read": null,
+        "write": null
+      },
+      "v9": {
+        "filesystem": "NTFS",
+        "readonly": false,
+        "read": true,
+        "write": false
+      }
+    }
+  },
+  "own_process_id": 32096,
+  "case": "REG-NTFS-02",
+  "product_commit": "7ddfc34",
+  "package_zip_sha256": "e16f791f77b9b5ce09f5f884813a88cefc30fca9437009c76820b3ce9f3b1016",
+  "native_packaged_gui": {
+    "writable": {
+      "method": "Native Windows accessibility reading of the Ctrl+I properties dialog",
+      "filesystem": "NTFS",
+      "volume_readonly": false,
+      "read_permitted": true,
+      "write_permitted": true
+    },
+    "attribute": {
+      "method": "Native Windows accessibility reading of the Ctrl+I properties dialog",
+      "filesystem": "NTFS",
+      "volume_readonly": false,
+      "read_permitted": true,
+      "write_permitted": false
+    },
+    "ACL": {
+      "method": "Native Windows accessibility reading of the Ctrl+I properties dialog",
+      "filesystem": "NTFS",
+      "volume_readonly": false,
+      "read_permitted": true,
+      "write_permitted": false
+    }
+  },
+  "window_closed": true,
+  "unchanged_test_file_sha256": true,
+  "test_coverage": "Physical NTFS writable volume, readonly bit and deny-write DACL; simulated volume flag in a targeted test.",
+  "remaining": "Mounting the same native NTFS test image read-write and read-only is still required."
+}

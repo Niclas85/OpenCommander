@@ -226,3 +226,7 @@ c7ec9cd zeigte externe Fotos-Mounts als Drive und fragte einen gespeicherten Fot
 ### WIN-20261214-12 · Windows-Lesefehler und verdeckte Ladeaktion bei 150 %
 
 Der Ausgangsbuild zeigte den rohen Win32-Lesefehler. Im ersten kompakten Paketnachtest verdeckte die Übertragungsleiste die Ladeaktion. Build 7102454 zeigt die verständliche Meldung und positioniert die Ladeaktion über der Dateiliste. Der Paketnachtest bestätigte den Klick und die Wiederherstellung auf Deutsch und Englisch. [Vor- und Nachtest](../evidence/windows-goal-local/device-05-windows-drive-read-failure-7102454.json)
+
+### WIN-20261215-01 · Windows-Dateieigenschaften kannten den Volume-Schreibschutz nicht
+
+Der Ausgangsbuild meldete den Dateisystemtyp, den Volume-Schreibschutz und den Dateizugriff als unbekannt. 7ddfc34 verwendet native Windows-Abfragen und unterscheidet fehlenden Dateischreibzugriff bei beschreibbarem NTFS. [Vor- und Nachtest](../evidence/windows-goal-local/reg-ntfs-02-windows-properties-access-7ddfc34.json)
