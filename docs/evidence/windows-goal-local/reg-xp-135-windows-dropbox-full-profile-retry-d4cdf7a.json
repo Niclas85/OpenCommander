@@ -1,0 +1,84 @@
+{
+  "case": "REG-XP-135",
+  "related_case": "REG-XP-136",
+  "product_commit": "d4cdf7a",
+  "windows_release": "0.3.25rc13 x64",
+  "package_zip_sha256": "8cd19ac7cbbcff9ef9b8d35a6d25d85f36359e78b7a562fe075e28192c13c5eb",
+  "test_method": "Live Dropbox and separate 16 MiB tmpfs exported by signed Samba to the Windows package. Zero free bytes were verified on the backing volume.",
+  "baseline": {
+    "case": "REG-XP-135",
+    "variant": "baseline",
+    "exe_sha256": "0904030b2f09d4af5309bde91cd5cb4d92f6bf49b4654cc56343a9f26938be84",
+    "provider": "Dropbox",
+    "source_sha256": "9a4ab96c98c08d691818e3ff7a1716ae754bc5048f6f5115292dbde87454c117",
+    "source_bytes": 12582991,
+    "phases": {
+      "signed_smb_index_on_separate_small_volume": true,
+      "full_volume_error_is_real": true,
+      "job_sha_before_filling": "0f738a7a510609107b1b7bcaf0c7296af6199e23ed4e486c12ede812b6d74a20",
+      "index_id_preserved": true,
+      "index_status_at_storage_failure": "running",
+      "history_unchanged_during_storage_failure": true,
+      "provider_object_confirmed_by_sha256": true,
+      "retry_button_visible_at_storage_failure": false,
+      "source_unchanged": true,
+      "captions_at_storage_failure": [
+        "Kopieren",
+        "Kopieren / Verschieben",
+        "Kopieren · QA Storage Receipt.bin · Läuft · Prüfen und abschließen 99%"
+      ],
+      "baseline_retry_control_missing": true,
+      "test_app_closed": true,
+      "owned_cloud_mount_closed": true,
+      "own_cloud_fixture_removed": true,
+      "existing_cloud_login_unchanged": true
+    },
+    "current_phase": "Cloud storage test observations captured"
+  },
+  "corrected_package": {
+    "case": "REG-XP-135",
+    "variant": "fixed",
+    "exe_sha256": "3384bf022fc5c8bb26923714d443a0af6586c18229de55e0703ca71cea189825",
+    "provider": "Dropbox",
+    "source_sha256": "9a4ab96c98c08d691818e3ff7a1716ae754bc5048f6f5115292dbde87454c117",
+    "source_bytes": 12582991,
+    "phases": {
+      "signed_smb_index_on_separate_small_volume": true,
+      "full_volume_error_is_real": true,
+      "job_sha_before_filling": "6c63f3fabb853adab14a62a6f54888dfb72898cc614af1624f6c31dcc6d529de",
+      "index_id_preserved": true,
+      "index_status_at_storage_failure": "running",
+      "history_unchanged_during_storage_failure": true,
+      "provider_object_confirmed_by_sha256": true,
+      "retry_button_visible_at_storage_failure": true,
+      "source_unchanged": true,
+      "captions_at_storage_failure": [
+        "1 gespeichert",
+        "Kopieren",
+        "Kopieren / Verschieben",
+        "Kopieren · QA Storage Receipt.bin · Pausiert – gespeichert · Prüfen und abschließen 99%",
+        "Speichern erneut versuchen",
+        "Übertragungen · 1 gespeichert"
+      ],
+      "retry_at_zero_space_kept_previous_index_and_history": true,
+      "retry_did_not_start_upload_or_write_receipt": true,
+      "one_receipt_same_provider_id_and_checksum": true,
+      "test_app_closed": true,
+      "owned_cloud_mount_closed": true,
+      "own_cloud_fixture_removed": true,
+      "existing_cloud_login_unchanged": true
+    },
+    "current_phase": "Cloud storage test observations captured"
+  },
+  "windows_tests_passed": 8,
+  "linux_tests_passed": 6,
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "status": "Nachgestellt, Fehler tritt nicht auf"
+}
