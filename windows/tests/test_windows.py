@@ -1676,6 +1676,34 @@ def test_bridge_scans_unicode_and_properties_without_gui(tmp_path):
     assert result['complete'] and result['bytes'] == 7
 
 
+def test_properties_separate_volume_write_protection_from_file_access(tmp_path, monkeypatch):
+    import win32api
+    import win32con
+    import win32file
+
+    path = tmp_path / 'protected.txt'
+    path.write_bytes(b'fixture contents')
+    expected = dict(filesystem='NTFS', readonly=False, read=True, write=True)
+    assert windows_native.local_property_access(path, path.stat()) == expected
+
+    original = win32file.GetFileAttributes(str(path))
+    win32file.SetFileAttributes(str(path), original | win32con.FILE_ATTRIBUTE_READONLY)
+    try:
+        assert windows_native.local_property_access(path, path.stat()) == dict(expected, write=False)
+    finally:
+        win32file.SetFileAttributes(str(path), original)
+
+    original_volume = win32api.GetVolumeInformation
+
+    def readonly_volume(root):
+        label, serial, maximum, flags, filesystem = original_volume(root)
+        return label, serial, maximum, flags | win32con.FILE_READ_ONLY_VOLUME, filesystem
+
+    monkeypatch.setattr(win32api, 'GetVolumeInformation', readonly_volume)
+    assert windows_native.local_property_access(path, path.stat()) == dict(expected, readonly=True, write=False)
+    assert path.read_bytes() == b'fixture contents'
+
+
 @pytest.mark.parametrize('replace_during_scan', [False, True])
 def test_directory_size_rejects_replaced_folder(tmp_path, monkeypatch, replace_during_scan):
     selected, other, moved = (tmp_path / name for name in ('selected', 'other', 'original'))

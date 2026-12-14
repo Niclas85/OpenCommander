@@ -689,6 +689,53 @@ def folder_identity(path, info):
     return [info.st_dev, info.st_ino, info.st_birthtime_ns]
 
 
+def local_property_access(path, info):
+    import ntsecuritycon
+    import win32api
+    import win32con
+    import win32file
+    from winerror import ERROR_ACCESS_DENIED, ERROR_WRITE_PROTECT
+    from .operations import SafetyError
+    from .platform_support import canonical_path, native_path
+
+    if lexical_remote_location(path):
+        return {}
+    try:
+        parent = canonical_path(path.parent)
+        if lexical_remote_location(parent):
+            return {}
+        volume = win32file.GetVolumePathName(str(parent))
+        _, _, _, flags, filesystem = win32api.GetVolumeInformation(volume)
+    except (OSError, pywintypes.error, SafetyError):
+        return {}
+    if filesystem.casefold() not in ('ntfs', 'refs', 'fat', 'fat32', 'exfat', 'cdfs', 'udf'):
+        return {}
+
+    readonly = bool(flags & win32con.FILE_READ_ONLY_VOLUME)
+    result = dict(filesystem=filesystem, readonly=readonly)
+    # Cloud placeholders and links need no data access for a properties dialog.
+    if info.st_file_attributes & (stat.FILE_ATTRIBUTE_REPARSE_POINT | stat.FILE_ATTRIBUTE_OFFLINE):
+        return result
+
+    # Request a handle without reading, creating or writing any bytes.
+    sharing = win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE
+    open_flags = win32con.FILE_FLAG_BACKUP_SEMANTICS | 0x00300000  # OPEN_REPARSE_POINT | OPEN_NO_RECALL
+    for key, access in (('read', ntsecuritycon.FILE_READ_DATA), ('write', ntsecuritycon.FILE_WRITE_DATA)):
+        if key == 'write' and readonly:
+            result[key] = False
+            continue
+        try:
+            handle = win32file.CreateFile(str(native_path(parent / path.name)), access, sharing, None,
+                                          win32con.OPEN_EXISTING, open_flags, None)
+        except pywintypes.error as error:
+            if error.winerror in (ERROR_ACCESS_DENIED, ERROR_WRITE_PROTECT):
+                result[key] = False
+        else:
+            handle.Close()
+            result[key] = True
+    return result
+
+
 def properties(path):
     import mimetypes
     import shutil
@@ -703,7 +750,7 @@ def properties(path):
     if not info.st_ino:
         return result
 
-    extra = {}
+    extra = local_property_access(path, info)
     try:
         descriptor = win32security.GetFileSecurity(str(path), win32security.OWNER_SECURITY_INFORMATION)
         name, domain, _ = win32security.LookupAccountSid(None, descriptor.GetSecurityDescriptorOwner())
