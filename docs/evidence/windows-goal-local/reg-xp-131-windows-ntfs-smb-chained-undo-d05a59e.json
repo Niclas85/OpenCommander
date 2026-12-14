@@ -1,0 +1,210 @@
+{
+  "case": "REG-XP-131",
+  "linked_case": "DEVICE-04",
+  "issue": "WIN-20261214-11",
+  "release_zip_sha256": "7edf987b7d9e666674fecec2789a2bcae5d221eaf747f3941aefa4f37f1ddb77",
+  "actions": "Native Windows F6, toolbar Undo, app restarts, independent robocopy /J for SMB readback.",
+  "baseline": {
+    "case": "REG-XP-131",
+    "product_commit": "6717cf7",
+    "native_app_unmodified": true,
+    "scope": "Local native NTFS to physical SMB share and back; isolated temporary test data",
+    "exe_sha256": "4a1bc3973a74565778e953d516fe56a0af1cf00a42aaee5a27b1eda6c98645a1",
+    "runs": {
+      "ordinary_chain": {
+        "expected_sha256": "2d825982ae2c9dbd9b36ee76f7ed481e558f61dbf806a54d13d8cd9d75f0f01d",
+        "requested_length": 6860,
+        "first_move": {
+          "id": "5d5fef08dda346febf7c0965aeffeedd",
+          "exact_smb_bytes": true,
+          "no_public_original": true
+        },
+        "second_move": {
+          "id": "bfeb5487e809417983999e12d886b992",
+          "exact_ntfs_bytes": true,
+          "no_public_intermediate": true
+        },
+        "undo_second": {
+          "same_history_id": true,
+          "smb_bytes_equal": true
+        },
+        "status": "test_error",
+        "phase": "ordinary_chain Undo first move after another restart",
+        "error": "TimeoutError('Undo first move returns original to local source')",
+        "own_share_fixture_removed": true,
+        "visible_failure": "Undo stopped. The destination changed or could not be verified."
+      },
+      "byte_identical_substitute": {
+        "expected_sha256": "7ae04b2628efa5ef3cfc7bedd240d2a729d13d73f4d3bfb883701039b7d319a8",
+        "requested_length": 6860,
+        "first_move": {
+          "id": "57bdf2427cef47d093dbe06563874bcb",
+          "exact_smb_bytes": true,
+          "no_public_original": true
+        },
+        "second_move": {
+          "id": "0d9422723f65464a94441bd295ccfbeb",
+          "exact_ntfs_bytes": true,
+          "no_public_intermediate": true
+        },
+        "undo_second": {
+          "same_history_id": true,
+          "smb_bytes_equal": true
+        },
+        "independent_identical_object": {
+          "same_bytes": true,
+          "distinct_file_id": true,
+          "usable_native_ids": true
+        },
+        "undo_first": {
+          "substitute_preserved": true,
+          "genuine_preserved": true,
+          "error": "Undo stopped. The destination changed or could not be verified."
+        },
+        "independent_control_unchanged": true,
+        "status": "verified",
+        "own_share_fixture_removed": true
+      }
+    },
+    "own_windows_closed": true
+  },
+  "fixed_smb_intermediate": {
+    "case": "REG-XP-131",
+    "product_commit": "d05a59e",
+    "native_app_unmodified": true,
+    "scope": "Local native NTFS to physical SMB share and back; isolated temporary test data",
+    "exe_sha256": "67399310a42e7fe05aec56b2de4dbc9b843bfee14305b1f67a6a25c57ab73d0f",
+    "runs": {
+      "ordinary_chain": {
+        "expected_sha256": "2d825982ae2c9dbd9b36ee76f7ed481e558f61dbf806a54d13d8cd9d75f0f01d",
+        "requested_length": 6860,
+        "first_move": {
+          "id": "a6ba05e7fddb4368a2e8f639c741f01e",
+          "exact_smb_bytes": true,
+          "no_public_original": true
+        },
+        "second_move": {
+          "id": "f241cff2f6b44de192b989b045bb41fe",
+          "exact_ntfs_bytes": true,
+          "no_public_intermediate": true
+        },
+        "undo_second": {
+          "same_history_id": true,
+          "smb_bytes_equal": true,
+          "original_smb_file_identity_preserved": true
+        },
+        "undo_first": {
+          "exact_original_name_and_bytes": true,
+          "both_intermediate_public_names_removed": true
+        },
+        "independent_control_unchanged": true,
+        "status": "verified",
+        "own_share_fixture_removed": true
+      },
+      "byte_identical_substitute": {
+        "expected_sha256": "7ae04b2628efa5ef3cfc7bedd240d2a729d13d73f4d3bfb883701039b7d319a8",
+        "requested_length": 6860,
+        "first_move": {
+          "id": "c6bed3f26f6f4bafbef3469a205ec419",
+          "exact_smb_bytes": true,
+          "no_public_original": true
+        },
+        "second_move": {
+          "id": "1c1a21d737124455b0387a03c1033ed0",
+          "exact_ntfs_bytes": true,
+          "no_public_intermediate": true
+        },
+        "undo_second": {
+          "same_history_id": true,
+          "smb_bytes_equal": true,
+          "original_smb_file_identity_preserved": true
+        },
+        "independent_identical_object": {
+          "same_bytes": true,
+          "distinct_file_id": true,
+          "usable_native_ids": true
+        },
+        "undo_first": {
+          "substitute_preserved": true,
+          "genuine_preserved": true,
+          "error": "Undo stopped. The destination changed or could not be verified."
+        },
+        "independent_control_unchanged": true,
+        "status": "verified",
+        "own_share_fixture_removed": true
+      }
+    },
+    "own_windows_closed": true
+  },
+  "fixed_ntfs_intermediate": {
+    "case": "REG-XP-131",
+    "product_commit": "d05a59e",
+    "native_app_unmodified": true,
+    "scope": "Physical SMB share to local native NTFS and back; isolated temporary test data",
+    "exe_sha256": "67399310a42e7fe05aec56b2de4dbc9b843bfee14305b1f67a6a25c57ab73d0f",
+    "runs": {
+      "ntfs_ordinary_chain": {
+        "expected_sha256": "a2030c201fea569d6e93c157191da6f30746d6d920cfda3c50cecee576b0194d",
+        "requested_length": 6860,
+        "first_move": {
+          "id": "a83f5bb88134424d925ac18537df4b65",
+          "exact_ntfs_bytes": true,
+          "no_public_original": true
+        },
+        "second_move": {
+          "id": "49a30efb42b441949b43de40bd60a23c",
+          "exact_smb_bytes": true,
+          "no_public_intermediate": true
+        },
+        "undo_second": {
+          "same_history_id": true,
+          "ntfs_bytes_equal": true,
+          "original_ntfs_file_identity_preserved": true
+        },
+        "undo_first": {
+          "exact_original_name_and_bytes": true,
+          "both_intermediate_public_names_removed": true
+        },
+        "independent_control_unchanged": true,
+        "status": "verified",
+        "own_share_fixture_removed": true
+      },
+      "ntfs_substitute": {
+        "expected_sha256": "7b1e32a4c42264f876a5718d88a26e4f1baaa7f9049249513e5d478a523cf713",
+        "requested_length": 6860,
+        "first_move": {
+          "id": "331be2ef833e4db8813cfc1dba11d700",
+          "exact_ntfs_bytes": true,
+          "no_public_original": true
+        },
+        "second_move": {
+          "id": "013266c184dc4fd58419a86749e08f14",
+          "exact_smb_bytes": true,
+          "no_public_intermediate": true
+        },
+        "undo_second": {
+          "same_history_id": true,
+          "ntfs_bytes_equal": true,
+          "original_ntfs_file_identity_preserved": true
+        },
+        "independent_identical_object": {
+          "same_bytes": true,
+          "distinct_file_id": true,
+          "usable_native_ids": true
+        },
+        "undo_first": {
+          "substitute_preserved": true,
+          "genuine_preserved": true,
+          "error": "Undo stopped. The destination changed or could not be verified."
+        },
+        "independent_control_unchanged": true,
+        "status": "verified",
+        "own_share_fixture_removed": true
+      }
+    },
+    "own_windows_closed": true
+  },
+  "windows_move_undo_tests_passed": 65,
+  "linux_move_undo_tests_passed": 41,
+  "linux_move_undo_tests_skipped": 24
+}
