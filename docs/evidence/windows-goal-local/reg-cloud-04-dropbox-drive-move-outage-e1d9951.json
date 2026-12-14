@@ -1,0 +1,34 @@
+{
+  "case": "REG-CLOUD-04",
+  "build": "OpenCommander Windows 0.3.25rc13 x64",
+  "product_commit": "e1d9951",
+  "exe_sha256": "ba581fbf9e4ce42ebbb4dc1a80840d5c99a983e7f9e554693ec83bb70bce05fa",
+  "expected": "Resolve the conflict, withstand the source outage, resume the same job, then undo and restore both provider objects.",
+  "status": "Failed at resume",
+  "conflict_cancel_preserved_both_originals": true,
+  "source_outage": {
+    "TLS_downstream_bytes_at_cut": 1061613,
+    "refused_connections": 18,
+    "both_public_originals_and_empty_history": true
+  },
+  "resume": {
+    "same_job": "fd17a38ddf7b4b8f9d4cb5e59f536efb",
+    "status": "blocked",
+    "error": "Quelloriginal nicht verifizierbar / Source recovery cannot be verified",
+    "independent_inventory_found_source_object_in_private_move_folder": true,
+    "independent_inventory_found_target_and_displaced_target": true,
+    "undo_test_execution": "Could not start because the transfer never completed."
+  },
+  "cleanup": {
+    "test_window_closed_gracefully": true,
+    "dropbox": {
+      "sha256_verified_before_cleanup": 1,
+      "fixture_root_removed": true
+    },
+    "drive": {
+      "sha256_verified_before_cleanup": 2,
+      "fixture_root_removed": true
+    },
+    "original_config_unchanged": true
+  }
+}
