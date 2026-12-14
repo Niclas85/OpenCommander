@@ -1,0 +1,46 @@
+{
+  "case": "REG-CLOUD-04",
+  "product_commit": "ebcd4ae",
+  "scope": "Live Keep Both, Dropbox to Google Drive, with manual pause using an isolated TLS throttle.",
+  "package": {
+    "commit": "ebcd4ae",
+    "files": 683,
+    "zip_sha256": "a02b4c567731ff1ee8408ff7b9f31ad08da9cb3bbb518cad0b3115419dfe4984",
+    "zip_bytes": 115491420,
+    "exe_sha256": "baaad14b586194fa34c937ec81adcdd50121a777b05e48f86a0728dd1f7be481",
+    "manifest_sha256": "049b1d3844174126abfcf5ed10c5a4a079aa02a18fa7cd5c9a323b7baf3a18ab"
+  },
+  "windows_resume_tests": {
+    "passed": 94,
+    "skipped": 2,
+    "junit": {
+      "file": "build/qa-cloud-undo-history-195cf13/dropbox-receipt-candidate-windows.xml",
+      "sha256": "6b364765d10d105a5b8f9c15fb07741f36ae2de03bd2cbd66f4b2431372bf191"
+    }
+  },
+  "linux_resume_tests": {
+    "passed": 62,
+    "skipped": 34
+  },
+  "first_keep_both_run": {
+    "manual_pause": true,
+    "resumed_same_job_and_confirmed_source_provider_receipt": true,
+    "exactly_one_move_receipt": true,
+    "original_destination_kept": true,
+    "clicked_history_card_undo": true,
+    "script_interruption": "Independent rclone metadata lookup failed transiently while Undo was still running.",
+    "independent_follow_up": {
+      "provider_undo_ids_and_sha256_match": true,
+      "duplicate_public_path_removed": true,
+      "own_cloud_fixtures_removed": true,
+      "original_config_unchanged": true
+    },
+    "observed_terminal_history": {
+      "operation_id": "f89900c5c35a438c869e49532c4da655",
+      "undone": true,
+      "error": null
+    },
+    "initial_cleanup": "The first close request arrived during Undo. A second close request succeeded after Undo finished. The test mounts were disconnected and both cloud fixtures were removed after checking the originals.",
+    "local_cleanup_review": "Automatic approval review rejected recursive deletion of the remaining isolated local folder. Neither duplicated rclone configuration remained."
+  }
+}
