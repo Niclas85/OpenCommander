@@ -1698,15 +1698,14 @@ def direct_cross_cloud_move(job):
             and len(kinds) == 2 and kinds <= {'drive', 'dropbox', 'onedrive'})
 
 
-def onedrive_upload_target(engine, job, target):
+def onedrive_transfer_location(engine, job, target):
     from .provider_mounts import mount_namespace_path
 
     target = mount_namespace_path(target)
-    if (os.name != 'nt' or job['conflict'] != 'keep' or job.get('move') or job.get('has_directories')
-            or not any(row['kind'] == 'onedrive' and target.is_relative_to(Path(row['root']))
-                       for row in job['profiles'])):
+    if os.name != 'nt' or not any(row['kind'] == 'onedrive' and target.is_relative_to(Path(row['root']))
+                                  for row in job['profiles']):
         return None
-    from .cloud_trash import _drive_history_main
+    from .cloud_trash import _drive_history_main, _read_section
     from .external_cloud import config_for, profile_at_path, remote_for
 
     main = _drive_history_main(engine)
@@ -1714,13 +1713,21 @@ def onedrive_upload_target(engine, job, target):
     if match is None or match[0].get('external'):
         return None
     profile, relative = match
-    from .cloud_trash import _read_section
-
     config = config_for(main, profile)
     section = _read_section(config, profile)
-    if section.get('region', 'global') != 'global' or section.get('root_folder_id') or section.get('tenant_url'):
+    if (section.get('region', 'global') != 'global' or section.get('root_folder_id')
+            or section.get('tenant_url')):
         return None
-    return config, profile['id'], remote_for(profile, relative).partition(':')[2]
+    return main, profile, config, remote_for(profile, relative).partition(':')[2]
+
+
+def onedrive_upload_target(engine, job, target):
+    if os.name != 'nt' or job['conflict'] != 'keep' or job.get('move') or job.get('has_directories'):
+        return None
+    location = onedrive_transfer_location(engine, job, target)
+    if location is not None:
+        _, profile, config, relative = location
+        return config, profile['id'], relative
 
 
 def onedrive_upload_entropy(job, index):
@@ -2661,8 +2668,22 @@ def transfer(engine, identifier):
                         verification['verify_entry'] = published_copy_verifier(
                             engine, identifier, index, target, original_names=names, smb_streams=smb_streams)
                         drive_inventory = getattr(engine, 'drive_destination_inventory', None)
-                        if verify_cloud_copy and drive_inventory is not None and native_path(target).is_dir():
-                            verification['provider_inventory'] = lambda: drive_inventory(target)
+                        if verify_cloud_copy and native_path(target).is_dir():
+                            if drive_inventory is not None:
+                                verification['provider_inventory'] = lambda: drive_inventory(target)
+                            else:
+                                location = onedrive_transfer_location(engine, job, target)
+                                if location is not None:
+                                    from .cloud_binding import require_profile_generation
+                                    from .onedrive_recycle import folder_versions
+
+                                    def verify_onedrive_tree():
+                                        main, profile, config, relative = location
+                                        required = next(row for row in job['profiles'] if row['id'] == profile['id'])
+                                        require_profile_generation(main, profile, required, for_transfer=True)
+                                        return folder_versions(config, profile['id'], relative, engine.check_cancel)
+
+                                    verification['onedrive_inventory'] = verify_onedrive_tree
                     if root.get('onedrive_publication'):
                         verification['onedrive_receipt'] = lambda: onedrive_copy_receipt(engine, job, root, target)
                 engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy',

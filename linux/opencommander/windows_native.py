@@ -587,7 +587,7 @@ def uncached_blocks(fd, check=None):
                 return
 
 
-def uncached_digest(path, initial, check, *, provider_identity=False):
+def uncached_digest(path, initial, check, *, provider_identity=False, progress=None):
     """Hash a newly opened payload without reusing cached SMB data."""
     from hashlib import sha256
     from .operations import SafetyError, VerificationTimeChanged
@@ -607,6 +607,8 @@ def uncached_digest(path, initial, check, *, provider_identity=False):
         for block in uncached_blocks(fd, check):
             count += len(block)
             digest.update(block)
+            if progress:
+                progress(len(block), path.name)
         if check:
             check()
         if count != initial.st_size:

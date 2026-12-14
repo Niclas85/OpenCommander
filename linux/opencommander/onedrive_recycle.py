@@ -6,7 +6,7 @@ import json
 import re
 import ssl
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
@@ -174,6 +174,81 @@ def file_version(config, profile_id, relative, cancel, *, include_times=False):
         result.append({key: values[key] for key in ('createdDateTime', 'lastModifiedDateTime')
                        if isinstance(values.get(key), str)})
     return result
+
+
+def folder_versions(config, profile_id, relative, check):
+    """Read a scoped tree of OneDrive object versions without reading file data."""
+    drive, token = _session(config, profile_id)
+    base = '/drives/' + quote(drive, safe='')
+    fields = 'id,name,size,eTag,cTag,file,folder,parentReference,remoteItem,deleted'
+    versions, identities = {}, set()
+    missing_file_version = False
+
+    def version(item, path, name, parent_id=None, *, root=False):
+        nonlocal missing_file_version
+        if not isinstance(item, dict):
+            raise RuntimeError(_UNVERIFIED)
+        identifier, parent, etag = (item.get(key) for key in ('id', 'parentReference', 'eTag'))
+        valid_id = lambda value: isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9._!~-]+', value)
+        directory = isinstance(item.get('folder'), dict)
+        file = isinstance(item.get('file'), dict)
+        tag, size = item.get('cTag'), item.get('size')
+        if (not valid_id(identifier) or identifier in identities or item.get('name') != name
+                or not name or name in ('.', '..') or '/' in name or chr(92) in name or not name.isprintable()
+                or path in versions or any(key in item for key in ('remoteItem', 'deleted'))
+                or not isinstance(parent, dict) or parent.get('driveId') != drive or not valid_id(parent.get('id'))
+                or (parent_id is not None and parent['id'] != parent_id)
+                or directory == file or (root and not directory)
+                or not isinstance(etag, str) or not re.fullmatch(r'"[ !#-~]+"', etag)
+                or type(size) is not int or size < 0):
+            raise RuntimeError(_UNVERIFIED)
+        if file and (not isinstance(tag, str) or not re.fullmatch(r'"[ !#-~]+"', tag)):
+            missing_file_version = True
+        # OneDrive updates eTags for metadata too. Folder membership, object
+        # identity and file cTags provide the content proof across these updates.
+        versions[path] = (directory, None if directory else size, identifier, parent['id'],
+                          None if directory else tag)
+        identities.add(identifier)
+        return identifier, directory
+
+    check()
+    item = _request(_item_route(drive, relative) + '?$select=' + fields, token)
+    identifier, _ = version(item, '.', relative.rsplit('/', 1)[-1], root=True)
+    folders = [('.', identifier)]
+    while folders:
+        path, identifier = folders.pop()
+        children = f'{base}/items/{quote(identifier, safe="")}/children'
+        route = children + '?$top=50&$select=' + fields
+        pages = set()
+        while route:
+            check()
+            if route in pages:
+                raise RuntimeError(_UNVERIFIED)
+            pages.add(route)
+            page = _request(route, token)
+            items = page.get('value')
+            if not isinstance(items, list):
+                raise RuntimeError(_UNVERIFIED)
+            for child in items:
+                name = child.get('name') if isinstance(child, dict) else None
+                if not isinstance(name, str):
+                    raise RuntimeError(_UNVERIFIED)
+                key = name if path == '.' else f'{path}/{name}'
+                child_id, directory = version(child, key, name, identifier)
+                if directory:
+                    folders.append((key, child_id))
+            next_page = page.get('@odata.nextLink')
+            route = None
+            if next_page is not None:
+                if not isinstance(next_page, str) or not next_page.isascii() or not next_page.isprintable():
+                    raise RuntimeError(_UNVERIFIED)
+                url = urlsplit(next_page)
+                if (url.scheme != 'https' or url.netloc != 'graph.microsoft.com' or url.fragment
+                        or unquote(url.path) != '/v1.0' + unquote(children) or not url.query):
+                    raise RuntimeError(_UNVERIFIED)
+                route = children + '?' + url.query
+    check()
+    return None if missing_file_version else (drive, versions)
 
 
 def prepare_recycle(config, profile_id, relative, entry, cancel):

@@ -139,9 +139,10 @@ REMOTE_MTIME_SECOND_NS = 1_000_000_000
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
                 directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False,
                 verify_entry=None, include_root_name=True, directory_progress=None, verification_identities=None,
-                file_verified=None, provider_checksums=None, onedrive_version=None):
+                file_verified=None, provider_checksums=None, onedrive_version=None, onedrive_tree=None):
     digest = hashlib.sha256()
     provider_paths = set(provider_checksums) if provider_checksums is not None else None
+    onedrive_paths = set(onedrive_tree) if onedrive_tree is not None else None
     coarse_digest = hashlib.sha256() if ftp_times else None
     whole_file_times = True
     checked_directories = []
@@ -199,6 +200,14 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
             if item not in provider_paths or (provider_checksums[item] is None) != stat.S_ISDIR(info.st_mode):
                 raise SafetyError('Google-Drive-Zielstruktur geändert / Google Drive destination tree changed: ' + str(item))
             provider_paths.remove(item)
+        if onedrive_paths is not None:
+            relative = item.relative_to(native_path(path)).as_posix()
+            version = onedrive_tree.get(relative)
+            directory = stat.S_ISDIR(info.st_mode) and not item.is_junction()
+            if (relative not in onedrive_paths or version[0] != directory
+                    or (not directory and (not stat.S_ISREG(info.st_mode) or version[1] != info.st_size))):
+                raise SafetyError('OneDrive-Zielstruktur geändert / OneDrive destination tree changed: ' + str(item))
+            onedrive_paths.remove(relative)
         if verification_identities is not None:
             identity = metadata_identity(info, across_reads=True)
             if verification_identities.setdefault(item, identity) != identity:
@@ -232,20 +241,26 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
             for child in children:
                 visit(child)
         elif stat.S_ISREG(info.st_mode):
-            content = hashlib.sha256()
-            drive_content = hashlib.md5(usedforsecurity=False) if provider_paths is not None else None
-            with item.open('rb') as stream:
-                for block in iter(lambda: stream.read(1024 * 1024), b''):
-                    if check:
-                        check()
-                    content.update(block)
-                    if drive_content is not None:
-                        drive_content.update(block)
-                    if progress:
-                        progress(len(block), item.name)
-            if drive_content is not None and drive_content.hexdigest() != provider_checksums[item]:
-                raise SafetyError('Google-Drive-Prüfsumme stimmt nicht überein / Google Drive checksum mismatch: ' + str(item))
-            checksum = content.digest()
+            if onedrive_paths is not None:
+                from .windows_native import uncached_digest
+                # Use the fresh bytes directly. Graph inventories bracket this
+                # read and tie it to the same object, path and content version.
+                checksum = bytes.fromhex(uncached_digest(item, info, check, progress=progress))
+            else:
+                content = hashlib.sha256()
+                drive_content = hashlib.md5(usedforsecurity=False) if provider_paths is not None else None
+                with item.open('rb') as stream:
+                    for block in iter(lambda: stream.read(1024 * 1024), b''):
+                        if check:
+                            check()
+                        content.update(block)
+                        if drive_content is not None:
+                            drive_content.update(block)
+                        if progress:
+                            progress(len(block), item.name)
+                if drive_content is not None and drive_content.hexdigest() != provider_checksums[item]:
+                    raise SafetyError('Google-Drive-Prüfsumme stimmt nicht überein / Google Drive checksum mismatch: ' + str(item))
+                checksum = content.digest()
             content_proof = checksum.hex() if verify_entry else None
             digest.update(checksum)
             if coarse_digest is not None:
@@ -255,7 +270,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         check_metadata(item, info)
         if verify_entry and children is None:
             verify_entry(item, info.st_mode, content_proof)
-            if os.name == 'nt' and stat.S_ISREG(info.st_mode) and provider_paths is None:
+            if os.name == 'nt' and stat.S_ISREG(info.st_mode) and provider_paths is None and onedrive_paths is None:
                 from .windows_native import uncached_digest
                 fresh_proof = uncached_digest(item, info, check, provider_identity=onedrive_version is not None)
                 if fresh_proof != content_proof:
@@ -268,6 +283,8 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
     visit(native_path(path), is_root=True)
     if provider_paths:
         raise SafetyError('Google-Drive-Zielstruktur unvollständig / Google Drive destination tree incomplete: ' + str(path))
+    if onedrive_paths:
+        raise SafetyError('OneDrive-Zielstruktur unvollständig / OneDrive destination tree incomplete: ' + str(path))
     # A server can preserve the directory mtime when another writer adds a
     # name. Validate membership only after all file proofs have completed.
     for directory, initial, names in reversed(checked_directories):
@@ -637,7 +654,7 @@ class FileEngine:
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *, refresh=None,
                ftp_reconnect=False, verify_entry=None, windows_streams=None, provider_inventory=None,
-               smb_original_names=None, onedrive_receipt=None):
+               smb_original_names=None, onedrive_receipt=None, onedrive_inventory=None):
         def save_record(record):
             with self.history_lock:
                 if refresh is None:
@@ -722,7 +739,7 @@ class FileEngine:
                             'kind': kind, 'backup': str(backup) if backup else None,
                             'snapshot': None, 'snapshot_version': 2, 'reverted': False})
                         return
-        def capture(report=True, *, provider_checksums=None):
+        def capture(report=True, *, provider_checksums=None, onedrive_tree=None):
             report_bytes = progress if report else None
             report_options = verification_options if report else {}
             if report_options:
@@ -736,6 +753,8 @@ class FileEngine:
                     options['provider_checksums'] = provider_checksums
                 if onedrive_copy is not None:
                     options['onedrive_version'] = onedrive_copy['version']
+                if onedrive_tree is not None:
+                    options['onedrive_tree'] = onedrive_tree
                 checked_before = self.transfer_metrics.get('verify_bytes_checked', 0) if report_bytes else 0
                 try:
                     return fingerprint(destination, check, report_bytes, **options)
@@ -768,6 +787,7 @@ class FileEngine:
                 return safe_snapshot(destination, check, report_bytes, ignore_inode=True, **report_options)
             return safe_snapshot(destination, check, report_bytes, **report_options)
         onedrive_copy = onedrive_receipt() if onedrive_receipt else None
+        onedrive_before = onedrive_inventory() if onedrive_inventory else None
         if provider_inventory is not None:
             before = provider_inventory()
             checksums = {native_path(destination) / name: checksum for name, (_, checksum) in before[1].items()}
@@ -776,9 +796,13 @@ class FileEngine:
             snapshot = capture(provider_checksums=checksums)
             if provider_inventory() != before:
                 raise SafetyError('Google-Drive-Ziel während der Prüfung geändert / Google Drive destination changed during verification')
+        elif onedrive_before is not None:
+            snapshot = capture(onedrive_tree=onedrive_before[1])
+            if onedrive_inventory() != onedrive_before:
+                raise SafetyError('OneDrive-Ziel während der Prüfung geändert / OneDrive destination changed during verification')
         else:
             snapshot = capture()
-        if provider and provider_inventory is None:
+        if provider and provider_inventory is None and onedrive_before is None:
             # FUSE may refresh attributes on the first read following a rename.
             # Record only a settled fingerprint, keeping undo's strict comparison.
             reported_tree = snapshot is not None

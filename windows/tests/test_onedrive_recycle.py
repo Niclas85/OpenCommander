@@ -187,3 +187,104 @@ def test_equal_size_foreign_onedrive_id_is_never_a_publication_receipt(monkeypat
         resumable_copy.check_onedrive_upload_target((None, None, None), target, expected=original)
     current['id'] = 'item42'
     assert resumable_copy.check_onedrive_upload_target((None, None, None), target, expected=original)
+
+@pytest.mark.parametrize('fault', [None, 'wrong_parent', 'duplicate_id', 'wrong_page', 'missing_ctag'])
+def test_folder_versions_binds_paged_children_to_their_parent(monkeypatch, item, fault):
+    config, _, file = item
+    root = dict(id='folder', name='gallery', size=14, folder={}, eTag='"folder-version"',
+                parentReference=dict(driveId='Drive42', id='root'))
+    file.update(cTag='"file-content"', parentReference=dict(driveId='Drive42', id='folder'))
+    second = dict(file, name='other', id='another')
+    if fault == 'wrong_parent':
+        second['parentReference'] = dict(driveId='Drive42', id='elsewhere')
+    elif fault == 'duplicate_id':
+        second['id'] = file['id']
+    elif fault == 'missing_ctag':
+        second.pop('cTag')
+    children = '/drives/Drive42/items/folder/children'
+    page2 = children + '?$skiptoken=next'
+    next_link = 'https://graph.microsoft.com/v1.0' + page2
+    if fault == 'wrong_page':
+        next_link = next_link.replace('/folder/', '/elsewhere/')
+    calls = []
+
+    def request(route, token):
+        calls.append(route)
+        if '/root:/gallery?' in route:
+            return root
+        if route.startswith(children + '?$top='):
+            return {'value': [file], '@odata.nextLink': next_link}
+        assert route == page2
+        return {'value': [second]}
+
+    monkeypatch.setattr(onedrive_recycle, '_request', request)
+    call = lambda: onedrive_recycle.folder_versions(config, 'oc_fixture', 'gallery', lambda: None)
+    if fault in ('wrong_parent', 'duplicate_id', 'wrong_page'):
+        with pytest.raises(RuntimeError, match='Could not verify'):
+            call()
+        if fault == 'wrong_page':
+            assert len(calls) == 2
+    elif fault == 'missing_ctag':
+        assert call() is None
+    else:
+        drive, entries = call()
+        assert drive == 'Drive42'
+        assert set(entries) == {'.', file['name'], 'other'}
+        assert entries['other'] == (False, 7, 'another', 'folder', '"file-content"')
+        root.update(eTag='"renamed"', size=0)
+        second['eTag'] = '"metadata-only"'
+        assert call() == (drive, entries)
+        assert calls[-1] == page2
+
+
+@pytest.mark.parametrize('fault', [None, 'changed_version', 'changed_content'])
+def test_record_folder_uses_one_fresh_read_and_rejects_drift(tmp_path, monkeypatch, fault):
+    from hashlib import sha256
+    import stat
+    from opencommander import windows_native
+    from opencommander.operations import FileEngine, SafetyError, fingerprint
+    from opencommander.platform_support import native_path
+
+    target = tmp_path / 'gallery'
+    target.mkdir()
+    file = target / 'a.png'
+    payload = b'qa-content'
+    file.write_bytes(payload)
+    expected = sha256(payload).hexdigest()
+    version = {'.': (True, None, 'gallery', 'parent', None),
+               file.name: (False, len(payload), 'file', 'gallery', '"ctag"')}
+    reads, inventories = [], []
+
+    def inventory():
+        inventories.append(True)
+        if len(inventories) == 2 and fault == 'changed_version':
+            return 'drive', dict(version, **{file.name: (*version[file.name][:2], 'replacement', *version[file.name][3:])})
+        return 'drive', version
+
+    def uncached(path, initial, check, *, progress=None):
+        assert path == native_path(file)
+        reads.append(path)
+        return sha256(b'bad-dataXX').hexdigest() if fault == 'changed_content' else expected
+
+    def verify_entry(path, mode, proof):
+        if stat.S_ISDIR(mode):
+            assert (path, proof) == (native_path(target), [file.name])
+        else:
+            assert path == native_path(file)
+            if proof != expected:
+                raise SafetyError('Wrong contents')
+
+    monkeypatch.setattr(windows_native, 'uncached_digest', uncached)
+    engine = FileEngine(tmp_path / 'state')
+    operation = {'records': []}
+    if fault:
+        with pytest.raises(SafetyError, match='Wrong contents|destination changed'):
+            engine.record(operation, tmp_path / 'source', target, 'copy',
+                          verify_entry=verify_entry, onedrive_inventory=inventory)
+        assert operation['records'] == []
+    else:
+        engine.record(operation, tmp_path / 'source', target, 'copy',
+                      verify_entry=verify_entry, onedrive_inventory=inventory)
+        assert operation['records'][0]['snapshot'] == fingerprint(target)
+        assert len(inventories) == 2
+    assert reads == [native_path(file)]
