@@ -1,0 +1,54 @@
+{
+  "case": "708-TRASH-GUARDS",
+  "product_commit": "6117f01",
+  "release_exe_sha256": "258561529c6e7bd66b7356f2a855a7f44768f8c18f72a813a18cc709384bbbc4",
+  "provider": "Google Drive",
+  "native_app_unmodified": true,
+  "test_only_rclone_transport_fault_adapter": true,
+  "winfsp_mount_io": {
+    "before": {
+      "bytes": 0,
+      "transfers": 0,
+      "content_records": 0
+    },
+    "before_close": {
+      "bytes": 0,
+      "transfers": 0,
+      "content_records": 0
+    },
+    "after_restart": {
+      "bytes": 0,
+      "transfers": 0,
+      "content_records": 0
+    }
+  },
+  "visible_error": "Anbieter hat den Papierkorb nicht bestätigt. Dateiliste und Anbieter-Papierkorb vor einem neuen Versuch prüfen. / The provider did not confirm trashing. Check the file list and provider trash before retrying.",
+  "partial_operation": {
+    "one_visible_receipt": true,
+    "one_pending_mutation": true,
+    "two_expected_ids_in_real_provider_trash": true,
+    "third_file_preserved": true
+  },
+  "first_app_window_closed": true,
+  "reconciliation": {
+    "same_operation": true,
+    "exactly_two_receipts": true,
+    "pending_cleared": true,
+    "mutation_not_repeated": true,
+    "no_mount_content_io": true,
+    "no_local_copy": true
+  },
+  "provider_restore": {
+    "restored_ids_and_contents_verified": true,
+    "sha256": {
+      "QA-01-Acknowledged.bin": "bdf363e9d9febbb3d8ad639265cac64ee9408ee82a1800a3af416e0850474258",
+      "QA-02-Reply-Lost.bin": "8af57bb409a0d11ebad7100ee890e7a731f97d32bc49bd260b733321aa551503",
+      "QA-03-Must-Remain.bin": "28bb28b6fc0e4290f78fcf2a660f5b57235033c04e935d783485dc67ac313a68"
+    }
+  },
+  "test_window_closed": true,
+  "own_remote_folder_removed": true,
+  "original_profile_unchanged": true,
+  "release_zip_sha256": "c14f7e6dc723671bce7c0454328bc9f90d27daaf15638fa1a94b914af8a1338a",
+  "fault_scope": "Only the isolated test package used an rclone adapter. The second delete used the genuine rclone and Google Drive. The adapter suppressed its successful result and briefly withheld only the scoped trash confirmation query. The release tools and original user profile were untouched."
+}
