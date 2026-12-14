@@ -542,6 +542,9 @@ class Pane(QFrame):
         navigation.addWidget(self.path_edit, 1)
         layout.addLayout(navigation)
         splitter = QSplitter(Qt.Horizontal)
+        if os.name == 'nt':
+            splitter.setObjectName('filePaneSplitter')
+            splitter.setHandleWidth(8)
         self.tree_model = QFileSystemModel(self)
         self.tree_model.setFilter(QDir.AllDirs | QDir.NoDotAndDotDot | (QDir.Hidden if main.hidden else QDir.Filter(0)))
         self.tree_model.setRootPath('' if os.name == 'nt' else '/')
@@ -649,14 +652,16 @@ class Pane(QFrame):
         splitter.addWidget(right)
         splitter.setStretchFactor(1, 1)
         self.tree_splitter = splitter
+        windows_split = os.name == 'nt'
+        sizes = [180, 460] if windows_split else [280, 350]
+        minimums = [tree_panel.minimumSizeHint().width(), right.minimumWidth()] if windows_split else [150, 240]
         saved_sizes = main.settings.value(f'pane{number}_tree_sizes')
         if isinstance(saved_sizes, list) and len(saved_sizes) == 2:
             try:
-                splitter.setSizes([max(150, int(saved_sizes[0])), max(240, int(saved_sizes[1]))])
+                sizes = [max(minimum, int(size)) for size, minimum in zip(saved_sizes, minimums)]
             except (ValueError, TypeError):
-                splitter.setSizes([280, 350])
-        else:
-            splitter.setSizes([280, 350])
+                pass
+        splitter.setSizes(sizes)
         splitter.splitterMoved.connect(lambda *_: main.settings.setValue(f'pane{number}_tree_sizes', splitter.sizes()))
         layout.addWidget(splitter, 1)
         self.watcher = QFileSystemWatcher(self)
@@ -4021,6 +4026,8 @@ class MainWindow(QMainWindow):
             QTreeView::item {{ height: 29px; }}
             QHeaderView::section {{ background: {inset}; color: {muted}; border: none; padding: 8px 5px; font-size: 11px; }}
             QSplitter::handle {{ background: {bg}; width: 8px; }}
+            QSplitter#filePaneSplitter::handle {{ background: {border}; border: 2px solid {panel}; }}
+            QSplitter#filePaneSplitter::handle:hover {{ background: {blue}; }}
             QScrollBar:vertical {{ background: {inset}; width: 10px; }}
             QScrollBar::handle:vertical {{ background: {border}; min-height: 24px; border-radius: 4px; }}
             QScrollBar:horizontal {{ background: {inset}; height: 12px; margin: 1px 0; border-radius: 5px; }}

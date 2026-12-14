@@ -3779,7 +3779,11 @@ def test_folder_tree_wider_unelided_and_width_persisted(window, app):
     tree_space = sum(sizes) - file_list_minimum
     # A compact screen must still leave room for the file list.
     assert sizes[1] >= file_list_minimum
-    assert sizes[0] >= min(220, tree_space)
+    if os.name == 'nt':
+        assert sizes[0] == min(180, tree_space)
+        assert pane.tree_splitter.handleWidth() == 8
+    else:
+        assert sizes[0] >= min(220, tree_space)
     pane.tree_splitter.setSizes([320, 340])
     pane.tree_splitter.splitterMoved.emit(320, 1)
     assert window.settings.value('pane1_tree_sizes') == pane.tree_splitter.sizes()
