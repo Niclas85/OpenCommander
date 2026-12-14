@@ -2929,6 +2929,9 @@ def test_windows_connections_open_icloud_directly_without_changing_accounts(wind
         assert dialog.restart_button.isHidden()
         assert dialog.name.isVisible() and dialog.import_button.isVisible()
         assert dialog.icloud_web_button.isVisible() and dialog.icloud_web_hint.isVisible()
+        assert dialog.icloud_header.isVisible() and dialog.cancel_button.parentWidget() is dialog.icloud_header
+        assert dialog.next_button.y() < dialog.import_button.y() < dialog.icloud_web_button.y()
+        assert dialog.name.placeholderText() == 'iCloud Drive online'
     dialog.profile = {'id': 'oc_icloud', 'kind': 'iclouddrive', 'name': 'iCloud QA'}
     dialog.question({'State': '*verification-code,', 'Option': {'Name': 'config_2fa'}})
     connections.open_icloud_setup()
@@ -2943,7 +2946,9 @@ def test_windows_connections_open_icloud_directly_without_changing_accounts(wind
     if os.name == 'nt':
         window.online_locations()
         assert dialog.saved_controls.isVisible() and dialog.provider.isVisible()
-        assert dialog.restart_button.isVisible()
+        assert dialog.restart_button.isVisible() and dialog.cancel_button.isVisible()
+        assert dialog.icloud_header.isHidden() and dialog.cancel_button.parentWidget() is dialog
+        assert dialog.icloud_web_button.parentWidget() is dialog.help.parentWidget()
         connections.open_icloud_setup()
         QTest.mouseClick(dialog.cancel_button, Qt.LeftButton)
         assert not dialog.isVisible()

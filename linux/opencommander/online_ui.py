@@ -545,11 +545,20 @@ class OnlineDialog(QDialog):
         self.setWindowTitle('Online-Orte' if self.de else 'Online locations')
         self.resize(760, 520)
         outer = QVBoxLayout(self)
+        self.icloud_header = QWidget()
+        self.icloud_header.hide()
+        self.icloud_header_layout = QHBoxLayout(self.icloud_header)
+        self.icloud_header_layout.setContentsMargins(0, 0, 0, 0)
+        title = QLabel('iCloud Drive online')
+        title.setObjectName('paneSectionLabel')
+        self.icloud_header_layout.addWidget(title, 1)
+        outer.addWidget(self.icloud_header)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         body = QWidget()
         body.setObjectName('onlineBody')
         layout = QVBoxLayout(body)
+        self.form_layout = layout
         layout.setSizeConstraint(QLayout.SetMinAndMaxSize)
         scroll.setWidget(body)
         outer.addWidget(scroll, 1)
@@ -607,11 +616,7 @@ class OnlineDialog(QDialog):
         self.icloud_web_feedback.setWordWrap(True)
         self.icloud_web_feedback.hide()
         layout.addWidget(self.icloud_web_feedback)
-        self.icloud_web_hint = QLabel('Webansicht: Hier erfolgt die Anmeldung auf iCloud.com. '
-            'Eine Dateiverbindung in OpenCommander wird dadurch nicht eingerichtet; '
-            'dafür unten „Mit Apple-ID verbinden“ verwenden.' if self.de else
-            'Web view: sign in on iCloud.com. This does not configure an OpenCommander file connection; '
-            'use “Connect with Apple ID” below for that.')
+        self.icloud_web_hint = QLabel()
         self.icloud_web_hint.setWordWrap(True)
         self.icloud_web_hint.setTextFormat(Qt.PlainText)
         layout.addWidget(self.icloud_web_hint)
@@ -711,7 +716,9 @@ class OnlineDialog(QDialog):
         self.provider_changed()
 
     def set_icloud_setup(self, enabled):
-        self.icloud_setup = enabled
+        if enabled != self.icloud_setup:
+            self.icloud_setup = enabled
+            self.layout_icloud_setup()
         self.setWindowTitle('iCloud Drive online' if enabled else
                             ('Online-Orte' if self.de else 'Online locations'))
         for widget in (self.saved_controls, self.save_name_button, self.provider, self.note, self.safety_note):
@@ -720,6 +727,30 @@ class OnlineDialog(QDialog):
         if enabled:
             self.provider.setCurrentIndex(self.provider.findData('iclouddrive'))
         self.restart_button.setVisible(not enabled or self.profile is not None)
+
+    def layout_icloud_setup(self):
+        outer = self.layout()
+        web_widgets = (self.icloud_web_hint, self.icloud_web_button, self.icloud_web_feedback)
+        if self.icloud_setup:
+            self.locations_size = self.size()
+            self.resize(self.width(), 400)
+            self.form_layout.setAlignment(Qt.AlignTop)
+            self.icloud_header.show()
+            self.icloud_header_layout.addWidget(self.cancel_button)
+            outer.insertWidget(outer.indexOf(self.next_button) + 1, self.import_button)
+            for widget in web_widgets:
+                outer.addWidget(widget)
+            self.name.setPlaceholderText('iCloud Drive online')
+        else:
+            self.resize(self.locations_size)
+            self.form_layout.setAlignment(Qt.Alignment())
+            self.icloud_header.hide()
+            outer.insertWidget(outer.indexOf(self.restart_button), self.cancel_button)
+            outer.addWidget(self.import_button)
+            for widget in (self.icloud_web_button, self.icloud_web_feedback, self.icloud_web_hint):
+                self.form_layout.insertWidget(self.form_layout.indexOf(self.google_custom), widget)
+            self.name.setPlaceholderText('Anzeigename / Display name')
+        self.provider_changed()
 
     @property
     def login_config(self):
@@ -1355,6 +1386,14 @@ class OnlineDialog(QDialog):
         kind = self.provider.currentData()
         self.icloud_web_button.setVisible(kind == 'iclouddrive')
         self.icloud_web_hint.setVisible(kind == 'iclouddrive')
+        if self.icloud_setup:
+            self.icloud_web_hint.setText('Die Website richtet keine Dateiverbindung ein.' if self.de else
+                                         'The website does not set up a file connection.')
+        else:
+            self.icloud_web_hint.setText('Webansicht: iCloud.com richtet keine Dateiverbindung in OpenCommander ein. '
+                                         'Verwende dafür unten „Mit Apple-ID verbinden“.' if self.de else
+                                         'Web view: iCloud.com does not set up a file connection in OpenCommander. '
+                                         'Use “Connect with Apple ID” below for that.')
         self.icloud_web_feedback.clear()
         self.icloud_web_feedback.hide()
         self.import_button.setVisible(os.name == 'nt' and kind in CLOUD_PROVIDERS)
@@ -1424,6 +1463,16 @@ class OnlineDialog(QDialog):
                               'OpenCommander then saves and opens the connection.')
         elif kind == 'iclouddrive':
             self.next_button.setText('Mit Apple-ID verbinden' if self.de else 'Connect with Apple ID')
+            if self.icloud_setup:
+                self.help.setText(
+                    'Melde dich mit deiner Apple-ID und dem regulären Passwort an. App-spezifische Passwörter '
+                    'funktionieren nicht. Erlaube auf deinem Apple-Gerät den Webzugriff auf iCloud-Daten und '
+                    'bestätige die Anmeldung per Gerätecode oder SMS. OpenCommander speichert die Verbindung '
+                    'im privaten lokalen Profil.' if self.de else
+                    'Sign in with your Apple ID and regular password. App-specific passwords do not work. '
+                    'Allow web access to iCloud data on your Apple device and confirm the sign-in with a device '
+                    'code or SMS. OpenCommander saves the connection in its private local profile.')
+                return
             self.help.setText('1. Auf dem iPhone: Einstellungen → Apple Account → iCloud → „Auf iCloud-Daten im Internet zugreifen“ aktivieren.\n'
                               '2. Hier deine Apple-ID und dein reguläres Apple-Passwort eingeben. App-spezifische Passwörter funktionieren nicht.\n'
                               '3. Anmeldung auf deinem Apple-Gerät bestätigen und den Code hier eingeben. Alternativ „SMS-Code anfordern“ wählen. Ein SMS-Code kann erneut angefordert werden.\n'
