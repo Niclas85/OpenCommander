@@ -1,0 +1,626 @@
+{
+  "case": "REG-XP-138",
+  "build": "Windows 0.3.25rc13 x64",
+  "recorded_defect": "After Dropbox rejected the file listing, e8ed28d showed repair in both file panes but left the previous Connected message in the main footer.",
+  "expected": "For the named place, replace the connection status with a sign-in instruction after a final authentication rejection. After a fresh successful listing, restore the connection status. Ordinary operation feedback and the status of a different place remain in place.",
+  "status": "passed",
+  "package": {
+    "commit": "09a2173",
+    "files": 683,
+    "zip_sha256": "e8e28d4d2373c94662f55b108ab7094ac984ac56c1cfae601b2aee850a4cff93",
+    "zip_bytes": 115518663,
+    "exe_sha256": "bbbbd5930c3dc7bc6e3036e7c2a43f9c3a1c331753ad3f6ab95c69f0212e5c29",
+    "manifest_sha256": "0c59215714250c3667b9af623a45d1765259f721a63d82dc6a6e98a9ea6bf8cd"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_regressions": {
+    "windows": {
+      "tests": 112,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 7,
+      "passed": 105,
+      "junit": "build/qa-dropbox-auth-e8ed28d/status-regression.xml",
+      "junit_sha256": "2ed09e530f9b66b3ea674dd626f2e1989fc6a82b07308104f1172bc0e52889e3"
+    },
+    "linux": {
+      "tests": 112,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 8,
+      "passed": 104,
+      "junit": "build/qa-dropbox-footer-09a2173/linux-regression.xml",
+      "junit_sha256": "257386ef57f617ccfe6324fd018b6e242c720e5f804e8d5625ed15f0e3972481"
+    }
+  },
+  "native_runs": {
+    "de": {
+      "commit": "09a2173",
+      "files": 683,
+      "zip_sha256": "e8e28d4d2373c94662f55b108ab7094ac984ac56c1cfae601b2aee850a4cff93",
+      "zip_bytes": 115518663,
+      "exe_sha256": "bbbbd5930c3dc7bc6e3036e7c2a43f9c3a1c331753ad3f6ab95c69f0212e5c29",
+      "manifest_sha256": "0c59215714250c3667b9af623a45d1765259f721a63d82dc6a6e98a9ea6bf8cd",
+      "case": "REG-XP-138",
+      "build": "0.3.25rc13 x64",
+      "provider": "Dropbox",
+      "language": "de",
+      "test_windows_closed": true,
+      "provider_before": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAAQ3w",
+        "sha256": "cdcf264cb7da75064d1cef563c3b736129de38576a19bd1c382b7890cb7abdc9",
+        "bytes": 59
+      },
+      "provider_synthetic_token_check": {
+        "http": 401,
+        "error": "invalid_access_token"
+      },
+      "files_before": [
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 1263,
+          "Y": 468,
+          "Left": 1148,
+          "Top": 442,
+          "Width": 230,
+          "Height": 52
+        },
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 466,
+          "Y": 468,
+          "Left": 351,
+          "Top": 442,
+          "Width": 231,
+          "Height": 52
+        }
+      ],
+      "footer_before": {
+        "Name": "Verbunden: QA Dropbox",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 854,
+        "Y": 884,
+        "Left": 63,
+        "Top": 877,
+        "Width": 1583,
+        "Height": 13
+      },
+      "screenshot_sha256": {
+        "healthy.png": "d656bb8cd3777aa38597da58ae3daa11183749f37839c5348dd7941d483bf39a",
+        "rejected.png": "c868a35544569385124a0a79d38d99dfaa71740b00581ebd100d4f05d6c0a9e1",
+        "repair-in-app.png": "c8f1d6447541322b6ec6531bb931a6ef834a6eadcfc094d435d592363494d961",
+        "recovered.png": "be7f0aedda227a1381679bd899ec0e308939c639695121126b57474ad109cc8a"
+      },
+      "footer_after_rejection": {
+        "Name": "Erneut anmelden bei QA Dropbox",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 854,
+        "Y": 884,
+        "Left": 63,
+        "Top": 877,
+        "Width": 1583,
+        "Height": 13
+      },
+      "authentication_notices": [
+        {
+          "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Value": null,
+          "X": 1398,
+          "Y": 768,
+          "Left": 1148,
+          "Top": 761,
+          "Width": 500,
+          "Height": 13
+        },
+        {
+          "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Value": null,
+          "X": 602,
+          "Y": 768,
+          "Left": 351,
+          "Top": 761,
+          "Width": 501,
+          "Height": 13
+        }
+      ],
+      "cached_file_hidden_in_both_panes": true,
+      "repair_controls": [
+        {
+          "Name": "Erneut anmelden",
+          "Type": "ControlType.Button",
+          "Class": "QPushButton",
+          "Value": "",
+          "X": 721,
+          "Y": 297,
+          "Left": 659,
+          "Top": 282,
+          "Width": 124,
+          "Height": 30
+        },
+        {
+          "Name": "Erneut anmelden",
+          "Type": "ControlType.Button",
+          "Class": "QPushButton",
+          "Value": "",
+          "X": 850,
+          "Y": 574,
+          "Left": 481,
+          "Top": 559,
+          "Width": 738,
+          "Height": 30
+        },
+        {
+          "Name": "Anzeigename speichern; für Zugangsdaten Erneut anmelden wählen. Server-Einstellungen vor dem Speichern trennen. / Save display name; sign in again to change credentials. Disconnect before saving server settings.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Value": null,
+          "X": 850,
+          "Y": 609,
+          "Left": 481,
+          "Top": 595,
+          "Width": 738,
+          "Height": 28
+        }
+      ],
+      "account_generation_preserved": true,
+      "files_after": [
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 1263,
+          "Y": 468,
+          "Left": 1148,
+          "Top": 442,
+          "Width": 230,
+          "Height": 52
+        },
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 466,
+          "Y": 468,
+          "Left": 351,
+          "Top": 442,
+          "Width": 231,
+          "Height": 52
+        }
+      ],
+      "provider_after": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAAQ3w",
+        "sha256": "cdcf264cb7da75064d1cef563c3b736129de38576a19bd1c382b7890cb7abdc9",
+        "bytes": 59
+      },
+      "footer_after_recovery": {
+        "Name": "Verbunden: QA Dropbox",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 854,
+        "Y": 884,
+        "Left": 63,
+        "Top": 877,
+        "Width": 1583,
+        "Height": 13
+      },
+      "passed": true,
+      "provider_fixture_removed": true,
+      "original_config_unchanged": true
+    },
+    "en": {
+      "commit": "09a2173",
+      "files": 683,
+      "zip_sha256": "e8e28d4d2373c94662f55b108ab7094ac984ac56c1cfae601b2aee850a4cff93",
+      "zip_bytes": 115518663,
+      "exe_sha256": "bbbbd5930c3dc7bc6e3036e7c2a43f9c3a1c331753ad3f6ab95c69f0212e5c29",
+      "manifest_sha256": "0c59215714250c3667b9af623a45d1765259f721a63d82dc6a6e98a9ea6bf8cd",
+      "case": "REG-XP-138",
+      "build": "0.3.25rc13 x64",
+      "provider": "Dropbox",
+      "language": "en",
+      "test_windows_closed": true,
+      "provider_before": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAAQ4Q",
+        "sha256": "cdcf264cb7da75064d1cef563c3b736129de38576a19bd1c382b7890cb7abdc9",
+        "bytes": 59
+      },
+      "provider_synthetic_token_check": {
+        "http": 401,
+        "error": "invalid_access_token"
+      },
+      "files_before": [
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 1263,
+          "Y": 468,
+          "Left": 1148,
+          "Top": 442,
+          "Width": 230,
+          "Height": 52
+        },
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 466,
+          "Y": 468,
+          "Left": 351,
+          "Top": 442,
+          "Width": 231,
+          "Height": 52
+        }
+      ],
+      "footer_before": {
+        "Name": "Connected: QA Dropbox",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 854,
+        "Y": 884,
+        "Left": 63,
+        "Top": 877,
+        "Width": 1583,
+        "Height": 13
+      },
+      "screenshot_sha256": {
+        "healthy.png": "e0640c9ef129a72e1b1062f8054a9354b77002b2b18d669e4744aec502874b3d",
+        "rejected.png": "e8f2fbfd915d89abd10ea439fdef07f70d991d1eaef3edf1395a390d87042597",
+        "repair-in-app.png": "4c88c2f0e0949052c29f848eed4a31ad4a80fcd5b82fbc900c9907b78f29789c",
+        "recovered.png": "185291aafb55b940d430dd16a91278e4c6996050e45a397a44266bab271b4067"
+      },
+      "footer_after_rejection": {
+        "Name": "Sign in again to QA Dropbox",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 854,
+        "Y": 884,
+        "Left": 63,
+        "Top": 877,
+        "Width": 1583,
+        "Height": 13
+      },
+      "authentication_notices": [
+        {
+          "Name": "The cloud session expired or is invalid. Sign in again in Settings → Online locations.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Value": null,
+          "X": 1398,
+          "Y": 768,
+          "Left": 1148,
+          "Top": 761,
+          "Width": 500,
+          "Height": 13
+        },
+        {
+          "Name": "The cloud session expired or is invalid. Sign in again in Settings → Online locations.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Value": null,
+          "X": 602,
+          "Y": 768,
+          "Left": 351,
+          "Top": 761,
+          "Width": 501,
+          "Height": 13
+        }
+      ],
+      "cached_file_hidden_in_both_panes": true,
+      "repair_controls": [
+        {
+          "Name": "Sign in again",
+          "Type": "ControlType.Button",
+          "Class": "QPushButton",
+          "Value": "",
+          "X": 702,
+          "Y": 297,
+          "Left": 633,
+          "Top": 282,
+          "Width": 137,
+          "Height": 30
+        },
+        {
+          "Name": "Sign in again",
+          "Type": "ControlType.Button",
+          "Class": "QPushButton",
+          "Value": "",
+          "X": 850,
+          "Y": 574,
+          "Left": 481,
+          "Top": 559,
+          "Width": 738,
+          "Height": 30
+        },
+        {
+          "Name": "Anzeigename speichern; für Zugangsdaten Erneut anmelden wählen. Server-Einstellungen vor dem Speichern trennen. / Save display name; sign in again to change credentials. Disconnect before saving server settings.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Value": null,
+          "X": 850,
+          "Y": 609,
+          "Left": 481,
+          "Top": 595,
+          "Width": 738,
+          "Height": 28
+        }
+      ],
+      "account_generation_preserved": true,
+      "files_after": [
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 1263,
+          "Y": 468,
+          "Left": 1148,
+          "Top": 442,
+          "Width": 230,
+          "Height": 52
+        },
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 466,
+          "Y": 468,
+          "Left": 351,
+          "Top": 442,
+          "Width": 231,
+          "Height": 52
+        }
+      ],
+      "provider_after": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAAQ4Q",
+        "sha256": "cdcf264cb7da75064d1cef563c3b736129de38576a19bd1c382b7890cb7abdc9",
+        "bytes": 59
+      },
+      "footer_after_recovery": {
+        "Name": "Connected: QA Dropbox",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 854,
+        "Y": 884,
+        "Left": 63,
+        "Top": 877,
+        "Width": 1583,
+        "Height": 13
+      },
+      "passed": true,
+      "provider_fixture_removed": true,
+      "original_config_unchanged": true
+    },
+    "de-150-light": {
+      "commit": "09a2173",
+      "files": 683,
+      "zip_sha256": "e8e28d4d2373c94662f55b108ab7094ac984ac56c1cfae601b2aee850a4cff93",
+      "zip_bytes": 115518663,
+      "exe_sha256": "bbbbd5930c3dc7bc6e3036e7c2a43f9c3a1c331753ad3f6ab95c69f0212e5c29",
+      "manifest_sha256": "0c59215714250c3667b9af623a45d1765259f721a63d82dc6a6e98a9ea6bf8cd",
+      "case": "REG-XP-138",
+      "build": "0.3.25rc13 x64",
+      "provider": "Dropbox",
+      "language": "de",
+      "theme": "light",
+      "qt_scale_factor": "1.5",
+      "test_windows_closed": true,
+      "provider_before": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAAQ5w",
+        "sha256": "cdcf264cb7da75064d1cef563c3b736129de38576a19bd1c382b7890cb7abdc9",
+        "bytes": 59
+      },
+      "provider_synthetic_token_check": {
+        "http": 401,
+        "error": "invalid_access_token"
+      },
+      "window_rect": [
+        45,
+        55,
+        1423,
+        875
+      ],
+      "files_before": [
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 1244,
+          "Y": 738,
+          "Left": 1116,
+          "Top": 699,
+          "Width": 255,
+          "Height": 78
+        },
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 586,
+          "Y": 738,
+          "Left": 459,
+          "Top": 699,
+          "Width": 255,
+          "Height": 78
+        }
+      ],
+      "footer_before": {
+        "Name": "Verbunden: QA Dropbox",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 724,
+        "Y": 848,
+        "Left": 67,
+        "Top": 837,
+        "Width": 1315,
+        "Height": 21
+      },
+      "screenshot_sha256": {
+        "healthy.png": "adcd022138843efab50668e3bc80d8b7d7f50358d394bc2a9a032c3fd30bea35",
+        "rejected-before-scroll.png": "398fa65fe53e91d23058f619e3769360d4ebaa0e086568890a7031655d1b828e",
+        "rejected.png": "58ea03bfedc984b181daf9eb2ae7f51b1673f90d401066124b5ed1be0eeb2b7f",
+        "repair-in-app.png": "349af48cb3762df7c20e7c1cc8de939d7b4c159b36dcad6ba9142b570c7622ec",
+        "recovered.png": "f70bebd1d8c9db9c512540d68afece19da883915b4b8bc75acc99feee7a827c3"
+      },
+      "footer_after_rejection": {
+        "Name": "Erneut anmelden bei QA Dropbox",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 724,
+        "Y": 848,
+        "Left": 67,
+        "Top": 837,
+        "Width": 1315,
+        "Height": 21
+      },
+      "authentication_notices": [
+        {
+          "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Value": null,
+          "X": 1244,
+          "Y": 788,
+          "Left": 1116,
+          "Top": 757,
+          "Width": 255,
+          "Height": 63
+        },
+        {
+          "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Value": null,
+          "X": 586,
+          "Y": 788,
+          "Left": 459,
+          "Top": 757,
+          "Width": 255,
+          "Height": 63
+        }
+      ],
+      "cached_file_hidden_in_both_panes": true,
+      "scrolled_to_repair": true,
+      "repair_controls": [
+        {
+          "Name": "Erneut anmelden",
+          "Type": "ControlType.Button",
+          "Class": "QPushButton",
+          "Value": "",
+          "X": 522,
+          "Y": 170,
+          "Left": 426,
+          "Top": 147,
+          "Width": 192,
+          "Height": 46
+        },
+        {
+          "Name": "Erneut anmelden",
+          "Type": "ControlType.Button",
+          "Class": "QPushButton",
+          "Value": "",
+          "X": 718,
+          "Y": 576,
+          "Left": 165,
+          "Top": 553,
+          "Width": 1107,
+          "Height": 46
+        },
+        {
+          "Name": "Anzeigename speichern; für Zugangsdaten Erneut anmelden wählen. Server-Einstellungen vor dem Speichern trennen. / Save display name; sign in again to change credentials. Disconnect before saving server settings.",
+          "Type": "ControlType.Text",
+          "Class": "QLabel",
+          "Value": null,
+          "X": 718,
+          "Y": 632,
+          "Left": 165,
+          "Top": 609,
+          "Width": 1107,
+          "Height": 45
+        }
+      ],
+      "account_generation_preserved": true,
+      "files_after": [
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 1244,
+          "Y": 649,
+          "Left": 1116,
+          "Top": 610,
+          "Width": 255,
+          "Height": 78
+        },
+        {
+          "Name": "QA-Testdatei-Äpfel.txt",
+          "Type": "ControlType.DataItem",
+          "Class": "",
+          "Value": "",
+          "X": 586,
+          "Y": 649,
+          "Left": 459,
+          "Top": 610,
+          "Width": 255,
+          "Height": 78
+        }
+      ],
+      "provider_after": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAAQ5w",
+        "sha256": "cdcf264cb7da75064d1cef563c3b736129de38576a19bd1c382b7890cb7abdc9",
+        "bytes": 59
+      },
+      "footer_after_recovery": {
+        "Name": "Verbunden: QA Dropbox",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 724,
+        "Y": 848,
+        "Left": 67,
+        "Top": 837,
+        "Width": 1315,
+        "Height": 21
+      },
+      "passed": true,
+      "provider_fixture_removed": true,
+      "original_config_unchanged": true
+    }
+  },
+  "limit": "CLOUD-05 still requires a separately revocable real account and new browser authorization."
+}
