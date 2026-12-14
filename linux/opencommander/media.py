@@ -314,6 +314,11 @@ class MediaViewer(QDialog):
         self.cancel_download.hide()
         self.cancel_download.clicked.connect(self.load_cancelled)
         layout.addWidget(self.cancel_download)
+        self.retry_load = QPushButton('Erneut laden' if main.language == 'de' else 'Retry')
+        self.retry_load.setObjectName('previewRetry')
+        self.retry_load.hide()
+        self.retry_load.clicked.connect(self.load)
+        layout.addWidget(self.retry_load)
         self.download_idle = QTimer(self)
         self.download_idle.setSingleShot(True)
         self.download_idle.setTimerType(Qt.PreciseTimer)
@@ -363,6 +368,9 @@ class MediaViewer(QDialog):
 
     def load(self):
         from .ui import Task
+        if self.closed or self.deleting:
+            return
+        self.retry_load.hide()
         self.load_cancel.set()
         self.load_cancel = threading.Event()
         cancel = self.load_cancel
@@ -447,6 +455,7 @@ class MediaViewer(QDialog):
             self.download_progress.hide()
             self.cancel_download.hide()
             self.message.setText(str(error) if error else '')
+            self.retry_load.setVisible(bool(error))
             if error or value is None:
                 return
             path, image, self.media_cache = value
@@ -524,6 +533,7 @@ class MediaViewer(QDialog):
         self.download_progress.hide()
         self.cancel_download.hide()
         self.message.setText(message)
+        self.retry_load.show()
 
     def clear_media_cache(self):
         if self.media_cache is not None:

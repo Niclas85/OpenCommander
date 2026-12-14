@@ -3341,6 +3341,50 @@ def test_online_preview_timeout_does_not_wait_for_stalled_io(window, app, monkey
     viewer.close()
 
 
+def test_online_image_retry_after_timeout_keeps_late_result_out(window, app, monkeypatch):
+    import threading
+    from PySide6.QtGui import QColor, QImage
+    from opencommander import filesystem, media
+
+    started = threading.Event()
+    release = threading.Event()
+    attempts = []
+
+    def image(entry, size, cancel, report):
+        attempts.append((entry, cancel))
+        late = len(attempts) == 1
+        if late:
+            started.set()
+            assert release.wait(10)
+        result = QImage(16, 16, QImage.Format_RGB32)
+        result.fill(QColor('#b31a58' if late else '#5b43aa'))
+        return result
+
+    monkeypatch.setattr(filesystem, 'remote_location', lambda _: True)
+    monkeypatch.setattr(media, 'online_image', image)
+    path = window.panes[0].directory / 'retry.png'
+    entry = filesystem.Entry(path.name, path, False)
+    viewer = media.MediaViewer(window, [entry], 0)
+    viewer.show()
+    try:
+        wait(app, started.is_set)
+        assert viewer.retry_load.isHidden()
+        viewer.download_idle.timeout.emit()
+        wait(app, viewer.retry_load.isVisible)
+        assert viewer.message.text() == media.ONLINE_TIMEOUT_MESSAGE
+        assert attempts[0][1].is_set()
+        viewer.retry_load.click()
+        wait(app, lambda: not viewer.current_image.isNull())
+        assert [item for item, _ in attempts] == [entry, entry]
+        assert viewer.retry_load.isHidden() and viewer.message.text() == ''
+        release.set()
+        wait(app, lambda: not window.tasks)
+        assert viewer.current_image.pixelColor(0, 0) == QColor('#5b43aa')
+    finally:
+        release.set()
+        viewer.close()
+
+
 @pytest.mark.parametrize('succeeds', [True, False])
 def test_connect_dialogs_close_only_after_successful_saved_connection(window, app, monkeypatch, tmp_path, succeeds):
     from opencommander import online_ui
