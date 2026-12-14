@@ -35,7 +35,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-P
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 1 | 29 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 184 | 0 | 8 | 48 | 59 | 1 |
+| 300 historische Mac-Regressionen unter Windows | 186 | 0 | 7 | 47 | 59 | 1 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)

@@ -1,0 +1,125 @@
+{
+  "case": [
+    "REG-XP-079",
+    "REG-XP-154",
+    "REG-XP-156"
+  ],
+  "package": {
+    "commit": "419a01c",
+    "files": 683,
+    "zip_sha256": "411b5bbd7b7655c743343f0f1f4ff1a914723ac757188468a57bc2efa68deb0c",
+    "zip_bytes": 115598415,
+    "exe_sha256": "d6779dfb7e5a1583a2c491383a94ad67391dbf4e00d90a8b33b28805905ed5dc",
+    "manifest_sha256": "be0534fae7b500e67afa63ae1fb400069325857675e50cae66f0ad31ca96a9ef"
+  },
+  "backend": "actual WinFsp local mount plus isolated rclone response process",
+  "apple_network_requests": false,
+  "runs": {
+    "expired": {
+      "healthy_both_panes": true,
+      "error_messages": [
+        "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification."
+      ],
+      "both_panes_cleared": true,
+      "active_mount_sign_in_hint": "Vor erneuter Anmeldung bitte Trennen wählen. / Disconnect before signing in again.",
+      "first_cancel_preserved_both_errors_and_config": true,
+      "test_mount_disconnected_by_explicit_action": true,
+      "built_in_wizard_visible": [
+        "ControlType.ComboBox",
+        "ControlType.Text"
+      ],
+      "cancel_removed_staging_and_preserved_config": true,
+      "listing_response_counts": {
+        "expired": 4,
+        "ok": 1
+      },
+      "test_window_closed": true,
+      "test_mount_process_closed": true,
+      "temporary_test_profile_removed": true
+    },
+    "pcs": {
+      "healthy_both_panes": true,
+      "error_messages": [
+        "iCloud-Webzugriff nicht bestätigt. Auf dem Apple-Gerät den Webzugriff auf iCloud-Daten erlauben und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device."
+      ],
+      "both_panes_cleared": true,
+      "active_mount_sign_in_hint": "Vor erneuter Anmeldung bitte Trennen wählen. / Disconnect before signing in again.",
+      "first_cancel_preserved_both_errors_and_config": true,
+      "test_mount_disconnected_by_explicit_action": true,
+      "built_in_wizard_visible": [
+        "ControlType.ComboBox",
+        "ControlType.Text"
+      ],
+      "cancel_removed_staging_and_preserved_config": true,
+      "listing_response_counts": {
+        "pcs": 2,
+        "ok": 2
+      },
+      "test_window_closed": true,
+      "test_mount_process_closed": true,
+      "temporary_test_profile_removed": true
+    },
+    "session421": {
+      "healthy_both_panes": true,
+      "error_messages": [
+        "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification."
+      ],
+      "both_panes_cleared": true,
+      "active_mount_sign_in_hint": "Vor erneuter Anmeldung bitte Trennen wählen. / Disconnect before signing in again.",
+      "first_cancel_preserved_both_errors_and_config": true,
+      "test_mount_disconnected_by_explicit_action": true,
+      "wizard_http_421_comparison": {
+        "ordinary421": "iCloud-Anmeldung fehlgeschlagen. Apple-ID, reguläres Passwort und Webzugriff prüfen; „Neue Anmeldung beginnen“ wählen. / iCloud sign-in failed; check your credentials and web data access, then start again.",
+        "session421": "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification."
+      },
+      "built_in_wizard_visible": [
+        "ControlType.ComboBox",
+        "ControlType.Text"
+      ],
+      "cancel_removed_staging_and_preserved_config": true,
+      "listing_response_counts": {
+        "ok": 1,
+        "session421": 2
+      },
+      "test_window_closed": true,
+      "test_mount_process_closed": true,
+      "temporary_test_profile_removed": true
+    },
+    "ordinary421": {
+      "healthy_both_panes": true,
+      "error_messages": [
+        "Cloud-Ordner nicht erreichbar. Verbindung und Zugriffsrechte prüfen. / Cloud folder unavailable"
+      ],
+      "both_panes_cleared": true,
+      "retry_actions": [
+        "Erneut laden / Retry",
+        "Erneut laden / Retry"
+      ],
+      "none_marked_as_repair": true,
+      "test_window_closed": true,
+      "test_mount_process_closed": true
+    },
+    "global421": {
+      "healthy_both_panes": true,
+      "error_messages": [
+        "Die iCloud-Sitzung ist abgelaufen. Erneut anmelden und die Gerätebestätigung abschließen. / The iCloud session expired. Sign in again and complete device verification."
+      ],
+      "both_panes_cleared": true,
+      "active_mount_sign_in_hint": "Vor erneuter Anmeldung bitte Trennen wählen. / Disconnect before signing in again.",
+      "first_cancel_preserved_both_errors_and_config": true,
+      "test_mount_disconnected_by_explicit_action": true,
+      "built_in_wizard_visible": [
+        "ControlType.ComboBox",
+        "ControlType.Text"
+      ],
+      "cancel_removed_staging_and_preserved_config": true,
+      "listing_response_counts": {
+        "ok": 2,
+        "global421": 2
+      },
+      "test_window_closed": true,
+      "test_mount_process_closed": true,
+      "temporary_test_profile_removed": true
+    }
+  }
+}
