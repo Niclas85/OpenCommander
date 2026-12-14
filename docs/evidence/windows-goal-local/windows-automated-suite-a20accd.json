@@ -1,0 +1,32 @@
+{
+  "product_commit": "a20accd",
+  "source_commit": "c59158b",
+  "platform": "Windows",
+  "scope": "Windows pytest suite with offscreen Qt, run separately from foreground desktop tests",
+  "command": "windows/.venv/Scripts/python.exe -B -m pytest -q windows/tests",
+  "suite": {
+    "tests": 1117,
+    "passed": 1103,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 14,
+    "skip_reasons": {
+      "Linux GVFS mountinfo fixture": 1,
+      "Windows Developer Mode or symlink privilege required": 5,
+      "Linux Secret Service subprocess; native Windows credentials tested separately": 1,
+      "Requires Qt with native Windows window frames": 6,
+      "Windows compatibility test requires a previous rclone binary": 1
+    },
+    "seconds": 1212.558
+  },
+  "checked_regressions": {
+    "test_move_cleanup_refreshes_provider_source_backup": "passed",
+    "test_parallel_transfers_have_independent_controls_and_responsive_gui": "passed"
+  },
+  "instrumented_qt_heartbeat_gap_ms": null,
+  "previous_timing_regression": "The instrumented e1d9951 suite previously measured 1156 ms; this uninstrumented run passed the same 500 ms assertion.",
+  "junit": {
+    "file": "build/qa-cloud-source-refresh-a20accd/windows-suite/windows-full.xml",
+    "sha256": "c249d3daf5172ded6064c9f1c059a09b36e9db3ed3fcfadd7111e4eefa85c62c"
+  }
+}
