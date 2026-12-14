@@ -1,0 +1,39 @@
+{
+  "case": "REG-XP-082",
+  "scope": "Standalone native helper on Windows 11 Pro 25H2 x64. App integration and packaged regressions are pending.",
+  "source_reference": "0842dfc56d75f5acac60c99a8aecfd84a7b0affa",
+  "patch_git_blob": "da323b917c766691ce0c919195a311481397614f",
+  "source_tar_sha256": "68afd7f68c84bd978966feae2116339aa7bf454b39c573910c462e87c3774d5a",
+  "go_archive_sha256": "178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e",
+  "helper_version": "rclone v1.75.2-opencommander.2",
+  "helper_sha256": "950346ef2a40c5307313aaf8201515af386273037751359252f7edfcb1a05335",
+  "go_version": "go1.27.4 windows/amd64",
+  "go_tests": {
+    "command": "go test -mod=readonly -json ./backend/iclouddrive ./backend/iclouddrive/api -run OpenCommander -count=1",
+    "passed_top_level": 9,
+    "passed_subtests": 41,
+    "failed": 0
+  },
+  "dependency_notices": {
+    "modules": 46,
+    "files": 63
+  },
+  "provider": "iCloud Drive",
+  "live": {
+    "alias_and_case_resolve_same_account_object_parent_and_revision": true,
+    "exact_item_id_and_etag_match_stat": true,
+    "tree_matches_owned_file": true,
+    "malformed_path_rejected": true,
+    "replacement_revision_changed": true,
+    "replacement_retained_provider_item_id": false,
+    "download_sha256": "48c6c172e05fedfb959d3d8dbdbc6fb6be6dfcb611ee55ed06bc9304e04a3b7d",
+    "owned_fixture_removed": true,
+    "original_qa_config_unchanged": true,
+    "passed": true
+  },
+  "remaining": [
+    "Integrate verified identities into Windows transfer and history decisions.",
+    "Repeat with actual packaged Windows application.",
+    "Live tests with distinct accounts and shared folders."
+  ]
+}
