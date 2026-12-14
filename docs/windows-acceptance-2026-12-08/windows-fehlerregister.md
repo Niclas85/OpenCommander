@@ -198,3 +198,7 @@ ed50e11 markierte einen Dropbox-Download beim fehlenden SMB-Ziel als Fehler. Bei
 ### REG-CLOUD-09 · Lokaler Abbruch schliesst eine ungeprüfte Kopie ab
 
 ac5c9a2 schloss den Abbruch nach Dateiveröffentlichung ohne geprüften Rückgängig-Beleg ab. Bei einer zwischenzeitlich geänderten Zieldatei verschwand der Auftrag ohne sichtbaren Konflikt. 1c4894b prüft den veröffentlichten Inhalt gegen den gespeicherten Kopierstand. 86e6502 erhält zusätzlich das Verhalten alter Aufträge ohne gespeicherte Cloud-Pfade. [Windows-Nachtest](../evidence/windows-goal-local/reg-cloud-09-windows-dropbox-local-cancel.json)
+
+### REG-CLOUD-09 · Unterbrochenes Verschieben setzt die Quellensicherung ungefragt fort
+
+86e6502 startete bereits veröffentlichte Dropbox-Verschiebungen beim Öffnen der App wieder. 9b6e42b lässt die Aufträge pausiert und prüft beim Abbruch, wo das ursprüngliche Dropbox-Objekt liegt. Die Historie erfasst den verifizierten Zustand als Kopie oder Verschiebung. [Nachtest mit Anbieter-ID und SHA-256](../evidence/windows-goal-local/reg-cloud-09-windows-dropbox-local-cancel.json)
