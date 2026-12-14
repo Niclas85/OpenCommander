@@ -1379,6 +1379,41 @@ def test_drag_folder_into_its_child_is_rejected_before_transfer(window, app):
 
 
 
+@pytest.mark.parametrize('language', ['de', 'en'])
+def test_provider_trash_history_opens_only_known_recovery_sites(window, app, monkeypatch, language):
+    from PySide6.QtWidgets import QPushButton
+    from opencommander import history_ui
+
+    opened = []
+    monkeypatch.setattr(history_ui.QDesktopServices, 'openUrl', lambda url: opened.append(url.toString()) or True)
+    window.language = language
+    foreign = 'https://example.invalid/history-is-not-a-link'
+
+    def card(providers):
+        operation = dict(label='provider_trash', id='qa-recovery', time=0, records=[
+            dict(source=f'Fixture-{i}.txt', destination=provider, kind='provider_trash')
+            for i, provider in enumerate(providers)])
+        return history_ui.HistoryCard(window, operation)
+
+    pcloud = card(['pCloud', 'pCloud', foreign])
+    button = pcloud.findChild(QPushButton, 'providerRecovery')
+    assert button.text() == ('Wiederherstellung öffnen' if language == 'de' else 'Open recovery')
+    assert not pcloud.undo_button.isEnabled() and pcloud.undo_button.isHidden()
+    button.click()
+    assert opened == ['https://my.pcloud.com/#page=trash']
+
+    mixed = card(['pCloud', 'iCloud Drive', 'Dropbox', 'Google Drive', 'OneDrive', 'pCloud'])
+    menu = mixed.findChild(QPushButton, 'providerRecovery').menu()
+    actions = {action.text(): action for action in menu.actions()}
+    assert list(actions) == ['Google Drive', 'OneDrive', 'Dropbox', 'iCloud Drive', 'pCloud']
+    for action in actions.values():
+        action.trigger()
+    assert opened[1:] == [
+        'https://drive.google.com/drive/trash', 'https://onedrive.live.com/', 'https://www.dropbox.com/deleted_files',
+        'https://www.icloud.com/iclouddrive/', 'https://my.pcloud.com/#page=trash']
+    assert not card([foreign]).findChild(QPushButton, 'providerRecovery')
+
+
 def test_history_details_thumbnail_and_individual_undo(window, app):
     from PySide6.QtGui import QImage, QColor
     left, right = window.panes

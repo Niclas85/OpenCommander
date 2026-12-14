@@ -2,9 +2,9 @@
 from datetime import datetime
 import os
 from pathlib import Path
-from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton, QTextEdit, QDialog, QSizePolicy
+from PySide6.QtCore import Qt, QSize, QUrl
+from PySide6.QtGui import QDesktopServices, QPixmap
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton, QTextEdit, QDialog, QMenu, QSizePolicy
 from shiboken6 import isValid
 from .controls import ElidedLabel
 from .media import media_kind, thumbnail
@@ -153,9 +153,35 @@ class HistoryCard(QWidget):
         self.info_button.clicked.connect(self.show_info)
         buttons.addWidget(self.info_button)
         buttons.addWidget(self.undo_button)
+        if operation['label'] == 'provider_trash':
+            self.add_provider_recovery(buttons, records, de)
         layout.addLayout(buttons)
         self.preview_requested = False
         self.main, self.operation = main, operation
+
+    def add_provider_recovery(self, layout, records, german):
+        from .cloud_actions import WEBSITES
+        from .cloud_trash import PROVIDERS
+
+        names = {record['destination'] for record in records
+                 if record.get('kind') == 'provider_trash' and isinstance(record.get('destination'), str)}
+        urls = dict(WEBSITES, drive='https://drive.google.com/drive/trash',
+                    dropbox='https://www.dropbox.com/deleted_files', pcloud='https://my.pcloud.com/#page=trash')
+        targets = [(name, urls[kind]) for kind, name in PROVIDERS.items() if name in names]
+        if not targets:
+            return
+        button = QPushButton('Wiederherstellung öffnen' if german else 'Open recovery')
+        button.setObjectName('providerRecovery')
+        button.setToolTip('Den Anbieter im Browser öffnen' if german else 'Open the provider website in your browser')
+        if len(targets) == 1:
+            url = targets[0][1]
+            button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(url)))
+        else:
+            menu = QMenu(button)
+            for name, url in targets:
+                menu.addAction(name, lambda url=url: QDesktopServices.openUrl(QUrl(url)))
+            button.setMenu(menu)
+        layout.addWidget(button)
 
     def show_info(self):
         self.info_dialog = QDialog(self.main)
