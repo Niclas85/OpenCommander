@@ -1719,6 +1719,25 @@ class MainWindow(QMainWindow):
                     if path in dropbox_sources:
                         verify_read_selection(self, selection_from_record(dropbox_sources[path]), engine.cancel)
             engine.drive_copy_validator = None
+            engine.drive_destination_inventory = None
+            if os.name == 'nt' and not job.get('move'):
+                drive_target = next((required for required in job['profiles']
+                                     if required['kind'] == 'drive'
+                                     and Path(job['directory']).is_relative_to(Path(required['root']))), None)
+                if drive_target is not None:
+                    from .cloud_trash import drive_copy_inventory
+                    from .external_cloud import profile_at_path
+
+                    def verify_drive_destination(path):
+                        matched = profile_at_path(self, path, {'drive'})
+                        if matched and matched[0]['id'] == drive_target['id']:
+                            require_profile_generation(self, matched[0], drive_target)
+                            inventory = drive_copy_inventory(self, path, engine.cancel)
+                            if inventory is not None:
+                                return inventory
+                        raise SafetyError('Google-Drive-Ziel konnte nicht bestätigt werden / Could not verify Google Drive destination')
+
+                    engine.drive_destination_inventory = verify_drive_destination
             if job.get('drive_rename'):
                 from .cloud_trash import rename_native_drive, replace_drive_folder, selection_from_record
                 from .resumable_copy import destination_mount_matches

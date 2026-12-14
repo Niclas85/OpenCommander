@@ -139,8 +139,9 @@ REMOTE_MTIME_SECOND_NS = 1_000_000_000
 def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mtime_resolution_ns=1,
                 directory_mtime_resolution_ns=None, ftp_times=False, ftp_reconnect=False,
                 verify_entry=None, include_root_name=True, directory_progress=None, verification_identities=None,
-                file_verified=None):
+                file_verified=None, provider_checksums=None):
     digest = hashlib.sha256()
+    provider_paths = set(provider_checksums) if provider_checksums is not None else None
     coarse_digest = hashlib.sha256() if ftp_times else None
     whole_file_times = True
     checked_directories = []
@@ -182,6 +183,10 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         if check:
             check()
         info = item.lstat()
+        if provider_paths is not None:
+            if item not in provider_paths or (provider_checksums[item] is None) != stat.S_ISDIR(info.st_mode):
+                raise SafetyError('Google-Drive-Zielstruktur geändert / Google Drive destination tree changed: ' + str(item))
+            provider_paths.remove(item)
         if verification_identities is not None:
             identity = info.st_dev, info.st_ino, info.st_mode, info.st_size, getattr(info, 'st_birthtime_ns', None)
             if verification_identities.setdefault(item, identity) != identity:
@@ -213,13 +218,18 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
                 visit(child)
         elif stat.S_ISREG(info.st_mode):
             content = hashlib.sha256()
+            drive_content = hashlib.md5(usedforsecurity=False) if provider_paths is not None else None
             with item.open('rb') as stream:
                 for block in iter(lambda: stream.read(1024 * 1024), b''):
                     if check:
                         check()
                     content.update(block)
+                    if drive_content is not None:
+                        drive_content.update(block)
                     if progress:
                         progress(len(block), item.name)
+            if drive_content is not None and drive_content.hexdigest() != provider_checksums[item]:
+                raise SafetyError('Google-Drive-Prüfsumme stimmt nicht überein / Google Drive checksum mismatch: ' + str(item))
             checksum = content.digest()
             content_proof = checksum.hex() if verify_entry else None
             digest.update(checksum)
@@ -230,7 +240,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         check_metadata(item, info)
         if verify_entry and children is None:
             verify_entry(item, info.st_mode, content_proof)
-            if os.name == 'nt' and stat.S_ISREG(info.st_mode):
+            if os.name == 'nt' and stat.S_ISREG(info.st_mode) and provider_paths is None:
                 from .windows_native import uncached_digest
                 fresh_proof = uncached_digest(item, info, check)
                 if fresh_proof != content_proof:
@@ -241,6 +251,8 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
             file_verified(item.name)
 
     visit(native_path(path), is_root=True)
+    if provider_paths:
+        raise SafetyError('Google-Drive-Zielstruktur unvollständig / Google Drive destination tree incomplete: ' + str(path))
     # A server can preserve the directory mtime when another writer adds a
     # name. Validate membership only after all file proofs have completed.
     for directory, initial, names in reversed(checked_directories):
@@ -603,7 +615,7 @@ class FileEngine:
         return operation
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *, refresh=None,
-               ftp_reconnect=False, verify_entry=None, windows_streams=None):
+               ftp_reconnect=False, verify_entry=None, windows_streams=None, provider_inventory=None):
         def save_record(record):
             with self.history_lock:
                 if refresh is None:
@@ -688,7 +700,7 @@ class FileEngine:
                             'kind': kind, 'backup': str(backup) if backup else None,
                             'snapshot': None, 'snapshot_version': 2, 'reverted': False})
                         return
-        def capture(report=True):
+        def capture(report=True, *, provider_checksums=None):
             report_bytes = progress if report else None
             report_options = verification_options if report else {}
             if report_options:
@@ -698,6 +710,8 @@ class FileEngine:
                 # transfer checkpoints, even if a plain undo fingerprint could be made.
                 options = dict(verify_entry=verify_entry, directory_progress=directory_progress if report_bytes else None,
                                verification_identities={}, ignore_inode=provider, **report_options)
+                if provider_checksums is not None:
+                    options['provider_checksums'] = provider_checksums
                 checked_before = self.transfer_metrics.get('verify_bytes_checked', 0) if report_bytes else 0
                 try:
                     return fingerprint(destination, check, report_bytes, **options)
@@ -729,8 +743,17 @@ class FileEngine:
                 # while computing the content fingerprint.
                 return safe_snapshot(destination, check, report_bytes, ignore_inode=True, **report_options)
             return safe_snapshot(destination, check, report_bytes, **report_options)
-        snapshot = capture()
-        if provider:
+        if provider_inventory is not None:
+            before = provider_inventory()
+            checksums = {native_path(destination) / name: checksum for name, (_, checksum) in before[1].items()}
+            # The same stream supplies the checkpoint SHA-256 and the checksum
+            # reported by Drive. Recheck the provider versions, not the bytes.
+            snapshot = capture(provider_checksums=checksums)
+            if provider_inventory() != before:
+                raise SafetyError('Google-Drive-Ziel während der Prüfung geändert / Google Drive destination changed during verification')
+        else:
+            snapshot = capture()
+        if provider and provider_inventory is None:
             # FUSE may refresh attributes on the first read following a rename.
             # Record only a settled fingerprint, keeping undo's strict comparison.
             reported_tree = snapshot is not None

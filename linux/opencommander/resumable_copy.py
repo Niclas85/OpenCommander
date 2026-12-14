@@ -1597,6 +1597,9 @@ def transfer(engine, identifier):
                 verification = {}
                 if root['status'] == 'published' and (verify_cloud_copy or needs_native_network_readback(target)):
                     verification['verify_entry'] = published_copy_verifier(engine, identifier, index, target)
+                    drive_inventory = getattr(engine, 'drive_destination_inventory', None)
+                    if verify_cloud_copy and drive_inventory is not None and native_path(target).is_dir():
+                        verification['provider_inventory'] = lambda: drive_inventory(target)
                 if os.name == 'nt' and root['status'] == 'published':
                     streams = {path: saved['windows_streams'] for path, saved in store.checkpoints(identifier, index).items()
                                if 'windows_streams' in saved}

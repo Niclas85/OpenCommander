@@ -202,6 +202,70 @@ def test_ntfs_queued_transfer_rejects_byte_identical_replacement_before_planning
     assert source.read_bytes() == b'byte-identical fixture' and not (destination / source.name).exists()
 
 
+@pytest.mark.parametrize('variant', ['unchanged', 'wrong_bytes', 'replaced_id', 'extra_member'])
+def test_drive_publication_uses_one_payload_read_and_rechecks_provider_identity(tmp_path, monkeypatch, variant):
+    from hashlib import md5, sha256
+    import stat
+    from opencommander import operations, provider_mounts, windows_mounts, windows_native
+    from opencommander.platform_support import native_path
+
+    destination = tmp_path / 'published'
+    (destination / 'Leer').mkdir(parents=True)
+    data = b'Expected Google Drive bytes'
+    published = destination / 'Grüße.txt'
+    published.write_bytes(data)
+    engine = FileEngine(tmp_path / 'state')
+    operation = engine.begin('copy')
+    monkeypatch.setattr(provider_mounts, 'managed', lambda path: path == destination)
+    monkeypatch.setattr(windows_mounts, 'settle', lambda path: None)
+    expected_snapshot = operations.fingerprint(destination, ignore_inode=True)
+    files, requests = [], []
+    original_open = Path.open
+
+    def count_open(path, *args, **kwargs):
+        if path == native_path(published) and args == ('rb',):
+            files.append(path)
+        return original_open(path, *args, **kwargs)
+
+    def unexpected_extra_read(*_):
+        pytest.fail('Drive publication started an additional uncached payload read')
+
+    monkeypatch.setattr(Path, 'open', count_open)
+    monkeypatch.setattr(windows_native, 'uncached_digest', unexpected_extra_read)
+
+    def inventory():
+        requests.append(len(files))
+        google_content = b'Other Google Drive bytes' if variant == 'wrong_bytes' else data
+        tree = {
+            '.': (('root-id', True, -1, ''), None),
+            'Leer': (('empty-id', True, -1, ''), None),
+            'Grüße.txt': (('file-id', False, len(data), ''), md5(google_content, usedforsecurity=False).hexdigest()),
+        }
+        if variant == 'extra_member':
+            tree['foreign.txt'] = (('foreign-id', False, 0, ''), md5(b'', usedforsecurity=False).hexdigest())
+        if variant == 'replaced_id' and len(requests) == 2:
+            tree['Grüße.txt'] = (('new-id', False, len(data), ''), tree['Grüße.txt'][1])
+        return 'provider-proof', tree
+
+    def check_checkpoint(path, mode, proof):
+        if stat.S_ISREG(mode):
+            assert proof == sha256(data).hexdigest()
+
+    def record():
+        engine.record(operation, tmp_path / 'source', destination, 'copy', cancellable=True,
+                      verify_entry=check_checkpoint, provider_inventory=inventory)
+
+    if variant == 'unchanged':
+        record()
+        assert operation['records'][0]['snapshot'] == expected_snapshot
+    else:
+        with pytest.raises(SafetyError, match='Google Drive'):
+            record()
+        assert not operation['records']
+    assert files == [native_path(published)]
+    assert requests == ([0, 1] if variant in ('unchanged', 'replaced_id') else [0])
+
+
 def test_native_network_proof_rechecks_contents_after_the_first_hash(tmp_path, monkeypatch):
     from opencommander import resumable_copy
 
