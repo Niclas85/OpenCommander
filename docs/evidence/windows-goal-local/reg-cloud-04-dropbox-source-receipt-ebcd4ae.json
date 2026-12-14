@@ -84,5 +84,58 @@
     "history_after_reopen": "../../../build/qa-dropbox-live-ebcd4ae/keep-retest/history-after-reopen.png",
     "undo": "../../../build/qa-dropbox-live-ebcd4ae/keep-retest/undo-restored.png",
     "manual_pause": "../../../build/qa-dropbox-live-ebcd4ae/keep-retest/transfer-paused.png"
-  }
+  },
+  "replace_true_dropbox_tls_outage_retest": {
+    "case": "REG-CLOUD-04",
+    "conflict_choice": "replace",
+    "product": "ebcd4ae",
+    "exe_sha256": "baaad14b586194fa34c937ec81adcdd50121a777b05e48f86a0728dd1f7be481",
+    "source_sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+    "previous_target_sha256": "3e46764a5d240a4df038eb4af939645a5f79600eec03e85e266c29cb76a763f8",
+    "original_provider_id_sha256": [
+      "c4bf802a3779335c5401681844823fa7638ae2791782cebde312da9fc2cd4916",
+      "ef8951a1e18ee54caa56d8ed46fe9188e1c91d99155a9de5881c9ec693e6d9bf"
+    ],
+    "conflict_cancel_preserved_both_originals": true,
+    "interrupted_job_id": "e852adbda0d74c8ab03e784495ea74e3",
+    "interrupted_status": "blocked",
+    "tls_bytes_when_cut": 1058313,
+    "refused_source_connections": 18,
+    "originals_and_empty_history_during_outage": true,
+    "dropbox_original_id_and_checksum_bound_in_history": true,
+    "source_dropbox_content_hash": "4c833f46fdaee9f5022ee03154edbd32606ddb329f9f55546bc33eea1a30ffe5",
+    "exactly_one_move_receipt": true,
+    "target_matches_source": true,
+    "public_source_removed": true,
+    "no_duplicate_job": true,
+    "new_target_provider_id_sha256": "9e10dfcf32adbc2cebd64fca48340fb97ed5e2af7bb8979f69e77aa79a347334",
+    "completed_card_removed_with_history_preserved": true,
+    "undo_used_history_card_action": true,
+    "undo_restored_both_original_ids_hashes_and_rows": true,
+    "history_receipt_id": "2eb8416882ef4175965bb8367b7d6df2",
+    "history_marked_undone": true,
+    "closed_before_reopening": true,
+    "same_undone_history_after_reopen": true,
+    "windows_closed": true,
+    "fixtures_cleaned": true,
+    "original_configuration_unchanged": true
+  },
+  "replace_visible_status_after_reopen": "Rückgängig gemacht",
+  "replace_screenshots": {
+    "interruption": "../../../build/qa-dropbox-live-ebcd4ae/replace/transfer-interrupted.png",
+    "undo": "../../../build/qa-dropbox-live-ebcd4ae/replace/undo-restored.png",
+    "history_after_reopen": "../../../build/qa-dropbox-live-ebcd4ae/replace/history-after-reopen.png"
+  },
+  "same_bytes_foreign_drive_id_variant": {
+    "evidence": "reg-cloud-04-restored-drive-id-a20accd.json",
+    "product_commit": "a20accd",
+    "foreign_id_rejected": true,
+    "one_copy_after_original_id_returned": true,
+    "undo_restored_both_originals": true
+  },
+  "independent_card_cleanup_variant": {
+    "evidence": "reg-queue-01-clear-active-8a2df5e.json",
+    "active_and_paused_jobs_preserved": true
+  },
+  "status": "Passed"
 }
