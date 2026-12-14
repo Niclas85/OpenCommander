@@ -1,0 +1,132 @@
+{
+  "cases": [
+    "REG-CLOUD-22",
+    "REG-CLOUD-23"
+  ],
+  "status": "partially verified",
+  "product_commit": "0a25c2e",
+  "build": "Windows 0.3.25rc13 x64",
+  "exe_sha256": "7c92b5b59232ec04135167f6dbbca48df001461eec336ce11175eae07cf889a1",
+  "method": "Unmodified unpacked Windows EXE with live OneDrive through an isolated WinFsp mount. Native F5, Pause, Resume and Undo on each real target. Per-mount rclone rate limited to 768 KiB/s. A separate read-only observer sampled private staging sizes and the Windows UI Automation tree. The only content for this mount was the two owned fixture files.",
+  "expected_size": 12648448,
+  "source_sha256": {
+    "01-small.bin": "56572ea1295271eccde931a43fb1ba74230063b8d7a73ea128eb1ab2ce2b8556",
+    "02-large.bin": "bba5605b2d438e74ba96048bdacba94876f6e72f07fb7d98e52b03732f43d518"
+  },
+  "ntfs": {
+    "job_id": "1b0941ff026e409fa364eed4fa8b40b2",
+    "staging": [
+      {
+        "bytes": 1114112,
+        "seconds": 7.89
+      },
+      {
+        "bytes": 1114112,
+        "seconds": 8.031
+      }
+    ],
+    "writing": [
+      "Copy · 17% · 2.1 MiB / 12.1 MiB · 1 / 2 files\nTotal active time 10 s · 210.5 KiB/s · Remaining time unknown\n02-large.bin"
+    ],
+    "paused": [
+      "Copy · 17% · 2.1 MiB / 12.1 MiB · 1 / 2 files\nTotal active time 10 s · 0 B/s\n02-large.bin"
+    ],
+    "posted": [
+      "Copy · 100% · 12.1 MiB / 12.1 MiB · 2 / 2 files\nTotal active time 29 s · 522.6 KiB/s\n"
+    ],
+    "end_sha256": {
+      "01-small.bin": "56572ea1295271eccde931a43fb1ba74230063b8d7a73ea128eb1ab2ce2b8556",
+      "02-large.bin": "bba5605b2d438e74ba96048bdacba94876f6e72f07fb7d98e52b03732f43d518"
+    },
+    "history_entries": 1,
+    "undo": true,
+    "untouched_marker_sha256": "8a1924f88bf6dae7a4d8d04d5656ab4f73c5cbf5383355373f747789bd60fbf8"
+  },
+  "smb": {
+    "job_id": "83bad2a7ba9e4aab95973a7f125ef992",
+    "staging": [
+      {
+        "bytes": 1114112,
+        "seconds": 8.094
+      },
+      {
+        "bytes": 1114112,
+        "seconds": 8.297
+      }
+    ],
+    "writing": [
+      "Copy · 17% · 2.1 MiB / 12.1 MiB · 1 / 2 files\nTotal active time 9 s · 226.8 KiB/s · Remaining time unknown\n02-large.bin"
+    ],
+    "paused": [
+      "Copy · 17% · 2.1 MiB / 12.1 MiB · 1 / 2 files\nTotal active time 10 s · 0 B/s\n02-large.bin"
+    ],
+    "verification": [
+      [
+        "Checking saved progress · not copying again · 17% · 2.1 MiB / 12.1 MiB · 1 / 2 files\nTotal active time 10 s · 0 B/s\n02-large.bin"
+      ],
+      [
+        "Verifying and finalizing · 8% · 1.1 MiB / 12.1 MiB · 1 / 2 files verified\n02-large.bin"
+      ],
+      [
+        "Verifying and finalizing · 50% · 10.1 MiB / 12.1 MiB · 1 / 2 files verified\n02-large.bin"
+      ],
+      [
+        "Verifying and finalizing · 50% · 12.1 MiB / 12.1 MiB · 1 / 2 files verified\n02-large.bin"
+      ]
+    ],
+    "posted": [
+      "Copy · 100% · 12.1 MiB / 12.1 MiB · 2 / 2 files\nTotal active time 53 s · 236.9 KiB/s\n"
+    ],
+    "end_sha256": {
+      "01-small.bin": "56572ea1295271eccde931a43fb1ba74230063b8d7a73ea128eb1ab2ce2b8556",
+      "02-large.bin": "bba5605b2d438e74ba96048bdacba94876f6e72f07fb7d98e52b03732f43d518"
+    },
+    "undo": true,
+    "mount_stats": {
+      "before": {
+        "bytes": 3407872,
+        "checks": 0,
+        "speed": 378197.3333333333,
+        "transfers": 1
+      },
+      "after": {
+        "bytes": 16187392,
+        "checks": 0,
+        "speed": 502212.2939674189,
+        "transfers": 3
+      },
+      "counter_increase_during_resume": 12779520,
+      "goal_bytes_remaining_at_pause": 10485760,
+      "counter_increase_above_remaining": 2293760
+    }
+  },
+  "unresolved": {
+    "REG-CLOUD-22": "The controlled SMB mount received more content bytes than remained at pause. The current prefix-comparison loop reads the OneDrive source prefix again before continuing the partial file. The aggregate counter does not identify individual HTTP requests.",
+    "REG-CLOUD-23": "Write, pause and completed counts were captured for NTFS and SMB, and separate target verification counters for SMB. Controlled full phase coverage (including publication and NTFS verification) and an independent in-phase comparison of displayed versus target write rate remain open."
+  },
+  "local_screenshots": {
+    "ntfs-paused": {
+      "path": "../../../build/qa-two-cloud-files-0a25c2e/ntfs-paused.png",
+      "sha256": "0f5deee900d76f77c0b94f0b8098842f1238cb5b20c8423906ca5d92db5d529a"
+    },
+    "ntfs-completed": {
+      "path": "../../../build/qa-two-cloud-files-0a25c2e/ntfs-completed.png",
+      "sha256": "f7a389a32394de8088439ff17b8e4fa9f0c3f107156d8419518f6b9a58916946"
+    },
+    "smb-paused": {
+      "path": "../../../build/qa-two-cloud-files-0a25c2e/smb-paused.png",
+      "sha256": "8bd144cedccc6cf705482f9f48204751ce434efd8d3035a4c23dfac4c89fe8ce"
+    },
+    "smb-completed": {
+      "path": "../../../build/qa-two-cloud-files-0a25c2e/smb-completed.png",
+      "sha256": "9160b3b0f0f58c36ae39afe5069192b8168353a37a83a5c5c7d512bc0480c614"
+    }
+  },
+  "cleanup": {
+    "provider_source_checked_sha": true,
+    "provider_fixture_removed": true,
+    "smb_fixture_removed": true,
+    "original_config_unchanged": true,
+    "all_qa_windows_closed": true
+  }
+}
