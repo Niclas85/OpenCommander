@@ -1,0 +1,1269 @@
+{
+  "case": "REG-CLOUD-22 / JOB-01",
+  "status": "passed for OneDrive to Windows NTFS and SMB",
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "d570d8f",
+  "package": {
+    "commit": "d570d8f",
+    "files": 683,
+    "zip_sha256": "9730bfdebe661923f8d900a44a8edf79f4165575a8f6337646d634f20c62cb54",
+    "zip_bytes": 115466627,
+    "exe_sha256": "d1f9c10e6a12e57dce00ead70c27fac56d78a90a0bf94484810c0d09f19766ad",
+    "manifest_sha256": "8092f1cb0644291d3fbe82788dabe0f3495dfecb5dbe6db5ec82ba6d0f8fb321"
+  },
+  "method": "A native Windows worker matched against the packaged source paused both real OneDrive downloads at 1 MiB of the second target file, after the complete provider download had been version-checked and stored locally. The unpacked EXE reopened each isolated profile and resumed the same job through the native controls. It then performed Undo.",
+  "observations": {
+    "ntfs": {
+      "pause_checkpoint": {
+        "id": "926ae35096e74a509cb5ceb6ea9100ba",
+        "cache_sha": "0edc20bb41d6844d2214afe42c3cd505361730fcdf5ce75e1c259c36707eca5e",
+        "cache_bytes": 12582912,
+        "partial_bytes": 1048576,
+        "progress": {
+          "phase": "copying",
+          "name": "02-large.bin",
+          "bytes_done": 1114112,
+          "bytes_resumed": 0,
+          "files_resumed": 0,
+          "has_directories": true,
+          "provider_directory": true,
+          "bytes_total": 12648448,
+          "files_total": 2,
+          "files_done": 1,
+          "verify_bytes_checked": 0,
+          "verify_files_checked": 0,
+          "resume_files_total": 0,
+          "resume_files_checked": 0,
+          "resume_bytes_total": 0,
+          "resume_bytes_checked": 0
+        },
+        "matched": [
+          "onedrive_recycle",
+          "resumable_copy",
+          "transfers_ui",
+          "operations",
+          "transfer_store"
+        ],
+        "traces": [
+          {
+            "phase": "copying",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 12288,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 61440,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 126976,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 258048,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 520192,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 520192,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 1044480,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 1044480,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 2093056,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 2093056,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 3141632,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 4190208,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 5238784,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 6287360,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 6287360,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 6287360,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 9433088,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 10481664,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 11530240,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 11530240,
+            "download_total": 12582912
+          },
+          {
+            "phase": "copying",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 1114112,
+            "bytes_total": 12648448
+          }
+        ]
+      },
+      "resumed": {
+        "id": "926ae35096e74a509cb5ceb6ea9100ba",
+        "history": "25754db2f115491b8d035473f9346153",
+        "confirmed_sha256": {
+          "01-small.bin": "a692e9da6cb920bdce7c4ba7bedc0f244a0cc852305d511cc41adf367e18b8b2",
+          "02-large.bin": "0edc20bb41d6844d2214afe42c3cd505361730fcdf5ce75e1c259c36707eca5e"
+        },
+        "provider_content_before": {
+          "bytes": 131072,
+          "transfers": 1
+        },
+        "provider_content_after": {
+          "bytes": 131072,
+          "transfers": 1
+        },
+        "cache_cleaned": true,
+        "exe_sha256": "d1f9c10e6a12e57dce00ead70c27fac56d78a90a0bf94484810c0d09f19766ad"
+      },
+      "undo": {
+        "target_removed": true,
+        "control_kept": true
+      },
+      "completed_ui": [
+        "Copy · QA-Two · Completed · 100% · 12.1 MiB / 12.1 MiB",
+        "Copy · QA-Two · Completed · 100% · 12.1 MiB / 12.1 MiB",
+        "Copy · QA-Two · Completed · 100% · 12.1 MiB / 12.1 MiB"
+      ]
+    },
+    "smb": {
+      "pause_checkpoint": {
+        "id": "56bbc0b637e94ad2961470aa62fb2b1e",
+        "cache_sha": "0edc20bb41d6844d2214afe42c3cd505361730fcdf5ce75e1c259c36707eca5e",
+        "cache_bytes": 12582912,
+        "partial_bytes": 1048576,
+        "progress": {
+          "phase": "copying",
+          "name": "02-large.bin",
+          "bytes_done": 1114112,
+          "bytes_resumed": 0,
+          "files_resumed": 0,
+          "has_directories": true,
+          "provider_directory": true,
+          "bytes_total": 12648448,
+          "files_total": 2,
+          "files_done": 1,
+          "verify_bytes_checked": 0,
+          "verify_files_checked": 0,
+          "resume_files_total": 0,
+          "resume_files_checked": 0,
+          "resume_bytes_total": 0,
+          "resume_bytes_checked": 0,
+          "readback_bytes_checked": 65536,
+          "readback_bytes_total": 65536
+        },
+        "matched": [
+          "onedrive_recycle",
+          "resumable_copy",
+          "transfers_ui",
+          "operations",
+          "transfer_store"
+        ],
+        "traces": [
+          {
+            "phase": "copying",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 0,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 61440,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 126976,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 258048,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 520192,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 1044480,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 1044480,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 1044480,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 2093056,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 3141632,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 3141632,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 4190208,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 4190208,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 5238784,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 6287360,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 8384512,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 8384512,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 9433088,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 10481664,
+            "download_total": 12582912
+          },
+          {
+            "phase": "downloading_onedrive",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 65536,
+            "bytes_total": 12648448,
+            "download_bytes": 11530240,
+            "download_total": 12582912
+          },
+          {
+            "phase": "copying",
+            "files_done": 1,
+            "files_total": 2,
+            "bytes_done": 1114112,
+            "bytes_total": 12648448
+          }
+        ]
+      },
+      "resumed": {
+        "id": "56bbc0b637e94ad2961470aa62fb2b1e",
+        "history": "c49e9c1a90e8467086bfed736ac10542",
+        "confirmed_sha256": {
+          "01-small.bin": "a692e9da6cb920bdce7c4ba7bedc0f244a0cc852305d511cc41adf367e18b8b2",
+          "02-large.bin": "0edc20bb41d6844d2214afe42c3cd505361730fcdf5ce75e1c259c36707eca5e"
+        },
+        "provider_content_before": {
+          "bytes": 131072,
+          "transfers": 1
+        },
+        "provider_content_after": {
+          "bytes": 131072,
+          "transfers": 1
+        },
+        "cache_cleaned": true,
+        "exe_sha256": "d1f9c10e6a12e57dce00ead70c27fac56d78a90a0bf94484810c0d09f19766ad"
+      },
+      "undo": {
+        "target_removed": true,
+        "control_kept": true
+      },
+      "completed_ui": [
+        "Copy · QA-Two · Completed · 100% · 12.1 MiB / 12.1 MiB",
+        "Copy · QA-Two · Completed · 100% · 12.1 MiB / 12.1 MiB",
+        "Copy · QA-Two · Completed · 100% · 12.1 MiB / 12.1 MiB"
+      ]
+    }
+  },
+  "smb_observation_scope": "The first packaged session reached publication and was closed by the initial observation timeout. The same job was reopened and reached completion. The logged zero delta covers the final packaged session. The verified local cache had already covered the earlier SMB target-write stage.",
+  "content_evidence": "The WinFsp content-byte counters did not increase in either completed resumed session. Target SHA-256 matched the independently retrieved OneDrive files. Four targeted cases require exactly one provider fetch across pause/retry and check successful reuse, a changed OneDrive version, a changed local cache and cancellation.",
+  "source_checksums": {
+    "01-small.bin": "a692e9da6cb920bdce7c4ba7bedc0f244a0cc852305d511cc41adf367e18b8b2",
+    "02-large.bin": "0edc20bb41d6844d2214afe42c3cd505361730fcdf5ce75e1c259c36707eca5e"
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "targeted_windows": {
+    "passed": 105,
+    "failed": 0,
+    "skipped": 2
+  },
+  "targeted_linux": {
+    "passed": 62,
+    "failed": 0,
+    "skipped": 27
+  },
+  "previous_full_windows_suite": {
+    "passed": 1075,
+    "failed": 1,
+    "skipped": 14
+  },
+  "cleanup": {
+    "provider_source_checked_sha": true,
+    "provider_fixture_removed": true,
+    "smb_fixture_removed": true,
+    "original_config_unchanged": true,
+    "qa_windows_closed": true
+  },
+  "local_screenshots": {
+    "ntfs-paused": {
+      "path": "../../../build/qa-onedrive-spool/ntfs-paused.png",
+      "sha256": "858de48de4a956f4302eae32f38a08cd250a5619e3ddfd3cf4ad11691c2a8b7a"
+    },
+    "ntfs-completed": {
+      "path": "../../../build/qa-onedrive-spool/ntfs-completed.png",
+      "sha256": "05b8fa631f7f0159145bd78cddf1acf057ae3c012cbf1a0f4f7d775018e024d1"
+    },
+    "smb-paused": {
+      "path": "../../../build/qa-onedrive-spool/smb-paused.png",
+      "sha256": "c16765f117942b4b7078909da5f6bc1456551fbfc863dbb15fa50948eebc42ef"
+    },
+    "smb-completed": {
+      "path": "../../../build/qa-onedrive-spool/smb-completed.png",
+      "sha256": "3de6eaa91125d23e95cabe0dd4082cf88a58710ffe6ab31faf21decf01fc2bb2"
+    }
+  }
+}
