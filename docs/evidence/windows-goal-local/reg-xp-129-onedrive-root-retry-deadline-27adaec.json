@@ -1,0 +1,91 @@
+{
+  "case": "REG-XP-129",
+  "commit": "27adaec",
+  "enforced_test_scope": "Dedicated live OneDrive folder, isolated Windows profile, scoped TLS interruption",
+  "exe_sha256": "451276650134b691dc4355f0ae8184bf6f2a9a14d1a0061d20ea589e1e88a357",
+  "provider_confirmed_test_folder": true,
+  "first_wait_seconds": 10,
+  "reopened_wait_seconds": 6,
+  "stale_snapshot_shared": true,
+  "additional_tunnels_during_reopen": 0,
+  "stale_rows_replaced_automatically": true,
+  "resumed_after_seconds": 11.0,
+  "provider_payload_sha256": "d11d1d8fe0d5e21dd2aa316d14f4135ab0e91480f66a7deb65172a48b85a8679",
+  "local_control_sha256": "ccb4b26f0a5677221938f64d5ad22bf7d4d48e8e08ed81a210c5a47850887427",
+  "passed": true,
+  "test_windows_closed": true,
+  "fixture_removed": true,
+  "original_profile_unchanged": true,
+  "source_commit": "27adaecba785fb7113b0a3d5086dc4f32c8474a1",
+  "package": {
+    "commit": "27adaec",
+    "files": 683,
+    "zip_sha256": "96df6fb453721565908a4de5a7090797c05515d41dd35c5e60bbfde83eb0a157",
+    "zip_bytes": 115476892,
+    "exe_sha256": "451276650134b691dc4355f0ae8184bf6f2a9a14d1a0061d20ea589e1e88a357",
+    "manifest_sha256": "b5ecbe52a2c18523d12b6d14135157cb968c68d74a6059ec4e2d824ceeff7ba1"
+  },
+  "expected": "Open the same OneDrive root through direct navigation and the saved online place. Keep the last successful listing and preserve the provider retry deadline. Avoid any repeat provider request before the deadline.",
+  "windows_navigation": "The Windows implementation resolves both entry points to the same configured rclone root. The macOS Graph object-ID URL is specific to the native Mac client and was not called by the Windows app.",
+  "baseline": "In a controlled Windows Qt run, reopening after seven elapsed seconds displayed 10 seconds instead of the 3 seconds remaining. Both entries and the last-success timestamp were already shared.",
+  "windows_baseline": {
+    "tests": 1,
+    "errors": 0,
+    "failures": 1,
+    "skipped": 0,
+    "file": "../../../build/qa-onedrive-root-cooldown/before.xml",
+    "sha256": "a6dd9b71d59ac54e4322036ef3f53fc70bdf1f40d63b643aa107a840e9501010"
+  },
+  "targeted_windows": {
+    "tests": 79,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "file": "../../../build/qa-onedrive-root-cooldown/windows-after.xml",
+    "sha256": "c049dbcefe96c493dc43bb65d858115ac857944d2c69b1fb2902b2e41ef9e446"
+  },
+  "targeted_linux": {
+    "tests": 79,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 2,
+    "file": "../../../build/qa-onedrive-root-cooldown/linux-after.xml",
+    "sha256": "3743ae275bc420f5ae470336443cc7ddeabcb83572a7dfa74576bbe6a3437c1e"
+  },
+  "native_screenshots": [
+    {
+      "file": "../../../build/qa-onedrive-root-cooldown/initial.png",
+      "sha256": "bf83055cdf2dfdd37296ea98dc3e5dbb2247ea8d55f010bde2e3900ef5878a2d"
+    },
+    {
+      "file": "../../../build/qa-onedrive-root-cooldown/stale-left.png",
+      "sha256": "bece73deb1bf2b6b3d999a3f01ef6bad0f484f2fab732f20fea0b2463916823b"
+    },
+    {
+      "file": "../../../build/qa-onedrive-root-cooldown/stale-both.png",
+      "sha256": "0b8768d8bb51f3e83decce265ec6da4100bc3c7512f71cdf5c273fb683f2378e"
+    },
+    {
+      "file": "../../../build/qa-onedrive-root-cooldown/recovered.png",
+      "sha256": "debd9bbd4f887f3a4ea4a1064f96d56252b5e1f83c60a3d5eca171a601caca88"
+    }
+  ],
+  "native_accessibility_captures": [
+    {
+      "file": "../../../build/qa-onedrive-root-cooldown/initial.json",
+      "sha256": "9e5d3417bb5331ec2ab29c46a2aa712829c7db9033784c130d081c2c7ec858dc"
+    },
+    {
+      "file": "../../../build/qa-onedrive-root-cooldown/stale-left.json",
+      "sha256": "516dd34ba61c129fcc17fcaf3ac5a7312227c6d3b5f95720ac40006b80896e61"
+    },
+    {
+      "file": "../../../build/qa-onedrive-root-cooldown/stale-both.json",
+      "sha256": "b48981a45b631ed8a0c3268e4a99a19269ed85cf3ae4255f858ebd8cea5878f0"
+    },
+    {
+      "file": "../../../build/qa-onedrive-root-cooldown/recovered.json",
+      "sha256": "d5b409712224283bd2c527ac2a8d05129442b5b8b6ce7aa580467eefb858b180"
+    }
+  ]
+}
