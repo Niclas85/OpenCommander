@@ -202,7 +202,8 @@ def test_ntfs_queued_transfer_rejects_byte_identical_replacement_before_planning
     assert source.read_bytes() == b'byte-identical fixture' and not (destination / source.name).exists()
 
 
-@pytest.mark.parametrize('variant', ['unchanged', 'wrong_bytes', 'replaced_id', 'extra_member'])
+@pytest.mark.parametrize('variant', ['unchanged', 'volatile_directory', 'replaced_directory', 'volatile_file',
+                                     'wrong_bytes', 'replaced_id', 'extra_member'])
 def test_drive_publication_uses_one_payload_read_and_rechecks_provider_identity(tmp_path, monkeypatch, variant):
     from hashlib import md5, sha256
     import stat
@@ -233,6 +234,28 @@ def test_drive_publication_uses_one_payload_read_and_rechecks_provider_identity(
     monkeypatch.setattr(Path, 'open', count_open)
     monkeypatch.setattr(windows_native, 'uncached_digest', unexpected_extra_read)
 
+    class RefreshedStat:
+        def __init__(self, original, offset):
+            self.original = original
+            self.st_ino = original.st_ino + offset
+            self.st_size = original.st_size + offset
+
+        def __getattr__(self, name):
+            return getattr(self.original, name)
+
+    original_lstat = Path.lstat
+    unstable = native_path(published if variant == 'volatile_file' else destination / 'Leer')
+    stat_reads = []
+
+    def refreshed_stat(path):
+        info = original_lstat(path)
+        if path == unstable and variant in ('volatile_directory', 'replaced_directory', 'volatile_file'):
+            stat_reads.append(path)
+            return RefreshedStat(info, len(stat_reads))
+        return info
+
+    monkeypatch.setattr(Path, 'lstat', refreshed_stat)
+
     def inventory():
         requests.append(len(files))
         google_content = b'Other Google Drive bytes' if variant == 'wrong_bytes' else data
@@ -245,6 +268,8 @@ def test_drive_publication_uses_one_payload_read_and_rechecks_provider_identity(
             tree['foreign.txt'] = (('foreign-id', False, 0, ''), md5(b'', usedforsecurity=False).hexdigest())
         if variant == 'replaced_id' and len(requests) == 2:
             tree['Grüße.txt'] = (('new-id', False, len(data), ''), tree['Grüße.txt'][1])
+        if variant == 'replaced_directory' and len(requests) == 2:
+            tree['Leer'] = (('new-dir-id', True, -1, ''), None)
         return 'provider-proof', tree
 
     def check_checkpoint(path, mode, proof):
@@ -255,15 +280,16 @@ def test_drive_publication_uses_one_payload_read_and_rechecks_provider_identity(
         engine.record(operation, tmp_path / 'source', destination, 'copy', cancellable=True,
                       verify_entry=check_checkpoint, provider_inventory=inventory)
 
-    if variant == 'unchanged':
+    if variant in ('unchanged', 'volatile_directory'):
         record()
         assert operation['records'][0]['snapshot'] == expected_snapshot
     else:
-        with pytest.raises(SafetyError, match='Google Drive'):
+        message = 'File changed while verifying' if variant == 'volatile_file' else 'Google Drive'
+        with pytest.raises(SafetyError, match=message):
             record()
         assert not operation['records']
     assert files == [native_path(published)]
-    assert requests == ([0, 1] if variant in ('unchanged', 'replaced_id') else [0])
+    assert requests == ([0, 1] if variant in ('unchanged', 'replaced_id', 'replaced_directory', 'volatile_directory') else [0])
 
 
 def test_native_network_proof_rechecks_contents_after_the_first_hash(tmp_path, monkeypatch):

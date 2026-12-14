@@ -118,8 +118,15 @@ def test_changed_account_mount_and_reserved_path_are_rejected(drive):
     main, config, profile, entry, _ = drive
     selection = cloud_trash.select(main, entry)
     config.write_text(config.read_text(encoding='utf-8').replace('private-fixture', 'different-account'), encoding='utf-8')
-    with pytest.raises(SafetyError, match='Cloud item or connection changed'):
-        cloud_trash.move_to_trash(main, FileEngine(main.state_dir), [(selection, entry)])
+    if os.name == 'nt':
+        from opencommander.cloud_binding import CloudBindingChanged
+        refusal = pytest.raises(CloudBindingChanged, match='Confirm the account binding again')
+    else:
+        refusal = pytest.raises(SafetyError, match='Cloud item or connection changed')
+    engine = FileEngine(main.state_dir)
+    with refusal:
+        cloud_trash.move_to_trash(main, engine, [(selection, entry)])
+    assert not engine.history
     reserved = entry.path.parent / '.OpenCommanderTrash-fixture' / entry.name
     from dataclasses import replace
     with pytest.raises(SafetyError, match='Cloud item or connection changed'):

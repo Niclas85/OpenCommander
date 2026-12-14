@@ -170,10 +170,18 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
         if coarse_digest is not None:
             coarse_digest.update(data if coarse_value is None else encode(coarse_value))
 
+    def metadata_identity(info, *, across_reads=False):
+        if provider_checksums is not None and stat.S_ISDIR(info.st_mode):
+            # WinFsp may replace a directory's synthetic inode or stat size
+            # while reading its children. The paired Drive inventories prove
+            # directory identity, and the walk checks its membership again.
+            return info.st_dev, info.st_mode
+        identity = info.st_dev, info.st_ino, info.st_mode, info.st_size
+        return (*identity, getattr(info, 'st_birthtime_ns', None)) if across_reads else identity
+
     def check_metadata(item, initial):
         current = item.lstat()
-        if not os.path.samestat(initial, current) or (initial.st_mode, initial.st_size) != (
-                current.st_mode, current.st_size):
+        if metadata_identity(initial) != metadata_identity(current):
             raise SafetyError(f'File changed while verifying: {item}')
         if initial.st_mtime_ns != current.st_mtime_ns:
             raise VerificationTimeChanged(f'File changed while verifying: {item}')
@@ -188,7 +196,7 @@ def fingerprint(path: Path, check=None, progress=None, *, ignore_inode=False, mt
                 raise SafetyError('Google-Drive-Zielstruktur geändert / Google Drive destination tree changed: ' + str(item))
             provider_paths.remove(item)
         if verification_identities is not None:
-            identity = info.st_dev, info.st_ino, info.st_mode, info.st_size, getattr(info, 'st_birthtime_ns', None)
+            identity = metadata_identity(info, across_reads=True)
             if verification_identities.setdefault(item, identity) != identity:
                 raise SafetyError(f'File changed while verifying: {item}')
         if include_root_name or not is_root:
