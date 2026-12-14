@@ -1,0 +1,54 @@
+{
+  "case": "REG-CLOUD-06",
+  "status": "passed",
+  "expected": "When a full-cache external mount still shows the old file, Undo preserves the newer provider object and its history entry and explains the refusal.",
+  "actual_native_app": {
+    "case": "REG-CLOUD-06",
+    "package": {
+      "commit": "439574e",
+      "files": 683,
+      "zip_sha256": "79fff6e7193e3925e9a18b739f14cc072b82e731875c3d406116d17d69a1b275",
+      "zip_bytes": 115540963,
+      "exe_sha256": "1d48a325d6e6e89230c929b304263a46c82db1659d67fbc80a94af19aa485839",
+      "manifest_sha256": "a0df99d3908e9d81836c1196de6cbbf34b568b1fcbac86367c6000e1cf9c6701"
+    },
+    "provider": "Dropbox",
+    "test": "External WinFsp full cache versus direct Dropbox readback",
+    "first_provider_object": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARiw",
+      "size": 42,
+      "sha256": "1fc8f33c3ee69370f513b1da73cb5a67ac7ec080fdb9f4fef152aa6b0c740374",
+      "mtime": "2026-12-14T12:26:09Z"
+    },
+    "original_history_id": "9744fb040fee48c2b6f0c13e0719af98",
+    "replacement": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARiw",
+      "size": 42,
+      "sha256": "5debf163da0eff4e337b0ff2678b1328caf3b430e6373aa76a79c6c43e054383",
+      "mtime": "2026-12-14T12:26:09Z"
+    },
+    "cached_sha256": "1fc8f33c3ee69370f513b1da73cb5a67ac7ec080fdb9f4fef152aa6b0c740374",
+    "provider_in_place_replace_id_stable": true,
+    "first_undo_error": "cloud_sync_unverified",
+    "second_undo_error": "cloud_sync_unverified",
+    "history_preserved": true,
+    "sentinel_unchanged": true,
+    "provider_replacement_untouched": true,
+    "test_window_closed": true,
+    "external_test_process_closed": true,
+    "fixtures_removed": true,
+    "account_config_unchanged": true
+  },
+  "evidence_images": {
+    "undo-first-process": {
+      "name": "reg-cloud-06-windows-external-dropbox-stale-439574e-undo-first-process.png",
+      "sha256": "0d93ed4312de466f2ae7565f1c9fbc67a6f876344a280da711ff459518732ea6",
+      "original_sha256": "671f896faa97f87839e33aee4be27d12b82754eb01b7451f86d2c710b0da50e3"
+    },
+    "undo-after-restart": {
+      "name": "reg-cloud-06-windows-external-dropbox-stale-439574e-undo-after-restart.png",
+      "sha256": "362998c04be1afec29dcfd2d2968b1a8e1455c7a2923ae19e34d47e13dc8fc06",
+      "original_sha256": "989069a287c9cc91f394b1c2e125d7d696677c5be99205fa244d187b41197dc8"
+    }
+  }
+}

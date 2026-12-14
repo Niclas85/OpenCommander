@@ -35,7 +35,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 128 bestandene und 30 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 30 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 166 | 0 | 8 | 47 | 78 | 1 |
+| 300 historische Mac-Regressionen unter Windows | 167 | 0 | 8 | 47 | 77 | 1 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -836,3 +836,9 @@ Die entpackte Windows-App lud einen Dropbox-Ordner mit einer Unicode-Datei, eine
 Während eine zweite Testdatei in einen privaten Dropbox-Arbeitsordner übertragen wurde, verweigerte der Relay nur dem isolierten Testprofil den weiteren Netzzugriff. In c6804ec blieb der Arbeitsordner beim Anbieter erhalten und dieselbe Warteschlangenkarte bot nach einem Neustart die normale Fortsetzung an. 439574e speicherte den Abbruch und zeigte nach einem Neustart «Bereinigung fortsetzen». Sobald das Ziel wieder erreichbar war, entfernte die App den eigenen Arbeitsordner. Die unabhängige Dropbox-Auflistung enthielt danach lediglich die unveränderte Kontrolldatei. Lokale Quellen und Anbieter-Kontrolldatei stimmten bytegenau. Es blieb kein Auftrag in der Warteschlange und kein Kopiereintrag in der Historie. Die Testfenster wurden geschlossen. Der volle D2-Lauf in einer separaten Windows-Test-VM bleibt offen.
 
 [Prüfbeleg](../evidence/windows-goal-local/reg-cloud-05-windows-dropbox-offline-cancel-439574e.json) · [Ausstehender Abbruch](../evidence/windows-goal-local/reg-cloud-05-windows-dropbox-offline-cancel-439574e-offline.png)
+
+## Rückgängig bei veraltetem externem Dropbox-Cache (439574e)
+
+Die entpackte Windows-App kopierte eine eigene Datei auf einen externen WinFsp-Mount mit vollständigem Cache. Ein unabhängiger Anbieterzugriff ersetzte anschliessend den Inhalt bei gleicher Dateigrösse und Objekt-ID. Die Prüfsummen zeigten, dass der Mount weiterhin die alte Datei lieferte. «Rückgängig» stoppte vor und nach einem App-Neustart mit dem Hinweis, dass die Cloud-Synchronisierung nicht unabhängig geprüft werden kann. Der neue Anbieterinhalt, die Kontrolldatei und derselbe Historieneintrag blieben erhalten. Das App-Fenster und der externe Test-Mount wurden geschlossen. Beide Anbieter-Testdateien wurden entfernt.
+
+[Prüfbeleg](../evidence/windows-goal-local/reg-cloud-06-windows-external-dropbox-stale-439574e.json) · [Sichtbarer Hinweis](../evidence/windows-goal-local/reg-cloud-06-windows-external-dropbox-stale-439574e-undo-first-process.png) · [Nach App-Neustart](../evidence/windows-goal-local/reg-cloud-06-windows-external-dropbox-stale-439574e-undo-after-restart.png)
