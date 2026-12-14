@@ -3734,6 +3734,7 @@ class MainWindow(QMainWindow):
             QLabel#badge {{ color: #6caaff; background: {inset}; padding: 5px 9px; border-radius: 4px; font-size: 10px; font-weight: 700; }}
             QLabel#muted {{ color: {muted}; font-size: 11px; }}
             QLineEdit, QComboBox, QSpinBox {{ background: {inset}; border: 1px solid {border}; padding: 7px; border-radius: 5px; selection-background-color: {selection}; }}
+            QLineEdit#searchQuery {{ selection-color: {fg}; }}
             QSpinBox QLineEdit {{ background: transparent; border: none; padding: 0; }}
             QPushButton, QToolButton {{ background: {panel}; border: 1px solid {border}; border-radius: 5px; padding: 7px 10px; }}
             QPushButton:hover, QToolButton:hover, QToolButton:checked {{ background: {selection}; }}

@@ -1,10 +1,11 @@
 """Asynchronous search, comparison and preview-first batch rename dialogs."""
+import os
 import threading
 import time
 from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QFormLayout, QHBoxLayout, QLineEdit, QLabel,
-    QPushButton, QCheckBox, QTreeWidget, QTreeWidgetItem, QProgressBar, QSpinBox)
+    QPushButton, QCheckBox, QTreeWidget, QTreeWidgetItem, QProgressBar, QSpinBox, QHeaderView)
 from shiboken6 import isValid
 from . import commander_tools as tools
 from .controls import scrollable_dialog_layout
@@ -19,6 +20,7 @@ class ToolsDialog(QDialog):
         self.plan = None
         self.paths = [entry.path for entry in main.active.selected()]
         self.de = main.language == 'de'
+        windows_search = os.name == 'nt' and mode == 'search'
         title = {'search': ('Dateien suchen', 'Search files'), 'compare': ('Ordner vergleichen', 'Compare folders'),
                  'rename': ('Mehrfach umbenennen', 'Multi-rename')}[mode]
         self.setWindowTitle(self.t(*title))
@@ -26,6 +28,14 @@ class ToolsDialog(QDialog):
         layout = scrollable_dialog_layout(self)
         self.path = QLineEdit(str(main.active.directory))
         if mode == 'search':
+            if windows_search:
+                layout.setContentsMargins(16, 16, 16, 16)
+                heading = QLabel(self.t('Dateien suchen', 'Find files'))
+                font = heading.font()
+                font.setPointSizeF(font.pointSizeF() * 1.4)
+                font.setBold(True)
+                heading.setFont(font)
+                layout.addWidget(heading)
             hint = QLabel(self.t('Suche im angegebenen Ordner und seinen Unterordnern. Symbolischen Links wird nicht gefolgt.',
                                  'Search the chosen folder and its subfolders. Symbolic links are not followed.'))
             hint.setWordWrap(True)
@@ -35,6 +45,8 @@ class ToolsDialog(QDialog):
             form.setRowWrapPolicy(QFormLayout.WrapLongRows)
             form.addRow(self.t('Suchpfad', 'Search folder'), self.path)
             self.query = QLineEdit('*')
+            if windows_search:
+                self.query.setObjectName('searchQuery')
             self.query.setPlaceholderText(self.t('Teilname oder Muster mit * und ?', 'Part of name or pattern with * and ?'))
             form.addRow(self.t('Dateiname (* und ? möglich)', 'File name (* and ? allowed)'), self.query)
             self.sensitive = QCheckBox(self.t('Groß-/Kleinschreibung beachten', 'Match case'))
@@ -66,17 +78,18 @@ class ToolsDialog(QDialog):
                 widget.valueChanged.connect(self.invalidate)
             layout.addLayout(row)
         self.items = QTreeWidget()
-        self.items.setHeaderLabels([self.t('Name / Pfad', 'Name / Path'), self.t('Ergebnis', 'Result')])
-        self.items.setColumnWidth(0, 620)
+        if windows_search:
+            self.items.setHeaderLabels([self.t('Name / Pfad', 'Name / Path')])
+            self.items.header().setSectionResizeMode(QHeaderView.ResizeToContents)
+        else:
+            self.items.setHeaderLabels([self.t('Name / Pfad', 'Name / Path'), self.t('Ergebnis', 'Result')])
+            self.items.setColumnWidth(0, 620)
         self.items.itemDoubleClicked.connect(self.open_result)
-        layout.addWidget(self.items)
         self.progress = QProgressBar()
         self.progress.setRange(0, 0)
         self.progress.hide()
-        layout.addWidget(self.progress)
         self.status = QLabel()
         self.status.setWordWrap(True)
-        layout.addWidget(self.status)
         row = QHBoxLayout()
         self.run_button = QPushButton(self.t('Vorschau', 'Preview') if mode == 'rename' else self.t('Starten', 'Start'))
         self.run_button.clicked.connect(self.run)
@@ -94,7 +107,16 @@ class ToolsDialog(QDialog):
             self.query.selectAll()
             self.query.setFocus()
         row.addWidget(self.cancel_button)
-        layout.addLayout(row)
+        if windows_search:
+            layout.addLayout(row)
+        else:
+            layout.addWidget(self.items)
+        layout.addWidget(self.progress)
+        layout.addWidget(self.status)
+        if windows_search:
+            layout.addWidget(self.items, 1)
+        else:
+            layout.addLayout(row)
 
     def t(self, de, en):
         return de if self.de else en

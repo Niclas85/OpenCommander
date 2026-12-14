@@ -5694,6 +5694,11 @@ def test_search_dialog_matches_folder_pattern_and_status_controls(window, app):
     assert dialog.path.text() == str(pane.directory)
     assert dialog.query.text() == '*' and not dialog.sensitive.isChecked()
     assert dialog.cancel_button.isEnabled() and dialog.run_button.isDefault()
+    if os.name == 'nt':
+        app.processEvents()
+        assert dialog.run_button.geometry().bottom() < dialog.items.geometry().top()
+        assert dialog.cancel_button.geometry().bottom() < dialog.items.geometry().top()
+        assert dialog.items.columnCount() == 1
     dialog.query.setText('Grüße.txt')
     dialog.run_button.click()
     wait(app, lambda: not dialog.pending)
