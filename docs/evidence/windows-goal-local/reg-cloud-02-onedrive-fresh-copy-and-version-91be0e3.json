@@ -1,0 +1,80 @@
+{
+  "case": "REG-CLOUD-02 / FILE-01, CLOUD-03",
+  "product_commit": "91be0e3",
+  "build": "Windows 0.3.25rc13 x64",
+  "exe_sha256": "e26a7f3d3014930249e1f73dff8f9508b8d39bc88b4fdf005d44dcaf912f303d",
+  "copy_method": "Three sequential native F5 actions in one unmodified unpacked Windows EXE. The next action occurred after its predecessor was reported complete in the same session, with no remount or refresh of the cloud session.",
+  "phase_order": [
+    "NTFS upload into OneDrive Stage-A",
+    "OneDrive Stage-A to OneDrive Stage-B",
+    "OneDrive Stage-B to NTFS"
+  ],
+  "sha256": {
+    "Stage-A": "69a8ce5e499fce42cb217ca7a436e36e4daa29763984dd5e694229953770d3e5",
+    "Stage-B": "69a8ce5e499fce42cb217ca7a436e36e4daa29763984dd5e694229953770d3e5",
+    "upload": "69a8ce5e499fce42cb217ca7a436e36e4daa29763984dd5e694229953770d3e5",
+    "download": "69a8ce5e499fce42cb217ca7a436e36e4daa29763984dd5e694229953770d3e5"
+  },
+  "history_operation_ids": [
+    "6973ba55714942cfb2430e8794fec121",
+    "509544fb0f3e4951a795f3769c29ae5a",
+    "7267711eb1f641928dc04fa5981552a7"
+  ],
+  "version_method": "A separate Windows worker with packaged module bytecode checked against the EXE paused a genuine WinFsp OneDrive download. After an independent OneDrive update using the same object, an unmodified EXE restarted and resumed the same job through the native UI.",
+  "version_result": {
+    "job_id": "3cd4e45e42fb4cca89a5210235947a87",
+    "original": {
+      "id_sha": "2f6092c465329a8868702f2f031c42abe024909b8962d7f2a7d8cb12cdf73df7",
+      "size": 4194304,
+      "sha256": "a58789e910e5f939afc433a00fef5930702927dc192cb237fd9e7449bd6ffe1d"
+    },
+    "changed": {
+      "id_sha": "2f6092c465329a8868702f2f031c42abe024909b8962d7f2a7d8cb12cdf73df7",
+      "size": 4194305,
+      "sha256": "343313bf8412fd11725d8b0355dc4d23e66b1fd84fbf611131e2ba8c74dafaaf"
+    },
+    "paused_bytes": 1048576,
+    "partial_sha256": "4e29ad18ab9f42d7c233500771a39d7c852b200baf328fd00fbbe3fecea1eb56",
+    "bytecode_checked_modules": [
+      "operations",
+      "resumable_copy",
+      "transfer_store"
+    ],
+    "status": "blocked",
+    "error": "Source changed since pause",
+    "published_target": false,
+    "partial_unchanged": true,
+    "latest_provider_version_unchanged": true,
+    "successful_history_count": 3
+  },
+  "display_issue": "The blocked job card displayed 0% and 0 B after the rejected resume, even though the 1 MiB staging data remained with identical SHA-256. The paused card displayed 25%.",
+  "windows_ui_automation": {
+    "pre-second": [
+      "Copy · QA-Fresh-OneDrive.bin · Completed · 100% · 47.9 KiB / 47.9 KiB",
+      "Transfers · 1 completed"
+    ],
+    "pre-third": [
+      "Copy · QA-Fresh-OneDrive.bin · Completed · 100% · 47.9 KiB / 47.9 KiB",
+      "Transfers · 2 completed"
+    ],
+    "chain": [
+      "Copy · QA-Fresh-OneDrive.bin · Completed · 100% · 47.9 KiB / 47.9 KiB",
+      "Transfers · 3 completed"
+    ],
+    "paused-valid": [
+      "Copy · QA-Version-Restart.bin · Paused – saved · 25% · 1.0 MiB / 4.0 MiB"
+    ],
+    "mutation-valid": [
+      "Copy · QA-Version-Restart.bin · Stopped – error · open details · 0% · 0 B / 4.0 MiB"
+    ]
+  },
+  "screenshot": {
+    "path": "../../../build/qa-onedrive-fresh-91be0e3/mutation-valid.png",
+    "sha256": "a63b99aad9647c130f40658b04ceae3ae2be23dbff51e073e3cf70292f91f8c6"
+  },
+  "cleanup": {
+    "provider_fixture_removed": true,
+    "original_config_unchanged": true,
+    "isolated_exe_exited": true
+  }
+}
