@@ -1488,6 +1488,8 @@ class MainWindow(QMainWindow):
         self.history_operations = {}
         self.history_list.viewport().installEventFilter(self)
         self.history_list.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.history_list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.history_list.itemActivated.connect(self.open_history_item_details)
         self.history_list.setSpacing(8)
         self.history_list.setFlow(QListWidget.LeftToRight)
         self.history_list.setWrapping(False)
@@ -2724,9 +2726,23 @@ class MainWindow(QMainWindow):
         self.history_list.horizontalScrollBar().setValue(position)
         QTimer.singleShot(0, self.load_history_previews)
 
+    def open_history_item_details(self, item):
+        self.load_history_previews()
+        if card := self.history_list.itemWidget(item):
+            card.show_info()
+
     def eventFilter(self, watched, event):
-        if hasattr(self, 'history_list') and watched is self.history_list.viewport() and event.type() in (QEvent.Resize, QEvent.Show):
-            QTimer.singleShot(0, self.load_history_previews)
+        if hasattr(self, 'history_list'):
+            viewport = self.history_list.viewport()
+            if watched is viewport and event.type() in (QEvent.Resize, QEvent.Show):
+                QTimer.singleShot(0, self.load_history_previews)
+            elif event.type() == QEvent.FocusIn and isinstance(watched, QPushButton) and viewport.isAncestorOf(watched):
+                bounds = watched.rect().translated(watched.mapTo(viewport, QPoint()))
+                for start, end, extent, scrollbar in (
+                        (bounds.left(), bounds.right(), viewport.width(), self.history_list.horizontalScrollBar()),
+                        (bounds.top(), bounds.bottom(), viewport.height(), self.history_list.verticalScrollBar())):
+                    if start < 0 or end >= extent:
+                        scrollbar.setValue(scrollbar.value() + (start if start < 0 else end - extent + 1))
         return super().eventFilter(watched, event)
 
     def load_history_previews(self, *args):
@@ -2758,6 +2774,8 @@ class MainWindow(QMainWindow):
                     if operation is None:
                         continue
                     card = HistoryCard(self, operation)
+                    for button in card.findChildren(QPushButton):
+                        button.installEventFilter(self)
                     self.history_list.setItemWidget(item, card)
                     self.history_cards[row] = card
                 self.history_cards[row].request_preview()

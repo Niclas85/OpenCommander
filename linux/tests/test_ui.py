@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import Qt, QUrl, QMimeData, QPointF, QEvent
+from PySide6.QtCore import Qt, QUrl, QMimeData, QPoint, QPointF, QEvent
 from PySide6.QtGui import QDropEvent
 from PySide6.QtTest import QTest, QSignalSpy
 from PySide6.QtWidgets import QApplication, QScrollArea
@@ -1469,6 +1469,51 @@ def test_history_details_thumbnail_and_individual_undo(window, app):
     assert image_path.exists()
     assert (right.directory / 'Grüße.txt').exists()
     assert window.history_list.count() == 1
+
+
+def test_compact_history_reveals_focused_control_and_opens_selected_details(window, app):
+    left, right = (pane.directory for pane in window.panes)
+    first = left / 'Grüße.txt'
+    second = left / 'Second.txt'
+    second.write_text('Second operation', encoding='utf-8')
+    for path in (first, second):
+        window.engine.transfer([path], right)
+    window.resize(1230, 750)
+    window.history_dock.show()
+    window.reload_history()
+    window.resizeDocks([window.history_dock], [150], Qt.Vertical)
+    view = window.history_list
+    wait(app, lambda: bool(window.history_cards) and view.verticalScrollBar().maximum() > 0)
+    view.setCurrentRow(1)
+    view.scrollToItem(view.currentItem())
+    window.load_history_previews()
+    card = view.itemWidget(view.currentItem())
+    assert card is not None
+    button = card.info_button
+    viewport = view.viewport()
+
+    def button_visible():
+        bounds = button.rect().translated(button.mapTo(viewport, QPoint()))
+        return viewport.rect().contains(bounds)
+
+    window.activateWindow()
+    view.setFocus()
+    wait(app, view.hasFocus)
+    view.verticalScrollBar().setValue(0)
+    assert not button_visible()
+    button.setFocus(Qt.TabFocusReason)
+    wait(app, button_visible)
+    assert view.verticalScrollBar().value() > 0
+
+    view.setFocus()
+    QTest.keyClick(view, Qt.Key_Return)
+    wait(app, lambda: getattr(card, 'info_dialog', None) and card.info_dialog.isVisible())
+    from PySide6.QtWidgets import QTextEdit
+    details = card.info_dialog.findChild(QTextEdit).toPlainText()
+    assert str(first) in details and str(right / first.name) in details
+    assert second.name not in details
+    card.info_dialog.close()
+    assert view.count() == 2 and all((right / path.name).is_file() for path in (first, second))
 
 
 def test_floating_history_can_undo_and_dock_again(window, app):
