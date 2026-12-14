@@ -1,0 +1,277 @@
+{
+  "case": "REG-CLOUD-17",
+  "variant": "Legacy Windows checkpoint with a completed pre-existing object",
+  "scope": "The 9d09cd3 test adapter generated a real saved Windows transfer and withheld the successful mkdir response. Resume and Undo ran unmodified Windows executables.",
+  "baseline": {
+    "package": {
+      "commit": "273bfd4",
+      "files": 683,
+      "zip_sha256": "a86e5f564415fc4dded3a11eabc650dec4286d93f8fdbb4b496cb4a50836ea5e",
+      "zip_bytes": 115535403,
+      "exe_sha256": "e30c25885491f9e1214b397b1aa0d28cf9d3ad80a71c5bb1d78dfe63fcb679bf",
+      "manifest_sha256": "4b8169b2b395be3bb572b1f5bdd1900e88b5464616f9feb60b35e8948a6e72d1"
+    },
+    "adapter": {
+      "commit": "9d09cd3-mkdir-adapter",
+      "files": 683,
+      "zip_sha256": "d3fee1a67dd9acee90a76549094b10c87bbad99ed99b66afe143bd57e8f92f9c",
+      "zip_bytes": 115531848,
+      "exe_sha256": "8d027489542721e20d4762cc9bb38dd331f82211dd7bb6c34eb8387f0c2b3bbc",
+      "manifest_sha256": "f33694b105cd3c5c68d9c335c85655ace45a6b947d431d53ac9663f01ed1c04b"
+    },
+    "legacy_confirmed_file": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARTg",
+      "sha256": "da0877a05cde21114c10abd8a908bd3c7ef70bda30552184123416084cad4238",
+      "path": ".OpenCommanderTransfer-6d14a8c813d34b629f346647c71a9635/payload/A-bestätigt-Ä.bin",
+      "complete_before_interruption": true
+    },
+    "pending_file_absent_before_interruption": true,
+    "status_at_reopen": "blocked",
+    "independent_control": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARUA",
+      "sha256": "af3a33d080160710a4f52c7e928adebd6d8e8dd0e7bab1694ab0eeb77833d333"
+    },
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "error": "Partial folder changed: payload/Leer"
+  },
+  "native_retest": {
+    "case": "REG-CLOUD-17",
+    "platform": "Windows",
+    "package": {
+      "commit": "c6804ec",
+      "files": 683,
+      "zip_sha256": "d1b4fd6b621a0e33b5b85d12e8de8c6be4ed1563b8aa69be773235347896396e",
+      "zip_bytes": 115537886,
+      "exe_sha256": "237ba5387105ce66419c6b2dfbf4460a3bf9a4e1faacc87bcf86d2af1a9f2fb3",
+      "manifest_sha256": "432aa02a707ffdaf68f3a5db8fd7a72dafada997337f0ad0f7f500633c15a9e8"
+    },
+    "provider": "dropbox",
+    "variant": "Legacy Dropbox checkpoint with one confirmed and one pending file",
+    "adapter": {
+      "commit": "9d09cd3-mkdir-adapter",
+      "files": 683,
+      "zip_sha256": "d3fee1a67dd9acee90a76549094b10c87bbad99ed99b66afe143bd57e8f92f9c",
+      "zip_bytes": 115531848,
+      "exe_sha256": "8d027489542721e20d4762cc9bb38dd331f82211dd7bb6c34eb8387f0c2b3bbc",
+      "manifest_sha256": "f33694b105cd3c5c68d9c335c85655ace45a6b947d431d53ac9663f01ed1c04b"
+    },
+    "fixture_file_count": 2,
+    "fixture_subfolder_count": 1,
+    "fixture_bytes": 786432,
+    "fixture_sha256": {
+      "A-bestätigt-Ä.bin": "0efadc96fb8c0de905adc3f08c0e20da864b8900af02e60ce5031aa303895089",
+      "Z-ausstehend-日本語.bin": "8e102adb7b1a8d06fa84ddb4768211285999a413375d4d7441d615f8bdd9c516"
+    },
+    "provider_initial_inventory": [
+      "QA-Kontrolldatei.txt"
+    ],
+    "original_sentinel": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARWw",
+      "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+      "size": 57
+    },
+    "screenshot_sha256": {
+      "held-native-drag.png": "607fe12835b900635081aed2c50817d65178d9411cb240665f73f24fe32c39dc",
+      "response-held.png": "c685b14682841238a3d6bf76033575493ad595ff6296b56c7c4a5fe695e34c45",
+      "completed-native-upload.png": "48beed509dfa69bdd3ed6cd8f1aa8cc0673af8e75a927cf4967ebc75a04356a8",
+      "undo-completed.png": "212053d5c9f5ce8cfddd6a447a86f21c115c96ca9007e65c9578c7243dc24909"
+    },
+    "real_mouse_drag_between_panes": true,
+    "job_id": "49818b69b9aa43beb8a2b5a43f0c465b",
+    "legacy_confirmed_file": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARXg",
+      "sha256": "0efadc96fb8c0de905adc3f08c0e20da864b8900af02e60ce5031aa303895089",
+      "path": ".OpenCommanderTransfer-652771404ed547d0940299454802a91d/payload/A-bestätigt-Ä.bin",
+      "complete_before_interruption": true
+    },
+    "pending_file_absent_before_interruption": true,
+    "confirmed_revisions_before": [
+      {
+        "rev": "0166296c54d812700000003966409d3",
+        "content_hash": "97a4005fe16adc786d5a117ec1cdc2fd9a36593c7ac2ae3c882e4098b8cc997e",
+        "path_lower": "/opencommander-qa-mkdir-lost-a6915de1e69148feacd3580d/.opencommandertransfer-652771404ed547d0940299454802a91d/payload/a-bestätigt-ä.bin",
+        "server_modified": "2026-12-14T11:59:15Z"
+      }
+    ],
+    "unconfirmed_directory": ".OpenCommanderTransfer-652771404ed547d0940299454802a91d/payload/Leer",
+    "provider_directory_id": "id:J1oNGf9ZC-8AAAAAAAARXw",
+    "independent_control": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARYA",
+      "sha256": "af3a33d080160710a4f52c7e928adebd6d8e8dd0e7bab1694ab0eeb77833d333"
+    },
+    "no_public_target_before_restart": true,
+    "no_history_before_restart": true,
+    "status_at_reopen": "paused",
+    "native_upload_process_files": [
+      "Z-ausstehend-日本語.bin"
+    ],
+    "seconds_to_receipt": 93.36,
+    "completed_history_id": "0efa28de8fd74f56a24375b4a8f86019",
+    "provider_sync_unverified": false,
+    "provider_after_upload_inventory": [
+      ".OpenCommanderMkdir-6f6e635ac3c24a0ba29a6d8a58a6da42",
+      "D1-Ordner-Übertragung",
+      "QA-Kontrolldatei.txt",
+      ".OpenCommanderMkdir-6f6e635ac3c24a0ba29a6d8a58a6da42/QA-Kontrolle-im-unbestätigten-Ordner.txt",
+      "D1-Ordner-Übertragung/A-bestätigt-Ä.bin",
+      "D1-Ordner-Übertragung/Leer",
+      "D1-Ordner-Übertragung/Z-ausstehend-日本語.bin"
+    ],
+    "provider_upload_ids": {
+      "A-bestätigt-Ä.bin": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAARXg",
+        "size": 258048
+      },
+      "Z-ausstehend-日本語.bin": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAARYg",
+        "size": 528384
+      }
+    },
+    "confirmed_file_id_preserved": true,
+    "unexpected_roots_after_upload": [
+      ".OpenCommanderMkdir-6f6e635ac3c24a0ba29a6d8a58a6da42"
+    ],
+    "unconfirmed_directory_after_resume": ".OpenCommanderMkdir-6f6e635ac3c24a0ba29a6d8a58a6da42",
+    "unconfirmed_in_history": true,
+    "confirmed_revisions_after_resume": [
+      {
+        "rev": "0166296c86839e900000003966409d3",
+        "content_hash": "97a4005fe16adc786d5a117ec1cdc2fd9a36593c7ac2ae3c882e4098b8cc997e",
+        "path_lower": "/opencommander-qa-mkdir-lost-a6915de1e69148feacd3580d/d1-ordner-übertragung/a-bestätigt-ä.bin",
+        "server_modified": "2026-12-14T12:00:07Z"
+      },
+      {
+        "rev": "0166296c54d812700000003966409d3",
+        "content_hash": "97a4005fe16adc786d5a117ec1cdc2fd9a36593c7ac2ae3c882e4098b8cc997e",
+        "path_lower": "/opencommander-qa-mkdir-lost-a6915de1e69148feacd3580d/.opencommandertransfer-652771404ed547d0940299454802a91d/payload/a-bestätigt-ä.bin",
+        "server_modified": "2026-12-14T11:59:15Z"
+      }
+    ],
+    "pending_file_initial_revisions": [
+      {
+        "rev": "0166296c86839eb00000003966409d3",
+        "content_hash": "62b60d598954dd21d5622aab911a06f47f505bb4ab5d08da1e8602427710423a",
+        "path_lower": "/opencommander-qa-mkdir-lost-a6915de1e69148feacd3580d/d1-ordner-übertragung/z-ausstehend-日本語.bin",
+        "server_modified": "2026-12-14T12:00:07Z"
+      },
+      {
+        "rev": "0166296c7fc959900000003966409d3",
+        "content_hash": "62b60d598954dd21d5622aab911a06f47f505bb4ab5d08da1e8602427710423a",
+        "path_lower": "/opencommander-qa-mkdir-lost-a6915de1e69148feacd3580d/.opencommandertransfer-652771404ed547d0940299454802a91d/payload/z-ausstehend-日本語.bin",
+        "server_modified": "2026-12-14T12:00:00Z"
+      }
+    ],
+    "provider_downloaded_sha256": {
+      "A-bestätigt-Ä.bin": "0efadc96fb8c0de905adc3f08c0e20da864b8900af02e60ce5031aa303895089",
+      "Z-ausstehend-日本語.bin": "8e102adb7b1a8d06fa84ddb4768211285999a413375d4d7441d615f8bdd9c516"
+    },
+    "provider_after_undo_inventory": [
+      ".OpenCommanderMkdir-6f6e635ac3c24a0ba29a6d8a58a6da42",
+      ".OpenCommanderUndo-255e2c7f8a574115bc2840ccbfe00713",
+      "QA-Kontrolldatei.txt",
+      ".OpenCommanderMkdir-6f6e635ac3c24a0ba29a6d8a58a6da42/QA-Kontrolle-im-unbestätigten-Ordner.txt",
+      ".OpenCommanderUndo-255e2c7f8a574115bc2840ccbfe00713/D1-Ordner-Übertragung",
+      ".OpenCommanderUndo-255e2c7f8a574115bc2840ccbfe00713/D1-Ordner-Übertragung/A-bestätigt-Ä.bin",
+      ".OpenCommanderUndo-255e2c7f8a574115bc2840ccbfe00713/D1-Ordner-Übertragung/Leer",
+      ".OpenCommanderUndo-255e2c7f8a574115bc2840ccbfe00713/D1-Ordner-Übertragung/Z-ausstehend-日本語.bin"
+    ],
+    "provider_recovery_ids": {
+      "A-bestätigt-Ä.bin": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAARXg",
+        "size": 258048
+      },
+      "Z-ausstehend-日本語.bin": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAARYg",
+        "size": 528384
+      }
+    },
+    "provider_recovered_sha256": {
+      "A-bestätigt-Ä.bin": "0efadc96fb8c0de905adc3f08c0e20da864b8900af02e60ce5031aa303895089",
+      "Z-ausstehend-日本語.bin": "8e102adb7b1a8d06fa84ddb4768211285999a413375d4d7441d615f8bdd9c516"
+    },
+    "provider_recovery_names": [
+      ".OpenCommanderUndo-255e2c7f8a574115bc2840ccbfe00713"
+    ],
+    "unexpected_roots_after_undo": [
+      ".OpenCommanderMkdir-6f6e635ac3c24a0ba29a6d8a58a6da42"
+    ],
+    "sentinel_after_undo": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARWw",
+      "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+      "size": 57
+    },
+    "source_unchanged": true,
+    "unconfirmed_directory_after_undo": ".OpenCommanderMkdir-6f6e635ac3c24a0ba29a6d8a58a6da42",
+    "independent_control_preserved": true,
+    "confirmed_revisions_after_undo": [
+      {
+        "rev": "0166296cc36a69500000003966409d3",
+        "content_hash": "97a4005fe16adc786d5a117ec1cdc2fd9a36593c7ac2ae3c882e4098b8cc997e",
+        "path_lower": "/opencommander-qa-mkdir-lost-a6915de1e69148feacd3580d/.opencommanderundo-255e2c7f8a574115bc2840ccbfe00713/d1-ordner-übertragung/a-bestätigt-ä.bin",
+        "server_modified": "2026-12-14T12:01:11Z"
+      },
+      {
+        "rev": "0166296c86839e900000003966409d3",
+        "content_hash": "97a4005fe16adc786d5a117ec1cdc2fd9a36593c7ac2ae3c882e4098b8cc997e",
+        "path_lower": "/opencommander-qa-mkdir-lost-a6915de1e69148feacd3580d/d1-ordner-übertragung/a-bestätigt-ä.bin",
+        "server_modified": "2026-12-14T12:00:07Z"
+      },
+      {
+        "rev": "0166296c54d812700000003966409d3",
+        "content_hash": "97a4005fe16adc786d5a117ec1cdc2fd9a36593c7ac2ae3c882e4098b8cc997e",
+        "path_lower": "/opencommander-qa-mkdir-lost-a6915de1e69148feacd3580d/.opencommandertransfer-652771404ed547d0940299454802a91d/payload/a-bestätigt-ä.bin",
+        "server_modified": "2026-12-14T11:59:15Z"
+      }
+    ],
+    "pending_file_revisions_after_undo": [
+      {
+        "rev": "0166296cc36a69700000003966409d3",
+        "content_hash": "62b60d598954dd21d5622aab911a06f47f505bb4ab5d08da1e8602427710423a",
+        "path_lower": "/opencommander-qa-mkdir-lost-a6915de1e69148feacd3580d/.opencommanderundo-255e2c7f8a574115bc2840ccbfe00713/d1-ordner-übertragung/z-ausstehend-日本語.bin",
+        "server_modified": "2026-12-14T12:01:11Z"
+      },
+      {
+        "rev": "0166296c86839eb00000003966409d3",
+        "content_hash": "62b60d598954dd21d5622aab911a06f47f505bb4ab5d08da1e8602427710423a",
+        "path_lower": "/opencommander-qa-mkdir-lost-a6915de1e69148feacd3580d/d1-ordner-übertragung/z-ausstehend-日本語.bin",
+        "server_modified": "2026-12-14T12:00:07Z"
+      },
+      {
+        "rev": "0166296c7fc959900000003966409d3",
+        "content_hash": "62b60d598954dd21d5622aab911a06f47f505bb4ab5d08da1e8602427710423a",
+        "path_lower": "/opencommander-qa-mkdir-lost-a6915de1e69148feacd3580d/.opencommandertransfer-652771404ed547d0940299454802a91d/payload/z-ausstehend-日本語.bin",
+        "server_modified": "2026-12-14T12:00:00Z"
+      }
+    ],
+    "variant_passed": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true
+  },
+  "screenshots": {
+    "response-held": {
+      "file": "reg-cloud-17-windows-legacy-dropbox-c6804ec-response-held.png",
+      "sha256": "d152a95b57dce328481980f6d846363d56cb320c0ba7bd8c0302ddc95cc60c0b"
+    },
+    "undo-completed": {
+      "file": "reg-cloud-17-windows-legacy-dropbox-c6804ec-undo-completed.png",
+      "sha256": "6b40d01cb27ef17d24c3934f78c6a9178bd65339ce181b00c198efa9d1681b09"
+    }
+  },
+  "observation": "The packaged GUI process and its child processes were observed during resume for rclone copyurl. Only the previously absent fixture file triggered an upload. Dropbox revision histories spanning folder moves independently confirmed unchanged content alongside retained IDs.",
+  "revision_endpoint": "https://docs.dropboxapi.com/dropbox-api/api-reference/user-endpoints/files/list-revisions",
+  "windows_focused": {
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux_resumable": {
+    "tests": 98,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 34
+  },
+  "harness_note": "The initial post-fix probe incorrectly expected version IDs to be unchanged after folder publication. The final retest used child-process observation and the revision history to distinguish a new upload from a folder move."
+}
