@@ -481,6 +481,202 @@ def onedrive_copy_input(engine, job, index, relative, source, saved):
     return cache, lambda: check_version(version)
 
 
+
+def dropbox_upload_destination(engine, job, index, target, saved):
+    """Resolve only private staging inside the transfer's saved Dropbox mount."""
+    root = job['roots'][index]
+    if os.name != 'nt' or root['status'] != 'copying' or not any(
+            item['kind'] == 'dropbox' for item in job['profiles']):
+        return None
+    from .provider_mounts import rclone_mount, mount_namespace_path
+    mount = rclone_mount(target)
+    if mount is None or not target.is_relative_to(native_path(staging_for(job, root)) / 'payload'):
+        return None
+    if not saved.get('dropbox_upload') and exists(target):
+        # Preserve older transfers that already have mount-written staging.
+        return None
+
+    from .cloud_trash import _drive_history_main
+    from .external_cloud import profile_at_path
+    from .cloud_binding import require_profile_generation
+
+    main = _drive_history_main(engine)
+    match = profile_at_path(main, target, {'dropbox'})
+    if not match or match[0].get('external') or not match[1]:
+        return None
+    profile, relative = match
+    required = next((item for item in job['profiles'] if item['id'] == profile['id']), None)
+    if (required is None or mount[0] != mount_namespace_path(required['root'])
+            or required['remote_directory'] != profile.get('remote_directory', '')):
+        raise SafetyError('Gespeicherte Dropbox-Verbindung wurde geändert / Saved Dropbox connection changed')
+    require_profile_generation(main, profile, required)
+    return main, profile, relative
+
+
+def send_dropbox_upload(engine, inp, source, modified, size, remote, config):
+    """Stream an open source file to rclone with its original Last-Modified header."""
+    from email.utils import formatdate
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from secrets import token_urlsafe
+    import subprocess
+    from threading import Thread
+    from .cloud_trash import _environment
+    from .rclone_runtime import binary
+
+    backend = binary()
+    if not backend:
+        raise SafetyError('Dropbox-Backend fehlt / Dropbox backend is unavailable')
+    route = '/' + token_urlsafe(32)
+    sent = 0
+    upload_requested = False
+
+    class UploadSource(BaseHTTPRequestHandler):
+        def do_GET(self):
+            nonlocal sent, upload_requested
+            if self.path != route or upload_requested:
+                self.send_error(404)
+                return
+            upload_requested = True
+            try:
+                self.connection.settimeout(25)
+                self.send_response(200)
+                self.send_header('Content-Length', str(size))
+                self.send_header('Last-Modified', formatdate(modified, usegmt=True))
+                self.send_header('Connection', 'close')
+                self.end_headers()
+                while sent < size:
+                    engine.check_cancel()
+                    block = inp.read(min(1024 * 1024, size - sent))
+                    if not block:
+                        break
+                    self.wfile.write(block)
+                    sent += len(block)
+            except (OSError, Cancelled):
+                pass  # The client receives a short response. No public path is written.
+
+        def log_message(self, *_):
+            pass
+
+    inp.seek(0)
+    with HTTPServer(('127.0.0.1', 0), UploadSource) as server:
+        url = f'http://127.0.0.1:{server.server_port}{route}'
+        environment = _environment()
+        bypass = environment.get('NO_PROXY', environment.pop('no_proxy', ''))
+        environment['NO_PROXY'] = ','.join(filter(None, (bypass, '127.0.0.1')))
+        command = [backend, '--config', str(config), 'copyurl', '--no-clobber',
+                   '--contimeout', '10s', '--timeout', '20s', '--retries', '1', '--low-level-retries', '1',
+                   '--', url, remote]
+        worker = Thread(target=server.serve_forever, kwargs={'poll_interval': .1}, daemon=True)
+        worker.start()
+        previous = engine.bytes_done
+        try:
+            with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL, env=environment) as process:
+                try:
+                    while process.poll() is None:
+                        engine.check_cancel()
+                        engine.bytes_done = previous + sent
+                        engine.progress(engine.bytes_done, source.name)
+                        engine.report_transfer('uploading' if sent == size else 'copying', source.name)
+                        engine.cancel.wait(.1)
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+                        process.wait()
+            engine.check_cancel()
+        finally:
+            server.shutdown()
+            worker.join()
+        engine.bytes_done = previous + sent
+
+
+def upload_dropbox_staging(engine, job, index, relative, source, target, info, saved, destination, onedrive_cache):
+    """Persist the expected bytes before uploading and confirm them at Dropbox."""
+    import configparser
+    from datetime import datetime
+    from tempfile import TemporaryDirectory
+    from .cloud_trash import _identity, _read_section, mounted_move_file_receipt
+    from .external_cloud import config_for, remote_for
+    from .online_ui import private_config
+    from .windows_mounts import settle
+    from .windows_native import file_change_time
+
+    main, profile, remote_path = destination
+    config = config_for(main, profile)
+    section = _read_section(config, profile)
+    binding = _identity(config, profile, snapshot=section)
+    modified = info.st_mtime_ns // 1_000_000_000
+    mismatch = 'Dropbox-Zwischenstand nicht bestätigt. Erneut fortsetzen. / Dropbox staging not confirmed. Resume to retry.'
+    check_destination_identity(job)
+    check_dropbox_destination(engine, job)
+    identity = [info.st_dev, info.st_ino, info.st_birthtime_ns, stat.S_IFMT(info.st_mode)]
+    read_path = onedrive_cache[0] if onedrive_cache else source
+    with os.fdopen(open_regular(read_path, os.O_RDONLY), 'rb') as inp:
+        opened = os.fstat(inp.fileno())
+        opened_identity = [opened.st_dev, opened.st_ino, opened.st_birthtime_ns, stat.S_IFMT(opened.st_mode)]
+        check_change_time = not onedrive_cache and ('ntfs_source_change_time' in saved or any(
+            Path(guard['path']) == Path(job['roots'][index]['source'])
+            and (guard.get('mount') or {}).get('filesystem', '').casefold() == 'ntfs'
+            for guard in job['guards']))
+        changed = file_change_time(inp.fileno()) if check_change_time else None
+        if ((not onedrive_cache and (signature(opened) != signature(info) or opened_identity != identity))
+                or source_identity(source) != identity or saved.get('ntfs_source_change_time', changed) != changed):
+            raise SourceChangedSincePause(source)
+        payload = hashlib.sha256()
+        dropbox = hashlib.sha256()
+        while block := inp.read(4 * 1024 * 1024):
+            engine.check_cancel()
+            payload.update(block)
+            dropbox.update(hashlib.sha256(block).digest())
+        if inp.tell() != info.st_size or (check_change_time and file_change_time(inp.fileno()) != changed):
+            raise SourceChangedSincePause(source)
+        expected = dict(identity=binding, sha256=payload.hexdigest(), checksum=dropbox.hexdigest())
+        if onedrive_cache and expected['sha256'] != saved['onedrive_download']['sha256']:
+            raise SafetyError('OneDrive-Download-Zwischenstand geändert / OneDrive download cache changed')
+        intent = saved.get('dropbox_upload')
+        if intent is not None and intent != expected:
+            raise SourceChangedSincePause(source)
+        receipt = mounted_move_file_receipt(main, target, engine.cancel, identity=binding)
+        if receipt is not None and intent is None:
+            raise SafetyError(mismatch)
+        if receipt is None:
+            saved['dropbox_upload'] = expected
+            if check_change_time:
+                saved['ntfs_source_change_time'] = changed
+            engine.transfers.checkpoint(job['id'], index, relative, saved)
+            with TemporaryDirectory(prefix='dropbox-upload-', dir=engine.state_dir) as directory:
+                snapshot = private_config(directory)
+                settings = configparser.ConfigParser(interpolation=None)
+                settings[profile['id']] = section
+                with snapshot.open('w', encoding='utf-8') as stream:
+                    settings.write(stream)
+                engine.check_cancel()
+                send_dropbox_upload(engine, inp, source, modified, info.st_size,
+                                    remote_for(profile, remote_path), snapshot)
+            receipt = mounted_move_file_receipt(main, target, engine.cancel, identity=binding)
+        else:
+            engine.bytes_done += info.st_size
+            engine.transfer_metrics['bytes_resumed'] += info.st_size
+        if (signature(source.lstat()) != signature(info) or source_identity(source) != identity
+                or (check_change_time and file_change_time(inp.fileno()) != changed)):
+            raise SourceChangedSincePause(source)
+    if onedrive_cache:
+        onedrive_cache[1]()
+    if receipt is None or receipt['checksum'] != expected['checksum'] or receipt['version'][2] != info.st_size:
+        raise SafetyError(mismatch)
+    reported_time = receipt['version'][3]
+    try:
+        observed = datetime.fromisoformat(reported_time.replace('Z', '+00:00'))
+        if observed.tzinfo is None or abs(observed.timestamp() - modified) > 1:
+            raise ValueError()
+    except (AttributeError, OverflowError, ValueError):
+        raise SafetyError('Dropbox-Änderungszeit nicht bestätigt / Dropbox modification time could not be verified') from None
+    settle(target)
+    verify_written_copy(engine, source, target, expected['sha256'], info.st_size)
+    engine.copy_metadata(source, target)
+    return expected['sha256']
+
+
 def copy_file(engine, source, target):
     store = engine.transfers
     job, index, origin = engine.resuming_copy
@@ -524,6 +720,8 @@ def copy_file(engine, source, target):
             saved['windows_streams'] = streams
             store.checkpoint(job['id'], index, relative, saved)
         streams = saved['windows_streams']
+    dropbox_destination = (dropbox_upload_destination(engine, job, index, target, saved)
+                           if windows_data and stat.S_ISREG(info.st_mode) and not (streams or credited) else None)
     onedrive_cache = (onedrive_copy_input(engine, job, index, relative, source, saved)
                       if stat.S_ISREG(info.st_mode) and not (windows_data and streams) else None)
     if stat.S_ISLNK(info.st_mode):
@@ -570,6 +768,9 @@ def copy_file(engine, source, target):
                 verify_smb_identity(target, saved)
             verify_saved_file(engine, target, info.st_size, saved['digest'])
             verify_read_source(engine, source, saved['digest'])
+        elif dropbox_destination is not None:
+            saved['digest'] = upload_dropbox_staging(engine, job, index, relative, source, target,
+                                                    info, saved, dropbox_destination, onedrive_cache)
         else:
             digest = hashlib.sha256()
             offset = 0

@@ -498,6 +498,39 @@ def test_replace_and_undo_keep_the_existing_windows_name(fixture, queued):
     assert new.read_bytes() == b'replacement'
 
 
+@pytest.mark.parametrize('payload', [b'', b'Dropbox contents'])
+def test_dropbox_upload_passes_original_time_to_rclone(fixture, monkeypatch, tmp_path, payload):
+    from io import BytesIO
+    import subprocess
+    import sys
+
+    from opencommander import rclone_runtime
+    from opencommander.resumable_copy import send_dropbox_upload
+
+    engine, source, _ = fixture
+    real_popen = subprocess.Popen
+    expected = tmp_path / 'received'
+    monkeypatch.setattr(rclone_runtime, 'binary', lambda: 'rclone')
+
+    def consume(command, **kwargs):
+        assert command[:5] == ['rclone', '--config', str(tmp_path / 'test.conf'), 'copyurl', '--no-clobber']
+        url, remote = command[-2:]
+        assert url.startswith('http://127.0.0.1:') and remote == 'dropbox:private/payload'
+        child = (
+            'import pathlib, sys, urllib.request; '
+            'response = urllib.request.urlopen(sys.argv[1]); '
+            'assert response.headers["Last-Modified"] == "Thu, 08 Oct 2026 11:12:13 GMT"; '
+            'pathlib.Path(sys.argv[2]).write_bytes(response.read())'
+        )
+        return real_popen([sys.executable, '-c', child, url, str(expected)], **kwargs)
+
+    monkeypatch.setattr(subprocess, 'Popen', consume)
+    send_dropbox_upload(engine, BytesIO(payload), source / 'sample.bin', 1791457933,
+                        len(payload), 'dropbox:private/payload', tmp_path / 'test.conf')
+    assert expected.read_bytes() == payload
+    assert engine.bytes_done == len(payload)
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows direct Dropbox destination')
 @pytest.mark.parametrize('cancel_transfer', [False, True])
 def test_saved_dropbox_target_checks_directory_before_resuming_or_discarding(fixture, monkeypatch, cancel_transfer):
