@@ -5296,6 +5296,28 @@ def test_history_translates_saved_undo_conflict_without_rewriting_it():
     assert describe(dict(records=[], undo_error={'code': [], 'path': 'unknown'})) == ''
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows history card')
+@pytest.mark.parametrize('language, message', [
+    ('de', 'Rückgängig gestoppt. Die Zieldatei wurde geändert oder konnte nicht geprüft werden.'),
+    ('en', 'Undo stopped. The destination changed or could not be verified.'),
+])
+def test_windows_history_card_exposes_saved_destination_conflict(window, language, message):
+    from PySide6.QtWidgets import QLabel
+    from opencommander.history_ui import HistoryCard
+
+    window.language = language
+    details = dict(code='destination_changed', path=str(window.panes[1].directory / 'QA.txt'))
+    operation = dict(id='qa', label='copy', time=0, records=[], undo_error=details)
+    card = HistoryCard(window, operation)
+    try:
+        status = card.findChild(QLabel, 'historyStatus')
+        assert message in status.text() and status.wordWrap()
+        assert details['path'] not in status.text()
+        assert details['path'] in card.details.toPlainText() and card.details.isHidden()
+    finally:
+        card.close()
+
+
 def test_help_is_nonmodal_reused_and_links_to_offline_chapter(window, app, monkeypatch):
     from opencommander import help_ui
     opened = []

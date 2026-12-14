@@ -118,12 +118,15 @@ class HistoryCard(QWidget):
         partial = operation.get('error') or any(r.get('reverted') for r in records)
         status = ('Teilweise abgeschlossen / Rücknahme offen' if de else 'Partial completion / undo pending') if partial else ('Gespeichert · Rücknahme wird geprüft' if de else 'Saved · undo requires verification')
         undo_error = operation.get('undo_error')
-        if describe_undo_conflict(undo_error, de):
+        conflict_message = describe_undo_conflict(undo_error, de)
+        if conflict_message:
             if undo_error['code'] == 'cancelled':
                 status = 'Rückgängig abgebrochen' if de else 'Undo cancelled'
             elif undo_error['code'] == 'provider_mount_unavailable':
                 status = ('Rückgängig gestoppt · Online-Ort erneut verbinden' if de else
                           'Undo stopped · Reconnect online location')
+            elif os.name == 'nt':
+                status = conflict_message.partition('\n')[0]
             else:
                 status = 'Rückgängig gestoppt' if de else 'Undo stopped'
         if operation['label'] == 'provider_trash':
@@ -141,6 +144,8 @@ class HistoryCard(QWidget):
         if operation.get('undone'):
             status = 'Rückgängig gemacht' if de else 'Undone'
         state = QLabel(f'{len(records)} ' + (('Eintrag' if len(records) == 1 else 'Einträge') if de else ('entry' if len(records) == 1 else 'entries')) + ' · ' + status)
+        state.setObjectName('historyStatus')
+        state.setTextFormat(Qt.PlainText)
         state.setWordWrap(True)
         layout.addWidget(state)
         if operation.get('upload_failed'):
