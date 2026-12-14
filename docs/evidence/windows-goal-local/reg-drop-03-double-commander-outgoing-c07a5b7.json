@@ -1,0 +1,123 @@
+{
+  "case": "REG-DROP-03",
+  "scope": "Three native Windows mouse gestures from OpenCommander c07a5b7 to the verified portable Double Commander 1.2.12, in separate isolated sessions. Each drop was on a visible folder row and was confirmed in Double Commander.",
+  "tests": [
+    {
+      "case": "REG-DROP-03",
+      "commit": "c07a5b7",
+      "exe_sha256": "937f7becdf6835c279fd3e3bccc8b0141e03fbc91b84466011aaf8f9dc4f1051",
+      "double_commander_binary_sha256": "97c2579090ddd6bbdf0194fca8feda443ba7c102f23ce11f16f5b561c164bddc",
+      "local_folders_only": true,
+      "gestures": [
+        "OC-single"
+      ],
+      "opencommander_source": {
+        "OC-Folder": null,
+        "OC-Multi A.txt": "e4ae3549697d9447b159f84bc3604056e8a7e3389b2909a93d132bdc62120436",
+        "OC-Multi B.txt": "c0c8f3c147f6e7aa59258ef444492c0079d25f2a7b84d2a8230900ea68b5309f",
+        "OC-Single.txt": "528495784177bef097e0623bf2619a7211ddc92f8caecaeb27aa5898badfc6be",
+        "OC-Unselected.txt": "c0211906c1889f07c2a8bbf2a9e014a1251dd769cd35dc29e39ef75a57b1cb6b",
+        "OC-Folder/Empty": null,
+        "OC-Folder/Nested.txt": "40ff03a226fb992d526d578fb014e2422cb9a7ce65ab79bd8539519e1b186a81"
+      },
+      "double_commander_source": {
+        "Double Commander-Folder": null,
+        "Double Commander-Multi A.txt": "c2387e66c5f9a2d77a27f712e81354fff23137598cd8444504190d64c4ecec67",
+        "Double Commander-Multi B.txt": "7e4023d7e7d49f4e5b856d5d5065f70c3af28c4f4361c534f6870cb35108f3af",
+        "Double Commander-Single.txt": "63a0ec5a86b510efc8b6c17748cb68c4b4b65144283f9174e3efdccda82f0732",
+        "Double Commander-Unselected.txt": "f965a86f1ef36943cccfc4d04da3a751e8ef5230beae0c30704d4b4bbbd38128",
+        "Double Commander-Folder/Empty": null,
+        "Double Commander-Folder/Nested.txt": "6c15f1ecd7c0b74c3c49656bc7cedc3ee833cf81c9696d8e86514871ab7b365a"
+      },
+      "opencommander_destination": {},
+      "double_commander_destination": {
+        "Drop Here": null,
+        "Drop Here/OC-Single.txt": "528495784177bef097e0623bf2619a7211ddc92f8caecaeb27aa5898badfc6be"
+      },
+      "unselected_files_absent_at_targets": true,
+      "cleanup": {
+        "OpenCommander": 0,
+        "Double Commander": 0
+      }
+    },
+    {
+      "case": "REG-DROP-03",
+      "commit": "c07a5b7",
+      "exe_sha256": "937f7becdf6835c279fd3e3bccc8b0141e03fbc91b84466011aaf8f9dc4f1051",
+      "double_commander_binary_sha256": "97c2579090ddd6bbdf0194fca8feda443ba7c102f23ce11f16f5b561c164bddc",
+      "local_folders_only": true,
+      "gestures": [
+        "OC-folder"
+      ],
+      "opencommander_source": {
+        "OC-Folder": null,
+        "OC-Multi A.txt": "e4ae3549697d9447b159f84bc3604056e8a7e3389b2909a93d132bdc62120436",
+        "OC-Multi B.txt": "c0c8f3c147f6e7aa59258ef444492c0079d25f2a7b84d2a8230900ea68b5309f",
+        "OC-Single.txt": "528495784177bef097e0623bf2619a7211ddc92f8caecaeb27aa5898badfc6be",
+        "OC-Unselected.txt": "c0211906c1889f07c2a8bbf2a9e014a1251dd769cd35dc29e39ef75a57b1cb6b",
+        "OC-Folder/Empty": null,
+        "OC-Folder/Nested.txt": "40ff03a226fb992d526d578fb014e2422cb9a7ce65ab79bd8539519e1b186a81"
+      },
+      "double_commander_source": {
+        "Double Commander-Folder": null,
+        "Double Commander-Multi A.txt": "c2387e66c5f9a2d77a27f712e81354fff23137598cd8444504190d64c4ecec67",
+        "Double Commander-Multi B.txt": "7e4023d7e7d49f4e5b856d5d5065f70c3af28c4f4361c534f6870cb35108f3af",
+        "Double Commander-Single.txt": "63a0ec5a86b510efc8b6c17748cb68c4b4b65144283f9174e3efdccda82f0732",
+        "Double Commander-Unselected.txt": "f965a86f1ef36943cccfc4d04da3a751e8ef5230beae0c30704d4b4bbbd38128",
+        "Double Commander-Folder/Empty": null,
+        "Double Commander-Folder/Nested.txt": "6c15f1ecd7c0b74c3c49656bc7cedc3ee833cf81c9696d8e86514871ab7b365a"
+      },
+      "opencommander_destination": {},
+      "double_commander_destination": {
+        "Drop Here": null,
+        "Drop Here/OC-Folder": null,
+        "Drop Here/OC-Folder/Empty": null,
+        "Drop Here/OC-Folder/Nested.txt": "40ff03a226fb992d526d578fb014e2422cb9a7ce65ab79bd8539519e1b186a81"
+      },
+      "unselected_files_absent_at_targets": true,
+      "cleanup": {
+        "OpenCommander": 0,
+        "Double Commander": 0
+      }
+    },
+    {
+      "case": "REG-DROP-03",
+      "commit": "c07a5b7",
+      "exe_sha256": "937f7becdf6835c279fd3e3bccc8b0141e03fbc91b84466011aaf8f9dc4f1051",
+      "double_commander_binary_sha256": "97c2579090ddd6bbdf0194fca8feda443ba7c102f23ce11f16f5b561c164bddc",
+      "local_folders_only": true,
+      "gestures": [
+        "OC-multi"
+      ],
+      "opencommander_source": {
+        "OC-Folder": null,
+        "OC-Multi A.txt": "e4ae3549697d9447b159f84bc3604056e8a7e3389b2909a93d132bdc62120436",
+        "OC-Multi B.txt": "c0c8f3c147f6e7aa59258ef444492c0079d25f2a7b84d2a8230900ea68b5309f",
+        "OC-Single.txt": "528495784177bef097e0623bf2619a7211ddc92f8caecaeb27aa5898badfc6be",
+        "OC-Unselected.txt": "c0211906c1889f07c2a8bbf2a9e014a1251dd769cd35dc29e39ef75a57b1cb6b",
+        "OC-Folder/Empty": null,
+        "OC-Folder/Nested.txt": "40ff03a226fb992d526d578fb014e2422cb9a7ce65ab79bd8539519e1b186a81"
+      },
+      "double_commander_source": {
+        "Double Commander-Folder": null,
+        "Double Commander-Multi A.txt": "c2387e66c5f9a2d77a27f712e81354fff23137598cd8444504190d64c4ecec67",
+        "Double Commander-Multi B.txt": "7e4023d7e7d49f4e5b856d5d5065f70c3af28c4f4361c534f6870cb35108f3af",
+        "Double Commander-Single.txt": "63a0ec5a86b510efc8b6c17748cb68c4b4b65144283f9174e3efdccda82f0732",
+        "Double Commander-Unselected.txt": "f965a86f1ef36943cccfc4d04da3a751e8ef5230beae0c30704d4b4bbbd38128",
+        "Double Commander-Folder/Empty": null,
+        "Double Commander-Folder/Nested.txt": "6c15f1ecd7c0b74c3c49656bc7cedc3ee833cf81c9696d8e86514871ab7b365a"
+      },
+      "opencommander_destination": {},
+      "double_commander_destination": {
+        "Drop Here": null,
+        "Drop Here/OC-Multi A.txt": "e4ae3549697d9447b159f84bc3604056e8a7e3389b2909a93d132bdc62120436",
+        "Drop Here/OC-Multi B.txt": "c0c8f3c147f6e7aa59258ef444492c0079d25f2a7b84d2a8230900ea68b5309f"
+      },
+      "unselected_files_absent_at_targets": true,
+      "cleanup": {
+        "OpenCommander": 0,
+        "Double Commander": 0
+      }
+    }
+  ]
+}
