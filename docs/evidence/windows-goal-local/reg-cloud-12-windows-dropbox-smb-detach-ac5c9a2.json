@@ -1,6 +1,6 @@
 {
   "case": "REG-CLOUD-12",
-  "scope": "single-file cancellation after publication and folder resume after interruption with a detached Windows SMB mapping",
+  "scope": "Both single-file actions and interrupted folder resume with a detached Windows SMB mapping",
   "baseline": {
     "case": "REG-CLOUD-12",
     "provider": "Dropbox",
@@ -311,5 +311,106 @@
     "existing_cloud_configuration_unchanged": true,
     "qa_drive_mapping_removed": true,
     "compact_status_screenshot": "reg-cloud-12-windows-dropbox-smb-detach-ac5c9a2-folder-resume.png"
+  },
+  "verified_single_resume": {
+    "case": "REG-CLOUD-12",
+    "provider": "Dropbox",
+    "variant": "single-resume",
+    "package": {
+      "commit": "ac5c9a2",
+      "files": 683,
+      "zip_sha256": "0660372e5cc141d7abfacbd72b03b2878599a3333ae3224bfb22509e5c48bad0",
+      "zip_bytes": 115581534,
+      "exe_sha256": "ec2ef897bcf6c485f21b93ae062dcdbc7cecb3c8e7ffb36af5b5a10b8d11f6e5",
+      "manifest_sha256": "1067488fbed3c6d56cf72e65b963c6c8e95185110103123c9c26c50eb99018a5"
+    },
+    "test_adapter": {
+      "product_commit": "ac5c9a2-SMB-detach-adapter",
+      "baseline_manifest_sha256": "1067488fbed3c6d56cf72e65b963c6c8e95185110103123c9c26c50eb99018a5",
+      "unpacked_manifest_sha256": "a268a665ec5b9751afea4c7c26178efedb72f5ac7de1e695be0ef840af7849fc",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "6a9f2a86858b1fbf46fd737287fbd967e1e9db68605e9cd84031853368b9c7f3",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "6a9f2a86858b1fbf46fd737287fbd967e1e9db68605e9cd84031853368b9c7f3"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "eed245416a3ce3d9e7ea9249e43f8e5d52f32663ceeb066c43ee89ad95b0b9fc"
+        }
+      }
+    },
+    "hard_stop": {
+      "gate": "published",
+      "state": "published",
+      "history_records_on_disk": 0,
+      "worker_metrics": {
+        "phase": "publishing",
+        "name": "QA-Case-Single.bin",
+        "bytes_done": 32768,
+        "bytes_resumed": 0,
+        "files_resumed": 0,
+        "has_directories": false,
+        "provider_directory": false,
+        "bytes_total": 32768,
+        "files_total": 1,
+        "files_done": 1,
+        "verify_bytes_checked": 0,
+        "verify_files_checked": 0,
+        "resume_files_total": 0,
+        "resume_files_checked": 0,
+        "resume_bytes_total": 0,
+        "resume_bytes_checked": 0,
+        "readback_bytes_checked": 32768,
+        "readback_bytes_total": 32768
+      }
+    },
+    "restart_before_action": {
+      "status": "paused",
+      "progress": {
+        "phase": "copying",
+        "name": "",
+        "has_directories": false,
+        "provider_directory": false,
+        "bytes_total": 32768,
+        "files_total": 1,
+        "bytes_done": 32768,
+        "files_done": 0
+      },
+      "published_history_rows": 0
+    },
+    "while_disconnected": {
+      "status": "paused",
+      "reason": "Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / Reconnect the original SMB share and resume",
+      "caption": "Kopieren · QA-Case-Single.bin · Pausiert · Ziellaufwerk erneut verbinden · 99% · 32.0 KiB / 32.0 KiB",
+      "draft_history_count": 0,
+      "pending_cancellation": false,
+      "mapping_absent": true,
+      "unmounted_target_path_absent": true
+    },
+    "final_history_rows": 1,
+    "reconnected_original_same_job": true,
+    "read_events_after_reconnect": {
+      "QA-Case-Single.bin": 0
+    },
+    "final_smb_sha256": {
+      "QA-Case-Single.bin": "e8f5651258c8f28245f502ec5aa065cd6e25b2499e8bfdb3af08aa3b53f86647"
+    },
+    "provider_unchanged": true,
+    "verified_history_snapshot": true,
+    "visible_undo_action": "Rückgängig",
+    "undo_verified": true,
+    "test_windows_closed": true,
+    "dropbox_test_fixture_removed": true,
+    "smb_test_fixture_removed": true,
+    "existing_cloud_configuration_unchanged": true,
+    "qa_drive_mapping_removed": true,
+    "compact_status_screenshot": "reg-cloud-12-windows-dropbox-smb-detach-ac5c9a2-single-resume.png"
   }
 }
