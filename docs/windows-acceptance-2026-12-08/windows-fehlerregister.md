@@ -174,3 +174,7 @@ Die entpackte Windows-EXE c07a5b7 lieferte bei einer nativen Ziehgeste mit HTTPS
 ### REG-CLOUD-24 · Fortschritt eines Cloud-Ordnerdownloads fehlt nach einem Prozessabbruch
 
 439574e startete einen unterbrochenen Dropbox-Ordnerdownload beim App-Start automatisch und zeigte keinen zuvor bestätigten Dateizähler. dc5ebdd legt den bestätigten Fortschritt getrennt von den einzelnen Datei-Prüfbelegen ab und pausiert den unterbrochenen Auftrag beim Neustart. Der Nachtest bestätigte den Wechsel von einer Datei und 5 Bytes auf zwei Dateien und 12 Bytes nach zwei gezielten Abbrüchen auf NTFS und eine echte SMB-Freigabe. Beide Dateien wurden ohne erneutes Lesen über Dropbox veröffentlicht und SHA-256-geprüft. [Fehler- und Nachtestbeleg](../evidence/windows-goal-local/reg-cloud-24-windows-dropbox-download-counter-dc5ebdd.json)
+
+### REG-NAS-28 · Wiederaufnahme lehnt kanonisch gleichwertigen SMB-Dateinamen ab
+
+Nach Behebung eines Zielbytefehlers hielt dc5ebdd den Auftrag wegen der abweichenden Unicode-Normalform von «Grüße.bin» an. d652aed ordnet auf der SMB-Freigabe eindeutige kanonisch gleichwertige Namen denselben Kopierbelegen zu. Die Inhaltsprüfung und die Prüfung überzähliger Dateien bleiben aktiv. Rückgängig setzt die belegte Originalschreibweise innerhalb seiner privaten Kopie wieder ein. [Fehler- und Nachtestbeleg](../evidence/windows-goal-local/reg-nas-28-windows-smb-unicode-move-d652aed.json)

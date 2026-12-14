@@ -1,0 +1,284 @@
+{
+  "baseline": {
+    "case": "REG-NAS-28",
+    "package": {
+      "commit": "dc5ebdd",
+      "files": 683,
+      "zip_sha256": "01f07b90dcc4318afa8393dc8925917dd7eeb69d019e7be8a5374e68da2714e9",
+      "zip_bytes": 115543061,
+      "exe_sha256": "46c728d84c13c2f8851efacc6a9d8e28d02366a11e7285b93af9fe3f4a7d135a",
+      "manifest_sha256": "9574eb42c2a82fb65a17270b2e5b38248f438f0cf3ec0defe7cd2fb13e0ee28a"
+    },
+    "adapter": {
+      "product_commit": "dc5ebdd-smb-move-adapter",
+      "baseline_manifest_sha256": "9574eb42c2a82fb65a17270b2e5b38248f438f0cf3ec0defe7cd2fb13e0ee28a",
+      "unpacked_manifest_sha256": "c75a2d2019caf8dd102a659c6c996cf154eea14b043efe46d975b3df3e47033f",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "65ea84ecd2ed3b16ebcd27457f60c06436681cf959614015e8f2abce04548555",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "65ea84ecd2ed3b16ebcd27457f60c06436681cf959614015e8f2abce04548555"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "4a398b4aee74ae76d63e3837c2ecad3df6b4cd2427519b91d2f79e22067461b2"
+        }
+      }
+    },
+    "fault_injection": "Only the initial app waits after renaming the private staging payload and before verifying the published target.",
+    "independent_smb_readback": "Separate Windows robocopy /J process over authenticated UNC",
+    "independent_smb_writer": "Separate Windows Python process and independent file handle over the authenticated UNC session.",
+    "original_sha256": {
+      "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+      "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+    },
+    "corrupted_first_sha256": "77c5615a102c39d58c70f7ca2af58180ecf28fa5ee590667cc7f88c51f3e6286",
+    "received_first_publication": true,
+    "first_mismatch": {
+      "state": "blocked",
+      "root": "published",
+      "target_path_named": true,
+      "error_summary": "Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / Published target does not match the copy; completion not recorded",
+      "source_sha256": {
+        "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+        "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+      },
+      "target_corrupt_sha256": "77c5615a102c39d58c70f7ca2af58180ecf28fa5ee590667cc7f88c51f3e6286",
+      "history_committed": false,
+      "same_job": true
+    },
+    "repeat_mismatch_after_restart": {
+      "state": "blocked",
+      "root": "published",
+      "target_path_named": true,
+      "error_summary": "Zwischenstand geändert / Partial copy changed",
+      "source_sha256": {
+        "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+        "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+      },
+      "target_corrupt_sha256": "77c5615a102c39d58c70f7ca2af58180ecf28fa5ee590667cc7f88c51f3e6286",
+      "history_committed": false,
+      "same_job": true
+    },
+    "peer_listing_uses_nfd": true,
+    "origin_listing_uses_nfc": true,
+    "unicode_only_resume": "blocked",
+    "unicode_only_error_summary": "Zwischenordner geändert / Partial folder changed",
+    "exact_original_spelling_required_by_package": true,
+    "published_sha256": {
+      "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+      "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+    },
+    "undo_sha256": {
+      "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+      "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+    },
+    "undo_exact_source_spelling": true,
+    "undo_restored_source_and_removed_published_target": true,
+    "test_windows_closed": true,
+    "process_count": 3,
+    "smb_fixture_removed": true
+  },
+  "fixed_package": {
+    "case": "REG-NAS-28",
+    "package": {
+      "commit": "d652aed",
+      "files": 683,
+      "zip_sha256": "115e793cb277241a75f8b0bcf6d5369f2c087a73c289fd2f80f7e132af6fb187",
+      "zip_bytes": 115550354,
+      "exe_sha256": "ec2671aa637a03c9824fc40a56b8152cfa259d66004d8b7fb5784967e3f445b6",
+      "manifest_sha256": "4f1f40466e1424ebbff4bbbf884ed99dbd86426e7e661b4fbb3a381b7e192e5f"
+    },
+    "adapter": {
+      "product_commit": "d652aed-smb-move-adapter",
+      "baseline_manifest_sha256": "4f1f40466e1424ebbff4bbbf884ed99dbd86426e7e661b4fbb3a381b7e192e5f",
+      "unpacked_manifest_sha256": "7ff45ad758f356e76ae6cb758b3a7a3f5cca5b470382251ba11cbc576c69f997",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "fd2c2040bbbb9f3f05978bf268693da83b831228c76d36c2fb53bfb348847061",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "fd2c2040bbbb9f3f05978bf268693da83b831228c76d36c2fb53bfb348847061"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "9908822927101ecfca7d3097110693ed5fdfc4f3805a7e17b4fbded7bdce4bfd"
+        }
+      }
+    },
+    "fault_injection": "Only the initial app waits after renaming the private staging payload and before verifying the published target.",
+    "independent_smb_readback": "Separate Windows robocopy /J process over authenticated UNC",
+    "independent_smb_writer": "Separate Windows Python process and independent file handle over the authenticated UNC session.",
+    "original_sha256": {
+      "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+      "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+    },
+    "corrupted_first_sha256": "77c5615a102c39d58c70f7ca2af58180ecf28fa5ee590667cc7f88c51f3e6286",
+    "received_first_publication": true,
+    "first_mismatch": {
+      "state": "blocked",
+      "root": "published",
+      "target_path_named": true,
+      "error_summary": "Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / Published target does not match the copy; completion not recorded",
+      "source_sha256": {
+        "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+        "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+      },
+      "target_corrupt_sha256": "77c5615a102c39d58c70f7ca2af58180ecf28fa5ee590667cc7f88c51f3e6286",
+      "history_committed": false,
+      "same_job": true
+    },
+    "repeat_mismatch_after_restart": {
+      "state": "blocked",
+      "root": "published",
+      "target_path_named": true,
+      "error_summary": "Zwischenstand geändert / Partial copy changed",
+      "source_sha256": {
+        "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+        "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+      },
+      "target_corrupt_sha256": "77c5615a102c39d58c70f7ca2af58180ecf28fa5ee590667cc7f88c51f3e6286",
+      "history_committed": false,
+      "same_job": true
+    },
+    "peer_listing_uses_nfd": true,
+    "origin_listing_uses_nfc": true,
+    "unicode_only_resume": "complete",
+    "stored_smb_original_names": {
+      "Nested/Grüße.bin": "Grüße.bin"
+    },
+    "published_sha256": {
+      "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+      "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+    },
+    "undo_sha256": {
+      "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+      "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+    },
+    "undo_exact_source_spelling": true,
+    "undo_restored_source_and_removed_published_target": true,
+    "test_windows_closed": true,
+    "process_count": 3,
+    "smb_fixture_removed": true
+  },
+  "ui_retest": {
+    "case": "REG-NAS-28",
+    "package": {
+      "commit": "d652aed",
+      "files": 683,
+      "zip_sha256": "115e793cb277241a75f8b0bcf6d5369f2c087a73c289fd2f80f7e132af6fb187",
+      "zip_bytes": 115550354,
+      "exe_sha256": "ec2671aa637a03c9824fc40a56b8152cfa259d66004d8b7fb5784967e3f445b6",
+      "manifest_sha256": "4f1f40466e1424ebbff4bbbf884ed99dbd86426e7e661b4fbb3a381b7e192e5f"
+    },
+    "adapter": {
+      "product_commit": "d652aed-smb-move-adapter",
+      "baseline_manifest_sha256": "4f1f40466e1424ebbff4bbbf884ed99dbd86426e7e661b4fbb3a381b7e192e5f",
+      "unpacked_manifest_sha256": "7ff45ad758f356e76ae6cb758b3a7a3f5cca5b470382251ba11cbc576c69f997",
+      "file_count": 683,
+      "bundle_dir": "unpacked\\OpenCommander",
+      "exe_sha256": "fd2c2040bbbb9f3f05978bf268693da83b831228c76d36c2fb53bfb348847061",
+      "frozen_differences": {
+        "OpenCommander.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "fd2c2040bbbb9f3f05978bf268693da83b831228c76d36c2fb53bfb348847061"
+        },
+        "helpers/OpenCommanderHelper.exe": {
+          "changed_modules": [
+            "opencommander.resumable_copy"
+          ],
+          "sha256": "9908822927101ecfca7d3097110693ed5fdfc4f3805a7e17b4fbded7bdce4bfd"
+        }
+      }
+    },
+    "fault_injection": "Only the initial app waits after renaming the private staging payload and before verifying the published target.",
+    "independent_smb_readback": "Separate Windows robocopy /J process over authenticated UNC",
+    "independent_smb_writer": "Separate Windows Python process and independent file handle over the authenticated UNC session.",
+    "original_sha256": {
+      "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+      "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+    },
+    "corrupted_first_sha256": "77c5615a102c39d58c70f7ca2af58180ecf28fa5ee590667cc7f88c51f3e6286",
+    "received_first_publication": true,
+    "first_mismatch": {
+      "state": "blocked",
+      "root": "published",
+      "target_path_named": true,
+      "error_summary": "Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / Published target does not match the copy; completion not recorded",
+      "source_sha256": {
+        "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+        "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+      },
+      "target_corrupt_sha256": "77c5615a102c39d58c70f7ca2af58180ecf28fa5ee590667cc7f88c51f3e6286",
+      "history_committed": false,
+      "same_job": true,
+      "visible_named_file": "Nested/Grüße.bin"
+    },
+    "repeat_mismatch_after_restart": {
+      "state": "blocked",
+      "root": "published",
+      "target_path_named": true,
+      "error_summary": "Zwischenstand geändert / Partial copy changed",
+      "source_sha256": {
+        "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+        "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+      },
+      "target_corrupt_sha256": "77c5615a102c39d58c70f7ca2af58180ecf28fa5ee590667cc7f88c51f3e6286",
+      "history_committed": false,
+      "same_job": true,
+      "visible_named_file": "Nested/Grüße.bin"
+    },
+    "peer_listing_uses_nfd": true,
+    "origin_listing_uses_nfc": true,
+    "unicode_only_resume": "complete",
+    "stored_smb_original_names": {
+      "Nested/Grüße.bin": "Grüße.bin"
+    },
+    "published_sha256": {
+      "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+      "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+    },
+    "undo_sha256": {
+      "Nested/Grüße.bin": "0c3cf2120a170fc2c2a2e7a67bb0af9bedca55152fa088897cddd99cb7db5908",
+      "Second.bin": "fa02925e792de8d1014b85812d1feafc435b68bb6d0a8fee8226763b07fab583"
+    },
+    "undo_exact_source_spelling": true,
+    "undo_restored_source_and_removed_published_target": true,
+    "test_windows_closed": true,
+    "process_count": 3,
+    "smb_fixture_removed": true
+  },
+  "windows_uia_visible_errors": {
+    "first-mismatch": {
+      "caption": "Verschieben · QA-Unicode-Folder · Angehalten – Fehler · Details unten",
+      "error": "Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / Published target does not match the copy; completion not recorded: Nested/Grüße.bin"
+    },
+    "repeat-mismatch": {
+      "caption": "Verschieben · QA-Unicode-Folder · Angehalten – Fehler · Details unten",
+      "error": "Zwischenstand geändert / Partial copy changed: Nested/Grüße.bin"
+    }
+  },
+  "windows_components": {
+    "passed": 154,
+    "blocked_in_symlink_setup": 5,
+    "error": "WinError 1314"
+  },
+  "linux_components": {
+    "passed": 114,
+    "platform_skipped": 45
+  },
+  "notes": "The independent writer and the unbuffered reader used separate processes and file handles. Windows authenticated them through the same UNC endpoint. The two canonical spellings were introduced on the actual share by renaming the isolated target file, simulating a server returning a different Unicode normalization form."
+}

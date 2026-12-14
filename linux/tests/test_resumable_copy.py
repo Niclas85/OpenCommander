@@ -22,6 +22,32 @@ def run(engine, job):
     return engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
 
 
+def test_smb_normalized_names_require_unambiguous_entries():
+    from opencommander.resumable_copy import smb_matching_names
+
+    composed = 'Grüße.bin'
+    decomposed = 'Gru\u0308ße.bin'
+    assert smb_matching_names([composed, 'Second'], [decomposed, 'Second']) == {
+        composed: decomposed, 'Second': 'Second',
+    }
+    assert smb_matching_names([composed, decomposed], [composed, 'Second']) is None
+    assert smb_matching_names([composed, 'Second'], [composed, decomposed]) is None
+    assert smb_matching_names([composed], ['grüße.bin']) is None
+
+
+def test_smb_undo_restores_nested_original_spellings_before_publishing(tmp_path):
+    from opencommander.resumable_copy import restore_smb_spelling
+
+    directory = tmp_path / 'Gru\u0308n'
+    directory.mkdir()
+    (directory / 'Gru\u0308ße.bin').write_bytes(b'original data')
+    restore_smb_spelling(tmp_path, {'Gru\u0308n/Gru\u0308ße.bin': 'Grüße.bin', 'Gru\u0308n': 'Grün'}, lambda: None)
+    assert {child.name for child in tmp_path.iterdir()} == {'Grün'}
+    restored = tmp_path / 'Grün'
+    assert {child.name for child in restored.iterdir()} == {'Grüße.bin'}
+    assert (restored / 'Grüße.bin').read_bytes() == b'original data'
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows WebClient staging behavior')
 @pytest.mark.parametrize('real_payload', [False, True])
 def test_completed_webdav_stage_cleanup_distinguishes_a_stale_listing(fixture, monkeypatch, real_payload):
