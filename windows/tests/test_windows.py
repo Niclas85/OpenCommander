@@ -2849,3 +2849,55 @@ def test_cloud_mkdir_retry_does_not_reuse_unconfirmed_name(tmp_path, monkeypatch
     with pytest.raises(SafetyError, match='Inspect cloud staging folder'):
         resumable_copy.create_cloud_copy_directory(engine, job, 0, 'Leer', target, saved)
     assert len(moves) == 1 and control.is_file()
+
+
+def test_legacy_cloud_mkdir_retry_preserves_only_unconfirmed_branch(tmp_path, monkeypatch):
+    from opencommander import cloud_trash, resumable_copy
+    from opencommander.operations import FileEngine
+    from opencommander.platform_support import native_path
+
+    destination = native_path(tmp_path / 'destination')
+    staged = destination / '.OpenCommanderTransfer-test' / 'payload'
+    old_child = staged / 'Leer'
+    old_child.mkdir(parents=True)
+    (old_child / 'control.txt').write_bytes(b'provider control')
+    first = staged / 'A.bin'
+    first.write_bytes(b'already confirmed')
+    engine = FileEngine(tmp_path / 'state')
+    job = dict(id='job', directory=str(destination), roots=[dict(status='copying')],
+               profiles=[dict(kind='dropbox', root=str(destination))])
+    first_checkpoint = dict(source=[first.stat().st_mode], complete=True, digest='committed-digest')
+    old_checkpoint = dict(source=[old_child.stat().st_mode], complete=False, children=[])
+    for name, checkpoint in (('A.bin', first_checkpoint), ('Leer', old_checkpoint)):
+        engine.transfers.checkpoint(job['id'], 0, name, checkpoint)
+    assert resumable_copy.interrupted_cloud_mkdir(engine.transfers, job)
+    catalog = {'Leer': old_checkpoint, 'Leer/confirmed.bin': first_checkpoint}
+    assert not resumable_copy.legacy_unconfirmed_cloud_directory('Leer', old_checkpoint, catalog)
+    monkeypatch.setattr(cloud_trash, '_drive_history_main', lambda worker: object())
+    known = {old_child: 'old-folder-id'}
+    actual_rename = resumable_copy.rename_new
+    moves = []
+
+    def receipt(main, path, cancel, **kwargs):
+        return dict(identity='account', version=[known.get(path, path.name), True]) if path.is_dir() else None
+
+    def rename(source, target):
+        previous = known.pop(source, source.name)
+        actual_rename(source, target)
+        known[target] = previous
+        moves.append((source, target))
+        raise OSError('confirmed provider move with lost reply')
+
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt', receipt)
+    monkeypatch.setattr(resumable_copy, 'rename_new', rename)
+    resumable_copy.create_cloud_copy_directory(
+        engine, job, 0, 'Leer', old_child, old_checkpoint, preserve_legacy=True,
+    )
+    saved = engine.transfers.file(job['id'], 0, 'Leer')['cloud_mkdir']
+    retained = destination / saved['legacy_recovery']['name']
+    assert known[retained] == 'old-folder-id' and (retained / 'control.txt').read_bytes() == b'provider control'
+    assert known[old_child] != 'old-folder-id' and not list(old_child.iterdir())
+    assert len(moves) == 2 and saved['unconfirmed_dirs'] == [retained.name]
+    assert engine.transfers.file(job['id'], 0, 'A.bin') == first_checkpoint
+    assert first.read_bytes() == b'already confirmed'
+    assert not resumable_copy.interrupted_cloud_mkdir(engine.transfers, job)

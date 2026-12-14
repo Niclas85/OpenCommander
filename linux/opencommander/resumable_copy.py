@@ -647,6 +647,14 @@ def reserve_cloud_mkdir(state, prefix):
     return state['name']
 
 
+def legacy_unconfirmed_cloud_directory(relative, saved, checkpoints):
+    if relative == '.' or saved.get('complete') or saved.get('cloud_mkdir'):
+        return False
+    if not stat.S_ISDIR(saved.get('source', [0])[0]):
+        return False
+    return not any(path.startswith(relative + '/') for path in checkpoints)
+
+
 def interrupted_cloud_mkdir(store, job):
     if not cloud_copy_directory(job, Path(job['directory'])):
         return False
@@ -655,17 +663,40 @@ def interrupted_cloud_mkdir(store, job):
             return True
         if root['status'] != 'copying':
             continue
-        for row in store.checkpoints(job['id'], index).values():
+        checkpoints = store.checkpoints(job['id'], index)
+        for relative, row in checkpoints.items():
             state = row.get('cloud_mkdir', {})
-            if state.get('name') and not state.get('complete'):
+            pending = state and not state.get('complete')
+            if pending or legacy_unconfirmed_cloud_directory(relative, row, checkpoints):
                 return True
     return False
 
 
-def create_cloud_copy_directory(engine, job, index, relative, target, saved):
+def move_proven_cloud_directory(engine, source, target, receipt, get_receipt):
+    from .windows_mounts import settle
+
+    identity = receipt['identity']
+    current = get_receipt(target, identity)
+    if current is None and get_receipt(source, identity) == receipt:
+        settle(source)
+        settle(target)
+        engine.check_cancel()
+        if get_receipt(source, identity) != receipt or get_receipt(target, identity) is not None:
+            raise SafetyError('Cloud-Zwischenordner geändert / Cloud staging folder changed: ' + str(source))
+        try:
+            rename_new(source, target)
+        except OSError:
+            # The provider may have moved the directory before losing its reply.
+            pass
+        settle(target)
+        current = get_receipt(target, identity)
+    if current != receipt or get_receipt(source, identity) is not None:
+        raise SafetyError('Cloud-Zwischenordner prüfen und fortsetzen / Inspect cloud staging folder, then resume: ' + str(source))
+
+
+def create_cloud_copy_directory(engine, job, index, relative, target, saved, *, preserve_legacy=False):
     """Create a unique provider folder, then publish its verified ID into staging."""
     from .cloud_trash import _drive_history_main, mounted_move_file_receipt
-    from .windows_mounts import settle
 
     store = engine.transfers
     state = saved.setdefault('cloud_mkdir', {})
@@ -674,6 +705,25 @@ def create_cloud_copy_directory(engine, job, index, relative, target, saved):
 
     def get_receipt(path, identity=None):
         return mounted_move_file_receipt(main, path, engine.cancel, identity=identity, directory=True)
+
+    legacy = state.get('legacy_recovery')
+    if preserve_legacy and legacy is None:
+        if is_link(target) or not target.is_dir():
+            raise SafetyError('Ungültiger Cloud-Zwischenordner / Invalid cloud staging folder')
+        receipt = get_receipt(target)
+        if receipt is None:
+            raise SafetyError('Alter Cloud-Zwischenordner noch nicht bestätigt. Erneut fortsetzen. / '
+                              'Legacy cloud staging folder is unconfirmed. Resume to retry.')
+        legacy = dict(name='.OpenCommanderMkdir-' + uuid.uuid4().hex, receipt=receipt, pending=True)
+        state['legacy_recovery'] = legacy
+        store.checkpoint(job['id'], index, relative, saved)
+    if legacy and legacy['pending']:
+        if not re.fullmatch(r'\.OpenCommanderMkdir-[0-9a-f]{32}', legacy['name']):
+            raise SafetyError('Ungültiger Cloud-Sicherungspfad / Invalid cloud recovery path')
+        move_proven_cloud_directory(engine, target, directory / legacy['name'], legacy['receipt'], get_receipt)
+        state.setdefault('unconfirmed_dirs', []).append(legacy['name'])
+        legacy['pending'] = False
+        store.checkpoint(job['id'], index, relative, saved)
 
     receipt = state.get('receipt')
     if receipt is None:
@@ -690,20 +740,7 @@ def create_cloud_copy_directory(engine, job, index, relative, target, saved):
     if not re.fullmatch(r'\.OpenCommanderMkdir-[a-f0-9]{32}', state['name']):
         raise SafetyError('Ungültiger Cloud-Zwischenordner / Invalid cloud staging folder')
     candidate = directory / state['name']
-    current = get_receipt(target, receipt['identity'])
-    if current is None and get_receipt(candidate, receipt['identity']) == receipt:
-        settle(candidate)
-        settle(target)
-        engine.check_cancel()
-        try:
-            rename_new(candidate, target)
-        except OSError:
-            # The provider may have moved the directory before losing its reply.
-            pass
-        settle(target)
-        current = get_receipt(target, receipt['identity'])
-    if current != receipt or get_receipt(candidate, receipt['identity']) is not None:
-        raise SafetyError('Cloud-Zwischenordner prüfen und fortsetzen / Inspect cloud staging folder, then resume: ' + str(candidate))
+    move_proven_cloud_directory(engine, candidate, target, receipt, get_receipt)
     if not state.get('complete'):
         state['complete'] = True
         store.checkpoint(job['id'], index, relative, saved)
@@ -834,6 +871,7 @@ def copy_file(engine, source, target):
         recheck_source_tree = not job.get('move') and provider_directory_time_drift(source, current, saved['source'])
         if not recheck_source_tree:
             raise SourceChangedSincePause(source)
+    previously_checkpointed = saved is not None
     if not saved:
         if exists(target) and not job.get('legacy_staging'):
             # A process may have died after mkdir/create but before its checkpoint.
@@ -872,11 +910,16 @@ def copy_file(engine, source, target):
         if sorted(child.name for child in source.iterdir()) != saved['children']:
             raise SafetyError(f'Quellordner geändert / Source folder changed: {source}')
         folder_state = saved.get('cloud_mkdir', {})
-        if cloud_copy_directory(job, Path(job['directory'])) and (folder_state or not exists(target)):
-            create_cloud_copy_directory(engine, job, index, relative, target, saved)
-            if not exists(target):
-                raise SafetyError('Cloud-Zwischenordner noch nicht sichtbar. Erneut fortsetzen. / '
-                                  'Cloud staging folder is not yet visible. Resume to retry.')
+        if cloud_copy_directory(job, Path(job['directory'])):
+            target_exists = exists(target)
+            preserve_legacy = (target_exists and previously_checkpointed and not folder_state and
+                               legacy_unconfirmed_cloud_directory(relative, saved, store.checkpoints(job['id'], index)))
+            if folder_state or not target_exists or preserve_legacy:
+                create_cloud_copy_directory(engine, job, index, relative, target, saved,
+                                            preserve_legacy=preserve_legacy)
+                if not exists(target):
+                    raise SafetyError('Cloud-Zwischenordner noch nicht sichtbar. Erneut fortsetzen. / '
+                                      'Cloud staging folder is not yet visible. Resume to retry.')
         if exists(target):
             if is_link(target) or not target.is_dir():
                 raise SafetyError(f'Zwischenordner geändert / Partial folder changed: {target}')
