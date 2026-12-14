@@ -1,0 +1,169 @@
+{
+  "case": "REG-XP-123",
+  "mode": "finish",
+  "exe_sha256": "c53eec4061bf31b8795653f0c6cb874ca5dc0a135835db0640cae4f099189892",
+  "phases": {
+    "seconds_to_first_confirmed_checkpoint": 7.594,
+    "seconds_to_completed_history": 290.938,
+    "confirmed_checkpoints_over_time": [
+      [
+        0.828,
+        0
+      ],
+      [
+        7.594,
+        1
+      ],
+      [
+        10.594,
+        2
+      ],
+      [
+        12.094,
+        3
+      ],
+      [
+        14.344,
+        4
+      ],
+      [
+        16.609,
+        5
+      ],
+      [
+        18.109,
+        6
+      ],
+      [
+        19.609,
+        7
+      ],
+      [
+        21.859,
+        8
+      ],
+      [
+        24.125,
+        9
+      ],
+      [
+        25.625,
+        10
+      ],
+      [
+        28.625,
+        11
+      ],
+      [
+        31.641,
+        12
+      ],
+      [
+        32.391,
+        13
+      ],
+      [
+        34.641,
+        14
+      ],
+      [
+        36.141,
+        15
+      ],
+      [
+        39.156,
+        16
+      ],
+      [
+        40.656,
+        17
+      ],
+      [
+        42.906,
+        18
+      ],
+      [
+        45.156,
+        19
+      ],
+      [
+        47.422,
+        20
+      ],
+      [
+        48.922,
+        21
+      ],
+      [
+        50.422,
+        22
+      ],
+      [
+        53.438,
+        23
+      ],
+      [
+        54.938,
+        24
+      ],
+      [
+        57.938,
+        25
+      ],
+      [
+        59.438,
+        26
+      ],
+      [
+        61.703,
+        27
+      ],
+      [
+        63.953,
+        28
+      ],
+      [
+        65.453,
+        29
+      ],
+      [
+        66.953,
+        30
+      ],
+      [
+        69.219,
+        31
+      ],
+      [
+        71.469,
+        33
+      ]
+    ],
+    "verified_provider_files": 32,
+    "verified_provider_bytes": 17536,
+    "all_provider_sha256_match": true,
+    "test_window_closed": true,
+    "owned_mount_closed": true,
+    "owned_cloud_objects_removed": true,
+    "saved_cloud_profile_unchanged": true,
+    "mount_named_io_events": 4563,
+    "one_persisted_history_receipt": true
+  },
+  "fixture_bytes": 17536,
+  "fixture_files": 32,
+  "current_phase": "Open the published cloud gallery, scroll to the end and revisit",
+  "failed_phase": "Open the published cloud gallery, scroll to the end and revisit",
+  "failure_type": "AssertionError",
+  "failure": "Visible rows did not render their expected colours",
+  "source_commit": "546339d",
+  "package_zip_sha256": "a7be8915c9419d664f78b19080eb8e8e2928b8fac765d4539415ff3d58776554",
+  "checkpoint_count_note": "The input tree held 32 files and one directory. The final journal checkpoint sample includes the directory. The file count and payload size were independently verified in OneDrive.",
+  "observation_notes": [
+    "The cropped screenshot confirms rendered thumbnails for 01 and 02. Row 03 was clipped by the transfer panel. The screenshot sampler treated that row as complete, so its assertion was a test-harness error. Scroll, revisit and controlled cancellation require separate runs."
+  ],
+  "targeted_controls": {
+    "windows_onedrive": 24,
+    "published_cloud_copy_controls_on_windows": 7
+  },
+  "observed_first_rows_image_sha256": "002d92cb0d106318b74f7e42df554ffc70c8258e22c2a8f30df1693cc02cc9d7"
+}
