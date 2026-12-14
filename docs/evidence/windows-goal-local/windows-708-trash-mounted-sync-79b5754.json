@@ -1,0 +1,58 @@
+{
+  "case": "708-TRASH-MOUNT / TRASH-01",
+  "defect": "WIN-20261214-06",
+  "package": {
+    "commit": "79b5754",
+    "files": 683,
+    "zip_sha256": "a52e3fcd267d6b0ed1ae084263e1596ca3063943f772884847d098e45f5dc0f1",
+    "zip_bytes": 115451211,
+    "exe_sha256": "1076e9b8d678ea4855b5a05ebe5b9892510a3cc5266a5b033b43c05fe4bfe410",
+    "manifest_sha256": "9c463c9d6539a4d7427a1a7eb2c42590eb42403c565cb1df4488cad3ab5d41e9"
+  },
+  "baseline": {
+    "build": "9359732",
+    "offered_local_recovery": true,
+    "dialog_aborted": true
+  },
+  "checks": {
+    "custom": {
+      "screenshot": "build/qa-mount-trash-guard/fixed-custom.png",
+      "sha256": "1ac56f409921cdca7b91f277afc17c47b577b4eac328b14cf19e828c1b039095",
+      "delete_confirmation_available": false,
+      "provider_guidance": true,
+      "provider": "OneDrive",
+      "source": "per-process OneDrive location with a custom folder name on NTFS",
+      "real_sync_engine_running": false,
+      "unchanged_sha256": "5f9293ccd0274559aa66926f28dab5497d0bce7d19c42ea9f370f26eab85c0af",
+      "window_closed": true,
+      "no_local_recovery_or_history": true
+    },
+    "mount": {
+      "screenshot": "build/qa-mount-trash-guard/fixed-mount.png",
+      "sha256": "1ac56f409921cdca7b91f277afc17c47b577b4eac328b14cf19e828c1b039095",
+      "delete_confirmation_available": false,
+      "provider_guidance": true,
+      "pid": 59620,
+      "closed": true,
+      "mount_closed": true,
+      "independent_sha256": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+      "no_local_recovery_or_history": true,
+      "provider_fixture_removed": true,
+      "source": "A separately mounted read-only WinFsp volume containing a real Dropbox test file."
+    },
+    "mount-folder": {
+      "screenshot": "build/qa-mount-trash-guard/fixed-mount-folder.png",
+      "sha256": "1ac56f409921cdca7b91f277afc17c47b577b4eac328b14cf19e828c1b039095",
+      "delete_confirmation_available": false,
+      "provider_guidance": true,
+      "source": "The containing folder on that same volume."
+    }
+  },
+  "windows_targeted": {
+    "passed": 6
+  },
+  "linux_wsl_targeted": {
+    "passed": 41,
+    "skipped": 10
+  }
+}
