@@ -1,0 +1,116 @@
+{
+  "case": "FILE-10",
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "ed3c109",
+  "result": "passed",
+  "runs": [
+    {
+      "group": "standard",
+      "exe_sha256": "fc43d04dec13937fe3d02b19a47f145fb7248ff2863353f389be64c111a0eb09",
+      "expected": "Only the selected file opens and Cancel or Just once leaves associations unchanged",
+      "actual": {
+        "text_enter": {
+          "hwnd": 986320,
+          "pid": 24648,
+          "title": "OC-QA-OpenWith-7VHD.txt \u00e2\u20ac\u201c Notepad",
+          "class_name": "Notepad",
+          "rect": [
+            0,
+            9,
+            1920,
+            1032
+          ]
+        },
+        "test_document_closed": true,
+        "image_enter": {
+          "hwnd": 28184768,
+          "pid": 29888,
+          "title": "OC-QA-OpenWith-7VHD.png",
+          "class_name": "Qt6112QWindowIcon",
+          "rect": [
+            97,
+            76,
+            1153,
+            875
+          ]
+        },
+        "viewer_closed": true
+      },
+      "input_sha256": {
+        "OC-QA-OpenWith-7VHD.png": "61fe1a66c44a76376d7d70711ed9b96437a6d76c1831de05d0b79b420d682ffe",
+        "OC-QA-OpenWith-7VHD.txt": "f4fecb5b6e49886d6374c324e16c5d04a77054a1b50813d928602502f8ca13ab"
+      },
+      "output_expected": "no file modifications",
+      "source_files_unchanged": true,
+      "association_hashes_unchanged": true,
+      "associations_before_and_after": {
+        ".png/UserChoice": "654e25f25b3b0a3385d0018c4f80d6039b79a5b347cfcd81ad14504a4f524323",
+        ".png/UserChoiceLatest": "20e936206e3bb2c8ac194d21b926d8dd88ab59ea86295cf05ac123ed6d7feee5",
+        ".txt/UserChoice": "3404399ebc37bf8f7aed64d8e6bdd3377a8a1b46099db4cc4793e9142d6e6289",
+        ".txt/UserChoiceLatest": "eaf631e4aab1281110583b41426ff2abc9623e585f18ef5fca78ce3a8401d7aa"
+      },
+      "opencommander_windows_closed": true,
+      "screenshots": [
+        {
+          "path": "build/qa-file10-defaults-ed3c109/text-default-visible.png",
+          "sha256": "59d61149b82010f8ce75d4a40c0813ee999096b33615f98dc0a6658a760d6818"
+        },
+        {
+          "path": "build/qa-file10-defaults-ed3c109/image-default-visible.png",
+          "sha256": "b6abdba5ae25387d9dd3125eaf075fdcbc637387d62b9271f774a7ecc8926bb2"
+        }
+      ]
+    },
+    {
+      "group": "picker",
+      "exe_sha256": "fc43d04dec13937fe3d02b19a47f145fb7248ff2863353f389be64c111a0eb09",
+      "expected": "Only the selected file opens and Cancel or Just once leaves associations unchanged",
+      "actual": {
+        "picker_cancelled": true,
+        "paint": {
+          "hwnd": 24058620,
+          "pid": 26268,
+          "title": "OC-QA-OpenWith-7VHD - Paint",
+          "class_name": "MSPaintApp",
+          "rect": [
+            255,
+            143,
+            2303,
+            1295
+          ]
+        },
+        "picker_closed_on_open": true,
+        "test_pattern_sampled_pixels": 304,
+        "paint_closed": true
+      },
+      "input_sha256": {
+        "OC-QA-OpenWith-7VHD.png": "61fe1a66c44a76376d7d70711ed9b96437a6d76c1831de05d0b79b420d682ffe",
+        "OC-QA-OpenWith-7VHD.txt": "f4fecb5b6e49886d6374c324e16c5d04a77054a1b50813d928602502f8ca13ab"
+      },
+      "output_expected": "no file modifications",
+      "source_files_unchanged": true,
+      "association_hashes_unchanged": true,
+      "associations_before_and_after": {
+        ".png/UserChoice": "654e25f25b3b0a3385d0018c4f80d6039b79a5b347cfcd81ad14504a4f524323",
+        ".png/UserChoiceLatest": "20e936206e3bb2c8ac194d21b926d8dd88ab59ea86295cf05ac123ed6d7feee5",
+        ".txt/UserChoice": "3404399ebc37bf8f7aed64d8e6bdd3377a8a1b46099db4cc4793e9142d6e6289",
+        ".txt/UserChoiceLatest": "eaf631e4aab1281110583b41426ff2abc9623e585f18ef5fca78ce3a8401d7aa"
+      },
+      "opencommander_windows_closed": true,
+      "screenshots": [
+        {
+          "path": "build/qa-file10-paint-render-ed3c109/chooser-before-cancel.png",
+          "sha256": "d99d6fbedc76d7394938f5eee9d1e5241c46df6f6e089e930f71ec4fab947dc5"
+        },
+        {
+          "path": "build/qa-file10-paint-render-ed3c109/paint-selected-final.png",
+          "sha256": "35e3dbabd8a377906f1f217cd0b00ff89ed6b3e1060333402103e390bf37e498"
+        },
+        {
+          "path": "build/qa-file10-paint-render-ed3c109/paint-visible.png",
+          "sha256": "87171ee414d95b5e062568efd3eed55f5908b02042b19873509be37202a48343"
+        }
+      ]
+    }
+  ]
+}
