@@ -2022,6 +2022,13 @@ def _discard(engine, job, *, cancel=None):
             engine.save()
     engine.transfers.delete(job['id'])
     if retained is not None:
+        roots = [root for root in job['roots'] if root['status'] in ('published', 'done')]
+        size = sum(root['size'] for root in roots)
+        files = sum(root['files'] for root in roots)
+        directories = job.get('has_directories', files > 1)
+        engine.metrics_report(dict(phase='complete', name='', bytes_done=size, bytes_total=size,
+                                   files_done=files, files_total=files, has_directories=directories,
+                                   provider_directory=directories))
         return {'retained_copy': True}
 
 
