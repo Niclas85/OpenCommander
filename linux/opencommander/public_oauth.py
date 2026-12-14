@@ -113,7 +113,8 @@ def select_native(kind, identifier='', config=None, remote=None):
     if config and remote:
         parser = read_config(config)
         if parser.has_section(remote) and parser[remote].get('client_id'):
-            if parser[remote].get('oc_oauth_flow') == 'pkce':
+            flow = parser[remote].get('oc_oauth_flow')
+            if flow == 'pkce' or (kind == 'onedrive' and flow == 'device_code'):
                 return normalized_native(kind, {'client_id': parser[remote]['client_id'], 'flow': 'pkce'})
             return None  # Never migrate existing custom clients silently.
     return native_client(kind)

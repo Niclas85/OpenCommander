@@ -179,3 +179,72 @@ def test_cancel_during_token_exchange_does_not_wait_for_provider(monkeypatch):
     assert entered.wait(2)
     cancel.set();worker.join(1);release.set()
     assert not worker.is_alive() and result==['Abgebrochen / Cancelled']
+
+@pytest.fixture
+def microsoft_device_reply():
+    return {'verification_uri': 'https://www.microsoft.com/devicelogin', 'user_code': 'TEST-CODE',
+            'device_code': 'test-opaque-device-handle', 'interval': 1, 'expires_in': 60}
+
+
+@pytest.mark.parametrize(('stage', 'code', 'message'), [
+    ('token', 'authorization_declined', 'wurde abgelehnt'),
+    ('token', 'bad_verification_code', 'ungültig oder abgelaufen'),
+    ('token', 'expired_token', 'ungültig oder abgelaufen'),
+    ('token', 'provider_detail', 'konnte nicht abgeschlossen werden'),
+    ('device', 'invalid_client', 'App-Registrierung ist ungültig'),
+])
+def test_microsoft_device_errors_are_localized_and_do_not_include_provider_details(
+        monkeypatch, microsoft_device_reply, stage, code, message):
+    calls = []
+
+    def reply(endpoint, values):
+        calls.append((endpoint, values))
+        if stage == 'token' and endpoint == native_oauth.MICROSOFT_DEVICE_ENDPOINT:
+            return microsoft_device_reply
+        return {'error': code, 'error_description': 'private-provider-fixture'}
+
+    monkeypatch.setattr(native_oauth, 'device_reply', reply)
+    ready = []
+    with pytest.raises(RuntimeError, match=message) as error:
+        native_oauth.authorize_device(identity('onedrive'), threading.Event(), lambda *args: ready.append(args), german=True)
+    assert 'private-provider-fixture' not in str(error.value)
+    assert bool(ready) == (stage == 'token')
+    if ready:
+        endpoint, values = calls[1]
+        assert endpoint == native_oauth.PROVIDERS['onedrive'][1]
+        assert values['grant_type'] == native_oauth.DEVICE_GRANT
+        assert values['device_code'] == microsoft_device_reply['device_code']
+
+
+def test_microsoft_device_rejects_non_microsoft_verification_url(monkeypatch, microsoft_device_reply):
+    monkeypatch.setattr(native_oauth, 'device_reply',
+                        lambda *_: dict(microsoft_device_reply, verification_uri='https://example.invalid/devicelogin'))
+    with pytest.raises(RuntimeError, match='could not be completed'):
+        native_oauth.authorize_device(identity('onedrive'), threading.Event(), lambda *_: pytest.fail('Untrusted URL shown'))
+
+
+def test_microsoft_device_cancel_ignores_late_token(monkeypatch, microsoft_device_reply):
+    started, finish, cancel = (threading.Event() for _ in range(3))
+
+    def reply(endpoint, _):
+        if endpoint == native_oauth.MICROSOFT_DEVICE_ENDPOINT:
+            return microsoft_device_reply
+        started.set()
+        assert finish.wait(8)
+        return dict(token(), expires_in=3600)
+
+    monkeypatch.setattr(native_oauth, 'device_reply', reply)
+
+    def stop():
+        assert started.wait(5)
+        cancel.set()
+
+    helper = threading.Thread(target=stop, daemon=True)
+    helper.start()
+    try:
+        with pytest.raises(RuntimeError, match='Cancelled'):
+            native_oauth.authorize_device(identity('onedrive'), cancel, lambda *_: None)
+    finally:
+        finish.set()
+        helper.join(timeout=5)
+    assert cancel.is_set()

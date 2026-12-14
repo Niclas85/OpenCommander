@@ -173,17 +173,20 @@ def save_drive_client(config, identifier, client_id, client_secret):
     server.write_config(config, identifier, section)
 
 
-def native_login(config, identifier, kind, client, cancel, browser_callback):
-    from .native_oauth import authorize, PROVIDERS
+def native_login(config, identifier, kind, client, cancel, browser_callback, *, device_callback=None, german=False):
+    from .native_oauth import authorize, authorize_device, PROVIDERS
     # Keep the previous login intact until the user has successfully authorized.
     parser = server.read_config(config)
     section = dict(parser[identifier]) if parser.has_section(identifier) else {'type': kind}
     if section.get('type') != kind:
         raise ValueError('Online-Profil gehört zu einem anderen Dienst / Provider mismatch')
-    token = authorize(kind, client, cancel, browser_callback)
+    device_code = kind == 'onedrive' and device_callback is not None
+    token = (authorize_device(client, cancel, device_callback, german=german) if device_code
+             else authorize(kind, client, cancel, browser_callback))
     if cancel.is_set():
         raise RuntimeError('Abgebrochen / Cancelled')
-    section.update(client_id=client['client_id'], client_secret='', oc_oauth_flow='pkce', token=json.dumps(token))
+    section.update(client_id=client['client_id'], client_secret='',
+                   oc_oauth_flow='device_code' if device_code else 'pkce', token=json.dumps(token))
     if kind == 'onedrive':
         section.update(access_scopes=PROVIDERS[kind][2], disable_site_permission='true')
     server.write_config(config, identifier, section)
@@ -488,6 +491,7 @@ def _mount_profile(main, profile, cancel):
 
 class OnlineDialog(QDialog):
     browser_requested = Signal(object, str)
+    device_code_requested = Signal(object, str, str)
 
     def __init__(self, main):
         super().__init__(main)
@@ -504,6 +508,8 @@ class OnlineDialog(QDialog):
         self.icloud_setup = False
         self.browser_url = None
         self.browser_requested.connect(self.browser_ready)
+        self.device_code_requested.connect(self.device_code_ready)
+        self.device_user_code = None
         self.config = private_config(main.state_dir)
         self.login_directory = None
         self.login_ready = False
@@ -559,6 +565,9 @@ class OnlineDialog(QDialog):
             self.provider.addItem(provider_icon(kind), label, kind)
         layout.addWidget(self.provider)
         self.provider.currentIndexChanged.connect(self.provider_changed)
+        self.microsoft_device_code = QCheckBox('Microsoft-Gerätecode verwenden' if self.de else 'Use Microsoft device code')
+        self.microsoft_device_code.toggled.connect(self.provider_changed)
+        layout.addWidget(self.microsoft_device_code)
         self.icloud_web_button = QPushButton('iCloud.com ansehen (keine App-Verbindung)' if self.de else 'View iCloud.com (does not connect the app)')
         self.icloud_web_button.setFlat(True)
         self.icloud_web_button.setAutoDefault(False)
@@ -761,14 +770,13 @@ class OnlineDialog(QDialog):
             self.restart_button.show()
         self.update_icloud_sms_button()
         self.cancel = threading.Event()
-        self.browser_url = None
-        self.browser_button.hide()
-        self.copy_browser_button.hide()
+        self.hide_sign_in_browser()
         self.progress.show()
         self.next_button.setEnabled(False)
         self.open_button.setEnabled(False)
         self.provider.setEnabled(False)
         self.server_form.setEnabled(False)
+        self.microsoft_device_code.setEnabled(False)
         self.answer.setEnabled(False)
         self.icloud_web_button.setEnabled(False)
         self.import_button.setEnabled(False)
@@ -780,14 +788,13 @@ class OnlineDialog(QDialog):
             if finished:
                 finished()
             self.pending = False
-            self.browser_url = None
-            self.browser_button.hide()
-            self.copy_browser_button.hide()
+            self.hide_sign_in_browser()
             self.progress.hide()
             self.next_button.setEnabled(True)
             self.open_button.setEnabled(True)
             self.provider.setEnabled(True)
             self.server_form.setEnabled(True)
+            self.microsoft_device_code.setEnabled(True)
             self.answer.setEnabled(True)
             self.icloud_web_button.setEnabled(True)
             self.import_button.setEnabled(True)
@@ -890,6 +897,14 @@ class OnlineDialog(QDialog):
                 native = select_native(kind, self.google_client_id.text().strip()) if kind in ('onedrive', 'dropbox') else None
             except ValueError as error:
                 self.status.setText(str(error)); return
+            use_device_code = os.name == 'nt' and kind == 'onedrive' and self.microsoft_device_code.isChecked()
+            if use_device_code and native is None:
+                self.google_custom.setChecked(True)
+                self.google_client_id.setFocus()
+                self.status.setText(
+                    'Für den Microsoft-Gerätecode die Client-ID einer öffentlichen Microsoft-App eingeben.'
+                    if self.de else 'Enter the client ID of a public Microsoft app to use a device code.')
+                return
             self.native_authenticated = False
             self.google_client_secret.clear()
             if self.cloud_auth and not self.begin_login():
@@ -899,8 +914,7 @@ class OnlineDialog(QDialog):
                 if self.cloud_auth:
                     rclone_runtime.ensure_cloud_backend(self.cancel)
                 if native:
-                    native_login(config, self.profile['id'], kind, native, self.cancel,
-                                 lambda url: self.browser_requested.emit(self.cancel, url))
+                    self.authorize_native(config, self.profile['id'], kind, native, use_device_code)
                     value = command_json(config, ['config', 'update', self.profile['id'], '--non-interactive'], self.cancel)
                     value['_oc_native_authenticated'] = True
                     return value
@@ -1077,6 +1091,31 @@ class OnlineDialog(QDialog):
         self.continue_auth('sms', state='2fa_do')
         self.update_icloud_sms_button()
 
+    def authorize_native(self, config, identifier, kind, native, use_device_code):
+        cancel = self.cancel
+        options = {}
+        if use_device_code:
+            options = {'device_callback': lambda url, code: self.device_code_requested.emit(cancel, url, code),
+                       'german': self.de}
+        native_login(config, identifier, kind, native, cancel, lambda url: self.browser_requested.emit(cancel, url), **options)
+
+    def hide_sign_in_browser(self):
+        self.browser_url = None
+        self.device_user_code = None
+        self.browser_button.setText('Anmeldebrowser nach vorne holen' if self.de else 'Show sign-in browser')
+        self.browser_button.hide()
+        self.copy_browser_button.hide()
+
+    @Slot(object, str, str)
+    def device_code_ready(self, cancel, url, code):
+        if cancel is self.cancel and self.pending and not cancel.is_set():
+            self.device_user_code = code
+            self.browser_url = url
+            self.browser_button.setText('Code kopieren und Browser öffnen' if self.de else 'Copy code and open browser')
+            self.browser_button.show()
+            self.status.setText(f'Microsoft-Anmeldecode: {code}. Im Browser mit Strg+V einfügen und den Zugriff bestätigen.'
+                                if self.de else f'Microsoft sign-in code: {code}. Paste it in the browser with Ctrl+V and confirm access.')
+
     @Slot(object, str)
     def browser_ready(self, cancel, url):
         if cancel is self.cancel and self.pending and not cancel.is_set():
@@ -1087,6 +1126,8 @@ class OnlineDialog(QDialog):
     def open_browser(self):
         if not self.pending or self.cancel.is_set() or not self.browser_url:
             return
+        if self.device_user_code:
+            QApplication.clipboard().setText(self.device_user_code)
         opened = self.open_browser_url(self.browser_url)
         self.copy_browser_button.setVisible(not opened)
         if not opened:
@@ -1107,9 +1148,7 @@ class OnlineDialog(QDialog):
             self.discard_login()
             self.clear_auth_step()
             self.status.setText('Abgebrochen / Cancelled')
-        self.browser_url = None
-        self.browser_button.hide()
-        self.copy_browser_button.hide()
+        self.hide_sign_in_browser()
 
     def open_icloud_web(self):
         if self.pending or self.provider.currentData() != 'iclouddrive':
@@ -1272,6 +1311,8 @@ class OnlineDialog(QDialog):
             self.google_custom.setChecked(False)
             self.google_custom.blockSignals(False)
         self._client_provider = kind
+        device_available = os.name == 'nt' and kind == 'onedrive'
+        self.microsoft_device_code.setVisible(device_available)
         from .public_oauth import bundled_client, native_client
         public_google = bundled_client() is not None if kind == 'drive' else native_client(kind) is not None
         oauth_kind = kind in ('drive', 'onedrive', 'dropbox')
@@ -1310,6 +1351,11 @@ class OnlineDialog(QDialog):
             else:
                 self.help.setText(self.help.text() + ('\nDieses Paket verwendet derzeit die gemeinsame rclone-Anwendung. Die eigene OpenCommander-Registrierung ist noch nicht eingebettet.' if self.de else
                     '\nThis package currently uses the shared rclone application. OpenCommander’s own registration has not yet been bundled.'))
+            if device_available and self.microsoft_device_code.isChecked():
+                self.next_button.setText('Microsoft-Anmeldecode anfordern' if self.de else 'Request Microsoft sign-in code')
+                self.help.setText(
+                    'Code anfordern, Microsoft im Browser öffnen und den Code eingeben. Eine eigene Microsoft-App muss öffentliche Clientflows erlauben.'
+                    if self.de else 'Request a code, open Microsoft in the browser and enter it. A custom Microsoft app must allow public client flows.')
         elif kind == 'webdav':
             self.next_button.setText('Verbinden und öffnen' if self.de else 'Connect and open')
             self.help.setText('HTTPS-Adresse und WebDAV-Zugangsdaten eingeben. Für pCloud Europa die pCloud-E-Mail '
@@ -1663,14 +1709,18 @@ class OnlineDialog(QDialog):
         if self.cloud_auth and not self.begin_login(reconnecting=True):
             return
         config = self.login_config
+        use_device_code = False
+        if os.name == 'nt' and native and profile['kind'] == 'onedrive':
+            saved = server.read_config(config)
+            use_device_code = saved.get(profile['id'], 'oc_oauth_flow', fallback='') == 'device_code'
+            use_device_code |= matching_provider and self.microsoft_device_code.isChecked()
         def start():
             if client_id or client_secret:
                 save_drive_client(config, profile['id'], client_id, client_secret)
             if self.cloud_auth:
                 rclone_runtime.ensure_cloud_backend(self.cancel)
             if native:
-                native_login(config, profile['id'], profile['kind'], native, self.cancel,
-                             lambda url: self.browser_requested.emit(self.cancel, url))
+                self.authorize_native(config, profile['id'], profile['kind'], native, use_device_code)
             value = command_json(config, arguments, self.cancel)
             if native:
                 value['_oc_native_authenticated'] = True
