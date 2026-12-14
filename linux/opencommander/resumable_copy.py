@@ -14,6 +14,7 @@ import stat
 import struct
 from threading import Event
 import time
+import uuid
 
 from .operations import (Cancelled, SafetyError, exists, make_private_directory, selected_roots,
                          validate_transfer_paths, unique_path, rename_new, safe_snapshot, recorded_snapshot, fingerprint,
@@ -590,6 +591,59 @@ def send_dropbox_upload(engine, inp, source, modified, size, remote, config):
         engine.bytes_done = previous + sent
 
 
+def retain_interrupted_dropbox_upload(engine, job, index, relative, target, saved, get_receipt, original, size):
+    """Keep an independently verified object when its upload never reached a checkpoint."""
+    from .windows_mounts import settle
+
+    records = saved.setdefault('dropbox_retained_uploads', [])
+    retained = records[-1] if records and records[-1].get('pending') else None
+    if retained is None:
+        if original is None:
+            return
+        if original['checksum'] != saved['dropbox_upload']['checksum'] or original['version'][2] != size:
+            raise SafetyError('Dropbox-Zwischenstand geändert / Dropbox staging has changed')
+        retained = dict(name='.OpenCommanderUnconfirmed-' + uuid.uuid4().hex, receipt=original, pending=True)
+        records.append(retained)
+        engine.transfers.checkpoint(job['id'], index, relative, saved)
+
+    if not re.fullmatch(r'\.OpenCommanderUnconfirmed-[0-9a-f]{32}', retained['name']):
+        raise SafetyError('Dropbox-Sicherungspfad ungültig / Dropbox recovery path is invalid')
+    recovery = native_path(staging_for(job, job['roots'][index]).parent / retained['name'])
+    reserved = get_receipt(recovery)
+    if original == retained['receipt'] and reserved is None:
+        check_destination_identity(job)
+        check_dropbox_destination(engine, job)
+        settle(target)
+        engine.check_cancel()
+        if get_receipt(target) != retained['receipt']:
+            raise SafetyError('Dropbox-Zwischenstand geändert / Dropbox staging has changed')
+        try:
+            rename_new(target, recovery)
+        except OSError:
+            # The backend may have committed a rename whose reply was lost.
+            pass
+        settle(recovery)
+        original = get_receipt(target)
+        reserved = get_receipt(recovery)
+    if original is not None or reserved != retained['receipt']:
+        raise SafetyError('Dropbox-Sicherung prüfen, danach fortsetzen / Inspect Dropbox recovery, then resume: '
+                          + str(recovery))
+    retained['pending'] = False
+    engine.transfers.checkpoint(job['id'], index, relative, saved)
+
+
+def interrupted_dropbox_staging(store, job):
+    """Identify an unfinished provider request from the local transfer database."""
+    if not any(row.get('kind') == 'dropbox' for row in job.get('profiles', ())):
+        return False
+    return any(
+        row.get('dropbox_upload') and not row.get('complete')
+        for index, root in enumerate(job.get('roots') or ())
+        if root['status'] == 'copying'
+        for row in store.checkpoints(job['id'], index).values()
+    )
+
+
 def upload_dropbox_staging(engine, job, index, relative, source, target, info, saved, destination, onedrive_cache):
     """Persist the expected bytes before uploading and confirm them at Dropbox."""
     import configparser
@@ -636,27 +690,29 @@ def upload_dropbox_staging(engine, job, index, relative, source, target, info, s
         intent = saved.get('dropbox_upload')
         if intent is not None and intent != expected:
             raise SourceChangedSincePause(source)
-        receipt = mounted_move_file_receipt(main, target, engine.cancel, identity=binding)
-        if receipt is not None and intent is None:
+        def get_receipt(path):
+            return mounted_move_file_receipt(main, path, engine.cancel, identity=binding)
+
+        receipt = get_receipt(target)
+        if intent is None and receipt is not None:
             raise SafetyError(mismatch)
-        if receipt is None:
-            saved['dropbox_upload'] = expected
-            if check_change_time:
-                saved['ntfs_source_change_time'] = changed
-            engine.transfers.checkpoint(job['id'], index, relative, saved)
-            with TemporaryDirectory(prefix='dropbox-upload-', dir=engine.state_dir) as directory:
-                snapshot = private_config(directory)
-                settings = configparser.ConfigParser(interpolation=None)
-                settings[profile['id']] = section
-                with snapshot.open('w', encoding='utf-8') as stream:
-                    settings.write(stream)
-                engine.check_cancel()
-                send_dropbox_upload(engine, inp, source, modified, info.st_size,
-                                    remote_for(profile, remote_path), snapshot)
-            receipt = mounted_move_file_receipt(main, target, engine.cancel, identity=binding)
-        else:
-            engine.bytes_done += info.st_size
-            engine.transfer_metrics['bytes_resumed'] += info.st_size
+        if intent is not None:
+            retain_interrupted_dropbox_upload(engine, job, index, relative, target, saved, get_receipt,
+                                               receipt, info.st_size)
+        saved['dropbox_upload'] = expected
+        if check_change_time:
+            saved['ntfs_source_change_time'] = changed
+        engine.transfers.checkpoint(job['id'], index, relative, saved)
+        with TemporaryDirectory(prefix='dropbox-upload-', dir=engine.state_dir) as directory:
+            snapshot = private_config(directory)
+            settings = configparser.ConfigParser(interpolation=None)
+            settings[profile['id']] = section
+            with snapshot.open('w', encoding='utf-8') as stream:
+                settings.write(stream)
+            engine.check_cancel()
+            send_dropbox_upload(engine, inp, source, modified, info.st_size,
+                                remote_for(profile, remote_path), snapshot)
+        receipt = get_receipt(target)
         if (signature(source.lstat()) != signature(info) or source_identity(source) != identity
                 or (check_change_time and file_change_time(inp.fileno()) != changed)):
             raise SourceChangedSincePause(source)
@@ -1882,6 +1938,15 @@ def transfer(engine, identifier):
         if direct_cross_cloud_move(job) and operation['records']:
             with engine.history_lock:
                 remember_cloud_history_routes(operation)
+        if any(profile.get('kind') == 'dropbox' for profile in job.get('profiles', ())):
+            for index in range(len(job['roots'])):
+                for item in store.checkpoints(identifier, index).values():
+                    for retained in item.get('dropbox_retained_uploads', ()):
+                        if not retained['pending']:
+                            recovery = Path(job['directory']) / retained['name']
+                            engine.compatibility_warnings.add(
+                                'Unbestätigter Dropbox-Upload separat erhalten / Unconfirmed Dropbox upload retained: '
+                                + str(recovery))
         # Keep the durable job until the history can be saved, including retries
         # that only need to finalize a job whose roots have already completed.
         history_finalization_attempted = True

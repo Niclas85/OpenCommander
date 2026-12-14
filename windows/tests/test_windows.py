@@ -2746,3 +2746,51 @@ def test_flush_retries_transient_failure_only_on_smb(tmp_path, monkeypatch, file
                 resumable_copy.sync_copied_file(engine, descriptor, fixture)
     assert observed == [descriptor] * attempts
     assert fixture.read_bytes() == b'staged bytes'
+
+
+@pytest.mark.parametrize('rename_reply_lost', [False, True])
+def test_retains_interrupted_dropbox_upload_by_identity(tmp_path, monkeypatch, rename_reply_lost):
+    from opencommander import resumable_copy
+    from opencommander.operations import FileEngine
+    from opencommander.platform_support import native_path
+
+    destination = tmp_path / 'destination'
+    stage = destination / '.OpenCommanderTransfer-test'
+    target = stage / 'payload' / 'file.bin'
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b'uploaded')
+    independent = destination / 'file.bin'
+    independent.write_bytes(b'other transfer')
+    engine = FileEngine(tmp_path / 'state')
+    job = dict(id='job', directory=str(destination), roots=[dict(staging=str(stage), status='copying')],
+               profiles=[dict(kind='dropbox')])
+    receipt = dict(version=['private-id', False, 8], checksum='provider-checksum')
+    saved = dict(dropbox_upload=dict(checksum=receipt['checksum']), complete=False)
+    engine.transfers.checkpoint(job['id'], 0, 'file.bin', saved)
+    assert resumable_copy.interrupted_dropbox_staging(engine.transfers, job)
+    known = {native_path(target): receipt}
+    rename = resumable_copy.rename_new
+
+    def move(old, new):
+        checkpoint = engine.transfers.file(job['id'], 0, 'file.bin')
+        assert checkpoint['dropbox_retained_uploads'][0]['pending']
+        assert checkpoint['dropbox_retained_uploads'][0]['name'] == new.name
+        rename(old, new)
+        known[new] = known.pop(old)
+        if rename_reply_lost:
+            raise OSError('reply lost after rename')
+
+    monkeypatch.setattr(resumable_copy, 'rename_new', move)
+    resumable_copy.retain_interrupted_dropbox_upload(
+        engine, job, 0, 'file.bin', native_path(target), saved, known.get, receipt, 8,
+    )
+    retained, = engine.transfers.file(job['id'], 0, 'file.bin')['dropbox_retained_uploads']
+    recovery = destination / retained['name']
+    assert not retained['pending'] and known[native_path(recovery)] == receipt
+    assert recovery.read_bytes() == b'uploaded'
+    assert independent.read_bytes() == b'other transfer' and not target.exists()
+
+    # A completed checkpoint cannot park another object on the next app launch.
+    saved['complete'] = True
+    engine.transfers.checkpoint(job['id'], 0, 'file.bin', saved)
+    assert not resumable_copy.interrupted_dropbox_staging(engine.transfers, job)

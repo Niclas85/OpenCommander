@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
 from .resumable_copy import (completed_provider_move, has_pending_discard, interrupted_cloud_publication,
-                             interrupted_onedrive_progress)
+                             interrupted_dropbox_staging, interrupted_onedrive_progress)
 from .controls import ElidedLabel
 from .formatting import human_duration
 
@@ -833,7 +833,8 @@ class TransferOverview(QWidget):
                 progress = interrupted_onedrive_progress(w.engine.transfers, job)
                 if progress is not None:
                     job['progress'] = progress
-                if progress is not None or completed_provider_move(w.engine, job) or interrupted_cloud_publication(job):
+                if (progress is not None or interrupted_dropbox_staging(w.engine.transfers, job)
+                        or completed_provider_move(w.engine, job) or interrupted_cloud_publication(job)):
                     job.update(status='paused', manual_pause=True)
                     w.engine.transfers.save(job)
             self.add(job)
