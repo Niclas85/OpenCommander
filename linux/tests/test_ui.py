@@ -5965,3 +5965,56 @@ def test_full_receipt_storage_requires_saving_then_explicit_resume(window, app, 
     wait(app, lambda: not window.busy and not engine.transfers.jobs())
     assert len([r for h in engine.history for r in h['records']]) == 1
     assert target.stat().st_ino == target_identity and target.read_bytes() == source.read_bytes() == contents
+
+@pytest.mark.parametrize('delete_fails_once', [False, True])
+def test_retry_finalizes_saved_cloud_receipt_without_reopening_provider(window, app, monkeypatch,
+                                                                       delete_fails_once):
+    import errno
+    from opencommander import online_ui
+    from opencommander.transfer_store import TransferStorageFull
+
+    source_pane, target_pane = window.panes
+    source = source_pane.directory / 'receipt-source.txt'
+    target = target_pane.directory / source.name
+    source.write_text('verified cloud contents')
+    target.write_bytes(source.read_bytes())
+    engine = window.engine
+    job = engine.transfers.create([source], target.parent, 'keep')
+    operation = engine.begin('copy')
+    operation['paused'] = True
+    engine.record(operation, source, target, 'copy')
+    job['operation'] = operation['id']
+    job.update(status='running', roots=[dict(source=str(source), target=str(target), status='done')])
+    job['profiles'] = [{'id': 'missing_test_account', 'kind': 'onedrive', 'root': str(target.parent)}]
+    receipt = dict(operation, transfer_id=job['id'])
+    receipt.pop('paused')
+    job['completion_receipt'] = receipt
+    engine.transfers.save(job)
+    baseline = engine.history_file.read_bytes()
+    original_delete = engine.transfers.delete
+
+    def delete(identifier):
+        nonlocal delete_fails_once
+        if delete_fails_once:
+            delete_fails_once = False
+            raise TransferStorageFull(errno.ENOSPC, 'Synthetic index deletion failure')
+        return original_delete(identifier)
+
+    monkeypatch.setattr(engine.transfers, 'delete', delete)
+    monkeypatch.setattr(online_ui, 'mount_profile', lambda *_: pytest.fail('A finalized receipt opened the provider'))
+    window.resume_saved_transfers(automatic=True)
+    retry = window.transfer_retry_button
+    assert retry.isVisible() and job['id'] in window.transfers.storage_blocked
+    assert engine.history_file.read_bytes() == baseline and not window.busy
+
+    retry.click()
+    retry.click()
+    wait(app, lambda: retry.isEnabled() and not window.busy)
+    if engine.transfers.jobs():
+        assert len([r for group in engine.history for r in group['records']]) == 1
+        retry.click()
+        wait(app, lambda: not window.busy and not engine.transfers.jobs())
+    [confirmed] = engine.history
+    assert confirmed['id'] == operation['id'] and confirmed['transfer_id'] == job['id']
+    assert 'paused' not in confirmed and len(confirmed['records']) == 1
+    assert source.read_bytes() == target.read_bytes()

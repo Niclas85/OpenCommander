@@ -9,7 +9,7 @@ from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
                               QToolButton, QScrollArea, QProgressBar, QButtonGroup, QFrame, QSizePolicy, QComboBox)
 from .operations import Cancelled
-from .resumable_copy import (completed_provider_move, has_pending_discard, interrupted_cloud_mkdir,
+from .resumable_copy import (cloud_transfer, completed_provider_move, has_pending_discard, interrupted_cloud_mkdir,
                              interrupted_cloud_publication, interrupted_dropbox_staging, interrupted_local_cloud_move,
                              interrupted_onedrive_progress)
 from .transfer_store import TransferStorageFull
@@ -846,15 +846,20 @@ class TransferOverview(QWidget):
         if automatic and not w.engine.load_error:
             self.restore_unverified_cards({job['id'] for job in jobs})
         for job in jobs:
+            if automatic and 'completion_receipt' in job and job['id'] not in self.active:
+                self.storage_blocked.add(job['id'])
+                card = self.add(job)
+                card.state = 'paused'
+                card.error = ('Abschlussbeleg wartet auf Speicherung.' if w.language == 'de' else
+                              'The completion receipt is waiting to be saved.')
+                continue
             if automatic and job['status'] == 'running':
                 progress = (job.get('windows_download_progress')
                             or interrupted_onedrive_progress(w.engine.transfers, job))
                 if progress is not None:
                     job['progress'] = progress
-                cloud_completion = (os.name == 'nt' and bool(job.get('profiles') or any(
-                    (guard.get('mount') or {}).get('filesystem') == 'fuse.rclone'
-                    for guard in job.get('guards', ()))) and any(
-                    root['status'] in ('published', 'done') for root in (job.get('roots') or ())))
+                cloud_completion = cloud_transfer(job) and any(
+                    root['status'] in ('published', 'done') for root in (job.get('roots') or ()))
                 if (progress is not None or cloud_completion or 'windows_download_progress' in job
                         or interrupted_cloud_mkdir(w.engine.transfers, job)
                         or interrupted_dropbox_staging(w.engine.transfers, job)

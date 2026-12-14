@@ -143,8 +143,9 @@ class TransferStore:
                 if row is None:
                     continue
                 job = json.loads(row[0])
-                job.update(status='paused', error=None, manual_pause=True)
-                db.execute('UPDATE jobs SET data=? WHERE id=?', (json.dumps(job), identifier))
+                if 'completion_receipt' not in job:
+                    job.update(status='paused', error=None, manual_pause=True)
+                    db.execute('UPDATE jobs SET data=? WHERE id=?', (json.dumps(job), identifier))
                 paused.append(job)
         return paused
 

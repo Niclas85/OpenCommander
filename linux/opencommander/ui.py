@@ -1717,6 +1717,11 @@ class MainWindow(QMainWindow):
         job = engine.transfers.get(identifier)
         if job is None:
             return
+        if 'completion_receipt' in job:
+            from .resumable_copy import finalize_saved_cloud_receipt
+
+            engine.check_cancel()
+            return finalize_saved_cloud_receipt(engine, job)
         try:
             engine.check_cancel()
             from .cloud_binding import require_profile_generation
@@ -1950,12 +1955,17 @@ class MainWindow(QMainWindow):
                     self.status.setText(self.transfer_storage_message())
                     return
                 self.transfers.storage_blocked.difference_update(waiting)
+                ready = []
                 for job in jobs:
                     card = self.transfers.add(job)
                     card.job = job
                     card.state, card.error = 'paused', ''
+                    if 'completion_receipt' in job:
+                        ready.append(job['id'])
                 self.status.setText('Gespeichert. Zum Weiterarbeiten Fortsetzen wählen.' if self.language == 'de'
                                     else 'Saved. Choose Resume to continue.')
+                for identifier in ready:
+                    self.transfers.submit(identifier)
                 self.transfers.render()
 
             self.run_readonly(retry, saved)
@@ -1972,6 +1982,8 @@ class MainWindow(QMainWindow):
                 self.status.setText('Kopierwarteschlange wieder verfügbar' if self.language == 'de' else
                                     'Transfer queue available again')
                 self.resume_saved_transfers(automatic=True)
+                if self.transfers.storage_blocked:
+                    self.retry_transfer_storage()
             self.transfers.render()
 
         self.run_readonly(self.engine.transfers.reopen, finished)

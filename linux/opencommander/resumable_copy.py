@@ -1897,6 +1897,16 @@ def recover_onedrive_publication(engine, job, root, stage, target, upload):
     engine.transfers.save(job)
 
 
+def cloud_transfer(job):
+    from .cloud_config import CLOUD_PROVIDERS
+
+    return os.name == 'nt' and (
+        any(profile['kind'] in CLOUD_PROVIDERS for profile in job.get('profiles', ()))
+        or any((guard.get('mount') or {}).get('filesystem') == 'fuse.rclone'
+               for guard in job.get('guards', ()))
+    )
+
+
 def interrupted_cloud_publication(job):
     roots = job.get('roots') or []
     return direct_cross_cloud_move(job) and len(roots) == 1 and roots[0]['status'] in ('publishing', 'published')
@@ -2304,11 +2314,43 @@ def check_source_identity(job, source):
                           f'Source file or folder was replaced. Restore the original and resume: {source}')
 
 
+def finalize_saved_cloud_receipt(engine, job):
+    """Commit a verified transfer locally, without reopening its provider."""
+    receipt = job['completion_receipt']
+    identifier = job['id']
+    if (receipt.get('id') != job.get('operation') or receipt.get('transfer_id') != identifier
+            or not job.get('roots') or any(root['status'] != 'done' for root in job['roots'])
+            or not receipt.get('records')):
+        raise SafetyError('Gespeicherter Abschlussbeleg ungültig / Invalid saved completion receipt')
+    with engine.history_lock:
+        operation = next((row for row in engine.history if row['id'] == receipt['id']), None)
+        if operation is None or operation.get('transfer_id') != identifier or operation.get('paused'):
+            if operation is None:
+                position = len(engine.history)
+                engine.history.append(dict(receipt))
+            else:
+                position = engine.history.index(operation)
+                engine.history[position] = dict(receipt)
+            try:
+                engine.save()
+            except Exception:
+                if operation is None:
+                    engine.history.pop(position)
+                else:
+                    engine.history[position] = operation
+                raise
+        engine.transfers.delete(identifier)
+    engine.report_transfer('complete')
+    return receipt
+
+
 def transfer(engine, identifier):
     store = engine.transfers
     job = store.get(identifier)
     if job is None:
         return
+    if 'completion_receipt' in job:
+        return finalize_saved_cloud_receipt(engine, job)
     if completed_provider_move(engine, job) is not None:
         return discard(engine, identifier)
     if has_pending_discard(job):
@@ -2393,7 +2435,7 @@ def transfer(engine, identifier):
             with engine.history_lock:
                 operation.pop('paused', None)
                 operation.pop('error', None)
-        if cloud_download_to_mapped_smb(job) or cloud_download_to_local_volume(job):
+        if cloud_transfer(job) or cloud_download_to_mapped_smb(job) or cloud_download_to_local_volume(job):
             with engine.history_lock:
                 operation['paused'] = True
         if job.get('provider_sync_unverified'):
@@ -2668,8 +2710,20 @@ def transfer(engine, identifier):
                         engine.compatibility_warnings.add(
                             'Unbestätigter Cloud-Ordner separat belassen / Unconfirmed cloud folder retained: '
                             + str(directory / name))
-        # Keep the durable job until the history can be saved, including retries
-        # that only need to finalize a job whose roots have already completed.
+        # Keep the durable job until the history can be saved. Cloud transfers
+        # also retain the completed receipt so retry does not touch the provider.
+        if cloud_transfer(job) and operation['records']:
+            cleanup_onedrive_cache(engine, job)
+            with engine.history_lock:
+                receipt = dict(operation, transfer_id=identifier)
+                receipt.pop('paused', None)
+                receipt.pop('error', None)
+                if engine.compatibility_warnings:
+                    receipt['warnings'] = sorted(engine.compatibility_warnings)
+                job['completion_receipt'] = receipt
+                store.save(job)
+            history_finalization_attempted = True
+            return finalize_saved_cloud_receipt(engine, job)
         with engine.history_lock:
             operation.pop('paused', None)
         history_finalization_attempted = True
