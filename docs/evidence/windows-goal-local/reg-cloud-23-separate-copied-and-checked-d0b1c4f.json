@@ -1,0 +1,64 @@
+{
+  "case": "REG-CLOUD-23",
+  "status": "display fix verified, broader scenario partially verified",
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "d0b1c4f",
+  "comparison_commit": "0a25c2e",
+  "package": {
+    "commit": "d0b1c4f",
+    "files": 683,
+    "zip_sha256": "ae000d159ac33d3c3502ad9e85bf9bbf6a241a342c74cdb009335fca9d68b6dc",
+    "zip_bytes": 115454923,
+    "exe_sha256": "e713986bcebf721b7686f35a069b8f35689737d5232276fc7a761b184cdc85b9",
+    "manifest_sha256": "925c117f43676b72f677e2b58af38c3db17c766679c742c039ad661c3cc9ce48"
+  },
+  "start_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "windows_ui_tests": {
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0
+  },
+  "linux_ui_tests": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0
+  },
+  "method": "Unmodified unpacked Windows EXE, live OneDrive through a scoped WinFsp connection throttled to 768 KiB/s, actual SMB share, native Pause/Resume and Undo. Windows UI Automation captured separate counters during the target verification. Independent SMB and provider SHA-256 matched.",
+  "active_readback": "Verifying and finalizing · 17%\nCopied: 12.1 MiB / 12.1 MiB\nChecked: 2.1 MiB / 12.1 MiB · 1 / 2 files verified\n02-large.bin",
+  "late_readback": "Verifying and finalizing · 50%\nCopied: 12.1 MiB / 12.1 MiB\nChecked: 12.1 MiB / 12.1 MiB · 1 / 2 files verified\n02-large.bin",
+  "completed": "Copy · 100% · 12.1 MiB / 12.1 MiB · 2 / 2 files\nTotal active time 51 s · 249.4 KiB/s\n",
+  "hashes": {
+    "01-small.bin": "ee4b6d95b6f3263860c10ce6849db86aeabe4bf32c9f6f3ca45b475af1d4aa21",
+    "02-large.bin": "cbb11c0e3b40080ecde4cc0f6f55bb3a353d164bacef06440a972be31e2eced1"
+  },
+  "undo": true,
+  "cleanup": {
+    "provider_source_checked_sha": true,
+    "provider_fixture_removed": true,
+    "smb_fixture_removed": true,
+    "original_config_unchanged": true,
+    "qa_window_closed": true
+  },
+  "local_screenshots": {
+    "smb-paused": {
+      "path": "../../../build/qa-smb-verified-byte-display-d0b1c4f/smb-paused.png",
+      "sha256": "8f3435b08db7ec4e050b994ef7b0578dfca20b0aefb8be2b0ba2eb153ea690a4"
+    },
+    "smb-verification": {
+      "path": "../../../build/qa-smb-verified-byte-display-d0b1c4f/smb-verification.png",
+      "sha256": "6025b7be2c9c2a80cb5149a9e2864a5dd44a6bcf9bde6b7bf6285f25c6ad1d36"
+    },
+    "smb-completed": {
+      "path": "../../../build/qa-smb-verified-byte-display-d0b1c4f/smb-completed.png",
+      "sha256": "e1db1d1e1cbbf816010fb4479e60e7e537f7a4420babd2a6f00da280558dbe61"
+    }
+  },
+  "remaining": "Controlled observation of the NTFS final verification and publication transitions, independent target write rate matching, and avoiding the repeated OneDrive prefix read (REG-CLOUD-22)."
+}
