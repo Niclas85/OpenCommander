@@ -52,8 +52,13 @@ def folder_command_matches(expected):
 
 
 def notify_folder_association():
-    from win32com.shell import shell, shellcon
-    shell.SHChangeNotify(shellcon.SHCNE_ASSOCCHANGED, shellcon.SHCNF_IDLIST, None, None)
+    from ctypes import WinDLL, c_void_p
+    from ctypes.wintypes import LONG, UINT
+
+    notify = WinDLL('shell32').SHChangeNotify
+    notify.argtypes = (LONG, UINT, c_void_p, c_void_p)
+    notify.restype = None
+    notify(0x08000000, 0, None, None)  # SHCNE_ASSOCCHANGED, SHCNF_IDLIST
 
 
 def ask_default(window):
