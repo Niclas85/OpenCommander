@@ -923,7 +923,11 @@ def finish_move(engine, job, index, root, operation):
                                          identity=expected['identity']) != expected:
                 raise SafetyError('Online-Original im Sicherungsordner geändert / Cloud recovery item changed')
             return
-        from .operations import safe_snapshot
+        if os.name == 'nt':
+            from .windows_mounts import settle
+
+            # Forget any stale VFS entries left by the move into this private directory.
+            settle(backup)
         proof = safe_snapshot(backup, engine.check_cancel, ignore_inode=True)
         if proof is None:
             raise SafetyError('Quelloriginal nicht verifizierbar / Source recovery cannot be verified')
