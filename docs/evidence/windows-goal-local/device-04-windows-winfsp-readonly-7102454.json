@@ -1,0 +1,133 @@
+{
+  "case": "DEVICE-04",
+  "build": "7102454",
+  "status": "Teilbelegt",
+  "package_sha256": "09ed443624f81b0237ea74eeaec8224a5ab41caee0b6064e7121089befb19153",
+  "native_gui": {
+    "case": "DEVICE-04",
+    "build": "7102454",
+    "exe_sha256": "3dfe5b9ebb35f840fa09dd01dd182ce35d4b6ee38896ee9de634f0083f495551",
+    "scope": "Native extracted Windows GUI, physical Windows, WinFsp read-only mount backed by disposable NTFS and writable NTFS",
+    "sequence": [
+      {
+        "operation": "F5 WinFsp to NTFS",
+        "sha256_match": true
+      },
+      {
+        "operation": "Ctrl+Z",
+        "only_copy_removed": true
+      },
+      {
+        "operation": "F5 NTFS to WinFsp",
+        "stopped_ui": "Copy · OC NTFS Kontroll.txt · Stopped – error · open details · 0% · 0 B / 27 B",
+        "journal_winerror": 19,
+        "target_never_written": true
+      },
+      {
+        "operation": "Show details",
+        "errors": [
+          "Stopped – error · details below · 0% · 0 B / 27 B · 0 / 1 files\nTotal active time 0 s · 0 B/s\n\n[WinError 19] Das Medium ist schreibgeschützt:"
+        ]
+      }
+    ],
+    "independent_write_winerror": null,
+    "filesystem": "FUSE-rclone",
+    "os_volume_readonly": false,
+    "source_sha256": "dacb82f9f0ca67d5c0b65fde2342a44dbad0d2e833649158ee8e05e1b3c6c033",
+    "local_control_sha256": "3cd38eff541d4498b5d26ecdc9d063c1fb3e48bb1a98756c0752ada5f3f01fd2",
+    "status": "verified",
+    "backing_file_unchanged": true,
+    "other_pane_control_unchanged": true,
+    "owned_app_closed": true,
+    "own_drive_removed": true
+  },
+  "extended_gui": {
+    "case": "DEVICE-04",
+    "build": "7102454",
+    "exe_sha256": "3dfe5b9ebb35f840fa09dd01dd182ce35d4b6ee38896ee9de634f0083f495551",
+    "scope": "Native extracted Windows GUI, physical Windows, WinFsp read-only mount backed by disposable NTFS and writable NTFS",
+    "sequence": [
+      {
+        "operation": "F5 WinFsp to NTFS",
+        "sha256_match": true
+      },
+      {
+        "operation": "Ctrl+Z",
+        "only_copy_removed": true
+      },
+      {
+        "operation": "F5 NTFS to WinFsp",
+        "stopped_ui": "Copy · OC NTFS Kontroll.txt · Stopped – error · open details · 0% · 0 B / 27 B",
+        "journal_winerror": 19,
+        "target_never_written": true
+      },
+      {
+        "operation": "Show details",
+        "errors": [
+          "Stopped – error · details below · 0% · 0 B / 27 B · 0 / 1 files\nTotal active time 0 s · 0 B/s\n\n[WinError 19] Das Medium ist schreibgeschützt:"
+        ]
+      },
+      {
+        "operation": "F2 rename protected file",
+        "visible_winerror": 19,
+        "original_retained": true
+      },
+      {
+        "operation": "Delete protected file",
+        "visible_winerror": 19,
+        "original_retained": true
+      }
+    ],
+    "independent_write_winerror": null,
+    "filesystem": "FUSE-rclone",
+    "os_volume_readonly": false,
+    "source_sha256": "dacb82f9f0ca67d5c0b65fde2342a44dbad0d2e833649158ee8e05e1b3c6c033",
+    "local_control_sha256": "3cd38eff541d4498b5d26ecdc9d063c1fb3e48bb1a98756c0752ada5f3f01fd2",
+    "status": "verified",
+    "backing_file_unchanged": true,
+    "other_pane_control_unchanged": true,
+    "owned_app_closed": true,
+    "own_drive_removed": true,
+    "rename_status": "[WinError 19] Das Medium ist schreibgeschützt: '\\\\\\\\?\\\\R:\\\\OC Readonly QA.txt' -> '\\\\\\\\?\\\\R:\\\\octest'",
+    "trash_status": "[WinError 19] Das Medium ist schreibgeschützt: '\\\\\\\\?\\\\R:\\\\.OpenCommanderTrash-<test ID>'"
+  },
+  "current_new_iso": {
+    "case": "DEVICE-04",
+    "build": "7102454",
+    "exe_sha256": "3dfe5b9ebb35f840fa09dd01dd182ce35d4b6ee38896ee9de634f0083f495551",
+    "scope": "Native extracted Windows GUI, physical Windows, read-only ISO (CDFS) and writable NTFS",
+    "sequence": [],
+    "windows_mount_report": "{\"Attached\":true,\"DevicePath\":\"\\\\\\\\.\\\\CDROM1\",\"Size\":67584}",
+    "logical_drives_after_mount": [
+      "C:\\",
+      "D:\\",
+      "E:\\",
+      "Z:\\"
+    ],
+    "optical_device_report": "{\"Drive\":null,\"VolumeName\":null,\"MediaLoaded\":false}",
+    "status": "failed",
+    "error": "TimeoutError('CDFS mount has a drive letter')",
+    "owned_app_closed": true,
+    "own_iso_detached": true
+  },
+  "current_previously_verified_iso": {
+    "case": "DEVICE-04",
+    "build": "7102454",
+    "exe_sha256": "3dfe5b9ebb35f840fa09dd01dd182ce35d4b6ee38896ee9de634f0083f495551",
+    "scope": "Native extracted Windows GUI, physical Windows, read-only ISO (CDFS) and writable NTFS",
+    "sequence": [],
+    "windows_mount_report": "{\"Attached\":true,\"DevicePath\":\"\\\\\\\\.\\\\CDROM1\",\"Size\":63488}",
+    "logical_drives_after_mount": [
+      "C:\\",
+      "D:\\",
+      "E:\\",
+      "Z:\\"
+    ],
+    "optical_device_report": "{\"Drive\":null,\"VolumeName\":null,\"MediaLoaded\":false}",
+    "status": "failed",
+    "error": "TimeoutError('CDFS mount has a drive letter')",
+    "owned_app_closed": true,
+    "own_iso_detached": true
+  },
+  "missing": "Native read-only NTFS VHD. WinFsp filesystem reports FUSE-rclone and was mounted with --read-only."
+}
