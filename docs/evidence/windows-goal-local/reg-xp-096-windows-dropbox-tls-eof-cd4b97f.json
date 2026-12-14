@@ -1,0 +1,27 @@
+{
+  "case": "REG-XP-096",
+  "commit": "cd4b97f",
+  "exe_sha256": "dc34e769133380d0a7aedc4a4998b0e037d2fdb8b285867e8c1bcf9e8aa89d4f",
+  "rclone_reports_transport_eof": true,
+  "cut_after_client_hello": 4,
+  "cached_listing_label": "Gespeicherte Dateiliste / Cached listing · 2026-12-14 09:15:40+01:00 · 3 s alt · Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying",
+  "local_preview_remained_usable": true,
+  "same_process_loaded_new_provider_listing": true,
+  "refreshed_listing_seconds": 8.719,
+  "cached_warning_cleared": true,
+  "original_provider_file_preserved": true,
+  "independent_provider_sha256": {
+    "A-Vorher.txt": "32f0a13967136ffb6c2036a286a4c9d1f32dacf1360508aa6a94df5ceb451268",
+    "B-Nachher.txt": "bec58a9264c95edd60a70b1c63216cdde978b1a2a6d1479b4abcfa1b147df48b"
+  },
+  "windows_closed": true,
+  "provider_fixtures_removed": true,
+  "original_config_unchanged": true,
+  "linux_source_tests_passed": 8,
+  "linux_source_junit": "build/qa-dropbox-tls-eof-cd4b97f/linux-transport.xml",
+  "native_windows_screenshot_paths": [
+    "build/qa-dropbox-tls-eof-cd4b97f/native/cached-list-while-tls-interrupted.png",
+    "build/qa-dropbox-tls-eof-cd4b97f/native/list-recovered-after-tls.png",
+    "build/qa-dropbox-tls-eof-cd4b97f/native/local-image-during-tls-interruption.png"
+  ]
+}
