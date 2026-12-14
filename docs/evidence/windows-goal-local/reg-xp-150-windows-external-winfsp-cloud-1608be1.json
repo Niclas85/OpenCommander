@@ -1,0 +1,197 @@
+{
+  "case": "REG-XP-150",
+  "product_commit": "1608be1",
+  "package_sha256": "f2bff6a88c824b3d5da68e03a7c29faab26fadab18b8d27888f3b31ee04d6c5d",
+  "method": "Separate read-only mounts started by separate rclone processes in WinFsp, native packaged Windows UI, owned cloud files verified through independent rclone configuration.",
+  "verified_providers": [
+    "onedrive",
+    "drive",
+    "dropbox",
+    "iclouddrive"
+  ],
+  "runs": {
+    "onedrive": {
+      "case": "REG-XP-150",
+      "provider": "onedrive",
+      "build": "41dbf7d",
+      "exe_sha256": "875ca9ac56e71d35b60ac6c97c2570feef794f560fd46881a370910b55a38e05",
+      "checks": {
+        "only_actual_cloud_mount_gets_provider_identity": true,
+        "both_mounts_read_only": true,
+        "packaged_place_label": "OneDrive (external, 696ab1)",
+        "independent_content_sha256": "0b63a9ded86f8903a0a3483e33f98e2053cc2ad6bb7f826f4e38dea98fc8e5b3",
+        "visible_provider_file_and_local_opposite_pane": true,
+        "screenshot_sha256": "be64eb2ba3db628bac693bdacfe4d892c8864e5e53ecb9bca5a721ed7c89d1a0",
+        "provider_place_removed_after_detach": true,
+        "provider_identity_and_contents_unchanged": true,
+        "test_window_closed": true,
+        "owned_mounts_closed": true,
+        "owned_cloud_fixture_removed": true,
+        "seed_configuration_unchanged": true
+      }
+    },
+    "drive": {
+      "case": "REG-XP-150",
+      "provider": "drive",
+      "build": "41dbf7d",
+      "exe_sha256": "875ca9ac56e71d35b60ac6c97c2570feef794f560fd46881a370910b55a38e05",
+      "checks": {
+        "only_actual_cloud_mount_gets_provider_identity": true,
+        "both_mounts_read_only": true,
+        "packaged_place_label": "Google Drive (external, c23628)",
+        "independent_content_sha256": "56e44d1cd78e189dfa2d54ac2312cff8a68b2d05ca38c851ee46fb1a624239ac",
+        "visible_provider_file_and_local_opposite_pane": true,
+        "screenshot_sha256": "615f2b743ff6d28f4b2f114b99ad08d28fe4c26a78d8c75b4b8639a6e5ad3268",
+        "provider_place_removed_after_detach": true,
+        "provider_identity_and_contents_unchanged": true,
+        "test_window_closed": true,
+        "owned_mounts_closed": true,
+        "owned_cloud_fixture_removed": true,
+        "seed_configuration_unchanged": true
+      }
+    },
+    "dropbox": {
+      "case": "REG-XP-150",
+      "provider": "dropbox",
+      "build": "41dbf7d",
+      "exe_sha256": "875ca9ac56e71d35b60ac6c97c2570feef794f560fd46881a370910b55a38e05",
+      "checks": {
+        "only_actual_cloud_mount_gets_provider_identity": true,
+        "both_mounts_read_only": true,
+        "packaged_place_label": "Dropbox (external, 8b245f)",
+        "independent_content_sha256": "906e7f776f5bc4f825655bc7972f00c4a9faaaa8500810807a8e4db510ddd11b",
+        "visible_provider_file_and_local_opposite_pane": true,
+        "screenshot_sha256": "1947b85c9630ab84dbec68b3ac913f3ab9629955c71ada4144e7f34d0a4d1351",
+        "provider_place_removed_after_detach": true,
+        "provider_identity_and_contents_unchanged": true,
+        "test_window_closed": true,
+        "owned_mounts_closed": true,
+        "owned_cloud_fixture_removed": true,
+        "seed_configuration_unchanged": true
+      }
+    },
+    "iclouddrive": {
+      "case": "REG-XP-150",
+      "provider": "iclouddrive",
+      "build": "41dbf7d",
+      "exe_sha256": "875ca9ac56e71d35b60ac6c97c2570feef794f560fd46881a370910b55a38e05",
+      "checks": {
+        "only_actual_cloud_mount_gets_provider_identity": true,
+        "both_mounts_read_only": true,
+        "packaged_place_label": "iCloud Drive (external, 0b9d0c)",
+        "independent_content_sha256": "f37d1be0aefee635876cc008241254014cd748dc6889b4a8e04247acb93ac19b",
+        "visible_provider_file_and_local_opposite_pane": true,
+        "screenshot_sha256": "082906a85445611f20d24f41ce4b5f050c826880aad7783f652249f6ad0ff237",
+        "provider_place_removed_after_detach": true,
+        "provider_identity_and_contents_unchanged": true,
+        "test_window_closed": true,
+        "owned_mounts_closed": true,
+        "owned_cloud_fixture_removed": true,
+        "seed_configuration_unchanged": true
+      }
+    }
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "final_package_runs": {
+    "proof-ambiguity-onedrive": {
+      "case": "REG-XP-150",
+      "provider": "onedrive",
+      "build": "1608be1",
+      "exe_sha256": "0904030b2f09d4af5309bde91cd5cb4d92f6bf49b4654cc56343a9f26938be84",
+      "checks": {
+        "only_actual_cloud_mount_gets_provider_identity": true,
+        "both_mounts_read_only": true,
+        "packaged_place_label": "OneDrive (external, 8bd2b9)",
+        "independent_content_sha256": "0b63a9ded86f8903a0a3483e33f98e2053cc2ad6bb7f826f4e38dea98fc8e5b3",
+        "visible_provider_file_and_local_opposite_pane": true,
+        "duplicate_mount_process_observed": false,
+        "provider_identity_returns_after_other_process_exits": true,
+        "screenshot_sha256": "a828d4ff7d9c65e8d8f252af67a065dc9442e632ec4a19f7daff7f599e80620e",
+        "provider_place_removed_after_detach": true,
+        "provider_identity_and_contents_unchanged": true,
+        "test_window_closed": true,
+        "owned_mounts_closed": true,
+        "owned_cloud_fixture_removed": true,
+        "seed_configuration_unchanged": true
+      }
+    },
+    "proof-final-iclouddrive": {
+      "case": "REG-XP-150",
+      "provider": "iclouddrive",
+      "build": "1608be1",
+      "exe_sha256": "0904030b2f09d4af5309bde91cd5cb4d92f6bf49b4654cc56343a9f26938be84",
+      "checks": {
+        "only_actual_cloud_mount_gets_provider_identity": true,
+        "both_mounts_read_only": true,
+        "packaged_place_label": "iCloud Drive (external, aa1147)",
+        "independent_content_sha256": "f37d1be0aefee635876cc008241254014cd748dc6889b4a8e04247acb93ac19b",
+        "visible_provider_file_and_local_opposite_pane": true,
+        "test_window_closed": true,
+        "owned_mounts_closed": true,
+        "owned_cloud_fixture_removed": true,
+        "seed_configuration_unchanged": true
+      },
+      "failure_line": 19,
+      "failed_at": "check provider actions for a file in the external mount",
+      "failure": "External provider submenu"
+    },
+    "proof-menu-onedrive": {
+      "case": "REG-XP-150",
+      "provider": "onedrive",
+      "build": "1608be1",
+      "exe_sha256": "0904030b2f09d4af5309bde91cd5cb4d92f6bf49b4654cc56343a9f26938be84",
+      "checks": {
+        "only_actual_cloud_mount_gets_provider_identity": true,
+        "both_mounts_read_only": true,
+        "packaged_place_label": "OneDrive (external, 7481be)",
+        "independent_content_sha256": "0b63a9ded86f8903a0a3483e33f98e2053cc2ad6bb7f826f4e38dea98fc8e5b3",
+        "visible_provider_file_and_local_opposite_pane": true,
+        "external_path_and_provider_website_available_without_direct_provider_mutations": true,
+        "screenshot_sha256": "4633e00a61f452f98d4295587bc46fd23fcee9f1481e8a0ff7bc3a92807c364d",
+        "provider_place_removed_after_detach": true,
+        "provider_identity_and_contents_unchanged": true,
+        "test_window_closed": true,
+        "owned_mounts_closed": true,
+        "owned_cloud_fixture_removed": true,
+        "seed_configuration_unchanged": true
+      }
+    },
+    "proof-suspended-ambiguity-onedrive": {
+      "case": "REG-XP-150",
+      "provider": "onedrive",
+      "build": "1608be1",
+      "exe_sha256": "0904030b2f09d4af5309bde91cd5cb4d92f6bf49b4654cc56343a9f26938be84",
+      "checks": {
+        "only_actual_cloud_mount_gets_provider_identity": true,
+        "both_mounts_read_only": true,
+        "packaged_place_label": "OneDrive (external, e8e8d6)",
+        "independent_content_sha256": "0b63a9ded86f8903a0a3483e33f98e2053cc2ad6bb7f826f4e38dea98fc8e5b3",
+        "visible_provider_file_and_local_opposite_pane": true,
+        "duplicate_mount_process_observed": true,
+        "second_real_rclone_held_before_first_instruction": true,
+        "no_cloud_identity_during_two_actual_process_claims": true,
+        "provider_identity_returns_after_other_process_exits": true,
+        "screenshot_sha256": "70a630947355bd49a1bfcd0865ae1c7aa2baaf7f138ff243b69bf5aa05719096",
+        "provider_place_removed_after_detach": true,
+        "provider_identity_and_contents_unchanged": true,
+        "test_window_closed": true,
+        "owned_mounts_closed": true,
+        "owned_cloud_fixture_removed": true,
+        "seed_configuration_unchanged": true
+      }
+    }
+  },
+  "windows_checks_passed": 221,
+  "linux_checks_passed": 21,
+  "linux_checks_skipped_windows_specific": 1,
+  "linux_only_test_fixtures_excluded_on_windows": 5,
+  "not_yet_verified": [],
+  "status": "Nachgestellt, Fehler tritt nicht auf"
+}
