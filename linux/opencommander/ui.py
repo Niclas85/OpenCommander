@@ -1874,9 +1874,13 @@ class MainWindow(QMainWindow):
                 engine.drive_copy_validator = verify_copy_sources
             engine.transfers.save(job)
         except Exception as error:
+            from .resumable_copy import pause_for_missing_smb_destination
+
             if engine.cancel.is_set():
                 if engine.pause.is_set():
-                    job.update(status='paused', error=None, manual_pause=engine.manual_pause)
+                    if not pause_for_missing_smb_destination(job, error):
+                        job.pop('waiting_for_smb_destination', None)
+                        job.update(status='paused', error=None, manual_pause=engine.manual_pause)
                     engine.transfers.save(job)
                 else:
                     from .resumable_copy import discard
@@ -1891,8 +1895,7 @@ class MainWindow(QMainWindow):
                     failures.append(dict(time=None, message=previous))
             if not failures or failures[-1]['message'] != message:
                 failures.append(dict(time=time.time(), message=message))
-            from .resumable_copy import pause_for_missing_cloud_destination
-            if not pause_for_missing_cloud_destination(job, error):
+            if not pause_for_missing_smb_destination(job, error):
                 job.pop('waiting_for_smb_destination', None)
                 job.update(status='blocked', error=message)
             job['errors'] = failures[-20:]

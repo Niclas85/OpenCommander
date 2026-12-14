@@ -1505,7 +1505,7 @@ def unbound_smb_message(path):
             'Start a new transfer and inspect any existing partial copy manually: ' + str(path))
 
 
-class CloudDownloadDestinationMissing(SafetyError):
+class SmbDestinationMissing(SafetyError):
     def __init__(self, path):
         super().__init__('Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / '
                          f'Reconnect the original SMB share and resume: {path}')
@@ -1545,16 +1545,27 @@ def interrupted_local_cloud_move(job):
             and any(root['status'] in ('published', 'source-moving', 'cleanup') for root in job['roots']))
 
 
-def pause_for_missing_cloud_destination(job, error):
-    if not isinstance(error, CloudDownloadDestinationMissing):
+def missing_mapped_smb_destination(job):
+    if os.name != 'nt':
         return False
+    destination = next((guard for guard in job.get('guards', ()) if guard['path'] == job['directory']), {})
+    mount = destination.get('mount') or {}
+    return (mount.get('filesystem') == 'smb' and len(mount.get('root', '')) == 3
+            and not legacy_mapped_share(destination) and mount_identity(job['directory']) is None)
+
+
+def pause_for_missing_smb_destination(job, error=None):
+    if not isinstance(error, SmbDestinationMissing):
+        if not missing_mapped_smb_destination(job):
+            return False
+        error = SmbDestinationMissing(job['directory'])
     job.update(status='paused', manual_pause=True, waiting_for_smb_destination=True, error=str(error))
     return True
 
 
 def check_destination_identity(job):
-    if cloud_download_to_mapped_smb(job) and mount_identity(job['directory']) is None:
-        raise CloudDownloadDestinationMissing(job['directory'])
+    if missing_mapped_smb_destination(job):
+        raise SmbDestinationMissing(job['directory'])
     expected = job.get('destination_identity')
     if expected is None:
         return  # Older jobs only have the mount and staging checks they recorded.
@@ -2028,7 +2039,7 @@ def discard(engine, identifier, *, cancel=None):
         if cloud_staging and isinstance(error, CloudError) and error.retryable:
             # An unavailable provider is different from a proven replacement folder.
             job.setdefault('discard_pending', 'cloud-staging')
-        if not pause_for_missing_cloud_destination(job, error):
+        if not pause_for_missing_smb_destination(job, error):
             job.pop('waiting_for_smb_destination', None)
             job.update(status='blocked', error=str(error))
         engine.transfers.save(job)
@@ -2069,8 +2080,8 @@ def _discard(engine, job, *, cancel=None):
         if any(guard['path'] == job['directory'] and legacy_mapped_share(guard) for guard in job['guards']):
             raise SafetyError(unbound_smb_message(job['directory']))
         if not destination_mount_matches(job):
-            if cloud_download_to_mapped_smb(job) and mount_identity(job['directory']) is None:
-                raise CloudDownloadDestinationMissing(job['directory'])
+            if missing_mapped_smb_destination(job):
+                raise SmbDestinationMissing(job['directory'])
             job.setdefault('discard_pending', 'mount')
             raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
         check_destination_identity(job)
@@ -2516,7 +2527,8 @@ def transfer(engine, identifier):
         return operation
     except Cancelled:
         if engine.pause.is_set():
-            job.update(status='paused', error=None, manual_pause=engine.manual_pause)
+            if not pause_for_missing_smb_destination(job):
+                job.update(status='paused', error=None, manual_pause=engine.manual_pause)
             store.save(job)
         else:
             # The interrupted copy's cancellation flag must not cancel its cleanup check.
@@ -2531,7 +2543,7 @@ def transfer(engine, identifier):
         # previous checkpoint is still the amount stored on the destination.
         keep_saved_progress = (isinstance(error, SourceChangedSincePause)
                                and engine.bytes_done == initially_credited_bytes)
-        if not pause_for_missing_cloud_destination(job, error):
+        if not pause_for_missing_smb_destination(job, error):
             job.update(status='blocked', error=str(error))
         job.pop('smb_identity_missing_path', None)
         if isinstance(error, MissingSmbIdentity):

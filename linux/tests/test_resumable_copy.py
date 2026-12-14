@@ -22,6 +22,26 @@ def run(engine, job):
     return engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows mapped SMB destinations')
+@pytest.mark.parametrize('connection', ['missing', 'original', 'different'])
+def test_interrupted_smb_copy_only_pauses_for_the_missing_original_mapping(monkeypatch, connection):
+    from opencommander import resumable_copy
+
+    directory = r'Y:\Testordner'
+    original = dict(root='Y:\\', filesystem='smb', device='original-share')
+    observed = {'missing': None, 'original': original, 'different': dict(original, device='other-share')}
+    monkeypatch.setattr(resumable_copy, 'mount_identity', lambda path: observed[connection])
+    job = dict(directory=directory, guards=[dict(path=directory, mount=original)], status='running')
+
+    paused = resumable_copy.pause_for_missing_smb_destination(job, OSError(9, 'Bad file descriptor'))
+    assert paused is (connection == 'missing')
+    if paused:
+        assert job['status'] == 'paused' and job['manual_pause'] and job['waiting_for_smb_destination']
+        assert 'Reconnect the original SMB share' in job['error']
+    else:
+        assert job['status'] == 'running' and 'waiting_for_smb_destination' not in job
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows SMB file identities')
 @pytest.mark.parametrize('change', ['unchanged', 'replacement-file', 'different-share'])
 def test_waiting_smb_trash_is_restored_and_claimed_once(fixture, monkeypatch, change):
