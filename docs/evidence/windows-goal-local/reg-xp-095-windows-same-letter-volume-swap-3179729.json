@@ -1,0 +1,127 @@
+{
+  "case": "REG-XP-095",
+  "linked_case": "DEVICE-01",
+  "issue": "WIN-20261214-09",
+  "zip_sha256": "9c03ed0f28282b1db1342238a9295105fa618dc870f20d220fcf3d76480a27d8",
+  "test_images_detached": true,
+  "baseline": {
+    "case": "REG-XP-095",
+    "product_commit": "440e16b",
+    "exe_sha256": "13c89cf85b33526b8fed9f94aabfab187fd06d9c6367bb5a83ca7328bab90e12",
+    "native_app_unmodified": true,
+    "language": "en",
+    "volume_type": "Windows virtual DVD",
+    "sequence": [
+      {
+        "phase": "verified_same_letter_swap",
+        "windows": {
+          "primary": "D:",
+          "replacement": "D:",
+          "primary_serial": "1BB493DC",
+          "replacement_serial": "11B162CA",
+          "switch_seconds": 0.11
+        },
+        "source_sha256": "814596132c5dd328608f1cde957b8a35827df47def451d582162cc9fef3ac07c",
+        "replacement_sha256": "a5017523791473d43f3c45b4e8a0a568e9e2e4bc9772aaae00d38fb6443bda65"
+      },
+      {
+        "phase": "before_replacement_selection",
+        "returned_to_previous_folder": false,
+        "stale_original_row": true,
+        "premature_replacement_visible": false,
+        "sibling_unchanged": true
+      },
+      {
+        "phase": "user_selected_replacement",
+        "replacement_opened": true,
+        "initial_image_and_replacement_image_unchanged": true,
+        "control_unchanged": true
+      }
+    ],
+    "status": "verified",
+    "own_window_closed": true
+  },
+  "fixed_different_label": {
+    "case": "REG-XP-095",
+    "product_commit": "3179729",
+    "exe_sha256": "52e4574494bc4805e46825568d7de9e26878520ff9c46737f26a1ab5229f9609",
+    "native_app_unmodified": true,
+    "language": "en",
+    "volume_type": "Windows virtual DVD",
+    "sequence": [
+      {
+        "phase": "verified_same_letter_swap",
+        "windows": {
+          "primary": "D:",
+          "replacement": "D:",
+          "primary_serial": "1BB493DC",
+          "replacement_serial": "11B162CA",
+          "switch_seconds": 0.14
+        },
+        "source_sha256": "814596132c5dd328608f1cde957b8a35827df47def451d582162cc9fef3ac07c",
+        "replacement_sha256": "a5017523791473d43f3c45b4e8a0a568e9e2e4bc9772aaae00d38fb6443bda65"
+      },
+      {
+        "phase": "before_replacement_selection",
+        "returned_to_previous_folder": true,
+        "stale_original_row": false,
+        "premature_replacement_visible": false,
+        "sibling_unchanged": true
+      },
+      {
+        "phase": "user_selected_replacement",
+        "replacement_opened": true,
+        "initial_image_and_replacement_image_unchanged": true,
+        "control_unchanged": true
+      }
+    ],
+    "status": "verified",
+    "own_window_closed": true
+  },
+  "fixed_same_label": {
+    "case": "REG-XP-095",
+    "product_commit": "3179729",
+    "exe_sha256": "52e4574494bc4805e46825568d7de9e26878520ff9c46737f26a1ab5229f9609",
+    "native_app_unmodified": true,
+    "language": "en",
+    "volume_type": "Windows virtual DVD",
+    "same_volume_label": true,
+    "sequence": [
+      {
+        "phase": "verified_same_letter_swap",
+        "windows": {
+          "primary": "D:",
+          "replacement": "D:",
+          "primary_serial": "1BB493DC",
+          "replacement_serial": "12B769C5",
+          "switch_seconds": 0.12
+        },
+        "source_sha256": "814596132c5dd328608f1cde957b8a35827df47def451d582162cc9fef3ac07c",
+        "replacement_sha256": "a5017523791473d43f3c45b4e8a0a568e9e2e4bc9772aaae00d38fb6443bda65"
+      },
+      {
+        "phase": "before_replacement_selection",
+        "returned_to_previous_folder": true,
+        "stale_original_row": false,
+        "premature_replacement_visible": false,
+        "sibling_unchanged": true
+      },
+      {
+        "phase": "user_selected_replacement",
+        "replacement_opened": true,
+        "initial_image_and_replacement_image_unchanged": true,
+        "control_unchanged": true
+      }
+    ],
+    "status": "verified",
+    "own_window_closed": true
+  },
+  "windows_qt": {
+    "passed": 15,
+    "skipped": 0
+  },
+  "linux_qt": {
+    "passed": 4,
+    "windows_only_skipped": 4
+  }
+}
