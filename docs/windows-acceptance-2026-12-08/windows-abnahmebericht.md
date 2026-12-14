@@ -1134,6 +1134,8 @@ Der getrennte Nachlauf mit «Ersetzen» in ebcd4ae unterbrach den Dropbox-TLS-Pf
 
 1’103 Tests bestanden, 14 wurden übersprungen und ein Test schlug fehl. Im Qt-Parallelitätstest dauerte eine Timerlücke 1’157 ms bei einer Grenze von 500 ms. Der Ausreisser von e1d9951 trat damit im neueren Stand erneut auf. Der vorherige Lauf von a20accd bestand denselben Test. Die Ursache bleibt offen. [JUnit-Auswertung](../evidence/windows-goal-local/windows-automated-suite-195cf13.json) · [JUnit-Rohdaten](../../build/qa-cloud-undo-history-195cf13/windows-suite/windows-full.xml)
 
+In ebcd4ae folgten je 20 isolierte Wiederholungen mit dem bestehenden Ereignisfilter und mit einem auf die Dateibereiche begrenzten Testfilter. Alle Wiederholungen bestanden. Der grösste Timerabstand war 78 ms mit dem bestehenden Filter und 250 ms mit dem Testfilter. Mit dem Testfilter bestanden elf Fokus- und Bedienprüfungen. Beide Varianten blieben unter 500 ms. Der isolierte Vergleich reproduzierte den Ausreisser aus dem Gesamtlauf nicht. Der Testfilter wurde nicht in das Paket übernommen. [Messreihen](../evidence/windows-goal-local/windows-qt-timer-isolated-pane-filter-ebcd4ae.json)
+
 ### Automatisierter Windows-Gesamtlauf a20accd
 
 1’103 Tests bestanden, 14 wurden übersprungen und keiner schlug fehl. Die Wiederaufnahme mit veraltetem WinFsp-Verzeichnis und der Qt-Parallelitätstest mit der 500-ms-Schranke bestanden. In diesem Lauf war keine Stack-Aufzeichnung aktiv. Der früher gemessene Qt-Ausreisser bleibt im folgenden Abschnitt dokumentiert. [JUnit-Auswertung](../evidence/windows-goal-local/windows-automated-suite-a20accd.json) · [JUnit-Rohdaten](../../build/qa-cloud-source-refresh-a20accd/windows-suite/windows-full.xml)

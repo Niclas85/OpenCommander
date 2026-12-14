@@ -1,0 +1,26 @@
+{
+  "product_commit": "ebcd4ae",
+  "platform": "Windows",
+  "scope": "Isolated offscreen repetitions of the existing parallel transfer timer assertion. Both variants used stack sampling. The local pane filter was tested as a temporary runtime patch.",
+  "limit_ms": 500,
+  "variants": {
+    "global": {
+      "runs": 20,
+      "passed": 20,
+      "median_gap_ms": 63.0,
+      "max_gap_ms": 78.0,
+      "raw_samples": "build/qa-pane-local-filter-experiment-ebcd4ae/global/samples.jsonl",
+      "raw_samples_sha256": "7469e84487c49130d29a3f443db29b45ccf259c4b10298ac0bbdcf3a5639c6a4"
+    },
+    "local": {
+      "runs": 20,
+      "passed": 20,
+      "median_gap_ms": 47.0,
+      "max_gap_ms": 250.0,
+      "raw_samples": "build/qa-pane-local-filter-experiment-ebcd4ae/local/samples.jsonl",
+      "raw_samples_sha256": "20131d06e857effe3f16b5223aed3f69aed463dd4f821d183ea5fe6a86247679"
+    }
+  },
+  "existing_focus_assertions_passed_with_local_variant": 11,
+  "result": "Neither isolated variant reproduced the full-suite outlier. No product UI change was made."
+}
