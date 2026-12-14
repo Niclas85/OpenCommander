@@ -1,0 +1,21 @@
+{
+  "source_test_fix_commit": "41249cb",
+  "source_tree_head": "1b1ea49",
+  "product_commit": "dcadc1e",
+  "suite": "windows/tests",
+  "platform": "Windows, Qt offscreen",
+  "counts": {
+    "tests": 1125,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 14,
+    "passed": 1111
+  },
+  "duration_seconds": 1005.068,
+  "previous_failures_passed": [
+    "test_audio_opens_in_media_viewer_and_stops_on_close",
+    "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+    "test_independent_removal_runs_during_copy_and_preserves_worker_state"
+  ],
+  "junit": "build/qa-suite-after-test-barrier-41249cb/windows-full.xml"
+}

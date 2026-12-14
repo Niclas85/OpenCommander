@@ -1169,3 +1169,7 @@ Die entpackte Windows-App dcadc1e wies ein Dropbox-PNG mit 134’217’729 Byte 
 ### Schliessen der Audiovorschau im entpackten Windows-Paket
 
 Im sichtbaren Windows-Paket dcadc1e wurde eine selbst erzeugte WAV-Datei zwölfmal geöffnet und während der Vorschau geschlossen. Je nach Durchgang blieb die Vorschau nach Anzeige der Audiodatei zwischen null und 1,5 Sekunden offen. Die gemessene Schliesszeit lag zwischen 140 und 157 ms. Auch das Hauptfenster schloss regulär. Der Stillstand aus dem früheren Offscreen-Lauf trat in dieser Reihe nicht auf. [Zwölf Messungen](../evidence/windows-goal-local/windows-native-audio-close-dcadc1e.json)
+
+### Vollständiger Windows-Quelltest nach Korrektur der Kopiersperre
+
+Der Wiederholungslauf mit der Testkorrektur 41249cb ergab 1’111 bestandene und 14 übersprungene Tests ohne Fehlschlag. Die unabhängige Löschaktion während der Kopie, der Qt-Parallelitätstest und das Schliessen der Audiovorschau bestanden im selben Lauf. Der geprüfte Quellstand enthielt den Produktcode dcadc1e. Die spätere OneDrive-Korrektur cd4b97f hat eigene Nachtests. [JUnit-Auswertung](../evidence/windows-goal-local/windows-automated-suite-41249cb.json)
