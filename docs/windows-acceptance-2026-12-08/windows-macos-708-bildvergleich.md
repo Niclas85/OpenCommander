@@ -35,7 +35,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 128 bestandene und 30 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 30 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 164 | 0 | 8 | 46 | 81 | 1 |
+| 300 historische Mac-Regressionen unter Windows | 164 | 0 | 8 | 47 | 80 | 1 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -812,3 +812,9 @@ Mit einer echten Mausgeste zwischen den Dateibereichen kopierte die entpackte Wi
 Die entpackte Windows-App übertrug eine Datei mit 2 MiB in einem Testordner. Der lokale Relay hielt die Antwort des einzelnen Uploads im isolierten Testprofil zurück. Dropbox zeigte die vollständige private Datei per unabhängiger Abfrage. Der öffentliche Zielname und der dauerhafte Abschlussbeleg fehlten. Danach wurde nur der Testprozess beendet. Im Vorlauf zeigte die Datenbank des erneut geöffneten Pakets a93b1b3 den Auftrag als laufend. 9d09cd3 zeigte dieselbe Auftrags-ID als pausiert und wartete auf «Fortsetzen». Anschliessend enthielt die Historie einen Kopiereintrag und den separaten Dropbox-Sicherungspfad. «Rückgängig» in einem dritten Prozess erhielt die unbestätigte Datei, die fertige Kopie in ihrer vorgesehenen Wiederherstellung und die unabhängige gleichnamige Datei. Ein unabhängiger Anbieterabruf bestätigte die Objekt-IDs und SHA-256-Werte. Die Testfenster schlossen. Die vollständige D2-Variante in der separaten Windows-Test-VM bleibt offen.
 
 [Prüfbeleg](../evidence/windows-goal-local/reg-cloud-16-windows-dropbox-lost-response-9d09cd3.json) · [Pausierter Auftrag](../evidence/windows-goal-local/reg-cloud-16-windows-dropbox-lost-response-9d09cd3-paused-after-restart.png) · [Rückgängig während der Listenaktualisierung](../evidence/windows-goal-local/reg-cloud-16-windows-dropbox-lost-response-9d09cd3-undo-completed.png)
+
+## Nicht bestätigte Cloud-Ordner nach einem Prozessabbruch (273bfd4)
+
+Der Testadapter hielt die Rückmeldung unmittelbar nach der Ordnererstellung an. Ein unabhängiger Anbieterabruf bestätigte die tatsächliche Ordner-ID und eine separat hineinkopierte Kontrolldatei. Der Google-Drive-Lauf unterbrach die Erstellung des Hauptordners. Der Dropbox-Lauf unterbrach einen leeren Unterordner. Danach wurde jeweils nur die isolierte App beendet. Im Vorlauf setzte Google Drive selbständig fort und zeigte den alten Ordner nicht im Verlauf. Dropbox stoppte am unbestätigten Unterordner. Im korrigierten Paket blieben beide Aufträge mit ihrer bisherigen ID pausiert und setzten erst auf «Fortsetzen» hin fort. Die Historie nannte den separat belassenen Ordner. Die unabhängige Prüfung nach «Rückgängig» bestätigte die Ordner- und Datei-IDs sowie die SHA-256-Werte. Bei Dropbox blieb die ID des zuvor bestätigten Hauptordners erhalten. Fortsetzen und Rückgängig erfolgten jeweils in der unveränderten Paket-EXE. Der Altauftragsfall mit einer bereits bestätigten Datei bleibt offen.
+
+[Prüfbeleg](../evidence/windows-goal-local/reg-cloud-17-windows-cloud-mkdir-273bfd4.json) · [Google Drive vor dem Abbruch](../evidence/windows-goal-local/reg-cloud-17-windows-cloud-mkdir-273bfd4-drive-response-held.png) · [Dropbox vor dem Abbruch](../evidence/windows-goal-local/reg-cloud-17-windows-cloud-mkdir-273bfd4-dropbox-response-held.png)

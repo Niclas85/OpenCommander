@@ -1,0 +1,341 @@
+{
+  "case": "REG-CLOUD-17",
+  "status": "partial",
+  "scope": "A scoped adapter intercepted the successful mounted mkdir call once, before the transfer persisted its acknowledgement. Both continuations and Undo used the unmodified packaged Windows executable.",
+  "expected": "Resume only after an explicit request. Use a different temporary name, keep the originally created folder and external control file, and retain the IDs of previously acknowledged folders.",
+  "baseline": {
+    "drive": {
+      "package": {
+        "commit": "9d09cd3",
+        "files": 683,
+        "zip_sha256": "9e8db0e9c1854502ea33a4941a61f46b80bbe1cfe6972a4cb8073fa21312d104",
+        "zip_bytes": 115530261,
+        "exe_sha256": "cc7c945f47b687c4fd7b199ac04d090c93266288bca79b87ad82bee26841192a",
+        "manifest_sha256": "2993dc8d1215d90fc2f22bb810f50acd786408661d90094e29a69afebb22efb1"
+      },
+      "adapter": {
+        "commit": "9d09cd3-mkdir-adapter",
+        "files": 683,
+        "zip_sha256": "d3fee1a67dd9acee90a76549094b10c87bbad99ed99b66afe143bd57e8f92f9c",
+        "zip_bytes": 115531848,
+        "exe_sha256": "8d027489542721e20d4762cc9bb38dd331f82211dd7bb6c34eb8387f0c2b3bbc",
+        "manifest_sha256": "f33694b105cd3c5c68d9c335c85655ace45a6b947d431d53ac9663f01ed1c04b"
+      },
+      "status_at_reopen": "automatic-completed",
+      "unconfirmed_directory": ".OpenCommanderTransfer-1b445d5ae66243899c84794db771c387",
+      "provider_directory_id": "1ZjXSlfefG0Eu0bFl6FiujS2kdY8V_Lvm",
+      "independent_control": {
+        "id": "11DIR8lLR5-1Zinddcbs8UpEOkY8UG8kl",
+        "sha256": "af3a33d080160710a4f52c7e928adebd6d8e8dd0e7bab1694ab0eeb77833d333"
+      },
+      "unconfirmed_in_history": false,
+      "test_windows_closed": true,
+      "provider_fixtures_removed": true
+    },
+    "dropbox": {
+      "package": {
+        "commit": "9d09cd3",
+        "files": 683,
+        "zip_sha256": "9e8db0e9c1854502ea33a4941a61f46b80bbe1cfe6972a4cb8073fa21312d104",
+        "zip_bytes": 115530261,
+        "exe_sha256": "cc7c945f47b687c4fd7b199ac04d090c93266288bca79b87ad82bee26841192a",
+        "manifest_sha256": "2993dc8d1215d90fc2f22bb810f50acd786408661d90094e29a69afebb22efb1"
+      },
+      "adapter": {
+        "commit": "9d09cd3-mkdir-adapter",
+        "files": 683,
+        "zip_sha256": "d3fee1a67dd9acee90a76549094b10c87bbad99ed99b66afe143bd57e8f92f9c",
+        "zip_bytes": 115531848,
+        "exe_sha256": "8d027489542721e20d4762cc9bb38dd331f82211dd7bb6c34eb8387f0c2b3bbc",
+        "manifest_sha256": "f33694b105cd3c5c68d9c335c85655ace45a6b947d431d53ac9663f01ed1c04b"
+      },
+      "status_at_reopen": "blocked",
+      "unconfirmed_directory": ".OpenCommanderTransfer-c6f32a6096d649a7876a9ceaf58ab88f/payload/Leer",
+      "provider_directory_id": "id:J1oNGf9ZC-8AAAAAAAARPw",
+      "independent_control": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAARQA",
+        "sha256": "af3a33d080160710a4f52c7e928adebd6d8e8dd0e7bab1694ab0eeb77833d333"
+      },
+      "unconfirmed_in_history": null,
+      "test_windows_closed": true,
+      "provider_fixtures_removed": true,
+      "transfer_error": "Partial folder changed: payload/Leer"
+    }
+  },
+  "retest": {
+    "drive": {
+      "case": "REG-CLOUD-17",
+      "platform": "Windows",
+      "package": {
+        "commit": "273bfd4",
+        "files": 683,
+        "zip_sha256": "a86e5f564415fc4dded3a11eabc650dec4286d93f8fdbb4b496cb4a50836ea5e",
+        "zip_bytes": 115535403,
+        "exe_sha256": "e30c25885491f9e1214b397b1aa0d28cf9d3ad80a71c5bb1d78dfe63fcb679bf",
+        "manifest_sha256": "4b8169b2b395be3bb572b1f5bdd1900e88b5464616f9feb60b35e8948a6e72d1"
+      },
+      "provider": "drive",
+      "variant": "stage",
+      "adapter": {
+        "commit": "273bfd4-mkdir-adapter",
+        "files": 683,
+        "zip_sha256": "55407603aa4698e6e3d216daa174e1639b942a4cce9e403067001ca3c61c8dee",
+        "zip_bytes": 115536967,
+        "exe_sha256": "290546e874a19afd2ed11cf70c61c97a90ea9c34b323154271a7cffa889b2ea0",
+        "manifest_sha256": "89fb4d10bb502454626e886df53852ec99e7ba7db8985d12ade7cb4435214179"
+      },
+      "fixture_file_count": 1,
+      "fixture_subfolder_count": 1,
+      "fixture_bytes": 296,
+      "fixture_sha256": {
+        "01-Datei-Ä日本語.bin": "51827151d4294af6174721105bf43ec08c6740c8798d9fe47f7d1e49b58802ac"
+      },
+      "provider_initial_inventory": [
+        "QA-Kontrolldatei.txt"
+      ],
+      "original_sentinel": {
+        "id": "1ZuSHq46BsjFxru8W8c5cmgR8l9blvzAb",
+        "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+        "size": 57
+      },
+      "screenshot_sha256": {
+        "held-native-drag.png": "897e0e4d094b61f7e62a67b2e6cc2e339d58ff99a9b5ce9d24f37940e80f3d15",
+        "response-held.png": "6f28a66daf125c7940cd33e81c3dcfdeefc1494803347300f690695c34997828",
+        "completed-native-upload.png": "ae02094012aa5fe50b5297d356cbf3cad602f7e4e12b261a3de203905b8253e6",
+        "undo-completed.png": "22c564c7e43ccef789b26174c58157b0f3eb763d2cecac88ca408072965fc2f5"
+      },
+      "real_mouse_drag_between_panes": true,
+      "job_id": "43de4e89e56341b3962a3072370c4e57",
+      "unconfirmed_directory": ".OpenCommanderTransfer-e8430695e060485888bcc355a8425f9e",
+      "provider_directory_id": "175FR8j9mNxtQLgF62cfsesTKM_-l62nV",
+      "independent_control": {
+        "id": "1xs9weKPoXY1bFOXduW2tkEs64SwlYkLz",
+        "sha256": "af3a33d080160710a4f52c7e928adebd6d8e8dd0e7bab1694ab0eeb77833d333"
+      },
+      "no_public_target_before_restart": true,
+      "no_history_before_restart": true,
+      "status_at_reopen": "paused",
+      "seconds_to_receipt": 67.69,
+      "completed_history_id": "64570371d0c44dc29903d557e5456b7b",
+      "provider_sync_unverified": false,
+      "provider_after_upload_inventory": [
+        "D1-Ordner-Übertragung",
+        ".OpenCommanderTransfer-e8430695e060485888bcc355a8425f9e",
+        "QA-Kontrolldatei.txt",
+        ".OpenCommanderTransfer-e8430695e060485888bcc355a8425f9e/QA-Kontrolle-im-unbestätigten-Ordner.txt",
+        "D1-Ordner-Übertragung/Leer",
+        "D1-Ordner-Übertragung/01-Datei-Ä日本語.bin"
+      ],
+      "provider_upload_ids": {
+        "01-Datei-Ä日本語.bin": {
+          "id": "15NvfP6kpRZ8-c2q2fYcETC8Wb93SE8qS",
+          "size": 296
+        }
+      },
+      "unexpected_roots_after_upload": [
+        ".OpenCommanderTransfer-e8430695e060485888bcc355a8425f9e"
+      ],
+      "unconfirmed_directory_after_resume": ".OpenCommanderTransfer-e8430695e060485888bcc355a8425f9e",
+      "unconfirmed_in_history": true,
+      "provider_downloaded_sha256": {
+        "01-Datei-Ä日本語.bin": "51827151d4294af6174721105bf43ec08c6740c8798d9fe47f7d1e49b58802ac"
+      },
+      "provider_after_undo_inventory": [
+        ".OpenCommanderUndo-80bbc4e1ee254dd2b19e335cfc285af5",
+        ".OpenCommanderTransfer-e8430695e060485888bcc355a8425f9e",
+        "QA-Kontrolldatei.txt",
+        ".OpenCommanderTransfer-e8430695e060485888bcc355a8425f9e/QA-Kontrolle-im-unbestätigten-Ordner.txt",
+        ".OpenCommanderUndo-80bbc4e1ee254dd2b19e335cfc285af5/D1-Ordner-Übertragung",
+        ".OpenCommanderUndo-80bbc4e1ee254dd2b19e335cfc285af5/D1-Ordner-Übertragung/Leer",
+        ".OpenCommanderUndo-80bbc4e1ee254dd2b19e335cfc285af5/D1-Ordner-Übertragung/01-Datei-Ä日本語.bin"
+      ],
+      "provider_recovery_ids": {
+        "01-Datei-Ä日本語.bin": {
+          "id": "15NvfP6kpRZ8-c2q2fYcETC8Wb93SE8qS",
+          "size": 296
+        }
+      },
+      "provider_recovered_sha256": {
+        "01-Datei-Ä日本語.bin": "51827151d4294af6174721105bf43ec08c6740c8798d9fe47f7d1e49b58802ac"
+      },
+      "provider_recovery_names": [
+        ".OpenCommanderUndo-80bbc4e1ee254dd2b19e335cfc285af5"
+      ],
+      "unexpected_roots_after_undo": [
+        ".OpenCommanderTransfer-e8430695e060485888bcc355a8425f9e"
+      ],
+      "sentinel_after_undo": {
+        "id": "1ZuSHq46BsjFxru8W8c5cmgR8l9blvzAb",
+        "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+        "size": 57
+      },
+      "source_unchanged": true,
+      "unconfirmed_directory_after_undo": ".OpenCommanderTransfer-e8430695e060485888bcc355a8425f9e",
+      "independent_control_preserved": true,
+      "variant_passed": true,
+      "test_windows_closed": true,
+      "provider_fixtures_removed": true,
+      "original_config_unchanged": true
+    },
+    "dropbox": {
+      "case": "REG-CLOUD-17",
+      "platform": "Windows",
+      "package": {
+        "commit": "273bfd4",
+        "files": 683,
+        "zip_sha256": "a86e5f564415fc4dded3a11eabc650dec4286d93f8fdbb4b496cb4a50836ea5e",
+        "zip_bytes": 115535403,
+        "exe_sha256": "e30c25885491f9e1214b397b1aa0d28cf9d3ad80a71c5bb1d78dfe63fcb679bf",
+        "manifest_sha256": "4b8169b2b395be3bb572b1f5bdd1900e88b5464616f9feb60b35e8948a6e72d1"
+      },
+      "provider": "dropbox",
+      "variant": "child",
+      "adapter": {
+        "commit": "273bfd4-mkdir-adapter",
+        "files": 683,
+        "zip_sha256": "55407603aa4698e6e3d216daa174e1639b942a4cce9e403067001ca3c61c8dee",
+        "zip_bytes": 115536967,
+        "exe_sha256": "290546e874a19afd2ed11cf70c61c97a90ea9c34b323154271a7cffa889b2ea0",
+        "manifest_sha256": "89fb4d10bb502454626e886df53852ec99e7ba7db8985d12ade7cb4435214179"
+      },
+      "fixture_file_count": 1,
+      "fixture_subfolder_count": 1,
+      "fixture_bytes": 296,
+      "fixture_sha256": {
+        "01-Datei-Ä日本語.bin": "51827151d4294af6174721105bf43ec08c6740c8798d9fe47f7d1e49b58802ac"
+      },
+      "provider_initial_inventory": [
+        "QA-Kontrolldatei.txt"
+      ],
+      "original_sentinel": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAARQg",
+        "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+        "size": 57
+      },
+      "screenshot_sha256": {
+        "held-native-drag.png": "0f5a7d1fc3e8026a8a3e86effaa3df0903f55eec32648a3527828ef886e8b61e",
+        "response-held.png": "319deebddae8e542ba76d74c0bee436ed43b3b023eb9b8e170d149bcfb897c44",
+        "completed-native-upload.png": "911ec07edf8b9ab6975168f0820fd682a0caf3e8ad8b3c4f497617c8c291ddbe",
+        "undo-completed.png": "7507d2022a49d48757b49e4306392f2ce19cfcff12981c7088c7746cc56c80bf"
+      },
+      "real_mouse_drag_between_panes": true,
+      "job_id": "174e89fa95604346818ee6a83958b690",
+      "confirmed_parent_before": "id:J1oNGf9ZC-8AAAAAAAARRA",
+      "unconfirmed_directory": ".OpenCommanderMkdir-5dcaf38830dd4358a47c08fee8f1bfa6",
+      "provider_directory_id": "id:J1oNGf9ZC-8AAAAAAAARRg",
+      "independent_control": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAARRw",
+        "sha256": "af3a33d080160710a4f52c7e928adebd6d8e8dd0e7bab1694ab0eeb77833d333"
+      },
+      "no_public_target_before_restart": true,
+      "no_history_before_restart": true,
+      "status_at_reopen": "paused",
+      "seconds_to_receipt": 56.08,
+      "completed_history_id": "0ac64d907cd54f11a4e6d5efb1851074",
+      "provider_sync_unverified": false,
+      "provider_after_upload_inventory": [
+        ".OpenCommanderMkdir-5dcaf38830dd4358a47c08fee8f1bfa6",
+        "D1-Ordner-Übertragung",
+        "QA-Kontrolldatei.txt",
+        "D1-Ordner-Übertragung/01-Datei-Ä日本語.bin",
+        "D1-Ordner-Übertragung/Leer",
+        ".OpenCommanderMkdir-5dcaf38830dd4358a47c08fee8f1bfa6/QA-Kontrolle-im-unbestätigten-Ordner.txt"
+      ],
+      "provider_upload_ids": {
+        "01-Datei-Ä日本語.bin": {
+          "id": "id:J1oNGf9ZC-8AAAAAAAARRQ",
+          "size": 296
+        }
+      },
+      "published_parent_id": "id:J1oNGf9ZC-8AAAAAAAARRA",
+      "unexpected_roots_after_upload": [
+        ".OpenCommanderMkdir-5dcaf38830dd4358a47c08fee8f1bfa6"
+      ],
+      "unconfirmed_directory_after_resume": ".OpenCommanderMkdir-5dcaf38830dd4358a47c08fee8f1bfa6",
+      "unconfirmed_in_history": true,
+      "provider_downloaded_sha256": {
+        "01-Datei-Ä日本語.bin": "51827151d4294af6174721105bf43ec08c6740c8798d9fe47f7d1e49b58802ac"
+      },
+      "provider_after_undo_inventory": [
+        ".OpenCommanderMkdir-5dcaf38830dd4358a47c08fee8f1bfa6",
+        ".OpenCommanderUndo-0f23e5e4a01c426a87b3ca0f8c1eba01",
+        "QA-Kontrolldatei.txt",
+        ".OpenCommanderMkdir-5dcaf38830dd4358a47c08fee8f1bfa6/QA-Kontrolle-im-unbestätigten-Ordner.txt",
+        ".OpenCommanderUndo-0f23e5e4a01c426a87b3ca0f8c1eba01/D1-Ordner-Übertragung",
+        ".OpenCommanderUndo-0f23e5e4a01c426a87b3ca0f8c1eba01/D1-Ordner-Übertragung/01-Datei-Ä日本語.bin",
+        ".OpenCommanderUndo-0f23e5e4a01c426a87b3ca0f8c1eba01/D1-Ordner-Übertragung/Leer"
+      ],
+      "provider_recovery_ids": {
+        "01-Datei-Ä日本語.bin": {
+          "id": "id:J1oNGf9ZC-8AAAAAAAARRQ",
+          "size": 296
+        }
+      },
+      "recovered_parent_id": "id:J1oNGf9ZC-8AAAAAAAARRA",
+      "provider_recovered_sha256": {
+        "01-Datei-Ä日本語.bin": "51827151d4294af6174721105bf43ec08c6740c8798d9fe47f7d1e49b58802ac"
+      },
+      "provider_recovery_names": [
+        ".OpenCommanderUndo-0f23e5e4a01c426a87b3ca0f8c1eba01"
+      ],
+      "unexpected_roots_after_undo": [
+        ".OpenCommanderMkdir-5dcaf38830dd4358a47c08fee8f1bfa6"
+      ],
+      "sentinel_after_undo": {
+        "id": "id:J1oNGf9ZC-8AAAAAAAARQg",
+        "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+        "size": 57
+      },
+      "source_unchanged": true,
+      "unconfirmed_directory_after_undo": ".OpenCommanderMkdir-5dcaf38830dd4358a47c08fee8f1bfa6",
+      "independent_control_preserved": true,
+      "variant_passed": true,
+      "test_windows_closed": true,
+      "provider_fixtures_removed": true,
+      "original_config_unchanged": true
+    }
+  },
+  "screenshots": {
+    "drive": {
+      "response-held": {
+        "file": "reg-cloud-17-windows-cloud-mkdir-273bfd4-drive-response-held.png",
+        "sha256": "7ec9a6fba3165de50ea2dc3d072e6a4657901fa2a755879fda6d1c70099615fc"
+      },
+      "undo-completed": {
+        "file": "reg-cloud-17-windows-cloud-mkdir-273bfd4-drive-undo-completed.png",
+        "sha256": "3f7ca6e92b3251c4a55d259a3acf2631c12374500d87ac83026054f892c497db"
+      }
+    },
+    "dropbox": {
+      "response-held": {
+        "file": "reg-cloud-17-windows-cloud-mkdir-273bfd4-dropbox-response-held.png",
+        "sha256": "27f7e6fd86dd24901a8292fdf9c92a539054f84df860e8ef065ac61fb964c85a"
+      },
+      "undo-completed": {
+        "file": "reg-cloud-17-windows-cloud-mkdir-273bfd4-dropbox-undo-completed.png",
+        "sha256": "342d0fafc66de709c0b683929dae0109c0958648422bd3e8d6936853f5e85429"
+      }
+    }
+  },
+  "windows_focused": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux_resumable": {
+    "tests": 98,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 34
+  },
+  "controlled_retry": "A stale listing hiding the original candidate and a lost acknowledgement of the rename to its final staging path were tested on Windows.",
+  "remaining": "The additional legacy checkpoint scenario with a verified file carried over without any new upload of that file has not been run on live Windows.",
+  "windows_regression": {
+    "tests": 288,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "windows_regression_exclusions": "Windows account cannot create native symbolic links. Two affected test functions were deselected, including an ordinary sibling parameter of the second one."
+}
