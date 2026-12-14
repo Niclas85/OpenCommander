@@ -963,6 +963,10 @@ def copy_file(engine, source, target):
         streams = saved['windows_streams']
     dropbox_destination = (dropbox_upload_destination(engine, job, index, target, saved)
                            if windows_data and stat.S_ISREG(info.st_mode) and not (streams or credited) else None)
+    if (os.name == 'nt' and not credited and relative == '.' and stat.S_ISREG(info.st_mode)
+            and str(origin) in job.get('source_identities', {}) and not streams
+            and upload_onedrive_file(engine, job, index, origin, target, current, saved)):
+        return
     onedrive_cache = (onedrive_copy_input(engine, job, index, relative, source, saved)
                       if stat.S_ISREG(info.st_mode) and not (windows_data and streams) else None)
     if stat.S_ISLNK(info.st_mode):
@@ -1716,6 +1720,134 @@ def onedrive_upload_target(engine, job, target):
     return config, profile['id'], remote_for(profile, relative).partition(':')[2]
 
 
+def onedrive_upload_entropy(job, index):
+    return f'OpenCommander/OneDrive/upload/v1/{job["id"]}/{index}/{job["roots"][index]["staging"]}'.encode()
+
+
+def upload_onedrive_file(engine, job, index, source, target, current, saved):
+    from .cloud_binding import require_profile_generation
+    from .cloud_trash import _drive_history_main
+    from .external_cloud import profile_at_path
+    from .onedrive_recycle import file_version
+    from .onedrive_upload import FRAGMENT, folder_for, run_upload
+    from .windows_mounts import settle
+    from .windows_native import file_change_time, verify_named_streams
+
+    transfer = saved.get('onedrive_transfer')
+    if transfer is None and (current[1] <= FRAGMENT or exists(target)):
+        return False
+    context = onedrive_upload_target(engine, job, target)
+    if context is None:
+        if transfer is not None:
+            raise SafetyError('OneDrive-Uploadverbindung geändert / OneDrive upload connection changed')
+        return False
+    main = _drive_history_main(engine)
+    match = profile_at_path(main, target, {'onedrive'})
+    requirement = next(row for row in job['profiles'] if row['id'] == context[1])
+    config, profile_id, relative = context
+    save = lambda: engine.transfers.checkpoint(job['id'], index, '.', saved)
+
+    with os.fdopen(open_regular(source, os.O_RDONLY), 'rb') as stream:
+        changed = file_change_time(stream.fileno())
+
+        def check():
+            engine.check_cancel()
+            check_source_identity(job, source)
+            if (signature(native_path(source).lstat()) != current or file_change_time(stream.fileno()) != changed):
+                raise SourceChangedSincePause(source)
+            if profile_at_path(main, target, {'onedrive'}) != match:
+                raise SafetyError('OneDrive-Uploadverbindung geändert / OneDrive upload connection changed')
+            require_profile_generation(main, match[0], requirement, for_transfer=True)
+
+        check()
+        destination = folder_for(config, profile_id, relative)
+        digest = hashlib.sha256()
+        while True:
+            engine.check_cancel()
+            block = stream.read(1024 * 1024)
+            if not block:
+                break
+            digest.update(block)
+        check()
+        expected = digest.hexdigest()
+        if transfer is None:
+            transfer = saved['onedrive_transfer'] = dict(digest=expected, change_time=changed, session={})
+            save()
+        elif transfer['digest'] != expected or transfer['change_time'] != changed:
+            raise SourceChangedSincePause(source)
+        base = engine.bytes_done
+        first = True
+
+        def progress(offset):
+            nonlocal first
+            engine.bytes_done = base + offset
+            if first:
+                engine.transfer_metrics['bytes_resumed'] += offset
+                first = False
+            engine.report_transfer('copying', source.name)
+
+        item_id = run_upload(stream, current[1], destination, onedrive_upload_entropy(job, index),
+                             transfer['session'], save, check, progress)
+        check()
+        settle(target)
+        proof = file_version(*context, engine.cancel)
+        if proof[:2] != [destination[0], item_id] or proof[4] != current[1] or digest_file(engine, target) != expected:
+            raise SafetyError('OneDrive-Zwischendatei konnte nicht bestätigt werden / Could not verify the OneDrive staging file')
+        verify_named_streams(source, saved['windows_streams'], engine.check_cancel)
+        engine.copy_metadata(source, target)
+        check()
+        saved.update(digest=expected, complete=True)
+        save()
+        engine.transfer_metrics['files_done'] += 1
+        progress(current[1])
+    return True
+
+
+def discard_onedrive_upload(engine, job, index, stage, transfer):
+    from .cloud_binding import require_profile_generation
+    from .cloud_trash import _drive_history_main
+    from .external_cloud import profile_at_path
+    from .onedrive_recycle import publish_target_info
+    from .onedrive_upload import cancel_upload
+    from .windows_mounts import settle
+
+    session = transfer['session']
+    if not session:
+        return
+    target = stage / 'payload'
+    context = onedrive_upload_target(engine, job, target)
+    main = _drive_history_main(engine)
+    match = profile_at_path(main, target, {'onedrive'})
+    if context is None or match is None:
+        raise SafetyError('Ursprünglichen OneDrive-Ort zum Abbrechen verbinden / Reconnect the original OneDrive destination to cancel')
+    requirement = next(row for row in job['profiles'] if row['id'] == context[1])
+    require_profile_generation(main, match[0], requirement, for_transfer=True)
+    cancel_upload(session, onedrive_upload_entropy(job, index))
+    item = publish_target_info(*context)
+    if item is not None and (not session.get('item') or item.get('id') != session['item']):
+        raise SafetyError('OneDrive-Zwischendatei konnte nicht bestätigt werden / Could not verify the OneDrive staging file')
+    settle(target)
+    if exists(stage) and any(entry.name != 'payload' for entry in native_path(stage).iterdir()):
+        raise SafetyError('OneDrive-Zwischenordner wurde geändert / OneDrive staging folder changed')
+    if item is None and exists(target):
+        raise SafetyError('OneDrive-Bereinigung noch nicht bestätigt / OneDrive cleanup has not been confirmed')
+
+
+def onedrive_copy_receipt(engine, job, root, target):
+    from .onedrive_recycle import file_version
+
+    context = onedrive_upload_target(engine, job, target)
+    if context is None:
+        raise SafetyError('OneDrive-Veröffentlichung konnte nicht geprüft werden / Could not verify OneDrive publication')
+    config, profile_id, relative = context
+    version = file_version(config, profile_id, relative, engine.cancel)
+    published = root['onedrive_publication']
+    if version[:2] != published[:2] or version[4] != published[4]:
+        raise SafetyError('OneDrive-Veröffentlichung wurde geändert / OneDrive publication changed')
+    profile = next(row for row in job['profiles'] if row['id'] == profile_id)
+    return dict(profile=profile, version=version)
+
+
 def onedrive_name_conflict(target):
     return SafetyError('OneDrive-Namenskonflikt: Am Ziel ist bereits eine Datei oder ein Ordner mit diesem Namen vorhanden. '
                        f'Das vorhandene Element bleibt erhalten / A OneDrive item with this name already exists: {target}')
@@ -2114,6 +2246,9 @@ def _discard(engine, job, *, cancel=None):
             raise SafetyError('Verschobene Daten sind am Ziel; Quellbereinigung bleibt gespeichert. Fortsetzen zum Abschließen. / Move cleanup saved; resume to finish')
         if exists(stage / 'previous'):
             continue
+        saved_copy = engine.transfers.file(job['id'], index, '.') if root['status'] == 'copying' else None
+        if saved_copy and saved_copy.get('onedrive_transfer'):
+            discard_onedrive_upload(engine, job, index, stage, saved_copy['onedrive_transfer'])
         if job.get('discard_pending') == 'cloud-staging' and root['status'] == 'copying':
             discard_cloud_staging(engine, job, stage, engine.cancel if cancel is None else cancel)
         elif exists(stage):
@@ -2473,6 +2608,8 @@ def transfer(engine, identifier):
                         drive_inventory = getattr(engine, 'drive_destination_inventory', None)
                         if verify_cloud_copy and drive_inventory is not None and native_path(target).is_dir():
                             verification['provider_inventory'] = lambda: drive_inventory(target)
+                    if root.get('onedrive_publication'):
+                        verification['onedrive_receipt'] = lambda: onedrive_copy_receipt(engine, job, root, target)
                 engine.record(operation, source, target, 'move' if root['status'] == 'renamed' else 'copy',
                               root.get('backup'), cancellable=True, ftp_reconnect=bool(archive),
                               refresh=record, **verification)

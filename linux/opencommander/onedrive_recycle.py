@@ -24,15 +24,15 @@ class OneDriveNameConflict(FileExistsError):
     """The provider declined to publish because the name is occupied."""
 
 
-def _request(route, token, *, etag=None, patch=None, missing_ok=False):
-    method = 'PATCH' if patch is not None else 'DELETE' if etag else 'GET'
+def _request(route, token, *, etag=None, patch=None, create=None, missing_ok=False):
+    method = 'POST' if create is not None else 'PATCH' if patch is not None else 'DELETE' if etag else 'GET'
     headers = {'Authorization': 'Bearer ' + token, 'Cache-Control': 'no-cache'}
     if etag:
         headers['If-Match'] = etag
     data = None
-    if patch is not None:
+    if create is not None or patch is not None:
         headers['Content-Type'] = 'application/json'
-        data = json.dumps(patch).encode()
+        data = json.dumps(create if create is not None else patch).encode()
     request = Request(_GRAPH + route, data=data, headers=headers, method=method)
     try:
         with build_opener(_NoRedirect).open(request, timeout=10) as response:
@@ -50,7 +50,7 @@ def _request(route, token, *, etag=None, patch=None, missing_ok=False):
             status = error.code
         if status == 404 and missing_ok:
             return None
-        if status == 409 and patch is not None:
+        if status == 409 and (patch is not None or create is not None):
             raise OneDriveNameConflict() from None
         if status in (404, 412):
             raise RuntimeError(_CHANGED) from None

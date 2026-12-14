@@ -624,7 +624,7 @@ class FileEngine:
 
     def record(self, operation, source, destination, kind, backup=None, cancellable=False, *, refresh=None,
                ftp_reconnect=False, verify_entry=None, windows_streams=None, provider_inventory=None,
-               smb_original_names=None):
+               smb_original_names=None, onedrive_receipt=None):
         def save_record(record):
             with self.history_lock:
                 if refresh is None:
@@ -752,6 +752,7 @@ class FileEngine:
                 # while computing the content fingerprint.
                 return safe_snapshot(destination, check, report_bytes, ignore_inode=True, **report_options)
             return safe_snapshot(destination, check, report_bytes, **report_options)
+        onedrive_copy = onedrive_receipt() if onedrive_receipt else None
         if provider_inventory is not None:
             before = provider_inventory()
             checksums = {native_path(destination) / name: checksum for name, (_, checksum) in before[1].items()}
@@ -779,11 +780,15 @@ class FileEngine:
         if verify_entry and snapshot is None:
             raise SafetyError('Zielprüfung noch nicht abgeschlossen. Fortsetzen versucht erneut. / '
                               f'Destination verification did not settle. Resume to retry: {destination}')
+        if onedrive_receipt and onedrive_receipt() != onedrive_copy:
+            raise SafetyError('OneDrive-Veröffentlichung wurde während der Prüfung geändert / OneDrive publication changed during verification')
         record = {'source': str(source), 'destination': str(destination),
             'kind': kind, 'backup': str(backup) if backup else None,
             'snapshot': snapshot, 'reverted': False}
         if windows_streams:
             record['windows_streams'] = windows_streams
+        if onedrive_copy:
+            record['onedrive_copy'] = onedrive_copy
         if smb_original_names:
             record['smb_original_names'] = smb_original_names
         if backup and kind == 'copy' and is_windows_ntfs_backup(backup):
@@ -1517,6 +1522,13 @@ class FileEngine:
             if os.name == 'nt' and record.get('drive_native'):
                 from .cloud_trash import undo_native_drive_rename
                 undo_native_drive_rename(self, record)
+                with self.history_lock:
+                    operation['records'].remove(record)
+                    self.save()
+                continue
+            if os.name == 'nt' and record.get('onedrive_copy'):
+                from .onedrive_upload import undo_copy
+                undo_copy(self, record, target)
                 with self.history_lock:
                     operation['records'].remove(record)
                     self.save()
