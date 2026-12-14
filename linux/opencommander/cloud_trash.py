@@ -159,9 +159,11 @@ def _environment():
 def _parent_rows(binary, config, selection, cancel, deadline=None, *, trashed=False, hash_type=None, guard=None):
     from .cloud_listing import query
     parent = str(PurePosixPath(selection.relative).parent)
+    kind = selection.profile['kind']
+    if kind == 'iclouddrive' and not selection.profile.get('external'):
+        binary = rclone_runtime.icloud_binary() or binary
     command = [binary, '--config', str(config), 'lsjson', remote_for(selection.profile, '' if parent == '.' else parent),
                '--no-mimetype', '--contimeout', '8s', '--timeout', '15s', '--retries', '1', '--low-level-retries', '1']
-    kind = selection.profile['kind']
     if kind == 'iclouddrive' or (os.name == 'nt' and kind == 'drive'):
         command.append('--metadata')
     if trashed:

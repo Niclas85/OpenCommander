@@ -24,12 +24,28 @@ def main():
     parser.add_argument('--skip-tests', action='store_true')
     parser.add_argument('--require-publisher-google', action='store_true',
                         help='Fail unless a publisher Desktop OAuth export is provided and packaged.')
+    parser.add_argument('--icloud-runtime', type=Path,
+                        help='iCloud helper and notices directory, defaults to build/icloud-runtime if present.')
     args = parser.parse_args()
     if sys.platform != 'win32' or sys.maxsize < 2**32:
         raise SystemExit('Build on Windows with 64-bit Python 3.12 or newer.')
     if args.require_publisher_google and not os.environ.get('OPENCOMMANDER_GOOGLE_OAUTH_FILE'):
         raise SystemExit('Publisher Google Desktop OAuth export required: set OPENCOMMANDER_GOOGLE_OAUTH_FILE.')
     build, dist = ROOT / 'build', ROOT / 'dist'
+    icloud_runtime = args.icloud_runtime
+    if icloud_runtime is None and (build / 'icloud-runtime').exists():
+        icloud_runtime = build / 'icloud-runtime'
+    if icloud_runtime is not None:
+        icloud_helper = icloud_runtime.resolve() / 'OpenCommanderICloudRclone.exe'
+        icloud_notices = icloud_helper.parent / 'OpenCommanderICloudRclone-Licenses'
+        if (not icloud_helper.is_file() or not all((icloud_notices / name).is_file()
+                for name in ('rclone.txt', 'Go-LICENSE.txt', 'Go-PATENTS.txt'))
+                or not (icloud_notices / 'modules').is_dir()):
+            raise SystemExit('The iCloud helper executable and license notices are required together.')
+        version = subprocess.run([str(icloud_helper), 'version'], check=True, text=True,
+                                 capture_output=True, timeout=10).stdout.splitlines()
+        if not version or version[0] != 'rclone v1.75.2-opencommander.2':
+            raise SystemExit('The iCloud helper does not match the supported version.')
     build.mkdir(exist_ok=True)
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONUTF8='1', PYTHONPATH=str(SOURCE))
     sys.path.insert(0, str(SOURCE))
@@ -83,6 +99,9 @@ def main():
     (bundle / '_internal/icuuc.dll').unlink(missing_ok=True)
     (bundle / 'tools').mkdir(exist_ok=True)
     shutil.copy2(backend, bundle / 'tools/rclone.exe')
+    if icloud_runtime is not None:
+        shutil.copy2(icloud_helper, bundle / 'tools' / icloud_helper.name)
+        shutil.copytree(icloud_notices, bundle / 'licenses' / icloud_notices.name)
     if (backend.parent / 'rclone-README.txt').is_file():
         shutil.copy2(backend.parent / 'rclone-README.txt', bundle / 'tools/rclone-README.txt')
     shutil.copytree(dist / 'OpenCommanderHelper', bundle / 'helpers', dirs_exist_ok=True)
@@ -105,8 +124,11 @@ def main():
     (bundle / 'source/windows').mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / 'handbook', bundle / 'source/windows/handbook', dirs_exist_ok=True)
     shutil.copy2(SOURCE / 'requirements.txt', bundle / 'source/linux/requirements.txt')
-    for name in ('launcher.py', 'helper.py', 'requirements.txt', 'requirements-dev.txt', 'build.py', 'build.ps1', 'app.manifest'):
+    for name in ('launcher.py', 'helper.py', 'requirements.txt', 'requirements-dev.txt',
+                 'build.py', 'build_icloud_runtime.py', 'build.ps1', 'app.manifest'):
         shutil.copy2(ROOT / name, bundle / 'source/windows' / name)
+    (bundle / 'source/ios').mkdir(parents=True, exist_ok=True)
+    shutil.copy2(REPO / 'ios/rclone-icloud-file-revision-v1.75.2.patch', bundle / 'source/ios')
     run(sys.executable, '-m', 'pip', 'freeze', stdout=(bundle / 'dependencies.txt').open('w'))
     # Test the actual GUI executable including the separately frozen helper.
     report = build / 'package-smoke.json'

@@ -134,6 +134,22 @@ Der Build führt die Windows-Tests und einen Quellcode-Smoke-Test aus, erstellt
 GUI und Helfer mit PyInstaller und prüft dann das fertige Paket. Das ZIP und
 seine SHA-256-Prüfsumme liegen unter `windows/artifacts/`.
 
+Für iCloud-Kopien mit Prüfung der Anbieterkennung und Dateiversion zuerst den
+separaten iCloud-Helfer bauen. Benötigt werden Go 1.27.4 für Windows x64 und das
+rclone-Quellarchiv v1.75.2. Der Befehl prüft die Quellprüfsumme, wendet den
+Mac-Patch an und sammelt die Lizenzhinweise.
+
+```powershell
+New-Item -ItemType Directory -Force windows/build | Out-Null
+python windows/build_icloud_runtime.py C:/Downloads/rclone-v1.75.2.tar.gz windows/build/icloud-runtime C:/Tools/go/bin/go.exe
+.\windows\build.ps1
+```
+
+Der Windows-Build übernimmt den Helfer und die Hinweise aus `windows/build/icloud-runtime`.
+Ein bereits gebauter Helfer kann mit `-ICloudRuntime` übergeben werden.
+[rclone-Quellarchiv](https://codeload.github.com/rclone/rclone/tar.gz/refs/tags/v1.75.2) ·
+[Go-Downloads](https://go.dev/dl/)
+
 ```powershell
 windows/.venv/Scripts/python.exe -m pytest windows/tests -q
 windows/.venv/Scripts/python.exe windows/launcher.py --smoke-test

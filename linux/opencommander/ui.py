@@ -1739,6 +1739,9 @@ class MainWindow(QMainWindow):
                         if identity is None or identity['root'] != str(root) or identity['filesystem'] != 'fuse.rclone':
                             raise SafetyError('Online-Laufwerk fehlt / Cloud mount missing')
                         guard['mount'] = identity
+            from .icloud_transfer import prepare_copy as prepare_icloud_copy
+
+            engine.icloud_source_validator = prepare_icloud_copy(self, job, engine.cancel) if os.name == 'nt' else None
             dropbox_folders = {}
             if dropbox_sources := job.get('dropbox_source_selections'):
                 from .cloud_trash import dropbox_folder_fingerprint, selection_from_record, verify_read_selection
@@ -2273,7 +2276,9 @@ class MainWindow(QMainWindow):
                                         for entry in pane.model.entries
                                         if entry.path in chosen and entry.provider_version}
                 dropbox_sources = {}
-                if os.name == 'nt' and any(profile['kind'] == 'dropbox' for profile in profiles):
+                icloud_sources = {}
+                source_kinds = {'dropbox'} if move else {'dropbox', 'iclouddrive'}
+                if os.name == 'nt' and any(profile['kind'] in source_kinds for profile in profiles):
                     from .cloud_trash import has_provider_identity, select
                     from .external_cloud import profile_at_path
                     from .provider_mounts import mount_namespace_path
@@ -2282,15 +2287,19 @@ class MainWindow(QMainWindow):
                     for source_pane in (pane, target_pane):
                         for entry in source_pane.model.entries:
                             path = mount_namespace_path(entry.path)
-                            if path not in requested or str(path) in dropbox_sources or not has_provider_identity(entry):
+                            if path not in requested or not has_provider_identity(entry):
                                 continue
-                            location = profile_at_path(self, entry.path, {'dropbox'})
+                            location = profile_at_path(self, entry.path, source_kinds)
                             if location and not location[0].get('external'):
-                                dropbox_sources[str(path)] = selection_record(select(self, entry))
+                                if location[0]['kind'] == 'dropbox' and str(path) not in dropbox_sources:
+                                    dropbox_sources[str(path)] = selection_record(select(self, entry))
+                                elif location[0]['kind'] == 'iclouddrive':
+                                    icloud_sources.setdefault(str(path), entry.provider_version)
                 job = self.engine.transfers.create(paths, directory, mode, guards, profiles, move=move and not export_record,
                                                    destination_before_conflict=destination_before_conflict,
                                                    drive_copy_selections=drive_selections,
                                                    dropbox_source_selections=dropbox_sources,
+                                                   icloud_source_selections=icloud_sources,
                                                    drive_export=export_record,
                                                    drive_rename=selection_record(drive_rename) if drive_rename else None)
             except Exception as error:

@@ -2394,6 +2394,9 @@ def transfer(engine, identifier):
                 validator = getattr(engine, 'drive_copy_validator', None)
                 if validator is not None:
                     validator(source, stage / 'payload')
+                icloud_validator = getattr(engine, 'icloud_source_validator', None)
+                if icloud_validator is not None:
+                    icloud_validator(source)
                 engine.report_transfer('publishing', source.name)
                 check_destination_identity(job)
                 check_dropbox_destination(engine, job)
