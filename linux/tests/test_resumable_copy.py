@@ -1082,6 +1082,90 @@ def test_move_cleanup_refreshes_provider_source_backup(fixture, monkeypatch):
     assert not source.exists()
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows Dropbox mount recovery')
+@pytest.mark.parametrize('replace', [False, True])
+@pytest.mark.parametrize('substitute', [None, 'different-id', 'different-checksum'])
+def test_dropbox_move_binds_recovery_to_original_object(fixture, monkeypatch, replace, substitute):
+    from hashlib import sha256
+    from opencommander import cloud_trash, provider_mounts, resumable_copy, windows_mounts
+
+    engine, left, right = fixture
+    source, target = left / 'file.bin', right / 'file.bin'
+    content = b'original Dropbox file'
+    source.write_bytes(content)
+    target.write_bytes(content)
+    previous = right / '.OpenCommanderTransfer-proof' / 'previous'
+    if replace:
+        previous.parent.mkdir()
+        previous.write_bytes(b'older Google Drive file')
+    profiles = [{'kind': 'dropbox', 'root': str(left)}, {'kind': 'drive', 'root': str(right)}]
+    conflict = 'replace' if replace else 'keep'
+    job = engine.transfers.create([source], right, conflict, move=True, profiles=profiles)
+    engine.transfers.checkpoint(job['id'], 0, '.', {
+        'complete': True, 'source': resumable_copy.signature(source.stat()), 'digest': sha256(content).hexdigest(),
+    })
+    expected = dict(identity='dropbox-account', version=['dropbox-original', False], checksum='same-checksum')
+    published = dict(identity='drive-account', version=['published', False], checksum='published-checksum')
+    displaced = dict(identity='drive-account', version=['displaced', False], checksum='previous-checksum')
+    root = dict(source=str(source), target=str(target), status='published', files=1,
+                provider_publication=dict(target=published, previous=displaced if replace else None))
+    operation = engine.begin('move')
+    operation['records'].append(dict(kind='copy', source=str(source), destination=str(target),
+                                     snapshot=resumable_copy.safe_snapshot(target),
+                                     backup=str(previous) if replace else None, reverted=False))
+    job.update(roots=[root], operation=operation['id'])
+    engine.transfers.save(job)
+    monkeypatch.setattr(provider_mounts, '_roots', {left, right})
+    monkeypatch.setattr(windows_mounts, 'settle', lambda path: True)
+    monkeypatch.setattr(cloud_trash, '_drive_history_main', lambda engine: object())
+    wrong = substitute
+
+    def provider_receipt(main, path, cancel, *, identity=None, directory=False):
+        if path == target:
+            return published
+        if path == previous:
+            return displaced
+        if path.exists() and path.is_relative_to(left):
+            assert identity in (None, expected['identity'])
+            if path.parent.name.startswith('.OpenCommanderMove-'):
+                if wrong == 'different-id':
+                    return dict(expected, version=['identical-content-substitute', False])
+                if wrong == 'different-checksum':
+                    return dict(expected, checksum='changed-content')
+            return expected
+        return None
+
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt', provider_receipt)
+    monkeypatch.setattr(resumable_copy, 'safe_snapshot',
+                        lambda *args, **kwargs: pytest.fail('Recovery must use its bound provider receipt'))
+    if substitute:
+        with pytest.raises(SafetyError, match='Dropbox recovery changed'):
+            resumable_copy.finish_move(engine, job, 0, root, operation)
+        assert not source.exists() and target.read_bytes() == content
+        wrong = False
+        engine = FileEngine(engine.state_dir)
+        job = engine.transfers.get(job['id'])
+        root, = job['roots']
+        operation, = engine.history
+    resumable_copy.finish_move(engine, job, 0, root, operation)
+    record, = operation['records']
+    backup = Path(record['source_backup'])
+    assert record['provider_source_receipt'] == expected
+    assert backup.read_bytes() == content and not source.exists()
+    engine.transfers.delete(job['id'])
+    wrong = substitute or 'different-id'
+    with pytest.raises(SafetyError, match='source recovery changed'):
+        FileEngine(engine.state_dir).undo(operation['id'])
+    assert backup.read_bytes() == content and target.read_bytes() == content and not source.exists()
+    wrong = False
+    FileEngine(engine.state_dir).undo(operation['id'])
+    assert source.read_bytes() == content
+    if replace:
+        assert target.read_bytes() == b'older Google Drive file'
+    else:
+        assert not target.exists()
+
+
 @pytest.mark.parametrize('conflict', ['keep', 'replace'])
 def test_provider_source_identity_survives_persistent_undo(fixture, monkeypatch, conflict):
     from opencommander import provider_mounts

@@ -873,11 +873,28 @@ def finish_move(engine, job, index, root, operation):
         from .windows_mounts import ensure_move_destination
         ensure_move_destination(target.parent)
     record = next(row for row in operation['records'] if row['destination'] == str(target))
+    source_receipt = root.get('provider_source_receipt')
     if root['status'] == 'published':
         if record['snapshot'] is None:
             raise SafetyError('Ziel nicht verifizierbar; Quelle bleibt erhalten / Unverifiable target; source retained')
+        dropbox_file = (os.name == 'nt' and root.get('provider_publication') and root['files'] == 1
+                        and not job.get('has_directories')
+                        and any(profile['kind'] == 'dropbox' and source.is_relative_to(Path(profile['root']))
+                                for profile in job['profiles']))
+        if dropbox_file:
+            from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+
+            main = _drive_history_main(engine)
+            source_receipt = mounted_move_file_receipt(main, source, engine.cancel)
+            if source_receipt is None:
+                raise SafetyError('Dropbox-Quelle nicht bestätigt / Dropbox source could not be verified')
         verify_source(engine, job, index, source)
         engine.check_cancel()
+        if dropbox_file:
+            # Bind the provider object on both sides of the byte check before renaming it.
+            if mounted_move_file_receipt(main, source, engine.cancel, identity=source_receipt['identity']) != source_receipt:
+                raise SafetyError('Dropbox-Quelle wurde geändert / Dropbox source changed')
+            root['provider_source_receipt'] = source_receipt
         if (os.name == 'nt' and record.get('backup_digest') and record.get('backup_identity')
                 and not job.get('has_directories') and root['files'] == 1):
             from .cloud_trash import _drive_history_main, mounted_move_file_receipt
@@ -894,6 +911,7 @@ def finish_move(engine, job, index, root, operation):
                 with engine.history_lock:
                     record['provider_local_replace'] = proof
                     engine.save()
+        engine.check_cancel()
         container = make_private_directory(source.parent, '.OpenCommanderMove-')
         root.update(status='source-moving', source_backup=str(container / source.name))
         engine.transfers.save(job)
@@ -923,28 +941,44 @@ def finish_move(engine, job, index, root, operation):
                                          identity=expected['identity']) != expected:
                 raise SafetyError('Online-Original im Sicherungsordner geändert / Cloud recovery item changed')
             return
-        if os.name == 'nt':
-            from .windows_mounts import settle
+        if source_receipt:
+            from .cloud_trash import _drive_history_main, mounted_move_file_receipt
 
-            # Forget any stale VFS entries left by the move into this private directory.
-            settle(backup)
-        proof = safe_snapshot(backup, engine.check_cancel, ignore_inode=True)
-        if proof is None:
-            raise SafetyError('Quelloriginal nicht verifizierbar / Source recovery cannot be verified')
-        if record.get('preserved_source_snapshot') not in (None, proof):
-            raise SafetyError('Quelloriginal geändert / Source recovery changed')
+            main = _drive_history_main(engine)
+            binding = source_receipt['identity']
+            if (mounted_move_file_receipt(main, backup, engine.cancel, identity=binding) != source_receipt
+                    or mounted_move_file_receipt(main, source, engine.cancel, identity=binding, directory=None) is not None):
+                raise SafetyError('Dropbox-Quellsicherung geändert oder Quellpfad belegt / Dropbox recovery changed or source occupied')
+        else:
+            if os.name == 'nt':
+                from .windows_mounts import settle
+
+                # Forget any stale VFS entries left by the move into this private directory.
+                settle(backup)
+            proof = safe_snapshot(backup, engine.check_cancel, ignore_inode=True)
+            if proof is None:
+                raise SafetyError('Quelloriginal nicht verifizierbar / Source recovery cannot be verified')
+            if record.get('preserved_source_snapshot') not in (None, proof):
+                raise SafetyError('Quelloriginal geändert / Source recovery changed')
         receipt = None
         if (os.name == 'nt' and len(job['roots']) == 1 and root['files'] == 1
                 and not job.get('has_directories') and job['conflict'] == 'replace'
                 and record['backup'] and {row['kind'] for row in job['profiles']} == {'drive', 'dropbox'}):
             from .cloud_trash import _drive_history_main, mounted_move_file_receipt
             main = _drive_history_main(engine)
-            files = {'source_backup': backup, 'destination': target, 'backup': Path(record['backup'])}
+            files = {'destination': target, 'backup': Path(record['backup'])}
             receipt = {key: mounted_move_file_receipt(main, path, engine.cancel) for key, path in files.items()}
+            receipt['source_backup'] = source_receipt or mounted_move_file_receipt(main, backup, engine.cancel)
             if not all(receipt.values()):
                 raise SafetyError('Online-Verschiebung noch nicht bestätigt / Cloud move could not be verified')
+            if source_receipt and (receipt['destination'] != root['provider_publication']['target']
+                                   or receipt['backup'] != root['provider_publication']['previous']):
+                raise SafetyError('Online-Ziel oder frühere Version geändert / Cloud target or previous version changed')
         with engine.history_lock:
-            record['preserved_source_snapshot'] = proof
+            if source_receipt:
+                record['provider_source_receipt'] = source_receipt
+            else:
+                record['preserved_source_snapshot'] = proof
             if receipt is not None:
                 record['provider_move_receipt'] = receipt
             engine.save()
@@ -1070,7 +1104,8 @@ def completed_provider_move(engine, job):
     record = operation['records'][0]
     root = roots[0]
     if (record['kind'] == 'move' and record.get('provider_move_receipt') and not record.get('reverted')
-            and all(record.get(key) for key in ('snapshot', 'preserved_source_snapshot', 'backup', 'source_backup'))
+            and all(record.get(key) for key in ('snapshot', 'backup', 'source_backup'))
+            and (record.get('preserved_source_snapshot') or record.get('provider_source_receipt'))
             and record['destination'] == root['target'] and record['source'] == root['source']
             and record['source_backup'] == root['source_backup'] and record['backup'] == root['backup']):
         return operation

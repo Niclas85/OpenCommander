@@ -1288,13 +1288,25 @@ class FileEngine:
         if (backup.parent.parent != source.parent or not backup.parent.name.startswith('.OpenCommanderMove-')
                 or backup.name != source.name or is_link(backup.parent)):
             raise SafetyError('Invalid source recovery path')
+        receipt = record.get('provider_source_receipt')
+        if receipt:
+            from .windows_mounts import settle
+
+            settle(backup)
         backup_exists = exists(backup)
         if not backup_exists and not record.get('undo_destination_recovery'):
             raise SafetyError('Undo stopped: source recovery is missing')
         if not source_receipt_verified:
             original = backup if backup_exists else source
-            proof = record['preserved_source_snapshot']
-            if not proof or safe_snapshot(original, self.check_cancel, ignore_inode=True) != proof:
+            if receipt:
+                from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+
+                matches = mounted_move_file_receipt(_drive_history_main(self), original, self.cancel,
+                                                   identity=receipt['identity']) == receipt
+            else:
+                proof = record['preserved_source_snapshot']
+                matches = proof and safe_snapshot(original, self.check_cancel, ignore_inode=True) == proof
+            if not matches:
                 raise SafetyError('Undo stopped: source recovery changed or cannot be verified')
         if backup_exists and exists(source):
             raise SafetyError('Undo stopped: original path is occupied')
@@ -1515,8 +1527,9 @@ class FileEngine:
                 operation['records'].remove(record)
                 self.save()
                 continue
+            preserved_source = record.get('preserved_source_snapshot') or record.get('provider_source_receipt')
             if (os.name == 'nt' and backup and record['kind'] == 'move'
-                    and not record.get('preserved_source_snapshot')
+                    and not preserved_source
                     and (record.get('undo_move') or self._same_ntfs_replacement(source, target, backup, record))):
                 self._undo_ntfs_move_replacement(record, source, target, backup)
                 operation['records'].remove(record)
@@ -1529,7 +1542,7 @@ class FileEngine:
                 if (previous is None or mounted_move_file_receipt(
                         move_profile, previous, self.cancel, identity=receipt['identity']) != receipt):
                     raise UndoConflict('backup_changed', backup, 'Undo stopped: the previous cloud object changed.')
-            if not record['reverted'] and record.get('preserved_source_snapshot'):
+            if not record['reverted'] and preserved_source:
                 self.undo_preserved_source(record, source, target)
             if not record['reverted']:
                 snapshot = recorded_snapshot(record, target, self.check_cancel)
