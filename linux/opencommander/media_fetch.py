@@ -83,17 +83,21 @@ def verify_smb_thumbnail(source, snapshot):
 
 def fetch(source, target, limit, report):
     transferred = 0
-    with open(source, 'rb') as inp, open(target, 'xb') as out:
-        os.chmod(target, 0o600)
-        while True:
-            block = inp.read(min(1024 * 1024, limit - transferred + 1))
-            if not block:
-                break
-            transferred += len(block)
-            if transferred > limit:
-                raise DownloadLimitExceeded
-            out.write(block)
-            report(transferred)
+    with open(source, 'rb') as inp:
+        # Check the opened file before staging when a Windows listing is stale.
+        if os.name == 'nt' and os.fstat(inp.fileno()).st_size > limit:
+            raise DownloadLimitExceeded
+        with open(target, 'xb') as out:
+            os.chmod(target, 0o600)
+            while True:
+                block = inp.read(min(1024 * 1024, limit - transferred + 1))
+                if not block:
+                    break
+                transferred += len(block)
+                if transferred > limit:
+                    raise DownloadLimitExceeded
+                out.write(block)
+                report(transferred)
     return transferred
 
 

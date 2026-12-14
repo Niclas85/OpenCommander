@@ -296,5 +296,8 @@ def test_online_media_cache_preserves_bytes_permissions_and_actual_limit(tmp_pat
         partial = target.with_name('too-large.mp4')
         with pytest.raises(ValueError, match=r'Online media too large \(limit 1 MiB\)'):
             download_online(entry, partial, threading.Event(), limit=1024**2)
-        assert partial.stat().st_size == 1024**2
+        if os.name == 'nt':
+            assert not partial.exists()
+        else:
+            assert partial.stat().st_size == 1024**2
         assert source.read_bytes() == target.read_bytes()
