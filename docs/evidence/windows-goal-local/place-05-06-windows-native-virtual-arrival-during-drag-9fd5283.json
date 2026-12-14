@@ -1,0 +1,104 @@
+{
+  "platform": "Windows 0.3.25rc13 x64",
+  "commit": "9fd5283d61b62c6acccc7b193106e8e1b0cf4856",
+  "package_sha256": "13c071925ff6e213fa1c48b8238b60dccadf84da97cce421558e98b138a73317",
+  "case_status": {
+    "PLACE-05": "Physical Places ordering and restart passed. Unplug/replug of that physical drive remains open.",
+    "PLACE-06": "Real Windows mouse drag while a real virtual WinFsp device arrived passed. Physical USB arrival during the mouse hold remains open."
+  },
+  "native_virtual_test": {
+    "passed": true,
+    "product_commit": "9fd5283",
+    "exe_sha256": "8b5037758cdc3eab6518aebabfec607cb7e0b9b514bc96de6c60347178128672",
+    "virtual_drive": "OpenCommander Test Volume (R:)",
+    "real_mouse_drag": true,
+    "os_detected_mount_before_mouse_release": true,
+    "seconds_held_after_mount_detected": 6.39,
+    "volume_hidden_in_places_during_drag": true,
+    "order_after_restart": [
+      "OpenCommander Test Volume (R:)",
+      "Testort B",
+      "Testort A"
+    ],
+    "both_file_panes_unchanged": true,
+    "physical_sandisk_unchanged": true,
+    "test_windows_closed": true,
+    "virtual_drive_removed": true
+  },
+  "physical_sandisk_readonly_test": {
+    "passed": true,
+    "product_commit": "9fd5283",
+    "exe_sha256": "8b5037758cdc3eab6518aebabfec607cb7e0b9b514bc96de6c60347178128672",
+    "native_exe": true,
+    "device": "SanDisk (E:)",
+    "filesystem": "exFAT",
+    "unchanged_volume_identity": true,
+    "physical_unplug_performed": false,
+    "test_windows_closed": true,
+    "initial_order": [
+      "Testort A",
+      "SanDisk (E:)",
+      "Testort B"
+    ],
+    "retained_order_after_restart": [
+      "SanDisk (E:)",
+      "Testort A",
+      "Testort B"
+    ],
+    "scope": "Read-only Windows volume identity query and Places ordering in a disposable OpenCommander profile."
+  },
+  "windows_volume_health": {
+    "DriveLetter": "E",
+    "FileSystem": "exFAT",
+    "FileSystemLabel": "SanDisk",
+    "HealthStatus": "Warning",
+    "OperationalStatus": "Full Repair Needed"
+  },
+  "expected": "The location list stays stable while the mouse button is held, then reflects the device change and retains the saved order and open file panes.",
+  "initial_harness_issue": "The first Qt source harness waited for an in-process timer marker it did not receive during the OLE drag. The successful run uses only the frozen executable, real Windows pointer input, a separate process mounting the WinFsp drive and external accessibility inspection.",
+  "open_physical_prerequisite": "A healthy removable test device and an operator who can remove and reconnect it while the Windows desktop drag is active. A second disk with the same drive letter is unnecessary for these two Places cases.",
+  "screenshots": [
+    {
+      "file": "../../../build/qa-places-hotplug-9fd5283/virtual-present-during-native-drag.png",
+      "sha256": "01a89e12753d43f5b5d644d8761e80a36d09e0bd602d8346887211cdc0cd2c93"
+    },
+    {
+      "file": "../../../build/qa-places-hotplug-9fd5283/virtual-after.png",
+      "sha256": "73dbda72963039a4d305fa1249af43726846151f8cf6f38a1ebf3e7ef32a4e74"
+    },
+    {
+      "file": "../../../build/qa-places-hotplug-9fd5283/physical-restarted.png",
+      "sha256": "9c37b939efe927d6ecead3ae9b5d8c741b0c7f679bf131326b818c9785d929a0"
+    }
+  ],
+  "ui_accessibility_receipts": [
+    {
+      "file": "../../../build/qa-places-hotplug-9fd5283/virtual-absent.json",
+      "sha256": "5704cf44c5773de672f75877655ee380286f72487f512d25172996904f151d97"
+    },
+    {
+      "file": "../../../build/qa-places-hotplug-9fd5283/virtual-during-drag.json",
+      "sha256": "dbd22f573748bc5b5a62dc3646f88aca47b3cebfe564084807b80d2549b6a088"
+    },
+    {
+      "file": "../../../build/qa-places-hotplug-9fd5283/virtual-after.json",
+      "sha256": "91fa439ffb6aeb44cdcef85b72f7659f794868a49c21d2de6727df055842b356"
+    },
+    {
+      "file": "../../../build/qa-places-hotplug-9fd5283/virtual-reopened.json",
+      "sha256": "754f02973b4ecde47203ef89cb05f436c6bde3a94d240328566b123cf5ec0f19"
+    },
+    {
+      "file": "../../../build/qa-places-hotplug-9fd5283/physical-start.json",
+      "sha256": "87ba6ef034473eb934b4207aea4758fcd455d53e25134ea78eb13ea8c0e55100"
+    },
+    {
+      "file": "../../../build/qa-places-hotplug-9fd5283/physical-reordered.json",
+      "sha256": "79eb8bf3c7c77e93bf6f05271ba9ed1f376d304b2da8dac62b95746070d46ae5"
+    },
+    {
+      "file": "../../../build/qa-places-hotplug-9fd5283/physical-restarted.json",
+      "sha256": "9cb62856ede519cb70bae704348235f2ab38b6a5e2c76b77375d79ef7770cb82"
+    }
+  ]
+}
