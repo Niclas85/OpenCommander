@@ -1514,15 +1514,18 @@ class CloudDownloadDestinationMissing(SafetyError):
 def cloud_download_mount(job):
     if os.name != 'nt' or job.get('archive') or not job.get('roots'):
         return {}
+    destination = next((guard for guard in job['guards'] if guard['path'] == job['directory']), {})
+    mount = destination.get('mount')
+    if not mount or legacy_mapped_share(destination):
+        return {}
     from .cloud_config import CLOUD_PROVIDERS
 
-    if not any(profile['kind'] in CLOUD_PROVIDERS and any(Path(source).is_relative_to(Path(profile['root']))
-               for source in job['sources']) for profile in job['profiles']):
-        return {}
-    destination = next((guard for guard in job['guards'] if guard['path'] == job['directory']), {})
-    if legacy_mapped_share(destination):
-        return {}
-    return destination.get('mount') or {}
+    for profile in job['profiles']:
+        root = profile.get('root')
+        if profile['kind'] in CLOUD_PROVIDERS and root and any(Path(source).is_relative_to(root)
+                                                             for source in job['sources']):
+            return mount
+    return {}
 
 
 def cloud_download_to_mapped_smb(job):
