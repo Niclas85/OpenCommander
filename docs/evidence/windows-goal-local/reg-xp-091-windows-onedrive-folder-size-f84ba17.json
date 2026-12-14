@@ -1,0 +1,217 @@
+{
+  "before": {
+    "case": "REG-XP-091",
+    "package": {
+      "commit": "3018102",
+      "files": 683,
+      "zip_sha256": "aabbaec3c728291ace73fd90d8b439b7747dff9665e186ee2f98f46286e0d18d",
+      "zip_bytes": 115601203,
+      "exe_sha256": "7c2a5e762f43946f7e8f33301f6f44d1b7ab2e0fe3138db674016014acfc9ae0",
+      "manifest_sha256": "2ecbb25a3f07d5a5fa0e0704a57eec0f9fb30041a5b46dd618f50ce025a4592a"
+    },
+    "method": "native Windows EXE with a real WinFsp mount and local lsjson adapter",
+    "provider_network": false,
+    "results": {
+      "folder": {
+        "no_recursive_provider_reads_before_explicit_action": true,
+        "visible_size_summary": [
+          "Unvollständig (Grenze oder Zugriffsfehler): 5 B (5 Bytes)",
+          "2 Dateien, 1 Ordner, 1 Zugriffsfehler"
+        ],
+        "metadata_paths": [
+          "",
+          "",
+          "",
+          "",
+          "QA Measured",
+          "QA Measured/QA linked folder"
+        ],
+        "owned_fixture_and_profile_unchanged": true,
+        "test_window_closed": true,
+        "test_mount_closed": true,
+        "isolated_profile_removed": true
+      },
+      "file": {
+        "no_recursive_provider_reads_before_explicit_action": true,
+        "visible_size_summary": [
+          "Vollständig: 78 B (78 Bytes)",
+          "3 Dateien, 0 Ordner, 0 Zugriffsfehler"
+        ],
+        "metadata_paths": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "QA Measured"
+        ],
+        "owned_fixture_and_profile_unchanged": true,
+        "test_window_closed": true,
+        "test_mount_closed": true,
+        "isolated_profile_removed": true
+      }
+    }
+  },
+  "after": {
+    "case": "REG-XP-091",
+    "package": {
+      "commit": "f84ba17",
+      "files": 683,
+      "zip_sha256": "4b35177a8e3ae6586501608bcd862101c2dd742f614e03945b4c8aab56ddc6b1",
+      "zip_bytes": 115602067,
+      "exe_sha256": "5c7f8f47521004d5833e85949d63aece372608211b22f40df3f936b220bc32cd",
+      "manifest_sha256": "3c593fe45a70719f8c76cae6207170f375fa9c9eea3d262bcff230ab4c8cb0eb"
+    },
+    "method": "native Windows EXE with a real WinFsp mount and local lsjson adapter",
+    "provider_network": false,
+    "results": {
+      "folder": {
+        "no_recursive_provider_reads_before_explicit_action": true,
+        "visible_size_summary": [
+          "Unvollständig (Grenze oder Zugriffsfehler): 5 B (5 Bytes)",
+          "1 Dateien, 0 Ordner, 1 Zugriffsfehler"
+        ],
+        "metadata_paths": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "QA Measured"
+        ],
+        "owned_fixture_and_profile_unchanged": true,
+        "test_window_closed": true,
+        "test_mount_closed": true,
+        "isolated_profile_removed": true
+      },
+      "file": {
+        "no_recursive_provider_reads_before_explicit_action": true,
+        "visible_size_summary": [
+          "Unvollständig (Grenze oder Zugriffsfehler): 5 B (5 Bytes)",
+          "1 Dateien, 0 Ordner, 1 Zugriffsfehler"
+        ],
+        "metadata_paths": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "QA Measured"
+        ],
+        "owned_fixture_and_profile_unchanged": true,
+        "test_window_closed": true,
+        "test_mount_closed": true,
+        "isolated_profile_removed": true
+      }
+    }
+  },
+  "bundled_rclone_loopback_shape": {
+    "routes": [
+      "/v2.0/drives/Owned!Drive/root",
+      "/v2.0/drives/Owned!Drive/items/Root/children"
+    ],
+    "returncode": 0,
+    "normalized_lsjson": [
+      {
+        "Name": "QA linked folder",
+        "ID": "Other!Drive#Target",
+        "IsDir": true,
+        "Size": -1
+      },
+      {
+        "Name": "QA own.txt",
+        "ID": "Owned!Drive#OwnFile",
+        "IsDir": false,
+        "Size": 5
+      }
+    ]
+  },
+  "bundled_rclone_in_native_app": {
+    "case": "REG-XP-091",
+    "package": {
+      "commit": "f84ba17",
+      "files": 683,
+      "zip_sha256": "4b35177a8e3ae6586501608bcd862101c2dd742f614e03945b4c8aab56ddc6b1",
+      "zip_bytes": 115602067,
+      "exe_sha256": "5c7f8f47521004d5833e85949d63aece372608211b22f40df3f936b220bc32cd",
+      "manifest_sha256": "3c593fe45a70719f8c76cae6207170f375fa9c9eea3d262bcff230ab4c8cb0eb"
+    },
+    "method": "native Windows EXE and bundled rclone against the isolated Graph adapter",
+    "provider_network": false,
+    "wire_loopback_graph": true,
+    "results": {
+      "combined": {
+        "visible_size_summary": [
+          "Vollständig: 5 B (5 Bytes)",
+          "1 Dateien, 0 Ordner, 0 Zugriffsfehler"
+        ],
+        "owned_fixture_and_profile_unchanged": true,
+        "test_window_closed": true,
+        "test_mount_closed": true,
+        "isolated_profile_removed": true,
+        "no_recursive_provider_reads_before_explicit_action": true,
+        "measured_folder_list_requests": 1
+      }
+    }
+  },
+  "graph_routes": [
+    {
+      "path": "/v2.0/drives/Owned!Drive/root",
+      "before_size_click": true
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/items/Root/children",
+      "before_size_click": true
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/root",
+      "before_size_click": true
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/items/Root/children",
+      "before_size_click": true
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/root",
+      "before_size_click": true
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/items/Root/children",
+      "before_size_click": true
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/root",
+      "before_size_click": false
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/items/Root/children",
+      "before_size_click": false
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/root",
+      "before_size_click": false
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/items/Root:/QA Measured:",
+      "before_size_click": false
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/items/Measured/children",
+      "before_size_click": false
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/root",
+      "before_size_click": false
+    },
+    {
+      "path": "/v2.0/drives/Owned!Drive/items/Root/children",
+      "before_size_click": false
+    }
+  ],
+  "sources": {
+    "rclone_normalized_onedrive_ids": "https://raw.githubusercontent.com/rclone/rclone/v1.75.2/backend/onedrive/api/types.go",
+    "rclone_onedrive_listing": "https://raw.githubusercontent.com/rclone/rclone/v1.75.2/backend/onedrive/onedrive.go"
+  },
+  "shared_tests_on_windows_passed": 156,
+  "linux_control_passed": true
+}
