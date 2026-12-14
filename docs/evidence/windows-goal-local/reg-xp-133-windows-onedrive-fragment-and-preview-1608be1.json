@@ -1,0 +1,120 @@
+{
+  "case": "REG-XP-133",
+  "product_commit": "1608be1",
+  "windows_build": "0.3.25rc13 x64",
+  "package_zip_sha256": "f2bff6a88c824b3d5da68e03a7c29faab26fadab18b8d27888f3b31ee04d6c5d",
+  "assertions": {
+    "windows_tests_passed": 24
+  },
+  "native_package_upload_and_preview": {
+    "case": "REG-XP-133",
+    "build": "1608be1",
+    "exe_sha256": "0904030b2f09d4af5309bde91cd5cb4d92f6bf49b4654cc56343a9f26938be84",
+    "size": 134217729,
+    "phases": {
+      "stored_queue_offset_after_process_exit": 22937600,
+      "provider_offset_before_native_recovery": 22937600,
+      "accepted_fragment_was_not_repeated": true,
+      "tls_upload_bytes_after_second_retry": 111548613,
+      "one_copy_receipt_matching_provider_id_and_sha256": true,
+      "visible_128_mib_limit": "Online-Bild zu groß / Online image too large (limit 128 MiB)",
+      "control_preview_rendered": true,
+      "source_and_controls_preserved": true,
+      "test_window_closed": true,
+      "owned_fixture_removed": true,
+      "test_config_files_not_reused": true,
+      "original_saved_config_unchanged": true
+    },
+    "sha256": "4d48a7712b71104076bd13e36c97a97c8006281400b3413a419d0d24ecdc7bea",
+    "prior_process_interruption": "An external session ended while the test upload was still running. The existing Windows journal and provider session are used for recovery."
+  },
+  "independent_graph_probe": {
+    "size": 134217729,
+    "graph_checks": [
+      {
+        "phase": "not received",
+        "requests": [
+          {
+            "method": "PUT",
+            "range": "bytes 0-3276799/134217729",
+            "status": 202,
+            "next_offset": 3276800
+          },
+          {
+            "method": "PUT",
+            "range": "bytes 3276800-6553599/134217729",
+            "status": 202,
+            "next_offset": 6553600
+          },
+          {
+            "method": "PUT",
+            "range": "bytes 6553600-9830399/134217729"
+          }
+        ],
+        "server_offset": 6553600
+      },
+      {
+        "phase": "accepted, response lost",
+        "requests": [
+          {
+            "method": "GET",
+            "range": null,
+            "status": 200,
+            "next_offset": 6553600
+          },
+          {
+            "method": "PUT",
+            "range": "bytes 6553600-9830399/134217729",
+            "status": 202
+          }
+        ],
+        "server_offset": 9830400
+      },
+      {
+        "phase": "next offset",
+        "requests": [
+          {
+            "method": "GET",
+            "range": null,
+            "status": 200,
+            "next_offset": 9830400
+          },
+          {
+            "method": "PUT",
+            "range": "bytes 9830400-13107199/134217729"
+          }
+        ],
+        "server_offset": 9830400
+      }
+    ],
+    "same_provider_session_reconciled_without_resending_accepted_data": true,
+    "owned_graph_probe_removed": true,
+    "seed_configuration_unchanged": true
+  },
+  "initial_native_job_stage": "The desktop runner ended while uploading. The Windows test reused the same journal and upload session with the confirmed offset intact.",
+  "lost_final_reply": {
+    "related_native_proof": "reg-xp-134-windows-onedrive-fault-and-progress-41dbf7d.json",
+    "observed_no_success_and_no_publication": true,
+    "latest_package_unchanged_frozen_transport": {
+      "opencommander.onedrive_upload": {
+        "code_sha256": "d83ff5286e075c3e9b856ffd98457ca55e996da659d379a99503fd358b8f6989",
+        "same_in_both_bundles": true
+      },
+      "opencommander.onedrive_recycle": {
+        "code_sha256": "dc87853f7a8a77cc8044a6b9027b0f3b2b6f6f416a9a354beb609228be87865c",
+        "same_in_both_bundles": true
+      }
+    }
+  },
+  "screenshot_sha256": {
+    "reg-xp-133-windows-onedrive-fragment-and-preview-preview-limit-1608be1.png": "cbd664fbaf2224a7702c4c0d512361a04f74da3343f5da47cbcaae8ffa15cbff",
+    "reg-xp-133-windows-onedrive-fragment-and-preview-preview-control-1608be1.png": "70ca9c2bf521f6cd57ba28050bb988ac567a6871a54fafafcacf88165a319915"
+  },
+  "status": "Nachgestellt, Fehler tritt nicht auf",
+  "remaining": [],
+  "cleanup_of_interrupted_local_fixture": {
+    "own_local_fixture_files_removed": 3,
+    "temporary_setting_and_configuration_files_removed": 3,
+    "previous_upload_mount_already_detached": true
+  }
+}
