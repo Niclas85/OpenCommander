@@ -1,0 +1,151 @@
+{
+  "case": "REG-XP-131",
+  "linked_case": "DEVICE-04",
+  "product_commit": "d05a59e",
+  "release_zip_sha256": "7edf987b7d9e666674fecec2789a2bcae5d221eaf747f3941aefa4f37f1ddb77",
+  "method": "Actual Windows pointer input to the file panes with the Move switch checked and toolbar Undo after app restart. SMB content was verified by independent Windows robocopy /J.",
+  "restored_chain_and_replacement_check": {
+    "case": "REG-XP-131",
+    "product_commit": "d05a59e",
+    "native_app_unmodified": true,
+    "scope": "Windows native pointer drags between panes, NTFS to SMB and back; isolated synthetic files",
+    "exe_sha256": "67399310a42e7fe05aec56b2de4dbc9b843bfee14305b1f67a6a25c57ab73d0f",
+    "runs": {
+      "ordinary_chain": {
+        "expected_sha256": "2d825982ae2c9dbd9b36ee76f7ed481e558f61dbf806a54d13d8cd9d75f0f01d",
+        "requested_length": 6860,
+        "first_drag": {
+          "physical_windows_pointer_events": true,
+          "move_switch_checked": true,
+          "right_pane_drop": true,
+          "left_source_row": "QA-Grüße 日本語.bin"
+        },
+        "first_move": {
+          "id": "b8d9db58e9414de99451608f26b8642b",
+          "exact_smb_bytes": true,
+          "no_public_original": true
+        },
+        "second_drag": {
+          "physical_windows_pointer_events": true,
+          "move_switch_checked": true,
+          "right_pane_drop": true,
+          "left_source_row": "QA-Grüße 日本語.bin"
+        },
+        "second_move": {
+          "id": "265fb85174f2486b963c592aeaa7bf53",
+          "exact_ntfs_bytes": true,
+          "no_public_intermediate": true
+        },
+        "undo_second": {
+          "same_history_id": true,
+          "smb_bytes_equal": true,
+          "original_smb_file_identity_preserved": true
+        },
+        "undo_first": {
+          "exact_original_name_and_bytes": true,
+          "both_intermediate_public_names_removed": true
+        },
+        "drop_anchors_unchanged": true,
+        "independent_control_unchanged": true,
+        "status": "verified",
+        "own_share_fixture_removed": true
+      },
+      "byte_identical_substitute": {
+        "expected_sha256": "7ae04b2628efa5ef3cfc7bedd240d2a729d13d73f4d3bfb883701039b7d319a8",
+        "requested_length": 6860,
+        "first_drag": {
+          "physical_windows_pointer_events": true,
+          "move_switch_checked": true,
+          "right_pane_drop": true,
+          "left_source_row": "QA-Grüße 日本語.bin"
+        },
+        "first_move": {
+          "id": "003b82450b874db5a0c70ce79b2db9c8",
+          "exact_smb_bytes": true,
+          "no_public_original": true
+        },
+        "second_drag": {
+          "physical_windows_pointer_events": true,
+          "move_switch_checked": true,
+          "right_pane_drop": true,
+          "left_source_row": "QA-Grüße 日本語.bin"
+        },
+        "second_move": {
+          "id": "722074233a824ee395a395e4de2fdc07",
+          "exact_ntfs_bytes": true,
+          "no_public_intermediate": true
+        },
+        "undo_second": {
+          "same_history_id": true,
+          "smb_bytes_equal": true,
+          "original_smb_file_identity_preserved": true
+        },
+        "independent_identical_object": {
+          "same_bytes": true,
+          "distinct_file_id": true,
+          "usable_native_ids": true
+        },
+        "undo_first": {
+          "substitute_preserved": true,
+          "genuine_preserved": true,
+          "error": "Undo stopped. The destination changed or could not be verified."
+        },
+        "drop_anchors_unchanged": true,
+        "independent_control_unchanged": true,
+        "status": "verified",
+        "own_share_fixture_removed": true
+      }
+    },
+    "own_windows_closed": true
+  },
+  "both_pointer_directions_same_window": {
+    "case": "REG-XP-131",
+    "product_commit": "d05a59e",
+    "native_app_unmodified": true,
+    "scope": "Windows pointer drags left-to-right and right-to-left in one app window; NTFS to SMB and back",
+    "exe_sha256": "67399310a42e7fe05aec56b2de4dbc9b843bfee14305b1f67a6a25c57ab73d0f",
+    "runs": {
+      "ordinary_chain": {
+        "expected_sha256": "2d825982ae2c9dbd9b36ee76f7ed481e558f61dbf806a54d13d8cd9d75f0f01d",
+        "requested_length": 6860,
+        "first_drag": {
+          "physical_windows_pointer_events": true,
+          "move_switch_checked": true,
+          "direction": "left_to_right",
+          "gesture_source": "QA-Grüße 日本語.bin"
+        },
+        "first_move": {
+          "id": "674e1b3323fd42cc8675387c6a05f978",
+          "exact_smb_bytes": true,
+          "no_public_original": true
+        },
+        "second_drag": {
+          "physical_windows_pointer_events": true,
+          "move_switch_checked": true,
+          "direction": "right_to_left",
+          "gesture_source": "QA-Grüße 日本語.bin"
+        },
+        "both_drags_used_same_window": true,
+        "second_move": {
+          "id": "6aa01df0386d43fcbc3f3561a8110bea",
+          "exact_ntfs_bytes": true,
+          "no_public_intermediate": true
+        },
+        "undo_second": {
+          "same_history_id": true,
+          "smb_bytes_equal": true,
+          "original_smb_file_identity_preserved": true
+        },
+        "undo_first": {
+          "exact_original_name_and_bytes": true,
+          "both_intermediate_public_names_removed": true
+        },
+        "drop_anchors_unchanged": true,
+        "independent_control_unchanged": true,
+        "status": "verified",
+        "own_share_fixture_removed": true
+      }
+    },
+    "own_windows_closed": true
+  }
+}
