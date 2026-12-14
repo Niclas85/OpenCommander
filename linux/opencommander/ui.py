@@ -457,6 +457,7 @@ class PaneTab:
 
 
 class Pane(QFrame):
+    activation_events = (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick, QEvent.FocusIn)
     MAX_TABS = 32
 
     def __init__(self, main, number, directory, *, online_restore=None):
@@ -645,13 +646,15 @@ class Pane(QFrame):
     def eventFilter(self, watched, event):
         # Include labels, empty margins, headers, scrollbars and later-created
         # children; focus in an editor must keep its normal editing behaviour.
+        kind = event.type()
+        if kind not in self.activation_events:
+            return False
         if (isinstance(watched, QWidget)
                 and (watched is self or self.isAncestorOf(watched))
-                and event.type() in (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick, QEvent.FocusIn)
                 and self in self.main.panes):
             if self.main.active is not self:
                 self.main.activate(self)
-            if event.type() != QEvent.FocusIn and watched.focusPolicy() == Qt.NoFocus:
+            if kind != QEvent.FocusIn and watched.focusPolicy() == Qt.NoFocus:
                 target = watched
                 while target is not None and target is not self and target.focusPolicy() == Qt.NoFocus:
                     target = target.parentWidget()
