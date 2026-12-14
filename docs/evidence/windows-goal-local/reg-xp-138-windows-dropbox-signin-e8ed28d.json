@@ -1,0 +1,199 @@
+{
+  "case": "REG-XP-138",
+  "build": "Windows 0.3.25rc13 x64",
+  "status": "passed",
+  "expected": "Both panes hide stale rows after Dropbox rejects authorization. Repair opens the selected account in OpenCommander. Explicit refresh restores the same provider object.",
+  "before": {
+    "commit": "09edd4f",
+    "exe_sha256": "02ddb53b5fe8d165eb1eec1da835d517e10632bfd5d70b0d80c46583c023e7fa",
+    "rejected_bearer_proof": {
+      "http": 401,
+      "error": "invalid_access_token"
+    },
+    "both_panes_showed_authentication_notice": true,
+    "repair_action_visible": false,
+    "failure": "The existing retry action did not provide direct access to sign-in.",
+    "screenshot": "build/qa-dropbox-auth-panes-09edd4f/native/diagnostic.png",
+    "screenshot_sha256": "b7818f13531c0464849ad3763e848264c454865dab3565749ef876e2e320d83e"
+  },
+  "retest": {
+    "commit": "e8ed28d",
+    "files": 683,
+    "zip_sha256": "de7e318a302974adae1bbfe77690b3700cad82722fd6d4addba28acf8e7a6ec7",
+    "zip_bytes": 115516060,
+    "exe_sha256": "3441ff5579345144198ed8fbfd26732e363dfe1504304cd0d30ef9c2ac10aaf9",
+    "manifest_sha256": "18d55337c650a758856ba2b736e90ebe3d3960f64161c096ae0a9a1f79f36cda",
+    "case": "REG-XP-138",
+    "build": "0.3.25rc13 x64",
+    "provider": "Dropbox",
+    "test_windows_closed": true,
+    "provider_before": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAAQ3A",
+      "sha256": "cdcf264cb7da75064d1cef563c3b736129de38576a19bd1c382b7890cb7abdc9",
+      "bytes": 59
+    },
+    "provider_synthetic_token_check": {
+      "http": 401,
+      "error": "invalid_access_token"
+    },
+    "files_before": [
+      {
+        "Name": "QA-Testdatei-Äpfel.txt",
+        "Type": "ControlType.DataItem",
+        "Class": "",
+        "Value": "",
+        "X": 1263,
+        "Y": 468,
+        "Left": 1148,
+        "Top": 442,
+        "Width": 230,
+        "Height": 52
+      },
+      {
+        "Name": "QA-Testdatei-Äpfel.txt",
+        "Type": "ControlType.DataItem",
+        "Class": "",
+        "Value": "",
+        "X": 466,
+        "Y": 468,
+        "Left": 351,
+        "Top": 442,
+        "Width": 231,
+        "Height": 52
+      }
+    ],
+    "screenshot_sha256": {
+      "healthy.png": "fb978485ca30a14522183482f7426d1e524455472a138468badf6c444c66cc91",
+      "rejected.png": "4e77a8e53d4d988740de349e5a7f6b96ebbc350f300276275f5ae10bccaf54e2",
+      "repair-in-app.png": "16b77e579ec7d0122992be74881b2993c7613f94275e7acb7c6464ad668673db",
+      "recovered.png": "ffbd971b0bbf7db80e30a40286a71979c566ca430b27095a74410be930f8e903"
+    },
+    "authentication_notices": [
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 1398,
+        "Y": 761,
+        "Left": 1148,
+        "Top": 748,
+        "Width": 500,
+        "Height": 26
+      },
+      {
+        "Name": "Cloud-Anmeldung abgelaufen oder ungültig. Unter Einstellungen → Online-Orte erneut anmelden. / Sign in again",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 602,
+        "Y": 761,
+        "Left": 351,
+        "Top": 748,
+        "Width": 501,
+        "Height": 26
+      }
+    ],
+    "cached_file_hidden_in_both_panes": true,
+    "repair_controls": [
+      {
+        "Name": "Erneut anmelden",
+        "Type": "ControlType.Button",
+        "Class": "QPushButton",
+        "Value": "",
+        "X": 721,
+        "Y": 297,
+        "Left": 659,
+        "Top": 282,
+        "Width": 124,
+        "Height": 30
+      },
+      {
+        "Name": "Erneut anmelden",
+        "Type": "ControlType.Button",
+        "Class": "QPushButton",
+        "Value": "",
+        "X": 850,
+        "Y": 574,
+        "Left": 481,
+        "Top": 559,
+        "Width": 738,
+        "Height": 30
+      },
+      {
+        "Name": "Anzeigename speichern; für Zugangsdaten Erneut anmelden wählen. Server-Einstellungen vor dem Speichern trennen. / Save display name; sign in again to change credentials. Disconnect before saving server settings.",
+        "Type": "ControlType.Text",
+        "Class": "QLabel",
+        "Value": null,
+        "X": 850,
+        "Y": 609,
+        "Left": 481,
+        "Top": 595,
+        "Width": 738,
+        "Height": 28
+      },
+      {
+        "Name": "Abbrechen / Cancel",
+        "Type": "ControlType.Button",
+        "Class": "QPushButton",
+        "Value": "",
+        "X": 850,
+        "Y": 644,
+        "Left": 481,
+        "Top": 629,
+        "Width": 738,
+        "Height": 30
+      }
+    ],
+    "account_generation_preserved": true,
+    "files_after": [
+      {
+        "Name": "QA-Testdatei-Äpfel.txt",
+        "Type": "ControlType.DataItem",
+        "Class": "",
+        "Value": "",
+        "X": 1263,
+        "Y": 468,
+        "Left": 1148,
+        "Top": 442,
+        "Width": 230,
+        "Height": 52
+      },
+      {
+        "Name": "QA-Testdatei-Äpfel.txt",
+        "Type": "ControlType.DataItem",
+        "Class": "",
+        "Value": "",
+        "X": 466,
+        "Y": 468,
+        "Left": 351,
+        "Top": 442,
+        "Width": 231,
+        "Height": 52
+      }
+    ],
+    "provider_after": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAAQ3A",
+      "sha256": "cdcf264cb7da75064d1cef563c3b736129de38576a19bd1c382b7890cb7abdc9",
+      "bytes": 59
+    },
+    "passed": true,
+    "provider_fixture_removed": true,
+    "original_config_unchanged": true
+  },
+  "tests": {
+    "windows": {
+      "passed": 100,
+      "skipped": 7,
+      "failed": 0,
+      "junit": "build/qa-dropbox-auth-panes-09edd4f/regression.xml",
+      "junit_sha256": "5cb29b319cdc0b8d008722e1f61e52ac337265ae0629d851454b04c84eaf950c",
+      "queued_panes_one_rejected_provider_query_tested": true
+    },
+    "linux": "WSL source smoke passed for overlapping reads, explicit recovery and HTTP 403 discrimination."
+  },
+  "related_open_items": [
+    "CLOUD-05 still requires an independently revocable real account followed by a new OAuth sign-in.",
+    "The main status bar still showed the last successful connection while both panes correctly showed the current authentication error."
+  ]
+}
