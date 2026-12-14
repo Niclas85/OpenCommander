@@ -1,0 +1,97 @@
+{
+  "case": "REG-CLOUD-02 / saved progress after source-version rejection",
+  "status": "passed",
+  "product_commit": "0a25c2e",
+  "comparison_commit": "91be0e3",
+  "build": "Windows 0.3.25rc13 x64",
+  "package": {
+    "commit": "0a25c2e",
+    "files": 683,
+    "zip_sha256": "238986dc8222928a2d05e82870cb1144888c5d82733a72f730a28419a0ce0b01",
+    "zip_bytes": 115454785,
+    "exe_sha256": "7c92b5b59232ec04135167f6dbbca48df001461eec336ce11175eae07cf889a1",
+    "manifest_sha256": "681e5375adc87d740a9d5d3149ccd4994fafcaa84463d711541f8e8ddf2c7baa"
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "method": "Genuine OneDrive-to-NTFS transfer paused through a commit-matched Windows worker at the first durable 1 MiB. OneDrive content was independently replaced through its existing object ID. A native click on Resume in the corrected unpacked EXE rejected the source. The isolated Windows app then reopened and showed the same blocked saved progress.",
+  "paused": {
+    "id": "4f5d85f2c174427e8f11c5ee98d426e1",
+    "original": {
+      "id_sha": "1ba64269c6af6a1e04a345102f0c98f5c50a0fc9d426537072168c6df3feb4eb",
+      "size": 4194304,
+      "sha256": "a58789e910e5f939afc433a00fef5930702927dc192cb237fd9e7449bd6ffe1d"
+    },
+    "partial_sha": "4e29ad18ab9f42d7c233500771a39d7c852b200baf328fd00fbbe3fecea1eb56",
+    "partial_bytes": 1048576,
+    "matched": [
+      "operations",
+      "resumable_copy",
+      "transfer_store"
+    ]
+  },
+  "changed": {
+    "id_sha": "1ba64269c6af6a1e04a345102f0c98f5c50a0fc9d426537072168c6df3feb4eb",
+    "size": 4194305,
+    "sha256": "343313bf8412fd11725d8b0355dc4d23e66b1fd84fbf611131e2ba8c74dafaaf"
+  },
+  "blocked": {
+    "status": "blocked",
+    "error": "Source changed since pause",
+    "reported_saved_bytes": 1048576,
+    "published_target": false,
+    "partial_unchanged": true,
+    "latest_provider_version_unchanged": true,
+    "successful_history_count": 0
+  },
+  "windows_ui_automation": {
+    "paused": [
+      "Copy · QA-Version-Restart.bin · Paused – saved · 25% · 1.0 MiB / 4.0 MiB"
+    ],
+    "blocked": [
+      "Copy · QA-Version-Restart.bin · Stopped – error · open details · 25% · 1.0 MiB / 4.0 MiB"
+    ],
+    "reopened": [
+      "Copy · QA-Version-Restart.bin · Stopped – error · open details · 25% · 1.0 MiB / 4.0 MiB"
+    ]
+  },
+  "previous_full_windows_suite": {
+    "passed": 1076,
+    "failed": 0,
+    "skipped": 14,
+    "time_s": 971.013
+  },
+  "targeted_windows": {
+    "passed": 87,
+    "failed": 0,
+    "skipped": 2,
+    "time_s": 14.192
+  },
+  "targeted_linux": {
+    "passed": 62,
+    "failed": 0,
+    "skipped": 27,
+    "time_s": 6.995
+  },
+  "local_screenshots": {
+    "blocked": {
+      "path": "../../../build/qa-onedrive-blocked-progress-0a25c2e/blocked.png",
+      "sha256": "d7800dc3ff81bd625f0b9de602c491cab90d1fc750ad2d2efb1e6f8b6d9867e4"
+    },
+    "reopened": {
+      "path": "../../../build/qa-onedrive-blocked-progress-0a25c2e/reopened.png",
+      "sha256": "5c1e2bff9ae61f0878dd7fedc5a040e606d11e9092e865c84bbfcb7babf8338b"
+    }
+  },
+  "cleanup": {
+    "provider_fixture_removed": true,
+    "original_config_unchanged": true,
+    "isolated_exe_exited": true
+  }
+}
