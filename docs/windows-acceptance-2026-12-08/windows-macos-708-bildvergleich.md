@@ -35,7 +35,7 @@ Die Fallmatrix hat 158 Zeilen. Sie dokumentiert 128 bestandene und 30 blockierte
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 158 Windows-Abnahmefälle | 128 | 0 | 30 | 0 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 165 | 0 | 8 | 47 | 79 | 1 |
+| 300 historische Mac-Regressionen unter Windows | 166 | 0 | 8 | 47 | 78 | 1 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -830,3 +830,9 @@ Für den Nachtest erzeugte 9d09cd3 einen alten Windows-Auftrag und unterbrach de
 Die entpackte Windows-App lud einen Dropbox-Ordner mit einer Unicode-Datei, einer leeren Datei und einem leeren Unterordner herunter. Ein zweiter Lauf schloss die App regulär, nachdem 1 MiB der zweiten Datei im Arbeitsordner lag. Der Neustart stellte denselben Auftrag pausiert wieder her. Vor «Fortsetzen» wurden keine Dateiinhalte vom Anbieter gelesen. Die lokale Datei-ID der bereits bestätigten leeren Datei blieb erhalten. Beide Läufe lieferten einen Kopiereintrag und identische SHA-256-Werte. «Rückgängig» in einem neuen App-Prozess entfernte nur die lokale Kopie. Dropbox-IDs, Anbieterinhalte und die unabhängige lokale Kontrolldatei blieben unverändert. Der gezielte Prozessabbruch nach dem lokalen Kopierbeleg bleibt für die separate Windows-Test-VM offen.
 
 [Prüfbeleg](../evidence/windows-goal-local/reg-cloud-08-windows-dropbox-folder-c6804ec.json) · [Normaler Download](../evidence/windows-goal-local/reg-cloud-08-windows-dropbox-folder-c6804ec-regular-finished.png) · [Pausierter Auftrag nach Neustart](../evidence/windows-goal-local/reg-cloud-08-windows-dropbox-folder-c6804ec-resume-paused-after-reopen.png)
+
+## Dropbox-Abbruch bei getrenntem Ziel (439574e)
+
+Während eine zweite Testdatei in einen privaten Dropbox-Arbeitsordner übertragen wurde, verweigerte der Relay nur dem isolierten Testprofil den weiteren Netzzugriff. In c6804ec blieb der Arbeitsordner beim Anbieter erhalten und dieselbe Warteschlangenkarte bot nach einem Neustart die normale Fortsetzung an. 439574e speicherte den Abbruch und zeigte nach einem Neustart «Bereinigung fortsetzen». Sobald das Ziel wieder erreichbar war, entfernte die App den eigenen Arbeitsordner. Die unabhängige Dropbox-Auflistung enthielt danach lediglich die unveränderte Kontrolldatei. Lokale Quellen und Anbieter-Kontrolldatei stimmten bytegenau. Es blieb kein Auftrag in der Warteschlange und kein Kopiereintrag in der Historie. Die Testfenster wurden geschlossen. Der volle D2-Lauf in einer separaten Windows-Test-VM bleibt offen.
+
+[Prüfbeleg](../evidence/windows-goal-local/reg-cloud-05-windows-dropbox-offline-cancel-439574e.json) · [Ausstehender Abbruch](../evidence/windows-goal-local/reg-cloud-05-windows-dropbox-offline-cancel-439574e-offline.png)

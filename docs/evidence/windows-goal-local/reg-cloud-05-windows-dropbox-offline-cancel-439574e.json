@@ -1,0 +1,181 @@
+{
+  "case": "REG-CLOUD-05",
+  "status": "passed",
+  "scope": "Native Windows application and separately scoped Dropbox profile. Only the test applications and mount used a relay with deliberate connection refusal. An independent Dropbox readback stayed online.",
+  "baseline": {
+    "case": "REG-CLOUD-05",
+    "platform": "Windows",
+    "package": {
+      "commit": "c6804ec",
+      "files": 683,
+      "zip_sha256": "d1b4fd6b621a0e33b5b85d12e8de8c6be4ed1563b8aa69be773235347896396e",
+      "zip_bytes": 115537886,
+      "exe_sha256": "237ba5387105ce66419c6b2dfbf4460a3bf9a4e1faacc87bcf86d2af1a9f2fb3",
+      "manifest_sha256": "432aa02a707ffdaf68f3a5db8fd7a72dafada997337f0ad0f7f500633c15a9e8"
+    },
+    "provider": "Dropbox",
+    "variant": "Offline target cancellation after one confirmed private file",
+    "fixture_file_count": 2,
+    "fixture_subfolder_count": 4,
+    "fixture_bytes": 2097167,
+    "fixture_sha256": {
+      "01-Datei-Ä日本語.bin": "3445b93d1747889d61465499958fcc96f28588b65b538accc3ea8e74f316f8f7",
+      "Données/02-Datei-Ä日本語.bin": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938"
+    },
+    "provider_initial_inventory": [
+      "QA-Kontrolldatei.txt"
+    ],
+    "original_sentinel": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARdw",
+      "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+      "size": 57
+    },
+    "screenshot_sha256": {
+      "held-native-drag.png": "4d8b91eefa942c2eb264e1e63a70c858d00bb15f9dee1abad6c0df8ea5526f3a",
+      "cancelled-offline.png": "7fa642a81c9995642c4f53af17d5cdf4d52ac98aed80b6a5303b1c1a4f214ae3",
+      "reopened-while-offline.png": "b4463b04f2c5aba3ed52d94881634260bfa8275668c0d72c8b1d6e4b1f7b4e11"
+    },
+    "real_mouse_drag_between_panes": true,
+    "job_id": "f2b9d0042178423392b5d41c43cf3f7a",
+    "staging_name": ".OpenCommanderTransfer-0bbfb219aa47425f87d4334886296c70",
+    "offline_cancellation_pending": null,
+    "offline_state": "blocked",
+    "offline_error": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error",
+    "relay_refusals": 7,
+    "jobs_after_close": 1,
+    "history_after_close": 0,
+    "provider_paths_after_close": [
+      ".OpenCommanderTransfer-0bbfb219aa47425f87d4334886296c70",
+      "QA-Kontrolldatei.txt",
+      ".OpenCommanderTransfer-0bbfb219aa47425f87d4334886296c70/payload",
+      ".OpenCommanderTransfer-0bbfb219aa47425f87d4334886296c70/payload/01-Datei-Ä日本語.bin",
+      ".OpenCommanderTransfer-0bbfb219aa47425f87d4334886296c70/payload/Données"
+    ],
+    "staging_retained_after_close": true,
+    "sentinel_after_close": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARdw",
+      "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+      "size": 57
+    },
+    "pending_after_restart": null,
+    "normal_resume_instead_of_cleanup": true,
+    "provider_paths_after_reconnect": [
+      ".OpenCommanderTransfer-0bbfb219aa47425f87d4334886296c70",
+      "QA-Kontrolldatei.txt",
+      ".OpenCommanderTransfer-0bbfb219aa47425f87d4334886296c70/payload",
+      ".OpenCommanderTransfer-0bbfb219aa47425f87d4334886296c70/payload/01-Datei-Ä日本語.bin",
+      ".OpenCommanderTransfer-0bbfb219aa47425f87d4334886296c70/payload/Données"
+    ],
+    "source_unchanged": true,
+    "sentinel_unchanged": true,
+    "history_empty": true,
+    "job_cleared": false,
+    "variant_passed": false,
+    "original_config_unchanged": true
+  },
+  "baseline_fixture_cleanup": {
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true,
+    "verified_objects_before_removal": 5
+  },
+  "retest": {
+    "case": "REG-CLOUD-05",
+    "platform": "Windows",
+    "package": {
+      "commit": "439574e",
+      "files": 683,
+      "zip_sha256": "79fff6e7193e3925e9a18b739f14cc072b82e731875c3d406116d17d69a1b275",
+      "zip_bytes": 115540963,
+      "exe_sha256": "1d48a325d6e6e89230c929b304263a46c82db1659d67fbc80a94af19aa485839",
+      "manifest_sha256": "a0df99d3908e9d81836c1196de6cbbf34b568b1fcbac86367c6000e1cf9c6701"
+    },
+    "provider": "Dropbox",
+    "variant": "Offline target cancellation after one confirmed private file",
+    "fixture_file_count": 2,
+    "fixture_subfolder_count": 4,
+    "fixture_bytes": 2097167,
+    "fixture_sha256": {
+      "01-Datei-Ä日本語.bin": "3445b93d1747889d61465499958fcc96f28588b65b538accc3ea8e74f316f8f7",
+      "Données/02-Datei-Ä日本語.bin": "91d3beb88a9b2f778a6c44a1c53b63d3c79931845a9aef84b3fb414610bd1938"
+    },
+    "provider_initial_inventory": [
+      "QA-Kontrolldatei.txt"
+    ],
+    "original_sentinel": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARgw",
+      "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+      "size": 57
+    },
+    "screenshot_sha256": {
+      "held-native-drag.png": "971b135964d0f56e8c842912de305c6e6c36b94924b565cf26738ffbb8685449",
+      "cancelled-offline.png": "668c8ad82f84483bdf513176c00acd82e1d241b7e79a9fe53fc667cc329c5044",
+      "reopened-while-offline.png": "b4463b04f2c5aba3ed52d94881634260bfa8275668c0d72c8b1d6e4b1f7b4e11"
+    },
+    "real_mouse_drag_between_panes": true,
+    "job_id": "29736bc3fdb04d80997abe843630e26f",
+    "staging_name": ".OpenCommanderTransfer-a0e608af80934b9bb0e6b28ded5f45fc",
+    "offline_cancellation_pending": "cloud-staging",
+    "offline_state": "blocked",
+    "offline_error": "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error",
+    "relay_refusals": 11,
+    "jobs_after_close": 1,
+    "history_after_close": 0,
+    "provider_paths_after_close": [
+      ".OpenCommanderTransfer-a0e608af80934b9bb0e6b28ded5f45fc",
+      "QA-Kontrolldatei.txt",
+      ".OpenCommanderTransfer-a0e608af80934b9bb0e6b28ded5f45fc/payload",
+      ".OpenCommanderTransfer-a0e608af80934b9bb0e6b28ded5f45fc/payload/01-Datei-Ä日本語.bin",
+      ".OpenCommanderTransfer-a0e608af80934b9bb0e6b28ded5f45fc/payload/Données"
+    ],
+    "staging_retained_after_close": true,
+    "sentinel_after_close": {
+      "id": "id:J1oNGf9ZC-8AAAAAAAARgw",
+      "sha256": "4c44312e6da41aced1e7f7244464e7e55facc46fa849abba2d1b6bd82d850627",
+      "size": 57
+    },
+    "pending_after_restart": "cloud-staging",
+    "provider_paths_after_reconnect": [
+      "QA-Kontrolldatei.txt"
+    ],
+    "source_unchanged": true,
+    "sentinel_unchanged": true,
+    "history_empty": true,
+    "job_cleared": true,
+    "variant_passed": true,
+    "test_windows_closed": true,
+    "provider_fixtures_removed": true,
+    "original_config_unchanged": true
+  },
+  "cleanup_button_after_restart": [
+    {
+      "Name": "Bereinigung fortsetzen",
+      "Type": "ControlType.Button",
+      "Class": "QPushButton",
+      "Value": "",
+      "X": 1574,
+      "Y": 823,
+      "Left": 1501,
+      "Top": 808,
+      "Width": 146,
+      "Height": 30
+    }
+  ],
+  "screenshots": {
+    "offline": {
+      "file": "reg-cloud-05-windows-dropbox-offline-cancel-439574e-offline.png",
+      "sha256": "db6544e897a33bc90ffc0be6d9161a3df74ca455bd932dff2cd612369264f7c7",
+      "original_sha256": "668c8ad82f84483bdf513176c00acd82e1d241b7e79a9fe53fc667cc329c5044"
+    }
+  },
+  "targeted_windows": {
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targeted_linux": {
+    "passed": 64,
+    "skipped": 34
+  },
+  "separate_case": "The full D2 run in a separate Windows test VM remains open under REC-11."
+}
