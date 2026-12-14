@@ -11,7 +11,7 @@
     "isolated_hold_connections": 1,
     "equal_content_different_provider_id_added": true,
     "job_saved_for_verification": true,
-    "provider_id_mismatch_visible": "VerÃ¶ffentlichte Online-Datei wurde geÃ¤ndert / Published cloud file changed",
+    "provider_id_mismatch_visible": "VerÃƒÂ¶ffentlichte Online-Datei wurde geÃƒÂ¤ndert / Published cloud file changed",
     "remaining": "Restore original ID, resume verification and verify Undo.",
     "notes": "The initial test stopped at a combined history and source assertion after the rejection. It did not inspect which condition failed."
   },
@@ -28,5 +28,16 @@
   },
   "test_windows_closed": true,
   "test_fixtures_cleaned": true,
-  "original_account_configuration_unchanged": true
+  "original_account_configuration_unchanged": true,
+  "keep_both": {
+    "job_id": "137b2b6523e5464aa4131bb0c6679a5e",
+    "tls_bytes_when_cut": 1058730,
+    "original_target_id_and_sha256_retained": true,
+    "new_target_sha256_matches_source": true,
+    "public_source_removed_after_move": true,
+    "exactly_one_move_receipt": true,
+    "completed_card_removed_and_history_preserved": true,
+    "local_screenshot": "../../../build/qa-cross-move-choices-a20accd/keep-retest/card-cleared.png",
+    "remaining": "Undo for Keep Both in this packaged build."
+  }
 }
