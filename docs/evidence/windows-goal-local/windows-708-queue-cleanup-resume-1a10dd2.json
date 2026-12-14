@@ -1,0 +1,110 @@
+{
+  "commit": "1a10dd2",
+  "case": "708-QUEUE-PAGES",
+  "tested_exe_sha256": "b9c8c401aac4388a7187fa8e811c1cb15ca0dcf2165b2a51591e78b14d3ce665",
+  "cases": [
+    {
+      "paused_count": 52,
+      "qt_scale_factor": "1.5",
+      "screenshots": [
+        {
+          "name": "52-before-clear.png",
+          "sha256": "59d2dd73bf9dba1961eff0beb348f22c5a1525f6abb0dc67028ea79785da5bad",
+          "local_path": "build/qa-queue-persistence-1a10dd2/52-before-clear.png"
+        },
+        {
+          "name": "52-completed-filter-empty.png",
+          "sha256": "26a47a17d901e604a74e513a8f3306f2eee4943f04f6179122abd65cb9d30d1d",
+          "local_path": "build/qa-queue-persistence-1a10dd2/52-completed-filter-empty.png"
+        }
+      ],
+      "actual_window_dpi": 96,
+      "before_cleanup": "3/3",
+      "after_cleanup": "1/2",
+      "cleared_only_visual_cards": true,
+      "copy_receipts_and_hashes_preserved": true,
+      "paused_job_ids": [
+        "0440f712e21d4a86a5ab16f3af270c88",
+        "0d9b02f3e7c74f16a7a9775571055bb7",
+        "0e9ed2da8bb0414ebc236b216e0ddecb",
+        "12403adc8d0c4fe49a4a246dafd79f37",
+        "132abac134e646319981a8aba5ddd3c9",
+        "2138d7e43cbd431992f203cc06a108d3",
+        "29538cdd1f724aa78a9b053e9ac0fb71",
+        "2dad2cdf647a4d208bf182562682817f",
+        "3119104ef63843c888490d671a4ea526",
+        "33a16c8443b545689ec0b291a658a226",
+        "3913ede194314023824a8a5e90e55a89",
+        "3a70a33f4bb94b91ac89ccb307c8c550",
+        "3ebb6995ba9243c4b41a1d57c0d11d8b",
+        "3f185e0b428840c5b14a69a1f3f42784",
+        "3fa079457e8a42a294c67c2a357b093c",
+        "48a914482b0d41f08c9df3a7886cdf01",
+        "4bbc6f3a84ed4fc2bda2feebd6f267d0",
+        "5626c28e4c7642d18048ec1a45b0b73a",
+        "5b63035f05474e93b0d3b17aafb325ea",
+        "5f49713f02e5439094e0b32119f15d7b",
+        "6947a849b8894d9cadcf8626bd6c23b0",
+        "6d24b858466a4f8e982f3f0c0d8c39d3",
+        "70c1af81d10c450bb09ff5482407d47c",
+        "72f1b746e57a49c9b9f30a421bb9309e",
+        "795d3d5a9b834d86a6fa8a78a4c76669",
+        "7b41310440f743418d3315fc802273f6",
+        "7ce8a45f26b34a68bd79cdc68babe605",
+        "810215a36419475db17c1845652a33d3",
+        "8ec1389442b341e097ab764375af9383",
+        "978cc329b64549a7b1c5ab7041344f56",
+        "9f188ddf75f2465ca2f738c224566396",
+        "a9d5e71479e64f4bb409eeffb62a14ca",
+        "aa09b322b04b4fa8a6d826a3ac19a150",
+        "b71c087664d84e57bd8952f5e7a6a1cc",
+        "b92c0c701c24464dad34349f26a163fe",
+        "bb6d4e77b09c45ecb92165c34918b7f8",
+        "c13271cb7be34071af22b98357edd228",
+        "c4a504819322402eb22a21d6cd46dbb4",
+        "c4e4ca17f57746ed8f45a6e50cdd3437",
+        "c873b313090042148878fb316f3cc5ff",
+        "ca156dbc7c8b4c239fe85a302f0d9660",
+        "cf16b8789310459387dc46a99397d352",
+        "d6062b005df74e2aa1fdd030749a049e",
+        "d9535ccdfd074bd8ae8118aff5ca6c7b",
+        "db64861863324b93b81b1dff570e42c5",
+        "e0ae7ccc452546319dc5e562aa325fe1",
+        "e60f7c4aed034dce8e47add6f80b8094",
+        "e698dc5219bf4e9993b6e3fe04ab53dd",
+        "e9eb2c6277aa420bb235cd7e341c25af",
+        "ed1c472bad2c41358dbd1052a60a2538",
+        "f177008849cf4a709a4ecb26a7c728ae",
+        "f48f1a7317d34a4fbec810609aae341d"
+      ],
+      "owned_window_closed": true
+    },
+    {
+      "paused_count": 1,
+      "qt_scale_factor": "1",
+      "screenshots": [
+        {
+          "name": "1-before-clear.png",
+          "sha256": "a7c1374aabb9f2e8368ea961eb6f268e743413d60edaf020a416e959d8d91cfc",
+          "local_path": "build/qa-queue-persistence-1a10dd2/1-before-clear.png"
+        },
+        {
+          "name": "1-completed-filter-empty.png",
+          "sha256": "782ce1724e6efb3117ae47c162a2e85483bb4d024e2d1444ceb0fea63af8ce53",
+          "local_path": "build/qa-queue-persistence-1a10dd2/1-completed-filter-empty.png"
+        }
+      ],
+      "actual_window_dpi": 96,
+      "before_cleanup": "2/2",
+      "after_cleanup": "no paging controls",
+      "cleared_only_visual_cards": true,
+      "copy_receipts_and_hashes_preserved": true,
+      "paused_job_ids": [
+        "2af3f9434abc430e9906919e6a0b4629"
+      ],
+      "reopened_same_paused_job_then_resumed_and_undid": true,
+      "owned_window_closed": true
+    }
+  ],
+  "package_zip_sha256": "ae66e31a03479bcddf65443b2fb638944fc6614ad12f8bac9a75977a09ef2dca"
+}
