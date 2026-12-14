@@ -1,0 +1,26 @@
+{
+  "case": "REG-CLOUD-04",
+  "status": "Teilbelegt",
+  "build": "Windows 0.3.25rc13 x64",
+  "product_commit": "a20accd",
+  "exe_sha256": "6d14094acf1d6254857cc0dfa1d2fd04b35ef0d840be638fe0e0d7bf228002f5",
+  "replaced_object_verification": {
+    "provider": "Google Drive",
+    "published_replacement_job": "6678afa94cbb4a0e91898a7cdd414c88",
+    "previous_target_id_was_bound": true,
+    "isolated_hold_connections": 1,
+    "equal_content_different_provider_id_added": true,
+    "job_saved_for_verification": true,
+    "provider_id_mismatch_visible": "VerÃ¶ffentlichte Online-Datei wurde geÃ¤ndert / Published cloud file changed",
+    "remaining": "Restore original ID, resume verification and verify Undo.",
+    "notes": "The initial test stopped at a combined history and source assertion after the rejection. It did not inspect which condition failed."
+  },
+  "completed_card": {
+    "before": "TransferCard and Clear Completed button exposed to UI Automation",
+    "after": "Only the status summary remained. The completed TransferCard and its clear button were absent.",
+    "remaining": "Verify the remaining history entry and use it to undo in the same run."
+  },
+  "test_windows_closed": true,
+  "test_fixtures_cleaned": true,
+  "original_account_configuration_unchanged": true
+}
