@@ -1205,6 +1205,14 @@ def resume_unfinished_cloud_replacement(engine, job, proof):
     return True
 
 
+def remember_cloud_history_routes(operation):
+    # Undo consumes its recovery records. Preserve only the display paths so
+    # the successful receipt can still be shown after those records are gone.
+    operation['undo_history_records'] = [
+        {key: record[key] for key in ('source', 'destination', 'kind')} for record in operation['records']
+    ]
+
+
 def confirm_cancelled_cloud_publication(engine, job, proof):
     from .cloud_trash import mounted_move_file_receipt
 
@@ -1251,6 +1259,7 @@ def confirm_cancelled_cloud_publication(engine, job, proof):
             engine.history.append(operation)
             engine.history.sort(key=lambda row: row['time'])
         operation.update(label='copy', records=[record], provider_copy_profiles=job['profiles'])
+        remember_cloud_history_routes(operation)
         operation.pop('paused', None)
         operation.pop('error', None)
         engine.save()
@@ -1634,6 +1643,9 @@ def transfer(engine, identifier):
         if job.get('errors'):
             with engine.history_lock:
                 operation['transfer_errors'] = list(job['errors'])
+        if direct_cross_cloud_move(job) and operation['records']:
+            with engine.history_lock:
+                remember_cloud_history_routes(operation)
         # Keep the durable job until the history can be saved, including retries
         # that only need to finalize a job whose roots have already completed.
         history_finalization_attempted = True

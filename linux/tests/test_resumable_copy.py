@@ -1254,7 +1254,8 @@ def test_cancelled_published_cloud_folder_keeps_its_copy_intent(fixture, monkeyp
     assert record['snapshot'] == resumable_copy.recorded_snapshot(record, target)
 
 
-def test_published_cloud_replace_checks_previous_folder_identity(fixture, monkeypatch):
+@pytest.mark.parametrize('restart_before_receipt', [False, True])
+def test_published_cloud_replace_checks_previous_folder_identity(fixture, monkeypatch, restart_before_receipt):
     from hashlib import sha256
     from opencommander import cloud_trash, resumable_copy
 
@@ -1299,9 +1300,31 @@ def test_published_cloud_replace_checks_previous_folder_identity(fixture, monkey
     assert resumable_copy.transfer(restarted, job['id'])['retained_copy']
     operation, = restarted.history
     assert operation['label'] == 'copy'
+    if restart_before_receipt:
+        save = restarted._save
+
+        def interrupt_receipt_write():
+            if operation.get('undone'):
+                raise OSError('simulated interruption while storing the undo receipt')
+            save()
+
+        monkeypatch.setattr(restarted, '_save', interrupt_receipt_write)
+        with pytest.raises(OSError, match='undo receipt'):
+            restarted.undo()
+        restarted = FileEngine(engine.state_dir)
+        pending, = restarted.history
+        assert pending['id'] == operation['id'] and not pending['records']
+        assert (target / 'old').read_bytes() == previous
     restarted.undo()
     assert (target / 'old').read_bytes() == previous
     assert (source / 'new').read_bytes() == content
+    reopened = FileEngine(engine.state_dir)
+    undone, = reopened.history
+    assert undone['id'] == operation['id'] and undone['undone']
+    assert undone['records'] == [dict(source=str(source), destination=str(target), kind='copy')]
+    assert reopened.latest_undoable() is None
+    reopened.undo(operation['id'])
+    assert (target / 'old').read_bytes() == previous
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='Windows direct cloud queue')

@@ -1382,7 +1382,10 @@ class FileEngine:
                 self._save()
             raise
         with self.history_lock:
-            if 'provider_move_profiles' in operation:
+            saved_routes = operation.pop('undo_history_records', None)
+            if saved_routes is not None or 'provider_move_profiles' in operation:
+                if saved_routes is not None:
+                    operation['records'] = saved_routes
                 operation['undone'] = True
                 operation.pop('undo_error', None)
             else:
