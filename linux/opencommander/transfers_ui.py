@@ -405,15 +405,17 @@ class TransferCard(QFrame):
                         f'\nPreparing pause · Waiting {waiting}\n'
                         'No further data blocks will start. Pending file access or upload finalization must finish. '
                         'Only “Paused – saved” confirms the saved state. Other areas remain available.')
+        from .cloud_binding import describe_transfer_failure
         if self.error:
-            error = self.error
+            error = describe_transfer_failure(self.error, german=de)
             if missing := self.job.get('smb_identity_missing_path'):
                 from .resumable_copy import smb_identity_missing_message
                 error = smb_identity_missing_message(missing, de)
             details += '\n' + error
         previous_error = self.job.get('last_error')
         if previous_error and previous_error != self.error:
-            details += '\n' + ('Letzter Fehler vor Fortsetzung: ' if de else 'Last error before resume: ') + previous_error
+            details += ('\n' + ('Letzter Fehler vor Fortsetzung: ' if de else 'Last error before resume: ')
+                        + describe_transfer_failure(previous_error, german=de))
         if self.state == 'waiting' and self.blocked_by:
             blockers = ', '.join(self.blocked_by)
             details += ('\nWartet auf: ' if de else '\nWaiting for: ') + blockers

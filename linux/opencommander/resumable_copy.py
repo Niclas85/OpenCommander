@@ -509,7 +509,7 @@ def dropbox_upload_destination(engine, job, index, target, saved):
     if (required is None or mount[0] != mount_namespace_path(required['root'])
             or required['remote_directory'] != profile.get('remote_directory', '')):
         raise SafetyError('Gespeicherte Dropbox-Verbindung wurde geändert / Saved Dropbox connection changed')
-    require_profile_generation(main, profile, required)
+    require_profile_generation(main, profile, required, for_transfer=True)
     return main, profile, relative
 
 

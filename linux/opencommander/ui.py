@@ -1718,7 +1718,7 @@ class MainWindow(QMainWindow):
                 root = mount_path(self.state_dir, profile['id'])
                 if str(root) != required['root']:
                     raise SafetyError('Online-Mountpfad geändert / Cloud mount path changed')
-                require_profile_generation(self, profile, required)
+                require_profile_generation(self, profile, required, for_transfer=True)
                 mount_profile(self, profile, engine.cancel)
                 for guard in job['guards']:
                     if guard.get('profile') == profile['id'] and guard['mount'] is None:
@@ -1761,7 +1761,7 @@ class MainWindow(QMainWindow):
                     def verify_drive_destination(path):
                         matched = profile_at_path(self, path, {'drive'})
                         if matched and matched[0]['id'] == drive_target['id']:
-                            require_profile_generation(self, matched[0], drive_target)
+                            require_profile_generation(self, matched[0], drive_target, for_transfer=True)
                             inventory = drive_copy_inventory(self, path, engine.cancel)
                             if inventory is not None:
                                 return inventory

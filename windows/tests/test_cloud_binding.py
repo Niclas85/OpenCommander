@@ -235,12 +235,24 @@ def test_remounted_path_refuses_previous_cloud_transfer_and_undo(place, monkeypa
     assert windows_native.mount_identity(target) is None
     with pytest.raises(UndoConflict):
         require_recorded_provider_mount(target, legacy)
+    with pytest.raises(cloud_binding.CloudBindingChanged) as unconfirmed:
+        cloud_binding.require_profile_generation(main, profile, legacy)
+    with pytest.raises(cloud_listing.CloudAccountCheckError, match='Reconnect the original cloud account'):
+        cloud_binding.require_profile_generation(main, profile, legacy, for_transfer=True)
 
     changed = cloud_binding.confirm(configuration, profile, cloud_binding.preview(configuration, profile))
     after = windows_native.mount_identity(target)
     assert changed != original and after['cloud_binding'] == changed and after != before
-    with pytest.raises(cloud_listing.CloudAccountCheckError, match='previous cloud account'):
+    with pytest.raises(cloud_listing.CloudAccountCheckError, match='previous cloud account') as previous:
         cloud_binding.require_profile_generation(main, profile, legacy)
+    with pytest.raises(cloud_listing.CloudAccountCheckError, match='Reconnect the original cloud account') as resume:
+        cloud_binding.require_profile_generation(main, profile, legacy, for_transfer=True)
+
+    from opencommander.history_ui import describe
+    for error in (unconfirmed.value, previous.value, resume.value):
+        operation = {'records': [], 'transfer_errors': [{'message': str(error)}]}
+        assert 'Früherer Übertragungsfehler: Stelle die ursprüngliche Cloud-Verbindung' in describe(operation)
+        assert 'Earlier transfer error: Reconnect the original cloud account' in describe(operation, german=False)
     with pytest.raises(UndoConflict) as failure:
         require_recorded_provider_mount(target, legacy)
     assert failure.value.details['code'] == 'cloud_account_changed'

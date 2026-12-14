@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt, QSize, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton, QTextEdit, QDialog, QMenu, QSizePolicy
 from shiboken6 import isValid
+from .cloud_binding import describe_transfer_failure
 from .controls import ElidedLabel
 from .media import media_kind, thumbnail
 
@@ -68,7 +69,8 @@ def describe(operation, german=True):
         lines.append('Cloud-Sync unbestätigt. Prüfe die Datei beim Cloud-Anbieter.' if german else
                      'Cloud sync unverified. Check the file with the cloud provider.')
     for failure in operation.get('transfer_errors', []):
-        lines.append(('Früherer Übertragungsfehler: ' if german else 'Earlier transfer error: ') + failure['message'])
+        message = describe_transfer_failure(failure['message'], german=german)
+        lines.append(('Früherer Übertragungsfehler: ' if german else 'Earlier transfer error: ') + message)
     for warning in operation.get('warnings', []):
         lines.append(('Hinweis: ' if german else 'Note: ') + warning)
     return '\n'.join(lines).strip()

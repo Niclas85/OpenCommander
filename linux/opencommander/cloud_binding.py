@@ -15,12 +15,25 @@ from .cloud_listing import CloudAccountCheckError
 _lock = RLock()
 
 
+_BINDING_CHANGED = ('Cloud-Konto geändert. Kontobindung erneut bestätigen. / '
+                    'Cloud account changed. Confirm the account binding again.')
+_PREVIOUS_ACCOUNT = ('Der gespeicherte Vorgang gehört zum bisherigen Cloud-Konto. / '
+                     'The saved operation belongs to the previous cloud account.')
+_TRANSFER_ACCOUNT_CHANGED = ('Stelle die ursprüngliche Cloud-Verbindung wieder her und wähle «Fortsetzen».',
+                             'Reconnect the original cloud account, then choose Resume.')
+
+
 class CloudBindingChanged(CloudAccountCheckError):
     reconfirm_binding = True
 
     def __init__(self):
-        super().__init__('Cloud-Konto geändert. Kontobindung erneut bestätigen. / '
-                         'Cloud account changed. Confirm the account binding again.')
+        super().__init__(_BINDING_CHANGED)
+
+
+def describe_transfer_failure(message, *, german):
+    if message in (_BINDING_CHANGED, _PREVIOUS_ACCOUNT, ' / '.join(_TRANSFER_ACCOUNT_CHANGED)):
+        return _TRANSFER_ACCOUNT_CHANGED[0 if german else 1]
+    return message
 
 
 def _path(configuration, identifier):
@@ -161,14 +174,21 @@ def profile_generation(configuration, profile):
         return identity if state.get('retired') else None
 
 
-def require_profile_generation(main, profile, required):
+def require_profile_generation(main, profile, required, *, for_transfer=False):
     from .cloud_config import CLOUD_PROVIDERS
     from .external_cloud import config_for
 
-    if os.name == 'nt' and profile['kind'] in CLOUD_PROVIDERS:
-        if profile_generation(config_for(main, profile), profile) != required.get('cloud_binding'):
-            raise CloudAccountCheckError('Der gespeicherte Vorgang gehört zum bisherigen Cloud-Konto. / '
-                                         'The saved operation belongs to the previous cloud account.')
+    if os.name != 'nt' or profile['kind'] not in CLOUD_PROVIDERS:
+        return
+    try:
+        matches = profile_generation(config_for(main, profile), profile) == required.get('cloud_binding')
+    except CloudBindingChanged:
+        if not for_transfer:
+            raise
+        matches = False
+    if not matches:
+        message = ' / '.join(_TRANSFER_ACCOUNT_CHANGED) if for_transfer else _PREVIOUS_ACCOUNT
+        raise CloudAccountCheckError(message)
 
 
 def preview(configuration, profile):
