@@ -1,0 +1,26 @@
+{
+  "product_commit": "79b5754",
+  "passed": 1072,
+  "skipped": 14,
+  "failed": 1,
+  "duration_seconds": 841.91,
+  "failed_test": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+  "timer_gap_seconds": 0.688,
+  "threshold_seconds": 0.5,
+  "adjacent_focused_tests_passed": 6,
+  "limitation": "The failure recurred in the instrumented full source suite. Its cause was not established and this is not a timing measurement from the packaged application.",
+  "records": [
+    {
+      "path": "build/qa-responsive-79b5754/windows-canonical-79b5754.xml",
+      "sha256": "41bd086ba3e9e74099c03d4f7f64b5caab87dff7c75da2a86a3df21fa085c71d"
+    },
+    {
+      "path": "build/qa-responsive-79b5754/windows-canonical-79b5754.log",
+      "sha256": "99561b2025f5f7b8a89054d9821dc5c15e61aac6dbff51d728fab742a1a30101"
+    },
+    {
+      "path": "build/qa-responsive-79b5754/events-70744.json",
+      "sha256": "289716b7123a11d4c55280e82c5b6a338dd3af9813e40498ed56932d37a7079c"
+    }
+  ]
+}

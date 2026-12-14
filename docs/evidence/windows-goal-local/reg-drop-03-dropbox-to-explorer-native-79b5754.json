@@ -1,0 +1,38 @@
+{
+  "case": "REG-DROP-03",
+  "product_commit": "79b5754",
+  "exe_sha256": "1076e9b8d678ea4855b5a05ebe5b9892510a3cc5266a5b033b43c05fe4bfe410",
+  "source_sha256": {
+    "Cloud Folder/Nested.txt": "7d0b13ae2c1bc267396b3d3b9e440ee694ff4098fbdbdf61f859e2dbb412b76a",
+    "Cloud Multi A.txt": "d62f69c4fdea599bcb9df284e3540ae0aa615272e64d4576ffe6116c714c3585",
+    "Cloud Multi B.txt": "91c968cead6f09edd701d6046a81d4f4ea5ef31514feba589e5c3b5e98c6659c",
+    "Cloud Not selected.txt": "25c3eb3440f4efe4c534fe163058006de83f01f0089ae8972eb2ad4184b2193c",
+    "QA-Cloud-Eigenschaften.txt": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166"
+  },
+  "explorer_destination_sha256": {
+    "Cloud Multi A.txt": "d62f69c4fdea599bcb9df284e3540ae0aa615272e64d4576ffe6116c714c3585",
+    "Cloud Multi B.txt": "91c968cead6f09edd701d6046a81d4f4ea5ef31514feba589e5c3b5e98c6659c",
+    "QA-Cloud-Eigenschaften.txt": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+    "Cloud Folder/Nested.txt": "7d0b13ae2c1bc267396b3d3b9e440ee694ff4098fbdbdf61f859e2dbb412b76a"
+  },
+  "provider_files_unchanged": true,
+  "unselected_file_absent": true,
+  "test_windows_closed": true,
+  "remote_fixture_removed": true,
+  "temporary_credential_copy_removed": true,
+  "screenshots": [
+    {
+      "path": "build/qa-cloud-explorer/live/out-single.png",
+      "sha256": "fbee57a7e6b6153a0b42a97570e5cc31d10ec9e705c06945b6a6b8818acd2843"
+    },
+    {
+      "path": "build/qa-cloud-explorer/live/out-folder.png",
+      "sha256": "3003b0b5922333fb916c111210d1ac410ef8ffffcf75e704039ddaabfa4876e7"
+    },
+    {
+      "path": "build/qa-cloud-explorer/live/out-multi-after-restart.png",
+      "sha256": "adf0f35de6346e8b0e31bfb79c9fe4e1dd2d0b4832c47e68fe70e9f533b147aa"
+    }
+  ],
+  "observation": "The first isolated app instance did not close via WM_CLOSE after repeated gestures. Only that test EXE was terminated. Two selected files copied successfully after restart."
+}

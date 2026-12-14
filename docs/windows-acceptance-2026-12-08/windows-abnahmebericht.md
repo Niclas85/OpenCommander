@@ -934,3 +934,11 @@ Der Gesamtlauf ergab 1’067 bestandene, 14 übersprungene und einen fehlgeschla
 ### REG-DROP-03 – Echtes Explorer-Drag-and-drop in beide Richtungen
 
 Die entpackte EXE 79b5754 und der native Windows-Explorer lagen in getrennten Fenstern. Sechs echte Mausgesten mit gedrückter Kopiermodifikator-Taste übertrugen je eine Datei, einen Ordner mit Inhalt und zwei gemeinsam ausgewählte Dateien in beide Richtungen. Ein unabhängiger Vergleich bestätigte sämtliche Ziel- und Quell-Prüfsummen. Die App protokollierte die drei importierten Kopieraufträge. Beide Testfenster wurden danach geschlossen. Die getrennten Varianten aus ZIP und Cloud sowie die zweite Desktop-App stehen aus. [Dateimanifeste und sechs Screenshots](../evidence/windows-goal-local/reg-drop-03-windows-explorer-native-79b5754.json)
+
+### REG-DROP-03 – ZIP und Dropbox in den nativen Explorer ziehen
+
+Die entpackte EXE 79b5754 exportierte per Maus aus einem geöffneten ZIP je eine Datei, einen Ordner mit leerem Unterordner und zwei markierte Dateien. Die Zielinhalte stimmten per SHA-256. Das ZIP blieb unverändert. Eine abgebrochene Geste hinterliess keine Zieldatei. Aus dem echten Dropbox-Ordner gelangen eine Datei, ein Ordner und nach App-Neustart zwei gemeinsam ausgewählte Dateien in den Explorer. Alle Ziel- und unveränderten Anbieterdateien wurden unabhängig per SHA-256 geprüft. Im ersten Dropbox-Durchlauf reagierte die isolierte Testinstanz nach mehreren Gesten nicht auf den Schliessbefehl und wurde gezielt beendet. Die Ursache bleibt offen. Die zweite Instanz und das Explorer-Prüffenster wurden geschlossen. Der Dropbox-Testordner und die temporäre Zugangskopie wurden entfernt. Eine zweite Desktop-App steht als eigener Fall aus. [ZIP-Beleg](../evidence/windows-goal-local/reg-drop-03-zip-to-explorer-native-79b5754.json) · [Dropbox-Beleg](../evidence/windows-goal-local/reg-drop-03-dropbox-to-explorer-native-79b5754.json)
+
+### Automatisierter Windows-Gesamtlauf 79b5754
+
+Der instrumentierte Lauf ergab 1’072 bestandene, 14 übersprungene und einen fehlgeschlagenen Test. Der Timerabstand für parallele Aufträge betrug 688 ms bei einem Grenzwert von 500 ms. Sechs ergänzende Einzeltests bestanden. Die Ursache des wiederholten Grenzwertverstosses im Gesamtlauf ist offen. [JUnit-Nachweis und Messprotokoll](../evidence/windows-goal-local/windows-automated-suite-79b5754.json)

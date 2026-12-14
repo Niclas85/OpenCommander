@@ -1,0 +1,57 @@
+{
+  "archive_sha256": "4a1c51ed6674d5233b3075cfc6c7a79361b7cd675841c16d68fd547d3469f14f",
+  "member_sha256": {
+    "ZIP Single \u00fc.txt": "6ab9e7c5c65e3ba9f7030cfb9dafa8dc803ad53c9c81592c9457e24151f50e9c",
+    "ZIP Folder/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c",
+    "ZIP Multi A.txt": "ed2939f6d89d8fa5a4ba447605d64fc64e009bc8dc3ef338208c01a1877d7f98",
+    "ZIP Multi B.txt": "1d2e385b3a0ecea721eb20ac42f92bb8bf09ee1cea8dc791278cb4a37f4f709a",
+    "ZIP Not selected.txt": "b4c69521e26b26b7689983931a5c886da138557e37a4beba42b7e5419c6f16a4"
+  },
+  "exe_sha256": "1076e9b8d678ea4855b5a05ebe5b9892510a3cc5266a5b033b43c05fe4bfe410",
+  "destination_sha256": {
+    "ZIP Multi A.txt": "ed2939f6d89d8fa5a4ba447605d64fc64e009bc8dc3ef338208c01a1877d7f98",
+    "ZIP Multi B.txt": "1d2e385b3a0ecea721eb20ac42f92bb8bf09ee1cea8dc791278cb4a37f4f709a",
+    "ZIP Single \u00fc.txt": "6ab9e7c5c65e3ba9f7030cfb9dafa8dc803ad53c9c81592c9457e24151f50e9c",
+    "ZIP Folder/Nested.txt": "ccf83cda6d331fa9b570010193ccef58e7c0240f7c34209bbd55fdc9ec99d91c"
+  },
+  "source_archive_unchanged": true,
+  "empty_folder_preserved": true,
+  "unselected_member_not_exported": true,
+  "escape_created_no_export": true,
+  "accepted_private_stages": {
+    "export-0b6f80aa334f433dbd7ebe4a7fd2f2e2": [
+      "ZIP Single \u00fc.txt"
+    ],
+    "export-119395e9c1614a4a833dc530705980c7": [
+      "ZIP Folder/Nested.txt"
+    ],
+    "export-506261fc10da4d95a2dfed0e0ee701f0": [
+      "ZIP Multi A.txt"
+    ],
+    "export-a85d96ec3d014441baac1bb2ad64a50b": [
+      "ZIP Multi A.txt",
+      "ZIP Multi B.txt"
+    ]
+  },
+  "windows_closed": true,
+  "case": "REG-DROP-03",
+  "product_commit": "79b5754",
+  "screenshots": [
+    {
+      "path": "build/qa-zip-explorer/visible-171dd784/out-single.png",
+      "sha256": "bc487a3e46c06c9e0a07f69fe35779554206c58428e89cdc48585625927b65be"
+    },
+    {
+      "path": "build/qa-zip-explorer/visible-171dd784/out-folder.png",
+      "sha256": "a1e973a823690b7c91f23fd9abd688e2565ebf15f79943a0e5e6e3e1e3463e7b"
+    },
+    {
+      "path": "build/qa-zip-explorer/visible-171dd784/out-multi-selected.png",
+      "sha256": "510c0eec4a24c0385aabfb38c44beefb94668ecc82c9110c76d2a32e9427e989"
+    },
+    {
+      "path": "build/qa-zip-explorer/visible-171dd784/out-cancel.png",
+      "sha256": "13593e9a2234ac3067e1d37c95e749767a1ed8f8f889da00fe6437d02e98bcbd"
+    }
+  ]
+}
