@@ -1,0 +1,45 @@
+{
+  "case": "REG-CLOUD-04",
+  "conflict_choice": "replace",
+  "product": "a20accd",
+  "exe_sha256": "6d14094acf1d6254857cc0dfa1d2fd04b35ef0d840be638fe0e0d7bf228002f5",
+  "source_sha256": "7d212b9c884f5c77896de960ae17cc341cda43b14d6a971f34ca29ebd4badf7f",
+  "previous_target_sha256": "3e46764a5d240a4df038eb4af939645a5f79600eec03e85e266c29cb76a763f8",
+  "original_provider_id_sha256": [
+    "e95e041157bc10e3bc716597dc7000776ba60c6227a2074b668beb79499c64d3",
+    "8861662df0aeb91c025eee85af4904450fabb878b289790964f6b09367d1be88"
+  ],
+  "conflict_cancel_preserved_both_originals": true,
+  "published_job_id": "2359e640cef541faa79abb1d7a7fc0a1",
+  "original_replacement_target_id_verified": true,
+  "published_item_id_sha256": "fb444d75faf6d9b446d97b063014bf0258620c9d94371a1d64bcf9ebcdae5b6b",
+  "held_connections": 1,
+  "equal_bytes_different_id_rejected": true,
+  "verification_error": "VerÃ¶ffentlichte Online-Datei wurde geÃ¤ndert / Published cloud file changed",
+  "substitute_id_sha256": "1b8b3298e398f5aca15371b8ddf43ad023e4dd7a664b2a164de2534ed52df77e",
+  "source_unchanged_while_blocked": true,
+  "both_target_objects_preserved_while_blocked": true,
+  "blocked_history_summary": [
+    {
+      "label": "move",
+      "error": true,
+      "records": 1
+    }
+  ],
+  "exactly_one_copy_receipt": true,
+  "original_id_restored_before_verification": true,
+  "original_source_preserved": true,
+  "substitute_unchanged": true,
+  "completed_card_removed_with_history_preserved": true,
+  "undo_used_history_card_action": false,
+  "undo_restored_both_original_ids_hashes_and_rows": true,
+  "windows_closed": true,
+  "fixtures_cleaned": true,
+  "original_configuration_unchanged": true,
+  "status": "Bestanden für die Anbieter-ID-Gegenprobe mit Rückgängig über die Werkzeugleiste",
+  "local_screenshots": {
+    "rejected": "../../../build/qa-cross-move-choices-a20accd/identity-retest/replacement-id-rejected.png",
+    "restored_identity": "../../../build/qa-cross-move-choices-a20accd/identity-retest/transfer-complete.png",
+    "undo": "../../../build/qa-cross-move-choices-a20accd/identity-retest/undo-restored.png"
+  }
+}
