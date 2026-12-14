@@ -22,6 +22,26 @@ def run(engine, job):
     return engine.transfer(job['sources'], job['directory'], False, job['conflict'], job['id'])
 
 
+@pytest.mark.parametrize('has_directories,expected_files', [(False, 0), (True, 1)])
+def test_staged_download_counts_a_file_only_after_publication_if_it_is_the_single_selection(
+        has_directories, expected_files):
+    from types import SimpleNamespace
+    from opencommander.resumable_copy import save_download_progress
+
+    metrics = dict(bytes_total=32768, files_total=1, bytes_done=32768, files_done=1,
+                   resume_bytes_total=0, resume_bytes_checked=0, resume_files_total=0,
+                   resume_files_checked=0, has_directories=has_directories,
+                   provider_directory=has_directories)
+    results = []
+    engine = SimpleNamespace(transfer_metrics=metrics, transfers=SimpleNamespace(save=results.append))
+    job = {'windows_download_progress': {}}
+    save_download_progress(engine, job)
+    receipt = results[0]['windows_download_progress']
+    assert receipt['bytes_done'] == 32768
+    assert receipt['files_done'] == expected_files
+    assert receipt['has_directories'] is has_directories
+
+
 def test_smb_normalized_names_require_unambiguous_entries():
     from opencommander.resumable_copy import smb_matching_names
 

@@ -382,12 +382,16 @@ def save_download_progress(engine, job):
     """Persist confirmed output separately from staging files still to be rechecked."""
     metrics = engine.transfer_metrics
     previous = job['windows_download_progress']
-    progress = dict(phase='copying', name='', has_directories=True, provider_directory=True,
+    progress = dict(phase='copying', name='', has_directories=metrics['has_directories'],
+                    provider_directory=metrics['provider_directory'],
                     bytes_total=metrics['bytes_total'], files_total=metrics['files_total'])
     for unit in ('bytes', 'files'):
         done = unit + '_done'
         verified = metrics[done] - metrics[f'resume_{unit}_total'] + metrics[f'resume_{unit}_checked']
         progress[done] = max(previous.get(done, 0), verified)
+    if not progress['has_directories'] and progress['files_total'] == 1:
+        # The file is verified in staging, but the copy is still unpublished.
+        progress['files_done'] = 0
     if progress != previous:
         job['windows_download_progress'] = progress
         engine.transfers.save(job)
@@ -2047,7 +2051,7 @@ def transfer(engine, identifier):
         has_directories = job.get('has_directories', any(root['files'] > 1 for root in job['roots']))
         provider_directory = has_directories and any(
             managed(path) or provider_mount(path) is not None for path in (directory, *sources))
-        if (os.name == 'nt' and has_directories and not move and not job.get('provider_sync_unverified')
+        if (os.name == 'nt' and not move and not job.get('provider_sync_unverified')
                 and (job.get('drive_copy_selections') or job.get('dropbox_source_selections'))
                 and not (managed(directory) or provider_mount(directory) is not None)):
             job.setdefault('windows_download_progress', {})
