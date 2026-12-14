@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from .provider_mounts import mount_namespace_path, rclone_mount
 
-from .cloud_config import CLOUD_PROVIDERS as KINDS
+from .cloud_config import CLOUD_PROVIDERS as KINDS, is_icloud_drive
 
 
 def _profile_key(row):
@@ -149,7 +149,10 @@ def discover(proc=Path('/proc'), home=None):
             parser = configparser.ConfigParser(interpolation=None)
             parser.read(config)
             section = remote.split(':', 1)[0]
-            kind = parser[section].get('type')
+            settings = parser[section]
+            kind = settings.get('type')
+            if kind == 'iclouddrive' and not is_icloud_drive(settings):
+                continue
             if kind not in KINDS:
                 continue
             result.append(dict(id='external_' + hashlib.sha256(str(root).encode()).hexdigest()[:16],

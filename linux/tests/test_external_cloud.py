@@ -47,6 +47,37 @@ def test_external_mount_discovery_keeps_namespace_and_never_returns_secrets(tmp_
     assert external_cloud.remote_for(profile, 'folder/photo.jpg') == 'fixture:subfolder/folder/photo.jpg'
     assert not discover(['mount', 'fixture:', str(root), '--config', str(config), '--drive-shared-with-me'])
     assert not discover(['mount'])
+    if kind == 'iclouddrive':
+        arguments = ['mount', 'fixture:subfolder', str(root), '--config', str(config)]
+        for service in ('photos', '', 'other'):
+            config.write_text(f'[fixture]\ntype = iclouddrive\nservice = {service}\n')
+            assert not discover(arguments)
+        config.write_text('[fixture]\ntype = iclouddrive\nservice = drive\n\n[other]\nservice = photos\n')
+        assert discover(arguments)[0]['kind'] == 'iclouddrive'
+        if os.name == 'nt':
+            assert not discover([*arguments, '--iclouddrive-service', 'photos'])
+
+
+@pytest.mark.parametrize('service', ['', 'service = drive\n', 'service = photos\n',
+                                     'service =\n', 'service = other\n', 'service = drive\nservice = photos\n'])
+def test_icloud_listing_checks_the_selected_service_before_provider_access(tmp_path, monkeypatch, service):
+    from opencommander.cloud_listing import CloudError, CloudListings, CloudRows
+
+    profile = dict(id='oc_fixture', kind='iclouddrive')
+    main = SimpleNamespace(state_dir=tmp_path / 'state', online_profiles=[profile])
+    config = online_ui.private_config(main.state_dir)
+    config.write_text('[oc_fixture]\ntype = iclouddrive\n' + service)
+    requested = []
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture')
+    monkeypatch.setattr(CloudListings, 'read', lambda self, key, command, *args, **kwargs: requested.append(command) or CloudRows([]))
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+    if service in ('', 'service = drive\n'):
+        assert online_ui.list_cloud(main, profile, root, threading.Event()) == []
+        assert len(requested) == 1
+    else:
+        with pytest.raises(CloudError, match='requires iCloud Drive') as error:
+            online_ui.list_cloud(main, profile, root, threading.Event())
+        assert error.value.repair_login and not requested
 
 
 @pytest.mark.parametrize(('profile','root','child'), [

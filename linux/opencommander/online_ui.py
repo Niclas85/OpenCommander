@@ -307,10 +307,20 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     root = root_for(main, profile)
     relative = Path(directory).relative_to(root).as_posix()
     remote = remote_for(profile, '' if relative == '.' else relative)
+    config_path = config_for(main, profile)
+    if profile['kind'] == 'iclouddrive':
+        from .cloud_config import ICLOUD_DRIVE_REQUIRED, is_icloud_drive
+        from .cloud_listing import CloudError
+
+        try:
+            drive = is_icloud_drive(server.read_config(config_path)[remote.partition(':')[0]])
+        except (OSError, KeyError, ValueError, configparser.Error):
+            drive = False
+        if not drive:
+            raise CloudError(ICLOUD_DRIVE_REQUIRED, repair_login=not profile.get('external'))
     binary = rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')
-    config_path = config_for(main, profile)
     command = [binary, '--config', str(config_path),
                'lsjson', remote, '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
                '--retries', '1', '--low-level-retries', '1']

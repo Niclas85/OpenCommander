@@ -383,6 +383,7 @@ def register_startup_mounts(paths):
 
 def discover():
     global _pcloud_webdav_roots
+    from .cloud_config import is_icloud_drive
     from .provider_mounts import _roots
     from .external_cloud import KINDS
     result = []
@@ -398,6 +399,9 @@ def discover():
         config = mount_config(args)
         section = _mount_config_section(config, remote)
         kind = section.get('type') if section is not None else None
+        if kind == 'iclouddrive' and (not is_icloud_drive(section)
+                                     or option(args, '--iclouddrive-service', 'drive') != 'drive'):
+            continue
         if kind == 'webdav' and pcloud_webdav_url(option(args, '--webdav-url', section.get('url', ''))):
             pcloud_webdav.add(root)
         if kind in KINDS:

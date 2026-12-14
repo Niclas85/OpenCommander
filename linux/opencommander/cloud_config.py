@@ -12,10 +12,16 @@ from .platform_support import host_environment
 
 BROWSER_PROVIDERS = frozenset({'drive', 'onedrive', 'dropbox', 'pcloud'})
 CLOUD_PROVIDERS = BROWSER_PROVIDERS | {'iclouddrive'}
+ICLOUD_DRIVE_REQUIRED = ('Diese Verbindung benötigt iCloud Drive. Erneut anmelden oder eine Konfiguration für iCloud Drive wählen. '
+                         '/ This connection requires iCloud Drive. Sign in again or choose an iCloud Drive configuration.')
 
 
 class CloudSetupError(RuntimeError):
     """Saved configuration needs the login assistant, rather than another mount."""
+
+
+def is_icloud_drive(section):
+    return section.get('type') == 'iclouddrive' and section.get('service', 'drive') == 'drive'
 
 
 def icloud_session_expired(text):
@@ -159,9 +165,8 @@ def validate(config, identifier):
         if kind == 'onedrive' and not all(section.get(key) for key in ('drive_id', 'drive_type')):
             raise CloudSetupError('OneDrive-Laufwerk noch nicht ausgewählt. Anmeldung im Assistenten abschließen. / Finish selecting your OneDrive drive.')
     elif kind == 'iclouddrive':
-        if section.get('service', 'drive') != 'drive':
-            raise CloudSetupError('Diese Verbindung benötigt iCloud Drive. Erneut anmelden oder eine Konfiguration für iCloud Drive wählen. '
-                                  '/ This connection requires iCloud Drive. Sign in again or choose an iCloud Drive configuration.')
+        if not is_icloud_drive(section):
+            raise CloudSetupError(ICLOUD_DRIVE_REQUIRED)
         if not section.get('apple_id') or not obscured(section.get('password', '')):
             raise CloudSetupError('iCloud-Anmeldung unvollständig: Apple-ID und reguläres Apple-Passwort erneut eingeben. / Enter your Apple ID and regular password again.')
         if not section.get('trust_token') or not section.get('cookies'):
