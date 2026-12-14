@@ -1,0 +1,50 @@
+{
+  "cases": [
+    "708-TRASH-PCLOUD",
+    "708-TRASH-ICLOUD"
+  ],
+  "reference_windows_product_commit": "1a10dd2",
+  "pcloud": {
+    "hostname": "eapi.pcloud.com",
+    "region": "EU",
+    "verification": "TLS certificate checked, no response contents saved",
+    "no_accounts_or_files_changed": true,
+    "requests": [
+      {
+        "method": "userinfo",
+        "transfer": "authorization_header",
+        "http": 200,
+        "result": 0
+      },
+      {
+        "method": "trash_list",
+        "transfer": "authorization_header",
+        "http": 200,
+        "result": 1000
+      },
+      {
+        "method": "userinfo",
+        "transfer": "post_form",
+        "http": 200,
+        "result": 0
+      },
+      {
+        "method": "trash_list",
+        "transfer": "post_form",
+        "http": 200,
+        "result": 1000
+      }
+    ]
+  },
+  "apple_browser": {
+    "browser": "Microsoft Edge",
+    "hostname": "www.icloud.com",
+    "route": "/iclouddrive/",
+    "observation": "Apple Account sign-in held at browser trust confirmation",
+    "recently_deleted_reached": false,
+    "authorization_dialog_unchanged": true,
+    "preexisting_browser_window_preserved": true
+  },
+  "provider_contents_restored": false,
+  "new_file_uploads": false
+}
