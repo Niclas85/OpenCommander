@@ -194,3 +194,7 @@ e3f0b96 setzte eine vollständig geprüfte Dropbox-Einzeldatei beim Neustart aut
 ### REG-CLOUD-12 · Fehlender Wiederverbindungshinweis und ungeprüfter Abbruch bei SMB-Download
 
 ed50e11 markierte einen Dropbox-Download beim fehlenden SMB-Ziel als Fehler. Beim Abbruch nach Veröffentlichung fehlte ein geprüfter Rückgängig-Beleg für die Einzeldatei. c1dc220 pausiert den Auftrag mit einem Wiederverbindungshinweis und prüft die bereits veröffentlichte Kopie gegen den gespeicherten Beleg. ac5c9a2 übernimmt die bestätigte Dateizahl in den Abschlussstatus. [Fehler- und Windows-Nachtestbeleg](../evidence/windows-goal-local/reg-cloud-12-windows-dropbox-smb-detach-ac5c9a2.json)
+
+### REG-CLOUD-09 · Lokaler Abbruch schliesst eine ungeprüfte Kopie ab
+
+ac5c9a2 schloss den Abbruch nach Dateiveröffentlichung ohne geprüften Rückgängig-Beleg ab. Bei einer zwischenzeitlich geänderten Zieldatei verschwand der Auftrag ohne sichtbaren Konflikt. 1c4894b prüft den veröffentlichten Inhalt gegen den gespeicherten Kopierstand. 86e6502 erhält zusätzlich das Verhalten alter Aufträge ohne gespeicherte Cloud-Pfade. [Windows-Nachtest](../evidence/windows-goal-local/reg-cloud-09-windows-dropbox-local-cancel.json)

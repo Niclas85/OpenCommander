@@ -1,0 +1,318 @@
+{
+  "case": "REG-CLOUD-09",
+  "scope": "NTFS replacement on the Windows host with an isolated QA profile",
+  "method": "The test adapter stopped the native app after replacing an existing local test file. Next processes used the unmodified packaged app.",
+  "baseline": {
+    "published": {
+      "case": "REG-CLOUD-09",
+      "provider": "Dropbox",
+      "variant": "published",
+      "package": {
+        "commit": "ac5c9a2",
+        "files": 683,
+        "zip_sha256": "0660372e5cc141d7abfacbd72b03b2878599a3333ae3224bfb22509e5c48bad0",
+        "zip_bytes": 115581534,
+        "exe_sha256": "ec2ef897bcf6c485f21b93ae062dcdbc7cecb3c8e7ffb36af5b5a10b8d11f6e5",
+        "manifest_sha256": "1067488fbed3c6d56cf72e65b963c6c8e95185110103123c9c26c50eb99018a5"
+      },
+      "test_adapter": {
+        "product_commit": "ac5c9a2-Dropbox-local-cancel-adapter",
+        "baseline_manifest_sha256": "1067488fbed3c6d56cf72e65b963c6c8e95185110103123c9c26c50eb99018a5",
+        "unpacked_manifest_sha256": "b979c72e776f3aa942c257ee6857854985ab2015c592b80daa528d3399df5bdd",
+        "file_count": 683,
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "3df9f6e7f39f79feec674d0f18e592a100acf6ef55387459aaf7b6cc6cbc35cc",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "3df9f6e7f39f79feec674d0f18e592a100acf6ef55387459aaf7b6cc6cbc35cc"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "d1d9c5233814e940f523ef673170de8d7a34f9ff8d629e48591649a068c90430"
+          }
+        }
+      },
+      "original_local_sha256": "c8d4fa3309a3f1d8874d3d445d69600996513e43cfd39e7a564fc3e915a383ed",
+      "source_sha256": {
+        "QA-Abbruch-Single.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602"
+      },
+      "source_sizes": {
+        "QA-Abbruch-Single.bin": 32768
+      },
+      "history_before_process_stop": 0,
+      "cancellation_status": "settled",
+      "source_id_content_and_control_unchanged": true,
+      "verified_history_snapshot": false,
+      "failed_phase": "reopen native Windows app and cancel the paused replacement",
+      "diagnostic": "",
+      "test_windows_closed": true,
+      "test_dropbox_fixture_removed": true,
+      "original_account_unchanged": true
+    },
+    "recorded": {
+      "case": "REG-CLOUD-09",
+      "provider": "Dropbox",
+      "variant": "recorded",
+      "package": {
+        "commit": "ac5c9a2",
+        "files": 683,
+        "zip_sha256": "0660372e5cc141d7abfacbd72b03b2878599a3333ae3224bfb22509e5c48bad0",
+        "zip_bytes": 115581534,
+        "exe_sha256": "ec2ef897bcf6c485f21b93ae062dcdbc7cecb3c8e7ffb36af5b5a10b8d11f6e5",
+        "manifest_sha256": "1067488fbed3c6d56cf72e65b963c6c8e95185110103123c9c26c50eb99018a5"
+      },
+      "test_adapter": {
+        "product_commit": "ac5c9a2-Dropbox-local-cancel-adapter",
+        "baseline_manifest_sha256": "1067488fbed3c6d56cf72e65b963c6c8e95185110103123c9c26c50eb99018a5",
+        "unpacked_manifest_sha256": "b979c72e776f3aa942c257ee6857854985ab2015c592b80daa528d3399df5bdd",
+        "file_count": 683,
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "3df9f6e7f39f79feec674d0f18e592a100acf6ef55387459aaf7b6cc6cbc35cc",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "3df9f6e7f39f79feec674d0f18e592a100acf6ef55387459aaf7b6cc6cbc35cc"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "d1d9c5233814e940f523ef673170de8d7a34f9ff8d629e48591649a068c90430"
+          }
+        }
+      },
+      "original_local_sha256": "c8d4fa3309a3f1d8874d3d445d69600996513e43cfd39e7a564fc3e915a383ed",
+      "source_sha256": {
+        "QA-Abbruch-Single.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602"
+      },
+      "source_sizes": {
+        "QA-Abbruch-Single.bin": 32768
+      },
+      "history_before_process_stop": 1,
+      "cancellation_status": "settled",
+      "source_id_content_and_control_unchanged": true,
+      "verified_history_snapshot": true,
+      "verified_undo_restored_original": true,
+      "test_windows_closed": true,
+      "test_dropbox_fixture_removed": true,
+      "original_account_unchanged": true
+    },
+    "changed": {
+      "case": "REG-CLOUD-09",
+      "provider": "Dropbox",
+      "variant": "changed",
+      "package": {
+        "commit": "ac5c9a2",
+        "files": 683,
+        "zip_sha256": "0660372e5cc141d7abfacbd72b03b2878599a3333ae3224bfb22509e5c48bad0",
+        "zip_bytes": 115581534,
+        "exe_sha256": "ec2ef897bcf6c485f21b93ae062dcdbc7cecb3c8e7ffb36af5b5a10b8d11f6e5",
+        "manifest_sha256": "1067488fbed3c6d56cf72e65b963c6c8e95185110103123c9c26c50eb99018a5"
+      },
+      "test_adapter": {
+        "product_commit": "ac5c9a2-Dropbox-local-cancel-adapter",
+        "baseline_manifest_sha256": "1067488fbed3c6d56cf72e65b963c6c8e95185110103123c9c26c50eb99018a5",
+        "unpacked_manifest_sha256": "b979c72e776f3aa942c257ee6857854985ab2015c592b80daa528d3399df5bdd",
+        "file_count": 683,
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "3df9f6e7f39f79feec674d0f18e592a100acf6ef55387459aaf7b6cc6cbc35cc",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "3df9f6e7f39f79feec674d0f18e592a100acf6ef55387459aaf7b6cc6cbc35cc"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "d1d9c5233814e940f523ef673170de8d7a34f9ff8d629e48591649a068c90430"
+          }
+        }
+      },
+      "original_local_sha256": "c8d4fa3309a3f1d8874d3d445d69600996513e43cfd39e7a564fc3e915a383ed",
+      "source_sha256": {
+        "QA-Abbruch-Single.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602"
+      },
+      "source_sizes": {
+        "QA-Abbruch-Single.bin": 32768
+      },
+      "history_before_process_stop": 0,
+      "cancellation_status": "settled",
+      "source_id_content_and_control_unchanged": true,
+      "failed_phase": "reopen native Windows app and cancel the paused replacement",
+      "diagnostic": "The app settled despite a changed published destination",
+      "test_windows_closed": true,
+      "test_dropbox_fixture_removed": true,
+      "original_account_unchanged": true
+    }
+  },
+  "first_corrected_package": {
+    "published": {
+      "case": "REG-CLOUD-09",
+      "provider": "Dropbox",
+      "variant": "published",
+      "package": {
+        "commit": "1c4894b",
+        "files": 683,
+        "zip_sha256": "bee50e7e78e18667ea21dae134f6fb56caf118756082a6d663d9e12c2ce844cf",
+        "zip_bytes": 115582997,
+        "exe_sha256": "c5a877c6238fc553dd6c973fd7a9df960f5c04dd40a111d13281a2dc9fbd0d87",
+        "manifest_sha256": "d15be6e94ea7b58b17b8336fe505a3a918789af23f02cdb6c24620464d91621f"
+      },
+      "test_adapter": {
+        "product_commit": "1c4894b-Dropbox-local-cancel-adapter",
+        "baseline_manifest_sha256": "d15be6e94ea7b58b17b8336fe505a3a918789af23f02cdb6c24620464d91621f",
+        "unpacked_manifest_sha256": "55a6af336708045c7cf834507e56ec77856e5f2d128e8432f17dc65962318579",
+        "file_count": 683,
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "5ed0df94fc2f1131c97c7546c5e065bda890451757263857fb8aac21cb57221f",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "5ed0df94fc2f1131c97c7546c5e065bda890451757263857fb8aac21cb57221f"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "d9b1036dd9409f1b4d3567bf6eb5f3355ee3b4df1f982eae13c515196da6f488"
+          }
+        }
+      },
+      "original_local_sha256": "c8d4fa3309a3f1d8874d3d445d69600996513e43cfd39e7a564fc3e915a383ed",
+      "source_sha256": {
+        "QA-Abbruch-Single.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602"
+      },
+      "source_sizes": {
+        "QA-Abbruch-Single.bin": 32768
+      },
+      "history_before_process_stop": 0,
+      "cancellation_status": "settled",
+      "move_requested": false,
+      "source_id_content_and_control_unchanged": true,
+      "verified_history_snapshot": true,
+      "verified_undo_restored_original": true,
+      "test_windows_closed": true,
+      "test_dropbox_fixture_removed": true,
+      "original_account_unchanged": true
+    },
+    "recorded": {
+      "case": "REG-CLOUD-09",
+      "provider": "Dropbox",
+      "variant": "recorded",
+      "package": {
+        "commit": "1c4894b",
+        "files": 683,
+        "zip_sha256": "bee50e7e78e18667ea21dae134f6fb56caf118756082a6d663d9e12c2ce844cf",
+        "zip_bytes": 115582997,
+        "exe_sha256": "c5a877c6238fc553dd6c973fd7a9df960f5c04dd40a111d13281a2dc9fbd0d87",
+        "manifest_sha256": "d15be6e94ea7b58b17b8336fe505a3a918789af23f02cdb6c24620464d91621f"
+      },
+      "test_adapter": {
+        "product_commit": "1c4894b-Dropbox-local-cancel-adapter",
+        "baseline_manifest_sha256": "d15be6e94ea7b58b17b8336fe505a3a918789af23f02cdb6c24620464d91621f",
+        "unpacked_manifest_sha256": "55a6af336708045c7cf834507e56ec77856e5f2d128e8432f17dc65962318579",
+        "file_count": 683,
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "5ed0df94fc2f1131c97c7546c5e065bda890451757263857fb8aac21cb57221f",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "5ed0df94fc2f1131c97c7546c5e065bda890451757263857fb8aac21cb57221f"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "d9b1036dd9409f1b4d3567bf6eb5f3355ee3b4df1f982eae13c515196da6f488"
+          }
+        }
+      },
+      "original_local_sha256": "c8d4fa3309a3f1d8874d3d445d69600996513e43cfd39e7a564fc3e915a383ed",
+      "source_sha256": {
+        "QA-Abbruch-Single.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602"
+      },
+      "source_sizes": {
+        "QA-Abbruch-Single.bin": 32768
+      },
+      "history_before_process_stop": 1,
+      "cancellation_status": "settled",
+      "move_requested": false,
+      "source_id_content_and_control_unchanged": true,
+      "verified_history_snapshot": true,
+      "verified_undo_restored_original": true,
+      "test_windows_closed": true,
+      "test_dropbox_fixture_removed": true,
+      "original_account_unchanged": true
+    },
+    "changed": {
+      "case": "REG-CLOUD-09",
+      "provider": "Dropbox",
+      "variant": "changed",
+      "package": {
+        "commit": "1c4894b",
+        "files": 683,
+        "zip_sha256": "bee50e7e78e18667ea21dae134f6fb56caf118756082a6d663d9e12c2ce844cf",
+        "zip_bytes": 115582997,
+        "exe_sha256": "c5a877c6238fc553dd6c973fd7a9df960f5c04dd40a111d13281a2dc9fbd0d87",
+        "manifest_sha256": "d15be6e94ea7b58b17b8336fe505a3a918789af23f02cdb6c24620464d91621f"
+      },
+      "test_adapter": {
+        "product_commit": "1c4894b-Dropbox-local-cancel-adapter",
+        "baseline_manifest_sha256": "d15be6e94ea7b58b17b8336fe505a3a918789af23f02cdb6c24620464d91621f",
+        "unpacked_manifest_sha256": "55a6af336708045c7cf834507e56ec77856e5f2d128e8432f17dc65962318579",
+        "file_count": 683,
+        "bundle_dir": "unpacked\\OpenCommander",
+        "exe_sha256": "5ed0df94fc2f1131c97c7546c5e065bda890451757263857fb8aac21cb57221f",
+        "frozen_differences": {
+          "OpenCommander.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "5ed0df94fc2f1131c97c7546c5e065bda890451757263857fb8aac21cb57221f"
+          },
+          "helpers/OpenCommanderHelper.exe": {
+            "changed_modules": [
+              "opencommander.resumable_copy"
+            ],
+            "sha256": "d9b1036dd9409f1b4d3567bf6eb5f3355ee3b4df1f982eae13c515196da6f488"
+          }
+        }
+      },
+      "original_local_sha256": "c8d4fa3309a3f1d8874d3d445d69600996513e43cfd39e7a564fc3e915a383ed",
+      "source_sha256": {
+        "QA-Abbruch-Single.bin": "808de5f09ceedfdf862ee163edc505e263290ba05598b51ba9ed1465c063c602"
+      },
+      "source_sizes": {
+        "QA-Abbruch-Single.bin": 32768
+      },
+      "history_before_process_stop": 0,
+      "cancellation_status": "blocked",
+      "move_requested": false,
+      "source_id_content_and_control_unchanged": true,
+      "open_conflict": "Ziel stimmt nicht mit der Kopie überein; Abschluss nicht gespeichert / Published target does not match the copy; completion not recorded: \\\\?\\[QA profile]\\destination\\QA-Abbruch-Single.bin",
+      "test_windows_closed": true,
+      "test_dropbox_fixture_removed": true,
+      "original_account_unchanged": true
+    }
+  },
+  "regression_tests": {
+    "build": "86e6502",
+    "passed": 103,
+    "deselected_symlink_cases": 3
+  },
+  "remaining_case_variants": "Cancellation before and after provider source recovery during a move. The checklist VM variant is also open."
+}
