@@ -825,6 +825,11 @@ def stub_windows_folder_association(monkeypatch):
     monkeypatch.setattr(winreg, 'CreateKey', create)
     monkeypatch.setattr(winreg, 'QueryValueEx', query)
     monkeypatch.setattr(winreg, 'SetValueEx', write)
+    monkeypatch.setattr(winreg, 'DeleteValue', lambda key, name: settings.pop((key, name)))
+    from opencommander import windows_shell
+    monkeypatch.setattr(windows_shell, 'notify_folder_association', lambda: None)
+    monkeypatch.setattr(windows_shell, 'association_string',
+                        lambda field, kind: settings.get((shell + r'\OpenCommander\command', '')) if field == 1 else None)
     return settings, writes
 
 
@@ -868,6 +873,34 @@ def test_default_manager_prompt_once(window, monkeypatch, tmp_path, accept):
         assert calls[0] == ['xdg-mime', 'default', 'opencommander.desktop', 'inode/directory']
         assert calls[1][:2] == ['/usr/bin/python3', '-c']
         assert 'Gio.AppInfo.get_default_for_type' in calls[1][2]
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Native Windows association confirmation')
+@pytest.mark.parametrize('previous', ['explore', None])
+def test_windows_default_manager_keeps_existing_verb_when_effective_command_differs(window, monkeypatch, previous):
+    from opencommander import windows_shell
+    from PySide6.QtWidgets import QMessageBox
+    shell = r'Software\Classes\Directory\shell'
+    settings, _ = stub_windows_folder_association(monkeypatch)
+    if previous is None:
+        settings.pop((shell, ''))
+        import winreg
+
+        def query(key, name):
+            if (key, name) not in settings:
+                raise FileNotFoundError()
+            return settings[key, name], winreg.REG_SZ
+
+        monkeypatch.setattr(winreg, 'QueryValueEx', query)
+    messages = []
+    monkeypatch.setattr(QMessageBox, 'question', lambda *args: QMessageBox.Yes)
+    monkeypatch.setattr(QMessageBox, 'warning', lambda *args: messages.append(args[-1]))
+    monkeypatch.setattr(windows_shell, 'association_string',
+                        lambda field, kind: 'explorer.exe "%1"' if field == 1 else None)
+    windows_shell.ask_default(window)
+    assert settings.get((shell, '')) == previous
+    assert len(messages) == 1 and 'nicht' in messages[0]
+    assert not window.settings.value('windows_default_prompted', False, type=bool)
 
 
 def test_default_manager_failure_can_retry(window, monkeypatch):
