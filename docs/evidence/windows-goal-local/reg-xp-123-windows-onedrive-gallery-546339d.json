@@ -159,11 +159,91 @@
   "package_zip_sha256": "a7be8915c9419d664f78b19080eb8e8e2928b8fac765d4539415ff3d58776554",
   "checkpoint_count_note": "The input tree held 32 files and one directory. The final journal checkpoint sample includes the directory. The file count and payload size were independently verified in OneDrive.",
   "observation_notes": [
-    "The cropped screenshot confirms rendered thumbnails for 01 and 02. Row 03 was clipped by the transfer panel. The screenshot sampler treated that row as complete, so its assertion was a test-harness error. Scroll, revisit and controlled cancellation require separate runs."
+    "The bundled app published all files and saved one history operation. The time between the final copy checkpoints and the history operation was about 219 seconds. Windows does not use the macOS folder cTag optimisation for this WinFsp route. A post-optimisation live comparison remains open.",
+    "The first screenshot sampler accepted a Qt row that was clipped by the transfer panel. The dedicated retest hid the transfer panel and sampled only rows within the file viewport, from first to last before and after reopening."
   ],
   "targeted_controls": {
     "windows_onedrive": 24,
     "published_cloud_copy_controls_on_windows": 7
   },
-  "observed_first_rows_image_sha256": "002d92cb0d106318b74f7e42df554ffc70c8258e22c2a8f30df1693cc02cc9d7"
+  "observed_first_rows_image_sha256": "002d92cb0d106318b74f7e42df554ffc70c8258e22c2a8f30df1693cc02cc9d7",
+  "cancel_run": {
+    "case": "REG-XP-123",
+    "mode": "cancel",
+    "exe_sha256": "c53eec4061bf31b8795653f0c6cb874ca5dc0a135835db0640cae4f099189892",
+    "phases": {
+      "partial_provider_files_before_cancel": 3,
+      "partial_provider_bytes_before_cancel": 1644,
+      "confirmed_checkpoint_count_before_cancel": 3,
+      "seconds_until_paused": 19.172,
+      "cancellation_left_no_published_folder_or_private_stage": true,
+      "provider_control_and_source_unchanged": true,
+      "test_window_closed": true,
+      "owned_mount_closed": true,
+      "owned_cloud_objects_removed": true,
+      "saved_cloud_profile_unchanged": true,
+      "mount_named_io_events": 87
+    },
+    "fixture_bytes": 17536,
+    "fixture_files": 32,
+    "current_phase": "Cancel the paused upload and confirm staging and final name are absent"
+  },
+  "gallery_run": {
+    "case": "REG-XP-123",
+    "mode": "gallery",
+    "exe_sha256": "c53eec4061bf31b8795653f0c6cb874ca5dc0a135835db0640cae4f099189892",
+    "phases": {
+      "verified_provider_listing_count": 32,
+      "thumbnail_rows_rendered": [
+        "QA Gallery 01.png",
+        "QA Gallery 02.png",
+        "QA Gallery 03.png",
+        "QA Gallery 04.png",
+        "QA Gallery 05.png",
+        "QA Gallery 06.png",
+        "QA Gallery 07.png",
+        "QA Gallery 08.png",
+        "QA Gallery 09.png",
+        "QA Gallery 10.png",
+        "QA Gallery 11.png",
+        "QA Gallery 12.png",
+        "QA Gallery 13.png",
+        "QA Gallery 14.png",
+        "QA Gallery 15.png",
+        "QA Gallery 16.png",
+        "QA Gallery 17.png",
+        "QA Gallery 18.png",
+        "QA Gallery 19.png",
+        "QA Gallery 20.png",
+        "QA Gallery 21.png",
+        "QA Gallery 22.png",
+        "QA Gallery 23.png",
+        "QA Gallery 24.png",
+        "QA Gallery 25.png",
+        "QA Gallery 26.png",
+        "QA Gallery 27.png",
+        "QA Gallery 28.png",
+        "QA Gallery 29.png",
+        "QA Gallery 30.png",
+        "QA Gallery 31.png",
+        "QA Gallery 32.png"
+      ],
+      "parent_has_no_stale_image_rows": true,
+      "reopened_gallery": true,
+      "provider_control_and_source_unchanged": true,
+      "test_window_closed": true,
+      "owned_mount_closed": true,
+      "owned_cloud_objects_removed": true,
+      "saved_cloud_profile_unchanged": true,
+      "mount_named_io_events": 544,
+      "published_thumbnail_evidence": {
+        "reg-xp-123-windows-onedrive-gallery-546339d-viewport-top.png": "089df04a34b01516c533fc57d59d64a54906c86f3255dd28a5760547cd9850c2",
+        "reg-xp-123-windows-onedrive-gallery-546339d-viewport-bottom.png": "b08ae96b849ca28c8cec25d2360649dc59a67c835048d2674a24727e0f021b4b",
+        "reg-xp-123-windows-onedrive-gallery-546339d-viewport-reopened.png": "904232072b788a3a70f8fdc9fe55fa8a141130ecfc2525dddd5558f86f7c4380"
+      }
+    },
+    "fixture_bytes": 17536,
+    "fixture_files": 32,
+    "current_phase": "Open the published cloud gallery, scroll to the end and revisit"
+  }
 }
