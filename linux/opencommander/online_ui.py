@@ -513,6 +513,7 @@ class OnlineDialog(QDialog):
         self.state = ''
         self.auth_option_name = ''
         self.icloud_sms_requested_at = None
+        self.icloud_rate_limit_until = None
         self.connected_profile_id = None
         self.cloud_auth = False
         self.icloud_setup = False
@@ -740,6 +741,9 @@ class OnlineDialog(QDialog):
         self.state = ''
         self.auth_option_name = ''
         self.icloud_sms_requested_at = None
+        if self.icloud_rate_limit_until is not None:
+            self.icloud_rate_limit_until = None
+            self.next_button.setEnabled(not self.pending)
         self.auth_field_label.hide()
         self.answer.clear()
         self.answer.hide()
@@ -1047,6 +1051,8 @@ class OnlineDialog(QDialog):
             self.answer.setFocus()
             return
         if self.profile['kind'] == 'iclouddrive':
+            if self.icloud_rate_limit_until is not None and time.monotonic() < self.icloud_rate_limit_until:
+                return
             field = self.auth_option_name
             if field in ('apple_id', 'config_2fa', 'config_2fa_sms', 'config_2fa_phone'):
                 answer = answer.strip()
@@ -1084,9 +1090,16 @@ class OnlineDialog(QDialog):
         remaining = max(0, 30 - int(time.monotonic() - self.icloud_sms_requested_at)) if self.icloud_sms_requested_at is not None else 0
         caption = ('SMS-Code erneut senden' if self.de else 'Resend SMS code') if self.auth_option_name == 'config_2fa_sms' else ('SMS-Code anfordern' if self.de else 'Request SMS code')
         self.icloud_sms_button.setText(caption + (f' ({remaining} s)' if remaining else ''))
-        self.icloud_sms_button.setEnabled(available and not self.pending and not remaining)
-        if available and remaining:
-            self.icloud_sms_timer.start()
+        rate_limit = self.icloud_rate_limit_until
+        wait_for_service = rate_limit is not None and time.monotonic() < rate_limit
+        if rate_limit is not None:
+            self.next_button.setEnabled(not self.pending and not wait_for_service)
+            if not wait_for_service:
+                self.icloud_rate_limit_until = None
+        self.icloud_sms_button.setEnabled(available and not self.pending and not remaining and not wait_for_service)
+        if (available and remaining) or wait_for_service:
+            if not self.icloud_sms_timer.isActive():
+                self.icloud_sms_timer.start()
         else:
             self.icloud_sms_timer.stop()
 
@@ -1410,15 +1423,23 @@ class OnlineDialog(QDialog):
                               'Connections are saved; credentials are requested again after restarting unless saved in the keyring.')
 
     def question(self, value):
+        from .cloud_config import (browser_login_error, icloud_credentials_rejected, icloud_rate_limited,
+                                   icloud_service_unavailable, icloud_session_expired, icloud_web_approval_required,
+                                   login_error)
+
         if value.get('_oc_native_authenticated'):
             self.native_authenticated = True
-        if value.get('Error') and (not value.get('State') or not value.get('Option')):
-            from .cloud_config import browser_login_error, login_error
-            kind = self.profile['kind']
+        kind = self.profile['kind']
+        error = value.get('Error')
+        icloud_error = str(error).casefold() if error and kind == 'iclouddrive' else ''
+        restart_icloud = icloud_error and (icloud_session_expired(icloud_error)
+                                         or icloud_web_approval_required(icloud_error)
+                                         or icloud_credentials_rejected(icloud_error))
+        if error and (restart_icloud or not value.get('State') or not value.get('Option')):
             if kind == 'iclouddrive':
-                message = login_error(kind, value['Error'])
+                message = login_error(kind, error)
             else:
-                message = browser_login_error(value['Error']) if kind in BROWSER_PROVIDERS else None
+                message = browser_login_error(error) if kind in BROWSER_PROVIDERS else None
                 message = message or ('Anmeldung nicht abgeschlossen. „Neue Anmeldung beginnen“ wählen und den neuen Browser-Tab verwenden. '
                                       '/ Start a new sign-in and use the new browser tab.')
             self.status.setText(message)
@@ -1481,11 +1502,17 @@ class OnlineDialog(QDialog):
             if option.get('Name') == 'password':
                 # UI help only; never a credential stored in source.
                 self.help.setText('Reguläres Apple-ID-Passwort. App-spezifische Passwörter werden nicht unterstützt.')
-        if value.get('Error') and self.profile['kind'] == 'iclouddrive' and self.auth_option_name in ('config_2fa', 'config_2fa_sms'):
+        if icloud_error and icloud_rate_limited(icloud_error):
+            self.icloud_rate_limit_until = time.monotonic() + 30
+            self.update_icloud_sms_button()
+            self.status.setText(login_error(kind, error))
+        elif icloud_error and icloud_service_unavailable(icloud_error):
+            self.status.setText(login_error(kind, error))
+        elif icloud_error and self.auth_option_name in ('config_2fa', 'config_2fa_sms'):
             self.status.setText('Bestätigungscode abgelehnt. Den neuesten Code eingeben oder einen neuen SMS-Code anfordern. '
                                 '/ Verification code rejected. Enter the latest code or request a new SMS code.')
         else:
-            self.status.setText('Eingabe nicht akzeptiert / Input not accepted' if value.get('Error') else '')
+            self.status.setText('Eingabe nicht akzeptiert / Input not accepted' if error else '')
         self.answer.clear()
         is_drive = self.profile['kind'] == 'onedrive' and option.get('Name') == 'config_driveid'
         examples = option.get('Examples', [])

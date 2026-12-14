@@ -50,6 +50,25 @@ def icloud_web_approval_message():
             'und die Zugriffsanfrage bestätigen. / Approve iCloud web data access on your Apple device.')
 
 
+def icloud_credentials_rejected(text):
+    return any(detail in text for detail in (
+        'invalid login', 'invalid credentials', 'incorrect password', 'incorrect apple id or password',
+    ))
+
+
+def icloud_rate_limited(text):
+    return bool(re.search(r'\b(?:http(?:/[\d.]+)?(?:\s+(?:error|status)(?:\s+code)?)?|status\s+code)[:\s]+429\b', text))
+
+
+def icloud_service_unavailable(text):
+    return bool(re.search(
+        r'\b(?:http(?:/[\d.]+)?(?:\s+(?:error|status)(?:\s+code)?)?|status\s+code)[:\s]+50[0234]\b', text
+    ) or any(detail in text for detail in (
+        'temporarily unavailable', '503 service unavailable', '502 bad gateway', '504 gateway timeout',
+        'connection refused', 'connection reset', 'network is unreachable', 'no such host', 'timed out',
+    )))
+
+
 BROWSER_DENIED = ('Browser-Anmeldung abgelehnt. „Neue Anmeldung beginnen“ wählen und den Zugriff im Browser bestätigen. '
                   '/ Browser sign-in denied. Start a new sign-in and grant access in the browser.')
 BROWSER_TIMEOUT = ('Browser-Anmeldung abgelaufen. „Neue Anmeldung beginnen“ wählen und den neuen Browser-Tab verwenden. '
@@ -91,22 +110,19 @@ def login_error(kind, error):
         if icloud_session_expired(text):
             return icloud_session_message()
         web_approval_required = icloud_web_approval_required(text)
-        if not web_approval_required and (
-            re.search(r'\b(?:http(?:/[\d.]+)?(?:\s+(?:error|status)(?:\s+code)?)?|status\s+code)[:\s]+(?:429|50[0234])\b', text)
-            or any(detail in text for detail in (
-                'temporarily unavailable', '503 service unavailable', '502 bad gateway', '504 gateway timeout',
-                'connection refused', 'connection reset', 'network is unreachable', 'no such host', 'timed out',
-            ))
-        ):
+        if not web_approval_required and icloud_rate_limited(text):
+            return ('iCloud hat das Abfragelimit erreicht. Kurz warten und erneut versuchen. '
+                    '/ iCloud rate limit reached. Wait briefly, then try again.')
+        if not web_approval_required and icloud_service_unavailable(text):
             return ('iCloud ist vorübergehend nicht erreichbar. Netzwerk prüfen und erneut versuchen. '
                     '/ iCloud is temporarily unavailable. Check the network and try again.')
         if web_approval_required or 'requestpcs:' in text:
             return icloud_web_approval_message()
-        if re.search(r'\b401\b', text) or 'invalid login' in text or 'invalid credentials' in text:
-            return ('Apple hat die Anmeldung vor der Bestätigung abgelehnt (HTTP 401). '
-                    'Apple-ID und aktuelles reguläres Apple-Passwort erneut eingeben. '
-                    '„Neue Anmeldung beginnen“ wählen. Eine Browser-Sitzung wird nicht übernommen. '
-                    '/ Apple rejected sign-in; start a new sign-in with your Apple ID and current regular password.')
+        status = ' (HTTP 401)' if re.search(r'\b401\b', text) else ''
+        if status or icloud_credentials_rejected(text):
+            return (f'Apple hat die Anmeldung abgelehnt{status}. Apple-ID und reguläres Apple-Passwort prüfen. '
+                    '„Neue Anmeldung beginnen“ wählen. / Apple rejected sign-in. Check your Apple ID and regular password, '
+                    'then start a new sign-in.')
         if 'apple_id' in text and ('missing' in text or 'required' in text):
             return 'Apple-ID fehlt. Apple-ID eingeben. / Enter your Apple ID.'
         if 'password' in text and ('obscured' in text or 'reveal' in text):
