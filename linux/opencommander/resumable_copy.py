@@ -1511,17 +1511,30 @@ class CloudDownloadDestinationMissing(SafetyError):
                          f'Reconnect the original SMB share and resume: {path}')
 
 
-def cloud_download_to_mapped_smb(job):
-    if os.name != 'nt' or job.get('move') or job.get('archive') or not job.get('roots'):
-        return False
+def cloud_download_mount(job):
+    if os.name != 'nt' or job.get('archive') or not job.get('roots'):
+        return {}
     from .cloud_config import CLOUD_PROVIDERS
 
+    if not any(profile['kind'] in CLOUD_PROVIDERS and any(Path(source).is_relative_to(Path(profile['root']))
+               for source in job['sources']) for profile in job['profiles']):
+        return {}
     destination = next((guard for guard in job['guards'] if guard['path'] == job['directory']), {})
-    mount = destination.get('mount') or {}
-    if mount.get('filesystem') != 'smb' or len(mount.get('root', '')) != 3 or legacy_mapped_share(destination):
+    if legacy_mapped_share(destination):
+        return {}
+    return destination.get('mount') or {}
+
+
+def cloud_download_to_mapped_smb(job):
+    if job.get('move'):
         return False
-    return any(profile['kind'] in CLOUD_PROVIDERS and any(Path(source).is_relative_to(Path(profile['root']))
-               for source in job['sources']) for profile in job['profiles'])
+    mount = cloud_download_mount(job)
+    return mount.get('filesystem') == 'smb' and len(mount.get('root', '')) == 3
+
+
+def cloud_download_to_local_volume(job):
+    mount = cloud_download_mount(job)
+    return mount.get('filesystem', '').casefold() in ('ntfs', 'refs', 'exfat', 'fat', 'fat32')
 
 
 def pause_for_missing_cloud_destination(job, error):
@@ -1886,13 +1899,15 @@ def discard_cloud_staging(engine, job, stage, cancel):
         raise SafetyError('Cloud-Bereinigung noch nicht bestätigt / Cloud cleanup has not been confirmed')
 
 
-def confirm_published_smb_copy(engine, job, index, root, cancel):
+def confirm_published_download(engine, job, index, root, stage, cancel, *, smb):
     """Verify the already published data before retaining it after cancellation."""
     recovery = engine.fork()
     recovery.cancel = engine.cancel if cancel is None else cancel
     target = Path(root['target'])
     if target.parent != Path(job['directory']):
         raise SafetyError('Invalid copy destination')
+    if root.get('backup') and Path(root['backup']) != stage / 'previous':
+        raise SafetyError('Invalid replacement backup')
     operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
     if operation is None:
         operation_id = job.get('operation') or job['id']
@@ -1904,12 +1919,14 @@ def confirm_published_smb_copy(engine, job, index, root, cancel):
             engine.history.sort(key=lambda row: row['time'])
     record = next((row for row in operation['records'] if row['destination'] == str(target)), None)
     if record and record['snapshot']:
+        if record.get('backup') != root.get('backup'):
+            raise SafetyError('Invalid replacement backup')
         if recorded_snapshot(record, target, recovery.check_cancel) != record['snapshot']:
             raise SafetyError('Veröffentlichte Datei hat sich geändert / Published copy changed: ' + str(target))
     else:
         checkpoints = engine.transfers.checkpoints(job['id'], index)
         streams = {} if any(saved.get('windows_streams') for saved in checkpoints.values()) else None
-        verify = published_copy_verifier(recovery, job['id'], index, target, smb_streams=streams, check_smb_identity=True)
+        verify = published_copy_verifier(recovery, job['id'], index, target, smb_streams=streams, check_smb_identity=smb)
         recovery.record(operation, Path(root['source']), target, 'copy', root.get('backup'), cancellable=True,
                         refresh=record, verify_entry=verify, windows_streams=streams)
     return operation
@@ -1926,8 +1943,13 @@ def discard(engine, identifier, *, cancel=None):
     cloud_staging = (cloud_copy_directory(job, directory) and rclone_mount(directory) is not None
                      and any(root.get('staging') and root['status'] == 'copying' for root in job.get('roots') or ()))
     try:
-        if cloud_download_to_mapped_smb(job) and any(root['status'] == 'published' for root in job['roots']):
-            job['discard_pending'] = 'smb-cloud-publication'
+        roots = job.get('roots') or ()
+        published = any(root['status'] == 'published' for root in roots)
+        smb_download = published and cloud_download_to_mapped_smb(job)
+        local_download = (published and cloud_download_to_local_volume(job)
+                          and (not job.get('move') or len(roots) == 1))
+        if smb_download or local_download:
+            job['discard_pending'] = 'smb-cloud-publication' if smb_download else 'local-cloud-publication'
             engine.transfers.save(job)
             with engine.history_lock:
                 operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
@@ -1984,8 +2006,10 @@ def _discard(engine, job, *, cancel=None):
         if not root.get('staging') or root['status'] == 'done':
             continue
         stage = staging_for(job, root)
-        if job.get('discard_pending') == 'smb-cloud-publication' and root['status'] == 'published':
-            retained = confirm_published_smb_copy(engine, job, index, root, cancel)
+        pending = job.get('discard_pending')
+        if pending in ('smb-cloud-publication', 'local-cloud-publication') and root['status'] == 'published':
+            retained = confirm_published_download(engine, job, index, root, stage, cancel,
+                                                  smb=pending == 'smb-cloud-publication')
         elif root['status'] in ('published', 'renamed'):
             operation = next((row for row in engine.history if row['id'] == job.get('operation')), None)
             if operation is None:
@@ -2017,6 +2041,10 @@ def _discard(engine, job, *, cancel=None):
     cleanup_onedrive_cache(engine, job)
     if retained is not None:
         with engine.history_lock:
+            if job.get('move') and job.get('discard_pending') == 'local-cloud-publication':
+                # A published local file is only a copy until recovery of the cloud source begins.
+                retained['label'] = 'copy'
+                retained['records'][0].pop('provider_local_replace', None)
             retained.pop('paused', None)
             retained.pop('error', None)
             engine.save()
@@ -2133,7 +2161,7 @@ def transfer(engine, identifier):
             with engine.history_lock:
                 operation.pop('paused', None)
                 operation.pop('error', None)
-        if cloud_download_to_mapped_smb(job):
+        if cloud_download_to_mapped_smb(job) or cloud_download_to_local_volume(job):
             with engine.history_lock:
                 operation['paused'] = True
         if job.get('provider_sync_unverified'):

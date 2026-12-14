@@ -204,7 +204,7 @@ class TransferCard(QFrame):
         # only changes once per second; fresh metrics still render at 250 ms.
         discard_pending = has_pending_discard(self.job)
         verification_pending = self.job.get('discard_pending') in (
-            'provider-folder-publication', 'provider-move-receipt', 'smb-cloud-publication')
+            'provider-folder-publication', 'provider-move-receipt', 'smb-cloud-publication', 'local-cloud-publication')
         waiting_for_destination = self.state == 'paused' and self.job.get('waiting_for_smb_destination')
         render_key = (language, self.manager.window.closing, self.state, self.error, self.blocked_by, self.provider_sync_unverified,
                       discard_pending, verification_pending, waiting_for_destination,

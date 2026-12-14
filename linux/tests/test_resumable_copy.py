@@ -521,6 +521,57 @@ def test_replacement_pause_keeps_original_and_undo_backup(fixture):
     assert (target / 'a').read_bytes() == b'original'
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Recovers a Windows cloud download on a local volume')
+@pytest.mark.parametrize('case', ['before-receipt', 'after-receipt', 'changed-target', 'move-before-source-recovery'])
+def test_cancel_published_windows_cloud_download(fixture, case):
+    from hashlib import sha256
+    from opencommander.resumable_copy import signature
+
+    engine, left, right = fixture
+    source, target = left / 'file.txt', right / 'file.txt'
+    stage = right / '.OpenCommanderTransfer-test'
+    stage.mkdir()
+    backup = stage / 'previous'
+    content, previous = b'published bytes', b'previous bytes'
+    source.write_bytes(content)
+    target.write_bytes(content)
+    backup.write_bytes(previous)
+    moved = case == 'move-before-source-recovery'
+    job = engine.transfers.create([source], right, 'replace', guards_for([source, right]),
+                                  profiles=[dict(kind='dropbox', root=str(left))], move=moved)
+    job.update(status='paused',
+               roots=[dict(status='published', source=str(source), target=str(target),
+                           staging=str(stage), backup=str(backup), size=len(content), files=1)])
+    if case in ('after-receipt', 'move-before-source-recovery'):
+        operation = engine.begin('move' if moved else 'copy')
+        engine.record(operation, source, target, 'copy', backup)
+        job['operation'] = operation['id']
+    engine.transfers.save(job)
+    engine.transfers.checkpoint(job['id'], 0, '.', {
+        'source': signature(source.stat()), 'complete': True,
+        'digest': sha256(content).hexdigest(),
+    })
+
+    reopened = FileEngine(engine.state_dir)
+    if case == 'changed-target':
+        target.write_bytes(b'foreign bytes')
+        with pytest.raises(SafetyError, match='Published target does not match the copy'):
+            discard(reopened, job['id'])
+        blocked = reopened.transfers.get(job['id'])
+        assert blocked['status'] == 'blocked' and blocked['discard_pending'] == 'local-cloud-publication'
+        assert target.read_bytes() == b'foreign bytes' and backup.read_bytes() == previous
+        assert not any(operation['records'] for operation in reopened.history)
+    else:
+        assert discard(reopened, job['id']) == {'retained_copy': True}
+        assert not reopened.transfers.jobs()
+        restarted = FileEngine(engine.state_dir)
+        receipt, = restarted.history
+        assert receipt['label'] == 'copy' and receipt['records'][0]['snapshot'] and not receipt.get('paused')
+        restarted.undo()
+        assert target.read_bytes() == previous and not restarted.history
+    assert source.read_bytes() == content
+
+
 @pytest.mark.skipif(os.name != 'nt', reason='Windows case-insensitive path lookup')
 @pytest.mark.parametrize('queued', [False, True])
 def test_replace_and_undo_keep_the_existing_windows_name(fixture, queued):
