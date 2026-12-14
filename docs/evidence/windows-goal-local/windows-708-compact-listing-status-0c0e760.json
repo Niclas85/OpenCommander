@@ -1,0 +1,267 @@
+{
+  "commit": "0c0e760",
+  "zip_sha256": "adf586990a31cb7146871e60ef1a5e9b46824e34afa723642656866b9fcd4e8f",
+  "screenshot_manifest": {
+    "commit": "0c0e760",
+    "exact_executable_sha256": "9672009bfd0f1ea683ae741939507aec4927b0524d3b9f0202c93e9ea2f578cb",
+    "views": {
+      "main-de-dark-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "a9e6c32933a51687cf317b852706f17b2350516a81b086b652ea01a39ae09499"
+      },
+      "main-de-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "c5c4290e5e2c3449a5a33d93fcd26e485a357669badaa5e8d692b6ff691eac75"
+      },
+      "main-de-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "2d71236a8d085da9f3811f8102461ca030961a6ab6b1f5cd55a02d188db5abfe"
+      },
+      "main-de-light-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "f2e1e4b6945f74a7dc38f75e2a26bdf1ae6c2a78ce33e86a63d3226980c28ad5"
+      },
+      "main-en-dark-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "b6cbb2a5acb5b9f5e66fdc805e863721e5459dbf5315c444cb1ba4366d7ab740"
+      },
+      "main-en-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "en",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "8a1040ec1d390e6abfde45283cb7b5658884562cb46304781e61327a49c274f9"
+      },
+      "main-en-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "bc30a8e4de1261b9445b3215db621e17e04c35e6bba04c514fd54b9f1c3191d0"
+      },
+      "main-en-light-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "649b0976f13233b320c93705bf7961bf434acdcd1edcc44b5465a7b2da54eb65"
+      },
+      "main-de-dark-1-small": {
+        "viewport_pixels": [
+          925,
+          520
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "7dccbb383f3dfa59c355e81afc3589abd8b46da5499f191bbd297c3913c01bbf"
+      },
+      "main-en-light-1.5-small": {
+        "viewport_pixels": [
+          1197,
+          780
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "5f23846b4c40444393e09f1b6fb8c3a65c97e15b3f1fc68bb9a8c20cc0a8b08c"
+      },
+      "search-en-light-1": {
+        "viewport_pixels": [
+          940,
+          600
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "26e8b815031f6aec8e4cf4b3df04855c5d2e76614fa459701f4139d0a2cd82d1"
+      },
+      "search-de-dark-1.5": {
+        "viewport_pixels": [
+          1410,
+          900
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "cc7916f8b80e2e2a0e44c748f78a67b3cd24d0cb0d7692b97cfa6823d1a23cb2"
+      },
+      "search-results-de-dark-1": {
+        "viewport_pixels": [
+          940,
+          600
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "e599e2120d5cdcb717c5a0c2250c3959bf543bc73b52a98ee0b7baecdc21c4cd"
+      },
+      "icloud-de-light-1": {
+        "viewport_pixels": [
+          760,
+          520
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "2467629c173afe5b7bb986bcb243910f46c901d7edbd383f2e6d5cd5aded28ba"
+      },
+      "locations-en-light-1.5-small": {
+        "viewport_pixels": [
+          1080,
+          630
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "b56e58b1ae0953bd577483c413e713541ce7482cb65b31e11837ce3f21a0cea9"
+      },
+      "connections-de-light-1": {
+        "viewport_pixels": [
+          780,
+          480
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "22794753f2b65bbca16c0450ba76e909c1a26a20b38fba4f7a164bfcf0266af8"
+      },
+      "transfers-de-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "90a0edd0f0a63ab0ddfe203ddaf26006915d9bac21db0d76c53058a8ad2ccb70"
+      },
+      "history-en-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "c86143cd13bfa05013dd0bf24c4fd8404a4aef83ea41ea60a6509c354bff0038"
+      },
+      "help-de-dark-1": {
+        "viewport_pixels": [
+          720,
+          560
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "6f13ba41d871d629fe2456e8eddf269476415163a03edbae7337a4c29dd037f5"
+      }
+    }
+  },
+  "native_compact_test": {
+    "language": "de",
+    "case": "DEVICE-05",
+    "product_commit": "0c0e760",
+    "release_exe_sha256": "9672009bfd0f1ea683ae741939507aec4927b0524d3b9f0202c93e9ea2f578cb",
+    "native_app_unmodified": true,
+    "scope": "Physical Windows; disposable WinFsp drive with isolated loopback WebDAV backend",
+    "sequence": [
+      {
+        "phase": "drive_before_outage",
+        "mounted_letter": "R:",
+        "independent_sha256": "dd1aa7e2e8ec558cf61390a98b3293b99c823ca3815fd2356aeafa5adaf7a7e8"
+      },
+      {
+        "phase": "Windows_visible_read_error",
+        "fault_code": 1117,
+        "logical_drive_still_present": true,
+        "backend_offline": true
+      },
+      {
+        "phase": "first_open_reports_failure",
+        "message": "Laufwerk nicht lesbar. Prüfe die Verbindung und lade erneut.",
+        "elapsed": 8.56,
+        "no_false_listing": true
+      },
+      {
+        "phase": "sibling_refresh_while_offline",
+        "separate_pane_responded": true,
+        "control_sha256_unchanged": true,
+        "idle_seconds": 12,
+        "automatic_failed_listings": 0
+      },
+      {
+        "phase": "retried_via_screen_hit_test",
+        "actual_button_under_pointer": true
+      },
+      {
+        "phase": "recovered_without_repair",
+        "same_mount_process": true,
+        "expected_remote_sha256": "dd1aa7e2e8ec558cf61390a98b3293b99c823ca3815fd2356aeafa5adaf7a7e8",
+        "sibling_unchanged": true
+      }
+    ],
+    "status": "verified",
+    "window_closed": true,
+    "own_drive_removed": true,
+    "only_owned_mount_changed": true
+  }
+}

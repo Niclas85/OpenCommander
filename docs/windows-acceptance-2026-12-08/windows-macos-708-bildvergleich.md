@@ -30,12 +30,12 @@ Qt wurde bei 100, 150 und 200 % geprüft. Bei 200 % im kleinen Fenster lassen si
 
 ## Abnahme und offene Varianten
 
-Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-Pakete. 128 Fälle sind bestanden, 29 teilweise belegt und 1 vollständig blockiert. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
+Die Fallmatrix hat 158 Zeilen. Sie dokumentiert die jeweils geprüften Windows-Pakete. 128 Fälle sind bestanden und 30 teilweise belegt. Der zuvor fehlgeschlagene FTP-Rückgängig-Nachtest ist mit der Korrektur nachgeprüft. Die zusätzlich betroffenen Varianten aus Build 708 und ihre aktuellen Nachweise werden getrennt erfasst.
 
 | Prüfumfang | Bestanden | Fehlgeschlagen | Blockiert | Teilbelegt | Nicht geprüft | Nicht zutreffend |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 158 Windows-Abnahmefälle | 128 | 0 | 1 | 29 | 0 | 0 |
-| 300 historische Mac-Regressionen unter Windows | 202 | 0 | 7 | 52 | 38 | 1 |
+| 158 Windows-Abnahmefälle | 128 | 0 | 0 | 30 | 0 | 0 |
+| 300 historische Mac-Regressionen unter Windows | 203 | 0 | 7 | 54 | 35 | 1 |
 | 14 Build-708-Varianten | 8 | 0 | 1 | 5 | 0 | 0 |
 
 - Google Drive, Dropbox und OneDrive lieferten im Freigabetest die richtige synthetische Datei im abgemeldeten Edge. Die Anbieterfreigaben wurden einzeln entfernt. Ein Test mit einer Organisationsrichtlinie, die öffentliche Freigaben verbietet, steht aus. [CLOUD-09](../evidence/windows-goal-local/cloud-09-native-anonymous-browser-and-provider-revoke-20261211.json)
@@ -850,3 +850,22 @@ Die entpackte Windows-App kopierte eine eigene Google-Drive-Datei auf einen exte
 Beim getrennten SMB-Lauf ersetzte die App die alte Testdatei auf der NAS-Testfreigabe. Ein separater ungepufferter SMB-Abruf bestätigte die neuen Bytes. Nach App-Neustart stellte «Rückgängig» die frühere Datei per SHA-256 wieder her. Die Cloud-Quelle und die unabhängige NAS-Kontrolldatei blieben unverändert. Alle Testfenster und eigenen Testverbindungen wurden geschlossen.
 
 [Prüfbeleg](../evidence/windows-goal-local/reg-cloud-10-11-windows-direct-drive-writeback-439574e.json) · [Ausstehender Upload](../evidence/windows-goal-local/reg-cloud-10-11-windows-direct-drive-writeback-439574e-writeback-pending.png) · [Status nach Veröffentlichung](../evidence/windows-goal-local/reg-cloud-10-11-windows-direct-drive-writeback-439574e-writeback-completed-warning.png) · [SMB-Ersetzen](../evidence/windows-goal-local/reg-cloud-10-11-windows-direct-drive-writeback-439574e-smb-replace-completed.png)
+
+## Bildnachtest mit Windows-Paket 0c0e760
+
+Die leere Windows-Meldungszeile oberhalb der Dateiliste aus 7102454 ist bei erfolgreicher Ordneranzeige ausgeblendet. Der Dateilistenkopf liegt wieder direkt unter dem Filter wie in der Mac-Hauptfensteraufnahme. Bei 150 % blieb «Erneut laden» über der Dateiliste erreichbar und der native Mausklick stellte die Liste nach dem Laufwerksfehler wieder her. Die Auswahl- und Wiederholungsprüfung lief in einem eigenen Windows-Profil. Windows zeigt weiterhin Laufwerksbuchstaben, native Dateisymbole und separate Windows-Dialoge. [Prüfbeleg](../evidence/windows-goal-local/windows-708-compact-listing-status-0c0e760.json) · [19 Aufnahmen mit SHA-256](../../build/qa-macos-708-views-v4/windows-screenshots/captures.json)
+
+| Ansicht | Aufnahme aus 0c0e760 |
+| --- | --- |
+| Hauptfenster hell | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/main-en-light-1.png) |
+| Hauptfenster dunkel bei 150 % | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/main-de-dark-1.5.png) |
+| Kleines Fenster | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/main-en-light-1.5-small.png) |
+| Orte mit eigener Scrollleiste | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/locations-en-light-1.5-small.png) |
+| Verbindungen | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/connections-de-light-1.png) |
+| Suche hell | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/search-en-light-1.png) |
+| Suche dunkel bei 150 % | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/search-de-dark-1.5.png) |
+| Suchergebnisse | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/search-results-de-dark-1.png) |
+| iCloud Drive | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/icloud-de-light-1.png) |
+| Übertragungen | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/transfers-de-dark-1.5.png) |
+| Historie | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/history-en-light-1.png) |
+| Hilfe | [Windows](../../build/qa-macos-708-views-v4/windows-screenshots/help-de-dark-1.png) |
