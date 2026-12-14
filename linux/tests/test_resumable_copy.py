@@ -1049,6 +1049,39 @@ def test_published_move_retries_missing_history_proof(fixture, monkeypatch, chan
     assert file.read_bytes() == b'original' and destination.read_bytes() == b'old target'
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='WinFsp recovery directory cache')
+def test_move_cleanup_refreshes_provider_source_backup(fixture, monkeypatch):
+    from opencommander import operations, provider_mounts, resumable_copy, windows_mounts
+
+    engine, left, right = fixture
+    source = left / 'original.bin'
+    target = right / source.name
+    backup = left / '.OpenCommanderMove-fixture' / source.name
+    backup.parent.mkdir()
+    target.write_bytes(b'original')
+    backup.write_bytes(b'original')
+    root = dict(source=str(source), target=str(target), source_backup=str(backup), status='cleanup', files=1)
+    snapshot = resumable_copy.safe_snapshot
+    record = dict(kind='move', destination=str(target), snapshot=snapshot(target))
+    refreshed = set()
+
+    def fingerprint_after_refresh(path, *args, **kwargs):
+        if path == backup and path not in refreshed:
+            return None
+        return snapshot(path, *args, **kwargs)
+
+    monkeypatch.setattr(provider_mounts, '_roots', {left})
+    monkeypatch.setattr(windows_mounts, 'settle', refreshed.add)
+    monkeypatch.setattr(operations, 'safe_snapshot', fingerprint_after_refresh)
+    monkeypatch.setattr(resumable_copy, 'safe_snapshot', fingerprint_after_refresh)
+    resumable_copy.finish_move(engine, {'roots': [root], 'conflict': 'keep'}, 0, root, {'records': [record]})
+
+    assert refreshed == {backup}
+    assert record['preserved_source_snapshot'] == snapshot(backup, ignore_inode=True)
+    assert backup.read_bytes() == target.read_bytes() == b'original'
+    assert not source.exists()
+
+
 @pytest.mark.parametrize('conflict', ['keep', 'replace'])
 def test_provider_source_identity_survives_persistent_undo(fixture, monkeypatch, conflict):
     from opencommander import provider_mounts
