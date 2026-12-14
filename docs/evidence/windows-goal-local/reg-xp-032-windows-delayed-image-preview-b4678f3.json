@@ -1,0 +1,193 @@
+{
+  "case": "REG-XP-032",
+  "result": "passed",
+  "product_commit": "b4678f3",
+  "test_filesystem": "WinFsp with controlled loopback WebDAV",
+  "screenshot_measurements": {
+    "before_old_response": {
+      "expected_srgb": [
+        36,
+        188,
+        99
+      ],
+      "samples_srgb": [
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ]
+      ],
+      "normalization": "untagged Windows desktop capture interpreted as sRGB",
+      "viewer_title": "02-fast-green.png",
+      "same_window": true
+    },
+    "after_old_response": {
+      "expected_srgb": [
+        36,
+        188,
+        99
+      ],
+      "samples_srgb": [
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ],
+        [
+          36,
+          188,
+          99
+        ]
+      ],
+      "normalization": "untagged Windows desktop capture interpreted as sRGB",
+      "viewer_title": "02-fast-green.png",
+      "same_window": true
+    }
+  },
+  "transport_evidence": [
+    {
+      "method": "GET",
+      "name": "/01-slow-red.png",
+      "state": "held",
+      "elapsed_s": 32.641
+    },
+    {
+      "method": "GET",
+      "name": "/02-fast-green.png",
+      "state": "complete",
+      "elapsed_s": 39.125
+    },
+    {
+      "method": "GET",
+      "name": "/03-slow-blue.png",
+      "state": "held",
+      "elapsed_s": 72.906
+    },
+    {
+      "method": "GET",
+      "name": "/Background/01-background-small.png",
+      "state": "complete",
+      "elapsed_s": 110.734
+    }
+  ],
+  "source_sha256": {
+    "01-slow-red.png": "f656a26d4bd16d406b6a402605b347c1fa3681e089857f9d6ce8e06e8fd85e1c",
+    "02-fast-green.png": "f38aeb4874e8df269539439e36b6263e7138430ed5c10667bfb3bd4256fb71e0",
+    "03-slow-blue.png": "d10ad8f7d99f9485ddd2729e8e8b711ec0cd61d36c0163dfb790cd889306a153",
+    "Background/01-background-small.png": "79a8b1f04061b4c4800efc5f91784c83dc946f6559beb9eb81869a874321a793"
+  },
+  "isolated_temp": {
+    "active_temporary_directory_relative": "opencommander-image-8xa_ig14",
+    "physically_under_owned_temp": true,
+    "viewer_closed_before_release": true,
+    "foreground_temporary_directory_removed_after_release": true,
+    "foreground_temporary_directory_remained_during_stalled_native_read": true,
+    "background_gets_during_preview": 0
+  },
+  "cleanup": {
+    "children_stopped": true,
+    "mount_gone": true,
+    "app_and_preview_windows_closed": true
+  },
+  "full_transport_events": {
+    "path": "build/qa-xp032-b4678f3/events.ndjson",
+    "sha256": "57ff6f5634f6d1332b2c80c5e88a457a111774e0a6ff0ed14de33f62056b373f"
+  },
+  "screenshots": [
+    {
+      "path": "build/qa-xp032-b4678f3/red-loading.png",
+      "sha256": "82e50de3f98cd711c47dc79a2d895ddcc50fbc0176e04207ddf8adf3a0302f59"
+    },
+    {
+      "path": "build/qa-xp032-b4678f3/green-before-old-release.png",
+      "sha256": "d2d34d6755e3fe0780ef8516f55fee7fd7037425391383025be578571ce368cb"
+    },
+    {
+      "path": "build/qa-xp032-b4678f3/green-after-old-release.png",
+      "sha256": "d2d34d6755e3fe0780ef8516f55fee7fd7037425391383025be578571ce368cb"
+    },
+    {
+      "path": "build/qa-xp032-b4678f3/blue-held.png",
+      "sha256": "240096b05b7c756176a1b1acd82abd5d043b94ab5cbf39f9642fc9a50acc3042"
+    },
+    {
+      "path": "build/qa-xp032-b4678f3/background-thumbnail.png",
+      "sha256": "97fa0e0a056b83e105071a0fbf906223ed0fa272a466be3e7a25de5daeca4c78"
+    }
+  ]
+}

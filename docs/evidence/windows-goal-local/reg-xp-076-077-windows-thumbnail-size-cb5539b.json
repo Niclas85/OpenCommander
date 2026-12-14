@@ -1,0 +1,139 @@
+{
+  "cases": {
+    "REG-XP-076": "partially verified, direct Google Drive boundary retest outstanding",
+    "REG-XP-077": "passed"
+  },
+  "product_commit": "cb5539b",
+  "package": {
+    "commit": "cb5539b",
+    "files": 683,
+    "zip_sha256": "611e33984026f611584b0ce6c56ad9ce95822a3e8b8e64018f061676a9203d98",
+    "zip_bytes": 115453233,
+    "exe_sha256": "e873b17710b0aec406052c0d853bbb7c8800e6d621d032119d20e9be3aaab3fb",
+    "manifest_sha256": "c60c7210e27745dde24de4fc4b482cfe2921bd590711af2219aa2d7ba9b113e9"
+  },
+  "smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "former_stale_list_size": {
+    "product_commit": "b4678f3",
+    "source_size_after_listing": 33554433,
+    "nominal_thumbnail_limit": 33554432,
+    "bytes_staged_before_rejection": 33554432,
+    "helper_response": {
+      "reason": "too-large"
+    }
+  },
+  "corrected_packaged_helper": {
+    "product_commit": "cb5539b",
+    "helper_sha256": "9fb7c0037b3664851b12482713413834c97abe49f32d019a293f201369dcaae9",
+    "cases": [
+      {
+        "name": "02-at-limit.png",
+        "cap_mib": 32,
+        "source_size": 33554432,
+        "return_code": 0,
+        "final_record": {
+          "done": true,
+          "bytes": 33554432
+        },
+        "source_and_staged_sha256": "a5651c00317f6c45f0c007fb4f6b29902a6457f9311f76cd3788116a51f173be"
+      },
+      {
+        "name": "03-over-limit.png",
+        "cap_mib": 32,
+        "source_size": 33554433,
+        "return_code": 1,
+        "final_record": {
+          "reason": "too-large"
+        },
+        "created_staging_file": false,
+        "progress_events": 0
+      },
+      {
+        "name": "03-over-limit.png",
+        "cap_mib": 128,
+        "source_size": 33554433,
+        "return_code": 0,
+        "final_record": {
+          "done": true,
+          "bytes": 33554433
+        },
+        "source_and_staged_sha256": "d10ad8f7d99f9485ddd2729e8e8b711ec0cd61d36c0163dfb790cd889306a153"
+      }
+    ]
+  },
+  "background_control_event": {
+    "method": "GET",
+    "name": "/01-control.png",
+    "state": "complete",
+    "elapsed_s": 38.656,
+    "phase": "background_thumbnail"
+  },
+  "background_exact_boundary_completion_event": {
+    "method": "GET",
+    "name": "/02-at-limit.png",
+    "state": "complete",
+    "elapsed_s": 38.781,
+    "phase": "background_thumbnail"
+  },
+  "over_limit_file_content_reads_in_background": 0,
+  "explicit_foreground": {
+    "hwnd": 15341792,
+    "viewer_file": "03-over-limit.png",
+    "sampled_srgb": "#284fba",
+    "exact_limit_thumbnail_rendered": true,
+    "over_limit_thumbnail_absent": true
+  },
+  "transport": "native WinFsp and controlled loopback WebDAV, plus direct frozen helper tests",
+  "cleanup": {
+    "children_stopped": true,
+    "mount_gone": true,
+    "app_and_preview_windows_closed": true
+  },
+  "windows_tests": {
+    "tests": 13,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 13,
+    "junit": {
+      "path": "build/qa-xp076-077-b4678f3/changed-media-focused.xml",
+      "sha256": "e1d0876f0cd8aff8596ec2b0efdc585f4593b9d284b1080650ff98731b4b266a"
+    }
+  },
+  "linux_tests": {
+    "tests": 13,
+    "failures": 0,
+    "skipped": 3,
+    "errors": 0,
+    "passed": 10,
+    "junit": {
+      "path": "build/qa-media-size-cb5539b/linux-media-guard.xml",
+      "sha256": "9abe1a7a880e937c30c1678f7f6477a6aa5ec3b7eafb05f85cedd9316d068021"
+    }
+  },
+  "records": [
+    {
+      "path": "build/qa-xp076-077-cb5539b/events.ndjson",
+      "sha256": "575ef32b8aac7c56fd309941020fcf07c22149030267ae9878d79a0906c81faa"
+    },
+    {
+      "path": "build/qa-xp076-077-cb5539b/thumbnail-phase.json",
+      "sha256": "fdabe843baa0636cba85349558fe054da8b47001edb577b90430e711fe417401"
+    },
+    {
+      "path": "build/qa-xp076-077-cb5539b/boundary-thumbnails.png",
+      "sha256": "6b3a707f12542df1c23200b2722805cd562c834cd42f32e26be4a4452f934a71"
+    },
+    {
+      "path": "build/qa-xp076-077-cb5539b/explicit-large-preview.png",
+      "sha256": "bf3d9def7f9ec3e68b815c932bbdb4b5932243ccbca882de11efc0615b137d15"
+    }
+  ]
+}
