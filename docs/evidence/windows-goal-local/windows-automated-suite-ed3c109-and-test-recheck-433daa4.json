@@ -1,0 +1,34 @@
+{
+  "product_commit": "ed3c109",
+  "test_fix_commit": "433daa4",
+  "passed": 1072,
+  "skipped": 14,
+  "failed": 1,
+  "responsiveness_test_passed": true,
+  "failed_case": "test_browser_backend_exits_when_windows_owner_is_terminated",
+  "observed_cause": "The child interpreter did not inherit the parent test process source import path when launched without PYTHONPATH.",
+  "targeted_rerun_with_explicit_path_before_fix": "passed",
+  "targeted_rerun_after_fix_passed": 9,
+  "logs": [
+    {
+      "path": "build/qa-responsive-ed3c109/windows-canonical-ed3c109.log",
+      "sha256": "47147b0c1da90811d22a483e64451aa946c8cf4bbc943dc0111a9180a504c0d9"
+    },
+    {
+      "path": "build/qa-responsive-ed3c109/windows-canonical-ed3c109.xml",
+      "sha256": "f828b2cd32fe1a985ccacfe9a1338ad599f0070872fab87bd70220c6b57673a4"
+    },
+    {
+      "path": "build/qa-responsive-ed3c109/backend-owner-no-pythonpath.xml",
+      "sha256": "73d27080836e2bc40c869273a1564e2fe6088323d4c51cbdf8d2152877213344"
+    },
+    {
+      "path": "build/qa-responsive-ed3c109/backend-owner-with-pythonpath.xml",
+      "sha256": "63e7849f11540d2df4e56766af4481aa49c154a8248bbdb7fd3d03d7c44450ac"
+    },
+    {
+      "path": "build/qa-responsive-ed3c109/test-fixtures-after.xml",
+      "sha256": "7a023da1184e73e1b1b4c4655e6afec49d4ee3815c15f9e5f111a32f3c2eea82"
+    }
+  ]
+}

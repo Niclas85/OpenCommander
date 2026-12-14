@@ -1,0 +1,91 @@
+{
+  "case": "REG-OPEN-01",
+  "result": "passed",
+  "build": "Windows 0.3.25rc13 x64",
+  "cases": {
+    "dropbox_text": {
+      "provider": "Dropbox",
+      "product_commit": "ed3c109",
+      "exe_sha256": "fc43d04dec13937fe3d02b19a47f145fb7248ff2863353f389be64c111a0eb09",
+      "provider_id_and_bytes_unchanged": true,
+      "sha256": "8bb0c403fbe0f2f0c9447081f926c17a527e4cf81c514a9b3e58dcbf5de21166",
+      "save_dialog_cancel": {
+        "native_save_dialog_closed": true,
+        "only_original_local_control_remains": true
+      },
+      "picker_cancel": {
+        "closed": true,
+        "saved_copy_survived": true,
+        "accidental_test_copy_in_downloads_removed": true
+      },
+      "local_copy_sha_matches": true,
+      "actual_editor": {
+        "editor_content_matches_saved_copy": true,
+        "document_title": "OC-QA-CLOUD-72WM.txt – Notepad"
+      },
+      "test_editor_tab_closed": true,
+      "test_application_closed": true,
+      "test_folder_and_credential_copy_removed": true,
+      "screenshots": [
+        {
+          "path": "build/qa-open-01-live-ed3c109/save-dialog.png",
+          "sha256": "4a829a95e638a288aaaeb15db80e0c51602958c9f9edb774a752fbc27643cee2"
+        },
+        {
+          "path": "build/qa-open-01-live-ed3c109/app-picker-owned.png",
+          "sha256": "68ee7f4182f4bafd25301a138c845cc6748037db80e42c4dd35ec09d610f2536"
+        },
+        {
+          "path": "build/qa-open-01-live-ed3c109/editor-visible.png",
+          "sha256": "55639c114b005c4676b8f30880bdf86d111de0a68c358faae9635e1c59c008bc"
+        }
+      ]
+    },
+    "dropbox_image": {
+      "provider": "Dropbox",
+      "product_commit": "ed3c109",
+      "exe_sha256": "fc43d04dec13937fe3d02b19a47f145fb7248ff2863353f389be64c111a0eb09",
+      "file_identity_and_sha256_unchanged": true,
+      "local_copy_sha256": "61fe1a66c44a76376d7d70711ed9b96437a6d76c1831de05d0b79b420d682ffe",
+      "paint": {
+        "document_title": "OC-QA-CLOUD-IMAGE-72WM - Paint",
+        "test_pattern_pixels_observed": 304,
+        "owned_paint_window_closed": true
+      },
+      "test_application_window_closed": true,
+      "test_folder_and_credential_copy_removed": true,
+      "screenshots": [
+        {
+          "path": "build/qa-open-01-image-ed3c109/selected-paint.png",
+          "sha256": "2029faa2671f8301043de985336be754c850fe774c3030e2d7e947840dc16895"
+        },
+        {
+          "path": "build/qa-open-01-image-ed3c109/paint-renders-cloud-copy.png",
+          "sha256": "2b20fd07f9e946bf0d63bd54339073bafbaecd325111b18a7c0e097a69c6210a"
+        }
+      ]
+    },
+    "google_native_document": {
+      "provider": "Google Drive",
+      "product_commit": "ed3c109",
+      "exe_sha256": "fc43d04dec13937fe3d02b19a47f145fb7248ff2863353f389be64c111a0eb09",
+      "native_source_not_listed_with_drive_skip_gdocs": true,
+      "source_identity_and_full_text_unchanged": true,
+      "valid_docx_and_full_text_matches": true,
+      "docx_sha256": "088339b527de39ca14e3abfc48d117b6c8d1827574291248e59b4f981894172f",
+      "picker_cancel_kept_saved_docx": true,
+      "test_window_closed": true,
+      "provider_fixture_and_copied_credentials_removed": true,
+      "screenshots": [
+        {
+          "path": "build/qa-open-01-gdoc-ed3c109/export-dialog.png",
+          "sha256": "4eed8643cd5788d7a1b90e076691e50412a9959b5a1d2fefff512f7ebe0c6d22"
+        },
+        {
+          "path": "build/qa-open-01-gdoc-ed3c109/exported-picker.png",
+          "sha256": "b103279fec51dae0f4f28088bd1c1358610e6dd31224eb7b97aebfea88e5e535"
+        }
+      ]
+    }
+  }
+}
