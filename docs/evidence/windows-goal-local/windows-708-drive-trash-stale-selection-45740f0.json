@@ -1,0 +1,46 @@
+{
+  "case": "708-TRASH-GUARDS",
+  "product_commit": "45740f0",
+  "release_exe_sha256": "db8aaa71096a135307d24207834cfe2b1a029e3499ab094c196022a0e4bd41e0",
+  "provider": "Google Drive",
+  "native_app_unmodified": true,
+  "winfsp_mount_io": {
+    "before": {
+      "bytes": 0,
+      "transfers": 0,
+      "content_records": 0
+    },
+    "after_rejection": {
+      "bytes": 0,
+      "transfers": 0,
+      "content_records": 0
+    },
+    "after_fresh_trash": {
+      "bytes": 0,
+      "transfers": 0,
+      "content_records": 0
+    }
+  },
+  "stale_selection": {
+    "message": "Online-Element oder Verbindung hat sich geändert. Ordner neu laden. / Cloud item or connection changed. Reload the folder.",
+    "old_and_new_ids_distinct": true,
+    "both_objects_preserved": true,
+    "no_receipt_and_no_mount_content_read": true
+  },
+  "provider_trash": {
+    "same_original_id_in_provider_trash": true,
+    "exactly_one_receipt": true,
+    "replacement_and_control_intact": true,
+    "no_local_copy_or_recovery_folder": true,
+    "same_mount_process_and_no_accounted_content_transfers": true
+  },
+  "provider_restore": {
+    "original_id_and_bytes_restored": true,
+    "sha256": "703cd205f390ed779df1126c3713a54a2068b530ef720493439eabc6763769d1"
+  },
+  "test_window_closed": true,
+  "own_remote_folder_removed": true,
+  "original_profile_unchanged": true,
+  "warning_image": "windows-708-drive-trash-stale-selection-45740f0-warning.png",
+  "readback_scope": "Independent provider CLI checked file bytes and Drive trash. App mount counters and local folders were measured independently."
+}

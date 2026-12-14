@@ -1,5 +1,20 @@
 # Windows-Abnahme · 8. Dezember 2026
 
+## Offene Grundfälle und fehlende Nachweise
+
+Die Windows-Grundliste enthält 158 Fälle. 128 sind bestanden, 29 teilbelegt und einer blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 30 offenen Grundfälle jeweils einmal zu.
+
+| Anzahl | Fehlender Nachweis | Fälle |
+| --- | --- | --- |
+| 12 | Getrenntes Windows-Testkonto oder Test-VM für Installations-, Systemdienst-, Unterbrechungs- und Mehrzieltests | START-02, START-03, START-07, START-08, START-09, REC-03, REC-06, REC-07, REC-08, REC-10, REC-11, SAFE-06 |
+| 7 | Physische Laufwerks- oder Gerätevarianten mit einem gesunden Testmedium, teils zweitem Medium oder iPhone | PLACE-05, PLACE-06, REC-09, DEVICE-01, DEVICE-02, DEVICE-03, DEVICE-06 |
+| 2 | Nativer symbolischer Verzeichnislink und schreibgeschützt eingebundenes NTFS-Testabbild | FILE-09, DEVICE-04 |
+| 7 | Neue Live-Freigaben, spezielle Testkonten, zweite OAuth-Registrierung oder echte Richtlinien- und Widerrufsvarianten | AUTH-01, AUTH-04, AUTH-05, AUTH-06, AUTH-09, CLOUD-05, CLOUD-09 |
+| 1 | Live-Videogrenze über 2 GiB bei Dropbox und iCloud Drive | MEDIA-09 |
+| 1 | Absichtlich nicht einhängbares Volume in einer Windows-Test-VM | DEVICE-05 |
+
+Windows erkennt den SanDisk als exFAT-Volume E: mit «Warning» und «Full Repair Needed». Die Statusabfrage war lesend. Die zwölf Fälle für Testkonto oder VM enthalten bereits Teilbelege. Der Grundfall DEVICE-05 ist vollständig blockiert. [Windows-Grundliste](windows-acceptance-cases.csv) · [Build-708-Zusatzfälle](windows-build-708-varianten.csv)
+
 Das aktuell geprüfte Windows-Paket 0.3.25rc13 x64 aus 45740f0 zeigt Ampersands in Tabtiteln und Ortsverknüpfungen als Teil des Namens. [Windows-Paket](../../build/qa-nav-literal-ampersands/final-package/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-nav-literal-ampersands/final-package/artifacts/SHA256SUMS) · [Windows-Nachtest](../evidence/windows-goal-local/nav-05-windows-literal-ampersands-45740f0.json)
 
 Das zuvor geprüfte Windows-Paket 0.3.25rc13 x64 aus 59e35bc bestätigt den gewählten Ordnerstandard erst nach Abfrage des wirksamen Befehls in Windows. [Windows-Paket](../../build/qa-xp075-folder-association/verified-package/artifacts/OpenCommander-windows-x64.zip) · [SHA-256](../../build/qa-xp075-folder-association/verified-package/artifacts/SHA256SUMS) · [Testbeleg](../evidence/windows-goal-local/reg-xp-075-windows-effective-folder-association-59e35bc.json)
@@ -1589,3 +1604,9 @@ Im Vorlauf blieb die erste HTTP-403-Projektquote bei einem Listenabruf und ohne 
 ### Ampersands in Tabs und Ortsverknüpfungen (NAV-05)
 
 Im Vorlauf 59e35bc zeigte die native Windows-App «R&D 日本» als «RD 日本» und den Ort «R&D Bookmark» als «RD Bookmark». Die Adresszeile enthielt den exakten Pfad. Die entpackte EXE 45740f0 zeigte die buchstabengetreuen Namen in beiden Tabs und in der Ortsleiste. Strg+T öffnete links einen zweiten Tab. Nach Öffnen des Unterordners «Ops && QA» und einem App-Neustart blieben die beiden ursprünglichen linken Pfade, der ausgewählte Tab und der unabhängige rechte Bereich erhalten. Beide eigenen Testdateien waren sichtbar. Der Nachtest erfolgte auf Englisch im dunklen Design mit Qt-Faktor 1 und auf Deutsch im hellen Design mit Qt-Faktor 1,5. Die Faktoren galten nur im jeweiligen Testprozess. Alle Testfenster wurden geschlossen. Auf Windows bestanden sieben gezielte Qt-Prüfungen. Unter Ubuntu bestanden fünf. Eine Windows-spezifische Prüfung wurde übersprungen. Der Ubuntu-Offscreen-Test für das kompakte Fenster ergab bereits vor der Änderung bei 683 px verfügbarem Platz eine Fensterbreite von 721 px. [Windows-Nachtest](../evidence/windows-goal-local/nav-05-windows-literal-ampersands-45740f0.json) · [Vorher](../evidence/windows-goal-local/nav-05-windows-literal-ampersands-45740f0-before-opened.png) · [Dunkel nach Neustart](../evidence/windows-goal-local/nav-05-windows-literal-ampersands-45740f0-english-100-restarted.png) · [Hell nach Neustart bei Qt-Faktor 1,5](../evidence/windows-goal-local/nav-05-windows-literal-ampersands-45740f0-german-150-restarted.png)
+
+
+### Google-Drive-Papierkorb bei geänderter Auswahl (708-TRASH-GUARDS)
+
+Im entpackten Windows-Paket 45740f0 war der Papierkorb-Dialog für eine eigene Google-Drive-Datei geöffnet. Ein unabhängiger Anbieterprozess verschob das ursprüngliche Objekt und setzte ein anderes, gleichnamiges Objekt an seinen Pfad. Die App wies die alte Bestätigung mit dem Hinweis auf die geänderte Auswahl zurück. Beide Anbieterobjekte und ihre Inhalte blieben erhalten. Nach dem Aktualisieren und der erneuten Auswahl des verschobenen Originals bestätigte Google Drive dessen ID im Anbieter-Papierkorb. Es entstand genau ein Beleg in der Historie. WinFsp zählte bei unverändertem Mount-Prozess null Inhaltsübertragungen. Es gab keine lokale Testkopie und keinen OpenCommander-Wiederherstellungsordner. Der separate Anbieterabruf und die Wiederherstellung bestätigten die ursprüngliche ID und SHA-256. Ersatz und Kontrolldatei blieben unverändert. Testordner, Mount und App-Fenster wurden bereinigt. [Windows-Live-Nachtest](../evidence/windows-goal-local/windows-708-drive-trash-stale-selection-45740f0.json) · [Warnung zur geänderten Auswahl](../evidence/windows-goal-local/windows-708-drive-trash-stale-selection-45740f0-warning.png)
+Ein zweiter nativer Durchlauf änderte Inhalt und Änderungszeit bei gleicher Google-Drive-ID und gleicher Dateigrösse. OpenCommander wies die alte Bestätigung ab. Nach Aktualisierung und neuer Auswahl bestätigte der Anbieter die aktualisierte Datei im Papierkorb. Die Wiederherstellung lieferte dieselbe ID und die SHA-256 der aktualisierten Bytes. WinFsp meldete während beider Löschversuche null Inhaltsübertragungen. Das Testfenster wurde geschlossen und der Testordner entfernt. [Windows-Live-Nachtest](../evidence/windows-goal-local/windows-708-drive-trash-same-id-updated-45740f0.json) · [Warnung zur geänderten Dateiversion](../evidence/windows-goal-local/windows-708-drive-trash-same-id-updated-45740f0-warning.png)
