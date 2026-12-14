@@ -508,6 +508,41 @@ def test_drive_trash_receipt_survives_restart_without_recording_an_unproven_resu
     assert len(final.history[0]['records']) == 1
 
 
+@pytest.mark.parametrize('outcome', ['still_active', 'unconfirmed', 'already_trashed'])
+def test_drive_trash_permission_denial_only_discards_a_proven_unapplied_intent(drive, monkeypatch, outcome):
+    main, _, _, entry, info = drive
+    selection = cloud_trash.select(main, entry)
+    engine = FileEngine(main.state_dir)
+    queries = []
+
+    def read(*args, trashed=False):
+        queries.append(trashed)
+        return [info] if (len(queries) == 1 or trashed and outcome == 'already_trashed'
+                          or not trashed and outcome == 'still_active') else []
+
+    monkeypatch.setattr(cloud_trash.rclone_runtime, 'binary', lambda: 'rclone')
+    monkeypatch.setattr(cloud_trash, '_parent_rows', read)
+    monkeypatch.setattr(cloud_trash.subprocess, 'run',
+                        lambda *args, **kwargs: SimpleNamespace(returncode=1, stderr=b'403 Forbidden'))
+
+    if outcome == 'already_trashed':
+        operation = cloud_trash.move_to_trash(main, engine, [(selection, entry)])
+        assert len(operation['records']) == 1
+        assert queries == [False, True]
+    else:
+        message = 'Provider denied the trash operation' if outcome == 'still_active' else 'did not confirm trashing'
+        with pytest.raises(SafetyError, match=message):
+            cloud_trash.move_to_trash(main, engine, [(selection, entry)])
+        assert queries == [False, True, False]
+
+    reopened = FileEngine(main.state_dir)
+    assert len(reopened.history) == (1 if outcome == 'already_trashed' else 0)
+    assert len(reopened.pending_provider_trash) == (1 if outcome == 'unconfirmed' else 0)
+    if outcome == 'still_active':
+        monkeypatch.setattr(cloud_trash, '_parent_rows', lambda *args, **kwargs: pytest.fail('No pending mutation'))
+        assert cloud_trash.reconcile_saved_drive_trash(main, reopened, reopened.pending_provider_trash) == 0
+
+
 def test_drive_case_rename_binds_parent_and_uses_conditional_metadata_update(drive, monkeypatch):
     import io
     import urllib.request

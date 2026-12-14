@@ -25,6 +25,10 @@ PROVIDERS = {'drive': 'Google Drive', 'onedrive': 'OneDrive', 'dropbox': 'Dropbo
              'iclouddrive': 'iCloud Drive', 'pcloud': 'pCloud'}
 
 
+class _ProviderTrashDenied(SafetyError):
+    pass
+
+
 @dataclass(frozen=True)
 class Selection:
     path: Path
@@ -1221,8 +1225,15 @@ def _send_to_trash(main, binary, config, selection, directory, cancel):
         return
     if result.returncode and not _drive_trash_confirmed(main, binary, config, selection, cancel):
         if any(code in result.stderr.lower() for code in (b'permission denied', b'403 forbidden')):
-            raise SafetyError('Anbieter verweigert den Papierkorb. Berechtigungen prüfen. / '
-                              'Provider denied the trash operation. Check permissions.')
+            if selection.profile['kind'] == 'drive':
+                # Establish that the same object is still active before discarding
+                # the pending mutation. A permissions error alone is insufficient.
+                try:
+                    _read_selected_item(main, selection, cancel, deadline=time.monotonic() + 12)
+                except (SafetyError, RuntimeError, OSError):
+                    raise SafetyError(_UNCERTAIN) from None
+            raise _ProviderTrashDenied('Anbieter verweigert den Papierkorb. Berechtigungen prüfen. / '
+                                       'Provider denied the trash operation. Check permissions.')
         raise SafetyError(_UNCERTAIN)
 
 
@@ -1277,6 +1288,10 @@ def move_to_trash(main, engine, selections):
                     recycle(config, profile['id'], target, engine.cancel)
                 else:
                     _send_to_trash(main, binary, config, selection, entry.directory, engine.cancel)
+            except _ProviderTrashDenied:
+                if intent is not None:
+                    engine.discard_provider_trash_intent(intent)
+                raise
             except (subprocess.TimeoutExpired, OSError):
                 raise SafetyError(_UNCERTAIN) from None
             engine.record_provider_trash(operation, selection.path, PROVIDERS[profile['kind']], intent=intent)

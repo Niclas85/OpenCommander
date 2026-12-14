@@ -871,6 +871,12 @@ class FileEngine:
             self._save()
         return intent
 
+    def discard_provider_trash_intent(self, intent):
+        with self.history_lock:
+            if intent in self.pending_provider_trash:
+                self.pending_provider_trash.remove(intent)
+                self._save()
+
     def record_provider_trash(self, operation, source, provider, *, intent=None):
         with self.history_lock:
             if intent is not None:
