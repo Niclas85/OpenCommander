@@ -772,3 +772,20 @@ def test_drive_folder_size_skips_shortcuts_and_reports_unreadable_child(monkeypa
     result = cloud_listing.cloud_directory_size('rclone', 'config', 'fixture:Measured', threading.Event(),
                                                  provider_kind='drive')
     assert result == dict(bytes=99, files=2, directories=3, errors=1, complete=False)
+
+
+def test_onedrive_folder_size_skips_foreign_items_and_reports_missing_id():
+    def listing(arguments, cancel, deadline):
+        assert arguments[-1] == 'fixture:Measured'
+        return [
+            dict(Name='Own.txt', ID='OwnDrive#file', IsDir=False, Size=5),
+            dict(Name='Shared.txt', ID='OtherDrive#file', IsDir=False, Size=73),
+            dict(Name='Shared folder', ID='OtherDrive#folder', IsDir=True, Size=-1),
+            dict(Name='Disappeared.txt', ID='OwnDrive#', IsDir=False, Size=0),
+        ]
+
+    result = cloud_listing.cloud_directory_size(
+        'rclone', 'config', 'fixture:Measured', threading.Event(),
+        provider_kind='onedrive', onedrive_owner='OwnDrive', read_folder=listing,
+    )
+    assert result == dict(bytes=5, files=1, directories=0, errors=1, complete=False)

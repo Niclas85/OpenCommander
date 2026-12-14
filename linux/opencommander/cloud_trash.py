@@ -302,10 +302,15 @@ def read_selected_directory_size(main, selection, cancel, *, deadline=None, prog
         if progress is not None:
             progress(value)
 
-    _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline, guard=access())
+    folder = _read_selected_item(main, selection, cancel, exact_version=False, deadline=deadline, guard=access())
+    onedrive_owner = ''
+    if profile['kind'] == 'onedrive':
+        owner, _, item = folder['ID'].partition('#')
+        if item:
+            onedrive_owner = owner
     result = cloud_directory_size(binary, config, remote_for(profile, selection.relative),
                                   cancel, provider_kind=profile['kind'], deadline=deadline,
-                                  read_folder=read_folder, progress=check_progress)
+                                  read_folder=read_folder, progress=check_progress, onedrive_owner=onedrive_owner)
     if result.get('timed_out'):
         check_progress(result)
     else:

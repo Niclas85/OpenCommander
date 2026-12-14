@@ -288,7 +288,7 @@ def query(command, cancel, deadline, *, environment=None, provider_kind=None, gu
 
 
 def cloud_directory_size(binary, config_path, remote, cancel, *, provider_kind, deadline=None,
-                         read_folder=None, progress=None):
+                         read_folder=None, progress=None, onedrive_owner=''):
     """Count provider descendants without touching the mounted filesystem."""
     deadline = time.monotonic() + 10 if deadline is None else deadline
     prefix = [binary, '--config', str(config_path), 'lsjson']
@@ -325,6 +325,18 @@ def cloud_directory_size(binary, config_path, remote, cancel, *, provider_kind, 
             if scanned >= 100000:
                 return dict(result, complete=False)
             scanned += 1
+            if onedrive_owner:
+                identifier = row.get('ID')
+                if not isinstance(identifier, str) or not identifier:
+                    result['errors'] += 1
+                    continue
+                drive, separator, item = identifier.partition('#')
+                # rclone identifies a shared OneDrive item by its owning drive and item ID.
+                if separator and (not drive or not item):
+                    result['errors'] += 1
+                    continue
+                if separator and drive != onedrive_owner:
+                    continue
             name, directory, size = row.get('Name'), row.get('IsDir'), row.get('Size')
             if (not isinstance(name, str) or name in ('', '.', '..') or any(char in name for char in '/\\\x00')
                     or not isinstance(directory, bool) or (not directory and (type(size) is not int or size < 0))):
