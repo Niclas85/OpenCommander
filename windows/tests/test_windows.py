@@ -309,8 +309,8 @@ def test_native_network_proof_rechecks_contents_after_the_first_hash(tmp_path, m
                         lambda path: resumable_copy.native_path(destination) in resumable_copy.native_path(path).parents)
     verifier = resumable_copy.published_copy_verifier
 
-    def change_after_hash(owner, identifier, index, target):
-        verify = verifier(owner, identifier, index, target)
+    def change_after_hash(owner, identifier, index, target, **options):
+        verify = verifier(owner, identifier, index, target, **options)
 
         def entry(path, mode, proof):
             verify(path, mode, proof)
@@ -400,8 +400,8 @@ def test_native_network_proof_rechecks_late_directory_entries(tmp_path, monkeypa
     original = resumable_copy.published_copy_verifier
     checked = []
 
-    def inject(owner, identifier, index, output):
-        verify = original(owner, identifier, index, output)
+    def inject(owner, identifier, index, output, **options):
+        verify = original(owner, identifier, index, output, **options)
 
         def entry(path, mode, proof):
             verify(path, mode, proof)
