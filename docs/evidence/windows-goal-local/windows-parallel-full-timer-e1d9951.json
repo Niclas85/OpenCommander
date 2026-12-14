@@ -1,0 +1,59 @@
+{
+  "source_commit": "e1d9951",
+  "product_commit": "e1d9951",
+  "scope": "Windows full pytest suite with the offscreen Qt platform and stack sampling. This is not a foreground UX measurement.",
+  "assertion_limit_ms": 500,
+  "largest_checked_gap_ms": 1156.0,
+  "case_passed": false,
+  "assertion_checkpoint_found": true,
+  "overlapping_steps": [
+    {
+      "phase": "wait for GUI heartbeats",
+      "seconds": 2.281
+    }
+  ],
+  "stack_samples_in_gap": 21,
+  "pane_event_filter_samples": 20,
+  "all_process_cpu_seconds_during_sampled_gap": 5.6406,
+  "sampler_gaps_over_35_ms": 12,
+  "raw_trace": "build/qa-unsupported-native-drop/full/samples.jsonl",
+  "raw_trace_sha256": "b6b4478f3a8b720f2a196a77cfc83ddadcd279a770190317c2691374879ec05d",
+  "full_suite": {
+    "tests": 1116,
+    "passed": 1101,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 14,
+    "failed_cases": [
+      {
+        "test": "test_parallel_transfers_have_independent_controls_and_responsive_gui",
+        "message": "AssertionError: GUI heartbeat gap 1.156s; overlapping steps: [('wait for GUI heartbeats', 2.2810000000172295)]\nassert 1.1559999999590218 < 0.5"
+      }
+    ],
+    "skips": [
+      {
+        "reason": "Linux GVFS mountinfo fixture",
+        "count": 1
+      },
+      {
+        "reason": "Linux Secret Service subprocess; native Windows credentials tested separately",
+        "count": 1
+      },
+      {
+        "reason": "Requires Qt with native Windows window frames",
+        "count": 6
+      },
+      {
+        "reason": "Windows compatibility test requires a previous rclone binary",
+        "count": 1
+      },
+      {
+        "reason": "Windows Developer Mode or symlink privilege required",
+        "count": 5
+      }
+    ],
+    "junit": "build/qa-unsupported-native-drop/full/windows-full.xml",
+    "junit_sha256": "466e16e7ecf540aec188189bae7a4a203ec54bd770713dedc3860fc6ce8acae4",
+    "visible_acceptance_tests_ran_in_parallel": false
+  }
+}
