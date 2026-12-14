@@ -1,0 +1,42 @@
+{
+  "case": "REG-XP-018",
+  "provider": "dropbox",
+  "mode": "png",
+  "commit": "dcadc1e",
+  "exe_sha256": "ebcdac570c7ef48264cd6349b9ab2ab93b0e18136076c2fcbaadd967314a31ef",
+  "provider_hash_fields": [
+    "dropbox"
+  ],
+  "verified_dropbox_objects": [
+    {
+      "name": "A-Grosses-Pruefbild.png",
+      "bytes": 134217729,
+      "computed_and_provider_content_hash": "451538f6929619c324d43ca33cf188f87233e42058641329cb935f6215f76623"
+    },
+    {
+      "name": "B-Kontrollbild.png",
+      "bytes": 772,
+      "computed_and_provider_content_hash": "df7cb37dc5c9b66782665a3b85e1f27ab6e9e3bc5e86914f83398f8b0a8681d1"
+    },
+    {
+      "name": "Z-Prüfsumme ä.txt",
+      "bytes": 38,
+      "computed_and_provider_content_hash": "4b75a7cb5160fc1e15804f0b8ec257eeab5bd66fa21352eefd4e501215225c34"
+    }
+  ],
+  "real_provider_fixture_bytes": 134217729,
+  "provider_content_hash": "451538f6929619c324d43ca33cf188f87233e42058641329cb935f6215f76623",
+  "visible_limit": "Online-Bild zu groß / Online image too large (limit 128 MiB)",
+  "control_preview_rendered": true,
+  "provider_sizes_ids_and_hashes_unchanged": true,
+  "mount_read_events": {
+    "A-Grosses-Pruefbild.png": 0,
+    "B-Kontrollbild.png": 34,
+    "Z-Prüfsumme ä.txt": 0
+  },
+  "oversized_object_had_no_content_read": true,
+  "windows_closed": true,
+  "provider_fixture_removed": true,
+  "original_config_unchanged": true,
+  "screenshot": "reg-xp-018-windows-dropbox-limit-dcadc1e.png"
+}
