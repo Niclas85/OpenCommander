@@ -1,0 +1,279 @@
+{
+  "cases": [
+    "PROP-06",
+    "PROP-07",
+    "TRASH-08"
+  ],
+  "status": "passed",
+  "build": "Windows 0.3.25rc13 x64",
+  "expected": "Reveal a focused card action in a short history dock. Return opens the selected operation. Scrolling and clicking Info opens the correct card without changing the history or either file.",
+  "baseline_native": {
+    "package": {
+      "commit": "ce09115",
+      "files": 683,
+      "zip_sha256": "9c3485ff3c1e71a57f8569e9f8716b6870d7f738d1911bf3bd6f2dd8b0386cc3",
+      "zip_bytes": 115521776,
+      "exe_sha256": "fddb2a59a8ffa20014cc1c389942387910f41dae77ae34f091c8c20b14dc6512",
+      "manifest_sha256": "bc4c0b11ef66274831dfae80eb362bd8f946de799b75507360709b3e3b2583e5"
+    },
+    "expected_keyboard_details": false,
+    "case": "compact history focus and addressable operation",
+    "window_rect": [
+      45,
+      50,
+      1315,
+      785
+    ],
+    "history_control": {
+      "Name": "",
+      "Type": "ControlType.List",
+      "Class": "QListWidget",
+      "Value": "",
+      "X": 680,
+      "Y": 681,
+      "Left": 53,
+      "Top": 585,
+      "Width": 1254,
+      "Height": 192
+    },
+    "screenshot_sha256": {
+      "compact-history.png": "53c7b395b711387b7678ce69eeddf4d39a3aaafb9b222951df46d6c71ac04a54",
+      "selected-old-record.png": "983824ccae443f34ff3b312ba40db6bfedfa83602a30468c6de54aca42c3f402",
+      "enter-did-not-open-details.png": "7f9413cab24411103228aedbb8f85f895910b5dd5e15320ebde453f8b08a6531"
+    },
+    "opened_earlier_operation_via_keyboard": false,
+    "history_unchanged": true,
+    "matching_fixture_content_sha256": {
+      "A-Historie-Original.txt": "485864f704c0c88ae7de33b904491c7c6fac00053bf0eb89f3401a6a8c769d78",
+      "B-Historie-Neuer.txt": "b52fce7f37bc0dd8867aad7c5fbb87aafe94735d878989d09bcf9c6088e22b91"
+    },
+    "passed": true,
+    "test_windows_closed": true
+  },
+  "native_retests": {
+    "native": {
+      "package": {
+        "commit": "c140df9",
+        "files": 683,
+        "zip_sha256": "95af1251c7005ab1294d6b8d07a710ca30083126e3aaee3d1be42bc3280707e8",
+        "zip_bytes": 115523787,
+        "exe_sha256": "7fd023e6abb18aaaa66359223a7cbc81f198f2b9812b401ee3101502672ce3b5",
+        "manifest_sha256": "582f5eaf72b9f2fe4b07e0b52368a47f113c3bb8d54a3c8d22b4892a86852405"
+      },
+      "expected_keyboard_details": true,
+      "case": "compact history focus and addressable operation",
+      "language": "de",
+      "theme": "light",
+      "window_rect": [
+        45,
+        50,
+        1315,
+        785
+      ],
+      "history_control": {
+        "Name": "",
+        "Type": "ControlType.List",
+        "Class": "QListWidget",
+        "Value": "",
+        "X": 680,
+        "Y": 681,
+        "Left": 53,
+        "Top": 585,
+        "Width": 1254,
+        "Height": 192
+      },
+      "screenshot_sha256": {
+        "compact-history.png": "c1ef5b6ebd502fac26349b140a9f2bb08588873d2e26ebb9c5fe353ef818e6a2",
+        "selected-old-record.png": "a51e1e40d4fe6b7021729e8151610dd2ea52c4fdcaea60c8621a464968540d8d",
+        "keyboard-details.png": "6f6810fad1e8e25822a8f18f8df13b9be958e0eb228d8c8d829ffcd4343608eb",
+        "history-after-wheel.png": "3aaebbc4d026e925ac990d6199ce380395ef553143fecdce174186142f7f2ebb",
+        "mouse-details.png": "e7425bfeb41c393e3b0e16f3991a6f80de7b9d3ce27af89585beb1e9c05fdc93"
+      },
+      "opened_earlier_operation_via_keyboard": true,
+      "opened_newer_operation_by_mouse_after_vertical_scroll": true,
+      "history_unchanged": true,
+      "matching_fixture_content_sha256": {
+        "A-Historie-Original.txt": "485864f704c0c88ae7de33b904491c7c6fac00053bf0eb89f3401a6a8c769d78",
+        "B-Historie-Neuer.txt": "b52fce7f37bc0dd8867aad7c5fbb87aafe94735d878989d09bcf9c6088e22b91"
+      },
+      "passed": true,
+      "test_windows_closed": true
+    },
+    "en-150": {
+      "package": {
+        "commit": "c140df9",
+        "files": 683,
+        "zip_sha256": "95af1251c7005ab1294d6b8d07a710ca30083126e3aaee3d1be42bc3280707e8",
+        "zip_bytes": 115523787,
+        "exe_sha256": "7fd023e6abb18aaaa66359223a7cbc81f198f2b9812b401ee3101502672ce3b5",
+        "manifest_sha256": "582f5eaf72b9f2fe4b07e0b52368a47f113c3bb8d54a3c8d22b4892a86852405"
+      },
+      "expected_keyboard_details": true,
+      "case": "compact history focus and addressable operation",
+      "language": "en",
+      "theme": "dark",
+      "qt_scale_factor": "1.5",
+      "window_rect": [
+        45,
+        50,
+        1440,
+        880
+      ],
+      "history_control": {
+        "Name": "",
+        "Type": "ControlType.List",
+        "Class": "QListWidget",
+        "Value": "",
+        "X": 741,
+        "Y": 756,
+        "Left": 52,
+        "Top": 642,
+        "Width": 1378,
+        "Height": 229
+      },
+      "screenshot_sha256": {
+        "compact-history.png": "8105eb85f1a52462158c758d5096981a65b22163000fd1501b179029b18e304f",
+        "selected-old-record.png": "111b77c06fc089f707484bef27557044344081d160def2b370e6aa2d8bba7101",
+        "keyboard-details.png": "9aa03cf596e717b72b5a4977624cfaa4ca3fd81ae218f7082ba653eb606ae9ef",
+        "history-after-wheel.png": "19ccf8c8296bd98db175b075488a123505761060ea29ae755dfa433fb9c18896",
+        "mouse-details.png": "4327f89984720ea4aee183b4dcb77ba0c30acf1b361faf3706a1c366a1226184"
+      },
+      "opened_earlier_operation_via_keyboard": true,
+      "opened_newer_operation_by_mouse_after_vertical_scroll": true,
+      "history_unchanged": true,
+      "matching_fixture_content_sha256": {
+        "A-Historie-Original.txt": "485864f704c0c88ae7de33b904491c7c6fac00053bf0eb89f3401a6a8c769d78",
+        "B-Historie-Neuer.txt": "b52fce7f37bc0dd8867aad7c5fbb87aafe94735d878989d09bcf9c6088e22b91"
+      },
+      "passed": true,
+      "test_windows_closed": true
+    }
+  },
+  "focus_geometry_source_retests": {
+    "previous": {
+      "before": {
+        "dock": 150,
+        "viewport": 134,
+        "mode": "ScrollMode.ScrollPerItem",
+        "range": [
+          0,
+          102,
+          0
+        ],
+        "button_top": 190,
+        "button_bottom": 217,
+        "visible": false,
+        "focus": false
+      },
+      "focus": {
+        "dock": 150,
+        "viewport": 134,
+        "mode": "ScrollMode.ScrollPerItem",
+        "range": [
+          0,
+          102,
+          0
+        ],
+        "button_top": 190,
+        "button_bottom": 217,
+        "visible": false,
+        "focus": true
+      },
+      "scroll_bar_end": {
+        "dock": 150,
+        "viewport": 134,
+        "mode": "ScrollMode.ScrollPerItem",
+        "range": [
+          0,
+          102,
+          102
+        ],
+        "button_top": 88,
+        "button_bottom": 115,
+        "visible": true,
+        "focus": true
+      }
+    },
+    "corrected": {
+      "before": {
+        "dock": 150,
+        "viewport": 134,
+        "mode": "ScrollMode.ScrollPerPixel",
+        "range": [
+          0,
+          102,
+          0
+        ],
+        "button_top": 190,
+        "button_bottom": 217,
+        "visible": false,
+        "focus": false
+      },
+      "focus": {
+        "dock": 150,
+        "viewport": 134,
+        "mode": "ScrollMode.ScrollPerPixel",
+        "range": [
+          0,
+          102,
+          84
+        ],
+        "button_top": 106,
+        "button_bottom": 133,
+        "visible": true,
+        "focus": true
+      },
+      "scroll_bar_end": {
+        "dock": 150,
+        "viewport": 134,
+        "mode": "ScrollMode.ScrollPerPixel",
+        "range": [
+          0,
+          102,
+          102
+        ],
+        "button_top": 88,
+        "button_bottom": 115,
+        "visible": true,
+        "focus": true
+      }
+    }
+  },
+  "targeted_tests": {
+    "windows": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 11,
+      "junit": "build/qa-compact-history-ce09115/windows-history.xml",
+      "sha256": "1c71da74ca9ba60b17af31f3cb3780a9c27f0d677c15f76c7ac1bcab7b0cf781"
+    },
+    "linux": {
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "passed": 10,
+      "junit": "build/qa-compact-history-ce09115/linux-history.xml",
+      "sha256": "dbe98d54946726cf99afda50eb6fb005fa4d8d77b3431d97db33bd6266ce298f"
+    }
+  },
+  "package": {
+    "commit": "c140df9",
+    "files": 683,
+    "zip_sha256": "95af1251c7005ab1294d6b8d07a710ca30083126e3aaee3d1be42bc3280707e8",
+    "zip_bytes": 115523787,
+    "exe_sha256": "7fd023e6abb18aaaa66359223a7cbc81f198f2b9812b401ee3101502672ce3b5",
+    "manifest_sha256": "582f5eaf72b9f2fe4b07e0b52368a47f113c3bb8d54a3c8d22b4892a86852405"
+  },
+  "package_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "unrelated_baseline_observation": "The separate Linux offscreen 683 × 360 simulated work-area test already failed at 721 pixels width in ce09115. This history check does not alter the compact header."
+}
