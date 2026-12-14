@@ -1,0 +1,119 @@
+{
+  "case": "REG-XP-128",
+  "acceptance_case": "DEVICE-02, SMB variant",
+  "status": "passed",
+  "platform": "Windows 0.3.25rc13 x64, extracted GUI executable, isolated profile",
+  "commit": "512cb38802d3eb5f318d55f00460bf43f814c9ca",
+  "package": {
+    "commit": "512cb38",
+    "files": 683,
+    "zip_sha256": "ee7eeb34f3f54a900fb85ac34c69d84f4116635627f26fea2460bdf34d7645a1",
+    "zip_bytes": 115475425,
+    "exe_sha256": "28973f939b62b096fccb04280795e5110314f56ace514b79dd7bbdb9be16f5de",
+    "manifest_sha256": "ce0ac592e082c413c02fd929ce68fcb1b3dca20ba7f344db6b0c95be2a6d1087"
+  },
+  "expected": "Places and Connections safely disconnect a dedicated SMB mapping, refuse any busy share without changing the pane, and return the pane to the previous local folder on success.",
+  "baseline_a9eaf8f": "The Places context menu had no disconnect action.",
+  "observed": {
+    "places": "Opening the isolated mapping in the left pane worked. The context command requested confirmation, removed the mapping and Places entry, and put the pane back in the previous local fixture folder.",
+    "connections_busy": "Dateien auf der Freigabe sind noch geöffnet. Schließen und erneut versuchen. / Files on the share are still open. Close them and try again.",
+    "held_open_by": "Separate process with a real read handle to the file through R:",
+    "mapping_and_pane_retained_when_busy": true,
+    "connections_after_handle_closed": "Confirmation succeeded. R: disappeared from Windows and both app views. The left pane returned to the prior local fixture folder.",
+    "existing_mapping_z_unchanged": true,
+    "test_files_sha256_before_and_after": "9dfba91b0eb7108ffc502895b6a2ecba21450da04fdb372ac8b35113f44a2adf",
+    "remote_fixture_removed": true,
+    "test_windows_closed": true
+  },
+  "targeted_suites": {
+    "windows": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "file": "../../../build/qa-smb-native-disconnect/windows-targeted-512cb38.xml",
+      "sha256": "520c867fde0d07cca1359c4b9cce75a4b2dfafaabc887e9dd7c88ad5f6886bf6"
+    },
+    "linux": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "file": "../../../build/qa-smb-native-disconnect/linux-targeted-512cb38.xml",
+      "sha256": "ab98f7b4af65fcf17ce9daec62f6722995b303370c721650a79b20e50435592e"
+    }
+  },
+  "native_ui_and_os_receipts": [
+    {
+      "file": "../../../build/qa-smb-native-disconnect/baseline-menu.json",
+      "sha256": "127f004bb4defd992106d97426a207561a1dde3cfae382e45748fbc3c2967a15"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/current-menu-uia.json",
+      "sha256": "e6bc6963682debeec6c2cab02963e421b5e0c9f25f1e2a30a1a790c90af66d0a"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/places-after.json",
+      "sha256": "11aef97c9bd42ae9b305d19f8ac8d74f155ec1f6812f425de1af9fc9f5ff6674"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/holder-ready.json",
+      "sha256": "745e75b6ce475acea76619034e15c6362941ce19b4c86b0f9592d2e35879221b"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/busy-after.json",
+      "sha256": "4839882f381ea4e884c20564b10a720df9605795b62ce6d4fa53a28d9f3c34fb"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/busy-main.json",
+      "sha256": "475b1da3447a51d4f3c07bbab38ad6c1feb96a7cc95b58cbd90ae4e7bd9c9e6f"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/busy-mappings.json",
+      "sha256": "b7d7b64094dda08d4b43bdd4563c61ed5b32e97a05fb189c4f6a9aaddc731f36"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/holder-closed.json",
+      "sha256": "7a364c50cdf71fc2613459ef16ab40d34051bbecac6606c5c2424ae70b97df2a"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/released-after.json",
+      "sha256": "ba2803f45998f6ba8b14440309f03573938df481be6f066ec7ce6c6f97a2dd8f"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/released-main.json",
+      "sha256": "899407cf85d3c7c810cd2ec30b27fd2ac528e9f2f02c1d13497f3b7acec00082"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/released-mappings.json",
+      "sha256": "6813c3938e357e824ad3b5e78f47f3aec953818dbc5d2b32cbc6cf50033d45a4"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/cleanup.json",
+      "sha256": "384729dddf3d808293490d68026c82039b7b18a6c47040bad84277558c90d1f7"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/closed-windows.json",
+      "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+    }
+  ],
+  "local_screenshots": [
+    {
+      "file": "../../../build/qa-smb-native-disconnect/baseline-menu.png",
+      "sha256": "cd5aac5aa0ffe22ac43103bd78bd1048cb3b411a67c0c1a689feb3b75ba4c560"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/current-menu.png",
+      "sha256": "bdf2d13ca9a8ec12a47c89a2aaac34597a5bf6acd6c62c7b31046391b629806a"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/busy-after.png",
+      "sha256": "93147c35ed6c5dc2e035b1405b3de2193b31d2606e47886e37862a2f0ad5f468"
+    },
+    {
+      "file": "../../../build/qa-smb-native-disconnect/released-after.png",
+      "sha256": "6bf4906d9b4199a66f3d8221518f795fa95c42ddb15157ca17a3730b1999b0d8"
+    }
+  ],
+  "scope": "SMB network drive on the Windows host. Separate physical media and Windows guest variants retain their own status."
+}
