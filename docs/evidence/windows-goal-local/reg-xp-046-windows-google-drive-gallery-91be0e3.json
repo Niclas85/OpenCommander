@@ -1,0 +1,200 @@
+{
+  "case": "REG-XP-046",
+  "product_commit": "91be0e3",
+  "exe_sha256": "e26a7f3d3014930249e1f73dff8f9508b8d39bc88b4fdf005d44dcaf912f303d",
+  "provider": "Google Drive",
+  "actual_40_gallery_sha256": {
+    "QA-07.png": "706b3cf7c445bb9fb22f853791be9fd63762d3fca9c522c051a3c6fdcbbc2a94",
+    "QA-09.png": "b6226f6eeec92f23e58811a1844e7fcf4ee1f2649f46daf2d0e7fba4beaee727",
+    "QA-25.png": "793b32ff171def93ce2ae166c20c177423580612a0d76163b3df885be8e78cef",
+    "QA-28.png": "367f4ef061024d4f2185d3463c8749abb5973ee64fa5c7af6082d3340f874e6c",
+    "QA-12.png": "a922361b629c7f8f049796b8e0a392877f633a78b1c053b9c39951bd190e6472",
+    "QA-22.png": "bf0dc85c5e6c471e38326e5f96320e83b8ac79781730fc6aa84bfab57311bec6",
+    "QA-19.png": "9ba1be7211d235453f1ded83084be5c63d8649467706cd6cdbe7b5cff6ff8461",
+    "QA-01.png": "b14b94c8e570de5267bd39f36e8d8be5fc1c3da0a8c824e456c0f74823be7ba9",
+    "QA-13.png": "99396bf72476126b7a1530cac3fa134729692ef3bda9992e7fa4cb67a6321e59",
+    "QA-14.png": "c2c5bd9a6c47fc5d03d1a636deaab65a47726a41d602f8c53c71e9a52695a69b",
+    "QA-03.png": "40d0ab7bc61a76cb1b8d2154d39168e169a68508d9b4b3df197872431eb746c2",
+    "QA-02.png": "1369b1f77510894b3b0002b28c0748226b621d49ecadd39a65c8b51db1eb9781",
+    "QA-35.png": "1a15022f79dff7b410cae7fadf2cf0f48a9ddd8976cbe5722af4e8fb7635be8e",
+    "QA-05.png": "65f4e8d35100c1627a631bc1c2e14109fbd3c3ec3ab528fb1b1aed7217ac5637",
+    "QA-08.png": "b60527ebaa673611241c96753a353e5958e0c372baf01426d43529ef11370d8a",
+    "QA-36.png": "1728a24e21d262a1f9714c66370baeed50bdd8ac913c7526fe58a1917c832543",
+    "QA-30.png": "834ce7e031f8e94f870cb7d1e467bc8c5216aa1d4a9561d547486a7aa58a0566",
+    "QA-33.png": "9ad27c6b263f87016fa2f8d99a3a855c2990b38635ba4e26b3f3f3c208e15cef",
+    "QA-11.png": "f578de551385e1a5dec7e035c920ce14fa31bf80b44747028320f8b052f0695f",
+    "QA-29.png": "3bbbfbf25c69d2d43e582473e76ef728b8fecc4f78df0f4b6b0eafaa7c34bfb5",
+    "QA-26.png": "9ce3bf8346e0a098fbd7fcbff901edcea39fea0827f79eb04ef0b2181bb2a9b9",
+    "QA-24.png": "8cd541d52fc3e782871872c029dd4d2ced92d09af36969bb05f5367ee0403124",
+    "QA-38.png": "6e7d8c8c629582f021f4b9991bb8307f1b664856e4b96eb98287abe2bc7150a3",
+    "QA-15.png": "f212a4e8824e91cfae3688a2742e92e1c3347c603105a5e42a23dde18f34b90a",
+    "QA-06.png": "7ee0f39c1d42c904a6ffd613653840bae0c3be7f47a0336632e12390ece86c16",
+    "QA-32.png": "370e106eaf15383fd58baa95704283fdf8f0096072b4596c587638ef1bb26432",
+    "QA-10.png": "fa59d3cca8fba6a12bbbc99db29fb95f5c193c8dac10975abf287f75ad8334ef",
+    "QA-17.png": "d873ad4fce07fe64be54830a2c12786cb6d30dc6741d3c1a9bd93ae7bbfcc16f",
+    "QA-20.png": "a9b339fbc4954f79168dd5254a28e232731bf107cf5da6864f60ef46468bdd83",
+    "QA-18.png": "31da841b1b3a5fad2a4e9067c14272ff67f45047225aa1ed4248ce992da7a45e",
+    "QA-31.png": "66d75516a561507755b99fb84959aaef49f25e874594f9c2d25f1df1be5f90b7",
+    "QA-39.png": "19a61664e9f3501833b65d28c61bb2e70a93f5c50f25530862d468bdb52b0021",
+    "QA-00.png": "540370851c8aff8a002860694238510b59012d0c0daaa5013f90cfb38051a8c6",
+    "QA-37.png": "6dcc8e761cbbef436cc5638ba074a7f0e5965bc9965a1c1cf7fb09d2bb54e372",
+    "QA-34.png": "5a38e2a37ff4e87ba29751bf9688f44a79e670015c443efe717aa7e584cb0011",
+    "QA-21.png": "375e97b2ea90e862626060ce8feba6edf72957cce56e35e6920c1e62f5cacf3c",
+    "QA-23.png": "9f67ecc3ae7f219a755f8ab1a9db3f7d5428fc15e5c78be64d9e37783d2fc154",
+    "QA-27.png": "12fb393ac18d80c6f6190c5d1cb188b12fd81a665af81e84ca4e12ea06860347",
+    "QA-04.png": "9b82a09f216bff11bf207da711702bfc8b17f5d2f0a303852ebdf233f6cb3109",
+    "QA-16.png": "1da41ff25252a2569b7eca67ad522451d82a388bed4ae4e73ce722b58e685cb9"
+  },
+  "individual_control_sha256": "d42463d55ee637f49a57d20f57a4b60aa650948c0d5eb906b62af384dd66546a",
+  "provider_ids_sizes_and_revisions_verified": true,
+  "only_replaced_content_read_again": true,
+  "read_delta": 12,
+  "four_reopened_cache_hits": [
+    "QA-00.png",
+    "QA-01.png",
+    "QA-38.png",
+    "QA-39.png"
+  ],
+  "screenshot_pixels_after_refresh": {
+    "measured": {
+      "QA-00.png": {
+        "expected": "#a13cd4",
+        "observed": "#a13cd4",
+        "matching_sample_points": 9
+      },
+      "QA-01.png": {
+        "expected": "#c3992e",
+        "observed": "#c3992e",
+        "matching_sample_points": 9
+      }
+    },
+    "verified": [
+      "QA-00.png",
+      "QA-01.png"
+    ],
+    "snapshot_has_expected_pixels": true,
+    "seconds_waited": 2.266,
+    "bounded_wait_seconds": 45
+  },
+  "replace_details": {
+    "file": "QA-00.png",
+    "color": "#a13cd4",
+    "sha256": "540370851c8aff8a002860694238510b59012d0c0daaa5013f90cfb38051a8c6",
+    "original_metadata": {
+      "id_sha256": "6f1fd89eef6e02269d21df2efd08e32bd7efed94e51e639ec3af9be7e0deb64f",
+      "size": 4096,
+      "modtime": "2025-01-01T00:00:00.000Z",
+      "provider_hash": "ea9a4898acd45d46a56722683e1a705c"
+    },
+    "new_metadata": {
+      "id_sha256": "6f1fd89eef6e02269d21df2efd08e32bd7efed94e51e639ec3af9be7e0deb64f",
+      "size": 4096,
+      "modtime": "2025-01-01T00:00:00.000Z",
+      "provider_hash": "b49699298c62de4d422d3cd37b55bbeb"
+    },
+    "all_other_provider_metadata_unchanged": true
+  },
+  "test_windows_closed": true,
+  "cleaned": true,
+  "partial_bulk_cleanup": false,
+  "remaining_test_files_removed": 0,
+  "result": "passed",
+  "rendered_image_count": 40,
+  "separate_control_count": 1,
+  "maximum_observed_row_sample_wait_seconds": 4.109,
+  "bounded_row_sample_wait_seconds": 45,
+  "frame_checks": [
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-0-pixels.json",
+      "sha256": "20245a6022caaf0b914342248e169dda97a5157184220d80d8f522d1735cfb63"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-1-pixels.json",
+      "sha256": "1253bf4f03a92957646e07bf4e8cfdb2ca05173371aa5c2e81cf8ee3d77e5f69"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-2-pixels.json",
+      "sha256": "3a5b50339ffeb68ae8c78c455791864af851846146624295adc89f7abeeb5a1b"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-3-pixels.json",
+      "sha256": "dc8f76ca1406bc68d0e0ec1bb37aac12fdc20445d52c7a21beb88d798d4597d7"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-4-pixels.json",
+      "sha256": "3db7fd231846ab1b594b207ab0c00f1c9d05586a18ea85fcaf8e43420b6c0de9"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-5-pixels.json",
+      "sha256": "c0fac416b15383bd3895f4f3edd548085162d5dd3b1688c799798de7bc5b7f6c"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-6-pixels.json",
+      "sha256": "54e9cfcd1be8c5e1934b515ee6c5b6b42c370aad8396e737de1069da1680a300"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-7-pixels.json",
+      "sha256": "1258c578a2bbb0ea2376736a1abfe61bce0e04cbefcaff72d2b2e226d43b492e"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-8-pixels.json",
+      "sha256": "c2d43ca6420518837b71913685db7da991d3c7313837c825e46c8ab113daf4ed"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-9-pixels.json",
+      "sha256": "3b4f85069de9d5231d297e2bb8729f1966850ffef9406a267cae8cb9d3b8fe4b"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-10-pixels.json",
+      "sha256": "cc596c6cfa616c98603e55fbe9e5fe1bec74625fac0999a9d2d920c2633bf33e"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-11-pixels.json",
+      "sha256": "ed29d36516480d5ac4666c3de0bd51181622b091c13fb5e25d7d73264b06a973"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-12-pixels.json",
+      "sha256": "4b0c769a856695400e9e378602c141323d9822ec20bf35090a4f1fb5980a818a"
+    }
+  ],
+  "vfs_read_counters": [
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-before-reopen-ops.json",
+      "sha256": "aba0f286b6da1702231e6449a6637f3358d1afba21f61ef3976825d107f2f7c7"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-after-reopen-ops.json",
+      "sha256": "aba0f286b6da1702231e6449a6637f3358d1afba21f61ef3976825d107f2f7c7"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-after-replacement-ops.json",
+      "sha256": "17ca3fb36c9de0b247f1862c5413c97b6884dab0b6d0ce8d42f3be57b6bf0848"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-0.png",
+      "sha256": "997a68ba1ffda8af27182b892b1fdc64222d9a2cfe520bb61a51660fb3b2cdc8"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-gallery-12.png",
+      "sha256": "b6472cc8a3cf5f23817e851a072ff763b571d84be3b8932ff84a65b71f36b6a1"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-empty.png",
+      "sha256": "f53ba42bc71c072f98cf81ea4faeae3e2bbf1af4ad5554d0f81b189018a7fcd4"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-reopened-top.png",
+      "sha256": "675255b71becb2ed4750e551abadaa578ed45f49cf9690dca0aebc6e30c15261"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-reopened-bottom.png",
+      "sha256": "ccfd07b0d4410f88fe6b8ed24a30a683b392feaeddc214fa44ef26f82d54afe7"
+    },
+    {
+      "path": "build/qa-drive-gallery-91be0e3/drive-replaced.png",
+      "sha256": "3707535535f4b8c07cfc6e280a14b4bb33b00e1ef5961916fcdf019128d8f3ab"
+    }
+  ]
+}
