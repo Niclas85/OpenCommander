@@ -1,0 +1,69 @@
+{
+  "cases": [
+    "PROP-08",
+    "REG-XP-070"
+  ],
+  "package_commit": "35e7089",
+  "package_sha256": "feb10d12c2d9a762b848b38fadec5208670b176c07cc7d1964ecdced9b76f9bd",
+  "prior_observation": "Finishing writes / upload · 99% · 1.0 KiB / 1.0 KiB · 0 / 1 files\nTotal active time 4 s · 0 B/s\nQA XP070.txt\nCloud storage is full. Free some space and try again.",
+  "prior_evidence": "reg-xp-070-windows-dropbox-upload-errors-e6ad95b.json",
+  "scope": "Windows packaged F5 with a scoped test adapter returning controlled HTTP 507 and 403. History was reopened in the unmodified package.",
+  "qt_ui_regression_tests": {
+    "Windows passed": 12,
+    "Ubuntu passed": 7
+  },
+  "variants": {
+    "507": {
+      "case": "REG-XP-070",
+      "code": 507,
+      "language": "en",
+      "dark": false,
+      "package_exe_sha256": "6d812de8f68d34d458aa1fd357e255ac5a3dd2c9ecf75a780a4505ed3fdfcdd5",
+      "adapter_exe_sha256": "2a134408be5dab7a643d27c22add948da4cd23a7ca1c6eab87971cf4cb5623a1",
+      "diagnostic_from_queue": "Cloud-Speicher voll. Speicherplatz freigeben und erneut versuchen. / Cloud storage is full. Free some space and try again.",
+      "detail_header": "Stopped – error · details below · 99% · 1.0 KiB / 1.0 KiB · 0 / 1 files",
+      "unmodified_package_history_reopened": true,
+      "exact_source_and_target": true,
+      "observed_error": "Stopped – error · details below · 99% · 1.0 KiB / 1.0 KiB · 0 / 1 files\nTotal active time 4 s · 0 B/s\nQA XP070.txt\nCloud storage is full. Free some space and try again.",
+      "provider_detail_hidden": true,
+      "source_sha256": "0635856f1b65c6d8be030c7cc8133290a37efb3b796d7c36b892ba6268103f54",
+      "no_final_target": true,
+      "no_success_history": true,
+      "undo_disabled": true,
+      "control_unchanged": true,
+      "restorable_blocked_job": true,
+      "test_window_closed": true,
+      "own_remote_folder_removed": true,
+      "screenshots": {
+        "transfer": "prop-08-windows-stopped-upload-details-35e7089-507-transfer.png",
+        "history": "prop-08-windows-stopped-upload-details-35e7089-507-history.png"
+      }
+    },
+    "403": {
+      "case": "REG-XP-070",
+      "code": 403,
+      "language": "de",
+      "dark": true,
+      "package_exe_sha256": "6d812de8f68d34d458aa1fd357e255ac5a3dd2c9ecf75a780a4505ed3fdfcdd5",
+      "adapter_exe_sha256": "2a134408be5dab7a643d27c22add948da4cd23a7ca1c6eab87971cf4cb5623a1",
+      "diagnostic_from_queue": "Cloud-Zugriff verweigert. Freigabe und Berechtigungen prüfen. / Cloud access denied",
+      "detail_header": "Angehalten – Fehler · Details unten · 0% · 0 B / 1.0 KiB · 0 / 1 Dateien",
+      "unmodified_package_history_reopened": true,
+      "exact_source_and_target": true,
+      "observed_error": "Angehalten – Fehler · Details unten · 0% · 0 B / 1.0 KiB · 0 / 1 Dateien\nZeit insgesamt (aktiv) 3 s · 0 B/s\nQA XP070.txt\nCloud-Zugriff verweigert. Freigabe und Berechtigungen prüfen.",
+      "provider_detail_hidden": true,
+      "source_sha256": "0635856f1b65c6d8be030c7cc8133290a37efb3b796d7c36b892ba6268103f54",
+      "no_final_target": true,
+      "no_success_history": true,
+      "undo_disabled": true,
+      "control_unchanged": true,
+      "restorable_blocked_job": true,
+      "test_window_closed": true,
+      "own_remote_folder_removed": true,
+      "screenshots": {
+        "transfer": "prop-08-windows-stopped-upload-details-35e7089-403-transfer.png",
+        "history": "prop-08-windows-stopped-upload-details-35e7089-403-history.png"
+      }
+    }
+  }
+}
