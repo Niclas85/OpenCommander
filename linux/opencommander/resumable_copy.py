@@ -1689,20 +1689,60 @@ def confirm_cancelled_cloud_publication(engine, job, proof):
     return {'recovered_provider_move': True, 'retained_copy': True}
 
 
+def discard_cloud_staging(engine, job, stage, cancel):
+    from .cloud_binding import require_profile_generation
+    from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+    from .external_cloud import profile_at_path
+    from .windows_mounts import settle
+
+    main = _drive_history_main(engine)
+    location = profile_at_path(main, stage, {'drive', 'dropbox'})
+    required = next((item for item in job['profiles'] if stage.is_relative_to(Path(item['root']))), None)
+    if (location is None or required is None or location[0].get('external')
+            or location[0]['id'] != required['id']
+            or location[0].get('remote_directory', '') != required.get('remote_directory', '')):
+        raise SafetyError('Ursprünglichen Online-Ort für Bereinigung verbinden / Reconnect the original cloud destination to clean up')
+    require_profile_generation(main, location[0], required, for_transfer=True)
+    receipt = mounted_move_file_receipt(main, stage, cancel, directory=True)
+    if receipt is None:
+        return  # The provider confirmed that the private directory is already gone.
+    settle(stage)
+    if not exists(stage) or is_link(stage):
+        raise SafetyError('Zwischenordner noch nicht sichtbar. Bereinigung fortsetzen. / '
+                          'Staging folder is not yet visible. Continue cleanup.')
+    if mounted_move_file_receipt(main, stage, cancel, identity=receipt['identity'], directory=True) != receipt:
+        raise SafetyError('Cloud-Zwischenordner geändert / Cloud staging folder changed')
+    shutil.rmtree(native_path(stage))
+    if mounted_move_file_receipt(main, stage, cancel, identity=receipt['identity'], directory=True) is not None:
+        raise SafetyError('Cloud-Bereinigung noch nicht bestätigt / Cloud cleanup has not been confirmed')
+
+
 def discard(engine, identifier, *, cancel=None):
     job = engine.transfers.get(identifier)
     if job is None:
         return
+    from .cloud_listing import CloudError
+    from .provider_mounts import rclone_mount
+
+    directory = Path(job['directory'])
+    cloud_staging = (cloud_copy_directory(job, directory) and rclone_mount(directory) is not None
+                     and any(root.get('staging') and root['status'] == 'copying' for root in job.get('roots') or ()))
     try:
         check_dropbox_destination(engine, job, cancel=cancel)
-        return _discard(engine, job)
+        if cloud_staging:
+            job.setdefault('discard_pending', 'cloud-staging')
+            engine.transfers.save(job)
+        return _discard(engine, job, cancel=cancel)
     except Exception as error:
+        if cloud_staging and isinstance(error, CloudError) and error.retryable:
+            # An unavailable provider is different from a proven replacement folder.
+            job.setdefault('discard_pending', 'cloud-staging')
         job.update(status='blocked', error=str(error))
         engine.transfers.save(job)
         raise
 
 
-def _discard(engine, job):
+def _discard(engine, job, *, cancel=None):
     completed = completed_provider_move(engine, job)
     if completed is not None:
         return confirm_completed_provider_move(engine, job, completed)
@@ -1726,7 +1766,7 @@ def _discard(engine, job):
         if any(guard['path'] == job['directory'] and legacy_mapped_share(guard) for guard in job['guards']):
             raise SafetyError(unbound_smb_message(job['directory']))
         if not destination_mount_matches(job):
-            job['discard_pending'] = 'mount'
+            job.setdefault('discard_pending', 'mount')
             raise SafetyError('Ziellaufwerk zum Entfernen des Zwischenstands verbinden / Reconnect destination to discard partial copy')
         check_destination_identity(job)
     for root in job.get('roots') or []:
@@ -1753,7 +1793,9 @@ def _discard(engine, job):
             raise SafetyError('Verschobene Daten sind am Ziel; Quellbereinigung bleibt gespeichert. Fortsetzen zum Abschließen. / Move cleanup saved; resume to finish')
         if exists(stage / 'previous'):
             continue
-        if exists(stage):
+        if job.get('discard_pending') == 'cloud-staging' and root['status'] == 'copying':
+            discard_cloud_staging(engine, job, stage, engine.cancel if cancel is None else cancel)
+        elif exists(stage):
             shutil.rmtree(native_path(stage))
     stage = (archive_staging(engine, job, allow_missing=True)
              or drive_export_staging(engine, job, allow_missing=True))

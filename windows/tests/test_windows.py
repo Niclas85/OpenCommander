@@ -2901,3 +2901,55 @@ def test_legacy_cloud_mkdir_retry_preserves_only_unconfirmed_branch(tmp_path, mo
     assert engine.transfers.file(job['id'], 0, 'A.bin') == first_checkpoint
     assert first.read_bytes() == b'already confirmed'
     assert not resumable_copy.interrupted_cloud_mkdir(engine.transfers, job)
+
+
+def test_offline_cloud_cancellation_retains_cleanup_until_provider_is_verified(tmp_path, monkeypatch):
+    from opencommander import cloud_binding, cloud_trash, external_cloud, provider_mounts, resumable_copy
+    from opencommander.operations import FileEngine, SafetyError
+
+    directory = tmp_path / 'destination'
+    stage = directory / '.OpenCommanderTransfer-test'
+    stage.mkdir(parents=True)
+    (stage / 'payload').write_bytes(b'saved partial data')
+    sentinel = directory / 'Sentinel.txt'
+    sentinel.write_bytes(b'unrelated destination content')
+    source = tmp_path / 'source.bin'
+    source.write_bytes(b'untouched source')
+    worker = FileEngine(tmp_path / 'state')
+    profile = dict(kind='dropbox', id='oc_original', root=str(directory), remote_directory='')
+    job = dict(id='job', directory=str(directory), profiles=[profile], guards=[],
+               roots=[dict(status='copying', staging=str(stage))])
+    worker.transfers.save(job)
+    online = False
+    account = profile
+    monkeypatch.setattr(cloud_trash, '_drive_history_main', lambda engine: object())
+    monkeypatch.setattr(external_cloud, 'profile_at_path', lambda *args: (account, stage.name))
+    monkeypatch.setattr(cloud_binding, 'require_profile_generation', lambda *args, **kwargs: None)
+    monkeypatch.setattr(resumable_copy, 'destination_mount_matches', lambda saved: True)
+    monkeypatch.setattr(provider_mounts, 'rclone_mount', lambda path: (directory, str(directory)))
+
+    def receipt(main, path, cancel, **kwargs):
+        assert path == stage and not cancel.is_set()
+        assert worker.transfers.get('job')['discard_pending'] == 'cloud-staging'
+        if not online:
+            raise RuntimeError('Provider temporarily disconnected')
+        return dict(identity='original account', version=['stored-stage-id', True]) if path.exists() else None
+
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt', receipt)
+    with pytest.raises(RuntimeError, match='Provider temporarily disconnected'):
+        resumable_copy.discard(worker, 'job')
+    saved = worker.transfers.get('job')
+    assert saved['status'] == 'blocked' and resumable_copy.has_pending_discard(saved)
+    assert stage.is_dir() and not worker.history
+
+    online = True
+    account = dict(profile, id='oc_replacement')
+    with pytest.raises(SafetyError, match='Reconnect the original cloud destination'):
+        resumable_copy.discard(worker, 'job')
+    assert stage.is_dir() and resumable_copy.has_pending_discard(worker.transfers.get('job'))
+
+    account = profile
+    resumable_copy.discard(worker, 'job')
+    assert worker.transfers.get('job') is None and not stage.exists() and not worker.history
+    assert sentinel.read_bytes() == b'unrelated destination content'
+    assert source.read_bytes() == b'untouched source'
