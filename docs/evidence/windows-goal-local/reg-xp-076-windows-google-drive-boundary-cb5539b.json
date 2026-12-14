@@ -1,0 +1,90 @@
+{
+  "case": "REG-XP-076",
+  "result": "passed",
+  "provider": "Google Drive",
+  "product_commit": "cb5539b",
+  "exe_sha256": "e873b17710b0aec406052c0d853bbb7c8800e6d621d032119d20e9be3aaab3fb",
+  "files": {
+    "01-control.png": {
+      "identity_sha256": "79eef9806e0f660fb8eabb1646f4e293dff8d78318a93a5bb2bf4c51d5247161",
+      "size": 1529,
+      "provider_md5": "a1014aace65a46938a45ccb52b951531"
+    },
+    "02-at-limit.png": {
+      "identity_sha256": "16df309b7c081585dfa2c26cd812c20ec0f89a35c8e2fca8fff7ce0fcea10398",
+      "size": 33554432,
+      "provider_md5": "05c7403010c3c3a1d23eaae0c2f07622"
+    },
+    "03-over-limit.png": {
+      "identity_sha256": "eb0e47c04485248fd9222db1f8c36bcb7ae57fa43b198408e8373739447094df",
+      "size": 33554433,
+      "provider_md5": "2d8439d03ddee00ed3eb1dc1a72c9507"
+    }
+  },
+  "provider_sha256_agrees_with_fixture": {
+    "01-control.png": "79a8b1f04061b4c4800efc5f91784c83dc946f6559beb9eb81869a874321a793",
+    "02-at-limit.png": "a5651c00317f6c45f0c007fb4f6b29902a6457f9311f76cd3788116a51f173be",
+    "03-over-limit.png": "d10ad8f7d99f9485ddd2729e8e8b711ec0cd61d36c0163dfb790cd889306a153"
+  },
+  "background": {
+    "mode": "background",
+    "window_title": "OpenCommander \u00b7 Windows 0.3.25rc13",
+    "sRGB_icon_samples": {
+      "control": 748,
+      "exact_limit": 748,
+      "oversize": 0
+    },
+    "vfs_operation_counts": {
+      "01-control.png": {
+        "OpenFile": 2,
+        "Read": 12,
+        "Release": 3
+      },
+      "02-at-limit.png": {
+        "OpenFile": 2,
+        "Read": 121,
+        "Release": 3
+      },
+      "03-over-limit.png": {}
+    }
+  },
+  "foreground": {
+    "mode": "foreground",
+    "window_title": "03-over-limit.png",
+    "hwnd": 30283708,
+    "center_pixel_srgb": "#284fba",
+    "vfs_operation_counts": {
+      "01-control.png": {
+        "OpenFile": 4,
+        "Read": 24,
+        "Release": 6
+      },
+      "02-at-limit.png": {
+        "OpenFile": 4,
+        "Read": 243,
+        "Release": 6
+      },
+      "03-over-limit.png": {
+        "OpenFile": 4,
+        "Read": 164,
+        "Release": 6
+      }
+    }
+  },
+  "provider_identity_and_metadata_unchanged": true,
+  "source_config_unchanged": true,
+  "download_temp_cleaned": true,
+  "test_windows_closed": true,
+  "owned_test_data_and_credential_copy_removed": true,
+  "screenshots": [
+    {
+      "path": "build/qa-drive-thumbnail-cb5539b/background.png",
+      "sha256": "0a5d62232766bbbf61865f79511cc694626c84e0edcfd0d0bd3dfacf6dfc7ac8"
+    },
+    {
+      "path": "build/qa-drive-thumbnail-cb5539b/foreground.png",
+      "sha256": "662806fa30a14ad50ad8c11afc7f2b0acc38a00e2940f15a3aab6716cfdefbf5"
+    }
+  ],
+  "test_method": "Actual portable Windows executable and the mounted Google Drive location with private WinFsp debug counters. Only filtered operation counts are retained."
+}

@@ -1,0 +1,84 @@
+{
+  "start_commit": "b4678f3",
+  "passed": 1074,
+  "failed": 0,
+  "skipped": 14,
+  "limitation": "This run started from the worktree at b4678f3. The next media correction was edited in the same worktree while it was running. Its successor runs from an archive of one commit.",
+  "elapsed_s": 953.63,
+  "junit": {
+    "path": "build/qa-history-paths-b4678f3/windows-canonical-b4678f3.xml",
+    "sha256": "976727df16d431c3188e22a51b07ba0c82cc82ada2b278242ca1c5dff8420c80"
+  },
+  "log": {
+    "path": "build/qa-history-paths-b4678f3/windows-canonical-b4678f3.log",
+    "sha256": "0b46ada8131126d04f7e55d3ad7651ea85c153ab4c9e7afb9f095f4e2e087519"
+  },
+  "offscreen_skips": [
+    {
+      "name": "test_gvfs_provider_detection_limits_rename_to_same_share",
+      "reason": "Linux GVFS mountinfo fixture"
+    },
+    {
+      "name": "test_symlinks_are_preserved_not_traversed",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "name": "test_dangling_symlink_is_a_conflict",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "name": "test_transfer_reports_nested_file_and_byte_totals",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "name": "test_completed_files_in_folder_are_verified_not_recopied",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "name": "test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "name": "test_keyring_payload_not_in_command",
+      "reason": "Linux Secret Service subprocess; native Windows credentials tested separately"
+    },
+    {
+      "name": "test_windows_main_window_refits_when_work_area_shrinks[1-resolution0]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "name": "test_windows_main_window_refits_when_work_area_shrinks[1-resolution1]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "name": "test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution0]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "name": "test_windows_main_window_refits_when_work_area_shrinks[1.5-resolution1]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "name": "test_windows_main_window_refits_when_work_area_shrinks[2-resolution0]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "name": "test_windows_main_window_refits_when_work_area_shrinks[2-resolution1]",
+      "reason": "Requires Qt with native Windows window frames"
+    },
+    {
+      "name": "test_pending_full_cache_upload_survives_runtime_upgrade",
+      "reason": "Windows compatibility test requires a previous rclone binary"
+    }
+  ],
+  "successor_source": {
+    "commit": "cb5539b",
+    "source_archive_sha256": "fc67ba3cc1c3d095c2753eb6c5a488b0915b8341103ad7b39ed50eec68e7b323",
+    "repo_paths_extracted": 972,
+    "packaged_rclone_sha256": "41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4"
+  },
+  "successor_source_record": {
+    "path": "build/qa-media-size-cb5539b/canonical-source-proof.json",
+    "sha256": "321381e07227f5d7a1c64608d2116365fc847d6c906025d409da217a46f55c02"
+  }
+}
