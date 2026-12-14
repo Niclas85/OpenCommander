@@ -1,0 +1,43 @@
+{
+  "commit": "7ddfc34",
+  "case": "REG-NTFS-01",
+  "exe_sha256": "d1b75675a87e2a001e367a4d78e427491f9296abdac201f59d2075e5af9293bd",
+  "open": {
+    "pid": 23384
+  },
+  "first_copied": {
+    "sha256": "e6730247a683c1dc956244cb53575d920bab413e2a859f7dd894a2089fbe54ea"
+  },
+  "first_restored": {
+    "sha256": "52cd908327f2312f49dd5367a14fdc8709933458a4188f7f799b5ba87a46eb7c",
+    "original_file_id_restored": true
+  },
+  "target_modified_outside_app": {
+    "same_size": true,
+    "same_file_id": true,
+    "same_modification_time": true,
+    "sha256": "4412ec188d928d36f9cb4cecb446ba9caaeec239e1a567fdaed06277b29cade0"
+  },
+  "undo_conflict_persisted": {
+    "code": "destination_changed",
+    "same_history_id": true,
+    "source_sha256": "e6730247a683c1dc956244cb53575d920bab413e2a859f7dd894a2089fbe54ea",
+    "target_sha256": "4412ec188d928d36f9cb4cecb446ba9caaeec239e1a567fdaed06277b29cade0"
+  },
+  "restart": {
+    "pid": 81180
+  },
+  "verified": {
+    "newer_target_unchanged": true,
+    "saved_history_id": "9702326e7d9049f587dadbd94feda571",
+    "sources_unchanged": true,
+    "control_sha256": "5bcf7319130a18a0f630e8a4a38e826521a5133786fea10d01f50b772ea28f30",
+    "test_windows_closed": true
+  },
+  "package_zip_sha256": "e16f791f77b9b5ce09f5f884813a88cefc30fca9437009c76820b3ce9f3b1016",
+  "native_actions": "F5, Replace on both files, Ctrl+Z on both operations, then History and Ctrl+Z after app restart",
+  "visible_conflict": "Undo stopped. The destination changed or could not be verified.",
+  "visible_history_after_restart": "1 entry · Undo stopped",
+  "status": "Teilbelegt",
+  "remaining": "Native NTFS/exFAT test volumes, controlled source/destination removal, replacement volume at original path, and process interruption in a Windows test guest."
+}
