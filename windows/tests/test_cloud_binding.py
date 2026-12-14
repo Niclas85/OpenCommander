@@ -92,6 +92,41 @@ def test_list_blocks_unknown_account_before_provider_request(place, monkeypatch)
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize(('provider', 'hash_type', 'hash_key'), [
+    ('dropbox', 'dropbox', 'dropbox'),
+    ('drive', 'md5', 'MD5'),
+])
+def test_windows_cloud_thumbnail_cache_detects_same_timestamp_replacement(tmp_path, monkeypatch,
+                                                                        provider, hash_type, hash_key):
+    from types import SimpleNamespace
+    from opencommander.media import ThumbnailCache
+
+    state = tmp_path / 'state'
+    profile = dict(id='oc_fixture', kind=provider, name='Fixture')
+    window = SimpleNamespace(state_dir=state, online_profiles=[profile])
+    directory = online_ui.mount_path(state, profile['id'])
+    monkeypatch.setattr(online_ui.rclone_runtime, 'binary', lambda: 'fixture')
+    listing = [
+        dict(Name=name, ID=name, IsDir=False, Size=4096, ModTime='2025-01-01T00:00:00Z',
+             Hashes={hash_key: content_hash})
+        for name, content_hash in (('changed.png', 'abc123'), ('stable.png', 'def456'))
+    ]
+
+    def provider_read(_manager, _key, command, *_args, **_options):
+        hash_option = command.index('--hash-type')
+        assert command[hash_option + 1] == hash_type
+        return cloud_listing.CloudRows(listing)
+
+    monkeypatch.setattr(cloud_listing.CloudListings, 'read', provider_read)
+    original, stable = online_ui.list_cloud(window, profile, directory, threading.Event())
+    listing[0]['Hashes'] = {hash_key: '987654'}
+    changed, unchanged = online_ui.list_cloud(window, profile, directory, threading.Event())
+
+    assert original.provider_version == changed.provider_version
+    assert ThumbnailCache.key(original) != ThumbnailCache.key(changed)
+    assert ThumbnailCache.key(stable) == ThumbnailCache.key(unchanged)
+
+
 def test_window_confirms_changed_account_only_after_user_accepts(place, monkeypatch):
     from time import monotonic
 

@@ -275,8 +275,14 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     command = [binary, '--config', str(config_path),
                'lsjson', remote, '--no-mimetype', '--contimeout', '5s', '--timeout', '10s',
                '--retries', '1', '--low-level-retries', '1']
-    if os.name == 'nt' and profile['kind'] in ('drive', 'iclouddrive') and not profile.get('external'):
-        command.append('--metadata')
+    thumbnail_hash_type = None
+    if os.name == 'nt' and not profile.get('external'):
+        if profile['kind'] in ('drive', 'iclouddrive'):
+            command.append('--metadata')
+        # These backends include the content hash in the listing metadata.
+        thumbnail_hash_type = {'drive': 'md5', 'dropbox': 'dropbox'}.get(profile['kind'])
+        if thumbnail_hash_type:
+            command.extend(('--hash-type', thumbnail_hash_type))
     from .cloud_listing import CloudListings, CloudRows
     # One cache per window/profile session; no credentials or listings on disk.
     main.__dict__.setdefault('cloud_listings', CloudListings())
@@ -313,8 +319,15 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
         except (ValueError, OverflowError, AttributeError):
             modified = 0
         provider_id = row.get('ID')
-        result.append(Entry(name, Path(directory) / name, row['IsDir'], max(0, row.get('Size', 0)), modified,
-                            provider_id=provider_id if isinstance(provider_id, str) else '', provider_version=provider_version(row, kind=profile['kind'])))
+        entry = Entry(name, Path(directory) / name, row['IsDir'], max(0, row.get('Size', 0)), modified,
+                      provider_id=provider_id if isinstance(provider_id, str) else '',
+                      provider_version=provider_version(row, kind=profile['kind']))
+        hashes = row.get('Hashes')
+        if thumbnail_hash_type and not entry.directory and isinstance(hashes, dict):
+            content_hash = next((value for key, value in hashes.items() if key.casefold() == thumbnail_hash_type), '')
+            if isinstance(content_hash, str) and content_hash:
+                entry.thumbnail_version = (entry.provider_id, content_hash.casefold())
+        result.append(entry)
     return CloudRows(result, rows.warning, expires_at=rows.expires_at)
 
 
