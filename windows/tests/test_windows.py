@@ -2794,3 +2794,58 @@ def test_retains_interrupted_dropbox_upload_by_identity(tmp_path, monkeypatch, r
     saved['complete'] = True
     engine.transfers.checkpoint(job['id'], 0, 'file.bin', saved)
     assert not resumable_copy.interrupted_dropbox_staging(engine.transfers, job)
+
+
+def test_cloud_mkdir_retry_does_not_reuse_unconfirmed_name(tmp_path, monkeypatch):
+    from opencommander import cloud_trash, resumable_copy
+    from opencommander.operations import FileEngine, SafetyError
+    from opencommander.platform_support import native_path
+
+    destination = native_path(tmp_path / 'destination')
+    destination.mkdir()
+    staging = destination / '.OpenCommanderTransfer-test'
+    staging.mkdir()
+    target = staging / 'Leer'
+    old_name = '.OpenCommanderMkdir-' + 'f' * 32
+    lost = destination / old_name
+    lost.mkdir()
+    control = lost / 'unrelated.txt'
+    control.write_bytes(b'must survive the retry')
+    engine = FileEngine(tmp_path / 'state')
+    job = dict(id='job', directory=str(destination), roots=[dict(status='copying')],
+               profiles=[dict(kind='dropbox', root=str(destination))])
+    saved = dict(cloud_mkdir=dict(name=old_name))
+    engine.transfers.checkpoint(job['id'], 0, 'Leer', saved)
+    assert resumable_copy.interrupted_cloud_mkdir(engine.transfers, job)
+    monkeypatch.setattr(cloud_trash, '_drive_history_main', lambda worker: object())
+    renamed = {}
+    moves = []
+    real_rename = resumable_copy.rename_new
+
+    def provider_receipt(main, path, cancel, **kwargs):
+        if path == lost or not path.exists():
+            return None  # Old create is temporarily missing from the provider listing.
+        return dict(identity='account', version=[renamed.get(path, path.name), True])
+
+    def lose_move_reply(candidate, published):
+        assert candidate != lost
+        checkpoint = engine.transfers.file(job['id'], 0, 'Leer')['cloud_mkdir']
+        assert checkpoint['receipt']['version'][0] == candidate.name
+        real_rename(candidate, published)
+        renamed[published] = candidate.name
+        moves.append(candidate)
+        raise OSError('reply lost after move')
+
+    monkeypatch.setattr(cloud_trash, 'mounted_move_file_receipt', provider_receipt)
+    monkeypatch.setattr(resumable_copy, 'rename_new', lose_move_reply)
+    resumable_copy.create_cloud_copy_directory(engine, job, 0, 'Leer', target, saved)
+    assert saved['cloud_mkdir']['unconfirmed_dirs'] == [lost.name]
+    assert saved['cloud_mkdir']['complete'] and target.is_dir() and len(moves) == 1
+    assert control.read_bytes() == b'must survive the retry'
+    assert not resumable_copy.interrupted_cloud_mkdir(engine.transfers, job)
+    resumable_copy.create_cloud_copy_directory(engine, job, 0, 'Leer', target, saved)
+    assert len(moves) == 1  # The existing confirmed folder keeps its ID.
+    renamed[target] = 'unrelated-id'
+    with pytest.raises(SafetyError, match='Inspect cloud staging folder'):
+        resumable_copy.create_cloud_copy_directory(engine, job, 0, 'Leer', target, saved)
+    assert len(moves) == 1 and control.is_file()

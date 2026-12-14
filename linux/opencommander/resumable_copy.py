@@ -632,6 +632,83 @@ def retain_interrupted_dropbox_upload(engine, job, index, relative, target, save
     engine.transfers.checkpoint(job['id'], index, relative, saved)
 
 
+def cloud_copy_directory(job, directory):
+    return (os.name == 'nt' and not job.get('move') and any(
+        profile['kind'] in ('drive', 'dropbox') and directory.is_relative_to(Path(profile['root']))
+        for profile in job.get('profiles', ())
+    ))
+
+
+def reserve_cloud_mkdir(state, prefix):
+    if state.get('name'):
+        # A stale provider listing cannot establish that this name was unused.
+        state.setdefault('unconfirmed_dirs', []).append(state['name'])
+    state['name'] = prefix + uuid.uuid4().hex
+    return state['name']
+
+
+def interrupted_cloud_mkdir(store, job):
+    if not cloud_copy_directory(job, Path(job['directory'])):
+        return False
+    for index, root in enumerate(job.get('roots') or ()):
+        if root.get('cloud_mkdir', {}).get('name'):
+            return True
+        if root['status'] != 'copying':
+            continue
+        for row in store.checkpoints(job['id'], index).values():
+            state = row.get('cloud_mkdir', {})
+            if state.get('name') and not state.get('complete'):
+                return True
+    return False
+
+
+def create_cloud_copy_directory(engine, job, index, relative, target, saved):
+    """Create a unique provider folder, then publish its verified ID into staging."""
+    from .cloud_trash import _drive_history_main, mounted_move_file_receipt
+    from .windows_mounts import settle
+
+    store = engine.transfers
+    state = saved.setdefault('cloud_mkdir', {})
+    directory = native_path(job['directory'])
+    main = _drive_history_main(engine)
+
+    def get_receipt(path, identity=None):
+        return mounted_move_file_receipt(main, path, engine.cancel, identity=identity, directory=True)
+
+    receipt = state.get('receipt')
+    if receipt is None:
+        reserve_cloud_mkdir(state, '.OpenCommanderMkdir-')
+        store.checkpoint(job['id'], index, relative, saved)
+        candidate = directory / state['name']
+        candidate.mkdir()
+        receipt = get_receipt(candidate)
+        if receipt is None:
+            raise SafetyError('Cloud-Ordner nicht bestätigt. Erneut fortsetzen. / Cloud folder creation unconfirmed. Resume to retry.')
+        state['receipt'] = receipt
+        store.checkpoint(job['id'], index, relative, saved)
+
+    if not re.fullmatch(r'\.OpenCommanderMkdir-[a-f0-9]{32}', state['name']):
+        raise SafetyError('Ungültiger Cloud-Zwischenordner / Invalid cloud staging folder')
+    candidate = directory / state['name']
+    current = get_receipt(target, receipt['identity'])
+    if current is None and get_receipt(candidate, receipt['identity']) == receipt:
+        settle(candidate)
+        settle(target)
+        engine.check_cancel()
+        try:
+            rename_new(candidate, target)
+        except OSError:
+            # The provider may have moved the directory before losing its reply.
+            pass
+        settle(target)
+        current = get_receipt(target, receipt['identity'])
+    if current != receipt or get_receipt(candidate, receipt['identity']) is not None:
+        raise SafetyError('Cloud-Zwischenordner prüfen und fortsetzen / Inspect cloud staging folder, then resume: ' + str(candidate))
+    if not state.get('complete'):
+        state['complete'] = True
+        store.checkpoint(job['id'], index, relative, saved)
+
+
 def interrupted_dropbox_staging(store, job):
     """Identify an unfinished provider request from the local transfer database."""
     if not any(row.get('kind') == 'dropbox' for row in job.get('profiles', ())):
@@ -794,6 +871,12 @@ def copy_file(engine, source, target):
         engine.transfer_metrics['has_directories'] = True
         if sorted(child.name for child in source.iterdir()) != saved['children']:
             raise SafetyError(f'Quellordner geändert / Source folder changed: {source}')
+        folder_state = saved.get('cloud_mkdir', {})
+        if cloud_copy_directory(job, Path(job['directory'])) and (folder_state or not exists(target)):
+            create_cloud_copy_directory(engine, job, index, relative, target, saved)
+            if not exists(target):
+                raise SafetyError('Cloud-Zwischenordner noch nicht sichtbar. Erneut fortsetzen. / '
+                                  'Cloud staging folder is not yet visible. Resume to retry.')
         if exists(target):
             if is_link(target) or not target.is_dir():
                 raise SafetyError(f'Zwischenordner geändert / Partial folder changed: {target}')
@@ -1816,6 +1899,12 @@ def transfer(engine, identifier):
                         raise SafetyError('Invalid legacy copy staging')
                     if exists(stage / 'previous') or not exists(stage / 'payload') or is_link(stage / 'payload'):
                         raise SafetyError('Legacy staging requires inspection; original or payload not identifiable')
+                elif cloud_copy_directory(job, directory):
+                    state = root.setdefault('cloud_mkdir', {})
+                    stage = directory / reserve_cloud_mkdir(state, '.OpenCommanderTransfer-')
+                    store.save(job)
+                    native_path(stage).mkdir(mode=0o700)
+                    state.pop('name')
                 else:
                     stage = make_private_directory(directory, '.OpenCommanderTransfer-')
                     if is_windows_smb_partial(stage):
@@ -1947,6 +2036,14 @@ def transfer(engine, identifier):
                             engine.compatibility_warnings.add(
                                 'Unbestätigter Dropbox-Upload separat erhalten / Unconfirmed Dropbox upload retained: '
                                 + str(recovery))
+        if cloud_copy_directory(job, directory):
+            for index, root in enumerate(job['roots']):
+                checkpoints = store.checkpoints(identifier, index)
+                for item in (root, *checkpoints.values()):
+                    for name in item.get('cloud_mkdir', {}).get('unconfirmed_dirs', ()):
+                        engine.compatibility_warnings.add(
+                            'Unbestätigter Cloud-Ordner separat belassen / Unconfirmed cloud folder retained: '
+                            + str(directory / name))
         # Keep the durable job until the history can be saved, including retries
         # that only need to finalize a job whose roots have already completed.
         history_finalization_attempted = True
