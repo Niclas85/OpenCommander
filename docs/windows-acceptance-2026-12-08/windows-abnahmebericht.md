@@ -930,3 +930,7 @@ Das alte Windows-Paket d5c0dc3 sprang nach dem Entfernen abgeschlossener Karten 
 ### Automatisierter Windows-Gesamtlauf d5c0dc3
 
 Der Gesamtlauf ergab 1’067 bestandene, 14 übersprungene und einen fehlgeschlagenen Test. Der GUI-Timerabstand beim Test paralleler Aufträge betrug 1,594 Sekunden bei einem Grenzwert von 500 ms. Derselbe Test überschritt den Grenzwert bereits in einem früheren Gesamtlauf. Die Ursache bleibt offen. [JUnit-Nachweis](../evidence/windows-goal-local/windows-automated-suite-d5c0dc3.json)
+
+### REG-DROP-03 – Echtes Explorer-Drag-and-drop in beide Richtungen
+
+Die entpackte EXE 79b5754 und der native Windows-Explorer lagen in getrennten Fenstern. Sechs echte Mausgesten mit gedrückter Kopiermodifikator-Taste übertrugen je eine Datei, einen Ordner mit Inhalt und zwei gemeinsam ausgewählte Dateien in beide Richtungen. Ein unabhängiger Vergleich bestätigte sämtliche Ziel- und Quell-Prüfsummen. Die App protokollierte die drei importierten Kopieraufträge. Beide Testfenster wurden danach geschlossen. Die getrennten Varianten aus ZIP und Cloud sowie die zweite Desktop-App stehen aus. [Dateimanifeste und sechs Screenshots](../evidence/windows-goal-local/reg-drop-03-windows-explorer-native-79b5754.json)

@@ -1,0 +1,66 @@
+{
+  "app_pid": 74072,
+  "app_hwnd": 28247740,
+  "explorer_hwnd": 148439896,
+  "initial_app": {
+    "App Multi A.txt": "b1d40783d46bcec3abfa72f5a9b29b2806bea89b963aaa036f6df92221b0016b",
+    "App Multi B.txt": "20d6c4d1ffb4a59e4a3ce94de8a4d681e18ca4b86ed020c87e89e1648c48e23f",
+    "App Single.txt": "97be91a9c01fd262261905dbbdfda3a0ce2fa509694d0e9759a8eaf0eb02f575",
+    "App Folder/Nested.txt": "a985ba22eb6f3c04a3ac7b5f76cc1b074e4f946d9fa619a4328a73d1855667eb"
+  },
+  "initial_explorer": {
+    "Explorer Multi A.txt": "84f1bbb65b5d5ab6806da68ad79daa813955871476ef2e9900387d10cdf91a64",
+    "Explorer Multi B.txt": "752dda1d17f6fd271d7bb281b3d5faf0e98c67f3f1d3beeb9991c6b54cf6f36f",
+    "Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae",
+    "Explorer Folder/Nested.txt": "c111c5bc936cd7fd3b9eb0fd38055176aad91d1270bd20d90c12121e224c349a"
+  },
+  "exe_sha256": "1076e9b8d678ea4855b5a05ebe5b9892510a3cc5266a5b033b43c05fe4bfe410",
+  "app_destination_sha256": {
+    "Explorer Multi A.txt": "84f1bbb65b5d5ab6806da68ad79daa813955871476ef2e9900387d10cdf91a64",
+    "Explorer Multi B.txt": "752dda1d17f6fd271d7bb281b3d5faf0e98c67f3f1d3beeb9991c6b54cf6f36f",
+    "Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae",
+    "Explorer Folder/Nested.txt": "c111c5bc936cd7fd3b9eb0fd38055176aad91d1270bd20d90c12121e224c349a"
+  },
+  "explorer_destination_sha256": {
+    "App Multi A.txt": "b1d40783d46bcec3abfa72f5a9b29b2806bea89b963aaa036f6df92221b0016b",
+    "App Multi B.txt": "20d6c4d1ffb4a59e4a3ce94de8a4d681e18ca4b86ed020c87e89e1648c48e23f",
+    "App Single.txt": "97be91a9c01fd262261905dbbdfda3a0ce2fa509694d0e9759a8eaf0eb02f575",
+    "Explorer Multi A.txt": "84f1bbb65b5d5ab6806da68ad79daa813955871476ef2e9900387d10cdf91a64",
+    "Explorer Multi B.txt": "752dda1d17f6fd271d7bb281b3d5faf0e98c67f3f1d3beeb9991c6b54cf6f36f",
+    "Explorer Single.txt": "858008bfb3e3bff80d775b0adabf04f3b427fcd1eb5db04830c4008b3004cfae",
+    "App Folder/Nested.txt": "a985ba22eb6f3c04a3ac7b5f76cc1b074e4f946d9fa619a4328a73d1855667eb",
+    "Explorer Folder/Nested.txt": "c111c5bc936cd7fd3b9eb0fd38055176aad91d1270bd20d90c12121e224c349a"
+  },
+  "app_history_entries": 3,
+  "windows_closed": true,
+  "scenario": "Native cross-window mouse gestures between a separately opened Windows File Explorer window and the real unpacked OpenCommander EXE.",
+  "expected": "All six copy gestures retain the source. Single and multiple files and nested folder payloads match independent SHA-256 checks in both directions.",
+  "screenshots": {
+    "in-folder": {
+      "path": "build/qa-real-explorer-drag/visible-23af66b7/in-folder.png",
+      "sha256": "b07a54af3058cf2e4857ba18688c5c1532d70bd9f39a1ef1a979c7fe48ed988d"
+    },
+    "in-multi": {
+      "path": "build/qa-real-explorer-drag/visible-23af66b7/in-multi.png",
+      "sha256": "4334d8c873f92a7773cb75c31efa9e1a455c8bf1124372d81488a92382af4984"
+    },
+    "in-single": {
+      "path": "build/qa-real-explorer-drag/visible-23af66b7/in-single.png",
+      "sha256": "50156bcb86b0d6f93f84713bea0be7f63188c4aa236af151be7a5a1c94ac12de"
+    },
+    "out-folder": {
+      "path": "build/qa-real-explorer-drag/visible-23af66b7/out-folder.png",
+      "sha256": "67e9e5fb6c49ab159614200bdb5456ac250552fe98bddaa5330d4373df47235c"
+    },
+    "out-multi": {
+      "path": "build/qa-real-explorer-drag/visible-23af66b7/out-multi.png",
+      "sha256": "a2430b233bbbfaae2d4fa2d63882853306f3a154d5cd648d7541e4d24c2b0363"
+    },
+    "out-single": {
+      "path": "build/qa-real-explorer-drag/visible-23af66b7/out-single.png",
+      "sha256": "742a15410e7068c4d3a759406179fae8b8ca919545e7c6a7c1caaabcbc5147e6"
+    }
+  },
+  "build": "79b5754",
+  "remaining": "Cloud-to-Explorer, ZIP-to-Explorer and a separate desktop application remain separate cases. The native Explorer tests here copied local fixtures."
+}
