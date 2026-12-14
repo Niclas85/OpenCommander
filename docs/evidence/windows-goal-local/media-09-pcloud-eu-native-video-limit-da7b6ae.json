@@ -1,0 +1,40 @@
+{
+  "case": "REG-XP-060",
+  "provider": "pcloud",
+  "mode": "video",
+  "commit": "da7b6ae",
+  "exe_sha256": "333e7c9bcdb290be20e89f3dc1dd1b3959a64a891b951ea1c29be720375e2a02",
+  "real_provider_fixture_bytes": 2147483649,
+  "provider_content_hash": "dd08e8d8a3d69166ff2c0b33223b4bf94bf16edb7e8e7df91e7d6d5cbf15440b",
+  "provider_hash_type": "sha256",
+  "provider_identity_returned": true,
+  "visible_limit": "Online-Medium zu groß / Online media too large (limit 2048 MiB)",
+  "control_preview_rendered": true,
+  "provider_sizes_ids_and_hashes_unchanged": true,
+  "mount_read_events": {
+    "A-Grosses-Pruefvideo.mp4": 0,
+    "B-Kontrollbild.png": 34
+  },
+  "oversized_object_had_no_content_read": true,
+  "windows_closed": true,
+  "provider_fixture_removed": true,
+  "original_config_unchanged": true,
+  "cases": [
+    "MEDIA-09",
+    "REG-XP-060"
+  ],
+  "screenshots": [
+    {
+      "path": "build/qa-media-size-pcloud-da7b6ae/pcloud-video/oversized-preview-limit.png",
+      "sha256": "b173a58decf7bba9d560bc19f2578e08e8ddf9c6f8aebeae31a421cd19440392"
+    },
+    {
+      "path": "build/qa-media-size-pcloud-da7b6ae/pcloud-video/small-control-preview.png",
+      "sha256": "9b4a4efdb9ee8621c1f3bc852f9242417f6fd9e0b5f80dbe234493ee9897da6a"
+    }
+  ],
+  "remaining_live_video_provider_prerequisites": {
+    "dropbox": "Read-only quota check shows less space than one 2147483649-byte test object.",
+    "iclouddrive": "The connected rclone backend does not implement the about command. Free quota was not confirmed."
+  }
+}

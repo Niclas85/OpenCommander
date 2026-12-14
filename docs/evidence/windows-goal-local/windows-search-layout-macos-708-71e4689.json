@@ -1,0 +1,376 @@
+{
+  "mac_reference_commit": "780b6e6",
+  "mac_behavior_commit": "95c069a",
+  "mac_references": [
+    {
+      "file": "01-hauptfenster-hell-build542.png",
+      "sha256": "8a389aa71d06bdf3fd17fccff752f1a4d29a9352c72d47c35bdeff28ac8f9636"
+    },
+    {
+      "file": "02-suche-im-hellen-fenster.png",
+      "sha256": "e21f3083709f577721b2df2b03f37415372e6d2a2ce619d1df07858da51b3e12"
+    },
+    {
+      "file": "03-suche-im-dunklen-fenster.png",
+      "sha256": "5b8be87ed2e237c26f1067568dd2b7402aa3f5c426098e8ca90e9519a37c0f02"
+    },
+    {
+      "file": "04-suche-dunkel-detail.png",
+      "sha256": "9168310aa04b0e74a39599ee5e1692fae2eb02c50f5d74cc7cff674922006032"
+    },
+    {
+      "file": "05-icloud-verbindungsdialog-build656.png",
+      "sha256": "39480ad696cf89a083aa39caa8343d2c6cb61707ae4e386f8e4f91d2b2cb201b"
+    }
+  ],
+  "windows_package": {
+    "commit": "71e4689",
+    "files": 683,
+    "zip_sha256": "e23e28cf2c2573fed532df63e036a537b90bf23d35f00190e529f0e4e7ca1b62",
+    "zip_bytes": 115510377,
+    "exe_sha256": "804f01763b53bf7d897849d5a0da22ccee778790d0e59ef6df3143c59b7b391a",
+    "manifest_sha256": "157c8aae42bfaeb0299995aa7118e436d0100dab253a97f49d1f5412e886fb52"
+  },
+  "packaged_search": {
+    "build": "71e4689",
+    "exe_sha256": "804f01763b53bf7d897849d5a0da22ccee778790d0e59ef6df3143c59b7b391a",
+    "controls_above_results": true,
+    "opened_with_ctrl_f": true,
+    "initial_folder_and_wildcard_visible": true,
+    "enter_runs_case_insensitive_search": true,
+    "one_result_with_absolute_path": true,
+    "screenshots_sha256": {
+      "native-search-results.png": "2c7e79411b0f10d8423febb9a12fd3584714e575355e9708acf53750d3f0708f"
+    },
+    "result_double_click_opens_parent": true,
+    "fixture_data_unchanged": true,
+    "test_windows_closed": true
+  },
+  "search_source_tests": {
+    "windows": {
+      "passed": 6,
+      "junit": "build/qa-search-parity-71e4689/search-windows.xml",
+      "sha256": "3aadbb051449b23ef4ad091023a6278aa68b149692f802a08092d1f2437716b6"
+    },
+    "linux": {
+      "passed": 6,
+      "junit": "build/qa-search-parity-71e4689/search-linux.xml",
+      "sha256": "9c9d39a58e6b6b6f865e9913090889d653a27589b580560e7a099e68ef94d938"
+    }
+  },
+  "windows_search_captures": {
+    "commit": "71e4689",
+    "exe_sha256": "804f01763b53bf7d897849d5a0da22ccee778790d0e59ef6df3143c59b7b391a",
+    "windows_capture_platform": "Qt windows",
+    "captures": {
+      "search-en-light-1": {
+        "viewport_pixels": [
+          940,
+          600
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "26e8b815031f6aec8e4cf4b3df04855c5d2e76614fa459701f4139d0a2cd82d1",
+        "path": "build/qa-search-parity-71e4689/windows-screenshots/search-en-light-1.png"
+      },
+      "search-de-dark-1.5": {
+        "viewport_pixels": [
+          1410,
+          900
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "cc7916f8b80e2e2a0e44c748f78a67b3cd24d0cb0d7692b97cfa6823d1a23cb2",
+        "path": "build/qa-search-parity-71e4689/windows-screenshots/search-de-dark-1.5.png"
+      },
+      "search-results-de-dark-1": {
+        "viewport_pixels": [
+          940,
+          600
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "e599e2120d5cdcb717c5a0c2250c3959bf543bc73b52a98ee0b7baecdc21c4cd",
+        "path": "build/qa-search-parity-71e4689/windows-screenshots/search-results-de-dark-1.png"
+      }
+    },
+    "all_command_line_capture_processes_exited": true,
+    "temporary_reference_drive_removed": true
+  },
+  "windows_reference_captures": {
+    "commit": "da7b6ae",
+    "exe_sha256": "333e7c9bcdb290be20e89f3dc1dd1b3959a64a891b951ea1c29be720375e2a02",
+    "windows_capture_platform": "Qt windows",
+    "captures": {
+      "main-de-dark-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "eaf9d4dae34591de30fafa9601e7755407835d5364fd2bed7c6438a918a696fa",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-de-dark-1.png"
+      },
+      "main-de-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "ebae8505ded0b8d295c6a5e2eddeb7166d09ee30ce5a13a3756e69341817bac6",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-de-dark-1.5.png"
+      },
+      "main-de-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "2d71236a8d085da9f3811f8102461ca030961a6ab6b1f5cd55a02d188db5abfe",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-de-light-1.png"
+      },
+      "main-de-light-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "f2e1e4b6945f74a7dc38f75e2a26bdf1ae6c2a78ce33e86a63d3226980c28ad5",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-de-light-1.5.png"
+      },
+      "main-en-dark-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "52809f0752cd0834c3a2a02d353922e8e868862f20fae9615dc649dca7ee1ef3",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-en-dark-1.png"
+      },
+      "main-en-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "en",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "8a1040ec1d390e6abfde45283cb7b5658884562cb46304781e61327a49c274f9",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-en-dark-1.5.png"
+      },
+      "main-en-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "bc30a8e4de1261b9445b3215db621e17e04c35e6bba04c514fd54b9f1c3191d0",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-en-light-1.png"
+      },
+      "main-en-light-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "649b0976f13233b320c93705bf7961bf434acdcd1edcc44b5465a7b2da54eb65",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-en-light-1.5.png"
+      },
+      "main-de-dark-1-small": {
+        "viewport_pixels": [
+          925,
+          520
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": true,
+        "sha256": "054335507eaa5bb948342e5f0cf42178e0cf1ff7ee083cc294d5d41d794927ba",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-de-dark-1-small.png"
+      },
+      "main-en-light-1.5-small": {
+        "viewport_pixels": [
+          1197,
+          780
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "f6c9a2972cb82a251e65b3a0441c988ba7155680d569e3fdc217055f6b70f0fa",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-en-light-1.5-small.png"
+      },
+      "search-en-light-1": {
+        "viewport_pixels": [
+          940,
+          600
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "c78e8df013925f12ccd6a3032827a8a65e98d496ff1d78abf9c2f5da641fd998",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/search-en-light-1.png"
+      },
+      "search-de-dark-1.5": {
+        "viewport_pixels": [
+          1410,
+          900
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "835e0574172ea758ab6a3be38103bbee0852e79c6ed78f2ddd4ce08e55d97bca",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/search-de-dark-1.5.png"
+      },
+      "search-results-de-dark-1": {
+        "viewport_pixels": [
+          940,
+          600
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "5d28b1bad0870325a2c3dc5892155289787e849fafe1c9780e1e0bd13111fbfb",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/search-results-de-dark-1.png"
+      },
+      "icloud-de-light-1": {
+        "viewport_pixels": [
+          760,
+          520
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "2467629c173afe5b7bb986bcb243910f46c901d7edbd383f2e6d5cd5aded28ba",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/icloud-de-light-1.png"
+      },
+      "locations-en-light-1.5-small": {
+        "viewport_pixels": [
+          1080,
+          630
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1.5",
+        "compact_window_requested": true,
+        "sha256": "b56e58b1ae0953bd577483c413e713541ce7482cb65b31e11837ce3f21a0cea9",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/locations-en-light-1.5-small.png"
+      },
+      "connections-de-light-1": {
+        "viewport_pixels": [
+          780,
+          480
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "564e74c4c62b2ebab85281177d972580e35cc69c08a62340747579723be656d6",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/connections-de-light-1.png"
+      },
+      "transfers-de-dark-1.5": {
+        "viewport_pixels": [
+          2160,
+          1320
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1.5",
+        "compact_window_requested": false,
+        "sha256": "90a0edd0f0a63ab0ddfe203ddaf26006915d9bac21db0d76c53058a8ad2ccb70",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/transfers-de-dark-1.5.png"
+      },
+      "history-en-light-1": {
+        "viewport_pixels": [
+          1440,
+          880
+        ],
+        "language": "en",
+        "theme": "light",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "eba6eeb610e05c188b04b950c2b75782ba75f48cf4904610daf6c12bd509a645",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/history-en-light-1.png"
+      },
+      "help-de-dark-1": {
+        "viewport_pixels": [
+          720,
+          560
+        ],
+        "language": "de",
+        "theme": "dark",
+        "qt_scale": "1",
+        "compact_window_requested": false,
+        "sha256": "6f13ba41d871d629fe2456e8eddf269476415163a03edbae7337a4c29dd037f5",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/help-de-dark-1.png"
+      },
+      "main-de-light-2": {
+        "viewport_pixels": [
+          2560,
+          1360
+        ],
+        "language": "de",
+        "theme": "light",
+        "qt_scale": "2",
+        "compact_window_requested": false,
+        "sha256": "204f7a7b4233315cd1263a4ab20d8a14399890c112dca21ee2aeb0094413df1f",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-de-light-2.png"
+      },
+      "main-en-dark-2-small": {
+        "viewport_pixels": [
+          1600,
+          1040
+        ],
+        "language": "en",
+        "theme": "dark",
+        "qt_scale": "2",
+        "compact_window_requested": true,
+        "sha256": "c6c5cab5035d3f55287dc654af3fee587607c2f62fac778ae0122e73b7b0e2ff",
+        "path": "build/qa-macos-708-views-da7b6ae/windows-screenshots/main-en-dark-2-small.png"
+      }
+    },
+    "all_command_line_capture_processes_exited": true,
+    "temporary_reference_drive_removed": true
+  },
+  "windows_smoke": {
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "comparison": "Desktop Qt scaling was applied per process. Global Windows display scaling was not changed."
+}
