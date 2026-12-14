@@ -1152,8 +1152,12 @@ class OnlineDialog(QDialog):
             self.browser_url = url
             self.browser_button.setText('Code kopieren und Browser öffnen' if self.de else 'Copy code and open browser')
             self.browser_button.show()
-            self.status.setText(f'Microsoft-Anmeldecode: {code}. Im Browser mit Strg+V einfügen und den Zugriff bestätigen.'
-                                if self.de else f'Microsoft sign-in code: {code}. Paste it in the browser with Ctrl+V and confirm access.')
+            self.status.setText(self.device_code_message())
+
+    def device_code_message(self):
+        code = self.device_user_code
+        return (f'Microsoft-Anmeldecode: {code}. Im Browser mit Strg+V einfügen und den Zugriff bestätigen.'
+                if self.de else f'Microsoft sign-in code: {code}. Paste it in the browser with Ctrl+V and confirm access.')
 
     @Slot(object, str)
     def browser_ready(self, cancel, url):
@@ -1167,16 +1171,25 @@ class OnlineDialog(QDialog):
             return
         if self.device_user_code:
             QApplication.clipboard().setText(self.device_user_code)
+            self.browser_button.setText('Code erneut kopieren und Browser öffnen' if self.de else 'Copy code and reopen browser')
         opened = self.open_browser_url(self.browser_url)
         self.copy_browser_button.setVisible(not opened)
         if not opened:
-            self.status.setText(self.browser_open_failure())
+            message = self.browser_open_failure()
+            if self.device_user_code:
+                message = self.device_code_message() + '\n' + message
+            self.status.setText(message)
+        elif self.device_user_code:
+            self.status.setText(self.device_code_message())
 
     def copy_browser(self):
         if self.pending and not self.cancel.is_set() and self.browser_url:
             QApplication.clipboard().setText(self.browser_url)
-            self.status.setText('Anmeldelink kopiert. Öffne ihn im Browser.' if self.de else
-                                'Sign-in link copied. Open it in your browser.')
+            message = ('Anmeldelink kopiert. Öffne ihn im Browser.' if self.de else
+                       'Sign-in link copied. Open it in your browser.')
+            if self.device_user_code:
+                message = self.device_code_message() + '\n' + message
+            self.status.setText(message)
 
     def cancel_online_login(self):
         if self.icloud_setup and not self.pending:

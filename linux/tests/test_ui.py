@@ -2546,6 +2546,58 @@ def test_all_oauth_providers_explain_browser_and_saved_connection(window, kind, 
     dialog.close()
 
 
+@pytest.mark.parametrize('language,reopen_label', [
+    ('de', 'Code erneut kopieren und Browser öffnen'),
+    ('en', 'Copy code and reopen browser'),
+])
+def test_device_code_remains_available_during_browser_retry(window, monkeypatch, language, reopen_label):
+    from types import SimpleNamespace
+    from opencommander import online_ui
+
+    window.language = language
+    window.online_locations()
+    dialog = window.online_dialog
+    code = 'TEST-1234'
+    url = 'https://test.invalid/verification'
+    copied, attempts = [], []
+    monkeypatch.setattr(online_ui, 'QApplication', SimpleNamespace(
+        clipboard=lambda: SimpleNamespace(setText=copied.append)))
+
+    def open_browser(address):
+        assert copied[-1] == code
+        attempts.append(address)
+        return len(attempts) > 1
+
+    monkeypatch.setattr(dialog, 'open_browser_url', open_browser)
+    try:
+        dialog.pending = True
+        dialog.device_code_ready(dialog.cancel, url, code)
+        assert code in dialog.status.text()
+        assert not attempts
+        dialog.browser_button.click()
+        assert attempts == [url]
+        assert dialog.browser_button.text() == reopen_label
+        assert not dialog.copy_browser_button.isHidden()
+        assert code in dialog.status.text()
+
+        dialog.copy_browser_button.click()
+        assert copied[-1] == url
+        assert code in dialog.status.text()
+        copied.append('independent clipboard value')
+        dialog.browser_button.click()
+        assert copied[-1] == code and attempts == [url, url]
+        assert dialog.copy_browser_button.isHidden()
+        assert code in dialog.status.text()
+
+        dialog.cancel_online_login()
+        assert dialog.device_user_code is None and dialog.browser_button.isHidden()
+        dialog.open_browser()
+        assert attempts == [url, url]
+    finally:
+        dialog.pending = False
+        dialog.close()
+
+
 def test_onedrive_selection_labels_keep_actual_ids(window):
     window.online_locations()
     dialog = window.online_dialog
