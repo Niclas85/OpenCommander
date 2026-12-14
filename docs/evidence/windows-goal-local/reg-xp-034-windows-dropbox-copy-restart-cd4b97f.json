@@ -1,0 +1,57 @@
+{
+  "case": "REG-XP-034",
+  "provider": "dropbox",
+  "commit": "cd4b97f",
+  "exe_sha256": "dc34e769133380d0a7aedc4a4998b0e037d2fdb8b285867e8c1bcf9e8aa89d4f",
+  "source_bytes": 98091,
+  "source_sha256": "6118dc45e2f79a21f20379f1dfcab31da340d21b5b94a955e6a50aba1fc181a4",
+  "visible_saving_progress": true,
+  "post_publication_gate": true,
+  "close_saved_progress": true,
+  "paused_same_durable_job": "bbc83c1f17064b7c93e66281e4489066",
+  "first_process_exited": true,
+  "finished_history_absent_when_closed": true,
+  "provider_id_sha256": "68b5a3adc8e65affe67fd46f40cbe4a07df7633d208bc691c0e4918eccc1fa77",
+  "provider_name": "Grüße 40% fertig.bin",
+  "provider_size": 98091,
+  "provider_modified": "2026-12-14T08:20:25Z",
+  "source_modified": "2026-10-08T11:12:13+00:00",
+  "provider_preserved_source_modified": false,
+  "provider_hash_types": [
+    "dropbox"
+  ],
+  "same_cloud_object_after_resume": true,
+  "exactly_one_successful_upload_record": true,
+  "return_copy_modified": "2026-12-14T08:20:25+00:00",
+  "return_copy_preserved_provider_modified": true,
+  "return_copy_sha256": "6118dc45e2f79a21f20379f1dfcab31da340d21b5b94a955e6a50aba1fc181a4",
+  "source_and_control_unchanged": true,
+  "exactly_two_copy_receipts": true,
+  "provider_has_no_duplicate_copy": true,
+  "windows_closed": true,
+  "provider_fixtures_removed": true,
+  "source_config_unchanged": true,
+  "assessment": "The real Windows copy resumes after publication and returns the exact bytes. The WinFsp streaming upload still replaces the original modification time with upload time.",
+  "first_reproduction": {
+    "source_requested_mtime": "2026-10-08T11:12:13+00:00",
+    "provider_observed_mtime": "2026-12-14T08:15:17Z",
+    "provider_id_sha256": "825c1d2f2b02e67e3db16c3f31719e8e69de71b818ce7a99d82f822d92775f04",
+    "content_sha256": "46d32e78d54dec4f5897d61e14761fa0d89f0295490bb9eb206cf56d3df8e9bd",
+    "confirmed_empty_transfer_directories": 1,
+    "owned_fixture_removed": true,
+    "original_config_unchanged": true
+  },
+  "independent_direct_upload_control": {
+    "method": "packaged rclone copyto using a disposable Dropbox folder",
+    "source_modified": "2026-10-08T11:12:13+00:00",
+    "provider_modified": "2026-10-08T11:12:13+00:00",
+    "source_modified_preserved": true,
+    "independently_verified_sha256": "cbe10c67feea818ebc5f7429124f51df23f966e10bdd9af3abdf423b638c9194",
+    "test_fixture_removed": true,
+    "original_config_unchanged": true
+  },
+  "native_windows_screenshot_paths": [
+    "build/qa-dropbox-copy-restart-cd4b97f-final/native/resume-same-upload.png",
+    "build/qa-dropbox-copy-restart-cd4b97f-final/native/roundtrip-complete.png"
+  ]
+}
