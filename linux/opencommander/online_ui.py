@@ -308,6 +308,7 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
     relative = Path(directory).relative_to(root).as_posix()
     remote = remote_for(profile, '' if relative == '.' else relative)
     config_path = config_for(main, profile)
+    icloud_thumbnail_listing = None
     if profile['kind'] == 'iclouddrive':
         from .cloud_config import ICLOUD_DRIVE_REQUIRED, is_icloud_drive
         from .cloud_listing import CloudError
@@ -318,9 +319,12 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
             drive = False
         if not drive:
             raise CloudError(ICLOUD_DRIVE_REQUIRED, repair_login=not profile.get('external'))
+        if os.name == 'nt':
+            icloud_thumbnail_listing = ('icloud-listing', object())
     binary = None
     if profile['kind'] == 'iclouddrive' and not profile.get('external'):
         binary = rclone_runtime.icloud_binary()
+    icloud_versioned = binary is not None
     binary = binary or rclone_runtime.binary()
     if not binary:
         raise RuntimeError('Cloud-Backend fehlt. Online-Orte öffnen und erneut anmelden. / Cloud backend unavailable')
@@ -375,7 +379,14 @@ def list_cloud(main, profile, directory, cancel, timeout=30):
                       provider_id=provider_id if isinstance(provider_id, str) else '',
                       provider_version=provider_version(row, kind=profile['kind']))
         hashes = row.get('Hashes')
-        if thumbnail_hash_type and not entry.directory and isinstance(hashes, dict):
+        if icloud_thumbnail_listing and not entry.directory:
+            revision = entry.provider_version[4]
+            if (icloud_versioned and entry.provider_id and not rows.warning
+                    and isinstance(revision, str) and re.fullmatch(r'[ -~]{1,1024}', revision)):
+                entry.thumbnail_version = ('icloud-etag', entry.provider_id, revision)
+            else:
+                entry.thumbnail_version = icloud_thumbnail_listing
+        elif thumbnail_hash_type and not entry.directory and isinstance(hashes, dict):
             content_hash = next((value for key, value in hashes.items() if key.casefold() == thumbnail_hash_type), '')
             if isinstance(content_hash, str) and content_hash:
                 entry.thumbnail_version = (entry.provider_id, content_hash.casefold())

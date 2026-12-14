@@ -24,6 +24,39 @@ def test_provider_json_uses_utf8_independent_of_system_encoding():
     assert cloud_listing.query(command, threading.Event(), time.monotonic() + 5) == rows
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Windows bundled iCloud runtime')
+def test_icloud_thumbnail_cache_requires_server_revision(tmp_path, monkeypatch):
+    from opencommander.media import ThumbnailCache
+
+    row = dict(Name='fixture.png', Size=42, IsDir=False, ID='test-provider-item',
+               ModTime='2026-12-08T10:00:00Z', Metadata={'icloud-etag': 'first'})
+    warning = ''
+
+    def list_files(*args, **kwargs):
+        return cloud_listing.CloudRows([row], warning)
+
+    monkeypatch.setattr(online_ui.rclone_runtime, 'icloud_binary', lambda: 'patched-rclone.exe')
+    profile = dict(id='oc_fixture', kind='iclouddrive')
+    main = SimpleNamespace(state_dir=tmp_path / 'state', online_profiles=[profile],
+                           cloud_listings=SimpleNamespace(read=list_files))
+    online_ui.private_config(main.state_dir).write_text('[oc_fixture]\ntype=iclouddrive\n', encoding='utf-8')
+    root = online_ui.mount_path(main.state_dir, profile['id'])
+
+    def key():
+        return ThumbnailCache.key(online_ui.list_cloud(main, profile, root, FastCancel())[0])
+
+    first = key()
+    assert first == key()
+    row['Metadata']['icloud-etag'] = 'second'
+    second = key()
+    assert second != first and second == key()
+    warning = 'offline'
+    assert key() != second and key() != key()
+    warning = ''
+    row['Metadata'].clear()
+    assert key() != key()
+
+
 @pytest.mark.parametrize('kind', ['drive', 'onedrive', 'dropbox', 'iclouddrive'])
 def test_first_cloud_listing_recovers_after_provider_rate_limits(tmp_path, monkeypatch, kind):
     script = tmp_path / 'rclone'

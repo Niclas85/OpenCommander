@@ -1,5 +1,6 @@
 """Provider identity checks for resumable copies from app-owned iCloud Drive locations."""
 import configparser
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -22,11 +23,26 @@ def _canonical_name(value):
     return unicodedata.normalize('NFC', value).casefold()
 
 
+@contextmanager
+def scoped_config(main, profile):
+    from .cloud_trash import _read_section
+    from .external_cloud import config_for
+    from .online_ui import private_config
+
+    section = _read_section(config_for(main, profile), profile)
+    with TemporaryDirectory(prefix='opencommander-icloud-read-') as directory:
+        config = private_config(Path(directory))
+        scoped = configparser.ConfigParser(interpolation=None)
+        scoped[profile['id']] = section
+        with config.open('w', encoding='utf-8') as stream:
+            scoped.write(stream)
+        yield config
+
+
 def _fingerprint(binary, main, source, profile, required, relative, selected, cancel):
     from .cloud_binding import require_profile_generation
-    from .cloud_trash import _environment, _read_section
-    from .external_cloud import config_for, profile_at_path, remote_for
-    from .online_ui import private_config
+    from .cloud_trash import _environment
+    from .external_cloud import profile_at_path, remote_for
 
     require_profile_generation(main, profile, required, for_transfer=True)
     identifier, _, remote_path = remote_for(profile, relative).partition(':')
@@ -34,15 +50,8 @@ def _fingerprint(binary, main, source, profile, required, relative, selected, ca
     if (identifier != profile['id'] or not re.fullmatch(r'oc_[A-Za-z0-9]+', identifier)
             or any(not part or part in ('.', '..') or '\\' in part for part in parts)):
         raise SafetyError(_UNAVAILABLE)
-    section = _read_section(config_for(main, profile), profile)
     deadline = time.monotonic() + 50
-    with TemporaryDirectory(prefix='opencommander-icloud-proof-') as directory:
-        config = private_config(Path(directory))
-        scoped = configparser.ConfigParser(interpolation=None)
-        scoped[identifier] = section
-        with config.open('w', encoding='utf-8') as stream:
-            scoped.write(stream)
-
+    with scoped_config(main, profile) as config:
         def request(tree):
             command = 'opencommander-tree-proof' if tree else 'opencommander-path-proof'
             return query([binary, 'backend', command, '--json', '--config', str(config),

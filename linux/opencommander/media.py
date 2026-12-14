@@ -179,6 +179,57 @@ def online_image(entry, size, cancel, report=lambda *_: None):
         return read_image(target, size)
 
 
+def icloud_thumbnail(main, entry, cancel):
+    """Decode only bytes bracketed by the iCloud revision on the displayed row."""
+    from .cloud_listing import provider_error
+    from .cloud_trash import _environment, select, verify_read_selection
+    from .external_cloud import remote_for
+    from .icloud_transfer import scoped_config
+    from .operations import SafetyError
+    from .rclone_runtime import icloud_binary
+
+    binary = icloud_binary()
+    if not binary or entry.size > ONLINE_THUMBNAIL_LIMIT:
+        raise OnlineSourceChanged
+    try:
+        selection = select(main, entry)
+        if selection.profile['kind'] != 'iclouddrive':
+            raise OnlineSourceChanged
+        verify_read_selection(main, selection, cancel)
+        with scoped_config(main, selection.profile) as config, tempfile.TemporaryDirectory(
+                prefix='opencommander-icloud-thumbnail-') as temporary:
+            target = Path(temporary) / 'image'
+            command = [binary, '--config', str(config), 'copyto',
+                       '--contimeout', '8s', '--timeout', '15s', '--retries', '1',
+                       '--low-level-retries', '1', '--max-transfer', str(ONLINE_THUMBNAIL_LIMIT),
+                       '--cutoff-mode', 'HARD', '--', remote_for(selection.profile, selection.relative), str(target)]
+            with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.PIPE, encoding='utf-8', env=_environment()) as process:
+                deadline = time.monotonic() + ONLINE_IDLE_TIMEOUT
+                try:
+                    while not cancel.is_set() and time.monotonic() < deadline:
+                        try:
+                            _, error = process.communicate(timeout=.1)
+                            break
+                        except subprocess.TimeoutExpired:
+                            continue
+                    else:
+                        raise TimeoutError(ONLINE_TIMEOUT_MESSAGE)
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+                        process.communicate()
+                if process.returncode:
+                    raise provider_error(error, provider_kind='iclouddrive')
+            if target.stat().st_size != entry.size:
+                raise OnlineSourceChanged
+            image = read_image(target, QSize(96, 64))
+        verify_read_selection(main, selection, cancel)
+        return image
+    except SafetyError:
+        raise OnlineSourceChanged from None
+
+
 def thumbnail(path, kind):
     if kind == 'image':
         return read_image(path, QSize(96, 64))
@@ -241,9 +292,16 @@ class ThumbnailCache:
         generation = getattr(pane, 'generation', None)
         if remote:
             self.remote_jobs[key] = (pane, cancel, share)
-        task = Task(lambda: online_image(entry, QSize(96, 64), cancel,
-                         lambda count, total: task.signals.progress.emit(min(99, count * 100 // total) if total else 0, entry.name))
-                    if remote else thumbnail(entry.path, kind))
+        def load():
+            if not remote:
+                return thumbnail(entry.path, kind)
+            if entry.thumbnail_version[:1] == ('icloud-etag',):
+                return icloud_thumbnail(self.main, entry, cancel)
+            return online_image(entry, QSize(96, 64), cancel,
+                                lambda count, total: task.signals.progress.emit(
+                                    min(99, count * 100 // total) if total else 0, entry.name))
+
+        task = Task(load)
         if remote:
             task.signals.progress.connect(lambda percent, name: pane.thumbnail_status.setText(
                 f'Vorschaubilder laden / Loading thumbnails: {percent}% · {name}') if not cancel.is_set() else None, Qt.QueuedConnection)
