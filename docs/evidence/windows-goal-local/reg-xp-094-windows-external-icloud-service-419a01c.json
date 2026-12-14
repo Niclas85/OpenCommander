@@ -1,0 +1,79 @@
+{
+  "before": {
+    "case": "REG-XP-094",
+    "package": {
+      "commit": "c7ec9cd",
+      "files": 683,
+      "zip_sha256": "9bd285e527a255b74a00987b6bb0a3b841589696109147b34768cacc131a8aa2",
+      "zip_bytes": 115596850,
+      "exe_sha256": "86ca09a46aff2407f0e5598af3245a39d07c766fc923a7a984be3b93bb1fd74b",
+      "manifest_sha256": "08bbd0590c7f7da871a4b72b4ad4acce56ea19de7f4eb8390dfd19977040a9f4"
+    },
+    "network_credentials_used": false,
+    "visible_external_labels": {
+      "default": "iCloud Drive (extern, 57e7ae)",
+      "drive": "iCloud Drive (extern, 8ee820)",
+      "photos": "iCloud Drive (extern, 179da9)",
+      "blank": "iCloud Drive (extern, 0a6a37)",
+      "unknown": "iCloud Drive (extern, af48ad)",
+      "other": "Dropbox (extern, b64090)"
+    },
+    "non_drive_locations_classified_as_drive": [
+      "photos",
+      "blank",
+      "unknown"
+    ],
+    "mounted_fixture_hashes": {
+      "default": "e057ca1f76408bbed65bb660406ec4858f2f11d718628adb9b617c1d1dd9a3f9",
+      "drive": "7076e78262c2e0b4e8f207395e21d638306cc3ed4ac1ff5dc01cd459ab0fab7c",
+      "photos": "fc13c23ab51875ce99f954a46dbf85506c3d3d226c7e6647764a6b1bf8a9a466",
+      "blank": "5e02bd788193a9f060e092ea3d8a7b1f251d2f54928d90f6938fa2dd6cdace00",
+      "unknown": "5f881b054952116743aa2814206c904f146d5783b02aa5a759fcd44e5d7be712",
+      "duplicate": "d006c39be9ac639a05096d2c25b5a216abfe16f615f17b343b7723d16b614226",
+      "other": "c88fc535d45a92d670c01f5724b4292b55849a5426cd6b07cdb35dc8e6f24d37"
+    },
+    "test_windows_closed": true,
+    "all_owned_mount_processes_terminated": true
+  },
+  "after": {
+    "case": "REG-XP-094",
+    "package": {
+      "commit": "419a01c",
+      "files": 683,
+      "zip_sha256": "411b5bbd7b7655c743343f0f1f4ff1a914723ac757188468a57bc2efa68deb0c",
+      "zip_bytes": 115598415,
+      "exe_sha256": "d6779dfb7e5a1583a2c491383a94ad67391dbf4e00d90a8b33b28805905ed5dc",
+      "manifest_sha256": "be0534fae7b500e67afa63ae1fb400069325857675e50cae66f0ad31ca96a9ef"
+    },
+    "network_credentials_used": false,
+    "visible_external_labels": {
+      "default": "iCloud Drive (extern, f3f875)",
+      "drive": "iCloud Drive (extern, 572c2d)",
+      "other": "Dropbox (extern, 652c4d)"
+    },
+    "non_drive_locations_classified_as_drive": [],
+    "photos_file_visible": true,
+    "photos_drive_actions_absent": true,
+    "mounted_fixture_hashes": {
+      "default": "e057ca1f76408bbed65bb660406ec4858f2f11d718628adb9b617c1d1dd9a3f9",
+      "drive": "7076e78262c2e0b4e8f207395e21d638306cc3ed4ac1ff5dc01cd459ab0fab7c",
+      "photos": "fc13c23ab51875ce99f954a46dbf85506c3d3d226c7e6647764a6b1bf8a9a466",
+      "blank": "5e02bd788193a9f060e092ea3d8a7b1f251d2f54928d90f6938fa2dd6cdace00",
+      "unknown": "5f881b054952116743aa2814206c904f146d5783b02aa5a759fcd44e5d7be712",
+      "duplicate": "d006c39be9ac639a05096d2c25b5a216abfe16f615f17b343b7723d16b614226",
+      "other": "c88fc535d45a92d670c01f5724b4292b55849a5426cd6b07cdb35dc8e6f24d37"
+    },
+    "test_windows_closed": true,
+    "all_owned_mount_processes_terminated": true,
+    "native_menu": [
+      {
+        "name": "Öffnen",
+        "type": "ControlType.MenuItem"
+      },
+      {
+        "name": "Öffnen mit …",
+        "type": "ControlType.MenuItem"
+      }
+    ]
+  }
+}

@@ -210,3 +210,7 @@ ac5c9a2 schloss den Abbruch nach Dateiveröffentlichung ohne geprüften Rückgä
 ### REG-NAS-15 · Getrenntes SMB-Laufwerk zeigt nur einen Deskriptorfehler
 
 74a967a zeigte nach der Unterbrechung einer SMB-Kopie «Angehalten – Fehler» und «Bad file descriptor». c7ec9cd erkennt die fehlende ursprüngliche Abbildung bei einem Schreibfehler und beim Pausieren. Nach der Wiederverbindung zeigt ein erneuter manueller Halt den gewöhnlichen Pausenstatus. [Windows-Nachtest](../evidence/windows-goal-local/reg-nas-15-windows-smb-reconnect-pause-c7ec9cd.json)
+
+### REG-XP-083 und REG-XP-094 · Fotos-Konfigurationen erscheinen als iCloud Drive
+
+c7ec9cd zeigte externe Fotos-Mounts als Drive und fragte einen gespeicherten Fotos-Ort bei direkter Pfadnavigation ab. 419a01c prüft den ausgewählten Dienst und verhindert im Fotos-Ort Drive-Aktionen und Anbieterabfragen. [Direkter Nachtest](../evidence/windows-goal-local/reg-xp-083-windows-direct-icloud-service-419a01c.json) · [Externer Nachtest](../evidence/windows-goal-local/reg-xp-094-windows-external-icloud-service-419a01c.json)

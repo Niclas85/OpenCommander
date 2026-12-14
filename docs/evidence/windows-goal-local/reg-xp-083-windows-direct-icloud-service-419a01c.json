@@ -1,0 +1,189 @@
+{
+  "before": {
+    "case": "REG-XP-083",
+    "package": {
+      "commit": "c7ec9cd",
+      "files": 683,
+      "zip_sha256": "9bd285e527a255b74a00987b6bb0a3b841589696109147b34768cacc131a8aa2",
+      "zip_bytes": 115596850,
+      "exe_sha256": "86ca09a46aff2407f0e5598af3245a39d07c766fc923a7a984be3b93bb1fd74b",
+      "manifest_sha256": "08bbd0590c7f7da871a4b72b4ad4acce56ea19de7f4eb8390dfd19977040a9f4"
+    },
+    "provider": "controlled native rclone process, no network",
+    "original_opencommander_exe": true,
+    "navigation": "address bar",
+    "fixtures": {
+      "photos": {
+        "ui": [
+          {
+            "name": "QA provider response.txt",
+            "type": "ControlType.DataItem"
+          }
+        ],
+        "commands": [
+          "lsjson"
+        ],
+        "adapter_diagnostics": [
+          "--config [QA profile]\\profile\\online\\rclone.conf lsjson oc_fixture: --no-mimetype --contimeout 5s --timeout 10s --retries 1 --low-level-retries 1 --metadata"
+        ],
+        "test_window_closed": true,
+        "mount_process_closed": true
+      }
+    }
+  },
+  "after": {
+    "case": "REG-XP-083",
+    "package": {
+      "commit": "419a01c",
+      "files": 683,
+      "zip_sha256": "411b5bbd7b7655c743343f0f1f4ff1a914723ac757188468a57bc2efa68deb0c",
+      "zip_bytes": 115598415,
+      "exe_sha256": "d6779dfb7e5a1583a2c491383a94ad67391dbf4e00d90a8b33b28805905ed5dc",
+      "manifest_sha256": "be0534fae7b500e67afa63ae1fb400069325857675e50cae66f0ad31ca96a9ef"
+    },
+    "provider": "controlled native rclone process, no network",
+    "original_opencommander_exe": true,
+    "navigation": "address bar",
+    "fixtures": {
+      "photos": {
+        "ui": [
+          {
+            "name": "Diese Verbindung benötigt iCloud Drive. Erneut anmelden oder eine Konfiguration für iCloud Drive wählen. / This connection requires iCloud Drive. Sign in again or choose an iCloud Drive configuration.",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Verbindung reparieren …",
+            "type": "ControlType.Button"
+          }
+        ],
+        "commands": [],
+        "test_window_closed": true,
+        "mount_process_closed": true
+      }
+    }
+  },
+  "cold_start": {
+    "case": "REG-XP-083",
+    "package": {
+      "commit": "419a01c",
+      "files": 683,
+      "zip_sha256": "411b5bbd7b7655c743343f0f1f4ff1a914723ac757188468a57bc2efa68deb0c",
+      "zip_bytes": 115598415,
+      "exe_sha256": "d6779dfb7e5a1583a2c491383a94ad67391dbf4e00d90a8b33b28805905ed5dc",
+      "manifest_sha256": "be0534fae7b500e67afa63ae1fb400069325857675e50cae66f0ad31ca96a9ef"
+    },
+    "provider": "controlled native rclone process, no network",
+    "original_opencommander_exe": true,
+    "fixtures": {
+      "default": {
+        "ui": [
+          {
+            "name": "QA provider response.txt",
+            "type": "ControlType.DataItem"
+          }
+        ],
+        "commands": [
+          "lsjson",
+          "lsjson"
+        ],
+        "adapter_diagnostics": [
+          "--config [QA profile]\\profile\\online\\rclone.conf lsjson oc_fixture: --no-mimetype --contimeout 5s --timeout 10s --retries 1 --low-level-retries 1 --metadata",
+          "--config [QA profile]\\profile\\online\\rclone.conf lsjson oc_fixture: --no-mimetype --contimeout 5s --timeout 10s --retries 1 --low-level-retries 1 --metadata"
+        ],
+        "test_window_closed": true,
+        "mount_process_closed": true
+      },
+      "drive": {
+        "ui": [
+          {
+            "name": "QA provider response.txt",
+            "type": "ControlType.DataItem"
+          }
+        ],
+        "commands": [
+          "lsjson",
+          "lsjson"
+        ],
+        "adapter_diagnostics": [
+          "--config [QA profile]\\profile\\online\\rclone.conf lsjson oc_fixture: --no-mimetype --contimeout 5s --timeout 10s --retries 1 --low-level-retries 1 --metadata",
+          "--config [QA profile]\\profile\\online\\rclone.conf lsjson oc_fixture: --no-mimetype --contimeout 5s --timeout 10s --retries 1 --low-level-retries 1 --metadata"
+        ],
+        "test_window_closed": true,
+        "mount_process_closed": true
+      },
+      "photos": {
+        "ui": [
+          {
+            "name": "Diese Verbindung benötigt iCloud Drive. Erneut anmelden oder eine Konfiguration für iCloud Drive wählen. / This connection requires iCloud Drive. Sign in again or choose an iCloud Drive configuration.",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Erneut laden / Retry",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Diese Verbindung benötigt iCloud Drive. Erneut anmelden oder eine Konfiguration für iCloud Drive wählen. / This connection requires iCloud Drive. Sign in again or choose an iCloud Drive configuration. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+            "type": "ControlType.Text"
+          }
+        ],
+        "commands": [],
+        "test_window_closed": true,
+        "mount_process_closed": true
+      },
+      "blank": {
+        "ui": [
+          {
+            "name": "Diese Verbindung benötigt iCloud Drive. Erneut anmelden oder eine Konfiguration für iCloud Drive wählen. / This connection requires iCloud Drive. Sign in again or choose an iCloud Drive configuration.",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Erneut laden / Retry",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Diese Verbindung benötigt iCloud Drive. Erneut anmelden oder eine Konfiguration für iCloud Drive wählen. / This connection requires iCloud Drive. Sign in again or choose an iCloud Drive configuration. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+            "type": "ControlType.Text"
+          }
+        ],
+        "commands": [],
+        "test_window_closed": true,
+        "mount_process_closed": true
+      },
+      "unknown": {
+        "ui": [
+          {
+            "name": "Diese Verbindung benötigt iCloud Drive. Erneut anmelden oder eine Konfiguration für iCloud Drive wählen. / This connection requires iCloud Drive. Sign in again or choose an iCloud Drive configuration.",
+            "type": "ControlType.Text"
+          },
+          {
+            "name": "Erneut laden / Retry",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "Diese Verbindung benötigt iCloud Drive. Erneut anmelden oder eine Konfiguration für iCloud Drive wählen. / This connection requires iCloud Drive. Sign in again or choose an iCloud Drive configuration. · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+            "type": "ControlType.Text"
+          }
+        ],
+        "commands": [],
+        "test_window_closed": true,
+        "mount_process_closed": true
+      },
+      "duplicate": {
+        "ui": [
+          {
+            "name": "Erneut laden / Retry",
+            "type": "ControlType.Button"
+          },
+          {
+            "name": "While reading from WindowsPath('[QA profile]/profile/online/rclone.conf') [line  8]: option 'service' in section 'oc_fixture' already exists · Rechtsklick auf Ort → Bearbeiten / Right-click location → Edit",
+            "type": "ControlType.Text"
+          }
+        ],
+        "commands": [],
+        "test_window_closed": true,
+        "mount_process_closed": true
+      }
+    },
+    "navigation": "saved panes on startup"
+  }
+}
