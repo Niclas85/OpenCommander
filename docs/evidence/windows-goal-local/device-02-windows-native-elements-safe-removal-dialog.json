@@ -1,0 +1,16 @@
+{
+  "case": "DEVICE-02 / PLACE-05",
+  "compared_package": "Windows v86 x64, 8aad690",
+  "device": "WD Elements 2621 USB Device",
+  "drive": "D:",
+  "filesystem": "NTFS",
+  "windows_pnp_safe_removal_required": true,
+  "native_dialog": "Hardware sicher entfernen",
+  "device_listed": true,
+  "stop_button_visible": true,
+  "dialog_closed_verified": true,
+  "windows_eject_submitted": false,
+  "drive_still_mounted_verified": true,
+  "remaining": "User-controlled safe removal and physical reconnect with an active Windows app observer.",
+  "microsoft_reference": "https://support.microsoft.com/en-gb/windows/hardware/safely-remove-hardware-in-windows"
+}

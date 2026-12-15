@@ -2216,3 +2216,7 @@ Der Windows-Lauf für `8aad690` prüfte 1346 Fälle. 1329 bestanden, 14 wurden �
 ### Wiederholter Windows-Nachtest zur Reaktionszeit bei parallelen Aufträgen
 
 Acht getrennte Windows-Testprozesse bestätigten die unabhängigen Schaltflächen, Pause und Fortsetzen, Inhalt beider Kopien und das Aufräumen der Warteschlange. Die unveränderte Grenze von 500 ms zwischen Qt-Zeitgeberereignissen wurde in diesen Läufen eingehalten. Die einmal gemessenen 562 ms aus dem Gesamtlauf bleiben dokumentiert. [Acht Einzelprüfungen mit JUnit-Prüfsummen](../evidence/windows-goal-local/windows-v86-parallel-gui-heartbeat-repeat-8aad690.json)
+
+### DEVICE-02 und PLACE-05 · Windows-Auswurfdialog für die WD Elements
+
+Der systemeigene Dialog «Hardware sicher entfernen» listete «WD Elements 2621 USB Device» mit der Aktion «Stoppen». Windows meldete für diese Hardware, dass eine sichere Entfernung erforderlich ist. Damit ist der Windows-Auswurfweg für diese Platte verfügbar, auch wenn der Laufwerkseintrag im Explorer keinen Auswurfbefehl anbietet. Die Aktion wurde bei diesem Sichttest nicht ausgelöst. Der Dialog wurde regulär geschlossen und Elements D: blieb eingebunden. Der physische Auswurf und Wiederanschluss mit laufender App bleiben aus. [Prüfprotokoll](../evidence/windows-goal-local/device-02-windows-native-elements-safe-removal-dialog.json)
