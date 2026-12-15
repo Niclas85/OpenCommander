@@ -276,7 +276,7 @@ def test_record_folder_uses_one_fresh_read_and_rejects_drift(tmp_path, monkeypat
 
     monkeypatch.setattr(windows_native, 'uncached_digest', uncached)
     engine = FileEngine(tmp_path / 'state')
-    operation = {'records': []}
+    operation = engine.begin('copy')
     if fault:
         with pytest.raises(SafetyError, match='Wrong contents|destination changed'):
             engine.record(operation, tmp_path / 'source', target, 'copy',

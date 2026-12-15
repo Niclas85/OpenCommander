@@ -134,7 +134,7 @@ def test_icloud_upload_error_is_saved_without_provider_output(tmp_path, monkeypa
     job = engine.transfers.create([source], destination, 'keep', profiles=[profile])
     details = 'HTTP error %s returned body: {"error_code":"%s","raw":"PRIVATE"}' % (status, quota_code)
 
-    def fail_upload(engine, source_stream, descriptor, source, target, digest):
+    def fail_upload(engine, source_stream, descriptor, source, target, digest, *, read_path=None):
         os.close(descriptor)
         raise ctypes.WinError(1117)
 
