@@ -1,0 +1,156 @@
+{
+  "scope": "Read-only host preflight of the 18 historical Windows cases previously marked Not tested. No guest, network share, disk image, test account, media action, or link creation was attempted.",
+  "build_reference": "Portable Windows x64 v77 / aef7b02",
+  "host_observations": {
+    "vm_services": [
+      {
+        "Name": "vmcompute",
+        "status": "Running"
+      }
+    ],
+    "nfs_commands": {
+      "mount.exe": false,
+      "showmount.exe": false,
+      "nfsadmin.exe": false
+    },
+    "os_version": "10.0.26200.0",
+    "utc": "2026-12-15T14:57:54.3938447Z",
+    "system_volume": {
+      "file_system": "NTFS",
+      "free_bytes": 38961152
+    },
+    "e_volume": {
+      "file_system": "exFAT",
+      "health": "Warning",
+      "free_bytes": 316954640384,
+      "operational_status": [
+        "Full Repair Needed"
+      ]
+    },
+    "d2_plan": {
+      "volume": "C: / private Windows QA worktree",
+      "output": "New private report directory under the Windows QA worktree",
+      "free_bytes": 38957056,
+      "required_bytes": 18790481920,
+      "enough_space": false,
+      "output_created": false
+    },
+    "symlink_privilege_present": false,
+    "package_sha256": "cff458d077da7bf4a5272a27f799f3722c25bf023cdc2a67436fd40b22b93938",
+    "developer_mode_enabled": false,
+    "nfs_services": [],
+    "vm_commands": {
+      "Get-VM": false,
+      "VBoxManage.exe": false,
+      "vmrun.exe": false
+    },
+    "hyperv_inventory_error": "HRESULT 0x8004100e,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand",
+    "vm_program_files": {
+      "vmware": false,
+      "virtualbox": false
+    },
+    "compute_inventory_exit_code": -2143878885,
+    "compute_inventory_error": [],
+    "system32_nfs_executables": {
+      "mount.exe": false,
+      "showmount.exe": false,
+      "nfsadmin.exe": false
+    },
+    "compute_inventory_hresult": "0x8037011B",
+    "guest_access_confirmed": false,
+    "d2_planner_sha256": "e0b351470dc79a9c092474578d0ed1eb713b52dbc3c684e23c389772bee6208b"
+  },
+  "case_prerequisites": {
+    "REG-XP-001": {
+      "missing": "Windows-NFS-Client mit einem eigenen erreichbaren Testexport",
+      "exact_requirements": "Zwei unterscheidbare Exporte am selben Einhängepunkt sowie ein steuerbar verzögerter Mount-Identitätsnachweis.",
+      "existing_related_evidence": "../evidence/windows-goal-local/windows-v68-server-input-e248f47.json"
+    },
+    "REG-XP-002": {
+      "missing": "Windows-NFS-Client mit einem eigenen erreichbaren Testexport",
+      "exact_requirements": "Fremden Export getrennt als Quelle und als Ziel des pausierten Windows-Auftrags nachstellen.",
+      "existing_related_evidence": "../evidence/windows-goal-local/windows-v68-server-input-e248f47.json"
+    },
+    "REG-XP-013": {
+      "missing": "Erreichbarer separater Windows-Testgast",
+      "exact_requirements": "Paket- und EXE-Prüfsummen im Gast vor dem Start abgleichen und den Start- oder Abbruchlauf zeitlich prüfen.",
+      "existing_related_evidence": "../evidence/windows-goal-local/safe-07-windows-v77-background-task-lifetime-aef7b02.json"
+    },
+    "REG-XP-019": {
+      "missing": "Erreichbarer separater Windows-Testgast",
+      "exact_requirements": "Getrenntes Desktop-Testkonto und kontrollierbarer Wechsel aus einem zweiten Gastkonto.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-020": {
+      "missing": "Erreichbarer separater Windows-Testgast",
+      "exact_requirements": "Gemeinsame Host-/Gast-Freigabe für das eigene 64-MiB-Abbild und unabhängige Prüfsummenmessung im Gast.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-026": {
+      "missing": "Erreichbarer separater Windows-Testgast",
+      "exact_requirements": "Getrenntes Testkonto, sichtbarer Anmeldeübergang und bestätigte Explorer-Bereitschaft.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-031": {
+      "missing": "Erreichbarer separater Windows-Testgast",
+      "exact_requirements": "Host-/Gast-Freigabe und unterstützter Windows-Dienst zum schreibgeschützten Einbinden des geprüften NTFS-Abbilds.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-039": {
+      "missing": "Erreichbarer separater Windows-Testgast",
+      "exact_requirements": "Versionierter Wiederverbindungshelfer im Gast und eigene entbehrliche Freigabe. Der Paket-SHA ist auf dem Host geprüft.",
+      "existing_related_evidence": "../evidence/windows-goal-local/safe-07-windows-v77-background-task-lifetime-aef7b02.json"
+    },
+    "REG-XP-040": {
+      "missing": "Erreichbarer separater Windows-Testgast",
+      "exact_requirements": "Eigene entbehrliche Freigabe und der im Gast verwendete Wiederverbindungshelfer mit prüfbarem Zeitlimit.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-041": {
+      "missing": "Erreichbarer separater Windows-Testgast",
+      "exact_requirements": "Entsperrte Gastkonsole mit Explorer und dem dort vorgesehenen Startprüfer.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-043": {
+      "missing": "Erreichbarer separater Windows-Testgast",
+      "exact_requirements": "Versionierter gemeinsamer Host-/Gast-Pfad und SHA-256-Prüfung derselben Skripte auf beiden Seiten.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-065": {
+      "missing": "Eigenes NTFS-Testabbild auf einem gesunden Testvolume",
+      "exact_requirements": "Prüf-Mountpunkt samt Berechtigung zum Einbinden und nativer treiberspezifischer Schreibprobe.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-068": {
+      "missing": "Eigenes NTFS-Testabbild auf einem gesunden Testvolume",
+      "exact_requirements": "Möglichkeit zum zweiten, schreibgeschützten Einbinden samt Treiber- und Rohprüfsummenprüfung.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-080": {
+      "missing": "Erreichbarer separater Windows-Testgast",
+      "exact_requirements": "Eigenes NTFS-Testabbild und eine isolierte Treibertest-Installation für Aushängen und Rückbau.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-081": {
+      "missing": "Eigenes NTFS-Testabbild auf einem gesunden Testvolume",
+      "exact_requirements": "Zweites beschreibbares Testvolume für das 64-MiB-Abbild. C: hat weniger als 64 MiB frei. Das erkannte exFAT-Medium meldet Reparaturbedarf.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-090": {
+      "missing": "Erreichbarer separater Windows-Testgast",
+      "exact_requirements": "Neustartfähige separate Windows-VM mit dauerhaftem Testprofil und den ursprünglichen pausierten Aufträgen.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-139": {
+      "missing": "Eigene Windows-SMB-Testfreigabe mit hängendem nativem Dateisymlink",
+      "exact_requirements": "Native Windows-Linkanlage oder ein vorbereitetes Ziel mit den nötigen Rechten. Aktuell fehlt das Linkrecht.",
+      "existing_related_evidence": null
+    },
+    "REG-XP-140": {
+      "missing": "Eigenes NTFS-Testabbild auf einem gesunden Testvolume",
+      "exact_requirements": "D1-Baum mit nativem relativem Unicode-Symlink und den nötigen Linkrechten. Der aktuelle Windows-Kontext bietet dieses Recht nicht.",
+      "existing_related_evidence": null
+    }
+  },
+  "limits": "The Windows compute service is running, but access to a separate usable Windows guest could not be shown. Inventory returned an error, not an empty guest list. NFS executable and service probes concern the built-in tools and do not establish whether arbitrary third-party clients exist. The D2 planner was invoked with plan-only; it wrote no data. Existing reports for packaged UI guidance and startup do not prove the guest, mounted-NFS or native-symlink regression cases."
+}
