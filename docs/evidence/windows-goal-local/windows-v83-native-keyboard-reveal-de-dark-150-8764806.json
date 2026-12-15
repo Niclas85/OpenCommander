@@ -1,0 +1,48 @@
+{
+  "build": "Windows v83",
+  "commit": "8764806",
+  "exe_sha256": "c89382a2e527dc4ac34a85117744c13a6aee3e3b76c514ca2228b76a8fea0701",
+  "manifest_sha256": "e19887056202b8d11ee3de2338da94b36f4ed3fa630f8eafad02fd77ce86c12f",
+  "method": "native Windows GUI on an unswitched private desktop, German, dark, 150 percent Qt scale",
+  "input_sha256": {
+    "QA Alpha.txt": "8f3c01d139f445eeff5ff0598fb3b1ff5426266fb0171621995fb991309d6791",
+    "QA Zweite.txt": "3323a38fff5196ebb535bcd4d82bd704f96bb3eab54c54a072f7676b2bcbeca3"
+  },
+  "main_rect_pixels": [
+    0,
+    0,
+    1100,
+    720
+  ],
+  "initial_top_pixels": [
+    645.0,
+    723.0
+  ],
+  "first_selected": "QA Alpha.txt",
+  "before_hide_second": 618.0,
+  "focus_fixture": "The first file is clicked after partial scroll; the next file remains below the viewport.",
+  "second_before_key": 618.0,
+  "second_after_key": {
+    "Name": "QA Zweite.txt",
+    "Type": "ControlType.DataItem",
+    "Value": "",
+    "Enabled": true,
+    "Left": 268.0,
+    "Top": 532.0,
+    "Width": 240.0,
+    "Height": 78.0,
+    "Text": null,
+    "Selected": true
+  },
+  "screenshot": {
+    "name": "keyboard-revealed-file.png",
+    "sha256": "bd5039f96aed63d2e0e4ac89baadf7d2a8a7feabe946c1a4e6ebf8aeb46548de",
+    "width": 1100,
+    "height": 720,
+    "local_file_crop": "windows-v83-native-keyboard-reveal-de-dark-150-8764806.png",
+    "local_file_crop_sha256": "2807168696dbc5d4f699a4189a2061081054e4d656aae6e91c6ef9c696585da5"
+  },
+  "status": "passed",
+  "app_exit_code": 0,
+  "known_test_limit": "Qt scaling applied to the test process; no system DPI setting or physical monitor was changed."
+}
