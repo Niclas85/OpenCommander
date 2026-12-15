@@ -34,6 +34,8 @@ REG-XP-014. Der Eigenschaften-Helfer aus der unveränderten Windows-EXE e5752d8 
 
 REG-XP-085. Der unveränderte Windows-Dateilistenhelfer e5752d8 erfasste auf nativem NTFS 200 reguläre Dateien und einen Unterordner. Namen, Pfade, Typ, Grösse und Änderungszeit stimmten mit dem unabhängigen Rücklesen überein. Die separat ausgelesenen Objektkennungen und Datei-SHA-256 blieben unverändert. Der Helfer liefert selbst keine Datei-IDs. Die sichtbaren Ansichten, der schreibgeschützte Neu-Mount und der Block-I/O-Trace bleiben offen. [Paketbeleg](../evidence/windows-goal-local/reg-xp-085-frozen-windows-ntfs-listing-e5752d8.json)
 
+Nachtest zu Mac-Build 709 im Windows-Paket e5752d8. Sieben eingefrorene Module für WebDAV, pCloud und Übertragungen stimmen mit dem geprüften Windows-Quellstand überein. Drei gezielte Windows-Komponententests bestätigten Rückgängig nach erneutem Öffnen des Prüfprofils. Die ursprüngliche WebDAV-Verbindung stellte unveränderte Daten wieder her. Eine fremde Verbindung und geänderte Sicherungsbytes bei gleichbleibendem Zeitstempel wurden vor der Veröffentlichung abgewiesen. Die nativen WinFsp- und Alias-Belege der früheren Windows-Pakete bleiben verlinkt. Authentifiziertes pCloud-EU-WebDAV und die Wiederherstellung im Anbieter-Papierkorb bleiben offen. [Paket- und Komponentenbeleg](../evidence/windows-goal-local/macos-709-windows-v26-package-binding-verification-e5752d8.json)
+
 ## Offene Grundfälle und fehlende Nachweise
 
 Die Windows-Grundliste enthält 158 Fälle. 129 sind bestanden und 29 teilbelegt. Kein Grundfall ist vollständig blockiert. Die 300 historischen Regressionseinträge und die 14 Build-708-Zusatzfälle haben eigene Auswertungen. Die Tabelle ordnet die 29 offenen Grundfälle jeweils einmal zu.

@@ -1,0 +1,43 @@
+{
+  "exe_sha256": "6e3faaf21dd506644d14bf45c26b7f1bcafb94ea6a360b7c6619ee22b181591b",
+  "frozen_modules_match_source": {
+    "operations": true,
+    "windows_mounts": true,
+    "cloud_trash": true,
+    "provider_mounts": true,
+    "ui": true,
+    "transfers_ui": true,
+    "platform_support": true
+  },
+  "reference": "macOS Build 709; 0842dfc",
+  "windows_commit": "e5752d8",
+  "cases": [
+    "TRASH-07",
+    "SERVER-09"
+  ],
+  "method": "Targeted native Windows component tests against modules checked for exact code-object equality with the extracted package. The WebDAV binding and mount are controlled fixtures; no actual provider or GUI.",
+  "webdav_component": {
+    "tests": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "test_names": [
+      "test_webdav_trash_undo_rechecks_bound_connection_and_contents[None]",
+      "test_webdav_trash_undo_rechecks_bound_connection_and_contents[connection]",
+      "test_webdav_trash_undo_rechecks_bound_connection_and_contents[content]"
+    ],
+    "same_connection_and_original_contents": "Restored original and removed recovery copy after reopening the test FileEngine.",
+    "different_connection": "Rejected; recovery copy retained and no original path published.",
+    "modified_contents_with_original_timestamp": "Rejected; recovery copy retained and no original path published.",
+    "local_junit_path": "build/qa-macos709-final-windows-v26-bindings/webdav-undo.xml",
+    "junit_sha256": "fdce48d3e4e4a2cb5f4507c1f22783a9e03a28cf0aa0c921da73e48dc9063deb"
+  },
+  "pcloud_scope": "Frozen implementation modules match the checked Windows source; no fresh live or scheduler test in this run.",
+  "earlier_packaged_evidence": {
+    "webdav_native_remount_and_undo": "macos-709-webdav-recovery-after-remount-dfcc248.json",
+    "pcloud_mount_alias_reservation": "macos-709-pcloud-parallel-3d12d21.json"
+  },
+  "remaining": "Authenticated pCloud-EU WebDAV and provider trash restore remain open. No acceptance status changed."
+}
