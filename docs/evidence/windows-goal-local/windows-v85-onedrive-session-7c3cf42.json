@@ -1,0 +1,218 @@
+{
+  "case": "708-ONEDRIVE-SESSION",
+  "package": "Windows v85 / 7c3cf42",
+  "manifest_sha256": "1232b8cdc9b6b5d4947d7b25df07b7ce3d4ba8db4e1726455f66fc509ab232c4",
+  "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "helper_sha256": "df3d59f852602b7d1b6098ea7fb11b457cc971fd329916ecf41bf7178c2cd881",
+  "transport": "synthetic Graph and OAuth endpoints on loopback served bundled rclone",
+  "recoverable_error_http_status": 503,
+  "revoked_error": "simulated HTTP 400 invalid_grant",
+  "initial_ui": [
+    "QA saved session.txt"
+  ],
+  "transient_retry": [
+    "Erneut laden / Retry"
+  ],
+  "recovery_trigger": "automatic refresh",
+  "transient_message": [
+    "Cloud-Verbindung vorübergehend unterbrochen. Erneut laden. / Temporary cloud connection error · Erneuter Versuch in 10 s / Retrying"
+  ],
+  "recovered_ui": [
+    "QA saved session.txt"
+  ],
+  "reopened_ui": [
+    "QA saved session.txt"
+  ],
+  "revoked_repair": [
+    "Repair connection …"
+  ],
+  "revoked_message": [
+    "The cloud session expired or is invalid. Sign in again in Settings → Online locations.",
+    "Sign in again to OneDrive Session QA"
+  ],
+  "request_events": [
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "healthy",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "temporary",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "recovered",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "recovered",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "reopened",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "reopened",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "rotate",
+      "method": "POST",
+      "kind": "refresh",
+      "fixture": true
+    },
+    {
+      "phase": "rotate",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "rotate",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "rotate",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "rotate",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "rotated-reopened",
+      "method": "GET",
+      "kind": "metadata",
+      "fixture": true
+    },
+    {
+      "phase": "rotated-reopened",
+      "method": "GET",
+      "kind": "children",
+      "fixture": true
+    },
+    {
+      "phase": "revoked",
+      "method": "POST",
+      "kind": "refresh",
+      "fixture": true
+    },
+    {
+      "phase": "revoked",
+      "method": "POST",
+      "kind": "refresh",
+      "fixture": true
+    },
+    {
+      "phase": "revoked",
+      "method": "POST",
+      "kind": "refresh",
+      "fixture": true
+    },
+    {
+      "phase": "revoked",
+      "method": "POST",
+      "kind": "refresh",
+      "fixture": true
+    }
+  ],
+  "saved_identity_unchanged": true,
+  "rotation_kept_same_account": true,
+  "first_binding_changed_on_rotation": true,
+  "rotated_ui": [
+    "QA saved session.txt"
+  ],
+  "reopened_after_rotation_ui": [
+    "QA saved session.txt"
+  ],
+  "revoked_refresh_requests": 4,
+  "local_control_sha256": "b2f0feec266968933c75186d973d6d62b5df8c1623148736bdd847f77a811790",
+  "desktop_switched": false,
+  "all_owned_app_processes_closed": true,
+  "result": "Controlled Windows package follow-up passed.",
+  "remaining": "Real revocation and reauthorization with a dedicated OneDrive test account and match to the exact macOS Build 718 handoff."
+}
