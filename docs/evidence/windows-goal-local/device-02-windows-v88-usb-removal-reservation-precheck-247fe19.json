@@ -1,0 +1,42 @@
+{
+  "build": "Windows v88 x64",
+  "product_commit": "247fe19",
+  "case": "DEVICE-02",
+  "package": {
+    "zip_sha256": "ea64cc4ce46494e1f66506312a5d7cadb56fa86eeb2222ca707e19b01e6ca2ec",
+    "zip_bytes": 130164896,
+    "zip_members_verified": 749
+  },
+  "windows_tests": {
+    "tests": 219,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "clean_archive_smoke": {
+    "elapsed_seconds": 3.469,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "native_result": {
+    "device": "WD Elements (D:), USB NTFS",
+    "with_paused_transfer": "An unfinished transfer uses this drive.",
+    "dialog_opened_during_paused_transfer": false,
+    "saved_job_id": "f856167823ed4ae4952635ed0b462146",
+    "saved_job_still_manually_paused": true,
+    "paused_target_never_written": true,
+    "without_transfers": "Windows Safely Remove Hardware opened. WD Elements and Stop control visible.",
+    "device_was_not_ejected": true,
+    "own_test_windows_closed": true,
+    "empty_test_folder_removed": true
+  },
+  "controlled_tests": [
+    "Paused job on the selected volume blocks the app entry.",
+    "A reservation on another partition of the same physical disk blocks the precheck."
+  ]
+}
