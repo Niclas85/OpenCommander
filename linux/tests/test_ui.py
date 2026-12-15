@@ -1522,7 +1522,14 @@ def test_long_folder_name_keeps_drive_label_visible(window, app):
     assert 0 <= tree.visualRect(index).left() < tree.viewport().width()
 
     tree.setFixedWidth(tree.minimumSizeHint().width())
+    app.processEvents()
+    assert tree.indentation() == 12
+    bar = tree.horizontalScrollBar()
+    bar.setValue(0)
+    label_start = tree.visualRect(index).left()
+    visible_start = max(0, tree.viewport().width() - tree.fontMetrics().horizontalAdvance('MMMM'))
     tree.scrollTo(index)
+    assert bar.value() == max(0, label_start - visible_start)
     assert 0 <= tree.visualRect(index).left() < tree.viewport().width()
 
 

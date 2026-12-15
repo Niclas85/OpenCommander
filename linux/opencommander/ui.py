@@ -432,6 +432,15 @@ class FolderTree(QTreeView):
         self.setDragDropMode(QAbstractItemView.DropOnly)
         self.setDropIndicatorShown(True)
 
+    def resizeEvent(self, event):
+        if os.name == 'nt':
+            # Reduce indentation in a narrow pane so the selected name can
+            # appear without hiding the first letters in shallower rows.
+            indentation = 12 if event.size().width() < 220 else 16
+            if self.indentation() != indentation:
+                self.setIndentation(indentation)
+        super().resizeEvent(event)
+
     def scrollTo(self, index, hint=QAbstractItemView.EnsureVisible):
         super().scrollTo(index, hint)
         rect = self.visualRect(index)
