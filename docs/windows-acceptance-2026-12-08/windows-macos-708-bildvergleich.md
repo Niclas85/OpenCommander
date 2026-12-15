@@ -1001,3 +1001,8 @@ Die Windows-Dateibereiche übernehmen die App-Farben und sind durch einen sichtb
 ## Google-Anmeldelink nach Browserübergabe in Windows v63
 
 Der Google-Dialog bietet die Kopieraktion während des laufenden Rückrufs auch nach angenommener Übergabe an den Standardbrowser. Bei verweigerter Übergabe zeigt er zusätzlich den Fehlertext. [Deutsch bei angenommener Übergabe](../../build/qa-windows-google-link-v63/023668c1fb/launcher-accepted/sign-in-actions.png) · [Englisch bei verweigerter Übergabe](../../build/qa-windows-google-link-v63/c3cbe0b04e/launcher-refused/sign-in-actions.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-v63-google-browser-link-2b5629f.json)
+
+
+## Passwort-Hinweis für bearbeitete WebDAV-Profile in Windows v64
+
+Bei einer geänderten Adresse oder einem geänderten Benutzer fordert das Passwortfeld die passenden Zugangsdaten an. Der Hinweis zur Wiederverwendung erscheint nur bei der gespeicherten Kombination. Die kurze Meldung bleibt bei der normalen Dialogbreite vollständig lesbar. [Vorher](../../build/qa-v63-webdav-profile-edit/20caf32503/changed-address-requires-password.png) · [Englisch](../../build/qa-v64-webdav-password-hint/c1f10f0ebf/changed-address-requires-password.png) · [Deutsch](../../build/qa-v64-webdav-password-hint/e0983e45c3/changed-address-requires-password.png) · [Prüfprotokoll](../evidence/windows-goal-local/windows-v64-webdav-address-password-hint-192992c.json)
