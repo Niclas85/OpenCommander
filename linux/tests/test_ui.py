@@ -1004,7 +1004,7 @@ def test_windows_default_manager_keeps_existing_verb_when_effective_command_diff
     monkeypatch.setattr(QMessageBox, 'warning', lambda *args: messages.append(args[-1]))
     monkeypatch.setattr(windows_shell, 'association_string',
                         lambda field, kind: 'explorer.exe "%1"' if field == 1 else None)
-    windows_shell.ask_default(window)
+    native_ask_default(window)
     assert settings.get((shell, '')) == previous
     assert len(messages) == 1 and 'nicht' in messages[0]
     assert not window.settings.value('windows_default_prompted', False, type=bool)
