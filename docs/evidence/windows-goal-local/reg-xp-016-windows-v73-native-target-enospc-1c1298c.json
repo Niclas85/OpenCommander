@@ -1,0 +1,153 @@
+{
+  "case": "REG-XP-016 / REC-03",
+  "commit": "1c1298c",
+  "expected": "Resume reaches an actual Windows target allocation limit, preserves the verified prefix and original job ID, and publishes exactly one byte-exact result after space is released.",
+  "setup": "Existing unpacked Windows v73. Isolated native WinFsp quota target and ordinary isolated profile. Initial pause prepared with the copy engine on the actual target, followed by two explicit Resume interactions in separate processes.",
+  "result": "Native Windows ENOSPC and resume passed in both UI languages. The separate Windows VM forced-abort D2 test remains open.",
+  "runs": {
+    "en": {
+      "case": "REG-XP-016 / REC-03",
+      "package": "v73",
+      "product_commit": "1c1298c",
+      "archive_sha256": "d9f01243e3560f621aa7058111a8d3e02ae9e61120d7a7f5f76e9c00671658a2",
+      "exe_sha256": "b1c34d55ac632e2e701dc07da8f1fbe639931f4335d85a09e8b6d757985b5cc3",
+      "language": "en",
+      "files_verified": 749,
+      "initial_source_sha256": "bd53362068b9a1a4168fdfebf109b852e33fd8fbcea7a99686134f3fcb8acc46",
+      "target_volume": {
+        "fs": "OCQAQuota",
+        "capacity_bytes": 12582912,
+        "volume_serial": 556913689
+      },
+      "initial": {
+        "job_id": "18c17271da8a4299b2f7be87d3421d8c",
+        "partial_bytes": 1048576,
+        "partial_sha256": "c9a63644db38cf41e18e65a3fd2ca603cd45fe80bf89c8c383a870ff7c80a15d",
+        "target_free_before_pause": 5242368,
+        "control_sha256": "41819048812d29cb34e53173d14f38df7a4ec723817721d1d23a0b535923b43e"
+      },
+      "screenshots": [
+        {
+          "name": "paused-before-full.png",
+          "sha256": "4c31a38c8feaa2ee0f05b221905c3dfd9e94f8678019bacadde7c7993c3f59ef",
+          "original_sha256": "14672f08069d5c503dae5196ab3e84dbe3836cf142ce6b96ae771df05d278dff",
+          "tracked_path": "reg-xp-016-windows-v73-native-target-enospc-1c1298c-en-paused-before-full.png"
+        },
+        {
+          "name": "stopped-at-target-enospc.png",
+          "sha256": "de69a4846d070869b8eec7c96d159d1b3f330986ab4698027c23f72394de1a5b",
+          "original_sha256": "3eced5871a77f02a8d7c72f1945247034f3f8d275d937482c7e60ee3c70e367b",
+          "local_path": "build/qa-v71-native-memfs/54fcd0f96f/stopped-at-target-enospc.png"
+        },
+        {
+          "name": "completed-after-freeing-space.png",
+          "sha256": "9dd5289a024736bf7c9545729503c1f5c0aa09743e2deaddd3ffb1813ca06df7",
+          "original_sha256": "2b4515017d467bafff9f8043d270d8ab4cd162da8fbdaabc6a6452556f174c47",
+          "tracked_path": "reg-xp-016-windows-v73-native-target-enospc-1c1298c-en-completed-after-freeing-space.png"
+        }
+      ],
+      "blocked": {
+        "job_id": "18c17271da8a4299b2f7be87d3421d8c",
+        "target_free": 1048064,
+        "error": "[Errno 28] No space left on device",
+        "partial_bytes": 4194304,
+        "partial_sha256": "28ea2afcb9742a3ee020a48f8e1c441f3348d5b3c4451bc81b3647d14be78b6d",
+        "public_destination_absent": true,
+        "receipts": 0,
+        "visible_card": [
+          "Copy · QA Quota Resume.bin · Stopped – error · open details · 50% · 4.0 MiB / 8.0 MiB",
+          "Copy · QA Quota Resume.bin · Stopped – error · open details · 50% · 4.0 MiB / 8.0 MiB",
+          "Copy · QA Quota Resume.bin · Stopped – error · open details · 50% · 4.0 MiB / 8.0 MiB"
+        ],
+        "visible_detail": "Stopped – error · details below · 50% · 4.0 MiB / 8.0 MiB · 0 / 1 files\nTotal active time 0 s\nQA Quota Resume.bin\nNot enough free space. Free up space, then choose Resume.\n[Errno 28] No space left on device"
+      },
+      "released": {
+        "free_bytes": 8388096,
+        "same_volume": true
+      },
+      "completed": {
+        "job_id": "18c17271da8a4299b2f7be87d3421d8c",
+        "title": "Copy · QA Quota Resume.bin · Completed · 100% · 8.0 MiB / 8.0 MiB",
+        "target_sha256": "bd53362068b9a1a4168fdfebf109b852e33fd8fbcea7a99686134f3fcb8acc46",
+        "control_sha256": "41819048812d29cb34e53173d14f38df7a4ec723817721d1d23a0b535923b43e",
+        "receipts": 1
+      },
+      "undo_verified": true,
+      "result": "passed",
+      "owned_app_closed": true,
+      "owned_volume_closed": true
+    },
+    "de": {
+      "case": "REG-XP-016 / REC-03",
+      "package": "v73",
+      "product_commit": "1c1298c",
+      "archive_sha256": "d9f01243e3560f621aa7058111a8d3e02ae9e61120d7a7f5f76e9c00671658a2",
+      "exe_sha256": "b1c34d55ac632e2e701dc07da8f1fbe639931f4335d85a09e8b6d757985b5cc3",
+      "language": "de",
+      "files_verified": 749,
+      "initial_source_sha256": "bd53362068b9a1a4168fdfebf109b852e33fd8fbcea7a99686134f3fcb8acc46",
+      "target_volume": {
+        "fs": "OCQAQuota",
+        "capacity_bytes": 12582912,
+        "volume_serial": 556913725
+      },
+      "initial": {
+        "job_id": "edc609b38ef1410f96eac0b175704d38",
+        "partial_bytes": 1048576,
+        "partial_sha256": "c9a63644db38cf41e18e65a3fd2ca603cd45fe80bf89c8c383a870ff7c80a15d",
+        "target_free_before_pause": 5242368,
+        "control_sha256": "41819048812d29cb34e53173d14f38df7a4ec723817721d1d23a0b535923b43e"
+      },
+      "screenshots": [
+        {
+          "name": "paused-before-full.png",
+          "sha256": "21ee0d338eb6058244fa64cb704367da3133407a1a9c0f03870d0d03ad533d9c",
+          "original_sha256": "f41262a39f84f6d94bb9803b6deecaf5c8d56227c3ff4a156025815f9f46e636",
+          "tracked_path": "reg-xp-016-windows-v73-native-target-enospc-1c1298c-de-paused-before-full.png"
+        },
+        {
+          "name": "stopped-at-target-enospc.png",
+          "sha256": "7074d0f19eefe26c8cb8b6a9c51116ba769bd1d20eb3173fdac9f9a1f4de253e",
+          "original_sha256": "a9f9bd5d1e13a41cbc456225df829101503c9ae544995358cb6f0f15832b611f",
+          "local_path": "build/qa-v71-native-memfs/c0b47ba357/stopped-at-target-enospc.png"
+        },
+        {
+          "name": "completed-after-freeing-space.png",
+          "sha256": "b98a9c23687ff8826557352949eb69ab0ad68d219596792ccd565f5f1eab85b9",
+          "original_sha256": "19b762f1ae6bd703109ddc77f88a3d765568c5ed3efab01fc6a858fbdc7af14e",
+          "tracked_path": "reg-xp-016-windows-v73-native-target-enospc-1c1298c-de-completed-after-freeing-space.png"
+        }
+      ],
+      "blocked": {
+        "job_id": "edc609b38ef1410f96eac0b175704d38",
+        "target_free": 1048064,
+        "error": "[Errno 28] No space left on device",
+        "partial_bytes": 4194304,
+        "partial_sha256": "28ea2afcb9742a3ee020a48f8e1c441f3348d5b3c4451bc81b3647d14be78b6d",
+        "public_destination_absent": true,
+        "receipts": 0,
+        "visible_card": [
+          "Kopieren · QA Quota Resume.bin · Angehalten – Fehler · Details öffnen · 50% · 4.0 MiB / 8.0 MiB",
+          "Kopieren · QA Quota Resume.bin · Angehalten – Fehler · Details öffnen · 50% · 4.0 MiB / 8.0 MiB",
+          "Kopieren · QA Quota Resume.bin · Angehalten – Fehler · Details öffnen · 50% · 4.0 MiB / 8.0 MiB"
+        ],
+        "visible_detail": "Angehalten – Fehler · Details unten · 50% · 4.0 MiB / 8.0 MiB · 0 / 1 Dateien\nZeit insgesamt (aktiv) 0 s\nQA Quota Resume.bin\nNicht genügend Speicherplatz. Platz freigeben und »Fortsetzen« wählen.\n[Errno 28] No space left on device"
+      },
+      "released": {
+        "free_bytes": 8388096,
+        "same_volume": true
+      },
+      "completed": {
+        "job_id": "edc609b38ef1410f96eac0b175704d38",
+        "title": "Kopieren · QA Quota Resume.bin · Abgeschlossen · 100% · 8.0 MiB / 8.0 MiB",
+        "target_sha256": "bd53362068b9a1a4168fdfebf109b852e33fd8fbcea7a99686134f3fcb8acc46",
+        "control_sha256": "41819048812d29cb34e53173d14f38df7a4ec723817721d1d23a0b535923b43e",
+        "receipts": 1
+      },
+      "undo_verified": true,
+      "result": "passed",
+      "owned_app_closed": true,
+      "owned_volume_closed": true
+    }
+  }
+}
