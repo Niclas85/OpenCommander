@@ -1,0 +1,76 @@
+{
+  "case": "REC-08 / signed SMB source unavailable on Resume",
+  "build": "Windows v84 efc0777",
+  "application_sha256": "51c4a056fdbac6c03ad5ac78b0e05d4b45a9fa5a9c82982e8827d500d80760e0",
+  "manifest_sha256": "8d67273c1e1bcfcfacf4f2ec468b307ac29c68a2bf4476ff09f18bea52438c85",
+  "scope": "Own read-only signed Samba share and a private throttled TCP relay in the existing WSL environment.",
+  "input_sha256": {
+    "QA SMB Offline Resume.bin": "eb6960ad6d3d6473df3ca6281dd0ae025acb5899b8564e9722c2d87761c4be47",
+    "QA Remote Control.txt": "506a8694f3d60ca506f9475152c1f603561e6f0af1ee00ca4a23d21f8e45edb3",
+    "QA Local Control.txt": "d6a7e0228e0dc0879ee88bd1049eaf1244e111c86b029d819eb6e0fdbd0036f2"
+  },
+  "size_bytes": 12582912,
+  "native_app_pids": [
+    85856,
+    11724,
+    10032,
+    94224
+  ],
+  "smb_signing": [
+    {
+      "cipher": "AES-128-GMAC",
+      "degree": "full"
+    }
+  ],
+  "paused": {
+    "job_id": "ec433cc6cccd4399bf7133f052f4bf40",
+    "partial_bytes": 1048576,
+    "partial_sha256": "e3cfde796907952d1b744fbdfaa55e4916cdd88c4f3bf603250003b95e701917"
+  },
+  "wire_disconnect": {
+    "aborted_sessions": 1,
+    "bytes": 3285865
+  },
+  "offline_resume": {
+    "job_id": "ec433cc6cccd4399bf7133f052f4bf40",
+    "still_offline": true,
+    "ui": [
+      "Stopped – error · details below · 8% · 1.0 MiB / 12.0 MiB · 0 / 1 files\nTotal active time 13 s\nQA SMB Offline Resume.bin\nSMB-Quelle nicht erreichbar. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / SMB source unavailable. Reconnect the original SMB share and resume: U:\\QA SMB Offline Resume.bin"
+    ],
+    "partial_sha256": "e3cfde796907952d1b744fbdfaa55e4916cdd88c4f3bf603250003b95e701917",
+    "image": {
+      "name": "smb-source-offline.png",
+      "sha256": "c2675b71468b8cccf51860d04e5858691972c8301f0cac6c036490b4699df15d",
+      "width": 1400,
+      "height": 960
+    },
+    "saved_error": "SMB-Quelle nicht erreichbar. Ursprüngliche SMB-Freigabe erneut verbinden und fortsetzen. / SMB source unavailable. Reconnect the original SMB share and resume: U:\\QA SMB Offline Resume.bin",
+    "checkpoint_unchanged": true,
+    "final_path_created": false,
+    "history_count": 0,
+    "local_screenshot": "build/qa-v84-smb-offline/6e31abf86c/smb-source-offline.png"
+  },
+  "completed": {
+    "sha256": "eb6960ad6d3d6473df3ca6281dd0ae025acb5899b8564e9722c2d87761c4be47",
+    "history_count": 1,
+    "original_job_uuid": "ec433cc6cccd4399bf7133f052f4bf40"
+  },
+  "undo_passed": true,
+  "status": "passed",
+  "app_exit_code": 0,
+  "isolated_mapping_removed": true,
+  "zip_sha256": "3a1097c983d16a75bd4c126470c65074357f2f02345ad6a94035fe10643ef2b8",
+  "controls_unchanged_after_undo": true,
+  "cleanup": {
+    "no_qa_share_or_relay_process_remaining": true,
+    "native_mapping_absent": true,
+    "launch_wrapper_reported_nonzero_during_fixture_shutdown": true
+  },
+  "prior_attempts": [
+    "Missed the checkpoint before the transfer completed.",
+    "The test relay waited for an active session to finish before closing it.",
+    "The job was blocked in the journal before the card details were opened.",
+    "The native mapping initially failed to reconnect. Retrying the same isolated mapping completed the final run."
+  ],
+  "remaining": "D2 variant in a separate Windows test VM. No Windows guest has been confirmed."
+}
