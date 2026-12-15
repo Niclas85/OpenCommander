@@ -1,0 +1,63 @@
+{
+  "case": "REG-NAS-11",
+  "related_windows_cases": [
+    "NAV-10",
+    "SERVER-08"
+  ],
+  "package": "OpenCommander 0.3.25rc13 Windows x64 v46",
+  "product_commit": "23ffef1",
+  "zip_sha256": "1709462fc2d4d071ec9f531cb76a4b0a8877ae060bfae4626c8788ca1fff5999",
+  "exe_sha256": "0fa0bfa6816f545462191858d80005044764fdb39c6c0726d4ceab8b0b660033",
+  "helper_sha256": "61b4f19ae66727f3b3f325a96ffed64acf3b575cde01b35729bbf82cba6514ac",
+  "scope": "Actual native Windows SMB session to the isolated Test share fixture. Windows Qt modules executed offscreen directly from the packaged EXE and verified against the bundled source. The frozen helper completed actual SMB directory listings. The harness held two returned results to create deterministic latency without altering the SMB connection.",
+  "screenshot": {
+    "name": "windows-v46-smb-folder-tree-23ffef1.png",
+    "sha256": "90a8d939e79f1636141d12c02028c0ad57471e2d1fe8560a40c0f934125034e7"
+  },
+  "ordinary_unc_selected": true,
+  "extended_unc_preserved": true,
+  "keyboard_expand": true,
+  "mouse_open": true,
+  "back_selects_previous": true,
+  "local_preview_while_waiting": true,
+  "late_startup_and_branch_ignored": true,
+  "share_root_listing_avoided": true,
+  "frozen_bridge_launch_requests": 9,
+  "observed_scan_count": 9,
+  "startup_native_scan_seconds": 0.156,
+  "branch_native_scan_seconds": 0.172,
+  "copy_sha256": "631a2e1620819c95cde73424510ba809f56fd4b54fc9db532f45414c2fda58b6",
+  "source_sha256_before_and_after": {
+    "QA root.txt": "17e8ec2ef92da25046972014ee301c311352623eb80974e951273a1b25542f2e",
+    "QA 25% Gr\u00fc\u00dfe \u65e5\u672c\u8a9e/QA nested file.txt": "631a2e1620819c95cde73424510ba809f56fd4b54fc9db532f45414c2fda58b6",
+    "QA 25% Gr\u00fc\u00dfe \u65e5\u672c\u8a9e/Deep/QA deep.txt": "49e3c2ee0a4474dfb9f967f3b8edea0431609f72f0f7420adb9c290c13129af1",
+    "Delayed/Late.txt": "e5b60b2fd0610c75a88226bdadc6d729353f574fdc88d8509985630cc710c623"
+  },
+  "local_control_sha256": "f009ddc364e5b4452496e5a03d0f3c0c54be7c08c01c7bb0eeddaa9b8831e736",
+  "undo_removed_only_copy": true,
+  "window_closed": true,
+  "isolated_share_fixture_removed": true,
+  "status": "Passed for normal and extended UNC navigation with controlled SMB result delay.",
+  "issue": "WIN-20261215-10",
+  "verified_zip_files": 749,
+  "focused_windows_tests": {
+    "passed": 21,
+    "report": "build/qa-unc-tree-v46/focused.xml"
+  },
+  "unmodified_native_exe_smoke": {
+    "elapsed_seconds": 5.672,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "webdav_transport_and_tree_unchanged": {
+    "passed": true,
+    "proof": "build/qa-unc-tree-v46/tls/proof.json"
+  },
+  "prior_offline_and_timeout_evidence": "windows-smb-browse-and-folder-forwarding-4f0e047.json",
+  "remaining": "Automatic tree selection for drive-letter mappings is not covered by this UNC change. The simulated delay did not disconnect or reconfigure the native SMB session."
+}
