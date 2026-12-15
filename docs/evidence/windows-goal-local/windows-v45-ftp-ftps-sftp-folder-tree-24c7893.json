@@ -1,0 +1,153 @@
+{
+  "issue": "WIN-20261215-09",
+  "cases": [
+    "SERVER-04",
+    "SERVER-07",
+    "SERVER-09"
+  ],
+  "result": "All three loopback protocol variants passed.",
+  "fixtures": "Synthetic 15.9 KiB test file per server. SFTP host key was pinned in the private test home. FTPS used process-only CA trust and protected the data connection with TLS 1.2.",
+  "remaining": "Environment-dependent remote tree selection on unmanaged SMB/UNC; native Windows WebClient and a live pCloud EU account.",
+  "results": {
+    "ftp": {
+      "protocol": "ftp",
+      "package": "Windows 0.3.25rc13 x64 v45",
+      "package_commit": "24c7893",
+      "exe_sha256": "886fa133237686b120e240a980d7d8c6bf0fe86c49fd158590bad7caadab35a7",
+      "zip_sha256": "4e4428651ed922c316dca31a370e3ce7052a9c8760d92fd06917d9f27e634cb6",
+      "scope": "Windows Qt offscreen with modules extracted from and compared to the package EXE, real bundled rclone and WinFsp, separate loopback service, confined QA profile and files.",
+      "independent_read": {
+        "sha256": "57a128d12f6d01ce32a6e45c813826a123757153dc0ca885cf18ccca5d10544f",
+        "tls_version": null,
+        "certificate_sha256": null
+      },
+      "screenshot": {
+        "name": "windows-v45-ftp-folder-tree-24c7893.png",
+        "sha256": "122402e7489d5d6e222ca8d635640f6d0e2c180f5d0bdc86b8f72f0d4ac8615a"
+      },
+      "root_selected": true,
+      "keyboard_expansion": true,
+      "mouse_opened_child": true,
+      "back_selected_root": true,
+      "local_tree_restored": true,
+      "opposite_pane_remained_local": true,
+      "connected_dialog_hidden": true,
+      "disconnect_clicked": true,
+      "sha256": "57a128d12f6d01ce32a6e45c813826a123757153dc0ca885cf18ccca5d10544f",
+      "source_sha256_before_and_after": {
+        "QA root.txt": "8cb0972cda5915b70d955bfc077f44ae6731a2d6dec01c9f484c464032a3d2f8",
+        "QA child/QA nested file.txt": "57a128d12f6d01ce32a6e45c813826a123757153dc0ca885cf18ccca5d10544f",
+        "QA child/Deep/QA deep.txt": "adffd8a14dde9e7e0a0428e84f215f2eef592ecb015281ffd00b31e234302268"
+      },
+      "undo_removed_only_local_copy": true,
+      "test_password_saved": false,
+      "plaintext_ftp_warning_confirmed": true,
+      "cleanup": {
+        "server_closed": true,
+        "mounts_closed": true,
+        "no_mounted_paths": true,
+        "private_keys_and_fixture_credentials_removed": true,
+        "window_closed": true
+      },
+      "frozen_modules_verified": [
+        "opencommander.online_ui",
+        "opencommander.server_connections",
+        "opencommander.ui",
+        "opencommander.windows_mounts"
+      ]
+    },
+    "ftps": {
+      "protocol": "ftps",
+      "package": "Windows 0.3.25rc13 x64 v45",
+      "package_commit": "24c7893",
+      "exe_sha256": "886fa133237686b120e240a980d7d8c6bf0fe86c49fd158590bad7caadab35a7",
+      "zip_sha256": "4e4428651ed922c316dca31a370e3ce7052a9c8760d92fd06917d9f27e634cb6",
+      "scope": "Windows Qt offscreen with modules extracted from and compared to the package EXE, real bundled rclone and WinFsp, separate loopback service, confined QA profile and files.",
+      "independent_read": {
+        "sha256": "57a128d12f6d01ce32a6e45c813826a123757153dc0ca885cf18ccca5d10544f",
+        "tls_version": "TLSv1.2",
+        "certificate_sha256": "4bee2784da9b3c50d7988def6b2ac9b6e5bcfa674171791fb21638fff11c12e1"
+      },
+      "screenshot": {
+        "name": "windows-v45-ftps-folder-tree-24c7893.png",
+        "sha256": "3e1d6ac9491d5b0fcb8f76709702d73180abea8031f03b1f9f78e30c47cc3722"
+      },
+      "root_selected": true,
+      "keyboard_expansion": true,
+      "mouse_opened_child": true,
+      "back_selected_root": true,
+      "local_tree_restored": true,
+      "opposite_pane_remained_local": true,
+      "connected_dialog_hidden": true,
+      "disconnect_clicked": true,
+      "sha256": "57a128d12f6d01ce32a6e45c813826a123757153dc0ca885cf18ccca5d10544f",
+      "source_sha256_before_and_after": {
+        "QA root.txt": "8cb0972cda5915b70d955bfc077f44ae6731a2d6dec01c9f484c464032a3d2f8",
+        "QA child/QA nested file.txt": "57a128d12f6d01ce32a6e45c813826a123757153dc0ca885cf18ccca5d10544f",
+        "QA child/Deep/QA deep.txt": "adffd8a14dde9e7e0a0428e84f215f2eef592ecb015281ffd00b31e234302268"
+      },
+      "undo_removed_only_local_copy": true,
+      "test_password_saved": false,
+      "plaintext_ftp_warning_confirmed": false,
+      "cleanup": {
+        "server_closed": true,
+        "mounts_closed": true,
+        "no_mounted_paths": true,
+        "private_keys_and_fixture_credentials_removed": true,
+        "window_closed": true
+      },
+      "frozen_modules_verified": [
+        "opencommander.online_ui",
+        "opencommander.server_connections",
+        "opencommander.ui",
+        "opencommander.windows_mounts"
+      ]
+    },
+    "sftp": {
+      "protocol": "sftp",
+      "package": "Windows 0.3.25rc13 x64 v45",
+      "package_commit": "24c7893",
+      "exe_sha256": "886fa133237686b120e240a980d7d8c6bf0fe86c49fd158590bad7caadab35a7",
+      "zip_sha256": "4e4428651ed922c316dca31a370e3ce7052a9c8760d92fd06917d9f27e634cb6",
+      "scope": "Windows Qt offscreen with modules extracted from and compared to the package EXE, real bundled rclone and WinFsp, separate loopback service, confined QA profile and files.",
+      "independent_read": {
+        "sha256": "57a128d12f6d01ce32a6e45c813826a123757153dc0ca885cf18ccca5d10544f",
+        "known_hosts_sha256": "2008b31bd9d09808cd2f661f441aadee0d2cbbad5f4e899da962cb90cfec5a89"
+      },
+      "screenshot": {
+        "name": "windows-v45-sftp-folder-tree-24c7893.png",
+        "sha256": "394c1514b23d84ba5c22225a765b336076879d3d4bd12626d2e19010840ec68e"
+      },
+      "root_selected": true,
+      "keyboard_expansion": true,
+      "mouse_opened_child": true,
+      "back_selected_root": true,
+      "local_tree_restored": true,
+      "opposite_pane_remained_local": true,
+      "connected_dialog_hidden": true,
+      "disconnect_clicked": true,
+      "sha256": "57a128d12f6d01ce32a6e45c813826a123757153dc0ca885cf18ccca5d10544f",
+      "source_sha256_before_and_after": {
+        "QA root.txt": "8cb0972cda5915b70d955bfc077f44ae6731a2d6dec01c9f484c464032a3d2f8",
+        "QA child/QA nested file.txt": "57a128d12f6d01ce32a6e45c813826a123757153dc0ca885cf18ccca5d10544f",
+        "QA child/Deep/QA deep.txt": "adffd8a14dde9e7e0a0428e84f215f2eef592ecb015281ffd00b31e234302268"
+      },
+      "undo_removed_only_local_copy": true,
+      "test_password_saved": false,
+      "plaintext_ftp_warning_confirmed": false,
+      "cleanup": {
+        "server_closed": true,
+        "mounts_closed": true,
+        "no_mounted_paths": true,
+        "private_keys_and_fixture_credentials_removed": true,
+        "window_closed": true
+      },
+      "frozen_modules_verified": [
+        "opencommander.online_ui",
+        "opencommander.server_connections",
+        "opencommander.ui",
+        "opencommander.windows_mounts"
+      ]
+    }
+  }
+}
