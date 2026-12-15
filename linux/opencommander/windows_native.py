@@ -685,7 +685,8 @@ def folder_identity(path, info):
         filesystem = ''
     if filesystem in ('fuse-rclone', 'fuse.rclone'):
         # rclone may assign fresh directory IDs after its metadata cache expires.
-        return [info.st_dev]
+        # The reported creation time can still distinguish some replacements.
+        return [info.st_dev, info.st_birthtime_ns]
     return [info.st_dev, info.st_ino, info.st_birthtime_ns]
 
 

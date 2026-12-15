@@ -181,6 +181,24 @@ def test_windows_properties_preserve_original_after_path_changes(tmp_path, monke
     assert restored['filesystem_size'] == original['filesystem_size']
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='Native Windows properties')
+def test_winfsp_folder_identity_uses_creation_time_instead_of_unstable_index(tmp_path, monkeypatch):
+    import stat
+    from types import SimpleNamespace
+    import win32api
+    import win32file
+    from opencommander.windows_native import folder_identity
+
+    monkeypatch.setattr(win32file, 'GetVolumePathName', lambda path: str(tmp_path))
+    monkeypatch.setattr(win32api, 'GetVolumeInformation', lambda volume: ('', 0, 255, 0, 'FUSE-rclone'))
+    info = SimpleNamespace(st_mode=stat.S_IFDIR, st_ino=5, st_dev=42, st_file_attributes=0, st_birthtime_ns=11)
+    original = folder_identity(tmp_path, info)
+    info.st_ino = 8
+    assert folder_identity(tmp_path, info) == original
+    info.st_birthtime_ns = 12
+    assert folder_identity(tmp_path, info) != original
+
+
 def test_archive_properties_use_member_not_container(tmp_path):
     path = tmp_path / 'test.zip'
     with zipfile.ZipFile(path, 'w') as archive:
