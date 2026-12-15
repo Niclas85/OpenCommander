@@ -1,0 +1,29 @@
+{
+  "build": "Windows v85 / 7c3cf42",
+  "case": "SERVER-08 current physical NAS follow-up",
+  "scope": "Actual previously authorized Test share through the existing Windows SMB session, private QA paths, native packaged app. No existing NAS files or credentials used.",
+  "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "manifest_sha256": "1232b8cdc9b6b5d4947d7b25df07b7ce3d4ba8db4e1726455f66fc509ab232c4",
+  "attempts": [
+    {
+      "run": "9c242e4e8f",
+      "app_receipt_timeout_seconds": 35,
+      "completion_receipt_count": 0,
+      "private_history_sha256": "f98de06ea4252d0197db683d1bfe8e5723b63dbe8257956861d1929d2e1e592f",
+      "own_NAS_test_directory_removed": true,
+      "application_exit_code": 0,
+      "outcome": "The test stopped waiting for the app receipt. The app closed cleanly and saved the unfinished copy as paused."
+    },
+    {
+      "run": "9c1a82a03e",
+      "app_receipt_timeout_seconds": 160,
+      "independent_inventory_timeout_seconds": 18,
+      "completion_receipt_count": 1,
+      "private_history_sha256": "b3697d3cc26d74b2952cfc4020c4b61faea48637c3c30951c249214ed0e52bb7",
+      "own_NAS_test_directory_removed": true,
+      "application_exit_code": 0,
+      "outcome": "v85 wrote one copy receipt. The separate SMB reader hit its 18-second limit. No checksum result was returned."
+    }
+  ],
+  "status": "Independent checksum and F6/Undo are still pending for v85 on this physical NAS. The latest attempt uses a single-pass inventory with a longer timeout."
+}
