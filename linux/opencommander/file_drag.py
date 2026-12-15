@@ -211,14 +211,20 @@ class FileDrag(QObject):
 
     def release(self, position):
         target = self.target_at(position)
+        highlighted = self.target
         self.cleanup()
-        if target:
-            pane, _, _, directory, _ = target
-            self.main.activate(pane)
-            if self.archive:
-                self.main.drop_archive(self.archive, self.entries, self.prefix, directory)
-            else:
-                self.main.transfer(self.move_files, self.paths, directory)
+        if highlighted is None:
+            return
+        if target is None or target[0] is not highlighted[0] or target[3] != highlighted[3]:
+            self.main.status.setText('Ziel beim Ziehen geändert. Ziehe die Auswahl erneut.' if self.main.language == 'de' else
+                                     'Drop target changed. Drag the selection again.')
+            return
+        pane, _, _, directory, _ = target
+        self.main.activate(pane)
+        if self.archive:
+            self.main.drop_archive(self.archive, self.entries, self.prefix, directory)
+        else:
+            self.main.transfer(self.move_files, self.paths, directory)
 
     def export_native(self):
         # Preserve the established local-URL offer to other applications.

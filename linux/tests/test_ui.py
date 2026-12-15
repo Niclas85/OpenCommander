@@ -1521,6 +1521,37 @@ def test_drag_cancel_never_creates_transfer_or_leaves_preview(window, app, cance
     assert (window.panes[0].directory / 'Grüße.txt').exists()
 
 
+@pytest.mark.parametrize('move', [False, True])
+def test_drag_does_not_fall_back_to_parent_when_highlighted_folder_disappears(window, app, move):
+    left, right = window.panes
+    folder = right.directory / 'Destination'
+    folder.mkdir()
+    window.language = 'en'
+    window.mode.setCurrentIndex(int(move))
+    window.resize(1350, 850)
+    right.refresh()
+    wait(app, lambda: right.proxy.rowCount() == 1)
+
+    viewport, drag = begin_file_drag(window, app)
+    target_viewport = right.table.viewport()
+    rect = right.table.visualRect(right.proxy.index(0, 0)).intersected(target_viewport.rect())
+    assert not rect.isEmpty()
+    point = target_viewport.mapToGlobal(rect.center())
+    move_file_drag(viewport, point, app)
+    assert drag.target and drag.target[3] == folder and drag.marker.isVisible()
+
+    folder.rename(right.directory.with_name('Removed destination'))
+    right.refresh()
+    wait(app, lambda: right.proxy.rowCount() == 0)
+    assert drag.target_at(point)[3] == right.directory
+    QTest.mouseRelease(viewport, Qt.LeftButton, pos=viewport.mapFromGlobal(point))
+
+    assert drag.finished and not window.engine.transfers.jobs() and not window.engine.history
+    assert window.status.text() == 'Drop target changed. Drag the selection again.'
+    assert not (right.directory / 'Grüße.txt').exists()
+    assert (left.directory / 'Grüße.txt').read_text() == 'Hello from OpenCommander'
+
+
 def test_native_export_reentry_defers_copy_until_native_drag_ends(window, app, monkeypatch):
     from opencommander import ui
     from PySide6.QtCore import QPoint
@@ -1594,9 +1625,10 @@ def test_archive_drag_checks_directory_and_supports_undo(window, app, monkeypatc
     window.mode.setCurrentIndex(1)
     window.resize(1300, 800)
     app.processEvents()
-    _, drag = begin_file_drag(window, app)
+    viewport, drag = begin_file_drag(window, app)
     assert len(drag.entries) == 2 and not drag.move_files
     point = target_pane.table.viewport().mapToGlobal(QPoint(20, 150))
+    move_file_drag(viewport, point, app)
     drag.release(point)
     wait(app, lambda: not window.busy)
     assert archive.exists()
