@@ -1,0 +1,143 @@
+{
+  "case": "REG-QUEUE-03",
+  "product_commit": "1c1298c",
+  "package": "Windows v73",
+  "zip_sha256": "d9f01243e3560f621aa7058111a8d3e02ae9e61120d7a7f5f76e9c00671658a2",
+  "exe_sha256": "b1c34d55ac632e2e701dc07da8f1fbe639931f4335d85a09e8b6d757985b5cc3",
+  "phase_evidence": {
+    "pause_fixture_prepared_via_actual_webdav": true,
+    "original_start_on_native_profile": true,
+    "startup_warning": "The drive containing the OpenCommander profile is full. Free some space, then choose Retry.",
+    "both_jobs_waited_after_retry": true,
+    "same_checkpoint_after_retry": true,
+    "webdav_completed": "Copy · QA WebDAV.bin · Completed · 100% · 4.0 MiB / 4.0 MiB",
+    "webdav_history_receipts": 1
+  },
+  "source_sha256": {
+    "QA WebDAV.bin": "0bf88d4955fa5846ffd66edff8cfed467745c6e32aa78fe26327fe3bcfc37871",
+    "QA local.txt": "ab47e0970bf9f7a1fbd1d5a9c6b66d2611580d2340f2ab312c1c0b944f9d4928",
+    "QA control.txt": "aafa385dfa0df9408601bd52fa13baca7a39f5875cf24731b1e4cf698612f792"
+  },
+  "profile_volume_type": "OCQAQuota",
+  "local_drive_type": 3,
+  "test_volume_capacity_bytes": 8388608,
+  "warm_profile_acl_supported": true,
+  "job_ids_before_restart": {
+    "webdav": "0befc3450fcf46c388fc7c392cee88e0",
+    "local": "29163e4d41144ed7b82c23bc726cabce"
+  },
+  "paused_checkpoint": {
+    "bytes": 1048576,
+    "sha256": "387e4090e6a97b29a13096b21413886da0dff05a0903ce7146390a78fd15e556"
+  },
+  "screenshots": [
+    {
+      "name": "both-paused.png",
+      "sha256": "9f4318e07af194d4e45426e04d98e10642a731d9ff63fdf92d60837985728387",
+      "original_sha256": "26064c19ac88d22bbd2d1c7f4eb35fc77a5069475f13560e8cc8dd68bb8ca960",
+      "tracked_path": "windows-v73-native-full-profile-webdav-1c1298c-both-paused.png"
+    },
+    {
+      "name": "full-profile-diagnostic-raw.png",
+      "sha256": "6b75559ea2157ef3ebd0c859abee2e6f350aa5cc7aaecde45b46a9cc8443f002",
+      "width": 516,
+      "height": 139,
+      "tracked_path": "windows-v73-native-full-profile-webdav-1c1298c-full-profile-diagnostic.png"
+    },
+    {
+      "name": "both-paused-after-retry.png",
+      "sha256": "110a9efdb7ff06fc9ae920d78efa16984f4505ead4beab656da09ea8114a2f90",
+      "original_sha256": "0fa3652944d7f1cb1b2d587b25e7bc44d58d89e7109137df4724a3253c445da6",
+      "tracked_path": "windows-v73-native-full-profile-webdav-1c1298c-both-paused-after-retry.png"
+    },
+    {
+      "name": "both-completed.png",
+      "sha256": "be735b7751267eec4f579a6d7d199523b3ce690b7aa75b795efefad6fccaee66",
+      "original_sha256": "15cc729bd0eb2f0d99a897912d0bbfe3d3d2ad6ce484422f10d83da3948c897f",
+      "tracked_path": "windows-v73-native-full-profile-webdav-1c1298c-both-completed.png"
+    }
+  ],
+  "disk_full": {
+    "free_bytes": 0,
+    "allocation_errno": 28,
+    "winerror": null,
+    "charged_filler_bytes": 8349696
+  },
+  "space_freed_bytes": 8349696,
+  "same_process_after_retry": true,
+  "webdav_target_sha256": "0bf88d4955fa5846ffd66edff8cfed467745c6e32aa78fe26327fe3bcfc37871",
+  "local_target_sha256": "ab47e0970bf9f7a1fbd1d5a9c6b66d2611580d2340f2ab312c1c0b944f9d4928",
+  "history_total_after_both_jobs": 2,
+  "both_copies_undone_control_preserved": true,
+  "result": "passed",
+  "owned_app_closed": true,
+  "owned_webdav_mount_closed": true,
+  "owned_memory_volume_closed": true,
+  "network_get_ranges": [
+    {
+      "start": 0,
+      "end": 4194303,
+      "held": false
+    },
+    {
+      "start": 4128768,
+      "end": 4194303,
+      "held": false
+    },
+    {
+      "start": 0,
+      "end": 4194303,
+      "held": false
+    },
+    {
+      "start": 0,
+      "end": 4194303,
+      "held": false
+    },
+    {
+      "start": 4128768,
+      "end": 4194303,
+      "held": false
+    },
+    {
+      "start": 0,
+      "end": 4194303,
+      "held": false
+    },
+    {
+      "start": 0,
+      "end": 4194303,
+      "held": false
+    }
+  ],
+  "issue": "WIN-20261215-25",
+  "previous_attempt": {
+    "commit": "d82f591",
+    "package": "Windows v72",
+    "zip_sha256": "dae4778e50d590cf5751f3c1a2e4562b2b348d680c79dba2e104135f511e39dd",
+    "problem": "Startup raised WinError 1005 when state.resolve() tried to get a DOS final path for the RAM profile volume.",
+    "local_log": "build/qa-v71-native-memfs/5d13a2fcb9/test.log"
+  },
+  "staging": "Prepared by the unchanged copy engine through a real WinFsp WebDAV mount on a self-hosted loopback service. The native EXE loaded and displayed both paused jobs before and after the disk-full event.",
+  "profile_permissions": "Production Windows protect_profile_metadata called successfully before startup; the packaged client also acquired its regular lock and completed normal profile initialization.",
+  "storage_fixture": {
+    "winfsp_source_commit": "ddca7bd5481857a65ba552f643b8776fd070836f",
+    "quota_fixture_source_sha256": "8c2352c63d0d53aa565461f494e59f28918ad9bbbd4cb30f119866b23a7092fa",
+    "quota_fixture_exe_sha256": "ca71ccb0876e0b6f87230c8adf097ff3758710d03e5985400157064c84153e7b",
+    "host_disks_filled": false,
+    "new_driver_installed": false,
+    "test_volume_removed_after_exit": true
+  },
+  "smoke": {
+    "elapsed_seconds": 2.953,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "archive_entries_checked": 749,
+  "desktop_tests_passed": 12
+}
