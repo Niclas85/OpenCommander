@@ -1,0 +1,27 @@
+{
+  "case": "SERVER-08 / original interrupted NAS replacement",
+  "build": "Windows v85 x64 / 7c3cf42",
+  "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "job_id": "d54df031a7734a2591ddd8cde8c45592",
+  "operation_id": "1c24811a372f40ceb0755c925f78d68e",
+  "original_pause_and_receipt_verified": {
+    "status": "paused",
+    "source_exists": false,
+    "nas_replacement_hash": "4cffe139278f8b6d659a0bfcf213266d42c134f3e1f8c3a7a9988105f44df611"
+  },
+  "resume_pressed_in_packaged_app": true,
+  "resumed_without_duplicate_receipt": {
+    "target_sha256": "4cffe139278f8b6d659a0bfcf213266d42c134f3e1f8c3a7a9988105f44df611"
+  },
+  "undo_verified_after_restart": {
+    "restored_source_sha256": "4cffe139278f8b6d659a0bfcf213266d42c134f3e1f8c3a7a9988105f44df611",
+    "restored_NAS_target_sha256": "10943731d858d73e05f44d9e9e86bc07d2ea8892515377f5d2b98eb936f2c384",
+    "NAS_control_sha256": "0cae7ac06f45f1d793332fbb5bd471f0d37e3b6930477fd525eb5c3baf285be7",
+    "unselected_NAS_sha256": "068c20c7b13a41e12864cbce4260a4c11b78cea0cae3cd639b78466b5395b7d1"
+  },
+  "completed_and_own_NAS_fixture_removed": true,
+  "scenario": "F6 NTFS-to-SMB with Replace, interruption after receipt while the original pending job was paused, then app resume and an additional restart before Undo.",
+  "scope": "Previously authorized real SMB Test share, exclusively synthetic NTFS and NAS data, private Windows desktop, unchanged v85 EXE.",
+  "zip_sha256": "5fb161a618aba35a046b6a505f7bd643c696b7aedfb81144cff92e29fe1882b5",
+  "previous_copy_evidence": "server-08-v85-physical-nas-folder-copy-7c3cf42.json"
+}
