@@ -6307,10 +6307,17 @@ def test_resume_card_shows_verification_progress_separately_from_copied_bytes(wi
 @pytest.mark.skipif(os.name != 'nt', reason='Windows verifies an authenticated draft before saving')
 @pytest.mark.parametrize('outcome', ['save', 'cancel', 'manual'])
 def test_google_initial_listing_retries_project_quota_once(window, app, monkeypatch, outcome):
+    from threading import Event
     from opencommander import cloud_listing, online_ui, public_oauth, server_connections
 
     commands, probes = [], []
     target = window.panes[1].directory
+    allow_retry = Event()
+
+    def wait_for_controlled_retry(cancel, timeout):
+        assert timeout == .5
+        assert allow_retry.wait(20)
+        return cancel.is_set()
 
     def sign_in(config, args, cancel):
         identifier = args[2]
@@ -6324,6 +6331,8 @@ def test_google_initial_listing_retries_project_quota_once(window, app, monkeypa
         if len(probes) == 1 or (outcome == 'manual' and len(probes) == 2):
             error = cloud_listing.provider_error('HTTP 403: defaultPerMinutePerProject', provider_kind='drive')
             error.cooldown = .5
+            if len(probes) == 1:
+                monkeypatch.setattr(cancel, 'wait', lambda timeout: wait_for_controlled_retry(cancel, timeout))
             raise error
 
     monkeypatch.setattr(public_oauth, 'select_client', lambda *args: ('', ''))
@@ -6335,12 +6344,16 @@ def test_google_initial_listing_retries_project_quota_once(window, app, monkeypa
     dialog = window.online_dialog
     dialog.provider.setCurrentIndex(dialog.provider.findData('drive'))
     dialog.next_button.click()
-    wait(app, lambda: dialog.pending and 'einmal erneut' in dialog.status.text())
-    assert not dialog.next_button.isEnabled()
-    assert len(probes) == 1 and not window.online_profiles
+    try:
+        wait(app, lambda: dialog.pending and 'einmal erneut' in dialog.status.text())
+        assert not dialog.next_button.isEnabled()
+        assert len(probes) == 1 and not window.online_profiles
+        if outcome == 'cancel':
+            dialog.cancel_online_login()
+    finally:
+        allow_retry.set()
 
     if outcome == 'cancel':
-        dialog.cancel_online_login()
         wait(app, lambda: not dialog.pending)
         assert len(probes) == 1 and not window.online_profiles and not dialog.login_directory
     else:
