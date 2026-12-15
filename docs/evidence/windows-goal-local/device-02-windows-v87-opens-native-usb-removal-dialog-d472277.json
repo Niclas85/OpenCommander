@@ -1,0 +1,38 @@
+{
+  "build": "Windows v87 x64",
+  "product_commit": "d472277",
+  "case": "DEVICE-02",
+  "package": {
+    "zip_sha256": "79e5a6934c0687373ce06dc916e9ef42501632cc3c5ce2c9967faf32bb0e187a",
+    "zip_bytes": 130163735,
+    "zip_members_verified": 749
+  },
+  "windows_tests": {
+    "tests": 218,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "packaged_smoke": {
+    "elapsed_seconds": 3.062,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "native_verification": {
+    "isolated_test_profile": true,
+    "places_name": "Elements (D:)",
+    "action_visually_confirmed": "Open Windows Safely Remove Hardware …",
+    "windows_dialog_opened": "Hardware sicher entfernen",
+    "listed_device": "WD Elements 2621 USB Device",
+    "windows_stop_control_visible": true,
+    "windows_stop_control_used": false,
+    "drive_remained_mounted": true,
+    "native_dialog_and_app_test_window_closed": true
+  },
+  "scope": "The app opens the system dialog for a fixed-media USB disk. The actual removal and physical reconnect require separate evidence."
+}
