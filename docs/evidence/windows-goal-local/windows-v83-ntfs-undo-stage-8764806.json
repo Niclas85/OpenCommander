@@ -1,0 +1,64 @@
+{
+  "cases": [
+    "ARCH-04",
+    "FILE-06"
+  ],
+  "build": "Windows portable x64 v83",
+  "commit": "8764806",
+  "manifest_sha256": "e19887056202b8d11ee3de2338da94b36f4ed3fa630f8eafad02fd77ce86c12f",
+  "executable_sha256": "c89382a2e527dc4ac34a85117744c13a6aee3e3b76c514ca2228b76a8fea0701",
+  "digests": {
+    "zip_sha256": "4b63a277a65a73d531b87ce9a2a4186cfb742ac99bb38a01bd31e05f7dac4a61",
+    "original_target_sha256": "cbad66c907a7bd6536257c9f1204418557df7cc2b803af03d7ecf40777d75c31",
+    "expected_extracted_or_copied_sha256": "818e6c12782fe31685c0d203955e1096ffc3915b91c66a394a4c837e539587d0",
+    "control_sha256": "ea25f39e6dd4321209ab276346f6b215dd1b7cc859c3558dd2aa3c2237d486cd"
+  },
+  "native_pids": [
+    87852,
+    90856,
+    80300,
+    75604
+  ],
+  "stages": [
+    "ZIP extraction kept the original and created one numbered copy",
+    "ZIP Undo survived a restart and preserved the original, archive and control",
+    "F5 Cancel retained the original and wrote no history",
+    "F5 Replace published the correct SHA-256 and verified recovery copy",
+    "Undo removed the empty private transfer directory",
+    "F5 Undo after restart restored the original SHA-256 and preserved the ZIP, source and control"
+  ],
+  "conflict_buttons": [
+    "Cancel",
+    "Keep both",
+    "Replace"
+  ],
+  "screenshot": {
+    "name": "windows-v83-ntfs-undo-stage-8764806.png",
+    "sha256": "0ff157d79d11b58f87307f7730ae4d6d808bdd02455a10e5a08ab13ef6d205a2",
+    "width": 430,
+    "height": 145
+  },
+  "status": "passed",
+  "app_exit_code": 0,
+  "stock_package_smoke": {
+    "elapsed_seconds": 6.094,
+    "exit_code": 0,
+    "ok": true,
+    "platform": "Windows",
+    "image": true,
+    "download": true,
+    "gui_copy": true,
+    "windows_tls_checked": true
+  },
+  "package_checker": "passed: Windows/WPD helpers, missing-device response, Unicode listing, binary media, rclone",
+  "archive": {
+    "zip_sha256": "869725dad04fd4633629055961889c5647c115cb437444cd81f085b34a63ac18",
+    "zip_bytes": 130155491,
+    "zip_members_verified": 749
+  },
+  "component_test": {
+    "v82": "1 failed and 1 passed as expected",
+    "v83": "16 passed and 266 deselected",
+    "independent_entry_in_stage": "preserved after successful Undo"
+  }
+}
