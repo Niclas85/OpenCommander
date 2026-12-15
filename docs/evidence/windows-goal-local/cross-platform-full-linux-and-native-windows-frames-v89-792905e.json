@@ -1,0 +1,77 @@
+{
+  "windows_package_build": "v89",
+  "windows_package_commit": "b3b4072",
+  "linux_source_commit": "792905e",
+  "linux_askpass_eol_commit": "8786571",
+  "linux_source_archive_sha256": "f24b3f0a016047af6fc42596deedd374a4c8a466fa0b255584e713675630c869",
+  "linux_source_archive_includes": [
+    "linux/",
+    "release/linux/"
+  ],
+  "linux_execution": "OpenCommander Ubuntu 24.04 WSL2, offscreen Qt 6.11.2 and checksum-verified rclone 1.75.2, private home and fixtures.",
+  "windows_execution": "Native Windows Qt on an isolated desktop, simulated 1366x768 and 1920x1080 work areas and scale factors 100%, 150%, and 200%.",
+  "linux_full": {
+    "tests": 962,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 186,
+    "passed": 776,
+    "xml_sha256": "fa07177b167574d6851ba22748d37daa44dda0febbcc1112e26b6b9bdf6d2d9f",
+    "xml": "build/qa-v89-compact-toolbar/linux-full-final.xml",
+    "seconds": 284.828
+  },
+  "linux_package_audit": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 1,
+    "xml_sha256": "5227397a931bf43ce70b8327db190315bc2761979f37a27f55e6e9bb29471331",
+    "xml": "build/qa-v89-compact-toolbar/linux-audit-fixed-snapshot.xml",
+    "seconds": 0.157
+  },
+  "windows_native_frames": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 6,
+    "xml_sha256": "33fc28319e425b73d3db4b7e412ae1cd9ee660ff43ac3b4e10beaea5909c4204",
+    "xml": "build/qa-v89-compact-toolbar/3ad3cb54e3/native-window-frames.xml",
+    "seconds": 15.35
+  },
+  "linux_full_before_fixture_fix": {
+    "tests": 961,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 186,
+    "passed": 774,
+    "xml_sha256": "25a7f402d993ab5fa3f20d6c9244f50f6daa446aa5926c449ff9aa3fe0e43464",
+    "xml": "build/qa-v89-compact-toolbar/linux-full-complete-snapshot.xml",
+    "seconds": 237.258
+  },
+  "google_publisher_fixture_linux": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 2,
+    "xml_sha256": "5418bd9ecfeca02890bbd16f2879db01027176ea0953fe1a67d9dd3af055fa5d",
+    "xml": "build/qa-v89-compact-toolbar/linux-google-client-fixture.xml",
+    "seconds": 4.94
+  },
+  "google_publisher_fixture_windows": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 2,
+    "xml_sha256": "5bf7f2fa2b7e2e66df53140e8a73b8d2a61837bbff5cd02acf04ceaadadc7c3a",
+    "xml": "build/qa-v89-compact-toolbar/windows-google-client-fixture.xml",
+    "seconds": 2.789
+  },
+  "practical_windows_acceptance": {
+    "passed": 129,
+    "partial": 29
+  }
+}
