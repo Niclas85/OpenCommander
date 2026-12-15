@@ -1994,6 +1994,64 @@ def test_replacement_undo_rejects_changed_ntfs_backup(tmp_path, monkeypatch, whe
     assert not reloaded.history
 
 
+@pytest.mark.parametrize('side', ['source', 'target'])
+def test_generic_move_undo_requires_original_directory_after_checkpoint(tmp_path, monkeypatch, side):
+    from opencommander import operations
+    from opencommander.operations import Cancelled
+
+    state, source_dir, target_dir = (tmp_path / name for name in ('state', 'source', 'target'))
+    for directory in (state, source_dir, target_dir):
+        directory.mkdir()
+    source, target = source_dir / 'file.txt', target_dir / 'file.txt'
+    source.write_bytes(b'moved')
+    target.write_bytes(b'previous')
+    monkeypatch.setattr(FileEngine, '_same_ntfs_replacement', lambda *_: False)
+    engine = FileEngine(state)
+    engine.transfer([source], target_dir, move=True, conflict='replace')
+    operation = engine.history[0]
+    backup = Path(operation['records'][0]['backup'])
+    rename = operations.rename_new
+
+    def stop_before_backup(old, new):
+        if old == backup and new == target:
+            raise Cancelled()
+        return rename(old, new)
+
+    with monkeypatch.context() as checkpoint:
+        checkpoint.setattr(operations, 'rename_new', stop_before_backup)
+        with pytest.raises(Cancelled):
+            engine.undo(operation['id'])
+    assert source.read_bytes() == b'moved' and not target.exists()
+    assert backup.read_bytes() == b'previous'
+    waiting = FileEngine(state)
+    record = waiting.history[0]['records'][0]
+    assert record['reverted'] and all(record['undo_move_locations'])
+
+    original = source_dir if side == 'source' else target_dir
+    held = tmp_path / 'held'
+    original.rename(held)
+    for replacement in (False, True):
+        if replacement:
+            original.mkdir()
+            control = original / 'untouched.txt'
+            control.write_bytes(b'control')
+        reopened = FileEngine(state)
+        with pytest.raises(SafetyError, match=f'original {side if side == "source" else "destination"} location'):
+            reopened.undo(operation['id'])
+        assert reopened.history[0]['id'] == operation['id']
+        if replacement:
+            assert list(original.iterdir()) == [control] and control.read_bytes() == b'control'
+            control.unlink()
+            original.rmdir()
+        else:
+            assert not original.exists()
+    held.rename(original)
+    reopened = FileEngine(state)
+    reopened.undo(operation['id'])
+    assert source.read_bytes() == b'moved' and target.read_bytes() == b'previous'
+    assert not reopened.history
+
+
 def test_replacement_undo_resume_preserves_a_byte_identical_foreign_target(tmp_path):
     source_dir, target_dir, state = (tmp_path / name for name in ('source','target','state'))
     source_dir.mkdir()

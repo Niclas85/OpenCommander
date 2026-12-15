@@ -372,6 +372,22 @@ def windows_move_source_location(path):
     return None
 
 
+def windows_undo_directory(path):
+    from .transfer_store import directory_identity, mount_identity
+
+    mount = mount_identity(path)
+    if not mount or mount['filesystem'].casefold() not in ('ntfs', 'exfat', 'smb'):
+        return None
+    try:
+        identity = directory_identity(path)
+    except OSError:
+        return None
+    if not identity or not identity[1]:
+        return None
+    # The mounted volume is checked separately. A reattachment can change st_dev.
+    return [mount, identity[1:]]
+
+
 def replacement_path(target):
     """Keep the directory entry's spelling when Windows resolves a name alias."""
     if os.name != 'nt':
@@ -1711,6 +1727,8 @@ class FileEngine:
                 if (previous is None or mounted_move_file_receipt(
                         main, previous, self.cancel, identity=receipt['identity']) != receipt):
                     raise UndoConflict('backup_changed', backup, 'Undo stopped: the previous cloud object changed.')
+            check_move_locations = (os.name == 'nt' and backup and record['kind'] == 'move'
+                                    and not preserved_source and record.get('snapshot_version', 1) in (1, 3))
             if not record['reverted'] and preserved_source:
                 self.undo_preserved_source(record, source, target)
             if not record['reverted']:
@@ -1755,7 +1773,22 @@ class FileEngine:
                         except (OSError, ValueError, KeyError, TypeError):
                             pass  # Undo retains its recovery data even if refresh is unavailable.
                 record['reverted'] = True
+                if check_move_locations:
+                    record['undo_move_locations'] = [windows_undo_directory(source.parent),
+                                                     windows_undo_directory(target.parent)]
                 self.save()
+            if check_move_locations:
+                from_directory, to_directory = record.get('undo_move_locations', (None, None))
+                if (not exists(source)
+                        or (from_directory and windows_undo_directory(source.parent) != from_directory)):
+                    raise UndoConflict('backup_changed', source,
+                                       'Rückgängig gestoppt: Ursprüngliche Quelle nicht verfügbar. / '
+                                       'Undo stopped: the original source location is unavailable.')
+                if (not exists(backup)
+                        or (to_directory and windows_undo_directory(target.parent) != to_directory)):
+                    raise UndoConflict('backup_changed', target,
+                                       'Rückgängig gestoppt: Ursprüngliches Ziel nicht verfügbar. / '
+                                       'Undo stopped: the original destination location is unavailable.')
             if backup and ((not move_receipt and copy_profile is None) or exists(backup)):
                 rename_new(backup, target)
             if move_profile is None:
