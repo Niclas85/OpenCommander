@@ -1,0 +1,232 @@
+{
+  "case": "708-TRASH-GUARDS",
+  "build": "Windows v85 7c3cf42",
+  "exe_sha256": "983518ae8e2a8c3969d2826c2167752b68c642e02f1aa87cce580be26873a110",
+  "zip_sha256": "5fb161a618aba35a046b6a505f7bd643c696b7aedfb81144cff92e29fe1882b5",
+  "scope": "Frozen Windows EXE and helper from the fresh ZIP, local Graph fixture and non-forwarding TLS relay. Synthetic credentials only.",
+  "cancelled_without_mutation": true,
+  "ui_prompt": {
+    "title": "Move to trash",
+    "controls": [],
+    "picture": {
+      "name": "confirmation-initial.png",
+      "sha256": "73ca514a6de0d265a2f469b9cee6656116176847104830cdf293e3e1f6a077c0",
+      "width": 516,
+      "height": 145,
+      "local_path": "build/qa-v85-drive-renewal/5b335022f9/confirmation-initial.png"
+    }
+  },
+  "denial_result": {
+    "phase": "denied",
+    "method": "DELETE",
+    "transport": "direct-tls",
+    "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+    "fixture": true,
+    "if_match": "\"QA-revision-1\"",
+    "server_etag": "\"QA-revision-1\"",
+    "status": 403
+  },
+  "permission_hint": [
+    "OneDrive-Anmeldung oder Berechtigung prüfen. / Check OneDrive sign-in and permissions."
+  ],
+  "reopen_preserved_listing_without_retry_or_receipt": true,
+  "fresh_confirmation_result": {
+    "phase": "granted",
+    "method": "DELETE",
+    "transport": "direct-tls",
+    "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+    "fixture": true,
+    "if_match": "\"QA-revision-1\"",
+    "server_etag": "\"QA-revision-1\"",
+    "status": 204
+  },
+  "history_count": 1,
+  "independent_http_audit_initial": {
+    "active": {
+      "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25",
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+    },
+    "bin": {}
+  },
+  "independent_http_audit_final": {
+    "active": {
+      "fixture-control": "e67e6dfefdba04199d742876d53cf1d36aaba9bd942e41873a617dcd334b1359"
+    },
+    "bin": {
+      "fixture-recycle": "532eaabd9574880dbf76b9b8cc00832c20a6ec113d682299550d7a6e0f345e25"
+    }
+  },
+  "untouched_local_control_sha256": "8d3509b680d547880fd1e8b918e18b370b8b8267f737e32998f6ddc6408faad6",
+  "request_events": [
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root/delta",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "initial",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "denied",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "denied",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "denied",
+      "method": "GET",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/root:/QA recycle.txt",
+      "fixture": true
+    },
+    {
+      "phase": "denied",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-1\"",
+      "server_etag": "\"QA-revision-1\"",
+      "status": 403
+    },
+    {
+      "phase": "denied",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "denied",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "reopen",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "reopen",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "reopen",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "reopen",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "granted",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "granted",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    },
+    {
+      "phase": "granted",
+      "method": "GET",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/root:/QA recycle.txt",
+      "fixture": true
+    },
+    {
+      "phase": "granted",
+      "method": "DELETE",
+      "transport": "direct-tls",
+      "path": "/v1.0/drives/fixture-drive/items/fixture-recycle",
+      "fixture": true,
+      "if_match": "\"QA-revision-1\"",
+      "server_etag": "\"QA-revision-1\"",
+      "status": 204
+    },
+    {
+      "phase": "granted",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/root",
+      "fixture": true
+    },
+    {
+      "phase": "granted",
+      "method": "GET",
+      "transport": "rclone-loopback",
+      "path": "/v2.0/drives/fixture-drive/items/root-folder/children",
+      "fixture": true
+    }
+  ],
+  "provider_content_gets": 0,
+  "closed": true,
+  "remaining": "Provider permission variants and restoration in a real dedicated account still open."
+}

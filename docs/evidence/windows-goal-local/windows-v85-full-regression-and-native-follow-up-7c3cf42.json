@@ -1,0 +1,83 @@
+{
+  "product_commit": "7c3cf42",
+  "build": "Windows v85 x64",
+  "package_zip_sha256": "5fb161a618aba35a046b6a505f7bd643c696b7aedfb81144cff92e29fe1882b5",
+  "windows_suite": {
+    "total": 1345,
+    "passed": 1331,
+    "failed": 0,
+    "skipped": 14,
+    "exit_code": 0,
+    "seconds": 822.992,
+    "junit_sha256": "e92e98acd2eb3e8017617672c4ea53f0a0ee462a3879d8f1c2a56bd4c11aa1c1",
+    "local_junit": "build/qa-v85-drive-renewal/automated-windows-only/v85-full.xml"
+  },
+  "native_followups": {
+    "windows_frames": {
+      "passed": 6,
+      "junit_sha256": "935b4f5b022cce57c5208f702f666d351dd3dc08d17892a583c3a606d026fa21",
+      "local_junit": "build/qa-v85-drive-renewal/21680cc900/native-window-frames.xml"
+    },
+    "vfs_upgrade": {
+      "passed": 1,
+      "junit_sha256": "9bb3550348fe607add0e5cc7a0ab61c90937653424dd952ca905f27085588e3f",
+      "local_junit": "build/qa-v85-drive-renewal/vfs-compat/v85-vfs.xml"
+    }
+  },
+  "distinct_passed_in_automated_windows_tests": 1338,
+  "remaining_skips": [
+    {
+      "test": "test_gvfs_provider_detection_limits_rename_to_same_share",
+      "reason": "Linux GVFS mountinfo fixture"
+    },
+    {
+      "test": "test_dangling_symlink_is_a_conflict",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "test_symlinks_are_preserved_not_traversed",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "test_transfer_reports_nested_file_and_byte_totals",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "test_completed_files_in_folder_are_verified_not_recopied",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "test_legacy_unknown_original_or_symlink_requires_inspection[symlink]",
+      "reason": "Windows Developer Mode or symlink privilege required"
+    },
+    {
+      "test": "test_keyring_payload_not_in_command",
+      "reason": "Linux Secret Service subprocess; Windows uses Credential Manager"
+    }
+  ],
+  "acceptance_status": {
+    "windows": {
+      "Bestanden": 129,
+      "Teilbelegt": 29
+    },
+    "mac_regressions": {
+      "Bereits behoben und nachgeprüft": 135,
+      "Nachgestellt, Fehler tritt nicht auf": 71,
+      "Teilbelegt": 66,
+      "Blockiert": 20,
+      "Bestanden": 6,
+      "Nicht zutreffend": 2
+    },
+    "build_708_extra": {
+      "Bestanden": 9,
+      "Teilbelegt": 4,
+      "Blockiert": 1
+    }
+  },
+  "external_dependencies": [
+    "Build 718 handoff or verified source commit",
+    "separate Windows guest for the full SAFE-06 D2 run",
+    "disposable external provider accounts",
+    "suitable physical media for hardware variants"
+  ]
+}
